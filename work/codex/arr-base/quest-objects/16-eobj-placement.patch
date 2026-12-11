@@ -1,0 +1,30 @@
+diff --git a/src/Reimagined.Runs/ClientQuests.cs b/src/Reimagined.Runs/ClientQuests.cs
+index b5ee969..e63cb06 100644
+--- a/src/Reimagined.Runs/ClientQuests.cs
++++ b/src/Reimagined.Runs/ClientQuests.cs
+@@ -323,6 +323,9 @@ public sealed class QuestRules(QuestCatalog catalog)
+         if (!st.TargetEobjs.Contains(eobj)) return (false, "wrong-eobj", null);
+         // E25-B: use-action-at-location also names the action (records actionIds, client-lua-static); no ids in the data = refused, not guessed
+         if (st.Type == "use-action-at-location" && !st.ActionIds.Contains(action)) return (false, st.ActionIds.Count == 0 ? "no-action-data" : "wrong-action", null);
++        // When the request names a placement, reject a Level row explicitly bound to a different target.
++        if (instance > 0 && st.TargetEobjPlacements.Any(p => p.LevelRow == instance)
++            && !st.TargetEobjPlacements.Contains((eobj, instance))) return (false, "wrong-eobj-instance", null);
+         long key = eobj;
+         if (st.TargetEobjs.Count < st.Qty)
+         {
+diff --git a/tests/Reimagined.Quests.Checks/Program.cs b/tests/Reimagined.Quests.Checks/Program.cs
+index ea1c64c..db5937f 100644
+--- a/tests/Reimagined.Quests.Checks/Program.cs
++++ b/tests/Reimagined.Quests.Checks/Program.cs
+@@ -657,9 +657,10 @@ Check("arr_65913_mushrooms_have_distinct_base_and_placement_identity", () =>
+     True(step.TargetEobjPlacements.SetEquals(targets), "quest placement pairs");
+     foreach (var target in targets)
+     {
++        Eq("wrong-eobj-instance", rules.Interact(log, q, target.Base, targets.First(other => other.Base != target.Base).Level).Reason, "another target placement before first credit");
+         True(rules.Interact(log, q, target.Base, target.Level).Ok, "unique mushroom");
+         if (log.Active[q.Id].Seq == 1)
+-            Eq("already-credited", rules.Interact(log, q, target.Base, target.Level + 1).Reason, "a second ID does not credit the same base");
++            Eq("already-credited", rules.Interact(log, q, target.Base, target.Level).Reason, "replaying a valid placement cannot credit the same base");
+     }
+     Eq(255, log.Active[q.Id].Seq, "all four reach report");
+ 
