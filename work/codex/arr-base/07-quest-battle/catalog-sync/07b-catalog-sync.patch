@@ -1,0 +1,46 @@
+diff --git a/data/original-client/quests/definitions-e25d.json b/data/original-client/quests/definitions-e25d.json
+index ea269cf..3cf6401 100644
+--- a/data/original-client/quests/definitions-e25d.json
++++ b/data/original-client/quests/definitions-e25d.json
+@@ -113693,7 +113693,8 @@
+      ],
+      "targetEobj": [],
+      "areaRows": [],
+-     "journalText": "在海詞石窟遇到了一名攜帶古怪機械的女性，和陷入恐慌狀態的古卜。"
++     "journalText": "在海詞石窟遇到了一名攜帶古怪機械的女性，和陷入恐慌狀態的古卜。",
++     "questBattleId": 35
+     },
+     {
+      "seq": 255,
+diff --git a/work/e25d/tools/build_playable_e25d.py b/work/e25d/tools/build_playable_e25d.py
+index b3dbfc5..d2c2f00 100644
+--- a/work/e25d/tools/build_playable_e25d.py
++++ b/work/e25d/tools/build_playable_e25d.py
+@@ -496,6 +496,27 @@ for i, q in enumerate(ordered):
+     ordered[i]["order"] = i
+ if before.get("enrichedBy"):
+     doc["enrichedBy"] = before["enrichedBy"]
++# R0 can restore a step from a list predating the result ID. Reconcile both catalogs
++# only after the retained entries have been merged. This is a result binding, not entry authorization.
++def bind_seagrot_result():
++    quest = json.loads((ROOT / "data/story/msq/quests/66079.json").read_bytes())
++    battle = json.loads((ROOT / "data/original-client/quest-battles/35.json").read_bytes())
++    links = [(b["instruction"], b["questBattleId"], b["linkedQuest"]) for b in quest["content"]["questBattles"]]
++    results = [(t["completesSeq"], a["id"]) for t in quest["objectives"]["todos"]
++               for a in t["targets"] if a["role"] == "content-result"]
++    listeners = [(r["sequence"], r["listener"]) for r in battle["dutyListenerRows"]]
++    if (quest["id"] != 66079 or links != [("QUESTBATTLE0", 35, 66079)] or battle["quest"]["id"] != 66079
++            or battle["questBattleId"] != 35 or battle["resultSequence"] != 2 or results != [(2, 5020000)] or listeners != results):
++        raise ValueError("66079 result binding no longer matches quest and battle sources")
++    for catalog in (DEFS, ordered):
++        target, = [q for q in catalog if q["questId"] == 66079]
++        step, = [st for st in target["steps"] if st["type"] == "quest-battle"]
++        if step["seq"] != 2 or step.get("questBattleId", 35) != 35:
++            raise ValueError("66079 generated result step conflicts with the verified binding")
++        step["questBattleId"] = 35
++
++
++bind_seagrot_result()
+ doc["quests"] = ordered
+ json.dump(dict(schema="e25c-quest-definitions/1", note="plan() of every typed quest (playable.json shape per quest) with its open gates; rules-loadable for engine checks, NOT an offer list",
+                count=len(DEFS), quests=DEFS), open(OUT / "definitions.json", "w", encoding="utf8"), ensure_ascii=False, indent=1)

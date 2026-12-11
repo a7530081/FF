@@ -8,6 +8,7 @@
 |06|scene-order，65643 維持 OPEN|[06-scene-order.patch](06-scene-order/06-scene-order.patch)，基準 8faef36，先套 05|Quests 49/49、Python 64/64；戰鬥雜湊見同層紀錄|1/1/0，清單 187，能力篩選 170|同場記錄兩階段的場景號及場景 11 的觸發者|
 |07|quest-battle，QB35 結果綁定、未完成配置防護|[07-quest-battle.patch](07-quest-battle/07-quest-battle.patch)，47afe28 加 05、06|Quests 51/51、Python 64/64、61/61、12/12；四組 SHA 一致|1/1/0，187 筆、170 筆能力篩選|QB37 觸發目標、進場與返區|
 |08|eobj，67636 對話分類與多實例計數|[08-eobj.patch](08-eobj/08-eobj.patch)，c62ae17 加 05–07|Quests 53/53、Python 65/65、61/61、12/12；四組 SHA 一致|1/1/0，187 筆、171 筆能力篩選|67636 前置 66632；65913 物件成功／取消|
+|07b（套在 08 後）|補齊 QB35 的 E25d 重建結果|[07b-catalog-sync.patch](07-quest-battle/catalog-sync/07b-catalog-sync.patch)，c62ae17 加 05–08|Quests 53/53；六份生成輸出逐欄比較|同 08|原版進場仍待驗|
 |後續（未開始）|09 event-enemy 與後續能力|待證明資料與封包欄位|待做|不得採上界為完成數|20B–D/21待做；20E已完成|
 
 主表見roadmap.md；roadmap.json含521節點、三城折疊站、八起始分支、每步候選greedy分數、每個卡點、23CFC、data56、source行號/hash。evidence.json是小型可審核摘要。
