@@ -1,0 +1,3099 @@
+{
+ "schemaVersion": 1,
+ "basisKey": {
+  "V": "argument meaning proven by a data join (text key row, Cutscene row, define value, Quest param)",
+  "I": "reading inferred from method and argument names and call position; no engine source is local"
+ },
+ "scope": "calls inside OnScene handlers of the processed main-scenario scripts (hooks are not counted)",
+ "methods": {
+  "Wait": {
+   "count": 56254,
+   "kind": "wait",
+   "reading": "pause the scene; one numeric argument (unit not proven; values 10/30/60/120 read as 1/3 s ... in frames of 30 Hz)",
+   "basis": "I",
+   "example": {
+    "quest": 65575,
+    "scene": "OnScene00001",
+    "args": [
+     30
+    ]
+   }
+  },
+  "PlayActionTimeline": {
+   "count": 49236,
+   "kind": "animation",
+   "reading": "play an action timeline (ACTION_TIMELINE_* define) on the receiver",
+   "basis": "I",
+   "example": {
+    "quest": 65564,
+    "scene": "OnScene00000",
+    "args": [
+     {
+      "define": "ACTION_TIMELINE_EVENT_GREETING"
+     },
+     {
+      "param": 1
+     }
+    ]
+   }
+  },
+  "Talk": {
+   "count": 44286,
+   "kind": "talk",
+   "reading": "NPC line (receiver speaks); args: listener, quest, text key, last-page flag, nil x3, SPEAK_* style",
+   "basis": "V",
+   "example": {
+    "quest": 65564,
+    "scene": "OnScene00000",
+    "args": [
+     {
+      "param": 1
+     },
+     {
+      "param": 0
+     },
+     {
+      "define": "TEXT_SUBFST005_00028_MIOUNNE_000_1"
+     },
+     false
+    ]
+   }
+  },
+  "LookAt": {
+   "count": 43593,
+   "kind": "turn",
+   "reading": "face a target (args: actor) or an angle/time pair; no args = release",
+   "basis": "I",
+   "example": {
+    "quest": 65575,
+    "scene": "OnScene00001",
+    "args": [
+     {
+      "param": 1
+     }
+    ]
+   }
+  },
+  "TurnTo": {
+   "count": 25225,
+   "kind": "turn",
+   "reading": "turn to face an actor; args: actor, wait flag",
+   "basis": "I",
+   "example": {
+    "quest": 65564,
+    "scene": "OnScene00000",
+    "args": [
+     {
+      "param": 1
+     }
+    ]
+   }
+  },
+  "WaitForTurn": {
+   "count": 23474,
+   "kind": "wait",
+   "reading": "wait until the turn finishes",
+   "basis": "I",
+   "example": {
+    "quest": 65564,
+    "scene": "OnScene00000",
+    "args": []
+   }
+  },
+  "PlayTargetRelationCamera": {
+   "count": 9970,
+   "kind": "camera",
+   "reading": "camera relative to a target; 8 numeric parameters",
+   "basis": "I",
+   "example": {
+    "quest": 65644,
+    "scene": "OnScene00001",
+    "args": [
+     {
+      "param": 2
+     },
+     28.7665,
+     17.0192,
+     0.3824,
+     10.1335,
+     7.3155,
+     -0.0549,
+     10.3637
+    ]
+   }
+  },
+  "Position": {
+   "count": 9768,
+   "kind": "position",
+   "reading": "place the receiver relative to an actor (ARRANGE_TYPE_*, distance) or to a marker",
+   "basis": "I",
+   "example": {
+    "quest": 65575,
+    "scene": "OnScene00001",
+    "args": [
+     {
+      "define": "EOBJECT7"
+     }
+    ]
+   }
+  },
+  "Direction": {
+   "count": 9151,
+   "kind": "turn",
+   "reading": "set facing to an actor or a rotation value",
+   "basis": "I",
+   "example": {
+    "quest": 65588,
+    "scene": "OnScene00001",
+    "args": [
+     {
+      "param": 2
+     }
+    ]
+   }
+  },
+  "CancelActionTimeline": {
+   "count": 7132,
+   "kind": "animation",
+   "reading": "stop one action timeline",
+   "basis": "I",
+   "example": {
+    "quest": 65588,
+    "scene": "OnScene00001",
+    "args": [
+     {
+      "define": "ACTION_TIMELINE_EVENT_TALK_FOREFINGER"
+     }
+    ]
+   }
+  },
+  "WaitForActionTimeline": {
+   "count": 6697,
+   "kind": "wait",
+   "reading": "wait for an action timeline to end",
+   "basis": "I",
+   "example": {
+    "quest": 65589,
+    "scene": "OnScene00002",
+    "args": [
+     {
+      "define": "ACTION_TIMELINE_EVENT_SALUTE_CRY"
+     }
+    ]
+   }
+  },
+  "Visible": {
+   "count": 6599,
+   "kind": "visibility",
+   "reading": "show/hide the receiver (VISIBLE_SHOW / VISIBLE_HIDE)",
+   "basis": "I",
+   "example": {
+    "quest": 65589,
+    "scene": "OnScene00002",
+    "args": [
+     {
+      "define": "VISIBLE_SHOW"
+     }
+    ]
+   }
+  },
+  "WalkOut": {
+   "count": 4562,
+   "kind": "walk_out",
+   "reading": "NPC walks out of the scene; args: angle, distance, MOVE_*",
+   "basis": "I",
+   "example": {
+    "quest": 65589,
+    "scene": "OnScene00004",
+    "args": [
+     0,
+     10,
+     {
+      "define": "MOVE_RUN"
+     }
+    ]
+   }
+  },
+  "BindCharacter": {
+   "count": 3943,
+   "kind": "bind",
+   "reading": "bind a scene actor slot (BIND_ACTOR_n)",
+   "basis": "I",
+   "example": {
+    "quest": 65589,
+    "scene": "OnScene00004",
+    "args": [
+     {
+      "define": "LEVEL_ID_NPC01"
+     }
+    ]
+   }
+  },
+  "UpdownDolly": {
+   "count": 3579,
+   "kind": "camera",
+   "reading": "vertical dolly",
+   "basis": "I",
+   "example": {
+    "quest": 65575,
+    "scene": "OnScene00001",
+    "args": [
+     -0.3,
+     -0.3,
+     0
+    ]
+   }
+  },
+  "WaitForFade": {
+   "count": 3520,
+   "kind": "wait",
+   "reading": "wait until the fade ends",
+   "basis": "I",
+   "example": {
+    "quest": 65575,
+    "scene": "OnScene00001",
+    "args": []
+   }
+  },
+  "AutoShake": {
+   "count": 3501,
+   "kind": "camera",
+   "reading": "automatic camera shake on/off",
+   "basis": "I",
+   "example": {
+    "quest": 65665,
+    "scene": "OnScene00001",
+    "args": [
+     false
+    ]
+   }
+  },
+  "CancelActionTimelineAll": {
+   "count": 3262,
+   "kind": "animation",
+   "reading": "stop all action timelines",
+   "basis": "I",
+   "example": {
+    "quest": 66391,
+    "scene": "OnScene00027",
+    "args": []
+   }
+  },
+  "Idle": {
+   "count": 3030,
+   "kind": "animation",
+   "reading": "set the idle timeline",
+   "basis": "I",
+   "example": {
+    "quest": 65575,
+    "scene": "OnScene00001",
+    "args": [
+     {
+      "define": "ACTION_TIMELINE_EVENT_BASE_IDLE3"
+     }
+    ]
+   }
+  },
+  "CreateCharacter": {
+   "count": 2896,
+   "kind": "spawn",
+   "reading": "create a scene-only character (LOC_ACTOR_*), result is the actor handle used later as receiver",
+   "basis": "I",
+   "example": {
+    "quest": 65589,
+    "scene": "OnScene00002",
+    "args": [
+     {
+      "define": "LOC_ACTOR0"
+     },
+     {
+      "param": 1
+     },
+     {
+      "define": "ARRANGE_TYPE_RIGHT"
+     },
+     2.5
+    ]
+   }
+  },
+  "Zoom": {
+   "count": 2780,
+   "kind": "camera",
+   "reading": "camera zoom",
+   "basis": "I",
+   "example": {
+    "quest": 65575,
+    "scene": "OnScene00001",
+    "args": [
+     1.5,
+     1.5,
+     0
+    ]
+   }
+  },
+  "ChangeBGMVolume": {
+   "count": 2704,
+   "kind": "bgm",
+   "reading": "change BGM volume (0..1, optional time)",
+   "basis": "I",
+   "example": {
+    "quest": 65588,
+    "scene": "OnScene00001",
+    "args": [
+     0.5
+    ]
+   }
+  },
+  "PlayCamera": {
+   "count": 2498,
+   "kind": "camera",
+   "reading": "run a numbered camera preset (id, target)",
+   "basis": "I",
+   "example": {
+    "quest": 65588,
+    "scene": "OnScene00001",
+    "args": [
+     6,
+     {
+      "param": 2
+     }
+    ]
+   }
+  },
+  "Transparency": {
+   "count": 2393,
+   "kind": "visibility",
+   "reading": "fade the receiver in/out (TRANS_TYPE_*, time)",
+   "basis": "I",
+   "example": {
+    "quest": 65589,
+    "scene": "OnScene00004",
+    "args": [
+     {
+      "define": "TRANS_TYPE_FADE_OUT"
+     },
+     30
+    ]
+   }
+  },
+  "PlayBGM": {
+   "count": 2223,
+   "kind": "bgm",
+   "reading": "start event BGM (BGM_MUSIC_* define)",
+   "basis": "I",
+   "example": {
+    "quest": 65589,
+    "scene": "OnScene00002",
+    "args": [
+     {
+      "define": "BGM_NOTHING"
+     }
+    ]
+   }
+  },
+  "FadeOut": {
+   "count": 2185,
+   "kind": "fade",
+   "reading": "fade the screen out (FADE_*, FADE_LAYER_*)",
+   "basis": "I",
+   "example": {
+    "quest": 65575,
+    "scene": "OnScene00001",
+    "args": [
+     {
+      "define": "FADE_DEFAULT"
+     }
+    ]
+   }
+  },
+  "WaitForTransparency": {
+   "count": 2047,
+   "kind": "wait",
+   "reading": "wait for the transparency fade",
+   "basis": "I",
+   "example": {
+    "quest": 65589,
+    "scene": "OnScene00004",
+    "args": []
+   }
+  },
+  "UpdownPan": {
+   "count": 2037,
+   "kind": "camera",
+   "reading": "vertical pan",
+   "basis": "I",
+   "example": {
+    "quest": 65588,
+    "scene": "OnScene00001",
+    "args": [
+     -10,
+     -10,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "FadeIn": {
+   "count": 1777,
+   "kind": "fade",
+   "reading": "fade the screen in (FADE_*)",
+   "basis": "I",
+   "example": {
+    "quest": 65575,
+    "scene": "OnScene00001",
+    "args": [
+     {
+      "define": "FADE_DEFAULT"
+     }
+    ]
+   }
+  },
+  "DisableSceneSkip": {
+   "count": 1742,
+   "kind": "skip_control",
+   "reading": "forbid skipping the scene",
+   "basis": "I",
+   "example": {
+    "quest": 65621,
+    "scene": "OnScene00001",
+    "args": []
+   }
+  },
+  "WaitForMove": {
+   "count": 1675,
+   "kind": "wait",
+   "reading": "wait until the walk/move ends",
+   "basis": "I",
+   "example": {
+    "quest": 65589,
+    "scene": "OnScene00002",
+    "args": []
+   }
+  },
+  "Orbit": {
+   "count": 1519,
+   "kind": "camera",
+   "reading": "orbit around the target",
+   "basis": "I",
+   "example": {
+    "quest": 65907,
+    "scene": "OnScene00013",
+    "args": [
+     0,
+     -30,
+     60,
+     15,
+     30
+    ]
+   }
+  },
+  "SystemTalk": {
+   "count": 1507,
+   "kind": "system_talk",
+   "reading": "system narration line; args: text key, last-page flag",
+   "basis": "V",
+   "example": {
+    "quest": 65575,
+    "scene": "OnScene00002",
+    "args": [
+     {
+      "define": "TEXT_MANFST001_00039_SYSTEM_000_10"
+     },
+     false
+    ]
+   }
+  },
+  "SideDolly": {
+   "count": 1500,
+   "kind": "camera",
+   "reading": "side dolly",
+   "basis": "I",
+   "example": {
+    "quest": 65589,
+    "scene": "OnScene00012",
+    "args": [
+     1.5,
+     1.5,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "PlayCutScene": {
+   "count": 1428,
+   "kind": "cutscene",
+   "reading": "play a CUTB cutscene; arg: CUT_* define joined to the Cutscene sheet row",
+   "basis": "V",
+   "example": {
+    "quest": 65575,
+    "scene": "OnScene00004",
+    "args": [
+     {
+      "define": "CUT_EVENT"
+     }
+    ]
+   }
+  },
+  "EnableSceneSkip": {
+   "count": 1314,
+   "kind": "skip_control",
+   "reading": "allow skipping the scene",
+   "basis": "I",
+   "example": {
+    "quest": 65621,
+    "scene": "OnScene00001",
+    "args": []
+   }
+  },
+  "Skip": {
+   "count": 1241,
+   "kind": "skip_control",
+   "reading": "skip checkpoint (SKIP_*)",
+   "basis": "I",
+   "example": {
+    "quest": 65588,
+    "scene": "OnScene00001",
+    "args": [
+     {
+      "define": "SKIP_FINALIZE_AUTO_FADEIN"
+     }
+    ]
+   }
+  },
+  "WalkIn": {
+   "count": 1174,
+   "kind": "walk_in",
+   "reading": "NPC walks into the scene; args: angle, distance, MOVE_*",
+   "basis": "I",
+   "example": {
+    "quest": 65589,
+    "scene": "OnScene00002",
+    "args": [
+     180,
+     9,
+     {
+      "define": "MOVE_WALK"
+     }
+    ]
+   }
+  },
+  "QuestOffer": {
+   "count": 1035,
+   "kind": "quest_offer",
+   "reading": "show the accept prompt; result true = accepted",
+   "basis": "I",
+   "example": {
+    "quest": 65564,
+    "scene": "OnScene00000",
+    "args": [
+     {
+      "param": 2
+     },
+     {
+      "param": 1
+     }
+    ]
+   }
+  },
+  "QuestAccepted": {
+   "count": 1035,
+   "kind": "quest_accepted",
+   "reading": "mark the quest accepted",
+   "basis": "I",
+   "example": {
+    "quest": 65564,
+    "scene": "OnScene00000",
+    "args": []
+   }
+  },
+  "QuestReward": {
+   "count": 1035,
+   "kind": "quest_reward",
+   "reading": "show the reward prompt; result true = taken",
+   "basis": "I",
+   "example": {
+    "quest": 65564,
+    "scene": "OnScene00001",
+    "args": [
+     {
+      "param": 2
+     },
+     {
+      "param": 1
+     }
+    ]
+   }
+  },
+  "QuestCompleted": {
+   "count": 1035,
+   "kind": "quest_completed",
+   "reading": "mark the quest completed",
+   "basis": "I",
+   "example": {
+    "quest": 65564,
+    "scene": "OnScene00001",
+    "args": []
+   }
+  },
+  "BeginCutScene": {
+   "count": 1009,
+   "kind": "cutscene_begin",
+   "reading": "begin a cutscene block",
+   "basis": "I",
+   "example": {
+    "quest": 65575,
+    "scene": "OnScene00004",
+    "args": []
+   }
+  },
+  "EndCutScene": {
+   "count": 1009,
+   "kind": "cutscene_end",
+   "reading": "end the cutscene block",
+   "basis": "I",
+   "example": {
+    "quest": 65575,
+    "scene": "OnScene00004",
+    "args": []
+   }
+  },
+  "SidePan": {
+   "count": 987,
+   "kind": "camera",
+   "reading": "horizontal pan",
+   "basis": "I",
+   "example": {
+    "quest": 65575,
+    "scene": "OnScene00001",
+    "args": [
+     -5,
+     -5,
+     0
+    ]
+   }
+  },
+  "PathWalkOut": {
+   "count": 843,
+   "kind": "walk_out",
+   "reading": "path-following walk out",
+   "basis": "I",
+   "example": {
+    "quest": 65879,
+    "scene": "OnScene00040",
+    "args": [
+     0,
+     3,
+     {
+      "define": "MOVE_WALK"
+     },
+     {
+      "define": "GROUND_CALC_FREQUENCY_2"
+     }
+    ]
+   }
+  },
+  "CancelEventScene": {
+   "count": 779,
+   "kind": "scene_end",
+   "reading": "end the event scene",
+   "basis": "I",
+   "example": {
+    "quest": 65590,
+    "scene": "OnScene00007",
+    "args": []
+   }
+  },
+  "PlayTwoShotCamera": {
+   "count": 707,
+   "kind": "camera",
+   "reading": "two-shot camera (TWOSHOT_TYPE_*, actor A, actor B, flag)",
+   "basis": "I",
+   "example": {
+    "quest": 65575,
+    "scene": "OnScene00001",
+    "args": [
+     2,
+     {
+      "param": 1
+     },
+     {
+      "param": 2
+     },
+     1
+    ]
+   }
+  },
+  "Menu": {
+   "count": 647,
+   "kind": "menu",
+   "reading": "multiple-choice menu; args: question key, answer keys; result is the index",
+   "basis": "V",
+   "example": {
+    "quest": 66001,
+    "scene": "OnScene00002",
+    "args": [
+     {
+      "define": "TEXT_SUBSEA053_00465_Q1_000_1"
+     },
+     {
+      "define": "TEXT_SUBSEA053_00465_A1_000_1"
+     },
+     {
+      "define": "TEXT_SUBSEA053_00465_A1_000_2"
+     }
+    ]
+   }
+  },
+  "YesNo": {
+   "count": 579,
+   "kind": "yes_no",
+   "reading": "yes/no prompt; args: text key, optional answer arguments; result is the choice",
+   "basis": "V",
+   "example": {
+    "quest": 65590,
+    "scene": "OnScene00007",
+    "args": [
+     {
+      "define": "TEXT_GAIUSE403_00054_FORTEMPSGUARD00054_Q1_000_1"
+     },
+     {
+      "define": "TEXT_GAIUSE403_00054_FORTEMPSGUARD00054_A1_000_1"
+     },
+     {
+      "define": "TEXT_GAIUSE403_00054_FORTEMPSGUARD00054_A1_000_2"
+     },
+     {
+      "define": "DEFAULT_NO"
+     }
+    ]
+   }
+  },
+  "PlaySE": {
+   "count": 551,
+   "kind": "sound",
+   "reading": "play a sound effect (SE_* define)",
+   "basis": "I",
+   "example": {
+    "quest": 65901,
+    "scene": "OnScene00010",
+    "args": [
+     {
+      "define": "LOC_SE_BOX_SET"
+     }
+    ]
+   }
+  },
+  "PlayBGMWithVolume": {
+   "count": 511,
+   "kind": "bgm",
+   "reading": "start event BGM with volume type (BGMVOLUME_TYPE_*)",
+   "basis": "I",
+   "example": {
+    "quest": 70396,
+    "scene": "OnScene00003",
+    "args": [
+     {
+      "define": "BGM_MUSIC_NO_MUSIC"
+     },
+     {
+      "define": "BGMVOLUME_TYPE_NO_MUSIC"
+     },
+     true
+    ]
+   }
+  },
+  "LogMessage": {
+   "count": 510,
+   "kind": "log_message",
+   "reading": "chat-log message; args: LOG_MSG_* define (some in QuestSystemDefine), slot; no LogMessage text join done",
+   "basis": "I",
+   "example": {
+    "quest": 65589,
+    "scene": "OnScene00010",
+    "args": [
+     {
+      "define": "LOG_MSG_EVENT_POP_MESSAGE"
+     }
+    ]
+   }
+  },
+  "WaitForPan": {
+   "count": 360,
+   "kind": "wait",
+   "reading": "wait for camera pan",
+   "basis": "I",
+   "example": {
+    "quest": 65605,
+    "scene": "OnScene00022",
+    "args": []
+   }
+  },
+  "NpcTrade": {
+   "count": 308,
+   "kind": "trade",
+   "reading": "NPC item hand-in window (NPC_TRADE_INVENTORY_MODE_*)",
+   "basis": "I",
+   "example": {
+    "quest": 65610,
+    "scene": "OnScene00021",
+    "args": [
+     {
+      "define": "NPC_TRADE_INVENTORY_MODE_EVENT"
+     },
+     null,
+     null,
+     1
+    ]
+   }
+  },
+  "unpack": {
+   "count": 298,
+   "kind": "other",
+   "reading": "unmapped",
+   "basis": "I",
+   "example": {
+    "quest": 65610,
+    "scene": "OnScene00021",
+    "args": [
+     {
+      "result": 7
+     }
+    ]
+   }
+  },
+  "SetNpcTradeItem": {
+   "count": 286,
+   "kind": "trade",
+   "reading": "set a hand-in item",
+   "basis": "I",
+   "example": {
+    "quest": 65610,
+    "scene": "OnScene00021",
+    "args": [
+     {
+      "unresolved": "loop-var"
+     },
+     {
+      "expr": "unpack(ret#7)"
+     }
+    ]
+   }
+  },
+  "InvisibleStandCharacter": {
+   "count": 282,
+   "kind": "visibility",
+   "reading": "hide a stand-in character (INVIS_ACTORn)",
+   "basis": "I",
+   "example": {
+    "quest": 65621,
+    "scene": "OnScene00001",
+    "args": [
+     {
+      "define": "ACTOR20"
+     }
+    ]
+   }
+  },
+  "WaitForPathMove": {
+   "count": 249,
+   "kind": "wait",
+   "reading": "wait for a path move of a result actor",
+   "basis": "I",
+   "example": {
+    "quest": 66156,
+    "scene": "OnScene00016",
+    "args": [
+     {
+      "result": 28
+     }
+    ]
+   }
+  },
+  "FootStep": {
+   "count": 226,
+   "kind": "animation",
+   "reading": "FOOTSTEP_ON/OFF switch",
+   "basis": "I",
+   "example": {
+    "quest": 66319,
+    "scene": "OnScene00001",
+    "args": [
+     {
+      "define": "FOOTSTEP_OFF"
+     }
+    ]
+   }
+  },
+  "WaitForZoom": {
+   "count": 223,
+   "kind": "wait",
+   "reading": "wait for camera zoom",
+   "basis": "I",
+   "example": {
+    "quest": 65899,
+    "scene": "OnScene00003",
+    "args": []
+   }
+  },
+  "ContinueEventBGM": {
+   "count": 222,
+   "kind": "bgm",
+   "reading": "keep the event BGM after the scene",
+   "basis": "I",
+   "example": {
+    "quest": 65905,
+    "scene": "OnScene00004",
+    "args": []
+   }
+  },
+  "WaitForDolly": {
+   "count": 221,
+   "kind": "wait",
+   "reading": "wait for camera dolly",
+   "basis": "I",
+   "example": {
+    "quest": 65621,
+    "scene": "OnScene00050",
+    "args": []
+   }
+  },
+  "getNpcTradeItemInfo": {
+   "count": 190,
+   "kind": "other",
+   "reading": "unmapped",
+   "basis": "I",
+   "example": {
+    "quest": 65610,
+    "scene": "OnScene00021",
+    "args": [
+     {
+      "unresolved": "loop-var"
+     },
+     {
+      "expr": "p1:GetQuestSequence(p0:GetQuestId())"
+     },
+     {
+      "expr": "p2:GetBaseId()"
+     }
+    ]
+   }
+  },
+  "OpenDawnUI": {
+   "count": 176,
+   "kind": "ui",
+   "reading": "open the Dawn (trust) UI",
+   "basis": "I",
+   "example": {
+    "quest": 68836,
+    "scene": "OnScene00008",
+    "args": []
+   }
+  },
+  "LoadMovePosition": {
+   "count": 174,
+   "kind": "position",
+   "reading": "load a movement position (LOC_POS_*)",
+   "basis": "I",
+   "example": {
+    "quest": 65575,
+    "scene": "OnScene00001",
+    "args": [
+     {
+      "define": "EOBJECT7"
+     }
+    ]
+   }
+  },
+  "SyncWorkOperation": {
+   "count": 164,
+   "kind": "sync",
+   "reading": "synchronise pending work operations",
+   "basis": "I",
+   "example": {
+    "quest": 69894,
+    "scene": "OnScene00044",
+    "args": []
+   }
+  },
+  "ResetSkip": {
+   "count": 160,
+   "kind": "skip_control",
+   "reading": "reset skip state",
+   "basis": "I",
+   "example": {
+    "quest": 65963,
+    "scene": "OnScene00004",
+    "args": [
+     {
+      "define": "SKIP_NCUT"
+     }
+    ]
+   }
+  },
+  "PathWalkIn": {
+   "count": 159,
+   "kind": "walk_in",
+   "reading": "path-following walk in (angle, distance, MOVE_*, GROUND_CALC_*)",
+   "basis": "I",
+   "example": {
+    "quest": 66156,
+    "scene": "OnScene00016",
+    "args": [
+     180,
+     5,
+     {
+      "define": "MOVE_WALK"
+     },
+     {
+      "define": "GROUND_CALC_FREQUENCY_2"
+     }
+    ]
+   }
+  },
+  "StopEventBGM": {
+   "count": 147,
+   "kind": "bgm",
+   "reading": "stop event BGM",
+   "basis": "I",
+   "example": {
+    "quest": 65905,
+    "scene": "OnScene00005",
+    "args": []
+   }
+  },
+  "ScreenImage": {
+   "count": 141,
+   "kind": "screen_image",
+   "reading": "full-screen notice image (SCREENIMAGE_* define)",
+   "basis": "I",
+   "example": {
+    "quest": 65611,
+    "scene": "OnScene00014",
+    "args": [
+     {
+      "define": "UNLOCK_DUNGEON_SNOWCLOAK"
+     }
+    ]
+   }
+  },
+  "CancelNpcTrade": {
+   "count": 137,
+   "kind": "trade",
+   "reading": "cancel the hand-in",
+   "basis": "I",
+   "example": {
+    "quest": 65610,
+    "scene": "OnScene00022",
+    "args": []
+   }
+  },
+  "PathCurveWalkOut": {
+   "count": 136,
+   "kind": "walk_out",
+   "reading": "curved path walk out",
+   "basis": "I",
+   "example": {
+    "quest": 70400,
+    "scene": "OnScene00018",
+    "args": [
+     0,
+     2.5,
+     7,
+     45,
+     {
+      "define": "MOVE_WALK"
+     },
+     {
+      "define": "GROUND_CALC_FREQUENCY_2"
+     }
+    ]
+   }
+  },
+  "ScenarioMessage": {
+   "count": 131,
+   "kind": "popup_message",
+   "reading": "scenario pop message; arg: text key",
+   "basis": "V",
+   "example": {
+    "quest": 65589,
+    "scene": "OnScene00011",
+    "args": [
+     {
+      "define": "TEXT_GAIUSE402_00053_ACCESS_MESSAGE"
+     }
+    ]
+   }
+  },
+  "EventPicture": {
+   "count": 129,
+   "kind": "event_picture",
+   "reading": "show/hide an event picture; arg: bool",
+   "basis": "I",
+   "example": {
+    "quest": 68009,
+    "scene": "OnScene00001",
+    "args": [
+     true
+    ]
+   }
+  },
+  "PLANDEF_TalkChaseTarget": {
+   "count": 129,
+   "kind": "plandef",
+   "reading": "unmapped (prefix PLANDEF_)",
+   "basis": "I",
+   "example": {
+    "quest": 69894,
+    "scene": "OnScene00012",
+    "args": [
+     {
+      "param": 1
+     },
+     {
+      "param": 2
+     },
+     {
+      "define": "ACTOR6"
+     },
+     {
+      "define": "SQEV_GRAHA_ACCOMANY"
+     },
+     {
+      "define": "BIND_ACTOR1"
+     }
+    ]
+   }
+  },
+  "WaitForLookAt": {
+   "count": 123,
+   "kind": "wait",
+   "reading": "wait until look-at finishes",
+   "basis": "I",
+   "example": {
+    "quest": 65575,
+    "scene": "OnScene00001",
+    "args": []
+   }
+  },
+  "ContinueEventBGMUntilWarp": {
+   "count": 108,
+   "kind": "bgm",
+   "reading": "keep the event BGM until the next warp",
+   "basis": "I",
+   "example": {
+    "quest": 68610,
+    "scene": "OnScene00006",
+    "args": []
+   }
+  },
+  "EyeLookAtYawPitch": {
+   "count": 105,
+   "kind": "gaze",
+   "reading": "eye tracking by yaw/pitch",
+   "basis": "I",
+   "example": {
+    "quest": 68043,
+    "scene": "OnScene00009",
+    "args": [
+     0,
+     0
+    ]
+   }
+  },
+  "QuestEventTutorial": {
+   "count": 101,
+   "kind": "tutorial",
+   "reading": "scripted tutorial hint (ET_* define)",
+   "basis": "I",
+   "example": {
+    "quest": 66726,
+    "scene": "OnScene00008",
+    "args": [
+     {
+      "define": "ET_GOEI"
+     }
+    ]
+   }
+  },
+  "CheckExclusiveQuestEffect": {
+   "count": 101,
+   "kind": "quest_effect",
+   "reading": "check an exclusive quest effect (EFFECTn)",
+   "basis": "I",
+   "example": {
+    "quest": 69894,
+    "scene": "OnScene00011",
+    "args": [
+     {
+      "define": "EFFECT1"
+     }
+    ]
+   }
+  },
+  "WaitForWhiteFade": {
+   "count": 98,
+   "kind": "wait",
+   "reading": "wait for the white fade",
+   "basis": "I",
+   "example": {
+    "quest": 69307,
+    "scene": "OnScene00001",
+    "args": []
+   }
+  },
+  "ProgressTodo": {
+   "count": 94,
+   "kind": "quest_progress",
+   "reading": "advance the ToDo",
+   "basis": "I",
+   "example": {
+    "quest": 69894,
+    "scene": "OnScene00044",
+    "args": []
+   }
+  },
+  "YesNoQuestBattle": {
+   "count": 92,
+   "kind": "yes_no_battle",
+   "reading": "quest-battle entry prompt (QUESTBATTLEn define, flag)",
+   "basis": "V",
+   "example": {
+    "quest": 65624,
+    "scene": "OnScene00006",
+    "args": [
+     {
+      "define": "QUESTBATTLE0"
+     }
+    ]
+   }
+  },
+  "CreateObject": {
+   "count": 91,
+   "kind": "spawn",
+   "reading": "create a scene-only object (LOC_EOBJ_*, LOC_POS_*)",
+   "basis": "I",
+   "example": {
+    "quest": 65900,
+    "scene": "OnScene00012",
+    "args": [
+     {
+      "define": "LOC_EOBJECT_0"
+     },
+     {
+      "param": 1
+     },
+     {
+      "define": "ARRANGE_TYPE_FRONT"
+     },
+     0
+    ]
+   }
+  },
+  "WaitForOrbit": {
+   "count": 90,
+   "kind": "wait",
+   "reading": "wait for camera orbit",
+   "basis": "I",
+   "example": {
+    "quest": 65907,
+    "scene": "OnScene00013",
+    "args": []
+   }
+  },
+  "PlayWorldPositionCamera": {
+   "count": 89,
+   "kind": "camera",
+   "reading": "camera at world coordinates (eye xyz, target xyz, parameter)",
+   "basis": "I",
+   "example": {
+    "quest": 67890,
+    "scene": "OnScene00022",
+    "args": [
+     56.8025,
+     -29.9753,
+     773.3358,
+     85.307,
+     6.0089,
+     842.1108,
+     82.6883
+    ]
+   }
+  },
+  "FollowLookAt": {
+   "count": 88,
+   "kind": "gaze",
+   "reading": "FOLLOW_LOOKAT_* switch",
+   "basis": "I",
+   "example": {
+    "quest": 65621,
+    "scene": "OnScene00050",
+    "args": [
+     {
+      "define": "FOLLOW_LOOKAT_ON"
+     }
+    ]
+   }
+  },
+  "Inventory": {
+   "count": 88,
+   "kind": "ui",
+   "reading": "open the inventory window",
+   "basis": "I",
+   "example": {
+    "quest": 65843,
+    "scene": "OnScene00001",
+    "args": [
+     true
+    ]
+   }
+  },
+  "LogMessageContentOpen": {
+   "count": 87,
+   "kind": "log_message",
+   "reading": "log message for an unlocked content (INSTANCEDUNGEONn)",
+   "basis": "I",
+   "example": {
+    "quest": 65611,
+    "scene": "OnScene00014",
+    "args": [
+     {
+      "define": "INSTANCEDUNGEON0"
+     }
+    ]
+   }
+  },
+  "SetFreeWorkBitFlag": {
+   "count": 83,
+   "kind": "work",
+   "reading": "set a free work bit flag",
+   "basis": "I",
+   "example": {
+    "quest": 69923,
+    "scene": "OnScene00030",
+    "args": [
+     1,
+     1
+    ]
+   }
+  },
+  "ReserveSequentialEvent": {
+   "count": 82,
+   "kind": "sequential",
+   "reading": "reserve a sequential (escort) event",
+   "basis": "I",
+   "example": {
+    "quest": 69894,
+    "scene": "OnScene00009",
+    "args": [
+     {
+      "param": 2
+     },
+     {
+      "define": "SQEV_GRAHA_ACCOMANY"
+     },
+     true
+    ]
+   }
+  },
+  "Equip": {
+   "count": 77,
+   "kind": "equip",
+   "reading": "equip an item slot (EQUIP_TYPE_*, WEAPON_SLOT_*)",
+   "basis": "I",
+   "example": {
+    "quest": 67893,
+    "scene": "OnScene00013",
+    "args": [
+     {
+      "define": "EQUIP_TYPE_ARMOR"
+     },
+     {
+      "define": "LOC_ARMOR0"
+     },
+     {
+      "define": "ARMOR_SLOT_HEAD"
+     }
+    ]
+   }
+  },
+  "BattleMode": {
+   "count": 72,
+   "kind": "battle_mode",
+   "reading": "draw/sheathe weapon (bool)",
+   "basis": "I",
+   "example": {
+    "quest": 65589,
+    "scene": "OnScene00012",
+    "args": [
+     true
+    ]
+   }
+  },
+  "WaitForLoadEventPicture": {
+   "count": 67,
+   "kind": "wait",
+   "reading": "wait for the event picture load",
+   "basis": "I",
+   "example": {
+    "quest": 68009,
+    "scene": "OnScene00001",
+    "args": []
+   }
+  },
+  "LoadEventPicture": {
+   "count": 66,
+   "kind": "event_picture",
+   "reading": "load an event picture (EVENT_PICTRUE_* define, SE)",
+   "basis": "I",
+   "example": {
+    "quest": 68009,
+    "scene": "OnScene00001",
+    "args": [
+     {
+      "define": "EVENT_PICTRUE_MAIN_QUEST_400_2"
+     }
+    ]
+   }
+  },
+  "PlaySharedGroupTimeline": {
+   "count": 64,
+   "kind": "vfx",
+   "reading": "play a layout shared-group timeline",
+   "basis": "I",
+   "example": {
+    "quest": 68824,
+    "scene": "OnScene00007",
+    "args": [
+     2
+    ]
+   }
+  },
+  "PrepareMovableEvent": {
+   "count": 61,
+   "kind": "sync",
+   "reading": "prepare a movable event actor",
+   "basis": "I",
+   "example": {
+    "quest": 66726,
+    "scene": "OnScene00008",
+    "args": []
+   }
+  },
+  "BindObject": {
+   "count": 60,
+   "kind": "bind",
+   "reading": "bind a layout object (LEVEL_EOBJ_*)",
+   "basis": "I",
+   "example": {
+    "quest": 66391,
+    "scene": "OnScene00027",
+    "args": [
+     {
+      "define": "LOC_BIND_EOBJ100"
+     }
+    ]
+   }
+  },
+  "LookAtCamera": {
+   "count": 59,
+   "kind": "gaze",
+   "reading": "look at the camera",
+   "basis": "I",
+   "example": {
+    "quest": 68041,
+    "scene": "OnScene00029",
+    "args": []
+   }
+  },
+  "ShortTalk": {
+   "count": 57,
+   "kind": "short_talk",
+   "reading": "balloon line over a character; args: actor, text key, TALK_SHAPE_*, timeline, SHORTTALK_TIME_*",
+   "basis": "V",
+   "example": {
+    "quest": 69910,
+    "scene": "OnScene00007",
+    "args": [
+     {
+      "result": 0
+     },
+     {
+      "define": "TEXT_AKTKMA118_04374_VARSHAHN_000_042"
+     },
+     {
+      "define": "TALK_SHAPE_NORMAL"
+     },
+     {
+      "define": "ACTION_TIMELINE_SPEAK_SHOUT_LONG"
+     },
+     {
+      "define": "SHORTTALK_TIME_LONGEST"
+     }
+    ]
+   }
+  },
+  "HowTo": {
+   "count": 56,
+   "kind": "howto",
+   "reading": "open a tutorial/how-to window (HOWTO_*/HOW_TO_* define, join with Quest unlockParams)",
+   "basis": "V",
+   "example": {
+    "quest": 65575,
+    "scene": "OnScene00000",
+    "args": [
+     {
+      "define": "HOWTO_QUEST_ACCEPT"
+     }
+    ]
+   }
+  },
+  "CloseHowTo": {
+   "count": 54,
+   "kind": "howto",
+   "reading": "close the how-to window",
+   "basis": "I",
+   "example": {
+    "quest": 65575,
+    "scene": "OnScene00000",
+    "args": []
+   }
+  },
+  "WhiteFadeIn": {
+   "count": 52,
+   "kind": "fade",
+   "reading": "white fade in",
+   "basis": "I",
+   "example": {
+    "quest": 69307,
+    "scene": "OnScene00001",
+    "args": [
+     {
+      "define": "FADE_DEFAULT"
+     }
+    ]
+   }
+  },
+  "PlayVfx": {
+   "count": 51,
+   "kind": "vfx",
+   "reading": "play a layout VFX (LOC_VFX_*)",
+   "basis": "I",
+   "example": {
+    "quest": 68822,
+    "scene": "OnScene00024",
+    "args": [
+     {
+      "define": "LOC_VFX_01"
+     }
+    ]
+   }
+  },
+  "CleanupLCutActors": {
+   "count": 48,
+   "kind": "spawn",
+   "reading": "remove scene-only cut actors",
+   "basis": "I",
+   "example": {
+    "quest": 69158,
+    "scene": "OnScene00007",
+    "args": [
+     {
+      "param": 1
+     },
+     {
+      "param": 2
+     },
+     {
+      "result": 8
+     }
+    ]
+   }
+  },
+  "PathMove": {
+   "count": 44,
+   "kind": "move",
+   "reading": "move along a path",
+   "basis": "I",
+   "example": {
+    "quest": 69910,
+    "scene": "OnScene00007",
+    "args": [
+     {
+      "define": "LOC_PATH_ENPC_0"
+     },
+     {
+      "define": "MOVE_RUN"
+     },
+     {
+      "define": "SPEED_MOUNT_RUN"
+     },
+     {
+      "define": "GROUND_CALC_FREQUENCY_ALL"
+     }
+    ]
+   }
+  },
+  "PlayLandscopeCamera": {
+   "count": 42,
+   "kind": "camera",
+   "reading": "landscape camera preset",
+   "basis": "I",
+   "example": {
+    "quest": 65621,
+    "scene": "OnScene00001",
+    "args": [
+     {
+      "define": "LOC_MARKER_04"
+     }
+    ]
+   }
+  },
+  "PlaySharedGroupTimelineSkippable": {
+   "count": 42,
+   "kind": "vfx",
+   "reading": "skippable shared-group timeline",
+   "basis": "I",
+   "example": {
+    "quest": 69187,
+    "scene": "OnScene00033",
+    "args": [
+     3
+    ]
+   }
+  },
+  "PlayQuestGimmickReaction": {
+   "count": 40,
+   "kind": "gimmick",
+   "reading": "run the quest gimmick reaction of the current sequence",
+   "basis": "I",
+   "example": {
+    "quest": 65605,
+    "scene": "OnScene00003",
+    "args": []
+   }
+  },
+  "Dismount": {
+   "count": 39,
+   "kind": "move",
+   "reading": "dismount the player",
+   "basis": "I",
+   "example": {
+    "quest": 66541,
+    "scene": "OnScene00027",
+    "args": []
+   }
+  },
+  "WhiteFadeOut": {
+   "count": 39,
+   "kind": "fade",
+   "reading": "white fade out",
+   "basis": "I",
+   "example": {
+    "quest": 69307,
+    "scene": "OnScene00001",
+    "args": [
+     {
+      "define": "FADE_DEFAULT"
+     }
+    ]
+   }
+  },
+  "table.insert": {
+   "count": 39,
+   "kind": "other",
+   "reading": "unmapped",
+   "basis": "I",
+   "example": {
+    "quest": 69917,
+    "scene": "OnScene00012",
+    "args": [
+     {
+      "expr": "{}"
+     },
+     {
+      "define": "TEXT_AKTKMB102_04381_A3_000_174"
+     }
+    ]
+   }
+  },
+  "EyeLookAt": {
+   "count": 37,
+   "kind": "gaze",
+   "reading": "eye tracking toward an actor",
+   "basis": "I",
+   "example": {
+    "quest": 70132,
+    "scene": "OnScene00054",
+    "args": [
+     {
+      "param": 2
+     },
+     20
+    ]
+   }
+  },
+  "SetFreeWorkU2": {
+   "count": 36,
+   "kind": "work",
+   "reading": "set a free work slot",
+   "basis": "I",
+   "example": {
+    "quest": 69896,
+    "scene": "OnScene00013",
+    "args": [
+     {
+      "define": "PLANDEF_FWINDEX_CUSTOMER_C"
+     },
+     {
+      "select": {
+       "if": "ret#6 == 1",
+       "then": {
+        "define": "PLANDEF_CUISINE_STATE_TEASET"
+       },
+       "else": {
+        "select": {
+         "if": "ret#6 == 2",
+         "then": {
+          "define": "PLANDEF_CUISINE_STATE_OMELETTE"
+         },
+         "else": {
+          "select": {
+           "if": "ret#6 == 3",
+           "then": {
+            "define": "PLANDEF_CUISINE_STATE_STEAK"
+           },
+           "else": {
+            "select": {
+             "if": "not p0:GetFreeWorkU2(PLANDEF_FWINDEX_CUSTOMER_C) == PLANDEF_CUISINE_STATE_NONE",
+             "then": {
+              "select": {
+               "if": "not (p0:GetFreeWorkU2(PLANDEF_FWINDEX_CUSTOMER_C) == PLANDEF_CUISINE_STATE_TEASET ? PLANDEF_SGFOOD_TIMELINEID_TEASET_HIDE : (p0:GetFreeWorkU2(PLANDEF_FWINDEX_CUSTOMER_C) == PLANDEF_CUISINE_STATE_OMELETTE ? PLANDEF_SGFOOD_TIMELINEID_OMELETTE_HIDE : (p0:GetFreeWorkU2(PLANDEF_FWINDEX_CUSTOMER_C) == PLANDEF_CUISINE_STATE_STEAK ? PLANDEF_SGFOOD_TIMELINEID_STEAK_HIDE : nil))) == nil",
+               "then": {
+                "define": "PLANDEF_CUISINE_STATE_NONE"
+               },
+               "else": {
+                "expr": "p0:GetFreeWorkU2(PLANDEF_FWINDEX_CUSTOMER_C)"
+               }
+              }
+             },
+             "else": {
+              "expr": "p0:GetFreeWorkU2(PLANDEF_FWINDEX_CUSTOMER_C)"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  "Gyro": {
+   "count": 33,
+   "kind": "camera",
+   "reading": "camera roll",
+   "basis": "I",
+   "example": {
+    "quest": 68816,
+    "scene": "OnScene00007",
+    "args": [
+     45,
+     45,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "SetMount": {
+   "count": 30,
+   "kind": "mount",
+   "reading": "mount/dismount state",
+   "basis": "I",
+   "example": {
+    "quest": 69910,
+    "scene": "OnScene00007",
+    "args": [
+     {
+      "define": "LCUT_MOUNT0"
+     }
+    ]
+   }
+  },
+  "PLANDEF_UpdateTransferSickness": {
+   "count": 28,
+   "kind": "plandef",
+   "reading": "unmapped (prefix PLANDEF_)",
+   "basis": "I",
+   "example": {
+    "quest": 69904,
+    "scene": "OnScene00017",
+    "args": [
+     {
+      "param": 1
+     },
+     {
+      "define": "EVENTRANGE0"
+     }
+    ]
+   }
+  },
+  "CancelMove": {
+   "count": 27,
+   "kind": "move",
+   "reading": "cancel a move",
+   "basis": "I",
+   "example": {
+    "quest": 70405,
+    "scene": "OnScene00050",
+    "args": []
+   }
+  },
+  "EventPictureOffset": {
+   "count": 23,
+   "kind": "event_picture",
+   "reading": "offset of the event picture",
+   "basis": "I",
+   "example": {
+    "quest": 68009,
+    "scene": "OnScene00001",
+    "args": [
+     50,
+     40,
+     1,
+     1
+    ]
+   }
+  },
+  "Snipe": {
+   "count": 23,
+   "kind": "minigame",
+   "reading": "sniping minigame call",
+   "basis": "I",
+   "example": {
+    "quest": 68031,
+    "scene": "OnScene00012",
+    "args": [
+     {
+      "define": "SNIPE_0"
+     },
+     {
+      "define": "SNIPE_OPTION_DISABLE_FADE_IN"
+     }
+    ]
+   }
+  },
+  "StopScreenShake": {
+   "count": 23,
+   "kind": "camera",
+   "reading": "stop screen shake",
+   "basis": "I",
+   "example": {
+    "quest": 68856,
+    "scene": "OnScene00003",
+    "args": [
+     60
+    ]
+   }
+  },
+  "SetFlying": {
+   "count": 23,
+   "kind": "mount",
+   "reading": "flying state",
+   "basis": "I",
+   "example": {
+    "quest": 69910,
+    "scene": "OnScene00007",
+    "args": [
+     false
+    ]
+   }
+  },
+  "PlayScreenShake": {
+   "count": 22,
+   "kind": "camera",
+   "reading": "screen shake",
+   "basis": "I",
+   "example": {
+    "quest": 68856,
+    "scene": "OnScene00003",
+    "args": [
+     0.07,
+     true,
+     30
+    ]
+   }
+  },
+  "EquipQuestModel": {
+   "count": 21,
+   "kind": "equip",
+   "reading": "dress with a quest equip model (LOC_EQUIPn)",
+   "basis": "I",
+   "example": {
+    "quest": 67775,
+    "scene": "OnScene00014",
+    "args": [
+     {
+      "define": "LOC_MPEQ_0_HEAD"
+     }
+    ]
+   }
+  },
+  "SetSceneEndRollback": {
+   "count": 21,
+   "kind": "skip_control",
+   "reading": "rollback direction when the scene ends early",
+   "basis": "I",
+   "example": {
+    "quest": 68063,
+    "scene": "OnScene00001",
+    "args": [
+     {
+      "define": "ROLLBACK_POSITION"
+     },
+     false
+    ]
+   }
+  },
+  "TurnToLayout": {
+   "count": 20,
+   "kind": "turn",
+   "reading": "turn to a layout marker (LOC_*)",
+   "basis": "I",
+   "example": {
+    "quest": 70904,
+    "scene": "OnScene00005",
+    "args": [
+     {
+      "define": "LEVEL_MARKER_DISP_01"
+     }
+    ]
+   }
+  },
+  "PlayLandscapeCamera": {
+   "count": 19,
+   "kind": "camera",
+   "reading": "landscape camera preset",
+   "basis": "I",
+   "example": {
+    "quest": 65900,
+    "scene": "OnScene00011",
+    "args": [
+     {
+      "define": "LOC_MARKER_0"
+     }
+    ]
+   }
+  },
+  "WaitForSharedGroupTimeline": {
+   "count": 19,
+   "kind": "wait",
+   "reading": "wait for a layout shared-group timeline (SG_*)",
+   "basis": "I",
+   "example": {
+    "quest": 69896,
+    "scene": "OnScene00013",
+    "args": [
+     {
+      "select": {
+       "if": "p0:GetFreeWorkU2(PLANDEF_FWINDEX_CUSTOMER_C) == PLANDEF_CUISINE_STATE_TEASET",
+       "then": {
+        "define": "PLANDEF_SGFOOD_TIMELINEID_TEASET_HIDE"
+       },
+       "else": {
+        "select": {
+         "if": "p0:GetFreeWorkU2(PLANDEF_FWINDEX_CUSTOMER_C) == PLANDEF_CUISINE_STATE_OMELETTE",
+         "then": {
+          "define": "PLANDEF_SGFOOD_TIMELINEID_OMELETTE_HIDE"
+         },
+         "else": {
+          "select": {
+           "if": "p0:GetFreeWorkU2(PLANDEF_FWINDEX_CUSTOMER_C) == PLANDEF_CUISINE_STATE_STEAK",
+           "then": {
+            "define": "PLANDEF_SGFOOD_TIMELINEID_STEAK_HIDE"
+           },
+           "else": null
+          }
+         }
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  "LastingBGM": {
+   "count": 16,
+   "kind": "bgm",
+   "reading": "persistent BGM",
+   "basis": "I",
+   "example": {
+    "quest": 68610,
+    "scene": "OnScene00012",
+    "args": []
+   }
+  },
+  "ShortTalkWithLineVoice": {
+   "count": 15,
+   "kind": "short_talk",
+   "reading": "balloon line with a voice line",
+   "basis": "I",
+   "example": {
+    "quest": 69999,
+    "scene": "OnScene00018",
+    "args": [
+     {
+      "param": 1
+     },
+     {
+      "define": "TEXT_AKTKMG114_04463_PASSER_000_090"
+     },
+     {
+      "define": "TALK_SHAPE_NORMAL"
+     },
+     {
+      "define": "SPEAK_NONE"
+     },
+     {
+      "define": "PLANDEF_LINEVOICE_PARAM_AKTKMF114_001"
+     },
+     {
+      "define": "SHORTTALK_TIME_LONGEST"
+     }
+    ]
+   }
+  },
+  "PointMenuChangeButtonState": {
+   "count": 15,
+   "kind": "other",
+   "reading": "unmapped",
+   "basis": "I",
+   "example": {
+    "quest": 70399,
+    "scene": "OnScene00004",
+    "args": [
+     {
+      "define": "POINTMENU_00"
+     },
+     {
+      "define": "POINTMENU_BUTTON_STATE_CHECKED"
+     },
+     0
+    ]
+   }
+  },
+  "Move": {
+   "count": 13,
+   "kind": "move",
+   "reading": "move to a LOC_* marker (MOVE_WALK/RUN, speed)",
+   "basis": "I",
+   "example": {
+    "quest": 65958,
+    "scene": "OnScene00010",
+    "args": [
+     {
+      "define": "LOC_POSITION0"
+     },
+     {
+      "define": "MOVE_WALK"
+     }
+    ]
+   }
+  },
+  "table.remove": {
+   "count": 12,
+   "kind": "other",
+   "reading": "unmapped",
+   "basis": "I",
+   "example": {
+    "quest": 70408,
+    "scene": "OnScene00035",
+    "args": [
+     {
+      "expr": "{}"
+     },
+     {
+      "result": 60
+     }
+    ]
+   }
+  },
+  "PlayStaffRoll": {
+   "count": 10,
+   "kind": "staff_roll",
+   "reading": "start the staff roll",
+   "basis": "I",
+   "example": {
+    "quest": 65964,
+    "scene": "OnScene00005",
+    "args": [
+     1
+    ]
+   }
+  },
+  "ResetBGM": {
+   "count": 10,
+   "kind": "bgm",
+   "reading": "restore the zone BGM",
+   "basis": "I",
+   "example": {
+    "quest": 68610,
+    "scene": "OnScene00012",
+    "args": []
+   }
+  },
+  "OpenLuaUI": {
+   "count": 9,
+   "kind": "ui",
+   "reading": "open a scripted UI",
+   "basis": "I",
+   "example": {
+    "quest": 65781,
+    "scene": "OnScene00003",
+    "args": [
+     {
+      "define": "OPEN_LUA_UI_CONTENTS_TUTORIAL"
+     },
+     {
+      "define": "CONTENTSTUTORIAL_BEGINNER_01"
+     }
+    ]
+   }
+  },
+  "CreateCharacterWithSub": {
+   "count": 9,
+   "kind": "spawn",
+   "reading": "create a scene character with a sub-model",
+   "basis": "I",
+   "example": {
+    "quest": 69910,
+    "scene": "OnScene00007",
+    "args": [
+     {
+      "define": "LCUT_ACTOR0"
+     },
+     {
+      "define": "LCUT_MOUNT0"
+     },
+     {
+      "param": 1
+     },
+     {
+      "define": "ARRANGE_TYPE_FRONT"
+     },
+     0
+    ]
+   }
+  },
+  "InvisibleStandObject": {
+   "count": 9,
+   "kind": "visibility",
+   "reading": "hide a stand-in object",
+   "basis": "I",
+   "example": {
+    "quest": 69913,
+    "scene": "OnScene00006",
+    "args": [
+     {
+      "define": "INVIS_EOBJ0"
+     }
+    ]
+   }
+  },
+  "TalkAsync": {
+   "count": 8,
+   "kind": "talk",
+   "reading": "line without waiting for confirmation",
+   "basis": "I",
+   "example": {
+    "quest": 65957,
+    "scene": "OnScene00006",
+    "args": [
+     {
+      "param": 1
+     },
+     {
+      "param": 0
+     },
+     {
+      "define": "TEXT_GAIUSE609_00421_TATARU_000_076"
+     },
+     {
+      "define": "TALK_SHAPE_EMPHASIS"
+     }
+    ]
+   }
+  },
+  "CloseTalk": {
+   "count": 8,
+   "kind": "talk_close",
+   "reading": "close the dialogue window",
+   "basis": "I",
+   "example": {
+    "quest": 65957,
+    "scene": "OnScene00006",
+    "args": []
+   }
+  },
+  "BalloonTalk": {
+   "count": 8,
+   "kind": "short_talk",
+   "reading": "balloon line",
+   "basis": "I",
+   "example": {
+    "quest": 69908,
+    "scene": "OnScene00026",
+    "args": [
+     {
+      "param": 0
+     },
+     {
+      "define": "TEXT_AKTKMA116_04372_BALLOON_100_111"
+     },
+     2000
+    ]
+   }
+  },
+  "PointMenu": {
+   "count": 8,
+   "kind": "other",
+   "reading": "unmapped",
+   "basis": "I",
+   "example": {
+    "quest": 70399,
+    "scene": "OnScene00004",
+    "args": [
+     {
+      "define": "POINTMENU_00"
+     },
+     0
+    ]
+   }
+  },
+  "p0.CancelEventScene": {
+   "count": 7,
+   "kind": "other",
+   "reading": "unmapped",
+   "basis": "I",
+   "example": {
+    "quest": 65614,
+    "scene": "OnScene00006",
+    "args": []
+   }
+  },
+  "CreateCharacterPc": {
+   "count": 7,
+   "kind": "spawn",
+   "reading": "create a scene player-model character",
+   "basis": "I",
+   "example": {
+    "quest": 69939,
+    "scene": "OnScene00012",
+    "args": [
+     {
+      "param": 1
+     },
+     {
+      "define": "ARRANGE_TYPE_BACK"
+     },
+     0.01,
+     {
+      "define": "CREATEPC_ON"
+     }
+    ]
+   }
+  },
+  "ScreenGC": {
+   "count": 6,
+   "kind": "other",
+   "reading": "unmapped",
+   "basis": "I",
+   "example": {
+    "quest": 66219,
+    "scene": "OnScene00002",
+    "args": [
+     {
+      "expr": "p1:GetGrandCompany()"
+     },
+     {
+      "expr": "p1:GetGrandCompanyRank(p1:GetGrandCompany())"
+     },
+     {
+      "define": "JINGLE_GC_IN_GRI"
+     }
+    ]
+   }
+  },
+  "SwimOut": {
+   "count": 6,
+   "kind": "other",
+   "reading": "unmapped",
+   "basis": "I",
+   "example": {
+    "quest": 68023,
+    "scene": "OnScene00001",
+    "args": [
+     10,
+     0,
+     10,
+     {
+      "define": "MOVE_WALK"
+     }
+    ]
+   }
+  },
+  "WorldTime": {
+   "count": 5,
+   "kind": "sync",
+   "reading": "world time lookup/set",
+   "basis": "I",
+   "example": {
+    "quest": 68069,
+    "scene": "OnScene00016",
+    "args": [
+     21,
+     0
+    ]
+   }
+  },
+  "StopAimingCamera": {
+   "count": 5,
+   "kind": "camera",
+   "reading": "stop the aiming camera",
+   "basis": "I",
+   "example": {
+    "quest": 69910,
+    "scene": "OnScene00007",
+    "args": [
+     true
+    ]
+   }
+  },
+  "CreateCharacterPcByLayoutId": {
+   "count": 5,
+   "kind": "spawn",
+   "reading": "create a scene player-model character at a layout id",
+   "basis": "I",
+   "example": {
+    "quest": 69921,
+    "scene": "OnScene00052",
+    "args": [
+     {
+      "define": "LOC_MARKER1"
+     }
+    ]
+   }
+  },
+  "InstanceDungeonOpenDisplay": {
+   "count": 5,
+   "kind": "ui",
+   "reading": "show the unlocked-duty notice",
+   "basis": "I",
+   "example": {
+    "quest": 70782,
+    "scene": "OnScene00023",
+    "args": [
+     {
+      "define": "INSTANCEDUNGEON0"
+     },
+     {
+      "define": "UNLOCK_IMAGE_01"
+     }
+    ]
+   }
+  },
+  "TalkChaseTarget": {
+   "count": 4,
+   "kind": "other",
+   "reading": "unmapped",
+   "basis": "I",
+   "example": {
+    "quest": 69896,
+    "scene": "OnScene00007",
+    "args": [
+     {
+      "param": 1
+     },
+     {
+      "param": 2
+     },
+     {
+      "define": "ACTOR1"
+     },
+     {
+      "define": "SEQEV_ALISAIE_ACCOMANY"
+     }
+    ]
+   }
+  },
+  "FakeNotice": {
+   "count": 4,
+   "kind": "ui",
+   "reading": "scripted notice banner",
+   "basis": "I",
+   "example": {
+    "quest": 69920,
+    "scene": "OnScene00023",
+    "args": [
+     {
+      "define": "TEXT_AKTKMB105_04384_TODO_04"
+     }
+    ]
+   }
+  },
+  "NpcEquip": {
+   "count": 4,
+   "kind": "equip",
+   "reading": "equip an NPC",
+   "basis": "I",
+   "example": {
+    "quest": 69939,
+    "scene": "OnScene00012",
+    "args": [
+     {
+      "define": "NPCEQUIP_COSPLAY0"
+     }
+    ]
+   }
+  },
+  "BattleModeEx": {
+   "count": 4,
+   "kind": "battle_mode",
+   "reading": "draw weapon (extended)",
+   "basis": "I",
+   "example": {
+    "quest": 70415,
+    "scene": "OnScene00003",
+    "args": [
+     {
+      "param": 0
+     },
+     false,
+     0
+    ]
+   }
+  },
+  "PLANDEF_CircuitSelect": {
+   "count": 4,
+   "kind": "plandef",
+   "reading": "unmapped (prefix PLANDEF_)",
+   "basis": "I",
+   "example": {
+    "quest": 70904,
+    "scene": "OnScene00060",
+    "args": [
+     {
+      "select": {
+       "if": "PLANDEF_CORRECT_FREEWORK_DIAMOND <= p0:GetFreeWorkU2(PLANDEF_CIRCUIT_FREEWORK_N_W)",
+       "then": {
+        "select": {
+         "if": "p0:GetFreeWorkU2(PLANDEF_CIRCUIT_FREEWORK_N_W) <= PLANDEF_CORRECT_FREEWORK_SQUARE",
+         "then": {
+          "expr": "PLANDEF_CORRECT_FWCONVERTTL_TABLE[(p0:GetFreeWorkU2(PLANDEF_CIRCUIT_FREEWORK_N_W) + 1)]"
+         },
+         "else": {
+          "define": "PLANDEF_TL_CIRCUIT_DIAMOND"
+         }
+        }
+       },
+       "else": {
+        "define": "PLANDEF_TL_CIRCUIT_DIAMOND"
+       }
+      }
+     }
+    ]
+   }
+  },
+  "PLANDEF_AllCircuitCorrectCheck": {
+   "count": 4,
+   "kind": "plandef",
+   "reading": "unmapped (prefix PLANDEF_)",
+   "basis": "I",
+   "example": {
+    "quest": 70904,
+    "scene": "OnScene00060",
+    "args": [
+     {
+      "define": "PLANDEF_CIRCUIT_FREEWORK_N_W"
+     },
+     {
+      "result": 3
+     }
+    ]
+   }
+  },
+  "PLANDEF_SuccessLcut": {
+   "count": 4,
+   "kind": "plandef",
+   "reading": "unmapped (prefix PLANDEF_)",
+   "basis": "I",
+   "example": {
+    "quest": 70904,
+    "scene": "OnScene00061",
+    "args": [
+     {
+      "param": 1
+     },
+     {
+      "param": 2
+     }
+    ]
+   }
+  },
+  "checkEquippedItemLevel": {
+   "count": 3,
+   "kind": "other",
+   "reading": "unmapped",
+   "basis": "I",
+   "example": {
+    "quest": 65737,
+    "scene": "OnScene00001",
+    "args": [
+     {
+      "param": 1
+     }
+    ]
+   }
+  },
+  "StopHandShake": {
+   "count": 3,
+   "kind": "other",
+   "reading": "unmapped",
+   "basis": "I",
+   "example": {
+    "quest": 65949,
+    "scene": "OnScene00003",
+    "args": []
+   }
+  },
+  "GrandCompanyAssignment": {
+   "count": 3,
+   "kind": "other",
+   "reading": "unmapped",
+   "basis": "I",
+   "example": {
+    "quest": 66219,
+    "scene": "OnScene00002",
+    "args": [
+     {
+      "define": "ORDER_OF_TWIN_ADDER"
+     }
+    ]
+   }
+  },
+  "p2.LookAt": {
+   "count": 3,
+   "kind": "other",
+   "reading": "unmapped",
+   "basis": "I",
+   "example": {
+    "quest": 68027,
+    "scene": "OnScene00000",
+    "args": [
+     {
+      "param": 1
+     }
+    ]
+   }
+  },
+  "Weather": {
+   "count": 3,
+   "kind": "other",
+   "reading": "unmapped",
+   "basis": "I",
+   "example": {
+    "quest": 68069,
+    "scene": "OnScene00016",
+    "args": [
+     {
+      "define": "LOC_WEATHER_01"
+     }
+    ]
+   }
+  },
+  "SetLodHigh": {
+   "count": 3,
+   "kind": "set",
+   "reading": "unmapped (prefix Set)",
+   "basis": "I",
+   "example": {
+    "quest": 69185,
+    "scene": "OnScene00010",
+    "args": [
+     true
+    ]
+   }
+  },
+  "PlayEmote": {
+   "count": 3,
+   "kind": "play",
+   "reading": "unmapped (prefix Play)",
+   "basis": "I",
+   "example": {
+    "quest": 69301,
+    "scene": "OnScene00018",
+    "args": [
+     {
+      "define": "LOC_EMOTE_SILENCE"
+     }
+    ]
+   }
+  },
+  "WaitForEmote": {
+   "count": 3,
+   "kind": "wait",
+   "reading": "unmapped (prefix WaitFor)",
+   "basis": "I",
+   "example": {
+    "quest": 69301,
+    "scene": "OnScene00018",
+    "args": [
+     {
+      "define": "LOC_EMOTE_SILENCE"
+     }
+    ]
+   }
+  },
+  "PlayDirectionalAimingCamera": {
+   "count": 3,
+   "kind": "play",
+   "reading": "unmapped (prefix Play)",
+   "basis": "I",
+   "example": {
+    "quest": 69910,
+    "scene": "OnScene00007",
+    "args": [
+     0,
+     0,
+     -15,
+     0,
+     8,
+     90
+    ]
+   }
+  },
+  "p0.UpdownPan": {
+   "count": 3,
+   "kind": "other",
+   "reading": "unmapped",
+   "basis": "I",
+   "example": {
+    "quest": 69926,
+    "scene": "OnScene00004",
+    "args": [
+     0,
+     -5,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "table.maxn": {
+   "count": 3,
+   "kind": "other",
+   "reading": "unmapped",
+   "basis": "I",
+   "example": {
+    "quest": 70905,
+    "scene": "OnScene00056",
+    "args": [
+     {
+      "expr": "{}"
+     }
+    ]
+   }
+  },
+  "PlayHandShake": {
+   "count": 2,
+   "kind": "play",
+   "reading": "unmapped (prefix Play)",
+   "basis": "I",
+   "example": {
+    "quest": 67154,
+    "scene": "OnScene00001",
+    "args": []
+   }
+  },
+  "Distance": {
+   "count": 2,
+   "kind": "other",
+   "reading": "unmapped",
+   "basis": "I",
+   "example": {
+    "quest": 68022,
+    "scene": "OnScene00007",
+    "args": [
+     {
+      "define": "LOC_MARKER_01"
+     }
+    ]
+   }
+  },
+  "os.time": {
+   "count": 2,
+   "kind": "other",
+   "reading": "unmapped",
+   "basis": "I",
+   "example": {
+    "quest": 68824,
+    "scene": "OnScene00007",
+    "args": []
+   }
+  },
+  "math.randomseed": {
+   "count": 2,
+   "kind": "other",
+   "reading": "unmapped",
+   "basis": "I",
+   "example": {
+    "quest": 68824,
+    "scene": "OnScene00007",
+    "args": [
+     {
+      "expr": "os.time()"
+     }
+    ]
+   }
+  },
+  "math.random": {
+   "count": 2,
+   "kind": "other",
+   "reading": "unmapped",
+   "basis": "I",
+   "example": {
+    "quest": 68824,
+    "scene": "OnScene00007",
+    "args": [
+     {
+      "unresolved": "loop-var"
+     },
+     {
+      "expr": "#{1={1=ret#2, 2=1}, 2={1=ret#9, 2=8}, 3={1=ret#4, 2=3}, 4={1=ret#5, 2=4}, 5={1=ret#3, 2=2}, 6={1=ret#7, 2=6}, 7={1=ret#8, 2=7}, 8={1=ret#6, 2=5}}"
+     }
+    ]
+   }
+  },
+  "ChangeWeather": {
+   "count": 2,
+   "kind": "other",
+   "reading": "unmapped",
+   "basis": "I",
+   "example": {
+    "quest": 69414,
+    "scene": "OnScene00006",
+    "args": [
+     {
+      "select": {
+       "if": "p0:GetWeather() == WEATHER_FOG",
+       "then": {
+        "define": "WEATHER_CLOUD"
+       },
+       "else": {
+        "expr": "p0:GetWeather()"
+       }
+      }
+     },
+     600
+    ]
+   }
+  },
+  "RevisibleStandObject": {
+   "count": 2,
+   "kind": "other",
+   "reading": "unmapped",
+   "basis": "I",
+   "example": {
+    "quest": 69894,
+    "scene": "OnScene00001",
+    "args": [
+     {
+      "define": "REVISIBLE_STAND_OBJECT0"
+     }
+    ]
+   }
+  },
+  "CancelSequentialEvent": {
+   "count": 2,
+   "kind": "sequential",
+   "reading": "cancel a sequential event",
+   "basis": "I",
+   "example": {
+    "quest": 69901,
+    "scene": "OnScene00015",
+    "args": [
+     {
+      "result": 4
+     }
+    ]
+   }
+  },
+  "PlayTargetAimingCamera": {
+   "count": 2,
+   "kind": "play",
+   "reading": "unmapped (prefix Play)",
+   "basis": "I",
+   "example": {
+    "quest": 69936,
+    "scene": "OnScene00028",
+    "args": [
+     {
+      "define": "PLANDEF_LOC_POS_ACTOR6"
+     },
+     0,
+     0,
+     -15,
+     false,
+     -4,
+     4,
+     90
+    ]
+   }
+  },
+  "PLANDEF_GoalLcut_Chase01": {
+   "count": 2,
+   "kind": "plandef",
+   "reading": "unmapped (prefix PLANDEF_)",
+   "basis": "I",
+   "example": {
+    "quest": 70422,
+    "scene": "OnScene00024",
+    "args": [
+     {
+      "param": 1
+     }
+    ]
+   }
+  },
+  "PLANDEF_GoalLcut_Lead01": {
+   "count": 2,
+   "kind": "plandef",
+   "reading": "unmapped (prefix PLANDEF_)",
+   "basis": "I",
+   "example": {
+    "quest": 70429,
+    "scene": "OnScene00006",
+    "args": [
+     {
+      "param": 1
+     }
+    ]
+   }
+  },
+  "PLANDEF_GoalLcut_Lead02": {
+   "count": 2,
+   "kind": "plandef",
+   "reading": "unmapped (prefix PLANDEF_)",
+   "basis": "I",
+   "example": {
+    "quest": 70429,
+    "scene": "OnScene00021",
+    "args": [
+     {
+      "param": 1
+     }
+    ]
+   }
+  },
+  "PLANDEF_GoalLcut_Lead03": {
+   "count": 2,
+   "kind": "plandef",
+   "reading": "unmapped (prefix PLANDEF_)",
+   "basis": "I",
+   "example": {
+    "quest": 70429,
+    "scene": "OnScene00036",
+    "args": [
+     {
+      "param": 1
+     }
+    ]
+   }
+  },
+  "PLANDEF_GoalLcut": {
+   "count": 2,
+   "kind": "plandef",
+   "reading": "unmapped (prefix PLANDEF_)",
+   "basis": "I",
+   "example": {
+    "quest": 70472,
+    "scene": "OnScene00009",
+    "args": [
+     {
+      "param": 1
+     }
+    ]
+   }
+  },
+  "ChangeEnvSoundVolume": {
+   "count": 2,
+   "kind": "other",
+   "reading": "unmapped",
+   "basis": "I",
+   "example": {
+    "quest": 70485,
+    "scene": "OnScene00017",
+    "args": [
+     {
+      "define": "ENVSOUND_VOLUMERATETYPE_50"
+     }
+    ]
+   }
+  },
+  "FormatString": {
+   "count": 2,
+   "kind": "other",
+   "reading": "unmapped",
+   "basis": "I",
+   "example": {
+    "quest": 70904,
+    "scene": "OnScene00038",
+    "args": [
+     {
+      "define": "TEXT_KINGMI105_05368_SYSTEM_170_260"
+     },
+     {
+      "unresolved": "branch-merge"
+     }
+    ]
+   }
+  },
+  "print": {
+   "count": 1,
+   "kind": "other",
+   "reading": "unmapped",
+   "basis": "I",
+   "example": {
+    "quest": 65665,
+    "scene": "OnScene00001",
+    "args": [
+     "======== OnScene00050 ========"
+    ]
+   }
+  },
+  "SetGlassesAccessories": {
+   "count": 1,
+   "kind": "set",
+   "reading": "unmapped (prefix Set)",
+   "basis": "I",
+   "example": {
+    "quest": 67893,
+    "scene": "OnScene00013",
+    "args": [
+     0
+    ]
+   }
+  },
+  "PlayTwoShotCamera2": {
+   "count": 1,
+   "kind": "play",
+   "reading": "unmapped (prefix Play)",
+   "basis": "I",
+   "example": {
+    "quest": 69181,
+    "scene": "OnScene00011",
+    "args": [
+     {
+      "define": "TWOSHOT_TYPE_LEFT_ZOOM"
+     },
+     {
+      "param": 1
+     },
+     {
+      "param": 2
+     },
+     0
+    ]
+   }
+  },
+  "PLANDEF_ResetTransferSickness": {
+   "count": 1,
+   "kind": "plandef",
+   "reading": "unmapped (prefix PLANDEF_)",
+   "basis": "I",
+   "example": {
+    "quest": 69904,
+    "scene": "OnScene00011",
+    "args": []
+   }
+  },
+  "SetFreeWorkU4": {
+   "count": 1,
+   "kind": "set",
+   "reading": "unmapped (prefix Set)",
+   "basis": "I",
+   "example": {
+    "quest": 69938,
+    "scene": "OnScene00012",
+    "args": [
+     {
+      "define": "PLANDEF_FWINEDX_U4_1_CARROT_COLORTYPE"
+     },
+     {
+      "select": {
+       "if": "ret#2 == 1",
+       "then": {
+        "define": "CAROT_COLOR_TYPE_ORANGE"
+       },
+       "else": {
+        "select": {
+         "if": "ret#2 == 2",
+         "then": {
+          "define": "CAROT_COLOR_TYPE_BLUE"
+         },
+         "else": {
+          "select": {
+           "if": "ret#2 == 3",
+           "then": {
+            "define": "CAROT_COLOR_TYPE_YELLOW"
+           },
+           "else": {
+            "select": {
+             "if": "ret#2 == 4",
+             "then": {
+              "define": "CAROT_COLOR_TYPE_RED"
+             },
+             "else": null
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  "PlayToBeContinued": {
+   "count": 1,
+   "kind": "play",
+   "reading": "unmapped (prefix Play)",
+   "basis": "I",
+   "example": {
+    "quest": 70058,
+    "scene": "OnScene00030",
+    "args": []
+   }
+  },
+  "LookAtLayout": {
+   "count": 1,
+   "kind": "other",
+   "reading": "unmapped",
+   "basis": "I",
+   "example": {
+    "quest": 70783,
+    "scene": "OnScene00009",
+    "args": [
+     {
+      "define": "LOC_MARKER_01"
+     }
+    ]
+   }
+  }
+ }
+}

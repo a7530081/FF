@@ -1,0 +1,1274 @@
+{
+ "generatedBy": "tools/story/_msq_opening_steps.py",
+ "route": "uldah",
+ "quests": [
+  {
+   "questId": 66130,
+   "name": "歡迎來到沙漠之都",
+   "englishName": "Coming to Ul'dah",
+   "basis": "reference-derived steps; NPC/item/place names local-sheet",
+   "sources": [
+    "https://ffxiv.consolegameswiki.com/wiki/Coming_to_Ul'dah",
+    "https://www.garlandtools.org/db/doc/quest/en/2/66130.json"
+   ],
+   "variantOf": null,
+   "monsterNamesBasis": "English monster names in step targets are reference-derived (CGW/Thonky); TC BNpcName for solo-duty enemies is unresolved until the QuestBattle params are traced as tools/story/build_battles.py did for QuestBattle 112. Field kill names come from the local kill listeners (BNpcBase) and spawn captures.",
+   "steps": [
+    {
+     "type": "talk",
+     "target": "維蒙德",
+     "localTodoIndex": null,
+     "choreTags": [],
+     "localTodoText": null,
+     "adaptation": "keep",
+     "note": "Quest offer in the opening; original text kept."
+    },
+    {
+     "type": "travel",
+     "target": "流沙屋",
+     "localTodoIndex": 0,
+     "choreTags": [
+      "pure-travel"
+     ],
+     "localTodoText": "和流沙屋的莫莫蒂對話",
+     "adaptation": "auto",
+     "note": "Auto-path up to the Quicksand."
+    },
+    {
+     "type": "cutscene",
+     "target": "冒險者登記 (CUT_EVENT)",
+     "localTodoIndex": 0,
+     "choreTags": [],
+     "localTodoText": "和流沙屋的莫莫蒂對話",
+     "adaptation": "keep",
+     "note": "Registration scene; native CUTB is still unplayable, excerpt meanwhile."
+    },
+    {
+     "type": "talk",
+     "target": "莫莫蒂",
+     "localTodoIndex": 0,
+     "choreTags": [
+      "repeated-confirmation"
+     ],
+     "localTodoText": "和流沙屋的莫莫蒂對話",
+     "adaptation": "condense",
+     "note": "Original second talk for the city briefing merged into the registration talk."
+    }
+   ],
+   "estimateSeconds": {
+    "original": 212,
+    "adaptedElapsed": 195,
+    "adaptedAttention": 185,
+    "inputs": {
+     "travelSeconds": 17,
+     "zoneChanges": 0,
+     "dialogueLines": 46,
+     "cutsceneRefs": 1,
+     "kills": 0,
+     "soloDuties": 0
+    },
+    "basis": "derived estimate (assumptions in tools/story/_msq_opening_steps.py); not measured play"
+   }
+  },
+  {
+   "questId": 66104,
+   "name": "冒險者入門",
+   "englishName": "Close to Home (THM variant; 66104 GLA, 66105 PGL)",
+   "basis": "reference-derived steps; NPC/item/place names local-sheet",
+   "sources": [
+    "https://ffxiv.consolegameswiki.com/wiki/Close_to_Home_(Ul'dah)"
+   ],
+   "variantOf": 66106,
+   "monsterNamesBasis": "English monster names in step targets are reference-derived (CGW/Thonky); TC BNpcName for solo-duty enemies is unresolved until the QuestBattle params are traced as tools/story/build_battles.py did for QuestBattle 112. Field kill names come from the local kill listeners (BNpcBase) and spawn captures.",
+   "steps": [
+    {
+     "type": "interact",
+     "target": "乙太之光 (Aetheryte 9)",
+     "localTodoIndex": 0,
+     "choreTags": [],
+     "localTodoText": "接觸城內的乙太之光",
+     "adaptation": "auto",
+     "note": "Attunes on arrival; unlocks Return/Aethernet in the original. Kept as the aetheryte unlock."
+    },
+    {
+     "type": "talk",
+     "target": "露露茨 (拜訪劍術士行會)",
+     "localTodoIndex": 1,
+     "choreTags": [],
+     "localTodoText": "拜訪劍術士行會",
+     "adaptation": "keep",
+     "note": "Guild contact of the start class (local ToDo 1 target); links to the class quest line."
+    },
+    {
+     "type": "fetch",
+     "target": "莫莫蒂的介紹信 -> 塞塞羅加",
+     "localTodoIndex": 2,
+     "choreTags": [
+      "single-item-fetch"
+     ],
+     "localTodoText": "從塞塞羅加處聽取國際市場的說明",
+     "adaptation": "auto",
+     "note": "Single-item hand-over completes on arrival; market explanation becomes an optional tip."
+    },
+    {
+     "type": "talk",
+     "target": "莫莫蒂",
+     "localTodoIndex": 3,
+     "choreTags": [
+      "return-trip"
+     ],
+     "localTodoText": "向流沙屋的莫莫蒂報告",
+     "adaptation": "chain",
+     "note": "Report merged with the offer of 66131 (same NPC)."
+    }
+   ],
+   "estimateSeconds": {
+    "original": 350,
+    "adaptedElapsed": 260,
+    "adaptedAttention": 148,
+    "inputs": {
+     "travelSeconds": 187,
+     "zoneChanges": 2,
+     "dialogueLines": 55,
+     "cutsceneRefs": 0,
+     "kills": 0,
+     "soloDuties": 0
+    },
+    "basis": "derived estimate (assumptions in tools/story/_msq_opening_steps.py); not measured play"
+   }
+  },
+  {
+   "questId": 66105,
+   "name": "冒險者入門",
+   "englishName": "Close to Home (THM variant; 66104 GLA, 66105 PGL)",
+   "basis": "reference-derived steps; NPC/item/place names local-sheet",
+   "sources": [
+    "https://ffxiv.consolegameswiki.com/wiki/Close_to_Home_(Ul'dah)"
+   ],
+   "variantOf": 66106,
+   "monsterNamesBasis": "English monster names in step targets are reference-derived (CGW/Thonky); TC BNpcName for solo-duty enemies is unresolved until the QuestBattle params are traced as tools/story/build_battles.py did for QuestBattle 112. Field kill names come from the local kill listeners (BNpcBase) and spawn captures.",
+   "steps": [
+    {
+     "type": "interact",
+     "target": "乙太之光 (Aetheryte 9)",
+     "localTodoIndex": 0,
+     "choreTags": [],
+     "localTodoText": "接觸城內的乙太之光",
+     "adaptation": "auto",
+     "note": "Attunes on arrival; unlocks Return/Aethernet in the original. Kept as the aetheryte unlock."
+    },
+    {
+     "type": "talk",
+     "target": "伽伽魯納 (拜訪格鬥士行會)",
+     "localTodoIndex": 1,
+     "choreTags": [],
+     "localTodoText": "拜訪格鬥士行會",
+     "adaptation": "keep",
+     "note": "Guild contact of the start class (local ToDo 1 target); links to the class quest line."
+    },
+    {
+     "type": "fetch",
+     "target": "莫莫蒂的介紹信 -> 塞塞羅加",
+     "localTodoIndex": 2,
+     "choreTags": [
+      "single-item-fetch"
+     ],
+     "localTodoText": "從塞塞羅加處聽取國際市場的說明",
+     "adaptation": "auto",
+     "note": "Single-item hand-over completes on arrival; market explanation becomes an optional tip."
+    },
+    {
+     "type": "talk",
+     "target": "莫莫蒂",
+     "localTodoIndex": 3,
+     "choreTags": [
+      "return-trip"
+     ],
+     "localTodoText": "向流沙屋的莫莫蒂報告",
+     "adaptation": "chain",
+     "note": "Report merged with the offer of 66131 (same NPC)."
+    }
+   ],
+   "estimateSeconds": {
+    "original": 327,
+    "adaptedElapsed": 247,
+    "adaptedAttention": 150,
+    "inputs": {
+     "travelSeconds": 162,
+     "zoneChanges": 2,
+     "dialogueLines": 56,
+     "cutsceneRefs": 0,
+     "kills": 0,
+     "soloDuties": 0
+    },
+    "basis": "derived estimate (assumptions in tools/story/_msq_opening_steps.py); not measured play"
+   }
+  },
+  {
+   "questId": 66106,
+   "name": "冒險者入門",
+   "englishName": "Close to Home (THM variant; 66104 GLA, 66105 PGL)",
+   "basis": "reference-derived steps; NPC/item/place names local-sheet",
+   "sources": [
+    "https://ffxiv.consolegameswiki.com/wiki/Close_to_Home_(Ul'dah)"
+   ],
+   "variantOf": null,
+   "monsterNamesBasis": "English monster names in step targets are reference-derived (CGW/Thonky); TC BNpcName for solo-duty enemies is unresolved until the QuestBattle params are traced as tools/story/build_battles.py did for QuestBattle 112. Field kill names come from the local kill listeners (BNpcBase) and spawn captures.",
+   "steps": [
+    {
+     "type": "interact",
+     "target": "乙太之光 (Aetheryte 9)",
+     "localTodoIndex": 0,
+     "choreTags": [],
+     "localTodoText": "接觸城內的乙太之光",
+     "adaptation": "auto",
+     "note": "Attunes on arrival; unlocks Return/Aethernet in the original. Kept as the aetheryte unlock."
+    },
+    {
+     "type": "talk",
+     "target": "雅雅凱 (拜訪咒術士行會)",
+     "localTodoIndex": 1,
+     "choreTags": [],
+     "localTodoText": "拜訪咒術士行會",
+     "adaptation": "keep",
+     "note": "Guild contact of the start class (local ToDo 1 target); links to the class quest line."
+    },
+    {
+     "type": "fetch",
+     "target": "莫莫蒂的介紹信 -> 塞塞羅加",
+     "localTodoIndex": 2,
+     "choreTags": [
+      "single-item-fetch"
+     ],
+     "localTodoText": "從塞塞羅加處聽取國際市場的說明",
+     "adaptation": "auto",
+     "note": "Single-item hand-over completes on arrival; market explanation becomes an optional tip."
+    },
+    {
+     "type": "talk",
+     "target": "莫莫蒂",
+     "localTodoIndex": 3,
+     "choreTags": [
+      "return-trip"
+     ],
+     "localTodoText": "向流沙屋的莫莫蒂報告",
+     "adaptation": "chain",
+     "note": "Report merged with the offer of 66131 (same NPC)."
+    }
+   ],
+   "estimateSeconds": {
+    "original": 346,
+    "adaptedElapsed": 256,
+    "adaptedAttention": 145,
+    "inputs": {
+     "travelSeconds": 186,
+     "zoneChanges": 2,
+     "dialogueLines": 54,
+     "cutsceneRefs": 0,
+     "kills": 0,
+     "soloDuties": 0
+    },
+    "basis": "derived estimate (assumptions in tools/story/_msq_opening_steps.py); not measured play"
+   }
+  },
+  {
+   "questId": 66131,
+   "name": "前往烏爾達哈調車庫",
+   "englishName": "We Must Rebuild",
+   "basis": "reference-derived steps; NPC/item/place names local-sheet",
+   "sources": [
+    "https://ffxiv.consolegameswiki.com/wiki/We_Must_Rebuild"
+   ],
+   "variantOf": null,
+   "monsterNamesBasis": "English monster names in step targets are reference-derived (CGW/Thonky); TC BNpcName for solo-duty enemies is unresolved until the QuestBattle params are traced as tools/story/build_battles.py did for QuestBattle 112. Field kill names come from the local kill listeners (BNpcBase) and spawn captures.",
+   "steps": [
+    {
+     "type": "travel",
+     "target": "烏爾達哈調車庫 (中薩納蘭)",
+     "localTodoIndex": 0,
+     "choreTags": [
+      "pure-travel"
+     ],
+     "localTodoText": "和烏爾達哈調車庫的帕帕夏恩對話",
+     "adaptation": "auto",
+     "note": "First field: auto-travel, completes on arrival at 帕帕夏恩."
+    },
+    {
+     "type": "talk",
+     "target": "帕帕夏恩",
+     "localTodoIndex": 0,
+     "choreTags": [],
+     "localTodoText": "和烏爾達哈調車庫的帕帕夏恩對話",
+     "adaptation": "chain",
+     "note": "Turn-in merged with the offer of 66207."
+    }
+   ],
+   "estimateSeconds": {
+    "original": 95,
+    "adaptedElapsed": 67,
+    "adaptedAttention": 40,
+    "inputs": {
+     "travelSeconds": 45,
+     "zoneChanges": 1,
+     "dialogueLines": 14,
+     "cutsceneRefs": 0,
+     "kills": 0,
+     "soloDuties": 0
+    },
+    "basis": "derived estimate (assumptions in tools/story/_msq_opening_steps.py); not measured play"
+   }
+  },
+  {
+   "questId": 66207,
+   "name": "美味的慰勞品",
+   "englishName": "Nothing to See Here",
+   "basis": "reference-derived steps; NPC/item/place names local-sheet",
+   "sources": [
+    "https://ffxiv.consolegameswiki.com/wiki/Nothing_to_See_Here",
+    "https://www.garlandtools.org/db/doc/quest/en/2/66207.json"
+   ],
+   "variantOf": null,
+   "monsterNamesBasis": "English monster names in step targets are reference-derived (CGW/Thonky); TC BNpcName for solo-duty enemies is unresolved until the QuestBattle params are traced as tools/story/build_battles.py did for QuestBattle 112. Field kill names come from the local kill listeners (BNpcBase) and spawn captures.",
+   "steps": [
+    {
+     "type": "fetch",
+     "target": "黃昏捲餅 x3 -> 三名銀胄團衛兵",
+     "localTodoIndex": 0,
+     "choreTags": [
+      "multi-recipient-handout"
+     ],
+     "localTodoText": "將黃昏捲餅交給衛兵",
+     "adaptation": "condense",
+     "note": "Three single hand-overs become one auto-routed errand; each completes on arrival."
+    },
+    {
+     "type": "talk",
+     "target": "帕帕夏恩",
+     "localTodoIndex": 1,
+     "choreTags": [
+      "return-trip"
+     ],
+     "localTodoText": "向帕帕夏恩報告",
+     "adaptation": "chain",
+     "note": "Report merged with the offer of 66086."
+    }
+   ],
+   "estimateSeconds": {
+    "original": 120,
+    "adaptedElapsed": 85,
+    "adaptedAttention": 55,
+    "inputs": {
+     "travelSeconds": 50,
+     "zoneChanges": 0,
+     "dialogueLines": 20,
+     "cutsceneRefs": 0,
+     "kills": 0,
+     "soloDuties": 0
+    },
+    "basis": "derived estimate (assumptions in tools/story/_msq_opening_steps.py); not measured play"
+   }
+  },
+  {
+   "questId": 66086,
+   "name": "大霸王樹下",
+   "englishName": "Underneath the Sultantree",
+   "basis": "reference-derived steps; NPC/item/place names local-sheet",
+   "sources": [
+    "https://ffxiv.consolegameswiki.com/wiki/Underneath_the_Sultantree",
+    "https://www.thonky.com/final-fantasy-xiv/quests/underneath-the-sultantree"
+   ],
+   "variantOf": null,
+   "monsterNamesBasis": "English monster names in step targets are reference-derived (CGW/Thonky); TC BNpcName for solo-duty enemies is unresolved until the QuestBattle params are traced as tools/story/build_battles.py did for QuestBattle 112. Field kill names come from the local kill listeners (BNpcBase) and spawn captures.",
+   "steps": [
+    {
+     "type": "cutscene",
+     "target": "CUT_SCENE_02",
+     "localTodoIndex": null,
+     "choreTags": [],
+     "localTodoText": null,
+     "adaptation": "keep",
+     "note": "Lilira has run away."
+    },
+    {
+     "type": "travel",
+     "target": "大霸王樹 (中薩納蘭)",
+     "localTodoIndex": 0,
+     "choreTags": [
+      "pure-travel"
+     ],
+     "localTodoText": "尋找莉莉菈",
+     "adaptation": "auto",
+     "note": ""
+    },
+    {
+     "type": "talk",
+     "target": "穿袍子的少女 (莉莉菈)",
+     "localTodoIndex": 0,
+     "choreTags": [],
+     "localTodoText": "尋找莉莉菈",
+     "adaptation": "keep",
+     "note": "Leads into the duty."
+    },
+    {
+     "type": "instance",
+     "target": "QuestBattle 37 (TerritoryType 270): Blanga + 6 Lesser Blanga, ally 桑克瑞德",
+     "localTodoIndex": 1,
+     "choreTags": [],
+     "localTodoText": "和帕帕夏恩對話",
+     "adaptation": "keep",
+     "note": "Solo duty adapted to the party auto-combat battle format; labelled adaptation."
+    },
+    {
+     "type": "cutscene",
+     "target": "CUT_SCENE_03/04",
+     "localTodoIndex": 1,
+     "choreTags": [],
+     "localTodoText": "和帕帕夏恩對話",
+     "adaptation": "keep",
+     "note": "Echo vision; Thancred and Lilira."
+    },
+    {
+     "type": "talk",
+     "target": "帕帕夏恩",
+     "localTodoIndex": 2,
+     "choreTags": [
+      "return-trip"
+     ],
+     "localTodoText": "和帕帕夏恩對話",
+     "adaptation": "auto",
+     "note": "Return trip auto-travelled; completes on arrival."
+    }
+   ],
+   "estimateSeconds": {
+    "original": 620,
+    "adaptedElapsed": 564,
+    "adaptedAttention": 495,
+    "inputs": {
+     "travelSeconds": 115,
+     "zoneChanges": 0,
+     "dialogueLines": 26,
+     "cutsceneRefs": 3,
+     "kills": 0,
+     "soloDuties": 1
+    },
+    "basis": "derived estimate (assumptions in tools/story/_msq_opening_steps.py); not measured play"
+   }
+  },
+  {
+   "questId": 65839,
+   "name": "預約的禮品",
+   "englishName": "Step Nine",
+   "basis": "reference-derived steps; NPC/item/place names local-sheet",
+   "sources": [
+    "https://ffxiv.consolegameswiki.com/wiki/Step_Nine",
+    "https://www.garlandtools.org/db/doc/quest/en/2/65839.json"
+   ],
+   "variantOf": null,
+   "monsterNamesBasis": "English monster names in step targets are reference-derived (CGW/Thonky); TC BNpcName for solo-duty enemies is unresolved until the QuestBattle params are traced as tools/story/build_battles.py did for QuestBattle 112. Field kill names come from the local kill listeners (BNpcBase) and spawn captures.",
+   "steps": [
+    {
+     "type": "fetch",
+     "target": "南瓜的兌換憑單 -> 佳佳莉",
+     "localTodoIndex": 0,
+     "choreTags": [
+      "single-item-fetch"
+     ],
+     "localTodoText": "將南瓜的兌換憑單交給佳佳莉",
+     "adaptation": "auto",
+     "note": "Hand-over on arrival."
+    },
+    {
+     "type": "fetch",
+     "target": "娜娜莫南瓜 -> 羅傑 (金庫靈柩亭)",
+     "localTodoIndex": 1,
+     "choreTags": [
+      "single-item-fetch"
+     ],
+     "localTodoText": "將娜娜莫南瓜交給金庫靈柩亭的店長羅傑",
+     "adaptation": "auto",
+     "note": "Item relay; completes on arrival."
+    }
+   ],
+   "estimateSeconds": {
+    "original": 144,
+    "adaptedElapsed": 94,
+    "adaptedAttention": 40,
+    "inputs": {
+     "travelSeconds": 89,
+     "zoneChanges": 0,
+     "dialogueLines": 14,
+     "cutsceneRefs": 0,
+     "kills": 0,
+     "soloDuties": 0
+    },
+    "basis": "derived estimate (assumptions in tools/story/_msq_opening_steps.py); not measured play"
+   }
+  },
+  {
+   "questId": 69388,
+   "name": "備戰",
+   "englishName": "Prudence at This Junction",
+   "basis": "reference-derived steps; NPC/item/place names local-sheet",
+   "sources": [
+    "https://ffxiv.consolegameswiki.com/wiki/Prudence_at_This_Junction"
+   ],
+   "variantOf": null,
+   "monsterNamesBasis": "English monster names in step targets are reference-derived (CGW/Thonky); TC BNpcName for solo-duty enemies is unresolved until the QuestBattle params are traced as tools/story/build_battles.py did for QuestBattle 112. Field kill names come from the local kill listeners (BNpcBase) and spawn captures.",
+   "steps": [
+    {
+     "type": "talk",
+     "target": "瓦林",
+     "localTodoIndex": 0,
+     "choreTags": [
+      "repeated-confirmation"
+     ],
+     "localTodoText": "和瓦林對話",
+     "adaptation": "condense",
+     "note": "Merged with the inspection."
+    },
+    {
+     "type": "system",
+     "target": "裝備檢查 (item level >= 5 in 5 slots)",
+     "localTodoIndex": 1,
+     "choreTags": [
+      "gate-check"
+     ],
+     "localTodoText": "讓瓦林查看裝備",
+     "adaptation": "auto",
+     "note": "Passes automatically with the default auto-equip of earned gear; no return trip when it fails."
+    }
+   ],
+   "estimateSeconds": {
+    "original": 73,
+    "adaptedElapsed": 52,
+    "adaptedAttention": 35,
+    "inputs": {
+     "travelSeconds": 28,
+     "zoneChanges": 0,
+     "dialogueLines": 12,
+     "cutsceneRefs": 0,
+     "kills": 0,
+     "soloDuties": 0
+    },
+    "basis": "derived estimate (assumptions in tools/story/_msq_opening_steps.py); not measured play"
+   }
+  },
+  {
+   "questId": 65843,
+   "name": "礦石狂",
+   "englishName": "Out of House and Home",
+   "basis": "reference-derived steps; NPC/item/place names local-sheet",
+   "sources": [
+    "https://ffxiv.consolegameswiki.com/wiki/Out_of_House_and_Home",
+    "https://www.thonky.com/final-fantasy-xiv/quests/out-of-house-and-home",
+    "https://www.garlandtools.org/db/doc/quest/en/2/65843.json"
+   ],
+   "variantOf": null,
+   "monsterNamesBasis": "English monster names in step targets are reference-derived (CGW/Thonky); TC BNpcName for solo-duty enemies is unresolved until the QuestBattle params are traced as tools/story/build_battles.py did for QuestBattle 112. Field kill names come from the local kill listeners (BNpcBase) and spawn captures.",
+   "steps": [
+    {
+     "type": "travel",
+     "target": "黑塵驛站南方隧道",
+     "localTodoIndex": 0,
+     "choreTags": [
+      "pure-travel"
+     ],
+     "localTodoText": "把大塊銀礦石擺在岩盤的裂痕上",
+     "adaptation": "auto",
+     "note": ""
+    },
+    {
+     "type": "interact",
+     "target": "大塊銀礦石 -> 岩盤的裂痕",
+     "localTodoIndex": 0,
+     "choreTags": [],
+     "localTodoText": "把大塊銀礦石擺在岩盤的裂痕上",
+     "adaptation": "auto",
+     "note": "Placed on arrival."
+    },
+    {
+     "type": "kill",
+     "target": "3 spawned enemies (ENEMY0-2 layout 3785130/1/4; reference: Silver Coblyn x3)",
+     "localTodoIndex": 0,
+     "choreTags": [],
+     "localTodoText": "把大塊銀礦石擺在岩盤的裂痕上",
+     "adaptation": "auto",
+     "note": "Counted from normal auto-combat. BNpcName unresolved locally."
+    },
+    {
+     "type": "talk",
+     "target": "瓦林",
+     "localTodoIndex": 1,
+     "choreTags": [
+      "return-trip"
+     ],
+     "localTodoText": "向瓦林報告",
+     "adaptation": "auto",
+     "note": "Completes on arrival."
+    }
+   ],
+   "estimateSeconds": {
+    "original": 172,
+    "adaptedElapsed": 125,
+    "adaptedAttention": 25,
+    "inputs": {
+     "travelSeconds": 92,
+     "zoneChanges": 0,
+     "dialogueLines": 8,
+     "cutsceneRefs": 0,
+     "kills": 3,
+     "soloDuties": 0
+    },
+    "basis": "derived estimate (assumptions in tools/story/_msq_opening_steps.py); not measured play"
+   }
+  },
+  {
+   "questId": 65856,
+   "name": "成功的兩面",
+   "englishName": "Way Down in the Hole",
+   "basis": "reference-derived steps; NPC/item/place names local-sheet",
+   "sources": [
+    "https://ffxiv.consolegameswiki.com/wiki/Way_Down_in_the_Hole",
+    "https://www.thonky.com/final-fantasy-xiv/quests/way-down-in-the-hole",
+    "https://www.garlandtools.org/db/doc/quest/en/2/65856.json"
+   ],
+   "variantOf": null,
+   "monsterNamesBasis": "English monster names in step targets are reference-derived (CGW/Thonky); TC BNpcName for solo-duty enemies is unresolved until the QuestBattle params are traced as tools/story/build_battles.py did for QuestBattle 112. Field kill names come from the local kill listeners (BNpcBase) and spawn captures.",
+   "steps": [
+    {
+     "type": "talk",
+     "target": "維斯坦",
+     "localTodoIndex": 0,
+     "choreTags": [],
+     "localTodoText": "和維斯坦對話",
+     "adaptation": "keep",
+     "note": ""
+    },
+    {
+     "type": "fetch",
+     "target": "可愛的生薑餅乾 x4 -> 貧窮的小孩",
+     "localTodoIndex": 1,
+     "choreTags": [
+      "multi-recipient-handout"
+     ],
+     "localTodoText": "將可愛的生薑餅乾交給貧窮的小孩",
+     "adaptation": "condense",
+     "note": "Four hand-overs to children standing together become one action."
+    },
+    {
+     "type": "talk",
+     "target": "維斯坦",
+     "localTodoIndex": 2,
+     "choreTags": [
+      "repeated-confirmation"
+     ],
+     "localTodoText": "和維斯坦對話",
+     "adaptation": "condense",
+     "note": "Repeated confirmation; merged with the next talk."
+    },
+    {
+     "type": "talk",
+     "target": "維斯坦 (希爾迪哈遺跡)",
+     "localTodoIndex": 3,
+     "choreTags": [],
+     "localTodoText": "再次和維斯坦對話",
+     "adaptation": "keep",
+     "note": "Leads into the duty."
+    },
+    {
+     "type": "instance",
+     "target": "QuestBattle 18 (TerritoryType 248): Clay Golem",
+     "localTodoIndex": 4,
+     "choreTags": [],
+     "localTodoText": "接著和維斯坦對話",
+     "adaptation": "keep",
+     "note": "Solo duty adapted to party auto-combat; labelled."
+    },
+    {
+     "type": "talk",
+     "target": "維斯坦",
+     "localTodoIndex": 5,
+     "choreTags": [
+      "repeated-confirmation"
+     ],
+     "localTodoText": "接著和維斯坦對話",
+     "adaptation": "condense",
+     "note": "Return talk merged into the post-duty scene."
+    },
+    {
+     "type": "talk",
+     "target": "莫莫蒂",
+     "localTodoIndex": 6,
+     "choreTags": [],
+     "localTodoText": "和流沙屋的莫莫蒂對話",
+     "adaptation": "keep",
+     "note": "Story scene in the Quicksand; travel by unlocked aetheryte."
+    }
+   ],
+   "estimateSeconds": {
+    "original": 905,
+    "adaptedElapsed": 815,
+    "adaptedAttention": 710,
+    "inputs": {
+     "travelSeconds": 175,
+     "zoneChanges": 1,
+     "dialogueLines": 108,
+     "cutsceneRefs": 3,
+     "kills": 0,
+     "soloDuties": 1
+    },
+    "basis": "derived estimate (assumptions in tools/story/_msq_opening_steps.py); not measured play"
+   }
+  },
+  {
+   "questId": 66159,
+   "name": "前往地平關",
+   "englishName": "Takin' What They're Givin'",
+   "basis": "reference-derived steps; NPC/item/place names local-sheet",
+   "sources": [
+    "https://ffxiv.consolegameswiki.com/wiki/Takin'_What_They're_Givin'"
+   ],
+   "variantOf": null,
+   "monsterNamesBasis": "English monster names in step targets are reference-derived (CGW/Thonky); TC BNpcName for solo-duty enemies is unresolved until the QuestBattle params are traced as tools/story/build_battles.py did for QuestBattle 112. Field kill names come from the local kill listeners (BNpcBase) and spawn captures.",
+   "steps": [
+    {
+     "type": "travel",
+     "target": "地平關 (西薩納蘭)",
+     "localTodoIndex": 0,
+     "choreTags": [
+      "pure-travel"
+     ],
+     "localTodoText": "和地平關的達達內恩對話",
+     "adaptation": "auto",
+     "note": "New zone: auto-travel, aetheryte attuned on arrival."
+    },
+    {
+     "type": "talk",
+     "target": "達達內恩",
+     "localTodoIndex": 0,
+     "choreTags": [],
+     "localTodoText": "和地平關的達達內恩對話",
+     "adaptation": "chain",
+     "note": "Second talk merged; offer of 65864 in the same conversation."
+    }
+   ],
+   "estimateSeconds": {
+    "original": 92,
+    "adaptedElapsed": 64,
+    "adaptedAttention": 38,
+    "inputs": {
+     "travelSeconds": 45,
+     "zoneChanges": 1,
+     "dialogueLines": 13,
+     "cutsceneRefs": 0,
+     "kills": 0,
+     "soloDuties": 0
+    },
+    "basis": "derived estimate (assumptions in tools/story/_msq_opening_steps.py); not measured play"
+   }
+  },
+  {
+   "questId": 65864,
+   "name": "寶石商人的憂鬱",
+   "englishName": "Supply and Demands",
+   "basis": "reference-derived steps; NPC/item/place names local-sheet",
+   "sources": [
+    "https://ffxiv.consolegameswiki.com/wiki/Supply_and_Demands"
+   ],
+   "variantOf": null,
+   "monsterNamesBasis": "English monster names in step targets are reference-derived (CGW/Thonky); TC BNpcName for solo-duty enemies is unresolved until the QuestBattle params are traced as tools/story/build_battles.py did for QuestBattle 112. Field kill names come from the local kill listeners (BNpcBase) and spawn captures.",
+   "steps": [
+    {
+     "type": "fetch",
+     "target": "達達內恩的催促書 -> 德蘭肯・斯塔格 (銅鈴銅山)",
+     "localTodoIndex": 0,
+     "choreTags": [
+      "single-item-fetch"
+     ],
+     "localTodoText": "將達達內恩的催促書交給銅鈴銅山的德蘭肯・斯塔格",
+     "adaptation": "auto",
+     "note": "Single delivery; completes on arrival and chains into 66039."
+    }
+   ],
+   "estimateSeconds": {
+    "original": 77,
+    "adaptedElapsed": 50,
+    "adaptedAttention": 25,
+    "inputs": {
+     "travelSeconds": 42,
+     "zoneChanges": 0,
+     "dialogueLines": 8,
+     "cutsceneRefs": 0,
+     "kills": 0,
+     "soloDuties": 0
+    },
+    "basis": "derived estimate (assumptions in tools/story/_msq_opening_steps.py); not measured play"
+   }
+  },
+  {
+   "questId": 66039,
+   "name": "奪回娜夏孔雀石！",
+   "englishName": "Give It to Me Raw",
+   "basis": "reference-derived steps; NPC/item/place names local-sheet",
+   "sources": [
+    "https://ffxiv.consolegameswiki.com/wiki/Give_It_to_Me_Raw",
+    "https://www.thonky.com/final-fantasy-xiv/quests/give-it-to-me-raw",
+    "https://www.garlandtools.org/db/doc/quest/en/2/66039.json"
+   ],
+   "variantOf": null,
+   "monsterNamesBasis": "English monster names in step targets are reference-derived (CGW/Thonky); TC BNpcName for solo-duty enemies is unresolved until the QuestBattle params are traced as tools/story/build_battles.py did for QuestBattle 112. Field kill names come from the local kill listeners (BNpcBase) and spawn captures.",
+   "steps": [
+    {
+     "type": "interact",
+     "target": "礦石所在地 x3 (EObj 2001368/2001369/2001735)",
+     "localTodoIndex": 0,
+     "choreTags": [],
+     "localTodoText": "調查礦石所在地",
+     "adaptation": "auto",
+     "note": "Checked on pass-by along the auto-route. Local ToDoQty 2 vs reference 3: open question."
+    },
+    {
+     "type": "kill",
+     "target": "棱柱礦爬蟲 x3 (layout instances resolved via the w1f1 spawn capture)",
+     "localTodoIndex": 0,
+     "choreTags": [],
+     "localTodoText": "調查礦石所在地",
+     "adaptation": "auto",
+     "note": "Counted from auto-combat; each drops one stone."
+    },
+    {
+     "type": "fetch",
+     "target": "娜夏孔雀石原石 -> 德蘭肯・斯塔格",
+     "localTodoIndex": 1,
+     "choreTags": [
+      "single-item-fetch",
+      "return-trip"
+     ],
+     "localTodoText": "將娜夏孔雀石原石交給德蘭肯・斯塔格",
+     "adaptation": "chain",
+     "note": "Turn-in merged with the offer of 65865."
+    }
+   ],
+   "estimateSeconds": {
+    "original": 105,
+    "adaptedElapsed": 83,
+    "adaptedAttention": 20,
+    "inputs": {
+     "travelSeconds": 30,
+     "zoneChanges": 0,
+     "dialogueLines": 6,
+     "cutsceneRefs": 0,
+     "kills": 3,
+     "soloDuties": 0
+    },
+    "basis": "derived estimate (assumptions in tools/story/_msq_opening_steps.py); not measured play"
+   }
+  },
+  {
+   "questId": 65865,
+   "name": "嗡嗡嗡的傢伙們",
+   "englishName": "The Perfect Swarm",
+   "basis": "reference-derived steps; NPC/item/place names local-sheet",
+   "sources": [
+    "https://ffxiv.consolegameswiki.com/wiki/The_Perfect_Swarm",
+    "https://www.thonky.com/final-fantasy-xiv/quests/the-perfect-swarm",
+    "https://www.garlandtools.org/db/doc/quest/en/2/65865.json"
+   ],
+   "variantOf": null,
+   "monsterNamesBasis": "English monster names in step targets are reference-derived (CGW/Thonky); TC BNpcName for solo-duty enemies is unresolved until the QuestBattle params are traced as tools/story/build_battles.py did for QuestBattle 112. Field kill names come from the local kill listeners (BNpcBase) and spawn captures.",
+   "steps": [
+    {
+     "type": "kill",
+     "target": "光蚊群 x4 (ENEMY0 = BNpcBase 136; captured candidate 光蚊群; ToDo area marker)",
+     "localTodoIndex": 0,
+     "choreTags": [],
+     "localTodoText": "討伐光蚊群",
+     "adaptation": "auto",
+     "note": "Counted from auto-combat on the road back to Horizon."
+    },
+    {
+     "type": "talk",
+     "target": "弗弗魯帕",
+     "localTodoIndex": 1,
+     "choreTags": [],
+     "localTodoText": "向弗弗魯帕報告",
+     "adaptation": "chain",
+     "note": "Completes on arrival; offer of 65866."
+    }
+   ],
+   "estimateSeconds": {
+    "original": 142,
+    "adaptedElapsed": 112,
+    "adaptedAttention": 22,
+    "inputs": {
+     "travelSeconds": 49,
+     "zoneChanges": 0,
+     "dialogueLines": 7,
+     "cutsceneRefs": 0,
+     "kills": 4,
+     "soloDuties": 0
+    },
+    "basis": "derived estimate (assumptions in tools/story/_msq_opening_steps.py); not measured play"
+   }
+  },
+  {
+   "questId": 65866,
+   "name": "貧民區的聯隊長",
+   "englishName": "Last Letter to Lost Hope",
+   "basis": "reference-derived steps; NPC/item/place names local-sheet",
+   "sources": [
+    "https://ffxiv.consolegameswiki.com/wiki/Last_Letter_to_Lost_Hope"
+   ],
+   "variantOf": null,
+   "monsterNamesBasis": "English monster names in step targets are reference-derived (CGW/Thonky); TC BNpcName for solo-duty enemies is unresolved until the QuestBattle params are traced as tools/story/build_battles.py did for QuestBattle 112. Field kill names come from the local kill listeners (BNpcBase) and spawn captures.",
+   "steps": [
+    {
+     "type": "talk",
+     "target": "塞塞莉",
+     "localTodoIndex": 0,
+     "choreTags": [],
+     "localTodoText": "和中薩納蘭的塞塞莉對話",
+     "adaptation": "keep",
+     "note": "Short scene; auto-travel to her road."
+    },
+    {
+     "type": "fetch",
+     "target": "給利奧弗里克的密函 -> 利奧弗里克 (無望流民街)",
+     "localTodoIndex": 1,
+     "choreTags": [
+      "single-item-fetch"
+     ],
+     "localTodoText": "將給利奧弗里克的密函交給無望流民街的利奧弗里克",
+     "adaptation": "chain",
+     "note": "Delivery on arrival; offer of 69389."
+    }
+   ],
+   "estimateSeconds": {
+    "original": 214,
+    "adaptedElapsed": 144,
+    "adaptedAttention": 55,
+    "inputs": {
+     "travelSeconds": 149,
+     "zoneChanges": 1,
+     "dialogueLines": 18,
+     "cutsceneRefs": 0,
+     "kills": 0,
+     "soloDuties": 0
+    },
+    "basis": "derived estimate (assumptions in tools/story/_msq_opening_steps.py); not measured play"
+   }
+  },
+  {
+   "questId": 69389,
+   "name": "其名為屈伊伯龍男爵",
+   "englishName": "Heir Today, Gone Tomorrow",
+   "basis": "reference-derived steps; NPC/item/place names local-sheet",
+   "sources": [
+    "https://ffxiv.consolegameswiki.com/wiki/Heir_Today,_Gone_Tomorrow",
+    "https://www.thonky.com/final-fantasy-xiv/quests/heir-today-gone-tomorrow",
+    "https://www.garlandtools.org/db/doc/quest/en/2/69389.json"
+   ],
+   "variantOf": null,
+   "monsterNamesBasis": "English monster names in step targets are reference-derived (CGW/Thonky); TC BNpcName for solo-duty enemies is unresolved until the QuestBattle params are traced as tools/story/build_battles.py did for QuestBattle 112. Field kill names come from the local kill listeners (BNpcBase) and spawn captures.",
+   "steps": [
+    {
+     "type": "travel",
+     "target": "屈伊伯龍宅邸",
+     "localTodoIndex": 0,
+     "choreTags": [
+      "pure-travel"
+     ],
+     "localTodoText": "討伐屈伊伯龍男爵三世",
+     "adaptation": "auto",
+     "note": ""
+    },
+    {
+     "type": "kill",
+     "target": "屈伊伯龍男爵三世 (field trigger, EVENTRANGE0 8371791, ENEMY0 4142933)",
+     "localTodoIndex": 0,
+     "choreTags": [],
+     "localTodoText": "討伐屈伊伯龍男爵三世",
+     "adaptation": "keep",
+     "note": "Field boss in the seamless map; auto-combat."
+    },
+    {
+     "type": "talk",
+     "target": "利奧弗里克",
+     "localTodoIndex": 1,
+     "choreTags": [
+      "return-trip"
+     ],
+     "localTodoText": "向利奧弗里克報告",
+     "adaptation": "chain",
+     "note": "Completes on arrival; offer of 65868."
+    }
+   ],
+   "estimateSeconds": {
+    "original": 168,
+    "adaptedElapsed": 112,
+    "adaptedAttention": 28,
+    "inputs": {
+     "travelSeconds": 115,
+     "zoneChanges": 0,
+     "dialogueLines": 9,
+     "cutsceneRefs": 0,
+     "kills": 1,
+     "soloDuties": 0
+    },
+    "basis": "derived estimate (assumptions in tools/story/_msq_opening_steps.py); not measured play"
+   }
+  },
+  {
+   "questId": 65868,
+   "name": "世代相傳的護身刀",
+   "englishName": "Passing the Blade",
+   "basis": "reference-derived steps; NPC/item/place names local-sheet",
+   "sources": [
+    "https://ffxiv.consolegameswiki.com/wiki/Passing_the_Blade"
+   ],
+   "variantOf": null,
+   "monsterNamesBasis": "English monster names in step targets are reference-derived (CGW/Thonky); TC BNpcName for solo-duty enemies is unresolved until the QuestBattle params are traced as tools/story/build_battles.py did for QuestBattle 112. Field kill names come from the local kill listeners (BNpcBase) and spawn captures.",
+   "steps": [
+    {
+     "type": "fetch",
+     "target": "古董匕首 -> 弗弗魯帕 (地平關)",
+     "localTodoIndex": 0,
+     "choreTags": [
+      "single-item-fetch",
+      "return-trip"
+     ],
+     "localTodoText": "將古董匕首交給地平關的弗弗魯帕",
+     "adaptation": "auto",
+     "note": "Central->Western Thanalan back-trip: aetheryte auto-travel; completes on arrival."
+    }
+   ],
+   "estimateSeconds": {
+    "original": 80,
+    "adaptedElapsed": 52,
+    "adaptedAttention": 25,
+    "inputs": {
+     "travelSeconds": 45,
+     "zoneChanges": 1,
+     "dialogueLines": 8,
+     "cutsceneRefs": 0,
+     "kills": 0,
+     "soloDuties": 0
+    },
+    "basis": "derived estimate (assumptions in tools/story/_msq_opening_steps.py); not measured play"
+   }
+  },
+  {
+   "questId": 65869,
+   "name": "前往足跡谷",
+   "englishName": "Following Footfalls",
+   "basis": "reference-derived steps; NPC/item/place names local-sheet",
+   "sources": [
+    "https://ffxiv.consolegameswiki.com/wiki/Following_Footfalls"
+   ],
+   "variantOf": null,
+   "monsterNamesBasis": "English monster names in step targets are reference-derived (CGW/Thonky); TC BNpcName for solo-duty enemies is unresolved until the QuestBattle params are traced as tools/story/build_battles.py did for QuestBattle 112. Field kill names come from the local kill listeners (BNpcBase) and spawn captures.",
+   "steps": [
+    {
+     "type": "travel",
+     "target": "足跡谷",
+     "localTodoIndex": 0,
+     "choreTags": [
+      "pure-travel"
+     ],
+     "localTodoText": "和托托魯納對話",
+     "adaptation": "auto",
+     "note": "Pure travel; completes on arrival."
+    },
+    {
+     "type": "talk",
+     "target": "托托魯納",
+     "localTodoIndex": 0,
+     "choreTags": [],
+     "localTodoText": "和托托魯納對話",
+     "adaptation": "chain",
+     "note": "Turn-in merged with 努努佐夫's offer of 65870 next to him."
+    }
+   ],
+   "estimateSeconds": {
+    "original": 90,
+    "adaptedElapsed": 58,
+    "adaptedAttention": 25,
+    "inputs": {
+     "travelSeconds": 55,
+     "zoneChanges": 0,
+     "dialogueLines": 8,
+     "cutsceneRefs": 0,
+     "kills": 0,
+     "soloDuties": 0
+    },
+    "basis": "derived estimate (assumptions in tools/story/_msq_opening_steps.py); not measured play"
+   }
+  },
+  {
+   "questId": 65870,
+   "name": "下酒還得有魚肉",
+   "englishName": "Storms on the Horizon",
+   "basis": "reference-derived steps; NPC/item/place names local-sheet",
+   "sources": [
+    "https://ffxiv.consolegameswiki.com/wiki/Storms_on_the_Horizon",
+    "https://www.garlandtools.org/db/doc/quest/en/2/65870.json"
+   ],
+   "variantOf": null,
+   "monsterNamesBasis": "English monster names in step targets are reference-derived (CGW/Thonky); TC BNpcName for solo-duty enemies is unresolved until the QuestBattle params are traced as tools/story/build_battles.py did for QuestBattle 112. Field kill names come from the local kill listeners (BNpcBase) and spawn captures.",
+   "steps": [
+    {
+     "type": "travel",
+     "target": "新月灣",
+     "localTodoIndex": 0,
+     "choreTags": [
+      "pure-travel"
+     ],
+     "localTodoText": "和拉夫對話",
+     "adaptation": "auto",
+     "note": "Pure travel; completes on arrival at 拉夫."
+    }
+   ],
+   "estimateSeconds": {
+    "original": 62,
+    "adaptedElapsed": 42,
+    "adaptedAttention": 20,
+    "inputs": {
+     "travelSeconds": 37,
+     "zoneChanges": 0,
+     "dialogueLines": 6,
+     "cutsceneRefs": 0,
+     "kills": 0,
+     "soloDuties": 0
+    },
+    "basis": "derived estimate (assumptions in tools/story/_msq_opening_steps.py); not measured play"
+   }
+  },
+  {
+   "questId": 65872,
+   "name": "銅刃之中的正義",
+   "englishName": "Oh Captain, My Captain",
+   "basis": "reference-derived steps; NPC/item/place names local-sheet",
+   "sources": [
+    "https://ffxiv.consolegameswiki.com/wiki/Oh_Captain,_My_Captain",
+    "https://www.thonky.com/final-fantasy-xiv/quests/oh-captain-my-captain",
+    "https://www.garlandtools.org/db/doc/quest/en/2/65872.json"
+   ],
+   "variantOf": null,
+   "monsterNamesBasis": "English monster names in step targets are reference-derived (CGW/Thonky); TC BNpcName for solo-duty enemies is unresolved until the QuestBattle params are traced as tools/story/build_battles.py did for QuestBattle 112. Field kill names come from the local kill listeners (BNpcBase) and spawn captures.",
+   "steps": [
+    {
+     "type": "cutscene",
+     "target": "梅麗爾達 offer scene",
+     "localTodoIndex": null,
+     "choreTags": [],
+     "localTodoText": null,
+     "adaptation": "keep",
+     "note": ""
+    },
+    {
+     "type": "talk",
+     "target": "波德溫",
+     "localTodoIndex": 0,
+     "choreTags": [],
+     "localTodoText": "和波德溫對話",
+     "adaptation": "keep",
+     "note": "Starts the duty."
+    },
+    {
+     "type": "instance",
+     "target": "QuestBattle 39 (TerritoryType 273): 2 archers, 屈伊伯龍男爵四世, 波德溫; ally 弗弗魯帕",
+     "localTodoIndex": 0,
+     "choreTags": [],
+     "localTodoText": "和波德溫對話",
+     "adaptation": "keep",
+     "note": "Solo duty adapted to party auto-combat; labelled. Not visible in ToDo text; linked by QUESTBATTLE0."
+    },
+    {
+     "type": "talk",
+     "target": "弗弗魯帕",
+     "localTodoIndex": 1,
+     "choreTags": [
+      "return-trip"
+     ],
+     "localTodoText": "和弗弗魯帕對話",
+     "adaptation": "auto",
+     "note": "Completes on arrival in Horizon."
+    }
+   ],
+   "estimateSeconds": {
+    "original": 501,
+    "adaptedElapsed": 447,
+    "adaptedAttention": 380,
+    "inputs": {
+     "travelSeconds": 111,
+     "zoneChanges": 0,
+     "dialogueLines": 52,
+     "cutsceneRefs": 0,
+     "kills": 0,
+     "soloDuties": 1
+    },
+    "basis": "derived estimate (assumptions in tools/story/_msq_opening_steps.py); not measured play"
+   }
+  },
+  {
+   "questId": 66164,
+   "name": "落日下的銀胄團",
+   "englishName": "Secrets and Lies",
+   "basis": "reference-derived steps; NPC/item/place names local-sheet",
+   "sources": [
+    "https://ffxiv.consolegameswiki.com/wiki/Secrets_and_Lies",
+    "https://www.garlandtools.org/db/doc/quest/en/2/66164.json"
+   ],
+   "variantOf": null,
+   "monsterNamesBasis": "English monster names in step targets are reference-derived (CGW/Thonky); TC BNpcName for solo-duty enemies is unresolved until the QuestBattle params are traced as tools/story/build_battles.py did for QuestBattle 112. Field kill names come from the local kill listeners (BNpcBase) and spawn captures.",
+   "steps": [
+    {
+     "type": "fetch",
+     "target": "給歐文的密函 -> 莫莫蒂",
+     "localTodoIndex": 0,
+     "choreTags": [
+      "single-item-fetch",
+      "return-trip"
+     ],
+     "localTodoText": "將給歐文的密函交給流沙屋的莫莫蒂",
+     "adaptation": "auto",
+     "note": "Return to Ul'dah by unlocked aetheryte; delivery on arrival."
+    },
+    {
+     "type": "cutscene",
+     "target": "莫莫蒂 reaction",
+     "localTodoIndex": 0,
+     "choreTags": [],
+     "localTodoText": "將給歐文的密函交給流沙屋的莫莫蒂",
+     "adaptation": "keep",
+     "note": ""
+    }
+   ],
+   "estimateSeconds": {
+    "original": 110,
+    "adaptedElapsed": 82,
+    "adaptedAttention": 55,
+    "inputs": {
+     "travelSeconds": 45,
+     "zoneChanges": 1,
+     "dialogueLines": 20,
+     "cutsceneRefs": 0,
+     "kills": 0,
+     "soloDuties": 0
+    },
+    "basis": "derived estimate (assumptions in tools/story/_msq_opening_steps.py); not measured play"
+   }
+  }
+ ],
+ "assumptions": {
+  "runSpeed": 6.0,
+  "pathFactor": 1.35,
+  "zoneChangeSeconds": 45.0,
+  "secondsPerDialogueLine": 2.5,
+  "secondsPerCutsceneRef": 60.0,
+  "secondsPerKill": 15.0,
+  "secondsPerSoloDuty": 240.0,
+  "secondsPerMenu": 5.0,
+  "adaptedTravelFactor": 0.6
+ }
+}

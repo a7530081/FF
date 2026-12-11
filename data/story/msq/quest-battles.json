@@ -1,0 +1,1002 @@
+{
+ "schemaVersion": 1,
+ "generatedBy": "tools/story/build_quest_battles.py",
+ "date": "2026-12-05",
+ "scope": "Instanced steps that block the Ul'dah MSQ route in state.quests (66086, 65856, 66196, 67168, 69599).",
+ "evidence": "engineering only: local sheets and decoded quest scripts; nothing run in the client or server",
+ "fields": {
+  "enemies[].basis": "local-sheet = name presumed from local text by the 推定 rule (unique BNpcName row equal to the QIB target text); unknown = name not bound. Placement is always local-sheet (Level row), never an LGB layout.",
+  "enemies[].bNpcNameId": "set only for presumed-text; otherwise null and see bNpcNameCandidates",
+  "complete": "true only if enemies + win condition are known with evidence; no quest battle qualifies yet",
+  "todoIndex": "ToDo the server reports the block at (completed by the battle/entry result); launchTodoIndex = ToDo whose talk leads to the YesNo",
+  "complete(territory-enter-event)": "true means no battle data is missing; the step is still blocked until the l1e1 bake (missing / bakeRequest)"
+ },
+ "sources": {
+  "questBattleSheet": "named_tables/exd QuestBattle (installed TC)",
+  "levelSheet": "named_tables/exd Level",
+  "bnpcNameSheet": "named_tables/exd BNpcName column 0"
+ },
+ "questBattleSystemDefine": {
+  "0": {
+   "Column0": "NO_MUSIC",
+   "Column0RawHex": "4e4f5f4d55534943",
+   "Column1": 1
+  },
+  "1": {
+   "Column0": "EVENT_QIB_NOT_TALK",
+   "Column0RawHex": "4556454e545f5149425f4e4f545f54414c4b",
+   "Column1": 3229
+  }
+ },
+ "localSapphireCopy": "work/spawn_refs/sapphire-620aed1 holds only per-field bnpc JSON (no quest-battle scripts, no w1t1 file); none of the INIT_POP Level ids or BNpcBase 933/885/883/549/960/961/962 occur in it. tools/job_audit/build_job_trials.py cites upstream src/scripts/instances/questbattles/ (not fetched; a lead only).",
+ "battles": [
+  {
+   "kind": "quest-battle",
+   "questId": 66086,
+   "questName": "大霸王樹下",
+   "order": 19,
+   "todoIndex": 1,
+   "launchTodoIndex": 0,
+   "launch": {
+    "note": "ToDo 0: talk to 1003996 穿袍子的少女 (莉莉菈); scene 2 plays SYSTEM_000_40/41 then YesNoQuestBattle(QUESTBATTLE0).",
+    "yesNoScene": 2,
+    "yesNoTitle": "要開始「大霸王樹下」的戰鬥嗎？",
+    "basis": "local: decoded quest Lua (data/story/scenes) + quest text sheet"
+   },
+   "questBattleId": 37,
+   "territoryTypeId": 270,
+   "territoryTypeName": "e0041",
+   "bg": "ffxiv/wil_w1/fld/w1f2/level/w1f2",
+   "territoryBasis": "local-sheet: Quest QUESTBATTLE0/TERRITORYTYPE0 params; TerritoryType 270 Column13 = 37, Column19 (intended use) = 9",
+   "bakedInCache": true,
+   "bakedScene": "w1f2",
+   "enemies": [
+    {
+     "param": "INIT_POP_BOSS",
+     "levelId": 4077147,
+     "bNpcBaseId": 933,
+     "bNpcNameId": 945,
+     "tcName": "布蘭伽",
+     "bNpcNameCandidates": [
+      {
+       "bNpcNameId": 945,
+       "tcName": "布蘭伽"
+      }
+     ],
+     "count": 1,
+     "position": [
+      163.409,
+      8.102,
+      549.096
+     ],
+     "yaw": 1.863,
+     "identity": {
+      "modelChara": 363,
+      "scale": 1.0,
+      "bnpcCustomize": 0,
+      "npcEquip": 0
+     },
+     "group": "boss; appears in wave 2 per THANCRED_BATTLETALK_SQ_02_02 (inferred)",
+     "placementBasis": "local-sheet: QuestBattle 37 INIT_POP_BOSS -> Level 4077147 (Type 9, Object = BNpcBase)",
+     "nameBasis": "presumed-text",
+     "basis": "local-sheet",
+     "evidence": "presumed-text: 945 is the only BNpcName row whose text equals the target named in QIB_TODO001 「打倒布蘭伽！」 (推定 rule of section 6.6; not bound)"
+    },
+    {
+     "param": "INIT_POP_01_01",
+     "levelId": 4077151,
+     "bNpcBaseId": 885,
+     "bNpcNameId": null,
+     "tcName": null,
+     "bNpcNameCandidates": [
+      {
+       "bNpcNameId": 942,
+       "tcName": "布蘭伽的隨從"
+      }
+     ],
+     "count": 1,
+     "position": [
+      152.071,
+      9.562,
+      570.112
+     ],
+     "yaw": 1.949,
+     "identity": {
+      "modelChara": 363,
+      "scale": 0.5,
+      "bnpcCustomize": 0,
+      "npcEquip": 0
+     },
+     "group": "wave 1 (param group 01; inferred)",
+     "placementBasis": "local-sheet: QuestBattle 37 INIT_POP_01_01 -> Level 4077151 (Type 9, Object = BNpcBase)",
+     "nameBasis": "candidates",
+     "basis": "unknown",
+     "evidence": "candidate: 942 「布蘭伽的隨從」 shares the boss model (BNpcBase 885 = ModelChara 363, scale 0.5) but its text does not occur in the quest text; not bound"
+    },
+    {
+     "param": "INIT_POP_01_02",
+     "levelId": 4077152,
+     "bNpcBaseId": 885,
+     "bNpcNameId": null,
+     "tcName": null,
+     "bNpcNameCandidates": [
+      {
+       "bNpcNameId": 942,
+       "tcName": "布蘭伽的隨從"
+      }
+     ],
+     "count": 1,
+     "position": [
+      150.442,
+      8.442,
+      571.277
+     ],
+     "yaw": 1.702,
+     "identity": {
+      "modelChara": 363,
+      "scale": 0.5,
+      "bnpcCustomize": 0,
+      "npcEquip": 0
+     },
+     "group": "wave 1 (param group 01; inferred)",
+     "placementBasis": "local-sheet: QuestBattle 37 INIT_POP_01_02 -> Level 4077152 (Type 9, Object = BNpcBase)",
+     "nameBasis": "candidates",
+     "basis": "unknown",
+     "evidence": "candidate: 942 「布蘭伽的隨從」 shares the boss model (BNpcBase 885 = ModelChara 363, scale 0.5) but its text does not occur in the quest text; not bound"
+    },
+    {
+     "param": "INIT_POP_02_01",
+     "levelId": 4077427,
+     "bNpcBaseId": 885,
+     "bNpcNameId": null,
+     "tcName": null,
+     "bNpcNameCandidates": [
+      {
+       "bNpcNameId": 942,
+       "tcName": "布蘭伽的隨從"
+      }
+     ],
+     "count": 1,
+     "position": [
+      147.861,
+      8.245,
+      559.15
+     ],
+     "yaw": 1.0,
+     "identity": {
+      "modelChara": 363,
+      "scale": 0.5,
+      "bnpcCustomize": 0,
+      "npcEquip": 0
+     },
+     "group": "wave 2 (param group 02; inferred)",
+     "placementBasis": "local-sheet: QuestBattle 37 INIT_POP_02_01 -> Level 4077427 (Type 9, Object = BNpcBase)",
+     "nameBasis": "candidates",
+     "basis": "unknown",
+     "evidence": "candidate: 942 「布蘭伽的隨從」 shares the boss model (BNpcBase 885 = ModelChara 363, scale 0.5) but its text does not occur in the quest text; not bound"
+    },
+    {
+     "param": "INIT_POP_02_02",
+     "levelId": 4077428,
+     "bNpcBaseId": 885,
+     "bNpcNameId": null,
+     "tcName": null,
+     "bNpcNameCandidates": [
+      {
+       "bNpcNameId": 942,
+       "tcName": "布蘭伽的隨從"
+      }
+     ],
+     "count": 1,
+     "position": [
+      147.238,
+      8.225,
+      562.285
+     ],
+     "yaw": 1.445,
+     "identity": {
+      "modelChara": 363,
+      "scale": 0.5,
+      "bnpcCustomize": 0,
+      "npcEquip": 0
+     },
+     "group": "wave 2 (param group 02; inferred)",
+     "placementBasis": "local-sheet: QuestBattle 37 INIT_POP_02_02 -> Level 4077428 (Type 9, Object = BNpcBase)",
+     "nameBasis": "candidates",
+     "basis": "unknown",
+     "evidence": "candidate: 942 「布蘭伽的隨從」 shares the boss model (BNpcBase 885 = ModelChara 363, scale 0.5) but its text does not occur in the quest text; not bound"
+    },
+    {
+     "param": "INIT_POP_02_03",
+     "levelId": 4077429,
+     "bNpcBaseId": 885,
+     "bNpcNameId": null,
+     "tcName": null,
+     "bNpcNameCandidates": [
+      {
+       "bNpcNameId": 942,
+       "tcName": "布蘭伽的隨從"
+      }
+     ],
+     "count": 1,
+     "position": [
+      152.844,
+      7.973,
+      558.155
+     ],
+     "yaw": 2.312,
+     "identity": {
+      "modelChara": 363,
+      "scale": 0.5,
+      "bnpcCustomize": 0,
+      "npcEquip": 0
+     },
+     "group": "wave 2 (param group 02; inferred)",
+     "placementBasis": "local-sheet: QuestBattle 37 INIT_POP_02_03 -> Level 4077429 (Type 9, Object = BNpcBase)",
+     "nameBasis": "candidates",
+     "basis": "unknown",
+     "evidence": "candidate: 942 「布蘭伽的隨從」 shares the boss model (BNpcBase 885 = ModelChara 363, scale 0.5) but its text does not occur in the quest text; not bound"
+    },
+    {
+     "param": "INIT_POP_02_04",
+     "levelId": 4077430,
+     "bNpcBaseId": 885,
+     "bNpcNameId": null,
+     "tcName": null,
+     "bNpcNameCandidates": [
+      {
+       "bNpcNameId": 942,
+       "tcName": "布蘭伽的隨從"
+      }
+     ],
+     "count": 1,
+     "position": [
+      146.949,
+      7.908,
+      561.312
+     ],
+     "yaw": 2.787,
+     "identity": {
+      "modelChara": 363,
+      "scale": 0.5,
+      "bnpcCustomize": 0,
+      "npcEquip": 0
+     },
+     "group": "wave 2 (param group 02; inferred)",
+     "placementBasis": "local-sheet: QuestBattle 37 INIT_POP_02_04 -> Level 4077430 (Type 9, Object = BNpcBase)",
+     "nameBasis": "candidates",
+     "basis": "unknown",
+     "evidence": "candidate: 942 「布蘭伽的隨從」 shares the boss model (BNpcBase 885 = ModelChara 363, scale 0.5) but its text does not occur in the quest text; not bound"
+    }
+   ],
+   "allies": [
+    {
+     "param": "INIT_P_POP_01",
+     "levelId": 4077150,
+     "bNpcBaseId": 883,
+     "bNpcNameId": null,
+     "tcName": null,
+     "bNpcNameCandidates": [
+      {
+       "bNpcNameId": 713,
+       "tcName": "桑克瑞德"
+      },
+      {
+       "bNpcNameId": 9348,
+       "tcName": "桑克瑞德"
+      },
+      {
+       "bNpcNameId": 11424,
+       "tcName": "桑克瑞德"
+      },
+      {
+       "bNpcNameId": 12808,
+       "tcName": "桑克瑞德"
+      }
+     ],
+     "count": 1,
+     "position": [
+      188.442,
+      10.652,
+      540.848
+     ],
+     "yaw": -0.933,
+     "identity": {
+      "modelChara": 0,
+      "scale": 1.0,
+      "bnpcCustomize": 163,
+      "npcEquip": 505
+     },
+     "group": "party NPC 桑克瑞德 (FACE_GRAPHIC_THANCRED_VER20 and THANCRED_BATTLETALK_*; inferred from names)",
+     "placementBasis": "local-sheet: QuestBattle 37 INIT_P_POP_01 -> Level 4077150 (Type 9, Object = BNpcBase)",
+     "nameBasis": "candidates",
+     "basis": "unknown",
+     "evidence": "candidates: four BNpcName rows with the identical text 「桑克瑞德」; 713 is the ARR-era row; not bound"
+    }
+   ],
+   "win": {
+    "text": "打倒布蘭伽！",
+    "textKey": "QIB_TODO001",
+    "condition": null,
+    "basis": "local text (QIB ToDo shown in the duty); exact condition unknown"
+   },
+   "lose": null,
+   "timeLimitSeconds": null,
+   "levelSync": null,
+   "questBattleHeader": {
+    "values": [
+     1,
+     30,
+     8
+    ],
+    "derivedMeaning": [
+     "scene index (1 in 192/201 rows, 2 for a second battle of the same quest)",
+     "time limit? (30 in 196/201 rows; unit unverified)",
+     "level sync? (8 / 13 / 21 for quests of level 4 / 9 / 17, i.e. quest level + 4; unverified)"
+    ],
+    "basis": "column meaning derived from value distribution; tools/story/tc-layout.json maps only Quest and the params"
+   },
+   "startPosition": null,
+   "battleTalk": [
+    {
+     "key": "THANCRED_BATTLETALK_SQ_01_01",
+     "text": "莉莉菈小姐退到安全地方了。\n好啦，趕快收拾這些傢伙吧！"
+    },
+    {
+     "key": "THANCRED_BATTLETALK_SQ_02_01",
+     "text": "嘁……竟然還有！"
+    },
+    {
+     "key": "THANCRED_BATTLETALK_SQ_02_02",
+     "text": "我去收拾那個大傢伙！那邊小個的就交給你了！"
+    },
+    {
+     "key": "THANCRED_BATTLETALK_SQ_02_03",
+     "text": "我要用療傷恢復你的體力，不要離我太遠！"
+    },
+    {
+     "key": "THANCRED_BATTLETALK_SQ_03_01",
+     "text": "真是的，竟然還有增援……\n總覺得想用談話解決了啊。"
+    },
+    {
+     "key": "THANCRED_BATTLETALK_SQ_HP15",
+     "text": "這傢伙變弱了。\n還差一點，繼續進攻！"
+    },
+    {
+     "key": "THANCRED_BATTLETALK_PLAYER_ALMOST_DOWN",
+     "text": "喂，你沒事吧？！"
+    }
+   ],
+   "mechanics": {},
+   "otherParams": {
+    "CUT_SCENE_01": 140,
+    "HOW_TO_QIB": 79,
+    "FACE_GRAPHIC_THANCRED_VER20": 73165
+   },
+   "namedActors": {},
+   "markerLevels": {},
+   "complete": false,
+   "missing": [
+    "QB37 enemies: confirm BNpcName of the boss at Level 4077147 (BNpcBase 933) is 945 布蘭伽 and of the six small ones (BNpcBase 885) is 942 布蘭伽的隨從.",
+    "QB37 waves: wave 1 = 2 small; wave 2 = boss + 4 small? THANCRED_BATTLETALK_SQ_03_01 「真是的，竟然還有增援」 implies a third group: how many, which monster, and what triggers it (time, kill count, boss HP)? The param list has only 1 boss + 6 small.",
+    "QB37 win: is killing 布蘭伽 enough, or must every enemy die? What happens at the HP15 line (THANCRED_BATTLETALK_SQ_HP15)?",
+    "QB37 lose: player KO only, or also 桑克瑞德 KO / time-out? Is 莉莉菈 present and protectable?",
+    "QB37 ally: 桑克瑞德's level, job/actions (he heals: THANCRED_BATTLETALK_SQ_02_03) and BNpcName row.",
+    "QB37 start: where does the player start (no start marker in the params)? Time limit shown on screen (header value 30: minutes?) and level sync (header value 8)?"
+   ],
+   "questBattleResident": {
+    "value": 335,
+    "territoryTypeColumn11": 335,
+    "note": "QuestBattleResident (single column) equals TerritoryType Column11 for this territory; meaning unknown"
+   }
+  },
+  {
+   "kind": "quest-battle",
+   "questId": 65856,
+   "questName": "成功的兩面",
+   "order": 31,
+   "todoIndex": 4,
+   "launchTodoIndex": 3,
+   "launch": {
+    "note": "ToDo 3: talk to 1002955 維斯坦 at Level 3817007; SEQ_4 listeners (ACTOR6..12, EOBJECT0 2001851) lead to scene 17 YesNoQuestBattle(QUESTBATTLE0). Which listener runs scene 17 is not mapped.",
+    "yesNoScene": 17,
+    "yesNoTitle": "要開始「成功的表面和背後」的戰鬥嗎？",
+    "basis": "local: decoded quest Lua (data/story/scenes) + quest text sheet"
+   },
+   "questBattleId": 18,
+   "territoryTypeId": 248,
+   "territoryTypeName": "e0017",
+   "bg": "ffxiv/wil_w1/fld/w1f2/level/w1f2",
+   "territoryBasis": "local-sheet: Quest QUESTBATTLE0/TERRITORYTYPE0 params; TerritoryType 248 Column13 = 18, Column19 (intended use) = 9",
+   "bakedInCache": true,
+   "bakedScene": "w1f2",
+   "enemies": [
+    {
+     "param": "INIT_POP_01",
+     "levelId": 3872242,
+     "bNpcBaseId": 549,
+     "bNpcNameId": null,
+     "tcName": null,
+     "bNpcNameCandidates": [
+      {
+       "bNpcNameId": 30,
+       "tcName": "泥土魔像"
+      },
+      {
+       "bNpcNameId": 616,
+       "tcName": "泥土魔像"
+      }
+     ],
+     "count": 1,
+     "position": [
+      -232.358,
+      -28.995,
+      123.158
+     ],
+     "yaw": 2.47,
+     "identity": {
+      "modelChara": 84,
+      "scale": 2.0,
+      "bnpcCustomize": 0,
+      "npcEquip": 0
+     },
+     "group": "single enemy (only pop param)",
+     "placementBasis": "local-sheet: QuestBattle 18 INIT_POP_01 -> Level 3872242 (Type 9, Object = BNpcBase)",
+     "nameBasis": "candidates",
+     "basis": "unknown",
+     "evidence": "candidates: two BNpcName rows with the identical text 「泥土魔像」, the target named in QIB_TODO001 「打倒泥土魔像！」; the row is not bound"
+    }
+   ],
+   "allies": [],
+   "win": {
+    "text": "打倒泥土魔像！",
+    "textKey": "QIB_TODO001",
+    "condition": null,
+    "basis": "local text (QIB ToDo shown in the duty); exact condition unknown"
+   },
+   "lose": null,
+   "timeLimitSeconds": null,
+   "levelSync": null,
+   "questBattleHeader": {
+    "values": [
+     1,
+     30,
+     13
+    ],
+    "derivedMeaning": [
+     "scene index (1 in 192/201 rows, 2 for a second battle of the same quest)",
+     "time limit? (30 in 196/201 rows; unit unverified)",
+     "level sync? (8 / 13 / 21 for quests of level 4 / 9 / 17, i.e. quest level + 4; unverified)"
+    ],
+    "basis": "column meaning derived from value distribution; tools/story/tc-layout.json maps only Quest and the params"
+   },
+   "startPosition": null,
+   "battleTalk": [
+    {
+     "key": "MASKEDMAGUS_BATTLETALK_01",
+     "text": "呵，還蠻厲害的嘛……\n不過，這招你能吃得消嗎！"
+    },
+    {
+     "key": "MASKEDMAGUS_BATTLETALK_02",
+     "text": "被沙塵噴射擊中了吧……\n在黑暗中盡情掙扎吧！"
+    },
+    {
+     "key": "MASKEDMAGUS_BATTLETALK_03",
+     "text": "什麼？！石人偶竟然處於劣勢！"
+    }
+   ],
+   "mechanics": {
+    "DEF_ACTION_SAND_BREATH": {
+     "sheet": "Action",
+     "id": 445,
+     "tcName": "沙塵噴射"
+    },
+    "DEF_BLIND": {
+     "sheet": "Status",
+     "id": 15,
+     "tcName": "失明"
+    }
+   },
+   "otherParams": {
+    "ACTOR0": 1001578,
+    "ACTOR1": 1002947,
+    "ACTOR2": 1002948,
+    "ACTOR3": 1002949,
+    "ACTOR4": 1002950,
+    "ACTOR5": 1002951,
+    "ACTOR6": 1003028,
+    "ACTOR7": 1002952,
+    "ACTOR8": 1002953,
+    "ACTOR9": 1002954,
+    "ACTOR10": 1002956,
+    "ACTOR11": 1002957,
+    "ACTOR12": 1002958,
+    "ACTOR13": 1002959,
+    "ACTOR14": 1001353,
+    "LOC_POS_ENPC1": 3817003,
+    "ACTOR15": 1002990,
+    "ACTOR16": 1002991,
+    "LOC_POS_ENPC2": 3817009,
+    "LOC_POS_ENPC3": 3817004,
+    "ACTOR17": 1002992,
+    "ACTOR6_POS": 3817007,
+    "BNPC_NAME_01": 750,
+    "DEF_ACTION_SAND_BREATH": 445,
+    "DEF_BLIND": 15,
+    "CUT_SCENE_01": 189,
+    "LOC_ACTOR0": 1003064,
+    "LOC_POS_ENPC4": 4163979,
+    "LOC_POS_ENPC5": 4163982,
+    "LOC_TALKSHAPE1": 8,
+    "LOC_ACTOR1": 1002947,
+    "BNPC_NAME_01_text": "？？？？"
+   },
+   "namedActors": {
+    "ACTOR0": {
+     "id": 1001578,
+     "name": "茲茲梅達"
+    },
+    "ACTOR1": {
+     "id": 1002947,
+     "name": "維斯坦"
+    },
+    "ACTOR2": {
+     "id": 1002948,
+     "name": "貧窮的小孩"
+    },
+    "ACTOR3": {
+     "id": 1002949,
+     "name": "貧窮的小孩"
+    },
+    "ACTOR4": {
+     "id": 1002950,
+     "name": "貧窮的小孩"
+    },
+    "ACTOR5": {
+     "id": 1002951,
+     "name": "貧窮的小孩"
+    },
+    "ACTOR6": {
+     "id": 1003028,
+     "name": "維斯坦"
+    },
+    "ACTOR7": {
+     "id": 1002952,
+     "name": "銅刃團衛兵"
+    },
+    "ACTOR8": {
+     "id": 1002953,
+     "name": ""
+    },
+    "ACTOR9": {
+     "id": 1002954,
+     "name": ""
+    },
+    "ACTOR10": {
+     "id": 1002956,
+     "name": ""
+    },
+    "ACTOR11": {
+     "id": 1002957,
+     "name": ""
+    },
+    "ACTOR12": {
+     "id": 1002958,
+     "name": ""
+    },
+    "ACTOR13": {
+     "id": 1002959,
+     "name": "維斯坦"
+    },
+    "ACTOR14": {
+     "id": 1001353,
+     "name": "莫莫蒂"
+    },
+    "ACTOR15": {
+     "id": 1002990,
+     "name": "銅刃團衛兵"
+    },
+    "ACTOR16": {
+     "id": 1002991,
+     "name": ""
+    },
+    "ACTOR17": {
+     "id": 1002992,
+     "name": ""
+    },
+    "LOC_ACTOR0": {
+     "id": 1003064,
+     "name": "假面魔道士"
+    },
+    "LOC_ACTOR1": {
+     "id": 1002947,
+     "name": "維斯坦"
+    }
+   },
+   "markerLevels": {
+    "LOC_POS_ENPC1": {
+     "levelId": 3817003,
+     "x": -230.069,
+     "y": -30.194,
+     "z": 119.82,
+     "type": 8,
+     "territory": 141
+    },
+    "LOC_POS_ENPC2": {
+     "levelId": 3817009,
+     "x": -231.033,
+     "y": -29.073,
+     "z": 122.056,
+     "type": 8,
+     "territory": 141
+    },
+    "LOC_POS_ENPC3": {
+     "levelId": 3817004,
+     "x": -228.554,
+     "y": -28.23,
+     "z": 123.04,
+     "type": 8,
+     "territory": 141
+    },
+    "LOC_POS_ENPC4": {
+     "levelId": 4163979,
+     "x": -218.44,
+     "y": -30.636,
+     "z": 97.09,
+     "type": 5,
+     "territory": 248
+    },
+    "LOC_POS_ENPC5": {
+     "levelId": 4163982,
+     "x": -239.124,
+     "y": -26.283,
+     "z": 118.721,
+     "type": 5,
+     "territory": 248
+    }
+   },
+   "complete": false,
+   "missing": [
+    "QB18 enemy: which BNpcName row (30 or 616, both 泥土魔像) is the golem at Level 3872242 (BNpcBase 549, ModelChara 84, scale 2.0)? Is it the only enemy, or do adds appear?",
+    "QB18 param BNPC_NAME_01 = 750 「？？？？」: which actor uses it (the 假面魔道士 battle-talk speaker, or a BNpc)? Is the 假面魔道士 present as a combatant?",
+    "QB18 mechanics: when does 沙塵噴射 (Action 445) with 失明 (Status 15) occur (MASKEDMAGUS_BATTLETALK_02)?",
+    "QB18 allies: any? (no ally pop param exists).",
+    "QB18 lose / time limit (header 30) / level sync (header 13) / player start position."
+   ],
+   "questBattleResident": {
+    "value": 312,
+    "territoryTypeColumn11": 312,
+    "note": "QuestBattleResident (single column) equals TerritoryType Column11 for this territory; meaning unknown"
+   }
+  },
+  {
+   "kind": "quest-battle",
+   "questId": 66196,
+   "questName": "消失在銅鈴中的夢",
+   "order": 81,
+   "todoIndex": 4,
+   "launchTodoIndex": 3,
+   "launch": {
+    "note": "After ToDo 3 (talk to 1004621 佩恩特德・梅薩). SEQ_4 listeners are ACTOR1 and EOBJECT0 2001854; scene 10 runs YesNoQuestBattle(QUESTBATTLE0). Which listener runs scene 10 is not mapped (scene-map.json leaves it unassigned).",
+    "yesNoScene": 10,
+    "yesNoTitle": null,
+    "basis": "local: decoded quest Lua (data/story/scenes) + quest text sheet"
+   },
+   "questBattleId": 44,
+   "territoryTypeId": 274,
+   "territoryTypeName": "e0046",
+   "bg": "ffxiv/wil_w1/twn/w1t1/level/w1t1",
+   "territoryBasis": "local-sheet: Quest QUESTBATTLE0/TERRITORYTYPE0 params; TerritoryType 274 Column13 = 44, Column19 (intended use) = 9",
+   "bakedInCache": true,
+   "bakedScene": "w1t1",
+   "enemies": [
+    {
+     "param": "INIT_POP_A",
+     "levelId": 4094987,
+     "bNpcBaseId": 960,
+     "bNpcNameId": null,
+     "tcName": null,
+     "bNpcNameCandidates": [],
+     "count": 1,
+     "position": [
+      39.388,
+      4.0,
+      -148.223
+     ],
+     "yaw": 0.0,
+     "identity": {
+      "modelChara": 0,
+      "scale": 1.0,
+      "bnpcCustomize": 196,
+      "npcEquip": 394
+     },
+     "group": "bodyguard A; QIB_HEAVYA battle talk asks the others to help (inferred: A first, then B and C)",
+     "placementBasis": "local-sheet: QuestBattle 44 INIT_POP_A -> Level 4094987 (Type 9, Object = BNpcBase)",
+     "nameBasis": "unknown",
+     "basis": "unknown",
+     "evidence": "no local name evidence; BNpcBase -> BNpcName has no client link (main-scenario.md section 10)"
+    },
+    {
+     "param": "INIT_POP_B",
+     "levelId": 4094990,
+     "bNpcBaseId": 961,
+     "bNpcNameId": null,
+     "tcName": null,
+     "bNpcNameCandidates": [],
+     "count": 1,
+     "position": [
+      37.366,
+      3.983,
+      -153.063
+     ],
+     "yaw": -0.206,
+     "identity": {
+      "modelChara": 0,
+      "scale": 1.0,
+      "bnpcCustomize": 197,
+      "npcEquip": 397
+     },
+     "group": "bodyguard B (inferred to join on QIB_HEAVYA_BATTLETALK_004)",
+     "placementBasis": "local-sheet: QuestBattle 44 INIT_POP_B -> Level 4094990 (Type 9, Object = BNpcBase)",
+     "nameBasis": "unknown",
+     "basis": "unknown",
+     "evidence": "no local name evidence; BNpcBase -> BNpcName has no client link (main-scenario.md section 10)"
+    },
+    {
+     "param": "INIT_POP_C",
+     "levelId": 4094992,
+     "bNpcBaseId": 962,
+     "bNpcNameId": null,
+     "tcName": null,
+     "bNpcNameCandidates": [],
+     "count": 1,
+     "position": [
+      43.368,
+      3.983,
+      -151.29
+     ],
+     "yaw": -0.22,
+     "identity": {
+      "modelChara": 0,
+      "scale": 1.0,
+      "bnpcCustomize": 198,
+      "npcEquip": 396
+     },
+     "group": "bodyguard C (inferred to join on QIB_HEAVYA_BATTLETALK_004)",
+     "placementBasis": "local-sheet: QuestBattle 44 INIT_POP_C -> Level 4094992 (Type 9, Object = BNpcBase)",
+     "nameBasis": "unknown",
+     "basis": "unknown",
+     "evidence": "no local name evidence; BNpcBase -> BNpcName has no client link (main-scenario.md section 10)"
+    }
+   ],
+   "allies": [],
+   "win": {
+    "text": "打倒保鑣！",
+    "textKey": "QIB_TODO_001",
+    "condition": null,
+    "basis": "local text (QIB ToDo shown in the duty); exact condition unknown"
+   },
+   "lose": null,
+   "timeLimitSeconds": null,
+   "levelSync": null,
+   "questBattleHeader": {
+    "values": [
+     1,
+     30,
+     21
+    ],
+    "derivedMeaning": [
+     "scene index (1 in 192/201 rows, 2 for a second battle of the same quest)",
+     "time limit? (30 in 196/201 rows; unit unverified)",
+     "level sync? (8 / 13 / 21 for quests of level 4 / 9 / 17, i.e. quest level + 4; unverified)"
+    ],
+    "basis": "column meaning derived from value distribution; tools/story/tc-layout.json maps only Quest and the params"
+   },
+   "startPosition": null,
+   "battleTalk": [
+    {
+     "key": "QIB_HEAVYA_BATTLETALK_001",
+     "text": "冒險者嗎……我一個人就足夠了。\n讓我來狠狠教訓你一頓吧！"
+    },
+    {
+     "key": "QIB_HEAVYA_BATTLETALK_002",
+     "text": "還、還是有點本事的嘛！"
+    },
+    {
+     "key": "QIB_HEAVYA_BATTLETALK_003",
+     "text": "什、什麼？我狀態有點不太好啊……"
+    },
+    {
+     "key": "QIB_HEAVYA_BATTLETALK_004",
+     "text": "喂、喂！\n你們別傻站在那裡，過來幫忙啊！"
+    },
+    {
+     "key": "QIB_HEAVYA_BATTLETALK_005",
+     "text": "可、可惡！這傢伙到底是什麼人？！"
+    }
+   ],
+   "mechanics": {},
+   "otherParams": {
+    "CUT_SCENE_01": 76,
+    "CUT_SCENE_02": 77,
+    "CUT_SCENE_03": 78,
+    "LOC_ACTOR0": 1005138,
+    "LOC_ACTOR1": 1004748,
+    "LOC_ACTOR2": 1004749,
+    "LOC_ACTOR3": 1005117,
+    "LOC_ACTOR4": 1005119,
+    "LOC_ACTOR5": 1005120,
+    "LOC_ACTOR8": 1004653,
+    "LOC_ACTOR9": 1004654,
+    "LOC_POS_ACTOR0": 4176169,
+    "LOC_POS_ACTOR1": 4176170,
+    "LOC_POS_ACTOR2": 4176171,
+    "LOC_FACE0": 604,
+    "LOC_FACE1": 617,
+    "LOC_FACE2": 620,
+    "LOC_FACE3": 605,
+    "LOC_FACE4": 611,
+    "FACE_GRAPHIC_HEAVYA": 73230
+   },
+   "namedActors": {
+    "LOC_ACTOR0": {
+     "id": 1005138,
+     "name": "佩恩特德・梅薩"
+    },
+    "LOC_ACTOR1": {
+     "id": 1004748,
+     "name": "衣衫襤褸的女性"
+    },
+    "LOC_ACTOR2": {
+     "id": 1004749,
+     "name": "安古斯特"
+    },
+    "LOC_ACTOR3": {
+     "id": 1005117,
+     "name": "伊達"
+    },
+    "LOC_ACTOR4": {
+     "id": 1005119,
+     "name": "桑克瑞德"
+    },
+    "LOC_ACTOR5": {
+     "id": 1005120,
+     "name": "雅・修朵拉"
+    },
+    "LOC_ACTOR8": {
+     "id": 1004653,
+     "name": ""
+    },
+    "LOC_ACTOR9": {
+     "id": 1004654,
+     "name": ""
+    }
+   },
+   "markerLevels": {
+    "LOC_POS_ACTOR0": {
+     "levelId": 4176169,
+     "x": 23.156,
+     "y": 7.0,
+     "z": -86.473,
+     "type": 5,
+     "territory": 274
+    },
+    "LOC_POS_ACTOR1": {
+     "levelId": 4176170,
+     "x": 39.795,
+     "y": 4.0,
+     "z": -138.301,
+     "type": 5,
+     "territory": 274
+    },
+    "LOC_POS_ACTOR2": {
+     "levelId": 4176171,
+     "x": 33.232,
+     "y": 4.1,
+     "z": -153.276,
+     "type": 5,
+     "territory": 274
+    }
+   },
+   "complete": false,
+   "missing": [
+    "QB44 enemies: BNpcName of the three human bodyguards at Levels 4094987 / 4094990 / 4094992 (BNpcBase 960 / 961 / 962). Local sheet has many 保鑣 rows (e.g. 908 蠻橫的保鑣, 989 無禮的保鑣, 990 粗暴的保鑣, 991 骯髒的保鑣, 6089 保鑣); none is bound.",
+    "QB44 waves: does A fight alone until QIB_HEAVYA_BATTLETALK_004 「過來幫忙啊！」 and then B and C join? At what HP?",
+    "QB44 win: defeat all three, or only A? Lose / time limit (header 30) / level sync (header 21)?",
+    "QB44 allies: any fighting ally? (LOC_ACTOR 佩恩特德・梅薩, 衣衫襤褸的女性, 安古斯特, 伊達, 桑克瑞德, 雅・修朵拉 are cutscene actors by name).",
+    "QB44 start: where does the player start? Level type-5 markers LOC_POS_ACTOR0..2 (4176169-4176171) sit at the counter and near the pops; their role is unknown."
+   ],
+   "questBattleResident": {
+    "value": 338,
+    "territoryTypeColumn11": 338,
+    "note": "QuestBattleResident (single column) equals TerritoryType Column11 for this territory; meaning unknown"
+   },
+   "resultNote": "66196 IsAcceptEvent also has an unconditional 'p3 == BASE_ID_TERRITORY_TYPE' branch, so listener 5020000 may complete on territory entry (e.g. on return) rather than only on the battle result; not resolved."
+  },
+  {
+   "kind": "instance-content",
+   "questId": 66196,
+   "questName": "消失在銅鈴中的夢",
+   "order": 81,
+   "todoIndex": 2,
+   "launchTodoIndex": 2,
+   "instanceContentId": 3,
+   "contentFinderConditionId": 3,
+   "dutyName": "封鎖坑道銅鈴銅山",
+   "questBattleId": null,
+   "territoryTypeId": 1038,
+   "bg": "ffxiv/wil_w1/dun/w1d1/level/w1d1",
+   "bakedInCache": true,
+   "bakedScene": "w1d1",
+   "enemies": [],
+   "allies": [],
+   "win": null,
+   "lose": null,
+   "timeLimitSeconds": null,
+   "levelSync": null,
+   "levelRequired": 17,
+   "startPosition": null,
+   "complete": false,
+   "note": "ToDo 2 「突破銅鈴銅山」 (listener 5010000 duty entry; Level 4217168 in 1038). The bg is baked; the block is server-side (no original-route run for TT 1038). An adapted Copperbell route exists (windcut.quarry, labelled 本作改編; main-scenario.md section 8). Dungeon enemies belong to the dungeon pipeline, not to this file. InstanceContent boss BNpcBase 101.",
+   "missing": [
+    "server: an InstanceContent 3 run on the baked w1d1 scene (or an explicit decision to accept the labelled adaptation for this objective)"
+   ]
+  },
+  {
+   "kind": "territory-enter-event",
+   "questId": 67168,
+   "questName": "真正的朋友",
+   "order": 350,
+   "todoIndex": 0,
+   "launchTodoIndex": 0,
+   "questBattleId": null,
+   "territoryTypeId": 351,
+   "territoryTypeName": "l1e1",
+   "bg": "ffxiv/lak_l1/evt/l1e1/level/l1e1",
+   "intendedUse": 15,
+   "bakedInCache": false,
+   "bakedScene": "l1e1",
+   "enemies": [],
+   "allies": [],
+   "win": null,
+   "lose": null,
+   "timeLimitSeconds": null,
+   "levelSync": null,
+   "startPosition": null,
+   "complete": true,
+   "evidence": "No QUESTBATTLE#/INSTANCEDUNGEON# param and no YesNoQuestBattle scene. IsAcceptEvent returns true for 'p1:GetQuestSequence(p0:GetQuestId()) == SEQ_1 and p3 == BASE_ID_TERRITORY_TYPE' (decoded quest Lua): the step completes when the player enters TerritoryType 351 (石之家, intended use 15), and a cutscene scene plays. ToDo Level 5860484 at [0.678, -3.006, -7.369] in 351. Listener 5020000 is the generic content-result pseudo listener; the server's 'instanced-battle-no-route' category is a misclassification for this quest.",
+   "missing": [
+    "bake l1e1 (TerritoryType 351) and serve entry into it"
+   ],
+   "bakeRequest": "l1e1: ffxiv/lak_l1/evt/l1e1/level/l1e1 (TerritoryType 351 石之家) is not in state/conversion-cache/territories"
+  },
+  {
+   "kind": "territory-enter-event",
+   "questId": 69599,
+   "questName": "戰爭與犧牲",
+   "order": 751,
+   "todoIndex": 3,
+   "launchTodoIndex": 3,
+   "questBattleId": null,
+   "territoryTypeId": 351,
+   "territoryTypeName": "l1e1",
+   "bg": "ffxiv/lak_l1/evt/l1e1/level/l1e1",
+   "intendedUse": 15,
+   "bakedInCache": false,
+   "bakedScene": "l1e1",
+   "enemies": [],
+   "allies": [],
+   "win": null,
+   "lose": null,
+   "timeLimitSeconds": null,
+   "levelSync": null,
+   "startPosition": null,
+   "complete": true,
+   "evidence": "No QUESTBATTLE#/INSTANCEDUNGEON# param and no YesNoQuestBattle scene. IsAcceptEvent returns true for 'd p1:GetQuestSequence(p0:GetQuestId()) == SEQ_4 and p3 == BASE_ID_TERRITORY_TYPE' (decoded quest Lua): the step completes when the player enters TerritoryType 351 (石之家, intended use 15), and a cutscene scene plays. ToDo Level 8692233 at [0.69, -3.523, 2.214] in 351. Listener 5020000 is the generic content-result pseudo listener; the server's 'instanced-battle-no-route' category is a misclassification for this quest.",
+   "missing": [
+    "bake l1e1 (TerritoryType 351) and serve entry into it"
+   ],
+   "bakeRequest": "l1e1: ffxiv/lak_l1/evt/l1e1/level/l1e1 (TerritoryType 351 石之家) is not in state/conversion-cache/territories"
+  }
+ ]
+}
