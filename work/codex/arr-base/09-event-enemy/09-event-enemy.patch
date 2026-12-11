@@ -1,0 +1,183 @@
+diff --git a/data/original-client/quests/data-ready-e25d.json b/data/original-client/quests/data-ready-e25d.json
+index 5a26ba3..248b509 100644
+--- a/data/original-client/quests/data-ready-e25d.json
++++ b/data/original-client/quests/data-ready-e25d.json
+@@ -62,8 +62,15 @@
+    "eventEnemyGroups": [
+     {
+      "seq": 6,
+-     "kind": "counted kill placed by a quest Level row (rules: ordinary kill credit by BNpcName)",
+-     "members": [
++     "kind": "quest-gated field observations (no native Level row)",
++     "members": [],
++     "stepEobjTargets": [],
++     "todo": [
++      "從〔…〕身上奪回〔…〕"
++     ],
++     "questionableSpawnType": [],
++     "spawnWindowNote": "Quest listener actorSpawnSeq/actorDespawnSeq per member in spawn-groups-e25d.json",
++     "fieldObservations": [
+       {
+        "levelRow": null,
+        "bnpcNameId": 3099,
+@@ -136,13 +143,7 @@
+        ],
+        "territoryId": 134
+       }
+-     ],
+-     "stepEobjTargets": [],
+-     "todo": [
+-      "從〔…〕身上奪回〔…〕"
+-     ],
+-     "questionableSpawnType": [],
+-     "spawnWindowNote": "Quest listener actorSpawnSeq/actorDespawnSeq per member in spawn-groups-e25d.json"
++     ]
+     }
+    ]
+   },
+diff --git a/src/Reimagined.Runs/ClientQuests.cs b/src/Reimagined.Runs/ClientQuests.cs
+index c780fec..b5ee969 100644
+--- a/src/Reimagined.Runs/ClientQuests.cs
++++ b/src/Reimagined.Runs/ClientQuests.cs
+@@ -504,11 +504,14 @@ public sealed class QuestRules(QuestCatalog catalog)
+         {
+             if (Catalog.Find(qid) is not { } q || q.Step(p.Seq) is not { } st) continue;
+             var changed = false;
+-            foreach (var k in st.Kills.Where(k => k.BNpcNameId == bnpcNameId && !k.IsEventEnemy))   // E25-D: event enemies only by Level row
++            // Multiple listener rows may describe one counted objective (65917). A single defeat
++            // credits each distinct UI counter once; event enemies still require their Level row.
++            var counters = st.Kills.Where(k => k.BNpcNameId == bnpcNameId && !k.IsEventEnemy).GroupBy(k => k.Counter);
++            foreach (var counter in counters)
+             {
+-                var cur = p.Counters.GetValueOrDefault(k.Counter);
+-                if (cur >= k.Qty) continue;
+-                p.Counters[k.Counter] = cur + 1;
++                var cur = p.Counters.GetValueOrDefault(counter.Key);
++                if (cur >= counter.Max(k => k.Qty)) continue;
++                p.Counters[counter.Key] = cur + 1;
+                 changed = true;
+             }
+             if (!changed) continue;
+diff --git a/tests/Reimagined.Quests.Checks/Program.cs b/tests/Reimagined.Quests.Checks/Program.cs
+index 7f1bac4..ea1c64c 100644
+--- a/tests/Reimagined.Quests.Checks/Program.cs
++++ b/tests/Reimagined.Quests.Checks/Program.cs
+@@ -975,6 +975,56 @@ Check("codex_event_placement_loads_native_65938", () =>
+     Eq(3927183, k.EventLevelRow); Eq(134, k.Placement!.TerritoryId); Eq(39, k.Placement.BNpcBaseId);
+     Eq(-320.943, k.Placement.X); Eq(25.954, k.Placement.Y); Eq(-526.726, k.Placement.Z);
+ });
++Check("arr_65917_one_defeat_updates_duplicate_native_listeners_once", () =>
++{
++    var defs = JsonNode.Parse(File.ReadAllText(Path.Combine(project, "data/original-client/quests/definitions-e25d.json")))!;
++    var entries = defs["quests"]!.AsArray().Where(q => (int)q!["questId"]! is 65917 or 65584 or 65629);
++    var path = Path.Combine(Path.GetDirectoryName(FreshSave("counted-rows"))!, "definitions.json");
++    File.WriteAllText(path, new JsonObject { ["quests"] = new JsonArray(entries.Select(q => q!.DeepClone()).ToArray()) }.ToJsonString());
++    var catalog = QuestCatalog.Load(path);
++    var st = catalog.Find(65917)!.Step(1)!;
++    True(st.Kills.Count(k => k.BNpcNameId == 590 && k.Counter == "UI8AL" && k.Qty == 2) == 2, "two native references");
++    // Isolate the native objective from eligibility and call the normal host defeat adapter.
++    var q = Syn(9501, st);
++    using var service = Fresh("counted-host");
++    service.AttachQuests(new QuestCatalog([q], new Dictionary<int, HashSet<int>>()), shops);
++    int spawnCalls = 0;
++    var host = new QuestHost(service, _ => Op(), _ => {}, _ => spawnCalls++);
++    True(service.QuestAccept(Op(), q.Id, q.IssuerNpc).Accepted);
++    Eq(0, host.OnEnemyDefeated(591, "unrelated").Count);
++    Eq(1, host.OnEnemyDefeated(590, "one").Count, "one defeat");
++    var current = service.GetQuestSnapshot(Op()).Active.Single();
++    Eq(1, current.Counters["UI8AL"], "one increment");
++    Eq(1, current.Seq, "one defeat does not complete the step");
++    Eq(0, host.OnEnemyDefeated(590, "one").Count, "ignore a replay");
++    Eq(1, host.OnEnemyDefeated(590, "two").Count);
++    Eq(255, service.GetQuestSnapshot(Op()).Active.Single().Seq, "two distinct defeats advance");
++    Eq(0, spawnCalls, "closed capability does not dispatch");
++    foreach (var (id, seq, name) in new[] { (65584, 2, 134), (65629, 1, 134), (65629, 3, 135), (65629, 5, 136) })
++    {
++        var native = catalog.Find(id)!;
++        var log = new ClientQuestLog();
++        var rules = new QuestRules(catalog);
++        rules.Accept(log, native, 6);
++        log.Active[id].Seq = seq; // isolated kill step; no object trigger is simulated
++        Eq(0, rules.EventEnemyGroup(log, native).Count, "ordinary target is not a K1 spawn");
++        Eq(0, rules.Kill(log, name + 10000).Count, "wrong BNpcName");
++        True(rules.Kill(log, name).Single().Advanced, "one ordinary defeat advances this step");
++    }
++});
++
++Check("arr_counted_defeat_updates_each_different_counter_once", () =>
++{
++    var q = Syn(9502, new QuestStepDef(1, "kill", [], [
++        new(590, "n", 1, "UI8AL"), new(590, "n", 3, "UI8AL"), new(590, "n", 2, "UI8AH")]));
++    var (rules, log) = SynLog(q);
++    rules.Kill(log, 590);
++    Eq(1, log.Active[q.Id].Counters["UI8AL"]); Eq(1, log.Active[q.Id].Counters["UI8AH"]);
++    rules.Kill(log, 590);
++    Eq(2, log.Active[q.Id].Counters["UI8AL"]); Eq(2, log.Active[q.Id].Counters["UI8AH"]);
++    True(rules.Kill(log, 590).Single().Advanced, "highest required quantity on shared counter");
++});
++
+ Check("codex_event_identity_rejects_unrelated_and_malformed", () =>
+ {
+     True(QuestHost.TryEventIdentity("qq65938.1.3927183.17", out var q, out var seq, out var row));
+diff --git a/work/e25d/tools/build_playable_e25d.py b/work/e25d/tools/build_playable_e25d.py
+index d2c2f00..857683d 100644
+--- a/work/e25d/tools/build_playable_e25d.py
++++ b/work/e25d/tools/build_playable_e25d.py
+@@ -360,12 +360,30 @@ def EVG(q):
+             lr = (k.get("eventEnemy") or {}).get("levelRow")
+             if lr:
+                 mem.setdefault(lr, dict(levelRow=lr, bnpcNameId=k["bnpcNameId"], name=k["name"], bnpcBaseId=k["bnpcBaseId"], placement=k["eventEnemy"].get("placement")))
+-        placed = [dict(levelRow=p["levelRow"], bnpcNameId=g["bnpcNameId"], name=g["tcName"], bnpcBaseId=p["bnpcBaseId"], position=p["position"], territoryId=g["territoryId"])
+-                  for g in quest_groups.get((q["questId"], st["seq"]), []) if g["kind"] != "event-enemy" for p in g["placements"]]
+-        if mem or placed:
+-            out.append(dict(seq=st["seq"], kind="K1 event enemies (rules: quest-op event-enemy-kill by Level row)" if mem else "counted kill placed by a quest Level row (rules: ordinary kill credit by BNpcName)",
+-                            members=list(mem.values()) or list({(p["levelRow"], tuple(p["position"])): p for p in placed}.values()),
+-                            stepEobjTargets=[e["eobjId"] for e in st.get("targetEobj", [])], todo=[t["text"] for t in st.get("todos", [])],
++        placed = {}
++        observations = []
++        for group in quest_groups.get((q["questId"], st["seq"]), []):
++            if group["kind"] == "event-enemy":
++                continue
++            for p in group["placements"]:
++                row = p["levelRow"]
++                member = dict(levelRow=row, bnpcNameId=group["bnpcNameId"], name=group["tcName"], bnpcBaseId=p["bnpcBaseId"],
++                              position=p["position"], territoryId=group["territoryId"])
++                if group["kind"] == "quest-gated field group" and row is None:
++                    observations.append(member)
++                    continue
++                if type(row) is not int or row <= 0 or placed.setdefault(row, member) != member:
++                    raise ValueError(f"invalid or conflicting counted placement: quest {q['questId']}, sequence {st['seq']}, Level {row}")
++        groups = []
++        if mem:
++            groups.append(dict(kind="K1 event enemies (rules: quest-op event-enemy-kill by Level row)", members=list(mem.values())))
++        if placed:
++            groups.append(dict(kind="counted kill placed by a quest Level row (rules: ordinary kill credit by BNpcName)", members=list(placed.values())))
++        if observations:
++            groups.append(dict(kind="quest-gated field observations (no native Level row)", members=[], fieldObservations=observations))
++        for group in groups:
++            out.append(dict(seq=st["seq"], **group, stepEobjTargets=[e["eobjId"] for e in st.get("targetEobj", [])],
++                            todo=[t["text"] for t in st.get("todos", [])],
+                             questionableSpawnType=sorted(x for x in _QA.get((q["questId"], st["seq"]), ()) if x),
+                             spawnWindowNote="Quest listener actorSpawnSeq/actorDespawnSeq per member in spawn-groups-e25d.json"))
+     return out
+diff --git a/work/original-client-run/test_event_flow.py b/work/original-client-run/test_event_flow.py
+index 1d296d7..e189254 100644
+--- a/work/original-client-run/test_event_flow.py
++++ b/work/original-client-run/test_event_flow.py
+@@ -703,6 +703,16 @@ def _():
+         assert not F._available(PLANS, mirror, qid), qid
+ 
+ 
++@check('arr_event_enemy_candidates_require_separate_activation_evidence')
++def _():
++    ready = F.load_json(os.path.join(LANE, 'data/original-client/quests/data-ready-e25d.json'))
++    held = {q['questId'] for q in ready['quests'] if 'event-enemies' in q['waitsForFront']}
++    assert {65584, 65629, 65646, 65917} <= held
++    assert 'event-enemies' not in F.SUPPORTED_CAPABILITIES
++    for qid in held:
++        assert PLANS.get(qid) is None and PLANS_NEW.get(qid) is None, qid
++
++
+ @check('arr_lominsa_intro_candidate_scenes_do_not_admit_the_quest')
+ def _():
+     import scene_flow

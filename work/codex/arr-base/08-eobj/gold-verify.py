@@ -31,6 +31,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("label", help="New run directory name")
     parser.add_argument("--layer", default=HERE.name, help="ARR layer directory containing gold-stack.json")
+    parser.add_argument("--check-stack", action="store_true", help="Validate stack and inputs without running JobSim")
     args = parser.parse_args()
     if not re.fullmatch(r"[0-9]{2}-[a-z0-9-]+", args.layer):
         parser.error("Invalid layer directory")
@@ -46,19 +47,48 @@ def main():
         parser.error("Stack must end at the requested layer without duplicates")
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,30}", args.label):
         parser.error("Use a short alphanumeric label")
-    run_dir = layer / "gold-local" / args.label
-    run_dir.mkdir(parents=True, exist_ok=False)
-    checkout = run_dir / "src"
+
     git = ["git", "-c", f"safe.directory={ROOT.as_posix()}"]
     previous = json.loads((ARR / stack[-2] / "gold-results.json").read_text(encoding="utf-8"))
-    patches = [ARR / name / f"{name}.patch" for name in stack]
-    inherited = {p.name: hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest() for p in patches[:-1]}
+    # Optional corrective patches are applied immediately before the indicated layer.
+    before_layer = settings.get("before_layer", {})
+    if not isinstance(before_layer, dict) or not set(before_layer).issubset(stack):
+        parser.error("before_layer must refer to layers in stack")
+    patches = []
+    inherited = {}
+    for name in stack:
+        extras = before_layer.get(name, [])
+        if not isinstance(extras, list):
+            parser.error("Expected ordered list of corrective patch paths")
+        for relative in extras:
+            if not re.fullmatch(r"[a-z0-9-]+(?:/[a-z0-9-]+)+\.patch", relative):
+                parser.error("Corrective patch must be a relative ARR patch path")
+            path = (ARR / relative).resolve(strict=True)
+            if not path.is_relative_to(ARR.resolve()):
+                parser.error("Corrective patch path escapes arr-base")
+            blob = f"{base}:{path.relative_to(ROOT).as_posix()}"
+            committed = subprocess.run([*git, "show", blob], cwd=ROOT, stdout=subprocess.PIPE, check=True).stdout
+            if committed != path.read_bytes().replace(b"\r\n", b"\n"):
+                raise RuntimeError("Corrective patch differs from committed canonical bytes: " + relative)
+            patches.append(path)
+        patches.append(ARR / name / f"{name}.patch")
+        if name == stack[-2]:
+            inherited = {p.name: hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+                         for p in patches}
+    if len({p.name for p in patches}) != len(patches):
+        parser.error("Patch names must be unique within the stack")
     if not previous["identical"] or inherited != previous["patch_sha256"]:
         raise RuntimeError("The earlier patches or verified result differ")
     # Includes all transitive ProjectReferences of JobSim, scripts and asset inputs.
     inputs = ["src", "tests/Reimagined.JobSim", "data/jobs", ":(top,glob)*.props",
               ":(top,glob)*.targets", ":(top)global.json", ":(top)NuGet.Config"]
     run([*git, "diff", "--exit-code", previous["base"], base, "--", *inputs], ROOT)
+    if args.check_stack:
+        print(json.dumps([p.relative_to(ARR).as_posix() for p in patches]))
+        return
+    run_dir = layer / "gold-local" / args.label
+    run_dir.mkdir(parents=True, exist_ok=False)
+    checkout = run_dir / "src"
     run([*git, "clone", "--local", "--shared", "--no-checkout", ROOT, checkout], run_dir)
     clone_git = ["git", "-c", f"safe.directory={checkout.as_posix()}"]
     run([*clone_git, "config", "core.autocrlf", "false"], checkout)
@@ -124,7 +154,7 @@ def main():
         if not re.search(rf"\b{count} scenarios\b", summary):
             raise RuntimeError(summary)
         measured[mode] = {"sha256": sha(files[mode]), "bytes": files[mode].stat().st_size}
-    result = {"base": base, "patch_sha256": {name: row["canonical_sha256"] for name, row in eol_evidence.items()},
+    result = {"base": base, "stack": [p.relative_to(ARR).as_posix() for p in patches], "patch_sha256": {name: row["canonical_sha256"] for name, row in eol_evidence.items()},
               "eol": eol_evidence, "previous_base": previous["base"], "unchanged_base_inputs": inputs,
               "reference": f"../{stack[-2]}/gold-results.json#measured",
               "scenarios": MODES, "measured": measured, "identical": measured == previous["measured"]}

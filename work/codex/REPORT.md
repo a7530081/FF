@@ -150,3 +150,7 @@ counter還原CRLF、PS BOM保留；local common另須原SHA相符，非純Git基
 
 ## 任務 22 · QB35 生成同步（07b，套在 08 後）
 07 修正了執行清單與 E25c 定義；本次補上當期 E25d 定義與 R0 重建流程，避免重建時又失去 QB35。六份輸出逐欄比對、Quests 53/53、178 筆規則模擬到回報。見 arr-base/07-quest-battle/catalog-sync/。
+
+## 任務 22 第二部分 · 09 event-enemy
+65917 一次擊殺只記一次；65646 六個野外觀察位置不作原生配置。35 個候選的 43 步都涉及物件，生怪時機未驗。盤點與修補在 arr-base/09-event-enemy/。
+Quests 55/55、Python 66/66、61/61、12/12，四組戰鬥雜湊相同。清單 187、能力篩選 171、三城 1／1／0；下一層 10 kill-binding。
