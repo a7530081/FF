@@ -112,3 +112,9 @@ EventAction46候選中45列存在、1071缺列；23區直接LGB口徑與快取ma
 固定a55dd3f乾淨Git副本重現舊patch失敗；補回run_e1第一行BOM後，canonical LF patch嚴格套用成功。
 兩支PS BOM保留、2 Parser／12 Python AST通過；產生器同步保留PS BOM。證據：apply-notes/bom-report.md、bom-results.json。
 只驗離線套用／語法，未套用主目錄；A2繼續核CRLF，E等Claude Code提交。
+
+## 任務20 A2：CRLF修補重現
+
+12份canonical LF修補中3份碰index CRLF；四個乾淨local sparse clone、10次套用及EOL還原驗證通過。false autocrlf重現需ignore/mixed，true則plain通過並保持CRLF。
+補counter、takeover02、04草稿的可重現clone-only腳本；依01→02→03→04前置，不改主目錄或索引。logical內容/BOM與git ls-files--eol核對。
+未建置／遊戲／服務／視窗；04仍草稿；等Claude提交01–03後再做新基準E。根.gitattributes只提建議，未修改。
