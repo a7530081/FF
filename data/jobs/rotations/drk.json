@@ -1,0 +1,8529 @@
+{
+ "schemaVersion": 1,
+ "job": "DRK",
+ "jobId": 32,
+ "names": {
+  "tc": "暗黑騎士",
+  "en": "Dark Knight"
+ },
+ "kind": "job",
+ "inheritsClass": null,
+ "dataBasis": "TC Action/Trait sheets via local_excel.py; ActionTransient tooltips for transform rows (36928-36931 and 7392 variants) not in jobdata. GCD potencies are level-conditional binary in the sheet; only plain-text potencies and Trait-stated values at their trait level are used. MP costs: 30 in sheet = 3000 MP.",
+ "clientVersion": "2026.11.05.0000.0000",
+ "patchNotes": "Local data is TC 7.3-era (2026.11.05 client); S2-S5 are 7.5 (Aug 2026) so some post-7.3 wording may differ. Sheet wins: TBN recast 15s, Living Shadow 20s, Dark Arts pays for Flood/Edge only, 暗血II (+10 per hit during 嗜血) at Lv66 (S2 says Lv62), Shadowbringer needs 暗黑 and has no HP/MP cost in the sheet. Name map: 暗黑波動/暗黑鋒=Flood/Edge of Darkness (Flood/Edge of Shadow from Lv74), 血濺=Bloodspiller, 寂滅=Quietus, 血亂=Delirium, 掠影示現=Living Shadow, 掠影的蔑視=Disesteem, 獻奉=Oblation, 暗影衛=Shadowed Vigil, 暗影使者=Shadowbringer. NOTE: TC 深惡痛絕 is Grit (stance), not Delirium.",
+ "sources": [
+  {
+   "id": "S1",
+   "name": "TC local Action/Trait sheets",
+   "url": "local:D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd (Action, ActionTransient, Trait)",
+   "type": "tc-local-sheet",
+   "patch": "2026.11.05.0000.0000",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "read",
+   "note": "rows in DRK.json plus transform rows not in jobdata: 36928-36931 (Action sheet, classJob 0)."
+  },
+  {
+   "id": "S2",
+   "name": "The Balance: Dark Knight Leveling Guide",
+   "url": "https://thebalanceffxiv.com/jobs/tanks/dark-knight/leveling-guide",
+   "type": "community",
+   "patch": "7.5 (updated 14 Aug 2026)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched, HTTP 200",
+   "note": "Per-level priorities 1-100 (note: this page is S2 in this file). No Salted Earth thresholds."
+  },
+  {
+   "id": "S3",
+   "name": "The Balance: Dark Knight Basic Guide",
+   "url": "https://thebalanceffxiv.com/jobs/tanks/dark-knight/basic-guide",
+   "type": "community",
+   "patch": "7.5 (updated 14 Aug 2026)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched, HTTP 200",
+   "note": "Lv100 priority, MP/Darkside upkeep, mitigation, provoke/shirk. Does not cover Dark Missionary."
+  },
+  {
+   "id": "S4",
+   "name": "The Balance: Dark Knight Advanced Guide",
+   "url": "https://thebalanceffxiv.com/jobs/tanks/dark-knight/advanced-guide",
+   "type": "community",
+   "patch": "7.5 (updated 14 Aug 2026)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched, HTTP 200",
+   "note": "Opener, Living Shadow, Salted Earth, Disesteem/MP weaving details."
+  },
+  {
+   "id": "S5",
+   "name": "Square Enix NA Job Guide: Dark Knight",
+   "url": "https://na.finalfantasyxiv.com/jobguide/darkknight/",
+   "type": "official-global",
+   "patch": "7.5 (Lv100)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched, HTTP 200",
+   "note": "Mechanics, Lv100 potencies; differs from TC sheet on TBN recast (16s vs 15s), Living Shadow (22s vs 20s) and Dark Arts paying for Shadowbringer."
+  },
+  {
+   "id": "S6",
+   "name": "TC official Dark Knight guide",
+   "url": "https://www.ffxiv.com.tw/web/intro/guide/battle/darkknight/",
+   "type": "official-tc",
+   "patch": "7.x",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched, HTTP 200 (slug 'dark_knight' gave 404)",
+   "note": "Skill/gauge reference only; no rotation or opener (finding). Summariser output partly garbled; used only for that finding."
+  },
+  {
+   "id": "S7",
+   "name": "The Balance: Gunbreaker Leveling Guide",
+   "url": "https://thebalanceffxiv.com/jobs/tanks/gunbreaker/leveling-guide",
+   "type": "community",
+   "patch": "7.4",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched, HTTP 200",
+   "note": "Used only for role-action advice common to all tanks (Reprisal on trash)."
+  },
+  {
+   "id": "S8",
+   "name": "The Balance: Gunbreaker Basic Guide",
+   "url": "https://thebalanceffxiv.com/jobs/tanks/gunbreaker/basic-guide",
+   "type": "community",
+   "patch": "7.4",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched, HTTP 200",
+   "note": "Used only for the multiplicative-mitigation statement."
+  },
+  {
+   "id": "S9",
+   "name": "Failed attempts",
+   "url": "https://www.thebalanceffxiv.com/jobs/tank/dark-knight/basic-guide/ (wrong slug), https://www.icy-veins.com/ffxiv/dark-knight-leveling, https://ff14.huijiwiki.com/wiki/暗黑骑士, https://www.ffxiv.com.tw/web/intro/guide/battle/dark_knight/",
+   "type": "community",
+   "patch": "n/a",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "HTTP 404 / 403 / 403 / 404",
+   "note": "First and fourth: wrong slugs. Icy Veins and 灰機 Wiki: 403 (blocked)."
+  },
+  {
+   "id": "S11",
+   "name": "Console Games Wiki: Dark Knight",
+   "url": "https://ffxiv.consolegameswiki.com/wiki/Dark_Knight",
+   "type": "community",
+   "patch": "current wiki",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched, HTTP 200 (first 100000 chars read)",
+   "note": "States the job can be started at Lv30; unlock needs Lv50 any other class and the quest A Dark Spectacle."
+  },
+  {
+   "id": "S10",
+   "name": "Web search: Balance dark knight guide",
+   "url": "(WebSearch generic query)",
+   "type": "community",
+   "patch": "n/a",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "searched",
+   "note": "Found correct Balance slugs (tanks/dark-knight) and Icy Veins/Console Games Wiki pages."
+  }
+ ],
+ "conditionVocabulary": [
+  "Base forms: see work/job_rotations/SCHEMA.md.",
+  "status.self:<name> stacks>=N : stack count of a self status (e.g. 風纏).",
+  "gauge:<name><op>N : job gauge value (忍氣, 暗血, 晶壤 cartridges).",
+  "mudra.charges>=N : combined charge count of 天之印/地之印/人之印 (they share cooldown group 4, 2 charges, 20s).",
+  "position.rear / position.flank : attacker is behind / beside the target (positional bonus).",
+  "stealth.hidden : 隱遁 (Hide) active; used for 攻其不備.",
+  "target.hp.pct<op>N, self.hp.pct<op>N : HP percentage of target / self.",
+  "enemies.near.self(<m>)>=N : target count around the caster for self-centred AoE (alias of enemies.near.target for 0m).",
+  "SEQUENCE convention for `do`: an element {\"sequence\": [step actions in cast order], \"produces\": {result action}} means the planner must cast the listed actions in order (mudra then 忍術 etc.) with nothing else in between; steps are ordinary action entries. The `produces` action id is the transformed action row.",
+  "AUTO-TRANSFORM convention: combo steps and procs are listed as separate rules gated by combo.last:<id> or a status; the hotbar button may be a different row that transforms into the listed one.",
+  "! prefix negates a condition form, e.g. !tank.has_enmity."
+ ],
+ "brackets": [
+  {
+   "id": "DRK.b1",
+   "levelMin": 1,
+   "levelMax": 29,
+   "kitChange": "Sync-only: DRK is not startable below Lv30 (S11 Console Games Wiki: job starts at Lv30; Balance S2 labels Lv1-25 as background). Kit by sheet: 重斬 (1), 吸收斬 (2), 釋放 (6, AoE with enmity), 鐵壁 (8), 深惡痛絕 (10, Grit), 下踢 (12), 傷殘 (15 Unmend) and 挑釁 (15), 插言 (18), 雪仇 (22), 噬魂斬 (26).",
+   "newActions": [
+    {
+     "id": 3617,
+     "name": "重斬",
+     "lv": 1
+    },
+    {
+     "id": 3623,
+     "name": "吸收斬",
+     "lv": 2
+    },
+    {
+     "id": 3621,
+     "name": "釋放",
+     "lv": 6
+    },
+    {
+     "id": 7531,
+     "name": "鐵壁",
+     "lv": 8
+    },
+    {
+     "id": 3629,
+     "name": "深惡痛絕",
+     "lv": 10
+    },
+    {
+     "id": 7540,
+     "name": "下踢",
+     "lv": 12
+    },
+    {
+     "id": 3624,
+     "name": "傷殘",
+     "lv": 15
+    },
+    {
+     "id": 7533,
+     "name": "挑釁",
+     "lv": 15
+    },
+    {
+     "id": 7538,
+     "name": "插言",
+     "lv": 18
+    },
+    {
+     "id": 7535,
+     "name": "雪仇",
+     "lv": 22
+    },
+    {
+     "id": 3632,
+     "name": "噬魂斬",
+     "lv": 26
+    }
+   ],
+   "startable": false,
+   "bracketNote": "Start level 30 per S11. Applies only to level-synced content.",
+   "singleTarget": [
+    {
+     "id": "DRK.b1.st.1",
+     "when": "combo.last is 吸收斬 (Lv26+)",
+     "cond": [
+      "combo.last:3623",
+      "combo.window",
+      "level>=26"
+     ],
+     "do": [
+      {
+       "actionId": 3632,
+       "name": "噬魂斬",
+       "en": "Souleater"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Souleater combo success: +300 HP and +20 暗血 (row 3632, Lv62+ for blood).",
+     "note": ""
+    },
+    {
+     "id": "DRK.b1.st.2",
+     "when": "combo.last is 重斬 (Lv2+)",
+     "cond": [
+      "combo.last:3617",
+      "combo.window",
+      "level>=2"
+     ],
+     "do": [
+      {
+       "actionId": 3623,
+       "name": "吸收斬",
+       "en": "Syphon Strike"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "S2 (7.5): Hard Slash then Syphon Strike at Lv1-25."
+    },
+    {
+     "id": "DRK.b1.st.3",
+     "when": "otherwise",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 3617,
+       "name": "重斬",
+       "en": "Hard Slash"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": [
+    {
+     "id": "DRK.b1.aoe.1",
+     "when": "2+ targets (Lv6+)",
+     "cond": [
+      "enemies.near.self(5)>=2",
+      "level>=6"
+     ],
+     "do": [
+      {
+       "actionId": 3621,
+       "name": "釋放",
+       "en": "Unleash"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "S2 Lv1-25: Unleash on two or more targets. Unleash also raises enmity (sheet)."
+    }
+   ],
+   "opener": null,
+   "burst": [],
+   "resource": [],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "DRK.b1.mv.1",
+     "when": "target out of reach and moving (Lv15+)",
+     "cond": [
+      "moving",
+      "level>=15"
+     ],
+     "do": [
+      {
+       "actionId": 3624,
+       "name": "傷殘",
+       "en": "Unmend"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Unmend: 150 potency, range 20 (row 3624).",
+     "note": ""
+    }
+   ],
+   "defensiveUtility": [],
+   "roleDuties": {
+    "enmity": [
+     {
+      "id": "DRK.b1.rd.enm.1",
+      "when": "before pull and whenever stance is off: Grit on",
+      "cond": [
+       "status.self:深惡痛絕 absent",
+       "level>=10"
+      ],
+      "do": [
+       {
+        "actionId": 3629,
+        "name": "深惡痛絕",
+        "en": "Grit"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "S3 (7.5, Lv100): keep Grit on at all times. Sheet: toggle, 'greatly increases enmity generated'."
+     },
+     {
+      "id": "DRK.b1.rd.enm.2",
+      "when": "multi-pull: hit every mob, AoE to hold",
+      "cond": [
+       "enemies.near.self(5)>=2",
+       "level>=6"
+      ],
+      "do": [
+       {
+        "actionId": 3621,
+        "name": "釋放",
+        "en": "Unleash"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "S3: hit the mobs and use AoE on multi-target pulls to hold aggro."
+     },
+     {
+      "id": "DRK.b1.rd.enm.3",
+      "when": "ranged pull / target not yet engaged",
+      "cond": [
+       "time.since.combat.start<=0s",
+       "level>=15"
+      ],
+      "do": [
+       {
+        "actionId": 3624,
+        "name": "傷殘",
+        "en": "Unmend"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S4"
+      ],
+      "arithmetic": "150 potency ranged with enmity bonus (row 3624).",
+      "note": "S4 (7.5): Unmend opens fights, builds an enmity buffer."
+     },
+     {
+      "id": "DRK.b1.rd.enm.4",
+      "when": "lost enmity on a target",
+      "cond": [
+       "!tank.has_enmity",
+       "level>=15"
+      ],
+      "do": [
+       {
+        "actionId": 7533,
+        "name": "挑釁",
+        "en": "Provoke"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "S3: when pulling by tabbing through mobs use Provoke while weaving; cond means 'target is not attacking me'."
+     },
+     {
+      "id": "DRK.b1.rd.enm.5",
+      "when": "interrupt a dangerous cast",
+      "cond": [
+       "enemy.casting.interruptible",
+       "cooldown.ready:7538",
+       "level>=18"
+      ],
+      "do": [
+       {
+        "actionId": 7538,
+        "name": "插言",
+        "en": "Interject"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": "Role action 30s cd (row 7538)."
+     },
+     {
+      "id": "DRK.b1.rd.enm.6",
+      "when": "stun a dangerous add",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:7540",
+       "level>=12"
+      ],
+      "do": [
+       {
+        "actionId": 7540,
+        "name": "下踢",
+        "en": "Low Blow"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": "Role action 5s stun, 25s cd (row 7540)."
+     }
+    ],
+    "mitigation": [
+     {
+      "id": "DRK.b1.rd.mit.1",
+      "when": "predictable tankbuster, mitigation stack step 1",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:7531",
+       "level>=8"
+      ],
+      "do": [
+       {
+        "actionId": 7531,
+        "name": "鐵壁",
+        "en": "Rampart"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "arithmetic": "0.8 multiplicative: Rampart then Shadow Wall = 0.8*0.7=0.56 (44% total).",
+      "note": "Role 20% 20s (row 7531). Mitigations multiply (S8 gives Rampart + Great Nebula = 52%)."
+     },
+     {
+      "id": "DRK.b1.rd.mit.2",
+      "when": "trash pull or raidwide: Reprisal on self/party",
+      "cond": [
+       "incoming.raidwide",
+       "cooldown.ready:7535",
+       "level>=22"
+      ],
+      "do": [
+       {
+        "actionId": 7535,
+        "name": "雪仇",
+        "en": "Reprisal"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S7"
+      ],
+      "note": "S7 (GNB leveling guide, 7.4): use Heart of Light/Reprisal on yourself against trash. Reprisal is a role action shared by all tanks."
+     }
+    ],
+    "healing": [
+     {
+      "id": "DRK.b1.rd.heal.1",
+      "when": "combo success self-sustain",
+      "cond": [
+       "combo.last:3623",
+       "level>=26"
+      ],
+      "do": [
+       {
+        "actionId": 3632,
+        "name": "噬魂斬",
+        "en": "Souleater"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "噬魂斬 combo success restores 300 HP (row 3632 text).",
+      "note": ""
+     },
+     {
+      "id": "DRK.b1.rd.heal.2",
+      "when": "low HP while friendly healer absent: Second-wind class not available; use role mitigation",
+      "cond": [
+       "self.hp.pct<=40",
+       "level>=8"
+      ],
+      "do": [
+       {
+        "actionId": 7531,
+        "name": "鐵壁",
+        "en": "Rampart"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": "DRK has no heal action beyond combo/oGCD sustain."
+     }
+    ],
+    "mp": []
+   },
+   "aoeMeta": {
+    "threshold": 2,
+    "thresholdNote": "2+ (Unleash only; no AoE combo until Lv40)",
+    "thresholdArithmetic": "Unleash 120 potency per target (row 3621) vs ST combo with potencies unresolved at this level; S2 gives 2+."
+   }
+  },
+  {
+   "id": "DRK.b2",
+   "levelMin": 30,
+   "levelMax": 34,
+   "kitChange": "Startable from Lv30 (S11). 暗黑波動 (16466, 3000 MP, 100 potency line AoE) grants 暗黑 (Darkside: +10% damage 30s, +30s per cast, cap 60s). 親疏自行 (Lv32, role).",
+   "newActions": [
+    {
+     "id": 16466,
+     "name": "暗黑波動",
+     "lv": 30
+    },
+    {
+     "id": 7548,
+     "name": "親疏自行",
+     "lv": 32
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "DRK.b2.st.1",
+     "when": "combo.last is 吸收斬",
+     "cond": [
+      "combo.last:3623",
+      "combo.window"
+     ],
+     "do": [
+      {
+       "actionId": 3632,
+       "name": "噬魂斬",
+       "en": "Souleater"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": "S2: Souleater on 1 target (Lv30+); S3: combo Hard Slash > Syphon Strike > Souleater."
+    },
+    {
+     "id": "DRK.b2.st.2",
+     "when": "combo.last is 重斬",
+     "cond": [
+      "combo.last:3617",
+      "combo.window"
+     ],
+     "do": [
+      {
+       "actionId": 3623,
+       "name": "吸收斬",
+       "en": "Syphon Strike"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b2.st.3",
+     "when": "otherwise",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 3617,
+       "name": "重斬",
+       "en": "Hard Slash"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": [
+    {
+     "id": "DRK.b2.aoe.1",
+     "when": "3+ targets (Lv30-39)",
+     "cond": [
+      "enemies.near.self(5)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 3621,
+       "name": "釋放",
+       "en": "Unleash"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "S2 Lv30-39: Unleash on 3+ targets."
+    }
+   ],
+   "opener": null,
+   "burst": [],
+   "resource": [
+    {
+     "id": "DRK.b2.res.1",
+     "when": "MP >= 3000: cast Flood at pull start and whenever Darkside would lapse",
+     "cond": [
+      "mp>=3000",
+      "status.self:暗黑 remaining<=30s"
+     ],
+     "do": [
+      {
+       "actionId": 16466,
+       "name": "暗黑波動",
+       "en": "Flood of Darkness"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "arithmetic": "+30s each, cap 60s: casting when remaining<=30s never wastes duration.",
+     "note": "S2 (7.5): Flood of Darkness on 1+ targets; spend MP at pull start."
+    }
+   ],
+   "upkeep": [
+    {
+     "id": "DRK.b2.up.1",
+     "when": "Darkside absent",
+     "cond": [
+      "status.self:暗黑 absent",
+      "mp>=3000"
+     ],
+     "do": [
+      {
+       "actionId": 16466,
+       "name": "暗黑波動",
+       "en": "Flood of Darkness"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "arithmetic": "+10% damage (row 16466).",
+     "note": "Opens the +10% as early as possible."
+    }
+   ],
+   "movement": [],
+   "defensiveUtility": [],
+   "roleDuties": {
+    "enmity": [
+     {
+      "id": "DRK.b2.rd.enm.1",
+      "when": "before pull and whenever stance is off: Grit on",
+      "cond": [
+       "status.self:深惡痛絕 absent",
+       "level>=10"
+      ],
+      "do": [
+       {
+        "actionId": 3629,
+        "name": "深惡痛絕",
+        "en": "Grit"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "S3 (7.5, Lv100): keep Grit on at all times. Sheet: toggle, 'greatly increases enmity generated'."
+     },
+     {
+      "id": "DRK.b2.rd.enm.2",
+      "when": "multi-pull: hit every mob, AoE to hold",
+      "cond": [
+       "enemies.near.self(5)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 3621,
+        "name": "釋放",
+        "en": "Unleash"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "S3: hit the mobs and use AoE on multi-target pulls to hold aggro."
+     },
+     {
+      "id": "DRK.b2.rd.enm.3",
+      "when": "ranged pull / target not yet engaged",
+      "cond": [
+       "time.since.combat.start<=0s"
+      ],
+      "do": [
+       {
+        "actionId": 3624,
+        "name": "傷殘",
+        "en": "Unmend"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S4"
+      ],
+      "arithmetic": "150 potency ranged with enmity bonus (row 3624).",
+      "note": "S4 (7.5): Unmend opens fights, builds an enmity buffer."
+     },
+     {
+      "id": "DRK.b2.rd.enm.4",
+      "when": "lost enmity on a target",
+      "cond": [
+       "!tank.has_enmity"
+      ],
+      "do": [
+       {
+        "actionId": 7533,
+        "name": "挑釁",
+        "en": "Provoke"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "S3: when pulling by tabbing through mobs use Provoke while weaving; cond means 'target is not attacking me'."
+     },
+     {
+      "id": "DRK.b2.rd.enm.5",
+      "when": "interrupt a dangerous cast",
+      "cond": [
+       "enemy.casting.interruptible",
+       "cooldown.ready:7538"
+      ],
+      "do": [
+       {
+        "actionId": 7538,
+        "name": "插言",
+        "en": "Interject"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": "Role action 30s cd (row 7538)."
+     },
+     {
+      "id": "DRK.b2.rd.enm.6",
+      "when": "stun a dangerous add",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:7540"
+      ],
+      "do": [
+       {
+        "actionId": 7540,
+        "name": "下踢",
+        "en": "Low Blow"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": "Role action 5s stun, 25s cd (row 7540)."
+     }
+    ],
+    "mitigation": [
+     {
+      "id": "DRK.b2.rd.mit.1",
+      "when": "predictable tankbuster, mitigation stack step 1",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:7531"
+      ],
+      "do": [
+       {
+        "actionId": 7531,
+        "name": "鐵壁",
+        "en": "Rampart"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "arithmetic": "0.8 multiplicative: Rampart then Shadow Wall = 0.8*0.7=0.56 (44% total).",
+      "note": "Role 20% 20s (row 7531). Mitigations multiply (S8 gives Rampart + Great Nebula = 52%)."
+     },
+     {
+      "id": "DRK.b2.rd.mit.2",
+      "when": "trash pull or raidwide: Reprisal on self/party",
+      "cond": [
+       "incoming.raidwide",
+       "cooldown.ready:7535"
+      ],
+      "do": [
+       {
+        "actionId": 7535,
+        "name": "雪仇",
+        "en": "Reprisal"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S7"
+      ],
+      "note": "S7 (GNB leveling guide, 7.4): use Heart of Light/Reprisal on yourself against trash. Reprisal is a role action shared by all tanks."
+     },
+     {
+      "id": "DRK.b2.rd.mit.3",
+      "when": "knockback/pull incoming or trash pull",
+      "cond": [
+       "incoming.raidwide",
+       "cooldown.ready:7548",
+       "level>=32"
+      ],
+      "do": [
+       {
+        "actionId": 7548,
+        "name": "親疏自行",
+        "en": "Arm's Length"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": ""
+     }
+    ],
+    "healing": [
+     {
+      "id": "DRK.b2.rd.heal.1",
+      "when": "combo success self-sustain",
+      "cond": [
+       "combo.last:3623"
+      ],
+      "do": [
+       {
+        "actionId": 3632,
+        "name": "噬魂斬",
+        "en": "Souleater"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "噬魂斬 combo success restores 300 HP (row 3632 text).",
+      "note": ""
+     },
+     {
+      "id": "DRK.b2.rd.heal.2",
+      "when": "low HP while friendly healer absent: Second-wind class not available; use role mitigation",
+      "cond": [
+       "self.hp.pct<=40"
+      ],
+      "do": [
+       {
+        "actionId": 7531,
+        "name": "鐵壁",
+        "en": "Rampart"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": "DRK has no heal action beyond combo/oGCD sustain."
+     }
+    ],
+    "mp": [
+     {
+      "id": "DRK.b2.rd.mp.1",
+      "when": "never idle at MP cap: spend 3000 in Flood/Edge",
+      "cond": [
+       "mp>=9000"
+      ],
+      "do": [
+       {
+        "actionId": 16466,
+        "name": "暗黑波動",
+        "en": "Flood of Darkness"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "S3: spend MP only when about to overcap, about to lose Darkside, or in burst."
+     }
+    ]
+   },
+   "aoeMeta": {
+    "threshold": 3,
+    "thresholdNote": "3+ (Unleash); 剛魂 does not exist until Lv40",
+    "thresholdArithmetic": "Unleash 120/target vs ST combo unresolved at this level; S2 gives 3+."
+   }
+  },
+  {
+   "id": "DRK.b3",
+   "levelMin": 35,
+   "levelMax": 39,
+   "kitChange": "嗜血 (3625, Lv35, 60s): 3 stacks over 15s, each hit restores MP. 暗影牆 (3636, Lv38).",
+   "newActions": [
+    {
+     "id": 3625,
+     "name": "嗜血",
+     "lv": 35
+    },
+    {
+     "id": 3636,
+     "name": "暗影牆",
+     "lv": 38
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "DRK.b3.st.1",
+     "when": "combo.last is 吸收斬",
+     "cond": [
+      "combo.last:3623",
+      "combo.window"
+     ],
+     "do": [
+      {
+       "actionId": 3632,
+       "name": "噬魂斬",
+       "en": "Souleater"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": "S2: Souleater on 1 target (Lv30+); S3: combo Hard Slash > Syphon Strike > Souleater."
+    },
+    {
+     "id": "DRK.b3.st.2",
+     "when": "combo.last is 重斬",
+     "cond": [
+      "combo.last:3617",
+      "combo.window"
+     ],
+     "do": [
+      {
+       "actionId": 3623,
+       "name": "吸收斬",
+       "en": "Syphon Strike"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b3.st.3",
+     "when": "otherwise",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 3617,
+       "name": "重斬",
+       "en": "Hard Slash"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": [
+    {
+     "id": "DRK.b3.aoe.1",
+     "when": "3+ targets",
+     "cond": [
+      "enemies.near.self(5)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 3621,
+       "name": "釋放",
+       "en": "Unleash"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "opener": null,
+   "burst": [
+    {
+     "id": "DRK.b3.burst.1",
+     "when": "Blood Weapon on cooldown during pulls",
+     "cond": [
+      "cooldown.ready:3625"
+     ],
+     "do": [
+      {
+       "actionId": 3625,
+       "name": "嗜血",
+       "en": "Blood Weapon"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "S2: use on cooldown during pulls (small MP return for first three GCDs)."
+    }
+   ],
+   "resource": [
+    {
+     "id": "DRK.b3.res.1",
+     "when": "MP >= 3000 and Darkside <=30s",
+     "cond": [
+      "mp>=3000",
+      "status.self:暗黑 remaining<=30s"
+     ],
+     "do": [
+      {
+       "actionId": 16466,
+       "name": "暗黑波動",
+       "en": "Flood of Darkness"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "upkeep": [],
+   "movement": [],
+   "defensiveUtility": [],
+   "roleDuties": {
+    "enmity": [
+     {
+      "id": "DRK.b3.rd.enm.1",
+      "when": "before pull and whenever stance is off: Grit on",
+      "cond": [
+       "status.self:深惡痛絕 absent",
+       "level>=10"
+      ],
+      "do": [
+       {
+        "actionId": 3629,
+        "name": "深惡痛絕",
+        "en": "Grit"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "S3 (7.5, Lv100): keep Grit on at all times. Sheet: toggle, 'greatly increases enmity generated'."
+     },
+     {
+      "id": "DRK.b3.rd.enm.2",
+      "when": "multi-pull: hit every mob, AoE to hold",
+      "cond": [
+       "enemies.near.self(5)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 3621,
+        "name": "釋放",
+        "en": "Unleash"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "S3: hit the mobs and use AoE on multi-target pulls to hold aggro."
+     },
+     {
+      "id": "DRK.b3.rd.enm.3",
+      "when": "ranged pull / target not yet engaged",
+      "cond": [
+       "time.since.combat.start<=0s"
+      ],
+      "do": [
+       {
+        "actionId": 3624,
+        "name": "傷殘",
+        "en": "Unmend"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S4"
+      ],
+      "arithmetic": "150 potency ranged with enmity bonus (row 3624).",
+      "note": "S4 (7.5): Unmend opens fights, builds an enmity buffer."
+     },
+     {
+      "id": "DRK.b3.rd.enm.4",
+      "when": "lost enmity on a target",
+      "cond": [
+       "!tank.has_enmity"
+      ],
+      "do": [
+       {
+        "actionId": 7533,
+        "name": "挑釁",
+        "en": "Provoke"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "S3: when pulling by tabbing through mobs use Provoke while weaving; cond means 'target is not attacking me'."
+     },
+     {
+      "id": "DRK.b3.rd.enm.5",
+      "when": "interrupt a dangerous cast",
+      "cond": [
+       "enemy.casting.interruptible",
+       "cooldown.ready:7538"
+      ],
+      "do": [
+       {
+        "actionId": 7538,
+        "name": "插言",
+        "en": "Interject"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": "Role action 30s cd (row 7538)."
+     },
+     {
+      "id": "DRK.b3.rd.enm.6",
+      "when": "stun a dangerous add",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:7540"
+      ],
+      "do": [
+       {
+        "actionId": 7540,
+        "name": "下踢",
+        "en": "Low Blow"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": "Role action 5s stun, 25s cd (row 7540)."
+     }
+    ],
+    "mitigation": [
+     {
+      "id": "DRK.b3.rd.mit.1",
+      "when": "predictable tankbuster, mitigation stack step 1",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:7531"
+      ],
+      "do": [
+       {
+        "actionId": 7531,
+        "name": "鐵壁",
+        "en": "Rampart"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "arithmetic": "0.8 multiplicative: Rampart then Shadow Wall = 0.8*0.7=0.56 (44% total).",
+      "note": "Role 20% 20s (row 7531). Mitigations multiply (S8 gives Rampart + Great Nebula = 52%)."
+     },
+     {
+      "id": "DRK.b3.rd.mit.2",
+      "when": "trash pull or raidwide: Reprisal on self/party",
+      "cond": [
+       "incoming.raidwide",
+       "cooldown.ready:7535"
+      ],
+      "do": [
+       {
+        "actionId": 7535,
+        "name": "雪仇",
+        "en": "Reprisal"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S7"
+      ],
+      "note": "S7 (GNB leveling guide, 7.4): use Heart of Light/Reprisal on yourself against trash. Reprisal is a role action shared by all tanks."
+     },
+     {
+      "id": "DRK.b3.rd.mit.3",
+      "when": "tankbuster",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:3636",
+       "level>=38"
+      ],
+      "do": [
+       {
+        "actionId": 3636,
+        "name": "暗影牆",
+        "en": "Shadow Wall"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "arithmetic": "-30% for 15s, 120s cd (row 3636).",
+      "note": ""
+     },
+     {
+      "id": "DRK.b3.rd.mit.4",
+      "when": "knockback/pull incoming or trash pull",
+      "cond": [
+       "incoming.raidwide",
+       "cooldown.ready:7548"
+      ],
+      "do": [
+       {
+        "actionId": 7548,
+        "name": "親疏自行",
+        "en": "Arm's Length"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": ""
+     }
+    ],
+    "healing": [
+     {
+      "id": "DRK.b3.rd.heal.1",
+      "when": "combo success self-sustain",
+      "cond": [
+       "combo.last:3623"
+      ],
+      "do": [
+       {
+        "actionId": 3632,
+        "name": "噬魂斬",
+        "en": "Souleater"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "噬魂斬 combo success restores 300 HP (row 3632 text).",
+      "note": ""
+     },
+     {
+      "id": "DRK.b3.rd.heal.2",
+      "when": "low HP while friendly healer absent: Second-wind class not available; use role mitigation",
+      "cond": [
+       "self.hp.pct<=40"
+      ],
+      "do": [
+       {
+        "actionId": 7531,
+        "name": "鐵壁",
+        "en": "Rampart"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": "DRK has no heal action beyond combo/oGCD sustain."
+     }
+    ],
+    "mp": [
+     {
+      "id": "DRK.b3.rd.mp.1",
+      "when": "never idle at MP cap: spend 3000 in Flood/Edge",
+      "cond": [
+       "mp>=9000"
+      ],
+      "do": [
+       {
+        "actionId": 16466,
+        "name": "暗黑波動",
+        "en": "Flood of Darkness"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "S3: spend MP only when about to overcap, about to lose Darkside, or in burst."
+     },
+     {
+      "id": "DRK.b3.rd.mp.2",
+      "when": "Blood Weapon / Delirium on cooldown during pulls restores MP",
+      "cond": [
+       "cooldown.ready:3625"
+      ],
+      "do": [
+       {
+        "actionId": 3625,
+        "name": "嗜血",
+        "en": "Blood Weapon"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": "S2: use Blood Weapon on cooldown during pulls."
+     }
+    ]
+   },
+   "aoeMeta": {
+    "threshold": 3,
+    "thresholdNote": "3+ (Unleash)",
+    "thresholdArithmetic": "As b2."
+   }
+  },
+  {
+   "id": "DRK.b4",
+   "levelMin": 40,
+   "levelMax": 49,
+   "kitChange": "暗黑鋒 (16467, 300 potency single target, 3000 MP) and 剛魂 (16468, AoE combo finisher after 釋放, combo success restores MP and +20 暗血). 棄明投暗 (3634, Lv45), 退避 (7537, Lv48).",
+   "newActions": [
+    {
+     "id": 16467,
+     "name": "暗黑鋒",
+     "lv": 40
+    },
+    {
+     "id": 16468,
+     "name": "剛魂",
+     "lv": 40
+    },
+    {
+     "id": 3634,
+     "name": "棄明投暗",
+     "lv": 45
+    },
+    {
+     "id": 7537,
+     "name": "退避",
+     "lv": 48
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "DRK.b4.st.1",
+     "when": "combo.last is 吸收斬",
+     "cond": [
+      "combo.last:3623",
+      "combo.window"
+     ],
+     "do": [
+      {
+       "actionId": 3632,
+       "name": "噬魂斬",
+       "en": "Souleater"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": "S2: Souleater on 1 target (Lv30+); S3: combo Hard Slash > Syphon Strike > Souleater."
+    },
+    {
+     "id": "DRK.b4.st.2",
+     "when": "combo.last is 重斬",
+     "cond": [
+      "combo.last:3617",
+      "combo.window"
+     ],
+     "do": [
+      {
+       "actionId": 3623,
+       "name": "吸收斬",
+       "en": "Syphon Strike"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b4.st.3",
+     "when": "otherwise",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 3617,
+       "name": "重斬",
+       "en": "Hard Slash"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": [
+    {
+     "id": "DRK.b4.aoe.1",
+     "when": "combo.last is 釋放",
+     "cond": [
+      "combo.last:3621",
+      "combo.window"
+     ],
+     "do": [
+      {
+       "actionId": 16468,
+       "name": "剛魂",
+       "en": "Stalwart Soul"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b4.aoe.2",
+     "when": "2+ targets: Unleash > Stalwart Soul combo",
+     "cond": [
+      "enemies.near.self(5)>=2"
+     ],
+     "do": [
+      {
+       "actionId": 3621,
+       "name": "釋放",
+       "en": "Unleash"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": "S2 Lv40-49: Stalwart Soul combo on 2+ targets. S3: below Lv94 the Stalwart Soul combo is slightly better on 2+."
+    }
+   ],
+   "opener": null,
+   "burst": [
+    {
+     "id": "DRK.b4.burst.1",
+     "when": "Blood Weapon on cooldown",
+     "cond": [
+      "cooldown.ready:3625"
+     ],
+     "do": [
+      {
+       "actionId": 3625,
+       "name": "嗜血",
+       "en": "Blood Weapon"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [
+    {
+     "id": "DRK.b4.res.1",
+     "when": "MP>=3000, 1-2 targets: Edge of Darkness",
+     "cond": [
+      "mp>=3000",
+      "enemies.near.target(5)<=2"
+     ],
+     "do": [
+      {
+       "actionId": 16467,
+       "name": "暗黑鋒",
+       "en": "Edge of Darkness"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "arithmetic": "Edge 300 vs 3 x Flood 100.",
+     "note": "S2: Edge has triple Flood's potency so it is used on two targets as well."
+    },
+    {
+     "id": "DRK.b4.res.2",
+     "when": "MP>=3000, 3+ targets: Flood of Darkness",
+     "cond": [
+      "mp>=3000",
+      "enemies.near.target(5)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 16466,
+       "name": "暗黑波動",
+       "en": "Flood of Darkness"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "upkeep": [],
+   "movement": [],
+   "defensiveUtility": [],
+   "roleDuties": {
+    "enmity": [
+     {
+      "id": "DRK.b4.rd.enm.1",
+      "when": "before pull and whenever stance is off: Grit on",
+      "cond": [
+       "status.self:深惡痛絕 absent",
+       "level>=10"
+      ],
+      "do": [
+       {
+        "actionId": 3629,
+        "name": "深惡痛絕",
+        "en": "Grit"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "S3 (7.5, Lv100): keep Grit on at all times. Sheet: toggle, 'greatly increases enmity generated'."
+     },
+     {
+      "id": "DRK.b4.rd.enm.2",
+      "when": "multi-pull: hit every mob, AoE to hold",
+      "cond": [
+       "enemies.near.self(5)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 16468,
+        "name": "剛魂",
+        "en": "Stalwart Soul"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "S3: hit the mobs and use AoE on multi-target pulls to hold aggro."
+     },
+     {
+      "id": "DRK.b4.rd.enm.3",
+      "when": "ranged pull / target not yet engaged",
+      "cond": [
+       "time.since.combat.start<=0s"
+      ],
+      "do": [
+       {
+        "actionId": 3624,
+        "name": "傷殘",
+        "en": "Unmend"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S4"
+      ],
+      "arithmetic": "150 potency ranged with enmity bonus (row 3624).",
+      "note": "S4 (7.5): Unmend opens fights, builds an enmity buffer."
+     },
+     {
+      "id": "DRK.b4.rd.enm.4",
+      "when": "lost enmity on a target",
+      "cond": [
+       "!tank.has_enmity"
+      ],
+      "do": [
+       {
+        "actionId": 7533,
+        "name": "挑釁",
+        "en": "Provoke"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "S3: when pulling by tabbing through mobs use Provoke while weaving; cond means 'target is not attacking me'."
+     },
+     {
+      "id": "DRK.b4.rd.enm.5",
+      "when": "give enmity to another tank / protect a DPS being focused",
+      "cond": [
+       "incoming.tankbuster",
+       "level>=48"
+      ],
+      "do": [
+       {
+        "actionId": 7537,
+        "name": "退避",
+        "en": "Shirk"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "arithmetic": "25% of enmity to the targeted ally (row 7537).",
+      "note": "S3 only mentions a Shirk macro assuming a co-tank in party slot 2."
+     },
+     {
+      "id": "DRK.b4.rd.enm.6",
+      "when": "interrupt a dangerous cast",
+      "cond": [
+       "enemy.casting.interruptible",
+       "cooldown.ready:7538"
+      ],
+      "do": [
+       {
+        "actionId": 7538,
+        "name": "插言",
+        "en": "Interject"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": "Role action 30s cd (row 7538)."
+     },
+     {
+      "id": "DRK.b4.rd.enm.7",
+      "when": "stun a dangerous add",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:7540"
+      ],
+      "do": [
+       {
+        "actionId": 7540,
+        "name": "下踢",
+        "en": "Low Blow"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": "Role action 5s stun, 25s cd (row 7540)."
+     }
+    ],
+    "mitigation": [
+     {
+      "id": "DRK.b4.rd.mit.1",
+      "when": "predictable tankbuster, mitigation stack step 1",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:7531"
+      ],
+      "do": [
+       {
+        "actionId": 7531,
+        "name": "鐵壁",
+        "en": "Rampart"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "arithmetic": "0.8 multiplicative: Rampart then Shadow Wall = 0.8*0.7=0.56 (44% total).",
+      "note": "Role 20% 20s (row 7531). Mitigations multiply (S8 gives Rampart + Great Nebula = 52%)."
+     },
+     {
+      "id": "DRK.b4.rd.mit.2",
+      "when": "trash pull or raidwide: Reprisal on self/party",
+      "cond": [
+       "incoming.raidwide",
+       "cooldown.ready:7535"
+      ],
+      "do": [
+       {
+        "actionId": 7535,
+        "name": "雪仇",
+        "en": "Reprisal"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S7"
+      ],
+      "note": "S7 (GNB leveling guide, 7.4): use Heart of Light/Reprisal on yourself against trash. Reprisal is a role action shared by all tanks."
+     },
+     {
+      "id": "DRK.b4.rd.mit.3",
+      "when": "tankbuster",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:3636"
+      ],
+      "do": [
+       {
+        "actionId": 3636,
+        "name": "暗影牆",
+        "en": "Shadow Wall"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "arithmetic": "-30% for 15s, 120s cd (row 3636).",
+      "note": ""
+     },
+     {
+      "id": "DRK.b4.rd.mit.4",
+      "when": "magic tankbuster",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:3634",
+       "level>=45"
+      ],
+      "do": [
+       {
+        "actionId": 3634,
+        "name": "棄明投暗",
+        "en": "Dark Mind"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "arithmetic": "-10% physical / -20% magic for 10s, 60s cd (row 3634).",
+      "note": ""
+     },
+     {
+      "id": "DRK.b4.rd.mit.5",
+      "when": "knockback/pull incoming or trash pull",
+      "cond": [
+       "incoming.raidwide",
+       "cooldown.ready:7548"
+      ],
+      "do": [
+       {
+        "actionId": 7548,
+        "name": "親疏自行",
+        "en": "Arm's Length"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": ""
+     }
+    ],
+    "healing": [
+     {
+      "id": "DRK.b4.rd.heal.1",
+      "when": "combo success self-sustain",
+      "cond": [
+       "combo.last:3623"
+      ],
+      "do": [
+       {
+        "actionId": 3632,
+        "name": "噬魂斬",
+        "en": "Souleater"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "噬魂斬 combo success restores 300 HP (row 3632 text).",
+      "note": ""
+     },
+     {
+      "id": "DRK.b4.rd.heal.2",
+      "when": "low HP while friendly healer absent: Second-wind class not available; use role mitigation",
+      "cond": [
+       "self.hp.pct<=40"
+      ],
+      "do": [
+       {
+        "actionId": 7531,
+        "name": "鐵壁",
+        "en": "Rampart"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": "DRK has no heal action beyond combo/oGCD sustain."
+     }
+    ],
+    "mp": [
+     {
+      "id": "DRK.b4.rd.mp.1",
+      "when": "never idle at MP cap: spend 3000 in Flood/Edge",
+      "cond": [
+       "mp>=9000"
+      ],
+      "do": [
+       {
+        "actionId": 16467,
+        "name": "暗黑鋒",
+        "en": "Edge of Darkness"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "S3: spend MP only when about to overcap, about to lose Darkside, or in burst."
+     },
+     {
+      "id": "DRK.b4.rd.mp.2",
+      "when": "Blood Weapon / Delirium on cooldown during pulls restores MP",
+      "cond": [
+       "cooldown.ready:3625"
+      ],
+      "do": [
+       {
+        "actionId": 3625,
+        "name": "嗜血",
+        "en": "Blood Weapon"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": "S2: use Blood Weapon on cooldown during pulls."
+     }
+    ]
+   },
+   "aoeMeta": {
+    "threshold": 2,
+    "thresholdNote": "2+ for the combo; Flood 3+ vs Edge 1-2",
+    "thresholdArithmetic": "Edge 300 vs Flood 100/target: 2 targets 200 < 300; 3 targets 300 = 300 (tie, sheet row values 16466/16467). S2 says Edge for 1-2 and Flood for 3+."
+   }
+  },
+  {
+   "id": "DRK.b5",
+   "levelMin": 50,
+   "levelMax": 55,
+   "kitChange": "行屍走肉 (3638, Lv50, 300s), 腐穢大地 (3639, Lv52, 90s, ground 50 potency x 15s), 暗影步 (36926, Lv54, 2 charges, 30s, enmity).",
+   "newActions": [
+    {
+     "id": 3638,
+     "name": "行屍走肉",
+     "lv": 50
+    },
+    {
+     "id": 3639,
+     "name": "腐穢大地",
+     "lv": 52
+    },
+    {
+     "id": 36926,
+     "name": "暗影步",
+     "lv": 54
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "DRK.b5.st.1",
+     "when": "combo.last is 吸收斬",
+     "cond": [
+      "combo.last:3623",
+      "combo.window"
+     ],
+     "do": [
+      {
+       "actionId": 3632,
+       "name": "噬魂斬",
+       "en": "Souleater"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": "S2: Souleater on 1 target (Lv30+); S3: combo Hard Slash > Syphon Strike > Souleater."
+    },
+    {
+     "id": "DRK.b5.st.2",
+     "when": "combo.last is 重斬",
+     "cond": [
+      "combo.last:3617",
+      "combo.window"
+     ],
+     "do": [
+      {
+       "actionId": 3623,
+       "name": "吸收斬",
+       "en": "Syphon Strike"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b5.st.3",
+     "when": "otherwise",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 3617,
+       "name": "重斬",
+       "en": "Hard Slash"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": [
+    {
+     "id": "DRK.b5.aoe.1",
+     "when": "combo.last is 釋放",
+     "cond": [
+      "combo.last:3621",
+      "combo.window"
+     ],
+     "do": [
+      {
+       "actionId": 16468,
+       "name": "剛魂",
+       "en": "Stalwart Soul"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b5.aoe.2",
+     "when": "2+ targets",
+     "cond": [
+      "enemies.near.self(5)>=2"
+     ],
+     "do": [
+      {
+       "actionId": 3621,
+       "name": "釋放",
+       "en": "Unleash"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": ""
+    }
+   ],
+   "opener": null,
+   "burst": [
+    {
+     "id": "DRK.b5.burst.1",
+     "when": "Salted Earth on cooldown, at the start of a pull of long-lived targets",
+     "cond": [
+      "cooldown.ready:3639",
+      "level>=52"
+     ],
+     "do": [
+      {
+       "actionId": 3639,
+       "name": "腐穢大地",
+       "en": "Salted Earth"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "arithmetic": "50 potency per tick for 15s (row 3639), 90s cd.",
+     "note": "S4 (7.5, Lv100): use on cooldown; more uses usually beat better-timed uses. Not covered by S2 (no Salted Earth priority)."
+    },
+    {
+     "id": "DRK.b5.burst.2",
+     "when": "Blood Weapon on cooldown",
+     "cond": [
+      "cooldown.ready:3625"
+     ],
+     "do": [
+      {
+       "actionId": 3625,
+       "name": "嗜血",
+       "en": "Blood Weapon"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [
+    {
+     "id": "DRK.b5.res.1",
+     "when": "MP>=3000 1-2 targets",
+     "cond": [
+      "mp>=3000",
+      "enemies.near.target(5)<=2"
+     ],
+     "do": [
+      {
+       "actionId": 16467,
+       "name": "暗黑鋒",
+       "en": "Edge of Darkness"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b5.res.2",
+     "when": "MP>=3000 3+ targets",
+     "cond": [
+      "mp>=3000",
+      "enemies.near.target(5)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 16466,
+       "name": "暗黑波動",
+       "en": "Flood of Darkness"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "DRK.b5.mv.1",
+     "when": "target out of range",
+     "cond": [
+      "cooldown.ready:36926",
+      "level>=54"
+     ],
+     "do": [
+      {
+       "actionId": 36926,
+       "name": "暗影步",
+       "en": "Shadowstride"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": ""
+    }
+   ],
+   "defensiveUtility": [],
+   "roleDuties": {
+    "enmity": [
+     {
+      "id": "DRK.b5.rd.enm.1",
+      "when": "before pull and whenever stance is off: Grit on",
+      "cond": [
+       "status.self:深惡痛絕 absent",
+       "level>=10"
+      ],
+      "do": [
+       {
+        "actionId": 3629,
+        "name": "深惡痛絕",
+        "en": "Grit"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "S3 (7.5, Lv100): keep Grit on at all times. Sheet: toggle, 'greatly increases enmity generated'."
+     },
+     {
+      "id": "DRK.b5.rd.enm.2",
+      "when": "multi-pull: hit every mob, AoE to hold",
+      "cond": [
+       "enemies.near.self(5)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 16468,
+        "name": "剛魂",
+        "en": "Stalwart Soul"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "S3: hit the mobs and use AoE on multi-target pulls to hold aggro."
+     },
+     {
+      "id": "DRK.b5.rd.enm.3",
+      "when": "ranged pull / target not yet engaged",
+      "cond": [
+       "time.since.combat.start<=0s"
+      ],
+      "do": [
+       {
+        "actionId": 3624,
+        "name": "傷殘",
+        "en": "Unmend"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S4"
+      ],
+      "arithmetic": "150 potency ranged with enmity bonus (row 3624).",
+      "note": "S4 (7.5): Unmend opens fights, builds an enmity buffer."
+     },
+     {
+      "id": "DRK.b5.rd.enm.4",
+      "when": "lost enmity on a target",
+      "cond": [
+       "!tank.has_enmity"
+      ],
+      "do": [
+       {
+        "actionId": 7533,
+        "name": "挑釁",
+        "en": "Provoke"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "S3: when pulling by tabbing through mobs use Provoke while weaving; cond means 'target is not attacking me'."
+     },
+     {
+      "id": "DRK.b5.rd.enm.5",
+      "when": "gap-close to a stray mob with enmity",
+      "cond": [
+       "cooldown.ready:36926",
+       "level>=54"
+      ],
+      "do": [
+       {
+        "actionId": 36926,
+        "name": "暗影步",
+        "en": "Shadowstride"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "Row 36926: raises enmity on arrival, 2 charges, 30s.",
+      "note": ""
+     },
+     {
+      "id": "DRK.b5.rd.enm.6",
+      "when": "give enmity to another tank / protect a DPS being focused",
+      "cond": [
+       "incoming.tankbuster"
+      ],
+      "do": [
+       {
+        "actionId": 7537,
+        "name": "退避",
+        "en": "Shirk"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "arithmetic": "25% of enmity to the targeted ally (row 7537).",
+      "note": "S3 only mentions a Shirk macro assuming a co-tank in party slot 2."
+     },
+     {
+      "id": "DRK.b5.rd.enm.7",
+      "when": "interrupt a dangerous cast",
+      "cond": [
+       "enemy.casting.interruptible",
+       "cooldown.ready:7538"
+      ],
+      "do": [
+       {
+        "actionId": 7538,
+        "name": "插言",
+        "en": "Interject"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": "Role action 30s cd (row 7538)."
+     },
+     {
+      "id": "DRK.b5.rd.enm.8",
+      "when": "stun a dangerous add",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:7540"
+      ],
+      "do": [
+       {
+        "actionId": 7540,
+        "name": "下踢",
+        "en": "Low Blow"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": "Role action 5s stun, 25s cd (row 7540)."
+     }
+    ],
+    "mitigation": [
+     {
+      "id": "DRK.b5.rd.mit.1",
+      "when": "predictable tankbuster, mitigation stack step 1",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:7531"
+      ],
+      "do": [
+       {
+        "actionId": 7531,
+        "name": "鐵壁",
+        "en": "Rampart"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "arithmetic": "0.8 multiplicative: Rampart then Shadow Wall = 0.8*0.7=0.56 (44% total).",
+      "note": "Role 20% 20s (row 7531). Mitigations multiply (S8 gives Rampart + Great Nebula = 52%)."
+     },
+     {
+      "id": "DRK.b5.rd.mit.2",
+      "when": "trash pull or raidwide: Reprisal on self/party",
+      "cond": [
+       "incoming.raidwide",
+       "cooldown.ready:7535"
+      ],
+      "do": [
+       {
+        "actionId": 7535,
+        "name": "雪仇",
+        "en": "Reprisal"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S7"
+      ],
+      "note": "S7 (GNB leveling guide, 7.4): use Heart of Light/Reprisal on yourself against trash. Reprisal is a role action shared by all tanks."
+     },
+     {
+      "id": "DRK.b5.rd.mit.3",
+      "when": "tankbuster",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:3636"
+      ],
+      "do": [
+       {
+        "actionId": 3636,
+        "name": "暗影牆",
+        "en": "Shadow Wall"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "arithmetic": "-30% for 15s, 120s cd (row 3636).",
+      "note": ""
+     },
+     {
+      "id": "DRK.b5.rd.mit.4",
+      "when": "magic tankbuster",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:3634"
+      ],
+      "do": [
+       {
+        "actionId": 3634,
+        "name": "棄明投暗",
+        "en": "Dark Mind"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "arithmetic": "-10% physical / -20% magic for 10s, 60s cd (row 3634).",
+      "note": ""
+     },
+     {
+      "id": "DRK.b5.rd.mit.5",
+      "when": "emergency: expected lethal damage and no other mitigation",
+      "cond": [
+       "incoming.tankbuster",
+       "self.hp.pct<=60",
+       "cooldown.ready:3638"
+      ],
+      "do": [
+       {
+        "actionId": 3638,
+        "name": "行屍走肉",
+        "en": "Living Dead"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "arithmetic": "300s cd (row 3638); heals needed to convert Walking Dead.",
+      "note": "S3: strong in dungeons; tell healers; over-healing can stop Walking Dead from activating."
+     },
+     {
+      "id": "DRK.b5.rd.mit.6",
+      "when": "knockback/pull incoming or trash pull",
+      "cond": [
+       "incoming.raidwide",
+       "cooldown.ready:7548"
+      ],
+      "do": [
+       {
+        "actionId": 7548,
+        "name": "親疏自行",
+        "en": "Arm's Length"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": ""
+     }
+    ],
+    "healing": [
+     {
+      "id": "DRK.b5.rd.heal.1",
+      "when": "combo success self-sustain",
+      "cond": [
+       "combo.last:3623"
+      ],
+      "do": [
+       {
+        "actionId": 3632,
+        "name": "噬魂斬",
+        "en": "Souleater"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "噬魂斬 combo success restores 300 HP (row 3632 text).",
+      "note": ""
+     },
+     {
+      "id": "DRK.b5.rd.heal.2",
+      "when": "low HP while friendly healer absent: Second-wind class not available; use role mitigation",
+      "cond": [
+       "self.hp.pct<=40"
+      ],
+      "do": [
+       {
+        "actionId": 7531,
+        "name": "鐵壁",
+        "en": "Rampart"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": "DRK has no heal action beyond combo/oGCD sustain."
+     }
+    ],
+    "mp": [
+     {
+      "id": "DRK.b5.rd.mp.1",
+      "when": "never idle at MP cap: spend 3000 in Flood/Edge",
+      "cond": [
+       "mp>=9000"
+      ],
+      "do": [
+       {
+        "actionId": 16467,
+        "name": "暗黑鋒",
+        "en": "Edge of Darkness"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "S3: spend MP only when about to overcap, about to lose Darkside, or in burst."
+     },
+     {
+      "id": "DRK.b5.rd.mp.2",
+      "when": "Blood Weapon / Delirium on cooldown during pulls restores MP",
+      "cond": [
+       "cooldown.ready:3625"
+      ],
+      "do": [
+       {
+        "actionId": 3625,
+        "name": "嗜血",
+        "en": "Blood Weapon"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": "S2: use Blood Weapon on cooldown during pulls."
+     }
+    ]
+   },
+   "aoeMeta": {
+    "threshold": 2,
+    "thresholdNote": "2+ combo; Flood 3+",
+    "thresholdArithmetic": "As b4."
+   }
+  },
+  {
+   "id": "DRK.b6",
+   "levelMin": 56,
+   "levelMax": 61,
+   "kitChange": "吸血深淵 (3641, Lv56, AoE 240, restores HP 500 and MP, 60s), 精雕怒斬 (3643, Lv60, ST, shares cooldown). Lv62 follows in b7.",
+   "newActions": [
+    {
+     "id": 3641,
+     "name": "吸血深淵",
+     "lv": 56
+    },
+    {
+     "id": 3643,
+     "name": "精雕怒斬",
+     "lv": 60
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "DRK.b6.st.1",
+     "when": "combo.last is 吸收斬",
+     "cond": [
+      "combo.last:3623",
+      "combo.window"
+     ],
+     "do": [
+      {
+       "actionId": 3632,
+       "name": "噬魂斬",
+       "en": "Souleater"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": "S2: Souleater on 1 target (Lv30+); S3: combo Hard Slash > Syphon Strike > Souleater."
+    },
+    {
+     "id": "DRK.b6.st.2",
+     "when": "combo.last is 重斬",
+     "cond": [
+      "combo.last:3617",
+      "combo.window"
+     ],
+     "do": [
+      {
+       "actionId": 3623,
+       "name": "吸收斬",
+       "en": "Syphon Strike"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b6.st.3",
+     "when": "otherwise",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 3617,
+       "name": "重斬",
+       "en": "Hard Slash"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": [
+    {
+     "id": "DRK.b6.aoe.1",
+     "when": "combo.last is 釋放",
+     "cond": [
+      "combo.last:3621",
+      "combo.window"
+     ],
+     "do": [
+      {
+       "actionId": 16468,
+       "name": "剛魂",
+       "en": "Stalwart Soul"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b6.aoe.2",
+     "when": "2+ targets",
+     "cond": [
+      "enemies.near.self(5)>=2"
+     ],
+     "do": [
+      {
+       "actionId": 3621,
+       "name": "釋放",
+       "en": "Unleash"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b6.aoe.3",
+     "when": "3+ targets: Abyssal Drain on cooldown",
+     "cond": [
+      "enemies.near.target(5)>=3",
+      "cooldown.ready:3641"
+     ],
+     "do": [
+      {
+       "actionId": 3641,
+       "name": "吸血深淵",
+       "en": "Abyssal Drain"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "arithmetic": "240/target: needs 3 targets to beat Carve and Spit (threefold).",
+     "note": "S2: Abyssal Drain needs three targets to beat Carve and Spit at Lv60."
+    }
+   ],
+   "opener": null,
+   "burst": [
+    {
+     "id": "DRK.b6.burst.1",
+     "when": "Carve and Spit on cooldown, 1-2 targets (Lv60)",
+     "cond": [
+      "cooldown.ready:3643",
+      "enemies.near.target(5)<=2",
+      "level>=60"
+     ],
+     "do": [
+      {
+       "actionId": 3643,
+       "name": "精雕怒斬",
+       "en": "Carve and Spit"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "S2: Lv60 Carve and Spit single target; shares cooldown with Abyssal Drain."
+    },
+    {
+     "id": "DRK.b6.burst.2",
+     "when": "Salted Earth / Blood Weapon on cooldown",
+     "cond": [
+      "cooldown.ready:3639"
+     ],
+     "do": [
+      {
+       "actionId": 3639,
+       "name": "腐穢大地",
+       "en": "Salted Earth"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [
+    {
+     "id": "DRK.b6.res.1",
+     "when": "MP>=3000 1-2 targets",
+     "cond": [
+      "mp>=3000",
+      "enemies.near.target(5)<=2"
+     ],
+     "do": [
+      {
+       "actionId": 16467,
+       "name": "暗黑鋒",
+       "en": "Edge of Darkness"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b6.res.2",
+     "when": "MP>=3000 3+ targets",
+     "cond": [
+      "mp>=3000",
+      "enemies.near.target(5)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 16466,
+       "name": "暗黑波動",
+       "en": "Flood of Darkness"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "upkeep": [],
+   "movement": [],
+   "defensiveUtility": [],
+   "roleDuties": {
+    "enmity": [
+     {
+      "id": "DRK.b6.rd.enm.1",
+      "when": "before pull and whenever stance is off: Grit on",
+      "cond": [
+       "status.self:深惡痛絕 absent",
+       "level>=10"
+      ],
+      "do": [
+       {
+        "actionId": 3629,
+        "name": "深惡痛絕",
+        "en": "Grit"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "S3 (7.5, Lv100): keep Grit on at all times. Sheet: toggle, 'greatly increases enmity generated'."
+     },
+     {
+      "id": "DRK.b6.rd.enm.2",
+      "when": "multi-pull: hit every mob, AoE to hold",
+      "cond": [
+       "enemies.near.self(5)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 16468,
+        "name": "剛魂",
+        "en": "Stalwart Soul"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "S3: hit the mobs and use AoE on multi-target pulls to hold aggro."
+     },
+     {
+      "id": "DRK.b6.rd.enm.3",
+      "when": "ranged pull / target not yet engaged",
+      "cond": [
+       "time.since.combat.start<=0s"
+      ],
+      "do": [
+       {
+        "actionId": 3624,
+        "name": "傷殘",
+        "en": "Unmend"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S4"
+      ],
+      "arithmetic": "150 potency ranged with enmity bonus (row 3624).",
+      "note": "S4 (7.5): Unmend opens fights, builds an enmity buffer."
+     },
+     {
+      "id": "DRK.b6.rd.enm.4",
+      "when": "lost enmity on a target",
+      "cond": [
+       "!tank.has_enmity"
+      ],
+      "do": [
+       {
+        "actionId": 7533,
+        "name": "挑釁",
+        "en": "Provoke"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "S3: when pulling by tabbing through mobs use Provoke while weaving; cond means 'target is not attacking me'."
+     },
+     {
+      "id": "DRK.b6.rd.enm.5",
+      "when": "gap-close to a stray mob with enmity",
+      "cond": [
+       "cooldown.ready:36926"
+      ],
+      "do": [
+       {
+        "actionId": 36926,
+        "name": "暗影步",
+        "en": "Shadowstride"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "Row 36926: raises enmity on arrival, 2 charges, 30s.",
+      "note": ""
+     },
+     {
+      "id": "DRK.b6.rd.enm.6",
+      "when": "give enmity to another tank / protect a DPS being focused",
+      "cond": [
+       "incoming.tankbuster"
+      ],
+      "do": [
+       {
+        "actionId": 7537,
+        "name": "退避",
+        "en": "Shirk"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "arithmetic": "25% of enmity to the targeted ally (row 7537).",
+      "note": "S3 only mentions a Shirk macro assuming a co-tank in party slot 2."
+     },
+     {
+      "id": "DRK.b6.rd.enm.7",
+      "when": "interrupt a dangerous cast",
+      "cond": [
+       "enemy.casting.interruptible",
+       "cooldown.ready:7538"
+      ],
+      "do": [
+       {
+        "actionId": 7538,
+        "name": "插言",
+        "en": "Interject"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": "Role action 30s cd (row 7538)."
+     },
+     {
+      "id": "DRK.b6.rd.enm.8",
+      "when": "stun a dangerous add",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:7540"
+      ],
+      "do": [
+       {
+        "actionId": 7540,
+        "name": "下踢",
+        "en": "Low Blow"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": "Role action 5s stun, 25s cd (row 7540)."
+     }
+    ],
+    "mitigation": [
+     {
+      "id": "DRK.b6.rd.mit.1",
+      "when": "predictable tankbuster, mitigation stack step 1",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:7531"
+      ],
+      "do": [
+       {
+        "actionId": 7531,
+        "name": "鐵壁",
+        "en": "Rampart"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "arithmetic": "0.8 multiplicative: Rampart then Shadow Wall = 0.8*0.7=0.56 (44% total).",
+      "note": "Role 20% 20s (row 7531). Mitigations multiply (S8 gives Rampart + Great Nebula = 52%)."
+     },
+     {
+      "id": "DRK.b6.rd.mit.2",
+      "when": "trash pull or raidwide: Reprisal on self/party",
+      "cond": [
+       "incoming.raidwide",
+       "cooldown.ready:7535"
+      ],
+      "do": [
+       {
+        "actionId": 7535,
+        "name": "雪仇",
+        "en": "Reprisal"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S7"
+      ],
+      "note": "S7 (GNB leveling guide, 7.4): use Heart of Light/Reprisal on yourself against trash. Reprisal is a role action shared by all tanks."
+     },
+     {
+      "id": "DRK.b6.rd.mit.3",
+      "when": "tankbuster",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:3636"
+      ],
+      "do": [
+       {
+        "actionId": 3636,
+        "name": "暗影牆",
+        "en": "Shadow Wall"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "arithmetic": "-30% for 15s, 120s cd (row 3636).",
+      "note": ""
+     },
+     {
+      "id": "DRK.b6.rd.mit.4",
+      "when": "magic tankbuster",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:3634"
+      ],
+      "do": [
+       {
+        "actionId": 3634,
+        "name": "棄明投暗",
+        "en": "Dark Mind"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "arithmetic": "-10% physical / -20% magic for 10s, 60s cd (row 3634).",
+      "note": ""
+     },
+     {
+      "id": "DRK.b6.rd.mit.5",
+      "when": "emergency: expected lethal damage and no other mitigation",
+      "cond": [
+       "incoming.tankbuster",
+       "self.hp.pct<=60",
+       "cooldown.ready:3638"
+      ],
+      "do": [
+       {
+        "actionId": 3638,
+        "name": "行屍走肉",
+        "en": "Living Dead"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "arithmetic": "300s cd (row 3638); heals needed to convert Walking Dead.",
+      "note": "S3: strong in dungeons; tell healers; over-healing can stop Walking Dead from activating."
+     },
+     {
+      "id": "DRK.b6.rd.mit.6",
+      "when": "knockback/pull incoming or trash pull",
+      "cond": [
+       "incoming.raidwide",
+       "cooldown.ready:7548"
+      ],
+      "do": [
+       {
+        "actionId": 7548,
+        "name": "親疏自行",
+        "en": "Arm's Length"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": ""
+     }
+    ],
+    "healing": [
+     {
+      "id": "DRK.b6.rd.heal.1",
+      "when": "combo success self-sustain",
+      "cond": [
+       "combo.last:3623"
+      ],
+      "do": [
+       {
+        "actionId": 3632,
+        "name": "噬魂斬",
+        "en": "Souleater"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "噬魂斬 combo success restores 300 HP (row 3632 text).",
+      "note": ""
+     },
+     {
+      "id": "DRK.b6.rd.heal.2",
+      "when": "Abyssal Drain / Carve and Spit as sustain when HP low",
+      "cond": [
+       "self.hp.pct<=70",
+       "level>=60"
+      ],
+      "do": [
+       {
+        "actionId": 3643,
+        "name": "精雕怒斬",
+        "en": "Carve and Spit"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "500 HP and MP (rows 3641, 3643).",
+      "note": ""
+     },
+     {
+      "id": "DRK.b6.rd.heal.3",
+      "when": "low HP while friendly healer absent: Second-wind class not available; use role mitigation",
+      "cond": [
+       "self.hp.pct<=40"
+      ],
+      "do": [
+       {
+        "actionId": 7531,
+        "name": "鐵壁",
+        "en": "Rampart"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": "DRK has no heal action beyond combo/oGCD sustain."
+     }
+    ],
+    "mp": [
+     {
+      "id": "DRK.b6.rd.mp.1",
+      "when": "never idle at MP cap: spend 3000 in Flood/Edge",
+      "cond": [
+       "mp>=9000"
+      ],
+      "do": [
+       {
+        "actionId": 16467,
+        "name": "暗黑鋒",
+        "en": "Edge of Darkness"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "S3: spend MP only when about to overcap, about to lose Darkside, or in burst."
+     },
+     {
+      "id": "DRK.b6.rd.mp.2",
+      "when": "Blood Weapon / Delirium on cooldown during pulls restores MP",
+      "cond": [
+       "cooldown.ready:3625"
+      ],
+      "do": [
+       {
+        "actionId": 3625,
+        "name": "嗜血",
+        "en": "Blood Weapon"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": "S2: use Blood Weapon on cooldown during pulls."
+     }
+    ]
+   },
+   "aoeMeta": {
+    "threshold": 2,
+    "thresholdNote": "2+ combo; Flood 3+; Abyssal 3+",
+    "thresholdArithmetic": "Edge 300 vs Flood 100/target (3+ for Flood); Abyssal Drain 240/target vs Carve and Spit (row 3643, conditional): S2 gives 3+."
+   }
+  },
+  {
+   "id": "DRK.b7",
+   "levelMin": 62,
+   "levelMax": 67,
+   "kitChange": "Blood gauge (暗血) system: 血濺 (7392, Lv62, ST, 50 暗血) and 寂滅 (7391, Lv64, AoE, 50 暗血); 噬魂斬/剛魂 combo success +20 暗血; Lv66 trait adds +10 暗血 per hit during 嗜血. 暗黑佈道 (16471, Lv66).",
+   "newActions": [
+    {
+     "id": 7392,
+     "name": "血濺",
+     "lv": 62
+    },
+    {
+     "id": 7391,
+     "name": "寂滅",
+     "lv": 64
+    },
+    {
+     "id": 16471,
+     "name": "暗黑佈道",
+     "lv": 66
+    }
+   ],
+   "bracketNote": "S2 says Blood Weapon gives 10 暗血 per GCD from Lv62; the sheet places that in trait 暗血II at Lv66 (trait id 159). Sheet decides.",
+   "singleTarget": [
+    {
+     "id": "DRK.b7.st.1",
+     "when": "combo.last is 吸收斬",
+     "cond": [
+      "combo.last:3623",
+      "combo.window"
+     ],
+     "do": [
+      {
+       "actionId": 3632,
+       "name": "噬魂斬",
+       "en": "Souleater"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": "S2: Souleater on 1 target (Lv30+); S3: combo Hard Slash > Syphon Strike > Souleater."
+    },
+    {
+     "id": "DRK.b7.st.2",
+     "when": "combo.last is 重斬",
+     "cond": [
+      "combo.last:3617",
+      "combo.window"
+     ],
+     "do": [
+      {
+       "actionId": 3623,
+       "name": "吸收斬",
+       "en": "Syphon Strike"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b7.st.3",
+     "when": "otherwise",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 3617,
+       "name": "重斬",
+       "en": "Hard Slash"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b7.st.4",
+     "when": "暗血>=50, 1-2 targets (spend before combo overcap)",
+     "cond": [
+      "gauge:暗血>=50",
+      "enemies.near.target(5)<=2"
+     ],
+     "do": [
+      {
+       "actionId": 7392,
+       "name": "血濺",
+       "en": "Bloodspiller"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "S2: Bloodspiller on 1-2 targets; does not break the combo."
+    }
+   ],
+   "aoe": [
+    {
+     "id": "DRK.b7.aoe.1",
+     "when": "暗血>=50, 3+ targets",
+     "cond": [
+      "gauge:暗血>=50",
+      "enemies.near.target(5)>=3",
+      "level>=64"
+     ],
+     "do": [
+      {
+       "actionId": 7391,
+       "name": "寂滅",
+       "en": "Quietus"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "S2 Lv64: Quietus on 3+ targets."
+    },
+    {
+     "id": "DRK.b7.aoe.2",
+     "when": "combo.last is 釋放",
+     "cond": [
+      "combo.last:3621",
+      "combo.window"
+     ],
+     "do": [
+      {
+       "actionId": 16468,
+       "name": "剛魂",
+       "en": "Stalwart Soul"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b7.aoe.3",
+     "when": "2+ targets",
+     "cond": [
+      "enemies.near.self(5)>=2"
+     ],
+     "do": [
+      {
+       "actionId": 3621,
+       "name": "釋放",
+       "en": "Unleash"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b7.aoe.4",
+     "when": "Abyssal Drain on cooldown at 3+ targets",
+     "cond": [
+      "enemies.near.target(5)>=3",
+      "cooldown.ready:3641"
+     ],
+     "do": [
+      {
+       "actionId": 3641,
+       "name": "吸血深淵",
+       "en": "Abyssal Drain"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "opener": null,
+   "burst": [
+    {
+     "id": "DRK.b7.burst.1",
+     "when": "Carve and Spit / Abyssal Drain / Salted Earth on cooldown",
+     "cond": [
+      "cooldown.ready:3643"
+     ],
+     "do": [
+      {
+       "actionId": 3643,
+       "name": "精雕怒斬",
+       "en": "Carve and Spit"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b7.burst.2",
+     "when": "Salted Earth on cooldown",
+     "cond": [
+      "cooldown.ready:3639"
+     ],
+     "do": [
+      {
+       "actionId": 3639,
+       "name": "腐穢大地",
+       "en": "Salted Earth"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [
+    {
+     "id": "DRK.b7.res.1",
+     "when": "gauge: never cap 暗血 at 100; spend at 50+ when next combo finisher would overflow",
+     "cond": [
+      "gauge:暗血>=80"
+     ],
+     "do": [
+      {
+       "actionId": 7392,
+       "name": "血濺",
+       "en": "Bloodspiller"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Finisher +20 暗血; 80+20=100 hits the cap (max recall 100).",
+     "note": "Gauge max recall."
+    },
+    {
+     "id": "DRK.b7.res.2",
+     "when": "MP>=3000",
+     "cond": [
+      "mp>=3000"
+     ],
+     "do": [
+      {
+       "actionId": 16467,
+       "name": "暗黑鋒",
+       "en": "Edge of Darkness"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b7.res.3",
+     "when": "Flood of Darkness, MP>=3000, 3+ targets or Darkside refresh",
+     "cond": [
+      "mp>=3000",
+      "status.self:暗黑 remaining<=30s"
+     ],
+     "do": [
+      {
+       "actionId": 16466,
+       "name": "暗黑波動",
+       "en": "Flood of Darkness"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "upkeep": [],
+   "movement": [],
+   "defensiveUtility": [],
+   "roleDuties": {
+    "enmity": [
+     {
+      "id": "DRK.b7.rd.enm.1",
+      "when": "before pull and whenever stance is off: Grit on",
+      "cond": [
+       "status.self:深惡痛絕 absent",
+       "level>=10"
+      ],
+      "do": [
+       {
+        "actionId": 3629,
+        "name": "深惡痛絕",
+        "en": "Grit"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "S3 (7.5, Lv100): keep Grit on at all times. Sheet: toggle, 'greatly increases enmity generated'."
+     },
+     {
+      "id": "DRK.b7.rd.enm.2",
+      "when": "multi-pull: hit every mob, AoE to hold",
+      "cond": [
+       "enemies.near.self(5)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 16468,
+        "name": "剛魂",
+        "en": "Stalwart Soul"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "S3: hit the mobs and use AoE on multi-target pulls to hold aggro."
+     },
+     {
+      "id": "DRK.b7.rd.enm.3",
+      "when": "ranged pull / target not yet engaged",
+      "cond": [
+       "time.since.combat.start<=0s"
+      ],
+      "do": [
+       {
+        "actionId": 3624,
+        "name": "傷殘",
+        "en": "Unmend"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S4"
+      ],
+      "arithmetic": "150 potency ranged with enmity bonus (row 3624).",
+      "note": "S4 (7.5): Unmend opens fights, builds an enmity buffer."
+     },
+     {
+      "id": "DRK.b7.rd.enm.4",
+      "when": "lost enmity on a target",
+      "cond": [
+       "!tank.has_enmity"
+      ],
+      "do": [
+       {
+        "actionId": 7533,
+        "name": "挑釁",
+        "en": "Provoke"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "S3: when pulling by tabbing through mobs use Provoke while weaving; cond means 'target is not attacking me'."
+     },
+     {
+      "id": "DRK.b7.rd.enm.5",
+      "when": "gap-close to a stray mob with enmity",
+      "cond": [
+       "cooldown.ready:36926"
+      ],
+      "do": [
+       {
+        "actionId": 36926,
+        "name": "暗影步",
+        "en": "Shadowstride"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "Row 36926: raises enmity on arrival, 2 charges, 30s.",
+      "note": ""
+     },
+     {
+      "id": "DRK.b7.rd.enm.6",
+      "when": "give enmity to another tank / protect a DPS being focused",
+      "cond": [
+       "incoming.tankbuster"
+      ],
+      "do": [
+       {
+        "actionId": 7537,
+        "name": "退避",
+        "en": "Shirk"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "arithmetic": "25% of enmity to the targeted ally (row 7537).",
+      "note": "S3 only mentions a Shirk macro assuming a co-tank in party slot 2."
+     },
+     {
+      "id": "DRK.b7.rd.enm.7",
+      "when": "interrupt a dangerous cast",
+      "cond": [
+       "enemy.casting.interruptible",
+       "cooldown.ready:7538"
+      ],
+      "do": [
+       {
+        "actionId": 7538,
+        "name": "插言",
+        "en": "Interject"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": "Role action 30s cd (row 7538)."
+     },
+     {
+      "id": "DRK.b7.rd.enm.8",
+      "when": "stun a dangerous add",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:7540"
+      ],
+      "do": [
+       {
+        "actionId": 7540,
+        "name": "下踢",
+        "en": "Low Blow"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": "Role action 5s stun, 25s cd (row 7540)."
+     }
+    ],
+    "mitigation": [
+     {
+      "id": "DRK.b7.rd.mit.1",
+      "when": "predictable tankbuster, mitigation stack step 1",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:7531"
+      ],
+      "do": [
+       {
+        "actionId": 7531,
+        "name": "鐵壁",
+        "en": "Rampart"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "arithmetic": "0.8 multiplicative: Rampart then Shadow Wall = 0.8*0.7=0.56 (44% total).",
+      "note": "Role 20% 20s (row 7531). Mitigations multiply (S8 gives Rampart + Great Nebula = 52%)."
+     },
+     {
+      "id": "DRK.b7.rd.mit.2",
+      "when": "trash pull or raidwide: Reprisal on self/party",
+      "cond": [
+       "incoming.raidwide",
+       "cooldown.ready:7535"
+      ],
+      "do": [
+       {
+        "actionId": 7535,
+        "name": "雪仇",
+        "en": "Reprisal"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S7"
+      ],
+      "note": "S7 (GNB leveling guide, 7.4): use Heart of Light/Reprisal on yourself against trash. Reprisal is a role action shared by all tanks."
+     },
+     {
+      "id": "DRK.b7.rd.mit.3",
+      "when": "tankbuster",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:3636"
+      ],
+      "do": [
+       {
+        "actionId": 3636,
+        "name": "暗影牆",
+        "en": "Shadow Wall"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "arithmetic": "-30% for 15s, 120s cd (row 3636).",
+      "note": ""
+     },
+     {
+      "id": "DRK.b7.rd.mit.4",
+      "when": "magic tankbuster",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:3634"
+      ],
+      "do": [
+       {
+        "actionId": 3634,
+        "name": "棄明投暗",
+        "en": "Dark Mind"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "arithmetic": "-10% physical / -20% magic for 10s, 60s cd (row 3634).",
+      "note": ""
+     },
+     {
+      "id": "DRK.b7.rd.mit.5",
+      "when": "raidwide or party-wide trash damage",
+      "cond": [
+       "incoming.raidwide",
+       "cooldown.ready:16471",
+       "level>=66"
+      ],
+      "do": [
+       {
+        "actionId": 16471,
+        "name": "暗黑佈道",
+        "en": "Dark Missionary"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "arithmetic": "-5% physical / -10% magic for self and nearby party 15s, 90s (row 16471).",
+      "note": "S3 does not cover Dark Missionary."
+     },
+     {
+      "id": "DRK.b7.rd.mit.6",
+      "when": "emergency: expected lethal damage and no other mitigation",
+      "cond": [
+       "incoming.tankbuster",
+       "self.hp.pct<=60",
+       "cooldown.ready:3638"
+      ],
+      "do": [
+       {
+        "actionId": 3638,
+        "name": "行屍走肉",
+        "en": "Living Dead"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "arithmetic": "300s cd (row 3638); heals needed to convert Walking Dead.",
+      "note": "S3: strong in dungeons; tell healers; over-healing can stop Walking Dead from activating."
+     },
+     {
+      "id": "DRK.b7.rd.mit.7",
+      "when": "knockback/pull incoming or trash pull",
+      "cond": [
+       "incoming.raidwide",
+       "cooldown.ready:7548"
+      ],
+      "do": [
+       {
+        "actionId": 7548,
+        "name": "親疏自行",
+        "en": "Arm's Length"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": ""
+     }
+    ],
+    "healing": [
+     {
+      "id": "DRK.b7.rd.heal.1",
+      "when": "combo success self-sustain",
+      "cond": [
+       "combo.last:3623"
+      ],
+      "do": [
+       {
+        "actionId": 3632,
+        "name": "噬魂斬",
+        "en": "Souleater"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "噬魂斬 combo success restores 300 HP (row 3632 text).",
+      "note": ""
+     },
+     {
+      "id": "DRK.b7.rd.heal.2",
+      "when": "Abyssal Drain / Carve and Spit as sustain when HP low",
+      "cond": [
+       "self.hp.pct<=70"
+      ],
+      "do": [
+       {
+        "actionId": 3643,
+        "name": "精雕怒斬",
+        "en": "Carve and Spit"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "500 HP and MP (rows 3641, 3643).",
+      "note": ""
+     },
+     {
+      "id": "DRK.b7.rd.heal.3",
+      "when": "low HP while friendly healer absent: Second-wind class not available; use role mitigation",
+      "cond": [
+       "self.hp.pct<=40"
+      ],
+      "do": [
+       {
+        "actionId": 7531,
+        "name": "鐵壁",
+        "en": "Rampart"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": "DRK has no heal action beyond combo/oGCD sustain."
+     }
+    ],
+    "mp": [
+     {
+      "id": "DRK.b7.rd.mp.1",
+      "when": "never idle at MP cap: spend 3000 in Flood/Edge",
+      "cond": [
+       "mp>=9000"
+      ],
+      "do": [
+       {
+        "actionId": 16467,
+        "name": "暗黑鋒",
+        "en": "Edge of Darkness"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "S3: spend MP only when about to overcap, about to lose Darkside, or in burst."
+     },
+     {
+      "id": "DRK.b7.rd.mp.2",
+      "when": "Blood Weapon / Delirium on cooldown during pulls restores MP",
+      "cond": [
+       "cooldown.ready:3625"
+      ],
+      "do": [
+       {
+        "actionId": 3625,
+        "name": "嗜血",
+        "en": "Blood Weapon"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": "S2: use Blood Weapon on cooldown during pulls."
+     }
+    ]
+   },
+   "aoeMeta": {
+    "threshold": 2,
+    "thresholdNote": "2+ combo; Flood 3+; Quietus 3+; Abyssal 3+",
+    "thresholdArithmetic": "Lv94 arithmetic (S1 trait 94): Quietus 240/target vs Bloodspiller 600: 3 targets 720 > 600, 2 targets 480 < 600 -> 3+; earlier values unresolved, S2 gives 3+."
+   }
+  },
+  {
+   "id": "DRK.b8",
+   "levelMin": 68,
+   "levelMax": 73,
+   "kitChange": "血亂 (7390, Lv68, 60s) replaces 嗜血: 3 stacks of 血亂 + 嗜血 for 15s, Bloodspiller/Quietus cost no 暗血 and give MP. 至黑之夜 (7393, Lv70).",
+   "newActions": [
+    {
+     "id": 7390,
+     "name": "血亂",
+     "lv": 68
+    },
+    {
+     "id": 7393,
+     "name": "至黑之夜",
+     "lv": 70
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "DRK.b8.st.1",
+     "when": "combo.last is 吸收斬",
+     "cond": [
+      "combo.last:3623",
+      "combo.window"
+     ],
+     "do": [
+      {
+       "actionId": 3632,
+       "name": "噬魂斬",
+       "en": "Souleater"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": "S2: Souleater on 1 target (Lv30+); S3: combo Hard Slash > Syphon Strike > Souleater."
+    },
+    {
+     "id": "DRK.b8.st.2",
+     "when": "combo.last is 重斬",
+     "cond": [
+      "combo.last:3617",
+      "combo.window"
+     ],
+     "do": [
+      {
+       "actionId": 3623,
+       "name": "吸收斬",
+       "en": "Syphon Strike"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b8.st.3",
+     "when": "otherwise",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 3617,
+       "name": "重斬",
+       "en": "Hard Slash"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b8.st.4",
+     "when": "血亂 stacks present: free Bloodspiller",
+     "cond": [
+      "status.self:血亂 present",
+      "enemies.near.target(5)<=2"
+     ],
+     "do": [
+      {
+       "actionId": 7392,
+       "name": "血濺",
+       "en": "Bloodspiller"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b8.st.5",
+     "when": "暗血>=50, 1-2 targets",
+     "cond": [
+      "gauge:暗血>=50",
+      "enemies.near.target(5)<=2"
+     ],
+     "do": [
+      {
+       "actionId": 7392,
+       "name": "血濺",
+       "en": "Bloodspiller"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": [
+    {
+     "id": "DRK.b8.aoe.1",
+     "when": "血亂 stacks present, 3+ targets",
+     "cond": [
+      "status.self:血亂 present",
+      "enemies.near.target(5)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 7391,
+       "name": "寂滅",
+       "en": "Quietus"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b8.aoe.2",
+     "when": "暗血>=50, 3+ targets",
+     "cond": [
+      "gauge:暗血>=50",
+      "enemies.near.target(5)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 7391,
+       "name": "寂滅",
+       "en": "Quietus"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b8.aoe.3",
+     "when": "combo.last is 釋放",
+     "cond": [
+      "combo.last:3621",
+      "combo.window"
+     ],
+     "do": [
+      {
+       "actionId": 16468,
+       "name": "剛魂",
+       "en": "Stalwart Soul"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b8.aoe.4",
+     "when": "2+ targets",
+     "cond": [
+      "enemies.near.self(5)>=2"
+     ],
+     "do": [
+      {
+       "actionId": 3621,
+       "name": "釋放",
+       "en": "Unleash"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b8.aoe.5",
+     "when": "Abyssal Drain on cooldown at 3+ targets",
+     "cond": [
+      "enemies.near.target(5)>=3",
+      "cooldown.ready:3641"
+     ],
+     "do": [
+      {
+       "actionId": 3641,
+       "name": "吸血深淵",
+       "en": "Abyssal Drain"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "opener": null,
+   "burst": [
+    {
+     "id": "DRK.b8.burst.1",
+     "when": "Delirium on cooldown",
+     "cond": [
+      "cooldown.ready:7390"
+     ],
+     "do": [
+      {
+       "actionId": 7390,
+       "name": "血亂",
+       "en": "Delirium"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "S2: Delirium on cooldown from Lv68; makes next three Bloodspiller/Quietus free of Blood within 15s."
+    },
+    {
+     "id": "DRK.b8.burst.2",
+     "when": "Carve and Spit / Abyssal Drain / Salted Earth on cooldown",
+     "cond": [
+      "cooldown.ready:3643"
+     ],
+     "do": [
+      {
+       "actionId": 3643,
+       "name": "精雕怒斬",
+       "en": "Carve and Spit"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b8.burst.3",
+     "when": "Salted Earth on cooldown",
+     "cond": [
+      "cooldown.ready:3639"
+     ],
+     "do": [
+      {
+       "actionId": 3639,
+       "name": "腐穢大地",
+       "en": "Salted Earth"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [
+    {
+     "id": "DRK.b8.res.1",
+     "when": "MP>=3000 spend: Edge 1-2 targets (Dark Arts from TBN makes it free)",
+     "cond": [
+      "mp>=3000",
+      "enemies.near.target(5)<=2"
+     ],
+     "do": [
+      {
+       "actionId": 16467,
+       "name": "暗黑鋒",
+       "en": "Edge of Darkness"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": "S3: MP only about to cap / lose Darkside / burst; use TBN to bank Dark Arts."
+    },
+    {
+     "id": "DRK.b8.res.2",
+     "when": "Dark Arts (暗技) present: free Edge/Flood",
+     "cond": [
+      "status.self:暗技 present"
+     ],
+     "do": [
+      {
+       "actionId": 16467,
+       "name": "暗黑鋒",
+       "en": "Edge of Darkness"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Row 7393: Dark Arts replaces MP for 暗黑波動/暗黑鋒 (暗影波動/暗影鋒 from Lv74).",
+     "note": "Sheet says it pays for Flood/Edge only; global 7.5 text also lets it pay for Shadowbringer: not in this sheet."
+    },
+    {
+     "id": "DRK.b8.res.3",
+     "when": "Flood of Darkness, MP>=3000, 3+ targets or Darkside refresh",
+     "cond": [
+      "mp>=3000",
+      "status.self:暗黑 remaining<=30s"
+     ],
+     "do": [
+      {
+       "actionId": 16466,
+       "name": "暗黑波動",
+       "en": "Flood of Darkness"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "upkeep": [],
+   "movement": [],
+   "defensiveUtility": [],
+   "roleDuties": {
+    "enmity": [
+     {
+      "id": "DRK.b8.rd.enm.1",
+      "when": "before pull and whenever stance is off: Grit on",
+      "cond": [
+       "status.self:深惡痛絕 absent",
+       "level>=10"
+      ],
+      "do": [
+       {
+        "actionId": 3629,
+        "name": "深惡痛絕",
+        "en": "Grit"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "S3 (7.5, Lv100): keep Grit on at all times. Sheet: toggle, 'greatly increases enmity generated'."
+     },
+     {
+      "id": "DRK.b8.rd.enm.2",
+      "when": "multi-pull: hit every mob, AoE to hold",
+      "cond": [
+       "enemies.near.self(5)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 16468,
+        "name": "剛魂",
+        "en": "Stalwart Soul"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "S3: hit the mobs and use AoE on multi-target pulls to hold aggro."
+     },
+     {
+      "id": "DRK.b8.rd.enm.3",
+      "when": "ranged pull / target not yet engaged",
+      "cond": [
+       "time.since.combat.start<=0s"
+      ],
+      "do": [
+       {
+        "actionId": 3624,
+        "name": "傷殘",
+        "en": "Unmend"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S4"
+      ],
+      "arithmetic": "150 potency ranged with enmity bonus (row 3624).",
+      "note": "S4 (7.5): Unmend opens fights, builds an enmity buffer."
+     },
+     {
+      "id": "DRK.b8.rd.enm.4",
+      "when": "lost enmity on a target",
+      "cond": [
+       "!tank.has_enmity"
+      ],
+      "do": [
+       {
+        "actionId": 7533,
+        "name": "挑釁",
+        "en": "Provoke"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "S3: when pulling by tabbing through mobs use Provoke while weaving; cond means 'target is not attacking me'."
+     },
+     {
+      "id": "DRK.b8.rd.enm.5",
+      "when": "gap-close to a stray mob with enmity",
+      "cond": [
+       "cooldown.ready:36926"
+      ],
+      "do": [
+       {
+        "actionId": 36926,
+        "name": "暗影步",
+        "en": "Shadowstride"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "Row 36926: raises enmity on arrival, 2 charges, 30s.",
+      "note": ""
+     },
+     {
+      "id": "DRK.b8.rd.enm.6",
+      "when": "give enmity to another tank / protect a DPS being focused",
+      "cond": [
+       "incoming.tankbuster"
+      ],
+      "do": [
+       {
+        "actionId": 7537,
+        "name": "退避",
+        "en": "Shirk"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "arithmetic": "25% of enmity to the targeted ally (row 7537).",
+      "note": "S3 only mentions a Shirk macro assuming a co-tank in party slot 2."
+     },
+     {
+      "id": "DRK.b8.rd.enm.7",
+      "when": "interrupt a dangerous cast",
+      "cond": [
+       "enemy.casting.interruptible",
+       "cooldown.ready:7538"
+      ],
+      "do": [
+       {
+        "actionId": 7538,
+        "name": "插言",
+        "en": "Interject"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": "Role action 30s cd (row 7538)."
+     },
+     {
+      "id": "DRK.b8.rd.enm.8",
+      "when": "stun a dangerous add",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:7540"
+      ],
+      "do": [
+       {
+        "actionId": 7540,
+        "name": "下踢",
+        "en": "Low Blow"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": "Role action 5s stun, 25s cd (row 7540)."
+     }
+    ],
+    "mitigation": [
+     {
+      "id": "DRK.b8.rd.mit.1",
+      "when": "predictable tankbuster, mitigation stack step 1",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:7531"
+      ],
+      "do": [
+       {
+        "actionId": 7531,
+        "name": "鐵壁",
+        "en": "Rampart"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "arithmetic": "0.8 multiplicative: Rampart then Shadow Wall = 0.8*0.7=0.56 (44% total).",
+      "note": "Role 20% 20s (row 7531). Mitigations multiply (S8 gives Rampart + Great Nebula = 52%)."
+     },
+     {
+      "id": "DRK.b8.rd.mit.2",
+      "when": "trash pull or raidwide: Reprisal on self/party",
+      "cond": [
+       "incoming.raidwide",
+       "cooldown.ready:7535"
+      ],
+      "do": [
+       {
+        "actionId": 7535,
+        "name": "雪仇",
+        "en": "Reprisal"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S7"
+      ],
+      "note": "S7 (GNB leveling guide, 7.4): use Heart of Light/Reprisal on yourself against trash. Reprisal is a role action shared by all tanks."
+     },
+     {
+      "id": "DRK.b8.rd.mit.3",
+      "when": "tankbuster",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:3636"
+      ],
+      "do": [
+       {
+        "actionId": 3636,
+        "name": "暗影牆",
+        "en": "Shadow Wall"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "arithmetic": "-30% for 15s, 120s cd (row 3636).",
+      "note": ""
+     },
+     {
+      "id": "DRK.b8.rd.mit.4",
+      "when": "magic tankbuster",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:3634"
+      ],
+      "do": [
+       {
+        "actionId": 3634,
+        "name": "棄明投暗",
+        "en": "Dark Mind"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "arithmetic": "-10% physical / -20% magic for 10s, 60s cd (row 3634).",
+      "note": ""
+     },
+     {
+      "id": "DRK.b8.rd.mit.5",
+      "when": "raidwide or party-wide trash damage",
+      "cond": [
+       "incoming.raidwide",
+       "cooldown.ready:16471"
+      ],
+      "do": [
+       {
+        "actionId": 16471,
+        "name": "暗黑佈道",
+        "en": "Dark Missionary"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "arithmetic": "-5% physical / -10% magic for self and nearby party 15s, 90s (row 16471).",
+      "note": "S3 does not cover Dark Missionary."
+     },
+     {
+      "id": "DRK.b8.rd.mit.6",
+      "when": "incoming damage on self or an ally; pop shield liberally",
+      "cond": [
+       "incoming.tankbuster",
+       "mp>=3000",
+       "cooldown.ready:7393",
+       "level>=70"
+      ],
+      "do": [
+       {
+        "actionId": 7393,
+        "name": "至黑之夜",
+        "en": "The Blackest Night"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "arithmetic": "Shield = 25% target max HP for 7s, 3000 MP, cd 15s (sheet row 7393).",
+      "note": "S3 (7.5): use liberally, at least once per trash pack. S2 (7.5 leveling) advises being conservative with MP at Lv70s: conflict recorded; the sheet shows a 15s cooldown."
+     },
+     {
+      "id": "DRK.b8.rd.mit.7",
+      "when": "emergency: expected lethal damage and no other mitigation",
+      "cond": [
+       "incoming.tankbuster",
+       "self.hp.pct<=60",
+       "cooldown.ready:3638"
+      ],
+      "do": [
+       {
+        "actionId": 3638,
+        "name": "行屍走肉",
+        "en": "Living Dead"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "arithmetic": "300s cd (row 3638); heals needed to convert Walking Dead.",
+      "note": "S3: strong in dungeons; tell healers; over-healing can stop Walking Dead from activating."
+     },
+     {
+      "id": "DRK.b8.rd.mit.8",
+      "when": "knockback/pull incoming or trash pull",
+      "cond": [
+       "incoming.raidwide",
+       "cooldown.ready:7548"
+      ],
+      "do": [
+       {
+        "actionId": 7548,
+        "name": "親疏自行",
+        "en": "Arm's Length"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": ""
+     }
+    ],
+    "healing": [
+     {
+      "id": "DRK.b8.rd.heal.1",
+      "when": "combo success self-sustain",
+      "cond": [
+       "combo.last:3623"
+      ],
+      "do": [
+       {
+        "actionId": 3632,
+        "name": "噬魂斬",
+        "en": "Souleater"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "噬魂斬 combo success restores 300 HP (row 3632 text).",
+      "note": ""
+     },
+     {
+      "id": "DRK.b8.rd.heal.2",
+      "when": "Abyssal Drain / Carve and Spit as sustain when HP low",
+      "cond": [
+       "self.hp.pct<=70"
+      ],
+      "do": [
+       {
+        "actionId": 3643,
+        "name": "精雕怒斬",
+        "en": "Carve and Spit"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "500 HP and MP (rows 3641, 3643).",
+      "note": ""
+     },
+     {
+      "id": "DRK.b8.rd.heal.3",
+      "when": "low HP while friendly healer absent: Second-wind class not available; use role mitigation",
+      "cond": [
+       "self.hp.pct<=40"
+      ],
+      "do": [
+       {
+        "actionId": 7531,
+        "name": "鐵壁",
+        "en": "Rampart"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": "DRK has no heal action beyond combo/oGCD sustain."
+     }
+    ],
+    "mp": [
+     {
+      "id": "DRK.b8.rd.mp.1",
+      "when": "never idle at MP cap: spend 3000 in Flood/Edge",
+      "cond": [
+       "mp>=9000"
+      ],
+      "do": [
+       {
+        "actionId": 16467,
+        "name": "暗黑鋒",
+        "en": "Edge of Darkness"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "S3: spend MP only when about to overcap, about to lose Darkside, or in burst."
+     },
+     {
+      "id": "DRK.b8.rd.mp.2",
+      "when": "Blood Weapon / Delirium on cooldown during pulls restores MP",
+      "cond": [
+       "cooldown.ready:3625"
+      ],
+      "do": [
+       {
+        "actionId": 7390,
+        "name": "血亂",
+        "en": "Delirium"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": "S2: use Blood Weapon on cooldown during pulls."
+     }
+    ]
+   },
+   "aoeMeta": {
+    "threshold": 2,
+    "thresholdNote": "2+ combo; Flood 3+; Quietus 3+",
+    "thresholdArithmetic": "As b7."
+   }
+  },
+  {
+   "id": "DRK.b9",
+   "levelMin": 74,
+   "levelMax": 79,
+   "kitChange": "Trait 74 (暗黑精通): 暗黑波動 -> 暗影波動 (16469, 160) and 暗黑鋒 -> 暗影鋒 (16470, 460). Edge 460 vs Flood 160/target: 3 targets 480 > 460.",
+   "newActions": [
+    {
+     "id": 16469,
+     "name": "暗影波動",
+     "lv": 74
+    },
+    {
+     "id": 16470,
+     "name": "暗影鋒",
+     "lv": 74
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "DRK.b9.st.1",
+     "when": "combo.last is 吸收斬",
+     "cond": [
+      "combo.last:3623",
+      "combo.window"
+     ],
+     "do": [
+      {
+       "actionId": 3632,
+       "name": "噬魂斬",
+       "en": "Souleater"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": "S2: Souleater on 1 target (Lv30+); S3: combo Hard Slash > Syphon Strike > Souleater."
+    },
+    {
+     "id": "DRK.b9.st.2",
+     "when": "combo.last is 重斬",
+     "cond": [
+      "combo.last:3617",
+      "combo.window"
+     ],
+     "do": [
+      {
+       "actionId": 3623,
+       "name": "吸收斬",
+       "en": "Syphon Strike"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b9.st.3",
+     "when": "otherwise",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 3617,
+       "name": "重斬",
+       "en": "Hard Slash"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b9.st.4",
+     "when": "血亂 up or 暗血>=50, 1-2 targets",
+     "cond": [
+      "gauge:暗血>=50"
+     ],
+     "do": [
+      {
+       "actionId": 7392,
+       "name": "血濺",
+       "en": "Bloodspiller"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": [
+    {
+     "id": "DRK.b9.aoe.1",
+     "when": "血亂 up or 暗血>=50, 3+ targets",
+     "cond": [
+      "gauge:暗血>=50",
+      "enemies.near.target(5)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 7391,
+       "name": "寂滅",
+       "en": "Quietus"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b9.aoe.2",
+     "when": "combo AoE",
+     "cond": [
+      "combo.last:3621",
+      "combo.window"
+     ],
+     "do": [
+      {
+       "actionId": 16468,
+       "name": "剛魂",
+       "en": "Stalwart Soul"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b9.aoe.3",
+     "when": "2+ targets (below Lv94)",
+     "cond": [
+      "enemies.near.self(5)>=2"
+     ],
+     "do": [
+      {
+       "actionId": 3621,
+       "name": "釋放",
+       "en": "Unleash"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b9.aoe.4",
+     "when": "Abyssal Drain on cooldown at 3+ targets",
+     "cond": [
+      "enemies.near.target(5)>=3",
+      "cooldown.ready:3641"
+     ],
+     "do": [
+      {
+       "actionId": 3641,
+       "name": "吸血深淵",
+       "en": "Abyssal Drain"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "opener": null,
+   "burst": [
+    {
+     "id": "DRK.b9.burst.1",
+     "when": "Delirium on cooldown",
+     "cond": [
+      "cooldown.ready:7390"
+     ],
+     "do": [
+      {
+       "actionId": 7390,
+       "name": "血亂",
+       "en": "Delirium"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b9.burst.2",
+     "when": "Carve and Spit 1-2 / Abyssal 3+, Salted Earth",
+     "cond": [
+      "cooldown.ready:3643"
+     ],
+     "do": [
+      {
+       "actionId": 3643,
+       "name": "精雕怒斬",
+       "en": "Carve and Spit"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b9.burst.3",
+     "when": "Salted Earth on cooldown",
+     "cond": [
+      "cooldown.ready:3639"
+     ],
+     "do": [
+      {
+       "actionId": 3639,
+       "name": "腐穢大地",
+       "en": "Salted Earth"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [
+    {
+     "id": "DRK.b9.res.1",
+     "when": "MP>=3000 1-2 targets: Edge of Shadow",
+     "cond": [
+      "mp>=3000",
+      "enemies.near.target(5)<=2"
+     ],
+     "do": [
+      {
+       "actionId": 16470,
+       "name": "暗影鋒",
+       "en": "Edge of Shadow"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b9.res.2",
+     "when": "MP>=3000 3+ targets: Flood of Shadow",
+     "cond": [
+      "mp>=3000",
+      "enemies.near.target(5)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 16469,
+       "name": "暗影波動",
+       "en": "Flood of Shadow"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "upkeep": [
+    {
+     "id": "DRK.b9.up.1",
+     "when": "Darkside <=30s remaining or absent, MP>=3000 (or Dark Arts)",
+     "cond": [
+      "status.self:暗黑 remaining<=30s"
+     ],
+     "do": [
+      {
+       "actionId": 16470,
+       "name": "暗影鋒",
+       "en": "Edge of Shadow"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Each cast +30s, cap 60s: casting at <=30s wastes nothing.",
+     "note": ""
+    }
+   ],
+   "movement": [],
+   "defensiveUtility": [],
+   "roleDuties": {
+    "enmity": [
+     {
+      "id": "DRK.b9.rd.enm.1",
+      "when": "before pull and whenever stance is off: Grit on",
+      "cond": [
+       "status.self:深惡痛絕 absent",
+       "level>=10"
+      ],
+      "do": [
+       {
+        "actionId": 3629,
+        "name": "深惡痛絕",
+        "en": "Grit"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "S3 (7.5, Lv100): keep Grit on at all times. Sheet: toggle, 'greatly increases enmity generated'."
+     },
+     {
+      "id": "DRK.b9.rd.enm.2",
+      "when": "multi-pull: hit every mob, AoE to hold",
+      "cond": [
+       "enemies.near.self(5)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 16468,
+        "name": "剛魂",
+        "en": "Stalwart Soul"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "S3: hit the mobs and use AoE on multi-target pulls to hold aggro."
+     },
+     {
+      "id": "DRK.b9.rd.enm.3",
+      "when": "ranged pull / target not yet engaged",
+      "cond": [
+       "time.since.combat.start<=0s"
+      ],
+      "do": [
+       {
+        "actionId": 3624,
+        "name": "傷殘",
+        "en": "Unmend"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S4"
+      ],
+      "arithmetic": "150 potency ranged with enmity bonus (row 3624).",
+      "note": "S4 (7.5): Unmend opens fights, builds an enmity buffer."
+     },
+     {
+      "id": "DRK.b9.rd.enm.4",
+      "when": "lost enmity on a target",
+      "cond": [
+       "!tank.has_enmity"
+      ],
+      "do": [
+       {
+        "actionId": 7533,
+        "name": "挑釁",
+        "en": "Provoke"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "S3: when pulling by tabbing through mobs use Provoke while weaving; cond means 'target is not attacking me'."
+     },
+     {
+      "id": "DRK.b9.rd.enm.5",
+      "when": "gap-close to a stray mob with enmity",
+      "cond": [
+       "cooldown.ready:36926"
+      ],
+      "do": [
+       {
+        "actionId": 36926,
+        "name": "暗影步",
+        "en": "Shadowstride"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "Row 36926: raises enmity on arrival, 2 charges, 30s.",
+      "note": ""
+     },
+     {
+      "id": "DRK.b9.rd.enm.6",
+      "when": "give enmity to another tank / protect a DPS being focused",
+      "cond": [
+       "incoming.tankbuster"
+      ],
+      "do": [
+       {
+        "actionId": 7537,
+        "name": "退避",
+        "en": "Shirk"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "arithmetic": "25% of enmity to the targeted ally (row 7537).",
+      "note": "S3 only mentions a Shirk macro assuming a co-tank in party slot 2."
+     },
+     {
+      "id": "DRK.b9.rd.enm.7",
+      "when": "interrupt a dangerous cast",
+      "cond": [
+       "enemy.casting.interruptible",
+       "cooldown.ready:7538"
+      ],
+      "do": [
+       {
+        "actionId": 7538,
+        "name": "插言",
+        "en": "Interject"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": "Role action 30s cd (row 7538)."
+     },
+     {
+      "id": "DRK.b9.rd.enm.8",
+      "when": "stun a dangerous add",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:7540"
+      ],
+      "do": [
+       {
+        "actionId": 7540,
+        "name": "下踢",
+        "en": "Low Blow"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": "Role action 5s stun, 25s cd (row 7540)."
+     }
+    ],
+    "mitigation": [
+     {
+      "id": "DRK.b9.rd.mit.1",
+      "when": "predictable tankbuster, mitigation stack step 1",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:7531"
+      ],
+      "do": [
+       {
+        "actionId": 7531,
+        "name": "鐵壁",
+        "en": "Rampart"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "arithmetic": "0.8 multiplicative: Rampart then Shadow Wall = 0.8*0.7=0.56 (44% total).",
+      "note": "Role 20% 20s (row 7531). Mitigations multiply (S8 gives Rampart + Great Nebula = 52%)."
+     },
+     {
+      "id": "DRK.b9.rd.mit.2",
+      "when": "trash pull or raidwide: Reprisal on self/party",
+      "cond": [
+       "incoming.raidwide",
+       "cooldown.ready:7535"
+      ],
+      "do": [
+       {
+        "actionId": 7535,
+        "name": "雪仇",
+        "en": "Reprisal"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S7"
+      ],
+      "note": "S7 (GNB leveling guide, 7.4): use Heart of Light/Reprisal on yourself against trash. Reprisal is a role action shared by all tanks."
+     },
+     {
+      "id": "DRK.b9.rd.mit.3",
+      "when": "tankbuster",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:3636"
+      ],
+      "do": [
+       {
+        "actionId": 3636,
+        "name": "暗影牆",
+        "en": "Shadow Wall"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "arithmetic": "-30% for 15s, 120s cd (row 3636).",
+      "note": ""
+     },
+     {
+      "id": "DRK.b9.rd.mit.4",
+      "when": "magic tankbuster",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:3634"
+      ],
+      "do": [
+       {
+        "actionId": 3634,
+        "name": "棄明投暗",
+        "en": "Dark Mind"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "arithmetic": "-10% physical / -20% magic for 10s, 60s cd (row 3634).",
+      "note": ""
+     },
+     {
+      "id": "DRK.b9.rd.mit.5",
+      "when": "raidwide or party-wide trash damage",
+      "cond": [
+       "incoming.raidwide",
+       "cooldown.ready:16471"
+      ],
+      "do": [
+       {
+        "actionId": 16471,
+        "name": "暗黑佈道",
+        "en": "Dark Missionary"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "arithmetic": "-5% physical / -10% magic for self and nearby party 15s, 90s (row 16471).",
+      "note": "S3 does not cover Dark Missionary."
+     },
+     {
+      "id": "DRK.b9.rd.mit.6",
+      "when": "incoming damage on self or an ally; pop shield liberally",
+      "cond": [
+       "incoming.tankbuster",
+       "mp>=3000",
+       "cooldown.ready:7393"
+      ],
+      "do": [
+       {
+        "actionId": 7393,
+        "name": "至黑之夜",
+        "en": "The Blackest Night"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "arithmetic": "Shield = 25% target max HP for 7s, 3000 MP, cd 15s (sheet row 7393).",
+      "note": "S3 (7.5): use liberally, at least once per trash pack. S2 (7.5 leveling) advises being conservative with MP at Lv70s: conflict recorded; the sheet shows a 15s cooldown."
+     },
+     {
+      "id": "DRK.b9.rd.mit.7",
+      "when": "emergency: expected lethal damage and no other mitigation",
+      "cond": [
+       "incoming.tankbuster",
+       "self.hp.pct<=60",
+       "cooldown.ready:3638"
+      ],
+      "do": [
+       {
+        "actionId": 3638,
+        "name": "行屍走肉",
+        "en": "Living Dead"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "arithmetic": "300s cd (row 3638); heals needed to convert Walking Dead.",
+      "note": "S3: strong in dungeons; tell healers; over-healing can stop Walking Dead from activating."
+     },
+     {
+      "id": "DRK.b9.rd.mit.8",
+      "when": "knockback/pull incoming or trash pull",
+      "cond": [
+       "incoming.raidwide",
+       "cooldown.ready:7548"
+      ],
+      "do": [
+       {
+        "actionId": 7548,
+        "name": "親疏自行",
+        "en": "Arm's Length"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": ""
+     }
+    ],
+    "healing": [
+     {
+      "id": "DRK.b9.rd.heal.1",
+      "when": "combo success self-sustain",
+      "cond": [
+       "combo.last:3623"
+      ],
+      "do": [
+       {
+        "actionId": 3632,
+        "name": "噬魂斬",
+        "en": "Souleater"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "噬魂斬 combo success restores 300 HP (row 3632 text).",
+      "note": ""
+     },
+     {
+      "id": "DRK.b9.rd.heal.2",
+      "when": "Abyssal Drain / Carve and Spit as sustain when HP low",
+      "cond": [
+       "self.hp.pct<=70"
+      ],
+      "do": [
+       {
+        "actionId": 3643,
+        "name": "精雕怒斬",
+        "en": "Carve and Spit"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "500 HP and MP (rows 3641, 3643).",
+      "note": ""
+     },
+     {
+      "id": "DRK.b9.rd.heal.3",
+      "when": "low HP while friendly healer absent: Second-wind class not available; use role mitigation",
+      "cond": [
+       "self.hp.pct<=40"
+      ],
+      "do": [
+       {
+        "actionId": 7531,
+        "name": "鐵壁",
+        "en": "Rampart"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": "DRK has no heal action beyond combo/oGCD sustain."
+     }
+    ],
+    "mp": [
+     {
+      "id": "DRK.b9.rd.mp.1",
+      "when": "never idle at MP cap: spend 3000 in Flood/Edge",
+      "cond": [
+       "mp>=9000"
+      ],
+      "do": [
+       {
+        "actionId": 16470,
+        "name": "暗影鋒",
+        "en": "Edge of Shadow"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "S3: spend MP only when about to overcap, about to lose Darkside, or in burst."
+     },
+     {
+      "id": "DRK.b9.rd.mp.2",
+      "when": "Blood Weapon / Delirium on cooldown during pulls restores MP",
+      "cond": [
+       "cooldown.ready:3625"
+      ],
+      "do": [
+       {
+        "actionId": 7390,
+        "name": "血亂",
+        "en": "Delirium"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": "S2: use Blood Weapon on cooldown during pulls."
+     }
+    ]
+   },
+   "aoeMeta": {
+    "threshold": 2,
+    "thresholdNote": "2+ combo (below Lv94); Flood 3+ (480 vs Edge 460); Quietus 3+; Abyssal 3+",
+    "thresholdArithmetic": "Trait 74: Edge 460 vs Flood 160/target: 2 targets 320 < 460, 3 targets 480 > 460 -> Flood at 3+. Sourced by S2 (3+)."
+   }
+  },
+  {
+   "id": "DRK.b10",
+   "levelMin": 80,
+   "levelMax": 89,
+   "kitChange": "掠影示現 (16472, Lv80, 120s, 20s): clone fights alongside you. 獻奉 (25754, Lv82). Lv84 traits: 重斬 180, 吸收斬 120, 噬魂斬 140; 傷殘 shortens 暗影步 cd by 5s. 腐穢黑暗 (25755, Lv86, 500 AoE, needs 腐穢大地). Lv88: Living Shadow hits 420.",
+   "newActions": [
+    {
+     "id": 16472,
+     "name": "掠影示現",
+     "lv": 80
+    },
+    {
+     "id": 25754,
+     "name": "獻奉",
+     "lv": 82
+    },
+    {
+     "id": 25755,
+     "name": "腐穢黑暗",
+     "lv": 86
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "DRK.b10.st.1",
+     "when": "combo.last is 吸收斬",
+     "cond": [
+      "combo.last:3623",
+      "combo.window"
+     ],
+     "do": [
+      {
+       "actionId": 3632,
+       "name": "噬魂斬",
+       "en": "Souleater"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": "S2: Souleater on 1 target (Lv30+); S3: combo Hard Slash > Syphon Strike > Souleater."
+    },
+    {
+     "id": "DRK.b10.st.2",
+     "when": "combo.last is 重斬",
+     "cond": [
+      "combo.last:3617",
+      "combo.window"
+     ],
+     "do": [
+      {
+       "actionId": 3623,
+       "name": "吸收斬",
+       "en": "Syphon Strike"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b10.st.3",
+     "when": "otherwise",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 3617,
+       "name": "重斬",
+       "en": "Hard Slash"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b10.st.4",
+     "when": "暗血>=50 / 血亂 up, 1-2 targets",
+     "cond": [
+      "gauge:暗血>=50"
+     ],
+     "do": [
+      {
+       "actionId": 7392,
+       "name": "血濺",
+       "en": "Bloodspiller"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": [
+    {
+     "id": "DRK.b10.aoe.1",
+     "when": "3+ targets: Quietus",
+     "cond": [
+      "gauge:暗血>=50",
+      "enemies.near.target(5)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 7391,
+       "name": "寂滅",
+       "en": "Quietus"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b10.aoe.2",
+     "when": "combo AoE (2+)",
+     "cond": [
+      "enemies.near.self(5)>=2"
+     ],
+     "do": [
+      {
+       "actionId": 3621,
+       "name": "釋放",
+       "en": "Unleash"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b10.aoe.3",
+     "when": "Abyssal Drain on cooldown at 3+ targets",
+     "cond": [
+      "enemies.near.target(5)>=3",
+      "cooldown.ready:3641"
+     ],
+     "do": [
+      {
+       "actionId": 3641,
+       "name": "吸血深淵",
+       "en": "Abyssal Drain"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "opener": null,
+   "burst": [
+    {
+     "id": "DRK.b10.burst.1",
+     "when": "Living Shadow as often as possible (after Abyssal Drain, before Bloodspiller)",
+     "cond": [
+      "cooldown.ready:16472"
+     ],
+     "do": [
+      {
+       "actionId": 16472,
+       "name": "掠影示現",
+       "en": "Living Shadow"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S4"
+     ],
+     "note": "S2: priority after Abyssal Drain, before Bloodspiller. S4: use early in the opener; it updates buffs in real time."
+    },
+    {
+     "id": "DRK.b10.burst.2",
+     "when": "Delirium on cooldown",
+     "cond": [
+      "cooldown.ready:7390"
+     ],
+     "do": [
+      {
+       "actionId": 7390,
+       "name": "血亂",
+       "en": "Delirium"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b10.burst.3",
+     "when": "Salt and Darkness while 腐穢大地 is active",
+     "cond": [
+      "status.self:腐穢大地 present",
+      "cooldown.ready:25755",
+      "level>=86"
+     ],
+     "do": [
+      {
+       "actionId": 25755,
+       "name": "腐穢黑暗",
+       "en": "Salt and Darkness"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "arithmetic": "500 potency AoE, 20s cd (row 25755).",
+     "note": "S2 Lv80-89: use whenever available."
+    },
+    {
+     "id": "DRK.b10.burst.4",
+     "when": "Salted Earth on cooldown",
+     "cond": [
+      "cooldown.ready:3639"
+     ],
+     "do": [
+      {
+       "actionId": 3639,
+       "name": "腐穢大地",
+       "en": "Salted Earth"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b10.burst.5",
+     "when": "Carve and Spit 1-2 / Abyssal 3+",
+     "cond": [
+      "cooldown.ready:3643"
+     ],
+     "do": [
+      {
+       "actionId": 3643,
+       "name": "精雕怒斬",
+       "en": "Carve and Spit"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [
+    {
+     "id": "DRK.b10.res.1",
+     "when": "MP>=3000 spend as b9",
+     "cond": [
+      "mp>=3000",
+      "enemies.near.target(5)<=2"
+     ],
+     "do": [
+      {
+       "actionId": 16470,
+       "name": "暗影鋒",
+       "en": "Edge of Shadow"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b10.res.2",
+     "when": "MP>=3000, 3+ targets",
+     "cond": [
+      "mp>=3000",
+      "enemies.near.target(5)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 16469,
+       "name": "暗影波動",
+       "en": "Flood of Shadow"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "upkeep": [],
+   "movement": [],
+   "defensiveUtility": [],
+   "roleDuties": {
+    "enmity": [
+     {
+      "id": "DRK.b10.rd.enm.1",
+      "when": "before pull and whenever stance is off: Grit on",
+      "cond": [
+       "status.self:深惡痛絕 absent",
+       "level>=10"
+      ],
+      "do": [
+       {
+        "actionId": 3629,
+        "name": "深惡痛絕",
+        "en": "Grit"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "S3 (7.5, Lv100): keep Grit on at all times. Sheet: toggle, 'greatly increases enmity generated'."
+     },
+     {
+      "id": "DRK.b10.rd.enm.2",
+      "when": "multi-pull: hit every mob, AoE to hold",
+      "cond": [
+       "enemies.near.self(5)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 16468,
+        "name": "剛魂",
+        "en": "Stalwart Soul"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "S3: hit the mobs and use AoE on multi-target pulls to hold aggro."
+     },
+     {
+      "id": "DRK.b10.rd.enm.3",
+      "when": "ranged pull / target not yet engaged",
+      "cond": [
+       "time.since.combat.start<=0s"
+      ],
+      "do": [
+       {
+        "actionId": 3624,
+        "name": "傷殘",
+        "en": "Unmend"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S4"
+      ],
+      "arithmetic": "150 potency ranged with enmity bonus (row 3624).",
+      "note": "S4 (7.5): Unmend opens fights, builds an enmity buffer."
+     },
+     {
+      "id": "DRK.b10.rd.enm.4",
+      "when": "lost enmity on a target",
+      "cond": [
+       "!tank.has_enmity"
+      ],
+      "do": [
+       {
+        "actionId": 7533,
+        "name": "挑釁",
+        "en": "Provoke"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "S3: when pulling by tabbing through mobs use Provoke while weaving; cond means 'target is not attacking me'."
+     },
+     {
+      "id": "DRK.b10.rd.enm.5",
+      "when": "gap-close to a stray mob with enmity",
+      "cond": [
+       "cooldown.ready:36926"
+      ],
+      "do": [
+       {
+        "actionId": 36926,
+        "name": "暗影步",
+        "en": "Shadowstride"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "Row 36926: raises enmity on arrival, 2 charges, 30s.",
+      "note": ""
+     },
+     {
+      "id": "DRK.b10.rd.enm.6",
+      "when": "give enmity to another tank / protect a DPS being focused",
+      "cond": [
+       "incoming.tankbuster"
+      ],
+      "do": [
+       {
+        "actionId": 7537,
+        "name": "退避",
+        "en": "Shirk"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "arithmetic": "25% of enmity to the targeted ally (row 7537).",
+      "note": "S3 only mentions a Shirk macro assuming a co-tank in party slot 2."
+     },
+     {
+      "id": "DRK.b10.rd.enm.7",
+      "when": "interrupt a dangerous cast",
+      "cond": [
+       "enemy.casting.interruptible",
+       "cooldown.ready:7538"
+      ],
+      "do": [
+       {
+        "actionId": 7538,
+        "name": "插言",
+        "en": "Interject"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": "Role action 30s cd (row 7538)."
+     },
+     {
+      "id": "DRK.b10.rd.enm.8",
+      "when": "stun a dangerous add",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:7540"
+      ],
+      "do": [
+       {
+        "actionId": 7540,
+        "name": "下踢",
+        "en": "Low Blow"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": "Role action 5s stun, 25s cd (row 7540)."
+     }
+    ],
+    "mitigation": [
+     {
+      "id": "DRK.b10.rd.mit.1",
+      "when": "predictable tankbuster, mitigation stack step 1",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:7531"
+      ],
+      "do": [
+       {
+        "actionId": 7531,
+        "name": "鐵壁",
+        "en": "Rampart"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "arithmetic": "0.8 multiplicative: Rampart then Shadow Wall = 0.8*0.7=0.56 (44% total).",
+      "note": "Role 20% 20s (row 7531). Mitigations multiply (S8 gives Rampart + Great Nebula = 52%)."
+     },
+     {
+      "id": "DRK.b10.rd.mit.2",
+      "when": "trash pull or raidwide: Reprisal on self/party",
+      "cond": [
+       "incoming.raidwide",
+       "cooldown.ready:7535"
+      ],
+      "do": [
+       {
+        "actionId": 7535,
+        "name": "雪仇",
+        "en": "Reprisal"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S7"
+      ],
+      "note": "S7 (GNB leveling guide, 7.4): use Heart of Light/Reprisal on yourself against trash. Reprisal is a role action shared by all tanks."
+     },
+     {
+      "id": "DRK.b10.rd.mit.3",
+      "when": "tankbuster",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:3636"
+      ],
+      "do": [
+       {
+        "actionId": 3636,
+        "name": "暗影牆",
+        "en": "Shadow Wall"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "arithmetic": "-30% for 15s, 120s cd (row 3636).",
+      "note": ""
+     },
+     {
+      "id": "DRK.b10.rd.mit.4",
+      "when": "magic tankbuster",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:3634"
+      ],
+      "do": [
+       {
+        "actionId": 3634,
+        "name": "棄明投暗",
+        "en": "Dark Mind"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "arithmetic": "-10% physical / -20% magic for 10s, 60s cd (row 3634).",
+      "note": ""
+     },
+     {
+      "id": "DRK.b10.rd.mit.5",
+      "when": "raidwide or party-wide trash damage",
+      "cond": [
+       "incoming.raidwide",
+       "cooldown.ready:16471"
+      ],
+      "do": [
+       {
+        "actionId": 16471,
+        "name": "暗黑佈道",
+        "en": "Dark Missionary"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "arithmetic": "-5% physical / -10% magic for self and nearby party 15s, 90s (row 16471).",
+      "note": "S3 does not cover Dark Missionary."
+     },
+     {
+      "id": "DRK.b10.rd.mit.6",
+      "when": "incoming damage on self or an ally; pop shield liberally",
+      "cond": [
+       "incoming.tankbuster",
+       "mp>=3000",
+       "cooldown.ready:7393"
+      ],
+      "do": [
+       {
+        "actionId": 7393,
+        "name": "至黑之夜",
+        "en": "The Blackest Night"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "arithmetic": "Shield = 25% target max HP for 7s, 3000 MP, cd 15s (sheet row 7393).",
+      "note": "S3 (7.5): use liberally, at least once per trash pack. S2 (7.5 leveling) advises being conservative with MP at Lv70s: conflict recorded; the sheet shows a 15s cooldown."
+     },
+     {
+      "id": "DRK.b10.rd.mit.7",
+      "when": "stack with a weaker cooldown on a buster",
+      "cond": [
+       "incoming.tankbuster",
+       "charges:25754>=1",
+       "level>=82"
+      ],
+      "do": [
+       {
+        "actionId": 25754,
+        "name": "獻奉",
+        "en": "Oblation"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "arithmetic": "-10% 10s, 2 charges, 60s each (row 25754).",
+      "note": "S3: pair Oblation with weaker mitigation like Reprisal or Dark Mind."
+     },
+     {
+      "id": "DRK.b10.rd.mit.8",
+      "when": "emergency: expected lethal damage and no other mitigation",
+      "cond": [
+       "incoming.tankbuster",
+       "self.hp.pct<=60",
+       "cooldown.ready:3638"
+      ],
+      "do": [
+       {
+        "actionId": 3638,
+        "name": "行屍走肉",
+        "en": "Living Dead"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "arithmetic": "300s cd (row 3638); heals needed to convert Walking Dead.",
+      "note": "S3: strong in dungeons; tell healers; over-healing can stop Walking Dead from activating."
+     },
+     {
+      "id": "DRK.b10.rd.mit.9",
+      "when": "knockback/pull incoming or trash pull",
+      "cond": [
+       "incoming.raidwide",
+       "cooldown.ready:7548"
+      ],
+      "do": [
+       {
+        "actionId": 7548,
+        "name": "親疏自行",
+        "en": "Arm's Length"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": ""
+     }
+    ],
+    "healing": [
+     {
+      "id": "DRK.b10.rd.heal.1",
+      "when": "combo success self-sustain",
+      "cond": [
+       "combo.last:3623"
+      ],
+      "do": [
+       {
+        "actionId": 3632,
+        "name": "噬魂斬",
+        "en": "Souleater"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "噬魂斬 combo success restores 300 HP (row 3632 text).",
+      "note": ""
+     },
+     {
+      "id": "DRK.b10.rd.heal.2",
+      "when": "Abyssal Drain / Carve and Spit as sustain when HP low",
+      "cond": [
+       "self.hp.pct<=70"
+      ],
+      "do": [
+       {
+        "actionId": 3643,
+        "name": "精雕怒斬",
+        "en": "Carve and Spit"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "500 HP and MP (rows 3641, 3643).",
+      "note": ""
+     },
+     {
+      "id": "DRK.b10.rd.heal.3",
+      "when": "low HP while friendly healer absent: Second-wind class not available; use role mitigation",
+      "cond": [
+       "self.hp.pct<=40"
+      ],
+      "do": [
+       {
+        "actionId": 7531,
+        "name": "鐵壁",
+        "en": "Rampart"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": "DRK has no heal action beyond combo/oGCD sustain."
+     }
+    ],
+    "mp": [
+     {
+      "id": "DRK.b10.rd.mp.1",
+      "when": "never idle at MP cap: spend 3000 in Flood/Edge",
+      "cond": [
+       "mp>=9000"
+      ],
+      "do": [
+       {
+        "actionId": 16470,
+        "name": "暗影鋒",
+        "en": "Edge of Shadow"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "S3: spend MP only when about to overcap, about to lose Darkside, or in burst."
+     },
+     {
+      "id": "DRK.b10.rd.mp.2",
+      "when": "Blood Weapon / Delirium on cooldown during pulls restores MP",
+      "cond": [
+       "cooldown.ready:3625"
+      ],
+      "do": [
+       {
+        "actionId": 7390,
+        "name": "血亂",
+        "en": "Delirium"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": "S2: use Blood Weapon on cooldown during pulls."
+     }
+    ]
+   },
+   "aoeMeta": {
+    "threshold": 2,
+    "thresholdNote": "2+ combo (Lv<94); Flood 3+; Quietus 3+; Abyssal 3+",
+    "thresholdArithmetic": "Lv84 trait values: ST avg (180+120+140)/3=147 vs 剛魂 120 (unchanged) per target x2 targets 240 > 147: 2+; consistent with S2/S3."
+   }
+  },
+  {
+   "id": "DRK.b11",
+   "levelMin": 90,
+   "levelMax": 95,
+   "kitChange": "暗影使者 (25757, Lv90, 600 line AoE, 2 charges, 60s, needs 暗黑 status; sheet shows no HP/MP cost). Lv92: 暗影牆 -> 暗影衛 (36927). Lv94: 重斬 300, 吸收斬 240, 噬魂斬 260, 剛魂 120, 精雕怒斬 540, 血濺 600, 寂滅 240.",
+   "newActions": [
+    {
+     "id": 25757,
+     "name": "暗影使者",
+     "lv": 90
+    },
+    {
+     "id": 36927,
+     "name": "暗影衛",
+     "lv": 92
+    }
+   ],
+   "bracketNote": "Global 7.5 text lets Dark Arts also pay for Shadowbringer's cost; the TC sheet shows only the 暗黑 status requirement. Sheet decides.",
+   "singleTarget": [
+    {
+     "id": "DRK.b11.st.1",
+     "when": "combo.last is 吸收斬",
+     "cond": [
+      "combo.last:3623",
+      "combo.window"
+     ],
+     "do": [
+      {
+       "actionId": 3632,
+       "name": "噬魂斬",
+       "en": "Souleater"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": "S2: Souleater on 1 target (Lv30+); S3: combo Hard Slash > Syphon Strike > Souleater."
+    },
+    {
+     "id": "DRK.b11.st.2",
+     "when": "combo.last is 重斬",
+     "cond": [
+      "combo.last:3617",
+      "combo.window"
+     ],
+     "do": [
+      {
+       "actionId": 3623,
+       "name": "吸收斬",
+       "en": "Syphon Strike"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b11.st.3",
+     "when": "otherwise",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 3617,
+       "name": "重斬",
+       "en": "Hard Slash"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b11.st.4",
+     "when": "暗血>=50 or 血亂 up, 1-2 targets",
+     "cond": [
+      "gauge:暗血>=50"
+     ],
+     "do": [
+      {
+       "actionId": 7392,
+       "name": "血濺",
+       "en": "Bloodspiller"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": [
+    {
+     "id": "DRK.b11.aoe.1",
+     "when": "combo AoE at 3+ (Lv94+) / 2+ (Lv90-93)",
+     "cond": [
+      "enemies.near.self(5)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 3621,
+       "name": "釋放",
+       "en": "Unleash"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "arithmetic": "Lv94: ST (300+240+260)/3=267 vs 剛魂 120/target: 2 targets 240 < 267, 3 targets 360 > 267.",
+     "note": "S3: switch to the AoE rotation at 3+ targets on Lv94+; below Lv94 SS is slightly better on 2+."
+    },
+    {
+     "id": "DRK.b11.aoe.2",
+     "when": "Abyssal Drain on cooldown at 3+ targets",
+     "cond": [
+      "enemies.near.target(5)>=3",
+      "cooldown.ready:3641"
+     ],
+     "do": [
+      {
+       "actionId": 3641,
+       "name": "吸血深淵",
+       "en": "Abyssal Drain"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b11.aoe.3",
+     "when": "Quietus at 50 Blood (or Delirium stacks), 3+ targets",
+     "cond": [
+      "gauge:暗血>=50",
+      "enemies.near.target(5)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 7391,
+       "name": "寂滅",
+       "en": "Quietus"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "opener": null,
+   "burst": [
+    {
+     "id": "DRK.b11.burst.1",
+     "when": "Shadowbringer within the Delirium/Living Shadow window, 暗黑 up",
+     "cond": [
+      "status.self:暗黑 present",
+      "charges:25757>=1",
+      "burst.window"
+     ],
+     "do": [
+      {
+       "actionId": 25757,
+       "name": "暗影使者",
+       "en": "Shadowbringer"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "arithmetic": "600 first target, -25% to others (row 25757).",
+     "note": "S3: hold both charges for the 2-minute buffs; without raid buffs, dump when 2 charges are about to be capped (inferred)."
+    },
+    {
+     "id": "DRK.b11.burst.2",
+     "when": "Living Shadow on cooldown",
+     "cond": [
+      "cooldown.ready:16472"
+     ],
+     "do": [
+      {
+       "actionId": 16472,
+       "name": "掠影示現",
+       "en": "Living Shadow"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S4"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b11.burst.3",
+     "when": "Delirium on cooldown",
+     "cond": [
+      "cooldown.ready:7390"
+     ],
+     "do": [
+      {
+       "actionId": 7390,
+       "name": "血亂",
+       "en": "Delirium"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b11.burst.4",
+     "when": "Salt and Darkness",
+     "cond": [
+      "status.self:腐穢大地 present"
+     ],
+     "do": [
+      {
+       "actionId": 25755,
+       "name": "腐穢黑暗",
+       "en": "Salt and Darkness"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b11.burst.5",
+     "when": "Salted Earth on cooldown",
+     "cond": [
+      "cooldown.ready:3639"
+     ],
+     "do": [
+      {
+       "actionId": 3639,
+       "name": "腐穢大地",
+       "en": "Salted Earth"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [
+    {
+     "id": "DRK.b11.res.1",
+     "when": "MP>=3000 1-2 targets",
+     "cond": [
+      "mp>=3000",
+      "enemies.near.target(5)<=2"
+     ],
+     "do": [
+      {
+       "actionId": 16470,
+       "name": "暗影鋒",
+       "en": "Edge of Shadow"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b11.res.2",
+     "when": "MP>=3000 3+ targets",
+     "cond": [
+      "mp>=3000",
+      "enemies.near.target(5)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 16469,
+       "name": "暗影波動",
+       "en": "Flood of Shadow"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "upkeep": [],
+   "movement": [],
+   "defensiveUtility": [],
+   "roleDuties": {
+    "enmity": [
+     {
+      "id": "DRK.b11.rd.enm.1",
+      "when": "before pull and whenever stance is off: Grit on",
+      "cond": [
+       "status.self:深惡痛絕 absent",
+       "level>=10"
+      ],
+      "do": [
+       {
+        "actionId": 3629,
+        "name": "深惡痛絕",
+        "en": "Grit"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "S3 (7.5, Lv100): keep Grit on at all times. Sheet: toggle, 'greatly increases enmity generated'."
+     },
+     {
+      "id": "DRK.b11.rd.enm.2",
+      "when": "multi-pull: hit every mob, AoE to hold",
+      "cond": [
+       "enemies.near.self(5)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 16468,
+        "name": "剛魂",
+        "en": "Stalwart Soul"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "S3: hit the mobs and use AoE on multi-target pulls to hold aggro."
+     },
+     {
+      "id": "DRK.b11.rd.enm.3",
+      "when": "ranged pull / target not yet engaged",
+      "cond": [
+       "time.since.combat.start<=0s"
+      ],
+      "do": [
+       {
+        "actionId": 3624,
+        "name": "傷殘",
+        "en": "Unmend"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S4"
+      ],
+      "arithmetic": "150 potency ranged with enmity bonus (row 3624).",
+      "note": "S4 (7.5): Unmend opens fights, builds an enmity buffer."
+     },
+     {
+      "id": "DRK.b11.rd.enm.4",
+      "when": "lost enmity on a target",
+      "cond": [
+       "!tank.has_enmity"
+      ],
+      "do": [
+       {
+        "actionId": 7533,
+        "name": "挑釁",
+        "en": "Provoke"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "S3: when pulling by tabbing through mobs use Provoke while weaving; cond means 'target is not attacking me'."
+     },
+     {
+      "id": "DRK.b11.rd.enm.5",
+      "when": "gap-close to a stray mob with enmity",
+      "cond": [
+       "cooldown.ready:36926"
+      ],
+      "do": [
+       {
+        "actionId": 36926,
+        "name": "暗影步",
+        "en": "Shadowstride"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "Row 36926: raises enmity on arrival, 2 charges, 30s.",
+      "note": ""
+     },
+     {
+      "id": "DRK.b11.rd.enm.6",
+      "when": "give enmity to another tank / protect a DPS being focused",
+      "cond": [
+       "incoming.tankbuster"
+      ],
+      "do": [
+       {
+        "actionId": 7537,
+        "name": "退避",
+        "en": "Shirk"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "arithmetic": "25% of enmity to the targeted ally (row 7537).",
+      "note": "S3 only mentions a Shirk macro assuming a co-tank in party slot 2."
+     },
+     {
+      "id": "DRK.b11.rd.enm.7",
+      "when": "interrupt a dangerous cast",
+      "cond": [
+       "enemy.casting.interruptible",
+       "cooldown.ready:7538"
+      ],
+      "do": [
+       {
+        "actionId": 7538,
+        "name": "插言",
+        "en": "Interject"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": "Role action 30s cd (row 7538)."
+     },
+     {
+      "id": "DRK.b11.rd.enm.8",
+      "when": "stun a dangerous add",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:7540"
+      ],
+      "do": [
+       {
+        "actionId": 7540,
+        "name": "下踢",
+        "en": "Low Blow"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": "Role action 5s stun, 25s cd (row 7540)."
+     }
+    ],
+    "mitigation": [
+     {
+      "id": "DRK.b11.rd.mit.1",
+      "when": "predictable tankbuster, mitigation stack step 1",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:7531"
+      ],
+      "do": [
+       {
+        "actionId": 7531,
+        "name": "鐵壁",
+        "en": "Rampart"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "arithmetic": "0.8 multiplicative: Rampart then Shadow Wall = 0.8*0.7=0.56 (44% total).",
+      "note": "Role 20% 20s (row 7531). Mitigations multiply (S8 gives Rampart + Great Nebula = 52%)."
+     },
+     {
+      "id": "DRK.b11.rd.mit.2",
+      "when": "trash pull or raidwide: Reprisal on self/party",
+      "cond": [
+       "incoming.raidwide",
+       "cooldown.ready:7535"
+      ],
+      "do": [
+       {
+        "actionId": 7535,
+        "name": "雪仇",
+        "en": "Reprisal"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S7"
+      ],
+      "note": "S7 (GNB leveling guide, 7.4): use Heart of Light/Reprisal on yourself against trash. Reprisal is a role action shared by all tanks."
+     },
+     {
+      "id": "DRK.b11.rd.mit.3",
+      "when": "tankbuster: strong cooldown",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:36927",
+       "level>=92"
+      ],
+      "do": [
+       {
+        "actionId": 36927,
+        "name": "暗影衛",
+        "en": "Shadowed Vigil"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "arithmetic": "-40% 15s plus a 1200 heal when HP<50% or after 20s (row 36927).",
+      "note": "S3: pair the stronger cooldown with weaker ones; keep mitigation up on trash."
+     },
+     {
+      "id": "DRK.b11.rd.mit.4",
+      "when": "magic tankbuster",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:3634"
+      ],
+      "do": [
+       {
+        "actionId": 3634,
+        "name": "棄明投暗",
+        "en": "Dark Mind"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "arithmetic": "-10% physical / -20% magic for 10s, 60s cd (row 3634).",
+      "note": ""
+     },
+     {
+      "id": "DRK.b11.rd.mit.5",
+      "when": "raidwide or party-wide trash damage",
+      "cond": [
+       "incoming.raidwide",
+       "cooldown.ready:16471"
+      ],
+      "do": [
+       {
+        "actionId": 16471,
+        "name": "暗黑佈道",
+        "en": "Dark Missionary"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "arithmetic": "-5% physical / -10% magic for self and nearby party 15s, 90s (row 16471).",
+      "note": "S3 does not cover Dark Missionary."
+     },
+     {
+      "id": "DRK.b11.rd.mit.6",
+      "when": "incoming damage on self or an ally; pop shield liberally",
+      "cond": [
+       "incoming.tankbuster",
+       "mp>=3000",
+       "cooldown.ready:7393"
+      ],
+      "do": [
+       {
+        "actionId": 7393,
+        "name": "至黑之夜",
+        "en": "The Blackest Night"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "arithmetic": "Shield = 25% target max HP for 7s, 3000 MP, cd 15s (sheet row 7393).",
+      "note": "S3 (7.5): use liberally, at least once per trash pack. S2 (7.5 leveling) advises being conservative with MP at Lv70s: conflict recorded; the sheet shows a 15s cooldown."
+     },
+     {
+      "id": "DRK.b11.rd.mit.7",
+      "when": "stack with a weaker cooldown on a buster",
+      "cond": [
+       "incoming.tankbuster",
+       "charges:25754>=1"
+      ],
+      "do": [
+       {
+        "actionId": 25754,
+        "name": "獻奉",
+        "en": "Oblation"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "arithmetic": "-10% 10s, 2 charges, 60s each (row 25754).",
+      "note": "S3: pair Oblation with weaker mitigation like Reprisal or Dark Mind."
+     },
+     {
+      "id": "DRK.b11.rd.mit.8",
+      "when": "emergency: expected lethal damage and no other mitigation",
+      "cond": [
+       "incoming.tankbuster",
+       "self.hp.pct<=60",
+       "cooldown.ready:3638"
+      ],
+      "do": [
+       {
+        "actionId": 3638,
+        "name": "行屍走肉",
+        "en": "Living Dead"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "arithmetic": "300s cd (row 3638); heals needed to convert Walking Dead.",
+      "note": "S3: strong in dungeons; tell healers; over-healing can stop Walking Dead from activating."
+     },
+     {
+      "id": "DRK.b11.rd.mit.9",
+      "when": "tankbuster (replaced by Shadowed Vigil at Lv92)",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:3636",
+       "level<92"
+      ],
+      "do": [
+       {
+        "actionId": 3636,
+        "name": "暗影牆",
+        "en": "Shadow Wall"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": ""
+     },
+     {
+      "id": "DRK.b11.rd.mit.10",
+      "when": "knockback/pull incoming or trash pull",
+      "cond": [
+       "incoming.raidwide",
+       "cooldown.ready:7548"
+      ],
+      "do": [
+       {
+        "actionId": 7548,
+        "name": "親疏自行",
+        "en": "Arm's Length"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": ""
+     }
+    ],
+    "healing": [
+     {
+      "id": "DRK.b11.rd.heal.1",
+      "when": "combo success self-sustain",
+      "cond": [
+       "combo.last:3623"
+      ],
+      "do": [
+       {
+        "actionId": 3632,
+        "name": "噬魂斬",
+        "en": "Souleater"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "噬魂斬 combo success restores 300 HP (row 3632 text).",
+      "note": ""
+     },
+     {
+      "id": "DRK.b11.rd.heal.2",
+      "when": "Abyssal Drain / Carve and Spit as sustain when HP low",
+      "cond": [
+       "self.hp.pct<=70"
+      ],
+      "do": [
+       {
+        "actionId": 3643,
+        "name": "精雕怒斬",
+        "en": "Carve and Spit"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "500 HP and MP (rows 3641, 3643).",
+      "note": ""
+     },
+     {
+      "id": "DRK.b11.rd.heal.3",
+      "when": "low HP while friendly healer absent: Second-wind class not available; use role mitigation",
+      "cond": [
+       "self.hp.pct<=40"
+      ],
+      "do": [
+       {
+        "actionId": 7531,
+        "name": "鐵壁",
+        "en": "Rampart"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": "DRK has no heal action beyond combo/oGCD sustain."
+     }
+    ],
+    "mp": [
+     {
+      "id": "DRK.b11.rd.mp.1",
+      "when": "never idle at MP cap: spend 3000 in Flood/Edge",
+      "cond": [
+       "mp>=9000"
+      ],
+      "do": [
+       {
+        "actionId": 16470,
+        "name": "暗影鋒",
+        "en": "Edge of Shadow"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "S3: spend MP only when about to overcap, about to lose Darkside, or in burst."
+     },
+     {
+      "id": "DRK.b11.rd.mp.2",
+      "when": "Blood Weapon / Delirium on cooldown during pulls restores MP",
+      "cond": [
+       "cooldown.ready:3625"
+      ],
+      "do": [
+       {
+        "actionId": 7390,
+        "name": "血亂",
+        "en": "Delirium"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": "S2: use Blood Weapon on cooldown during pulls."
+     }
+    ]
+   },
+   "aoeMeta": {
+    "threshold": 2,
+    "thresholdNote": "combo AoE 2+ (Lv90-93), 3+ (Lv94+); Flood 3+; Quietus 3+; Abyssal 3+",
+    "thresholdArithmetic": "Lv94: ST avg 267 vs 120/target AoE: 3+. Quietus 240 vs Bloodspiller 600: 3 targets 720 > 600. Abyssal 240 vs Carve (threefold, see S5 540 at Lv100): 3 targets 720 > 540."
+   }
+  },
+  {
+   "id": "DRK.b12",
+   "levelMin": 96,
+   "levelMax": 99,
+   "kitChange": "血亂 effect: 血濺 -> 血紅亂 (36928, 620) > 報應 (36929, 720) > 戮山 (36930, 820, restores MP) combo; 寂滅 -> 刺穿 (36931, 300). Impalement breaks the Torcleaver combo.",
+   "newActions": [
+    {
+     "id": 36928,
+     "name": "血紅亂",
+     "lv": 96
+    },
+    {
+     "id": 36929,
+     "name": "報應",
+     "lv": 96
+    },
+    {
+     "id": 36930,
+     "name": "戮山",
+     "lv": 96
+    },
+    {
+     "id": 36931,
+     "name": "刺穿",
+     "lv": 96
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "DRK.b12.st.1",
+     "when": "combo.last is 吸收斬",
+     "cond": [
+      "combo.last:3623",
+      "combo.window"
+     ],
+     "do": [
+      {
+       "actionId": 3632,
+       "name": "噬魂斬",
+       "en": "Souleater"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": "S2: Souleater on 1 target (Lv30+); S3: combo Hard Slash > Syphon Strike > Souleater."
+    },
+    {
+     "id": "DRK.b12.st.2",
+     "when": "combo.last is 重斬",
+     "cond": [
+      "combo.last:3617",
+      "combo.window"
+     ],
+     "do": [
+      {
+       "actionId": 3623,
+       "name": "吸收斬",
+       "en": "Syphon Strike"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b12.st.3",
+     "when": "otherwise",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 3617,
+       "name": "重斬",
+       "en": "Hard Slash"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b12.st.4",
+     "when": "血亂 stacks present, 1-2 targets: Scarlet Delirium combo",
+     "cond": [
+      "status.self:血亂 present",
+      "enemies.near.target(5)<=2"
+     ],
+     "do": [
+      {
+       "actionId": 36928,
+       "name": "血紅亂",
+       "en": "Scarlet Delirium"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "arithmetic": "620+720+820 over three GCDs replaces three Bloodspillers (600).",
+     "note": "S2: avoid mixing Impalement with the Torcleaver combo."
+    },
+    {
+     "id": "DRK.b12.st.5",
+     "when": "combo.last is 血紅亂",
+     "cond": [
+      "combo.last:36928"
+     ],
+     "do": [
+      {
+       "actionId": 36929,
+       "name": "報應",
+       "en": "Comeuppance"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b12.st.6",
+     "when": "combo.last is 報應",
+     "cond": [
+      "combo.last:36929"
+     ],
+     "do": [
+      {
+       "actionId": 36930,
+       "name": "戮山",
+       "en": "Torcleaver"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b12.st.7",
+     "when": "暗血>=50 outside Delirium",
+     "cond": [
+      "gauge:暗血>=50"
+     ],
+     "do": [
+      {
+       "actionId": 7392,
+       "name": "血濺",
+       "en": "Bloodspiller"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": [
+    {
+     "id": "DRK.b12.aoe.1",
+     "when": "血亂 up, 3+ targets",
+     "cond": [
+      "status.self:血亂 present",
+      "enemies.near.target(5)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 36931,
+       "name": "刺穿",
+       "en": "Impalement"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "arithmetic": "300/target vs 620-820 single",
+     "note": ""
+    },
+    {
+     "id": "DRK.b12.aoe.2",
+     "when": "combo AoE at 3+",
+     "cond": [
+      "enemies.near.self(5)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 3621,
+       "name": "釋放",
+       "en": "Unleash"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b12.aoe.3",
+     "when": "Abyssal Drain on cooldown at 3+ targets",
+     "cond": [
+      "enemies.near.target(5)>=3",
+      "cooldown.ready:3641"
+     ],
+     "do": [
+      {
+       "actionId": 3641,
+       "name": "吸血深淵",
+       "en": "Abyssal Drain"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b12.aoe.4",
+     "when": "Quietus at 50 Blood (or Delirium stacks), 3+ targets",
+     "cond": [
+      "gauge:暗血>=50",
+      "enemies.near.target(5)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 7391,
+       "name": "寂滅",
+       "en": "Quietus"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "opener": null,
+   "burst": [
+    {
+     "id": "DRK.b12.burst.1",
+     "when": "Delirium / Living Shadow / Shadowbringer / Salted Earth / Salt and Darkness on cooldown (as b11)",
+     "cond": [
+      "cooldown.ready:7390"
+     ],
+     "do": [
+      {
+       "actionId": 7390,
+       "name": "血亂",
+       "en": "Delirium"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S4"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b12.burst.2",
+     "when": "Salted Earth on cooldown",
+     "cond": [
+      "cooldown.ready:3639"
+     ],
+     "do": [
+      {
+       "actionId": 3639,
+       "name": "腐穢大地",
+       "en": "Salted Earth"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b12.burst.3",
+     "when": "Salt and Darkness while Salted Earth is active",
+     "cond": [
+      "status.self:腐穢大地 present",
+      "cooldown.ready:25755"
+     ],
+     "do": [
+      {
+       "actionId": 25755,
+       "name": "腐穢黑暗",
+       "en": "Salt and Darkness"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b12.burst.4",
+     "when": "Living Shadow on cooldown",
+     "cond": [
+      "cooldown.ready:16472"
+     ],
+     "do": [
+      {
+       "actionId": 16472,
+       "name": "掠影示現",
+       "en": "Living Shadow"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S4"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b12.burst.5",
+     "when": "Shadowbringer with Darkside up",
+     "cond": [
+      "status.self:暗黑 present",
+      "charges:25757>=1"
+     ],
+     "do": [
+      {
+       "actionId": 25757,
+       "name": "暗影使者",
+       "en": "Shadowbringer"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [
+    {
+     "id": "DRK.b12.res.1",
+     "when": "MP>=3000",
+     "cond": [
+      "mp>=3000"
+     ],
+     "do": [
+      {
+       "actionId": 16470,
+       "name": "暗影鋒",
+       "en": "Edge of Shadow"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b12.res.2",
+     "when": "Flood of Shadow, MP>=3000, 3+ targets",
+     "cond": [
+      "mp>=3000",
+      "enemies.near.target(5)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 16469,
+       "name": "暗影波動",
+       "en": "Flood of Shadow"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "upkeep": [],
+   "movement": [],
+   "defensiveUtility": [],
+   "roleDuties": {
+    "enmity": [
+     {
+      "id": "DRK.b12.rd.enm.1",
+      "when": "before pull and whenever stance is off: Grit on",
+      "cond": [
+       "status.self:深惡痛絕 absent",
+       "level>=10"
+      ],
+      "do": [
+       {
+        "actionId": 3629,
+        "name": "深惡痛絕",
+        "en": "Grit"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "S3 (7.5, Lv100): keep Grit on at all times. Sheet: toggle, 'greatly increases enmity generated'."
+     },
+     {
+      "id": "DRK.b12.rd.enm.2",
+      "when": "multi-pull: hit every mob, AoE to hold",
+      "cond": [
+       "enemies.near.self(5)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 16468,
+        "name": "剛魂",
+        "en": "Stalwart Soul"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "S3: hit the mobs and use AoE on multi-target pulls to hold aggro."
+     },
+     {
+      "id": "DRK.b12.rd.enm.3",
+      "when": "ranged pull / target not yet engaged",
+      "cond": [
+       "time.since.combat.start<=0s"
+      ],
+      "do": [
+       {
+        "actionId": 3624,
+        "name": "傷殘",
+        "en": "Unmend"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S4"
+      ],
+      "arithmetic": "150 potency ranged with enmity bonus (row 3624).",
+      "note": "S4 (7.5): Unmend opens fights, builds an enmity buffer."
+     },
+     {
+      "id": "DRK.b12.rd.enm.4",
+      "when": "lost enmity on a target",
+      "cond": [
+       "!tank.has_enmity"
+      ],
+      "do": [
+       {
+        "actionId": 7533,
+        "name": "挑釁",
+        "en": "Provoke"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "S3: when pulling by tabbing through mobs use Provoke while weaving; cond means 'target is not attacking me'."
+     },
+     {
+      "id": "DRK.b12.rd.enm.5",
+      "when": "gap-close to a stray mob with enmity",
+      "cond": [
+       "cooldown.ready:36926"
+      ],
+      "do": [
+       {
+        "actionId": 36926,
+        "name": "暗影步",
+        "en": "Shadowstride"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "Row 36926: raises enmity on arrival, 2 charges, 30s.",
+      "note": ""
+     },
+     {
+      "id": "DRK.b12.rd.enm.6",
+      "when": "give enmity to another tank / protect a DPS being focused",
+      "cond": [
+       "incoming.tankbuster"
+      ],
+      "do": [
+       {
+        "actionId": 7537,
+        "name": "退避",
+        "en": "Shirk"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "arithmetic": "25% of enmity to the targeted ally (row 7537).",
+      "note": "S3 only mentions a Shirk macro assuming a co-tank in party slot 2."
+     },
+     {
+      "id": "DRK.b12.rd.enm.7",
+      "when": "interrupt a dangerous cast",
+      "cond": [
+       "enemy.casting.interruptible",
+       "cooldown.ready:7538"
+      ],
+      "do": [
+       {
+        "actionId": 7538,
+        "name": "插言",
+        "en": "Interject"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": "Role action 30s cd (row 7538)."
+     },
+     {
+      "id": "DRK.b12.rd.enm.8",
+      "when": "stun a dangerous add",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:7540"
+      ],
+      "do": [
+       {
+        "actionId": 7540,
+        "name": "下踢",
+        "en": "Low Blow"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": "Role action 5s stun, 25s cd (row 7540)."
+     }
+    ],
+    "mitigation": [
+     {
+      "id": "DRK.b12.rd.mit.1",
+      "when": "predictable tankbuster, mitigation stack step 1",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:7531"
+      ],
+      "do": [
+       {
+        "actionId": 7531,
+        "name": "鐵壁",
+        "en": "Rampart"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "arithmetic": "0.8 multiplicative: Rampart then Shadow Wall = 0.8*0.7=0.56 (44% total).",
+      "note": "Role 20% 20s (row 7531). Mitigations multiply (S8 gives Rampart + Great Nebula = 52%)."
+     },
+     {
+      "id": "DRK.b12.rd.mit.2",
+      "when": "trash pull or raidwide: Reprisal on self/party",
+      "cond": [
+       "incoming.raidwide",
+       "cooldown.ready:7535"
+      ],
+      "do": [
+       {
+        "actionId": 7535,
+        "name": "雪仇",
+        "en": "Reprisal"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S7"
+      ],
+      "note": "S7 (GNB leveling guide, 7.4): use Heart of Light/Reprisal on yourself against trash. Reprisal is a role action shared by all tanks."
+     },
+     {
+      "id": "DRK.b12.rd.mit.3",
+      "when": "tankbuster: strong cooldown",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:36927"
+      ],
+      "do": [
+       {
+        "actionId": 36927,
+        "name": "暗影衛",
+        "en": "Shadowed Vigil"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "arithmetic": "-40% 15s plus a 1200 heal when HP<50% or after 20s (row 36927).",
+      "note": "S3: pair the stronger cooldown with weaker ones; keep mitigation up on trash."
+     },
+     {
+      "id": "DRK.b12.rd.mit.4",
+      "when": "magic tankbuster",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:3634"
+      ],
+      "do": [
+       {
+        "actionId": 3634,
+        "name": "棄明投暗",
+        "en": "Dark Mind"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "arithmetic": "-10% physical / -20% magic for 10s, 60s cd (row 3634).",
+      "note": ""
+     },
+     {
+      "id": "DRK.b12.rd.mit.5",
+      "when": "raidwide or party-wide trash damage",
+      "cond": [
+       "incoming.raidwide",
+       "cooldown.ready:16471"
+      ],
+      "do": [
+       {
+        "actionId": 16471,
+        "name": "暗黑佈道",
+        "en": "Dark Missionary"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "arithmetic": "-5% physical / -10% magic for self and nearby party 15s, 90s (row 16471).",
+      "note": "S3 does not cover Dark Missionary."
+     },
+     {
+      "id": "DRK.b12.rd.mit.6",
+      "when": "incoming damage on self or an ally; pop shield liberally",
+      "cond": [
+       "incoming.tankbuster",
+       "mp>=3000",
+       "cooldown.ready:7393"
+      ],
+      "do": [
+       {
+        "actionId": 7393,
+        "name": "至黑之夜",
+        "en": "The Blackest Night"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "arithmetic": "Shield = 25% target max HP for 7s, 3000 MP, cd 15s (sheet row 7393).",
+      "note": "S3 (7.5): use liberally, at least once per trash pack. S2 (7.5 leveling) advises being conservative with MP at Lv70s: conflict recorded; the sheet shows a 15s cooldown."
+     },
+     {
+      "id": "DRK.b12.rd.mit.7",
+      "when": "stack with a weaker cooldown on a buster",
+      "cond": [
+       "incoming.tankbuster",
+       "charges:25754>=1"
+      ],
+      "do": [
+       {
+        "actionId": 25754,
+        "name": "獻奉",
+        "en": "Oblation"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "arithmetic": "-10% 10s, 2 charges, 60s each (row 25754).",
+      "note": "S3: pair Oblation with weaker mitigation like Reprisal or Dark Mind."
+     },
+     {
+      "id": "DRK.b12.rd.mit.8",
+      "when": "emergency: expected lethal damage and no other mitigation",
+      "cond": [
+       "incoming.tankbuster",
+       "self.hp.pct<=60",
+       "cooldown.ready:3638"
+      ],
+      "do": [
+       {
+        "actionId": 3638,
+        "name": "行屍走肉",
+        "en": "Living Dead"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "arithmetic": "300s cd (row 3638); heals needed to convert Walking Dead.",
+      "note": "S3: strong in dungeons; tell healers; over-healing can stop Walking Dead from activating."
+     },
+     {
+      "id": "DRK.b12.rd.mit.9",
+      "when": "knockback/pull incoming or trash pull",
+      "cond": [
+       "incoming.raidwide",
+       "cooldown.ready:7548"
+      ],
+      "do": [
+       {
+        "actionId": 7548,
+        "name": "親疏自行",
+        "en": "Arm's Length"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": ""
+     }
+    ],
+    "healing": [
+     {
+      "id": "DRK.b12.rd.heal.1",
+      "when": "combo success self-sustain",
+      "cond": [
+       "combo.last:3623"
+      ],
+      "do": [
+       {
+        "actionId": 3632,
+        "name": "噬魂斬",
+        "en": "Souleater"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "噬魂斬 combo success restores 300 HP (row 3632 text).",
+      "note": ""
+     },
+     {
+      "id": "DRK.b12.rd.heal.2",
+      "when": "Abyssal Drain / Carve and Spit as sustain when HP low",
+      "cond": [
+       "self.hp.pct<=70"
+      ],
+      "do": [
+       {
+        "actionId": 3643,
+        "name": "精雕怒斬",
+        "en": "Carve and Spit"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "500 HP and MP (rows 3641, 3643).",
+      "note": ""
+     },
+     {
+      "id": "DRK.b12.rd.heal.3",
+      "when": "low HP while friendly healer absent: Second-wind class not available; use role mitigation",
+      "cond": [
+       "self.hp.pct<=40"
+      ],
+      "do": [
+       {
+        "actionId": 7531,
+        "name": "鐵壁",
+        "en": "Rampart"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": "DRK has no heal action beyond combo/oGCD sustain."
+     }
+    ],
+    "mp": [
+     {
+      "id": "DRK.b12.rd.mp.1",
+      "when": "never idle at MP cap: spend 3000 in Flood/Edge",
+      "cond": [
+       "mp>=9000"
+      ],
+      "do": [
+       {
+        "actionId": 16470,
+        "name": "暗影鋒",
+        "en": "Edge of Shadow"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "S3: spend MP only when about to overcap, about to lose Darkside, or in burst."
+     },
+     {
+      "id": "DRK.b12.rd.mp.2",
+      "when": "Blood Weapon / Delirium on cooldown during pulls restores MP",
+      "cond": [
+       "cooldown.ready:3625"
+      ],
+      "do": [
+       {
+        "actionId": 7390,
+        "name": "血亂",
+        "en": "Delirium"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": "S2: use Blood Weapon on cooldown during pulls."
+     }
+    ]
+   },
+   "aoeMeta": {
+    "threshold": 3,
+    "thresholdNote": "3+ (Lv94+); Impalement under Delirium at 3+",
+    "thresholdArithmetic": "As b11."
+   }
+  },
+  {
+   "id": "DRK.b13",
+   "levelMin": 100,
+   "levelMax": 100,
+   "kitChange": "Living Shadow grants 掠影的蔑視預備 (30s): 掠影的蔑視 (36932, 1000 line AoE, GCD) is usable once per Living Shadow cast. Level cap.",
+   "newActions": [
+    {
+     "id": 36932,
+     "name": "掠影的蔑視",
+     "lv": 100
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "DRK.b13.st.1",
+     "when": "combo.last is 吸收斬",
+     "cond": [
+      "combo.last:3623",
+      "combo.window"
+     ],
+     "do": [
+      {
+       "actionId": 3632,
+       "name": "噬魂斬",
+       "en": "Souleater"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": "S2: Souleater on 1 target (Lv30+); S3: combo Hard Slash > Syphon Strike > Souleater."
+    },
+    {
+     "id": "DRK.b13.st.2",
+     "when": "combo.last is 重斬",
+     "cond": [
+      "combo.last:3617",
+      "combo.window"
+     ],
+     "do": [
+      {
+       "actionId": 3623,
+       "name": "吸收斬",
+       "en": "Syphon Strike"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b13.st.3",
+     "when": "otherwise",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 3617,
+       "name": "重斬",
+       "en": "Hard Slash"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b13.st.4",
+     "when": "血亂 up: Scarlet Delirium combo",
+     "cond": [
+      "status.self:血亂 present"
+     ],
+     "do": [
+      {
+       "actionId": 36928,
+       "name": "血紅亂",
+       "en": "Scarlet Delirium"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b13.st.5",
+     "when": "Bloodspiller at 50 Blood (or Delirium stacks), 1-2 targets",
+     "cond": [
+      "gauge:暗血>=50",
+      "enemies.near.target(5)<=2"
+     ],
+     "do": [
+      {
+       "actionId": 7392,
+       "name": "血濺",
+       "en": "Bloodspiller"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b13.st.6",
+     "when": "combo.last is Scarlet Delirium",
+     "cond": [
+      "combo.last:36928"
+     ],
+     "do": [
+      {
+       "actionId": 36929,
+       "name": "報應",
+       "en": "Comeuppance"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b13.st.7",
+     "when": "combo.last is Comeuppance",
+     "cond": [
+      "combo.last:36929"
+     ],
+     "do": [
+      {
+       "actionId": 36930,
+       "name": "戮山",
+       "en": "Torcleaver"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": [
+    {
+     "id": "DRK.b13.aoe.1",
+     "when": "3+ targets: AoE combo, Impalement, Quietus, Flood, Abyssal Drain",
+     "cond": [
+      "enemies.near.self(5)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 3621,
+       "name": "釋放",
+       "en": "Unleash"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": "S3: AoE rotation at 3+ targets on Lv94+."
+    },
+    {
+     "id": "DRK.b13.aoe.2",
+     "when": "Abyssal Drain on cooldown at 3+ targets",
+     "cond": [
+      "enemies.near.target(5)>=3",
+      "cooldown.ready:3641"
+     ],
+     "do": [
+      {
+       "actionId": 3641,
+       "name": "吸血深淵",
+       "en": "Abyssal Drain"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b13.aoe.3",
+     "when": "Quietus at 50 Blood (or Delirium stacks), 3+ targets",
+     "cond": [
+      "gauge:暗血>=50",
+      "enemies.near.target(5)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 7391,
+       "name": "寂滅",
+       "en": "Quietus"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b13.aoe.4",
+     "when": "Impalement under Delirium at 3+ targets",
+     "cond": [
+      "status.self:血亂 present",
+      "enemies.near.target(5)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 36931,
+       "name": "刺穿",
+       "en": "Impalement"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "opener": [
+    {
+     "id": "DRK.b13.op.1",
+     "when": "Unmend first (starts GCD about 1s early); Salted Earth before the first Shadowbringer charge; Carve and Spit after Shadowbringer; Living Shadow early, before buffs",
+     "cond": [
+      "time.since.combat.start<=0s"
+     ],
+     "do": [
+      {
+       "actionId": 3624,
+       "name": "傷殘",
+       "en": "Unmend"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "note": "S4 (7.5): opener goals are uncap MP, early Darkside, max damage in buffs, high-potency oGCDs on cooldown."
+    }
+   ],
+   "burst": [
+    {
+     "id": "DRK.b13.burst.1",
+     "when": "Disesteem when 掠影的蔑視預備 present",
+     "cond": [
+      "status.self:掠影的蔑視預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 36932,
+       "name": "掠影的蔑視",
+       "en": "Disesteem"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3",
+      "S4"
+     ],
+     "arithmetic": "1000 potency (row 36932), 2.5s GCD, range 10 line.",
+     "note": "S2: priority when possible; S4: save it for the GCD where MP would otherwise overcap."
+    },
+    {
+     "id": "DRK.b13.burst.2",
+     "when": "Living Shadow early in the opener",
+     "cond": [
+      "cooldown.ready:16472"
+     ],
+     "do": [
+      {
+       "actionId": 16472,
+       "name": "掠影示現",
+       "en": "Living Shadow"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3",
+      "S4"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b13.burst.3",
+     "when": "Shadowbringer: hold both charges for the 2-minute buffs",
+     "cond": [
+      "charges:25757>=1",
+      "burst.window"
+     ],
+     "do": [
+      {
+       "actionId": 25757,
+       "name": "暗影使者",
+       "en": "Shadowbringer"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b13.burst.4",
+     "when": "Delirium: enter with 暗血<=70 to avoid overcap",
+     "cond": [
+      "cooldown.ready:7390",
+      "gauge:暗血<=70"
+     ],
+     "do": [
+      {
+       "actionId": 7390,
+       "name": "血亂",
+       "en": "Delirium"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": "S3: 1-2 Bloodspillers per window."
+    },
+    {
+     "id": "DRK.b13.burst.5",
+     "when": "Salted Earth on cooldown",
+     "cond": [
+      "cooldown.ready:3639"
+     ],
+     "do": [
+      {
+       "actionId": 3639,
+       "name": "腐穢大地",
+       "en": "Salted Earth"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRK.b13.burst.6",
+     "when": "Salt and Darkness while Salted Earth is active",
+     "cond": [
+      "status.self:腐穢大地 present",
+      "cooldown.ready:25755"
+     ],
+     "do": [
+      {
+       "actionId": 25755,
+       "name": "腐穢黑暗",
+       "en": "Salt and Darkness"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [
+    {
+     "id": "DRK.b13.res.1",
+     "when": "MP: Edge when about to overcap, lose Darkside or in burst; keep 5 spenders per buff window",
+     "cond": [
+      "mp>=3000"
+     ],
+     "do": [
+      {
+       "actionId": 16470,
+       "name": "暗影鋒",
+       "en": "Edge of Shadow"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": "S3: outside buffs about 3 spenders, last one as TBN."
+    },
+    {
+     "id": "DRK.b13.res.2",
+     "when": "Disesteem/Torcleaver/Blood Weapon MP gain: weave Edge before the MP-granting hit lands",
+     "cond": [
+      "mp>=9000"
+     ],
+     "do": [
+      {
+       "actionId": 16470,
+       "name": "暗影鋒",
+       "en": "Edge of Shadow"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "note": "S4: Disesteem 1.65s application delay lets an Edge weave avoid overcap."
+    },
+    {
+     "id": "DRK.b13.res.3",
+     "when": "Flood of Shadow, MP>=3000, 3+ targets",
+     "cond": [
+      "mp>=3000",
+      "enemies.near.target(5)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 16469,
+       "name": "暗影波動",
+       "en": "Flood of Shadow"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "upkeep": [],
+   "movement": [],
+   "defensiveUtility": [],
+   "roleDuties": {
+    "enmity": [
+     {
+      "id": "DRK.b13.rd.enm.1",
+      "when": "before pull and whenever stance is off: Grit on",
+      "cond": [
+       "status.self:深惡痛絕 absent",
+       "level>=10"
+      ],
+      "do": [
+       {
+        "actionId": 3629,
+        "name": "深惡痛絕",
+        "en": "Grit"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "S3 (7.5, Lv100): keep Grit on at all times. Sheet: toggle, 'greatly increases enmity generated'."
+     },
+     {
+      "id": "DRK.b13.rd.enm.2",
+      "when": "multi-pull: hit every mob, AoE to hold",
+      "cond": [
+       "enemies.near.self(5)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 16468,
+        "name": "剛魂",
+        "en": "Stalwart Soul"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "S3: hit the mobs and use AoE on multi-target pulls to hold aggro."
+     },
+     {
+      "id": "DRK.b13.rd.enm.3",
+      "when": "ranged pull / target not yet engaged",
+      "cond": [
+       "time.since.combat.start<=0s"
+      ],
+      "do": [
+       {
+        "actionId": 3624,
+        "name": "傷殘",
+        "en": "Unmend"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S4"
+      ],
+      "arithmetic": "150 potency ranged with enmity bonus (row 3624).",
+      "note": "S4 (7.5): Unmend opens fights, builds an enmity buffer."
+     },
+     {
+      "id": "DRK.b13.rd.enm.4",
+      "when": "lost enmity on a target",
+      "cond": [
+       "!tank.has_enmity"
+      ],
+      "do": [
+       {
+        "actionId": 7533,
+        "name": "挑釁",
+        "en": "Provoke"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "S3: when pulling by tabbing through mobs use Provoke while weaving; cond means 'target is not attacking me'."
+     },
+     {
+      "id": "DRK.b13.rd.enm.5",
+      "when": "gap-close to a stray mob with enmity",
+      "cond": [
+       "cooldown.ready:36926"
+      ],
+      "do": [
+       {
+        "actionId": 36926,
+        "name": "暗影步",
+        "en": "Shadowstride"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "Row 36926: raises enmity on arrival, 2 charges, 30s.",
+      "note": ""
+     },
+     {
+      "id": "DRK.b13.rd.enm.6",
+      "when": "give enmity to another tank / protect a DPS being focused",
+      "cond": [
+       "incoming.tankbuster"
+      ],
+      "do": [
+       {
+        "actionId": 7537,
+        "name": "退避",
+        "en": "Shirk"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "arithmetic": "25% of enmity to the targeted ally (row 7537).",
+      "note": "S3 only mentions a Shirk macro assuming a co-tank in party slot 2."
+     },
+     {
+      "id": "DRK.b13.rd.enm.7",
+      "when": "interrupt a dangerous cast",
+      "cond": [
+       "enemy.casting.interruptible",
+       "cooldown.ready:7538"
+      ],
+      "do": [
+       {
+        "actionId": 7538,
+        "name": "插言",
+        "en": "Interject"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": "Role action 30s cd (row 7538)."
+     },
+     {
+      "id": "DRK.b13.rd.enm.8",
+      "when": "stun a dangerous add",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:7540"
+      ],
+      "do": [
+       {
+        "actionId": 7540,
+        "name": "下踢",
+        "en": "Low Blow"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": "Role action 5s stun, 25s cd (row 7540)."
+     }
+    ],
+    "mitigation": [
+     {
+      "id": "DRK.b13.rd.mit.1",
+      "when": "predictable tankbuster, mitigation stack step 1",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:7531"
+      ],
+      "do": [
+       {
+        "actionId": 7531,
+        "name": "鐵壁",
+        "en": "Rampart"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "arithmetic": "0.8 multiplicative: Rampart then Shadow Wall = 0.8*0.7=0.56 (44% total).",
+      "note": "Role 20% 20s (row 7531). Mitigations multiply (S8 gives Rampart + Great Nebula = 52%)."
+     },
+     {
+      "id": "DRK.b13.rd.mit.2",
+      "when": "trash pull or raidwide: Reprisal on self/party",
+      "cond": [
+       "incoming.raidwide",
+       "cooldown.ready:7535"
+      ],
+      "do": [
+       {
+        "actionId": 7535,
+        "name": "雪仇",
+        "en": "Reprisal"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S7"
+      ],
+      "note": "S7 (GNB leveling guide, 7.4): use Heart of Light/Reprisal on yourself against trash. Reprisal is a role action shared by all tanks."
+     },
+     {
+      "id": "DRK.b13.rd.mit.3",
+      "when": "tankbuster: strong cooldown",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:36927"
+      ],
+      "do": [
+       {
+        "actionId": 36927,
+        "name": "暗影衛",
+        "en": "Shadowed Vigil"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "arithmetic": "-40% 15s plus a 1200 heal when HP<50% or after 20s (row 36927).",
+      "note": "S3: pair the stronger cooldown with weaker ones; keep mitigation up on trash."
+     },
+     {
+      "id": "DRK.b13.rd.mit.4",
+      "when": "magic tankbuster",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:3634"
+      ],
+      "do": [
+       {
+        "actionId": 3634,
+        "name": "棄明投暗",
+        "en": "Dark Mind"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "arithmetic": "-10% physical / -20% magic for 10s, 60s cd (row 3634).",
+      "note": ""
+     },
+     {
+      "id": "DRK.b13.rd.mit.5",
+      "when": "raidwide or party-wide trash damage",
+      "cond": [
+       "incoming.raidwide",
+       "cooldown.ready:16471"
+      ],
+      "do": [
+       {
+        "actionId": 16471,
+        "name": "暗黑佈道",
+        "en": "Dark Missionary"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "arithmetic": "-5% physical / -10% magic for self and nearby party 15s, 90s (row 16471).",
+      "note": "S3 does not cover Dark Missionary."
+     },
+     {
+      "id": "DRK.b13.rd.mit.6",
+      "when": "incoming damage on self or an ally; pop shield liberally",
+      "cond": [
+       "incoming.tankbuster",
+       "mp>=3000",
+       "cooldown.ready:7393"
+      ],
+      "do": [
+       {
+        "actionId": 7393,
+        "name": "至黑之夜",
+        "en": "The Blackest Night"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "arithmetic": "Shield = 25% target max HP for 7s, 3000 MP, cd 15s (sheet row 7393).",
+      "note": "S3 (7.5): use liberally, at least once per trash pack. S2 (7.5 leveling) advises being conservative with MP at Lv70s: conflict recorded; the sheet shows a 15s cooldown."
+     },
+     {
+      "id": "DRK.b13.rd.mit.7",
+      "when": "stack with a weaker cooldown on a buster",
+      "cond": [
+       "incoming.tankbuster",
+       "charges:25754>=1"
+      ],
+      "do": [
+       {
+        "actionId": 25754,
+        "name": "獻奉",
+        "en": "Oblation"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "arithmetic": "-10% 10s, 2 charges, 60s each (row 25754).",
+      "note": "S3: pair Oblation with weaker mitigation like Reprisal or Dark Mind."
+     },
+     {
+      "id": "DRK.b13.rd.mit.8",
+      "when": "emergency: expected lethal damage and no other mitigation",
+      "cond": [
+       "incoming.tankbuster",
+       "self.hp.pct<=60",
+       "cooldown.ready:3638"
+      ],
+      "do": [
+       {
+        "actionId": 3638,
+        "name": "行屍走肉",
+        "en": "Living Dead"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "arithmetic": "300s cd (row 3638); heals needed to convert Walking Dead.",
+      "note": "S3: strong in dungeons; tell healers; over-healing can stop Walking Dead from activating."
+     },
+     {
+      "id": "DRK.b13.rd.mit.9",
+      "when": "knockback/pull incoming or trash pull",
+      "cond": [
+       "incoming.raidwide",
+       "cooldown.ready:7548"
+      ],
+      "do": [
+       {
+        "actionId": 7548,
+        "name": "親疏自行",
+        "en": "Arm's Length"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": ""
+     }
+    ],
+    "healing": [
+     {
+      "id": "DRK.b13.rd.heal.1",
+      "when": "combo success self-sustain",
+      "cond": [
+       "combo.last:3623"
+      ],
+      "do": [
+       {
+        "actionId": 3632,
+        "name": "噬魂斬",
+        "en": "Souleater"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "噬魂斬 combo success restores 300 HP (row 3632 text).",
+      "note": ""
+     },
+     {
+      "id": "DRK.b13.rd.heal.2",
+      "when": "Abyssal Drain / Carve and Spit as sustain when HP low",
+      "cond": [
+       "self.hp.pct<=70"
+      ],
+      "do": [
+       {
+        "actionId": 3643,
+        "name": "精雕怒斬",
+        "en": "Carve and Spit"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "500 HP and MP (rows 3641, 3643).",
+      "note": ""
+     },
+     {
+      "id": "DRK.b13.rd.heal.3",
+      "when": "low HP while friendly healer absent: Second-wind class not available; use role mitigation",
+      "cond": [
+       "self.hp.pct<=40"
+      ],
+      "do": [
+       {
+        "actionId": 7531,
+        "name": "鐵壁",
+        "en": "Rampart"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": "DRK has no heal action beyond combo/oGCD sustain."
+     }
+    ],
+    "mp": [
+     {
+      "id": "DRK.b13.rd.mp.1",
+      "when": "never idle at MP cap: spend 3000 in Flood/Edge",
+      "cond": [
+       "mp>=9000"
+      ],
+      "do": [
+       {
+        "actionId": 16470,
+        "name": "暗影鋒",
+        "en": "Edge of Shadow"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "S3: spend MP only when about to overcap, about to lose Darkside, or in burst."
+     },
+     {
+      "id": "DRK.b13.rd.mp.2",
+      "when": "Blood Weapon / Delirium on cooldown during pulls restores MP",
+      "cond": [
+       "cooldown.ready:3625"
+      ],
+      "do": [
+       {
+        "actionId": 7390,
+        "name": "血亂",
+        "en": "Delirium"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": "S2: use Blood Weapon on cooldown during pulls."
+     }
+    ]
+   },
+   "aoeMeta": {
+    "threshold": 3,
+    "thresholdNote": "3+",
+    "thresholdArithmetic": "As b11."
+   }
+  }
+ ],
+ "openQuestions": [
+  "Lv1-29 is a sync-only bracket (start level 30 sourced from S11).",
+  "GCD potencies of 重斬/吸收斬/噬魂斬/剛魂 below Lv84 are level-conditional binary in the sheet; AoE thresholds below Lv74 rely on S2.",
+  "Salted Earth has no sourced threshold below Lv100 (S2 gives none); used on cooldown (S4).",
+  "MP cap (10000) and 暗血 cap (100) are recall.",
+  "Status row ids not cited; statuses by TC name (暗黑, 暗技, 血亂, 掠影的蔑視預備, 行屍走肉).",
+  "`!tank.has_enmity` uses '!' for negation of the vocabulary form tank.has_enmity; declared in this file's conditionVocabulary extension.",
+  "Oblation/Dark Missionary/Reprisal usage numbers beyond the sheet are recall.",
+  "Shirk usage has no source detail."
+ ]
+}

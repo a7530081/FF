@@ -1,0 +1,285 @@
+{
+ "schema": "original-client-quest-battle/1",
+ "questBattleId": 59,
+ "quest": {
+  "id": 66347,
+  "name": "憤怒的風車看守人",
+  "level": 30,
+  "nativeId": "GaiUsb004_00811",
+  "groups": [
+   "msq:uldah",
+   "msq:gridania",
+   "msq:limsa"
+  ]
+ },
+ "sheet": {
+  "timeLimit": 30,
+  "timeLimitUnit": "minutes (INFERRED; the sheet gives a bare number, 30 on most rows)",
+  "levelSync": 34,
+  "questBattleScene": 1,
+  "label": "client-sheet"
+ },
+ "territory": {
+  "territoryTypeIds": [
+   307
+  ],
+  "sheetName": "e0062",
+  "survey": {
+   "bg": "ffxiv/sea_s1/fld/s1f2/level/s1f2",
+   "served": "field",
+   "servedTerritoryId": 135
+  },
+  "label": "client-sheet (QUEST BATTLE TERRITORYTYPE param) ; survey = data/story/msq/quest-battle-survey.json (earlier build)"
+ },
+ "entry": {
+  "questSequence": 1,
+  "actor": {
+   "id": 1006265,
+   "define": "ACTOR1",
+   "name": "灰艦風車群看守",
+   "listenerKind": "npc",
+   "listenerRow": 0,
+   "condition": [
+    0,
+    0
+   ]
+  },
+  "headScene": 2,
+  "promptScene": 2,
+  "scenes": [
+   2
+  ],
+  "confidence": "order-exact",
+  "basis": [
+   "weak:battle-prompt-last-sequence"
+  ],
+  "label": "client-sheet (listener row) + client-lua-static (YesNoQuestBattle define) + INFERRED (alignment; the prompt follows the briefing scene of the NPC one sequence before the duty row)"
+ },
+ "dutyListenerRows": [],
+ "resultSequence": null,
+ "objective": null,
+ "allies": {
+  "named": [],
+  "layout": [
+   {
+    "param": "INIT_ENPC_MIL_01",
+    "levelRow": 4295474,
+    "levelType": 8,
+    "position": [
+     703.65,
+     65.783,
+     -288.664
+    ],
+    "yaw": -1.9214,
+    "radius": 1.0,
+    "territoryTypeId": 307,
+    "label": "pack-reference",
+    "enpcBaseId": 1007082,
+    "enpcName": "灰艦風車群看守"
+   }
+  ],
+  "label": "client-sheet params (ids) + pack-reference (Level row cross-check)"
+ },
+ "enemies": {
+  "layout": [
+   {
+    "param": "INIT_POP_1_KAI_01",
+    "levelRow": 4295469,
+    "levelType": 9,
+    "position": [
+     701.15,
+     65.783,
+     -288.316
+    ],
+    "yaw": 2.5596,
+    "radius": 6.0,
+    "territoryTypeId": 307,
+    "label": "pack-reference",
+    "bnpcBaseId": 1769,
+    "nameCandidate": {
+     "bnpcNameId": 2073,
+     "displayNameTC": "海雄斧 特拉哈圖姆",
+     "level": 27,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 1
+   },
+   {
+    "param": "INIT_POP_1_ROC_01",
+    "levelRow": 4295470,
+    "levelType": 9,
+    "position": [
+     693.744,
+     66.364,
+     -296.279
+    ],
+    "yaw": 1.8794,
+    "radius": 6.0,
+    "territoryTypeId": 307,
+    "label": "pack-reference",
+    "bnpcBaseId": 1770,
+    "nameCandidate": {
+     "bnpcNameId": 2074,
+     "displayNameTC": "大塊岩石",
+     "level": 30,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 1
+   },
+   {
+    "param": "INIT_POP_1_ROC_02",
+    "levelRow": 4295472,
+    "levelType": 9,
+    "position": [
+     690.974,
+     66.178,
+     -289.845
+    ],
+    "yaw": -1.4625,
+    "radius": 6.0,
+    "territoryTypeId": 307,
+    "label": "pack-reference",
+    "bnpcBaseId": 1771,
+    "nameCandidate": {
+     "bnpcNameId": 2075,
+     "displayNameTC": "小塊岩石",
+     "level": 30,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 1
+   },
+   {
+    "param": "INIT_POP_2_BOM_01",
+    "levelRow": 4295473,
+    "levelType": 9,
+    "position": [
+     692.347,
+     66.086,
+     -288.887
+    ],
+    "yaw": -1.8659,
+    "radius": 6.0,
+    "territoryTypeId": 307,
+    "label": "pack-reference",
+    "bnpcBaseId": 1772,
+    "nameCandidate": {
+     "bnpcNameId": 1385,
+     "displayNameTC": "炸彈",
+     "level": 30,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 2
+   }
+  ],
+  "waveGroups": {
+   "1": [
+    "INIT_POP_1_KAI_01",
+    "INIT_POP_1_ROC_01",
+    "INIT_POP_1_ROC_02"
+   ],
+   "2": [
+    "INIT_POP_2_BOM_01"
+   ]
+  },
+  "count": 4,
+  "nameNote": "BNpcName is NOT bound by any local source for these placements; nameCandidate is reference tier only (AGENTS.md: placement evidence is separate from BNpcBase/ModelChara)"
+ },
+ "otherLayout": [
+  {
+   "param": "POP_RANGE_ENEMY_MOVE_01",
+   "levelRow": 4295504,
+   "levelType": 40,
+   "position": [
+    704.442,
+    65.783,
+    -278.877
+   ],
+   "yaw": -2.0636,
+   "radius": 1.0,
+   "territoryTypeId": 307,
+   "label": "pack-reference"
+  },
+  {
+   "param": "LOC_POS_ACTOR0",
+   "levelRow": 4312558,
+   "levelType": 5,
+   "position": [
+    696.553,
+    65.904,
+    -287.681
+   ],
+   "yaw": 2.9876,
+   "radius": 0.5,
+   "territoryTypeId": 307,
+   "label": "pack-reference"
+  }
+ ],
+ "cutscenes": [],
+ "yellKeys": [
+  "QIB_YELL_01",
+  "QIB_YELL_02",
+  "QIB_YELL_03",
+  "QIB_YELL_04",
+  "QIB_YELL_05",
+  "QIB_YELL_06",
+  "QIB_YELL_07"
+ ],
+ "winLose": {
+  "win": {
+   "source": "none",
+   "adapted": "all enemies of every listed wave defeated (boss wave last)",
+   "label": "改編"
+  },
+  "lose": {
+   "source": "none",
+   "adapted": "player KO (allies do not count) -> duty fails, return to the entry point, quest stays at the same sequence",
+   "label": "改編"
+  },
+  "timeLimit": {
+   "source": "client-sheet",
+   "value": 30,
+   "failureRule": "改編: timeout counts as lose"
+  }
+ },
+ "enemyActions": {
+  "candidates": [],
+  "note": "owner, schedule and probability are UNKNOWN in every local source; candidates are DEF_ACTION_* params joined to Action rows only",
+  "videoObservedCasts": null
+ },
+ "adaptedProposal": {
+  "label": "改編 (adapted; not original behaviour)",
+  "start": null,
+  "waves": [
+   {
+    "wave": 1,
+    "members": [
+     "INIT_POP_1_KAI_01",
+     "INIT_POP_1_ROC_01",
+     "INIT_POP_1_ROC_02"
+    ],
+    "trigger": "battle-start"
+   },
+   {
+    "wave": 2,
+    "members": [
+     "INIT_POP_2_BOM_01"
+    ],
+    "trigger": "previous-wave-defeated"
+   }
+  ],
+  "enemyActionRule": "use the DEF_ACTION candidates at the generic enemy cadence of the project's field rule; none of the timings is from source",
+  "sourceAdaptation": null
+ },
+ "layoutIdentityCandidates": null,
+ "tiers": {
+  "sheet": "client-sheet",
+  "layout": "pack-reference",
+  "names": "reference candidate only",
+  "script": "client-lua-static",
+  "proposal": "改編"
+ }
+}

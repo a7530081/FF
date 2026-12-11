@@ -1,0 +1,402 @@
+{
+ "schema": "original-client-quest-scenes/1",
+ "questId": 66056,
+ "nativeId": "ManFst405_00520",
+ "name": "星星之火",
+ "level": 44,
+ "method": "work/lane-scenes/scene_mapper.py (slot/unit monotone alignment); see PATCH.md",
+ "evidence": {
+  "slots": "client-sheet",
+  "scenes": "client-lua-static",
+  "alignment": "INFERRED",
+  "validationKeys": "SapphireServer 3.3 (reference tier) and previous build map; neither is TC 7.3 truth"
+ },
+ "sequences": [
+  0,
+  255
+ ],
+ "interactions": [
+  {
+   "sequence": 0,
+   "actor": {
+    "id": 1006730,
+    "define": "ACTOR0",
+    "name": "阿爾菲諾",
+    "listenerKind": "offer",
+    "listenerRow": null,
+    "condition": null
+   },
+   "trigger": "talk-issuer",
+   "stepType": "accept",
+   "headScene": 0,
+   "scenes": [
+    {
+     "scene": 0,
+     "role": "offer",
+     "returns": [
+      {
+       "cond": "ret#0",
+       "args": "[1]"
+      },
+      {
+       "cond": "not (ret#0)",
+       "args": "[0]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [],
+     "talkLines": 0,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    },
+    {
+     "scene": 1,
+     "role": "accepted",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "ALPHINAUD"
+     ],
+     "talkLines": 3,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "structure",
+   "basis": [
+    "structure:offer",
+    "join:speaker-name"
+   ],
+   "alignCost": -1.5,
+   "completesStep": true,
+   "nextSequenceOnComplete": 255,
+   "playPlan": [
+    {
+     "scene": 0,
+     "playAfter": null,
+     "when": null
+    },
+    {
+     "scene": 1,
+     "playAfter": 0,
+     "when": {
+      "returnIndex": 0,
+      "op": "==",
+      "value": 1,
+      "meaning": "offer accepted"
+     }
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 0,
+   "actor": {
+    "id": 1004433,
+    "define": "ACTOR1",
+    "name": "艾麗艾諾拉",
+    "listenerKind": "npc",
+    "listenerRow": 0,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "accept",
+   "headScene": 2,
+   "scenes": [
+    {
+     "scene": 2,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[{\"result\": 1}]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "ELYENORA",
+      "Q1"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [],
+   "alignCost": 0.0,
+   "completesStep": false,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 2,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 255,
+   "actor": {
+    "id": 1007630,
+    "define": "ACTOR2",
+    "name": "阿爾菲諾",
+    "listenerKind": "npc",
+    "listenerRow": 1,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "report",
+   "headScene": 3,
+   "scenes": [
+    {
+     "scene": 3,
+     "role": "reward",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[{\"result\": 7}, {\"expr\": \"ret#7[1]\"}]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "ALPHINAUD"
+     ],
+     "talkLines": 2,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "completed": false,
+     "empty": false
+    },
+    {
+     "scene": 4,
+     "role": "completed",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[{\"expr\": \"...\"}]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": true,
+     "cutscenes": [
+      {
+       "define": "CUT_MANFST40510",
+       "id": 109
+      },
+      {
+       "define": "CUT_MANFST40520",
+       "id": 110
+      },
+      {
+       "define": "CUT_MANFST40530",
+       "id": 111
+      },
+      {
+       "define": "CUT_MANFST40540",
+       "id": 112
+      }
+     ],
+     "fadeOutWithoutFadeIn": true,
+     "hasFade": true,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [],
+     "talkLines": 0,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": true,
+     "empty": false,
+     "suggestedSceneFlags": {
+      "value": 3073,
+      "label": "REFERENCE (Kawari SceneFlags); not measured on TC"
+     }
+    }
+   ],
+   "confidence": "structure",
+   "basis": [
+    "structure:reward",
+    "join:speaker-name"
+   ],
+   "alignCost": -1.5,
+   "completesStep": true,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 3,
+     "playAfter": null,
+     "when": null
+    },
+    {
+     "scene": 4,
+     "playAfter": 3,
+     "when": {
+      "returnIndex": null,
+      "op": "any",
+      "value": null,
+      "meaning": "after the previous scene returns"
+     }
+    }
+   ],
+   "hasCutscene": true,
+   "needsFadeOrZoneMove": true,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 255,
+   "actor": {
+    "id": 1007629,
+    "define": "ACTOR3",
+    "name": "希德",
+    "listenerKind": "npc",
+    "listenerRow": 2,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "report",
+   "headScene": 5,
+   "scenes": [
+    {
+     "scene": 5,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "CID"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "join",
+   "basis": [
+    "join:speaker-name"
+   ],
+   "alignCost": -1.5,
+   "completesStep": false,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 5,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  }
+ ],
+ "noScene": [],
+ "unusedScenes": [],
+ "readiness": {
+  "stepsWithoutMapping": [],
+  "stepsWithOrderDpOnly": [],
+  "mappedForPlay": true,
+  "mappedButUnconfirmed": false
+ },
+ "alignCost": -1.5,
+ "previousBuildDisagreements": [],
+ "override": null,
+ "sapphireReferenceChain": {
+  "0": [
+   1
+  ],
+  "3": [
+   4
+  ]
+ },
+ "questBattleIds": [],
+ "eventItemVars": []
+}

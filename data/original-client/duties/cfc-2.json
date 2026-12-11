@@ -1,0 +1,3671 @@
+{
+ "schemaVersion": 1,
+ "tool": "lane-duty/2026-12-07.1",
+ "status": "candidate-data; engineering only; nothing verified in the client; names verbatim from the installed TC sheets",
+ "duty": {
+  "cfc": 2,
+  "tcName": "地下靈殿塔姆・塔拉墓園",
+  "nameSource": "client_sheet",
+  "dutyClass": "dungeon",
+  "territoryType": 1037,
+  "territoryName": "f1d1_re",
+  "bg": "f1d1",
+  "placeName": "塔姆・塔拉墓園",
+  "instanceContentRow": 2,
+  "contentMemberTypeId": 2,
+  "totalPlayers": 4,
+  "parties": 1,
+  "rolesPerPartySheet": {
+   "tank": 1,
+   "healer": 1,
+   "melee": 1,
+   "ranged": 1
+  },
+  "rolesNote": "sheet value; order tank/healer/melee/ranged INFERRED",
+  "levelRequired": 16,
+  "levelSync": 19,
+  "timeLimitMin": 90,
+  "allowUndersized": true,
+  "unlock": {
+   "msqQuest": {
+    "id": 66213,
+    "tcName": "在塔姆塔拉的深處",
+    "param": "INSTANCEDUNGEON0",
+    "order": 80
+   },
+   "cfcUnlockQuest": null,
+   "note": "the MSQ quest has an INSTANCEDUNGEON# parameter naming this duty (parameter meaning INFERRED); CFC.UnlockQuest is empty for this row"
+  },
+  "dawnContentRow": 201,
+  "dawnNote": "Duty Support row exists (kind INFERRED from row range); the client Duty Support window can list it"
+ },
+ "instanceContent": {
+  "readAndCrossChecked": {
+   "TimeLimitmin": 90,
+   "WinBGM": 18,
+   "BGM": 0,
+   "ContentFinderCondition": 2,
+   "InstanceContentType": 2
+  },
+  "inferredColumns": {
+   "NewPlayerBonusGil": 2600,
+   "NewPlayerBonusExp": 2200,
+   "FinalBossExp": 13480,
+   "BossExp[0]": 3680,
+   "BossExp[1]": 3680,
+   "BossExp[2]": 3680,
+   "InstanceClearExp": 24500,
+   "InstanceClearGil": 400,
+   "InstanceContentRewardItem": 78,
+   "Cutscene": 17,
+   "LGBEventRange": 1958540,
+   "BNpcBaseBoss": 73,
+   "Unknown6": 15
+  },
+  "inferenceNote": "pinned schema state/test-work/story-schemas/InstanceContent.yml; docs/dungeon-audio.md warns that equal column counts do not prove alignment. Only TimeLimit/WinBGM/BGM/CFC/type were cross-checked (catalogue and audio docs). 'BNpcBaseBoss' holds a BNpcName id (it equals the encounter key of the final boss: INFERRED); BossExp/Cutscene/LGBEventRange/Unknown6 are INFERRED labels.",
+  "bossNameLink": {
+   "bnpcNameId": 73,
+   "tcName": "主宰者 加爾梵斯",
+   "tier": "INFERRED"
+  },
+  "lgbEventRangeMatch": [
+   {
+    "instanceId": 1958540,
+    "layer": "LVD_zone_01",
+    "position": [
+     -54.4415,
+     53.0124,
+     -163.4339
+    ],
+    "scale": [
+     5.5,
+     4,
+     1.5
+    ],
+    "enabledInLayout": false,
+    "tier": "client_layout"
+   }
+  ]
+ },
+ "text": {
+  "instanceContentTextData": [
+   {
+    "id": 1000,
+    "text": "獲得邪教念珠",
+    "linkedAs": [
+     "ObjectiveStart"
+    ]
+   },
+   {
+    "id": 1001,
+    "text": "破壞邪教寶珠",
+    "linkedAs": []
+   },
+   {
+    "id": 1002,
+    "text": "解除封印結界",
+    "linkedAs": []
+   },
+   {
+    "id": 1003,
+    "text": "看來你們並不是為了追求復仇的\n鮮血而打開大門的愚蠢之人。",
+    "linkedAs": [
+     "BossStart"
+    ]
+   },
+   {
+    "id": 1004,
+    "text": "不過無所謂……事已至此，\n就讓我來品嚐一下你們的精神滋味吧！",
+    "linkedAs": [
+     "BossEnd",
+     "ObjectiveEnd"
+    ]
+   }
+  ],
+  "ranges": "full id range from the lowest to the highest of the four linked ids, non-empty rows only; for trials the linked 'objective' ids are boss speech lines, not objectives",
+  "leavePromptRows": [
+   {
+    "id": 1,
+    "text": "要離開〔…〕嗎？"
+   },
+   {
+    "id": 2,
+    "text": "單獨離開"
+   },
+   {
+    "id": 3,
+    "text": "全體離開"
+   },
+   {
+    "id": 4,
+    "text": "取消"
+   },
+   {
+    "id": 5,
+    "text": "打倒〔…〕"
+   }
+  ],
+  "tier": "client_sheet"
+ },
+ "rewards": {
+  "instanceContentRewardItemRow": {
+   "Column0": -1,
+   "Column1": -1
+  },
+  "columns": "raw (item ids / counts not decoded: meaning unknown-to-measure)",
+  "exp_gil": {
+   "NewPlayerBonusGil": 2600,
+   "NewPlayerBonusExp": 2200,
+   "FinalBossExp": 13480,
+   "BossExp[0]": 3680,
+   "BossExp[1]": 3680,
+   "BossExp[2]": 3680,
+   "InstanceClearExp": 24500,
+   "InstanceClearGil": 400
+  },
+  "tier": "client_sheet values, INFERRED column meaning"
+ },
+ "audio": {
+  "bgmOverride": 0,
+  "winBgm": 18,
+  "territoryBgm": "see docs/dungeon-audio.md (TerritoryType BGM -> BGMSituation); not re-read here",
+  "tier": "client_sheet"
+ },
+ "cutscene": {
+  "cutsceneRow": 17,
+  "tier": "INFERRED",
+  "note": "InstanceContent column labelled Cutscene by the pinned schema; whether it is the entry or the clear cutscene is unknown-to-measure"
+ },
+ "directorSheets": {
+  "ContentTodo": null,
+  "ContentDirectorBattleTalk": null,
+  "ContentDirectorManagedSG": null,
+  "note": "read with a local subrow reader (work/lane-duty/tools/build_duties.py read_sub); raw values",
+  "tier": "client_sheet"
+ },
+ "layout": {
+  "source": "state/conversion-cache/territories/f1d1/scene/markers.json",
+  "tier": "client_layout",
+  "gap": null,
+  "popRanges": [
+   {
+    "instanceId": 4108034,
+    "layer": "LVD_gimmick_01",
+    "position": [
+     3.875,
+     29.5499,
+     -16.7108
+    ],
+    "rotationRad": -1.570451,
+    "layerSets": [
+     45,
+     16777217
+    ],
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 4108035,
+    "layer": "LVD_gimmick_01",
+    "position": [
+     -15.1566,
+     23.4102,
+     29.5182
+    ],
+    "rotationRad": -0.61086506,
+    "layerSets": [
+     45,
+     16777217
+    ],
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 4108038,
+    "layer": "LVD_gimmick_01",
+    "position": [
+     -100.7002,
+     13.859,
+     13.6615
+    ],
+    "rotationRad": 1.0394616,
+    "layerSets": [
+     45,
+     16777217
+    ],
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 7351748,
+    "layer": "LVD_gimmick_01",
+    "position": [
+     3.8899,
+     29.5499,
+     -17.5063
+    ],
+    "rotationRad": -1.570451,
+    "layerSets": [
+     45,
+     16777217
+    ],
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 7351749,
+    "layer": "LVD_gimmick_01",
+    "position": [
+     -14.7666,
+     23.4102,
+     29.1974
+    ],
+    "rotationRad": -0.6869923,
+    "layerSets": [
+     45,
+     16777217
+    ],
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 7351750,
+    "layer": "LVD_gimmick_01",
+    "position": [
+     -101.2475,
+     13.859,
+     13.9161
+    ],
+    "rotationRad": 1.0712053,
+    "layerSets": [
+     45,
+     16777217
+    ],
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 7356048,
+    "layer": "LVD_gimmick_01",
+    "position": [
+     -63.7596,
+     14.0474,
+     -6.0691
+    ],
+    "rotationRad": 1.0569872,
+    "layerSets": [
+     45,
+     16777217
+    ],
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 6543393,
+    "layer": "LVD_zone_01",
+    "position": [
+     -49.0457,
+     14.0463,
+     -13.2842
+    ],
+    "rotationRad": 1.0471972,
+    "layerSets": [
+     8,
+     16777217
+    ],
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 11433110,
+    "layer": "LVD_zone_01",
+    "position": [
+     33.5375,
+     31.8571,
+     -23.052
+    ],
+    "rotationRad": -0.87266463,
+    "layerSets": [
+     8,
+     16777217
+    ],
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 11433111,
+    "layer": "LVD_zone_01",
+    "position": [
+     -0.7433,
+     23.1847,
+     46.6208
+    ],
+    "rotationRad": -0.62831855,
+    "layerSets": [
+     8,
+     16777217
+    ],
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 11433112,
+    "layer": "LVD_zone_01",
+    "position": [
+     -100.2242,
+     14.9622,
+     49.6348
+    ],
+    "rotationRad": 0.5235988,
+    "layerSets": [
+     8,
+     16777217
+    ],
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 11433113,
+    "layer": "LVD_zone_01",
+    "position": [
+     -85.7415,
+     15.0459,
+     5.4849
+    ],
+    "rotationRad": 1.0471976,
+    "layerSets": [
+     8,
+     16777217
+    ],
+    "tier": "client_layout"
+   }
+  ],
+  "popRangeNote": "which PopRange is the arrival point is unknown-to-measure (InitZone PopRange field @0xc); candidates only",
+  "eventRanges": [
+   {
+    "instanceId": 9392249,
+    "layer": "LVD_Faith",
+    "position": [
+     -56.6029,
+     48.9243,
+     -131.0973
+    ],
+    "scale": [
+     7,
+     4,
+     3
+    ],
+    "enabledInLayout": false,
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 9392254,
+    "layer": "LVD_Faith",
+    "position": [
+     -67.6171,
+     15.0511,
+     -4.4965
+    ],
+    "scale": [
+     7.865266,
+     4.110009,
+     3
+    ],
+    "enabledInLayout": false,
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 1958540,
+    "layer": "LVD_zone_01",
+    "position": [
+     -54.4415,
+     53.0124,
+     -163.4339
+    ],
+    "scale": [
+     5.5,
+     4,
+     1.5
+    ],
+    "enabledInLayout": false,
+    "tier": "client_layout"
+   }
+  ],
+  "mapRangeCount": 23
+ },
+ "eventObjects": [
+  {
+   "instanceId": 1958519,
+   "eobjBase": 2000061,
+   "tcName": "邪教寶珠",
+   "layer": "LVD_gimmick_01",
+   "position": [
+    -8.1156,
+    31.4275,
+    -15.9503
+   ],
+   "layerSets": [
+    45,
+    16777217
+   ],
+   "boundInstanceId": 3816929,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 1958523,
+   "eobjBase": 2000062,
+   "tcName": "邪教寶珠",
+   "layer": "LVD_gimmick_01",
+   "position": [
+    -22.7844,
+    25.5263,
+    20.4822
+   ],
+   "layerSets": [
+    45,
+    16777217
+   ],
+   "boundInstanceId": 3817025,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 1958528,
+   "eobjBase": 2000060,
+   "tcName": "封印結界",
+   "layer": "LVD_gimmick_01",
+   "position": [
+    -103.1968,
+    16.8256,
+    15.1522
+   ],
+   "layerSets": [
+    45,
+    16777217
+   ],
+   "boundInstanceId": 2065984,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 1958529,
+   "eobjBase": 2000057,
+   "tcName": "邪教念珠",
+   "layer": "LVD_gimmick_01",
+   "position": [
+    -179.9526,
+    14.7116,
+    -4.9965
+   ],
+   "layerSets": [
+    45,
+    16777217
+   ],
+   "boundInstanceId": 0,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 1958530,
+   "eobjBase": 2000063,
+   "tcName": "邪教寶珠",
+   "layer": "LVD_gimmick_01",
+   "position": [
+    -89.7338,
+    15.7015,
+    13.9238
+   ],
+   "layerSets": [
+    45,
+    16777217
+   ],
+   "boundInstanceId": 3817039,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 1958536,
+   "eobjBase": 2000067,
+   "tcName": "邪教寶珠",
+   "layer": "LVD_gimmick_01",
+   "position": [
+    -94.7669,
+    15.7096,
+    3.8202
+   ],
+   "layerSets": [
+    45,
+    16777217
+   ],
+   "boundInstanceId": 3817052,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 1968438,
+   "eobjBase": 2000054,
+   "tcName": null,
+   "layer": "LVD_gimmick_01",
+   "position": [
+    -54.826,
+    49.5398,
+    -161.855
+   ],
+   "layerSets": [
+    45,
+    16777217
+   ],
+   "boundInstanceId": 0,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 3861129,
+   "eobjBase": 2001085,
+   "tcName": null,
+   "layer": "LVD_gimmick_01",
+   "position": [
+    -68.7725,
+    15.1216,
+    -3.8606
+   ],
+   "layerSets": [
+    45,
+    16777217
+   ],
+   "boundInstanceId": 0,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 4108044,
+   "eobjBase": 2001697,
+   "tcName": null,
+   "layer": "LVD_gimmick_01",
+   "position": [
+    13.1572,
+    29.2801,
+    -7.3708
+   ],
+   "layerSets": [
+    45,
+    16777217
+   ],
+   "boundInstanceId": 4108043,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 4108049,
+   "eobjBase": 2001698,
+   "tcName": null,
+   "layer": "LVD_gimmick_01",
+   "position": [
+    -18.5244,
+    23.3428,
+    42.3757
+   ],
+   "layerSets": [
+    45,
+    16777217
+   ],
+   "boundInstanceId": 4108046,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 4108060,
+   "eobjBase": 2001699,
+   "tcName": null,
+   "layer": "LVD_gimmick_01",
+   "position": [
+    19.8114,
+    30.1198,
+    -20.7176
+   ],
+   "layerSets": [
+    45,
+    16777217
+   ],
+   "boundInstanceId": 4108055,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 4108066,
+   "eobjBase": 2001700,
+   "tcName": null,
+   "layer": "LVD_gimmick_01",
+   "position": [
+    19.7394,
+    30.1198,
+    -19.8385
+   ],
+   "layerSets": [
+    45,
+    16777217
+   ],
+   "boundInstanceId": 0,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 4108072,
+   "eobjBase": 2001701,
+   "tcName": null,
+   "layer": "LVD_gimmick_01",
+   "position": [
+    -3.0872,
+    23.7541,
+    40.895
+   ],
+   "layerSets": [
+    45,
+    16777217
+   ],
+   "boundInstanceId": 4108071,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 4108073,
+   "eobjBase": 2001702,
+   "tcName": null,
+   "layer": "LVD_gimmick_01",
+   "position": [
+    -3.9842,
+    23.7541,
+    41.8749
+   ],
+   "layerSets": [
+    45,
+    16777217
+   ],
+   "boundInstanceId": 0,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 4108097,
+   "eobjBase": 2001703,
+   "tcName": null,
+   "layer": "LVD_gimmick_01",
+   "position": [
+    -95.7797,
+    14.5245,
+    45.0178
+   ],
+   "layerSets": [
+    45,
+    16777217
+   ],
+   "boundInstanceId": 4108078,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 4108099,
+   "eobjBase": 2001704,
+   "tcName": null,
+   "layer": "LVD_gimmick_01",
+   "position": [
+    -97.0357,
+    14.5245,
+    44.3171
+   ],
+   "layerSets": [
+    45,
+    16777217
+   ],
+   "boundInstanceId": 0,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 4108030,
+   "eobjBase": 2000700,
+   "tcName": "捷徑",
+   "layer": "LVD_gimmick_01",
+   "position": [
+    -57.7554,
+    47.6539,
+    -120.6226
+   ],
+   "layerSets": [
+    45,
+    16777217
+   ],
+   "boundInstanceId": 0,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 3689242,
+   "eobjBase": 2001741,
+   "tcName": null,
+   "layer": "LVD_gimmick_01",
+   "position": [
+    -64.3778,
+    15.03,
+    -4.7455
+   ],
+   "layerSets": [
+    45,
+    16777217
+   ],
+   "boundInstanceId": 3860684,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 1958526,
+   "eobjBase": 2000139,
+   "tcName": "退出點",
+   "layer": "LVD_gimmick_01",
+   "position": [
+    -42.7711,
+    14.0678,
+    -17.2885
+   ],
+   "layerSets": [
+    45,
+    16777217
+   ],
+   "boundInstanceId": 0,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 4108138,
+   "eobjBase": 2000182,
+   "tcName": null,
+   "layer": "LVD_zone_01",
+   "position": [
+    -57.6062,
+    49.507,
+    -142.1701
+   ],
+   "layerSets": [
+    8,
+    16777217
+   ],
+   "boundInstanceId": 4108136,
+   "tier": "client_layout"
+  }
+ ],
+ "eventNpcs": [
+  {
+   "instanceId": 9303214,
+   "enpcBase": 1043351,
+   "layer": "LVD_FaithLayout",
+   "position": [
+    -57.2465,
+    14.0463,
+    -5.3661
+   ],
+   "rotationRad": 0.93043315,
+   "moveAi": 0,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 9303215,
+   "enpcBase": 1043352,
+   "layer": "LVD_FaithLayout",
+   "position": [
+    -60.9151,
+    14.0463,
+    -12.8975
+   ],
+   "rotationRad": 1.5707964,
+   "moveAi": 0,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 9303217,
+   "enpcBase": 1043353,
+   "layer": "LVD_FaithLayout",
+   "position": [
+    -59.3045,
+    14.0463,
+    -6.9745
+   ],
+   "rotationRad": 0.93043315,
+   "moveAi": 0,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 9303218,
+   "enpcBase": 1043354,
+   "layer": "LVD_FaithLayout",
+   "position": [
+    -61.2733,
+    14.0552,
+    -10.355
+   ],
+   "rotationRad": 1.308997,
+   "moveAi": 0,
+   "tier": "client_layout"
+  }
+ ],
+ "coffers": {
+  "markers": [
+   {
+    "instanceId": 1958527,
+    "layer": "LVD_tresure_01",
+    "position": [
+     -46.6422,
+     14.023,
+     -15.1186
+    ],
+    "treasureRow": 11,
+    "baseIdField": 0,
+    "tier": "client_layout",
+    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+    "observed": "matched"
+   },
+   {
+    "instanceId": 2350006,
+    "layer": "LVD_tresure_01",
+    "position": [
+     101.915,
+     40.4211,
+     -93.9498
+    ],
+    "treasureRow": 13,
+    "baseIdField": 0,
+    "tier": "client_layout",
+    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+    "observed": "layout-only",
+    "layoutOnlyNote": "layout-only, may belong to the sibling territory (the bg is shared with other territory ids) or to an inactive layer set; no AkuTrack Treasure observation with this row in this territory"
+   },
+   {
+    "instanceId": 2350008,
+    "layer": "LVD_tresure_01",
+    "position": [
+     69.238,
+     36.243,
+     -33.3232
+    ],
+    "treasureRow": 14,
+    "baseIdField": 0,
+    "tier": "client_layout",
+    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+    "observed": "layout-only",
+    "layoutOnlyNote": "layout-only, may belong to the sibling territory (the bg is shared with other territory ids) or to an inactive layer set; no AkuTrack Treasure observation with this row in this territory"
+   },
+   {
+    "instanceId": 2350009,
+    "layer": "LVD_tresure_01",
+    "position": [
+     70.1286,
+     23.7917,
+     3.5786
+    ],
+    "treasureRow": 15,
+    "baseIdField": 0,
+    "tier": "client_layout",
+    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+    "observed": "matched"
+   },
+   {
+    "instanceId": 2350010,
+    "layer": "LVD_tresure_01",
+    "position": [
+     -7.8164,
+     30.808,
+     -16.4645
+    ],
+    "treasureRow": 16,
+    "baseIdField": 0,
+    "tier": "client_layout",
+    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+    "observed": "matched"
+   },
+   {
+    "instanceId": 2350073,
+    "layer": "LVD_tresure_01",
+    "position": [
+     -22.8772,
+     24.7131,
+     20.7349
+    ],
+    "treasureRow": 17,
+    "baseIdField": 0,
+    "tier": "client_layout",
+    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+    "observed": "matched"
+   },
+   {
+    "instanceId": 3817473,
+    "layer": "LVD_tresure_01",
+    "position": [
+     -89.5225,
+     13.859,
+     7.6109
+    ],
+    "treasureRow": 62,
+    "baseIdField": 0,
+    "tier": "client_layout",
+    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+    "observed": "matched"
+   },
+   {
+    "instanceId": 4108247,
+    "layer": "LVD_tresure_01",
+    "position": [
+     8.5908,
+     23.4789,
+     75.4558
+    ],
+    "treasureRow": 118,
+    "baseIdField": 0,
+    "tier": "client_layout",
+    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+    "observed": "matched"
+   },
+   {
+    "instanceId": 4108248,
+    "layer": "LVD_tresure_01",
+    "position": [
+     -154.2779,
+     16.6046,
+     106.1175
+    ],
+    "treasureRow": 119,
+    "baseIdField": 0,
+    "tier": "client_layout",
+    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+    "observed": "matched"
+   }
+  ],
+  "observedLootTables": [
+   {
+    "treasureRow": 11,
+    "itemIds": [
+     3781,
+     31426,
+     31427,
+     38467,
+     3786,
+     31421,
+     3787,
+     31428,
+     31422
+    ],
+    "positions": [
+     [
+      -46.647,
+      14.023,
+      -15.122
+     ],
+     [
+      -46.642,
+      14.023,
+      -15.119
+     ],
+     [
+      -46.647,
+      14.023,
+      -15.122
+     ],
+     [
+      -46.647,
+      14.023,
+      -15.122
+     ],
+     [
+      -46.647,
+      14.023,
+      -15.122
+     ],
+     [
+      -46.642,
+      14.023,
+      -15.119
+     ]
+    ],
+    "tier": "observation_cluster",
+    "note": "item ids only; names not joined (no verified TC Item join done here); 9-slot table = candidate pool, not drop rates"
+   },
+   {
+    "treasureRow": 15,
+    "itemIds": [
+     3781,
+     4096,
+     4206,
+     3786,
+     4310,
+     3787,
+     4207
+    ],
+    "positions": [
+     [
+      70.115,
+      23.789,
+      3.555
+     ],
+     [
+      70.115,
+      23.789,
+      3.555
+     ],
+     [
+      70.115,
+      23.789,
+      3.555
+     ],
+     [
+      70.115,
+      23.789,
+      3.555
+     ]
+    ],
+    "tier": "observation_cluster",
+    "note": "item ids only; names not joined (no verified TC Item join done here); 9-slot table = candidate pool, not drop rates"
+   },
+   {
+    "treasureRow": 16,
+    "itemIds": [
+     2679,
+     2683,
+     3556,
+     3555,
+     2684,
+     3554
+    ],
+    "positions": [
+     [
+      -7.828,
+      30.808,
+      -16.465
+     ],
+     [
+      -7.816,
+      30.808,
+      -16.465
+     ],
+     [
+      -7.828,
+      30.808,
+      -16.465
+     ],
+     [
+      -7.828,
+      30.808,
+      -16.465
+     ],
+     [
+      -7.828,
+      30.808,
+      -16.465
+     ],
+     [
+      -7.816,
+      30.808,
+      -16.465
+     ]
+    ],
+    "tier": "observation_cluster",
+    "note": "item ids only; names not joined (no verified TC Item join done here); 9-slot table = candidate pool, not drop rates"
+   },
+   {
+    "treasureRow": 17,
+    "itemIds": [
+     2684,
+     4206,
+     3556,
+     4207,
+     3554,
+     4096,
+     4310,
+     2679,
+     3555
+    ],
+    "positions": [
+     [
+      -22.904,
+      24.704,
+      20.706
+     ],
+     [
+      -22.877,
+      24.713,
+      20.735
+     ],
+     [
+      -22.904,
+      24.704,
+      20.706
+     ],
+     [
+      -22.904,
+      24.704,
+      20.706
+     ],
+     [
+      -22.904,
+      24.704,
+      20.706
+     ],
+     [
+      -22.877,
+      24.713,
+      20.735
+     ]
+    ],
+    "tier": "observation_cluster",
+    "note": "item ids only; names not joined (no verified TC Item join done here); 9-slot table = candidate pool, not drop rates"
+   },
+   {
+    "treasureRow": 62,
+    "itemIds": [
+     3331,
+     3035,
+     3330,
+     3033,
+     3329,
+     3034
+    ],
+    "positions": [
+     [
+      -89.525,
+      13.84,
+      7.584
+     ],
+     [
+      -89.523,
+      13.859,
+      7.611
+     ],
+     [
+      -89.525,
+      13.84,
+      7.584
+     ],
+     [
+      -89.525,
+      13.84,
+      7.584
+     ],
+     [
+      -89.525,
+      13.84,
+      7.584
+     ],
+     [
+      -89.523,
+      13.859,
+      7.611
+     ]
+    ],
+    "tier": "observation_cluster",
+    "note": "item ids only; names not joined (no verified TC Item join done here); 9-slot table = candidate pool, not drop rates"
+   },
+   {
+    "treasureRow": 118,
+    "itemIds": [
+     3331,
+     3035,
+     3329,
+     3034,
+     3330,
+     3033
+    ],
+    "positions": [
+     [
+      8.591,
+      23.453,
+      75.456
+     ],
+     [
+      8.591,
+      23.479,
+      75.456
+     ],
+     [
+      8.591,
+      23.453,
+      75.456
+     ],
+     [
+      8.591,
+      23.453,
+      75.456
+     ],
+     [
+      8.591,
+      23.453,
+      75.456
+     ],
+     [
+      8.591,
+      23.479,
+      75.456
+     ]
+    ],
+    "tier": "observation_cluster",
+    "note": "item ids only; names not joined (no verified TC Item join done here); 9-slot table = candidate pool, not drop rates"
+   },
+   {
+    "treasureRow": 119,
+    "itemIds": [
+     31425,
+     2682,
+     31422,
+     3031,
+     31421,
+     31426,
+     3783,
+     38467,
+     31424
+    ],
+    "positions": [
+     [
+      -154.284,
+      16.587,
+      106.096
+     ],
+     [
+      -154.278,
+      16.605,
+      106.118
+     ],
+     [
+      -154.284,
+      16.587,
+      106.096
+     ],
+     [
+      -154.284,
+      16.587,
+      106.096
+     ],
+     [
+      -154.284,
+      16.587,
+      106.096
+     ],
+     [
+      -154.278,
+      16.605,
+      106.118
+     ]
+    ],
+    "tier": "observation_cluster",
+    "note": "item ids only; names not joined (no verified TC Item join done here); 9-slot table = candidate pool, not drop rates"
+   }
+  ],
+  "crossCheck": [
+   {
+    "instanceId": 1958527,
+    "treasureRow": 11,
+    "positionMatch": true
+   },
+   {
+    "instanceId": 2350009,
+    "treasureRow": 15,
+    "positionMatch": true
+   },
+   {
+    "instanceId": 2350010,
+    "treasureRow": 16,
+    "positionMatch": true
+   },
+   {
+    "instanceId": 2350073,
+    "treasureRow": 17,
+    "positionMatch": true
+   },
+   {
+    "instanceId": 3817473,
+    "treasureRow": 62,
+    "positionMatch": true
+   },
+   {
+    "instanceId": 4108247,
+    "treasureRow": 118,
+    "positionMatch": true
+   },
+   {
+    "instanceId": 4108248,
+    "treasureRow": 119,
+    "positionMatch": true
+   }
+  ]
+ },
+ "exit": {
+  "observedExitObjects": [
+   {
+    "eobjBase": 2000139,
+    "tcName": "退出點",
+    "position": [
+     -42.771,
+     14.068,
+     -17.289
+    ],
+    "tier": "observation_cluster"
+   }
+  ],
+  "layoutExitMarkers": [],
+  "note": "EObj base 2000139 is the exit object (TC name 退出點, read from EObjName). Not present in the baked markers of s1d1/f1d1/w1d1; instanced exit position: see observed rows (empty = unknown-to-measure)"
+ },
+ "rooms": [
+  {
+   "roomId": "LVD_BNPC_Dungeon_boss",
+   "idRule": "encounter layer name (client layer name from the legacy export)",
+   "centroid": [
+    -46.973,
+    17.771,
+    -4.451
+   ],
+   "bbox": [
+    [
+     -97.796,
+     13.657,
+     -26.108
+    ],
+    [
+     -5.502,
+     30.829,
+     23.573
+    ]
+   ],
+   "placeName": {
+    "placeNameId": 543,
+    "tcName": "幽寂的圓環",
+    "tier": "client_layout+INFERRED box join"
+   },
+   "monsterGroups": [
+    "1037.ambient.73.76",
+    "1037.ambient.456.125",
+    "1037.ambient.111.127",
+    "1037.ambient.110.126",
+    "1037.ambient.109.1345",
+    "1037.ambient.455.567",
+    "1037.ambient.79.82",
+    "1037.ambient.79.83",
+    "1037.ambient.119.137"
+   ]
+  },
+  {
+   "roomId": "LVD_BNPC_Dungeon_01",
+   "idRule": "encounter layer name (client layer name from the legacy export)",
+   "centroid": [
+    27.492,
+    39.998,
+    -72.751
+   ],
+   "bbox": [
+    [
+     -57.176,
+     32.851,
+     -92.025
+    ],
+    [
+     96.232,
+     44.358,
+     -29.631
+    ]
+   ],
+   "placeName": null,
+   "monsterGroups": [
+    "1037.ambient.143.1346",
+    "1037.ambient.147.1352",
+    "1037.ambient.146.1349",
+    "1037.ambient.145.1348"
+   ]
+  },
+  {
+   "roomId": "LVD_BNPC_Dungeon_03",
+   "idRule": "encounter layer name (client layer name from the legacy export)",
+   "centroid": [
+    -103.013,
+    16.221,
+    56.083
+   ],
+   "bbox": [
+    [
+     -174.701,
+     12.528,
+     -7.889
+    ],
+    [
+     -19.364,
+     22.459,
+     107.927
+    ]
+   ],
+   "placeName": null,
+   "monsterGroups": [
+    "1037.ambient.143.1346",
+    "1037.ambient.284.1351",
+    "1037.ambient.147.1352",
+    "1037.ambient.144.1347",
+    "1037.ambient.1271.1388",
+    "1037.ambient.146.1349"
+   ]
+  },
+  {
+   "roomId": "LVD_BNPC_Dungeon_02",
+   "idRule": "encounter layer name (client layer name from the legacy export)",
+   "centroid": [
+    29.225,
+    25.044,
+    34.688
+   ],
+   "bbox": [
+    [
+     5.584,
+     23.384,
+     5.814
+    ],
+    [
+     69.138,
+     31.073,
+     75.45
+    ]
+   ],
+   "placeName": null,
+   "monsterGroups": [
+    "1037.ambient.111.1350",
+    "1037.ambient.147.1352",
+    "1037.ambient.144.1347",
+    "1037.ambient.1271.1388",
+    "1037.ambient.146.1349",
+    "1037.ambient.145.1348"
+   ]
+  }
+ ],
+ "monsterGroups": [
+  {
+   "groupKey": "1037.ambient.73.76",
+   "placement": {
+    "bnpcNameId": 73,
+    "tcName": "主宰者 加爾梵斯",
+    "level": [
+     16,
+     16
+    ],
+    "count": 1,
+    "layers": [
+     "LVD_BNPC_Dungeon_boss"
+    ],
+    "points": [
+     {
+      "instanceId": 1332316,
+      "position": [
+       -48.829,
+       14.046,
+       -13.919
+      ],
+      "rotationRad": -0.8767,
+      "layer": "LVD_BNPC_Dungeon_boss",
+      "wanderRadiusRaw": 0,
+      "respawnRaw": 0
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1037.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 76,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     76
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1037.ambient.456.125",
+   "placement": {
+    "bnpcNameId": 456,
+    "tcName": "主宰者的侍從",
+    "level": [
+     16,
+     16
+    ],
+    "count": 6,
+    "layers": [
+     "LVD_BNPC_Dungeon_boss"
+    ],
+    "points": [
+     {
+      "instanceId": 1334973,
+      "position": [
+       -37.569,
+       14.687,
+       -11.829
+      ],
+      "rotationRad": 1.2595,
+      "layer": "LVD_BNPC_Dungeon_boss",
+      "wanderRadiusRaw": 0,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 1334974,
+      "position": [
+       -45.151,
+       14.053,
+       -24.674
+      ],
+      "rotationRad": 0.7035,
+      "layer": "LVD_BNPC_Dungeon_boss",
+      "wanderRadiusRaw": 0,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 2029061,
+      "position": [
+       -43.534,
+       14.053,
+       0.168
+      ],
+      "rotationRad": 0.6992,
+      "layer": "LVD_BNPC_Dungeon_boss",
+      "wanderRadiusRaw": 0,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 2029064,
+      "position": [
+       -58.61,
+       14.053,
+       2.273
+      ],
+      "rotationRad": -0.1714,
+      "layer": "LVD_BNPC_Dungeon_boss",
+      "wanderRadiusRaw": 0,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 2029065,
+      "position": [
+       -67.399,
+       13.992,
+       -16.251
+      ],
+      "rotationRad": -1.4622,
+      "layer": "LVD_BNPC_Dungeon_boss",
+      "wanderRadiusRaw": 0,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 2029067,
+      "position": [
+       -58.518,
+       14.053,
+       -26.108
+      ],
+      "rotationRad": -0.3781,
+      "layer": "LVD_BNPC_Dungeon_boss",
+      "wanderRadiusRaw": 0,
+      "respawnRaw": 0
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1037.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 125,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     125
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1037.ambient.143.1346",
+   "placement": {
+    "bnpcNameId": 143,
+    "tcName": "伊尼克家僕",
+    "level": [
+     16,
+     16
+    ],
+    "count": 8,
+    "layers": [
+     "LVD_BNPC_Dungeon_01",
+     "LVD_BNPC_Dungeon_03"
+    ],
+    "points": [
+     {
+      "instanceId": 2372233,
+      "position": [
+       40.471,
+       32.851,
+       -29.631
+      ],
+      "rotationRad": 0.831,
+      "layer": "LVD_BNPC_Dungeon_01",
+      "wanderRadiusRaw": 0,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 2372238,
+      "position": [
+       64.606,
+       35.355,
+       -41.092
+      ],
+      "rotationRad": -0.1215,
+      "layer": "LVD_BNPC_Dungeon_01",
+      "wanderRadiusRaw": 0,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 2372239,
+      "position": [
+       69.127,
+       35.355,
+       -42.003
+      ],
+      "rotationRad": -0.1277,
+      "layer": "LVD_BNPC_Dungeon_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 2373664,
+      "position": [
+       -106.499,
+       13.783,
+       16.512
+      ],
+      "rotationRad": -0.9578,
+      "layer": "LVD_BNPC_Dungeon_03",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 2373666,
+      "position": [
+       -171.832,
+       12.65,
+       -7.309
+      ],
+      "rotationRad": 1.4796,
+      "layer": "LVD_BNPC_Dungeon_03",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 4174607,
+      "position": [
+       -57.176,
+       44.297,
+       -81.0
+      ],
+      "rotationRad": -0.0,
+      "layer": "LVD_BNPC_Dungeon_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 4174608,
+      "position": [
+       -52.407,
+       44.358,
+       -81.0
+      ],
+      "rotationRad": -0.0,
+      "layer": "LVD_BNPC_Dungeon_01",
+      "wanderRadiusRaw": 0,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 4174609,
+      "position": [
+       29.04,
+       41.0,
+       -89.874
+      ],
+      "rotationRad": -1.2156,
+      "layer": "LVD_BNPC_Dungeon_01",
+      "wanderRadiusRaw": 0,
+      "respawnRaw": 120
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1037.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 1346,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     1346
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1037.ambient.284.1351",
+   "placement": {
+    "bnpcNameId": 284,
+    "tcName": "嗜食盲頭蟹",
+    "level": [
+     16,
+     16
+    ],
+    "count": 6,
+    "layers": [
+     "LVD_BNPC_Dungeon_03"
+    ],
+    "points": [
+     {
+      "instanceId": 2373715,
+      "position": [
+       -122.515,
+       15.976,
+       67.399
+      ],
+      "rotationRad": -1.4673,
+      "layer": "LVD_BNPC_Dungeon_03",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 2380939,
+      "position": [
+       -116.838,
+       15.946,
+       65.843
+      ],
+      "rotationRad": 0.1534,
+      "layer": "LVD_BNPC_Dungeon_03",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 4174715,
+      "position": [
+       -43.778,
+       18.631,
+       91.936
+      ],
+      "rotationRad": -1.333,
+      "layer": "LVD_BNPC_Dungeon_03",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 4174716,
+      "position": [
+       -49.5,
+       18.299,
+       93.392
+      ],
+      "rotationRad": 1.3583,
+      "layer": "LVD_BNPC_Dungeon_03",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 4174717,
+      "position": [
+       -34.968,
+       22.459,
+       44.254
+      ],
+      "rotationRad": -0.0,
+      "layer": "LVD_BNPC_Dungeon_03",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 4217134,
+      "position": [
+       -36.365,
+       22.427,
+       47.504
+      ],
+      "rotationRad": -0.0,
+      "layer": "LVD_BNPC_Dungeon_03",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1037.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 1351,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     1351
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1037.ambient.111.127",
+   "placement": {
+    "bnpcNameId": 111,
+    "tcName": "墓園靈蛛蠍",
+    "level": [
+     16,
+     16
+    ],
+    "count": 3,
+    "layers": [
+     "LVD_BNPC_Dungeon_boss"
+    ],
+    "points": [
+     {
+      "instanceId": 1334975,
+      "position": [
+       -39.75,
+       14.023,
+       -17.899
+      ],
+      "rotationRad": -1.1864,
+      "layer": "LVD_BNPC_Dungeon_boss",
+      "wanderRadiusRaw": 0,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 1334976,
+      "position": [
+       -51.377,
+       14.298,
+       -25.04
+      ],
+      "rotationRad": 0.2628,
+      "layer": "LVD_BNPC_Dungeon_boss",
+      "wanderRadiusRaw": 0,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 2029118,
+      "position": [
+       -39.963,
+       14.023,
+       -5.142
+      ],
+      "rotationRad": -1.0216,
+      "layer": "LVD_BNPC_Dungeon_boss",
+      "wanderRadiusRaw": 0,
+      "respawnRaw": 0
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1037.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 127,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     127,
+     1350
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1037.ambient.111.1350",
+   "placement": {
+    "bnpcNameId": 111,
+    "tcName": "墓園靈蛛蠍",
+    "level": [
+     16,
+     16
+    ],
+    "count": 6,
+    "layers": [
+     "LVD_BNPC_Dungeon_02"
+    ],
+    "points": [
+     {
+      "instanceId": 2372998,
+      "position": [
+       12.929,
+       23.384,
+       75.45
+      ],
+      "rotationRad": 1.2426,
+      "layer": "LVD_BNPC_Dungeon_02",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 2372999,
+      "position": [
+       14.971,
+       23.453,
+       68.174
+      ],
+      "rotationRad": 0.2361,
+      "layer": "LVD_BNPC_Dungeon_02",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 2373653,
+      "position": [
+       67.365,
+       23.707,
+       9.16
+      ],
+      "rotationRad": -0.4112,
+      "layer": "LVD_BNPC_Dungeon_02",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 2380906,
+      "position": [
+       21.16,
+       23.392,
+       74.74
+      ],
+      "rotationRad": -1.3975,
+      "layer": "LVD_BNPC_Dungeon_02",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 2380915,
+      "position": [
+       8.138,
+       29.253,
+       14.0
+      ],
+      "rotationRad": -1.4441,
+      "layer": "LVD_BNPC_Dungeon_02",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 4217129,
+      "position": [
+       5.584,
+       31.073,
+       10.059
+      ],
+      "rotationRad": 0.9927,
+      "layer": "LVD_BNPC_Dungeon_02",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1037.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 1350,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     127,
+     1350
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1037.ambient.147.1352",
+   "placement": {
+    "bnpcNameId": 147,
+    "tcName": "墓火",
+    "level": [
+     16,
+     16
+    ],
+    "count": 5,
+    "layers": [
+     "LVD_BNPC_Dungeon_01",
+     "LVD_BNPC_Dungeon_02",
+     "LVD_BNPC_Dungeon_03"
+    ],
+    "points": [
+     {
+      "instanceId": 2372249,
+      "position": [
+       81.678,
+       40.937,
+       -87.883
+      ],
+      "rotationRad": -0.0,
+      "layer": "LVD_BNPC_Dungeon_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 2373676,
+      "position": [
+       -146.99,
+       15.915,
+       107.927
+      ],
+      "rotationRad": -0.0,
+      "layer": "LVD_BNPC_Dungeon_03",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 2373677,
+      "position": [
+       -150.958,
+       15.976,
+       99.321
+      ],
+      "rotationRad": -0.0,
+      "layer": "LVD_BNPC_Dungeon_03",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 4174646,
+      "position": [
+       69.138,
+       23.728,
+       5.814
+      ],
+      "rotationRad": -0.0,
+      "layer": "LVD_BNPC_Dungeon_02",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 4217126,
+      "position": [
+       96.232,
+       40.815,
+       -92.025
+      ],
+      "rotationRad": -0.0,
+      "layer": "LVD_BNPC_Dungeon_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1037.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 1352,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     1352
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1037.ambient.110.126",
+   "placement": {
+    "bnpcNameId": 110,
+    "tcName": "屍鬼士兵",
+    "level": [
+     16,
+     16
+    ],
+    "count": 6,
+    "layers": [
+     "LVD_BNPC_Dungeon_boss"
+    ],
+    "points": [
+     {
+      "instanceId": 1334967,
+      "position": [
+       -52.978,
+       14.391,
+       -24.629
+      ],
+      "rotationRad": -0.111,
+      "layer": "LVD_BNPC_Dungeon_boss",
+      "wanderRadiusRaw": 0,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 1334968,
+      "position": [
+       -50.478,
+       14.391,
+       -23.966
+      ],
+      "rotationRad": -0.7303,
+      "layer": "LVD_BNPC_Dungeon_boss",
+      "wanderRadiusRaw": 0,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 1334969,
+      "position": [
+       -41.627,
+       14.048,
+       -18.482
+      ],
+      "rotationRad": -1.3588,
+      "layer": "LVD_BNPC_Dungeon_boss",
+      "wanderRadiusRaw": 0,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 1334970,
+      "position": [
+       -40.027,
+       14.391,
+       -16.063
+      ],
+      "rotationRad": -1.1358,
+      "layer": "LVD_BNPC_Dungeon_boss",
+      "wanderRadiusRaw": 0,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 1334971,
+      "position": [
+       -40.237,
+       14.391,
+       -6.985
+      ],
+      "rotationRad": -1.1188,
+      "layer": "LVD_BNPC_Dungeon_boss",
+      "wanderRadiusRaw": 0,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 1334972,
+      "position": [
+       -41.978,
+       14.389,
+       -5.234
+      ],
+      "rotationRad": -0.8028,
+      "layer": "LVD_BNPC_Dungeon_boss",
+      "wanderRadiusRaw": 0,
+      "respawnRaw": 0
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1037.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 126,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     126
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1037.ambient.109.1345",
+   "placement": {
+    "bnpcNameId": 109,
+    "tcName": "掘墓小妖",
+    "level": [
+     16,
+     16
+    ],
+    "count": 9,
+    "layers": [
+     "LVD_BNPC_Dungeon_boss"
+    ],
+    "points": [
+     {
+      "instanceId": 1334953,
+      "position": [
+       -5.509,
+       29.614,
+       -18.575
+      ],
+      "rotationRad": 1.5708,
+      "layer": "LVD_BNPC_Dungeon_boss",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 1334954,
+      "position": [
+       -5.502,
+       29.72,
+       -14.65
+      ],
+      "rotationRad": 1.5708,
+      "layer": "LVD_BNPC_Dungeon_boss",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 1334956,
+      "position": [
+       -20.111,
+       23.655,
+       21.363
+      ],
+      "rotationRad": 0.6778,
+      "layer": "LVD_BNPC_Dungeon_boss",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 1334957,
+      "position": [
+       -23.262,
+       23.701,
+       23.573
+      ],
+      "rotationRad": 0.6778,
+      "layer": "LVD_BNPC_Dungeon_boss",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 1334959,
+      "position": [
+       -21.286,
+       23.606,
+       22.873
+      ],
+      "rotationRad": 0.6778,
+      "layer": "LVD_BNPC_Dungeon_boss",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 1334961,
+      "position": [
+       -92.004,
+       13.657,
+       12.244
+      ],
+      "rotationRad": -1.284,
+      "layer": "LVD_BNPC_Dungeon_boss",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 1334962,
+      "position": [
+       -94.883,
+       13.84,
+       6.681
+      ],
+      "rotationRad": -0.5502,
+      "layer": "LVD_BNPC_Dungeon_boss",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 1334963,
+      "position": [
+       -92.224,
+       13.657,
+       15.159
+      ],
+      "rotationRad": -1.5074,
+      "layer": "LVD_BNPC_Dungeon_boss",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 1334965,
+      "position": [
+       -97.796,
+       13.657,
+       4.496
+      ],
+      "rotationRad": -0.546,
+      "layer": "LVD_BNPC_Dungeon_boss",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 0
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1037.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 1345,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     1345
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1037.ambient.144.1347",
+   "placement": {
+    "bnpcNameId": 144,
+    "tcName": "梅那家惡棍",
+    "level": [
+     16,
+     16
+    ],
+    "count": 6,
+    "layers": [
+     "LVD_BNPC_Dungeon_02",
+     "LVD_BNPC_Dungeon_03"
+    ],
+    "points": [
+     {
+      "instanceId": 2373649,
+      "position": [
+       33.139,
+       23.573,
+       39.973
+      ],
+      "rotationRad": -0.5798,
+      "layer": "LVD_BNPC_Dungeon_02",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 2373663,
+      "position": [
+       -110.948,
+       13.779,
+       15.976
+      ],
+      "rotationRad": 0.6416,
+      "layer": "LVD_BNPC_Dungeon_03",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 2373667,
+      "position": [
+       -174.395,
+       12.528,
+       -3.098
+      ],
+      "rotationRad": 1.4796,
+      "layer": "LVD_BNPC_Dungeon_03",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 2380947,
+      "position": [
+       -174.701,
+       12.65,
+       -7.889
+      ],
+      "rotationRad": 1.4797,
+      "layer": "LVD_BNPC_Dungeon_03",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 4217142,
+      "position": [
+       -126.203,
+       15.986,
+       93.397
+      ],
+      "rotationRad": 0.3574,
+      "layer": "LVD_BNPC_Dungeon_03",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 4217144,
+      "position": [
+       -125.389,
+       16.066,
+       89.87
+      ],
+      "rotationRad": 0.5765,
+      "layer": "LVD_BNPC_Dungeon_03",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1037.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 1347,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     1347
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1037.ambient.1271.1388",
+   "placement": {
+    "bnpcNameId": 1271,
+    "tcName": "梅那家看守",
+    "level": [
+     16,
+     16
+    ],
+    "count": 5,
+    "layers": [
+     "LVD_BNPC_Dungeon_02",
+     "LVD_BNPC_Dungeon_03"
+    ],
+    "points": [
+     {
+      "instanceId": 2373665,
+      "position": [
+       -171.588,
+       12.65,
+       -4.41
+      ],
+      "rotationRad": 1.4796,
+      "layer": "LVD_BNPC_Dungeon_03",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 4174678,
+      "position": [
+       -19.364,
+       18.479,
+       83.848
+      ],
+      "rotationRad": -0.1196,
+      "layer": "LVD_BNPC_Dungeon_03",
+      "wanderRadiusRaw": 0,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 4174720,
+      "position": [
+       -107.622,
+       13.779,
+       21.225
+      ],
+      "rotationRad": -0.157,
+      "layer": "LVD_BNPC_Dungeon_03",
+      "wanderRadiusRaw": 0,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 4217128,
+      "position": [
+       16.735,
+       28.361,
+       19.855
+      ],
+      "rotationRad": -1.0005,
+      "layer": "LVD_BNPC_Dungeon_02",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 4217143,
+      "position": [
+       -128.609,
+       15.956,
+       88.97
+      ],
+      "rotationRad": 1.0944,
+      "layer": "LVD_BNPC_Dungeon_03",
+      "wanderRadiusRaw": 0,
+      "respawnRaw": 120
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1037.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 1388,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     1388
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1037.ambient.146.1349",
+   "placement": {
+    "bnpcNameId": 146,
+    "tcName": "肉蠅群",
+    "level": [
+     16,
+     16
+    ],
+    "count": 6,
+    "layers": [
+     "LVD_BNPC_Dungeon_01",
+     "LVD_BNPC_Dungeon_02",
+     "LVD_BNPC_Dungeon_03"
+    ],
+    "points": [
+     {
+      "instanceId": 2373657,
+      "position": [
+       31.415,
+       23.535,
+       34.148
+      ],
+      "rotationRad": -0.0003,
+      "layer": "LVD_BNPC_Dungeon_02",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 2380805,
+      "position": [
+       16.45,
+       41.094,
+       -86.946
+      ],
+      "rotationRad": -0.0003,
+      "layer": "LVD_BNPC_Dungeon_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 2380810,
+      "position": [
+       -17.784,
+       41.351,
+       -71.202
+      ],
+      "rotationRad": -0.0005,
+      "layer": "LVD_BNPC_Dungeon_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 4217124,
+      "position": [
+       -14.097,
+       41.317,
+       -69.615
+      ],
+      "rotationRad": -0.0005,
+      "layer": "LVD_BNPC_Dungeon_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 4217140,
+      "position": [
+       -23.116,
+       18.237,
+       89.045
+      ],
+      "rotationRad": -0.0003,
+      "layer": "LVD_BNPC_Dungeon_03",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 4217141,
+      "position": [
+       -21.102,
+       18.476,
+       84.031
+      ],
+      "rotationRad": -0.0003,
+      "layer": "LVD_BNPC_Dungeon_03",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1037.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 1349,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     1349
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1037.ambient.145.1348",
+   "placement": {
+    "bnpcNameId": 145,
+    "tcName": "腐甲蟲",
+    "level": [
+     16,
+     16
+    ],
+    "count": 5,
+    "layers": [
+     "LVD_BNPC_Dungeon_01",
+     "LVD_BNPC_Dungeon_02"
+    ],
+    "points": [
+     {
+      "instanceId": 2372328,
+      "position": [
+       12.68,
+       41.093,
+       -88.731
+      ],
+      "rotationRad": -0.6664,
+      "layer": "LVD_BNPC_Dungeon_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 2372348,
+      "position": [
+       59.586,
+       40.116,
+       -81.407
+      ],
+      "rotationRad": -1.0288,
+      "layer": "LVD_BNPC_Dungeon_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 4217125,
+      "position": [
+       56.483,
+       40.031,
+       -76.111
+      ],
+      "rotationRad": 0.268,
+      "layer": "LVD_BNPC_Dungeon_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 4217130,
+      "position": [
+       34.268,
+       23.55,
+       30.522
+      ],
+      "rotationRad": -1.0288,
+      "layer": "LVD_BNPC_Dungeon_02",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 4217131,
+      "position": [
+       35.855,
+       23.514,
+       34.362
+      ],
+      "rotationRad": -0.8584,
+      "layer": "LVD_BNPC_Dungeon_02",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1037.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 1348,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     1348
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1037.ambient.455.567",
+   "placement": {
+    "bnpcNameId": 455,
+    "tcName": "虛無魂魔",
+    "level": [
+     16,
+     16
+    ],
+    "count": 3,
+    "layers": [
+     "LVD_BNPC_Dungeon_boss"
+    ],
+    "points": [
+     {
+      "instanceId": 3859972,
+      "position": [
+       -6.003,
+       30.123,
+       -16.576
+      ],
+      "rotationRad": 1.5708,
+      "layer": "LVD_BNPC_Dungeon_boss",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3859980,
+      "position": [
+       -21.867,
+       24.093,
+       22.095
+      ],
+      "rotationRad": 0.7406,
+      "layer": "LVD_BNPC_Dungeon_boss",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3859984,
+      "position": [
+       -91.436,
+       13.84,
+       8.473
+      ],
+      "rotationRad": -1.0537,
+      "layer": "LVD_BNPC_Dungeon_boss",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1037.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 567,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     567
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1037.ambient.79.82",
+   "placement": {
+    "bnpcNameId": 79,
+    "tcName": "衛月祭司",
+    "level": [
+     16,
+     16
+    ],
+    "count": 1,
+    "layers": [
+     "LVD_BNPC_Dungeon_boss"
+    ],
+    "points": [
+     {
+      "instanceId": 1334952,
+      "position": [
+       -7.88,
+       30.829,
+       -16.247
+      ],
+      "rotationRad": -1.5606,
+      "layer": "LVD_BNPC_Dungeon_boss",
+      "wanderRadiusRaw": 0,
+      "respawnRaw": 0
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1037.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 82,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     82,
+     83
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1037.ambient.79.83",
+   "placement": {
+    "bnpcNameId": 79,
+    "tcName": "衛月祭司",
+    "level": [
+     16,
+     16
+    ],
+    "count": 1,
+    "layers": [
+     "LVD_BNPC_Dungeon_boss"
+    ],
+    "points": [
+     {
+      "instanceId": 1334955,
+      "position": [
+       -23.166,
+       24.713,
+       20.989
+      ],
+      "rotationRad": -0.4946,
+      "layer": "LVD_BNPC_Dungeon_boss",
+      "wanderRadiusRaw": 0,
+      "respawnRaw": 0
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1037.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 83,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     82,
+     83
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1037.ambient.119.137",
+   "placement": {
+    "bnpcNameId": 119,
+    "tcName": "遺恨者 奧克塔韋爾",
+    "level": [
+     16,
+     16
+    ],
+    "count": 1,
+    "layers": [
+     "LVD_BNPC_Dungeon_boss"
+    ],
+    "points": [
+     {
+      "instanceId": 1334960,
+      "position": [
+       -95.202,
+       14.907,
+       3.901
+      ],
+      "rotationRad": 0.5766,
+      "layer": "LVD_BNPC_Dungeon_boss",
+      "wanderRadiusRaw": 0,
+      "respawnRaw": 0
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1037.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 137,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     137
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  }
+ ],
+ "observedOnlyNames": [
+  {
+   "bnpcNameId": 541,
+   "tcName": "木人",
+   "bnpcBase": 11744,
+   "rows": 1,
+   "centroid": [
+    -54.609,
+    44.841,
+    -69.185
+   ],
+   "bbox": [
+    [
+     -54.609,
+     44.841,
+     -69.185
+    ],
+    [
+     -54.609,
+     44.841,
+     -69.185
+    ]
+   ],
+   "samples": [
+    [
+     -54.61,
+     44.84,
+     -69.18
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
+  }
+ ],
+ "excludedByBuilder": [
+  {
+   "reason": "training_dummy_by_name",
+   "pairs": [
+    {
+     "bnpcBase": 11744,
+     "bnpcNameId": 541,
+     "tcName": "木人",
+     "rows": 1
+    }
+   ]
+  }
+ ],
+ "bosses": [
+  {
+   "role": "mid",
+   "bnpcNameId": 455,
+   "tcName": "虛無魂魔",
+   "placementGroups": [
+    "1037.ambient.455.567"
+   ],
+   "placementBaseCandidates": [
+    567
+   ],
+   "observedBases": {
+    "567": 18
+   },
+   "bossMod": {
+    "bossModNamespaces": [
+     "BossMod.RealmReborn.Dungeon.D02TamTara.D021VoidSoulcounter"
+    ],
+    "actors": {
+     "Boss": {
+      "base": 567,
+      "comment": "R1.0"
+     }
+    },
+    "mechanics": [
+     {
+      "mechanic": "AutoAttack",
+      "caster": "Boss",
+      "casterBaseCandidate": 567,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "player",
+      "bossModComment": "Boss->player, no cast",
+      "tcAction": {
+       "actionId": 870,
+       "tcRow": true,
+       "tcName": "攻擊",
+       "castSec": 0.0,
+       "recastSec": 0.0,
+       "effectRange": 0,
+       "castType": 1,
+       "omen": 0,
+       "actionCategory": 1,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D02TamTara/D021VoidSoulcounter.cs#L10",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "mechanic": "Enthunder",
+      "caster": "Boss",
+      "casterBaseCandidate": 567,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "self",
+      "bossModComment": "Boss->self, 1.5s cast, single target",
+      "tcAction": {
+       "actionId": 430,
+       "tcRow": true,
+       "tcName": "賦雷",
+       "castSec": 1.5,
+       "recastSec": 30.0,
+       "effectRange": 0,
+       "castType": 1,
+       "omen": 0,
+       "actionCategory": 2,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D02TamTara/D021VoidSoulcounter.cs#L11",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "mechanic": "DarkOrbs",
+      "caster": "Boss",
+      "casterBaseCandidate": 567,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "player",
+      "bossModComment": "Boss->player, no cast, single target",
+      "tcAction": {
+       "actionId": 911,
+       "tcRow": true,
+       "tcName": "暗天球",
+       "castSec": 0.0,
+       "recastSec": 6.0,
+       "effectRange": 0,
+       "castType": 1,
+       "omen": 0,
+       "actionCategory": 2,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D02TamTara/D021VoidSoulcounter.cs#L12",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "mechanic": "Condemnation",
+      "caster": "Boss",
+      "casterBaseCandidate": 567,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "self",
+      "bossModComment": "Boss->self, 2.5s cast, range 6+R (7) 90-degree cone aoe",
+      "tcAction": {
+       "actionId": 912,
+       "tcRow": true,
+       "tcName": "定罪",
+       "castSec": 2.5,
+       "recastSec": 6.0,
+       "effectRange": 6,
+       "castType": 3,
+       "omen": 4,
+       "actionCategory": 3,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D02TamTara/D021VoidSoulcounter.cs#L13",
+      "tier": "community_observation_not_official"
+     }
+    ],
+    "components": [
+     {
+      "component": "Condemnation",
+      "base": ": Components.StandardAOEs(module, AID.Condemnation, new AOEShapeCone(7, 45.Degrees()))",
+      "shape": null,
+      "line": 16,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D02TamTara/D021VoidSoulcounter.cs#L16",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "component": null,
+      "base": null,
+      "shape": "new AOEShapeCone(7, 45.Degrees())",
+      "line": 16,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D02TamTara/D021VoidSoulcounter.cs#L16",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "component": null,
+      "base": null,
+      "shape": "new ArenaBoundsCircle(20)",
+      "line": 28,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D02TamTara/D021VoidSoulcounter.cs#L28",
+      "tier": "community_observation_not_official"
+     }
+    ],
+    "stateBuilderCalls": [
+     "ActivateOnEnter<Condemnation>",
+     "TrivialPhase"
+    ],
+    "nameIds": 455
+   },
+   "adaptedScript": {
+    "label": "改編 (adapted)",
+    "status": "proposal only, not a recreation of the original encounter script",
+    "inputs": [
+     "TC Action rows (name, cast, recast, range, omen)",
+     "BossMod action-to-caster links and component names (community, Global)",
+     "no source for: phase thresholds, order, timers, enrage, target selection weights (implementation_choice)"
+    ],
+    "entries": [
+     {
+      "action": 430,
+      "tcName": "賦雷",
+      "caster": "Boss",
+      "castSec": 1.5,
+      "intervalSecInput": 30.0,
+      "intervalBasis": "TC Action.Recast100ms, INFERRED as the cooldown of the action; null = no recast value (use a phase or add trigger chosen by the script author)",
+      "firstUse": "implementation_choice: after the first 8 s of combat",
+      "omen": 0,
+      "effectRange": 0,
+      "castType": 1,
+      "target": "self"
+     },
+     {
+      "action": 911,
+      "tcName": "暗天球",
+      "caster": "Boss",
+      "castSec": 0.0,
+      "intervalSecInput": 6.0,
+      "intervalBasis": "TC Action.Recast100ms, INFERRED as the cooldown of the action; null = no recast value (use a phase or add trigger chosen by the script author)",
+      "firstUse": "implementation_choice: after the first 8 s of combat",
+      "omen": 0,
+      "effectRange": 0,
+      "castType": 1,
+      "target": "player"
+     },
+     {
+      "action": 912,
+      "tcName": "定罪",
+      "caster": "Boss",
+      "castSec": 2.5,
+      "intervalSecInput": 6.0,
+      "intervalBasis": "TC Action.Recast100ms, INFERRED as the cooldown of the action; null = no recast value (use a phase or add trigger chosen by the script author)",
+      "firstUse": "implementation_choice: after the first 8 s of combat",
+      "omen": 4,
+      "effectRange": 6,
+      "castType": 3,
+      "target": "self"
+     }
+    ],
+    "rules": [
+     "entries fire in listed order when off cooldown; ties broken by listed order (implementation_choice)",
+     "auto-attack from the TC Action row 870/872/6499 of the BossMod links at the boss weapon delay (delay not in any source: implementation_choice 3.0 s)",
+     "adds spawn at the BossMod add base ids at the boss position at 70 percent and 40 percent HP (implementation_choice, no source)"
+    ]
+   }
+  },
+  {
+   "role": "final",
+   "bnpcNameId": 73,
+   "tcName": "主宰者 加爾梵斯",
+   "placementGroups": [
+    "1037.ambient.73.76"
+   ],
+   "placementBaseCandidates": [
+    76
+   ],
+   "observedBases": {
+    "76": 18
+   },
+   "bossMod": {
+    "bossModNamespaces": [
+     "BossMod.RealmReborn.Dungeon.D02TamTara.D022GalvanthTheDominator"
+    ],
+    "actors": {
+     "Boss": {
+      "base": 76,
+      "comment": "R1.95,"
+     },
+     "InconspicuousImp": {
+      "base": 125,
+      "comment": "R0.45"
+     },
+     "SkeletonSoldier": {
+      "base": 126,
+      "comment": "R0.75"
+     },
+     "DeepcroftMiteling": {
+      "base": 127,
+      "comment": "R1.8"
+     }
+    },
+    "mechanics": [
+     {
+      "mechanic": "AutoAttack",
+      "caster": "Boss",
+      "casterBaseCandidate": 76,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "player",
+      "bossModComment": "Boss->player, no cast",
+      "tcAction": {
+       "actionId": 870,
+       "tcRow": true,
+       "tcName": "攻擊",
+       "castSec": 0.0,
+       "recastSec": 0.0,
+       "effectRange": 0,
+       "castType": 1,
+       "omen": 0,
+       "actionCategory": 1,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D02TamTara/D022GalvanthTheDominator.cs#L13",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "mechanic": "Water",
+      "caster": "Boss",
+      "casterBaseCandidate": 76,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "player",
+      "bossModComment": "Boss->player, 1.0s cast, single target",
+      "tcAction": {
+       "actionId": 971,
+       "tcRow": true,
+       "tcName": "水花",
+       "castSec": 1.0,
+       "recastSec": 3.0,
+       "effectRange": 0,
+       "castType": 1,
+       "omen": 0,
+       "actionCategory": 2,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D02TamTara/D022GalvanthTheDominator.cs#L15",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "mechanic": "DrainTouch",
+      "caster": "Boss",
+      "casterBaseCandidate": 76,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "player",
+      "bossModComment": "Boss->player, no cast, single target",
+      "tcAction": {
+       "actionId": 988,
+       "tcRow": true,
+       "tcName": "吸血之觸",
+       "castSec": 0.0,
+       "recastSec": 25.0,
+       "effectRange": 0,
+       "castType": 1,
+       "omen": 0,
+       "actionCategory": 3,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D02TamTara/D022GalvanthTheDominator.cs#L16",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "mechanic": "MindBlast",
+      "caster": "Boss",
+      "casterBaseCandidate": 76,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "self",
+      "bossModComment": "Boss->self, 5.0s cast, range 8+R (9.95) circle",
+      "tcAction": {
+       "actionId": 987,
+       "tcRow": true,
+       "tcName": "精神衝擊",
+       "castSec": 5.0,
+       "recastSec": 60.0,
+       "effectRange": 8,
+       "castType": 5,
+       "omen": 1,
+       "actionCategory": 3,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D02TamTara/D022GalvanthTheDominator.cs#L17",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "mechanic": "HellSlash",
+      "caster": "SkeletonSoldier",
+      "casterBaseCandidate": 126,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "player",
+      "bossModComment": "SkeletonSoldier->player, no cast, single target",
+      "tcAction": {
+       "actionId": 341,
+       "tcRow": true,
+       "tcName": "地獄揮",
+       "castSec": 0.0,
+       "recastSec": 6.0,
+       "effectRange": 0,
+       "castType": 1,
+       "omen": 0,
+       "actionCategory": 3,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D02TamTara/D022GalvanthTheDominator.cs#L18",
+      "tier": "community_observation_not_official"
+     }
+    ],
+    "components": [
+     {
+      "component": "MindBlast",
+      "base": ": Components.StandardAOEs(module, AID.MindBlast, 9.95f)",
+      "shape": null,
+      "line": 21,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D02TamTara/D022GalvanthTheDominator.cs#L21",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "component": "GalvanthAdds",
+      "base": ": Components.AddsMulti(module, [OID.InconspicuousImp, OID.SkeletonSoldier, OID.DeepcroftMiteling], 1)",
+      "shape": null,
+      "line": 22,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D02TamTara/D022GalvanthTheDominator.cs#L22",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "component": null,
+      "base": null,
+      "shape": "new ArenaBoundsCircle(18)",
+      "line": 35,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D02TamTara/D022GalvanthTheDominator.cs#L35",
+      "tier": "community_observation_not_official"
+     }
+    ],
+    "stateBuilderCalls": [
+     "ActivateOnEnter<GalvanthAdds>",
+     "ActivateOnEnter<MindBlast>",
+     "TrivialPhase"
+    ],
+    "nameIds": 73
+   },
+   "adaptedScript": {
+    "label": "改編 (adapted)",
+    "status": "proposal only, not a recreation of the original encounter script",
+    "inputs": [
+     "TC Action rows (name, cast, recast, range, omen)",
+     "BossMod action-to-caster links and component names (community, Global)",
+     "no source for: phase thresholds, order, timers, enrage, target selection weights (implementation_choice)"
+    ],
+    "entries": [
+     {
+      "action": 971,
+      "tcName": "水花",
+      "caster": "Boss",
+      "castSec": 1.0,
+      "intervalSecInput": 3.0,
+      "intervalBasis": "TC Action.Recast100ms, INFERRED as the cooldown of the action; null = no recast value (use a phase or add trigger chosen by the script author)",
+      "firstUse": "implementation_choice: after the first 8 s of combat",
+      "omen": 0,
+      "effectRange": 0,
+      "castType": 1,
+      "target": "player"
+     },
+     {
+      "action": 988,
+      "tcName": "吸血之觸",
+      "caster": "Boss",
+      "castSec": 0.0,
+      "intervalSecInput": 25.0,
+      "intervalBasis": "TC Action.Recast100ms, INFERRED as the cooldown of the action; null = no recast value (use a phase or add trigger chosen by the script author)",
+      "firstUse": "implementation_choice: after the first 8 s of combat",
+      "omen": 0,
+      "effectRange": 0,
+      "castType": 1,
+      "target": "player"
+     },
+     {
+      "action": 987,
+      "tcName": "精神衝擊",
+      "caster": "Boss",
+      "castSec": 5.0,
+      "intervalSecInput": 60.0,
+      "intervalBasis": "TC Action.Recast100ms, INFERRED as the cooldown of the action; null = no recast value (use a phase or add trigger chosen by the script author)",
+      "firstUse": "implementation_choice: after the first 8 s of combat",
+      "omen": 1,
+      "effectRange": 8,
+      "castType": 5,
+      "target": "self"
+     },
+     {
+      "action": 341,
+      "tcName": "地獄揮",
+      "caster": "SkeletonSoldier",
+      "castSec": 0.0,
+      "intervalSecInput": 6.0,
+      "intervalBasis": "TC Action.Recast100ms, INFERRED as the cooldown of the action; null = no recast value (use a phase or add trigger chosen by the script author)",
+      "firstUse": "implementation_choice: after the first 8 s of combat",
+      "omen": 0,
+      "effectRange": 0,
+      "castType": 1,
+      "target": "player"
+     }
+    ],
+    "rules": [
+     "entries fire in listed order when off cooldown; ties broken by listed order (implementation_choice)",
+     "auto-attack from the TC Action row 870/872/6499 of the BossMod links at the boss weapon delay (delay not in any source: implementation_choice 3.0 s)",
+     "adds spawn at the BossMod add base ids at the boss position at 70 percent and 40 percent HP (implementation_choice, no source)"
+    ]
+   }
+  },
+  {
+   "role": "candidate",
+   "bnpcNameId": 119,
+   "tcName": "遺恨者 奧克塔韋爾",
+   "placementGroups": [
+    "1037.ambient.119.137"
+   ],
+   "placementBaseCandidates": [
+    137
+   ],
+   "observedBases": {
+    "137": 4
+   },
+   "bossMod": null,
+   "mechanics": "none: no BossMod module and no local AI source; boss-pack candidate from layer name / pack hint only (INFERRED)"
+  },
+  {
+   "role": "candidate",
+   "bnpcNameId": 79,
+   "tcName": "衛月祭司",
+   "placementGroups": [
+    "1037.ambient.79.82",
+    "1037.ambient.79.83"
+   ],
+   "placementBaseCandidates": [
+    82,
+    83
+   ],
+   "observedBases": {
+    "82": 4,
+    "83": 4
+   },
+   "bossMod": null,
+   "mechanics": "none: no BossMod module and no local AI source; boss-pack candidate from layer name / pack hint only (INFERRED)"
+  }
+ ],
+ "gaps": [
+  "arrival PopRange, start/commence positions and wall/door EObj states are unknown-to-measure"
+ ],
+ "counts": {
+  "monsterGroups": 17,
+  "monsterPoints": 78,
+  "rooms": 4,
+  "eventObjects": 20,
+  "eventNpcs": 4,
+  "popRanges": 12,
+  "coffersInLayout": 9,
+  "coffersMatchedToObservation": 7,
+  "coffersLayoutOnly": 2,
+  "observedLootTables": 7,
+  "bosses": 4,
+  "bossMechanics": 9,
+  "observedOnlyNames": 1,
+  "legacyOnlyUnverifiedGroups": 0
+ },
+ "akuEventObjectBaseCounts": {
+  "2011343": {
+   "n": 5,
+   "tcName": "捷徑"
+  },
+  "2000700": {
+   "n": 4,
+   "tcName": "捷徑"
+  },
+  "2000054": {
+   "n": 4,
+   "tcName": null
+  },
+  "2000139": {
+   "n": 4,
+   "tcName": "退出點"
+  },
+  "2000061": {
+   "n": 4,
+   "tcName": "邪教寶珠"
+  },
+  "2000067": {
+   "n": 4,
+   "tcName": "邪教寶珠"
+  },
+  "2000060": {
+   "n": 4,
+   "tcName": "封印結界"
+  },
+  "2000063": {
+   "n": 4,
+   "tcName": "邪教寶珠"
+  },
+  "2000062": {
+   "n": 4,
+   "tcName": "邪教寶珠"
+  },
+  "2000057": {
+   "n": 4,
+   "tcName": "邪教念珠"
+  },
+  "2000182": {
+   "n": 3,
+   "tcName": null
+  },
+  "2001700": {
+   "n": 3,
+   "tcName": null
+  },
+  "2001699": {
+   "n": 3,
+   "tcName": null
+  },
+  "2001085": {
+   "n": 3,
+   "tcName": null
+  },
+  "2001741": {
+   "n": 3,
+   "tcName": null
+  },
+  "2001697": {
+   "n": 3,
+   "tcName": null
+  },
+  "2001698": {
+   "n": 3,
+   "tcName": null
+  },
+  "2001702": {
+   "n": 3,
+   "tcName": null
+  },
+  "2001701": {
+   "n": 3,
+   "tcName": null
+  },
+  "2001704": {
+   "n": 3,
+   "tcName": null
+  },
+  "2001703": {
+   "n": 3,
+   "tcName": null
+  }
+ },
+ "akuEventObjectNote": "AkuTrack EventObj rows are repeated observations (keys, firesand are item-like objects at varying positions): cross-check only, never placements",
+ "entrance": {
+  "tier": "INFERRED",
+  "marker": {
+   "kind": "IC.LGBEventRange EventRange marker",
+   "instanceId": 1958540,
+   "layer": "LVD_zone_01",
+   "position": [
+    -54.4415,
+    53.0124,
+    -163.4339
+   ],
+   "scale": [
+    5.5,
+    4,
+    1.5
+   ],
+   "enabledInLayout": false,
+   "tier": "client_layout"
+  },
+  "nearbyShortcuts": [],
+  "nearestPopRange": {
+   "instanceId": 6543393,
+   "position": [
+    -49.0457,
+    14.0463,
+    -13.2842
+   ],
+   "distance": 155.22
+  },
+  "note": "INFERRED entrance side: not measured. Use as the arrival candidate only; the client's PopRange pick (InitZone @0xc) is unknown-to-measure (M4).",
+  "distanceToExitObject": 151.7
+ }
+}

@@ -1,0 +1,115 @@
+{
+ "schemaVersion": 1,
+ "job": "MNK",
+ "projectAbilities": [],
+ "levelBindings": [
+  {
+   "abilityId": "pgl.bootshine",
+   "actionId": 53,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "pgl.true_strike",
+   "actionId": 54,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "pgl.snap_punch",
+   "actionId": 56,
+   "keys": {
+    "potency": "potency",
+    "positionalPotency": "positionalPotency.flank"
+   }
+  },
+  {
+   "abilityId": "pgl.twin_snakes",
+   "actionId": 61,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "pgl.arm_of_destroyer",
+   "actionId": 62,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "pgl.demolish",
+   "actionId": 66,
+   "keys": {
+    "potency": "potency",
+    "positionalPotency": "positionalPotency.rear"
+   }
+  },
+  {
+   "abilityId": "mnk.rockbreaker",
+   "actionId": 70,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "pgl.dragon_kick",
+   "actionId": 74,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "melee.second_wind",
+   "actionId": 7541,
+   "keys": {
+    "healPotency": "healPotency"
+   }
+  },
+  {
+   "abilityId": "mnk.four_point_fury",
+   "actionId": 16473,
+   "keys": {
+    "potency": "potency"
+   }
+  }
+ ],
+ "resources": [],
+ "traits": [],
+ "autoRotation": {
+  "model": "outline-v1",
+  "quality": "outline: generic combo/form/proc/AoE loop built from the TC kit, not reviewed against a guide; marked as outline in docs/auto-rotation-design.md 4.3. Missing mechanics are listed in the 4.2 data-gap list.",
+  "design": "docs/auto-rotation-design.md 3.9.4 (outline); engine: src/Reimagined.Combat/RoleRotation.cs PlanDamageLoop",
+  "thresholds": {
+   "dotRefreshSeconds": {
+    "value": 3,
+    "source": "implementation_choice (3 s window, as the ARC outline block)"
+   },
+   "dotTtkMinSeconds": {
+    "value": 10,
+    "source": "read RSR DyingTimeToKill 10 @ab85a41d0d"
+   },
+   "maxDotTargets": {
+    "value": 2,
+    "source": "implementation_choice (BMR healer DoT cap 2)"
+   },
+   "burstTtkMinSeconds": {
+    "value": 15,
+    "source": "project-data 3.6.3"
+   },
+   "selfHealBelowFraction": {
+    "value": 0.5,
+    "source": "implementation_choice (as the ARC outline block)"
+   }
+  },
+  "areaBreakpoints": [
+   {
+    "fromLevel": 1,
+    "targets": 3,
+    "source": "implementation_choice (3 targets, as the ARC outline block)"
+   }
+  ]
+ }
+}

@@ -1,0 +1,1165 @@
+{
+ "schemaVersion": 1,
+ "sourceClientVersion": "2026.11.05.0000.0000",
+ "job": {
+  "id": 37,
+  "abbr": "GNB",
+  "name": "絕槍戰士",
+  "nameEnglish": "Gunbreaker",
+  "role": "tank",
+  "parentId": null,
+  "parentAbbr": null,
+  "isBaseClass": false,
+  "startingLevel": 60,
+  "unlockQuestId": 68797,
+  "soulCrystalItemId": 25216,
+  "limitBreakActionIds": [
+   197,
+   198,
+   17105
+  ],
+  "replaceActionRow": 16,
+  "isLimitedJob": false
+ },
+ "provenanceLegend": {
+  "sheet": "read from a local TC sheet column (see evidence columnChecks)",
+  "parsed": "parsed from SeString-evaluated description text at the bracket's job/level",
+  "inferred": "derived by a documented rule; check rule/confidence",
+  "not-derivable-from-local-sheets": "local data does not carry this value; take it from the official guide"
+ },
+ "generatedBy": "tools/job_audit/build_skill_defs.py",
+ "draftPoolWarning": "Complete source inventory. Never use this list directly as a draft pool.",
+ "traits": [
+  {
+   "id": 257,
+   "name": "晶壤裝填",
+   "sheet": {
+    "level": 30,
+    "classJobId": 37,
+    "classJobCategory": 149,
+    "quest": null,
+    "icon": {
+     "id": 6301,
+     "path": "ui/icon/006000/006301.tex"
+    },
+    "value": 0
+   },
+   "description": "對自身附加晶壤狀態\n最多可累積到2階\n發動條件：迅連斬連擊成功時",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "迅連斬",
+      "actionIds": [
+       16145
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "grantsEffect",
+      "confidence": "high",
+      "sourceSpan": "對自身附加晶壤狀態",
+      "name": "晶壤",
+      "target": "自身",
+      "knownStatusName": true
+     },
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：迅連斬連擊成功時",
+      "text": "迅連斬連擊成功時",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "迅連斬連擊成功時"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "最多可累積到2階",
+      "residue": "最多可累積到2階",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 258,
+   "name": "殘暴彈效果提高",
+   "sheet": {
+    "level": 52,
+    "classJobId": 37,
+    "classJobCategory": 149,
+    "quest": null,
+    "icon": {
+     "id": 6302,
+     "path": "ui/icon/006000/006302.tex"
+    },
+    "value": 0
+   },
+   "description": "對自身附加能夠抵禦一定傷害的防護罩殘暴彈\n持續時間：30秒\n發動條件：殘暴彈連擊成功時",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "殘暴彈",
+      "actionIds": [
+       16139
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "duration",
+      "confidence": "medium",
+      "sourceSpan": "持續時間：30秒",
+      "seconds": 30,
+      "label": "持續時間"
+     },
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：殘暴彈連擊成功時",
+      "text": "殘暴彈連擊成功時",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "殘暴彈連擊成功時"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "對自身附加能夠抵禦一定傷害的防護罩殘暴彈",
+      "residue": "對自身附加能夠抵禦一定傷害的防護罩殘暴彈",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 259,
+   "name": "危險帶精通",
+   "sheet": {
+    "level": 80,
+    "classJobId": 37,
+    "classJobCategory": 149,
+    "quest": null,
+    "icon": {
+     "id": 6303,
+     "path": "ui/icon/006000/006303.tex"
+    },
+    "value": 0
+   },
+   "description": "危險帶變為爆破領域",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "爆破領域",
+      "actionIds": [
+       16165
+      ]
+     },
+     {
+      "name": "危險帶",
+      "actionIds": [
+       16144
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "危險帶",
+      "toName": "爆破領域",
+      "fromIds": [
+       16144
+      ],
+      "toIds": [
+       16165
+      ],
+      "sourceSpan": "危險帶變為爆破領域",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "危險帶變為爆破領域",
+      "fromName": "危險帶",
+      "toName": "爆破領域"
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": [
+    {
+     "base": {
+      "id": 16144,
+      "name": "危險帶"
+     },
+     "replacement": {
+      "id": 16165,
+      "name": "爆破領域"
+     },
+     "source": "ReplaceAction[16].1",
+     "provenance": "sheet"
+    }
+   ]
+  },
+  {
+   "id": 320,
+   "name": "防護精通",
+   "sheet": {
+    "level": 1,
+    "classJobId": 37,
+    "classJobCategory": 149,
+    "quest": null,
+    "icon": {
+     "id": 5190,
+     "path": "ui/icon/005000/005190.tex"
+    },
+    "value": -20
+   },
+   "description": "將自身所受的傷害減輕20%\n另外，隨耐力提升的最大HP值和隨力量提升的傷害量將受到防護職業專屬修正的影響",
+   "parsed": {
+    "mentionsActions": [],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "percentEffect",
+      "confidence": "medium",
+      "sourceSpan": "將自身所受的傷害減輕20%",
+      "text": "將自身所受的傷害減輕",
+      "percent": 20
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "另外，隨耐力提升的最大HP值和隨力量提升的傷害量將受到防護職業專屬修正的影響",
+      "residue": "隨耐力提升的最大HP值和隨力量提升的傷害量將受到防護職業專屬修正的影響",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 424,
+   "name": "石之心精通",
+   "sheet": {
+    "level": 82,
+    "classJobId": 37,
+    "classJobCategory": 149,
+    "quest": null,
+    "icon": {
+     "id": 6304,
+     "path": "ui/icon/006000/006304.tex"
+    },
+    "value": 0
+   },
+   "description": "石之心變為剛玉之心",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "剛玉之心",
+      "actionIds": [
+       25758
+      ]
+     },
+     {
+      "name": "石之心",
+      "actionIds": [
+       16161
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "石之心",
+      "toName": "剛玉之心",
+      "fromIds": [
+       16161
+      ],
+      "toIds": [
+       25758
+      ],
+      "sourceSpan": "石之心變為剛玉之心",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "石之心變為剛玉之心",
+      "fromName": "石之心",
+      "toName": "剛玉之心"
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": [
+    {
+     "base": {
+      "id": 16161,
+      "name": "石之心"
+     },
+     "replacement": {
+      "id": 25758,
+      "name": "剛玉之心"
+     },
+     "source": "ReplaceAction[16].3",
+     "provenance": "sheet"
+    }
+   ]
+  },
+  {
+   "id": 425,
+   "name": "極光效果提高",
+   "sheet": {
+    "level": 84,
+    "classJobId": 37,
+    "classJobCategory": 149,
+    "quest": null,
+    "icon": {
+     "id": 6305,
+     "path": "ui/icon/006000/006305.tex"
+    },
+    "value": 2
+   },
+   "description": "極光變為累積技能\n累積次數：2",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "極光",
+      "actionIds": [
+       16151
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "極光",
+      "toName": "累積技能",
+      "fromIds": [
+       16151
+      ],
+      "toIds": [],
+      "sourceSpan": "極光變為累積技能",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "極光變為累積技能",
+      "fromName": "極光",
+      "toName": "累積技能"
+     },
+     {
+      "kind": "charges",
+      "confidence": "high",
+      "sourceSpan": "累積次數：2",
+      "value": 2
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 426,
+   "name": "續劍效果提高",
+   "sheet": {
+    "level": 86,
+    "classJobId": 37,
+    "classJobCategory": 149,
+    "quest": null,
+    "icon": {
+     "id": 6306,
+     "path": "ui/icon/006000/006306.tex"
+    },
+    "value": 0
+   },
+   "description": "對自身附加超高速預備狀態\n持續時間：10秒\n發動條件：爆發擊發動時\n持續時間內，續劍變為超高速",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "爆發擊",
+      "actionIds": [
+       16162
+      ]
+     },
+     {
+      "name": "超高速",
+      "actionIds": [
+       25759
+      ]
+     },
+     {
+      "name": "續劍",
+      "actionIds": [
+       16155
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "續劍",
+      "toName": "超高速",
+      "fromIds": [
+       16155
+      ],
+      "toIds": [
+       25759
+      ],
+      "sourceSpan": "續劍變為超高速",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "grantsEffect",
+      "confidence": "high",
+      "sourceSpan": "對自身附加超高速預備狀態",
+      "name": "超高速預備",
+      "target": "自身",
+      "knownStatusName": true
+     },
+     {
+      "kind": "duration",
+      "confidence": "high",
+      "sourceSpan": "持續時間：10秒",
+      "seconds": 10,
+      "subject": "超高速預備",
+      "label": "持續時間"
+     },
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：爆發擊發動時",
+      "text": "爆發擊發動時",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "爆發擊發動時"
+       }
+      ]
+     },
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "續劍變為超高速",
+      "fromName": "續劍",
+      "toName": "超高速"
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "持續時間內，續劍變為超高速",
+      "residue": "持續時間內，",
+      "state": "partial"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 427,
+   "name": "晶壤裝填效果提高",
+   "sheet": {
+    "level": 88,
+    "classJobId": 37,
+    "classJobCategory": 149,
+    "quest": null,
+    "icon": {
+     "id": 6307,
+     "path": "ui/icon/006000/006307.tex"
+    },
+    "value": 0
+   },
+   "description": "晶壤可以累積到3階\n另外，發動血壤可獲得3階晶壤",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "血壤",
+      "actionIds": [
+       16164
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [],
+    "unparsedFragments": [
+     {
+      "line": "晶壤可以累積到3階",
+      "residue": "晶壤可以累積到3階",
+      "state": "none"
+     },
+     {
+      "line": "另外，發動血壤可獲得3階晶壤",
+      "residue": "發動血壤可獲得3階晶壤",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 507,
+   "name": "技能威力提高",
+   "sheet": {
+    "level": 84,
+    "classJobId": 37,
+    "classJobCategory": 149,
+    "quest": null,
+    "icon": {
+     "id": 6801,
+     "path": "ui/icon/006000/006801.tex"
+    },
+    "value": 0
+   },
+   "description": "部分技能的威力提高\n\n利刃斬的威力：200\n殘暴彈的威力：160\n迅連斬的威力：140",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "利刃斬",
+      "actionIds": [
+       16137
+      ]
+     },
+     {
+      "name": "殘暴彈",
+      "actionIds": [
+       16139
+      ]
+     },
+     {
+      "name": "迅連斬",
+      "actionIds": [
+       16145
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "利刃斬的威力：200",
+      "value": 200,
+      "condition": "利刃斬的",
+      "label": "利刃斬的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "殘暴彈的威力：160",
+      "value": 160,
+      "condition": "殘暴彈的",
+      "label": "殘暴彈的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "迅連斬的威力：140",
+      "value": 140,
+      "condition": "迅連斬的",
+      "label": "迅連斬的威力"
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "部分技能的威力提高",
+      "residue": "部分技能的威力提高",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 574,
+   "name": "星雲精通",
+   "sheet": {
+    "level": 92,
+    "classJobId": 37,
+    "classJobCategory": 149,
+    "quest": null,
+    "icon": {
+     "id": 6308,
+     "path": "ui/icon/006000/006308.tex"
+    },
+    "value": 0
+   },
+   "description": "星雲變為大星雲",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "大星雲",
+      "actionIds": [
+       36935
+      ]
+     },
+     {
+      "name": "星雲",
+      "actionIds": [
+       16148
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "星雲",
+      "toName": "大星雲",
+      "fromIds": [
+       16148
+      ],
+      "toIds": [
+       36935
+      ],
+      "sourceSpan": "星雲變為大星雲",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "星雲變為大星雲",
+      "fromName": "星雲",
+      "toName": "大星雲"
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": [
+    {
+     "base": {
+      "id": 16148,
+      "name": "星雲"
+     },
+     "replacement": {
+      "id": 36935,
+      "name": "大星雲"
+     },
+     "source": "ReplaceAction[16].5",
+     "provenance": "sheet"
+    }
+   ]
+  },
+  {
+   "id": 575,
+   "name": "續劍效果提高II",
+   "sheet": {
+    "level": 96,
+    "classJobId": 37,
+    "classJobCategory": 149,
+    "quest": null,
+    "icon": {
+     "id": 6309,
+     "path": "ui/icon/006000/006309.tex"
+    },
+    "value": 0
+   },
+   "description": "對自身附加命運之印預備狀態\n持續時間：10秒\n發動條件：命運之環發動時\n持續時間內，續劍變為命運之印",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "命運之環",
+      "actionIds": [
+       16163
+      ]
+     },
+     {
+      "name": "命運之印",
+      "actionIds": [
+       36936
+      ]
+     },
+     {
+      "name": "續劍",
+      "actionIds": [
+       16155
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "續劍",
+      "toName": "命運之印",
+      "fromIds": [
+       16155
+      ],
+      "toIds": [
+       36936
+      ],
+      "sourceSpan": "續劍變為命運之印",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "grantsEffect",
+      "confidence": "high",
+      "sourceSpan": "對自身附加命運之印預備狀態",
+      "name": "命運之印預備",
+      "target": "自身",
+      "knownStatusName": true
+     },
+     {
+      "kind": "duration",
+      "confidence": "high",
+      "sourceSpan": "持續時間：10秒",
+      "seconds": 10,
+      "subject": "命運之印預備",
+      "label": "持續時間"
+     },
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：命運之環發動時",
+      "text": "命運之環發動時",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "命運之環發動時"
+       }
+      ]
+     },
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "續劍變為命運之印",
+      "fromName": "續劍",
+      "toName": "命運之印"
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "持續時間內，續劍變為命運之印",
+      "residue": "持續時間內，",
+      "state": "partial"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 576,
+   "name": "血壤效果提高",
+   "sheet": {
+    "level": 100,
+    "classJobId": 37,
+    "classJobCategory": 149,
+    "quest": null,
+    "icon": {
+     "id": 6310,
+     "path": "ui/icon/006000/006310.tex"
+    },
+    "value": 0
+   },
+   "description": "對自身附加心有靈獅狀態\n持續時間：30秒\n發動條件：血壤發動時",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "血壤",
+      "actionIds": [
+       16164
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "grantsEffect",
+      "confidence": "high",
+      "sourceSpan": "對自身附加心有靈獅狀態",
+      "name": "心有靈獅",
+      "target": "自身",
+      "knownStatusName": true
+     },
+     {
+      "kind": "duration",
+      "confidence": "high",
+      "sourceSpan": "持續時間：30秒",
+      "seconds": 30,
+      "subject": "心有靈獅",
+      "label": "持續時間"
+     },
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：血壤發動時",
+      "text": "血壤發動時",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "血壤發動時"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 639,
+   "name": "鐵壁效果提高",
+   "sheet": {
+    "level": 94,
+    "classJobId": 0,
+    "classJobCategory": 113,
+    "quest": null,
+    "icon": {
+     "id": 6804,
+     "path": "ui/icon/006000/006804.tex"
+    },
+    "value": 0
+   },
+   "description": "增加「自身所受的HP恢復效果提高15%」的效果",
+   "parsed": {
+    "mentionsActions": [],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "percentEffect",
+      "confidence": "medium",
+      "sourceSpan": "增加「自身所受的HP恢復效果提高15%",
+      "text": "增加「自身所受的HP恢復效果提高",
+      "percent": 15
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "增加「自身所受的HP恢復效果提高15%」的效果",
+      "residue": "」的效果",
+      "state": "partial"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 640,
+   "name": "雪仇效果提高",
+   "sheet": {
+    "level": 98,
+    "classJobId": 0,
+    "classJobCategory": 113,
+    "quest": null,
+    "icon": {
+     "id": 6805,
+     "path": "ui/icon/006000/006805.tex"
+    },
+    "value": 0
+   },
+   "description": "雪仇的持續時間延長到15秒",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "雪仇",
+      "actionIds": [
+       7535
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [],
+    "unparsedFragments": [
+     {
+      "line": "雪仇的持續時間延長到15秒",
+      "residue": "雪仇的持續時間延長到15秒",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 666,
+   "name": "無情效果提高",
+   "sheet": {
+    "level": 54,
+    "classJobId": 37,
+    "classJobCategory": 149,
+    "quest": null,
+    "icon": {
+     "id": 6311,
+     "path": "ui/icon/006000/006311.tex"
+    },
+    "value": 0
+   },
+   "description": "對自身附加音速破預備狀態\n持續時間：30秒\n發動條件：無情發動時",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "音速破",
+      "actionIds": [
+       16153
+      ]
+     },
+     {
+      "name": "無情",
+      "actionIds": [
+       16138
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "grantsEffect",
+      "confidence": "high",
+      "sourceSpan": "對自身附加音速破預備狀態",
+      "name": "音速破預備",
+      "target": "自身",
+      "knownStatusName": true
+     },
+     {
+      "kind": "duration",
+      "confidence": "high",
+      "sourceSpan": "持續時間：30秒",
+      "seconds": 30,
+      "subject": "音速破預備",
+      "label": "持續時間"
+     },
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：無情發動時",
+      "text": "無情發動時",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "無情發動時"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 667,
+   "name": "技能威力提高II",
+   "sheet": {
+    "level": 94,
+    "classJobId": 37,
+    "classJobCategory": 149,
+    "quest": null,
+    "icon": {
+     "id": 6802,
+     "path": "ui/icon/006000/006802.tex"
+    },
+    "value": 0
+   },
+   "description": "部分技能的威力提高\n\n利刃斬的威力：300\n殘暴彈的威力：240\n迅連斬的威力：240\n爆發擊的威力：460\n烈牙的威力：500\n猛獸爪的威力：560\n凶禽爪的威力：620\n撕喉的威力：240\n裂膛的威力：280\n穿目的威力：320\n爆破領域的威力：800\n超高速的威力：200",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "爆破領域",
+      "actionIds": [
+       16165
+      ]
+     },
+     {
+      "name": "利刃斬",
+      "actionIds": [
+       16137
+      ]
+     },
+     {
+      "name": "殘暴彈",
+      "actionIds": [
+       16139
+      ]
+     },
+     {
+      "name": "迅連斬",
+      "actionIds": [
+       16145
+      ]
+     },
+     {
+      "name": "爆發擊",
+      "actionIds": [
+       16162
+      ]
+     },
+     {
+      "name": "猛獸爪",
+      "actionIds": [
+       16147
+      ]
+     },
+     {
+      "name": "凶禽爪",
+      "actionIds": [
+       16150
+      ]
+     },
+     {
+      "name": "超高速",
+      "actionIds": [
+       25759
+      ]
+     },
+     {
+      "name": "烈牙",
+      "actionIds": [
+       16146
+      ]
+     },
+     {
+      "name": "撕喉",
+      "actionIds": [
+       16156
+      ]
+     },
+     {
+      "name": "裂膛",
+      "actionIds": [
+       16157
+      ]
+     },
+     {
+      "name": "穿目",
+      "actionIds": [
+       16158
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "利刃斬的威力：300",
+      "value": 300,
+      "condition": "利刃斬的",
+      "label": "利刃斬的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "殘暴彈的威力：240",
+      "value": 240,
+      "condition": "殘暴彈的",
+      "label": "殘暴彈的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "迅連斬的威力：240",
+      "value": 240,
+      "condition": "迅連斬的",
+      "label": "迅連斬的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "爆發擊的威力：460",
+      "value": 460,
+      "condition": "爆發擊的",
+      "label": "爆發擊的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "烈牙的威力：500",
+      "value": 500,
+      "condition": "烈牙的",
+      "label": "烈牙的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "猛獸爪的威力：560",
+      "value": 560,
+      "condition": "猛獸爪的",
+      "label": "猛獸爪的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "凶禽爪的威力：620",
+      "value": 620,
+      "condition": "凶禽爪的",
+      "label": "凶禽爪的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "撕喉的威力：240",
+      "value": 240,
+      "condition": "撕喉的",
+      "label": "撕喉的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "裂膛的威力：280",
+      "value": 280,
+      "condition": "裂膛的",
+      "label": "裂膛的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "穿目的威力：320",
+      "value": 320,
+      "condition": "穿目的",
+      "label": "穿目的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "爆破領域的威力：800",
+      "value": 800,
+      "condition": "爆破領域的",
+      "label": "爆破領域的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "超高速的威力：200",
+      "value": 200,
+      "condition": "超高速的",
+      "label": "超高速的威力"
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "部分技能的威力提高",
+      "residue": "部分技能的威力提高",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  }
+ ]
+}

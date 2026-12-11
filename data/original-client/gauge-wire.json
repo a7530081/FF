@@ -1,0 +1,4084 @@
+{
+ "provenance": {
+  "source": "work/lane-gauges/gauge_wire.json",
+  "source_sha256": "3CEACE9C4FBCC2401709377C9C5BE2E4DB8C2A6E35FB9B944CB62B86495E1733",
+  "generated_by": "work/original-client-run/gauge_wire.py --build",
+  "method": "static exe analysis of the local TC 7.3 exe copy (lane-gauges); fields MEASURED-STATIC/REF/UNKNOWN per lane tag; u16 fields merged by reader width; encoding = implementation table in gauge_wire.py",
+  "evidence_level": "engineering only: not yet checked in the running client (work/lane-gauges/verify-plan.md)",
+  "refs": [
+   "aers/FFXIVClientStructs 296b9cb04ada288d4b4fc0f0376bc04695d22e3c JobGauges.cs (MIT, names only)"
+  ]
+ },
+ "opcode": 987,
+ "payload_size": 16,
+ "wire_rule": "payload[0] = ClassJob; payload[2+k] -> gauge byte 8+k",
+ "no_gauge_class": [
+  "BLU 36",
+  "DoH 8..15",
+  "DoL 16..18"
+ ],
+ "classes": [
+  {
+   "classjobs": [
+    1,
+    19
+   ],
+   "abbr": [
+    "GLA",
+    "PLD"
+   ],
+   "gauge_object_bytes": "0x10",
+   "vtable": "0x20562d0",
+   "copy_ops": [
+    {
+     "payload": 2,
+     "gauge": "0x8",
+     "size": 4
+    },
+    {
+     "payload": 6,
+     "gauge": "0xc",
+     "size": 2
+    }
+   ],
+   "payload_bytes_copied": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "copy_override": null,
+   "tick_payload_bytes": [],
+   "hud": [
+    {
+     "classjob": 1,
+     "hud_allowed": true,
+     "addon_id": "0x22a",
+     "addon_names_inferred": [
+      "JobHudPLD0"
+     ],
+     "fillers": [
+      "0xe7e870"
+     ]
+    },
+    {
+     "classjob": 19,
+     "hud_allowed": true,
+     "addon_id": "0x22e",
+     "addon_names_inferred": [
+      "JobHudPLD0"
+     ],
+     "fillers": [
+      "0xe7e870"
+     ]
+    }
+   ],
+   "client_gates": [
+    "0xe7e870[0] <- 0x8ac140: registered Status 79 鋼鐵信念",
+    "0xe7e870[1] <- 0x8ac1c0: Action 3542 盾陣 (Lv35, UnlockLink 66592)",
+    "0xe7e870[4] <- 0x8ac160: Action 28 鋼鐵信念 (Lv10, UnlockLink 0)"
+   ],
+   "registered_traits": [],
+   "registered_statuses": [
+    "Status 79 鋼鐵信念",
+    "Status 1368 安魂祈禱",
+    "Status 2673 神聖魔法效果提高"
+   ],
+   "registered_actions": [
+    "Action 28 鋼鐵信念 (Lv10, UnlockLink 0)",
+    "Action 3542 盾陣 (Lv35, UnlockLink 66592)",
+    "Action 25748 信念之劍 (Lv90, UnlockLink 0)"
+   ],
+   "fields": [
+    {
+     "payload_off": 2,
+     "gauge_off": 8,
+     "size": 1,
+     "name": "OathGauge",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "PaladinGauge.OathGauge (byte)"
+     ],
+     "readers": [
+      "filler 0xe7e870[2] = u8[g+0x8]"
+     ],
+     "cost": [
+      "cost check primary:41 (0x89c0ca): Oath Gauge >= cost else 0x23c [MEASURED flow-followed]"
+     ]
+    },
+    {
+     "payload_off": 3,
+     "gauge_off": 9,
+     "size": 1,
+     "name": null,
+     "tag": "UNKNOWN",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [],
+     "readers": [],
+     "cost": []
+    },
+    {
+     "payload_off": 4,
+     "gauge_off": 10,
+     "size": 2,
+     "name": "ConfiteorComboTimer",
+     "tag": "REF",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "PaladinGauge.ConfiteorComboTimer (ushort)"
+     ],
+     "readers": [],
+     "cost": []
+    },
+    {
+     "payload_off": 6,
+     "gauge_off": 12,
+     "size": 1,
+     "name": "ConfiteorComboStep",
+     "tag": "REF",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "PaladinGauge.ConfiteorComboStep (byte)"
+     ],
+     "readers": [],
+     "cost": []
+    },
+    {
+     "payload_off": 7,
+     "gauge_off": 13,
+     "size": 1,
+     "name": null,
+     "tag": "UNKNOWN",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [],
+     "readers": [],
+     "cost": []
+    }
+   ],
+   "encoding": {
+    "gauge": "GLA/PLD oath gauge (JobHudPLD0)",
+    "gaps": [
+     "payload 4 u16 ConfiteorComboTimer (REF) and 6 ConfiteorComboStep (REF; vf[6] 0x8ac270 highlights 25748..25750): no rules source, sent 0",
+     "stance gem = Status 79 on the player (status path), not this packet"
+    ],
+    "fields": [
+     {
+      "name": "OathGauge",
+      "payload_off": 2,
+      "size": 1,
+      "fmt": "<B",
+      "range": [
+       0,
+       100
+      ],
+      "kind": "value",
+      "tag": "MEASURED-STATIC",
+      "rules_source": "resources.oath"
+     }
+    ]
+   }
+  },
+  {
+   "classjobs": [
+    2,
+    20
+   ],
+   "abbr": [
+    "PGL",
+    "MNK"
+   ],
+   "gauge_object_bytes": "0x10",
+   "vtable": "0x2056340",
+   "copy_ops": [
+    {
+     "payload": 2,
+     "gauge": "0x8",
+     "size": 8
+    }
+   ],
+   "payload_bytes_copied": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "copy_override": null,
+   "tick_payload_bytes": [
+    8
+   ],
+   "hud": [
+    {
+     "classjob": 2,
+     "hud_allowed": true,
+     "addon_id": "0x22b",
+     "addon_names_inferred": [
+      "JobHudMNK1",
+      "JobHudMNK0"
+     ],
+     "fillers": [
+      "0xe7e940"
+     ]
+    },
+    {
+     "classjob": 20,
+     "hud_allowed": true,
+     "addon_id": "0x22f",
+     "addon_names_inferred": [
+      "JobHudMNK1",
+      "JobHudMNK0"
+     ],
+     "fillers": [
+      "0xe7e940"
+     ]
+    }
+   ],
+   "client_gates": [
+    "0xe7e940[1] <- 0x8ac450: Trait 433 震腳效果提高 (Lv60, ClassJob 20, quest 67567)",
+    "0xe7e940[2] <- 0x8ac480: Trait 433 震腳效果提高 (Lv60, ClassJob 20, quest 67567)",
+    "0xe7e940[10] <- 0x8ac500: constant 3",
+    "0xe7e940[19] <- 0x8ac420: Action 36940 鐵山鬥氣 (Lv15, UnlockLink 66094)",
+    "0xe7e940[20] <- 0x8ac4b0: StatusManager Status 1182 義結金蘭：鬥氣",
+    "0xe7e940[12] <- 0x8ac3d0: Action 74 雙龍腳 (Lv50, UnlockLink 0)",
+    "0xe7e940[13] <- 0x8ac3d0: Action 74 雙龍腳 (Lv50, UnlockLink 0)",
+    "0xe7e940[14] <- 0x8ac3d0: Action 74 雙龍腳 (Lv50, UnlockLink 0)"
+   ],
+   "registered_traits": [
+    "Trait 160 鬥氣累積提高 (Lv38, ClassJob 20, quest 0)",
+    "Trait 428 鐵山靠精通 (Lv54, ClassJob 20, quest 67564)",
+    "Trait 429 空鳴拳精通 (Lv74, ClassJob 20, quest 0)",
+    "Trait 433 震腳效果提高 (Lv60, ClassJob 20, quest 67567)",
+    "Trait 512 爆裂腳精通 (Lv86, ClassJob 20, quest 0)",
+    "Trait 513 鬥魂旋風腳精通 (Lv90, ClassJob 20, quest 0)",
+    "Trait 577 象形拳 (Lv92, ClassJob 20, quest 0)"
+   ],
+   "registered_statuses": [
+    "Status 110 震腳",
+    "Status 2513 無相身形",
+    "Status 107 魔猿形",
+    "Status 108 盜龍形",
+    "Status 109 猛虎形",
+    "Status 1182 義結金蘭：鬥氣"
+   ],
+   "registered_actions": [
+    "Action 74 雙龍腳 (Lv50, UnlockLink 0)",
+    "Action 61 雙掌打 (Lv18, UnlockLink 0)",
+    "Action 66 破碎拳 (Lv30, UnlockLink 0)",
+    "Action 36940 鐵山鬥氣 (Lv15, UnlockLink 66094)"
+   ],
+   "fields": [
+    {
+     "payload_off": 2,
+     "gauge_off": 8,
+     "size": 1,
+     "name": "Chakra",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "MonkGauge.Chakra (byte)"
+     ],
+     "readers": [
+      "filler 0xe7e940[18] = u8[g+0x8]"
+     ],
+     "cost": [
+      "cost check secondary:73 (0x89e003) reads byte+0x8 for 25764 必殺技 [UNVERIFIED: case-slice heuristic]"
+     ]
+    },
+    {
+     "payload_off": 3,
+     "gauge_off": 9,
+     "size": 1,
+     "name": "BeastChakra1",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "MonkGauge.BeastChakra1 (BeastChakraType)"
+     ],
+     "readers": [
+      "filler 0xe7e940[3] = u8[g+0x9]"
+     ],
+     "cost": [
+      "cost check secondary:73 (0x89e003) reads byte+0x9 for 25764 必殺技 [UNVERIFIED: case-slice heuristic]"
+     ]
+    },
+    {
+     "payload_off": 4,
+     "gauge_off": 10,
+     "size": 1,
+     "name": "BeastChakra2",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "MonkGauge.BeastChakra2 (BeastChakraType)"
+     ],
+     "readers": [
+      "filler 0xe7e940[4] = u8[g+0xa]"
+     ],
+     "cost": [
+      "cost check secondary:122 (0x89eaa7) reads word+0xa for 25761 鐵山靠, 25763 空鳴拳 [UNVERIFIED: case-slice heuristic]"
+     ]
+    },
+    {
+     "payload_off": 5,
+     "gauge_off": 11,
+     "size": 1,
+     "name": "BeastChakra3",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "MonkGauge.BeastChakra3 (BeastChakraType)"
+     ],
+     "readers": [
+      "filler 0xe7e940[5] = u8[g+0xb]"
+     ],
+     "cost": []
+    },
+    {
+     "payload_off": 6,
+     "gauge_off": 12,
+     "size": 1,
+     "name": "BeastChakraStacks",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "MonkGauge.BeastChakraStacks (byte)"
+     ],
+     "readers": [
+      "filler 0xe7e940[15] = (u8[g+0xc] and 3)",
+      "filler 0xe7e940[16] = ((u8[g+0xc] shr 2) and 3)",
+      "filler 0xe7e940[17] = ((u8[g+0xc] shr 4) and 3)"
+     ],
+     "cost": []
+    },
+    {
+     "payload_off": 7,
+     "gauge_off": 13,
+     "size": 1,
+     "name": "Nadi",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "MonkGauge.Nadi (NadiFlags)"
+     ],
+     "readers": [
+      "filler 0xe7e940[6] = (u8[g+0xd] and 1)",
+      "filler 0xe7e940[7] = ((u8[g+0xd] shr 1) and 1)"
+     ],
+     "cost": []
+    },
+    {
+     "payload_off": 8,
+     "gauge_off": 14,
+     "size": 2,
+     "name": "BlitzTimeRemaining",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": true,
+     "ref": [
+      "MonkGauge.BlitzTimeRemaining (ushort)"
+     ],
+     "readers": [
+      "filler 0xe7e940[9] = u16[g+0xe]"
+     ],
+     "cost": []
+    }
+   ],
+   "encoding": {
+    "gauge": null,
+    "fields": [],
+    "gaps": [
+     "no rules mapping: zeroed payload"
+    ]
+   }
+  },
+  {
+   "classjobs": [
+    3,
+    21
+   ],
+   "abbr": [
+    "MRD",
+    "WAR"
+   ],
+   "gauge_object_bytes": "0x10",
+   "vtable": "0x20563b0",
+   "copy_ops": [],
+   "payload_bytes_copied": [
+    2
+   ],
+   "copy_override": "gauge-wire.md sec. 6 + verify-plan.md sec. 2: vf[1] 0x8aca00 copies payload byte 2 only",
+   "tick_payload_bytes": [],
+   "hud": [
+    {
+     "classjob": 3,
+     "hud_allowed": true,
+     "addon_id": "0x22c",
+     "addon_names_inferred": [
+      "JobHudWAR0"
+     ],
+     "fillers": [
+      "0xe7ebd0"
+     ]
+    },
+    {
+     "classjob": 21,
+     "hud_allowed": true,
+     "addon_id": "0x230",
+     "addon_names_inferred": [
+      "JobHudWAR0"
+     ],
+     "fillers": [
+      "0xe7ebd0"
+     ]
+    }
+   ],
+   "client_gates": [
+    "0xe7ebd0[0] <- 0x8ac920: registered Status 91 守護",
+    "0xe7ebd0[1] <- 0x8ac9a0: Trait 249 獸魂 (Lv35, ClassJob 21, quest 66586)",
+    "0xe7ebd0[4] <- 0x8ac940: Action 48 守護 (Lv10, UnlockLink 0)"
+   ],
+   "registered_traits": [
+    "Trait 249 獸魂 (Lv35, ClassJob 21, quest 66586)"
+   ],
+   "registered_statuses": [
+    "Status 91 守護"
+   ],
+   "registered_actions": [
+    "Action 48 守護 (Lv10, UnlockLink 0)"
+   ],
+   "fields": [
+    {
+     "payload_off": 2,
+     "gauge_off": 8,
+     "size": 1,
+     "name": "BeastGauge",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "WarriorGauge.BeastGauge (byte)"
+     ],
+     "readers": [
+      "filler 0xe7ebd0[2] = u8[g+0x8]"
+     ],
+     "cost": [
+      "cost check primary:22 (0x89bd89): Beast Gauge >= cost (Action.PrimaryCostValue) else 0x23c [MEASURED flow-followed]",
+      "cost check primary:22 (0x89bd89): Beast Gauge >= cost else 0x23c [MEASURED flow-followed]"
+     ]
+    }
+   ],
+   "encoding": {
+    "gauge": "MRD/WAR beast gauge (JobHudWAR0)",
+    "gaps": [
+     "stance gem = Status 91 on the player (status path); MRD never shows the bar (Trait 249 is WAR-only)"
+    ],
+    "fields": [
+     {
+      "name": "BeastGauge",
+      "payload_off": 2,
+      "size": 1,
+      "fmt": "<B",
+      "range": [
+       0,
+       100
+      ],
+      "kind": "value",
+      "tag": "MEASURED-STATIC",
+      "rules_source": "resources.beastGauge"
+     }
+    ]
+   }
+  },
+  {
+   "classjobs": [
+    4,
+    22
+   ],
+   "abbr": [
+    "LNC",
+    "DRG"
+   ],
+   "gauge_object_bytes": "0x10",
+   "vtable": "0x2056420",
+   "copy_ops": [
+    {
+     "payload": 2,
+     "gauge": "0x8",
+     "size": 4
+    },
+    {
+     "payload": 6,
+     "gauge": "0xc",
+     "size": 2
+    }
+   ],
+   "payload_bytes_copied": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "copy_override": null,
+   "tick_payload_bytes": [
+    2
+   ],
+   "hud": [
+    {
+     "classjob": 4,
+     "hud_allowed": false,
+     "addon_id": null,
+     "addon_names_inferred": null,
+     "fillers": [
+      "0xe7ec80"
+     ]
+    },
+    {
+     "classjob": 22,
+     "hud_allowed": true,
+     "addon_id": "0x231",
+     "addon_names_inferred": [
+      "JobHudDRG0"
+     ],
+     "fillers": [
+      "0xe7ec80"
+     ]
+    }
+   ],
+   "client_gates": [
+    "0xe7ec80[0] <- 0x8acb60: Action 3555 武神槍 (Lv60, UnlockLink 67231)",
+    "0xe7ec80[1] <- 0x8acbe0: Trait 508 長槍精通III (Lv90, ClassJob 22, quest 0)",
+    "0xe7ec80[4] <- 0x8acad0: Trait 276 龍血精通 (Lv0, ClassJob 0, quest 0); ActionParam row (timer max)"
+   ],
+   "registered_traits": [
+    "Trait 163 紅蓮龍血 (Lv70, ClassJob 22, quest 68450)",
+    "Trait 276 龍血精通 (Lv0, ClassJob 0, quest 0)",
+    "Trait 508 長槍精通III (Lv90, ClassJob 22, quest 0)"
+   ],
+   "registered_statuses": [],
+   "registered_actions": [
+    "Action 3555 武神槍 (Lv60, UnlockLink 67231)"
+   ],
+   "fields": [
+    {
+     "payload_off": 2,
+     "gauge_off": 8,
+     "size": 2,
+     "name": "LotdTimer",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": true,
+     "ref": [
+      "DragoonGauge.LotdTimer (short)"
+     ],
+     "readers": [
+      "filler 0xe7ec80[3] = u16[g+0x8]"
+     ],
+     "cost": []
+    },
+    {
+     "payload_off": 4,
+     "gauge_off": 10,
+     "size": 1,
+     "name": "LotdState",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "DragoonGauge.LotdState (byte)"
+     ],
+     "readers": [
+      "filler 0xe7ec80[2] = u8[g+0xa]"
+     ],
+     "cost": []
+    },
+    {
+     "payload_off": 5,
+     "gauge_off": 11,
+     "size": 1,
+     "name": "EyeCount",
+     "tag": "REF",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "DragoonGauge.EyeCount (byte)"
+     ],
+     "readers": [],
+     "cost": []
+    },
+    {
+     "payload_off": 6,
+     "gauge_off": 12,
+     "size": 1,
+     "name": "FirstmindsFocusCount",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "DragoonGauge.FirstmindsFocusCount (byte)"
+     ],
+     "readers": [
+      "filler 0xe7ec80[5] = u8[g+0xc]"
+     ],
+     "cost": []
+    },
+    {
+     "payload_off": 7,
+     "gauge_off": 13,
+     "size": 1,
+     "name": null,
+     "tag": "UNKNOWN",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [],
+     "readers": [],
+     "cost": []
+    }
+   ],
+   "encoding": {
+    "gauge": null,
+    "fields": [],
+    "gaps": [
+     "no rules mapping: zeroed payload"
+    ]
+   }
+  },
+  {
+   "classjobs": [
+    5,
+    23
+   ],
+   "abbr": [
+    "ARC",
+    "BRD"
+   ],
+   "gauge_object_bytes": "0x10",
+   "vtable": "0x2056490",
+   "copy_ops": [
+    {
+     "payload": 2,
+     "gauge": "0x8",
+     "size": 8
+    }
+   ],
+   "payload_bytes_copied": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "copy_override": null,
+   "tick_payload_bytes": [
+    2
+   ],
+   "hud": [
+    {
+     "classjob": 5,
+     "hud_allowed": false,
+     "addon_id": null,
+     "addon_names_inferred": null,
+     "fillers": [
+      "0xe7ed60"
+     ]
+    },
+    {
+     "classjob": 23,
+     "hud_allowed": true,
+     "addon_id": "0x232",
+     "addon_names_inferred": [
+      "JobHudBRD0"
+     ],
+     "fillers": [
+      "0xe7ed60"
+     ]
+    }
+   ],
+   "client_gates": [
+    "0xe7ed60[2] <- 0x8ace40: ActionParam row (timer max)",
+    "0xe7ed60[4] <- 0x8acf00: Action 114 賢者的敘事謠 (Lv30, UnlockLink 66621)",
+    "0xe7ed60[7] <- 0x8acea0: Trait 287 靈魂吟唱 (Lv80, ClassJob 23, quest 0)",
+    "0xe7ed60[8] <- 0x8acf60: Trait 448 戰歌效果提高 (Lv90, ClassJob 23, quest 0)",
+    "0xe7ed60[9] <- 0x8acf90: Trait 446 絕峰箭效果提高 (Lv86, ClassJob 23, quest 0)"
+   ],
+   "registered_traits": [
+    "Trait 287 靈魂吟唱 (Lv80, ClassJob 23, quest 0)",
+    "Trait 448 戰歌效果提高 (Lv90, ClassJob 23, quest 0)",
+    "Trait 446 絕峰箭效果提高 (Lv86, ClassJob 23, quest 0)"
+   ],
+   "registered_statuses": [],
+   "registered_actions": [
+    "Action 114 賢者的敘事謠 (Lv30, UnlockLink 66621)"
+   ],
+   "fields": [
+    {
+     "payload_off": 2,
+     "gauge_off": 8,
+     "size": 2,
+     "name": "SongTimer",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": true,
+     "ref": [
+      "BardGauge.SongTimer (ushort)"
+     ],
+     "readers": [
+      "filler 0xe7ed60[1] = u16[g+0x8]"
+     ],
+     "cost": []
+    },
+    {
+     "payload_off": 4,
+     "gauge_off": 10,
+     "size": 1,
+     "name": null,
+     "tag": "UNKNOWN",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [],
+     "readers": [],
+     "cost": []
+    },
+    {
+     "payload_off": 5,
+     "gauge_off": 11,
+     "size": 1,
+     "name": null,
+     "tag": "UNKNOWN",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [],
+     "readers": [],
+     "cost": []
+    },
+    {
+     "payload_off": 6,
+     "gauge_off": 12,
+     "size": 1,
+     "name": "Repertoire",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "BardGauge.Repertoire (byte)"
+     ],
+     "readers": [
+      "filler 0xe7ed60[3] = u8[g+0xc]"
+     ],
+     "cost": [
+      "cost check primary:32 (0x89bf1d) reads byte+0xc for 7404 完美音調 [UNVERIFIED: case-slice heuristic]"
+     ]
+    },
+    {
+     "payload_off": 7,
+     "gauge_off": 13,
+     "size": 1,
+     "name": "SoulVoice",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "BardGauge.SoulVoice (byte)"
+     ],
+     "readers": [
+      "filler 0xe7ed60[10] = u8[g+0xd]"
+     ],
+     "cost": [
+      "cost check primary:59 (0x89c38c) reads byte+0xd for 16496 絕峰箭 [UNVERIFIED: case-slice heuristic]"
+     ]
+    },
+    {
+     "payload_off": 8,
+     "gauge_off": 14,
+     "size": 1,
+     "name": "RadiantFinaleCoda",
+     "tag": "REF",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "BardGauge.RadiantFinaleCoda (byte)"
+     ],
+     "readers": [],
+     "cost": []
+    },
+    {
+     "payload_off": 9,
+     "gauge_off": 15,
+     "size": 1,
+     "name": "SongFlags",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "BardGauge.SongFlags (SongFlags)"
+     ],
+     "readers": [
+      "filler 0xe7ed60[0] = (u8[g+0xf] and 3)",
+      "filler 0xe7ed60[5] = ne(('test', 'u8[g+0xf]', 3))",
+      "filler 0xe7ed60[14] = ((u8[g+0xf] shr 4) and 1)",
+      "filler 0xe7ed60[15] = ((u8[g+0xf] shr 5) and 1)",
+      "filler 0xe7ed60[16] = ((u8[g+0xf] shr 6) and 1)"
+     ],
+     "cost": [
+      "cost check primary:32 (0x89bf1d) reads byte+0xf for 7404 完美音調 [UNVERIFIED: case-slice heuristic]",
+      "cost check primary:81 (0x89c85e) reads byte+0xf for 25785 光明神的最終樂章 [UNVERIFIED: case-slice heuristic]"
+     ]
+    }
+   ],
+   "encoding": {
+    "gauge": "ARC/BRD song gauge (JobHudBRD0; ARC has no HUD)",
+    "gaps": [
+     "payload 2 u16 SongTimer (client-ticked) and 9 SongFlags (song kind bits0..1, MEASURED filler): the rules have no song state, sent 0, so the song part of the HUD stays empty while repertoire shows",
+     "payload 8 RadiantFinaleCoda (REF): sent 0",
+     "soul voice has no rules source"
+    ],
+    "fields": [
+     {
+      "name": "Repertoire",
+      "payload_off": 6,
+      "size": 1,
+      "fmt": "<B",
+      "range": [
+       0,
+       3
+      ],
+      "kind": "value",
+      "tag": "MEASURED-STATIC",
+      "rules_source": "resources.repertoire"
+     },
+     {
+      "name": "SoulVoice",
+      "payload_off": 7,
+      "size": 1,
+      "fmt": "<B",
+      "range": [
+       0,
+       100
+      ],
+      "kind": "value",
+      "tag": "MEASURED-STATIC",
+      "rules_source": "resources.soulVoice (implementation_choice: optional id, NOT in brd.kit.json today -> 0)"
+     }
+    ]
+   }
+  },
+  {
+   "classjobs": [
+    6,
+    24
+   ],
+   "abbr": [
+    "CNJ",
+    "WHM"
+   ],
+   "gauge_object_bytes": "0x10",
+   "vtable": "0x2056500",
+   "copy_ops": [
+    {
+     "payload": 2,
+     "gauge": "0x8",
+     "size": 8
+    }
+   ],
+   "payload_bytes_copied": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "copy_override": null,
+   "tick_payload_bytes": [
+    4
+   ],
+   "hud": [
+    {
+     "classjob": 6,
+     "hud_allowed": false,
+     "addon_id": null,
+     "addon_names_inferred": null,
+     "fillers": [
+      "0xe7f050"
+     ]
+    },
+    {
+     "classjob": 24,
+     "hud_allowed": true,
+     "addon_id": "0x233",
+     "addon_names_inferred": [
+      "JobHudWHM0"
+     ],
+     "fillers": [
+      "0xe7f050"
+     ]
+    }
+   ],
+   "client_gates": [
+    "0xe7f050[0] <- 0x8ad1d0: Trait 196 神秘百合 (Lv52, ClassJob 24, quest 67256)",
+    "0xe7f050[1] <- 0x8ad230: Trait 309 安慰之心效果提高 (Lv74, ClassJob 24, quest 0)"
+   ],
+   "registered_traits": [
+    "Trait 179 巨岩精通 (Lv18, ClassJob 6, quest 0)",
+    "Trait 181 巨岩精通II (Lv54, ClassJob 24, quest 67257)",
+    "Trait 182 巨岩精通III (Lv64, ClassJob 24, quest 0)",
+    "Trait 308 巨岩精通IV (Lv72, ClassJob 24, quest 0)",
+    "Trait 487 閃耀精通 (Lv82, ClassJob 24, quest 0)",
+    "Trait 196 神秘百合 (Lv52, ClassJob 24, quest 67256)",
+    "Trait 309 安慰之心效果提高 (Lv74, ClassJob 24, quest 0)"
+   ],
+   "registered_statuses": [],
+   "registered_actions": [],
+   "fields": [
+    {
+     "payload_off": 2,
+     "gauge_off": 8,
+     "size": 1,
+     "name": null,
+     "tag": "UNKNOWN",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [],
+     "readers": [],
+     "cost": []
+    },
+    {
+     "payload_off": 3,
+     "gauge_off": 9,
+     "size": 1,
+     "name": null,
+     "tag": "UNKNOWN",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [],
+     "readers": [],
+     "cost": []
+    },
+    {
+     "payload_off": 4,
+     "gauge_off": 10,
+     "size": 2,
+     "name": "LilyTimer",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": true,
+     "ref": [
+      "WhiteMageGauge.LilyTimer (short)"
+     ],
+     "readers": [
+      "filler 0xe7f050[4] = u16[g+0xa]"
+     ],
+     "cost": []
+    },
+    {
+     "payload_off": 6,
+     "gauge_off": 12,
+     "size": 1,
+     "name": "Lily",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "WhiteMageGauge.Lily (byte)"
+     ],
+     "readers": [
+      "filler 0xe7f050[2] = u8[g+0xc]"
+     ],
+     "cost": [
+      "cost check primary:57 (0x89c36d): Lilies >= cost else 0x23c [MEASURED flow-followed]"
+     ]
+    },
+    {
+     "payload_off": 7,
+     "gauge_off": 13,
+     "size": 1,
+     "name": "BloodLily",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "WhiteMageGauge.BloodLily (byte)"
+     ],
+     "readers": [
+      "filler 0xe7f050[3] = u8[g+0xd]"
+     ],
+     "cost": [
+      "cost check primary:56 (0x89c34e): Blood Lily >= cost else 0x23c [MEASURED flow-followed]"
+     ]
+    },
+    {
+     "payload_off": 8,
+     "gauge_off": 14,
+     "size": 1,
+     "name": null,
+     "tag": "UNKNOWN",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [],
+     "readers": [],
+     "cost": []
+    },
+    {
+     "payload_off": 9,
+     "gauge_off": 15,
+     "size": 1,
+     "name": null,
+     "tag": "UNKNOWN",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [],
+     "readers": [],
+     "cost": []
+    }
+   ],
+   "encoding": {
+    "gauge": "CNJ/WHM lily gauge (JobHudWHM0; CNJ has no HUD)",
+    "gaps": [
+     "lily timer: the rules expose no lily progress; every gauge message resets the client count-up (tick 0x8ad370, in combat, cap 20000) to 0, so the bar restarts whenever a lily/blood lily changes"
+    ],
+    "fields": [
+     {
+      "name": "LilyTimer",
+      "payload_off": 4,
+      "size": 2,
+      "fmt": "<H",
+      "range": [
+       0,
+       20000
+      ],
+      "kind": "timer",
+      "tag": "MEASURED-STATIC",
+      "rules_source": "lilyTimerMs (implementation_choice: optional key, NOT emitted by the rules today -> 0)"
+     },
+     {
+      "name": "Lily",
+      "payload_off": 6,
+      "size": 1,
+      "fmt": "<B",
+      "range": [
+       0,
+       3
+      ],
+      "kind": "value",
+      "tag": "MEASURED-STATIC",
+      "rules_source": "resources.lily"
+     },
+     {
+      "name": "BloodLily",
+      "payload_off": 7,
+      "size": 1,
+      "fmt": "<B",
+      "range": [
+       0,
+       3
+      ],
+      "kind": "value",
+      "tag": "MEASURED-STATIC",
+      "rules_source": "resources.bloodLily"
+     }
+    ]
+   }
+  },
+  {
+   "classjobs": [
+    7,
+    25
+   ],
+   "abbr": [
+    "THM",
+    "BLM"
+   ],
+   "gauge_object_bytes": "0x30",
+   "vtable": "0x2056570",
+   "copy_ops": [
+    {
+     "payload": 2,
+     "gauge": "0x8",
+     "size": 4
+    },
+    {
+     "payload": 6,
+     "gauge": "0xc",
+     "size": 2
+    }
+   ],
+   "payload_bytes_copied": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "copy_override": null,
+   "tick_payload_bytes": [
+    2
+   ],
+   "hud": [
+    {
+     "classjob": 7,
+     "hud_allowed": true,
+     "addon_id": "0x22d",
+     "addon_names_inferred": [
+      "JobHudBLM0"
+     ],
+     "fillers": [
+      "0xe7f170"
+     ]
+    },
+    {
+     "classjob": 25,
+     "hud_allowed": true,
+     "addon_id": "0x234",
+     "addon_names_inferred": [
+      "JobHudBLM0",
+      "JobHudBLM1"
+     ],
+     "fillers": [
+      "0xe7f170"
+     ]
+    }
+   ],
+   "client_gates": [
+    "0xe7f170[0] <- 0x8ad840: constant 1",
+    "0xe7f170[1] <- 0x8ad880: reads gauge byte+0xa, byte+0xb",
+    "0xe7f170[2] <- 0x8ad8a0: reads gauge byte+0xd",
+    "0xe7f170[3] <- 0x8ad8b0: Trait 174 天語效果提高 (Lv70, ClassJob 25, quest 68128)",
+    "0xe7f170[4] <- 0x8ad980: Trait 465 極性精通V (Lv90, ClassJob 25, quest 0)",
+    "0xe7f170[6] <- 0x8ad780: Trait 459 極性精通III (Lv35, ClassJob 7, quest 0); Trait 458 極性精通II (Lv20, ClassJob 7, quest 0)",
+    "0xe7f170[11] <- 0x8ad7e0: ActionParam row (timer max)",
+    "0xe7f170[13] <- 0x8ad910: Trait 615 通曉效果提高II (Lv98, ClassJob 25, quest 0); Trait 297 通曉效果提高 (Lv80, ClassJob 25, quest 0)",
+    "0xe7f170[16] <- 0x8ad9b0: Trait 616 星極火效果提高 (Lv100, ClassJob 25, quest 0)"
+   ],
+   "registered_traits": [
+    "Trait 458 極性精通II (Lv20, ClassJob 7, quest 0)",
+    "Trait 459 極性精通III (Lv35, ClassJob 7, quest 0)",
+    "Trait 465 極性精通V (Lv90, ClassJob 25, quest 0)",
+    "Trait 174 天語效果提高 (Lv70, ClassJob 25, quest 68128)",
+    "Trait 297 通曉效果提高 (Lv80, ClassJob 25, quest 0)",
+    "Trait 615 通曉效果提高II (Lv98, ClassJob 25, quest 0)",
+    "Trait 616 星極火效果提高 (Lv100, ClassJob 25, quest 0)"
+   ],
+   "registered_statuses": [
+    "Status 3212 星極火",
+    "Status 3213 星極火II",
+    "Status 3381 星極火III",
+    "Status 3214 靈極冰",
+    "Status 3215 靈極冰II",
+    "Status 3382 靈極冰III",
+    "Status 3222 靈魂共鳴"
+   ],
+   "registered_actions": [],
+   "fields": [
+    {
+     "payload_off": 2,
+     "gauge_off": 8,
+     "size": 2,
+     "name": "EnochianTimer",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": true,
+     "ref": [
+      "BlackMageGauge.EnochianTimer (short)"
+     ],
+     "readers": [
+      "filler 0xe7f170[10] = u16[g+0x8]"
+     ],
+     "cost": []
+    },
+    {
+     "payload_off": 4,
+     "gauge_off": 10,
+     "size": 1,
+     "name": "ElementStance",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "BlackMageGauge.ElementStance (sbyte)"
+     ],
+     "readers": [
+      "filler 0xe7f170[1] via helper 0x8ad880 (byte+0xa)",
+      "filler 0xe7f170[5] = i8[g+0xa]",
+      "filler 0xe7f170[17] = g(('cmp', 'u8[g+0xa]', 0))"
+     ],
+     "cost": [
+      "cost check secondary:11 (0x89dc9a): element byte compared, then Polyglot +0xc (Foul/Xenoglossy) [MEASURED flow-followed]",
+      "cost check secondary:48 (0x89db6b): element byte compared with r15b (Freeze/Blizzard IV/Umbral Soul); polarity not resolved [MEASURED flow-followed]"
+     ]
+    },
+    {
+     "payload_off": 5,
+     "gauge_off": 11,
+     "size": 1,
+     "name": "UmbralHearts",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "BlackMageGauge.UmbralHearts (byte)"
+     ],
+     "readers": [
+      "filler 0xe7f170[1] via helper 0x8ad880 (byte+0xb)",
+      "filler 0xe7f170[9] = u8[g+0xb]"
+     ],
+     "cost": []
+    },
+    {
+     "payload_off": 6,
+     "gauge_off": 12,
+     "size": 1,
+     "name": "PolyglotStacks",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "BlackMageGauge.PolyglotStacks (byte)"
+     ],
+     "readers": [
+      "filler 0xe7f170[12] = u8[g+0xc]"
+     ],
+     "cost": [
+      "cost check primary:23 (0x89c1bb): Polyglot >= cost else 0x23c [MEASURED flow-followed]"
+     ]
+    },
+    {
+     "payload_off": 7,
+     "gauge_off": 13,
+     "size": 1,
+     "name": "EnochianFlags",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "BlackMageGauge.BitFieldD (byte)",
+      "BlackMageGauge.EnochianFlags (EnochianFlags)"
+     ],
+     "readers": [
+      "filler 0xe7f170[2] via helper 0x8ad8a0 (byte+0xd)",
+      "filler 0xe7f170[14] = ((u8[g+0xd] shr 1) and 1)",
+      "filler 0xe7f170[18] = ((u8[g+0xd] shr 2) and 7)"
+     ],
+     "cost": [
+      "cost check primary:98 (0x89cfa5): Astral Soul bits (Flare Star) [MEASURED flow-followed]"
+     ]
+    }
+   ],
+   "encoding": {
+    "gauge": "THM/BLM elemental gauge (JobHudBLM0/1)",
+    "gaps": [],
+    "fields": [
+     {
+      "name": "EnochianTimer",
+      "payload_off": 2,
+      "size": 2,
+      "fmt": "<H",
+      "range": [
+       0,
+       65535
+      ],
+      "kind": "timer",
+      "tag": "MEASURED-STATIC",
+      "rules_source": "polyglotTimerMs (rules, 30000 - progress)"
+     },
+     {
+      "name": "ElementStance",
+      "payload_off": 4,
+      "size": 1,
+      "fmt": "<b",
+      "range": [
+       -3,
+       3
+      ],
+      "kind": "value",
+      "tag": "MEASURED-STATIC",
+      "rules_source": "astralFire - umbralIce"
+     },
+     {
+      "name": "UmbralHearts",
+      "payload_off": 5,
+      "size": 1,
+      "fmt": "<B",
+      "range": [
+       0,
+       3
+      ],
+      "kind": "value",
+      "tag": "MEASURED-STATIC",
+      "rules_source": "umbralHearts"
+     },
+     {
+      "name": "PolyglotStacks",
+      "payload_off": 6,
+      "size": 1,
+      "fmt": "<B",
+      "range": [
+       0,
+       3
+      ],
+      "kind": "value",
+      "tag": "MEASURED-STATIC",
+      "rules_source": "polyglot"
+     },
+     {
+      "name": "EnochianFlags",
+      "payload_off": 7,
+      "size": 1,
+      "fmt": "<B",
+      "range": [
+       0,
+       31
+      ],
+      "kind": "flags",
+      "tag": "MEASURED-STATIC",
+      "rules_source": "bit0 enochian, bit1 paradox, bits2..4 astralSoul (0..6)"
+     }
+    ]
+   }
+  },
+  {
+   "classjobs": [
+    26,
+    27
+   ],
+   "abbr": [
+    "ACN",
+    "SMN"
+   ],
+   "gauge_object_bytes": "0x10",
+   "vtable": "0x20565e0",
+   "copy_ops": [
+    {
+     "payload": 2,
+     "gauge": "0x8",
+     "size": 8
+    }
+   ],
+   "payload_bytes_copied": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "copy_override": null,
+   "tick_payload_bytes": [
+    2,
+    4,
+    9
+   ],
+   "hud": [
+    {
+     "classjob": 26,
+     "hud_allowed": true,
+     "addon_id": "0x235",
+     "addon_names_inferred": [
+      "JobHudSMN1",
+      "JobHudSMN0"
+     ],
+     "fillers": [
+      "0xe7f330",
+      "0xe7f3a0",
+      "0xe7f7b0"
+     ]
+    },
+    {
+     "classjob": 27,
+     "hud_allowed": true,
+     "addon_id": "0x236",
+     "addon_names_inferred": [
+      "JobHudSMN1",
+      "JobHudSMN0"
+     ],
+     "fillers": [
+      "0xe7f330",
+      "0xe7f3a0"
+     ]
+    }
+   ],
+   "client_gates": [
+    "0xe7f330[1] <- 0x8ae4c0: Action 16508 吸取能量 (Lv10, UnlockLink 0)",
+    "0xe7f3a0[1] <- 0x8ae4c0: Action 16508 吸取能量 (Lv10, UnlockLink 0)",
+    "0xe7f3a0[2] <- 0x8ae4f0: Action 25800 乙太蓄能 (Lv6, UnlockLink 0)",
+    "0xe7f3a0[3] <- 0x8ae520: Trait 474 乙太蓄能精通 (Lv58, ClassJob 27, quest 67640)",
+    "0xe7f3a0[4] <- 0x8ae580: Trait 178 龍神附體效果提高 (Lv70, ClassJob 27, quest 68165); Action 36992 烈日龍神召喚 (Lv100, UnlockLink 0)",
+    "0xe7f3a0[8] <- 0x8ae5c0: Trait 467 乙太蓄能效果提高II (Lv22, ClassJob 26, quest 0); Trait 466 乙太蓄能效果提高 (Lv15, ClassJob 26, quest 66639); Action 25800 乙太蓄能 (Lv6, UnlockLink 0)",
+    "0xe7f3a0[9] <- 0x8ae270: reads gauge byte+0xf",
+    "0xe7f3a0[10] <- 0x8ae270: reads gauge byte+0xf",
+    "0xe7f3a0[11] <- 0x8ae270: reads gauge byte+0xf",
+    "0xe7f3a0[16] <- 0x8ae2b0: reads gauge byte+0xe",
+    "0xe7f7b0[1] <- 0x8af090: Action 166 乙太超流 (Lv45, UnlockLink 0)",
+    "0xe7f7b0[2] <- 0x8af010: StatusManager Status 1222 異想的融光",
+    "0xe7f7b0[5] <- 0x8af0f0: Action 7437 乙太契約 (Lv70, UnlockLink 68463); Action 16545 熾天召喚 (Lv80, UnlockLink 0)",
+    "0xe7f7b0[6] <- 0x8af160: constant 1"
+   ],
+   "registered_traits": [
+    "Trait 217 毀滅精通 (Lv30, ClassJob 26, quest 65997)",
+    "Trait 473 毀滅精通II (Lv54, ClassJob 27, quest 67638)",
+    "Trait 476 毀滅精通III (Lv72, ClassJob 27, quest 0)",
+    "Trait 477 迸裂精通 (Lv74, ClassJob 27, quest 0)",
+    "Trait 478 迸裂精通II (Lv82, ClassJob 27, quest 0)",
+    "Trait 474 乙太蓄能精通 (Lv58, ClassJob 27, quest 67640)",
+    "Trait 178 龍神附體效果提高 (Lv70, ClassJob 27, quest 68165)",
+    "Trait 468 紅寶石召喚精通 (Lv30, ClassJob 27, quest 66627)",
+    "Trait 469 黃寶石召喚精通 (Lv35, ClassJob 27, quest 66628)",
+    "Trait 470 綠寶石召喚精通 (Lv45, ClassJob 27, quest 66631)",
+    "Trait 481 內力迸發II (Lv90, ClassJob 27, quest 0)",
+    "Trait 466 乙太蓄能效果提高 (Lv15, ClassJob 26, quest 66639)",
+    "Trait 467 乙太蓄能效果提高II (Lv22, ClassJob 26, quest 0)"
+   ],
+   "registered_statuses": [
+    "Status 2724 深紅旋風預備",
+    "Status 2725 螺旋氣流預備",
+    "Status 2853 山崩預備",
+    "Status 4403 深紅強襲預備"
+   ],
+   "registered_actions": [
+    "Action 166 乙太超流 (Lv45, UnlockLink 0)",
+    "Action 16508 吸取能量 (Lv10, UnlockLink 0)",
+    "Action 25800 乙太蓄能 (Lv6, UnlockLink 0)",
+    "Action 3581 龍神附體 (Lv58, UnlockLink 67640)",
+    "Action 36992 烈日龍神召喚 (Lv100, UnlockLink 0)"
+   ],
+   "fields": [
+    {
+     "payload_off": 2,
+     "gauge_off": 8,
+     "size": 1,
+     "name": "SummonTimer",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": true,
+     "ref": [
+      "SummonerGauge.SummonTimer (ushort)"
+     ],
+     "readers": [
+      "filler 0xe7f3a0[6] = u16[g+0x8]",
+      "filler 0xe7f7b0[0] = u8[g+0x8]"
+     ],
+     "cost": [
+      "cost check secondary:73 (0x89e003) reads byte+0x8 for 25822 星極超流, 25883 寶石耀, 25884 寶石輝 [UNVERIFIED: case-slice heuristic]",
+      "cost check secondary:115 (0x89e8ba) reads word+0x8 for 25799 守護之光 [UNVERIFIED: case-slice heuristic]"
+     ]
+    },
+    {
+     "payload_off": 3,
+     "gauge_off": 9,
+     "size": 1,
+     "name": null,
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [],
+     "readers": [
+      "filler 0xe7f7b0[3] = u8[g+0x9]"
+     ],
+     "cost": [
+      "cost check secondary:73 (0x89e003) reads byte+0x9 for 25822 星極超流, 25883 寶石耀, 25884 寶石輝 [UNVERIFIED: case-slice heuristic]"
+     ]
+    },
+    {
+     "payload_off": 4,
+     "gauge_off": 10,
+     "size": 2,
+     "name": "AttunementTimer",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": true,
+     "ref": [
+      "SummonerGauge.AttunementTimer (ushort)"
+     ],
+     "readers": [
+      "filler 0xe7f3a0[17] = u16[g+0xa]",
+      "filler 0xe7f7b0[8] = u16[g+0xa]"
+     ],
+     "cost": [
+      "cost check secondary:126 (0x89e686) reads word+0xa for 163 毀滅, 172 中毀滅, 3579 大毀滅 [UNVERIFIED: case-slice heuristic]"
+     ]
+    },
+    {
+     "payload_off": 6,
+     "gauge_off": 12,
+     "size": 1,
+     "name": "ReturnSummon",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "SummonerGauge.ReturnSummon (byte)"
+     ],
+     "readers": [],
+     "cost": [
+      "cost check secondary:100 (0x89e4f2) reads byte+0xc for 25798 卡邦庫爾召喚 [UNVERIFIED: case-slice heuristic]"
+     ]
+    },
+    {
+     "payload_off": 7,
+     "gauge_off": 13,
+     "size": 1,
+     "name": "ReturnSummonGlam",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "SummonerGauge.ReturnSummonGlam (byte)"
+     ],
+     "readers": [],
+     "cost": [
+      "cost check secondary:100 (0x89e4f2) reads byte+0xd for 25798 卡邦庫爾召喚 [UNVERIFIED: case-slice heuristic]"
+     ]
+    },
+    {
+     "payload_off": 8,
+     "gauge_off": 14,
+     "size": 1,
+     "name": "Attunement",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "SummonerGauge.BitFieldE (byte)",
+      "SummonerGauge.Attunement (byte)"
+     ],
+     "readers": [
+      "filler 0xe7f3a0[16] via helper 0x8ae2b0 (byte+0xe)"
+     ],
+     "cost": [
+      "cost check secondary:115 (0x89e8ba) reads byte+0xe for 25799 守護之光 [UNVERIFIED: case-slice heuristic]",
+      "cost check secondary:116 (0x89e993) reads byte+0xe for 25802 紅寶石召喚, 25803 黃寶石召喚, 25804 綠寶石召喚 [UNVERIFIED: case-slice heuristic]"
+     ]
+    },
+    {
+     "payload_off": 9,
+     "gauge_off": 15,
+     "size": 1,
+     "name": "AetherFlags",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": true,
+     "ref": [
+      "SummonerGauge.AetherFlags (AetherFlags)"
+     ],
+     "readers": [
+      "filler 0xe7f330[0] = (u8[g+0xf] and 3)",
+      "filler 0xe7f3a0[0] = (u8[g+0xf] and 3)",
+      "filler 0xe7f3a0[9] via helper 0x8ae270 (byte+0xf)",
+      "filler 0xe7f3a0[10] via helper 0x8ae270 (byte+0xf)",
+      "filler 0xe7f3a0[11] via helper 0x8ae270 (byte+0xf)"
+     ],
+     "cost": [
+      "cost check primary:30 (0x89be6d) reads byte+0xf for 181 潰爛爆發, 3578 痛苦火光, 36990 壞死爆發 [UNVERIFIED: case-slice heuristic]",
+      "cost check primary:71 (0x89c590) reads byte+0xf for 25802 紅寶石召喚, 25803 黃寶石召喚, 25804 綠寶石召喚 [UNVERIFIED: case-slice heuristic]",
+      "cost check secondary:65 (0x89e284) reads byte+0xf for 7429 龍神迸發 [UNVERIFIED: case-slice heuristic]",
+      "cost check secondary:66 (0x89df04) reads byte+0xf for 7427 龍神召喚 [UNVERIFIED: case-slice heuristic]",
+      "cost check secondary:115 (0x89e8ba) reads byte+0xf for 25799 守護之光 [UNVERIFIED: case-slice heuristic]"
+     ]
+    }
+   ],
+   "encoding": {
+    "gauge": "ACN/SMN aether gauge (JobHudSMN1/SMN0)",
+    "gaps": [
+     "payload 9 bits 2.. (attunement/summon-ready, REF) sent 0; the client tick vf[2] also writes gauge+0xf: a client-side change of this byte between packets is UNRESOLVED",
+     "payload 2 u16 SummonTimer, 4 u16 AttunementTimer, 6/7 ReturnSummon, 8 Attunement: no rules source, sent 0",
+     "ACN: filler 0xe7f7b0 accepts ACN with the SCH layout (+8); which filler the ACN HUD uses is UNRESOLVED (gauge-wire.md sec. 7.5); the SMN layout (payload 9) is encoded because the ACN gauge object is the SMN class"
+    ],
+    "fields": [
+     {
+      "name": "AetherFlags.Aetherflow",
+      "payload_off": 9,
+      "size": 1,
+      "fmt": "<B",
+      "range": [
+       0,
+       3
+      ],
+      "kind": "flags",
+      "tag": "MEASURED-STATIC",
+      "rules_source": "resources.aetherflow -> bits0..1 (reader mask u8&3 MEASURED fillers 0xe7f330[0]/0xe7f3a0[0]; name REF AetherFlags)"
+     }
+    ]
+   }
+  },
+  {
+   "classjobs": [
+    28
+   ],
+   "abbr": [
+    "SCH"
+   ],
+   "gauge_object_bytes": "0x10",
+   "vtable": "0x2056650",
+   "copy_ops": [
+    {
+     "payload": 2,
+     "gauge": "0x8",
+     "size": 4
+    },
+    {
+     "payload": 6,
+     "gauge": "0xc",
+     "size": 2
+    }
+   ],
+   "payload_bytes_copied": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "copy_override": null,
+   "tick_payload_bytes": [
+    4
+   ],
+   "hud": [
+    {
+     "classjob": 28,
+     "hud_allowed": true,
+     "addon_id": "0x237",
+     "addon_names_inferred": [
+      "JobHudACN0",
+      "JobHudSCH0"
+     ],
+     "fillers": [
+      "0xe7f7b0"
+     ]
+    }
+   ],
+   "client_gates": [
+    "0xe7f7b0[1] <- 0x8af090: Action 166 乙太超流 (Lv45, UnlockLink 0)",
+    "0xe7f7b0[2] <- 0x8af010: StatusManager Status 1222 異想的融光",
+    "0xe7f7b0[5] <- 0x8af0f0: Action 7437 乙太契約 (Lv70, UnlockLink 68463); Action 16545 熾天召喚 (Lv80, UnlockLink 0)",
+    "0xe7f7b0[6] <- 0x8af160: constant 1"
+   ],
+   "registered_traits": [
+    "Trait 214 炎法精通 (Lv54, ClassJob 28, quest 67209)",
+    "Trait 184 炎法精通II (Lv64, ClassJob 28, quest 0)",
+    "Trait 312 炎法精通III (Lv72, ClassJob 28, quest 0)",
+    "Trait 491 炎法精通IV (Lv82, ClassJob 28, quest 0)"
+   ],
+   "registered_statuses": [
+    "Status 3094 秘策"
+   ],
+   "registered_actions": [
+    "Action 166 乙太超流 (Lv45, UnlockLink 0)",
+    "Action 7437 乙太契約 (Lv70, UnlockLink 68463)",
+    "Action 16545 熾天召喚 (Lv80, UnlockLink 0)"
+   ],
+   "fields": [
+    {
+     "payload_off": 2,
+     "gauge_off": 8,
+     "size": 1,
+     "name": "Aetherflow",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "ScholarGauge.Aetherflow (byte)"
+     ],
+     "readers": [
+      "filler 0xe7f7b0[0] = u8[g+0x8]"
+     ],
+     "cost": []
+    },
+    {
+     "payload_off": 3,
+     "gauge_off": 9,
+     "size": 1,
+     "name": "FairyGauge",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "ScholarGauge.FairyGauge (byte)"
+     ],
+     "readers": [
+      "filler 0xe7f7b0[3] = u8[g+0x9]"
+     ],
+     "cost": []
+    },
+    {
+     "payload_off": 4,
+     "gauge_off": 10,
+     "size": 2,
+     "name": "SeraphTimer",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": true,
+     "ref": [
+      "ScholarGauge.SeraphTimer (short)"
+     ],
+     "readers": [
+      "filler 0xe7f7b0[8] = u16[g+0xa]"
+     ],
+     "cost": []
+    },
+    {
+     "payload_off": 6,
+     "gauge_off": 12,
+     "size": 1,
+     "name": "DismissedFairy",
+     "tag": "REF",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "ScholarGauge.DismissedFairy (byte)"
+     ],
+     "readers": [],
+     "cost": []
+    },
+    {
+     "payload_off": 7,
+     "gauge_off": 13,
+     "size": 1,
+     "name": null,
+     "tag": "UNKNOWN",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [],
+     "readers": [],
+     "cost": []
+    },
+    {
+     "payload_off": 9,
+     "gauge_off": 15,
+     "size": 1,
+     "name": null,
+     "tag": "MEASURED-STATIC",
+     "copied": false,
+     "in_payload": true,
+     "tick": false,
+     "ref": [],
+     "readers": [],
+     "cost": [
+      "cost check primary:30 (0x89be6d) reads byte+0xf for 167 吸取能量, 188 野戰治療陣, 189 生命活性法 [UNVERIFIED: case-slice heuristic]"
+     ]
+    }
+   ],
+   "encoding": {
+    "gauge": "SCH aetherflow/fairy gauge (JobHudACN0/SCH0)",
+    "gaps": [
+     "payload 4 u16 SeraphTimer (MEASURED filler, client-ticked) and 6 DismissedFairy (REF): no rules source, sent 0",
+     "fairy gauge has no rules source (sch.kit.json has aetherflow only)"
+    ],
+    "fields": [
+     {
+      "name": "Aetherflow",
+      "payload_off": 2,
+      "size": 1,
+      "fmt": "<B",
+      "range": [
+       0,
+       3
+      ],
+      "kind": "value",
+      "tag": "MEASURED-STATIC",
+      "rules_source": "resources.aetherflow"
+     },
+     {
+      "name": "FairyGauge",
+      "payload_off": 3,
+      "size": 1,
+      "fmt": "<B",
+      "range": [
+       0,
+       100
+      ],
+      "kind": "value",
+      "tag": "MEASURED-STATIC",
+      "rules_source": "resources.fairyGauge (implementation_choice: optional id, NOT in sch.kit.json today -> 0)"
+     }
+    ]
+   }
+  },
+  {
+   "classjobs": [
+    29,
+    30
+   ],
+   "abbr": [
+    "ROG",
+    "NIN"
+   ],
+   "gauge_object_bytes": "0x10",
+   "vtable": "0x20566c0",
+   "copy_ops": [
+    {
+     "payload": 2,
+     "gauge": "0x8",
+     "size": 4
+    }
+   ],
+   "payload_bytes_copied": [
+    2,
+    3,
+    4,
+    5
+   ],
+   "copy_override": null,
+   "tick_payload_bytes": [],
+   "hud": [
+    {
+     "classjob": 29,
+     "hud_allowed": false,
+     "addon_id": null,
+     "addon_names_inferred": null,
+     "fillers": [
+      "0xe7f950"
+     ]
+    },
+    {
+     "classjob": 30,
+     "hud_allowed": true,
+     "addon_id": "0x238",
+     "addon_names_inferred": [
+      "JobHudNIN1v70",
+      "JobHudNIN0"
+     ],
+     "fillers": [
+      "0xe7f950"
+     ]
+    }
+   ],
+   "client_gates": [
+    "0xe7f950[3] <- 0x8af5f0: Trait 165 集氣法 (Lv62, ClassJob 30, quest 0)",
+    "0xe7f950[4] <- 0x8af650: Action 3563 強甲破點突 (Lv54, UnlockLink 67221)"
+   ],
+   "registered_traits": [
+    "Trait 250 活殺自在效果提高 (Lv76, ClassJob 30, quest 0)",
+    "Trait 165 集氣法 (Lv62, ClassJob 30, quest 0)",
+    "Trait 280 集氣法II (Lv78, ClassJob 30, quest 0)"
+   ],
+   "registered_statuses": [
+    "Status 496 結印",
+    "Status 497 活殺自在",
+    "Status 1186 天地人",
+    "Status 1316 隱遁",
+    "Status 1317 三印自在",
+    "Status 3211 月影雷獸牙預備",
+    "Status 4305 是生滅法預備"
+   ],
+   "registered_actions": [
+    "Action 3563 強甲破點突 (Lv54, UnlockLink 67221)"
+   ],
+   "fields": [
+    {
+     "payload_off": 2,
+     "gauge_off": 8,
+     "size": 1,
+     "name": "Ninki",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "NinjaGauge.Ninki (byte)"
+     ],
+     "readers": [
+      "filler 0xe7f950[0] = u8[g+0x8]"
+     ],
+     "cost": []
+    },
+    {
+     "payload_off": 3,
+     "gauge_off": 9,
+     "size": 1,
+     "name": null,
+     "tag": "UNKNOWN",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [],
+     "readers": [],
+     "cost": []
+    },
+    {
+     "payload_off": 4,
+     "gauge_off": 10,
+     "size": 1,
+     "name": "Kazematoi",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "NinjaGauge.Kazematoi (byte)"
+     ],
+     "readers": [
+      "filler 0xe7f950[5] = u8[g+0xa]"
+     ],
+     "cost": []
+    },
+    {
+     "payload_off": 5,
+     "gauge_off": 11,
+     "size": 1,
+     "name": null,
+     "tag": "UNKNOWN",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [],
+     "readers": [],
+     "cost": []
+    }
+   ],
+   "encoding": {
+    "gauge": null,
+    "fields": [],
+    "gaps": [
+     "no rules mapping: zeroed payload"
+    ]
+   }
+  },
+  {
+   "classjobs": [
+    31
+   ],
+   "abbr": [
+    "MCH"
+   ],
+   "gauge_object_bytes": "0x10",
+   "vtable": "0x2056730",
+   "copy_ops": [
+    {
+     "payload": 2,
+     "gauge": "0x8",
+     "size": 8
+    }
+   ],
+   "payload_bytes_copied": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "copy_override": null,
+   "tick_payload_bytes": [
+    2,
+    4
+   ],
+   "hud": [
+    {
+     "classjob": 31,
+     "hud_allowed": true,
+     "addon_id": "0x239",
+     "addon_names_inferred": [
+      "JobHudMCH0"
+     ],
+     "fillers": [
+      "0xe7fa50"
+     ]
+    }
+   ],
+   "client_gates": [
+    "0xe7fa50[0] <- 0x8afd10: Action 17209 超荷 (Lv30, UnlockLink 67233)",
+    "0xe7fa50[1] <- 0x8afd70: Trait 294 升變 (Lv80, ClassJob 31, quest 0); Action 2864 車型浮游砲塔 (Lv40, UnlockLink 67235)",
+    "0xe7fa50[12] <- 0x8afde0: Trait 294 升變 (Lv80, ClassJob 31, quest 0)"
+   ],
+   "registered_traits": [
+    "Trait 294 升變 (Lv80, ClassJob 31, quest 0)"
+   ],
+   "registered_statuses": [
+    "Status 3149 過熱",
+    "Status 3158 分析"
+   ],
+   "registered_actions": [
+    "Action 17209 超荷 (Lv30, UnlockLink 67233)",
+    "Action 2864 車型浮游砲塔 (Lv40, UnlockLink 67235)"
+   ],
+   "fields": [
+    {
+     "payload_off": 2,
+     "gauge_off": 8,
+     "size": 2,
+     "name": "OverheatTimeRemaining",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": true,
+     "ref": [
+      "MachinistGauge.OverheatTimeRemaining (short)"
+     ],
+     "readers": [
+      "filler 0xe7fa50[6] = u16[g+0x8]"
+     ],
+     "cost": []
+    },
+    {
+     "payload_off": 4,
+     "gauge_off": 10,
+     "size": 2,
+     "name": "SummonTimeRemaining",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": true,
+     "ref": [
+      "MachinistGauge.SummonTimeRemaining (short)"
+     ],
+     "readers": [
+      "filler 0xe7fa50[13] = u16[g+0xa]"
+     ],
+     "cost": []
+    },
+    {
+     "payload_off": 6,
+     "gauge_off": 12,
+     "size": 1,
+     "name": "Heat",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "MachinistGauge.Heat (byte)"
+     ],
+     "readers": [
+      "filler 0xe7fa50[2] = u8[g+0xc]"
+     ],
+     "cost": [
+      "cost check primary:61 (0x89c3d3) reads byte+0xc for 17209 超荷 [UNVERIFIED: case-slice heuristic]"
+     ]
+    },
+    {
+     "payload_off": 7,
+     "gauge_off": 13,
+     "size": 1,
+     "name": "Battery",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "MachinistGauge.Battery (byte)"
+     ],
+     "readers": [
+      "filler 0xe7fa50[8] = u8[g+0xd]"
+     ],
+     "cost": []
+    },
+    {
+     "payload_off": 8,
+     "gauge_off": 14,
+     "size": 1,
+     "name": "LastSummonBatteryPower",
+     "tag": "REF",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "MachinistGauge.LastSummonBatteryPower (byte)"
+     ],
+     "readers": [],
+     "cost": []
+    },
+    {
+     "payload_off": 9,
+     "gauge_off": 15,
+     "size": 1,
+     "name": "TimerActive",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "MachinistGauge.TimerActive (byte)"
+     ],
+     "readers": [
+      "filler 0xe7fa50[5] = (u8[g+0xf] and 1)",
+      "filler 0xe7fa50[11] = ((u8[g+0xf] shr 1) and 1)"
+     ],
+     "cost": []
+    }
+   ],
+   "encoding": {
+    "gauge": null,
+    "fields": [],
+    "gaps": [
+     "no rules mapping: zeroed payload"
+    ]
+   }
+  },
+  {
+   "classjobs": [
+    32
+   ],
+   "abbr": [
+    "DRK"
+   ],
+   "gauge_object_bytes": "0x18",
+   "vtable": "0x20567a0",
+   "copy_ops": [
+    {
+     "payload": 2,
+     "gauge": "0x8",
+     "size": 8
+    },
+    {
+     "payload": 10,
+     "gauge": "0x10",
+     "size": 2
+    }
+   ],
+   "payload_bytes_copied": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "copy_override": null,
+   "tick_payload_bytes": [
+    4,
+    6
+   ],
+   "hud": [
+    {
+     "classjob": 32,
+     "hud_allowed": true,
+     "addon_id": "0x23a",
+     "addon_names_inferred": [
+      "JobHudDRK0",
+      "JobHudDRK1"
+     ],
+     "fillers": [
+      "0xe7fc40"
+     ]
+    }
+   ],
+   "client_gates": [
+    "0xe7fc40[0] <- 0x8b0070: Trait 158 暗血 (Lv62, ClassJob 32, quest 0)",
+    "0xe7fc40[1] <- 0x8b00d0: Action 3629 深惡痛絕 (Lv10, UnlockLink 0)",
+    "0xe7fc40[4] <- 0x8b0050: registered Status 743 深惡痛絕",
+    "0xe7fc40[6] <- 0x8b0130: Trait 271 暗黑精通 (Lv74, ClassJob 32, quest 0); Action 16466 暗黑波動 (Lv30, UnlockLink 67590)",
+    "0xe7fc40[7] <- 0x8b01a0: Action 7393 至黑之夜 (Lv70, UnlockLink 68455)"
+   ],
+   "registered_traits": [
+    "Trait 271 暗黑精通 (Lv74, ClassJob 32, quest 0)",
+    "Trait 158 暗血 (Lv62, ClassJob 32, quest 0)"
+   ],
+   "registered_statuses": [
+    "Status 743 深惡痛絕"
+   ],
+   "registered_actions": [
+    "Action 3629 深惡痛絕 (Lv10, UnlockLink 0)",
+    "Action 16466 暗黑波動 (Lv30, UnlockLink 67590)",
+    "Action 7393 至黑之夜 (Lv70, UnlockLink 68455)"
+   ],
+   "fields": [
+    {
+     "payload_off": 2,
+     "gauge_off": 8,
+     "size": 1,
+     "name": "Blood",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "DarkKnightGauge.Blood (byte)"
+     ],
+     "readers": [
+      "filler 0xe7fc40[2] = u8[g+0x8]"
+     ],
+     "cost": []
+    },
+    {
+     "payload_off": 3,
+     "gauge_off": 9,
+     "size": 1,
+     "name": "DarkArtsState",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "DarkKnightGauge.DarkArtsState (byte)"
+     ],
+     "readers": [
+      "filler 0xe7fc40[10] = a(('cmp', 'u8[g+0x9]', 0))"
+     ],
+     "cost": []
+    },
+    {
+     "payload_off": 4,
+     "gauge_off": 10,
+     "size": 2,
+     "name": "DarksideTimer",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": true,
+     "ref": [
+      "DarkKnightGauge.DarksideTimer (ushort)"
+     ],
+     "readers": [
+      "filler 0xe7fc40[8] = u16[g+0xa]"
+     ],
+     "cost": []
+    },
+    {
+     "payload_off": 6,
+     "gauge_off": 12,
+     "size": 2,
+     "name": "ShadowTimer",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": true,
+     "ref": [
+      "DarkKnightGauge.ShadowTimer (ushort)"
+     ],
+     "readers": [
+      "filler 0xe7fc40[11] = u16[g+0xc]"
+     ],
+     "cost": []
+    },
+    {
+     "payload_off": 8,
+     "gauge_off": 14,
+     "size": 1,
+     "name": null,
+     "tag": "UNKNOWN",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [],
+     "readers": [],
+     "cost": []
+    },
+    {
+     "payload_off": 9,
+     "gauge_off": 15,
+     "size": 1,
+     "name": null,
+     "tag": "UNKNOWN",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [],
+     "readers": [],
+     "cost": []
+    },
+    {
+     "payload_off": 10,
+     "gauge_off": 16,
+     "size": 2,
+     "name": "DeliriumStep",
+     "tag": "REF",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "DarkKnightGauge.DeliriumStep (ushort)"
+     ],
+     "readers": [],
+     "cost": []
+    }
+   ],
+   "encoding": {
+    "gauge": null,
+    "fields": [],
+    "gaps": [
+     "no rules mapping: zeroed payload"
+    ]
+   }
+  },
+  {
+   "classjobs": [
+    33
+   ],
+   "abbr": [
+    "AST"
+   ],
+   "gauge_object_bytes": "0x30",
+   "vtable": "0x2056810",
+   "copy_ops": [
+    {
+     "payload": 2,
+     "gauge": "0x8",
+     "size": 8
+    }
+   ],
+   "payload_bytes_copied": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "copy_override": null,
+   "tick_payload_bytes": [],
+   "hud": [
+    {
+     "classjob": 33,
+     "hud_allowed": true,
+     "addon_id": "0x23b",
+     "addon_names_inferred": [
+      "JobHudAST0"
+     ],
+     "fillers": [
+      "0xe7fe10"
+     ]
+    }
+   ],
+   "client_gates": [
+    "0xe7fe10[0] <- 0x8b05c0: Action 37017 星極抽卡 (Lv30, UnlockLink 0)",
+    "0xe7fe10[1] <- 0x8b0600: Action 37022 小奧秘卡 (Lv70, UnlockLink 0)"
+   ],
+   "registered_traits": [
+    "Trait 186 燒灼精通 (Lv46, ClassJob 33, quest 0)",
+    "Trait 314 燒灼精通II (Lv72, ClassJob 33, quest 0)",
+    "Trait 187 凶星精通 (Lv54, ClassJob 33, quest 67558)",
+    "Trait 188 凶星精通II (Lv64, ClassJob 33, quest 0)",
+    "Trait 315 凶星精通III (Lv72, ClassJob 33, quest 0)",
+    "Trait 497 凶星精通IV (Lv82, ClassJob 33, quest 0)",
+    "Trait 496 抽卡效果提高II (Lv0, ClassJob 0, quest 0)",
+    "Trait 498 重力精通 (Lv82, ClassJob 33, quest 0)"
+   ],
+   "registered_statuses": [
+    "Status 1224 地星主宰",
+    "Status 1248 巨星主宰",
+    "Status 4331 逆行預備"
+   ],
+   "registered_actions": [
+    "Action 37017 星極抽卡 (Lv30, UnlockLink 0)",
+    "Action 37022 小奧秘卡 (Lv70, UnlockLink 0)"
+   ],
+   "fields": [
+    {
+     "payload_off": 2,
+     "gauge_off": 8,
+     "size": 1,
+     "name": "Cards",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "AstrologianGauge.CardsBacking (ushort)",
+      "AstrologianGauge.Cards (short)"
+     ],
+     "readers": [
+      "filler 0xe7fe10[2] = (u16[g+0x8] and 15)",
+      "filler 0xe7fe10[3] = ((u16[g+0x8] shr 4) and 15)",
+      "filler 0xe7fe10[5] = (u16[g+0x8] shr 12)"
+     ],
+     "cost": [
+      "cost check secondary:73 (0x89e003) reads byte+0x8 for 37019 出卡I, 37020 出卡II, 37021 出卡III [UNVERIFIED: case-slice heuristic]"
+     ]
+    },
+    {
+     "payload_off": 3,
+     "gauge_off": 9,
+     "size": 1,
+     "name": null,
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [],
+     "readers": [
+      "filler 0xe7fe10[4] = (u8[g+0x9] and 15)"
+     ],
+     "cost": [
+      "cost check secondary:73 (0x89e003) reads byte+0x9 for 37019 出卡I, 37020 出卡II, 37021 出卡III [UNVERIFIED: case-slice heuristic]"
+     ]
+    },
+    {
+     "payload_off": 4,
+     "gauge_off": 10,
+     "size": 1,
+     "name": "CurrentDraw",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "AstrologianGauge.CurrentDraw (AstrologianDraw)"
+     ],
+     "readers": [
+      "filler 0xe7fe10[6] = u8[g+0xa]"
+     ],
+     "cost": []
+    },
+    {
+     "payload_off": 5,
+     "gauge_off": 11,
+     "size": 1,
+     "name": null,
+     "tag": "UNKNOWN",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [],
+     "readers": [],
+     "cost": []
+    },
+    {
+     "payload_off": 6,
+     "gauge_off": 12,
+     "size": 1,
+     "name": null,
+     "tag": "UNKNOWN",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [],
+     "readers": [],
+     "cost": []
+    },
+    {
+     "payload_off": 7,
+     "gauge_off": 13,
+     "size": 1,
+     "name": null,
+     "tag": "UNKNOWN",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [],
+     "readers": [],
+     "cost": []
+    },
+    {
+     "payload_off": 8,
+     "gauge_off": 14,
+     "size": 1,
+     "name": null,
+     "tag": "UNKNOWN",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [],
+     "readers": [],
+     "cost": []
+    },
+    {
+     "payload_off": 9,
+     "gauge_off": 15,
+     "size": 1,
+     "name": null,
+     "tag": "UNKNOWN",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [],
+     "readers": [],
+     "cost": []
+    }
+   ],
+   "encoding": {
+    "gauge": null,
+    "fields": [],
+    "gaps": [
+     "no rules mapping: zeroed payload"
+    ]
+   }
+  },
+  {
+   "classjobs": [
+    34
+   ],
+   "abbr": [
+    "SAM"
+   ],
+   "gauge_object_bytes": "0x10",
+   "vtable": "0x2056880",
+   "copy_ops": [
+    {
+     "payload": 2,
+     "gauge": "0x8",
+     "size": 4
+    },
+    {
+     "payload": 6,
+     "gauge": "0xc",
+     "size": 2
+    }
+   ],
+   "payload_bytes_copied": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "copy_override": null,
+   "tick_payload_bytes": [],
+   "hud": [
+    {
+     "classjob": 34,
+     "hud_allowed": true,
+     "addon_id": "0x23c",
+     "addon_names_inferred": [
+      "JobHudSAM1",
+      "JobHudSAM0"
+     ],
+     "fillers": [
+      "0xe7ff00"
+     ]
+    }
+   ],
+   "client_gates": [
+    "0xe7ff00[3] <- 0x8b0e30: Action 16487 照破 (Lv80, UnlockLink 0)",
+    "0xe7ff00[5] <- 0x8b0dd0: Trait 215 劍氣精通 (Lv52, ClassJob 34, quest 0)",
+    "0xe7ff00[9] <- 0x8b0d70: Action 7867 居合術 (Lv30, UnlockLink 0)"
+   ],
+   "registered_traits": [
+    "Trait 215 劍氣精通 (Lv52, ClassJob 34, quest 0)",
+    "Trait 519 風雅精通 (Lv86, ClassJob 34, quest 0)"
+   ],
+   "registered_statuses": [
+    "Status 3201 回天"
+   ],
+   "registered_actions": [
+    "Action 7867 居合術 (Lv30, UnlockLink 0)",
+    "Action 16487 照破 (Lv80, UnlockLink 0)"
+   ],
+   "fields": [
+    {
+     "payload_off": 2,
+     "gauge_off": 8,
+     "size": 1,
+     "name": null,
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [],
+     "readers": [],
+     "cost": [
+      "cost check secondary:73 (0x89e003) reads byte+0x8 for 7867 居合術, 16483 燕回返 [UNVERIFIED: case-slice heuristic]"
+     ]
+    },
+    {
+     "payload_off": 3,
+     "gauge_off": 9,
+     "size": 1,
+     "name": null,
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [],
+     "readers": [],
+     "cost": [
+      "cost check secondary:73 (0x89e003) reads byte+0x9 for 7867 居合術, 16483 燕回返 [UNVERIFIED: case-slice heuristic]"
+     ]
+    },
+    {
+     "payload_off": 4,
+     "gauge_off": 10,
+     "size": 1,
+     "name": "Kaeshi",
+     "tag": "REF",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "SamuraiGauge.Kaeshi (KaeshiAction)"
+     ],
+     "readers": [],
+     "cost": []
+    },
+    {
+     "payload_off": 5,
+     "gauge_off": 11,
+     "size": 1,
+     "name": "Kenki",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "SamuraiGauge.Kenki (byte)"
+     ],
+     "readers": [
+      "filler 0xe7ff00[0] = u8[g+0xb]"
+     ],
+     "cost": []
+    },
+    {
+     "payload_off": 6,
+     "gauge_off": 12,
+     "size": 1,
+     "name": "MeditationStacks",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "SamuraiGauge.MeditationStacks (byte)"
+     ],
+     "readers": [
+      "filler 0xe7ff00[4] = u8[g+0xc]"
+     ],
+     "cost": []
+    },
+    {
+     "payload_off": 7,
+     "gauge_off": 13,
+     "size": 1,
+     "name": "SenFlags",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "SamuraiGauge.SenFlags (SenFlags)"
+     ],
+     "readers": [
+      "filler 0xe7ff00[6] = (u8[g+0xd] and 1)",
+      "filler 0xe7ff00[7] = ((u8[g+0xd] shr 1) and 1)",
+      "filler 0xe7ff00[8] = ((u8[g+0xd] shr 2) and 1)"
+     ],
+     "cost": [
+      "cost check primary:40 (0x89c020) reads byte+0xd for 7495 葉隱 [UNVERIFIED: case-slice heuristic]"
+     ]
+    }
+   ],
+   "encoding": {
+    "gauge": null,
+    "fields": [],
+    "gaps": [
+     "no rules mapping: zeroed payload"
+    ]
+   }
+  },
+  {
+   "classjobs": [
+    35
+   ],
+   "abbr": [
+    "RDM"
+   ],
+   "gauge_object_bytes": "0x50",
+   "vtable": "0x20568f0",
+   "copy_ops": [
+    {
+     "payload": 2,
+     "gauge": "0x8",
+     "size": 2
+    }
+   ],
+   "payload_bytes_copied": [
+    2,
+    3
+   ],
+   "copy_override": null,
+   "tick_payload_bytes": [],
+   "hud": [
+    {
+     "classjob": 35,
+     "hud_allowed": true,
+     "addon_id": "0x23d",
+     "addon_names_inferred": [
+      "JobHudRDM0"
+     ],
+     "fillers": [
+      "0xe80030"
+     ]
+    }
+   ],
+   "client_gates": [
+    "0xe80030[3] <- 0x8b1220: reads gauge byte+0xe",
+    "0xe80030[4] <- 0x8b11c0: Action 7503 搖盪 (Lv2, UnlockLink 0)",
+    "0xe80030[7] <- 0x8b1270: Trait 482 魔法劍效果提高 (Lv68, ClassJob 35, quest 0)"
+   ],
+   "registered_traits": [
+    "Trait 195 搖盪效果提高 (Lv62, ClassJob 35, quest 0)",
+    "Trait 303 散碎精通 (Lv66, ClassJob 35, quest 0)",
+    "Trait 482 魔法劍效果提高 (Lv68, ClassJob 35, quest 0)",
+    "Trait 484 赤魔法精通III (Lv84, ClassJob 35, quest 0)"
+   ],
+   "registered_statuses": [
+    "Status 3877 顯貴衝擊預備",
+    "Status 3875 魔法劍術"
+   ],
+   "registered_actions": [
+    "Action 7503 搖盪 (Lv2, UnlockLink 0)",
+    "Action 16530 焦熱 (Lv80, UnlockLink 0)",
+    "Action 25858 決斷 (Lv90, UnlockLink 0)"
+   ],
+   "fields": [
+    {
+     "payload_off": 2,
+     "gauge_off": 8,
+     "size": 1,
+     "name": "WhiteMana",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "RedMageGauge.WhiteMana (byte)"
+     ],
+     "readers": [
+      "filler 0xe80030[1] = u8[g+0x8]"
+     ],
+     "cost": []
+    },
+    {
+     "payload_off": 3,
+     "gauge_off": 9,
+     "size": 1,
+     "name": "BlackMana",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "RedMageGauge.BlackMana (byte)"
+     ],
+     "readers": [
+      "filler 0xe80030[0] = u8[g+0x9]"
+     ],
+     "cost": []
+    },
+    {
+     "payload_off": 4,
+     "gauge_off": 10,
+     "size": 1,
+     "name": "ManaStacks",
+     "tag": "MEASURED-STATIC",
+     "copied": false,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "RedMageGauge.ManaStacks (byte)"
+     ],
+     "readers": [
+      "filler 0xe80030[8] = u8[g+0xa]"
+     ],
+     "cost": [
+      "cost check secondary:75 (0x89e06c) reads byte+0xa for 7504 回刺, 7512 交擊斬, 7513 劃圓斬 [UNVERIFIED: case-slice heuristic]"
+     ]
+    },
+    {
+     "payload_off": 8,
+     "gauge_off": 14,
+     "size": 1,
+     "name": null,
+     "tag": "MEASURED-STATIC",
+     "copied": false,
+     "in_payload": true,
+     "tick": false,
+     "ref": [],
+     "readers": [
+      "filler 0xe80030[3] via helper 0x8b1220 (byte+0xe)"
+     ],
+     "cost": []
+    }
+   ],
+   "encoding": {
+    "gauge": null,
+    "fields": [],
+    "gaps": [
+     "no rules mapping: zeroed payload"
+    ]
+   }
+  },
+  {
+   "classjobs": [
+    37
+   ],
+   "abbr": [
+    "GNB"
+   ],
+   "gauge_object_bytes": "0x10",
+   "vtable": "0x20569d0",
+   "copy_ops": [
+    {
+     "payload": 2,
+     "gauge": "0x8",
+     "size": 4
+    },
+    {
+     "payload": 6,
+     "gauge": "0xc",
+     "size": 2
+    }
+   ],
+   "payload_bytes_copied": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "copy_override": null,
+   "tick_payload_bytes": [],
+   "hud": [
+    {
+     "classjob": 37,
+     "hud_allowed": true,
+     "addon_id": "0x23e",
+     "addon_names_inferred": [
+      "JobHudGNB0"
+     ],
+     "fillers": [
+      "0xe801d0"
+     ]
+    }
+   ],
+   "client_gates": [
+    "0xe801d0[0] <- 0x8b2180: Action 16142 王家之盾 (Lv10, UnlockLink 0)",
+    "0xe801d0[1] <- 0x8b21e0: Trait 257 晶壤裝填 (Lv30, ClassJob 37, quest 0)",
+    "0xe801d0[2] <- 0x8b2160: registered Status 1833 王家之盾",
+    "0xe801d0[3] <- 0x8b2240: Trait 427 晶壤裝填效果提高 (Lv88, ClassJob 37, quest 0)"
+   ],
+   "registered_traits": [
+    "Trait 257 晶壤裝填 (Lv30, ClassJob 37, quest 0)",
+    "Trait 427 晶壤裝填效果提高 (Lv88, ClassJob 37, quest 0)"
+   ],
+   "registered_statuses": [
+    "Status 1833 王家之盾",
+    "Status 1842 撕喉預備",
+    "Status 1843 裂膛預備",
+    "Status 1844 穿目預備",
+    "Status 2686 超高速",
+    "Status 3839 命運之印預備",
+    "Status 2002 撕喉預備",
+    "Status 2003 裂膛預備",
+    "Status 2004 穿目預備",
+    "Status 3041 超高速預備",
+    "Status 4293 命運之印預備"
+   ],
+   "registered_actions": [
+    "Action 16142 王家之盾 (Lv10, UnlockLink 0)"
+   ],
+   "fields": [
+    {
+     "payload_off": 2,
+     "gauge_off": 8,
+     "size": 1,
+     "name": "Ammo",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "GunbreakerGauge.Ammo (byte)"
+     ],
+     "readers": [
+      "filler 0xe801d0[4] = u8[g+0x8]"
+     ],
+     "cost": [
+      "cost check secondary:73 (0x89e003) reads byte+0x8 for 16155 續劍 [UNVERIFIED: case-slice heuristic]"
+     ]
+    },
+    {
+     "payload_off": 3,
+     "gauge_off": 9,
+     "size": 1,
+     "name": null,
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [],
+     "readers": [],
+     "cost": [
+      "cost check secondary:73 (0x89e003) reads byte+0x9 for 16155 續劍 [UNVERIFIED: case-slice heuristic]"
+     ]
+    },
+    {
+     "payload_off": 4,
+     "gauge_off": 10,
+     "size": 2,
+     "name": "MaxTimerDuration",
+     "tag": "REF",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "GunbreakerGauge.MaxTimerDuration (short)"
+     ],
+     "readers": [],
+     "cost": []
+    },
+    {
+     "payload_off": 6,
+     "gauge_off": 12,
+     "size": 1,
+     "name": "AmmoComboStep",
+     "tag": "REF",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "GunbreakerGauge.AmmoComboStep (byte)"
+     ],
+     "readers": [],
+     "cost": []
+    },
+    {
+     "payload_off": 7,
+     "gauge_off": 13,
+     "size": 1,
+     "name": null,
+     "tag": "UNKNOWN",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [],
+     "readers": [],
+     "cost": []
+    }
+   ],
+   "encoding": {
+    "gauge": null,
+    "fields": [],
+    "gaps": [
+     "no rules mapping: zeroed payload"
+    ]
+   }
+  },
+  {
+   "classjobs": [
+    38
+   ],
+   "abbr": [
+    "DNC"
+   ],
+   "gauge_object_bytes": "0x10",
+   "vtable": "0x2056960",
+   "copy_ops": [
+    {
+     "payload": 2,
+     "gauge": "0x8",
+     "size": 4
+    },
+    {
+     "payload": 6,
+     "gauge": "0xc",
+     "size": 2
+    }
+   ],
+   "payload_bytes_copied": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "copy_override": null,
+   "tick_payload_bytes": [],
+   "hud": [
+    {
+     "classjob": 38,
+     "hud_allowed": true,
+     "addon_id": "0x23f",
+     "addon_names_inferred": [
+      "JobHudDNC0",
+      "JobHudDNC1"
+     ],
+     "fillers": [
+      "0xe802a0"
+     ]
+    }
+   ],
+   "client_gates": [
+    "0xe802a0[0] <- 0x8b18e0: Action 15997 標準舞步 (Lv15, UnlockLink 0)",
+    "0xe802a0[1] <- 0x8b1940: reads gauge byte+0xa, byte+0xd",
+    "0xe802a0[11] <- 0x8b1820: Trait 252 幻扇 (Lv30, ClassJob 38, quest 0)",
+    "0xe802a0[12] <- 0x8b1880: Trait 255 伶俐 (Lv76, ClassJob 38, quest 0)"
+   ],
+   "registered_traits": [
+    "Trait 252 幻扇 (Lv30, ClassJob 38, quest 0)",
+    "Trait 255 伶俐 (Lv76, ClassJob 38, quest 0)"
+   ],
+   "registered_statuses": [
+    "Status 1823 閉式舞姿",
+    "Status 2698 提拉納預備",
+    "Status 3868 結束動作預備"
+   ],
+   "registered_actions": [
+    "Action 15997 標準舞步 (Lv15, UnlockLink 0)"
+   ],
+   "fields": [
+    {
+     "payload_off": 2,
+     "gauge_off": 8,
+     "size": 1,
+     "name": "Feathers",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "DancerGauge.Feathers (byte)"
+     ],
+     "readers": [
+      "filler 0xe802a0[13] = u8[g+0x8]"
+     ],
+     "cost": []
+    },
+    {
+     "payload_off": 3,
+     "gauge_off": 9,
+     "size": 1,
+     "name": "Esprit",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "DancerGauge.Esprit (byte)"
+     ],
+     "readers": [
+      "filler 0xe802a0[14] = u8[g+0x9]"
+     ],
+     "cost": [
+      "cost check primary:54 (0x89c2f1) reads byte+0x9 for 16005 劍舞 [UNVERIFIED: case-slice heuristic]"
+     ]
+    },
+    {
+     "payload_off": 4,
+     "gauge_off": 10,
+     "size": 1,
+     "name": "_danceSteps",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "DancerGauge._danceSteps (FixedSizeArray4<byte>)"
+     ],
+     "readers": [
+      "filler 0xe802a0[1] via helper 0x8b1940 (byte+0xa)",
+      "filler 0xe802a0[4] = u8[g+0xa]"
+     ],
+     "cost": []
+    },
+    {
+     "payload_off": 5,
+     "gauge_off": 11,
+     "size": 1,
+     "name": null,
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [],
+     "readers": [
+      "filler 0xe802a0[5] = u8[g+0xb]"
+     ],
+     "cost": []
+    },
+    {
+     "payload_off": 6,
+     "gauge_off": 12,
+     "size": 1,
+     "name": null,
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [],
+     "readers": [
+      "filler 0xe802a0[6] = u8[g+0xc]"
+     ],
+     "cost": []
+    },
+    {
+     "payload_off": 7,
+     "gauge_off": 13,
+     "size": 1,
+     "name": null,
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [],
+     "readers": [
+      "filler 0xe802a0[1] via helper 0x8b1940 (byte+0xd)",
+      "filler 0xe802a0[7] = u8[g+0xd]"
+     ],
+     "cost": []
+    },
+    {
+     "payload_off": 8,
+     "gauge_off": 14,
+     "size": 1,
+     "name": "StepIndex",
+     "tag": "MEASURED-STATIC",
+     "copied": false,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "DancerGauge.StepIndex (byte)"
+     ],
+     "readers": [
+      "filler 0xe802a0[3] = u8[g+0xe]"
+     ],
+     "cost": []
+    },
+    {
+     "payload_off": 9,
+     "gauge_off": 15,
+     "size": 1,
+     "name": null,
+     "tag": "MEASURED-STATIC",
+     "copied": false,
+     "in_payload": true,
+     "tick": false,
+     "ref": [],
+     "readers": [],
+     "cost": [
+      "cost check secondary:91 (0x89e2bf) reads byte+0xf for 15989 瀑瀉, 15990 噴泉, 15991 逆瀑瀉 [UNVERIFIED: case-slice heuristic]"
+     ]
+    }
+   ],
+   "encoding": {
+    "gauge": null,
+    "fields": [],
+    "gaps": [
+     "no rules mapping: zeroed payload"
+    ]
+   }
+  },
+  {
+   "classjobs": [
+    39
+   ],
+   "abbr": [
+    "RPR"
+   ],
+   "gauge_object_bytes": "0x30",
+   "vtable": "0x2056a40",
+   "copy_ops": [
+    {
+     "payload": 2,
+     "gauge": "0x8",
+     "size": 4
+    },
+    {
+     "payload": 6,
+     "gauge": "0xc",
+     "size": 2
+    }
+   ],
+   "payload_bytes_copied": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "copy_override": null,
+   "tick_payload_bytes": [
+    4
+   ],
+   "hud": [
+    {
+     "classjob": 39,
+     "hud_allowed": true,
+     "addon_id": "0x240",
+     "addon_names_inferred": [
+      "JobHudRRP0",
+      "JobHudRRP1"
+     ],
+     "fillers": [
+      "0xe804f0"
+     ]
+    }
+   ],
+   "client_gates": [
+    "0xe804f0[0] <- 0x8b2650: Trait 379 靈魂 (Lv50, ClassJob 39, quest 0)",
+    "0xe804f0[1] <- 0x8b2690: Trait 384 魂衣 (Lv80, ClassJob 39, quest 69614)",
+    "0xe804f0[8] <- 0x8b26d0: Trait 384 魂衣 (Lv80, ClassJob 39, quest 69614)"
+   ],
+   "registered_traits": [
+    "Trait 379 靈魂 (Lv50, ClassJob 39, quest 0)",
+    "Trait 384 魂衣 (Lv80, ClassJob 39, quest 69614)"
+   ],
+   "registered_statuses": [
+    "Status 2595 回退預備",
+    "Status 2860 回退預備"
+   ],
+   "registered_actions": [
+    "Action 24398 團契 (Lv90, UnlockLink 0)"
+   ],
+   "fields": [
+    {
+     "payload_off": 2,
+     "gauge_off": 8,
+     "size": 1,
+     "name": "Soul",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "ReaperGauge.Soul (byte)"
+     ],
+     "readers": [
+      "filler 0xe804f0[2] = u8[g+0x8]"
+     ],
+     "cost": []
+    },
+    {
+     "payload_off": 3,
+     "gauge_off": 9,
+     "size": 1,
+     "name": "Shroud",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "ReaperGauge.Shroud (byte)"
+     ],
+     "readers": [
+      "filler 0xe804f0[3] = u8[g+0x9]"
+     ],
+     "cost": []
+    },
+    {
+     "payload_off": 4,
+     "gauge_off": 10,
+     "size": 2,
+     "name": "EnshroudedTimeRemaining",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": true,
+     "ref": [
+      "ReaperGauge.EnshroudedTimeRemaining (ushort)"
+     ],
+     "readers": [
+      "filler 0xe804f0[9] = a(('cmp', 'u16[g+0xa]', 0))",
+      "filler 0xe804f0[12] = u16[g+0xa]"
+     ],
+     "cost": [
+      "cost check secondary:112 (0x89e64a) reads word+0xa for 24398 團契 [UNVERIFIED: case-slice heuristic]"
+     ]
+    },
+    {
+     "payload_off": 6,
+     "gauge_off": 12,
+     "size": 1,
+     "name": "LemureShroud",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "ReaperGauge.LemureShroud (byte)"
+     ],
+     "readers": [
+      "filler 0xe804f0[10] = u8[g+0xc]"
+     ],
+     "cost": [
+      "cost check primary:82 (0x89c44c) reads byte+0xc for 24398 團契 [UNVERIFIED: case-slice heuristic]"
+     ]
+    },
+    {
+     "payload_off": 7,
+     "gauge_off": 13,
+     "size": 1,
+     "name": "VoidShroud",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "ReaperGauge.VoidShroud (byte)"
+     ],
+     "readers": [
+      "filler 0xe804f0[11] = u8[g+0xd]"
+     ],
+     "cost": []
+    },
+    {
+     "payload_off": 10,
+     "gauge_off": 16,
+     "size": 1,
+     "name": null,
+     "tag": "MEASURED-STATIC",
+     "copied": false,
+     "in_payload": true,
+     "tick": false,
+     "ref": [],
+     "readers": [],
+     "cost": [
+      "cost check secondary:113 (0x89e6cd) reads dword+0x10 for 24373 切割, 24374 增盈切割, 24375 地獄切割 [UNVERIFIED: case-slice heuristic]"
+     ]
+    },
+    {
+     "payload_off": 14,
+     "gauge_off": 20,
+     "size": 1,
+     "name": null,
+     "tag": "MEASURED-STATIC",
+     "copied": false,
+     "in_payload": true,
+     "tick": false,
+     "ref": [],
+     "readers": [],
+     "cost": [
+      "cost check secondary:113 (0x89e6cd) reads dword+0x14 for 24373 切割, 24374 增盈切割, 24375 地獄切割 [UNVERIFIED: case-slice heuristic]"
+     ]
+    },
+    {
+     "payload_off": 18,
+     "gauge_off": 24,
+     "size": 1,
+     "name": null,
+     "tag": "MEASURED-STATIC",
+     "copied": false,
+     "in_payload": false,
+     "tick": false,
+     "ref": [],
+     "readers": [],
+     "cost": [
+      "cost check secondary:113 (0x89e6cd) reads dword+0x18 for 24373 切割, 24374 增盈切割, 24375 地獄切割 [UNVERIFIED: case-slice heuristic]"
+     ]
+    },
+    {
+     "payload_off": 26,
+     "gauge_off": 32,
+     "size": 1,
+     "name": null,
+     "tag": "MEASURED-STATIC",
+     "copied": false,
+     "in_payload": false,
+     "tick": false,
+     "ref": [],
+     "readers": [],
+     "cost": [
+      "cost check secondary:113 (0x89e6cd) reads dword+0x20 for 24373 切割, 24374 增盈切割, 24375 地獄切割 [UNVERIFIED: case-slice heuristic]"
+     ]
+    }
+   ],
+   "encoding": {
+    "gauge": null,
+    "fields": [],
+    "gaps": [
+     "no rules mapping: zeroed payload"
+    ]
+   }
+  },
+  {
+   "classjobs": [
+    40
+   ],
+   "abbr": [
+    "SGE"
+   ],
+   "gauge_object_bytes": "0x10",
+   "vtable": "0x2056ab0",
+   "copy_ops": [
+    {
+     "payload": 2,
+     "gauge": "0x8",
+     "size": 4
+    },
+    {
+     "payload": 6,
+     "gauge": "0xc",
+     "size": 2
+    }
+   ],
+   "payload_bytes_copied": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "copy_override": null,
+   "tick_payload_bytes": [
+    2
+   ],
+   "hud": [
+    {
+     "classjob": 40,
+     "hud_allowed": true,
+     "addon_id": "0x241",
+     "addon_names_inferred": [
+      "JobHudGFF0",
+      "JobHudGFF1"
+     ],
+     "fillers": [
+      "0xe806f0"
+     ]
+    }
+   ],
+   "client_gates": [
+    "0xe806f0[0] <- 0x8b2ac0: Action 24290 均衡 (Lv30, UnlockLink 0)",
+    "0xe806f0[2] <- 0x8b2b00: Trait 370 蛇膽 (Lv45, ClassJob 40, quest 0)",
+    "0xe806f0[3] <- 0x8b2b40: Trait 373 蛇刺 (Lv66, ClassJob 40, quest 0)",
+    "0xe806f0[7] <- 0x8b2b80: ActionParam row (timer max)"
+   ],
+   "registered_traits": [
+    "Trait 374 攻擊魔法精通 (Lv72, ClassJob 40, quest 0)",
+    "Trait 376 攻擊魔法精通II (Lv82, ClassJob 40, quest 0)",
+    "Trait 370 蛇膽 (Lv45, ClassJob 40, quest 0)",
+    "Trait 373 蛇刺 (Lv66, ClassJob 40, quest 0)"
+   ],
+   "registered_statuses": [],
+   "registered_actions": [
+    "Action 24290 均衡 (Lv30, UnlockLink 0)"
+   ],
+   "fields": [
+    {
+     "payload_off": 2,
+     "gauge_off": 8,
+     "size": 2,
+     "name": "AddersgallTimer",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": true,
+     "ref": [
+      "SageGauge.AddersgallTimer (short)"
+     ],
+     "readers": [
+      "filler 0xe806f0[6] = u16[g+0x8]"
+     ],
+     "cost": []
+    },
+    {
+     "payload_off": 4,
+     "gauge_off": 10,
+     "size": 1,
+     "name": "Addersgall",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "SageGauge.Addersgall (byte)"
+     ],
+     "readers": [
+      "filler 0xe806f0[4] = u8[g+0xa]"
+     ],
+     "cost": []
+    },
+    {
+     "payload_off": 5,
+     "gauge_off": 11,
+     "size": 1,
+     "name": "Addersting",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "SageGauge.Addersting (byte)"
+     ],
+     "readers": [
+      "filler 0xe806f0[5] = u8[g+0xb]"
+     ],
+     "cost": [
+      "cost check primary:69 (0x89c4ea) reads byte+0xb for 24304 箭毒, 24316 箭毒II [UNVERIFIED: case-slice heuristic]"
+     ]
+    },
+    {
+     "payload_off": 6,
+     "gauge_off": 12,
+     "size": 1,
+     "name": "Eukrasia",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "SageGauge.Eukrasia (byte)"
+     ],
+     "readers": [
+      "filler 0xe806f0[1] = (u8[g+0xc] and 1)"
+     ],
+     "cost": []
+    },
+    {
+     "payload_off": 7,
+     "gauge_off": 13,
+     "size": 1,
+     "name": null,
+     "tag": "UNKNOWN",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [],
+     "readers": [],
+     "cost": []
+    }
+   ],
+   "encoding": {
+    "gauge": null,
+    "fields": [],
+    "gaps": [
+     "no rules mapping: zeroed payload"
+    ]
+   }
+  },
+  {
+   "classjobs": [
+    41
+   ],
+   "abbr": [
+    "VPR"
+   ],
+   "gauge_object_bytes": "0x18",
+   "vtable": "0x2056b20",
+   "copy_ops": [
+    {
+     "payload": 2,
+     "gauge": "0x8",
+     "size": 8
+    },
+    {
+     "payload": 10,
+     "gauge": "0x10",
+     "size": 2
+    }
+   ],
+   "payload_bytes_copied": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "copy_override": null,
+   "tick_payload_bytes": [
+    8
+   ],
+   "hud": [
+    {
+     "classjob": 41,
+     "hud_allowed": true,
+     "addon_id": "0x242",
+     "addon_names_inferred": [
+      "JobHudRDB0",
+      "JobHudRDB1"
+     ],
+     "fillers": [
+      "0xe80830"
+     ]
+    }
+   ],
+   "client_gates": [
+    "0xe80830[0] <- 0x8b3400: Action 34610 參之牙【側擊】 (Lv30, UnlockLink 0)",
+    "0xe80830[1] <- 0x8b3320: Trait 528 飛蛇之魂 (Lv82, ClassJob 41, quest 0)",
+    "0xe80830[6] <- 0x8b3350: Trait 530 飛蛇之魂效果提高 (Lv88, ClassJob 41, quest 0)",
+    "0xe80830[7] <- 0x8b3390: Trait 531 祖靈之魂 (Lv90, ClassJob 41, quest 0)",
+    "0xe80830[13] <- 0x8b33c0: Trait 533 祖靈之魂效果提高 (Lv96, ClassJob 41, quest 0)"
+   ],
+   "registered_traits": [
+    "Trait 528 飛蛇之魂 (Lv82, ClassJob 41, quest 0)",
+    "Trait 530 飛蛇之魂效果提高 (Lv88, ClassJob 41, quest 0)",
+    "Trait 531 祖靈之魂 (Lv90, ClassJob 41, quest 0)",
+    "Trait 533 祖靈之魂效果提高 (Lv96, ClassJob 41, quest 0)"
+   ],
+   "registered_statuses": [
+    "Status 3661 ",
+    "Status 3662 ",
+    "Status 3663 ",
+    "Status 3664 ",
+    "Status 3655 ",
+    "Status 3656 ",
+    "Status 3645 銳牙【側擊】",
+    "Status 3646 銳牙【側裂】",
+    "Status 3647 銳牙【背擊】",
+    "Status 3648 銳牙【背裂】",
+    "Status 3649 大銳牙【亂擊】",
+    "Status 3650 大銳牙【亂裂】",
+    "Status 3672 蛇銳牙【咬創】 ",
+    "Status 3772 蛇銳牙【穿裂】 ",
+    "Status 4078 ",
+    "Status 4080 ",
+    "Status 4085 ",
+    "Status 4086 ",
+    "Status 4087 ",
+    "Status 4088 ",
+    "Status 4089 ",
+    "Status 4090 ",
+    "Status 4091 ",
+    "Status 4092 ",
+    "Status 4093 ",
+    "Status 4081 ",
+    "Status 4082 ",
+    "Status 4083 ",
+    "Status 4084 "
+   ],
+   "registered_actions": [
+    "Action 34606 壹之牙【咬創】 (Lv1, UnlockLink 0)",
+    "Action 34607 壹之牙【穿裂】 (Lv10, UnlockLink 0)",
+    "Action 34608 貳之牙【猛襲】 (Lv5, UnlockLink 0)",
+    "Action 34609 貳之牙【疾速】 (Lv20, UnlockLink 0)",
+    "Action 34610 參之牙【側擊】 (Lv30, UnlockLink 0)",
+    "Action 34611 參之牙【側裂】 (Lv30, UnlockLink 0)",
+    "Action 34612 參之牙【背擊】 (Lv30, UnlockLink 0)",
+    "Action 34613 參之牙【背裂】 (Lv30, UnlockLink 0)",
+    "Action 34616 貳之大牙【猛襲】 (Lv40, UnlockLink 0)",
+    "Action 34617 貳之大牙【疾速】 (Lv45, UnlockLink 0)",
+    "Action 34618 參之大牙【亂擊】 (Lv50, UnlockLink 0)",
+    "Action 34619 參之大牙【亂裂】 (Lv50, UnlockLink 0)"
+   ],
+   "fields": [
+    {
+     "payload_off": 2,
+     "gauge_off": 8,
+     "size": 1,
+     "name": "RattlingCoilStacks",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "ViperGauge.RattlingCoilStacks (byte)"
+     ],
+     "readers": [
+      "filler 0xe80830[5] = u8[g+0x8]"
+     ],
+     "cost": [
+      "cost check primary:87 (0x89c8f0) reads byte+0x8 for 34633 飛蛇之尾 [UNVERIFIED: case-slice heuristic]",
+      "cost check secondary:73 (0x89e003) reads byte+0x8 for 35920 蛇尾術, 35921 雙牙連術, 35922 雙牙亂術 [UNVERIFIED: case-slice heuristic]"
+     ]
+    },
+    {
+     "payload_off": 3,
+     "gauge_off": 9,
+     "size": 1,
+     "name": "AnguineTribute",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "ViperGauge.AnguineTribute (byte)"
+     ],
+     "readers": [
+      "filler 0xe80830[12] = u8[g+0x9]"
+     ],
+     "cost": [
+      "cost check secondary:73 (0x89e003) reads byte+0x9 for 35920 蛇尾術, 35921 雙牙連術, 35922 雙牙亂術 [UNVERIFIED: case-slice heuristic]"
+     ]
+    },
+    {
+     "payload_off": 4,
+     "gauge_off": 10,
+     "size": 1,
+     "name": "SerpentOffering",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "ViperGauge.SerpentOffering (byte)"
+     ],
+     "readers": [
+      "filler 0xe80830[8] = u8[g+0xa]"
+     ],
+     "cost": [
+      "cost check primary:88 (0x89c921) reads byte+0xa for 34626 祖靈降臨 [UNVERIFIED: case-slice heuristic]"
+     ]
+    },
+    {
+     "payload_off": 5,
+     "gauge_off": 11,
+     "size": 1,
+     "name": "DreadCombo",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "ViperGauge.DreadCombo (DreadCombo)"
+     ],
+     "readers": [],
+     "cost": [
+      "cost check secondary:136 (0x89ed5e) reads byte+0xb for 34606 壹之牙【咬創】, 34607 壹之牙【穿裂】, 34614 壹之大牙【咬創】 [UNVERIFIED: case-slice heuristic]"
+     ]
+    },
+    {
+     "payload_off": 6,
+     "gauge_off": 12,
+     "size": 1,
+     "name": null,
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [],
+     "readers": [],
+     "cost": [
+      "cost check secondary:136 (0x89ed5e) reads byte+0xc for 34606 壹之牙【咬創】, 34607 壹之牙【穿裂】, 34614 壹之大牙【咬創】 [UNVERIFIED: case-slice heuristic]"
+     ]
+    },
+    {
+     "payload_off": 7,
+     "gauge_off": 13,
+     "size": 1,
+     "name": null,
+     "tag": "UNKNOWN",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [],
+     "readers": [],
+     "cost": []
+    },
+    {
+     "payload_off": 8,
+     "gauge_off": 14,
+     "size": 2,
+     "name": "ReawakenedTimer",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": true,
+     "ref": [
+      "ViperGauge.ReawakenedTimer (ushort)"
+     ],
+     "readers": [
+      "filler 0xe80830[14] = u16[g+0xe]"
+     ],
+     "cost": [
+      "cost check secondary:135 (0x89ec6d) reads word+0xe for 34620 壹之蛇【強碎】, 34623 壹之大蛇【強碎】, 34626 祖靈降臨 [UNVERIFIED: case-slice heuristic]"
+     ]
+    },
+    {
+     "payload_off": 10,
+     "gauge_off": 16,
+     "size": 1,
+     "name": "SerpentComboState",
+     "tag": "REF",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "ViperGauge.SerpentComboState (byte)"
+     ],
+     "readers": [],
+     "cost": []
+    },
+    {
+     "payload_off": 11,
+     "gauge_off": 17,
+     "size": 1,
+     "name": null,
+     "tag": "UNKNOWN",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [],
+     "readers": [],
+     "cost": []
+    }
+   ],
+   "encoding": {
+    "gauge": null,
+    "fields": [],
+    "gaps": [
+     "no rules mapping: zeroed payload"
+    ]
+   }
+  },
+  {
+   "classjobs": [
+    42
+   ],
+   "abbr": [
+    "PCT"
+   ],
+   "gauge_object_bytes": "0x10",
+   "vtable": "0x2056b90",
+   "copy_ops": [
+    {
+     "payload": 2,
+     "gauge": "0x8",
+     "size": 4
+    },
+    {
+     "payload": 6,
+     "gauge": "0xc",
+     "size": 2
+    }
+   ],
+   "payload_bytes_copied": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "copy_override": null,
+   "tick_payload_bytes": [],
+   "hud": [
+    {
+     "classjob": 42,
+     "hud_allowed": true,
+     "addon_id": "0x243",
+     "addon_names_inferred": [
+      "JobHudRPM0",
+      "JobHudRPM1"
+     ],
+     "fillers": [
+      "0xe80a70"
+     ]
+    }
+   ],
+   "client_gates": [
+    "0xe80a70[0] <- 0x8b41a0: Action 34664 絨球彩繪 (Lv30, UnlockLink 0)",
+    "0xe80a70[1] <- 0x8b4200: Action 34668 重錘彩繪 (Lv50, UnlockLink 0)",
+    "0xe80a70[2] <- 0x8b4230: Action 34669 星空彩繪 (Lv70, UnlockLink 0)",
+    "0xe80a70[3] <- 0x8b41d0: Trait 545 彩繪效果提高IV (Lv96, ClassJob 42, quest 0)"
+   ],
+   "registered_traits": [
+    "Trait 537 調色值 (Lv60, ClassJob 42, quest 0)",
+    "Trait 538 顏料魔法效果提高 (Lv80, ClassJob 42, quest 0)",
+    "Trait 542 調色板效果提高 (Lv90, ClassJob 42, quest 0)",
+    "Trait 545 彩繪效果提高IV (Lv96, ClassJob 42, quest 0)"
+   ],
+   "registered_statuses": [
+    "Status 3674 減色混合",
+    "Status 3691 色調反轉",
+    "Status 3675 乙太色調",
+    "Status 3676 乙太色調II",
+    "Status 4100 乙太色調",
+    "Status 4101 乙太色調II",
+    "Status 4102 減色混合",
+    "Status 4105 絨球彩繪",
+    "Status 4106 翅膀彩繪",
+    "Status 4107 獸爪彩繪",
+    "Status 4108 尖牙彩繪",
+    "Status 4124 絨球素描",
+    "Status 4125 翅膀素描",
+    "Status 4126 獸爪素描",
+    "Status 4127 尖牙素描"
+   ],
+   "registered_actions": [
+    "Action 34664 絨球彩繪 (Lv30, UnlockLink 0)",
+    "Action 34668 重錘彩繪 (Lv50, UnlockLink 0)",
+    "Action 34669 星空彩繪 (Lv70, UnlockLink 0)",
+    "Action 34686 油性坦培拉塗層 (Lv88, UnlockLink 0)",
+    "Action 34651 勁風之綠 (Lv5, UnlockLink 0)",
+    "Action 34657 中勁風之綠 (Lv35, UnlockLink 0)",
+    "Action 34652 水花之藍 (Lv15, UnlockLink 0)",
+    "Action 34658 中水花之藍 (Lv45, UnlockLink 0)",
+    "Action 34654 巨岩之純黃 (Lv60, UnlockLink 0)",
+    "Action 34660 中巨岩之純黃 (Lv60, UnlockLink 0)",
+    "Action 34655 雷電之品紅 (Lv60, UnlockLink 0)",
+    "Action 34661 中雷電之品紅 (Lv60, UnlockLink 0)"
+   ],
+   "fields": [
+    {
+     "payload_off": 2,
+     "gauge_off": 8,
+     "size": 1,
+     "name": "PalleteGauge",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "PictomancerGauge.PalleteGauge (byte)"
+     ],
+     "readers": [],
+     "cost": [
+      "cost check primary:91 (0x89ca11) reads byte+0x8 for 34683 減色混合 [UNVERIFIED: case-slice heuristic]",
+      "cost check secondary:73 (0x89e003) reads byte+0x8 for 34689 動物彩繪, 34690 武器彩繪, 34691 風景彩繪 [UNVERIFIED: case-slice heuristic]"
+     ]
+    },
+    {
+     "payload_off": 3,
+     "gauge_off": 9,
+     "size": 1,
+     "name": null,
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [],
+     "readers": [],
+     "cost": [
+      "cost check secondary:73 (0x89e003) reads byte+0x9 for 34689 動物彩繪, 34690 武器彩繪, 34691 風景彩繪 [UNVERIFIED: case-slice heuristic]"
+     ]
+    },
+    {
+     "payload_off": 4,
+     "gauge_off": 10,
+     "size": 1,
+     "name": "Paint",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "PictomancerGauge.Paint (byte)"
+     ],
+     "readers": [],
+     "cost": [
+      "cost check primary:92 (0x89ca5f) reads byte+0xa for 34662 神聖之白, 34663 隕星之黑 [UNVERIFIED: case-slice heuristic]",
+      "cost check secondary:139 (0x89efb4) reads byte+0xa for 34678 重錘敲章 [UNVERIFIED: case-slice heuristic]"
+     ]
+    },
+    {
+     "payload_off": 5,
+     "gauge_off": 11,
+     "size": 1,
+     "name": "CanvasFlags",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "PictomancerGauge.CanvasFlags (CanvasFlags)"
+     ],
+     "readers": [
+      "filler 0xe80a70[6] = cmovne(0|4; ('test', 'u8[g+0xb]', 8))",
+      "filler 0xe80a70[7] = ((u8[g+0xb] shr 4) and 1)"
+     ],
+     "cost": []
+    },
+    {
+     "payload_off": 6,
+     "gauge_off": 12,
+     "size": 1,
+     "name": "CreatureFlags",
+     "tag": "MEASURED-STATIC",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [
+      "PictomancerGauge.CreatureFlags (CreatureFlags)"
+     ],
+     "readers": [
+      "filler 0xe80a70[4] = cmovne(0|1; ('test', 'u8[g+0xc]', 16))",
+      "filler 0xe80a70[5] = cmove((cmove(((u8[g+0xc] and 1) or 2)|(u8[g+0xc] and 1); ('test', 'u8[g+0xc]', 16)) or 4)|cmove(((u8[g+0xc] and 1) or 2)|(u8[g+0xc] and 1); ('test', 'u8[g+0xc]', 16)); ('test', 'u8[g+0xc]', 16))"
+     ],
+     "cost": [
+      "cost check primary:95 (0x89cb8b) reads byte+0xc for 34676 莫古利激流 [UNVERIFIED: case-slice heuristic]"
+     ]
+    },
+    {
+     "payload_off": 7,
+     "gauge_off": 13,
+     "size": 1,
+     "name": null,
+     "tag": "UNKNOWN",
+     "copied": true,
+     "in_payload": true,
+     "tick": false,
+     "ref": [],
+     "readers": [],
+     "cost": []
+    }
+   ],
+   "encoding": {
+    "gauge": null,
+    "fields": [],
+    "gaps": [
+     "no rules mapping: zeroed payload"
+    ]
+   }
+  }
+ ]
+}

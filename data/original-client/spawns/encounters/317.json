@@ -1,0 +1,4035 @@
+{
+ "schemaVersion": 1,
+ "tool": "original-client-spawns-arr/2026-12-06.1",
+ "generated": "2026-12-06",
+ "territory": {
+  "territoryType": 317,
+  "bg": "f1f3",
+  "placeNameId": 56,
+  "placeName": "黑衣森林南部林區",
+  "collisionBounds": {
+   "min": [
+    -1214.833,
+    -45.586,
+    -599.693
+   ],
+   "max": [
+    957.376,
+    311.487,
+    1351.364
+   ]
+  },
+  "collisionBoundsSource": "state/conversion-cache/territories/f1f3/collision/manifest.json"
+ },
+ "status": "candidate-data; nothing is official; runtime_ready=false; not verified in the client",
+ "clientLayoutFinding": {
+  "battleNpcObjectsInLevelLgb": null,
+  "summary": "Not measured here: no level file was read for this territory (no scan, per task). The world evidence pack (v3) reports BattleNPC objects in only two planner.lgb files, f1d1 (170, name id 0) and the w1f2 planner (12); that claim is not re-verified. Placements below come from the legacy export, AkuTrack observations and the Level sheet.",
+  "audit": null
+ },
+ "sources": {
+  "sapphire_33_reference": {
+   "repository": "https://github.com/SapphireServer/Sapphire",
+   "commit": "620aed104d06943b229c1dd2d18e60fd5088d76d",
+   "licence": "AGPL-3.0",
+   "scope": "README targets international 3.3; capture build unknown; joined by zone code == TC TerritoryType.Name (without _re)",
+   "viaPack": "tables/sapphire_legacy_layouts.jsonl.gz, tables/sapphire_legacy_patrol_points.jsonl.gz",
+   "fileSha256": [
+    "cb6d96471c5161217770548222dce1ec5d40e4af56668098b6396da83125ba86"
+   ]
+  },
+  "akutrack_api_observations": {
+   "path": "work/world-evidence-pack/v5-objects/aku_track_observations/catalogue/battle_npc_observations.jsonl.gz",
+   "sha256": "f5d351faac0e138b98d4d098d871b61536f4df66e588b10f2d382a8ceb2c78bb",
+   "scope": "community collector observations (AkuTrack API snapshot, 643,591 BattleNpc rows, international data, collector version/patch unknown, all rows _TW_7_3_verified=false); position = where an actor was seen; no HP, level or hostility flag; several rows per monster"
+  },
+  "tc_sheet:Level": {
+   "sheet": "Level (TC), via tables/tw_client_placement_references.jsonl.gz",
+   "commit": "8adc04cbe4eb469017025a80d9a439451805523d"
+  },
+  "tc_sheet": {
+   "installedSheets": {
+    "BNpcName.exh": "3792f3ab9a9ab56e7efc87ca6a2b5753c43c7a524d0cb6ee547b99f1ca68159b",
+    "BNpcName_0_tc.exd": "bdc0caaaa41d34bcc14a31f5ef2a0571eeea28bc0dd0845e6ad68875496d2106",
+    "BNpcBase.exh": "16fefa46af7acff88e5de7e2cd09ba4db31f5333780a96ad09c3d61a48f71261",
+    "BNpcBase_0.exd": "d6750ce3df187b648f2ad50ebf44eee0e8b51356e01f685cfd06e8e5a807477a",
+    "TerritoryType.exh": "374b7abf80c4fb479e08358b64d551583eec51f0d7f31da5914460f16c20921f",
+    "TerritoryType_1.exd": "3d5a8bc81568adc71de19364fcafae651172b8117bcc087b6145408eeedfa280",
+    "PlaceName.exh": "6814b0a42111a0ae18dd4832ae25baadd7e5975708e3310af9b44b584ee5a37c",
+    "PlaceName_0_tc.exd": "c08038ae03e433b8836f3937fd4e5d4c68c871548bdf9d41a277e882e5a01f5f",
+    "ContentFinderCondition.exh": "5ed31a4712fcbf6959291776b689697161db12d47f751ab55f14205b9e1f91be",
+    "ContentFinderCondition_0_tc.exd": "1da6f8f18bfd8ece8f4e567815d8e1fe3806618634cc4bd359193b52d9f358d6"
+   }
+  },
+  "client_planner_lgb_retained_fields": {
+   "path": "work/world-evidence-pack/v3/research_completion/rule_completion/verified_retained_bnpc/official_retained_bnpc_fields_all.jsonl.gz",
+   "used": false
+  }
+ },
+ "fieldProvenance": {
+  "ambient[].bnpcBase / points[].*raw": {
+   "source": "sapphire_33_reference",
+   "tier": "legacy_layout_candidate",
+   "note": "Old PS3-era placement export; raw values; nothing here is verified for the installed 7.3 client."
+  },
+  "ambient[].bnpcName.tcName": {
+   "source": "tc_sheet:BNpcName column 0 (installed TC exd)",
+   "tier": "client_sheet"
+  },
+  "ambient[].interpreted.*": {
+   "source": "project rules named in each entry",
+   "tier": "implementation_choice"
+  },
+  "ambient[].hp": {
+   "source": "stats_monster_hp_context_groups_community",
+   "tier": "observation_cluster",
+   "note": "null for every territory in this batch"
+  },
+  "candidateClusters[]": {
+   "source": "akutrack_api_observations",
+   "tier": "observation_cluster",
+   "note": "Greedy leader clusters (radius 15.0 m, implementation_choice) of observed actor positions. Not spawn anchors; wander/respawn null; level null (the source has none)."
+  },
+  "separate.levelSheet[]": {
+   "source": "tc_sheet:Level",
+   "tier": "client_layout",
+   "note": "Client Level sheet rows of type 9 (Object = BNpcBase)."
+  },
+  "x_arr.*": {
+   "source": "this batch (work/spawn-data/build_spawns_arr.py)",
+   "tier": "implementation_choice",
+   "note": "Extension fields: pack and boss hints are INFERRED from layer names, BNpcBase.Rank and proximity; none is evidence of a rule."
+  }
+ },
+ "ambient": [
+  {
+   "groupKey": "317.ambient.1453.1711",
+   "bnpcBase": {
+    "value": 1711,
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 1453,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "tcName": {
+     "value": "第269團募緣修士 韃札",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelRange": {
+    "value": [
+     45,
+     45
+    ],
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate"
+   },
+   "count": 1,
+   "layers": [
+    "QB_JobBlm450_001_01"
+   ],
+   "interpreted": {
+    "respawnSeconds": {
+     "byRawValue": {
+      "120": 1
+     },
+     "tier": "implementation_choice",
+     "rule": "popInterval read as seconds (unit not stated by the export; Sapphire Territory.cpp compares seconds)"
+    },
+    "wanderRadiusM": {
+     "byRawValue": {
+      "6": 1
+     },
+     "tier": "implementation_choice",
+     "rule": "wanderingRange read as metres around the anchor; 0 = stationary"
+    },
+    "aggro": {
+     "byAssumedValue": {
+      "presence 80 m": 1
+     },
+     "tier": "implementation_choice",
+     "rule": "activeType 1 = passive, otherwise the Sense/SenseRange pairs (SenseType names after Sapphire Common.h); no level-difference shrink or cone applied"
+    }
+   },
+   "points": [
+    {
+     "instanceId": 4294979,
+     "position": [
+      378.5916,
+      2.5177,
+      156.5422
+     ],
+     "rotationRad": 1.0051,
+     "level": 45,
+     "layer": "QB_JobBlm450_001_01",
+     "layerGroupId": 93036,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       80,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 8,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/QB_JobBlm450_001_01/bnpcs/4294979",
+     "x_arr": {
+      "packId": "317:legacy:pack000"
+     }
+    }
+   ],
+   "hp": {
+    "value": null,
+    "levelsWithoutObservation": [
+     45
+    ],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster",
+    "note": "no HP observation exists for this territory in the pack (the table covers 16 field maps and some later territories only); never invented"
+   },
+   "observedInMappy": {
+    "rows": 0,
+    "levels": [],
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no Mappy rows exist for this territory in the pack"
+   },
+   "x_arr": {
+    "bnpcBaseSheet": {
+     "value": {
+      "battalion": 0,
+      "linkRace": 0,
+      "rank": 0,
+      "scale": 1.5,
+      "modelChara": 5,
+      "behavior": 0
+     },
+     "source": "tc_sheet:BNpcBase (cols Behavior,Battalion,LinkRace,Rank,Scale,ModelChara)",
+     "tier": "client_sheet"
+    },
+    "observedInAku": {
+     "rows": 1,
+     "source": "akutrack_api_observations",
+     "tier": "observation_cluster",
+     "clusters": [
+      {
+       "clusterId": "obs:317:1711:1453:0",
+       "centroid": [
+        378.5916,
+        2.5177,
+        156.5422
+       ],
+       "members": 1,
+       "memberRadiusM": 0.0,
+       "levels": [],
+       "observationIds": [
+        "aku:873309"
+       ],
+       "x_arr": {
+        "source": "akutrack_api_observations",
+        "tier": "observation_cluster",
+        "spreadP90M": 0.0,
+        "extentM": 0.0,
+        "roamCandidate": false,
+        "modelCharaIdSeen": [
+         5
+        ],
+        "hitRadiusSeen": [
+         0.9
+        ]
+       }
+      }
+     ]
+    },
+    "bossHint": {
+     "value": false,
+     "label": "INFERRED",
+     "tier": "implementation_choice",
+     "basis": [
+      "none"
+     ]
+    },
+    "hostilityUndecided": {
+     "value": true,
+     "label": "INFERRED",
+     "basis": "BNpcBase.Battalion=0 (not 4); placed in a legacy encounter layer; could be an enemy, an ally or a scripted NPC; not decided here"
+    }
+   }
+  },
+  {
+   "groupKey": "317.ambient.1933.1715",
+   "bnpcBase": {
+    "value": 1715,
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 1933,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "tcName": {
+     "value": "虛無回聲",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelRange": {
+    "value": [
+     44,
+     44
+    ],
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate"
+   },
+   "count": 11,
+   "layers": [
+    "QB_JobBlm450_001_01",
+    "QB_JobBlm450_001_02",
+    "QB_JobBlm450_001_03"
+   ],
+   "interpreted": {
+    "respawnSeconds": {
+     "byRawValue": {
+      "120": 11
+     },
+     "tier": "implementation_choice",
+     "rule": "popInterval read as seconds (unit not stated by the export; Sapphire Territory.cpp compares seconds)"
+    },
+    "wanderRadiusM": {
+     "byRawValue": {
+      "6": 11
+     },
+     "tier": "implementation_choice",
+     "rule": "wanderingRange read as metres around the anchor; 0 = stationary"
+    },
+    "aggro": {
+     "byAssumedValue": {
+      "presence 80 m": 11
+     },
+     "tier": "implementation_choice",
+     "rule": "activeType 1 = passive, otherwise the Sense/SenseRange pairs (SenseType names after Sapphire Common.h); no level-difference shrink or cone applied"
+    }
+   },
+   "points": [
+    {
+     "instanceId": 4294988,
+     "position": [
+      381.1659,
+      3.1152,
+      162.2867
+     ],
+     "rotationRad": -0.937,
+     "level": 44,
+     "layer": "QB_JobBlm450_001_01",
+     "layerGroupId": 93036,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       80,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/QB_JobBlm450_001_01/bnpcs/4294988",
+     "x_arr": {
+      "packId": "317:legacy:pack000"
+     }
+    },
+    {
+     "instanceId": 4294989,
+     "position": [
+      377.0657,
+      3.6039,
+      165.306
+     ],
+     "rotationRad": -0.937,
+     "level": 44,
+     "layer": "QB_JobBlm450_001_01",
+     "layerGroupId": 93036,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       80,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/QB_JobBlm450_001_01/bnpcs/4294989",
+     "x_arr": {
+      "packId": "317:legacy:pack000"
+     }
+    },
+    {
+     "instanceId": 4294990,
+     "position": [
+      369.831,
+      3.7321,
+      164.3675
+     ],
+     "rotationRad": -0.937,
+     "level": 44,
+     "layer": "QB_JobBlm450_001_01",
+     "layerGroupId": 93036,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       80,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/QB_JobBlm450_001_01/bnpcs/4294990",
+     "x_arr": {
+      "packId": "317:legacy:pack000"
+     }
+    },
+    {
+     "instanceId": 4295003,
+     "position": [
+      385.1614,
+      3.3661,
+      170.8351
+     ],
+     "rotationRad": -0.0,
+     "level": 44,
+     "layer": "QB_JobBlm450_001_02",
+     "layerGroupId": 93037,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       80,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/QB_JobBlm450_001_02/bnpcs/4295003",
+     "x_arr": {
+      "packId": "317:legacy:pack000"
+     }
+    },
+    {
+     "instanceId": 4295004,
+     "position": [
+      375.8868,
+      4.1143,
+      167.9921
+     ],
+     "rotationRad": -0.0,
+     "level": 44,
+     "layer": "QB_JobBlm450_001_02",
+     "layerGroupId": 93037,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       80,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/QB_JobBlm450_001_02/bnpcs/4295004",
+     "x_arr": {
+      "packId": "317:legacy:pack000"
+     }
+    },
+    {
+     "instanceId": 4295005,
+     "position": [
+      380.5866,
+      1.1209,
+      151.0641
+     ],
+     "rotationRad": -0.0,
+     "level": 44,
+     "layer": "QB_JobBlm450_001_02",
+     "layerGroupId": 93037,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       80,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/QB_JobBlm450_001_02/bnpcs/4295005",
+     "x_arr": {
+      "packId": "317:legacy:pack000"
+     }
+    },
+    {
+     "instanceId": 4295006,
+     "position": [
+      372.8255,
+      2.3739,
+      157.8094
+     ],
+     "rotationRad": -0.0,
+     "level": 44,
+     "layer": "QB_JobBlm450_001_02",
+     "layerGroupId": 93037,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       80,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/QB_JobBlm450_001_02/bnpcs/4295006",
+     "x_arr": {
+      "packId": "317:legacy:pack000"
+     }
+    },
+    {
+     "instanceId": 4295018,
+     "position": [
+      379.573,
+      3.6307,
+      167.4913
+     ],
+     "rotationRad": -0.0,
+     "level": 44,
+     "layer": "QB_JobBlm450_001_03",
+     "layerGroupId": 93038,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       80,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/QB_JobBlm450_001_03/bnpcs/4295018",
+     "x_arr": {
+      "packId": "317:legacy:pack000"
+     }
+    },
+    {
+     "instanceId": 4295019,
+     "position": [
+      383.6827,
+      1.6502,
+      150.1208
+     ],
+     "rotationRad": -0.0,
+     "level": 44,
+     "layer": "QB_JobBlm450_001_03",
+     "layerGroupId": 93038,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       80,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/QB_JobBlm450_001_03/bnpcs/4295019",
+     "x_arr": {
+      "packId": "317:legacy:pack000"
+     }
+    },
+    {
+     "instanceId": 4295020,
+     "position": [
+      377.5219,
+      0.8724,
+      152.6716
+     ],
+     "rotationRad": -0.0,
+     "level": 44,
+     "layer": "QB_JobBlm450_001_03",
+     "layerGroupId": 93038,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       80,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/QB_JobBlm450_001_03/bnpcs/4295020",
+     "x_arr": {
+      "packId": "317:legacy:pack000"
+     }
+    },
+    {
+     "instanceId": 4295021,
+     "position": [
+      374.8097,
+      2.1526,
+      157.4544
+     ],
+     "rotationRad": -0.0,
+     "level": 44,
+     "layer": "QB_JobBlm450_001_03",
+     "layerGroupId": 93038,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       80,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/QB_JobBlm450_001_03/bnpcs/4295021",
+     "x_arr": {
+      "packId": "317:legacy:pack000"
+     }
+    }
+   ],
+   "hp": {
+    "value": null,
+    "levelsWithoutObservation": [
+     44
+    ],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster",
+    "note": "no HP observation exists for this territory in the pack (the table covers 16 field maps and some later territories only); never invented"
+   },
+   "observedInMappy": {
+    "rows": 0,
+    "levels": [],
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no Mappy rows exist for this territory in the pack"
+   },
+   "x_arr": {
+    "bnpcBaseSheet": {
+     "value": {
+      "battalion": 4,
+      "linkRace": 0,
+      "rank": 0,
+      "scale": 2.0,
+      "modelChara": 265,
+      "behavior": 0
+     },
+     "source": "tc_sheet:BNpcBase (cols Behavior,Battalion,LinkRace,Rank,Scale,ModelChara)",
+     "tier": "client_sheet"
+    },
+    "observedInAku": {
+     "rows": 11,
+     "source": "akutrack_api_observations",
+     "tier": "observation_cluster",
+     "clusters": [
+      {
+       "clusterId": "obs:317:1715:1933:0",
+       "centroid": [
+        378.3473,
+        2.6695,
+        158.3085
+       ],
+       "members": 5,
+       "memberRadiusM": 10.99,
+       "levels": [],
+       "observationIds": [
+        "aku:1257233",
+        "aku:16184479",
+        "aku:873419",
+        "aku:873487",
+        "aku:2910009"
+       ],
+       "x_arr": {
+        "source": "akutrack_api_observations",
+        "tier": "observation_cluster",
+        "spreadP90M": 10.99,
+        "extentM": 21.41,
+        "roamCandidate": false,
+        "modelCharaIdSeen": [
+         265
+        ],
+        "hitRadiusSeen": [
+         0.8
+        ]
+       }
+      },
+      {
+       "clusterId": "obs:317:1715:1933:1",
+       "centroid": [
+        368.2415,
+        -0.4864,
+        145.3205
+       ],
+       "members": 4,
+       "memberRadiusM": 8.38,
+       "levels": [],
+       "observationIds": [
+        "aku:20017891",
+        "aku:20017888",
+        "aku:20017890",
+        "aku:20017887"
+       ],
+       "x_arr": {
+        "source": "akutrack_api_observations",
+        "tier": "observation_cluster",
+        "spreadP90M": 8.38,
+        "extentM": 13.83,
+        "roamCandidate": false,
+        "modelCharaIdSeen": [
+         265
+        ],
+        "hitRadiusSeen": [
+         0.8
+        ]
+       }
+      },
+      {
+       "clusterId": "obs:317:1715:1933:2",
+       "centroid": [
+        384.9893,
+        3.2548,
+        169.4971
+       ],
+       "members": 2,
+       "memberRadiusM": 1.18,
+       "levels": [],
+       "observationIds": [
+        "aku:873451",
+        "aku:2910005"
+       ],
+       "x_arr": {
+        "source": "akutrack_api_observations",
+        "tier": "observation_cluster",
+        "spreadP90M": 1.18,
+        "extentM": 2.35,
+        "roamCandidate": false,
+        "modelCharaIdSeen": [
+         265
+        ],
+        "hitRadiusSeen": [
+         0.8
+        ]
+       }
+      }
+     ]
+    },
+    "bossHint": {
+     "value": false,
+     "label": "INFERRED",
+     "tier": "implementation_choice",
+     "basis": [
+      "none"
+     ]
+    }
+   }
+  },
+  {
+   "groupKey": "317.ambient.1932.1714",
+   "bnpcBase": {
+    "value": 1714,
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 1932,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "tcName": {
+     "value": "虛無暴君",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelRange": {
+    "value": [
+     45,
+     45
+    ],
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate"
+   },
+   "count": 3,
+   "layers": [
+    "QB_JobBlm450_001_03"
+   ],
+   "interpreted": {
+    "respawnSeconds": {
+     "byRawValue": {
+      "120": 3
+     },
+     "tier": "implementation_choice",
+     "rule": "popInterval read as seconds (unit not stated by the export; Sapphire Territory.cpp compares seconds)"
+    },
+    "wanderRadiusM": {
+     "byRawValue": {
+      "6": 3
+     },
+     "tier": "implementation_choice",
+     "rule": "wanderingRange read as metres around the anchor; 0 = stationary"
+    },
+    "aggro": {
+     "byAssumedValue": {
+      "presence 80 m": 3
+     },
+     "tier": "implementation_choice",
+     "rule": "activeType 1 = passive, otherwise the Sense/SenseRange pairs (SenseType names after Sapphire Common.h); no level-difference shrink or cone applied"
+    }
+   },
+   "points": [
+    {
+     "instanceId": 4295015,
+     "position": [
+      390.0995,
+      4.606,
+      153.5
+     ],
+     "rotationRad": -0.0,
+     "level": 45,
+     "layer": "QB_JobBlm450_001_03",
+     "layerGroupId": 93038,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       80,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/QB_JobBlm450_001_03/bnpcs/4295015",
+     "x_arr": {
+      "packId": "317:legacy:pack000"
+     }
+    },
+    {
+     "instanceId": 4295016,
+     "position": [
+      389.1924,
+      4.1534,
+      160.6461
+     ],
+     "rotationRad": -0.0,
+     "level": 45,
+     "layer": "QB_JobBlm450_001_03",
+     "layerGroupId": 93038,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       80,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/QB_JobBlm450_001_03/bnpcs/4295016",
+     "x_arr": {
+      "packId": "317:legacy:pack000"
+     }
+    },
+    {
+     "instanceId": 4295017,
+     "position": [
+      385.6659,
+      3.2428,
+      167.5793
+     ],
+     "rotationRad": -0.0,
+     "level": 45,
+     "layer": "QB_JobBlm450_001_03",
+     "layerGroupId": 93038,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       80,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/QB_JobBlm450_001_03/bnpcs/4295017",
+     "x_arr": {
+      "packId": "317:legacy:pack000"
+     }
+    }
+   ],
+   "hp": {
+    "value": null,
+    "levelsWithoutObservation": [
+     45
+    ],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster",
+    "note": "no HP observation exists for this territory in the pack (the table covers 16 field maps and some later territories only); never invented"
+   },
+   "observedInMappy": {
+    "rows": 0,
+    "levels": [],
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no Mappy rows exist for this territory in the pack"
+   },
+   "x_arr": {
+    "bnpcBaseSheet": {
+     "value": {
+      "battalion": 4,
+      "linkRace": 0,
+      "rank": 0,
+      "scale": 1.0,
+      "modelChara": 233,
+      "behavior": 0
+     },
+     "source": "tc_sheet:BNpcBase (cols Behavior,Battalion,LinkRace,Rank,Scale,ModelChara)",
+     "tier": "client_sheet"
+    },
+    "observedInAku": {
+     "rows": 3,
+     "source": "akutrack_api_observations",
+     "tier": "observation_cluster",
+     "clusters": [
+      {
+       "clusterId": "obs:317:1714:1932:0",
+       "centroid": [
+        388.0013,
+        3.9794,
+        160.597
+       ],
+       "members": 3,
+       "memberRadiusM": 7.58,
+       "levels": [],
+       "observationIds": [
+        "aku:1257376",
+        "aku:14604417",
+        "aku:15912029"
+       ],
+       "x_arr": {
+        "source": "akutrack_api_observations",
+        "tier": "observation_cluster",
+        "spreadP90M": 7.58,
+        "extentM": 14.94,
+        "roamCandidate": false,
+        "modelCharaIdSeen": [
+         233
+        ],
+        "hitRadiusSeen": [
+         2
+        ]
+       }
+      }
+     ]
+    },
+    "bossHint": {
+     "value": false,
+     "label": "INFERRED",
+     "tier": "implementation_choice",
+     "basis": [
+      "none"
+     ]
+    }
+   }
+  },
+  {
+   "groupKey": "317.ambient.1931.1712",
+   "bnpcBase": {
+    "value": 1712,
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 1931,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "tcName": {
+     "value": "虛無破壞魔",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelRange": {
+    "value": [
+     45,
+     45
+    ],
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate"
+   },
+   "count": 5,
+   "layers": [
+    "QB_JobBlm450_001_01",
+    "QB_JobBlm450_001_02"
+   ],
+   "interpreted": {
+    "respawnSeconds": {
+     "byRawValue": {
+      "120": 5
+     },
+     "tier": "implementation_choice",
+     "rule": "popInterval read as seconds (unit not stated by the export; Sapphire Territory.cpp compares seconds)"
+    },
+    "wanderRadiusM": {
+     "byRawValue": {
+      "6": 5
+     },
+     "tier": "implementation_choice",
+     "rule": "wanderingRange read as metres around the anchor; 0 = stationary"
+    },
+    "aggro": {
+     "byAssumedValue": {
+      "presence 80 m": 5
+     },
+     "tier": "implementation_choice",
+     "rule": "activeType 1 = passive, otherwise the Sense/SenseRange pairs (SenseType names after Sapphire Common.h); no level-difference shrink or cone applied"
+    }
+   },
+   "points": [
+    {
+     "instanceId": 4294986,
+     "position": [
+      386.6362,
+      3.8298,
+      153.0029
+     ],
+     "rotationRad": -0.937,
+     "level": 45,
+     "layer": "QB_JobBlm450_001_01",
+     "layerGroupId": 93036,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       80,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/QB_JobBlm450_001_01/bnpcs/4294986",
+     "x_arr": {
+      "packId": "317:legacy:pack000"
+     }
+    },
+    {
+     "instanceId": 4294987,
+     "position": [
+      384.1105,
+      3.6051,
+      157.2889
+     ],
+     "rotationRad": -0.937,
+     "level": 45,
+     "layer": "QB_JobBlm450_001_01",
+     "layerGroupId": 93036,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       80,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/QB_JobBlm450_001_01/bnpcs/4294987",
+     "x_arr": {
+      "packId": "317:legacy:pack000"
+     }
+    },
+    {
+     "instanceId": 4295000,
+     "position": [
+      386.7961,
+      1.9979,
+      148.4337
+     ],
+     "rotationRad": -0.0,
+     "level": 45,
+     "layer": "QB_JobBlm450_001_02",
+     "layerGroupId": 93037,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       80,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/QB_JobBlm450_001_02/bnpcs/4295000",
+     "x_arr": {
+      "packId": "317:legacy:pack000"
+     }
+    },
+    {
+     "instanceId": 4295001,
+     "position": [
+      390.8958,
+      4.6197,
+      158.2108
+     ],
+     "rotationRad": -0.0,
+     "level": 45,
+     "layer": "QB_JobBlm450_001_02",
+     "layerGroupId": 93037,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       80,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/QB_JobBlm450_001_02/bnpcs/4295001",
+     "x_arr": {
+      "packId": "317:legacy:pack000"
+     }
+    },
+    {
+     "instanceId": 4295002,
+     "position": [
+      385.1757,
+      3.8895,
+      161.8332
+     ],
+     "rotationRad": -0.0,
+     "level": 45,
+     "layer": "QB_JobBlm450_001_02",
+     "layerGroupId": 93037,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       80,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/QB_JobBlm450_001_02/bnpcs/4295002",
+     "x_arr": {
+      "packId": "317:legacy:pack000"
+     }
+    }
+   ],
+   "hp": {
+    "value": null,
+    "levelsWithoutObservation": [
+     45
+    ],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster",
+    "note": "no HP observation exists for this territory in the pack (the table covers 16 field maps and some later territories only); never invented"
+   },
+   "observedInMappy": {
+    "rows": 0,
+    "levels": [],
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no Mappy rows exist for this territory in the pack"
+   },
+   "x_arr": {
+    "bnpcBaseSheet": {
+     "value": {
+      "battalion": 4,
+      "linkRace": 0,
+      "rank": 0,
+      "scale": 1.2999999523162842,
+      "modelChara": 19,
+      "behavior": 0
+     },
+     "source": "tc_sheet:BNpcBase (cols Behavior,Battalion,LinkRace,Rank,Scale,ModelChara)",
+     "tier": "client_sheet"
+    },
+    "observedInAku": {
+     "rows": 4,
+     "source": "akutrack_api_observations",
+     "tier": "observation_cluster",
+     "clusters": [
+      {
+       "clusterId": "obs:317:1712:1931:0",
+       "centroid": [
+        386.0472,
+        3.7697,
+        155.8087
+       ],
+       "members": 4,
+       "memberRadiusM": 5.19,
+       "levels": [],
+       "observationIds": [
+        "aku:1257324",
+        "aku:873418",
+        "aku:873402",
+        "aku:2910002"
+       ],
+       "x_arr": {
+        "source": "akutrack_api_observations",
+        "tier": "observation_cluster",
+        "spreadP90M": 5.19,
+        "extentM": 8.8,
+        "roamCandidate": false,
+        "modelCharaIdSeen": [
+         19
+        ],
+        "hitRadiusSeen": [
+         1.3
+        ]
+       }
+      }
+     ]
+    },
+    "bossHint": {
+     "value": false,
+     "label": "INFERRED",
+     "tier": "implementation_choice",
+     "basis": [
+      "none"
+     ]
+    }
+   }
+  },
+  {
+   "groupKey": "317.ambient.2096.1713",
+   "bnpcBase": {
+    "value": 1713,
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 2096,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "tcName": {
+     "value": "虛無裂痕",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelRange": {
+    "value": [
+     44,
+     44
+    ],
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate"
+   },
+   "count": 19,
+   "layers": [
+    "QB_JobBlm450_001_01",
+    "QB_JobBlm450_001_02",
+    "QB_JobBlm450_001_03"
+   ],
+   "interpreted": {
+    "respawnSeconds": {
+     "byRawValue": {
+      "120": 19
+     },
+     "tier": "implementation_choice",
+     "rule": "popInterval read as seconds (unit not stated by the export; Sapphire Territory.cpp compares seconds)"
+    },
+    "wanderRadiusM": {
+     "byRawValue": {
+      "6": 19
+     },
+     "tier": "implementation_choice",
+     "rule": "wanderingRange read as metres around the anchor; 0 = stationary"
+    },
+    "aggro": {
+     "byAssumedValue": {
+      "presence 10 m": 19
+     },
+     "tier": "implementation_choice",
+     "rule": "activeType 1 = passive, otherwise the Sense/SenseRange pairs (SenseType names after Sapphire Common.h); no level-difference shrink or cone applied"
+    }
+   },
+   "points": [
+    {
+     "instanceId": 4294980,
+     "position": [
+      386.3362,
+      3.6262,
+      152.7029
+     ],
+     "rotationRad": -0.937,
+     "level": 44,
+     "layer": "QB_JobBlm450_001_01",
+     "layerGroupId": 93036,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       10,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 3,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/QB_JobBlm450_001_01/bnpcs/4294980",
+     "x_arr": {
+      "packId": "317:legacy:pack000"
+     }
+    },
+    {
+     "instanceId": 4294981,
+     "position": [
+      383.8105,
+      3.5242,
+      156.9889
+     ],
+     "rotationRad": -0.937,
+     "level": 44,
+     "layer": "QB_JobBlm450_001_01",
+     "layerGroupId": 93036,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       10,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 3,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/QB_JobBlm450_001_01/bnpcs/4294981",
+     "x_arr": {
+      "packId": "317:legacy:pack000"
+     }
+    },
+    {
+     "instanceId": 4294983,
+     "position": [
+      380.8659,
+      3.086,
+      161.9867
+     ],
+     "rotationRad": -0.937,
+     "level": 44,
+     "layer": "QB_JobBlm450_001_01",
+     "layerGroupId": 93036,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       10,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 3,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/QB_JobBlm450_001_01/bnpcs/4294983",
+     "x_arr": {
+      "packId": "317:legacy:pack000"
+     }
+    },
+    {
+     "instanceId": 4294984,
+     "position": [
+      376.7657,
+      3.5895,
+      165.006
+     ],
+     "rotationRad": -0.937,
+     "level": 44,
+     "layer": "QB_JobBlm450_001_01",
+     "layerGroupId": 93036,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       10,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 3,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/QB_JobBlm450_001_01/bnpcs/4294984",
+     "x_arr": {
+      "packId": "317:legacy:pack000"
+     }
+    },
+    {
+     "instanceId": 4294985,
+     "position": [
+      369.531,
+      3.7397,
+      164.0675
+     ],
+     "rotationRad": -0.937,
+     "level": 44,
+     "layer": "QB_JobBlm450_001_01",
+     "layerGroupId": 93036,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       10,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 3,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/QB_JobBlm450_001_01/bnpcs/4294985",
+     "x_arr": {
+      "packId": "317:legacy:pack000"
+     }
+    },
+    {
+     "instanceId": 4294992,
+     "position": [
+      386.4961,
+      1.7573,
+      148.1337
+     ],
+     "rotationRad": -0.0,
+     "level": 44,
+     "layer": "QB_JobBlm450_001_02",
+     "layerGroupId": 93037,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       10,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 3,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/QB_JobBlm450_001_02/bnpcs/4294992",
+     "x_arr": {
+      "packId": "317:legacy:pack000"
+     }
+    },
+    {
+     "instanceId": 4294993,
+     "position": [
+      390.5958,
+      4.5779,
+      157.9108
+     ],
+     "rotationRad": -0.0,
+     "level": 44,
+     "layer": "QB_JobBlm450_001_02",
+     "layerGroupId": 93037,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       10,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 3,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/QB_JobBlm450_001_02/bnpcs/4294993",
+     "x_arr": {
+      "packId": "317:legacy:pack000"
+     }
+    },
+    {
+     "instanceId": 4294994,
+     "position": [
+      384.8757,
+      3.8635,
+      161.5332
+     ],
+     "rotationRad": -0.0,
+     "level": 44,
+     "layer": "QB_JobBlm450_001_02",
+     "layerGroupId": 93037,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       10,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 3,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/QB_JobBlm450_001_02/bnpcs/4294994",
+     "x_arr": {
+      "packId": "317:legacy:pack000"
+     }
+    },
+    {
+     "instanceId": 4294995,
+     "position": [
+      384.8614,
+      3.2986,
+      170.5351
+     ],
+     "rotationRad": -0.0,
+     "level": 44,
+     "layer": "QB_JobBlm450_001_02",
+     "layerGroupId": 93037,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       10,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 3,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/QB_JobBlm450_001_02/bnpcs/4294995",
+     "x_arr": {
+      "packId": "317:legacy:pack000"
+     }
+    },
+    {
+     "instanceId": 4294996,
+     "position": [
+      375.5869,
+      4.101,
+      167.6921
+     ],
+     "rotationRad": -0.0,
+     "level": 44,
+     "layer": "QB_JobBlm450_001_02",
+     "layerGroupId": 93037,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       10,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 3,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/QB_JobBlm450_001_02/bnpcs/4294996",
+     "x_arr": {
+      "packId": "317:legacy:pack000"
+     }
+    },
+    {
+     "instanceId": 4294997,
+     "position": [
+      380.2867,
+      0.9042,
+      150.7641
+     ],
+     "rotationRad": -0.0,
+     "level": 44,
+     "layer": "QB_JobBlm450_001_02",
+     "layerGroupId": 93037,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       10,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 3,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/QB_JobBlm450_001_02/bnpcs/4294997",
+     "x_arr": {
+      "packId": "317:legacy:pack000"
+     }
+    },
+    {
+     "instanceId": 4294998,
+     "position": [
+      372.5255,
+      2.2426,
+      157.5094
+     ],
+     "rotationRad": -0.0,
+     "level": 44,
+     "layer": "QB_JobBlm450_001_02",
+     "layerGroupId": 93037,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       10,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 3,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/QB_JobBlm450_001_02/bnpcs/4294998",
+     "x_arr": {
+      "packId": "317:legacy:pack000"
+     }
+    },
+    {
+     "instanceId": 4295008,
+     "position": [
+      389.7995,
+      4.5625,
+      153.2
+     ],
+     "rotationRad": -0.0,
+     "level": 44,
+     "layer": "QB_JobBlm450_001_03",
+     "layerGroupId": 93038,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       10,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 3,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/QB_JobBlm450_001_03/bnpcs/4295008",
+     "x_arr": {
+      "packId": "317:legacy:pack000"
+     }
+    },
+    {
+     "instanceId": 4295009,
+     "position": [
+      388.8925,
+      4.1346,
+      160.3461
+     ],
+     "rotationRad": -0.0,
+     "level": 44,
+     "layer": "QB_JobBlm450_001_03",
+     "layerGroupId": 93038,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       10,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 3,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/QB_JobBlm450_001_03/bnpcs/4295009",
+     "x_arr": {
+      "packId": "317:legacy:pack000"
+     }
+    },
+    {
+     "instanceId": 4295010,
+     "position": [
+      385.3659,
+      3.2532,
+      167.2793
+     ],
+     "rotationRad": -0.0,
+     "level": 44,
+     "layer": "QB_JobBlm450_001_03",
+     "layerGroupId": 93038,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       10,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 3,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/QB_JobBlm450_001_03/bnpcs/4295010",
+     "x_arr": {
+      "packId": "317:legacy:pack000"
+     }
+    },
+    {
+     "instanceId": 4295011,
+     "position": [
+      379.273,
+      3.6322,
+      167.1913
+     ],
+     "rotationRad": -0.0,
+     "level": 44,
+     "layer": "QB_JobBlm450_001_03",
+     "layerGroupId": 93038,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       10,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 3,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/QB_JobBlm450_001_03/bnpcs/4295011",
+     "x_arr": {
+      "packId": "317:legacy:pack000"
+     }
+    },
+    {
+     "instanceId": 4295012,
+     "position": [
+      383.3827,
+      1.4428,
+      149.8208
+     ],
+     "rotationRad": -0.0,
+     "level": 44,
+     "layer": "QB_JobBlm450_001_03",
+     "layerGroupId": 93038,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       10,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 3,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/QB_JobBlm450_001_03/bnpcs/4295012",
+     "x_arr": {
+      "packId": "317:legacy:pack000"
+     }
+    },
+    {
+     "instanceId": 4295013,
+     "position": [
+      377.2219,
+      0.7846,
+      152.3716
+     ],
+     "rotationRad": -0.0,
+     "level": 44,
+     "layer": "QB_JobBlm450_001_03",
+     "layerGroupId": 93038,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       10,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 3,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/QB_JobBlm450_001_03/bnpcs/4295013",
+     "x_arr": {
+      "packId": "317:legacy:pack000"
+     }
+    },
+    {
+     "instanceId": 4295014,
+     "position": [
+      374.5097,
+      2.0213,
+      157.1544
+     ],
+     "rotationRad": -0.0,
+     "level": 44,
+     "layer": "QB_JobBlm450_001_03",
+     "layerGroupId": 93038,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       10,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 3,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/QB_JobBlm450_001_03/bnpcs/4295014",
+     "x_arr": {
+      "packId": "317:legacy:pack000"
+     }
+    }
+   ],
+   "hp": {
+    "value": null,
+    "levelsWithoutObservation": [
+     44
+    ],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster",
+    "note": "no HP observation exists for this territory in the pack (the table covers 16 field maps and some later territories only); never invented"
+   },
+   "observedInMappy": {
+    "rows": 0,
+    "levels": [],
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no Mappy rows exist for this territory in the pack"
+   },
+   "x_arr": {
+    "bnpcBaseSheet": {
+     "value": {
+      "battalion": 4,
+      "linkRace": 0,
+      "rank": 0,
+      "scale": 1.0,
+      "modelChara": 535,
+      "behavior": 0
+     },
+     "source": "tc_sheet:BNpcBase (cols Behavior,Battalion,LinkRace,Rank,Scale,ModelChara)",
+     "tier": "client_sheet"
+    },
+    "observedInAku": {
+     "rows": 7,
+     "source": "akutrack_api_observations",
+     "tier": "observation_cluster",
+     "clusters": [
+      {
+       "clusterId": "obs:317:1713:2096:0",
+       "centroid": [
+        378.1321,
+        3.4171,
+        164.5849
+       ],
+       "members": 4,
+       "memberRadiusM": 8.62,
+       "levels": [],
+       "observationIds": [
+        "aku:873305",
+        "aku:873306",
+        "aku:873308",
+        "aku:873458"
+       ],
+       "x_arr": {
+        "source": "akutrack_api_observations",
+        "tier": "observation_cluster",
+        "spreadP90M": 8.62,
+        "extentM": 16.71,
+        "roamCandidate": false,
+        "modelCharaIdSeen": [
+         535
+        ],
+        "hitRadiusSeen": [
+         1.5
+        ]
+       }
+      },
+      {
+       "clusterId": "obs:317:1713:2096:1",
+       "centroid": [
+        385.7396,
+        3.0361,
+        153.7926
+       ],
+       "members": 3,
+       "memberRadiusM": 6.59,
+       "levels": [],
+       "observationIds": [
+        "aku:873432",
+        "aku:873307",
+        "aku:873433"
+       ],
+       "x_arr": {
+        "source": "akutrack_api_observations",
+        "tier": "observation_cluster",
+        "spreadP90M": 6.59,
+        "extentM": 13.07,
+        "roamCandidate": false,
+        "modelCharaIdSeen": [
+         535
+        ],
+        "hitRadiusSeen": [
+         1.5
+        ]
+       }
+      }
+     ]
+    },
+    "bossHint": {
+     "value": false,
+     "label": "INFERRED",
+     "tier": "implementation_choice",
+     "basis": [
+      "none"
+     ]
+    }
+   }
+  }
+ ],
+ "candidateClusters": [],
+ "separate": {
+  "legacyFate": [],
+  "legacyQuest": [],
+  "legacyGuard": [],
+  "legacyTrainingDummy": [],
+  "legacyOther": [],
+  "ambientWithoutBnpcNameBinding": [],
+  "levelSheet": [
+   {
+    "levelRowId": 4294979,
+    "bnpcBase": {
+     "value": 1711,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     378.592,
+     2.5177,
+     156.542
+    ],
+    "radius": 6.0,
+    "yaw": 1.00511,
+    "mapId": 6,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4294979,
+     "groupKey": "QB_JobBlm450_001_01",
+     "baseEqual": true,
+     "distanceM": 0.0,
+     "bnpcNameId": 1453,
+     "tcName": "第269團募緣修士 韃札"
+    }
+   },
+   {
+    "levelRowId": 4294980,
+    "bnpcBase": {
+     "value": 1713,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     386.336,
+     3.6262,
+     152.703
+    ],
+    "radius": 6.0,
+    "yaw": -2.20463,
+    "mapId": 6,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4294980,
+     "groupKey": "QB_JobBlm450_001_01",
+     "baseEqual": true,
+     "distanceM": 0.0,
+     "bnpcNameId": 2096,
+     "tcName": "虛無裂痕"
+    }
+   },
+   {
+    "levelRowId": 4294981,
+    "bnpcBase": {
+     "value": 1713,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     383.81,
+     3.5242,
+     156.989
+    ],
+    "radius": 6.0,
+    "yaw": -2.20463,
+    "mapId": 6,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4294981,
+     "groupKey": "QB_JobBlm450_001_01",
+     "baseEqual": true,
+     "distanceM": 0.001,
+     "bnpcNameId": 2096,
+     "tcName": "虛無裂痕"
+    }
+   },
+   {
+    "levelRowId": 4294983,
+    "bnpcBase": {
+     "value": 1713,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     380.866,
+     3.0861,
+     161.987
+    ],
+    "radius": 6.0,
+    "yaw": -2.20463,
+    "mapId": 6,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4294983,
+     "groupKey": "QB_JobBlm450_001_01",
+     "baseEqual": true,
+     "distanceM": 0.0,
+     "bnpcNameId": 2096,
+     "tcName": "虛無裂痕"
+    }
+   },
+   {
+    "levelRowId": 4294984,
+    "bnpcBase": {
+     "value": 1713,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     376.766,
+     3.5895,
+     165.006
+    ],
+    "radius": 6.0,
+    "yaw": -2.20463,
+    "mapId": 6,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4294984,
+     "groupKey": "QB_JobBlm450_001_01",
+     "baseEqual": true,
+     "distanceM": 0.0,
+     "bnpcNameId": 2096,
+     "tcName": "虛無裂痕"
+    }
+   },
+   {
+    "levelRowId": 4294985,
+    "bnpcBase": {
+     "value": 1713,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     369.531,
+     3.7397,
+     164.068
+    ],
+    "radius": 6.0,
+    "yaw": -2.20463,
+    "mapId": 6,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4294985,
+     "groupKey": "QB_JobBlm450_001_01",
+     "baseEqual": true,
+     "distanceM": 0.001,
+     "bnpcNameId": 2096,
+     "tcName": "虛無裂痕"
+    }
+   },
+   {
+    "levelRowId": 4294986,
+    "bnpcBase": {
+     "value": 1712,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     386.636,
+     3.8298,
+     153.003
+    ],
+    "radius": 6.0,
+    "yaw": -2.20463,
+    "mapId": 6,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4294986,
+     "groupKey": "QB_JobBlm450_001_01",
+     "baseEqual": true,
+     "distanceM": 0.0,
+     "bnpcNameId": 1931,
+     "tcName": "虛無破壞魔"
+    }
+   },
+   {
+    "levelRowId": 4294987,
+    "bnpcBase": {
+     "value": 1712,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     384.111,
+     3.6051,
+     157.289
+    ],
+    "radius": 6.0,
+    "yaw": -2.20463,
+    "mapId": 6,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4294987,
+     "groupKey": "QB_JobBlm450_001_01",
+     "baseEqual": true,
+     "distanceM": 0.001,
+     "bnpcNameId": 1931,
+     "tcName": "虛無破壞魔"
+    }
+   },
+   {
+    "levelRowId": 4294988,
+    "bnpcBase": {
+     "value": 1715,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     381.166,
+     3.1151,
+     162.287
+    ],
+    "radius": 6.0,
+    "yaw": -2.20463,
+    "mapId": 6,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4294988,
+     "groupKey": "QB_JobBlm450_001_01",
+     "baseEqual": true,
+     "distanceM": 0.0,
+     "bnpcNameId": 1933,
+     "tcName": "虛無回聲"
+    }
+   },
+   {
+    "levelRowId": 4294989,
+    "bnpcBase": {
+     "value": 1715,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     377.066,
+     3.6039,
+     165.306
+    ],
+    "radius": 6.0,
+    "yaw": -2.20463,
+    "mapId": 6,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4294989,
+     "groupKey": "QB_JobBlm450_001_01",
+     "baseEqual": true,
+     "distanceM": 0.0,
+     "bnpcNameId": 1933,
+     "tcName": "虛無回聲"
+    }
+   },
+   {
+    "levelRowId": 4294990,
+    "bnpcBase": {
+     "value": 1715,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     369.831,
+     3.7321,
+     164.367
+    ],
+    "radius": 6.0,
+    "yaw": -2.20463,
+    "mapId": 6,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4294990,
+     "groupKey": "QB_JobBlm450_001_01",
+     "baseEqual": true,
+     "distanceM": 0.001,
+     "bnpcNameId": 1933,
+     "tcName": "虛無回聲"
+    }
+   },
+   {
+    "levelRowId": 4294992,
+    "bnpcBase": {
+     "value": 1713,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     386.496,
+     1.7573,
+     148.134
+    ],
+    "radius": 6.0,
+    "yaw": 0.0,
+    "mapId": 6,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4294992,
+     "groupKey": "QB_JobBlm450_001_02",
+     "baseEqual": true,
+     "distanceM": 0.0,
+     "bnpcNameId": 2096,
+     "tcName": "虛無裂痕"
+    }
+   },
+   {
+    "levelRowId": 4294993,
+    "bnpcBase": {
+     "value": 1713,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     390.596,
+     4.5779,
+     157.911
+    ],
+    "radius": 6.0,
+    "yaw": 0.0,
+    "mapId": 6,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4294993,
+     "groupKey": "QB_JobBlm450_001_02",
+     "baseEqual": true,
+     "distanceM": 0.0,
+     "bnpcNameId": 2096,
+     "tcName": "虛無裂痕"
+    }
+   },
+   {
+    "levelRowId": 4294994,
+    "bnpcBase": {
+     "value": 1713,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     384.876,
+     3.8635,
+     161.533
+    ],
+    "radius": 6.0,
+    "yaw": 0.0,
+    "mapId": 6,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4294994,
+     "groupKey": "QB_JobBlm450_001_02",
+     "baseEqual": true,
+     "distanceM": 0.0,
+     "bnpcNameId": 2096,
+     "tcName": "虛無裂痕"
+    }
+   },
+   {
+    "levelRowId": 4294995,
+    "bnpcBase": {
+     "value": 1713,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     384.861,
+     3.2986,
+     170.535
+    ],
+    "radius": 6.0,
+    "yaw": 0.0,
+    "mapId": 6,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4294995,
+     "groupKey": "QB_JobBlm450_001_02",
+     "baseEqual": true,
+     "distanceM": 0.0,
+     "bnpcNameId": 2096,
+     "tcName": "虛無裂痕"
+    }
+   },
+   {
+    "levelRowId": 4294996,
+    "bnpcBase": {
+     "value": 1713,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     375.587,
+     4.101,
+     167.692
+    ],
+    "radius": 6.0,
+    "yaw": 0.0,
+    "mapId": 6,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4294996,
+     "groupKey": "QB_JobBlm450_001_02",
+     "baseEqual": true,
+     "distanceM": 0.0,
+     "bnpcNameId": 2096,
+     "tcName": "虛無裂痕"
+    }
+   },
+   {
+    "levelRowId": 4294997,
+    "bnpcBase": {
+     "value": 1713,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     380.287,
+     0.9042,
+     150.764
+    ],
+    "radius": 6.0,
+    "yaw": 0.0,
+    "mapId": 6,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4294997,
+     "groupKey": "QB_JobBlm450_001_02",
+     "baseEqual": true,
+     "distanceM": 0.0,
+     "bnpcNameId": 2096,
+     "tcName": "虛無裂痕"
+    }
+   },
+   {
+    "levelRowId": 4294998,
+    "bnpcBase": {
+     "value": 1713,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     372.526,
+     2.2426,
+     157.509
+    ],
+    "radius": 6.0,
+    "yaw": 0.0,
+    "mapId": 6,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4294998,
+     "groupKey": "QB_JobBlm450_001_02",
+     "baseEqual": true,
+     "distanceM": 0.001,
+     "bnpcNameId": 2096,
+     "tcName": "虛無裂痕"
+    }
+   },
+   {
+    "levelRowId": 4295000,
+    "bnpcBase": {
+     "value": 1712,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     386.796,
+     1.9979,
+     148.434
+    ],
+    "radius": 6.0,
+    "yaw": 0.0,
+    "mapId": 6,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4295000,
+     "groupKey": "QB_JobBlm450_001_02",
+     "baseEqual": true,
+     "distanceM": 0.0,
+     "bnpcNameId": 1931,
+     "tcName": "虛無破壞魔"
+    }
+   },
+   {
+    "levelRowId": 4295001,
+    "bnpcBase": {
+     "value": 1712,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     390.896,
+     4.6197,
+     158.211
+    ],
+    "radius": 6.0,
+    "yaw": 0.0,
+    "mapId": 6,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4295001,
+     "groupKey": "QB_JobBlm450_001_02",
+     "baseEqual": true,
+     "distanceM": 0.0,
+     "bnpcNameId": 1931,
+     "tcName": "虛無破壞魔"
+    }
+   },
+   {
+    "levelRowId": 4295002,
+    "bnpcBase": {
+     "value": 1712,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     385.176,
+     3.8895,
+     161.833
+    ],
+    "radius": 6.0,
+    "yaw": 0.0,
+    "mapId": 6,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4295002,
+     "groupKey": "QB_JobBlm450_001_02",
+     "baseEqual": true,
+     "distanceM": 0.0,
+     "bnpcNameId": 1931,
+     "tcName": "虛無破壞魔"
+    }
+   },
+   {
+    "levelRowId": 4295003,
+    "bnpcBase": {
+     "value": 1715,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     385.161,
+     3.3661,
+     170.835
+    ],
+    "radius": 6.0,
+    "yaw": 0.0,
+    "mapId": 6,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4295003,
+     "groupKey": "QB_JobBlm450_001_02",
+     "baseEqual": true,
+     "distanceM": 0.0,
+     "bnpcNameId": 1933,
+     "tcName": "虛無回聲"
+    }
+   },
+   {
+    "levelRowId": 4295004,
+    "bnpcBase": {
+     "value": 1715,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     375.887,
+     4.1143,
+     167.992
+    ],
+    "radius": 6.0,
+    "yaw": 0.0,
+    "mapId": 6,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4295004,
+     "groupKey": "QB_JobBlm450_001_02",
+     "baseEqual": true,
+     "distanceM": 0.0,
+     "bnpcNameId": 1933,
+     "tcName": "虛無回聲"
+    }
+   },
+   {
+    "levelRowId": 4295005,
+    "bnpcBase": {
+     "value": 1715,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     380.587,
+     1.1209,
+     151.064
+    ],
+    "radius": 6.0,
+    "yaw": 0.0,
+    "mapId": 6,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4295005,
+     "groupKey": "QB_JobBlm450_001_02",
+     "baseEqual": true,
+     "distanceM": 0.0,
+     "bnpcNameId": 1933,
+     "tcName": "虛無回聲"
+    }
+   },
+   {
+    "levelRowId": 4295006,
+    "bnpcBase": {
+     "value": 1715,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     372.826,
+     2.3739,
+     157.809
+    ],
+    "radius": 6.0,
+    "yaw": 0.0,
+    "mapId": 6,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4295006,
+     "groupKey": "QB_JobBlm450_001_02",
+     "baseEqual": true,
+     "distanceM": 0.001,
+     "bnpcNameId": 1933,
+     "tcName": "虛無回聲"
+    }
+   },
+   {
+    "levelRowId": 4295008,
+    "bnpcBase": {
+     "value": 1713,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     389.799,
+     4.5625,
+     153.2
+    ],
+    "radius": 6.0,
+    "yaw": 0.0,
+    "mapId": 6,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4295008,
+     "groupKey": "QB_JobBlm450_001_03",
+     "baseEqual": true,
+     "distanceM": 0.001,
+     "bnpcNameId": 2096,
+     "tcName": "虛無裂痕"
+    }
+   },
+   {
+    "levelRowId": 4295009,
+    "bnpcBase": {
+     "value": 1713,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     388.892,
+     4.1346,
+     160.346
+    ],
+    "radius": 6.0,
+    "yaw": 0.0,
+    "mapId": 6,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4295009,
+     "groupKey": "QB_JobBlm450_001_03",
+     "baseEqual": true,
+     "distanceM": 0.001,
+     "bnpcNameId": 2096,
+     "tcName": "虛無裂痕"
+    }
+   },
+   {
+    "levelRowId": 4295010,
+    "bnpcBase": {
+     "value": 1713,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     385.366,
+     3.2532,
+     167.279
+    ],
+    "radius": 6.0,
+    "yaw": 0.0,
+    "mapId": 6,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4295010,
+     "groupKey": "QB_JobBlm450_001_03",
+     "baseEqual": true,
+     "distanceM": 0.0,
+     "bnpcNameId": 2096,
+     "tcName": "虛無裂痕"
+    }
+   },
+   {
+    "levelRowId": 4295011,
+    "bnpcBase": {
+     "value": 1713,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     379.273,
+     3.6322,
+     167.191
+    ],
+    "radius": 6.0,
+    "yaw": 0.0,
+    "mapId": 6,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4295011,
+     "groupKey": "QB_JobBlm450_001_03",
+     "baseEqual": true,
+     "distanceM": 0.0,
+     "bnpcNameId": 2096,
+     "tcName": "虛無裂痕"
+    }
+   },
+   {
+    "levelRowId": 4295012,
+    "bnpcBase": {
+     "value": 1713,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     383.383,
+     1.4428,
+     149.821
+    ],
+    "radius": 6.0,
+    "yaw": 0.0,
+    "mapId": 6,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4295012,
+     "groupKey": "QB_JobBlm450_001_03",
+     "baseEqual": true,
+     "distanceM": 0.0,
+     "bnpcNameId": 2096,
+     "tcName": "虛無裂痕"
+    }
+   },
+   {
+    "levelRowId": 4295013,
+    "bnpcBase": {
+     "value": 1713,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     377.222,
+     0.7846,
+     152.372
+    ],
+    "radius": 6.0,
+    "yaw": 0.0,
+    "mapId": 6,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4295013,
+     "groupKey": "QB_JobBlm450_001_03",
+     "baseEqual": true,
+     "distanceM": 0.0,
+     "bnpcNameId": 2096,
+     "tcName": "虛無裂痕"
+    }
+   },
+   {
+    "levelRowId": 4295014,
+    "bnpcBase": {
+     "value": 1713,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     374.51,
+     2.0213,
+     157.154
+    ],
+    "radius": 6.0,
+    "yaw": 0.0,
+    "mapId": 6,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4295014,
+     "groupKey": "QB_JobBlm450_001_03",
+     "baseEqual": true,
+     "distanceM": 0.001,
+     "bnpcNameId": 2096,
+     "tcName": "虛無裂痕"
+    }
+   },
+   {
+    "levelRowId": 4295015,
+    "bnpcBase": {
+     "value": 1714,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     390.099,
+     4.606,
+     153.5
+    ],
+    "radius": 6.0,
+    "yaw": 0.0,
+    "mapId": 6,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4295015,
+     "groupKey": "QB_JobBlm450_001_03",
+     "baseEqual": true,
+     "distanceM": 0.001,
+     "bnpcNameId": 1932,
+     "tcName": "虛無暴君"
+    }
+   },
+   {
+    "levelRowId": 4295016,
+    "bnpcBase": {
+     "value": 1714,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     389.192,
+     4.1534,
+     160.646
+    ],
+    "radius": 6.0,
+    "yaw": 0.0,
+    "mapId": 6,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4295016,
+     "groupKey": "QB_JobBlm450_001_03",
+     "baseEqual": true,
+     "distanceM": 0.0,
+     "bnpcNameId": 1932,
+     "tcName": "虛無暴君"
+    }
+   },
+   {
+    "levelRowId": 4295017,
+    "bnpcBase": {
+     "value": 1714,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     385.666,
+     3.2428,
+     167.579
+    ],
+    "radius": 6.0,
+    "yaw": 0.0,
+    "mapId": 6,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4295017,
+     "groupKey": "QB_JobBlm450_001_03",
+     "baseEqual": true,
+     "distanceM": 0.0,
+     "bnpcNameId": 1932,
+     "tcName": "虛無暴君"
+    }
+   },
+   {
+    "levelRowId": 4295018,
+    "bnpcBase": {
+     "value": 1715,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     379.573,
+     3.6307,
+     167.491
+    ],
+    "radius": 6.0,
+    "yaw": 0.0,
+    "mapId": 6,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4295018,
+     "groupKey": "QB_JobBlm450_001_03",
+     "baseEqual": true,
+     "distanceM": 0.0,
+     "bnpcNameId": 1933,
+     "tcName": "虛無回聲"
+    }
+   },
+   {
+    "levelRowId": 4295019,
+    "bnpcBase": {
+     "value": 1715,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     383.683,
+     1.6502,
+     150.121
+    ],
+    "radius": 6.0,
+    "yaw": 0.0,
+    "mapId": 6,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4295019,
+     "groupKey": "QB_JobBlm450_001_03",
+     "baseEqual": true,
+     "distanceM": 0.0,
+     "bnpcNameId": 1933,
+     "tcName": "虛無回聲"
+    }
+   },
+   {
+    "levelRowId": 4295020,
+    "bnpcBase": {
+     "value": 1715,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     377.522,
+     0.8724,
+     152.672
+    ],
+    "radius": 6.0,
+    "yaw": 0.0,
+    "mapId": 6,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4295020,
+     "groupKey": "QB_JobBlm450_001_03",
+     "baseEqual": true,
+     "distanceM": 0.0,
+     "bnpcNameId": 1933,
+     "tcName": "虛無回聲"
+    }
+   },
+   {
+    "levelRowId": 4295021,
+    "bnpcBase": {
+     "value": 1715,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     374.81,
+     2.1526,
+     157.454
+    ],
+    "radius": 6.0,
+    "yaw": 0.0,
+    "mapId": 6,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4295021,
+     "groupKey": "QB_JobBlm450_001_03",
+     "baseEqual": true,
+     "distanceM": 0.001,
+     "bnpcNameId": 1933,
+     "tcName": "虛無回聲"
+    }
+   }
+  ],
+  "observedHuntMarks": [],
+  "observedPairsOnlyInSapphireNonAmbient": [],
+  "observedFateRows": []
+ },
+ "counts": {
+  "ambientGroups": 5,
+  "ambientPoints": 39,
+  "candidateClusterGroups": 0,
+  "candidateClusters": 0,
+  "tiers": {
+   "legacy_layout_candidate": 5,
+   "observation_cluster": 0,
+   "client_layout": 39,
+   "implementation_choice": "interpreted values inside ambient[].interpreted only; packs/boss hints under x_arr"
+  },
+  "separate": {
+   "legacyFate": 0,
+   "legacyQuest": 0,
+   "legacyGuard": 0,
+   "legacyTrainingDummy": 0,
+   "legacyOther": 0,
+   "levelSheet": 39,
+   "observedHuntMarks": 0,
+   "observedPairsOnlyInSapphireNonAmbient": 0
+  }
+ },
+ "x_arr": {
+  "territoryKind": "questBattle",
+  "territoryTypeName": "e0074",
+  "zoneCodeJoin": "e0074",
+  "contentFinderCondition": {
+   "contentFinderConditionId": 366,
+   "tcName": "",
+   "levelRange": [
+    0,
+    49
+   ]
+  },
+  "nameBindingRule": "every placement carries a BNpcName id whose text is the installed TC BNpcName column 0, verbatim; rows with name id 0 or no TC text are listed in excluded[], never placed",
+  "excluded": [],
+  "akuDuplicateRowsDropped": 0,
+  "excludedAllyCandidates": [],
+  "excludedLegacyDummyRows": [],
+  "sectionRelation": {
+   "ambientAndCandidateClustersAreAlternatives": false,
+   "candidateClusterGroupsDuplicatingLegacyName": 0,
+   "candidateClustersDuplicatingLegacyName": 0,
+   "warning": "A candidateClusters group flagged duplicatesLegacyAmbientByName is the same monster name under another BNpcBase as an ambient group; a consumer that reads both sections would populate it twice. Pick one family per name. The server loader reads ambient only."
+  },
+  "packs": [
+   {
+    "packId": "317:legacy:pack000",
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "members": [
+     4294979,
+     4294988,
+     4294989,
+     4294990,
+     4295003,
+     4295004,
+     4295005,
+     4295006,
+     4295018,
+     4295019,
+     4295020,
+     4295021,
+     4295015,
+     4295016,
+     4295017,
+     4294986,
+     4294987,
+     4295000,
+     4295001,
+     4295002,
+     4294980,
+     4294981,
+     4294983,
+     4294984,
+     4294985,
+     4294992,
+     4294993,
+     4294994,
+     4294995,
+     4294996,
+     4294997,
+     4294998,
+     4295008,
+     4295009,
+     4295010,
+     4295011,
+     4295012,
+     4295013,
+     4295014
+    ],
+    "memberGroupKeys": [
+     "317.ambient.1453.1711",
+     "317.ambient.1931.1712",
+     "317.ambient.1932.1714",
+     "317.ambient.1933.1715",
+     "317.ambient.2096.1713"
+    ],
+    "centroid": [
+     381.6989,
+     3.0855,
+     159.1444
+    ],
+    "radiusM": 13.14,
+    "bossHint": false,
+    "bossHintLabel": "INFERRED",
+    "linkRule": "single linkage <= 12.0 m (implementation_choice)"
+   }
+  ],
+  "packRule": "single linkage 12.0 m per source family (legacy / observed), implementation_choice; bossHint INFERRED",
+  "clientPlanner": null,
+  "levelHpNote": "level only where the Sapphire row has one (legacy_layout_candidate); HP null everywhere; Aku clusters carry no level",
+  "notVerifiedInClient": true
+ }
+}

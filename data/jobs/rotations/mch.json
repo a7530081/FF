@@ -1,0 +1,4924 @@
+{
+ "schemaVersion": 1,
+ "job": "MCH",
+ "jobId": 31,
+ "names": {
+  "tc": "機工士",
+  "en": "Machinist"
+ },
+ "kind": "job",
+ "inheritsClass": null,
+ "startLevel": 30,
+ "startLevelBasis": "TC ClassJob row 31 unnamed Column42 = 30; S7 says MCH unlocks at Ishgard (Lv30 job quest).",
+ "clientVersion": "2026.11.05.0000.0000",
+ "dataBasis": "TC Action/Trait sheets via tools/job_audit/local_excel.py; tooltip text in work/job_rotations/jobdata/MCH.json.",
+ "patchNotes": "Installed TC data is 7.3-era: Hypercharge (Lv30) gives 5 stacks of 過熱 for 10s; 槍管加熱 (Barrel Stabilizer, Lv66) gives 超荷預備 (a free Hypercharge, not 50 Heat as in the older S2 text) and at Lv100 also 全金屬爆發預備; Queen (Lv80) replaces Rook; Chain Saw (Lv90) / Excavator (96) / Full Metal Field (100). S2 (7.2) text still uses older values: Hot Shot at 300 potency (sheet row 2872 says 240), Hypercharge as +20 potency for 7.5s about three GCDs (sheet row 17209: +20 on single-target MCH weaponskills for 10s over 5 stacks; the 7.5s figure equals five 1.5s Heat Blast casts, so the two agree), Barrel Stabilizer granting 50 Heat. S2 also still calls Wildfire 150 potency per hit at Lv70 (sheet is blank below the Lv78 trait value of 240). S3 (7.3) is level 100 only and uses 2.50 GCD assumptions. The Heat Blast 1.5s recast cited by S2 is a status effect of 過熱 and is not visible in the Action row (row 7410 recast 2.5); no conflict. Heated combo potencies below Lv84 are blank in the sheet and are left unresolved; combo potency arithmetic below Lv54 uses rows 2866/2868/2873 (140 / 210 / 270 in combo). Unlike the exemplar, there is no class file: the sheet lists base actions from Lv1 to Lv26 and the job starts at Lv30 so all of them are present from the first level.",
+ "sources": [
+  {
+   "id": "S1",
+   "name": "TC local Action/Trait sheets (Action, Trait, ActionTransient, ClassJob)",
+   "url": "local:D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd",
+   "type": "tc-local-sheet",
+   "patch": "2026.11.05.0000.0000",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "read",
+   "note": "MCH rows via work/job_rotations/jobdata/MCH.json; ActionTransient for 超荷 17209, 高熱衝擊波 7410, 野火 2878, 起爆 16766, 迴轉飛鋸/掘地飛輪 36981, 全金屬爆發 36982; ClassJob row 31 start-level column = 30"
+  },
+  {
+   "id": "S2",
+   "name": "The Balance, Machinist Leveling Guide",
+   "url": "https://www.thebalanceffxiv.com/jobs/ranged/machinist/leveling-guide/",
+   "type": "community",
+   "patch": "7.2 (page says updated 12 Apr 2025; changelog text ends at 6.2)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200",
+   "note": "Only source with per-level content (Lv30, 35, 40, 45, 50, 52-60, 62, 66, 70-80, 82-83, 83-90, 90-94, 94-100) plus a synced-content section. Contains older numbers (Hot Shot 300, Hypercharge as +20 for 7.5s) that differ from the TC sheet."
+  },
+  {
+   "id": "S3",
+   "name": "The Balance, Machinist Basic Guide",
+   "url": "https://www.thebalanceffxiv.com/jobs/ranged/machinist/basic-guide/",
+   "type": "community",
+   "patch": "7.3 (page says updated 5 Aug 2025)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200",
+   "note": "Level-100 priorities, battery loop, AoE thresholds; the opener itself is on another page that was not fetched. Not applied to sub-90 brackets except where marked."
+  },
+  {
+   "id": "S4",
+   "name": "FFXIV official global Job Guide: Machinist",
+   "url": "https://na.finalfantasyxiv.com/jobguide/machinist/",
+   "type": "official-global",
+   "patch": "7.5-era level-100 tooltips",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200",
+   "note": "Mechanics, gauge gains and unlock levels only; no rotation."
+  },
+  {
+   "id": "S5",
+   "name": "TC official job guide: 機工士",
+   "url": "https://www.ffxiv.com.tw/web/intro/guide/battle/machinist/",
+   "type": "official-tc",
+   "patch": "TC live (level-100 values)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200",
+   "note": "Confirmed finding: skill and gauge descriptions only; no rotation, priority or opener (only the combo order)."
+  },
+  {
+   "id": "S6",
+   "name": "Aeloria Codex, machinist leveling",
+   "url": "https://aeloria-codex.github.io/machinist-leveling.html",
+   "type": "community",
+   "patch": "not stated (Dawntrail-era)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200",
+   "note": "LOW TRUST: one flat all-level priority list (Drill 20s, Hot Shot/Air Anchor 40s, Chain Saw 60s) with no brackets; contains a stray 'Heated' naming and includes level-100 actions. Used only to corroborate cooldown cadence."
+  },
+  {
+   "id": "S7",
+   "name": "Gamer Escape (consolegameswiki), Machinist Guide",
+   "url": "https://ffxiv.consolegameswiki.com/wiki/Machinist_Guide",
+   "type": "community",
+   "patch": "no patch named; last edited Feb 2023 (Endwalker-era)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200",
+   "note": "No leveling rotation. Used only for the pre-Dawntrail AoE order and Queen summon timing; the Battery numbers in it (each 10 Battery adds 230) predate this patch and are not used."
+  },
+  {
+   "id": "F1",
+   "name": "Icy Veins Machinist leveling guide",
+   "url": "https://www.icy-veins.com/ffxiv/machinist-leveling ; https://icy-veins.com/ffxiv/machinist-leveling",
+   "type": "community",
+   "patch": "7.0",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "HTTP 403 on both hosts",
+   "note": "Not fetched. A WebSearch snippet said Icy Veins ranks abilities by priority rather than a fixed rotation; snippets are not fetched pages and no rule is tagged sourced from them."
+  },
+  {
+   "id": "F2",
+   "name": "灰機 Wiki 机工士 page",
+   "url": "https://ff14.huijiwiki.com/wiki/%E6%9C%BA%E5%B7%A5%E5%A3%AB",
+   "type": "huiji",
+   "patch": "-",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "HTTP 403",
+   "note": "Not fetched; huiji api.php also returned 403 in the AST pass."
+  }
+ ],
+ "conditionVocabulary": [
+  "see work/job_rotations/SCHEMA.md for the base vocabulary",
+  "ADDED gauge:Heat<op>N, gauge:Battery<op>N : MCH Heat (0-100) and Battery (0-100) gauges",
+  "ADDED cooldown.remaining:<actionId><=Ns : seconds left on an action's cooldown",
+  "ADDED target.ttk>=Ns : estimated time to kill of the target",
+  "ADDED status.self:過熱 present : Overheated (Hypercharge window) is active",
+  "ADDED queen.active : 後型自走人偶 / 車型浮游砲塔 currently deployed",
+  "ADDED combo.last:<id> matches the upgraded variant of the same slot (熱分裂彈 7411 counts as 分裂彈 2866, 熱獨頭彈 7412 as 獨頭彈 2868, 熱狙擊彈 7413 as 狙擊彈 2873)",
+  "ADDED not queen.active / not_in_combat / party.self.hp.pct<=N / enemies.near.target(R)==N : negation and self-HP forms; R is the radius in yalms (12 = Spread Shot cone range)",
+  "ADDED status.self:掘地飛輪預備 / 全金屬爆發預備 present : TC status names for the Lv96 and Lv100 procs (ids 3865 / 3866 by Action cost columns)",
+  "do[].resolvedActionId : the Action row a slot resolves to after a trait (e.g. 迴轉飛鋸 25788 resolves to 掘地飛輪 36981 while 掘地飛輪預備 is active); validated against idAllowlist"
+ ],
+ "idAllowlist": {
+  "36981": "掘地飛輪 (Excavator) replaces slot 迴轉飛鋸 25788 while 掘地飛輪預備 (30s) is active, Lv96",
+  "16766": "起爆 (Detonator), replaces 野火 2878 while Wildfire is on the target"
+ },
+ "openQuestions": [
+  "Heated combo potencies (熱分裂彈/熱獨頭彈/熱狙擊彈) below Lv84, Auto Crossbow/Scattergun/Blazing Shot potencies below Lv94 and Wildfire per-hit values below Lv78 are blank in the sheet tooltip, so those AoE thresholds are the sourced counts (S2/S3) rather than derived.",
+  "Hot Shot potency: sheet 240 vs S2 300 (patch drift). Ordering is unaffected.",
+  "槍管加熱 (Barrel Stabilizer) grants a free Hypercharge in the TC 7.3 data, while S2 describes 50 Heat; the planner should use the TC behaviour.",
+  "Opener sequence: no fetched source gives the full opener (S3 links an Openers page that was not fetched; S5 states TC guide has none). Opener rules are the sourced fragments only.",
+  "Queen schedule (S3) assumes 2.50 GCD and level 100 loops; applying it at Lv90-99 is an approximation, and S2 notes at Lv80 less Battery is generated (no Chain Saw).",
+  "Heat generation per action beyond combo (+5 per Split/Slug/Clean per S4) is not tabulated for Drill/Air Anchor/Chain Saw in the sheet; recall only.",
+  "Icy Veins (403) and 灰機 (403) unreadable, so no third source cross-checks the leveling bracket content."
+ ],
+ "brackets": [
+  {
+   "id": "MCH.b1",
+   "levelMin": 30,
+   "levelMax": 34,
+   "kitChange": "Job start. 3-hit combo 分裂彈 (2866, 140) -> 獨頭彈 (2868, 100/210 combo) -> 狙擊彈 (2873, 100/270 combo). 熱彈 (2872, Lv4, 40s, 240 per sheet; 300 per S2). 整備 (2876, Lv10, 55s, next weaponskill auto crit+direct). 虹吸彈 (2874, Lv15, 2 charges, 30s, 130). 散射 (2870, Lv18 cone 110). New at 30: 超荷 (17209, 10s recast, 50 Heat): 5 stacks of 過熱 for 10s, +20 potency on MCH single-target weaponskills.",
+   "newActions": [
+    {
+     "id": 17209,
+     "name": "超荷",
+     "lv": 30
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "MCH.b1.st.1",
+     "when": "熱彈 is ready (40s)",
+     "cond": [
+      "cooldown.ready:2872"
+     ],
+     "do": [
+      {
+       "actionId": 2872,
+       "name": "熱彈",
+       "en": "Hot Shot"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "arithmetic": "Combo average per GCD = (140 + 210 + 270) / 3 = 206.7 (rows 2866, 2868, 2873); 熱彈 = 240 (sheet) or 300 (S2) is above it either way, and it adds 20 Battery (S4).",
+     "note": "S2 (Lv30): Hot Shot beats Split/Slug in single target. Use on cooldown; do not interrupt an in-progress combo timer (combo window is about 30s, recall)."
+    },
+    {
+     "id": "MCH.b1.st.2",
+     "when": "Last combo step was 獨頭彈",
+     "cond": [
+      "combo.last:2868"
+     ],
+     "do": [
+      {
+       "actionId": 2873,
+       "name": "狙擊彈",
+       "en": "Clean Shot"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "arithmetic": "270 in combo (row 2873), the highest single combo hit.",
+     "note": "S2: Clean Shot is the strongest single-target skill until Lv58."
+    },
+    {
+     "id": "MCH.b1.st.3",
+     "when": "Last combo step was 分裂彈",
+     "cond": [
+      "combo.last:2866"
+     ],
+     "do": [
+      {
+       "actionId": 2868,
+       "name": "獨頭彈",
+       "en": "Slug Shot"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "arithmetic": "210 in combo (row 2868).",
+     "note": ""
+    },
+    {
+     "id": "MCH.b1.st.4",
+     "when": "Start / combo dropped",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 2866,
+       "name": "分裂彈",
+       "en": "Split Shot"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "arithmetic": "140 (row 2866).",
+     "note": "S2: the combo is the filler while waiting for cooldowns."
+    }
+   ],
+   "aoe": {
+    "threshold": 2,
+    "thresholdArithmetic": "散射 110 per target (row 2870): 2 targets = 220 vs combo average 206.7 (+6%), 3 targets = 330 (+60%). S2 gives 2+ as the rule; at 2 targets the gain is marginal and loses the combo Heat/Battery gain, so 3 is the comfortable level.",
+    "rules": [
+     {
+      "id": "MCH.b1.aoe.1",
+      "when": "2+ enemies in the 12y cone",
+      "cond": [
+       "enemies.near.target(12)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 2870,
+        "name": "散射",
+        "en": "Spread Shot"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": "S2 (Lv30): use Spread Shot on 2+ enemies and give Reassemble priority to it in multi-target."
+     }
+    ]
+   },
+   "opener": null,
+   "burst": [
+    {
+     "id": "MCH.b1.burst.1",
+     "when": "Combo is at 獨頭彈 step and 整備 ready",
+     "cond": [
+      "combo.last:2868",
+      "cooldown.ready:2876"
+     ],
+     "do": [
+      {
+       "actionId": 2876,
+       "name": "整備",
+       "en": "Reassemble"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "arithmetic": "+crit+direct on the 270 hit.",
+     "note": "S2 (Lv30): pair Reassemble with Clean Shot. Row 2876: 55s recast."
+    },
+    {
+     "id": "MCH.b1.burst.2",
+     "when": "Multi-target pack and 整備 ready",
+     "cond": [
+      "enemies.near.target(12)>=2",
+      "cooldown.ready:2876"
+     ],
+     "do": [
+      {
+       "actionId": 2876,
+       "name": "整備",
+       "en": "Reassemble"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "S2: Reassemble priority to Spread Shot in multi-target."
+    }
+   ],
+   "resource": [
+    {
+     "id": "MCH.b1.res.1",
+     "when": "Heat >= 50",
+     "cond": [
+      "gauge:Heat>=50",
+      "cooldown.ready:17209"
+     ],
+     "do": [
+      {
+       "actionId": 17209,
+       "name": "超荷",
+       "en": "Hypercharge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S1"
+     ],
+     "arithmetic": "Row 17209: +20 on each of ~4 weaponskills in 10s = about +80 potency for free (no GCD, 50 Heat); Heat +5 per Split/Slug/Clean (S4).",
+     "note": "S2 (Lv30): Hypercharge gives +20 per GCD for about 7.5s. Use before Heat reaches 100; never waste Heat."
+    }
+   ],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "MCH.b1.mv.1",
+     "when": "Moving",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 2866,
+       "name": "分裂彈",
+       "en": "Split Shot"
+      },
+      {
+       "actionId": 2868,
+       "name": "獨頭彈",
+       "en": "Slug Shot"
+      },
+      {
+       "actionId": 2873,
+       "name": "狙擊彈",
+       "en": "Clean Shot"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "All MCH GCDs are instant (cast 0.0, rows 2866-2873, 2872).",
+     "note": "No movement penalty; continue the combo."
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "MCH.b1.util.1",
+     "when": "HP <= 50% and in combat",
+     "cond": [
+      "party.self.hp.pct<=50"
+     ],
+     "do": [
+      {
+       "actionId": 7541,
+       "name": "內丹",
+       "en": "Second Wind"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7541 (Lv8, 120s). Role action; threshold is a design default."
+    },
+    {
+     "id": "MCH.b1.util.2",
+     "when": "Target is casting an interruptible spell",
+     "cond": [
+      "enemy.casting.interruptible"
+     ],
+     "do": [
+      {
+       "actionId": 7551,
+       "name": "傷頭",
+       "en": "Head Graze"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7551 (Lv24, 30s)."
+    },
+    {
+     "id": "MCH.b1.util.3",
+     "when": "Out of combat and travelling",
+     "cond": [
+      "not_in_combat"
+     ],
+     "do": [
+      {
+       "actionId": 7557,
+       "name": "速行",
+       "en": "Peloton"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7557 (Lv20); effect ends on entering combat."
+    }
+   ],
+   "roleDuties": null
+  },
+  {
+   "id": "MCH.b2",
+   "levelMin": 35,
+   "levelMax": 39,
+   "kitChange": "高熱衝擊波 (7410, Lv35, 200 potency, only during 過熱; each cast cuts 虹吸彈 and 跳彈射擊 recast by 15s).",
+   "newActions": [
+    {
+     "id": 7410,
+     "name": "高熱衝擊波",
+     "lv": 35
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "MCH.b2.st.1",
+     "when": "Overheated (過熱 stacks left)",
+     "cond": [
+      "status.self:過熱 present"
+     ],
+     "do": [
+      {
+       "actionId": 7410,
+       "name": "高熱衝擊波",
+       "en": "Heat Blast"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "arithmetic": "About five casts per window at 1.5s (7.5s): 5 x 200 = 1000 potency in 7.5s vs 3 combo GCDs = 620 in 7.5s (+380); plus 5 x 15s = 75s of Gauss Round recharge.",
+     "note": "S2 (Lv35): Heat Blast needs 過熱; each window should yield five casts. The 1.5s recast is a 過熱 status effect (not in row 7410 recast 2.5)."
+    },
+    {
+     "id": "MCH.b2.st.2",
+     "when": "熱彈 ready",
+     "cond": [
+      "cooldown.ready:2872"
+     ],
+     "do": [
+      {
+       "actionId": 2872,
+       "name": "熱彈",
+       "en": "Hot Shot"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "MCH.b2.st.3",
+     "when": "Combo: last was 獨頭彈",
+     "cond": [
+      "combo.last:2868"
+     ],
+     "do": [
+      {
+       "actionId": 2873,
+       "name": "狙擊彈",
+       "en": "Clean Shot"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "MCH.b2.st.4",
+     "when": "Combo: last was 分裂彈",
+     "cond": [
+      "combo.last:2866"
+     ],
+     "do": [
+      {
+       "actionId": 2868,
+       "name": "獨頭彈",
+       "en": "Slug Shot"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "MCH.b2.st.5",
+     "when": "Otherwise",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 2866,
+       "name": "分裂彈",
+       "en": "Split Shot"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": {
+    "threshold": 2,
+    "thresholdArithmetic": "Same as b1: 散射 110 x n vs 206.7.",
+    "rules": [
+     {
+      "id": "MCH.b2.aoe.1",
+      "when": "2+ enemies in cone",
+      "cond": [
+       "enemies.near.target(12)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 2870,
+        "name": "散射",
+        "en": "Spread Shot"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     }
+    ]
+   },
+   "opener": null,
+   "burst": [
+    {
+     "id": "MCH.b2.burst.1",
+     "when": "Combo at 獨頭彈 step and 整備 ready",
+     "cond": [
+      "combo.last:2868",
+      "cooldown.ready:2876"
+     ],
+     "do": [
+      {
+       "actionId": 2876,
+       "name": "整備",
+       "en": "Reassemble"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [
+    {
+     "id": "MCH.b2.res.1",
+     "when": "Heat >= 50 and 熱彈 will not be delayed by more than the window",
+     "cond": [
+      "gauge:Heat>=50",
+      "cooldown.ready:17209"
+     ],
+     "do": [
+      {
+       "actionId": 17209,
+       "name": "超荷",
+       "en": "Hypercharge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "arithmetic": "Window yields +380 potency vs combo (see st.1) for 50 Heat. Delay cost of the 熱彈 (40s, ~240) is at most 7.5/40 of one use = about 45 potency.",
+     "note": "Do not let Heat reach 100. If 熱彈 is within 8s of ready, still enter: the loss is smaller than a capped Heat gauge."
+    },
+    {
+     "id": "MCH.b2.res.2",
+     "when": "Overheated: between Heat Blasts",
+     "cond": [
+      "status.self:過熱 present",
+      "charges:2874>=1"
+     ],
+     "do": [
+      {
+       "actionId": 2874,
+       "name": "虹吸彈",
+       "en": "Gauss Round"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "S2 (Lv35): never double-weave between Heat Blasts; single-weave one Gauss Round per gap, since each Heat Blast shortens its recharge by 15s."
+    }
+   ],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "MCH.b2.mv.1",
+     "when": "Moving",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 7410,
+       "name": "高熱衝擊波",
+       "en": "Heat Blast"
+      },
+      {
+       "actionId": 2866,
+       "name": "分裂彈",
+       "en": "Split Shot"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "All instant.",
+     "note": ""
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "MCH.b2.util.1",
+     "when": "HP <= 50% and in combat",
+     "cond": [
+      "party.self.hp.pct<=50"
+     ],
+     "do": [
+      {
+       "actionId": 7541,
+       "name": "內丹",
+       "en": "Second Wind"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7541 (Lv8, 120s). Role action; threshold is a design default."
+    },
+    {
+     "id": "MCH.b2.util.2",
+     "when": "Target is casting an interruptible spell",
+     "cond": [
+      "enemy.casting.interruptible"
+     ],
+     "do": [
+      {
+       "actionId": 7551,
+       "name": "傷頭",
+       "en": "Head Graze"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7551 (Lv24, 30s)."
+    },
+    {
+     "id": "MCH.b2.util.3",
+     "when": "Out of combat and travelling",
+     "cond": [
+      "not_in_combat"
+     ],
+     "do": [
+      {
+       "actionId": 7557,
+       "name": "速行",
+       "en": "Peloton"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7557 (Lv20); effect ends on entering combat."
+    }
+   ],
+   "roleDuties": null
+  },
+  {
+   "id": "MCH.b3",
+   "levelMin": 40,
+   "levelMax": 49,
+   "kitChange": "車型浮游砲塔 (2864, Lv40; needs 50 Battery; 9s turret; 35-70 per volley) and 超檔車型砲塔 (7415, 160-320). Battery gain: 熱彈 +20, completed combo (狙擊彈) +10 (S4). 野火 (2878, Lv45, 120s; becomes 起爆 16766).",
+   "newActions": [
+    {
+     "id": 2864,
+     "name": "車型浮游砲塔",
+     "lv": 40
+    },
+    {
+     "id": 7415,
+     "name": "超檔車型砲塔",
+     "lv": 40
+    },
+    {
+     "id": 2878,
+     "name": "野火",
+     "lv": 45
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "MCH.b3.st.1",
+     "when": "Overheated",
+     "cond": [
+      "status.self:過熱 present"
+     ],
+     "do": [
+      {
+       "actionId": 7410,
+       "name": "高熱衝擊波",
+       "en": "Heat Blast"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "MCH.b3.st.2",
+     "when": "熱彈 ready",
+     "cond": [
+      "cooldown.ready:2872"
+     ],
+     "do": [
+      {
+       "actionId": 2872,
+       "name": "熱彈",
+       "en": "Hot Shot"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "MCH.b3.st.3",
+     "when": "Last was 獨頭彈",
+     "cond": [
+      "combo.last:2868"
+     ],
+     "do": [
+      {
+       "actionId": 2873,
+       "name": "狙擊彈",
+       "en": "Clean Shot"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "MCH.b3.st.4",
+     "when": "Last was 分裂彈",
+     "cond": [
+      "combo.last:2866"
+     ],
+     "do": [
+      {
+       "actionId": 2868,
+       "name": "獨頭彈",
+       "en": "Slug Shot"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "MCH.b3.st.5",
+     "when": "Otherwise",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 2866,
+       "name": "分裂彈",
+       "en": "Split Shot"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": {
+    "threshold": 2,
+    "thresholdArithmetic": "Same as b1.",
+    "rules": [
+     {
+      "id": "MCH.b3.aoe.1",
+      "when": "2+ enemies in cone",
+      "cond": [
+       "enemies.near.target(12)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 2870,
+        "name": "散射",
+        "en": "Spread Shot"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     }
+    ]
+   },
+   "opener": null,
+   "burst": [
+    {
+     "id": "MCH.b3.burst.1",
+     "when": "Wildfire ready, Heat >= 50, boss or long fight (Lv45+)",
+     "cond": [
+      "level>=45",
+      "cooldown.ready:2878",
+      "gauge:Heat>=50",
+      "target.boss"
+     ],
+     "do": [
+      {
+       "actionId": 2878,
+       "name": "野火",
+       "en": "Wildfire"
+      },
+      {
+       "actionId": 17209,
+       "name": "超荷",
+       "en": "Hypercharge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "arithmetic": "Per-hit potency is blank in the sheet below the Lv78 trait; S2 gives 150 per hit at Lv70: 6 hits x 150 = 900. A Hypercharge window supplies 5 Heat Blasts + 1 combo GCD = 6 weaponskills in about 9s; without Hypercharge only about 4 GCDs fit inside the 10s fuse.",
+     "note": "S2 (Lv45): Wildfire pairs with Hypercharge; build Heat manually; hold it for bosses but use on trash if needed. Apply Wildfire first (oGCD), then Hypercharge, then Heat Blast x5."
+    },
+    {
+     "id": "MCH.b3.burst.2",
+     "when": "Combo at 獨頭彈 step and 整備 ready",
+     "cond": [
+      "combo.last:2868",
+      "cooldown.ready:2876"
+     ],
+     "do": [
+      {
+       "actionId": 2876,
+       "name": "整備",
+       "en": "Reassemble"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [
+    {
+     "id": "MCH.b3.res.1",
+     "when": "Heat >= 50, Wildfire not ready or not worth using",
+     "cond": [
+      "gauge:Heat>=50"
+     ],
+     "do": [
+      {
+       "actionId": 17209,
+       "name": "超荷",
+       "en": "Hypercharge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "arithmetic": "Window +380 potency vs combo.",
+     "note": "Plain Hypercharge (no Wildfire) when Wildfire is on cooldown for more than ~20s so Heat never caps."
+    },
+    {
+     "id": "MCH.b3.res.2",
+     "when": "Battery >= 80 or burst window or fight ending, with Battery >= 50",
+     "cond": [
+      "gauge:Battery>=50",
+      "not queen.active"
+     ],
+     "do": [
+      {
+       "actionId": 2864,
+       "name": "車型浮游砲塔",
+       "en": "Rook Autoturret"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "arithmetic": "Rook potency is proportional to Battery (Overload 160 at 50 -> 320 at 100 = 3.2 per Battery; volleys 35 -> 70), so waiting past 50 gains nothing except buff alignment and costs overcap risk; 熱彈 gives +20 so 80 is the last safe point.",
+     "note": "S2 (Lv40): spend Battery to avoid overcapping; Rook Overdrive happens automatically at the end of the summon. Best placed inside raid buffs when known (S2 Rook notes)."
+    },
+    {
+     "id": "MCH.b3.res.3",
+     "when": "Overheated: between Heat Blasts",
+     "cond": [
+      "status.self:過熱 present",
+      "charges:2874>=1"
+     ],
+     "do": [
+      {
+       "actionId": 2874,
+       "name": "虹吸彈",
+       "en": "Gauss Round"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "Single-weave per gap."
+    }
+   ],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "MCH.b3.mv.1",
+     "when": "Moving",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 7410,
+       "name": "高熱衝擊波",
+       "en": "Heat Blast"
+      },
+      {
+       "actionId": 2866,
+       "name": "分裂彈",
+       "en": "Split Shot"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "All instant.",
+     "note": ""
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "MCH.b3.util.1",
+     "when": "HP <= 50% and in combat",
+     "cond": [
+      "party.self.hp.pct<=50"
+     ],
+     "do": [
+      {
+       "actionId": 7541,
+       "name": "內丹",
+       "en": "Second Wind"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7541 (Lv8, 120s). Role action; threshold is a design default."
+    },
+    {
+     "id": "MCH.b3.util.2",
+     "when": "Target is casting an interruptible spell",
+     "cond": [
+      "enemy.casting.interruptible"
+     ],
+     "do": [
+      {
+       "actionId": 7551,
+       "name": "傷頭",
+       "en": "Head Graze"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7551 (Lv24, 30s)."
+    },
+    {
+     "id": "MCH.b3.util.3",
+     "when": "Out of combat and travelling",
+     "cond": [
+      "not_in_combat"
+     ],
+     "do": [
+      {
+       "actionId": 7557,
+       "name": "速行",
+       "en": "Peloton"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7557 (Lv20); effect ends on entering combat."
+    }
+   ],
+   "roleDuties": null
+  },
+  {
+   "id": "MCH.b4",
+   "levelMin": 50,
+   "levelMax": 57,
+   "kitChange": "跳彈射擊 (2890, Lv50, 2 charges, 30s, 130 AoE, -30% on others). 自動連弩 (16497, Lv52, cone, needs 過熱). 熱分裂彈 (7411, Lv54) replaces 分裂彈 (potency blank in sheet). 策動 (16889, Lv56, 120s party mitigation).",
+   "newActions": [
+    {
+     "id": 2890,
+     "name": "跳彈射擊",
+     "lv": 50
+    },
+    {
+     "id": 16497,
+     "name": "自動連弩",
+     "lv": 52
+    },
+    {
+     "id": 7411,
+     "name": "熱分裂彈",
+     "lv": 54
+    },
+    {
+     "id": 16889,
+     "name": "策動",
+     "lv": 56
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "MCH.b4.st.1",
+     "when": "Overheated",
+     "cond": [
+      "status.self:過熱 present"
+     ],
+     "do": [
+      {
+       "actionId": 7410,
+       "name": "高熱衝擊波",
+       "en": "Heat Blast"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "MCH.b4.st.2",
+     "when": "熱彈 ready",
+     "cond": [
+      "cooldown.ready:2872"
+     ],
+     "do": [
+      {
+       "actionId": 2872,
+       "name": "熱彈",
+       "en": "Hot Shot"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "MCH.b4.st.3",
+     "when": "Last was 獨頭彈 (Lv54+: 熱獨頭彈 not yet; Clean until Lv58)",
+     "cond": [
+      "combo.last:2868"
+     ],
+     "do": [
+      {
+       "actionId": 2873,
+       "name": "狙擊彈",
+       "en": "Clean Shot"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "Heated Split Shot (Lv54) has higher potency and new animation (S2 Lv52-60). Heated Slug/Clean arrive at 60/64."
+    },
+    {
+     "id": "MCH.b4.st.4",
+     "when": "Last was 熱分裂彈/分裂彈",
+     "cond": [
+      "combo.last:2866"
+     ],
+     "do": [
+      {
+       "actionId": 2868,
+       "name": "獨頭彈",
+       "en": "Slug Shot"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "MCH.b4.st.5",
+     "when": "Lv54+ start of combo",
+     "cond": [
+      "level>=54"
+     ],
+     "do": [
+      {
+       "actionId": 7411,
+       "name": "熱分裂彈",
+       "en": "Heated Split Shot"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "MCH.b4.st.6",
+     "when": "Lv50-53 start of combo",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 2866,
+       "name": "分裂彈",
+       "en": "Split Shot"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": {
+    "threshold": 3,
+    "thresholdArithmetic": "Spread Shot 110 per target vs combo 206.7: 3 targets = 330. Auto Crossbow potency is blank before Lv94 (180 at Lv94); S2 says Auto Crossbow is your AoE Heat Blast on 3+ enemies. A Heat Blast also carries a 15s Gauss Round reduction (about 65 potency), so Auto Crossbow at 180 x 2 = 360 would already beat 200 + 65 at 2 targets if 180 held at this level; unresolved, so the sourced 3 is used.",
+    "rules": [
+     {
+      "id": "MCH.b4.aoe.1",
+      "when": "Overheated and 3+ enemies in cone",
+      "cond": [
+       "status.self:過熱 present",
+       "level>=52",
+       "enemies.near.target(12)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 16497,
+        "name": "自動連弩",
+        "en": "Auto Crossbow"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": "S2 (Lv52-60): Auto Crossbow at 3+ enemies."
+     },
+     {
+      "id": "MCH.b4.aoe.2",
+      "when": "3+ enemies, not overheated",
+      "cond": [
+       "enemies.near.target(12)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 2870,
+        "name": "散射",
+        "en": "Spread Shot"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "MCH.b4.aoe.3",
+      "when": "Ricochet with 2+ enemies",
+      "cond": [
+       "enemies.near.target(5)>=2",
+       "charges:2890>=1"
+      ],
+      "do": [
+       {
+        "actionId": 2890,
+        "name": "跳彈射擊",
+        "en": "Ricochet"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": "S2 (Lv50): Ricochet works like Gauss Round; alternate with Gauss Round inside Hypercharge. 130, other targets -30% (row 2890)."
+     }
+    ]
+   },
+   "opener": null,
+   "burst": [
+    {
+     "id": "MCH.b4.burst.1",
+     "when": "Wildfire ready, Heat >= 50, boss",
+     "cond": [
+      "cooldown.ready:2878",
+      "gauge:Heat>=50",
+      "target.boss"
+     ],
+     "do": [
+      {
+       "actionId": 2878,
+       "name": "野火",
+       "en": "Wildfire"
+      },
+      {
+       "actionId": 17209,
+       "name": "超荷",
+       "en": "Hypercharge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "arithmetic": "See b3.",
+     "note": "Wildfire then Hypercharge then five Heat Blasts."
+    },
+    {
+     "id": "MCH.b4.burst.2",
+     "when": "Combo at the 3rd step and 整備 ready",
+     "cond": [
+      "combo.last:2868",
+      "cooldown.ready:2876"
+     ],
+     "do": [
+      {
+       "actionId": 2876,
+       "name": "整備",
+       "en": "Reassemble"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [
+    {
+     "id": "MCH.b4.res.1",
+     "when": "Heat >= 50 and Wildfire unavailable for > 20s",
+     "cond": [
+      "gauge:Heat>=50"
+     ],
+     "do": [
+      {
+       "actionId": 17209,
+       "name": "超荷",
+       "en": "Hypercharge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "MCH.b4.res.2",
+     "when": "Battery >= 80, burst, or fight ending, with Battery >= 50",
+     "cond": [
+      "gauge:Battery>=50",
+      "not queen.active"
+     ],
+     "do": [
+      {
+       "actionId": 2864,
+       "name": "車型浮游砲塔",
+       "en": "Rook Autoturret"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "arithmetic": "See b3.",
+     "note": ""
+    },
+    {
+     "id": "MCH.b4.res.3",
+     "when": "Overheated gaps: alternate Gauss Round and Ricochet",
+     "cond": [
+      "status.self:過熱 present"
+     ],
+     "do": [
+      {
+       "actionId": 2874,
+       "name": "虹吸彈",
+       "en": "Gauss Round"
+      },
+      {
+       "actionId": 2890,
+       "name": "跳彈射擊",
+       "en": "Ricochet"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "S2 (Lv50): alternate inside Hypercharge, single weave per gap."
+    }
+   ],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "MCH.b4.mv.1",
+     "when": "Moving",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 7410,
+       "name": "高熱衝擊波",
+       "en": "Heat Blast"
+      },
+      {
+       "actionId": 2866,
+       "name": "分裂彈",
+       "en": "Split Shot"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "All instant.",
+     "note": ""
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "MCH.b4.util.1",
+     "when": "HP <= 50% and in combat",
+     "cond": [
+      "party.self.hp.pct<=50"
+     ],
+     "do": [
+      {
+       "actionId": 7541,
+       "name": "內丹",
+       "en": "Second Wind"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7541 (Lv8, 120s). Role action; threshold is a design default."
+    },
+    {
+     "id": "MCH.b4.util.2",
+     "when": "Target is casting an interruptible spell",
+     "cond": [
+      "enemy.casting.interruptible"
+     ],
+     "do": [
+      {
+       "actionId": 7551,
+       "name": "傷頭",
+       "en": "Head Graze"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7551 (Lv24, 30s)."
+    },
+    {
+     "id": "MCH.b4.util.3",
+     "when": "Out of combat and travelling",
+     "cond": [
+      "not_in_combat"
+     ],
+     "do": [
+      {
+       "actionId": 7557,
+       "name": "速行",
+       "en": "Peloton"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7557 (Lv20); effect ends on entering combat."
+    },
+    {
+     "id": "MCH.b4.util.4",
+     "when": "Large pull or raidwide soon, Tactician ready",
+     "cond": [
+      "incoming.raidwide",
+      "cooldown.ready:16889"
+     ],
+     "do": [
+      {
+       "actionId": 16889,
+       "name": "策動",
+       "en": "Tactician"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "S2 (Lv52-60): Tactician reduces party damage; use on pulls to ease tank damage. Row 16889 (Lv56, 120s; 90s at Lv88, 15% at Lv98)."
+    }
+   ],
+   "roleDuties": null
+  },
+  {
+   "id": "MCH.b5",
+   "levelMin": 58,
+   "levelMax": 65,
+   "kitChange": "鑽頭 (16498, Lv58, 620 potency, 20s, own cooldown). 熱獨頭彈 (7412, Lv60), 熱狙擊彈 (7413, Lv64). 武裝解除 (2887, Lv62, 120s). The combo is now Heated Split/Slug/Clean; Clean Shot is no longer the best single GCD.",
+   "newActions": [
+    {
+     "id": 16498,
+     "name": "鑽頭",
+     "lv": 58
+    },
+    {
+     "id": 7412,
+     "name": "熱獨頭彈",
+     "lv": 60
+    },
+    {
+     "id": 2887,
+     "name": "武裝解除",
+     "lv": 62
+    },
+    {
+     "id": 7413,
+     "name": "熱狙擊彈",
+     "lv": 64
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "MCH.b5.st.1",
+     "when": "Overheated",
+     "cond": [
+      "status.self:過熱 present"
+     ],
+     "do": [
+      {
+       "actionId": 7410,
+       "name": "高熱衝擊波",
+       "en": "Heat Blast"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "MCH.b5.st.2",
+     "when": "鑽頭 ready (20s)",
+     "cond": [
+      "cooldown.ready:16498"
+     ],
+     "do": [
+      {
+       "actionId": 16498,
+       "name": "鑽頭",
+       "en": "Drill"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S6"
+     ],
+     "arithmetic": "620 per GCD vs combo average ~207 (sheet, unhandled potency rows aside); two uses per 熱彈 cycle, so Drill goes before 熱彈 when both are ready (Drill loses 20s of recharge per 20s of delay).",
+     "note": "S2 (Lv58-90): pair Drill with Reassemble in single target. S6 confirms Drill every 20s, Hot Shot every 40s."
+    },
+    {
+     "id": "MCH.b5.st.3",
+     "when": "熱彈 ready",
+     "cond": [
+      "cooldown.ready:2872"
+     ],
+     "do": [
+      {
+       "actionId": 2872,
+       "name": "熱彈",
+       "en": "Hot Shot"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S6"
+     ],
+     "note": ""
+    },
+    {
+     "id": "MCH.b5.st.4",
+     "when": "Combo step 3",
+     "cond": [
+      "combo.last:2868"
+     ],
+     "do": [
+      {
+       "actionId": 7413,
+       "name": "熱狙擊彈",
+       "en": "Heated Clean Shot"
+      },
+      {
+       "actionId": 2873,
+       "name": "狙擊彈",
+       "en": "Clean Shot"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "First entry for Lv64+ (熱狙擊彈), else 狙擊彈."
+    },
+    {
+     "id": "MCH.b5.st.5",
+     "when": "Combo step 2",
+     "cond": [
+      "combo.last:2866"
+     ],
+     "do": [
+      {
+       "actionId": 7412,
+       "name": "熱獨頭彈",
+       "en": "Heated Slug Shot"
+      },
+      {
+       "actionId": 2868,
+       "name": "獨頭彈",
+       "en": "Slug Shot"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "First entry for Lv60+."
+    },
+    {
+     "id": "MCH.b5.st.6",
+     "when": "Combo step 1",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 7411,
+       "name": "熱分裂彈",
+       "en": "Heated Split Shot"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": {
+    "threshold": 3,
+    "thresholdArithmetic": "Spread Shot 110 x 3 = 330 vs combo ~207; Auto Crossbow vs Heat Blast as b4. Drill is single-target, so keep it as filler value at 620 until 5+ targets (620 vs 110 x 5 = 550).",
+    "rules": [
+     {
+      "id": "MCH.b5.aoe.1",
+      "when": "Overheated and 3+ enemies",
+      "cond": [
+       "status.self:過熱 present",
+       "enemies.near.target(12)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 16497,
+        "name": "自動連弩",
+        "en": "Auto Crossbow"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": "S2: 3+; Reassemble priority to Auto Crossbow on 3+ targets (S7, pre-Dawntrail)."
+     },
+     {
+      "id": "MCH.b5.aoe.2",
+      "when": "3+ enemies, not overheated",
+      "cond": [
+       "enemies.near.target(12)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 2870,
+        "name": "散射",
+        "en": "Spread Shot"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     }
+    ]
+   },
+   "opener": [
+    {
+     "id": "MCH.b5.open.1",
+     "when": "Boss pull",
+     "cond": [
+      "time.since.combat.start<=5s",
+      "target.boss"
+     ],
+     "do": [
+      {
+       "actionId": 2876,
+       "name": "整備",
+       "en": "Reassemble"
+      },
+      {
+       "actionId": 16498,
+       "name": "鑽頭",
+       "en": "Drill"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "S2 (Lv58-90): Reassemble pairs with Drill. S7: strings start with Reassemble then Drill. Remaining opener order is not given by any fetched source (S3 opener page not fetched)."
+    }
+   ],
+   "burst": [
+    {
+     "id": "MCH.b5.burst.1",
+     "when": "Wildfire ready, Heat >= 50, boss",
+     "cond": [
+      "cooldown.ready:2878",
+      "gauge:Heat>=50",
+      "target.boss"
+     ],
+     "do": [
+      {
+       "actionId": 2878,
+       "name": "野火",
+       "en": "Wildfire"
+      },
+      {
+       "actionId": 17209,
+       "name": "超荷",
+       "en": "Hypercharge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "arithmetic": "See b3.",
+     "note": ""
+    },
+    {
+     "id": "MCH.b5.burst.2",
+     "when": "整備 ready and 鑽頭 ready",
+     "cond": [
+      "cooldown.ready:2876",
+      "cooldown.ready:16498"
+     ],
+     "do": [
+      {
+       "actionId": 2876,
+       "name": "整備",
+       "en": "Reassemble"
+      },
+      {
+       "actionId": 16498,
+       "name": "鑽頭",
+       "en": "Drill"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "MCH.b5.burst.3",
+     "when": "整備 ready and 3+ enemies",
+     "cond": [
+      "enemies.near.target(12)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 2876,
+       "name": "整備",
+       "en": "Reassemble"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S7"
+     ],
+     "note": "S7: use on Auto Crossbow / Flamethrower on 3+ targets (pre-Dawntrail)."
+    }
+   ],
+   "resource": [
+    {
+     "id": "MCH.b5.res.1",
+     "when": "Heat >= 50 and Wildfire not coming up within ~20s",
+     "cond": [
+      "gauge:Heat>=50"
+     ],
+     "do": [
+      {
+       "actionId": 17209,
+       "name": "超荷",
+       "en": "Hypercharge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "MCH.b5.res.2",
+     "when": "Battery >= 80, burst, or fight ending, with Battery >= 50",
+     "cond": [
+      "gauge:Battery>=50",
+      "not queen.active"
+     ],
+     "do": [
+      {
+       "actionId": 2864,
+       "name": "車型浮游砲塔",
+       "en": "Rook Autoturret"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "arithmetic": "See b3.",
+     "note": ""
+    },
+    {
+     "id": "MCH.b5.res.3",
+     "when": "Overheated gaps",
+     "cond": [
+      "status.self:過熱 present"
+     ],
+     "do": [
+      {
+       "actionId": 2874,
+       "name": "虹吸彈",
+       "en": "Gauss Round"
+      },
+      {
+       "actionId": 2890,
+       "name": "跳彈射擊",
+       "en": "Ricochet"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "MCH.b5.mv.1",
+     "when": "Moving",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 7410,
+       "name": "高熱衝擊波",
+       "en": "Heat Blast"
+      },
+      {
+       "actionId": 16498,
+       "name": "鑽頭",
+       "en": "Drill"
+      },
+      {
+       "actionId": 7411,
+       "name": "熱分裂彈",
+       "en": "Heated Split Shot"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "All instant.",
+     "note": ""
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "MCH.b5.util.1",
+     "when": "HP <= 50% and in combat",
+     "cond": [
+      "party.self.hp.pct<=50"
+     ],
+     "do": [
+      {
+       "actionId": 7541,
+       "name": "內丹",
+       "en": "Second Wind"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7541 (Lv8, 120s). Role action; threshold is a design default."
+    },
+    {
+     "id": "MCH.b5.util.2",
+     "when": "Target is casting an interruptible spell",
+     "cond": [
+      "enemy.casting.interruptible"
+     ],
+     "do": [
+      {
+       "actionId": 7551,
+       "name": "傷頭",
+       "en": "Head Graze"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7551 (Lv24, 30s)."
+    },
+    {
+     "id": "MCH.b5.util.3",
+     "when": "Out of combat and travelling",
+     "cond": [
+      "not_in_combat"
+     ],
+     "do": [
+      {
+       "actionId": 7557,
+       "name": "速行",
+       "en": "Peloton"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7557 (Lv20); effect ends on entering combat."
+    },
+    {
+     "id": "MCH.b5.util.4",
+     "when": "Large pull or raidwide soon, Tactician ready",
+     "cond": [
+      "incoming.raidwide",
+      "cooldown.ready:16889"
+     ],
+     "do": [
+      {
+       "actionId": 16889,
+       "name": "策動",
+       "en": "Tactician"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "S2 (Lv52-60): Tactician reduces party damage; use on pulls to ease tank damage. Row 16889 (Lv56, 120s; 90s at Lv88, 15% at Lv98)."
+    },
+    {
+     "id": "MCH.b5.util.5",
+     "when": "Tank buster or raidwide on a single enemy, Dismantle ready",
+     "cond": [
+      "incoming.tankbuster",
+      "cooldown.ready:2887"
+     ],
+     "do": [
+      {
+       "actionId": 2887,
+       "name": "武裝解除",
+       "en": "Dismantle"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "S2 (Lv62): Dismantle adds single-target mitigation for raidwide damage or tank busters; less flexible than Tactician. Row 2887: target damage -10% 10s, 120s."
+    }
+   ],
+   "roleDuties": null
+  },
+  {
+   "id": "MCH.b6",
+   "levelMin": 66,
+   "levelMax": 75,
+   "kitChange": "槍管加熱 (7414, Lv66, 120s): 超荷預備 (a free Hypercharge, 30s; S2 still says it grants 50 Heat). 烈焰彈 (36978, Lv68) replaces 高熱衝擊波 (potency blank). 火焰噴射器 (7418, Lv70, 60s, 120/s for 10s, quest unlock). 毒化衝擊 (16499, Lv72, 20s shared with Drill, 50 + 50 DoT 15s). 虹吸彈/跳彈射擊 become 3 charges at Lv74.",
+   "newActions": [
+    {
+     "id": 7414,
+     "name": "槍管加熱",
+     "lv": 66
+    },
+    {
+     "id": 36978,
+     "name": "烈焰彈",
+     "lv": 68
+    },
+    {
+     "id": 7418,
+     "name": "火焰噴射器",
+     "lv": 70
+    },
+    {
+     "id": 16499,
+     "name": "毒化衝擊",
+     "lv": 72
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "MCH.b6.st.1",
+     "when": "Overheated (Lv68+: Blazing Shot; below: Heat Blast)",
+     "cond": [
+      "status.self:過熱 present"
+     ],
+     "do": [
+      {
+       "actionId": 36978,
+       "name": "烈焰彈",
+       "en": "Blazing Shot"
+      },
+      {
+       "actionId": 7410,
+       "name": "高熱衝擊波",
+       "en": "Heat Blast"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "First entry Lv68+."
+    },
+    {
+     "id": "MCH.b6.st.2",
+     "when": "鑽頭 ready",
+     "cond": [
+      "cooldown.ready:16498"
+     ],
+     "do": [
+      {
+       "actionId": 16498,
+       "name": "鑽頭",
+       "en": "Drill"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "Drill with Reassemble."
+    },
+    {
+     "id": "MCH.b6.st.3",
+     "when": "熱彈 ready",
+     "cond": [
+      "cooldown.ready:2872"
+     ],
+     "do": [
+      {
+       "actionId": 2872,
+       "name": "熱彈",
+       "en": "Hot Shot"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "MCH.b6.st.4",
+     "when": "Combo step 3",
+     "cond": [
+      "combo.last:2868"
+     ],
+     "do": [
+      {
+       "actionId": 7413,
+       "name": "熱狙擊彈",
+       "en": "Heated Clean Shot"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "MCH.b6.st.5",
+     "when": "Combo step 2",
+     "cond": [
+      "combo.last:2866"
+     ],
+     "do": [
+      {
+       "actionId": 7412,
+       "name": "熱獨頭彈",
+       "en": "Heated Slug Shot"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "MCH.b6.st.6",
+     "when": "Combo step 1",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 7411,
+       "name": "熱分裂彈",
+       "en": "Heated Split Shot"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": {
+    "threshold": 3,
+    "thresholdArithmetic": "S2 (Lv70, synced): Spread Shot is the 3+ target tool since Bioblaster is missing; at Lv72+ S2 says Bioblaster works if the enemies survive its full DoT (15s). S3 (Lv100 only): Bioblaster beats Drill on 3+, Flamethrower beats filler on 2+ if the Heat gauge is unusable. Potencies blank at this level -> thresholds are the sourced counts, not derived.",
+    "rules": [
+     {
+      "id": "MCH.b6.aoe.1",
+      "when": "Heat >= 50 or overheated, 6+ enemies, Auto Crossbow vs Blazing Shot",
+      "cond": [
+       "status.self:過熱 present",
+       "enemies.near.target(12)>=6"
+      ],
+      "do": [
+       {
+        "actionId": 16497,
+        "name": "自動連弩",
+        "en": "Auto Crossbow"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "S3 (level 100): Blazing Shot on 1-5 targets, Auto Crossbow on 6+ because Auto Crossbow does not shorten Double Check/Checkmate. Below Lv68 use 3+ (S2). Extrapolated to this level."
+     },
+     {
+      "id": "MCH.b6.aoe.2",
+      "when": "Pack that will live >= 15s, 3+ enemies, Lv72+",
+      "cond": [
+       "level>=72",
+       "enemies.near.target(12)>=3",
+       "target.ttk>=15s"
+      ],
+      "do": [
+       {
+        "actionId": 16499,
+        "name": "毒化衝擊",
+        "en": "Bioblaster"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2",
+       "S3"
+      ],
+      "note": "Bioblaster replaces Drill in AoE (shares 20s recast); S3 Lv100: beats Drill at 3+, Air Anchor at 4+."
+     },
+     {
+      "id": "MCH.b6.aoe.3",
+      "when": "Pack of 2+ and gauge unusable, Lv70+",
+      "cond": [
+       "level>=70",
+       "enemies.near.target(12)>=2",
+       "target.ttk>=11s"
+      ],
+      "do": [
+       {
+        "actionId": 7418,
+        "name": "火焰噴射器",
+        "en": "Flamethrower"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2",
+       "S3"
+      ],
+      "arithmetic": "Row 7418: 120 per second for 10s = 1200 per target; it locks you out of other actions for 10s, so use only when no major cooldown (Drill/Wildfire/Reassemble use) would drift.",
+      "note": "S2: Flamethrower suits mob packs. S3: beats filler on 2+ if Heat unusable; never beats Hypercharge, Chain Saw, Drill/Bioblaster. Breaks on any action or movement (row 7418)."
+     },
+     {
+      "id": "MCH.b6.aoe.4",
+      "when": "3+ enemies, filler",
+      "cond": [
+       "enemies.near.target(12)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 2870,
+        "name": "散射",
+        "en": "Spread Shot"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "MCH.b6.aoe.5",
+      "when": "Ricochet with 2+ enemies",
+      "cond": [
+       "enemies.near.target(5)>=2",
+       "charges:2890>=1"
+      ],
+      "do": [
+       {
+        "actionId": 2890,
+        "name": "跳彈射擊",
+        "en": "Ricochet"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     }
+    ]
+   },
+   "opener": [
+    {
+     "id": "MCH.b6.open.1",
+     "when": "Boss pull",
+     "cond": [
+      "time.since.combat.start<=5s",
+      "target.boss"
+     ],
+     "do": [
+      {
+       "actionId": 2876,
+       "name": "整備",
+       "en": "Reassemble"
+      },
+      {
+       "actionId": 16498,
+       "name": "鑽頭",
+       "en": "Drill"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "Same as b5. With 槍管加熱 ready, S2 says it lets you open with Wildfire early."
+    },
+    {
+     "id": "MCH.b6.open.2",
+     "when": "Boss pull, Lv66+",
+     "cond": [
+      "level>=66",
+      "cooldown.ready:7414"
+     ],
+     "do": [
+      {
+       "actionId": 7414,
+       "name": "槍管加熱",
+       "en": "Barrel Stabilizer"
+      },
+      {
+       "actionId": 2878,
+       "name": "野火",
+       "en": "Wildfire"
+      },
+      {
+       "actionId": 17209,
+       "name": "超荷",
+       "en": "Hypercharge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "S2 (Lv66): Barrel Stabilizer lets you open with Wildfire early (older text: grants 50 Heat; TC sheet: grants 超荷預備 so Hypercharge is free)."
+    }
+   ],
+   "burst": [
+    {
+     "id": "MCH.b6.burst.1",
+     "when": "Wildfire and Barrel Stabilizer both ready, boss",
+     "cond": [
+      "cooldown.ready:7414",
+      "cooldown.ready:2878",
+      "target.boss"
+     ],
+     "do": [
+      {
+       "actionId": 7414,
+       "name": "槍管加熱",
+       "en": "Barrel Stabilizer"
+      },
+      {
+       "actionId": 2878,
+       "name": "野火",
+       "en": "Wildfire"
+      },
+      {
+       "actionId": 17209,
+       "name": "超荷",
+       "en": "Hypercharge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "arithmetic": "Both have 120s recast and are not affected by Skill Speed.",
+     "note": "S3: do not let Barrel Stabilizer or Wildfire drift (level 100 guidance; same 120s cadence here)."
+    },
+    {
+     "id": "MCH.b6.burst.2",
+     "when": "整備 ready and 鑽頭 ready",
+     "cond": [
+      "cooldown.ready:2876"
+     ],
+     "do": [
+      {
+       "actionId": 2876,
+       "name": "整備",
+       "en": "Reassemble"
+      },
+      {
+       "actionId": 16498,
+       "name": "鑽頭",
+       "en": "Drill"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "MCH.b6.burst.3",
+     "when": "Wildfire ready, Heat >= 50",
+     "cond": [
+      "cooldown.ready:2878",
+      "gauge:Heat>=50"
+     ],
+     "do": [
+      {
+       "actionId": 2878,
+       "name": "野火",
+       "en": "Wildfire"
+      },
+      {
+       "actionId": 17209,
+       "name": "超荷",
+       "en": "Hypercharge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "arithmetic": "Lv66-77: 6 hits x 150 = 900 (S2 figure at Lv70).",
+     "note": ""
+    }
+   ],
+   "resource": [
+    {
+     "id": "MCH.b6.res.1",
+     "when": "Heat >= 50 (or 超荷預備 active) and Wildfire not due within ~20s",
+     "cond": [
+      "gauge:Heat>=50"
+     ],
+     "do": [
+      {
+       "actionId": 17209,
+       "name": "超荷",
+       "en": "Hypercharge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "MCH.b6.res.2",
+     "when": "Battery >= 80, burst, or fight ending, with Battery >= 50",
+     "cond": [
+      "gauge:Battery>=50",
+      "not queen.active"
+     ],
+     "do": [
+      {
+       "actionId": 2864,
+       "name": "車型浮游砲塔",
+       "en": "Rook Autoturret"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "arithmetic": "See b3.",
+     "note": ""
+    },
+    {
+     "id": "MCH.b6.res.3",
+     "when": "Overheated gaps",
+     "cond": [
+      "status.self:過熱 present"
+     ],
+     "do": [
+      {
+       "actionId": 2874,
+       "name": "虹吸彈",
+       "en": "Gauss Round"
+      },
+      {
+       "actionId": 2890,
+       "name": "跳彈射擊",
+       "en": "Ricochet"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "Lv74+ 3 charges each: pool for Hypercharge windows."
+    }
+   ],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "MCH.b6.mv.1",
+     "when": "Moving",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 36978,
+       "name": "烈焰彈",
+       "en": "Blazing Shot"
+      },
+      {
+       "actionId": 7410,
+       "name": "高熱衝擊波",
+       "en": "Heat Blast"
+      },
+      {
+       "actionId": 16498,
+       "name": "鑽頭",
+       "en": "Drill"
+      },
+      {
+       "actionId": 7411,
+       "name": "熱分裂彈",
+       "en": "Heated Split Shot"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "All instant.",
+     "note": ""
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "MCH.b6.util.1",
+     "when": "HP <= 50% and in combat",
+     "cond": [
+      "party.self.hp.pct<=50"
+     ],
+     "do": [
+      {
+       "actionId": 7541,
+       "name": "內丹",
+       "en": "Second Wind"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7541 (Lv8, 120s). Role action; threshold is a design default."
+    },
+    {
+     "id": "MCH.b6.util.2",
+     "when": "Target is casting an interruptible spell",
+     "cond": [
+      "enemy.casting.interruptible"
+     ],
+     "do": [
+      {
+       "actionId": 7551,
+       "name": "傷頭",
+       "en": "Head Graze"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7551 (Lv24, 30s)."
+    },
+    {
+     "id": "MCH.b6.util.3",
+     "when": "Out of combat and travelling",
+     "cond": [
+      "not_in_combat"
+     ],
+     "do": [
+      {
+       "actionId": 7557,
+       "name": "速行",
+       "en": "Peloton"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7557 (Lv20); effect ends on entering combat."
+    },
+    {
+     "id": "MCH.b6.util.4",
+     "when": "Large pull or raidwide soon, Tactician ready",
+     "cond": [
+      "incoming.raidwide",
+      "cooldown.ready:16889"
+     ],
+     "do": [
+      {
+       "actionId": 16889,
+       "name": "策動",
+       "en": "Tactician"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "S2 (Lv52-60): Tactician reduces party damage; use on pulls to ease tank damage. Row 16889 (Lv56, 120s; 90s at Lv88, 15% at Lv98)."
+    },
+    {
+     "id": "MCH.b6.util.5",
+     "when": "Tank buster or raidwide on a single enemy, Dismantle ready",
+     "cond": [
+      "incoming.tankbuster",
+      "cooldown.ready:2887"
+     ],
+     "do": [
+      {
+       "actionId": 2887,
+       "name": "武裝解除",
+       "en": "Dismantle"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "S2 (Lv62): Dismantle adds single-target mitigation for raidwide damage or tank busters; less flexible than Tactician. Row 2887: target damage -10% 10s, 120s."
+    }
+   ],
+   "roleDuties": null
+  },
+  {
+   "id": "MCH.b7",
+   "levelMin": 76,
+   "levelMax": 79,
+   "kitChange": "空氣錨 (16500, Lv76) replaces 熱彈: 620 potency, 40s, +20 Battery, own cooldown. Trait Lv78: 野火 per-hit potency 240.",
+   "newActions": [
+    {
+     "id": 16500,
+     "name": "空氣錨",
+     "lv": 76
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "MCH.b7.st.1",
+     "when": "Overheated",
+     "cond": [
+      "status.self:過熱 present"
+     ],
+     "do": [
+      {
+       "actionId": 36978,
+       "name": "烈焰彈",
+       "en": "Blazing Shot"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "MCH.b7.st.2",
+     "when": "空氣錨 ready",
+     "cond": [
+      "cooldown.ready:16500"
+     ],
+     "do": [
+      {
+       "actionId": 16500,
+       "name": "空氣錨",
+       "en": "Air Anchor"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "arithmetic": "620 per GCD, +20 Battery; 40s recast.",
+     "note": "S2 (Lv70-80): Hot Shot becomes Air Anchor with higher priority. S3 (Lv100): Air Anchor > Drill."
+    },
+    {
+     "id": "MCH.b7.st.3",
+     "when": "鑽頭 ready",
+     "cond": [
+      "cooldown.ready:16498"
+     ],
+     "do": [
+      {
+       "actionId": 16498,
+       "name": "鑽頭",
+       "en": "Drill"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "MCH.b7.st.4",
+     "when": "Combo step 3",
+     "cond": [
+      "combo.last:2868"
+     ],
+     "do": [
+      {
+       "actionId": 7413,
+       "name": "熱狙擊彈",
+       "en": "Heated Clean Shot"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "MCH.b7.st.5",
+     "when": "Combo step 2",
+     "cond": [
+      "combo.last:2866"
+     ],
+     "do": [
+      {
+       "actionId": 7412,
+       "name": "熱獨頭彈",
+       "en": "Heated Slug Shot"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "MCH.b7.st.6",
+     "when": "Combo step 1",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 7411,
+       "name": "熱分裂彈",
+       "en": "Heated Split Shot"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": {
+    "threshold": 3,
+    "thresholdArithmetic": "Same sourced counts as b6; Bioblaster beats Air Anchor only at 4+ (S3 Lv100, extrapolated).",
+    "rules": [
+     {
+      "id": "MCH.b7.aoe.1",
+      "when": "3+ enemies, Bioblaster",
+      "cond": [
+       "enemies.near.target(12)>=3",
+       "target.ttk>=15s"
+      ],
+      "do": [
+       {
+        "actionId": 16499,
+        "name": "毒化衝擊",
+        "en": "Bioblaster"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2",
+       "S3"
+      ],
+      "note": ""
+     },
+     {
+      "id": "MCH.b7.aoe.2",
+      "when": "2+ enemies, Flamethrower when gauge unusable",
+      "cond": [
+       "enemies.near.target(12)>=2",
+       "target.ttk>=11s"
+      ],
+      "do": [
+       {
+        "actionId": 7418,
+        "name": "火焰噴射器",
+        "en": "Flamethrower"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2",
+       "S3"
+      ],
+      "note": ""
+     },
+     {
+      "id": "MCH.b7.aoe.3",
+      "when": "3+ enemies filler",
+      "cond": [
+       "enemies.near.target(12)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 2870,
+        "name": "散射",
+        "en": "Spread Shot"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "MCH.b7.aoe.4",
+      "when": "6+ enemies overheated",
+      "cond": [
+       "status.self:過熱 present",
+       "enemies.near.target(12)>=6"
+      ],
+      "do": [
+       {
+        "actionId": 16497,
+        "name": "自動連弩",
+        "en": "Auto Crossbow"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": ""
+     }
+    ]
+   },
+   "opener": [
+    {
+     "id": "MCH.b7.open.1",
+     "when": "Boss pull",
+     "cond": [
+      "time.since.combat.start<=5s",
+      "target.boss"
+     ],
+     "do": [
+      {
+       "actionId": 2876,
+       "name": "整備",
+       "en": "Reassemble"
+      },
+      {
+       "actionId": 16498,
+       "name": "鑽頭",
+       "en": "Drill"
+      },
+      {
+       "actionId": 7414,
+       "name": "槍管加熱",
+       "en": "Barrel Stabilizer"
+      },
+      {
+       "actionId": 2878,
+       "name": "野火",
+       "en": "Wildfire"
+      },
+      {
+       "actionId": 17209,
+       "name": "超荷",
+       "en": "Hypercharge"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "S2: Reassemble pairs with Drill; Barrel Stabilizer + Wildfire + Hypercharge open the burst (Lv66 text). Remaining order unsourced.",
+     "note": ""
+    }
+   ],
+   "burst": [
+    {
+     "id": "MCH.b7.burst.1",
+     "when": "Wildfire + Barrel Stabilizer + Hypercharge together",
+     "cond": [
+      "cooldown.ready:2878",
+      "cooldown.ready:7414"
+     ],
+     "do": [
+      {
+       "actionId": 7414,
+       "name": "槍管加熱",
+       "en": "Barrel Stabilizer"
+      },
+      {
+       "actionId": 2878,
+       "name": "野火",
+       "en": "Wildfire"
+      },
+      {
+       "actionId": 17209,
+       "name": "超荷",
+       "en": "Hypercharge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "arithmetic": "6 x 240 = 1440 for Wildfire after Lv78 trait; 5 Blazing Shots + 1 other GCD give the six hits.",
+     "note": ""
+    },
+    {
+     "id": "MCH.b7.burst.2",
+     "when": "整備 ready and Drill/Air Anchor ready",
+     "cond": [
+      "cooldown.ready:2876"
+     ],
+     "do": [
+      {
+       "actionId": 2876,
+       "name": "整備",
+       "en": "Reassemble"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [
+    {
+     "id": "MCH.b7.res.1",
+     "when": "Heat >= 50 (or 超荷預備)",
+     "cond": [
+      "gauge:Heat>=50"
+     ],
+     "do": [
+      {
+       "actionId": 17209,
+       "name": "超荷",
+       "en": "Hypercharge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "MCH.b7.res.2",
+     "when": "Battery >= 80, burst or fight ending, with >= 50",
+     "cond": [
+      "gauge:Battery>=50",
+      "not queen.active"
+     ],
+     "do": [
+      {
+       "actionId": 2864,
+       "name": "車型浮游砲塔",
+       "en": "Rook Autoturret"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "MCH.b7.res.3",
+     "when": "Overheated gaps",
+     "cond": [
+      "status.self:過熱 present"
+     ],
+     "do": [
+      {
+       "actionId": 2874,
+       "name": "虹吸彈",
+       "en": "Gauss Round"
+      },
+      {
+       "actionId": 2890,
+       "name": "跳彈射擊",
+       "en": "Ricochet"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "MCH.b7.mv.1",
+     "when": "Moving",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 36978,
+       "name": "烈焰彈",
+       "en": "Blazing Shot"
+      },
+      {
+       "actionId": 16500,
+       "name": "空氣錨",
+       "en": "Air Anchor"
+      },
+      {
+       "actionId": 16498,
+       "name": "鑽頭",
+       "en": "Drill"
+      },
+      {
+       "actionId": 7411,
+       "name": "熱分裂彈",
+       "en": "Heated Split Shot"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "All instant.",
+     "note": ""
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "MCH.b7.util.1",
+     "when": "HP <= 50% and in combat",
+     "cond": [
+      "party.self.hp.pct<=50"
+     ],
+     "do": [
+      {
+       "actionId": 7541,
+       "name": "內丹",
+       "en": "Second Wind"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7541 (Lv8, 120s). Role action; threshold is a design default."
+    },
+    {
+     "id": "MCH.b7.util.2",
+     "when": "Target is casting an interruptible spell",
+     "cond": [
+      "enemy.casting.interruptible"
+     ],
+     "do": [
+      {
+       "actionId": 7551,
+       "name": "傷頭",
+       "en": "Head Graze"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7551 (Lv24, 30s)."
+    },
+    {
+     "id": "MCH.b7.util.3",
+     "when": "Out of combat and travelling",
+     "cond": [
+      "not_in_combat"
+     ],
+     "do": [
+      {
+       "actionId": 7557,
+       "name": "速行",
+       "en": "Peloton"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7557 (Lv20); effect ends on entering combat."
+    },
+    {
+     "id": "MCH.b7.util.4",
+     "when": "Large pull or raidwide soon, Tactician ready",
+     "cond": [
+      "incoming.raidwide",
+      "cooldown.ready:16889"
+     ],
+     "do": [
+      {
+       "actionId": 16889,
+       "name": "策動",
+       "en": "Tactician"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "S2 (Lv52-60): Tactician reduces party damage; use on pulls to ease tank damage. Row 16889 (Lv56, 120s; 90s at Lv88, 15% at Lv98)."
+    },
+    {
+     "id": "MCH.b7.util.5",
+     "when": "Tank buster or raidwide on a single enemy, Dismantle ready",
+     "cond": [
+      "incoming.tankbuster",
+      "cooldown.ready:2887"
+     ],
+     "do": [
+      {
+       "actionId": 2887,
+       "name": "武裝解除",
+       "en": "Dismantle"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "S2 (Lv62): Dismantle adds single-target mitigation for raidwide damage or tank busters; less flexible than Tactician. Row 2887: target damage -10% 10s, 120s."
+    }
+   ],
+   "roleDuties": null
+  },
+  {
+   "id": "MCH.b8",
+   "levelMin": 80,
+   "levelMax": 89,
+   "kitChange": "后型自走人偶 (16501, Lv80) replaces the Rook (needs 50 Battery, 12s; Pile Bunker 340-680 via 超檔后型人偶 16502). 霰彈槍 (25786, Lv82) replaces 散射. 整備 2 charges and heated combo potencies 200/120/120 (Lv84). 后翼棄兵 Lv86: Crowned Collider after Pile Bunker (390-780). 策動 90s (Lv88).",
+   "newActions": [
+    {
+     "id": 16501,
+     "name": "后型自走人偶",
+     "lv": 80
+    },
+    {
+     "id": 25786,
+     "name": "霰彈槍",
+     "lv": 82
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "MCH.b8.st.1",
+     "when": "Overheated",
+     "cond": [
+      "status.self:過熱 present"
+     ],
+     "do": [
+      {
+       "actionId": 36978,
+       "name": "烈焰彈",
+       "en": "Blazing Shot"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "MCH.b8.st.2",
+     "when": "空氣錨 ready",
+     "cond": [
+      "cooldown.ready:16500"
+     ],
+     "do": [
+      {
+       "actionId": 16500,
+       "name": "空氣錨",
+       "en": "Air Anchor"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "MCH.b8.st.3",
+     "when": "鑽頭 ready",
+     "cond": [
+      "cooldown.ready:16498"
+     ],
+     "do": [
+      {
+       "actionId": 16498,
+       "name": "鑽頭",
+       "en": "Drill"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": "S3: Drill may drift but should not sit at max stacks (2 stacks from Lv94)."
+    },
+    {
+     "id": "MCH.b8.st.4",
+     "when": "Combo step 3",
+     "cond": [
+      "combo.last:2868"
+     ],
+     "do": [
+      {
+       "actionId": 7413,
+       "name": "熱狙擊彈",
+       "en": "Heated Clean Shot"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "MCH.b8.st.5",
+     "when": "Combo step 2",
+     "cond": [
+      "combo.last:2866"
+     ],
+     "do": [
+      {
+       "actionId": 7412,
+       "name": "熱獨頭彈",
+       "en": "Heated Slug Shot"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "MCH.b8.st.6",
+     "when": "Combo step 1",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 7411,
+       "name": "熱分裂彈",
+       "en": "Heated Split Shot"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": {
+    "threshold": 3,
+    "thresholdArithmetic": "S2 (Lv82-83): Scattergun outperforms the main combo on 2 targets until the Lv84 trait (heated potencies 200/120/120), after which 3+ is needed (S3). Potencies for 霰彈槍 are blank in the sheet before Lv94 (180 at 自動連弩 Lv94 only), so the thresholds are the sourced counts.",
+    "rules": [
+     {
+      "id": "MCH.b8.aoe.1",
+      "when": "Lv82-83: 2+ enemies in cone",
+      "cond": [
+       "level>=82",
+       "enemies.near.target(12)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 25786,
+        "name": "霰彈槍",
+        "en": "Scattergun"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": "S2: only until the Lv84 trait; from Lv84 use 3+."
+     },
+     {
+      "id": "MCH.b8.aoe.2",
+      "when": "Lv84+: 3+ enemies in cone",
+      "cond": [
+       "level>=84",
+       "enemies.near.target(12)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 25786,
+        "name": "霰彈槍",
+        "en": "Scattergun"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": ""
+     },
+     {
+      "id": "MCH.b8.aoe.3",
+      "when": "Lv80-81: 3+ enemies",
+      "cond": [
+       "enemies.near.target(12)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 2870,
+        "name": "散射",
+        "en": "Spread Shot"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "MCH.b8.aoe.4",
+      "when": "Overheated with 2 targets",
+      "cond": [
+       "status.self:過熱 present",
+       "enemies.near.target(12)==2"
+      ],
+      "do": [
+       {
+        "actionId": 36978,
+        "name": "烈焰彈",
+        "en": "Blazing Shot"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": "S2 (Lv82-83): use Heat Blast with any Heat on two targets."
+     },
+     {
+      "id": "MCH.b8.aoe.5",
+      "when": "Pack, Bioblaster",
+      "cond": [
+       "enemies.near.target(12)>=3",
+       "target.ttk>=15s"
+      ],
+      "do": [
+       {
+        "actionId": 16499,
+        "name": "毒化衝擊",
+        "en": "Bioblaster"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2",
+       "S3"
+      ],
+      "note": ""
+     },
+     {
+      "id": "MCH.b8.aoe.6",
+      "when": "Pack, Flamethrower when gauge unusable",
+      "cond": [
+       "enemies.near.target(12)>=2",
+       "target.ttk>=11s"
+      ],
+      "do": [
+       {
+        "actionId": 7418,
+        "name": "火焰噴射器",
+        "en": "Flamethrower"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2",
+       "S3"
+      ],
+      "note": ""
+     },
+     {
+      "id": "MCH.b8.aoe.7",
+      "when": "6+ enemies overheated",
+      "cond": [
+       "status.self:過熱 present",
+       "enemies.near.target(12)>=6"
+      ],
+      "do": [
+       {
+        "actionId": 16497,
+        "name": "自動連弩",
+        "en": "Auto Crossbow"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": ""
+     }
+    ]
+   },
+   "opener": [
+    {
+     "id": "MCH.b8.open.1",
+     "when": "Boss pull",
+     "cond": [
+      "time.since.combat.start<=5s",
+      "target.boss"
+     ],
+     "do": [
+      {
+       "actionId": 2876,
+       "name": "整備",
+       "en": "Reassemble"
+      },
+      {
+       "actionId": 16498,
+       "name": "鑽頭",
+       "en": "Drill"
+      },
+      {
+       "actionId": 7414,
+       "name": "槍管加熱",
+       "en": "Barrel Stabilizer"
+      },
+      {
+       "actionId": 2878,
+       "name": "野火",
+       "en": "Wildfire"
+      },
+      {
+       "actionId": 17209,
+       "name": "超荷",
+       "en": "Hypercharge"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "As b7. S2: use the Delayed Tools opener for Queen timing in synced content around Lv90; remaining order unsourced.",
+     "note": ""
+    }
+   ],
+   "burst": [
+    {
+     "id": "MCH.b8.burst.1",
+     "when": "Wildfire + Barrel Stabilizer + Hypercharge",
+     "cond": [
+      "cooldown.ready:2878",
+      "cooldown.ready:7414"
+     ],
+     "do": [
+      {
+       "actionId": 7414,
+       "name": "槍管加熱",
+       "en": "Barrel Stabilizer"
+      },
+      {
+       "actionId": 2878,
+       "name": "野火",
+       "en": "Wildfire"
+      },
+      {
+       "actionId": 17209,
+       "name": "超荷",
+       "en": "Hypercharge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "arithmetic": "6 x 240 = 1440.",
+     "note": ""
+    },
+    {
+     "id": "MCH.b8.burst.2",
+     "when": "Queen inside the raid-buff window",
+     "cond": [
+      "gauge:Battery>=50",
+      "burst.window"
+     ],
+     "do": [
+      {
+       "actionId": 16501,
+       "name": "后型自走人偶",
+       "en": "Automaton Queen"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S7"
+     ],
+     "note": "S2 (Lv80): worth using on boss fights in dungeons. S7: the summon takes about 5s to animate (pre-Dawntrail), so summon slightly before the buffs. S3: avoid Overdrive unless the fight is ending."
+    },
+    {
+     "id": "MCH.b8.burst.3",
+     "when": "整備 on Air Anchor/Drill (Lv84+ two charges)",
+     "cond": [
+      "cooldown.ready:2876"
+     ],
+     "do": [
+      {
+       "actionId": 2876,
+       "name": "整備",
+       "en": "Reassemble"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "S2 (Lv83-90): use one before the pull (Lv84 second charge)."
+    }
+   ],
+   "resource": [
+    {
+     "id": "MCH.b8.res.1",
+     "when": "Heat >= 50 (or 超荷預備)",
+     "cond": [
+      "gauge:Heat>=50"
+     ],
+     "do": [
+      {
+       "actionId": 17209,
+       "name": "超荷",
+       "en": "Hypercharge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": "S3 (Lv100): do not enter Hypercharge if Air Anchor/Drill is less than 8s from ready; avoid overcapping Heat."
+    },
+    {
+     "id": "MCH.b8.res.2",
+     "when": "Battery >= 80 or burst or fight ending, with >= 50",
+     "cond": [
+      "gauge:Battery>=50",
+      "not queen.active"
+     ],
+     "do": [
+      {
+       "actionId": 16501,
+       "name": "后型自走人偶",
+       "en": "Automaton Queen"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "arithmetic": "Pile Bunker is 340 at 50 Battery -> 680 at 100 (row 16502); proportional, so the same no-wait rule as the Rook.",
+     "note": "S2: Lv80 has no Chain Saw so Battery generation is lower; one Queen per two minutes is typical (S3 loops at Lv100 only)."
+    },
+    {
+     "id": "MCH.b8.res.3",
+     "when": "Overheated gaps",
+     "cond": [
+      "status.self:過熱 present"
+     ],
+     "do": [
+      {
+       "actionId": 2874,
+       "name": "虹吸彈",
+       "en": "Gauss Round"
+      },
+      {
+       "actionId": 2890,
+       "name": "跳彈射擊",
+       "en": "Ricochet"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "MCH.b8.mv.1",
+     "when": "Moving",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 36978,
+       "name": "烈焰彈",
+       "en": "Blazing Shot"
+      },
+      {
+       "actionId": 16500,
+       "name": "空氣錨",
+       "en": "Air Anchor"
+      },
+      {
+       "actionId": 16498,
+       "name": "鑽頭",
+       "en": "Drill"
+      },
+      {
+       "actionId": 7411,
+       "name": "熱分裂彈",
+       "en": "Heated Split Shot"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "All instant.",
+     "note": ""
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "MCH.b8.util.1",
+     "when": "HP <= 50% and in combat",
+     "cond": [
+      "party.self.hp.pct<=50"
+     ],
+     "do": [
+      {
+       "actionId": 7541,
+       "name": "內丹",
+       "en": "Second Wind"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7541 (Lv8, 120s). Role action; threshold is a design default."
+    },
+    {
+     "id": "MCH.b8.util.2",
+     "when": "Target is casting an interruptible spell",
+     "cond": [
+      "enemy.casting.interruptible"
+     ],
+     "do": [
+      {
+       "actionId": 7551,
+       "name": "傷頭",
+       "en": "Head Graze"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7551 (Lv24, 30s)."
+    },
+    {
+     "id": "MCH.b8.util.3",
+     "when": "Out of combat and travelling",
+     "cond": [
+      "not_in_combat"
+     ],
+     "do": [
+      {
+       "actionId": 7557,
+       "name": "速行",
+       "en": "Peloton"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7557 (Lv20); effect ends on entering combat."
+    },
+    {
+     "id": "MCH.b8.util.4",
+     "when": "Large pull or raidwide soon, Tactician ready",
+     "cond": [
+      "incoming.raidwide",
+      "cooldown.ready:16889"
+     ],
+     "do": [
+      {
+       "actionId": 16889,
+       "name": "策動",
+       "en": "Tactician"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "S2 (Lv52-60): Tactician reduces party damage; use on pulls to ease tank damage. Row 16889 (Lv56, 120s; 90s at Lv88, 15% at Lv98)."
+    },
+    {
+     "id": "MCH.b8.util.5",
+     "when": "Tank buster or raidwide on a single enemy, Dismantle ready",
+     "cond": [
+      "incoming.tankbuster",
+      "cooldown.ready:2887"
+     ],
+     "do": [
+      {
+       "actionId": 2887,
+       "name": "武裝解除",
+       "en": "Dismantle"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "S2 (Lv62): Dismantle adds single-target mitigation for raidwide damage or tank busters; less flexible than Tactician. Row 2887: target damage -10% 10s, 120s."
+    }
+   ],
+   "roleDuties": null
+  },
+  {
+   "id": "MCH.b9",
+   "levelMin": 90,
+   "levelMax": 99,
+   "kitChange": "迴轉飛鋸 (25788, Lv90, 620 line AoE, 60s, +20 Battery). 雙將 (36979) and 將死 (36980) replace 虹吸彈/跳彈射擊 at Lv92 (180, 3 charges, cleave). 94: 鑽頭 and 毒化衝擊 2 charges, potency traits. 96: 掘地飛輪 (Excavator, 36981, resolved from 迴轉飛鋸 slot 25788, 620, +20 Battery). 98: 策動 15%.",
+   "newActions": [
+    {
+     "id": 25788,
+     "name": "迴轉飛鋸",
+     "lv": 90
+    },
+    {
+     "id": 36979,
+     "name": "雙將",
+     "lv": 92
+    },
+    {
+     "id": 36980,
+     "name": "將死",
+     "lv": 92
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "MCH.b9.st.1",
+     "when": "Overheated (Blazing Shot)",
+     "cond": [
+      "status.self:過熱 present"
+     ],
+     "do": [
+      {
+       "actionId": 36978,
+       "name": "烈焰彈",
+       "en": "Blazing Shot"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": "S3: Hypercharge GCD is Blazing Shot on 1-5 targets."
+    },
+    {
+     "id": "MCH.b9.st.2",
+     "when": "空氣錨 ready",
+     "cond": [
+      "cooldown.ready:16500"
+     ],
+     "do": [
+      {
+       "actionId": 16500,
+       "name": "空氣錨",
+       "en": "Air Anchor"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": "S3 priority: Air Anchor > Drill > Chain Saw > Excavator > Full Metal Field > (Hypercharge + Wildfire)."
+    },
+    {
+     "id": "MCH.b9.st.3",
+     "when": "鑽頭 ready (do not sit at 2/2 stacks from Lv94)",
+     "cond": [
+      "cooldown.ready:16498"
+     ],
+     "do": [
+      {
+       "actionId": 16498,
+       "name": "鑽頭",
+       "en": "Drill"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "MCH.b9.st.4",
+     "when": "迴轉飛鋸 ready",
+     "cond": [
+      "cooldown.ready:25788"
+     ],
+     "do": [
+      {
+       "actionId": 25788,
+       "name": "迴轉飛鋸",
+       "en": "Chain Saw"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "MCH.b9.st.5",
+     "when": "掘地飛輪預備 present (Lv96+), may wait up to 30s",
+     "cond": [
+      "level>=96",
+      "status.self:掘地飛輪預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 25788,
+       "name": "迴轉飛鋸",
+       "en": "Chain Saw",
+       "resolvedActionId": 36981
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": "Excavator must follow Chain Saw and can be delayed for up to 30 seconds (S3)."
+    },
+    {
+     "id": "MCH.b9.st.6",
+     "when": "Combo step 3",
+     "cond": [
+      "combo.last:2868"
+     ],
+     "do": [
+      {
+       "actionId": 7413,
+       "name": "熱狙擊彈",
+       "en": "Heated Clean Shot"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "MCH.b9.st.7",
+     "when": "Combo step 2",
+     "cond": [
+      "combo.last:2866"
+     ],
+     "do": [
+      {
+       "actionId": 7412,
+       "name": "熱獨頭彈",
+       "en": "Heated Slug Shot"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "MCH.b9.st.8",
+     "when": "Combo step 1",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 7411,
+       "name": "熱分裂彈",
+       "en": "Heated Split Shot"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": {
+    "threshold": 3,
+    "thresholdArithmetic": "S3 (Lv100): filler Heated combo on 1-2 targets, Scattergun on 3+; Blazing Shot on 1-5, Auto Crossbow on 6+; Bioblaster beats Drill on 3+ and Air Anchor on 4+, never beats Chain Saw/Excavator; Flamethrower beats filler on 2+ if Heat is unusable and Air Anchor on 6+, never beats Hypercharge/Chain Saw/Excavator/Drill/Bioblaster, and should not be used when a major cooldown comes up within its 10-11s channel.",
+    "rules": [
+     {
+      "id": "MCH.b9.aoe.1",
+      "when": "Chain Saw / Excavator ready",
+      "cond": [
+       "cooldown.ready:25788"
+      ],
+      "do": [
+       {
+        "actionId": 25788,
+        "name": "迴轉飛鋸",
+        "en": "Chain Saw"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "Always on cooldown even in AoE."
+     },
+     {
+      "id": "MCH.b9.aoe.2",
+      "when": "3+ enemies, Bioblaster over Drill",
+      "cond": [
+       "enemies.near.target(12)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 16499,
+        "name": "毒化衝擊",
+        "en": "Bioblaster"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": ""
+     },
+     {
+      "id": "MCH.b9.aoe.3",
+      "when": "Air Anchor vs Bioblaster: Bioblaster wins at 4+",
+      "cond": [
+       "enemies.near.target(12)>=4"
+      ],
+      "do": [
+       {
+        "actionId": 16499,
+        "name": "毒化衝擊",
+        "en": "Bioblaster"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": ""
+     },
+     {
+      "id": "MCH.b9.aoe.4",
+      "when": "6+ enemies, overheated",
+      "cond": [
+       "status.self:過熱 present",
+       "enemies.near.target(12)>=6"
+      ],
+      "do": [
+       {
+        "actionId": 16497,
+        "name": "自動連弩",
+        "en": "Auto Crossbow"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": ""
+     },
+     {
+      "id": "MCH.b9.aoe.5",
+      "when": "2+ enemies and gauge unusable, no cooldown due",
+      "cond": [
+       "enemies.near.target(12)>=2",
+       "cooldown.remaining:16500>=11s"
+      ],
+      "do": [
+       {
+        "actionId": 7418,
+        "name": "火焰噴射器",
+        "en": "Flamethrower"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": ""
+     },
+     {
+      "id": "MCH.b9.aoe.6",
+      "when": "3+ enemies filler",
+      "cond": [
+       "enemies.near.target(12)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 25786,
+        "name": "霰彈槍",
+        "en": "Scattergun"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": ""
+     },
+     {
+      "id": "MCH.b9.aoe.7",
+      "when": "Double Check/Checkmate cleave",
+      "cond": [
+       "enemies.near.target(5)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 36979,
+        "name": "雙將",
+        "en": "Double Check"
+       },
+       {
+        "actionId": 36980,
+        "name": "將死",
+        "en": "Checkmate"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": "S2 (Lv92): Gauss Round becomes Double Check which cleaves."
+     }
+    ]
+   },
+   "opener": [
+    {
+     "id": "MCH.b9.open.1",
+     "when": "Boss pull, Lv90-99",
+     "cond": [
+      "time.since.combat.start<=5s",
+      "target.boss"
+     ],
+     "do": [
+      {
+       "actionId": 2876,
+       "name": "整備",
+       "en": "Reassemble"
+      },
+      {
+       "actionId": 16498,
+       "name": "鑽頭",
+       "en": "Drill"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3",
+      "S2"
+     ],
+     "note": "S3: Drill first in the opener; Reassemble on a Drill/Air Anchor/Chain Saw/Excavator. S2 (Lv90 synced): use the Delayed Tools opener for Queen timing. Full opener is on a separate S3 page not fetched."
+    }
+   ],
+   "burst": [
+    {
+     "id": "MCH.b9.burst.1",
+     "when": "Wildfire + Hypercharge window",
+     "cond": [
+      "cooldown.ready:2878",
+      "gauge:Heat>=50"
+     ],
+     "do": [
+      {
+       "actionId": 2878,
+       "name": "野火",
+       "en": "Wildfire"
+      },
+      {
+       "actionId": 17209,
+       "name": "超荷",
+       "en": "Hypercharge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": "S3: Wildfire is the landmark of the burst window; neither Barrel Stabilizer nor Wildfire should drift."
+    },
+    {
+     "id": "MCH.b9.burst.2",
+     "when": "Reassemble on any of Drill, Air Anchor, Chain Saw, Excavator under raid buffs",
+     "cond": [
+      "burst.window",
+      "cooldown.ready:2876"
+     ],
+     "do": [
+      {
+       "actionId": 2876,
+       "name": "整備",
+       "en": "Reassemble"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": "S3: two charges; charges may be held for a pot window at two minutes."
+    },
+    {
+     "id": "MCH.b9.burst.3",
+     "when": "Queen, 1-minute burst",
+     "cond": [
+      "gauge:Battery>=90",
+      "burst.window"
+     ],
+     "do": [
+      {
+       "actionId": 16501,
+       "name": "后型自走人偶",
+       "en": "Automaton Queen"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": "S3 loops: opener Queen at 60 right after Excavator, 1-minute burst Queen at 90; odd minutes at 50; even minutes at 100. Defined at Lv100, applied here as an approximation."
+    },
+    {
+     "id": "MCH.b9.burst.4",
+     "when": "Barrel Stabilizer",
+     "cond": [
+      "cooldown.ready:7414"
+     ],
+     "do": [
+      {
+       "actionId": 7414,
+       "name": "槍管加熱",
+       "en": "Barrel Stabilizer"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [
+    {
+     "id": "MCH.b9.res.1",
+     "when": "Heat >= 50: Hypercharge unless Air Anchor/Drill/Chain Saw < 8s from ready",
+     "cond": [
+      "gauge:Heat>=50",
+      "cooldown.remaining:16500>=8s"
+     ],
+     "do": [
+      {
+       "actionId": 17209,
+       "name": "超荷",
+       "en": "Hypercharge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": "S3 (Lv100): never enter Hypercharge if Chain Saw/Drill/Air Anchor has under 8s left; windows may chain with one GCD between; avoid Heat overcap."
+    },
+    {
+     "id": "MCH.b9.res.2",
+     "when": "Double Check / Checkmate charges at max",
+     "cond": [
+      "charges:36979>=3"
+     ],
+     "do": [
+      {
+       "actionId": 36979,
+       "name": "雙將",
+       "en": "Double Check"
+      },
+      {
+       "actionId": 36980,
+       "name": "將死",
+       "en": "Checkmate"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": "S3: weave as needed to avoid overcapping; pool for burst/pot windows."
+    },
+    {
+     "id": "MCH.b9.res.3",
+     "when": "Battery overcap risk",
+     "cond": [
+      "gauge:Battery>=80",
+      "not queen.active"
+     ],
+     "do": [
+      {
+       "actionId": 16501,
+       "name": "后型自走人偶",
+       "en": "Automaton Queen"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": "S3: do not overcap Battery; avoid Overdrive unless the fight is ending."
+    }
+   ],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "MCH.b9.mv.1",
+     "when": "Moving",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 36978,
+       "name": "烈焰彈",
+       "en": "Blazing Shot"
+      },
+      {
+       "actionId": 16500,
+       "name": "空氣錨",
+       "en": "Air Anchor"
+      },
+      {
+       "actionId": 16498,
+       "name": "鑽頭",
+       "en": "Drill"
+      },
+      {
+       "actionId": 7411,
+       "name": "熱分裂彈",
+       "en": "Heated Split Shot"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "All instant.",
+     "note": ""
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "MCH.b9.util.1",
+     "when": "HP <= 50% and in combat",
+     "cond": [
+      "party.self.hp.pct<=50"
+     ],
+     "do": [
+      {
+       "actionId": 7541,
+       "name": "內丹",
+       "en": "Second Wind"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7541 (Lv8, 120s). Role action; threshold is a design default."
+    },
+    {
+     "id": "MCH.b9.util.2",
+     "when": "Target is casting an interruptible spell",
+     "cond": [
+      "enemy.casting.interruptible"
+     ],
+     "do": [
+      {
+       "actionId": 7551,
+       "name": "傷頭",
+       "en": "Head Graze"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7551 (Lv24, 30s)."
+    },
+    {
+     "id": "MCH.b9.util.3",
+     "when": "Out of combat and travelling",
+     "cond": [
+      "not_in_combat"
+     ],
+     "do": [
+      {
+       "actionId": 7557,
+       "name": "速行",
+       "en": "Peloton"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7557 (Lv20); effect ends on entering combat."
+    },
+    {
+     "id": "MCH.b9.util.4",
+     "when": "Large pull or raidwide soon, Tactician ready",
+     "cond": [
+      "incoming.raidwide",
+      "cooldown.ready:16889"
+     ],
+     "do": [
+      {
+       "actionId": 16889,
+       "name": "策動",
+       "en": "Tactician"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "S2 (Lv52-60): Tactician reduces party damage; use on pulls to ease tank damage. Row 16889 (Lv56, 120s; 90s at Lv88, 15% at Lv98)."
+    },
+    {
+     "id": "MCH.b9.util.5",
+     "when": "Tank buster or raidwide on a single enemy, Dismantle ready",
+     "cond": [
+      "incoming.tankbuster",
+      "cooldown.ready:2887"
+     ],
+     "do": [
+      {
+       "actionId": 2887,
+       "name": "武裝解除",
+       "en": "Dismantle"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "S2 (Lv62): Dismantle adds single-target mitigation for raidwide damage or tank busters; less flexible than Tactician. Row 2887: target damage -10% 10s, 120s."
+    }
+   ],
+   "roleDuties": null
+  },
+  {
+   "id": "MCH.b10",
+   "levelMin": 100,
+   "levelMax": 100,
+   "kitChange": "全金屬爆發 (36982, Lv100): 槍管加熱 also grants 全金屬爆發預備 (30s). 900 potency AoE auto crit+direct; Reassemble does not apply. Trait 槍管加熱效果提高.",
+   "newActions": [
+    {
+     "id": 36982,
+     "name": "全金屬爆發",
+     "lv": 100
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "MCH.b10.st.1",
+     "when": "Overheated (Blazing Shot)",
+     "cond": [
+      "status.self:過熱 present"
+     ],
+     "do": [
+      {
+       "actionId": 36978,
+       "name": "烈焰彈",
+       "en": "Blazing Shot"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "MCH.b10.st.2",
+     "when": "Burst order: 空氣錨 > 鑽頭 > 迴轉飛鋸 > 掘地飛輪 > 全金屬爆發 > (超荷 + 野火)",
+     "cond": [
+      "cooldown.ready:16500"
+     ],
+     "do": [
+      {
+       "actionId": 16500,
+       "name": "空氣錨",
+       "en": "Air Anchor"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": "S3 (Multi-Tool order at 2.50 GCD). Excavator may be delayed up to 30s; Drill may drift but never sit at 2/2."
+    },
+    {
+     "id": "MCH.b10.st.3",
+     "when": "鑽頭 ready",
+     "cond": [
+      "cooldown.ready:16498"
+     ],
+     "do": [
+      {
+       "actionId": 16498,
+       "name": "鑽頭",
+       "en": "Drill"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "MCH.b10.st.4",
+     "when": "迴轉飛鋸 ready",
+     "cond": [
+      "cooldown.ready:25788"
+     ],
+     "do": [
+      {
+       "actionId": 25788,
+       "name": "迴轉飛鋸",
+       "en": "Chain Saw"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "MCH.b10.st.5",
+     "when": "Excavator ready",
+     "cond": [
+      "status.self:掘地飛輪預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 25788,
+       "name": "迴轉飛鋸",
+       "en": "Chain Saw",
+       "resolvedActionId": 36981
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "MCH.b10.st.6",
+     "when": "全金屬爆發預備 present",
+     "cond": [
+      "status.self:全金屬爆發預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 36982,
+       "name": "全金屬爆發",
+       "en": "Full Metal Field"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "MCH.b10.st.7",
+     "when": "Combo step 3",
+     "cond": [
+      "combo.last:2868"
+     ],
+     "do": [
+      {
+       "actionId": 7413,
+       "name": "熱狙擊彈",
+       "en": "Heated Clean Shot"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "MCH.b10.st.8",
+     "when": "Combo step 2",
+     "cond": [
+      "combo.last:2866"
+     ],
+     "do": [
+      {
+       "actionId": 7412,
+       "name": "熱獨頭彈",
+       "en": "Heated Slug Shot"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "MCH.b10.st.9",
+     "when": "Combo step 1",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 7411,
+       "name": "熱分裂彈",
+       "en": "Heated Split Shot"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": "S3: keep the combo running into burst; combo expiry is a risk in the 4-minute window."
+    }
+   ],
+   "aoe": {
+    "threshold": 3,
+    "thresholdArithmetic": "S3: Scattergun on 3+, Auto Crossbow on 6+, Bioblaster over Drill on 3+ and over Air Anchor on 4+, Flamethrower over filler on 2+ if Heat unusable and over Air Anchor on 6+.",
+    "rules": [
+     {
+      "id": "MCH.b10.aoe.1",
+      "when": "3+ enemies filler",
+      "cond": [
+       "enemies.near.target(12)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 25786,
+        "name": "霰彈槍",
+        "en": "Scattergun"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": ""
+     },
+     {
+      "id": "MCH.b10.aoe.2",
+      "when": "3+ enemies, Bioblaster over Drill",
+      "cond": [
+       "enemies.near.target(12)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 16499,
+        "name": "毒化衝擊",
+        "en": "Bioblaster"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": ""
+     },
+     {
+      "id": "MCH.b10.aoe.3",
+      "when": "6+ enemies overheated",
+      "cond": [
+       "status.self:過熱 present",
+       "enemies.near.target(12)>=6"
+      ],
+      "do": [
+       {
+        "actionId": 16497,
+        "name": "自動連弩",
+        "en": "Auto Crossbow"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": ""
+     },
+     {
+      "id": "MCH.b10.aoe.4",
+      "when": "Full Metal Field in AoE",
+      "cond": [
+       "status.self:全金屬爆發預備 present"
+      ],
+      "do": [
+       {
+        "actionId": 36982,
+        "name": "全金屬爆發",
+        "en": "Full Metal Field"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "arithmetic": "Row 36982: 900, -25% on others; auto crit+direct.",
+      "note": ""
+     }
+    ]
+   },
+   "opener": [
+    {
+     "id": "MCH.b10.open.1",
+     "when": "Boss pull",
+     "cond": [
+      "time.since.combat.start<=5s",
+      "target.boss"
+     ],
+     "do": [
+      {
+       "actionId": 16498,
+       "name": "鑽頭",
+       "en": "Drill"
+      },
+      {
+       "actionId": 2876,
+       "name": "整備",
+       "en": "Reassemble"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": "S3: Drill first in the opener; ideal first two-minute burst uses a 10x Blazing Shot window (double Hypercharge); without that, a Heated combo GCD follows the fifth Blazing Shot. Opener page not fetched."
+    }
+   ],
+   "burst": [
+    {
+     "id": "MCH.b10.burst.1",
+     "when": "Wildfire + Hypercharge, post-opener double Hypercharge",
+     "cond": [
+      "cooldown.ready:2878",
+      "gauge:Heat>=50"
+     ],
+     "do": [
+      {
+       "actionId": 2878,
+       "name": "野火",
+       "en": "Wildfire"
+      },
+      {
+       "actionId": 17209,
+       "name": "超荷",
+       "en": "Hypercharge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": "S3: double Hypercharge is recommended for all post-opener bursts; chain with one GCD between."
+    },
+    {
+     "id": "MCH.b10.burst.2",
+     "when": "Queen schedule",
+     "cond": [
+      "gauge:Battery>=50",
+      "burst.window"
+     ],
+     "do": [
+      {
+       "actionId": 16501,
+       "name": "后型自走人偶",
+       "en": "Automaton Queen"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": "S3: opener Queen at 60 right after Excavator; 1-minute burst Queen at 90; 2-minute and even-minute burst Queens at 100 right after Air Anchor; first odd-minute Queen at 50; second odd-minute loops 60/70/80. Delay Excavator or add combo GCDs to reach the target."
+    },
+    {
+     "id": "MCH.b10.burst.3",
+     "when": "Barrel Stabilizer",
+     "cond": [
+      "cooldown.ready:7414"
+     ],
+     "do": [
+      {
+       "actionId": 7414,
+       "name": "槍管加熱",
+       "en": "Barrel Stabilizer"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "MCH.b10.burst.4",
+     "when": "Reassemble charges on Drill/Air Anchor/Chain Saw/Excavator under raid buffs",
+     "cond": [
+      "burst.window"
+     ],
+     "do": [
+      {
+       "actionId": 2876,
+       "name": "整備",
+       "en": "Reassemble"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [
+    {
+     "id": "MCH.b10.res.1",
+     "when": "Heat >= 50, none of Air Anchor/Drill/Chain Saw within 8s",
+     "cond": [
+      "gauge:Heat>=50"
+     ],
+     "do": [
+      {
+       "actionId": 17209,
+       "name": "超荷",
+       "en": "Hypercharge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "MCH.b10.res.2",
+     "when": "Double Check / Checkmate near cap",
+     "cond": [
+      "charges:36979>=3"
+     ],
+     "do": [
+      {
+       "actionId": 36979,
+       "name": "雙將",
+       "en": "Double Check"
+      },
+      {
+       "actionId": 36980,
+       "name": "將死",
+       "en": "Checkmate"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "MCH.b10.res.3",
+     "when": "Battery >= 80 outside the scheduled windows",
+     "cond": [
+      "gauge:Battery>=80"
+     ],
+     "do": [
+      {
+       "actionId": 16501,
+       "name": "后型自走人偶",
+       "en": "Automaton Queen"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": "Do not overcap."
+    }
+   ],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "MCH.b10.mv.1",
+     "when": "Moving",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 36978,
+       "name": "烈焰彈",
+       "en": "Blazing Shot"
+      },
+      {
+       "actionId": 16500,
+       "name": "空氣錨",
+       "en": "Air Anchor"
+      },
+      {
+       "actionId": 16498,
+       "name": "鑽頭",
+       "en": "Drill"
+      },
+      {
+       "actionId": 7411,
+       "name": "熱分裂彈",
+       "en": "Heated Split Shot"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "All instant.",
+     "note": ""
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "MCH.b10.util.1",
+     "when": "HP <= 50% and in combat",
+     "cond": [
+      "party.self.hp.pct<=50"
+     ],
+     "do": [
+      {
+       "actionId": 7541,
+       "name": "內丹",
+       "en": "Second Wind"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7541 (Lv8, 120s). Role action; threshold is a design default."
+    },
+    {
+     "id": "MCH.b10.util.2",
+     "when": "Target is casting an interruptible spell",
+     "cond": [
+      "enemy.casting.interruptible"
+     ],
+     "do": [
+      {
+       "actionId": 7551,
+       "name": "傷頭",
+       "en": "Head Graze"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7551 (Lv24, 30s)."
+    },
+    {
+     "id": "MCH.b10.util.3",
+     "when": "Out of combat and travelling",
+     "cond": [
+      "not_in_combat"
+     ],
+     "do": [
+      {
+       "actionId": 7557,
+       "name": "速行",
+       "en": "Peloton"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7557 (Lv20); effect ends on entering combat."
+    },
+    {
+     "id": "MCH.b10.util.4",
+     "when": "Large pull or raidwide soon, Tactician ready",
+     "cond": [
+      "incoming.raidwide",
+      "cooldown.ready:16889"
+     ],
+     "do": [
+      {
+       "actionId": 16889,
+       "name": "策動",
+       "en": "Tactician"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "S2 (Lv52-60): Tactician reduces party damage; use on pulls to ease tank damage. Row 16889 (Lv56, 120s; 90s at Lv88, 15% at Lv98)."
+    },
+    {
+     "id": "MCH.b10.util.5",
+     "when": "Tank buster or raidwide on a single enemy, Dismantle ready",
+     "cond": [
+      "incoming.tankbuster",
+      "cooldown.ready:2887"
+     ],
+     "do": [
+      {
+       "actionId": 2887,
+       "name": "武裝解除",
+       "en": "Dismantle"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "S2 (Lv62): Dismantle adds single-target mitigation for raidwide damage or tank busters; less flexible than Tactician. Row 2887: target damage -10% 10s, 120s."
+    }
+   ],
+   "roleDuties": null
+  }
+ ]
+}

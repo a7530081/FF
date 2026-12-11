@@ -1,0 +1,1235 @@
+{
+ "schema": "original-client-quest-scenes/1",
+ "questId": 69418,
+ "nativeId": "XxaUse211_03882",
+ "name": "新的開拓者",
+ "level": 50,
+ "method": "work/lane-scenes/scene_mapper.py (slot/unit monotone alignment); see PATCH.md",
+ "evidence": {
+  "slots": "client-sheet",
+  "scenes": "client-lua-static",
+  "alignment": "INFERRED",
+  "validationKeys": "SapphireServer 3.3 (reference tier) and previous build map; neither is TC 7.3 truth"
+ },
+ "sequences": [
+  0,
+  1,
+  2,
+  3,
+  255
+ ],
+ "interactions": [
+  {
+   "sequence": 0,
+   "actor": {
+    "id": 1008623,
+    "define": "ACTOR0",
+    "name": "阿爾菲諾",
+    "listenerKind": "offer",
+    "listenerRow": null,
+    "condition": null
+   },
+   "trigger": "talk-issuer",
+   "stepType": "accept",
+   "headScene": 0,
+   "scenes": [
+    {
+     "scene": 0,
+     "role": "offer",
+     "returns": [
+      {
+       "cond": "ret#6",
+       "args": "[1]"
+      },
+      {
+       "cond": "not (ret#6)",
+       "args": "[0]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "SYSTEM"
+     ],
+     "talkLines": 1,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    },
+    {
+     "scene": 1,
+     "role": "accepted",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "ALPHINAUD"
+     ],
+     "talkLines": 4,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "structure",
+   "basis": [
+    "structure:offer",
+    "join:speaker-name"
+   ],
+   "alignCost": -1.5,
+   "completesStep": true,
+   "nextSequenceOnComplete": 1,
+   "playPlan": [
+    {
+     "scene": 0,
+     "playAfter": null,
+     "when": null
+    },
+    {
+     "scene": 1,
+     "playAfter": 0,
+     "when": {
+      "returnIndex": 0,
+      "op": "==",
+      "value": 1,
+      "meaning": "offer accepted"
+     }
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 0,
+   "actor": {
+    "id": 1008656,
+    "define": "ACTOR1",
+    "name": "夕霧",
+    "listenerKind": "npc",
+    "listenerRow": 0,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "accept",
+   "headScene": 2,
+   "scenes": [
+    {
+     "scene": 2,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "YUGIRI"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "join",
+   "basis": [
+    "join:speaker-name"
+   ],
+   "alignCost": -1.5,
+   "completesStep": false,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 2,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 0,
+   "actor": {
+    "id": 1008657,
+    "define": "ACTOR2",
+    "name": "喜鵲",
+    "listenerKind": "npc",
+    "listenerRow": 1,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "accept",
+   "headScene": 3,
+   "scenes": [
+    {
+     "scene": 3,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "KSASAGI"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "e25c:lua-event-order:all",
+    "anchors join:ACTOR1..join:ACTOR1",
+    "e25c:confirmed"
+   ],
+   "alignCost": 0.0,
+   "completesStep": false,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 3,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene, event order IsAcceptEvent/listener rows, INFERRED rule validated by leave-one-out) ; E25-C static refinement",
+   "e25cPrevious": {
+    "headScene": 3,
+    "scenes": [
+     3
+    ],
+    "confidence": "order-dp",
+    "basis": []
+   }
+  },
+  {
+   "sequence": 0,
+   "actor": {
+    "id": 1008658,
+    "define": "ACTOR3",
+    "name": "桔梗",
+    "listenerKind": "npc",
+    "listenerRow": 2,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "accept",
+   "headScene": 4,
+   "scenes": [
+    {
+     "scene": 4,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "KIKYOU"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "e25c:lua-event-order:all",
+    "anchors join:ACTOR1..join:ACTOR1",
+    "e25c:confirmed"
+   ],
+   "alignCost": 0.0,
+   "completesStep": false,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 4,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene, event order IsAcceptEvent/listener rows, INFERRED rule validated by leave-one-out) ; E25-C static refinement",
+   "e25cPrevious": {
+    "headScene": 4,
+    "scenes": [
+     4
+    ],
+    "confidence": "order-dp",
+    "basis": []
+   }
+  },
+  {
+   "sequence": 1,
+   "actor": {
+    "id": 1006530,
+    "define": "ACTOR4",
+    "name": "斯拉佛伯恩",
+    "listenerKind": "npc",
+    "listenerRow": 3,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 5,
+   "scenes": [
+    {
+     "scene": 5,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": true,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "SLAFBORN",
+      "YUGIRI"
+     ],
+     "talkLines": 7,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false,
+     "suggestedSceneFlags": {
+      "value": 0,
+      "label": "REFERENCE (Kawari SceneFlags); not measured on TC"
+     }
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "e25c:lua-event-order:all",
+    "anchors join:ACTOR1..join:ACTOR1",
+    "e25c:confirmed"
+   ],
+   "alignCost": -0.5,
+   "completesStep": true,
+   "nextSequenceOnComplete": 2,
+   "playPlan": [
+    {
+     "scene": 5,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene, event order IsAcceptEvent/listener rows, INFERRED rule validated by leave-one-out) ; E25-C static refinement",
+   "e25cPrevious": {
+    "headScene": 5,
+    "scenes": [
+     5
+    ],
+    "confidence": "order-dp",
+    "basis": []
+   }
+  },
+  {
+   "sequence": 1,
+   "actor": {
+    "id": 1008656,
+    "define": "ACTOR1",
+    "name": "夕霧",
+    "listenerKind": "npc",
+    "listenerRow": 4,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 6,
+   "scenes": [
+    {
+     "scene": 6,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "YUGIRI"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "join",
+   "basis": [
+    "join:speaker-name"
+   ],
+   "alignCost": -1.5,
+   "completesStep": false,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 6,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 1,
+   "actor": {
+    "id": 1008657,
+    "define": "ACTOR2",
+    "name": "喜鵲",
+    "listenerKind": "npc",
+    "listenerRow": 5,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 7,
+   "scenes": [
+    {
+     "scene": 7,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "KSASAGI"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "e25c:lua-event-order:all",
+    "anchors join:ACTOR1..join:ACTOR5",
+    "e25c:confirmed"
+   ],
+   "alignCost": 0.0,
+   "completesStep": false,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 7,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene, event order IsAcceptEvent/listener rows, INFERRED rule validated by leave-one-out) ; E25-C static refinement",
+   "e25cPrevious": {
+    "headScene": 7,
+    "scenes": [
+     7
+    ],
+    "confidence": "order-dp",
+    "basis": []
+   }
+  },
+  {
+   "sequence": 1,
+   "actor": {
+    "id": 1008658,
+    "define": "ACTOR3",
+    "name": "桔梗",
+    "listenerKind": "npc",
+    "listenerRow": 6,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 8,
+   "scenes": [
+    {
+     "scene": 8,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "KIKYOU"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "e25c:lua-event-order:all",
+    "anchors join:ACTOR1..join:ACTOR5",
+    "e25c:confirmed"
+   ],
+   "alignCost": 0.0,
+   "completesStep": false,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 8,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene, event order IsAcceptEvent/listener rows, INFERRED rule validated by leave-one-out) ; E25-C static refinement",
+   "e25cPrevious": {
+    "headScene": 8,
+    "scenes": [
+     8
+    ],
+    "confidence": "order-dp",
+    "basis": []
+   }
+  },
+  {
+   "sequence": 2,
+   "actor": {
+    "id": 1008659,
+    "define": "ACTOR5",
+    "name": "夕霧",
+    "listenerKind": "npc",
+    "listenerRow": 7,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 9,
+   "scenes": [
+    {
+     "scene": 9,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "YUGIRI"
+     ],
+     "talkLines": 2,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "join",
+   "basis": [
+    "join:speaker-name"
+   ],
+   "alignCost": -1.5,
+   "completesStep": true,
+   "nextSequenceOnComplete": 3,
+   "playPlan": [
+    {
+     "scene": 9,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 2,
+   "actor": {
+    "id": 1008660,
+    "define": "ACTOR6",
+    "name": "喜鵲",
+    "listenerKind": "npc",
+    "listenerRow": 8,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 10,
+   "scenes": [
+    {
+     "scene": 10,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "KSASAGI"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "e25c:lua-event-order:all",
+    "anchors join:ACTOR5..join:ACTOR5",
+    "e25c:confirmed"
+   ],
+   "alignCost": 0.0,
+   "completesStep": false,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 10,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene, event order IsAcceptEvent/listener rows, INFERRED rule validated by leave-one-out) ; E25-C static refinement",
+   "e25cPrevious": {
+    "headScene": 10,
+    "scenes": [
+     10
+    ],
+    "confidence": "order-dp",
+    "basis": []
+   }
+  },
+  {
+   "sequence": 2,
+   "actor": {
+    "id": 1008661,
+    "define": "ACTOR7",
+    "name": "桔梗",
+    "listenerKind": "npc",
+    "listenerRow": 9,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 11,
+   "scenes": [
+    {
+     "scene": 11,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "KIKYOU"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "e25c:lua-event-order:all",
+    "anchors join:ACTOR5..join:ACTOR5",
+    "e25c:confirmed"
+   ],
+   "alignCost": 0.0,
+   "completesStep": false,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 11,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene, event order IsAcceptEvent/listener rows, INFERRED rule validated by leave-one-out) ; E25-C static refinement",
+   "e25cPrevious": {
+    "headScene": 11,
+    "scenes": [
+     11
+    ],
+    "confidence": "order-dp",
+    "basis": []
+   }
+  },
+  {
+   "sequence": 3,
+   "actor": {
+    "id": 1008547,
+    "define": "ACTOR8",
+    "name": "敏菲利亞",
+    "listenerKind": "npc",
+    "listenerRow": 10,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 12,
+   "scenes": [
+    {
+     "scene": 12,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": true,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "MINFILIA",
+      "SISHA01353",
+      "YUGIRI"
+     ],
+     "talkLines": 13,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false,
+     "suggestedSceneFlags": {
+      "value": 0,
+      "label": "REFERENCE (Kawari SceneFlags); not measured on TC"
+     }
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "e25c:lua-event-order:all",
+    "anchors join:ACTOR5..join:ACTOR5",
+    "e25c:confirmed"
+   ],
+   "alignCost": -0.5,
+   "completesStep": true,
+   "nextSequenceOnComplete": 255,
+   "playPlan": [
+    {
+     "scene": 12,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene, event order IsAcceptEvent/listener rows, INFERRED rule validated by leave-one-out) ; E25-C static refinement",
+   "e25cPrevious": {
+    "headScene": 12,
+    "scenes": [
+     12
+    ],
+    "confidence": "order-dp",
+    "basis": []
+   }
+  },
+  {
+   "sequence": 3,
+   "actor": {
+    "id": 1008659,
+    "define": "ACTOR5",
+    "name": "夕霧",
+    "listenerKind": "npc",
+    "listenerRow": 11,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 13,
+   "scenes": [
+    {
+     "scene": 13,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "YUGIRI"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "join",
+   "basis": [
+    "join:speaker-name"
+   ],
+   "alignCost": -1.5,
+   "completesStep": false,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 13,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 3,
+   "actor": {
+    "id": 1008660,
+    "define": "ACTOR6",
+    "name": "喜鵲",
+    "listenerKind": "npc",
+    "listenerRow": 12,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 14,
+   "scenes": [
+    {
+     "scene": 14,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "KSASAGI"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-dp",
+   "basis": [],
+   "alignCost": 0.0,
+   "completesStep": false,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 14,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 3,
+   "actor": {
+    "id": 1008661,
+    "define": "ACTOR7",
+    "name": "桔梗",
+    "listenerKind": "npc",
+    "listenerRow": 13,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 15,
+   "scenes": [
+    {
+     "scene": 15,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "KIKYOU"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-dp",
+   "basis": [],
+   "alignCost": 0.0,
+   "completesStep": false,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 15,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 255,
+   "actor": {
+    "id": 1008554,
+    "define": "ACTOR9",
+    "name": "敏菲利亞",
+    "listenerKind": "npc",
+    "listenerRow": 14,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "report",
+   "headScene": 17,
+   "scenes": [
+    {
+     "scene": 17,
+     "role": "reward",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[{\"result\": 14}, {\"expr\": \"ret#14[1]\"}]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": true,
+     "cutscenes": [
+      {
+       "define": "CUT_SCENE_N_01",
+       "id": 464
+      },
+      {
+       "define": "CUT_SCENE_N_02",
+       "id": 465
+      },
+      {
+       "define": "CUT_SCENE_N_03",
+       "id": 466
+      }
+     ],
+     "fadeOutWithoutFadeIn": true,
+     "hasFade": true,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [],
+     "talkLines": 0,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "completed": true,
+     "empty": false,
+     "suggestedSceneFlags": {
+      "value": 3073,
+      "label": "REFERENCE (Kawari SceneFlags); not measured on TC"
+     }
+    }
+   ],
+   "confidence": "structure",
+   "basis": [
+    "structure:reward"
+   ],
+   "alignCost": 0.0,
+   "completesStep": true,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 17,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": true,
+   "needsFadeOrZoneMove": true,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  }
+ ],
+ "noScene": [],
+ "unusedScenes": [
+  {
+   "scene": 16,
+   "role": "talk"
+  }
+ ],
+ "readiness": {
+  "stepsWithoutMapping": [],
+  "stepsWithOrderDpOnly": [],
+  "mappedForPlay": true,
+  "mappedButUnconfirmed": false
+ },
+ "alignCost": -5.4,
+ "previousBuildDisagreements": [],
+ "override": null,
+ "sapphireReferenceChain": null,
+ "questBattleIds": [],
+ "eventItemVars": [],
+ "e25cStaticRefinement": {
+  "tool": "work/e25c/tools/scene_event_order.py",
+  "refined": 8,
+  "created": 0,
+  "completesStepByAreaTarget": 0,
+  "readinessBefore": {
+   "stepsWithoutMapping": [],
+   "stepsWithOrderDpOnly": [
+    1,
+    3
+   ],
+   "mappedForPlay": false,
+   "mappedButUnconfirmed": true
+  },
+  "rules": [
+   "scene defines SEQ_<s>_<ACTOR|EOBJECT>k (MEASURED-static)",
+   "event order: IsAcceptEvent chain, listener rows where the chain omits a sequence (INFERRED, leave-one-out 99.4%)",
+   "instance-entry steps outside the scene gate (IC-E25C-SCENE-1)",
+   "completesStep also for role area-target"
+  ],
+  "note": "see e25cPrevious / e25cCreated per interaction"
+ }
+}

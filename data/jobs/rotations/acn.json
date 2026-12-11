@@ -1,0 +1,1222 @@
+{
+ "schemaVersion": 1,
+ "job": "ACN",
+ "jobId": 26,
+ "names": {
+  "tc": "巴術士",
+  "en": "Arcanist"
+ },
+ "kind": "class",
+ "inheritsClass": null,
+ "clientVersion": "2026.11.05.0000.0000",
+ "dataBasis": "TC Action/Trait sheets read via tools/job_audit/local_excel.py; tooltip text in work/job_rotations/jobdata/ACN.json",
+ "patchNotes": "The brief assumed ACN has Bio/Physick/Ruin; the installed TC Action sheet lists ACN (classJob 26) with a Summoner-style kit and NO Bio: 毀滅 163 (240 potency), 卡邦庫爾召喚, 守護之光, 醫術 16230, 乙太蓄能, 紅寶石/黃寶石/綠寶石召喚, 寶石耀, 吸取能量, 潰爛爆發, 迸裂, 寶石輝. Scholar's own sub-30 actions are separate rows (classJob 28: 毀滅 17869, 毒化 17864, 醫術 190, 朝日召喚 17215...) and are recorded in SCH.json brackets for level-synced play. The Balance Summoner leveling guide (header 7.55, 2026-07-31) is the only per-level Summoner source and it treats Arcanist and Summoner as one 1-100 kit; ACN rules cite it directly. Same-name actions differ by job: 毀滅 163 (ACN/SMN) vs 17869 (SCH), 醫術 16230 vs 190, 中毀滅 172 (SMN Lv30) vs 17870 (SCH Lv38), 吸取能量 16508 (SMN) vs 167 (SCH). Balance says Searing Light is 3% (older value); the sheet says 5% (SMN rows).",
+ "sources": [
+  {
+   "id": "S1",
+   "name": "TC local Action/Trait sheets (ACN)",
+   "url": "local:D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd (Action, Trait, TraitTransient) via work/job_rotations/jobdata/ACN.json",
+   "type": "tc-local-sheet",
+   "patch": "2026.11.05 client (7.3-era data)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "read",
+   "note": "rows 163, 25798, 25799, 16230, 25800, 25802, 25883, 181, 16508, 25803, 25804, 16511, 25884, 172 + role rows 7560, 25880, 173, 7562, 7561, 7559; Traits 466, 66, 467, 217"
+  },
+  {
+   "id": "T_SMN",
+   "name": "TC official job guide: Summoner",
+   "url": "https://www.ffxiv.com.tw/web/intro/guide/battle/summoner/",
+   "type": "official-tc",
+   "patch": "TC level 100",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200",
+   "note": "Finding: no rotation or opener; mechanics only (乙太超流量譜, 同調量譜, 龍神/鳳凰/烈日龍神 states). Calls Solar Bahamut 烈日龍神召喚."
+  },
+  {
+   "id": "B_SMN_LV",
+   "name": "The Balance: Summoner Leveling Guide",
+   "url": "https://thebalanceffxiv.com/jobs/casters/summoner/leveling-guide",
+   "type": "community",
+   "patch": "header 7.55, updated 2026-07-31 (changelog only to 7.0)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200",
+   "note": "Per-level-range priorities for Summoner 1-10, 11-20, 21-30, 31-50, 51-60, 61-70, 71-80, 81-90, 91-100. Arcanist class as such is not a separate page."
+  },
+  {
+   "id": "B_SCH_LV",
+   "name": "The Balance: Scholar Leveling Guide",
+   "url": "https://thebalanceffxiv.com/jobs/healers/scholar/leveling-guide",
+   "type": "community",
+   "patch": "Patch 7.4, updated 2025-12-27",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200",
+   "note": "Per-level-range healer priorities for 18-29, 30-44, 45-50, 51-60, 61-70, 71-80, 81-90, 91-100 (DPS target-count breakpoints, heal order, shields, Aetherflow, fairy). Levels 1-17 are not covered."
+  },
+  {
+   "id": "J_SMN70",
+   "name": "Game8 (JP): Summoner skill rotation Lv70 (patch 7.0)",
+   "url": "https://game8.jp/ff14/279791",
+   "type": "community",
+   "patch": "7.0 (updated 2025-11-20)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200",
+   "note": "Lv70 Bahamut window order and three-primal phase; its 'Ruin II (ルインジャ)' is 超毀滅 (Ruin IV). Says Garuda is mostly Ruin III at Lv70 (conflicts with the Balance 'use every Gemshine')."
+  },
+  {
+   "id": "X_IV_SMNLV",
+   "name": "Icy Veins: Summoner leveling",
+   "url": "https://www.icy-veins.com/ffxiv/summoner-leveling",
+   "type": "community",
+   "patch": "7.55",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "HTTP 403",
+   "note": "Blocked; closed."
+  },
+  {
+   "id": "X_HJ_SCH",
+   "name": "灰機 Wiki: 学者",
+   "url": "https://ff14.huijiwiki.com/wiki/学者",
+   "type": "huiji",
+   "patch": "unknown",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "HTTP 403",
+   "note": "Web reader blocked."
+  }
+ ],
+ "conditionVocabulary": [
+  "see work/job_rotations/SCHEMA.md for the base vocabulary",
+  "target.in_melee_range absent  (target farther than melee reach; new form)",
+  "self.hp.pct<op>N  (own HP percent; new form)",
+  "combo.branch.last:buff|pure  (which 5-hit chain the previously COMPLETED combo was: the Power Surge/DoT chain via the Disembowel-line action, or the Vorpal-line chain; new form)",
+  "combo.step.hit2  (the previous GCD was the first hit of a combo, i.e. the planner is choosing the second hit; new form)",
+  "status.target:<name> remaining<=Ns  (own DoT on the current target)",
+  "target.ttk<=Ns  (expected time to kill; new form)",
+  "ally.dead.count>=N, ally.has_debuff:<kind>, ally.hp.pct<op>N, ally.is_tank  (healer-only forms)",
+  "combo.last:<id>|<id>  (either action id was the previous combo action; new form)",
+  "positional.ok:rear|flank  (current facing satisfies the positional; new form)",
+  "incoming.knockback  (encounter script says a knockback/pull is coming; new form)",
+  "target.in_melee_range present|absent",
+  "enemies.near.target(5)==2  (exactly two enemies; the schema >=N form combined with <3)",
+  "combat.imminent  (pull countdown running / pre-pull window; new form)",
+  "party.member.hp.pct<op>N, tank.hp.pct<op>N, party.avg.hp.pct<op>N  (healer-only HP forms)",
+  "gauge:<name><op>N  also covers stack counters such as 乙太超流 stacks, 天龍眼 stacks, 龍眼 flag, fairy gauge"
+ ],
+ "brackets": [
+  {
+   "id": "ACN.b1",
+   "levelMin": 1,
+   "levelMax": 5,
+   "kitChange": "Start of class (Summoner-style kit; the TC sheet lists NO Bio on the Arcanist, contrary to the old Bio/Ruin/Physick kit): 毀滅 (163, 240 potency, 1.5s cast, MP 300), 卡邦庫爾召喚 (25798, Lv2, pet), 守護之光 (25799, Lv2, 30s shield worth 20% max HP, 60s), 醫術 (16230, Lv4, 400 heal).",
+   "newActions": [
+    {
+     "id": 163,
+     "name": "毀滅",
+     "lv": 1
+    },
+    {
+     "id": 25798,
+     "name": "卡邦庫爾召喚",
+     "lv": 2
+    },
+    {
+     "id": 25799,
+     "name": "守護之光",
+     "lv": 2
+    },
+    {
+     "id": 16230,
+     "name": "醫術",
+     "lv": 4
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "ACN.b1.st.1",
+     "when": "Always: Ruin as often as possible",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 163,
+       "name": "毀滅",
+       "en": "Ruin"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": "Balance 1-10: Ruin, cast as often as possible. 1.5s cast inside a 2.5s GCD."
+    }
+   ],
+   "aoe": null,
+   "opener": null,
+   "burst": [],
+   "resource": [],
+   "upkeep": [
+    {
+     "id": "ACN.b1.upkeep.1",
+     "when": "Carbuncle not out (out of combat or after death)",
+     "cond": [
+      "status.self:卡邦庫爾 absent",
+      "level>=2"
+     ],
+     "do": [
+      {
+       "actionId": 25798,
+       "name": "卡邦庫爾召喚",
+       "en": "Summon Carbuncle"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV",
+      "J_SMN70"
+     ],
+     "note": "Balance 1-10 unlock list names Summon Carbuncle (Lv2); Game8 Lv70 opener says to summon Carbuncle before the pull. Status name for the pet is not read from the sheet (pet presence flag)."
+    }
+   ],
+   "movement": [],
+   "defensiveUtility": [
+    {
+     "id": "ACN.b1.def.1",
+     "when": "Low HP while soloing or in quest content",
+     "cond": [
+      "self.hp.pct<=60",
+      "level>=2",
+      "cooldown.ready:25799"
+     ],
+     "do": [
+      {
+       "actionId": 25799,
+       "name": "守護之光",
+       "en": "Radiant Aegis"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": "Balance 1-10: use Radiant Aegis or Physick for survivability when solo or on quests. The HP threshold is a tunable (recall). [Tag lowered to recall: trigger ordering/purpose is from the cited sources but the numeric HP threshold is a tunable not found in any source.]"
+    },
+    {
+     "id": "ACN.b1.def.2",
+     "when": "Heal when no shield available",
+     "cond": [
+      "self.hp.pct<=50",
+      "level>=4",
+      "mp>=4"
+     ],
+     "do": [
+      {
+       "actionId": 16230,
+       "name": "醫術",
+       "en": "Physick"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": "Physick: 400 potency heal, 1.5s cast, MP 400 (row 16230). Cast it from a safe position; the threshold is a tunable. [Tag lowered to recall: trigger ordering/purpose is from the cited sources but the numeric HP threshold is a tunable not found in any source.]"
+    }
+   ]
+  },
+  {
+   "id": "ACN.b2",
+   "levelMin": 6,
+   "levelMax": 9,
+   "kitChange": "乙太蓄能 (25800, Lv6, 60s): 15s of +50 potency on 毀滅/中毀滅/大毀滅 and grants 紅寶石的奧秘 (Lv15 trait adds 黃寶石, Lv22 adds 綠寶石). 紅寶石召喚 (25802): instant GCD, 400 potency fire hit, 2 stacks of 火屬性乙太. 寶石耀 (25883, 2.5s cast) spends one stack. 昏亂 (7560, Lv8).",
+   "newActions": [
+    {
+     "id": 25800,
+     "name": "乙太蓄能",
+     "lv": 6
+    },
+    {
+     "id": 25802,
+     "name": "紅寶石召喚",
+     "lv": 6
+    },
+    {
+     "id": 25883,
+     "name": "寶石耀",
+     "lv": 6
+    },
+    {
+     "id": 7560,
+     "name": "昏亂",
+     "lv": 8
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "ACN.b2.st.1",
+     "when": "Ruby attunement stacks left: cast 寶石耀",
+     "cond": [
+      "status.self:火屬性乙太 present"
+     ],
+     "do": [
+      {
+       "actionId": 25883,
+       "name": "寶石耀",
+       "en": "Gemshine"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": "Balance 1-10: Summon Ruby grants 2 fire stacks, spent on Ruby Ruin (Gemshine). Gemshine potency is blank in the sheet (attunement-dependent tooltip), so no per-GCD comparison with Ruin is possible; ordering is from the source. 2.5s cast at Lv6-9 (Ruby is the long-cast one)."
+    },
+    {
+     "id": "ACN.b2.st.2",
+     "when": "紅寶石的奧秘 present: summon Ruby",
+     "cond": [
+      "status.self:紅寶石的奧秘 present"
+     ],
+     "do": [
+      {
+       "actionId": 25802,
+       "name": "紅寶石召喚",
+       "en": "Summon Ruby"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": "Instant GCD, 400 potency (row 25802). Do this right after 乙太蓄能."
+    },
+    {
+     "id": "ACN.b2.st.3",
+     "when": "Otherwise Ruin",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 163,
+       "name": "毀滅",
+       "en": "Ruin"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": null,
+   "opener": null,
+   "burst": [
+    {
+     "id": "ACN.b2.burst.1",
+     "when": "乙太蓄能 on cooldown, in combat with Carbuncle out",
+     "cond": [
+      "cooldown.ready:25800",
+      "status.self:卡邦庫爾 present"
+     ],
+     "do": [
+      {
+       "actionId": 25800,
+       "name": "乙太蓄能",
+       "en": "Aethercharge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": "Balance 11-20: Aethercharge on cooldown. 15s window = 6 GCDs: Summon Ruby (1), Gemshine x2 (2), Ruin x3, each Ruin +50 potency (240 -> 290; rows 163/25800)."
+    }
+   ],
+   "resource": [],
+   "upkeep": [
+    {
+     "id": "ACN.b2.upkeep.1",
+     "when": "Carbuncle absent",
+     "cond": [
+      "status.self:卡邦庫爾 absent"
+     ],
+     "do": [
+      {
+       "actionId": 25798,
+       "name": "卡邦庫爾召喚",
+       "en": "Summon Carbuncle"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "J_SMN70"
+     ],
+     "note": ""
+    }
+   ],
+   "movement": [
+    {
+     "id": "ACN.b2.mv.1",
+     "when": "Moving: nothing instant is available; use Radiant Aegis / reposition, then resume",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 25802,
+       "name": "紅寶石召喚",
+       "en": "Summon Ruby"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Summon Ruby is an instant GCD (cast 0.0, row 25802); Ruin and Gemshine are hard casts (1.5s / 2.5s).",
+     "note": "Only usable when the Ruby arcanum is present; otherwise accept the cast-time loss."
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "ACN.b2.def.1",
+     "when": "Addle (昏亂) before a boss magic raidwide / on a strong caster",
+     "cond": [
+      "level>=8",
+      "incoming.raidwide",
+      "cooldown.ready:7560"
+     ],
+     "do": [
+      {
+       "actionId": 7560,
+       "name": "昏亂",
+       "en": "Addle"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "note": "Role action: -10% magic damage, 90s. Use timing is encounter-specific."
+    }
+   ]
+  },
+  {
+   "id": "ACN.b3",
+   "levelMin": 10,
+   "levelMax": 14,
+   "kitChange": "吸取能量 (16508, Lv10, 60s, 200 potency, grants 2 乙太超流 stacks) and 潰爛爆發 (181, 340 potency oGCD, spends a stack). 催眠 (25880, Lv10), 復生 (173, Lv12, 8s cast), 醒夢 (7562, Lv14).",
+   "newActions": [
+    {
+     "id": 181,
+     "name": "潰爛爆發",
+     "lv": 10
+    },
+    {
+     "id": 16508,
+     "name": "吸取能量",
+     "lv": 10
+    },
+    {
+     "id": 25880,
+     "name": "催眠",
+     "lv": 10
+    },
+    {
+     "id": 173,
+     "name": "復生",
+     "lv": 12
+    },
+    {
+     "id": 7562,
+     "name": "醒夢",
+     "lv": 14
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "ACN.b3.st.1",
+     "when": "Stacks / arcanum rules as ACN.b2",
+     "cond": [
+      "status.self:火屬性乙太 present"
+     ],
+     "do": [
+      {
+       "actionId": 25883,
+       "name": "寶石耀",
+       "en": "Gemshine"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "ACN.b3.st.2",
+     "when": "紅寶石的奧秘 present",
+     "cond": [
+      "status.self:紅寶石的奧秘 present"
+     ],
+     "do": [
+      {
+       "actionId": 25802,
+       "name": "紅寶石召喚",
+       "en": "Summon Ruby"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "ACN.b3.st.3",
+     "when": "Otherwise Ruin",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 163,
+       "name": "毀滅",
+       "en": "Ruin"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": null,
+   "opener": null,
+   "burst": [
+    {
+     "id": "ACN.b3.burst.1",
+     "when": "吸取能量 on cooldown",
+     "cond": [
+      "level>=10",
+      "cooldown.ready:16508"
+     ],
+     "do": [
+      {
+       "actionId": 16508,
+       "name": "吸取能量",
+       "en": "Energy Drain"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": "Balance 1-10: Energy Drain builds Aetherflow, then Fester."
+    },
+    {
+     "id": "ACN.b3.burst.2",
+     "when": "Spend every 乙太超流 stack with 潰爛爆發 (oGCD weave)",
+     "cond": [
+      "gauge:乙太超流>=1",
+      "cooldown.ready:181"
+     ],
+     "do": [
+      {
+       "actionId": 181,
+       "name": "潰爛爆發",
+       "en": "Fester"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": "Row 181 needs 乙太超流, rc 1.0s."
+    }
+   ],
+   "resource": [
+    {
+     "id": "ACN.b3.resource.1",
+     "when": "Aetherflow value",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 16508,
+       "name": "吸取能量",
+       "en": "Energy Drain"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Per 60s cycle: Energy Drain 200 + 2 x Fester 340 = 880 potency for 0 GCDs (rows 16508/181), i.e. strictly better than holding; use on cooldown.",
+     "note": ""
+    },
+    {
+     "id": "ACN.b3.resource.2",
+     "when": "Lucid Dreaming when MP is low (Lv14)",
+     "cond": [
+      "level>=14",
+      "mp.pct<=80",
+      "cooldown.ready:7562"
+     ],
+     "do": [
+      {
+       "actionId": 7562,
+       "name": "醒夢",
+       "en": "Lucid Dreaming"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "B_SCH_LV"
+     ],
+     "note": "Role action MP regen 55/tick for 21s (row 7562). The 80% threshold is borrowed from the Balance Scholar page (Lucid below 8000 of 10000 MP); no Summoner MP rule was read. Note: the Balance says Lucid Dreaming is Lv24 but the TC sheet says Lv14."
+    }
+   ],
+   "upkeep": [],
+   "movement": [],
+   "defensiveUtility": [
+    {
+     "id": "ACN.b3.def.1",
+     "when": "Raise a fallen ally with 即刻詠唱 once available (Lv18), otherwise hard-cast",
+     "cond": [
+      "party.dead>=1",
+      "level>=12",
+      "mp>=24"
+     ],
+     "do": [
+      {
+       "actionId": 173,
+       "name": "復生",
+       "en": "Resurrection"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "B_SCH_LV"
+     ],
+     "note": "復生 cast 8.0s, MP 2400 (row 173). Balance (Scholar page) pairs Swiftcast with Resurrection."
+    },
+    {
+     "id": "ACN.b3.def.2",
+     "when": "催眠 for pulling one extra target safely",
+     "cond": [
+      "level>=10"
+     ],
+     "do": [
+      {
+       "actionId": 25880,
+       "name": "催眠",
+       "en": "Sleep"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "note": "Sleep (2.5s cast, MP 800, 30s). Encounter-dependent, not a rotation rule."
+    }
+   ]
+  },
+  {
+   "id": "ACN.b4",
+   "levelMin": 15,
+   "levelMax": 21,
+   "kitChange": "黃寶石召喚 (25803, Lv15, quest-gated 66639): 400 potency earth hit, 4 stacks of 土屬性乙太. Trait 466 (Lv15): 乙太蓄能 also grants 黃寶石的奧秘. Trait 66 (Lv20): damage x1.1. 即刻詠唱 (7561, Lv18).",
+   "newActions": [
+    {
+     "id": 25803,
+     "name": "黃寶石召喚",
+     "lv": 15
+    },
+    {
+     "id": 7561,
+     "name": "即刻詠唱",
+     "lv": 18
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "ACN.b4.st.1",
+     "when": "Attunement stacks present (fire or earth)",
+     "cond": [
+      "status.self:火屬性乙太 present"
+     ],
+     "do": [
+      {
+       "actionId": 25883,
+       "name": "寶石耀",
+       "en": "Gemshine"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": "Gemshine with fire stacks first (2 stacks), before switching attunement."
+    },
+    {
+     "id": "ACN.b4.st.2",
+     "when": "Earth stacks present",
+     "cond": [
+      "status.self:土屬性乙太 present"
+     ],
+     "do": [
+      {
+       "actionId": 25883,
+       "name": "寶石耀",
+       "en": "Gemshine"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": "Balance 21-30: Topaz Ruin is instant, so the earth stacks are the movement-friendly part of the window."
+    },
+    {
+     "id": "ACN.b4.st.3",
+     "when": "Arcanum present: Ruby then Topaz",
+     "cond": [
+      "status.self:黃寶石的奧秘 present"
+     ],
+     "do": [
+      {
+       "actionId": 25802,
+       "name": "紅寶石召喚",
+       "en": "Summon Ruby"
+      },
+      {
+       "actionId": 25803,
+       "name": "黃寶石召喚",
+       "en": "Summon Topaz"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": "Balance 11-20: chain Ruby and Topaz summons as arcanum comes up. Spend the current attunement before summoning the next primal (recall: a new summon replaces the attunement)."
+    },
+    {
+     "id": "ACN.b4.st.4",
+     "when": "Otherwise Ruin",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 163,
+       "name": "毀滅",
+       "en": "Ruin"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": null,
+   "opener": null,
+   "burst": [
+    {
+     "id": "ACN.b4.burst.1",
+     "when": "乙太蓄能 on cooldown; 吸取能量 on cooldown; 潰爛爆發 to spend stacks",
+     "cond": [
+      "cooldown.ready:25800"
+     ],
+     "do": [
+      {
+       "actionId": 25800,
+       "name": "乙太蓄能",
+       "en": "Aethercharge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [
+    {
+     "id": "ACN.b4.resource.1",
+     "when": "Fester with stacks",
+     "cond": [
+      "gauge:乙太超流>=1"
+     ],
+     "do": [
+      {
+       "actionId": 181,
+       "name": "潰爛爆發",
+       "en": "Fester"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "ACN.b4.mv.1",
+     "when": "Moving: instant earth Gemshine, or 即刻詠唱 + Ruin",
+     "cond": [
+      "moving",
+      "status.self:土屬性乙太 present"
+     ],
+     "do": [
+      {
+       "actionId": 25883,
+       "name": "寶石耀",
+       "en": "Gemshine"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": "Balance 21-30: Topaz Ruin instant. The sheet's cast value for 寶石耀 (2.5s) is the Ruby case."
+    },
+    {
+     "id": "ACN.b4.mv.2",
+     "when": "Moving, no earth stacks: 即刻詠唱 then Ruin",
+     "cond": [
+      "moving",
+      "level>=18",
+      "cooldown.ready:7561"
+     ],
+     "do": [
+      {
+       "actionId": 7561,
+       "name": "即刻詠唱",
+       "en": "Swiftcast"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "note": "Role action Lv18, 60s."
+    }
+   ],
+   "defensiveUtility": []
+  },
+  {
+   "id": "ACN.b5",
+   "levelMin": 22,
+   "levelMax": 25,
+   "kitChange": "綠寶石召喚 (25804, Lv22): 400 potency wind hit, 4 stacks of 風屬性乙太; trait 467 grants all three arcana per 乙太蓄能. Order of use is now Ruby, Topaz, Emerald (each spent before the next).",
+   "newActions": [
+    {
+     "id": 25804,
+     "name": "綠寶石召喚",
+     "lv": 22
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "ACN.b5.st.1",
+     "when": "Spend current attunement (fire, earth or wind)",
+     "cond": [
+      "status.self:火屬性乙太 present"
+     ],
+     "do": [
+      {
+       "actionId": 25883,
+       "name": "寶石耀",
+       "en": "Gemshine"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "ACN.b5.st.2",
+     "when": "Spend earth/wind stacks",
+     "cond": [
+      "status.self:土屬性乙太 present"
+     ],
+     "do": [
+      {
+       "actionId": 25883,
+       "name": "寶石耀",
+       "en": "Gemshine"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "ACN.b5.st.3",
+     "when": "Spend wind stacks",
+     "cond": [
+      "status.self:風屬性乙太 present"
+     ],
+     "do": [
+      {
+       "actionId": 25883,
+       "name": "寶石耀",
+       "en": "Gemshine"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": "Balance 21-30: Emerald is instant with a shorter recast."
+    },
+    {
+     "id": "ACN.b5.st.4",
+     "when": "Next arcanum: Ruby -> Topaz -> Emerald",
+     "cond": [
+      "status.self:綠寶石的奧秘 present"
+     ],
+     "do": [
+      {
+       "actionId": 25802,
+       "name": "紅寶石召喚",
+       "en": "Summon Ruby"
+      },
+      {
+       "actionId": 25803,
+       "name": "黃寶石召喚",
+       "en": "Summon Topaz"
+      },
+      {
+       "actionId": 25804,
+       "name": "綠寶石召喚",
+       "en": "Summon Emerald"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": "All three arcana are granted together by 乙太蓄能 from Lv22."
+    },
+    {
+     "id": "ACN.b5.st.5",
+     "when": "Otherwise Ruin",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 163,
+       "name": "毀滅",
+       "en": "Ruin"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": null,
+   "opener": null,
+   "burst": [
+    {
+     "id": "ACN.b5.burst.1",
+     "when": "乙太蓄能 / 吸取能量 on cooldown",
+     "cond": [
+      "cooldown.ready:25800"
+     ],
+     "do": [
+      {
+       "actionId": 25800,
+       "name": "乙太蓄能",
+       "en": "Aethercharge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [
+    {
+     "id": "ACN.b5.resource.1",
+     "when": "Fester with stacks",
+     "cond": [
+      "gauge:乙太超流>=1"
+     ],
+     "do": [
+      {
+       "actionId": 181,
+       "name": "潰爛爆發",
+       "en": "Fester"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "ACN.b5.mv.1",
+     "when": "Moving with wind stacks: instant Emerald Gemshine",
+     "cond": [
+      "moving",
+      "status.self:風屬性乙太 present"
+     ],
+     "do": [
+      {
+       "actionId": 25883,
+       "name": "寶石耀",
+       "en": "Gemshine"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "defensiveUtility": []
+  },
+  {
+   "id": "ACN.b6",
+   "levelMin": 26,
+   "levelMax": 30,
+   "kitChange": "迸裂 (16511, Lv26, AoE 100 potency, MP 300) and 寶石輝 (25884, Lv26): AoE counterpart of 寶石耀. Lv30: 毀滅 -> 中毀滅 (172, 270 potency, quest-gated 65997); class cap 30, job change to SMN/SCH.",
+   "newActions": [
+    {
+     "id": 16511,
+     "name": "迸裂",
+     "lv": 26
+    },
+    {
+     "id": 25884,
+     "name": "寶石輝",
+     "lv": 26
+    },
+    {
+     "id": 172,
+     "name": "中毀滅",
+     "lv": 30
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "ACN.b6.st.1",
+     "when": "Spend attunement (fire / earth / wind)",
+     "cond": [
+      "status.self:風屬性乙太 present"
+     ],
+     "do": [
+      {
+       "actionId": 25883,
+       "name": "寶石耀",
+       "en": "Gemshine"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "ACN.b6.st.2",
+     "when": "Spend attunement (earth)",
+     "cond": [
+      "status.self:土屬性乙太 present"
+     ],
+     "do": [
+      {
+       "actionId": 25883,
+       "name": "寶石耀",
+       "en": "Gemshine"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "ACN.b6.st.3",
+     "when": "Spend attunement (fire)",
+     "cond": [
+      "status.self:火屬性乙太 present"
+     ],
+     "do": [
+      {
+       "actionId": 25883,
+       "name": "寶石耀",
+       "en": "Gemshine"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "ACN.b6.st.4",
+     "when": "Arcanum available: Ruby -> Topaz -> Emerald",
+     "cond": [
+      "status.self:綠寶石的奧秘 present"
+     ],
+     "do": [
+      {
+       "actionId": 25802,
+       "name": "紅寶石召喚",
+       "en": "Summon Ruby"
+      },
+      {
+       "actionId": 25803,
+       "name": "黃寶石召喚",
+       "en": "Summon Topaz"
+      },
+      {
+       "actionId": 25804,
+       "name": "綠寶石召喚",
+       "en": "Summon Emerald"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "ACN.b6.st.5",
+     "when": "Lv30+ with the job quest: Ruin II (270 > 240)",
+     "cond": [
+      "level>=30"
+     ],
+     "do": [
+      {
+       "actionId": 172,
+       "name": "中毀滅",
+       "en": "Ruin II"
+      },
+      {
+       "actionId": 163,
+       "name": "毀滅",
+       "en": "Ruin"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1",
+      "B_SMN_LV"
+     ],
+     "arithmetic": "Row 172 is 270 potency vs 240 for row 163 at the same 1.5s cast and MP 300.",
+     "note": "Requires the quest flag 65997; before it the button stays 毀滅."
+    }
+   ],
+   "aoe": {
+    "threshold": 3,
+    "thresholdArithmetic": "Outburst 100 potency per target (row 16511) vs Ruin 240 (L1; 290 with Aethercharge) or Ruin II 270 (row 172): 2 targets = 200 < 240; 3 targets = 300 > 270 and > 240. Balance 21-30: Ruin/Ruin II on 1-2 targets, Outburst on 3+.",
+    "rules": [
+     {
+      "id": "ACN.b6.aoe.1",
+      "when": "3+ enemies within 5 of the target, attunement stacks left",
+      "cond": [
+       "enemies.near.target(5)>=3",
+       "status.self:火屬性乙太 present"
+      ],
+      "do": [
+       {
+        "actionId": 25884,
+        "name": "寶石輝",
+        "en": "Precious Brilliance"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SMN_LV"
+      ],
+      "note": "Use Precious Brilliance (the AoE version) while any of the three attunements has stacks. Potency blank in the sheet."
+     },
+     {
+      "id": "ACN.b6.aoe.2",
+      "when": "3+ enemies, no stacks",
+      "cond": [
+       "enemies.near.target(5)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 16511,
+        "name": "迸裂",
+        "en": "Outburst"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SMN_LV"
+      ],
+      "note": ""
+     }
+    ]
+   },
+   "opener": null,
+   "burst": [
+    {
+     "id": "ACN.b6.burst.1",
+     "when": "乙太蓄能 / 吸取能量 / 潰爛爆發 as ACN.b5",
+     "cond": [
+      "cooldown.ready:25800"
+     ],
+     "do": [
+      {
+       "actionId": 25800,
+       "name": "乙太蓄能",
+       "en": "Aethercharge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [
+    {
+     "id": "ACN.b6.resource.1",
+     "when": "Lucid Dreaming at low MP; Outburst/Ruin cost 3 MP-units each",
+     "cond": [
+      "mp.pct<=50",
+      "cooldown.ready:7562"
+     ],
+     "do": [
+      {
+       "actionId": 7562,
+       "name": "醒夢",
+       "en": "Lucid Dreaming"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "note": "Threshold is a tunable."
+    }
+   ],
+   "upkeep": [],
+   "movement": [],
+   "defensiveUtility": []
+  }
+ ],
+ "openQuestions": [
+  "Gemshine/Precious Brilliance and every primal summon potency below the trait-edited levels is blank (conditional tooltip); no per-GCD comparison of Gemshine vs Ruin was possible below Lv84.",
+  "Maximum 乙太超流 stack count for Summoner is not stated in the sheet (Energy Drain grants 2 per use).",
+  "Pet (卡邦庫爾) presence has no status id in the planner vocabulary; a pet-present flag must be defined by the engine.",
+  "Whether a new primal summon replaces leftover attunement stacks (recall) was not verified in a fetched source.",
+  "Summoner Lucid Dreaming / MP management has no sourced rule (Balance Scholar page's 8000 MP rule is borrowed)."
+ ]
+}

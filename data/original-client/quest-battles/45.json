@@ -1,0 +1,835 @@
+{
+ "schema": "original-client-quest-battle/1",
+ "questBattleId": 45,
+ "quest": {
+  "id": 65879,
+  "name": "凶猛火神伊弗利特",
+  "level": 20,
+  "nativeId": "ManFst209_00343",
+  "groups": [
+   "msq:uldah",
+   "msq:gridania",
+   "msq:limsa"
+  ]
+ },
+ "sheet": {
+  "timeLimit": 30,
+  "timeLimitUnit": "minutes (INFERRED; the sheet gives a bare number, 30 on most rows)",
+  "levelSync": 24,
+  "questBattleScene": 1,
+  "label": "client-sheet"
+ },
+ "territory": {
+  "territoryTypeIds": [
+   275
+  ],
+  "sheetName": "e0047",
+  "survey": {
+   "bg": "ffxiv/wil_w1/fld/w1f3/level/w1f3",
+   "served": "field",
+   "servedTerritoryId": 145
+  },
+  "label": "client-sheet (QUEST BATTLE TERRITORYTYPE param) ; survey = data/story/msq/quest-battle-survey.json (earlier build)"
+ },
+ "entry": {
+  "questSequence": 1,
+  "actor": {
+   "id": 1005161,
+   "define": "ACTOR5",
+   "name": null,
+   "listenerKind": "npc",
+   "listenerRow": 4,
+   "condition": [
+    0,
+    0
+   ]
+  },
+  "headScene": 2,
+  "promptScene": 8,
+  "scenes": [
+   2,
+   8
+  ],
+  "confidence": "order-dp",
+  "basis": [
+   "weak:battle-prompt-by-proximity"
+  ],
+  "label": "client-sheet (listener row) + client-lua-static (YesNoQuestBattle define) + INFERRED (alignment; the prompt follows the briefing scene of the NPC one sequence before the duty row)"
+ },
+ "dutyListenerRows": [
+  {
+   "row": 24,
+   "listener": 5010000,
+   "sequence": 4,
+   "meaning": "content-result ToDo (completes when the duty ends); listener id >= 5000000 is not an NPC"
+  }
+ ],
+ "resultSequence": 4,
+ "objective": {
+  "text": "討伐蠻神伊弗利特",
+  "label": "client-sheet (TODO text; macros unresolved)"
+ },
+ "allies": {
+  "named": [],
+  "layout": [
+   {
+    "param": "INIT_P_POP_A",
+    "levelRow": 4098743,
+    "levelType": 9,
+    "position": [
+     -326.578,
+     -11.4,
+     -244.589
+    ],
+    "yaw": -1.3394,
+    "radius": 6.0,
+    "territoryTypeId": 275,
+    "label": "pack-reference",
+    "bnpcBaseId": 964,
+    "nameCandidate": {
+     "bnpcNameId": 994,
+     "displayNameTC": "不滅隊劍術士",
+     "level": 22,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": null
+   },
+   {
+    "param": "INIT_P_POP_B",
+    "levelRow": 4098744,
+    "levelType": 9,
+    "position": [
+     -330.129,
+     -11.429,
+     -240.223
+    ],
+    "yaw": 2.4996,
+    "radius": 6.0,
+    "territoryTypeId": 275,
+    "label": "pack-reference",
+    "bnpcBaseId": 965,
+    "nameCandidate": {
+     "bnpcNameId": 1007,
+     "displayNameTC": "不滅隊格鬥士",
+     "level": 20,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": null
+   },
+   {
+    "param": "INIT_P_POP_C",
+    "levelRow": 4098745,
+    "levelType": 9,
+    "position": [
+     -335.555,
+     -12.036,
+     -243.668
+    ],
+    "yaw": 1.5878,
+    "radius": 6.0,
+    "territoryTypeId": 275,
+    "label": "pack-reference",
+    "bnpcBaseId": 966,
+    "nameCandidate": {
+     "bnpcNameId": 1005,
+     "displayNameTC": "不滅隊咒術士",
+     "level": 21,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": null
+   },
+   {
+    "param": "INIT_P_POP_SER",
+    "levelRow": 4098749,
+    "levelType": 9,
+    "position": [
+     -331.652,
+     -11.4,
+     -245.549
+    ],
+    "yaw": 1.2271,
+    "radius": 6.0,
+    "territoryTypeId": 275,
+    "label": "pack-reference",
+    "bnpcBaseId": 963,
+    "nameCandidate": {
+     "bnpcNameId": 993,
+     "displayNameTC": "不滅隊鬥軍曹",
+     "level": 26,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": null
+   },
+   {
+    "param": "INIT_ENPC_POP_01",
+    "levelRow": 4100860,
+    "levelType": 8,
+    "position": [
+     -319.37,
+     -10.0,
+     -230.842
+    ],
+    "yaw": -2.522,
+    "radius": 1.0,
+    "territoryTypeId": 275,
+    "label": "pack-reference",
+    "enpcBaseId": 1004668,
+    "enpcName": "安古斯特"
+   }
+  ],
+  "label": "client-sheet params (ids) + pack-reference (Level row cross-check)"
+ },
+ "enemies": {
+  "layout": [
+   {
+    "param": "INIT_POP_BOSS",
+    "levelRow": 4098741,
+    "levelType": 9,
+    "position": [
+     -329.063,
+     -11.4,
+     -243.381
+    ],
+    "yaw": -0.7506,
+    "radius": 6.0,
+    "territoryTypeId": 275,
+    "label": "pack-reference",
+    "bnpcBaseId": 967,
+    "nameCandidate": {
+     "bnpcNameId": 992,
+     "displayNameTC": "福音使者 哈茨古・春",
+     "level": 24,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": "boss"
+   },
+   {
+    "param": "INIT_POP_1ST_01",
+    "levelRow": 4098775,
+    "levelType": 9,
+    "position": [
+     -339.988,
+     -11.997,
+     -244.282
+    ],
+    "yaw": 1.3918,
+    "radius": 6.0,
+    "territoryTypeId": 275,
+    "label": "pack-reference",
+    "bnpcBaseId": 968,
+    "nameCandidate": {
+     "bnpcNameId": 256,
+     "displayNameTC": "蜥蜴人攻鬥兵",
+     "level": 20,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 1
+   },
+   {
+    "param": "INIT_POP_1ST_02",
+    "levelRow": 4098776,
+    "levelType": 9,
+    "position": [
+     -339.996,
+     -11.879,
+     -238.282
+    ],
+    "yaw": 1.9032,
+    "radius": 6.0,
+    "territoryTypeId": 275,
+    "label": "pack-reference",
+    "bnpcBaseId": 968,
+    "nameCandidate": {
+     "bnpcNameId": 256,
+     "displayNameTC": "蜥蜴人攻鬥兵",
+     "level": 20,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 1
+   },
+   {
+    "param": "INIT_POP_1ST_03",
+    "levelRow": 4098777,
+    "levelType": 9,
+    "position": [
+     -338.587,
+     -11.869,
+     -233.435
+    ],
+    "yaw": 2.3403,
+    "radius": 6.0,
+    "territoryTypeId": 275,
+    "label": "pack-reference",
+    "bnpcBaseId": 968,
+    "nameCandidate": {
+     "bnpcNameId": 256,
+     "displayNameTC": "蜥蜴人攻鬥兵",
+     "level": 20,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 1
+   },
+   {
+    "param": "INIT_POP_1ST_04",
+    "levelRow": 4098783,
+    "levelType": 9,
+    "position": [
+     -327.191,
+     -10.79,
+     -250.398
+    ],
+    "yaw": -0.326,
+    "radius": 6.0,
+    "territoryTypeId": 275,
+    "label": "pack-reference",
+    "bnpcBaseId": 968,
+    "nameCandidate": {
+     "bnpcNameId": 256,
+     "displayNameTC": "蜥蜴人攻鬥兵",
+     "level": 20,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 1
+   },
+   {
+    "param": "INIT_POP_1ST_05",
+    "levelRow": 4098784,
+    "levelType": 9,
+    "position": [
+     -323.252,
+     -10.788,
+     -248.939
+    ],
+    "yaw": -0.7246,
+    "radius": 6.0,
+    "territoryTypeId": 275,
+    "label": "pack-reference",
+    "bnpcBaseId": 968,
+    "nameCandidate": {
+     "bnpcNameId": 256,
+     "displayNameTC": "蜥蜴人攻鬥兵",
+     "level": 20,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 1
+   },
+   {
+    "param": "INIT_POP_1ST_06",
+    "levelRow": 4098791,
+    "levelType": 9,
+    "position": [
+     -333.77,
+     -10.797,
+     -253.36
+    ],
+    "yaw": 0.7102,
+    "radius": 6.0,
+    "territoryTypeId": 275,
+    "label": "pack-reference",
+    "bnpcBaseId": 969,
+    "nameCandidate": {
+     "bnpcNameId": 251,
+     "displayNameTC": "蜥蜴人遊獵兵",
+     "level": 20,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 1
+   },
+   {
+    "param": "INIT_POP_1ST_07",
+    "levelRow": 4098792,
+    "levelType": 9,
+    "position": [
+     -319.227,
+     -10.814,
+     -249.908
+    ],
+    "yaw": -1.1798,
+    "radius": 6.0,
+    "territoryTypeId": 275,
+    "label": "pack-reference",
+    "bnpcBaseId": 969,
+    "nameCandidate": {
+     "bnpcNameId": 251,
+     "displayNameTC": "蜥蜴人遊獵兵",
+     "level": 20,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 1
+   },
+   {
+    "param": "INIT_POP_2ND_01",
+    "levelRow": 4098806,
+    "levelType": 9,
+    "position": [
+     -352.105,
+     -10.097,
+     -225.921
+    ],
+    "yaw": 2.4612,
+    "radius": 6.0,
+    "territoryTypeId": 275,
+    "label": "pack-reference",
+    "bnpcBaseId": 970,
+    "nameCandidate": {
+     "bnpcNameId": 248,
+     "displayNameTC": "蜥蜴人漁槍兵",
+     "level": 21,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 2
+   },
+   {
+    "param": "INIT_POP_2ND_02",
+    "levelRow": 4098810,
+    "levelType": 9,
+    "position": [
+     -349.66,
+     -10.086,
+     -224.292
+    ],
+    "yaw": 2.4846,
+    "radius": 6.0,
+    "territoryTypeId": 275,
+    "label": "pack-reference",
+    "bnpcBaseId": 969,
+    "nameCandidate": {
+     "bnpcNameId": 251,
+     "displayNameTC": "蜥蜴人遊獵兵",
+     "level": 20,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 2
+   },
+   {
+    "param": "INIT_POP_2ND_03",
+    "levelRow": 4098819,
+    "levelType": 9,
+    "position": [
+     -349.058,
+     -10.106,
+     -224.417
+    ],
+    "yaw": 2.5009,
+    "radius": 6.0,
+    "territoryTypeId": 275,
+    "label": "pack-reference",
+    "bnpcBaseId": 969,
+    "nameCandidate": {
+     "bnpcNameId": 251,
+     "displayNameTC": "蜥蜴人遊獵兵",
+     "level": 20,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 2
+   },
+   {
+    "param": "INIT_POP_2ND_04",
+    "levelRow": 4098821,
+    "levelType": 9,
+    "position": [
+     -351.764,
+     -10.188,
+     -227.33
+    ],
+    "yaw": 2.5077,
+    "radius": 6.0,
+    "territoryTypeId": 275,
+    "label": "pack-reference",
+    "bnpcBaseId": 969,
+    "nameCandidate": {
+     "bnpcNameId": 251,
+     "displayNameTC": "蜥蜴人遊獵兵",
+     "level": 20,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 2
+   },
+   {
+    "param": "INIT_POP_2ND_05",
+    "levelRow": 4098823,
+    "levelType": 9,
+    "position": [
+     -354.243,
+     -10.031,
+     -228.631
+    ],
+    "yaw": 2.4576,
+    "radius": 6.0,
+    "territoryTypeId": 275,
+    "label": "pack-reference",
+    "bnpcBaseId": 969,
+    "nameCandidate": {
+     "bnpcNameId": 251,
+     "displayNameTC": "蜥蜴人遊獵兵",
+     "level": 20,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 2
+   },
+   {
+    "param": "INIT_POP_3RD_01",
+    "levelRow": 4098839,
+    "levelType": 9,
+    "position": [
+     -356.966,
+     -10.495,
+     -239.034
+    ],
+    "yaw": 2.0872,
+    "radius": 6.0,
+    "territoryTypeId": 275,
+    "label": "pack-reference",
+    "bnpcBaseId": 969,
+    "nameCandidate": {
+     "bnpcNameId": 251,
+     "displayNameTC": "蜥蜴人遊獵兵",
+     "level": 20,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 3
+   },
+   {
+    "param": "INIT_POP_3RD_02",
+    "levelRow": 4098840,
+    "levelType": 9,
+    "position": [
+     -353.293,
+     -10.135,
+     -228.732
+    ],
+    "yaw": 2.0814,
+    "radius": 6.0,
+    "territoryTypeId": 275,
+    "label": "pack-reference",
+    "bnpcBaseId": 969,
+    "nameCandidate": {
+     "bnpcNameId": 251,
+     "displayNameTC": "蜥蜴人遊獵兵",
+     "level": 20,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 3
+   },
+   {
+    "param": "INIT_POP_3RD_03",
+    "levelRow": 4098842,
+    "levelType": 9,
+    "position": [
+     -353.564,
+     -10.11,
+     -228.779
+    ],
+    "yaw": 1.9818,
+    "radius": 6.0,
+    "territoryTypeId": 275,
+    "label": "pack-reference",
+    "bnpcBaseId": 969,
+    "nameCandidate": {
+     "bnpcNameId": 251,
+     "displayNameTC": "蜥蜴人遊獵兵",
+     "level": 20,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 3
+   },
+   {
+    "param": "INIT_POP_1ST_08",
+    "levelRow": 4098866,
+    "levelType": 9,
+    "position": [
+     -350.654,
+     -11.415,
+     -241.182
+    ],
+    "yaw": 1.7302,
+    "radius": 6.0,
+    "territoryTypeId": 275,
+    "label": "pack-reference",
+    "bnpcBaseId": 969,
+    "nameCandidate": {
+     "bnpcNameId": 251,
+     "displayNameTC": "蜥蜴人遊獵兵",
+     "level": 20,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 1
+   },
+   {
+    "param": "INIT_POP_1ST_09",
+    "levelRow": 4098871,
+    "levelType": 9,
+    "position": [
+     -352.038,
+     -11.177,
+     -237.675
+    ],
+    "yaw": 1.8509,
+    "radius": 6.0,
+    "territoryTypeId": 275,
+    "label": "pack-reference",
+    "bnpcBaseId": 969,
+    "nameCandidate": {
+     "bnpcNameId": 251,
+     "displayNameTC": "蜥蜴人遊獵兵",
+     "level": 20,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 1
+   },
+   {
+    "param": "INIT_POP_3RD_04",
+    "levelRow": 4098886,
+    "levelType": 9,
+    "position": [
+     -351.594,
+     -10.167,
+     -226.888
+    ],
+    "yaw": 1.4205,
+    "radius": 6.0,
+    "territoryTypeId": 275,
+    "label": "pack-reference",
+    "bnpcBaseId": 970,
+    "nameCandidate": {
+     "bnpcNameId": 248,
+     "displayNameTC": "蜥蜴人漁槍兵",
+     "level": 20,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 3
+   },
+   {
+    "param": "INIT_POP_3RD_05",
+    "levelRow": 4098887,
+    "levelType": 9,
+    "position": [
+     -351.522,
+     -10.208,
+     -226.642
+    ],
+    "yaw": 1.9895,
+    "radius": 6.0,
+    "territoryTypeId": 275,
+    "label": "pack-reference",
+    "bnpcBaseId": 968,
+    "nameCandidate": {
+     "bnpcNameId": 256,
+     "displayNameTC": "蜥蜴人攻鬥兵",
+     "level": 20,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 3
+   },
+   {
+    "param": "INIT_POP_3RD_06",
+    "levelRow": 4098888,
+    "levelType": 9,
+    "position": [
+     -355.21,
+     -10.178,
+     -231.915
+    ],
+    "yaw": 1.6742,
+    "radius": 6.0,
+    "territoryTypeId": 275,
+    "label": "pack-reference",
+    "bnpcBaseId": 968,
+    "nameCandidate": {
+     "bnpcNameId": 256,
+     "displayNameTC": "蜥蜴人攻鬥兵",
+     "level": 20,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 3
+   },
+   {
+    "param": "INIT_POP_3RD_07",
+    "levelRow": 4098889,
+    "levelType": 9,
+    "position": [
+     -353.13,
+     -10.172,
+     -229.103
+    ],
+    "yaw": 1.4743,
+    "radius": 6.0,
+    "territoryTypeId": 275,
+    "label": "pack-reference",
+    "bnpcBaseId": 968,
+    "nameCandidate": {
+     "bnpcNameId": 256,
+     "displayNameTC": "蜥蜴人攻鬥兵",
+     "level": 20,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 3
+   }
+  ],
+  "waveGroups": {
+   "boss": [
+    "INIT_POP_BOSS"
+   ],
+   "1": [
+    "INIT_POP_1ST_01",
+    "INIT_POP_1ST_02",
+    "INIT_POP_1ST_03",
+    "INIT_POP_1ST_04",
+    "INIT_POP_1ST_05",
+    "INIT_POP_1ST_06",
+    "INIT_POP_1ST_07",
+    "INIT_POP_1ST_08",
+    "INIT_POP_1ST_09"
+   ],
+   "2": [
+    "INIT_POP_2ND_01",
+    "INIT_POP_2ND_02",
+    "INIT_POP_2ND_03",
+    "INIT_POP_2ND_04",
+    "INIT_POP_2ND_05"
+   ],
+   "3": [
+    "INIT_POP_3RD_01",
+    "INIT_POP_3RD_02",
+    "INIT_POP_3RD_03",
+    "INIT_POP_3RD_04",
+    "INIT_POP_3RD_05",
+    "INIT_POP_3RD_06",
+    "INIT_POP_3RD_07"
+   ]
+  },
+  "count": 22,
+  "nameNote": "BNpcName is NOT bound by any local source for these placements; nameCandidate is reference tier only (AGENTS.md: placement evidence is separate from BNpcBase/ModelChara)"
+ },
+ "otherLayout": [],
+ "cutscenes": [
+  {
+   "param": "CUT_SCENE_01",
+   "cutsceneId": 84
+  },
+  {
+   "param": "CUT_SCENE_02",
+   "cutsceneId": 85
+  }
+ ],
+ "yellKeys": [],
+ "winLose": {
+  "win": {
+   "source": "none",
+   "adapted": "all enemies of every listed wave defeated (boss wave last)",
+   "label": "改編"
+  },
+  "lose": {
+   "source": "none",
+   "adapted": "player KO (allies do not count) -> duty fails, return to the entry point, quest stays at the same sequence",
+   "label": "改編"
+  },
+  "timeLimit": {
+   "source": "client-sheet",
+   "value": 30,
+   "failureRule": "改編: timeout counts as lose"
+  }
+ },
+ "enemyActions": {
+  "candidates": [],
+  "note": "owner, schedule and probability are UNKNOWN in every local source; candidates are DEF_ACTION_* params joined to Action rows only",
+  "videoObservedCasts": null
+ },
+ "adaptedProposal": {
+  "label": "改編 (adapted; not original behaviour)",
+  "start": {
+   "position": [
+    -326.578,
+    -11.4,
+    -244.589
+   ],
+   "yaw": -1.3394,
+   "basis": "ally start Level row"
+  },
+  "waves": [
+   {
+    "wave": 1,
+    "members": [
+     "INIT_POP_1ST_01",
+     "INIT_POP_1ST_02",
+     "INIT_POP_1ST_03",
+     "INIT_POP_1ST_04",
+     "INIT_POP_1ST_05",
+     "INIT_POP_1ST_06",
+     "INIT_POP_1ST_07",
+     "INIT_POP_1ST_08",
+     "INIT_POP_1ST_09"
+    ],
+    "trigger": "battle-start"
+   },
+   {
+    "wave": 2,
+    "members": [
+     "INIT_POP_2ND_01",
+     "INIT_POP_2ND_02",
+     "INIT_POP_2ND_03",
+     "INIT_POP_2ND_04",
+     "INIT_POP_2ND_05"
+    ],
+    "trigger": "previous-wave-defeated"
+   },
+   {
+    "wave": 3,
+    "members": [
+     "INIT_POP_3RD_01",
+     "INIT_POP_3RD_02",
+     "INIT_POP_3RD_03",
+     "INIT_POP_3RD_04",
+     "INIT_POP_3RD_05",
+     "INIT_POP_3RD_06",
+     "INIT_POP_3RD_07"
+    ],
+    "trigger": "previous-wave-defeated"
+   },
+   {
+    "wave": 4,
+    "members": [
+     "INIT_POP_BOSS"
+    ],
+    "trigger": "previous-wave-defeated",
+    "boss": true
+   }
+  ],
+  "enemyActionRule": "use the DEF_ACTION candidates at the generic enemy cadence of the project's field rule; none of the timings is from source",
+  "sourceAdaptation": null
+ },
+ "layoutIdentityCandidates": null,
+ "tiers": {
+  "sheet": "client-sheet",
+  "layout": "pack-reference",
+  "names": "reference candidate only",
+  "script": "client-lua-static",
+  "proposal": "改編"
+ }
+}

@@ -1,0 +1,3428 @@
+{
+ "schemaVersion": 1,
+ "job": "SMN",
+ "jobId": 27,
+ "names": {
+  "tc": "召喚士",
+  "en": "Summoner"
+ },
+ "kind": "job",
+ "inheritsClass": "ACN",
+ "clientVersion": "2026.11.05.0000.0000",
+ "dataBasis": "TC Action/Trait sheets read via tools/job_audit/local_excel.py; tooltip text in work/job_rotations/jobdata/SMN.json",
+ "patchNotes": "Installed TC data is the 2026.11 client (7.3-era). Balance leveling (header 7.55) and basic guides, Global guide (7.5-ish) and Game8 (7.0) are newer or equal. Differences: Balance says Searing Light 3%, sheet 5%; Game8 Lv100 says Searing Light cooldown 20s (sheet 120s: the 20s is the buff); Game8 Lv70 'Ruin II' is 超毀滅 (Ruin IV) and 'Miasma Burst/Nova' are 潰爛爆發/壞死爆發; Balance leveling labels (e.g. Ifrit at 30, Titan at 35, Garuda at 45) match the sheet; Painflare is Lv40 in both. Transformed buttons (Astral Impulse, Rite, Catastrophe, Deathflare, Phoenix, Solar Bahamut variants, Crimson Cyclone/Strike, Mountain Buster, Slipstream, Umbral Impulse) are not exported as rows; rules cite the base button id (3579, 25883, 25884, 25822, 7427) and the replacement name sits in the note. B_SMN_BASIC and J_SMN100 are Lv100 pages: where a lower bracket cites them the 'sourced' tag means a carried-down statement of the same behaviour (primal order, Ruin IV, Necrotize timing), listed so reviewers can downgrade it. Gemshine and primal summon potencies are conditional text in the sheet; per-GCD comparison is only possible from Lv84 (trait 479) and Lv94 (trait 664).",
+ "sources": [
+  {
+   "id": "S1",
+   "name": "TC local Action/Trait sheets (SMN)",
+   "url": "local:D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd (Action, Trait, TraitTransient) via work/job_rotations/jobdata/SMN.json",
+   "type": "tc-local-sheet",
+   "patch": "2026.11.05 client (7.3-era data)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "read",
+   "note": "ACN rows plus 25805-25807, 3578, 16510, 3579, 3581, 25822, 7426, 25801, 7427, 7429, 25826, 25838-25840, 36990, 36991, 36997; Traits 468-481, 502, 503, 617-619, 664"
+  },
+  {
+   "id": "G_SMN",
+   "name": "Global official job guide: Summoner",
+   "url": "https://na.finalfantasyxiv.com/jobguide/summoner/",
+   "type": "official-global",
+   "patch": "7.5-ish",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200 (first 100000 of 136020 chars read)",
+   "note": "Level 100 kit description; no rotation. Names of transformed actions (Rite, Catastrophe, Astral Flow variants)."
+  },
+  {
+   "id": "T_SMN",
+   "name": "TC official job guide: Summoner",
+   "url": "https://www.ffxiv.com.tw/web/intro/guide/battle/summoner/",
+   "type": "official-tc",
+   "patch": "TC level 100",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200",
+   "note": "Finding: no rotation or opener; mechanics only (乙太超流量譜, 同調量譜, 龍神/鳳凰/烈日龍神 states). Calls Solar Bahamut 烈日龍神召喚."
+  },
+  {
+   "id": "B_SMN_LV",
+   "name": "The Balance: Summoner Leveling Guide",
+   "url": "https://thebalanceffxiv.com/jobs/casters/summoner/leveling-guide",
+   "type": "community",
+   "patch": "header 7.55, updated 2026-07-31 (changelog only to 7.0)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200",
+   "note": "Per-level-range priorities for Summoner 1-10, 11-20, 21-30, 31-50, 51-60, 61-70, 71-80, 81-90, 91-100. Arcanist class as such is not a separate page."
+  },
+  {
+   "id": "B_SMN_BASIC",
+   "name": "The Balance: Summoner basic guide",
+   "url": "https://www.thebalanceffxiv.com/jobs/casters/summoner/basic-guide/",
+   "type": "community",
+   "patch": "Patch 7.55",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200",
+   "note": "Level 100 cycle: Solar Bahamut/Bahamut/Phoenix, primal order, Searing Light, Necrotize, Ruin III/IV, AoE threshold 3, movement notes."
+  },
+  {
+   "id": "J_SMN100",
+   "name": "Game8 (JP): Summoner skill rotation Lv100 (patch 7.0)",
+   "url": "https://game8.jp/ff14/614314",
+   "type": "community",
+   "patch": "7.0, updated 2025-11-21",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200",
+   "note": "Summon order Solar Bahamut 0s, Bahamut 60s, Solar Bahamut 120s, Phoenix 180s. Its 'Miasma Nova' is 壞死爆發 (Necrotize)."
+  },
+  {
+   "id": "J_SMN70",
+   "name": "Game8 (JP): Summoner skill rotation Lv70 (patch 7.0)",
+   "url": "https://game8.jp/ff14/279791",
+   "type": "community",
+   "patch": "7.0 (updated 2025-11-20)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200",
+   "note": "Lv70 Bahamut window order and three-primal phase; its 'Ruin II (ルインジャ)' is 超毀滅 (Ruin IV). Says Garuda is mostly Ruin III at Lv70 (conflicts with the Balance 'use every Gemshine')."
+  },
+  {
+   "id": "B_SCH_LV",
+   "name": "The Balance: Scholar Leveling Guide",
+   "url": "https://thebalanceffxiv.com/jobs/healers/scholar/leveling-guide",
+   "type": "community",
+   "patch": "Patch 7.4, updated 2025-12-27",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200",
+   "note": "Per-level-range healer priorities for 18-29, 30-44, 45-50, 51-60, 61-70, 71-80, 81-90, 91-100 (DPS target-count breakpoints, heal order, shields, Aetherflow, fairy). Levels 1-17 are not covered."
+  },
+  {
+   "id": "X_IV_SMNLV",
+   "name": "Icy Veins: Summoner leveling",
+   "url": "https://www.icy-veins.com/ffxiv/summoner-leveling",
+   "type": "community",
+   "patch": "7.55",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "HTTP 403",
+   "note": "Blocked; closed."
+  },
+  {
+   "id": "X_HJ_SCH",
+   "name": "灰機 Wiki: 学者",
+   "url": "https://ff14.huijiwiki.com/wiki/学者",
+   "type": "huiji",
+   "patch": "unknown",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "HTTP 403",
+   "note": "Web reader blocked."
+  },
+  {
+   "id": "X_G8_WRONG",
+   "name": "Game8 pages that turned out to be a different job (279795 Warrior Lv70, 614062 Warrior Lv100, 415652 Sage Lv90, 416078 Sage, 614294 Sage Lv100)",
+   "url": "https://game8.jp/ff14/279795 (and 614062, 415652, 416078, 614294)",
+   "type": "community",
+   "patch": "7.0",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200, wrong job",
+   "note": "Not used. No Game8 Dragoon Lv70 or Scholar Lv70/80/90 page was reached."
+  }
+ ],
+ "conditionVocabulary": [
+  "see work/job_rotations/SCHEMA.md for the base vocabulary",
+  "target.in_melee_range absent  (target farther than melee reach; new form)",
+  "self.hp.pct<op>N  (own HP percent; new form)",
+  "combo.branch.last:buff|pure  (which 5-hit chain the previously COMPLETED combo was: the Power Surge/DoT chain via the Disembowel-line action, or the Vorpal-line chain; new form)",
+  "combo.step.hit2  (the previous GCD was the first hit of a combo, i.e. the planner is choosing the second hit; new form)",
+  "status.target:<name> remaining<=Ns  (own DoT on the current target)",
+  "target.ttk<=Ns  (expected time to kill; new form)",
+  "ally.dead.count>=N, ally.has_debuff:<kind>, ally.hp.pct<op>N, ally.is_tank  (healer-only forms)",
+  "combo.last:<id>|<id>  (either action id was the previous combo action; new form)",
+  "positional.ok:rear|flank  (current facing satisfies the positional; new form)",
+  "incoming.knockback  (encounter script says a knockback/pull is coming; new form)",
+  "target.in_melee_range present|absent",
+  "enemies.near.target(5)==2  (exactly two enemies; the schema >=N form combined with <3)",
+  "combat.imminent  (pull countdown running / pre-pull window; new form)",
+  "party.member.hp.pct<op>N, tank.hp.pct<op>N, party.avg.hp.pct<op>N  (healer-only HP forms)",
+  "gauge:<name><op>N  also covers stack counters such as 乙太超流 stacks, 天龍眼 stacks, 龍眼 flag, fairy gauge"
+ ],
+ "brackets": [
+  {
+   "id": "SMN.b1",
+   "levelMin": 30,
+   "levelMax": 39,
+   "kitChange": "Job change at Lv30 (quest-gated). 火神召喚 (25805, replaces 紅寶石召喚, 500 potency Ifrit hit, 2 fire stacks), 土神召喚 (25806, Lv35, replaces 黃寶石召喚, 4 earth stacks), 中毀滅 (172, 270 potency).",
+   "newActions": [
+    {
+     "id": 172,
+     "name": "中毀滅",
+     "lv": 30
+    },
+    {
+     "id": 25805,
+     "name": "火神召喚",
+     "lv": 30
+    },
+    {
+     "id": 25806,
+     "name": "土神召喚",
+     "lv": 35
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "SMN.b1.st.1",
+     "when": "Spend attunement (any)",
+     "cond": [
+      "status.self:火屬性乙太 present"
+     ],
+     "do": [
+      {
+       "actionId": 25883,
+       "name": "寶石耀",
+       "en": "Gemshine"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": "Balance 31-50: upgraded summons add damage but do not change the core rotation."
+    },
+    {
+     "id": "SMN.b1.st.2",
+     "when": "Spend attunement (earth)",
+     "cond": [
+      "status.self:土屬性乙太 present"
+     ],
+     "do": [
+      {
+       "actionId": 25883,
+       "name": "寶石耀",
+       "en": "Gemshine"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SMN.b1.st.3",
+     "when": "Arcanum present: Ifrit then Titan (Lv35) then Emerald/Garuda line",
+     "cond": [
+      "status.self:黃寶石的奧秘 present"
+     ],
+     "do": [
+      {
+       "actionId": 25805,
+       "name": "火神召喚",
+       "en": "Summon Ifrit"
+      },
+      {
+       "actionId": 25806,
+       "name": "土神召喚",
+       "en": "Summon Titan"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": "Order between available primals is not stated by the Balance for these levels; Ifrit first because it is the only fire summon and has the shortest attunement (2 stacks)."
+    },
+    {
+     "id": "SMN.b1.st.4",
+     "when": "Emerald arcanum (Lv30-44 uses 綠寶石召喚 until Garuda at Lv45)",
+     "cond": [
+      "status.self:綠寶石的奧秘 present"
+     ],
+     "do": [
+      {
+       "actionId": 25804,
+       "name": "綠寶石召喚",
+       "en": "Summon Emerald"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SMN.b1.st.5",
+     "when": "Filler: Ruin II (270)",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 172,
+       "name": "中毀滅",
+       "en": "Ruin II"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Row 172 270 potency vs row 163 240, same cast and MP.",
+     "note": ""
+    }
+   ],
+   "aoe": {
+    "threshold": 3,
+    "thresholdArithmetic": "Outburst 100 x N vs Ruin II 270: N=2 -> 200, N=3 -> 300 (rows 16511/172). Balance 21-30 / 31-50: 1-2 targets Ruin II, 3+ Outburst.",
+    "rules": [
+     {
+      "id": "SMN.b1.aoe.1",
+      "when": "3+ enemies, attunement stacks left: Precious Brilliance",
+      "cond": [
+       "enemies.near.target(5)>=3",
+       "status.self:火屬性乙太 present"
+      ],
+      "do": [
+       {
+        "actionId": 25884,
+        "name": "寶石輝",
+        "en": "Precious Brilliance"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SMN_LV"
+      ],
+      "note": ""
+     },
+     {
+      "id": "SMN.b1.aoe.2",
+      "when": "3+ enemies filler",
+      "cond": [
+       "enemies.near.target(5)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 16511,
+        "name": "迸裂",
+        "en": "Outburst"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SMN_LV"
+      ],
+      "note": ""
+     }
+    ]
+   },
+   "opener": null,
+   "burst": [
+    {
+     "id": "SMN.b1.burst.1",
+     "when": "乙太蓄能 on cooldown, then primals",
+     "cond": [
+      "cooldown.ready:25800"
+     ],
+     "do": [
+      {
+       "actionId": 25800,
+       "name": "乙太蓄能",
+       "en": "Aethercharge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SMN.b1.burst.2",
+     "when": "吸取能量 on cooldown",
+     "cond": [
+      "cooldown.ready:16508"
+     ],
+     "do": [
+      {
+       "actionId": 16508,
+       "name": "吸取能量",
+       "en": "Energy Drain"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [
+    {
+     "id": "SMN.b1.resource.1",
+     "when": "Fester single target with stacks (AoE spender arrives Lv40)",
+     "cond": [
+      "gauge:乙太超流>=1"
+     ],
+     "do": [
+      {
+       "actionId": 181,
+       "name": "潰爛爆發",
+       "en": "Fester"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SMN.b1.resource.2",
+     "when": "Lucid Dreaming at low MP",
+     "cond": [
+      "mp.pct<=50",
+      "cooldown.ready:7562"
+     ],
+     "do": [
+      {
+       "actionId": 7562,
+       "name": "醒夢",
+       "en": "Lucid Dreaming"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "note": "Tunable."
+    }
+   ],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "SMN.b1.mv.1",
+     "when": "Moving: earth/wind Gemshine (instant), Fester, 即刻詠唱",
+     "cond": [
+      "moving",
+      "status.self:土屬性乙太 present"
+     ],
+     "do": [
+      {
+       "actionId": 25883,
+       "name": "寶石耀",
+       "en": "Gemshine"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "SMN.b1.def.1",
+     "when": "Raise with 即刻詠唱",
+     "cond": [
+      "party.dead>=1",
+      "cooldown.ready:7561"
+     ],
+     "do": [
+      {
+       "actionId": 173,
+       "name": "復生",
+       "en": "Resurrection"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "B_SCH_LV"
+     ],
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": "SMN.b2",
+   "levelMin": 40,
+   "levelMax": 49,
+   "kitChange": "痛苦火光 (3578, Lv40, 150 potency AoE oGCD, spends stacks), 沉穩詠唱 (7559, Lv44), 風神召喚 (25807, Lv45, replaces 綠寶石召喚). Trait 69 (Lv40): damage x1.3.",
+   "newActions": [
+    {
+     "id": 3578,
+     "name": "痛苦火光",
+     "lv": 40
+    },
+    {
+     "id": 25807,
+     "name": "風神召喚",
+     "lv": 45
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "SMN.b2.st.1",
+     "when": "Spend attunement",
+     "cond": [
+      "status.self:風屬性乙太 present"
+     ],
+     "do": [
+      {
+       "actionId": 25883,
+       "name": "寶石耀",
+       "en": "Gemshine"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SMN.b2.st.2",
+     "when": "Arcanum present: Titan, Garuda (Lv45), Ifrit",
+     "cond": [
+      "status.self:綠寶石的奧秘 present"
+     ],
+     "do": [
+      {
+       "actionId": 25806,
+       "name": "土神召喚",
+       "en": "Summon Titan"
+      },
+      {
+       "actionId": 25807,
+       "name": "風神召喚",
+       "en": "Summon Garuda"
+      },
+      {
+       "actionId": 25805,
+       "name": "火神召喚",
+       "en": "Summon Ifrit"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": "Order unspecified at these levels; Titan and Garuda are the instant-cast attunements (Balance 21-30), Ifrit is the hard-cast one."
+    },
+    {
+     "id": "SMN.b2.st.3",
+     "when": "Filler Ruin II",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 172,
+       "name": "中毀滅",
+       "en": "Ruin II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": {
+    "threshold": 3,
+    "thresholdArithmetic": "Painflare (3578) 150 x N vs Fester (181) 340: N=2 -> 300 < 340, N=3 -> 450 > 340. Outburst vs Ruin II as before. Balance 31-50: Fester single target, Painflare AoE.",
+    "rules": [
+     {
+      "id": "SMN.b2.aoe.1",
+      "when": "3+ enemies: Painflare as the stack spender",
+      "cond": [
+       "enemies.near.target(5)>=3",
+       "gauge:乙太超流>=1"
+      ],
+      "do": [
+       {
+        "actionId": 3578,
+        "name": "痛苦火光",
+        "en": "Painflare"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SMN_LV"
+      ],
+      "note": ""
+     },
+     {
+      "id": "SMN.b2.aoe.2",
+      "when": "3+ enemies with stacks of attunement",
+      "cond": [
+       "enemies.near.target(5)>=3",
+       "status.self:風屬性乙太 present"
+      ],
+      "do": [
+       {
+        "actionId": 25884,
+        "name": "寶石輝",
+        "en": "Precious Brilliance"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SMN_LV"
+      ],
+      "note": ""
+     },
+     {
+      "id": "SMN.b2.aoe.3",
+      "when": "3+ enemies",
+      "cond": [
+       "enemies.near.target(5)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 16511,
+        "name": "迸裂",
+        "en": "Outburst"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SMN_LV"
+      ],
+      "note": ""
+     }
+    ]
+   },
+   "opener": null,
+   "burst": [
+    {
+     "id": "SMN.b2.burst.1",
+     "when": "乙太蓄能 / 吸取能量 on cooldown",
+     "cond": [
+      "cooldown.ready:25800"
+     ],
+     "do": [
+      {
+       "actionId": 25800,
+       "name": "乙太蓄能",
+       "en": "Aethercharge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [
+    {
+     "id": "SMN.b2.resource.1",
+     "when": "Fester (single target) with stacks",
+     "cond": [
+      "gauge:乙太超流>=1",
+      "enemies.near.target(5)<3"
+     ],
+     "do": [
+      {
+       "actionId": 181,
+       "name": "潰爛爆發",
+       "en": "Fester"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "SMN.b2.mv.1",
+     "when": "Moving: Titan/Garuda attunement or Fester",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 25883,
+       "name": "寶石耀",
+       "en": "Gemshine"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "SMN.b2.def.1",
+     "when": "沉穩詠唱 for knockback or interrupt mechanic",
+     "cond": [
+      "incoming.knockback",
+      "level>=44"
+     ],
+     "do": [
+      {
+       "actionId": 7559,
+       "name": "沉穩詠唱",
+       "en": "Surecast"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "note": "Role action, 6s."
+    }
+   ]
+  },
+  {
+   "id": "SMN.b3",
+   "levelMin": 50,
+   "levelMax": 57,
+   "kitChange": "Trait 471 (Lv50): primal strikes upgrade (燃燒強擊 -> 地獄火焰, a 600 potency 5m cone per row 25805 text; 碎岩 -> 大地之怒; 大氣斬 -> 大氣爆發). 能量抽取 (16510, Lv52): AoE Energy Drain (100 potency, shares cd with 吸取能量). 大毀滅 (3579, Lv54, replaces 中毀滅). Trait 473.",
+   "newActions": [
+    {
+     "id": 16510,
+     "name": "能量抽取",
+     "lv": 52
+    },
+    {
+     "id": 3579,
+     "name": "大毀滅",
+     "lv": 54
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "SMN.b3.st.1",
+     "when": "Filler: Ruin III",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 3579,
+       "name": "大毀滅",
+       "en": "Ruin III"
+      },
+      {
+       "actionId": 172,
+       "name": "中毀滅",
+       "en": "Ruin II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": "Balance 51-60: Ruin III on 1-2 targets. Ruin III potency is blank at this level (trait 479 sets 310 only at Lv84)."
+    },
+    {
+     "id": "SMN.b3.st.2",
+     "when": "Spend attunement (any)",
+     "cond": [
+      "status.self:風屬性乙太 present"
+     ],
+     "do": [
+      {
+       "actionId": 25883,
+       "name": "寶石耀",
+       "en": "Gemshine"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SMN.b3.st.3",
+     "when": "Arcanum: Titan, Garuda, Ifrit",
+     "cond": [
+      "status.self:綠寶石的奧秘 present"
+     ],
+     "do": [
+      {
+       "actionId": 25806,
+       "name": "土神召喚",
+       "en": "Summon Titan"
+      },
+      {
+       "actionId": 25807,
+       "name": "風神召喚",
+       "en": "Summon Garuda"
+      },
+      {
+       "actionId": 25805,
+       "name": "火神召喚",
+       "en": "Summon Ifrit"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": {
+    "threshold": 3,
+    "thresholdArithmetic": "Energy Siphon 100 vs Energy Drain 200: N=3 -> 300 > 200. Painflare 150 x 3 = 450 > Fester 340. Outburst 100 x N vs Ruin III (blank at this level). Balance 51-60: Ruin III on 1-2 targets, Outburst on 3+; Energy Siphon best on 3+ targets.",
+    "rules": [
+     {
+      "id": "SMN.b3.aoe.1",
+      "when": "3+ enemies: Energy Siphon replaces Energy Drain",
+      "cond": [
+       "enemies.near.target(5)>=3",
+       "cooldown.ready:16510"
+      ],
+      "do": [
+       {
+        "actionId": 16510,
+        "name": "能量抽取",
+        "en": "Energy Siphon"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SMN_LV"
+      ],
+      "note": ""
+     },
+     {
+      "id": "SMN.b3.aoe.2",
+      "when": "3+ enemies: Painflare",
+      "cond": [
+       "enemies.near.target(5)>=3",
+       "gauge:乙太超流>=1"
+      ],
+      "do": [
+       {
+        "actionId": 3578,
+        "name": "痛苦火光",
+        "en": "Painflare"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SMN_LV"
+      ],
+      "note": ""
+     },
+     {
+      "id": "SMN.b3.aoe.3",
+      "when": "3+ enemies: Precious Brilliance while attunement stacks",
+      "cond": [
+       "enemies.near.target(5)>=3",
+       "status.self:風屬性乙太 present"
+      ],
+      "do": [
+       {
+        "actionId": 25884,
+        "name": "寶石輝",
+        "en": "Precious Brilliance"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SMN_LV"
+      ],
+      "note": ""
+     },
+     {
+      "id": "SMN.b3.aoe.4",
+      "when": "3+ enemies: Outburst",
+      "cond": [
+       "enemies.near.target(5)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 16511,
+        "name": "迸裂",
+        "en": "Outburst"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SMN_LV"
+      ],
+      "note": ""
+     }
+    ]
+   },
+   "opener": null,
+   "burst": [
+    {
+     "id": "SMN.b3.burst.1",
+     "when": "吸取能量 on cooldown (1-2 targets)",
+     "cond": [
+      "enemies.near.target(5)<3",
+      "cooldown.ready:16508"
+     ],
+     "do": [
+      {
+       "actionId": 16508,
+       "name": "吸取能量",
+       "en": "Energy Drain"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SMN.b3.burst.2",
+     "when": "乙太蓄能 on cooldown; primals in order",
+     "cond": [
+      "cooldown.ready:25800"
+     ],
+     "do": [
+      {
+       "actionId": 25800,
+       "name": "乙太蓄能",
+       "en": "Aethercharge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [
+    {
+     "id": "SMN.b3.resource.1",
+     "when": "Fester single target",
+     "cond": [
+      "gauge:乙太超流>=1"
+     ],
+     "do": [
+      {
+       "actionId": 181,
+       "name": "潰爛爆發",
+       "en": "Fester"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "SMN.b3.mv.1",
+     "when": "Moving: instant attunement Gemshine, Fester, 即刻詠唱",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 25883,
+       "name": "寶石耀",
+       "en": "Gemshine"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "defensiveUtility": []
+  },
+  {
+   "id": "SMN.b4",
+   "levelMin": 58,
+   "levelMax": 65,
+   "kitChange": "乙太蓄能 becomes 龍神附體 (3581, Lv58, 60s own cooldown, 15s: 大毀滅 -> 星極脈衝, 迸裂 -> 星極火光, grants all three arcana). 星極超流 (25822, Lv60): becomes Deathflare after the trance. 超毀滅 (7426, Lv62): Ruin IV from Energy Drain/Siphon (60s, AoE with 60% falloff).",
+   "newActions": [
+    {
+     "id": 3581,
+     "name": "龍神附體",
+     "lv": 58
+    },
+    {
+     "id": 25822,
+     "name": "星極超流",
+     "lv": 60
+    },
+    {
+     "id": 7426,
+     "name": "超毀滅",
+     "lv": 62
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "SMN.b4.st.1",
+     "when": "While 龍神附體 is active: spam 星極脈衝 (the transformed Ruin III)",
+     "cond": [
+      "status.self:龍神附體 present"
+     ],
+     "do": [
+      {
+       "actionId": 3579,
+       "name": "大毀滅",
+       "en": "Ruin III"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV",
+      "G_SMN"
+     ],
+     "note": "Balance 51-60: Astral Impulse for 1-2 targets, Astral Flare for 3+. Global: 500 potency at Lv100, Lv94 trait 664 raises 星極脈衝 to 500 in TC."
+    },
+    {
+     "id": "SMN.b4.st.2",
+     "when": "Ruin IV (Lv62) when 超毀滅預備 is up and no trance/primal is running",
+     "cond": [
+      "level>=62",
+      "status.self:超毀滅預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 7426,
+       "name": "超毀滅",
+       "en": "Ruin IV"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV",
+      "J_SMN70"
+     ],
+     "note": "Balance 61-70: Further Ruin = Ruin IV proc lasting 60s after each Energy Drain/Siphon. Game8 Lv70 (its 'Ruin II'): freely castable during the primal phase, does not stack, use before the next Energy Drain or lose a cast."
+    },
+    {
+     "id": "SMN.b4.st.3",
+     "when": "Spend attunement (any)",
+     "cond": [
+      "status.self:風屬性乙太 present"
+     ],
+     "do": [
+      {
+       "actionId": 25883,
+       "name": "寶石耀",
+       "en": "Gemshine"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SMN.b4.st.4",
+     "when": "Arcanum: Titan, Garuda, Ifrit",
+     "cond": [
+      "status.self:綠寶石的奧秘 present"
+     ],
+     "do": [
+      {
+       "actionId": 25806,
+       "name": "土神召喚",
+       "en": "Summon Titan"
+      },
+      {
+       "actionId": 25807,
+       "name": "風神召喚",
+       "en": "Summon Garuda"
+      },
+      {
+       "actionId": 25805,
+       "name": "火神召喚",
+       "en": "Summon Ifrit"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SMN.b4.st.5",
+     "when": "Filler Ruin III",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 3579,
+       "name": "大毀滅",
+       "en": "Ruin III"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": {
+    "threshold": 3,
+    "thresholdArithmetic": "Balance 51-60: Ruin III on 1-2 targets, Outburst on 3+; Astral Flare during trance on 3+. 超毀滅 is an AoE (60% falloff on others). Painflare 150 x 3 > Fester 340.",
+    "rules": [
+     {
+      "id": "SMN.b4.aoe.1",
+      "when": "3+ enemies during trance: 星極火光 (迸裂 button)",
+      "cond": [
+       "status.self:龍神附體 present",
+       "enemies.near.target(5)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 16511,
+        "name": "迸裂",
+        "en": "Outburst"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SMN_LV"
+      ],
+      "note": ""
+     },
+     {
+      "id": "SMN.b4.aoe.2",
+      "when": "3+ enemies: Energy Siphon / Painflare / Precious Brilliance / Outburst",
+      "cond": [
+       "enemies.near.target(5)>=3",
+       "cooldown.ready:16510"
+      ],
+      "do": [
+       {
+        "actionId": 16510,
+        "name": "能量抽取",
+        "en": "Energy Siphon"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SMN_LV"
+      ],
+      "note": ""
+     },
+     {
+      "id": "SMN.b4.aoe.3",
+      "when": "3+ enemies: Painflare",
+      "cond": [
+       "enemies.near.target(5)>=3",
+       "gauge:乙太超流>=1"
+      ],
+      "do": [
+       {
+        "actionId": 3578,
+        "name": "痛苦火光",
+        "en": "Painflare"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SMN_LV"
+      ],
+      "note": ""
+     },
+     {
+      "id": "SMN.b4.aoe.4",
+      "when": "3+ enemies: Outburst",
+      "cond": [
+       "enemies.near.target(5)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 16511,
+        "name": "迸裂",
+        "en": "Outburst"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SMN_LV"
+      ],
+      "note": ""
+     }
+    ]
+   },
+   "opener": null,
+   "burst": [
+    {
+     "id": "SMN.b4.burst.1",
+     "when": "龍神附體 on cooldown in combat (starts the burst window)",
+     "cond": [
+      "level>=58",
+      "cooldown.ready:3581",
+      "status.self:卡邦庫爾 present"
+     ],
+     "do": [
+      {
+       "actionId": 3581,
+       "name": "龍神附體",
+       "en": "Dreadwyrm Trance"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV",
+      "T_SMN"
+     ],
+     "note": "Balance 51-60: Trance on cooldown. TC row 3581: 15s, requires combat and Carbuncle."
+    },
+    {
+     "id": "SMN.b4.burst.2",
+     "when": "星極超流 once, inside the trance (becomes Deathflare)",
+     "cond": [
+      "level>=60",
+      "status.self:龍神附體 present",
+      "cooldown.ready:25822"
+     ],
+     "do": [
+      {
+       "actionId": 25822,
+       "name": "星極超流",
+       "en": "Astral Flow"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV",
+      "J_SMN70"
+     ],
+     "note": "Balance 51-60: Deathflare is the first Astral Flow ability. Game8 Lv70: Death Flare late in the window after Fester. Row 25822 is the base button; the Deathflare name is in the sheet's conditional text only."
+    },
+    {
+     "id": "SMN.b4.burst.3",
+     "when": "吸取能量 on cooldown",
+     "cond": [
+      "cooldown.ready:16508"
+     ],
+     "do": [
+      {
+       "actionId": 16508,
+       "name": "吸取能量",
+       "en": "Energy Drain"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [
+    {
+     "id": "SMN.b4.resource.1",
+     "when": "Fester inside the trance window (hold stacks for it)",
+     "cond": [
+      "status.self:龍神附體 present",
+      "gauge:乙太超流>=1"
+     ],
+     "do": [
+      {
+       "actionId": 181,
+       "name": "潰爛爆發",
+       "en": "Fester"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "J_SMN70"
+     ],
+     "note": "Game8 Lv70 Bahamut window uses Energy Drain then two Fester inside the window; overflow rule: do not let stacks cap."
+    }
+   ],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "SMN.b4.mv.1",
+     "when": "Moving: Ruin IV (instant), Fester, attunement Gemshine (earth/wind)",
+     "cond": [
+      "moving",
+      "status.self:超毀滅預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 7426,
+       "name": "超毀滅",
+       "en": "Ruin IV"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": "Ruin IV is instant (cast 0.0, row 7426)."
+    }
+   ],
+   "defensiveUtility": []
+  },
+  {
+   "id": "SMN.b5",
+   "levelMin": 66,
+   "levelMax": 69,
+   "kitChange": "灼熱之光 (25801, Lv66, 120s): +5% damage for self and party for 20s (TC sheet; the Balance leveling page still says 3%).",
+   "newActions": [
+    {
+     "id": 25801,
+     "name": "灼熱之光",
+     "lv": 66
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "SMN.b5.st.1",
+     "when": "In trance: 星極脈衝",
+     "cond": [
+      "status.self:龍神附體 present"
+     ],
+     "do": [
+      {
+       "actionId": 3579,
+       "name": "大毀滅",
+       "en": "Ruin III"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SMN.b5.st.2",
+     "when": "Ruin IV when ready (not during trance)",
+     "cond": [
+      "status.self:超毀滅預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 7426,
+       "name": "超毀滅",
+       "en": "Ruin IV"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV",
+      "J_SMN70"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SMN.b5.st.3",
+     "when": "Spend attunement",
+     "cond": [
+      "status.self:風屬性乙太 present"
+     ],
+     "do": [
+      {
+       "actionId": 25883,
+       "name": "寶石耀",
+       "en": "Gemshine"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SMN.b5.st.4",
+     "when": "Arcanum: Titan, Garuda, Ifrit; filler Ruin III",
+     "cond": [
+      "status.self:綠寶石的奧秘 present"
+     ],
+     "do": [
+      {
+       "actionId": 25806,
+       "name": "土神召喚",
+       "en": "Summon Titan"
+      },
+      {
+       "actionId": 25807,
+       "name": "風神召喚",
+       "en": "Summon Garuda"
+      },
+      {
+       "actionId": 25805,
+       "name": "火神召喚",
+       "en": "Summon Ifrit"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SMN.b5.st.5",
+     "when": "Filler",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 3579,
+       "name": "大毀滅",
+       "en": "Ruin III"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": {
+    "threshold": 3,
+    "thresholdArithmetic": "As SMN.b4.",
+    "rules": [
+     {
+      "id": "SMN.b5.aoe.1",
+      "when": "3+ enemies: Outburst / Painflare / Energy Siphon",
+      "cond": [
+       "enemies.near.target(5)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 16511,
+        "name": "迸裂",
+        "en": "Outburst"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SMN_LV"
+      ],
+      "note": ""
+     }
+    ]
+   },
+   "opener": null,
+   "burst": [
+    {
+     "id": "SMN.b5.burst.1",
+     "when": "灼熱之光 on its cooldown, aligned with other party raid buffs, first oGCD of the trance window",
+     "cond": [
+      "level>=66",
+      "cooldown.ready:25801",
+      "burst.window"
+     ],
+     "do": [
+      {
+       "actionId": 25801,
+       "name": "灼熱之光",
+       "en": "Searing Light"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_BASIC",
+      "J_SMN70"
+     ],
+     "note": "Balance basic (Lv100): use on cooldown aligned with raid buffs; party alignment takes priority over your own burst timing. Game8 Lv70 puts it second GCD of the Bahamut window."
+    },
+    {
+     "id": "SMN.b5.burst.2",
+     "when": "龍神附體 on cooldown",
+     "cond": [
+      "cooldown.ready:3581"
+     ],
+     "do": [
+      {
+       "actionId": 3581,
+       "name": "龍神附體",
+       "en": "Dreadwyrm Trance"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SMN.b5.burst.3",
+     "when": "星極超流 in trance",
+     "cond": [
+      "status.self:龍神附體 present",
+      "cooldown.ready:25822"
+     ],
+     "do": [
+      {
+       "actionId": 25822,
+       "name": "星極超流",
+       "en": "Astral Flow"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SMN.b5.burst.4",
+     "when": "吸取能量 on cooldown",
+     "cond": [
+      "cooldown.ready:16508"
+     ],
+     "do": [
+      {
+       "actionId": 16508,
+       "name": "吸取能量",
+       "en": "Energy Drain"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [
+    {
+     "id": "SMN.b5.resource.1",
+     "when": "Fester / 吸取能量",
+     "cond": [
+      "gauge:乙太超流>=1"
+     ],
+     "do": [
+      {
+       "actionId": 181,
+       "name": "潰爛爆發",
+       "en": "Fester"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "upkeep": [],
+   "movement": [],
+   "defensiveUtility": []
+  },
+  {
+   "id": "SMN.b6",
+   "levelMin": 70,
+   "levelMax": 73,
+   "kitChange": "龍神附體 becomes 龍神召喚 (7427, Lv70): 15s, summons the demi-primal (Bahamut), enables 龍神迸發 (7429, Enkindle, 1300 potency, 20s). Lv72: 寶石耀 becomes Ruby/Topaz/Emerald Rite.",
+   "newActions": [
+    {
+     "id": 7427,
+     "name": "龍神召喚",
+     "lv": 70
+    },
+    {
+     "id": 7429,
+     "name": "龍神迸發",
+     "lv": 70
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "SMN.b6.st.1",
+     "when": "In window: 星極脈衝",
+     "cond": [
+      "status.self:龍神附體 present"
+     ],
+     "do": [
+      {
+       "actionId": 3579,
+       "name": "大毀滅",
+       "en": "Ruin III"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "J_SMN70",
+      "B_SMN_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SMN.b6.st.2",
+     "when": "After the window: Titan, Ifrit, Garuda in turn, spending every attunement stack",
+     "cond": [
+      "status.self:綠寶石的奧秘 present"
+     ],
+     "do": [
+      {
+       "actionId": 25806,
+       "name": "土神召喚",
+       "en": "Summon Titan"
+      },
+      {
+       "actionId": 25805,
+       "name": "火神召喚",
+       "en": "Summon Ifrit"
+      },
+      {
+       "actionId": 25807,
+       "name": "風神召喚",
+       "en": "Summon Garuda"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "J_SMN70"
+     ],
+     "note": "Game8 Lv70: Ifrit 2 gem skills, Titan 4, Garuda mostly Ruin III spam (Emerald Ruin weak at 70); the Balance says to use each Gemshine. Disagreement recorded."
+    },
+    {
+     "id": "SMN.b6.st.3",
+     "when": "Ruin IV between windows (not during demi)",
+     "cond": [
+      "status.self:超毀滅預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 7426,
+       "name": "超毀滅",
+       "en": "Ruin IV"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "J_SMN70",
+      "B_SMN_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SMN.b6.st.4",
+     "when": "Filler Ruin III",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 3579,
+       "name": "大毀滅",
+       "en": "Ruin III"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "J_SMN70"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": {
+    "threshold": 3,
+    "thresholdArithmetic": "Balance 61-70 / Game8 Lv70: with 3+ enemies swap Ruin III->Outburst, Fester->Painflare, Energy Drain->Energy Siphon, Gemshine->Precious Brilliance, Astral Impulse->Astral Flare; with 2 or fewer single target does more.",
+    "rules": [
+     {
+      "id": "SMN.b6.aoe.1",
+      "when": "3+ enemies",
+      "cond": [
+       "enemies.near.target(5)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 16511,
+        "name": "迸裂",
+        "en": "Outburst"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "J_SMN70"
+      ],
+      "note": ""
+     }
+    ]
+   },
+   "opener": [
+    {
+     "id": "SMN.b6.open.1",
+     "when": "Opener: Ruin III cast so it lands at pull, then Summon Bahamut, Astral Impulse, Searing Light, Energy Drain, Enkindle, Fester x2, Deathflare",
+     "cond": [
+      "time.since.combat.start<=15s"
+     ],
+     "do": [
+      {
+       "actionId": 3579,
+       "name": "大毀滅",
+       "en": "Ruin III"
+      },
+      {
+       "actionId": 7427,
+       "name": "龍神召喚",
+       "en": "Summon Bahamut"
+      },
+      {
+       "actionId": 25801,
+       "name": "灼熱之光",
+       "en": "Searing Light"
+      },
+      {
+       "actionId": 16508,
+       "name": "吸取能量",
+       "en": "Energy Drain"
+      },
+      {
+       "actionId": 7429,
+       "name": "龍神迸發",
+       "en": "Enkindle Bahamut"
+      },
+      {
+       "actionId": 181,
+       "name": "潰爛爆發",
+       "en": "Fester"
+      },
+      {
+       "actionId": 25822,
+       "name": "星極超流",
+       "en": "Astral Flow"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "J_SMN70"
+     ],
+     "note": "Game8 Lv70 (7.0): Bahamut phase is Ruin III, Summon Bahamut, (potion), Astral Impulse, Searing Light, Astral Impulse, Energy Drain, Enkindle Bahamut, Astral Impulse, Fester, Death Flare, Astral Impulse x4. Summon Carbuncle first."
+    }
+   ],
+   "burst": [
+    {
+     "id": "SMN.b6.burst.1",
+     "when": "龍神召喚 on cooldown in combat (the 60s cycle)",
+     "cond": [
+      "level>=70",
+      "cooldown.ready:7427"
+     ],
+     "do": [
+      {
+       "actionId": 7427,
+       "name": "龍神召喚",
+       "en": "Summon Bahamut"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV",
+      "J_SMN70"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SMN.b6.burst.2",
+     "when": "龍神迸發 (Enkindle Bahamut) as soon as the demi-primal is out",
+     "cond": [
+      "status.self:龍神附體 present",
+      "cooldown.ready:7429"
+     ],
+     "do": [
+      {
+       "actionId": 7429,
+       "name": "龍神迸發",
+       "en": "Enkindle Bahamut"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV",
+      "J_SMN70"
+     ],
+     "note": "Balance 61-70: use Enkindle Bahamut when the demi-primal spawns. 1300 potency AoE with 50% falloff on others."
+    },
+    {
+     "id": "SMN.b6.burst.3",
+     "when": "灼熱之光 early in the window",
+     "cond": [
+      "cooldown.ready:25801"
+     ],
+     "do": [
+      {
+       "actionId": 25801,
+       "name": "灼熱之光",
+       "en": "Searing Light"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "J_SMN70"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SMN.b6.burst.4",
+     "when": "吸取能量 on cooldown",
+     "cond": [
+      "cooldown.ready:16508"
+     ],
+     "do": [
+      {
+       "actionId": 16508,
+       "name": "吸取能量",
+       "en": "Energy Drain"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "J_SMN70"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [
+    {
+     "id": "SMN.b6.resource.1",
+     "when": "Hold Aetherflow for the demi window: Fester x2 after Enkindle, then Deathflare",
+     "cond": [
+      "status.self:龍神附體 present",
+      "gauge:乙太超流>=1"
+     ],
+     "do": [
+      {
+       "actionId": 181,
+       "name": "潰爛爆發",
+       "en": "Fester"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "J_SMN70"
+     ],
+     "note": ""
+    }
+   ],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "SMN.b6.mv.1",
+     "when": "Moving: Ruin IV, Fester, instant attunement Gemshine, 即刻詠唱",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 7426,
+       "name": "超毀滅",
+       "en": "Ruin IV"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_BASIC"
+     ],
+     "note": "Basic guide: Titan has no hardcasts and is best for movement phases; Ruin IV is a movement tool."
+    }
+   ],
+   "defensiveUtility": []
+  },
+  {
+   "id": "SMN.b7",
+   "levelMin": 74,
+   "levelMax": 79,
+   "kitChange": "迸裂 -> 三重災禍 (25826, Lv74, 120 potency AoE). Lv72 Rite spells already active (寶石耀 replaced by Ruby/Topaz/Emerald Rite).",
+   "newActions": [
+    {
+     "id": 25826,
+     "name": "三重災禍",
+     "lv": 74
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "SMN.b7.st.1",
+     "when": "In window: 星極脈衝",
+     "cond": [
+      "status.self:龍神附體 present"
+     ],
+     "do": [
+      {
+       "actionId": 3579,
+       "name": "大毀滅",
+       "en": "Ruin III"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "J_SMN70"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SMN.b7.st.2",
+     "when": "Spend attunement via Rite spells",
+     "cond": [
+      "status.self:風屬性乙太 present"
+     ],
+     "do": [
+      {
+       "actionId": 25883,
+       "name": "寶石耀",
+       "en": "Gemshine"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": "Balance 71-80: Ruin III or Rite on 1-2 targets."
+    },
+    {
+     "id": "SMN.b7.st.3",
+     "when": "Primals in turn",
+     "cond": [
+      "status.self:綠寶石的奧秘 present"
+     ],
+     "do": [
+      {
+       "actionId": 25806,
+       "name": "土神召喚",
+       "en": "Summon Titan"
+      },
+      {
+       "actionId": 25805,
+       "name": "火神召喚",
+       "en": "Summon Ifrit"
+      },
+      {
+       "actionId": 25807,
+       "name": "風神召喚",
+       "en": "Summon Garuda"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "J_SMN70"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SMN.b7.st.4",
+     "when": "Ruin IV",
+     "cond": [
+      "status.self:超毀滅預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 7426,
+       "name": "超毀滅",
+       "en": "Ruin IV"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SMN.b7.st.5",
+     "when": "Filler Ruin III",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 3579,
+       "name": "大毀滅",
+       "en": "Ruin III"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": {
+    "threshold": 3,
+    "thresholdArithmetic": "Tri-disaster 120 per target (row 25826) vs Ruin III (blank until trait 479 at Lv84: 310). Balance 71-80: Ruin III or Rite on 1-2 targets, Tri-disaster on 3+.",
+    "rules": [
+     {
+      "id": "SMN.b7.aoe.1",
+      "when": "3+ enemies: Tri-disaster",
+      "cond": [
+       "enemies.near.target(5)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 25826,
+        "name": "三重災禍",
+        "en": "Tri-disaster"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SMN_LV"
+      ],
+      "note": ""
+     },
+     {
+      "id": "SMN.b7.aoe.2",
+      "when": "3+ enemies: Painflare / Energy Siphon / Precious Brilliance",
+      "cond": [
+       "enemies.near.target(5)>=3",
+       "gauge:乙太超流>=1"
+      ],
+      "do": [
+       {
+        "actionId": 3578,
+        "name": "痛苦火光",
+        "en": "Painflare"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SMN_LV"
+      ],
+      "note": ""
+     }
+    ]
+   },
+   "opener": null,
+   "burst": [
+    {
+     "id": "SMN.b7.burst.1",
+     "when": "龍神召喚 / 龍神迸發 / 灼熱之光 on cooldown",
+     "cond": [
+      "cooldown.ready:7427"
+     ],
+     "do": [
+      {
+       "actionId": 7427,
+       "name": "龍神召喚",
+       "en": "Summon Bahamut"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV",
+      "J_SMN70"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SMN.b7.burst.2",
+     "when": "吸取能量",
+     "cond": [
+      "cooldown.ready:16508"
+     ],
+     "do": [
+      {
+       "actionId": 16508,
+       "name": "吸取能量",
+       "en": "Energy Drain"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "J_SMN70"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [
+    {
+     "id": "SMN.b7.resource.1",
+     "when": "Fester (hold for demi window)",
+     "cond": [
+      "gauge:乙太超流>=1"
+     ],
+     "do": [
+      {
+       "actionId": 181,
+       "name": "潰爛爆發",
+       "en": "Fester"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "J_SMN70"
+     ],
+     "note": ""
+    }
+   ],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "SMN.b7.mv.1",
+     "when": "Moving: Ruin IV, instant Rite, Fester",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 7426,
+       "name": "超毀滅",
+       "en": "Ruin IV"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_BASIC"
+     ],
+     "note": ""
+    }
+   ],
+   "defensiveUtility": []
+  },
+  {
+   "id": "SMN.b8",
+   "levelMin": 80,
+   "levelMax": 85,
+   "kitChange": "Lv80: 龍神召喚 becomes 鳳凰召喚 after a Bahamut window (Phoenix: 星極脈衝 -> Fountain of Fire, Rekindle heal; shares the button and cooldown, alternate Bahamut/Phoenix). Lv82: 寶石輝 -> Ruby/Topaz/Emerald Catastrophe. Lv84 trait 479: 大毀滅 310, 紅寶石之儀 510, 黃寶石之儀 330, 綠寶石之儀 230.",
+   "newActions": [],
+   "singleTarget": [
+    {
+     "id": "SMN.b8.st.1",
+     "when": "In window: 星極脈衝 / Fountain of Fire",
+     "cond": [
+      "status.self:龍神附體 present"
+     ],
+     "do": [
+      {
+       "actionId": 3579,
+       "name": "大毀滅",
+       "en": "Ruin III"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SMN.b8.st.2",
+     "when": "Ruby Rite (510) > Topaz Rite (330) vs Ruin III (310) vs Emerald Rite (230): spend Ruby and Topaz stacks first; Emerald stacks only for movement/free MP",
+     "cond": [
+      "status.self:火屬性乙太 present"
+     ],
+     "do": [
+      {
+       "actionId": 25883,
+       "name": "寶石耀",
+       "en": "Gemshine"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1",
+      "B_SMN_LV"
+     ],
+     "arithmetic": "Rows 479 trait (Lv84): 紅寶石之儀 510, 黃寶石之儀 330, 大毀滅 310, 綠寶石之儀 230. Per GCD: Ruby 510 > Topaz 330 > Ruin III 310 > Emerald 230. Balance 71-80 says Rite or Ruin III on 1-2 targets. Rites cost no MP (inferred from mp0 on rows 25883/25884) while Ruin III costs 3.",
+     "note": "Source conflict: Balance leveling says use every Gemshine; Game8 Lv70 says Ruin III is better than Emerald Ruin at 70. Not resolved; Emerald stacks are the lowest-priority spend."
+    },
+    {
+     "id": "SMN.b8.st.3",
+     "when": "Primals Titan, Ifrit, Garuda in turn",
+     "cond": [
+      "status.self:綠寶石的奧秘 present"
+     ],
+     "do": [
+      {
+       "actionId": 25806,
+       "name": "土神召喚",
+       "en": "Summon Titan"
+      },
+      {
+       "actionId": 25805,
+       "name": "火神召喚",
+       "en": "Summon Ifrit"
+      },
+      {
+       "actionId": 25807,
+       "name": "風神召喚",
+       "en": "Summon Garuda"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_BASIC"
+     ],
+     "note": "Basic guide: opener Titan first; later windows reorder by encounter; Garuda or Ifrit after Titan in potion windows."
+    },
+    {
+     "id": "SMN.b8.st.4",
+     "when": "Ruin IV (between demi phases)",
+     "cond": [
+      "status.self:超毀滅預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 7426,
+       "name": "超毀滅",
+       "en": "Ruin IV"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_BASIC"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SMN.b8.st.5",
+     "when": "Filler Ruin III",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 3579,
+       "name": "大毀滅",
+       "en": "Ruin III"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": {
+    "threshold": 3,
+    "thresholdArithmetic": "Balance 71-80/81-90 and basic guide: 3+ targets. Catastrophe replaces Tri-disaster-style AoE; Tri-disaster 120 per target.",
+    "rules": [
+     {
+      "id": "SMN.b8.aoe.1",
+      "when": "3+ enemies: Tri-disaster / Catastrophe / Astral Flare / Painflare / Energy Siphon",
+      "cond": [
+       "enemies.near.target(5)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 25826,
+        "name": "三重災禍",
+        "en": "Tri-disaster"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SMN_LV",
+       "B_SMN_BASIC"
+      ],
+      "note": ""
+     }
+    ]
+   },
+   "opener": null,
+   "burst": [
+    {
+     "id": "SMN.b8.burst.1",
+     "when": "龍神召喚 / 鳳凰召喚 on the 60s cycle; Phoenix on odd minutes",
+     "cond": [
+      "level>=80",
+      "cooldown.ready:7427"
+     ],
+     "do": [
+      {
+       "actionId": 7427,
+       "name": "龍神召喚",
+       "en": "Summon Bahamut"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_BASIC",
+      "B_SMN_LV"
+     ],
+     "note": "Balance basic: Phoenix usually on odd minutes (page is Lv100; the Lv80 sheet row 7427 shows the Bahamut/Phoenix alternation via trait 502). Row for 鳳凰召喚 not in the export; cite the base button."
+    },
+    {
+     "id": "SMN.b8.burst.2",
+     "when": "Enkindle (龍神迸發) when the demi appears",
+     "cond": [
+      "cooldown.ready:7429"
+     ],
+     "do": [
+      {
+       "actionId": 7429,
+       "name": "龍神迸發",
+       "en": "Enkindle Bahamut"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SMN.b8.burst.3",
+     "when": "灼熱之光 aligned with party buffs",
+     "cond": [
+      "cooldown.ready:25801",
+      "burst.window"
+     ],
+     "do": [
+      {
+       "actionId": 25801,
+       "name": "灼熱之光",
+       "en": "Searing Light"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_BASIC"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SMN.b8.burst.4",
+     "when": "吸取能量",
+     "cond": [
+      "cooldown.ready:16508"
+     ],
+     "do": [
+      {
+       "actionId": 16508,
+       "name": "吸取能量",
+       "en": "Energy Drain"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_BASIC"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [
+    {
+     "id": "SMN.b8.resource.1",
+     "when": "Spend stacks in the demi window (Fester x2 per drain)",
+     "cond": [
+      "gauge:乙太超流>=1",
+      "status.self:龍神附體 present"
+     ],
+     "do": [
+      {
+       "actionId": 181,
+       "name": "潰爛爆發",
+       "en": "Fester"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_BASIC"
+     ],
+     "note": ""
+    }
+   ],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "SMN.b8.mv.1",
+     "when": "Moving: Titan (no hardcasts), Ruin IV, Swiftcast",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 7426,
+       "name": "超毀滅",
+       "en": "Ruin IV"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_BASIC"
+     ],
+     "note": ""
+    }
+   ],
+   "defensiveUtility": []
+  },
+  {
+   "id": "SMN.b9",
+   "levelMin": 86,
+   "levelMax": 89,
+   "kitChange": "Trait 503 (Lv86): 星極超流 changes after a primal: 深紅旋風 (Crimson Cyclone, after Ifrit), 山崩 (Mountain Buster, after Topaz Rite/Catastrophe), 螺旋氣流 (Slipstream, after Garuda). Lv88: 守護之光 gets 2 charges.",
+   "newActions": [],
+   "singleTarget": [
+    {
+     "id": "SMN.b9.st.1",
+     "when": "螺旋氣流 (Slipstream): 3s hardcast GCD after Garuda; can be swiftcast under buffs",
+     "cond": [
+      "status.self:風屬性乙太 present",
+      "cooldown.ready:25822"
+     ],
+     "do": [
+      {
+       "actionId": 25822,
+       "name": "星極超流",
+       "en": "Astral Flow"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_BASIC",
+      "B_SMN_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SMN.b9.st.2",
+     "when": "深紅旋風 then 深紅強襲 (Ifrit) only when melee range is safe",
+     "cond": [
+      "status.self:火屬性乙太 present",
+      "cooldown.ready:25822"
+     ],
+     "do": [
+      {
+       "actionId": 25822,
+       "name": "星極超流",
+       "en": "Astral Flow"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_BASIC",
+      "B_SMN_LV"
+     ],
+     "note": "Cyclone is a gap closer; Strike must be used in melee range."
+    },
+    {
+     "id": "SMN.b9.st.3",
+     "when": "Spend Rite stacks (Ruby, Topaz, then Emerald)",
+     "cond": [
+      "status.self:火屬性乙太 present"
+     ],
+     "do": [
+      {
+       "actionId": 25883,
+       "name": "寶石耀",
+       "en": "Gemshine"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SMN.b9.st.4",
+     "when": "Primals: Titan first in opener",
+     "cond": [
+      "status.self:綠寶石的奧秘 present"
+     ],
+     "do": [
+      {
+       "actionId": 25806,
+       "name": "土神召喚",
+       "en": "Summon Titan"
+      },
+      {
+       "actionId": 25807,
+       "name": "風神召喚",
+       "en": "Summon Garuda"
+      },
+      {
+       "actionId": 25805,
+       "name": "火神召喚",
+       "en": "Summon Ifrit"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_BASIC"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SMN.b9.st.5",
+     "when": "Ruin IV",
+     "cond": [
+      "status.self:超毀滅預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 7426,
+       "name": "超毀滅",
+       "en": "Ruin IV"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_BASIC"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SMN.b9.st.6",
+     "when": "Filler Ruin III",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 3579,
+       "name": "大毀滅",
+       "en": "Ruin III"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_BASIC"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": {
+    "threshold": 3,
+    "thresholdArithmetic": "Basic guide: 3+. AoE equivalents: Tri-disaster, Astral Flare, Energy Siphon, Painflare, Catastrophe.",
+    "rules": [
+     {
+      "id": "SMN.b9.aoe.1",
+      "when": "3+ enemies",
+      "cond": [
+       "enemies.near.target(5)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 25826,
+        "name": "三重災禍",
+        "en": "Tri-disaster"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SMN_BASIC",
+       "B_SMN_LV"
+      ],
+      "note": ""
+     }
+    ]
+   },
+   "opener": null,
+   "burst": [
+    {
+     "id": "SMN.b9.burst.1",
+     "when": "山崩 (Mountain Buster) immediately after each Topaz Rite/Catastrophe",
+     "cond": [
+      "status.self:土屬性乙太 present",
+      "cooldown.ready:25822"
+     ],
+     "do": [
+      {
+       "actionId": 25822,
+       "name": "星極超流",
+       "en": "Astral Flow"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_BASIC",
+      "B_SMN_LV"
+     ],
+     "note": "Weave each proc at once or the next Topaz spell overwrites it. 25822 is the base button."
+    },
+    {
+     "id": "SMN.b9.burst.2",
+     "when": "龍神召喚 / 鳳凰召喚 and Enkindle on the 60s cycle",
+     "cond": [
+      "cooldown.ready:7427"
+     ],
+     "do": [
+      {
+       "actionId": 7427,
+       "name": "龍神召喚",
+       "en": "Summon Bahamut"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_BASIC"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SMN.b9.burst.3",
+     "when": "灼熱之光 aligned with party buffs",
+     "cond": [
+      "cooldown.ready:25801",
+      "burst.window"
+     ],
+     "do": [
+      {
+       "actionId": 25801,
+       "name": "灼熱之光",
+       "en": "Searing Light"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_BASIC"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [
+    {
+     "id": "SMN.b9.resource.1",
+     "when": "Fester x2 per Energy Drain inside demi windows",
+     "cond": [
+      "gauge:乙太超流>=1"
+     ],
+     "do": [
+      {
+       "actionId": 181,
+       "name": "潰爛爆發",
+       "en": "Fester"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_BASIC"
+     ],
+     "note": ""
+    }
+   ],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "SMN.b9.mv.1",
+     "when": "Moving: Titan (no hardcasts) > Garuda (only Slipstream is hardcast) > Ifrit; Ruin IV; Swiftcast",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 7426,
+       "name": "超毀滅",
+       "en": "Ruin IV"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_BASIC"
+     ],
+     "note": ""
+    }
+   ],
+   "defensiveUtility": []
+  },
+  {
+   "id": "SMN.b10",
+   "levelMin": 90,
+   "levelMax": 95,
+   "kitChange": "Lv90 trait 481: 火/土/風神召喚 become II versions (Ifrit II etc., 800 potency AoE strikes after the Lv94 trait). Lv92: 潰爛爆發 -> 壞死爆發 (36990, 460 potency). Lv94 trait 664: 大毀滅 400, 星極脈衝 500, 超毀滅 520, 紅寶石之儀 580, 黃寶石之儀 340, 綠寶石之儀 280.",
+   "newActions": [
+    {
+     "id": 25838,
+     "name": "火神召喚II",
+     "lv": 90
+    },
+    {
+     "id": 25839,
+     "name": "土神召喚II",
+     "lv": 90
+    },
+    {
+     "id": 25840,
+     "name": "風神召喚II",
+     "lv": 90
+    },
+    {
+     "id": 36990,
+     "name": "壞死爆發",
+     "lv": 92
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "SMN.b10.st.1",
+     "when": "Primals II: Titan II / Garuda II / Ifrit II then Rite spells; 山崩/螺旋氣流/深紅旋風 as in SMN.b9",
+     "cond": [
+      "status.self:綠寶石的奧秘 present"
+     ],
+     "do": [
+      {
+       "actionId": 25839,
+       "name": "土神召喚II",
+       "en": "Summon Titan II"
+      },
+      {
+       "actionId": 25840,
+       "name": "風神召喚II",
+       "en": "Summon Garuda II"
+      },
+      {
+       "actionId": 25838,
+       "name": "火神召喚II",
+       "en": "Summon Ifrit II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_BASIC"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SMN.b10.st.2",
+     "when": "Spend Rite stacks",
+     "cond": [
+      "status.self:火屬性乙太 present"
+     ],
+     "do": [
+      {
+       "actionId": 25883,
+       "name": "寶石耀",
+       "en": "Gemshine"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SMN.b10.st.3",
+     "when": "Ruin IV (520 at Lv94) one per gap between demi phases; never during a demi phase",
+     "cond": [
+      "status.self:超毀滅預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 7426,
+       "name": "超毀滅",
+       "en": "Ruin IV"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_BASIC"
+     ],
+     "note": "Basic guide: cast one Ruin III and one Ruin IV between demi phases (Ruin IV preferred), not Ruin IV inside the demi window."
+    },
+    {
+     "id": "SMN.b10.st.4",
+     "when": "Filler Ruin III (400 at Lv94)",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 3579,
+       "name": "大毀滅",
+       "en": "Ruin III"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_BASIC"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": {
+    "threshold": 3,
+    "thresholdArithmetic": "Basic guide: 3+. Painflare (150) x 3 = 450 vs Necrotize 460: Painflare for AoE spend only at 3+ per Balance 91-100.",
+    "rules": [
+     {
+      "id": "SMN.b10.aoe.1",
+      "when": "3+ enemies: Painflare as stack spender",
+      "cond": [
+       "enemies.near.target(5)>=3",
+       "gauge:乙太超流>=1"
+      ],
+      "do": [
+       {
+        "actionId": 3578,
+        "name": "痛苦火光",
+        "en": "Painflare"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SMN_LV",
+       "B_SMN_BASIC"
+      ],
+      "note": ""
+     },
+     {
+      "id": "SMN.b10.aoe.2",
+      "when": "3+ enemies: Tri-disaster / Energy Siphon",
+      "cond": [
+       "enemies.near.target(5)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 25826,
+        "name": "三重災禍",
+        "en": "Tri-disaster"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SMN_BASIC"
+      ],
+      "note": ""
+     }
+    ]
+   },
+   "opener": null,
+   "burst": [
+    {
+     "id": "SMN.b10.burst.1",
+     "when": "吸取能量 on cooldown (2 stacks + Ruin IV)",
+     "cond": [
+      "cooldown.ready:16508"
+     ],
+     "do": [
+      {
+       "actionId": 16508,
+       "name": "吸取能量",
+       "en": "Energy Drain"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_BASIC"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SMN.b10.burst.2",
+     "when": "龍神召喚 / 鳳凰召喚 / 龍神迸發",
+     "cond": [
+      "cooldown.ready:7427"
+     ],
+     "do": [
+      {
+       "actionId": 7427,
+       "name": "龍神召喚",
+       "en": "Summon Bahamut"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_BASIC"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SMN.b10.burst.3",
+     "when": "灼熱之光",
+     "cond": [
+      "cooldown.ready:25801",
+      "burst.window"
+     ],
+     "do": [
+      {
+       "actionId": 25801,
+       "name": "灼熱之光",
+       "en": "Searing Light"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_BASIC"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [
+    {
+     "id": "SMN.b10.resource.1",
+     "when": "Spend Aetherflow with 壞死爆發, preferably inside the demi/raid-buff window",
+     "cond": [
+      "level>=92",
+      "gauge:乙太超流>=1",
+      "burst.window"
+     ],
+     "do": [
+      {
+       "actionId": 36990,
+       "name": "壞死爆發",
+       "en": "Necrotize"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_BASIC",
+      "B_SMN_LV"
+     ],
+     "note": "Basic guide: Necrotize in raid buff windows; Balance 91-100: Necrotize replaces Fester for single target, Painflare for AoE."
+    }
+   ],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "SMN.b10.mv.1",
+     "when": "Moving: Titan > Garuda > Ifrit; Ruin IV; Swiftcast",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 7426,
+       "name": "超毀滅",
+       "en": "Ruin IV"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_BASIC"
+     ],
+     "note": ""
+    }
+   ],
+   "defensiveUtility": []
+  },
+  {
+   "id": "SMN.b11",
+   "levelMin": 96,
+   "levelMax": 99,
+   "kitChange": "灼熱之閃 (36991, Lv96): 600 potency AoE, usable for 30s after 灼熱之光 (灼熱之閃預備).",
+   "newActions": [
+    {
+     "id": 36991,
+     "name": "灼熱之閃",
+     "lv": 96
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "SMN.b11.st.1",
+     "when": "Ruin IV and Ruin III as SMN.b10",
+     "cond": [
+      "status.self:超毀滅預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 7426,
+       "name": "超毀滅",
+       "en": "Ruin IV"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_BASIC"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SMN.b11.st.2",
+     "when": "Primals II / Rite spells",
+     "cond": [
+      "status.self:綠寶石的奧秘 present"
+     ],
+     "do": [
+      {
+       "actionId": 25839,
+       "name": "土神召喚II",
+       "en": "Summon Titan II"
+      },
+      {
+       "actionId": 25840,
+       "name": "風神召喚II",
+       "en": "Summon Garuda II"
+      },
+      {
+       "actionId": 25838,
+       "name": "火神召喚II",
+       "en": "Summon Ifrit II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_BASIC"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SMN.b11.st.3",
+     "when": "Filler",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 3579,
+       "name": "大毀滅",
+       "en": "Ruin III"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_BASIC"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": {
+    "threshold": 3,
+    "thresholdArithmetic": "As SMN.b10.",
+    "rules": [
+     {
+      "id": "SMN.b11.aoe.1",
+      "when": "3+ enemies",
+      "cond": [
+       "enemies.near.target(5)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 25826,
+        "name": "三重災禍",
+        "en": "Tri-disaster"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SMN_BASIC"
+      ],
+      "note": ""
+     }
+    ]
+   },
+   "opener": null,
+   "burst": [
+    {
+     "id": "SMN.b11.burst.1",
+     "when": "灼熱之閃 right after 灼熱之光 (inside the 20s window)",
+     "cond": [
+      "level>=96",
+      "status.self:灼熱之閃預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 36991,
+       "name": "灼熱之閃",
+       "en": "Searing Flash"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV",
+      "G_SMN"
+     ],
+     "note": "Balance 91-100: Searing Flash used during Searing Light. 1.0s recast."
+    },
+    {
+     "id": "SMN.b11.burst.2",
+     "when": "灼熱之光 aligned with party buffs",
+     "cond": [
+      "cooldown.ready:25801",
+      "burst.window"
+     ],
+     "do": [
+      {
+       "actionId": 25801,
+       "name": "灼熱之光",
+       "en": "Searing Light"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_BASIC"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SMN.b11.burst.3",
+     "when": "吸取能量 on cooldown",
+     "cond": [
+      "cooldown.ready:16508"
+     ],
+     "do": [
+      {
+       "actionId": 16508,
+       "name": "吸取能量",
+       "en": "Energy Drain"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_BASIC"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SMN.b11.burst.4",
+     "when": "龍神召喚 / 鳳凰召喚 / 龍神迸發",
+     "cond": [
+      "cooldown.ready:7427"
+     ],
+     "do": [
+      {
+       "actionId": 7427,
+       "name": "龍神召喚",
+       "en": "Summon Bahamut"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_BASIC"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [
+    {
+     "id": "SMN.b11.resource.1",
+     "when": "壞死爆發 in windows",
+     "cond": [
+      "gauge:乙太超流>=1",
+      "burst.window"
+     ],
+     "do": [
+      {
+       "actionId": 36990,
+       "name": "壞死爆發",
+       "en": "Necrotize"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_BASIC"
+     ],
+     "note": ""
+    }
+   ],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "SMN.b11.mv.1",
+     "when": "Moving",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 7426,
+       "name": "超毀滅",
+       "en": "Ruin IV"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_BASIC"
+     ],
+     "note": ""
+    }
+   ],
+   "defensiveUtility": []
+  },
+  {
+   "id": "SMN.b12",
+   "levelMin": 100,
+   "levelMax": 100,
+   "kitChange": "Trait 619 (Lv100): Solar Bahamut (烈日龍神召喚; same button 7427) joins Bahamut and Phoenix: Umbral Impulse/Umbral Flare, Sunflare; 日光普照 (36997, 500 heal) after Solar Bahamut. Demi order: Solar Bahamut (0s) -> Bahamut (60s) -> Solar Bahamut (120s) -> Phoenix (180s).",
+   "newActions": [
+    {
+     "id": 36997,
+     "name": "日光普照",
+     "lv": 100
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "SMN.b12.st.1",
+     "when": "Solar Bahamut window: Umbral Impulse (transformed Ruin III) spam, Sunflare via Astral Flow, Enkindle Solar Bahamut",
+     "cond": [
+      "status.self:龍神附體 present"
+     ],
+     "do": [
+      {
+       "actionId": 3579,
+       "name": "大毀滅",
+       "en": "Ruin III"
+      },
+      {
+       "actionId": 25822,
+       "name": "星極超流",
+       "en": "Astral Flow"
+      },
+      {
+       "actionId": 7429,
+       "name": "龍神迸發",
+       "en": "Enkindle Bahamut"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_BASIC",
+      "J_SMN100"
+     ],
+     "note": "Names of the transformed buttons come from the Global/TC guide text, not the sheet export."
+    },
+    {
+     "id": "SMN.b12.st.2",
+     "when": "Between demis: three primals with Titan first, Ruin III + Ruin IV once each",
+     "cond": [
+      "status.self:綠寶石的奧秘 present"
+     ],
+     "do": [
+      {
+       "actionId": 25839,
+       "name": "土神召喚II",
+       "en": "Summon Titan II"
+      },
+      {
+       "actionId": 25840,
+       "name": "風神召喚II",
+       "en": "Summon Garuda II"
+      },
+      {
+       "actionId": 25838,
+       "name": "火神召喚II",
+       "en": "Summon Ifrit II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_BASIC"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SMN.b12.st.3",
+     "when": "Ruin IV",
+     "cond": [
+      "status.self:超毀滅預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 7426,
+       "name": "超毀滅",
+       "en": "Ruin IV"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_BASIC"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SMN.b12.st.4",
+     "when": "Filler",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 3579,
+       "name": "大毀滅",
+       "en": "Ruin III"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_BASIC"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": {
+    "threshold": 3,
+    "thresholdArithmetic": "Basic guide and Game8 Lv100: 3+ targets; AoE buttons: Tri-disaster, Umbral Flare, Energy Siphon, Painflare, Catastrophe.",
+    "rules": [
+     {
+      "id": "SMN.b12.aoe.1",
+      "when": "3+ enemies",
+      "cond": [
+       "enemies.near.target(5)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 25826,
+        "name": "三重災禍",
+        "en": "Tri-disaster"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SMN_BASIC",
+       "J_SMN100"
+      ],
+      "note": ""
+     }
+    ]
+   },
+   "opener": [
+    {
+     "id": "SMN.b12.open.1",
+     "when": "Opener: Ruin III cast timed to land at pull, then Solar Bahamut summon",
+     "cond": [
+      "time.since.combat.start<=5s"
+     ],
+     "do": [
+      {
+       "actionId": 3579,
+       "name": "大毀滅",
+       "en": "Ruin III"
+      },
+      {
+       "actionId": 7427,
+       "name": "龍神召喚",
+       "en": "Summon Bahamut"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "J_SMN100",
+      "B_SMN_BASIC"
+     ],
+     "note": "Game8 Lv100: Ruin III about 2s before pull, Summon Solar Bahamut at once. Basic guide: opener uses Titan first after the demi window."
+    }
+   ],
+   "burst": [
+    {
+     "id": "SMN.b12.burst.1",
+     "when": "Demi order by 60s: Solar, Bahamut, Solar, Phoenix",
+     "cond": [
+      "cooldown.ready:7427"
+     ],
+     "do": [
+      {
+       "actionId": 7427,
+       "name": "龍神召喚",
+       "en": "Summon Bahamut"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "J_SMN100",
+      "B_SMN_LV"
+     ],
+     "note": "Balance 91-100 and Game8 give the same order; basic guide says Phoenix on odd minutes (roughly the same, one source says 'odd', the other cycle index 180s: both are the third change)."
+    },
+    {
+     "id": "SMN.b12.burst.2",
+     "when": "Hold Aetherflow in Bahamut/Phoenix phases and dump into the next 120s Solar window: four buffed 壞死爆發",
+     "cond": [
+      "gauge:乙太超流>=1",
+      "burst.window"
+     ],
+     "do": [
+      {
+       "actionId": 36990,
+       "name": "壞死爆發",
+       "en": "Necrotize"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "J_SMN100",
+      "B_SMN_BASIC"
+     ],
+     "note": "Game8: save Energy Drain stacks for the 120s burst and spend on four Necrotize; Basic: Necrotize in raid buff windows."
+    },
+    {
+     "id": "SMN.b12.burst.3",
+     "when": "灼熱之光 then 灼熱之閃",
+     "cond": [
+      "cooldown.ready:25801",
+      "burst.window"
+     ],
+     "do": [
+      {
+       "actionId": 25801,
+       "name": "灼熱之光",
+       "en": "Searing Light"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_BASIC",
+      "J_SMN100"
+     ],
+     "note": "Searing Light cooldown reads 120s in the sheet (cdg20 rc120); Game8 says its cooldown dropped to 20s (7.0 wording, probably the buff duration); sheet decides."
+    },
+    {
+     "id": "SMN.b12.burst.4",
+     "when": "灼熱之閃",
+     "cond": [
+      "status.self:灼熱之閃預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 36991,
+       "name": "灼熱之閃",
+       "en": "Searing Flash"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SMN.b12.burst.5",
+     "when": "日光普照 when the party needs healing and Solar Bahamut was summoned",
+     "cond": [
+      "status.self:日光普照預備 present",
+      "party.lowest.hp.pct<=70"
+     ],
+     "do": [
+      {
+       "actionId": 36997,
+       "name": "日光普照",
+       "en": "Lux Solaris"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "G_SMN"
+     ],
+     "note": "Row 36997 needs 日光普照預備 (unlocked by summoning Solar Bahamut). The threshold is a tunable."
+    },
+    {
+     "id": "SMN.b12.burst.6",
+     "when": "吸取能量 on cooldown",
+     "cond": [
+      "cooldown.ready:16508"
+     ],
+     "do": [
+      {
+       "actionId": 16508,
+       "name": "吸取能量",
+       "en": "Energy Drain"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_BASIC"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "SMN.b12.mv.1",
+     "when": "Moving: Titan best; Ruin IV; Swiftcast to save GCD when slidecasting is risky",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 7426,
+       "name": "超毀滅",
+       "en": "Ruin IV"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SMN_BASIC"
+     ],
+     "note": ""
+    }
+   ],
+   "defensiveUtility": []
+  }
+ ],
+ "openQuestions": [
+  "Action rows for transformed buttons (Astral Impulse/Flare, Fountain of Fire, Ruby/Topaz/Emerald Rite and Catastrophe, Deathflare, Sunflare, Crimson Cyclone/Strike, Mountain Buster, Slipstream, Umbral Impulse/Flare, Phoenix and Solar Bahamut summons, Enkindle Phoenix/Solar Bahamut, Rekindle) are not in jobdata.",
+  "Whether spending Emerald Rite stacks is worth it versus Ruin III (230/280 vs 310/400 at Lv84/Lv94) is unresolved: Balance says use every Gemshine, the sheet numbers say Ruin III is higher per GCD, Rites cost no MP.",
+  "Primal order before Lv70 is not stated by any fetched source; the Lv30-65 order is recall.",
+  "Maximum 乙太超流 stack count and overflow behaviour not read from the sheet.",
+  "No Summoner MP rule was found in the fetched sources; Lucid Dreaming thresholds are tunables.",
+  "Game8 only provides Lv70 and Lv100 Summoner rotation pages; Lv80/Lv90 pages were not found in the fetch.",
+  "Solar Bahamut summon and Phoenix cooldown sharing with Bahamut is read from the guides; TC row 7427 exposes only the Bahamut text and 'separate cooldown' note.",
+  "灰機 Wiki returned 403 / no search hit; no Chinese-language cross-check."
+ ]
+}

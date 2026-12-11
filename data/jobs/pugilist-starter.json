@@ -1,0 +1,515 @@
+{
+ "schemaVersion": 1,
+ "sourceClientVersion": "2026.11.05.0000.0000",
+ "reference": "https://www.ffxiv.com.tw/web/intro/guide/battle/monk/",
+ "scope": "TC ClassJob 2 (PGL) and 20 (MNK), starter Item 1680. Everything from the TC Action sheet via data/jobs/generated/{pgl,mnk}. The three forms (魔猿/盜龍/猛虎身形) are one self status whose name is the current form; form-gated actions use requiresStatus.",
+ "jobs": [
+  {
+   "id": "PGL",
+   "name": "格鬥士",
+   "partyRole": "damage",
+   "sourceClassJobId": 2,
+   "startingTownId": "uldah",
+   "starterEquipmentId": "item.1680",
+   "progressionTrackId": "PGL",
+   "requiredRoleAbilityIds": [
+    "melee.second_wind",
+    "melee.leg_sweep"
+   ],
+   "allowedSkillIds": [
+    "pgl.bootshine",
+    "pgl.true_strike",
+    "pgl.snap_punch",
+    "pgl.twin_snakes",
+    "pgl.arm_of_destroyer",
+    "pgl.demolish",
+    "pgl.dragon_kick",
+    "melee.second_wind",
+    "melee.leg_sweep"
+   ]
+  },
+  {
+   "id": "MNK",
+   "name": "武僧",
+   "partyRole": "damage",
+   "baseJobId": "PGL",
+   "progressionTrackId": "PGL",
+   "sourceClassJobId": 20,
+   "promotionLevel": 30,
+   "requiredUnlocks": [
+    "jobquest.66597"
+   ],
+   "requiredRoleAbilityIds": [
+    "melee.second_wind",
+    "melee.leg_sweep"
+   ],
+   "allowedSkillIds": [
+    "pgl.bootshine",
+    "pgl.true_strike",
+    "pgl.snap_punch",
+    "pgl.twin_snakes",
+    "pgl.arm_of_destroyer",
+    "pgl.demolish",
+    "pgl.dragon_kick",
+    "mnk.rockbreaker",
+    "mnk.four_point_fury",
+    "melee.second_wind",
+    "melee.leg_sweep"
+   ]
+  }
+ ],
+ "abilities": [
+  {
+   "id": "melee.second_wind",
+   "name": "內丹",
+   "sourceActionIds": [
+    7541
+   ],
+   "sourceUnlockLevel": 8,
+   "iconId": 821,
+   "minPermanentLevel": 8,
+   "category": "tactical",
+   "jobIds": [
+    "PGL",
+    "LNC",
+    "ROG"
+   ],
+   "familyId": "melee.second_wind",
+   "tags": [
+    "survival",
+    "heal"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "healPotency": 500,
+    "cooldownSeconds": 120.0,
+    "castSeconds": 0.0
+   }
+  },
+  {
+   "id": "melee.leg_sweep",
+   "name": "掃腿",
+   "sourceActionIds": [
+    7863
+   ],
+   "sourceUnlockLevel": 10,
+   "iconId": 824,
+   "minPermanentLevel": 10,
+   "category": "tactical",
+   "jobIds": [
+    "PGL",
+    "LNC",
+    "ROG"
+   ],
+   "familyId": "melee.leg_sweep",
+   "tags": [
+    "control"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "stunSeconds": 3,
+    "cooldownSeconds": 40.0,
+    "rangeMeters": 3,
+    "castSeconds": 0.0
+   }
+  },
+  {
+   "id": "pgl.bootshine",
+   "name": "連擊",
+   "sourceActionIds": [
+    53
+   ],
+   "sourceUnlockLevel": 1,
+   "iconId": 208,
+   "minPermanentLevel": 1,
+   "category": "active",
+   "jobIds": [
+    "PGL"
+   ],
+   "familyId": "monk.bootshine",
+   "tags": [
+    "physical",
+    "melee",
+    "form"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 180,
+    "rangeMeters": 3,
+    "castSeconds": 0.0,
+    "filler": true,
+    "applyStatus": { "sourceStatusId": 108,
+     "id": "monk_form",
+     "name": "盜龍身形",
+     "target": "self",
+     "seconds": 30
+    }
+   }
+  },
+  {
+   "id": "pgl.true_strike",
+   "name": "正拳",
+   "sourceActionIds": [
+    54
+   ],
+   "sourceUnlockLevel": 4,
+   "iconId": 209,
+   "minPermanentLevel": 4,
+   "category": "active",
+   "jobIds": [
+    "PGL"
+   ],
+   "familyId": "monk.true_strike",
+   "requiresAll": [
+    "pgl.bootshine"
+   ],
+   "tags": [
+    "physical",
+    "melee",
+    "form"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 260,
+    "rangeMeters": 3,
+    "castSeconds": 0.0,
+    "filler": true,
+    "requiresStatus": "盜龍身形",
+    "applyStatus": { "sourceStatusId": 109,
+     "id": "monk_form",
+     "name": "猛虎身形",
+     "target": "self",
+     "seconds": 30
+    }
+   }
+  },
+  {
+   "id": "pgl.snap_punch",
+   "name": "崩拳",
+   "sourceActionIds": [
+    56
+   ],
+   "sourceUnlockLevel": 6,
+   "iconId": 210,
+   "minPermanentLevel": 6,
+   "category": "active",
+   "jobIds": [
+    "PGL"
+   ],
+   "familyId": "monk.snap_punch",
+   "requiresAll": [
+    "pgl.true_strike"
+   ],
+   "tags": [
+    "physical",
+    "melee",
+    "form"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 230,
+    "rangeMeters": 3,
+    "castSeconds": 0.0,
+    "filler": true,
+    "requiresStatus": "猛虎身形",
+    "positional": "flank",
+    "positionalPotency": 290,
+    "applyStatus": { "sourceStatusId": 107,
+     "id": "monk_form",
+     "name": "魔猿身形",
+     "target": "self",
+     "seconds": 30
+    }
+   }
+  },
+  {
+   "id": "pgl.twin_snakes",
+   "name": "雙掌打",
+   "sourceActionIds": [
+    61
+   ],
+   "sourceUnlockLevel": 18,
+   "iconId": 213,
+   "minPermanentLevel": 18,
+   "category": "active",
+   "jobIds": [
+    "PGL"
+   ],
+   "familyId": "monk.twin_snakes",
+   "requiresAll": [
+    "pgl.true_strike"
+   ],
+   "tags": [
+    "physical",
+    "melee",
+    "form"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 340,
+    "rangeMeters": 3,
+    "castSeconds": 0.0,
+    "filler": true,
+    "requiresStatus": "盜龍身形",
+    "applyStatus": { "sourceStatusId": 109,
+     "id": "monk_form",
+     "name": "猛虎身形",
+     "target": "self",
+     "seconds": 30
+    }
+   }
+  },
+  {
+   "id": "pgl.arm_of_destroyer",
+   "name": "破壞神衝",
+   "sourceActionIds": [
+    62
+   ],
+   "sourceUnlockLevel": 26,
+   "iconId": 215,
+   "minPermanentLevel": 26,
+   "category": "active",
+   "jobIds": [
+    "PGL"
+   ],
+   "familyId": "monk.arm_of_destroyer",
+   "tags": [
+    "physical",
+    "melee",
+    "form",
+    "area"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 110,
+    "rangeMeters": 0,
+    "castSeconds": 0.0,
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 5,
+    "applyStatus": { "sourceStatusId": 108,
+     "id": "monk_form",
+     "name": "盜龍身形",
+     "target": "self",
+     "seconds": 30
+    }
+   }
+  },
+  {
+   "id": "pgl.demolish",
+   "name": "破碎拳",
+   "sourceActionIds": [
+    66
+   ],
+   "sourceUnlockLevel": 30,
+   "iconId": 204,
+   "minPermanentLevel": 30,
+   "category": "active",
+   "jobIds": [
+    "PGL"
+   ],
+   "familyId": "monk.demolish",
+   "requiresAll": [
+    "pgl.snap_punch"
+   ],
+   "tags": [
+    "physical",
+    "melee",
+    "form"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 280,
+    "rangeMeters": 3,
+    "castSeconds": 0.0,
+    "filler": true,
+    "requiresStatus": "猛虎身形",
+    "positional": "rear",
+    "positionalPotency": 340,
+    "applyStatus": { "sourceStatusId": 107,
+     "id": "monk_form",
+     "name": "魔猿身形",
+     "target": "self",
+     "seconds": 30
+    }
+   }
+  },
+  {
+   "id": "pgl.dragon_kick",
+   "name": "雙龍腳",
+   "sourceActionIds": [
+    74
+   ],
+   "sourceUnlockLevel": 50,
+   "iconId": 2528,
+   "minPermanentLevel": 50,
+   "category": "active",
+   "jobIds": [
+    "PGL"
+   ],
+   "familyId": "monk.dragon_kick",
+   "tags": [
+    "physical",
+    "melee",
+    "form"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 240,
+    "rangeMeters": 3,
+    "castSeconds": 0.0,
+    "filler": true,
+    "applyStatus": { "sourceStatusId": 108,
+     "id": "monk_form",
+     "name": "盜龍身形",
+     "target": "self",
+     "seconds": 30
+    }
+   }
+  },
+  {
+   "id": "mnk.rockbreaker",
+   "name": "地烈勁",
+   "sourceActionIds": [
+    70
+   ],
+   "sourceUnlockLevel": 30,
+   "iconId": 2529,
+   "minPermanentLevel": 30,
+   "category": "active",
+   "jobIds": [
+    "MNK"
+   ],
+   "familyId": "monk.rockbreaker",
+   "requiresAll": [
+    "pgl.arm_of_destroyer"
+   ],
+   "tags": [
+    "physical",
+    "melee",
+    "form",
+    "area"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 150,
+    "rangeMeters": 0,
+    "castSeconds": 0.0,
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 5,
+    "requiresStatus": "猛虎身形",
+    "applyStatus": { "sourceStatusId": 107,
+     "id": "monk_form",
+     "name": "魔猿身形",
+     "target": "self",
+     "seconds": 30
+    }
+   }
+  },
+  {
+   "id": "mnk.four_point_fury",
+   "name": "四面腳",
+   "sourceActionIds": [
+    16473
+   ],
+   "sourceUnlockLevel": 45,
+   "iconId": 2544,
+   "minPermanentLevel": 45,
+   "category": "active",
+   "jobIds": [
+    "MNK"
+   ],
+   "familyId": "monk.four_point_fury",
+   "requiresAll": [
+    "pgl.arm_of_destroyer"
+   ],
+   "tags": [
+    "physical",
+    "melee",
+    "form",
+    "area"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 140,
+    "rangeMeters": 0,
+    "castSeconds": 0.0,
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 5,
+    "requiresStatus": "盜龍身形",
+    "applyStatus": { "sourceStatusId": 109,
+     "id": "monk_form",
+     "name": "猛虎身形",
+     "target": "self",
+     "seconds": 30
+    }
+   }
+  }
+ ],
+ "builds": [
+  {
+   "id": "pgl.foundation",
+   "name": "格鬥基礎",
+   "jobIds": [
+    "PGL"
+   ],
+   "startingAbilityIds": [
+    "pgl.bootshine"
+   ],
+   "preferredTags": [
+    "melee",
+    "form"
+   ],
+   "preferredFamilyIds": [
+    "monk.bootshine",
+    "monk.true_strike"
+   ],
+   "abilityPriority": [
+    "pgl.demolish",
+    "pgl.snap_punch",
+    "pgl.twin_snakes",
+    "pgl.true_strike",
+    "pgl.bootshine"
+   ],
+   "approachDistance": 2.4,
+   "burstPolicy": "contextual"
+  },
+  {
+   "id": "mnk.foundation",
+   "name": "武僧・身形連打",
+   "jobIds": [
+    "MNK"
+   ],
+   "startingAbilityIds": [
+    "pgl.bootshine",
+    "pgl.true_strike",
+    "pgl.snap_punch"
+   ],
+   "preferredTags": [
+    "melee",
+    "form"
+   ],
+   "preferredFamilyIds": [
+    "monk.bootshine",
+    "monk.true_strike"
+   ],
+   "abilityPriority": [
+    "pgl.demolish",
+    "pgl.snap_punch",
+    "pgl.twin_snakes",
+    "pgl.true_strike",
+    "pgl.bootshine"
+   ],
+   "approachDistance": 2.4,
+   "burstPolicy": "contextual"
+  }
+ ]
+}

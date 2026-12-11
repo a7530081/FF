@@ -1,0 +1,99 @@
+{
+ "schema": "original-client-quest-scenes/1",
+ "questId": 65637,
+ "nativeId": "ClsRog001_00101",
+ "name": "如何加入雙劍士行會",
+ "level": 1,
+ "method": "work/lane-scenes/scene_mapper.py (slot/unit monotone alignment); see PATCH.md",
+ "evidence": {
+  "slots": "client-sheet",
+  "scenes": "client-lua-static",
+  "alignment": "INFERRED",
+  "validationKeys": "SapphireServer 3.3 (reference tier) and previous build map; neither is TC 7.3 truth"
+ },
+ "sequences": [
+  0
+ ],
+ "interactions": [
+  {
+   "sequence": 0,
+   "actor": {
+    "id": 1009944,
+    "define": null,
+    "name": "隆沃爾德",
+    "listenerKind": "offer",
+    "listenerRow": null,
+    "condition": null
+   },
+   "trigger": "talk-issuer",
+   "stepType": "guild-join-dialogue",
+   "headScene": 0,
+   "scenes": [
+    {
+     "scene": 0,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[{\"select\": {\"if\": \"p1:IsQuestAcceptQualified(p0:GetQuestId()) == true\", \"then\": {\"result\": 43}, \"else\": false}}]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "LONWOERD",
+      "Q1"
+     ],
+     "talkLines": 20,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-dp",
+   "basis": [],
+   "alignCost": 6.0,
+   "completesStep": true,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 0,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  }
+ ],
+ "noScene": [],
+ "unusedScenes": [],
+ "readiness": {
+  "stepsWithoutMapping": [],
+  "stepsWithOrderDpOnly": [
+   0
+  ],
+  "mappedForPlay": false,
+  "mappedButUnconfirmed": true
+ },
+ "alignCost": 6.0,
+ "previousBuildDisagreements": [],
+ "override": null,
+ "sapphireReferenceChain": {},
+ "questBattleIds": [],
+ "eventItemVars": []
+}

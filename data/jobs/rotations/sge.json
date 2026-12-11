@@ -1,0 +1,5611 @@
+{
+ "schemaVersion": 1,
+ "job": "SGE",
+ "jobId": 40,
+ "names": {
+  "tc": "賢者",
+  "en": "Sage"
+ },
+ "kind": "job",
+ "inheritsClass": null,
+ "role": "healer",
+ "startLevelNote": "SGE starts at Lv70 (TC ClassJob sheet row 40 column 42 StartingLevel = 70, read locally; unlock requires a Lv70 DoW/DoM job per the lead). The Action sheet and S5 cover Lv1-100; brackets below Lv70 are reachable only through level sync.",
+ "clientVersion": "2026.11.05.0000.0000",
+ "dataBasis": "TC Action/Trait sheets (S1) decide which actions/levels exist; guides decide ordering only.",
+ "patchNotes": "Installed TC data is the Dawntrail 7.3-era kit. S4/S5 are labeled 7.3 (Aug 2025), the nearest match; S3 is 7.5-ish. Disagreements: S5 puts Psyche at Lv90 while the TC sheet (row 37033) and S3 say Lv92; S5 says Dosis III/Toxikon II/Pneuma rise to 360 at Lv94 whereas the TC trait text (669) says 380; S5 says each Addersgall spender restores 700 MP while the TC sheet gives 7% max MP for 靈橡清汁/寄生清汁/白牛清汁 and none for 堅角清汁. S7 (title 7.0) quotes pre-7.x numbers (Phlegma 400, Toxikon 240) and S6's Eukrasian Dosis II 60 is taken at face value (not in S1). The sheet lists 均衡 (row 24290) with recast 2.5s whereas retail Eukrasia is a 1.0s GCD; S7 says the pair totals 2.5s. Game8 pages were read through a summarizing fetch tool that used JP names; matched to the TC sheet by role. Mana values in the sheet are MP/100 units.",
+ "sources": [
+  {
+   "id": "S1",
+   "name": "TC local Action/Trait/ClassJob sheets",
+   "url": "local:D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd (Action, Trait, TraitTransient, ClassJob)",
+   "type": "tc-local-sheet",
+   "patch": "2026.11.05.0000.0000",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "read",
+   "note": "ClassJob row 40 StartingLevel=70 (column 42). All SGE rows in work/job_rotations/jobdata/SGE.txt/json; Eukrasian rows 24291-24293, 24308, 24314, 37032, 37034 read from the Action sheet by name/id"
+  },
+  {
+   "id": "S2",
+   "name": "TC official job guide: Sage",
+   "url": "https://www.ffxiv.com.tw/web/intro/guide/battle/sage/",
+   "type": "official-tc",
+   "patch": "TC level-100 kit",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched",
+   "note": "HTTP 200. Learn levels (Dosis 1, Diagnosis 2, Kardia 4, Prognosis 10, Physis 20, Eukrasia 30, Dyskrasia 46, Toxikon 66, Haima 70, Pneuma 90) and gauges (Eukrasia gauge, Addersgall, Addersting). NO rotation or opener (confirms known finding)."
+  },
+  {
+   "id": "S3",
+   "name": "Global official job guide: Sage",
+   "url": "https://na.finalfantasyxiv.com/jobguide/sage/",
+   "type": "official-global",
+   "patch": "7.5-ish level-100 tooltips",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched",
+   "note": "HTTP 200. Addersgall Lv45 (1 stack per 20s, max 3), Addersting Lv66 (from fully consumed Eukrasian Diagnosis/Prognosis shields), Kardia Lv4, Eukrasia Lv30, Phlegma Lv26, Toxikon Lv66, Pneuma Lv90, Psyche Lv92, Philosophia Lv100. No rotation text; does not state the unlock level."
+  },
+  {
+   "id": "S4",
+   "name": "The Balance: Sage basic guide",
+   "url": "https://www.thebalanceffxiv.com/jobs/healers/sage/basic-guide/",
+   "type": "community",
+   "patch": "7.3, updated 7 Aug 2025",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched",
+   "note": "HTTP 200. Level-100 healer priorities: DoT upkeep, Phlegma, Toxikon/Addersting, Pneuma, Psyche, Eukrasia shields, Kardia, Addersgall oGCD heals first, Zoe/Rhizomata/mana."
+  },
+  {
+   "id": "S5",
+   "name": "The Balance: Sage leveling guide",
+   "url": "https://www.thebalanceffxiv.com/jobs/healers/sage/leveling-guide/",
+   "type": "community",
+   "patch": "7.3, updated 7 Aug 2025 (changelog last entry 26 Jul 2024)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched",
+   "note": "HTTP 200. Best per-level source: Lv18-29, 30-44, 45-65, 66-80, 80-90, 90-100 healing/damage/Addersgall notes. Its Psyche Lv90 and a few potencies (Dosis III/Toxikon II/Pneuma 360 at Lv94) differ from the TC sheet (Psyche Lv92; 380)."
+  },
+  {
+   "id": "S6",
+   "name": "Game8 (JP): Sage Lv80 rotation",
+   "url": "https://game8.jp/ff14/416068",
+   "type": "community",
+   "patch": "title 7.0, header 7.55",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched",
+   "note": "HTTP 200. Eukrasian Dosis II 60 potency/30s DoT, Phlegma II burst, Toxikon needs Addersting (from a broken Eukrasian Diagnosis shield), oGCD heals first, Pepsis converts shields, Zoe 1.5x, high MP cost of Eukrasian Diagnosis/Prognosis. Fetch tool used the JP names; matched to the sheet by role."
+  },
+  {
+   "id": "S7",
+   "name": "Game8 (JP): Sage Lv70 rotation",
+   "url": "https://game8.jp/ff14/415652",
+   "type": "community",
+   "patch": "title 7.0",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched",
+   "note": "HTTP 200. Opener: pre-cast Eukrasian Diagnosis on the tank then Eukrasian Dosis, Phlegma; Kardia on the main tank; oGCD heals first; Eukrasia 1s + follow-up totalling 2.5s; MP costs; numbers (Phlegma 400, Toxikon 240) are pre-7.x."
+  },
+  {
+   "id": "S8",
+   "name": "Huiji Wiki Sage page",
+   "url": "https://ff14.huijiwiki.com/",
+   "type": "huiji",
+   "patch": "-",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "blocked-403",
+   "note": "HTTP 403 on ff14.huijiwiki.com in this session; Chinese searches surfaced only skill/level pages, no rotation page. Not used."
+  },
+  {
+   "id": "S9",
+   "name": "Icy Veins Sage pages",
+   "url": "https://www.icy-veins.com/ffxiv/sage-leveling",
+   "type": "community",
+   "patch": "-",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "blocked-403",
+   "note": "HTTP 403 (automated fetch refused). Not used."
+  }
+ ],
+ "conditionVocabulary": [
+  "see work/job_rotations/SCHEMA.md",
+  "added: target.ttk>=Ns (expected seconds the target survives)",
+  "added: gauge:Addersgall<op>N / gauge:Addersting<op>N",
+  "added: status.self:心關 present (Kardia on self)",
+  "added: party.tank.hp.pct<op>N",
+  "added: party.has.dispellable",
+  "added: self.hp.pct<op>N",
+  "added: party.member.hp.pct<=N with N a tunable default (recall)",
+  "added: cooldown.notready:<actionId> (action is on cooldown)",
+  "added: target.within(6) (Phlegma range 6y, recall) ; party.has.shield (any ally holds an Eukrasian shield, for Pepsis)",
+  "Eukrasia handling: 均衡 (24290 Eukrasia) is pressed only with 均衡 absent; the Eukrasian spells are cast only with 均衡 present. 均衡 is a status the sheet lists as 2606/2867/3107/3956."
+ ],
+ "brackets": [
+  {
+   "id": "SGE.b1",
+   "levelMin": 1,
+   "levelMax": 9,
+   "reachNote": "Below the start level (70, TC ClassJob column 42); reachable only through level sync.",
+   "kitChange": "注藥 (24283, Lv1, cast 1.5s, 300 MP-units 3), 診斷 (24284, Lv2, cast 1.5s heal), 心關 (24285, Lv4, oGCD, 5s recast: your attack spells heal the Kardia target), 沉靜 (16560, Lv8, role sleep).",
+   "newActions": [
+    {
+     "id": 24283,
+     "name": "注藥",
+     "lv": 1
+    },
+    {
+     "id": 24284,
+     "name": "診斷",
+     "lv": 2
+    },
+    {
+     "id": 24285,
+     "name": "心關",
+     "lv": 4
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "SGE.b1.st.1",
+     "when": "always",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 24283,
+       "name": "注藥",
+       "en": "Dosis"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Single damage GCD; cast 1.5s (row 24283) fits inside the 2.5s GCD.",
+     "note": "Only attack GCD; the cast is 1.5s (< 2.5s recast) so there is no loss."
+    }
+   ],
+   "aoe": null,
+   "burst": [],
+   "resource": [],
+   "upkeep": [],
+   "movement": [],
+   "defensiveUtility": [],
+   "roleDuties": {
+    "enmity": [],
+    "mitigation": [],
+    "healing": [
+     {
+      "id": "SGE.b1.kd.1",
+      "when": "fight start / after a main-tank change",
+      "cond": [
+       "status.self:心關 absent",
+       "level>=4"
+      ],
+      "do": [
+       {
+        "actionId": 24285,
+        "name": "心關",
+        "en": "Kardia"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "note": "S5/S7: put Kardia on the main tank at the start; S4: free, indefinite, switch targets as needed (5s recast). Every attack spell then heals the Kardia target.",
+      "arithmetic": "Extrapolated: the cited source(s) S5,S7 cover other levels (S5=(18, 100); S7=(66, 79)) but this bracket is Lv1-9; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+     },
+     {
+      "id": "SGE.b1.hl.1",
+      "when": "a party member is low and Kardia is not enough",
+      "cond": [
+       "level>=2",
+       "party.lowest.hp.pct<=60"
+      ],
+      "do": [
+       {
+        "actionId": 24284,
+        "name": "診斷",
+        "en": "Diagnosis"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "Diagnosis is the only heal (row 24284).",
+      "note": "S5 (Lv18-29, analogous): use Diagnosis only if Kardia cannot keep up. Threshold is a tunable default."
+     }
+    ],
+    "mp": [],
+    "cleanse": [],
+    "raise": []
+   },
+   "opener": null
+  },
+  {
+   "id": "SGE.b2",
+   "levelMin": 10,
+   "levelMax": 29,
+   "reachNote": "Level-sync only (below start level 70).",
+   "kitChange": "預後 (24286, Lv10, cast 2.0s party heal 300), 復原 (7568, Lv10, role), 復甦 (24287, Lv12, raise, cast 8.0s), 醒夢 Lv14, 即刻詠唱 Lv18, 自生 (24288, Lv20, regen 100 per tick 15s, 60s), 發炎 (24289, Lv26, 2 charges, instant, AoE, range 6). Trait Lv20 x1.1.",
+   "newActions": [
+    {
+     "id": 24286,
+     "name": "預後",
+     "lv": 10
+    },
+    {
+     "id": 24287,
+     "name": "復甦",
+     "lv": 12
+    },
+    {
+     "id": 24288,
+     "name": "自生",
+     "lv": 20
+    },
+    {
+     "id": 24289,
+     "name": "發炎",
+     "lv": 26
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "SGE.b2.st.phl",
+     "when": "Phlegma charge",
+     "cond": [
+      "charges:24289>=1",
+      "target.within(6)",
+      "level>=26"
+     ],
+     "do": [
+      {
+       "actionId": 24289,
+       "name": "發炎",
+       "en": "Phlegma"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Range 6y recall."
+    },
+    {
+     "id": "SGE.b2.st.dosis",
+     "when": "filler",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 24283,
+       "name": "注藥",
+       "en": "Dosis"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": [
+    {
+     "id": "SGE.b2.aoe.phl",
+     "when": "Phlegma on 2+ targets",
+     "cond": [
+      "charges:24289>=1",
+      "enemies.near.target(5)>=2",
+      "target.within(6)",
+      "level>=26"
+     ],
+     "do": [
+      {
+       "actionId": 24289,
+       "name": "發炎",
+       "en": "Phlegma"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Phlegma hits everything within 5y at full potency, so 2+ targets beat Dosis.",
+     "note": ""
+    }
+   ],
+   "thresholdArithmetic": "No AoE GCD until Dyskrasia (Lv46); Phlegma is used on cooldown regardless of count.",
+   "burst": [],
+   "resource": [],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "SGE.b2.mv.1",
+     "when": "move: Phlegma",
+     "cond": [
+      "moving",
+      "charges:24289>=1",
+      "target.within(6)",
+      "level>=26"
+     ],
+     "do": [
+      {
+       "actionId": 24289,
+       "name": "發炎",
+       "en": "Phlegma"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Phlegma cast 0.0 vs Dosis 1.5s (sheet).",
+     "note": ""
+    }
+   ],
+   "defensiveUtility": [],
+   "roleDuties": {
+    "enmity": [],
+    "mitigation": [
+     {
+      "id": "SGE.b2.mi.1",
+      "when": "Physis proactively",
+      "cond": [
+       "cooldown.ready:24288",
+       "party.lowest.hp.pct<=80",
+       "level>=20"
+      ],
+      "do": [
+       {
+        "actionId": 24288,
+        "name": "自生",
+        "en": "Physis"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5"
+      ],
+      "note": ""
+     }
+    ],
+    "healing": [
+     {
+      "id": "SGE.b2.kd.1",
+      "when": "fight start / after a main-tank change",
+      "cond": [
+       "status.self:心關 absent"
+      ],
+      "do": [
+       {
+        "actionId": 24285,
+        "name": "心關",
+        "en": "Kardia"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5"
+      ],
+      "note": "S5/S7: put Kardia on the main tank at the start; S4: free, indefinite, switch targets as needed (5s recast). Every attack spell then heals the Kardia target. (also cited S7, which cover other levels)"
+     },
+     {
+      "id": "SGE.b2.hl.diag",
+      "when": "Diagnosis for the lowest member",
+      "cond": [
+       "party.lowest.hp.pct<=60",
+       "level>=2"
+      ],
+      "do": [
+       {
+        "actionId": 24284,
+        "name": "診斷",
+        "en": "Diagnosis"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5"
+      ],
+      "note": ""
+     },
+     {
+      "id": "SGE.b2.hl.prog",
+      "when": "Prognosis for a raidwide",
+      "cond": [
+       "party.lowest.hp.pct<=70",
+       "incoming.raidwide",
+       "level>=10"
+      ],
+      "do": [
+       {
+        "actionId": 24286,
+        "name": "預後",
+        "en": "Prognosis"
+       }
+      ],
+      "basis": "recall",
+      "note": ""
+     }
+    ],
+    "mp": [
+     {
+      "id": "SGE.b2.mp.lucid",
+      "when": "Lucid Dreaming at low MP",
+      "cond": [
+       "mp.pct<=60",
+       "cooldown.ready:7562",
+       "level>=14"
+      ],
+      "do": [
+       {
+        "actionId": 7562,
+        "name": "醒夢",
+        "en": "Lucid Dreaming"
+       }
+      ],
+      "basis": "recall",
+      "note": ""
+     }
+    ],
+    "cleanse": [
+     {
+      "id": "SGE.b2.cl.1",
+      "when": "a party member has a dispellable debuff",
+      "cond": [
+       "level>=10",
+       "party.has.dispellable"
+      ],
+      "do": [
+       {
+        "actionId": 7568,
+        "name": "復原",
+        "en": "Esuna"
+       }
+      ],
+      "basis": "recall",
+      "note": "Esuna (復原 7568, 4 MP, 2.5s GCD) removes one removable debuff; role action."
+     }
+    ],
+    "raise": [
+     {
+      "id": "SGE.b2.rs.1",
+      "when": "Egeiro under Swiftcast",
+      "cond": [
+       "level>=12",
+       "party.dead>=1",
+       "status.self:即刻詠唱 present"
+      ],
+      "do": [
+       {
+        "actionId": 24287,
+        "name": "復甦",
+        "en": "Egeiro"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "8.0s hard-cast vs 0s.",
+      "note": "Swiftcast removes the 8s cast (sheet 24287)."
+     },
+     {
+      "id": "SGE.b2.rs.2",
+      "when": "press Swiftcast when someone is dead",
+      "cond": [
+       "level>=18",
+       "party.dead>=1",
+       "cooldown.ready:7561",
+       "status.self:即刻詠唱 absent"
+      ],
+      "do": [
+       {
+        "actionId": 7561,
+        "name": "即刻詠唱",
+        "en": "Swiftcast"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "60s recast vs 8s cast.",
+      "note": "Swiftcast Lv18 60s recast."
+     },
+     {
+      "id": "SGE.b2.rs.3",
+      "when": "hard-cast Egeiro with Swiftcast on cooldown",
+      "cond": [
+       "level>=12",
+       "party.dead>=1",
+       "cooldown.notready:7561"
+      ],
+      "do": [
+       {
+        "actionId": 24287,
+        "name": "復甦",
+        "en": "Egeiro"
+       }
+      ],
+      "basis": "recall",
+      "note": "Only when safe (8s cast)."
+     }
+    ]
+   },
+   "threshold": 3,
+   "opener": null
+  },
+  {
+   "id": "SGE.b3",
+   "levelMin": 30,
+   "levelMax": 44,
+   "reachNote": "Level-sync only (below start level 70).",
+   "kitChange": "均衡 (24290, Lv30): the next Dosis/Diagnosis/Prognosis becomes Eukrasian: 均衡注藥 (24293) 30s DoT, 均衡診斷 (24291) shield, 均衡預後 (24292) party shield (Eukrasia is a 1s GCD then the Eukrasian spell, 2.5s total per S7). 拯救 (24294, Lv35, 90s: Kardia heals x1.7 for 4 stacks), 神翼 (24295, Lv40, dash), Trait x1.3 at Lv40, 沉穩詠唱 Lv44.",
+   "newActions": [
+    {
+     "id": 24290,
+     "name": "均衡",
+     "lv": 30
+    },
+    {
+     "id": 24294,
+     "name": "拯救",
+     "lv": 35
+    },
+    {
+     "id": 24295,
+     "name": "神翼",
+     "lv": 40
+    }
+   ],
+   "opener": [
+    {
+     "id": "SGE.b3.op.1",
+     "when": "pre-pull: Eukrasian Diagnosis on the tank, then Dosis/DoT",
+     "cond": [
+      "time.since.combat.start<=0s"
+     ],
+     "do": [
+      {
+       "actionId": 24285,
+       "name": "心關",
+       "en": "Kardia"
+      },
+      {
+       "actionId": 24290,
+       "name": "均衡",
+       "en": "Eukrasia"
+      },
+      {
+       "actionId": 24291,
+       "name": "均衡診斷",
+       "en": "Eukrasian Diagnosis"
+      },
+      {
+       "actionId": 24290,
+       "name": "均衡",
+       "en": "Eukrasia"
+      },
+      {
+       "actionId": 24293,
+       "name": "均衡注藥",
+       "en": "Eukrasian Dosis"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S5 (Lv30-44): prepull Eukrasian Diagnosis on the tank (replaces Diagnosis as the single-target GCD heal); S7 opener: Eukrasian Diagnosis on the tank, then Eukrasian Dosis to apply the DoT. Eukrasia is pressed before each Eukrasian spell (sheet: 均衡 status). (also cited S7, which cover other levels)",
+     "sequence": true
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "SGE.b3.st.edot.edosis",
+     "when": "cast the Eukrasian DoT right after Eukrasia",
+     "cond": [
+      "status.self:均衡 present",
+      "status.target:均衡注藥 remaining<=3s"
+     ],
+     "do": [
+      {
+       "actionId": 24293,
+       "name": "均衡注藥",
+       "en": "Eukrasian Dosis"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Eukrasian cast follows the Eukrasia press (sheet: 均衡 status). (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SGE.b3.st.eukd.edosis",
+     "when": "press Eukrasia when the DoT is about to lapse",
+     "cond": [
+      "status.self:均衡 absent",
+      "target.ttk>=24s",
+      "status.target:均衡注藥 remaining<=3s"
+     ],
+     "do": [
+      {
+       "actionId": 24290,
+       "name": "均衡",
+       "en": "Eukrasia"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Keep the DoT up on targets that live long enough (break-even from S5 ttk guard). (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SGE.b3.st.phl.phlegma",
+     "when": "Phlegma charge",
+     "cond": [
+      "charges:24289>=1",
+      "target.within(6)"
+     ],
+     "do": [
+      {
+       "actionId": 24289,
+       "name": "發炎",
+       "en": "Phlegma"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S5: use Phlegma on cooldown; range 6y (recall). (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SGE.b3.st.dosis.dosis",
+     "when": "filler",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 24283,
+       "name": "注藥",
+       "en": "Dosis"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "(also cited S4, which cover other levels)"
+    }
+   ],
+   "aoe": [
+    {
+     "id": "SGE.b3.aoe.phl.phlegma",
+     "when": "Phlegma on 2+ targets",
+     "cond": [
+      "charges:24289>=1",
+      "enemies.near.target(5)>=2",
+      "target.within(6)"
+     ],
+     "do": [
+      {
+       "actionId": 24289,
+       "name": "發炎",
+       "en": "Phlegma"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Phlegma AoE hits all within 5y of the target; potency per target equals single target, so >=2 targets always beats Dosis (sheet 24289 text).",
+     "note": ""
+    }
+   ],
+   "thresholdArithmetic": "No AoE GCD yet (Dyskrasia is Lv46).",
+   "burst": [],
+   "resource": [],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "SGE.b3.mv.phl.phlegma",
+     "when": "move: Phlegma (instant)",
+     "cond": [
+      "moving",
+      "charges:24289>=1",
+      "target.within(6)"
+     ],
+     "do": [
+      {
+       "actionId": 24289,
+       "name": "發炎",
+       "en": "Phlegma"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Phlegma cast 0.0 (sheet) vs Dosis 1.5s.",
+     "note": ""
+    },
+    {
+     "id": "SGE.b3.mv.edot.edosis",
+     "when": "move: Eukrasian DoT (instant)",
+     "cond": [
+      "moving",
+      "status.self:均衡 present"
+     ],
+     "do": [
+      {
+       "actionId": 24293,
+       "name": "均衡注藥",
+       "en": "Eukrasian Dosis"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Eukrasian casts are instant (sheet cast 0.0).",
+     "note": ""
+    },
+    {
+     "id": "SGE.b3.mv.euk.edosis",
+     "when": "move: press Eukrasia when the DoT is due",
+     "cond": [
+      "moving",
+      "status.self:均衡 absent",
+      "status.target:均衡注藥 remaining<=3s"
+     ],
+     "do": [
+      {
+       "actionId": 24290,
+       "name": "均衡",
+       "en": "Eukrasia"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Eukrasia press has no cast time (sheet) so it can be pressed on the move.",
+     "note": ""
+    }
+   ],
+   "defensiveUtility": [],
+   "roleDuties": {
+    "enmity": [],
+    "mitigation": [
+     {
+      "id": "SGE.b3.mi.eprog.eprog",
+      "when": "Eukrasian Prognosis shield on raidwide",
+      "cond": [
+       "status.self:均衡 present",
+       "incoming.raidwide"
+      ],
+      "do": [
+       {
+        "actionId": 24292,
+        "name": "均衡預後",
+        "en": "Eukrasian Prognosis"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5"
+      ],
+      "note": "(also cited S4, which cover other levels)"
+     },
+     {
+      "id": "SGE.b3.mi.eukp",
+      "when": "press Eukrasia for the raid shield",
+      "cond": [
+       "status.self:均衡 absent",
+       "incoming.raidwide",
+       "level>=30"
+      ],
+      "do": [
+       {
+        "actionId": 24290,
+        "name": "均衡",
+        "en": "Eukrasia"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5"
+      ],
+      "note": "(also cited S4, which cover other levels)"
+     },
+     {
+      "id": "SGE.b3.mi.ediag",
+      "when": "Eukrasian Diagnosis shield on a tankbuster",
+      "cond": [
+       "status.self:均衡 present",
+       "incoming.tankbuster"
+      ],
+      "do": [
+       {
+        "actionId": 24291,
+        "name": "均衡診斷",
+        "en": "Eukrasian Diagnosis"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5"
+      ],
+      "note": "(also cited S4, which cover other levels)"
+     },
+     {
+      "id": "SGE.b3.mi.eukd",
+      "when": "press Eukrasia for the tank shield",
+      "cond": [
+       "status.self:均衡 absent",
+       "incoming.tankbuster",
+       "level>=30"
+      ],
+      "do": [
+       {
+        "actionId": 24290,
+        "name": "均衡",
+        "en": "Eukrasia"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5"
+      ],
+      "note": "(also cited S4, which cover other levels)"
+     },
+     {
+      "id": "SGE.b3.mi.sot",
+      "when": "Soteria on a tankbuster",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:24294",
+       "level>=35"
+      ],
+      "do": [
+       {
+        "actionId": 24294,
+        "name": "拯救",
+        "en": "Soteria"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5"
+      ],
+      "note": "Boosts Kardia heals (sheet); Lv94 recast 60s. (also cited S4, which cover other levels)"
+     }
+    ],
+    "healing": [
+     {
+      "id": "SGE.b3.kd.1",
+      "when": "fight start / after a main-tank change",
+      "cond": [
+       "status.self:心關 absent"
+      ],
+      "do": [
+       {
+        "actionId": 24285,
+        "name": "心關",
+        "en": "Kardia"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5"
+      ],
+      "note": "S5/S7: put Kardia on the main tank at the start; S4: free, indefinite, switch targets as needed (5s recast). Every attack spell then heals the Kardia target. (also cited S7, which cover other levels)"
+     },
+     {
+      "id": "SGE.b3.hl.phy",
+      "when": "Physis proactive heal",
+      "cond": [
+       "cooldown.ready:24288",
+       "party.lowest.hp.pct<=80",
+       "level>=20",
+       "level<60"
+      ],
+      "do": [
+       {
+        "actionId": 24288,
+        "name": "自生",
+        "en": "Physis"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5"
+      ],
+      "note": "S5: Physis on a trash pull. (also cited S4, which cover other levels)"
+     },
+     {
+      "id": "SGE.b3.hl.diag",
+      "when": "Diagnosis as a last resort",
+      "cond": [
+       "party.lowest.hp.pct<=50"
+      ],
+      "do": [
+       {
+        "actionId": 24284,
+        "name": "診斷",
+        "en": "Diagnosis"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5"
+      ],
+      "note": "S4: GCD heals are the last resort. (also cited S4, which cover other levels)"
+     },
+     {
+      "id": "SGE.b3.hl.prog",
+      "when": "Prognosis for the whole party",
+      "cond": [
+       "party.lowest.hp.pct<=50",
+       "level>=10"
+      ],
+      "do": [
+       {
+        "actionId": 24286,
+        "name": "預後",
+        "en": "Prognosis"
+       }
+      ],
+      "basis": "recall",
+      "note": ""
+     }
+    ],
+    "mp": [
+     {
+      "id": "SGE.b3.mp.lucid",
+      "when": "Lucid Dreaming at low MP",
+      "cond": [
+       "mp.pct<=60",
+       "cooldown.ready:7562",
+       "level>=14"
+      ],
+      "do": [
+       {
+        "actionId": 7562,
+        "name": "醒夢",
+        "en": "Lucid Dreaming"
+       }
+      ],
+      "basis": "recall",
+      "note": "Role action; threshold is a tunable default."
+     }
+    ],
+    "cleanse": [
+     {
+      "id": "SGE.b3.cl.1",
+      "when": "a party member has a dispellable debuff",
+      "cond": [
+       "level>=10",
+       "party.has.dispellable"
+      ],
+      "do": [
+       {
+        "actionId": 7568,
+        "name": "復原",
+        "en": "Esuna"
+       }
+      ],
+      "basis": "recall",
+      "note": "Esuna (復原 7568, 4 MP, 2.5s GCD) removes one removable debuff; role action."
+     }
+    ],
+    "raise": [
+     {
+      "id": "SGE.b3.rs.1",
+      "when": "Egeiro under Swiftcast",
+      "cond": [
+       "level>=12",
+       "party.dead>=1",
+       "status.self:即刻詠唱 present"
+      ],
+      "do": [
+       {
+        "actionId": 24287,
+        "name": "復甦",
+        "en": "Egeiro"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "8.0s hard-cast vs 0s.",
+      "note": "Swiftcast removes the 8s cast (sheet 24287)."
+     },
+     {
+      "id": "SGE.b3.rs.2",
+      "when": "press Swiftcast when someone is dead",
+      "cond": [
+       "level>=18",
+       "party.dead>=1",
+       "cooldown.ready:7561",
+       "status.self:即刻詠唱 absent"
+      ],
+      "do": [
+       {
+        "actionId": 7561,
+        "name": "即刻詠唱",
+        "en": "Swiftcast"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "60s recast vs 8s cast.",
+      "note": "Swiftcast Lv18 60s recast."
+     },
+     {
+      "id": "SGE.b3.rs.3",
+      "when": "hard-cast Egeiro with Swiftcast on cooldown",
+      "cond": [
+       "level>=12",
+       "party.dead>=1",
+       "cooldown.notready:7561"
+      ],
+      "do": [
+       {
+        "actionId": 24287,
+        "name": "復甦",
+        "en": "Egeiro"
+       }
+      ],
+      "basis": "recall",
+      "note": "Only when safe (8s cast)."
+     }
+    ]
+   },
+   "threshold": 3
+  },
+  {
+   "id": "SGE.b4",
+   "levelMin": 45,
+   "levelMax": 65,
+   "reachNote": "Level-sync only (below start level 70).",
+   "kitChange": "蛇膽 trait (Lv45): Addersgall, 1 stack per 20s, max 3, also gained out of combat. 靈橡清汁 (24296, Lv45, oGCD 600, 1s recast, 7% MP), 失衡 (24297, Lv46, PBAoE 160 instant), 營救 (7571, Lv48, role), 堅角清汁 (24298, Lv50, 10% party mitigation 15s, 30s), 寄生清汁 (24299, Lv52, 400 party, 7% MP), 活化 (24300, Lv56), 消化 (24301, Lv58), 自生II (24302, Lv60, 130 regen + 10% healing received), 白牛清汁 (24303, Lv62, 700 + 10% mit 15s, 45s, 7% MP), traits Lv54/64 (Dosis 250/300, Phlegma 330/400, Eukrasian Dosis 35/40).",
+   "newActions": [
+    {
+     "id": 24296,
+     "name": "靈橡清汁",
+     "lv": 45
+    },
+    {
+     "id": 24297,
+     "name": "失衡",
+     "lv": 46
+    },
+    {
+     "id": 24298,
+     "name": "堅角清汁",
+     "lv": 50
+    },
+    {
+     "id": 24299,
+     "name": "寄生清汁",
+     "lv": 52
+    },
+    {
+     "id": 24300,
+     "name": "活化",
+     "lv": 56
+    },
+    {
+     "id": 24301,
+     "name": "消化",
+     "lv": 58
+    },
+    {
+     "id": 24302,
+     "name": "自生II",
+     "lv": 60
+    },
+    {
+     "id": 24303,
+     "name": "白牛清汁",
+     "lv": 62
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "SGE.b4.st.edot.edosis",
+     "when": "cast the Eukrasian DoT right after Eukrasia",
+     "cond": [
+      "status.self:均衡 present",
+      "status.target:均衡注藥 remaining<=3s"
+     ],
+     "do": [
+      {
+       "actionId": 24293,
+       "name": "均衡注藥",
+       "en": "Eukrasian Dosis"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Eukrasian cast follows the Eukrasia press (sheet: 均衡 status). (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SGE.b4.st.eukd.edosis",
+     "when": "press Eukrasia when the DoT is about to lapse",
+     "cond": [
+      "status.self:均衡 absent",
+      "target.ttk>=24s",
+      "status.target:均衡注藥 remaining<=3s"
+     ],
+     "do": [
+      {
+       "actionId": 24290,
+       "name": "均衡",
+       "en": "Eukrasia"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Keep the DoT up on targets that live long enough (break-even from S5 ttk guard). (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SGE.b4.st.phl.phlegma",
+     "when": "Phlegma charge",
+     "cond": [
+      "charges:24289>=1",
+      "target.within(6)"
+     ],
+     "do": [
+      {
+       "actionId": 24289,
+       "name": "發炎",
+       "en": "Phlegma"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S5: use Phlegma on cooldown; range 6y (recall). (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SGE.b4.st.dosis.dosis",
+     "when": "filler",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 24283,
+       "name": "注藥",
+       "en": "Dosis"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "(also cited S4, which cover other levels)"
+    }
+   ],
+   "aoe": [
+    {
+     "id": "SGE.b4.aoe.phl.phlegma",
+     "when": "Phlegma on 2+ targets",
+     "cond": [
+      "charges:24289>=1",
+      "enemies.near.target(5)>=2",
+      "target.within(6)"
+     ],
+     "do": [
+      {
+       "actionId": 24289,
+       "name": "發炎",
+       "en": "Phlegma"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Phlegma AoE hits all within 5y of the target; potency per target equals single target, so >=2 targets always beats Dosis (sheet 24289 text).",
+     "note": ""
+    },
+    {
+     "id": "SGE.b4.aoe.dys.dyskrasia",
+     "when": "Dyskrasia on 3+ targets",
+     "cond": [
+      "enemies.near.target(5)>=3",
+      "level>=46"
+     ],
+     "do": [
+      {
+       "actionId": 24297,
+       "name": "失衡",
+       "en": "Dyskrasia"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S5: Dyskrasia replaces Dosis on multiple targets. (also cited S4, which cover other levels)"
+    }
+   ],
+   "thresholdArithmetic": "Dyskrasia 160 (row 24297) vs Dosis 250 (Lv54, trait 371) / 300 (Lv64, trait 372): 2 targets = 320 vs 300 (+7%, but 4 MP vs 3) -> 3 targets = 480 (+60%). At Lv46-53 Dosis base is unresolved. Threshold 3 (S5 says 'multiple targets'; S5 at Lv90-100 says 3+).",
+   "burst": [],
+   "resource": [
+    {
+     "id": "SGE.b4.res.cap",
+     "when": "spend Addersgall before it caps at 3",
+     "cond": [
+      "gauge:Addersgall>=3",
+      "level>=45"
+     ],
+     "do": [
+      {
+       "actionId": 24296,
+       "name": "靈橡清汁",
+       "en": "Druochole"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Sheet/S3: one stack per 20s, max 3; at 3 the next stack is lost, so spend one on a heal (Druochole costs 1 stack, 1s recast).",
+     "note": ""
+    }
+   ],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "SGE.b4.mv.phl.phlegma",
+     "when": "move: Phlegma (instant)",
+     "cond": [
+      "moving",
+      "charges:24289>=1",
+      "target.within(6)"
+     ],
+     "do": [
+      {
+       "actionId": 24289,
+       "name": "發炎",
+       "en": "Phlegma"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Phlegma cast 0.0 (sheet) vs Dosis 1.5s.",
+     "note": ""
+    },
+    {
+     "id": "SGE.b4.mv.edot.edosis",
+     "when": "move: Eukrasian DoT (instant)",
+     "cond": [
+      "moving",
+      "status.self:均衡 present"
+     ],
+     "do": [
+      {
+       "actionId": 24293,
+       "name": "均衡注藥",
+       "en": "Eukrasian Dosis"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Eukrasian casts are instant (sheet cast 0.0).",
+     "note": ""
+    },
+    {
+     "id": "SGE.b4.mv.euk.edosis",
+     "when": "move: press Eukrasia when the DoT is due",
+     "cond": [
+      "moving",
+      "status.self:均衡 absent",
+      "status.target:均衡注藥 remaining<=3s"
+     ],
+     "do": [
+      {
+       "actionId": 24290,
+       "name": "均衡",
+       "en": "Eukrasia"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Eukrasia press has no cast time (sheet) so it can be pressed on the move.",
+     "note": ""
+    },
+    {
+     "id": "SGE.b4.mv.dys.dyskrasia",
+     "when": "move: Dyskrasia (instant)",
+     "cond": [
+      "moving",
+      "level>=46"
+     ],
+     "do": [
+      {
+       "actionId": 24297,
+       "name": "失衡",
+       "en": "Dyskrasia"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Dyskrasia cast 0.0 (sheet).",
+     "note": ""
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "SGE.b4.du.1",
+     "when": "tank being pulled away",
+     "cond": [
+      "level>=48",
+      "tank.has_enmity==false"
+     ],
+     "do": [
+      {
+       "actionId": 7571,
+       "name": "營救",
+       "en": "Rescue"
+      }
+     ],
+     "basis": "recall",
+     "note": "Rescue is a role utility, not part of the damage loop."
+    }
+   ],
+   "roleDuties": {
+    "enmity": [],
+    "mitigation": [
+     {
+      "id": "SGE.b4.mi.kera",
+      "when": "Kerachole on raidwide",
+      "cond": [
+       "incoming.raidwide",
+       "gauge:Addersgall>=1",
+       "level>=50"
+      ],
+      "do": [
+       {
+        "actionId": 24298,
+        "name": "堅角清汁",
+        "en": "Kerachole"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5"
+      ],
+      "note": "Costs one Addersgall stack, no MP (sheet). (also cited S4, which cover other levels)"
+     },
+     {
+      "id": "SGE.b4.mi.eprog.eprog",
+      "when": "Eukrasian Prognosis shield on raidwide",
+      "cond": [
+       "status.self:均衡 present",
+       "incoming.raidwide"
+      ],
+      "do": [
+       {
+        "actionId": 24292,
+        "name": "均衡預後",
+        "en": "Eukrasian Prognosis"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5"
+      ],
+      "note": "(also cited S4, which cover other levels)"
+     },
+     {
+      "id": "SGE.b4.mi.eukp",
+      "when": "press Eukrasia for the raid shield",
+      "cond": [
+       "status.self:均衡 absent",
+       "incoming.raidwide",
+       "level>=30"
+      ],
+      "do": [
+       {
+        "actionId": 24290,
+        "name": "均衡",
+        "en": "Eukrasia"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5"
+      ],
+      "note": "(also cited S4, which cover other levels)"
+     },
+     {
+      "id": "SGE.b4.mi.ediag",
+      "when": "Eukrasian Diagnosis shield on a tankbuster",
+      "cond": [
+       "status.self:均衡 present",
+       "incoming.tankbuster"
+      ],
+      "do": [
+       {
+        "actionId": 24291,
+        "name": "均衡診斷",
+        "en": "Eukrasian Diagnosis"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5"
+      ],
+      "note": "(also cited S4, which cover other levels)"
+     },
+     {
+      "id": "SGE.b4.mi.eukd",
+      "when": "press Eukrasia for the tank shield",
+      "cond": [
+       "status.self:均衡 absent",
+       "incoming.tankbuster",
+       "level>=30"
+      ],
+      "do": [
+       {
+        "actionId": 24290,
+        "name": "均衡",
+        "en": "Eukrasia"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5"
+      ],
+      "note": "(also cited S4, which cover other levels)"
+     },
+     {
+      "id": "SGE.b4.mi.tauro",
+      "when": "Taurochole on a tankbuster",
+      "cond": [
+       "incoming.tankbuster",
+       "gauge:Addersgall>=1",
+       "level>=62"
+      ],
+      "do": [
+       {
+        "actionId": 24303,
+        "name": "白牛清汁",
+        "en": "Taurochole"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5"
+      ],
+      "note": "700p heal plus 10% mitigation (S5). (also cited S4, which cover other levels)"
+     },
+     {
+      "id": "SGE.b4.mi.sot",
+      "when": "Soteria on a tankbuster",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:24294",
+       "level>=35"
+      ],
+      "do": [
+       {
+        "actionId": 24294,
+        "name": "拯救",
+        "en": "Soteria"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5"
+      ],
+      "note": "Boosts Kardia heals (sheet); Lv94 recast 60s. (also cited S4, which cover other levels)"
+     }
+    ],
+    "healing": [
+     {
+      "id": "SGE.b4.kd.1",
+      "when": "fight start / after a main-tank change",
+      "cond": [
+       "status.self:心關 absent"
+      ],
+      "do": [
+       {
+        "actionId": 24285,
+        "name": "心關",
+        "en": "Kardia"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5"
+      ],
+      "note": "S5/S7: put Kardia on the main tank at the start; S4: free, indefinite, switch targets as needed (5s recast). Every attack spell then heals the Kardia target. (also cited S7, which cover other levels)"
+     },
+     {
+      "id": "SGE.b4.hl.dru",
+      "when": "Druochole for single target",
+      "cond": [
+       "gauge:Addersgall>=1",
+       "party.lowest.hp.pct<=70",
+       "level>=45"
+      ],
+      "do": [
+       {
+        "actionId": 24296,
+        "name": "靈橡清汁",
+        "en": "Druochole"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5"
+      ],
+      "note": "S4: oGCD heals first. (also cited S4, which cover other levels)"
+     },
+     {
+      "id": "SGE.b4.hl.tau",
+      "when": "Taurochole on the tank",
+      "cond": [
+       "gauge:Addersgall>=1",
+       "party.tank.hp.pct<=70",
+       "level>=62"
+      ],
+      "do": [
+       {
+        "actionId": 24303,
+        "name": "白牛清汁",
+        "en": "Taurochole"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5"
+      ],
+      "note": "(also cited S4, which cover other levels)"
+     },
+     {
+      "id": "SGE.b4.hl.ixo",
+      "when": "Ixochole on a raidwide",
+      "cond": [
+       "gauge:Addersgall>=1",
+       "party.lowest.hp.pct<=70",
+       "incoming.raidwide",
+       "level>=52"
+      ],
+      "do": [
+       {
+        "actionId": 24299,
+        "name": "寄生清汁",
+        "en": "Ixochole"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5"
+      ],
+      "note": "(also cited S4, which cover other levels)"
+     },
+     {
+      "id": "SGE.b4.hl.zoe",
+      "when": "Zoe before a GCD heal",
+      "cond": [
+       "cooldown.ready:24300",
+       "party.lowest.hp.pct<=60",
+       "level>=56"
+      ],
+      "do": [
+       {
+        "actionId": 24300,
+        "name": "活化",
+        "en": "Zoe"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5"
+      ],
+      "note": "S4: Zoe boosts the next GCD heal by 50%. (also cited S4, which cover other levels)"
+     },
+     {
+      "id": "SGE.b4.hl.pepsis",
+      "when": "Pepsis to convert a shield to healing",
+      "cond": [
+       "party.has.shield",
+       "party.lowest.hp.pct<=60",
+       "level>=58"
+      ],
+      "do": [
+       {
+        "actionId": 24301,
+        "name": "消化",
+        "en": "Pepsis"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5"
+      ],
+      "note": "S6: converts an Eukrasian shield to healing. (also cited S4, which cover other levels)"
+     },
+     {
+      "id": "SGE.b4.hl.phy",
+      "when": "Physis proactive heal",
+      "cond": [
+       "cooldown.ready:24288",
+       "party.lowest.hp.pct<=80",
+       "level>=20",
+       "level<60"
+      ],
+      "do": [
+       {
+        "actionId": 24288,
+        "name": "自生",
+        "en": "Physis"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5"
+      ],
+      "note": "S5: Physis on a trash pull. (also cited S4, which cover other levels)"
+     },
+     {
+      "id": "SGE.b4.hl.phy2",
+      "when": "Physis II proactive heal",
+      "cond": [
+       "cooldown.ready:24302",
+       "party.lowest.hp.pct<=80",
+       "level>=60"
+      ],
+      "do": [
+       {
+        "actionId": 24302,
+        "name": "自生II",
+        "en": "Physis II"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5"
+      ],
+      "note": "S5: Physis II raises Physis to 650 and adds a healing buff. (also cited S4, which cover other levels)"
+     },
+     {
+      "id": "SGE.b4.hl.diag",
+      "when": "Diagnosis as a last resort",
+      "cond": [
+       "party.lowest.hp.pct<=50"
+      ],
+      "do": [
+       {
+        "actionId": 24284,
+        "name": "診斷",
+        "en": "Diagnosis"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5"
+      ],
+      "note": "S4: GCD heals are the last resort. (also cited S4, which cover other levels)"
+     },
+     {
+      "id": "SGE.b4.hl.prog",
+      "when": "Prognosis for the whole party",
+      "cond": [
+       "party.lowest.hp.pct<=50",
+       "level>=10"
+      ],
+      "do": [
+       {
+        "actionId": 24286,
+        "name": "預後",
+        "en": "Prognosis"
+       }
+      ],
+      "basis": "recall",
+      "note": ""
+     }
+    ],
+    "mp": [
+     {
+      "id": "SGE.b4.mp.lucid",
+      "when": "Lucid Dreaming at low MP",
+      "cond": [
+       "mp.pct<=60",
+       "cooldown.ready:7562",
+       "level>=14"
+      ],
+      "do": [
+       {
+        "actionId": 7562,
+        "name": "醒夢",
+        "en": "Lucid Dreaming"
+       }
+      ],
+      "basis": "recall",
+      "note": "Role action; threshold is a tunable default."
+     },
+     {
+      "id": "SGE.b4.mp.dru",
+      "when": "Druochole restores 7% max MP",
+      "cond": [
+       "mp.pct<=70",
+       "gauge:Addersgall>=1",
+       "level>=45"
+      ],
+      "do": [
+       {
+        "actionId": 24296,
+        "name": "靈橡清汁",
+        "en": "Druochole"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "note": "Sheet 24296: restores 7% of max MP. S5 says about 700 MP; the sheet wins. (also cited S4, which cover other levels)",
+      "arithmetic": "MP restore value from TC tooltip (rows cited in note); no fetched guide states the usage."
+     }
+    ],
+    "cleanse": [
+     {
+      "id": "SGE.b4.cl.1",
+      "when": "a party member has a dispellable debuff",
+      "cond": [
+       "level>=10",
+       "party.has.dispellable"
+      ],
+      "do": [
+       {
+        "actionId": 7568,
+        "name": "復原",
+        "en": "Esuna"
+       }
+      ],
+      "basis": "recall",
+      "note": "Esuna (復原 7568, 4 MP, 2.5s GCD) removes one removable debuff; role action."
+     }
+    ],
+    "raise": [
+     {
+      "id": "SGE.b4.rs.1",
+      "when": "Egeiro under Swiftcast",
+      "cond": [
+       "level>=12",
+       "party.dead>=1",
+       "status.self:即刻詠唱 present"
+      ],
+      "do": [
+       {
+        "actionId": 24287,
+        "name": "復甦",
+        "en": "Egeiro"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "8.0s hard-cast vs 0s.",
+      "note": "Swiftcast removes the 8s cast (sheet 24287)."
+     },
+     {
+      "id": "SGE.b4.rs.2",
+      "when": "press Swiftcast when someone is dead",
+      "cond": [
+       "level>=18",
+       "party.dead>=1",
+       "cooldown.ready:7561",
+       "status.self:即刻詠唱 absent"
+      ],
+      "do": [
+       {
+        "actionId": 7561,
+        "name": "即刻詠唱",
+        "en": "Swiftcast"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "60s recast vs 8s cast.",
+      "note": "Swiftcast Lv18 60s recast."
+     },
+     {
+      "id": "SGE.b4.rs.3",
+      "when": "hard-cast Egeiro with Swiftcast on cooldown",
+      "cond": [
+       "level>=12",
+       "party.dead>=1",
+       "cooldown.notready:7561"
+      ],
+      "do": [
+       {
+        "actionId": 24287,
+        "name": "復甦",
+        "en": "Egeiro"
+       }
+      ],
+      "basis": "recall",
+      "note": "Only when safe (8s cast)."
+     }
+    ]
+   },
+   "threshold": 3,
+   "opener": null
+  },
+  {
+   "id": "SGE.b5",
+   "levelMin": 66,
+   "levelMax": 79,
+   "reachNote": "Start level 70: the player arrives with this kit at Lv70.",
+   "kitChange": "蛇刺 trait (Lv66): gained when a 均衡診斷 (or self 均衡預後) shield is fully consumed, max 3. 箭毒 (24304, Lv66, instant AoE, needs Addersting), 輸血 (24305, Lv70, shield 300 + Haima stacks), 注藥II/發炎II/均衡注藥II (Lv72, Dosis II 320, Phlegma II 490), 根素 (24309, Lv74), 整體論 (24310, Lv76, party 300 heal + shield + 10% mit), 堅角清汁 also gives regen (Lv78).",
+   "newActions": [
+    {
+     "id": 24304,
+     "name": "箭毒",
+     "lv": 66
+    },
+    {
+     "id": 24305,
+     "name": "輸血",
+     "lv": 70
+    },
+    {
+     "id": 24306,
+     "name": "注藥II",
+     "lv": 72
+    },
+    {
+     "id": 24307,
+     "name": "發炎II",
+     "lv": 72
+    },
+    {
+     "id": 24309,
+     "name": "根素",
+     "lv": 74
+    },
+    {
+     "id": 24310,
+     "name": "整體論",
+     "lv": 76
+    }
+   ],
+   "opener": [
+    {
+     "id": "SGE.b5.op.1",
+     "when": "pre-pull",
+     "cond": [
+      "time.since.combat.start<=0s",
+      "level<72"
+     ],
+     "do": [
+      {
+       "actionId": 24285,
+       "name": "心關",
+       "en": "Kardia"
+      },
+      {
+       "actionId": 24290,
+       "name": "均衡",
+       "en": "Eukrasia"
+      },
+      {
+       "actionId": 24291,
+       "name": "均衡診斷",
+       "en": "Eukrasian Diagnosis"
+      },
+      {
+       "actionId": 24304,
+       "name": "箭毒",
+       "en": "Toxikon"
+      },
+      {
+       "actionId": 24290,
+       "name": "均衡",
+       "en": "Eukrasia"
+      },
+      {
+       "actionId": 24293,
+       "name": "均衡注藥",
+       "en": "Eukrasian Dosis"
+      },
+      {
+       "actionId": 24289,
+       "name": "發炎",
+       "en": "Phlegma"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S7"
+     ],
+     "note": "S7 (Lv70): pre-cast Eukrasian Diagnosis on the tank for the shield, Toxikon first (a broken shield gives Addersting), then Eukrasian Dosis to apply the DoT, and about 3 GCDs in Phlegma. Toxikon is only available if the pre-pull shield was broken (S7: a broken Eukrasian Diagnosis shield gives Addersting); skip the step otherwise. Eukrasia is pressed before each Eukrasian spell.",
+     "sequence": true
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "SGE.b5.st.edot.edosis",
+     "when": "cast the Eukrasian DoT right after Eukrasia",
+     "cond": [
+      "status.self:均衡 present",
+      "status.target:均衡注藥 remaining<=3s",
+      "level<72"
+     ],
+     "do": [
+      {
+       "actionId": 24293,
+       "name": "均衡注藥",
+       "en": "Eukrasian Dosis"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S4",
+      "S7"
+     ],
+     "note": "Eukrasian cast follows the Eukrasia press (sheet: 均衡 status)."
+    },
+    {
+     "id": "SGE.b5.st.eukd.edosis",
+     "when": "press Eukrasia when the DoT is about to lapse",
+     "cond": [
+      "status.self:均衡 absent",
+      "target.ttk>=16s",
+      "status.target:均衡注藥 remaining<=3s",
+      "level<72"
+     ],
+     "do": [
+      {
+       "actionId": 24290,
+       "name": "均衡",
+       "en": "Eukrasia"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S4",
+      "S7"
+     ],
+     "note": "Keep the DoT up on targets that live long enough (break-even from S5 ttk guard)."
+    },
+    {
+     "id": "SGE.b5.st.edot.edosis2",
+     "when": "cast the Eukrasian DoT right after Eukrasia",
+     "cond": [
+      "status.self:均衡 present",
+      "status.target:均衡注藥II remaining<=3s",
+      "level>=72"
+     ],
+     "do": [
+      {
+       "actionId": 24308,
+       "name": "均衡注藥II",
+       "en": "Eukrasian Dosis II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S4",
+      "S7"
+     ],
+     "note": "Eukrasian cast follows the Eukrasia press (sheet: 均衡 status)."
+    },
+    {
+     "id": "SGE.b5.st.eukd.edosis2",
+     "when": "press Eukrasia when the DoT is about to lapse",
+     "cond": [
+      "status.self:均衡 absent",
+      "target.ttk>=16s",
+      "status.target:均衡注藥II remaining<=3s",
+      "level>=72"
+     ],
+     "do": [
+      {
+       "actionId": 24290,
+       "name": "均衡",
+       "en": "Eukrasia"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S4",
+      "S7"
+     ],
+     "note": "Keep the DoT up on targets that live long enough (break-even from S5 ttk guard)."
+    },
+    {
+     "id": "SGE.b5.st.phl.phlegma",
+     "when": "Phlegma charge",
+     "cond": [
+      "charges:24289>=1",
+      "target.within(6)",
+      "level<72"
+     ],
+     "do": [
+      {
+       "actionId": 24289,
+       "name": "發炎",
+       "en": "Phlegma"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S4",
+      "S7"
+     ],
+     "note": "S5: use Phlegma on cooldown; range 6y (recall)."
+    },
+    {
+     "id": "SGE.b5.st.phl.phlegma2",
+     "when": "Phlegma charge",
+     "cond": [
+      "charges:24307>=1",
+      "target.within(6)",
+      "level>=72"
+     ],
+     "do": [
+      {
+       "actionId": 24307,
+       "name": "發炎II",
+       "en": "Phlegma II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S4",
+      "S7"
+     ],
+     "note": "S5: use Phlegma on cooldown; range 6y (recall)."
+    },
+    {
+     "id": "SGE.b5.st.tox.toxikon",
+     "when": "spend Addersting while moving",
+     "cond": [
+      "gauge:Addersting>=1",
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 24304,
+       "name": "箭毒",
+       "en": "Toxikon"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S4",
+      "S7"
+     ],
+     "note": "S4/S5: Toxikon is the instant filler."
+    },
+    {
+     "id": "SGE.b5.st.toxcap.toxikon",
+     "when": "Addersting at the cap",
+     "cond": [
+      "gauge:Addersting>=3"
+     ],
+     "do": [
+      {
+       "actionId": 24304,
+       "name": "箭毒",
+       "en": "Toxikon"
+      }
+     ],
+     "basis": "recall",
+     "note": "Cap of 3 stacks is recall; spend before overcap."
+    },
+    {
+     "id": "SGE.b5.st.dosis.dosis",
+     "when": "filler",
+     "cond": [
+      "level<72"
+     ],
+     "do": [
+      {
+       "actionId": 24283,
+       "name": "注藥",
+       "en": "Dosis"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S4",
+      "S7"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SGE.b5.st.dosis.dosis2",
+     "when": "filler",
+     "cond": [
+      "level>=72"
+     ],
+     "do": [
+      {
+       "actionId": 24306,
+       "name": "注藥II",
+       "en": "Dosis II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S4",
+      "S7"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": [
+    {
+     "id": "SGE.b5.aoe.phl.phlegma",
+     "when": "Phlegma on 2+ targets",
+     "cond": [
+      "charges:24289>=1",
+      "enemies.near.target(5)>=2",
+      "target.within(6)",
+      "level<72"
+     ],
+     "do": [
+      {
+       "actionId": 24289,
+       "name": "發炎",
+       "en": "Phlegma"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Phlegma AoE hits all within 5y of the target; potency per target equals single target, so >=2 targets always beats Dosis (sheet 24289 text).",
+     "note": ""
+    },
+    {
+     "id": "SGE.b5.aoe.phl.phlegma2",
+     "when": "Phlegma on 2+ targets",
+     "cond": [
+      "charges:24307>=1",
+      "enemies.near.target(5)>=2",
+      "target.within(6)",
+      "level>=72"
+     ],
+     "do": [
+      {
+       "actionId": 24307,
+       "name": "發炎II",
+       "en": "Phlegma II"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Phlegma AoE hits all within 5y of the target; potency per target equals single target, so >=2 targets always beats Dosis (sheet 24289 text).",
+     "note": ""
+    },
+    {
+     "id": "SGE.b5.aoe.dys.dyskrasia",
+     "when": "Dyskrasia on 3+ targets",
+     "cond": [
+      "enemies.near.target(5)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 24297,
+       "name": "失衡",
+       "en": "Dyskrasia"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S4",
+      "S7"
+     ],
+     "note": "S5: Dyskrasia replaces Dosis on multiple targets."
+    },
+    {
+     "id": "SGE.b5.aoe.tox.toxikon",
+     "when": "Toxikon on 3+ targets",
+     "cond": [
+      "gauge:Addersting>=1",
+      "enemies.near.target(5)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 24304,
+       "name": "箭毒",
+       "en": "Toxikon"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S4",
+      "S7"
+     ],
+     "note": ""
+    }
+   ],
+   "thresholdArithmetic": "Dyskrasia 160 (row 24297) x N vs Dosis II 320 (row 24306): N=2 ties (320), N=3 = 480 (+50%). Threshold 3.",
+   "burst": [],
+   "resource": [
+    {
+     "id": "SGE.b5.res.rhiz",
+     "when": "Rhizomata when Addersgall is low",
+     "cond": [
+      "gauge:Addersgall<=2",
+      "cooldown.ready:24309",
+      "level>=74"
+     ],
+     "do": [
+      {
+       "actionId": 24309,
+       "name": "根素",
+       "en": "Rhizomata"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S4",
+      "S7"
+     ],
+     "note": "Gives an Addersgall stack (sheet)."
+    },
+    {
+     "id": "SGE.b5.res.cap",
+     "when": "spend Addersgall before it caps at 3",
+     "cond": [
+      "gauge:Addersgall>=3",
+      "level>=45"
+     ],
+     "do": [
+      {
+       "actionId": 24296,
+       "name": "靈橡清汁",
+       "en": "Druochole"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Sheet/S3: one stack per 20s, max 3; at 3 the next stack is lost, so spend one on a heal (Druochole costs 1 stack, 1s recast).",
+     "note": ""
+    }
+   ],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "SGE.b5.mv.phl.phlegma",
+     "when": "move: Phlegma (instant)",
+     "cond": [
+      "moving",
+      "charges:24289>=1",
+      "target.within(6)",
+      "level<72"
+     ],
+     "do": [
+      {
+       "actionId": 24289,
+       "name": "發炎",
+       "en": "Phlegma"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Phlegma cast 0.0 (sheet) vs Dosis 1.5s.",
+     "note": ""
+    },
+    {
+     "id": "SGE.b5.mv.phl.phlegma2",
+     "when": "move: Phlegma (instant)",
+     "cond": [
+      "moving",
+      "charges:24307>=1",
+      "target.within(6)",
+      "level>=72"
+     ],
+     "do": [
+      {
+       "actionId": 24307,
+       "name": "發炎II",
+       "en": "Phlegma II"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Phlegma cast 0.0 (sheet) vs Dosis 1.5s.",
+     "note": ""
+    },
+    {
+     "id": "SGE.b5.mv.tox.toxikon",
+     "when": "move: Toxikon (instant)",
+     "cond": [
+      "moving",
+      "gauge:Addersting>=1"
+     ],
+     "do": [
+      {
+       "actionId": 24304,
+       "name": "箭毒",
+       "en": "Toxikon"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S4",
+      "S7"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SGE.b5.mv.edot.edosis",
+     "when": "move: Eukrasian DoT (instant)",
+     "cond": [
+      "moving",
+      "status.self:均衡 present",
+      "level<72"
+     ],
+     "do": [
+      {
+       "actionId": 24293,
+       "name": "均衡注藥",
+       "en": "Eukrasian Dosis"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Eukrasian casts are instant (sheet cast 0.0).",
+     "note": ""
+    },
+    {
+     "id": "SGE.b5.mv.edot.edosis2",
+     "when": "move: Eukrasian DoT (instant)",
+     "cond": [
+      "moving",
+      "status.self:均衡 present",
+      "level>=72"
+     ],
+     "do": [
+      {
+       "actionId": 24308,
+       "name": "均衡注藥II",
+       "en": "Eukrasian Dosis II"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Eukrasian casts are instant (sheet cast 0.0).",
+     "note": ""
+    },
+    {
+     "id": "SGE.b5.mv.euk.edosis",
+     "when": "move: press Eukrasia when the DoT is due",
+     "cond": [
+      "moving",
+      "status.self:均衡 absent",
+      "status.target:均衡注藥 remaining<=3s",
+      "level<72"
+     ],
+     "do": [
+      {
+       "actionId": 24290,
+       "name": "均衡",
+       "en": "Eukrasia"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Eukrasia press has no cast time (sheet) so it can be pressed on the move.",
+     "note": ""
+    },
+    {
+     "id": "SGE.b5.mv.euk.edosis2",
+     "when": "move: press Eukrasia when the DoT is due",
+     "cond": [
+      "moving",
+      "status.self:均衡 absent",
+      "status.target:均衡注藥II remaining<=3s",
+      "level>=72"
+     ],
+     "do": [
+      {
+       "actionId": 24290,
+       "name": "均衡",
+       "en": "Eukrasia"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Eukrasia press has no cast time (sheet) so it can be pressed on the move.",
+     "note": ""
+    },
+    {
+     "id": "SGE.b5.mv.dys.dyskrasia",
+     "when": "move: Dyskrasia (instant)",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 24297,
+       "name": "失衡",
+       "en": "Dyskrasia"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Dyskrasia cast 0.0 (sheet).",
+     "note": ""
+    }
+   ],
+   "defensiveUtility": [],
+   "roleDuties": {
+    "enmity": [],
+    "mitigation": [
+     {
+      "id": "SGE.b5.mi.holos",
+      "when": "Holos on raidwide",
+      "cond": [
+       "incoming.raidwide",
+       "cooldown.ready:24310",
+       "level>=76"
+      ],
+      "do": [
+       {
+        "actionId": 24310,
+        "name": "整體論",
+        "en": "Holos"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4",
+       "S7"
+      ],
+      "note": ""
+     },
+     {
+      "id": "SGE.b5.mi.kera",
+      "when": "Kerachole on raidwide",
+      "cond": [
+       "incoming.raidwide",
+       "gauge:Addersgall>=1",
+       "level>=50"
+      ],
+      "do": [
+       {
+        "actionId": 24298,
+        "name": "堅角清汁",
+        "en": "Kerachole"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4",
+       "S7"
+      ],
+      "note": "Costs one Addersgall stack, no MP (sheet)."
+     },
+     {
+      "id": "SGE.b5.mi.eprog.eprog",
+      "when": "Eukrasian Prognosis shield on raidwide",
+      "cond": [
+       "status.self:均衡 present",
+       "incoming.raidwide"
+      ],
+      "do": [
+       {
+        "actionId": 24292,
+        "name": "均衡預後",
+        "en": "Eukrasian Prognosis"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4",
+       "S7"
+      ],
+      "note": ""
+     },
+     {
+      "id": "SGE.b5.mi.eukp",
+      "when": "press Eukrasia for the raid shield",
+      "cond": [
+       "status.self:均衡 absent",
+       "incoming.raidwide",
+       "level>=30"
+      ],
+      "do": [
+       {
+        "actionId": 24290,
+        "name": "均衡",
+        "en": "Eukrasia"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4",
+       "S7"
+      ],
+      "note": ""
+     },
+     {
+      "id": "SGE.b5.mi.ediag",
+      "when": "Eukrasian Diagnosis shield on a tankbuster",
+      "cond": [
+       "status.self:均衡 present",
+       "incoming.tankbuster"
+      ],
+      "do": [
+       {
+        "actionId": 24291,
+        "name": "均衡診斷",
+        "en": "Eukrasian Diagnosis"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4",
+       "S7"
+      ],
+      "note": ""
+     },
+     {
+      "id": "SGE.b5.mi.eukd",
+      "when": "press Eukrasia for the tank shield",
+      "cond": [
+       "status.self:均衡 absent",
+       "incoming.tankbuster",
+       "level>=30"
+      ],
+      "do": [
+       {
+        "actionId": 24290,
+        "name": "均衡",
+        "en": "Eukrasia"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4",
+       "S7"
+      ],
+      "note": ""
+     },
+     {
+      "id": "SGE.b5.mi.tauro",
+      "when": "Taurochole on a tankbuster",
+      "cond": [
+       "incoming.tankbuster",
+       "gauge:Addersgall>=1",
+       "level>=62"
+      ],
+      "do": [
+       {
+        "actionId": 24303,
+        "name": "白牛清汁",
+        "en": "Taurochole"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4",
+       "S7"
+      ],
+      "note": "700p heal plus 10% mitigation (S5)."
+     },
+     {
+      "id": "SGE.b5.mi.haima",
+      "when": "Haima on a tankbuster",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:24305",
+       "level>=70"
+      ],
+      "do": [
+       {
+        "actionId": 24305,
+        "name": "輸血",
+        "en": "Haima"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4",
+       "S7"
+      ],
+      "note": ""
+     },
+     {
+      "id": "SGE.b5.mi.sot",
+      "when": "Soteria on a tankbuster",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:24294",
+       "level>=35"
+      ],
+      "do": [
+       {
+        "actionId": 24294,
+        "name": "拯救",
+        "en": "Soteria"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4",
+       "S7"
+      ],
+      "note": "Boosts Kardia heals (sheet); Lv94 recast 60s."
+     }
+    ],
+    "healing": [
+     {
+      "id": "SGE.b5.kd.1",
+      "when": "fight start / after a main-tank change",
+      "cond": [
+       "status.self:心關 absent"
+      ],
+      "do": [
+       {
+        "actionId": 24285,
+        "name": "心關",
+        "en": "Kardia"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S7"
+      ],
+      "note": "S5/S7: put Kardia on the main tank at the start; S4: free, indefinite, switch targets as needed (5s recast). Every attack spell then heals the Kardia target."
+     },
+     {
+      "id": "SGE.b5.hl.dru",
+      "when": "Druochole for single target",
+      "cond": [
+       "gauge:Addersgall>=1",
+       "party.lowest.hp.pct<=70",
+       "level>=45"
+      ],
+      "do": [
+       {
+        "actionId": 24296,
+        "name": "靈橡清汁",
+        "en": "Druochole"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4",
+       "S7"
+      ],
+      "note": "S4: oGCD heals first."
+     },
+     {
+      "id": "SGE.b5.hl.tau",
+      "when": "Taurochole on the tank",
+      "cond": [
+       "gauge:Addersgall>=1",
+       "party.tank.hp.pct<=70",
+       "level>=62"
+      ],
+      "do": [
+       {
+        "actionId": 24303,
+        "name": "白牛清汁",
+        "en": "Taurochole"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4",
+       "S7"
+      ],
+      "note": ""
+     },
+     {
+      "id": "SGE.b5.hl.ixo",
+      "when": "Ixochole on a raidwide",
+      "cond": [
+       "gauge:Addersgall>=1",
+       "party.lowest.hp.pct<=70",
+       "incoming.raidwide",
+       "level>=52"
+      ],
+      "do": [
+       {
+        "actionId": 24299,
+        "name": "寄生清汁",
+        "en": "Ixochole"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4",
+       "S7"
+      ],
+      "note": ""
+     },
+     {
+      "id": "SGE.b5.hl.holos",
+      "when": "Holos when the party is hurt",
+      "cond": [
+       "party.lowest.hp.pct<=60",
+       "cooldown.ready:24310",
+       "level>=76"
+      ],
+      "do": [
+       {
+        "actionId": 24310,
+        "name": "整體論",
+        "en": "Holos"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4",
+       "S7"
+      ],
+      "note": ""
+     },
+     {
+      "id": "SGE.b5.hl.zoe",
+      "when": "Zoe before a GCD heal",
+      "cond": [
+       "cooldown.ready:24300",
+       "party.lowest.hp.pct<=60",
+       "level>=56"
+      ],
+      "do": [
+       {
+        "actionId": 24300,
+        "name": "活化",
+        "en": "Zoe"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4",
+       "S7"
+      ],
+      "note": "S4: Zoe boosts the next GCD heal by 50%."
+     },
+     {
+      "id": "SGE.b5.hl.pepsis",
+      "when": "Pepsis to convert a shield to healing",
+      "cond": [
+       "party.has.shield",
+       "party.lowest.hp.pct<=60",
+       "level>=58"
+      ],
+      "do": [
+       {
+        "actionId": 24301,
+        "name": "消化",
+        "en": "Pepsis"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4",
+       "S7"
+      ],
+      "note": "S6: converts an Eukrasian shield to healing."
+     },
+     {
+      "id": "SGE.b5.hl.phy2",
+      "when": "Physis II proactive heal",
+      "cond": [
+       "cooldown.ready:24302",
+       "party.lowest.hp.pct<=80",
+       "level>=60"
+      ],
+      "do": [
+       {
+        "actionId": 24302,
+        "name": "自生II",
+        "en": "Physis II"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4",
+       "S7"
+      ],
+      "note": "S5: Physis II raises Physis to 650 and adds a healing buff."
+     },
+     {
+      "id": "SGE.b5.hl.diag",
+      "when": "Diagnosis as a last resort",
+      "cond": [
+       "party.lowest.hp.pct<=50"
+      ],
+      "do": [
+       {
+        "actionId": 24284,
+        "name": "診斷",
+        "en": "Diagnosis"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4",
+       "S7"
+      ],
+      "note": "S4: GCD heals are the last resort."
+     },
+     {
+      "id": "SGE.b5.hl.prog",
+      "when": "Prognosis for the whole party",
+      "cond": [
+       "party.lowest.hp.pct<=50",
+       "level>=10"
+      ],
+      "do": [
+       {
+        "actionId": 24286,
+        "name": "預後",
+        "en": "Prognosis"
+       }
+      ],
+      "basis": "recall",
+      "note": ""
+     }
+    ],
+    "mp": [
+     {
+      "id": "SGE.b5.mp.lucid",
+      "when": "Lucid Dreaming at low MP",
+      "cond": [
+       "mp.pct<=60",
+       "cooldown.ready:7562",
+       "level>=14"
+      ],
+      "do": [
+       {
+        "actionId": 7562,
+        "name": "醒夢",
+        "en": "Lucid Dreaming"
+       }
+      ],
+      "basis": "recall",
+      "note": "Role action; threshold is a tunable default."
+     },
+     {
+      "id": "SGE.b5.mp.dru",
+      "when": "Druochole restores 7% max MP",
+      "cond": [
+       "mp.pct<=70",
+       "gauge:Addersgall>=1",
+       "level>=45"
+      ],
+      "do": [
+       {
+        "actionId": 24296,
+        "name": "靈橡清汁",
+        "en": "Druochole"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S1",
+       "S4"
+      ],
+      "note": "Sheet 24296: restores 7% of max MP. S5 says about 700 MP; the sheet wins."
+     }
+    ],
+    "cleanse": [
+     {
+      "id": "SGE.b5.cl.1",
+      "when": "a party member has a dispellable debuff",
+      "cond": [
+       "level>=10",
+       "party.has.dispellable"
+      ],
+      "do": [
+       {
+        "actionId": 7568,
+        "name": "復原",
+        "en": "Esuna"
+       }
+      ],
+      "basis": "recall",
+      "note": "Esuna (復原 7568, 4 MP, 2.5s GCD) removes one removable debuff; role action."
+     }
+    ],
+    "raise": [
+     {
+      "id": "SGE.b5.rs.1",
+      "when": "Egeiro under Swiftcast",
+      "cond": [
+       "level>=12",
+       "party.dead>=1",
+       "status.self:即刻詠唱 present"
+      ],
+      "do": [
+       {
+        "actionId": 24287,
+        "name": "復甦",
+        "en": "Egeiro"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "8.0s hard-cast vs 0s.",
+      "note": "Swiftcast removes the 8s cast (sheet 24287)."
+     },
+     {
+      "id": "SGE.b5.rs.2",
+      "when": "press Swiftcast when someone is dead",
+      "cond": [
+       "level>=18",
+       "party.dead>=1",
+       "cooldown.ready:7561",
+       "status.self:即刻詠唱 absent"
+      ],
+      "do": [
+       {
+        "actionId": 7561,
+        "name": "即刻詠唱",
+        "en": "Swiftcast"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "60s recast vs 8s cast.",
+      "note": "Swiftcast Lv18 60s recast."
+     },
+     {
+      "id": "SGE.b5.rs.3",
+      "when": "hard-cast Egeiro with Swiftcast on cooldown",
+      "cond": [
+       "level>=12",
+       "party.dead>=1",
+       "cooldown.notready:7561"
+      ],
+      "do": [
+       {
+        "actionId": 24287,
+        "name": "復甦",
+        "en": "Egeiro"
+       }
+      ],
+      "basis": "recall",
+      "note": "Only when safe (8s cast)."
+     }
+    ]
+   },
+   "threshold": 3
+  },
+  {
+   "id": "SGE.b6",
+   "levelMin": 80,
+   "levelMax": 89,
+   "kitChange": "泛輸血 (24311, Lv80, party Haima: 200 shield + 5 stacks, 120s), 注藥III/發炎III/均衡注藥III (Lv82), 均衡失衡 (37032, Lv82, AoE DoT), 失衡II/箭毒II (Lv82), 治療技能效果提高 (Lv85: Diagnosis 450, Kardia 170, E-Diagnosis shield 180%, E-Prognosis 320%), 混合 (24317, Lv86, +20% healing received 10s, 60s), 活化 90s (Lv88).",
+   "newActions": [
+    {
+     "id": 24311,
+     "name": "泛輸血",
+     "lv": 80
+    },
+    {
+     "id": 24312,
+     "name": "注藥III",
+     "lv": 82
+    },
+    {
+     "id": 37032,
+     "name": "均衡失衡",
+     "lv": 82
+    },
+    {
+     "id": 24317,
+     "name": "混合",
+     "lv": 86
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "SGE.b6.st.edot.edosis2",
+     "when": "cast the Eukrasian DoT right after Eukrasia",
+     "cond": [
+      "status.self:均衡 present",
+      "status.target:均衡注藥II remaining<=3s",
+      "level<82"
+     ],
+     "do": [
+      {
+       "actionId": 24308,
+       "name": "均衡注藥II",
+       "en": "Eukrasian Dosis II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S4",
+      "S6"
+     ],
+     "note": "Eukrasian cast follows the Eukrasia press (sheet: 均衡 status)."
+    },
+    {
+     "id": "SGE.b6.st.eukd.edosis2",
+     "when": "press Eukrasia when the DoT is about to lapse",
+     "cond": [
+      "status.self:均衡 absent",
+      "target.ttk>=16s",
+      "status.target:均衡注藥II remaining<=3s",
+      "level<82"
+     ],
+     "do": [
+      {
+       "actionId": 24290,
+       "name": "均衡",
+       "en": "Eukrasia"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S4",
+      "S6"
+     ],
+     "note": "Keep the DoT up on targets that live long enough (break-even from S5 ttk guard)."
+    },
+    {
+     "id": "SGE.b6.st.edot.edosis3",
+     "when": "cast the Eukrasian DoT right after Eukrasia",
+     "cond": [
+      "status.self:均衡 present",
+      "status.target:均衡注藥III remaining<=3s",
+      "level>=82"
+     ],
+     "do": [
+      {
+       "actionId": 24314,
+       "name": "均衡注藥III",
+       "en": "Eukrasian Dosis III"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S4",
+      "S6"
+     ],
+     "note": "Eukrasian cast follows the Eukrasia press (sheet: 均衡 status)."
+    },
+    {
+     "id": "SGE.b6.st.eukd.edosis3",
+     "when": "press Eukrasia when the DoT is about to lapse",
+     "cond": [
+      "status.self:均衡 absent",
+      "target.ttk>=16s",
+      "status.target:均衡注藥III remaining<=3s",
+      "level>=82"
+     ],
+     "do": [
+      {
+       "actionId": 24290,
+       "name": "均衡",
+       "en": "Eukrasia"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S4",
+      "S6"
+     ],
+     "note": "Keep the DoT up on targets that live long enough (break-even from S5 ttk guard)."
+    },
+    {
+     "id": "SGE.b6.st.phl.phlegma2",
+     "when": "Phlegma charge",
+     "cond": [
+      "charges:24307>=1",
+      "target.within(6)",
+      "level<82"
+     ],
+     "do": [
+      {
+       "actionId": 24307,
+       "name": "發炎II",
+       "en": "Phlegma II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S4",
+      "S6"
+     ],
+     "note": "S5: use Phlegma on cooldown; range 6y (recall)."
+    },
+    {
+     "id": "SGE.b6.st.phl.phlegma3",
+     "when": "Phlegma charge",
+     "cond": [
+      "charges:24313>=1",
+      "target.within(6)",
+      "level>=82"
+     ],
+     "do": [
+      {
+       "actionId": 24313,
+       "name": "發炎III",
+       "en": "Phlegma III"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S4",
+      "S6"
+     ],
+     "note": "S5: use Phlegma on cooldown; range 6y (recall)."
+    },
+    {
+     "id": "SGE.b6.st.tox.toxikon",
+     "when": "spend Addersting while moving",
+     "cond": [
+      "gauge:Addersting>=1",
+      "moving",
+      "level<82"
+     ],
+     "do": [
+      {
+       "actionId": 24304,
+       "name": "箭毒",
+       "en": "Toxikon"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S4",
+      "S6"
+     ],
+     "note": "S4/S5: Toxikon is the instant filler."
+    },
+    {
+     "id": "SGE.b6.st.tox.toxikon2",
+     "when": "spend Addersting while moving",
+     "cond": [
+      "gauge:Addersting>=1",
+      "moving",
+      "level>=82"
+     ],
+     "do": [
+      {
+       "actionId": 24316,
+       "name": "箭毒II",
+       "en": "Toxikon II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S4",
+      "S6"
+     ],
+     "note": "S4/S5: Toxikon is the instant filler."
+    },
+    {
+     "id": "SGE.b6.st.toxcap.toxikon",
+     "when": "Addersting at the cap",
+     "cond": [
+      "gauge:Addersting>=3",
+      "level<82"
+     ],
+     "do": [
+      {
+       "actionId": 24304,
+       "name": "箭毒",
+       "en": "Toxikon"
+      }
+     ],
+     "basis": "recall",
+     "note": "Cap of 3 stacks is recall; spend before overcap."
+    },
+    {
+     "id": "SGE.b6.st.toxcap.toxikon2",
+     "when": "Addersting at the cap",
+     "cond": [
+      "gauge:Addersting>=3",
+      "level>=82"
+     ],
+     "do": [
+      {
+       "actionId": 24316,
+       "name": "箭毒II",
+       "en": "Toxikon II"
+      }
+     ],
+     "basis": "recall",
+     "note": "Cap of 3 stacks is recall; spend before overcap."
+    },
+    {
+     "id": "SGE.b6.st.dosis.dosis2",
+     "when": "filler",
+     "cond": [
+      "level<82"
+     ],
+     "do": [
+      {
+       "actionId": 24306,
+       "name": "注藥II",
+       "en": "Dosis II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S4",
+      "S6"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SGE.b6.st.dosis.dosis3",
+     "when": "filler",
+     "cond": [
+      "level>=82"
+     ],
+     "do": [
+      {
+       "actionId": 24312,
+       "name": "注藥III",
+       "en": "Dosis III"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S4",
+      "S6"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": [
+    {
+     "id": "SGE.b6.aoe.phl.phlegma2",
+     "when": "Phlegma on 2+ targets",
+     "cond": [
+      "charges:24307>=1",
+      "enemies.near.target(5)>=2",
+      "target.within(6)",
+      "level<82"
+     ],
+     "do": [
+      {
+       "actionId": 24307,
+       "name": "發炎II",
+       "en": "Phlegma II"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Phlegma AoE hits all within 5y of the target; potency per target equals single target, so >=2 targets always beats Dosis (sheet 24289 text).",
+     "note": ""
+    },
+    {
+     "id": "SGE.b6.aoe.phl.phlegma3",
+     "when": "Phlegma on 2+ targets",
+     "cond": [
+      "charges:24313>=1",
+      "enemies.near.target(5)>=2",
+      "target.within(6)",
+      "level>=82"
+     ],
+     "do": [
+      {
+       "actionId": 24313,
+       "name": "發炎III",
+       "en": "Phlegma III"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Phlegma AoE hits all within 5y of the target; potency per target equals single target, so >=2 targets always beats Dosis (sheet 24289 text).",
+     "note": ""
+    },
+    {
+     "id": "SGE.b6.aoe.eukd",
+     "when": "press Eukrasia to apply the AoE DoT",
+     "cond": [
+      "enemies.near.target(5)>=3",
+      "status.self:均衡 absent",
+      "status.target:均衡失衡 absent",
+      "level>=82"
+     ],
+     "do": [
+      {
+       "actionId": 24290,
+       "name": "均衡",
+       "en": "Eukrasia"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S4",
+      "S6"
+     ],
+     "note": "S5: Eukrasian Dyskrasia needs Eukrasia first."
+    },
+    {
+     "id": "SGE.b6.aoe.edys",
+     "when": "Eukrasian Dyskrasia",
+     "cond": [
+      "enemies.near.target(5)>=3",
+      "status.self:均衡 present",
+      "status.target:均衡失衡 absent",
+      "level>=82"
+     ],
+     "do": [
+      {
+       "actionId": 37032,
+       "name": "均衡失衡",
+       "en": "Eukrasian Dyskrasia"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S4",
+      "S6"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SGE.b6.aoe.dys.dyskrasia",
+     "when": "Dyskrasia on 3+ targets",
+     "cond": [
+      "enemies.near.target(5)>=3",
+      "level<82"
+     ],
+     "do": [
+      {
+       "actionId": 24297,
+       "name": "失衡",
+       "en": "Dyskrasia"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S4",
+      "S6"
+     ],
+     "note": "S5: Dyskrasia replaces Dosis on multiple targets."
+    },
+    {
+     "id": "SGE.b6.aoe.dys.dyskrasia2",
+     "when": "Dyskrasia on 3+ targets",
+     "cond": [
+      "enemies.near.target(5)>=3",
+      "level>=82"
+     ],
+     "do": [
+      {
+       "actionId": 24315,
+       "name": "失衡II",
+       "en": "Dyskrasia II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S4",
+      "S6"
+     ],
+     "note": "S5: Dyskrasia replaces Dosis on multiple targets."
+    },
+    {
+     "id": "SGE.b6.aoe.tox.toxikon",
+     "when": "Toxikon on 3+ targets",
+     "cond": [
+      "gauge:Addersting>=1",
+      "enemies.near.target(5)>=3",
+      "level<82"
+     ],
+     "do": [
+      {
+       "actionId": 24304,
+       "name": "箭毒",
+       "en": "Toxikon"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S4",
+      "S6"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SGE.b6.aoe.tox.toxikon2",
+     "when": "Toxikon on 3+ targets",
+     "cond": [
+      "gauge:Addersting>=1",
+      "enemies.near.target(5)>=3",
+      "level>=82"
+     ],
+     "do": [
+      {
+       "actionId": 24316,
+       "name": "箭毒II",
+       "en": "Toxikon II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S4",
+      "S6"
+     ],
+     "note": ""
+    }
+   ],
+   "thresholdArithmetic": "Dyskrasia II 170 (row 24315 desc: 威力 170) x N vs Dosis III (Lv82-93 potency unresolved; 380 at Lv94 via trait 669): at Lv94+ 170x2=340 < 380 < 170x3=510, so 3. S5 (Lv90-100): Dyskrasia at 3+, Dosis better at 2.",
+   "burst": [],
+   "resource": [
+    {
+     "id": "SGE.b6.res.rhiz",
+     "when": "Rhizomata when Addersgall is low",
+     "cond": [
+      "gauge:Addersgall<=2",
+      "cooldown.ready:24309",
+      "level>=74"
+     ],
+     "do": [
+      {
+       "actionId": 24309,
+       "name": "根素",
+       "en": "Rhizomata"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S4",
+      "S6"
+     ],
+     "note": "Gives an Addersgall stack (sheet)."
+    },
+    {
+     "id": "SGE.b6.res.cap",
+     "when": "spend Addersgall before it caps at 3",
+     "cond": [
+      "gauge:Addersgall>=3",
+      "level>=45"
+     ],
+     "do": [
+      {
+       "actionId": 24296,
+       "name": "靈橡清汁",
+       "en": "Druochole"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Sheet/S3: one stack per 20s, max 3; at 3 the next stack is lost, so spend one on a heal (Druochole costs 1 stack, 1s recast).",
+     "note": ""
+    }
+   ],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "SGE.b6.mv.phl.phlegma2",
+     "when": "move: Phlegma (instant)",
+     "cond": [
+      "moving",
+      "charges:24307>=1",
+      "target.within(6)",
+      "level<82"
+     ],
+     "do": [
+      {
+       "actionId": 24307,
+       "name": "發炎II",
+       "en": "Phlegma II"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Phlegma cast 0.0 (sheet) vs Dosis 1.5s.",
+     "note": ""
+    },
+    {
+     "id": "SGE.b6.mv.phl.phlegma3",
+     "when": "move: Phlegma (instant)",
+     "cond": [
+      "moving",
+      "charges:24313>=1",
+      "target.within(6)",
+      "level>=82"
+     ],
+     "do": [
+      {
+       "actionId": 24313,
+       "name": "發炎III",
+       "en": "Phlegma III"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Phlegma cast 0.0 (sheet) vs Dosis 1.5s.",
+     "note": ""
+    },
+    {
+     "id": "SGE.b6.mv.tox.toxikon",
+     "when": "move: Toxikon (instant)",
+     "cond": [
+      "moving",
+      "gauge:Addersting>=1",
+      "level<82"
+     ],
+     "do": [
+      {
+       "actionId": 24304,
+       "name": "箭毒",
+       "en": "Toxikon"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S4",
+      "S6"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SGE.b6.mv.tox.toxikon2",
+     "when": "move: Toxikon (instant)",
+     "cond": [
+      "moving",
+      "gauge:Addersting>=1",
+      "level>=82"
+     ],
+     "do": [
+      {
+       "actionId": 24316,
+       "name": "箭毒II",
+       "en": "Toxikon II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S4",
+      "S6"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SGE.b6.mv.edot.edosis2",
+     "when": "move: Eukrasian DoT (instant)",
+     "cond": [
+      "moving",
+      "status.self:均衡 present",
+      "level<82"
+     ],
+     "do": [
+      {
+       "actionId": 24308,
+       "name": "均衡注藥II",
+       "en": "Eukrasian Dosis II"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Eukrasian casts are instant (sheet cast 0.0).",
+     "note": ""
+    },
+    {
+     "id": "SGE.b6.mv.edot.edosis3",
+     "when": "move: Eukrasian DoT (instant)",
+     "cond": [
+      "moving",
+      "status.self:均衡 present",
+      "level>=82"
+     ],
+     "do": [
+      {
+       "actionId": 24314,
+       "name": "均衡注藥III",
+       "en": "Eukrasian Dosis III"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Eukrasian casts are instant (sheet cast 0.0).",
+     "note": ""
+    },
+    {
+     "id": "SGE.b6.mv.euk.edosis2",
+     "when": "move: press Eukrasia when the DoT is due",
+     "cond": [
+      "moving",
+      "status.self:均衡 absent",
+      "status.target:均衡注藥II remaining<=3s",
+      "level<82"
+     ],
+     "do": [
+      {
+       "actionId": 24290,
+       "name": "均衡",
+       "en": "Eukrasia"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Eukrasia press has no cast time (sheet) so it can be pressed on the move.",
+     "note": ""
+    },
+    {
+     "id": "SGE.b6.mv.euk.edosis3",
+     "when": "move: press Eukrasia when the DoT is due",
+     "cond": [
+      "moving",
+      "status.self:均衡 absent",
+      "status.target:均衡注藥III remaining<=3s",
+      "level>=82"
+     ],
+     "do": [
+      {
+       "actionId": 24290,
+       "name": "均衡",
+       "en": "Eukrasia"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Eukrasia press has no cast time (sheet) so it can be pressed on the move.",
+     "note": ""
+    },
+    {
+     "id": "SGE.b6.mv.dys.dyskrasia",
+     "when": "move: Dyskrasia (instant)",
+     "cond": [
+      "moving",
+      "level<82"
+     ],
+     "do": [
+      {
+       "actionId": 24297,
+       "name": "失衡",
+       "en": "Dyskrasia"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Dyskrasia cast 0.0 (sheet).",
+     "note": ""
+    },
+    {
+     "id": "SGE.b6.mv.dys.dyskrasia2",
+     "when": "move: Dyskrasia (instant)",
+     "cond": [
+      "moving",
+      "level>=82"
+     ],
+     "do": [
+      {
+       "actionId": 24315,
+       "name": "失衡II",
+       "en": "Dyskrasia II"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Dyskrasia cast 0.0 (sheet).",
+     "note": ""
+    }
+   ],
+   "defensiveUtility": [],
+   "roleDuties": {
+    "enmity": [],
+    "mitigation": [
+     {
+      "id": "SGE.b6.mi.panh",
+      "when": "Panhaima on raidwide",
+      "cond": [
+       "incoming.raidwide",
+       "cooldown.ready:24311",
+       "level>=80"
+      ],
+      "do": [
+       {
+        "actionId": 24311,
+        "name": "泛輸血",
+        "en": "Panhaima"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4",
+       "S6"
+      ],
+      "note": ""
+     },
+     {
+      "id": "SGE.b6.mi.holos",
+      "when": "Holos on raidwide",
+      "cond": [
+       "incoming.raidwide",
+       "cooldown.ready:24310",
+       "level>=76"
+      ],
+      "do": [
+       {
+        "actionId": 24310,
+        "name": "整體論",
+        "en": "Holos"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4",
+       "S6"
+      ],
+      "note": ""
+     },
+     {
+      "id": "SGE.b6.mi.kera",
+      "when": "Kerachole on raidwide",
+      "cond": [
+       "incoming.raidwide",
+       "gauge:Addersgall>=1",
+       "level>=50"
+      ],
+      "do": [
+       {
+        "actionId": 24298,
+        "name": "堅角清汁",
+        "en": "Kerachole"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4",
+       "S6"
+      ],
+      "note": "Costs one Addersgall stack, no MP (sheet)."
+     },
+     {
+      "id": "SGE.b6.mi.eprog.eprog",
+      "when": "Eukrasian Prognosis shield on raidwide",
+      "cond": [
+       "status.self:均衡 present",
+       "incoming.raidwide"
+      ],
+      "do": [
+       {
+        "actionId": 24292,
+        "name": "均衡預後",
+        "en": "Eukrasian Prognosis"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4",
+       "S6"
+      ],
+      "note": ""
+     },
+     {
+      "id": "SGE.b6.mi.eukp",
+      "when": "press Eukrasia for the raid shield",
+      "cond": [
+       "status.self:均衡 absent",
+       "incoming.raidwide",
+       "level>=30"
+      ],
+      "do": [
+       {
+        "actionId": 24290,
+        "name": "均衡",
+        "en": "Eukrasia"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4",
+       "S6"
+      ],
+      "note": ""
+     },
+     {
+      "id": "SGE.b6.mi.ediag",
+      "when": "Eukrasian Diagnosis shield on a tankbuster",
+      "cond": [
+       "status.self:均衡 present",
+       "incoming.tankbuster"
+      ],
+      "do": [
+       {
+        "actionId": 24291,
+        "name": "均衡診斷",
+        "en": "Eukrasian Diagnosis"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4",
+       "S6"
+      ],
+      "note": ""
+     },
+     {
+      "id": "SGE.b6.mi.eukd",
+      "when": "press Eukrasia for the tank shield",
+      "cond": [
+       "status.self:均衡 absent",
+       "incoming.tankbuster",
+       "level>=30"
+      ],
+      "do": [
+       {
+        "actionId": 24290,
+        "name": "均衡",
+        "en": "Eukrasia"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4",
+       "S6"
+      ],
+      "note": ""
+     },
+     {
+      "id": "SGE.b6.mi.tauro",
+      "when": "Taurochole on a tankbuster",
+      "cond": [
+       "incoming.tankbuster",
+       "gauge:Addersgall>=1",
+       "level>=62"
+      ],
+      "do": [
+       {
+        "actionId": 24303,
+        "name": "白牛清汁",
+        "en": "Taurochole"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4",
+       "S6"
+      ],
+      "note": "700p heal plus 10% mitigation (S5)."
+     },
+     {
+      "id": "SGE.b6.mi.haima",
+      "when": "Haima on a tankbuster",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:24305",
+       "level>=70"
+      ],
+      "do": [
+       {
+        "actionId": 24305,
+        "name": "輸血",
+        "en": "Haima"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4",
+       "S6"
+      ],
+      "note": ""
+     },
+     {
+      "id": "SGE.b6.mi.krasis",
+      "when": "Krasis on a tankbuster",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:24317",
+       "level>=86"
+      ],
+      "do": [
+       {
+        "actionId": 24317,
+        "name": "混合",
+        "en": "Krasis"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4",
+       "S6"
+      ],
+      "note": ""
+     },
+     {
+      "id": "SGE.b6.mi.sot",
+      "when": "Soteria on a tankbuster",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:24294",
+       "level>=35"
+      ],
+      "do": [
+       {
+        "actionId": 24294,
+        "name": "拯救",
+        "en": "Soteria"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4",
+       "S6"
+      ],
+      "note": "Boosts Kardia heals (sheet); Lv94 recast 60s."
+     }
+    ],
+    "healing": [
+     {
+      "id": "SGE.b6.kd.1",
+      "when": "fight start / after a main-tank change",
+      "cond": [
+       "status.self:心關 absent"
+      ],
+      "do": [
+       {
+        "actionId": 24285,
+        "name": "心關",
+        "en": "Kardia"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5"
+      ],
+      "note": "S5/S7: put Kardia on the main tank at the start; S4: free, indefinite, switch targets as needed (5s recast). Every attack spell then heals the Kardia target. (also cited S7, which cover other levels)"
+     },
+     {
+      "id": "SGE.b6.hl.dru",
+      "when": "Druochole for single target",
+      "cond": [
+       "gauge:Addersgall>=1",
+       "party.lowest.hp.pct<=70",
+       "level>=45"
+      ],
+      "do": [
+       {
+        "actionId": 24296,
+        "name": "靈橡清汁",
+        "en": "Druochole"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4",
+       "S6"
+      ],
+      "note": "S4: oGCD heals first."
+     },
+     {
+      "id": "SGE.b6.hl.tau",
+      "when": "Taurochole on the tank",
+      "cond": [
+       "gauge:Addersgall>=1",
+       "party.tank.hp.pct<=70",
+       "level>=62"
+      ],
+      "do": [
+       {
+        "actionId": 24303,
+        "name": "白牛清汁",
+        "en": "Taurochole"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4",
+       "S6"
+      ],
+      "note": ""
+     },
+     {
+      "id": "SGE.b6.hl.ixo",
+      "when": "Ixochole on a raidwide",
+      "cond": [
+       "gauge:Addersgall>=1",
+       "party.lowest.hp.pct<=70",
+       "incoming.raidwide",
+       "level>=52"
+      ],
+      "do": [
+       {
+        "actionId": 24299,
+        "name": "寄生清汁",
+        "en": "Ixochole"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4",
+       "S6"
+      ],
+      "note": ""
+     },
+     {
+      "id": "SGE.b6.hl.holos",
+      "when": "Holos when the party is hurt",
+      "cond": [
+       "party.lowest.hp.pct<=60",
+       "cooldown.ready:24310",
+       "level>=76"
+      ],
+      "do": [
+       {
+        "actionId": 24310,
+        "name": "整體論",
+        "en": "Holos"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4",
+       "S6"
+      ],
+      "note": ""
+     },
+     {
+      "id": "SGE.b6.hl.zoe",
+      "when": "Zoe before a GCD heal",
+      "cond": [
+       "cooldown.ready:24300",
+       "party.lowest.hp.pct<=60",
+       "level>=56"
+      ],
+      "do": [
+       {
+        "actionId": 24300,
+        "name": "活化",
+        "en": "Zoe"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4",
+       "S6"
+      ],
+      "note": "S4: Zoe boosts the next GCD heal by 50%."
+     },
+     {
+      "id": "SGE.b6.hl.pepsis",
+      "when": "Pepsis to convert a shield to healing",
+      "cond": [
+       "party.has.shield",
+       "party.lowest.hp.pct<=60",
+       "level>=58"
+      ],
+      "do": [
+       {
+        "actionId": 24301,
+        "name": "消化",
+        "en": "Pepsis"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S6"
+      ],
+      "note": "S6: converts an Eukrasian shield to healing."
+     },
+     {
+      "id": "SGE.b6.hl.phy2",
+      "when": "Physis II proactive heal",
+      "cond": [
+       "cooldown.ready:24302",
+       "party.lowest.hp.pct<=80",
+       "level>=60"
+      ],
+      "do": [
+       {
+        "actionId": 24302,
+        "name": "自生II",
+        "en": "Physis II"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4",
+       "S6"
+      ],
+      "note": "S5: Physis II raises Physis to 650 and adds a healing buff."
+     },
+     {
+      "id": "SGE.b6.hl.diag",
+      "when": "Diagnosis as a last resort",
+      "cond": [
+       "party.lowest.hp.pct<=50"
+      ],
+      "do": [
+       {
+        "actionId": 24284,
+        "name": "診斷",
+        "en": "Diagnosis"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4",
+       "S6"
+      ],
+      "note": "S4: GCD heals are the last resort."
+     },
+     {
+      "id": "SGE.b6.hl.prog",
+      "when": "Prognosis for the whole party",
+      "cond": [
+       "party.lowest.hp.pct<=50",
+       "level>=10"
+      ],
+      "do": [
+       {
+        "actionId": 24286,
+        "name": "預後",
+        "en": "Prognosis"
+       }
+      ],
+      "basis": "recall",
+      "note": ""
+     }
+    ],
+    "mp": [
+     {
+      "id": "SGE.b6.mp.lucid",
+      "when": "Lucid Dreaming at low MP",
+      "cond": [
+       "mp.pct<=60",
+       "cooldown.ready:7562",
+       "level>=14"
+      ],
+      "do": [
+       {
+        "actionId": 7562,
+        "name": "醒夢",
+        "en": "Lucid Dreaming"
+       }
+      ],
+      "basis": "recall",
+      "note": "Role action; threshold is a tunable default."
+     },
+     {
+      "id": "SGE.b6.mp.dru",
+      "when": "Druochole restores 7% max MP",
+      "cond": [
+       "mp.pct<=70",
+       "gauge:Addersgall>=1",
+       "level>=45"
+      ],
+      "do": [
+       {
+        "actionId": 24296,
+        "name": "靈橡清汁",
+        "en": "Druochole"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S1",
+       "S4"
+      ],
+      "note": "Sheet 24296: restores 7% of max MP. S5 says about 700 MP; the sheet wins."
+     }
+    ],
+    "cleanse": [
+     {
+      "id": "SGE.b6.cl.1",
+      "when": "a party member has a dispellable debuff",
+      "cond": [
+       "level>=10",
+       "party.has.dispellable"
+      ],
+      "do": [
+       {
+        "actionId": 7568,
+        "name": "復原",
+        "en": "Esuna"
+       }
+      ],
+      "basis": "recall",
+      "note": "Esuna (復原 7568, 4 MP, 2.5s GCD) removes one removable debuff; role action."
+     }
+    ],
+    "raise": [
+     {
+      "id": "SGE.b6.rs.1",
+      "when": "Egeiro under Swiftcast",
+      "cond": [
+       "level>=12",
+       "party.dead>=1",
+       "status.self:即刻詠唱 present"
+      ],
+      "do": [
+       {
+        "actionId": 24287,
+        "name": "復甦",
+        "en": "Egeiro"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "8.0s hard-cast vs 0s.",
+      "note": "Swiftcast removes the 8s cast (sheet 24287)."
+     },
+     {
+      "id": "SGE.b6.rs.2",
+      "when": "press Swiftcast when someone is dead",
+      "cond": [
+       "level>=18",
+       "party.dead>=1",
+       "cooldown.ready:7561",
+       "status.self:即刻詠唱 absent"
+      ],
+      "do": [
+       {
+        "actionId": 7561,
+        "name": "即刻詠唱",
+        "en": "Swiftcast"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "60s recast vs 8s cast.",
+      "note": "Swiftcast Lv18 60s recast."
+     },
+     {
+      "id": "SGE.b6.rs.3",
+      "when": "hard-cast Egeiro with Swiftcast on cooldown",
+      "cond": [
+       "level>=12",
+       "party.dead>=1",
+       "cooldown.notready:7561"
+      ],
+      "do": [
+       {
+        "actionId": 24287,
+        "name": "復甦",
+        "en": "Egeiro"
+       }
+      ],
+      "basis": "recall",
+      "note": "Only when safe (8s cast)."
+     }
+    ]
+   },
+   "threshold": 3,
+   "opener": null
+  },
+  {
+   "id": "SGE.b7",
+   "levelMin": 90,
+   "levelMax": 100,
+   "kitChange": "魂靈風息 (24318, Lv90, cast 1.5s line AoE, 120s, heals party 600, needs no Addersting), 心神風息 (37033, Lv92, oGCD AoE 600, 60s), 拯救 recast 60s (Lv94), 注藥III/箭毒II/魂靈風息 380 (Lv94 trait), 均衡預後II (37034, Lv96, 360p shield + 100p heal), 自生II buff 15s (Lv98), 智慧之愛 (37035, Lv100, 180s, +20% healing for 20s, party gets a heal on each spell).",
+   "newActions": [
+    {
+     "id": 24318,
+     "name": "魂靈風息",
+     "lv": 90
+    },
+    {
+     "id": 37033,
+     "name": "心神風息",
+     "lv": 92
+    },
+    {
+     "id": 37034,
+     "name": "均衡預後II",
+     "lv": 96
+    },
+    {
+     "id": 37035,
+     "name": "智慧之愛",
+     "lv": 100
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "SGE.b7.st.psy",
+     "when": "Psyche on cooldown",
+     "cond": [
+      "cooldown.ready:37033",
+      "level>=92"
+     ],
+     "do": [
+      {
+       "actionId": 37033,
+       "name": "心神風息",
+       "en": "Psyche"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "note": "S4: about once per minute, first in buff windows. S5 lists it at Lv90; TC sheet row 37033 and S3 say Lv92 (sheet wins)."
+    },
+    {
+     "id": "SGE.b7.st.pneu",
+     "when": "Pneuma when the party is hurt",
+     "cond": [
+      "cooldown.ready:24318",
+      "level>=90",
+      "party.lowest.hp.pct<=70"
+     ],
+     "do": [
+      {
+       "actionId": 24318,
+       "name": "魂靈風息",
+       "en": "Pneuma"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "note": "Line AoE damage plus 600 party heal (sheet); used as a damage/heal hybrid."
+    },
+    {
+     "id": "SGE.b7.st.edot.edosis3",
+     "when": "cast the Eukrasian DoT right after Eukrasia",
+     "cond": [
+      "status.self:均衡 present",
+      "status.target:均衡注藥III remaining<=3s"
+     ],
+     "do": [
+      {
+       "actionId": 24314,
+       "name": "均衡注藥III",
+       "en": "Eukrasian Dosis III"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S4"
+     ],
+     "note": "Eukrasian cast follows the Eukrasia press (sheet: 均衡 status)."
+    },
+    {
+     "id": "SGE.b7.st.eukd.edosis3",
+     "when": "press Eukrasia when the DoT is about to lapse",
+     "cond": [
+      "status.self:均衡 absent",
+      "target.ttk>=16s",
+      "status.target:均衡注藥III remaining<=3s"
+     ],
+     "do": [
+      {
+       "actionId": 24290,
+       "name": "均衡",
+       "en": "Eukrasia"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S4"
+     ],
+     "note": "Keep the DoT up on targets that live long enough (break-even from S5 ttk guard)."
+    },
+    {
+     "id": "SGE.b7.st.phl.phlegma3",
+     "when": "Phlegma charge",
+     "cond": [
+      "charges:24313>=1",
+      "target.within(6)"
+     ],
+     "do": [
+      {
+       "actionId": 24313,
+       "name": "發炎III",
+       "en": "Phlegma III"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S4"
+     ],
+     "note": "S5: use Phlegma on cooldown; range 6y (recall)."
+    },
+    {
+     "id": "SGE.b7.st.tox.toxikon2",
+     "when": "spend Addersting while moving",
+     "cond": [
+      "gauge:Addersting>=1",
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 24316,
+       "name": "箭毒II",
+       "en": "Toxikon II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S4"
+     ],
+     "note": "S4/S5: Toxikon is the instant filler."
+    },
+    {
+     "id": "SGE.b7.st.toxcap.toxikon2",
+     "when": "Addersting at the cap",
+     "cond": [
+      "gauge:Addersting>=3"
+     ],
+     "do": [
+      {
+       "actionId": 24316,
+       "name": "箭毒II",
+       "en": "Toxikon II"
+      }
+     ],
+     "basis": "recall",
+     "note": "Cap of 3 stacks is recall; spend before overcap."
+    },
+    {
+     "id": "SGE.b7.st.dosis.dosis3",
+     "when": "filler",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 24312,
+       "name": "注藥III",
+       "en": "Dosis III"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S4"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": [
+    {
+     "id": "SGE.b7.aoe.phl.phlegma3",
+     "when": "Phlegma on 2+ targets",
+     "cond": [
+      "charges:24313>=1",
+      "enemies.near.target(5)>=2",
+      "target.within(6)"
+     ],
+     "do": [
+      {
+       "actionId": 24313,
+       "name": "發炎III",
+       "en": "Phlegma III"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Phlegma AoE hits all within 5y of the target; potency per target equals single target, so >=2 targets always beats Dosis (sheet 24289 text).",
+     "note": ""
+    },
+    {
+     "id": "SGE.b7.aoe.eukd",
+     "when": "press Eukrasia to apply the AoE DoT",
+     "cond": [
+      "enemies.near.target(5)>=3",
+      "status.self:均衡 absent",
+      "status.target:均衡失衡 absent",
+      "level>=82"
+     ],
+     "do": [
+      {
+       "actionId": 24290,
+       "name": "均衡",
+       "en": "Eukrasia"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S4"
+     ],
+     "note": "S5: Eukrasian Dyskrasia needs Eukrasia first."
+    },
+    {
+     "id": "SGE.b7.aoe.edys",
+     "when": "Eukrasian Dyskrasia",
+     "cond": [
+      "enemies.near.target(5)>=3",
+      "status.self:均衡 present",
+      "status.target:均衡失衡 absent",
+      "level>=82"
+     ],
+     "do": [
+      {
+       "actionId": 37032,
+       "name": "均衡失衡",
+       "en": "Eukrasian Dyskrasia"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S4"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SGE.b7.aoe.dys.dyskrasia2",
+     "when": "Dyskrasia on 3+ targets",
+     "cond": [
+      "enemies.near.target(5)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 24315,
+       "name": "失衡II",
+       "en": "Dyskrasia II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S4"
+     ],
+     "note": "S5: Dyskrasia replaces Dosis on multiple targets."
+    },
+    {
+     "id": "SGE.b7.aoe.tox.toxikon2",
+     "when": "Toxikon on 3+ targets",
+     "cond": [
+      "gauge:Addersting>=1",
+      "enemies.near.target(5)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 24316,
+       "name": "箭毒II",
+       "en": "Toxikon II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S4"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SGE.b7.aoe.pneu",
+     "when": "Pneuma on 3+ targets",
+     "cond": [
+      "cooldown.ready:24318",
+      "enemies.near.target(5)>=3",
+      "level>=90"
+     ],
+     "do": [
+      {
+       "actionId": 24318,
+       "name": "魂靈風息",
+       "en": "Pneuma"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SGE.b7.aoe.psy",
+     "when": "Psyche on 3+ targets",
+     "cond": [
+      "cooldown.ready:37033",
+      "enemies.near.target(5)>=3",
+      "level>=92"
+     ],
+     "do": [
+      {
+       "actionId": 37033,
+       "name": "心神風息",
+       "en": "Psyche"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "note": ""
+    }
+   ],
+   "thresholdArithmetic": "Dyskrasia II 170 x N (row 24315) vs Dosis III 380 (trait 669 at Lv94): 2 targets = 340 < 380; 3 targets = 510 > 380, so threshold 3 (matches S5).",
+   "burst": [],
+   "resource": [
+    {
+     "id": "SGE.b7.res.rhiz",
+     "when": "Rhizomata when Addersgall is low",
+     "cond": [
+      "gauge:Addersgall<=2",
+      "cooldown.ready:24309",
+      "level>=74"
+     ],
+     "do": [
+      {
+       "actionId": 24309,
+       "name": "根素",
+       "en": "Rhizomata"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S4"
+     ],
+     "note": "Gives an Addersgall stack (sheet)."
+    },
+    {
+     "id": "SGE.b7.res.cap",
+     "when": "spend Addersgall before it caps at 3",
+     "cond": [
+      "gauge:Addersgall>=3",
+      "level>=45"
+     ],
+     "do": [
+      {
+       "actionId": 24296,
+       "name": "靈橡清汁",
+       "en": "Druochole"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Sheet/S3: one stack per 20s, max 3; at 3 the next stack is lost, so spend one on a heal (Druochole costs 1 stack, 1s recast).",
+     "note": ""
+    }
+   ],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "SGE.b7.mv.phl.phlegma3",
+     "when": "move: Phlegma (instant)",
+     "cond": [
+      "moving",
+      "charges:24313>=1",
+      "target.within(6)"
+     ],
+     "do": [
+      {
+       "actionId": 24313,
+       "name": "發炎III",
+       "en": "Phlegma III"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Phlegma cast 0.0 (sheet) vs Dosis 1.5s.",
+     "note": ""
+    },
+    {
+     "id": "SGE.b7.mv.tox.toxikon2",
+     "when": "move: Toxikon (instant)",
+     "cond": [
+      "moving",
+      "gauge:Addersting>=1"
+     ],
+     "do": [
+      {
+       "actionId": 24316,
+       "name": "箭毒II",
+       "en": "Toxikon II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S4"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SGE.b7.mv.edot.edosis3",
+     "when": "move: Eukrasian DoT (instant)",
+     "cond": [
+      "moving",
+      "status.self:均衡 present"
+     ],
+     "do": [
+      {
+       "actionId": 24314,
+       "name": "均衡注藥III",
+       "en": "Eukrasian Dosis III"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Eukrasian casts are instant (sheet cast 0.0).",
+     "note": ""
+    },
+    {
+     "id": "SGE.b7.mv.euk.edosis3",
+     "when": "move: press Eukrasia when the DoT is due",
+     "cond": [
+      "moving",
+      "status.self:均衡 absent",
+      "status.target:均衡注藥III remaining<=3s"
+     ],
+     "do": [
+      {
+       "actionId": 24290,
+       "name": "均衡",
+       "en": "Eukrasia"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Eukrasia press has no cast time (sheet) so it can be pressed on the move.",
+     "note": ""
+    },
+    {
+     "id": "SGE.b7.mv.dys.dyskrasia2",
+     "when": "move: Dyskrasia (instant)",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 24315,
+       "name": "失衡II",
+       "en": "Dyskrasia II"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Dyskrasia cast 0.0 (sheet).",
+     "note": ""
+    },
+    {
+     "id": "SGE.b7.mv.psy",
+     "when": "move: Psyche",
+     "cond": [
+      "moving",
+      "cooldown.ready:37033",
+      "level>=92"
+     ],
+     "do": [
+      {
+       "actionId": 37033,
+       "name": "心神風息",
+       "en": "Psyche"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "S4 warns its cast is long, sheet row 37033 shows cast 0.0; kept as a movement option, flagged unresolved.",
+     "note": ""
+    }
+   ],
+   "defensiveUtility": [],
+   "roleDuties": {
+    "enmity": [],
+    "mitigation": [
+     {
+      "id": "SGE.b7.mi.philo",
+      "when": "Philosophia on raidwide",
+      "cond": [
+       "incoming.raidwide",
+       "cooldown.ready:37035",
+       "level>=100"
+      ],
+      "do": [
+       {
+        "actionId": 37035,
+        "name": "智慧之愛",
+        "en": "Philosophia"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4"
+      ],
+      "note": ""
+     },
+     {
+      "id": "SGE.b7.mi.panh",
+      "when": "Panhaima on raidwide",
+      "cond": [
+       "incoming.raidwide",
+       "cooldown.ready:24311",
+       "level>=80"
+      ],
+      "do": [
+       {
+        "actionId": 24311,
+        "name": "泛輸血",
+        "en": "Panhaima"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4"
+      ],
+      "note": ""
+     },
+     {
+      "id": "SGE.b7.mi.holos",
+      "when": "Holos on raidwide",
+      "cond": [
+       "incoming.raidwide",
+       "cooldown.ready:24310",
+       "level>=76"
+      ],
+      "do": [
+       {
+        "actionId": 24310,
+        "name": "整體論",
+        "en": "Holos"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4"
+      ],
+      "note": ""
+     },
+     {
+      "id": "SGE.b7.mi.kera",
+      "when": "Kerachole on raidwide",
+      "cond": [
+       "incoming.raidwide",
+       "gauge:Addersgall>=1",
+       "level>=50"
+      ],
+      "do": [
+       {
+        "actionId": 24298,
+        "name": "堅角清汁",
+        "en": "Kerachole"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4"
+      ],
+      "note": "Costs one Addersgall stack, no MP (sheet)."
+     },
+     {
+      "id": "SGE.b7.mi.eprog.eprog",
+      "when": "Eukrasian Prognosis shield on raidwide",
+      "cond": [
+       "status.self:均衡 present",
+       "incoming.raidwide",
+       "level<96"
+      ],
+      "do": [
+       {
+        "actionId": 24292,
+        "name": "均衡預後",
+        "en": "Eukrasian Prognosis"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4"
+      ],
+      "note": ""
+     },
+     {
+      "id": "SGE.b7.mi.eprog.eprog2",
+      "when": "Eukrasian Prognosis shield on raidwide",
+      "cond": [
+       "status.self:均衡 present",
+       "incoming.raidwide",
+       "level>=96"
+      ],
+      "do": [
+       {
+        "actionId": 37034,
+        "name": "均衡預後II",
+        "en": "Eukrasian Prognosis II"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4"
+      ],
+      "note": ""
+     },
+     {
+      "id": "SGE.b7.mi.eukp",
+      "when": "press Eukrasia for the raid shield",
+      "cond": [
+       "status.self:均衡 absent",
+       "incoming.raidwide",
+       "level>=30"
+      ],
+      "do": [
+       {
+        "actionId": 24290,
+        "name": "均衡",
+        "en": "Eukrasia"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4"
+      ],
+      "note": ""
+     },
+     {
+      "id": "SGE.b7.mi.ediag",
+      "when": "Eukrasian Diagnosis shield on a tankbuster",
+      "cond": [
+       "status.self:均衡 present",
+       "incoming.tankbuster"
+      ],
+      "do": [
+       {
+        "actionId": 24291,
+        "name": "均衡診斷",
+        "en": "Eukrasian Diagnosis"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4"
+      ],
+      "note": ""
+     },
+     {
+      "id": "SGE.b7.mi.eukd",
+      "when": "press Eukrasia for the tank shield",
+      "cond": [
+       "status.self:均衡 absent",
+       "incoming.tankbuster",
+       "level>=30"
+      ],
+      "do": [
+       {
+        "actionId": 24290,
+        "name": "均衡",
+        "en": "Eukrasia"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4"
+      ],
+      "note": ""
+     },
+     {
+      "id": "SGE.b7.mi.tauro",
+      "when": "Taurochole on a tankbuster",
+      "cond": [
+       "incoming.tankbuster",
+       "gauge:Addersgall>=1",
+       "level>=62"
+      ],
+      "do": [
+       {
+        "actionId": 24303,
+        "name": "白牛清汁",
+        "en": "Taurochole"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4"
+      ],
+      "note": "700p heal plus 10% mitigation (S5)."
+     },
+     {
+      "id": "SGE.b7.mi.haima",
+      "when": "Haima on a tankbuster",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:24305",
+       "level>=70"
+      ],
+      "do": [
+       {
+        "actionId": 24305,
+        "name": "輸血",
+        "en": "Haima"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4"
+      ],
+      "note": ""
+     },
+     {
+      "id": "SGE.b7.mi.krasis",
+      "when": "Krasis on a tankbuster",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:24317",
+       "level>=86"
+      ],
+      "do": [
+       {
+        "actionId": 24317,
+        "name": "混合",
+        "en": "Krasis"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4"
+      ],
+      "note": ""
+     },
+     {
+      "id": "SGE.b7.mi.sot",
+      "when": "Soteria on a tankbuster",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:24294",
+       "level>=35"
+      ],
+      "do": [
+       {
+        "actionId": 24294,
+        "name": "拯救",
+        "en": "Soteria"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4"
+      ],
+      "note": "Boosts Kardia heals (sheet); Lv94 recast 60s."
+     }
+    ],
+    "healing": [
+     {
+      "id": "SGE.b7.kd.1",
+      "when": "fight start / after a main-tank change",
+      "cond": [
+       "status.self:心關 absent"
+      ],
+      "do": [
+       {
+        "actionId": 24285,
+        "name": "心關",
+        "en": "Kardia"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5"
+      ],
+      "note": "S5/S7: put Kardia on the main tank at the start; S4: free, indefinite, switch targets as needed (5s recast). Every attack spell then heals the Kardia target. (also cited S7, which cover other levels)"
+     },
+     {
+      "id": "SGE.b7.hl.dru",
+      "when": "Druochole for single target",
+      "cond": [
+       "gauge:Addersgall>=1",
+       "party.lowest.hp.pct<=70",
+       "level>=45"
+      ],
+      "do": [
+       {
+        "actionId": 24296,
+        "name": "靈橡清汁",
+        "en": "Druochole"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4"
+      ],
+      "note": "S4: oGCD heals first."
+     },
+     {
+      "id": "SGE.b7.hl.tau",
+      "when": "Taurochole on the tank",
+      "cond": [
+       "gauge:Addersgall>=1",
+       "party.tank.hp.pct<=70",
+       "level>=62"
+      ],
+      "do": [
+       {
+        "actionId": 24303,
+        "name": "白牛清汁",
+        "en": "Taurochole"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4"
+      ],
+      "note": ""
+     },
+     {
+      "id": "SGE.b7.hl.ixo",
+      "when": "Ixochole on a raidwide",
+      "cond": [
+       "gauge:Addersgall>=1",
+       "party.lowest.hp.pct<=70",
+       "incoming.raidwide",
+       "level>=52"
+      ],
+      "do": [
+       {
+        "actionId": 24299,
+        "name": "寄生清汁",
+        "en": "Ixochole"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4"
+      ],
+      "note": ""
+     },
+     {
+      "id": "SGE.b7.hl.holos",
+      "when": "Holos when the party is hurt",
+      "cond": [
+       "party.lowest.hp.pct<=60",
+       "cooldown.ready:24310",
+       "level>=76"
+      ],
+      "do": [
+       {
+        "actionId": 24310,
+        "name": "整體論",
+        "en": "Holos"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4"
+      ],
+      "note": ""
+     },
+     {
+      "id": "SGE.b7.hl.zoe",
+      "when": "Zoe before a GCD heal",
+      "cond": [
+       "cooldown.ready:24300",
+       "party.lowest.hp.pct<=60",
+       "level>=56"
+      ],
+      "do": [
+       {
+        "actionId": 24300,
+        "name": "活化",
+        "en": "Zoe"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4"
+      ],
+      "note": "S4: Zoe boosts the next GCD heal by 50%."
+     },
+     {
+      "id": "SGE.b7.hl.pepsis",
+      "when": "Pepsis to convert a shield to healing",
+      "cond": [
+       "party.has.shield",
+       "party.lowest.hp.pct<=60",
+       "level>=58"
+      ],
+      "do": [
+       {
+        "actionId": 24301,
+        "name": "消化",
+        "en": "Pepsis"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4"
+      ],
+      "note": "S6: converts an Eukrasian shield to healing."
+     },
+     {
+      "id": "SGE.b7.hl.phy2",
+      "when": "Physis II proactive heal",
+      "cond": [
+       "cooldown.ready:24302",
+       "party.lowest.hp.pct<=80",
+       "level>=60"
+      ],
+      "do": [
+       {
+        "actionId": 24302,
+        "name": "自生II",
+        "en": "Physis II"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4"
+      ],
+      "note": "S5: Physis II raises Physis to 650 and adds a healing buff."
+     },
+     {
+      "id": "SGE.b7.hl.pneu",
+      "when": "Pneuma as an emergency party heal",
+      "cond": [
+       "party.lowest.hp.pct<=50",
+       "cooldown.ready:24318",
+       "level>=90"
+      ],
+      "do": [
+       {
+        "actionId": 24318,
+        "name": "魂靈風息",
+        "en": "Pneuma"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S4"
+      ],
+      "note": ""
+     },
+     {
+      "id": "SGE.b7.hl.diag",
+      "when": "Diagnosis as a last resort",
+      "cond": [
+       "party.lowest.hp.pct<=50"
+      ],
+      "do": [
+       {
+        "actionId": 24284,
+        "name": "診斷",
+        "en": "Diagnosis"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4"
+      ],
+      "note": "S4: GCD heals are the last resort."
+     },
+     {
+      "id": "SGE.b7.hl.prog",
+      "when": "Prognosis for the whole party",
+      "cond": [
+       "party.lowest.hp.pct<=50",
+       "level>=10"
+      ],
+      "do": [
+       {
+        "actionId": 24286,
+        "name": "預後",
+        "en": "Prognosis"
+       }
+      ],
+      "basis": "recall",
+      "note": ""
+     }
+    ],
+    "mp": [
+     {
+      "id": "SGE.b7.mp.lucid",
+      "when": "Lucid Dreaming at low MP",
+      "cond": [
+       "mp.pct<=60",
+       "cooldown.ready:7562",
+       "level>=14"
+      ],
+      "do": [
+       {
+        "actionId": 7562,
+        "name": "醒夢",
+        "en": "Lucid Dreaming"
+       }
+      ],
+      "basis": "recall",
+      "note": "Role action; threshold is a tunable default."
+     },
+     {
+      "id": "SGE.b7.mp.dru",
+      "when": "Druochole restores 7% max MP",
+      "cond": [
+       "mp.pct<=70",
+       "gauge:Addersgall>=1",
+       "level>=45"
+      ],
+      "do": [
+       {
+        "actionId": 24296,
+        "name": "靈橡清汁",
+        "en": "Druochole"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S1",
+       "S4"
+      ],
+      "note": "Sheet 24296: restores 7% of max MP. S5 says about 700 MP; the sheet wins."
+     }
+    ],
+    "cleanse": [
+     {
+      "id": "SGE.b7.cl.1",
+      "when": "a party member has a dispellable debuff",
+      "cond": [
+       "level>=10",
+       "party.has.dispellable"
+      ],
+      "do": [
+       {
+        "actionId": 7568,
+        "name": "復原",
+        "en": "Esuna"
+       }
+      ],
+      "basis": "recall",
+      "note": "Esuna (復原 7568, 4 MP, 2.5s GCD) removes one removable debuff; role action."
+     }
+    ],
+    "raise": [
+     {
+      "id": "SGE.b7.rs.1",
+      "when": "Egeiro under Swiftcast",
+      "cond": [
+       "level>=12",
+       "party.dead>=1",
+       "status.self:即刻詠唱 present"
+      ],
+      "do": [
+       {
+        "actionId": 24287,
+        "name": "復甦",
+        "en": "Egeiro"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "8.0s hard-cast vs 0s.",
+      "note": "Swiftcast removes the 8s cast (sheet 24287)."
+     },
+     {
+      "id": "SGE.b7.rs.2",
+      "when": "press Swiftcast when someone is dead",
+      "cond": [
+       "level>=18",
+       "party.dead>=1",
+       "cooldown.ready:7561",
+       "status.self:即刻詠唱 absent"
+      ],
+      "do": [
+       {
+        "actionId": 7561,
+        "name": "即刻詠唱",
+        "en": "Swiftcast"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "60s recast vs 8s cast.",
+      "note": "Swiftcast Lv18 60s recast."
+     },
+     {
+      "id": "SGE.b7.rs.3",
+      "when": "hard-cast Egeiro with Swiftcast on cooldown",
+      "cond": [
+       "level>=12",
+       "party.dead>=1",
+       "cooldown.notready:7561"
+      ],
+      "do": [
+       {
+        "actionId": 24287,
+        "name": "復甦",
+        "en": "Egeiro"
+       }
+      ],
+      "basis": "recall",
+      "note": "Only when safe (8s cast)."
+     }
+    ]
+   },
+   "threshold": 3,
+   "opener": null
+  }
+ ],
+ "openQuestions": [
+  "Heal/cast thresholds (party.lowest.hp.pct<=N) are tunable defaults, not sourced numbers: the remake needs encounter data to tune them.",
+  "Eukrasian Dosis tick potency at Lv72+ (S6 says 60; not in S1).",
+  "Whether Eukrasia is a 1.0s GCD in the TC client (sheet row 24290 shows recast 2.5).",
+  "Psyche cast type (S4 says long cast; sheet row 37033 shows cast 0.0).",
+  "Healer MP pool numbers (mp costs in sheet are /100 units).",
+  "Whether the remake keeps the 8.0s Egeiro cast or allows Swiftcast only.",
+  "Eukrasian status names (均衡, 均衡注藥/II/III, 均衡診斷, 均衡預後, 均衡失衡) were resolved against the local Status sheet; the exact status that marks a broken shield (Addersting source) is not in the sheet.",
+  "If 均衡 stays active with no Eukrasian spell queued, the engine must either cast the matching Eukrasian spell or drop the status; the heal rules do not block on it (Diagnosis/Prognosis become the Eukrasian versions while 均衡 is up)."
+ ],
+ "roleDutiesKeyNote": "roleDuties keys: enmity, mitigation, healing (Kardia rule folded in), mp (Rhizomata/Addersgall pacing is in resource), raise, cleanse.",
+ "startLevel": 70,
+ "startLevelBasis": "TC ClassJob sheet row 40 column 42 (StartingLevel=70), read locally",
+ "idAllowlist": [
+  24291,
+  24292,
+  24293,
+  24308,
+  24314,
+  37032,
+  37034
+ ]
+}

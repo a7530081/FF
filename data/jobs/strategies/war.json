@@ -1,0 +1,311 @@
+{
+ "schemaVersion": 1,
+ "job": "WAR",
+ "note": "Legacy selector order plus rules for the Lv30-50 WAR kit (獸魂 gauge).",
+ "brackets": [
+  {
+   "fromLevel": 30,
+   "toLevel": 34,
+   "status": "legacy",
+   "source": "pre-refactor selector order + tank kit rules (TC tooltips)",
+   "steps": [
+    {
+     "selector": "heal-forecast"
+    },
+    {
+     "selector": "cleanse"
+    },
+    {
+     "selector": "acquire-target"
+    },
+    {
+     "selector": "song"
+    },
+    {
+     "selector": "charged-arrow"
+    },
+    {
+     "selector": "haste-on-boss"
+    },
+    {
+     "selector": "mitigation-on-telegraph"
+    },
+    {
+     "selector": "barrier-when-low"
+    },
+    {
+     "selector": "combo-heal"
+    },
+    {
+     "id": "tank.provoke-loose",
+     "when": [
+      "in_combat",
+      "enemy.on_other_than_self",
+      "target.not_targeting_self"
+     ],
+     "do": [
+      "tank.provoke"
+     ],
+     "weave": true,
+     "note": "TC 挑釁: take top enmity of a target that is not on the tank."
+    },
+    {
+     "id": "tank.interrupt",
+     "when": [
+      "enemy.casting.interruptible"
+     ],
+     "do": [
+      "tank.interject",
+      "tank.low_blow"
+     ],
+     "weave": true,
+     "note": "插言/下踢 stop a non-boss cast."
+    },
+    {
+     "id": "tank.mitigate-buster",
+     "when": [
+      "incoming.tankbuster"
+     ],
+     "do": [
+      "mrd.vengeance",
+      "tank.rampart"
+     ],
+     "weave": true
+    },
+    {
+     "id": "tank.mitigate-low",
+     "when": [
+      "in_combat",
+      "self.hp.pct < 50"
+     ],
+     "do": [
+      "mrd.vengeance",
+      "tank.rampart"
+     ],
+     "weave": true
+    },
+    {
+     "id": "tank.knockback",
+     "when": [
+      "incoming.knockback"
+     ],
+     "do": [
+      "tank.arms_length"
+     ],
+     "weave": true
+    },
+    {
+     "id": "burst.berserk",
+     "when": [
+      "in_combat",
+      "burst.window",
+      "combat.in_melee_range"
+     ],
+     "do": [
+      "mrd.berserk"
+     ],
+     "weave": true
+    },
+    {
+     "id": "gauge.infuriate",
+     "when": [
+      "in_combat",
+      "gauge:beastGauge <= 50"
+     ],
+     "do": [
+      "war.infuriate"
+     ],
+     "weave": true,
+     "note": "戰嚎 +50 獸魂 without overcapping."
+    },
+    {
+     "id": "storm.path",
+     "when": [
+      "combo.last:mrd.maim"
+     ],
+     "do": [
+      "war.storm_path"
+     ]
+    },
+    {
+     "selector": "area-sweep"
+    },
+    {
+     "selector": "priority"
+    }
+   ]
+  },
+  {
+   "fromLevel": 35,
+   "toLevel": 100,
+   "status": "pending-reference",
+   "source": "TC tooltips of 原初之魂/秘銀暴風/鋼鐵旋風/戰嚎/暴風碎; recorded WAR rotation differs (docs/jobs.md)",
+   "steps": [
+    {
+     "selector": "heal-forecast"
+    },
+    {
+     "selector": "cleanse"
+    },
+    {
+     "selector": "acquire-target"
+    },
+    {
+     "selector": "song"
+    },
+    {
+     "selector": "charged-arrow"
+    },
+    {
+     "selector": "haste-on-boss"
+    },
+    {
+     "selector": "mitigation-on-telegraph"
+    },
+    {
+     "selector": "barrier-when-low"
+    },
+    {
+     "selector": "combo-heal"
+    },
+    {
+     "id": "tank.provoke-loose",
+     "when": [
+      "in_combat",
+      "enemy.on_other_than_self",
+      "target.not_targeting_self"
+     ],
+     "do": [
+      "tank.provoke"
+     ],
+     "weave": true,
+     "note": "TC 挑釁: take top enmity of a target that is not on the tank."
+    },
+    {
+     "id": "tank.interrupt",
+     "when": [
+      "enemy.casting.interruptible"
+     ],
+     "do": [
+      "tank.interject",
+      "tank.low_blow"
+     ],
+     "weave": true,
+     "note": "插言/下踢 stop a non-boss cast."
+    },
+    {
+     "id": "tank.mitigate-buster",
+     "when": [
+      "incoming.tankbuster"
+     ],
+     "do": [
+      "mrd.vengeance",
+      "tank.rampart"
+     ],
+     "weave": true
+    },
+    {
+     "id": "tank.mitigate-low",
+     "when": [
+      "in_combat",
+      "self.hp.pct < 50"
+     ],
+     "do": [
+      "mrd.vengeance",
+      "tank.rampart"
+     ],
+     "weave": true
+    },
+    {
+     "id": "tank.knockback",
+     "when": [
+      "incoming.knockback"
+     ],
+     "do": [
+      "tank.arms_length"
+     ],
+     "weave": true
+    },
+    {
+     "id": "burst.berserk",
+     "when": [
+      "in_combat",
+      "burst.window",
+      "combat.in_melee_range"
+     ],
+     "do": [
+      "mrd.berserk"
+     ],
+     "weave": true
+    },
+    {
+     "id": "gauge.infuriate",
+     "when": [
+      "in_combat",
+      "gauge:beastGauge <= 50"
+     ],
+     "do": [
+      "war.infuriate"
+     ],
+     "weave": true,
+     "note": "戰嚎 +50 獸魂 without overcapping."
+    },
+    {
+     "id": "gauge.cyclone",
+     "when": [
+      "gauge:beastGauge >= 50",
+      "enemies.near.self(5) >= 3"
+     ],
+     "do": [
+      "war.steel_cyclone"
+     ]
+    },
+    {
+     "id": "gauge.inner-beast",
+     "when": [
+      "gauge:beastGauge >= 50"
+     ],
+     "do": [
+      "war.inner_beast"
+     ]
+    },
+    {
+     "id": "aoe.tempest",
+     "when": [
+      "combo.last:mrd.overpower",
+      "enemies.near.self(5) >= 3"
+     ],
+     "do": [
+      "war.mythril_tempest"
+     ]
+    },
+    {
+     "id": "storm.eye-upkeep",
+     "when": [
+      "combo.last:mrd.maim",
+      "status.self:storms_eye remaining<=10s"
+     ],
+     "do": [
+      "mrd.storm_eye"
+     ],
+     "note": "暴風碎 keeps 戰場風暴 (+10%) up."
+    },
+    {
+     "id": "storm.path",
+     "when": [
+      "combo.last:mrd.maim"
+     ],
+     "do": [
+      "war.storm_path"
+     ]
+    },
+    {
+     "selector": "area-sweep"
+    },
+    {
+     "selector": "priority"
+    }
+   ]
+  }
+ ]
+}

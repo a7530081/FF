@@ -1,0 +1,396 @@
+{
+ "schema": "original-client-quest-scenes/1",
+ "questId": 66130,
+ "nativeId": "ManWil001_00594",
+ "name": "歡迎來到沙漠之都",
+ "level": 1,
+ "method": "work/lane-scenes/scene_mapper.py (slot/unit monotone alignment); see PATCH.md",
+ "evidence": {
+  "slots": "client-sheet",
+  "scenes": "client-lua-static",
+  "alignment": "INFERRED",
+  "validationKeys": "SapphireServer 3.3 (reference tier) and previous build map; neither is TC 7.3 truth"
+ },
+ "sequences": [
+  0,
+  255
+ ],
+ "interactions": [
+  {
+   "sequence": 0,
+   "actor": {
+    "id": 1003987,
+    "define": "ACTOR0",
+    "name": "維蒙德",
+    "listenerKind": "offer",
+    "listenerRow": null,
+    "condition": null
+   },
+   "trigger": "talk-issuer",
+   "stepType": "accept",
+   "headScene": 0,
+   "scenes": [
+    {
+     "scene": 0,
+     "role": "offer",
+     "returns": [
+      {
+       "cond": "ret#3",
+       "args": "[1]"
+      },
+      {
+       "cond": "not (ret#3)",
+       "args": "[0]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [],
+     "talkLines": 0,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    },
+    {
+     "scene": 1,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[1]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": true,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "WYMOND"
+     ],
+     "talkLines": 5,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false,
+     "suggestedSceneFlags": {
+      "value": 0,
+      "label": "REFERENCE (Kawari SceneFlags); not measured on TC"
+     }
+    },
+    {
+     "scene": 2,
+     "role": "accepted",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[1]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "SYSTEM"
+     ],
+     "talkLines": 2,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "structure",
+   "basis": [
+    "structure:offer"
+   ],
+   "alignCost": 0.0,
+   "completesStep": true,
+   "nextSequenceOnComplete": 255,
+   "playPlan": [
+    {
+     "scene": 0,
+     "playAfter": null,
+     "when": null
+    },
+    {
+     "scene": 1,
+     "playAfter": 0,
+     "when": {
+      "returnIndex": null,
+      "op": "any",
+      "value": null,
+      "meaning": "after the previous scene returns"
+     }
+    },
+    {
+     "scene": 2,
+     "playAfter": 1,
+     "when": {
+      "returnIndex": null,
+      "op": "any",
+      "value": null,
+      "meaning": "after the previous scene returns"
+     }
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 255,
+   "actor": {
+    "id": 1003988,
+    "define": "ACTOR1",
+    "name": "莫莫蒂",
+    "listenerKind": "npc",
+    "listenerRow": null,
+    "condition": null
+   },
+   "trigger": "talk",
+   "stepType": "report",
+   "headScene": 4,
+   "scenes": [
+    {
+     "scene": 4,
+     "role": "cutscene",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": true,
+     "cutscenes": [
+      {
+       "define": "CUT_EVENT",
+       "id": 188
+      }
+     ],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [],
+     "talkLines": 0,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false,
+     "suggestedSceneFlags": {
+      "value": 3073,
+      "label": "REFERENCE (Kawari SceneFlags); not measured on TC"
+     }
+    },
+    {
+     "scene": 5,
+     "role": "reward",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[{\"result\": 0}, {\"expr\": \"ret#0[1]\"}]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "SYSTEM"
+     ],
+     "talkLines": 3,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "completed": true,
+     "empty": false
+    }
+   ],
+   "confidence": "reference",
+   "basis": [
+    "override:reference-sapphire"
+   ],
+   "alignCost": 0.0,
+   "completesStep": true,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 4,
+     "playAfter": null,
+     "when": null
+    },
+    {
+     "scene": 5,
+     "playAfter": 4,
+     "when": {
+      "returnIndex": null,
+      "op": "any",
+      "value": null,
+      "meaning": "after the previous scene returns"
+     }
+    }
+   ],
+   "hasCutscene": true,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  }
+ ],
+ "noScene": [
+  {
+   "sequence": 255,
+   "actor": {
+    "id": 1003988,
+    "define": "ACTOR1",
+    "name": "莫莫蒂",
+    "listenerKind": "npc"
+   },
+   "stepType": "report",
+   "reason": "no scene aligned (kill/area listener, or ambient actor, or the numbering is ambiguous)"
+  },
+  {
+   "sequence": 255,
+   "actor": {
+    "id": 2001681,
+    "define": "EOBJECT0",
+    "name": null,
+    "listenerKind": "eobj"
+   },
+   "stepType": "report",
+   "reason": "no scene aligned (kill/area listener, or ambient actor, or the numbering is ambiguous)"
+  },
+  {
+   "sequence": 255,
+   "actor": {
+    "id": 2001682,
+    "define": "EOBJECT1",
+    "name": null,
+    "listenerKind": "eobj"
+   },
+   "stepType": "report",
+   "reason": "no scene aligned (kill/area listener, or ambient actor, or the numbering is ambiguous)"
+  },
+  {
+   "sequence": 255,
+   "actor": {
+    "id": 2001683,
+    "define": "EOBJECT2",
+    "name": null,
+    "listenerKind": "eobj"
+   },
+   "stepType": "report",
+   "reason": "no scene aligned (kill/area listener, or ambient actor, or the numbering is ambiguous)"
+  },
+  {
+   "sequence": 255,
+   "actor": {
+    "id": 2001706,
+    "define": "EOBJECT3",
+    "name": null,
+    "listenerKind": "eobj"
+   },
+   "stepType": "report",
+   "reason": "no scene aligned (kill/area listener, or ambient actor, or the numbering is ambiguous)"
+  }
+ ],
+ "unusedScenes": [
+  {
+   "scene": 3,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 6,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 7,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 8,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 9,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 10,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 11,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 12,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 13,
+   "role": "empty-handler"
+  }
+ ],
+ "readiness": {
+  "stepsWithoutMapping": [],
+  "stepsWithOrderDpOnly": [],
+  "mappedForPlay": true,
+  "mappedButUnconfirmed": false
+ },
+ "alignCost": 3.9,
+ "previousBuildDisagreements": [],
+ "override": {
+  "why": "opening quest: the listener table has only seq-255 rows, so the order rule cannot separate the receiver from the four EObj rows",
+  "source": "SapphireServer 3.3 ManWil001: onTalk Actor1 -> Scene00004, Scene00004Return -> Scene00005 (reference tier, emulator)"
+ },
+ "sapphireReferenceChain": {
+  "0": [
+   1
+  ],
+  "1": [
+   2
+  ],
+  "4": [
+   5
+  ]
+ },
+ "questBattleIds": [],
+ "eventItemVars": []
+}

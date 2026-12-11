@@ -1,0 +1,1732 @@
+{
+ "schemaVersion": 1,
+ "job": "PGL",
+ "jobId": 2,
+ "names": {
+  "tc": "格鬥士",
+  "en": "Pugilist"
+ },
+ "kind": "class",
+ "inheritsClass": null,
+ "clientVersion": "2026.11.05.0000.0000",
+ "dataBasis": "TC Action/Trait sheets via tools/job_audit/local_excel.py (tooltip text in work/job_rotations/jobdata/PGL.json). Per-level potencies decoded from ActionTransient with tools/job_audit/_skilldefs_sestr.py (prepared desc leaves them blank). Ids 3545, 25882, 25765, 3543, 25768, 25769, 36948 (Masterful Blitz outcomes) resolved from the Action sheet; they are absent from the prepared jobdata and appear only in notes, the Blitz button 25764 is the cited action.",
+ "patchNotes": "Installed TC data is the 7.3-era client (2026.11.05) with the Lv100 kit. The Balance guides are 7.4 (Dec 2025) and the global guide is described as 7.5-era; the TC sheet decides which actions and levels exist. Differences: S4 quotes AoE potencies Shadow of the Destroyer 110 / Four-point Fury 120 / Rockbreaker 130 while the TC sheet says 120 / 140 / 150; S5 says Forbidden Chakra/Enlightenment break-even at 2 targets but the sheet (Forbidden Chakra 400 from Lv84) gives 3; S3 lists Fire's Reply with a 2 s cast whereas the sheet shows cast 0.0; Phantom Rush is 1400 in the base sheet and 1500 after the Lv94 potency trait (S4 says 1500). PGL levels 1-30 are the same as MNK Lv1-30 in the sheet. The 7.x TC kit has no Fists of Earth, no Greased Lightning stacks (flat speed traits 5/10/15/20% at Lv1/20/40/76 only), Twin Snakes gives Raptor fury not a damage buff, and Demolish has no DoT in the tooltip text: S8/S9/S10 (ShB or older) describe the older kit and are not used for rules. Class covers Lv1-30; actions above Lv30 in the class file are ignored.",
+ "sources": [
+  {
+   "id": "S1",
+   "name": "TC local Action/Trait/ActionTransient sheets",
+   "url": "local:D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd (Action, ActionTransient decoded per level with tools/job_audit/_skilldefs_sestr.py, Trait)",
+   "type": "tc-local-sheet",
+   "patch": "2026.11.05.0000.0000",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "read",
+   "note": "jobdata PGL/MNK plus per-level potency decode of rows 53,54,56,61,66,74,62,25767,70,16473,25761,25763,16474,3547,16476,69,25764,3545,25882,25765,3543,25768,25769,36948,36945,36946,36947,36949,36950,7394,36944,7395,7396,25766,65."
+  },
+  {
+   "id": "S2",
+   "name": "TC official job guide: Monk",
+   "url": "https://www.ffxiv.com.tw/web/intro/guide/battle/monk/",
+   "type": "official-tc",
+   "patch": "level-100 kit",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched (HTTP 200)",
+   "note": "Gauge descriptions (鬥氣 up to 5 / 10 with 義結金蘭, 象形拳 gauge, 脈輪, 太陰/太陽鬥氣). Contains NO rotation or opener (finding confirmed). Mechanics only."
+  },
+  {
+   "id": "S3",
+   "name": "Global official job guide: Monk",
+   "url": "https://na.finalfantasyxiv.com/jobguide/monk/",
+   "type": "official-global",
+   "patch": "7.5-era level-100 values (Last Update field blank)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched (HTTP 200)",
+   "note": "Forms, Chakra, Beast Chakra, Nadi, Masterful Blitz outcomes, Riddle of Fire/Wind, Brotherhood, Perfect Balance, Formless Fist, Fire's/Wind's Reply (Fire's Reply listed with a 2 s cast, the TC sheet shows cast 0.0)."
+  },
+  {
+   "id": "S4",
+   "name": "The Balance: Monk basic guide",
+   "url": "https://www.thebalanceffxiv.com/jobs/melee/monk/basic-guide/",
+   "type": "community",
+   "patch": "7.4 (updated 26 Dec 2025)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched (HTTP 200)",
+   "note": "Level-100 priority: spender if ball else filler, Blitz table, RoF/BH/RoW use, burst structure, AoE thresholds, Reply actions. AoE potencies quoted there (110/120/130) differ from the TC sheet (120/140/150)."
+  },
+  {
+   "id": "S5",
+   "name": "The Balance: Monk leveling guide",
+   "url": "https://thebalanceffxiv.com/jobs/melee/monk/leveling-guide",
+   "type": "community",
+   "patch": "7.4 (updated 26 Dec 2025)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched (HTTP 200)",
+   "note": "Per-level changes Lv1-100. Primary source for brackets. Mantra not covered."
+  },
+  {
+   "id": "S6",
+   "name": "The Balance: Monk advanced guide",
+   "url": "https://www.thebalanceffxiv.com/jobs/melee/monk/advanced-guide/",
+   "type": "community",
+   "patch": "7.4 (updated 26 Dec 2025)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched (HTTP 200)",
+   "note": "Level-100 PB handling, burst windows, Formless Fist on Opo-opo, chakra value 80 potency, late weaving Forbidden Chakra. No Mantra/positionals/AoE thresholds."
+  },
+  {
+   "id": "S7",
+   "name": "The Balance: Monk openers",
+   "url": "https://www.thebalanceffxiv.com/jobs/melee/monk/openers/",
+   "type": "community",
+   "patch": "7.4 (updated 26 Dec 2025)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched (HTTP 200), openers are images only",
+   "note": "Text names variants only: Solar Lunar / Double Lunar x (DK first 5 s, DK first 7 s, Demolish first 7 s); recommends DK first. Action order not recoverable from text."
+  },
+  {
+   "id": "S8",
+   "name": "ffxivguild.com: Pugilist leveling guide (ShB updated)",
+   "url": "https://ffxivguild.com/tag/monk-mnk-job",
+   "type": "community",
+   "patch": "Shadowbringers 5.x (edited Oct 2020)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched (HTTP 200)",
+   "note": "STALE for combat: describes Fists of Earth, Greased Lightning stacks, Twin Snakes damage buff, Demolish DoT, Haymaker. NO rule is sourced from it; role-action remarks are recorded as recall only."
+  },
+  {
+   "id": "S9",
+   "name": "Console Games Wiki: Pugilist",
+   "url": "https://ffxiv.consolegameswiki.com/wiki/Pugilist",
+   "type": "community",
+   "patch": "old revision tagged Patch 1.0 features",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched (HTTP 200)",
+   "note": "Level list of Pugilist actions matches the TC sheet levels (Steeled Meditation/Steel Peak Lv15, Twin Snakes Lv18, Arm of the Destroyer Lv26, Demolish Lv30). Used only for that level cross-check; no rule sourced."
+  },
+  {
+   "id": "S10",
+   "name": "Console Games Wiki: Monk Guide/A Realm Reborn",
+   "url": "https://ffxiv.consolegameswiki.com/wiki/Monk_Guide/A_Realm_Reborn",
+   "type": "community",
+   "patch": "obsolete (content removed in 3.0)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched (HTTP 200)",
+   "note": "Obsolete mechanics; nothing sourced."
+  },
+  {
+   "id": "F1",
+   "name": "灰機 Wiki: 武僧",
+   "url": "https://ff14.huijiwiki.com/wiki/%E6%AD%A6%E5%83%A7",
+   "type": "huiji",
+   "patch": "",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "failed HTTP 403",
+   "note": "Not used; huiji unavailable via this reader."
+  },
+  {
+   "id": "F2",
+   "name": "Icy Veins / Gamer Escape Monk pages",
+   "url": "https://icy-veins.com/ffxiv/monk-leveling ; https://ffxiv.gamerescape.com/wiki/Guide:MNK_Ability_Guide_by_Urthdigger",
+   "type": "community",
+   "patch": "",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "not fetched: the same hosts returned HTTP 403 for the paladin pages in this session; no new attempt was made",
+   "note": "Not used."
+  }
+ ],
+ "conditionVocabulary": [
+  "see work/job_rotations/SCHEMA.md",
+  "added forms: in_combat; level<=N; self.hp.pct<=N; target.ttk>=Ns; not <cond>; not in_combat; target.exists; target.out_of_range; gauge:鬥氣<op>N (Chakra stacks 0-5, 0-10 under Brotherhood); gauge:脈輪<op>N (Beast Chakra count 0-3); gauge:太陰鬥氣/太陽鬥氣 present (Nadi); positional.unreachable (cannot reach the flank/rear in time); enemies.near.target(5)==2; behavior rules use an empty do list",
+  "form conditions use TC status names 魔猿身形 / 盜龍身形 / 猛虎身形 (Opo-opo / Raptor / Coeurl) and fury names 魔猿功力 / 盜龍功力 / 猛虎功力; status ids are not used"
+ ],
+ "brackets": [
+  {
+   "id": "PGL.b1",
+   "levelMin": 1,
+   "levelMax": 3,
+   "kitChange": "Only 連擊 (53, Bootshine) at Lv1. Passive 疾風迅雷 (5% faster GCD/auto-attack).",
+   "newActions": [
+    {
+     "id": 53,
+     "name": "連擊",
+     "lv": 1
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "PGL.b1.st.1",
+     "when": "only GCD",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 53,
+       "name": "連擊",
+       "en": "Bootshine"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "連擊 180 (decode 53, Lv1). GCD = 2.5 s x (1 - 5%) = 2.375 s from trait 疾風迅雷 (sheet traits 364/365/366/367).",
+     "note": "Opo-opo form skill, guaranteed crit once in Opo-opo form."
+    }
+   ],
+   "aoe": null,
+   "opener": null,
+   "burst": [],
+   "resource": [],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "PGL.b1.mov.1",
+     "when": "all MNK weaponskills are instant (cast 0.0): no movement penalty while in melee range; if the target is out of range keep chakra spending/Meditation or move in",
+     "cond": [
+      "moving"
+     ],
+     "do": [],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Sheet: every MNK GCD has cast 0.0.",
+     "note": "Behavior rule."
+    }
+   ],
+   "defensiveUtility": []
+  },
+  {
+   "id": "PGL.b2",
+   "levelMin": 4,
+   "levelMax": 5,
+   "kitChange": "正拳 (54, True Strike, Lv4) as the Raptor step. Forms: 連擊 -> 盜龍身形 -> 正拳 -> 猛虎身形; the Coeurl step arrives at Lv6.",
+   "newActions": [
+    {
+     "id": 54,
+     "name": "正拳",
+     "lv": 4
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "PGL.b2.st.1",
+     "when": "Raptor form (盜龍身形)",
+     "cond": [
+      "status.self:盜龍身形 present"
+     ],
+     "do": [
+      {
+       "actionId": 54,
+       "name": "正拳",
+       "en": "True Strike"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "arithmetic": "True Strike 260 (decode 54).",
+     "note": "S5 Lv1-17: cycle the spender GCDs; at Lv4-5 the chain is Bootshine -> True Strike -> back to Bootshine."
+    },
+    {
+     "id": "PGL.b2.st.2",
+     "when": "Opo-opo form or no form",
+     "cond": [
+      "status.self:盜龍身形 absent"
+     ],
+     "do": [
+      {
+       "actionId": 53,
+       "name": "連擊",
+       "en": "Bootshine"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "arithmetic": "Bootshine 180.",
+     "note": ""
+    }
+   ],
+   "aoe": null,
+   "opener": null,
+   "burst": [],
+   "resource": [],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "PGL.b2.mov.1",
+     "when": "all MNK weaponskills are instant (cast 0.0): no movement penalty while in melee range; if the target is out of range keep chakra spending/Meditation or move in",
+     "cond": [
+      "moving"
+     ],
+     "do": [],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Sheet: every MNK GCD has cast 0.0.",
+     "note": "Behavior rule."
+    }
+   ],
+   "defensiveUtility": []
+  },
+  {
+   "id": "PGL.b3",
+   "levelMin": 6,
+   "levelMax": 14,
+   "kitChange": "崩拳 (56, Snap Punch, Lv6) finishes the three-form cycle (flank +60). 內丹 (7541, Lv8), 掃腿 (7863, Lv10), 浴血 (7542, Lv12) role actions.",
+   "newActions": [
+    {
+     "id": 56,
+     "name": "崩拳",
+     "lv": 6
+    },
+    {
+     "id": 7541,
+     "name": "內丹",
+     "lv": 8
+    },
+    {
+     "id": 7863,
+     "name": "掃腿",
+     "lv": 10
+    },
+    {
+     "id": 7542,
+     "name": "浴血",
+     "lv": 12
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "PGL.b3.st.1",
+     "when": "Opo-opo step (no form or Opo-opo form): Bootshine, guaranteed critical in Opo-opo form",
+     "cond": [
+      "status.self:盜龍身形 absent",
+      "status.self:猛虎身形 absent"
+     ],
+     "do": [
+      {
+       "actionId": 53,
+       "name": "連擊",
+       "en": "Bootshine"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "arithmetic": "Bootshine 180 (decode 53); Opo-opo form skills always crit (sheet), and crit grants chakra from Lv38.",
+     "note": "S5 Lv1-17: only the spender GCDs Bootshine, True Strike, Snap Punch; cycle Opo-opo -> Raptor -> Coeurl."
+    },
+    {
+     "id": "PGL.b3.st.2",
+     "when": "Raptor step (盜龍身形): True Strike",
+     "cond": [
+      "status.self:盜龍身形 present"
+     ],
+     "do": [
+      {
+       "actionId": 54,
+       "name": "正拳",
+       "en": "True Strike"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "arithmetic": "True Strike 260 (decode 54).",
+     "note": "S5 Lv1-17."
+    },
+    {
+     "id": "PGL.b3.st.3",
+     "when": "Coeurl step (猛虎身形): Snap Punch (flank positional +60)",
+     "cond": [
+      "status.self:猛虎身形 present"
+     ],
+     "do": [
+      {
+       "actionId": 56,
+       "name": "崩拳",
+       "en": "Snap Punch"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "arithmetic": "Snap Punch 230, flank 290 (decode 56).",
+     "note": "S5 Lv1-17."
+    },
+    {
+     "id": "PGL.b3.st.4",
+     "when": "form lapsed or unknown (30 s form timer expired, or after downtime): restart at the Opo-opo step",
+     "cond": [
+      "status.self:魔猿身形 absent",
+      "status.self:盜龍身形 absent",
+      "status.self:猛虎身形 absent"
+     ],
+     "do": [
+      {
+       "actionId": 53,
+       "name": "連擊",
+       "en": "Bootshine"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Forms last 30 s (sheet 53, 54, 56 trailing effect text).",
+     "note": "Opo-opo skills have no form requirement (decode 53, 74)."
+    }
+   ],
+   "aoe": null,
+   "opener": null,
+   "burst": [
+    {
+     "id": "PGL.b3.bur.1",
+     "when": "no burst cooldowns exist at this level",
+     "cond": [],
+     "do": [],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "",
+     "note": "No damage cooldown exists on PGL/MNK before Lv50 (Perfect Balance) and no damage buff before Lv68 (Riddle of Fire)."
+    }
+   ],
+   "resource": [],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "PGL.b3.mov.1",
+     "when": "Snap Punch from the flank and Demolish from the rear whenever reachable; a missed positional costs 60 potency",
+     "cond": [
+      "target.exists"
+     ],
+     "do": [],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "arithmetic": "Sheet: Snap Punch flank +60, Demolish rear +60 (decode 56, 66); Lv92+ Pouncing Coeurl flank +60 (370 vs 310, 520 vs 460).",
+     "note": "S4: missing a positional costs 60 potency. Behavior rule; the planner picks the position."
+    },
+    {
+     "id": "PGL.b3.mov.2",
+     "when": "all MNK weaponskills are instant (cast 0.0): no movement penalty while in melee range; if the target is out of range keep chakra spending/Meditation or move in",
+     "cond": [
+      "moving"
+     ],
+     "do": [],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Sheet: every MNK GCD has cast 0.0.",
+     "note": "Behavior rule."
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "PGL.b3.def.1",
+     "when": "own HP low in combat: Second Wind (self heal; 120 s)",
+     "cond": [
+      "self.hp.pct<=50",
+      "cooldown.ready:7541"
+     ],
+     "do": [
+      {
+       "actionId": 7541,
+       "name": "內丹",
+       "en": "Second Wind"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "arithmetic": "",
+     "note": "Role action Lv8 (sheet 7541). S8 (stale ShB guide) also says to use it early; the 50% trigger is a placeholder."
+    },
+    {
+     "id": "PGL.b3.def.2",
+     "when": "dangerous interruptible-by-stun cast on a non-boss target: Leg Sweep (3 s stun, 40 s)",
+     "cond": [
+      "enemy.casting.interruptible",
+      "cooldown.ready:7863"
+     ],
+     "do": [
+      {
+       "actionId": 7863,
+       "name": "掃腿",
+       "en": "Leg Sweep"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "arithmetic": "",
+     "note": "Role action Lv10 (sheet 7863)."
+    },
+    {
+     "id": "PGL.b3.def.3",
+     "when": "sustained incoming damage on me while attacking: Bloodbath (lifesteal 20 s, 90 s)",
+     "cond": [
+      "incoming.tankbuster",
+      "cooldown.ready:7542"
+     ],
+     "do": [
+      {
+       "actionId": 7542,
+       "name": "浴血",
+       "en": "Bloodbath"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "arithmetic": "",
+     "note": "Role action Lv12 (sheet 7542): convert part of physical damage dealt into HP. Trigger is a placeholder."
+    }
+   ]
+  },
+  {
+   "id": "PGL.b4",
+   "levelMin": 15,
+   "levelMax": 17,
+   "kitChange": "鐵山鬥氣 (36940, Steeled Meditation) and 鐵山靠 (25761, Steel Peak, 180, needs 5 chakra and combat) at Lv15 via quest. Chakra only from Meditation at this level (the crit-chakra trait is Lv38).",
+   "newActions": [
+    {
+     "id": 25761,
+     "name": "鐵山靠",
+     "lv": 15
+    },
+    {
+     "id": 36940,
+     "name": "鐵山鬥氣",
+     "lv": 15
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "PGL.b4.st.1",
+     "when": "Opo-opo step (no form or Opo-opo form): Bootshine, guaranteed critical in Opo-opo form",
+     "cond": [
+      "status.self:盜龍身形 absent",
+      "status.self:猛虎身形 absent"
+     ],
+     "do": [
+      {
+       "actionId": 53,
+       "name": "連擊",
+       "en": "Bootshine"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "arithmetic": "Bootshine 180 (decode 53); Opo-opo form skills always crit (sheet), and crit grants chakra from Lv38.",
+     "note": "S5 Lv1-17: only the spender GCDs Bootshine, True Strike, Snap Punch; cycle Opo-opo -> Raptor -> Coeurl."
+    },
+    {
+     "id": "PGL.b4.st.2",
+     "when": "Raptor step (盜龍身形): True Strike",
+     "cond": [
+      "status.self:盜龍身形 present"
+     ],
+     "do": [
+      {
+       "actionId": 54,
+       "name": "正拳",
+       "en": "True Strike"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "arithmetic": "True Strike 260 (decode 54).",
+     "note": "S5 Lv1-17."
+    },
+    {
+     "id": "PGL.b4.st.3",
+     "when": "Coeurl step (猛虎身形): Snap Punch (flank positional +60)",
+     "cond": [
+      "status.self:猛虎身形 present"
+     ],
+     "do": [
+      {
+       "actionId": 56,
+       "name": "崩拳",
+       "en": "Snap Punch"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "arithmetic": "Snap Punch 230, flank 290 (decode 56).",
+     "note": "S5 Lv1-17."
+    },
+    {
+     "id": "PGL.b4.st.4",
+     "when": "form lapsed or unknown (30 s form timer expired, or after downtime): restart at the Opo-opo step",
+     "cond": [
+      "status.self:魔猿身形 absent",
+      "status.self:盜龍身形 absent",
+      "status.self:猛虎身形 absent"
+     ],
+     "do": [
+      {
+       "actionId": 53,
+       "name": "連擊",
+       "en": "Bootshine"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Forms last 30 s (sheet 53, 54, 56 trailing effect text).",
+     "note": "Opo-opo skills have no form requirement (decode 53, 74)."
+    }
+   ],
+   "aoe": null,
+   "opener": [
+    {
+     "id": "PGL.b4.ope.1",
+     "when": "before the pull: Meditation until 鬥氣 is 5 (out of combat it grants 5 at once); then Steel Peak once in combat as a free weave",
+     "cond": [
+      "not in_combat",
+      "gauge:鬥氣<5"
+     ],
+     "do": [
+      {
+       "actionId": 36940,
+       "name": "鐵山鬥氣",
+       "en": "Steeled Meditation"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1",
+      "S5"
+     ],
+     "arithmetic": "Sheet 36940: out of combat the stack jumps to 5. Steel Peak 180 as a weave = one free hit per pull.",
+     "note": "S5: Meditation is a downtime tool; in-combat chakra gain is not available until Lv38."
+    }
+   ],
+   "burst": [],
+   "resource": [
+    {
+     "id": "PGL.b4.res.1",
+     "when": "鬥氣 is at 5 and I am in combat: spend it with Steel Peak in a weave slot (single target); never let chakra sit at 5 while a weave slot is free",
+     "cond": [
+      "gauge:鬥氣>=5",
+      "in_combat"
+     ],
+     "do": [
+      {
+       "actionId": 25761,
+       "name": "鐵山靠",
+       "en": "Steel Peak"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1",
+      "S4",
+      "S5"
+     ],
+     "arithmetic": "Steel Peak 180 (Lv15-53) = 36 per chakra; The Forbidden Chakra 310 (Lv54-83) / 400 (Lv84+) = 62 / 80 per chakra (decode 25761, 3547); S6 values one chakra at 80 potency at Lv100.",
+     "note": "S5 Lv15: Steel Peak unlocks as the chakra spender; S5 Lv54: Steel Peak upgrades to The Forbidden Chakra. Weave timing (late weave) from S6 for Forbidden Chakra. The 5-stack requirement is from sheet text."
+    },
+    {
+     "id": "PGL.b4.res.2",
+     "when": "out of combat or no target in reach (downtime) and 鬥氣 < 5: Meditation (opens chakra; out of combat it opens all five)",
+     "cond": [
+      "not in_combat",
+      "gauge:鬥氣<5"
+     ],
+     "do": [
+      {
+       "actionId": 36940,
+       "name": "鐵山鬥氣",
+       "en": "Steeled Meditation"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S1"
+     ],
+     "arithmetic": "Sheet text: out of combat 鬥氣 jumps to 5; shares the weaponskill cooldown group so in combat it costs a GCD slot.",
+     "note": "S5 Lv15-17: Meditation is a downtime tool only. In combat the only chakra source is critical weaponskills (trait 鬥氣累積提高, Lv38: 80%; Lv74: 100%)."
+    }
+   ],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "PGL.b4.mov.1",
+     "when": "Snap Punch from the flank and Demolish from the rear whenever reachable; a missed positional costs 60 potency",
+     "cond": [
+      "target.exists"
+     ],
+     "do": [],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "arithmetic": "Sheet: Snap Punch flank +60, Demolish rear +60 (decode 56, 66); Lv92+ Pouncing Coeurl flank +60 (370 vs 310, 520 vs 460).",
+     "note": "S4: missing a positional costs 60 potency. Behavior rule; the planner picks the position."
+    },
+    {
+     "id": "PGL.b4.mov.2",
+     "when": "all MNK weaponskills are instant (cast 0.0): no movement penalty while in melee range; if the target is out of range keep chakra spending/Meditation or move in",
+     "cond": [
+      "moving"
+     ],
+     "do": [],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Sheet: every MNK GCD has cast 0.0.",
+     "note": "Behavior rule."
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "PGL.b4.def.1",
+     "when": "own HP low in combat: Second Wind (self heal; 120 s)",
+     "cond": [
+      "self.hp.pct<=50",
+      "cooldown.ready:7541"
+     ],
+     "do": [
+      {
+       "actionId": 7541,
+       "name": "內丹",
+       "en": "Second Wind"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "arithmetic": "",
+     "note": "Role action Lv8 (sheet 7541). S8 (stale ShB guide) also says to use it early; the 50% trigger is a placeholder."
+    },
+    {
+     "id": "PGL.b4.def.2",
+     "when": "dangerous interruptible-by-stun cast on a non-boss target: Leg Sweep (3 s stun, 40 s)",
+     "cond": [
+      "enemy.casting.interruptible",
+      "cooldown.ready:7863"
+     ],
+     "do": [
+      {
+       "actionId": 7863,
+       "name": "掃腿",
+       "en": "Leg Sweep"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "arithmetic": "",
+     "note": "Role action Lv10 (sheet 7863)."
+    },
+    {
+     "id": "PGL.b4.def.3",
+     "when": "sustained incoming damage on me while attacking: Bloodbath (lifesteal 20 s, 90 s)",
+     "cond": [
+      "incoming.tankbuster",
+      "cooldown.ready:7542"
+     ],
+     "do": [
+      {
+       "actionId": 7542,
+       "name": "浴血",
+       "en": "Bloodbath"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "arithmetic": "",
+     "note": "Role action Lv12 (sheet 7542): convert part of physical damage dealt into HP. Trigger is a placeholder."
+    }
+   ]
+  },
+  {
+   "id": "PGL.b5",
+   "levelMin": 18,
+   "levelMax": 25,
+   "kitChange": "雙掌打 (61, Twin Snakes, Lv18): Raptor gainer that grants 盜龍功力 so the next 正拳 is 460 instead of 260. 疾風迅雷 rises to 10% (Lv20). 牽制 (7549, Lv22).",
+   "newActions": [
+    {
+     "id": 61,
+     "name": "雙掌打",
+     "lv": 18
+    },
+    {
+     "id": 7549,
+     "name": "牽制",
+     "lv": 22
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "PGL.b5.st.1",
+     "when": "Opo-opo step (no form or Opo-opo form): Bootshine, guaranteed critical in Opo-opo form",
+     "cond": [
+      "status.self:盜龍身形 absent",
+      "status.self:猛虎身形 absent"
+     ],
+     "do": [
+      {
+       "actionId": 53,
+       "name": "連擊",
+       "en": "Bootshine"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "arithmetic": "Bootshine 180 (decode 53); Opo-opo form skills always crit (sheet), and crit grants chakra from Lv38.",
+     "note": "S5 Lv1-17: only the spender GCDs Bootshine, True Strike, Snap Punch; cycle Opo-opo -> Raptor -> Coeurl."
+    },
+    {
+     "id": "PGL.b5.st.2",
+     "when": "Raptor step (盜龍身形) and 盜龍功力 is up: True Strike spender",
+     "cond": [
+      "status.self:盜龍身形 present",
+      "status.self:盜龍功力 present"
+     ],
+     "do": [
+      {
+       "actionId": 54,
+       "name": "正拳",
+       "en": "True Strike"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "arithmetic": "True Strike 460 with fury vs Twin Snakes 340 at Lv18 (decode 54, 61); Lv84+: 500 vs 380; Lv92+ Rising Raptor 540 vs 420 (Lv94).",
+     "note": "S5 Lv18-25: use Twin Snakes in place of True Strike to generate a Raptor ball, then spend it on True Strike next cycle."
+    },
+    {
+     "id": "PGL.b5.st.3",
+     "when": "Raptor step and no 盜龍功力: Twin Snakes (gainer)",
+     "cond": [
+      "status.self:盜龍身形 present"
+     ],
+     "do": [
+      {
+       "actionId": 61,
+       "name": "雙掌打",
+       "en": "Twin Snakes"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "arithmetic": "Twin Snakes 340 (Lv84: 380, Lv94: 420) vs fury-less True Strike 260 (Lv84: 300) (decode 61, 54).",
+     "note": "S5 Lv18; in the TC 7.x kit Twin Snakes grants Raptor fury, not a damage buff (sheet 61)."
+    },
+    {
+     "id": "PGL.b5.st.4",
+     "when": "Coeurl step (猛虎身形): Snap Punch (flank positional +60)",
+     "cond": [
+      "status.self:猛虎身形 present"
+     ],
+     "do": [
+      {
+       "actionId": 56,
+       "name": "崩拳",
+       "en": "Snap Punch"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "arithmetic": "Snap Punch 230, flank 290 (decode 56).",
+     "note": "S5 Lv1-17."
+    },
+    {
+     "id": "PGL.b5.st.5",
+     "when": "form lapsed or unknown (30 s form timer expired, or after downtime): restart at the Opo-opo step",
+     "cond": [
+      "status.self:魔猿身形 absent",
+      "status.self:盜龍身形 absent",
+      "status.self:猛虎身形 absent"
+     ],
+     "do": [
+      {
+       "actionId": 53,
+       "name": "連擊",
+       "en": "Bootshine"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Forms last 30 s (sheet 53, 54, 56 trailing effect text).",
+     "note": "Opo-opo skills have no form requirement (decode 53, 74)."
+    }
+   ],
+   "aoe": null,
+   "opener": null,
+   "burst": [],
+   "resource": [
+    {
+     "id": "PGL.b5.res.1",
+     "when": "鬥氣 is at 5 and I am in combat: spend it with Steel Peak in a weave slot (single target); never let chakra sit at 5 while a weave slot is free",
+     "cond": [
+      "gauge:鬥氣>=5",
+      "in_combat"
+     ],
+     "do": [
+      {
+       "actionId": 25761,
+       "name": "鐵山靠",
+       "en": "Steel Peak"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1",
+      "S4",
+      "S5"
+     ],
+     "arithmetic": "Steel Peak 180 (Lv15-53) = 36 per chakra; The Forbidden Chakra 310 (Lv54-83) / 400 (Lv84+) = 62 / 80 per chakra (decode 25761, 3547); S6 values one chakra at 80 potency at Lv100.",
+     "note": "S5 Lv15: Steel Peak unlocks as the chakra spender; S5 Lv54: Steel Peak upgrades to The Forbidden Chakra. Weave timing (late weave) from S6 for Forbidden Chakra. The 5-stack requirement is from sheet text."
+    },
+    {
+     "id": "PGL.b5.res.2",
+     "when": "out of combat or no target in reach (downtime) and 鬥氣 < 5: Meditation (opens chakra; out of combat it opens all five)",
+     "cond": [
+      "not in_combat",
+      "gauge:鬥氣<5"
+     ],
+     "do": [
+      {
+       "actionId": 36940,
+       "name": "鐵山鬥氣",
+       "en": "Steeled Meditation"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S1"
+     ],
+     "arithmetic": "Sheet text: out of combat 鬥氣 jumps to 5; shares the weaponskill cooldown group so in combat it costs a GCD slot.",
+     "note": "S5 Lv15-17: Meditation is a downtime tool only. In combat the only chakra source is critical weaponskills (trait 鬥氣累積提高, Lv38: 80%; Lv74: 100%)."
+    }
+   ],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "PGL.b5.mov.1",
+     "when": "Snap Punch from the flank and Demolish from the rear whenever reachable; a missed positional costs 60 potency",
+     "cond": [
+      "target.exists"
+     ],
+     "do": [],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "arithmetic": "Sheet: Snap Punch flank +60, Demolish rear +60 (decode 56, 66); Lv92+ Pouncing Coeurl flank +60 (370 vs 310, 520 vs 460).",
+     "note": "S4: missing a positional costs 60 potency. Behavior rule; the planner picks the position."
+    },
+    {
+     "id": "PGL.b5.mov.2",
+     "when": "all MNK weaponskills are instant (cast 0.0): no movement penalty while in melee range; if the target is out of range keep chakra spending/Meditation or move in",
+     "cond": [
+      "moving"
+     ],
+     "do": [],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Sheet: every MNK GCD has cast 0.0.",
+     "note": "Behavior rule."
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "PGL.b5.def.1",
+     "when": "own HP low in combat: Second Wind (self heal; 120 s)",
+     "cond": [
+      "self.hp.pct<=50",
+      "cooldown.ready:7541"
+     ],
+     "do": [
+      {
+       "actionId": 7541,
+       "name": "內丹",
+       "en": "Second Wind"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "arithmetic": "",
+     "note": "Role action Lv8 (sheet 7541). S8 (stale ShB guide) also says to use it early; the 50% trigger is a placeholder."
+    },
+    {
+     "id": "PGL.b5.def.2",
+     "when": "dangerous interruptible-by-stun cast on a non-boss target: Leg Sweep (3 s stun, 40 s)",
+     "cond": [
+      "enemy.casting.interruptible",
+      "cooldown.ready:7863"
+     ],
+     "do": [
+      {
+       "actionId": 7863,
+       "name": "掃腿",
+       "en": "Leg Sweep"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "arithmetic": "",
+     "note": "Role action Lv10 (sheet 7863)."
+    },
+    {
+     "id": "PGL.b5.def.3",
+     "when": "sustained incoming damage on me while attacking: Bloodbath (lifesteal 20 s, 90 s)",
+     "cond": [
+      "incoming.tankbuster",
+      "cooldown.ready:7542"
+     ],
+     "do": [
+      {
+       "actionId": 7542,
+       "name": "浴血",
+       "en": "Bloodbath"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "arithmetic": "",
+     "note": "Role action Lv12 (sheet 7542): convert part of physical damage dealt into HP. Trigger is a placeholder."
+    },
+    {
+     "id": "PGL.b5.def.4",
+     "when": "boss tank-buster or heavy raid damage: Feint (target physical -10%, magical -5%)",
+     "cond": [
+      "incoming.tankbuster",
+      "cooldown.ready:7549"
+     ],
+     "do": [
+      {
+       "actionId": 7549,
+       "name": "牽制",
+       "en": "Feint"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "arithmetic": "",
+     "note": "Role action Lv22 (sheet 7549); coordinate with co-DPS Feint/Addle in parties."
+    }
+   ]
+  },
+  {
+   "id": "PGL.b6",
+   "levelMin": 26,
+   "levelMax": 29,
+   "kitChange": "破壞神衝 (62, Arm of the Destroyer, Lv26): self-centered AoE 110 (120 from Opo-opo form), grants 盜龍身形.",
+   "newActions": [
+    {
+     "id": 62,
+     "name": "破壞神衝",
+     "lv": 26
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "PGL.b6.st.1",
+     "when": "Opo-opo step (no form or Opo-opo form): Bootshine, guaranteed critical in Opo-opo form",
+     "cond": [
+      "status.self:盜龍身形 absent",
+      "status.self:猛虎身形 absent"
+     ],
+     "do": [
+      {
+       "actionId": 53,
+       "name": "連擊",
+       "en": "Bootshine"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "arithmetic": "Bootshine 180 (decode 53); Opo-opo form skills always crit (sheet), and crit grants chakra from Lv38.",
+     "note": "S5 Lv1-17: only the spender GCDs Bootshine, True Strike, Snap Punch; cycle Opo-opo -> Raptor -> Coeurl."
+    },
+    {
+     "id": "PGL.b6.st.2",
+     "when": "Raptor step (盜龍身形) and 盜龍功力 is up: True Strike spender",
+     "cond": [
+      "status.self:盜龍身形 present",
+      "status.self:盜龍功力 present"
+     ],
+     "do": [
+      {
+       "actionId": 54,
+       "name": "正拳",
+       "en": "True Strike"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "arithmetic": "True Strike 460 with fury vs Twin Snakes 340 at Lv18 (decode 54, 61); Lv84+: 500 vs 380; Lv92+ Rising Raptor 540 vs 420 (Lv94).",
+     "note": "S5 Lv18-25: use Twin Snakes in place of True Strike to generate a Raptor ball, then spend it on True Strike next cycle."
+    },
+    {
+     "id": "PGL.b6.st.3",
+     "when": "Raptor step and no 盜龍功力: Twin Snakes (gainer)",
+     "cond": [
+      "status.self:盜龍身形 present"
+     ],
+     "do": [
+      {
+       "actionId": 61,
+       "name": "雙掌打",
+       "en": "Twin Snakes"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "arithmetic": "Twin Snakes 340 (Lv84: 380, Lv94: 420) vs fury-less True Strike 260 (Lv84: 300) (decode 61, 54).",
+     "note": "S5 Lv18; in the TC 7.x kit Twin Snakes grants Raptor fury, not a damage buff (sheet 61)."
+    },
+    {
+     "id": "PGL.b6.st.4",
+     "when": "Coeurl step (猛虎身形): Snap Punch (flank positional +60)",
+     "cond": [
+      "status.self:猛虎身形 present"
+     ],
+     "do": [
+      {
+       "actionId": 56,
+       "name": "崩拳",
+       "en": "Snap Punch"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "arithmetic": "Snap Punch 230, flank 290 (decode 56).",
+     "note": "S5 Lv1-17."
+    },
+    {
+     "id": "PGL.b6.st.5",
+     "when": "form lapsed or unknown (30 s form timer expired, or after downtime): restart at the Opo-opo step",
+     "cond": [
+      "status.self:魔猿身形 absent",
+      "status.self:盜龍身形 absent",
+      "status.self:猛虎身形 absent"
+     ],
+     "do": [
+      {
+       "actionId": 53,
+       "name": "連擊",
+       "en": "Bootshine"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Forms last 30 s (sheet 53, 54, 56 trailing effect text).",
+     "note": "Opo-opo skills have no form requirement (decode 53, 74)."
+    }
+   ],
+   "aoe": {
+    "threshold": 3,
+    "thresholdArithmetic": "Lv26-29 single-target cycle: Bootshine 180, Raptor step alternates Twin Snakes 340 / True Strike 460 = 400 avg, Snap Punch 230 (290 flank) -> (180+400+230)/3 = 270 per GCD (290 with flank). Arm of the Destroyer spam 110 per target per GCD: 2 targets 220 < 270, 3 targets 330 > 270. Threshold 3 (S5: 3+).",
+    "rules": [
+     {
+      "id": "PGL.b6.aoe.1",
+      "when": "Opo-opo step (no form/Opo-opo/Formless Fist) with enough enemies in range 5: Arm of the Destroyer (Shadow of the Destroyer from Lv82; 120 in Opo-opo form, guaranteed crit)",
+      "cond": [
+       "enemies.near.target(5)>=3",
+       "status.self:盜龍身形 absent",
+       "status.self:猛虎身形 absent"
+      ],
+      "do": [
+       {
+        "actionId": 62,
+        "name": "破壞神衝",
+        "en": "Arm of the Destroyer"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4"
+      ],
+      "arithmetic": "Decode 62 / 25767: 110, 120 in 魔猿身形.",
+      "note": "S5 Lv26: worth it on 3+ targets. S4 (Lv100): Opo-opo AoE at 3+ targets."
+     },
+     {
+      "id": "PGL.b6.aoe.2",
+      "when": "Raptor step in an AoE loop before Lv45: the single-target Raptor step (True Strike / Twin Snakes) keeps the form chain alive",
+      "cond": [
+       "status.self:盜龍身形 present",
+       "enemies.near.target(5)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 61,
+        "name": "雙掌打",
+        "en": "Twin Snakes"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "Four-point Fury is Lv45; skipping to another Arm of the Destroyer (110 per target) resets to Raptor forever and never reaches Rockbreaker 150.",
+      "note": "Inference: loop avg with the ST Raptor step is higher for 3+ targets (403 vs 330 at 3 targets, Lv30)."
+     }
+    ]
+   },
+   "opener": null,
+   "burst": [],
+   "resource": [
+    {
+     "id": "PGL.b6.res.1",
+     "when": "鬥氣 is at 5 and I am in combat: spend it with Steel Peak in a weave slot (single target); never let chakra sit at 5 while a weave slot is free",
+     "cond": [
+      "gauge:鬥氣>=5",
+      "in_combat"
+     ],
+     "do": [
+      {
+       "actionId": 25761,
+       "name": "鐵山靠",
+       "en": "Steel Peak"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1",
+      "S4",
+      "S5"
+     ],
+     "arithmetic": "Steel Peak 180 (Lv15-53) = 36 per chakra; The Forbidden Chakra 310 (Lv54-83) / 400 (Lv84+) = 62 / 80 per chakra (decode 25761, 3547); S6 values one chakra at 80 potency at Lv100.",
+     "note": "S5 Lv15: Steel Peak unlocks as the chakra spender; S5 Lv54: Steel Peak upgrades to The Forbidden Chakra. Weave timing (late weave) from S6 for Forbidden Chakra. The 5-stack requirement is from sheet text."
+    },
+    {
+     "id": "PGL.b6.res.2",
+     "when": "out of combat or no target in reach (downtime) and 鬥氣 < 5: Meditation (opens chakra; out of combat it opens all five)",
+     "cond": [
+      "not in_combat",
+      "gauge:鬥氣<5"
+     ],
+     "do": [
+      {
+       "actionId": 36940,
+       "name": "鐵山鬥氣",
+       "en": "Steeled Meditation"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S1"
+     ],
+     "arithmetic": "Sheet text: out of combat 鬥氣 jumps to 5; shares the weaponskill cooldown group so in combat it costs a GCD slot.",
+     "note": "S5 Lv15-17: Meditation is a downtime tool only. In combat the only chakra source is critical weaponskills (trait 鬥氣累積提高, Lv38: 80%; Lv74: 100%)."
+    }
+   ],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "PGL.b6.mov.1",
+     "when": "Snap Punch from the flank and Demolish from the rear whenever reachable; a missed positional costs 60 potency",
+     "cond": [
+      "target.exists"
+     ],
+     "do": [],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "arithmetic": "Sheet: Snap Punch flank +60, Demolish rear +60 (decode 56, 66); Lv92+ Pouncing Coeurl flank +60 (370 vs 310, 520 vs 460).",
+     "note": "S4: missing a positional costs 60 potency. Behavior rule; the planner picks the position."
+    },
+    {
+     "id": "PGL.b6.mov.2",
+     "when": "all MNK weaponskills are instant (cast 0.0): no movement penalty while in melee range; if the target is out of range keep chakra spending/Meditation or move in",
+     "cond": [
+      "moving"
+     ],
+     "do": [],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Sheet: every MNK GCD has cast 0.0.",
+     "note": "Behavior rule."
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "PGL.b6.def.1",
+     "when": "own HP low in combat: Second Wind (self heal; 120 s)",
+     "cond": [
+      "self.hp.pct<=50",
+      "cooldown.ready:7541"
+     ],
+     "do": [
+      {
+       "actionId": 7541,
+       "name": "內丹",
+       "en": "Second Wind"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "arithmetic": "",
+     "note": "Role action Lv8 (sheet 7541). S8 (stale ShB guide) also says to use it early; the 50% trigger is a placeholder."
+    },
+    {
+     "id": "PGL.b6.def.2",
+     "when": "dangerous interruptible-by-stun cast on a non-boss target: Leg Sweep (3 s stun, 40 s)",
+     "cond": [
+      "enemy.casting.interruptible",
+      "cooldown.ready:7863"
+     ],
+     "do": [
+      {
+       "actionId": 7863,
+       "name": "掃腿",
+       "en": "Leg Sweep"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "arithmetic": "",
+     "note": "Role action Lv10 (sheet 7863)."
+    },
+    {
+     "id": "PGL.b6.def.3",
+     "when": "sustained incoming damage on me while attacking: Bloodbath (lifesteal 20 s, 90 s)",
+     "cond": [
+      "incoming.tankbuster",
+      "cooldown.ready:7542"
+     ],
+     "do": [
+      {
+       "actionId": 7542,
+       "name": "浴血",
+       "en": "Bloodbath"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "arithmetic": "",
+     "note": "Role action Lv12 (sheet 7542): convert part of physical damage dealt into HP. Trigger is a placeholder."
+    },
+    {
+     "id": "PGL.b6.def.4",
+     "when": "boss tank-buster or heavy raid damage: Feint (target physical -10%, magical -5%)",
+     "cond": [
+      "incoming.tankbuster",
+      "cooldown.ready:7549"
+     ],
+     "do": [
+      {
+       "actionId": 7549,
+       "name": "牽制",
+       "en": "Feint"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "arithmetic": "",
+     "note": "Role action Lv22 (sheet 7549); coordinate with co-DPS Feint/Addle in parties."
+    }
+   ]
+  },
+  {
+   "id": "PGL.b7",
+   "levelMin": 30,
+   "levelMax": 30,
+   "kitChange": "破碎拳 (66, Demolish, Lv30, class cap): Coeurl gainer from the rear, grants 2 stacks of 猛虎功力 that the next two 崩拳 spend. Monk (Lv30+) takes over with 地烈勁 (Rockbreaker).",
+   "newActions": [
+    {
+     "id": 66,
+     "name": "破碎拳",
+     "lv": 30
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "PGL.b7.st.1",
+     "when": "Opo-opo step (no form or Opo-opo form): Bootshine, guaranteed critical in Opo-opo form",
+     "cond": [
+      "status.self:盜龍身形 absent",
+      "status.self:猛虎身形 absent"
+     ],
+     "do": [
+      {
+       "actionId": 53,
+       "name": "連擊",
+       "en": "Bootshine"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "arithmetic": "Bootshine 180 (decode 53); Opo-opo form skills always crit (sheet), and crit grants chakra from Lv38.",
+     "note": "S5 Lv1-17: only the spender GCDs Bootshine, True Strike, Snap Punch; cycle Opo-opo -> Raptor -> Coeurl."
+    },
+    {
+     "id": "PGL.b7.st.2",
+     "when": "Raptor step (盜龍身形) and 盜龍功力 is up: True Strike spender",
+     "cond": [
+      "status.self:盜龍身形 present",
+      "status.self:盜龍功力 present"
+     ],
+     "do": [
+      {
+       "actionId": 54,
+       "name": "正拳",
+       "en": "True Strike"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "arithmetic": "True Strike 460 with fury vs Twin Snakes 340 at Lv18 (decode 54, 61); Lv84+: 500 vs 380; Lv92+ Rising Raptor 540 vs 420 (Lv94).",
+     "note": "S5 Lv18-25: use Twin Snakes in place of True Strike to generate a Raptor ball, then spend it on True Strike next cycle."
+    },
+    {
+     "id": "PGL.b7.st.3",
+     "when": "Raptor step and no 盜龍功力: Twin Snakes (gainer)",
+     "cond": [
+      "status.self:盜龍身形 present"
+     ],
+     "do": [
+      {
+       "actionId": 61,
+       "name": "雙掌打",
+       "en": "Twin Snakes"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "arithmetic": "Twin Snakes 340 (Lv84: 380, Lv94: 420) vs fury-less True Strike 260 (Lv84: 300) (decode 61, 54).",
+     "note": "S5 Lv18; in the TC 7.x kit Twin Snakes grants Raptor fury, not a damage buff (sheet 61)."
+    },
+    {
+     "id": "PGL.b7.st.4",
+     "when": "Coeurl step (猛虎身形) and 猛虎功力 stack is up: Snap Punch spender (flank positional)",
+     "cond": [
+      "status.self:猛虎身形 present",
+      "status.self:猛虎功力 present"
+     ],
+     "do": [
+      {
+       "actionId": 56,
+       "name": "崩拳",
+       "en": "Snap Punch"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S4"
+     ],
+     "arithmetic": "Snap Punch 380 (flank 440) with fury vs Demolish 280 (rear 340) at Lv30-83 (decode 56, 66); Lv84+: 420 (480) vs 320 (380); Lv94+ Pouncing 460 (520) vs Demolish 360 (420).",
+     "note": "S5 Lv30: Demolish generates 2 Coeurl balls to spend on Snap Punch. S4: Pouncing Coeurl x2 after Demolish."
+    },
+    {
+     "id": "PGL.b7.st.5",
+     "when": "Coeurl step and no 猛虎功力: Demolish (gainer, 2 stacks), from the rear",
+     "cond": [
+      "status.self:猛虎身形 present"
+     ],
+     "do": [
+      {
+       "actionId": 66,
+       "name": "破碎拳",
+       "en": "Demolish"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S4"
+     ],
+     "arithmetic": "Demolish 280 (+60 rear) in decode 66; fury-less Snap Punch 230 (flank 290).",
+     "note": "S5 Lv30. No DoT in the TC 7.x sheet text (S8 describes an older DoT version: not used)."
+    },
+    {
+     "id": "PGL.b7.st.6",
+     "when": "form lapsed or unknown (30 s form timer expired, or after downtime): restart at the Opo-opo step",
+     "cond": [
+      "status.self:魔猿身形 absent",
+      "status.self:盜龍身形 absent",
+      "status.self:猛虎身形 absent"
+     ],
+     "do": [
+      {
+       "actionId": 53,
+       "name": "連擊",
+       "en": "Bootshine"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Forms last 30 s (sheet 53, 54, 56 trailing effect text).",
+     "note": "Opo-opo skills have no form requirement (decode 53, 74)."
+    }
+   ],
+   "aoe": {
+    "threshold": 3,
+    "thresholdArithmetic": "Lv30: ST cycle Bootshine 180, Raptor avg (340+460)/2 = 400, Coeurl (Demolish 280 + 2 x Snap Punch 380)/3 = 346.7 -> (180+400+346.7)/3 = 308.9 per GCD. Arm of the Destroyer spam 110 per target: 3 targets 330 > 308.9, 2 targets 220 <. Threshold 3.",
+    "rules": [
+     {
+      "id": "PGL.b7.aoe.1",
+      "when": "Opo-opo step (no form/Opo-opo/Formless Fist) with enough enemies in range 5: Arm of the Destroyer (Shadow of the Destroyer from Lv82; 120 in Opo-opo form, guaranteed crit)",
+      "cond": [
+       "enemies.near.target(5)>=3",
+       "status.self:盜龍身形 absent",
+       "status.self:猛虎身形 absent"
+      ],
+      "do": [
+       {
+        "actionId": 62,
+        "name": "破壞神衝",
+        "en": "Arm of the Destroyer"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S4"
+      ],
+      "arithmetic": "Decode 62 / 25767: 110, 120 in 魔猿身形.",
+      "note": "S5 Lv26: worth it on 3+ targets. S4 (Lv100): Opo-opo AoE at 3+ targets."
+     },
+     {
+      "id": "PGL.b7.aoe.2",
+      "when": "Raptor step in an AoE loop before Lv45: the single-target Raptor step (True Strike / Twin Snakes) keeps the form chain alive",
+      "cond": [
+       "status.self:盜龍身形 present",
+       "enemies.near.target(5)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 61,
+        "name": "雙掌打",
+        "en": "Twin Snakes"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "Four-point Fury is Lv45; skipping to another Arm of the Destroyer (110 per target) resets to Raptor forever and never reaches Rockbreaker 150.",
+      "note": "Inference: loop avg with the ST Raptor step is higher for 3+ targets (403 vs 330 at 3 targets, Lv30)."
+     }
+    ]
+   },
+   "opener": null,
+   "burst": [],
+   "resource": [
+    {
+     "id": "PGL.b7.res.1",
+     "when": "鬥氣 is at 5 and I am in combat: spend it with Steel Peak in a weave slot (single target); never let chakra sit at 5 while a weave slot is free",
+     "cond": [
+      "gauge:鬥氣>=5",
+      "in_combat"
+     ],
+     "do": [
+      {
+       "actionId": 25761,
+       "name": "鐵山靠",
+       "en": "Steel Peak"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1",
+      "S4",
+      "S5"
+     ],
+     "arithmetic": "Steel Peak 180 (Lv15-53) = 36 per chakra; The Forbidden Chakra 310 (Lv54-83) / 400 (Lv84+) = 62 / 80 per chakra (decode 25761, 3547); S6 values one chakra at 80 potency at Lv100.",
+     "note": "S5 Lv15: Steel Peak unlocks as the chakra spender; S5 Lv54: Steel Peak upgrades to The Forbidden Chakra. Weave timing (late weave) from S6 for Forbidden Chakra. The 5-stack requirement is from sheet text."
+    },
+    {
+     "id": "PGL.b7.res.2",
+     "when": "out of combat or no target in reach (downtime) and 鬥氣 < 5: Meditation (opens chakra; out of combat it opens all five)",
+     "cond": [
+      "not in_combat",
+      "gauge:鬥氣<5"
+     ],
+     "do": [
+      {
+       "actionId": 36940,
+       "name": "鐵山鬥氣",
+       "en": "Steeled Meditation"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S1"
+     ],
+     "arithmetic": "Sheet text: out of combat 鬥氣 jumps to 5; shares the weaponskill cooldown group so in combat it costs a GCD slot.",
+     "note": "S5 Lv15-17: Meditation is a downtime tool only. In combat the only chakra source is critical weaponskills (trait 鬥氣累積提高, Lv38: 80%; Lv74: 100%)."
+    }
+   ],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "PGL.b7.mov.1",
+     "when": "Snap Punch from the flank and Demolish from the rear whenever reachable; a missed positional costs 60 potency",
+     "cond": [
+      "target.exists"
+     ],
+     "do": [],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "arithmetic": "Sheet: Snap Punch flank +60, Demolish rear +60 (decode 56, 66); Lv92+ Pouncing Coeurl flank +60 (370 vs 310, 520 vs 460).",
+     "note": "S4: missing a positional costs 60 potency. Behavior rule; the planner picks the position."
+    },
+    {
+     "id": "PGL.b7.mov.2",
+     "when": "all MNK weaponskills are instant (cast 0.0): no movement penalty while in melee range; if the target is out of range keep chakra spending/Meditation or move in",
+     "cond": [
+      "moving"
+     ],
+     "do": [],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Sheet: every MNK GCD has cast 0.0.",
+     "note": "Behavior rule."
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "PGL.b7.def.1",
+     "when": "own HP low in combat: Second Wind (self heal; 120 s)",
+     "cond": [
+      "self.hp.pct<=50",
+      "cooldown.ready:7541"
+     ],
+     "do": [
+      {
+       "actionId": 7541,
+       "name": "內丹",
+       "en": "Second Wind"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "arithmetic": "",
+     "note": "Role action Lv8 (sheet 7541). S8 (stale ShB guide) also says to use it early; the 50% trigger is a placeholder."
+    },
+    {
+     "id": "PGL.b7.def.2",
+     "when": "dangerous interruptible-by-stun cast on a non-boss target: Leg Sweep (3 s stun, 40 s)",
+     "cond": [
+      "enemy.casting.interruptible",
+      "cooldown.ready:7863"
+     ],
+     "do": [
+      {
+       "actionId": 7863,
+       "name": "掃腿",
+       "en": "Leg Sweep"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "arithmetic": "",
+     "note": "Role action Lv10 (sheet 7863)."
+    },
+    {
+     "id": "PGL.b7.def.3",
+     "when": "sustained incoming damage on me while attacking: Bloodbath (lifesteal 20 s, 90 s)",
+     "cond": [
+      "incoming.tankbuster",
+      "cooldown.ready:7542"
+     ],
+     "do": [
+      {
+       "actionId": 7542,
+       "name": "浴血",
+       "en": "Bloodbath"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "arithmetic": "",
+     "note": "Role action Lv12 (sheet 7542): convert part of physical damage dealt into HP. Trigger is a placeholder."
+    },
+    {
+     "id": "PGL.b7.def.4",
+     "when": "boss tank-buster or heavy raid damage: Feint (target physical -10%, magical -5%)",
+     "cond": [
+      "incoming.tankbuster",
+      "cooldown.ready:7549"
+     ],
+     "do": [
+      {
+       "actionId": 7549,
+       "name": "牽制",
+       "en": "Feint"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "arithmetic": "",
+     "note": "Role action Lv22 (sheet 7549); coordinate with co-DPS Feint/Addle in parties."
+    }
+   ]
+  }
+ ],
+ "openQuestions": [
+  "Opener action order: S7 gives openers as images only (SL/DL x DK-first 5 s/7 s, Demo-first 7 s); TC and global guides give none. Not recorded.",
+  "Mantra use cases: no fetched source covers it (S5 says not covered); only the sheet effect is recorded, rule tagged recall.",
+  "Role-action trigger thresholds (Second Wind, Bloodbath, Feint, Leg Sweep, Riddle of Earth, Earth's Reply) are placeholders tagged recall.",
+  "Six-sided Star (六合星導腳, Lv80, 710 + 80 per chakra, 5 s recast, consumes chakra and gives no chakra from crit) is not used in any fetched rotation; left out of the loop. Potency per second looks comparable to the normal GCD flow at 2.0 s (about 1110 per 5 s with 5 chakra vs a Forbidden Chakra weave worth 400), unresolved.",
+  "Opo-opo/Raptor AoE thresholds at Lv92+: S4 says 3+ and 4+; sheet-only arithmetic says 4 for both (b12). Chakra from forced-crit AoE hits is not quantified.",
+  "Pre-Lv60 Perfect Balance (alternate Dragon Kick/Bootshine, S5) looks like a potency loss by arithmetic (287 vs ~352 per GCD); reason not stated by S5 (crit/chakra?).",
+  "Masterful Blitz outcome ids (蒼氣砲 3545, 爆裂腳 25882, 翻天腳 25765, 鬥魂旋風腳 3543, 鳳凰舞 25768, 夢幻鬥舞 25769, 真空波 36948) were resolved from the Action sheet; rules cite the 必殺技 button 25764.",
+  "Status ids were not used; status names are TC names read from tooltip text and may differ from the Status sheet strings.",
+  "huiji and Icy Veins/Gamer Escape could not be fetched (huiji HTTP 403; the others were not retried after 403 on the paladin pages), so no 灰機 cross-check exists."
+ ]
+}

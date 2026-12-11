@@ -1,0 +1,258 @@
+{
+ "schemaVersion": 1,
+ "job": "MRD",
+ "note": "Legacy selector order plus rules for the Lv1-50 kit added by the data-driven engine.",
+ "brackets": [
+  {
+   "fromLevel": 1,
+   "toLevel": 49,
+   "status": "legacy",
+   "source": "pre-refactor selector order + tank kit rules (TC tooltips)",
+   "steps": [
+    {
+     "selector": "heal-forecast"
+    },
+    {
+     "selector": "cleanse"
+    },
+    {
+     "selector": "acquire-target"
+    },
+    {
+     "selector": "song"
+    },
+    {
+     "selector": "charged-arrow"
+    },
+    {
+     "selector": "haste-on-boss"
+    },
+    {
+     "selector": "mitigation-on-telegraph"
+    },
+    {
+     "selector": "barrier-when-low"
+    },
+    {
+     "selector": "combo-heal"
+    },
+    {
+     "id": "tank.provoke-loose",
+     "when": [
+      "in_combat",
+      "enemy.on_other_than_self",
+      "target.not_targeting_self"
+     ],
+     "do": [
+      "tank.provoke"
+     ],
+     "weave": true,
+     "note": "TC 挑釁: take top enmity of a target that is not on the tank."
+    },
+    {
+     "id": "tank.interrupt",
+     "when": [
+      "enemy.casting.interruptible"
+     ],
+     "do": [
+      "tank.interject",
+      "tank.low_blow"
+     ],
+     "weave": true,
+     "note": "插言/下踢 stop a non-boss cast."
+    },
+    {
+     "id": "tank.mitigate-buster",
+     "when": [
+      "incoming.tankbuster"
+     ],
+     "do": [
+      "mrd.vengeance",
+      "tank.rampart"
+     ],
+     "weave": true
+    },
+    {
+     "id": "tank.mitigate-low",
+     "when": [
+      "in_combat",
+      "self.hp.pct < 50"
+     ],
+     "do": [
+      "mrd.vengeance",
+      "tank.rampart"
+     ],
+     "weave": true
+    },
+    {
+     "id": "tank.knockback",
+     "when": [
+      "incoming.knockback"
+     ],
+     "do": [
+      "tank.arms_length"
+     ],
+     "weave": true
+    },
+    {
+     "id": "burst.berserk",
+     "when": [
+      "in_combat",
+      "burst.window",
+      "combat.in_melee_range"
+     ],
+     "do": [
+      "mrd.berserk"
+     ],
+     "weave": true
+    },
+    {
+     "id": "storm.path",
+     "when": [
+      "combo.last:mrd.maim"
+     ],
+     "do": [
+      "war.storm_path"
+     ]
+    },
+    {
+     "selector": "area-sweep"
+    },
+    {
+     "selector": "priority"
+    }
+   ]
+  },
+  {
+   "fromLevel": 50,
+   "toLevel": 100,
+   "status": "pending-reference",
+   "source": "TC Action 45 暴風碎 tooltip; no recorded MRD rotation above Lv30",
+   "steps": [
+    {
+     "selector": "heal-forecast"
+    },
+    {
+     "selector": "cleanse"
+    },
+    {
+     "selector": "acquire-target"
+    },
+    {
+     "selector": "song"
+    },
+    {
+     "selector": "charged-arrow"
+    },
+    {
+     "selector": "haste-on-boss"
+    },
+    {
+     "selector": "mitigation-on-telegraph"
+    },
+    {
+     "selector": "barrier-when-low"
+    },
+    {
+     "selector": "combo-heal"
+    },
+    {
+     "id": "tank.provoke-loose",
+     "when": [
+      "in_combat",
+      "enemy.on_other_than_self",
+      "target.not_targeting_self"
+     ],
+     "do": [
+      "tank.provoke"
+     ],
+     "weave": true,
+     "note": "TC 挑釁: take top enmity of a target that is not on the tank."
+    },
+    {
+     "id": "tank.interrupt",
+     "when": [
+      "enemy.casting.interruptible"
+     ],
+     "do": [
+      "tank.interject",
+      "tank.low_blow"
+     ],
+     "weave": true,
+     "note": "插言/下踢 stop a non-boss cast."
+    },
+    {
+     "id": "tank.mitigate-buster",
+     "when": [
+      "incoming.tankbuster"
+     ],
+     "do": [
+      "mrd.vengeance",
+      "tank.rampart"
+     ],
+     "weave": true
+    },
+    {
+     "id": "tank.mitigate-low",
+     "when": [
+      "in_combat",
+      "self.hp.pct < 50"
+     ],
+     "do": [
+      "mrd.vengeance",
+      "tank.rampart"
+     ],
+     "weave": true
+    },
+    {
+     "id": "tank.knockback",
+     "when": [
+      "incoming.knockback"
+     ],
+     "do": [
+      "tank.arms_length"
+     ],
+     "weave": true
+    },
+    {
+     "id": "burst.berserk",
+     "when": [
+      "in_combat",
+      "burst.window",
+      "combat.in_melee_range"
+     ],
+     "do": [
+      "mrd.berserk"
+     ],
+     "weave": true
+    },
+    {
+     "id": "storm.eye-upkeep",
+     "when": [
+      "combo.last:mrd.maim",
+      "status.self:storms_eye remaining<=10s"
+     ],
+     "do": [
+      "mrd.storm_eye"
+     ],
+     "note": "暴風碎 keeps 戰場風暴 (+10%) up."
+    },
+    {
+     "id": "storm.path",
+     "when": [
+      "combo.last:mrd.maim"
+     ],
+     "do": [
+      "war.storm_path"
+     ]
+    },
+    {
+     "selector": "area-sweep"
+    },
+    {
+     "selector": "priority"
+    }
+   ]
+  }
+ ]
+}

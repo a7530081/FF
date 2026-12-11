@@ -1,0 +1,124 @@
+{
+ "schemaVersion": 1,
+ "job": "ACN",
+ "projectAbilities": [],
+ "levelBindings": [
+  {
+   "abilityId": "acn.ruin",
+   "actionId": 163,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "acn.ruin_ii",
+   "actionId": 172,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "acn.fester",
+   "actionId": 181,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "acn.energy_drain",
+   "actionId": 16508,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "acn.outburst",
+   "actionId": 16511,
+   "keys": {
+    "potency": "potency"
+   }
+  }
+ ],
+ "resources": [
+  {
+   "id": "aetherflow",
+   "name": "乙太超流",
+   "maximum": 3,
+   "unlockLevel": 10,
+   "kind": "gauge",
+   "source": "TC Action 16508 吸取能量 '追加效果：2階乙太超流' (Lv10); Action 181 潰爛爆發 '發動條件：乙太超流'. Maximum 3 is TC Action 166 '最大階數：3階' (SCH row); the ACN row states none (implementation_choice)."
+  }
+ ],
+ "traits": [
+  {
+   "traitId": 66,
+   "name": "技能效果提高",
+   "level": 20,
+   "effects": [
+    {
+     "tag": "*",
+     "key": "damageMultiplier",
+     "value": 1.1
+    },
+    {
+     "tag": "*",
+     "key": "healMultiplier",
+     "value": 1.1
+    }
+   ],
+   "note": "Derived from the TC Trait description by work/engine_jobs/make_curated.py."
+  },
+  {
+   "traitId": 69,
+   "name": "技能效果提高II",
+   "level": 40,
+   "effects": [
+    {
+     "tag": "*",
+     "key": "damageMultiplier",
+     "value": 1.3
+    },
+    {
+     "tag": "*",
+     "key": "healMultiplier",
+     "value": 1.3
+    }
+   ],
+   "note": "Derived from the TC Trait description by work/engine_jobs/make_curated.py."
+  }
+ ],
+ "autoRotation": {
+  "model": "outline-v1",
+  "quality": "outline: generic combo/form/proc/AoE loop built from the TC kit, not reviewed against a guide; marked as outline in docs/auto-rotation-design.md 4.3. Missing mechanics are listed in the 4.2 data-gap list.",
+  "design": "docs/auto-rotation-design.md 3.9.4 (outline); engine: src/Reimagined.Combat/RoleRotation.cs PlanDamageLoop",
+  "thresholds": {
+   "dotRefreshSeconds": {
+    "value": 3,
+    "source": "implementation_choice (3 s window, as the ARC outline block)"
+   },
+   "dotTtkMinSeconds": {
+    "value": 10,
+    "source": "read RSR DyingTimeToKill 10 @ab85a41d0d"
+   },
+   "maxDotTargets": {
+    "value": 2,
+    "source": "implementation_choice (BMR healer DoT cap 2)"
+   },
+   "burstTtkMinSeconds": {
+    "value": 15,
+    "source": "project-data 3.6.3"
+   },
+   "selfHealBelowFraction": {
+    "value": 0.5,
+    "source": "implementation_choice (as the ARC outline block)"
+   }
+  },
+  "areaBreakpoints": [
+   {
+    "fromLevel": 1,
+    "targets": 3,
+    "source": "implementation_choice (3 targets, as the ARC outline block)"
+   }
+  ]
+ }
+}

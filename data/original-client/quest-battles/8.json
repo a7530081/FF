@@ -1,0 +1,256 @@
+{
+ "schema": "original-client-quest-battle/1",
+ "questBattleId": 8,
+ "quest": {
+  "id": 65592,
+  "name": "命運的長槍",
+  "level": 20,
+  "nativeId": "ClsLnc004_00056",
+  "groups": [
+   "class:LNC-DRG"
+  ]
+ },
+ "sheet": {
+  "timeLimit": 30,
+  "timeLimitUnit": "minutes (INFERRED; the sheet gives a bare number, 30 on most rows)",
+  "levelSync": 24,
+  "questBattleScene": 1,
+  "label": "client-sheet"
+ },
+ "territory": {
+  "territoryTypeIds": [
+   238
+  ],
+  "sheetName": "e0013",
+  "survey": null,
+  "label": "client-sheet (QUEST BATTLE TERRITORYTYPE param) ; survey = data/story/msq/quest-battle-survey.json (earlier build)"
+ },
+ "entry": {
+  "questSequence": 1,
+  "actor": {
+   "id": 2000977,
+   "define": "EOBJECT0",
+   "name": "指定地點",
+   "listenerKind": "eobj",
+   "listenerRow": 0,
+   "condition": [
+    0,
+    0
+   ]
+  },
+  "headScene": 3,
+  "promptScene": 3,
+  "scenes": [
+   3
+  ],
+  "confidence": "order-dp",
+  "basis": [
+   "weak:battle-prompt-by-proximity"
+  ],
+  "label": "client-sheet (listener row) + client-lua-static (YesNoQuestBattle define) + INFERRED (alignment; the prompt follows the briefing scene of the NPC one sequence before the duty row)"
+ },
+ "dutyListenerRows": [],
+ "resultSequence": null,
+ "objective": null,
+ "allies": {
+  "named": [],
+  "layout": [
+   {
+    "param": "LOC_POS_ACTOR0",
+    "levelRow": 3881989,
+    "levelType": 8,
+    "position": [
+     171.435,
+     17.5,
+     -272.669
+    ],
+    "yaw": -1.5375,
+    "radius": 1.0,
+    "territoryTypeId": 238,
+    "label": "pack-reference",
+    "enpcBaseId": 1003039,
+    "enpcName": "伊維因"
+   },
+   {
+    "param": "INIT_ENPC_POP_01",
+    "levelRow": 3881989,
+    "levelType": 8,
+    "position": [
+     171.435,
+     17.5,
+     -272.669
+    ],
+    "yaw": -1.5375,
+    "radius": 1.0,
+    "territoryTypeId": 238,
+    "label": "pack-reference",
+    "enpcBaseId": 1003039,
+    "enpcName": "伊維因"
+   }
+  ],
+  "label": "client-sheet params (ids) + pack-reference (Level row cross-check)"
+ },
+ "enemies": {
+  "layout": [
+   {
+    "param": "INIT_POP_01",
+    "levelRow": 3793627,
+    "levelType": 9,
+    "position": [
+     167.46,
+     15.9,
+     -272.036
+    ],
+    "yaw": -1.7304,
+    "radius": 6.0,
+    "territoryTypeId": 238,
+    "label": "pack-reference",
+    "bnpcBaseId": 544,
+    "nameCandidate": {
+     "bnpcNameId": 609,
+     "displayNameTC": "溫厚的槍術士",
+     "level": 14,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 1
+   },
+   {
+    "param": "INIT_POP_02",
+    "levelRow": 3793628,
+    "levelType": 9,
+    "position": [
+     167.501,
+     15.9,
+     -272.064
+    ],
+    "yaw": -1.7045,
+    "radius": 6.0,
+    "territoryTypeId": 238,
+    "label": "pack-reference",
+    "bnpcBaseId": 545,
+    "nameCandidate": {
+     "bnpcNameId": 610,
+     "displayNameTC": "老練的槍術士",
+     "level": 17,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 2
+   },
+   {
+    "param": "INIT_POP_03",
+    "levelRow": 3793632,
+    "levelType": 9,
+    "position": [
+     167.359,
+     15.9,
+     -272.025
+    ],
+    "yaw": -1.5099,
+    "radius": 6.0,
+    "territoryTypeId": 238,
+    "label": "pack-reference",
+    "bnpcBaseId": 546,
+    "nameCandidate": {
+     "bnpcNameId": 611,
+     "displayNameTC": "眼光敏銳的槍術士",
+     "level": 20,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 3
+   }
+  ],
+  "waveGroups": {
+   "1": [
+    "INIT_POP_01"
+   ],
+   "2": [
+    "INIT_POP_02"
+   ],
+   "3": [
+    "INIT_POP_03"
+   ]
+  },
+  "count": 3,
+  "nameNote": "BNpcName is NOT bound by any local source for these placements; nameCandidate is reference tier only (AGENTS.md: placement evidence is separate from BNpcBase/ModelChara)"
+ },
+ "otherLayout": [
+  {
+   "param": "LOC_POS_PC_FIRST",
+   "levelRow": 3879492,
+   "levelType": 5,
+   "position": [
+    160.688,
+    15.9,
+    -272.009
+   ],
+   "yaw": 1.5527,
+   "radius": 1.0,
+   "territoryTypeId": 238,
+   "label": "pack-reference"
+  }
+ ],
+ "cutscenes": [],
+ "yellKeys": [],
+ "winLose": {
+  "win": {
+   "source": "none",
+   "adapted": "all enemies of every listed wave defeated (boss wave last)",
+   "label": "改編"
+  },
+  "lose": {
+   "source": "none",
+   "adapted": "player KO (allies do not count) -> duty fails, return to the entry point, quest stays at the same sequence",
+   "label": "改編"
+  },
+  "timeLimit": {
+   "source": "client-sheet",
+   "value": 30,
+   "failureRule": "改編: timeout counts as lose"
+  }
+ },
+ "enemyActions": {
+  "candidates": [],
+  "note": "owner, schedule and probability are UNKNOWN in every local source; candidates are DEF_ACTION_* params joined to Action rows only",
+  "videoObservedCasts": null
+ },
+ "adaptedProposal": {
+  "label": "改編 (adapted; not original behaviour)",
+  "start": null,
+  "waves": [
+   {
+    "wave": 1,
+    "members": [
+     "INIT_POP_01"
+    ],
+    "trigger": "battle-start"
+   },
+   {
+    "wave": 2,
+    "members": [
+     "INIT_POP_02"
+    ],
+    "trigger": "previous-wave-defeated"
+   },
+   {
+    "wave": 3,
+    "members": [
+     "INIT_POP_03"
+    ],
+    "trigger": "previous-wave-defeated"
+   }
+  ],
+  "enemyActionRule": "use the DEF_ACTION candidates at the generic enemy cadence of the project's field rule; none of the timings is from source",
+  "sourceAdaptation": null
+ },
+ "layoutIdentityCandidates": null,
+ "tiers": {
+  "sheet": "client-sheet",
+  "layout": "pack-reference",
+  "names": "reference candidate only",
+  "script": "client-lua-static",
+  "proposal": "改編"
+ }
+}

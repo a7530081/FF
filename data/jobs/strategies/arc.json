@@ -1,0 +1,197 @@
+{
+ "schemaVersion": 1,
+ "job": "ARC",
+ "note": "Legacy selector order plus rules for the ranged kit added by the data-driven engine.",
+ "brackets": [
+  {
+   "fromLevel": 1,
+   "toLevel": 30,
+   "status": "legacy",
+   "source": "pre-refactor selector order + ranged kit rules (TC tooltips)",
+   "steps": [
+    {
+     "selector": "heal-forecast"
+    },
+    {
+     "selector": "cleanse"
+    },
+    {
+     "selector": "acquire-target"
+    },
+    {
+     "selector": "song"
+    },
+    {
+     "selector": "charged-arrow"
+    },
+    {
+     "selector": "haste-on-boss"
+    },
+    {
+     "selector": "mitigation-on-telegraph"
+    },
+    {
+     "selector": "barrier-when-low"
+    },
+    {
+     "selector": "combo-heal"
+    },
+    {
+     "id": "role.second-wind",
+     "when": [
+      "in_combat",
+      "self.hp.pct < 50"
+     ],
+     "do": [
+      "ranged.second_wind"
+     ],
+     "weave": true,
+     "target": "self"
+    },
+    {
+     "id": "role.interrupt",
+     "when": [
+      "enemy.casting.interruptible"
+     ],
+     "do": [
+      "ranged.head_graze"
+     ],
+     "weave": true
+    },
+    {
+     "id": "burst.barrage",
+     "when": [
+      "in_combat",
+      "burst.window"
+     ],
+     "do": [
+      "arc.barrage"
+     ],
+     "weave": true,
+     "note": "紛亂箭 grants 鷹眼; the next 直線射擊 hits three times."
+    },
+    {
+     "id": "aoe.wide-volley",
+     "when": [
+      "enemies.near.target(5) >= 3"
+     ],
+     "do": [
+      "arc.wide_volley"
+     ]
+    },
+    {
+     "id": "dot.windbite",
+     "when": [
+      "status.target:windbite remaining<=3s",
+      "target.ttk > 20",
+      "enemies.near.target(5) < 3"
+     ],
+     "do": [
+      "arc.windbite"
+     ]
+    },
+    {
+     "selector": "area-sweep"
+    },
+    {
+     "selector": "priority"
+    }
+   ]
+  },
+  {
+   "fromLevel": 31,
+   "toLevel": 100,
+   "status": "pending-reference",
+   "source": "TC tooltips; recorded rotation differs (docs/jobs.md)",
+   "steps": [
+    {
+     "selector": "heal-forecast"
+    },
+    {
+     "selector": "cleanse"
+    },
+    {
+     "selector": "acquire-target"
+    },
+    {
+     "selector": "song"
+    },
+    {
+     "selector": "charged-arrow"
+    },
+    {
+     "selector": "haste-on-boss"
+    },
+    {
+     "selector": "mitigation-on-telegraph"
+    },
+    {
+     "selector": "barrier-when-low"
+    },
+    {
+     "selector": "combo-heal"
+    },
+    {
+     "id": "role.second-wind",
+     "when": [
+      "in_combat",
+      "self.hp.pct < 50"
+     ],
+     "do": [
+      "ranged.second_wind"
+     ],
+     "weave": true,
+     "target": "self"
+    },
+    {
+     "id": "role.interrupt",
+     "when": [
+      "enemy.casting.interruptible"
+     ],
+     "do": [
+      "ranged.head_graze"
+     ],
+     "weave": true
+    },
+    {
+     "id": "burst.barrage",
+     "when": [
+      "in_combat",
+      "burst.window"
+     ],
+     "do": [
+      "arc.barrage"
+     ],
+     "weave": true,
+     "note": "紛亂箭 grants 鷹眼; the next 直線射擊 hits three times."
+    },
+    {
+     "id": "aoe.wide-volley",
+     "when": [
+      "enemies.near.target(5) >= 3"
+     ],
+     "do": [
+      "arc.wide_volley"
+     ]
+    },
+    {
+     "id": "dot.windbite",
+     "when": [
+      "status.target:windbite remaining<=3s",
+      "target.ttk > 20",
+      "enemies.near.target(5) < 3"
+     ],
+     "do": [
+      "arc.windbite"
+     ]
+    },
+    {
+     "selector": "area-sweep"
+    },
+    {
+     "selector": "priority"
+    }
+   ]
+  }
+ ]
+}

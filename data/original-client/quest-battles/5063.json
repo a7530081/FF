@@ -1,0 +1,107 @@
+{
+ "schema": "original-client-quest-battle/1",
+ "questBattleId": 5063,
+ "quest": {
+  "id": 70127,
+  "name": "皇都伊修加爾德保衛戰",
+  "level": 50,
+  "nativeId": "XxcUse607_04591",
+  "groups": [
+   "msq:uldah",
+   "msq:gridania",
+   "msq:limsa"
+  ]
+ },
+ "sheet": {
+  "timeLimit": null,
+  "timeLimitUnit": "minutes (INFERRED; the sheet gives a bare number, 30 on most rows)",
+  "levelSync": null,
+  "questBattleScene": null,
+  "label": "client-sheet"
+ },
+ "territory": {
+  "territoryTypeIds": [],
+  "sheetName": null,
+  "survey": {
+   "bg": null,
+   "served": null,
+   "servedTerritoryId": null
+  },
+  "label": "client-sheet (QUEST BATTLE TERRITORYTYPE param) ; survey = data/story/msq/quest-battle-survey.json (earlier build)"
+ },
+ "entry": {
+  "questSequence": null,
+  "actor": null,
+  "headScene": null,
+  "confidence": "none",
+  "note": "no YesNoQuestBattle scene aligned (the script may launch the duty from a CutScene, an EObj or a director); measurement item",
+  "candidateSequences": [
+   1,
+   2
+  ]
+ },
+ "dutyListenerRows": [
+  {
+   "row": 6,
+   "listener": 5020000,
+   "sequence": 2,
+   "meaning": "content-result ToDo (completes when the duty ends); listener id >= 5000000 is not an NPC"
+  }
+ ],
+ "resultSequence": 2,
+ "objective": {
+  "text": "和馬瑟蘭對話",
+  "label": "client-sheet (TODO text; macros unresolved)"
+ },
+ "allies": {
+  "named": [],
+  "layout": [],
+  "label": "client-sheet params (ids) + pack-reference (Level row cross-check)"
+ },
+ "enemies": {
+  "layout": [],
+  "waveGroups": {},
+  "count": 0,
+  "nameNote": "BNpcName is NOT bound by any local source for these placements; nameCandidate is reference tier only (AGENTS.md: placement evidence is separate from BNpcBase/ModelChara)"
+ },
+ "otherLayout": [],
+ "cutscenes": [],
+ "yellKeys": [],
+ "winLose": {
+  "win": {
+   "source": "none",
+   "adapted": "all enemies of every listed wave defeated (boss wave last)",
+   "label": "改編"
+  },
+  "lose": {
+   "source": "none",
+   "adapted": "player KO (allies do not count) -> duty fails, return to the entry point, quest stays at the same sequence",
+   "label": "改編"
+  },
+  "timeLimit": {
+   "source": "client-sheet",
+   "value": null,
+   "failureRule": "改編: timeout counts as lose"
+  }
+ },
+ "enemyActions": {
+  "candidates": [],
+  "note": "owner, schedule and probability are UNKNOWN in every local source; candidates are DEF_ACTION_* params joined to Action rows only",
+  "videoObservedCasts": null
+ },
+ "adaptedProposal": {
+  "label": "改編 (adapted; not original behaviour)",
+  "start": null,
+  "waves": [],
+  "enemyActionRule": "use the DEF_ACTION candidates at the generic enemy cadence of the project's field rule; none of the timings is from source",
+  "sourceAdaptation": null
+ },
+ "layoutIdentityCandidates": null,
+ "tiers": {
+  "sheet": "client-sheet",
+  "layout": "pack-reference",
+  "names": "reference candidate only",
+  "script": "client-lua-static",
+  "proposal": "改編"
+ }
+}

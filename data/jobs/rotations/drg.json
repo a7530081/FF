@@ -1,0 +1,4578 @@
+{
+ "schemaVersion": 1,
+ "job": "DRG",
+ "jobId": 22,
+ "names": {
+  "tc": "龍騎士",
+  "en": "Dragoon"
+ },
+ "kind": "job",
+ "inheritsClass": "LNC",
+ "clientVersion": "2026.11.05.0000.0000",
+ "dataBasis": "TC Action/Trait sheets read via tools/job_audit/local_excel.py; tooltip text in work/job_rotations/jobdata/DRG.json",
+ "patchNotes": "Installed TC data is the 2026.11 client (7.3-era). Global job guide and The Balance reflect 7.5 (Balance changelog says 'bumped to 7.4/7.5' without content changes); Game8 Lv80 is a 7.0 page and Game8 Lv90 is marked 7.5. Differences observed: (1) Balance heading levels differ from the TC sheet: 音速刺 is Lv62 in TC (Balance lists it in 58-63), 山境酷刑 is Lv72 in TC (Balance lists it at 64), 死天槍 is Lv40 in TC (Balance puts it in 26-49), 幻象衝 is Lv68, 高跳 Lv74. The sheet decides. (2) Potencies below Lv76 for 精準刺/貫通刺/開膛槍/跳躍 are blank in the sheet (conditional tooltip text), so no pre-76 single-target arithmetic compares them; rules rely on the Balance ordering. (3) Global 7.5 values for loop averages are used only in the Lv96-100 AoE threshold, labelled as such. (4) Game8 (7.0) says Blood of the Dragon permits 3 Nastronds; TC row 3555 grants one 死者之岸預備 status. (5) Status 龍槍 is the TC name of Power Surge (+10% damage 30s, sheet rows 7397, 36955). (6) B_DRG_BASIC and B_DRG_OPEN describe the Lv100 kit; where a lower bracket's oGCD or burst rule cites only them, the tag 'sourced' means the same action's use-on-cooldown / alignment statement was read there and the action's behaviour does not change with level in the sheet (carried down, not a statement about that exact bracket). Brackets 64-100 chain rules are directly covered by B_DRG_LV. (7) The sheet export does not contain the transformed buttons 龍眼雷電 and 龍眼蒼天; rules cite the base buttons 75 and 86.",
+ "sources": [
+  {
+   "id": "S1",
+   "name": "TC local Action/Trait sheets (DRG)",
+   "url": "local:D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd (Action, Trait, TraitTransient) via work/job_rotations/jobdata/DRG.json",
+   "type": "tc-local-sheet",
+   "patch": "2026.11.05 client (7.3-era data)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "read",
+   "note": "rows 75-96, 3554-3557, 7397-7400, 16477-16480, 25771-25773, 36951-36956 and Traits 163, 247, 275, 434, 435, 437, 438, 508, 580-583, 653"
+  },
+  {
+   "id": "G_DRG",
+   "name": "Global official job guide: Dragoon",
+   "url": "https://na.finalfantasyxiv.com/jobguide/dragoon/",
+   "type": "official-global",
+   "patch": "7.5-ish (page says Patch 7.5 changes; no date)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200",
+   "note": "Level 100 tooltips; potencies are 7.5 values, not TC 7.3 values. Used for kit shape, combo chains, positionals."
+  },
+  {
+   "id": "T_DRG",
+   "name": "TC official job guide: Dragoon",
+   "url": "https://www.ffxiv.com.tw/web/intro/guide/battle/dragoon/",
+   "type": "official-tc",
+   "patch": "TC level 100",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200",
+   "note": "Finding: no rotation or opener, but it does list the three combo chains and the 龍眼 / 天龍眼 / 龍血 gauge states (TC wording)."
+  },
+  {
+   "id": "B_DRG_LV",
+   "name": "The Balance: Dragoon Leveling Guide",
+   "url": "https://thebalanceffxiv.com/jobs/melee/dragoon/leveling-guide",
+   "type": "community",
+   "patch": "header Patch 7.5, updated 2026-06-27 (changelog tail says 7.4 bump)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200",
+   "note": "Per-level-range GCD lists. Covers DRG levels 1-100 in ranges 1-17, 18-25, 26-49, 50-55, 56-57, 58-63, 64-100. Does not cover Lancer as a separate class page, but levels 1-30 content is the same kit. Some of its heading levels differ from the TC sheet (e.g. Doom Spike listed in the 26-49 block; TC unlocks it at 40)."
+  },
+  {
+   "id": "B_DRG_BASIC",
+   "name": "The Balance: Dragoon basic guide",
+   "url": "https://www.thebalanceffxiv.com/jobs/melee/dragoon/basic-guide/",
+   "type": "community",
+   "patch": "Patch 7.5, updated 2026-06-27",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200",
+   "note": "Level 100 content: 10-GCD loop, Life Surge, High Jump, Dragonfire Dive, Wyrmwind Thrust, AoE thresholds, positionals."
+  },
+  {
+   "id": "B_DRG_OPEN",
+   "name": "The Balance: Dragoon openers",
+   "url": "https://www.thebalanceffxiv.com/jobs/melee/dragoon/openers/",
+   "type": "community",
+   "patch": "Patch 7.5, updated 2026-06-27",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200 (opener sequence is an image; only the text notes were readable)",
+   "note": "Opener ordering principles only (DoT first, Battle Litany, Geirskogul last); the step list itself is image-only and was not read."
+  },
+  {
+   "id": "J_DRG80",
+   "name": "Game8 (JP): Dragoon skill rotation Lv80 (patch 7.0)",
+   "url": "https://game8.jp/ff14/280097",
+   "type": "community",
+   "patch": "7.0",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200",
+   "note": "Lv80 opener/burst/AoE notes; oGCD overlap rules; claims 3 Nastrond uses per window (7.0), Battle Litany recast discrepancy flagged by a commenter."
+  },
+  {
+   "id": "J_DRG90",
+   "name": "Game8 (JP): Dragoon skill rotation Lv90 (patch 7.5)",
+   "url": "https://game8.jp/ff14/410190",
+   "type": "community",
+   "patch": "7.5",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200",
+   "note": "Lv90 loop and burst. The fetch summary's 'Rise of the Dragon' in the combo list is the combo finisher 雲蒸龍變 (Drakesbane); 龍炎昇 is the Dragonfire Dive follow-up."
+  },
+  {
+   "id": "L_DRG_OLD",
+   "name": "Console Games Wiki: Dragoon Endgame Rotations",
+   "url": "https://ffxiv.consolegameswiki.com/wiki/Dragoon_Endgame_Rotations",
+   "type": "community",
+   "patch": "Heavensward (obsolete)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200",
+   "note": "Obsolete Heavensward rotation (Heavy Thrust, Blood of the Dragon); NOT used for any rule."
+  },
+  {
+   "id": "X_IV_DRG",
+   "name": "Icy Veins: Dragoon job guide",
+   "url": "https://www.icy-veins.com/ffxiv/dragoon-guide",
+   "type": "community",
+   "patch": "7.0",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "HTTP 403",
+   "note": "Blocked; closed."
+  },
+  {
+   "id": "X_IV_DRGLV",
+   "name": "Icy Veins: Dragoon leveling",
+   "url": "https://www.icy-veins.com/ffxiv/dragoon-leveling",
+   "type": "community",
+   "patch": "7.55",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "HTTP 403",
+   "note": "Blocked; closed."
+  },
+  {
+   "id": "X_HJ_DRG",
+   "name": "灰機 Wiki: 龙骑士",
+   "url": "https://ff14.huijiwiki.com/wiki/龙骑士",
+   "type": "huiji",
+   "patch": "unknown",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "HTTP 403",
+   "note": "Web reader blocked. A web search for the wiki's summoner rotation page returned no huijiwiki URLs."
+  },
+  {
+   "id": "X_G8_WRONG",
+   "name": "Game8 pages that turned out to be a different job (279795 Warrior Lv70, 614062 Warrior Lv100, 415652 Sage Lv90, 416078 Sage, 614294 Sage Lv100)",
+   "url": "https://game8.jp/ff14/279795 (and 614062, 415652, 416078, 614294)",
+   "type": "community",
+   "patch": "7.0",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200, wrong job",
+   "note": "Not used. No Game8 Dragoon Lv70 or Scholar Lv70/80/90 page was reached."
+  }
+ ],
+ "conditionVocabulary": [
+  "see work/job_rotations/SCHEMA.md for the base vocabulary",
+  "target.in_melee_range absent  (target farther than melee reach; new form)",
+  "self.hp.pct<op>N  (own HP percent; new form)",
+  "combo.branch.last:buff|pure  (which 5-hit chain the previously COMPLETED combo was: the Power Surge/DoT chain via the Disembowel-line action, or the Vorpal-line chain; new form)",
+  "combo.step.hit2  (the previous GCD was the first hit of a combo, i.e. the planner is choosing the second hit; new form)",
+  "status.target:<name> remaining<=Ns  (own DoT on the current target)",
+  "target.ttk<=Ns  (expected time to kill; new form)",
+  "ally.dead.count>=N, ally.has_debuff:<kind>, ally.hp.pct<op>N, ally.is_tank  (healer-only forms)",
+  "combo.last:<id>|<id>  (either action id was the previous combo action; new form)",
+  "positional.ok:rear|flank  (current facing satisfies the positional; new form)",
+  "incoming.knockback  (encounter script says a knockback/pull is coming; new form)",
+  "target.in_melee_range present|absent",
+  "enemies.near.target(5)==2  (exactly two enemies; the schema >=N form combined with <3)",
+  "combat.imminent  (pull countdown running / pre-pull window; new form)",
+  "party.member.hp.pct<op>N, tank.hp.pct<op>N, party.avg.hp.pct<op>N  (healer-only HP forms)",
+  "gauge:<name><op>N  also covers stack counters such as 乙太超流 stacks, 天龍眼 stacks, 龍眼 flag, fairy gauge"
+ ],
+ "brackets": [
+  {
+   "id": "DRG.b1",
+   "levelMin": 30,
+   "levelMax": 39,
+   "kitChange": "Job change at Lv30 (quest-gated). New: 猛槍 (85, +10% damage 20s, 60s), 跳躍 (92, 30s, jump attack), 親疏自行 (Lv32 role, knockback immunity), 迴避跳躍 (94, Lv35, jumps 15 back and empowers 貫穿尖 for 15s). GCD loop unchanged from LNC.b4.",
+   "newActions": [
+    {
+     "id": 85,
+     "name": "猛槍",
+     "lv": 30
+    },
+    {
+     "id": 92,
+     "name": "跳躍",
+     "lv": 30
+    },
+    {
+     "id": 7548,
+     "name": "親疏自行",
+     "lv": 32
+    },
+    {
+     "id": 94,
+     "name": "迴避跳躍",
+     "lv": 35
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "DRG.b1.st.1",
+     "when": "Previous GCD was 貫通刺",
+     "cond": [
+      "combo.last:78"
+     ],
+     "do": [
+      {
+       "actionId": 84,
+       "name": "直刺",
+       "en": "Full Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": "Same GCD loop as LNC.b4 (Balance 26-49)."
+    },
+    {
+     "id": "DRG.b1.st.2",
+     "when": "2nd-hit decision, 龍槍 missing",
+     "cond": [
+      "combo.step.hit2",
+      "status.self:龍槍 absent"
+     ],
+     "do": [
+      {
+       "actionId": 87,
+       "name": "開膛槍",
+       "en": "Disembowel"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b1.st.3",
+     "when": "2nd-hit decision, 龍槍 <=7.5s",
+     "cond": [
+      "combo.step.hit2",
+      "status.self:龍槍 remaining<=7.5s"
+     ],
+     "do": [
+      {
+       "actionId": 87,
+       "name": "開膛槍",
+       "en": "Disembowel"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1",
+      "B_DRG_LV"
+     ],
+     "arithmetic": "Pure combo = 3 GCDs = 7.5s before the next decision; refresh when remaining <= 7.5s (30s buff, 27.5s cycle).",
+     "note": ""
+    },
+    {
+     "id": "DRG.b1.st.4",
+     "when": "2nd-hit decision, buff healthy",
+     "cond": [
+      "combo.step.hit2"
+     ],
+     "do": [
+      {
+       "actionId": 78,
+       "name": "貫通刺",
+       "en": "Vorpal Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b1.st.5",
+     "when": "Otherwise start combo",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 75,
+       "name": "精準刺",
+       "en": "True Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": null,
+   "opener": null,
+   "burst": [
+    {
+     "id": "DRG.b1.burst.1",
+     "when": "猛槍 on cooldown (use at pull, then every 60s)",
+     "cond": [
+      "cooldown.ready:85",
+      "target.boss"
+     ],
+     "do": [
+      {
+       "actionId": 85,
+       "name": "猛槍",
+       "en": "Lance Charge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": "Balance: Lance Charge, Jump and Geirskogul are used on cooldown at all levels. In trash with ttk<20s, still use it if cooldown is ready (no resource cost)."
+    },
+    {
+     "id": "DRG.b1.burst.2",
+     "when": "跳躍 on cooldown as an oGCD weave",
+     "cond": [
+      "cooldown.ready:92",
+      "target.in_melee_range"
+     ],
+     "do": [
+      {
+       "actionId": 92,
+       "name": "跳躍",
+       "en": "Jump"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": "Jump potency is blank below Lv54 in the sheet (trait 434 raises it to 320 at Lv54). The jump returns to the previous spot only from Lv74 (High Jump text); verify the animation does not leave melee range."
+    },
+    {
+     "id": "DRG.b1.burst.3",
+     "when": "Life Surge on 直刺",
+     "cond": [
+      "cooldown.ready:83",
+      "combo.last:78"
+     ],
+     "do": [
+      {
+       "actionId": 83,
+       "name": "龍劍",
+       "en": "Life Surge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "DRG.b1.mv.1",
+     "when": "Out of melee reach (after 迴避跳躍 the buffed 貫穿尖 is the best ranged GCD)",
+     "cond": [
+      "target.in_melee_range absent"
+     ],
+     "do": [
+      {
+       "actionId": 90,
+       "name": "貫穿尖",
+       "en": "Piercing Talon"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": "Balance basic: Elusive Jump grants Enhanced Piercing Talon for 15s."
+    },
+    {
+     "id": "DRG.b1.mv.2",
+     "when": "Mechanic requires leaving the target's front/melee zone",
+     "cond": [
+      "moving",
+      "cooldown.ready:94"
+     ],
+     "do": [
+      {
+       "actionId": 94,
+       "name": "迴避跳躍",
+       "en": "Elusive Jump"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": "Elusive Jump is a mobility tool (Balance basic); the trigger is an encounter-script decision, not a rotation rule."
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "DRG.b1.def.1",
+     "when": "Knockback incoming",
+     "cond": [
+      "cooldown.ready:7548",
+      "incoming.knockback"
+     ],
+     "do": [
+      {
+       "actionId": 7548,
+       "name": "親疏自行",
+       "en": "Arm's Length"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "note": "Role action Lv32, 6s knockback/pull immunity (sheet 7548). New vocabulary form incoming.knockback."
+    }
+   ]
+  },
+  {
+   "id": "DRG.b2",
+   "levelMin": 40,
+   "levelMax": 49,
+   "kitChange": "死天槍 (86, Lv40): first AoE weaponskill, 110 potency line. 龍翼滑翔 (36951, Lv45): 60s gap closer.",
+   "newActions": [
+    {
+     "id": 86,
+     "name": "死天槍",
+     "lv": 40
+    },
+    {
+     "id": 36951,
+     "name": "龍翼滑翔",
+     "lv": 45
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "DRG.b2.st.1",
+     "when": "Previous GCD was 貫通刺",
+     "cond": [
+      "combo.last:78"
+     ],
+     "do": [
+      {
+       "actionId": 84,
+       "name": "直刺",
+       "en": "Full Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": "Single-target loop unchanged from DRG.b1."
+    },
+    {
+     "id": "DRG.b2.st.2",
+     "when": "2nd-hit decision, 龍槍 absent or <=7.5s",
+     "cond": [
+      "combo.step.hit2",
+      "status.self:龍槍 remaining<=7.5s"
+     ],
+     "do": [
+      {
+       "actionId": 87,
+       "name": "開膛槍",
+       "en": "Disembowel"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1",
+      "B_DRG_LV"
+     ],
+     "arithmetic": "Pure combo 3 GCD = 7.5s; same arithmetic as DRG.b1.",
+     "note": ""
+    },
+    {
+     "id": "DRG.b2.st.3",
+     "when": "2nd-hit decision, buff healthy",
+     "cond": [
+      "combo.step.hit2"
+     ],
+     "do": [
+      {
+       "actionId": 78,
+       "name": "貫通刺",
+       "en": "Vorpal Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b2.st.4",
+     "when": "Otherwise start combo",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 75,
+       "name": "精準刺",
+       "en": "True Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": {
+    "threshold": 3,
+    "thresholdArithmetic": "Balance: AoE is worth it at three or more targets. 死天槍 hits 110 potency on every enemy in the line (sheet row 86) with no combo; single-target combo potencies below Lv76 are blank in the sheet (conditional text), so the 3-target threshold is taken from the source, not recomputed.",
+    "rules": [
+     {
+      "id": "DRG.b2.aoe.1",
+      "when": "Three or more enemies in the 10-range line",
+      "cond": [
+       "enemies.near.target(10)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 86,
+        "name": "死天槍",
+        "en": "Doom Spike"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_DRG_LV"
+      ],
+      "note": "Spam 死天槍; there is no AoE combo until 音速刺 (Lv62)."
+     },
+     {
+      "id": "DRG.b2.aoe.2",
+      "when": "Life Surge on 死天槍 in AoE (guaranteed crit on each target hit)",
+      "cond": [
+       "enemies.near.target(10)>=3",
+       "cooldown.ready:83"
+      ],
+      "do": [
+       {
+        "actionId": 83,
+        "name": "龍劍",
+        "en": "Life Surge"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_DRG_LV"
+      ],
+      "note": ""
+     }
+    ]
+   },
+   "opener": null,
+   "burst": [
+    {
+     "id": "DRG.b2.burst.1",
+     "when": "猛槍 / 跳躍 / 龍劍 as in DRG.b1",
+     "cond": [
+      "cooldown.ready:85"
+     ],
+     "do": [
+      {
+       "actionId": 85,
+       "name": "猛槍",
+       "en": "Lance Charge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": "Use on cooldown; Life Surge on 直刺 (ST) or 死天槍 (AoE)."
+    }
+   ],
+   "resource": [],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "DRG.b2.mv.1",
+     "when": "Gap close to a distant target before engaging (mechanic)",
+     "cond": [
+      "target.in_melee_range absent",
+      "cooldown.ready:36951"
+     ],
+     "do": [
+      {
+       "actionId": 36951,
+       "name": "龍翼滑翔",
+       "en": "Winged Glide"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": "Balance basic lists Winged Glide as a mobility/gap-closing tool (page is Lv100; same function at Lv45)."
+    },
+    {
+     "id": "DRG.b2.mv.2",
+     "when": "Out of melee reach, no gap closer",
+     "cond": [
+      "target.in_melee_range absent"
+     ],
+     "do": [
+      {
+       "actionId": 90,
+       "name": "貫穿尖",
+       "en": "Piercing Talon"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": ""
+    }
+   ],
+   "defensiveUtility": []
+  },
+  {
+   "id": "DRG.b3",
+   "levelMin": 50,
+   "levelMax": 55,
+   "kitChange": "櫻花怒放 (88, Lv50): DoT finisher of the Disembowel combo (rear positional). 龍炎衝 (96, Lv50): 500 potency AoE jump, 120s. 真北 (Lv50 role). 戰鬥連禱 (3557, Lv52): party +10% crit. Trait L54: 跳躍 potency 320.",
+   "newActions": [
+    {
+     "id": 88,
+     "name": "櫻花怒放",
+     "lv": 50
+    },
+    {
+     "id": 96,
+     "name": "龍炎衝",
+     "lv": 50
+    },
+    {
+     "id": 7546,
+     "name": "真北",
+     "lv": 50
+    },
+    {
+     "id": 3557,
+     "name": "戰鬥連禱",
+     "lv": 52
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "DRG.b3.st.1",
+     "when": "Previous GCD was 開膛槍",
+     "cond": [
+      "combo.last:87"
+     ],
+     "do": [
+      {
+       "actionId": 88,
+       "name": "櫻花怒放",
+       "en": "Chaos Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": "Buffing ST: True Thrust -> Disembowel -> Chaos Thrust (rear positional: 140 vs 100 base, 260 vs 220 in combo, sheet row 88)."
+    },
+    {
+     "id": "DRG.b3.st.2",
+     "when": "Previous GCD was 貫通刺",
+     "cond": [
+      "combo.last:78"
+     ],
+     "do": [
+      {
+       "actionId": 84,
+       "name": "直刺",
+       "en": "Full Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": "Pure ST: True Thrust -> Vorpal Thrust -> Full Thrust."
+    },
+    {
+     "id": "DRG.b3.st.3",
+     "when": "2nd-hit decision: 龍槍 missing/<=7.5s OR 櫻花怒放 DoT missing/<=10s on target",
+     "cond": [
+      "combo.step.hit2",
+      "status.target:櫻花怒放 remaining<=10s"
+     ],
+     "do": [
+      {
+       "actionId": 87,
+       "name": "開膛槍",
+       "en": "Disembowel"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1",
+      "B_DRG_LV"
+     ],
+     "arithmetic": "DoT 24s (row 88). Choosing the 3-hit pure combo at time t puts the next decision at t+7.5s and the next 櫻花怒放 at t+10s, so refresh when DoT remaining <= 10s (龍槍: <=7.5s). Result: buffing combo, pure, pure ... about every 22.5s, no DoT lapse. Chaos Thrust combo rear = 260 + DoT 40/tick x 8 ticks (3s ticks, general game rule) = 580 vs Full Thrust 380 (rows 88, 84), so the buffing branch is not a loss.",
+     "note": "The 3s DoT tick interval is recall, not read from the sheet."
+    },
+    {
+     "id": "DRG.b3.st.4",
+     "when": "2nd-hit decision otherwise",
+     "cond": [
+      "combo.step.hit2"
+     ],
+     "do": [
+      {
+       "actionId": 78,
+       "name": "貫通刺",
+       "en": "Vorpal Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b3.st.5",
+     "when": "Otherwise start combo",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 75,
+       "name": "精準刺",
+       "en": "True Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": {
+    "threshold": 3,
+    "thresholdArithmetic": "Same 3-target threshold as DRG.b2 (Balance 26-49 / 50-55 AoE: 死天槍).",
+    "rules": [
+     {
+      "id": "DRG.b3.aoe.1",
+      "when": "Three or more enemies in line",
+      "cond": [
+       "enemies.near.target(10)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 86,
+        "name": "死天槍",
+        "en": "Doom Spike"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_DRG_LV"
+      ],
+      "note": ""
+     }
+    ]
+   },
+   "opener": null,
+   "burst": [
+    {
+     "id": "DRG.b3.burst.1",
+     "when": "猛槍 on cooldown",
+     "cond": [
+      "cooldown.ready:85",
+      "target.boss"
+     ],
+     "do": [
+      {
+       "actionId": 85,
+       "name": "猛槍",
+       "en": "Lance Charge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b3.burst.2",
+     "when": "戰鬥連禱 on cooldown, aligned to party burst; solo/offline: with 猛槍",
+     "cond": [
+      "level>=52",
+      "cooldown.ready:3557",
+      "burst.window"
+     ],
+     "do": [
+      {
+       "actionId": 3557,
+       "name": "戰鬥連禱",
+       "en": "Battle Litany"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": "Page is Lv100 but states Battle Litany is a raid buff aligned with the group's 2-minute bursts. TC sheet: +10% crit rate for self and nearby allies, 20s, 120s recast (row 3557). When no party buff plan exists, press it with 猛槍."
+    },
+    {
+     "id": "DRG.b3.burst.3",
+     "when": "龍炎衝 on cooldown even on a single target, inside the 猛槍 window",
+     "cond": [
+      "cooldown.ready:96"
+     ],
+     "do": [
+      {
+       "actionId": 96,
+       "name": "龍炎衝",
+       "en": "Dragonfire Dive"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1",
+      "B_DRG_BASIC"
+     ],
+     "arithmetic": "500 potency (row 96) for zero GCDs on a 120s cooldown: it is pure gain, so only alignment matters; Balance basic also says to use it on cooldown on single target.",
+     "note": "Potency is for the first target; other targets take 50%."
+    },
+    {
+     "id": "DRG.b3.burst.4",
+     "when": "跳躍 on cooldown",
+     "cond": [
+      "cooldown.ready:92"
+     ],
+     "do": [
+      {
+       "actionId": 92,
+       "name": "跳躍",
+       "en": "Jump"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b3.burst.5",
+     "when": "Life Surge on 直刺 / 死天槍",
+     "cond": [
+      "cooldown.ready:83",
+      "combo.last:78"
+     ],
+     "do": [
+      {
+       "actionId": 83,
+       "name": "龍劍",
+       "en": "Life Surge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [],
+   "upkeep": [
+    {
+     "id": "DRG.b3.upkeep.1",
+     "when": "Keep 櫻花怒放 (DoT) and 龍槍 up; on two targets apply the DoT to both before pure combos",
+     "cond": [
+      "enemies.near.target(5)>=2",
+      "status.target:櫻花怒放 absent"
+     ],
+     "do": [
+      {
+       "actionId": 88,
+       "name": "櫻花怒放",
+       "en": "Chaos Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": "Balance 50-55: against two enemies apply the DoT to both first. Do not spend Life Surge on 櫻花怒放: the guaranteed crit does not apply to the DoT; use it on 直刺 or 死天槍."
+    }
+   ],
+   "movement": [
+    {
+     "id": "DRG.b3.mv.1",
+     "when": "Positional not satisfied and cannot be reached in time",
+     "cond": [
+      "charges:7546>=1",
+      "positional.ok:rear absent"
+     ],
+     "do": [
+      {
+       "actionId": 7546,
+       "name": "真北",
+       "en": "True North"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": "True North ignores positional requirements for 10s, 2 charges (sheet row 7546). Balance basic: positionals rank below mechanics, survival and uptime; missing all costs under 5% DPS. New vocabulary positional.ok:<rear|flank>."
+    }
+   ],
+   "defensiveUtility": []
+  },
+  {
+   "id": "DRG.b4",
+   "levelMin": 56,
+   "levelMax": 59,
+   "kitChange": "龍牙龍爪 (3554, Lv56): 4th hit after 直刺, flank positional. 龍尾大迴旋 (3556, Lv58): 4th hit after 櫻花怒放, rear positional. Both chains are now 4 hits.",
+   "newActions": [
+    {
+     "id": 3554,
+     "name": "龍牙龍爪",
+     "lv": 56
+    },
+    {
+     "id": 3556,
+     "name": "龍尾大迴旋",
+     "lv": 58
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "DRG.b4.st.1",
+     "when": "Previous GCD was 龍牙龍爪 / 龍尾大迴旋 (chain complete) - restart",
+     "cond": [
+      "combo.last:3554|3556"
+     ],
+     "do": [
+      {
+       "actionId": 75,
+       "name": "精準刺",
+       "en": "True Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": "Chain end; start True Thrust again."
+    },
+    {
+     "id": "DRG.b4.st.2",
+     "when": "After 櫻花怒放 (Lv58+)",
+     "cond": [
+      "level>=58",
+      "combo.last:88"
+     ],
+     "do": [
+      {
+       "actionId": 3556,
+       "name": "龍尾大迴旋",
+       "en": "Wheeling Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": "Buffing ST at 58-63: True Thrust -> Disembowel -> Chaos Thrust -> Wheeling Thrust (rear)."
+    },
+    {
+     "id": "DRG.b4.st.3",
+     "when": "After 直刺",
+     "cond": [
+      "combo.last:84"
+     ],
+     "do": [
+      {
+       "actionId": 3554,
+       "name": "龍牙龍爪",
+       "en": "Fang and Claw"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": "Pure ST at 56-63: True Thrust -> Vorpal Thrust -> Full Thrust -> Fang and Claw (flank)."
+    },
+    {
+     "id": "DRG.b4.st.4",
+     "when": "After 開膛槍",
+     "cond": [
+      "combo.last:87"
+     ],
+     "do": [
+      {
+       "actionId": 88,
+       "name": "櫻花怒放",
+       "en": "Chaos Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b4.st.5",
+     "when": "After 貫通刺",
+     "cond": [
+      "combo.last:78"
+     ],
+     "do": [
+      {
+       "actionId": 84,
+       "name": "直刺",
+       "en": "Full Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b4.st.6",
+     "when": "2nd-hit decision: 龍槍 <=10s or DoT <=12.5s",
+     "cond": [
+      "combo.step.hit2",
+      "status.target:櫻花怒放 remaining<=12.5s"
+     ],
+     "do": [
+      {
+       "actionId": 87,
+       "name": "開膛槍",
+       "en": "Disembowel"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1",
+      "B_DRG_LV"
+     ],
+     "arithmetic": "Pure chain is 4 GCDs: choosing it at t gives the next decision at t+10s and the next 櫻花怒放 at t+12.5s, so refresh when DoT remaining <= 12.5s (龍槍 <= 10s). Cycle: buffing then pure = 7 or 8 GCDs (17.5-20s) < DoT 24s and < 龍槍 30s.",
+     "note": ""
+    },
+    {
+     "id": "DRG.b4.st.7",
+     "when": "2nd-hit decision otherwise",
+     "cond": [
+      "combo.step.hit2"
+     ],
+     "do": [
+      {
+       "actionId": 78,
+       "name": "貫通刺",
+       "en": "Vorpal Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b4.st.8",
+     "when": "Otherwise start combo",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 75,
+       "name": "精準刺",
+       "en": "True Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": {
+    "threshold": 3,
+    "thresholdArithmetic": "Balance 58-63 lists 死天槍 -> 音速刺 as the AoE combo (音速刺 is Lv62 in the TC sheet, not 58). Three or more targets.",
+    "rules": [
+     {
+      "id": "DRG.b4.aoe.1",
+      "when": "Three or more enemies, 死天槍 first",
+      "cond": [
+       "enemies.near.target(10)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 86,
+        "name": "死天槍",
+        "en": "Doom Spike"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_DRG_LV"
+      ],
+      "note": ""
+     }
+    ]
+   },
+   "opener": null,
+   "burst": [
+    {
+     "id": "DRG.b4.burst.1",
+     "when": "猛槍 / 戰鬥連禱 / 跳躍 / 龍炎衝 on cooldown as in DRG.b3",
+     "cond": [
+      "cooldown.ready:85"
+     ],
+     "do": [
+      {
+       "actionId": 85,
+       "name": "猛槍",
+       "en": "Lance Charge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV",
+      "B_DRG_BASIC"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b4.burst.2",
+     "when": "Life Surge on the chain's strongest hit (直刺)",
+     "cond": [
+      "cooldown.ready:83",
+      "combo.last:78"
+     ],
+     "do": [
+      {
+       "actionId": 83,
+       "name": "龍劍",
+       "en": "Life Surge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [],
+   "upkeep": [],
+   "movement": [],
+   "defensiveUtility": []
+  },
+  {
+   "id": "DRG.b5",
+   "levelMin": 60,
+   "levelMax": 63,
+   "kitChange": "武神槍 (3555, Lv60): 60s line oGCD that opens a 20s 蒼天龍血 window (the sheet's conditional text shows +10% damage for 蒼天龍血; +15% 紅蓮龍血 and 死者之岸預備 arrive with the Lv70 trait). 音速刺 (7397, Lv62): second AoE combo hit, applies 龍槍.",
+   "newActions": [
+    {
+     "id": 3555,
+     "name": "武神槍",
+     "lv": 60
+    },
+    {
+     "id": 7397,
+     "name": "音速刺",
+     "lv": 62
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "DRG.b5.st.1",
+     "when": "Chain rules as DRG.b4",
+     "cond": [
+      "combo.last:84"
+     ],
+     "do": [
+      {
+       "actionId": 3554,
+       "name": "龍牙龍爪",
+       "en": "Fang and Claw"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": "ST loop unchanged: DRG.b4 st rules apply (buffing/pure choice by DoT and 龍槍 timers)."
+    },
+    {
+     "id": "DRG.b5.st.2",
+     "when": "After 開膛槍",
+     "cond": [
+      "combo.last:87"
+     ],
+     "do": [
+      {
+       "actionId": 88,
+       "name": "櫻花怒放",
+       "en": "Chaos Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b5.st.3",
+     "when": "After 櫻花怒放",
+     "cond": [
+      "combo.last:88"
+     ],
+     "do": [
+      {
+       "actionId": 3556,
+       "name": "龍尾大迴旋",
+       "en": "Wheeling Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b5.st.4",
+     "when": "2nd-hit decision: 龍槍 <=10s or DoT <=12.5s",
+     "cond": [
+      "combo.step.hit2",
+      "status.target:櫻花怒放 remaining<=12.5s"
+     ],
+     "do": [
+      {
+       "actionId": 87,
+       "name": "開膛槍",
+       "en": "Disembowel"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1",
+      "B_DRG_LV"
+     ],
+     "arithmetic": "Same as DRG.b4: 4-GCD pure chain.",
+     "note": ""
+    },
+    {
+     "id": "DRG.b5.st.5",
+     "when": "2nd-hit decision otherwise",
+     "cond": [
+      "combo.step.hit2"
+     ],
+     "do": [
+      {
+       "actionId": 78,
+       "name": "貫通刺",
+       "en": "Vorpal Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b5.st.6",
+     "when": "Otherwise start combo",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 75,
+       "name": "精準刺",
+       "en": "True Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": {
+    "threshold": 3,
+    "thresholdArithmetic": "Balance 58-63: Doom Spike -> Sonic Thrust, 3+ targets. Row 7397: 100 potency, 120 in combo after 死天槍, success grants 龍槍 (so manual 開膛槍 buffing is no longer needed in AoE).",
+    "rules": [
+     {
+      "id": "DRG.b5.aoe.1",
+      "when": "Previous GCD was 死天槍",
+      "cond": [
+       "combo.last:86",
+       "enemies.near.target(10)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 7397,
+        "name": "音速刺",
+        "en": "Sonic Thrust"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_DRG_LV",
+       "S1"
+      ],
+      "note": ""
+     },
+     {
+      "id": "DRG.b5.aoe.2",
+      "when": "Three or more enemies",
+      "cond": [
+       "enemies.near.target(10)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 86,
+        "name": "死天槍",
+        "en": "Doom Spike"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_DRG_LV"
+      ],
+      "note": ""
+     },
+     {
+      "id": "DRG.b5.aoe.3",
+      "when": "Life Surge on 音速刺 (AoE finisher at this level)",
+      "cond": [
+       "enemies.near.target(10)>=3",
+       "combo.last:86",
+       "cooldown.ready:83"
+      ],
+      "do": [
+       {
+        "actionId": 83,
+        "name": "龍劍",
+        "en": "Life Surge"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_DRG_LV"
+      ],
+      "note": ""
+     }
+    ]
+   },
+   "opener": null,
+   "burst": [
+    {
+     "id": "DRG.b5.burst.1",
+     "when": "武神槍 on cooldown, together with 猛槍 and 戰鬥連禱",
+     "cond": [
+      "level>=60",
+      "cooldown.ready:3555"
+     ],
+     "do": [
+      {
+       "actionId": 3555,
+       "name": "武神槍",
+       "en": "Geirskogul"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV",
+      "B_DRG_BASIC"
+     ],
+     "note": "Balance: Geirskogul on cooldown at all levels; basic guide: strongest personal buff, align with the other buffs. At 60-69 its tooltip text ends with 蒼天龍血 only (10%), not 紅蓮龍血."
+    },
+    {
+     "id": "DRG.b5.burst.2",
+     "when": "猛槍, 戰鬥連禱, 龍炎衝, 跳躍 on cooldown",
+     "cond": [
+      "cooldown.ready:85"
+     ],
+     "do": [
+      {
+       "actionId": 85,
+       "name": "猛槍",
+       "en": "Lance Charge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b5.burst.3",
+     "when": "Life Surge on 直刺",
+     "cond": [
+      "cooldown.ready:83",
+      "combo.last:84"
+     ],
+     "do": [
+      {
+       "actionId": 83,
+       "name": "龍劍",
+       "en": "Life Surge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": "Guaranteed crit on the finisher before the 4th hit; hold for 直刺, not 櫻花怒放 (DoT not crit-affected)."
+    }
+   ],
+   "resource": [],
+   "upkeep": [],
+   "movement": [],
+   "defensiveUtility": []
+  },
+  {
+   "id": "DRG.b6",
+   "levelMin": 64,
+   "levelMax": 69,
+   "kitChange": "雲蒸龍變 (36952, Lv64) becomes hit 5 of both chains (after 龍牙龍爪 or 龍尾大迴旋); chains alternate forever (10 GCD, 25s). 幻象衝 (7399, Lv68): oGCD from 跳躍. AoE loop is still 死天槍 -> 音速刺 (山境酷刑 arrives Lv72 in the sheet).",
+   "newActions": [
+    {
+     "id": 36952,
+     "name": "雲蒸龍變",
+     "lv": 64
+    },
+    {
+     "id": 7399,
+     "name": "幻象衝",
+     "lv": 68
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "DRG.b6.st.1",
+     "when": "After 龍牙龍爪 or 龍尾大迴旋: finisher",
+     "cond": [
+      "combo.last:3554|3556"
+     ],
+     "do": [
+      {
+       "actionId": 36952,
+       "name": "雲蒸龍變",
+       "en": "Drakesbane"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV",
+      "G_DRG"
+     ],
+     "note": "Finisher 1: 直刺 -> 龍牙龍爪 -> 雲蒸龍變; finisher 2: 櫻花怒放 -> 龍尾大迴旋 -> 雲蒸龍變. Same potency as Full Thrust per Balance."
+    },
+    {
+     "id": "DRG.b6.st.2",
+     "when": "After 櫻花怒放",
+     "cond": [
+      "combo.last:88"
+     ],
+     "do": [
+      {
+       "actionId": 3556,
+       "name": "龍尾大迴旋",
+       "en": "Wheeling Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV",
+      "G_DRG"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b6.st.3",
+     "when": "After 直刺",
+     "cond": [
+      "combo.last:84"
+     ],
+     "do": [
+      {
+       "actionId": 3554,
+       "name": "龍牙龍爪",
+       "en": "Fang and Claw"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV",
+      "G_DRG"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b6.st.4",
+     "when": "After 開膛槍",
+     "cond": [
+      "combo.last:87"
+     ],
+     "do": [
+      {
+       "actionId": 88,
+       "name": "櫻花怒放",
+       "en": "Chaos Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b6.st.5",
+     "when": "After 貫通刺",
+     "cond": [
+      "combo.last:78"
+     ],
+     "do": [
+      {
+       "actionId": 84,
+       "name": "直刺",
+       "en": "Full Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b6.st.6",
+     "when": "2nd-hit decision: previous completed chain was the pure chain or none -> buffing chain",
+     "cond": [
+      "combo.step.hit2",
+      "combo.branch.last:pure|none"
+     ],
+     "do": [
+      {
+       "actionId": 87,
+       "name": "開膛槍",
+       "en": "Disembowel"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV",
+      "B_DRG_BASIC"
+     ],
+     "note": "Balance: from Lv64 alternate the two combos. First chain of a fight is the buffing chain (DoT/buff first)."
+    },
+    {
+     "id": "DRG.b6.st.7",
+     "when": "2nd-hit decision: previous chain was the buffing chain -> pure chain",
+     "cond": [
+      "combo.step.hit2",
+      "combo.branch.last:buff"
+     ],
+     "do": [
+      {
+       "actionId": 78,
+       "name": "貫通刺",
+       "en": "Vorpal Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV",
+      "B_DRG_BASIC"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b6.st.8",
+     "when": "Otherwise start combo",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 75,
+       "name": "精準刺",
+       "en": "True Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": {
+    "threshold": 3,
+    "thresholdArithmetic": "Balance 64-100: 死天槍 -> 音速刺 (-> 山境酷刑 from Lv72 in TC), 3+ targets; Life Surge on the AoE finisher.",
+    "rules": [
+     {
+      "id": "DRG.b6.aoe.1",
+      "when": "After 死天槍",
+      "cond": [
+       "combo.last:86",
+       "enemies.near.target(10)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 7397,
+        "name": "音速刺",
+        "en": "Sonic Thrust"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_DRG_LV"
+      ],
+      "note": ""
+     },
+     {
+      "id": "DRG.b6.aoe.2",
+      "when": "Three or more enemies",
+      "cond": [
+       "enemies.near.target(10)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 86,
+        "name": "死天槍",
+        "en": "Doom Spike"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_DRG_LV"
+      ],
+      "note": ""
+     }
+    ]
+   },
+   "opener": null,
+   "burst": [
+    {
+     "id": "DRG.b6.burst.1",
+     "when": "幻象衝 whenever 幻象衝預備 is up (after 跳躍)",
+     "cond": [
+      "level>=68",
+      "status.self:幻象衝預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 7399,
+       "name": "幻象衝",
+       "en": "Mirage Dive"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC",
+      "G_DRG"
+     ],
+     "note": "Row 7399: 380 potency, needs 幻象衝預備 granted by 跳躍 (sheet 92 text, 15s)."
+    },
+    {
+     "id": "DRG.b6.burst.2",
+     "when": "武神槍 on cooldown with 猛槍 and 戰鬥連禱",
+     "cond": [
+      "cooldown.ready:3555"
+     ],
+     "do": [
+      {
+       "actionId": 3555,
+       "name": "武神槍",
+       "en": "Geirskogul"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV",
+      "B_DRG_BASIC"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b6.burst.3",
+     "when": "Life Surge on 雲蒸龍變",
+     "cond": [
+      "cooldown.ready:83",
+      "combo.last:3554|3556"
+     ],
+     "do": [
+      {
+       "actionId": 83,
+       "name": "龍劍",
+       "en": "Life Surge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": "Balance 64-100: Drakesbane has the same potency as Full Thrust, so Life Surge goes on it too. Prefer it over 直刺 since the chain order is fixed."
+    },
+    {
+     "id": "DRG.b6.burst.4",
+     "when": "跳躍 / 龍炎衝 / 猛槍 / 戰鬥連禱 on cooldown",
+     "cond": [
+      "cooldown.ready:92"
+     ],
+     "do": [
+      {
+       "actionId": 92,
+       "name": "跳躍",
+       "en": "Jump"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [],
+   "upkeep": [
+    {
+     "id": "DRG.b6.upkeep.1",
+     "when": "Fixed alternation keeps 龍槍 up (5 GCD chains, 25s cycle < 30s) ; DoT (24s) lapses ~1s per cycle",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 88,
+       "name": "櫻花怒放",
+       "en": "Chaos Thrust"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1",
+      "B_DRG_BASIC"
+     ],
+     "arithmetic": "10 GCDs x 2.5s = 25.0s per two-chain loop; 龍槍 30s => always up; 櫻花怒放 24s < 25.0s => about 1s without DoT each loop (Balance basic calls this normal).",
+     "note": "If a chain is broken, Balance advises committing (do not restart); start the buffing chain only if 龍槍 is low."
+    }
+   ],
+   "movement": [],
+   "defensiveUtility": []
+  },
+  {
+   "id": "DRG.b7",
+   "levelMin": 70,
+   "levelMax": 75,
+   "kitChange": "Trait 紅蓮龍血 (Lv70, 163): 武神槍 now grants 紅蓮龍血 (+15% damage, 20s) and 死者之岸預備; 死者之岸 (7400, Lv70). 山境酷刑 (16477, Lv72): third AoE hit. 高跳 (16478, Lv74) replaces 跳躍: 400 potency, returns to origin.",
+   "newActions": [
+    {
+     "id": 7400,
+     "name": "死者之岸",
+     "lv": 70
+    },
+    {
+     "id": 16477,
+     "name": "山境酷刑",
+     "lv": 72
+    },
+    {
+     "id": 16478,
+     "name": "高跳",
+     "lv": 74
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "DRG.b7.st.1",
+     "when": "After 龍牙龍爪 / 龍尾大迴旋",
+     "cond": [
+      "combo.last:3554|3556"
+     ],
+     "do": [
+      {
+       "actionId": 36952,
+       "name": "雲蒸龍變",
+       "en": "Drakesbane"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": "Chain rules identical to DRG.b6."
+    },
+    {
+     "id": "DRG.b7.st.2",
+     "when": "After 櫻花怒放",
+     "cond": [
+      "combo.last:88"
+     ],
+     "do": [
+      {
+       "actionId": 3556,
+       "name": "龍尾大迴旋",
+       "en": "Wheeling Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b7.st.3",
+     "when": "After 直刺",
+     "cond": [
+      "combo.last:84"
+     ],
+     "do": [
+      {
+       "actionId": 3554,
+       "name": "龍牙龍爪",
+       "en": "Fang and Claw"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b7.st.4",
+     "when": "After 開膛槍",
+     "cond": [
+      "combo.last:87"
+     ],
+     "do": [
+      {
+       "actionId": 88,
+       "name": "櫻花怒放",
+       "en": "Chaos Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b7.st.5",
+     "when": "After 貫通刺",
+     "cond": [
+      "combo.last:78"
+     ],
+     "do": [
+      {
+       "actionId": 84,
+       "name": "直刺",
+       "en": "Full Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b7.st.6",
+     "when": "2nd hit: alternate buffing / pure",
+     "cond": [
+      "combo.step.hit2",
+      "combo.branch.last:pure|none"
+     ],
+     "do": [
+      {
+       "actionId": 87,
+       "name": "開膛槍",
+       "en": "Disembowel"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b7.st.7",
+     "when": "2nd hit: pure after buffing",
+     "cond": [
+      "combo.step.hit2",
+      "combo.branch.last:buff"
+     ],
+     "do": [
+      {
+       "actionId": 78,
+       "name": "貫通刺",
+       "en": "Vorpal Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b7.st.8",
+     "when": "Otherwise start combo",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 75,
+       "name": "精準刺",
+       "en": "True Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": {
+    "threshold": 3,
+    "thresholdArithmetic": "Balance: Doom Spike -> Sonic Thrust -> Coerthan Torment (rows 86/7397/16477: 110, 120 combo, 150 combo = 380 per target per 3 GCDs = 126.7 per target-GCD). Single-target potencies at this level are blank in the sheet; Balance states the 3-target threshold.",
+    "rules": [
+     {
+      "id": "DRG.b7.aoe.1",
+      "when": "After 音速刺 (Lv72+)",
+      "cond": [
+       "combo.last:7397",
+       "enemies.near.target(10)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 16477,
+        "name": "山境酷刑",
+        "en": "Coerthan Torment"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_DRG_LV",
+       "B_DRG_BASIC"
+      ],
+      "note": ""
+     },
+     {
+      "id": "DRG.b7.aoe.2",
+      "when": "After 死天槍",
+      "cond": [
+       "combo.last:86",
+       "enemies.near.target(10)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 7397,
+        "name": "音速刺",
+        "en": "Sonic Thrust"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_DRG_LV"
+      ],
+      "note": ""
+     },
+     {
+      "id": "DRG.b7.aoe.3",
+      "when": "Three or more enemies",
+      "cond": [
+       "enemies.near.target(10)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 86,
+        "name": "死天槍",
+        "en": "Doom Spike"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_DRG_LV"
+      ],
+      "note": ""
+     },
+     {
+      "id": "DRG.b7.aoe.4",
+      "when": "Life Surge on 山境酷刑",
+      "cond": [
+       "combo.last:7397",
+       "cooldown.ready:83",
+       "enemies.near.target(10)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 83,
+        "name": "龍劍",
+        "en": "Life Surge"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_DRG_LV"
+      ],
+      "note": ""
+     }
+    ]
+   },
+   "opener": null,
+   "burst": [
+    {
+     "id": "DRG.b7.burst.1",
+     "when": "武神槍 first inside the 猛槍 + 戰鬥連禱 window; then 死者之岸 while 死者之岸預備 is up",
+     "cond": [
+      "status.self:死者之岸預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 7400,
+       "name": "死者之岸",
+       "en": "Nastrond"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC",
+      "J_DRG80"
+     ],
+     "note": "TC row 3555 grants one 死者之岸預備 (20s). Game8 (7.0) says Blood of the Dragon allows 3 Nastrond uses per window and Balance basic says 'use Nastrond' in the window; the TC 7.3 data shows a single Ready status with a 2.0s recast. Treat as: press 死者之岸 whenever the Ready status is present; if the client lets it repeat, repeat."
+    },
+    {
+     "id": "DRG.b7.burst.2",
+     "when": "武神槍 on cooldown (opens 紅蓮龍血)",
+     "cond": [
+      "cooldown.ready:3555",
+      "burst.window"
+     ],
+     "do": [
+      {
+       "actionId": 3555,
+       "name": "武神槍",
+       "en": "Geirskogul"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": "Geirskogul is the strongest personal buff: use it together with 猛槍 and 戰鬥連禱 (and last in the oGCD string so the others are already active, per Balance openers)."
+    },
+    {
+     "id": "DRG.b7.burst.3",
+     "when": "高跳 on cooldown (replaces 跳躍 at Lv74); 幻象衝 after it",
+     "cond": [
+      "level>=74",
+      "cooldown.ready:16478"
+     ],
+     "do": [
+      {
+       "actionId": 16478,
+       "name": "高跳",
+       "en": "High Jump"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": "Balance basic: High Jump every 30s enables Mirage Dive."
+    },
+    {
+     "id": "DRG.b7.burst.4",
+     "when": "幻象衝 when ready",
+     "cond": [
+      "status.self:幻象衝預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 7399,
+       "name": "幻象衝",
+       "en": "Mirage Dive"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b7.burst.5",
+     "when": "龍炎衝 on cooldown inside the window",
+     "cond": [
+      "cooldown.ready:96"
+     ],
+     "do": [
+      {
+       "actionId": 96,
+       "name": "龍炎衝",
+       "en": "Dragonfire Dive"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "500 potency (row 96), 120s cd, oGCD: same logic as DRG.b3.",
+     "note": ""
+    },
+    {
+     "id": "DRG.b7.burst.6",
+     "when": "Life Surge on 雲蒸龍變",
+     "cond": [
+      "cooldown.ready:83",
+      "combo.last:3554|3556"
+     ],
+     "do": [
+      {
+       "actionId": 83,
+       "name": "龍劍",
+       "en": "Life Surge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [],
+   "upkeep": [],
+   "movement": [],
+   "defensiveUtility": []
+  },
+  {
+   "id": "DRG.b8",
+   "levelMin": 76,
+   "levelMax": 79,
+   "kitChange": "Trait 長槍精通 (247, Lv76): 雲蒸龍變 success grants 龍眼 (30s); while 龍眼 is up 精準刺 becomes 龍眼雷電. Base potencies listed in the trait: 精準刺 230, 貫通刺 130, 開膛槍 140, 貫穿尖 200 (350 enhanced).",
+   "newActions": [],
+   "singleTarget": [
+    {
+     "id": "DRG.b8.st.1",
+     "when": "Start of every chain: press 精準刺 first so 龍眼 is consumed as 龍眼雷電",
+     "cond": [
+      "status.self:龍眼 present"
+     ],
+     "do": [
+      {
+       "actionId": 75,
+       "name": "精準刺",
+       "en": "True Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV",
+      "T_DRG"
+     ],
+     "note": "Balance 64-100: Raiden Thrust (Lv76) replaces True Thrust, rotation unchanged. Sheet trait 247: any melee weaponskill other than the replacement clears 龍眼, so chain starts must use the 75 button first. Raiden Thrust itself is a transformed button of 75 (row not in the sheet export)."
+    },
+    {
+     "id": "DRG.b8.st.2",
+     "when": "After 龍牙龍爪 / 龍尾大迴旋",
+     "cond": [
+      "combo.last:3554|3556"
+     ],
+     "do": [
+      {
+       "actionId": 36952,
+       "name": "雲蒸龍變",
+       "en": "Drakesbane"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": "Other chain rules identical to DRG.b7."
+    },
+    {
+     "id": "DRG.b8.st.3",
+     "when": "After 櫻花怒放",
+     "cond": [
+      "combo.last:88"
+     ],
+     "do": [
+      {
+       "actionId": 3556,
+       "name": "龍尾大迴旋",
+       "en": "Wheeling Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b8.st.4",
+     "when": "After 直刺",
+     "cond": [
+      "combo.last:84"
+     ],
+     "do": [
+      {
+       "actionId": 3554,
+       "name": "龍牙龍爪",
+       "en": "Fang and Claw"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b8.st.5",
+     "when": "After 開膛槍",
+     "cond": [
+      "combo.last:87"
+     ],
+     "do": [
+      {
+       "actionId": 88,
+       "name": "櫻花怒放",
+       "en": "Chaos Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b8.st.6",
+     "when": "After 貫通刺",
+     "cond": [
+      "combo.last:78"
+     ],
+     "do": [
+      {
+       "actionId": 84,
+       "name": "直刺",
+       "en": "Full Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b8.st.7",
+     "when": "2nd hit alternation",
+     "cond": [
+      "combo.step.hit2",
+      "combo.branch.last:pure|none"
+     ],
+     "do": [
+      {
+       "actionId": 87,
+       "name": "開膛槍",
+       "en": "Disembowel"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b8.st.8",
+     "when": "2nd hit alternation (pure)",
+     "cond": [
+      "combo.step.hit2",
+      "combo.branch.last:buff"
+     ],
+     "do": [
+      {
+       "actionId": 78,
+       "name": "貫通刺",
+       "en": "Vorpal Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b8.st.9",
+     "when": "Otherwise start combo",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 75,
+       "name": "精準刺",
+       "en": "True Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": {
+    "threshold": 3,
+    "thresholdArithmetic": "Same as DRG.b7. 3+ targets: 死天槍 -> 音速刺 -> 山境酷刑 (Balance basic: with three or more, use only the Coerthan Torment combo).",
+    "rules": [
+     {
+      "id": "DRG.b8.aoe.1",
+      "when": "After 音速刺",
+      "cond": [
+       "combo.last:7397",
+       "enemies.near.target(10)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 16477,
+        "name": "山境酷刑",
+        "en": "Coerthan Torment"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_DRG_BASIC"
+      ],
+      "note": ""
+     },
+     {
+      "id": "DRG.b8.aoe.2",
+      "when": "After 死天槍",
+      "cond": [
+       "combo.last:86",
+       "enemies.near.target(10)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 7397,
+        "name": "音速刺",
+        "en": "Sonic Thrust"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_DRG_BASIC"
+      ],
+      "note": ""
+     },
+     {
+      "id": "DRG.b8.aoe.3",
+      "when": "Three or more enemies",
+      "cond": [
+       "enemies.near.target(10)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 86,
+        "name": "死天槍",
+        "en": "Doom Spike"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_DRG_BASIC"
+      ],
+      "note": ""
+     }
+    ]
+   },
+   "opener": null,
+   "burst": [
+    {
+     "id": "DRG.b8.burst.1",
+     "when": "死者之岸 while 死者之岸預備 up",
+     "cond": [
+      "status.self:死者之岸預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 7400,
+       "name": "死者之岸",
+       "en": "Nastrond"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": "Same oGCD set as DRG.b7; Lv76 adds no new oGCD."
+    },
+    {
+     "id": "DRG.b8.burst.2",
+     "when": "武神槍 on cooldown with 猛槍 and 戰鬥連禱",
+     "cond": [
+      "cooldown.ready:3555"
+     ],
+     "do": [
+      {
+       "actionId": 3555,
+       "name": "武神槍",
+       "en": "Geirskogul"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": "Same oGCD set as DRG.b7; Lv76 adds no new oGCD."
+    },
+    {
+     "id": "DRG.b8.burst.3",
+     "when": "高跳 on cooldown",
+     "cond": [
+      "cooldown.ready:16478"
+     ],
+     "do": [
+      {
+       "actionId": 16478,
+       "name": "高跳",
+       "en": "High Jump"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": "Same oGCD set as DRG.b7; Lv76 adds no new oGCD."
+    },
+    {
+     "id": "DRG.b8.burst.4",
+     "when": "幻象衝 when ready",
+     "cond": [
+      "status.self:幻象衝預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 7399,
+       "name": "幻象衝",
+       "en": "Mirage Dive"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": "Same oGCD set as DRG.b7; Lv76 adds no new oGCD."
+    },
+    {
+     "id": "DRG.b8.burst.5",
+     "when": "龍炎衝 on cooldown",
+     "cond": [
+      "cooldown.ready:96"
+     ],
+     "do": [
+      {
+       "actionId": 96,
+       "name": "龍炎衝",
+       "en": "Dragonfire Dive"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": "Same oGCD set as DRG.b7; Lv76 adds no new oGCD."
+    },
+    {
+     "id": "DRG.b8.burst.6",
+     "when": "猛槍 on cooldown",
+     "cond": [
+      "cooldown.ready:85"
+     ],
+     "do": [
+      {
+       "actionId": 85,
+       "name": "猛槍",
+       "en": "Lance Charge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": "Same oGCD set as DRG.b7; Lv76 adds no new oGCD."
+    },
+    {
+     "id": "DRG.b8.burst.7",
+     "when": "戰鬥連禱 on party burst",
+     "cond": [
+      "cooldown.ready:3557"
+     ],
+     "do": [
+      {
+       "actionId": 3557,
+       "name": "戰鬥連禱",
+       "en": "Battle Litany"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": "Same oGCD set as DRG.b7; Lv76 adds no new oGCD."
+    },
+    {
+     "id": "DRG.b8.burst.8",
+     "when": "Life Surge on 雲蒸龍變",
+     "cond": [
+      "cooldown.ready:83",
+      "combo.last:3554|3556"
+     ],
+     "do": [
+      {
+       "actionId": 83,
+       "name": "龍劍",
+       "en": "Life Surge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [],
+   "upkeep": [],
+   "movement": [],
+   "defensiveUtility": []
+  },
+  {
+   "id": "DRG.b9",
+   "levelMin": 80,
+   "levelMax": 85,
+   "kitChange": "墜星衝 (16480, Lv80): 30s fire jump, usable only inside 紅蓮龍血 (once per window). Lv82: 山境酷刑 success grants 龍眼 so 死天槍 becomes 龍眼蒼天 (AoE start). Lv84: 龍翼滑翔 gets 2 charges.",
+   "newActions": [
+    {
+     "id": 16480,
+     "name": "墜星衝",
+     "lv": 80
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "DRG.b9.st.1",
+     "when": "Start of chain",
+     "cond": [
+      "status.self:龍眼 present"
+     ],
+     "do": [
+      {
+       "actionId": 75,
+       "name": "精準刺",
+       "en": "True Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": "Chain logic identical to DRG.b8 (see that bracket); 龍眼雷電 replaces 75."
+    },
+    {
+     "id": "DRG.b9.st.2",
+     "when": "After 龍牙龍爪 / 龍尾大迴旋",
+     "cond": [
+      "combo.last:3554|3556"
+     ],
+     "do": [
+      {
+       "actionId": 36952,
+       "name": "雲蒸龍變",
+       "en": "Drakesbane"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b9.st.3",
+     "when": "After 櫻花怒放",
+     "cond": [
+      "combo.last:88"
+     ],
+     "do": [
+      {
+       "actionId": 3556,
+       "name": "龍尾大迴旋",
+       "en": "Wheeling Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b9.st.4",
+     "when": "After 直刺",
+     "cond": [
+      "combo.last:84"
+     ],
+     "do": [
+      {
+       "actionId": 3554,
+       "name": "龍牙龍爪",
+       "en": "Fang and Claw"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b9.st.5",
+     "when": "After 開膛槍",
+     "cond": [
+      "combo.last:87"
+     ],
+     "do": [
+      {
+       "actionId": 88,
+       "name": "櫻花怒放",
+       "en": "Chaos Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b9.st.6",
+     "when": "After 貫通刺",
+     "cond": [
+      "combo.last:78"
+     ],
+     "do": [
+      {
+       "actionId": 84,
+       "name": "直刺",
+       "en": "Full Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b9.st.7",
+     "when": "Alternation",
+     "cond": [
+      "combo.step.hit2",
+      "combo.branch.last:pure|none"
+     ],
+     "do": [
+      {
+       "actionId": 87,
+       "name": "開膛槍",
+       "en": "Disembowel"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b9.st.8",
+     "when": "Alternation (pure)",
+     "cond": [
+      "combo.step.hit2",
+      "combo.branch.last:buff"
+     ],
+     "do": [
+      {
+       "actionId": 78,
+       "name": "貫通刺",
+       "en": "Vorpal Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b9.st.9",
+     "when": "Otherwise start combo",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 75,
+       "name": "精準刺",
+       "en": "True Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": {
+    "threshold": 3,
+    "thresholdArithmetic": "3+ targets; Lv82+: if 龍眼 is present the 死天槍 button is 龍眼蒼天 (Balance: small potency gain, rotation unchanged).",
+    "rules": [
+     {
+      "id": "DRG.b9.aoe.1",
+      "when": "After 音速刺",
+      "cond": [
+       "combo.last:7397",
+       "enemies.near.target(10)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 16477,
+        "name": "山境酷刑",
+        "en": "Coerthan Torment"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_DRG_LV"
+      ],
+      "note": ""
+     },
+     {
+      "id": "DRG.b9.aoe.2",
+      "when": "After 死天槍/龍眼蒼天",
+      "cond": [
+       "combo.last:86",
+       "enemies.near.target(10)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 7397,
+        "name": "音速刺",
+        "en": "Sonic Thrust"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_DRG_LV"
+      ],
+      "note": ""
+     },
+     {
+      "id": "DRG.b9.aoe.3",
+      "when": "Three or more enemies",
+      "cond": [
+       "enemies.near.target(10)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 86,
+        "name": "死天槍",
+        "en": "Doom Spike"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_DRG_LV"
+      ],
+      "note": ""
+     }
+    ]
+   },
+   "opener": null,
+   "burst": [
+    {
+     "id": "DRG.b9.burst.1",
+     "when": "墜星衝 once per 紅蓮龍血 window, weaved alone",
+     "cond": [
+      "level>=80",
+      "status.self:紅蓮龍血 present",
+      "cooldown.ready:16480"
+     ],
+     "do": [
+      {
+       "actionId": 16480,
+       "name": "墜星衝",
+       "en": "Stardiver"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC",
+      "J_DRG80"
+     ],
+     "note": "Row 16480 needs 紅蓮龍血. Balance basic: Stardiver has a very long animation lock; do not double-weave it. Game8 Lv80: Stardiver cannot overlap other oGCDs."
+    },
+    {
+     "id": "DRG.b9.burst.2",
+     "when": "死者之岸 while ready",
+     "cond": [
+      "status.self:死者之岸預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 7400,
+       "name": "死者之岸",
+       "en": "Nastrond"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": "Sequence inside the 20s window: 武神槍, 死者之岸, 墜星衝 (alone), then others."
+    },
+    {
+     "id": "DRG.b9.burst.3",
+     "when": "武神槍 on cooldown with 猛槍 + 戰鬥連禱",
+     "cond": [
+      "cooldown.ready:3555"
+     ],
+     "do": [
+      {
+       "actionId": 3555,
+       "name": "武神槍",
+       "en": "Geirskogul"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC",
+      "J_DRG80"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b9.burst.4",
+     "when": "高跳 / 幻象衝 / 龍炎衝 / 猛槍 / 戰鬥連禱 on cooldown",
+     "cond": [
+      "cooldown.ready:16478"
+     ],
+     "do": [
+      {
+       "actionId": 16478,
+       "name": "高跳",
+       "en": "High Jump"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC",
+      "J_DRG80"
+     ],
+     "note": "Game8 Lv80: High Jump and Dragonfire Dive on cooldown so they do not drift out of buff windows; Dragonfire Dive goes in the 120s window."
+    },
+    {
+     "id": "DRG.b9.burst.5",
+     "when": "Life Surge on 雲蒸龍變",
+     "cond": [
+      "cooldown.ready:83",
+      "combo.last:3554|3556"
+     ],
+     "do": [
+      {
+       "actionId": 83,
+       "name": "龍劍",
+       "en": "Life Surge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV",
+      "J_DRG80"
+     ],
+     "note": "Game8 Lv80: Life Surge on Wheeling Thrust/Full Thrust (7.0). TC order keeps Drakesbane as the strongest hit."
+    }
+   ],
+   "resource": [],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "DRG.b9.mv.1",
+     "when": "Gap close (2 charges from Lv84)",
+     "cond": [
+      "target.in_melee_range absent",
+      "charges:36951>=1"
+     ],
+     "do": [
+      {
+       "actionId": 36951,
+       "name": "龍翼滑翔",
+       "en": "Winged Glide"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": ""
+    }
+   ],
+   "defensiveUtility": []
+  },
+  {
+   "id": "DRG.b10",
+   "levelMin": 86,
+   "levelMax": 89,
+   "kitChange": "Trait 437 (Lv86): 直刺 -> 蒼天刺 (25771), 櫻花怒放 -> 櫻花繚亂 (25772), 雲蒸龍變 potency 400. Lv88 trait 438: 龍劍 gets 2 charges.",
+   "newActions": [
+    {
+     "id": 25771,
+     "name": "蒼天刺",
+     "lv": 86
+    },
+    {
+     "id": 25772,
+     "name": "櫻花繚亂",
+     "lv": 86
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "DRG.b10.st.1",
+     "when": "Start of chain",
+     "cond": [
+      "status.self:龍眼 present"
+     ],
+     "do": [
+      {
+       "actionId": 75,
+       "name": "精準刺",
+       "en": "True Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV",
+      "B_DRG_BASIC"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b10.st.2",
+     "when": "After 龍牙龍爪 / 龍尾大迴旋",
+     "cond": [
+      "combo.last:3554|3556"
+     ],
+     "do": [
+      {
+       "actionId": 36952,
+       "name": "雲蒸龍變",
+       "en": "Drakesbane"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC",
+      "G_DRG"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b10.st.3",
+     "when": "After 櫻花繚亂",
+     "cond": [
+      "combo.last:25772|88"
+     ],
+     "do": [
+      {
+       "actionId": 3556,
+       "name": "龍尾大迴旋",
+       "en": "Wheeling Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC",
+      "G_DRG"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b10.st.4",
+     "when": "After 蒼天刺",
+     "cond": [
+      "combo.last:25771|84"
+     ],
+     "do": [
+      {
+       "actionId": 3554,
+       "name": "龍牙龍爪",
+       "en": "Fang and Claw"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC",
+      "G_DRG"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b10.st.5",
+     "when": "After 開膛槍",
+     "cond": [
+      "combo.last:87"
+     ],
+     "do": [
+      {
+       "actionId": 25772,
+       "name": "櫻花繚亂",
+       "en": "Chaotic Spring"
+      },
+      {
+       "actionId": 88,
+       "name": "櫻花怒放",
+       "en": "Chaos Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC",
+      "G_DRG"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b10.st.6",
+     "when": "After 貫通刺",
+     "cond": [
+      "combo.last:78"
+     ],
+     "do": [
+      {
+       "actionId": 25771,
+       "name": "蒼天刺",
+       "en": "Heavens' Thrust"
+      },
+      {
+       "actionId": 84,
+       "name": "直刺",
+       "en": "Full Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC",
+      "G_DRG"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b10.st.7",
+     "when": "2nd hit: buffing chain next",
+     "cond": [
+      "combo.step.hit2",
+      "combo.branch.last:pure|none"
+     ],
+     "do": [
+      {
+       "actionId": 87,
+       "name": "開膛槍",
+       "en": "Disembowel"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": "Balance basic: alternate Chaotic Spring and Heavens' Thrust chains; guide's 10-GCD loop."
+    },
+    {
+     "id": "DRG.b10.st.8",
+     "when": "2nd hit: pure chain next",
+     "cond": [
+      "combo.step.hit2",
+      "combo.branch.last:buff"
+     ],
+     "do": [
+      {
+       "actionId": 78,
+       "name": "貫通刺",
+       "en": "Vorpal Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b10.st.9",
+     "when": "Otherwise start combo",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 75,
+       "name": "精準刺",
+       "en": "True Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": {
+    "threshold": 3,
+    "thresholdArithmetic": "Balance basic: three or more targets, use only the Coerthan Torment combo (Life Surge on it crits all targets).",
+    "rules": [
+     {
+      "id": "DRG.b10.aoe.1",
+      "when": "After 音速刺",
+      "cond": [
+       "combo.last:7397",
+       "enemies.near.target(10)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 16477,
+        "name": "山境酷刑",
+        "en": "Coerthan Torment"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_DRG_BASIC"
+      ],
+      "note": ""
+     },
+     {
+      "id": "DRG.b10.aoe.2",
+      "when": "After 死天槍 / 龍眼蒼天",
+      "cond": [
+       "combo.last:86",
+       "enemies.near.target(10)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 7397,
+        "name": "音速刺",
+        "en": "Sonic Thrust"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_DRG_BASIC"
+      ],
+      "note": ""
+     },
+     {
+      "id": "DRG.b10.aoe.3",
+      "when": "Three or more enemies",
+      "cond": [
+       "enemies.near.target(10)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 86,
+        "name": "死天槍",
+        "en": "Doom Spike"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_DRG_BASIC"
+      ],
+      "note": ""
+     }
+    ]
+   },
+   "opener": null,
+   "burst": [
+    {
+     "id": "DRG.b10.burst.1",
+     "when": "Life Surge: hold one charge for odd-minute windows, both for even-minute windows",
+     "cond": [
+      "level>=88",
+      "charges:83>=1",
+      "combo.last:3554|3556"
+     ],
+     "do": [
+      {
+       "actionId": 83,
+       "name": "龍劍",
+       "en": "Life Surge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": "Balance basic: hold one charge for odd-minute windows and two for even-minute windows (2 charges only from Lv88). Put each on 雲蒸龍變 or 蒼天刺 (highest potency)."
+    },
+    {
+     "id": "DRG.b10.burst.2",
+     "when": "武神槍 / 死者之岸 / 墜星衝 / 高跳 / 幻象衝 / 龍炎衝 / 猛槍 / 戰鬥連禱",
+     "cond": [
+      "cooldown.ready:3555"
+     ],
+     "do": [
+      {
+       "actionId": 3555,
+       "name": "武神槍",
+       "en": "Geirskogul"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": "oGCD set unchanged from DRG.b9."
+    },
+    {
+     "id": "DRG.b10.burst.3",
+     "when": "死者之岸",
+     "cond": [
+      "status.self:死者之岸預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 7400,
+       "name": "死者之岸",
+       "en": "Nastrond"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b10.burst.4",
+     "when": "墜星衝 (once per 紅蓮龍血 window)",
+     "cond": [
+      "status.self:紅蓮龍血 present",
+      "cooldown.ready:16480"
+     ],
+     "do": [
+      {
+       "actionId": 16480,
+       "name": "墜星衝",
+       "en": "Stardiver"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [],
+   "upkeep": [
+    {
+     "id": "DRG.b10.upkeep.1",
+     "when": "Two enemies: drop Heavens' Thrust and alternate the DoT combo between targets",
+     "cond": [
+      "enemies.near.target(5)==2"
+     ],
+     "do": [
+      {
+       "actionId": 87,
+       "name": "開膛槍",
+       "en": "Disembowel"
+      },
+      {
+       "actionId": 25772,
+       "name": "櫻花繚亂",
+       "en": "Chaotic Spring"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": "Balance basic AoE: with two targets, skip Heavens' Thrust chain and alternate Chaotic Spring between the targets to keep both DoTs. Needs target-swapping support in the planner."
+    }
+   ],
+   "movement": [],
+   "defensiveUtility": []
+  },
+  {
+   "id": "DRG.b11",
+   "levelMin": 90,
+   "levelMax": 95,
+   "kitChange": "天龍點睛 (25773, Lv90): needs 2 stacks of 天龍眼 (each 龍眼雷電 / 龍眼蒼天 adds one). 龍炎昇 (36953, Lv92): follow-up to 龍炎衝 (龍炎昇預備, 30s), 550 potency AoE. Traits: 武神槍 280 and 死者之岸 720 potency (Lv90), potency increases at Lv94.",
+   "newActions": [
+    {
+     "id": 25773,
+     "name": "天龍點睛",
+     "lv": 90
+    },
+    {
+     "id": 36953,
+     "name": "龍炎昇",
+     "lv": 92
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "DRG.b11.st.1",
+     "when": "Chain start with 龍眼 (builds 天龍眼)",
+     "cond": [
+      "status.self:龍眼 present"
+     ],
+     "do": [
+      {
+       "actionId": 75,
+       "name": "精準刺",
+       "en": "True Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC",
+      "T_DRG"
+     ],
+     "note": "Each 龍眼雷電 / 龍眼蒼天 adds one 天龍眼 (max 2); at 2 stacks 天龍點睛 is usable."
+    },
+    {
+     "id": "DRG.b11.st.2",
+     "when": "After 龍牙龍爪 / 龍尾大迴旋",
+     "cond": [
+      "combo.last:3554|3556"
+     ],
+     "do": [
+      {
+       "actionId": 36952,
+       "name": "雲蒸龍變",
+       "en": "Drakesbane"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": "Rest of the chain rules identical to DRG.b10."
+    },
+    {
+     "id": "DRG.b11.st.3",
+     "when": "After 櫻花繚亂",
+     "cond": [
+      "combo.last:25772"
+     ],
+     "do": [
+      {
+       "actionId": 3556,
+       "name": "龍尾大迴旋",
+       "en": "Wheeling Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b11.st.4",
+     "when": "After 蒼天刺",
+     "cond": [
+      "combo.last:25771"
+     ],
+     "do": [
+      {
+       "actionId": 3554,
+       "name": "龍牙龍爪",
+       "en": "Fang and Claw"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b11.st.5",
+     "when": "After 開膛槍",
+     "cond": [
+      "combo.last:87"
+     ],
+     "do": [
+      {
+       "actionId": 25772,
+       "name": "櫻花繚亂",
+       "en": "Chaotic Spring"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b11.st.6",
+     "when": "After 貫通刺",
+     "cond": [
+      "combo.last:78"
+     ],
+     "do": [
+      {
+       "actionId": 25771,
+       "name": "蒼天刺",
+       "en": "Heavens' Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b11.st.7",
+     "when": "2nd hit: buffing chain next",
+     "cond": [
+      "combo.step.hit2",
+      "combo.branch.last:pure|none"
+     ],
+     "do": [
+      {
+       "actionId": 87,
+       "name": "開膛槍",
+       "en": "Disembowel"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC",
+      "J_DRG90"
+     ],
+     "note": "Game8 Lv90: alternate the Cherry Blossom (DoT) route and the Heavens route."
+    },
+    {
+     "id": "DRG.b11.st.8",
+     "when": "2nd hit: pure chain next",
+     "cond": [
+      "combo.step.hit2",
+      "combo.branch.last:buff"
+     ],
+     "do": [
+      {
+       "actionId": 78,
+       "name": "貫通刺",
+       "en": "Vorpal Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC",
+      "J_DRG90"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b11.st.9",
+     "when": "Otherwise start combo",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 75,
+       "name": "精準刺",
+       "en": "True Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": {
+    "threshold": 3,
+    "thresholdArithmetic": "Balance basic 3+; Wyrmwind Thrust and Rise of the Dragon hit the main target at full, others at 50% (rows 25773, 36953).",
+    "rules": [
+     {
+      "id": "DRG.b11.aoe.1",
+      "when": "After 音速刺",
+      "cond": [
+       "combo.last:7397",
+       "enemies.near.target(10)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 16477,
+        "name": "山境酷刑",
+        "en": "Coerthan Torment"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_DRG_BASIC"
+      ],
+      "note": ""
+     },
+     {
+      "id": "DRG.b11.aoe.2",
+      "when": "After 死天槍 / 龍眼蒼天",
+      "cond": [
+       "combo.last:86",
+       "enemies.near.target(10)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 7397,
+        "name": "音速刺",
+        "en": "Sonic Thrust"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_DRG_BASIC"
+      ],
+      "note": ""
+     },
+     {
+      "id": "DRG.b11.aoe.3",
+      "when": "Three or more enemies",
+      "cond": [
+       "enemies.near.target(10)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 86,
+        "name": "死天槍",
+        "en": "Doom Spike"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_DRG_BASIC"
+      ],
+      "note": ""
+     }
+    ]
+   },
+   "opener": null,
+   "burst": [
+    {
+     "id": "DRG.b11.burst.1",
+     "when": "天龍點睛 whenever 天龍眼 = 2, before the next 龍眼雷電/龍眼蒼天 would overflow it",
+     "cond": [
+      "level>=90",
+      "gauge:天龍眼>=2",
+      "cooldown.ready:25773"
+     ],
+     "do": [
+      {
+       "actionId": 25773,
+       "name": "天龍點睛",
+       "en": "Wyrmwind Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC",
+      "J_DRG90"
+     ],
+     "note": "Balance basic: use it whenever possible, ideally under buffs without losing a charge; press it before the next Raiden Thrust/Draconian Fury. Game8 Lv90: can be held to the next 龍眼雷電 to fit two inside one window; aim the line through several targets."
+    },
+    {
+     "id": "DRG.b11.burst.2",
+     "when": "龍炎昇 immediately after 龍炎衝 (while 龍炎昇預備 is up)",
+     "cond": [
+      "level>=92",
+      "status.self:龍炎昇預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 36953,
+       "name": "龍炎昇",
+       "en": "Rise of the Dragon"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC",
+      "G_DRG"
+     ],
+     "note": "Balance basic: Dragonfire Dive is used on cooldown; Rise of the Dragon is its follow-up. TC row 36953 550 potency. Game8 Lv90 uses the English name 'Rise of the Dragon' for both the combo finisher and this action in different places; resolved here by sheet row."
+    },
+    {
+     "id": "DRG.b11.burst.3",
+     "when": "死者之岸 / 墜星衝 / 武神槍 / 高跳 / 幻象衝 / 龍炎衝 / 猛槍 / 戰鬥連禱 / Life Surge on cooldown (same as DRG.b10)",
+     "cond": [
+      "cooldown.ready:3555"
+     ],
+     "do": [
+      {
+       "actionId": 3555,
+       "name": "武神槍",
+       "en": "Geirskogul"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC",
+      "J_DRG90"
+     ],
+     "note": "Game8 Lv90: two Life Surges in the opener on Heavens' Thrust and the Drakesbane; Life Surge 40s recast."
+    },
+    {
+     "id": "DRG.b11.burst.4",
+     "when": "Life Surge on 雲蒸龍變 / 蒼天刺",
+     "cond": [
+      "cooldown.ready:83",
+      "combo.last:3554|3556"
+     ],
+     "do": [
+      {
+       "actionId": 83,
+       "name": "龍劍",
+       "en": "Life Surge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC",
+      "J_DRG90"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [],
+   "upkeep": [],
+   "movement": [],
+   "defensiveUtility": []
+  },
+  {
+   "id": "DRG.b12",
+   "levelMin": 96,
+   "levelMax": 99,
+   "kitChange": "Trait 582 (Lv96): 貫通刺 -> 前衝刺 (36954), 開膛槍 -> 螺旋擊 (36955; combo success grants 龍槍). Rotation unchanged. Lv98 none.",
+   "newActions": [
+    {
+     "id": 36954,
+     "name": "前衝刺",
+     "lv": 96
+    },
+    {
+     "id": 36955,
+     "name": "螺旋擊",
+     "lv": 96
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "DRG.b12.st.1",
+     "when": "Chain start",
+     "cond": [
+      "status.self:龍眼 present"
+     ],
+     "do": [
+      {
+       "actionId": 75,
+       "name": "精準刺",
+       "en": "True Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV",
+      "B_DRG_BASIC"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b12.st.2",
+     "when": "After 龍牙龍爪 / 龍尾大迴旋",
+     "cond": [
+      "combo.last:3554|3556"
+     ],
+     "do": [
+      {
+       "actionId": 36952,
+       "name": "雲蒸龍變",
+       "en": "Drakesbane"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b12.st.3",
+     "when": "After 櫻花繚亂",
+     "cond": [
+      "combo.last:25772"
+     ],
+     "do": [
+      {
+       "actionId": 3556,
+       "name": "龍尾大迴旋",
+       "en": "Wheeling Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b12.st.4",
+     "when": "After 蒼天刺",
+     "cond": [
+      "combo.last:25771"
+     ],
+     "do": [
+      {
+       "actionId": 3554,
+       "name": "龍牙龍爪",
+       "en": "Fang and Claw"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b12.st.5",
+     "when": "After 螺旋擊",
+     "cond": [
+      "combo.last:36955"
+     ],
+     "do": [
+      {
+       "actionId": 25772,
+       "name": "櫻花繚亂",
+       "en": "Chaotic Spring"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": "Balance 64-100: Lance Barrage and Spiral Blow replace Vorpal Thrust and Disembowel, rotation unchanged."
+    },
+    {
+     "id": "DRG.b12.st.6",
+     "when": "After 前衝刺",
+     "cond": [
+      "combo.last:36954"
+     ],
+     "do": [
+      {
+       "actionId": 25771,
+       "name": "蒼天刺",
+       "en": "Heavens' Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b12.st.7",
+     "when": "2nd hit: buffing chain next",
+     "cond": [
+      "combo.step.hit2",
+      "combo.branch.last:pure|none"
+     ],
+     "do": [
+      {
+       "actionId": 36955,
+       "name": "螺旋擊",
+       "en": "Spiral Blow"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV",
+      "B_DRG_BASIC"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b12.st.8",
+     "when": "2nd hit: pure chain next",
+     "cond": [
+      "combo.step.hit2",
+      "combo.branch.last:buff"
+     ],
+     "do": [
+      {
+       "actionId": 36954,
+       "name": "前衝刺",
+       "en": "Lance Barrage"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV",
+      "B_DRG_BASIC"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b12.st.9",
+     "when": "Otherwise start combo",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 75,
+       "name": "精準刺",
+       "en": "True Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": {
+    "threshold": 3,
+    "thresholdArithmetic": "Per-target potency of the AoE loop (S2 7.5 values): Draconian Fury 130 + Sonic Thrust combo 120 + Coerthan Torment combo 150 = 400 per 3 GCD = 133.3 per target-GCD. Single-target loop (S2 values): chain 1 = Raiden 320 + Lance Barrage 340 + Heavens' 460 + Fang and Claw 340 + Drakesbane 460 = 1920; chain 2 = 320 + Spiral Blow 300 + Chaotic Spring 340 + Wheeling 340 + Drakesbane 460 + DoT 45x8 = 2120; mean 404 per GCD. 3 x 133.3 = 400 vs 404: break-even at 3, AoE wins from 3 once the 龍槍 from Sonic Thrust and Life Surge on 山境酷刑 are counted. Matches Balance (3+).",
+    "rules": [
+     {
+      "id": "DRG.b12.aoe.1",
+      "when": "After 音速刺",
+      "cond": [
+       "combo.last:7397",
+       "enemies.near.target(10)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 16477,
+        "name": "山境酷刑",
+        "en": "Coerthan Torment"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_DRG_BASIC"
+      ],
+      "note": ""
+     },
+     {
+      "id": "DRG.b12.aoe.2",
+      "when": "After 死天槍 / 龍眼蒼天",
+      "cond": [
+       "combo.last:86",
+       "enemies.near.target(10)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 7397,
+        "name": "音速刺",
+        "en": "Sonic Thrust"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_DRG_BASIC"
+      ],
+      "note": ""
+     },
+     {
+      "id": "DRG.b12.aoe.3",
+      "when": "Three or more enemies",
+      "cond": [
+       "enemies.near.target(10)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 86,
+        "name": "死天槍",
+        "en": "Doom Spike"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_DRG_BASIC"
+      ],
+      "note": ""
+     }
+    ]
+   },
+   "opener": null,
+   "burst": [
+    {
+     "id": "DRG.b12.burst.1",
+     "when": "oGCD set as DRG.b11; 天龍點睛 at 2 stacks",
+     "cond": [
+      "gauge:天龍眼>=2",
+      "cooldown.ready:25773"
+     ],
+     "do": [
+      {
+       "actionId": 25773,
+       "name": "天龍點睛",
+       "en": "Wyrmwind Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b12.burst.2",
+     "when": "龍炎昇 after 龍炎衝",
+     "cond": [
+      "status.self:龍炎昇預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 36953,
+       "name": "龍炎昇",
+       "en": "Rise of the Dragon"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b12.burst.3",
+     "when": "武神槍 on cooldown with party buffs",
+     "cond": [
+      "cooldown.ready:3555"
+     ],
+     "do": [
+      {
+       "actionId": 3555,
+       "name": "武神槍",
+       "en": "Geirskogul"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b12.burst.4",
+     "when": "死者之岸",
+     "cond": [
+      "status.self:死者之岸預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 7400,
+       "name": "死者之岸",
+       "en": "Nastrond"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b12.burst.5",
+     "when": "墜星衝 once per 紅蓮龍血 window",
+     "cond": [
+      "status.self:紅蓮龍血 present",
+      "cooldown.ready:16480"
+     ],
+     "do": [
+      {
+       "actionId": 16480,
+       "name": "墜星衝",
+       "en": "Stardiver"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b12.burst.6",
+     "when": "Life Surge on 雲蒸龍變 / 蒼天刺",
+     "cond": [
+      "cooldown.ready:83",
+      "combo.last:3554|3556"
+     ],
+     "do": [
+      {
+       "actionId": 83,
+       "name": "龍劍",
+       "en": "Life Surge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [],
+   "upkeep": [],
+   "movement": [],
+   "defensiveUtility": []
+  },
+  {
+   "id": "DRG.b13",
+   "levelMin": 100,
+   "levelMax": 100,
+   "kitChange": "Trait 583 (Lv100): 墜星衝 grants 渡星衝預備 (20s, ends with 紅蓮龍血) enabling 渡星衝 (36956, 1000 potency AoE, 1.0s recast, short lock).",
+   "newActions": [
+    {
+     "id": 36956,
+     "name": "渡星衝",
+     "lv": 100
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "DRG.b13.st.1",
+     "when": "Chain start",
+     "cond": [
+      "status.self:龍眼 present"
+     ],
+     "do": [
+      {
+       "actionId": 75,
+       "name": "精準刺",
+       "en": "True Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b13.st.2",
+     "when": "After 龍牙龍爪 / 龍尾大迴旋",
+     "cond": [
+      "combo.last:3554|3556"
+     ],
+     "do": [
+      {
+       "actionId": 36952,
+       "name": "雲蒸龍變",
+       "en": "Drakesbane"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b13.st.3",
+     "when": "After 櫻花繚亂",
+     "cond": [
+      "combo.last:25772"
+     ],
+     "do": [
+      {
+       "actionId": 3556,
+       "name": "龍尾大迴旋",
+       "en": "Wheeling Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b13.st.4",
+     "when": "After 蒼天刺",
+     "cond": [
+      "combo.last:25771"
+     ],
+     "do": [
+      {
+       "actionId": 3554,
+       "name": "龍牙龍爪",
+       "en": "Fang and Claw"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b13.st.5",
+     "when": "After 螺旋擊",
+     "cond": [
+      "combo.last:36955"
+     ],
+     "do": [
+      {
+       "actionId": 25772,
+       "name": "櫻花繚亂",
+       "en": "Chaotic Spring"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b13.st.6",
+     "when": "After 前衝刺",
+     "cond": [
+      "combo.last:36954"
+     ],
+     "do": [
+      {
+       "actionId": 25771,
+       "name": "蒼天刺",
+       "en": "Heavens' Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b13.st.7",
+     "when": "2nd hit: buffing chain next",
+     "cond": [
+      "combo.step.hit2",
+      "combo.branch.last:pure|none"
+     ],
+     "do": [
+      {
+       "actionId": 36955,
+       "name": "螺旋擊",
+       "en": "Spiral Blow"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": "10-GCD loop alternating Chaotic Spring and Heavens' Thrust chains; 25s loop vs 24s DoT."
+    },
+    {
+     "id": "DRG.b13.st.8",
+     "when": "2nd hit: pure chain next",
+     "cond": [
+      "combo.step.hit2",
+      "combo.branch.last:buff"
+     ],
+     "do": [
+      {
+       "actionId": 36954,
+       "name": "前衝刺",
+       "en": "Lance Barrage"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b13.st.9",
+     "when": "Otherwise start combo",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 75,
+       "name": "精準刺",
+       "en": "True Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": {
+    "threshold": 3,
+    "thresholdArithmetic": "See DRG.b12 arithmetic (S2 values): 3 targets break even at 400 vs 404 per GCD; Balance says 3+.",
+    "rules": [
+     {
+      "id": "DRG.b13.aoe.1",
+      "when": "After 音速刺",
+      "cond": [
+       "combo.last:7397",
+       "enemies.near.target(10)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 16477,
+        "name": "山境酷刑",
+        "en": "Coerthan Torment"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_DRG_BASIC"
+      ],
+      "note": ""
+     },
+     {
+      "id": "DRG.b13.aoe.2",
+      "when": "After 死天槍 / 龍眼蒼天",
+      "cond": [
+       "combo.last:86",
+       "enemies.near.target(10)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 7397,
+        "name": "音速刺",
+        "en": "Sonic Thrust"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_DRG_BASIC"
+      ],
+      "note": ""
+     },
+     {
+      "id": "DRG.b13.aoe.3",
+      "when": "Three or more enemies",
+      "cond": [
+       "enemies.near.target(10)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 86,
+        "name": "死天槍",
+        "en": "Doom Spike"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_DRG_BASIC"
+      ],
+      "note": ""
+     }
+    ]
+   },
+   "opener": [
+    {
+     "id": "DRG.b13.open.1",
+     "when": "Pull: first chain is the DoT/buff chain; ordering of oGCDs after 櫻花繚亂",
+     "cond": [
+      "time.since.combat.start<=5s"
+     ],
+     "do": [
+      {
+       "actionId": 75,
+       "name": "精準刺",
+       "en": "True Thrust"
+      },
+      {
+       "actionId": 36955,
+       "name": "螺旋擊",
+       "en": "Spiral Blow"
+      },
+      {
+       "actionId": 25772,
+       "name": "櫻花繚亂",
+       "en": "Chaotic Spring"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_OPEN",
+      "J_DRG90"
+     ],
+     "note": "Balance openers: apply the DoT first, then Battle Litany for party alignment, other personal buffs around it, Geirskogul last so it sees all buffs. Game8 Lv90: use Lance Charge, Battle Litany and Geirskogul together, two Life Surges on Heavens' Thrust and Drakesbane. The exact 20-step sequence is an image on the Balance page and was not read; do not hard-code positions beyond this ordering."
+    },
+    {
+     "id": "DRG.b13.open.2",
+     "when": "oGCD string inside the opener: buffs then Geirskogul last",
+     "cond": [
+      "time.since.combat.start<=15s"
+     ],
+     "do": [
+      {
+       "actionId": 3557,
+       "name": "戰鬥連禱",
+       "en": "Battle Litany"
+      },
+      {
+       "actionId": 85,
+       "name": "猛槍",
+       "en": "Lance Charge"
+      },
+      {
+       "actionId": 83,
+       "name": "龍劍",
+       "en": "Life Surge"
+      },
+      {
+       "actionId": 3555,
+       "name": "武神槍",
+       "en": "Geirskogul"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_OPEN",
+      "J_DRG90"
+     ],
+     "note": "Remaining oGCDs fill remaining weaves: High Jump, Dragonfire Dive (then 龍炎昇), Mirage Dive, Nastrond, Stardiver (own weave slot), Starcross, Wyrmwind Thrust (Balance openers: highest potency first, compress into the shortest window)."
+    }
+   ],
+   "burst": [
+    {
+     "id": "DRG.b13.burst.1",
+     "when": "渡星衝 immediately after 墜星衝 inside 紅蓮龍血 (short animation, may be double-weaved)",
+     "cond": [
+      "status.self:渡星衝預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 36956,
+       "name": "渡星衝",
+       "en": "Starcross"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC",
+      "G_DRG"
+     ],
+     "note": "Balance basic: Starcross has a short lock and can be double-weaved; Stardiver cannot."
+    },
+    {
+     "id": "DRG.b13.burst.2",
+     "when": "墜星衝 once per window, alone",
+     "cond": [
+      "status.self:紅蓮龍血 present",
+      "cooldown.ready:16480"
+     ],
+     "do": [
+      {
+       "actionId": 16480,
+       "name": "墜星衝",
+       "en": "Stardiver"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b13.burst.3",
+     "when": "死者之岸 while Ready",
+     "cond": [
+      "status.self:死者之岸預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 7400,
+       "name": "死者之岸",
+       "en": "Nastrond"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b13.burst.4",
+     "when": "武神槍 on cooldown with 猛槍 + 戰鬥連禱 (even minutes: align with party buffs)",
+     "cond": [
+      "cooldown.ready:3555",
+      "burst.window"
+     ],
+     "do": [
+      {
+       "actionId": 3555,
+       "name": "武神槍",
+       "en": "Geirskogul"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b13.burst.5",
+     "when": "天龍點睛 at 2 stacks, 龍炎昇 after 龍炎衝, 高跳 -> 幻象衝, Life Surge x1 (odd) / x2 (even)",
+     "cond": [
+      "gauge:天龍眼>=2"
+     ],
+     "do": [
+      {
+       "actionId": 25773,
+       "name": "天龍點睛",
+       "en": "Wyrmwind Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DRG.b13.burst.6",
+     "when": "Life Surge on 雲蒸龍變 or 蒼天刺",
+     "cond": [
+      "charges:83>=1",
+      "combo.last:3554|3556"
+     ],
+     "do": [
+      {
+       "actionId": 83,
+       "name": "龍劍",
+       "en": "Life Surge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [],
+   "upkeep": [
+    {
+     "id": "DRG.b13.upkeep.1",
+     "when": "Two enemies: skip Heavens' Thrust chain, alternate Chaotic Spring between targets",
+     "cond": [
+      "enemies.near.target(5)==2"
+     ],
+     "do": [
+      {
+       "actionId": 25772,
+       "name": "櫻花繚亂",
+       "en": "Chaotic Spring"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": ""
+    }
+   ],
+   "movement": [
+    {
+     "id": "DRG.b13.mv.1",
+     "when": "Out of melee: 貫穿尖 (enhanced after 迴避跳躍)",
+     "cond": [
+      "target.in_melee_range absent"
+     ],
+     "do": [
+      {
+       "actionId": 90,
+       "name": "貫穿尖",
+       "en": "Piercing Talon"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": "TC trait 247: 200 potency, 350 enhanced."
+    },
+    {
+     "id": "DRG.b13.mv.2",
+     "when": "Positional misses cost <5% DPS; use 真北 only when a mechanic forces repositioning",
+     "cond": [
+      "charges:7546>=1",
+      "positional.ok:rear absent"
+     ],
+     "do": [
+      {
+       "actionId": 7546,
+       "name": "真北",
+       "en": "True North"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC"
+     ],
+     "note": ""
+    }
+   ],
+   "defensiveUtility": []
+  }
+ ],
+ "openQuestions": [
+  "Raiden Thrust (龍眼雷電) and Draconian Fury (龍眼蒼天) action rows are not in jobdata (transformed buttons); ids needed for engine binding.",
+  "Opener step list at Lv100 is an image on The Balance and could not be read; only ordering principles are recorded. A text opener (e.g. from the Balance image or another guide) is still needed for an exact opener script.",
+  "Potencies of 精準刺/貫通刺/開膛槍/跳躍 below Lv76 and of 前衝刺/螺旋擊 combo values are blank in the sheet; only conditional text. Query TraitTransient/ActionTransient or the original Excel columns if exact pre-76 arithmetic is wanted.",
+  "Whether 死者之岸預備 can stack to 3 in the TC 7.3 data (Game8 7.0 says three Nastronds per window) was not resolved from the sheet.",
+  "Lv30-39 Jump use: unclear whether Jump is worth weaving when it would cause the character to leave melee range; verify the animation in the client.",
+  "Power Surge (龍槍) duration for Disembowel at Lv18-25 comes from the Balance/Global (30s); TC tooltip text at that level is blank.",
+  "DoT tick interval (3s) is general game knowledge, not read from the sheet.",
+  "灰機 Wiki and Icy Veins were unreachable (HTTP 403); no Chinese community cross-check for the DRG ordering."
+ ]
+}

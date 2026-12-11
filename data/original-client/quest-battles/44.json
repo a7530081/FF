@@ -1,0 +1,288 @@
+{
+ "schema": "original-client-quest-battle/1",
+ "questBattleId": 44,
+ "quest": {
+  "id": 66196,
+  "name": "消失在銅鈴中的夢",
+  "level": 17,
+  "nativeId": "ManFst205_00660",
+  "groups": [
+   "msq:uldah",
+   "msq:gridania",
+   "msq:limsa",
+   "unlock:dungeon-unlock"
+  ]
+ },
+ "sheet": {
+  "timeLimit": 30,
+  "timeLimitUnit": "minutes (INFERRED; the sheet gives a bare number, 30 on most rows)",
+  "levelSync": 21,
+  "questBattleScene": 1,
+  "label": "client-sheet"
+ },
+ "territory": {
+  "territoryTypeIds": [
+   274
+  ],
+  "sheetName": "e0046",
+  "survey": {
+   "bg": "ffxiv/wil_w1/twn/w1t1/level/w1t1",
+   "served": "town",
+   "servedTerritoryId": 130
+  },
+  "label": "client-sheet (QUEST BATTLE TERRITORYTYPE param) ; survey = data/story/msq/quest-battle-survey.json (earlier build)"
+ },
+ "entry": {
+  "questSequence": 3,
+  "actor": {
+   "id": 1002285,
+   "define": "ACTOR2",
+   "name": "鐵燈團衛兵",
+   "listenerKind": "npc",
+   "listenerRow": 8,
+   "condition": [
+    0,
+    0
+   ]
+  },
+  "headScene": 9,
+  "promptScene": 10,
+  "scenes": [
+   9,
+   10
+  ],
+  "confidence": "order-dp",
+  "basis": [
+   "weak:battle-prompt-by-proximity"
+  ],
+  "label": "client-sheet (listener row) + client-lua-static (YesNoQuestBattle define) + INFERRED (alignment; the prompt follows the briefing scene of the NPC one sequence before the duty row)"
+ },
+ "dutyListenerRows": [
+  {
+   "row": 5,
+   "listener": 5010000,
+   "sequence": 3,
+   "meaning": "content-result ToDo (completes when the duty ends); listener id >= 5000000 is not an NPC"
+  },
+  {
+   "row": 11,
+   "listener": 5020000,
+   "sequence": 5,
+   "meaning": "content-result ToDo (completes when the duty ends); listener id >= 5000000 is not an NPC"
+  }
+ ],
+ "resultSequence": 3,
+ "objective": {
+  "text": "突破銅鈴銅山",
+  "label": "client-sheet (TODO text; macros unresolved)"
+ },
+ "allies": {
+  "named": [],
+  "layout": [],
+  "label": "client-sheet params (ids) + pack-reference (Level row cross-check)"
+ },
+ "enemies": {
+  "layout": [
+   {
+    "param": "INIT_POP_A",
+    "levelRow": 4094987,
+    "levelType": 9,
+    "position": [
+     39.388,
+     4.0,
+     -148.223
+    ],
+    "yaw": 0.0,
+    "radius": 6.0,
+    "territoryTypeId": 274,
+    "label": "pack-reference",
+    "bnpcBaseId": 960,
+    "nameCandidate": {
+     "bnpcNameId": 991,
+     "displayNameTC": "骯髒的保鑣",
+     "level": 11,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": "group-A"
+   },
+   {
+    "param": "INIT_POP_B",
+    "levelRow": 4094990,
+    "levelType": 9,
+    "position": [
+     37.366,
+     3.983,
+     -153.063
+    ],
+    "yaw": -0.2063,
+    "radius": 6.0,
+    "territoryTypeId": 274,
+    "label": "pack-reference",
+    "bnpcBaseId": 961,
+    "nameCandidate": {
+     "bnpcNameId": 989,
+     "displayNameTC": "無禮的保鑣",
+     "level": 10,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": "group-B"
+   },
+   {
+    "param": "INIT_POP_C",
+    "levelRow": 4094992,
+    "levelType": 9,
+    "position": [
+     43.368,
+     3.983,
+     -151.29
+    ],
+    "yaw": -0.2199,
+    "radius": 6.0,
+    "territoryTypeId": 274,
+    "label": "pack-reference",
+    "bnpcBaseId": 962,
+    "nameCandidate": {
+     "bnpcNameId": 990,
+     "displayNameTC": "粗暴的保鑣",
+     "level": 10,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": "group-C"
+   }
+  ],
+  "waveGroups": {
+   "group-A": [
+    "INIT_POP_A"
+   ],
+   "group-B": [
+    "INIT_POP_B"
+   ],
+   "group-C": [
+    "INIT_POP_C"
+   ]
+  },
+  "count": 3,
+  "nameNote": "BNpcName is NOT bound by any local source for these placements; nameCandidate is reference tier only (AGENTS.md: placement evidence is separate from BNpcBase/ModelChara)"
+ },
+ "otherLayout": [
+  {
+   "param": "LOC_POS_ACTOR0",
+   "levelRow": 4176169,
+   "levelType": 5,
+   "position": [
+    23.156,
+    7.0,
+    -86.473
+   ],
+   "yaw": -0.2198,
+   "radius": 0.5,
+   "territoryTypeId": 274,
+   "label": "pack-reference"
+  },
+  {
+   "param": "LOC_POS_ACTOR1",
+   "levelRow": 4176170,
+   "levelType": 5,
+   "position": [
+    39.795,
+    4.0,
+    -138.301
+   ],
+   "yaw": -1.8889,
+   "radius": 0.5,
+   "territoryTypeId": 274,
+   "label": "pack-reference"
+  },
+  {
+   "param": "LOC_POS_ACTOR2",
+   "levelRow": 4176171,
+   "levelType": 5,
+   "position": [
+    33.232,
+    4.1,
+    -153.276
+   ],
+   "yaw": 0.4063,
+   "radius": 0.5,
+   "territoryTypeId": 274,
+   "label": "pack-reference"
+  }
+ ],
+ "cutscenes": [
+  {
+   "param": "CUT_SCENE_01",
+   "cutsceneId": 76
+  },
+  {
+   "param": "CUT_SCENE_02",
+   "cutsceneId": 77
+  },
+  {
+   "param": "CUT_SCENE_03",
+   "cutsceneId": 78
+  }
+ ],
+ "yellKeys": [],
+ "winLose": {
+  "win": {
+   "source": "none",
+   "adapted": "all enemies of every listed wave defeated (boss wave last)",
+   "label": "改編"
+  },
+  "lose": {
+   "source": "none",
+   "adapted": "player KO (allies do not count) -> duty fails, return to the entry point, quest stays at the same sequence",
+   "label": "改編"
+  },
+  "timeLimit": {
+   "source": "client-sheet",
+   "value": 30,
+   "failureRule": "改編: timeout counts as lose"
+  }
+ },
+ "enemyActions": {
+  "candidates": [],
+  "note": "owner, schedule and probability are UNKNOWN in every local source; candidates are DEF_ACTION_* params joined to Action rows only",
+  "videoObservedCasts": null
+ },
+ "adaptedProposal": {
+  "label": "改編 (adapted; not original behaviour)",
+  "start": null,
+  "waves": [
+   {
+    "wave": 1,
+    "members": [
+     "INIT_POP_A"
+    ],
+    "trigger": "battle-start"
+   },
+   {
+    "wave": 2,
+    "members": [
+     "INIT_POP_B"
+    ],
+    "trigger": "previous-wave-defeated"
+   },
+   {
+    "wave": 3,
+    "members": [
+     "INIT_POP_C"
+    ],
+    "trigger": "previous-wave-defeated"
+   }
+  ],
+  "enemyActionRule": "use the DEF_ACTION candidates at the generic enemy cadence of the project's field rule; none of the timings is from source",
+  "sourceAdaptation": "data/story/msq/quest-battle-adaptations.json (earlier build, coordinator decision 2026-12-05)"
+ },
+ "layoutIdentityCandidates": null,
+ "tiers": {
+  "sheet": "client-sheet",
+  "layout": "pack-reference",
+  "names": "reference candidate only",
+  "script": "client-lua-static",
+  "proposal": "改編"
+ }
+}

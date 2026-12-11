@@ -1,0 +1,5427 @@
+{
+ "schemaVersion": 1,
+ "job": "AST",
+ "jobId": 33,
+ "names": {
+  "tc": "占星術師",
+  "en": "Astrologian"
+ },
+ "kind": "job",
+ "inheritsClass": null,
+ "startLevel": 30,
+ "startLevelBasis": "TC ClassJob row 33 unnamed Column42 = 30 (same column reads MCH 30, DNC 60, ARC 1); S2 states Astrologian becomes available at 30.",
+ "clientVersion": "2026.11.05.0000.0000",
+ "dataBasis": "TC Action/Trait sheets via tools/job_audit/local_excel.py; tooltip text in work/job_rotations/jobdata/AST.json; card/Earthly Star detonation tooltips from ActionTransient.",
+ "patchNotes": "Installed TC data is a 7.3-era client: single Draw pair 星極抽卡/靈極抽卡 at Lv30 with six cards, Minor Arcana at Lv70 (cards 王冠之領主/貴婦), 大宇宙 at 90, 神諭 at 92, 太陽星座 at 100, Lightspeed as a two-charge ability. The Balance guides (S2/S3) are patch 7.3 and match this. The global job guide (S4) is 7.5-era and lists extra actions (Fall Malefic family renamed, Double Cast, Epicycle, Retrograde) that do not exist in the TC sheet; they are ignored. S2 still carries Endwalker wording in places (Synastry described as Benefic-only). Card values (Balance +6%/+3%, Spear +6%/+3%, Arrow +10%, Bole -10%, Spire 400 barrier, Ewer 200 HoT, Lord 400, Lady 400) are read from the TC ActionTransient tooltips and are level-100 values; lower-level values are not distinguished in the sheet. Many GCD/heal potencies are blank in the Action tooltip because they depend on a trait (Lv85 raises 吉星 to 500, 福星 to 800, 陽星 to 400, 吉星相位/陽星相位 to 250; Lv94 raises 焚灼 tick to 70, 落陷凶星 to 270, 中重力 to 140, 大宇宙 to 270). Where a potency is blank it is marked unresolved and no numeric comparison is made. The sheet lists base actions from Lv1 to Lv26; the job starts at Lv30, so those actions are all available from the first level of the job and no class file covers them. There is no sub-30 bracket: a Lv30 start is the floor (level sync can still reduce the player below 30, but then the job's actions above the sync level are lost; that range is out of scope here).",
+ "sources": [
+  {
+   "id": "S1",
+   "name": "TC local Action/Trait sheets (Action, Trait, ActionTransient, ClassJob)",
+   "url": "local:D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd",
+   "type": "tc-local-sheet",
+   "patch": "2026.11.05.0000.0000",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "read",
+   "note": "AST rows via work/job_rotations/jobdata/AST.json; card rows 37023-37028, 7444, 7445, 8324 via ActionTransient; ClassJob row 33 (start level column = 30)"
+  },
+  {
+   "id": "S2",
+   "name": "The Balance, Astrologian Leveling Guide",
+   "url": "https://www.thebalanceffxiv.com/jobs/healers/astrologian/leveling-guide/",
+   "type": "community",
+   "patch": "7.3 (page says updated 7 Aug 2025)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200",
+   "note": "Only source with level brackets (15-29 sync, 30-49, 50-57, 58-69, 70-79, 80-89, 90-99, 100). States it does not cover MP and some text still reads Endwalker-era."
+  },
+  {
+   "id": "S3",
+   "name": "The Balance, Astrologian Basic Guide",
+   "url": "https://www.thebalanceffxiv.com/jobs/healers/astrologian/basic-guide/",
+   "type": "community",
+   "patch": "7.3 (updated 7 Aug 2025)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200",
+   "note": "Level 90-100 endgame content; used only for the 90+ brackets and for mechanics stated generally."
+  },
+  {
+   "id": "S4",
+   "name": "FFXIV official global Job Guide: Astrologian",
+   "url": "https://na.finalfantasyxiv.com/jobguide/astrologian/",
+   "type": "official-global",
+   "patch": "7.5-era (page carries a 7.5 unleveled list)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200",
+   "note": "Mechanics and unlock levels only; no rotation. Lists a second 7.5 action set (Fall Malefic, Double Cast, Epicycle, Retrograde) that is not in the installed TC data."
+  },
+  {
+   "id": "S5",
+   "name": "TC official job guide: 占星術師",
+   "url": "https://www.ffxiv.com.tw/web/intro/guide/battle/astrologian/",
+   "type": "official-tc",
+   "patch": "TC live (level-100 values)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200",
+   "note": "Confirmed finding: describes skills, cards and the arcana gauge; no rotation, priority or opener."
+  },
+  {
+   "id": "S6",
+   "name": "Aeloria Codex, astrologian leveling",
+   "url": "https://aeloria-codex.github.io/astrologian-leveling.html",
+   "type": "community",
+   "patch": "not stated (Dawntrail-era)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200",
+   "note": "LOW TRUST: gives Lucid 120s, Exaltation 180s and Lightspeed 120s cooldowns that contradict the TC sheet (60s / 60s-90s / 90s-60s). Used only for qualitative statements; never the sole basis of a numeric rule."
+  },
+  {
+   "id": "S7",
+   "name": "Gamer Escape (consolegameswiki), Astrologian Endgame Rotations",
+   "url": "https://ffxiv.consolegameswiki.com/wiki/Astrologian_Endgame_Rotations",
+   "type": "community",
+   "patch": "pre-6.0 (page says rotations removed in 6.0)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200",
+   "note": "Obsolete; not used for any rule. Recorded for the old HP escalation ladder idea only."
+  },
+  {
+   "id": "F1",
+   "name": "The Balance, Astrologian Advanced Guide",
+   "url": "https://www.thebalanceffxiv.com/jobs/healers/astrologian/advanced-guide/",
+   "type": "community",
+   "patch": "6.21 stub",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "HTTP 200 but empty ('not available yet'); no content",
+   "note": "Not used."
+  },
+  {
+   "id": "F2",
+   "name": "The Balance, Astrologian Healing Guide",
+   "url": "https://www.thebalanceffxiv.com/jobs/healers/astrologian/healing-guide/",
+   "type": "community",
+   "patch": "-",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "HTTP 404",
+   "note": "Not used."
+  },
+  {
+   "id": "F3",
+   "name": "Icy Veins Astrologian leveling / healing rotation pages",
+   "url": "https://www.icy-veins.com/ffxiv/astrologian-leveling ; https://icy-veins.com/ffxiv/astrologian-leveling ; https://icy-veins.com/ffxiv/astrologian-pve-healing-rotation-ability-priority",
+   "type": "community",
+   "patch": "7.3-7.55",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "HTTP 403 on every attempt",
+   "note": "Not fetched. A WebSearch result snippet mentioned a Lucid Dreaming threshold near 7500 MP; a snippet is not a fetched page, so it is recall at best and no rule is tagged sourced from it."
+  },
+  {
+   "id": "F4",
+   "name": "灰機 Wiki (ff14.huijiwiki.com) 占星术士 pages and api.php parse",
+   "url": "https://ff14.huijiwiki.com/wiki/%E5%8D%A0%E6%98%9F%E6%9C%AF%E5%A3%AB ; .../%E8%81%8C%E4%B8%9A%E6%8A%80%E8%83%BD ; api.php?action=parse",
+   "type": "huiji",
+   "patch": "-",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "HTTP 403 on direct pages and on api.php",
+   "note": "A WebSearch snippet only said the job starts at level 30 and Astral Draw is level 30 (row 37017); no page content was read."
+  }
+ ],
+ "conditionVocabulary": [
+  "see work/job_rotations/SCHEMA.md for the base vocabulary",
+  "ADDED target.ttk>=Ns : estimated time to kill of the target in seconds (trash vs boss)",
+  "ADDED tank.hp.pct<op>N : the main tank's HP percent",
+  "ADDED party.below.hp.pct(<N>)>=M : number of party members within heal range below N percent HP",
+  "ADDED party.member.role:<tank|melee|ranged|healer|caster> : role of a candidate card/heal target (cards and Synastry target selection)",
+  "ADDED cooldown.remaining:<actionId><=Ns : seconds left on an action's cooldown",
+  "ADDED status.member:<name> present|absent : status on a specific party member",
+  "ADDED party.member.has_dispellable_debuff : a member carries a debuff removable by 復原",
+  "ADDED card.held:<card name> : the named arcana is currently held (from the arcana gauge)",
+  "do[].target : resolved target selector for single-target actions (tank, melee_dps, ranged_dps, self, lowest_hp_member, dead_member, ground_at_tank)",
+  "do[].resolvedActionId : the transformed Action row the slot id resolves to (cards, 靈極抽卡, 地星主宰 follow-ups); validated against the allowlist in idAllowlist"
+ ],
+ "idAllowlist": {
+  "37018": "靈極抽卡 (alternate of 星極抽卡 37017)",
+  "37023": "太陽神之衡 (出卡I after 星極抽卡)",
+  "37024": "放浪神之箭 (出卡II after 星極)",
+  "37025": "建築神之塔 (出卡III after 星極)",
+  "37026": "戰爭神之槍 (出卡I after 靈極)",
+  "37027": "世界樹之幹 (出卡II after 靈極)",
+  "37028": "河流神之瓶 (出卡III after 靈極)",
+  "7444": "王冠之領主 (小奧秘卡 after 星極)",
+  "7445": "王冠之貴婦 (小奧秘卡 after 靈極)",
+  "8324": "星體爆轟 (地星 second press / detonation)"
+ },
+ "openQuestions": [
+  "Card-to-target logic: the Balance buff is +6% on melee-type jobs and +3% on others (Spear mirrored for ranged); in the remake each AI/human member needs a role tag. Default per S2: strongest melee or tank for 太陽神之衡, strongest ranged or self for 戰爭神之槍.",
+  "Whether holding cards for Divination (S3, level 100 only) should apply below 90 is unverified; below 90 the rules play the damage card on cooldown or inside a Divination window when one is imminent.",
+  "Lucid Dreaming thresholds (~80% MP) are recall: S6 low trust, and a search snippet citing ~7500 MP was not fetched. Tune against actual remake MP pools.",
+  "Heal HP thresholds other than Essential Dignity at ~30-50% on the tank (S2) are design placeholders tagged inferred; the old Stormblood ladder (S7) is pre-6.0 and not used.",
+  "The 地星主宰 detonation second press (8324) and the exact timing of the 20s Giant Star bonus; the sheet text gives potencies but not the rule for early detonation.",
+  "Sub-30 sync: AST has no class file and the sheet lists Lv1-26 base actions as part of the job; behaviour below Lv30 (level-synced content) is out of scope.",
+  "Potency of 焚灼 ticks, 落陷凶星, 中重力 and 大宇宙 below Lv94 is blank in the tooltip; AoE thresholds for Lv82-93 rely on the Lv94 numbers and S6.",
+  "Icy Veins (403) and 灰機 (403, including api.php) could not be read, so no leveling bracket was verified against a third source."
+ ],
+ "brackets": [
+  {
+   "id": "AST.b1",
+   "levelMin": 30,
+   "levelMax": 39,
+   "kitChange": "Job start. All Lv1-26 base actions are available at once: 凶星 (3596, cast 1.5, 150 potency), 燒灼 DoT (3599, 50 per tick, 30s, instant), 吉星 (3594), 福星 (3610), 陽星 (3600), 先天稟賦 (3614), 光速, 即刻詠唱, 醒夢, 復原, 生辰. New at 30: 星極抽卡 (37017) + 出卡I-III with six arcana. 吉星相位 (3595, instant HoT heal) at 34. Trait 36: 吉星 has 15% chance to make the next 福星 a crit.",
+   "newActions": [
+    {
+     "id": 37017,
+     "name": "星極抽卡",
+     "lv": 30
+    },
+    {
+     "id": 37019,
+     "name": "出卡I",
+     "lv": 30
+    },
+    {
+     "id": 3595,
+     "name": "吉星相位",
+     "lv": 34
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "AST.b1.st.1",
+     "when": "Target will live >= 15s and 燒灼 is absent or has <= 3s left",
+     "cond": [
+      "status.target:燒灼 absent",
+      "target.ttk>=15s"
+     ],
+     "do": [
+      {
+       "actionId": 3599,
+       "name": "燒灼",
+       "en": "Combust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "arithmetic": "DoT tick 50 x 10 ticks (3s ticks, 30s) = 500 potency for one GCD against 150 for 凶星 (rows 3599, 3596): break-even is 3 ticks (9s); the guide threshold of 15s is the safe margin.",
+     "note": "S2 (Lv15-29 and 30+ text): Combust on mobs that live at least 15s, before Malefic; refresh when under 3s. Tick interval 3s is recall."
+    },
+    {
+     "id": "AST.b1.st.2",
+     "when": "燒灼 has <= 3s left (refresh before expiry, do not clip a running tick more than needed)",
+     "cond": [
+      "status.target:燒灼 remaining<=3s",
+      "target.ttk>=15s"
+     ],
+     "do": [
+      {
+       "actionId": 3599,
+       "name": "燒灼",
+       "en": "Combust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "S2: refresh at under 3 seconds."
+    },
+    {
+     "id": "AST.b1.st.3",
+     "when": "Otherwise (DoT healthy, or target dying within 15s)",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 3596,
+       "name": "凶星",
+       "en": "Malefic"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Only damaging GCD besides the DoT: 凶星 150 (row 3596).",
+     "note": "Cast 1.5s; stop casting when a heal is needed (see roleDuties)."
+    }
+   ],
+   "aoe": null,
+   "opener": null,
+   "burst": [
+    {
+     "id": "AST.b1.burst.1",
+     "when": "Draw is ready (55s recast) and the previous arcana set was fully played or the party is in combat",
+     "cond": [
+      "cooldown.ready:37017"
+     ],
+     "do": [
+      {
+       "actionId": 37017,
+       "name": "星極抽卡",
+       "en": "Astral Draw"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "S2 (30-49): use Astral/Umbral Draw on cooldown as often as possible. Each Draw also restores 20% of max MP (row 37017/37018 tooltip) so it doubles as an MP tool. Draw alternates between 星極抽卡 and 靈極抽卡 (resolved 37018)."
+    },
+    {
+     "id": "AST.b1.burst.2",
+     "when": "Holding 太陽神之衡 (Balance) or 戰爭神之槍 (Spear)",
+     "cond": [
+      "card.held:太陽神之衡 or card.held:戰爭神之槍"
+     ],
+     "do": [
+      {
+       "actionId": 37019,
+       "name": "出卡I",
+       "en": "Play I"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S1"
+     ],
+     "arithmetic": "Row 37023: Balance gives melee-type jobs +6% (others +3%) for 15s; row 37026: Spear gives ranged-type +6% (others +3%) for 15s.",
+     "note": "S2: Balance on the strongest melee (or the tank when no melee); Spear on the strongest ranged (or self when no ranged). Weave between GCDs; never clip the GCD for a card."
+    }
+   ],
+   "resource": [
+    {
+     "id": "AST.b1.res.1",
+     "when": "MP at or below ~80% and 醒夢 ready",
+     "cond": [
+      "mp.pct<=80",
+      "cooldown.ready:7562"
+     ],
+     "do": [
+      {
+       "actionId": 7562,
+       "name": "醒夢",
+       "en": "Lucid Dreaming"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S6"
+     ],
+     "note": "Sheet: 醒夢 60s recast, 21s duration, MP regen (row 7562, effect 55 per tick). The ~80-85% trigger is only in the low-trust S6 and a non-fetched search snippet (7500 MP); treat the number as a tunable, not a fact."
+    },
+    {
+     "id": "AST.b1.res.2",
+     "when": "Each Draw",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 37017,
+       "name": "星極抽卡",
+       "en": "Astral Draw"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Row 37017: Draw restores 20% of max MP; at a 55s recast that is the cheapest MP source in the kit.",
+     "note": ""
+    }
+   ],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "AST.b1.mv.1",
+     "when": "Moving and 燒灼 needs refresh",
+     "cond": [
+      "moving",
+      "status.target:燒灼 remaining<=3s"
+     ],
+     "do": [
+      {
+       "actionId": 3599,
+       "name": "燒灼",
+       "en": "Combust"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "燒灼 is instant (cast 0, row 3599).",
+     "note": ""
+    },
+    {
+     "id": "AST.b1.mv.2",
+     "when": "Moving and a cast is needed",
+     "cond": [
+      "moving",
+      "charges:3606>=1"
+     ],
+     "do": [
+      {
+       "actionId": 3606,
+       "name": "光速",
+       "en": "Lightspeed"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Row 3606: Lightspeed cuts spell cast time by 2.5s for 15s with 2 charges (90s recharge before Lv68 trait), so 凶星/福星 become instant; the 2.5s GCD is unchanged.",
+     "note": "Otherwise slidecast or hold position; 即刻詠唱 (7561, Lv18, 60s) is reserved for 生辰 or an emergency heal."
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "AST.b1.util.1",
+     "when": "Esuna-able debuff on a member",
+     "cond": [
+      "party.member.has_dispellable_debuff"
+     ],
+     "do": [
+      {
+       "actionId": 7568,
+       "name": "復原",
+       "en": "Esuna"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Row 7568 (Lv10): removes one removable debuff.",
+     "note": ""
+    }
+   ],
+   "roleDuties": {
+    "healing": [
+     {
+      "id": "AST.b1.heal.1",
+      "when": "Tank below 40% HP (or a member below 30%)",
+      "cond": [
+       "tank.hp.pct<=45"
+      ],
+      "do": [
+       {
+        "actionId": 3614,
+        "name": "先天稟賦",
+        "en": "Essential Dignity"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2",
+       "S1"
+      ],
+      "arithmetic": "Row 3614: Essential Dignity 400-900 potency, higher at low HP, 40s recast, oGCD, no MP.",
+      "note": "S2 (15-29): hold Essential Dignity until the tank is roughly 30-50% HP. Threshold 45 is the midpoint of that range."
+     },
+     {
+      "id": "AST.b1.heal.2",
+      "when": "Tank needs a top-up on trash and no GCD heal is yet required",
+      "cond": [
+       "tank.hp.pct<=85",
+       "level>=34"
+      ],
+      "do": [
+       {
+        "actionId": 3595,
+        "name": "吉星相位",
+        "en": "Aspected Benefic"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "arithmetic": "Row 3595: instant HoT heal (cast 0), 4 MP-units.",
+      "note": "S2 (30-49): use HoTs before Benefic/Helios; on trash use Aspected Benefic on the tank. Below Lv34 use 吉星. Refresh the HoT only after it ends; do not stack."
+     },
+     {
+      "id": "AST.b1.heal.3",
+      "when": "A single member is below 50% HP and oGCD heals are spent",
+      "cond": [
+       "party.lowest.hp.pct<=50",
+       "level>=26"
+      ],
+      "do": [
+       {
+        "actionId": 3610,
+        "name": "福星",
+        "en": "Benefic II"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "Row 3610 福星 (Lv26) is the biggest single heal; row 3594 吉星 is the cheaper one for 50-75%.",
+      "note": "Heal target = lowest HP percent member, tank preferred on ties. Weave oGCD heals before GCD heals."
+     },
+     {
+      "id": "AST.b1.heal.4",
+      "when": "Two or more members below 60% HP",
+      "cond": [
+       "party.below.hp.pct(<60)>=2",
+       "level>=10"
+      ],
+      "do": [
+       {
+        "actionId": 3600,
+        "name": "陽星",
+        "en": "Helios"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "Row 3600 陽星 is the only group heal at Lv30-39; 陽星相位 (HoT + shield variant) arrives at 40.",
+      "note": "Prefer a pre-placed HoT over a late hard-cast."
+     }
+    ],
+    "mitigation": [
+     {
+      "id": "AST.b1.mit.1",
+      "when": "Draw gave 世界樹之幹 (Bole) or 河流神之瓶 (Ewer)",
+      "cond": [
+       "card.held:世界樹之幹 or card.held:河流神之瓶"
+      ],
+      "do": [
+       {
+        "actionId": 37020,
+        "name": "出卡II",
+        "en": "Play II"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": "S2: Bole and Ewer are the stronger tank cards; Arrow/Spire are the others. Bole = -10% damage 15s (row 37027); Ewer = 200 potency HoT 15s (row 37028); Spire = 400 potency barrier 30s (row 37025); Arrow = +10% healing received 15s (row 37024)."
+     },
+     {
+      "id": "AST.b1.mit.2",
+      "when": "incoming tank damage and Draw yields Arrow/Spire",
+      "cond": [
+       "incoming.tankbuster"
+      ],
+      "do": [
+       {
+        "actionId": 37021,
+        "name": "出卡III",
+        "en": "Play III"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "Rows 37024/37025.",
+      "note": ""
+     }
+    ],
+    "mp": [
+     {
+      "id": "AST.b1.mp.1",
+      "when": "MP at or below ~80%",
+      "cond": [
+       "mp.pct<=80"
+      ],
+      "do": [
+       {
+        "actionId": 7562,
+        "name": "醒夢",
+        "en": "Lucid Dreaming"
+       }
+      ],
+      "basis": "recall",
+      "sources": [
+       "S6"
+      ],
+      "note": "Use Lucid on cooldown once below the trigger; see resource rule. Do not hard-cast 凶星 when MP would drop under the cost of a 福星 + 陽星 (reserve ~2 heals)."
+     },
+     {
+      "id": "AST.b1.mp.2",
+      "when": "MP low and Draw ready",
+      "cond": [
+       "mp.pct<=50",
+       "cooldown.ready:37017"
+      ],
+      "do": [
+       {
+        "actionId": 37017,
+        "name": "星極抽卡",
+        "en": "Astral Draw"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "+20% max MP per Draw (row 37017).",
+      "note": ""
+     }
+    ],
+    "raise": [
+     {
+      "id": "AST.b1.raise.1",
+      "when": "A party member is dead and 即刻詠唱 is ready",
+      "cond": [
+       "party.dead>=1",
+       "cooldown.ready:7561"
+      ],
+      "do": [
+       {
+        "actionId": 7561,
+        "name": "即刻詠唱",
+        "en": "Swiftcast"
+       },
+       {
+        "actionId": 3603,
+        "name": "生辰",
+        "en": "Ascend"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S6"
+      ],
+      "arithmetic": "Row 3603: 生辰 cast 8.0s, MP cost 24 units, so Swiftcast makes it instant.",
+      "note": "Use 即刻詠唱 then 生辰 on the dead member (healer raises priority: dead tank first, then DPS). S6 also says to hard-cast 生辰 when Swiftcast is on cooldown; with 光速 the cast shortens by 2.5s (8.0 -> 5.5s)."
+     },
+     {
+      "id": "AST.b1.raise.2",
+      "when": "A party member is dead and 即刻詠唱 is on cooldown",
+      "cond": [
+       "party.dead>=1"
+      ],
+      "do": [
+       {
+        "actionId": 3603,
+        "name": "生辰",
+        "en": "Ascend"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S6"
+      ],
+      "note": "Hard-cast only when no DPS is lost mattering (between pulls or once the tank is stable)."
+     }
+    ],
+    "cleanse": [
+     {
+      "id": "AST.b1.cleanse.1",
+      "when": "A member carries a removable debuff that is hurting them",
+      "cond": [
+       "party.member.has_dispellable_debuff"
+      ],
+      "do": [
+       {
+        "actionId": 7568,
+        "name": "復原",
+        "en": "Esuna",
+        "target": "affected_member"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "Row 7568, Lv10.",
+      "note": "Use only on debuffs that matter (vulnerability stacks, DoTs); not on every cosmetic mark."
+     }
+    ]
+   }
+  },
+  {
+   "id": "AST.b2",
+   "levelMin": 40,
+   "levelMax": 49,
+   "kitChange": "陽星相位 (3601, Lv40, quest unlock) is the group HoT+shield-capable heal; trait 技能效果提高II raises damage/heal to 1.3x (Lv40); 沉穩詠唱 (Lv44); 重力 (3615, Lv45, 120 potency AoE, quest unlock); 熾灼 (3608, Lv46) replaces 燒灼 at 60 per tick; 營救 (Lv48).",
+   "newActions": [
+    {
+     "id": 3601,
+     "name": "陽星相位",
+     "lv": 40
+    },
+    {
+     "id": 3615,
+     "name": "重力",
+     "lv": 45
+    },
+    {
+     "id": 3608,
+     "name": "熾灼",
+     "lv": 46
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "AST.b2.st.1",
+     "when": "Target will live >= 15s and 熾灼 (燒灼 before Lv46) is absent or <= 3s left",
+     "cond": [
+      "status.target:熾灼 absent",
+      "target.ttk>=15s"
+     ],
+     "do": [
+      {
+       "actionId": 3608,
+       "name": "熾灼",
+       "en": "Combust II"
+      },
+      {
+       "actionId": 3599,
+       "name": "燒灼",
+       "en": "Combust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "arithmetic": "Lv46+: tick 60 x 10 = 600 vs 凶星 150 (rows 3608, 3596). Below Lv46 use 燒灼 (50 x 10 = 500).",
+     "note": "First entry in do is used when level>=46, second below. S2 30-49: same upkeep as the lower bracket."
+    },
+    {
+     "id": "AST.b2.st.2",
+     "when": "Otherwise",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 3596,
+       "name": "凶星",
+       "en": "Malefic"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Single-target filler 凶星 150.",
+     "note": ""
+    }
+   ],
+   "aoe": {
+    "threshold": 2,
+    "thresholdArithmetic": "重力 (3615) 120 potency per target vs 凶星 150 (row 3596): 2 targets = 240 > 150, 1 target = 120 < 150. DoT application (600 potency/GCD) still beats 重力 on a pack that lives >= 15s unless 5+ targets.",
+    "rules": [
+     {
+      "id": "AST.b2.aoe.1",
+      "when": "Two or more enemies within 8y of the target",
+      "cond": [
+       "level>=45",
+       "enemies.near.target(8)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 3615,
+        "name": "重力",
+        "en": "Gravity"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "See threshold arithmetic.",
+      "note": "S2 gives no explicit threshold in this range. 重力 cast 1.5, 4 MP-units."
+     }
+    ]
+   },
+   "opener": null,
+   "burst": [
+    {
+     "id": "AST.b2.burst.1",
+     "when": "Draw ready",
+     "cond": [
+      "cooldown.ready:37017"
+     ],
+     "do": [
+      {
+       "actionId": 37017,
+       "name": "星極抽卡",
+       "en": "Astral Draw"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "Same as b1: on cooldown."
+    },
+    {
+     "id": "AST.b2.burst.2",
+     "when": "Holding a damage card",
+     "cond": [
+      "card.held:太陽神之衡 or card.held:戰爭神之槍"
+     ],
+     "do": [
+      {
+       "actionId": 37019,
+       "name": "出卡I",
+       "en": "Play I"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "Balance to melee/tank, Spear to ranged/healer/self."
+    }
+   ],
+   "resource": [
+    {
+     "id": "AST.b2.res.1",
+     "when": "MP at or below ~80%",
+     "cond": [
+      "mp.pct<=80"
+     ],
+     "do": [
+      {
+       "actionId": 7562,
+       "name": "醒夢",
+       "en": "Lucid Dreaming"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S6"
+     ],
+     "note": "See b1."
+    }
+   ],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "AST.b2.mv.1",
+     "when": "Moving and the DoT is due",
+     "cond": [
+      "moving",
+      "status.target:熾灼 remaining<=3s"
+     ],
+     "do": [
+      {
+       "actionId": 3608,
+       "name": "熾灼",
+       "en": "Combust II"
+      },
+      {
+       "actionId": 3599,
+       "name": "燒灼",
+       "en": "Combust"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Instant (cast 0).",
+     "note": ""
+    },
+    {
+     "id": "AST.b2.mv.2",
+     "when": "Moving otherwise",
+     "cond": [
+      "moving",
+      "charges:3606>=1"
+     ],
+     "do": [
+      {
+       "actionId": 3606,
+       "name": "光速",
+       "en": "Lightspeed"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Row 3606.",
+     "note": "Then 凶星 becomes instant for 15s."
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "AST.b2.util.1",
+     "when": "Incoming heavy cast that must not be interrupted by knockback/pull, healer needs to finish a heal",
+     "cond": [
+      "enemy.casting.interruptible"
+     ],
+     "do": [
+      {
+       "actionId": 7559,
+       "name": "沉穩詠唱",
+       "en": "Surecast"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7559 (Lv44, 120s): use on scripted knockbacks while a GCD heal is mandatory."
+    },
+    {
+     "id": "AST.b2.util.2",
+     "when": "Party member needs to be pulled out of a bad position",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 7571,
+       "name": "營救",
+       "en": "Rescue"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7571 Lv48, 120s; use sparingly; automation default off."
+    }
+   ],
+   "roleDuties": {
+    "healing": [
+     {
+      "id": "AST.b2.heal.1",
+      "when": "Tank below ~45% HP",
+      "cond": [
+       "tank.hp.pct<=45"
+      ],
+      "do": [
+       {
+        "actionId": 3614,
+        "name": "先天稟賦",
+        "en": "Essential Dignity"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "AST.b2.heal.2",
+      "when": "Tank pull begins / trash damage steady",
+      "cond": [
+       "tank.hp.pct<=85"
+      ],
+      "do": [
+       {
+        "actionId": 3595,
+        "name": "吉星相位",
+        "en": "Aspected Benefic"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": "S2: HoTs before Benefic/Helios; Aspected Benefic on the tank for trash."
+     },
+     {
+      "id": "AST.b2.heal.3",
+      "when": "Two or more members below 70% and no Aspected Helios HoT active",
+      "cond": [
+       "party.below.hp.pct(<70)>=2",
+       "status.member:陽星相位 absent"
+      ],
+      "do": [
+       {
+        "actionId": 3601,
+        "name": "陽星相位",
+        "en": "Aspected Helios"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2",
+       "S1"
+      ],
+      "arithmetic": "Row 3601: cast 1.5 group heal; \"Always keep the HoT up on groups\" is the classic rule.",
+      "note": "S2 (30-49): use HoTs before Benefic/Helios. Lv40+ uses 陽星相位 instead of 陽星."
+     },
+     {
+      "id": "AST.b2.heal.4",
+      "when": "Single member below 50% after oGCD heals",
+      "cond": [
+       "party.lowest.hp.pct<=50"
+      ],
+      "do": [
+       {
+        "actionId": 3610,
+        "name": "福星",
+        "en": "Benefic II"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "Rows 3610/3594.",
+      "note": ""
+     }
+    ],
+    "mitigation": [
+     {
+      "id": "AST.b2.mit.1",
+      "when": "Holding Bole/Ewer",
+      "cond": [
+       "card.held:世界樹之幹 or card.held:河流神之瓶"
+      ],
+      "do": [
+       {
+        "actionId": 37020,
+        "name": "出卡II",
+        "en": "Play II"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": "Tank cards preferred; Bole -10% damage taken 15s, Ewer 200 HoT 15s."
+     }
+    ],
+    "mp": [
+     {
+      "id": "AST.b2.mp.1",
+      "when": "MP at or below ~80%",
+      "cond": [
+       "mp.pct<=80"
+      ],
+      "do": [
+       {
+        "actionId": 7562,
+        "name": "醒夢",
+        "en": "Lucid Dreaming"
+       }
+      ],
+      "basis": "recall",
+      "sources": [
+       "S6"
+      ],
+      "note": ""
+     },
+     {
+      "id": "AST.b2.mp.2",
+      "when": "Draw ready and MP <= 70%",
+      "cond": [
+       "mp.pct<=70",
+       "cooldown.ready:37017"
+      ],
+      "do": [
+       {
+        "actionId": 37017,
+        "name": "星極抽卡",
+        "en": "Astral Draw"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "+20% max MP (row 37017).",
+      "note": ""
+     }
+    ],
+    "raise": [
+     {
+      "id": "AST.b2.raise.1",
+      "when": "Dead member and 即刻詠唱 ready",
+      "cond": [
+       "party.dead>=1",
+       "cooldown.ready:7561"
+      ],
+      "do": [
+       {
+        "actionId": 7561,
+        "name": "即刻詠唱",
+        "en": "Swiftcast"
+       },
+       {
+        "actionId": 3603,
+        "name": "生辰",
+        "en": "Ascend"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S6"
+      ],
+      "note": "Same as b1; hard-cast 生辰 if Swiftcast is down."
+     }
+    ],
+    "cleanse": [
+     {
+      "id": "AST.b2.cleanse.1",
+      "when": "Removable debuff on member",
+      "cond": [
+       "party.member.has_dispellable_debuff"
+      ],
+      "do": [
+       {
+        "actionId": 7568,
+        "name": "復原",
+        "en": "Esuna"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "Row 7568.",
+      "note": ""
+     }
+    ]
+   }
+  },
+  {
+   "id": "AST.b3",
+   "levelMin": 50,
+   "levelMax": 57,
+   "kitChange": "占卜 (16552, Lv50, 120s, +6% damage 20s to self and nearby party), 星位合圖 (3612, Lv50, 120s, 20s: the partner receives 40% of your single-target heals).",
+   "newActions": [
+    {
+     "id": 16552,
+     "name": "占卜",
+     "lv": 50
+    },
+    {
+     "id": 3612,
+     "name": "星位合圖",
+     "lv": 50
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "AST.b3.st.1",
+     "when": "Target will live >= 15s and 熾灼 absent or <= 3s",
+     "cond": [
+      "status.target:熾灼 absent",
+      "target.ttk>=15s"
+     ],
+     "do": [
+      {
+       "actionId": 3608,
+       "name": "熾灼",
+       "en": "Combust II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "arithmetic": "Tick 60 x 10 = 600 vs 凶星 150 / 災星 160 (Lv54).",
+     "note": "S2 (50-57): DoT/GCD damage unchanged from 30-49."
+    },
+    {
+     "id": "AST.b3.st.2",
+     "when": "Lv54+ filler",
+     "cond": [
+      "level>=54"
+     ],
+     "do": [
+      {
+       "actionId": 3598,
+       "name": "災星",
+       "en": "Malefic II"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Row 3598 災星 160 vs 150.",
+     "note": "Trait 凶星精通 (Lv54) turns 凶星 into 災星."
+    },
+    {
+     "id": "AST.b3.st.3",
+     "when": "Lv50-53 filler",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 3596,
+       "name": "凶星",
+       "en": "Malefic"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Row 3596 150.",
+     "note": ""
+    }
+   ],
+   "aoe": {
+    "threshold": 2,
+    "thresholdArithmetic": "重力 120 x 2 = 240 vs 災星 160 / 凶星 150.",
+    "rules": [
+     {
+      "id": "AST.b3.aoe.1",
+      "when": "Two or more enemies near target",
+      "cond": [
+       "enemies.near.target(8)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 3615,
+        "name": "重力",
+        "en": "Gravity"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "See threshold arithmetic.",
+      "note": ""
+     }
+    ]
+   },
+   "opener": [
+    {
+     "id": "AST.b3.open.1",
+     "when": "Boss pull: DoT first, then 占卜 on the next weave, then Draw",
+     "cond": [
+      "time.since.combat.start<=10s",
+      "target.boss"
+     ],
+     "do": [
+      {
+       "actionId": 3608,
+       "name": "熾灼",
+       "en": "Combust II"
+      },
+      {
+       "actionId": 16552,
+       "name": "占卜",
+       "en": "Divination"
+      },
+      {
+       "actionId": 37017,
+       "name": "星極抽卡",
+       "en": "Astral Draw"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "占卜 +6% for 20s covers about 8 GCDs; every GCD after the DoT benefits.",
+     "note": "Level 100 opener detail in S3 is not applied to this bracket."
+    }
+   ],
+   "burst": [
+    {
+     "id": "AST.b3.burst.1",
+     "when": "Divination ready and the target will live >= 20s (use on trash packs too)",
+     "cond": [
+      "cooldown.ready:16552",
+      "target.ttk>=20s"
+     ],
+     "do": [
+      {
+       "actionId": 16552,
+       "name": "占卜",
+       "en": "Divination"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "S2 (50-57): use on cooldown unless the enemies are about to die, trash included."
+    },
+    {
+     "id": "AST.b3.burst.2",
+     "when": "Holding Balance/Spear and Divination is ready or active",
+     "cond": [
+      "card.held:太陽神之衡 or card.held:戰爭神之槍",
+      "cooldown.ready:16552"
+     ],
+     "do": [
+      {
+       "actionId": 37019,
+       "name": "出卡I",
+       "en": "Play I"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Card lasts 15s, Divination 20s; playing the damage card inside the Divination window stacks multiplicatively.",
+     "note": "If Divination is not due within 20s, play the card immediately; do not sit on cards (Draw is 55s)."
+    },
+    {
+     "id": "AST.b3.burst.3",
+     "when": "Draw ready",
+     "cond": [
+      "cooldown.ready:37017"
+     ],
+     "do": [
+      {
+       "actionId": 37017,
+       "name": "星極抽卡",
+       "en": "Astral Draw"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [
+    {
+     "id": "AST.b3.res.1",
+     "when": "MP at or below ~80%",
+     "cond": [
+      "mp.pct<=80"
+     ],
+     "do": [
+      {
+       "actionId": 7562,
+       "name": "醒夢",
+       "en": "Lucid Dreaming"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S6"
+     ],
+     "note": ""
+    }
+   ],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "AST.b3.mv.1",
+     "when": "Moving and DoT due",
+     "cond": [
+      "moving",
+      "status.target:熾灼 remaining<=3s"
+     ],
+     "do": [
+      {
+       "actionId": 3608,
+       "name": "熾灼",
+       "en": "Combust II"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": ""
+    },
+    {
+     "id": "AST.b3.mv.2",
+     "when": "Moving otherwise",
+     "cond": [
+      "moving",
+      "charges:3606>=1"
+     ],
+     "do": [
+      {
+       "actionId": 3606,
+       "name": "光速",
+       "en": "Lightspeed"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Row 3606.",
+     "note": ""
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "AST.b3.util.1",
+     "when": "Dungeon pull with a fresh tank target",
+     "cond": [
+      "tank.has_enmity",
+      "level>=50"
+     ],
+     "do": [
+      {
+       "actionId": 3612,
+       "name": "星位合圖",
+       "en": "Synastry"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "S2 (50-57): Synastry on the tank adds 40% of your single-target heals to him (Benefic and the first Aspected Benefic hit, not the HoT). Row 3612: 120s recast, 20s."
+    }
+   ],
+   "roleDuties": {
+    "healing": [
+     {
+      "id": "AST.b3.heal.1",
+      "when": "Tank below ~45%",
+      "cond": [
+       "tank.hp.pct<=45"
+      ],
+      "do": [
+       {
+        "actionId": 3614,
+        "name": "先天稟賦",
+        "en": "Essential Dignity"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "AST.b3.heal.2",
+      "when": "Tank pull ongoing and Synastry active",
+      "cond": [
+       "tank.hp.pct<=85",
+       "status.member:星位合圖 present"
+      ],
+      "do": [
+       {
+        "actionId": 3595,
+        "name": "吉星相位",
+        "en": "Aspected Benefic"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": "Synastry doubles the effective value of single-target GCD heals on the tank."
+     },
+     {
+      "id": "AST.b3.heal.3",
+      "when": "Two or more members below 70%",
+      "cond": [
+       "party.below.hp.pct(<70)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 3601,
+        "name": "陽星相位",
+        "en": "Aspected Helios"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "AST.b3.heal.4",
+      "when": "Single member below 50% after oGCDs",
+      "cond": [
+       "party.lowest.hp.pct<=50"
+      ],
+      "do": [
+       {
+        "actionId": 3610,
+        "name": "福星",
+        "en": "Benefic II"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "Rows 3610/3594.",
+      "note": ""
+     }
+    ],
+    "mitigation": [
+     {
+      "id": "AST.b3.mit.1",
+      "when": "Bole/Ewer/Spire/Arrow held",
+      "cond": [
+       "card.held:世界樹之幹 or card.held:河流神之瓶"
+      ],
+      "do": [
+       {
+        "actionId": 37020,
+        "name": "出卡II",
+        "en": "Play II"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     }
+    ],
+    "mp": [
+     {
+      "id": "AST.b3.mp.1",
+      "when": "MP at or below ~80%",
+      "cond": [
+       "mp.pct<=80"
+      ],
+      "do": [
+       {
+        "actionId": 7562,
+        "name": "醒夢",
+        "en": "Lucid Dreaming"
+       }
+      ],
+      "basis": "recall",
+      "sources": [
+       "S6"
+      ],
+      "note": ""
+     },
+     {
+      "id": "AST.b3.mp.2",
+      "when": "Draw ready and MP<=70%",
+      "cond": [
+       "mp.pct<=70"
+      ],
+      "do": [
+       {
+        "actionId": 37017,
+        "name": "星極抽卡",
+        "en": "Astral Draw"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "+20% max MP.",
+      "note": ""
+     }
+    ],
+    "raise": [
+     {
+      "id": "AST.b3.raise.1",
+      "when": "Dead member",
+      "cond": [
+       "party.dead>=1"
+      ],
+      "do": [
+       {
+        "actionId": 7561,
+        "name": "即刻詠唱",
+        "en": "Swiftcast"
+       },
+       {
+        "actionId": 3603,
+        "name": "生辰",
+        "en": "Ascend"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S6"
+      ],
+      "note": ""
+     }
+    ],
+    "cleanse": [
+     {
+      "id": "AST.b3.cleanse.1",
+      "when": "Removable debuff",
+      "cond": [
+       "party.member.has_dispellable_debuff"
+      ],
+      "do": [
+       {
+        "actionId": 7568,
+        "name": "復原",
+        "en": "Esuna"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "Row 7568.",
+      "note": ""
+     }
+    ]
+   }
+  },
+  {
+   "id": "AST.b4",
+   "levelMin": 58,
+   "levelMax": 63,
+   "kitChange": "命運之輪 (3613, Lv58, 60s, 10% mitigation 5s + HoT 15s in a ring), 天星衝日 (16553, Lv60, 60s, 200 potency group heal + HoT), 地星 (7439, Lv62, 60s, 205 damage/540 heal after 10s, 310/720 after 20s). Trait: none new for damage.",
+   "newActions": [
+    {
+     "id": 3613,
+     "name": "命運之輪",
+     "lv": 58
+    },
+    {
+     "id": 16553,
+     "name": "天星衝日",
+     "lv": 60
+    },
+    {
+     "id": 7439,
+     "name": "地星",
+     "lv": 62
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "AST.b4.st.1",
+     "when": "Target lives >= 15s and 熾灼 absent or <= 3s",
+     "cond": [
+      "status.target:熾灼 absent",
+      "target.ttk>=15s"
+     ],
+     "do": [
+      {
+       "actionId": 3608,
+       "name": "熾灼",
+       "en": "Combust II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "AST.b4.st.2",
+     "when": "Filler",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 3598,
+       "name": "災星",
+       "en": "Malefic II"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "災星 160 (row 3598).",
+     "note": ""
+    }
+   ],
+   "aoe": {
+    "threshold": 2,
+    "thresholdArithmetic": "重力 120 x 2 = 240 vs 災星 160.",
+    "rules": [
+     {
+      "id": "AST.b4.aoe.1",
+      "when": "Two or more enemies near target",
+      "cond": [
+       "enemies.near.target(8)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 3615,
+        "name": "重力",
+        "en": "Gravity"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "See threshold.",
+      "note": ""
+     },
+     {
+      "id": "AST.b4.aoe.2",
+      "when": "Pack of 3+ and Earthly Star ready (Lv62+)",
+      "cond": [
+       "level>=62",
+       "enemies.near.target(8)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 7439,
+        "name": "地星",
+        "en": "Earthly Star"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "arithmetic": "Row 7439: 205 AoE damage at the first press plus 540 heal, then 310/720 after 20s.",
+      "note": "S2 (58-69): use Earthly Star often for damage, do not hold it just for the heal. Place on the tank/pack center (ground_at_tank)."
+     }
+    ]
+   },
+   "opener": [
+    {
+     "id": "AST.b4.open.1",
+     "when": "Boss pull",
+     "cond": [
+      "time.since.combat.start<=10s",
+      "level>=62"
+     ],
+     "do": [
+      {
+       "actionId": 7439,
+       "name": "地星",
+       "en": "Earthly Star"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Pre-place the Star so the 310 detonation (20s) lands inside Divination.",
+     "note": "Place before pull; first press is the placing, second press (or timeout) detonates."
+    }
+   ],
+   "burst": [
+    {
+     "id": "AST.b4.burst.1",
+     "when": "Divination ready",
+     "cond": [
+      "cooldown.ready:16552",
+      "target.ttk>=20s"
+     ],
+     "do": [
+      {
+       "actionId": 16552,
+       "name": "占卜",
+       "en": "Divination"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "AST.b4.burst.2",
+     "when": "Holding a damage card",
+     "cond": [
+      "card.held:太陽神之衡 or card.held:戰爭神之槍"
+     ],
+     "do": [
+      {
+       "actionId": 37019,
+       "name": "出卡I",
+       "en": "Play I"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Cards 15s vs Divination 20s: overlap multiplicatively.",
+     "note": ""
+    },
+    {
+     "id": "AST.b4.burst.3",
+     "when": "Draw ready",
+     "cond": [
+      "cooldown.ready:37017"
+     ],
+     "do": [
+      {
+       "actionId": 37017,
+       "name": "星極抽卡",
+       "en": "Astral Draw"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [
+    {
+     "id": "AST.b4.res.1",
+     "when": "Detonation window of the Star ending soon",
+     "cond": [
+      "status.self:地星主宰 remaining<=2s"
+     ],
+     "do": [
+      {
+       "actionId": 7439,
+       "name": "地星",
+       "en": "Earthly Star"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Use the second press (8324 星體爆轟) to detonate on time; the Star auto-detonates at 20s total.",
+     "note": ""
+    }
+   ],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "AST.b4.mv.1",
+     "when": "Moving and DoT due",
+     "cond": [
+      "moving",
+      "status.target:熾灼 remaining<=3s"
+     ],
+     "do": [
+      {
+       "actionId": 3608,
+       "name": "熾灼",
+       "en": "Combust II"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": ""
+    },
+    {
+     "id": "AST.b4.mv.2",
+     "when": "Moving otherwise",
+     "cond": [
+      "moving",
+      "charges:3606>=1"
+     ],
+     "do": [
+      {
+       "actionId": 3606,
+       "name": "光速",
+       "en": "Lightspeed"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": ""
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "AST.b4.util.1",
+     "when": "Raidwide imminent",
+     "cond": [
+      "incoming.raidwide"
+     ],
+     "do": [
+      {
+       "actionId": 3613,
+       "name": "命運之輪",
+       "en": "Collective Unconscious"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "arithmetic": "Row 3613: 10% mitigation for 5s from entering the ring + 100-potency HoT for 15s; ring lasts 18s and breaks if you act or move.",
+     "note": "S2 (58-69): good for raidwides and tank upkeep; tap it briefly. Cannot cast while using it (breaks on any action)."
+    }
+   ],
+   "roleDuties": {
+    "healing": [
+     {
+      "id": "AST.b4.heal.1",
+      "when": "Tank below ~45%",
+      "cond": [
+       "tank.hp.pct<=45"
+      ],
+      "do": [
+       {
+        "actionId": 3614,
+        "name": "先天稟賦",
+        "en": "Essential Dignity"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "AST.b4.heal.2",
+      "when": "Group damage: 2+ members below 70% and 天星衝日 ready",
+      "cond": [
+       "party.below.hp.pct(<70)>=2",
+       "cooldown.ready:16553",
+       "level>=60"
+      ],
+      "do": [
+       {
+        "actionId": 16553,
+        "name": "天星衝日",
+        "en": "Celestial Opposition"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "arithmetic": "Row 16553: 200 potency + 100 HoT for 15s (60s recast).",
+      "note": "S2: Celestial Opposition for group damage, higher potency than CU."
+     },
+     {
+      "id": "AST.b4.heal.3",
+      "when": "Raidwide imminent and Collective Unconscious ready",
+      "cond": [
+       "incoming.raidwide",
+       "cooldown.ready:3613"
+      ],
+      "do": [
+       {
+        "actionId": 3613,
+        "name": "命運之輪",
+        "en": "Collective Unconscious"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "AST.b4.heal.4",
+      "when": "Tank pull steady",
+      "cond": [
+       "tank.hp.pct<=85"
+      ],
+      "do": [
+       {
+        "actionId": 3595,
+        "name": "吉星相位",
+        "en": "Aspected Benefic"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": "HoT on the tank; with Synastry up."
+     },
+     {
+      "id": "AST.b4.heal.5",
+      "when": "Single member below 50%",
+      "cond": [
+       "party.lowest.hp.pct<=50"
+      ],
+      "do": [
+       {
+        "actionId": 3610,
+        "name": "福星",
+        "en": "Benefic II"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "note": ""
+     },
+     {
+      "id": "AST.b4.heal.6",
+      "when": "2+ members below 60% after oGCDs",
+      "cond": [
+       "party.below.hp.pct(<60)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 3601,
+        "name": "陽星相位",
+        "en": "Aspected Helios"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     }
+    ],
+    "mitigation": [
+     {
+      "id": "AST.b4.mit.1",
+      "when": "Incoming tank buster",
+      "cond": [
+       "incoming.tankbuster"
+      ],
+      "do": [
+       {
+        "actionId": 3613,
+        "name": "命運之輪",
+        "en": "Collective Unconscious"
+       },
+       {
+        "actionId": 37020,
+        "name": "出卡II",
+        "en": "Play II"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "Rows 3613 (10% for 5s) and 37027 (Bole -10% 15s) stack with the tank own cooldown.",
+      "note": "Prefer the card (single target) for a tank buster; Collective Unconscious for raidwides."
+     }
+    ],
+    "mp": [
+     {
+      "id": "AST.b4.mp.1",
+      "when": "MP at or below ~80%",
+      "cond": [
+       "mp.pct<=80"
+      ],
+      "do": [
+       {
+        "actionId": 7562,
+        "name": "醒夢",
+        "en": "Lucid Dreaming"
+       }
+      ],
+      "basis": "recall",
+      "sources": [
+       "S6"
+      ],
+      "note": ""
+     },
+     {
+      "id": "AST.b4.mp.2",
+      "when": "Draw ready, MP <= 70%",
+      "cond": [
+       "mp.pct<=70"
+      ],
+      "do": [
+       {
+        "actionId": 37017,
+        "name": "星極抽卡",
+        "en": "Astral Draw"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "+20% max MP.",
+      "note": ""
+     }
+    ],
+    "raise": [
+     {
+      "id": "AST.b4.raise.1",
+      "when": "Dead member",
+      "cond": [
+       "party.dead>=1"
+      ],
+      "do": [
+       {
+        "actionId": 7561,
+        "name": "即刻詠唱",
+        "en": "Swiftcast"
+       },
+       {
+        "actionId": 3603,
+        "name": "生辰",
+        "en": "Ascend"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S6"
+      ],
+      "note": ""
+     }
+    ],
+    "cleanse": [
+     {
+      "id": "AST.b4.cleanse.1",
+      "when": "Removable debuff",
+      "cond": [
+       "party.member.has_dispellable_debuff"
+      ],
+      "do": [
+       {
+        "actionId": 7568,
+        "name": "復原",
+        "en": "Esuna"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "Row 7568.",
+      "note": ""
+     }
+    ]
+   }
+  },
+  {
+   "id": "AST.b5",
+   "levelMin": 64,
+   "levelMax": 71,
+   "kitChange": "禍星 (7442, Lv64, 190 potency) replaces 災星. 光速 recharge shortens from 90s to 60s at Lv68. 小奧秘卡 (37022, Lv70) with trait 小奧秘卡精通: every Draw also grants 王冠之領主 (400 AoE damage, 7444) or 王冠之貴婦 (400 group heal, 7445).",
+   "newActions": [
+    {
+     "id": 7442,
+     "name": "禍星",
+     "lv": 64
+    },
+    {
+     "id": 37022,
+     "name": "小奧秘卡",
+     "lv": 70
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "AST.b5.st.1",
+     "when": "Target lives >= 15s and 熾灼 absent or <= 3s",
+     "cond": [
+      "status.target:熾灼 absent",
+      "target.ttk>=15s"
+     ],
+     "do": [
+      {
+       "actionId": 3608,
+       "name": "熾灼",
+       "en": "Combust II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "AST.b5.st.2",
+     "when": "Filler",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 7442,
+       "name": "禍星",
+       "en": "Malefic III"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "禍星 190 (row 7442) vs 災星 160.",
+     "note": ""
+    }
+   ],
+   "aoe": {
+    "threshold": 2,
+    "thresholdArithmetic": "重力 120 x 2 = 240 vs 禍星 190 (+26%); x3 = 360 (+89%).",
+    "rules": [
+     {
+      "id": "AST.b5.aoe.1",
+      "when": "Two or more enemies near target",
+      "cond": [
+       "enemies.near.target(8)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 3615,
+        "name": "重力",
+        "en": "Gravity"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "See threshold.",
+      "note": "S2 does not give a number; at 2 targets the gain is real but small, so 3 is the practical comfort level."
+     },
+     {
+      "id": "AST.b5.aoe.2",
+      "when": "Lord of Crowns held (Lv70+) and 2+ enemies",
+      "cond": [
+       "level>=70",
+       "enemies.near.target(8)>=2",
+       "card.held:王冠之領主"
+      ],
+      "do": [
+       {
+        "actionId": 37022,
+        "name": "小奧秘卡",
+        "en": "Minor Arcana"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2",
+       "S1"
+      ],
+      "arithmetic": "Row 7444: 400 potency AoE around self, no MP.",
+      "note": "S2 (70-79): Minor Arcana upgrades your Draws; use the Crowns as AoE damage/heal buttons. Resolved id 7444 (領主) / 7445 (貴婦)."
+     }
+    ]
+   },
+   "opener": [
+    {
+     "id": "AST.b5.open.1",
+     "when": "Boss pull",
+     "cond": [
+      "time.since.combat.start<=10s"
+     ],
+     "do": [
+      {
+       "actionId": 7439,
+       "name": "地星",
+       "en": "Earthly Star"
+      },
+      {
+       "actionId": 3608,
+       "name": "熾灼",
+       "en": "Combust II"
+      },
+      {
+       "actionId": 16552,
+       "name": "占卜",
+       "en": "Divination"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Place Star before pull; DoT then 占卜 on the next weave.",
+     "note": ""
+    }
+   ],
+   "burst": [
+    {
+     "id": "AST.b5.burst.1",
+     "when": "Divination ready",
+     "cond": [
+      "cooldown.ready:16552",
+      "target.ttk>=20s"
+     ],
+     "do": [
+      {
+       "actionId": 16552,
+       "name": "占卜",
+       "en": "Divination"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "AST.b5.burst.2",
+     "when": "Holding Balance/Spear/Lord of Crowns and Divination ready or active",
+     "cond": [
+      "card.held:太陽神之衡 or card.held:戰爭神之槍"
+     ],
+     "do": [
+      {
+       "actionId": 37019,
+       "name": "出卡I",
+       "en": "Play I"
+      },
+      {
+       "actionId": 37022,
+       "name": "小奧秘卡",
+       "en": "Minor Arcana"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Lord is 400 flat AoE, no buff overlap; spend it with the 占卜 window only if it would not overcap the next Draw.",
+     "note": ""
+    },
+    {
+     "id": "AST.b5.burst.3",
+     "when": "Draw ready",
+     "cond": [
+      "cooldown.ready:37017"
+     ],
+     "do": [
+      {
+       "actionId": 37017,
+       "name": "星極抽卡",
+       "en": "Astral Draw"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [
+    {
+     "id": "AST.b5.res.1",
+     "when": "MP low",
+     "cond": [
+      "mp.pct<=70",
+      "cooldown.ready:37017"
+     ],
+     "do": [
+      {
+       "actionId": 37017,
+       "name": "星極抽卡",
+       "en": "Astral Draw"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "+20% max MP.",
+     "note": ""
+    },
+    {
+     "id": "AST.b5.res.2",
+     "when": "MP at or below ~80%",
+     "cond": [
+      "mp.pct<=80"
+     ],
+     "do": [
+      {
+       "actionId": 7562,
+       "name": "醒夢",
+       "en": "Lucid Dreaming"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S6"
+     ],
+     "note": ""
+    }
+   ],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "AST.b5.mv.1",
+     "when": "Moving and DoT due",
+     "cond": [
+      "moving",
+      "status.target:熾灼 remaining<=3s"
+     ],
+     "do": [
+      {
+       "actionId": 3608,
+       "name": "熾灼",
+       "en": "Combust II"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": ""
+    },
+    {
+     "id": "AST.b5.mv.2",
+     "when": "Moving otherwise",
+     "cond": [
+      "moving",
+      "charges:3606>=1"
+     ],
+     "do": [
+      {
+       "actionId": 3606,
+       "name": "光速",
+       "en": "Lightspeed"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "60s recharge from Lv68 (trait row 189).",
+     "note": ""
+    },
+    {
+     "id": "AST.b5.mv.3",
+     "when": "Moving, Lord of Crowns held, enemies nearby",
+     "cond": [
+      "moving",
+      "card.held:王冠之領主"
+     ],
+     "do": [
+      {
+       "actionId": 37022,
+       "name": "小奧秘卡",
+       "en": "Minor Arcana"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Row 7444 is an instant oGCD.",
+     "note": ""
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "AST.b5.util.1",
+     "when": "Raidwide imminent",
+     "cond": [
+      "incoming.raidwide"
+     ],
+     "do": [
+      {
+       "actionId": 3613,
+       "name": "命運之輪",
+       "en": "Collective Unconscious"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "roleDuties": {
+    "healing": [
+     {
+      "id": "AST.b5.heal.1",
+      "when": "Tank below ~45%",
+      "cond": [
+       "tank.hp.pct<=45"
+      ],
+      "do": [
+       {
+        "actionId": 3614,
+        "name": "先天稟賦",
+        "en": "Essential Dignity"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "AST.b5.heal.2",
+      "when": "2+ members below 70%, Lady of Crowns held",
+      "cond": [
+       "party.below.hp.pct(<70)>=2",
+       "card.held:王冠之貴婦"
+      ],
+      "do": [
+       {
+        "actionId": 37022,
+        "name": "小奧秘卡",
+        "en": "Minor Arcana"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "arithmetic": "Row 7445: instant 400 potency group heal.",
+      "note": ""
+     },
+     {
+      "id": "AST.b5.heal.3",
+      "when": "2+ members below 70%, 天星衝日 ready",
+      "cond": [
+       "party.below.hp.pct(<70)>=2",
+       "cooldown.ready:16553"
+      ],
+      "do": [
+       {
+        "actionId": 16553,
+        "name": "天星衝日",
+        "en": "Celestial Opposition"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "AST.b5.heal.4",
+      "when": "Raidwide and Collective Unconscious ready",
+      "cond": [
+       "incoming.raidwide"
+      ],
+      "do": [
+       {
+        "actionId": 3613,
+        "name": "命運之輪",
+        "en": "Collective Unconscious"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "AST.b5.heal.5",
+      "when": "Tank pull steady",
+      "cond": [
+       "tank.hp.pct<=85"
+      ],
+      "do": [
+       {
+        "actionId": 3595,
+        "name": "吉星相位",
+        "en": "Aspected Benefic"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "AST.b5.heal.6",
+      "when": "Single member below 50%",
+      "cond": [
+       "party.lowest.hp.pct<=50"
+      ],
+      "do": [
+       {
+        "actionId": 3610,
+        "name": "福星",
+        "en": "Benefic II"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "note": ""
+     },
+     {
+      "id": "AST.b5.heal.7",
+      "when": "2+ members below 60% after oGCDs",
+      "cond": [
+       "party.below.hp.pct(<60)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 3601,
+        "name": "陽星相位",
+        "en": "Aspected Helios"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     }
+    ],
+    "mitigation": [
+     {
+      "id": "AST.b5.mit.1",
+      "when": "Incoming tank buster",
+      "cond": [
+       "incoming.tankbuster"
+      ],
+      "do": [
+       {
+        "actionId": 37020,
+        "name": "出卡II",
+        "en": "Play II"
+       },
+       {
+        "actionId": 3613,
+        "name": "命運之輪",
+        "en": "Collective Unconscious"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "Bole -10% (row 37027) first; Collective Unconscious only if the whole party also takes damage.",
+      "note": ""
+     }
+    ],
+    "mp": [
+     {
+      "id": "AST.b5.mp.1",
+      "when": "MP <= 80%",
+      "cond": [
+       "mp.pct<=80"
+      ],
+      "do": [
+       {
+        "actionId": 7562,
+        "name": "醒夢",
+        "en": "Lucid Dreaming"
+       }
+      ],
+      "basis": "recall",
+      "sources": [
+       "S6"
+      ],
+      "note": ""
+     },
+     {
+      "id": "AST.b5.mp.2",
+      "when": "Draw ready, MP<=70%",
+      "cond": [
+       "mp.pct<=70"
+      ],
+      "do": [
+       {
+        "actionId": 37017,
+        "name": "星極抽卡",
+        "en": "Astral Draw"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "+20% max MP.",
+      "note": ""
+     }
+    ],
+    "raise": [
+     {
+      "id": "AST.b5.raise.1",
+      "when": "Dead member",
+      "cond": [
+       "party.dead>=1"
+      ],
+      "do": [
+       {
+        "actionId": 7561,
+        "name": "即刻詠唱",
+        "en": "Swiftcast"
+       },
+       {
+        "actionId": 3603,
+        "name": "生辰",
+        "en": "Ascend"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S6"
+      ],
+      "note": ""
+     }
+    ],
+    "cleanse": [
+     {
+      "id": "AST.b5.cleanse.1",
+      "when": "Removable debuff",
+      "cond": [
+       "party.member.has_dispellable_debuff"
+      ],
+      "do": [
+       {
+        "actionId": 7568,
+        "name": "復原",
+        "en": "Esuna"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "Row 7568.",
+      "note": ""
+     }
+    ]
+   }
+  },
+  {
+   "id": "AST.b6",
+   "levelMin": 72,
+   "levelMax": 79,
+   "kitChange": "焚灼 (16554, Lv72, DoT tick blank in sheet; 70 at Lv94) replaces 熾灼; 煞星 (16555, Lv72, 230 potency) replaces 禍星. 天星交錯 (16556, Lv74, 30s, 200 heal + shield 200% of heal, 30s). 天宮圖 (16557, Lv76, 60s, stored group heal). 先天稟賦 becomes 2 charges at Lv78.",
+   "newActions": [
+    {
+     "id": 16554,
+     "name": "焚灼",
+     "lv": 72
+    },
+    {
+     "id": 16555,
+     "name": "煞星",
+     "lv": 72
+    },
+    {
+     "id": 16556,
+     "name": "天星交錯",
+     "lv": 74
+    },
+    {
+     "id": 16557,
+     "name": "天宮圖",
+     "lv": 76
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "AST.b6.st.1",
+     "when": "Target lives >= 12-15s and 焚灼 absent or <= 3s",
+     "cond": [
+      "status.target:焚灼 absent",
+      "target.ttk>=15s"
+     ],
+     "do": [
+      {
+       "actionId": 16554,
+       "name": "焚灼",
+       "en": "Combust III"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S6"
+     ],
+     "note": "S2: DoT upkeep unchanged; S6 (low trust) says apply Combust III when it will tick at least 12s. Tick potency for 焚灼 below Lv94 is blank in the sheet, so no arithmetic is shown; use 15s."
+    },
+    {
+     "id": "AST.b6.st.2",
+     "when": "Filler",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 16555,
+       "name": "煞星",
+       "en": "Malefic IV"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "煞星 230 (row 16555).",
+     "note": ""
+    }
+   ],
+   "aoe": {
+    "threshold": 3,
+    "thresholdArithmetic": "重力 120 x 2 = 240 vs 煞星 230 (+4%, not worth losing DoT/Star sync); x3 = 360 (+57%).",
+    "rules": [
+     {
+      "id": "AST.b6.aoe.1",
+      "when": "Three or more enemies near target",
+      "cond": [
+       "enemies.near.target(8)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 3615,
+        "name": "重力",
+        "en": "Gravity"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "See threshold.",
+      "note": ""
+     },
+     {
+      "id": "AST.b6.aoe.2",
+      "when": "Lord of Crowns held and 2+ enemies",
+      "cond": [
+       "card.held:王冠之領主",
+       "enemies.near.target(8)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 37022,
+        "name": "小奧秘卡",
+        "en": "Minor Arcana"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "arithmetic": "Row 7444: 400.",
+      "note": ""
+     },
+     {
+      "id": "AST.b6.aoe.3",
+      "when": "Earthly Star ready and 3+ enemies",
+      "cond": [
+       "cooldown.ready:7439",
+       "enemies.near.target(8)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 7439,
+        "name": "地星",
+        "en": "Earthly Star"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "arithmetic": "Row 7439 205/310.",
+      "note": ""
+     }
+    ]
+   },
+   "opener": [
+    {
+     "id": "AST.b6.open.1",
+     "when": "Boss pull",
+     "cond": [
+      "time.since.combat.start<=10s"
+     ],
+     "do": [
+      {
+       "actionId": 7439,
+       "name": "地星",
+       "en": "Earthly Star"
+      },
+      {
+       "actionId": 16554,
+       "name": "焚灼",
+       "en": "Combust III"
+      },
+      {
+       "actionId": 16552,
+       "name": "占卜",
+       "en": "Divination"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Star placed before pull; 占卜 at the second GCD so the DoT and first filler casts are not covered but everything after is.",
+     "note": "Level-100 opener (S3) not applied here."
+    }
+   ],
+   "burst": [
+    {
+     "id": "AST.b6.burst.1",
+     "when": "Divination ready",
+     "cond": [
+      "cooldown.ready:16552",
+      "target.ttk>=20s"
+     ],
+     "do": [
+      {
+       "actionId": 16552,
+       "name": "占卜",
+       "en": "Divination"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "AST.b6.burst.2",
+     "when": "Holding Balance/Spear (and Lord of Crowns) and Divination ready/active",
+     "cond": [
+      "card.held:太陽神之衡 or card.held:戰爭神之槍"
+     ],
+     "do": [
+      {
+       "actionId": 37019,
+       "name": "出卡I",
+       "en": "Play I"
+      },
+      {
+       "actionId": 37022,
+       "name": "小奧秘卡",
+       "en": "Minor Arcana"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Cards 15s / Divination 20s overlap.",
+     "note": ""
+    },
+    {
+     "id": "AST.b6.burst.3",
+     "when": "Draw ready",
+     "cond": [
+      "cooldown.ready:37017"
+     ],
+     "do": [
+      {
+       "actionId": 37017,
+       "name": "星極抽卡",
+       "en": "Astral Draw"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [
+    {
+     "id": "AST.b6.res.1",
+     "when": "MP <= 80%",
+     "cond": [
+      "mp.pct<=80"
+     ],
+     "do": [
+      {
+       "actionId": 7562,
+       "name": "醒夢",
+       "en": "Lucid Dreaming"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S6"
+     ],
+     "note": ""
+    },
+    {
+     "id": "AST.b6.res.2",
+     "when": "MP <= 70% and Draw ready",
+     "cond": [
+      "mp.pct<=70"
+     ],
+     "do": [
+      {
+       "actionId": 37017,
+       "name": "星極抽卡",
+       "en": "Astral Draw"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "+20% max MP.",
+     "note": ""
+    }
+   ],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "AST.b6.mv.1",
+     "when": "Moving and DoT due",
+     "cond": [
+      "moving",
+      "status.target:焚灼 remaining<=3s"
+     ],
+     "do": [
+      {
+       "actionId": 16554,
+       "name": "焚灼",
+       "en": "Combust III"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": ""
+    },
+    {
+     "id": "AST.b6.mv.2",
+     "when": "Moving otherwise",
+     "cond": [
+      "moving",
+      "charges:3606>=1"
+     ],
+     "do": [
+      {
+       "actionId": 3606,
+       "name": "光速",
+       "en": "Lightspeed"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": ""
+    },
+    {
+     "id": "AST.b6.mv.3",
+     "when": "Moving and Lord of Crowns held",
+     "cond": [
+      "moving",
+      "card.held:王冠之領主"
+     ],
+     "do": [
+      {
+       "actionId": 37022,
+       "name": "小奧秘卡",
+       "en": "Minor Arcana"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": ""
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "AST.b6.util.1",
+     "when": "Raidwide imminent",
+     "cond": [
+      "incoming.raidwide"
+     ],
+     "do": [
+      {
+       "actionId": 3613,
+       "name": "命運之輪",
+       "en": "Collective Unconscious"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "roleDuties": {
+    "healing": [
+     {
+      "id": "AST.b6.heal.1",
+      "when": "Tank below ~45%, Intersection ready",
+      "cond": [
+       "tank.hp.pct<=70",
+       "cooldown.ready:16556"
+      ],
+      "do": [
+       {
+        "actionId": 16556,
+        "name": "天星交錯",
+        "en": "Celestial Intersection"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "arithmetic": "Row 16556: 200 heal + 400 shield, 30s recast: 600 effective potency for no MP.",
+      "note": "S2 (70-79): use liberally on the tank, including before a pull to absorb first hits. Threshold 70 chosen because a shield is mitigation, not only healing."
+     },
+     {
+      "id": "AST.b6.heal.2",
+      "when": "Tank below ~45%",
+      "cond": [
+       "tank.hp.pct<=45"
+      ],
+      "do": [
+       {
+        "actionId": 3614,
+        "name": "先天稟賦",
+        "en": "Essential Dignity"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "AST.b6.heal.3",
+      "when": "2+ members below 70%, Lady of Crowns held",
+      "cond": [
+       "party.below.hp.pct(<70)>=2",
+       "card.held:王冠之貴婦"
+      ],
+      "do": [
+       {
+        "actionId": 37022,
+        "name": "小奧秘卡",
+        "en": "Minor Arcana"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "AST.b6.heal.4",
+      "when": "2+ members below 70%",
+      "cond": [
+       "party.below.hp.pct(<70)>=2",
+       "cooldown.ready:16553"
+      ],
+      "do": [
+       {
+        "actionId": 16553,
+        "name": "天星衝日",
+        "en": "Celestial Opposition"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "AST.b6.heal.5",
+      "when": "Group damage predicted within 10s of placing the Horoscope",
+      "cond": [
+       "incoming.raidwide",
+       "cooldown.ready:16557"
+      ],
+      "do": [
+       {
+        "actionId": 16557,
+        "name": "天宮圖",
+        "en": "Horoscope"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "arithmetic": "Row 16557: stored heal, resolves on a follow-up 陽星/陽星相位 (heal 200 -> 400, 30s).",
+      "note": "S2: lowest-priority weave in dungeons; reactivate within 10s."
+     },
+     {
+      "id": "AST.b6.heal.6",
+      "when": "Raidwide and Collective Unconscious ready",
+      "cond": [
+       "incoming.raidwide"
+      ],
+      "do": [
+       {
+        "actionId": 3613,
+        "name": "命運之輪",
+        "en": "Collective Unconscious"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "AST.b6.heal.7",
+      "when": "Tank pull steady",
+      "cond": [
+       "tank.hp.pct<=85"
+      ],
+      "do": [
+       {
+        "actionId": 3595,
+        "name": "吉星相位",
+        "en": "Aspected Benefic"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "AST.b6.heal.8",
+      "when": "2+ members below 60% after oGCDs",
+      "cond": [
+       "party.below.hp.pct(<60)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 3601,
+        "name": "陽星相位",
+        "en": "Aspected Helios"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "AST.b6.heal.9",
+      "when": "Single member below 50%",
+      "cond": [
+       "party.lowest.hp.pct<=50"
+      ],
+      "do": [
+       {
+        "actionId": 3610,
+        "name": "福星",
+        "en": "Benefic II"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "note": ""
+     }
+    ],
+    "mitigation": [
+     {
+      "id": "AST.b6.mit.1",
+      "when": "Incoming tank buster",
+      "cond": [
+       "incoming.tankbuster"
+      ],
+      "do": [
+       {
+        "actionId": 16556,
+        "name": "天星交錯",
+        "en": "Celestial Intersection"
+       },
+       {
+        "actionId": 37020,
+        "name": "出卡II",
+        "en": "Play II"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "Row 16556 shield 200% of 200 potency (30s) + Bole -10% (row 37027).",
+      "note": ""
+     }
+    ],
+    "mp": [
+     {
+      "id": "AST.b6.mp.1",
+      "when": "MP <= 80%",
+      "cond": [
+       "mp.pct<=80"
+      ],
+      "do": [
+       {
+        "actionId": 7562,
+        "name": "醒夢",
+        "en": "Lucid Dreaming"
+       }
+      ],
+      "basis": "recall",
+      "sources": [
+       "S6"
+      ],
+      "note": ""
+     },
+     {
+      "id": "AST.b6.mp.2",
+      "when": "Draw ready, MP <= 70%",
+      "cond": [
+       "mp.pct<=70"
+      ],
+      "do": [
+       {
+        "actionId": 37017,
+        "name": "星極抽卡",
+        "en": "Astral Draw"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "+20% max MP.",
+      "note": ""
+     }
+    ],
+    "raise": [
+     {
+      "id": "AST.b6.raise.1",
+      "when": "Dead member",
+      "cond": [
+       "party.dead>=1"
+      ],
+      "do": [
+       {
+        "actionId": 7561,
+        "name": "即刻詠唱",
+        "en": "Swiftcast"
+       },
+       {
+        "actionId": 3603,
+        "name": "生辰",
+        "en": "Ascend"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S6"
+      ],
+      "note": ""
+     }
+    ],
+    "cleanse": [
+     {
+      "id": "AST.b6.cleanse.1",
+      "when": "Removable debuff",
+      "cond": [
+       "party.member.has_dispellable_debuff"
+      ],
+      "do": [
+       {
+        "actionId": 7568,
+        "name": "復原",
+        "en": "Esuna"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "Row 7568.",
+      "note": ""
+     }
+    ]
+   }
+  },
+  {
+   "id": "AST.b7",
+   "levelMin": 80,
+   "levelMax": 89,
+   "kitChange": "中間學派 (16559, Lv80, 120s, 20s: +20% healing potency and barriers from 吉星相位/陽星相位). 落陷凶星 (25871) and 中重力 (25872) at Lv82. 擢升 (25873, Lv86, 60s, -10% damage 8s then 500 heal). Trait Lv85: 吉星 500, 陽星 400, 福星 800, 吉星相位 250, 陽星相位 250 potency. 天星交錯 becomes 2 charges at Lv88.",
+   "newActions": [
+    {
+     "id": 16559,
+     "name": "中間學派",
+     "lv": 80
+    },
+    {
+     "id": 25871,
+     "name": "落陷凶星",
+     "lv": 82
+    },
+    {
+     "id": 25872,
+     "name": "中重力",
+     "lv": 82
+    },
+    {
+     "id": 25873,
+     "name": "擢升",
+     "lv": 86
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "AST.b7.st.1",
+     "when": "Target lives >= 12-15s and 焚灼 absent or <= 3s",
+     "cond": [
+      "status.target:焚灼 absent",
+      "target.ttk>=15s"
+     ],
+     "do": [
+      {
+       "actionId": 16554,
+       "name": "焚灼",
+       "en": "Combust III"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S6"
+     ],
+     "note": ""
+    },
+    {
+     "id": "AST.b7.st.2",
+     "when": "Lv82+ filler",
+     "cond": [
+      "level>=82"
+     ],
+     "do": [
+      {
+       "actionId": 25871,
+       "name": "落陷凶星",
+       "en": "Fall Malefic"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Row 25871 potency blank in the sheet below Lv94 (270 from trait); highest filler.",
+     "note": ""
+    },
+    {
+     "id": "AST.b7.st.3",
+     "when": "Lv80-81 filler",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 16555,
+       "name": "煞星",
+       "en": "Malefic IV"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "煞星 230.",
+     "note": ""
+    }
+   ],
+   "aoe": {
+    "threshold": 3,
+    "thresholdArithmetic": "Lv82-93 potencies of 落陷凶星/中重力 are blank in the sheet: unresolved. Lv94 values (270 vs 140): 2 targets 280 vs 270 (+4%), 3 targets 420 vs 270 (+56%). S6 (low trust) also says Gravity II on 3+.",
+    "rules": [
+     {
+      "id": "AST.b7.aoe.1",
+      "when": "Three or more enemies near target",
+      "cond": [
+       "enemies.near.target(8)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 25872,
+        "name": "中重力",
+        "en": "Gravity II"
+       },
+       {
+        "actionId": 3615,
+        "name": "重力",
+        "en": "Gravity"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S6"
+      ],
+      "note": "First do entry for Lv82+, 重力 at Lv80-81. Threshold from S6 + L94 arithmetic; numbers below Lv94 unresolved."
+     },
+     {
+      "id": "AST.b7.aoe.2",
+      "when": "Lord of Crowns held and 2+ enemies",
+      "cond": [
+       "card.held:王冠之領主",
+       "enemies.near.target(8)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 37022,
+        "name": "小奧秘卡",
+        "en": "Minor Arcana"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "arithmetic": "Row 7444 400.",
+      "note": ""
+     },
+     {
+      "id": "AST.b7.aoe.3",
+      "when": "Earthly Star ready and 3+ enemies",
+      "cond": [
+       "cooldown.ready:7439",
+       "enemies.near.target(8)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 7439,
+        "name": "地星",
+        "en": "Earthly Star"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     }
+    ]
+   },
+   "opener": [
+    {
+     "id": "AST.b7.open.1",
+     "when": "Boss pull",
+     "cond": [
+      "time.since.combat.start<=10s"
+     ],
+     "do": [
+      {
+       "actionId": 7439,
+       "name": "地星",
+       "en": "Earthly Star"
+      },
+      {
+       "actionId": 16554,
+       "name": "焚灼",
+       "en": "Combust III"
+      },
+      {
+       "actionId": 16552,
+       "name": "占卜",
+       "en": "Divination"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "See b6.",
+     "note": ""
+    }
+   ],
+   "burst": [
+    {
+     "id": "AST.b7.burst.1",
+     "when": "Divination ready",
+     "cond": [
+      "cooldown.ready:16552",
+      "target.ttk>=20s"
+     ],
+     "do": [
+      {
+       "actionId": 16552,
+       "name": "占卜",
+       "en": "Divination"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "AST.b7.burst.2",
+     "when": "Holding Balance/Spear/Lord and Divination ready or active",
+     "cond": [
+      "card.held:太陽神之衡 or card.held:戰爭神之槍"
+     ],
+     "do": [
+      {
+       "actionId": 37019,
+       "name": "出卡I",
+       "en": "Play I"
+      },
+      {
+       "actionId": 37022,
+       "name": "小奧秘卡",
+       "en": "Minor Arcana"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Overlap windows.",
+     "note": ""
+    },
+    {
+     "id": "AST.b7.burst.3",
+     "when": "Draw ready",
+     "cond": [
+      "cooldown.ready:37017"
+     ],
+     "do": [
+      {
+       "actionId": 37017,
+       "name": "星極抽卡",
+       "en": "Astral Draw"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [
+    {
+     "id": "AST.b7.res.1",
+     "when": "MP <= 80%",
+     "cond": [
+      "mp.pct<=80"
+     ],
+     "do": [
+      {
+       "actionId": 7562,
+       "name": "醒夢",
+       "en": "Lucid Dreaming"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S6"
+     ],
+     "note": ""
+    },
+    {
+     "id": "AST.b7.res.2",
+     "when": "MP <= 70% and Draw ready",
+     "cond": [
+      "mp.pct<=70"
+     ],
+     "do": [
+      {
+       "actionId": 37017,
+       "name": "星極抽卡",
+       "en": "Astral Draw"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "+20% max MP.",
+     "note": ""
+    }
+   ],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "AST.b7.mv.1",
+     "when": "Moving and DoT due",
+     "cond": [
+      "moving",
+      "status.target:焚灼 remaining<=3s"
+     ],
+     "do": [
+      {
+       "actionId": 16554,
+       "name": "焚灼",
+       "en": "Combust III"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": ""
+    },
+    {
+     "id": "AST.b7.mv.2",
+     "when": "Moving otherwise",
+     "cond": [
+      "moving",
+      "charges:3606>=1"
+     ],
+     "do": [
+      {
+       "actionId": 3606,
+       "name": "光速",
+       "en": "Lightspeed"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": ""
+    },
+    {
+     "id": "AST.b7.mv.3",
+     "when": "Moving, Lord held",
+     "cond": [
+      "moving",
+      "card.held:王冠之領主"
+     ],
+     "do": [
+      {
+       "actionId": 37022,
+       "name": "小奧秘卡",
+       "en": "Minor Arcana"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": ""
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "AST.b7.util.1",
+     "when": "Raidwide imminent",
+     "cond": [
+      "incoming.raidwide"
+     ],
+     "do": [
+      {
+       "actionId": 3613,
+       "name": "命運之輪",
+       "en": "Collective Unconscious"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "roleDuties": {
+    "healing": [
+     {
+      "id": "AST.b7.heal.1",
+      "when": "Tank upkeep: use Exaltation often at start or middle of pulls",
+      "cond": [
+       "tank.has_enmity",
+       "cooldown.ready:25873",
+       "level>=86"
+      ],
+      "do": [
+       {
+        "actionId": 25873,
+        "name": "擢升",
+        "en": "Exaltation"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "arithmetic": "Row 25873: -10% for 8s then 500 heal; 60s recast.",
+      "note": "S2 (80-89). Avoid overlap with the tank own cooldowns."
+     },
+     {
+      "id": "AST.b7.heal.2",
+      "when": "Tank below ~70% and Intersection ready",
+      "cond": [
+       "tank.hp.pct<=70",
+       "cooldown.ready:16556"
+      ],
+      "do": [
+       {
+        "actionId": 16556,
+        "name": "天星交錯",
+        "en": "Celestial Intersection"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "AST.b7.heal.3",
+      "when": "Tank below ~45%",
+      "cond": [
+       "tank.hp.pct<=45"
+      ],
+      "do": [
+       {
+        "actionId": 3614,
+        "name": "先天稟賦",
+        "en": "Essential Dignity"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "AST.b7.heal.4",
+      "when": "Dungeon pull with Neutral Sect up: tank damage steady",
+      "cond": [
+       "tank.hp.pct<=85",
+       "status.self:中間學派 present"
+      ],
+      "do": [
+       {
+        "actionId": 3595,
+        "name": "吉星相位",
+        "en": "Aspected Benefic"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "arithmetic": "Row 3595: Neutral Sect makes the GCD heal also apply a barrier (+20% potency).",
+      "note": "S2: alternate Neutral Sect on one pull and Synastry on the other; a Neutral-Sect-buffed Aspected Benefic on the tank does most of the work."
+     },
+     {
+      "id": "AST.b7.heal.5",
+      "when": "Start of a heavy pull: 中間學派",
+      "cond": [
+       "target.ttk>=20s",
+       "cooldown.ready:16559"
+      ],
+      "do": [
+       {
+        "actionId": 16559,
+        "name": "中間學派",
+        "en": "Neutral Sect"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "arithmetic": "Row 16559.",
+      "note": ""
+     },
+     {
+      "id": "AST.b7.heal.6",
+      "when": "Start of an alternate pull: 星位合圖 on the tank",
+      "cond": [
+       "cooldown.ready:3612"
+      ],
+      "do": [
+       {
+        "actionId": 3612,
+        "name": "星位合圖",
+        "en": "Synastry"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "AST.b7.heal.7",
+      "when": "2+ members below 70%",
+      "cond": [
+       "party.below.hp.pct(<70)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 16553,
+        "name": "天星衝日",
+        "en": "Celestial Opposition"
+       },
+       {
+        "actionId": 37022,
+        "name": "小奧秘卡",
+        "en": "Minor Arcana"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "AST.b7.heal.8",
+      "when": "Raidwide and Collective Unconscious ready",
+      "cond": [
+       "incoming.raidwide"
+      ],
+      "do": [
+       {
+        "actionId": 3613,
+        "name": "命運之輪",
+        "en": "Collective Unconscious"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "AST.b7.heal.9",
+      "when": "2+ members below 60% after oGCDs",
+      "cond": [
+       "party.below.hp.pct(<60)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 3601,
+        "name": "陽星相位",
+        "en": "Aspected Helios"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "AST.b7.heal.10",
+      "when": "Single member below 50%",
+      "cond": [
+       "party.lowest.hp.pct<=50"
+      ],
+      "do": [
+       {
+        "actionId": 3610,
+        "name": "福星",
+        "en": "Benefic II"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "note": ""
+     }
+    ],
+    "mitigation": [
+     {
+      "id": "AST.b7.mit.1",
+      "when": "Incoming tank buster",
+      "cond": [
+       "incoming.tankbuster"
+      ],
+      "do": [
+       {
+        "actionId": 25873,
+        "name": "擢升",
+        "en": "Exaltation"
+       },
+       {
+        "actionId": 16556,
+        "name": "天星交錯",
+        "en": "Celestial Intersection"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "Row 25873 -10% for 8s + row 16556 shield.",
+      "note": ""
+     }
+    ],
+    "mp": [
+     {
+      "id": "AST.b7.mp.1",
+      "when": "MP <= 80%",
+      "cond": [
+       "mp.pct<=80"
+      ],
+      "do": [
+       {
+        "actionId": 7562,
+        "name": "醒夢",
+        "en": "Lucid Dreaming"
+       }
+      ],
+      "basis": "recall",
+      "sources": [
+       "S6"
+      ],
+      "note": ""
+     },
+     {
+      "id": "AST.b7.mp.2",
+      "when": "Draw ready, MP<=70%",
+      "cond": [
+       "mp.pct<=70"
+      ],
+      "do": [
+       {
+        "actionId": 37017,
+        "name": "星極抽卡",
+        "en": "Astral Draw"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "+20% max MP.",
+      "note": ""
+     }
+    ],
+    "raise": [
+     {
+      "id": "AST.b7.raise.1",
+      "when": "Dead member",
+      "cond": [
+       "party.dead>=1"
+      ],
+      "do": [
+       {
+        "actionId": 7561,
+        "name": "即刻詠唱",
+        "en": "Swiftcast"
+       },
+       {
+        "actionId": 3603,
+        "name": "生辰",
+        "en": "Ascend"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S6"
+      ],
+      "note": ""
+     }
+    ],
+    "cleanse": [
+     {
+      "id": "AST.b7.cleanse.1",
+      "when": "Removable debuff",
+      "cond": [
+       "party.member.has_dispellable_debuff"
+      ],
+      "do": [
+       {
+        "actionId": 7568,
+        "name": "復原",
+        "en": "Esuna"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "Row 7568.",
+      "note": ""
+     }
+    ]
+   }
+  },
+  {
+   "id": "AST.b8",
+   "levelMin": 90,
+   "levelMax": 99,
+   "kitChange": "大宇宙 (25874, Lv90, 180s, GCD-less 270 AoE damage + damage-storing ring; 小宇宙 25875 releases it). 神諭 (37029, Lv92, 860 potency AoE oGCD, usable after 占卜 grants 神諭預備 30s). 先天稟賦 / 天星交錯 etc. unchanged. Lv94: 焚灼 tick 70, 落陷凶星 270, 中重力 140, 大宇宙 270. 陽星合相 (37030, Lv96) replaces 陽星相位 (250 + 175 HoT). 先天稟賦 becomes 3 charges at Lv98.",
+   "newActions": [
+    {
+     "id": 25874,
+     "name": "大宇宙",
+     "lv": 90
+    },
+    {
+     "id": 37029,
+     "name": "神諭",
+     "lv": 92
+    },
+    {
+     "id": 37030,
+     "name": "陽星合相",
+     "lv": 96
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "AST.b8.st.1",
+     "when": "焚灼 absent or <= 3s and target lives >= 15s",
+     "cond": [
+      "status.target:焚灼 absent",
+      "target.ttk>=15s"
+     ],
+     "do": [
+      {
+       "actionId": 16554,
+       "name": "焚灼",
+       "en": "Combust III"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3",
+      "S2"
+     ],
+     "note": "S3 (7.3 basic): keep Combust III at close to 100% uptime."
+    },
+    {
+     "id": "AST.b8.st.2",
+     "when": "Filler",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 25871,
+       "name": "落陷凶星",
+       "en": "Fall Malefic"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": "S3: most GCDs should be Fall Malefic (落陷凶星)."
+    }
+   ],
+   "aoe": {
+    "threshold": 3,
+    "thresholdArithmetic": "Lv94+: 中重力 140 x 3 = 420 vs 落陷凶星 270; x2 = 280 (+4%). Lv90-93 values unresolved in sheet.",
+    "rules": [
+     {
+      "id": "AST.b8.aoe.1",
+      "when": "Three or more enemies",
+      "cond": [
+       "enemies.near.target(8)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 25872,
+        "name": "中重力",
+        "en": "Gravity II"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S6"
+      ],
+      "note": "S6 low trust; arithmetic from sheet."
+     },
+     {
+      "id": "AST.b8.aoe.2",
+      "when": "Oracle available (神諭預備, Lv92+)",
+      "cond": [
+       "status.self:神諭預備 present",
+       "level>=92"
+      ],
+      "do": [
+       {
+        "actionId": 37029,
+        "name": "神諭",
+        "en": "Oracle"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3",
+       "S2"
+      ],
+      "arithmetic": "Row 37029: 860 potency, -50% on non-target enemies.",
+      "note": "S2 (90-99): extremely potent AoE oGCD to use after Divination; S3: use while Divination is active, do not let it expire (30s window)."
+     },
+     {
+      "id": "AST.b8.aoe.3",
+      "when": "Pull start with a large pack",
+      "cond": [
+       "enemies.near.target(8)>=3",
+       "cooldown.ready:25874"
+      ],
+      "do": [
+       {
+        "actionId": 25874,
+        "name": "大宇宙",
+        "en": "Macrocosmos"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "arithmetic": "Row 25874: 270 potency AoE oGCD (6 MP-units) + stores 50% of damage for 15s.",
+      "note": "S2 (90-99): Macrocosmos under Divination at the start of the pull; in AoE it matches Malefic damage."
+     },
+     {
+      "id": "AST.b8.aoe.4",
+      "when": "Lord of Crowns held",
+      "cond": [
+       "card.held:王冠之領主",
+       "enemies.near.target(8)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 37022,
+        "name": "小奧秘卡",
+        "en": "Minor Arcana"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "AST.b8.aoe.5",
+      "when": "Earthly Star ready",
+      "cond": [
+       "cooldown.ready:7439",
+       "enemies.near.target(8)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 7439,
+        "name": "地星",
+        "en": "Earthly Star"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     }
+    ]
+   },
+   "opener": [
+    {
+     "id": "AST.b8.open.1",
+     "when": "Boss pull, Lv90-99",
+     "cond": [
+      "time.since.combat.start<=10s",
+      "target.boss"
+     ],
+     "do": [
+      {
+       "actionId": 7439,
+       "name": "地星",
+       "en": "Earthly Star"
+      },
+      {
+       "actionId": 16554,
+       "name": "焚灼",
+       "en": "Combust III"
+      },
+      {
+       "actionId": 16552,
+       "name": "占卜",
+       "en": "Divination"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": "S3 (level 100): prepull a cast ~2.1s before the pull, Earthly Star at -4s (anywhere -4 to -19s), Lightspeed between the prepull cast and the Malefic before Divination, Divination right after the third GCD. Level 100 text; 占卜 position kept for 90-99."
+    }
+   ],
+   "burst": [
+    {
+     "id": "AST.b8.burst.1",
+     "when": "Divination ready (use on cooldown, trash included)",
+     "cond": [
+      "cooldown.ready:16552"
+     ],
+     "do": [
+      {
+       "actionId": 16552,
+       "name": "占卜",
+       "en": "Divination"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3",
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "AST.b8.burst.2",
+     "when": "Oracle available",
+     "cond": [
+      "status.self:神諭預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 37029,
+       "name": "神諭",
+       "en": "Oracle"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "AST.b8.burst.3",
+     "when": "Hold Balance/Spear and Lord of Crowns for the two-minute Divination window",
+     "cond": [
+      "card.held:太陽神之衡 or card.held:戰爭神之槍",
+      "cooldown.remaining:16552<=20s"
+     ],
+     "do": [
+      {
+       "actionId": 37019,
+       "name": "出卡I",
+       "en": "Play I"
+      },
+      {
+       "actionId": 37022,
+       "name": "小奧秘卡",
+       "en": "Minor Arcana"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": "S3 (level 100): Draw after the opener at 1 minute; hold Balance and Lord of Crowns for the 2-minute window. A death or downtime loses all held cards."
+    },
+    {
+     "id": "AST.b8.burst.4",
+     "when": "Draw ready",
+     "cond": [
+      "cooldown.ready:37017"
+     ],
+     "do": [
+      {
+       "actionId": 37017,
+       "name": "星極抽卡",
+       "en": "Astral Draw"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3",
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [
+    {
+     "id": "AST.b8.res.1",
+     "when": "MP <= 80%",
+     "cond": [
+      "mp.pct<=80"
+     ],
+     "do": [
+      {
+       "actionId": 7562,
+       "name": "醒夢",
+       "en": "Lucid Dreaming"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S6"
+     ],
+     "note": ""
+    },
+    {
+     "id": "AST.b8.res.2",
+     "when": "MP <= 70% and Draw ready",
+     "cond": [
+      "mp.pct<=70"
+     ],
+     "do": [
+      {
+       "actionId": 37017,
+       "name": "星極抽卡",
+       "en": "Astral Draw"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "+20% max MP.",
+     "note": ""
+    }
+   ],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "AST.b8.mv.1",
+     "when": "Moving and DoT due",
+     "cond": [
+      "moving",
+      "status.target:焚灼 remaining<=3s"
+     ],
+     "do": [
+      {
+       "actionId": 16554,
+       "name": "焚灼",
+       "en": "Combust III"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": ""
+    },
+    {
+     "id": "AST.b8.mv.2",
+     "when": "Moving, Oracle ready",
+     "cond": [
+      "moving",
+      "status.self:神諭預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 37029,
+       "name": "神諭",
+       "en": "Oracle"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Instant oGCD.",
+     "note": ""
+    },
+    {
+     "id": "AST.b8.mv.3",
+     "when": "Moving otherwise",
+     "cond": [
+      "moving",
+      "charges:3606>=1"
+     ],
+     "do": [
+      {
+       "actionId": 3606,
+       "name": "光速",
+       "en": "Lightspeed"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": "S3: Lightspeed can be used more freely for movement; slidecast the end of a cast and the roughly 1s gap between Malefic casts. Surecast prevents knockbacks."
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "AST.b8.util.1",
+     "when": "Raidwide imminent",
+     "cond": [
+      "incoming.raidwide"
+     ],
+     "do": [
+      {
+       "actionId": 3613,
+       "name": "命運之輪",
+       "en": "Collective Unconscious"
+      },
+      {
+       "actionId": 25874,
+       "name": "大宇宙",
+       "en": "Macrocosmos"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": "Macrocosmos is the big heal: ring stores 50% of damage for 15s; 小宇宙 (25875) pops it early (200 potency + stored damage)."
+    }
+   ],
+   "roleDuties": {
+    "healing": [
+     {
+      "id": "AST.b8.heal.1",
+      "when": "Earthly Star is the backbone: place and detonate off cooldown",
+      "cond": [
+       "cooldown.ready:7439"
+      ],
+      "do": [
+       {
+        "actionId": 7439,
+        "name": "地星",
+        "en": "Earthly Star"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": ""
+     },
+     {
+      "id": "AST.b8.heal.2",
+      "when": "Prefer oGCD heals over GCD heals",
+      "cond": [
+       "tank.hp.pct<=70"
+      ],
+      "do": [
+       {
+        "actionId": 16556,
+        "name": "天星交錯",
+        "en": "Celestial Intersection"
+       },
+       {
+        "actionId": 25873,
+        "name": "擢升",
+        "en": "Exaltation"
+       },
+       {
+        "actionId": 16557,
+        "name": "天宮圖",
+        "en": "Horoscope"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "Celestial Intersection, Exaltation, Horoscope, Celestial Opposition, Collective Unconscious, Essential Dignity."
+     },
+     {
+      "id": "AST.b8.heal.3",
+      "when": "Tank below ~45%",
+      "cond": [
+       "tank.hp.pct<=45"
+      ],
+      "do": [
+       {
+        "actionId": 3614,
+        "name": "先天稟賦",
+        "en": "Essential Dignity"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2",
+       "S3"
+      ],
+      "note": ""
+     },
+     {
+      "id": "AST.b8.heal.4",
+      "when": "Big group damage: 3+ members below 60%",
+      "cond": [
+       "party.below.hp.pct(<60)>=3",
+       "cooldown.ready:25874"
+      ],
+      "do": [
+       {
+        "actionId": 25874,
+        "name": "大宇宙",
+        "en": "Macrocosmos"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": "S2: use Macrocosmos as a large heal when the tank has taken enough damage; it misses anyone out of range."
+     },
+     {
+      "id": "AST.b8.heal.5",
+      "when": "Neutral Sect window for progression/recovery healing",
+      "cond": [
+       "party.lowest.hp.pct<=60",
+       "cooldown.ready:16559"
+      ],
+      "do": [
+       {
+        "actionId": 16559,
+        "name": "中間學派",
+        "en": "Neutral Sect"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": "S3: key tool for recovery; boosts healing potency and adds a barrier to GCD heals (Aspected Benefic 250% barrier, Helios Conjunction 125% per S4)."
+     },
+     {
+      "id": "AST.b8.heal.6",
+      "when": "Tank pull steady",
+      "cond": [
+       "tank.hp.pct<=85"
+      ],
+      "do": [
+       {
+        "actionId": 3595,
+        "name": "吉星相位",
+        "en": "Aspected Benefic"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "AST.b8.heal.7",
+      "when": "Group damage and Helios Conjunction available",
+      "cond": [
+       "party.below.hp.pct(<60)>=2",
+       "level>=96"
+      ],
+      "do": [
+       {
+        "actionId": 37030,
+        "name": "陽星合相",
+        "en": "Helios Conjunction"
+       },
+       {
+        "actionId": 3601,
+        "name": "陽星相位",
+        "en": "Aspected Helios"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "Row 37030 250 potency + 175 HoT vs row 3601 250 + 150 HoT at Lv85+; Conjunction replaces Aspected Helios at 96.",
+      "note": ""
+     },
+     {
+      "id": "AST.b8.heal.8",
+      "when": "Single member below 50%",
+      "cond": [
+       "party.lowest.hp.pct<=50"
+      ],
+      "do": [
+       {
+        "actionId": 3610,
+        "name": "福星",
+        "en": "Benefic II"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "note": ""
+     }
+    ],
+    "mitigation": [
+     {
+      "id": "AST.b8.mit.1",
+      "when": "Incoming tank buster",
+      "cond": [
+       "incoming.tankbuster"
+      ],
+      "do": [
+       {
+        "actionId": 25873,
+        "name": "擢升",
+        "en": "Exaltation"
+       },
+       {
+        "actionId": 16556,
+        "name": "天星交錯",
+        "en": "Celestial Intersection"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": "S2: Exaltation as single-target upkeep, Intersection liberally on the tank."
+     },
+     {
+      "id": "AST.b8.mit.2",
+      "when": "Incoming raidwide: Neutral Sect then Sun Sign at 100",
+      "cond": [
+       "incoming.raidwide"
+      ],
+      "do": [
+       {
+        "actionId": 3613,
+        "name": "命運之輪",
+        "en": "Collective Unconscious"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     }
+    ],
+    "mp": [
+     {
+      "id": "AST.b8.mp.1",
+      "when": "MP <= 80%",
+      "cond": [
+       "mp.pct<=80"
+      ],
+      "do": [
+       {
+        "actionId": 7562,
+        "name": "醒夢",
+        "en": "Lucid Dreaming"
+       }
+      ],
+      "basis": "recall",
+      "sources": [
+       "S6"
+      ],
+      "note": ""
+     },
+     {
+      "id": "AST.b8.mp.2",
+      "when": "Draw ready, MP<=70%",
+      "cond": [
+       "mp.pct<=70"
+      ],
+      "do": [
+       {
+        "actionId": 37017,
+        "name": "星極抽卡",
+        "en": "Astral Draw"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "+20% max MP.",
+      "note": ""
+     }
+    ],
+    "raise": [
+     {
+      "id": "AST.b8.raise.1",
+      "when": "Dead member",
+      "cond": [
+       "party.dead>=1"
+      ],
+      "do": [
+       {
+        "actionId": 7561,
+        "name": "即刻詠唱",
+        "en": "Swiftcast"
+       },
+       {
+        "actionId": 3603,
+        "name": "生辰",
+        "en": "Ascend"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S6"
+      ],
+      "note": ""
+     }
+    ],
+    "cleanse": [
+     {
+      "id": "AST.b8.cleanse.1",
+      "when": "Removable debuff",
+      "cond": [
+       "party.member.has_dispellable_debuff"
+      ],
+      "do": [
+       {
+        "actionId": 7568,
+        "name": "復原",
+        "en": "Esuna"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "Row 7568.",
+      "note": ""
+     }
+    ]
+   }
+  },
+  {
+   "id": "AST.b9",
+   "levelMin": 100,
+   "levelMax": 100,
+   "kitChange": "太陽星座 (37031, Lv100, 60s window 15s): after 中間學派 grants 太陽星座預備 (30s), Sun Sign gives 10% damage reduction to self and nearby party for 15s. Trait 中間學派效果提高 (Lv100).",
+   "newActions": [
+    {
+     "id": 37031,
+     "name": "太陽星座",
+     "lv": 100
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "AST.b9.st.1",
+     "when": "焚灼 absent or <= 3s, target lives >= 15s",
+     "cond": [
+      "status.target:焚灼 absent",
+      "target.ttk>=15s"
+     ],
+     "do": [
+      {
+       "actionId": 16554,
+       "name": "焚灼",
+       "en": "Combust III"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "AST.b9.st.2",
+     "when": "Filler",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 25871,
+       "name": "落陷凶星",
+       "en": "Fall Malefic"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": {
+    "threshold": 3,
+    "thresholdArithmetic": "中重力 140 x 3 = 420 vs 落陷凶星 270; x2 = 280 (+4%).",
+    "rules": [
+     {
+      "id": "AST.b9.aoe.1",
+      "when": "Three or more enemies",
+      "cond": [
+       "enemies.near.target(8)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 25872,
+        "name": "中重力",
+        "en": "Gravity II"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S6"
+      ],
+      "note": ""
+     },
+     {
+      "id": "AST.b9.aoe.2",
+      "when": "Oracle ready",
+      "cond": [
+       "status.self:神諭預備 present"
+      ],
+      "do": [
+       {
+        "actionId": 37029,
+        "name": "神諭",
+        "en": "Oracle"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": ""
+     },
+     {
+      "id": "AST.b9.aoe.3",
+      "when": "Pull start, Macrocosmos",
+      "cond": [
+       "enemies.near.target(8)>=3",
+       "cooldown.ready:25874"
+      ],
+      "do": [
+       {
+        "actionId": 25874,
+        "name": "大宇宙",
+        "en": "Macrocosmos"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     }
+    ]
+   },
+   "opener": [
+    {
+     "id": "AST.b9.open.1",
+     "when": "Boss pull",
+     "cond": [
+      "time.since.combat.start<=10s",
+      "target.boss"
+     ],
+     "do": [
+      {
+       "actionId": 7439,
+       "name": "地星",
+       "en": "Earthly Star"
+      },
+      {
+       "actionId": 16554,
+       "name": "焚灼",
+       "en": "Combust III"
+      },
+      {
+       "actionId": 16552,
+       "name": "占卜",
+       "en": "Divination"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": "S3: pre-pull Fall Malefic ~2.1s before the pull; Earthly Star -4s (up to -19s); Lightspeed anywhere between the prepull cast and the Malefic before Divination; Divination right after the third GCD. The opener image itself is not described in text."
+    }
+   ],
+   "burst": [
+    {
+     "id": "AST.b9.burst.1",
+     "when": "Divination on cooldown, Oracle inside it",
+     "cond": [
+      "cooldown.ready:16552"
+     ],
+     "do": [
+      {
+       "actionId": 16552,
+       "name": "占卜",
+       "en": "Divination"
+      },
+      {
+       "actionId": 37029,
+       "name": "神諭",
+       "en": "Oracle"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "AST.b9.burst.2",
+     "when": "Hold Balance/Spear and Lord of Crowns for the 2-minute window",
+     "cond": [
+      "card.held:太陽神之衡 or card.held:戰爭神之槍",
+      "cooldown.remaining:16552<=20s"
+     ],
+     "do": [
+      {
+       "actionId": 37019,
+       "name": "出卡I",
+       "en": "Play I"
+      },
+      {
+       "actionId": 37022,
+       "name": "小奧秘卡",
+       "en": "Minor Arcana"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "AST.b9.burst.3",
+     "when": "Draw",
+     "cond": [
+      "cooldown.ready:37017"
+     ],
+     "do": [
+      {
+       "actionId": 37017,
+       "name": "星極抽卡",
+       "en": "Astral Draw"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [
+    {
+     "id": "AST.b9.res.1",
+     "when": "MP <= 80%",
+     "cond": [
+      "mp.pct<=80"
+     ],
+     "do": [
+      {
+       "actionId": 7562,
+       "name": "醒夢",
+       "en": "Lucid Dreaming"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S6"
+     ],
+     "note": ""
+    },
+    {
+     "id": "AST.b9.res.2",
+     "when": "MP <= 70% and Draw ready",
+     "cond": [
+      "mp.pct<=70"
+     ],
+     "do": [
+      {
+       "actionId": 37017,
+       "name": "星極抽卡",
+       "en": "Astral Draw"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "+20% max MP.",
+     "note": ""
+    }
+   ],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "AST.b9.mv.1",
+     "when": "Moving and DoT due",
+     "cond": [
+      "moving",
+      "status.target:焚灼 remaining<=3s"
+     ],
+     "do": [
+      {
+       "actionId": 16554,
+       "name": "焚灼",
+       "en": "Combust III"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": ""
+    },
+    {
+     "id": "AST.b9.mv.2",
+     "when": "Moving, Oracle ready",
+     "cond": [
+      "moving",
+      "status.self:神諭預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 37029,
+       "name": "神諭",
+       "en": "Oracle"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": ""
+    },
+    {
+     "id": "AST.b9.mv.3",
+     "when": "Moving otherwise",
+     "cond": [
+      "moving",
+      "charges:3606>=1"
+     ],
+     "do": [
+      {
+       "actionId": 3606,
+       "name": "光速",
+       "en": "Lightspeed"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "AST.b9.util.1",
+     "when": "Raidwide imminent and Sun Sign ready",
+     "cond": [
+      "incoming.raidwide",
+      "status.self:太陽星座預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 37031,
+       "name": "太陽星座",
+       "en": "Sun Sign"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3",
+      "S4"
+     ],
+     "arithmetic": "Row 37031: 10% damage reduction 15s for self and nearby party; usable only while 太陽星座預備 (30s after Neutral Sect).",
+     "note": "S3: Sun Sign is party-wide mitigation after Neutral Sect."
+    }
+   ],
+   "roleDuties": {
+    "healing": [
+     {
+      "id": "AST.b9.heal.1",
+      "when": "Earthly Star off cooldown, detonate on time",
+      "cond": [
+       "cooldown.ready:7439"
+      ],
+      "do": [
+       {
+        "actionId": 7439,
+        "name": "地星",
+        "en": "Earthly Star"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": ""
+     },
+     {
+      "id": "AST.b9.heal.2",
+      "when": "Prefer oGCD heals",
+      "cond": [
+       "tank.hp.pct<=70"
+      ],
+      "do": [
+       {
+        "actionId": 16556,
+        "name": "天星交錯",
+        "en": "Celestial Intersection"
+       },
+       {
+        "actionId": 25873,
+        "name": "擢升",
+        "en": "Exaltation"
+       },
+       {
+        "actionId": 16557,
+        "name": "天宮圖",
+        "en": "Horoscope"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": ""
+     },
+     {
+      "id": "AST.b9.heal.3",
+      "when": "Tank below ~45%",
+      "cond": [
+       "tank.hp.pct<=45"
+      ],
+      "do": [
+       {
+        "actionId": 3614,
+        "name": "先天稟賦",
+        "en": "Essential Dignity"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2",
+       "S3"
+      ],
+      "note": ""
+     },
+     {
+      "id": "AST.b9.heal.4",
+      "when": "Neutral Sect on progression/recovery healing; then Sun Sign for raidwides",
+      "cond": [
+       "party.lowest.hp.pct<=60"
+      ],
+      "do": [
+       {
+        "actionId": 16559,
+        "name": "中間學派",
+        "en": "Neutral Sect"
+       },
+       {
+        "actionId": 37031,
+        "name": "太陽星座",
+        "en": "Sun Sign"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": ""
+     },
+     {
+      "id": "AST.b9.heal.5",
+      "when": "Big group damage",
+      "cond": [
+       "party.below.hp.pct(<60)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 25874,
+        "name": "大宇宙",
+        "en": "Macrocosmos"
+       },
+       {
+        "actionId": 25875,
+        "name": "小宇宙",
+        "en": "Microcosmos"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2",
+       "S3"
+      ],
+      "note": "Macrocosmos stores 50% damage for 15s then heals 200 + stored; 小宇宙 pops early."
+     },
+     {
+      "id": "AST.b9.heal.6",
+      "when": "Tank pull steady",
+      "cond": [
+       "tank.hp.pct<=85"
+      ],
+      "do": [
+       {
+        "actionId": 3595,
+        "name": "吉星相位",
+        "en": "Aspected Benefic"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "AST.b9.heal.7",
+      "when": "Group damage after oGCDs",
+      "cond": [
+       "party.below.hp.pct(<60)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 37030,
+        "name": "陽星合相",
+        "en": "Helios Conjunction"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "Row 37030.",
+      "note": ""
+     },
+     {
+      "id": "AST.b9.heal.8",
+      "when": "Single member below 50%",
+      "cond": [
+       "party.lowest.hp.pct<=50"
+      ],
+      "do": [
+       {
+        "actionId": 3610,
+        "name": "福星",
+        "en": "Benefic II"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "note": ""
+     }
+    ],
+    "mitigation": [
+     {
+      "id": "AST.b9.mit.1",
+      "when": "Tank buster",
+      "cond": [
+       "incoming.tankbuster"
+      ],
+      "do": [
+       {
+        "actionId": 25873,
+        "name": "擢升",
+        "en": "Exaltation"
+       },
+       {
+        "actionId": 16556,
+        "name": "天星交錯",
+        "en": "Celestial Intersection"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "AST.b9.mit.2",
+      "when": "Raidwide",
+      "cond": [
+       "incoming.raidwide"
+      ],
+      "do": [
+       {
+        "actionId": 37031,
+        "name": "太陽星座",
+        "en": "Sun Sign"
+       },
+       {
+        "actionId": 3613,
+        "name": "命運之輪",
+        "en": "Collective Unconscious"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": ""
+     }
+    ],
+    "mp": [
+     {
+      "id": "AST.b9.mp.1",
+      "when": "MP <= 80%",
+      "cond": [
+       "mp.pct<=80"
+      ],
+      "do": [
+       {
+        "actionId": 7562,
+        "name": "醒夢",
+        "en": "Lucid Dreaming"
+       }
+      ],
+      "basis": "recall",
+      "sources": [
+       "S6"
+      ],
+      "note": ""
+     },
+     {
+      "id": "AST.b9.mp.2",
+      "when": "Draw ready, MP<=70%",
+      "cond": [
+       "mp.pct<=70"
+      ],
+      "do": [
+       {
+        "actionId": 37017,
+        "name": "星極抽卡",
+        "en": "Astral Draw"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "+20% max MP.",
+      "note": ""
+     }
+    ],
+    "raise": [
+     {
+      "id": "AST.b9.raise.1",
+      "when": "Dead member",
+      "cond": [
+       "party.dead>=1"
+      ],
+      "do": [
+       {
+        "actionId": 7561,
+        "name": "即刻詠唱",
+        "en": "Swiftcast"
+       },
+       {
+        "actionId": 3603,
+        "name": "生辰",
+        "en": "Ascend"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S6"
+      ],
+      "note": ""
+     }
+    ],
+    "cleanse": [
+     {
+      "id": "AST.b9.cleanse.1",
+      "when": "Removable debuff",
+      "cond": [
+       "party.member.has_dispellable_debuff"
+      ],
+      "do": [
+       {
+        "actionId": 7568,
+        "name": "復原",
+        "en": "Esuna"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "Row 7568.",
+      "note": ""
+     }
+    ]
+   }
+  }
+ ]
+}

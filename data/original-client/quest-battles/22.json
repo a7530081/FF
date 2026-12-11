@@ -1,0 +1,302 @@
+{
+ "schema": "original-client-quest-battle/1",
+ "questBattleId": 22,
+ "quest": {
+  "id": 65800,
+  "name": "利劍與鐵拳的交鋒",
+  "level": 25,
+  "nativeId": "ClsGla250_00264",
+  "groups": [
+   "class:GLA-PLD"
+  ]
+ },
+ "sheet": {
+  "timeLimit": 30,
+  "timeLimitUnit": "minutes (INFERRED; the sheet gives a bare number, 30 on most rows)",
+  "levelSync": 29,
+  "questBattleScene": 1,
+  "label": "client-sheet"
+ },
+ "territory": {
+  "territoryTypeIds": [
+   256
+  ],
+  "sheetName": "e0022",
+  "survey": null,
+  "label": "client-sheet (QUEST BATTLE TERRITORYTYPE param) ; survey = data/story/msq/quest-battle-survey.json (earlier build)"
+ },
+ "entry": {
+  "questSequence": 4,
+  "actor": {
+   "id": 1002277,
+   "define": "ACTOR2",
+   "name": "露露茨",
+   "listenerKind": "npc",
+   "listenerRow": 7,
+   "condition": [
+    0,
+    0
+   ]
+  },
+  "headScene": 5,
+  "promptScene": 6,
+  "scenes": [
+   5,
+   6
+  ],
+  "confidence": "join",
+  "basis": [
+   "weak:battle-prompt-by-proximity",
+   "join:speaker-name"
+  ],
+  "label": "client-sheet (listener row) + client-lua-static (YesNoQuestBattle define) + INFERRED (alignment; the prompt follows the briefing scene of the NPC one sequence before the duty row)"
+ },
+ "dutyListenerRows": [],
+ "resultSequence": null,
+ "objective": null,
+ "allies": {
+  "named": [],
+  "layout": [
+   {
+    "param": "INIT_P_POP_01",
+    "levelRow": 4004498,
+    "levelType": 9,
+    "position": [
+     -518.0,
+     -21.575,
+     122.373
+    ],
+    "yaw": 2.6622,
+    "radius": 6.0,
+    "territoryTypeId": 256,
+    "label": "pack-reference",
+    "bnpcBaseId": 641,
+    "nameCandidate": {
+     "bnpcNameId": 0,
+     "displayNameTC": "",
+     "level": 50,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": false
+    },
+    "wave": null
+   },
+   {
+    "param": "INIT_ENPC_POP_01",
+    "levelRow": 4065824,
+    "levelType": 8,
+    "position": [
+     -517.86,
+     -21.589,
+     122.098
+    ],
+    "yaw": 2.6297,
+    "radius": 1.0,
+    "territoryTypeId": 256,
+    "label": "pack-reference",
+    "enpcBaseId": 1004411,
+    "enpcName": "阿爾迪斯"
+   }
+  ],
+  "label": "client-sheet params (ids) + pack-reference (Level row cross-check)"
+ },
+ "enemies": {
+  "layout": [
+   {
+    "param": "INIT_POP_01",
+    "levelRow": 4004494,
+    "levelType": 9,
+    "position": [
+     -507.877,
+     -22.985,
+     107.408
+    ],
+    "yaw": -0.4243,
+    "radius": 6.0,
+    "territoryTypeId": 256,
+    "label": "pack-reference",
+    "bnpcBaseId": 639,
+    "nameCandidate": {
+     "bnpcNameId": 0,
+     "displayNameTC": "",
+     "level": 23,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": false
+    },
+    "wave": 1
+   },
+   {
+    "param": "INIT_POP_02",
+    "levelRow": 4004495,
+    "levelType": 9,
+    "position": [
+     -505.249,
+     -22.951,
+     110.198
+    ],
+    "yaw": -1.1679,
+    "radius": 6.0,
+    "territoryTypeId": 256,
+    "label": "pack-reference",
+    "bnpcBaseId": 639,
+    "nameCandidate": {
+     "bnpcNameId": 0,
+     "displayNameTC": "",
+     "level": 23,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": false
+    },
+    "wave": 2
+   },
+   {
+    "param": "INIT_POP_BOSS",
+    "levelRow": 4004491,
+    "levelType": 9,
+    "position": [
+     -507.504,
+     -22.851,
+     109.759
+    ],
+    "yaw": -0.8032,
+    "radius": 6.0,
+    "territoryTypeId": 256,
+    "label": "pack-reference",
+    "bnpcBaseId": 640,
+    "nameCandidate": {
+     "bnpcNameId": 698,
+     "displayNameTC": "暴風拳 札納・莉艾佳",
+     "level": 25,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": "boss"
+   }
+  ],
+  "waveGroups": {
+   "1": [
+    "INIT_POP_01"
+   ],
+   "2": [
+    "INIT_POP_02"
+   ],
+   "boss": [
+    "INIT_POP_BOSS"
+   ]
+  },
+  "count": 3,
+  "nameNote": "BNpcName is NOT bound by any local source for these placements; nameCandidate is reference tier only (AGENTS.md: placement evidence is separate from BNpcBase/ModelChara)"
+ },
+ "otherLayout": [
+  {
+   "param": "LOC_POS_ACTOR0",
+   "levelRow": 4011257,
+   "levelType": 5,
+   "position": [
+    -520.496,
+    -21.461,
+    123.399
+   ],
+   "yaw": -0.5387,
+   "radius": 0.5,
+   "territoryTypeId": 256,
+   "label": "pack-reference"
+  },
+  {
+   "param": "LOC_POS_ACTOR1",
+   "levelRow": 4011258,
+   "levelType": 5,
+   "position": [
+    -507.499,
+    -22.851,
+    109.775
+   ],
+   "yaw": -0.7854,
+   "radius": 0.5,
+   "territoryTypeId": 256,
+   "label": "pack-reference"
+  },
+  {
+   "param": "LOC_POS_ACTOR2",
+   "levelRow": 4011259,
+   "levelType": 5,
+   "position": [
+    -517.922,
+    -21.68,
+    117.943
+   ],
+   "yaw": 1.0189,
+   "radius": 0.5,
+   "territoryTypeId": 256,
+   "label": "pack-reference"
+  }
+ ],
+ "cutscenes": [],
+ "yellKeys": [],
+ "winLose": {
+  "win": {
+   "source": "none",
+   "adapted": "all enemies of every listed wave defeated (boss wave last)",
+   "label": "改編"
+  },
+  "lose": {
+   "source": "none",
+   "adapted": "player KO (allies do not count) -> duty fails, return to the entry point, quest stays at the same sequence",
+   "label": "改編"
+  },
+  "timeLimit": {
+   "source": "client-sheet",
+   "value": 30,
+   "failureRule": "改編: timeout counts as lose"
+  }
+ },
+ "enemyActions": {
+  "candidates": [],
+  "note": "owner, schedule and probability are UNKNOWN in every local source; candidates are DEF_ACTION_* params joined to Action rows only",
+  "videoObservedCasts": null
+ },
+ "adaptedProposal": {
+  "label": "改編 (adapted; not original behaviour)",
+  "start": {
+   "position": [
+    -518.0,
+    -21.575,
+    122.373
+   ],
+   "yaw": 2.6622,
+   "basis": "ally start Level row"
+  },
+  "waves": [
+   {
+    "wave": 1,
+    "members": [
+     "INIT_POP_01"
+    ],
+    "trigger": "battle-start"
+   },
+   {
+    "wave": 2,
+    "members": [
+     "INIT_POP_02"
+    ],
+    "trigger": "previous-wave-defeated"
+   },
+   {
+    "wave": 3,
+    "members": [
+     "INIT_POP_BOSS"
+    ],
+    "trigger": "previous-wave-defeated",
+    "boss": true
+   }
+  ],
+  "enemyActionRule": "use the DEF_ACTION candidates at the generic enemy cadence of the project's field rule; none of the timings is from source",
+  "sourceAdaptation": null
+ },
+ "layoutIdentityCandidates": null,
+ "tiers": {
+  "sheet": "client-sheet",
+  "layout": "pack-reference",
+  "names": "reference candidate only",
+  "script": "client-lua-static",
+  "proposal": "改編"
+ }
+}

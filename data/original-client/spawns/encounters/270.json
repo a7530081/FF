@@ -1,0 +1,1293 @@
+{
+ "schemaVersion": 1,
+ "tool": "original-client-spawns-arr/2026-12-06.1",
+ "generated": "2026-12-06",
+ "territory": {
+  "territoryType": 270,
+  "bg": "w1f2",
+  "placeNameId": 43,
+  "placeName": "中薩納蘭",
+  "collisionBounds": {
+   "min": [
+    -793.6,
+    -100.222,
+    -640.0
+   ],
+   "max": [
+    1985.592,
+    161.742,
+    1827.279
+   ]
+  },
+  "collisionBoundsSource": "state/conversion-cache/territories/w1f2/collision/manifest.json"
+ },
+ "status": "candidate-data; nothing is official; runtime_ready=false; not verified in the client",
+ "clientLayoutFinding": {
+  "battleNpcObjectsInLevelLgb": null,
+  "summary": "Not measured here: no level file was read for this territory (no scan, per task). The world evidence pack (v3) reports BattleNPC objects in only two planner.lgb files, f1d1 (170, name id 0) and the w1f2 planner (12); that claim is not re-verified. Placements below come from the legacy export, AkuTrack observations and the Level sheet.",
+  "audit": null
+ },
+ "sources": {
+  "sapphire_33_reference": {
+   "repository": "https://github.com/SapphireServer/Sapphire",
+   "commit": "620aed104d06943b229c1dd2d18e60fd5088d76d",
+   "licence": "AGPL-3.0",
+   "scope": "README targets international 3.3; capture build unknown; joined by zone code == TC TerritoryType.Name (without _re)",
+   "viaPack": "tables/sapphire_legacy_layouts.jsonl.gz, tables/sapphire_legacy_patrol_points.jsonl.gz",
+   "fileSha256": [
+    "e0b5fdc49d957cb8db902da6b64786c7ed1310b476a14cc2267460280b354edd"
+   ]
+  },
+  "akutrack_api_observations": {
+   "path": "work/world-evidence-pack/v5-objects/aku_track_observations/catalogue/battle_npc_observations.jsonl.gz",
+   "sha256": "f5d351faac0e138b98d4d098d871b61536f4df66e588b10f2d382a8ceb2c78bb",
+   "scope": "community collector observations (AkuTrack API snapshot, 643,591 BattleNpc rows, international data, collector version/patch unknown, all rows _TW_7_3_verified=false); position = where an actor was seen; no HP, level or hostility flag; several rows per monster"
+  },
+  "tc_sheet:Level": {
+   "sheet": "Level (TC), via tables/tw_client_placement_references.jsonl.gz",
+   "commit": "8adc04cbe4eb469017025a80d9a439451805523d"
+  },
+  "tc_sheet": {
+   "installedSheets": {
+    "BNpcName.exh": "3792f3ab9a9ab56e7efc87ca6a2b5753c43c7a524d0cb6ee547b99f1ca68159b",
+    "BNpcName_0_tc.exd": "bdc0caaaa41d34bcc14a31f5ef2a0571eeea28bc0dd0845e6ad68875496d2106",
+    "BNpcBase.exh": "16fefa46af7acff88e5de7e2cd09ba4db31f5333780a96ad09c3d61a48f71261",
+    "BNpcBase_0.exd": "d6750ce3df187b648f2ad50ebf44eee0e8b51356e01f685cfd06e8e5a807477a",
+    "TerritoryType.exh": "374b7abf80c4fb479e08358b64d551583eec51f0d7f31da5914460f16c20921f",
+    "TerritoryType_1.exd": "3d5a8bc81568adc71de19364fcafae651172b8117bcc087b6145408eeedfa280",
+    "PlaceName.exh": "6814b0a42111a0ae18dd4832ae25baadd7e5975708e3310af9b44b584ee5a37c",
+    "PlaceName_0_tc.exd": "c08038ae03e433b8836f3937fd4e5d4c68c871548bdf9d41a277e882e5a01f5f",
+    "ContentFinderCondition.exh": "5ed31a4712fcbf6959291776b689697161db12d47f751ab55f14205b9e1f91be",
+    "ContentFinderCondition_0_tc.exd": "1da6f8f18bfd8ece8f4e567815d8e1fe3806618634cc4bd359193b52d9f358d6"
+   }
+  },
+  "client_planner_lgb_retained_fields": {
+   "path": "work/world-evidence-pack/v3/research_completion/rule_completion/verified_retained_bnpc/official_retained_bnpc_fields_all.jsonl.gz",
+   "used": false
+  }
+ },
+ "fieldProvenance": {
+  "ambient[].bnpcBase / points[].*raw": {
+   "source": "sapphire_33_reference",
+   "tier": "legacy_layout_candidate",
+   "note": "Old PS3-era placement export; raw values; nothing here is verified for the installed 7.3 client."
+  },
+  "ambient[].bnpcName.tcName": {
+   "source": "tc_sheet:BNpcName column 0 (installed TC exd)",
+   "tier": "client_sheet"
+  },
+  "ambient[].interpreted.*": {
+   "source": "project rules named in each entry",
+   "tier": "implementation_choice"
+  },
+  "ambient[].hp": {
+   "source": "stats_monster_hp_context_groups_community",
+   "tier": "observation_cluster",
+   "note": "null for every territory in this batch"
+  },
+  "candidateClusters[]": {
+   "source": "akutrack_api_observations",
+   "tier": "observation_cluster",
+   "note": "Greedy leader clusters (radius 15.0 m, implementation_choice) of observed actor positions. Not spawn anchors; wander/respawn null; level null (the source has none)."
+  },
+  "separate.levelSheet[]": {
+   "source": "tc_sheet:Level",
+   "tier": "client_layout",
+   "note": "Client Level sheet rows of type 9 (Object = BNpcBase)."
+  },
+  "x_arr.*": {
+   "source": "this batch (work/spawn-data/build_spawns_arr.py)",
+   "tier": "implementation_choice",
+   "note": "Extension fields: pack and boss hints are INFERRED from layer names, BNpcBase.Rank and proximity; none is evidence of a rule."
+  }
+ },
+ "ambient": [
+  {
+   "groupKey": "270.ambient.945.933",
+   "bnpcBase": {
+    "value": 933,
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 945,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "tcName": {
+     "value": "布蘭伽",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelRange": {
+    "value": [
+     12,
+     12
+    ],
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate"
+   },
+   "count": 1,
+   "layers": [
+    "QB_ManWil005_001"
+   ],
+   "interpreted": {
+    "respawnSeconds": {
+     "byRawValue": {
+      "120": 1
+     },
+     "tier": "implementation_choice",
+     "rule": "popInterval read as seconds (unit not stated by the export; Sapphire Territory.cpp compares seconds)"
+    },
+    "wanderRadiusM": {
+     "byRawValue": {
+      "6": 1
+     },
+     "tier": "implementation_choice",
+     "rule": "wanderingRange read as metres around the anchor; 0 = stationary"
+    },
+    "aggro": {
+     "byAssumedValue": {
+      "presence 60 m": 1
+     },
+     "tier": "implementation_choice",
+     "rule": "activeType 1 = passive, otherwise the Sense/SenseRange pairs (SenseType names after Sapphire Common.h); no level-difference shrink or cone applied"
+    }
+   },
+   "points": [
+    {
+     "instanceId": 4077147,
+     "position": [
+      163.4088,
+      8.1025,
+      549.0959
+     ],
+     "rotationRad": 1.2787,
+     "level": 12,
+     "layer": "QB_ManWil005_001",
+     "layerGroupId": 86137,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       60,
+       10
+      ],
+      "senseRangeRate": 0.009999999776482582,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 0,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/QB_ManWil005_001/bnpcs/4077147",
+     "x_arr": {
+      "packId": "270:legacy:pack001"
+     }
+    }
+   ],
+   "hp": {
+    "value": null,
+    "levelsWithoutObservation": [
+     12
+    ],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster",
+    "note": "no HP observation exists for this territory in the pack (the table covers 16 field maps and some later territories only); never invented"
+   },
+   "observedInMappy": {
+    "rows": 0,
+    "levels": [],
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no Mappy rows exist for this territory in the pack"
+   },
+   "x_arr": {
+    "bnpcBaseSheet": {
+     "value": {
+      "battalion": 4,
+      "linkRace": 0,
+      "rank": 0,
+      "scale": 1.0,
+      "modelChara": 363,
+      "behavior": 0
+     },
+     "source": "tc_sheet:BNpcBase (cols Behavior,Battalion,LinkRace,Rank,Scale,ModelChara)",
+     "tier": "client_sheet"
+    },
+    "observedInAku": {
+     "rows": 2,
+     "source": "akutrack_api_observations",
+     "tier": "observation_cluster",
+     "clusters": [
+      {
+       "clusterId": "obs:270:933:945:0",
+       "centroid": [
+        165.1531,
+        8.2712,
+        548.5084
+       ],
+       "members": 2,
+       "memberRadiusM": 1.85,
+       "levels": [],
+       "observationIds": [
+        "aku:794350",
+        "aku:46938382"
+       ],
+       "x_arr": {
+        "source": "akutrack_api_observations",
+        "tier": "observation_cluster",
+        "spreadP90M": 1.85,
+        "extentM": 3.7,
+        "roamCandidate": false,
+        "modelCharaIdSeen": [
+         363
+        ],
+        "hitRadiusSeen": [
+         1.2
+        ]
+       }
+      }
+     ]
+    },
+    "bossHint": {
+     "value": false,
+     "label": "INFERRED",
+     "tier": "implementation_choice",
+     "basis": [
+      "none"
+     ]
+    }
+   }
+  },
+  {
+   "groupKey": "270.ambient.942.885",
+   "bnpcBase": {
+    "value": 885,
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 942,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "tcName": {
+     "value": "布蘭伽的隨從",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelRange": {
+    "value": [
+     4,
+     4
+    ],
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate"
+   },
+   "count": 6,
+   "layers": [
+    "QB_ManWil005_001"
+   ],
+   "interpreted": {
+    "respawnSeconds": {
+     "byRawValue": {
+      "120": 6
+     },
+     "tier": "implementation_choice",
+     "rule": "popInterval read as seconds (unit not stated by the export; Sapphire Territory.cpp compares seconds)"
+    },
+    "wanderRadiusM": {
+     "byRawValue": {
+      "6": 6
+     },
+     "tier": "implementation_choice",
+     "rule": "wanderingRange read as metres around the anchor; 0 = stationary"
+    },
+    "aggro": {
+     "byAssumedValue": {
+      "presence 60 m": 6
+     },
+     "tier": "implementation_choice",
+     "rule": "activeType 1 = passive, otherwise the Sense/SenseRange pairs (SenseType names after Sapphire Common.h); no level-difference shrink or cone applied"
+    }
+   },
+   "points": [
+    {
+     "instanceId": 4077151,
+     "position": [
+      152.0712,
+      9.5623,
+      570.1115
+     ],
+     "rotationRad": 1.1921,
+     "level": 4,
+     "layer": "QB_ManWil005_001",
+     "layerGroupId": 86137,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       60,
+       10
+      ],
+      "senseRangeRate": 0.009999999776482582,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 0,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/QB_ManWil005_001/bnpcs/4077151",
+     "x_arr": {
+      "packId": "270:legacy:pack000"
+     }
+    },
+    {
+     "instanceId": 4077152,
+     "position": [
+      150.442,
+      8.442,
+      571.2769
+     ],
+     "rotationRad": 1.44,
+     "level": 4,
+     "layer": "QB_ManWil005_001",
+     "layerGroupId": 86137,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       60,
+       10
+      ],
+      "senseRangeRate": 0.009999999776482582,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 0,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/QB_ManWil005_001/bnpcs/4077152",
+     "x_arr": {
+      "packId": "270:legacy:pack000"
+     }
+    },
+    {
+     "instanceId": 4077427,
+     "position": [
+      147.8611,
+      8.2446,
+      559.1503
+     ],
+     "rotationRad": 1.0,
+     "level": 4,
+     "layer": "QB_ManWil005_001",
+     "layerGroupId": 86137,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       60,
+       10
+      ],
+      "senseRangeRate": 0.009999999776482582,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 0,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/QB_ManWil005_001/bnpcs/4077427",
+     "x_arr": {
+      "packId": "270:legacy:pack000"
+     }
+    },
+    {
+     "instanceId": 4077428,
+     "position": [
+      147.2378,
+      8.225,
+      562.2847
+     ],
+     "rotationRad": 1.4448,
+     "level": 4,
+     "layer": "QB_ManWil005_001",
+     "layerGroupId": 86137,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       60,
+       10
+      ],
+      "senseRangeRate": 0.009999999776482582,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 0,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/QB_ManWil005_001/bnpcs/4077428",
+     "x_arr": {
+      "packId": "270:legacy:pack000"
+     }
+    },
+    {
+     "instanceId": 4077429,
+     "position": [
+      152.8436,
+      7.9727,
+      558.1548
+     ],
+     "rotationRad": 0.8293,
+     "level": 4,
+     "layer": "QB_ManWil005_001",
+     "layerGroupId": 86137,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       60,
+       10
+      ],
+      "senseRangeRate": 0.009999999776482582,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 0,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/QB_ManWil005_001/bnpcs/4077429",
+     "x_arr": {
+      "packId": "270:legacy:pack000"
+     }
+    },
+    {
+     "instanceId": 4077430,
+     "position": [
+      146.9495,
+      7.9078,
+      561.3118
+     ],
+     "rotationRad": 0.3549,
+     "level": 4,
+     "layer": "QB_ManWil005_001",
+     "layerGroupId": 86137,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       60,
+       10
+      ],
+      "senseRangeRate": 0.009999999776482582,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 0,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/QB_ManWil005_001/bnpcs/4077430",
+     "x_arr": {
+      "packId": "270:legacy:pack000"
+     }
+    }
+   ],
+   "hp": {
+    "value": null,
+    "levelsWithoutObservation": [
+     4
+    ],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster",
+    "note": "no HP observation exists for this territory in the pack (the table covers 16 field maps and some later territories only); never invented"
+   },
+   "observedInMappy": {
+    "rows": 0,
+    "levels": [],
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no Mappy rows exist for this territory in the pack"
+   },
+   "x_arr": {
+    "bnpcBaseSheet": {
+     "value": {
+      "battalion": 4,
+      "linkRace": 0,
+      "rank": 0,
+      "scale": 0.5,
+      "modelChara": 363,
+      "behavior": 0
+     },
+     "source": "tc_sheet:BNpcBase (cols Behavior,Battalion,LinkRace,Rank,Scale,ModelChara)",
+     "tier": "client_sheet"
+    },
+    "observedInAku": {
+     "rows": 10,
+     "source": "akutrack_api_observations",
+     "tier": "observation_cluster",
+     "clusters": [
+      {
+       "clusterId": "obs:270:885:942:0",
+       "centroid": [
+        154.0529,
+        7.8617,
+        561.9623
+       ],
+       "members": 6,
+       "memberRadiusM": 10.01,
+       "levels": [],
+       "observationIds": [
+        "aku:794356",
+        "aku:794355",
+        "aku:28077555",
+        "aku:1602482",
+        "aku:1486410",
+        "aku:794357"
+       ],
+       "x_arr": {
+        "source": "akutrack_api_observations",
+        "tier": "observation_cluster",
+        "spreadP90M": 10.01,
+        "extentM": 21.15,
+        "roamCandidate": false,
+        "modelCharaIdSeen": [
+         363
+        ],
+        "hitRadiusSeen": [
+         0.6
+        ]
+       }
+      },
+      {
+       "clusterId": "obs:270:885:942:1",
+       "centroid": [
+        170.8582,
+        8.8739,
+        551.0595
+       ],
+       "members": 4,
+       "memberRadiusM": 7.81,
+       "levels": [],
+       "observationIds": [
+        "aku:1486573",
+        "aku:26607518",
+        "aku:16391792",
+        "aku:20796083"
+       ],
+       "x_arr": {
+        "source": "akutrack_api_observations",
+        "tier": "observation_cluster",
+        "spreadP90M": 7.81,
+        "extentM": 14.63,
+        "roamCandidate": false,
+        "modelCharaIdSeen": [
+         363
+        ],
+        "hitRadiusSeen": [
+         0.6
+        ]
+       }
+      }
+     ]
+    },
+    "bossHint": {
+     "value": false,
+     "label": "INFERRED",
+     "tier": "implementation_choice",
+     "basis": [
+      "none"
+     ]
+    }
+   }
+  },
+  {
+   "groupKey": "270.ambient.1377.883",
+   "bnpcBase": {
+    "value": 883,
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 1377,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "tcName": {
+     "value": "帥氣的男子",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelRange": {
+    "value": [
+     50,
+     50
+    ],
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate"
+   },
+   "count": 1,
+   "layers": [
+    "QB_ManWil005_001"
+   ],
+   "interpreted": {
+    "respawnSeconds": {
+     "byRawValue": {
+      "120": 1
+     },
+     "tier": "implementation_choice",
+     "rule": "popInterval read as seconds (unit not stated by the export; Sapphire Territory.cpp compares seconds)"
+    },
+    "wanderRadiusM": {
+     "byRawValue": {
+      "6": 1
+     },
+     "tier": "implementation_choice",
+     "rule": "wanderingRange read as metres around the anchor; 0 = stationary"
+    },
+    "aggro": {
+     "byAssumedValue": {
+      "presence 60 m": 1
+     },
+     "tier": "implementation_choice",
+     "rule": "activeType 1 = passive, otherwise the Sense/SenseRange pairs (SenseType names after Sapphire Common.h); no level-difference shrink or cone applied"
+    }
+   },
+   "points": [
+    {
+     "instanceId": 4077150,
+     "position": [
+      188.4421,
+      10.6523,
+      540.848
+     ],
+     "rotationRad": -0.9332,
+     "level": 50,
+     "layer": "QB_ManWil005_001",
+     "layerGroupId": 86137,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       60,
+       0
+      ],
+      "senseRangeRate": 0.009999999776482582,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 8,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/QB_ManWil005_001/bnpcs/4077150",
+     "x_arr": {
+      "packId": "270:legacy:pack002"
+     }
+    }
+   ],
+   "hp": {
+    "value": null,
+    "levelsWithoutObservation": [
+     50
+    ],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster",
+    "note": "no HP observation exists for this territory in the pack (the table covers 16 field maps and some later territories only); never invented"
+   },
+   "observedInMappy": {
+    "rows": 0,
+    "levels": [],
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no Mappy rows exist for this territory in the pack"
+   },
+   "x_arr": {
+    "bnpcBaseSheet": {
+     "value": {
+      "battalion": 0,
+      "linkRace": 0,
+      "rank": 0,
+      "scale": 1.0,
+      "modelChara": 0,
+      "behavior": 0
+     },
+     "source": "tc_sheet:BNpcBase (cols Behavior,Battalion,LinkRace,Rank,Scale,ModelChara)",
+     "tier": "client_sheet"
+    },
+    "observedInAku": {
+     "rows": 2,
+     "source": "akutrack_api_observations",
+     "tier": "observation_cluster",
+     "clusters": [
+      {
+       "clusterId": "obs:270:883:1377:0",
+       "centroid": [
+        186.7174,
+        10.4397,
+        541.4101
+       ],
+       "members": 2,
+       "memberRadiusM": 1.83,
+       "levels": [],
+       "observationIds": [
+        "aku:46938381",
+        "aku:794349"
+       ],
+       "x_arr": {
+        "source": "akutrack_api_observations",
+        "tier": "observation_cluster",
+        "spreadP90M": 1.83,
+        "extentM": 3.65,
+        "roamCandidate": false,
+        "modelCharaIdSeen": [
+         0
+        ],
+        "hitRadiusSeen": [
+         0.5
+        ]
+       }
+      }
+     ]
+    },
+    "bossHint": {
+     "value": false,
+     "label": "INFERRED",
+     "tier": "implementation_choice",
+     "basis": [
+      "none"
+     ]
+    },
+    "hostilityUndecided": {
+     "value": true,
+     "label": "INFERRED",
+     "basis": "BNpcBase.Battalion=0 (not 4); placed in a legacy encounter layer; could be an enemy, an ally or a scripted NPC; not decided here"
+    }
+   }
+  }
+ ],
+ "candidateClusters": [],
+ "separate": {
+  "legacyFate": [],
+  "legacyQuest": [],
+  "legacyGuard": [],
+  "legacyTrainingDummy": [],
+  "legacyOther": [],
+  "ambientWithoutBnpcNameBinding": [],
+  "levelSheet": [
+   {
+    "levelRowId": 4077147,
+    "bnpcBase": {
+     "value": 933,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     163.409,
+     8.1025,
+     549.096
+    ],
+    "radius": 6.0,
+    "yaw": 1.8629,
+    "mapId": 21,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4077147,
+     "groupKey": "QB_ManWil005_001",
+     "baseEqual": true,
+     "distanceM": 0.0,
+     "bnpcNameId": 945,
+     "tcName": "布蘭伽"
+    }
+   },
+   {
+    "levelRowId": 4077150,
+    "bnpcBase": {
+     "value": 883,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     188.442,
+     10.6523,
+     540.848
+    ],
+    "radius": 6.0,
+    "yaw": -0.933221,
+    "mapId": 21,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4077150,
+     "groupKey": "QB_ManWil005_001",
+     "baseEqual": true,
+     "distanceM": 0.0,
+     "bnpcNameId": 1377,
+     "tcName": "帥氣的男子"
+    }
+   },
+   {
+    "levelRowId": 4077151,
+    "bnpcBase": {
+     "value": 885,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     152.071,
+     9.5623,
+     570.112
+    ],
+    "radius": 6.0,
+    "yaw": 1.9495,
+    "mapId": 21,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4077151,
+     "groupKey": "QB_ManWil005_001",
+     "baseEqual": true,
+     "distanceM": 0.001,
+     "bnpcNameId": 942,
+     "tcName": "布蘭伽的隨從"
+    }
+   },
+   {
+    "levelRowId": 4077152,
+    "bnpcBase": {
+     "value": 885,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     150.442,
+     8.442,
+     571.277
+    ],
+    "radius": 6.0,
+    "yaw": 1.70159,
+    "mapId": 21,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4077152,
+     "groupKey": "QB_ManWil005_001",
+     "baseEqual": true,
+     "distanceM": 0.0,
+     "bnpcNameId": 942,
+     "tcName": "布蘭伽的隨從"
+    }
+   },
+   {
+    "levelRowId": 4077427,
+    "bnpcBase": {
+     "value": 885,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     147.861,
+     8.2446,
+     559.15
+    ],
+    "radius": 6.0,
+    "yaw": 0.999996,
+    "mapId": 21,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4077427,
+     "groupKey": "QB_ManWil005_001",
+     "baseEqual": true,
+     "distanceM": 0.0,
+     "bnpcNameId": 942,
+     "tcName": "布蘭伽的隨從"
+    }
+   },
+   {
+    "levelRowId": 4077428,
+    "bnpcBase": {
+     "value": 885,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     147.238,
+     8.225,
+     562.285
+    ],
+    "radius": 6.0,
+    "yaw": 1.44476,
+    "mapId": 21,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4077428,
+     "groupKey": "QB_ManWil005_001",
+     "baseEqual": true,
+     "distanceM": 0.0,
+     "bnpcNameId": 942,
+     "tcName": "布蘭伽的隨從"
+    }
+   },
+   {
+    "levelRowId": 4077429,
+    "bnpcBase": {
+     "value": 885,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     152.844,
+     7.9726,
+     558.155
+    ],
+    "radius": 6.0,
+    "yaw": 2.31227,
+    "mapId": 21,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4077429,
+     "groupKey": "QB_ManWil005_001",
+     "baseEqual": true,
+     "distanceM": 0.0,
+     "bnpcNameId": 942,
+     "tcName": "布蘭伽的隨從"
+    }
+   },
+   {
+    "levelRowId": 4077430,
+    "bnpcBase": {
+     "value": 885,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     146.949,
+     7.9078,
+     561.312
+    ],
+    "radius": 6.0,
+    "yaw": 2.78666,
+    "mapId": 21,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4077430,
+     "groupKey": "QB_ManWil005_001",
+     "baseEqual": true,
+     "distanceM": 0.001,
+     "bnpcNameId": 942,
+     "tcName": "布蘭伽的隨從"
+    }
+   }
+  ],
+  "observedHuntMarks": [],
+  "observedPairsOnlyInSapphireNonAmbient": [],
+  "observedFateRows": []
+ },
+ "counts": {
+  "ambientGroups": 3,
+  "ambientPoints": 8,
+  "candidateClusterGroups": 0,
+  "candidateClusters": 0,
+  "tiers": {
+   "legacy_layout_candidate": 3,
+   "observation_cluster": 0,
+   "client_layout": 8,
+   "implementation_choice": "interpreted values inside ambient[].interpreted only; packs/boss hints under x_arr"
+  },
+  "separate": {
+   "legacyFate": 0,
+   "legacyQuest": 0,
+   "legacyGuard": 0,
+   "legacyTrainingDummy": 0,
+   "legacyOther": 0,
+   "levelSheet": 8,
+   "observedHuntMarks": 0,
+   "observedPairsOnlyInSapphireNonAmbient": 0
+  }
+ },
+ "x_arr": {
+  "territoryKind": "questBattle",
+  "territoryTypeName": "e0041",
+  "zoneCodeJoin": "e0041",
+  "contentFinderCondition": {
+   "contentFinderConditionId": 335,
+   "tcName": "",
+   "levelRange": [
+    0,
+    8
+   ]
+  },
+  "nameBindingRule": "every placement carries a BNpcName id whose text is the installed TC BNpcName column 0, verbatim; rows with name id 0 or no TC text are listed in excluded[], never placed",
+  "excluded": [],
+  "akuDuplicateRowsDropped": 0,
+  "excludedAllyCandidates": [],
+  "excludedLegacyDummyRows": [],
+  "sectionRelation": {
+   "ambientAndCandidateClustersAreAlternatives": false,
+   "candidateClusterGroupsDuplicatingLegacyName": 0,
+   "candidateClustersDuplicatingLegacyName": 0,
+   "warning": "A candidateClusters group flagged duplicatesLegacyAmbientByName is the same monster name under another BNpcBase as an ambient group; a consumer that reads both sections would populate it twice. Pick one family per name. The server loader reads ambient only."
+  },
+  "packs": [
+   {
+    "packId": "270:legacy:pack000",
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "members": [
+     4077151,
+     4077152,
+     4077427,
+     4077428,
+     4077429,
+     4077430
+    ],
+    "memberGroupKeys": [
+     "270.ambient.942.885"
+    ],
+    "centroid": [
+     149.5675,
+     8.3924,
+     563.715
+    ],
+    "radiusM": 7.61,
+    "bossHint": false,
+    "bossHintLabel": "INFERRED",
+    "linkRule": "single linkage <= 12.0 m (implementation_choice)"
+   },
+   {
+    "packId": "270:legacy:pack001",
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "members": [
+     4077147
+    ],
+    "memberGroupKeys": [
+     "270.ambient.945.933"
+    ],
+    "centroid": [
+     163.4088,
+     8.1025,
+     549.0959
+    ],
+    "radiusM": 0.0,
+    "bossHint": false,
+    "bossHintLabel": "INFERRED",
+    "linkRule": "single linkage <= 12.0 m (implementation_choice)"
+   },
+   {
+    "packId": "270:legacy:pack002",
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "members": [
+     4077150
+    ],
+    "memberGroupKeys": [
+     "270.ambient.1377.883"
+    ],
+    "centroid": [
+     188.4421,
+     10.6523,
+     540.848
+    ],
+    "radiusM": 0.0,
+    "bossHint": false,
+    "bossHintLabel": "INFERRED",
+    "linkRule": "single linkage <= 12.0 m (implementation_choice)"
+   }
+  ],
+  "packRule": "single linkage 12.0 m per source family (legacy / observed), implementation_choice; bossHint INFERRED",
+  "clientPlanner": null,
+  "levelHpNote": "level only where the Sapphire row has one (legacy_layout_candidate); HP null everywhere; Aku clusters carry no level",
+  "notVerifiedInClient": true
+ }
+}

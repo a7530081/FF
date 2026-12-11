@@ -1,0 +1,1196 @@
+{
+ "schemaVersion": 1,
+ "sourceClientVersion": "2026.11.05.0000.0000",
+ "job": {
+  "id": 40,
+  "abbr": "SGE",
+  "name": "賢者",
+  "nameEnglish": "Sage",
+  "role": "healer",
+  "parentId": null,
+  "parentAbbr": null,
+  "isBaseClass": false,
+  "startingLevel": 70,
+  "unlockQuestId": 69603,
+  "soulCrystalItemId": 33355,
+  "limitBreakActionIds": [
+   206,
+   207,
+   24859
+  ],
+  "replaceActionRow": 19,
+  "isLimitedJob": false
+ },
+ "provenanceLegend": {
+  "sheet": "read from a local TC sheet column (see evidence columnChecks)",
+  "parsed": "parsed from SeString-evaluated description text at the bracket's job/level",
+  "inferred": "derived by a documented rule; check rule/confidence",
+  "not-derivable-from-local-sheets": "local data does not carry this value; take it from the official guide"
+ },
+ "generatedBy": "tools/job_audit/build_skill_defs.py",
+ "draftPoolWarning": "Complete source inventory. Never use this list directly as a draft pool.",
+ "traits": [
+  {
+   "id": 368,
+   "name": "技能效果提高",
+   "sheet": {
+    "level": 20,
+    "classJobId": 40,
+    "classJobCategory": 181,
+    "quest": null,
+    "icon": {
+     "id": 5185,
+     "path": "ui/icon/005000/005185.tex"
+    },
+    "value": 10
+   },
+   "description": "除自動攻擊外的技能造成的傷害提高至基本值的1.1倍，恢復技能的恢復量也提高至基本值的1.1倍",
+   "parsed": {
+    "mentionsActions": [],
+    "modifications": [],
+    "items": [],
+    "unparsedFragments": [
+     {
+      "line": "除自動攻擊外的技能造成的傷害提高至基本值的1.1倍，恢復技能的恢復量也提高至基本值的1.1倍",
+      "residue": "除自動攻擊外的技能造成的傷害提高至基本值的1.1倍，恢復技能的恢復量也提高至基本值的1.1倍",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 369,
+   "name": "技能效果提高II",
+   "sheet": {
+    "level": 40,
+    "classJobId": 40,
+    "classJobCategory": 181,
+    "quest": null,
+    "icon": {
+     "id": 5186,
+     "path": "ui/icon/005000/005186.tex"
+    },
+    "value": 30
+   },
+   "description": "除自動攻擊外的技能造成的傷害提高至基本值的1.3倍，恢復技能的恢復量也提高至基本值的1.3倍",
+   "parsed": {
+    "mentionsActions": [],
+    "modifications": [],
+    "items": [],
+    "unparsedFragments": [
+     {
+      "line": "除自動攻擊外的技能造成的傷害提高至基本值的1.3倍，恢復技能的恢復量也提高至基本值的1.3倍",
+      "residue": "除自動攻擊外的技能造成的傷害提高至基本值的1.3倍，恢復技能的恢復量也提高至基本值的1.3倍",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 370,
+   "name": "蛇膽",
+   "sheet": {
+    "level": 45,
+    "classJobId": 40,
+    "classJobCategory": 181,
+    "quest": null,
+    "icon": {
+     "id": 6451,
+     "path": "ui/icon/006000/006451.tex"
+    },
+    "value": 0
+   },
+   "description": "對自身附加蛇膽狀態\n最大階數：3階\n每隔20秒獲得一階蛇膽\n陷入無法戰鬥狀態不影響獲得蛇膽",
+   "parsed": {
+    "mentionsActions": [],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "grantsEffect",
+      "confidence": "medium",
+      "sourceSpan": "對自身附加蛇膽狀態",
+      "name": "蛇膽",
+      "target": "自身",
+      "knownStatusName": false
+     },
+     {
+      "kind": "maxStacks",
+      "confidence": "high",
+      "sourceSpan": "最大階數：3階",
+      "value": 3,
+      "subject": "蛇膽"
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "每隔20秒獲得一階蛇膽",
+      "residue": "每隔20秒獲得一階蛇膽",
+      "state": "none"
+     },
+     {
+      "line": "陷入無法戰鬥狀態不影響獲得蛇膽",
+      "residue": "陷入無法戰鬥狀態不影響獲得蛇膽",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 371,
+   "name": "賢學誓詞",
+   "sheet": {
+    "level": 54,
+    "classJobId": 40,
+    "classJobCategory": 181,
+    "quest": null,
+    "icon": {
+     "id": 6452,
+     "path": "ui/icon/006000/006452.tex"
+    },
+    "value": 0
+   },
+   "description": "部分技能的威力提高\n\n注藥的威力：250\n發炎的威力：330\n均衡注藥的威力：35",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "均衡注藥",
+      "actionIds": [
+       24293
+      ]
+     },
+     {
+      "name": "注藥",
+      "actionIds": [
+       24283
+      ]
+     },
+     {
+      "name": "發炎",
+      "actionIds": [
+       24289
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "注藥的威力：250",
+      "value": 250,
+      "condition": "注藥的",
+      "label": "注藥的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "發炎的威力：330",
+      "value": 330,
+      "condition": "發炎的",
+      "label": "發炎的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "均衡注藥的威力：35",
+      "value": 35,
+      "condition": "均衡注藥的",
+      "label": "均衡注藥的威力"
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "部分技能的威力提高",
+      "residue": "部分技能的威力提高",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 372,
+   "name": "賢學誓詞II",
+   "sheet": {
+    "level": 64,
+    "classJobId": 40,
+    "classJobCategory": 181,
+    "quest": null,
+    "icon": {
+     "id": 6453,
+     "path": "ui/icon/006000/006453.tex"
+    },
+    "value": 0
+   },
+   "description": "部分技能的威力提高\n\n注藥的威力：300\n發炎的威力：400\n均衡注藥的威力：40",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "均衡注藥",
+      "actionIds": [
+       24293
+      ]
+     },
+     {
+      "name": "注藥",
+      "actionIds": [
+       24283
+      ]
+     },
+     {
+      "name": "發炎",
+      "actionIds": [
+       24289
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "注藥的威力：300",
+      "value": 300,
+      "condition": "注藥的",
+      "label": "注藥的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "發炎的威力：400",
+      "value": 400,
+      "condition": "發炎的",
+      "label": "發炎的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "均衡注藥的威力：40",
+      "value": 40,
+      "condition": "均衡注藥的",
+      "label": "均衡注藥的威力"
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "部分技能的威力提高",
+      "residue": "部分技能的威力提高",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 373,
+   "name": "蛇刺",
+   "sheet": {
+    "level": 66,
+    "classJobId": 40,
+    "classJobCategory": 181,
+    "quest": null,
+    "icon": {
+     "id": 6454,
+     "path": "ui/icon/006000/006454.tex"
+    },
+    "value": 0
+   },
+   "description": "對自身附加蛇刺狀態\n最大階數：3階\n發動條件：均衡診斷或對自身附加的均衡預後因吸收到足夠的傷害而消失時",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "均衡診斷",
+      "actionIds": [
+       24291
+      ]
+     },
+     {
+      "name": "均衡預後",
+      "actionIds": [
+       24292
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "grantsEffect",
+      "confidence": "high",
+      "sourceSpan": "對自身附加蛇刺狀態",
+      "name": "蛇刺",
+      "target": "自身",
+      "knownStatusName": true
+     },
+     {
+      "kind": "maxStacks",
+      "confidence": "high",
+      "sourceSpan": "最大階數：3階",
+      "value": 3,
+      "subject": "蛇刺"
+     },
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：均衡診斷或對自身附加的均衡預後因吸收到足夠的傷害而消失時",
+      "text": "均衡診斷或對自身附加的均衡預後因吸收到足夠的傷害而消失時",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "均衡診斷或對自身附加的均衡預後因吸收到足夠的傷害而消失時"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 374,
+   "name": "攻擊魔法精通",
+   "sheet": {
+    "level": 72,
+    "classJobId": 40,
+    "classJobCategory": 181,
+    "quest": null,
+    "icon": {
+     "id": 6455,
+     "path": "ui/icon/006000/006455.tex"
+    },
+    "value": 0
+   },
+   "description": "注藥變為注藥II\n發炎變為發炎II\n均衡注藥變為均衡注藥II\n同時，箭毒的威力提高到300",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "均衡注藥II",
+      "actionIds": [
+       24308
+      ]
+     },
+     {
+      "name": "注藥II",
+      "actionIds": [
+       24306
+      ]
+     },
+     {
+      "name": "發炎II",
+      "actionIds": [
+       24307
+      ]
+     },
+     {
+      "name": "均衡注藥",
+      "actionIds": [
+       24293
+      ]
+     },
+     {
+      "name": "注藥",
+      "actionIds": [
+       24283
+      ]
+     },
+     {
+      "name": "發炎",
+      "actionIds": [
+       24289
+      ]
+     },
+     {
+      "name": "箭毒",
+      "actionIds": [
+       24304
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "注藥",
+      "toName": "注藥II",
+      "fromIds": [
+       24283
+      ],
+      "toIds": [
+       24306
+      ],
+      "sourceSpan": "注藥變為注藥II",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     },
+     {
+      "kind": "replacementText",
+      "fromName": "發炎",
+      "toName": "發炎II",
+      "fromIds": [
+       24289
+      ],
+      "toIds": [
+       24307
+      ],
+      "sourceSpan": "發炎變為發炎II",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     },
+     {
+      "kind": "replacementText",
+      "fromName": "均衡注藥",
+      "toName": "均衡注藥II",
+      "fromIds": [
+       24293
+      ],
+      "toIds": [
+       24308
+      ],
+      "sourceSpan": "均衡注藥變為均衡注藥II",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "注藥變為注藥II",
+      "fromName": "注藥",
+      "toName": "注藥II"
+     },
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "發炎變為發炎II",
+      "fromName": "發炎",
+      "toName": "發炎II"
+     },
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "均衡注藥變為均衡注藥II",
+      "fromName": "均衡注藥",
+      "toName": "均衡注藥II"
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "同時，箭毒的威力提高到300",
+      "residue": "箭毒的威力提高到300",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": [
+    {
+     "base": {
+      "id": 24289,
+      "name": "發炎"
+     },
+     "replacement": {
+      "id": 24307,
+      "name": "發炎II"
+     },
+     "source": "ReplaceAction[19].3",
+     "provenance": "sheet"
+    }
+   ]
+  },
+  {
+   "id": 375,
+   "name": "堅角清汁效果提高",
+   "sheet": {
+    "level": 78,
+    "classJobId": 40,
+    "classJobCategory": 181,
+    "quest": null,
+    "icon": {
+     "id": 6456,
+     "path": "ui/icon/006000/006456.tex"
+    },
+    "value": 0
+   },
+   "description": "堅角清汁追加HP持續恢復效果",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "堅角清汁",
+      "actionIds": [
+       24298
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [],
+    "unparsedFragments": [
+     {
+      "line": "堅角清汁追加HP持續恢復效果",
+      "residue": "堅角清汁追加HP持續恢復效果",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 376,
+   "name": "攻擊魔法精通II",
+   "sheet": {
+    "level": 82,
+    "classJobId": 40,
+    "classJobCategory": 181,
+    "quest": null,
+    "icon": {
+     "id": 6457,
+     "path": "ui/icon/006000/006457.tex"
+    },
+    "value": 0
+   },
+   "description": "注藥II變為注藥III\n發炎II變為發炎III\n均衡注藥II變為均衡注藥III\n失衡變為失衡II\n箭毒變為箭毒II",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "均衡注藥III",
+      "actionIds": [
+       24314
+      ]
+     },
+     {
+      "name": "均衡注藥II",
+      "actionIds": [
+       24308
+      ]
+     },
+     {
+      "name": "注藥III",
+      "actionIds": [
+       24312
+      ]
+     },
+     {
+      "name": "發炎III",
+      "actionIds": [
+       24313
+      ]
+     },
+     {
+      "name": "注藥II",
+      "actionIds": [
+       24306
+      ]
+     },
+     {
+      "name": "發炎II",
+      "actionIds": [
+       24307
+      ]
+     },
+     {
+      "name": "失衡II",
+      "actionIds": [
+       24315
+      ]
+     },
+     {
+      "name": "箭毒II",
+      "actionIds": [
+       24316
+      ]
+     },
+     {
+      "name": "失衡",
+      "actionIds": [
+       24297
+      ]
+     },
+     {
+      "name": "箭毒",
+      "actionIds": [
+       24304
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "注藥II",
+      "toName": "注藥III",
+      "fromIds": [
+       24306
+      ],
+      "toIds": [
+       24312
+      ],
+      "sourceSpan": "注藥II變為注藥III",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     },
+     {
+      "kind": "replacementText",
+      "fromName": "發炎II",
+      "toName": "發炎III",
+      "fromIds": [
+       24307
+      ],
+      "toIds": [
+       24313
+      ],
+      "sourceSpan": "發炎II變為發炎III",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     },
+     {
+      "kind": "replacementText",
+      "fromName": "均衡注藥II",
+      "toName": "均衡注藥III",
+      "fromIds": [
+       24308
+      ],
+      "toIds": [
+       24314
+      ],
+      "sourceSpan": "均衡注藥II變為均衡注藥III",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     },
+     {
+      "kind": "replacementText",
+      "fromName": "失衡",
+      "toName": "失衡II",
+      "fromIds": [
+       24297
+      ],
+      "toIds": [
+       24315
+      ],
+      "sourceSpan": "失衡變為失衡II",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     },
+     {
+      "kind": "replacementText",
+      "fromName": "箭毒",
+      "toName": "箭毒II",
+      "fromIds": [
+       24304
+      ],
+      "toIds": [
+       24316
+      ],
+      "sourceSpan": "箭毒變為箭毒II",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "注藥II變為注藥III",
+      "fromName": "注藥II",
+      "toName": "注藥III"
+     },
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "發炎II變為發炎III",
+      "fromName": "發炎II",
+      "toName": "發炎III"
+     },
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "均衡注藥II變為均衡注藥III",
+      "fromName": "均衡注藥II",
+      "toName": "均衡注藥III"
+     },
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "失衡變為失衡II",
+      "fromName": "失衡",
+      "toName": "失衡II"
+     },
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "箭毒變為箭毒II",
+      "fromName": "箭毒",
+      "toName": "箭毒II"
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": [
+    {
+     "base": {
+      "id": 24289,
+      "name": "發炎"
+     },
+     "replacement": {
+      "id": 24313,
+      "name": "發炎III"
+     },
+     "source": "ReplaceAction[19].3",
+     "provenance": "sheet"
+    },
+    {
+     "base": {
+      "id": 24297,
+      "name": "失衡"
+     },
+     "replacement": {
+      "id": 24315,
+      "name": "失衡II"
+     },
+     "source": "ReplaceAction[19].4",
+     "provenance": "sheet"
+    },
+    {
+     "base": {
+      "id": 24304,
+      "name": "箭毒"
+     },
+     "replacement": {
+      "id": 24316,
+      "name": "箭毒II"
+     },
+     "source": "ReplaceAction[19].5",
+     "provenance": "sheet"
+    }
+   ]
+  },
+  {
+   "id": 377,
+   "name": "治療技能效果提高",
+   "sheet": {
+    "level": 85,
+    "classJobId": 40,
+    "classJobCategory": 181,
+    "quest": null,
+    "icon": {
+     "id": 6826,
+     "path": "ui/icon/006000/006826.tex"
+    },
+    "value": 0
+   },
+   "description": "部分技能與防護罩的效果提高\n\n診斷的恢復力：450\n心關的恢復力：170\n均衡診斷的效果量：抵消相當於治療量180%的傷害\n均衡預後的效果量：抵消相當於治療量320%的傷害",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "均衡診斷",
+      "actionIds": [
+       24291
+      ]
+     },
+     {
+      "name": "均衡預後",
+      "actionIds": [
+       24292
+      ]
+     },
+     {
+      "name": "診斷",
+      "actionIds": [
+       24284
+      ]
+     },
+     {
+      "name": "心關",
+      "actionIds": [
+       24285
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "conditionalHealPotency",
+      "confidence": "medium",
+      "sourceSpan": "診斷的恢復力：450",
+      "value": 450,
+      "condition": "診斷的",
+      "label": "診斷的恢復力"
+     },
+     {
+      "kind": "conditionalHealPotency",
+      "confidence": "medium",
+      "sourceSpan": "心關的恢復力：170",
+      "value": 170,
+      "condition": "心關的",
+      "label": "心關的恢復力"
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "部分技能與防護罩的效果提高",
+      "residue": "部分技能與防護罩的效果提高",
+      "state": "none"
+     },
+     {
+      "line": "均衡診斷的效果量：抵消相當於治療量180%的傷害",
+      "residue": "均衡診斷的效果量：抵消相當於治療量180%的傷害",
+      "state": "none"
+     },
+     {
+      "line": "均衡預後的效果量：抵消相當於治療量320%的傷害",
+      "residue": "均衡預後的效果量：抵消相當於治療量320%的傷害",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 378,
+   "name": "活化效果提高",
+   "sheet": {
+    "level": 88,
+    "classJobId": 40,
+    "classJobCategory": 181,
+    "quest": null,
+    "icon": {
+     "id": 6458,
+     "path": "ui/icon/006000/006458.tex"
+    },
+    "value": -300
+   },
+   "description": "活化的冷卻時間縮短到90秒",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "活化",
+      "actionIds": [
+       24300
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [],
+    "unparsedFragments": [
+     {
+      "line": "活化的冷卻時間縮短到90秒",
+      "residue": "活化的冷卻時間縮短到90秒",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 510,
+   "name": "自生精通",
+   "sheet": {
+    "level": 60,
+    "classJobId": 40,
+    "classJobCategory": 181,
+    "quest": null,
+    "icon": {
+     "id": 6459,
+     "path": "ui/icon/006000/006459.tex"
+    },
+    "value": 0
+   },
+   "description": "自生變為自生II",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "自生II",
+      "actionIds": [
+       24302
+      ]
+     },
+     {
+      "name": "自生",
+      "actionIds": [
+       24288
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "自生",
+      "toName": "自生II",
+      "fromIds": [
+       24288
+      ],
+      "toIds": [
+       24302
+      ],
+      "sourceSpan": "自生變為自生II",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "自生變為自生II",
+      "fromName": "自生",
+      "toName": "自生II"
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": [
+    {
+     "base": {
+      "id": 24288,
+      "name": "自生"
+     },
+     "replacement": {
+      "id": 24302,
+      "name": "自生II"
+     },
+     "source": "ReplaceAction[19].6",
+     "provenance": "sheet"
+    }
+   ]
+  },
+  {
+   "id": 636,
+   "name": "拯救效果提高",
+   "sheet": {
+    "level": 94,
+    "classJobId": 40,
+    "classJobCategory": 181,
+    "quest": null,
+    "icon": {
+     "id": 6461,
+     "path": "ui/icon/006000/006461.tex"
+    },
+    "value": -300
+   },
+   "description": "拯救的冷卻時間縮短到60秒",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "拯救",
+      "actionIds": [
+       24294
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [],
+    "unparsedFragments": [
+     {
+      "line": "拯救的冷卻時間縮短到60秒",
+      "residue": "拯救的冷卻時間縮短到60秒",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 637,
+   "name": "均衡預後精通",
+   "sheet": {
+    "level": 96,
+    "classJobId": 40,
+    "classJobCategory": 181,
+    "quest": null,
+    "icon": {
+     "id": 6460,
+     "path": "ui/icon/006000/006460.tex"
+    },
+    "value": 0
+   },
+   "description": "均衡預後變為均衡預後II",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "均衡預後II",
+      "actionIds": [
+       37034
+      ]
+     },
+     {
+      "name": "均衡預後",
+      "actionIds": [
+       24292
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "均衡預後",
+      "toName": "均衡預後II",
+      "fromIds": [
+       24292
+      ],
+      "toIds": [
+       37034
+      ],
+      "sourceSpan": "均衡預後變為均衡預後II",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "均衡預後變為均衡預後II",
+      "fromName": "均衡預後",
+      "toName": "均衡預後II"
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 638,
+   "name": "自生II效果提高",
+   "sheet": {
+    "level": 98,
+    "classJobId": 40,
+    "classJobCategory": 181,
+    "quest": null,
+    "icon": {
+     "id": 6462,
+     "path": "ui/icon/006000/006462.tex"
+    },
+    "value": 0
+   },
+   "description": "「令目標所受的HP恢復效果提高10%」的持續時間延長到15秒",
+   "parsed": {
+    "mentionsActions": [],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "percentEffect",
+      "confidence": "medium",
+      "sourceSpan": "「令目標所受的HP恢復效果提高10%",
+      "text": "「令目標所受的HP恢復效果提高",
+      "percent": 10
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "「令目標所受的HP恢復效果提高10%」的持續時間延長到15秒",
+      "residue": "」的持續時間延長到15秒",
+      "state": "partial"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 644,
+   "name": "即刻詠唱效果提高",
+   "sheet": {
+    "level": 94,
+    "classJobId": 0,
+    "classJobCategory": 199,
+    "quest": null,
+    "icon": {
+     "id": 6828,
+     "path": "ui/icon/006000/006828.tex"
+    },
+    "value": -200
+   },
+   "description": "即刻詠唱的冷卻時間縮短到40秒",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "即刻詠唱",
+      "actionIds": [
+       7561
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [],
+    "unparsedFragments": [
+     {
+      "line": "即刻詠唱的冷卻時間縮短到40秒",
+      "residue": "即刻詠唱的冷卻時間縮短到40秒",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 669,
+   "name": "技能威力提高",
+   "sheet": {
+    "level": 94,
+    "classJobId": 40,
+    "classJobCategory": 181,
+    "quest": null,
+    "icon": {
+     "id": 6831,
+     "path": "ui/icon/006000/006831.tex"
+    },
+    "value": 0
+   },
+   "description": "部分技能的威力提高\n\n注藥III的威力：380\n箭毒II的威力：380\n魂靈風息的威力：380",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "注藥III",
+      "actionIds": [
+       24312
+      ]
+     },
+     {
+      "name": "箭毒II",
+      "actionIds": [
+       24316
+      ]
+     },
+     {
+      "name": "魂靈風息",
+      "actionIds": [
+       24318
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "注藥III的威力：380",
+      "value": 380,
+      "condition": "注藥III的",
+      "label": "注藥III的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "箭毒II的威力：380",
+      "value": 380,
+      "condition": "箭毒II的",
+      "label": "箭毒II的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "魂靈風息的威力：380",
+      "value": 380,
+      "condition": "魂靈風息的",
+      "label": "魂靈風息的威力"
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "部分技能的威力提高",
+      "residue": "部分技能的威力提高",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  }
+ ]
+}

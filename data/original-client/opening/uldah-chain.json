@@ -1,0 +1,445 @@
+{
+ "schema": "original-client-uldah-opening-chain/1",
+ "status": "engineering plan from static data; nothing here was played; order follows previous-quest links in the quest sheet (client-sheet) and data/story/msq/chain.json",
+ "labels": {
+  "client-sheet": "verified local",
+  "reference": "Sapphire 3.3 emulator script, reference only",
+  "INFERRED": "derived by this lane"
+ },
+ "chain": [
+  {
+   "step": "character-creation",
+   "territory": null,
+   "note": "THM start class; opening handler 0x130003 type 15 start (REFERENCE from opening-flow docs); not derived by this lane",
+   "capabilities": [
+    "character creation -> territory 182 zone-in"
+   ]
+  },
+  {
+   "step": "opening-scene",
+   "territory": 182,
+   "scenes": {
+    "opening": [
+     0,
+     1
+    ],
+    "cutscenes": [
+     186,
+     139,
+     187
+    ]
+   },
+   "label": "client-lua-static (system/opening_openinguldah) ; handler role OPENING_EVENT_HANDLER unknown",
+   "capabilities": [
+    "EventStart type 15 on opening handler",
+    "cutscene play with candidate flags 0xC01 (M1)",
+    "fade/zone move to the starting field (M3)"
+   ]
+  },
+  {
+   "questId": 66130,
+   "name": "歡迎來到沙漠之都",
+   "level": 1,
+   "territory": 182,
+   "scenes": {
+    "seq0 維蒙德 1003987": [
+     0,
+     1,
+     2
+    ],
+    "seq255 莫莫蒂 1003988": [
+     4,
+     5
+    ]
+   },
+   "items": [],
+   "questBattle": null,
+   "minimumCapabilities": [
+    "accept",
+    "cutscene (CUT_EVENT 188)",
+    "reward",
+    "scene 3 howto announce trigger unknown"
+   ],
+   "gaps": [
+    "receiver run [4,5] is a reference override (Sapphire 3.3), not a TC-derived mapping"
+   ],
+   "tier": "B",
+   "mapStatus": "mapped (structure + reference override)"
+  },
+  {
+   "questId": 66106,
+   "name": "冒險者入門",
+   "level": 1,
+   "territory": 182,
+   "scenes": {
+    "seq0 莫莫蒂 1003988": [
+     0
+    ],
+    "seq1 雅雅凱": [
+     2
+    ],
+    "seq1 塞塞羅加": [
+     3
+    ],
+    "seq1 莫莫蒂": [
+     50
+    ],
+    "seq255 莫莫蒂 1001353": [
+     8
+    ]
+   },
+   "items": [],
+   "questBattle": null,
+   "minimumCapabilities": [
+    "attune-aetheryte step (not a scene; needs aetheryte attune op)",
+    "talk",
+    "reward"
+   ],
+   "gaps": [
+    "seq1 mappings for 2/3 are order-dp",
+    "step type attune-aetheryte unsupported in the playable gate"
+   ],
+   "tier": "A+attune",
+   "mapStatus": "partly order-dp"
+  },
+  {
+   "questId": 66131,
+   "name": "前往烏爾達哈調車庫",
+   "level": 4,
+   "territory": 130,
+   "scenes": {
+    "seq0 莫莫蒂": [
+     0
+    ],
+    "seq255 帕帕夏恩 1003995": [
+     1
+    ]
+   },
+   "items": [],
+   "questBattle": null,
+   "minimumCapabilities": [
+    "accept",
+    "reward",
+    "territory move 130 -> 141 by walking"
+   ],
+   "gaps": [],
+   "tier": "A",
+   "mapStatus": "mapped"
+  },
+  {
+   "questId": 66207,
+   "name": "美味的慰勞品",
+   "level": 4,
+   "territory": 141,
+   "scenes": {
+    "seq0 帕帕夏恩": [
+     0
+    ],
+    "seq1 three guards": [
+     [
+      1,
+      2
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      7,
+      8
+     ]
+    ],
+    "seq255": [
+     10,
+     11,
+     12,
+     13
+    ]
+   },
+   "items": [
+    {
+     "itemId": 4551,
+     "name": "治療劑",
+     "role": "reward"
+    }
+   ],
+   "questBattle": null,
+   "minimumCapabilities": [
+    "item hand-over window (M2)",
+    "talk",
+    "reward item grant"
+   ],
+   "gaps": [
+    "seq1 and the closing guard talks are order-dp -> blocked until measured"
+   ],
+   "tier": "C",
+   "mapStatus": "order-dp (blocked)"
+  },
+  {
+   "questId": 66086,
+   "name": "大霸王樹下",
+   "level": 4,
+   "territory": 141,
+   "scenes": {
+    "seq0 帕帕夏恩": [
+     0,
+     1
+    ],
+    "seq1 EObj 2001853": [
+     2
+    ],
+    "seq255 帕帕夏恩": [
+     6
+    ],
+    "seq255 1003997": [
+     5
+    ]
+   },
+   "items": [],
+   "questBattle": {
+    "questBattleId": 37,
+    "territoryType": 270
+   },
+   "minimumCapabilities": [
+    "quest battle entry/exit (M4)",
+    "cutscene",
+    "reward"
+   ],
+   "gaps": [
+    "seq1 talk step has no mapping",
+    "seq255 1003997 is order-dp"
+   ],
+   "tier": "D",
+   "mapStatus": "unmapped step 1 (blocked)"
+  },
+  {
+   "questId": 65839,
+   "name": "預約的禮品",
+   "level": 4,
+   "territory": 141,
+   "scenes": {
+    "seq0 希希多亞": [
+     0
+    ],
+    "seq1 佳佳莉": [
+     1,
+     2
+    ],
+    "seq255 羅傑": [
+     4,
+     5
+    ]
+   },
+   "items": [
+    {
+     "itemId": 4639,
+     "name": "栗鼠肉排",
+     "role": "reward"
+    },
+    "delivery item defined by GetEventItems (UI8 var, INFERRED)"
+   ],
+   "questBattle": null,
+   "minimumCapabilities": [
+    "item hand-over window (M2) twice",
+    "event item grant through 718 UI8 vars"
+   ],
+   "gaps": [],
+   "tier": "C",
+   "mapStatus": "mapped (order-exact + structure)"
+  },
+  {
+   "questId": 69388,
+   "name": "備戰",
+   "level": 4,
+   "territory": 141,
+   "scenes": {
+    "seq0 羅傑": [
+     0,
+     1
+    ],
+    "seq1 瓦林": [
+     2
+    ],
+    "seq255 瓦林": [
+     3
+    ]
+   },
+   "items": [],
+   "questBattle": null,
+   "minimumCapabilities": [
+    "talk",
+    "reward"
+   ],
+   "gaps": [],
+   "tier": "A",
+   "mapStatus": "mapped"
+  },
+  {
+   "questId": 65843,
+   "name": "礦石狂",
+   "level": 4,
+   "territory": 141,
+   "scenes": {
+    "seq0 瓦林": [
+     0
+    ],
+    "seq255 瓦林": [
+     13
+    ]
+   },
+   "items": [],
+   "questBattle": null,
+   "minimumCapabilities": [
+    "kill counters (UI8 vars)",
+    "interact EObj 2000268 scenes order-dp (not required by the gate)"
+   ],
+   "gaps": [
+    "non-NPC interactions mapped only at order-dp"
+   ],
+   "tier": "A",
+   "mapStatus": "mapped for NPC steps"
+  },
+  {
+   "questId": 65856,
+   "name": "成功的兩面",
+   "level": 9,
+   "territory": 141,
+   "scenes": {
+    "seq0 茲茲梅達": [
+     0,
+     1
+    ],
+    "seq2 four children": [
+     [
+      3,
+      4
+     ],
+     [
+      6,
+      7
+     ],
+     [
+      9,
+      10
+     ],
+     [
+      12,
+      13
+     ]
+    ],
+    "seq4 銅刃團衛兵": [
+     16,
+     17
+    ],
+    "seq4 EObj 2001851": [
+     26
+    ],
+    "seq255 莫莫蒂": [
+     28
+    ]
+   },
+   "items": [
+    {
+     "itemId": 4551,
+     "name": "治療劑",
+     "role": "reward"
+    },
+    "four delivery items (INFERRED from event items)"
+   ],
+   "questBattle": {
+    "questBattleId": 18,
+    "territoryType": 248
+   },
+   "minimumCapabilities": [
+    "four hand-overs in one step (M2)",
+    "quest battle entry/exit (M4)",
+    "cutscene 26"
+   ],
+   "gaps": [
+    "seq3 no mapping; seq1/4/6 order-dp"
+   ],
+   "tier": "D",
+   "mapStatus": "unmapped step 3 (blocked)"
+  },
+  {
+   "questId": 65719,
+   "name": "如何加入咒術士行會",
+   "level": 1,
+   "territory": 130,
+   "scenes": {
+    "seq0 雅雅凱": [
+     0
+    ]
+   },
+   "items": [],
+   "questBattle": null,
+   "minimumCapabilities": [
+    "guild-join dialogue"
+   ],
+   "gaps": [
+    "guild-join gate excluded from the playable list"
+   ],
+   "tier": "A",
+   "mapStatus": "mapped (join)"
+  },
+  {
+   "questId": 65881,
+   "name": "瀕臨深淵的咒術士",
+   "level": 1,
+   "territory": 130,
+   "scenes": {
+    "seq0 雅雅凱": [
+     0,
+     1,
+     2
+    ],
+    "seq1 可可比格": [
+     3
+    ],
+    "seq255 可可布奇": [
+     4
+    ]
+   },
+   "items": [
+    {
+     "itemId": 4728,
+     "name": "葡萄乾"
+    },
+    {
+     "itemId": 2219,
+     "name": "楓木方盾"
+    }
+   ],
+   "questBattle": null,
+   "minimumCapabilities": [
+    "kill (UI8 counter)",
+    "accept/decline"
+   ],
+   "gaps": [],
+   "tier": "A",
+   "mapStatus": "mapped; first field quest with kills"
+  },
+  {
+   "questId": 65882,
+   "name": "釋放破壞的衝動",
+   "level": 1,
+   "territory": 130,
+   "scenes": {
+    "seq0 可可布奇": [
+     0
+    ],
+    "seq255 可可布奇": [
+     1
+    ]
+   },
+   "items": [],
+   "questBattle": null,
+   "minimumCapabilities": [
+    "kill (UI8 counter)"
+   ],
+   "gaps": [],
+   "tier": "A",
+   "mapStatus": "mapped"
+  }
+ ]
+}

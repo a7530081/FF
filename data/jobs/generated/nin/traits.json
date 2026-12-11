@@ -1,0 +1,1402 @@
+{
+ "schemaVersion": 1,
+ "sourceClientVersion": "2026.11.05.0000.0000",
+ "job": {
+  "id": 30,
+  "abbr": "NIN",
+  "name": "忍者",
+  "nameEnglish": "Ninja",
+  "role": "melee",
+  "parentId": 29,
+  "parentAbbr": "ROG",
+  "isBaseClass": false,
+  "startingLevel": 1,
+  "unlockQuestId": 65748,
+  "soulCrystalItemId": 7886,
+  "limitBreakActionIds": [
+   200,
+   201,
+   4243
+  ],
+  "replaceActionRow": 10,
+  "isLimitedJob": false
+ },
+ "provenanceLegend": {
+  "sheet": "read from a local TC sheet column (see evidence columnChecks)",
+  "parsed": "parsed from SeString-evaluated description text at the bracket's job/level",
+  "inferred": "derived by a documented rule; check rule/confidence",
+  "not-derivable-from-local-sheets": "local data does not carry this value; take it from the official guide"
+ },
+ "generatedBy": "tools/job_audit/build_skill_defs.py",
+ "draftPoolWarning": "Complete source inventory. Never use this list directly as a draft pool.",
+ "traits": [
+  {
+   "id": 90,
+   "name": "下落受傷減輕",
+   "sheet": {
+    "level": 14,
+    "classJobId": 29,
+    "classJobCategory": 93,
+    "quest": null,
+    "icon": {
+     "id": 5401,
+     "path": "ui/icon/005000/005401.tex"
+    },
+    "value": 10
+   },
+   "description": "降低從高處下落時受到的傷害",
+   "parsed": {
+    "mentionsActions": [],
+    "modifications": [],
+    "items": [],
+    "unparsedFragments": [
+     {
+      "line": "降低從高處下落時受到的傷害",
+      "residue": "降低從高處下落時受到的傷害",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 93,
+   "name": "移動速度提高",
+   "sheet": {
+    "level": 20,
+    "classJobId": 29,
+    "classJobCategory": 93,
+    "quest": null,
+    "icon": {
+     "id": 5403,
+     "path": "ui/icon/005000/005403.tex"
+    },
+    "value": 10
+   },
+   "description": "提升自身的移動速度",
+   "parsed": {
+    "mentionsActions": [],
+    "modifications": [],
+    "items": [],
+    "unparsedFragments": [
+     {
+      "line": "提升自身的移動速度",
+      "residue": "提升自身的移動速度",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 165,
+   "name": "集氣法",
+   "sheet": {
+    "level": 62,
+    "classJobId": 30,
+    "classJobCategory": 92,
+    "quest": null,
+    "icon": {
+     "id": 5411,
+     "path": "ui/icon/005000/005411.tex"
+    },
+    "value": 6
+   },
+   "description": "發動時獲得5點忍氣量值\n發動條件：戰技命中時或連擊成功時",
+   "parsed": {
+    "mentionsActions": [],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "gaugeGain",
+      "confidence": "high",
+      "sourceSpan": "獲得5點忍氣量值",
+      "amount": 5,
+      "resource": "忍氣量值"
+     },
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：戰技命中時或連擊成功時",
+      "text": "戰技命中時或連擊成功時",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "戰技命中時或連擊成功時"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "發動時獲得5點忍氣量值",
+      "residue": "發動時",
+      "state": "partial"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 166,
+   "name": "縮地效果提高",
+   "sheet": {
+    "level": 64,
+    "classJobId": 30,
+    "classJobCategory": 92,
+    "quest": null,
+    "icon": {
+     "id": 5412,
+     "path": "ui/icon/005000/005412.tex"
+    },
+    "value": 0
+   },
+   "description": "重置縮地的冷卻時間\n發動條件：對敵人發動火遁之術、雷遁之術、冰遁之術時，部分特定敵人除外",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "火遁之術",
+      "actionIds": [
+       2266
+      ]
+     },
+     {
+      "name": "雷遁之術",
+      "actionIds": [
+       2267
+      ]
+     },
+     {
+      "name": "冰遁之術",
+      "actionIds": [
+       2268
+      ]
+     },
+     {
+      "name": "縮地",
+      "actionIds": [
+       2262
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：對敵人發動火遁之術、雷遁之術、冰遁之術時，部分特定敵人除外",
+      "text": "對敵人發動火遁之術、雷遁之術、冰遁之術時，部分特定敵人除外",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "對敵人發動火遁之術、雷遁之術、冰遁之術時"
+       },
+       {
+        "type": "text",
+        "text": "部分特定敵人除外"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "重置縮地的冷卻時間",
+      "residue": "重置縮地的冷卻時間",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 250,
+   "name": "活殺自在效果提高",
+   "sheet": {
+    "level": 76,
+    "classJobId": 30,
+    "classJobCategory": 92,
+    "quest": null,
+    "icon": {
+     "id": 5414,
+     "path": "ui/icon/005000/005414.tex"
+    },
+    "value": 0
+   },
+   "description": "活殺自在狀態中火遁之術與冰遁之術分別變為劫火滅卻之術與冰晶亂流之術",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "劫火滅卻之術",
+      "actionIds": [
+       16491
+      ]
+     },
+     {
+      "name": "冰晶亂流之術",
+      "actionIds": [
+       16492
+      ]
+     },
+     {
+      "name": "活殺自在",
+      "actionIds": [
+       2264
+      ]
+     },
+     {
+      "name": "火遁之術",
+      "actionIds": [
+       2266
+      ]
+     },
+     {
+      "name": "冰遁之術",
+      "actionIds": [
+       2268
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "活殺自在狀態中火遁之術與冰遁之術分別",
+      "toName": "劫火滅卻之術與冰晶亂流之術",
+      "fromIds": [],
+      "toIds": [],
+      "sourceSpan": "活殺自在狀態中火遁之術與冰遁之術分別變為劫火滅卻之術與冰晶亂流之術",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "活殺自在狀態中火遁之術與冰遁之術分別變為劫火滅卻之術與冰晶亂流之術",
+      "fromName": "活殺自在狀態中火遁之術與冰遁之術分別",
+      "toName": "劫火滅卻之術與冰晶亂流之術"
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 279,
+   "name": "縮地效果提高II",
+   "sheet": {
+    "level": 74,
+    "classJobId": 30,
+    "classJobCategory": 92,
+    "quest": null,
+    "icon": {
+     "id": 5415,
+     "path": "ui/icon/005000/005415.tex"
+    },
+    "value": 2
+   },
+   "description": "縮地變為累積技能\n累積次數：2",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "縮地",
+      "actionIds": [
+       2262
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "縮地",
+      "toName": "累積技能",
+      "fromIds": [
+       2262
+      ],
+      "toIds": [],
+      "sourceSpan": "縮地變為累積技能",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "縮地變為累積技能",
+      "fromName": "縮地",
+      "toName": "累積技能"
+     },
+     {
+      "kind": "charges",
+      "confidence": "high",
+      "sourceSpan": "累積次數：2",
+      "value": 2
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 280,
+   "name": "集氣法II",
+   "sheet": {
+    "level": 78,
+    "classJobId": 30,
+    "classJobCategory": 92,
+    "quest": null,
+    "icon": {
+     "id": 5416,
+     "path": "ui/icon/005000/005416.tex"
+    },
+    "value": 0
+   },
+   "description": "忍氣增加量提高到10\n發動條件：旋風刃或強甲破點突連擊成功時",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "強甲破點突",
+      "actionIds": [
+       3563
+      ]
+     },
+     {
+      "name": "旋風刃",
+      "actionIds": [
+       2255
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：旋風刃或強甲破點突連擊成功時",
+      "text": "旋風刃或強甲破點突連擊成功時",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "旋風刃或強甲破點突連擊成功時"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "忍氣增加量提高到10",
+      "residue": "忍氣增加量提高到10",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 439,
+   "name": "集氣法III",
+   "sheet": {
+    "level": 84,
+    "classJobId": 30,
+    "classJobCategory": 92,
+    "quest": null,
+    "icon": {
+     "id": 5417,
+     "path": "ui/icon/005000/005417.tex"
+    },
+    "value": 0
+   },
+   "description": "忍氣增加量提高到15\n發動條件：旋風刃或強甲破點突連擊成功時",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "強甲破點突",
+      "actionIds": [
+       3563
+      ]
+     },
+     {
+      "name": "旋風刃",
+      "actionIds": [
+       2255
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：旋風刃或強甲破點突連擊成功時",
+      "text": "旋風刃或強甲破點突連擊成功時",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "旋風刃或強甲破點突連擊成功時"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "忍氣增加量提高到15",
+      "residue": "忍氣增加量提高到15",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 440,
+   "name": "命水效果提高",
+   "sheet": {
+    "level": 88,
+    "classJobId": 30,
+    "classJobCategory": 92,
+    "quest": null,
+    "icon": {
+     "id": 5418,
+     "path": "ui/icon/005000/005418.tex"
+    },
+    "value": 0
+   },
+   "description": "對自身附加命水狀態\n命水效果：下一次發動的六道輪迴威力提高到500\n持續時間：30秒\n發動條件：命水發動時",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "六道輪迴",
+      "actionIds": [
+       7402
+      ]
+     },
+     {
+      "name": "命水",
+      "actionIds": [
+       16489
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "grantsEffect",
+      "confidence": "high",
+      "sourceSpan": "對自身附加命水狀態",
+      "name": "命水",
+      "target": "自身",
+      "knownStatusName": true
+     },
+     {
+      "kind": "effectText",
+      "confidence": "low",
+      "sourceSpan": "命水效果：下一次發動的六道輪迴威力提高到500",
+      "subject": "命水",
+      "text": "下一次發動的六道輪迴威力提高到500",
+      "knownStatusName": true
+     },
+     {
+      "kind": "duration",
+      "confidence": "high",
+      "sourceSpan": "持續時間：30秒",
+      "seconds": 30,
+      "subject": "命水",
+      "label": "持續時間"
+     },
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：命水發動時",
+      "text": "命水發動時",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "命水發動時"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 441,
+   "name": "雷遁之術效果提高",
+   "sheet": {
+    "level": 90,
+    "classJobId": 30,
+    "classJobCategory": 92,
+    "quest": null,
+    "icon": {
+     "id": 5419,
+     "path": "ui/icon/005000/005419.tex"
+    },
+    "value": 0
+   },
+   "description": "對自身附加月影雷獸預備狀態\n累積次數：3\n持續時間：30秒\n發動近身攻擊戰技會導致該效果消失\n發動條件：雷遁之術發動時",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "雷遁之術",
+      "actionIds": [
+       2267
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "grantsEffect",
+      "confidence": "high",
+      "sourceSpan": "對自身附加月影雷獸預備狀態",
+      "name": "月影雷獸預備",
+      "target": "自身",
+      "knownStatusName": true
+     },
+     {
+      "kind": "charges",
+      "confidence": "high",
+      "sourceSpan": "累積次數：3",
+      "value": 3
+     },
+     {
+      "kind": "duration",
+      "confidence": "high",
+      "sourceSpan": "持續時間：30秒",
+      "seconds": 30,
+      "subject": "月影雷獸預備",
+      "label": "持續時間"
+     },
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：雷遁之術發動時",
+      "text": "雷遁之術發動時",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "雷遁之術發動時"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "發動近身攻擊戰技會導致該效果消失",
+      "residue": "發動近身攻擊戰技會導致該效果消失",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 515,
+   "name": "斷絕精通",
+   "sheet": {
+    "level": 56,
+    "classJobId": 30,
+    "classJobCategory": 92,
+    "quest": {
+     "id": 67222,
+     "name": "冰與命",
+     "status": "ok"
+    },
+    "icon": {
+     "id": 5420,
+     "path": "ui/icon/005000/005420.tex"
+    },
+    "value": 0
+   },
+   "description": "斷絕變為夢幻三段",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "夢幻三段",
+      "actionIds": [
+       3566
+      ]
+     },
+     {
+      "name": "斷絕",
+      "actionIds": [
+       2246
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "斷絕",
+      "toName": "夢幻三段",
+      "fromIds": [
+       2246
+      ],
+      "toIds": [
+       3566
+      ],
+      "sourceSpan": "斷絕變為夢幻三段",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "斷絕變為夢幻三段",
+      "fromName": "斷絕",
+      "toName": "夢幻三段"
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": [
+    {
+     "base": {
+      "id": 2246,
+      "name": "斷絕"
+     },
+     "replacement": {
+      "id": 3566,
+      "name": "夢幻三段"
+     },
+     "source": "ReplaceAction[10].4",
+     "provenance": "sheet"
+    }
+   ]
+  },
+  {
+   "id": 516,
+   "name": "技能威力提高",
+   "sheet": {
+    "level": 74,
+    "classJobId": 30,
+    "classJobCategory": 92,
+    "quest": null,
+    "icon": {
+     "id": 6801,
+     "path": "ui/icon/006000/006801.tex"
+    },
+    "value": 0
+   },
+   "description": "部分技能的威力提高\n\n絕風的威力：120\n旋風刃的威力：140\n強甲破點突的威力：140",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "強甲破點突",
+      "actionIds": [
+       3563
+      ]
+     },
+     {
+      "name": "旋風刃",
+      "actionIds": [
+       2255
+      ]
+     },
+     {
+      "name": "絕風",
+      "actionIds": [
+       2242
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "絕風的威力：120",
+      "value": 120,
+      "condition": "絕風的",
+      "label": "絕風的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "旋風刃的威力：140",
+      "value": 140,
+      "condition": "旋風刃的",
+      "label": "旋風刃的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "強甲破點突的威力：140",
+      "value": 140,
+      "condition": "強甲破點突的",
+      "label": "強甲破點突的威力"
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "部分技能的威力提高",
+      "residue": "部分技能的威力提高",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 522,
+   "name": "技能威力提高II",
+   "sheet": {
+    "level": 84,
+    "classJobId": 30,
+    "classJobCategory": 92,
+    "quest": null,
+    "icon": {
+     "id": 6802,
+     "path": "ui/icon/006000/006802.tex"
+    },
+    "value": 0
+   },
+   "description": "部分技能的威力提高\n\n雙刃旋的威力：220\n絕風的威力：160\n飛刀的威力：200",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "雙刃旋",
+      "actionIds": [
+       2240
+      ]
+     },
+     {
+      "name": "絕風",
+      "actionIds": [
+       2242
+      ]
+     },
+     {
+      "name": "飛刀",
+      "actionIds": [
+       2247
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "雙刃旋的威力：220",
+      "value": 220,
+      "condition": "雙刃旋的",
+      "label": "雙刃旋的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "絕風的威力：160",
+      "value": 160,
+      "condition": "絕風的",
+      "label": "絕風的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "飛刀的威力：200",
+      "value": 200,
+      "condition": "飛刀的",
+      "label": "飛刀的威力"
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "部分技能的威力提高",
+      "residue": "部分技能的威力提高",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 584,
+   "name": "攻擊速度提高",
+   "sheet": {
+    "level": 45,
+    "classJobId": 30,
+    "classJobCategory": 92,
+    "quest": null,
+    "icon": {
+     "id": 5421,
+     "path": "ui/icon/005000/005421.tex"
+    },
+    "value": 0
+   },
+   "description": "自動攻擊間隔、戰技與魔法的詠唱及冷卻時間縮短15%",
+   "parsed": {
+    "mentionsActions": [],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "percentEffect",
+      "confidence": "medium",
+      "sourceSpan": "自動攻擊間隔、戰技與魔法的詠唱及冷卻時間縮短15%",
+      "text": "自動攻擊間隔、戰技與魔法的詠唱及冷卻時間縮短",
+      "percent": 15
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 585,
+   "name": "奪取精通",
+   "sheet": {
+    "level": 66,
+    "classJobId": 30,
+    "classJobCategory": 92,
+    "quest": null,
+    "icon": {
+     "id": 5422,
+     "path": "ui/icon/005000/005422.tex"
+    },
+    "value": 0
+   },
+   "description": "奪取變為介毒之術",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "介毒之術",
+      "actionIds": [
+       36957
+      ]
+     },
+     {
+      "name": "奪取",
+      "actionIds": [
+       2248
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "奪取",
+      "toName": "介毒之術",
+      "fromIds": [
+       2248
+      ],
+      "toIds": [
+       36957
+      ],
+      "sourceSpan": "奪取變為介毒之術",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "奪取變為介毒之術",
+      "fromName": "奪取",
+      "toName": "介毒之術"
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": [
+    {
+     "base": {
+      "id": 2248,
+      "name": "奪取"
+     },
+     "replacement": {
+      "id": 36957,
+      "name": "介毒之術"
+     },
+     "source": "ReplaceAction[10].6",
+     "provenance": "sheet"
+    }
+   ]
+  },
+  {
+   "id": 586,
+   "name": "攻其不備精通",
+   "sheet": {
+    "level": 92,
+    "classJobId": 30,
+    "classJobCategory": 92,
+    "quest": null,
+    "icon": {
+     "id": 5423,
+     "path": "ui/icon/005000/005423.tex"
+    },
+    "value": 0
+   },
+   "description": "攻其不備變為百雷銃",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "攻其不備",
+      "actionIds": [
+       2258
+      ]
+     },
+     {
+      "name": "百雷銃",
+      "actionIds": [
+       36958
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "攻其不備",
+      "toName": "百雷銃",
+      "fromIds": [
+       2258
+      ],
+      "toIds": [
+       36958
+      ],
+      "sourceSpan": "攻其不備變為百雷銃",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "攻其不備變為百雷銃",
+      "fromName": "攻其不備",
+      "toName": "百雷銃"
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": [
+    {
+     "base": {
+      "id": 2258,
+      "name": "攻其不備"
+     },
+     "replacement": {
+      "id": 36958,
+      "name": "百雷銃"
+     },
+     "source": "ReplaceAction[10].7",
+     "provenance": "sheet"
+    }
+   ]
+  },
+  {
+   "id": 587,
+   "name": "介毒之術效果提高",
+   "sheet": {
+    "level": 96,
+    "classJobId": 30,
+    "classJobCategory": 92,
+    "quest": null,
+    "icon": {
+     "id": 5424,
+     "path": "ui/icon/005000/005424.tex"
+    },
+    "value": 0
+   },
+   "description": "對自身附加秘技預備狀態\n持續時間：30秒\n發動條件：介毒之術發動時",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "介毒之術",
+      "actionIds": [
+       36957
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "grantsEffect",
+      "confidence": "high",
+      "sourceSpan": "對自身附加秘技預備狀態",
+      "name": "秘技預備",
+      "target": "自身",
+      "knownStatusName": true
+     },
+     {
+      "kind": "duration",
+      "confidence": "high",
+      "sourceSpan": "持續時間：30秒",
+      "seconds": 30,
+      "subject": "秘技預備",
+      "label": "持續時間"
+     },
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：介毒之術發動時",
+      "text": "介毒之術發動時",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "介毒之術發動時"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 588,
+   "name": "天地人效果提高",
+   "sheet": {
+    "level": 100,
+    "classJobId": 30,
+    "classJobCategory": 92,
+    "quest": null,
+    "icon": {
+     "id": 5726,
+     "path": "ui/icon/005000/005726.tex"
+    },
+    "value": 0
+   },
+   "description": "對自身附加天理人道預備狀態\n持續時間：30秒\n發動條件：天地人發動時\n持續時間內，天地人變為天理人道",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "天理人道",
+      "actionIds": [
+       36961
+      ]
+     },
+     {
+      "name": "天地人",
+      "actionIds": [
+       7403
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "天地人",
+      "toName": "天理人道",
+      "fromIds": [
+       7403
+      ],
+      "toIds": [
+       36961
+      ],
+      "sourceSpan": "天地人變為天理人道",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "grantsEffect",
+      "confidence": "high",
+      "sourceSpan": "對自身附加天理人道預備狀態",
+      "name": "天理人道預備",
+      "target": "自身",
+      "knownStatusName": true
+     },
+     {
+      "kind": "duration",
+      "confidence": "high",
+      "sourceSpan": "持續時間：30秒",
+      "seconds": 30,
+      "subject": "天理人道預備",
+      "label": "持續時間"
+     },
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：天地人發動時",
+      "text": "天地人發動時",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "天地人發動時"
+       }
+      ]
+     },
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "天地人變為天理人道",
+      "fromName": "天地人",
+      "toName": "天理人道"
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "持續時間內，天地人變為天理人道",
+      "residue": "持續時間內，",
+      "state": "partial"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 641,
+   "name": "牽制效果提高",
+   "sheet": {
+    "level": 98,
+    "classJobId": 0,
+    "classJobCategory": 114,
+    "quest": null,
+    "icon": {
+     "id": 6851,
+     "path": "ui/icon/006000/006851.tex"
+    },
+    "value": 0
+   },
+   "description": "牽制的持續時間延長到15秒",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "牽制",
+      "actionIds": [
+       7549
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [],
+    "unparsedFragments": [
+     {
+      "line": "牽制的持續時間延長到15秒",
+      "residue": "牽制的持續時間延長到15秒",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 642,
+   "name": "內丹效果提高",
+   "sheet": {
+    "level": 94,
+    "classJobId": 0,
+    "classJobCategory": 118,
+    "quest": null,
+    "icon": {
+     "id": 6852,
+     "path": "ui/icon/006000/006852.tex"
+    },
+    "value": 0
+   },
+   "description": "內丹的恢復力提高到800",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "內丹",
+      "actionIds": [
+       7541
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [],
+    "unparsedFragments": [
+     {
+      "line": "內丹的恢復力提高到800",
+      "residue": "內丹的恢復力提高到800",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 661,
+   "name": "技能威力提高III",
+   "sheet": {
+    "level": 94,
+    "classJobId": 30,
+    "classJobCategory": 92,
+    "quest": null,
+    "icon": {
+     "id": 6803,
+     "path": "ui/icon/006000/006803.tex"
+    },
+    "value": 0
+   },
+   "description": "部分技能的威力提高\n\n雙刃旋的威力：300\n絕風的威力：240\n旋風刃的威力：220\n風魔手裏劍的威力：500\n雷遁之術的威力：740\n水遁之術的威力：580\n強甲破點突的威力：240\n六道輪迴的威力：400\n命水狀態中六道輪迴的威力：550\n月影雷獸爪的威力：700\n月影雷獸牙的威力：700",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "強甲破點突",
+      "actionIds": [
+       3563
+      ]
+     },
+     {
+      "name": "月影雷獸爪",
+      "actionIds": [
+       25777
+      ]
+     },
+     {
+      "name": "月影雷獸牙",
+      "actionIds": [
+       25778
+      ]
+     },
+     {
+      "name": "風魔手裏劍",
+      "actionIds": [
+       2265
+      ]
+     },
+     {
+      "name": "六道輪迴",
+      "actionIds": [
+       7402
+      ]
+     },
+     {
+      "name": "雷遁之術",
+      "actionIds": [
+       2267
+      ]
+     },
+     {
+      "name": "水遁之術",
+      "actionIds": [
+       2271
+      ]
+     },
+     {
+      "name": "雙刃旋",
+      "actionIds": [
+       2240
+      ]
+     },
+     {
+      "name": "旋風刃",
+      "actionIds": [
+       2255
+      ]
+     },
+     {
+      "name": "絕風",
+      "actionIds": [
+       2242
+      ]
+     },
+     {
+      "name": "命水",
+      "actionIds": [
+       16489
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "雙刃旋的威力：300",
+      "value": 300,
+      "condition": "雙刃旋的",
+      "label": "雙刃旋的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "絕風的威力：240",
+      "value": 240,
+      "condition": "絕風的",
+      "label": "絕風的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "旋風刃的威力：220",
+      "value": 220,
+      "condition": "旋風刃的",
+      "label": "旋風刃的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "風魔手裏劍的威力：500",
+      "value": 500,
+      "condition": "風魔手裏劍的",
+      "label": "風魔手裏劍的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "雷遁之術的威力：740",
+      "value": 740,
+      "condition": "雷遁之術的",
+      "label": "雷遁之術的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "水遁之術的威力：580",
+      "value": 580,
+      "condition": "水遁之術的",
+      "label": "水遁之術的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "強甲破點突的威力：240",
+      "value": 240,
+      "condition": "強甲破點突的",
+      "label": "強甲破點突的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "六道輪迴的威力：400",
+      "value": 400,
+      "condition": "六道輪迴的",
+      "label": "六道輪迴的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "命水狀態中六道輪迴的威力：550",
+      "value": 550,
+      "condition": "命水狀態中六道輪迴的",
+      "label": "命水狀態中六道輪迴的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "月影雷獸爪的威力：700",
+      "value": 700,
+      "condition": "月影雷獸爪的",
+      "label": "月影雷獸爪的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "月影雷獸牙的威力：700",
+      "value": 700,
+      "condition": "月影雷獸牙的",
+      "label": "月影雷獸牙的威力"
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "部分技能的威力提高",
+      "residue": "部分技能的威力提高",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  }
+ ]
+}

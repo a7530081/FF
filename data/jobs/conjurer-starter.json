@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "sourceClientVersion": "2026.11.05.0000.0000",
+  "reference": "https://www.ffxiv.com.tw/web/intro/guide/battle/whitemage/",
+  "scope": "Starter Conjurer. Skills open by level (user rule 2026-12-05): Cure (Action 120) at Lv2 and Cure II at Lv30 as on the TC sheet; at Lv1 the class only has Stone. Conditional Freecure and advanced White Mage progression are pending.",
+  "jobs": [{
+    "id": "CNJ", "name": "幻術士", "partyRole":"healer", "sourceClassJobId": 6, "startingTownId": "gridania",
+    "starterEquipmentId": "starter.cnj.cane", "progressionTrackId": "CNJ", "manaPerThreeSeconds": 200,
+    "requiredRoleAbilityIds": ["cnj.cure", "healer.repose", "cnj.medica", "cnj.esuna", "cnj.raise", "healer.lucid_dreaming", "healer.swiftcast", "healer.surecast", "cnj.medica_ii", "healer.rescue"],
+    "allowedSkillIds": ["cnj.stone", "cnj.cure", "cnj.aero", "whm.cure2", "cnj.stone_ii", "cnj.aero_ii", "cnj.earth_attunement", "cnj.efficient_cast", "cnj.quick_prayer"]
+  }],
+  "abilities": [
+    {
+      "id": "cnj.stone", "name": "巨岩", "sourceActionIds": [119], "sourceUnlockLevel": 1, "iconId": 403,
+      "category": "active", "jobIds": ["CNJ"], "familyId": "whitemagic.earth", "tags": ["earth", "single"],
+      "maxRank": 4, "gameplay": {"element": "earth", "filler": true, "potency": 140, "potencyPerRank": 30, "castSeconds": 1.5, "manaCost": 200}
+    },
+    {
+      "id": "cnj.cure", "name": "療傷", "sourceActionIds": [120], "sourceUnlockLevel": 2, "iconId": 405, "minPermanentLevel": 2,
+      "category": "tactical", "jobIds": ["CNJ"], "tags": ["heal", "single"],
+      "gameplay": {"healPotency": 450, "rangeMeters": 30, "castSeconds": 1.5, "manaCost": 400, "procStatus": {"id": "freecure", "name": "中療傷效果提高", "sourceStatusId": 155, "target": "self", "chance": 0.15, "seconds": 15, "fromLevel": 32, "freeNextSpellFor": "whm.cure2"}}
+    },
+    {
+      "id": "cnj.aero", "name": "勁風", "sourceActionIds": [121], "sourceUnlockLevel": 4, "iconId": 401,
+      "category": "active", "jobIds": ["CNJ"], "minPermanentLevel": 4, "familyId": "whitemagic.wind",
+      "tags": ["wind", "dot"], "gameplay": {"element": "wind", "potency": 50, "dotPotency": 30, "dotSeconds": 30, "castSeconds": 0, "manaCost": 200}
+    },
+    {
+      "id": "cnj.earth_attunement", "name": "地脈共鳴", "category": "passive", "jobIds": ["CNJ"],
+      "requiresAll": ["cnj.stone"], "tags": ["earth"], "gameplay": {"elementFilter": "earth", "potencyMultiplier": 1.2}
+    },
+    {
+      "id": "cnj.efficient_cast", "name": "節制詠唱", "category": "passive", "jobIds": ["CNJ"],
+      "tags": ["mana"], "gameplay": {"manaCostMultiplier": 0.8}
+    },
+    {
+      "id": "cnj.quick_prayer", "name": "迅捷祈願", "category": "passive", "jobIds": ["CNJ"],
+      "tags": ["heal"], "gameplay": {"castTimeMultiplier": 0.8}
+    },
+    {"id":"whm.cure2","requiredQuestId":65977,"name":"中療傷","sourceActionIds":[135],"sourceUnlockLevel":30,"iconId":406,"minPermanentLevel":30,"category":"active","jobIds":["CNJ"],"tags":["heal"],"familyId":"whitemagic.cure2",
+     "gameplay":{"healPotency":700,"rangeMeters":30,"castSeconds":2,"manaCost":1000,"consumesStatus":"freecure"}},
+    {"id": "cnj.medica", "name": "醫治", "sourceActionIds": [124], "sourceUnlockLevel": 10, "iconId": 408, "minPermanentLevel": 10, "category": "tactical", "jobIds": ["CNJ"], "tags": ["heal", "area"], "gameplay": {"healPotency": 300, "healArea": true, "areaCenteredOnCaster": true, "radiusMeters": 20, "rangeMeters": 20, "castSeconds": 2, "manaCost": 900}},
+    {"id": "cnj.esuna", "name": "復原", "sourceActionIds": [7568], "sourceUnlockLevel": 10, "iconId": 884, "minPermanentLevel": 10, "category": "tactical", "jobIds": ["CNJ"], "tags": ["heal", "cleanse"], "gameplay": {"cleanseOrWard": true, "durationSeconds": 0, "rangeMeters": 30, "manaCost": 400}},
+    {"id": "cnj.raise", "name": "復活", "sourceActionIds": [125], "sourceUnlockLevel": 12, "iconId": 411, "minPermanentLevel": 12, "category": "tactical", "jobIds": ["CNJ"], "tags": ["heal", "raise"], "gameplay": {"raise": true, "rangeMeters": 30, "castSeconds": 8, "manaCost": 2400}},
+    {"id": "healer.repose", "name": "沉靜", "sourceActionIds": [16560], "sourceUnlockLevel": 8, "iconId": 891, "minPermanentLevel": 8, "category": "tactical", "jobIds": ["CNJ"], "familyId": "healer.repose", "tags": ["tactical", "control"], "gameplay": {"roleEffect": "sleep", "manualIntervention": true, "rangeMeters": 30, "castSeconds": 2.5, "manaCost": 600, "durationSeconds": 30}},
+    {"id": "cnj.stone_ii", "name": "中巨岩", "sourceActionIds": [127], "sourceUnlockLevel": 18, "iconId": 404, "minPermanentLevel": 18, "category": "evolution", "jobIds": ["CNJ"], "familyId": "whitemagic.earth", "rank": 2, "requiresAll": ["cnj.stone"], "replaces": ["cnj.stone"], "tags": ["earth", "single"], "gameplay": {"element": "earth", "filler": true, "potency": 190, "castSeconds": 1.5, "manaCost": 200}},
+    {"id": "cnj.aero_ii", "name": "中勁風", "sourceActionIds": [132], "sourceUnlockLevel": 46, "iconId": 402, "minPermanentLevel": 46, "category": "evolution", "jobIds": ["CNJ"], "familyId": "whitemagic.wind", "rank": 2, "requiresAll": ["cnj.aero"], "replaces": ["cnj.aero"], "tags": ["wind", "dot"], "gameplay": {"element": "wind", "potency": 50, "dotPotency": 50, "dotSeconds": 30, "castSeconds": 0, "manaCost": 200}},
+    {"id": "healer.lucid_dreaming", "name": "醒夢", "sourceActionIds": [7562], "sourceUnlockLevel": 14, "iconId": 865, "minPermanentLevel": 14, "category": "tactical", "jobIds": ["CNJ"], "familyId": "healer.lucid_dreaming", "tags": ["mana", "recovery"], "gameplay": {"roleEffect": "lucid", "manualIntervention": true, "cooldownSeconds": 60, "durationSeconds": 21}},
+    {"id": "healer.swiftcast", "name": "即刻詠唱", "sourceActionIds": [7561], "sourceUnlockLevel": 18, "iconId": 866, "minPermanentLevel": 18, "category": "tactical", "jobIds": ["CNJ"], "familyId": "healer.swiftcast", "tags": ["mobile", "instant-cast"], "gameplay": {"roleEffect": "swiftcast", "manualIntervention": true, "cooldownSeconds": 60, "durationSeconds": 10, "cooldownByPermanentLevel": {"94": 40}}},
+    {"id": "healer.surecast", "name": "沉穩詠唱", "sourceActionIds": [7559], "sourceUnlockLevel": 44, "iconId": 869, "minPermanentLevel": 44, "category": "tactical", "jobIds": ["CNJ"], "familyId": "healer.surecast", "tags": ["survival", "knockback"], "gameplay": {"roleEffect": "surecast", "manualIntervention": true, "cooldownSeconds": 120, "durationSeconds": 6}},
+    {"id": "healer.rescue", "name": "營救", "sourceActionIds": [7571], "sourceUnlockLevel": 48, "iconId": 890, "minPermanentLevel": 48, "category": "tactical", "jobIds": ["CNJ"], "familyId": "healer.rescue", "tags": ["utility"], "gameplay": {"roleEffect": "rescue", "manualIntervention": true, "rangeMeters": 30, "cooldownSeconds": 120}},
+    {"id": "cnj.medica_ii", "name": "醫濟", "sourceActionIds": [133], "sourceUnlockLevel": 50, "iconId": 409, "minPermanentLevel": 50, "category": "tactical", "jobIds": ["CNJ"], "tags": ["heal", "area", "hot"], "gameplay": {"healPotency": 200, "healArea": true, "areaCenteredOnCaster": true, "radiusMeters": 20, "rangeMeters": 20, "castSeconds": 2, "manaCost": 1000, "applyStatus": {"id": "medica_ii", "name": "醫濟", "sourceStatusId": 150, "target": "party", "radiusMeters": 20, "seconds": 15, "hotPotency": 100}}}
+  ],
+  "builds": [{
+    "id": "cnj.foundation", "name": "幻術基礎", "jobIds": ["CNJ"], "startingAbilityIds": ["cnj.stone"],
+    "preferredTags": ["earth", "heal"], "preferredFamilyIds": ["whitemagic.earth"],
+    "abilityPriority": ["cnj.cure", "cnj.aero", "cnj.stone"], "burstPolicy": "contextual",
+    "healBelowHealthFraction": 0.65
+  }]
+}

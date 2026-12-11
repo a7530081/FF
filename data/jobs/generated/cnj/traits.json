@@ -1,0 +1,308 @@
+{
+ "schemaVersion": 1,
+ "sourceClientVersion": "2026.11.05.0000.0000",
+ "job": {
+  "id": 6,
+  "abbr": "CNJ",
+  "name": "幻術士",
+  "nameEnglish": "Conjurer",
+  "role": "healer",
+  "parentId": null,
+  "parentAbbr": null,
+  "isBaseClass": true,
+  "startingLevel": 1,
+  "unlockQuestId": null,
+  "soulCrystalItemId": null,
+  "limitBreakActionIds": [
+   206,
+   207,
+   208
+  ],
+  "replaceActionRow": null,
+  "isLimitedJob": false
+ },
+ "provenanceLegend": {
+  "sheet": "read from a local TC sheet column (see evidence columnChecks)",
+  "parsed": "parsed from SeString-evaluated description text at the bracket's job/level",
+  "inferred": "derived by a documented rule; check rule/confidence",
+  "not-derivable-from-local-sheets": "local data does not carry this value; take it from the official guide"
+ },
+ "generatedBy": "tools/job_audit/build_skill_defs.py",
+ "draftPoolWarning": "Complete source inventory. Never use this list directly as a draft pool.",
+ "traits": [
+  {
+   "id": 23,
+   "name": "技能效果提高",
+   "sheet": {
+    "level": 20,
+    "classJobId": 6,
+    "classJobCategory": 53,
+    "quest": null,
+    "icon": {
+     "id": 5185,
+     "path": "ui/icon/005000/005185.tex"
+    },
+    "value": 10
+   },
+   "description": "除自動攻擊外的技能造成的傷害提高至基本值的1.1倍，恢復技能的恢復量也提高至基本值的1.1倍",
+   "parsed": {
+    "mentionsActions": [],
+    "modifications": [],
+    "items": [],
+    "unparsedFragments": [
+     {
+      "line": "除自動攻擊外的技能造成的傷害提高至基本值的1.1倍，恢復技能的恢復量也提高至基本值的1.1倍",
+      "residue": "除自動攻擊外的技能造成的傷害提高至基本值的1.1倍，恢復技能的恢復量也提高至基本值的1.1倍",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 25,
+   "name": "療傷效果提高",
+   "sheet": {
+    "level": 32,
+    "classJobId": 6,
+    "classJobCategory": 53,
+    "quest": null,
+    "icon": {
+     "id": 5330,
+     "path": "ui/icon/005000/005330.tex"
+    },
+    "value": 0
+   },
+   "description": "下次詠唱的中療傷不消耗MP\n持續時間：15秒\n發動條件：療傷（發動機率15%）",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "中療傷",
+      "actionIds": [
+       135
+      ]
+     },
+     {
+      "name": "療傷",
+      "actionIds": [
+       120
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "duration",
+      "confidence": "medium",
+      "sourceSpan": "持續時間：15秒",
+      "seconds": 15,
+      "label": "持續時間"
+     },
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：療傷（發動機率15%）",
+      "text": "療傷（發動機率15%）",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "療傷（發動機率15%）"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "下次詠唱的中療傷不消耗MP",
+      "residue": "下次詠唱的中療傷不消耗MP",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 26,
+   "name": "技能效果提高II",
+   "sheet": {
+    "level": 40,
+    "classJobId": 6,
+    "classJobCategory": 53,
+    "quest": null,
+    "icon": {
+     "id": 5186,
+     "path": "ui/icon/005000/005186.tex"
+    },
+    "value": 30
+   },
+   "description": "除自動攻擊外的技能造成的傷害提高至基本值的1.3倍，恢復技能的恢復量也提高至基本值的1.3倍",
+   "parsed": {
+    "mentionsActions": [],
+    "modifications": [],
+    "items": [],
+    "unparsedFragments": [
+     {
+      "line": "除自動攻擊外的技能造成的傷害提高至基本值的1.3倍，恢復技能的恢復量也提高至基本值的1.3倍",
+      "residue": "除自動攻擊外的技能造成的傷害提高至基本值的1.3倍，恢復技能的恢復量也提高至基本值的1.3倍",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 179,
+   "name": "巨岩精通",
+   "sheet": {
+    "level": 18,
+    "classJobId": 6,
+    "classJobCategory": 53,
+    "quest": null,
+    "icon": {
+     "id": 5333,
+     "path": "ui/icon/005000/005333.tex"
+    },
+    "value": 0
+   },
+   "description": "巨岩變為中巨岩",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "中巨岩",
+      "actionIds": [
+       127
+      ]
+     },
+     {
+      "name": "巨岩",
+      "actionIds": [
+       119
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "巨岩",
+      "toName": "中巨岩",
+      "fromIds": [
+       119
+      ],
+      "toIds": [
+       127
+      ],
+      "sourceSpan": "巨岩變為中巨岩",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "巨岩變為中巨岩",
+      "fromName": "巨岩",
+      "toName": "中巨岩"
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 180,
+   "name": "勁風精通",
+   "sheet": {
+    "level": 46,
+    "classJobId": 6,
+    "classJobCategory": 53,
+    "quest": null,
+    "icon": {
+     "id": 5334,
+     "path": "ui/icon/005000/005334.tex"
+    },
+    "value": 0
+   },
+   "description": "勁風變為中勁風",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "中勁風",
+      "actionIds": [
+       132
+      ]
+     },
+     {
+      "name": "勁風",
+      "actionIds": [
+       121
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "勁風",
+      "toName": "中勁風",
+      "fromIds": [
+       121
+      ],
+      "toIds": [
+       132
+      ],
+      "sourceSpan": "勁風變為中勁風",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "勁風變為中勁風",
+      "fromName": "勁風",
+      "toName": "中勁風"
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 644,
+   "name": "即刻詠唱效果提高",
+   "sheet": {
+    "level": 94,
+    "classJobId": 0,
+    "classJobCategory": 199,
+    "quest": null,
+    "icon": {
+     "id": 6828,
+     "path": "ui/icon/006000/006828.tex"
+    },
+    "value": -200
+   },
+   "description": "即刻詠唱的冷卻時間縮短到40秒",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "即刻詠唱",
+      "actionIds": [
+       7561
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [],
+    "unparsedFragments": [
+     {
+      "line": "即刻詠唱的冷卻時間縮短到40秒",
+      "residue": "即刻詠唱的冷卻時間縮短到40秒",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  }
+ ]
+}

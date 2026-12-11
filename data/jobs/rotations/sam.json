@@ -1,0 +1,5549 @@
+{
+ "schemaVersion": 1,
+ "job": "SAM",
+ "jobId": 34,
+ "names": {
+  "tc": "武士",
+  "en": "Samurai"
+ },
+ "kind": "job",
+ "inheritsClass": null,
+ "startLevelNote": "SAM starts at Lv50 (TC ClassJob sheet column 42 StartingLevel = 50, read locally; unlock requires a Lv50 DoW/DoM class per the lead). The Action sheet has all actions at L1-L100. Brackets below Lv50 are reachable only through level sync (a synced Lv50 SAM keeps all its actions).",
+ "clientVersion": "2026.11.05.0000.0000",
+ "dataBasis": "TC Action/Trait sheets (S1) decide which actions/levels exist; guides decide ordering only.",
+ "patchNotes": "Installed TC data is the Dawntrail 7.3-era kit. S4 (7.4), S6/S7 (titled 7.05, S7 page updated 2025-11), S3 (7.5-ish) and S5 (7.05 changelog) agree on the 7.05 Tsubame-gaeshi/Meikyo rework that the TC sheet already contains (燕回返預備 from any non-Higanbana Iaijutsu at Lv74; 天道 at Lv100). S3 may carry 7.5 potency changes (e.g. Midare/Kaeshi +40) not present in the 7.3 TC values. S8/S9 are Stormblood/Endwalker-era (Kaiten, Hagakure fillers) and contradict the current kit: ignored. Game8 pages were read through a summarizing fetch tool, so skill names were re-matched to the TC sheet by role.",
+ "sources": [
+  {
+   "id": "S1",
+   "name": "TC local Action/Trait sheets",
+   "url": "local:D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd (Action, Trait, TraitTransient)",
+   "type": "tc-local-sheet",
+   "patch": "2026.11.05.0000.0000",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "read",
+   "note": "ClassJob row 34 StartingLevel=50 (column 42). All SAM rows in work/job_rotations/jobdata/SAM.txt/json; conversion rows (7487-7489, 16485/16486, 25782, 36965/36966) read from the Action sheet by name/id"
+  },
+  {
+   "id": "S2",
+   "name": "TC official job guide: Samurai",
+   "url": "https://www.ffxiv.com.tw/web/intro/guide/battle/samurai/",
+   "type": "official-tc",
+   "patch": "TC level-100 kit",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched",
+   "note": "HTTP 200. Skill/trait learn levels and gauges (Kenki Lv52, Sen, Kenpu Lv80); NO rotation or opener (confirms known finding). Used for mechanics only."
+  },
+  {
+   "id": "S3",
+   "name": "Global official job guide: Samurai",
+   "url": "https://na.finalfantasyxiv.com/jobguide/samurai/",
+   "type": "official-global",
+   "patch": "7.5-ish level-100 tooltips",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched",
+   "note": "HTTP 200. Mechanics: Sen/Iaijutsu, Meikyo Shisui (55s, 2 charges Lv76+), Tsubame-gaeshi Lv74, Ogi Namikiri Lv90, Zanshin Lv96, Tendo Lv100. No rotation text; does not state an unlock level."
+  },
+  {
+   "id": "S4",
+   "name": "The Balance: Samurai basic guide",
+   "url": "https://www.thebalanceffxiv.com/jobs/melee/samurai/basic-guide/",
+   "type": "community",
+   "patch": "7.4 (page header)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched",
+   "note": "HTTP 200. Level-100 guide: Fugetsu before Fuka, 15-second Higanbana rule, Kenki spenders, Meikyo, Tsubame-gaeshi 7.05 rework, AoE 3+ targets, Kyuten vs Shinten, Guren vs Senei. Opener given partly as image."
+  },
+  {
+   "id": "S5",
+   "name": "The Balance: Samurai leveling guide",
+   "url": "https://www.thebalanceffxiv.com/jobs/melee/samurai/leveling-guide/",
+   "type": "community",
+   "patch": "patch field blank; changelog 7.05 (18 Aug 2024); header 6 Aug 2025",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched",
+   "note": "HTTP 200. Per-level notes for Lv50/52/60/62/68/70/74/76/80/90 only; no AoE/priority lists. Starts at Lv50 (no sub-50 content)."
+  },
+  {
+   "id": "S6",
+   "name": "Game8 (JP): Samurai Lv70 rotation",
+   "url": "https://game8.jp/ff14/279788",
+   "type": "community",
+   "patch": "7.05 (title)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched",
+   "note": "HTTP 200, Japanese text summarized by the fetch tool (skill names partly mistranslated by the tool; checked against the TC sheet). Lv70 opener, burst, AoE 3+, priority rules."
+  },
+  {
+   "id": "S7",
+   "name": "Game8 (JP): Samurai Lv90 rotation",
+   "url": "https://game8.jp/ff14/410617",
+   "type": "community",
+   "patch": "7.05 (title)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched",
+   "note": "HTTP 200. Lv90 opener, cooldown phase, 60s/120s burst, Tsubame-gaeshi holding, Meikyo on Gekko/Kasha, Meditate in downtime, Tengentsu on incoming hits. Fetch-tool output garbles some skill names; matched to the sheet by role."
+  },
+  {
+   "id": "S8",
+   "name": "Console Games Wiki (Gamer Escape): Samurai Guide",
+   "url": "https://ffxiv.consolegameswiki.com/wiki/Samurai_Guide",
+   "type": "community",
+   "patch": "6.1 era, page marked retired/outdated",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched",
+   "note": "HTTP 200 but retired page (Endwalker 6.1 and earlier: Kaiten, Hagakure filler). Not used for rules."
+  },
+  {
+   "id": "S9",
+   "name": "FFXIV Guild: Samurai leveling guide p2 (50-60)",
+   "url": "https://ffxivguild.com/ffxiv-sam-samurai-leveling-guide/2",
+   "type": "community",
+   "patch": "Stormblood 2017-2018",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched",
+   "note": "HTTP 200 but only an activity/FATE list for 50-60 and class quests (Meditate arrives with the Lv60 quest). No rotation content; confirms Lv50 start and Lv60 quest unlock only."
+  },
+  {
+   "id": "S10",
+   "name": "Icy Veins: Samurai leveling",
+   "url": "https://www.icy-veins.com/ffxiv/samurai-leveling",
+   "type": "community",
+   "patch": "7.55",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "failed: HTTP 403",
+   "note": "Not usable (only seen in search result titles)."
+  },
+  {
+   "id": "S11",
+   "name": "Icy Veins: Samurai rotation/openers",
+   "url": "https://www.icy-veins.com/ffxiv/samurai-pve-dps-rotation-openers-abilities",
+   "type": "community",
+   "patch": "7.01",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "failed: HTTP 403",
+   "note": "Not usable."
+  },
+  {
+   "id": "S12",
+   "name": "Huiji Wiki: Samurai page",
+   "url": "https://ff14.huijiwiki.com/wiki/武士",
+   "type": "huiji",
+   "patch": "-",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "failed: HTTP 403",
+   "note": "Both the raw and percent-encoded URL returned 403 to the web reader; a Chinese web search did not surface a Huiji Samurai page. Huiji not used."
+  }
+ ],
+ "conditionVocabulary": [
+  "see work/job_rotations/SCHEMA.md",
+  "added: self.hp.pct<op>N",
+  "added: target.out_of_melee_range",
+  "added: target.untargetable (downtime)",
+  "added: sen.count<op>N; sen:<月之閃|花之閃|雪之閃> present|absent",
+  "added: level<N",
+  "added: gauge:Kenpu<op>N / gauge:Kenki<op>N",
+  "added: positional.unmet; level<N; target.hp.pct<=N"
+ ],
+ "brackets": [
+  {
+   "id": "SAM.b1",
+   "levelMin": 1,
+   "levelMax": 17,
+   "reachNote": "Below the retail start level (50); reachable only through level sync or this remake's own leveling.",
+   "kitChange": "刃風 (7477, Lv1) -> 陣風 (7478, Lv4, combo, applies 風月 for 40s on combo success per the sheet); 心眼 (7498, Lv6); 燕飛 (7486, Lv15, 100 potency, range 20). Role: 內丹 Lv8, 掃腿 Lv10, 浴血 Lv12.",
+   "newActions": [
+    {
+     "id": 7477,
+     "name": "刃風",
+     "lv": 1
+    },
+    {
+     "id": 7478,
+     "name": "陣風",
+     "lv": 4
+    },
+    {
+     "id": 7498,
+     "name": "心眼",
+     "lv": 6
+    },
+    {
+     "id": 7486,
+     "name": "燕飛",
+     "lv": 15
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "SAM.b1.st.1",
+     "when": "combo step 2 (Hakaze just hit)",
+     "cond": [
+      "level>=4",
+      "combo.last:7477"
+     ],
+     "do": [
+      {
+       "actionId": 7478,
+       "name": "陣風",
+       "en": "Jinpu"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Only continuation of the chain (row 7478); sheet text: combo success grants 風月 for 40s.",
+     "note": "Jinpu (comboFrom 7477) is the only combo continuation; combo success applies 風月 (40s, damage up)."
+    },
+    {
+     "id": "SAM.b1.st.2",
+     "when": "otherwise (combo starter)",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 7477,
+       "name": "刃風",
+       "en": "Hakaze"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Only GCD attack besides Jinpu and Enpi.",
+     "note": "At Lv1-3 it is the only GCD."
+    }
+   ],
+   "aoe": null,
+   "burst": [],
+   "resource": [],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "SAM.b1.mv.1",
+     "when": "target out of melee range or moving away from the target",
+     "cond": [
+      "target.out_of_melee_range",
+      "level>=15"
+     ],
+     "do": [
+      {
+       "actionId": 7486,
+       "name": "燕飛",
+       "en": "Enpi"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Single ranged GCD, 100 potency at range 20 (row 7486) vs 0 damage while out of melee range.",
+     "note": "Enpi (row 7486, Lv15) is the only ranged GCD; keep it as the range/movement filler."
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "SAM.b1.du.1",
+     "when": "self HP low while fighting",
+     "cond": [
+      "level>=8",
+      "self.hp.pct<=50"
+     ],
+     "do": [
+      {
+       "actionId": 7541,
+       "name": "內丹",
+       "en": "Second Wind"
+      }
+     ],
+     "basis": "recall",
+     "note": "Role action; sheet row 7541 restores HP, 120s recast."
+    },
+    {
+     "id": "SAM.b1.du.2",
+     "when": "big physical hit incoming and Third Eye ready",
+     "cond": [
+      "incoming.tankbuster",
+      "cooldown.ready:7498",
+      "level>=6"
+     ],
+     "do": [
+      {
+       "actionId": 7498,
+       "name": "心眼",
+       "en": "Third Eye"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "10% of the first hit, 15s recast (row 7498).",
+     "note": "Third Eye (7498, Lv6) cuts the first hit by 10% for 4s, 15s recast; hold it ready for big hits."
+    }
+   ],
+   "opener": null
+  },
+  {
+   "id": "SAM.b2",
+   "levelMin": 18,
+   "levelMax": 29,
+   "reachNote": "Level-sync only (below retail start 50).",
+   "kitChange": "士風 (7479, Lv18, combo from 7477, applies 風花 for 40s: shorter recast); 牽制 Lv22 (role); 風雅 (7483, Lv26, 90 potency cone, range 8).",
+   "newActions": [
+    {
+     "id": 7479,
+     "name": "士風",
+     "lv": 18
+    },
+    {
+     "id": 7483,
+     "name": "風雅",
+     "lv": 26
+    },
+    {
+     "id": 7549,
+     "name": "牽制",
+     "lv": 22
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "SAM.b2.st.1",
+     "when": "combo step 2 and 風花 is missing or lower than 風月",
+     "cond": [
+      "combo.last:7477",
+      "status.self:風花 remaining<=status.self:風月 remaining"
+     ],
+     "do": [
+      {
+       "actionId": 7479,
+       "name": "士風",
+       "en": "Shifu"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Both finishers are 120 potency after the Lv66 trait (rows 7478/7479, trait 520), so the buff that is lower decides; two 40s buffs need one refresh per 10s.",
+     "note": "Shifu gives 風花 (shorter weapon skill recast, sheet text) for 40s."
+    },
+    {
+     "id": "SAM.b2.st.2",
+     "when": "combo step 2 otherwise",
+     "cond": [
+      "combo.last:7477"
+     ],
+     "do": [
+      {
+       "actionId": 7478,
+       "name": "陣風",
+       "en": "Jinpu"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "One refresh of each buff per 4 combos (20s) is enough for 40s buffs.",
+     "note": "Alternate so both buffs stay up."
+    },
+    {
+     "id": "SAM.b2.st.3",
+     "when": "combo starter",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 7477,
+       "name": "刃風",
+       "en": "Hakaze"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Only starter.",
+     "note": ""
+    }
+   ],
+   "aoe": [
+    {
+     "id": "SAM.b2.aoe.1",
+     "when": "several enemies in the 8m cone",
+     "cond": [
+      "level>=26",
+      "enemies.near.target(8)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 7483,
+       "name": "風雅",
+       "en": "Fuga"
+      }
+     ],
+     "basis": "recall",
+     "note": "Fuga (7483) is a single 90-potency AoE GCD with no follow-up until Mangetsu (Lv35). 3 is the 7.x convention (S4/S6 give 3+ for Lv70-100); the break-even at this level needs base combo potencies that are conditional text in the sheet."
+    }
+   ],
+   "thresholdArithmetic": "Unresolved for this level: single-target combo potencies are in conditional tooltip text, not in S1. 3+ is taken from S4/S6 (higher levels).",
+   "burst": [],
+   "resource": [],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "SAM.b2.mv.1",
+     "when": "target out of melee range or moving away from the target",
+     "cond": [
+      "target.out_of_melee_range"
+     ],
+     "do": [
+      {
+       "actionId": 7486,
+       "name": "燕飛",
+       "en": "Enpi"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Single ranged GCD, 100 potency at range 20 (row 7486) vs 0 damage while out of melee range.",
+     "note": "Enpi (row 7486, Lv15) is the only ranged GCD; keep it as the range/movement filler."
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "SAM.b2.du.1",
+     "when": "boss with a heavy physical hit in a party",
+     "cond": [
+      "level>=22",
+      "target.boss",
+      "incoming.tankbuster"
+     ],
+     "do": [
+      {
+       "actionId": 7549,
+       "name": "牽制",
+       "en": "Feint"
+      }
+     ],
+     "basis": "recall",
+     "note": "Feint (90s recast) lowers target physical damage 10% and magic 5% (sheet row 7549)."
+    },
+    {
+     "id": "SAM.b2.du.2",
+     "when": "big physical hit incoming and Third Eye ready",
+     "cond": [
+      "incoming.tankbuster",
+      "cooldown.ready:7498"
+     ],
+     "do": [
+      {
+       "actionId": 7498,
+       "name": "心眼",
+       "en": "Third Eye"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "10% of the first hit, 15s recast (row 7498).",
+     "note": "Third Eye (7498, Lv6) cuts the first hit by 10% for 4s, 15s recast; hold it ready for big hits."
+    }
+   ],
+   "threshold": 3,
+   "opener": null
+  },
+  {
+   "id": "SAM.b3",
+   "levelMin": 30,
+   "levelMax": 49,
+   "reachNote": "Level-sync only (below retail start 50).",
+   "kitChange": "月光 (7481, Lv30, Jinpu->Gekko, grants 月之閃 Sen); 居合術 (7867, Lv30, cast 1.8s, 1 Sen=彼岸花 7489); 滿月 (7484, Lv35, Fuga->Mangetsu); 花車 (7482, Lv40, Shifu->Kasha, 花之閃); 天下五劍 (7488, Lv40, 2 Sen); 櫻花 (7485, Lv45, Fuga->Oka). 親疏自行 Lv32 role. Only Getsu and Ka Sen exist until Yukikaze (Lv50), so the Sen cap here is 2.",
+   "newActions": [
+    {
+     "id": 7481,
+     "name": "月光",
+     "lv": 30
+    },
+    {
+     "id": 7867,
+     "name": "居合術",
+     "lv": 30
+    },
+    {
+     "id": 7484,
+     "name": "滿月",
+     "lv": 35
+    },
+    {
+     "id": 7482,
+     "name": "花車",
+     "lv": 40
+    },
+    {
+     "id": 7485,
+     "name": "櫻花",
+     "lv": 45
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "SAM.b3.st.1",
+     "when": "2 Sen: Tenka Goken",
+     "cond": [
+      "level>=40",
+      "sen.count>=2"
+     ],
+     "do": [
+      {
+       "actionId": 7867,
+       "name": "居合術",
+       "en": "Iaijutsu"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Setsu only from Yukikaze (Lv50): max 2 Sen; sheet 7867 gives 2 Sen = 天下五劍 (Lv40).",
+     "note": ""
+    },
+    {
+     "id": "SAM.b3.st.2",
+     "when": "1 Sen on a boss, Higanbana due",
+     "cond": [
+      "sen.count==1",
+      "target.boss",
+      "status.target:彼岸花 remaining<=3s"
+     ],
+     "do": [
+      {
+       "actionId": 7867,
+       "name": "居合術",
+       "en": "Iaijutsu"
+      }
+     ],
+     "basis": "recall",
+     "note": "Iaijutsu with 1 Sen = 彼岸花 (DoT 60s per S4)."
+    },
+    {
+     "id": "SAM.b3.st.3",
+     "when": "step 3 after Jinpu",
+     "cond": [
+      "combo.last:7478"
+     ],
+     "do": [
+      {
+       "actionId": 7481,
+       "name": "月光",
+       "en": "Gekko"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Gekko comboFrom 7478 (row 7481).",
+     "note": ""
+    },
+    {
+     "id": "SAM.b3.st.4",
+     "when": "step 3 after Shifu (Lv40+)",
+     "cond": [
+      "level>=40",
+      "combo.last:7479"
+     ],
+     "do": [
+      {
+       "actionId": 7482,
+       "name": "花車",
+       "en": "Kasha"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Kasha comboFrom 7479 (row 7482).",
+     "note": ""
+    },
+    {
+     "id": "SAM.b3.st.5",
+     "when": "step 2: Shifu if Ka missing (Lv40+)",
+     "cond": [
+      "level>=40",
+      "combo.last:7477",
+      "sen:花之閃 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7479,
+       "name": "士風",
+       "en": "Shifu"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Branch by missing Sen; a combo for a Sen already held wastes it (S4).",
+     "note": ""
+    },
+    {
+     "id": "SAM.b3.st.6",
+     "when": "step 2: Jinpu (Getsu path)",
+     "cond": [
+      "combo.last:7477",
+      "sen:月之閃 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7478,
+       "name": "陣風",
+       "en": "Jinpu"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Default finisher; Jinpu keeps 風月 up.",
+     "note": ""
+    },
+    {
+     "id": "SAM.b3.st.7",
+     "when": "combo starter",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 7477,
+       "name": "刃風",
+       "en": "Hakaze"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Only starter.",
+     "note": ""
+    }
+   ],
+   "aoe": [
+    {
+     "id": "SAM.b3.aoe.1",
+     "when": "2 Sen held on a pack",
+     "cond": [
+      "level>=40",
+      "sen.count>=2",
+      "enemies.near.target(8)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 7867,
+       "name": "居合術",
+       "en": "Iaijutsu"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "S6 (Lv70 page): Tenka Goken at 2 Sen in AoE. 1.8s hard-cast: do not start while moving.",
+     "arithmetic": "Extrapolated: the cited source(s) S6 cover other levels (S6=(70, 79)) but this bracket is Lv30-49; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    },
+    {
+     "id": "SAM.b3.aoe.2.1",
+     "when": "AoE combo step 2",
+     "cond": [
+      "level>=35",
+      "combo.last:7483"
+     ],
+     "do": [
+      {
+       "actionId": 7484,
+       "name": "滿月",
+       "en": "Mangetsu"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Sen overlap wastes the combo.",
+     "note": "Mangetsu (Lv35) gives Getsu, Oka (Lv45) gives Ka; choose the one whose Sen is missing."
+    },
+    {
+     "id": "SAM.b3.aoe.2.2",
+     "when": "AoE combo step 2",
+     "cond": [
+      "combo.last:7483",
+      "level>=45"
+     ],
+     "do": [
+      {
+       "actionId": 7485,
+       "name": "櫻花",
+       "en": "Oka"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Sen overlap wastes the combo.",
+     "note": "Mangetsu (Lv35) gives Getsu, Oka (Lv45) gives Ka; choose the one whose Sen is missing."
+    },
+    {
+     "id": "SAM.b3.aoe.3",
+     "when": "AoE starter",
+     "cond": [
+      "level>=26",
+      "enemies.near.target(8)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 7483,
+       "name": "風雅",
+       "en": "Fuga"
+      }
+     ],
+     "basis": "recall",
+     "note": "3+ per S4/S6 (Lv70/100); sub-70 break-even not computable from S1."
+    }
+   ],
+   "thresholdArithmetic": "3+ targets: S4 ('three or more enemies') and S6 ('3+; 2 or fewer: single-target combos'). Per-GCD arithmetic needs combo potencies from conditional tooltip text; unresolved.",
+   "burst": [],
+   "resource": [],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "SAM.b3.mv.1",
+     "when": "target out of melee range or moving away from the target",
+     "cond": [
+      "target.out_of_melee_range"
+     ],
+     "do": [
+      {
+       "actionId": 7486,
+       "name": "燕飛",
+       "en": "Enpi"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Single ranged GCD, 100 potency at range 20 (row 7486) vs 0 damage while out of melee range.",
+     "note": "Enpi (row 7486, Lv15) is the only ranged GCD; keep it as the range/movement filler."
+    },
+    {
+     "id": "SAM.b3.mv.2",
+     "when": "moving with Sen ready",
+     "cond": [
+      "moving",
+      "sen.count>=1"
+     ],
+     "do": [
+      {
+       "actionId": 7477,
+       "name": "刃風",
+       "en": "Hakaze"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Cast 1.8s vs 0.0s for combo GCDs.",
+     "note": "Iaijutsu casts 1.8s (row 7867) so it cannot be cast while moving; keep comboing with instant GCDs until stationary; Sen persists."
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "SAM.b3.du.1.1",
+     "when": "self HP low",
+     "cond": [
+      "self.hp.pct<=50"
+     ],
+     "do": [
+      {
+       "actionId": 7542,
+       "name": "浴血",
+       "en": "Bloodbath"
+      }
+     ],
+     "basis": "recall",
+     "note": "Bloodbath (Lv12, heals from damage dealt) first, Second Wind next."
+    },
+    {
+     "id": "SAM.b3.du.1.2",
+     "when": "self HP low",
+     "cond": [
+      "self.hp.pct<=50"
+     ],
+     "do": [
+      {
+       "actionId": 7541,
+       "name": "內丹",
+       "en": "Second Wind"
+      }
+     ],
+     "basis": "recall",
+     "note": "Bloodbath (Lv12, heals from damage dealt) first, Second Wind next."
+    },
+    {
+     "id": "SAM.b3.du.2",
+     "when": "knock-back mechanic incoming (Lv32+)",
+     "cond": [
+      "level>=32",
+      "incoming.raidwide"
+     ],
+     "do": [
+      {
+       "actionId": 7548,
+       "name": "親疏自行",
+       "en": "Arm's Length"
+      }
+     ],
+     "basis": "recall",
+     "note": "Arm's Length ignores knock-back/draw-in for 6s and slows attackers; only for knock-back mechanics."
+    },
+    {
+     "id": "SAM.b3.du.3",
+     "when": "big physical hit incoming and Third Eye ready",
+     "cond": [
+      "incoming.tankbuster",
+      "cooldown.ready:7498"
+     ],
+     "do": [
+      {
+       "actionId": 7498,
+       "name": "心眼",
+       "en": "Third Eye"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "10% of the first hit, 15s recast (row 7498).",
+     "note": "Third Eye (7498, Lv6) cuts the first hit by 10% for 4s, 15s recast; hold it ready for big hits."
+    }
+   ],
+   "threshold": 3,
+   "opener": null
+  },
+  {
+   "id": "SAM.b4",
+   "levelMin": 50,
+   "levelMax": 59,
+   "reachNote": "Start level (50): the player arrives with this kit. Start level 50 is read from the TC ClassJob sheet (S1, column 42 StartingLevel = 50); S5/S9 also start at 50.",
+   "kitChange": "雪風 (7480, Lv50, Hakaze->Yukikaze, 雪之閃), 紛亂雪月花 (7487, 3 Sen) via 居合術; 明鏡止水 (7499, Lv50, 55s, 1 charge); 真北 (role); Kenki gauge (trait 劍氣精通 Lv52): 必殺劍・震天 (7490, Lv52, 250 potency, 25 Kenki), 曉天 (7492, Lv54, gap-closer 100), 夜天 (7493, Lv56, 100, back-hop).",
+   "newActions": [
+    {
+     "id": 7480,
+     "name": "雪風",
+     "lv": 50
+    },
+    {
+     "id": 7487,
+     "name": "紛亂雪月花",
+     "lv": 50
+    },
+    {
+     "id": 7499,
+     "name": "明鏡止水",
+     "lv": 50
+    },
+    {
+     "id": 7490,
+     "name": "必殺劍・震天",
+     "lv": 52
+    },
+    {
+     "id": 7492,
+     "name": "必殺劍・曉天",
+     "lv": 54
+    },
+    {
+     "id": 7493,
+     "name": "必殺劍・夜天",
+     "lv": 56
+    }
+   ],
+   "opener": [
+    {
+     "id": "SAM.b4.op.1",
+     "when": "before the pull",
+     "cond": [
+      "time.since.combat.start<=0s",
+      "cooldown.ready:7499"
+     ],
+     "do": [
+      {
+       "actionId": 7499,
+       "name": "明鏡止水",
+       "en": "Meikyo Shisui"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "S4 (Lv100 text): activate Meikyo before the pull, then Gekko and Kasha to apply both buffs quickly. Same shape at Lv50.",
+     "arithmetic": "Extrapolated: the cited source(s) S4 cover other levels (S4=(100, 100)) but this bracket is Lv50-59; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    },
+    {
+     "id": "SAM.b4.op.2",
+     "when": "opening GCDs under Meikyo",
+     "cond": [
+      "status.self:明鏡止水 present"
+     ],
+     "do": [
+      {
+       "actionId": 7481,
+       "name": "月光",
+       "en": "Gekko"
+      },
+      {
+       "actionId": 7482,
+       "name": "花車",
+       "en": "Kasha"
+      },
+      {
+       "actionId": 7480,
+       "name": "雪風",
+       "en": "Yukikaze"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S5 (Lv50): Meikyo on Gekko and Kasha after the opener; the third free GCD is Yukikaze (S4 calls it the weakest buff-wise but it supplies Setsu). (also cited S4, which cover other levels)",
+     "sequence": true
+    },
+    {
+     "id": "SAM.b4.op.3",
+     "when": "3 Sen held",
+     "cond": [
+      "sen.count>=3"
+     ],
+     "do": [
+      {
+       "actionId": 7867,
+       "name": "居合術",
+       "en": "Iaijutsu"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S5 (Lv50): rotate combos and press Midare Setsugekka."
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "SAM.b4.c1",
+     "when": "3 Sen held: Midare Setsugekka",
+     "cond": [
+      "level>=50",
+      "sen.count>=3"
+     ],
+     "do": [
+      {
+       "actionId": 7867,
+       "name": "居合術",
+       "en": "Iaijutsu"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Iaijutsu with 3 Sen = 紛亂雪月花 (sheet 7867); never overlap Sen. (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b4.c3",
+     "when": "1 Sen on a boss, Higanbana due",
+     "cond": [
+      "level>=30",
+      "sen.count==1",
+      "target.boss",
+      "status.target:彼岸花 remaining<=3s"
+     ],
+     "do": [
+      {
+       "actionId": 7867,
+       "name": "居合術",
+       "en": "Iaijutsu"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Refresh as close to 0 remaining as possible (S5); do not use in invulnerability phases (S4). (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b4.c4",
+     "when": "Meikyo ready and few Sen held",
+     "cond": [
+      "level>=50",
+      "cooldown.ready:7499",
+      "sen.count<=1",
+      "status.self:明鏡止水 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7499,
+       "name": "明鏡止水",
+       "en": "Meikyo Shisui"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Use on cooldown (S5) and spend it on Gekko/Kasha. (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b4.c6.1",
+     "when": "Meikyo active: Gekko, Kasha, then Yukikaze",
+     "cond": [
+      "status.self:明鏡止水 present",
+      "sen:月之閃 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7481,
+       "name": "月光",
+       "en": "Gekko"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S6/S4: Meikyo on Gekko and Kasha, not Yukikaze (Yukikaze only if its Sen is missing and nothing else is). (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b4.c6.2",
+     "when": "Meikyo active: Gekko, Kasha, then Yukikaze",
+     "cond": [
+      "status.self:明鏡止水 present",
+      "sen:花之閃 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7482,
+       "name": "花車",
+       "en": "Kasha"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S6/S4: Meikyo on Gekko and Kasha, not Yukikaze (Yukikaze only if its Sen is missing and nothing else is). (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b4.c6.3",
+     "when": "Meikyo active: Gekko, Kasha, then Yukikaze",
+     "cond": [
+      "status.self:明鏡止水 present",
+      "sen:雪之閃 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7480,
+       "name": "雪風",
+       "en": "Yukikaze"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S6/S4: Meikyo on Gekko and Kasha, not Yukikaze (Yukikaze only if its Sen is missing and nothing else is). (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b4.c7",
+     "when": "combo step 3 after Jinpu",
+     "cond": [
+      "combo.last:7478"
+     ],
+     "do": [
+      {
+       "actionId": 7481,
+       "name": "月光",
+       "en": "Gekko"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Gekko (rear). (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b4.c8",
+     "when": "combo step 3 after Shifu",
+     "cond": [
+      "combo.last:7479"
+     ],
+     "do": [
+      {
+       "actionId": 7482,
+       "name": "花車",
+       "en": "Kasha"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Kasha (flank). (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b4.c9.1",
+     "when": "combo step 2: branch by the missing Sen / buff",
+     "cond": [
+      "combo.last:7477",
+      "sen:花之閃 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7479,
+       "name": "士風",
+       "en": "Shifu"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S4 order Kasha path, Gekko path, Yukikaze path; the missing Sen picks the branch (S6 rule 2). (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b4.c9.2",
+     "when": "combo step 2: branch by the missing Sen / buff",
+     "cond": [
+      "combo.last:7477",
+      "sen:月之閃 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7478,
+       "name": "陣風",
+       "en": "Jinpu"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S4 order Kasha path, Gekko path, Yukikaze path; the missing Sen picks the branch (S6 rule 2). (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b4.c9.3",
+     "when": "combo step 2: branch by the missing Sen / buff",
+     "cond": [
+      "combo.last:7477",
+      "sen:雪之閃 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7480,
+       "name": "雪風",
+       "en": "Yukikaze"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S4 order Kasha path, Gekko path, Yukikaze path; the missing Sen picks the branch (S6 rule 2). (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b4.c10",
+     "when": "combo starter",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 7477,
+       "name": "刃風",
+       "en": "Hakaze"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Only starter.",
+     "note": ""
+    }
+   ],
+   "aoe": [
+    {
+     "id": "SAM.b4.aoe.1",
+     "when": "2 Sen on pack",
+     "cond": [
+      "sen.count==2",
+      "enemies.near.target(8)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 7867,
+       "name": "居合術",
+       "en": "Iaijutsu"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "Tenka Goken at 2 Sen.",
+     "arithmetic": "Extrapolated: the cited source(s) S6 cover other levels (S6=(70, 79)) but this bracket is Lv50-59; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    },
+    {
+     "id": "SAM.b4.aoe.2.1",
+     "when": "AoE finisher",
+     "cond": [
+      "combo.last:7483"
+     ],
+     "do": [
+      {
+       "actionId": 7484,
+       "name": "滿月",
+       "en": "Mangetsu"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Whichever Sen is missing.",
+     "note": ""
+    },
+    {
+     "id": "SAM.b4.aoe.2.2",
+     "when": "AoE finisher",
+     "cond": [
+      "combo.last:7483"
+     ],
+     "do": [
+      {
+       "actionId": 7485,
+       "name": "櫻花",
+       "en": "Oka"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Whichever Sen is missing.",
+     "note": ""
+    },
+    {
+     "id": "SAM.b4.aoe.3",
+     "when": "pack of 3+",
+     "cond": [
+      "enemies.near.target(8)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 7483,
+       "name": "風雅",
+       "en": "Fuga"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "3+ targets; Meikyo then Mangetsu/Oka to build Sen quickly (S4).",
+     "arithmetic": "Extrapolated: the cited source(s) S4,S6 cover other levels (S4=(100, 100); S6=(70, 79)) but this bracket is Lv50-59; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    }
+   ],
+   "thresholdArithmetic": "3 per S4 and S6. Not recomputed: AoE combo potencies are conditional text in the sheet.",
+   "burst": [
+    {
+     "id": "SAM.b4.burst.1",
+     "when": "Meikyo ready and 0-1 Sen held",
+     "cond": [
+      "cooldown.ready:7499",
+      "sen.count<=1"
+     ],
+     "do": [
+      {
+       "actionId": 7499,
+       "name": "明鏡止水",
+       "en": "Meikyo Shisui"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Use on cooldown to chain Gekko/Kasha into Midare (S5 Lv50). No party buff to align with at this level. (also cited S4, which cover other levels)"
+    }
+   ],
+   "resource": [
+    {
+     "id": "SAM.b4.res.1",
+     "when": "Kenki about to cap",
+     "cond": [
+      "level>=52",
+      "gauge:Kenki>=80"
+     ],
+     "do": [
+      {
+       "actionId": 7490,
+       "name": "必殺劍・震天",
+       "en": "Hissatsu: Shinten"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S5 (Lv52): use Shinten whenever, avoid overcapping. The Kenki gain per hit is conditional text, so the margin of 80 is a recall estimate."
+    }
+   ],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "SAM.b4.mv.1",
+     "when": "target out of melee range or moving away from the target",
+     "cond": [
+      "target.out_of_melee_range"
+     ],
+     "do": [
+      {
+       "actionId": 7486,
+       "name": "燕飛",
+       "en": "Enpi"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Single ranged GCD, 100 potency at range 20 (row 7486) vs 0 damage while out of melee range.",
+     "note": "Enpi (row 7486, Lv15) is the only ranged GCD; keep it as the range/movement filler."
+    },
+    {
+     "id": "SAM.b4.mv.2",
+     "when": "moving, Sen ready",
+     "cond": [
+      "moving",
+      "sen.count>=1"
+     ],
+     "do": [
+      {
+       "actionId": 7477,
+       "name": "刃風",
+       "en": "Hakaze"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Cast 1.8s vs instant combos.",
+     "note": "Iaijutsu cast 1.8s: finish melee combos while moving."
+    },
+    {
+     "id": "SAM.b4.mv.3",
+     "when": "gap close (Lv54)",
+     "cond": [
+      "level>=54",
+      "target.out_of_melee_range",
+      "gauge:Kenki>=10"
+     ],
+     "do": [
+      {
+       "actionId": 7492,
+       "name": "必殺劍・曉天",
+       "en": "Hissatsu: Gyoten"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "10 Kenki cost, range 20, 100 potency (rows 7492/7493).",
+     "note": "Gyoten (7492) dashes to the target for 10 Kenki; used only to close distance. Yaten (7493, Lv56) is not in the loop."
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "SAM.b4.du.1",
+     "when": "positional missed or unreachable",
+     "cond": [
+      "cooldown.ready:7546",
+      "positional.unmet"
+     ],
+     "do": [
+      {
+       "actionId": 7546,
+       "name": "真北",
+       "en": "True North"
+      }
+     ],
+     "basis": "recall",
+     "note": "True North ignores positionals for 10s (2 charges); use for Gekko/Kasha."
+    },
+    {
+     "id": "SAM.b4.du.2",
+     "when": "big physical hit incoming and Third Eye ready",
+     "cond": [
+      "incoming.tankbuster",
+      "cooldown.ready:7498"
+     ],
+     "do": [
+      {
+       "actionId": 7498,
+       "name": "心眼",
+       "en": "Third Eye"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "10% of the first hit, 15s recast (row 7498).",
+     "note": "Third Eye (7498, Lv6) cuts the first hit by 10% for 4s, 15s recast; hold it ready for big hits."
+    }
+   ],
+   "threshold": 3
+  },
+  {
+   "id": "SAM.b5",
+   "levelMin": 60,
+   "levelMax": 73,
+   "kitChange": "默想 (7497, Lv60 via quest, 60s, 15s channel: Kenki over time); 必殺劍・九天 (7491, Lv62 AoE 100); 葉隱 (7495, Lv68) and 意氣衝天 (16482, Lv68, +50 Kenki, 120s); 必殺劍・紅蓮 (7496, Lv70, 400 line, 120s); 必殺劍・閃影 (16481, Lv72, 800 single, shares cooldown with Guren). Traits: 劍氣精通II Lv62 (more Kenki), 技能威力提高 Lv66 (Hakaze 200, Jinpu/Shifu 120).",
+   "newActions": [
+    {
+     "id": 7497,
+     "name": "默想",
+     "lv": 60
+    },
+    {
+     "id": 7491,
+     "name": "必殺劍・九天",
+     "lv": 62
+    },
+    {
+     "id": 7495,
+     "name": "葉隱",
+     "lv": 68
+    },
+    {
+     "id": 16482,
+     "name": "意氣衝天",
+     "lv": 68
+    },
+    {
+     "id": 7496,
+     "name": "必殺劍・紅蓮",
+     "lv": 70
+    },
+    {
+     "id": 16481,
+     "name": "必殺劍・閃影",
+     "lv": 72
+    }
+   ],
+   "opener": [
+    {
+     "id": "SAM.b5.op.1",
+     "when": "pre-pull",
+     "cond": [
+      "cooldown.ready:7499"
+     ],
+     "do": [
+      {
+       "actionId": 7499,
+       "name": "明鏡止水",
+       "en": "Meikyo Shisui"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6"
+     ],
+     "note": "S6 (Lv70): Meikyo, Gekko, Kasha, Yukikaze -> Midare (3 Sen); on the next Yukikaze Sen use Higanbana right away."
+    },
+    {
+     "id": "SAM.b5.op.2",
+     "when": "opening GCDs",
+     "cond": [
+      "status.self:明鏡止水 present"
+     ],
+     "do": [
+      {
+       "actionId": 7481,
+       "name": "月光",
+       "en": "Gekko"
+      },
+      {
+       "actionId": 7482,
+       "name": "花車",
+       "en": "Kasha"
+      },
+      {
+       "actionId": 7480,
+       "name": "雪風",
+       "en": "Yukikaze"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6"
+     ],
+     "note": "Meikyo on Gekko/Kasha; third GCD Yukikaze, then Midare.",
+     "sequence": true
+    },
+    {
+     "id": "SAM.b5.op.3",
+     "when": "opener oGCDs (Lv68+)",
+     "cond": [
+      "cooldown.ready:16482",
+      "level>=70"
+     ],
+     "do": [
+      {
+       "actionId": 16482,
+       "name": "意氣衝天",
+       "en": "Ikishoten"
+      },
+      {
+       "actionId": 7496,
+       "name": "必殺劍・紅蓮",
+       "en": "Hissatsu: Guren"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6"
+     ],
+     "note": "S6: Guren, Higanbana and Ikishoten together (Guren and Ikishoten both 120s). At Lv72+ Senei replaces Guren for single target (S4).",
+     "sequence": true
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "SAM.b5.c1",
+     "when": "3 Sen held: Midare Setsugekka",
+     "cond": [
+      "level>=50",
+      "sen.count>=3"
+     ],
+     "do": [
+      {
+       "actionId": 7867,
+       "name": "居合術",
+       "en": "Iaijutsu"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6"
+     ],
+     "note": "Iaijutsu with 3 Sen = 紛亂雪月花 (sheet 7867); never overlap Sen. (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b5.c3",
+     "when": "1 Sen on a boss, Higanbana due",
+     "cond": [
+      "level>=30",
+      "sen.count==1",
+      "target.boss",
+      "status.target:彼岸花 remaining<=3s"
+     ],
+     "do": [
+      {
+       "actionId": 7867,
+       "name": "居合術",
+       "en": "Iaijutsu"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6"
+     ],
+     "note": "Refresh as close to 0 remaining as possible (S5); do not use in invulnerability phases (S4). (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b5.c4",
+     "when": "Meikyo ready and few Sen held",
+     "cond": [
+      "level>=50",
+      "cooldown.ready:7499",
+      "sen.count<=1",
+      "status.self:明鏡止水 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7499,
+       "name": "明鏡止水",
+       "en": "Meikyo Shisui"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6"
+     ],
+     "note": "Use on cooldown (S5) and spend it on Gekko/Kasha. (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b5.c6.1",
+     "when": "Meikyo active: Gekko, Kasha, then Yukikaze",
+     "cond": [
+      "status.self:明鏡止水 present",
+      "sen:月之閃 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7481,
+       "name": "月光",
+       "en": "Gekko"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6"
+     ],
+     "note": "S6/S4: Meikyo on Gekko and Kasha, not Yukikaze (Yukikaze only if its Sen is missing and nothing else is). (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b5.c6.2",
+     "when": "Meikyo active: Gekko, Kasha, then Yukikaze",
+     "cond": [
+      "status.self:明鏡止水 present",
+      "sen:花之閃 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7482,
+       "name": "花車",
+       "en": "Kasha"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6"
+     ],
+     "note": "S6/S4: Meikyo on Gekko and Kasha, not Yukikaze (Yukikaze only if its Sen is missing and nothing else is). (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b5.c6.3",
+     "when": "Meikyo active: Gekko, Kasha, then Yukikaze",
+     "cond": [
+      "status.self:明鏡止水 present",
+      "sen:雪之閃 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7480,
+       "name": "雪風",
+       "en": "Yukikaze"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6"
+     ],
+     "note": "S6/S4: Meikyo on Gekko and Kasha, not Yukikaze (Yukikaze only if its Sen is missing and nothing else is). (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b5.c7",
+     "when": "combo step 3 after Jinpu",
+     "cond": [
+      "combo.last:7478"
+     ],
+     "do": [
+      {
+       "actionId": 7481,
+       "name": "月光",
+       "en": "Gekko"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6"
+     ],
+     "note": "Gekko (rear). (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b5.c8",
+     "when": "combo step 3 after Shifu",
+     "cond": [
+      "combo.last:7479"
+     ],
+     "do": [
+      {
+       "actionId": 7482,
+       "name": "花車",
+       "en": "Kasha"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6"
+     ],
+     "note": "Kasha (flank). (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b5.c9.1",
+     "when": "combo step 2: branch by the missing Sen / buff",
+     "cond": [
+      "combo.last:7477",
+      "sen:花之閃 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7479,
+       "name": "士風",
+       "en": "Shifu"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6"
+     ],
+     "note": "S4 order Kasha path, Gekko path, Yukikaze path; the missing Sen picks the branch (S6 rule 2). (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b5.c9.2",
+     "when": "combo step 2: branch by the missing Sen / buff",
+     "cond": [
+      "combo.last:7477",
+      "sen:月之閃 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7478,
+       "name": "陣風",
+       "en": "Jinpu"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6"
+     ],
+     "note": "S4 order Kasha path, Gekko path, Yukikaze path; the missing Sen picks the branch (S6 rule 2). (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b5.c9.3",
+     "when": "combo step 2: branch by the missing Sen / buff",
+     "cond": [
+      "combo.last:7477",
+      "sen:雪之閃 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7480,
+       "name": "雪風",
+       "en": "Yukikaze"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6"
+     ],
+     "note": "S4 order Kasha path, Gekko path, Yukikaze path; the missing Sen picks the branch (S6 rule 2). (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b5.c10",
+     "when": "combo starter",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 7477,
+       "name": "刃風",
+       "en": "Hakaze"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Only starter.",
+     "note": ""
+    }
+   ],
+   "aoe": [
+    {
+     "id": "SAM.b5.aoe.1",
+     "when": "Kenki spender for 3+ targets",
+     "cond": [
+      "enemies.near.target(8)>=3",
+      "level>=62",
+      "gauge:Kenki>=25"
+     ],
+     "do": [
+      {
+       "actionId": 7491,
+       "name": "必殺劍・九天",
+       "en": "Hissatsu: Kyuten"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6"
+     ],
+     "note": "S4: Kyuten instead of Shinten at 3+ targets. (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b5.aoe.2",
+     "when": "Guren on 2+ targets when ready",
+     "cond": [
+      "level>=70",
+      "enemies.near.target(10)>=2",
+      "cooldown.ready:7496",
+      "gauge:Kenki>=25"
+     ],
+     "do": [
+      {
+       "actionId": 7496,
+       "name": "必殺劍・紅蓮",
+       "en": "Hissatsu: Guren"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6"
+     ],
+     "note": "S4: Guren instead of Senei at two or more targets. (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b5.aoe.3",
+     "when": "2 Sen on a pack: Tenka Goken",
+     "cond": [
+      "enemies.near.target(8)>=3",
+      "sen.count==2"
+     ],
+     "do": [
+      {
+       "actionId": 7867,
+       "name": "居合術",
+       "en": "Iaijutsu"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6"
+     ],
+     "note": "Tenka Goken at 2 Sen."
+    },
+    {
+     "id": "SAM.b5.aoe.5",
+     "when": "Meikyo for fast Sen on a pack",
+     "cond": [
+      "enemies.near.target(8)>=3",
+      "level>=50",
+      "cooldown.ready:7499",
+      "status.self:明鏡止水 absent",
+      "sen.count<=1"
+     ],
+     "do": [
+      {
+       "actionId": 7499,
+       "name": "明鏡止水",
+       "en": "Meikyo Shisui"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6"
+     ],
+     "note": "S6/S4: Meikyo then Mangetsu/Oka. (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b5.aoe.6.1",
+     "when": "AoE step 2",
+     "cond": [
+      "enemies.near.target(8)>=3",
+      "combo.last:7483"
+     ],
+     "do": [
+      {
+       "actionId": 7484,
+       "name": "滿月",
+       "en": "Mangetsu"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6"
+     ],
+     "note": "S6: Oka/Mangetsu combos; choose the missing Sen. (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b5.aoe.6.2",
+     "when": "AoE step 2",
+     "cond": [
+      "enemies.near.target(8)>=3",
+      "combo.last:7483"
+     ],
+     "do": [
+      {
+       "actionId": 7485,
+       "name": "櫻花",
+       "en": "Oka"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6"
+     ],
+     "note": "S6: Oka/Mangetsu combos; choose the missing Sen. (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b5.aoe.7.2",
+     "when": "AoE starter (Fuga / Fuko from Lv86)",
+     "cond": [
+      "enemies.near.target(8)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 7483,
+       "name": "風雅",
+       "en": "Fuga"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6"
+     ],
+     "note": "(also cited S4, which cover other levels)"
+    }
+   ],
+   "thresholdArithmetic": "3 (S4, S6). Guren is better from 2 targets (S4).",
+   "burst": [
+    {
+     "id": "SAM.b5.burst.1.1",
+     "when": "every 120s",
+     "cond": [
+      "cooldown.ready:16482",
+      "level>=68"
+     ],
+     "do": [
+      {
+       "actionId": 16482,
+       "name": "意氣衝天",
+       "en": "Ikishoten"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6"
+     ],
+     "note": "Spend Kenki first (Shinten) if over 50 (Ikishoten adds 50); then Ikishoten, Senei (single target, Lv72+) or Guren (2+ targets or Lv70-71). (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b5.burst.1.2",
+     "when": "every 120s",
+     "cond": [
+      "cooldown.ready:16482",
+      "level>=72"
+     ],
+     "do": [
+      {
+       "actionId": 16481,
+       "name": "必殺劍・閃影",
+       "en": "Hissatsu: Senei"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6"
+     ],
+     "note": "Spend Kenki first (Shinten) if over 50 (Ikishoten adds 50); then Ikishoten, Senei (single target, Lv72+) or Guren (2+ targets or Lv70-71). (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b5.burst.1.3",
+     "when": "every 120s",
+     "cond": [
+      "cooldown.ready:16482",
+      "level>=70"
+     ],
+     "do": [
+      {
+       "actionId": 7496,
+       "name": "必殺劍・紅蓮",
+       "en": "Hissatsu: Guren"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6"
+     ],
+     "note": "Spend Kenki first (Shinten) if over 50 (Ikishoten adds 50); then Ikishoten, Senei (single target, Lv72+) or Guren (2+ targets or Lv70-71). (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b5.burst.2",
+     "when": "every 60s: Meikyo-built Midare + Higanbana",
+     "cond": [
+      "cooldown.ready:7499"
+     ],
+     "do": [
+      {
+       "actionId": 7499,
+       "name": "明鏡止水",
+       "en": "Meikyo Shisui"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6"
+     ],
+     "note": "Higanbana is refreshed each 60s using Meikyo."
+    }
+   ],
+   "resource": [
+    {
+     "id": "SAM.b5.res.1",
+     "when": "Kenki above 50 before Ikishoten",
+     "cond": [
+      "gauge:Kenki>=50",
+      "cooldown.ready:16482"
+     ],
+     "do": [
+      {
+       "actionId": 7490,
+       "name": "必殺劍・震天",
+       "en": "Hissatsu: Shinten"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "S7 (Lv90 page): Ikishoten adds 50 Kenki, so use Shinten first when near/above 50.",
+     "arithmetic": "Extrapolated: the cited source(s) S7 cover other levels (S7=(90, 99)) but this bracket is Lv60-73; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    },
+    {
+     "id": "SAM.b5.res.2",
+     "when": "Kenki near cap",
+     "cond": [
+      "gauge:Kenki>=80"
+     ],
+     "do": [
+      {
+       "actionId": 7490,
+       "name": "必殺劍・震天",
+       "en": "Hissatsu: Shinten"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S6"
+     ],
+     "note": "S5 (Lv62): Shinten more often to avoid overcapping; S6: spend so it does not overflow before burst; end the fight at 0 (S4)."
+    },
+    {
+     "id": "SAM.b5.res.3",
+     "when": "downtime: no valid target",
+     "cond": [
+      "target.untargetable"
+     ],
+     "do": [
+      {
+       "actionId": 7497,
+       "name": "默想",
+       "en": "Meditate"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "S7: Meditate in downtime for Kenki.",
+     "arithmetic": "Extrapolated: the cited source(s) S7 cover other levels (S7=(90, 99)) but this bracket is Lv60-73; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    },
+    {
+     "id": "SAM.b5.res.4",
+     "when": "dungeon clean-up: Sen left at the end of a pull",
+     "cond": [
+      "level>=68",
+      "sen.count>=2",
+      "target.hp.pct<=15"
+     ],
+     "do": [
+      {
+       "actionId": 7495,
+       "name": "葉隱",
+       "en": "Hagakure"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S5: Hagakure is mainly for dungeons, to turn leftover Sen into Kenki; S4: no longer a required filler since 7.05. Use only to avoid losing Sen when the pack is about to die."
+    }
+   ],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "SAM.b5.mv.1",
+     "when": "target out of melee range or moving away from the target",
+     "cond": [
+      "target.out_of_melee_range"
+     ],
+     "do": [
+      {
+       "actionId": 7486,
+       "name": "燕飛",
+       "en": "Enpi"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Single ranged GCD, 100 potency at range 20 (row 7486) vs 0 damage while out of melee range.",
+     "note": "Enpi (row 7486, Lv15) is the only ranged GCD; keep it as the range/movement filler."
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "SAM.b5.du.1",
+     "when": "big physical hit incoming and Third Eye ready",
+     "cond": [
+      "incoming.tankbuster",
+      "cooldown.ready:7498"
+     ],
+     "do": [
+      {
+       "actionId": 7498,
+       "name": "心眼",
+       "en": "Third Eye"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "10% of the first hit, 15s recast (row 7498).",
+     "note": "Third Eye (7498, Lv6) cuts the first hit by 10% for 4s, 15s recast; hold it ready for big hits."
+    }
+   ],
+   "threshold": 3
+  },
+  {
+   "id": "SAM.b6",
+   "levelMin": 74,
+   "levelMax": 79,
+   "kitChange": "燕回返 (16483, Lv74) with 回返五劍 (16485) / 回返雪月花 (16486): after any Iaijutsu except Higanbana, 燕回返預備 (30s) lets you repeat it; Iaijutsu cast 1.3s (trait Lv74). 明鏡止水 gets 2 charges at Lv76; Fugetsu/Fuka effect 13% at Lv78.",
+   "newActions": [
+    {
+     "id": 16483,
+     "name": "燕回返",
+     "lv": 74
+    },
+    {
+     "id": 16485,
+     "name": "回返五劍",
+     "lv": 74
+    },
+    {
+     "id": 16486,
+     "name": "回返雪月花",
+     "lv": 74
+    }
+   ],
+   "opener": [
+    {
+     "id": "SAM.b6.op.1",
+     "when": "pre-pull Meikyo, then Gekko, Kasha, Yukikaze, Midare, Tsubame-gaeshi",
+     "cond": [
+      "cooldown.ready:7499"
+     ],
+     "do": [
+      {
+       "actionId": 7499,
+       "name": "明鏡止水",
+       "en": "Meikyo Shisui"
+      },
+      {
+       "actionId": 7481,
+       "name": "月光",
+       "en": "Gekko"
+      },
+      {
+       "actionId": 7482,
+       "name": "花車",
+       "en": "Kasha"
+      },
+      {
+       "actionId": 7480,
+       "name": "雪風",
+       "en": "Yukikaze"
+      },
+      {
+       "actionId": 7867,
+       "name": "居合術",
+       "en": "Iaijutsu"
+      },
+      {
+       "actionId": 16483,
+       "name": "燕回返",
+       "en": "Tsubame-gaeshi"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6",
+      "S5"
+     ],
+     "note": "Lv70 opener (S6) plus S5 Lv74: Tsubame-gaeshi any time before the next Iaijutsu.",
+     "sequence": true
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "SAM.b6.c1",
+     "when": "3 Sen held: Midare Setsugekka",
+     "cond": [
+      "level>=50",
+      "sen.count>=3"
+     ],
+     "do": [
+      {
+       "actionId": 7867,
+       "name": "居合術",
+       "en": "Iaijutsu"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6",
+      "S5"
+     ],
+     "note": "Iaijutsu with 3 Sen = 紛亂雪月花 (sheet 7867); never overlap Sen."
+    },
+    {
+     "id": "SAM.b6.c3",
+     "when": "1 Sen on a boss, Higanbana due",
+     "cond": [
+      "level>=30",
+      "sen.count==1",
+      "target.boss",
+      "status.target:彼岸花 remaining<=3s"
+     ],
+     "do": [
+      {
+       "actionId": 7867,
+       "name": "居合術",
+       "en": "Iaijutsu"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6",
+      "S5"
+     ],
+     "note": "Refresh as close to 0 remaining as possible (S5); do not use in invulnerability phases (S4)."
+    },
+    {
+     "id": "SAM.b6.c3b",
+     "when": "Higanbana within 15s of expiry: spend Meikyo to reach the Sen",
+     "cond": [
+      "level>=50",
+      "target.boss",
+      "status.target:彼岸花 remaining<=15s",
+      "cooldown.ready:7499",
+      "status.self:明鏡止水 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7499,
+       "name": "明鏡止水",
+       "en": "Meikyo Shisui"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6",
+      "S5"
+     ],
+     "note": "S4 15s rule: more than 15s left -> build another combo; under 15s -> finish the combo then Meikyo."
+    },
+    {
+     "id": "SAM.b6.c4",
+     "when": "Meikyo ready and few Sen held",
+     "cond": [
+      "level>=50",
+      "cooldown.ready:7499",
+      "sen.count<=1",
+      "status.self:明鏡止水 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7499,
+       "name": "明鏡止水",
+       "en": "Meikyo Shisui"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6",
+      "S5"
+     ],
+     "note": "Use on cooldown (S5) and spend it on Gekko/Kasha."
+    },
+    {
+     "id": "SAM.b6.c5",
+     "when": "Tsubame-gaeshi window nearly over",
+     "cond": [
+      "level>=74",
+      "status.self:燕回返預備 present",
+      "status.self:燕回返預備 remaining<=6s"
+     ],
+     "do": [
+      {
+       "actionId": 16483,
+       "name": "燕回返",
+       "en": "Tsubame-gaeshi"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6",
+      "S5"
+     ],
+     "note": "Window is 30s (sheet 7.05 trait); fire before it expires."
+    },
+    {
+     "id": "SAM.b6.c5b",
+     "when": "Tsubame-gaeshi inside a burst",
+     "cond": [
+      "level>=74",
+      "status.self:燕回返預備 present",
+      "burst.window"
+     ],
+     "do": [
+      {
+       "actionId": 16483,
+       "name": "燕回返",
+       "en": "Tsubame-gaeshi"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6",
+      "S5"
+     ],
+     "note": "Hold for the burst otherwise (S7)."
+    },
+    {
+     "id": "SAM.b6.c6.1",
+     "when": "Meikyo active: Gekko, Kasha, then Yukikaze",
+     "cond": [
+      "status.self:明鏡止水 present",
+      "sen:月之閃 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7481,
+       "name": "月光",
+       "en": "Gekko"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6",
+      "S5"
+     ],
+     "note": "S6/S4: Meikyo on Gekko and Kasha, not Yukikaze (Yukikaze only if its Sen is missing and nothing else is)."
+    },
+    {
+     "id": "SAM.b6.c6.2",
+     "when": "Meikyo active: Gekko, Kasha, then Yukikaze",
+     "cond": [
+      "status.self:明鏡止水 present",
+      "sen:花之閃 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7482,
+       "name": "花車",
+       "en": "Kasha"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6",
+      "S5"
+     ],
+     "note": "S6/S4: Meikyo on Gekko and Kasha, not Yukikaze (Yukikaze only if its Sen is missing and nothing else is)."
+    },
+    {
+     "id": "SAM.b6.c6.3",
+     "when": "Meikyo active: Gekko, Kasha, then Yukikaze",
+     "cond": [
+      "status.self:明鏡止水 present",
+      "sen:雪之閃 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7480,
+       "name": "雪風",
+       "en": "Yukikaze"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6",
+      "S5"
+     ],
+     "note": "S6/S4: Meikyo on Gekko and Kasha, not Yukikaze (Yukikaze only if its Sen is missing and nothing else is)."
+    },
+    {
+     "id": "SAM.b6.c7",
+     "when": "combo step 3 after Jinpu",
+     "cond": [
+      "combo.last:7478"
+     ],
+     "do": [
+      {
+       "actionId": 7481,
+       "name": "月光",
+       "en": "Gekko"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6",
+      "S5"
+     ],
+     "note": "Gekko (rear)."
+    },
+    {
+     "id": "SAM.b6.c8",
+     "when": "combo step 3 after Shifu",
+     "cond": [
+      "combo.last:7479"
+     ],
+     "do": [
+      {
+       "actionId": 7482,
+       "name": "花車",
+       "en": "Kasha"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6",
+      "S5"
+     ],
+     "note": "Kasha (flank)."
+    },
+    {
+     "id": "SAM.b6.c9.1",
+     "when": "combo step 2: branch by the missing Sen / buff",
+     "cond": [
+      "combo.last:7477",
+      "sen:花之閃 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7479,
+       "name": "士風",
+       "en": "Shifu"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6",
+      "S5"
+     ],
+     "note": "S4 order Kasha path, Gekko path, Yukikaze path; the missing Sen picks the branch (S6 rule 2)."
+    },
+    {
+     "id": "SAM.b6.c9.2",
+     "when": "combo step 2: branch by the missing Sen / buff",
+     "cond": [
+      "combo.last:7477",
+      "sen:月之閃 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7478,
+       "name": "陣風",
+       "en": "Jinpu"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6",
+      "S5"
+     ],
+     "note": "S4 order Kasha path, Gekko path, Yukikaze path; the missing Sen picks the branch (S6 rule 2)."
+    },
+    {
+     "id": "SAM.b6.c9.3",
+     "when": "combo step 2: branch by the missing Sen / buff",
+     "cond": [
+      "combo.last:7477",
+      "sen:雪之閃 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7480,
+       "name": "雪風",
+       "en": "Yukikaze"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6",
+      "S5"
+     ],
+     "note": "S4 order Kasha path, Gekko path, Yukikaze path; the missing Sen picks the branch (S6 rule 2)."
+    },
+    {
+     "id": "SAM.b6.c10",
+     "when": "combo starter",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 7477,
+       "name": "刃風",
+       "en": "Hakaze"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Only starter.",
+     "note": ""
+    }
+   ],
+   "aoe": [
+    {
+     "id": "SAM.b6.aoe.1",
+     "when": "Kenki spender for 3+ targets",
+     "cond": [
+      "enemies.near.target(8)>=3",
+      "level>=62",
+      "gauge:Kenki>=25"
+     ],
+     "do": [
+      {
+       "actionId": 7491,
+       "name": "必殺劍・九天",
+       "en": "Hissatsu: Kyuten"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6"
+     ],
+     "note": "S4: Kyuten instead of Shinten at 3+ targets. (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b6.aoe.2",
+     "when": "Guren on 2+ targets when ready",
+     "cond": [
+      "level>=70",
+      "enemies.near.target(10)>=2",
+      "cooldown.ready:7496",
+      "gauge:Kenki>=25"
+     ],
+     "do": [
+      {
+       "actionId": 7496,
+       "name": "必殺劍・紅蓮",
+       "en": "Hissatsu: Guren"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6"
+     ],
+     "note": "S4: Guren instead of Senei at two or more targets. (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b6.aoe.3",
+     "when": "2 Sen on a pack: Tenka Goken",
+     "cond": [
+      "enemies.near.target(8)>=3",
+      "sen.count==2"
+     ],
+     "do": [
+      {
+       "actionId": 7867,
+       "name": "居合術",
+       "en": "Iaijutsu"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6"
+     ],
+     "note": "Tenka Goken at 2 Sen."
+    },
+    {
+     "id": "SAM.b6.aoe.4",
+     "when": "Kaeshi after Tenka Goken",
+     "cond": [
+      "enemies.near.target(8)>=3",
+      "level>=74",
+      "status.self:燕回返預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 16483,
+       "name": "燕回返",
+       "en": "Tsubame-gaeshi"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "S7: after each Tenka Goken, Tsubame-gaeshi Goken.",
+     "arithmetic": "Extrapolated: the cited source(s) S7 cover other levels (S7=(90, 99)) but this bracket is Lv74-79; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    },
+    {
+     "id": "SAM.b6.aoe.5",
+     "when": "Meikyo for fast Sen on a pack",
+     "cond": [
+      "enemies.near.target(8)>=3",
+      "level>=50",
+      "cooldown.ready:7499",
+      "status.self:明鏡止水 absent",
+      "sen.count<=1"
+     ],
+     "do": [
+      {
+       "actionId": 7499,
+       "name": "明鏡止水",
+       "en": "Meikyo Shisui"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6"
+     ],
+     "note": "S6/S4: Meikyo then Mangetsu/Oka. (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b6.aoe.6.1",
+     "when": "AoE step 2",
+     "cond": [
+      "enemies.near.target(8)>=3",
+      "combo.last:7483"
+     ],
+     "do": [
+      {
+       "actionId": 7484,
+       "name": "滿月",
+       "en": "Mangetsu"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6"
+     ],
+     "note": "S6: Oka/Mangetsu combos; choose the missing Sen. (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b6.aoe.6.2",
+     "when": "AoE step 2",
+     "cond": [
+      "enemies.near.target(8)>=3",
+      "combo.last:7483"
+     ],
+     "do": [
+      {
+       "actionId": 7485,
+       "name": "櫻花",
+       "en": "Oka"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6"
+     ],
+     "note": "S6: Oka/Mangetsu combos; choose the missing Sen. (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b6.aoe.7.2",
+     "when": "AoE starter (Fuga / Fuko from Lv86)",
+     "cond": [
+      "enemies.near.target(8)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 7483,
+       "name": "風雅",
+       "en": "Fuga"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6"
+     ],
+     "note": "(also cited S4, which cover other levels)"
+    }
+   ],
+   "thresholdArithmetic": "3 (S4, S6).",
+   "burst": [
+    {
+     "id": "SAM.b6.burst.1.1",
+     "when": "60s window",
+     "cond": [
+      "cooldown.ready:7499",
+      "status.self:燕回返預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 7499,
+       "name": "明鏡止水",
+       "en": "Meikyo Shisui"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "S7 (7.05, Lv90 shape): Tsubame-gaeshi, Meikyo, Midare + Tsubame, 1-Sen, Higanbana.",
+     "arithmetic": "Extrapolated: the cited source(s) S7 cover other levels (S7=(90, 99)) but this bracket is Lv74-79; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    },
+    {
+     "id": "SAM.b6.burst.1.2",
+     "when": "60s window",
+     "cond": [
+      "cooldown.ready:7499",
+      "status.self:燕回返預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 7867,
+       "name": "居合術",
+       "en": "Iaijutsu"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "S7 (7.05, Lv90 shape): Tsubame-gaeshi, Meikyo, Midare + Tsubame, 1-Sen, Higanbana.",
+     "arithmetic": "Extrapolated: the cited source(s) S7 cover other levels (S7=(90, 99)) but this bracket is Lv74-79; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    },
+    {
+     "id": "SAM.b6.burst.1.3",
+     "when": "60s window",
+     "cond": [
+      "cooldown.ready:7499",
+      "status.self:燕回返預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 16483,
+       "name": "燕回返",
+       "en": "Tsubame-gaeshi"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "S7 (7.05, Lv90 shape): Tsubame-gaeshi, Meikyo, Midare + Tsubame, 1-Sen, Higanbana.",
+     "arithmetic": "Extrapolated: the cited source(s) S7 cover other levels (S7=(90, 99)) but this bracket is Lv74-79; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    },
+    {
+     "id": "SAM.b6.burst.2.1",
+     "when": "120s: Ikishoten + Senei/Guren + Shinten",
+     "cond": [
+      "cooldown.ready:16482"
+     ],
+     "do": [
+      {
+       "actionId": 16482,
+       "name": "意氣衝天",
+       "en": "Ikishoten"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "Build about 100 Kenki before the 120s burst (S7).",
+     "arithmetic": "Extrapolated: the cited source(s) S7,S4 cover other levels (S7=(90, 99); S4=(100, 100)) but this bracket is Lv74-79; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    },
+    {
+     "id": "SAM.b6.burst.2.2",
+     "when": "120s: Ikishoten + Senei/Guren + Shinten",
+     "cond": [
+      "cooldown.ready:16482"
+     ],
+     "do": [
+      {
+       "actionId": 16481,
+       "name": "必殺劍・閃影",
+       "en": "Hissatsu: Senei"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "Build about 100 Kenki before the 120s burst (S7).",
+     "arithmetic": "Extrapolated: the cited source(s) S7,S4 cover other levels (S7=(90, 99); S4=(100, 100)) but this bracket is Lv74-79; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    }
+   ],
+   "resource": [
+    {
+     "id": "SAM.b6.res.1",
+     "when": "Kenki near cap",
+     "cond": [
+      "gauge:Kenki>=80"
+     ],
+     "do": [
+      {
+       "actionId": 7490,
+       "name": "必殺劍・震天",
+       "en": "Hissatsu: Shinten"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6"
+     ],
+     "note": "Avoid overflow before burst; Senei is the most efficient spender (32 per Kenki, S4)."
+    },
+    {
+     "id": "SAM.b6.res.2",
+     "when": "downtime",
+     "cond": [
+      "target.untargetable"
+     ],
+     "do": [
+      {
+       "actionId": 7497,
+       "name": "默想",
+       "en": "Meditate"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "",
+     "arithmetic": "Extrapolated: the cited source(s) S7 cover other levels (S7=(90, 99)) but this bracket is Lv74-79; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    }
+   ],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "SAM.b6.mv.1",
+     "when": "target out of melee range or moving away from the target",
+     "cond": [
+      "target.out_of_melee_range"
+     ],
+     "do": [
+      {
+       "actionId": 7486,
+       "name": "燕飛",
+       "en": "Enpi"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Single ranged GCD, 100 potency at range 20 (row 7486) vs 0 damage while out of melee range.",
+     "note": "Enpi (row 7486, Lv15) is the only ranged GCD; keep it as the range/movement filler."
+    },
+    {
+     "id": "SAM.b6.mv.2",
+     "when": "moving with Kaeshi ready",
+     "cond": [
+      "moving",
+      "status.self:燕回返預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 16483,
+       "name": "燕回返",
+       "en": "Tsubame-gaeshi"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Cast 0.0s (row 16483) vs 1.3s Iaijutsu.",
+     "note": "Tsubame-gaeshi is instant (row 16483) while Iaijutsu is 1.3s; use it to keep GCDs running while moving."
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "SAM.b6.du.1",
+     "when": "big physical hit incoming and Third Eye ready",
+     "cond": [
+      "incoming.tankbuster",
+      "cooldown.ready:7498"
+     ],
+     "do": [
+      {
+       "actionId": 7498,
+       "name": "心眼",
+       "en": "Third Eye"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "10% of the first hit, 15s recast (row 7498).",
+     "note": "Third Eye (7498, Lv6) cuts the first hit by 10% for 4s, 15s recast; hold it ready for big hits."
+    }
+   ],
+   "threshold": 3
+  },
+  {
+   "id": "SAM.b7",
+   "levelMin": 80,
+   "levelMax": 89,
+   "kitChange": "照破 (16487, Lv80): line AoE spending 3 Kenpu (劍壓), gained from Meditate, Iaijutsu and Ogi Namikiri; 天眼通 (36962, Lv82, replaces Third Eye, +10 Kenki and a delayed heal); 風光 (25780, Lv86, replaces Fuga, +10 Kenki); traits Lv82/84/86 raise combo potencies.",
+   "newActions": [
+    {
+     "id": 16487,
+     "name": "照破",
+     "lv": 80
+    },
+    {
+     "id": 36962,
+     "name": "天眼通",
+     "lv": 82
+    },
+    {
+     "id": 25780,
+     "name": "風光",
+     "lv": 86
+    }
+   ],
+   "opener": [
+    {
+     "id": "SAM.b7.op.1",
+     "when": "opener",
+     "cond": [
+      "cooldown.ready:7499"
+     ],
+     "do": [
+      {
+       "actionId": 7499,
+       "name": "明鏡止水",
+       "en": "Meikyo Shisui"
+      },
+      {
+       "actionId": 7481,
+       "name": "月光",
+       "en": "Gekko"
+      },
+      {
+       "actionId": 7482,
+       "name": "花車",
+       "en": "Kasha"
+      },
+      {
+       "actionId": 7480,
+       "name": "雪風",
+       "en": "Yukikaze"
+      },
+      {
+       "actionId": 7867,
+       "name": "居合術",
+       "en": "Iaijutsu"
+      },
+      {
+       "actionId": 16483,
+       "name": "燕回返",
+       "en": "Tsubame-gaeshi"
+      },
+      {
+       "actionId": 16482,
+       "name": "意氣衝天",
+       "en": "Ikishoten"
+      },
+      {
+       "actionId": 16481,
+       "name": "必殺劍・閃影",
+       "en": "Hissatsu: Senei"
+      },
+      {
+       "actionId": 16487,
+       "name": "照破",
+       "en": "Shoha"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S5 Lv80: opener adds the Meditation (Kenpu) gauge; S4 (Lv100 shape): Meikyo pre-pull, Gekko, Kasha, then Senei, Ikishoten, Tsubame-gaeshi and the second Meikyo charge. (also cited S4, which cover other levels)",
+     "sequence": true
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "SAM.b7.st.0",
+     "when": "3 Kenpu: Shoha",
+     "cond": [
+      "level>=80",
+      "gauge:Kenpu>=3"
+     ],
+     "do": [
+      {
+       "actionId": 16487,
+       "name": "照破",
+       "en": "Shoha"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S5 Lv80: at 3 stacks use Shoha; S7: as soon as Kenpu is full. (also cited S7, which cover other levels)"
+    },
+    {
+     "id": "SAM.b7.c1",
+     "when": "3 Sen held: Midare Setsugekka",
+     "cond": [
+      "level>=50",
+      "sen.count>=3"
+     ],
+     "do": [
+      {
+       "actionId": 7867,
+       "name": "居合術",
+       "en": "Iaijutsu"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Iaijutsu with 3 Sen = 紛亂雪月花 (sheet 7867); never overlap Sen. (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b7.c3",
+     "when": "1 Sen on a boss, Higanbana due",
+     "cond": [
+      "level>=30",
+      "sen.count==1",
+      "target.boss",
+      "status.target:彼岸花 remaining<=3s"
+     ],
+     "do": [
+      {
+       "actionId": 7867,
+       "name": "居合術",
+       "en": "Iaijutsu"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Refresh as close to 0 remaining as possible (S5); do not use in invulnerability phases (S4). (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b7.c3b",
+     "when": "Higanbana within 15s of expiry: spend Meikyo to reach the Sen",
+     "cond": [
+      "level>=50",
+      "target.boss",
+      "status.target:彼岸花 remaining<=15s",
+      "cooldown.ready:7499",
+      "status.self:明鏡止水 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7499,
+       "name": "明鏡止水",
+       "en": "Meikyo Shisui"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S4 15s rule: more than 15s left -> build another combo; under 15s -> finish the combo then Meikyo. (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b7.c4",
+     "when": "Meikyo ready and few Sen held",
+     "cond": [
+      "level>=50",
+      "cooldown.ready:7499",
+      "sen.count<=1",
+      "status.self:明鏡止水 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7499,
+       "name": "明鏡止水",
+       "en": "Meikyo Shisui"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Use on cooldown (S5) and spend it on Gekko/Kasha. (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b7.c5",
+     "when": "Tsubame-gaeshi window nearly over",
+     "cond": [
+      "level>=74",
+      "status.self:燕回返預備 present",
+      "status.self:燕回返預備 remaining<=6s"
+     ],
+     "do": [
+      {
+       "actionId": 16483,
+       "name": "燕回返",
+       "en": "Tsubame-gaeshi"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Window is 30s (sheet 7.05 trait); fire before it expires. (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b7.c5b",
+     "when": "Tsubame-gaeshi inside a burst",
+     "cond": [
+      "level>=74",
+      "status.self:燕回返預備 present",
+      "burst.window"
+     ],
+     "do": [
+      {
+       "actionId": 16483,
+       "name": "燕回返",
+       "en": "Tsubame-gaeshi"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Hold for the burst otherwise (S7). (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b7.c6.1",
+     "when": "Meikyo active: Gekko, Kasha, then Yukikaze",
+     "cond": [
+      "status.self:明鏡止水 present",
+      "sen:月之閃 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7481,
+       "name": "月光",
+       "en": "Gekko"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S6/S4: Meikyo on Gekko and Kasha, not Yukikaze (Yukikaze only if its Sen is missing and nothing else is). (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b7.c6.2",
+     "when": "Meikyo active: Gekko, Kasha, then Yukikaze",
+     "cond": [
+      "status.self:明鏡止水 present",
+      "sen:花之閃 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7482,
+       "name": "花車",
+       "en": "Kasha"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S6/S4: Meikyo on Gekko and Kasha, not Yukikaze (Yukikaze only if its Sen is missing and nothing else is). (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b7.c6.3",
+     "when": "Meikyo active: Gekko, Kasha, then Yukikaze",
+     "cond": [
+      "status.self:明鏡止水 present",
+      "sen:雪之閃 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7480,
+       "name": "雪風",
+       "en": "Yukikaze"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S6/S4: Meikyo on Gekko and Kasha, not Yukikaze (Yukikaze only if its Sen is missing and nothing else is). (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b7.c7",
+     "when": "combo step 3 after Jinpu",
+     "cond": [
+      "combo.last:7478"
+     ],
+     "do": [
+      {
+       "actionId": 7481,
+       "name": "月光",
+       "en": "Gekko"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Gekko (rear). (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b7.c8",
+     "when": "combo step 3 after Shifu",
+     "cond": [
+      "combo.last:7479"
+     ],
+     "do": [
+      {
+       "actionId": 7482,
+       "name": "花車",
+       "en": "Kasha"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Kasha (flank). (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b7.c9.1",
+     "when": "combo step 2: branch by the missing Sen / buff",
+     "cond": [
+      "combo.last:7477",
+      "sen:花之閃 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7479,
+       "name": "士風",
+       "en": "Shifu"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S4 order Kasha path, Gekko path, Yukikaze path; the missing Sen picks the branch (S6 rule 2). (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b7.c9.2",
+     "when": "combo step 2: branch by the missing Sen / buff",
+     "cond": [
+      "combo.last:7477",
+      "sen:月之閃 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7478,
+       "name": "陣風",
+       "en": "Jinpu"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S4 order Kasha path, Gekko path, Yukikaze path; the missing Sen picks the branch (S6 rule 2). (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b7.c9.3",
+     "when": "combo step 2: branch by the missing Sen / buff",
+     "cond": [
+      "combo.last:7477",
+      "sen:雪之閃 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7480,
+       "name": "雪風",
+       "en": "Yukikaze"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S4 order Kasha path, Gekko path, Yukikaze path; the missing Sen picks the branch (S6 rule 2). (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b7.c10",
+     "when": "combo starter",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 7477,
+       "name": "刃風",
+       "en": "Hakaze"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Only starter.",
+     "note": ""
+    }
+   ],
+   "aoe": [
+    {
+     "id": "SAM.b7.aoe.0",
+     "when": "Shoha as soon as Kenpu is full",
+     "cond": [
+      "enemies.near.target(8)>=3",
+      "gauge:Kenpu>=3"
+     ],
+     "do": [
+      {
+       "actionId": 16487,
+       "name": "照破",
+       "en": "Shoha"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "S7: use Shoha as soon as you have enough Kenpu.",
+     "arithmetic": "Extrapolated: the cited source(s) S7 cover other levels (S7=(90, 99)) but this bracket is Lv80-89; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    },
+    {
+     "id": "SAM.b7.aoe.1",
+     "when": "Kenki spender for 3+ targets",
+     "cond": [
+      "enemies.near.target(8)>=3",
+      "level>=62",
+      "gauge:Kenki>=25"
+     ],
+     "do": [
+      {
+       "actionId": 7491,
+       "name": "必殺劍・九天",
+       "en": "Hissatsu: Kyuten"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "S4: Kyuten instead of Shinten at 3+ targets.",
+     "arithmetic": "Extrapolated: the cited source(s) S4,S7 cover other levels (S4=(100, 100); S7=(90, 99)) but this bracket is Lv80-89; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    },
+    {
+     "id": "SAM.b7.aoe.2",
+     "when": "Guren on 2+ targets when ready",
+     "cond": [
+      "level>=70",
+      "enemies.near.target(10)>=2",
+      "cooldown.ready:7496",
+      "gauge:Kenki>=25"
+     ],
+     "do": [
+      {
+       "actionId": 7496,
+       "name": "必殺劍・紅蓮",
+       "en": "Hissatsu: Guren"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "S4: Guren instead of Senei at two or more targets.",
+     "arithmetic": "Extrapolated: the cited source(s) S4,S7 cover other levels (S4=(100, 100); S7=(90, 99)) but this bracket is Lv80-89; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    },
+    {
+     "id": "SAM.b7.aoe.3",
+     "when": "2 Sen on a pack: Tenka Goken",
+     "cond": [
+      "enemies.near.target(8)>=3",
+      "sen.count==2"
+     ],
+     "do": [
+      {
+       "actionId": 7867,
+       "name": "居合術",
+       "en": "Iaijutsu"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "Tenka Goken at 2 Sen.",
+     "arithmetic": "Extrapolated: the cited source(s) S6 cover other levels (S6=(70, 79)) but this bracket is Lv80-89; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    },
+    {
+     "id": "SAM.b7.aoe.4",
+     "when": "Kaeshi after Tenka Goken",
+     "cond": [
+      "enemies.near.target(8)>=3",
+      "level>=74",
+      "status.self:燕回返預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 16483,
+       "name": "燕回返",
+       "en": "Tsubame-gaeshi"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "S7: after each Tenka Goken, Tsubame-gaeshi Goken.",
+     "arithmetic": "Extrapolated: the cited source(s) S7 cover other levels (S7=(90, 99)) but this bracket is Lv80-89; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    },
+    {
+     "id": "SAM.b7.aoe.5",
+     "when": "Meikyo for fast Sen on a pack",
+     "cond": [
+      "enemies.near.target(8)>=3",
+      "level>=50",
+      "cooldown.ready:7499",
+      "status.self:明鏡止水 absent",
+      "sen.count<=1"
+     ],
+     "do": [
+      {
+       "actionId": 7499,
+       "name": "明鏡止水",
+       "en": "Meikyo Shisui"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "S6/S4: Meikyo then Mangetsu/Oka.",
+     "arithmetic": "Extrapolated: the cited source(s) S4,S7 cover other levels (S4=(100, 100); S7=(90, 99)) but this bracket is Lv80-89; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    },
+    {
+     "id": "SAM.b7.aoe.6.1",
+     "when": "AoE step 2",
+     "cond": [
+      "enemies.near.target(8)>=3",
+      "combo.last:7483"
+     ],
+     "do": [
+      {
+       "actionId": 7484,
+       "name": "滿月",
+       "en": "Mangetsu"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "S6: Oka/Mangetsu combos; choose the missing Sen.",
+     "arithmetic": "Extrapolated: the cited source(s) S4,S7 cover other levels (S4=(100, 100); S7=(90, 99)) but this bracket is Lv80-89; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    },
+    {
+     "id": "SAM.b7.aoe.6.2",
+     "when": "AoE step 2",
+     "cond": [
+      "enemies.near.target(8)>=3",
+      "combo.last:7483"
+     ],
+     "do": [
+      {
+       "actionId": 7485,
+       "name": "櫻花",
+       "en": "Oka"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "S6: Oka/Mangetsu combos; choose the missing Sen.",
+     "arithmetic": "Extrapolated: the cited source(s) S4,S7 cover other levels (S4=(100, 100); S7=(90, 99)) but this bracket is Lv80-89; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    },
+    {
+     "id": "SAM.b7.aoe.7.1",
+     "when": "AoE starter (Fuga / Fuko from Lv86)",
+     "cond": [
+      "enemies.near.target(8)>=3",
+      "level>=86"
+     ],
+     "do": [
+      {
+       "actionId": 25780,
+       "name": "風光",
+       "en": "Fuko"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "",
+     "arithmetic": "Extrapolated: the cited source(s) S4,S7 cover other levels (S4=(100, 100); S7=(90, 99)) but this bracket is Lv80-89; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    },
+    {
+     "id": "SAM.b7.aoe.7.2",
+     "when": "AoE starter (Fuga / Fuko from Lv86)",
+     "cond": [
+      "enemies.near.target(8)>=3",
+      "level<86"
+     ],
+     "do": [
+      {
+       "actionId": 7483,
+       "name": "風雅",
+       "en": "Fuga"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "",
+     "arithmetic": "Extrapolated: the cited source(s) S4,S7 cover other levels (S4=(100, 100); S7=(90, 99)) but this bracket is Lv80-89; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    }
+   ],
+   "thresholdArithmetic": "3 for Fuko; Guren 2+; Kyuten 3+ (S4).",
+   "burst": [
+    {
+     "id": "SAM.b7.burst.1.1",
+     "when": "120s",
+     "cond": [
+      "cooldown.ready:16482"
+     ],
+     "do": [
+      {
+       "actionId": 16482,
+       "name": "意氣衝天",
+       "en": "Ikishoten"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "As b6; Shoha whenever Kenpu is 3.",
+     "arithmetic": "Extrapolated: the cited source(s) S7,S4 cover other levels (S7=(90, 99); S4=(100, 100)) but this bracket is Lv80-89; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    },
+    {
+     "id": "SAM.b7.burst.1.2",
+     "when": "120s",
+     "cond": [
+      "cooldown.ready:16482"
+     ],
+     "do": [
+      {
+       "actionId": 16481,
+       "name": "必殺劍・閃影",
+       "en": "Hissatsu: Senei"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "As b6; Shoha whenever Kenpu is 3.",
+     "arithmetic": "Extrapolated: the cited source(s) S7,S4 cover other levels (S7=(90, 99); S4=(100, 100)) but this bracket is Lv80-89; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    },
+    {
+     "id": "SAM.b7.burst.1.3",
+     "when": "120s",
+     "cond": [
+      "cooldown.ready:16482"
+     ],
+     "do": [
+      {
+       "actionId": 16487,
+       "name": "照破",
+       "en": "Shoha"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "As b6; Shoha whenever Kenpu is 3.",
+     "arithmetic": "Extrapolated: the cited source(s) S7,S4 cover other levels (S7=(90, 99); S4=(100, 100)) but this bracket is Lv80-89; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    }
+   ],
+   "resource": [
+    {
+     "id": "SAM.b7.res.1",
+     "when": "Kenki",
+     "cond": [
+      "gauge:Kenki>=50",
+      "cooldown.ready:16482"
+     ],
+     "do": [
+      {
+       "actionId": 7490,
+       "name": "必殺劍・震天",
+       "en": "Hissatsu: Shinten"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "Spend before Ikishoten if above 50; keep about 100 for the burst; Shinten is the baseline (10 potency per Kenki), Senei best (32/Kenki).",
+     "arithmetic": "Extrapolated: the cited source(s) S7,S4 cover other levels (S7=(90, 99); S4=(100, 100)) but this bracket is Lv80-89; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    },
+    {
+     "id": "SAM.b7.res.2",
+     "when": "downtime",
+     "cond": [
+      "target.untargetable"
+     ],
+     "do": [
+      {
+       "actionId": 7497,
+       "name": "默想",
+       "en": "Meditate"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "Meditate gives Kenki and Kenpu.",
+     "arithmetic": "Extrapolated: the cited source(s) S7 cover other levels (S7=(90, 99)) but this bracket is Lv80-89; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    }
+   ],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "SAM.b7.mv.1",
+     "when": "target out of melee range or moving away from the target",
+     "cond": [
+      "target.out_of_melee_range"
+     ],
+     "do": [
+      {
+       "actionId": 7486,
+       "name": "燕飛",
+       "en": "Enpi"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Single ranged GCD, 100 potency at range 20 (row 7486) vs 0 damage while out of melee range.",
+     "note": "Enpi (row 7486, Lv15) is the only ranged GCD; keep it as the range/movement filler."
+    },
+    {
+     "id": "SAM.b7.mv.2",
+     "when": "moving with full Kenpu",
+     "cond": [
+      "moving",
+      "gauge:Kenpu>=3"
+     ],
+     "do": [
+      {
+       "actionId": 16487,
+       "name": "照破",
+       "en": "Shoha"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Cast 0.0s, recast 15s.",
+     "note": "Shoha is an oGCD with no cast (row 16487): usable while moving."
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "SAM.b7.du.1",
+     "when": "predicted enemy hit/AoE",
+     "cond": [
+      "incoming.raidwide",
+      "level>=82"
+     ],
+     "do": [
+      {
+       "actionId": 36962,
+       "name": "天眼通",
+       "en": "Tengentsu"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "S7: Tengentsu reduces damage, grants 10 Kenki, and heals after a delay; use ahead of incoming hits.",
+     "arithmetic": "Extrapolated: the cited source(s) S7 cover other levels (S7=(90, 99)) but this bracket is Lv80-89; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    },
+    {
+     "id": "SAM.b7.du.2",
+     "when": "Lv80-81 only: Third Eye",
+     "cond": [
+      "level<82",
+      "incoming.tankbuster"
+     ],
+     "do": [
+      {
+       "actionId": 7498,
+       "name": "心眼",
+       "en": "Third Eye"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "10% first-hit reduction.",
+     "note": "Replaced by 天眼通 at Lv82 (trait 589)."
+    }
+   ],
+   "threshold": 3
+  },
+  {
+   "id": "SAM.b8",
+   "levelMin": 90,
+   "levelMax": 99,
+   "kitChange": "奧義斬浪 (25781, Lv90, cast 1.8s, always crits, needs 奧義斬浪預備 from 意氣衝天) + 回返斬浪 (25782); 曉風 (36963, Lv92, replaces Hakaze, +5 Kenki); 殘心 (36964, Lv96, 940 potency, 50 Kenki, needs 殘心預備 from Ikishoten); Lv94 traits: 紅蓮/閃影 recast 60s and potency raises (Ogi 1000, Midare 640, Shoha 640).",
+   "newActions": [
+    {
+     "id": 25781,
+     "name": "奧義斬浪",
+     "lv": 90
+    },
+    {
+     "id": 36963,
+     "name": "曉風",
+     "lv": 92
+    },
+    {
+     "id": 36964,
+     "name": "殘心",
+     "lv": 96
+    }
+   ],
+   "opener": [
+    {
+     "id": "SAM.b8.op.1",
+     "when": "Lv90 opener (GCD 2.14 per S7), executed in order",
+     "cond": [
+      "time.since.combat.start<=0s"
+     ],
+     "do": [
+      {
+       "actionId": 7499,
+       "name": "明鏡止水",
+       "en": "Meikyo Shisui"
+      },
+      {
+       "actionId": 7481,
+       "name": "月光",
+       "en": "Gekko"
+      },
+      {
+       "actionId": 7482,
+       "name": "花車",
+       "en": "Kasha"
+      },
+      {
+       "actionId": 16482,
+       "name": "意氣衝天",
+       "en": "Ikishoten"
+      },
+      {
+       "actionId": 7480,
+       "name": "雪風",
+       "en": "Yukikaze"
+      },
+      {
+       "actionId": 7867,
+       "name": "居合術",
+       "en": "Iaijutsu"
+      },
+      {
+       "actionId": 16481,
+       "name": "必殺劍・閃影",
+       "en": "Hissatsu: Senei"
+      },
+      {
+       "actionId": 16483,
+       "name": "燕回返",
+       "en": "Tsubame-gaeshi"
+      },
+      {
+       "actionId": 7499,
+       "name": "明鏡止水",
+       "en": "Meikyo Shisui"
+      },
+      {
+       "actionId": 7481,
+       "name": "月光",
+       "en": "Gekko"
+      },
+      {
+       "actionId": 7867,
+       "name": "居合術",
+       "en": "Iaijutsu"
+      },
+      {
+       "actionId": 25781,
+       "name": "奧義斬浪",
+       "en": "Ogi Namikiri"
+      },
+      {
+       "actionId": 16487,
+       "name": "照破",
+       "en": "Shoha"
+      },
+      {
+       "actionId": 25782,
+       "name": "回返斬浪",
+       "en": "Kaeshi: Namikiri"
+      },
+      {
+       "actionId": 7482,
+       "name": "花車",
+       "en": "Kasha"
+      },
+      {
+       "actionId": 7481,
+       "name": "月光",
+       "en": "Gekko"
+      },
+      {
+       "actionId": 7480,
+       "name": "雪風",
+       "en": "Yukikaze"
+      },
+      {
+       "actionId": 7867,
+       "name": "居合術",
+       "en": "Iaijutsu"
+      },
+      {
+       "actionId": 16483,
+       "name": "燕回返",
+       "en": "Tsubame-gaeshi"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S7"
+     ],
+     "note": "S7 order (paraphrased): Meikyo 14s pre-pull, Gekko, Kasha, Ikishoten, Yukikaze, Midare, Senei, Tsubame-gaeshi, second Meikyo, Gekko, Higanbana (Iaijutsu 1 Sen), Ogi Namikiri, Shoha, Kaeshi: Namikiri, Kasha, Gekko, Yukikaze, Midare, Tsubame. Steps are a sequence, not alternatives. The fetch tool garbled some names; Ogi Namikiri is the step it called 'Gyoten'-like.",
+     "sequence": true
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "SAM.b8.st.1a",
+     "when": "Ogi Namikiri ready (from Ikishoten)",
+     "cond": [
+      "level>=90",
+      "status.self:奧義斬浪預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 25781,
+       "name": "奧義斬浪",
+       "en": "Ogi Namikiri"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S7",
+      "S3"
+     ],
+     "note": "Part of the 120s burst, then Kaeshi: Namikiri."
+    },
+    {
+     "id": "SAM.b8.st.1b",
+     "when": "Kaeshi: Namikiri",
+     "cond": [
+      "level>=90",
+      "combo.last:25781"
+     ],
+     "do": [
+      {
+       "actionId": 25782,
+       "name": "回返斬浪",
+       "en": "Kaeshi: Namikiri"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S7"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SAM.b8.st.1c",
+     "when": "Zanshin ready with 50 Kenki",
+     "cond": [
+      "level>=96",
+      "status.self:殘心預備 present",
+      "gauge:Kenki>=50"
+     ],
+     "do": [
+      {
+       "actionId": 36964,
+       "name": "殘心",
+       "en": "Zanshin"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": "S3: needs Zanshin Ready (Ikishoten) and 50 Kenki."
+    },
+    {
+     "id": "SAM.b8.st.0",
+     "when": "3 Kenpu: Shoha",
+     "cond": [
+      "level>=80",
+      "gauge:Kenpu>=3"
+     ],
+     "do": [
+      {
+       "actionId": 16487,
+       "name": "照破",
+       "en": "Shoha"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S7"
+     ],
+     "note": "S5 Lv80: at 3 stacks use Shoha; S7: as soon as Kenpu is full."
+    },
+    {
+     "id": "SAM.b8.c1",
+     "when": "3 Sen held: Midare Setsugekka",
+     "cond": [
+      "level>=50",
+      "sen.count>=3"
+     ],
+     "do": [
+      {
+       "actionId": 7867,
+       "name": "居合術",
+       "en": "Iaijutsu"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S7"
+     ],
+     "note": "Iaijutsu with 3 Sen = 紛亂雪月花 (sheet 7867); never overlap Sen. (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b8.c3",
+     "when": "1 Sen on a boss, Higanbana due",
+     "cond": [
+      "level>=30",
+      "sen.count==1",
+      "target.boss",
+      "status.target:彼岸花 remaining<=3s"
+     ],
+     "do": [
+      {
+       "actionId": 7867,
+       "name": "居合術",
+       "en": "Iaijutsu"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S7"
+     ],
+     "note": "Refresh as close to 0 remaining as possible (S5); do not use in invulnerability phases (S4). (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b8.c3b",
+     "when": "Higanbana within 15s of expiry: spend Meikyo to reach the Sen",
+     "cond": [
+      "level>=50",
+      "target.boss",
+      "status.target:彼岸花 remaining<=15s",
+      "cooldown.ready:7499",
+      "status.self:明鏡止水 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7499,
+       "name": "明鏡止水",
+       "en": "Meikyo Shisui"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S7"
+     ],
+     "note": "S4 15s rule: more than 15s left -> build another combo; under 15s -> finish the combo then Meikyo. (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b8.c4",
+     "when": "Meikyo ready and few Sen held",
+     "cond": [
+      "level>=50",
+      "cooldown.ready:7499",
+      "sen.count<=1",
+      "status.self:明鏡止水 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7499,
+       "name": "明鏡止水",
+       "en": "Meikyo Shisui"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S7"
+     ],
+     "note": "Use on cooldown (S5) and spend it on Gekko/Kasha. (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b8.c5",
+     "when": "Tsubame-gaeshi window nearly over",
+     "cond": [
+      "level>=74",
+      "status.self:燕回返預備 present",
+      "status.self:燕回返預備 remaining<=6s"
+     ],
+     "do": [
+      {
+       "actionId": 16483,
+       "name": "燕回返",
+       "en": "Tsubame-gaeshi"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S7"
+     ],
+     "note": "Window is 30s (sheet 7.05 trait); fire before it expires. (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b8.c5b",
+     "when": "Tsubame-gaeshi inside a burst",
+     "cond": [
+      "level>=74",
+      "status.self:燕回返預備 present",
+      "burst.window"
+     ],
+     "do": [
+      {
+       "actionId": 16483,
+       "name": "燕回返",
+       "en": "Tsubame-gaeshi"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S7"
+     ],
+     "note": "Hold for the burst otherwise (S7). (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b8.c6.1",
+     "when": "Meikyo active: Gekko, Kasha, then Yukikaze",
+     "cond": [
+      "status.self:明鏡止水 present",
+      "sen:月之閃 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7481,
+       "name": "月光",
+       "en": "Gekko"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S7"
+     ],
+     "note": "S6/S4: Meikyo on Gekko and Kasha, not Yukikaze (Yukikaze only if its Sen is missing and nothing else is). (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b8.c6.2",
+     "when": "Meikyo active: Gekko, Kasha, then Yukikaze",
+     "cond": [
+      "status.self:明鏡止水 present",
+      "sen:花之閃 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7482,
+       "name": "花車",
+       "en": "Kasha"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S7"
+     ],
+     "note": "S6/S4: Meikyo on Gekko and Kasha, not Yukikaze (Yukikaze only if its Sen is missing and nothing else is). (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b8.c6.3",
+     "when": "Meikyo active: Gekko, Kasha, then Yukikaze",
+     "cond": [
+      "status.self:明鏡止水 present",
+      "sen:雪之閃 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7480,
+       "name": "雪風",
+       "en": "Yukikaze"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S7"
+     ],
+     "note": "S6/S4: Meikyo on Gekko and Kasha, not Yukikaze (Yukikaze only if its Sen is missing and nothing else is). (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b8.c7",
+     "when": "combo step 3 after Jinpu",
+     "cond": [
+      "combo.last:7478"
+     ],
+     "do": [
+      {
+       "actionId": 7481,
+       "name": "月光",
+       "en": "Gekko"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S7"
+     ],
+     "note": "Gekko (rear). (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b8.c8",
+     "when": "combo step 3 after Shifu",
+     "cond": [
+      "combo.last:7479"
+     ],
+     "do": [
+      {
+       "actionId": 7482,
+       "name": "花車",
+       "en": "Kasha"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S7"
+     ],
+     "note": "Kasha (flank). (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b8.c9.1",
+     "when": "combo step 2: branch by the missing Sen / buff",
+     "cond": [
+      "combo.last:7477",
+      "sen:花之閃 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7479,
+       "name": "士風",
+       "en": "Shifu"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S7"
+     ],
+     "note": "S4 order Kasha path, Gekko path, Yukikaze path; the missing Sen picks the branch (S6 rule 2). (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b8.c9.2",
+     "when": "combo step 2: branch by the missing Sen / buff",
+     "cond": [
+      "combo.last:7477",
+      "sen:月之閃 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7478,
+       "name": "陣風",
+       "en": "Jinpu"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S7"
+     ],
+     "note": "S4 order Kasha path, Gekko path, Yukikaze path; the missing Sen picks the branch (S6 rule 2). (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b8.c9.3",
+     "when": "combo step 2: branch by the missing Sen / buff",
+     "cond": [
+      "combo.last:7477",
+      "sen:雪之閃 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7480,
+       "name": "雪風",
+       "en": "Yukikaze"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S7"
+     ],
+     "note": "S4 order Kasha path, Gekko path, Yukikaze path; the missing Sen picks the branch (S6 rule 2). (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b8.c10",
+     "when": "starter from Lv92: Gyofu",
+     "cond": [
+      "level>=92"
+     ],
+     "do": [
+      {
+       "actionId": 36963,
+       "name": "曉風",
+       "en": "Gyofu"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S7"
+     ],
+     "note": "Gyofu replaces Hakaze (+5 Kenki). (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b8.c11",
+     "when": "starter below Lv92",
+     "cond": [
+      "level<92"
+     ],
+     "do": [
+      {
+       "actionId": 7477,
+       "name": "刃風",
+       "en": "Hakaze"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S7"
+     ],
+     "note": "(also cited S4, which cover other levels)"
+    }
+   ],
+   "aoe": [
+    {
+     "id": "SAM.b8.aoe.0",
+     "when": "Shoha as soon as Kenpu is full",
+     "cond": [
+      "enemies.near.target(8)>=3",
+      "gauge:Kenpu>=3"
+     ],
+     "do": [
+      {
+       "actionId": 16487,
+       "name": "照破",
+       "en": "Shoha"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S7"
+     ],
+     "note": "S7: use Shoha as soon as you have enough Kenpu."
+    },
+    {
+     "id": "SAM.b8.aoe.1",
+     "when": "Kenki spender for 3+ targets",
+     "cond": [
+      "enemies.near.target(8)>=3",
+      "level>=62",
+      "gauge:Kenki>=25"
+     ],
+     "do": [
+      {
+       "actionId": 7491,
+       "name": "必殺劍・九天",
+       "en": "Hissatsu: Kyuten"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S7"
+     ],
+     "note": "S4: Kyuten instead of Shinten at 3+ targets. (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b8.aoe.2",
+     "when": "Guren on 2+ targets when ready",
+     "cond": [
+      "level>=70",
+      "enemies.near.target(10)>=2",
+      "cooldown.ready:7496",
+      "gauge:Kenki>=25"
+     ],
+     "do": [
+      {
+       "actionId": 7496,
+       "name": "必殺劍・紅蓮",
+       "en": "Hissatsu: Guren"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S7"
+     ],
+     "note": "S4: Guren instead of Senei at two or more targets. (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b8.aoe.3",
+     "when": "2 Sen on a pack: Tenka Goken",
+     "cond": [
+      "enemies.near.target(8)>=3",
+      "sen.count==2"
+     ],
+     "do": [
+      {
+       "actionId": 7867,
+       "name": "居合術",
+       "en": "Iaijutsu"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "Tenka Goken at 2 Sen.",
+     "arithmetic": "Extrapolated: the cited source(s) S6 cover other levels (S6=(70, 79)) but this bracket is Lv90-99; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    },
+    {
+     "id": "SAM.b8.aoe.4",
+     "when": "Kaeshi after Tenka Goken",
+     "cond": [
+      "enemies.near.target(8)>=3",
+      "level>=74",
+      "status.self:燕回返預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 16483,
+       "name": "燕回返",
+       "en": "Tsubame-gaeshi"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S7"
+     ],
+     "note": "S7: after each Tenka Goken, Tsubame-gaeshi Goken."
+    },
+    {
+     "id": "SAM.b8.aoe.5",
+     "when": "Meikyo for fast Sen on a pack",
+     "cond": [
+      "enemies.near.target(8)>=3",
+      "level>=50",
+      "cooldown.ready:7499",
+      "status.self:明鏡止水 absent",
+      "sen.count<=1"
+     ],
+     "do": [
+      {
+       "actionId": 7499,
+       "name": "明鏡止水",
+       "en": "Meikyo Shisui"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S7"
+     ],
+     "note": "S6/S4: Meikyo then Mangetsu/Oka. (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b8.aoe.6.1",
+     "when": "AoE step 2",
+     "cond": [
+      "enemies.near.target(8)>=3",
+      "combo.last:7483"
+     ],
+     "do": [
+      {
+       "actionId": 7484,
+       "name": "滿月",
+       "en": "Mangetsu"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S7"
+     ],
+     "note": "S6: Oka/Mangetsu combos; choose the missing Sen. (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b8.aoe.6.2",
+     "when": "AoE step 2",
+     "cond": [
+      "enemies.near.target(8)>=3",
+      "combo.last:7483"
+     ],
+     "do": [
+      {
+       "actionId": 7485,
+       "name": "櫻花",
+       "en": "Oka"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S7"
+     ],
+     "note": "S6: Oka/Mangetsu combos; choose the missing Sen. (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "SAM.b8.aoe.7.1",
+     "when": "AoE starter (Fuga / Fuko from Lv86)",
+     "cond": [
+      "enemies.near.target(8)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 25780,
+       "name": "風光",
+       "en": "Fuko"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S7"
+     ],
+     "note": "(also cited S4, which cover other levels)"
+    }
+   ],
+   "thresholdArithmetic": "3 (S4).",
+   "burst": [
+    {
+     "id": "SAM.b8.burst.1.1",
+     "when": "every 60s",
+     "cond": [
+      "cooldown.ready:16481"
+     ],
+     "do": [
+      {
+       "actionId": 16481,
+       "name": "必殺劍・閃影",
+       "en": "Hissatsu: Senei"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S7"
+     ],
+     "note": "S7: Tsubame, Meikyo, Midare + Tsubame, 1-Sen, Higanbana; Lv94 trait makes Senei/Guren 60s (sheet)."
+    },
+    {
+     "id": "SAM.b8.burst.1.2",
+     "when": "every 60s",
+     "cond": [
+      "cooldown.ready:16481"
+     ],
+     "do": [
+      {
+       "actionId": 16483,
+       "name": "燕回返",
+       "en": "Tsubame-gaeshi"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S7"
+     ],
+     "note": "S7: Tsubame, Meikyo, Midare + Tsubame, 1-Sen, Higanbana; Lv94 trait makes Senei/Guren 60s (sheet)."
+    },
+    {
+     "id": "SAM.b8.burst.1.3",
+     "when": "every 60s",
+     "cond": [
+      "cooldown.ready:16481"
+     ],
+     "do": [
+      {
+       "actionId": 7499,
+       "name": "明鏡止水",
+       "en": "Meikyo Shisui"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S7"
+     ],
+     "note": "S7: Tsubame, Meikyo, Midare + Tsubame, 1-Sen, Higanbana; Lv94 trait makes Senei/Guren 60s (sheet)."
+    },
+    {
+     "id": "SAM.b8.burst.2.1",
+     "when": "every 120s",
+     "cond": [
+      "cooldown.ready:16482"
+     ],
+     "do": [
+      {
+       "actionId": 16482,
+       "name": "意氣衝天",
+       "en": "Ikishoten"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S7"
+     ],
+     "note": "About 100 Kenki beforehand."
+    },
+    {
+     "id": "SAM.b8.burst.2.2",
+     "when": "every 120s",
+     "cond": [
+      "cooldown.ready:16482"
+     ],
+     "do": [
+      {
+       "actionId": 25781,
+       "name": "奧義斬浪",
+       "en": "Ogi Namikiri"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S7"
+     ],
+     "note": "About 100 Kenki beforehand."
+    },
+    {
+     "id": "SAM.b8.burst.2.3",
+     "when": "every 120s",
+     "cond": [
+      "cooldown.ready:16482"
+     ],
+     "do": [
+      {
+       "actionId": 25782,
+       "name": "回返斬浪",
+       "en": "Kaeshi: Namikiri"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S7"
+     ],
+     "note": "About 100 Kenki beforehand."
+    },
+    {
+     "id": "SAM.b8.burst.2.4",
+     "when": "every 120s",
+     "cond": [
+      "cooldown.ready:16482",
+      "level>=96"
+     ],
+     "do": [
+      {
+       "actionId": 36964,
+       "name": "殘心",
+       "en": "Zanshin"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S7"
+     ],
+     "note": "About 100 Kenki beforehand."
+    },
+    {
+     "id": "SAM.b8.burst.2.5",
+     "when": "every 120s",
+     "cond": [
+      "cooldown.ready:16482"
+     ],
+     "do": [
+      {
+       "actionId": 16487,
+       "name": "照破",
+       "en": "Shoha"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S7"
+     ],
+     "note": "About 100 Kenki beforehand."
+    }
+   ],
+   "resource": [
+    {
+     "id": "SAM.b8.res.1",
+     "when": "Kenki before Ikishoten",
+     "cond": [
+      "gauge:Kenki>=50",
+      "cooldown.ready:16482"
+     ],
+     "do": [
+      {
+       "actionId": 7490,
+       "name": "必殺劍・震天",
+       "en": "Hissatsu: Shinten"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S7"
+     ],
+     "note": "Spend before Ikishoten."
+    },
+    {
+     "id": "SAM.b8.res.2",
+     "when": "downtime",
+     "cond": [
+      "target.untargetable"
+     ],
+     "do": [
+      {
+       "actionId": 7497,
+       "name": "默想",
+       "en": "Meditate"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S7"
+     ],
+     "note": ""
+    }
+   ],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "SAM.b8.mv.1",
+     "when": "target out of melee range or moving away from the target",
+     "cond": [
+      "target.out_of_melee_range"
+     ],
+     "do": [
+      {
+       "actionId": 7486,
+       "name": "燕飛",
+       "en": "Enpi"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Single ranged GCD, 100 potency at range 20 (row 7486) vs 0 damage while out of melee range.",
+     "note": "Enpi (row 7486, Lv15) is the only ranged GCD; keep it as the range/movement filler."
+    },
+    {
+     "id": "SAM.b8.mv.2.1",
+     "when": "moving: Ogi and Iaijutsu need a stand-still",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 16483,
+       "name": "燕回返",
+       "en": "Tsubame-gaeshi"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Cast 1.8s (Ogi row 25781) vs instant.",
+     "note": "Ogi (25781) and Iaijutsu have casts; the Kaeshi, Shoha and Zanshin do not."
+    },
+    {
+     "id": "SAM.b8.mv.2.2",
+     "when": "moving: Ogi and Iaijutsu need a stand-still",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 16487,
+       "name": "照破",
+       "en": "Shoha"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Cast 1.8s (Ogi row 25781) vs instant.",
+     "note": "Ogi (25781) and Iaijutsu have casts; the Kaeshi, Shoha and Zanshin do not."
+    },
+    {
+     "id": "SAM.b8.mv.2.3",
+     "when": "moving: Ogi and Iaijutsu need a stand-still",
+     "cond": [
+      "moving",
+      "level>=96"
+     ],
+     "do": [
+      {
+       "actionId": 36964,
+       "name": "殘心",
+       "en": "Zanshin"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Cast 1.8s (Ogi row 25781) vs instant.",
+     "note": "Ogi (25781) and Iaijutsu have casts; the Kaeshi, Shoha and Zanshin do not."
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "SAM.b8.du.1",
+     "when": "incoming hit",
+     "cond": [
+      "incoming.raidwide"
+     ],
+     "do": [
+      {
+       "actionId": 36962,
+       "name": "天眼通",
+       "en": "Tengentsu"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S7"
+     ],
+     "note": ""
+    }
+   ],
+   "threshold": 3
+  },
+  {
+   "id": "SAM.b9",
+   "levelMin": 100,
+   "levelMax": 100,
+   "kitChange": "明鏡止水 grants 天道 (trait Lv100, 30s): 天下五劍 -> 天道五劍 (36965), 紛亂雪月花 -> 天道雪月花 (36966).",
+   "newActions": [
+    {
+     "id": 36966,
+     "name": "天道雪月花",
+     "lv": 100
+    }
+   ],
+   "opener": [
+    {
+     "id": "SAM.b9.op.1",
+     "when": "opener",
+     "cond": [
+      "cooldown.ready:7499"
+     ],
+     "do": [
+      {
+       "actionId": 7499,
+       "name": "明鏡止水",
+       "en": "Meikyo Shisui"
+      },
+      {
+       "actionId": 7481,
+       "name": "月光",
+       "en": "Gekko"
+      },
+      {
+       "actionId": 7482,
+       "name": "花車",
+       "en": "Kasha"
+      },
+      {
+       "actionId": 16481,
+       "name": "必殺劍・閃影",
+       "en": "Hissatsu: Senei"
+      },
+      {
+       "actionId": 16482,
+       "name": "意氣衝天",
+       "en": "Ikishoten"
+      },
+      {
+       "actionId": 16483,
+       "name": "燕回返",
+       "en": "Tsubame-gaeshi"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "note": "S4: Meikyo before the pull, Gekko, Kasha; then immediately Senei, Ikishoten, both Tsubame-gaeshi and the second Meikyo. (also cited S7, which cover other levels)",
+     "sequence": true
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "SAM.b9.st.0a",
+     "when": "天道 active, 3 Sen: Tendo Setsugekka",
+     "cond": [
+      "status.self:天道 present",
+      "sen.count>=3"
+     ],
+     "do": [
+      {
+       "actionId": 36966,
+       "name": "天道雪月花",
+       "en": "Tendo Setsugekka"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "note": "S4: Meikyo gives Tendo Setsugekka, a 1100-potency guaranteed-crit Midare."
+    },
+    {
+     "id": "SAM.b9.st.0b",
+     "when": "天道 active, 2 Sen: Tendo Goken",
+     "cond": [
+      "status.self:天道 present",
+      "sen.count==2"
+     ],
+     "do": [
+      {
+       "actionId": 36965,
+       "name": "天道五劍",
+       "en": "Tendo Goken"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Trait 593: 天道五劍 replaces 天下五劍 while 天道 is active.",
+     "note": ""
+    },
+    {
+     "id": "SAM.b9.st.1a",
+     "when": "Ogi Namikiri ready (from Ikishoten)",
+     "cond": [
+      "level>=90",
+      "status.self:奧義斬浪預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 25781,
+       "name": "奧義斬浪",
+       "en": "Ogi Namikiri"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": "Part of the 120s burst, then Kaeshi: Namikiri. (also cited S7, which cover other levels)"
+    },
+    {
+     "id": "SAM.b9.st.1b",
+     "when": "Kaeshi: Namikiri",
+     "cond": [
+      "level>=90",
+      "combo.last:25781"
+     ],
+     "do": [
+      {
+       "actionId": 25782,
+       "name": "回返斬浪",
+       "en": "Kaeshi: Namikiri"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "",
+     "arithmetic": "Extrapolated: the cited source(s) S7 cover other levels (S7=(90, 99)) but this bracket is Lv100-100; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    },
+    {
+     "id": "SAM.b9.st.1c",
+     "when": "Zanshin ready with 50 Kenki",
+     "cond": [
+      "level>=96",
+      "status.self:殘心預備 present",
+      "gauge:Kenki>=50"
+     ],
+     "do": [
+      {
+       "actionId": 36964,
+       "name": "殘心",
+       "en": "Zanshin"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": "S3: needs Zanshin Ready (Ikishoten) and 50 Kenki."
+    },
+    {
+     "id": "SAM.b9.st.0",
+     "when": "3 Kenpu: Shoha",
+     "cond": [
+      "level>=80",
+      "gauge:Kenpu>=3"
+     ],
+     "do": [
+      {
+       "actionId": 16487,
+       "name": "照破",
+       "en": "Shoha"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S5 Lv80: at 3 stacks use Shoha; S7: as soon as Kenpu is full. (also cited S7, which cover other levels)"
+    },
+    {
+     "id": "SAM.b9.c1",
+     "when": "3 Sen held: Midare Setsugekka",
+     "cond": [
+      "level>=50",
+      "sen.count>=3"
+     ],
+     "do": [
+      {
+       "actionId": 7867,
+       "name": "居合術",
+       "en": "Iaijutsu"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "note": "Iaijutsu with 3 Sen = 紛亂雪月花 (sheet 7867); never overlap Sen. (also cited S7, which cover other levels)"
+    },
+    {
+     "id": "SAM.b9.c3",
+     "when": "1 Sen on a boss, Higanbana due",
+     "cond": [
+      "level>=30",
+      "sen.count==1",
+      "target.boss",
+      "status.target:彼岸花 remaining<=3s"
+     ],
+     "do": [
+      {
+       "actionId": 7867,
+       "name": "居合術",
+       "en": "Iaijutsu"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "note": "Refresh as close to 0 remaining as possible (S5); do not use in invulnerability phases (S4). (also cited S7, which cover other levels)"
+    },
+    {
+     "id": "SAM.b9.c3b",
+     "when": "Higanbana within 15s of expiry: spend Meikyo to reach the Sen",
+     "cond": [
+      "level>=50",
+      "target.boss",
+      "status.target:彼岸花 remaining<=15s",
+      "cooldown.ready:7499",
+      "status.self:明鏡止水 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7499,
+       "name": "明鏡止水",
+       "en": "Meikyo Shisui"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "note": "S4 15s rule: more than 15s left -> build another combo; under 15s -> finish the combo then Meikyo. (also cited S7, which cover other levels)"
+    },
+    {
+     "id": "SAM.b9.c4",
+     "when": "Meikyo ready and few Sen held",
+     "cond": [
+      "level>=50",
+      "cooldown.ready:7499",
+      "sen.count<=1",
+      "status.self:明鏡止水 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7499,
+       "name": "明鏡止水",
+       "en": "Meikyo Shisui"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "note": "Use on cooldown (S5) and spend it on Gekko/Kasha. (also cited S7, which cover other levels)"
+    },
+    {
+     "id": "SAM.b9.c5",
+     "when": "Tsubame-gaeshi window nearly over",
+     "cond": [
+      "level>=74",
+      "status.self:燕回返預備 present",
+      "status.self:燕回返預備 remaining<=6s"
+     ],
+     "do": [
+      {
+       "actionId": 16483,
+       "name": "燕回返",
+       "en": "Tsubame-gaeshi"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "note": "Window is 30s (sheet 7.05 trait); fire before it expires. (also cited S7, which cover other levels)"
+    },
+    {
+     "id": "SAM.b9.c5b",
+     "when": "Tsubame-gaeshi inside a burst",
+     "cond": [
+      "level>=74",
+      "status.self:燕回返預備 present",
+      "burst.window"
+     ],
+     "do": [
+      {
+       "actionId": 16483,
+       "name": "燕回返",
+       "en": "Tsubame-gaeshi"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "note": "Hold for the burst otherwise (S7). (also cited S7, which cover other levels)"
+    },
+    {
+     "id": "SAM.b9.c6.1",
+     "when": "Meikyo active: Gekko, Kasha, then Yukikaze",
+     "cond": [
+      "status.self:明鏡止水 present",
+      "sen:月之閃 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7481,
+       "name": "月光",
+       "en": "Gekko"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "note": "S6/S4: Meikyo on Gekko and Kasha, not Yukikaze (Yukikaze only if its Sen is missing and nothing else is). (also cited S7, which cover other levels)"
+    },
+    {
+     "id": "SAM.b9.c6.2",
+     "when": "Meikyo active: Gekko, Kasha, then Yukikaze",
+     "cond": [
+      "status.self:明鏡止水 present",
+      "sen:花之閃 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7482,
+       "name": "花車",
+       "en": "Kasha"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "note": "S6/S4: Meikyo on Gekko and Kasha, not Yukikaze (Yukikaze only if its Sen is missing and nothing else is). (also cited S7, which cover other levels)"
+    },
+    {
+     "id": "SAM.b9.c6.3",
+     "when": "Meikyo active: Gekko, Kasha, then Yukikaze",
+     "cond": [
+      "status.self:明鏡止水 present",
+      "sen:雪之閃 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7480,
+       "name": "雪風",
+       "en": "Yukikaze"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "note": "S6/S4: Meikyo on Gekko and Kasha, not Yukikaze (Yukikaze only if its Sen is missing and nothing else is). (also cited S7, which cover other levels)"
+    },
+    {
+     "id": "SAM.b9.c7",
+     "when": "combo step 3 after Jinpu",
+     "cond": [
+      "combo.last:7478"
+     ],
+     "do": [
+      {
+       "actionId": 7481,
+       "name": "月光",
+       "en": "Gekko"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "note": "Gekko (rear). (also cited S7, which cover other levels)"
+    },
+    {
+     "id": "SAM.b9.c8",
+     "when": "combo step 3 after Shifu",
+     "cond": [
+      "combo.last:7479"
+     ],
+     "do": [
+      {
+       "actionId": 7482,
+       "name": "花車",
+       "en": "Kasha"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "note": "Kasha (flank). (also cited S7, which cover other levels)"
+    },
+    {
+     "id": "SAM.b9.c9.1",
+     "when": "combo step 2: branch by the missing Sen / buff",
+     "cond": [
+      "combo.last:7477",
+      "sen:花之閃 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7479,
+       "name": "士風",
+       "en": "Shifu"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "note": "S4 order Kasha path, Gekko path, Yukikaze path; the missing Sen picks the branch (S6 rule 2). (also cited S7, which cover other levels)"
+    },
+    {
+     "id": "SAM.b9.c9.2",
+     "when": "combo step 2: branch by the missing Sen / buff",
+     "cond": [
+      "combo.last:7477",
+      "sen:月之閃 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7478,
+       "name": "陣風",
+       "en": "Jinpu"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "note": "S4 order Kasha path, Gekko path, Yukikaze path; the missing Sen picks the branch (S6 rule 2). (also cited S7, which cover other levels)"
+    },
+    {
+     "id": "SAM.b9.c9.3",
+     "when": "combo step 2: branch by the missing Sen / buff",
+     "cond": [
+      "combo.last:7477",
+      "sen:雪之閃 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7480,
+       "name": "雪風",
+       "en": "Yukikaze"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "note": "S4 order Kasha path, Gekko path, Yukikaze path; the missing Sen picks the branch (S6 rule 2). (also cited S7, which cover other levels)"
+    },
+    {
+     "id": "SAM.b9.c10",
+     "when": "starter from Lv92: Gyofu",
+     "cond": [
+      "level>=92"
+     ],
+     "do": [
+      {
+       "actionId": 36963,
+       "name": "曉風",
+       "en": "Gyofu"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "note": "Gyofu replaces Hakaze (+5 Kenki). (also cited S7, which cover other levels)"
+    }
+   ],
+   "aoe": [
+    {
+     "id": "SAM.b9.aoe.0",
+     "when": "Shoha as soon as Kenpu is full",
+     "cond": [
+      "enemies.near.target(8)>=3",
+      "gauge:Kenpu>=3"
+     ],
+     "do": [
+      {
+       "actionId": 16487,
+       "name": "照破",
+       "en": "Shoha"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "S7: use Shoha as soon as you have enough Kenpu.",
+     "arithmetic": "Extrapolated: the cited source(s) S7 cover other levels (S7=(90, 99)) but this bracket is Lv100-100; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    },
+    {
+     "id": "SAM.b9.aoe.2",
+     "when": "Guren on 2+ targets when ready",
+     "cond": [
+      "level>=70",
+      "enemies.near.target(10)>=2",
+      "cooldown.ready:7496",
+      "gauge:Kenki>=25"
+     ],
+     "do": [
+      {
+       "actionId": 7496,
+       "name": "必殺劍・紅蓮",
+       "en": "Hissatsu: Guren"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "note": "S4: Guren instead of Senei at two or more targets."
+    },
+    {
+     "id": "SAM.b9.aoe.3",
+     "when": "2 Sen on a pack: Tenka Goken",
+     "cond": [
+      "enemies.near.target(8)>=3",
+      "sen.count==2"
+     ],
+     "do": [
+      {
+       "actionId": 7867,
+       "name": "居合術",
+       "en": "Iaijutsu"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "Tenka Goken at 2 Sen.",
+     "arithmetic": "Extrapolated: the cited source(s) S6 cover other levels (S6=(70, 79)) but this bracket is Lv100-100; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    },
+    {
+     "id": "SAM.b9.aoe.4",
+     "when": "Kaeshi after Tenka Goken",
+     "cond": [
+      "enemies.near.target(8)>=3",
+      "level>=74",
+      "status.self:燕回返預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 16483,
+       "name": "燕回返",
+       "en": "Tsubame-gaeshi"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "S7: after each Tenka Goken, Tsubame-gaeshi Goken.",
+     "arithmetic": "Extrapolated: the cited source(s) S7 cover other levels (S7=(90, 99)) but this bracket is Lv100-100; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    },
+    {
+     "id": "SAM.b9.aoe.5",
+     "when": "Meikyo for fast Sen on a pack",
+     "cond": [
+      "enemies.near.target(8)>=3",
+      "level>=50",
+      "cooldown.ready:7499",
+      "status.self:明鏡止水 absent",
+      "sen.count<=1"
+     ],
+     "do": [
+      {
+       "actionId": 7499,
+       "name": "明鏡止水",
+       "en": "Meikyo Shisui"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "note": "S6/S4: Meikyo then Mangetsu/Oka."
+    },
+    {
+     "id": "SAM.b9.aoe.6.1",
+     "when": "AoE step 2",
+     "cond": [
+      "enemies.near.target(8)>=3",
+      "combo.last:7483"
+     ],
+     "do": [
+      {
+       "actionId": 7484,
+       "name": "滿月",
+       "en": "Mangetsu"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "note": "S6: Oka/Mangetsu combos; choose the missing Sen."
+    },
+    {
+     "id": "SAM.b9.aoe.6.2",
+     "when": "AoE step 2",
+     "cond": [
+      "enemies.near.target(8)>=3",
+      "combo.last:7483"
+     ],
+     "do": [
+      {
+       "actionId": 7485,
+       "name": "櫻花",
+       "en": "Oka"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "note": "S6: Oka/Mangetsu combos; choose the missing Sen."
+    },
+    {
+     "id": "SAM.b9.aoe.7.1",
+     "when": "AoE starter (Fuga / Fuko from Lv86)",
+     "cond": [
+      "enemies.near.target(8)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 25780,
+       "name": "風光",
+       "en": "Fuko"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "note": ""
+    }
+   ],
+   "thresholdArithmetic": "3 (S4).",
+   "burst": [
+    {
+     "id": "SAM.b9.burst.1.1",
+     "when": "Meikyo with Tendo each 60s",
+     "cond": [
+      "cooldown.ready:7499"
+     ],
+     "do": [
+      {
+       "actionId": 7499,
+       "name": "明鏡止水",
+       "en": "Meikyo Shisui"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SAM.b9.burst.1.2",
+     "when": "Meikyo with Tendo each 60s",
+     "cond": [
+      "cooldown.ready:7499"
+     ],
+     "do": [
+      {
+       "actionId": 36966,
+       "name": "天道雪月花",
+       "en": "Tendo Setsugekka"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "SAM.b9.mv.1",
+     "when": "target out of melee range or moving away from the target",
+     "cond": [
+      "target.out_of_melee_range"
+     ],
+     "do": [
+      {
+       "actionId": 7486,
+       "name": "燕飛",
+       "en": "Enpi"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Single ranged GCD, 100 potency at range 20 (row 7486) vs 0 damage while out of melee range.",
+     "note": "Enpi (row 7486, Lv15) is the only ranged GCD; keep it as the range/movement filler."
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "SAM.b9.du.1",
+     "when": "incoming hit",
+     "cond": [
+      "incoming.raidwide"
+     ],
+     "do": [
+      {
+       "actionId": 36962,
+       "name": "天眼通",
+       "en": "Tengentsu"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "",
+     "arithmetic": "Extrapolated: the cited source(s) S7 cover other levels (S7=(90, 99)) but this bracket is Lv100-100; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    }
+   ],
+   "threshold": 3
+  }
+ ],
+ "openQuestions": [
+  "Exact Kenki gain per weapon skill (conditional tooltip text not decoded in S1).",
+  "Fugetsu/Fuka below Lv30: sheet text says Jinpu/Shifu apply them; confirm in the playable client.",
+  "Whether the remake enforces positionals (Gekko rear, Kasha flank) via True North.",
+  "Higanbana potency/DoT numbers below Lv94 (only 50-per-tick at Lv94 is in S1).",
+  "Huiji wiki and Icy Veins were unreachable (403)."
+ ],
+ "startLevel": 50,
+ "startLevelBasis": "TC ClassJob sheet row 34 column 42 (StartingLevel=50), read locally; S5/S9 also start at 50",
+ "idAllowlist": [
+  25782,
+  36965,
+  36966
+ ]
+}

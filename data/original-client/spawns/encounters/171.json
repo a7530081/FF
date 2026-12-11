@@ -1,0 +1,6427 @@
+{
+ "schemaVersion": 1,
+ "tool": "original-client-spawns-arr/2026-12-06.1",
+ "generated": "2026-12-06",
+ "territory": {
+  "territoryType": 171,
+  "bg": "r1r1",
+  "placeNameId": 64,
+  "placeName": "澤梅爾要塞",
+  "collisionBounds": null,
+  "collisionBoundsSource": null
+ },
+ "status": "candidate-data; nothing is official; runtime_ready=false; not verified in the client",
+ "clientLayoutFinding": {
+  "battleNpcObjectsInLevelLgb": null,
+  "summary": "Not measured here: no level file was read for this territory (no scan, per task). The world evidence pack (v3) reports BattleNPC objects in only two planner.lgb files, f1d1 (170, name id 0) and the w1f2 planner (12); that claim is not re-verified. Placements below come from the legacy export, AkuTrack observations and the Level sheet.",
+  "audit": null
+ },
+ "sources": {
+  "sapphire_33_reference": {
+   "repository": "https://github.com/SapphireServer/Sapphire",
+   "commit": "620aed104d06943b229c1dd2d18e60fd5088d76d",
+   "licence": "AGPL-3.0",
+   "scope": "README targets international 3.3; capture build unknown; joined by zone code == TC TerritoryType.Name (without _re)",
+   "viaPack": "tables/sapphire_legacy_layouts.jsonl.gz, tables/sapphire_legacy_patrol_points.jsonl.gz",
+   "fileSha256": [
+    "0b9eddde6465776fc3a3e3185fb12b70d03a111a654426d3b9dc9414a0e15eb4"
+   ]
+  },
+  "akutrack_api_observations": {
+   "path": "work/world-evidence-pack/v5-objects/aku_track_observations/catalogue/battle_npc_observations.jsonl.gz",
+   "sha256": "f5d351faac0e138b98d4d098d871b61536f4df66e588b10f2d382a8ceb2c78bb",
+   "scope": "community collector observations (AkuTrack API snapshot, 643,591 BattleNpc rows, international data, collector version/patch unknown, all rows _TW_7_3_verified=false); position = where an actor was seen; no HP, level or hostility flag; several rows per monster"
+  },
+  "tc_sheet:Level": {
+   "sheet": "Level (TC), via tables/tw_client_placement_references.jsonl.gz",
+   "commit": "8adc04cbe4eb469017025a80d9a439451805523d"
+  },
+  "tc_sheet": {
+   "installedSheets": {
+    "BNpcName.exh": "3792f3ab9a9ab56e7efc87ca6a2b5753c43c7a524d0cb6ee547b99f1ca68159b",
+    "BNpcName_0_tc.exd": "bdc0caaaa41d34bcc14a31f5ef2a0571eeea28bc0dd0845e6ad68875496d2106",
+    "BNpcBase.exh": "16fefa46af7acff88e5de7e2cd09ba4db31f5333780a96ad09c3d61a48f71261",
+    "BNpcBase_0.exd": "d6750ce3df187b648f2ad50ebf44eee0e8b51356e01f685cfd06e8e5a807477a",
+    "TerritoryType.exh": "374b7abf80c4fb479e08358b64d551583eec51f0d7f31da5914460f16c20921f",
+    "TerritoryType_1.exd": "3d5a8bc81568adc71de19364fcafae651172b8117bcc087b6145408eeedfa280",
+    "PlaceName.exh": "6814b0a42111a0ae18dd4832ae25baadd7e5975708e3310af9b44b584ee5a37c",
+    "PlaceName_0_tc.exd": "c08038ae03e433b8836f3937fd4e5d4c68c871548bdf9d41a277e882e5a01f5f",
+    "ContentFinderCondition.exh": "5ed31a4712fcbf6959291776b689697161db12d47f751ab55f14205b9e1f91be",
+    "ContentFinderCondition_0_tc.exd": "1da6f8f18bfd8ece8f4e567815d8e1fe3806618634cc4bd359193b52d9f358d6"
+   }
+  },
+  "client_planner_lgb_retained_fields": {
+   "path": "work/world-evidence-pack/v3/research_completion/rule_completion/verified_retained_bnpc/official_retained_bnpc_fields_all.jsonl.gz",
+   "used": false
+  }
+ },
+ "fieldProvenance": {
+  "ambient[].bnpcBase / points[].*raw": {
+   "source": "sapphire_33_reference",
+   "tier": "legacy_layout_candidate",
+   "note": "Old PS3-era placement export; raw values; nothing here is verified for the installed 7.3 client."
+  },
+  "ambient[].bnpcName.tcName": {
+   "source": "tc_sheet:BNpcName column 0 (installed TC exd)",
+   "tier": "client_sheet"
+  },
+  "ambient[].interpreted.*": {
+   "source": "project rules named in each entry",
+   "tier": "implementation_choice"
+  },
+  "ambient[].hp": {
+   "source": "stats_monster_hp_context_groups_community",
+   "tier": "observation_cluster",
+   "note": "null for every territory in this batch"
+  },
+  "candidateClusters[]": {
+   "source": "akutrack_api_observations",
+   "tier": "observation_cluster",
+   "note": "Greedy leader clusters (radius 15.0 m, implementation_choice) of observed actor positions. Not spawn anchors; wander/respawn null; level null (the source has none)."
+  },
+  "separate.levelSheet[]": {
+   "source": "tc_sheet:Level",
+   "tier": "client_layout",
+   "note": "Client Level sheet rows of type 9 (Object = BNpcBase)."
+  },
+  "x_arr.*": {
+   "source": "this batch (work/spawn-data/build_spawns_arr.py)",
+   "tier": "implementation_choice",
+   "note": "Extension fields: pack and boss hints are INFERRED from layer names, BNpcBase.Rank and proximity; none is evidence of a rule."
+  }
+ },
+ "ambient": [
+  {
+   "groupKey": "171.ambient.2154.1547",
+   "bnpcBase": {
+    "value": 1547,
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 2154,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "tcName": {
+     "value": "偏屬性水晶",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelRange": {
+    "value": [
+     44,
+     44
+    ],
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate"
+   },
+   "count": 13,
+   "layers": [
+    "LVD_BNPC_02",
+    "LVD_BNPC_03"
+   ],
+   "interpreted": {
+    "respawnSeconds": {
+     "byRawValue": {
+      "120": 13
+     },
+     "tier": "implementation_choice",
+     "rule": "popInterval read as seconds (unit not stated by the export; Sapphire Territory.cpp compares seconds)"
+    },
+    "wanderRadiusM": {
+     "byRawValue": {
+      "6": 13
+     },
+     "tier": "implementation_choice",
+     "rule": "wanderingRange read as metres around the anchor; 0 = stationary"
+    },
+    "aggro": {
+     "byAssumedValue": {
+      "none": 13
+     },
+     "tier": "implementation_choice",
+     "rule": "activeType 1 = passive, otherwise the Sense/SenseRange pairs (SenseType names after Sapphire Common.h); no level-difference shrink or cone applied"
+    }
+   },
+   "points": [
+    {
+     "instanceId": 4236330,
+     "position": [
+      -262.916,
+      -24.7432,
+      -36.6698
+     ],
+     "rotationRad": -0.0,
+     "level": 44,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 91730,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       0,
+       0
+      ],
+      "senseRange": [
+       0,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 3,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 18,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 3,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4236330",
+     "x_arr": {
+      "packId": "171:legacy:pack018"
+     }
+    },
+    {
+     "instanceId": 4236334,
+     "position": [
+      -262.0,
+      -25.6726,
+      -17.9891
+     ],
+     "rotationRad": -0.0,
+     "level": 44,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 91730,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       0,
+       0
+      ],
+      "senseRange": [
+       0,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 3,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 18,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 3,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4236334",
+     "x_arr": {
+      "packId": "171:legacy:pack019"
+     }
+    },
+    {
+     "instanceId": 4236337,
+     "position": [
+      -240.9165,
+      -22.8975,
+      -32.5997
+     ],
+     "rotationRad": -0.0,
+     "level": 44,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 91730,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       0,
+       0
+      ],
+      "senseRange": [
+       0,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 3,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 18,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 3,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4236337",
+     "x_arr": {
+      "packId": "171:legacy:pack020"
+     }
+    },
+    {
+     "instanceId": 4236340,
+     "position": [
+      -237.6415,
+      -47.6758,
+      -0.476
+     ],
+     "rotationRad": -0.0,
+     "level": 44,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 91730,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       0,
+       0
+      ],
+      "senseRange": [
+       0,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 3,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 18,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 3,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4236340",
+     "x_arr": {
+      "packId": "171:legacy:pack001"
+     }
+    },
+    {
+     "instanceId": 4236342,
+     "position": [
+      -219.2874,
+      -17.136,
+      20.9811
+     ],
+     "rotationRad": -0.0,
+     "level": 44,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 91730,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       0,
+       0
+      ],
+      "senseRange": [
+       0,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 3,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 18,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 3,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4236342",
+     "x_arr": {
+      "packId": "171:legacy:pack002"
+     }
+    },
+    {
+     "instanceId": 4236343,
+     "position": [
+      -166.8269,
+      -33.2741,
+      50.9786
+     ],
+     "rotationRad": -0.0,
+     "level": 44,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 91730,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       0,
+       0
+      ],
+      "senseRange": [
+       0,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 3,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 18,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 3,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4236343",
+     "x_arr": {
+      "packId": "171:legacy:pack000"
+     }
+    },
+    {
+     "instanceId": 4236345,
+     "position": [
+      -166.3691,
+      -33.1332,
+      40.4916
+     ],
+     "rotationRad": -0.0,
+     "level": 44,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 91730,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       0,
+       0
+      ],
+      "senseRange": [
+       0,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 3,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 18,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 3,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4236345",
+     "x_arr": {
+      "packId": "171:legacy:pack000"
+     }
+    },
+    {
+     "instanceId": 4236346,
+     "position": [
+      -134.0002,
+      -24.2792,
+      10.151
+     ],
+     "rotationRad": -0.0,
+     "level": 44,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 91730,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       0,
+       0
+      ],
+      "senseRange": [
+       0,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 3,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 18,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 3,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4236346",
+     "x_arr": {
+      "packId": "171:legacy:pack003"
+     }
+    },
+    {
+     "instanceId": 4236592,
+     "position": [
+      -48.1311,
+      -18.9277,
+      -177.9638
+     ],
+     "rotationRad": -0.0,
+     "level": 44,
+     "layer": "LVD_BNPC_03",
+     "layerGroupId": 91731,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       0,
+       0
+      ],
+      "senseRange": [
+       0,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 3,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 18,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 3,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_03/bnpcs/4236592",
+     "x_arr": {
+      "packId": "171:legacy:pack021"
+     }
+    },
+    {
+     "instanceId": 4236596,
+     "position": [
+      -12.9055,
+      -20.4602,
+      -147.5391
+     ],
+     "rotationRad": -0.0,
+     "level": 44,
+     "layer": "LVD_BNPC_03",
+     "layerGroupId": 91731,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       0,
+       0
+      ],
+      "senseRange": [
+       0,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 3,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 18,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 3,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_03/bnpcs/4236596",
+     "x_arr": {
+      "packId": "171:legacy:pack006"
+     }
+    },
+    {
+     "instanceId": 4236597,
+     "position": [
+      -19.3474,
+      -15.7157,
+      -181.0016
+     ],
+     "rotationRad": -0.0,
+     "level": 44,
+     "layer": "LVD_BNPC_03",
+     "layerGroupId": 91731,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       0,
+       0
+      ],
+      "senseRange": [
+       0,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 3,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 18,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 3,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_03/bnpcs/4236597",
+     "x_arr": {
+      "packId": "171:legacy:pack007"
+     }
+    },
+    {
+     "instanceId": 4236599,
+     "position": [
+      26.7562,
+      -23.0623,
+      -107.4322
+     ],
+     "rotationRad": -0.0,
+     "level": 44,
+     "layer": "LVD_BNPC_03",
+     "layerGroupId": 91731,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       0,
+       0
+      ],
+      "senseRange": [
+       0,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 3,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 18,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 3,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_03/bnpcs/4236599",
+     "x_arr": {
+      "packId": "171:legacy:pack004"
+     }
+    },
+    {
+     "instanceId": 4236601,
+     "position": [
+      22.4689,
+      -21.0375,
+      -114.2381
+     ],
+     "rotationRad": -0.0,
+     "level": 44,
+     "layer": "LVD_BNPC_03",
+     "layerGroupId": 91731,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       0,
+       0
+      ],
+      "senseRange": [
+       0,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 3,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 18,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 3,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_03/bnpcs/4236601",
+     "x_arr": {
+      "packId": "171:legacy:pack004"
+     }
+    }
+   ],
+   "hp": {
+    "value": null,
+    "levelsWithoutObservation": [
+     44
+    ],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster",
+    "note": "no HP observation exists for this territory in the pack (the table covers 16 field maps and some later territories only); never invented"
+   },
+   "observedInMappy": {
+    "rows": 0,
+    "levels": [],
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no Mappy rows exist for this territory in the pack"
+   },
+   "x_arr": {
+    "bnpcBaseSheet": {
+     "value": {
+      "battalion": 4,
+      "linkRace": 0,
+      "rank": 0,
+      "scale": 1.0,
+      "modelChara": 476,
+      "behavior": 807
+     },
+     "source": "tc_sheet:BNpcBase (cols Behavior,Battalion,LinkRace,Rank,Scale,ModelChara)",
+     "tier": "client_sheet"
+    },
+    "observedInAku": {
+     "rows": 0,
+     "source": "akutrack_api_observations",
+     "tier": "observation_cluster",
+     "clusters": []
+    },
+    "bossHint": {
+     "value": false,
+     "label": "INFERRED",
+     "tier": "implementation_choice",
+     "basis": [
+      "none"
+     ]
+    }
+   }
+  },
+  {
+   "groupKey": "171.ambient.2154.1548",
+   "bnpcBase": {
+    "value": 1548,
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 2154,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "tcName": {
+     "value": "偏屬性水晶",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelRange": {
+    "value": [
+     44,
+     44
+    ],
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate"
+   },
+   "count": 3,
+   "layers": [
+    "LVD_BNPC_03"
+   ],
+   "interpreted": {
+    "respawnSeconds": {
+     "byRawValue": {
+      "120": 3
+     },
+     "tier": "implementation_choice",
+     "rule": "popInterval read as seconds (unit not stated by the export; Sapphire Territory.cpp compares seconds)"
+    },
+    "wanderRadiusM": {
+     "byRawValue": {
+      "6": 3
+     },
+     "tier": "implementation_choice",
+     "rule": "wanderingRange read as metres around the anchor; 0 = stationary"
+    },
+    "aggro": {
+     "byAssumedValue": {
+      "none": 3
+     },
+     "tier": "implementation_choice",
+     "rule": "activeType 1 = passive, otherwise the Sense/SenseRange pairs (SenseType names after Sapphire Common.h); no level-difference shrink or cone applied"
+    }
+   },
+   "points": [
+    {
+     "instanceId": 4236602,
+     "position": [
+      64.8406,
+      -38.261,
+      -171.6599
+     ],
+     "rotationRad": -0.0,
+     "level": 44,
+     "layer": "LVD_BNPC_03",
+     "layerGroupId": 91731,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       0,
+       0
+      ],
+      "senseRange": [
+       0,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 3,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 18,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 3,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_03/bnpcs/4236602",
+     "x_arr": {
+      "packId": "171:legacy:pack022"
+     }
+    },
+    {
+     "instanceId": 4236603,
+     "position": [
+      71.8852,
+      -36.9347,
+      -204.1552
+     ],
+     "rotationRad": -0.0,
+     "level": 44,
+     "layer": "LVD_BNPC_03",
+     "layerGroupId": 91731,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       0,
+       0
+      ],
+      "senseRange": [
+       0,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 3,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 18,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 3,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_03/bnpcs/4236603",
+     "x_arr": {
+      "packId": "171:legacy:pack023"
+     }
+    },
+    {
+     "instanceId": 4236604,
+     "position": [
+      104.2648,
+      -37.5883,
+      -159.8821
+     ],
+     "rotationRad": -0.0,
+     "level": 44,
+     "layer": "LVD_BNPC_03",
+     "layerGroupId": 91731,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       0,
+       0
+      ],
+      "senseRange": [
+       0,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 3,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 18,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 3,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_03/bnpcs/4236604",
+     "x_arr": {
+      "packId": "171:legacy:pack024"
+     }
+    }
+   ],
+   "hp": {
+    "value": null,
+    "levelsWithoutObservation": [
+     44
+    ],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster",
+    "note": "no HP observation exists for this territory in the pack (the table covers 16 field maps and some later territories only); never invented"
+   },
+   "observedInMappy": {
+    "rows": 0,
+    "levels": [],
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no Mappy rows exist for this territory in the pack"
+   },
+   "x_arr": {
+    "bnpcBaseSheet": {
+     "value": {
+      "battalion": 4,
+      "linkRace": 0,
+      "rank": 0,
+      "scale": 1.0,
+      "modelChara": 476,
+      "behavior": 808
+     },
+     "source": "tc_sheet:BNpcBase (cols Behavior,Battalion,LinkRace,Rank,Scale,ModelChara)",
+     "tier": "client_sheet"
+    },
+    "observedInAku": {
+     "rows": 0,
+     "source": "akutrack_api_observations",
+     "tier": "observation_cluster",
+     "clusters": []
+    },
+    "bossHint": {
+     "value": false,
+     "label": "INFERRED",
+     "tier": "implementation_choice",
+     "basis": [
+      "none"
+     ]
+    }
+   }
+  },
+  {
+   "groupKey": "171.ambient.1397.1540",
+   "bnpcBase": {
+    "value": 1540,
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 1397,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "tcName": {
+     "value": "全視之眼",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelRange": {
+    "value": [
+     44,
+     44
+    ],
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate"
+   },
+   "count": 1,
+   "layers": [
+    "LVD_BNPC_01"
+   ],
+   "interpreted": {
+    "respawnSeconds": {
+     "byRawValue": {
+      "120": 1
+     },
+     "tier": "implementation_choice",
+     "rule": "popInterval read as seconds (unit not stated by the export; Sapphire Territory.cpp compares seconds)"
+    },
+    "wanderRadiusM": {
+     "byRawValue": {
+      "6": 1
+     },
+     "tier": "implementation_choice",
+     "rule": "wanderingRange read as metres around the anchor; 0 = stationary"
+    },
+    "aggro": {
+     "byAssumedValue": {
+      "none": 1
+     },
+     "tier": "implementation_choice",
+     "rule": "activeType 1 = passive, otherwise the Sense/SenseRange pairs (SenseType names after Sapphire Common.h); no level-difference shrink or cone applied"
+    }
+   },
+   "points": [
+    {
+     "instanceId": 4000401,
+     "position": [
+      -34.1755,
+      -8.0537,
+      266.2617
+     ],
+     "rotationRad": 1.2008,
+     "level": 44,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 91729,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 1,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       0,
+       0
+      ],
+      "senseRange": [
+       0,
+       0
+      ],
+      "senseRangeRate": 0.0010000000474974513,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 0,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 4235920,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 113,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4000401",
+     "patrol": {
+      "serverPathId": 4235920,
+      "points": [
+       [
+        1.5859,
+        4.6934,
+        248.3527
+       ],
+       [
+        13.441,
+        6.3928,
+        244.264
+       ],
+       [
+        14.441,
+        8.7362,
+        230.6256
+       ],
+       [
+        17.163,
+        7.9362,
+        213.7914
+       ],
+       [
+        58.8567,
+        8.0717,
+        210.3375
+       ],
+       [
+        76.3709,
+        4.7459,
+        211.3375
+       ],
+       [
+        83.735,
+        0.3122,
+        174.9075
+       ],
+       [
+        94.9463,
+        1.3934,
+        177.5127
+       ],
+       [
+        124.9345,
+        -7.3544,
+        177.3037
+       ],
+       [
+        143.3953,
+        -7.1471,
+        175.6606
+       ],
+       [
+        144.3953,
+        -8.0419,
+        171.1864
+       ]
+      ]
+     },
+     "x_arr": {
+      "packId": "171:legacy:pack025"
+     }
+    }
+   ],
+   "hp": {
+    "value": null,
+    "levelsWithoutObservation": [
+     44
+    ],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster",
+    "note": "no HP observation exists for this territory in the pack (the table covers 16 field maps and some later territories only); never invented"
+   },
+   "observedInMappy": {
+    "rows": 0,
+    "levels": [],
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no Mappy rows exist for this territory in the pack"
+   },
+   "x_arr": {
+    "bnpcBaseSheet": {
+     "value": {
+      "battalion": 4,
+      "linkRace": 0,
+      "rank": 0,
+      "scale": 3.0,
+      "modelChara": 172,
+      "behavior": 0
+     },
+     "source": "tc_sheet:BNpcBase (cols Behavior,Battalion,LinkRace,Rank,Scale,ModelChara)",
+     "tier": "client_sheet"
+    },
+    "observedInAku": {
+     "rows": 0,
+     "source": "akutrack_api_observations",
+     "tier": "observation_cluster",
+     "clusters": []
+    },
+    "bossHint": {
+     "value": false,
+     "label": "INFERRED",
+     "tier": "implementation_choice",
+     "basis": [
+      "none"
+     ]
+    }
+   }
+  },
+  {
+   "groupKey": "171.ambient.1655.1552",
+   "bnpcBase": {
+    "value": 1552,
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 1655,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "tcName": {
+     "value": "峰穴歐羅彭",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelRange": {
+    "value": [
+     44,
+     44
+    ],
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate"
+   },
+   "count": 8,
+   "layers": [
+    "LVD_BNPC_01",
+    "LVD_BNPC_02"
+   ],
+   "interpreted": {
+    "respawnSeconds": {
+     "byRawValue": {
+      "120": 8
+     },
+     "tier": "implementation_choice",
+     "rule": "popInterval read as seconds (unit not stated by the export; Sapphire Territory.cpp compares seconds)"
+    },
+    "wanderRadiusM": {
+     "byRawValue": {
+      "6": 8
+     },
+     "tier": "implementation_choice",
+     "rule": "wanderingRange read as metres around the anchor; 0 = stationary"
+    },
+    "aggro": {
+     "byAssumedValue": {
+      "vision 14 m": 8
+     },
+     "tier": "implementation_choice",
+     "rule": "activeType 1 = passive, otherwise the Sense/SenseRange pairs (SenseType names after Sapphire Common.h); no level-difference shrink or cone applied"
+    }
+   },
+   "points": [
+    {
+     "instanceId": 4000446,
+     "position": [
+      81.3763,
+      0.9923,
+      169.4381
+     ],
+     "rotationRad": -0.0003,
+     "level": 44,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 91729,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 2000,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 3,
+      "linkFamily": 0,
+      "linkGroup": 7,
+      "linkOverride": 1,
+      "linkParent": 0,
+      "linkRange": 48,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4000446",
+     "x_arr": {
+      "packId": "171:legacy:pack011"
+     }
+    },
+    {
+     "instanceId": 4000470,
+     "position": [
+      73.5089,
+      0.5645,
+      129.9
+     ],
+     "rotationRad": -0.0005,
+     "level": 44,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 91729,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": -3.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 2000,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 2,
+      "linkFamily": 0,
+      "linkGroup": 6,
+      "linkOverride": 1,
+      "linkParent": 0,
+      "linkRange": 48,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4000470",
+     "x_arr": {
+      "packId": "171:legacy:pack026"
+     }
+    },
+    {
+     "instanceId": 4000472,
+     "position": [
+      88.4681,
+      0.058,
+      132.6227
+     ],
+     "rotationRad": -0.0003,
+     "level": 44,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 91729,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": -3.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 2000,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 2,
+      "linkFamily": 0,
+      "linkGroup": 6,
+      "linkOverride": 1,
+      "linkParent": 0,
+      "linkRange": 48,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4000472",
+     "x_arr": {
+      "packId": "171:legacy:pack027"
+     }
+    },
+    {
+     "instanceId": 4321686,
+     "position": [
+      137.7379,
+      -7.7919,
+      142.8538
+     ],
+     "rotationRad": -0.0003,
+     "level": 44,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 91729,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": -3.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 2,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 2000,
+     "serverPathId": 4235924,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4321686",
+     "patrol": {
+      "serverPathId": 4235924,
+      "points": [
+       [
+        138.5145,
+        -7.3126,
+        141.239
+       ],
+       [
+        142.2281,
+        -9.3422,
+        132.7971
+       ],
+       [
+        141.3442,
+        -11.9579,
+        120.3561
+       ],
+       [
+        131.6137,
+        -11.9836,
+        113.4382
+       ],
+       [
+        123.989,
+        -10.8995,
+        115.1329
+       ],
+       [
+        114.5313,
+        -10.9642,
+        119.7229
+       ],
+       [
+        111.4797,
+        -9.6199,
+        127.4325
+       ],
+       [
+        112.0708,
+        -10.4785,
+        136.4556
+       ],
+       [
+        116.6111,
+        -11.8691,
+        142.5253
+       ],
+       [
+        126.7592,
+        -9.7126,
+        144.2145
+       ],
+       [
+        135.7041,
+        -8.3326,
+        143.102
+       ]
+      ]
+     },
+     "x_arr": {
+      "packId": "171:legacy:pack028"
+     }
+    },
+    {
+     "instanceId": 4321692,
+     "position": [
+      -237.9483,
+      -49.1423,
+      -12.1837
+     ],
+     "rotationRad": -0.0003,
+     "level": 44,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 91730,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": -3.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 30246,
+     "behaviorTerritoryRangeRaw": 2000,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4321692",
+     "x_arr": {
+      "packId": "171:legacy:pack001"
+     }
+    },
+    {
+     "instanceId": 4321697,
+     "position": [
+      -245.0752,
+      -48.1936,
+      -0.2085
+     ],
+     "rotationRad": -0.0003,
+     "level": 44,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 91730,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": -3.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 30246,
+     "behaviorTerritoryRangeRaw": 2000,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4321697",
+     "x_arr": {
+      "packId": "171:legacy:pack001"
+     }
+    },
+    {
+     "instanceId": 4321780,
+     "position": [
+      -214.0688,
+      -16.0373,
+      -2.7009
+     ],
+     "rotationRad": -0.0003,
+     "level": 44,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 91730,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": -3.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 2000,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 2,
+      "linkFamily": 0,
+      "linkGroup": 21,
+      "linkOverride": 1,
+      "linkParent": 0,
+      "linkRange": 32,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4321780",
+     "x_arr": {
+      "packId": "171:legacy:pack008"
+     }
+    },
+    {
+     "instanceId": 4333942,
+     "position": [
+      -175.6926,
+      -16.0814,
+      -3.0287
+     ],
+     "rotationRad": -0.0003,
+     "level": 44,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 91730,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": -3.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 2000,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 2,
+      "linkFamily": 0,
+      "linkGroup": 25,
+      "linkOverride": 1,
+      "linkParent": 0,
+      "linkRange": 32,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4333942",
+     "x_arr": {
+      "packId": "171:legacy:pack012"
+     }
+    }
+   ],
+   "hp": {
+    "value": null,
+    "levelsWithoutObservation": [
+     44
+    ],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster",
+    "note": "no HP observation exists for this territory in the pack (the table covers 16 field maps and some later territories only); never invented"
+   },
+   "observedInMappy": {
+    "rows": 0,
+    "levels": [],
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no Mappy rows exist for this territory in the pack"
+   },
+   "x_arr": {
+    "bnpcBaseSheet": {
+     "value": {
+      "battalion": 4,
+      "linkRace": 0,
+      "rank": 0,
+      "scale": 2.0,
+      "modelChara": 270,
+      "behavior": 0
+     },
+     "source": "tc_sheet:BNpcBase (cols Behavior,Battalion,LinkRace,Rank,Scale,ModelChara)",
+     "tier": "client_sheet"
+    },
+    "observedInAku": {
+     "rows": 0,
+     "source": "akutrack_api_observations",
+     "tier": "observation_cluster",
+     "clusters": []
+    },
+    "bossHint": {
+     "value": false,
+     "label": "INFERRED",
+     "tier": "implementation_choice",
+     "basis": [
+      "none"
+     ]
+    }
+   }
+  },
+  {
+   "groupKey": "171.ambient.1652.1554",
+   "bnpcBase": {
+    "value": 1554,
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 1652,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "tcName": {
+     "value": "熔岩火蛟",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelRange": {
+    "value": [
+     44,
+     44
+    ],
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate"
+   },
+   "count": 4,
+   "layers": [
+    "LVD_BNPC_02",
+    "LVD_BNPC_03"
+   ],
+   "interpreted": {
+    "respawnSeconds": {
+     "byRawValue": {
+      "120": 4
+     },
+     "tier": "implementation_choice",
+     "rule": "popInterval read as seconds (unit not stated by the export; Sapphire Territory.cpp compares seconds)"
+    },
+    "wanderRadiusM": {
+     "byRawValue": {
+      "6": 4
+     },
+     "tier": "implementation_choice",
+     "rule": "wanderingRange read as metres around the anchor; 0 = stationary"
+    },
+    "aggro": {
+     "byAssumedValue": {
+      "vision 14 m": 4
+     },
+     "tier": "implementation_choice",
+     "rule": "activeType 1 = passive, otherwise the Sense/SenseRange pairs (SenseType names after Sapphire Common.h); no level-difference shrink or cone applied"
+    }
+   },
+   "points": [
+    {
+     "instanceId": 4321741,
+     "position": [
+      -127.3976,
+      -24.9485,
+      13.0159
+     ],
+     "rotationRad": -1.1515,
+     "level": 44,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 91730,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 30246,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 3,
+      "linkFamily": 0,
+      "linkGroup": 24,
+      "linkOverride": 1,
+      "linkParent": 0,
+      "linkRange": 32,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4321741",
+     "x_arr": {
+      "packId": "171:legacy:pack003"
+     }
+    },
+    {
+     "instanceId": 4333805,
+     "position": [
+      -12.2225,
+      -21.2253,
+      -144.7929
+     ],
+     "rotationRad": -1.1515,
+     "level": 44,
+     "layer": "LVD_BNPC_03",
+     "layerGroupId": 91731,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 30246,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 2,
+      "linkFamily": 0,
+      "linkGroup": 30,
+      "linkOverride": 1,
+      "linkParent": 0,
+      "linkRange": 32,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_03/bnpcs/4333805",
+     "x_arr": {
+      "packId": "171:legacy:pack006"
+     }
+    },
+    {
+     "instanceId": 4333807,
+     "position": [
+      24.6273,
+      -22.476,
+      -112.9107
+     ],
+     "rotationRad": -1.1515,
+     "level": 44,
+     "layer": "LVD_BNPC_03",
+     "layerGroupId": 91731,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 30246,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 2,
+      "linkFamily": 0,
+      "linkGroup": 32,
+      "linkOverride": 1,
+      "linkParent": 0,
+      "linkRange": 32,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_03/bnpcs/4333807",
+     "x_arr": {
+      "packId": "171:legacy:pack004"
+     }
+    },
+    {
+     "instanceId": 4333808,
+     "position": [
+      24.9273,
+      -22.7567,
+      -108.7959
+     ],
+     "rotationRad": -1.1515,
+     "level": 44,
+     "layer": "LVD_BNPC_03",
+     "layerGroupId": 91731,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 30246,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 2,
+      "linkFamily": 0,
+      "linkGroup": 32,
+      "linkOverride": 1,
+      "linkParent": 0,
+      "linkRange": 32,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_03/bnpcs/4333808",
+     "x_arr": {
+      "packId": "171:legacy:pack004"
+     }
+    }
+   ],
+   "hp": {
+    "value": null,
+    "levelsWithoutObservation": [
+     44
+    ],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster",
+    "note": "no HP observation exists for this territory in the pack (the table covers 16 field maps and some later territories only); never invented"
+   },
+   "observedInMappy": {
+    "rows": 0,
+    "levels": [],
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no Mappy rows exist for this territory in the pack"
+   },
+   "x_arr": {
+    "bnpcBaseSheet": {
+     "value": {
+      "battalion": 4,
+      "linkRace": 0,
+      "rank": 0,
+      "scale": 1.5,
+      "modelChara": 179,
+      "behavior": 0
+     },
+     "source": "tc_sheet:BNpcBase (cols Behavior,Battalion,LinkRace,Rank,Scale,ModelChara)",
+     "tier": "client_sheet"
+    },
+    "observedInAku": {
+     "rows": 0,
+     "source": "akutrack_api_observations",
+     "tier": "observation_cluster",
+     "clusters": []
+    },
+    "bossHint": {
+     "value": false,
+     "label": "INFERRED",
+     "tier": "implementation_choice",
+     "basis": [
+      "none"
+     ]
+    }
+   }
+  },
+  {
+   "groupKey": "171.ambient.1449.1555",
+   "bnpcBase": {
+    "value": 1555,
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 1449,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "tcName": {
+     "value": "獄鬼戰士",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelRange": {
+    "value": [
+     44,
+     44
+    ],
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate"
+   },
+   "count": 7,
+   "layers": [
+    "LVD_BNPC_03"
+   ],
+   "interpreted": {
+    "respawnSeconds": {
+     "byRawValue": {
+      "120": 7
+     },
+     "tier": "implementation_choice",
+     "rule": "popInterval read as seconds (unit not stated by the export; Sapphire Territory.cpp compares seconds)"
+    },
+    "wanderRadiusM": {
+     "byRawValue": {
+      "6": 7
+     },
+     "tier": "implementation_choice",
+     "rule": "wanderingRange read as metres around the anchor; 0 = stationary"
+    },
+    "aggro": {
+     "byAssumedValue": {
+      "vision 14 m": 7
+     },
+     "tier": "implementation_choice",
+     "rule": "activeType 1 = passive, otherwise the Sense/SenseRange pairs (SenseType names after Sapphire Common.h); no level-difference shrink or cone applied"
+    }
+   },
+   "points": [
+    {
+     "instanceId": 4002658,
+     "position": [
+      50.8278,
+      -31.9676,
+      -124.2542
+     ],
+     "rotationRad": -0.8229,
+     "level": 44,
+     "layer": "LVD_BNPC_03",
+     "layerGroupId": 91731,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 5,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 4329692,
+     "linkRaw": {
+      "linkCountLimit": 3,
+      "linkFamily": 3,
+      "linkGroup": 42,
+      "linkOverride": 1,
+      "linkParent": 0,
+      "linkRange": 32,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_03/bnpcs/4002658",
+     "patrol": {
+      "serverPathId": 4329692,
+      "points": [
+       [
+        22.2659,
+        -21.8842,
+        -110.2893
+       ],
+       [
+        38.439,
+        -25.2751,
+        -109.6381
+       ],
+       [
+        47.3374,
+        -28.2957,
+        -112.8462
+       ],
+       [
+        48.2947,
+        -31.7843,
+        -129.4488
+       ]
+      ]
+     },
+     "x_arr": {
+      "packId": "171:legacy:pack009"
+     }
+    },
+    {
+     "instanceId": 4002659,
+     "position": [
+      1.5276,
+      -17.5528,
+      -143.9994
+     ],
+     "rotationRad": -1.1551,
+     "level": 44,
+     "layer": "LVD_BNPC_03",
+     "layerGroupId": 91731,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 5,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 4329691,
+     "linkRaw": {
+      "linkCountLimit": 2,
+      "linkFamily": 1,
+      "linkGroup": 40,
+      "linkOverride": 1,
+      "linkParent": 1,
+      "linkRange": 32,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_03/bnpcs/4002659",
+     "patrol": {
+      "serverPathId": 4329691,
+      "points": [
+       [
+        -17.5239,
+        -16.9468,
+        -176.9957
+       ],
+       [
+        -6.3994,
+        -17.826,
+        -175.0046
+       ],
+       [
+        5.9782,
+        -18.6354,
+        -176.662
+       ],
+       [
+        16.7665,
+        -18.4606,
+        -168.9072
+       ],
+       [
+        16.7173,
+        -16.4724,
+        -160.0709
+       ],
+       [
+        7.6192,
+        -16.0533,
+        -143.5198
+       ],
+       [
+        1.3951,
+        -17.8049,
+        -145.382
+       ]
+      ]
+     },
+     "x_arr": {
+      "packId": "171:legacy:pack013"
+     }
+    },
+    {
+     "instanceId": 4002660,
+     "position": [
+      11.7952,
+      -20.0657,
+      -175.0668
+     ],
+     "rotationRad": -0.9762,
+     "level": 44,
+     "layer": "LVD_BNPC_03",
+     "layerGroupId": 91731,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 5,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 4333810,
+     "linkRaw": {
+      "linkCountLimit": 2,
+      "linkFamily": 2,
+      "linkGroup": 41,
+      "linkOverride": 1,
+      "linkParent": 1,
+      "linkRange": 32,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_03/bnpcs/4002660",
+     "patrol": {
+      "serverPathId": 4333810,
+      "points": [
+       [
+        15.8013,
+        -19.5758,
+        -173.7686
+       ],
+       [
+        -3.9594,
+        -22.5257,
+        -154.5136
+       ],
+       [
+        -9.9544,
+        -21.5767,
+        -146.6192
+       ]
+      ]
+     },
+     "x_arr": {
+      "packId": "171:legacy:pack014"
+     }
+    },
+    {
+     "instanceId": 4002661,
+     "position": [
+      49.424,
+      -30.8995,
+      -121.4466
+     ],
+     "rotationRad": -1.0533,
+     "level": 44,
+     "layer": "LVD_BNPC_03",
+     "layerGroupId": 91731,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 5,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 4329692,
+     "linkRaw": {
+      "linkCountLimit": 3,
+      "linkFamily": 3,
+      "linkGroup": 42,
+      "linkOverride": 1,
+      "linkParent": 1,
+      "linkRange": 32,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_03/bnpcs/4002661",
+     "patrol": {
+      "serverPathId": 4329692,
+      "points": [
+       [
+        22.2659,
+        -21.8842,
+        -110.2893
+       ],
+       [
+        38.439,
+        -25.2751,
+        -109.6381
+       ],
+       [
+        47.3374,
+        -28.2957,
+        -112.8462
+       ],
+       [
+        48.2947,
+        -31.7843,
+        -129.4488
+       ]
+      ]
+     },
+     "x_arr": {
+      "packId": "171:legacy:pack009"
+     }
+    },
+    {
+     "instanceId": 4002663,
+     "position": [
+      15.6404,
+      -19.3333,
+      -172.2592
+     ],
+     "rotationRad": -1.4424,
+     "level": 44,
+     "layer": "LVD_BNPC_03",
+     "layerGroupId": 91731,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 5,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 4333810,
+     "linkRaw": {
+      "linkCountLimit": 2,
+      "linkFamily": 2,
+      "linkGroup": 41,
+      "linkOverride": 1,
+      "linkParent": 0,
+      "linkRange": 32,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_03/bnpcs/4002663",
+     "patrol": {
+      "serverPathId": 4333810,
+      "points": [
+       [
+        15.8013,
+        -19.5758,
+        -173.7686
+       ],
+       [
+        -3.9594,
+        -22.5257,
+        -154.5136
+       ],
+       [
+        -9.9544,
+        -21.5767,
+        -146.6192
+       ]
+      ]
+     },
+     "x_arr": {
+      "packId": "171:legacy:pack014"
+     }
+    },
+    {
+     "instanceId": 4238883,
+     "position": [
+      3.8931,
+      -17.024,
+      -143.6942
+     ],
+     "rotationRad": -0.6893,
+     "level": 44,
+     "layer": "LVD_BNPC_03",
+     "layerGroupId": 91731,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 5,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 4329691,
+     "linkRaw": {
+      "linkCountLimit": 2,
+      "linkFamily": 1,
+      "linkGroup": 40,
+      "linkOverride": 1,
+      "linkParent": 0,
+      "linkRange": 32,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_03/bnpcs/4238883",
+     "patrol": {
+      "serverPathId": 4329691,
+      "points": [
+       [
+        -17.5239,
+        -16.9468,
+        -176.9957
+       ],
+       [
+        -6.3994,
+        -17.826,
+        -175.0046
+       ],
+       [
+        5.9782,
+        -18.6354,
+        -176.662
+       ],
+       [
+        16.7665,
+        -18.4606,
+        -168.9072
+       ],
+       [
+        16.7173,
+        -16.4724,
+        -160.0709
+       ],
+       [
+        7.6192,
+        -16.0533,
+        -143.5198
+       ],
+       [
+        1.3951,
+        -17.8049,
+        -145.382
+       ]
+      ]
+     },
+     "x_arr": {
+      "packId": "171:legacy:pack013"
+     }
+    },
+    {
+     "instanceId": 4238885,
+     "position": [
+      47.1656,
+      -31.7845,
+      -124.1322
+     ],
+     "rotationRad": -0.8503,
+     "level": 44,
+     "layer": "LVD_BNPC_03",
+     "layerGroupId": 91731,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 5,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 4329692,
+     "linkRaw": {
+      "linkCountLimit": 3,
+      "linkFamily": 3,
+      "linkGroup": 42,
+      "linkOverride": 1,
+      "linkParent": 0,
+      "linkRange": 32,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_03/bnpcs/4238885",
+     "patrol": {
+      "serverPathId": 4329692,
+      "points": [
+       [
+        22.2659,
+        -21.8842,
+        -110.2893
+       ],
+       [
+        38.439,
+        -25.2751,
+        -109.6381
+       ],
+       [
+        47.3374,
+        -28.2957,
+        -112.8462
+       ],
+       [
+        48.2947,
+        -31.7843,
+        -129.4488
+       ]
+      ]
+     },
+     "x_arr": {
+      "packId": "171:legacy:pack009"
+     }
+    }
+   ],
+   "hp": {
+    "value": null,
+    "levelsWithoutObservation": [
+     44
+    ],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster",
+    "note": "no HP observation exists for this territory in the pack (the table covers 16 field maps and some later territories only); never invented"
+   },
+   "observedInMappy": {
+    "rows": 0,
+    "levels": [],
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no Mappy rows exist for this territory in the pack"
+   },
+   "x_arr": {
+    "bnpcBaseSheet": {
+     "value": {
+      "battalion": 4,
+      "linkRace": 0,
+      "rank": 0,
+      "scale": 1.5,
+      "modelChara": 17,
+      "behavior": 0
+     },
+     "source": "tc_sheet:BNpcBase (cols Behavior,Battalion,LinkRace,Rank,Scale,ModelChara)",
+     "tier": "client_sheet"
+    },
+    "observedInAku": {
+     "rows": 0,
+     "source": "akutrack_api_observations",
+     "tier": "observation_cluster",
+     "clusters": []
+    },
+    "bossHint": {
+     "value": false,
+     "label": "INFERRED",
+     "tier": "implementation_choice",
+     "basis": [
+      "none"
+     ]
+    }
+   }
+  },
+  {
+   "groupKey": "171.ambient.2152.1550",
+   "bnpcBase": {
+    "value": 1550,
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 2152,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "tcName": {
+     "value": "背叛之魂",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelRange": {
+    "value": [
+     44,
+     44
+    ],
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate"
+   },
+   "count": 9,
+   "layers": [
+    "LVD_BNPC_01",
+    "LVD_BNPC_02",
+    "LVD_BNPC_03"
+   ],
+   "interpreted": {
+    "respawnSeconds": {
+     "byRawValue": {
+      "120": 9
+     },
+     "tier": "implementation_choice",
+     "rule": "popInterval read as seconds (unit not stated by the export; Sapphire Territory.cpp compares seconds)"
+    },
+    "wanderRadiusM": {
+     "byRawValue": {
+      "6": 9
+     },
+     "tier": "implementation_choice",
+     "rule": "wanderingRange read as metres around the anchor; 0 = stationary"
+    },
+    "aggro": {
+     "byAssumedValue": {
+      "hearing 10 m": 9
+     },
+     "tier": "implementation_choice",
+     "rule": "activeType 1 = passive, otherwise the Sense/SenseRange pairs (SenseType names after Sapphire Common.h); no level-difference shrink or cone applied"
+    }
+   },
+   "points": [
+    {
+     "instanceId": 4001140,
+     "position": [
+      -218.2803,
+      -49.5156,
+      14.4197
+     ],
+     "rotationRad": -0.0,
+     "level": 44,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 91730,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       2,
+       0
+      ],
+      "senseRange": [
+       10,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4001140",
+     "x_arr": {
+      "packId": "171:legacy:pack029"
+     }
+    },
+    {
+     "instanceId": 4002265,
+     "position": [
+      -204.7913,
+      -17.7463,
+      -43.5951
+     ],
+     "rotationRad": -0.0003,
+     "level": 44,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 91730,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       2,
+       0
+      ],
+      "senseRange": [
+       10,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 4329619,
+     "linkRaw": {
+      "linkCountLimit": 2,
+      "linkFamily": 0,
+      "linkGroup": 20,
+      "linkOverride": 1,
+      "linkParent": 0,
+      "linkRange": 32,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4002265",
+     "patrol": {
+      "serverPathId": 4329619,
+      "points": null,
+      "note": "path id not present in the pack's path export"
+     },
+     "x_arr": {
+      "packId": "171:legacy:pack015"
+     }
+    },
+    {
+     "instanceId": 4002652,
+     "position": [
+      -22.0493,
+      -16.6171,
+      -178.4543
+     ],
+     "rotationRad": -0.0005,
+     "level": 44,
+     "layer": "LVD_BNPC_03",
+     "layerGroupId": 91731,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       2,
+       0
+      ],
+      "senseRange": [
+       10,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 2,
+      "linkFamily": 0,
+      "linkGroup": 31,
+      "linkOverride": 1,
+      "linkParent": 0,
+      "linkRange": 32,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_03/bnpcs/4002652",
+     "x_arr": {
+      "packId": "171:legacy:pack007"
+     }
+    },
+    {
+     "instanceId": 4321601,
+     "position": [
+      -9.933,
+      9.868,
+      169.4081
+     ],
+     "rotationRad": -0.0003,
+     "level": 44,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 91729,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       2,
+       0
+      ],
+      "senseRange": [
+       10,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 2000,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 3,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 1,
+      "linkParent": 0,
+      "linkRange": 24,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4321601",
+     "x_arr": {
+      "packId": "171:legacy:pack030"
+     }
+    },
+    {
+     "instanceId": 4321690,
+     "position": [
+      67.4906,
+      7.7668,
+      239.2156
+     ],
+     "rotationRad": -0.0003,
+     "level": 44,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 91729,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       2,
+       0
+      ],
+      "senseRange": [
+       10,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 2000,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 3,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 24,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4321690",
+     "x_arr": {
+      "packId": "171:legacy:pack031"
+     }
+    },
+    {
+     "instanceId": 4333770,
+     "position": [
+      107.6264,
+      -1.8544,
+      177.2335
+     ],
+     "rotationRad": -0.0003,
+     "level": 44,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 91729,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       2,
+       0
+      ],
+      "senseRange": [
+       10,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 2000,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 3,
+      "linkFamily": 0,
+      "linkGroup": 7,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 48,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4333770",
+     "x_arr": {
+      "packId": "171:legacy:pack032"
+     }
+    },
+    {
+     "instanceId": 4333772,
+     "position": [
+      125.2307,
+      -7.3091,
+      128.0078
+     ],
+     "rotationRad": -0.0003,
+     "level": 44,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 91729,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       2,
+       0
+      ],
+      "senseRange": [
+       10,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 2000,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 3,
+      "linkFamily": 0,
+      "linkGroup": 3,
+      "linkOverride": 1,
+      "linkParent": 0,
+      "linkRange": 32,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4333772",
+     "x_arr": {
+      "packId": "171:legacy:pack005"
+     }
+    },
+    {
+     "instanceId": 4333802,
+     "position": [
+      -169.5219,
+      -34.2194,
+      47.9855
+     ],
+     "rotationRad": -0.0003,
+     "level": 44,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 91730,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       2,
+       0
+      ],
+      "senseRange": [
+       10,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 4329619,
+     "linkRaw": {
+      "linkCountLimit": 3,
+      "linkFamily": 0,
+      "linkGroup": 23,
+      "linkOverride": 1,
+      "linkParent": 0,
+      "linkRange": 32,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4333802",
+     "patrol": {
+      "serverPathId": 4329619,
+      "points": null,
+      "note": "path id not present in the pack's path export"
+     },
+     "x_arr": {
+      "packId": "171:legacy:pack000"
+     }
+    },
+    {
+     "instanceId": 4333943,
+     "position": [
+      -177.5136,
+      -14.3345,
+      7.695
+     ],
+     "rotationRad": -0.0003,
+     "level": 44,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 91730,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       2,
+       0
+      ],
+      "senseRange": [
+       10,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 4329619,
+     "linkRaw": {
+      "linkCountLimit": 2,
+      "linkFamily": 0,
+      "linkGroup": 25,
+      "linkOverride": 1,
+      "linkParent": 0,
+      "linkRange": 32,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4333943",
+     "patrol": {
+      "serverPathId": 4329619,
+      "points": null,
+      "note": "path id not present in the pack's path export"
+     },
+     "x_arr": {
+      "packId": "171:legacy:pack012"
+     }
+    }
+   ],
+   "hp": {
+    "value": null,
+    "levelsWithoutObservation": [
+     44
+    ],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster",
+    "note": "no HP observation exists for this territory in the pack (the table covers 16 field maps and some later territories only); never invented"
+   },
+   "observedInMappy": {
+    "rows": 0,
+    "levels": [],
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no Mappy rows exist for this territory in the pack"
+   },
+   "x_arr": {
+    "bnpcBaseSheet": {
+     "value": {
+      "battalion": 4,
+      "linkRace": 0,
+      "rank": 0,
+      "scale": 2.0,
+      "modelChara": 264,
+      "behavior": 0
+     },
+     "source": "tc_sheet:BNpcBase (cols Behavior,Battalion,LinkRace,Rank,Scale,ModelChara)",
+     "tier": "client_sheet"
+    },
+    "observedInAku": {
+     "rows": 0,
+     "source": "akutrack_api_observations",
+     "tier": "observation_cluster",
+     "clusters": []
+    },
+    "bossHint": {
+     "value": false,
+     "label": "INFERRED",
+     "tier": "implementation_choice",
+     "basis": [
+      "none"
+     ]
+    }
+   }
+  },
+  {
+   "groupKey": "171.ambient.1654.1551",
+   "bnpcBase": {
+    "value": 1551,
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 1654,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "tcName": {
+     "value": "遺棄之魂",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelRange": {
+    "value": [
+     44,
+     44
+    ],
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate"
+   },
+   "count": 5,
+   "layers": [
+    "LVD_BNPC_02",
+    "LVD_BNPC_03"
+   ],
+   "interpreted": {
+    "respawnSeconds": {
+     "byRawValue": {
+      "120": 5
+     },
+     "tier": "implementation_choice",
+     "rule": "popInterval read as seconds (unit not stated by the export; Sapphire Territory.cpp compares seconds)"
+    },
+    "wanderRadiusM": {
+     "byRawValue": {
+      "3": 1,
+      "6": 4
+     },
+     "tier": "implementation_choice",
+     "rule": "wanderingRange read as metres around the anchor; 0 = stationary"
+    },
+    "aggro": {
+     "byAssumedValue": {
+      "hearing 10 m": 5
+     },
+     "tier": "implementation_choice",
+     "rule": "activeType 1 = passive, otherwise the Sense/SenseRange pairs (SenseType names after Sapphire Common.h); no level-difference shrink or cone applied"
+    }
+   },
+   "points": [
+    {
+     "instanceId": 4002230,
+     "position": [
+      -220.5387,
+      -18.0209,
+      19.1501
+     ],
+     "rotationRad": -0.0,
+     "level": 44,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 91730,
+     "wanderingRangeRaw": 3,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       2,
+       0
+      ],
+      "senseRange": [
+       10,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 4329689,
+     "linkRaw": {
+      "linkCountLimit": 3,
+      "linkFamily": 0,
+      "linkGroup": 22,
+      "linkOverride": 1,
+      "linkParent": 0,
+      "linkRange": 32,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4002230",
+     "patrol": {
+      "serverPathId": 4329689,
+      "points": [
+       [
+        -212.8227,
+        -15.4507,
+        1.6005
+       ],
+       [
+        -223.1238,
+        -16.8779,
+        16.0589
+       ],
+       [
+        -223.268,
+        -23.4163,
+        31.6487
+       ],
+       [
+        -234.5331,
+        -27.7416,
+        32.5988
+       ],
+       [
+        -239.9173,
+        -29.1875,
+        20.1871
+       ],
+       [
+        -236.9954,
+        -30.8237,
+        13.1101
+       ],
+       [
+        -228.5213,
+        -32.6992,
+        3.7397
+       ],
+       [
+        -221.1489,
+        -35.8003,
+        -8.2732
+       ],
+       [
+        -217.4016,
+        -39.8526,
+        -16.3474
+       ],
+       [
+        -219.6613,
+        -41.323,
+        -17.8229
+       ],
+       [
+        -227.0843,
+        -44.3922,
+        -12.4528
+       ],
+       [
+        -240.1443,
+        -47.0159,
+        -5.1208
+       ]
+      ]
+     },
+     "x_arr": {
+      "packId": "171:legacy:pack002"
+     }
+    },
+    {
+     "instanceId": 4002653,
+     "position": [
+      -17.8073,
+      -17.1054,
+      -175.9518
+     ],
+     "rotationRad": -0.0005,
+     "level": 44,
+     "layer": "LVD_BNPC_03",
+     "layerGroupId": 91731,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       2,
+       0
+      ],
+      "senseRange": [
+       10,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 4329691,
+     "linkRaw": {
+      "linkCountLimit": 2,
+      "linkFamily": 0,
+      "linkGroup": 31,
+      "linkOverride": 1,
+      "linkParent": 0,
+      "linkRange": 32,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_03/bnpcs/4002653",
+     "patrol": {
+      "serverPathId": 4329691,
+      "points": [
+       [
+        -17.5239,
+        -16.9468,
+        -176.9957
+       ],
+       [
+        -6.3994,
+        -17.826,
+        -175.0046
+       ],
+       [
+        5.9782,
+        -18.6354,
+        -176.662
+       ],
+       [
+        16.7665,
+        -18.4606,
+        -168.9072
+       ],
+       [
+        16.7173,
+        -16.4724,
+        -160.0709
+       ],
+       [
+        7.6192,
+        -16.0533,
+        -143.5198
+       ],
+       [
+        1.3951,
+        -17.8049,
+        -145.382
+       ]
+      ]
+     },
+     "x_arr": {
+      "packId": "171:legacy:pack007"
+     }
+    },
+    {
+     "instanceId": 4321740,
+     "position": [
+      -138.5367,
+      -25.3148,
+      13.6262
+     ],
+     "rotationRad": -0.0003,
+     "level": 44,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 91730,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       2,
+       0
+      ],
+      "senseRange": [
+       10,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 4329785,
+     "linkRaw": {
+      "linkCountLimit": 3,
+      "linkFamily": 0,
+      "linkGroup": 24,
+      "linkOverride": 1,
+      "linkParent": 0,
+      "linkRange": 32,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4321740",
+     "patrol": {
+      "serverPathId": 4329785,
+      "points": null,
+      "note": "path id not present in the pack's path export"
+     },
+     "x_arr": {
+      "packId": "171:legacy:pack003"
+     }
+    },
+    {
+     "instanceId": 4333800,
+     "position": [
+      -164.9274,
+      -33.2095,
+      44.9294
+     ],
+     "rotationRad": -0.0,
+     "level": 44,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 91730,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       2,
+       0
+      ],
+      "senseRange": [
+       10,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 4329689,
+     "linkRaw": {
+      "linkCountLimit": 3,
+      "linkFamily": 0,
+      "linkGroup": 23,
+      "linkOverride": 1,
+      "linkParent": 0,
+      "linkRange": 32,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4333800",
+     "patrol": {
+      "serverPathId": 4329689,
+      "points": [
+       [
+        -212.8227,
+        -15.4507,
+        1.6005
+       ],
+       [
+        -223.1238,
+        -16.8779,
+        16.0589
+       ],
+       [
+        -223.268,
+        -23.4163,
+        31.6487
+       ],
+       [
+        -234.5331,
+        -27.7416,
+        32.5988
+       ],
+       [
+        -239.9173,
+        -29.1875,
+        20.1871
+       ],
+       [
+        -236.9954,
+        -30.8237,
+        13.1101
+       ],
+       [
+        -228.5213,
+        -32.6992,
+        3.7397
+       ],
+       [
+        -221.1489,
+        -35.8003,
+        -8.2732
+       ],
+       [
+        -217.4016,
+        -39.8526,
+        -16.3474
+       ],
+       [
+        -219.6613,
+        -41.323,
+        -17.8229
+       ],
+       [
+        -227.0843,
+        -44.3922,
+        -12.4528
+       ],
+       [
+        -240.1443,
+        -47.0159,
+        -5.1208
+       ]
+      ]
+     },
+     "x_arr": {
+      "packId": "171:legacy:pack000"
+     }
+    },
+    {
+     "instanceId": 4333806,
+     "position": [
+      -17.5326,
+      -21.1643,
+      -144.8539
+     ],
+     "rotationRad": -0.0005,
+     "level": 44,
+     "layer": "LVD_BNPC_03",
+     "layerGroupId": 91731,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       2,
+       0
+      ],
+      "senseRange": [
+       10,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 4329691,
+     "linkRaw": {
+      "linkCountLimit": 2,
+      "linkFamily": 0,
+      "linkGroup": 30,
+      "linkOverride": 1,
+      "linkParent": 0,
+      "linkRange": 32,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_03/bnpcs/4333806",
+     "patrol": {
+      "serverPathId": 4329691,
+      "points": [
+       [
+        -17.5239,
+        -16.9468,
+        -176.9957
+       ],
+       [
+        -6.3994,
+        -17.826,
+        -175.0046
+       ],
+       [
+        5.9782,
+        -18.6354,
+        -176.662
+       ],
+       [
+        16.7665,
+        -18.4606,
+        -168.9072
+       ],
+       [
+        16.7173,
+        -16.4724,
+        -160.0709
+       ],
+       [
+        7.6192,
+        -16.0533,
+        -143.5198
+       ],
+       [
+        1.3951,
+        -17.8049,
+        -145.382
+       ]
+      ]
+     },
+     "x_arr": {
+      "packId": "171:legacy:pack006"
+     }
+    }
+   ],
+   "hp": {
+    "value": null,
+    "levelsWithoutObservation": [
+     44
+    ],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster",
+    "note": "no HP observation exists for this territory in the pack (the table covers 16 field maps and some later territories only); never invented"
+   },
+   "observedInMappy": {
+    "rows": 0,
+    "levels": [],
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no Mappy rows exist for this territory in the pack"
+   },
+   "x_arr": {
+    "bnpcBaseSheet": {
+     "value": {
+      "battalion": 4,
+      "linkRace": 0,
+      "rank": 0,
+      "scale": 2.0,
+      "modelChara": 265,
+      "behavior": 0
+     },
+     "source": "tc_sheet:BNpcBase (cols Behavior,Battalion,LinkRace,Rank,Scale,ModelChara)",
+     "tier": "client_sheet"
+    },
+    "observedInAku": {
+     "rows": 0,
+     "source": "akutrack_api_observations",
+     "tier": "observation_cluster",
+     "clusters": []
+    },
+    "bossHint": {
+     "value": false,
+     "label": "INFERRED",
+     "tier": "implementation_choice",
+     "basis": [
+      "none"
+     ]
+    }
+   }
+  },
+  {
+   "groupKey": "171.ambient.1656.1553",
+   "bnpcBase": {
+    "value": 1553,
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 1656,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "tcName": {
+     "value": "金剛牙針鼴",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelRange": {
+    "value": [
+     44,
+     44
+    ],
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate"
+   },
+   "count": 5,
+   "layers": [
+    "LVD_BNPC_01",
+    "LVD_BNPC_02"
+   ],
+   "interpreted": {
+    "respawnSeconds": {
+     "byRawValue": {
+      "120": 5
+     },
+     "tier": "implementation_choice",
+     "rule": "popInterval read as seconds (unit not stated by the export; Sapphire Territory.cpp compares seconds)"
+    },
+    "wanderRadiusM": {
+     "byRawValue": {
+      "3": 3,
+      "6": 2
+     },
+     "tier": "implementation_choice",
+     "rule": "wanderingRange read as metres around the anchor; 0 = stationary"
+    },
+    "aggro": {
+     "byAssumedValue": {
+      "hearing 10 m": 5
+     },
+     "tier": "implementation_choice",
+     "rule": "activeType 1 = passive, otherwise the Sense/SenseRange pairs (SenseType names after Sapphire Common.h); no level-difference shrink or cone applied"
+    }
+   },
+   "points": [
+    {
+     "instanceId": 4000635,
+     "position": [
+      144.6264,
+      -9.1216,
+      132.2797
+     ],
+     "rotationRad": 0.0245,
+     "level": 44,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 91729,
+     "wanderingRangeRaw": 3,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       2,
+       0
+      ],
+      "senseRange": [
+       10,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 0,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 2000,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 2,
+      "linkFamily": 0,
+      "linkGroup": 8,
+      "linkOverride": 1,
+      "linkParent": 0,
+      "linkRange": 24,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4000635",
+     "x_arr": {
+      "packId": "171:legacy:pack016"
+     }
+    },
+    {
+     "instanceId": 4000636,
+     "position": [
+      144.6295,
+      -9.4004,
+      130.2872
+     ],
+     "rotationRad": -0.0,
+     "level": 44,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 91729,
+     "wanderingRangeRaw": 3,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       2,
+       0
+      ],
+      "senseRange": [
+       10,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 0,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 2000,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 2,
+      "linkFamily": 0,
+      "linkGroup": 8,
+      "linkOverride": 1,
+      "linkParent": 0,
+      "linkRange": 24,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4000636",
+     "x_arr": {
+      "packId": "171:legacy:pack016"
+     }
+    },
+    {
+     "instanceId": 4000637,
+     "position": [
+      41.4075,
+      8.4494,
+      202.9944
+     ],
+     "rotationRad": 0.1831,
+     "level": 44,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 91729,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       2,
+       0
+      ],
+      "senseRange": [
+       10,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 2000,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 3,
+      "linkFamily": 0,
+      "linkGroup": 2,
+      "linkOverride": 1,
+      "linkParent": 0,
+      "linkRange": 32,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4000637",
+     "x_arr": {
+      "packId": "171:legacy:pack010"
+     }
+    },
+    {
+     "instanceId": 4333773,
+     "position": [
+      122.179,
+      -14.3893,
+      127.0619
+     ],
+     "rotationRad": 0.0245,
+     "level": 44,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 91729,
+     "wanderingRangeRaw": 3,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       2,
+       0
+      ],
+      "senseRange": [
+       10,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 2000,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 3,
+      "linkFamily": 0,
+      "linkGroup": 3,
+      "linkOverride": 1,
+      "linkParent": 0,
+      "linkRange": 32,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4333773",
+     "x_arr": {
+      "packId": "171:legacy:pack005"
+     }
+    },
+    {
+     "instanceId": 4333803,
+     "position": [
+      -137.1012,
+      -25.4059,
+      17.4296
+     ],
+     "rotationRad": 0.0245,
+     "level": 44,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 91730,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       2,
+       0
+      ],
+      "senseRange": [
+       10,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 2000,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 3,
+      "linkFamily": 0,
+      "linkGroup": 24,
+      "linkOverride": 1,
+      "linkParent": 0,
+      "linkRange": 32,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4333803",
+     "x_arr": {
+      "packId": "171:legacy:pack003"
+     }
+    }
+   ],
+   "hp": {
+    "value": null,
+    "levelsWithoutObservation": [
+     44
+    ],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster",
+    "note": "no HP observation exists for this territory in the pack (the table covers 16 field maps and some later territories only); never invented"
+   },
+   "observedInMappy": {
+    "rows": 0,
+    "levels": [],
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no Mappy rows exist for this territory in the pack"
+   },
+   "x_arr": {
+    "bnpcBaseSheet": {
+     "value": {
+      "battalion": 4,
+      "linkRace": 0,
+      "rank": 0,
+      "scale": 1.2000000476837158,
+      "modelChara": 283,
+      "behavior": 0
+     },
+     "source": "tc_sheet:BNpcBase (cols Behavior,Battalion,LinkRace,Rank,Scale,ModelChara)",
+     "tier": "client_sheet"
+    },
+    "observedInAku": {
+     "rows": 0,
+     "source": "akutrack_api_observations",
+     "tier": "observation_cluster",
+     "clusters": []
+    },
+    "bossHint": {
+     "value": false,
+     "label": "INFERRED",
+     "tier": "implementation_choice",
+     "basis": [
+      "none"
+     ]
+    }
+   }
+  },
+  {
+   "groupKey": "171.ambient.1657.1549",
+   "bnpcBase": {
+    "value": 1549,
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 1657,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "tcName": {
+     "value": "隱遁駿雕",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelRange": {
+    "value": [
+     44,
+     44
+    ],
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate"
+   },
+   "count": 11,
+   "layers": [
+    "LVD_BNPC_01",
+    "LVD_BNPC_02"
+   ],
+   "interpreted": {
+    "respawnSeconds": {
+     "byRawValue": {
+      "120": 11
+     },
+     "tier": "implementation_choice",
+     "rule": "popInterval read as seconds (unit not stated by the export; Sapphire Territory.cpp compares seconds)"
+    },
+    "wanderRadiusM": {
+     "byRawValue": {
+      "6": 11
+     },
+     "tier": "implementation_choice",
+     "rule": "wanderingRange read as metres around the anchor; 0 = stationary"
+    },
+    "aggro": {
+     "byAssumedValue": {
+      "vision 14 m": 11
+     },
+     "tier": "implementation_choice",
+     "rule": "activeType 1 = passive, otherwise the Sense/SenseRange pairs (SenseType names after Sapphire Common.h); no level-difference shrink or cone applied"
+    }
+   },
+   "points": [
+    {
+     "instanceId": 4000416,
+     "position": [
+      1.6283,
+      4.745,
+      240.7721
+     ],
+     "rotationRad": -0.0003,
+     "level": 44,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 91729,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 30246,
+     "behaviorTerritoryRangeRaw": 2000,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 10,
+      "linkFamily": 0,
+      "linkGroup": 1,
+      "linkOverride": 1,
+      "linkParent": 0,
+      "linkRange": 24,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4000416",
+     "x_arr": {
+      "packId": "171:legacy:pack017"
+     }
+    },
+    {
+     "instanceId": 4000417,
+     "position": [
+      3.9108,
+      5.7149,
+      243.6694
+     ],
+     "rotationRad": -0.0003,
+     "level": 44,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 91729,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 30246,
+     "behaviorTerritoryRangeRaw": 2000,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 10,
+      "linkFamily": 0,
+      "linkGroup": 1,
+      "linkOverride": 1,
+      "linkParent": 0,
+      "linkRange": 24,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4000417",
+     "x_arr": {
+      "packId": "171:legacy:pack017"
+     }
+    },
+    {
+     "instanceId": 4000420,
+     "position": [
+      42.4963,
+      7.3395,
+      207.6599
+     ],
+     "rotationRad": 0.4086,
+     "level": 44,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 91729,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": -3.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 30246,
+     "behaviorTerritoryRangeRaw": 2000,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 3,
+      "linkFamily": 0,
+      "linkGroup": 2,
+      "linkOverride": 1,
+      "linkParent": 0,
+      "linkRange": 32,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4000420",
+     "x_arr": {
+      "packId": "171:legacy:pack010"
+     }
+    },
+    {
+     "instanceId": 4000422,
+     "position": [
+      36.0875,
+      7.8583,
+      209.0638
+     ],
+     "rotationRad": -0.0001,
+     "level": 44,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 91729,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": -3.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 30246,
+     "behaviorTerritoryRangeRaw": 2000,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 3,
+      "linkFamily": 0,
+      "linkGroup": 2,
+      "linkOverride": 1,
+      "linkParent": 0,
+      "linkRange": 32,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4000422",
+     "x_arr": {
+      "packId": "171:legacy:pack010"
+     }
+    },
+    {
+     "instanceId": 4000475,
+     "position": [
+      87.2888,
+      -0.25,
+      175.2621
+     ],
+     "rotationRad": -0.0003,
+     "level": 44,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 91729,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 30246,
+     "behaviorTerritoryRangeRaw": 2000,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 3,
+      "linkFamily": 0,
+      "linkGroup": 7,
+      "linkOverride": 1,
+      "linkParent": 0,
+      "linkRange": 48,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4000475",
+     "x_arr": {
+      "packId": "171:legacy:pack011"
+     }
+    },
+    {
+     "instanceId": 4333771,
+     "position": [
+      113.4871,
+      -10.7434,
+      121.4502
+     ],
+     "rotationRad": -0.0003,
+     "level": 44,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 91729,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 2,
+     "normalAiRaw": 30246,
+     "behaviorTerritoryRangeRaw": 2000,
+     "serverPathId": 4235924,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4333771",
+     "patrol": {
+      "serverPathId": 4235924,
+      "points": [
+       [
+        138.5145,
+        -7.3126,
+        141.239
+       ],
+       [
+        142.2281,
+        -9.3422,
+        132.7971
+       ],
+       [
+        141.3442,
+        -11.9579,
+        120.3561
+       ],
+       [
+        131.6137,
+        -11.9836,
+        113.4382
+       ],
+       [
+        123.989,
+        -10.8995,
+        115.1329
+       ],
+       [
+        114.5313,
+        -10.9642,
+        119.7229
+       ],
+       [
+        111.4797,
+        -9.6199,
+        127.4325
+       ],
+       [
+        112.0708,
+        -10.4785,
+        136.4556
+       ],
+       [
+        116.6111,
+        -11.8691,
+        142.5253
+       ],
+       [
+        126.7592,
+        -9.7126,
+        144.2145
+       ],
+       [
+        135.7041,
+        -8.3326,
+        143.102
+       ]
+      ]
+     },
+     "x_arr": {
+      "packId": "171:legacy:pack005"
+     }
+    },
+    {
+     "instanceId": 4333774,
+     "position": [
+      -209.3691,
+      -14.847,
+      -2.1821
+     ],
+     "rotationRad": -0.0003,
+     "level": 44,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 91730,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 30246,
+     "behaviorTerritoryRangeRaw": 2000,
+     "serverPathId": 4235924,
+     "linkRaw": {
+      "linkCountLimit": 2,
+      "linkFamily": 0,
+      "linkGroup": 21,
+      "linkOverride": 1,
+      "linkParent": 0,
+      "linkRange": 32,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4333774",
+     "patrol": {
+      "serverPathId": 4235924,
+      "points": [
+       [
+        138.5145,
+        -7.3126,
+        141.239
+       ],
+       [
+        142.2281,
+        -9.3422,
+        132.7971
+       ],
+       [
+        141.3442,
+        -11.9579,
+        120.3561
+       ],
+       [
+        131.6137,
+        -11.9836,
+        113.4382
+       ],
+       [
+        123.989,
+        -10.8995,
+        115.1329
+       ],
+       [
+        114.5313,
+        -10.9642,
+        119.7229
+       ],
+       [
+        111.4797,
+        -9.6199,
+        127.4325
+       ],
+       [
+        112.0708,
+        -10.4785,
+        136.4556
+       ],
+       [
+        116.6111,
+        -11.8691,
+        142.5253
+       ],
+       [
+        126.7592,
+        -9.7126,
+        144.2145
+       ],
+       [
+        135.7041,
+        -8.3326,
+        143.102
+       ]
+      ]
+     },
+     "x_arr": {
+      "packId": "171:legacy:pack008"
+     }
+    },
+    {
+     "instanceId": 4333798,
+     "position": [
+      -222.0646,
+      -18.7839,
+      22.8732
+     ],
+     "rotationRad": -0.0003,
+     "level": 44,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 91730,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 30246,
+     "behaviorTerritoryRangeRaw": 2000,
+     "serverPathId": 4235924,
+     "linkRaw": {
+      "linkCountLimit": 3,
+      "linkFamily": 0,
+      "linkGroup": 22,
+      "linkOverride": 1,
+      "linkParent": 0,
+      "linkRange": 32,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4333798",
+     "patrol": {
+      "serverPathId": 4235924,
+      "points": [
+       [
+        138.5145,
+        -7.3126,
+        141.239
+       ],
+       [
+        142.2281,
+        -9.3422,
+        132.7971
+       ],
+       [
+        141.3442,
+        -11.9579,
+        120.3561
+       ],
+       [
+        131.6137,
+        -11.9836,
+        113.4382
+       ],
+       [
+        123.989,
+        -10.8995,
+        115.1329
+       ],
+       [
+        114.5313,
+        -10.9642,
+        119.7229
+       ],
+       [
+        111.4797,
+        -9.6199,
+        127.4325
+       ],
+       [
+        112.0708,
+        -10.4785,
+        136.4556
+       ],
+       [
+        116.6111,
+        -11.8691,
+        142.5253
+       ],
+       [
+        126.7592,
+        -9.7126,
+        144.2145
+       ],
+       [
+        135.7041,
+        -8.3326,
+        143.102
+       ]
+      ]
+     },
+     "x_arr": {
+      "packId": "171:legacy:pack002"
+     }
+    },
+    {
+     "instanceId": 4333799,
+     "position": [
+      -225.9404,
+      -18.8144,
+      19.6688
+     ],
+     "rotationRad": -0.0003,
+     "level": 44,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 91730,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 30246,
+     "behaviorTerritoryRangeRaw": 2000,
+     "serverPathId": 4235924,
+     "linkRaw": {
+      "linkCountLimit": 3,
+      "linkFamily": 0,
+      "linkGroup": 22,
+      "linkOverride": 1,
+      "linkParent": 0,
+      "linkRange": 32,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4333799",
+     "patrol": {
+      "serverPathId": 4235924,
+      "points": [
+       [
+        138.5145,
+        -7.3126,
+        141.239
+       ],
+       [
+        142.2281,
+        -9.3422,
+        132.7971
+       ],
+       [
+        141.3442,
+        -11.9579,
+        120.3561
+       ],
+       [
+        131.6137,
+        -11.9836,
+        113.4382
+       ],
+       [
+        123.989,
+        -10.8995,
+        115.1329
+       ],
+       [
+        114.5313,
+        -10.9642,
+        119.7229
+       ],
+       [
+        111.4797,
+        -9.6199,
+        127.4325
+       ],
+       [
+        112.0708,
+        -10.4785,
+        136.4556
+       ],
+       [
+        116.6111,
+        -11.8691,
+        142.5253
+       ],
+       [
+        126.7592,
+        -9.7126,
+        144.2145
+       ],
+       [
+        135.7041,
+        -8.3326,
+        143.102
+       ]
+      ]
+     },
+     "x_arr": {
+      "packId": "171:legacy:pack002"
+     }
+    },
+    {
+     "instanceId": 4333801,
+     "position": [
+      -166.4415,
+      -33.4971,
+      48.6716
+     ],
+     "rotationRad": -0.0003,
+     "level": 44,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 91730,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 30246,
+     "behaviorTerritoryRangeRaw": 2000,
+     "serverPathId": 4235924,
+     "linkRaw": {
+      "linkCountLimit": 3,
+      "linkFamily": 0,
+      "linkGroup": 23,
+      "linkOverride": 1,
+      "linkParent": 0,
+      "linkRange": 32,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4333801",
+     "patrol": {
+      "serverPathId": 4235924,
+      "points": [
+       [
+        138.5145,
+        -7.3126,
+        141.239
+       ],
+       [
+        142.2281,
+        -9.3422,
+        132.7971
+       ],
+       [
+        141.3442,
+        -11.9579,
+        120.3561
+       ],
+       [
+        131.6137,
+        -11.9836,
+        113.4382
+       ],
+       [
+        123.989,
+        -10.8995,
+        115.1329
+       ],
+       [
+        114.5313,
+        -10.9642,
+        119.7229
+       ],
+       [
+        111.4797,
+        -9.6199,
+        127.4325
+       ],
+       [
+        112.0708,
+        -10.4785,
+        136.4556
+       ],
+       [
+        116.6111,
+        -11.8691,
+        142.5253
+       ],
+       [
+        126.7592,
+        -9.7126,
+        144.2145
+       ],
+       [
+        135.7041,
+        -8.3326,
+        143.102
+       ]
+      ]
+     },
+     "x_arr": {
+      "packId": "171:legacy:pack000"
+     }
+    },
+    {
+     "instanceId": 4333941,
+     "position": [
+      125.0303,
+      -14.2556,
+      125.9294
+     ],
+     "rotationRad": -0.0003,
+     "level": 44,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 91729,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 30246,
+     "behaviorTerritoryRangeRaw": 2000,
+     "serverPathId": 4235924,
+     "linkRaw": {
+      "linkCountLimit": 3,
+      "linkFamily": 0,
+      "linkGroup": 3,
+      "linkOverride": 1,
+      "linkParent": 0,
+      "linkRange": 32,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4333941",
+     "patrol": {
+      "serverPathId": 4235924,
+      "points": [
+       [
+        138.5145,
+        -7.3126,
+        141.239
+       ],
+       [
+        142.2281,
+        -9.3422,
+        132.7971
+       ],
+       [
+        141.3442,
+        -11.9579,
+        120.3561
+       ],
+       [
+        131.6137,
+        -11.9836,
+        113.4382
+       ],
+       [
+        123.989,
+        -10.8995,
+        115.1329
+       ],
+       [
+        114.5313,
+        -10.9642,
+        119.7229
+       ],
+       [
+        111.4797,
+        -9.6199,
+        127.4325
+       ],
+       [
+        112.0708,
+        -10.4785,
+        136.4556
+       ],
+       [
+        116.6111,
+        -11.8691,
+        142.5253
+       ],
+       [
+        126.7592,
+        -9.7126,
+        144.2145
+       ],
+       [
+        135.7041,
+        -8.3326,
+        143.102
+       ]
+      ]
+     },
+     "x_arr": {
+      "packId": "171:legacy:pack005"
+     }
+    }
+   ],
+   "hp": {
+    "value": null,
+    "levelsWithoutObservation": [
+     44
+    ],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster",
+    "note": "no HP observation exists for this territory in the pack (the table covers 16 field maps and some later territories only); never invented"
+   },
+   "observedInMappy": {
+    "rows": 0,
+    "levels": [],
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no Mappy rows exist for this territory in the pack"
+   },
+   "x_arr": {
+    "bnpcBaseSheet": {
+     "value": {
+      "battalion": 4,
+      "linkRace": 0,
+      "rank": 0,
+      "scale": 1.5,
+      "modelChara": 133,
+      "behavior": 0
+     },
+     "source": "tc_sheet:BNpcBase (cols Behavior,Battalion,LinkRace,Rank,Scale,ModelChara)",
+     "tier": "client_sheet"
+    },
+    "observedInAku": {
+     "rows": 0,
+     "source": "akutrack_api_observations",
+     "tier": "observation_cluster",
+     "clusters": []
+    },
+    "bossHint": {
+     "value": false,
+     "label": "INFERRED",
+     "tier": "implementation_choice",
+     "basis": [
+      "none"
+     ]
+    }
+   }
+  },
+  {
+   "groupKey": "171.ambient.1653.1556",
+   "bnpcBase": {
+    "value": 1556,
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 1653,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "tcName": {
+     "value": "韌骨夜蟾蜍",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelRange": {
+    "value": [
+     44,
+     44
+    ],
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate"
+   },
+   "count": 3,
+   "layers": [
+    "LVD_BNPC_02"
+   ],
+   "interpreted": {
+    "respawnSeconds": {
+     "byRawValue": {
+      "120": 3
+     },
+     "tier": "implementation_choice",
+     "rule": "popInterval read as seconds (unit not stated by the export; Sapphire Territory.cpp compares seconds)"
+    },
+    "wanderRadiusM": {
+     "byRawValue": {
+      "6": 3
+     },
+     "tier": "implementation_choice",
+     "rule": "wanderingRange read as metres around the anchor; 0 = stationary"
+    },
+    "aggro": {
+     "byAssumedValue": {
+      "vision 14 m": 3
+     },
+     "tier": "implementation_choice",
+     "rule": "activeType 1 = passive, otherwise the Sense/SenseRange pairs (SenseType names after Sapphire Common.h); no level-difference shrink or cone applied"
+    }
+   },
+   "points": [
+    {
+     "instanceId": 4000438,
+     "position": [
+      -213.1838,
+      -15.7321,
+      3.3112
+     ],
+     "rotationRad": -1.2676,
+     "level": 44,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 91730,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       0
+      ],
+      "senseRangeRate": 1.2000000476837158,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 9,
+     "normalAiRaw": 30246,
+     "behaviorTerritoryRangeRaw": 2000,
+     "serverPathId": 4329689,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4000438",
+     "patrol": {
+      "serverPathId": 4329689,
+      "points": [
+       [
+        -212.8227,
+        -15.4507,
+        1.6005
+       ],
+       [
+        -223.1238,
+        -16.8779,
+        16.0589
+       ],
+       [
+        -223.268,
+        -23.4163,
+        31.6487
+       ],
+       [
+        -234.5331,
+        -27.7416,
+        32.5988
+       ],
+       [
+        -239.9173,
+        -29.1875,
+        20.1871
+       ],
+       [
+        -236.9954,
+        -30.8237,
+        13.1101
+       ],
+       [
+        -228.5213,
+        -32.6992,
+        3.7397
+       ],
+       [
+        -221.1489,
+        -35.8003,
+        -8.2732
+       ],
+       [
+        -217.4016,
+        -39.8526,
+        -16.3474
+       ],
+       [
+        -219.6613,
+        -41.323,
+        -17.8229
+       ],
+       [
+        -227.0843,
+        -44.3922,
+        -12.4528
+       ],
+       [
+        -240.1443,
+        -47.0159,
+        -5.1208
+       ]
+      ]
+     },
+     "x_arr": {
+      "packId": "171:legacy:pack008"
+     }
+    },
+    {
+     "instanceId": 4000493,
+     "position": [
+      -208.4536,
+      -18.082,
+      -47.9896
+     ],
+     "rotationRad": -0.6593,
+     "level": 44,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 91730,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       0
+      ],
+      "senseRangeRate": 1.2000000476837158,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 30246,
+     "behaviorTerritoryRangeRaw": 2000,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 2,
+      "linkFamily": 0,
+      "linkGroup": 20,
+      "linkOverride": 1,
+      "linkParent": 0,
+      "linkRange": 32,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4000493",
+     "x_arr": {
+      "packId": "171:legacy:pack015"
+     }
+    },
+    {
+     "instanceId": 4333795,
+     "position": [
+      -242.2065,
+      -49.302,
+      -6.3325
+     ],
+     "rotationRad": 1.5143,
+     "level": 44,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 91730,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 1,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       0
+      ],
+      "senseRangeRate": 1.2000000476837158,
+      "senseTerritoryRange": 0
+     },
+     "moveAiRaw": 9,
+     "normalAiRaw": 30246,
+     "behaviorTerritoryRangeRaw": 2000,
+     "serverPathId": 4329689,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4333795",
+     "patrol": {
+      "serverPathId": 4329689,
+      "points": [
+       [
+        -212.8227,
+        -15.4507,
+        1.6005
+       ],
+       [
+        -223.1238,
+        -16.8779,
+        16.0589
+       ],
+       [
+        -223.268,
+        -23.4163,
+        31.6487
+       ],
+       [
+        -234.5331,
+        -27.7416,
+        32.5988
+       ],
+       [
+        -239.9173,
+        -29.1875,
+        20.1871
+       ],
+       [
+        -236.9954,
+        -30.8237,
+        13.1101
+       ],
+       [
+        -228.5213,
+        -32.6992,
+        3.7397
+       ],
+       [
+        -221.1489,
+        -35.8003,
+        -8.2732
+       ],
+       [
+        -217.4016,
+        -39.8526,
+        -16.3474
+       ],
+       [
+        -219.6613,
+        -41.323,
+        -17.8229
+       ],
+       [
+        -227.0843,
+        -44.3922,
+        -12.4528
+       ],
+       [
+        -240.1443,
+        -47.0159,
+        -5.1208
+       ]
+      ]
+     },
+     "x_arr": {
+      "packId": "171:legacy:pack001"
+     }
+    }
+   ],
+   "hp": {
+    "value": null,
+    "levelsWithoutObservation": [
+     44
+    ],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster",
+    "note": "no HP observation exists for this territory in the pack (the table covers 16 field maps and some later territories only); never invented"
+   },
+   "observedInMappy": {
+    "rows": 0,
+    "levels": [],
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no Mappy rows exist for this territory in the pack"
+   },
+   "x_arr": {
+    "bnpcBaseSheet": {
+     "value": {
+      "battalion": 4,
+      "linkRace": 0,
+      "rank": 0,
+      "scale": 1.5,
+      "modelChara": 127,
+      "behavior": 0
+     },
+     "source": "tc_sheet:BNpcBase (cols Behavior,Battalion,LinkRace,Rank,Scale,ModelChara)",
+     "tier": "client_sheet"
+    },
+    "observedInAku": {
+     "rows": 0,
+     "source": "akutrack_api_observations",
+     "tier": "observation_cluster",
+     "clusters": []
+    },
+    "bossHint": {
+     "value": false,
+     "label": "INFERRED",
+     "tier": "implementation_choice",
+     "basis": [
+      "none"
+     ]
+    }
+   }
+  }
+ ],
+ "candidateClusters": [],
+ "separate": {
+  "legacyFate": [],
+  "legacyQuest": [],
+  "legacyGuard": [],
+  "legacyTrainingDummy": [],
+  "legacyOther": [],
+  "ambientWithoutBnpcNameBinding": [],
+  "levelSheet": [],
+  "observedHuntMarks": [],
+  "observedPairsOnlyInSapphireNonAmbient": [],
+  "observedFateRows": []
+ },
+ "counts": {
+  "ambientGroups": 11,
+  "ambientPoints": 69,
+  "candidateClusterGroups": 0,
+  "candidateClusters": 0,
+  "tiers": {
+   "legacy_layout_candidate": 11,
+   "observation_cluster": 0,
+   "client_layout": 0,
+   "implementation_choice": "interpreted values inside ambient[].interpreted only; packs/boss hints under x_arr"
+  },
+  "separate": {
+   "legacyFate": 0,
+   "legacyQuest": 0,
+   "legacyGuard": 0,
+   "legacyTrainingDummy": 0,
+   "legacyOther": 0,
+   "levelSheet": 0,
+   "observedHuntMarks": 0,
+   "observedPairsOnlyInSapphireNonAmbient": 0
+  }
+ },
+ "x_arr": {
+  "territoryKind": "dungeon",
+  "territoryTypeName": "r1r1",
+  "zoneCodeJoin": "r1r1",
+  "contentFinderCondition": {
+   "contentFinderConditionId": 13,
+   "tcName": "山中戰線澤梅爾要塞",
+   "levelRange": [
+    44,
+    46
+   ]
+  },
+  "nameBindingRule": "every placement carries a BNpcName id whose text is the installed TC BNpcName column 0, verbatim; rows with name id 0 or no TC text are listed in excluded[], never placed",
+  "excluded": [],
+  "akuDuplicateRowsDropped": 0,
+  "excludedAllyCandidates": [],
+  "excludedLegacyDummyRows": [],
+  "sectionRelation": {
+   "ambientAndCandidateClustersAreAlternatives": false,
+   "candidateClusterGroupsDuplicatingLegacyName": 0,
+   "candidateClustersDuplicatingLegacyName": 0,
+   "warning": "A candidateClusters group flagged duplicatesLegacyAmbientByName is the same monster name under another BNpcBase as an ambient group; a consumer that reads both sections would populate it twice. Pick one family per name. The server loader reads ambient only."
+  },
+  "packs": [
+   {
+    "packId": "171:legacy:pack000",
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "members": [
+     4236343,
+     4236345,
+     4333802,
+     4333800,
+     4333801
+    ],
+    "memberGroupKeys": [
+     "171.ambient.1654.1551",
+     "171.ambient.1657.1549",
+     "171.ambient.2152.1550",
+     "171.ambient.2154.1547"
+    ],
+    "centroid": [
+     -166.8174,
+     -33.4667,
+     46.6113
+    ],
+    "radiusM": 6.15,
+    "bossHint": false,
+    "bossHintLabel": "INFERRED",
+    "linkRule": "single linkage <= 12.0 m (implementation_choice)"
+   },
+   {
+    "packId": "171:legacy:pack001",
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "members": [
+     4236340,
+     4321692,
+     4321697,
+     4333795
+    ],
+    "memberGroupKeys": [
+     "171.ambient.1653.1556",
+     "171.ambient.1655.1552",
+     "171.ambient.2154.1547"
+    ],
+    "centroid": [
+     -240.7179,
+     -48.5784,
+     -4.8002
+    ],
+    "radiusM": 7.91,
+    "bossHint": false,
+    "bossHintLabel": "INFERRED",
+    "linkRule": "single linkage <= 12.0 m (implementation_choice)"
+   },
+   {
+    "packId": "171:legacy:pack002",
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "members": [
+     4236342,
+     4002230,
+     4333798,
+     4333799
+    ],
+    "memberGroupKeys": [
+     "171.ambient.1654.1551",
+     "171.ambient.1657.1549",
+     "171.ambient.2154.1547"
+    ],
+    "centroid": [
+     -221.9578,
+     -18.1888,
+     20.6683
+    ],
+    "radiusM": 4.15,
+    "bossHint": false,
+    "bossHintLabel": "INFERRED",
+    "linkRule": "single linkage <= 12.0 m (implementation_choice)"
+   },
+   {
+    "packId": "171:legacy:pack003",
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "members": [
+     4236346,
+     4321741,
+     4321740,
+     4333803
+    ],
+    "memberGroupKeys": [
+     "171.ambient.1652.1554",
+     "171.ambient.1654.1551",
+     "171.ambient.1656.1553",
+     "171.ambient.2154.1547"
+    ],
+    "centroid": [
+     -134.2589,
+     -24.9871,
+     13.5557
+    ],
+    "radiusM": 6.88,
+    "bossHint": false,
+    "bossHintLabel": "INFERRED",
+    "linkRule": "single linkage <= 12.0 m (implementation_choice)"
+   },
+   {
+    "packId": "171:legacy:pack004",
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "members": [
+     4236599,
+     4236601,
+     4333807,
+     4333808
+    ],
+    "memberGroupKeys": [
+     "171.ambient.1652.1554",
+     "171.ambient.2154.1547"
+    ],
+    "centroid": [
+     24.6949,
+     -22.3331,
+     -110.8442
+    ],
+    "radiusM": 4.26,
+    "bossHint": false,
+    "bossHintLabel": "INFERRED",
+    "linkRule": "single linkage <= 12.0 m (implementation_choice)"
+   },
+   {
+    "packId": "171:legacy:pack005",
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "members": [
+     4333772,
+     4333773,
+     4333771,
+     4333941
+    ],
+    "memberGroupKeys": [
+     "171.ambient.1656.1553",
+     "171.ambient.1657.1549",
+     "171.ambient.2152.1550"
+    ],
+    "centroid": [
+     121.4818,
+     -11.6744,
+     125.6123
+    ],
+    "radiusM": 9.06,
+    "bossHint": false,
+    "bossHintLabel": "INFERRED",
+    "linkRule": "single linkage <= 12.0 m (implementation_choice)"
+   },
+   {
+    "packId": "171:legacy:pack006",
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "members": [
+     4236596,
+     4333805,
+     4333806
+    ],
+    "memberGroupKeys": [
+     "171.ambient.1652.1554",
+     "171.ambient.1654.1551",
+     "171.ambient.2154.1547"
+    ],
+    "centroid": [
+     -14.2202,
+     -20.9499,
+     -145.7286
+    ],
+    "radiusM": 3.43,
+    "bossHint": false,
+    "bossHintLabel": "INFERRED",
+    "linkRule": "single linkage <= 12.0 m (implementation_choice)"
+   },
+   {
+    "packId": "171:legacy:pack007",
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "members": [
+     4236597,
+     4002652,
+     4002653
+    ],
+    "memberGroupKeys": [
+     "171.ambient.1654.1551",
+     "171.ambient.2152.1550",
+     "171.ambient.2154.1547"
+    ],
+    "centroid": [
+     -19.7347,
+     -16.4794,
+     -178.4692
+    ],
+    "radiusM": 3.23,
+    "bossHint": false,
+    "bossHintLabel": "INFERRED",
+    "linkRule": "single linkage <= 12.0 m (implementation_choice)"
+   },
+   {
+    "packId": "171:legacy:pack008",
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "members": [
+     4321780,
+     4333774,
+     4000438
+    ],
+    "memberGroupKeys": [
+     "171.ambient.1653.1556",
+     "171.ambient.1655.1552",
+     "171.ambient.1657.1549"
+    ],
+    "centroid": [
+     -212.2072,
+     -15.5388,
+     -0.5239
+    ],
+    "radiusM": 3.96,
+    "bossHint": false,
+    "bossHintLabel": "INFERRED",
+    "linkRule": "single linkage <= 12.0 m (implementation_choice)"
+   },
+   {
+    "packId": "171:legacy:pack009",
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "members": [
+     4002658,
+     4002661,
+     4238885
+    ],
+    "memberGroupKeys": [
+     "171.ambient.1449.1555"
+    ],
+    "centroid": [
+     49.1391,
+     -31.5505,
+     -123.2777
+    ],
+    "radiusM": 2.16,
+    "bossHint": false,
+    "bossHintLabel": "INFERRED",
+    "linkRule": "single linkage <= 12.0 m (implementation_choice)"
+   },
+   {
+    "packId": "171:legacy:pack010",
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "members": [
+     4000637,
+     4000420,
+     4000422
+    ],
+    "memberGroupKeys": [
+     "171.ambient.1656.1553",
+     "171.ambient.1657.1549"
+    ],
+    "centroid": [
+     39.9971,
+     7.8824,
+     206.5727
+    ],
+    "radiusM": 4.64,
+    "bossHint": false,
+    "bossHintLabel": "INFERRED",
+    "linkRule": "single linkage <= 12.0 m (implementation_choice)"
+   },
+   {
+    "packId": "171:legacy:pack011",
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "members": [
+     4000446,
+     4000475
+    ],
+    "memberGroupKeys": [
+     "171.ambient.1655.1552",
+     "171.ambient.1657.1549"
+    ],
+    "centroid": [
+     84.3325,
+     0.3711,
+     172.3501
+    ],
+    "radiusM": 4.2,
+    "bossHint": false,
+    "bossHintLabel": "INFERRED",
+    "linkRule": "single linkage <= 12.0 m (implementation_choice)"
+   },
+   {
+    "packId": "171:legacy:pack012",
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "members": [
+     4333942,
+     4333943
+    ],
+    "memberGroupKeys": [
+     "171.ambient.1655.1552",
+     "171.ambient.2152.1550"
+    ],
+    "centroid": [
+     -176.6031,
+     -15.208,
+     2.3331
+    ],
+    "radiusM": 5.51,
+    "bossHint": false,
+    "bossHintLabel": "INFERRED",
+    "linkRule": "single linkage <= 12.0 m (implementation_choice)"
+   },
+   {
+    "packId": "171:legacy:pack013",
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "members": [
+     4002659,
+     4238883
+    ],
+    "memberGroupKeys": [
+     "171.ambient.1449.1555"
+    ],
+    "centroid": [
+     2.7104,
+     -17.2884,
+     -143.8468
+    ],
+    "radiusM": 1.22,
+    "bossHint": false,
+    "bossHintLabel": "INFERRED",
+    "linkRule": "single linkage <= 12.0 m (implementation_choice)"
+   },
+   {
+    "packId": "171:legacy:pack014",
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "members": [
+     4002660,
+     4002663
+    ],
+    "memberGroupKeys": [
+     "171.ambient.1449.1555"
+    ],
+    "centroid": [
+     13.7178,
+     -19.6995,
+     -173.663
+    ],
+    "radiusM": 2.41,
+    "bossHint": false,
+    "bossHintLabel": "INFERRED",
+    "linkRule": "single linkage <= 12.0 m (implementation_choice)"
+   },
+   {
+    "packId": "171:legacy:pack015",
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "members": [
+     4002265,
+     4000493
+    ],
+    "memberGroupKeys": [
+     "171.ambient.1653.1556",
+     "171.ambient.2152.1550"
+    ],
+    "centroid": [
+     -206.6225,
+     -17.9141,
+     -45.7923
+    ],
+    "radiusM": 2.87,
+    "bossHint": false,
+    "bossHintLabel": "INFERRED",
+    "linkRule": "single linkage <= 12.0 m (implementation_choice)"
+   },
+   {
+    "packId": "171:legacy:pack016",
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "members": [
+     4000635,
+     4000636
+    ],
+    "memberGroupKeys": [
+     "171.ambient.1656.1553"
+    ],
+    "centroid": [
+     144.6279,
+     -9.261,
+     131.2835
+    ],
+    "radiusM": 1.01,
+    "bossHint": false,
+    "bossHintLabel": "INFERRED",
+    "linkRule": "single linkage <= 12.0 m (implementation_choice)"
+   },
+   {
+    "packId": "171:legacy:pack017",
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "members": [
+     4000416,
+     4000417
+    ],
+    "memberGroupKeys": [
+     "171.ambient.1657.1549"
+    ],
+    "centroid": [
+     2.7696,
+     5.23,
+     242.2208
+    ],
+    "radiusM": 1.91,
+    "bossHint": false,
+    "bossHintLabel": "INFERRED",
+    "linkRule": "single linkage <= 12.0 m (implementation_choice)"
+   },
+   {
+    "packId": "171:legacy:pack018",
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "members": [
+     4236330
+    ],
+    "memberGroupKeys": [
+     "171.ambient.2154.1547"
+    ],
+    "centroid": [
+     -262.916,
+     -24.7432,
+     -36.6698
+    ],
+    "radiusM": 0.0,
+    "bossHint": false,
+    "bossHintLabel": "INFERRED",
+    "linkRule": "single linkage <= 12.0 m (implementation_choice)"
+   },
+   {
+    "packId": "171:legacy:pack019",
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "members": [
+     4236334
+    ],
+    "memberGroupKeys": [
+     "171.ambient.2154.1547"
+    ],
+    "centroid": [
+     -262.0,
+     -25.6726,
+     -17.9891
+    ],
+    "radiusM": 0.0,
+    "bossHint": false,
+    "bossHintLabel": "INFERRED",
+    "linkRule": "single linkage <= 12.0 m (implementation_choice)"
+   },
+   {
+    "packId": "171:legacy:pack020",
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "members": [
+     4236337
+    ],
+    "memberGroupKeys": [
+     "171.ambient.2154.1547"
+    ],
+    "centroid": [
+     -240.9165,
+     -22.8975,
+     -32.5997
+    ],
+    "radiusM": 0.0,
+    "bossHint": false,
+    "bossHintLabel": "INFERRED",
+    "linkRule": "single linkage <= 12.0 m (implementation_choice)"
+   },
+   {
+    "packId": "171:legacy:pack021",
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "members": [
+     4236592
+    ],
+    "memberGroupKeys": [
+     "171.ambient.2154.1547"
+    ],
+    "centroid": [
+     -48.1311,
+     -18.9277,
+     -177.9638
+    ],
+    "radiusM": 0.0,
+    "bossHint": false,
+    "bossHintLabel": "INFERRED",
+    "linkRule": "single linkage <= 12.0 m (implementation_choice)"
+   },
+   {
+    "packId": "171:legacy:pack022",
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "members": [
+     4236602
+    ],
+    "memberGroupKeys": [
+     "171.ambient.2154.1548"
+    ],
+    "centroid": [
+     64.8406,
+     -38.261,
+     -171.6599
+    ],
+    "radiusM": 0.0,
+    "bossHint": false,
+    "bossHintLabel": "INFERRED",
+    "linkRule": "single linkage <= 12.0 m (implementation_choice)"
+   },
+   {
+    "packId": "171:legacy:pack023",
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "members": [
+     4236603
+    ],
+    "memberGroupKeys": [
+     "171.ambient.2154.1548"
+    ],
+    "centroid": [
+     71.8852,
+     -36.9347,
+     -204.1552
+    ],
+    "radiusM": 0.0,
+    "bossHint": false,
+    "bossHintLabel": "INFERRED",
+    "linkRule": "single linkage <= 12.0 m (implementation_choice)"
+   },
+   {
+    "packId": "171:legacy:pack024",
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "members": [
+     4236604
+    ],
+    "memberGroupKeys": [
+     "171.ambient.2154.1548"
+    ],
+    "centroid": [
+     104.2648,
+     -37.5883,
+     -159.8821
+    ],
+    "radiusM": 0.0,
+    "bossHint": false,
+    "bossHintLabel": "INFERRED",
+    "linkRule": "single linkage <= 12.0 m (implementation_choice)"
+   },
+   {
+    "packId": "171:legacy:pack025",
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "members": [
+     4000401
+    ],
+    "memberGroupKeys": [
+     "171.ambient.1397.1540"
+    ],
+    "centroid": [
+     -34.1755,
+     -8.0537,
+     266.2617
+    ],
+    "radiusM": 0.0,
+    "bossHint": false,
+    "bossHintLabel": "INFERRED",
+    "linkRule": "single linkage <= 12.0 m (implementation_choice)"
+   },
+   {
+    "packId": "171:legacy:pack026",
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "members": [
+     4000470
+    ],
+    "memberGroupKeys": [
+     "171.ambient.1655.1552"
+    ],
+    "centroid": [
+     73.5089,
+     0.5645,
+     129.9
+    ],
+    "radiusM": 0.0,
+    "bossHint": false,
+    "bossHintLabel": "INFERRED",
+    "linkRule": "single linkage <= 12.0 m (implementation_choice)"
+   },
+   {
+    "packId": "171:legacy:pack027",
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "members": [
+     4000472
+    ],
+    "memberGroupKeys": [
+     "171.ambient.1655.1552"
+    ],
+    "centroid": [
+     88.4681,
+     0.058,
+     132.6227
+    ],
+    "radiusM": 0.0,
+    "bossHint": false,
+    "bossHintLabel": "INFERRED",
+    "linkRule": "single linkage <= 12.0 m (implementation_choice)"
+   },
+   {
+    "packId": "171:legacy:pack028",
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "members": [
+     4321686
+    ],
+    "memberGroupKeys": [
+     "171.ambient.1655.1552"
+    ],
+    "centroid": [
+     137.7379,
+     -7.7919,
+     142.8538
+    ],
+    "radiusM": 0.0,
+    "bossHint": false,
+    "bossHintLabel": "INFERRED",
+    "linkRule": "single linkage <= 12.0 m (implementation_choice)"
+   },
+   {
+    "packId": "171:legacy:pack029",
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "members": [
+     4001140
+    ],
+    "memberGroupKeys": [
+     "171.ambient.2152.1550"
+    ],
+    "centroid": [
+     -218.2803,
+     -49.5156,
+     14.4197
+    ],
+    "radiusM": 0.0,
+    "bossHint": false,
+    "bossHintLabel": "INFERRED",
+    "linkRule": "single linkage <= 12.0 m (implementation_choice)"
+   },
+   {
+    "packId": "171:legacy:pack030",
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "members": [
+     4321601
+    ],
+    "memberGroupKeys": [
+     "171.ambient.2152.1550"
+    ],
+    "centroid": [
+     -9.933,
+     9.868,
+     169.4081
+    ],
+    "radiusM": 0.0,
+    "bossHint": false,
+    "bossHintLabel": "INFERRED",
+    "linkRule": "single linkage <= 12.0 m (implementation_choice)"
+   },
+   {
+    "packId": "171:legacy:pack031",
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "members": [
+     4321690
+    ],
+    "memberGroupKeys": [
+     "171.ambient.2152.1550"
+    ],
+    "centroid": [
+     67.4906,
+     7.7668,
+     239.2156
+    ],
+    "radiusM": 0.0,
+    "bossHint": false,
+    "bossHintLabel": "INFERRED",
+    "linkRule": "single linkage <= 12.0 m (implementation_choice)"
+   },
+   {
+    "packId": "171:legacy:pack032",
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "members": [
+     4333770
+    ],
+    "memberGroupKeys": [
+     "171.ambient.2152.1550"
+    ],
+    "centroid": [
+     107.6264,
+     -1.8544,
+     177.2335
+    ],
+    "radiusM": 0.0,
+    "bossHint": false,
+    "bossHintLabel": "INFERRED",
+    "linkRule": "single linkage <= 12.0 m (implementation_choice)"
+   }
+  ],
+  "packRule": "single linkage 12.0 m per source family (legacy / observed), implementation_choice; bossHint INFERRED",
+  "clientPlanner": null,
+  "levelHpNote": "level only where the Sapphire row has one (legacy_layout_candidate); HP null everywhere; Aku clusters carry no level",
+  "notVerifiedInClient": true
+ }
+}

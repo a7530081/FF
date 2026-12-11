@@ -1,0 +1,1291 @@
+{
+ "schemaVersion": 1,
+ "sourceClientVersion": "2026.11.05.0000.0000",
+ "job": {
+  "id": 33,
+  "abbr": "AST",
+  "name": "占星術師",
+  "nameEnglish": "Astrologian",
+  "role": "healer",
+  "parentId": null,
+  "parentAbbr": null,
+  "isBaseClass": false,
+  "startingLevel": 30,
+  "unlockQuestId": 67548,
+  "soulCrystalItemId": 8840,
+  "limitBreakActionIds": [
+   206,
+   207,
+   4248
+  ],
+  "replaceActionRow": 13,
+  "isLimitedJob": false
+ },
+ "provenanceLegend": {
+  "sheet": "read from a local TC sheet column (see evidence columnChecks)",
+  "parsed": "parsed from SeString-evaluated description text at the bracket's job/level",
+  "inferred": "derived by a documented rule; check rule/confidence",
+  "not-derivable-from-local-sheets": "local data does not carry this value; take it from the official guide"
+ },
+ "generatedBy": "tools/job_audit/build_skill_defs.py",
+ "draftPoolWarning": "Complete source inventory. Never use this list directly as a draft pool.",
+ "traits": [
+  {
+   "id": 122,
+   "name": "技能效果提高",
+   "sheet": {
+    "level": 20,
+    "classJobId": 33,
+    "classJobCategory": 99,
+    "quest": null,
+    "icon": {
+     "id": 6102,
+     "path": "ui/icon/006000/006102.tex"
+    },
+    "value": 10
+   },
+   "description": "除自動攻擊外的技能造成的傷害提高至基本值的1.1倍，恢復技能的恢復量也提高至基本值的1.1倍",
+   "parsed": {
+    "mentionsActions": [],
+    "modifications": [],
+    "items": [],
+    "unparsedFragments": [
+     {
+      "line": "除自動攻擊外的技能造成的傷害提高至基本值的1.1倍，恢復技能的恢復量也提高至基本值的1.1倍",
+      "residue": "除自動攻擊外的技能造成的傷害提高至基本值的1.1倍，恢復技能的恢復量也提高至基本值的1.1倍",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 124,
+   "name": "吉星效果提高",
+   "sheet": {
+    "level": 36,
+    "classJobId": 33,
+    "classJobCategory": 99,
+    "quest": null,
+    "icon": {
+     "id": 6105,
+     "path": "ui/icon/006000/006105.tex"
+    },
+    "value": 15
+   },
+   "description": "下次詠唱的福星必定暴擊\n持續時間：15秒\n發動條件：吉星（發動機率15%）",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "吉星",
+      "actionIds": [
+       3594
+      ]
+     },
+     {
+      "name": "福星",
+      "actionIds": [
+       3610
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "duration",
+      "confidence": "medium",
+      "sourceSpan": "持續時間：15秒",
+      "seconds": 15,
+      "label": "持續時間"
+     },
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：吉星（發動機率15%）",
+      "text": "吉星（發動機率15%）",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "吉星（發動機率15%）"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "下次詠唱的福星必定暴擊",
+      "residue": "下次詠唱的福星必定暴擊",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 125,
+   "name": "技能效果提高II",
+   "sheet": {
+    "level": 40,
+    "classJobId": 33,
+    "classJobCategory": 99,
+    "quest": null,
+    "icon": {
+     "id": 6103,
+     "path": "ui/icon/006000/006103.tex"
+    },
+    "value": 30
+   },
+   "description": "除自動攻擊外的技能造成的傷害提高至基本值的1.3倍，恢復技能的恢復量也提高至基本值的1.3倍",
+   "parsed": {
+    "mentionsActions": [],
+    "modifications": [],
+    "items": [],
+    "unparsedFragments": [
+     {
+      "line": "除自動攻擊外的技能造成的傷害提高至基本值的1.3倍，恢復技能的恢復量也提高至基本值的1.3倍",
+      "residue": "除自動攻擊外的技能造成的傷害提高至基本值的1.3倍，恢復技能的恢復量也提高至基本值的1.3倍",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 186,
+   "name": "燒灼精通",
+   "sheet": {
+    "level": 46,
+    "classJobId": 33,
+    "classJobCategory": 99,
+    "quest": null,
+    "icon": {
+     "id": 6109,
+     "path": "ui/icon/006000/006109.tex"
+    },
+    "value": 0
+   },
+   "description": "燒灼變為熾灼",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "燒灼",
+      "actionIds": [
+       3599
+      ]
+     },
+     {
+      "name": "熾灼",
+      "actionIds": [
+       3608
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "燒灼",
+      "toName": "熾灼",
+      "fromIds": [
+       3599
+      ],
+      "toIds": [
+       3608
+      ],
+      "sourceSpan": "燒灼變為熾灼",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "燒灼變為熾灼",
+      "fromName": "燒灼",
+      "toName": "熾灼"
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": [
+    {
+     "base": {
+      "id": 3599,
+      "name": "燒灼"
+     },
+     "replacement": {
+      "id": 3608,
+      "name": "熾灼"
+     },
+     "source": "ReplaceAction[13].5",
+     "provenance": "sheet"
+    }
+   ]
+  },
+  {
+   "id": 187,
+   "name": "凶星精通",
+   "sheet": {
+    "level": 54,
+    "classJobId": 33,
+    "classJobCategory": 99,
+    "quest": {
+     "id": 67558,
+     "name": "交織的命運",
+     "status": "ok"
+    },
+    "icon": {
+     "id": 6110,
+     "path": "ui/icon/006000/006110.tex"
+    },
+    "value": 0
+   },
+   "description": "凶星變為災星",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "凶星",
+      "actionIds": [
+       3596
+      ]
+     },
+     {
+      "name": "災星",
+      "actionIds": [
+       3598
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "凶星",
+      "toName": "災星",
+      "fromIds": [
+       3596
+      ],
+      "toIds": [
+       3598
+      ],
+      "sourceSpan": "凶星變為災星",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "凶星變為災星",
+      "fromName": "凶星",
+      "toName": "災星"
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 188,
+   "name": "凶星精通II",
+   "sheet": {
+    "level": 64,
+    "classJobId": 33,
+    "classJobCategory": 99,
+    "quest": null,
+    "icon": {
+     "id": 6111,
+     "path": "ui/icon/006000/006111.tex"
+    },
+    "value": 0
+   },
+   "description": "災星變為禍星",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "災星",
+      "actionIds": [
+       3598
+      ]
+     },
+     {
+      "name": "禍星",
+      "actionIds": [
+       7442
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "災星",
+      "toName": "禍星",
+      "fromIds": [
+       3598
+      ],
+      "toIds": [
+       7442
+      ],
+      "sourceSpan": "災星變為禍星",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "災星變為禍星",
+      "fromName": "災星",
+      "toName": "禍星"
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 189,
+   "name": "光速效果提高",
+   "sheet": {
+    "level": 68,
+    "classJobId": 33,
+    "classJobCategory": 99,
+    "quest": null,
+    "icon": {
+     "id": 6101,
+     "path": "ui/icon/006000/006101.tex"
+    },
+    "value": -300
+   },
+   "description": "光速的冷卻時間縮短到60秒",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "光速",
+      "actionIds": [
+       3606
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [],
+    "unparsedFragments": [
+     {
+      "line": "光速的冷卻時間縮短到60秒",
+      "residue": "光速的冷卻時間縮短到60秒",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 314,
+   "name": "燒灼精通II",
+   "sheet": {
+    "level": 72,
+    "classJobId": 33,
+    "classJobCategory": 99,
+    "quest": null,
+    "icon": {
+     "id": 6112,
+     "path": "ui/icon/006000/006112.tex"
+    },
+    "value": 0
+   },
+   "description": "熾灼變為焚灼",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "熾灼",
+      "actionIds": [
+       3608
+      ]
+     },
+     {
+      "name": "焚灼",
+      "actionIds": [
+       16554
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "熾灼",
+      "toName": "焚灼",
+      "fromIds": [
+       3608
+      ],
+      "toIds": [
+       16554
+      ],
+      "sourceSpan": "熾灼變為焚灼",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "熾灼變為焚灼",
+      "fromName": "熾灼",
+      "toName": "焚灼"
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": [
+    {
+     "base": {
+      "id": 3599,
+      "name": "燒灼"
+     },
+     "replacement": {
+      "id": 16554,
+      "name": "焚灼"
+     },
+     "source": "ReplaceAction[13].5",
+     "provenance": "sheet"
+    }
+   ]
+  },
+  {
+   "id": 315,
+   "name": "凶星精通III",
+   "sheet": {
+    "level": 72,
+    "classJobId": 33,
+    "classJobCategory": 99,
+    "quest": null,
+    "icon": {
+     "id": 6113,
+     "path": "ui/icon/006000/006113.tex"
+    },
+    "value": 0
+   },
+   "description": "禍星變為煞星",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "禍星",
+      "actionIds": [
+       7442
+      ]
+     },
+     {
+      "name": "煞星",
+      "actionIds": [
+       16555
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "禍星",
+      "toName": "煞星",
+      "fromIds": [
+       7442
+      ],
+      "toIds": [
+       16555
+      ],
+      "sourceSpan": "禍星變為煞星",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "禍星變為煞星",
+      "fromName": "禍星",
+      "toName": "煞星"
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 316,
+   "name": "先天稟賦效果提高",
+   "sheet": {
+    "level": 78,
+    "classJobId": 33,
+    "classJobCategory": 99,
+    "quest": null,
+    "icon": {
+     "id": 6114,
+     "path": "ui/icon/006000/006114.tex"
+    },
+    "value": 2
+   },
+   "description": "先天稟賦變為累積技能\n累積次數：2",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "先天稟賦",
+      "actionIds": [
+       3614
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "先天稟賦",
+      "toName": "累積技能",
+      "fromIds": [
+       3614
+      ],
+      "toIds": [],
+      "sourceSpan": "先天稟賦變為累積技能",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "先天稟賦變為累積技能",
+      "fromName": "先天稟賦",
+      "toName": "累積技能"
+     },
+     {
+      "kind": "charges",
+      "confidence": "high",
+      "sourceSpan": "累積次數：2",
+      "value": 2
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 497,
+   "name": "凶星精通IV",
+   "sheet": {
+    "level": 82,
+    "classJobId": 33,
+    "classJobCategory": 99,
+    "quest": null,
+    "icon": {
+     "id": 6117,
+     "path": "ui/icon/006000/006117.tex"
+    },
+    "value": 0
+   },
+   "description": "煞星變為落陷凶星",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "落陷凶星",
+      "actionIds": [
+       25871
+      ]
+     },
+     {
+      "name": "煞星",
+      "actionIds": [
+       16555
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "煞星",
+      "toName": "落陷凶星",
+      "fromIds": [
+       16555
+      ],
+      "toIds": [
+       25871
+      ],
+      "sourceSpan": "煞星變為落陷凶星",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "煞星變為落陷凶星",
+      "fromName": "煞星",
+      "toName": "落陷凶星"
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 498,
+   "name": "重力精通",
+   "sheet": {
+    "level": 82,
+    "classJobId": 33,
+    "classJobCategory": 99,
+    "quest": null,
+    "icon": {
+     "id": 6118,
+     "path": "ui/icon/006000/006118.tex"
+    },
+    "value": 0
+   },
+   "description": "重力變為中重力",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "中重力",
+      "actionIds": [
+       25872
+      ]
+     },
+     {
+      "name": "重力",
+      "actionIds": [
+       3615
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "重力",
+      "toName": "中重力",
+      "fromIds": [
+       3615
+      ],
+      "toIds": [
+       25872
+      ],
+      "sourceSpan": "重力變為中重力",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "重力變為中重力",
+      "fromName": "重力",
+      "toName": "中重力"
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": [
+    {
+     "base": {
+      "id": 3615,
+      "name": "重力"
+     },
+     "replacement": {
+      "id": 25872,
+      "name": "中重力"
+     },
+     "source": "ReplaceAction[13].7",
+     "provenance": "sheet"
+    }
+   ]
+  },
+  {
+   "id": 499,
+   "name": "治療技能效果提高",
+   "sheet": {
+    "level": 85,
+    "classJobId": 33,
+    "classJobCategory": 99,
+    "quest": null,
+    "icon": {
+     "id": 6826,
+     "path": "ui/icon/006000/006826.tex"
+    },
+    "value": 0
+   },
+   "description": "部分技能的恢復力提高\n\n吉星的恢復力：500\n陽星的恢復力：400\n福星的恢復力：800\n吉星相位的恢復力：250\n吉星相位的持續恢復力：250\n陽星相位的恢復力：250\n陽星相位的持續恢復力：150",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "吉星相位",
+      "actionIds": [
+       3595
+      ]
+     },
+     {
+      "name": "陽星相位",
+      "actionIds": [
+       3601
+      ]
+     },
+     {
+      "name": "吉星",
+      "actionIds": [
+       3594
+      ]
+     },
+     {
+      "name": "陽星",
+      "actionIds": [
+       3600
+      ]
+     },
+     {
+      "name": "福星",
+      "actionIds": [
+       3610
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "conditionalHealPotency",
+      "confidence": "medium",
+      "sourceSpan": "吉星的恢復力：500",
+      "value": 500,
+      "condition": "吉星的",
+      "label": "吉星的恢復力"
+     },
+     {
+      "kind": "conditionalHealPotency",
+      "confidence": "medium",
+      "sourceSpan": "陽星的恢復力：400",
+      "value": 400,
+      "condition": "陽星的",
+      "label": "陽星的恢復力"
+     },
+     {
+      "kind": "conditionalHealPotency",
+      "confidence": "medium",
+      "sourceSpan": "福星的恢復力：800",
+      "value": 800,
+      "condition": "福星的",
+      "label": "福星的恢復力"
+     },
+     {
+      "kind": "conditionalHealPotency",
+      "confidence": "medium",
+      "sourceSpan": "吉星相位的恢復力：250",
+      "value": 250,
+      "condition": "吉星相位的",
+      "label": "吉星相位的恢復力"
+     },
+     {
+      "kind": "conditionalHealPotency",
+      "confidence": "medium",
+      "sourceSpan": "吉星相位的持續恢復力：250",
+      "value": 250,
+      "condition": "吉星相位的持續",
+      "label": "吉星相位的持續恢復力"
+     },
+     {
+      "kind": "conditionalHealPotency",
+      "confidence": "medium",
+      "sourceSpan": "陽星相位的恢復力：250",
+      "value": 250,
+      "condition": "陽星相位的",
+      "label": "陽星相位的恢復力"
+     },
+     {
+      "kind": "conditionalHealPotency",
+      "confidence": "medium",
+      "sourceSpan": "陽星相位的持續恢復力：150",
+      "value": 150,
+      "condition": "陽星相位的持續",
+      "label": "陽星相位的持續恢復力"
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "部分技能的恢復力提高",
+      "residue": "部分技能的恢復力提高",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 500,
+   "name": "天星交錯效果提高",
+   "sheet": {
+    "level": 88,
+    "classJobId": 33,
+    "classJobCategory": 99,
+    "quest": null,
+    "icon": {
+     "id": 6119,
+     "path": "ui/icon/006000/006119.tex"
+    },
+    "value": 2
+   },
+   "description": "天星交錯變為累積技能\n累積次數：2",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "天星交錯",
+      "actionIds": [
+       16556
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "天星交錯",
+      "toName": "累積技能",
+      "fromIds": [
+       16556
+      ],
+      "toIds": [],
+      "sourceSpan": "天星交錯變為累積技能",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "天星交錯變為累積技能",
+      "fromName": "天星交錯",
+      "toName": "累積技能"
+     },
+     {
+      "kind": "charges",
+      "confidence": "high",
+      "sourceSpan": "累積次數：2",
+      "value": 2
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 631,
+   "name": "小奧秘卡精通",
+   "sheet": {
+    "level": 70,
+    "classJobId": 33,
+    "classJobCategory": 99,
+    "quest": null,
+    "icon": {
+     "id": 6120,
+     "path": "ui/icon/006000/006120.tex"
+    },
+    "value": 0
+   },
+   "description": "發動星極抽卡時抽取王冠之領主奧秘卡，發動靈極抽卡時抽取王冠之貴婦奧秘卡",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "王冠之領主",
+      "actionIds": [
+       7444
+      ]
+     },
+     {
+      "name": "王冠之貴婦",
+      "actionIds": [
+       7445
+      ]
+     },
+     {
+      "name": "星極抽卡",
+      "actionIds": [
+       37017
+      ]
+     },
+     {
+      "name": "靈極抽卡",
+      "actionIds": [
+       37018
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [],
+    "unparsedFragments": [
+     {
+      "line": "發動星極抽卡時抽取王冠之領主奧秘卡，發動靈極抽卡時抽取王冠之貴婦奧秘卡",
+      "residue": "發動星極抽卡時抽取王冠之領主奧秘卡，發動靈極抽卡時抽取王冠之貴婦奧秘卡",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 632,
+   "name": "占卜效果提高",
+   "sheet": {
+    "level": 92,
+    "classJobId": 33,
+    "classJobCategory": 99,
+    "quest": null,
+    "icon": {
+     "id": 6121,
+     "path": "ui/icon/006000/006121.tex"
+    },
+    "value": 0
+   },
+   "description": "對自身附加神諭預備狀態\n持續時間：30秒\n發動條件：占卜發動時",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "占卜",
+      "actionIds": [
+       16552
+      ]
+     },
+     {
+      "name": "神諭",
+      "actionIds": [
+       37029
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "grantsEffect",
+      "confidence": "high",
+      "sourceSpan": "對自身附加神諭預備狀態",
+      "name": "神諭預備",
+      "target": "自身",
+      "knownStatusName": true
+     },
+     {
+      "kind": "duration",
+      "confidence": "high",
+      "sourceSpan": "持續時間：30秒",
+      "seconds": 30,
+      "subject": "神諭預備",
+      "label": "持續時間"
+     },
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：占卜發動時",
+      "text": "占卜發動時",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "占卜發動時"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 633,
+   "name": "陽星相位精通",
+   "sheet": {
+    "level": 96,
+    "classJobId": 33,
+    "classJobCategory": 99,
+    "quest": null,
+    "icon": {
+     "id": 6122,
+     "path": "ui/icon/006000/006122.tex"
+    },
+    "value": 0
+   },
+   "description": "陽星相位變為陽星合相",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "陽星相位",
+      "actionIds": [
+       3601
+      ]
+     },
+     {
+      "name": "陽星合相",
+      "actionIds": [
+       37030
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "陽星相位",
+      "toName": "陽星合相",
+      "fromIds": [
+       3601
+      ],
+      "toIds": [
+       37030
+      ],
+      "sourceSpan": "陽星相位變為陽星合相",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "陽星相位變為陽星合相",
+      "fromName": "陽星相位",
+      "toName": "陽星合相"
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": [
+    {
+     "base": {
+      "id": 3601,
+      "name": "陽星相位"
+     },
+     "replacement": {
+      "id": 37030,
+      "name": "陽星合相"
+     },
+     "source": "ReplaceAction[13].12",
+     "provenance": "sheet"
+    }
+   ]
+  },
+  {
+   "id": 634,
+   "name": "先天稟賦效果提高II",
+   "sheet": {
+    "level": 98,
+    "classJobId": 33,
+    "classJobCategory": 99,
+    "quest": null,
+    "icon": {
+     "id": 6124,
+     "path": "ui/icon/006000/006124.tex"
+    },
+    "value": 3
+   },
+   "description": "先天稟賦的累積次數增加到3次",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "先天稟賦",
+      "actionIds": [
+       3614
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [],
+    "unparsedFragments": [
+     {
+      "line": "先天稟賦的累積次數增加到3次",
+      "residue": "先天稟賦的累積次數增加到3次",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 635,
+   "name": "中間學派效果提高",
+   "sheet": {
+    "level": 100,
+    "classJobId": 33,
+    "classJobCategory": 99,
+    "quest": null,
+    "icon": {
+     "id": 6123,
+     "path": "ui/icon/006000/006123.tex"
+    },
+    "value": 0
+   },
+   "description": "對自身附加太陽星座預備狀態\n持續時間：30秒\n發動條件：中間學派發動時",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "中間學派",
+      "actionIds": [
+       16559
+      ]
+     },
+     {
+      "name": "太陽星座",
+      "actionIds": [
+       37031
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "grantsEffect",
+      "confidence": "high",
+      "sourceSpan": "對自身附加太陽星座預備狀態",
+      "name": "太陽星座預備",
+      "target": "自身",
+      "knownStatusName": true
+     },
+     {
+      "kind": "duration",
+      "confidence": "high",
+      "sourceSpan": "持續時間：30秒",
+      "seconds": 30,
+      "subject": "太陽星座預備",
+      "label": "持續時間"
+     },
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：中間學派發動時",
+      "text": "中間學派發動時",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "中間學派發動時"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 644,
+   "name": "即刻詠唱效果提高",
+   "sheet": {
+    "level": 94,
+    "classJobId": 0,
+    "classJobCategory": 199,
+    "quest": null,
+    "icon": {
+     "id": 6828,
+     "path": "ui/icon/006000/006828.tex"
+    },
+    "value": -200
+   },
+   "description": "即刻詠唱的冷卻時間縮短到40秒",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "即刻詠唱",
+      "actionIds": [
+       7561
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [],
+    "unparsedFragments": [
+     {
+      "line": "即刻詠唱的冷卻時間縮短到40秒",
+      "residue": "即刻詠唱的冷卻時間縮短到40秒",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 673,
+   "name": "技能威力提高",
+   "sheet": {
+    "level": 94,
+    "classJobId": 33,
+    "classJobCategory": 99,
+    "quest": null,
+    "icon": {
+     "id": 6831,
+     "path": "ui/icon/006000/006831.tex"
+    },
+    "value": 0
+   },
+   "description": "部分技能的威力提高\n\n焚灼持續傷害的威力：70\n落陷凶星的威力：270\n中重力的威力：140\n大宇宙的威力：270",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "落陷凶星",
+      "actionIds": [
+       25871
+      ]
+     },
+     {
+      "name": "中重力",
+      "actionIds": [
+       25872
+      ]
+     },
+     {
+      "name": "大宇宙",
+      "actionIds": [
+       25874
+      ]
+     },
+     {
+      "name": "焚灼",
+      "actionIds": [
+       16554
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "dotPotency",
+      "confidence": "high",
+      "sourceSpan": "焚灼持續傷害的威力：70",
+      "value": 70,
+      "label": "焚灼持續傷害的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "落陷凶星的威力：270",
+      "value": 270,
+      "condition": "落陷凶星的",
+      "label": "落陷凶星的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "中重力的威力：140",
+      "value": 140,
+      "condition": "中重力的",
+      "label": "中重力的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "大宇宙的威力：270",
+      "value": 270,
+      "condition": "大宇宙的",
+      "label": "大宇宙的威力"
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "部分技能的威力提高",
+      "residue": "部分技能的威力提高",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  }
+ ]
+}

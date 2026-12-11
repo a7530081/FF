@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "reimagined/job-overrides/v1",
+  "title": "Curated per-job override layer merged over data/jobs/generated/<abbr>/*.json",
+  "description": "Generated TC data is the base. This file records every curated decision: what happens to each generated action, which actions may appear in Roguelike draft offers, which values are adapted and why, values the local sheets cannot provide, and which reference-rotation strategy applies per level bracket. Validated by tools/job_audit/_skilldefs_overrides.py.",
+  "type": "object",
+  "required": ["schemaVersion", "job", "generatedFrom", "curationStatus", "dispositions", "draftPool", "adaptedValues", "externalValues", "strategyBrackets"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "job": {"type": "string", "description": "ClassJob abbreviation of the generated folder (e.g. WAR). The base class actions listed in that folder are included."},
+    "generatedFrom": {
+      "type": "object",
+      "required": ["file", "sourceClientVersion"],
+      "properties": {
+        "file": {"type": "string"},
+        "sourceClientVersion": {"type": "string"}
+      }
+    },
+    "curationStatus": {"enum": ["example-proposal", "draft", "reviewed"], "description": "Only 'reviewed' files may be loaded by the engine."},
+    "notes": {"type": "string"},
+    "dispositions": {
+      "type": "array",
+      "description": "Exactly one entry per generated action id of the job (including base-class, role, limit-break and conditional follow-up rows).",
+      "items": {
+        "type": "object",
+        "required": ["actionId", "name", "disposition", "reason"],
+        "additionalProperties": false,
+        "properties": {
+          "actionId": {"type": "integer"},
+          "name": {"type": "string", "description": "Verbatim TC Action name; must equal the generated name."},
+          "disposition": {
+            "enum": ["keep", "evolve", "replace", "innate", "passive", "tactical", "not-applicable"],
+            "description": "keep = offered/used with source behaviour; evolve = upgrade of another listed action (ReplaceAction/trait/follow-up), never offered on its own; replace = superseded by a curated design named in replacedBy; innate = granted on job entry, never drafted; passive = turned into a passive effect; tactical = manual/situational control kept out of auto-rotation priority; not-applicable = excluded from the Roguelike product with reason"
+          },
+          "reason": {"type": "string", "minLength": 8},
+          "evolvesFrom": {"type": "integer"},
+          "replacedBy": {"type": "string", "description": "Curated ability id that supersedes this action."},
+          "evidence": {"type": "string", "description": "Generated field or document backing the decision, e.g. replacements.followsFrom or a guide URL."}
+        }
+      }
+    },
+    "draftPool": {
+      "type": "object",
+      "required": ["entries"],
+      "properties": {
+        "entries": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Explicit allow-list. An empty list is a validation error and never means 'allow all'. It must not contain every generated action.",
+          "items": {
+            "type": "object",
+            "required": ["actionId", "reason"],
+            "additionalProperties": false,
+            "properties": {
+              "actionId": {"type": "integer"},
+              "reason": {"type": "string", "minLength": 8},
+              "minPermanentLevel": {"type": "integer", "minimum": 1, "maximum": 100},
+              "weight": {"type": "number", "exclusiveMinimum": 0},
+              "recommendedBuilds": {"type": "array", "items": {"type": "string"}}
+            }
+          }
+        }
+      }
+    },
+    "adaptedValues": {
+      "type": "array",
+      "description": "Deliberate departures from generated values. adaptationReason is mandatory.",
+      "items": {
+        "type": "object",
+        "required": ["actionId", "gameplayKey", "value", "adaptationReason"],
+        "additionalProperties": false,
+        "properties": {
+          "actionId": {"type": "integer"},
+          "gameplayKey": {"type": "string", "description": "Engine gameplay key; must have a handler (string literal) in src/Reimagined.Combat or src/Reimagined.Runs."},
+          "fromLevel": {"type": "integer"},
+          "value": {},
+          "generatedValue": {},
+          "adaptationReason": {"type": "string", "minLength": 12}
+        }
+      }
+    },
+    "externalValues": {
+      "type": "array",
+      "description": "Values the local sheets cannot provide (status durations, combo window, gauge caps/decay, ...). Each names its source; status 'pending' keeps the value unusable.",
+      "items": {
+        "type": "object",
+        "required": ["subject", "gameplayKey", "source", "status"],
+        "additionalProperties": false,
+        "properties": {
+          "subject": {"type": "string"},
+          "actionId": {"type": "integer"},
+          "gameplayKey": {"type": "string"},
+          "value": {},
+          "source": {"type": "string"},
+          "status": {"enum": ["pending", "verified"]}
+        }
+      }
+    },
+    "strategyBrackets": {
+      "type": "array",
+      "description": "Contiguous level brackets from the job's first level to 100, each pointing at a reference-rotation strategy recorded elsewhere.",
+      "items": {
+        "type": "object",
+        "required": ["fromLevel", "toLevel", "strategyRef", "status"],
+        "additionalProperties": false,
+        "properties": {
+          "fromLevel": {"type": "integer"},
+          "toLevel": {"type": "integer"},
+          "strategyRef": {"type": "string"},
+          "source": {"type": "string"},
+          "status": {"enum": ["pending", "recorded"]}
+        }
+      }
+    }
+  }
+}

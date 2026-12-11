@@ -1,0 +1,42 @@
+{
+  "schemaVersion":1,
+  "sourceClientVersion":"2026.11.05.0000.0000",
+  "reference":"https://www.ffxiv.com.tw/web/intro/guide/battle/bard/",
+  "scope":"TC ClassJob 5, starter Item 1889. Action 97/98/101/100 supply names, icons, unlock levels and recasts. Official TC guide supplies effective bow range, potency, proc, duration and damage bonus. The draft, rank bonuses and passive are local adaptations.",
+  "jobs":[{
+    "id":"ARC","name":"弓術士","sourceClassJobId":5,"partyRole":"damage","startingTownId":"gridania",
+    "starterEquipmentId":"item.1889","progressionTrackId":"ARC",
+    "requiredRoleAbilityIds":["ranged.second_wind","ranged.head_graze","ranged.arms_length"],
+    "allowedSkillIds":["arc.heavy_shot","arc.straight_shot","arc.raging_strikes","arc.venomous_bite","arc.bow_mastery","arc.bloodletter","arc.quick_nock","arc.wide_volley","arc.windbite","arc.barrage"]
+  }],
+  "abilities":[
+    {"id":"arc.bloodletter","name":"失血箭","sourceActionIds":[110],"sourceUnlockLevel":12,"iconId":361,"minPermanentLevel":12,
+     "category":"active","jobIds":["ARC"],"familyId":"bow.charged_arrow","tags":["ranged","physical"],"gameplay":{"element":"physical","potency":130,"rangeMeters":25,"castSeconds":0,"arrowChargeGroup":10,"chargeSeconds":15,"baseCharges":2,"chargesByJobLevel":{"BRD":{"84":3}}}},
+    {"id":"arc.heavy_shot","name":"強力射擊","sourceActionIds":[97],"sourceUnlockLevel":1,"iconId":358,
+     "category":"active","jobIds":["ARC"],"familyId":"bow.shot","tags":["ranged","physical"],"maxRank":4,
+     "gameplay":{"element":"physical","filler":true,"weaponskill":true,"useWhileMoving":true,"potency":160,"potencyPerRank":16,"castSeconds":0,"rangeMeters":25,"hawksEyeChance":0.2,"hawksEyeSeconds":30}},
+    {"id":"arc.straight_shot","name":"直線射擊","sourceActionIds":[98],"sourceUnlockLevel":2,"iconId":359,
+     "category":"active","jobIds":["ARC"],"minPermanentLevel":2,"requiresAll":["arc.heavy_shot"],"familyId":"bow.precision","tags":["ranged","physical","proc"],"maxRank":3,
+     "gameplay":{"element":"physical","weaponskill":true,"useWhileMoving":true,"requiresHawksEye":true,"potency":200,"potencyPerRank":20,"castSeconds":0,"rangeMeters":25}},
+    {"id":"arc.raging_strikes","name":"猛者強擊","sourceActionIds":[101],"sourceUnlockLevel":4,"iconId":352,
+     "category":"tactical","jobIds":["ARC"],"minPermanentLevel":4,"familyId":"bow.burst","tags":["burst","physical"],
+     "gameplay":{"outgoingDamageMultiplier":1.15,"durationSeconds":20,"cooldownSeconds":120}},
+    {"id":"arc.venomous_bite","name":"毒咬箭","sourceActionIds":[100],"sourceUnlockLevel":6,"iconId":363,
+     "category":"active","jobIds":["ARC"],"minPermanentLevel":6,"familyId":"bow.poison","tags":["physical","ranged","dot"],"maxRank":3,
+     "gameplay":{"element":"physical","weaponskill":true,"potency":100,"potencyPerRank":10,"dotSeconds":45,"dotPotency":15,"castSeconds":0,"rangeMeters":25}},
+    {"id":"arc.bow_mastery","name":"熟弓","category":"passive","jobIds":["ARC"],"requiresAll":["arc.heavy_shot"],"tags":["physical","ranged"],
+     "gameplay":{"elementFilter":"physical","potencyMultiplier":1.12}},
+    {"id": "ranged.second_wind", "name": "內丹", "sourceActionIds": [7541], "sourceUnlockLevel": 8, "iconId": 821, "minPermanentLevel": 8, "category": "tactical", "jobIds": ["ARC"], "familyId": "ranged.second_wind", "tags": ["survival", "heal"], "gameplay": {"ogcd": true, "healPotency": 500, "cooldownSeconds": 120, "castSeconds": 0}},
+    {"id": "arc.quick_nock", "name": "連珠箭", "sourceActionIds": [106], "sourceUnlockLevel": 18, "iconId": 360, "minPermanentLevel": 18, "category": "active", "jobIds": ["ARC"], "familyId": "bow.volley", "tags": ["ranged", "physical", "area"], "gameplay": {"element": "physical", "weaponskill": true, "potency": 110, "areaCenteredOnCaster": true, "radiusMeters": 12, "rangeMeters": 0, "castSeconds": 0, "hawksEyeChance": 0.2, "hawksEyeSeconds": 30, "hawksEyeFromLevel": 25}},
+    {"id": "ranged.head_graze", "name": "傷頭", "sourceActionIds": [7551], "sourceUnlockLevel": 24, "iconId": 848, "minPermanentLevel": 24, "category": "tactical", "jobIds": ["ARC"], "familyId": "ranged.head_graze", "tags": ["control"], "gameplay": {"ogcd": true, "interrupt": true, "cooldownSeconds": 30, "rangeMeters": 25}},
+    {"id": "arc.wide_volley", "name": "廣域群射", "sourceActionIds": [36974], "sourceUnlockLevel": 25, "iconId": 357, "minPermanentLevel": 25, "category": "active", "jobIds": ["ARC"], "familyId": "bow.wide_volley", "requiresAll": ["arc.heavy_shot"], "tags": ["ranged", "physical", "area", "proc"], "gameplay": {"element": "physical", "weaponskill": true, "requiresHawksEye": true, "potency": 140, "radiusMeters": 5, "rangeMeters": 25, "castSeconds": 0}},
+    {"id": "arc.windbite", "requiredQuestId": 65612, "name": "風蝕箭", "sourceActionIds": [113], "sourceUnlockLevel": 30, "iconId": 367, "minPermanentLevel": 30, "category": "active", "jobIds": ["ARC"], "familyId": "bow.windbite", "tags": ["ranged", "physical", "dot"], "gameplay": {"element": "wind", "weaponskill": true, "potency": 60, "rangeMeters": 25, "castSeconds": 0, "applyStatus": { "sourceStatusId": 129,"id": "windbite", "name": "風屬性持續傷害", "target": "target", "seconds": 45, "dotPotency": 20}}},
+    {"id": "ranged.arms_length", "name": "親疏自行", "sourceActionIds": [7548], "sourceUnlockLevel": 32, "iconId": 822, "minPermanentLevel": 32, "category": "tactical", "jobIds": ["ARC"], "familyId": "ranged.arms_length", "tags": ["survival", "knockback"], "gameplay": {"ogcd": true, "roleEffect": "surecast", "durationSeconds": 6, "cooldownSeconds": 120}},
+    {"id": "arc.barrage", "name": "紛亂箭", "sourceActionIds": [107], "sourceUnlockLevel": 38, "iconId": 353, "minPermanentLevel": 38, "category": "active", "jobIds": ["ARC"], "familyId": "bow.barrage", "tags": ["burst", "physical"], "gameplay": {"ogcd": true, "cooldownSeconds": 120, "grantsHawksEyeSeconds": 10, "applyStatus": {"id": "barrage", "name": "紛亂箭", "sourceStatusId": 1407, "target": "self", "seconds": 10, "stacks": 1, "consumedBy": "weaponskill", "appliesTo": "weaponskill", "damageDealtMultiplier": 3}}}
+  ],
+  "builds":[{
+    "id":"arc.foundation","name":"弓術基礎","jobIds":["ARC"],"startingAbilityIds":["arc.heavy_shot"],
+    "preferredTags":["ranged","physical"],"preferredFamilyIds":["bow.shot","bow.precision"],
+    "abilityPriority":["arc.straight_shot","arc.heavy_shot","arc.venomous_bite"],"approachDistance":20,"burstPolicy":"contextual"
+  }]
+}

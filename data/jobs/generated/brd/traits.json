@@ -1,0 +1,1559 @@
+{
+ "schemaVersion": 1,
+ "sourceClientVersion": "2026.11.05.0000.0000",
+ "job": {
+  "id": 23,
+  "abbr": "BRD",
+  "name": "吟遊詩人",
+  "nameEnglish": "Bard",
+  "role": "ranged",
+  "parentId": 5,
+  "parentAbbr": "ARC",
+  "isBaseClass": false,
+  "startingLevel": 1,
+  "unlockQuestId": 66621,
+  "soulCrystalItemId": 4546,
+  "limitBreakActionIds": [
+   4238,
+   4239,
+   4244
+  ],
+  "replaceActionRow": 5,
+  "isLimitedJob": false
+ },
+ "provenanceLegend": {
+  "sheet": "read from a local TC sheet column (see evidence columnChecks)",
+  "parsed": "parsed from SeString-evaluated description text at the bracket's job/level",
+  "inferred": "derived by a documented rule; check rule/confidence",
+  "not-derivable-from-local-sheets": "local data does not carry this value; take it from the official guide"
+ },
+ "generatedBy": "tools/job_audit/build_skill_defs.py",
+ "draftPoolWarning": "Complete source inventory. Never use this list directly as a draft pool.",
+ "traits": [
+  {
+   "id": 17,
+   "name": "強力射擊效果提高",
+   "sheet": {
+    "level": 2,
+    "classJobId": 5,
+    "classJobCategory": 50,
+    "quest": null,
+    "icon": {
+     "id": 5321,
+     "path": "ui/icon/005000/005321.tex"
+    },
+    "value": 0
+   },
+   "description": "對自身附加鷹眼狀態\n持續時間：30秒\n發動條件：強力射擊命中時（發動機率20%）",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "強力射擊",
+      "actionIds": [
+       97
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "grantsEffect",
+      "confidence": "high",
+      "sourceSpan": "對自身附加鷹眼狀態",
+      "name": "鷹眼",
+      "target": "自身",
+      "knownStatusName": true
+     },
+     {
+      "kind": "duration",
+      "confidence": "high",
+      "sourceSpan": "持續時間：30秒",
+      "seconds": 30,
+      "subject": "鷹眼",
+      "label": "持續時間"
+     },
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：強力射擊命中時（發動機率20%）",
+      "text": "強力射擊命中時（發動機率20%）",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "強力射擊命中時（發動機率20%）"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 18,
+   "name": "技能傷害提高",
+   "sheet": {
+    "level": 20,
+    "classJobId": 5,
+    "classJobCategory": 50,
+    "quest": null,
+    "icon": {
+     "id": 5302,
+     "path": "ui/icon/005000/005302.tex"
+    },
+    "value": 10
+   },
+   "description": "除自動攻擊外的技能造成的傷害提高至基本傷害的1.1倍",
+   "parsed": {
+    "mentionsActions": [],
+    "modifications": [],
+    "items": [],
+    "unparsedFragments": [
+     {
+      "line": "除自動攻擊外的技能造成的傷害提高至基本傷害的1.1倍",
+      "residue": "除自動攻擊外的技能造成的傷害提高至基本傷害的1.1倍",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 20,
+   "name": "技能傷害提高II",
+   "sheet": {
+    "level": 40,
+    "classJobId": 5,
+    "classJobCategory": 50,
+    "quest": null,
+    "icon": {
+     "id": 5303,
+     "path": "ui/icon/005000/005303.tex"
+    },
+    "value": 20
+   },
+   "description": "除自動攻擊外的技能造成的傷害提高至基本傷害的1.2倍",
+   "parsed": {
+    "mentionsActions": [],
+    "modifications": [],
+    "items": [],
+    "unparsedFragments": [
+     {
+      "line": "除自動攻擊外的技能造成的傷害提高至基本傷害的1.2倍",
+      "residue": "除自動攻擊外的技能造成的傷害提高至基本傷害的1.2倍",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 168,
+   "name": "咬蝕精通",
+   "sheet": {
+    "level": 64,
+    "classJobId": 23,
+    "classJobCategory": 24,
+    "quest": null,
+    "icon": {
+     "id": 5309,
+     "path": "ui/icon/005000/005309.tex"
+    },
+    "value": 0
+   },
+   "description": "毒咬箭變為烈毒咬箭，風蝕箭變為狂風蝕箭",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "烈毒咬箭",
+      "actionIds": [
+       7406
+      ]
+     },
+     {
+      "name": "狂風蝕箭",
+      "actionIds": [
+       7407
+      ]
+     },
+     {
+      "name": "毒咬箭",
+      "actionIds": [
+       100
+      ]
+     },
+     {
+      "name": "風蝕箭",
+      "actionIds": [
+       113
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "毒咬箭",
+      "toName": "烈毒咬箭",
+      "fromIds": [
+       100
+      ],
+      "toIds": [
+       7406
+      ],
+      "sourceSpan": "毒咬箭變為烈毒咬箭",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     },
+     {
+      "kind": "replacementText",
+      "fromName": "風蝕箭",
+      "toName": "狂風蝕箭",
+      "fromIds": [
+       113
+      ],
+      "toIds": [
+       7407
+      ],
+      "sourceSpan": "風蝕箭變為狂風蝕箭",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "毒咬箭變為烈毒咬箭",
+      "fromName": "毒咬箭",
+      "toName": "烈毒咬箭"
+     },
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "風蝕箭變為狂風蝕箭",
+      "fromName": "風蝕箭",
+      "toName": "狂風蝕箭"
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": [
+    {
+     "base": {
+      "id": 100,
+      "name": "毒咬箭"
+     },
+     "replacement": {
+      "id": 7406,
+      "name": "烈毒咬箭"
+     },
+     "source": "ReplaceAction[5].2",
+     "provenance": "sheet"
+    },
+    {
+     "base": {
+      "id": 113,
+      "name": "風蝕箭"
+     },
+     "replacement": {
+      "id": 7407,
+      "name": "狂風蝕箭"
+     },
+     "source": "ReplaceAction[5].3",
+     "provenance": "sheet"
+    }
+   ]
+  },
+  {
+   "id": 169,
+   "name": "九天連箭效果提高",
+   "sheet": {
+    "level": 68,
+    "classJobId": 23,
+    "classJobCategory": 24,
+    "quest": null,
+    "icon": {
+     "id": 5310,
+     "path": "ui/icon/005000/005310.tex"
+    },
+    "value": 0
+   },
+   "description": "發動賢者的敘事謠、軍神的讚美歌、放浪神的小步舞曲的追加效果\n發動條件：正在使用賢者的敘事謠、軍神的讚美歌、放浪神的小步舞曲任意一種，且九天連箭命中時",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "放浪神的小步舞曲",
+      "actionIds": [
+       3559
+      ]
+     },
+     {
+      "name": "賢者的敘事謠",
+      "actionIds": [
+       114
+      ]
+     },
+     {
+      "name": "軍神的讚美歌",
+      "actionIds": [
+       116
+      ]
+     },
+     {
+      "name": "九天連箭",
+      "actionIds": [
+       3558
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：正在使用賢者的敘事謠、軍神的讚美歌、放浪神的小步舞曲任意一種，且九天連箭命中時",
+      "text": "正在使用賢者的敘事謠、軍神的讚美歌、放浪神的小步舞曲任意一種，且九天連箭命中時",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "正在使用賢者的敘事謠、軍神的讚美歌、放浪神的小步舞曲任意一種"
+       },
+       {
+        "type": "text",
+        "text": ""
+       },
+       {
+        "type": "text",
+        "text": "九天連箭命中時"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "發動賢者的敘事謠、軍神的讚美歌、放浪神的小步舞曲的追加效果",
+      "residue": "發動賢者的敘事謠、軍神的讚美歌、放浪神的小步舞曲的追加效果",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 282,
+   "name": "直線射擊精通",
+   "sheet": {
+    "level": 70,
+    "classJobId": 23,
+    "classJobCategory": 24,
+    "quest": {
+     "id": 68430,
+     "name": "和平頌歌",
+     "status": "ok"
+    },
+    "icon": {
+     "id": 5311,
+     "path": "ui/icon/005000/005311.tex"
+    },
+    "value": 0
+   },
+   "description": "直線射擊變為輝煌箭",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "直線射擊",
+      "actionIds": [
+       98
+      ]
+     },
+     {
+      "name": "輝煌箭",
+      "actionIds": [
+       7409
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "直線射擊",
+      "toName": "輝煌箭",
+      "fromIds": [
+       98
+      ],
+      "toIds": [
+       7409
+      ],
+      "sourceSpan": "直線射擊變為輝煌箭",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "直線射擊變為輝煌箭",
+      "fromName": "直線射擊",
+      "toName": "輝煌箭"
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": [
+    {
+     "base": {
+      "id": 98,
+      "name": "直線射擊"
+     },
+     "replacement": {
+      "id": 7409,
+      "name": "輝煌箭"
+     },
+     "source": "ReplaceAction[5].0",
+     "provenance": "sheet"
+    }
+   ]
+  },
+  {
+   "id": 283,
+   "name": "連珠箭效果提高",
+   "sheet": {
+    "level": 25,
+    "classJobId": 5,
+    "classJobCategory": 50,
+    "quest": null,
+    "icon": {
+     "id": 5304,
+     "path": "ui/icon/005000/005304.tex"
+    },
+    "value": 0
+   },
+   "description": "對自身附加鷹眼狀態\n持續時間：30秒\n發動條件：連珠箭命中時（發動機率20%）",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "連珠箭",
+      "actionIds": [
+       106
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "grantsEffect",
+      "confidence": "high",
+      "sourceSpan": "對自身附加鷹眼狀態",
+      "name": "鷹眼",
+      "target": "自身",
+      "knownStatusName": true
+     },
+     {
+      "kind": "duration",
+      "confidence": "high",
+      "sourceSpan": "持續時間：30秒",
+      "seconds": 30,
+      "subject": "鷹眼",
+      "label": "持續時間"
+     },
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：連珠箭命中時（發動機率20%）",
+      "text": "連珠箭命中時（發動機率20%）",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "連珠箭命中時（發動機率20%）"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 284,
+   "name": "咬蝕精通II",
+   "sheet": {
+    "level": 76,
+    "classJobId": 23,
+    "classJobCategory": 24,
+    "quest": null,
+    "icon": {
+     "id": 5312,
+     "path": "ui/icon/005000/005312.tex"
+    },
+    "value": 0
+   },
+   "description": "對自身附加鷹眼狀態\n持續時間：30秒\n發動條件：狂風蝕箭、烈毒咬箭、伶牙俐齒命中時（發動機率35%）",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "伶牙俐齒",
+      "actionIds": [
+       3560
+      ]
+     },
+     {
+      "name": "烈毒咬箭",
+      "actionIds": [
+       7406
+      ]
+     },
+     {
+      "name": "狂風蝕箭",
+      "actionIds": [
+       7407
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "grantsEffect",
+      "confidence": "high",
+      "sourceSpan": "對自身附加鷹眼狀態",
+      "name": "鷹眼",
+      "target": "自身",
+      "knownStatusName": true
+     },
+     {
+      "kind": "duration",
+      "confidence": "high",
+      "sourceSpan": "持續時間：30秒",
+      "seconds": 30,
+      "subject": "鷹眼",
+      "label": "持續時間"
+     },
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：狂風蝕箭、烈毒咬箭、伶牙俐齒命中時（發動機率35%）",
+      "text": "狂風蝕箭、烈毒咬箭、伶牙俐齒命中時（發動機率35%）",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "狂風蝕箭、烈毒咬箭、伶牙俐齒命中時（發動機率35%）"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 285,
+   "name": "強力射擊精通",
+   "sheet": {
+    "level": 76,
+    "classJobId": 23,
+    "classJobCategory": 24,
+    "quest": null,
+    "icon": {
+     "id": 5306,
+     "path": "ui/icon/005000/005306.tex"
+    },
+    "value": 0
+   },
+   "description": "強力射擊變為爆裂射擊",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "強力射擊",
+      "actionIds": [
+       97
+      ]
+     },
+     {
+      "name": "爆裂射擊",
+      "actionIds": [
+       16495
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "強力射擊",
+      "toName": "爆裂射擊",
+      "fromIds": [
+       97
+      ],
+      "toIds": [
+       16495
+      ],
+      "sourceSpan": "強力射擊變為爆裂射擊",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "強力射擊變為爆裂射擊",
+      "fromName": "強力射擊",
+      "toName": "爆裂射擊"
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": [
+    {
+     "base": {
+      "id": 97,
+      "name": "強力射擊"
+     },
+     "replacement": {
+      "id": 16495,
+      "name": "爆裂射擊"
+     },
+     "source": "ReplaceAction[5].1",
+     "provenance": "sheet"
+    }
+   ]
+  },
+  {
+   "id": 286,
+   "name": "軍神的讚美歌效果提高",
+   "sheet": {
+    "level": 78,
+    "classJobId": 23,
+    "classJobCategory": 24,
+    "quest": null,
+    "icon": {
+     "id": 5314,
+     "path": "ui/icon/005000/005314.tex"
+    },
+    "value": 0
+   },
+   "description": "軍神的讚美歌狀態中且身上有詩心時，使用賢者的敘事謠或放浪神的小步舞曲會對自身附加軍神的加護狀態\n持續時間：10秒\n軍神的加護效果：自動攻擊間隔、戰技與魔法的詠唱及冷卻時間縮短\n\n此外，軍神的讚美歌狀態中且身上有詩心時，如果沒有使用賢者的敘事謠或放浪神的小步舞曲，則在軍神的讚美歌狀態自動結束時對自身附加軍神的契約狀態\n持續時間：30秒\n軍神的契約效果：使用賢者的敘事謠、軍神的讚美歌、放浪神的小步舞曲時，對自身附加軍神的加護狀態\n不論哪種情況，該狀態的效果量都會隨軍神的加護或軍神的契約附加時詩心的階數發生變化\n\n詩心1階時：1%\n詩心2階時：2%\n詩心3階時：4%\n詩心4階時：12%",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "放浪神的小步舞曲",
+      "actionIds": [
+       3559
+      ]
+     },
+     {
+      "name": "賢者的敘事謠",
+      "actionIds": [
+       114
+      ]
+     },
+     {
+      "name": "軍神的讚美歌",
+      "actionIds": [
+       116
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "grantsEffect",
+      "confidence": "high",
+      "sourceSpan": "對自身附加軍神的加護狀態",
+      "name": "軍神的加護",
+      "target": "自身",
+      "knownStatusName": true
+     },
+     {
+      "kind": "duration",
+      "confidence": "high",
+      "sourceSpan": "持續時間：10秒",
+      "seconds": 10,
+      "subject": "軍神的加護",
+      "label": "持續時間"
+     },
+     {
+      "kind": "effectText",
+      "confidence": "low",
+      "sourceSpan": "軍神的加護效果：自動攻擊間隔、戰技與魔法的詠唱及冷卻時間縮短",
+      "subject": "軍神的加護",
+      "text": "自動攻擊間隔、戰技與魔法的詠唱及冷卻時間縮短",
+      "knownStatusName": true
+     },
+     {
+      "kind": "grantsEffect",
+      "confidence": "high",
+      "sourceSpan": "對自身附加軍神的契約狀態",
+      "name": "軍神的契約",
+      "target": "自身",
+      "knownStatusName": true
+     },
+     {
+      "kind": "duration",
+      "confidence": "high",
+      "sourceSpan": "持續時間：30秒",
+      "seconds": 30,
+      "subject": "軍神的契約",
+      "label": "持續時間"
+     },
+     {
+      "kind": "grantsEffect",
+      "confidence": "high",
+      "sourceSpan": "對自身附加軍神的加護狀態",
+      "name": "軍神的加護",
+      "target": "自身",
+      "knownStatusName": true
+     },
+     {
+      "kind": "effectText",
+      "confidence": "low",
+      "sourceSpan": "軍神的契約效果：使用賢者的敘事謠、軍神的讚美歌、放浪神的小步舞曲時，對自身附加軍神的加護狀態",
+      "subject": "軍神的契約",
+      "text": "使用賢者的敘事謠、軍神的讚美歌、放浪神的小步舞曲時，對自身附加軍神的加護狀態",
+      "knownStatusName": true
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "軍神的讚美歌狀態中且身上有詩心時，使用賢者的敘事謠或放浪神的小步舞曲會對自身附加軍神的加護狀態",
+      "residue": "軍神的讚美歌狀態中且身上有詩心時，使用賢者的敘事謠或放浪神的小步舞曲會",
+      "state": "partial"
+     },
+     {
+      "line": "此外，軍神的讚美歌狀態中且身上有詩心時，如果沒有使用賢者的敘事謠或放浪神的小步舞曲，則在軍神的讚美歌狀態自動結束時對自身附加軍神的契約狀態",
+      "residue": "此外，軍神的讚美歌狀態中且身上有詩心時，如果沒有使用賢者的敘事謠或放浪神的小步舞曲，則在軍神的讚美歌狀態自動結束時",
+      "state": "partial"
+     },
+     {
+      "line": "不論哪種情況，該狀態的效果量都會隨軍神的加護或軍神的契約附加時詩心的階數發生變化",
+      "residue": "不論哪種情況，該狀態的效果量都會隨軍神的加護或軍神的契約附加時詩心的階數發生變化",
+      "state": "none"
+     },
+     {
+      "line": "詩心1階時：1%",
+      "residue": "詩心1階時：1%",
+      "state": "none"
+     },
+     {
+      "line": "詩心2階時：2%",
+      "residue": "詩心2階時：2%",
+      "state": "none"
+     },
+     {
+      "line": "詩心3階時：4%",
+      "residue": "詩心3階時：4%",
+      "state": "none"
+     },
+     {
+      "line": "詩心4階時：12%",
+      "residue": "詩心4階時：12%",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 287,
+   "name": "靈魂吟唱",
+   "sheet": {
+    "level": 80,
+    "classJobId": 23,
+    "classJobCategory": 24,
+    "quest": null,
+    "icon": {
+     "id": 5315,
+     "path": "ui/icon/005000/005315.tex"
+    },
+    "value": 0
+   },
+   "description": "發動時獲得5點靈魂吟唱量值\n發動條件：對自身附加詩心狀態時",
+   "parsed": {
+    "mentionsActions": [],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "gaugeGain",
+      "confidence": "high",
+      "sourceSpan": "獲得5點靈魂吟唱量值",
+      "amount": 5,
+      "resource": "靈魂吟唱量值"
+     },
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：對自身附加詩心狀態時",
+      "text": "對自身附加詩心狀態時",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "對自身附加詩心狀態時"
+       }
+      ]
+     },
+     {
+      "kind": "grantsEffect",
+      "confidence": "high",
+      "sourceSpan": "對自身附加詩心狀態",
+      "name": "詩心",
+      "target": "自身",
+      "knownStatusName": true
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "發動時獲得5點靈魂吟唱量值",
+      "residue": "發動時",
+      "state": "partial"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 444,
+   "name": "連珠箭精通",
+   "sheet": {
+    "level": 82,
+    "classJobId": 23,
+    "classJobCategory": 24,
+    "quest": null,
+    "icon": {
+     "id": 5316,
+     "path": "ui/icon/005000/005316.tex"
+    },
+    "value": 0
+   },
+   "description": "連珠箭變為百首龍牙箭",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "百首龍牙箭",
+      "actionIds": [
+       25783
+      ]
+     },
+     {
+      "name": "連珠箭",
+      "actionIds": [
+       106
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "連珠箭",
+      "toName": "百首龍牙箭",
+      "fromIds": [
+       106
+      ],
+      "toIds": [
+       25783
+      ],
+      "sourceSpan": "連珠箭變為百首龍牙箭",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "連珠箭變為百首龍牙箭",
+      "fromName": "連珠箭",
+      "toName": "百首龍牙箭"
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": [
+    {
+     "base": {
+      "id": 106,
+      "name": "連珠箭"
+     },
+     "replacement": {
+      "id": 25783,
+      "name": "百首龍牙箭"
+     },
+     "source": "ReplaceAction[5].4",
+     "provenance": "sheet"
+    }
+   ]
+  },
+  {
+   "id": 445,
+   "name": "失血箭效果提高",
+   "sheet": {
+    "level": 84,
+    "classJobId": 23,
+    "classJobCategory": 24,
+    "quest": null,
+    "icon": {
+     "id": 5317,
+     "path": "ui/icon/005000/005317.tex"
+    },
+    "value": 3
+   },
+   "description": "失血箭與死亡箭雨的累積次數增加到3次",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "死亡箭雨",
+      "actionIds": [
+       117
+      ]
+     },
+     {
+      "name": "失血箭",
+      "actionIds": [
+       110
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [],
+    "unparsedFragments": [
+     {
+      "line": "失血箭與死亡箭雨的累積次數增加到3次",
+      "residue": "失血箭與死亡箭雨的累積次數增加到3次",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 446,
+   "name": "絕峰箭效果提高",
+   "sheet": {
+    "level": 86,
+    "classJobId": 23,
+    "classJobCategory": 24,
+    "quest": null,
+    "icon": {
+     "id": 5318,
+     "path": "ui/icon/005000/005318.tex"
+    },
+    "value": 0
+   },
+   "description": "對自身附加爆破箭預備狀態\n持續時間：10秒\n該狀態附加後絕峰箭變為爆破箭\n發動條件：靈魂吟唱不低於80點時發動絕峰箭",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "絕峰箭",
+      "actionIds": [
+       16496
+      ]
+     },
+     {
+      "name": "爆破箭",
+      "actionIds": [
+       25784
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "該狀態附加後絕峰箭",
+      "toName": "爆破箭",
+      "fromIds": [],
+      "toIds": [
+       25784
+      ],
+      "sourceSpan": "該狀態附加後絕峰箭變為爆破箭",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "grantsEffect",
+      "confidence": "high",
+      "sourceSpan": "對自身附加爆破箭預備狀態",
+      "name": "爆破箭預備",
+      "target": "自身",
+      "knownStatusName": true
+     },
+     {
+      "kind": "duration",
+      "confidence": "high",
+      "sourceSpan": "持續時間：10秒",
+      "seconds": 10,
+      "subject": "爆破箭預備",
+      "label": "持續時間"
+     },
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "該狀態附加後絕峰箭變為爆破箭",
+      "fromName": "該狀態附加後絕峰箭",
+      "toName": "爆破箭"
+     },
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：靈魂吟唱不低於80點時發動絕峰箭",
+      "text": "靈魂吟唱不低於80點時發動絕峰箭",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "靈魂吟唱不低於80點時發動絕峰箭"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 447,
+   "name": "行吟效果提高",
+   "sheet": {
+    "level": 88,
+    "classJobId": 23,
+    "classJobCategory": 24,
+    "quest": null,
+    "icon": {
+     "id": 5319,
+     "path": "ui/icon/005000/005319.tex"
+    },
+    "value": -300
+   },
+   "description": "行吟的冷卻時間縮短到90秒",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "行吟",
+      "actionIds": [
+       7405
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [],
+    "unparsedFragments": [
+     {
+      "line": "行吟的冷卻時間縮短到90秒",
+      "residue": "行吟的冷卻時間縮短到90秒",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 448,
+   "name": "戰歌效果提高",
+   "sheet": {
+    "level": 90,
+    "classJobId": 23,
+    "classJobCategory": 24,
+    "quest": null,
+    "icon": {
+     "id": 5320,
+     "path": "ui/icon/005000/005320.tex"
+    },
+    "value": 0
+   },
+   "description": "發動賢者的敘事謠、軍神的讚美歌、放浪神的小步舞曲時，對自身附加對應的尾聲標識\n發動賢者的敘事謠時：賢者的尾聲\n發動軍神的讚美歌時：軍神的尾聲\n發動放浪神的小步舞曲時：放浪神的尾聲",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "放浪神的小步舞曲",
+      "actionIds": [
+       3559
+      ]
+     },
+     {
+      "name": "賢者的敘事謠",
+      "actionIds": [
+       114
+      ]
+     },
+     {
+      "name": "軍神的讚美歌",
+      "actionIds": [
+       116
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [],
+    "unparsedFragments": [
+     {
+      "line": "發動賢者的敘事謠、軍神的讚美歌、放浪神的小步舞曲時，對自身附加對應的尾聲標識",
+      "residue": "發動賢者的敘事謠、軍神的讚美歌、放浪神的小步舞曲時，對自身附加對應的尾聲標識",
+      "state": "none"
+     },
+     {
+      "line": "發動賢者的敘事謠時：賢者的尾聲",
+      "residue": "發動賢者的敘事謠時：賢者的尾聲",
+      "state": "none"
+     },
+     {
+      "line": "發動軍神的讚美歌時：軍神的尾聲",
+      "residue": "發動軍神的讚美歌時：軍神的尾聲",
+      "state": "none"
+     },
+     {
+      "line": "發動放浪神的小步舞曲時：放浪神的尾聲",
+      "residue": "發動放浪神的小步舞曲時：放浪神的尾聲",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 598,
+   "name": "廣域群射精通",
+   "sheet": {
+    "level": 72,
+    "classJobId": 23,
+    "classJobCategory": 24,
+    "quest": null,
+    "icon": {
+     "id": 5322,
+     "path": "ui/icon/005000/005322.tex"
+    },
+    "value": 0
+   },
+   "description": "廣域群射變為影噬箭",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "廣域群射",
+      "actionIds": [
+       36974
+      ]
+     },
+     {
+      "name": "影噬箭",
+      "actionIds": [
+       16494
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "廣域群射",
+      "toName": "影噬箭",
+      "fromIds": [
+       36974
+      ],
+      "toIds": [
+       16494
+      ],
+      "sourceSpan": "廣域群射變為影噬箭",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "廣域群射變為影噬箭",
+      "fromName": "廣域群射",
+      "toName": "影噬箭"
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": [
+    {
+     "base": {
+      "id": 36974,
+      "name": "廣域群射"
+     },
+     "replacement": {
+      "id": 16494,
+      "name": "影噬箭"
+     },
+     "source": "ReplaceAction[5].7",
+     "provenance": "sheet"
+    }
+   ]
+  },
+  {
+   "id": 599,
+   "name": "失血箭精通",
+   "sheet": {
+    "level": 92,
+    "classJobId": 23,
+    "classJobCategory": 24,
+    "quest": null,
+    "icon": {
+     "id": 5323,
+     "path": "ui/icon/005000/005323.tex"
+    },
+    "value": 0
+   },
+   "description": "失血箭變為碎心箭",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "失血箭",
+      "actionIds": [
+       110
+      ]
+     },
+     {
+      "name": "碎心箭",
+      "actionIds": [
+       36975
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "失血箭",
+      "toName": "碎心箭",
+      "fromIds": [
+       110
+      ],
+      "toIds": [
+       36975
+      ],
+      "sourceSpan": "失血箭變為碎心箭",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "失血箭變為碎心箭",
+      "fromName": "失血箭",
+      "toName": "碎心箭"
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": [
+    {
+     "base": {
+      "id": 110,
+      "name": "失血箭"
+     },
+     "replacement": {
+      "id": 36975,
+      "name": "碎心箭"
+     },
+     "source": "ReplaceAction[5].8",
+     "provenance": "sheet"
+    }
+   ]
+  },
+  {
+   "id": 600,
+   "name": "紛亂箭效果提高",
+   "sheet": {
+    "level": 96,
+    "classJobId": 23,
+    "classJobCategory": 24,
+    "quest": null,
+    "icon": {
+     "id": 5301,
+     "path": "ui/icon/005000/005301.tex"
+    },
+    "value": 0
+   },
+   "description": "對自身附加共鳴箭預備狀態\n持續時間：30秒\n發動條件：紛亂箭發動時",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "紛亂箭",
+      "actionIds": [
+       107
+      ]
+     },
+     {
+      "name": "共鳴箭",
+      "actionIds": [
+       36976
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "grantsEffect",
+      "confidence": "high",
+      "sourceSpan": "對自身附加共鳴箭預備狀態",
+      "name": "共鳴箭預備",
+      "target": "自身",
+      "knownStatusName": true
+     },
+     {
+      "kind": "duration",
+      "confidence": "high",
+      "sourceSpan": "持續時間：30秒",
+      "seconds": 30,
+      "subject": "共鳴箭預備",
+      "label": "持續時間"
+     },
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：紛亂箭發動時",
+      "text": "紛亂箭發動時",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "紛亂箭發動時"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 601,
+   "name": "行吟效果提高II",
+   "sheet": {
+    "level": 98,
+    "classJobId": 23,
+    "classJobCategory": 24,
+    "quest": null,
+    "icon": {
+     "id": 5324,
+     "path": "ui/icon/005000/005324.tex"
+    },
+    "value": 0
+   },
+   "description": "行吟的效果量提高到15%",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "行吟",
+      "actionIds": [
+       7405
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [],
+    "unparsedFragments": [
+     {
+      "line": "行吟的效果量提高到15%",
+      "residue": "行吟的效果量提高到15%",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 602,
+   "name": "光明神的最終樂章效果提高",
+   "sheet": {
+    "level": 100,
+    "classJobId": 23,
+    "classJobCategory": 24,
+    "quest": null,
+    "icon": {
+     "id": 5601,
+     "path": "ui/icon/005000/005601.tex"
+    },
+    "value": 0
+   },
+   "description": "對自身附加光明神的返場餘音預備狀態\n持續時間：30秒\n發動條件：光明神的最終樂章發動時",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "光明神的最終樂章",
+      "actionIds": [
+       25785
+      ]
+     },
+     {
+      "name": "光明神的返場餘音",
+      "actionIds": [
+       36977
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "grantsEffect",
+      "confidence": "high",
+      "sourceSpan": "對自身附加光明神的返場餘音預備狀態",
+      "name": "光明神的返場餘音預備",
+      "target": "自身",
+      "knownStatusName": true
+     },
+     {
+      "kind": "duration",
+      "confidence": "high",
+      "sourceSpan": "持續時間：30秒",
+      "seconds": 30,
+      "subject": "光明神的返場餘音預備",
+      "label": "持續時間"
+     },
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：光明神的最終樂章發動時",
+      "text": "光明神的最終樂章發動時",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "光明神的最終樂章發動時"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 642,
+   "name": "內丹效果提高",
+   "sheet": {
+    "level": 94,
+    "classJobId": 0,
+    "classJobCategory": 118,
+    "quest": null,
+    "icon": {
+     "id": 6852,
+     "path": "ui/icon/006000/006852.tex"
+    },
+    "value": 0
+   },
+   "description": "內丹的恢復力提高到800",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "內丹",
+      "actionIds": [
+       7541
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [],
+    "unparsedFragments": [
+     {
+      "line": "內丹的恢復力提高到800",
+      "residue": "內丹的恢復力提高到800",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 668,
+   "name": "技能威力提高",
+   "sheet": {
+    "level": 94,
+    "classJobId": 23,
+    "classJobCategory": 24,
+    "quest": null,
+    "icon": {
+     "id": 6806,
+     "path": "ui/icon/006000/006806.tex"
+    },
+    "value": 0
+   },
+   "description": "部分技能的威力提高\n\n九天連箭的威力：260\n側風誘導箭的威力：400\n輝煌箭的威力：280\n爆裂射擊的威力：220\n絕峰箭的威力：120～600",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "側風誘導箭",
+      "actionIds": [
+       3562
+      ]
+     },
+     {
+      "name": "九天連箭",
+      "actionIds": [
+       3558
+      ]
+     },
+     {
+      "name": "爆裂射擊",
+      "actionIds": [
+       16495
+      ]
+     },
+     {
+      "name": "輝煌箭",
+      "actionIds": [
+       7409
+      ]
+     },
+     {
+      "name": "絕峰箭",
+      "actionIds": [
+       16496
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "九天連箭的威力：260",
+      "value": 260,
+      "condition": "九天連箭的",
+      "label": "九天連箭的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "側風誘導箭的威力：400",
+      "value": 400,
+      "condition": "側風誘導箭的",
+      "label": "側風誘導箭的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "輝煌箭的威力：280",
+      "value": 280,
+      "condition": "輝煌箭的",
+      "label": "輝煌箭的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "爆裂射擊的威力：220",
+      "value": 220,
+      "condition": "爆裂射擊的",
+      "label": "爆裂射擊的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "絕峰箭的威力：120～600",
+      "value": 120,
+      "valueMax": 600,
+      "condition": "絕峰箭的",
+      "label": "絕峰箭的威力"
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "部分技能的威力提高",
+      "residue": "部分技能的威力提高",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  }
+ ]
+}

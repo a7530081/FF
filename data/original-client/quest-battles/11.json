@@ -1,0 +1,533 @@
+{
+ "schema": "original-client-quest-battle/1",
+ "questBattleId": 11,
+ "quest": {
+  "id": 65981,
+  "name": "追蹤可疑者",
+  "level": 5,
+  "nativeId": "ManFst005_00445",
+  "groups": [
+   "msq:gridania"
+  ]
+ },
+ "sheet": {
+  "timeLimit": 30,
+  "timeLimitUnit": "minutes (INFERRED; the sheet gives a bare number, 30 on most rows)",
+  "levelSync": 9,
+  "questBattleScene": 1,
+  "label": "client-sheet"
+ },
+ "territory": {
+  "territoryTypeIds": [
+   233
+  ],
+  "sheetName": "e0001",
+  "survey": {
+   "bg": "ffxiv/fst_f1/fld/f1f1/level/f1f1",
+   "served": "field",
+   "servedTerritoryId": 148
+  },
+  "label": "client-sheet (QUEST BATTLE TERRITORYTYPE param) ; survey = data/story/msq/quest-battle-survey.json (earlier build)"
+ },
+ "entry": {
+  "questSequence": 1,
+  "actor": {
+   "id": 2000953,
+   "define": "EOBJECT0",
+   "name": "插在殘樁上的劍",
+   "listenerKind": "eobj",
+   "listenerRow": 0,
+   "condition": [
+    0,
+    0
+   ]
+  },
+  "headScene": 3,
+  "promptScene": 3,
+  "scenes": [
+   3
+  ],
+  "confidence": "structure",
+  "basis": [
+   "structure:battle-prompt"
+  ],
+  "label": "client-sheet (listener row) + client-lua-static (YesNoQuestBattle define) + INFERRED (alignment; the prompt follows the briefing scene of the NPC one sequence before the duty row)"
+ },
+ "dutyListenerRows": [
+  {
+   "row": 1,
+   "listener": 5020000,
+   "sequence": 2,
+   "meaning": "content-result ToDo (completes when the duty ends); listener id >= 5000000 is not an NPC"
+  }
+ ],
+ "resultSequence": 2,
+ "objective": {
+  "text": "拔出插在再生的殘樁上的劍",
+  "label": "client-sheet (TODO text; macros unresolved)"
+ },
+ "allies": {
+  "named": [],
+  "layout": [
+   {
+    "param": "INIT_P_POP_IDA",
+    "levelRow": 3802271,
+    "levelType": 9,
+    "position": [
+     318.423,
+     -1.28,
+     -327.112
+    ],
+    "yaw": 2.9224,
+    "radius": 6.0,
+    "territoryTypeId": 233,
+    "label": "pack-reference",
+    "bnpcBaseId": 249,
+    "nameCandidate": {
+     "bnpcNameId": 1375,
+     "displayNameTC": "開朗的格鬥士",
+     "level": 50,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": null
+   },
+   {
+    "param": "INIT_P_POP_PAPARIMO",
+    "levelRow": 3802272,
+    "levelType": 9,
+    "position": [
+     327.191,
+     -1.358,
+     -326.784
+    ],
+    "yaw": -3.0849,
+    "radius": 6.0,
+    "territoryTypeId": 233,
+    "label": "pack-reference",
+    "bnpcBaseId": 250,
+    "nameCandidate": {
+     "bnpcNameId": 1376,
+     "displayNameTC": "語氣刻薄的咒術士",
+     "level": 50,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": null
+   }
+  ],
+  "label": "client-sheet params (ids) + pack-reference (Level row cross-check)"
+ },
+ "enemies": {
+  "layout": [
+   {
+    "param": "INIT_POP_BOSS",
+    "levelRow": 3802315,
+    "levelType": 9,
+    "position": [
+     317.281,
+     -1.144,
+     -356.649
+    ],
+    "yaw": -0.0,
+    "radius": 6.0,
+    "territoryTypeId": 233,
+    "label": "pack-reference",
+    "bnpcBaseId": 548,
+    "nameCandidate": {
+     "bnpcNameId": 939,
+     "displayNameTC": "狂暴的榆樹妖",
+     "level": 12,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": "boss"
+   },
+   {
+    "param": "INIT_POP_ENEMY_B_01",
+    "levelRow": 4094218,
+    "levelType": 9,
+    "position": [
+     311.656,
+     -1.168,
+     -356.376
+    ],
+    "yaw": 0.0,
+    "radius": 6.0,
+    "territoryTypeId": 233,
+    "label": "pack-reference",
+    "bnpcBaseId": 886,
+    "nameCandidate": {
+     "bnpcNameId": 938,
+     "displayNameTC": "狂暴的橡樹妖",
+     "level": 10,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": "group-B"
+   },
+   {
+    "param": "INIT_POP_ENEMY_B_02",
+    "levelRow": 4094220,
+    "levelType": 9,
+    "position": [
+     323.858,
+     -1.109,
+     -355.685
+    ],
+    "yaw": 0.0,
+    "radius": 6.0,
+    "territoryTypeId": 233,
+    "label": "pack-reference",
+    "bnpcBaseId": 886,
+    "nameCandidate": {
+     "bnpcNameId": 938,
+     "displayNameTC": "狂暴的橡樹妖",
+     "level": 10,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": "group-B"
+   },
+   {
+    "param": "INIT_POP_ENEMY_B_03",
+    "levelRow": 4094232,
+    "levelType": 9,
+    "position": [
+     361.034,
+     0.298,
+     -341.073
+    ],
+    "yaw": 0.0,
+    "radius": 6.0,
+    "territoryTypeId": 233,
+    "label": "pack-reference",
+    "bnpcBaseId": 886,
+    "nameCandidate": {
+     "bnpcNameId": 938,
+     "displayNameTC": "狂暴的橡樹妖",
+     "level": 10,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": "group-B"
+   },
+   {
+    "param": "INIT_POP_ENEMY_B_04",
+    "levelRow": 4094233,
+    "levelType": 9,
+    "position": [
+     364.922,
+     0.483,
+     -345.53
+    ],
+    "yaw": 0.0,
+    "radius": 6.0,
+    "territoryTypeId": 233,
+    "label": "pack-reference",
+    "bnpcBaseId": 886,
+    "nameCandidate": {
+     "bnpcNameId": 938,
+     "displayNameTC": "狂暴的橡樹妖",
+     "level": 10,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": "group-B"
+   },
+   {
+    "param": "INIT_POP_ENEMY_B_05",
+    "levelRow": 4094474,
+    "levelType": 9,
+    "position": [
+     359.018,
+     0.1,
+     -334.925
+    ],
+    "yaw": 0.0,
+    "radius": 6.0,
+    "territoryTypeId": 233,
+    "label": "pack-reference",
+    "bnpcBaseId": 886,
+    "nameCandidate": {
+     "bnpcNameId": 938,
+     "displayNameTC": "狂暴的橡樹妖",
+     "level": 10,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": "group-B"
+   },
+   {
+    "param": "INIT_POP_ENEMY_B_06",
+    "levelRow": 4094475,
+    "levelType": 9,
+    "position": [
+     357.446,
+     -0.053,
+     -333.823
+    ],
+    "yaw": 0.0,
+    "radius": 6.0,
+    "territoryTypeId": 233,
+    "label": "pack-reference",
+    "bnpcBaseId": 886,
+    "nameCandidate": {
+     "bnpcNameId": 938,
+     "displayNameTC": "狂暴的橡樹妖",
+     "level": 10,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": "group-B"
+   },
+   {
+    "param": "INIT_POP_ENEMY_A_01",
+    "levelRow": 4094238,
+    "levelType": 9,
+    "position": [
+     357.197,
+     0.057,
+     -338.8
+    ],
+    "yaw": 0.0,
+    "radius": 6.0,
+    "territoryTypeId": 233,
+    "label": "pack-reference",
+    "bnpcBaseId": 717,
+    "nameCandidate": {
+     "bnpcNameId": 937,
+     "displayNameTC": "狂暴的球莖",
+     "level": 5,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": "group-A"
+   },
+   {
+    "param": "INIT_POP_ENEMY_A_02",
+    "levelRow": 4094239,
+    "levelType": 9,
+    "position": [
+     357.574,
+     0.006,
+     -340.53
+    ],
+    "yaw": 0.0,
+    "radius": 6.0,
+    "territoryTypeId": 233,
+    "label": "pack-reference",
+    "bnpcBaseId": 717,
+    "nameCandidate": {
+     "bnpcNameId": 937,
+     "displayNameTC": "狂暴的球莖",
+     "level": 5,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": "group-A"
+   },
+   {
+    "param": "INIT_POP_ENEMY_A_03",
+    "levelRow": 4094240,
+    "levelType": 9,
+    "position": [
+     356.385,
+     0.042,
+     -337.573
+    ],
+    "yaw": 0.0,
+    "radius": 6.0,
+    "territoryTypeId": 233,
+    "label": "pack-reference",
+    "bnpcBaseId": 717,
+    "nameCandidate": {
+     "bnpcNameId": 937,
+     "displayNameTC": "狂暴的球莖",
+     "level": 5,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": "group-A"
+   },
+   {
+    "param": "INIT_POP_ENEMY_A_04",
+    "levelRow": 4094471,
+    "levelType": 9,
+    "position": [
+     357.761,
+     0.12,
+     -336.153
+    ],
+    "yaw": 0.0,
+    "radius": 6.0,
+    "territoryTypeId": 233,
+    "label": "pack-reference",
+    "bnpcBaseId": 717,
+    "nameCandidate": {
+     "bnpcNameId": 937,
+     "displayNameTC": "狂暴的球莖",
+     "level": 5,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": "group-A"
+   },
+   {
+    "param": "INIT_POP_ENEMY_A_05",
+    "levelRow": 4094472,
+    "levelType": 9,
+    "position": [
+     356.661,
+     -0.069,
+     -335.307
+    ],
+    "yaw": 0.0,
+    "radius": 6.0,
+    "territoryTypeId": 233,
+    "label": "pack-reference",
+    "bnpcBaseId": 717,
+    "nameCandidate": {
+     "bnpcNameId": 937,
+     "displayNameTC": "狂暴的球莖",
+     "level": 5,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": "group-A"
+   },
+   {
+    "param": "INIT_POP_ENEMY_A_06",
+    "levelRow": 4094473,
+    "levelType": 9,
+    "position": [
+     355.37,
+     -0.169,
+     -335.326
+    ],
+    "yaw": 0.0,
+    "radius": 6.0,
+    "territoryTypeId": 233,
+    "label": "pack-reference",
+    "bnpcBaseId": 717,
+    "nameCandidate": {
+     "bnpcNameId": 937,
+     "displayNameTC": "狂暴的球莖",
+     "level": 5,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": "group-A"
+   }
+  ],
+  "waveGroups": {
+   "boss": [
+    "INIT_POP_BOSS"
+   ],
+   "group-B": [
+    "INIT_POP_ENEMY_B_01",
+    "INIT_POP_ENEMY_B_02",
+    "INIT_POP_ENEMY_B_03",
+    "INIT_POP_ENEMY_B_04",
+    "INIT_POP_ENEMY_B_05",
+    "INIT_POP_ENEMY_B_06"
+   ],
+   "group-A": [
+    "INIT_POP_ENEMY_A_01",
+    "INIT_POP_ENEMY_A_02",
+    "INIT_POP_ENEMY_A_03",
+    "INIT_POP_ENEMY_A_04",
+    "INIT_POP_ENEMY_A_05",
+    "INIT_POP_ENEMY_A_06"
+   ]
+  },
+  "count": 13,
+  "nameNote": "BNpcName is NOT bound by any local source for these placements; nameCandidate is reference tier only (AGENTS.md: placement evidence is separate from BNpcBase/ModelChara)"
+ },
+ "otherLayout": [],
+ "cutscenes": [
+  {
+   "param": "CUT_SCENE_01",
+   "cutsceneId": 54
+  }
+ ],
+ "yellKeys": [],
+ "winLose": {
+  "win": {
+   "source": "none",
+   "adapted": "all enemies of every listed wave defeated (boss wave last)",
+   "label": "改編"
+  },
+  "lose": {
+   "source": "none",
+   "adapted": "player KO (allies do not count) -> duty fails, return to the entry point, quest stays at the same sequence",
+   "label": "改編"
+  },
+  "timeLimit": {
+   "source": "client-sheet",
+   "value": 30,
+   "failureRule": "改編: timeout counts as lose"
+  }
+ },
+ "enemyActions": {
+  "candidates": [],
+  "note": "owner, schedule and probability are UNKNOWN in every local source; candidates are DEF_ACTION_* params joined to Action rows only",
+  "videoObservedCasts": null
+ },
+ "adaptedProposal": {
+  "label": "改編 (adapted; not original behaviour)",
+  "start": {
+   "position": [
+    318.423,
+    -1.28,
+    -327.112
+   ],
+   "yaw": 2.9224,
+   "basis": "ally start Level row"
+  },
+  "waves": [
+   {
+    "wave": 1,
+    "members": [
+     "INIT_POP_ENEMY_B_01",
+     "INIT_POP_ENEMY_B_02",
+     "INIT_POP_ENEMY_B_03",
+     "INIT_POP_ENEMY_B_04",
+     "INIT_POP_ENEMY_B_05",
+     "INIT_POP_ENEMY_B_06"
+    ],
+    "trigger": "battle-start"
+   },
+   {
+    "wave": 2,
+    "members": [
+     "INIT_POP_ENEMY_A_01",
+     "INIT_POP_ENEMY_A_02",
+     "INIT_POP_ENEMY_A_03",
+     "INIT_POP_ENEMY_A_04",
+     "INIT_POP_ENEMY_A_05",
+     "INIT_POP_ENEMY_A_06"
+    ],
+    "trigger": "previous-wave-defeated"
+   },
+   {
+    "wave": 3,
+    "members": [
+     "INIT_POP_BOSS"
+    ],
+    "trigger": "previous-wave-defeated",
+    "boss": true
+   }
+  ],
+  "enemyActionRule": "use the DEF_ACTION candidates at the generic enemy cadence of the project's field rule; none of the timings is from source",
+  "sourceAdaptation": "data/story/msq/quest-battle-adaptations.json (earlier build, coordinator decision 2026-12-05)"
+ },
+ "layoutIdentityCandidates": null,
+ "tiers": {
+  "sheet": "client-sheet",
+  "layout": "pack-reference",
+  "names": "reference candidate only",
+  "script": "client-lua-static",
+  "proposal": "改編"
+ }
+}

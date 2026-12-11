@@ -1,0 +1,273 @@
+{
+ "schemaVersion": 1,
+ "job": "WHM",
+ "note": "Legacy selector order (forecast healing first) plus rules for the healer kit added by the data-driven engine.",
+ "brackets": [
+  {
+   "fromLevel": 30,
+   "toLevel": 34,
+   "status": "legacy",
+   "source": "pre-refactor selector order + healer kit rules (TC tooltips)",
+   "steps": [
+    {
+     "selector": "heal-forecast"
+    },
+    {
+     "id": "heal.raise-swift",
+     "when": [
+      "party.dead >= 1",
+      "mp >= 2400"
+     ],
+     "do": [
+      "healer.swiftcast"
+     ],
+     "weave": true,
+     "note": "即刻詠唱 before 復活."
+    },
+    {
+     "id": "heal.raise",
+     "when": [
+      "party.dead >= 1",
+      "mp >= 2400"
+     ],
+     "do": [
+      "cnj.raise"
+     ],
+     "target": "ally-dead"
+    },
+    {
+     "id": "heal.benediction",
+     "when": [
+      "in_combat",
+      "party.lowest.hp.pct < 25"
+     ],
+     "do": [
+      "whm.benediction"
+     ],
+     "weave": true,
+     "target": "ally-lowest"
+    },
+    {
+     "id": "heal.party-hot",
+     "when": [
+      "party.below.hp.pct >= 3",
+      "status.ally:medica_ii absent"
+     ],
+     "do": [
+      "cnj.medica_ii"
+     ],
+     "target": "self"
+    },
+    {
+     "id": "heal.party",
+     "when": [
+      "party.below.hp.pct >= 3",
+      "party.avg.hp.pct < 75"
+     ],
+     "do": [
+      "whm.afflatus_rapture",
+      "whm.cure3",
+      "cnj.medica"
+     ],
+     "target": "ally-lowest"
+    },
+    {
+     "id": "heal.lily-cap",
+     "when": [
+      "gauge:lily >= 3",
+      "party.lowest.hp.pct < 95"
+     ],
+     "do": [
+      "whm.afflatus_solace"
+     ],
+     "target": "ally-lowest",
+     "note": "Spend a lily before the 20 s generation overcaps."
+    },
+    {
+     "id": "heal.regen",
+     "when": [
+      "in_combat",
+      "tank.hp.pct < 90",
+      "status.ally:regen absent"
+     ],
+     "do": [
+      "whm.regen"
+     ],
+     "target": "ally-lowest"
+    },
+    {
+     "selector": "cleanse"
+    },
+    {
+     "selector": "acquire-target"
+    },
+    {
+     "selector": "song"
+    },
+    {
+     "selector": "charged-arrow"
+    },
+    {
+     "selector": "haste-on-boss"
+    },
+    {
+     "selector": "mitigation-on-telegraph"
+    },
+    {
+     "selector": "barrier-when-low"
+    },
+    {
+     "selector": "combo-heal"
+    },
+    {
+     "id": "dps.misery",
+     "when": [
+      "gauge:bloodLily >= 3"
+     ],
+     "do": [
+      "whm.afflatus_misery"
+     ]
+    },
+    {
+     "selector": "area-sweep"
+    },
+    {
+     "selector": "priority"
+    }
+   ]
+  },
+  {
+   "fromLevel": 35,
+   "toLevel": 100,
+   "status": "pending-reference",
+   "source": "TC tooltips of the Lv35-76 kit; recorded rotation differs (docs/jobs.md)",
+   "steps": [
+    {
+     "selector": "heal-forecast"
+    },
+    {
+     "id": "heal.raise-swift",
+     "when": [
+      "party.dead >= 1",
+      "mp >= 2400"
+     ],
+     "do": [
+      "healer.swiftcast"
+     ],
+     "weave": true,
+     "note": "即刻詠唱 before 復活."
+    },
+    {
+     "id": "heal.raise",
+     "when": [
+      "party.dead >= 1",
+      "mp >= 2400"
+     ],
+     "do": [
+      "cnj.raise"
+     ],
+     "target": "ally-dead"
+    },
+    {
+     "id": "heal.benediction",
+     "when": [
+      "in_combat",
+      "party.lowest.hp.pct < 25"
+     ],
+     "do": [
+      "whm.benediction"
+     ],
+     "weave": true,
+     "target": "ally-lowest"
+    },
+    {
+     "id": "heal.party-hot",
+     "when": [
+      "party.below.hp.pct >= 3",
+      "status.ally:medica_ii absent"
+     ],
+     "do": [
+      "cnj.medica_ii"
+     ],
+     "target": "self"
+    },
+    {
+     "id": "heal.party",
+     "when": [
+      "party.below.hp.pct >= 3",
+      "party.avg.hp.pct < 75"
+     ],
+     "do": [
+      "whm.afflatus_rapture",
+      "whm.cure3",
+      "cnj.medica"
+     ],
+     "target": "ally-lowest"
+    },
+    {
+     "id": "heal.lily-cap",
+     "when": [
+      "gauge:lily >= 3",
+      "party.lowest.hp.pct < 95"
+     ],
+     "do": [
+      "whm.afflatus_solace"
+     ],
+     "target": "ally-lowest",
+     "note": "Spend a lily before the 20 s generation overcaps."
+    },
+    {
+     "id": "heal.regen",
+     "when": [
+      "in_combat",
+      "tank.hp.pct < 90",
+      "status.ally:regen absent"
+     ],
+     "do": [
+      "whm.regen"
+     ],
+     "target": "ally-lowest"
+    },
+    {
+     "selector": "cleanse"
+    },
+    {
+     "selector": "acquire-target"
+    },
+    {
+     "selector": "song"
+    },
+    {
+     "selector": "charged-arrow"
+    },
+    {
+     "selector": "haste-on-boss"
+    },
+    {
+     "selector": "mitigation-on-telegraph"
+    },
+    {
+     "selector": "barrier-when-low"
+    },
+    {
+     "selector": "combo-heal"
+    },
+    {
+     "id": "dps.misery",
+     "when": [
+      "gauge:bloodLily >= 3"
+     ],
+     "do": [
+      "whm.afflatus_misery"
+     ]
+    },
+    {
+     "selector": "area-sweep"
+    },
+    {
+     "selector": "priority"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,1837 @@
+{
+ "schemaVersion": 1,
+ "job": "MRD",
+ "jobId": 3,
+ "names": {
+  "tc": "斧術士",
+  "en": "Marauder"
+ },
+ "kind": "class",
+ "inheritsClass": null,
+ "clientVersion": "2026.11.05.0000.0000",
+ "dataBasis": "TC Action/Trait sheets via tools/job_audit/local_excel.py; jobdata/MRD.json; per-level potencies decoded from ActionTransient with tools/job_audit/_skilldefs_sestr.py (rows 31, 37, 42, 38, 41, 46, 40, 7531, 7535, 7533, 7537, 7540, 7538).",
+ "patchNotes": "Installed TC data is the 7.3-era client (2026.11.05). Sources: The Balance Warrior leveling guide (S2, 7.4, updated 27 Dec 2025) covers Lv1-30 in four lines only; ffxivguild (S3) is Shadowbringers (Oct 2020); the Console Games Wiki Marauder page (S4) is undated and prints Heavy Swing 150 in its table but 240 in the core-mechanics text (the sheet gives 150 at Lv1-83); the Tank Guide (S5) is undated. S4 prints Reprisal 15 s while the decoded sheet gives 10 s until Lv98. The Lv30 class quest unlocks Warrior; 戰慄 (40) is already in the MRD class list at Lv30 and the class covers Lv1-30. Tank stance, Provoke, Shirk and mitigation timing are not covered by The Balance WAR pages: those rules use S3/S4/S5 and the sheet.",
+ "sources": [
+  {
+   "id": "S1",
+   "name": "TC local Action/Trait/ActionTransient sheets",
+   "url": "local:D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd (Action, ActionTransient decoded per level with tools/job_audit/_skilldefs_sestr.py, Trait)",
+   "type": "tc-local-sheet",
+   "patch": "2026.11.05.0000.0000",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "read",
+   "note": "rows 31, 37, 42, 38, 41, 46, 48, 40, 7531, 7535, 7533, 7537, 7538, 7540, trait 318"
+  },
+  {
+   "id": "S2",
+   "name": "The Balance: Warrior leveling guide",
+   "url": "https://thebalanceffxiv.com/jobs/tanks/warrior/leveling-guide",
+   "type": "community",
+   "patch": "7.4 (last updated 27 Dec 2025; changelog newest 18 Jul 2024)",
+   "retrieved": "2026-12-05",
+   "fetchStatus": "fetched (HTTP 200)",
+   "note": "Levels 1-30: keep Berserk on cooldown, combo GCDs and Overpower, Tomahawk opens single-target pulls, Overpower vs Storm's Path thresholds, Thrill of Battle as a shield. Does not mention Defiance, Rampart, Provoke or Shirk (confirmed on a second narrow fetch)."
+  },
+  {
+   "id": "S3",
+   "name": "ffxivguild.com: Marauder leveling guide (ShB updated)",
+   "url": "https://ffxivguild.com/?p=8222",
+   "type": "community",
+   "patch": "Shadowbringers (Sep-Oct 2020)",
+   "retrieved": "2026-12-05",
+   "fetchStatus": "fetched (HTTP 200)",
+   "note": "Defiance on when only tank; Heavy Swing > Maim > Storm's Path; Overpower 2+ before Lv26 and 3+ after; Tomahawk then Overpower for pulls; Rampart proactively; Provoke critical; Reprisal for raids; Thrill of Battle."
+  },
+  {
+   "id": "S4",
+   "name": "Console Games Wiki: Marauder",
+   "url": "https://ffxiv.consolegameswiki.com/wiki/Marauder",
+   "type": "community",
+   "patch": "unstated",
+   "retrieved": "2026-12-05",
+   "fetchStatus": "fetched (HTTP 200)",
+   "note": "Class action table with levels and tank role action list; potency inconsistency noted in patchNotes."
+  },
+  {
+   "id": "S5",
+   "name": "Console Games Wiki: Tank Guide",
+   "url": "https://ffxiv.consolegameswiki.com/wiki/Tank_Guide",
+   "type": "community",
+   "patch": "unstated",
+   "retrieved": "2026-12-05",
+   "fetchStatus": "fetched (HTTP 200)",
+   "note": "Stance on, damage builds enmity, tanks must establish enmity of all enemies in four-player instances, proactive and spread mitigation. Does not cover Provoke, Reprisal, pulling or tank swaps."
+  },
+  {
+   "id": "S6",
+   "name": "The Balance: Warrior basic guide",
+   "url": "https://thebalanceffxiv.com/jobs/tanks/warrior/basic-guide",
+   "type": "community",
+   "patch": "7.4 (updated 27 Dec 2025)",
+   "retrieved": "2026-12-05",
+   "fetchStatus": "fetched (HTTP 200)",
+   "note": "Level 100 oriented; used for role-action descriptions only. Says Warrior has no stance mechanic discussed."
+  },
+  {
+   "id": "S7",
+   "name": "The Balance: Warrior skills overview",
+   "url": "https://www.thebalanceffxiv.com/jobs/tanks/warrior/skills-overview/",
+   "type": "community",
+   "patch": "7.4 (updated 27 Dec 2025)",
+   "retrieved": "2026-12-05",
+   "fetchStatus": "fetched (HTTP 200)",
+   "note": "Defiance, Tomahawk, Provoke, Shirk, Rampart, Reprisal descriptions with recast."
+  },
+  {
+   "id": "S8",
+   "name": "Aeloria Codex: warrior leveling",
+   "url": "https://aeloria-codex.github.io/warrior-leveling.html",
+   "type": "community",
+   "patch": "unstated",
+   "retrieved": "2026-12-05",
+   "fetchStatus": "fetched (HTTP 200)",
+   "note": "No level-by-level breakdown, no stance/Provoke/Shirk coverage. Not cited by rules."
+  },
+  {
+   "id": "F1",
+   "name": "Icy Veins Warrior leveling",
+   "url": "https://icy-veins.com/ffxiv/warrior-leveling ; https://www.icy-veins.com/ffxiv/warrior-leveling",
+   "type": "community",
+   "patch": "7.4",
+   "retrieved": "2026-12-05",
+   "fetchStatus": "failed HTTP 403 (both hosts)",
+   "note": "Not used."
+  },
+  {
+   "id": "F2",
+   "name": "灰機 Wiki 战士",
+   "url": "https://ff14.huijiwiki.com/wiki/%E6%88%98%E5%A3%AB",
+   "type": "huiji",
+   "patch": "",
+   "retrieved": "2026-12-05",
+   "fetchStatus": "failed HTTP 403",
+   "note": "Not used."
+  }
+ ],
+ "conditionVocabulary": [
+  "see work/job_rotations/SCHEMA.md; added forms: level<=N; self.hp.pct<=N; target.ttk>=Ns; target.exists; not <cond>; in_combat / not in_combat; party.cotank.present; enemy.on_other_than_self (a hostile target not targeting me); combat.in_melee_range / not combat.in_melee_range; enemies.near.target(5)>=N (5 y around me); behavior rules use an empty do list; status names are TC names, ids not used"
+ ],
+ "brackets": [
+  {
+   "id": "MRD.b1",
+   "levelMin": 1,
+   "levelMax": 3,
+   "kitChange": "Start of class: 重劈 (31, 150) is the only attack; no stance or role action yet. Tank Mastery trait (防護精通) gives the 20% damage reduction.",
+   "newActions": [
+    {
+     "id": 31,
+     "name": "重劈",
+     "lv": 1
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "MRD.b1.st.1",
+     "when": "otherwise 重劈 (combo starter); also the opener of every combo",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 31,
+       "name": "重劈",
+       "en": "Heavy Swing"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3",
+      "S4"
+     ],
+     "arithmetic": "150 potency (rows decoded: 31 = 150 at Lv1-83).",
+     "note": "S3/S4: Heavy Swing -> Maim -> Storm's Path is the main chain."
+    }
+   ],
+   "aoe": null,
+   "opener": null,
+   "burst": [],
+   "resource": [],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "MRD.b1.mv.1",
+     "when": "moving: no ranged tool before Lv15; stay in melee range and keep the combo going",
+     "cond": [
+      "moving"
+     ],
+     "do": [],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Tomahawk (row 46) unlocks at Lv15; Heavy Swing/Maim need melee range.",
+     "note": "Planner fallback."
+    }
+   ],
+   "defensiveUtility": [],
+   "roleDuties": {
+    "enmity": [
+     {
+      "id": "MRD.b1.duty.enmity.1",
+      "when": "before Lv10 there is no stance: damage and the Tank Mastery trait are the only enmity; pull with Heavy Swing",
+      "cond": [
+       "level<=9"
+      ],
+      "do": [],
+      "basis": "sourced",
+      "sources": [
+       "S4"
+      ],
+      "note": "S4: Defiance appears at Lv10 (sheet row 48 also Lv10); trait Tank Mastery Lv1 (row 318)."
+     }
+    ],
+    "provokeShirk": [],
+    "pull": [
+     {
+      "id": "MRD.b1.duty.pull.1",
+      "when": "before Lv15 pull by attacking the first enemy in melee",
+      "cond": [
+       "not in_combat"
+      ],
+      "do": [
+       {
+        "actionId": 31,
+        "name": "重劈",
+        "en": "Heavy Swing"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "Tomahawk (46) unlocks at Lv15 (unlockLink quest).",
+      "note": ""
+     }
+    ],
+    "mitigation": [],
+    "partyMitigation": [],
+    "healing": [],
+    "mp": []
+   }
+  },
+  {
+   "id": "MRD.b2",
+   "levelMin": 4,
+   "levelMax": 5,
+   "kitChange": "凶殘裂 (37, Lv4): Heavy Swing -> Maim loop 200 per GCD.",
+   "newActions": [
+    {
+     "id": 37,
+     "name": "凶殘裂",
+     "lv": 4
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "MRD.b2.st.1",
+     "when": "combo.last 重劈: 凶殘裂 (combo 250 vs 100 uncombo)",
+     "cond": [
+      "combo.last:31",
+      "combo.window"
+     ],
+     "do": [
+      {
+       "actionId": 37,
+       "name": "凶殘裂",
+       "en": "Maim"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3",
+      "S4"
+     ],
+     "arithmetic": "250 potency in combo (row 37); loop (150+250)/2 = 200 per GCD before Lv26.",
+     "note": ""
+    },
+    {
+     "id": "MRD.b2.st.2",
+     "when": "otherwise 重劈 (combo starter); also the opener of every combo",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 31,
+       "name": "重劈",
+       "en": "Heavy Swing"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3",
+      "S4"
+     ],
+     "arithmetic": "150 potency (rows decoded: 31 = 150 at Lv1-83).",
+     "note": "S3/S4: Heavy Swing -> Maim -> Storm's Path is the main chain."
+    }
+   ],
+   "aoe": null,
+   "opener": null,
+   "burst": [],
+   "resource": [],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "MRD.b2.mv.1",
+     "when": "moving: no ranged tool before Lv15; stay in melee range and keep the combo going",
+     "cond": [
+      "moving"
+     ],
+     "do": [],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Tomahawk (row 46) unlocks at Lv15; Heavy Swing/Maim need melee range.",
+     "note": "Planner fallback."
+    }
+   ],
+   "defensiveUtility": [],
+   "roleDuties": {
+    "enmity": [
+     {
+      "id": "MRD.b2.duty.enmity.1",
+      "when": "before Lv10 there is no stance: damage and the Tank Mastery trait are the only enmity; pull with Heavy Swing",
+      "cond": [
+       "level<=9"
+      ],
+      "do": [],
+      "basis": "sourced",
+      "sources": [
+       "S4"
+      ],
+      "note": "S4: Defiance appears at Lv10 (sheet row 48 also Lv10); trait Tank Mastery Lv1 (row 318)."
+     }
+    ],
+    "provokeShirk": [],
+    "pull": [
+     {
+      "id": "MRD.b2.duty.pull.1",
+      "when": "before Lv15 pull by attacking the first enemy in melee",
+      "cond": [
+       "not in_combat"
+      ],
+      "do": [
+       {
+        "actionId": 31,
+        "name": "重劈",
+        "en": "Heavy Swing"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "Tomahawk (46) unlocks at Lv15 (unlockLink quest).",
+      "note": ""
+     }
+    ],
+    "mitigation": [],
+    "partyMitigation": [],
+    "healing": [],
+    "mp": []
+   }
+  },
+  {
+   "id": "MRD.b3",
+   "levelMin": 6,
+   "levelMax": 9,
+   "kitChange": "狂暴 (38, Lv6) 3-stack crit+direct hit buff, 鐵壁 (7531, Lv8).",
+   "newActions": [
+    {
+     "id": 38,
+     "name": "狂暴",
+     "lv": 6
+    },
+    {
+     "id": 7531,
+     "name": "鐵壁",
+     "lv": 8
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "MRD.b3.st.1",
+     "when": "combo.last 重劈: 凶殘裂 (combo 250 vs 100 uncombo)",
+     "cond": [
+      "combo.last:31",
+      "combo.window"
+     ],
+     "do": [
+      {
+       "actionId": 37,
+       "name": "凶殘裂",
+       "en": "Maim"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3",
+      "S4"
+     ],
+     "arithmetic": "250 potency in combo (row 37); loop (150+250)/2 = 200 per GCD before Lv26.",
+     "note": ""
+    },
+    {
+     "id": "MRD.b3.st.2",
+     "when": "otherwise 重劈 (combo starter); also the opener of every combo",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 31,
+       "name": "重劈",
+       "en": "Heavy Swing"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3",
+      "S4"
+     ],
+     "arithmetic": "150 potency (rows decoded: 31 = 150 at Lv1-83).",
+     "note": "S3/S4: Heavy Swing -> Maim -> Storm's Path is the main chain."
+    }
+   ],
+   "aoe": null,
+   "opener": null,
+   "burst": [
+    {
+     "id": "MRD.b3.burst.1",
+     "when": "use 狂暴 only if the fight lasts >=15 s",
+     "cond": [
+      "cooldown.ready:38",
+      "target.ttk>=15s"
+     ],
+     "do": [
+      {
+       "actionId": 38,
+       "name": "狂暴",
+       "en": "Berserk"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Buff is 15 s (about 6 GCDs); starting it when the target dies in <15 s wastes part of the 60 s cooldown for nothing, otherwise no cost.",
+     "note": "Planner guard; S2 says no downside."
+    },
+    {
+     "id": "MRD.b3.burst.2",
+     "when": "keep 狂暴 on cooldown (3 stacks, 15 s, weaponskills guaranteed critical + direct hit); no downside at this level",
+     "cond": [
+      "cooldown.ready:38"
+     ],
+     "do": [
+      {
+       "actionId": 38,
+       "name": "狂暴",
+       "en": "Berserk"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "arithmetic": "60 s recast (row 38); with no gauge system before Lv35 there is nothing to hold for.",
+     "note": "S2: use Berserk on cooldown. S3: use often enough to keep its duration maximized."
+    }
+   ],
+   "resource": [],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "MRD.b3.mv.1",
+     "when": "moving: no ranged tool before Lv15; stay in melee range and keep the combo going",
+     "cond": [
+      "moving"
+     ],
+     "do": [],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Tomahawk (row 46) unlocks at Lv15; Heavy Swing/Maim need melee range.",
+     "note": "Planner fallback."
+    }
+   ],
+   "defensiveUtility": [],
+   "roleDuties": {
+    "enmity": [
+     {
+      "id": "MRD.b3.duty.enmity.1",
+      "when": "before Lv10 there is no stance: damage and the Tank Mastery trait are the only enmity; pull with Heavy Swing",
+      "cond": [
+       "level<=9"
+      ],
+      "do": [],
+      "basis": "sourced",
+      "sources": [
+       "S4"
+      ],
+      "note": "S4: Defiance appears at Lv10 (sheet row 48 also Lv10); trait Tank Mastery Lv1 (row 318)."
+     }
+    ],
+    "provokeShirk": [],
+    "pull": [
+     {
+      "id": "MRD.b3.duty.pull.1",
+      "when": "before Lv15 pull by attacking the first enemy in melee",
+      "cond": [
+       "not in_combat"
+      ],
+      "do": [
+       {
+        "actionId": 31,
+        "name": "重劈",
+        "en": "Heavy Swing"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "Tomahawk (46) unlocks at Lv15 (unlockLink quest).",
+      "note": ""
+     }
+    ],
+    "mitigation": [
+     {
+      "id": "MRD.b3.duty.mitigation.1",
+      "when": "Lv8+: 鐵壁 before a dungeon pull of 3+ enemies on me or a known heavy hit (use proactively at high HP, not when almost dead)",
+      "cond": [
+       "cooldown.ready:7531",
+       "enemies.near.target(5)>=3",
+       "level>=8"
+      ],
+      "do": [
+       {
+        "actionId": 7531,
+        "name": "鐵壁",
+        "en": "Rampart"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1",
+       "S3",
+       "S5"
+      ],
+      "arithmetic": "20% damage reduction for 20 s on 90 s (decoded row 7531): one use covers one pack-pull or one buster; 3+ enemies is an implementer pack trigger.",
+      "note": "S3: Rampart before you are in danger, not when about to die. S5: use defensives proactively; spread cooldowns because stacked mitigation has diminishing returns."
+     },
+     {
+      "id": "MRD.b3.duty.mitigation.2",
+      "when": "incoming tank buster: 鐵壁 (first, it is the cheapest)",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:7531",
+       "level>=8"
+      ],
+      "do": [
+       {
+        "actionId": 7531,
+        "name": "鐵壁",
+        "en": "Rampart"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1",
+       "S5"
+      ],
+      "arithmetic": "Rampart is the only tank-buster mitigation unlocked at Lv8-29 (rows 7531, 7535 Lv22, 40 Lv30 are the others).",
+      "note": "S5: spread defensives; the first tank-buster tool is Rampart in this level range (nothing else is unlocked)."
+     }
+    ],
+    "partyMitigation": [],
+    "healing": [],
+    "mp": []
+   }
+  },
+  {
+   "id": "MRD.b4",
+   "levelMin": 10,
+   "levelMax": 14,
+   "kitChange": "超壓斧 (41, Lv10) AoE; 守護 (48, Lv10) stance; 下踢 (7540, Lv12).",
+   "newActions": [
+    {
+     "id": 41,
+     "name": "超壓斧",
+     "lv": 10
+    },
+    {
+     "id": 48,
+     "name": "守護",
+     "lv": 10
+    },
+    {
+     "id": 7540,
+     "name": "下踢",
+     "lv": 12
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "MRD.b4.st.1",
+     "when": "combo.last 重劈: 凶殘裂 (combo 250 vs 100 uncombo)",
+     "cond": [
+      "combo.last:31",
+      "combo.window"
+     ],
+     "do": [
+      {
+       "actionId": 37,
+       "name": "凶殘裂",
+       "en": "Maim"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3",
+      "S4"
+     ],
+     "arithmetic": "250 potency in combo (row 37); loop (150+250)/2 = 200 per GCD before Lv26.",
+     "note": ""
+    },
+    {
+     "id": "MRD.b4.st.2",
+     "when": "otherwise 重劈 (combo starter); also the opener of every combo",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 31,
+       "name": "重劈",
+       "en": "Heavy Swing"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3",
+      "S4"
+     ],
+     "arithmetic": "150 potency (rows decoded: 31 = 150 at Lv1-83).",
+     "note": "S3/S4: Heavy Swing -> Maim -> Storm's Path is the main chain."
+    }
+   ],
+   "aoe": {
+    "threshold": 2,
+    "thresholdArithmetic": "Single-target loop (150+250)/2 = 200 per GCD; Overpower 110 per target: 1 target 110, 2 targets 220 (about equal, ahead), 3 targets 330.",
+    "thresholdNote": "S2/S3 agree 2+ before Lv26 (S2 says equal at 2).",
+    "rules": [
+     {
+      "id": "MRD.b4.aoe.1",
+      "when": "2+ enemies within 5 y: 超壓斧 instead of the single-target combo (Lv10-25, no Storm's Path yet)",
+      "cond": [
+       "enemies.near.target(5)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 41,
+        "name": "超壓斧",
+        "en": "Overpower"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2",
+       "S3"
+      ],
+      "arithmetic": "110 n vs 200 per GCD for the HS/Maim loop: n=2 gives 220 (about equal), n=3 gives 330.",
+      "note": "S2: Overpower equals Storm's Path at 2 targets before Lv26. S3: 2+ targets before 26."
+     }
+    ]
+   },
+   "opener": null,
+   "burst": [
+    {
+     "id": "MRD.b4.burst.1",
+     "when": "use 狂暴 only if the fight lasts >=15 s",
+     "cond": [
+      "cooldown.ready:38",
+      "target.ttk>=15s"
+     ],
+     "do": [
+      {
+       "actionId": 38,
+       "name": "狂暴",
+       "en": "Berserk"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Buff is 15 s (about 6 GCDs); starting it when the target dies in <15 s wastes part of the 60 s cooldown for nothing, otherwise no cost.",
+     "note": "Planner guard; S2 says no downside."
+    },
+    {
+     "id": "MRD.b4.burst.2",
+     "when": "keep 狂暴 on cooldown (3 stacks, 15 s, weaponskills guaranteed critical + direct hit); no downside at this level",
+     "cond": [
+      "cooldown.ready:38"
+     ],
+     "do": [
+      {
+       "actionId": 38,
+       "name": "狂暴",
+       "en": "Berserk"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "arithmetic": "60 s recast (row 38); with no gauge system before Lv35 there is nothing to hold for.",
+     "note": "S2: use Berserk on cooldown. S3: use often enough to keep its duration maximized."
+    }
+   ],
+   "resource": [],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "MRD.b4.mv.1",
+     "when": "moving: no ranged tool before Lv15; stay in melee range and keep the combo going",
+     "cond": [
+      "moving"
+     ],
+     "do": [],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Tomahawk (row 46) unlocks at Lv15; Heavy Swing/Maim need melee range.",
+     "note": "Planner fallback."
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "MRD.b4.util.1",
+     "when": "Lv12+: 下踢 stun on a dangerous add or a charging enemy that is not a boss",
+     "cond": [
+      "enemy.casting.interruptible",
+      "level>=12"
+     ],
+     "do": [
+      {
+       "actionId": 7540,
+       "name": "下踢",
+       "en": "Low Blow"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3",
+      "S4"
+     ],
+     "arithmetic": "5 s stun, 25 s recast (row 7540).",
+     "note": "S3/S4 list Low Blow as an instant stun; use rules vs bosses are behavioural."
+    }
+   ],
+   "roleDuties": {
+    "enmity": [
+     {
+      "id": "MRD.b4.duty.enmity.1",
+      "when": "Lv10+: 守護 (Defiance) on whenever I am the active/only tank (the button toggles: press only when absent); release it only when a co-tank is the main tank",
+      "cond": [
+       "status.self:守護 absent",
+       "level>=10"
+      ],
+      "do": [
+       {
+        "actionId": 48,
+        "name": "守護",
+        "en": "Defiance"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3",
+       "S5"
+      ],
+      "arithmetic": "Sheet row 48: greatly raises enmity generated until pressed again; recast 2 s.",
+      "note": "S3: keep Defiance on whenever you are the only tank (solo, non-raid dungeon). S5: since Shadowbringers damage dealt with the stance on builds enmity."
+     },
+     {
+      "id": "MRD.b4.duty.enmity.2",
+      "when": "2+ enemies in range and at least one not on me: 超壓斧 (raises enmity on all)",
+      "cond": [
+       "enemies.near.target(5)>=2",
+       "enemy.on_other_than_self"
+      ],
+      "do": [
+       {
+        "actionId": 41,
+        "name": "超壓斧",
+        "en": "Overpower"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3",
+       "S5"
+      ],
+      "arithmetic": "Sheet row 41 and later 16462 carry 提升仇恨 (raise enmity).",
+      "note": "S3: Overpower to build aggro on packs. S5: tanks in four-player instances must establish enmity on all enemies."
+     },
+     {
+      "id": "MRD.b4.duty.enmity.3",
+      "when": "keep attacking the target continuously: damage under the stance is what builds single-target enmity",
+      "cond": [
+       "target.exists"
+      ],
+      "do": [],
+      "basis": "sourced",
+      "sources": [
+       "S5"
+      ],
+      "note": "S5: your damage is your enmity; tanks are expected to deal about 60-70% of a DPS."
+     }
+    ],
+    "provokeShirk": [],
+    "pull": [
+     {
+      "id": "MRD.b4.duty.pull.1",
+      "when": "before Lv15 pull by attacking the first enemy in melee",
+      "cond": [
+       "not in_combat"
+      ],
+      "do": [
+       {
+        "actionId": 31,
+        "name": "重劈",
+        "en": "Heavy Swing"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "Tomahawk (46) unlocks at Lv15 (unlockLink quest).",
+      "note": ""
+     }
+    ],
+    "mitigation": [
+     {
+      "id": "MRD.b4.duty.mitigation.1",
+      "when": "Lv8+: 鐵壁 before a dungeon pull of 3+ enemies on me or a known heavy hit (use proactively at high HP, not when almost dead)",
+      "cond": [
+       "cooldown.ready:7531",
+       "enemies.near.target(5)>=3",
+       "level>=8"
+      ],
+      "do": [
+       {
+        "actionId": 7531,
+        "name": "鐵壁",
+        "en": "Rampart"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1",
+       "S3",
+       "S5"
+      ],
+      "arithmetic": "20% damage reduction for 20 s on 90 s (decoded row 7531): one use covers one pack-pull or one buster; 3+ enemies is an implementer pack trigger.",
+      "note": "S3: Rampart before you are in danger, not when about to die. S5: use defensives proactively; spread cooldowns because stacked mitigation has diminishing returns."
+     },
+     {
+      "id": "MRD.b4.duty.mitigation.2",
+      "when": "incoming tank buster: 鐵壁 (first, it is the cheapest)",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:7531",
+       "level>=8"
+      ],
+      "do": [
+       {
+        "actionId": 7531,
+        "name": "鐵壁",
+        "en": "Rampart"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1",
+       "S5"
+      ],
+      "arithmetic": "Rampart is the only tank-buster mitigation unlocked at Lv8-29 (rows 7531, 7535 Lv22, 40 Lv30 are the others).",
+      "note": "S5: spread defensives; the first tank-buster tool is Rampart in this level range (nothing else is unlocked)."
+     }
+    ],
+    "partyMitigation": [],
+    "healing": [],
+    "mp": []
+   }
+  },
+  {
+   "id": "MRD.b5",
+   "levelMin": 15,
+   "levelMax": 25,
+   "kitChange": "飛斧 (46, Lv15) ranged pull; 挑釁 (7533, Lv15); 插言 (7538, Lv18); 雪仇 (7535, Lv22).",
+   "newActions": [
+    {
+     "id": 46,
+     "name": "飛斧",
+     "lv": 15
+    },
+    {
+     "id": 7533,
+     "name": "挑釁",
+     "lv": 15
+    },
+    {
+     "id": 7538,
+     "name": "插言",
+     "lv": 18
+    },
+    {
+     "id": 7535,
+     "name": "雪仇",
+     "lv": 22
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "MRD.b5.st.1",
+     "when": "combo.last 重劈: 凶殘裂 (combo 250 vs 100 uncombo)",
+     "cond": [
+      "combo.last:31",
+      "combo.window"
+     ],
+     "do": [
+      {
+       "actionId": 37,
+       "name": "凶殘裂",
+       "en": "Maim"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3",
+      "S4"
+     ],
+     "arithmetic": "250 potency in combo (row 37); loop (150+250)/2 = 200 per GCD before Lv26.",
+     "note": ""
+    },
+    {
+     "id": "MRD.b5.st.2",
+     "when": "otherwise 重劈 (combo starter); also the opener of every combo",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 31,
+       "name": "重劈",
+       "en": "Heavy Swing"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3",
+      "S4"
+     ],
+     "arithmetic": "150 potency (rows decoded: 31 = 150 at Lv1-83).",
+     "note": "S3/S4: Heavy Swing -> Maim -> Storm's Path is the main chain."
+    }
+   ],
+   "aoe": {
+    "threshold": 2,
+    "thresholdArithmetic": "Same as b4: Overpower 220 at 2 targets vs 200 loop; 330 at 3.",
+    "thresholdNote": "",
+    "rules": [
+     {
+      "id": "MRD.b5.aoe.1",
+      "when": "2+ enemies within 5 y: 超壓斧 instead of the single-target combo (Lv10-25, no Storm's Path yet)",
+      "cond": [
+       "enemies.near.target(5)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 41,
+        "name": "超壓斧",
+        "en": "Overpower"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2",
+       "S3"
+      ],
+      "arithmetic": "110 n vs 200 per GCD for the HS/Maim loop: n=2 gives 220 (about equal), n=3 gives 330.",
+      "note": "S2: Overpower equals Storm's Path at 2 targets before Lv26. S3: 2+ targets before 26."
+     }
+    ]
+   },
+   "opener": null,
+   "burst": [
+    {
+     "id": "MRD.b5.burst.1",
+     "when": "use 狂暴 only if the fight lasts >=15 s",
+     "cond": [
+      "cooldown.ready:38",
+      "target.ttk>=15s"
+     ],
+     "do": [
+      {
+       "actionId": 38,
+       "name": "狂暴",
+       "en": "Berserk"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Buff is 15 s (about 6 GCDs); starting it when the target dies in <15 s wastes part of the 60 s cooldown for nothing, otherwise no cost.",
+     "note": "Planner guard; S2 says no downside."
+    },
+    {
+     "id": "MRD.b5.burst.2",
+     "when": "keep 狂暴 on cooldown (3 stacks, 15 s, weaponskills guaranteed critical + direct hit); no downside at this level",
+     "cond": [
+      "cooldown.ready:38"
+     ],
+     "do": [
+      {
+       "actionId": 38,
+       "name": "狂暴",
+       "en": "Berserk"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "arithmetic": "60 s recast (row 38); with no gauge system before Lv35 there is nothing to hold for.",
+     "note": "S2: use Berserk on cooldown. S3: use often enough to keep its duration maximized."
+    }
+   ],
+   "resource": [],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "MRD.b5.mv.1",
+     "when": "out of melee range at Lv15+: 飛斧 (range 20) keeps damage going but breaks the combo",
+     "cond": [
+      "moving",
+      "not combat.in_melee_range",
+      "level>=15"
+     ],
+     "do": [
+      {
+       "actionId": 46,
+       "name": "飛斧",
+       "en": "Tomahawk"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Heavy Swing/Maim/Storm's Path need melee range; Tomahawk has range 20 (row 46) and no cast time.",
+     "note": "Planner fallback so DPS does not stop when out of reach; it breaks the combo."
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "MRD.b5.util.1",
+     "when": "Lv12+: 下踢 stun on a dangerous add or a charging enemy that is not a boss",
+     "cond": [
+      "enemy.casting.interruptible",
+      "level>=12"
+     ],
+     "do": [
+      {
+       "actionId": 7540,
+       "name": "下踢",
+       "en": "Low Blow"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3",
+      "S4"
+     ],
+     "arithmetic": "5 s stun, 25 s recast (row 7540).",
+     "note": "S3/S4 list Low Blow as an instant stun; use rules vs bosses are behavioural."
+    },
+    {
+     "id": "MRD.b5.util.2",
+     "when": "Lv18+: 插言 on an interruptible cast",
+     "cond": [
+      "enemy.casting.interruptible",
+      "level>=18"
+     ],
+     "do": [
+      {
+       "actionId": 7538,
+       "name": "插言",
+       "en": "Interject"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3",
+      "S4"
+     ],
+     "arithmetic": "30 s recast (row 7538).",
+     "note": "S3/S4."
+    }
+   ],
+   "roleDuties": {
+    "enmity": [
+     {
+      "id": "MRD.b5.duty.enmity.1",
+      "when": "Lv10+: 守護 (Defiance) on whenever I am the active/only tank (the button toggles: press only when absent); release it only when a co-tank is the main tank",
+      "cond": [
+       "status.self:守護 absent",
+       "level>=10"
+      ],
+      "do": [
+       {
+        "actionId": 48,
+        "name": "守護",
+        "en": "Defiance"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3",
+       "S5"
+      ],
+      "arithmetic": "Sheet row 48: greatly raises enmity generated until pressed again; recast 2 s.",
+      "note": "S3: keep Defiance on whenever you are the only tank (solo, non-raid dungeon). S5: since Shadowbringers damage dealt with the stance on builds enmity."
+     },
+     {
+      "id": "MRD.b5.duty.enmity.2",
+      "when": "2+ enemies in range and at least one not on me: 超壓斧 (raises enmity on all)",
+      "cond": [
+       "enemies.near.target(5)>=2",
+       "enemy.on_other_than_self"
+      ],
+      "do": [
+       {
+        "actionId": 41,
+        "name": "超壓斧",
+        "en": "Overpower"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3",
+       "S5"
+      ],
+      "arithmetic": "Sheet row 41 and later 16462 carry 提升仇恨 (raise enmity).",
+      "note": "S3: Overpower to build aggro on packs. S5: tanks in four-player instances must establish enmity on all enemies."
+     },
+     {
+      "id": "MRD.b5.duty.enmity.3",
+      "when": "keep attacking the target continuously: damage under the stance is what builds single-target enmity",
+      "cond": [
+       "target.exists"
+      ],
+      "do": [],
+      "basis": "sourced",
+      "sources": [
+       "S5"
+      ],
+      "note": "S5: your damage is your enmity; tanks are expected to deal about 60-70% of a DPS."
+     }
+    ],
+    "provokeShirk": [
+     {
+      "id": "MRD.b5.duty.provokeShirk.1",
+      "when": "Lv15+: 挑釁 when an enemy is not targeting me",
+      "cond": [
+       "enemy.on_other_than_self",
+       "level>=15"
+      ],
+      "do": [
+       {
+        "actionId": 7533,
+        "name": "挑釁",
+        "en": "Provoke"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "arithmetic": "30 s recast; sets my enmity to top then raises it (sheet row 7533).",
+      "note": "S3: critical for pulling back enemies."
+     }
+    ],
+    "pull": [
+     {
+      "id": "MRD.b5.duty.pull.1",
+      "when": "Lv15+: pull with 飛斧 then fight where the pack gathers; before Lv15 walk in with 重劈",
+      "cond": [
+       "not in_combat",
+       "level>=15"
+      ],
+      "do": [
+       {
+        "actionId": 46,
+        "name": "飛斧",
+        "en": "Tomahawk"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2",
+       "S3"
+      ],
+      "note": "S3: Tomahawk the main target, then Overpower. S2: Tomahawk opens single-target pulls."
+     },
+     {
+      "id": "MRD.b5.duty.pull.2",
+      "when": "before Lv15 pull by attacking the first enemy in melee",
+      "cond": [
+       "not in_combat"
+      ],
+      "do": [
+       {
+        "actionId": 31,
+        "name": "重劈",
+        "en": "Heavy Swing"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "Tomahawk (46) unlocks at Lv15 (unlockLink quest).",
+      "note": ""
+     }
+    ],
+    "mitigation": [
+     {
+      "id": "MRD.b5.duty.mitigation.1",
+      "when": "Lv8+: 鐵壁 before a dungeon pull of 3+ enemies on me or a known heavy hit (use proactively at high HP, not when almost dead)",
+      "cond": [
+       "cooldown.ready:7531",
+       "enemies.near.target(5)>=3",
+       "level>=8"
+      ],
+      "do": [
+       {
+        "actionId": 7531,
+        "name": "鐵壁",
+        "en": "Rampart"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1",
+       "S3",
+       "S5"
+      ],
+      "arithmetic": "20% damage reduction for 20 s on 90 s (decoded row 7531): one use covers one pack-pull or one buster; 3+ enemies is an implementer pack trigger.",
+      "note": "S3: Rampart before you are in danger, not when about to die. S5: use defensives proactively; spread cooldowns because stacked mitigation has diminishing returns."
+     },
+     {
+      "id": "MRD.b5.duty.mitigation.2",
+      "when": "incoming tank buster: 鐵壁 (first, it is the cheapest)",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:7531",
+       "level>=8"
+      ],
+      "do": [
+       {
+        "actionId": 7531,
+        "name": "鐵壁",
+        "en": "Rampart"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1",
+       "S5"
+      ],
+      "arithmetic": "Rampart is the only tank-buster mitigation unlocked at Lv8-29 (rows 7531, 7535 Lv22, 40 Lv30 are the others).",
+      "note": "S5: spread defensives; the first tank-buster tool is Rampart in this level range (nothing else is unlocked)."
+     }
+    ],
+    "partyMitigation": [
+     {
+      "id": "MRD.b5.duty.partyMitigation.1",
+      "when": "Lv22+: 雪仇 on big pulls/raid hits (10% less damage from nearby enemies, 10 s)",
+      "cond": [
+       "incoming.raidwide",
+       "cooldown.ready:7535",
+       "level>=22"
+      ],
+      "do": [
+       {
+        "actionId": 7535,
+        "name": "雪仇",
+        "en": "Reprisal"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3",
+       "S4"
+      ],
+      "arithmetic": "10% for 10 s (decoded row 7535; 15 s from Lv98), 60 s.",
+      "note": "S3: mainly for raids. S4: 10%, 60 s recast (S4 prints 15 s; sheet says 10 s until Lv98)."
+     },
+     {
+      "id": "MRD.b5.duty.partyMitigation.2",
+      "when": "Lv22+: dungeon pull of 4+ enemies on me: 雪仇",
+      "cond": [
+       "enemies.near.target(5)>=4",
+       "cooldown.ready:7535",
+       "level>=22"
+      ],
+      "do": [
+       {
+        "actionId": 7535,
+        "name": "雪仇",
+        "en": "Reprisal"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "Reduces damage dealt by nearby enemies 10%; on a 4+ pack it affects every hit.",
+      "note": "Implementer inference, no fetched source states a pack threshold."
+     }
+    ],
+    "healing": [],
+    "mp": []
+   }
+  },
+  {
+   "id": "MRD.b6",
+   "levelMin": 26,
+   "levelMax": 30,
+   "kitChange": "暴風斬 (42, Lv26): 3-step loop 260 per GCD; 戰慄 (40, Lv30).",
+   "newActions": [
+    {
+     "id": 42,
+     "name": "暴風斬",
+     "lv": 26
+    },
+    {
+     "id": 40,
+     "name": "戰慄",
+     "lv": 30
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "MRD.b6.st.1",
+     "when": "combo.last 凶殘裂: 暴風斬 (380 in combo; heals 250 on success)",
+     "cond": [
+      "combo.last:37",
+      "combo.window"
+     ],
+     "do": [
+      {
+       "actionId": 42,
+       "name": "暴風斬",
+       "en": "Storm's Path"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3",
+      "S4"
+     ],
+     "arithmetic": "380 in combo (row 42). Loop (150+250+380)/3 = 260 per GCD vs 200 for the two-step loop.",
+     "note": "S3: Heavy Swing > Maim > Storm's Path is the L30 single-target rotation."
+    },
+    {
+     "id": "MRD.b6.st.2",
+     "when": "combo.last 重劈: 凶殘裂 (combo 250 vs 100 uncombo)",
+     "cond": [
+      "combo.last:31",
+      "combo.window"
+     ],
+     "do": [
+      {
+       "actionId": 37,
+       "name": "凶殘裂",
+       "en": "Maim"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3",
+      "S4"
+     ],
+     "arithmetic": "250 potency in combo (row 37); loop (150+250)/2 = 200 per GCD before Lv26.",
+     "note": ""
+    },
+    {
+     "id": "MRD.b6.st.3",
+     "when": "otherwise 重劈 (combo starter); also the opener of every combo",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 31,
+       "name": "重劈",
+       "en": "Heavy Swing"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3",
+      "S4"
+     ],
+     "arithmetic": "150 potency (rows decoded: 31 = 150 at Lv1-83).",
+     "note": "S3/S4: Heavy Swing -> Maim -> Storm's Path is the main chain."
+    }
+   ],
+   "aoe": {
+    "threshold": 3,
+    "thresholdArithmetic": "Single-target loop (150+250+380)/3 = 260; Overpower 110 n: 2 targets 220 (<260), 3 targets 330 (>260).",
+    "thresholdNote": "S2 and S3 agree: 3+ from Lv26.",
+    "rules": [
+     {
+      "id": "MRD.b6.aoe.1",
+      "when": "3+ enemies within 5 y: 超壓斧 (Lv26+; with Storm's Path the loop is 260)",
+      "cond": [
+       "enemies.near.target(5)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 41,
+        "name": "超壓斧",
+        "en": "Overpower"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2",
+       "S3"
+      ],
+      "arithmetic": "110 n vs 260 loop: n=2 gives 220 (<260), n=3 gives 330.",
+      "note": "S2: from Lv26 Overpower is better at 3 targets and up. S3: 3+ after 26."
+     }
+    ]
+   },
+   "opener": null,
+   "burst": [
+    {
+     "id": "MRD.b6.burst.1",
+     "when": "use 狂暴 only if the fight lasts >=15 s",
+     "cond": [
+      "cooldown.ready:38",
+      "target.ttk>=15s"
+     ],
+     "do": [
+      {
+       "actionId": 38,
+       "name": "狂暴",
+       "en": "Berserk"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Buff is 15 s (about 6 GCDs); starting it when the target dies in <15 s wastes part of the 60 s cooldown for nothing, otherwise no cost.",
+     "note": "Planner guard; S2 says no downside."
+    },
+    {
+     "id": "MRD.b6.burst.2",
+     "when": "keep 狂暴 on cooldown (3 stacks, 15 s, weaponskills guaranteed critical + direct hit); no downside at this level",
+     "cond": [
+      "cooldown.ready:38"
+     ],
+     "do": [
+      {
+       "actionId": 38,
+       "name": "狂暴",
+       "en": "Berserk"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "arithmetic": "60 s recast (row 38); with no gauge system before Lv35 there is nothing to hold for.",
+     "note": "S2: use Berserk on cooldown. S3: use often enough to keep its duration maximized."
+    }
+   ],
+   "resource": [],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "MRD.b6.mv.1",
+     "when": "out of melee range at Lv15+: 飛斧 (range 20) keeps damage going but breaks the combo",
+     "cond": [
+      "moving",
+      "not combat.in_melee_range",
+      "level>=15"
+     ],
+     "do": [
+      {
+       "actionId": 46,
+       "name": "飛斧",
+       "en": "Tomahawk"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Heavy Swing/Maim/Storm's Path need melee range; Tomahawk has range 20 (row 46) and no cast time.",
+     "note": "Planner fallback so DPS does not stop when out of reach; it breaks the combo."
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "MRD.b6.util.1",
+     "when": "Lv12+: 下踢 stun on a dangerous add or a charging enemy that is not a boss",
+     "cond": [
+      "enemy.casting.interruptible",
+      "level>=12"
+     ],
+     "do": [
+      {
+       "actionId": 7540,
+       "name": "下踢",
+       "en": "Low Blow"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3",
+      "S4"
+     ],
+     "arithmetic": "5 s stun, 25 s recast (row 7540).",
+     "note": "S3/S4 list Low Blow as an instant stun; use rules vs bosses are behavioural."
+    },
+    {
+     "id": "MRD.b6.util.2",
+     "when": "Lv18+: 插言 on an interruptible cast",
+     "cond": [
+      "enemy.casting.interruptible",
+      "level>=18"
+     ],
+     "do": [
+      {
+       "actionId": 7538,
+       "name": "插言",
+       "en": "Interject"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3",
+      "S4"
+     ],
+     "arithmetic": "30 s recast (row 7538).",
+     "note": "S3/S4."
+    }
+   ],
+   "roleDuties": {
+    "enmity": [
+     {
+      "id": "MRD.b6.duty.enmity.1",
+      "when": "Lv10+: 守護 (Defiance) on whenever I am the active/only tank (the button toggles: press only when absent); release it only when a co-tank is the main tank",
+      "cond": [
+       "status.self:守護 absent",
+       "level>=10"
+      ],
+      "do": [
+       {
+        "actionId": 48,
+        "name": "守護",
+        "en": "Defiance"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3",
+       "S5"
+      ],
+      "arithmetic": "Sheet row 48: greatly raises enmity generated until pressed again; recast 2 s.",
+      "note": "S3: keep Defiance on whenever you are the only tank (solo, non-raid dungeon). S5: since Shadowbringers damage dealt with the stance on builds enmity."
+     },
+     {
+      "id": "MRD.b6.duty.enmity.2",
+      "when": "2+ enemies in range and at least one not on me: 超壓斧 (raises enmity on all)",
+      "cond": [
+       "enemies.near.target(5)>=2",
+       "enemy.on_other_than_self"
+      ],
+      "do": [
+       {
+        "actionId": 41,
+        "name": "超壓斧",
+        "en": "Overpower"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3",
+       "S5"
+      ],
+      "arithmetic": "Sheet row 41 and later 16462 carry 提升仇恨 (raise enmity).",
+      "note": "S3: Overpower to build aggro on packs. S5: tanks in four-player instances must establish enmity on all enemies."
+     },
+     {
+      "id": "MRD.b6.duty.enmity.3",
+      "when": "keep attacking the target continuously: damage under the stance is what builds single-target enmity",
+      "cond": [
+       "target.exists"
+      ],
+      "do": [],
+      "basis": "sourced",
+      "sources": [
+       "S5"
+      ],
+      "note": "S5: your damage is your enmity; tanks are expected to deal about 60-70% of a DPS."
+     }
+    ],
+    "provokeShirk": [
+     {
+      "id": "MRD.b6.duty.provokeShirk.1",
+      "when": "Lv15+: 挑釁 when an enemy is not targeting me",
+      "cond": [
+       "enemy.on_other_than_self",
+       "level>=15"
+      ],
+      "do": [
+       {
+        "actionId": 7533,
+        "name": "挑釁",
+        "en": "Provoke"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "arithmetic": "30 s recast; sets my enmity to top then raises it (sheet row 7533).",
+      "note": "S3: critical for pulling back enemies."
+     }
+    ],
+    "pull": [
+     {
+      "id": "MRD.b6.duty.pull.1",
+      "when": "Lv15+: pull with 飛斧 then fight where the pack gathers; before Lv15 walk in with 重劈",
+      "cond": [
+       "not in_combat",
+       "level>=15"
+      ],
+      "do": [
+       {
+        "actionId": 46,
+        "name": "飛斧",
+        "en": "Tomahawk"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2",
+       "S3"
+      ],
+      "note": "S3: Tomahawk the main target, then Overpower. S2: Tomahawk opens single-target pulls."
+     },
+     {
+      "id": "MRD.b6.duty.pull.2",
+      "when": "before Lv15 pull by attacking the first enemy in melee",
+      "cond": [
+       "not in_combat"
+      ],
+      "do": [
+       {
+        "actionId": 31,
+        "name": "重劈",
+        "en": "Heavy Swing"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "Tomahawk (46) unlocks at Lv15 (unlockLink quest).",
+      "note": ""
+     }
+    ],
+    "mitigation": [
+     {
+      "id": "MRD.b6.duty.mitigation.1",
+      "when": "Lv8+: 鐵壁 before a dungeon pull of 3+ enemies on me or a known heavy hit (use proactively at high HP, not when almost dead)",
+      "cond": [
+       "cooldown.ready:7531",
+       "enemies.near.target(5)>=3",
+       "level>=8"
+      ],
+      "do": [
+       {
+        "actionId": 7531,
+        "name": "鐵壁",
+        "en": "Rampart"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1",
+       "S3",
+       "S5"
+      ],
+      "arithmetic": "20% damage reduction for 20 s on 90 s (decoded row 7531): one use covers one pack-pull or one buster; 3+ enemies is an implementer pack trigger.",
+      "note": "S3: Rampart before you are in danger, not when about to die. S5: use defensives proactively; spread cooldowns because stacked mitigation has diminishing returns."
+     },
+     {
+      "id": "MRD.b6.duty.mitigation.2",
+      "when": "incoming tank buster: 鐵壁 (first, it is the cheapest)",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:7531",
+       "level>=8"
+      ],
+      "do": [
+       {
+        "actionId": 7531,
+        "name": "鐵壁",
+        "en": "Rampart"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1",
+       "S5"
+      ],
+      "arithmetic": "Rampart is the only tank-buster mitigation unlocked at Lv8-29 (rows 7531, 7535 Lv22, 40 Lv30 are the others).",
+      "note": "S5: spread defensives; the first tank-buster tool is Rampart in this level range (nothing else is unlocked)."
+     }
+    ],
+    "partyMitigation": [
+     {
+      "id": "MRD.b6.duty.partyMitigation.1",
+      "when": "Lv22+: 雪仇 on big pulls/raid hits (10% less damage from nearby enemies, 10 s)",
+      "cond": [
+       "incoming.raidwide",
+       "cooldown.ready:7535",
+       "level>=22"
+      ],
+      "do": [
+       {
+        "actionId": 7535,
+        "name": "雪仇",
+        "en": "Reprisal"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3",
+       "S4"
+      ],
+      "arithmetic": "10% for 10 s (decoded row 7535; 15 s from Lv98), 60 s.",
+      "note": "S3: mainly for raids. S4: 10%, 60 s recast (S4 prints 15 s; sheet says 10 s until Lv98)."
+     },
+     {
+      "id": "MRD.b6.duty.partyMitigation.2",
+      "when": "Lv22+: dungeon pull of 4+ enemies on me: 雪仇",
+      "cond": [
+       "enemies.near.target(5)>=4",
+       "cooldown.ready:7535",
+       "level>=22"
+      ],
+      "do": [
+       {
+        "actionId": 7535,
+        "name": "雪仇",
+        "en": "Reprisal"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "Reduces damage dealt by nearby enemies 10%; on a 4+ pack it affects every hit.",
+      "note": "Implementer inference, no fetched source states a pack threshold."
+     }
+    ],
+    "healing": [
+     {
+      "id": "MRD.b6.duty.healing.1",
+      "when": "Lv26+: keep 暴風斬 in the loop (heals 250 on combo success)",
+      "cond": [
+       "combo.last:37",
+       "level>=26"
+      ],
+      "do": [
+       {
+        "actionId": 42,
+        "name": "暴風斬",
+        "en": "Storm's Path"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3",
+       "S4"
+      ],
+      "arithmetic": "Row 42: combo success restores HP 250.",
+      "note": "S3/S4: Storm's Path is the combo finisher that restores HP."
+     },
+     {
+      "id": "MRD.b6.duty.healing.2",
+      "when": "Lv30: 戰慄 on a damage spike / when HP <=60%: max HP +20% and heals that amount for 10 s",
+      "cond": [
+       "self.hp.pct<=60",
+       "cooldown.ready:40",
+       "level>=30"
+      ],
+      "do": [
+       {
+        "actionId": 40,
+        "name": "戰慄",
+        "en": "Thrill of Battle"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2",
+       "S3",
+       "S4"
+      ],
+      "arithmetic": "+20% max HP and immediate heal of 20% max HP (row 40), 90 s.",
+      "note": "S2: refillable shield for spikes. S3: self-heal that raises max HP temporarily. The 60% threshold is the implementer's choice."
+     }
+    ],
+    "mp": []
+   }
+  }
+ ],
+ "openQuestions": [
+  "The Marauder has no stance before Lv10 in the sheet; whether a separate main-tank/off-tank stance release (S3 mentions \"release\") matters for the auto-cast planner is unresolved (action 48 re-press toggles it).",
+  "Berserk stack consumption (3 stacks) is stated only in the tooltip; which weaponskills consume a stack was not sourced.",
+  "Rampart/Reprisal thresholds (3+ and 4+ enemies on me) are implementer choices; no fetched source gives pack-size triggers.",
+  "S4 and the sheet disagree on Reprisal duration (15 s vs 10 s).",
+  "Aggro-related rules cite S3 (Shadowbringers) and S5 (undated)."
+ ]
+}

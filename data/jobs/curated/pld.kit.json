@@ -1,0 +1,134 @@
+{
+ "schemaVersion": 1,
+ "job": "PLD",
+ "autoRotation": {
+  "model": "tank-v1",
+  "design": "docs/auto-rotation-design.md 3.6.9, 3.9.2 (plan step 8); engine: src/Reimagined.Combat/RoleRotation.cs",
+  "note": "Combo chains come from comboAfter, spenders from gaugeCost, buffs from comboApplyStatus. Holmgang (healthFloor), Thrill of Battle (maxHealthMultiplier), Onslaught (gapCloser), Bulwark (blockFraction) and mitigationTier \"short\" (Raw Intuition) are data-driven, see src/Reimagined.Combat/ActorStatusEffects.cs. Absent from this catalog: Intervene (gap closer).",
+  "thresholds": {
+   "forecastSeconds": {
+    "value": 4,
+    "source": "implementation_choice (BMR ally tank buster window 4 s)"
+   },
+   "invulnerableBelowFraction": {
+    "value": 0.2,
+    "source": "read WRA PLD_Mitigation_NonBoss_HallowedGround_Health 20 @e34e8b8489; plus BMR PendingHPRaw <= 0"
+   },
+   "longMitigationBelowFraction": {
+    "value": 0.6,
+    "source": "read BMR xan/AI/Tank.cs PendingHPRatio < 0.6 UseOneMit @30dea8fa25"
+   },
+   "shortMitigationBelowFraction": {
+    "value": 0.8,
+    "source": "read BMR Tank.cs PendingHPRatio < 0.8 short mit @30dea8fa25"
+   },
+   "tankbusterWindowSeconds": {
+    "value": 4,
+    "source": "implementation_choice (BMR uses the buster time as the mitigation deadline)"
+   },
+   "comboBuffRefreshSeconds": {
+    "value": 10,
+    "source": "read WRA WAR_SurgingRefreshRange 10 @e34e8b8489"
+   },
+   "burstTtkMinSeconds": {
+    "value": 15,
+    "source": "project-data (docs/auto-rotation-design.md 3.6.3; RSR and WRA use no gate)"
+   },
+   "ogcdHoldForBuffSeconds": {
+    "value": 15,
+    "source": "read BMR xan PLD / WRA PLD: Spirits Within, Circle of Scorn when Fight or Flight cooldown > 15"
+   },
+   "thrillBelowFraction": {
+    "value": 0.6,
+    "source": "project-data docs/auto-rotation-design.md 3.9.2 (Thrill of Battle below 0.60 HP); reading the predicted value as well is implementation_choice"
+   }
+  },
+  "areaBreakpoints": [
+   {
+    "fromLevel": 1,
+    "targets": 2,
+    "source": "project-data 3.9.2 (Total Eclipse n >= 2); RSR TotalEclipse AoeCount 2"
+   },
+   {
+    "fromLevel": 26,
+    "targets": 3,
+    "source": "project-data 3.9.2 (n >= 3 from Lv26); BMR xan PLD NumAOETargets > 2"
+   }
+  ]
+ },
+ "projectAbilities": [],
+ "levelBindings": [
+  {
+   "abilityId": "gla.fast_blade",
+   "actionId": 9,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "gla.riot_blade",
+   "actionId": 15,
+   "keys": {
+    "potency": "potency",
+    "comboPotency": "comboPotency"
+   }
+  },
+  {
+   "abilityId": "gla.rage_of_halone",
+   "actionId": 21,
+   "keys": {
+    "potency": "potency",
+    "comboPotency": "comboPotency"
+   }
+  },
+  {
+   "abilityId": "gla.circle_of_scorn",
+   "actionId": 23,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "gla.shield_lob",
+   "actionId": 24,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "pld.spirits_within",
+   "actionId": 29,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "gla.total_eclipse",
+   "actionId": 7381,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "pld.prominence",
+   "actionId": 16457,
+   "keys": {
+    "potency": "potency",
+    "comboPotency": "comboPotency"
+   }
+  }
+ ],
+ "resources": [
+  {
+   "id": "oath",
+   "name": "忠義",
+   "maximum": 100,
+   "unlockLevel": 35,
+   "kind": "gauge",
+   "autoAttackGain": 5,
+   "source": "TC Action 3542 盾陣 '發動條件：忠義50點' (Lv35); TC trait 209: 5 忠義 per auto-attack hit. E24: the engine has auto-attacks, the 5-per-3-s stand-in is removed (work/lane-gauge-audit/audit.md)."
+  }
+ ],
+ "traits": [],
+ "animationLockSeconds": 0.6
+}

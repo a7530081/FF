@@ -1,0 +1,286 @@
+{
+ "schemaVersion": 1,
+ "job": "WHM",
+ "autoRotation": {
+  "model": "healer-v1",
+  "design": "docs/auto-rotation-design.md 3.6.4, 3.6.5, 3.9.3 (plan step 9); engine: src/Reimagined.Combat/RoleRotation.cs",
+  "note": "Actions are chosen by gameplay keys from the owned, level-legal kit. Asylum, Temperance, Assize, Tetragrammaton and Thin Air are data-driven (RoleRotation.PlanPartyWeave, PlanHealerWeave). Regen and Esuna are utilities (no GCD) in this engine, so they are woven.",
+  "thresholds": {
+   "forecastSeconds": {
+    "value": 4,
+    "source": "implementation_choice (BMR tank buster window 4 s)"
+   },
+   "areaHealRadiusMeters": {
+    "value": 15,
+    "source": "read BMR xan/AI/Healer.cs AutoWHM ShouldHealInAreaNow(..., 15, 0.75f) @30dea8fa25"
+   },
+   "areaHealAverage": {
+    "value": 0.75,
+    "source": "read BMR AutoWHM 0.75f @30dea8fa25"
+   },
+   "areaHealSpread": {
+    "value": 0.25,
+    "source": "read BMR PartyHealth.cs AOEBreakpointHPVariance 0.25f @30dea8fa25"
+   },
+   "emergencyHealFraction": {
+    "value": 0.25,
+    "source": "implementation_choice between WRA WHM_STHeals_BenedictionHP 20 @e34e8b8489 and RSR BenedictionHeal 0.3 @ab85a41d0d"
+   },
+   "ogcdHealFraction": {
+    "value": 0.5,
+    "source": "read BMR AutoWHM Tetragrammaton ratio < 0.5 @30dea8fa25"
+   },
+   "raiseDelaySeconds": {
+    "value": 3,
+    "source": "read RSR RaiseDelay2 new(3f, 3f) @ab85a41d0d"
+   },
+   "hardcastRaiseSwiftcastAwaySeconds": {
+    "value": 8,
+    "source": "read BMR RaiseStrategy Slowcast swiftcastCD > 8 @30dea8fa25"
+   },
+   "cleanseMinRemainingSeconds": {
+    "value": 1.14,
+    "source": "read BMR HealerAI EsunableStatusRemaining > GCD + 1.14f @30dea8fa25"
+   },
+   "cleanseAboveFraction": {
+    "value": 0.4,
+    "source": "read WRA WHM_STHeals_Esuna 40 @e34e8b8489"
+   },
+   "regenBelowFraction": {
+    "value": 0.8,
+    "source": "read WRA WHM_STHeals_RegenHPUpper 80 @e34e8b8489"
+   },
+   "regenAboveFraction": {
+    "value": 0.3,
+    "source": "read RSR RegenHeal 0.3f / WRA RegenHPLower 30"
+   },
+   "presenceAfterCombatSeconds": {
+    "value": 7.5,
+    "source": "WRA NumberOfGcdsUsed >= 3 @e34e8b8489, read as 3 x 2.5 s (implementation_choice conversion)"
+   },
+   "presenceTtkMinSeconds": {
+    "value": 10,
+    "source": "read RSR ModifyPresenceOfMindPvE TimeToKill = 10 @ab85a41d0d"
+   },
+   "lucidManaFraction": {
+    "value": 0.7,
+    "source": "read BMR xan/Healers/WHM.cs MP <= MaxMP * 0.7f @30dea8fa25 (WRA 6500, RSR 6000)"
+   },
+   "dotRefreshSeconds": {
+    "value": 3,
+    "source": "read WRA WHM simple DottableEnemy refresh 3 @e34e8b8489"
+   },
+   "dotTtkMinSeconds": {
+    "value": 10,
+    "source": "read RSR DyingTimeToKill 10 @ab85a41d0d (general helper; BMR skips dying targets)"
+   },
+   "maxDotTargets": {
+    "value": 2,
+    "source": "read BMR xan WHM SelectDotTarget(..., 2) @30dea8fa25"
+   },
+   "thinAirMinCost": {
+    "value": 1000,
+    "source": "project-data docs/auto-rotation-design.md 3.6.5 (Thin Air when the raise or heal costs at least 1000 MP; WRA, BMR, RSR read)"
+   },
+   "partyMitigationWindowSeconds": {
+    "value": 5,
+    "source": "project-data docs/auto-rotation-design.md 3.9.3 Tier W (area tools when a raidwide is telegraphed within 5 s; WRA read)"
+   },
+   "partyMitigationBelowFraction": {
+    "value": 0.6,
+    "source": "implementation_choice (party mitigation when the predicted party average is at or below 0.60 without a raidwide)"
+   },
+   "assizeAverageFraction": {
+    "value": 0.85,
+    "source": "project-data docs/auto-rotation-design.md 3.9.3 Tier W 3 (Assize when the party average is at most 0.85)"
+   }
+  },
+  "areaBreakpoints": [
+   {
+    "fromLevel": 1,
+    "targets": 3,
+    "source": "read RSR Holy AoeCount 3; BMR xan WHM minHolyTargets 3"
+   },
+   {
+    "fromLevel": 70,
+    "targets": 2,
+    "source": "read BMR xan WHM Level == 70 ? 2 : 3"
+   },
+   {
+    "fromLevel": 71,
+    "targets": 3,
+    "source": "read BMR xan WHM"
+   }
+  ]
+ },
+ "projectAbilities": [
+  {
+   "abilityId": "cnj.efficient_cast",
+   "pool": true,
+   "reason": "Project-original draft ability with no TC action row; balance value local to V3.1."
+  },
+  {
+   "abilityId": "cnj.quick_prayer",
+   "pool": true,
+   "reason": "Project-original draft ability with no TC action row; balance value local to V3.1."
+  },
+  {
+   "abilityId": "cnj.earth_attunement",
+   "pool": true,
+   "reason": "Project-original draft ability with no TC action row; balance value local to V3.1."
+  }
+ ],
+ "levelBindings": [
+  {
+   "abilityId": "cnj.stone",
+   "actionId": 119,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "cnj.cure",
+   "actionId": 120,
+   "keys": {
+    "healPotency": "healPotency"
+   }
+  },
+  {
+   "abilityId": "cnj.aero",
+   "actionId": 121,
+   "keys": {
+    "potency": "potency",
+    "dotPotency": "dotPotency"
+   }
+  },
+  {
+   "abilityId": "cnj.medica",
+   "actionId": 124,
+   "keys": {
+    "healPotency": "healPotency"
+   }
+  },
+  {
+   "abilityId": "cnj.stone_ii",
+   "actionId": 127,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "whm.cure3",
+   "actionId": 131,
+   "keys": {
+    "healPotency": "healPotency"
+   }
+  },
+  {
+   "abilityId": "cnj.aero_ii",
+   "actionId": 132,
+   "keys": {
+    "potency": "potency",
+    "dotPotency": "dotPotency"
+   }
+  },
+  {
+   "abilityId": "cnj.medica_ii",
+   "actionId": 133,
+   "keys": {
+    "healPotency": "healPotency"
+   }
+  },
+  {
+   "abilityId": "whm.cure2",
+   "actionId": 135,
+   "keys": {
+    "healPotency": "healPotency"
+   }
+  },
+  {
+   "abilityId": "whm.holy",
+   "actionId": 139,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "whm.afflatus_solace",
+   "actionId": 16531,
+   "keys": {
+    "healPotency": "healPotency"
+   }
+  },
+  {
+   "abilityId": "whm.afflatus_rapture",
+   "actionId": 16534,
+   "keys": {
+    "healPotency": "healPotency"
+   }
+  },
+  {
+   "abilityId": "whm.afflatus_misery",
+   "actionId": 16535,
+   "keys": {
+    "potency": "potency"
+   }
+  }
+ ],
+ "resources": [
+  {
+   "id": "lily",
+   "name": "治療百合",
+   "maximum": 3,
+   "unlockLevel": 52,
+   "kind": "gauge",
+   "generationSeconds": 20,
+   "generationInCombatOnly": true,
+   "source": "TC Action 16531 安慰之心 '發動條件：治療百合' (Lv52); generation of one lily per 20 s in combat from the official WHM job guide (docs/research-sources.md)."
+  },
+  {
+   "id": "bloodLily",
+   "name": "血百合",
+   "maximum": 3,
+   "unlockLevel": 74,
+   "kind": "gauge",
+   "source": "TC Action 16531/16534 '追加效果：血百合開放'; Action 16535 苦難之心 '發動條件：血百合完全開放' (Lv74)."
+  }
+ ],
+ "traits": [
+  {
+   "traitId": 23,
+   "name": "技能效果提高",
+   "level": 20,
+   "effects": [
+    {
+     "tag": "*",
+     "key": "damageMultiplier",
+     "value": 1.1
+    },
+    {
+     "tag": "*",
+     "key": "healMultiplier",
+     "value": 1.1
+    }
+   ],
+   "note": "Derived from the TC Trait description by work/engine_jobs/make_curated.py."
+  },
+  {
+   "traitId": 26,
+   "name": "技能效果提高II",
+   "level": 40,
+   "effects": [
+    {
+     "tag": "*",
+     "key": "damageMultiplier",
+     "value": 1.3
+    },
+    {
+     "tag": "*",
+     "key": "healMultiplier",
+     "value": 1.3
+    }
+   ],
+   "note": "Derived from the TC Trait description by work/engine_jobs/make_curated.py."
+  }
+ ]
+}

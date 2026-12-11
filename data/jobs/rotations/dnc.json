@@ -1,0 +1,5042 @@
+{
+ "schemaVersion": 1,
+ "job": "DNC",
+ "jobId": 38,
+ "names": {
+  "tc": "舞者",
+  "en": "Dancer"
+ },
+ "kind": "job",
+ "inheritsClass": null,
+ "startLevel": 60,
+ "startLevelBasis": "TC ClassJob row 38 unnamed Column42 = 60 (inference from the same column reading MCH 30, AST 30, ARC 1) plus S2 'DNC unlocks at level 60'; S2/S6 confirm.",
+ "startableRange": "60-100. The sheet has Action rows with ClassJobLevel 1-59 (瀑瀉 Lv1 ... 落血雨 Lv45 ... 治療之華爾滋 Lv52, 防守之桑巴 Lv56): they are only reachable by level sync and are kept as two sync-only brackets (DNC.s1 Lv1-29, DNC.s2 Lv30-59). The remake's character progression should treat Lv60 as the first level with all of them.",
+ "clientVersion": "2026.11.05.0000.0000",
+ "dataBasis": "TC Action/Trait sheets via tools/job_audit/local_excel.py; tooltip text in work/job_rotations/jobdata/DNC.json; ActionTransient for finish/Tillana/Finishing Move rows.",
+ "patchNotes": "Installed TC data is a 7.3-era client: Standard Finish potency 360/540/(850 at 2 steps) with 落幕舞 (Last Dance, Lv92) granted by Standard Finish; Technical Finish 350/540/720/900/(1300 at 4 steps) with 提拉納 (Tillana) and 拂曉舞 (Dance of the Dawn, Lv100); 結束動作 (Finishing Move, Lv96) from 百花爭艷. S2/S3 are patch 7.40 (Dec 2025/Jan 2026), newer than the client (7.3-era), but the DNC kit levels in S2 equal the sheet's unlock levels, so the differences that matter are small. Most single-target and combo potencies are blank in the tooltip (base potency depends on a trait): 瀑瀉, 噴泉 combo, 逆瀑瀉, 墜噴泉, 扇舞・序, 扇舞・急, 扇舞・終, 劍舞, 提拉納 ... only the Lv94 trait gives 瀑瀉 220, 噴泉 120, 逆瀑瀉 280, 墜噴泉 340, 扇舞・序 180, 扇舞・急 220, 劍舞 520, 扇舞・終 420. Comparisons for lower levels are therefore sourced counts, not arithmetic. S3 also says Standard Step alternates with Finishing Move on 'every 30s' and 'every minute' in different places; the sheet gives Standard Step (15997) and Finishing Move (36984) a shared 30s cooldown group (cdg 7) and Flourish a 60s one. The sheet names the 'Flourishing' procs 對稱投擲・百花爭艷 / 非對稱投擲・百花爭艷 / 扇舞・急預備 / 扇舞・終預備 / 結束動作預備 (Lv72/86/96) and the Devilment proc 流星舞預備 (Lv90). The Balance basic guide (S3) rules are for Lv100 only; lower brackets use S2's per-level lines.",
+ "sources": [
+  {
+   "id": "S1",
+   "name": "TC local Action/Trait sheets (Action, Trait, ActionTransient, ClassJob)",
+   "url": "local:D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd",
+   "type": "tc-local-sheet",
+   "patch": "2026.11.05.0000.0000",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "read",
+   "note": "DNC rows via work/job_rotations/jobdata/DNC.json; ActionTransient for finishes 16003/16004/16192/16196, 25790, 36984, 36985, 25789, 36983; step rows 15999-16002 (1.5s GCD-group 58); ClassJob row 38 start-level column = 60 (same column reads MCH 30, AST 30, ARC 1)"
+  },
+  {
+   "id": "S2",
+   "name": "The Balance, Dancer Leveling Guide",
+   "url": "https://thebalanceffxiv.com/jobs/ranged/dancer/leveling-guide",
+   "type": "community",
+   "patch": "7.40 (page says updated 1 Jan 2026)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200",
+   "note": "Has per-level brackets 1-59, 60, 62, 66, 70, 72, 76, 80, 82, 84, 86, 90, 92, 94, 96, 100. States that DNC unlocks at Lv60 and how to behave when synced below."
+  },
+  {
+   "id": "S3",
+   "name": "The Balance, Dancer Basic Guide",
+   "url": "https://www.thebalanceffxiv.com/jobs/ranged/dancer/basic-guide/",
+   "type": "community",
+   "patch": "7.40 (page says updated 16 Dec 2025)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200",
+   "note": "Level 100 priorities and the opener timing (Standard Step 15.5s before pull); no AoE rotation; Standard Step/Finishing Move alternation is stated as both every 30s and every minute in different places."
+  },
+  {
+   "id": "S4",
+   "name": "FFXIV official global Job Guide: Dancer",
+   "url": "https://na.finalfantasyxiv.com/jobguide/dancer/",
+   "type": "official-global",
+   "patch": "7.5-era level-100 tooltips",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200",
+   "note": "Mechanics and unlock levels; no rotation. Confirms Closed Position Lv60, Devilment Lv62, Technical Step Lv70, Flourish Lv72, Esprit Lv76, Improvisation Lv80, Tillana Lv82, Last Dance Lv92, Finishing Move Lv96, Dance of the Dawn Lv100."
+  },
+  {
+   "id": "S5",
+   "name": "TC official job guide: 舞者",
+   "url": "https://www.ffxiv.com.tw/web/intro/guide/battle/dancer/",
+   "type": "official-tc",
+   "patch": "TC live (level-100 values)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200",
+   "note": "Confirmed finding: mechanics and gauges only; no rotation, opener or priority. (The page summary mislabelled several TC names; the sheet names are used.)"
+  },
+  {
+   "id": "S6",
+   "name": "Aeloria Codex, dancer leveling",
+   "url": "https://aeloria-codex.github.io/dancer-leveling.html",
+   "type": "community",
+   "patch": "not stated (Dawntrail-era)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200",
+   "note": "LOW TRUST, no level brackets; corroborates combo/proc order, Standard Step every ~30s, Technical Step every 120s; it says dancer openers begin at Lv70."
+  },
+  {
+   "id": "S7",
+   "name": "Gamer Escape (consolegameswiki), Dancer Guide",
+   "url": "https://ffxiv.consolegameswiki.com/wiki/Dancer_Guide",
+   "type": "community",
+   "patch": "no patch named",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200 (first 100000 of 123124 characters read)",
+   "note": "Mechanics only (feather and Esprit sources); no leveling rotation."
+  },
+  {
+   "id": "F1",
+   "name": "Icy Veins Dancer leveling guide",
+   "url": "https://www.icy-veins.com/ffxiv/dancer-leveling ; https://icy-veins.com/ffxiv/dancer-leveling",
+   "type": "community",
+   "patch": "6.55",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "HTTP 403 on both hosts",
+   "note": "Not fetched. A WebSearch snippet said Standard Step every 30s and Technical Step every 120s with the earliest duty at Lv15; snippets are not fetched pages, so nothing is tagged sourced from it."
+  },
+  {
+   "id": "F2",
+   "name": "灰機 Wiki 舞者 page",
+   "url": "https://ff14.huijiwiki.com/wiki/%E8%88%9E%E8%80%85",
+   "type": "huiji",
+   "patch": "-",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "HTTP 403",
+   "note": "Not fetched; api.php also 403 in the AST pass."
+  }
+ ],
+ "conditionVocabulary": [
+  "see work/job_rotations/SCHEMA.md for the base vocabulary",
+  "ADDED gauge:Feathers>=N (幻扇, 0-4) and gauge:Esprit>=N (伶俐, 0-100)",
+  "ADDED status.self:<name> present for the TC status names: 對稱投擲, 非對稱投擲, 對稱投擲・百花爭艷, 非對稱投擲・百花爭艷, 扇舞・急預備, 扇舞・終預備, 流星舞預備, 落幕舞預備, 結束動作預備, 提拉納預備, 拂曉舞預備, 標準舞步結束, 技巧舞步結束, 閉式舞姿, 舞伴 (partner side)",
+  "ADDED dancing : a dance (標準舞步/技巧舞步) is active; while dancing only step actions, the finish, 前衝步, 治療之華爾滋, 防守之桑巴, role actions and Sprint are usable",
+  "ADDED cooldown.remaining:<actionId><=Ns : seconds left on an action's cooldown",
+  "ADDED partner.role:<melee|caster|ranged|other> and partner.set : whether a Dance Partner is set and its role",
+  "ADDED not_in_combat; party.self.hp.pct<=N; enemies.near.target(R)>=N with R in yalms (Windmill ring is self-centred, radius 5)",
+  "do[].resolvedActionId : the Action row a slot resolves to (finish rows, Tillana, Finishing Move, Dance of the Dawn); validated against idAllowlist"
+ ],
+ "idAllowlist": {
+  "16003": "標準舞步結束 (Standard Finish, 0 steps; 16192 with 2 steps)",
+  "16192": "雙色標準舞步結束 (Standard Finish, 2 steps)",
+  "16004": "技巧舞步結束 (Technical Finish, 0 steps; 16196 with 4 steps)",
+  "16196": "四色技巧舞步結束 (Technical Finish, 4 steps)",
+  "25790": "提拉納 (Tillana) replaces the Technical Step slot while 提拉納預備 is up",
+  "36984": "結束動作 (Finishing Move) replaces Standard Step while 結束動作預備 is up",
+  "36985": "拂曉舞 (Dance of the Dawn) replaces 劍舞 while 拂曉舞預備 is up",
+  "15999": "薔薇曲腳步 (Emboite)",
+  "16000": "小鳥交疊跳 (Entrechat)",
+  "16001": "綠葉小踢腿 (Jete)",
+  "16002": "金冠趾尖轉 (Pirouette)",
+  "25789": "即興表演結束 (Improvised Finish)"
+ },
+ "openQuestions": [
+  "Dance step execution: the four step actions (15999-16002, 1.5s each, GCD group 58) are chosen by the game from the dance gauge; the planner must read the required step. Standard Step needs 2 correct steps (850 / 5%) and Technical Step needs 4 (1300 / 5%).",
+  "Single-target and combo potencies for 瀑瀉, 噴泉 (combo), 逆瀑瀉, 墜噴泉, 扇舞・序, 扇舞・急, 劍舞 below Lv94 are blank in the tooltip; AoE thresholds below Lv94 are the sourced 2+ rule and not derived.",
+  "Partner choice: S2 gives melee > caster > physical ranged, S3 a finer ranking (Lv100 only). For the remake, AI partners can be chosen from the party composition; the S3 ranking is an input for later tuning.",
+  "S3 states Standard Step alternation both as every 30s and every minute; the sheet makes Standard Step and Finishing Move share a 30s cooldown, Flourish 60s. The planner should follow the sheet cooldowns.",
+  "Whether Standard Step should be held when a Technical Step is coming (6s rule) before Lv70 is not applicable; the 6s rule is S3 Lv100 text used from Lv70.",
+  "Retail start level is 60 (S2, ClassJob Column42); the sheet carries actions from Lv1, kept as sync-only brackets DNC.s1/DNC.s2. Level-synced behaviour below 60 in the remake (if ever used) should use those brackets.",
+  "Icy Veins (403) and 灰機 (403) unreadable; only The Balance (two pages) gives per-level content."
+ ],
+ "brackets": [
+  {
+   "id": "DNC.s1",
+   "levelMin": 1,
+   "levelMax": 29,
+   "syncOnly": "sync-only: DNC cannot be started below Lv60",
+   "kitChange": "Sheet lists 瀑瀉 (15989, Lv1) -> 噴泉 (15990, Lv2 combo), 風車 (15993, Lv15, AoE), 標準舞步 (15997, Lv15, 30s dance), 逆瀑瀉 (15991, Lv20, needs 對稱投擲), 落刃雨 (15994, Lv25, combo 160). Reached only by level sync (earliest duty Lv15).",
+   "newActions": [
+    {
+     "id": 15989,
+     "name": "瀑瀉",
+     "lv": 1
+    },
+    {
+     "id": 15990,
+     "name": "噴泉",
+     "lv": 2
+    },
+    {
+     "id": 15993,
+     "name": "風車",
+     "lv": 15
+    },
+    {
+     "id": 15997,
+     "name": "標準舞步",
+     "lv": 15
+    },
+    {
+     "id": 15991,
+     "name": "逆瀑瀉",
+     "lv": 20
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "DNC.s1.st.1",
+     "when": "對稱投擲 present (Lv20+)",
+     "cond": [
+      "level>=20",
+      "status.self:對稱投擲 present"
+     ],
+     "do": [
+      {
+       "actionId": 15991,
+       "name": "逆瀑瀉",
+       "en": "Reverse Cascade"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "S2: use the proc before the base combo. Proc comes from 瀑瀉 50% (row 15989)."
+    },
+    {
+     "id": "DNC.s1.st.2",
+     "when": "Last GCD was 瀑瀉 (combo)",
+     "cond": [
+      "combo.last:15989"
+     ],
+     "do": [
+      {
+       "actionId": 15990,
+       "name": "噴泉",
+       "en": "Fountain"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "S2: never use 噴泉 uncombo-ed. Combo potency blank in sheet."
+    },
+    {
+     "id": "DNC.s1.st.3",
+     "when": "Otherwise",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 15989,
+       "name": "瀑瀉",
+       "en": "Cascade"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": {
+    "threshold": 2,
+    "thresholdArithmetic": "Single-target 瀑瀉/噴泉 potencies are blank in the tooltip; 風車 120 per target (row 15993). S2: 2+ targets use the Windmill chain. At 2 targets 240 total.",
+    "rules": [
+     {
+      "id": "DNC.s1.aoe.1",
+      "when": "2+ enemies within 5y",
+      "cond": [
+       "level>=15",
+       "enemies.near.target(5)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 15993,
+        "name": "風車",
+        "en": "Windmill"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "DNC.s1.aoe.2",
+      "when": "Last GCD was 風車 (Lv25+)",
+      "cond": [
+       "level>=25",
+       "combo.last:15993"
+      ],
+      "do": [
+       {
+        "actionId": 15994,
+        "name": "落刃雨",
+        "en": "Bladeshower"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "arithmetic": "Row 15994: 100 / 160 in combo.",
+      "note": ""
+     }
+    ]
+   },
+   "opener": null,
+   "burst": [],
+   "resource": [
+    {
+     "id": "DNC.s1.res.1",
+     "when": "Standard Step ready (Lv15+), safe moment",
+     "cond": [
+      "level>=15",
+      "cooldown.ready:15997"
+     ],
+     "do": [
+      {
+       "actionId": 15997,
+       "name": "標準舞步",
+       "en": "Standard Step",
+       "resolvedActionId": 16003
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "arithmetic": "Row 15997: 30s recast; Standard Finish potency 360/540/850 for 0/1/2 steps, self buff 2-5% for 60s.",
+     "note": "S2: keep Standard Step on cooldown; perform the two steps, then Standard Finish within the 15s window. In combat the dance costs two 1.5s steps plus the finish GCD (rows 15999-16002 recast 1.5s). Before Lv60 there is no partner, so the buff is self-only."
+    }
+   ],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "DNC.s1.mv.1",
+     "when": "Moving",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 15989,
+       "name": "瀑瀉",
+       "en": "Cascade"
+      },
+      {
+       "actionId": 15990,
+       "name": "噴泉",
+       "en": "Fountain"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "All DNC GCDs are instant (cast 0.0).",
+     "note": ""
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "DNC.s1.util.1",
+     "when": "HP <= 50% and in combat",
+     "cond": [
+      "party.self.hp.pct<=50"
+     ],
+     "do": [
+      {
+       "actionId": 7541,
+       "name": "內丹",
+       "en": "Second Wind"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7541 (Lv8, 120s) role action; threshold is a design default."
+    },
+    {
+     "id": "DNC.s1.util.2",
+     "when": "Target is casting an interruptible spell",
+     "cond": [
+      "enemy.casting.interruptible"
+     ],
+     "do": [
+      {
+       "actionId": 7551,
+       "name": "傷頭",
+       "en": "Head Graze"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7551 (Lv24)."
+    },
+    {
+     "id": "DNC.s1.util.3",
+     "when": "Out of combat and travelling",
+     "cond": [
+      "not_in_combat"
+     ],
+     "do": [
+      {
+       "actionId": 7557,
+       "name": "速行",
+       "en": "Peloton"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7557 (Lv20). S3 opener also uses Peloton before the pull."
+    }
+   ],
+   "roleDuties": null
+  },
+  {
+   "id": "DNC.s2",
+   "levelMin": 30,
+   "levelMax": 59,
+   "syncOnly": "sync-only: DNC cannot be started below Lv60",
+   "kitChange": "扇舞・序 (16007, Lv30; Fourfold Feathers trait Lv30), 升風車 (15995, Lv35), 墜噴泉 (15992, Lv40), 落血雨 (15996, Lv45), 扇舞・破 (16008, Lv50 AoE), 前衝步 (16010, Lv50), 治療之華爾滋 (Lv52), 防守之桑巴 (Lv56). Trait Lv50 +10% damage.",
+   "newActions": [
+    {
+     "id": 16007,
+     "name": "扇舞・序",
+     "lv": 30
+    },
+    {
+     "id": 15995,
+     "name": "升風車",
+     "lv": 35
+    },
+    {
+     "id": 15992,
+     "name": "墜噴泉",
+     "lv": 40
+    },
+    {
+     "id": 15996,
+     "name": "落血雨",
+     "lv": 45
+    },
+    {
+     "id": 16008,
+     "name": "扇舞・破",
+     "lv": 50
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "DNC.s2.st.1",
+     "when": "對稱投擲 present",
+     "cond": [
+      "status.self:對稱投擲 present"
+     ],
+     "do": [
+      {
+       "actionId": 15991,
+       "name": "逆瀑瀉",
+       "en": "Reverse Cascade"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DNC.s2.st.2",
+     "when": "Lv40+ 非對稱投擲 present",
+     "cond": [
+      "level>=40",
+      "status.self:非對稱投擲 present"
+     ],
+     "do": [
+      {
+       "actionId": 15992,
+       "name": "墜噴泉",
+       "en": "Fountainfall"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "S2: order is Cascade, Reverse Cascade, Fountain, Fountainfall (the \"1-3-2-4\" in the guide)."
+    },
+    {
+     "id": "DNC.s2.st.3",
+     "when": "Last GCD was 瀑瀉",
+     "cond": [
+      "combo.last:15989"
+     ],
+     "do": [
+      {
+       "actionId": 15990,
+       "name": "噴泉",
+       "en": "Fountain"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DNC.s2.st.4",
+     "when": "Otherwise",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 15989,
+       "name": "瀑瀉",
+       "en": "Cascade"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DNC.s2.st.5",
+     "when": "Feathers == 4 (spend before a proc would overcap), Lv30+",
+     "cond": [
+      "level>=30",
+      "gauge:Feathers>=4"
+     ],
+     "do": [
+      {
+       "actionId": 16007,
+       "name": "扇舞・序",
+       "en": "Fan Dance"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "S2: spend a feather before a proc if you already hold four. Fan Dance is an oGCD; weave only between GCDs. Below Lv50 Fan Dance is also the single-target feather spender; at 2+ targets use 扇舞・破 from Lv50."
+    },
+    {
+     "id": "DNC.s2.st.6",
+     "when": "Feathers >= 1 and a free weave slot (no burst planning below Lv60)",
+     "cond": [
+      "gauge:Feathers>=1"
+     ],
+     "do": [
+      {
+       "actionId": 16007,
+       "name": "扇舞・序",
+       "en": "Fan Dance"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "No Devilment/Technical Step below Lv62/70, so there is nothing to hold feathers for; spend when at 3 or more to leave one slot of headroom.",
+     "note": "Design default; S2 only specifies the overcap case here."
+    }
+   ],
+   "aoe": {
+    "threshold": 2,
+    "thresholdArithmetic": "Single-target potencies blank; AoE combo values 風車 120, 落刃雨 100/160, 升風車 160, 落血雨 200 per target (rows 15993-15996). S2: 2+ targets use the Windmill chain.",
+    "rules": [
+     {
+      "id": "DNC.s2.aoe.1",
+      "when": "Lv35+ 對稱投擲 present",
+      "cond": [
+       "level>=35",
+       "status.self:對稱投擲 present",
+       "enemies.near.target(5)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 15995,
+        "name": "升風車",
+        "en": "Rising Windmill"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "DNC.s2.aoe.2",
+      "when": "Lv45+ 非對稱投擲 present",
+      "cond": [
+       "level>=45",
+       "status.self:非對稱投擲 present",
+       "enemies.near.target(5)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 15996,
+        "name": "落血雨",
+        "en": "Bloodshower"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "DNC.s2.aoe.3",
+      "when": "Last GCD was 風車",
+      "cond": [
+       "combo.last:15993",
+       "enemies.near.target(5)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 15994,
+        "name": "落刃雨",
+        "en": "Bladeshower"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "DNC.s2.aoe.4",
+      "when": "Otherwise 2+ enemies",
+      "cond": [
+       "enemies.near.target(5)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 15993,
+        "name": "風車",
+        "en": "Windmill"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "DNC.s2.aoe.5",
+      "when": "Lv50+ feathers >= 4 on 2+ enemies",
+      "cond": [
+       "level>=50",
+       "gauge:Feathers>=4",
+       "enemies.near.target(5)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 16008,
+        "name": "扇舞・破",
+        "en": "Fan Dance II"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": "S2: Fan Dance II unlocks at 50; below 50 use Fan Dance."
+     }
+    ]
+   },
+   "opener": null,
+   "burst": [],
+   "resource": [
+    {
+     "id": "DNC.s2.res.1",
+     "when": "Standard Step ready, safe moment",
+     "cond": [
+      "cooldown.ready:15997"
+     ],
+     "do": [
+      {
+       "actionId": 15997,
+       "name": "標準舞步",
+       "en": "Standard Step",
+       "resolvedActionId": 16003
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "arithmetic": "Row 15997, 30s.",
+     "note": "Self-only buff (no Closed Position below Lv60)."
+    }
+   ],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "DNC.s2.mv.1",
+     "when": "Moving",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 15989,
+       "name": "瀑瀉",
+       "en": "Cascade"
+      },
+      {
+       "actionId": 15990,
+       "name": "噴泉",
+       "en": "Fountain"
+      },
+      {
+       "actionId": 15991,
+       "name": "逆瀑瀉",
+       "en": "Reverse Cascade"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "All instant.",
+     "note": ""
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "DNC.s2.util.1",
+     "when": "HP <= 50% and in combat",
+     "cond": [
+      "party.self.hp.pct<=50"
+     ],
+     "do": [
+      {
+       "actionId": 7541,
+       "name": "內丹",
+       "en": "Second Wind"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7541 (Lv8, 120s) role action; threshold is a design default."
+    },
+    {
+     "id": "DNC.s2.util.2",
+     "when": "Target is casting an interruptible spell",
+     "cond": [
+      "enemy.casting.interruptible"
+     ],
+     "do": [
+      {
+       "actionId": 7551,
+       "name": "傷頭",
+       "en": "Head Graze"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7551 (Lv24)."
+    },
+    {
+     "id": "DNC.s2.util.3",
+     "when": "Out of combat and travelling",
+     "cond": [
+      "not_in_combat"
+     ],
+     "do": [
+      {
+       "actionId": 7557,
+       "name": "速行",
+       "en": "Peloton"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7557 (Lv20). S3 opener also uses Peloton before the pull."
+    },
+    {
+     "id": "DNC.s2.util.4",
+     "when": "2+ party members below 60% HP, Curing Waltz ready",
+     "cond": [
+      "party.below.hp.pct(<60)>=2",
+      "cooldown.ready:16015"
+     ],
+     "do": [
+      {
+       "actionId": 16015,
+       "name": "治療之華爾滋",
+       "en": "Curing Waltz"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Row 16015: 300 potency heal on self and nearby party, 60s; partner also heals the same around themselves.",
+     "note": "S2 treats Curing Waltz as utility; no HP threshold is given."
+    },
+    {
+     "id": "DNC.s2.util.5",
+     "when": "Raidwide incoming, Shield Samba ready",
+     "cond": [
+      "incoming.raidwide",
+      "cooldown.ready:16012"
+     ],
+     "do": [
+      {
+       "actionId": 16012,
+       "name": "防守之桑巴",
+       "en": "Shield Samba"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Row 16012: party damage reduction, 120s (90s from Lv88, 15% from Lv98); does not stack with Bard Troubadour or Machinist Tactician.",
+     "note": "Skip if another DNC/BRD/MCH mitigation of the same family is already active."
+    },
+    {
+     "id": "DNC.s2.util.6",
+     "when": "Need to close distance or leave an AoE",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 16010,
+       "name": "前衝步",
+       "en": "En Avant"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Row 16010: 10y dash, charges 1 (Lv50), 2 (Lv68), 3 (Lv78).",
+     "note": "Usable while dancing; not usable when bound."
+    }
+   ],
+   "roleDuties": null
+  },
+  {
+   "id": "DNC.b1",
+   "levelMin": 60,
+   "levelMax": 69,
+   "kitChange": "Job start. 閉式舞姿 (16006, Lv60) sets a Dance Partner (shares Standard Finish, Devilment, Curing Waltz). Trait Lv60 +10% (to 1.2x). 進攻之探戈 (16011, Lv62, 120s, +20% crit and direct hit for 20s, shared with the partner). 扇舞・急 (16009, Lv66): 扇舞・序/扇舞・破 have a 50% chance to grant 扇舞・急預備. 前衝步 2 charges at Lv68.",
+   "newActions": [
+    {
+     "id": 16006,
+     "name": "閉式舞姿",
+     "lv": 60
+    },
+    {
+     "id": 16011,
+     "name": "進攻之探戈",
+     "lv": 62
+    },
+    {
+     "id": 16009,
+     "name": "扇舞・急",
+     "lv": 66
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "DNC.b1.st.1",
+     "when": "扇舞・急預備 present (Lv66+)",
+     "cond": [
+      "level>=66",
+      "status.self:扇舞・急預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 16009,
+       "name": "扇舞・急",
+       "en": "Fan Dance III"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "S2 (Lv66): Fan Dance III before the other Fan Dances. oGCD; weave."
+    },
+    {
+     "id": "DNC.b1.st.2",
+     "when": "對稱投擲 present",
+     "cond": [
+      "status.self:對稱投擲 present"
+     ],
+     "do": [
+      {
+       "actionId": 15991,
+       "name": "逆瀑瀉",
+       "en": "Reverse Cascade"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "S2: Reverse Cascade / Fountainfall before their base combo; usual order 1-3-2-4."
+    },
+    {
+     "id": "DNC.b1.st.3",
+     "when": "非對稱投擲 present",
+     "cond": [
+      "status.self:非對稱投擲 present"
+     ],
+     "do": [
+      {
+       "actionId": 15992,
+       "name": "墜噴泉",
+       "en": "Fountainfall"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DNC.b1.st.4",
+     "when": "Last GCD was 瀑瀉",
+     "cond": [
+      "combo.last:15989"
+     ],
+     "do": [
+      {
+       "actionId": 15990,
+       "name": "噴泉",
+       "en": "Fountain"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "S3: do not use Fountain uncombo-ed; do not use Cascade when a combo-ed Fountain is available."
+    },
+    {
+     "id": "DNC.b1.st.5",
+     "when": "Otherwise",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 15989,
+       "name": "瀑瀉",
+       "en": "Cascade"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DNC.b1.st.6",
+     "when": "Feathers == 4",
+     "cond": [
+      "gauge:Feathers>=4"
+     ],
+     "do": [
+      {
+       "actionId": 16007,
+       "name": "扇舞・序",
+       "en": "Fan Dance"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DNC.b1.st.7",
+     "when": "Devilment active or ready: spend feathers during it",
+     "cond": [
+      "status.self:進攻之探戈 present",
+      "gauge:Feathers>=1"
+     ],
+     "do": [
+      {
+       "actionId": 16007,
+       "name": "扇舞・序",
+       "en": "Fan Dance"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "S2 (Lv62): save feathers for Devilment; hold roughly 3 when Devilment is within ~10s of ready, spend during its 20s window."
+    }
+   ],
+   "aoe": {
+    "threshold": 2,
+    "thresholdArithmetic": "AoE combo per-target potencies (rows 15993-15996): 風車 120, 落刃雨 100/160, 升風車 160, 落血雨 200; single-target values blank below Lv94. Lv94 comparison (S1 trait): 逆瀑瀉 280 vs 升風車 160 x 2 = 320 (+14%); 墜噴泉 340 vs 落血雨 200 x 2 = 400 (+18%); 瀑瀉 220 vs 風車 120 x 2 = 240 (+9%). S2: 2+ targets.",
+    "rules": [
+     {
+      "id": "DNC.b1.aoe.1",
+      "when": "扇舞・急預備 present",
+      "cond": [
+       "status.self:扇舞・急預備 present"
+      ],
+      "do": [
+       {
+        "actionId": 16009,
+        "name": "扇舞・急",
+        "en": "Fan Dance III"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "arithmetic": "Row 16009 hits the target and nearby enemies (-60% on others).",
+      "note": ""
+     },
+     {
+      "id": "DNC.b1.aoe.2",
+      "when": "對稱投擲 present",
+      "cond": [
+       "status.self:對稱投擲 present",
+       "enemies.near.target(5)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 15995,
+        "name": "升風車",
+        "en": "Rising Windmill"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "DNC.b1.aoe.3",
+      "when": "非對稱投擲 present",
+      "cond": [
+       "status.self:非對稱投擲 present",
+       "enemies.near.target(5)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 15996,
+        "name": "落血雨",
+        "en": "Bloodshower"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "DNC.b1.aoe.4",
+      "when": "Last GCD was 風車",
+      "cond": [
+       "combo.last:15993",
+       "enemies.near.target(5)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 15994,
+        "name": "落刃雨",
+        "en": "Bladeshower"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "DNC.b1.aoe.5",
+      "when": "Otherwise",
+      "cond": [
+       "enemies.near.target(5)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 15993,
+        "name": "風車",
+        "en": "Windmill"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "DNC.b1.aoe.6",
+      "when": "Feathers == 4 on 2+ enemies",
+      "cond": [
+       "gauge:Feathers>=4",
+       "enemies.near.target(5)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 16008,
+        "name": "扇舞・破",
+        "en": "Fan Dance II"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": "S2: Fan Dance II on 2+ targets."
+     }
+    ]
+   },
+   "opener": [
+    {
+     "id": "DNC.b1.open.1",
+     "when": "Before the pull (out of combat)",
+     "cond": [
+      "not_in_combat",
+      "partner.set==false"
+     ],
+     "do": [
+      {
+       "actionId": 16006,
+       "name": "閉式舞姿",
+       "en": "Closed Position"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "S2 (Lv60): give Closed Position to a DPS in dungeons; vacuum order melee > caster > physical ranged (S2); skill and gear matter more. S3 (Lv100) gives a finer order SAM > MNK/PCT/NIN/RPR/VPR > DRG/BLM > RDM > SMN > MCH > BRD > DNC and notes that two Dancers should partner each other."
+    },
+    {
+     "id": "DNC.b1.open.2",
+     "when": "Before the pull",
+     "cond": [
+      "not_in_combat",
+      "cooldown.ready:15997"
+     ],
+     "do": [
+      {
+       "actionId": 15997,
+       "name": "標準舞步",
+       "en": "Standard Step",
+       "resolvedActionId": 16003
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": "S2: perform the steps out of combat and use Standard Finish within 15s; S3 (Lv100): start 15.5s before the pull and hold the finish until 0.5s before."
+    }
+   ],
+   "burst": [
+    {
+     "id": "DNC.b1.burst.1",
+     "when": "Devilment ready, in combat, target lives >= 20s",
+     "cond": [
+      "cooldown.ready:16011",
+      "target.ttk>=20s"
+     ],
+     "do": [
+      {
+       "actionId": 16011,
+       "name": "進攻之探戈",
+       "en": "Devilment"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "arithmetic": "Row 16011: +20% crit/direct hit 20s for self and partner; 120s.",
+     "note": "S2 (Lv62). No Technical Step to align with before Lv70, so use on cooldown."
+    }
+   ],
+   "resource": [
+    {
+     "id": "DNC.b1.res.1",
+     "when": "Feathers >= 4",
+     "cond": [
+      "gauge:Feathers>=4"
+     ],
+     "do": [
+      {
+       "actionId": 16007,
+       "name": "扇舞・序",
+       "en": "Fan Dance"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "upkeep": [
+    {
+     "id": "DNC.b1.up.1",
+     "when": "Standard Step ready, no enemy about to die",
+     "cond": [
+      "cooldown.ready:15997",
+      "not dancing"
+     ],
+     "do": [
+      {
+       "actionId": 15997,
+       "name": "標準舞步",
+       "en": "Standard Step",
+       "resolvedActionId": 16003
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "arithmetic": "Row 15997: 30s. Standard Finish buff lasts 60s for self and partner (rows 16003/16192).",
+     "note": "S2 (all levels): keep Standard Step on cooldown (30s). Do the 2 steps then the finish; do not break the dance."
+    },
+    {
+     "id": "DNC.b1.up.2",
+     "when": "Partner dropped / changed",
+     "cond": [
+      "partner.set==false",
+      "not_in_combat"
+     ],
+     "do": [
+      {
+       "actionId": 16006,
+       "name": "閉式舞姿",
+       "en": "Closed Position"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Row 16006: permanent until recast.",
+     "note": ""
+    }
+   ],
+   "movement": [
+    {
+     "id": "DNC.b1.mv.1",
+     "when": "Moving",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 15989,
+       "name": "瀑瀉",
+       "en": "Cascade"
+      },
+      {
+       "actionId": 15991,
+       "name": "逆瀑瀉",
+       "en": "Reverse Cascade"
+      },
+      {
+       "actionId": 15990,
+       "name": "噴泉",
+       "en": "Fountain"
+      },
+      {
+       "actionId": 15992,
+       "name": "墜噴泉",
+       "en": "Fountainfall"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "All GCDs instant.",
+     "note": ""
+    },
+    {
+     "id": "DNC.b1.mv.2",
+     "when": "Out of position",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 16010,
+       "name": "前衝步",
+       "en": "En Avant"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Row 16010; 2 charges from Lv68.",
+     "note": ""
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "DNC.b1.util.1",
+     "when": "HP <= 50% and in combat",
+     "cond": [
+      "party.self.hp.pct<=50"
+     ],
+     "do": [
+      {
+       "actionId": 7541,
+       "name": "內丹",
+       "en": "Second Wind"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7541 (Lv8, 120s) role action; threshold is a design default."
+    },
+    {
+     "id": "DNC.b1.util.2",
+     "when": "Target is casting an interruptible spell",
+     "cond": [
+      "enemy.casting.interruptible"
+     ],
+     "do": [
+      {
+       "actionId": 7551,
+       "name": "傷頭",
+       "en": "Head Graze"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7551 (Lv24)."
+    },
+    {
+     "id": "DNC.b1.util.3",
+     "when": "Out of combat and travelling",
+     "cond": [
+      "not_in_combat"
+     ],
+     "do": [
+      {
+       "actionId": 7557,
+       "name": "速行",
+       "en": "Peloton"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7557 (Lv20). S3 opener also uses Peloton before the pull."
+    },
+    {
+     "id": "DNC.b1.util.4",
+     "when": "2+ party members below 60% HP, Curing Waltz ready",
+     "cond": [
+      "party.below.hp.pct(<60)>=2",
+      "cooldown.ready:16015"
+     ],
+     "do": [
+      {
+       "actionId": 16015,
+       "name": "治療之華爾滋",
+       "en": "Curing Waltz"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Row 16015: 300 potency heal on self and nearby party, 60s; partner also heals the same around themselves.",
+     "note": "S2 treats Curing Waltz as utility; no HP threshold is given."
+    },
+    {
+     "id": "DNC.b1.util.5",
+     "when": "Raidwide incoming, Shield Samba ready",
+     "cond": [
+      "incoming.raidwide",
+      "cooldown.ready:16012"
+     ],
+     "do": [
+      {
+       "actionId": 16012,
+       "name": "防守之桑巴",
+       "en": "Shield Samba"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Row 16012: party damage reduction, 120s (90s from Lv88, 15% from Lv98); does not stack with Bard Troubadour or Machinist Tactician.",
+     "note": "Skip if another DNC/BRD/MCH mitigation of the same family is already active."
+    },
+    {
+     "id": "DNC.b1.util.6",
+     "when": "Need to close distance or leave an AoE",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 16010,
+       "name": "前衝步",
+       "en": "En Avant"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Row 16010: 10y dash, charges 1 (Lv50), 2 (Lv68), 3 (Lv78).",
+     "note": "Usable while dancing; not usable when bound."
+    }
+   ],
+   "roleDuties": null
+  },
+  {
+   "id": "DNC.b2",
+   "levelMin": 70,
+   "levelMax": 75,
+   "kitChange": "技巧舞步 (15998, Lv70, 120s, needs quest \"Save the Last Dance for Me\"): a 4-step dance, Technical Finish 350/540/720/900/1300 potency for 0-4 steps and a party buff of 1-5% for 20s. 百花爭艷 (16013, Lv72, 60s): grants 對稱投擲・百花爭艷, 非對稱投擲・百花爭艷, 扇舞・急預備 for 30s.",
+   "newActions": [
+    {
+     "id": 15998,
+     "name": "技巧舞步",
+     "lv": 70
+    },
+    {
+     "id": 16013,
+     "name": "百花爭艷",
+     "lv": 72
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "DNC.b2.st.1",
+     "when": "扇舞・急預備 present",
+     "cond": [
+      "status.self:扇舞・急預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 16009,
+       "name": "扇舞・急",
+       "en": "Fan Dance III"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "S2 (Lv66/72): use Fan Dance III before Flourish, since Flourish overwrites the stack."
+    },
+    {
+     "id": "DNC.b2.st.2",
+     "when": "Either symmetric proc present (incl. 百花爭艷 variants)",
+     "cond": [
+      "status.self:對稱投擲 present or status.self:非對稱投擲 present"
+     ],
+     "do": [
+      {
+       "actionId": 15991,
+       "name": "逆瀑瀉",
+       "en": "Reverse Cascade"
+      },
+      {
+       "actionId": 15992,
+       "name": "墜噴泉",
+       "en": "Fountainfall"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "First entry for 對稱投擲, second for 非對稱投擲; also available through 對稱投擲・百花爭艷 / 非對稱投擲・百花爭艷 (S2 Lv72: Flourish procs stack with normal procs)."
+    },
+    {
+     "id": "DNC.b2.st.3",
+     "when": "Last GCD was 瀑瀉",
+     "cond": [
+      "combo.last:15989"
+     ],
+     "do": [
+      {
+       "actionId": 15990,
+       "name": "噴泉",
+       "en": "Fountain"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DNC.b2.st.4",
+     "when": "Otherwise",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 15989,
+       "name": "瀑瀉",
+       "en": "Cascade"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DNC.b2.st.5",
+     "when": "Feathers == 4 or Devilment/Technical window",
+     "cond": [
+      "gauge:Feathers>=4"
+     ],
+     "do": [
+      {
+       "actionId": 16007,
+       "name": "扇舞・序",
+       "en": "Fan Dance"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "Hold up to 3 for the burst."
+    }
+   ],
+   "aoe": {
+    "threshold": 2,
+    "thresholdArithmetic": "Same as b1 (Lv94 comparison +9% to +18% at 2 targets; below that sourced 2+ rule).",
+    "rules": [
+     {
+      "id": "DNC.b2.aoe.1",
+      "when": "扇舞・急預備",
+      "cond": [
+       "status.self:扇舞・急預備 present"
+      ],
+      "do": [
+       {
+        "actionId": 16009,
+        "name": "扇舞・急",
+        "en": "Fan Dance III"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "DNC.b2.aoe.2",
+      "when": "Proc present, 2+ enemies",
+      "cond": [
+       "enemies.near.target(5)>=2",
+       "status.self:對稱投擲 present or status.self:非對稱投擲 present"
+      ],
+      "do": [
+       {
+        "actionId": 15995,
+        "name": "升風車",
+        "en": "Rising Windmill"
+       },
+       {
+        "actionId": 15996,
+        "name": "落血雨",
+        "en": "Bloodshower"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": "First entry for 對稱投擲, second for 非對稱投擲."
+     },
+     {
+      "id": "DNC.b2.aoe.3",
+      "when": "Last was 風車",
+      "cond": [
+       "combo.last:15993",
+       "enemies.near.target(5)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 15994,
+        "name": "落刃雨",
+        "en": "Bladeshower"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "DNC.b2.aoe.4",
+      "when": "Otherwise",
+      "cond": [
+       "enemies.near.target(5)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 15993,
+        "name": "風車",
+        "en": "Windmill"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "DNC.b2.aoe.5",
+      "when": "Feathers == 4",
+      "cond": [
+       "gauge:Feathers>=4",
+       "enemies.near.target(5)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 16008,
+        "name": "扇舞・破",
+        "en": "Fan Dance II"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     }
+    ]
+   },
+   "opener": [
+    {
+     "id": "DNC.b2.open.1",
+     "when": "Before the pull",
+     "cond": [
+      "not_in_combat"
+     ],
+     "do": [
+      {
+       "actionId": 16006,
+       "name": "閉式舞姿",
+       "en": "Closed Position"
+      },
+      {
+       "actionId": 15997,
+       "name": "標準舞步",
+       "en": "Standard Step",
+       "resolvedActionId": 16003
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": "As b1."
+    },
+    {
+     "id": "DNC.b2.open.2",
+     "when": "After Standard Finish, boss pull",
+     "cond": [
+      "target.boss",
+      "time.since.combat.start<=5s"
+     ],
+     "do": [
+      {
+       "actionId": 15998,
+       "name": "技巧舞步",
+       "en": "Technical Step",
+       "resolvedActionId": 16004
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": "S3 (Lv100 opener): Standard Finish then straight into Technical Step, then Technical Finish with Devilment. Later steps (Tillana, Dance of the Dawn, Last Dance, Finishing Move) are not available at this level."
+    }
+   ],
+   "burst": [
+    {
+     "id": "DNC.b2.burst.1",
+     "when": "Technical Step ready and Standard Step not due within 6s (otherwise hold Standard Step)",
+     "cond": [
+      "cooldown.ready:15998",
+      "target.ttk>=25s",
+      "cooldown.remaining:15997>=6s"
+     ],
+     "do": [
+      {
+       "actionId": 15998,
+       "name": "技巧舞步",
+       "en": "Technical Step",
+       "resolvedActionId": 16004
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "arithmetic": "Row 16004: Technical Finish up to 1300 potency (4 steps), party +5% for 20s (row 16196).",
+     "note": "S2 (Lv70): Technical Step with its party buff; S3: if Standard Step comes off cooldown less than 6s before Technical Step, hold it to align. All 4 steps must be performed correctly for the full 1300/5%."
+    },
+    {
+     "id": "DNC.b2.burst.2",
+     "when": "Technical Finish just applied",
+     "cond": [
+      "status.self:技巧舞步結束 present",
+      "cooldown.ready:16011"
+     ],
+     "do": [
+      {
+       "actionId": 16011,
+       "name": "進攻之探戈",
+       "en": "Devilment"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "S2 (Lv70): weave Devilment right after Technical Finish."
+    },
+    {
+     "id": "DNC.b2.burst.3",
+     "when": "Flourish ready in combat (Lv72+), no Fan Dance III active",
+     "cond": [
+      "level>=72",
+      "cooldown.ready:16013",
+      "status.self:扇舞・急預備 absent"
+     ],
+     "do": [
+      {
+       "actionId": 16013,
+       "name": "百花爭艷",
+       "en": "Flourish"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": "S2: Flourish 60s; use any Fan Dance III proc first because the new buff overwrites it."
+    }
+   ],
+   "resource": [
+    {
+     "id": "DNC.b2.res.1",
+     "when": "Feathers >= 4",
+     "cond": [
+      "gauge:Feathers>=4"
+     ],
+     "do": [
+      {
+       "actionId": 16007,
+       "name": "扇舞・序",
+       "en": "Fan Dance"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DNC.b2.res.2",
+     "when": "Before Technical Step: bank 3 feathers",
+     "cond": [
+      "cooldown.remaining:15998<=10s"
+     ],
+     "do": [
+      {
+       "actionId": 16007,
+       "name": "扇舞・序",
+       "en": "Fan Dance"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Feathers cap at 4; entering Devilment/Technical Finish with 3-4 lets all be spent inside the 20s buff windows (S3 level-100 hold-3 rule).",
+     "note": ""
+    }
+   ],
+   "upkeep": [
+    {
+     "id": "DNC.b2.up.1",
+     "when": "Standard Step ready, Technical Step not within 6s",
+     "cond": [
+      "cooldown.ready:15997",
+      "not dancing",
+      "cooldown.remaining:15998>=6s"
+     ],
+     "do": [
+      {
+       "actionId": 15997,
+       "name": "標準舞步",
+       "en": "Standard Step",
+       "resolvedActionId": 16003
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": "Keep on cooldown (30s)."
+    }
+   ],
+   "movement": [
+    {
+     "id": "DNC.b2.mv.1",
+     "when": "Moving",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 15989,
+       "name": "瀑瀉",
+       "en": "Cascade"
+      },
+      {
+       "actionId": 15991,
+       "name": "逆瀑瀉",
+       "en": "Reverse Cascade"
+      },
+      {
+       "actionId": 15990,
+       "name": "噴泉",
+       "en": "Fountain"
+      },
+      {
+       "actionId": 15992,
+       "name": "墜噴泉",
+       "en": "Fountainfall"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "All instant.",
+     "note": ""
+    },
+    {
+     "id": "DNC.b2.mv.2",
+     "when": "Out of position",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 16010,
+       "name": "前衝步",
+       "en": "En Avant"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Row 16010, 2 charges.",
+     "note": ""
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "DNC.b2.util.1",
+     "when": "HP <= 50% and in combat",
+     "cond": [
+      "party.self.hp.pct<=50"
+     ],
+     "do": [
+      {
+       "actionId": 7541,
+       "name": "內丹",
+       "en": "Second Wind"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7541 (Lv8, 120s) role action; threshold is a design default."
+    },
+    {
+     "id": "DNC.b2.util.2",
+     "when": "Target is casting an interruptible spell",
+     "cond": [
+      "enemy.casting.interruptible"
+     ],
+     "do": [
+      {
+       "actionId": 7551,
+       "name": "傷頭",
+       "en": "Head Graze"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7551 (Lv24)."
+    },
+    {
+     "id": "DNC.b2.util.3",
+     "when": "Out of combat and travelling",
+     "cond": [
+      "not_in_combat"
+     ],
+     "do": [
+      {
+       "actionId": 7557,
+       "name": "速行",
+       "en": "Peloton"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7557 (Lv20). S3 opener also uses Peloton before the pull."
+    },
+    {
+     "id": "DNC.b2.util.4",
+     "when": "2+ party members below 60% HP, Curing Waltz ready",
+     "cond": [
+      "party.below.hp.pct(<60)>=2",
+      "cooldown.ready:16015"
+     ],
+     "do": [
+      {
+       "actionId": 16015,
+       "name": "治療之華爾滋",
+       "en": "Curing Waltz"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Row 16015: 300 potency heal on self and nearby party, 60s; partner also heals the same around themselves.",
+     "note": "S2 treats Curing Waltz as utility; no HP threshold is given."
+    },
+    {
+     "id": "DNC.b2.util.5",
+     "when": "Raidwide incoming, Shield Samba ready",
+     "cond": [
+      "incoming.raidwide",
+      "cooldown.ready:16012"
+     ],
+     "do": [
+      {
+       "actionId": 16012,
+       "name": "防守之桑巴",
+       "en": "Shield Samba"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Row 16012: party damage reduction, 120s (90s from Lv88, 15% from Lv98); does not stack with Bard Troubadour or Machinist Tactician.",
+     "note": "Skip if another DNC/BRD/MCH mitigation of the same family is already active."
+    },
+    {
+     "id": "DNC.b2.util.6",
+     "when": "Need to close distance or leave an AoE",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 16010,
+       "name": "前衝步",
+       "en": "En Avant"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Row 16010: 10y dash, charges 1 (Lv50), 2 (Lv68), 3 (Lv78).",
+     "note": "Usable while dancing; not usable when bound."
+    }
+   ],
+   "roleDuties": null
+  },
+  {
+   "id": "DNC.b3",
+   "levelMin": 76,
+   "levelMax": 85,
+   "kitChange": "Esprit gauge (Lv76 trait 伶俐): Standard/Technical Finish grant Esprit to you and partner/party; combo actions +5. 劍舞 (16005, Lv76, 50 Esprit). 前衝步 3 charges (Lv78). 即興表演 (16014, Lv80, 120s). 提拉納 (25790, Lv82, 600, +50 Esprit, after Technical Finish, trait 提拉納預備 30s). Lv84: Flourish procs (逆瀑瀉, 墜噴泉, 升風車, 落血雨) give 10 Esprit; Lv85 none.",
+   "newActions": [
+    {
+     "id": 16005,
+     "name": "劍舞",
+     "lv": 76
+    },
+    {
+     "id": 16014,
+     "name": "即興表演",
+     "lv": 80
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "DNC.b3.st.1",
+     "when": "Saber Dance when Esprit would overcap (Esprit >= 80)",
+     "cond": [
+      "level>=76",
+      "gauge:Esprit>=80"
+     ],
+     "do": [
+      {
+       "actionId": 16005,
+       "name": "劍舞",
+       "en": "Saber Dance"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": "S2 (Lv76): Saber Dance costs 50 Esprit (max 100); cast it at 80+ to avoid overcapping. S3: otherwise hold Esprit for burst."
+    },
+    {
+     "id": "DNC.b3.st.2",
+     "when": "Tillana ready (Lv82+) and Esprit <= 30",
+     "cond": [
+      "level>=82",
+      "status.self:提拉納預備 present",
+      "gauge:Esprit<=30"
+     ],
+     "do": [
+      {
+       "actionId": 15998,
+       "name": "技巧舞步",
+       "en": "Technical Step",
+       "resolvedActionId": 25790
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "arithmetic": "Row 25790: 600 potency, -60% on others, +50 Esprit.",
+     "note": "S2 (Lv82): available for 30s after Technical Finish; do not use above 30 Esprit (it would overcap). S3 repeats the 30 rule."
+    },
+    {
+     "id": "DNC.b3.st.3",
+     "when": "扇舞・急預備 present",
+     "cond": [
+      "status.self:扇舞・急預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 16009,
+       "name": "扇舞・急",
+       "en": "Fan Dance III"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DNC.b3.st.4",
+     "when": "Either proc present",
+     "cond": [
+      "status.self:對稱投擲 present or status.self:非對稱投擲 present"
+     ],
+     "do": [
+      {
+       "actionId": 15991,
+       "name": "逆瀑瀉",
+       "en": "Reverse Cascade"
+      },
+      {
+       "actionId": 15992,
+       "name": "墜噴泉",
+       "en": "Fountainfall"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "First entry for 對稱投擲 else second for 非對稱投擲 (also 百花爭艷 variants)."
+    },
+    {
+     "id": "DNC.b3.st.5",
+     "when": "Last GCD was 瀑瀉",
+     "cond": [
+      "combo.last:15989"
+     ],
+     "do": [
+      {
+       "actionId": 15990,
+       "name": "噴泉",
+       "en": "Fountain"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DNC.b3.st.6",
+     "when": "Otherwise",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 15989,
+       "name": "瀑瀉",
+       "en": "Cascade"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": {
+    "threshold": 2,
+    "thresholdArithmetic": "As b1. Saber Dance also hits the target and nearby (-60% on others).",
+    "rules": [
+     {
+      "id": "DNC.b3.aoe.1",
+      "when": "扇舞・急預備",
+      "cond": [
+       "status.self:扇舞・急預備 present"
+      ],
+      "do": [
+       {
+        "actionId": 16009,
+        "name": "扇舞・急",
+        "en": "Fan Dance III"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "DNC.b3.aoe.2",
+      "when": "Esprit >= 80",
+      "cond": [
+       "gauge:Esprit>=80"
+      ],
+      "do": [
+       {
+        "actionId": 16005,
+        "name": "劍舞",
+        "en": "Saber Dance"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "DNC.b3.aoe.3",
+      "when": "Proc present, 2+ enemies",
+      "cond": [
+       "enemies.near.target(5)>=2",
+       "status.self:對稱投擲 present or status.self:非對稱投擲 present"
+      ],
+      "do": [
+       {
+        "actionId": 15995,
+        "name": "升風車",
+        "en": "Rising Windmill"
+       },
+       {
+        "actionId": 15996,
+        "name": "落血雨",
+        "en": "Bloodshower"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "DNC.b3.aoe.4",
+      "when": "Last was 風車",
+      "cond": [
+       "combo.last:15993"
+      ],
+      "do": [
+       {
+        "actionId": 15994,
+        "name": "落刃雨",
+        "en": "Bladeshower"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "DNC.b3.aoe.5",
+      "when": "Otherwise",
+      "cond": [
+       "enemies.near.target(5)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 15993,
+        "name": "風車",
+        "en": "Windmill"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "DNC.b3.aoe.6",
+      "when": "Feathers == 4",
+      "cond": [
+       "gauge:Feathers>=4"
+      ],
+      "do": [
+       {
+        "actionId": 16008,
+        "name": "扇舞・破",
+        "en": "Fan Dance II"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     }
+    ]
+   },
+   "opener": [
+    {
+     "id": "DNC.b3.open.1",
+     "when": "Before the pull",
+     "cond": [
+      "not_in_combat"
+     ],
+     "do": [
+      {
+       "actionId": 16006,
+       "name": "閉式舞姿",
+       "en": "Closed Position"
+      },
+      {
+       "actionId": 15997,
+       "name": "標準舞步",
+       "en": "Standard Step",
+       "resolvedActionId": 16003
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": "As b1."
+    },
+    {
+     "id": "DNC.b3.open.2",
+     "when": "Boss pull after Standard Finish",
+     "cond": [
+      "target.boss",
+      "time.since.combat.start<=10s"
+     ],
+     "do": [
+      {
+       "actionId": 15998,
+       "name": "技巧舞步",
+       "en": "Technical Step",
+       "resolvedActionId": 16004
+      },
+      {
+       "actionId": 16011,
+       "name": "進攻之探戈",
+       "en": "Devilment"
+      },
+      {
+       "actionId": 15998,
+       "name": "技巧舞步",
+       "en": "Technical Step",
+       "resolvedActionId": 25790
+      },
+      {
+       "actionId": 16013,
+       "name": "百花爭艷",
+       "en": "Flourish"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": "S3 (Lv100): Standard Finish -> Technical Step -> Technical Finish with Devilment -> Tillana with Flourish. Pieces beyond Lv82 are dropped at lower levels."
+    }
+   ],
+   "burst": [
+    {
+     "id": "DNC.b3.burst.1",
+     "when": "Technical Step ready (hold Standard Step if due within 6s)",
+     "cond": [
+      "cooldown.ready:15998",
+      "target.ttk>=25s",
+      "cooldown.remaining:15997>=6s"
+     ],
+     "do": [
+      {
+       "actionId": 15998,
+       "name": "技巧舞步",
+       "en": "Technical Step",
+       "resolvedActionId": 16004
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DNC.b3.burst.2",
+     "when": "Right after Technical Finish",
+     "cond": [
+      "status.self:技巧舞步結束 present"
+     ],
+     "do": [
+      {
+       "actionId": 16011,
+       "name": "進攻之探戈",
+       "en": "Devilment"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DNC.b3.burst.3",
+     "when": "Tillana window after Technical Finish",
+     "cond": [
+      "status.self:提拉納預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 15998,
+       "name": "技巧舞步",
+       "en": "Technical Step",
+       "resolvedActionId": 25790
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DNC.b3.burst.4",
+     "when": "Flourish ready, no Fan Dance III active",
+     "cond": [
+      "cooldown.ready:16013",
+      "status.self:扇舞・急預備 absent"
+     ],
+     "do": [
+      {
+       "actionId": 16013,
+       "name": "百花爭艷",
+       "en": "Flourish"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DNC.b3.burst.5",
+     "when": "Inside Technical Finish window: spend Esprit and feathers",
+     "cond": [
+      "status.self:技巧舞步結束 present"
+     ],
+     "do": [
+      {
+       "actionId": 16005,
+       "name": "劍舞",
+       "en": "Saber Dance"
+      },
+      {
+       "actionId": 16007,
+       "name": "扇舞・序",
+       "en": "Fan Dance"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": "S3: enter burst with as much Esprit as possible; Esprit income during the window comes from you and the party under Technical Finish (row 16004 tooltip)."
+    }
+   ],
+   "resource": [
+    {
+     "id": "DNC.b3.res.1",
+     "when": "Feathers >= 4",
+     "cond": [
+      "gauge:Feathers>=4"
+     ],
+     "do": [
+      {
+       "actionId": 16007,
+       "name": "扇舞・序",
+       "en": "Fan Dance"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DNC.b3.res.2",
+     "when": "Esprit >= 80 outside burst",
+     "cond": [
+      "gauge:Esprit>=80"
+     ],
+     "do": [
+      {
+       "actionId": 16005,
+       "name": "劍舞",
+       "en": "Saber Dance"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "upkeep": [
+    {
+     "id": "DNC.b3.up.1",
+     "when": "Standard Step ready, Technical Step not within 6s",
+     "cond": [
+      "cooldown.ready:15997",
+      "not dancing",
+      "cooldown.remaining:15998>=6s"
+     ],
+     "do": [
+      {
+       "actionId": 15997,
+       "name": "標準舞步",
+       "en": "Standard Step",
+       "resolvedActionId": 16003
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": ""
+    }
+   ],
+   "movement": [
+    {
+     "id": "DNC.b3.mv.1",
+     "when": "Moving",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 15989,
+       "name": "瀑瀉",
+       "en": "Cascade"
+      },
+      {
+       "actionId": 15991,
+       "name": "逆瀑瀉",
+       "en": "Reverse Cascade"
+      },
+      {
+       "actionId": 15990,
+       "name": "噴泉",
+       "en": "Fountain"
+      },
+      {
+       "actionId": 15992,
+       "name": "墜噴泉",
+       "en": "Fountainfall"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "All instant.",
+     "note": ""
+    },
+    {
+     "id": "DNC.b3.mv.2",
+     "when": "Out of position",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 16010,
+       "name": "前衝步",
+       "en": "En Avant"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Row 16010, 3 charges from Lv78.",
+     "note": ""
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "DNC.b3.util.1",
+     "when": "HP <= 50% and in combat",
+     "cond": [
+      "party.self.hp.pct<=50"
+     ],
+     "do": [
+      {
+       "actionId": 7541,
+       "name": "內丹",
+       "en": "Second Wind"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7541 (Lv8, 120s) role action; threshold is a design default."
+    },
+    {
+     "id": "DNC.b3.util.2",
+     "when": "Target is casting an interruptible spell",
+     "cond": [
+      "enemy.casting.interruptible"
+     ],
+     "do": [
+      {
+       "actionId": 7551,
+       "name": "傷頭",
+       "en": "Head Graze"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7551 (Lv24)."
+    },
+    {
+     "id": "DNC.b3.util.3",
+     "when": "Out of combat and travelling",
+     "cond": [
+      "not_in_combat"
+     ],
+     "do": [
+      {
+       "actionId": 7557,
+       "name": "速行",
+       "en": "Peloton"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7557 (Lv20). S3 opener also uses Peloton before the pull."
+    },
+    {
+     "id": "DNC.b3.util.4",
+     "when": "2+ party members below 60% HP, Curing Waltz ready",
+     "cond": [
+      "party.below.hp.pct(<60)>=2",
+      "cooldown.ready:16015"
+     ],
+     "do": [
+      {
+       "actionId": 16015,
+       "name": "治療之華爾滋",
+       "en": "Curing Waltz"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Row 16015: 300 potency heal on self and nearby party, 60s; partner also heals the same around themselves.",
+     "note": "S2 treats Curing Waltz as utility; no HP threshold is given."
+    },
+    {
+     "id": "DNC.b3.util.5",
+     "when": "Raidwide incoming, Shield Samba ready",
+     "cond": [
+      "incoming.raidwide",
+      "cooldown.ready:16012"
+     ],
+     "do": [
+      {
+       "actionId": 16012,
+       "name": "防守之桑巴",
+       "en": "Shield Samba"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Row 16012: party damage reduction, 120s (90s from Lv88, 15% from Lv98); does not stack with Bard Troubadour or Machinist Tactician.",
+     "note": "Skip if another DNC/BRD/MCH mitigation of the same family is already active."
+    },
+    {
+     "id": "DNC.b3.util.6",
+     "when": "Need to close distance or leave an AoE",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 16010,
+       "name": "前衝步",
+       "en": "En Avant"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Row 16010: 10y dash, charges 1 (Lv50), 2 (Lv68), 3 (Lv78).",
+     "note": "Usable while dancing; not usable when bound."
+    },
+    {
+     "id": "DNC.b3.util.7",
+     "when": "Boss downtime and no GCD needed, Improvisation ready",
+     "cond": [
+      "cooldown.ready:16014",
+      "not_in_combat"
+     ],
+     "do": [
+      {
+       "actionId": 16014,
+       "name": "即興表演",
+       "en": "Improvisation"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "arithmetic": "Row 16014: channel up to 15s, HoT 100 plus stacks every 3s; row 25789 Improvised Finish shield 5-10% of max HP for 30s; ends on any action or movement.",
+     "note": "S2 (Lv80): party heal and shield utility; does not change the rotation."
+    }
+   ],
+   "roleDuties": null
+  },
+  {
+   "id": "DNC.b4",
+   "levelMin": 86,
+   "levelMax": 91,
+   "kitChange": "扇舞・終 (25791, Lv86, 15y cone oGCD): Flourish grants 扇舞・終預備 (30s). 防守之桑巴 90s (Lv88). 流星舞 (25792, Lv90, 600, auto crit+direct, line): Devilment grants 流星舞預備 (20s).",
+   "newActions": [
+    {
+     "id": 25791,
+     "name": "扇舞・終",
+     "lv": 86
+    },
+    {
+     "id": 25792,
+     "name": "流星舞",
+     "lv": 90
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "DNC.b4.st.1",
+     "when": "Esprit >= 80",
+     "cond": [
+      "gauge:Esprit>=80"
+     ],
+     "do": [
+      {
+       "actionId": 16005,
+       "name": "劍舞",
+       "en": "Saber Dance"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DNC.b4.st.2",
+     "when": "流星舞預備 about to expire (Devilment ending)",
+     "cond": [
+      "level>=90",
+      "status.self:流星舞預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 25792,
+       "name": "流星舞",
+       "en": "Starfall Dance"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "arithmetic": "Row 25792: 600, auto crit+direct, -75% on others.",
+     "note": "S2 (Lv90): use before Devilment expires (20s); S3: use as Devilment expires."
+    },
+    {
+     "id": "DNC.b4.st.3",
+     "when": "Tillana ready and Esprit <= 30",
+     "cond": [
+      "status.self:提拉納預備 present",
+      "gauge:Esprit<=30"
+     ],
+     "do": [
+      {
+       "actionId": 15998,
+       "name": "技巧舞步",
+       "en": "Technical Step",
+       "resolvedActionId": 25790
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DNC.b4.st.4",
+     "when": "扇舞・終預備 present",
+     "cond": [
+      "status.self:扇舞・終預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 25791,
+       "name": "扇舞・終",
+       "en": "Fan Dance IV"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": "S2 (Lv86): use in both single target and AoE; oGCD."
+    },
+    {
+     "id": "DNC.b4.st.5",
+     "when": "扇舞・急預備 present",
+     "cond": [
+      "status.self:扇舞・急預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 16009,
+       "name": "扇舞・急",
+       "en": "Fan Dance III"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DNC.b4.st.6",
+     "when": "Either proc present",
+     "cond": [
+      "status.self:對稱投擲 present or status.self:非對稱投擲 present"
+     ],
+     "do": [
+      {
+       "actionId": 15991,
+       "name": "逆瀑瀉",
+       "en": "Reverse Cascade"
+      },
+      {
+       "actionId": 15992,
+       "name": "墜噴泉",
+       "en": "Fountainfall"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DNC.b4.st.7",
+     "when": "Last GCD was 瀑瀉",
+     "cond": [
+      "combo.last:15989"
+     ],
+     "do": [
+      {
+       "actionId": 15990,
+       "name": "噴泉",
+       "en": "Fountain"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DNC.b4.st.8",
+     "when": "Otherwise",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 15989,
+       "name": "瀑瀉",
+       "en": "Cascade"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": {
+    "threshold": 2,
+    "thresholdArithmetic": "As b1. Fan Dance IV is a cone cleave (-60% on others); Starfall is a line (-75% on others).",
+    "rules": [
+     {
+      "id": "DNC.b4.aoe.1",
+      "when": "扇舞・終預備",
+      "cond": [
+       "status.self:扇舞・終預備 present"
+      ],
+      "do": [
+       {
+        "actionId": 25791,
+        "name": "扇舞・終",
+        "en": "Fan Dance IV"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "DNC.b4.aoe.2",
+      "when": "流星舞預備",
+      "cond": [
+       "status.self:流星舞預備 present"
+      ],
+      "do": [
+       {
+        "actionId": 25792,
+        "name": "流星舞",
+        "en": "Starfall Dance"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "DNC.b4.aoe.3",
+      "when": "扇舞・急預備",
+      "cond": [
+       "status.self:扇舞・急預備 present"
+      ],
+      "do": [
+       {
+        "actionId": 16009,
+        "name": "扇舞・急",
+        "en": "Fan Dance III"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "DNC.b4.aoe.4",
+      "when": "Esprit >= 80",
+      "cond": [
+       "gauge:Esprit>=80"
+      ],
+      "do": [
+       {
+        "actionId": 16005,
+        "name": "劍舞",
+        "en": "Saber Dance"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "DNC.b4.aoe.5",
+      "when": "Proc present, 2+ enemies",
+      "cond": [
+       "enemies.near.target(5)>=2",
+       "status.self:對稱投擲 present or status.self:非對稱投擲 present"
+      ],
+      "do": [
+       {
+        "actionId": 15995,
+        "name": "升風車",
+        "en": "Rising Windmill"
+       },
+       {
+        "actionId": 15996,
+        "name": "落血雨",
+        "en": "Bloodshower"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "DNC.b4.aoe.6",
+      "when": "Last was 風車",
+      "cond": [
+       "combo.last:15993"
+      ],
+      "do": [
+       {
+        "actionId": 15994,
+        "name": "落刃雨",
+        "en": "Bladeshower"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "DNC.b4.aoe.7",
+      "when": "Otherwise",
+      "cond": [
+       "enemies.near.target(5)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 15993,
+        "name": "風車",
+        "en": "Windmill"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "DNC.b4.aoe.8",
+      "when": "Feathers == 4",
+      "cond": [
+       "gauge:Feathers>=4",
+       "enemies.near.target(5)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 16008,
+        "name": "扇舞・破",
+        "en": "Fan Dance II"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     }
+    ]
+   },
+   "opener": [
+    {
+     "id": "DNC.b4.open.1",
+     "when": "Before the pull",
+     "cond": [
+      "not_in_combat"
+     ],
+     "do": [
+      {
+       "actionId": 16006,
+       "name": "閉式舞姿",
+       "en": "Closed Position"
+      },
+      {
+       "actionId": 15997,
+       "name": "標準舞步",
+       "en": "Standard Step",
+       "resolvedActionId": 16003
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DNC.b4.open.2",
+     "when": "Boss pull after Standard Finish",
+     "cond": [
+      "target.boss"
+     ],
+     "do": [
+      {
+       "actionId": 15998,
+       "name": "技巧舞步",
+       "en": "Technical Step",
+       "resolvedActionId": 16004
+      },
+      {
+       "actionId": 16011,
+       "name": "進攻之探戈",
+       "en": "Devilment"
+      },
+      {
+       "actionId": 15998,
+       "name": "技巧舞步",
+       "en": "Technical Step",
+       "resolvedActionId": 25790
+      },
+      {
+       "actionId": 16013,
+       "name": "百花爭艷",
+       "en": "Flourish"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": "As b3."
+    }
+   ],
+   "burst": [
+    {
+     "id": "DNC.b4.burst.1",
+     "when": "Technical Step",
+     "cond": [
+      "cooldown.ready:15998",
+      "target.ttk>=25s",
+      "cooldown.remaining:15997>=6s"
+     ],
+     "do": [
+      {
+       "actionId": 15998,
+       "name": "技巧舞步",
+       "en": "Technical Step",
+       "resolvedActionId": 16004
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DNC.b4.burst.2",
+     "when": "Right after Technical Finish: Devilment",
+     "cond": [
+      "status.self:技巧舞步結束 present"
+     ],
+     "do": [
+      {
+       "actionId": 16011,
+       "name": "進攻之探戈",
+       "en": "Devilment"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DNC.b4.burst.3",
+     "when": "Tillana",
+     "cond": [
+      "status.self:提拉納預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 15998,
+       "name": "技巧舞步",
+       "en": "Technical Step",
+       "resolvedActionId": 25790
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DNC.b4.burst.4",
+     "when": "Flourish (no Fan Dance III active)",
+     "cond": [
+      "cooldown.ready:16013",
+      "status.self:扇舞・急預備 absent"
+     ],
+     "do": [
+      {
+       "actionId": 16013,
+       "name": "百花爭艷",
+       "en": "Flourish"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DNC.b4.burst.5",
+     "when": "Spend feathers and Esprit in the window",
+     "cond": [
+      "status.self:技巧舞步結束 present"
+     ],
+     "do": [
+      {
+       "actionId": 16007,
+       "name": "扇舞・序",
+       "en": "Fan Dance"
+      },
+      {
+       "actionId": 16005,
+       "name": "劍舞",
+       "en": "Saber Dance"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [
+    {
+     "id": "DNC.b4.res.1",
+     "when": "Feathers >= 4",
+     "cond": [
+      "gauge:Feathers>=4"
+     ],
+     "do": [
+      {
+       "actionId": 16007,
+       "name": "扇舞・序",
+       "en": "Fan Dance"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DNC.b4.res.2",
+     "when": "Esprit >= 80 outside burst",
+     "cond": [
+      "gauge:Esprit>=80"
+     ],
+     "do": [
+      {
+       "actionId": 16005,
+       "name": "劍舞",
+       "en": "Saber Dance"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "upkeep": [
+    {
+     "id": "DNC.b4.up.1",
+     "when": "Standard Step ready, Technical Step not within 6s",
+     "cond": [
+      "cooldown.ready:15997",
+      "not dancing"
+     ],
+     "do": [
+      {
+       "actionId": 15997,
+       "name": "標準舞步",
+       "en": "Standard Step",
+       "resolvedActionId": 16003
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": ""
+    }
+   ],
+   "movement": [
+    {
+     "id": "DNC.b4.mv.1",
+     "when": "Moving",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 15989,
+       "name": "瀑瀉",
+       "en": "Cascade"
+      },
+      {
+       "actionId": 15991,
+       "name": "逆瀑瀉",
+       "en": "Reverse Cascade"
+      },
+      {
+       "actionId": 15990,
+       "name": "噴泉",
+       "en": "Fountain"
+      },
+      {
+       "actionId": 15992,
+       "name": "墜噴泉",
+       "en": "Fountainfall"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "All instant.",
+     "note": ""
+    },
+    {
+     "id": "DNC.b4.mv.2",
+     "when": "Out of position",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 16010,
+       "name": "前衝步",
+       "en": "En Avant"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": ""
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "DNC.b4.util.1",
+     "when": "HP <= 50% and in combat",
+     "cond": [
+      "party.self.hp.pct<=50"
+     ],
+     "do": [
+      {
+       "actionId": 7541,
+       "name": "內丹",
+       "en": "Second Wind"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7541 (Lv8, 120s) role action; threshold is a design default."
+    },
+    {
+     "id": "DNC.b4.util.2",
+     "when": "Target is casting an interruptible spell",
+     "cond": [
+      "enemy.casting.interruptible"
+     ],
+     "do": [
+      {
+       "actionId": 7551,
+       "name": "傷頭",
+       "en": "Head Graze"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7551 (Lv24)."
+    },
+    {
+     "id": "DNC.b4.util.3",
+     "when": "Out of combat and travelling",
+     "cond": [
+      "not_in_combat"
+     ],
+     "do": [
+      {
+       "actionId": 7557,
+       "name": "速行",
+       "en": "Peloton"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7557 (Lv20). S3 opener also uses Peloton before the pull."
+    },
+    {
+     "id": "DNC.b4.util.4",
+     "when": "2+ party members below 60% HP, Curing Waltz ready",
+     "cond": [
+      "party.below.hp.pct(<60)>=2",
+      "cooldown.ready:16015"
+     ],
+     "do": [
+      {
+       "actionId": 16015,
+       "name": "治療之華爾滋",
+       "en": "Curing Waltz"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Row 16015: 300 potency heal on self and nearby party, 60s; partner also heals the same around themselves.",
+     "note": "S2 treats Curing Waltz as utility; no HP threshold is given."
+    },
+    {
+     "id": "DNC.b4.util.5",
+     "when": "Raidwide incoming, Shield Samba ready",
+     "cond": [
+      "incoming.raidwide",
+      "cooldown.ready:16012"
+     ],
+     "do": [
+      {
+       "actionId": 16012,
+       "name": "防守之桑巴",
+       "en": "Shield Samba"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Row 16012: party damage reduction, 120s (90s from Lv88, 15% from Lv98); does not stack with Bard Troubadour or Machinist Tactician.",
+     "note": "Skip if another DNC/BRD/MCH mitigation of the same family is already active."
+    },
+    {
+     "id": "DNC.b4.util.6",
+     "when": "Need to close distance or leave an AoE",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 16010,
+       "name": "前衝步",
+       "en": "En Avant"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Row 16010: 10y dash, charges 1 (Lv50), 2 (Lv68), 3 (Lv78).",
+     "note": "Usable while dancing; not usable when bound."
+    },
+    {
+     "id": "DNC.b4.util.7",
+     "when": "Boss downtime and no GCD needed, Improvisation ready",
+     "cond": [
+      "cooldown.ready:16014",
+      "not_in_combat"
+     ],
+     "do": [
+      {
+       "actionId": 16014,
+       "name": "即興表演",
+       "en": "Improvisation"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "arithmetic": "Row 16014: channel up to 15s, HoT 100 plus stacks every 3s; row 25789 Improvised Finish shield 5-10% of max HP for 30s; ends on any action or movement.",
+     "note": "S2 (Lv80): party heal and shield utility; does not change the rotation."
+    }
+   ],
+   "roleDuties": null
+  },
+  {
+   "id": "DNC.b5",
+   "levelMin": 92,
+   "levelMax": 99,
+   "kitChange": "落幕舞 (36983, Lv92): Standard Finish grants 落幕舞預備 (30s); 520 potency, splash. Lv94 potency traits (傾瀉/瀑瀉 220, 噴泉 120, 逆瀑瀉 280, 墜噴泉 340, 扇舞・序 180, 扇舞・急 220, 劍舞 520, 扇舞・終 420, 雙色標準舞步結束 850, 四色技巧舞步結束 1300). Lv96: 結束動作 (36984, 850) from Flourish, replaces Standard Step; 百花爭艷 also grants 結束動作預備. Lv98 Shield Samba 15%.",
+   "newActions": [
+    {
+     "id": 36983,
+     "name": "落幕舞",
+     "lv": 92
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "DNC.b5.st.1",
+     "when": "Esprit >= 80 (or in burst)",
+     "cond": [
+      "gauge:Esprit>=80"
+     ],
+     "do": [
+      {
+       "actionId": 16005,
+       "name": "劍舞",
+       "en": "Saber Dance"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DNC.b5.st.2",
+     "when": "流星舞預備 present: use before it expires",
+     "cond": [
+      "status.self:流星舞預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 25792,
+       "name": "流星舞",
+       "en": "Starfall Dance"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DNC.b5.st.3",
+     "when": "Tillana ready and Esprit <= 30",
+     "cond": [
+      "status.self:提拉納預備 present",
+      "gauge:Esprit<=30"
+     ],
+     "do": [
+      {
+       "actionId": 15998,
+       "name": "技巧舞步",
+       "en": "Technical Step",
+       "resolvedActionId": 25790
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DNC.b5.st.4",
+     "when": "落幕舞預備 present, use before the 30s window ends",
+     "cond": [
+      "status.self:落幕舞預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 36983,
+       "name": "落幕舞",
+       "en": "Last Dance"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": "S3: in burst use carried-over Last Dance before Finishing Move."
+    },
+    {
+     "id": "DNC.b5.st.5",
+     "when": "Finishing Move ready (Lv96+) during burst",
+     "cond": [
+      "level>=96",
+      "status.self:結束動作預備 present",
+      "burst.window"
+     ],
+     "do": [
+      {
+       "actionId": 15997,
+       "name": "標準舞步",
+       "en": "Standard Step",
+       "resolvedActionId": 36984
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "arithmetic": "Row 36984: 850; shares Standard Step cooldown; grants Standard Finish buff/Esprit/落幕舞預備.",
+     "note": "S2: save it for burst. S3: keep Finishing Move on cooldown."
+    },
+    {
+     "id": "DNC.b5.st.6",
+     "when": "扇舞・終預備",
+     "cond": [
+      "status.self:扇舞・終預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 25791,
+       "name": "扇舞・終",
+       "en": "Fan Dance IV"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DNC.b5.st.7",
+     "when": "扇舞・急預備",
+     "cond": [
+      "status.self:扇舞・急預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 16009,
+       "name": "扇舞・急",
+       "en": "Fan Dance III"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DNC.b5.st.8",
+     "when": "Either proc present",
+     "cond": [
+      "status.self:對稱投擲 present or status.self:非對稱投擲 present"
+     ],
+     "do": [
+      {
+       "actionId": 15991,
+       "name": "逆瀑瀉",
+       "en": "Reverse Cascade"
+      },
+      {
+       "actionId": 15992,
+       "name": "墜噴泉",
+       "en": "Fountainfall"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DNC.b5.st.9",
+     "when": "Last GCD was 瀑瀉",
+     "cond": [
+      "combo.last:15989"
+     ],
+     "do": [
+      {
+       "actionId": 15990,
+       "name": "噴泉",
+       "en": "Fountain"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DNC.b5.st.10",
+     "when": "Otherwise",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 15989,
+       "name": "瀑瀉",
+       "en": "Cascade"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": {
+    "threshold": 2,
+    "thresholdArithmetic": "Lv94 trait values (S1): 瀑瀉 220 vs 風車 120 x 2 = 240 (+9%); 逆瀑瀉 280 vs 升風車 160 x 2 = 320 (+14%); 墜噴泉 340 vs 落血雨 200 x 2 = 400 (+18%). The 噴泉 combo value is blank so 落刃雨 is not compared. Fan Dance: 扇舞・序 180 vs 扇舞・破 100 x 2 = 200 (+11%). Matches the sourced 2+ rule (S2). Last Dance, Tillana, Saber Dance, Finishing Move are splash (-60% others); Starfall -75%.",
+    "rules": [
+     {
+      "id": "DNC.b5.aoe.1",
+      "when": "Burst buttons first (Starfall, Tillana, Last Dance, Saber Dance, Fan Dance IV/III)",
+      "cond": [
+       "enemies.near.target(5)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 25792,
+        "name": "流星舞",
+        "en": "Starfall Dance"
+       },
+       {
+        "actionId": 15998,
+        "name": "技巧舞步",
+        "en": "Technical Step",
+        "resolvedActionId": 25790
+       },
+       {
+        "actionId": 36983,
+        "name": "落幕舞",
+        "en": "Last Dance"
+       },
+       {
+        "actionId": 16005,
+        "name": "劍舞",
+        "en": "Saber Dance"
+       },
+       {
+        "actionId": 25791,
+        "name": "扇舞・終",
+        "en": "Fan Dance IV"
+       },
+       {
+        "actionId": 16009,
+        "name": "扇舞・急",
+        "en": "Fan Dance III"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2",
+       "S3"
+      ],
+      "note": "Same priority as single target; they cleave."
+     },
+     {
+      "id": "DNC.b5.aoe.2",
+      "when": "Proc present, 2+ enemies",
+      "cond": [
+       "enemies.near.target(5)>=2",
+       "status.self:對稱投擲 present or status.self:非對稱投擲 present"
+      ],
+      "do": [
+       {
+        "actionId": 15995,
+        "name": "升風車",
+        "en": "Rising Windmill"
+       },
+       {
+        "actionId": 15996,
+        "name": "落血雨",
+        "en": "Bloodshower"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "DNC.b5.aoe.3",
+      "when": "Last was 風車",
+      "cond": [
+       "combo.last:15993"
+      ],
+      "do": [
+       {
+        "actionId": 15994,
+        "name": "落刃雨",
+        "en": "Bladeshower"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "DNC.b5.aoe.4",
+      "when": "Otherwise 2+ enemies",
+      "cond": [
+       "enemies.near.target(5)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 15993,
+        "name": "風車",
+        "en": "Windmill"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "DNC.b5.aoe.5",
+      "when": "Feathers == 4 on 2+ enemies",
+      "cond": [
+       "gauge:Feathers>=4",
+       "enemies.near.target(5)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 16008,
+        "name": "扇舞・破",
+        "en": "Fan Dance II"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     }
+    ]
+   },
+   "opener": [
+    {
+     "id": "DNC.b5.open.1",
+     "when": "Boss pull",
+     "cond": [
+      "target.boss"
+     ],
+     "do": [
+      {
+       "actionId": 16006,
+       "name": "閉式舞姿",
+       "en": "Closed Position"
+      },
+      {
+       "actionId": 15997,
+       "name": "標準舞步",
+       "en": "Standard Step",
+       "resolvedActionId": 16003
+      },
+      {
+       "actionId": 15998,
+       "name": "技巧舞步",
+       "en": "Technical Step",
+       "resolvedActionId": 16004
+      },
+      {
+       "actionId": 16011,
+       "name": "進攻之探戈",
+       "en": "Devilment"
+      },
+      {
+       "actionId": 15998,
+       "name": "技巧舞步",
+       "en": "Technical Step",
+       "resolvedActionId": 25790
+      },
+      {
+       "actionId": 16013,
+       "name": "百花爭艷",
+       "en": "Flourish"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": "S3: Standard Step starts 15.5s before the pull (hold the finish until 0.5s before); Peloton before the pull; potion at 1.5s remaining; after Standard Finish go straight into Technical Step, then Technical Finish with Devilment, Tillana with Flourish; then Dance of the Dawn (Lv100) / Saber Dance, Last Dance, Finishing Move."
+    }
+   ],
+   "burst": [
+    {
+     "id": "DNC.b5.burst.1",
+     "when": "Technical Step ready (Standard Step not due within 6s)",
+     "cond": [
+      "cooldown.ready:15998",
+      "cooldown.remaining:15997>=6s"
+     ],
+     "do": [
+      {
+       "actionId": 15998,
+       "name": "技巧舞步",
+       "en": "Technical Step",
+       "resolvedActionId": 16004
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DNC.b5.burst.2",
+     "when": "After Technical Finish: Devilment",
+     "cond": [
+      "status.self:技巧舞步結束 present"
+     ],
+     "do": [
+      {
+       "actionId": 16011,
+       "name": "進攻之探戈",
+       "en": "Devilment"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DNC.b5.burst.3",
+     "when": "Flourish ready (no Fan Dance III active)",
+     "cond": [
+      "cooldown.ready:16013",
+      "status.self:扇舞・急預備 absent"
+     ],
+     "do": [
+      {
+       "actionId": 16013,
+       "name": "百花爭艷",
+       "en": "Flourish"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DNC.b5.burst.4",
+     "when": "Burst window: feathers and Esprit spenders",
+     "cond": [
+      "status.self:技巧舞步結束 present"
+     ],
+     "do": [
+      {
+       "actionId": 16007,
+       "name": "扇舞・序",
+       "en": "Fan Dance"
+      },
+      {
+       "actionId": 16005,
+       "name": "劍舞",
+       "en": "Saber Dance"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": "S3: hold at least 3 feathers for burst; spend a 4th to avoid overcapping; enter burst with as much Esprit as possible."
+    }
+   ],
+   "resource": [
+    {
+     "id": "DNC.b5.res.1",
+     "when": "Feathers >= 4",
+     "cond": [
+      "gauge:Feathers>=4"
+     ],
+     "do": [
+      {
+       "actionId": 16007,
+       "name": "扇舞・序",
+       "en": "Fan Dance"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DNC.b5.res.2",
+     "when": "Esprit >= 80 outside burst",
+     "cond": [
+      "gauge:Esprit>=80"
+     ],
+     "do": [
+      {
+       "actionId": 16005,
+       "name": "劍舞",
+       "en": "Saber Dance"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": ""
+    }
+   ],
+   "upkeep": [
+    {
+     "id": "DNC.b5.up.1",
+     "when": "Standard Step / Finishing Move ready, Technical Step not within 6s",
+     "cond": [
+      "cooldown.ready:15997",
+      "not dancing",
+      "cooldown.remaining:15998>=6s"
+     ],
+     "do": [
+      {
+       "actionId": 15997,
+       "name": "標準舞步",
+       "en": "Standard Step",
+       "resolvedActionId": 16003
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": "S3: the alternation interval is stated both as 30s and one minute; the sheet makes it a 30s shared cooldown."
+    }
+   ],
+   "movement": [
+    {
+     "id": "DNC.b5.mv.1",
+     "when": "Moving",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 15989,
+       "name": "瀑瀉",
+       "en": "Cascade"
+      },
+      {
+       "actionId": 15991,
+       "name": "逆瀑瀉",
+       "en": "Reverse Cascade"
+      },
+      {
+       "actionId": 15990,
+       "name": "噴泉",
+       "en": "Fountain"
+      },
+      {
+       "actionId": 15992,
+       "name": "墜噴泉",
+       "en": "Fountainfall"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "All instant.",
+     "note": ""
+    },
+    {
+     "id": "DNC.b5.mv.2",
+     "when": "Out of position",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 16010,
+       "name": "前衝步",
+       "en": "En Avant"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": ""
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "DNC.b5.util.1",
+     "when": "HP <= 50% and in combat",
+     "cond": [
+      "party.self.hp.pct<=50"
+     ],
+     "do": [
+      {
+       "actionId": 7541,
+       "name": "內丹",
+       "en": "Second Wind"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7541 (Lv8, 120s) role action; threshold is a design default."
+    },
+    {
+     "id": "DNC.b5.util.2",
+     "when": "Target is casting an interruptible spell",
+     "cond": [
+      "enemy.casting.interruptible"
+     ],
+     "do": [
+      {
+       "actionId": 7551,
+       "name": "傷頭",
+       "en": "Head Graze"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7551 (Lv24)."
+    },
+    {
+     "id": "DNC.b5.util.3",
+     "when": "Out of combat and travelling",
+     "cond": [
+      "not_in_combat"
+     ],
+     "do": [
+      {
+       "actionId": 7557,
+       "name": "速行",
+       "en": "Peloton"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7557 (Lv20). S3 opener also uses Peloton before the pull."
+    },
+    {
+     "id": "DNC.b5.util.4",
+     "when": "2+ party members below 60% HP, Curing Waltz ready",
+     "cond": [
+      "party.below.hp.pct(<60)>=2",
+      "cooldown.ready:16015"
+     ],
+     "do": [
+      {
+       "actionId": 16015,
+       "name": "治療之華爾滋",
+       "en": "Curing Waltz"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Row 16015: 300 potency heal on self and nearby party, 60s; partner also heals the same around themselves.",
+     "note": "S2 treats Curing Waltz as utility; no HP threshold is given."
+    },
+    {
+     "id": "DNC.b5.util.5",
+     "when": "Raidwide incoming, Shield Samba ready",
+     "cond": [
+      "incoming.raidwide",
+      "cooldown.ready:16012"
+     ],
+     "do": [
+      {
+       "actionId": 16012,
+       "name": "防守之桑巴",
+       "en": "Shield Samba"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Row 16012: party damage reduction, 120s (90s from Lv88, 15% from Lv98); does not stack with Bard Troubadour or Machinist Tactician.",
+     "note": "Skip if another DNC/BRD/MCH mitigation of the same family is already active."
+    },
+    {
+     "id": "DNC.b5.util.6",
+     "when": "Need to close distance or leave an AoE",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 16010,
+       "name": "前衝步",
+       "en": "En Avant"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Row 16010: 10y dash, charges 1 (Lv50), 2 (Lv68), 3 (Lv78).",
+     "note": "Usable while dancing; not usable when bound."
+    },
+    {
+     "id": "DNC.b5.util.7",
+     "when": "Boss downtime and no GCD needed, Improvisation ready",
+     "cond": [
+      "cooldown.ready:16014",
+      "not_in_combat"
+     ],
+     "do": [
+      {
+       "actionId": 16014,
+       "name": "即興表演",
+       "en": "Improvisation"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "arithmetic": "Row 16014: channel up to 15s, HoT 100 plus stacks every 3s; row 25789 Improvised Finish shield 5-10% of max HP for 30s; ends on any action or movement.",
+     "note": "S2 (Lv80): party heal and shield utility; does not change the rotation."
+    }
+   ],
+   "roleDuties": null
+  },
+  {
+   "id": "DNC.b6",
+   "levelMin": 100,
+   "levelMax": 100,
+   "kitChange": "拂曉舞 (36985, Lv100): Technical Finish grants 拂曉舞預備 (30s); the first 劍舞 (needs 50 Esprit) while it is active becomes 拂曉舞 (1000 potency, ~2x).",
+   "newActions": [
+    {
+     "id": 36985,
+     "name": "拂曉舞",
+     "lv": 100
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "DNC.b6.st.1",
+     "when": "拂曉舞預備 present and Esprit >= 50",
+     "cond": [
+      "status.self:拂曉舞預備 present",
+      "gauge:Esprit>=50"
+     ],
+     "do": [
+      {
+       "actionId": 16005,
+       "name": "劍舞",
+       "en": "Saber Dance",
+       "resolvedActionId": 36985
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "arithmetic": "Row 36985: 1000 potency, -60% on others.",
+     "note": "S3: the first Saber Dance in burst becomes Dance of the Dawn; maximise party buff coverage for it."
+    },
+    {
+     "id": "DNC.b6.st.2",
+     "when": "Esprit >= 80",
+     "cond": [
+      "gauge:Esprit>=80"
+     ],
+     "do": [
+      {
+       "actionId": 16005,
+       "name": "劍舞",
+       "en": "Saber Dance"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DNC.b6.st.3",
+     "when": "流星舞預備 about to expire",
+     "cond": [
+      "status.self:流星舞預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 25792,
+       "name": "流星舞",
+       "en": "Starfall Dance"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DNC.b6.st.4",
+     "when": "Tillana, Esprit <= 30 (else after spending Esprit)",
+     "cond": [
+      "status.self:提拉納預備 present",
+      "gauge:Esprit<=30"
+     ],
+     "do": [
+      {
+       "actionId": 15998,
+       "name": "技巧舞步",
+       "en": "Technical Step",
+       "resolvedActionId": 25790
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": "S3: if you enter burst with 50+ Esprit, move Tillana later when Esprit <= 30."
+    },
+    {
+     "id": "DNC.b6.st.5",
+     "when": "落幕舞預備",
+     "cond": [
+      "status.self:落幕舞預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 36983,
+       "name": "落幕舞",
+       "en": "Last Dance"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": "S3: carried-over Last Dance before Finishing Move."
+    },
+    {
+     "id": "DNC.b6.st.6",
+     "when": "Finishing Move in burst",
+     "cond": [
+      "status.self:結束動作預備 present",
+      "burst.window"
+     ],
+     "do": [
+      {
+       "actionId": 15997,
+       "name": "標準舞步",
+       "en": "Standard Step",
+       "resolvedActionId": 36984
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DNC.b6.st.7",
+     "when": "扇舞・終預備 / 扇舞・急預備",
+     "cond": [
+      "status.self:扇舞・終預備 present or status.self:扇舞・急預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 25791,
+       "name": "扇舞・終",
+       "en": "Fan Dance IV"
+      },
+      {
+       "actionId": 16009,
+       "name": "扇舞・急",
+       "en": "Fan Dance III"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DNC.b6.st.8",
+     "when": "Either proc present",
+     "cond": [
+      "status.self:對稱投擲 present or status.self:非對稱投擲 present"
+     ],
+     "do": [
+      {
+       "actionId": 15991,
+       "name": "逆瀑瀉",
+       "en": "Reverse Cascade"
+      },
+      {
+       "actionId": 15992,
+       "name": "墜噴泉",
+       "en": "Fountainfall"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DNC.b6.st.9",
+     "when": "Last GCD was 瀑瀉",
+     "cond": [
+      "combo.last:15989"
+     ],
+     "do": [
+      {
+       "actionId": 15990,
+       "name": "噴泉",
+       "en": "Fountain"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DNC.b6.st.10",
+     "when": "Otherwise",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 15989,
+       "name": "瀑瀉",
+       "en": "Cascade"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": {
+    "threshold": 2,
+    "thresholdArithmetic": "As b5 (Lv94 trait values apply).",
+    "rules": [
+     {
+      "id": "DNC.b6.aoe.1",
+      "when": "Burst buttons (cleave)",
+      "cond": [
+       "enemies.near.target(5)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 16005,
+        "name": "劍舞",
+        "en": "Saber Dance",
+        "resolvedActionId": 36985
+       },
+       {
+        "actionId": 25792,
+        "name": "流星舞",
+        "en": "Starfall Dance"
+       },
+       {
+        "actionId": 15998,
+        "name": "技巧舞步",
+        "en": "Technical Step",
+        "resolvedActionId": 25790
+       },
+       {
+        "actionId": 36983,
+        "name": "落幕舞",
+        "en": "Last Dance"
+       },
+       {
+        "actionId": 16005,
+        "name": "劍舞",
+        "en": "Saber Dance"
+       },
+       {
+        "actionId": 25791,
+        "name": "扇舞・終",
+        "en": "Fan Dance IV"
+       },
+       {
+        "actionId": 16009,
+        "name": "扇舞・急",
+        "en": "Fan Dance III"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S3"
+      ],
+      "note": ""
+     },
+     {
+      "id": "DNC.b6.aoe.2",
+      "when": "Proc present, 2+ enemies",
+      "cond": [
+       "enemies.near.target(5)>=2",
+       "status.self:對稱投擲 present or status.self:非對稱投擲 present"
+      ],
+      "do": [
+       {
+        "actionId": 15995,
+        "name": "升風車",
+        "en": "Rising Windmill"
+       },
+       {
+        "actionId": 15996,
+        "name": "落血雨",
+        "en": "Bloodshower"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "DNC.b6.aoe.3",
+      "when": "Last was 風車",
+      "cond": [
+       "combo.last:15993"
+      ],
+      "do": [
+       {
+        "actionId": 15994,
+        "name": "落刃雨",
+        "en": "Bladeshower"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "DNC.b6.aoe.4",
+      "when": "Otherwise",
+      "cond": [
+       "enemies.near.target(5)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 15993,
+        "name": "風車",
+        "en": "Windmill"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     },
+     {
+      "id": "DNC.b6.aoe.5",
+      "when": "Feathers == 4",
+      "cond": [
+       "gauge:Feathers>=4",
+       "enemies.near.target(5)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 16008,
+        "name": "扇舞・破",
+        "en": "Fan Dance II"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "note": ""
+     }
+    ]
+   },
+   "opener": [
+    {
+     "id": "DNC.b6.open.1",
+     "when": "Boss pull",
+     "cond": [
+      "target.boss"
+     ],
+     "do": [
+      {
+       "actionId": 16006,
+       "name": "閉式舞姿",
+       "en": "Closed Position"
+      },
+      {
+       "actionId": 15997,
+       "name": "標準舞步",
+       "en": "Standard Step",
+       "resolvedActionId": 16003
+      },
+      {
+       "actionId": 15998,
+       "name": "技巧舞步",
+       "en": "Technical Step",
+       "resolvedActionId": 16004
+      },
+      {
+       "actionId": 16011,
+       "name": "進攻之探戈",
+       "en": "Devilment"
+      },
+      {
+       "actionId": 15998,
+       "name": "技巧舞步",
+       "en": "Technical Step",
+       "resolvedActionId": 25790
+      },
+      {
+       "actionId": 16013,
+       "name": "百花爭艷",
+       "en": "Flourish"
+      },
+      {
+       "actionId": 16005,
+       "name": "劍舞",
+       "en": "Saber Dance",
+       "resolvedActionId": 36985
+      },
+      {
+       "actionId": 36983,
+       "name": "落幕舞",
+       "en": "Last Dance"
+      },
+      {
+       "actionId": 15997,
+       "name": "標準舞步",
+       "en": "Standard Step",
+       "resolvedActionId": 36984
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": "S3: Standard Step 15.5s before pull, Peloton, potion at 1.5s, Standard Finish at 0.5s before pull, Technical Step, Technical Finish + Devilment, Tillana + Flourish, Dance of the Dawn (weave Fan Dance III), Last Dance (weave Fan Dance IV), Finishing Move; after the opener spend Fan Dance I and III, Saber Dance to avoid overcap, Starfall when Devilment expires."
+    }
+   ],
+   "burst": [
+    {
+     "id": "DNC.b6.burst.1",
+     "when": "Technical Step",
+     "cond": [
+      "cooldown.ready:15998",
+      "cooldown.remaining:15997>=6s"
+     ],
+     "do": [
+      {
+       "actionId": 15998,
+       "name": "技巧舞步",
+       "en": "Technical Step",
+       "resolvedActionId": 16004
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DNC.b6.burst.2",
+     "when": "Devilment right after Technical Finish",
+     "cond": [
+      "status.self:技巧舞步結束 present"
+     ],
+     "do": [
+      {
+       "actionId": 16011,
+       "name": "進攻之探戈",
+       "en": "Devilment"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DNC.b6.burst.3",
+     "when": "Flourish (no Fan Dance III active)",
+     "cond": [
+      "cooldown.ready:16013",
+      "status.self:扇舞・急預備 absent"
+     ],
+     "do": [
+      {
+       "actionId": 16013,
+       "name": "百花爭艷",
+       "en": "Flourish"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DNC.b6.burst.4",
+     "when": "Hold >= 3 feathers for burst, spend a 4th",
+     "cond": [
+      "gauge:Feathers>=4"
+     ],
+     "do": [
+      {
+       "actionId": 16007,
+       "name": "扇舞・序",
+       "en": "Fan Dance"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [
+    {
+     "id": "DNC.b6.res.1",
+     "when": "Esprit: enter burst with as much as possible; spend at 80+ otherwise",
+     "cond": [
+      "gauge:Esprit>=80"
+     ],
+     "do": [
+      {
+       "actionId": 16005,
+       "name": "劍舞",
+       "en": "Saber Dance"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "DNC.b6.res.2",
+     "when": "Feathers >= 4",
+     "cond": [
+      "gauge:Feathers>=4"
+     ],
+     "do": [
+      {
+       "actionId": 16007,
+       "name": "扇舞・序",
+       "en": "Fan Dance"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    }
+   ],
+   "upkeep": [
+    {
+     "id": "DNC.b6.up.1",
+     "when": "Standard Step / Finishing Move on cooldown unless Technical Step is within 6s",
+     "cond": [
+      "cooldown.ready:15997",
+      "not dancing",
+      "cooldown.remaining:15998>=6s"
+     ],
+     "do": [
+      {
+       "actionId": 15997,
+       "name": "標準舞步",
+       "en": "Standard Step",
+       "resolvedActionId": 16003
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    }
+   ],
+   "movement": [
+    {
+     "id": "DNC.b6.mv.1",
+     "when": "Moving",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 15989,
+       "name": "瀑瀉",
+       "en": "Cascade"
+      },
+      {
+       "actionId": 15991,
+       "name": "逆瀑瀉",
+       "en": "Reverse Cascade"
+      },
+      {
+       "actionId": 15990,
+       "name": "噴泉",
+       "en": "Fountain"
+      },
+      {
+       "actionId": 15992,
+       "name": "墜噴泉",
+       "en": "Fountainfall"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "All instant.",
+     "note": ""
+    },
+    {
+     "id": "DNC.b6.mv.2",
+     "when": "Out of position",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 16010,
+       "name": "前衝步",
+       "en": "En Avant"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": ""
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "DNC.b6.util.1",
+     "when": "HP <= 50% and in combat",
+     "cond": [
+      "party.self.hp.pct<=50"
+     ],
+     "do": [
+      {
+       "actionId": 7541,
+       "name": "內丹",
+       "en": "Second Wind"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7541 (Lv8, 120s) role action; threshold is a design default."
+    },
+    {
+     "id": "DNC.b6.util.2",
+     "when": "Target is casting an interruptible spell",
+     "cond": [
+      "enemy.casting.interruptible"
+     ],
+     "do": [
+      {
+       "actionId": 7551,
+       "name": "傷頭",
+       "en": "Head Graze"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7551 (Lv24)."
+    },
+    {
+     "id": "DNC.b6.util.3",
+     "when": "Out of combat and travelling",
+     "cond": [
+      "not_in_combat"
+     ],
+     "do": [
+      {
+       "actionId": 7557,
+       "name": "速行",
+       "en": "Peloton"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "S1"
+     ],
+     "note": "Row 7557 (Lv20). S3 opener also uses Peloton before the pull."
+    },
+    {
+     "id": "DNC.b6.util.4",
+     "when": "2+ party members below 60% HP, Curing Waltz ready",
+     "cond": [
+      "party.below.hp.pct(<60)>=2",
+      "cooldown.ready:16015"
+     ],
+     "do": [
+      {
+       "actionId": 16015,
+       "name": "治療之華爾滋",
+       "en": "Curing Waltz"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Row 16015: 300 potency heal on self and nearby party, 60s; partner also heals the same around themselves.",
+     "note": "S2 treats Curing Waltz as utility; no HP threshold is given."
+    },
+    {
+     "id": "DNC.b6.util.5",
+     "when": "Raidwide incoming, Shield Samba ready",
+     "cond": [
+      "incoming.raidwide",
+      "cooldown.ready:16012"
+     ],
+     "do": [
+      {
+       "actionId": 16012,
+       "name": "防守之桑巴",
+       "en": "Shield Samba"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Row 16012: party damage reduction, 120s (90s from Lv88, 15% from Lv98); does not stack with Bard Troubadour or Machinist Tactician.",
+     "note": "Skip if another DNC/BRD/MCH mitigation of the same family is already active."
+    },
+    {
+     "id": "DNC.b6.util.6",
+     "when": "Need to close distance or leave an AoE",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 16010,
+       "name": "前衝步",
+       "en": "En Avant"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Row 16010: 10y dash, charges 1 (Lv50), 2 (Lv68), 3 (Lv78).",
+     "note": "Usable while dancing; not usable when bound."
+    },
+    {
+     "id": "DNC.b6.util.7",
+     "when": "Boss downtime and no GCD needed, Improvisation ready",
+     "cond": [
+      "cooldown.ready:16014",
+      "not_in_combat"
+     ],
+     "do": [
+      {
+       "actionId": 16014,
+       "name": "即興表演",
+       "en": "Improvisation"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "arithmetic": "Row 16014: channel up to 15s, HoT 100 plus stacks every 3s; row 25789 Improvised Finish shield 5-10% of max HP for 30s; ends on any action or movement.",
+     "note": "S2 (Lv80): party heal and shield utility; does not change the rotation."
+    }
+   ],
+   "roleDuties": null
+  }
+ ]
+}

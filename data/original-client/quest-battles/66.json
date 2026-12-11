@@ -1,0 +1,808 @@
+{
+ "schema": "original-client-quest-battle/1",
+ "questBattleId": 66,
+ "quest": {
+  "id": 66585,
+  "name": "責任與使命",
+  "level": 30,
+  "nativeId": "JobWar300_01049",
+  "groups": [
+   "class:MRD-WAR"
+  ]
+ },
+ "sheet": {
+  "timeLimit": 30,
+  "timeLimitUnit": "minutes (INFERRED; the sheet gives a bare number, 30 on most rows)",
+  "levelSync": 34,
+  "questBattleScene": 1,
+  "label": "client-sheet"
+ },
+ "territory": {
+  "territoryTypeIds": [
+   310
+  ],
+  "sheetName": "e0067",
+  "survey": null,
+  "label": "client-sheet (QUEST BATTLE TERRITORYTYPE param) ; survey = data/story/msq/quest-battle-survey.json (earlier build)"
+ },
+ "entry": {
+  "questSequence": 1,
+  "actor": {
+   "id": 1006761,
+   "define": "ACTOR1",
+   "name": "索爾克維布",
+   "listenerKind": "npc",
+   "listenerRow": 0,
+   "condition": [
+    0,
+    0
+   ]
+  },
+  "headScene": 2,
+  "promptScene": 3,
+  "scenes": [
+   2,
+   3
+  ],
+  "confidence": "order-dp",
+  "basis": [
+   "weak:battle-prompt-by-proximity"
+  ],
+  "label": "client-sheet (listener row) + client-lua-static (YesNoQuestBattle define) + INFERRED (alignment; the prompt follows the briefing scene of the NPC one sequence before the duty row)"
+ },
+ "dutyListenerRows": [],
+ "resultSequence": null,
+ "objective": null,
+ "allies": {
+  "named": [],
+  "layout": [
+   {
+    "param": "INIT_P_POP_SOLUKU_01",
+    "levelRow": 4299987,
+    "levelType": 9,
+    "position": [
+     485.347,
+     11.536,
+     332.331
+    ],
+    "yaw": 2.6443,
+    "radius": 6.0,
+    "territoryTypeId": 310,
+    "label": "pack-reference",
+    "bnpcBaseId": 1723,
+    "nameCandidate": {
+     "bnpcNameId": 824,
+     "displayNameTC": "祝福人 索爾克維布",
+     "level": 35,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": null
+   },
+   {
+    "param": "INIT_P_POP_KYURIOUS_01",
+    "levelRow": 4300008,
+    "levelType": 9,
+    "position": [
+     490.318,
+     11.582,
+     315.511
+    ],
+    "yaw": 0.8184,
+    "radius": 6.0,
+    "territoryTypeId": 310,
+    "label": "pack-reference",
+    "bnpcBaseId": 1724,
+    "nameCandidate": {
+     "bnpcNameId": 1391,
+     "displayNameTC": "極北戰士 居里斯・高吉",
+     "level": 50,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": null
+   },
+   {
+    "param": "INIT_P_POP_SOLUKU_02",
+    "levelRow": 4333234,
+    "levelType": 9,
+    "position": [
+     486.589,
+     11.662,
+     324.524
+    ],
+    "yaw": 2.1128,
+    "radius": 6.0,
+    "territoryTypeId": 310,
+    "label": "pack-reference",
+    "bnpcBaseId": 1723,
+    "nameCandidate": {
+     "bnpcNameId": 824,
+     "displayNameTC": "祝福人 索爾克維布",
+     "level": 35,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": null
+   }
+  ],
+  "label": "client-sheet params (ids) + pack-reference (Level row cross-check)"
+ },
+ "enemies": {
+  "layout": [
+   {
+    "param": "INIT_POP_1_ADAMANT_01",
+    "levelRow": 4299990,
+    "levelType": 9,
+    "position": [
+     518.425,
+     8.987,
+     304.768
+    ],
+    "yaw": -0.9114,
+    "radius": 6.0,
+    "territoryTypeId": 310,
+    "label": "pack-reference",
+    "bnpcBaseId": 1719,
+    "nameCandidate": {
+     "bnpcNameId": 1936,
+     "displayNameTC": "瘋狂恐龜",
+     "level": 30,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 1
+   },
+   {
+    "param": "INIT_POP_1_ADAMANT_02",
+    "levelRow": 4299991,
+    "levelType": 9,
+    "position": [
+     533.287,
+     8.987,
+     280.964
+    ],
+    "yaw": -0.8986,
+    "radius": 6.0,
+    "territoryTypeId": 310,
+    "label": "pack-reference",
+    "bnpcBaseId": 1719,
+    "nameCandidate": {
+     "bnpcNameId": 1936,
+     "displayNameTC": "瘋狂恐龜",
+     "level": 30,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 1
+   },
+   {
+    "param": "INIT_POP_1_ADAMANT_03",
+    "levelRow": 4299992,
+    "levelType": 9,
+    "position": [
+     538.17,
+     8.987,
+     316.518
+    ],
+    "yaw": -1.3046,
+    "radius": 6.0,
+    "territoryTypeId": 310,
+    "label": "pack-reference",
+    "bnpcBaseId": 1719,
+    "nameCandidate": {
+     "bnpcNameId": 1936,
+     "displayNameTC": "瘋狂恐龜",
+     "level": 30,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 1
+   },
+   {
+    "param": "INIT_POP_2_ADAMANT_01",
+    "levelRow": 4299995,
+    "levelType": 9,
+    "position": [
+     540.764,
+     9.0,
+     282.62
+    ],
+    "yaw": -0.8928,
+    "radius": 6.0,
+    "territoryTypeId": 310,
+    "label": "pack-reference",
+    "bnpcBaseId": 1719,
+    "nameCandidate": {
+     "bnpcNameId": 1936,
+     "displayNameTC": "瘋狂恐龜",
+     "level": 30,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 2
+   },
+   {
+    "param": "INIT_POP_2_ADAMANT_02",
+    "levelRow": 4299997,
+    "levelType": 9,
+    "position": [
+     545.953,
+     8.987,
+     295.135
+    ],
+    "yaw": -1.0973,
+    "radius": 6.0,
+    "territoryTypeId": 310,
+    "label": "pack-reference",
+    "bnpcBaseId": 1719,
+    "nameCandidate": {
+     "bnpcNameId": 1936,
+     "displayNameTC": "瘋狂恐龜",
+     "level": 30,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 2
+   },
+   {
+    "param": "INIT_POP_2_JLYFISH_01",
+    "levelRow": 4299999,
+    "levelType": 9,
+    "position": [
+     553.512,
+     9.0,
+     315.306
+    ],
+    "yaw": 0.0,
+    "radius": 6.0,
+    "territoryTypeId": 310,
+    "label": "pack-reference",
+    "bnpcBaseId": 1721,
+    "nameCandidate": {
+     "bnpcNameId": 361,
+     "displayNameTC": "鮮血濱鈴水母",
+     "level": 29,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 2
+   },
+   {
+    "param": "INIT_POP_2_JLYFISH_02",
+    "levelRow": 4300001,
+    "levelType": 9,
+    "position": [
+     555.114,
+     9.0,
+     320.727
+    ],
+    "yaw": 0.0,
+    "radius": 6.0,
+    "territoryTypeId": 310,
+    "label": "pack-reference",
+    "bnpcBaseId": 1721,
+    "nameCandidate": {
+     "bnpcNameId": 361,
+     "displayNameTC": "鮮血濱鈴水母",
+     "level": 29,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 2
+   },
+   {
+    "param": "INIT_POP_2_JLYFISH_03",
+    "levelRow": 4300006,
+    "levelType": 9,
+    "position": [
+     553.887,
+     9.0,
+     326.469
+    ],
+    "yaw": 0.0,
+    "radius": 6.0,
+    "territoryTypeId": 310,
+    "label": "pack-reference",
+    "bnpcBaseId": 1721,
+    "nameCandidate": {
+     "bnpcNameId": 361,
+     "displayNameTC": "鮮血濱鈴水母",
+     "level": 29,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 2
+   },
+   {
+    "param": "INIT_POP_2_JLYFISH_04",
+    "levelRow": 4300007,
+    "levelType": 9,
+    "position": [
+     552.411,
+     9.0,
+     309.351
+    ],
+    "yaw": 0.0,
+    "radius": 6.0,
+    "territoryTypeId": 310,
+    "label": "pack-reference",
+    "bnpcBaseId": 1721,
+    "nameCandidate": {
+     "bnpcNameId": 361,
+     "displayNameTC": "鮮血濱鈴水母",
+     "level": 29,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 2
+   },
+   {
+    "param": "INIT_POP_3_ADAMANT_BOSS",
+    "levelRow": 4300009,
+    "levelType": 9,
+    "position": [
+     496.635,
+     11.215,
+     320.333
+    ],
+    "yaw": -0.9462,
+    "radius": 6.0,
+    "territoryTypeId": 310,
+    "label": "pack-reference",
+    "bnpcBaseId": 1720,
+    "nameCandidate": {
+     "bnpcNameId": 1937,
+     "displayNameTC": "瘋狂帝龜",
+     "level": 32,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": "boss"
+   },
+   {
+    "param": "INIT_POP_3_ADAMANT_01",
+    "levelRow": 4300010,
+    "levelType": 9,
+    "position": [
+     515.631,
+     9.0,
+     324.764
+    ],
+    "yaw": -1.6761,
+    "radius": 6.0,
+    "territoryTypeId": 310,
+    "label": "pack-reference",
+    "bnpcBaseId": 1719,
+    "nameCandidate": {
+     "bnpcNameId": 1936,
+     "displayNameTC": "瘋狂恐龜",
+     "level": 30,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 3
+   },
+   {
+    "param": "INIT_POP_3_ADAMANT_02",
+    "levelRow": 4300011,
+    "levelType": 9,
+    "position": [
+     534.405,
+     9.0,
+     307.883
+    ],
+    "yaw": -1.2806,
+    "radius": 6.0,
+    "territoryTypeId": 310,
+    "label": "pack-reference",
+    "bnpcBaseId": 1719,
+    "nameCandidate": {
+     "bnpcNameId": 1936,
+     "displayNameTC": "瘋狂恐龜",
+     "level": 30,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 3
+   },
+   {
+    "param": "INIT_POP_3_ADAMANT_03",
+    "levelRow": 4300012,
+    "levelType": 9,
+    "position": [
+     515.879,
+     9.0,
+     298.815
+    ],
+    "yaw": -1.0975,
+    "radius": 6.0,
+    "territoryTypeId": 310,
+    "label": "pack-reference",
+    "bnpcBaseId": 1719,
+    "nameCandidate": {
+     "bnpcNameId": 1936,
+     "displayNameTC": "瘋狂恐龜",
+     "level": 30,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 3
+   },
+   {
+    "param": "INIT_POP_3_ADAMANT_04",
+    "levelRow": 4300013,
+    "levelType": 9,
+    "position": [
+     530.715,
+     9.0,
+     275.172
+    ],
+    "yaw": -0.986,
+    "radius": 6.0,
+    "territoryTypeId": 310,
+    "label": "pack-reference",
+    "bnpcBaseId": 1719,
+    "nameCandidate": {
+     "bnpcNameId": 1936,
+     "displayNameTC": "瘋狂恐龜",
+     "level": 30,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 3
+   },
+   {
+    "param": "INIT_POP_4_JLYFISH_01",
+    "levelRow": 4300014,
+    "levelType": 9,
+    "position": [
+     540.604,
+     9.0,
+     295.538
+    ],
+    "yaw": 0.0,
+    "radius": 6.0,
+    "territoryTypeId": 310,
+    "label": "pack-reference",
+    "bnpcBaseId": 1721,
+    "nameCandidate": {
+     "bnpcNameId": 361,
+     "displayNameTC": "鮮血濱鈴水母",
+     "level": 29,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 4
+   },
+   {
+    "param": "INIT_POP_4_JLYFISH_02",
+    "levelRow": 4300015,
+    "levelType": 9,
+    "position": [
+     537.246,
+     9.0,
+     287.465
+    ],
+    "yaw": 0.0,
+    "radius": 6.0,
+    "territoryTypeId": 310,
+    "label": "pack-reference",
+    "bnpcBaseId": 1721,
+    "nameCandidate": {
+     "bnpcNameId": 361,
+     "displayNameTC": "鮮血濱鈴水母",
+     "level": 29,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 4
+   },
+   {
+    "param": "INIT_POP_4_JLYFISH_03",
+    "levelRow": 4300016,
+    "levelType": 9,
+    "position": [
+     523.407,
+     9.0,
+     286.305
+    ],
+    "yaw": 0.0,
+    "radius": 6.0,
+    "territoryTypeId": 310,
+    "label": "pack-reference",
+    "bnpcBaseId": 1721,
+    "nameCandidate": {
+     "bnpcNameId": 361,
+     "displayNameTC": "鮮血濱鈴水母",
+     "level": 29,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 4
+   },
+   {
+    "param": "INIT_POP_4_JLYFISH_04",
+    "levelRow": 4300017,
+    "levelType": 9,
+    "position": [
+     513.669,
+     9.0,
+     285.317
+    ],
+    "yaw": 0.0,
+    "radius": 6.0,
+    "territoryTypeId": 310,
+    "label": "pack-reference",
+    "bnpcBaseId": 1721,
+    "nameCandidate": {
+     "bnpcNameId": 361,
+     "displayNameTC": "鮮血濱鈴水母",
+     "level": 29,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 4
+   },
+   {
+    "param": "INIT_POP_4_ELEMENT_01",
+    "levelRow": 4300018,
+    "levelType": 9,
+    "position": [
+     506.313,
+     9.061,
+     282.262
+    ],
+    "yaw": 0.0,
+    "radius": 6.0,
+    "territoryTypeId": 310,
+    "label": "pack-reference",
+    "bnpcBaseId": 1722,
+    "nameCandidate": {
+     "bnpcNameId": 1939,
+     "displayNameTC": "瘋狂風元精",
+     "level": 30,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 4
+   },
+   {
+    "param": "INIT_POP_4_ADAMANT_01",
+    "levelRow": 4300121,
+    "levelType": 9,
+    "position": [
+     550.678,
+     9.0,
+     254.833
+    ],
+    "yaw": -0.9315,
+    "radius": 6.0,
+    "territoryTypeId": 310,
+    "label": "pack-reference",
+    "bnpcBaseId": 1719,
+    "nameCandidate": {
+     "bnpcNameId": 1936,
+     "displayNameTC": "瘋狂恐龜",
+     "level": 30,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 4
+   },
+   {
+    "param": "INIT_POP_4_ADAMANT_02",
+    "levelRow": 4300122,
+    "levelType": 9,
+    "position": [
+     547.014,
+     9.0,
+     263.3
+    ],
+    "yaw": -0.9315,
+    "radius": 6.0,
+    "territoryTypeId": 310,
+    "label": "pack-reference",
+    "bnpcBaseId": 1719,
+    "nameCandidate": {
+     "bnpcNameId": 1936,
+     "displayNameTC": "瘋狂恐龜",
+     "level": 30,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 4
+   },
+   {
+    "param": "INIT_POP_4_ADAMANT_03",
+    "levelRow": 4300123,
+    "levelType": 9,
+    "position": [
+     539.526,
+     9.0,
+     258.592
+    ],
+    "yaw": -0.9315,
+    "radius": 6.0,
+    "territoryTypeId": 310,
+    "label": "pack-reference",
+    "bnpcBaseId": 1719,
+    "nameCandidate": {
+     "bnpcNameId": 1936,
+     "displayNameTC": "瘋狂恐龜",
+     "level": 30,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 4
+   }
+  ],
+  "waveGroups": {
+   "1": [
+    "INIT_POP_1_ADAMANT_01",
+    "INIT_POP_1_ADAMANT_02",
+    "INIT_POP_1_ADAMANT_03"
+   ],
+   "2": [
+    "INIT_POP_2_ADAMANT_01",
+    "INIT_POP_2_ADAMANT_02",
+    "INIT_POP_2_JLYFISH_01",
+    "INIT_POP_2_JLYFISH_02",
+    "INIT_POP_2_JLYFISH_03",
+    "INIT_POP_2_JLYFISH_04"
+   ],
+   "boss": [
+    "INIT_POP_3_ADAMANT_BOSS"
+   ],
+   "3": [
+    "INIT_POP_3_ADAMANT_01",
+    "INIT_POP_3_ADAMANT_02",
+    "INIT_POP_3_ADAMANT_03",
+    "INIT_POP_3_ADAMANT_04"
+   ],
+   "4": [
+    "INIT_POP_4_JLYFISH_01",
+    "INIT_POP_4_JLYFISH_02",
+    "INIT_POP_4_JLYFISH_03",
+    "INIT_POP_4_JLYFISH_04",
+    "INIT_POP_4_ELEMENT_01",
+    "INIT_POP_4_ADAMANT_01",
+    "INIT_POP_4_ADAMANT_02",
+    "INIT_POP_4_ADAMANT_03"
+   ]
+  },
+  "count": 22,
+  "nameNote": "BNpcName is NOT bound by any local source for these placements; nameCandidate is reference tier only (AGENTS.md: placement evidence is separate from BNpcBase/ModelChara)"
+ },
+ "otherLayout": [
+  {
+   "param": "LOC_POS_ACTOR0",
+   "levelRow": 4309208,
+   "levelType": 5,
+   "position": [
+    492.456,
+    11.289,
+    326.241
+   ],
+   "yaw": 2.4964,
+   "radius": 0.5,
+   "territoryTypeId": 310,
+   "label": "pack-reference"
+  },
+  {
+   "param": "WARP_01",
+   "levelRow": 4332431,
+   "levelType": 40,
+   "position": [
+    485.195,
+    11.766,
+    320.539
+   ],
+   "yaw": 1.8556,
+   "radius": 0.402,
+   "territoryTypeId": 310,
+   "label": "pack-reference"
+  }
+ ],
+ "cutscenes": [],
+ "yellKeys": [],
+ "winLose": {
+  "win": {
+   "source": "none",
+   "adapted": "all enemies of every listed wave defeated (boss wave last)",
+   "label": "改編"
+  },
+  "lose": {
+   "source": "none",
+   "adapted": "player KO (allies do not count) -> duty fails, return to the entry point, quest stays at the same sequence",
+   "label": "改編"
+  },
+  "timeLimit": {
+   "source": "client-sheet",
+   "value": 30,
+   "failureRule": "改編: timeout counts as lose"
+  }
+ },
+ "enemyActions": {
+  "candidates": [],
+  "note": "owner, schedule and probability are UNKNOWN in every local source; candidates are DEF_ACTION_* params joined to Action rows only",
+  "videoObservedCasts": null
+ },
+ "adaptedProposal": {
+  "label": "改編 (adapted; not original behaviour)",
+  "start": {
+   "position": [
+    485.347,
+    11.536,
+    332.331
+   ],
+   "yaw": 2.6443,
+   "basis": "ally start Level row"
+  },
+  "waves": [
+   {
+    "wave": 1,
+    "members": [
+     "INIT_POP_1_ADAMANT_01",
+     "INIT_POP_1_ADAMANT_02",
+     "INIT_POP_1_ADAMANT_03"
+    ],
+    "trigger": "battle-start"
+   },
+   {
+    "wave": 2,
+    "members": [
+     "INIT_POP_2_ADAMANT_01",
+     "INIT_POP_2_ADAMANT_02",
+     "INIT_POP_2_JLYFISH_01",
+     "INIT_POP_2_JLYFISH_02",
+     "INIT_POP_2_JLYFISH_03",
+     "INIT_POP_2_JLYFISH_04"
+    ],
+    "trigger": "previous-wave-defeated"
+   },
+   {
+    "wave": 3,
+    "members": [
+     "INIT_POP_3_ADAMANT_01",
+     "INIT_POP_3_ADAMANT_02",
+     "INIT_POP_3_ADAMANT_03",
+     "INIT_POP_3_ADAMANT_04"
+    ],
+    "trigger": "previous-wave-defeated"
+   },
+   {
+    "wave": 4,
+    "members": [
+     "INIT_POP_4_JLYFISH_01",
+     "INIT_POP_4_JLYFISH_02",
+     "INIT_POP_4_JLYFISH_03",
+     "INIT_POP_4_JLYFISH_04",
+     "INIT_POP_4_ELEMENT_01",
+     "INIT_POP_4_ADAMANT_01",
+     "INIT_POP_4_ADAMANT_02",
+     "INIT_POP_4_ADAMANT_03"
+    ],
+    "trigger": "previous-wave-defeated"
+   },
+   {
+    "wave": 5,
+    "members": [
+     "INIT_POP_3_ADAMANT_BOSS"
+    ],
+    "trigger": "previous-wave-defeated",
+    "boss": true
+   }
+  ],
+  "enemyActionRule": "use the DEF_ACTION candidates at the generic enemy cadence of the project's field rule; none of the timings is from source",
+  "sourceAdaptation": null
+ },
+ "layoutIdentityCandidates": null,
+ "tiers": {
+  "sheet": "client-sheet",
+  "layout": "pack-reference",
+  "names": "reference candidate only",
+  "script": "client-lua-static",
+  "proposal": "改編"
+ }
+}

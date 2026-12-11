@@ -1,0 +1,179 @@
+{
+ "schemaVersion": 1,
+ "job": "CNJ",
+ "note": "Legacy selector order (forecast healing first) plus rules for the healer kit added by the data-driven engine.",
+ "brackets": [
+  {
+   "fromLevel": 1,
+   "toLevel": 29,
+   "status": "legacy",
+   "source": "pre-refactor selector order + healer kit rules (TC tooltips)",
+   "steps": [
+    {
+     "selector": "heal-forecast"
+    },
+    {
+     "id": "heal.raise-swift",
+     "when": [
+      "party.dead >= 1",
+      "mp >= 2400"
+     ],
+     "do": [
+      "healer.swiftcast"
+     ],
+     "weave": true,
+     "note": "即刻詠唱 before 復活."
+    },
+    {
+     "id": "heal.raise",
+     "when": [
+      "party.dead >= 1",
+      "mp >= 2400"
+     ],
+     "do": [
+      "cnj.raise"
+     ],
+     "target": "ally-dead"
+    },
+    {
+     "id": "heal.party-hot",
+     "when": [
+      "party.below.hp.pct >= 3",
+      "status.ally:medica_ii absent"
+     ],
+     "do": [
+      "cnj.medica_ii"
+     ],
+     "target": "self"
+    },
+    {
+     "id": "heal.party",
+     "when": [
+      "party.below.hp.pct >= 3",
+      "party.avg.hp.pct < 75"
+     ],
+     "do": [
+      "cnj.medica"
+     ],
+     "target": "ally-lowest"
+    },
+    {
+     "selector": "cleanse"
+    },
+    {
+     "selector": "acquire-target"
+    },
+    {
+     "selector": "song"
+    },
+    {
+     "selector": "charged-arrow"
+    },
+    {
+     "selector": "haste-on-boss"
+    },
+    {
+     "selector": "mitigation-on-telegraph"
+    },
+    {
+     "selector": "barrier-when-low"
+    },
+    {
+     "selector": "combo-heal"
+    },
+    {
+     "selector": "area-sweep"
+    },
+    {
+     "selector": "priority"
+    }
+   ]
+  },
+  {
+   "fromLevel": 30,
+   "toLevel": 100,
+   "status": "pending-reference",
+   "source": "TC tooltips of the Lv30-76 kit; recorded rotation differs (docs/jobs.md)",
+   "steps": [
+    {
+     "selector": "heal-forecast"
+    },
+    {
+     "id": "heal.raise-swift",
+     "when": [
+      "party.dead >= 1",
+      "mp >= 2400"
+     ],
+     "do": [
+      "healer.swiftcast"
+     ],
+     "weave": true,
+     "note": "即刻詠唱 before 復活."
+    },
+    {
+     "id": "heal.raise",
+     "when": [
+      "party.dead >= 1",
+      "mp >= 2400"
+     ],
+     "do": [
+      "cnj.raise"
+     ],
+     "target": "ally-dead"
+    },
+    {
+     "id": "heal.party-hot",
+     "when": [
+      "party.below.hp.pct >= 3",
+      "status.ally:medica_ii absent"
+     ],
+     "do": [
+      "cnj.medica_ii"
+     ],
+     "target": "self"
+    },
+    {
+     "id": "heal.party",
+     "when": [
+      "party.below.hp.pct >= 3",
+      "party.avg.hp.pct < 75"
+     ],
+     "do": [
+      "cnj.medica"
+     ],
+     "target": "ally-lowest"
+    },
+    {
+     "selector": "cleanse"
+    },
+    {
+     "selector": "acquire-target"
+    },
+    {
+     "selector": "song"
+    },
+    {
+     "selector": "charged-arrow"
+    },
+    {
+     "selector": "haste-on-boss"
+    },
+    {
+     "selector": "mitigation-on-telegraph"
+    },
+    {
+     "selector": "barrier-when-low"
+    },
+    {
+     "selector": "combo-heal"
+    },
+    {
+     "selector": "area-sweep"
+    },
+    {
+     "selector": "priority"
+    }
+   ]
+  }
+ ]
+}

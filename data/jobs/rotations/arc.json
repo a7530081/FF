@@ -1,0 +1,1296 @@
+{
+ "schemaVersion": 1,
+ "job": "ARC",
+ "jobId": 5,
+ "names": {
+  "tc": "弓術士",
+  "en": "Archer"
+ },
+ "kind": "class",
+ "inheritsClass": null,
+ "clientVersion": "2026.11.05.0000.0000",
+ "dataBasis": "TC Action/Trait sheets via tools/job_audit/local_excel.py; tooltip text in work/job_rotations/jobdata/ARC.json; per-level potencies decoded from ActionTransient with tools/job_audit/_skilldefs_sestr.py (rows 97, 98, 100, 110, 106, 36974, 113, 101, 107, 112, 7541).",
+ "patchNotes": "Installed TC data is the 7.3-era client (2026.11.05). The Balance guides (S2) are patch 7.4 (updated 27 Dec 2025); its 1-29 section is the current statement of the class rotation. ffxivguild (S3) is Shadowbringers (Oct 2020) and its ordering (Bloodletter, Windbite, Venomous Bite, Straight Shot, Heavy Shot; DoT only if target lives >9 s) predates today's sheet: Straight Shot is now proc-only (98 needs 鷹眼) and DoT breakeven is recomputed from current potencies. Quick Nock 2-target advice differs between S2 (spam on 2+) and S3 (multi-DoT at 2). The sheet decides which actions and levels exist; Windbite (113) is listed at Lv30 behind the class quest and is covered by BRD.",
+ "sources": [
+  {
+   "id": "S1",
+   "name": "TC local Action/Trait/ActionTransient sheets",
+   "url": "local:D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd (Action, ActionTransient decoded per level, Trait)",
+   "type": "tc-local-sheet",
+   "patch": "2026.11.05.0000.0000",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "read",
+   "note": "rows 97, 98, 100, 101, 106, 110, 112, 36974, 113, 7541, 7557, 7551, 7553, 7554, 7548, trait 17/18/283"
+  },
+  {
+   "id": "S2",
+   "name": "The Balance: Bard leveling guide (covers Archer 1-29)",
+   "url": "https://www.thebalanceffxiv.com/jobs/ranged/bard/leveling-guide/",
+   "type": "community",
+   "patch": "7.4 (last updated 27 Dec 2025)",
+   "retrieved": "2026-12-05",
+   "fetchStatus": "fetched (HTTP 200)",
+   "note": "Levels 1-29 section: Straight Shot on proc else Heavy Shot; Venomous Bite at start and every 45 s; Raging Strikes just before the DoT; Bloodletter whenever ready; Quick Nock on 2+; Wide Volley at 25 uses the proc; Second Wind/Peloton."
+  },
+  {
+   "id": "S3",
+   "name": "ffxivguild.com: Archer leveling guide (ShB updated)",
+   "url": "https://ffxivguild.com/?p=8241",
+   "type": "community",
+   "patch": "Shadowbringers (posted 27 Aug 2020, updated 9 Oct 2020)",
+   "retrieved": "2026-12-05",
+   "fetchStatus": "fetched (HTTP 200)",
+   "note": "Priority list (Bloodletter, DoTs if target lives >9 s, Straight Shot, Heavy Shot), Raging Strikes liberal, AoE 2/3/4+ target advice, role action list. Does not mention Wide Volley."
+  },
+  {
+   "id": "S4",
+   "name": "Console Games Wiki: Bard Guide",
+   "url": "https://ffxiv.consolegameswiki.com/wiki/Bard_Guide",
+   "type": "community",
+   "patch": "unstated (last edited 7 Dec 2022)",
+   "retrieved": "2026-12-05",
+   "fetchStatus": "fetched (HTTP 200)",
+   "note": "Contains no rotation; points to The Balance. No Archer notes."
+  },
+  {
+   "id": "F1",
+   "name": "Icy Veins Bard leveling",
+   "url": "https://icy-veins.com/ffxiv/bard-leveling ; https://www.icy-veins.com/ffxiv/bard-leveling",
+   "type": "community",
+   "patch": "7.55",
+   "retrieved": "2026-12-05",
+   "fetchStatus": "failed HTTP 403 (both hosts)",
+   "note": "Not used."
+  },
+  {
+   "id": "F2",
+   "name": "灰機 Wiki 吟游诗人 page",
+   "url": "https://ff14.huijiwiki.com/wiki/%E5%90%9F%E6%B8%B8%E8%AF%97%E4%BA%BA",
+   "type": "huiji",
+   "patch": "",
+   "retrieved": "2026-12-05",
+   "fetchStatus": "failed HTTP 403",
+   "note": "Not used."
+  }
+ ],
+ "conditionVocabulary": [
+  "see work/job_rotations/SCHEMA.md; added forms: enemy.in_melee_of_me (a hostile is in melee range of me; behavior rule, empty do); target.ttk>=Ns; not <cond>; self.hp.pct<=N; not in_combat; enemy.casting.interruptible; charges:<id>>=N; enemies.near.target(<m>)>=N where m is the shape radius in yalms (12 fan, 5 circle); status names are TC names, status ids not used"
+ ],
+ "brackets": [
+  {
+   "id": "ARC.b1",
+   "levelMin": 1,
+   "levelMax": 5,
+   "kitChange": "Start of class: 強力射擊 (97, Lv1) and 直線射擊 (98, Lv2, requires the 鷹眼 proc from Heavy Shot); 猛者強擊 (101) at Lv4.",
+   "newActions": [
+    {
+     "id": 97,
+     "name": "強力射擊",
+     "lv": 1
+    },
+    {
+     "id": 98,
+     "name": "直線射擊",
+     "lv": 2
+    },
+    {
+     "id": 101,
+     "name": "猛者強擊",
+     "lv": 4
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "ARC.b1.st.1",
+     "when": "鷹眼 proc is up: spend it on 直線射擊 (does not expire for 30 s, so no loss in using it next GCD)",
+     "cond": [
+      "level>=2",
+      "status.self:鷹眼 present"
+     ],
+     "do": [
+      {
+       "actionId": 98,
+       "name": "直線射擊",
+       "en": "Straight Shot"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": "S2: Straight Shot on Hawk's Eye proc, otherwise Heavy Shot. Sheet: 98 is proc-only (cannot be pressed without 鷹眼), 200 vs 160 potency (rows 98, 97). S3 is a Shadowbringers-era guide and its \"Straight Shot first for crit buff\" idea is obsolete (old crit-buff version)."
+    },
+    {
+     "id": "ARC.b1.st.2",
+     "when": "otherwise 強力射擊 (filler, 20% chance to give 鷹眼 from Lv2)",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 97,
+       "name": "強力射擊",
+       "en": "Heavy Shot"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "S2 filler. Only GCD attack besides 直線射擊 before Lv6."
+    }
+   ],
+   "aoe": null,
+   "opener": null,
+   "burst": [
+    {
+     "id": "ARC.b1.burst.1",
+     "when": "Raging Strikes on cooldown, pressed just before the DoT so the DoT snapshots the buff; hold only if target.ttk<20 s",
+     "cond": [
+      "level>=4",
+      "cooldown.ready:101",
+      "target.ttk>=20s"
+     ],
+     "do": [
+      {
+       "actionId": 101,
+       "name": "猛者強擊",
+       "en": "Raging Strikes"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "arithmetic": "+15% for 20 s = about 8 GCDs; 120 s cooldown; no other buff to align with before Lv30.",
+     "note": "S2: use Raging Strikes just before Venomous Bite so it covers the whole DoT. S3: use liberally on cooldown. oGCD: use it in the oGCD slot before the DoT GCD."
+    }
+   ],
+   "resource": [],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "ARC.b1.mv.1",
+     "when": "moving: every ARC GCD is instant, keep the normal priority",
+     "cond": [
+      "moving"
+     ],
+     "do": [],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "All ARC GCDs have cast 0.0 (rows 97, 98, 100, 106, 36974, 113).",
+     "note": "No movement penalty; Repelling Shot is for repositioning only."
+    }
+   ],
+   "defensiveUtility": []
+  },
+  {
+   "id": "ARC.b2",
+   "levelMin": 6,
+   "levelMax": 11,
+   "kitChange": "毒咬箭 (100, Lv6) adds a 45 s DoT; role actions 傷腿 (Lv6), 內丹 (Lv8), 傷足 (Lv10) arrive.",
+   "newActions": [
+    {
+     "id": 100,
+     "name": "毒咬箭",
+     "lv": 6
+    },
+    {
+     "id": 7554,
+     "name": "傷腿",
+     "lv": 6
+    },
+    {
+     "id": 7541,
+     "name": "內丹",
+     "lv": 8
+    },
+    {
+     "id": 7553,
+     "name": "傷足",
+     "lv": 10
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "ARC.b2.st.1",
+     "when": "target lacks my 毒咬箭 DoT (or it has <=2.5 s left) and the target will live long enough: DoT before Straight Shot",
+     "cond": [
+      "status.target:中毒 absent",
+      "target.ttk>=15s"
+     ],
+     "do": [
+      {
+       "actionId": 100,
+       "name": "毒咬箭",
+       "en": "Venomous Bite"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "arithmetic": "100 direct + 15/tick x 15 ticks (45 s at 3 s ticks) = 325 potency for one GCD vs 160 for 強力射擊: net +165 only if >=5 ticks land (100+15n>160 -> n>4, i.e. target alive ~15 s). Refresh at <=2.5 s remaining so no tick is clipped.",
+     "note": "S2: apply at fight start and every 45 s. S3 (ShB) gives a 9 s lifetime rule against different ShB potencies; the 15 s figure here is derived from the current sheet numbers (rows 100, 97). Status name 中毒 is a TC name; the status id was not verified."
+    },
+    {
+     "id": "ARC.b2.st.2",
+     "when": "鷹眼 proc is up: spend it on 直線射擊 (does not expire for 30 s, so no loss in using it next GCD)",
+     "cond": [
+      "status.self:鷹眼 present"
+     ],
+     "do": [
+      {
+       "actionId": 98,
+       "name": "直線射擊",
+       "en": "Straight Shot"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": "S2: Straight Shot on Hawk's Eye proc, otherwise Heavy Shot. Sheet: 98 is proc-only (cannot be pressed without 鷹眼), 200 vs 160 potency (rows 98, 97). S3 is a Shadowbringers-era guide and its \"Straight Shot first for crit buff\" idea is obsolete (old crit-buff version)."
+    },
+    {
+     "id": "ARC.b2.st.3",
+     "when": "otherwise 強力射擊 (filler, 20% chance to give 鷹眼 from Lv2)",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 97,
+       "name": "強力射擊",
+       "en": "Heavy Shot"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "S2 filler. Only GCD attack besides 直線射擊 before Lv6."
+    }
+   ],
+   "aoe": null,
+   "opener": null,
+   "burst": [
+    {
+     "id": "ARC.b2.burst.1",
+     "when": "Raging Strikes on cooldown, pressed just before the DoT so the DoT snapshots the buff; hold only if target.ttk<20 s",
+     "cond": [
+      "cooldown.ready:101",
+      "target.ttk>=20s"
+     ],
+     "do": [
+      {
+       "actionId": 101,
+       "name": "猛者強擊",
+       "en": "Raging Strikes"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "arithmetic": "+15% for 20 s = about 8 GCDs; 120 s cooldown; no other buff to align with before Lv30.",
+     "note": "S2: use Raging Strikes just before Venomous Bite so it covers the whole DoT. S3: use liberally on cooldown. oGCD: use it in the oGCD slot before the DoT GCD."
+    }
+   ],
+   "resource": [],
+   "upkeep": [
+    {
+     "id": "ARC.b2.upkeep.1",
+     "when": "my DoT has <=2.5 s left: reapply",
+     "cond": [
+      "status.target:中毒 remaining<=2.5s"
+     ],
+     "do": [
+      {
+       "actionId": 100,
+       "name": "毒咬箭",
+       "en": "Venomous Bite"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Clipping t seconds of a 15/tick 3 s-tick DoT loses t/3*15 potency; at 2.5 s the loss is at most one tick (15) while a late refresh loses a full tick period of uptime.",
+     "note": "Same GCD as st.dot; listed so the planner refreshes before expiry instead of waiting for absence."
+    }
+   ],
+   "movement": [
+    {
+     "id": "ARC.b2.mv.1",
+     "when": "moving: every ARC GCD is instant, keep the normal priority",
+     "cond": [
+      "moving"
+     ],
+     "do": [],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "All ARC GCDs have cast 0.0 (rows 97, 98, 100, 106, 36974, 113).",
+     "note": "No movement penalty; Repelling Shot is for repositioning only."
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "ARC.b2.util.1",
+     "when": "Second Wind when self HP is low from avoidable damage or a missed heal (Lv8+)",
+     "cond": [
+      "self.hp.pct<=50",
+      "level>=8"
+     ],
+     "do": [
+      {
+       "actionId": 7541,
+       "name": "內丹",
+       "en": "Second Wind"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "arithmetic": "500 potency heal, 120 s (sheet row 7541 decoded).",
+     "note": "S2: use when you took avoidable damage or missed an area heal. The 50% figure is the implementer's threshold, not from a source."
+    },
+    {
+     "id": "ARC.b2.util.2",
+     "when": "Leg Graze / Foot Graze are not part of the damage rotation; use Foot Graze (bind) only to stop a runner, Leg Graze to slow",
+     "cond": [],
+     "do": [],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": "S3: Leg Graze rarely useful; Foot Graze is a ranged bind. Both are role actions (ARC Lv6/Lv10)."
+    }
+   ]
+  },
+  {
+   "id": "ARC.b3",
+   "levelMin": 12,
+   "levelMax": 17,
+   "kitChange": "失血箭 (110, Lv12): 130 potency oGCD with 2 charges, used whenever a charge is ready; 後躍射擊 (112) at Lv15.",
+   "newActions": [
+    {
+     "id": 110,
+     "name": "失血箭",
+     "lv": 12
+    },
+    {
+     "id": 112,
+     "name": "後躍射擊",
+     "lv": 15
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "ARC.b3.st.1",
+     "when": "target lacks my 毒咬箭 DoT (or it has <=2.5 s left) and the target will live long enough: DoT before Straight Shot",
+     "cond": [
+      "status.target:中毒 absent",
+      "target.ttk>=15s"
+     ],
+     "do": [
+      {
+       "actionId": 100,
+       "name": "毒咬箭",
+       "en": "Venomous Bite"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "arithmetic": "100 direct + 15/tick x 15 ticks (45 s at 3 s ticks) = 325 potency for one GCD vs 160 for 強力射擊: net +165 only if >=5 ticks land (100+15n>160 -> n>4, i.e. target alive ~15 s). Refresh at <=2.5 s remaining so no tick is clipped.",
+     "note": "S2: apply at fight start and every 45 s. S3 (ShB) gives a 9 s lifetime rule against different ShB potencies; the 15 s figure here is derived from the current sheet numbers (rows 100, 97). Status name 中毒 is a TC name; the status id was not verified."
+    },
+    {
+     "id": "ARC.b3.st.2",
+     "when": "鷹眼 proc is up: spend it on 直線射擊 (does not expire for 30 s, so no loss in using it next GCD)",
+     "cond": [
+      "status.self:鷹眼 present"
+     ],
+     "do": [
+      {
+       "actionId": 98,
+       "name": "直線射擊",
+       "en": "Straight Shot"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": "S2: Straight Shot on Hawk's Eye proc, otherwise Heavy Shot. Sheet: 98 is proc-only (cannot be pressed without 鷹眼), 200 vs 160 potency (rows 98, 97). S3 is a Shadowbringers-era guide and its \"Straight Shot first for crit buff\" idea is obsolete (old crit-buff version)."
+    },
+    {
+     "id": "ARC.b3.st.3",
+     "when": "otherwise 強力射擊 (filler, 20% chance to give 鷹眼 from Lv2)",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 97,
+       "name": "強力射擊",
+       "en": "Heavy Shot"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "S2 filler. Only GCD attack besides 直線射擊 before Lv6."
+    }
+   ],
+   "aoe": null,
+   "opener": null,
+   "burst": [
+    {
+     "id": "ARC.b3.burst.1",
+     "when": "Raging Strikes on cooldown, pressed just before the DoT so the DoT snapshots the buff; hold only if target.ttk<20 s",
+     "cond": [
+      "cooldown.ready:101",
+      "target.ttk>=20s"
+     ],
+     "do": [
+      {
+       "actionId": 101,
+       "name": "猛者強擊",
+       "en": "Raging Strikes"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "arithmetic": "+15% for 20 s = about 8 GCDs; 120 s cooldown; no other buff to align with before Lv30.",
+     "note": "S2: use Raging Strikes just before Venomous Bite so it covers the whole DoT. S3: use liberally on cooldown. oGCD: use it in the oGCD slot before the DoT GCD."
+    }
+   ],
+   "resource": [
+    {
+     "id": "ARC.b3.res.1",
+     "when": "Bloodletter at 2 charges: use one immediately",
+     "cond": [
+      "charges:110>=2"
+     ],
+     "do": [
+      {
+       "actionId": 110,
+       "name": "失血箭",
+       "en": "Bloodletter"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "arithmetic": "At 2 charges the recharge stops, so every second held at cap wastes damage.",
+     "note": ""
+    },
+    {
+     "id": "ARC.b3.res.2",
+     "when": "Bloodletter: use whenever a charge is available (never sit at 2 charges); it is an oGCD so it does not cost a GCD",
+     "cond": [
+      "charges:110>=1"
+     ],
+     "do": [
+      {
+       "actionId": 110,
+       "name": "失血箭",
+       "en": "Bloodletter"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "arithmetic": "130 potency, no cost, 2 charges at 15 s each (sheet row 110: recast 15 s, 2 charges). Unused charge time is lost potency.",
+     "note": "S2: use whenever it is ready; S3: use whenever available."
+    }
+   ],
+   "upkeep": [
+    {
+     "id": "ARC.b3.upkeep.1",
+     "when": "my DoT has <=2.5 s left: reapply",
+     "cond": [
+      "status.target:中毒 remaining<=2.5s"
+     ],
+     "do": [
+      {
+       "actionId": 100,
+       "name": "毒咬箭",
+       "en": "Venomous Bite"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Clipping t seconds of a 15/tick 3 s-tick DoT loses t/3*15 potency; at 2.5 s the loss is at most one tick (15) while a late refresh loses a full tick period of uptime.",
+     "note": "Same GCD as st.dot; listed so the planner refreshes before expiry instead of waiting for absence."
+    }
+   ],
+   "movement": [
+    {
+     "id": "ARC.b3.mv.1",
+     "when": "moving: every ARC GCD is instant, keep the normal priority",
+     "cond": [
+      "moving"
+     ],
+     "do": [],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "All ARC GCDs have cast 0.0 (rows 97, 98, 100, 106, 36974, 113).",
+     "note": "No movement penalty; Repelling Shot is for repositioning only."
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "ARC.b3.util.1",
+     "when": "Second Wind when self HP is low from avoidable damage or a missed heal (Lv8+)",
+     "cond": [
+      "self.hp.pct<=50",
+      "level>=8"
+     ],
+     "do": [
+      {
+       "actionId": 7541,
+       "name": "內丹",
+       "en": "Second Wind"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "arithmetic": "500 potency heal, 120 s (sheet row 7541 decoded).",
+     "note": "S2: use when you took avoidable damage or missed an area heal. The 50% figure is the implementer's threshold, not from a source."
+    },
+    {
+     "id": "ARC.b3.util.2",
+     "when": "Leg Graze / Foot Graze are not part of the damage rotation; use Foot Graze (bind) only to stop a runner, Leg Graze to slow",
+     "cond": [],
+     "do": [],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": "S3: Leg Graze rarely useful; Foot Graze is a ranged bind. Both are role actions (ARC Lv6/Lv10)."
+    },
+    {
+     "id": "ARC.b3.util.3",
+     "when": "Repelling Shot (Lv15): gap-opener when a melee enemy is on me; not in rotation (never auto-cast; do list empty)",
+     "cond": [
+      "level>=15",
+      "enemy.in_melee_of_me"
+     ],
+     "do": [],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "arithmetic": "Sheet 112: shoots and jumps back 10 m, 30 s.",
+     "note": "S3: mobility skill from class quest. Condition for use (enemy in melee, no bind) is behavioural."
+    }
+   ]
+  },
+  {
+   "id": "ARC.b4",
+   "levelMin": 18,
+   "levelMax": 24,
+   "kitChange": "連珠箭 (106, Lv18) is the AoE GCD; 速行 (Lv20) and 傷頭 (Lv24).",
+   "newActions": [
+    {
+     "id": 106,
+     "name": "連珠箭",
+     "lv": 18
+    },
+    {
+     "id": 7557,
+     "name": "速行",
+     "lv": 20
+    },
+    {
+     "id": 7551,
+     "name": "傷頭",
+     "lv": 24
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "ARC.b4.st.1",
+     "when": "target lacks my 毒咬箭 DoT (or it has <=2.5 s left) and the target will live long enough: DoT before Straight Shot",
+     "cond": [
+      "status.target:中毒 absent",
+      "target.ttk>=15s"
+     ],
+     "do": [
+      {
+       "actionId": 100,
+       "name": "毒咬箭",
+       "en": "Venomous Bite"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "arithmetic": "100 direct + 15/tick x 15 ticks (45 s at 3 s ticks) = 325 potency for one GCD vs 160 for 強力射擊: net +165 only if >=5 ticks land (100+15n>160 -> n>4, i.e. target alive ~15 s). Refresh at <=2.5 s remaining so no tick is clipped.",
+     "note": "S2: apply at fight start and every 45 s. S3 (ShB) gives a 9 s lifetime rule against different ShB potencies; the 15 s figure here is derived from the current sheet numbers (rows 100, 97). Status name 中毒 is a TC name; the status id was not verified."
+    },
+    {
+     "id": "ARC.b4.st.2",
+     "when": "鷹眼 proc is up: spend it on 直線射擊 (does not expire for 30 s, so no loss in using it next GCD)",
+     "cond": [
+      "status.self:鷹眼 present"
+     ],
+     "do": [
+      {
+       "actionId": 98,
+       "name": "直線射擊",
+       "en": "Straight Shot"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": "S2: Straight Shot on Hawk's Eye proc, otherwise Heavy Shot. Sheet: 98 is proc-only (cannot be pressed without 鷹眼), 200 vs 160 potency (rows 98, 97). S3 is a Shadowbringers-era guide and its \"Straight Shot first for crit buff\" idea is obsolete (old crit-buff version)."
+    },
+    {
+     "id": "ARC.b4.st.3",
+     "when": "otherwise 強力射擊 (filler, 20% chance to give 鷹眼 from Lv2)",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 97,
+       "name": "強力射擊",
+       "en": "Heavy Shot"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "S2 filler. Only GCD attack besides 直線射擊 before Lv6."
+    }
+   ],
+   "aoe": {
+    "threshold": 2,
+    "thresholdArithmetic": "連珠箭 110 per target vs single-target average about 160-168 per GCD: 1 target 110 (worse); 2 targets 220 (better); 3 targets 330. S3 (ShB) would keep DoTs at 2 targets and only spam Quick Nock at 3+ (4+ drop DoTs); S2 says spam on 2+.",
+    "thresholdNote": "Threshold taken from the arithmetic and S2; S3 disagrees for 2 targets.",
+    "rules": [
+     {
+      "id": "ARC.b4.aoe.1",
+      "when": "2+ enemies in the fan: 連珠箭 (110 each) instead of single-target filler",
+      "cond": [
+       "enemies.near.target(12)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 106,
+        "name": "連珠箭",
+        "en": "Quick Nock"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2",
+       "S3"
+      ],
+      "arithmetic": "Per GCD: 連珠箭 110 x n vs filler about 160-168 (160 Heavy Shot, 20% of the time 200 Straight Shot): n=2 gives 220, n=3 gives 330.",
+      "note": "S2: spam Quick Nock on 2+ targets. S3 (ShB): 2 targets use multi-DoT then Quick Nock, 3 targets Quick Nock, 4+ Quick Nock without DoTs; so the DoT-at-2-targets choice differs between S2 and S3. Fan is 12 y (sheet effect range 12)."
+     }
+    ]
+   },
+   "opener": null,
+   "burst": [
+    {
+     "id": "ARC.b4.burst.1",
+     "when": "Raging Strikes on cooldown, pressed just before the DoT so the DoT snapshots the buff; hold only if target.ttk<20 s",
+     "cond": [
+      "cooldown.ready:101",
+      "target.ttk>=20s"
+     ],
+     "do": [
+      {
+       "actionId": 101,
+       "name": "猛者強擊",
+       "en": "Raging Strikes"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "arithmetic": "+15% for 20 s = about 8 GCDs; 120 s cooldown; no other buff to align with before Lv30.",
+     "note": "S2: use Raging Strikes just before Venomous Bite so it covers the whole DoT. S3: use liberally on cooldown. oGCD: use it in the oGCD slot before the DoT GCD."
+    }
+   ],
+   "resource": [
+    {
+     "id": "ARC.b4.res.1",
+     "when": "Bloodletter at 2 charges: use one immediately",
+     "cond": [
+      "charges:110>=2"
+     ],
+     "do": [
+      {
+       "actionId": 110,
+       "name": "失血箭",
+       "en": "Bloodletter"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "arithmetic": "At 2 charges the recharge stops, so every second held at cap wastes damage.",
+     "note": ""
+    },
+    {
+     "id": "ARC.b4.res.2",
+     "when": "Bloodletter: use whenever a charge is available (never sit at 2 charges); it is an oGCD so it does not cost a GCD",
+     "cond": [
+      "charges:110>=1"
+     ],
+     "do": [
+      {
+       "actionId": 110,
+       "name": "失血箭",
+       "en": "Bloodletter"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "arithmetic": "130 potency, no cost, 2 charges at 15 s each (sheet row 110: recast 15 s, 2 charges). Unused charge time is lost potency.",
+     "note": "S2: use whenever it is ready; S3: use whenever available."
+    }
+   ],
+   "upkeep": [
+    {
+     "id": "ARC.b4.upkeep.1",
+     "when": "my DoT has <=2.5 s left: reapply",
+     "cond": [
+      "status.target:中毒 remaining<=2.5s"
+     ],
+     "do": [
+      {
+       "actionId": 100,
+       "name": "毒咬箭",
+       "en": "Venomous Bite"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Clipping t seconds of a 15/tick 3 s-tick DoT loses t/3*15 potency; at 2.5 s the loss is at most one tick (15) while a late refresh loses a full tick period of uptime.",
+     "note": "Same GCD as st.dot; listed so the planner refreshes before expiry instead of waiting for absence."
+    }
+   ],
+   "movement": [
+    {
+     "id": "ARC.b4.mv.1",
+     "when": "moving: every ARC GCD is instant, keep the normal priority",
+     "cond": [
+      "moving"
+     ],
+     "do": [],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "All ARC GCDs have cast 0.0 (rows 97, 98, 100, 106, 36974, 113).",
+     "note": "No movement penalty; Repelling Shot is for repositioning only."
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "ARC.b4.util.1",
+     "when": "Second Wind when self HP is low from avoidable damage or a missed heal (Lv8+)",
+     "cond": [
+      "self.hp.pct<=50",
+      "level>=8"
+     ],
+     "do": [
+      {
+       "actionId": 7541,
+       "name": "內丹",
+       "en": "Second Wind"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "arithmetic": "500 potency heal, 120 s (sheet row 7541 decoded).",
+     "note": "S2: use when you took avoidable damage or missed an area heal. The 50% figure is the implementer's threshold, not from a source."
+    },
+    {
+     "id": "ARC.b4.util.2",
+     "when": "Leg Graze / Foot Graze are not part of the damage rotation; use Foot Graze (bind) only to stop a runner, Leg Graze to slow",
+     "cond": [],
+     "do": [],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": "S3: Leg Graze rarely useful; Foot Graze is a ranged bind. Both are role actions (ARC Lv6/Lv10)."
+    },
+    {
+     "id": "ARC.b4.util.3",
+     "when": "Repelling Shot (Lv15): gap-opener when a melee enemy is on me; not in rotation (never auto-cast; do list empty)",
+     "cond": [
+      "level>=15",
+      "enemy.in_melee_of_me"
+     ],
+     "do": [],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "arithmetic": "Sheet 112: shoots and jumps back 10 m, 30 s.",
+     "note": "S3: mobility skill from class quest. Condition for use (enemy in melee, no bind) is behavioural."
+    },
+    {
+     "id": "ARC.b4.util.4",
+     "when": "Peloton out of combat when travelling (Lv20+); it cannot be cast in combat",
+     "cond": [
+      "not in_combat",
+      "level>=20"
+     ],
+     "do": [
+      {
+       "actionId": 7557,
+       "name": "速行",
+       "en": "Peloton"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "arithmetic": "30 s, 5 s recast on the sheet; effect lost on entering combat.",
+     "note": "S2: out of combat travel only."
+    },
+    {
+     "id": "ARC.b4.util.5",
+     "when": "Head Graze to interrupt an interruptible cast (Lv24+)",
+     "cond": [
+      "enemy.casting.interruptible",
+      "level>=24"
+     ],
+     "do": [
+      {
+       "actionId": 7551,
+       "name": "傷頭",
+       "en": "Head Graze"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "arithmetic": "Sheet 7551: interrupts casting, 30 s recast.",
+     "note": "S3 lists it as the ranged interrupt; priority of which cast to interrupt is not sourced."
+    }
+   ]
+  },
+  {
+   "id": "ARC.b5",
+   "levelMin": 25,
+   "levelMax": 30,
+   "kitChange": "廣域群射 (36974, Lv25): AoE counterpart of 直線射擊 that spends 鷹眼; 連珠箭 now also procs 鷹眼 (trait Lv25). Lv30: 風蝕箭 (113) exists but only after the class quest which turns the player into a Bard (see BRD).",
+   "newActions": [
+    {
+     "id": 36974,
+     "name": "廣域群射",
+     "lv": 25
+    },
+    {
+     "id": 113,
+     "name": "風蝕箭",
+     "lv": 30
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "ARC.b5.st.1",
+     "when": "Lv30 (class cap): 風蝕箭 only after the class quest unlock; treat as BRD (see BRD.b1)",
+     "cond": [
+      "level>=30",
+      "status.target:風蝕箭 absent",
+      "target.ttk>=18s"
+     ],
+     "do": [
+      {
+       "actionId": 113,
+       "name": "風蝕箭",
+       "en": "Windbite"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "arithmetic": "60 direct + 20/tick x 15 = 360 potency vs 160 filler.",
+     "note": "S1 row 113 unlockLink 65612 (class quest); S2/S3: Windbite is the second DoT at 30."
+    },
+    {
+     "id": "ARC.b5.st.2",
+     "when": "target lacks my 毒咬箭 DoT (or it has <=2.5 s left) and the target will live long enough: DoT before Straight Shot",
+     "cond": [
+      "status.target:中毒 absent",
+      "target.ttk>=15s"
+     ],
+     "do": [
+      {
+       "actionId": 100,
+       "name": "毒咬箭",
+       "en": "Venomous Bite"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "arithmetic": "100 direct + 15/tick x 15 ticks (45 s at 3 s ticks) = 325 potency for one GCD vs 160 for 強力射擊: net +165 only if >=5 ticks land (100+15n>160 -> n>4, i.e. target alive ~15 s). Refresh at <=2.5 s remaining so no tick is clipped.",
+     "note": "S2: apply at fight start and every 45 s. S3 (ShB) gives a 9 s lifetime rule against different ShB potencies; the 15 s figure here is derived from the current sheet numbers (rows 100, 97). Status name 中毒 is a TC name; the status id was not verified."
+    },
+    {
+     "id": "ARC.b5.st.3",
+     "when": "鷹眼 proc is up: spend it on 直線射擊 (does not expire for 30 s, so no loss in using it next GCD)",
+     "cond": [
+      "status.self:鷹眼 present"
+     ],
+     "do": [
+      {
+       "actionId": 98,
+       "name": "直線射擊",
+       "en": "Straight Shot"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "note": "S2: Straight Shot on Hawk's Eye proc, otherwise Heavy Shot. Sheet: 98 is proc-only (cannot be pressed without 鷹眼), 200 vs 160 potency (rows 98, 97). S3 is a Shadowbringers-era guide and its \"Straight Shot first for crit buff\" idea is obsolete (old crit-buff version)."
+    },
+    {
+     "id": "ARC.b5.st.4",
+     "when": "otherwise 強力射擊 (filler, 20% chance to give 鷹眼 from Lv2)",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 97,
+       "name": "強力射擊",
+       "en": "Heavy Shot"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "S2 filler. Only GCD attack besides 直線射擊 before Lv6."
+    }
+   ],
+   "aoe": {
+    "threshold": 2,
+    "thresholdArithmetic": "With 鷹眼: 廣域群射 140 x 2 = 280 > 直線射擊 200 and > 連珠箭 220; without: 連珠箭 2 x 110 = 220 > 160. Fan vs circle geometry decides which can reach more targets.",
+    "thresholdNote": "Same threshold as b4; the proc spender changes.",
+    "rules": [
+     {
+      "id": "ARC.b5.aoe.1",
+      "when": "鷹眼 proc up and 2+ enemies within 5 of the target: 廣域群射 (140 each, circle) in place of 連珠箭",
+      "cond": [
+       "status.self:鷹眼 present",
+       "enemies.near.target(5)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 36974,
+        "name": "廣域群射",
+        "en": "Wide Volley"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2"
+      ],
+      "arithmetic": "2 targets: 280 vs 連珠箭 220 vs 直線射擊 200; 3 targets: 420.",
+      "note": "S2: Wide Volley consumes the proc and hits a small circle around the target; do not use on an outer/oversized target of the pack. Sheet row 36974 eff 5 m."
+     },
+     {
+      "id": "ARC.b5.aoe.2",
+      "when": "2+ enemies in the fan: 連珠箭 (110 each) instead of single-target filler",
+      "cond": [
+       "enemies.near.target(12)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 106,
+        "name": "連珠箭",
+        "en": "Quick Nock"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S2",
+       "S3"
+      ],
+      "arithmetic": "Per GCD: 連珠箭 110 x n vs filler about 160-168 (160 Heavy Shot, 20% of the time 200 Straight Shot): n=2 gives 220, n=3 gives 330.",
+      "note": "S2: spam Quick Nock on 2+ targets. S3 (ShB): 2 targets use multi-DoT then Quick Nock, 3 targets Quick Nock, 4+ Quick Nock without DoTs; so the DoT-at-2-targets choice differs between S2 and S3. Fan is 12 y (sheet effect range 12)."
+     },
+     {
+      "id": "ARC.b5.aoe.3",
+      "when": "連珠箭 from Lv25 also has a 20% chance of 鷹眼, so spamming it keeps feeding 廣域群射",
+      "cond": [],
+      "do": [
+       {
+        "actionId": 106,
+        "name": "連珠箭",
+        "en": "Quick Nock"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "Trait 283 (Lv25): 連珠箭 hit gives 鷹眼 at 20% (30 s).",
+      "note": ""
+     }
+    ]
+   },
+   "opener": null,
+   "burst": [
+    {
+     "id": "ARC.b5.burst.1",
+     "when": "Raging Strikes on cooldown, pressed just before the DoT so the DoT snapshots the buff; hold only if target.ttk<20 s",
+     "cond": [
+      "cooldown.ready:101",
+      "target.ttk>=20s"
+     ],
+     "do": [
+      {
+       "actionId": 101,
+       "name": "猛者強擊",
+       "en": "Raging Strikes"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "arithmetic": "+15% for 20 s = about 8 GCDs; 120 s cooldown; no other buff to align with before Lv30.",
+     "note": "S2: use Raging Strikes just before Venomous Bite so it covers the whole DoT. S3: use liberally on cooldown. oGCD: use it in the oGCD slot before the DoT GCD."
+    }
+   ],
+   "resource": [
+    {
+     "id": "ARC.b5.res.1",
+     "when": "Bloodletter at 2 charges: use one immediately",
+     "cond": [
+      "charges:110>=2"
+     ],
+     "do": [
+      {
+       "actionId": 110,
+       "name": "失血箭",
+       "en": "Bloodletter"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "arithmetic": "At 2 charges the recharge stops, so every second held at cap wastes damage.",
+     "note": ""
+    },
+    {
+     "id": "ARC.b5.res.2",
+     "when": "Bloodletter: use whenever a charge is available (never sit at 2 charges); it is an oGCD so it does not cost a GCD",
+     "cond": [
+      "charges:110>=1"
+     ],
+     "do": [
+      {
+       "actionId": 110,
+       "name": "失血箭",
+       "en": "Bloodletter"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "arithmetic": "130 potency, no cost, 2 charges at 15 s each (sheet row 110: recast 15 s, 2 charges). Unused charge time is lost potency.",
+     "note": "S2: use whenever it is ready; S3: use whenever available."
+    }
+   ],
+   "upkeep": [
+    {
+     "id": "ARC.b5.upkeep.1",
+     "when": "my DoT has <=2.5 s left: reapply",
+     "cond": [
+      "status.target:中毒 remaining<=2.5s"
+     ],
+     "do": [
+      {
+       "actionId": 100,
+       "name": "毒咬箭",
+       "en": "Venomous Bite"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Clipping t seconds of a 15/tick 3 s-tick DoT loses t/3*15 potency; at 2.5 s the loss is at most one tick (15) while a late refresh loses a full tick period of uptime.",
+     "note": "Same GCD as st.dot; listed so the planner refreshes before expiry instead of waiting for absence."
+    }
+   ],
+   "movement": [
+    {
+     "id": "ARC.b5.mv.1",
+     "when": "moving: every ARC GCD is instant, keep the normal priority",
+     "cond": [
+      "moving"
+     ],
+     "do": [],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "All ARC GCDs have cast 0.0 (rows 97, 98, 100, 106, 36974, 113).",
+     "note": "No movement penalty; Repelling Shot is for repositioning only."
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "ARC.b5.util.1",
+     "when": "Second Wind when self HP is low from avoidable damage or a missed heal (Lv8+)",
+     "cond": [
+      "self.hp.pct<=50",
+      "level>=8"
+     ],
+     "do": [
+      {
+       "actionId": 7541,
+       "name": "內丹",
+       "en": "Second Wind"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "arithmetic": "500 potency heal, 120 s (sheet row 7541 decoded).",
+     "note": "S2: use when you took avoidable damage or missed an area heal. The 50% figure is the implementer's threshold, not from a source."
+    },
+    {
+     "id": "ARC.b5.util.2",
+     "when": "Leg Graze / Foot Graze are not part of the damage rotation; use Foot Graze (bind) only to stop a runner, Leg Graze to slow",
+     "cond": [],
+     "do": [],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": "S3: Leg Graze rarely useful; Foot Graze is a ranged bind. Both are role actions (ARC Lv6/Lv10)."
+    },
+    {
+     "id": "ARC.b5.util.3",
+     "when": "Repelling Shot (Lv15): gap-opener when a melee enemy is on me; not in rotation (never auto-cast; do list empty)",
+     "cond": [
+      "level>=15",
+      "enemy.in_melee_of_me"
+     ],
+     "do": [],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "arithmetic": "Sheet 112: shoots and jumps back 10 m, 30 s.",
+     "note": "S3: mobility skill from class quest. Condition for use (enemy in melee, no bind) is behavioural."
+    },
+    {
+     "id": "ARC.b5.util.4",
+     "when": "Peloton out of combat when travelling (Lv20+); it cannot be cast in combat",
+     "cond": [
+      "not in_combat",
+      "level>=20"
+     ],
+     "do": [
+      {
+       "actionId": 7557,
+       "name": "速行",
+       "en": "Peloton"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S3"
+     ],
+     "arithmetic": "30 s, 5 s recast on the sheet; effect lost on entering combat.",
+     "note": "S2: out of combat travel only."
+    },
+    {
+     "id": "ARC.b5.util.5",
+     "when": "Head Graze to interrupt an interruptible cast (Lv24+)",
+     "cond": [
+      "enemy.casting.interruptible",
+      "level>=24"
+     ],
+     "do": [
+      {
+       "actionId": 7551,
+       "name": "傷頭",
+       "en": "Head Graze"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "arithmetic": "Sheet 7551: interrupts casting, 30 s recast.",
+     "note": "S3 lists it as the ranged interrupt; priority of which cast to interrupt is not sourced."
+    }
+   ]
+  }
+ ],
+ "openQuestions": [
+  "Exact status names for the Archer DoT (中毒 is the TC name seen for Venomous Bite) and the 鷹眼 status id were not verified against the Status sheet (status_names.json columns may be offset).",
+  "The 15 s DoT breakeven is arithmetic from current potencies; the source guide (S3, ShB) gives 9 s for different numbers. Not tested in play.",
+  "No fetched source gives an Archer opener; none is recorded (ARC opener null).",
+  "Wide Volley circle radius is the sheet effect range 5 m; the guide only says \"small circle\"."
+ ]
+}

@@ -1,0 +1,1337 @@
+{
+ "schemaVersion": 1,
+ "sourceClientVersion": "2026.11.05.0000.0000",
+ "job": {
+  "id": 22,
+  "abbr": "DRG",
+  "name": "龍騎士",
+  "nameEnglish": "Dragoon",
+  "role": "melee",
+  "parentId": 4,
+  "parentAbbr": "LNC",
+  "isBaseClass": false,
+  "startingLevel": 1,
+  "unlockQuestId": 66603,
+  "soulCrystalItemId": 4545,
+  "limitBreakActionIds": [
+   200,
+   201,
+   4242
+  ],
+  "replaceActionRow": 4,
+  "isLimitedJob": false
+ },
+ "provenanceLegend": {
+  "sheet": "read from a local TC sheet column (see evidence columnChecks)",
+  "parsed": "parsed from SeString-evaluated description text at the bracket's job/level",
+  "inferred": "derived by a documented rule; check rule/confidence",
+  "not-derivable-from-local-sheets": "local data does not carry this value; take it from the official guide"
+ },
+ "generatedBy": "tools/job_audit/build_skill_defs.py",
+ "draftPoolWarning": "Complete source inventory. Never use this list directly as a draft pool.",
+ "traits": [
+  {
+   "id": 163,
+   "name": "紅蓮龍血",
+   "sheet": {
+    "level": 70,
+    "classJobId": 22,
+    "classJobCategory": 23,
+    "quest": {
+     "id": 68450,
+     "name": "紅血之龍騎士",
+     "status": "ok"
+    },
+    "icon": {
+     "id": 5289,
+     "path": "ui/icon/005000/005289.tex"
+    },
+    "value": 0
+   },
+   "description": "自身附加的蒼天龍血變為紅蓮龍血\n紅蓮龍血效果：自身發動攻擊造成的傷害提高15%\n同時，對自身附加死者之岸預備\n持續時間：20秒\n發動條件：武神槍命中時",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "死者之岸",
+      "actionIds": [
+       7400
+      ]
+     },
+     {
+      "name": "武神槍",
+      "actionIds": [
+       3555
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "自身附加的蒼天龍血",
+      "toName": "紅蓮龍血",
+      "fromIds": [],
+      "toIds": [],
+      "sourceSpan": "自身附加的蒼天龍血變為紅蓮龍血",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "自身附加的蒼天龍血變為紅蓮龍血",
+      "fromName": "自身附加的蒼天龍血",
+      "toName": "紅蓮龍血"
+     },
+     {
+      "kind": "effectText",
+      "confidence": "low",
+      "sourceSpan": "紅蓮龍血效果：自身發動攻擊造成的傷害提高15%",
+      "subject": "紅蓮龍血",
+      "text": "自身發動攻擊造成的傷害提高15%",
+      "knownStatusName": true
+     },
+     {
+      "kind": "percentEffect",
+      "confidence": "medium",
+      "sourceSpan": "紅蓮龍血效果：自身發動攻擊造成的傷害提高15%",
+      "text": "紅蓮龍血效果：自身發動攻擊造成的傷害提高",
+      "percent": 15,
+      "subject": "紅蓮龍血"
+     },
+     {
+      "kind": "duration",
+      "confidence": "high",
+      "sourceSpan": "持續時間：20秒",
+      "seconds": 20,
+      "subject": "紅蓮龍血",
+      "label": "持續時間"
+     },
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：武神槍命中時",
+      "text": "武神槍命中時",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "武神槍命中時"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "同時，對自身附加死者之岸預備",
+      "residue": "對自身附加死者之岸預備",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 247,
+   "name": "長槍精通",
+   "sheet": {
+    "level": 76,
+    "classJobId": 22,
+    "classJobCategory": 23,
+    "quest": null,
+    "icon": {
+     "id": 5284,
+     "path": "ui/icon/005000/005284.tex"
+    },
+    "value": 0
+   },
+   "description": "龍牙龍爪或龍尾大迴旋命中後使用雲蒸龍變，會對自身附加龍眼狀態\n持續時間：30秒\n發動近身攻擊戰技會導致該效果消失\n效果時間內，精準刺變為龍眼雷電\n另外，部分技能的威力提高\n\n精準刺的威力：230\n貫通刺的威力：130\n貫穿尖的威力：200\n貫穿尖效果提高時貫穿尖的威力：350\n開膛槍的威力：140",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "龍尾大迴旋",
+      "actionIds": [
+       3556
+      ]
+     },
+     {
+      "name": "龍牙龍爪",
+      "actionIds": [
+       3554
+      ]
+     },
+     {
+      "name": "雲蒸龍變",
+      "actionIds": [
+       36952
+      ]
+     },
+     {
+      "name": "龍眼雷電",
+      "actionIds": [
+       16479
+      ]
+     },
+     {
+      "name": "精準刺",
+      "actionIds": [
+       75
+      ]
+     },
+     {
+      "name": "貫通刺",
+      "actionIds": [
+       78
+      ]
+     },
+     {
+      "name": "開膛槍",
+      "actionIds": [
+       87
+      ]
+     },
+     {
+      "name": "貫穿尖",
+      "actionIds": [
+       90
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "精準刺",
+      "toName": "龍眼雷電",
+      "fromIds": [
+       75
+      ],
+      "toIds": [
+       16479
+      ],
+      "sourceSpan": "精準刺變為龍眼雷電",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "grantsEffect",
+      "confidence": "high",
+      "sourceSpan": "對自身附加龍眼狀態",
+      "name": "龍眼",
+      "target": "自身",
+      "knownStatusName": true
+     },
+     {
+      "kind": "duration",
+      "confidence": "high",
+      "sourceSpan": "持續時間：30秒",
+      "seconds": 30,
+      "subject": "龍眼",
+      "label": "持續時間"
+     },
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "精準刺變為龍眼雷電",
+      "fromName": "精準刺",
+      "toName": "龍眼雷電"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "精準刺的威力：230",
+      "value": 230,
+      "condition": "精準刺的",
+      "label": "精準刺的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "貫通刺的威力：130",
+      "value": 130,
+      "condition": "貫通刺的",
+      "label": "貫通刺的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "貫穿尖的威力：200",
+      "value": 200,
+      "condition": "貫穿尖的",
+      "label": "貫穿尖的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "貫穿尖效果提高時貫穿尖的威力：350",
+      "value": 350,
+      "condition": "貫穿尖效果提高時貫穿尖的",
+      "label": "貫穿尖效果提高時貫穿尖的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "開膛槍的威力：140",
+      "value": 140,
+      "condition": "開膛槍的",
+      "label": "開膛槍的威力"
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "龍牙龍爪或龍尾大迴旋命中後使用雲蒸龍變，會對自身附加龍眼狀態",
+      "residue": "龍牙龍爪或龍尾大迴旋命中後使用雲蒸龍變，會",
+      "state": "partial"
+     },
+     {
+      "line": "發動近身攻擊戰技會導致該效果消失",
+      "residue": "發動近身攻擊戰技會導致該效果消失",
+      "state": "none"
+     },
+     {
+      "line": "效果時間內，精準刺變為龍眼雷電",
+      "residue": "效果時間內，",
+      "state": "partial"
+     },
+     {
+      "line": "另外，部分技能的威力提高",
+      "residue": "部分技能的威力提高",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 275,
+   "name": "跳躍精通",
+   "sheet": {
+    "level": 74,
+    "classJobId": 22,
+    "classJobCategory": 23,
+    "quest": null,
+    "icon": {
+     "id": 5286,
+     "path": "ui/icon/005000/005286.tex"
+    },
+    "value": 0
+   },
+   "description": "跳躍變為高跳",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "跳躍",
+      "actionIds": [
+       92
+      ]
+     },
+     {
+      "name": "高跳",
+      "actionIds": [
+       16478
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "跳躍",
+      "toName": "高跳",
+      "fromIds": [
+       92
+      ],
+      "toIds": [
+       16478
+      ],
+      "sourceSpan": "跳躍變為高跳",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "跳躍變為高跳",
+      "fromName": "跳躍",
+      "toName": "高跳"
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": [
+    {
+     "base": {
+      "id": 92,
+      "name": "跳躍"
+     },
+     "replacement": {
+      "id": 16478,
+      "name": "高跳"
+     },
+     "source": "ReplaceAction[4].1",
+     "provenance": "sheet"
+    }
+   ]
+  },
+  {
+   "id": 434,
+   "name": "跳躍效果提高",
+   "sheet": {
+    "level": 54,
+    "classJobId": 22,
+    "classJobCategory": 23,
+    "quest": {
+     "id": 67228,
+     "name": "飛槍遊隼",
+     "status": "ok"
+    },
+    "icon": {
+     "id": 5294,
+     "path": "ui/icon/005000/005294.tex"
+    },
+    "value": 0
+   },
+   "description": "跳躍的威力提高至320",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "跳躍",
+      "actionIds": [
+       92
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "actionName": "跳躍",
+      "actionIds": [
+       92
+      ],
+      "field": "威力",
+      "value": 320,
+      "unit": null,
+      "sourceSpan": "跳躍的威力提高至320",
+      "provenance": "parsed-from-description",
+      "confidence": "high"
+     }
+    ],
+    "items": [],
+    "unparsedFragments": [
+     {
+      "line": "跳躍的威力提高至320",
+      "residue": "跳躍的威力提高至320",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 435,
+   "name": "山境酷刑效果提高",
+   "sheet": {
+    "level": 82,
+    "classJobId": 22,
+    "classJobCategory": 23,
+    "quest": null,
+    "icon": {
+     "id": 5290,
+     "path": "ui/icon/005000/005290.tex"
+    },
+    "value": 0
+   },
+   "description": "山境酷刑連擊成功時，對自身附加龍眼狀態\n持續時間：30秒\n發動近身攻擊戰技會導致該效果消失\n持續時間內死天槍變為龍眼蒼天",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "山境酷刑",
+      "actionIds": [
+       16477
+      ]
+     },
+     {
+      "name": "龍眼蒼天",
+      "actionIds": [
+       25770
+      ]
+     },
+     {
+      "name": "死天槍",
+      "actionIds": [
+       86
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "持續時間內死天槍",
+      "toName": "龍眼蒼天",
+      "fromIds": [],
+      "toIds": [
+       25770
+      ],
+      "sourceSpan": "持續時間內死天槍變為龍眼蒼天",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "grantsEffect",
+      "confidence": "high",
+      "sourceSpan": "對自身附加龍眼狀態",
+      "name": "龍眼",
+      "target": "自身",
+      "knownStatusName": true
+     },
+     {
+      "kind": "duration",
+      "confidence": "high",
+      "sourceSpan": "持續時間：30秒",
+      "seconds": 30,
+      "subject": "龍眼",
+      "label": "持續時間"
+     },
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "持續時間內死天槍變為龍眼蒼天",
+      "fromName": "持續時間內死天槍",
+      "toName": "龍眼蒼天"
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "山境酷刑連擊成功時，對自身附加龍眼狀態",
+      "residue": "山境酷刑連擊成功時，",
+      "state": "partial"
+     },
+     {
+      "line": "發動近身攻擊戰技會導致該效果消失",
+      "residue": "發動近身攻擊戰技會導致該效果消失",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 437,
+   "name": "長槍精通II",
+   "sheet": {
+    "level": 86,
+    "classJobId": 22,
+    "classJobCategory": 23,
+    "quest": null,
+    "icon": {
+     "id": 5288,
+     "path": "ui/icon/005000/005288.tex"
+    },
+    "value": 0
+   },
+   "description": "直刺變為蒼天刺，櫻花怒放變為櫻花繚亂\n同時，雲蒸龍變的威力提高至400",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "櫻花怒放",
+      "actionIds": [
+       88
+      ]
+     },
+     {
+      "name": "櫻花繚亂",
+      "actionIds": [
+       25772
+      ]
+     },
+     {
+      "name": "雲蒸龍變",
+      "actionIds": [
+       36952
+      ]
+     },
+     {
+      "name": "蒼天刺",
+      "actionIds": [
+       25771
+      ]
+     },
+     {
+      "name": "直刺",
+      "actionIds": [
+       84
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "actionName": "雲蒸龍變",
+      "actionIds": [
+       36952
+      ],
+      "field": "威力",
+      "value": 400,
+      "unit": null,
+      "sourceSpan": "雲蒸龍變的威力提高至400",
+      "provenance": "parsed-from-description",
+      "confidence": "high"
+     },
+     {
+      "kind": "replacementText",
+      "fromName": "直刺",
+      "toName": "蒼天刺",
+      "fromIds": [
+       84
+      ],
+      "toIds": [
+       25771
+      ],
+      "sourceSpan": "直刺變為蒼天刺",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     },
+     {
+      "kind": "replacementText",
+      "fromName": "櫻花怒放",
+      "toName": "櫻花繚亂",
+      "fromIds": [
+       88
+      ],
+      "toIds": [
+       25772
+      ],
+      "sourceSpan": "櫻花怒放變為櫻花繚亂",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "直刺變為蒼天刺",
+      "fromName": "直刺",
+      "toName": "蒼天刺"
+     },
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "櫻花怒放變為櫻花繚亂",
+      "fromName": "櫻花怒放",
+      "toName": "櫻花繚亂"
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "同時，雲蒸龍變的威力提高至400",
+      "residue": "雲蒸龍變的威力提高至400",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": [
+    {
+     "base": {
+      "id": 84,
+      "name": "直刺"
+     },
+     "replacement": {
+      "id": 25771,
+      "name": "蒼天刺"
+     },
+     "source": "ReplaceAction[4].4",
+     "provenance": "sheet"
+    },
+    {
+     "base": {
+      "id": 88,
+      "name": "櫻花怒放"
+     },
+     "replacement": {
+      "id": 25772,
+      "name": "櫻花繚亂"
+     },
+     "source": "ReplaceAction[4].5",
+     "provenance": "sheet"
+    }
+   ]
+  },
+  {
+   "id": 438,
+   "name": "龍劍效果提高",
+   "sheet": {
+    "level": 88,
+    "classJobId": 22,
+    "classJobCategory": 23,
+    "quest": null,
+    "icon": {
+     "id": 5277,
+     "path": "ui/icon/005000/005277.tex"
+    },
+    "value": 2
+   },
+   "description": "龍劍變為累積技能\n累積次數：2",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "龍劍",
+      "actionIds": [
+       83
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "龍劍",
+      "toName": "累積技能",
+      "fromIds": [
+       83
+      ],
+      "toIds": [],
+      "sourceSpan": "龍劍變為累積技能",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "龍劍變為累積技能",
+      "fromName": "龍劍",
+      "toName": "累積技能"
+     },
+     {
+      "kind": "charges",
+      "confidence": "high",
+      "sourceSpan": "累積次數：2",
+      "value": 2
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 508,
+   "name": "長槍精通III",
+   "sheet": {
+    "level": 90,
+    "classJobId": 22,
+    "classJobCategory": 23,
+    "quest": null,
+    "icon": {
+     "id": 5292,
+     "path": "ui/icon/005000/005292.tex"
+    },
+    "value": 0
+   },
+   "description": "在使用龍眼雷電與龍眼蒼天時，對自身附加1階天龍眼狀態\n最大階數：2階\n另外，部分技能的威力提高\n\n武神槍的威力：280\n死者之岸的威力：720",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "死者之岸",
+      "actionIds": [
+       7400
+      ]
+     },
+     {
+      "name": "龍眼雷電",
+      "actionIds": [
+       16479
+      ]
+     },
+     {
+      "name": "龍眼蒼天",
+      "actionIds": [
+       25770
+      ]
+     },
+     {
+      "name": "武神槍",
+      "actionIds": [
+       3555
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "grantsEffect",
+      "confidence": "high",
+      "sourceSpan": "對自身附加1階天龍眼狀態",
+      "name": "天龍眼",
+      "stacks": 1,
+      "target": "自身",
+      "knownStatusName": true
+     },
+     {
+      "kind": "maxStacks",
+      "confidence": "high",
+      "sourceSpan": "最大階數：2階",
+      "value": 2,
+      "subject": "天龍眼"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "武神槍的威力：280",
+      "value": 280,
+      "condition": "武神槍的",
+      "label": "武神槍的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "死者之岸的威力：720",
+      "value": 720,
+      "condition": "死者之岸的",
+      "label": "死者之岸的威力"
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "在使用龍眼雷電與龍眼蒼天時，對自身附加1階天龍眼狀態",
+      "residue": "在使用龍眼雷電與龍眼蒼天時，",
+      "state": "partial"
+     },
+     {
+      "line": "另外，部分技能的威力提高",
+      "residue": "部分技能的威力提高",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 580,
+   "name": "龍翼滑翔效果提高",
+   "sheet": {
+    "level": 84,
+    "classJobId": 22,
+    "classJobCategory": 23,
+    "quest": null,
+    "icon": {
+     "id": 5295,
+     "path": "ui/icon/005000/005295.tex"
+    },
+    "value": 2
+   },
+   "description": "龍翼滑翔變為累積技能\n累積次數：2",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "龍翼滑翔",
+      "actionIds": [
+       36951
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "龍翼滑翔",
+      "toName": "累積技能",
+      "fromIds": [
+       36951
+      ],
+      "toIds": [],
+      "sourceSpan": "龍翼滑翔變為累積技能",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "龍翼滑翔變為累積技能",
+      "fromName": "龍翼滑翔",
+      "toName": "累積技能"
+     },
+     {
+      "kind": "charges",
+      "confidence": "high",
+      "sourceSpan": "累積次數：2",
+      "value": 2
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 581,
+   "name": "龍炎衝效果提高",
+   "sheet": {
+    "level": 92,
+    "classJobId": 22,
+    "classJobCategory": 23,
+    "quest": null,
+    "icon": {
+     "id": 5296,
+     "path": "ui/icon/005000/005296.tex"
+    },
+    "value": 0
+   },
+   "description": "對自身附加龍炎昇預備狀態\n持續時間：30秒\n發動條件：龍炎衝發動時",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "龍炎衝",
+      "actionIds": [
+       96
+      ]
+     },
+     {
+      "name": "龍炎昇",
+      "actionIds": [
+       36953
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "grantsEffect",
+      "confidence": "high",
+      "sourceSpan": "對自身附加龍炎昇預備狀態",
+      "name": "龍炎昇預備",
+      "target": "自身",
+      "knownStatusName": true
+     },
+     {
+      "kind": "duration",
+      "confidence": "high",
+      "sourceSpan": "持續時間：30秒",
+      "seconds": 30,
+      "subject": "龍炎昇預備",
+      "label": "持續時間"
+     },
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：龍炎衝發動時",
+      "text": "龍炎衝發動時",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "龍炎衝發動時"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 582,
+   "name": "長槍精通IV",
+   "sheet": {
+    "level": 96,
+    "classJobId": 22,
+    "classJobCategory": 23,
+    "quest": null,
+    "icon": {
+     "id": 5293,
+     "path": "ui/icon/005000/005293.tex"
+    },
+    "value": 0
+   },
+   "description": "貫通刺變為前衝刺、開膛槍變為螺旋擊",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "貫通刺",
+      "actionIds": [
+       78
+      ]
+     },
+     {
+      "name": "開膛槍",
+      "actionIds": [
+       87
+      ]
+     },
+     {
+      "name": "前衝刺",
+      "actionIds": [
+       36954
+      ]
+     },
+     {
+      "name": "螺旋擊",
+      "actionIds": [
+       36955
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "貫通刺",
+      "toName": "前衝刺",
+      "fromIds": [
+       78
+      ],
+      "toIds": [
+       36954
+      ],
+      "sourceSpan": "貫通刺變為前衝刺",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     },
+     {
+      "kind": "replacementText",
+      "fromName": "開膛槍",
+      "toName": "螺旋擊",
+      "fromIds": [
+       87
+      ],
+      "toIds": [
+       36955
+      ],
+      "sourceSpan": "開膛槍變為螺旋擊",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "貫通刺變為前衝刺",
+      "fromName": "貫通刺",
+      "toName": "前衝刺"
+     },
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "開膛槍變為螺旋擊",
+      "fromName": "開膛槍",
+      "toName": "螺旋擊"
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": [
+    {
+     "base": {
+      "id": 78,
+      "name": "貫通刺"
+     },
+     "replacement": {
+      "id": 36954,
+      "name": "前衝刺"
+     },
+     "source": "ReplaceAction[4].7",
+     "provenance": "sheet"
+    },
+    {
+     "base": {
+      "id": 87,
+      "name": "開膛槍"
+     },
+     "replacement": {
+      "id": 36955,
+      "name": "螺旋擊"
+     },
+     "source": "ReplaceAction[4].8",
+     "provenance": "sheet"
+    }
+   ]
+  },
+  {
+   "id": 583,
+   "name": "墜星衝效果提高",
+   "sheet": {
+    "level": 100,
+    "classJobId": 22,
+    "classJobCategory": 23,
+    "quest": null,
+    "icon": {
+     "id": 5298,
+     "path": "ui/icon/005000/005298.tex"
+    },
+    "value": 0
+   },
+   "description": "對自身附加渡星衝預備狀態\n持續時間：20秒\n紅蓮龍血狀態結束時會解除該狀態\n發動條件：墜星衝發動時",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "墜星衝",
+      "actionIds": [
+       16480
+      ]
+     },
+     {
+      "name": "渡星衝",
+      "actionIds": [
+       36956
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "grantsEffect",
+      "confidence": "high",
+      "sourceSpan": "對自身附加渡星衝預備狀態",
+      "name": "渡星衝預備",
+      "target": "自身",
+      "knownStatusName": true
+     },
+     {
+      "kind": "duration",
+      "confidence": "high",
+      "sourceSpan": "持續時間：20秒",
+      "seconds": 20,
+      "subject": "渡星衝預備",
+      "label": "持續時間"
+     },
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：墜星衝發動時",
+      "text": "墜星衝發動時",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "墜星衝發動時"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "紅蓮龍血狀態結束時會解除該狀態",
+      "residue": "紅蓮龍血狀態結束時會解除該狀態",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 641,
+   "name": "牽制效果提高",
+   "sheet": {
+    "level": 98,
+    "classJobId": 0,
+    "classJobCategory": 114,
+    "quest": null,
+    "icon": {
+     "id": 6851,
+     "path": "ui/icon/006000/006851.tex"
+    },
+    "value": 0
+   },
+   "description": "牽制的持續時間延長到15秒",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "牽制",
+      "actionIds": [
+       7549
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [],
+    "unparsedFragments": [
+     {
+      "line": "牽制的持續時間延長到15秒",
+      "residue": "牽制的持續時間延長到15秒",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 642,
+   "name": "內丹效果提高",
+   "sheet": {
+    "level": 94,
+    "classJobId": 0,
+    "classJobCategory": 118,
+    "quest": null,
+    "icon": {
+     "id": 6852,
+     "path": "ui/icon/006000/006852.tex"
+    },
+    "value": 0
+   },
+   "description": "內丹的恢復力提高到800",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "內丹",
+      "actionIds": [
+       7541
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [],
+    "unparsedFragments": [
+     {
+      "line": "內丹的恢復力提高到800",
+      "residue": "內丹的恢復力提高到800",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 653,
+   "name": "技能威力提高",
+   "sheet": {
+    "level": 94,
+    "classJobId": 22,
+    "classJobCategory": 23,
+    "quest": null,
+    "icon": {
+     "id": 6806,
+     "path": "ui/icon/006000/006806.tex"
+    },
+    "value": 0
+   },
+   "description": "部分技能的威力提高\n\n龍牙龍爪的威力：140\n龍尾大迴旋的威力：140\n雲蒸龍變的威力：460\n龍眼雷電的威力：320\n墜星衝的威力：840\n蒼天刺的威力：160\n櫻花繚亂的威力：140\n天龍點睛的威力：440",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "龍尾大迴旋",
+      "actionIds": [
+       3556
+      ]
+     },
+     {
+      "name": "龍牙龍爪",
+      "actionIds": [
+       3554
+      ]
+     },
+     {
+      "name": "櫻花繚亂",
+      "actionIds": [
+       25772
+      ]
+     },
+     {
+      "name": "天龍點睛",
+      "actionIds": [
+       25773
+      ]
+     },
+     {
+      "name": "雲蒸龍變",
+      "actionIds": [
+       36952
+      ]
+     },
+     {
+      "name": "龍眼雷電",
+      "actionIds": [
+       16479
+      ]
+     },
+     {
+      "name": "墜星衝",
+      "actionIds": [
+       16480
+      ]
+     },
+     {
+      "name": "蒼天刺",
+      "actionIds": [
+       25771
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "龍牙龍爪的威力：140",
+      "value": 140,
+      "condition": "龍牙龍爪的",
+      "label": "龍牙龍爪的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "龍尾大迴旋的威力：140",
+      "value": 140,
+      "condition": "龍尾大迴旋的",
+      "label": "龍尾大迴旋的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "雲蒸龍變的威力：460",
+      "value": 460,
+      "condition": "雲蒸龍變的",
+      "label": "雲蒸龍變的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "龍眼雷電的威力：320",
+      "value": 320,
+      "condition": "龍眼雷電的",
+      "label": "龍眼雷電的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "墜星衝的威力：840",
+      "value": 840,
+      "condition": "墜星衝的",
+      "label": "墜星衝的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "蒼天刺的威力：160",
+      "value": 160,
+      "condition": "蒼天刺的",
+      "label": "蒼天刺的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "櫻花繚亂的威力：140",
+      "value": 140,
+      "condition": "櫻花繚亂的",
+      "label": "櫻花繚亂的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "天龍點睛的威力：440",
+      "value": 440,
+      "condition": "天龍點睛的",
+      "label": "天龍點睛的威力"
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "部分技能的威力提高",
+      "residue": "部分技能的威力提高",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  }
+ ]
+}

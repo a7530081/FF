@@ -1,0 +1,131 @@
+{
+ "schemaVersion": 1,
+ "job": "MRD",
+ "autoRotation": {
+  "model": "tank-v1",
+  "design": "docs/auto-rotation-design.md 3.6.9, 3.9.2 (plan step 8); engine: src/Reimagined.Combat/RoleRotation.cs",
+  "note": "Combo chains come from comboAfter, spenders from gaugeCost, buffs from comboApplyStatus. Holmgang (healthFloor), Thrill of Battle (maxHealthMultiplier), Onslaught (gapCloser), Bulwark (blockFraction) and mitigationTier \"short\" (Raw Intuition) are data-driven, see src/Reimagined.Combat/ActorStatusEffects.cs. Absent from this catalog: Reprisal (no MRD/WAR catalog ability).",
+  "thresholds": {
+   "forecastSeconds": {
+    "value": 4,
+    "source": "implementation_choice (BMR ally tank buster window 4 s)"
+   },
+   "invulnerableBelowFraction": {
+    "value": 0.2,
+    "source": "read WRA PLD_Mitigation_NonBoss_HallowedGround_Health 20 @e34e8b8489; plus BMR PendingHPRaw <= 0"
+   },
+   "longMitigationBelowFraction": {
+    "value": 0.6,
+    "source": "read BMR xan/AI/Tank.cs PendingHPRatio < 0.6 UseOneMit @30dea8fa25"
+   },
+   "shortMitigationBelowFraction": {
+    "value": 0.8,
+    "source": "read BMR Tank.cs PendingHPRatio < 0.8 short mit @30dea8fa25"
+   },
+   "tankbusterWindowSeconds": {
+    "value": 4,
+    "source": "implementation_choice (BMR uses the buster time as the mitigation deadline)"
+   },
+   "comboBuffRefreshSeconds": {
+    "value": 10,
+    "source": "read WRA WAR_SurgingRefreshRange 10 @e34e8b8489"
+   },
+   "burstTtkMinSeconds": {
+    "value": 15,
+    "source": "project-data (docs/auto-rotation-design.md 3.6.3; RSR and WRA use no gate)"
+   },
+   "ogcdHoldForBuffSeconds": {
+    "value": 15,
+    "source": "read BMR xan PLD / WRA PLD: Spirits Within, Circle of Scorn when Fight or Flight cooldown > 15"
+   },
+   "thrillBelowFraction": {
+    "value": 0.6,
+    "source": "project-data docs/auto-rotation-design.md 3.9.2 (Thrill of Battle below 0.60 HP); reading the predicted value as well is implementation_choice"
+   }
+  },
+  "areaBreakpoints": [
+   {
+    "fromLevel": 1,
+    "targets": 2,
+    "source": "project-data docs/auto-rotation-design.md 3.9.2 (MRD Lv10-25 n >= 2); RSR Overpower AoeCount 2"
+   },
+   {
+    "fromLevel": 26,
+    "targets": 3,
+    "source": "project-data 3.9.2 (Storm's Path Lv26); BMR VeynWAR aoeTargets >= 3"
+   },
+   {
+    "fromLevel": 40,
+    "targets": 2,
+    "source": "project-data 3.9.2 (Lv40-49 Mythril Tempest n >= 2)"
+   },
+   {
+    "fromLevel": 50,
+    "targets": 3,
+    "source": "project-data 3.9.2; BMR VeynWAR 3"
+   }
+  ]
+ },
+ "projectAbilities": [
+  {
+   "abilityId": "mrd.tempered_edge",
+   "pool": true,
+   "reason": "Project-original draft ability with no TC action row; balance value local to V3.1."
+  },
+  {
+   "abilityId": "mrd.holding_ground",
+   "pool": true,
+   "reason": "Project-original draft ability with no TC action row; balance value local to V3.1."
+  }
+ ],
+ "levelBindings": [
+  {
+   "abilityId": "mrd.heavy_swing",
+   "actionId": 31,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "mrd.maim",
+   "actionId": 37,
+   "keys": {
+    "potency": "potency",
+    "comboPotency": "comboPotency"
+   }
+  },
+  {
+   "abilityId": "mrd.overpower",
+   "actionId": 41,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "war.storm_path",
+   "actionId": 42,
+   "keys": {
+    "potency": "potency",
+    "comboPotency": "comboPotency"
+   }
+  },
+  {
+   "abilityId": "mrd.storm_eye",
+   "actionId": 45,
+   "keys": {
+    "potency": "potency",
+    "comboPotency": "comboPotency"
+   }
+  },
+  {
+   "abilityId": "mrd.tomahawk",
+   "actionId": 46,
+   "keys": {
+    "potency": "potency"
+   }
+  }
+ ],
+ "resources": [],
+ "traits": [],
+ "animationLockSeconds": 0.6
+}

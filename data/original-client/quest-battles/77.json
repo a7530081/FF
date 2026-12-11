@@ -1,0 +1,260 @@
+{
+ "schema": "original-client-quest-battle/1",
+ "questBattleId": 77,
+ "quest": {
+  "id": 66624,
+  "name": "罪孽深重的愚者",
+  "level": 45,
+  "nativeId": "JobBrd450_01088",
+  "groups": [
+   "class:ARC-BRD"
+  ]
+ },
+ "sheet": {
+  "timeLimit": 30,
+  "timeLimitUnit": "minutes (INFERRED; the sheet gives a bare number, 30 on most rows)",
+  "levelSync": 49,
+  "questBattleScene": 1,
+  "label": "client-sheet"
+ },
+ "territory": {
+  "territoryTypeIds": [
+   321
+  ],
+  "sheetName": "e0078",
+  "survey": null,
+  "label": "client-sheet (QUEST BATTLE TERRITORYTYPE param) ; survey = data/story/msq/quest-battle-survey.json (earlier build)"
+ },
+ "entry": {
+  "questSequence": 1,
+  "actor": {
+   "id": 2002367,
+   "define": "EOBJECT0",
+   "name": "指定地點",
+   "listenerKind": "eobj",
+   "listenerRow": 0,
+   "condition": [
+    0,
+    0
+   ]
+  },
+  "headScene": 2,
+  "promptScene": 3,
+  "scenes": [
+   2,
+   3
+  ],
+  "confidence": "order-dp",
+  "basis": [
+   "weak:battle-prompt-last-sequence"
+  ],
+  "label": "client-sheet (listener row) + client-lua-static (YesNoQuestBattle define) + INFERRED (alignment; the prompt follows the briefing scene of the NPC one sequence before the duty row)"
+ },
+ "dutyListenerRows": [],
+ "resultSequence": null,
+ "objective": null,
+ "allies": {
+  "named": [],
+  "layout": [],
+  "label": "client-sheet params (ids) + pack-reference (Level row cross-check)"
+ },
+ "enemies": {
+  "layout": [
+   {
+    "param": "INIT_POP_1_BOSS_IKU_01",
+    "levelRow": 4298952,
+    "levelType": 9,
+    "position": [
+     52.781,
+     -15.976,
+     150.011
+    ],
+    "yaw": 0.6197,
+    "radius": 6.0,
+    "territoryTypeId": 321,
+    "label": "pack-reference",
+    "bnpcBaseId": 1963,
+    "nameCandidate": {
+     "bnpcNameId": 2149,
+     "displayNameTC": "鳥人擊殺劍士",
+     "level": 45,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": "boss"
+   },
+   {
+    "param": "INIT_POP_1_WLF_01",
+    "levelRow": 4298953,
+    "levelType": 9,
+    "position": [
+     52.14,
+     -16.19,
+     152.148
+    ],
+    "yaw": 0.6197,
+    "radius": 6.0,
+    "territoryTypeId": 321,
+    "label": "pack-reference",
+    "bnpcBaseId": 1962,
+    "nameCandidate": {
+     "bnpcNameId": 1946,
+     "displayNameTC": "偵察狼",
+     "level": 41,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 1
+   },
+   {
+    "param": "INIT_POP_1_WLF_02",
+    "levelRow": 4298954,
+    "levelType": 9,
+    "position": [
+     55.131,
+     -15.946,
+     150.805
+    ],
+    "yaw": 0.6197,
+    "radius": 6.0,
+    "territoryTypeId": 321,
+    "label": "pack-reference",
+    "bnpcBaseId": 1962,
+    "nameCandidate": {
+     "bnpcNameId": 1946,
+     "displayNameTC": "偵察狼",
+     "level": 41,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 1
+   },
+   {
+    "param": "INIT_POP_2_IKE_LNC_001",
+    "levelRow": 4298957,
+    "levelType": 9,
+    "position": [
+     51.987,
+     -14.878,
+     142.29
+    ],
+    "yaw": 0.0,
+    "radius": 6.0,
+    "territoryTypeId": 321,
+    "label": "pack-reference",
+    "bnpcBaseId": 1964,
+    "nameCandidate": {
+     "bnpcNameId": 104,
+     "displayNameTC": "鳥人敏捷戰士",
+     "level": 41,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 2
+   },
+   {
+    "param": "INIT_POP_2_IKE_CNJ_001",
+    "levelRow": 4298958,
+    "levelType": 9,
+    "position": [
+     53.574,
+     -14.237,
+     138.048
+    ],
+    "yaw": 0.0,
+    "radius": 6.0,
+    "territoryTypeId": 321,
+    "label": "pack-reference",
+    "bnpcBaseId": 1965,
+    "nameCandidate": {
+     "bnpcNameId": 105,
+     "displayNameTC": "鳥人迷霧術士",
+     "level": 41,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 2
+   }
+  ],
+  "waveGroups": {
+   "boss": [
+    "INIT_POP_1_BOSS_IKU_01"
+   ],
+   "1": [
+    "INIT_POP_1_WLF_01",
+    "INIT_POP_1_WLF_02"
+   ],
+   "2": [
+    "INIT_POP_2_IKE_LNC_001",
+    "INIT_POP_2_IKE_CNJ_001"
+   ]
+  },
+  "count": 5,
+  "nameNote": "BNpcName is NOT bound by any local source for these placements; nameCandidate is reference tier only (AGENTS.md: placement evidence is separate from BNpcBase/ModelChara)"
+ },
+ "otherLayout": [],
+ "cutscenes": [],
+ "yellKeys": [],
+ "winLose": {
+  "win": {
+   "source": "none",
+   "adapted": "all enemies of every listed wave defeated (boss wave last)",
+   "label": "改編"
+  },
+  "lose": {
+   "source": "none",
+   "adapted": "player KO (allies do not count) -> duty fails, return to the entry point, quest stays at the same sequence",
+   "label": "改編"
+  },
+  "timeLimit": {
+   "source": "client-sheet",
+   "value": 30,
+   "failureRule": "改編: timeout counts as lose"
+  }
+ },
+ "enemyActions": {
+  "candidates": [],
+  "note": "owner, schedule and probability are UNKNOWN in every local source; candidates are DEF_ACTION_* params joined to Action rows only",
+  "videoObservedCasts": null
+ },
+ "adaptedProposal": {
+  "label": "改編 (adapted; not original behaviour)",
+  "start": null,
+  "waves": [
+   {
+    "wave": 1,
+    "members": [
+     "INIT_POP_1_WLF_01",
+     "INIT_POP_1_WLF_02"
+    ],
+    "trigger": "battle-start"
+   },
+   {
+    "wave": 2,
+    "members": [
+     "INIT_POP_2_IKE_LNC_001",
+     "INIT_POP_2_IKE_CNJ_001"
+    ],
+    "trigger": "previous-wave-defeated"
+   },
+   {
+    "wave": 3,
+    "members": [
+     "INIT_POP_1_BOSS_IKU_01"
+    ],
+    "trigger": "previous-wave-defeated",
+    "boss": true
+   }
+  ],
+  "enemyActionRule": "use the DEF_ACTION candidates at the generic enemy cadence of the project's field rule; none of the timings is from source",
+  "sourceAdaptation": null
+ },
+ "layoutIdentityCandidates": null,
+ "tiers": {
+  "sheet": "client-sheet",
+  "layout": "pack-reference",
+  "names": "reference candidate only",
+  "script": "client-lua-static",
+  "proposal": "改編"
+ }
+}

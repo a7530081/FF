@@ -1,0 +1,1861 @@
+{
+ "schemaVersion": 1,
+ "job": "GLA",
+ "jobId": 1,
+ "names": {
+  "tc": "劍術士",
+  "en": "Gladiator"
+ },
+ "kind": "class",
+ "inheritsClass": null,
+ "clientVersion": "2026.11.05.0000.0000",
+ "dataBasis": "TC Action/Trait sheets via tools/job_audit/local_excel.py (tooltip text in work/job_rotations/jobdata/GLA.json). Per-level potencies decoded from ActionTransient with tools/job_audit/_skilldefs_sestr.py (the prepared desc leaves them blank); numbers in rules cite that decode. Ids 25748-25750, 36922, 36918, 36919 resolved from the Action sheet (absent from the prepared jobdata).",
+ "patchNotes": "Installed TC data is the 7.3-era client (2026.11.05) with Lv100 kit (絕對統治 Lv96, 榮耀之劍 Lv100). The Balance guides are 7.4 (Dec 2025) and the global job guide values are described as 7.5-era; the TC sheet decides which actions and levels exist. Differences seen: Cover range sheet 20 m vs The Balance 10 y (S10); Reprisal duration text differs between S7 (10 s) and S10 (15 s) and is unresolved in the sheet; trait text says Sheltron lasts 6 s from Lv74 and 聖光幕簾 heals from Lv88 while the per-level decode switches at Lv76 and Lv90: levels are taken from decode where it matters (not rule-critical). S6 (ffxivguild GLD guide) is Shadowbringers-era; the GLA kit in the sheet has the same level-1-30 actions so its ordering is still used, but its thresholds (3 min / 4+ preferred) disagree with the potency arithmetic (2 targets) and both are recorded. The Balance leveling guide (S5) says Lv15 Shield Lob/Provoke exist and that FoF should be late-weaved; these match the sheet. Class covers Lv1-30; actions of the job above Lv30 listed in the class file (預警, 厄運流轉, ...) are ignored.",
+ "sources": [
+  {
+   "id": "S1",
+   "name": "TC local Action/Trait/ActionTransient sheets",
+   "url": "local:D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd (Action, ActionTransient decoded per level with tools/job_audit/_skilldefs_sestr.py, Trait)",
+   "type": "tc-local-sheet",
+   "patch": "2026.11.05.0000.0000",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "read",
+   "note": "jobdata GLA/PLD plus per-level potency decode of rows 9,15,21,3539,7384,7381,16457,16458,16459,16460,36918,36919,25748-25750,36921,36922,3538,29,23,7383,25747,7382,25746,3542,36920,7385,3540,27,30,22,17,3541,16461. Potencies in rules are the decoded per-level values (the prepared jobdata desc leaves them blank)."
+  },
+  {
+   "id": "S2",
+   "name": "TC official job guide: Paladin",
+   "url": "https://www.ffxiv.com.tw/web/intro/guide/battle/paladin/",
+   "type": "official-tc",
+   "patch": "level-100 kit",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched (HTTP 200)",
+   "note": "Skill tables 1-100, Oath gauge from 忠義精通 Lv35, combo chains. Contains NO rotation or opener (finding confirmed). Used for mechanics only."
+  },
+  {
+   "id": "S3",
+   "name": "Global official job guide: Paladin",
+   "url": "https://na.finalfantasyxiv.com/jobguide/paladin/",
+   "type": "official-global",
+   "patch": "7.5-era level-100 values (Last Update field blank)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched (HTTP 200)",
+   "note": "Mechanics of combos, Oath gauge, Sheltron, Requiescat/Confiteor chain, Atonement chain, MP sources, Intervention vs Intervene, Passage of Arms, Guardian."
+  },
+  {
+   "id": "S4",
+   "name": "The Balance: Paladin basic guide",
+   "url": "https://www.thebalanceffxiv.com/jobs/tanks/paladin/basic-guide/",
+   "type": "community",
+   "patch": "7.4 (updated 17 Dec 2025)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched (HTTP 200)",
+   "note": "Level-100 priorities: FoF burst window content, Imperator right after FoF, filler priority, Intervene x2 in FoF, 3+ target AoE switch. No MP or Lv<100 content."
+  },
+  {
+   "id": "S5",
+   "name": "The Balance: Paladin leveling guide",
+   "url": "https://thebalanceffxiv.com/jobs/tanks/paladin/leveling-guide",
+   "type": "community",
+   "patch": "7.4 (updated 17 Dec 2025)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched (HTTP 200)",
+   "note": "Per-level rotation changes for Lv15-100 plus dungeon tips (Iron Will always on, pulling, cycling mitigation, proactive Hallowed Ground). Primary source for bracket boundaries."
+  },
+  {
+   "id": "S6",
+   "name": "ffxivguild.com: Gladiator leveling guide (ShB updated)",
+   "url": "https://ffxivguild.com/?p=8223",
+   "type": "community",
+   "patch": "Shadowbringers 5.x (edited Oct 2020); page sidebar shows Dawntrail",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched (HTTP 200)",
+   "note": "Lv1-30 skill order, ST combo, Total Eclipse 3+ targets (4+ preferred), Shield Lob/Provoke pulling, Iron Will, Rampart. Class kit is unchanged in the TC sheet for these actions, so the content is used; Flash/Convalescence mentioned nowhere and absent from the sheet."
+  },
+  {
+   "id": "S7",
+   "name": "Console Games Wiki: Paladin Guide",
+   "url": "https://ffxiv.consolegameswiki.com/wiki/Paladin_Guide",
+   "type": "community",
+   "patch": "page footer 21 Oct 2026, images named 7-5; no explicit patch",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched (HTTP 200)",
+   "note": "Offense and mitigation overview: Prominence AoE on as few as two enemies, Shield Lob pulls, Holy Spirit on bosses from 64, Clemency only when no healer, mitigation categories."
+  },
+  {
+   "id": "S8",
+   "name": "Console Games Wiki: Tank Guide",
+   "url": "https://ffxiv.consolegameswiki.com/wiki/Tank_Guide",
+   "type": "community",
+   "patch": "page footer 13 Oct 2026; no patch",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched (HTTP 200)",
+   "note": "Stance on and dealing damage builds enmity; tanks must hold enmity in four-player content; deliberate shirking is punishable; use defensives proactively; mitigation is multiplicative. No Provoke, tank-buster or MP content."
+  },
+  {
+   "id": "S9",
+   "name": "The Balance: Paladin advanced guide",
+   "url": "https://www.thebalanceffxiv.com/jobs/tanks/paladin/advanced-guide/",
+   "type": "community",
+   "patch": "7.0 (reviewed 14 Jul 2024)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched (HTTP 200)",
+   "note": "Almost empty page; only says to roll the GCD, keep oGCDs on cooldown and not waste Divine Might / Sword Oath. Nothing sourced from it beyond that."
+  },
+  {
+   "id": "S10",
+   "name": "The Balance: Paladin skills overview (defensives/utility)",
+   "url": "https://www.thebalanceffxiv.com/jobs/tanks/paladin/skills-overview/",
+   "type": "community",
+   "patch": "7.4 (updated 17 Dec 2025)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched (HTTP 200)",
+   "note": "Defensive and utility numbers (Oath gauge ~50 per 23 s, Holy Sheltron, Intervention 10%/20% with Rampart or Sentinel, Cover, Passage of Arms, Divine Veil, Reprisal, Rampart, Guardian, Bulwark, Clemency 2000 MP, Provoke, Shirk). No timing guidance."
+  },
+  {
+   "id": "S11",
+   "name": "The Balance: Paladin openers",
+   "url": "https://www.thebalanceffxiv.com/jobs/tanks/paladin/openers/",
+   "type": "community",
+   "patch": "7.4 (updated 17 Dec 2025)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched (HTTP 200), opener is an image only",
+   "note": "Text gives only: double weave Imperator right after FoF at 2.50 GCD; FoF on cooldown; burst contents. Opener action order is not recoverable from text."
+  },
+  {
+   "id": "S12",
+   "name": "The Balance: Paladin overview index",
+   "url": "https://www.thebalanceffxiv.com/jobs/tanks/paladin/",
+   "type": "community",
+   "patch": "7.4",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched (HTTP 200)",
+   "note": "Used to locate S10/S11 only."
+  },
+  {
+   "id": "F1",
+   "name": "Icy Veins: Paladin leveling",
+   "url": "https://www.icy-veins.com/ffxiv/paladin-leveling",
+   "type": "community",
+   "patch": "7.55",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "failed HTTP 403",
+   "note": "Not used."
+  },
+  {
+   "id": "F2",
+   "name": "Icy Veins: Introduction to tanking",
+   "url": "https://www.icy-veins.com/ffxiv/introduction-to-tanking",
+   "type": "community",
+   "patch": "",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "failed HTTP 403",
+   "note": "Not used."
+  },
+  {
+   "id": "F3",
+   "name": "灰機 Wiki: 騎士",
+   "url": "https://ff14.huijiwiki.com/wiki/%E9%AA%91%E5%A3%AB",
+   "type": "huiji",
+   "patch": "",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "failed HTTP 403 (also WebSearch for the huiji pages returned nothing relevant)",
+   "note": "Not used; huiji unavailable via this reader."
+  },
+  {
+   "id": "F4",
+   "name": "Gamer Escape: PLD ability guide (Urthdigger)",
+   "url": "https://ffxiv.gamerescape.com/wiki/Guide:PLD_Ability_Guide_by_Urthdigger",
+   "type": "community",
+   "patch": "",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "failed HTTP 403",
+   "note": "Not used."
+  },
+  {
+   "id": "F5",
+   "name": "The Balance: Paladin intermediate and mitigation pages (guessed URLs)",
+   "url": "https://www.thebalanceffxiv.com/jobs/tanks/paladin/intermediate-guide/ ; .../paladin/mitigation/",
+   "type": "community",
+   "patch": "",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "failed HTTP 404 (pages do not exist)",
+   "note": "Not used."
+  }
+ ],
+ "conditionVocabulary": [
+  "see work/job_rotations/SCHEMA.md",
+  "added forms: level<=N; self.hp.pct<=N; target.ttk>=Ns (expected seconds until target dies); not <cond> (negation); party.healer.dead (no living healer in party); enemy.on_other_than_self (a hostile target not targeting me); gauge:忠義<op>N (Oath gauge); behavior rules use an empty do list",
+  "added forms (cont.): not in_combat; target.exists; party.cotank.present; enemies.near.target(5)==2 and <=1",
+  "status names are TC names (status ids not used; the status sheet columns were not verified)"
+ ],
+ "brackets": [
+  {
+   "id": "GLA.b1",
+   "levelMin": 1,
+   "levelMax": 3,
+   "kitChange": "先鋒劍 (9) is the only GCD; 戰逃反應 (20) arrives at Lv2. Passive 防護精通 (20% less damage) from Lv1.",
+   "newActions": [
+    {
+     "id": 9,
+     "name": "先鋒劍",
+     "lv": 1
+    },
+    {
+     "id": 20,
+     "name": "戰逃反應",
+     "lv": 2
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "GLA.b1.st.1",
+     "when": "only GCD available",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 9,
+       "name": "先鋒劍",
+       "en": "Fast Blade"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "先鋒劍 potency 150 (sheet 9, Lv1 decode).",
+     "note": ""
+    }
+   ],
+   "aoe": null,
+   "opener": null,
+   "burst": [
+    {
+     "id": "GLA.b1.bur.1",
+     "when": "Fight or Flight is ready and the target will live long enough to use the 20 s window (late-weave it after a GCD so the buff covers an extra GCD)",
+     "cond": [
+      "cooldown.ready:20",
+      "target.ttk>=15s"
+     ],
+     "do": [
+      {
+       "actionId": 20,
+       "name": "戰逃反應",
+       "en": "Fight or Flight"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S6"
+     ],
+     "arithmetic": "+25% damage for 20 s on a 60 s recast: 8 GCDs of 2.5 s inside the window, 9 when weaved late (S5 says about 9 at Lv54).",
+     "note": "Lv2+. No other buffs to align with."
+    }
+   ],
+   "resource": [],
+   "upkeep": [],
+   "movement": [],
+   "defensiveUtility": [],
+   "roleDuties": {
+    "enmity": [
+     {
+      "id": "GLA.b1.duty.enmity.1",
+      "when": "always keep the attack rotation going on the main target (damage with stance on is what builds single-target enmity)",
+      "cond": [
+       "target.exists"
+      ],
+      "do": [],
+      "basis": "sourced",
+      "sources": [
+       "S8"
+      ],
+      "arithmetic": "",
+      "note": "S8: dealing damage with stance active is enough to establish enmity. Behavior rule; the single-target list does the pressing."
+     }
+    ],
+    "provokeShirk": [],
+    "pull": [
+     {
+      "id": "GLA.b1.duty.pull.1",
+      "when": "pull by walking to the target and pressing the first combo GCD; with a pack, run to the pack and fight at a spot where they clump",
+      "cond": [
+       "not in_combat"
+      ],
+      "do": [
+       {
+        "actionId": 9,
+        "name": "先鋒劍",
+        "en": "Fast Blade"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "",
+      "note": "Shield Lob/Total Eclipse are not yet unlocked (Lv15/Lv6). Positioning part from S5 (see next rule)."
+     }
+    ],
+    "mitigation": [],
+    "partyMitigation": [],
+    "healing": [],
+    "mp": [
+     {
+      "id": "GLA.b1.duty.mp.1",
+      "when": "no MP costs on Gladiator/Paladin before Lv58 (Clemency); MP is not a resource to manage here",
+      "cond": [],
+      "do": [],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "",
+      "note": "Sheet: no MP cost on any action below Lv58 (3541 Clemency, Lv58, cost 40)."
+     }
+    ]
+   }
+  },
+  {
+   "id": "GLA.b2",
+   "levelMin": 4,
+   "levelMax": 5,
+   "kitChange": "暴亂劍 (15, Lv4) becomes the combo second step (combo from 先鋒劍).",
+   "newActions": [
+    {
+     "id": 15,
+     "name": "暴亂劍",
+     "lv": 4
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "GLA.b2.st.1",
+     "when": "previous GCD was 先鋒劍 and the combo window is open",
+     "cond": [
+      "combo.last:9",
+      "combo.window"
+     ],
+     "do": [
+      {
+       "actionId": 15,
+       "name": "暴亂劍",
+       "en": "Riot Blade"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "暴亂劍 combo potency 260 vs 100 uncombo (sheet 15); loop average (150+260)/2 = 205 per GCD vs 150 for 先鋒劍 alone.",
+     "note": "S5 for Lv15-25 says alternate Fast Blade and Riot Blade: same loop, content for Lv4-14 only inferred."
+    },
+    {
+     "id": "GLA.b2.st.2",
+     "when": "otherwise start the combo",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 9,
+       "name": "先鋒劍",
+       "en": "Fast Blade"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "",
+     "note": ""
+    }
+   ],
+   "aoe": null,
+   "opener": null,
+   "burst": [
+    {
+     "id": "GLA.b2.bur.1",
+     "when": "Fight or Flight is ready and the target will live long enough to use the 20 s window (late-weave it after a GCD so the buff covers an extra GCD)",
+     "cond": [
+      "cooldown.ready:20",
+      "target.ttk>=15s"
+     ],
+     "do": [
+      {
+       "actionId": 20,
+       "name": "戰逃反應",
+       "en": "Fight or Flight"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S6"
+     ],
+     "arithmetic": "+25% damage for 20 s on a 60 s recast: 8 GCDs of 2.5 s inside the window, 9 when weaved late (S5 says about 9 at Lv54).",
+     "note": ""
+    }
+   ],
+   "resource": [],
+   "upkeep": [],
+   "movement": [],
+   "defensiveUtility": [],
+   "roleDuties": {
+    "enmity": [
+     {
+      "id": "GLA.b2.duty.enmity.1",
+      "when": "always keep the attack rotation going on the main target (damage with stance on is what builds single-target enmity)",
+      "cond": [
+       "target.exists"
+      ],
+      "do": [],
+      "basis": "sourced",
+      "sources": [
+       "S8"
+      ],
+      "arithmetic": "",
+      "note": "S8: dealing damage with stance active is enough to establish enmity. Behavior rule; the single-target list does the pressing."
+     }
+    ],
+    "provokeShirk": [],
+    "pull": [
+     {
+      "id": "GLA.b2.duty.pull.1",
+      "when": "pull by walking to the target and pressing the first combo GCD; with a pack, run to the pack and fight at a spot where they clump",
+      "cond": [
+       "not in_combat"
+      ],
+      "do": [
+       {
+        "actionId": 9,
+        "name": "先鋒劍",
+        "en": "Fast Blade"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "",
+      "note": "Shield Lob/Total Eclipse are not yet unlocked (Lv15/Lv6). Positioning part from S5 (see next rule)."
+     }
+    ],
+    "mitigation": [],
+    "partyMitigation": [],
+    "healing": [],
+    "mp": [
+     {
+      "id": "GLA.b2.duty.mp.1",
+      "when": "no MP costs on Gladiator/Paladin before Lv58 (Clemency); MP is not a resource to manage here",
+      "cond": [],
+      "do": [],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "",
+      "note": "Sheet: no MP cost on any action below Lv58 (3541 Clemency, Lv58, cost 40)."
+     }
+    ]
+   }
+  },
+  {
+   "id": "GLA.b3",
+   "levelMin": 6,
+   "levelMax": 9,
+   "kitChange": "日全蝕 (7381, Lv6) AoE with enmity; 鐵壁 (7531, Lv8) first mitigation.",
+   "newActions": [
+    {
+     "id": 7381,
+     "name": "日全蝕",
+     "lv": 6
+    },
+    {
+     "id": 7531,
+     "name": "鐵壁",
+     "lv": 8
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "GLA.b3.st.1",
+     "when": "previous GCD was 先鋒劍",
+     "cond": [
+      "combo.last:9",
+      "combo.window"
+     ],
+     "do": [
+      {
+       "actionId": 15,
+       "name": "暴亂劍",
+       "en": "Riot Blade"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "see b2",
+     "note": ""
+    },
+    {
+     "id": "GLA.b3.st.2",
+     "when": "otherwise",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 9,
+       "name": "先鋒劍",
+       "en": "Fast Blade"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "",
+     "note": ""
+    }
+   ],
+   "aoe": {
+    "threshold": 2,
+    "thresholdArithmetic": "日全蝕 120 per target per GCD (sheet 7381). Single-target loop average (150+260)/2 = 205 per GCD. 2 targets: 240 > 205; 3 targets: 360. Potency alone favours 2; S6 (ShB) says 3 minimum, 4+ preferred, S7 says 2 is fine. Use 2 when enmity or fast pack kill matters, 3 otherwise.",
+    "rules": [
+     {
+      "id": "GLA.b3.aoe.1",
+      "when": "2+ enemies in range 5 around me (at least 3 if holding combo for a boss add)",
+      "cond": [
+       "enemies.near.target(5)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 7381,
+        "name": "日全蝕",
+        "en": "Total Eclipse"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1",
+       "S6",
+       "S7"
+      ],
+      "arithmetic": "2 x 120 = 240 > 205; 3 x 120 = 360.",
+      "note": "S6: 3 minimum and 4+ preferred; S7: as few as two. Sources disagree; the arithmetic supports 2. Do not break a started combo on 2 targets (loses the 260 step)."
+     },
+     {
+      "id": "GLA.b3.aoe.2",
+      "when": "only 1-2 enemies remain",
+      "cond": [
+       "enemies.near.target(5)<=1"
+      ],
+      "do": [
+       {
+        "actionId": 9,
+        "name": "先鋒劍",
+        "en": "Fast Blade"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S6"
+      ],
+      "arithmetic": "",
+      "note": "S6: once only 2 enemies remain, switch back to single target (stricter than the arithmetic)."
+     }
+    ]
+   },
+   "opener": null,
+   "burst": [
+    {
+     "id": "GLA.b3.bur.1",
+     "when": "Fight or Flight is ready and the target will live long enough to use the 20 s window (late-weave it after a GCD so the buff covers an extra GCD)",
+     "cond": [
+      "cooldown.ready:20",
+      "target.ttk>=15s"
+     ],
+     "do": [
+      {
+       "actionId": 20,
+       "name": "戰逃反應",
+       "en": "Fight or Flight"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S6"
+     ],
+     "arithmetic": "+25% damage for 20 s on a 60 s recast: 8 GCDs of 2.5 s inside the window, 9 when weaved late (S5 says about 9 at Lv54).",
+     "note": ""
+    }
+   ],
+   "resource": [],
+   "upkeep": [],
+   "movement": [],
+   "defensiveUtility": [],
+   "roleDuties": {
+    "enmity": [
+     {
+      "id": "GLA.b3.duty.enmity.1",
+      "when": "two or more enemies in melee range and at least one is not on me: use the AoE enmity GCD (combo second step when Lv40+) to hold the pack",
+      "cond": [
+       "enemies.near.target(5)>=2",
+       "enemy.on_other_than_self"
+      ],
+      "do": [
+       {
+        "actionId": 7381,
+        "name": "日全蝕",
+        "en": "Total Eclipse"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S6"
+      ],
+      "arithmetic": "Sheet 7381 and 16457: both carry 提升仇恨 (raise enmity).",
+      "note": "S5: AoE helps hold multiple targets; S6 (ShB): Total Eclipse builds threat on all enemies. Prominence needs combo.last:7381 (first usable wins, so Total Eclipse is the fallback)."
+     },
+     {
+      "id": "GLA.b3.duty.enmity.2",
+      "when": "always keep the attack rotation going on the main target (damage with stance on is what builds single-target enmity)",
+      "cond": [
+       "target.exists"
+      ],
+      "do": [],
+      "basis": "sourced",
+      "sources": [
+       "S8"
+      ],
+      "arithmetic": "",
+      "note": "S8: dealing damage with stance active is enough to establish enmity. Behavior rule; the single-target list does the pressing."
+     }
+    ],
+    "provokeShirk": [],
+    "pull": [
+     {
+      "id": "GLA.b3.duty.pull.1",
+      "when": "pull by walking to the target and pressing the first combo GCD; with a pack, run to the pack and fight at a spot where they clump",
+      "cond": [
+       "not in_combat"
+      ],
+      "do": [
+       {
+        "actionId": 9,
+        "name": "先鋒劍",
+        "en": "Fast Blade"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "",
+      "note": "Shield Lob/Total Eclipse are not yet unlocked (Lv15/Lv6). Positioning part from S5 (see next rule)."
+     }
+    ],
+    "mitigation": [
+     {
+      "id": "GLA.b3.duty.mitigation.1",
+      "when": "dungeon pull of 3+ enemies on me, or a known heavy hit: use Rampart; on trash cycle personal cooldowns one at a time (strong with weak) rather than all together",
+      "cond": [
+       "enemies.near.target(5)>=3",
+       "cooldown.ready:7531",
+       "level>=8"
+      ],
+      "do": [
+       {
+        "actionId": 7531,
+        "name": "鐵壁",
+        "en": "Rampart"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S6",
+       "S8"
+      ],
+      "arithmetic": "",
+      "note": "S5: cycle mitigation on trash pulls, pair strong (Rampart, Sentinel, Arm's Length) with weak (Reprisal, Sheltron). S6: Rampart is the main tank cooldown in 1-30, use when things get difficult or slightly before, not when about to die. S8: use defensives proactively; mitigation is multiplicative. Sheet 7531: 20% for the sheet duration, 90 s recast."
+     },
+     {
+      "id": "GLA.b3.duty.mitigation.2",
+      "when": "incoming tank buster: Rampart first (20%), then add Sentinel/Guardian (Lv38+) or Sheltron-type if the hit is larger; spread so two are not wasted on the same minor hit",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:7531",
+       "level>=8"
+      ],
+      "do": [
+       {
+        "actionId": 7531,
+        "name": "鐵壁",
+        "en": "Rampart"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1",
+       "S8"
+      ],
+      "arithmetic": "(1-0.20) x (1-0.30) = 0.56, i.e. 44% combined for Rampart + Sentinel (sheet 7531 20%, sheet 17 30%); S8 says mitigation stacks multiplicatively.",
+      "note": "Which tank-buster gets which cooldown is not given by any fetched source; the ordering here is an inference."
+     }
+    ],
+    "partyMitigation": [],
+    "healing": [],
+    "mp": [
+     {
+      "id": "GLA.b3.duty.mp.1",
+      "when": "no MP costs on Gladiator/Paladin before Lv58 (Clemency); MP is not a resource to manage here",
+      "cond": [],
+      "do": [],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "",
+      "note": "Sheet: no MP cost on any action below Lv58 (3541 Clemency, Lv58, cost 40)."
+     }
+    ]
+   }
+  },
+  {
+   "id": "GLA.b4",
+   "levelMin": 10,
+   "levelMax": 17,
+   "kitChange": "盾牌猛擊 (16, stun GCD) and 鋼鐵信念 (28, tank stance) at Lv10; 下踢 (7540) Lv12; 投盾 (24, ranged pull) and 挑釁 (7533) Lv15. Tank toolkit starts.",
+   "newActions": [
+    {
+     "id": 16,
+     "name": "盾牌猛擊",
+     "lv": 10
+    },
+    {
+     "id": 28,
+     "name": "鋼鐵信念",
+     "lv": 10
+    },
+    {
+     "id": 7540,
+     "name": "下踢",
+     "lv": 12
+    },
+    {
+     "id": 24,
+     "name": "投盾",
+     "lv": 15
+    },
+    {
+     "id": 7533,
+     "name": "挑釁",
+     "lv": 15
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "GLA.b4.st.1",
+     "when": "previous GCD was 先鋒劍",
+     "cond": [
+      "combo.last:9",
+      "combo.window"
+     ],
+     "do": [
+      {
+       "actionId": 15,
+       "name": "暴亂劍",
+       "en": "Riot Blade"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "arithmetic": "",
+     "note": "S5 Lv15: single target alternates Fast Blade and Riot Blade."
+    },
+    {
+     "id": "GLA.b4.st.2",
+     "when": "otherwise",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 9,
+       "name": "先鋒劍",
+       "en": "Fast Blade"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "arithmetic": "",
+     "note": ""
+    }
+   ],
+   "aoe": {
+    "threshold": 2,
+    "thresholdArithmetic": "unchanged: 120 per target per GCD vs 205 loop average; see GLA.b3.",
+    "rules": [
+     {
+      "id": "GLA.b4.aoe.1",
+      "when": "2+ enemies in range 5",
+      "cond": [
+       "enemies.near.target(5)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 7381,
+        "name": "日全蝕",
+        "en": "Total Eclipse"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S6"
+      ],
+      "arithmetic": "",
+      "note": "S5 Lv15: multi-target = spam Total Eclipse. No count given; S6 says 3 min/4+ preferred; arithmetic says 2."
+     }
+    ]
+   },
+   "opener": null,
+   "burst": [
+    {
+     "id": "GLA.b4.bur.1",
+     "when": "Fight or Flight is ready and the target will live long enough to use the 20 s window (late-weave it after a GCD so the buff covers an extra GCD)",
+     "cond": [
+      "cooldown.ready:20",
+      "target.ttk>=15s"
+     ],
+     "do": [
+      {
+       "actionId": 20,
+       "name": "戰逃反應",
+       "en": "Fight or Flight"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S6"
+     ],
+     "arithmetic": "+25% damage for 20 s on a 60 s recast: 8 GCDs of 2.5 s inside the window, 9 when weaved late (S5 says about 9 at Lv54).",
+     "note": "S5 Lv15: use Fight or Flight late in the GCD to fit an extra GCD."
+    }
+   ],
+   "resource": [],
+   "upkeep": [],
+   "movement": [],
+   "defensiveUtility": [
+    {
+     "id": "GLA.b4.def.1",
+     "when": "enemy cast that is dangerous or interruptible: Interject (Lv18) to interrupt; Low Blow (Lv12, off-GCD 5 s stun) on non-boss targets; stuns are free so use them liberally",
+     "cond": [
+      "enemy.casting.interruptible"
+     ],
+     "do": [
+      {
+       "actionId": 7538,
+       "name": "插言",
+       "en": "Interject"
+      },
+      {
+       "actionId": 7540,
+       "name": "下踢",
+       "en": "Low Blow"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6"
+     ],
+     "arithmetic": "",
+     "note": "S6: Low Blow is free to use and is the primary stun, use stuns liberally; Interject is the basic interrupt. Sheet: 7540 recast 25 s Lv12, 7538 recast 30 s Lv18. Which target to stun/interrupt is not specified by the source (recall)."
+    },
+    {
+     "id": "GLA.b4.def.2",
+     "when": "enemy cast that must be stopped, Low Blow on cooldown: Shield Bash (GCD, potency 100, 6 s stun) when Low Blow is down",
+     "cond": [
+      "enemy.casting.interruptible",
+      "cooldown.ready:7540 absent"
+     ],
+     "do": [
+      {
+       "actionId": 16,
+       "name": "盾牌猛擊",
+       "en": "Shield Bash"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Shield Bash potency 100 + 6 s stun (sheet 16) costs a GCD, worth ~150-260 combo potency forgone.",
+     "note": "S6 does not mention Shield Bash use; it is a pure inference for dangerous casts only."
+    }
+   ],
+   "roleDuties": {
+    "enmity": [
+     {
+      "id": "GLA.b4.duty.enmity.1",
+      "when": "tank stance (Iron Will) must be on whenever this tank is the active/only tank; the button toggles, so press only when absent",
+      "cond": [
+       "status.self:鋼鐵信念 absent"
+      ],
+      "do": [
+       {
+        "actionId": 28,
+        "name": "鋼鐵信念",
+        "en": "Iron Will"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S6"
+      ],
+      "arithmetic": "",
+      "note": "Sheet 28: greatly raises enmity gained, re-press cancels (so never press while present). S5: keep Iron Will on at all times (dungeons/solo). S6 (ShB): same. In a two-tank raid the off-tank state is not covered by any fetched source."
+     },
+     {
+      "id": "GLA.b4.duty.enmity.2",
+      "when": "two or more enemies in melee range and at least one is not on me: use the AoE enmity GCD (combo second step when Lv40+) to hold the pack",
+      "cond": [
+       "enemies.near.target(5)>=2",
+       "enemy.on_other_than_self"
+      ],
+      "do": [
+       {
+        "actionId": 7381,
+        "name": "日全蝕",
+        "en": "Total Eclipse"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S6"
+      ],
+      "arithmetic": "Sheet 7381 and 16457: both carry 提升仇恨 (raise enmity).",
+      "note": "S5: AoE helps hold multiple targets; S6 (ShB): Total Eclipse builds threat on all enemies. Prominence needs combo.last:7381 (first usable wins, so Total Eclipse is the fallback)."
+     },
+     {
+      "id": "GLA.b4.duty.enmity.3",
+      "when": "always keep the attack rotation going on the main target (damage with stance on is what builds single-target enmity)",
+      "cond": [
+       "target.exists"
+      ],
+      "do": [],
+      "basis": "sourced",
+      "sources": [
+       "S8"
+      ],
+      "arithmetic": "",
+      "note": "S8: dealing damage with stance active is enough to establish enmity. Behavior rule; the single-target list does the pressing."
+     }
+    ],
+    "provokeShirk": [
+     {
+      "id": "GLA.b4.duty.provokeShirk.1",
+      "when": "a hostile target that is not targeting me (pack member or boss after swap/loss): Provoke it, then continue the rotation",
+      "cond": [
+       "enemy.on_other_than_self",
+       "cooldown.ready:7533",
+       "level>=15"
+      ],
+      "do": [
+       {
+        "actionId": 7533,
+        "name": "挑釁",
+        "en": "Provoke"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S6",
+       "S10"
+      ],
+      "arithmetic": "",
+      "note": "S6: Provoke is critical in dungeons, use it to pull back enemies aggroed on others then follow up; S10: gives top enmity with a large lead (affected by Iron Will). Sheet 7533: recast 30 s, range 25."
+     }
+    ],
+    "pull": [
+     {
+      "id": "GLA.b4.duty.pull.1",
+      "when": "pull by walking to the target and pressing the first combo GCD; with a pack, run to the pack and fight at a spot where they clump",
+      "cond": [
+       "not in_combat",
+       "level<=14"
+      ],
+      "do": [
+       {
+        "actionId": 9,
+        "name": "先鋒劍",
+        "en": "Fast Blade"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "",
+      "note": "Shield Lob/Total Eclipse are not yet unlocked (Lv15/Lv6). Positioning part from S5 (see next rule)."
+     },
+     {
+      "id": "GLA.b4.duty.pull.2",
+      "when": "pull a target that is out of melee range with Shield Lob, then run in; on a pack, run to the pack and use the AoE GCD once they reach you",
+      "cond": [
+       "not in_combat",
+       "target.exists",
+       "level>=15"
+      ],
+      "do": [
+       {
+        "actionId": 24,
+        "name": "投盾",
+        "en": "Shield Lob"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S6"
+      ],
+      "arithmetic": "",
+      "note": "S5: run to the pack and use an AoE combo GCD once they reach you, or tab through with Shield Lob / Provoke; clump enemies, pull melee mobs onto ranged ones or around corners. S6 opener: Shield Lob the main target, spam Total Eclipse to build aggro, then single-target combo. Shield Lob Lv15, 20 yalms, potency 100 and +enmity (sheet 24)."
+     }
+    ],
+    "mitigation": [
+     {
+      "id": "GLA.b4.duty.mitigation.1",
+      "when": "dungeon pull of 3+ enemies on me, or a known heavy hit: use Rampart; on trash cycle personal cooldowns one at a time (strong with weak) rather than all together",
+      "cond": [
+       "enemies.near.target(5)>=3",
+       "cooldown.ready:7531"
+      ],
+      "do": [
+       {
+        "actionId": 7531,
+        "name": "鐵壁",
+        "en": "Rampart"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S6",
+       "S8"
+      ],
+      "arithmetic": "",
+      "note": "S5: cycle mitigation on trash pulls, pair strong (Rampart, Sentinel, Arm's Length) with weak (Reprisal, Sheltron). S6: Rampart is the main tank cooldown in 1-30, use when things get difficult or slightly before, not when about to die. S8: use defensives proactively; mitigation is multiplicative. Sheet 7531: 20% for the sheet duration, 90 s recast."
+     },
+     {
+      "id": "GLA.b4.duty.mitigation.2",
+      "when": "incoming tank buster: Rampart first (20%), then add Sentinel/Guardian (Lv38+) or Sheltron-type if the hit is larger; spread so two are not wasted on the same minor hit",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:7531"
+      ],
+      "do": [
+       {
+        "actionId": 7531,
+        "name": "鐵壁",
+        "en": "Rampart"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1",
+       "S8"
+      ],
+      "arithmetic": "(1-0.20) x (1-0.30) = 0.56, i.e. 44% combined for Rampart + Sentinel (sheet 7531 20%, sheet 17 30%); S8 says mitigation stacks multiplicatively.",
+      "note": "Which tank-buster gets which cooldown is not given by any fetched source; the ordering here is an inference."
+     }
+    ],
+    "partyMitigation": [],
+    "healing": [],
+    "mp": [
+     {
+      "id": "GLA.b4.duty.mp.1",
+      "when": "no MP costs on Gladiator/Paladin before Lv58 (Clemency); MP is not a resource to manage here",
+      "cond": [],
+      "do": [],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "",
+      "note": "Sheet: no MP cost on any action below Lv58 (3541 Clemency, Lv58, cost 40)."
+     }
+    ]
+   }
+  },
+  {
+   "id": "GLA.b5",
+   "levelMin": 18,
+   "levelMax": 25,
+   "kitChange": "插言 (7538, Lv18) interrupt and 雪仇 (7535, Lv22) party-wide enemy damage reduction.",
+   "newActions": [
+    {
+     "id": 7538,
+     "name": "插言",
+     "lv": 18
+    },
+    {
+     "id": 7535,
+     "name": "雪仇",
+     "lv": 22
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "GLA.b5.st.1",
+     "when": "previous GCD was 先鋒劍",
+     "cond": [
+      "combo.last:9",
+      "combo.window"
+     ],
+     "do": [
+      {
+       "actionId": 15,
+       "name": "暴亂劍",
+       "en": "Riot Blade"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "arithmetic": "",
+     "note": "S5: still the Fast Blade / Riot Blade loop until Lv26."
+    },
+    {
+     "id": "GLA.b5.st.2",
+     "when": "otherwise",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 9,
+       "name": "先鋒劍",
+       "en": "Fast Blade"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "arithmetic": "",
+     "note": ""
+    }
+   ],
+   "aoe": {
+    "threshold": 2,
+    "thresholdArithmetic": "same as b3/b4.",
+    "rules": [
+     {
+      "id": "GLA.b5.aoe.1",
+      "when": "2+ enemies in range 5",
+      "cond": [
+       "enemies.near.target(5)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 7381,
+        "name": "日全蝕",
+        "en": "Total Eclipse"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S6"
+      ],
+      "arithmetic": "",
+      "note": ""
+     }
+    ]
+   },
+   "opener": null,
+   "burst": [
+    {
+     "id": "GLA.b5.bur.1",
+     "when": "Fight or Flight is ready and the target will live long enough to use the 20 s window (late-weave it after a GCD so the buff covers an extra GCD)",
+     "cond": [
+      "cooldown.ready:20",
+      "target.ttk>=15s"
+     ],
+     "do": [
+      {
+       "actionId": 20,
+       "name": "戰逃反應",
+       "en": "Fight or Flight"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S6"
+     ],
+     "arithmetic": "+25% damage for 20 s on a 60 s recast: 8 GCDs of 2.5 s inside the window, 9 when weaved late (S5 says about 9 at Lv54).",
+     "note": ""
+    }
+   ],
+   "resource": [],
+   "upkeep": [],
+   "movement": [],
+   "defensiveUtility": [
+    {
+     "id": "GLA.b5.def.1",
+     "when": "enemy cast that is dangerous or interruptible: Interject (Lv18) to interrupt; Low Blow (Lv12, off-GCD 5 s stun) on non-boss targets; stuns are free so use them liberally",
+     "cond": [
+      "enemy.casting.interruptible"
+     ],
+     "do": [
+      {
+       "actionId": 7538,
+       "name": "插言",
+       "en": "Interject"
+      },
+      {
+       "actionId": 7540,
+       "name": "下踢",
+       "en": "Low Blow"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6"
+     ],
+     "arithmetic": "",
+     "note": "S6: Low Blow is free to use and is the primary stun, use stuns liberally; Interject is the basic interrupt. Sheet: 7540 recast 25 s Lv12, 7538 recast 30 s Lv18. Which target to stun/interrupt is not specified by the source (recall)."
+    },
+    {
+     "id": "GLA.b5.def.2",
+     "when": "enemy cast that must be stopped, Low Blow on cooldown: Shield Bash (GCD, potency 100, 6 s stun) when Low Blow is down",
+     "cond": [
+      "enemy.casting.interruptible",
+      "cooldown.ready:7540 absent"
+     ],
+     "do": [
+      {
+       "actionId": 16,
+       "name": "盾牌猛擊",
+       "en": "Shield Bash"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Shield Bash potency 100 + 6 s stun (sheet 16) costs a GCD, worth ~150-260 combo potency forgone.",
+     "note": "S6 does not mention Shield Bash use; it is a pure inference for dangerous casts only."
+    }
+   ],
+   "roleDuties": {
+    "enmity": [
+     {
+      "id": "GLA.b5.duty.enmity.1",
+      "when": "tank stance (Iron Will) must be on whenever this tank is the active/only tank; the button toggles, so press only when absent",
+      "cond": [
+       "status.self:鋼鐵信念 absent"
+      ],
+      "do": [
+       {
+        "actionId": 28,
+        "name": "鋼鐵信念",
+        "en": "Iron Will"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S6"
+      ],
+      "arithmetic": "",
+      "note": "Sheet 28: greatly raises enmity gained, re-press cancels (so never press while present). S5: keep Iron Will on at all times (dungeons/solo). S6 (ShB): same. In a two-tank raid the off-tank state is not covered by any fetched source."
+     },
+     {
+      "id": "GLA.b5.duty.enmity.2",
+      "when": "two or more enemies in melee range and at least one is not on me: use the AoE enmity GCD (combo second step when Lv40+) to hold the pack",
+      "cond": [
+       "enemies.near.target(5)>=2",
+       "enemy.on_other_than_self"
+      ],
+      "do": [
+       {
+        "actionId": 7381,
+        "name": "日全蝕",
+        "en": "Total Eclipse"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S6"
+      ],
+      "arithmetic": "Sheet 7381 and 16457: both carry 提升仇恨 (raise enmity).",
+      "note": "S5: AoE helps hold multiple targets; S6 (ShB): Total Eclipse builds threat on all enemies. Prominence needs combo.last:7381 (first usable wins, so Total Eclipse is the fallback)."
+     },
+     {
+      "id": "GLA.b5.duty.enmity.3",
+      "when": "always keep the attack rotation going on the main target (damage with stance on is what builds single-target enmity)",
+      "cond": [
+       "target.exists"
+      ],
+      "do": [],
+      "basis": "sourced",
+      "sources": [
+       "S8"
+      ],
+      "arithmetic": "",
+      "note": "S8: dealing damage with stance active is enough to establish enmity. Behavior rule; the single-target list does the pressing."
+     }
+    ],
+    "provokeShirk": [
+     {
+      "id": "GLA.b5.duty.provokeShirk.1",
+      "when": "a hostile target that is not targeting me (pack member or boss after swap/loss): Provoke it, then continue the rotation",
+      "cond": [
+       "enemy.on_other_than_self",
+       "cooldown.ready:7533"
+      ],
+      "do": [
+       {
+        "actionId": 7533,
+        "name": "挑釁",
+        "en": "Provoke"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S6",
+       "S10"
+      ],
+      "arithmetic": "",
+      "note": "S6: Provoke is critical in dungeons, use it to pull back enemies aggroed on others then follow up; S10: gives top enmity with a large lead (affected by Iron Will). Sheet 7533: recast 30 s, range 25."
+     }
+    ],
+    "pull": [
+     {
+      "id": "GLA.b5.duty.pull.1",
+      "when": "pull a target that is out of melee range with Shield Lob, then run in; on a pack, run to the pack and use the AoE GCD once they reach you",
+      "cond": [
+       "not in_combat",
+       "target.exists"
+      ],
+      "do": [
+       {
+        "actionId": 24,
+        "name": "投盾",
+        "en": "Shield Lob"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S6"
+      ],
+      "arithmetic": "",
+      "note": "S5: run to the pack and use an AoE combo GCD once they reach you, or tab through with Shield Lob / Provoke; clump enemies, pull melee mobs onto ranged ones or around corners. S6 opener: Shield Lob the main target, spam Total Eclipse to build aggro, then single-target combo. Shield Lob Lv15, 20 yalms, potency 100 and +enmity (sheet 24)."
+     }
+    ],
+    "mitigation": [
+     {
+      "id": "GLA.b5.duty.mitigation.1",
+      "when": "dungeon pull of 3+ enemies on me, or a known heavy hit: use Rampart; on trash cycle personal cooldowns one at a time (strong with weak) rather than all together",
+      "cond": [
+       "enemies.near.target(5)>=3",
+       "cooldown.ready:7531"
+      ],
+      "do": [
+       {
+        "actionId": 7531,
+        "name": "鐵壁",
+        "en": "Rampart"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S6",
+       "S8"
+      ],
+      "arithmetic": "",
+      "note": "S5: cycle mitigation on trash pulls, pair strong (Rampart, Sentinel, Arm's Length) with weak (Reprisal, Sheltron). S6: Rampart is the main tank cooldown in 1-30, use when things get difficult or slightly before, not when about to die. S8: use defensives proactively; mitigation is multiplicative. Sheet 7531: 20% for the sheet duration, 90 s recast."
+     },
+     {
+      "id": "GLA.b5.duty.mitigation.2",
+      "when": "incoming tank buster: Rampart first (20%), then add Sentinel/Guardian (Lv38+) or Sheltron-type if the hit is larger; spread so two are not wasted on the same minor hit",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:7531"
+      ],
+      "do": [
+       {
+        "actionId": 7531,
+        "name": "鐵壁",
+        "en": "Rampart"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1",
+       "S8"
+      ],
+      "arithmetic": "(1-0.20) x (1-0.30) = 0.56, i.e. 44% combined for Rampart + Sentinel (sheet 7531 20%, sheet 17 30%); S8 says mitigation stacks multiplicatively.",
+      "note": "Which tank-buster gets which cooldown is not given by any fetched source; the ordering here is an inference."
+     },
+     {
+      "id": "GLA.b5.duty.mitigation.3",
+      "when": "Reprisal on a pull or when several enemies in melee range are hitting the group (reduces damage of nearby enemies, not only mine); alternate with co-tank in raids",
+      "cond": [
+       "enemies.near.target(5)>=2",
+       "cooldown.ready:7535",
+       "level>=22"
+      ],
+      "do": [
+       {
+        "actionId": 7535,
+        "name": "雪仇",
+        "en": "Reprisal"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1",
+       "S5",
+       "S10"
+      ],
+      "arithmetic": "Sheet 7535: 10% enemy damage down on surrounding enemies, 60 s recast.",
+      "note": "S5 only says to pair it as a weaker cooldown with strong ones; S6 (ShB) says it is rarely useful while leveling. The when is an inference. Global tooltip duration disagreement (S7 says 10 s, S10 says 15 s): the sheet text is cut so duration is unresolved."
+     }
+    ],
+    "partyMitigation": [],
+    "healing": [],
+    "mp": [
+     {
+      "id": "GLA.b5.duty.mp.1",
+      "when": "no MP costs on Gladiator/Paladin before Lv58 (Clemency); MP is not a resource to manage here",
+      "cond": [],
+      "do": [],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "",
+      "note": "Sheet: no MP cost on any action below Lv58 (3541 Clemency, Lv58, cost 40)."
+     }
+    ]
+   }
+  },
+  {
+   "id": "GLA.b6",
+   "levelMin": 26,
+   "levelMax": 30,
+   "kitChange": "戰女神之怒 (21, Lv26) finishes the combo. Class cap is 30; Paladin takes over at 30 with 深奧之靈.",
+   "newActions": [
+    {
+     "id": 21,
+     "name": "戰女神之怒",
+     "lv": 26
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "GLA.b6.st.1",
+     "when": "previous GCD was 暴亂劍",
+     "cond": [
+      "combo.last:15",
+      "combo.window"
+     ],
+     "do": [
+      {
+       "actionId": 21,
+       "name": "戰女神之怒",
+       "en": "Rage of Halone"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S6"
+     ],
+     "arithmetic": "戰女神之怒 combo potency 330 vs 100 uncombo (sheet 21); 3-step loop (150+260+330)/3 = 246.7 per GCD.",
+     "note": "S5 Lv26: Rage of Halone combo; S6 same."
+    },
+    {
+     "id": "GLA.b6.st.2",
+     "when": "previous GCD was 先鋒劍",
+     "cond": [
+      "combo.last:9",
+      "combo.window"
+     ],
+     "do": [
+      {
+       "actionId": 15,
+       "name": "暴亂劍",
+       "en": "Riot Blade"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S6"
+     ],
+     "arithmetic": "",
+     "note": ""
+    },
+    {
+     "id": "GLA.b6.st.3",
+     "when": "otherwise",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 9,
+       "name": "先鋒劍",
+       "en": "Fast Blade"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S6"
+     ],
+     "arithmetic": "",
+     "note": ""
+    }
+   ],
+   "aoe": {
+    "threshold": 3,
+    "thresholdArithmetic": "日全蝕 120 per target per GCD (sheet 7381). Single-target 3-step loop (150+260+330)/3 = 246.7 per GCD. 2 targets: 240 < 246.7; 3 targets: 360 > 246.7. So the break-even moves to 3 at Lv26 (S6: 3 minimum, 4+ preferred).",
+    "rules": [
+     {
+      "id": "GLA.b6.aoe.1",
+      "when": "3+ enemies in range 5",
+      "cond": [
+       "enemies.near.target(5)>=3"
+      ],
+      "do": [
+       {
+        "actionId": 7381,
+        "name": "日全蝕",
+        "en": "Total Eclipse"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S6",
+       "S5"
+      ],
+      "arithmetic": "3 x 120 = 360 > 246.7.",
+      "note": ""
+     },
+     {
+      "id": "GLA.b6.aoe.2",
+      "when": "2 enemies and I am not mid-combo, or enmity on the second enemy is lost",
+      "cond": [
+       "enemies.near.target(5)==2"
+      ],
+      "do": [
+       {
+        "actionId": 7381,
+        "name": "日全蝕",
+        "en": "Total Eclipse"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "240 vs 246.7: about equal, favour holding enmity.",
+      "note": "Optional; behavior is a tie, only use for enmity reasons."
+     }
+    ]
+   },
+   "opener": null,
+   "burst": [
+    {
+     "id": "GLA.b6.bur.1",
+     "when": "Fight or Flight is ready and the target will live long enough to use the 20 s window (late-weave it after a GCD so the buff covers an extra GCD)",
+     "cond": [
+      "cooldown.ready:20",
+      "target.ttk>=15s"
+     ],
+     "do": [
+      {
+       "actionId": 20,
+       "name": "戰逃反應",
+       "en": "Fight or Flight"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S6"
+     ],
+     "arithmetic": "+25% damage for 20 s on a 60 s recast: 8 GCDs of 2.5 s inside the window, 9 when weaved late (S5 says about 9 at Lv54).",
+     "note": "S5 Lv26: fit the Rage of Halone combo inside the Fight or Flight window."
+    }
+   ],
+   "resource": [],
+   "upkeep": [],
+   "movement": [],
+   "defensiveUtility": [
+    {
+     "id": "GLA.b6.def.1",
+     "when": "enemy cast that is dangerous or interruptible: Interject (Lv18) to interrupt; Low Blow (Lv12, off-GCD 5 s stun) on non-boss targets; stuns are free so use them liberally",
+     "cond": [
+      "enemy.casting.interruptible"
+     ],
+     "do": [
+      {
+       "actionId": 7538,
+       "name": "插言",
+       "en": "Interject"
+      },
+      {
+       "actionId": 7540,
+       "name": "下踢",
+       "en": "Low Blow"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6"
+     ],
+     "arithmetic": "",
+     "note": "S6: Low Blow is free to use and is the primary stun, use stuns liberally; Interject is the basic interrupt. Sheet: 7540 recast 25 s Lv12, 7538 recast 30 s Lv18. Which target to stun/interrupt is not specified by the source (recall)."
+    },
+    {
+     "id": "GLA.b6.def.2",
+     "when": "enemy cast that must be stopped, Low Blow on cooldown: Shield Bash (GCD, potency 100, 6 s stun) when Low Blow is down",
+     "cond": [
+      "enemy.casting.interruptible",
+      "cooldown.ready:7540 absent"
+     ],
+     "do": [
+      {
+       "actionId": 16,
+       "name": "盾牌猛擊",
+       "en": "Shield Bash"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Shield Bash potency 100 + 6 s stun (sheet 16) costs a GCD, worth ~150-260 combo potency forgone.",
+     "note": "S6 does not mention Shield Bash use; it is a pure inference for dangerous casts only."
+    }
+   ],
+   "roleDuties": {
+    "enmity": [
+     {
+      "id": "GLA.b6.duty.enmity.1",
+      "when": "tank stance (Iron Will) must be on whenever this tank is the active/only tank; the button toggles, so press only when absent",
+      "cond": [
+       "status.self:鋼鐵信念 absent"
+      ],
+      "do": [
+       {
+        "actionId": 28,
+        "name": "鋼鐵信念",
+        "en": "Iron Will"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S6"
+      ],
+      "arithmetic": "",
+      "note": "Sheet 28: greatly raises enmity gained, re-press cancels (so never press while present). S5: keep Iron Will on at all times (dungeons/solo). S6 (ShB): same. In a two-tank raid the off-tank state is not covered by any fetched source."
+     },
+     {
+      "id": "GLA.b6.duty.enmity.2",
+      "when": "two or more enemies in melee range and at least one is not on me: use the AoE enmity GCD (combo second step when Lv40+) to hold the pack",
+      "cond": [
+       "enemies.near.target(5)>=2",
+       "enemy.on_other_than_self"
+      ],
+      "do": [
+       {
+        "actionId": 7381,
+        "name": "日全蝕",
+        "en": "Total Eclipse"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S6"
+      ],
+      "arithmetic": "Sheet 7381 and 16457: both carry 提升仇恨 (raise enmity).",
+      "note": "S5: AoE helps hold multiple targets; S6 (ShB): Total Eclipse builds threat on all enemies. Prominence needs combo.last:7381 (first usable wins, so Total Eclipse is the fallback)."
+     },
+     {
+      "id": "GLA.b6.duty.enmity.3",
+      "when": "always keep the attack rotation going on the main target (damage with stance on is what builds single-target enmity)",
+      "cond": [
+       "target.exists"
+      ],
+      "do": [],
+      "basis": "sourced",
+      "sources": [
+       "S8"
+      ],
+      "arithmetic": "",
+      "note": "S8: dealing damage with stance active is enough to establish enmity. Behavior rule; the single-target list does the pressing."
+     }
+    ],
+    "provokeShirk": [
+     {
+      "id": "GLA.b6.duty.provokeShirk.1",
+      "when": "a hostile target that is not targeting me (pack member or boss after swap/loss): Provoke it, then continue the rotation",
+      "cond": [
+       "enemy.on_other_than_self",
+       "cooldown.ready:7533"
+      ],
+      "do": [
+       {
+        "actionId": 7533,
+        "name": "挑釁",
+        "en": "Provoke"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S6",
+       "S10"
+      ],
+      "arithmetic": "",
+      "note": "S6: Provoke is critical in dungeons, use it to pull back enemies aggroed on others then follow up; S10: gives top enmity with a large lead (affected by Iron Will). Sheet 7533: recast 30 s, range 25."
+     }
+    ],
+    "pull": [
+     {
+      "id": "GLA.b6.duty.pull.1",
+      "when": "pull a target that is out of melee range with Shield Lob, then run in; on a pack, run to the pack and use the AoE GCD once they reach you",
+      "cond": [
+       "not in_combat",
+       "target.exists"
+      ],
+      "do": [
+       {
+        "actionId": 24,
+        "name": "投盾",
+        "en": "Shield Lob"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S6"
+      ],
+      "arithmetic": "",
+      "note": "S5: run to the pack and use an AoE combo GCD once they reach you, or tab through with Shield Lob / Provoke; clump enemies, pull melee mobs onto ranged ones or around corners. S6 opener: Shield Lob the main target, spam Total Eclipse to build aggro, then single-target combo. Shield Lob Lv15, 20 yalms, potency 100 and +enmity (sheet 24)."
+     }
+    ],
+    "mitigation": [
+     {
+      "id": "GLA.b6.duty.mitigation.1",
+      "when": "dungeon pull of 3+ enemies on me, or a known heavy hit: use Rampart; on trash cycle personal cooldowns one at a time (strong with weak) rather than all together",
+      "cond": [
+       "enemies.near.target(5)>=3",
+       "cooldown.ready:7531"
+      ],
+      "do": [
+       {
+        "actionId": 7531,
+        "name": "鐵壁",
+        "en": "Rampart"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "S5",
+       "S6",
+       "S8"
+      ],
+      "arithmetic": "",
+      "note": "S5: cycle mitigation on trash pulls, pair strong (Rampart, Sentinel, Arm's Length) with weak (Reprisal, Sheltron). S6: Rampart is the main tank cooldown in 1-30, use when things get difficult or slightly before, not when about to die. S8: use defensives proactively; mitigation is multiplicative. Sheet 7531: 20% for the sheet duration, 90 s recast."
+     },
+     {
+      "id": "GLA.b6.duty.mitigation.2",
+      "when": "incoming tank buster: Rampart first (20%), then add Sentinel/Guardian (Lv38+) or Sheltron-type if the hit is larger; spread so two are not wasted on the same minor hit",
+      "cond": [
+       "incoming.tankbuster",
+       "cooldown.ready:7531"
+      ],
+      "do": [
+       {
+        "actionId": 7531,
+        "name": "鐵壁",
+        "en": "Rampart"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1",
+       "S8"
+      ],
+      "arithmetic": "(1-0.20) x (1-0.30) = 0.56, i.e. 44% combined for Rampart + Sentinel (sheet 7531 20%, sheet 17 30%); S8 says mitigation stacks multiplicatively.",
+      "note": "Which tank-buster gets which cooldown is not given by any fetched source; the ordering here is an inference."
+     },
+     {
+      "id": "GLA.b6.duty.mitigation.3",
+      "when": "Reprisal on a pull or when several enemies in melee range are hitting the group (reduces damage of nearby enemies, not only mine); alternate with co-tank in raids",
+      "cond": [
+       "enemies.near.target(5)>=2",
+       "cooldown.ready:7535"
+      ],
+      "do": [
+       {
+        "actionId": 7535,
+        "name": "雪仇",
+        "en": "Reprisal"
+       }
+      ],
+      "basis": "inferred",
+      "sources": [
+       "S1",
+       "S5",
+       "S10"
+      ],
+      "arithmetic": "Sheet 7535: 10% enemy damage down on surrounding enemies, 60 s recast.",
+      "note": "S5 only says to pair it as a weaker cooldown with strong ones; S6 (ShB) says it is rarely useful while leveling. The when is an inference. Global tooltip duration disagreement (S7 says 10 s, S10 says 15 s): the sheet text is cut so duration is unresolved."
+     }
+    ],
+    "partyMitigation": [],
+    "healing": [],
+    "mp": [
+     {
+      "id": "GLA.b6.duty.mp.1",
+      "when": "no MP costs on Gladiator/Paladin before Lv58 (Clemency); MP is not a resource to manage here",
+      "cond": [],
+      "do": [],
+      "basis": "inferred",
+      "sources": [
+       "S1"
+      ],
+      "arithmetic": "",
+      "note": "Sheet: no MP cost on any action below Lv58 (3541 Clemency, Lv58, cost 40)."
+     }
+    ]
+   }
+  }
+ ],
+ "openQuestions": [
+  "Opener sequence: S11 gives it as an image only; TC and global guides give none. Not recorded; the burst rules already encode FoF -> Imperator/Requiescat -> Confiteor chain -> Goring Blade -> Honor.",
+  "Tank-buster mitigation order, Shirk hand-off timing, Divine Veil/Passage of Arms timing: no fetched source gives timing. Tagged inferred/recall; need encounter scripting data.",
+  "When both Divine Might and Requiescat are active the sheet applies Divine Might and S5 (Lv90 entry) says only Divine Might is consumed; assumed identical at Lv68-89 (not separately sourced).",
+  "Oath gauge cap (100) and exact Sheltron/Intervention cooldown semantics are not in the sheet text; treated as recall.",
+  "MP units: sheet mp values 20 (Holy Spirit) and 40 (Clemency) are read as hundreds of MP (2000/4000 before the Lv64 halving trait, 1000/2000 after) because S3/S10 give 1000/2000. Not verified against another sheet column.",
+  "Blade chain ids 25748-25750 and Blade of Honor 36922 were resolved from the Action sheet (Lv90/Lv90/Lv90/Lv100); they are absent from the prepared jobdata.",
+  "huiji and Icy Veins pages were unreachable (HTTP 403), so no 灰機 Wiki cross-check was done."
+ ]
+}

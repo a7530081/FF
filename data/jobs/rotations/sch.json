@@ -1,0 +1,4876 @@
+{
+ "schemaVersion": 1,
+ "job": "SCH",
+ "jobId": 28,
+ "names": {
+  "tc": "學者",
+  "en": "Scholar"
+ },
+ "kind": "job",
+ "inheritsClass": "ACN",
+ "clientVersion": "2026.11.05.0000.0000",
+ "dataBasis": "TC Action/Trait sheets read via tools/job_audit/local_excel.py; tooltip text in work/job_rotations/jobdata/SCH.json",
+ "patchNotes": "Installed TC data is the 2026.11 client (7.3-era). The Balance Scholar guides are Patch 7.4 (2025-12-27); Global guide is 7.5-ish; Game8 is 7.0/7.55. Important: the brief says SCH shares ACN levels 1-30, but the TC sheet gives Scholar its own rows for Lv1-29 (classJob 28: 毀滅 17869, 毒化 17864, 醫術 190, 朝日召喚 17215, ...) that differ from ACN's (163, 16230 ...). Brackets SCH.s1 (1-17) and SCH.s2 (18-29) record that level-sync kit; SCH.c1..c11 cover 30-100. Disagreements: Balance says Lucid Dreaming is Lv24 and Biolysis DoT is 85 (global); TC row says Lucid Lv14 and trait 656 sets Biolysis 80. Balance's Lv91-100 section gives conflicting AoE breakpoints (summary 5+, list 2-4 targets). Game8 Lv100 table labels step 14 '転化' which is Dissipation (轉化 3587), and calls Recitation '秘策' correctly but the fetch summary labelled it Expedient; Expedient is 疾風怒濤之計 (25868). Game8 pages 415652 and 416078 are Sage pages and were not used. Healing HP thresholds are not given by any fetched source; every rule that needs a numeric HP trigger is tagged recall and the ordering is cited to the Balance leveling guide. Fairy gauge has no gauge name in the sheet export; the form gauge:妖精量譜 is a placeholder (TC calls it 異想量譜, resource 異想乙太).",
+ "sources": [
+  {
+   "id": "S1",
+   "name": "TC local Action/Trait sheets (SCH)",
+   "url": "local:D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd (Action, Trait, TraitTransient) via work/job_rotations/jobdata/SCH.json",
+   "type": "tc-local-sheet",
+   "patch": "2026.11.05 client (7.3-era data)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "read",
+   "note": "SCH rows 17869, 17864, 190, 17215, 16560, 7568, 173, 7562, 7561, 16537, 17865, 185, 186, 17870, 16538, 166, 167, 189, 16539, 188, 3583, 3584-3587, 7434-7437, 16540-16543, 16545, 16546, 25865-25868, 37012-37014, 37037; Traits 214, 184, 311-313, 324, 491-494, 627-629, 656"
+  },
+  {
+   "id": "G_SCH",
+   "name": "Global official job guide: Scholar",
+   "url": "https://na.finalfantasyxiv.com/jobguide/scholar/",
+   "type": "official-global",
+   "patch": "7.5-ish",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200",
+   "note": "Level 100 tooltips; shield/heal descriptions; Aetherflow and fairy gauge mechanics; no rotation."
+  },
+  {
+   "id": "T_SCH",
+   "name": "TC official job guide: Scholar",
+   "url": "https://www.ffxiv.com.tw/web/intro/guide/battle/scholar/",
+   "type": "official-tc",
+   "patch": "TC level 100",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200",
+   "note": "Finding: no rotation or opener; mechanics only (乙太超流量譜, 異想量譜, 熾天使)."
+  },
+  {
+   "id": "B_SCH_LV",
+   "name": "The Balance: Scholar Leveling Guide",
+   "url": "https://thebalanceffxiv.com/jobs/healers/scholar/leveling-guide",
+   "type": "community",
+   "patch": "Patch 7.4, updated 2025-12-27",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200",
+   "note": "Per-level-range healer priorities for 18-29, 30-44, 45-50, 51-60, 61-70, 71-80, 81-90, 91-100 (DPS target-count breakpoints, heal order, shields, Aetherflow, fairy). Levels 1-17 are not covered."
+  },
+  {
+   "id": "B_SCH_BASIC",
+   "name": "The Balance: Scholar basic guide",
+   "url": "https://www.thebalanceffxiv.com/jobs/healers/scholar/basic-guide/",
+   "type": "community",
+   "patch": "Patch 7.4, updated 2025-12-27",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200",
+   "note": "Level 100: Biolysis every 30s on boss, Broil IV filler, Ruin II movement, heal priority free > Aetherflow > GCD, Seraphism/Manifestation. No Chain Stratagem or MP section."
+  },
+  {
+   "id": "J_SCH100",
+   "name": "Game8 (JP): Scholar skill rotation Lv100 (patch 7.0)",
+   "url": "https://game8.jp/ff14/614044",
+   "type": "community",
+   "patch": "7.0, updated 2025-11-21",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200",
+   "note": "Lv100 opener table and adjustments. Its '転化' is 轉化 (Dissipation) and '秘策' is Recitation (the summary's 'Fey Blessing'/'Expedient' labels are wrong)."
+  },
+  {
+   "id": "J_SCH_OV",
+   "name": "Game8 (JP): Scholar overview",
+   "url": "https://game8.jp/ff14/280242",
+   "type": "community",
+   "patch": "7.55 marked, updated 2026-03-23",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200",
+   "note": "Aetherflow spend rules, fairy gauge, Seraph/Seraphism, Biolysis 85 potency on global."
+  },
+  {
+   "id": "X_HJ_SCH",
+   "name": "灰機 Wiki: 学者",
+   "url": "https://ff14.huijiwiki.com/wiki/学者",
+   "type": "huiji",
+   "patch": "unknown",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "HTTP 403",
+   "note": "Web reader blocked."
+  },
+  {
+   "id": "X_IV_SMNLV",
+   "name": "Icy Veins: Summoner leveling",
+   "url": "https://www.icy-veins.com/ffxiv/summoner-leveling",
+   "type": "community",
+   "patch": "7.55",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "HTTP 403",
+   "note": "Blocked; closed."
+  },
+  {
+   "id": "X_G8_WRONG",
+   "name": "Game8 pages that turned out to be a different job (279795 Warrior Lv70, 614062 Warrior Lv100, 415652 Sage Lv90, 416078 Sage, 614294 Sage Lv100)",
+   "url": "https://game8.jp/ff14/279795 (and 614062, 415652, 416078, 614294)",
+   "type": "community",
+   "patch": "7.0",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200, wrong job",
+   "note": "Not used. No Game8 Dragoon Lv70 or Scholar Lv70/80/90 page was reached."
+  }
+ ],
+ "conditionVocabulary": [
+  "see work/job_rotations/SCHEMA.md for the base vocabulary",
+  "target.in_melee_range absent  (target farther than melee reach; new form)",
+  "self.hp.pct<op>N  (own HP percent; new form)",
+  "combo.branch.last:buff|pure  (which 5-hit chain the previously COMPLETED combo was: the Power Surge/DoT chain via the Disembowel-line action, or the Vorpal-line chain; new form)",
+  "combo.step.hit2  (the previous GCD was the first hit of a combo, i.e. the planner is choosing the second hit; new form)",
+  "status.target:<name> remaining<=Ns  (own DoT on the current target)",
+  "target.ttk<=Ns  (expected time to kill; new form)",
+  "ally.dead.count>=N, ally.has_debuff:<kind>, ally.hp.pct<op>N, ally.is_tank  (healer-only forms)",
+  "combo.last:<id>|<id>  (either action id was the previous combo action; new form)",
+  "positional.ok:rear|flank  (current facing satisfies the positional; new form)",
+  "incoming.knockback  (encounter script says a knockback/pull is coming; new form)",
+  "target.in_melee_range present|absent",
+  "enemies.near.target(5)==2  (exactly two enemies; the schema >=N form combined with <3)",
+  "combat.imminent  (pull countdown running / pre-pull window; new form)",
+  "party.member.hp.pct<op>N, tank.hp.pct<op>N, party.avg.hp.pct<op>N  (healer-only HP forms)",
+  "gauge:<name><op>N  also covers stack counters such as 乙太超流 stacks, 天龍眼 stacks, 龍眼 flag, fairy gauge"
+ ],
+ "brackets": [
+  {
+   "id": "SCH.s1",
+   "levelMin": 1,
+   "levelMax": 17,
+   "kitChange": "Level-synced SCH kit (own cj28 rows, not ACN rows): 毀滅 (17869, 150 potency, MP 300), 毒化 (17864, Lv2, 20/tick 30s, instant, MP 300), 醫術 (190, Lv4), 朝日召喚 (17215, Lv4, Eos), 沉靜 (16560, Lv8, never use), 復原 (7568, Lv10), 復生 (173, Lv12), 醒夢 (7562, Lv14).",
+   "newActions": [
+    {
+     "id": 17869,
+     "name": "毀滅",
+     "lv": 1
+    },
+    {
+     "id": 17864,
+     "name": "毒化",
+     "lv": 2
+    },
+    {
+     "id": 190,
+     "name": "醫術",
+     "lv": 4
+    },
+    {
+     "id": 17215,
+     "name": "朝日召喚",
+     "lv": 4
+    },
+    {
+     "id": 16560,
+     "name": "沉靜",
+     "lv": 8
+    },
+    {
+     "id": 7568,
+     "name": "復原",
+     "lv": 10
+    },
+    {
+     "id": 173,
+     "name": "復生",
+     "lv": 12
+    },
+    {
+     "id": 7562,
+     "name": "醒夢",
+     "lv": 14
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "SCH.s1.st.1",
+     "when": "Otherwise Ruin",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 17869,
+       "name": "毀滅",
+       "en": "Ruin"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV"
+     ],
+     "note": "Balance 18-29: once stationary use Ruin; at Lv25 or below cast Ruin as soon as possible instead of finishing DoTs on every mob (1-17 content is not covered by the page; same rule assumed)."
+    }
+   ],
+   "aoe": null,
+   "opener": null,
+   "burst": [],
+   "resource": [],
+   "upkeep": [
+    {
+     "id": "SCH.s1.upkeep.1",
+     "when": "Eos not out",
+     "cond": [
+      "level>=4",
+      "status.self:朝日小仙女 absent"
+     ],
+     "do": [
+      {
+       "actionId": 17215,
+       "name": "朝日召喚",
+       "en": "Summon Eos"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV"
+     ],
+     "note": "Balance 18-29: summon Eos at dungeon start and again after a death. Pet-present flag needed (no status id)."
+    },
+    {
+     "id": "SCH.s1.upkeep.2",
+     "when": "Target lacks own 毒化 or it has <=2.5s left (instant GCD, reapply only on expiry)",
+     "cond": [
+      "status.target:毒化 absent"
+     ],
+     "do": [
+      {
+       "actionId": 17864,
+       "name": "毒化",
+       "en": "Bio"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV",
+      "B_SCH_BASIC"
+     ],
+     "note": "Balance: reapply every 30s, not early (boss); Biolysis page: instant GCD refreshed every 30s. DoT duration 30s (sheet). Do not apply a DoT to a mob that is about to die. 20 x 10 ticks (3s) = 200 potency in one instant GCD vs Ruin 150 (rows 17864/17869)."
+    },
+    {
+     "id": "SCH.s1.upkeep.3",
+     "when": "Refresh timing",
+     "cond": [
+      "status.target:毒化 remaining<=2.5s"
+     ],
+     "do": [
+      {
+       "actionId": 17864,
+       "name": "毒化",
+       "en": "Bio"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1",
+      "B_SCH_BASIC"
+     ],
+     "arithmetic": "30s duration, instant cast: reapplying at <=2.5s remaining (one GCD) wastes at most one tick of the old DoT (tick 3s, general rule) and never lets it lapse.",
+     "note": ""
+    }
+   ],
+   "movement": [
+    {
+     "id": "SCH.s1.mv.1",
+     "when": "Moving",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 17864,
+       "name": "毒化",
+       "en": "Bio"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Only instant GCD in the kit at this level is 毒化 (cast 0.0); use it for movement if due, otherwise accept the cast loss.",
+     "note": ""
+    }
+   ],
+   "defensiveUtility": [],
+   "roleDuties": {
+    "enmity": [],
+    "mitigation": [],
+    "healing": [
+     {
+      "id": "SCH.s1.heal.1",
+      "when": "Fairy cannot keep up and tank is low",
+      "cond": [
+       "party.lowest.hp.pct<=40",
+       "mp>=4"
+      ],
+      "do": [
+       {
+        "actionId": 190,
+        "name": "醫術",
+        "en": "Physick"
+       }
+      ],
+      "basis": "recall",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": "Balance 18-29: Physick only if the fairy cannot keep up. Threshold is a tunable."
+     }
+    ],
+    "mp": [
+     {
+      "id": "SCH.s1.mp.1",
+      "when": "Lucid Dreaming when MP is low",
+      "cond": [
+       "level>=14",
+       "mp.pct<=80",
+       "cooldown.ready:7562"
+      ],
+      "do": [
+       {
+        "actionId": 7562,
+        "name": "醒夢",
+        "en": "Lucid Dreaming"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": "Balance: Lucid Dreaming below 8000 MP (of 10000). Balance says Lv24, sheet says Lv14: sheet decides."
+     }
+    ],
+    "raise": [
+     {
+      "id": "SCH.s1.raise.1",
+      "when": "Ally dead and combat allows 8s cast",
+      "cond": [
+       "party.dead>=1",
+       "level>=12",
+       "mp>=24"
+      ],
+      "do": [
+       {
+        "actionId": 173,
+        "name": "復生",
+        "en": "Resurrection"
+       }
+      ],
+      "basis": "recall",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": "復生 8s cast, MP 2400 (row 173)."
+     }
+    ],
+    "cleanse": [
+     {
+      "id": "SCH.s1.cleanse.1",
+      "when": "Never cast 沉靜 (Repose); 復原 only for debuffs that matter",
+      "cond": [
+       "level>=10",
+       "ally.has_debuff:dispellable"
+      ],
+      "do": [
+       {
+        "actionId": 7568,
+        "name": "復原",
+        "en": "Esuna"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": "Balance: Esuna rarely needed; Repose never."
+     }
+    ],
+    "fairy": [],
+    "resource": []
+   }
+  },
+  {
+   "id": "SCH.s2",
+   "levelMin": 18,
+   "levelMax": 29,
+   "kitChange": "即刻詠唱 (7561, Lv18), 仙光的低語 (16537, Lv20), 中度毒化 (17865, Lv26, replaces 毒化, 40/tick).",
+   "newActions": [
+    {
+     "id": 7561,
+     "name": "即刻詠唱",
+     "lv": 18
+    },
+    {
+     "id": 16537,
+     "name": "仙光的低語",
+     "lv": 20
+    },
+    {
+     "id": 17865,
+     "name": "中度毒化",
+     "lv": 26
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "SCH.s2.st.1",
+     "when": "Stationary: Ruin",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 17869,
+       "name": "毀滅",
+       "en": "Ruin"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": null,
+   "opener": null,
+   "burst": [],
+   "resource": [],
+   "upkeep": [
+    {
+     "id": "SCH.s2.upkeep.1",
+     "when": "Target lacks own 中度毒化 or it has <=2.5s left (instant GCD, reapply only on expiry)",
+     "cond": [
+      "status.target:中度毒化 absent"
+     ],
+     "do": [
+      {
+       "actionId": 17865,
+       "name": "中度毒化",
+       "en": "Bio II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV",
+      "B_SCH_BASIC"
+     ],
+     "note": "Balance: reapply every 30s, not early (boss); Biolysis page: instant GCD refreshed every 30s. DoT duration 30s (sheet). Do not apply a DoT to a mob that is about to die. Bio II 40 x 10 = 400 vs Ruin 150 (rows 17865/17869)."
+    },
+    {
+     "id": "SCH.s2.upkeep.2",
+     "when": "Refresh timing",
+     "cond": [
+      "status.target:中度毒化 remaining<=2.5s"
+     ],
+     "do": [
+      {
+       "actionId": 17865,
+       "name": "中度毒化",
+       "en": "Bio II"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1",
+      "B_SCH_BASIC"
+     ],
+     "arithmetic": "30s duration, instant cast: reapplying at <=2.5s remaining (one GCD) wastes at most one tick of the old DoT (tick 3s, general rule) and never lets it lapse.",
+     "note": ""
+    },
+    {
+     "id": "SCH.s2.upkeep.3",
+     "when": "While running between pulls: apply the DoT to as many mobs as possible",
+     "cond": [
+      "enemies.near.target(10)>=2",
+      "status.target:毒化 absent"
+     ],
+     "do": [
+      {
+       "actionId": 17864,
+       "name": "毒化",
+       "en": "Bio"
+      },
+      {
+       "actionId": 17865,
+       "name": "中度毒化",
+       "en": "Bio II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV"
+     ],
+     "note": "Balance 18-29. At Lv26+ finish DoTs on all mobs first; at Lv25 or below cast Ruin as soon as possible."
+    }
+   ],
+   "movement": [
+    {
+     "id": "SCH.s2.mv.1",
+     "when": "Moving: instant DoT if due, else Swiftcast Ruin",
+     "cond": [
+      "moving",
+      "cooldown.ready:7561"
+     ],
+     "do": [
+      {
+       "actionId": 7561,
+       "name": "即刻詠唱",
+       "en": "Swiftcast"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "note": "Not stated by the sources at this level."
+    }
+   ],
+   "defensiveUtility": [],
+   "roleDuties": {
+    "enmity": [],
+    "mitigation": [],
+    "healing": [
+     {
+      "id": "SCH.s2.heal.1",
+      "when": "Whispering Dawn on cooldown for tank trash healing, and on bosses for AoE",
+      "cond": [
+       "level>=20",
+       "cooldown.ready:16537"
+      ],
+      "do": [
+       {
+        "actionId": 16537,
+        "name": "仙光的低語",
+        "en": "Whispering Dawn"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": "Row 16537: fairy command, regen 80 potency for 21s per the sheet's conditional text."
+     },
+     {
+      "id": "SCH.s2.heal.2",
+      "when": "Physick only if the fairy cannot keep up",
+      "cond": [
+       "party.lowest.hp.pct<=40",
+       "mp>=4"
+      ],
+      "do": [
+       {
+        "actionId": 190,
+        "name": "醫術",
+        "en": "Physick"
+       }
+      ],
+      "basis": "recall",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": "Ordering from Balance 18-29; threshold tunable."
+     }
+    ],
+    "mp": [
+     {
+      "id": "SCH.s2.mp.1",
+      "when": "Lucid Dreaming below 8000 MP",
+      "cond": [
+       "mp.pct<=80",
+       "cooldown.ready:7562"
+      ],
+      "do": [
+       {
+        "actionId": 7562,
+        "name": "醒夢",
+        "en": "Lucid Dreaming"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ],
+    "raise": [
+     {
+      "id": "SCH.s2.raise.1",
+      "when": "Resurrection with Swiftcast",
+      "cond": [
+       "party.dead>=1",
+       "cooldown.ready:7561",
+       "mp>=24"
+      ],
+      "do": [
+       {
+        "actionId": 7561,
+        "name": "即刻詠唱",
+        "en": "Swiftcast"
+       },
+       {
+        "actionId": 173,
+        "name": "復生",
+        "en": "Resurrection"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": "Balance: use Swiftcast (Lv18) with Resurrection (Lv12). Cast 7561 first, then 173."
+     }
+    ],
+    "cleanse": [
+     {
+      "id": "SCH.s2.cleanse.1",
+      "when": "Esuna rarely; never Repose",
+      "cond": [
+       "ally.has_debuff:dispellable"
+      ],
+      "do": [
+       {
+        "actionId": 7568,
+        "name": "復原",
+        "en": "Esuna"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ],
+    "fairy": [
+     {
+      "id": "SCH.s2.fairy.1",
+      "when": "Summon Eos at dungeon start and after death; Embrace heals automatically",
+      "cond": [
+       "status.self:朝日小仙女 absent"
+      ],
+      "do": [
+       {
+        "actionId": 17215,
+        "name": "朝日召喚",
+        "en": "Summon Eos"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ],
+    "resource": []
+   }
+  },
+  {
+   "id": "SCH.c1",
+   "levelMin": 30,
+   "levelMax": 37,
+   "kitChange": "Job change (quest-gated 66633): 鼓舞激勵之策 (185, Lv30, 300 heal + 鼓舞 shield; crit gives 激勵), 士氣高揚之策 (186, Lv35, AoE 200 heal + shield, quest 66634).",
+   "newActions": [
+    {
+     "id": 185,
+     "name": "鼓舞激勵之策",
+     "lv": 30
+    },
+    {
+     "id": 186,
+     "name": "士氣高揚之策",
+     "lv": 35
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "SCH.c1.st.1",
+     "when": "Ruin",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 17869,
+       "name": "毀滅",
+       "en": "Ruin"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV"
+     ],
+     "note": "Balance 30-44: keep Bio II up before switching to Ruin."
+    }
+   ],
+   "aoe": null,
+   "opener": null,
+   "burst": [],
+   "resource": [],
+   "upkeep": [
+    {
+     "id": "SCH.c1.upkeep.1",
+     "when": "Target lacks own 中度毒化 or it has <=2.5s left (instant GCD, reapply only on expiry)",
+     "cond": [
+      "status.target:中度毒化 absent"
+     ],
+     "do": [
+      {
+       "actionId": 17865,
+       "name": "中度毒化",
+       "en": "Bio II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV",
+      "B_SCH_BASIC"
+     ],
+     "note": "Balance: reapply every 30s, not early (boss); Biolysis page: instant GCD refreshed every 30s. DoT duration 30s (sheet). Do not apply a DoT to a mob that is about to die. "
+    },
+    {
+     "id": "SCH.c1.upkeep.2",
+     "when": "Refresh timing",
+     "cond": [
+      "status.target:中度毒化 remaining<=2.5s"
+     ],
+     "do": [
+      {
+       "actionId": 17865,
+       "name": "中度毒化",
+       "en": "Bio II"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1",
+      "B_SCH_BASIC"
+     ],
+     "arithmetic": "30s duration, instant cast: reapplying at <=2.5s remaining (one GCD) wastes at most one tick of the old DoT (tick 3s, general rule) and never lets it lapse.",
+     "note": ""
+    }
+   ],
+   "movement": [
+    {
+     "id": "SCH.c1.mv.1",
+     "when": "Moving: instant DoT if due (Bio II)",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 17865,
+       "name": "中度毒化",
+       "en": "Bio II"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Ruin II arrives at Lv38; until then DoT is the only instant GCD.",
+     "note": ""
+    }
+   ],
+   "defensiveUtility": [],
+   "roleDuties": {
+    "enmity": [],
+    "mitigation": [
+     {
+      "id": "SCH.c1.mit.1",
+      "when": "Adloquium on the tank before every pull",
+      "cond": [
+       "combat.imminent",
+       "mp>=9"
+      ],
+      "do": [
+       {
+        "actionId": 185,
+        "name": "鼓舞激勵之策",
+        "en": "Adloquium"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": "Balance 30-44. Shield size is a conditional percent in the sheet (blank); global Lv85+ value is 180% of healing."
+     },
+     {
+      "id": "SCH.c1.mit.2",
+      "when": "Succor before bosses / boss AoE if Whispering Dawn is not enough; not on trash",
+      "cond": [
+       "incoming.raidwide",
+       "level>=35"
+      ],
+      "do": [
+       {
+        "actionId": 186,
+        "name": "士氣高揚之策",
+        "en": "Succor"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": "Balance 30-44: its shield does not stack with Adloquium's, so do not use it on trash."
+     }
+    ],
+    "healing": [
+     {
+      "id": "SCH.c1.heal.1",
+      "when": "Whispering Dawn on cooldown (tank trash / boss AoE)",
+      "cond": [
+       "cooldown.ready:16537"
+      ],
+      "do": [
+       {
+        "actionId": 16537,
+        "name": "仙光的低語",
+        "en": "Whispering Dawn"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     },
+     {
+      "id": "SCH.c1.heal.2",
+      "when": "Tank/party below tunable threshold: Adloquium (shield + heal); Physick only when out of MP",
+      "cond": [
+       "tank.hp.pct<=60",
+       "mp>=9"
+      ],
+      "do": [
+       {
+        "actionId": 185,
+        "name": "鼓舞激勵之策",
+        "en": "Adloquium"
+       }
+      ],
+      "basis": "recall",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": "Balance: Physick is now only for when you are out of MP; ordering sourced, threshold tunable."
+     },
+     {
+      "id": "SCH.c1.heal.3",
+      "when": "Out of MP for Adloquium",
+      "cond": [
+       "tank.hp.pct<=60",
+       "mp<9",
+       "mp>=4"
+      ],
+      "do": [
+       {
+        "actionId": 190,
+        "name": "醫術",
+        "en": "Physick"
+       }
+      ],
+      "basis": "recall",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ],
+    "mp": [
+     {
+      "id": "SCH.c1.mp.1",
+      "when": "Lucid Dreaming below 80%",
+      "cond": [
+       "mp.pct<=80",
+       "cooldown.ready:7562"
+      ],
+      "do": [
+       {
+        "actionId": 7562,
+        "name": "醒夢",
+        "en": "Lucid Dreaming"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ],
+    "raise": [
+     {
+      "id": "SCH.c1.raise.1",
+      "when": "Swiftcast + Resurrection",
+      "cond": [
+       "party.dead>=1",
+       "cooldown.ready:7561"
+      ],
+      "do": [
+       {
+        "actionId": 7561,
+        "name": "即刻詠唱",
+        "en": "Swiftcast"
+       },
+       {
+        "actionId": 173,
+        "name": "復生",
+        "en": "Resurrection"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ],
+    "cleanse": [
+     {
+      "id": "SCH.c1.cleanse.1",
+      "when": "Esuna rarely",
+      "cond": [
+       "ally.has_debuff:dispellable"
+      ],
+      "do": [
+       {
+        "actionId": 7568,
+        "name": "復原",
+        "en": "Esuna"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ],
+    "fairy": [
+     {
+      "id": "SCH.c1.fairy.1",
+      "when": "Keep Eos out",
+      "cond": [
+       "status.self:朝日小仙女 absent"
+      ],
+      "do": [
+       {
+        "actionId": 17215,
+        "name": "朝日召喚",
+        "en": "Summon Eos"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ],
+    "resource": []
+   }
+  },
+  {
+   "id": "SCH.c2",
+   "levelMin": 38,
+   "levelMax": 44,
+   "kitChange": "中毀滅 (17870, Lv38, instant, lower damage than Ruin), 異想的幻光 (16538, Lv40: +10% healing and magic mitigation), 沉穩詠唱 (7559, Lv44).",
+   "newActions": [
+    {
+     "id": 17870,
+     "name": "中毀滅",
+     "lv": 38
+    },
+    {
+     "id": 16538,
+     "name": "異想的幻光",
+     "lv": 40
+    },
+    {
+     "id": 7559,
+     "name": "沉穩詠唱",
+     "lv": 44
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "SCH.c2.st.1",
+     "when": "Ruin (hard cast 1.5s)",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 17869,
+       "name": "毀滅",
+       "en": "Ruin"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV"
+     ],
+     "note": "Balance 30-44: Ruin does more damage than Ruin II."
+    }
+   ],
+   "aoe": null,
+   "opener": null,
+   "burst": [],
+   "resource": [],
+   "upkeep": [
+    {
+     "id": "SCH.c2.upkeep.1",
+     "when": "Target lacks own 中度毒化 or it has <=2.5s left (instant GCD, reapply only on expiry)",
+     "cond": [
+      "status.target:中度毒化 absent"
+     ],
+     "do": [
+      {
+       "actionId": 17865,
+       "name": "中度毒化",
+       "en": "Bio II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV",
+      "B_SCH_BASIC"
+     ],
+     "note": "Balance: reapply every 30s, not early (boss); Biolysis page: instant GCD refreshed every 30s. DoT duration 30s (sheet). Do not apply a DoT to a mob that is about to die. "
+    },
+    {
+     "id": "SCH.c2.upkeep.2",
+     "when": "Refresh timing",
+     "cond": [
+      "status.target:中度毒化 remaining<=2.5s"
+     ],
+     "do": [
+      {
+       "actionId": 17865,
+       "name": "中度毒化",
+       "en": "Bio II"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1",
+      "B_SCH_BASIC"
+     ],
+     "arithmetic": "30s duration, instant cast: reapplying at <=2.5s remaining (one GCD) wastes at most one tick of the old DoT (tick 3s, general rule) and never lets it lapse.",
+     "note": ""
+    }
+   ],
+   "movement": [
+    {
+     "id": "SCH.c2.mv.1",
+     "when": "Moving and DoT not due: Ruin II (instant)",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 17870,
+       "name": "中毀滅",
+       "en": "Ruin II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV"
+     ],
+     "note": "Balance 30-44: use Ruin II only when you must move and Bio II isn't due."
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "SCH.c2.def.1",
+     "when": "Surecast for knockback mechanics",
+     "cond": [
+      "incoming.knockback",
+      "level>=44"
+     ],
+     "do": [
+      {
+       "actionId": 7559,
+       "name": "沉穩詠唱",
+       "en": "Surecast"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV"
+     ],
+     "note": "Balance 45-50 lists Surecast (Lv44) as preventing knockbacks."
+    }
+   ],
+   "roleDuties": {
+    "enmity": [],
+    "mitigation": [
+     {
+      "id": "SCH.c2.mit.1",
+      "when": "Fey Illumination before the Adloquium/Succor pre-cast (affects Physick/Adloquium/Succor) and on boss magic damage",
+      "cond": [
+       "level>=40",
+       "combat.imminent",
+       "cooldown.ready:16538"
+      ],
+      "do": [
+       {
+        "actionId": 16538,
+        "name": "異想的幻光",
+        "en": "Fey Illumination"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": "Balance: boosts prepull shield casts, affects only Physick, Adlo and Succor, gives magic mitigation on bosses."
+     },
+     {
+      "id": "SCH.c2.mit.2",
+      "when": "Adloquium on tank before every pull",
+      "cond": [
+       "combat.imminent"
+      ],
+      "do": [
+       {
+        "actionId": 185,
+        "name": "鼓舞激勵之策",
+        "en": "Adloquium"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     },
+     {
+      "id": "SCH.c2.mit.3",
+      "when": "Succor before bosses and for boss AoE",
+      "cond": [
+       "incoming.raidwide"
+      ],
+      "do": [
+       {
+        "actionId": 186,
+        "name": "士氣高揚之策",
+        "en": "Succor"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ],
+    "healing": [
+     {
+      "id": "SCH.c2.heal.1",
+      "when": "Whispering Dawn on cooldown",
+      "cond": [
+       "cooldown.ready:16537"
+      ],
+      "do": [
+       {
+        "actionId": 16537,
+        "name": "仙光的低語",
+        "en": "Whispering Dawn"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     },
+     {
+      "id": "SCH.c2.heal.2",
+      "when": "Tank low: Adloquium",
+      "cond": [
+       "tank.hp.pct<=60",
+       "mp>=9"
+      ],
+      "do": [
+       {
+        "actionId": 185,
+        "name": "鼓舞激勵之策",
+        "en": "Adloquium"
+       }
+      ],
+      "basis": "recall",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     },
+     {
+      "id": "SCH.c2.heal.3",
+      "when": "Physick only when out of MP",
+      "cond": [
+       "tank.hp.pct<=60",
+       "mp<9"
+      ],
+      "do": [
+       {
+        "actionId": 190,
+        "name": "醫術",
+        "en": "Physick"
+       }
+      ],
+      "basis": "recall",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ],
+    "mp": [
+     {
+      "id": "SCH.c2.mp.1",
+      "when": "Lucid Dreaming",
+      "cond": [
+       "mp.pct<=80",
+       "cooldown.ready:7562"
+      ],
+      "do": [
+       {
+        "actionId": 7562,
+        "name": "醒夢",
+        "en": "Lucid Dreaming"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ],
+    "raise": [
+     {
+      "id": "SCH.c2.raise.1",
+      "when": "Swiftcast + Resurrection",
+      "cond": [
+       "party.dead>=1",
+       "cooldown.ready:7561"
+      ],
+      "do": [
+       {
+        "actionId": 7561,
+        "name": "即刻詠唱",
+        "en": "Swiftcast"
+       },
+       {
+        "actionId": 173,
+        "name": "復生",
+        "en": "Resurrection"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ],
+    "cleanse": [],
+    "fairy": [
+     {
+      "id": "SCH.c2.fairy.1",
+      "when": "Keep Eos out",
+      "cond": [
+       "status.self:朝日小仙女 absent"
+      ],
+      "do": [
+       {
+        "actionId": 17215,
+        "name": "朝日召喚",
+        "en": "Summon Eos"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ],
+    "resource": []
+   }
+  },
+  {
+   "id": "SCH.c3",
+   "levelMin": 45,
+   "levelMax": 53,
+   "kitChange": "Aetherflow system: 乙太超流 (166, Lv45, 60s, MP +20% max, fills 3 stacks, combat only); 吸取能量 (167, Lv45, 100 potency, costs 1 stack); 生命活性法 (189, Lv45, 600 heal, 1 stack, quest-gated); 破陣法 (16539, Lv46, AoE around self); 營救 (7571, Lv48); 野戰治療陣 (188, Lv50, 1 stack); 不屈不撓之策 (3583, Lv52, 400 AoE heal, 1 stack, quest-gated).",
+   "newActions": [
+    {
+     "id": 166,
+     "name": "乙太超流",
+     "lv": 45
+    },
+    {
+     "id": 167,
+     "name": "吸取能量",
+     "lv": 45
+    },
+    {
+     "id": 189,
+     "name": "生命活性法",
+     "lv": 45
+    },
+    {
+     "id": 16539,
+     "name": "破陣法",
+     "lv": 46
+    },
+    {
+     "id": 7571,
+     "name": "營救",
+     "lv": 48
+    },
+    {
+     "id": 188,
+     "name": "野戰治療陣",
+     "lv": 50
+    },
+    {
+     "id": 3583,
+     "name": "不屈不撓之策",
+     "lv": 52
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "SCH.c3.st.1",
+     "when": "1 target: Ruin (same damage as Art of War here per Balance)",
+     "cond": [
+      "enemies.near.target(5)<2"
+     ],
+     "do": [
+      {
+       "actionId": 17869,
+       "name": "毀滅",
+       "en": "Ruin"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV"
+     ],
+     "note": "Balance 45-50: one target keep Bio II up then Art of War or Ruin (same damage at this level)."
+    }
+   ],
+   "aoe": {
+    "threshold": 2,
+    "thresholdArithmetic": "Balance 45-50: two targets: Bio II on both then Art of War; three or more: Art of War only (Bio II only if movement prevents hitting 3+). AoW potency at this level is blank in the sheet (Lv54 trait 214 makes it 165 vs Ruin 160 for Ruin II-class), so 2 comes from the source.",
+    "rules": [
+     {
+      "id": "SCH.c3.aoe.1",
+      "when": "2+ enemies within 5 of self: DoT all, then Art of War",
+      "cond": [
+       "enemies.near.target(5)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 16539,
+        "name": "破陣法",
+        "en": "Art of War"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ]
+   },
+   "opener": null,
+   "burst": [],
+   "resource": [
+    {
+     "id": "SCH.c3.resource.1",
+     "when": "Use Aetherflow on cooldown after spending existing stacks",
+     "cond": [
+      "level>=45",
+      "gauge:乙太超流<=0",
+      "cooldown.ready:166"
+     ],
+     "do": [
+      {
+       "actionId": 166,
+       "name": "乙太超流",
+       "en": "Aetherflow"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV",
+      "J_SCH_OV"
+     ],
+     "note": "Using Aetherflow with stacks left wastes them (fills to 3). Out of combat it cannot be used. Row 166 also restores 20% max MP."
+    },
+    {
+     "id": "SCH.c3.resource.2",
+     "when": "Spend leftover stacks on Energy Drain when Aetherflow is about to come off cooldown",
+     "cond": [
+      "gauge:乙太超流>=1",
+      "cooldown.ready:166"
+     ],
+     "do": [
+      {
+       "actionId": 167,
+       "name": "吸取能量",
+       "en": "Energy Drain"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV",
+      "J_SCH_OV"
+     ],
+     "note": "Healing spends have priority; Energy Drain is the overflow sink. Game8 overview: spend stacks before the next Aetherflow is ready."
+    }
+   ],
+   "upkeep": [
+    {
+     "id": "SCH.c3.upkeep.1",
+     "when": "Target lacks own 中度毒化 or it has <=2.5s left (instant GCD, reapply only on expiry)",
+     "cond": [
+      "status.target:中度毒化 absent"
+     ],
+     "do": [
+      {
+       "actionId": 17865,
+       "name": "中度毒化",
+       "en": "Bio II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV",
+      "B_SCH_BASIC"
+     ],
+     "note": "Balance: reapply every 30s, not early (boss); Biolysis page: instant GCD refreshed every 30s. DoT duration 30s (sheet). Do not apply a DoT to a mob that is about to die. "
+    },
+    {
+     "id": "SCH.c3.upkeep.2",
+     "when": "Refresh timing",
+     "cond": [
+      "status.target:中度毒化 remaining<=2.5s"
+     ],
+     "do": [
+      {
+       "actionId": 17865,
+       "name": "中度毒化",
+       "en": "Bio II"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1",
+      "B_SCH_BASIC"
+     ],
+     "arithmetic": "30s duration, instant cast: reapplying at <=2.5s remaining (one GCD) wastes at most one tick of the old DoT (tick 3s, general rule) and never lets it lapse.",
+     "note": ""
+    }
+   ],
+   "movement": [
+    {
+     "id": "SCH.c3.mv.1",
+     "when": "Moving: Bio II if due, else Energy Drain (oGCD) / Swiftcast",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 17870,
+       "name": "中毀滅",
+       "en": "Ruin II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "SCH.c3.def.1",
+     "when": "營救 to pull an ally out of danger",
+     "cond": [
+      "level>=48",
+      "ally.in_danger"
+     ],
+     "do": [
+      {
+       "actionId": 7571,
+       "name": "營救",
+       "en": "Rescue"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV"
+     ],
+     "note": "Balance 45-50 lists Rescue (Lv48) as pulling an ally. New form ally.in_danger (encounter script)."
+    }
+   ],
+   "roleDuties": {
+    "enmity": [],
+    "mitigation": [
+     {
+      "id": "SCH.c3.mit.1",
+      "when": "Adloquium on tank pre-pull; Sacred Soil not worth stacks at this level",
+      "cond": [
+       "combat.imminent"
+      ],
+      "do": [
+       {
+        "actionId": 185,
+        "name": "鼓舞激勵之策",
+        "en": "Adloquium"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": "Balance 45-50: Sacred Soil (Lv50) not used at this level."
+     },
+     {
+      "id": "SCH.c3.mit.2",
+      "when": "Succor for boss AoE before Whispering Dawn is insufficient",
+      "cond": [
+       "incoming.raidwide"
+      ],
+      "do": [
+       {
+        "actionId": 186,
+        "name": "士氣高揚之策",
+        "en": "Succor"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ],
+    "healing": [
+     {
+      "id": "SCH.c3.heal.1",
+      "when": "Priority (single target): Whispering Dawn > Lustrate > Adloquium",
+      "cond": [
+       "tank.hp.pct<=60"
+      ],
+      "do": [
+       {
+        "actionId": 16537,
+        "name": "仙光的低語",
+        "en": "Whispering Dawn"
+       },
+       {
+        "actionId": 189,
+        "name": "生命活性法",
+        "en": "Lustrate"
+       },
+       {
+        "actionId": 185,
+        "name": "鼓舞激勵之策",
+        "en": "Adloquium"
+       }
+      ],
+      "basis": "recall",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": "Ordering is Balance 45-50 ('Whispering Dawn > Lustrate > Adlo'); HP threshold is a tunable. Lustrate costs one stack."
+     },
+     {
+      "id": "SCH.c3.heal.2",
+      "when": "Indomitability (AoE, Lv52) before GCD AoE heals; fairy heals > AF heals > GCD heals",
+      "cond": [
+       "party.avg.hp.pct<=70",
+       "gauge:乙太超流>=1",
+       "level>=52"
+      ],
+      "do": [
+       {
+        "actionId": 3583,
+        "name": "不屈不撓之策",
+        "en": "Indomitability"
+       }
+      ],
+      "basis": "recall",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": "Balance 51-60: priority fairy heals > AF heals > GCD heals."
+     }
+    ],
+    "mp": [
+     {
+      "id": "SCH.c3.mp.1",
+      "when": "Aetherflow refills 20% max MP; Lucid below 80%",
+      "cond": [
+       "mp.pct<=80",
+       "cooldown.ready:7562"
+      ],
+      "do": [
+       {
+        "actionId": 7562,
+        "name": "醒夢",
+        "en": "Lucid Dreaming"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": "Sheet row 166 text: 恢復自身最大MP的20%. Balance: Lucid below 8000 MP."
+     }
+    ],
+    "raise": [
+     {
+      "id": "SCH.c3.raise.1",
+      "when": "Swiftcast + Resurrection",
+      "cond": [
+       "party.dead>=1",
+       "cooldown.ready:7561"
+      ],
+      "do": [
+       {
+        "actionId": 7561,
+        "name": "即刻詠唱",
+        "en": "Swiftcast"
+       },
+       {
+        "actionId": 173,
+        "name": "復生",
+        "en": "Resurrection"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ],
+    "cleanse": [
+     {
+      "id": "SCH.c3.cleanse.1",
+      "when": "Esuna when needed",
+      "cond": [
+       "ally.has_debuff:dispellable"
+      ],
+      "do": [
+       {
+        "actionId": 7568,
+        "name": "復原",
+        "en": "Esuna"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ],
+    "fairy": [
+     {
+      "id": "SCH.c3.fairy.1",
+      "when": "Keep Eos out; Fey Illumination with prepull casts",
+      "cond": [
+       "status.self:朝日小仙女 absent"
+      ],
+      "do": [
+       {
+        "actionId": 17215,
+        "name": "朝日召喚",
+        "en": "Summon Eos"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ],
+    "resource": []
+   }
+  },
+  {
+   "id": "SCH.c4",
+   "levelMin": 54,
+   "levelMax": 61,
+   "kitChange": "Lv54 trait 214: 毀滅 -> 氣炎法 (3584, Broil, 220), 中毀滅 160, 破陣法 165. 展開戰術 (3585, Lv56), 應急戰術 (3586, Lv58, 15s), 轉化 (3587, Lv60, 180s: fairy removed 30s, 3 Aetherflow stacks, +20% healing).",
+   "newActions": [
+    {
+     "id": 3584,
+     "name": "氣炎法",
+     "lv": 54
+    },
+    {
+     "id": 3585,
+     "name": "展開戰術",
+     "lv": 56
+    },
+    {
+     "id": 3586,
+     "name": "應急戰術",
+     "lv": 58
+    },
+    {
+     "id": 3587,
+     "name": "轉化",
+     "lv": 60
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "SCH.c4.st.1",
+     "when": "1 target: Broil",
+     "cond": [
+      "enemies.near.target(5)<2"
+     ],
+     "do": [
+      {
+       "actionId": 3584,
+       "name": "氣炎法",
+       "en": "Broil"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV"
+     ],
+     "note": "Balance 51-60: Ruin becomes Broil at Lv54; same priorities as 45-50."
+    }
+   ],
+   "aoe": {
+    "threshold": 2,
+    "thresholdArithmetic": "Art of War 165 per target vs Broil 220 (rows 16539 trait 214, 3584): 2 targets = 330 > 220. Balance 51-60: same as 45-50 (2: Bio II both then Art of War; 3+: Art of War only).",
+    "rules": [
+     {
+      "id": "SCH.c4.aoe.1",
+      "when": "2+ enemies: Art of War",
+      "cond": [
+       "enemies.near.target(5)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 16539,
+        "name": "破陣法",
+        "en": "Art of War"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ]
+   },
+   "opener": null,
+   "burst": [],
+   "resource": [
+    {
+     "id": "SCH.c4.resource.1",
+     "when": "Aetherflow on cooldown when stacks are spent; leftovers to Energy Drain",
+     "cond": [
+      "gauge:乙太超流<=0",
+      "cooldown.ready:166"
+     ],
+     "do": [
+      {
+       "actionId": 166,
+       "name": "乙太超流",
+       "en": "Aetherflow"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SCH.c4.resource.2",
+     "when": "Energy Drain overflow",
+     "cond": [
+      "gauge:乙太超流>=1",
+      "cooldown.ready:166"
+     ],
+     "do": [
+      {
+       "actionId": 167,
+       "name": "吸取能量",
+       "en": "Energy Drain"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "upkeep": [
+    {
+     "id": "SCH.c4.upkeep.1",
+     "when": "Target lacks own 中度毒化 or it has <=2.5s left (instant GCD, reapply only on expiry)",
+     "cond": [
+      "status.target:中度毒化 absent"
+     ],
+     "do": [
+      {
+       "actionId": 17865,
+       "name": "中度毒化",
+       "en": "Bio II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV",
+      "B_SCH_BASIC"
+     ],
+     "note": "Balance: reapply every 30s, not early (boss); Biolysis page: instant GCD refreshed every 30s. DoT duration 30s (sheet). Do not apply a DoT to a mob that is about to die. "
+    },
+    {
+     "id": "SCH.c4.upkeep.2",
+     "when": "Refresh timing",
+     "cond": [
+      "status.target:中度毒化 remaining<=2.5s"
+     ],
+     "do": [
+      {
+       "actionId": 17865,
+       "name": "中度毒化",
+       "en": "Bio II"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1",
+      "B_SCH_BASIC"
+     ],
+     "arithmetic": "30s duration, instant cast: reapplying at <=2.5s remaining (one GCD) wastes at most one tick of the old DoT (tick 3s, general rule) and never lets it lapse.",
+     "note": ""
+    }
+   ],
+   "movement": [
+    {
+     "id": "SCH.c4.mv.1",
+     "when": "Moving: Ruin II (instant, 160 at Lv54) when no DoT due",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 17870,
+       "name": "中毀滅",
+       "en": "Ruin II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "defensiveUtility": [],
+   "roleDuties": {
+    "enmity": [],
+    "mitigation": [
+     {
+      "id": "SCH.c4.mit.1",
+      "when": "Deployment Tactics: Adloquium yourself and tank prepull, copy the shield when the tank's breaks; bosses: Adloquium + Deployment on tank prepull/downtime; do not use instead of Succor mid-pull",
+      "cond": [
+       "combat.imminent",
+       "level>=56",
+       "cooldown.ready:3585"
+      ],
+      "do": [
+       {
+        "actionId": 185,
+        "name": "鼓舞激勵之策",
+        "en": "Adloquium"
+       },
+       {
+        "actionId": 3585,
+        "name": "展開戰術",
+        "en": "Deployment Tactics"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": "Balance 51-60."
+     },
+     {
+      "id": "SCH.c4.mit.2",
+      "when": "Dissipation: use fairy abilities first. Dungeons near the end of a pull to refresh Aetherflow; 8-man: emergency cooldown or for damage via Energy Drain",
+      "cond": [
+       "level>=60",
+       "cooldown.ready:3587",
+       "gauge:乙太超流<=0"
+      ],
+      "do": [
+       {
+        "actionId": 3587,
+        "name": "轉化",
+        "en": "Dissipation"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": "Row 3587: fairy gone 30s, 3 stacks, healing +20%; cannot be used with the fairy summoned for Summon Eos during the effect."
+     }
+    ],
+    "healing": [
+     {
+      "id": "SCH.c4.heal.1",
+      "when": "Emergency Tactics to convert Adloquium/Succor into raw healing",
+      "cond": [
+       "incoming.tankbuster",
+       "level>=58",
+       "party.lowest.hp.pct<=30"
+      ],
+      "do": [
+       {
+        "actionId": 3586,
+        "name": "應急戰術",
+        "en": "Emergency Tactics"
+       },
+       {
+        "actionId": 185,
+        "name": "鼓舞激勵之策",
+        "en": "Adloquium"
+       }
+      ],
+      "basis": "recall",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": "Balance: very niche; mainly to avoid a DRK Living Dead when out of Aetherflow. HP threshold tunable. [Tag lowered to recall: trigger ordering/purpose is from the cited sources but the numeric HP threshold is a tunable not found in any source.]"
+     },
+     {
+      "id": "SCH.c4.heal.2",
+      "when": "Fairy heals > Aetherflow heals > GCD heals (Whispering Dawn, Lustrate, Indomitability, Adloquium)",
+      "cond": [
+       "party.lowest.hp.pct<=60"
+      ],
+      "do": [
+       {
+        "actionId": 16537,
+        "name": "仙光的低語",
+        "en": "Whispering Dawn"
+       },
+       {
+        "actionId": 189,
+        "name": "生命活性法",
+        "en": "Lustrate"
+       },
+       {
+        "actionId": 3583,
+        "name": "不屈不撓之策",
+        "en": "Indomitability"
+       },
+       {
+        "actionId": 185,
+        "name": "鼓舞激勵之策",
+        "en": "Adloquium"
+       }
+      ],
+      "basis": "recall",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": "Ordering from Balance 51-60; thresholds are tunables."
+     }
+    ],
+    "mp": [
+     {
+      "id": "SCH.c4.mp.1",
+      "when": "Aetherflow MP refund; Lucid below 80%",
+      "cond": [
+       "mp.pct<=80",
+       "cooldown.ready:7562"
+      ],
+      "do": [
+       {
+        "actionId": 7562,
+        "name": "醒夢",
+        "en": "Lucid Dreaming"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ],
+    "raise": [
+     {
+      "id": "SCH.c4.raise.1",
+      "when": "Swiftcast + Resurrection",
+      "cond": [
+       "party.dead>=1",
+       "cooldown.ready:7561"
+      ],
+      "do": [
+       {
+        "actionId": 7561,
+        "name": "即刻詠唱",
+        "en": "Swiftcast"
+       },
+       {
+        "actionId": 173,
+        "name": "復生",
+        "en": "Resurrection"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ],
+    "cleanse": [
+     {
+      "id": "SCH.c4.cleanse.1",
+      "when": "Esuna when needed",
+      "cond": [
+       "ally.has_debuff:dispellable"
+      ],
+      "do": [
+       {
+        "actionId": 7568,
+        "name": "復原",
+        "en": "Esuna"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ],
+    "fairy": [
+     {
+      "id": "SCH.c4.fairy.1",
+      "when": "Keep Eos out (re-summon after Dissipation ends)",
+      "cond": [
+       "status.self:朝日小仙女 absent",
+       "status.self:轉化 absent"
+      ],
+      "do": [
+       {
+        "actionId": 17215,
+        "name": "朝日召喚",
+        "en": "Summon Eos"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ],
+    "resource": []
+   }
+  },
+  {
+   "id": "SCH.c5",
+   "levelMin": 62,
+   "levelMax": 69,
+   "kitChange": "深謀遠慮之策 (7434, Lv62, delayed 800 heal at <50% HP or on expiry, 1 stack), 魔炎法 (7435, Lv64, Broil II 240; Ruin II 180), 連環計 (7436, Lv66, 120s, +10% crit taken, 20s).",
+   "newActions": [
+    {
+     "id": 7434,
+     "name": "深謀遠慮之策",
+     "lv": 62
+    },
+    {
+     "id": 7435,
+     "name": "魔炎法",
+     "lv": 64
+    },
+    {
+     "id": 7436,
+     "name": "連環計",
+     "lv": 66
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "SCH.c5.st.1",
+     "when": "1 target: Broil II (Ruin II if moving)",
+     "cond": [
+      "enemies.near.target(5)<2"
+     ],
+     "do": [
+      {
+       "actionId": 7435,
+       "name": "魔炎法",
+       "en": "Broil II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV"
+     ],
+     "note": "Balance 61-70: Art of War is never used on a single target from Lv64 on."
+    }
+   ],
+   "aoe": {
+    "threshold": 2,
+    "thresholdArithmetic": "Art of War 165 per target vs Broil II 240 (rows 16539 trait 214, 7435): 2 targets = 330 > 240. Balance 61-70: 2 targets: Bio II both then Art of War; 3+: Art of War only (unless movement prevents 3+).",
+    "rules": [
+     {
+      "id": "SCH.c5.aoe.1",
+      "when": "2+ enemies",
+      "cond": [
+       "enemies.near.target(5)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 16539,
+        "name": "破陣法",
+        "en": "Art of War"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ]
+   },
+   "opener": null,
+   "burst": [
+    {
+     "id": "SCH.c5.burst.1",
+     "when": "Chain Stratagem on cooldown in raids; dungeons: use on a pack if the next boss is >2 minutes away, else save it",
+     "cond": [
+      "level>=66",
+      "cooldown.ready:7436",
+      "burst.window"
+     ],
+     "do": [
+      {
+       "actionId": 7436,
+       "name": "連環計",
+       "en": "Chain Stratagem"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV"
+     ],
+     "note": "Balance 61-70. 20s, +10% crit taken (row 7436)."
+    }
+   ],
+   "resource": [
+    {
+     "id": "SCH.c5.resource.1",
+     "when": "Energy Drain overflow / Aetherflow",
+     "cond": [
+      "gauge:乙太超流>=1",
+      "cooldown.ready:166"
+     ],
+     "do": [
+      {
+       "actionId": 167,
+       "name": "吸取能量",
+       "en": "Energy Drain"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SCH.c5.resource.2",
+     "when": "Aetherflow when stacks are 0",
+     "cond": [
+      "gauge:乙太超流<=0",
+      "cooldown.ready:166"
+     ],
+     "do": [
+      {
+       "actionId": 166,
+       "name": "乙太超流",
+       "en": "Aetherflow"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "upkeep": [
+    {
+     "id": "SCH.c5.upkeep.1",
+     "when": "Target lacks own 中度毒化 or it has <=2.5s left (instant GCD, reapply only on expiry)",
+     "cond": [
+      "status.target:中度毒化 absent"
+     ],
+     "do": [
+      {
+       "actionId": 17865,
+       "name": "中度毒化",
+       "en": "Bio II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV",
+      "B_SCH_BASIC"
+     ],
+     "note": "Balance: reapply every 30s, not early (boss); Biolysis page: instant GCD refreshed every 30s. DoT duration 30s (sheet). Do not apply a DoT to a mob that is about to die. "
+    },
+    {
+     "id": "SCH.c5.upkeep.2",
+     "when": "Refresh timing",
+     "cond": [
+      "status.target:中度毒化 remaining<=2.5s"
+     ],
+     "do": [
+      {
+       "actionId": 17865,
+       "name": "中度毒化",
+       "en": "Bio II"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1",
+      "B_SCH_BASIC"
+     ],
+     "arithmetic": "30s duration, instant cast: reapplying at <=2.5s remaining (one GCD) wastes at most one tick of the old DoT (tick 3s, general rule) and never lets it lapse.",
+     "note": ""
+    }
+   ],
+   "movement": [
+    {
+     "id": "SCH.c5.mv.1",
+     "when": "Moving: Ruin II, Energy Drain, Swiftcast",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 17870,
+       "name": "中毀滅",
+       "en": "Ruin II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "defensiveUtility": [],
+   "roleDuties": {
+    "enmity": [],
+    "mitigation": [
+     {
+      "id": "SCH.c5.mit.1",
+      "when": "Excogitation on the tank at pull start or in place of Lustrate",
+      "cond": [
+       "level>=62",
+       "gauge:乙太超流>=1",
+       "combat.imminent"
+      ],
+      "do": [
+       {
+        "actionId": 7434,
+        "name": "深謀遠慮之策",
+        "en": "Excogitation"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": "Balance 61-70: delayed Aetherflow heal triggers at 50% HP or when the buff expires."
+     },
+     {
+      "id": "SCH.c5.mit.2",
+      "when": "Adloquium pre-pull (+Deployment as c4)",
+      "cond": [
+       "combat.imminent"
+      ],
+      "do": [
+       {
+        "actionId": 185,
+        "name": "鼓舞激勵之策",
+        "en": "Adloquium"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     },
+     {
+      "id": "SCH.c5.mit.3",
+      "when": "Sacred Soil only if Aetherflow overflows (regen arrives Lv78)",
+      "cond": [
+       "incoming.raidwide",
+       "gauge:乙太超流>=1"
+      ],
+      "do": [
+       {
+        "actionId": 188,
+        "name": "野戰治療陣",
+        "en": "Sacred Soil"
+       }
+      ],
+      "basis": "recall",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": "Balance 45-50 says not used at Lv50; 71-80 says top AF heal from Lv78; between them it is a judgement call."
+     }
+    ],
+    "healing": [
+     {
+      "id": "SCH.c5.heal.1",
+      "when": "Fairy heals > Aetherflow heals > GCD heals",
+      "cond": [
+       "party.lowest.hp.pct<=60"
+      ],
+      "do": [
+       {
+        "actionId": 16537,
+        "name": "仙光的低語",
+        "en": "Whispering Dawn"
+       },
+       {
+        "actionId": 7434,
+        "name": "深謀遠慮之策",
+        "en": "Excogitation"
+       },
+       {
+        "actionId": 189,
+        "name": "生命活性法",
+        "en": "Lustrate"
+       },
+       {
+        "actionId": 3583,
+        "name": "不屈不撓之策",
+        "en": "Indomitability"
+       },
+       {
+        "actionId": 185,
+        "name": "鼓舞激勵之策",
+        "en": "Adloquium"
+       }
+      ],
+      "basis": "recall",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": "Priority per Balance 61-70/51-60; thresholds tunable."
+     }
+    ],
+    "mp": [
+     {
+      "id": "SCH.c5.mp.1",
+      "when": "Lucid below 80%",
+      "cond": [
+       "mp.pct<=80",
+       "cooldown.ready:7562"
+      ],
+      "do": [
+       {
+        "actionId": 7562,
+        "name": "醒夢",
+        "en": "Lucid Dreaming"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ],
+    "raise": [
+     {
+      "id": "SCH.c5.raise.1",
+      "when": "Swiftcast + Resurrection",
+      "cond": [
+       "party.dead>=1",
+       "cooldown.ready:7561"
+      ],
+      "do": [
+       {
+        "actionId": 7561,
+        "name": "即刻詠唱",
+        "en": "Swiftcast"
+       },
+       {
+        "actionId": 173,
+        "name": "復生",
+        "en": "Resurrection"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ],
+    "cleanse": [
+     {
+      "id": "SCH.c5.cleanse.1",
+      "when": "Esuna when needed",
+      "cond": [
+       "ally.has_debuff:dispellable"
+      ],
+      "do": [
+       {
+        "actionId": 7568,
+        "name": "復原",
+        "en": "Esuna"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ],
+    "fairy": [
+     {
+      "id": "SCH.c5.fairy.1",
+      "when": "Keep Eos out",
+      "cond": [
+       "status.self:朝日小仙女 absent"
+      ],
+      "do": [
+       {
+        "actionId": 17215,
+        "name": "朝日召喚",
+        "en": "Summon Eos"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ],
+    "resource": []
+   }
+  },
+  {
+   "id": "SCH.c6",
+   "levelMin": 70,
+   "levelMax": 73,
+   "kitChange": "乙太契約 (7437, Lv70): spends 10 fairy gauge per 3s tick for 300 HoT on a target within 30 of the fairy; gauge gains 10 per Aetherflow-spending action while the fairy/Seraph is out. Lv72: 毒化 -> 蠱毒法 (16540, Biolysis), 氣炎法 -> 死炎法 (16541, Broil III 255), Ruin II 200.",
+   "newActions": [
+    {
+     "id": 7437,
+     "name": "乙太契約",
+     "lv": 70
+    },
+    {
+     "id": 16540,
+     "name": "蠱毒法",
+     "lv": 72
+    },
+    {
+     "id": 16541,
+     "name": "死炎法",
+     "lv": 72
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "SCH.c6.st.1",
+     "when": "1 target: Broil III (Ruin II if moving)",
+     "cond": [
+      "enemies.near.target(5)<2"
+     ],
+     "do": [
+      {
+       "actionId": 16541,
+       "name": "死炎法",
+       "en": "Broil III"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": {
+    "threshold": 2,
+    "thresholdArithmetic": "Art of War 165 per target vs Broil III 255 (rows 16539 trait 214, 16541): 2 targets = 330 > 255. Balance 71-80: 2-4 targets: Biolysis on all then Art of War; 5+: Art of War only. Count includes DoT-first rule.",
+    "rules": [
+     {
+      "id": "SCH.c6.aoe.1",
+      "when": "2+ enemies: DoT all, then Art of War",
+      "cond": [
+       "enemies.near.target(5)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 16539,
+        "name": "破陣法",
+        "en": "Art of War"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ]
+   },
+   "opener": null,
+   "burst": [
+    {
+     "id": "SCH.c6.burst.1",
+     "when": "Chain Stratagem as c5",
+     "cond": [
+      "cooldown.ready:7436",
+      "burst.window"
+     ],
+     "do": [
+      {
+       "actionId": 7436,
+       "name": "連環計",
+       "en": "Chain Stratagem"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [
+    {
+     "id": "SCH.c6.resource.1",
+     "when": "Aetherflow / Energy Drain overflow",
+     "cond": [
+      "gauge:乙太超流>=1",
+      "cooldown.ready:166"
+     ],
+     "do": [
+      {
+       "actionId": 167,
+       "name": "吸取能量",
+       "en": "Energy Drain"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "upkeep": [
+    {
+     "id": "SCH.c6.upkeep.1",
+     "when": "Target lacks own 蠱毒法 or it has <=2.5s left (instant GCD, reapply only on expiry)",
+     "cond": [
+      "status.target:蠱毒法 absent"
+     ],
+     "do": [
+      {
+       "actionId": 16540,
+       "name": "蠱毒法",
+       "en": "Biolysis"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV",
+      "B_SCH_BASIC"
+     ],
+     "note": "Balance: reapply every 30s, not early (boss); Biolysis page: instant GCD refreshed every 30s. DoT duration 30s (sheet). Do not apply a DoT to a mob that is about to die. Potency per tick blank at this level (trait 656 sets 80 at Lv94; global shows 85)."
+    },
+    {
+     "id": "SCH.c6.upkeep.2",
+     "when": "Refresh timing",
+     "cond": [
+      "status.target:蠱毒法 remaining<=2.5s"
+     ],
+     "do": [
+      {
+       "actionId": 16540,
+       "name": "蠱毒法",
+       "en": "Biolysis"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1",
+      "B_SCH_BASIC"
+     ],
+     "arithmetic": "30s duration, instant cast: reapplying at <=2.5s remaining (one GCD) wastes at most one tick of the old DoT (tick 3s, general rule) and never lets it lapse.",
+     "note": ""
+    }
+   ],
+   "movement": [
+    {
+     "id": "SCH.c6.mv.1",
+     "when": "Moving: Ruin II, Energy Drain",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 17870,
+       "name": "中毀滅",
+       "en": "Ruin II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "defensiveUtility": [],
+   "roleDuties": {
+    "enmity": [],
+    "mitigation": [
+     {
+      "id": "SCH.c6.mit.1",
+      "when": "Excogitation pre-pull; Adloquium pre-pull",
+      "cond": [
+       "combat.imminent"
+      ],
+      "do": [
+       {
+        "actionId": 7434,
+        "name": "深謀遠慮之策",
+        "en": "Excogitation"
+       },
+       {
+        "actionId": 185,
+        "name": "鼓舞激勵之策",
+        "en": "Adloquium"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ],
+    "healing": [
+     {
+      "id": "SCH.c6.heal.1",
+      "when": "Priority list: non-AF oGCDs > AF oGCDs > GCDs. Single target non-AF: Aetherpact; AF: Excogitation, Lustrate; GCD: Adloquium > Physick",
+      "cond": [
+       "party.lowest.hp.pct<=60"
+      ],
+      "do": [
+       {
+        "actionId": 7437,
+        "name": "乙太契約",
+        "en": "Aetherpact"
+       },
+       {
+        "actionId": 7434,
+        "name": "深謀遠慮之策",
+        "en": "Excogitation"
+       },
+       {
+        "actionId": 189,
+        "name": "生命活性法",
+        "en": "Lustrate"
+       },
+       {
+        "actionId": 185,
+        "name": "鼓舞激勵之策",
+        "en": "Adloquium"
+       },
+       {
+        "actionId": 190,
+        "name": "醫術",
+        "en": "Physick"
+       }
+      ],
+      "basis": "recall",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": "Ordering from Balance 71-80 (Recitation arrives Lv74); thresholds tunable. AoE: Whispering Dawn, Fey Illumination, Indomitability, Succor."
+     }
+    ],
+    "mp": [
+     {
+      "id": "SCH.c6.mp.1",
+      "when": "Lucid below 80%",
+      "cond": [
+       "mp.pct<=80",
+       "cooldown.ready:7562"
+      ],
+      "do": [
+       {
+        "actionId": 7562,
+        "name": "醒夢",
+        "en": "Lucid Dreaming"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ],
+    "raise": [
+     {
+      "id": "SCH.c6.raise.1",
+      "when": "Swiftcast + Resurrection",
+      "cond": [
+       "party.dead>=1",
+       "cooldown.ready:7561"
+      ],
+      "do": [
+       {
+        "actionId": 7561,
+        "name": "即刻詠唱",
+        "en": "Swiftcast"
+       },
+       {
+        "actionId": 173,
+        "name": "復生",
+        "en": "Resurrection"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ],
+    "cleanse": [
+     {
+      "id": "SCH.c6.cleanse.1",
+      "when": "Esuna",
+      "cond": [
+       "ally.has_debuff:dispellable"
+      ],
+      "do": [
+       {
+        "actionId": 7568,
+        "name": "復原",
+        "en": "Esuna"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ],
+    "fairy": [
+     {
+      "id": "SCH.c6.fairy.1",
+      "when": "Aetherpact on the tank when gauge >=10; cancels when reused or another fairy command is used; no gauge gain without the fairy or during Dissipation",
+      "cond": [
+       "level>=70",
+       "gauge:妖精量譜>=10",
+       "tank.has_enmity"
+      ],
+      "do": [
+       {
+        "actionId": 7437,
+        "name": "乙太契約",
+        "en": "Aetherpact"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV",
+       "G_SCH"
+      ],
+      "note": "Balance 61-70: focused tank heal stronger than Embrace. Row 7437: 300 HoT, 10 gauge per tick. Gauge name is a vocabulary placeholder."
+     }
+    ],
+    "resource": []
+   }
+  },
+  {
+   "id": "SCH.c7",
+   "levelMin": 74,
+   "levelMax": 79,
+   "kitChange": "秘策 (16542, Lv74, 90s: next Adloquium/Succor/Indomitability/Excogitation free and guaranteed crit, 15s), 異想的祥光 (16543, Lv76, Fey Blessing 320 AoE), Lv78 trait 313: 野戰治療陣 gains a regen (top Aetherflow heal).",
+   "newActions": [
+    {
+     "id": 16542,
+     "name": "秘策",
+     "lv": 74
+    },
+    {
+     "id": 16543,
+     "name": "異想的祥光",
+     "lv": 76
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "SCH.c7.st.1",
+     "when": "1 target: Broil III (Ruin II if moving)",
+     "cond": [
+      "enemies.near.target(5)<2"
+     ],
+     "do": [
+      {
+       "actionId": 16541,
+       "name": "死炎法",
+       "en": "Broil III"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": {
+    "threshold": 2,
+    "thresholdArithmetic": "As c6: 2-4 targets Biolysis on all then Art of War; 5+ Art of War only (Balance 71-80).",
+    "rules": [
+     {
+      "id": "SCH.c7.aoe.1",
+      "when": "2+ enemies",
+      "cond": [
+       "enemies.near.target(5)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 16539,
+        "name": "破陣法",
+        "en": "Art of War"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ]
+   },
+   "opener": null,
+   "burst": [
+    {
+     "id": "SCH.c7.burst.1",
+     "when": "Chain Stratagem",
+     "cond": [
+      "cooldown.ready:7436",
+      "burst.window"
+     ],
+     "do": [
+      {
+       "actionId": 7436,
+       "name": "連環計",
+       "en": "Chain Stratagem"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [
+    {
+     "id": "SCH.c7.resource.1",
+     "when": "Energy Drain overflow before Aetherflow is ready",
+     "cond": [
+      "gauge:乙太超流>=1",
+      "cooldown.ready:166"
+     ],
+     "do": [
+      {
+       "actionId": 167,
+       "name": "吸取能量",
+       "en": "Energy Drain"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "upkeep": [
+    {
+     "id": "SCH.c7.upkeep.1",
+     "when": "Target lacks own 蠱毒法 or it has <=2.5s left (instant GCD, reapply only on expiry)",
+     "cond": [
+      "status.target:蠱毒法 absent"
+     ],
+     "do": [
+      {
+       "actionId": 16540,
+       "name": "蠱毒法",
+       "en": "Biolysis"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV",
+      "B_SCH_BASIC"
+     ],
+     "note": "Balance: reapply every 30s, not early (boss); Biolysis page: instant GCD refreshed every 30s. DoT duration 30s (sheet). Do not apply a DoT to a mob that is about to die. "
+    },
+    {
+     "id": "SCH.c7.upkeep.2",
+     "when": "Refresh timing",
+     "cond": [
+      "status.target:蠱毒法 remaining<=2.5s"
+     ],
+     "do": [
+      {
+       "actionId": 16540,
+       "name": "蠱毒法",
+       "en": "Biolysis"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1",
+      "B_SCH_BASIC"
+     ],
+     "arithmetic": "30s duration, instant cast: reapplying at <=2.5s remaining (one GCD) wastes at most one tick of the old DoT (tick 3s, general rule) and never lets it lapse.",
+     "note": ""
+    }
+   ],
+   "movement": [
+    {
+     "id": "SCH.c7.mv.1",
+     "when": "Moving: Ruin II, Biolysis if due",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 17870,
+       "name": "中毀滅",
+       "en": "Ruin II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "defensiveUtility": [],
+   "roleDuties": {
+    "enmity": [],
+    "mitigation": [
+     {
+      "id": "SCH.c7.mit.1",
+      "when": "Recitation + Excogitation on the tank at pull start (dungeons)",
+      "cond": [
+       "combat.imminent",
+       "cooldown.ready:16542"
+      ],
+      "do": [
+       {
+        "actionId": 16542,
+        "name": "秘策",
+        "en": "Recitation"
+       },
+       {
+        "actionId": 7434,
+        "name": "深謀遠慮之策",
+        "en": "Excogitation"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": "Balance: in dungeons use Recitation pre-pull on Excogitation. Fey Blessing is also free extra tank healing in dungeons."
+     },
+     {
+      "id": "SCH.c7.mit.2",
+      "when": "Sacred Soil (regen, Lv78+) as the top Aetherflow heal even on single target",
+      "cond": [
+       "level>=78",
+       "gauge:乙太超流>=1",
+       "incoming.raidwide"
+      ],
+      "do": [
+       {
+        "actionId": 188,
+        "name": "野戰治療陣",
+        "en": "Sacred Soil"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": "Row 188 trait 313 adds the regen; Balance: 10% mitigation + HoT bubble."
+     }
+    ],
+    "healing": [
+     {
+      "id": "SCH.c7.heal.1",
+      "when": "Priority: Non-AF oGCDs > AF oGCDs > GCDs. Single target non-AF: Recitation + Excogitation, Aetherpact; AoE non-AF: Recitation + Indomitability, Fey Blessing, Whispering Dawn, Fey Illumination; AF single: Sacred Soil > Excogitation > Lustrate; AF AoE: Sacred Soil > Indomitability; GCD single: Adloquium > Physick; GCD AoE: Succor",
+      "cond": [
+       "party.lowest.hp.pct<=60"
+      ],
+      "do": [
+       {
+        "actionId": 16542,
+        "name": "秘策",
+        "en": "Recitation"
+       },
+       {
+        "actionId": 7434,
+        "name": "深謀遠慮之策",
+        "en": "Excogitation"
+       },
+       {
+        "actionId": 7437,
+        "name": "乙太契約",
+        "en": "Aetherpact"
+       },
+       {
+        "actionId": 16543,
+        "name": "異想的祥光",
+        "en": "Fey Blessing"
+       },
+       {
+        "actionId": 16537,
+        "name": "仙光的低語",
+        "en": "Whispering Dawn"
+       },
+       {
+        "actionId": 188,
+        "name": "野戰治療陣",
+        "en": "Sacred Soil"
+       },
+       {
+        "actionId": 189,
+        "name": "生命活性法",
+        "en": "Lustrate"
+       },
+       {
+        "actionId": 185,
+        "name": "鼓舞激勵之策",
+        "en": "Adloquium"
+       }
+      ],
+      "basis": "recall",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": "Balance 71-80 gives this exact ordering. HP thresholds that trigger each branch are not in the source (tunable). [Tag lowered to recall: trigger ordering/purpose is from the cited sources but the numeric HP threshold is a tunable not found in any source.]"
+     }
+    ],
+    "mp": [
+     {
+      "id": "SCH.c7.mp.1",
+      "when": "Lucid below 80%",
+      "cond": [
+       "mp.pct<=80",
+       "cooldown.ready:7562"
+      ],
+      "do": [
+       {
+        "actionId": 7562,
+        "name": "醒夢",
+        "en": "Lucid Dreaming"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ],
+    "raise": [
+     {
+      "id": "SCH.c7.raise.1",
+      "when": "Swiftcast + Resurrection",
+      "cond": [
+       "party.dead>=1",
+       "cooldown.ready:7561"
+      ],
+      "do": [
+       {
+        "actionId": 7561,
+        "name": "即刻詠唱",
+        "en": "Swiftcast"
+       },
+       {
+        "actionId": 173,
+        "name": "復生",
+        "en": "Resurrection"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ],
+    "cleanse": [
+     {
+      "id": "SCH.c7.cleanse.1",
+      "when": "Esuna",
+      "cond": [
+       "ally.has_debuff:dispellable"
+      ],
+      "do": [
+       {
+        "actionId": 7568,
+        "name": "復原",
+        "en": "Esuna"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ],
+    "fairy": [
+     {
+      "id": "SCH.c7.fairy.1",
+      "when": "Aetherpact on tank",
+      "cond": [
+       "gauge:妖精量譜>=10"
+      ],
+      "do": [
+       {
+        "actionId": 7437,
+        "name": "乙太契約",
+        "en": "Aetherpact"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ],
+    "resource": []
+   }
+  },
+  {
+   "id": "SCH.c8",
+   "levelMin": 80,
+   "levelMax": 84,
+   "kitChange": "熾天召喚 (16545, Lv80, 120s, Eos replaced by Seraph for 22s, Seraph commands) and 慰藉 (16546, Lv80, 2 charges, 250 heal + shield 100%). Lv82: 氣炎系 -> 極炎法 (25865, Broil IV), 破陣法 -> 裂陣法 (25866, 180).",
+   "newActions": [
+    {
+     "id": 16545,
+     "name": "熾天召喚",
+     "lv": 80
+    },
+    {
+     "id": 16546,
+     "name": "慰藉",
+     "lv": 80
+    },
+    {
+     "id": 25865,
+     "name": "極炎法",
+     "lv": 82
+    },
+    {
+     "id": 25866,
+     "name": "裂陣法",
+     "lv": 82
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "SCH.c8.st.1",
+     "when": "1 target: Broil IV (Ruin II if moving)",
+     "cond": [
+      "enemies.near.target(5)<2",
+      "level>=82"
+     ],
+     "do": [
+      {
+       "actionId": 25865,
+       "name": "極炎法",
+       "en": "Broil IV"
+      },
+      {
+       "actionId": 16541,
+       "name": "死炎法",
+       "en": "Broil III"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV",
+      "B_SCH_BASIC"
+     ],
+     "note": "Basic guide: Ruin II is about 25% less than Broil IV, movement fallback only."
+    }
+   ],
+   "aoe": {
+    "threshold": 2,
+    "thresholdArithmetic": "Art of War II 180 per target (row 25866) vs Broil IV (blank at 82-93; 320 at Lv94): 2 targets = 360 > 320. Balance 81-90: 2-3 targets: Biolysis on all then Art of War II; 4+: Art of War II only.",
+    "rules": [
+     {
+      "id": "SCH.c8.aoe.1",
+      "when": "2+ enemies",
+      "cond": [
+       "enemies.near.target(5)>=2",
+       "level>=82"
+      ],
+      "do": [
+       {
+        "actionId": 25866,
+        "name": "裂陣法",
+        "en": "Art of War II"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ]
+   },
+   "opener": null,
+   "burst": [
+    {
+     "id": "SCH.c8.burst.1",
+     "when": "Chain Stratagem",
+     "cond": [
+      "cooldown.ready:7436",
+      "burst.window"
+     ],
+     "do": [
+      {
+       "actionId": 7436,
+       "name": "連環計",
+       "en": "Chain Stratagem"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [
+    {
+     "id": "SCH.c8.resource.1",
+     "when": "Energy Drain overflow",
+     "cond": [
+      "gauge:乙太超流>=1",
+      "cooldown.ready:166"
+     ],
+     "do": [
+      {
+       "actionId": 167,
+       "name": "吸取能量",
+       "en": "Energy Drain"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "upkeep": [
+    {
+     "id": "SCH.c8.upkeep.1",
+     "when": "Target lacks own 蠱毒法 or it has <=2.5s left (instant GCD, reapply only on expiry)",
+     "cond": [
+      "status.target:蠱毒法 absent"
+     ],
+     "do": [
+      {
+       "actionId": 16540,
+       "name": "蠱毒法",
+       "en": "Biolysis"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV",
+      "B_SCH_BASIC"
+     ],
+     "note": "Balance: reapply every 30s, not early (boss); Biolysis page: instant GCD refreshed every 30s. DoT duration 30s (sheet). Do not apply a DoT to a mob that is about to die. "
+    },
+    {
+     "id": "SCH.c8.upkeep.2",
+     "when": "Refresh timing",
+     "cond": [
+      "status.target:蠱毒法 remaining<=2.5s"
+     ],
+     "do": [
+      {
+       "actionId": 16540,
+       "name": "蠱毒法",
+       "en": "Biolysis"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1",
+      "B_SCH_BASIC"
+     ],
+     "arithmetic": "30s duration, instant cast: reapplying at <=2.5s remaining (one GCD) wastes at most one tick of the old DoT (tick 3s, general rule) and never lets it lapse.",
+     "note": ""
+    }
+   ],
+   "movement": [
+    {
+     "id": "SCH.c8.mv.1",
+     "when": "Moving: Ruin II, instant DoT if due",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 17870,
+       "name": "中毀滅",
+       "en": "Ruin II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_BASIC"
+     ],
+     "note": ""
+    }
+   ],
+   "defensiveUtility": [],
+   "roleDuties": {
+    "enmity": [],
+    "mitigation": [
+     {
+      "id": "SCH.c8.mit.1",
+      "when": "Sacred Soil, Excogitation + Recitation, Succor before raidwides",
+      "cond": [
+       "incoming.raidwide"
+      ],
+      "do": [
+       {
+        "actionId": 188,
+        "name": "野戰治療陣",
+        "en": "Sacred Soil"
+       },
+       {
+        "actionId": 16542,
+        "name": "秘策",
+        "en": "Recitation"
+       },
+       {
+        "actionId": 186,
+        "name": "士氣高揚之策",
+        "en": "Succor"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ],
+    "healing": [
+     {
+      "id": "SCH.c8.heal.1",
+      "when": "Priority as c7 (Non-AF > AF > GCD)",
+      "cond": [
+       "party.lowest.hp.pct<=60"
+      ],
+      "do": [
+       {
+        "actionId": 16542,
+        "name": "秘策",
+        "en": "Recitation"
+       },
+       {
+        "actionId": 7434,
+        "name": "深謀遠慮之策",
+        "en": "Excogitation"
+       },
+       {
+        "actionId": 7437,
+        "name": "乙太契約",
+        "en": "Aetherpact"
+       },
+       {
+        "actionId": 16543,
+        "name": "異想的祥光",
+        "en": "Fey Blessing"
+       },
+       {
+        "actionId": 16537,
+        "name": "仙光的低語",
+        "en": "Whispering Dawn"
+       },
+       {
+        "actionId": 188,
+        "name": "野戰治療陣",
+        "en": "Sacred Soil"
+       },
+       {
+        "actionId": 189,
+        "name": "生命活性法",
+        "en": "Lustrate"
+       },
+       {
+        "actionId": 185,
+        "name": "鼓舞激勵之策",
+        "en": "Adloquium"
+       }
+      ],
+      "basis": "recall",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": "Thresholds tunable. [Tag lowered to recall: trigger ordering/purpose is from the cited sources but the numeric HP threshold is a tunable not found in any source.]"
+     }
+    ],
+    "mp": [
+     {
+      "id": "SCH.c8.mp.1",
+      "when": "Lucid below 80%",
+      "cond": [
+       "mp.pct<=80",
+       "cooldown.ready:7562"
+      ],
+      "do": [
+       {
+        "actionId": 7562,
+        "name": "醒夢",
+        "en": "Lucid Dreaming"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ],
+    "raise": [
+     {
+      "id": "SCH.c8.raise.1",
+      "when": "Swiftcast + Resurrection",
+      "cond": [
+       "party.dead>=1",
+       "cooldown.ready:7561"
+      ],
+      "do": [
+       {
+        "actionId": 7561,
+        "name": "即刻詠唱",
+        "en": "Swiftcast"
+       },
+       {
+        "actionId": 173,
+        "name": "復生",
+        "en": "Resurrection"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ],
+    "cleanse": [
+     {
+      "id": "SCH.c8.cleanse.1",
+      "when": "Esuna",
+      "cond": [
+       "ally.has_debuff:dispellable"
+      ],
+      "do": [
+       {
+        "actionId": 7568,
+        "name": "復原",
+        "en": "Esuna"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ],
+    "fairy": [
+     {
+      "id": "SCH.c8.fairy.1",
+      "when": "Summon Seraph for 22s; use Consolation (2 charges) even for single-target damage while Seraph is up; Aetherpact, Fey Blessing and Dissipation are unavailable during it",
+      "cond": [
+       "level>=80",
+       "cooldown.ready:16545",
+       "party.avg.hp.pct<=80"
+      ],
+      "do": [
+       {
+        "actionId": 16545,
+        "name": "熾天召喚",
+        "en": "Summon Seraph"
+       },
+       {
+        "actionId": 16546,
+        "name": "慰藉",
+        "en": "Consolation"
+       }
+      ],
+      "basis": "recall",
+      "sources": [
+       "B_SCH_LV",
+       "B_SCH_BASIC",
+       "G_SCH"
+      ],
+      "note": "Balance 71-80: in dungeons alternate Seraph with Aetherpact on successive pulls. Seraph also changes Whispering Dawn and Fey Illumination to Seraph versions. [Tag lowered to recall: trigger ordering/purpose is from the cited sources but the numeric HP threshold is a tunable not found in any source.]"
+     }
+    ],
+    "resource": []
+   }
+  },
+  {
+   "id": "SCH.c9",
+   "levelMin": 85,
+   "levelMax": 91,
+   "kitChange": "Lv85 trait 493: 醫術 450, 仙光的擁抱 180, 鼓舞激勵之策 shield 180% of healing, 士氣高揚之策 160%, 熾天的幕簾 180. 生命回生法 (25867, Lv86, Protraction), 展開戰術 recast 90s (Lv88), 疾風怒濤之計 (25868, Lv90, Expedient).",
+   "newActions": [
+    {
+     "id": 25867,
+     "name": "生命回生法",
+     "lv": 86
+    },
+    {
+     "id": 25868,
+     "name": "疾風怒濤之計",
+     "lv": 90
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "SCH.c9.st.1",
+     "when": "1 target: Broil IV (Ruin II if moving)",
+     "cond": [
+      "enemies.near.target(5)<2"
+     ],
+     "do": [
+      {
+       "actionId": 25865,
+       "name": "極炎法",
+       "en": "Broil IV"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV",
+      "B_SCH_BASIC"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": {
+    "threshold": 2,
+    "thresholdArithmetic": "Art of War II 180 vs Broil IV: 2 targets 360 > Broil IV. Balance 81-90: 2-3 targets: Biolysis on all then Art of War II; 4+: Art of War II only.",
+    "rules": [
+     {
+      "id": "SCH.c9.aoe.1",
+      "when": "2+ enemies",
+      "cond": [
+       "enemies.near.target(5)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 25866,
+        "name": "裂陣法",
+        "en": "Art of War II"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ]
+   },
+   "opener": null,
+   "burst": [
+    {
+     "id": "SCH.c9.burst.1",
+     "when": "Chain Stratagem",
+     "cond": [
+      "cooldown.ready:7436",
+      "burst.window"
+     ],
+     "do": [
+      {
+       "actionId": 7436,
+       "name": "連環計",
+       "en": "Chain Stratagem"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [
+    {
+     "id": "SCH.c9.resource.1",
+     "when": "Energy Drain overflow",
+     "cond": [
+      "gauge:乙太超流>=1",
+      "cooldown.ready:166"
+     ],
+     "do": [
+      {
+       "actionId": 167,
+       "name": "吸取能量",
+       "en": "Energy Drain"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "upkeep": [
+    {
+     "id": "SCH.c9.upkeep.1",
+     "when": "Target lacks own 蠱毒法 or it has <=2.5s left (instant GCD, reapply only on expiry)",
+     "cond": [
+      "status.target:蠱毒法 absent"
+     ],
+     "do": [
+      {
+       "actionId": 16540,
+       "name": "蠱毒法",
+       "en": "Biolysis"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV",
+      "B_SCH_BASIC"
+     ],
+     "note": "Balance: reapply every 30s, not early (boss); Biolysis page: instant GCD refreshed every 30s. DoT duration 30s (sheet). Do not apply a DoT to a mob that is about to die. "
+    },
+    {
+     "id": "SCH.c9.upkeep.2",
+     "when": "Refresh timing",
+     "cond": [
+      "status.target:蠱毒法 remaining<=2.5s"
+     ],
+     "do": [
+      {
+       "actionId": 16540,
+       "name": "蠱毒法",
+       "en": "Biolysis"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1",
+      "B_SCH_BASIC"
+     ],
+     "arithmetic": "30s duration, instant cast: reapplying at <=2.5s remaining (one GCD) wastes at most one tick of the old DoT (tick 3s, general rule) and never lets it lapse.",
+     "note": ""
+    }
+   ],
+   "movement": [
+    {
+     "id": "SCH.c9.mv.1",
+     "when": "Moving: Ruin II / instant DoT",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 17870,
+       "name": "中毀滅",
+       "en": "Ruin II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_BASIC"
+     ],
+     "note": ""
+    }
+   ],
+   "defensiveUtility": [],
+   "roleDuties": {
+    "enmity": [],
+    "mitigation": [
+     {
+      "id": "SCH.c9.mit.1",
+      "when": "Protraction prepull on Adloquium/Excogitation, or mid-pull; start Aetherpact while it is active",
+      "cond": [
+       "level>=86",
+       "cooldown.ready:25867",
+       "incoming.tankbuster"
+      ],
+      "do": [
+       {
+        "actionId": 25867,
+        "name": "生命回生法",
+        "en": "Protraction"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": "Row 25867: +10% max HP, heals 10%, +10% healing received for 10s."
+     },
+     {
+      "id": "SCH.c9.mit.2",
+      "when": "Expedient: AoE 10% mitigation + move speed; dungeons: once the tank starts pulling, alternate with Sprint",
+      "cond": [
+       "level>=90",
+       "cooldown.ready:25868",
+       "incoming.raidwide"
+      ],
+      "do": [
+       {
+        "actionId": 25868,
+        "name": "疾風怒濤之計",
+        "en": "Expedient"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": "Row 25868: 10% damage reduction 20s, speed 10s."
+     },
+     {
+      "id": "SCH.c9.mit.3",
+      "when": "Deployment Tactics (90s recast from Lv88)",
+      "cond": [
+       "cooldown.ready:3585"
+      ],
+      "do": [
+       {
+        "actionId": 3585,
+        "name": "展開戰術",
+        "en": "Deployment Tactics"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ],
+    "healing": [
+     {
+      "id": "SCH.c9.heal.1",
+      "when": "Priority Non-AF > AF > GCD (as c7)",
+      "cond": [
+       "party.lowest.hp.pct<=60"
+      ],
+      "do": [
+       {
+        "actionId": 16542,
+        "name": "秘策",
+        "en": "Recitation"
+       },
+       {
+        "actionId": 7434,
+        "name": "深謀遠慮之策",
+        "en": "Excogitation"
+       },
+       {
+        "actionId": 7437,
+        "name": "乙太契約",
+        "en": "Aetherpact"
+       },
+       {
+        "actionId": 16543,
+        "name": "異想的祥光",
+        "en": "Fey Blessing"
+       },
+       {
+        "actionId": 16537,
+        "name": "仙光的低語",
+        "en": "Whispering Dawn"
+       },
+       {
+        "actionId": 188,
+        "name": "野戰治療陣",
+        "en": "Sacred Soil"
+       },
+       {
+        "actionId": 189,
+        "name": "生命活性法",
+        "en": "Lustrate"
+       },
+       {
+        "actionId": 185,
+        "name": "鼓舞激勵之策",
+        "en": "Adloquium"
+       }
+      ],
+      "basis": "recall",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": "Balance 81-90: priorities unchanged. Thresholds tunable. [Tag lowered to recall: trigger ordering/purpose is from the cited sources but the numeric HP threshold is a tunable not found in any source.]"
+     }
+    ],
+    "mp": [
+     {
+      "id": "SCH.c9.mp.1",
+      "when": "Lucid below 80%",
+      "cond": [
+       "mp.pct<=80",
+       "cooldown.ready:7562"
+      ],
+      "do": [
+       {
+        "actionId": 7562,
+        "name": "醒夢",
+        "en": "Lucid Dreaming"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ],
+    "raise": [
+     {
+      "id": "SCH.c9.raise.1",
+      "when": "Swiftcast + Resurrection",
+      "cond": [
+       "party.dead>=1",
+       "cooldown.ready:7561"
+      ],
+      "do": [
+       {
+        "actionId": 7561,
+        "name": "即刻詠唱",
+        "en": "Swiftcast"
+       },
+       {
+        "actionId": 173,
+        "name": "復生",
+        "en": "Resurrection"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ],
+    "cleanse": [
+     {
+      "id": "SCH.c9.cleanse.1",
+      "when": "Esuna",
+      "cond": [
+       "ally.has_debuff:dispellable"
+      ],
+      "do": [
+       {
+        "actionId": 7568,
+        "name": "復原",
+        "en": "Esuna"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ],
+    "fairy": [
+     {
+      "id": "SCH.c9.fairy.1",
+      "when": "Seraph/Consolation as c8; Aetherpact when gauge >=10 and Seraph not up",
+      "cond": [
+       "cooldown.ready:16545"
+      ],
+      "do": [
+       {
+        "actionId": 16545,
+        "name": "熾天召喚",
+        "en": "Summon Seraph"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ],
+    "resource": []
+   }
+  },
+  {
+   "id": "SCH.c10",
+   "levelMin": 92,
+   "levelMax": 99,
+   "kitChange": "Lv92 trait 627: 連環計 grants 埋伏之毒預備 (30s) for 埋伏之毒 (37012, 140 AoE DoT 15s). Lv94 trait 656: 蠱毒法 DoT 80 per tick (TC), 極炎法 320. Lv96: 士氣高揚之策 -> 意氣軒昂之策 (37013). Lv98: 秘策 recast 60s.",
+   "newActions": [
+    {
+     "id": 37012,
+     "name": "埋伏之毒",
+     "lv": 92
+    },
+    {
+     "id": 37013,
+     "name": "意氣軒昂之策",
+     "lv": 96
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "SCH.c10.st.1",
+     "when": "1 target: Broil IV (320 at Lv94), Ruin II if moving",
+     "cond": [
+      "enemies.near.target(5)<2"
+     ],
+     "do": [
+      {
+       "actionId": 25865,
+       "name": "極炎法",
+       "en": "Broil IV"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV",
+      "B_SCH_BASIC"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": {
+    "threshold": 2,
+    "thresholdArithmetic": "Art of War II 180 x 2 = 360 > Broil IV 320 (rows 25866, trait 656). Balance 91-100: 2-4 targets: Biolysis on all, then Art of War II; 5+: Art of War II only (its own summary says 5+ but breakpoint list says 2-4: unresolved).",
+    "rules": [
+     {
+      "id": "SCH.c10.aoe.1",
+      "when": "2+ enemies",
+      "cond": [
+       "enemies.near.target(5)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 25866,
+        "name": "裂陣法",
+        "en": "Art of War II"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ]
+   },
+   "opener": null,
+   "burst": [
+    {
+     "id": "SCH.c10.burst.1",
+     "when": "Chain Stratagem on cooldown; then Baneful Impaction within 30s during raid buffs (single target) or at the start of a pack (dungeon, target near the pack centre)",
+     "cond": [
+      "cooldown.ready:7436",
+      "burst.window"
+     ],
+     "do": [
+      {
+       "actionId": 7436,
+       "name": "連環計",
+       "en": "Chain Stratagem"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV",
+      "J_SCH100"
+     ],
+     "note": "Balance 91-100 and Game8 Lv100 agree. Game8: Chain Stratagem is the 6th action of the opener."
+    },
+    {
+     "id": "SCH.c10.burst.2",
+     "when": "埋伏之毒 while 埋伏之毒預備 is up, inside the buff window",
+     "cond": [
+      "status.self:埋伏之毒預備 present",
+      "level>=92"
+     ],
+     "do": [
+      {
+       "actionId": 37012,
+       "name": "埋伏之毒",
+       "en": "Baneful Impaction"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV",
+      "J_SCH100"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [
+    {
+     "id": "SCH.c10.resource.1",
+     "when": "Energy Drain overflow; Game8 Lv100 rotation: Aetherflow after Biolysis, then Energy Drain between Broil IVs",
+     "cond": [
+      "gauge:乙太超流>=1",
+      "cooldown.ready:166"
+     ],
+     "do": [
+      {
+       "actionId": 167,
+       "name": "吸取能量",
+       "en": "Energy Drain"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "J_SCH100",
+      "B_SCH_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "upkeep": [
+    {
+     "id": "SCH.c10.upkeep.1",
+     "when": "Target lacks own 蠱毒法 or it has <=2.5s left (instant GCD, reapply only on expiry)",
+     "cond": [
+      "status.target:蠱毒法 absent"
+     ],
+     "do": [
+      {
+       "actionId": 16540,
+       "name": "蠱毒法",
+       "en": "Biolysis"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV",
+      "B_SCH_BASIC"
+     ],
+     "note": "Balance: reapply every 30s, not early (boss); Biolysis page: instant GCD refreshed every 30s. DoT duration 30s (sheet). Do not apply a DoT to a mob that is about to die. Lv94 trait 656 sets 80 per tick on TC; global shows 85 after 7.4."
+    },
+    {
+     "id": "SCH.c10.upkeep.2",
+     "when": "Refresh timing",
+     "cond": [
+      "status.target:蠱毒法 remaining<=2.5s"
+     ],
+     "do": [
+      {
+       "actionId": 16540,
+       "name": "蠱毒法",
+       "en": "Biolysis"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1",
+      "B_SCH_BASIC"
+     ],
+     "arithmetic": "30s duration, instant cast: reapplying at <=2.5s remaining (one GCD) wastes at most one tick of the old DoT (tick 3s, general rule) and never lets it lapse.",
+     "note": ""
+    }
+   ],
+   "movement": [
+    {
+     "id": "SCH.c10.mv.1",
+     "when": "Moving: Ruin II (instant), Biolysis if due, Baneful Impaction, Energy Drain",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 17870,
+       "name": "中毀滅",
+       "en": "Ruin II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_BASIC"
+     ],
+     "note": ""
+    }
+   ],
+   "defensiveUtility": [],
+   "roleDuties": {
+    "enmity": [],
+    "mitigation": [
+     {
+      "id": "SCH.c10.mit.1",
+      "when": "Protraction / Expedient / Sacred Soil / Deployment as c9",
+      "cond": [
+       "incoming.raidwide"
+      ],
+      "do": [
+       {
+        "actionId": 25868,
+        "name": "疾風怒濤之計",
+        "en": "Expedient"
+       },
+       {
+        "actionId": 25867,
+        "name": "生命回生法",
+        "en": "Protraction"
+       },
+       {
+        "actionId": 188,
+        "name": "野戰治療陣",
+        "en": "Sacred Soil"
+       },
+       {
+        "actionId": 3585,
+        "name": "展開戰術",
+        "en": "Deployment Tactics"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ],
+    "healing": [
+     {
+      "id": "SCH.c10.heal.1",
+      "when": "Priority Non-AF > AF > GCD; GCD single: Adloquium > Physick; GCD AoE: Concitation (Lv96)",
+      "cond": [
+       "party.lowest.hp.pct<=60"
+      ],
+      "do": [
+       {
+        "actionId": 16542,
+        "name": "秘策",
+        "en": "Recitation"
+       },
+       {
+        "actionId": 7434,
+        "name": "深謀遠慮之策",
+        "en": "Excogitation"
+       },
+       {
+        "actionId": 7437,
+        "name": "乙太契約",
+        "en": "Aetherpact"
+       },
+       {
+        "actionId": 16543,
+        "name": "異想的祥光",
+        "en": "Fey Blessing"
+       },
+       {
+        "actionId": 16537,
+        "name": "仙光的低語",
+        "en": "Whispering Dawn"
+       },
+       {
+        "actionId": 188,
+        "name": "野戰治療陣",
+        "en": "Sacred Soil"
+       },
+       {
+        "actionId": 189,
+        "name": "生命活性法",
+        "en": "Lustrate"
+       },
+       {
+        "actionId": 185,
+        "name": "鼓舞激勵之策",
+        "en": "Adloquium"
+       },
+       {
+        "actionId": 37013,
+        "name": "意氣軒昂之策",
+        "en": "Concitation"
+       }
+      ],
+      "basis": "recall",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": "Balance 91-100. Thresholds tunable. Recitation recast 60s from Lv98 (trait 629). [Tag lowered to recall: trigger ordering/purpose is from the cited sources but the numeric HP threshold is a tunable not found in any source.]"
+     }
+    ],
+    "mp": [
+     {
+      "id": "SCH.c10.mp.1",
+      "when": "Lucid below 80%",
+      "cond": [
+       "mp.pct<=80",
+       "cooldown.ready:7562"
+      ],
+      "do": [
+       {
+        "actionId": 7562,
+        "name": "醒夢",
+        "en": "Lucid Dreaming"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ],
+    "raise": [
+     {
+      "id": "SCH.c10.raise.1",
+      "when": "Swiftcast + Resurrection",
+      "cond": [
+       "party.dead>=1",
+       "cooldown.ready:7561"
+      ],
+      "do": [
+       {
+        "actionId": 7561,
+        "name": "即刻詠唱",
+        "en": "Swiftcast"
+       },
+       {
+        "actionId": 173,
+        "name": "復生",
+        "en": "Resurrection"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ],
+    "cleanse": [
+     {
+      "id": "SCH.c10.cleanse.1",
+      "when": "Esuna",
+      "cond": [
+       "ally.has_debuff:dispellable"
+      ],
+      "do": [
+       {
+        "actionId": 7568,
+        "name": "復原",
+        "en": "Esuna"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ],
+    "fairy": [
+     {
+      "id": "SCH.c10.fairy.1",
+      "when": "Seraph + Consolation; Aetherpact otherwise",
+      "cond": [
+       "cooldown.ready:16545"
+      ],
+      "do": [
+       {
+        "actionId": 16545,
+        "name": "熾天召喚",
+        "en": "Summon Seraph"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ],
+    "resource": []
+   }
+  },
+  {
+   "id": "SCH.c11",
+   "levelMin": 100,
+   "levelMax": 100,
+   "kitChange": "熾天附體 (37014, Lv100, 180s, 20s HoT 100, 鼓舞激勵之策 -> 顯靈之章, 意氣軒昂之策 -> 降臨之章 instant, Emergency Tactics reset to 1s recast, cannot be used with Dissipation).",
+   "newActions": [
+    {
+     "id": 37014,
+     "name": "熾天附體",
+     "lv": 100
+    },
+    {
+     "id": 37037,
+     "name": "應急戰術",
+     "lv": 100
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "SCH.c11.st.1",
+     "when": "Broil IV, Ruin II if moving",
+     "cond": [
+      "enemies.near.target(5)<2"
+     ],
+     "do": [
+      {
+       "actionId": 25865,
+       "name": "極炎法",
+       "en": "Broil IV"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV",
+      "B_SCH_BASIC"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": {
+    "threshold": 2,
+    "thresholdArithmetic": "As c10.",
+    "rules": [
+     {
+      "id": "SCH.c11.aoe.1",
+      "when": "2+ enemies",
+      "cond": [
+       "enemies.near.target(5)>=2"
+      ],
+      "do": [
+       {
+        "actionId": 25866,
+        "name": "裂陣法",
+        "en": "Art of War II"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ]
+   },
+   "opener": [
+    {
+     "id": "SCH.c11.open.1",
+     "when": "Opener (Game8 Lv100): Broil IV landing at pull, Biolysis, Aetherflow, Broil IV x2, Chain Stratagem, Broil IV, then Energy Drain after each Broil IV",
+     "cond": [
+      "combat.imminent"
+     ],
+     "do": [
+      {
+       "actionId": 25865,
+       "name": "極炎法",
+       "en": "Broil IV"
+      },
+      {
+       "actionId": 16540,
+       "name": "蠱毒法",
+       "en": "Biolysis"
+      },
+      {
+       "actionId": 166,
+       "name": "乙太超流",
+       "en": "Aetherflow"
+      },
+      {
+       "actionId": 7436,
+       "name": "連環計",
+       "en": "Chain Stratagem"
+      },
+      {
+       "actionId": 167,
+       "name": "吸取能量",
+       "en": "Energy Drain"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "J_SCH100"
+     ],
+     "note": "Game8 Lv100 table: 1 Broil IV, 2 Biolysis, 3 Aetherflow, 4-5 Broil IV, 6 Chain Stratagem, 7 Broil IV, 8 Energy Drain, then Broil IV + Energy Drain pairs, Fey Blessing(label 'Dissipation' 転化) at step 14, Baneful Impaction at 16. Swap Aetherflow and Dissipation if the pet would not return in time; replace some Energy Drains with Indomitability/Sacred Soil against an opening AoE."
+    }
+   ],
+   "burst": [
+    {
+     "id": "SCH.c11.burst.1",
+     "when": "Chain Stratagem + Baneful Impaction inside raid buffs",
+     "cond": [
+      "cooldown.ready:7436",
+      "burst.window"
+     ],
+     "do": [
+      {
+       "actionId": 7436,
+       "name": "連環計",
+       "en": "Chain Stratagem"
+      },
+      {
+       "actionId": 37012,
+       "name": "埋伏之毒",
+       "en": "Baneful Impaction"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV",
+      "J_SCH100"
+     ],
+     "note": ""
+    },
+    {
+     "id": "SCH.c11.burst.2",
+     "when": "Dissipation as damage: spend its 3 stacks on Energy Drain after the fairy abilities",
+     "cond": [
+      "cooldown.ready:3587",
+      "gauge:乙太超流<=0"
+     ],
+     "do": [
+      {
+       "actionId": 3587,
+       "name": "轉化",
+       "en": "Dissipation"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "J_SCH100",
+      "B_SCH_LV"
+     ],
+     "note": "Cannot be used with Seraphism active (row 37014)."
+    }
+   ],
+   "resource": [
+    {
+     "id": "SCH.c11.resource.1",
+     "when": "Energy Drain overflow",
+     "cond": [
+      "gauge:乙太超流>=1",
+      "cooldown.ready:166"
+     ],
+     "do": [
+      {
+       "actionId": 167,
+       "name": "吸取能量",
+       "en": "Energy Drain"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "upkeep": [
+    {
+     "id": "SCH.c11.upkeep.1",
+     "when": "Target lacks own 蠱毒法 or it has <=2.5s left (instant GCD, reapply only on expiry)",
+     "cond": [
+      "status.target:蠱毒法 absent"
+     ],
+     "do": [
+      {
+       "actionId": 16540,
+       "name": "蠱毒法",
+       "en": "Biolysis"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_LV",
+      "B_SCH_BASIC"
+     ],
+     "note": "Balance: reapply every 30s, not early (boss); Biolysis page: instant GCD refreshed every 30s. DoT duration 30s (sheet). Do not apply a DoT to a mob that is about to die. 80 per tick on TC; global 85."
+    },
+    {
+     "id": "SCH.c11.upkeep.2",
+     "when": "Refresh timing",
+     "cond": [
+      "status.target:蠱毒法 remaining<=2.5s"
+     ],
+     "do": [
+      {
+       "actionId": 16540,
+       "name": "蠱毒法",
+       "en": "Biolysis"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1",
+      "B_SCH_BASIC"
+     ],
+     "arithmetic": "30s duration, instant cast: reapplying at <=2.5s remaining (one GCD) wastes at most one tick of the old DoT (tick 3s, general rule) and never lets it lapse.",
+     "note": ""
+    }
+   ],
+   "movement": [
+    {
+     "id": "SCH.c11.mv.1",
+     "when": "Moving: Ruin II, instant Manifestation/Accession during Seraphism, Biolysis if due",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 17870,
+       "name": "中毀滅",
+       "en": "Ruin II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_SCH_BASIC"
+     ],
+     "note": "Basic guide: instant GCD shields only help movement if you would heal anyway."
+    }
+   ],
+   "defensiveUtility": [],
+   "roleDuties": {
+    "enmity": [],
+    "mitigation": [
+     {
+      "id": "SCH.c11.mit.1",
+      "when": "Seraphism before the heaviest raidwide window (180s); Manifestation/Accession are instant and cannot be combined with Recitation",
+      "cond": [
+       "level>=100",
+       "incoming.raidwide",
+       "cooldown.ready:37014"
+      ],
+      "do": [
+       {
+        "actionId": 37014,
+        "name": "熾天附體",
+        "en": "Seraphism"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV",
+       "G_SCH",
+       "J_SCH_OV"
+      ],
+      "note": "Game8 overview: save it for the raid's heaviest damage moment. 20s duration, regen 100 (sheet)."
+     },
+     {
+      "id": "SCH.c11.mit.2",
+      "when": "Protraction / Expedient / Sacred Soil / Deployment / Succor-line",
+      "cond": [
+       "incoming.raidwide"
+      ],
+      "do": [
+       {
+        "actionId": 25868,
+        "name": "疾風怒濤之計",
+        "en": "Expedient"
+       },
+       {
+        "actionId": 25867,
+        "name": "生命回生法",
+        "en": "Protraction"
+       },
+       {
+        "actionId": 188,
+        "name": "野戰治療陣",
+        "en": "Sacred Soil"
+       },
+       {
+        "actionId": 3585,
+        "name": "展開戰術",
+        "en": "Deployment Tactics"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ],
+    "healing": [
+     {
+      "id": "SCH.c11.heal.1",
+      "when": "Priority Non-AF > AF > GCD; Seraphism in the non-AF AoE list; GCD single Manifestation/Adloquium > Physick; GCD AoE Accession/Concitation",
+      "cond": [
+       "party.lowest.hp.pct<=60"
+      ],
+      "do": [
+       {
+        "actionId": 16542,
+        "name": "秘策",
+        "en": "Recitation"
+       },
+       {
+        "actionId": 7434,
+        "name": "深謀遠慮之策",
+        "en": "Excogitation"
+       },
+       {
+        "actionId": 7437,
+        "name": "乙太契約",
+        "en": "Aetherpact"
+       },
+       {
+        "actionId": 16543,
+        "name": "異想的祥光",
+        "en": "Fey Blessing"
+       },
+       {
+        "actionId": 16537,
+        "name": "仙光的低語",
+        "en": "Whispering Dawn"
+       },
+       {
+        "actionId": 188,
+        "name": "野戰治療陣",
+        "en": "Sacred Soil"
+       },
+       {
+        "actionId": 189,
+        "name": "生命活性法",
+        "en": "Lustrate"
+       },
+       {
+        "actionId": 185,
+        "name": "鼓舞激勵之策",
+        "en": "Adloquium"
+       },
+       {
+        "actionId": 37013,
+        "name": "意氣軒昂之策",
+        "en": "Concitation"
+       }
+      ],
+      "basis": "recall",
+      "sources": [
+       "B_SCH_LV",
+       "B_SCH_BASIC"
+      ],
+      "note": "Basic guide: free healing, then Aetherflow, then GCD heal (about -310 potency for Broil IV). Thresholds tunable. [Tag lowered to recall: trigger ordering/purpose is from the cited sources but the numeric HP threshold is a tunable not found in any source.]"
+     },
+     {
+      "id": "SCH.c11.heal.2",
+      "when": "Emergency Tactics every GCD during Seraphism (1s recast) to convert shields into healing",
+      "cond": [
+       "status.self:熾天附體 present",
+       "party.lowest.hp.pct<=30"
+      ],
+      "do": [
+       {
+        "actionId": 37037,
+        "name": "應急戰術",
+        "en": "Emergency Tactics"
+       },
+       {
+        "actionId": 3586,
+        "name": "應急戰術",
+        "en": "Emergency Tactics"
+       }
+      ],
+      "basis": "recall",
+      "sources": [
+       "B_SCH_LV",
+       "J_SCH_OV"
+      ],
+      "note": "Row 37037 is the Lv100 version with 1.0s recast. [Tag lowered to recall: trigger ordering/purpose is from the cited sources but the numeric HP threshold is a tunable not found in any source.]"
+     }
+    ],
+    "mp": [
+     {
+      "id": "SCH.c11.mp.1",
+      "when": "Lucid below 80%",
+      "cond": [
+       "mp.pct<=80",
+       "cooldown.ready:7562"
+      ],
+      "do": [
+       {
+        "actionId": 7562,
+        "name": "醒夢",
+        "en": "Lucid Dreaming"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ],
+    "raise": [
+     {
+      "id": "SCH.c11.raise.1",
+      "when": "Swiftcast + Resurrection",
+      "cond": [
+       "party.dead>=1",
+       "cooldown.ready:7561"
+      ],
+      "do": [
+       {
+        "actionId": 7561,
+        "name": "即刻詠唱",
+        "en": "Swiftcast"
+       },
+       {
+        "actionId": 173,
+        "name": "復生",
+        "en": "Resurrection"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ],
+    "cleanse": [
+     {
+      "id": "SCH.c11.cleanse.1",
+      "when": "Esuna",
+      "cond": [
+       "ally.has_debuff:dispellable"
+      ],
+      "do": [
+       {
+        "actionId": 7568,
+        "name": "復原",
+        "en": "Esuna"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV"
+      ],
+      "note": ""
+     }
+    ],
+    "fairy": [
+     {
+      "id": "SCH.c11.fairy.1",
+      "when": "Seraph + Consolation; Aetherpact otherwise; Game8: you cannot use Expedient, Adloquium or Indomitability during Seraph",
+      "cond": [
+       "cooldown.ready:16545"
+      ],
+      "do": [
+       {
+        "actionId": 16545,
+        "name": "熾天召喚",
+        "en": "Summon Seraph"
+       },
+       {
+        "actionId": 16546,
+        "name": "慰藉",
+        "en": "Consolation"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_SCH_LV",
+       "J_SCH100"
+      ],
+      "note": ""
+     }
+    ],
+    "resource": []
+   }
+  }
+ ],
+ "openQuestions": [
+  "Healing trigger thresholds (HP%, tank/party averages) are not in any source; define engine tunables.",
+  "Shield percentages of 鼓舞激勵之策/士氣高揚之策 below Lv85 are blank (conditional) in the sheet.",
+  "Whether the SCH level 1-29 kit (own rows) or the ACN class rows applies to level-synced content in the remake needs a design decision.",
+  "Fairy gauge and pet-present status have no status ids; engine flags are required. TC calls the gauge 異想量譜 (resource 異想乙太).",
+  "Balance 91-100 AoE breakpoint conflict (5+ vs 2-4 targets) unresolved; the sheet-based arithmetic supports 2+.",
+  "極炎法 potency at Lv82-93 and 破陣法/裂陣法 potency before trait 214 are blank in the sheet.",
+  "Esuna (復原) is role action 7568 Lv10; which debuffs are worth cleansing is encounter-specific.",
+  "Seraphic Veil/Angel's Whisper/Seraphic Illumination (Seraph actions) are not rows in the export; Seraph commands cited via 16545/16546.",
+  "灰機 Wiki returned 403; Icy Veins was not attempted for Scholar (3 earlier Icy Veins URLs all 403); Game8 has no Scholar Lv70/80/90 pages reached."
+ ],
+ "roleDutiesNote": "roleDuties keys: schema keys enmity/mitigation/healing/mp (enmity is empty for healers) plus extra raise, cleanse, fairy, resource (Aetherflow). Priority lists are ordered by priority."
+}

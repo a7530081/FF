@@ -1,0 +1,5378 @@
+{
+ "schemaVersion": 1,
+ "job": "RDM",
+ "jobId": 35,
+ "names": {
+  "tc": "赤魔道士",
+  "en": "Red Mage"
+ },
+ "kind": "job",
+ "inheritsClass": null,
+ "startLevelNote": "RDM starts at Lv50 (TC ClassJob sheet row 35 column 42 StartingLevel = 50, read locally). The Action sheet has all actions at L1-L100. Brackets below Lv50 are reachable only through level sync.",
+ "clientVersion": "2026.11.05.0000.0000",
+ "dataBasis": "TC Action/Trait sheets (S1) decide which actions/levels exist; guides decide ordering only.",
+ "patchNotes": "Installed TC data is the Dawntrail 7.3-era kit. S4/S5 are 7.4 (Dec 2025), S6 content 7.4, S3 7.5-ish; the TC trait text for 魔元化 (6 stacks at Lv90) disagrees with S5's note that six stacks arrive at Lv78 (sheet decides: 3 stacks until Lv90, 5% damage from Lv78). S3 says Manafication Lv100 grants Prefulgence Ready, TC says it appears after all stacks are consumed. S7 (7.0) and S8 (6.3 title) are older Game8 pages used for ordering only; S8's loop (Jolt, Veraero, Verstone, Verthunder, Verfire) predates Verthunder III/Veraero III and Jolt III. Game8 pages were read through a summarizing fetch tool; skill names were re-matched to the TC sheet.",
+ "sources": [
+  {
+   "id": "S1",
+   "name": "TC local Action/Trait sheets",
+   "url": "local:D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd (Action, Trait, TraitTransient)",
+   "type": "tc-local-sheet",
+   "patch": "2026.11.05.0000.0000",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "read",
+   "note": "ClassJob row 35 StartingLevel=50 (column 42). All RDM rows in work/job_rotations/jobdata/RDM.txt/json; Enchanted rows 7527-7530, 37002, 37003, 16528, 7525, 7526, 16530, 25858, 37006, 37007 read from the Action sheet by name/id"
+  },
+  {
+   "id": "S2",
+   "name": "TC official job guide: Red Mage",
+   "url": "https://www.ffxiv.com.tw/web/intro/guide/battle/redmage/",
+   "type": "official-tc",
+   "patch": "TC level-100 kit",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched",
+   "note": "HTTP 200. Combo chains, learn levels, balance gauge text (gap of 31 slows the lower mana, 魔元集 3 stacks unlock 赤火光/赤神聖). NO rotation or opener (confirms known finding)."
+  },
+  {
+   "id": "S3",
+   "name": "Global official job guide: Red Mage",
+   "url": "https://na.finalfantasyxiv.com/jobguide/redmage/",
+   "type": "official-global",
+   "patch": "7.5-ish level-100 tooltips",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched",
+   "note": "HTTP 200. Dualcast Lv1, Manafication Lv60 (110s), Embolden Lv58, Acceleration Lv50 (2 charges Lv88, Grand Impact Ready at Lv96), Verflare/Verholy Lv68/70, Scorch Lv80, Resolution Lv90, Grand Impact Lv96, Prefulgence Lv100. Does not state the unlock level. Says Enhanced Manafication (Lv100) grants Prefulgence Ready; TC sheet text differs slightly (Prefulgence Ready after all Manafication stacks are consumed)."
+  },
+  {
+   "id": "S4",
+   "name": "The Balance: Red Mage basic guide",
+   "url": "https://www.thebalanceffxiv.com/jobs/casters/red-mage/basic-guide/",
+   "type": "community",
+   "patch": "7.4, updated 27 Dec 2025",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched",
+   "note": "HTTP 200. Level-100 priorities: Verfire/Verstone before Verthunder/Veraero III on 1-2 targets, Verthunder II/Veraero II + Impact on 3+, 50|50 melee combos, gap under 30, Manafication/Embolden pairing, Prefulgence and Vice of Thorns under buffs, Acceleration charges."
+  },
+  {
+   "id": "S5",
+   "name": "The Balance: Red Mage leveling guide",
+   "url": "https://www.thebalanceffxiv.com/jobs/casters/red-mage/leveling-guide/",
+   "type": "community",
+   "patch": "7.4 (written for 7.0), updated 27 Dec 2025",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched",
+   "note": "HTTP 200. Best per-level source: Lv18-25, 26-50, 51-60, 61-70, 71-80, 81-90, 91-100, mana values per spell, melee mana thresholds, Verraise and Vercure notes."
+  },
+  {
+   "id": "S6",
+   "name": "Game8 (JP): Red Mage Lv90 rotation",
+   "url": "https://game8.jp/ff14/413898",
+   "type": "community",
+   "patch": "title 7.0, content updated 2025-12-16 (7.4)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched",
+   "note": "HTTP 200. Opener (pre-pull Verthunder, Swiftcast + Acceleration, Manafication/Embolden before melee), mana gap 31 halves the lower gain, Embolden on third melee hit, Engagement over Displacement, AoE Moulinet then Holy/Flare."
+  },
+  {
+   "id": "S7",
+   "name": "Game8 (JP): Red Mage Lv80 rotation",
+   "url": "https://game8.jp/ff14/280093",
+   "type": "community",
+   "patch": "title 7.0",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched",
+   "note": "HTTP 200. Lv80 opener, mana bias for the Verstone/Verfire proc after the finisher, Manafication extends melee range, Engagement instead of Displacement (same potency since 6.0), AoE opener."
+  },
+  {
+   "id": "S8",
+   "name": "Game8 (JP): Red Mage Lv70 rotation",
+   "url": "https://game8.jp/ff14/279789",
+   "type": "community",
+   "patch": "page title says 6.3 (Endwalker)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched",
+   "note": "HTTP 200. Lv70 single-target loop Jolt, Veraero, Verstone, Verthunder, Verfire; melee combo at 50+50 with Manafication, Verholy/Verflare as the fourth step; AoE alternate Veraero II/Verthunder II then Impact. Pre-Dawntrail numbers, order only."
+  },
+  {
+   "id": "S9",
+   "name": "Game8 (JP): Red Mage macro page (linked from Lv50)",
+   "url": "https://game8.jp/ff14/294064",
+   "type": "community",
+   "patch": "6.3",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched",
+   "note": "HTTP 200 but only a Verraise macro (cast on the second Dualcast spell, not with Swiftcast); no Lv50 rotation text. Used for the Verraise tip."
+  },
+  {
+   "id": "S10",
+   "name": "Huiji Wiki Red Mage page",
+   "url": "https://ff14.huijiwiki.com/",
+   "type": "huiji",
+   "patch": "-",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "blocked-403",
+   "note": "HTTP 403 on ff14.huijiwiki.com in this session; Chinese searches surfaced only skill/level pages (an Action:16524 page was listed, not fetched). Not used."
+  },
+  {
+   "id": "S11",
+   "name": "Icy Veins: Red Mage leveling",
+   "url": "https://www.icy-veins.com/ffxiv/red-mage-leveling",
+   "type": "community",
+   "patch": "n/a",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "blocked-403",
+   "note": "HTTP 403 (automated fetch refused). Not used."
+  }
+ ],
+ "conditionVocabulary": [
+  "see work/job_rotations/SCHEMA.md",
+  "added: gauge:BlackMana<op>N / gauge:WhiteMana<op>N",
+  "added: gauge:ManaGap<op>N (absolute difference)",
+  "added: gauge:ManaStacks<op>N (魔元集)",
+  "added: status.self:連續魔法 (Dualcast) present",
+  "added: target.in_melee_range",
+  "added: self.hp.pct<op>N",
+  "added: mana.lower:black (black<=white) / mana.lower:white (white<black); level<N",
+  "added: cooldown.notready:<actionId>; status.self:促進 (Acceleration buff) absent gates a second press; enemies.near.target(5)>=3 is added to every RDM AoE rule"
+ ],
+ "brackets": [
+  {
+   "id": "RDM.b1",
+   "levelMin": 1,
+   "levelMax": 17,
+   "reachNote": "Below the retail start level (50): reachable only through level sync or this remake's own leveling.",
+   "kitChange": "Dualcast (trait 連續魔法, Lv1): casting a spell with cast time makes the next cast instant. 回刺 (7504, Lv1, melee), 搖盪 (7503, Lv2, cast 2.0s, +2 black +2 white), 赤雷電 (7505, Lv4, cast 5.0s), 短兵相接 (7506, Lv6, 35s, 2 charges), 赤勁風 (7507, Lv10, cast 5.0s), 散碎 (7509, Lv15, AoE cast 5.0s). Role: 昏亂 Lv8, 催眠 Lv10, 醒夢 Lv14.",
+   "newActions": [
+    {
+     "id": 7503,
+     "name": "搖盪",
+     "lv": 2
+    },
+    {
+     "id": 7505,
+     "name": "赤雷電",
+     "lv": 4
+    },
+    {
+     "id": 7506,
+     "name": "短兵相接",
+     "lv": 6
+    },
+    {
+     "id": 7507,
+     "name": "赤勁風",
+     "lv": 10
+    },
+    {
+     "id": 7509,
+     "name": "散碎",
+     "lv": 15
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "RDM.b1.st.1.1",
+     "when": "Dualcast (連續魔法) is up: spend it on the long-cast spell of the lower mana",
+     "cond": [
+      "status.self:連續魔法 present",
+      "mana.lower:black",
+      "level>=4"
+     ],
+     "do": [
+      {
+       "actionId": 7505,
+       "name": "赤雷電",
+       "en": "Verthunder"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Verthunder/Veraero cast 5.0s (rows 7505/7507) vs instant after Dualcast; Jolt (2.0s) then the long spell takes 2 x 2.5s = 5.0s, the same time as hard-casting the long spell alone, so the pair is strictly better (adds Jolt).",
+     "note": ""
+    },
+    {
+     "id": "RDM.b1.st.1.2",
+     "when": "Dualcast (連續魔法) is up: spend it on the long-cast spell of the lower mana",
+     "cond": [
+      "status.self:連續魔法 present",
+      "mana.lower:white",
+      "level>=10"
+     ],
+     "do": [
+      {
+       "actionId": 7507,
+       "name": "赤勁風",
+       "en": "Veraero"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Verthunder/Veraero cast 5.0s (rows 7505/7507) vs instant after Dualcast; Jolt (2.0s) then the long spell takes 2 x 2.5s = 5.0s, the same time as hard-casting the long spell alone, so the pair is strictly better (adds Jolt).",
+     "note": ""
+    },
+    {
+     "id": "RDM.b1.st.m1",
+     "when": "start melee at 20|20 mana, no Dualcast pending",
+     "cond": [
+      "gauge:BlackMana>=20",
+      "gauge:WhiteMana>=20",
+      "status.self:連續魔法 absent",
+      "target.in_melee_range"
+     ],
+     "do": [
+      {
+       "actionId": 7527,
+       "name": "魔回刺",
+       "en": "Enchanted Riposte"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "S5: Enchanted Riposte at 20|20. Do not start while Dualcast is up (any non-ability action cancels it, sheet trait 216).",
+     "arithmetic": "Extrapolated: the cited source(s) S5 cover other levels (S5=(18, 100)) but this bracket is Lv1-17; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    },
+    {
+     "id": "RDM.b1.st.3",
+     "when": "otherwise: short cast that grants Dualcast",
+     "cond": [
+      "level>=2"
+     ],
+     "do": [
+      {
+       "actionId": 7503,
+       "name": "搖盪",
+       "en": "Jolt"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Jolt 170 (row 7503) > Riposte 130 (row 7504) and both mana-neutral for the loop.",
+     "note": "Jolt (170 potency, 2.0s cast) is the Dualcast starter; before Lv2 use Riposte."
+    },
+    {
+     "id": "RDM.b1.st.4",
+     "when": "Lv1 only",
+     "cond": [
+      "level<2"
+     ],
+     "do": [
+      {
+       "actionId": 7504,
+       "name": "回刺",
+       "en": "Riposte"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Only GCD attack.",
+     "note": ""
+    }
+   ],
+   "aoe": [
+    {
+     "id": "RDM.b1.aoe.1",
+     "when": "Dualcast up on 3+ enemies near the target",
+     "cond": [
+      "level>=15",
+      "status.self:連續魔法 present",
+      "enemies.near.target(5)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 7509,
+       "name": "散碎",
+       "en": "Scatter"
+      }
+     ],
+     "basis": "recall",
+     "note": "Scatter (7509, 120 potency, 5.0s cast, +3 each mana per S5) as the Dualcast spend; 3+ per S5/S4 for higher levels."
+    }
+   ],
+   "thresholdArithmetic": "Unresolved for Lv15-17 (Scatter 120 potency vs unresolved Verthunder potency in S1). 3 taken from S5/S4.",
+   "burst": [],
+   "resource": [
+    {
+     "id": "RDM.b1.res.2",
+     "when": "Corps-a-corps on cooldown",
+     "cond": [
+      "level>=6",
+      "cooldown.ready:7506",
+      "target.in_melee_range"
+     ],
+     "do": [
+      {
+       "actionId": 7506,
+       "name": "短兵相接",
+       "en": "Corps-a-corps"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "S5: Corps-a-corps on cooldown for damage and gap closing (2 charges, 35s).",
+     "arithmetic": "Extrapolated: the cited source(s) S5 cover other levels (S5=(18, 100)) but this bracket is Lv1-17; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    }
+   ],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "RDM.b1.mv.1.1",
+     "when": "moving, Dualcast up",
+     "cond": [
+      "moving",
+      "status.self:連續魔法 present",
+      "mana.lower:black",
+      "level>=4"
+     ],
+     "do": [
+      {
+       "actionId": 7505,
+       "name": "赤雷電",
+       "en": "Verthunder"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Cast 5.0s -> 0.0s with Dualcast.",
+     "note": "Dualcast spells are instant."
+    },
+    {
+     "id": "RDM.b1.mv.1.2",
+     "when": "moving, Dualcast up",
+     "cond": [
+      "moving",
+      "status.self:連續魔法 present",
+      "mana.lower:white",
+      "level>=10"
+     ],
+     "do": [
+      {
+       "actionId": 7507,
+       "name": "赤勁風",
+       "en": "Veraero"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Cast 5.0s -> 0.0s with Dualcast.",
+     "note": "Dualcast spells are instant."
+    },
+    {
+     "id": "RDM.b1.mv.2",
+     "when": "moving without instant cast",
+     "cond": [
+      "moving",
+      "status.self:連續魔法 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7504,
+       "name": "回刺",
+       "en": "Riposte"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Jolt cast 2.0s, Verthunder 5.0s: no instant caster GCD without Dualcast.",
+     "note": "Use the melee GCD if in range (and mana for Enchanted); otherwise Corps-a-corps; hard-casts would be cancelled."
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "RDM.b1.du.1",
+     "when": "MP low",
+     "cond": [
+      "level>=14",
+      "mp.pct<=60",
+      "cooldown.ready:7562"
+     ],
+     "do": [
+      {
+       "actionId": 7562,
+       "name": "醒夢",
+       "en": "Lucid Dreaming"
+      }
+     ],
+     "basis": "recall",
+     "note": "Role action (60s recast, 55 MP/tick for 21s per sheet)."
+    },
+    {
+     "id": "RDM.b1.du.2",
+     "when": "boss casting a big magic attack at the party",
+     "cond": [
+      "level>=8",
+      "target.boss",
+      "incoming.raidwide"
+     ],
+     "do": [
+      {
+       "actionId": 7560,
+       "name": "昏亂",
+       "en": "Addle"
+      }
+     ],
+     "basis": "recall",
+     "note": "Addle: -10% magic / -5% physical damage dealt (sheet row 7560)."
+    }
+   ],
+   "threshold": 3,
+   "opener": null
+  },
+  {
+   "id": "RDM.b2",
+   "levelMin": 18,
+   "levelMax": 34,
+   "reachNote": "Level-sync only (below retail start 50).",
+   "kitChange": "即刻詠唱 Lv18 (role), 赤中雷電 (16524, Lv18, AoE cast 2.0s, +7 black), 赤中勁風 (16525, Lv22, +7 white), 赤火焰 (7510, Lv26, cast 2.0s, +5 black; 50% proc from Verthunder), 赤巨岩 (7511, Lv30, +5 white; 50% proc from Veraero). Trait 技能效果提高 Lv20 (x1.1).",
+   "newActions": [
+    {
+     "id": 16524,
+     "name": "赤中雷電",
+     "lv": 18
+    },
+    {
+     "id": 16525,
+     "name": "赤中勁風",
+     "lv": 22
+    },
+    {
+     "id": 7510,
+     "name": "赤火焰",
+     "lv": 26
+    },
+    {
+     "id": 7511,
+     "name": "赤巨岩",
+     "lv": 30
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "RDM.b2.st.1.1",
+     "when": "Dualcast (連續魔法) is up: spend it on the long-cast spell of the lower mana",
+     "cond": [
+      "status.self:連續魔法 present",
+      "mana.lower:black"
+     ],
+     "do": [
+      {
+       "actionId": 7505,
+       "name": "赤雷電",
+       "en": "Verthunder"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S5 (Lv18-25): Jolt into Verthunder/Veraero, alternating elements to balance mana."
+    },
+    {
+     "id": "RDM.b2.st.1.2",
+     "when": "Dualcast (連續魔法) is up: spend it on the long-cast spell of the lower mana",
+     "cond": [
+      "status.self:連續魔法 present",
+      "mana.lower:white"
+     ],
+     "do": [
+      {
+       "actionId": 7507,
+       "name": "赤勁風",
+       "en": "Veraero"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S5 (Lv18-25): Jolt into Verthunder/Veraero, alternating elements to balance mana."
+    },
+    {
+     "id": "RDM.b2.st.m1",
+     "when": "start melee at 20|20 mana, no Dualcast pending",
+     "cond": [
+      "gauge:BlackMana>=20",
+      "gauge:WhiteMana>=20",
+      "status.self:連續魔法 absent",
+      "target.in_melee_range"
+     ],
+     "do": [
+      {
+       "actionId": 7527,
+       "name": "魔回刺",
+       "en": "Enchanted Riposte"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S5: Enchanted Riposte at 20|20. Do not start while Dualcast is up (any non-ability action cancels it, sheet trait 216)."
+    },
+    {
+     "id": "RDM.b2.st.3a",
+     "when": "Verfire/Verstone proc (30s) matching the lower mana",
+     "cond": [
+      "level>=26",
+      "status.self:赤火焰預備 present",
+      "status.self:連續魔法 absent",
+      "mana.lower:black"
+     ],
+     "do": [
+      {
+       "actionId": 7510,
+       "name": "赤火焰",
+       "en": "Verfire"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S5 (Lv26-50): use procs in place of Jolt. Verfire (+5 black) when black is lower, Verstone (+5 white) when white is lower. Proc chance 50% per Verthunder/Veraero (sheet)."
+    },
+    {
+     "id": "RDM.b2.st.3b",
+     "when": "Verfire/Verstone proc (30s) matching the lower mana",
+     "cond": [
+      "status.self:赤巨岩預備 present",
+      "status.self:連續魔法 absent",
+      "mana.lower:white",
+      "level>=30"
+     ],
+     "do": [
+      {
+       "actionId": 7511,
+       "name": "赤巨岩",
+       "en": "Verstone"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S5 (Lv26-50): use procs in place of Jolt. Verfire (+5 black) when black is lower, Verstone (+5 white) when white is lower. Proc chance 50% per Verthunder/Veraero (sheet)."
+    },
+    {
+     "id": "RDM.b2.st.4",
+     "when": "otherwise",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 7503,
+       "name": "搖盪",
+       "en": "Jolt"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Jolt starter."
+    }
+   ],
+   "aoe": [
+    {
+     "id": "RDM.b2.aoe.1",
+     "when": "Dualcast (連續魔法) is up: spend it on the long-cast spell of the lower mana",
+     "cond": [
+      "status.self:連續魔法 present",
+      "enemies.near.target(5)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 7509,
+       "name": "散碎",
+       "en": "Scatter"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S5 (Lv18-25): AoE (3+): Verthunder II/Veraero II into Scatter."
+    },
+    {
+     "id": "RDM.b2.aoe.2.1",
+     "when": "3+ enemies, no Dualcast: Verthunder II or Veraero II (lower mana)",
+     "cond": [
+      "enemies.near.target(5)>=3",
+      "status.self:連續魔法 absent",
+      "mana.lower:black"
+     ],
+     "do": [
+      {
+       "actionId": 16524,
+       "name": "赤中雷電",
+       "en": "Verthunder II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Cast 2.0s; they grant Dualcast and +7 mana of one color."
+    },
+    {
+     "id": "RDM.b2.aoe.2.2",
+     "when": "3+ enemies, no Dualcast: Verthunder II or Veraero II (lower mana)",
+     "cond": [
+      "enemies.near.target(5)>=3",
+      "status.self:連續魔法 absent",
+      "mana.lower:white",
+      "level>=22"
+     ],
+     "do": [
+      {
+       "actionId": 16525,
+       "name": "赤中勁風",
+       "en": "Veraero II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Cast 2.0s; they grant Dualcast and +7 mana of one color."
+    }
+   ],
+   "thresholdArithmetic": "3 (S5: 'AoE (3+)'). Per-GCD arithmetic needs potencies that are conditional text in S1.",
+   "burst": [],
+   "resource": [
+    {
+     "id": "RDM.b2.res.1",
+     "when": "Corps-a-corps on cooldown",
+     "cond": [
+      "cooldown.ready:7506",
+      "target.in_melee_range"
+     ],
+     "do": [
+      {
+       "actionId": 7506,
+       "name": "短兵相接",
+       "en": "Corps-a-corps"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": ""
+    }
+   ],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "RDM.b2.mv.1.1",
+     "when": "moving, Dualcast up",
+     "cond": [
+      "moving",
+      "status.self:連續魔法 present",
+      "mana.lower:black"
+     ],
+     "do": [
+      {
+       "actionId": 7505,
+       "name": "赤雷電",
+       "en": "Verthunder"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "2.0-5.0s casts become instant.",
+     "note": ""
+    },
+    {
+     "id": "RDM.b2.mv.1.2",
+     "when": "moving, Dualcast up",
+     "cond": [
+      "moving",
+      "status.self:連續魔法 present",
+      "mana.lower:white"
+     ],
+     "do": [
+      {
+       "actionId": 7507,
+       "name": "赤勁風",
+       "en": "Veraero"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "2.0-5.0s casts become instant.",
+     "note": ""
+    },
+    {
+     "id": "RDM.b2.mv.1.3",
+     "when": "moving, Dualcast up",
+     "cond": [
+      "moving",
+      "status.self:連續魔法 present"
+     ],
+     "do": [
+      {
+       "actionId": 7509,
+       "name": "散碎",
+       "en": "Scatter"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "2.0-5.0s casts become instant.",
+     "note": ""
+    },
+    {
+     "id": "RDM.b2.mv.2",
+     "when": "moving, Swiftcast available",
+     "cond": [
+      "moving",
+      "level>=18",
+      "cooldown.ready:7561"
+     ],
+     "do": [
+      {
+       "actionId": 7561,
+       "name": "即刻詠唱",
+       "en": "Swiftcast"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S5 (Lv61-70 note on Verraise) and S4 name Swiftcast as movement/instant tool; Swiftcast arrives at Lv18."
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "RDM.b2.du.1",
+     "when": "MP low",
+     "cond": [
+      "mp.pct<=60",
+      "cooldown.ready:7562"
+     ],
+     "do": [
+      {
+       "actionId": 7562,
+       "name": "醒夢",
+       "en": "Lucid Dreaming"
+      }
+     ],
+     "basis": "recall",
+     "note": ""
+    }
+   ],
+   "threshold": 3,
+   "opener": null
+  },
+  {
+   "id": "RDM.b3",
+   "levelMin": 35,
+   "levelMax": 49,
+   "reachNote": "Level-sync only (below retail start 50).",
+   "kitChange": "交擊斬 (7512, Lv35, step 2 of the melee chain; Enchanted version 7528 needs 15|15); 移轉 (7515) / 交劍 (16527) at Lv40 (35s, 2 charges, shared); Trait 技能效果提高II Lv40 (x1.3); 飛刺 (7517, Lv45, 25s oGCD); 沉穩詠唱 Lv44.",
+   "newActions": [
+    {
+     "id": 7512,
+     "name": "交擊斬",
+     "lv": 35
+    },
+    {
+     "id": 7515,
+     "name": "移轉",
+     "lv": 40
+    },
+    {
+     "id": 16527,
+     "name": "交劍",
+     "lv": 40
+    },
+    {
+     "id": 7517,
+     "name": "飛刺",
+     "lv": 45
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "RDM.b3.st.m2",
+     "when": "melee step 2",
+     "cond": [
+      "combo.last:7527"
+     ],
+     "do": [
+      {
+       "actionId": 7528,
+       "name": "魔交擊斬",
+       "en": "Enchanted Zwerchhau"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Enchanted Zwerchhau (15|15)."
+    },
+    {
+     "id": "RDM.b3.st.m1",
+     "when": "start melee at 35|35 mana, no Dualcast pending",
+     "cond": [
+      "gauge:BlackMana>=35",
+      "gauge:WhiteMana>=35",
+      "status.self:連續魔法 absent",
+      "target.in_melee_range"
+     ],
+     "do": [
+      {
+       "actionId": 7527,
+       "name": "魔回刺",
+       "en": "Enchanted Riposte"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S5: Riposte into Zwerchhau at 35|35. Do not start while Dualcast is up (any non-ability action cancels it, sheet trait 216)."
+    },
+    {
+     "id": "RDM.b3.st.3.1",
+     "when": "Dualcast (連續魔法) is up: spend it on the long-cast spell of the lower mana",
+     "cond": [
+      "status.self:連續魔法 present",
+      "mana.lower:black"
+     ],
+     "do": [
+      {
+       "actionId": 7505,
+       "name": "赤雷電",
+       "en": "Verthunder"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Jolt into Verthunder/Veraero alternating to balance mana."
+    },
+    {
+     "id": "RDM.b3.st.3.2",
+     "when": "Dualcast (連續魔法) is up: spend it on the long-cast spell of the lower mana",
+     "cond": [
+      "status.self:連續魔法 present",
+      "mana.lower:white"
+     ],
+     "do": [
+      {
+       "actionId": 7507,
+       "name": "赤勁風",
+       "en": "Veraero"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Jolt into Verthunder/Veraero alternating to balance mana."
+    },
+    {
+     "id": "RDM.b3.st.4a",
+     "when": "Verfire/Verstone proc",
+     "cond": [
+      "status.self:赤火焰預備 present",
+      "status.self:連續魔法 absent",
+      "mana.lower:black"
+     ],
+     "do": [
+      {
+       "actionId": 7510,
+       "name": "赤火焰",
+       "en": "Verfire"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Procs replace Jolt."
+    },
+    {
+     "id": "RDM.b3.st.4b",
+     "when": "Verfire/Verstone proc",
+     "cond": [
+      "status.self:赤巨岩預備 present",
+      "status.self:連續魔法 absent",
+      "mana.lower:white"
+     ],
+     "do": [
+      {
+       "actionId": 7511,
+       "name": "赤巨岩",
+       "en": "Verstone"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Procs replace Jolt."
+    },
+    {
+     "id": "RDM.b3.st.5",
+     "when": "otherwise",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 7503,
+       "name": "搖盪",
+       "en": "Jolt"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": [
+    {
+     "id": "RDM.b3.aoe.1",
+     "when": "Dualcast (連續魔法) is up: spend it on the long-cast spell of the lower mana",
+     "cond": [
+      "status.self:連續魔法 present",
+      "enemies.near.target(5)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 7509,
+       "name": "散碎",
+       "en": "Scatter"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Verthunder II/Veraero II into Scatter."
+    },
+    {
+     "id": "RDM.b3.aoe.2.1",
+     "when": "3+ enemies, no Dualcast",
+     "cond": [
+      "enemies.near.target(5)>=3",
+      "status.self:連續魔法 absent",
+      "mana.lower:black"
+     ],
+     "do": [
+      {
+       "actionId": 16524,
+       "name": "赤中雷電",
+       "en": "Verthunder II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": ""
+    },
+    {
+     "id": "RDM.b3.aoe.2.2",
+     "when": "3+ enemies, no Dualcast",
+     "cond": [
+      "enemies.near.target(5)>=3",
+      "status.self:連續魔法 absent",
+      "mana.lower:white"
+     ],
+     "do": [
+      {
+       "actionId": 16525,
+       "name": "赤中勁風",
+       "en": "Veraero II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": ""
+    }
+   ],
+   "thresholdArithmetic": "3 (S5).",
+   "burst": [],
+   "resource": [
+    {
+     "id": "RDM.b3.res.1",
+     "when": "Fleche on cooldown (Lv45)",
+     "cond": [
+      "level>=45",
+      "cooldown.ready:7517"
+     ],
+     "do": [
+      {
+       "actionId": 7517,
+       "name": "飛刺",
+       "en": "Fleche"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S5: Fleche on every cooldown (25s)."
+    },
+    {
+     "id": "RDM.b3.res.2",
+     "when": "Engagement (not Displacement) / Corps-a-corps on cooldown",
+     "cond": [
+      "level>=40",
+      "cooldown.ready:16527",
+      "target.in_melee_range"
+     ],
+     "do": [
+      {
+       "actionId": 16527,
+       "name": "交劍",
+       "en": "Engagement"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S5: shared cooldown, prefer Engagement; S7: Engagement has the same potency as Displacement since 6.0 and keeps position (Displacement only when a mechanic needs a back-jump). (also cited S7, which cover other levels)"
+    },
+    {
+     "id": "RDM.b3.res.3",
+     "when": "Corps-a-corps on cooldown",
+     "cond": [
+      "cooldown.ready:7506",
+      "target.in_melee_range"
+     ],
+     "do": [
+      {
+       "actionId": 7506,
+       "name": "短兵相接",
+       "en": "Corps-a-corps"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": ""
+    }
+   ],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "RDM.b3.mv.1.1",
+     "when": "moving, Dualcast up",
+     "cond": [
+      "moving",
+      "status.self:連續魔法 present",
+      "mana.lower:black"
+     ],
+     "do": [
+      {
+       "actionId": 7505,
+       "name": "赤雷電",
+       "en": "Verthunder"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Casts 2.0-5.0s become instant.",
+     "note": ""
+    },
+    {
+     "id": "RDM.b3.mv.1.2",
+     "when": "moving, Dualcast up",
+     "cond": [
+      "moving",
+      "status.self:連續魔法 present",
+      "mana.lower:white"
+     ],
+     "do": [
+      {
+       "actionId": 7507,
+       "name": "赤勁風",
+       "en": "Veraero"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Casts 2.0-5.0s become instant.",
+     "note": ""
+    },
+    {
+     "id": "RDM.b3.mv.1.3",
+     "when": "moving, Dualcast up",
+     "cond": [
+      "moving",
+      "status.self:連續魔法 present"
+     ],
+     "do": [
+      {
+       "actionId": 7509,
+       "name": "散碎",
+       "en": "Scatter"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Casts 2.0-5.0s become instant.",
+     "note": ""
+    },
+    {
+     "id": "RDM.b3.mv.2.1",
+     "when": "moving, no instant cast: melee/oGCDs",
+     "cond": [
+      "moving",
+      "level>=45",
+      "cooldown.ready:7517"
+     ],
+     "do": [
+      {
+       "actionId": 7517,
+       "name": "飛刺",
+       "en": "Fleche"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Cast 0.0s.",
+     "note": "All are oGCDs (cast 0.0): weave while moving."
+    },
+    {
+     "id": "RDM.b3.mv.2.2",
+     "when": "moving, no instant cast: melee/oGCDs",
+     "cond": [
+      "moving",
+      "cooldown.ready:7506"
+     ],
+     "do": [
+      {
+       "actionId": 7506,
+       "name": "短兵相接",
+       "en": "Corps-a-corps"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Cast 0.0s.",
+     "note": "All are oGCDs (cast 0.0): weave while moving."
+    },
+    {
+     "id": "RDM.b3.mv.2.3",
+     "when": "moving, no instant cast: melee/oGCDs",
+     "cond": [
+      "moving",
+      "level>=40",
+      "cooldown.ready:16527"
+     ],
+     "do": [
+      {
+       "actionId": 16527,
+       "name": "交劍",
+       "en": "Engagement"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Cast 0.0s.",
+     "note": "All are oGCDs (cast 0.0): weave while moving."
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "RDM.b3.du.1",
+     "when": "MP low",
+     "cond": [
+      "mp.pct<=60",
+      "cooldown.ready:7562"
+     ],
+     "do": [
+      {
+       "actionId": 7562,
+       "name": "醒夢",
+       "en": "Lucid Dreaming"
+      }
+     ],
+     "basis": "recall",
+     "note": ""
+    },
+    {
+     "id": "RDM.b3.du.2",
+     "when": "knock-back / interrupt-prone cast",
+     "cond": [
+      "level>=44",
+      "enemy.casting.interruptible"
+     ],
+     "do": [
+      {
+       "actionId": 7559,
+       "name": "沉穩詠唱",
+       "en": "Surecast"
+      }
+     ],
+     "basis": "recall",
+     "note": "Surecast prevents interruption/knock-back for 6s."
+    }
+   ],
+   "threshold": 3,
+   "opener": null
+  },
+  {
+   "id": "RDM.b4",
+   "levelMin": 50,
+   "levelMax": 59,
+   "reachNote": "Start level (50): read from the TC ClassJob sheet (S1, row 35 column 42 StartingLevel = 50).",
+   "kitChange": "連攻 (7516, Lv50, step 3: full 50|50 combo), 促進 (7518, Lv50, 55s, 1 charge: next Verthunder/Veraero/Scatter instant and the proc guaranteed), 劃圓斬 (7513, Lv52 cone 8m, Enchanted 7530 at 20|20; Deux/Trois 37002/37003 at 15|15), 赤療傷 (7514, Lv54), 六分反擊 (7519, Lv56, 45s AoE oGCD), 鼓勵 (7520, Lv58, 120s party buff).",
+   "newActions": [
+    {
+     "id": 7516,
+     "name": "連攻",
+     "lv": 50
+    },
+    {
+     "id": 7518,
+     "name": "促進",
+     "lv": 50
+    },
+    {
+     "id": 7513,
+     "name": "劃圓斬",
+     "lv": 52
+    },
+    {
+     "id": 7519,
+     "name": "六分反擊",
+     "lv": 56
+    },
+    {
+     "id": 7520,
+     "name": "鼓勵",
+     "lv": 58
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "RDM.b4.st.m3",
+     "when": "melee step 3",
+     "cond": [
+      "combo.last:7528"
+     ],
+     "do": [
+      {
+       "actionId": 7529,
+       "name": "魔連攻",
+       "en": "Enchanted Redoublement"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Enchanted Redoublement (15|15) completes the 3-hit combo (S5)."
+    },
+    {
+     "id": "RDM.b4.st.m2",
+     "when": "melee step 2",
+     "cond": [
+      "combo.last:7527"
+     ],
+     "do": [
+      {
+       "actionId": 7528,
+       "name": "魔交擊斬",
+       "en": "Enchanted Zwerchhau"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Enchanted Zwerchhau (15|15)."
+    },
+    {
+     "id": "RDM.b4.st.m1",
+     "when": "start melee at 50|50 mana, no Dualcast pending",
+     "cond": [
+      "gauge:BlackMana>=50",
+      "gauge:WhiteMana>=50",
+      "status.self:連續魔法 absent",
+      "target.in_melee_range"
+     ],
+     "do": [
+      {
+       "actionId": 7527,
+       "name": "魔回刺",
+       "en": "Enchanted Riposte"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S5: full combo at 50|50. Do not start while Dualcast is up (any non-ability action cancels it, sheet trait 216)."
+    },
+    {
+     "id": "RDM.b4.st.3",
+     "when": "Acceleration ready, Dualcast not up, no melee in progress",
+     "cond": [
+      "level>=50",
+      "cooldown.ready:7518",
+      "status.self:連續魔法 absent",
+      "status.self:促進 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7518,
+       "name": "促進",
+       "en": "Acceleration"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S5 (Lv50): Acceleration makes the next Verthunder/Veraero/Scatter instant and guarantees the proc. 55s recast with a single charge here, so use on cooldown (no charge to hold for movement until Lv88, S4)."
+    },
+    {
+     "id": "RDM.b4.st.4a",
+     "when": "Verfire/Verstone proc",
+     "cond": [
+      "status.self:赤火焰預備 present",
+      "status.self:連續魔法 absent",
+      "mana.lower:black"
+     ],
+     "do": [
+      {
+       "actionId": 7510,
+       "name": "赤火焰",
+       "en": "Verfire"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S5 (Lv51-60 single target): Jolt into Verthunder/Veraero, procs over Jolt."
+    },
+    {
+     "id": "RDM.b4.st.4b",
+     "when": "Verfire/Verstone proc",
+     "cond": [
+      "status.self:赤巨岩預備 present",
+      "status.self:連續魔法 absent",
+      "mana.lower:white"
+     ],
+     "do": [
+      {
+       "actionId": 7511,
+       "name": "赤巨岩",
+       "en": "Verstone"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S5 (Lv51-60 single target): Jolt into Verthunder/Veraero, procs over Jolt."
+    },
+    {
+     "id": "RDM.b4.st.5.1",
+     "when": "Dualcast (連續魔法) is up: spend it on the long-cast spell of the lower mana",
+     "cond": [
+      "status.self:連續魔法 present",
+      "mana.lower:black"
+     ],
+     "do": [
+      {
+       "actionId": 7505,
+       "name": "赤雷電",
+       "en": "Verthunder"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Spell of the lower mana."
+    },
+    {
+     "id": "RDM.b4.st.5.2",
+     "when": "Dualcast (連續魔法) is up: spend it on the long-cast spell of the lower mana",
+     "cond": [
+      "status.self:連續魔法 present",
+      "mana.lower:white"
+     ],
+     "do": [
+      {
+       "actionId": 7507,
+       "name": "赤勁風",
+       "en": "Veraero"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Spell of the lower mana."
+    },
+    {
+     "id": "RDM.b4.st.6",
+     "when": "otherwise",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 7503,
+       "name": "搖盪",
+       "en": "Jolt"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": [
+    {
+     "id": "RDM.b4.aoe.am3",
+     "when": "Moulinet step 3",
+     "cond": [
+      "combo.last:37002",
+      "level>=52",
+      "enemies.near.target(5)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 37003,
+       "name": "魔劃圓斬・三段",
+       "en": "Enchanted Moulinet Trois"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Third Enchanted Moulinet (15|15, S5)."
+    },
+    {
+     "id": "RDM.b4.aoe.am2",
+     "when": "Moulinet step 2",
+     "cond": [
+      "combo.last:7530",
+      "level>=52",
+      "enemies.near.target(5)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 37002,
+       "name": "魔劃圓斬・二段",
+       "en": "Enchanted Moulinet Deux"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Second Enchanted Moulinet (15|15, S5)."
+    },
+    {
+     "id": "RDM.b4.aoe.am1",
+     "when": "start Moulinet at 50|50 (or free stacks)",
+     "cond": [
+      "gauge:BlackMana>=50",
+      "gauge:WhiteMana>=50",
+      "status.self:連續魔法 absent",
+      "level>=52",
+      "enemies.near.target(5)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 7530,
+       "name": "魔劃圓斬・一段",
+       "en": "Enchanted Moulinet"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S5: at 50|50 press Moulinet three times as the AoE mana spend."
+    },
+    {
+     "id": "RDM.b4.aoe.2",
+     "when": "Dualcast (連續魔法) is up: spend it on the long-cast spell of the lower mana",
+     "cond": [
+      "status.self:連續魔法 present",
+      "enemies.near.target(5)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 7509,
+       "name": "散碎",
+       "en": "Scatter"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Verthunder II/Veraero II into Scatter."
+    },
+    {
+     "id": "RDM.b4.aoe.3.1",
+     "when": "3+ enemies, no Dualcast",
+     "cond": [
+      "enemies.near.target(5)>=3",
+      "status.self:連續魔法 absent",
+      "mana.lower:black"
+     ],
+     "do": [
+      {
+       "actionId": 16524,
+       "name": "赤中雷電",
+       "en": "Verthunder II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": ""
+    },
+    {
+     "id": "RDM.b4.aoe.3.2",
+     "when": "3+ enemies, no Dualcast",
+     "cond": [
+      "enemies.near.target(5)>=3",
+      "status.self:連續魔法 absent",
+      "mana.lower:white"
+     ],
+     "do": [
+      {
+       "actionId": 16525,
+       "name": "赤中勁風",
+       "en": "Veraero II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": ""
+    }
+   ],
+   "thresholdArithmetic": "3 (S5, S4).",
+   "burst": [
+    {
+     "id": "RDM.b4.burst.1",
+     "when": "Embolden on cooldown",
+     "cond": [
+      "level>=58",
+      "cooldown.ready:7520"
+     ],
+     "do": [
+      {
+       "actionId": 7520,
+       "name": "鼓勵",
+       "en": "Embolden"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S5: party buff on cooldown; S4: keep aligned with the party's buffs (120s). (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "RDM.b4.burst.2.1",
+     "when": "Fleche, Contre Sixte, Engagement, Corps-a-corps on cooldown",
+     "cond": [
+      "cooldown.ready:7517"
+     ],
+     "do": [
+      {
+       "actionId": 7517,
+       "name": "飛刺",
+       "en": "Fleche"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S5 Lv51-60: oGCDs on cooldown; Contre Sixte (Lv56) AoE oGCD on cooldown."
+    },
+    {
+     "id": "RDM.b4.burst.2.2",
+     "when": "Fleche, Contre Sixte, Engagement, Corps-a-corps on cooldown",
+     "cond": [
+      "level>=56",
+      "cooldown.ready:7519"
+     ],
+     "do": [
+      {
+       "actionId": 7519,
+       "name": "六分反擊",
+       "en": "Contre Sixte"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S5 Lv51-60: oGCDs on cooldown; Contre Sixte (Lv56) AoE oGCD on cooldown."
+    },
+    {
+     "id": "RDM.b4.burst.2.3",
+     "when": "Fleche, Contre Sixte, Engagement, Corps-a-corps on cooldown",
+     "cond": [
+      "cooldown.ready:16527"
+     ],
+     "do": [
+      {
+       "actionId": 16527,
+       "name": "交劍",
+       "en": "Engagement"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S5 Lv51-60: oGCDs on cooldown; Contre Sixte (Lv56) AoE oGCD on cooldown."
+    },
+    {
+     "id": "RDM.b4.burst.2.4",
+     "when": "Fleche, Contre Sixte, Engagement, Corps-a-corps on cooldown",
+     "cond": [
+      "cooldown.ready:7506"
+     ],
+     "do": [
+      {
+       "actionId": 7506,
+       "name": "短兵相接",
+       "en": "Corps-a-corps"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S5 Lv51-60: oGCDs on cooldown; Contre Sixte (Lv56) AoE oGCD on cooldown."
+    }
+   ],
+   "resource": [],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "RDM.b4.mv.1.1",
+     "when": "moving, no Dualcast",
+     "cond": [
+      "moving",
+      "status.self:連續魔法 absent",
+      "cooldown.ready:7518",
+      "status.self:促進 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7518,
+       "name": "促進",
+       "en": "Acceleration"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S4 (movement): Acceleration and Swiftcast keep casting while moving. (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "RDM.b4.mv.1.2",
+     "when": "moving, no Dualcast",
+     "cond": [
+      "moving",
+      "status.self:連續魔法 absent",
+      "cooldown.ready:7561"
+     ],
+     "do": [
+      {
+       "actionId": 7561,
+       "name": "即刻詠唱",
+       "en": "Swiftcast"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S4 (movement): Acceleration and Swiftcast keep casting while moving. (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "RDM.b4.mv.2.1",
+     "when": "moving, Dualcast up",
+     "cond": [
+      "moving",
+      "status.self:連續魔法 present",
+      "mana.lower:black"
+     ],
+     "do": [
+      {
+       "actionId": 7505,
+       "name": "赤雷電",
+       "en": "Verthunder"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Instant after Dualcast.",
+     "note": ""
+    },
+    {
+     "id": "RDM.b4.mv.2.2",
+     "when": "moving, Dualcast up",
+     "cond": [
+      "moving",
+      "status.self:連續魔法 present",
+      "mana.lower:white"
+     ],
+     "do": [
+      {
+       "actionId": 7507,
+       "name": "赤勁風",
+       "en": "Veraero"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Instant after Dualcast.",
+     "note": ""
+    },
+    {
+     "id": "RDM.b4.mv.2.3",
+     "when": "moving, Dualcast up",
+     "cond": [
+      "moving",
+      "status.self:連續魔法 present"
+     ],
+     "do": [
+      {
+       "actionId": 7509,
+       "name": "散碎",
+       "en": "Scatter"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Instant after Dualcast.",
+     "note": ""
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "RDM.b4.du.1",
+     "when": "no target available but a Dualcast is needed / party hurt",
+     "cond": [
+      "level>=54",
+      "party.lowest.hp.pct<=50"
+     ],
+     "do": [
+      {
+       "actionId": 7514,
+       "name": "赤療傷",
+       "en": "Vercure"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S5: Vercure is mainly a Dualcast source when no target is available; 350 potency heal (sheet row 7514) otherwise."
+    },
+    {
+     "id": "RDM.b4.du.2",
+     "when": "MP low",
+     "cond": [
+      "mp.pct<=60",
+      "cooldown.ready:7562"
+     ],
+     "do": [
+      {
+       "actionId": 7562,
+       "name": "醒夢",
+       "en": "Lucid Dreaming"
+      }
+     ],
+     "basis": "recall",
+     "note": ""
+    },
+    {
+     "id": "RDM.b4.du.3",
+     "when": "boss magic attack",
+     "cond": [
+      "target.boss",
+      "incoming.raidwide"
+     ],
+     "do": [
+      {
+       "actionId": 7560,
+       "name": "昏亂",
+       "en": "Addle"
+      }
+     ],
+     "basis": "recall",
+     "note": ""
+    }
+   ],
+   "threshold": 3,
+   "opener": null
+  },
+  {
+   "id": "RDM.b5",
+   "levelMin": 60,
+   "levelMax": 67,
+   "kitChange": "魔元化 (7521, Lv60 via quest, 120s: 對自身附加3階魔法劍術, 魔回刺/魔交擊斬/魔連攻 and Moulinet cost no mana; it cancels a combo in progress and extends melee range per S7); 震盪 (7524, Lv62, 280 potency, Jolt II); 赤復活 (7523, Lv64, cast 10s, 24 MP); 衝擊 (16526, Lv66, replaces Scatter). Lv62 trait: Verthunder/Veraero 360, Verfire/Verstone 300.",
+   "newActions": [
+    {
+     "id": 7521,
+     "name": "魔元化",
+     "lv": 60
+    },
+    {
+     "id": 7524,
+     "name": "震盪",
+     "lv": 62
+    },
+    {
+     "id": 7523,
+     "name": "赤復活",
+     "lv": 64
+    },
+    {
+     "id": 16526,
+     "name": "衝擊",
+     "lv": 66
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "RDM.b5.st.1",
+     "when": "Manafication ready and not mid-combo; mana for the combo is high or Embolden is coming",
+     "cond": [
+      "level>=60",
+      "cooldown.ready:7521",
+      "status.self:連續魔法 absent",
+      "target.in_melee_range"
+     ],
+     "do": [
+      {
+       "actionId": 7521,
+       "name": "魔元化",
+       "en": "Manafication"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S5 (Lv60): Manafication gives three free melee GCDs; it breaks combos, so use it only before or after a melee combo. S6: use it right before the melee combo. (also cited S6, which cover other levels)"
+    },
+    {
+     "id": "RDM.b5.st.m3",
+     "when": "melee step 3",
+     "cond": [
+      "combo.last:7528"
+     ],
+     "do": [
+      {
+       "actionId": 7529,
+       "name": "魔連攻",
+       "en": "Enchanted Redoublement"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Enchanted Redoublement (15|15) completes the 3-hit combo (S5)."
+    },
+    {
+     "id": "RDM.b5.st.m2",
+     "when": "melee step 2",
+     "cond": [
+      "combo.last:7527"
+     ],
+     "do": [
+      {
+       "actionId": 7528,
+       "name": "魔交擊斬",
+       "en": "Enchanted Zwerchhau"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Enchanted Zwerchhau (15|15)."
+    },
+    {
+     "id": "RDM.b5.st.m1a",
+     "when": "start melee with free Magicked Swordplay stacks",
+     "cond": [
+      "level>=60",
+      "status.self:魔法劍術 present",
+      "status.self:連續魔法 absent",
+      "target.in_melee_range"
+     ],
+     "do": [
+      {
+       "actionId": 7527,
+       "name": "魔回刺",
+       "en": "Enchanted Riposte"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Manafication stacks make the combo free (S5)."
+    },
+    {
+     "id": "RDM.b5.st.m1",
+     "when": "start melee at 50|50 mana, no Dualcast pending",
+     "cond": [
+      "gauge:BlackMana>=50",
+      "gauge:WhiteMana>=50",
+      "status.self:連續魔法 absent",
+      "target.in_melee_range"
+     ],
+     "do": [
+      {
+       "actionId": 7527,
+       "name": "魔回刺",
+       "en": "Enchanted Riposte"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S5: full combo at 50|50. Do not start while Dualcast is up (any non-ability action cancels it, sheet trait 216)."
+    },
+    {
+     "id": "RDM.b5.st.3",
+     "when": "Acceleration on cooldown",
+     "cond": [
+      "cooldown.ready:7518",
+      "status.self:連續魔法 absent",
+      "status.self:促進 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7518,
+       "name": "促進",
+       "en": "Acceleration"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": ""
+    },
+    {
+     "id": "RDM.b5.st.4a",
+     "when": "Verfire/Verstone proc",
+     "cond": [
+      "status.self:赤火焰預備 present",
+      "status.self:連續魔法 absent",
+      "mana.lower:black"
+     ],
+     "do": [
+      {
+       "actionId": 7510,
+       "name": "赤火焰",
+       "en": "Verfire"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S5 (Lv61-70): Jolt II / Impact are upgrades used like the originals; procs still replace the starter."
+    },
+    {
+     "id": "RDM.b5.st.4b",
+     "when": "Verfire/Verstone proc",
+     "cond": [
+      "status.self:赤巨岩預備 present",
+      "status.self:連續魔法 absent",
+      "mana.lower:white"
+     ],
+     "do": [
+      {
+       "actionId": 7511,
+       "name": "赤巨岩",
+       "en": "Verstone"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S5 (Lv61-70): Jolt II / Impact are upgrades used like the originals; procs still replace the starter."
+    },
+    {
+     "id": "RDM.b5.st.5.1",
+     "when": "Dualcast (連續魔法) is up: spend it on the long-cast spell of the lower mana",
+     "cond": [
+      "status.self:連續魔法 present",
+      "mana.lower:black"
+     ],
+     "do": [
+      {
+       "actionId": 7505,
+       "name": "赤雷電",
+       "en": "Verthunder"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": ""
+    },
+    {
+     "id": "RDM.b5.st.5.2",
+     "when": "Dualcast (連續魔法) is up: spend it on the long-cast spell of the lower mana",
+     "cond": [
+      "status.self:連續魔法 present",
+      "mana.lower:white"
+     ],
+     "do": [
+      {
+       "actionId": 7507,
+       "name": "赤勁風",
+       "en": "Veraero"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": ""
+    },
+    {
+     "id": "RDM.b5.st.6",
+     "when": "otherwise",
+     "cond": [
+      "level>=62"
+     ],
+     "do": [
+      {
+       "actionId": 7524,
+       "name": "震盪",
+       "en": "Jolt II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Jolt II (Lv62)."
+    },
+    {
+     "id": "RDM.b5.st.7",
+     "when": "Jolt at Lv60-61 (Jolt II unlocks at 62)",
+     "cond": [
+      "level<62"
+     ],
+     "do": [
+      {
+       "actionId": 7503,
+       "name": "搖盪",
+       "en": "Jolt"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Sheet: Jolt II 7524 is Lv62; below it Jolt (7503) is the Dualcast starter.",
+     "note": ""
+    }
+   ],
+   "aoe": [
+    {
+     "id": "RDM.b5.aoe.am3",
+     "when": "Moulinet step 3",
+     "cond": [
+      "combo.last:37002",
+      "enemies.near.target(5)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 37003,
+       "name": "魔劃圓斬・三段",
+       "en": "Enchanted Moulinet Trois"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Third Enchanted Moulinet (15|15, S5)."
+    },
+    {
+     "id": "RDM.b5.aoe.am2",
+     "when": "Moulinet step 2",
+     "cond": [
+      "combo.last:7530",
+      "enemies.near.target(5)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 37002,
+       "name": "魔劃圓斬・二段",
+       "en": "Enchanted Moulinet Deux"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Second Enchanted Moulinet (15|15, S5)."
+    },
+    {
+     "id": "RDM.b5.aoe.am1",
+     "when": "start Moulinet at 50|50 (or free stacks)",
+     "cond": [
+      "gauge:BlackMana>=50",
+      "gauge:WhiteMana>=50",
+      "status.self:連續魔法 absent",
+      "enemies.near.target(5)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 7530,
+       "name": "魔劃圓斬・一段",
+       "en": "Enchanted Moulinet"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S5: at 50|50 press Moulinet three times as the AoE mana spend."
+    },
+    {
+     "id": "RDM.b5.aoe.2.1",
+     "when": "Dualcast (連續魔法) is up: spend it on the long-cast spell of the lower mana",
+     "cond": [
+      "status.self:連續魔法 present",
+      "level>=66",
+      "enemies.near.target(5)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 16526,
+       "name": "衝擊",
+       "en": "Impact"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Impact (Lv66) replaces Scatter."
+    },
+    {
+     "id": "RDM.b5.aoe.2.2",
+     "when": "Dualcast (連續魔法) is up: spend it on the long-cast spell of the lower mana",
+     "cond": [
+      "status.self:連續魔法 present",
+      "level<66",
+      "enemies.near.target(5)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 7509,
+       "name": "散碎",
+       "en": "Scatter"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Impact (Lv66) replaces Scatter."
+    },
+    {
+     "id": "RDM.b5.aoe.3.1",
+     "when": "3+ enemies, no Dualcast",
+     "cond": [
+      "enemies.near.target(5)>=3",
+      "status.self:連續魔法 absent",
+      "mana.lower:black"
+     ],
+     "do": [
+      {
+       "actionId": 16524,
+       "name": "赤中雷電",
+       "en": "Verthunder II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": ""
+    },
+    {
+     "id": "RDM.b5.aoe.3.2",
+     "when": "3+ enemies, no Dualcast",
+     "cond": [
+      "enemies.near.target(5)>=3",
+      "status.self:連續魔法 absent",
+      "mana.lower:white"
+     ],
+     "do": [
+      {
+       "actionId": 16525,
+       "name": "赤中勁風",
+       "en": "Veraero II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": ""
+    }
+   ],
+   "thresholdArithmetic": "3 (S5, S4).",
+   "burst": [
+    {
+     "id": "RDM.b5.burst.1.1",
+     "when": "party burst",
+     "cond": [
+      "cooldown.ready:7520"
+     ],
+     "do": [
+      {
+       "actionId": 7520,
+       "name": "鼓勵",
+       "en": "Embolden"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "S4: Manafication (110s from Lv78, 120s here) pairs with Embolden (120s); S6: Embolden on the third melee-combo hit, then Manafication; use Fleche/Contre Sixte under the buff.",
+     "arithmetic": "Extrapolated: the cited source(s) S4,S6 cover other levels (S4=(90, 100); S6=(90, 100)) but this bracket is Lv60-67; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    },
+    {
+     "id": "RDM.b5.burst.1.2",
+     "when": "party burst",
+     "cond": [
+      "cooldown.ready:7521"
+     ],
+     "do": [
+      {
+       "actionId": 7521,
+       "name": "魔元化",
+       "en": "Manafication"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "S4: Manafication (110s from Lv78, 120s here) pairs with Embolden (120s); S6: Embolden on the third melee-combo hit, then Manafication; use Fleche/Contre Sixte under the buff.",
+     "arithmetic": "Extrapolated: the cited source(s) S4,S6 cover other levels (S4=(90, 100); S6=(90, 100)) but this bracket is Lv60-67; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    },
+    {
+     "id": "RDM.b5.burst.2.1",
+     "when": "oGCDs on cooldown",
+     "cond": [
+      "cooldown.ready:7517"
+     ],
+     "do": [
+      {
+       "actionId": 7517,
+       "name": "飛刺",
+       "en": "Fleche"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": ""
+    },
+    {
+     "id": "RDM.b5.burst.2.2",
+     "when": "oGCDs on cooldown",
+     "cond": [
+      "cooldown.ready:7519"
+     ],
+     "do": [
+      {
+       "actionId": 7519,
+       "name": "六分反擊",
+       "en": "Contre Sixte"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": ""
+    },
+    {
+     "id": "RDM.b5.burst.2.3",
+     "when": "oGCDs on cooldown",
+     "cond": [
+      "cooldown.ready:16527"
+     ],
+     "do": [
+      {
+       "actionId": 16527,
+       "name": "交劍",
+       "en": "Engagement"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": ""
+    },
+    {
+     "id": "RDM.b5.burst.2.4",
+     "when": "oGCDs on cooldown",
+     "cond": [
+      "cooldown.ready:7506"
+     ],
+     "do": [
+      {
+       "actionId": 7506,
+       "name": "短兵相接",
+       "en": "Corps-a-corps"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "RDM.b5.mv.1.1",
+     "when": "moving",
+     "cond": [
+      "moving",
+      "status.self:連續魔法 absent",
+      "cooldown.ready:7518",
+      "status.self:促進 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7518,
+       "name": "促進",
+       "en": "Acceleration"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "(also cited S4, which cover other levels)"
+    },
+    {
+     "id": "RDM.b5.mv.1.2",
+     "when": "moving",
+     "cond": [
+      "moving",
+      "status.self:連續魔法 absent",
+      "cooldown.ready:7561"
+     ],
+     "do": [
+      {
+       "actionId": 7561,
+       "name": "即刻詠唱",
+       "en": "Swiftcast"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "(also cited S4, which cover other levels)"
+    },
+    {
+     "id": "RDM.b5.mv.2.1",
+     "when": "moving, nothing instant",
+     "cond": [
+      "moving",
+      "cooldown.ready:16527"
+     ],
+     "do": [
+      {
+       "actionId": 16527,
+       "name": "交劍",
+       "en": "Engagement"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "oGCDs have no cast.",
+     "note": ""
+    },
+    {
+     "id": "RDM.b5.mv.2.2",
+     "when": "moving, nothing instant",
+     "cond": [
+      "moving",
+      "cooldown.ready:7506"
+     ],
+     "do": [
+      {
+       "actionId": 7506,
+       "name": "短兵相接",
+       "en": "Corps-a-corps"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "oGCDs have no cast.",
+     "note": ""
+    },
+    {
+     "id": "RDM.b5.mv.2.3",
+     "when": "moving, nothing instant",
+     "cond": [
+      "moving",
+      "cooldown.ready:7517"
+     ],
+     "do": [
+      {
+       "actionId": 7517,
+       "name": "飛刺",
+       "en": "Fleche"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "oGCDs have no cast.",
+     "note": ""
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "RDM.b5.rs.1",
+     "when": "raise under Dualcast",
+     "cond": [
+      "level>=64",
+      "party.dead>=1",
+      "status.self:連續魔法 present"
+     ],
+     "do": [
+      {
+       "actionId": 7523,
+       "name": "赤復活",
+       "en": "Verraise"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Verraise 10s cast (sheet 7523) vs 0s under Dualcast/Swiftcast.",
+     "note": ""
+    },
+    {
+     "id": "RDM.b5.rs.2",
+     "when": "raise under Swiftcast",
+     "cond": [
+      "level>=64",
+      "party.dead>=1",
+      "status.self:即刻詠唱 present"
+     ],
+     "do": [
+      {
+       "actionId": 7523,
+       "name": "赤復活",
+       "en": "Verraise"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Same: 0s cast under Swiftcast.",
+     "note": ""
+    },
+    {
+     "id": "RDM.b5.rs.3",
+     "when": "press Swiftcast when someone is dead",
+     "cond": [
+      "level>=64",
+      "party.dead>=1",
+      "cooldown.ready:7561",
+      "status.self:即刻詠唱 absent",
+      "status.self:連續魔法 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7561,
+       "name": "即刻詠唱",
+       "en": "Swiftcast"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "60s recast vs 10s cast.",
+     "note": ""
+    },
+    {
+     "id": "RDM.b5.rs.4",
+     "when": "hard-cast Verraise with Swiftcast on cooldown",
+     "cond": [
+      "level>=64",
+      "party.dead>=1",
+      "cooldown.notready:7561",
+      "status.self:連續魔法 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7523,
+       "name": "赤復活",
+       "en": "Verraise"
+      }
+     ],
+     "basis": "recall",
+     "note": "Only when safe (10s cast)."
+    },
+    {
+     "id": "RDM.b5.du.3",
+     "when": "MP low",
+     "cond": [
+      "mp.pct<=60",
+      "cooldown.ready:7562"
+     ],
+     "do": [
+      {
+       "actionId": 7562,
+       "name": "醒夢",
+       "en": "Lucid Dreaming"
+      }
+     ],
+     "basis": "recall",
+     "note": ""
+    }
+   ],
+   "threshold": 3,
+   "opener": null
+  },
+  {
+   "id": "RDM.b6",
+   "levelMin": 68,
+   "levelMax": 79,
+   "kitChange": "魔元集 trait (Lv68): the 3 melee hits (or 3 Moulinets) give 3 mana stacks; then Verthunder/Verthunder II turn into 赤火光 (7525, Lv68, +11 black) and Veraero/Veraero II into 赤神聖 (7526, Lv70, +11 white). 續斬 (16529, Lv76, Enchanted Reprise 16528 at 5|5). 六分反擊 recast 35s at Lv74 trait. 魔元化 recast 110s and +5% magic damage at Lv78.",
+   "newActions": [
+    {
+     "id": 7525,
+     "name": "赤火光",
+     "lv": 68
+    },
+    {
+     "id": 7526,
+     "name": "赤神聖",
+     "lv": 70
+    },
+    {
+     "id": 16529,
+     "name": "續斬",
+     "lv": 76
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "RDM.b6.st.1.1",
+     "when": "3 mana stacks: finisher of the lower mana",
+     "cond": [
+      "gauge:ManaStacks>=3",
+      "mana.lower:white",
+      "level>=70"
+     ],
+     "do": [
+      {
+       "actionId": 7526,
+       "name": "赤神聖",
+       "en": "Verholy"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S5 (Lv68/70): use the lower-mana finisher (it guarantees the matching proc); S6: choose by lower mana and procs. With black higher, Verholy (+11 white) and expect Verstone. (also cited S6, which cover other levels)"
+    },
+    {
+     "id": "RDM.b6.st.1.2f",
+     "when": "3 mana stacks: finisher of the lower mana",
+     "cond": [
+      "gauge:ManaStacks>=3",
+      "level<70"
+     ],
+     "do": [
+      {
+       "actionId": 7525,
+       "name": "赤火光",
+       "en": "Verflare"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S5 (Lv68/70): use the lower-mana finisher (it guarantees the matching proc); S6: choose by lower mana and procs. With black higher, Verholy (+11 white) and expect Verstone. Verholy unlocks at Lv70; Verflare is the only finisher at Lv68-69. (also cited S6, which cover other levels)"
+    },
+    {
+     "id": "RDM.b6.st.1.2",
+     "when": "3 mana stacks: finisher of the lower mana",
+     "cond": [
+      "gauge:ManaStacks>=3",
+      "mana.lower:black",
+      "level>=70"
+     ],
+     "do": [
+      {
+       "actionId": 7525,
+       "name": "赤火光",
+       "en": "Verflare"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S5 (Lv68/70): use the lower-mana finisher (it guarantees the matching proc); S6: choose by lower mana and procs. With black higher, Verholy (+11 white) and expect Verstone. (also cited S6, which cover other levels)"
+    },
+    {
+     "id": "RDM.b6.st.m3",
+     "when": "melee step 3",
+     "cond": [
+      "combo.last:7528"
+     ],
+     "do": [
+      {
+       "actionId": 7529,
+       "name": "魔連攻",
+       "en": "Enchanted Redoublement"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Enchanted Redoublement (15|15) completes the 3-hit combo (S5)."
+    },
+    {
+     "id": "RDM.b6.st.m2",
+     "when": "melee step 2",
+     "cond": [
+      "combo.last:7527"
+     ],
+     "do": [
+      {
+       "actionId": 7528,
+       "name": "魔交擊斬",
+       "en": "Enchanted Zwerchhau"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Enchanted Zwerchhau (15|15)."
+    },
+    {
+     "id": "RDM.b6.st.m1a",
+     "when": "start melee with free Magicked Swordplay stacks",
+     "cond": [
+      "level>=60",
+      "status.self:魔法劍術 present",
+      "status.self:連續魔法 absent",
+      "target.in_melee_range"
+     ],
+     "do": [
+      {
+       "actionId": 7527,
+       "name": "魔回刺",
+       "en": "Enchanted Riposte"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Manafication stacks make the combo free (S5)."
+    },
+    {
+     "id": "RDM.b6.st.m1",
+     "when": "start melee at 50|50 mana, no Dualcast pending",
+     "cond": [
+      "gauge:BlackMana>=50",
+      "gauge:WhiteMana>=50",
+      "status.self:連續魔法 absent",
+      "target.in_melee_range"
+     ],
+     "do": [
+      {
+       "actionId": 7527,
+       "name": "魔回刺",
+       "en": "Enchanted Riposte"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S5: full combo at 50|50. Do not start while Dualcast is up (any non-ability action cancels it, sheet trait 216)."
+    },
+    {
+     "id": "RDM.b6.st.3",
+     "when": "Manafication",
+     "cond": [
+      "cooldown.ready:7521",
+      "status.self:連續魔法 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7521,
+       "name": "魔元化",
+       "en": "Manafication"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S5 (Lv78): Manafication 110s."
+    },
+    {
+     "id": "RDM.b6.st.4",
+     "when": "Acceleration",
+     "cond": [
+      "cooldown.ready:7518",
+      "status.self:連續魔法 absent",
+      "status.self:促進 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7518,
+       "name": "促進",
+       "en": "Acceleration"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": ""
+    },
+    {
+     "id": "RDM.b6.st.5a",
+     "when": "procs",
+     "cond": [
+      "status.self:赤火焰預備 present",
+      "status.self:連續魔法 absent",
+      "mana.lower:black"
+     ],
+     "do": [
+      {
+       "actionId": 7510,
+       "name": "赤火焰",
+       "en": "Verfire"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S8"
+     ],
+     "note": "S8: use a proc first and start the next loop from it."
+    },
+    {
+     "id": "RDM.b6.st.5b",
+     "when": "procs",
+     "cond": [
+      "status.self:赤巨岩預備 present",
+      "status.self:連續魔法 absent",
+      "mana.lower:white"
+     ],
+     "do": [
+      {
+       "actionId": 7511,
+       "name": "赤巨岩",
+       "en": "Verstone"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S8"
+     ],
+     "note": "S8: use a proc first and start the next loop from it."
+    },
+    {
+     "id": "RDM.b6.st.6.1",
+     "when": "Dualcast (連續魔法) is up: spend it on the long-cast spell of the lower mana",
+     "cond": [
+      "status.self:連續魔法 present",
+      "mana.lower:black"
+     ],
+     "do": [
+      {
+       "actionId": 7505,
+       "name": "赤雷電",
+       "en": "Verthunder"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S8"
+     ],
+     "note": "Loop: Jolt, Veraero, Verstone, Verthunder, Verfire alternating the mana (S8)."
+    },
+    {
+     "id": "RDM.b6.st.6.2",
+     "when": "Dualcast (連續魔法) is up: spend it on the long-cast spell of the lower mana",
+     "cond": [
+      "status.self:連續魔法 present",
+      "mana.lower:white"
+     ],
+     "do": [
+      {
+       "actionId": 7507,
+       "name": "赤勁風",
+       "en": "Veraero"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S8"
+     ],
+     "note": "Loop: Jolt, Veraero, Verstone, Verthunder, Verfire alternating the mana (S8)."
+    },
+    {
+     "id": "RDM.b6.st.7",
+     "when": "otherwise",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 7524,
+       "name": "震盪",
+       "en": "Jolt II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": [
+    {
+     "id": "RDM.b6.aoe.1.1",
+     "when": "3 stacks",
+     "cond": [
+      "gauge:ManaStacks>=3",
+      "enemies.near.target(5)>=3",
+      "mana.lower:white",
+      "level>=70"
+     ],
+     "do": [
+      {
+       "actionId": 7526,
+       "name": "赤神聖",
+       "en": "Verholy"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S8"
+     ],
+     "note": "S8: after Moulinet x3 cast Verholy/Verflare."
+    },
+    {
+     "id": "RDM.b6.aoe.1.2f",
+     "when": "3 stacks",
+     "cond": [
+      "gauge:ManaStacks>=3",
+      "enemies.near.target(5)>=3",
+      "level<70"
+     ],
+     "do": [
+      {
+       "actionId": 7525,
+       "name": "赤火光",
+       "en": "Verflare"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S8"
+     ],
+     "note": "S8: after Moulinet x3 cast Verholy/Verflare. Verholy unlocks at Lv70; Verflare is the only finisher at Lv68-69."
+    },
+    {
+     "id": "RDM.b6.aoe.1.2",
+     "when": "3 stacks",
+     "cond": [
+      "gauge:ManaStacks>=3",
+      "enemies.near.target(5)>=3",
+      "mana.lower:black",
+      "level>=70"
+     ],
+     "do": [
+      {
+       "actionId": 7525,
+       "name": "赤火光",
+       "en": "Verflare"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S8"
+     ],
+     "note": "S8: after Moulinet x3 cast Verholy/Verflare."
+    },
+    {
+     "id": "RDM.b6.aoe.am3",
+     "when": "Moulinet step 3",
+     "cond": [
+      "combo.last:37002",
+      "enemies.near.target(5)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 37003,
+       "name": "魔劃圓斬・三段",
+       "en": "Enchanted Moulinet Trois"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Third Enchanted Moulinet (15|15, S5)."
+    },
+    {
+     "id": "RDM.b6.aoe.am2",
+     "when": "Moulinet step 2",
+     "cond": [
+      "combo.last:7530",
+      "enemies.near.target(5)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 37002,
+       "name": "魔劃圓斬・二段",
+       "en": "Enchanted Moulinet Deux"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Second Enchanted Moulinet (15|15, S5)."
+    },
+    {
+     "id": "RDM.b6.aoe.am1",
+     "when": "start Moulinet at 50|50 (or free stacks)",
+     "cond": [
+      "gauge:BlackMana>=50",
+      "gauge:WhiteMana>=50",
+      "status.self:連續魔法 absent",
+      "enemies.near.target(5)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 7530,
+       "name": "魔劃圓斬・一段",
+       "en": "Enchanted Moulinet"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S5: at 50|50 press Moulinet three times as the AoE mana spend."
+    },
+    {
+     "id": "RDM.b6.aoe.3",
+     "when": "Dualcast (連續魔法) is up: spend it on the long-cast spell of the lower mana",
+     "cond": [
+      "status.self:連續魔法 present",
+      "enemies.near.target(5)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 16526,
+       "name": "衝擊",
+       "en": "Impact"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S8"
+     ],
+     "note": "S8: Veraero II/Verthunder II alternately then Impact."
+    }
+   ],
+   "thresholdArithmetic": "3 (S5, S4, S8).",
+   "burst": [
+    {
+     "id": "RDM.b6.burst.1.1",
+     "when": "party burst",
+     "cond": [
+      "cooldown.ready:7520"
+     ],
+     "do": [
+      {
+       "actionId": 7520,
+       "name": "鼓勵",
+       "en": "Embolden"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "Embolden with Manafication; the melee combo plus finisher sit inside the 20s window.",
+     "arithmetic": "Extrapolated: the cited source(s) S4,S6 cover other levels (S4=(90, 100); S6=(90, 100)) but this bracket is Lv68-79; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    },
+    {
+     "id": "RDM.b6.burst.1.2",
+     "when": "party burst",
+     "cond": [
+      "cooldown.ready:7521"
+     ],
+     "do": [
+      {
+       "actionId": 7521,
+       "name": "魔元化",
+       "en": "Manafication"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "Embolden with Manafication; the melee combo plus finisher sit inside the 20s window.",
+     "arithmetic": "Extrapolated: the cited source(s) S4,S6 cover other levels (S4=(90, 100); S6=(90, 100)) but this bracket is Lv68-79; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    },
+    {
+     "id": "RDM.b6.burst.2.1",
+     "when": "oGCDs",
+     "cond": [
+      "cooldown.ready:7517"
+     ],
+     "do": [
+      {
+       "actionId": 7517,
+       "name": "飛刺",
+       "en": "Fleche"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": ""
+    },
+    {
+     "id": "RDM.b6.burst.2.2",
+     "when": "oGCDs",
+     "cond": [
+      "cooldown.ready:7519"
+     ],
+     "do": [
+      {
+       "actionId": 7519,
+       "name": "六分反擊",
+       "en": "Contre Sixte"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": ""
+    },
+    {
+     "id": "RDM.b6.burst.2.3",
+     "when": "oGCDs",
+     "cond": [
+      "cooldown.ready:16527"
+     ],
+     "do": [
+      {
+       "actionId": 16527,
+       "name": "交劍",
+       "en": "Engagement"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": ""
+    },
+    {
+     "id": "RDM.b6.burst.2.4",
+     "when": "oGCDs",
+     "cond": [
+      "cooldown.ready:7506"
+     ],
+     "do": [
+      {
+       "actionId": 7506,
+       "name": "短兵相接",
+       "en": "Corps-a-corps"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "RDM.b6.mv.1.1",
+     "when": "moving",
+     "cond": [
+      "moving",
+      "status.self:連續魔法 absent",
+      "cooldown.ready:7518",
+      "status.self:促進 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7518,
+       "name": "促進",
+       "en": "Acceleration"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "",
+     "arithmetic": "Extrapolated: the cited source(s) S4 cover other levels (S4=(90, 100)) but this bracket is Lv68-79; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    },
+    {
+     "id": "RDM.b6.mv.1.2",
+     "when": "moving",
+     "cond": [
+      "moving",
+      "status.self:連續魔法 absent",
+      "cooldown.ready:7561"
+     ],
+     "do": [
+      {
+       "actionId": 7561,
+       "name": "即刻詠唱",
+       "en": "Swiftcast"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "",
+     "arithmetic": "Extrapolated: the cited source(s) S4 cover other levels (S4=(90, 100)) but this bracket is Lv68-79; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    },
+    {
+     "id": "RDM.b6.mv.2.1",
+     "when": "moving, nothing instant and in range",
+     "cond": [
+      "moving",
+      "target.in_melee_range",
+      "level>=76",
+      "gauge:BlackMana>=5",
+      "gauge:WhiteMana>=5"
+     ],
+     "do": [
+      {
+       "actionId": 16528,
+       "name": "魔續斬",
+       "en": "Enchanted Reprise"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": ""
+    },
+    {
+     "id": "RDM.b6.mv.2.2",
+     "when": "moving, nothing instant and in range",
+     "cond": [
+      "moving",
+      "target.in_melee_range",
+      "level>=76"
+     ],
+     "do": [
+      {
+       "actionId": 16529,
+       "name": "續斬",
+       "en": "Reprise"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": ""
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "RDM.b6.rs.1",
+     "when": "raise under Dualcast",
+     "cond": [
+      "level>=64",
+      "party.dead>=1",
+      "status.self:連續魔法 present"
+     ],
+     "do": [
+      {
+       "actionId": 7523,
+       "name": "赤復活",
+       "en": "Verraise"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Verraise 10s cast (sheet 7523) vs 0s under Dualcast/Swiftcast.",
+     "note": ""
+    },
+    {
+     "id": "RDM.b6.rs.2",
+     "when": "raise under Swiftcast",
+     "cond": [
+      "level>=64",
+      "party.dead>=1",
+      "status.self:即刻詠唱 present"
+     ],
+     "do": [
+      {
+       "actionId": 7523,
+       "name": "赤復活",
+       "en": "Verraise"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Same: 0s cast under Swiftcast.",
+     "note": ""
+    },
+    {
+     "id": "RDM.b6.rs.3",
+     "when": "press Swiftcast when someone is dead",
+     "cond": [
+      "level>=64",
+      "party.dead>=1",
+      "cooldown.ready:7561",
+      "status.self:即刻詠唱 absent",
+      "status.self:連續魔法 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7561,
+       "name": "即刻詠唱",
+       "en": "Swiftcast"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "60s recast vs 10s cast.",
+     "note": ""
+    },
+    {
+     "id": "RDM.b6.rs.4",
+     "when": "hard-cast Verraise with Swiftcast on cooldown",
+     "cond": [
+      "level>=64",
+      "party.dead>=1",
+      "cooldown.notready:7561",
+      "status.self:連續魔法 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7523,
+       "name": "赤復活",
+       "en": "Verraise"
+      }
+     ],
+     "basis": "recall",
+     "note": "Only when safe (10s cast)."
+    },
+    {
+     "id": "RDM.b6.du.2",
+     "when": "MP low",
+     "cond": [
+      "mp.pct<=60",
+      "cooldown.ready:7562"
+     ],
+     "do": [
+      {
+       "actionId": 7562,
+       "name": "醒夢",
+       "en": "Lucid Dreaming"
+      }
+     ],
+     "basis": "recall",
+     "note": ""
+    }
+   ],
+   "threshold": 3,
+   "opener": null
+  },
+  {
+   "id": "RDM.b7",
+   "levelMin": 80,
+   "levelMax": 89,
+   "kitChange": "焦熱 (16530, Lv80, the 5th hit after the finisher, +4 each mana); 赤大雷電/赤大勁風 (25855/25856, Lv82); 激盪 (37004, Lv84, Jolt III 360 potency); 抗死 (25857, Lv86, party -10% magic damage, +5% healing, 10s); 促進 gets 2 charges at Lv88.",
+   "newActions": [
+    {
+     "id": 16530,
+     "name": "焦熱",
+     "lv": 80
+    },
+    {
+     "id": 25855,
+     "name": "赤大雷電",
+     "lv": 82
+    },
+    {
+     "id": 37004,
+     "name": "激盪",
+     "lv": 84
+    },
+    {
+     "id": 25857,
+     "name": "抗死",
+     "lv": 86
+    }
+   ],
+   "opener": [
+    {
+     "id": "RDM.b7.op.1",
+     "when": "pre-pull cast and burst",
+     "cond": [
+      "time.since.combat.start<=0s",
+      "level>=82"
+     ],
+     "do": [
+      {
+       "actionId": 25855,
+       "name": "赤大雷電",
+       "en": "Verthunder III"
+      },
+      {
+       "actionId": 25856,
+       "name": "赤大勁風",
+       "en": "Veraero III"
+      },
+      {
+       "actionId": 7561,
+       "name": "即刻詠唱",
+       "en": "Swiftcast"
+      },
+      {
+       "actionId": 7518,
+       "name": "促進",
+       "en": "Acceleration"
+      },
+      {
+       "actionId": 7521,
+       "name": "魔元化",
+       "en": "Manafication"
+      },
+      {
+       "actionId": 7520,
+       "name": "鼓勵",
+       "en": "Embolden"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S7"
+     ],
+     "note": "S7 (Lv80): pre-pull Verthunder to land at 0, its Dualcast powers Veraero; Swiftcast + Acceleration for two instant GCDs, Manafication + Embolden inside that window, then the melee combo. Black-heavy start sets the Verstone proc after Verholy, white-heavy sets Verfire after Verflare. (also cited S6, which cover other levels)",
+     "sequence": true
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "RDM.b7.st.1a",
+     "when": "Scorch after the finisher",
+     "cond": [
+      "combo.last:7525"
+     ],
+     "do": [
+      {
+       "actionId": 16530,
+       "name": "焦熱",
+       "en": "Scorch"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S5 Lv80: Scorch is the second finisher; it replaces Jolt/Impact when available."
+    },
+    {
+     "id": "RDM.b7.st.1b",
+     "when": "Scorch after the finisher",
+     "cond": [
+      "combo.last:7526"
+     ],
+     "do": [
+      {
+       "actionId": 16530,
+       "name": "焦熱",
+       "en": "Scorch"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S5 Lv80: Scorch is the second finisher; it replaces Jolt/Impact when available."
+    },
+    {
+     "id": "RDM.b7.st.2.1",
+     "when": "3 stacks",
+     "cond": [
+      "gauge:ManaStacks>=3",
+      "mana.lower:white"
+     ],
+     "do": [
+      {
+       "actionId": 7526,
+       "name": "赤神聖",
+       "en": "Verholy"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "(also cited S6, which cover other levels)"
+    },
+    {
+     "id": "RDM.b7.st.2.2",
+     "when": "3 stacks",
+     "cond": [
+      "gauge:ManaStacks>=3",
+      "mana.lower:black"
+     ],
+     "do": [
+      {
+       "actionId": 7525,
+       "name": "赤火光",
+       "en": "Verflare"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "(also cited S6, which cover other levels)"
+    },
+    {
+     "id": "RDM.b7.st.m3",
+     "when": "melee step 3",
+     "cond": [
+      "combo.last:7528"
+     ],
+     "do": [
+      {
+       "actionId": 7529,
+       "name": "魔連攻",
+       "en": "Enchanted Redoublement"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Enchanted Redoublement (15|15) completes the 3-hit combo (S5)."
+    },
+    {
+     "id": "RDM.b7.st.m2",
+     "when": "melee step 2",
+     "cond": [
+      "combo.last:7527"
+     ],
+     "do": [
+      {
+       "actionId": 7528,
+       "name": "魔交擊斬",
+       "en": "Enchanted Zwerchhau"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Enchanted Zwerchhau (15|15)."
+    },
+    {
+     "id": "RDM.b7.st.m1a",
+     "when": "start melee with free Magicked Swordplay stacks",
+     "cond": [
+      "level>=60",
+      "status.self:魔法劍術 present",
+      "status.self:連續魔法 absent",
+      "target.in_melee_range"
+     ],
+     "do": [
+      {
+       "actionId": 7527,
+       "name": "魔回刺",
+       "en": "Enchanted Riposte"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Manafication stacks make the combo free (S5)."
+    },
+    {
+     "id": "RDM.b7.st.m1",
+     "when": "start melee at 50|50 mana, no Dualcast pending",
+     "cond": [
+      "gauge:BlackMana>=50",
+      "gauge:WhiteMana>=50",
+      "status.self:連續魔法 absent",
+      "target.in_melee_range"
+     ],
+     "do": [
+      {
+       "actionId": 7527,
+       "name": "魔回刺",
+       "en": "Enchanted Riposte"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S5: full combo at 50|50. Do not start while Dualcast is up (any non-ability action cancels it, sheet trait 216)."
+    },
+    {
+     "id": "RDM.b7.st.4a",
+     "when": "procs over Jolt III",
+     "cond": [
+      "status.self:赤火焰預備 present",
+      "status.self:連續魔法 absent",
+      "mana.lower:black"
+     ],
+     "do": [
+      {
+       "actionId": 7510,
+       "name": "赤火焰",
+       "en": "Verfire"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S4: on 1-2 targets cast Verfire/Verstone before Verthunder/Veraero III. S5: Jolt III hits harder than Verfire/Verstone until Lv94 but Verfire/Verstone yields more mana: prefer procs unless optimizing top-end. (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "RDM.b7.st.4b",
+     "when": "procs over Jolt III",
+     "cond": [
+      "status.self:赤巨岩預備 present",
+      "status.self:連續魔法 absent",
+      "mana.lower:white"
+     ],
+     "do": [
+      {
+       "actionId": 7511,
+       "name": "赤巨岩",
+       "en": "Verstone"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S4: on 1-2 targets cast Verfire/Verstone before Verthunder/Veraero III. S5: Jolt III hits harder than Verfire/Verstone until Lv94 but Verfire/Verstone yields more mana: prefer procs unless optimizing top-end. (also cited S4, which cover other levels)"
+    },
+    {
+     "id": "RDM.b7.st.5.1",
+     "when": "Dualcast (連續魔法) is up: spend it on the long-cast spell of the lower mana",
+     "cond": [
+      "status.self:連續魔法 present",
+      "mana.lower:black",
+      "level>=82"
+     ],
+     "do": [
+      {
+       "actionId": 25855,
+       "name": "赤大雷電",
+       "en": "Verthunder III"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "",
+     "arithmetic": "Extrapolated: the cited source(s) S4 cover other levels (S4=(90, 100)) but this bracket is Lv80-89; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    },
+    {
+     "id": "RDM.b7.st.5.2",
+     "when": "Dualcast (連續魔法) is up: spend it on the long-cast spell of the lower mana",
+     "cond": [
+      "status.self:連續魔法 present",
+      "mana.lower:white",
+      "level>=82"
+     ],
+     "do": [
+      {
+       "actionId": 25856,
+       "name": "赤大勁風",
+       "en": "Veraero III"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "",
+     "arithmetic": "Extrapolated: the cited source(s) S4 cover other levels (S4=(90, 100)) but this bracket is Lv80-89; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    },
+    {
+     "id": "RDM.b7.st.5.3",
+     "when": "Dualcast (連續魔法) is up: spend it on the long-cast spell of the lower mana",
+     "cond": [
+      "status.self:連續魔法 present",
+      "mana.lower:black",
+      "level<82"
+     ],
+     "do": [
+      {
+       "actionId": 7505,
+       "name": "赤雷電",
+       "en": "Verthunder"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "",
+     "arithmetic": "Extrapolated: the cited source(s) S4 cover other levels (S4=(90, 100)) but this bracket is Lv80-89; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    },
+    {
+     "id": "RDM.b7.st.5.4",
+     "when": "Dualcast (連續魔法) is up: spend it on the long-cast spell of the lower mana",
+     "cond": [
+      "status.self:連續魔法 present",
+      "mana.lower:white",
+      "level<82"
+     ],
+     "do": [
+      {
+       "actionId": 7507,
+       "name": "赤勁風",
+       "en": "Veraero"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "",
+     "arithmetic": "Extrapolated: the cited source(s) S4 cover other levels (S4=(90, 100)) but this bracket is Lv80-89; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    },
+    {
+     "id": "RDM.b7.st.6.1",
+     "when": "otherwise",
+     "cond": [
+      "level>=84"
+     ],
+     "do": [
+      {
+       "actionId": 37004,
+       "name": "激盪",
+       "en": "Jolt III"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": ""
+    },
+    {
+     "id": "RDM.b7.st.6.2",
+     "when": "otherwise",
+     "cond": [
+      "level<84"
+     ],
+     "do": [
+      {
+       "actionId": 7524,
+       "name": "震盪",
+       "en": "Jolt II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": [
+    {
+     "id": "RDM.b7.aoe.1.1",
+     "when": "3 stacks",
+     "cond": [
+      "gauge:ManaStacks>=3",
+      "enemies.near.target(5)>=3",
+      "mana.lower:white"
+     ],
+     "do": [
+      {
+       "actionId": 7526,
+       "name": "赤神聖",
+       "en": "Verholy"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "S6: Enmuline three-hit combo then Holy/Flare, Scorch/Resolution also hit AoE.",
+     "arithmetic": "Extrapolated: the cited source(s) S6 cover other levels (S6=(90, 100)) but this bracket is Lv80-89; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    },
+    {
+     "id": "RDM.b7.aoe.1.2",
+     "when": "3 stacks",
+     "cond": [
+      "gauge:ManaStacks>=3",
+      "enemies.near.target(5)>=3",
+      "mana.lower:black"
+     ],
+     "do": [
+      {
+       "actionId": 7525,
+       "name": "赤火光",
+       "en": "Verflare"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "S6: Enmuline three-hit combo then Holy/Flare, Scorch/Resolution also hit AoE.",
+     "arithmetic": "Extrapolated: the cited source(s) S6 cover other levels (S6=(90, 100)) but this bracket is Lv80-89; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    },
+    {
+     "id": "RDM.b7.aoe.1.3a",
+     "when": "3 stacks",
+     "cond": [
+      "enemies.near.target(5)>=3",
+      "combo.last:7525"
+     ],
+     "do": [
+      {
+       "actionId": 16530,
+       "name": "焦熱",
+       "en": "Scorch"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "S6: Enmuline three-hit combo then Holy/Flare, Scorch/Resolution also hit AoE.",
+     "arithmetic": "Extrapolated: the cited source(s) S6 cover other levels (S6=(90, 100)) but this bracket is Lv80-89; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    },
+    {
+     "id": "RDM.b7.aoe.1.3b",
+     "when": "3 stacks",
+     "cond": [
+      "enemies.near.target(5)>=3",
+      "combo.last:7526"
+     ],
+     "do": [
+      {
+       "actionId": 16530,
+       "name": "焦熱",
+       "en": "Scorch"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "S6: Enmuline three-hit combo then Holy/Flare, Scorch/Resolution also hit AoE.",
+     "arithmetic": "Extrapolated: the cited source(s) S6 cover other levels (S6=(90, 100)) but this bracket is Lv80-89; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    },
+    {
+     "id": "RDM.b7.aoe.am3",
+     "when": "Moulinet step 3",
+     "cond": [
+      "combo.last:37002",
+      "enemies.near.target(5)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 37003,
+       "name": "魔劃圓斬・三段",
+       "en": "Enchanted Moulinet Trois"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Third Enchanted Moulinet (15|15, S5)."
+    },
+    {
+     "id": "RDM.b7.aoe.am2",
+     "when": "Moulinet step 2",
+     "cond": [
+      "combo.last:7530",
+      "enemies.near.target(5)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 37002,
+       "name": "魔劃圓斬・二段",
+       "en": "Enchanted Moulinet Deux"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Second Enchanted Moulinet (15|15, S5)."
+    },
+    {
+     "id": "RDM.b7.aoe.am1",
+     "when": "start Moulinet at 50|50 (or free stacks)",
+     "cond": [
+      "gauge:BlackMana>=50",
+      "gauge:WhiteMana>=50",
+      "status.self:連續魔法 absent",
+      "enemies.near.target(5)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 7530,
+       "name": "魔劃圓斬・一段",
+       "en": "Enchanted Moulinet"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S5: at 50|50 press Moulinet three times as the AoE mana spend."
+    },
+    {
+     "id": "RDM.b7.aoe.3.1",
+     "when": "starter",
+     "cond": [
+      "enemies.near.target(5)>=3",
+      "mana.lower:black",
+      "status.self:連續魔法 absent"
+     ],
+     "do": [
+      {
+       "actionId": 16524,
+       "name": "赤中雷電",
+       "en": "Verthunder II"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "S4: on 3+ targets Verthunder II/Veraero II then Impact.",
+     "arithmetic": "Extrapolated: the cited source(s) S4 cover other levels (S4=(90, 100)) but this bracket is Lv80-89; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    },
+    {
+     "id": "RDM.b7.aoe.3.2",
+     "when": "starter",
+     "cond": [
+      "enemies.near.target(5)>=3",
+      "mana.lower:white",
+      "status.self:連續魔法 absent"
+     ],
+     "do": [
+      {
+       "actionId": 16525,
+       "name": "赤中勁風",
+       "en": "Veraero II"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "S4: on 3+ targets Verthunder II/Veraero II then Impact.",
+     "arithmetic": "Extrapolated: the cited source(s) S4 cover other levels (S4=(90, 100)) but this bracket is Lv80-89; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    },
+    {
+     "id": "RDM.b7.aoe.3.3",
+     "when": "starter",
+     "cond": [
+      "enemies.near.target(5)>=3",
+      "status.self:連續魔法 present"
+     ],
+     "do": [
+      {
+       "actionId": 16526,
+       "name": "衝擊",
+       "en": "Impact"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "S4: on 3+ targets Verthunder II/Veraero II then Impact.",
+     "arithmetic": "Extrapolated: the cited source(s) S4 cover other levels (S4=(90, 100)) but this bracket is Lv80-89; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    }
+   ],
+   "thresholdArithmetic": "3 (S4: '3+ targets').",
+   "burst": [
+    {
+     "id": "RDM.b7.burst.1.1",
+     "when": "120s party buff window",
+     "cond": [
+      "cooldown.ready:7520"
+     ],
+     "do": [
+      {
+       "actionId": 7520,
+       "name": "鼓勵",
+       "en": "Embolden"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "S6: Embolden on the third melee hit; Manafication right before the melee combo; keep Manafication (110s) near Embolden (120s).",
+     "arithmetic": "Extrapolated: the cited source(s) S4,S6 cover other levels (S4=(90, 100); S6=(90, 100)) but this bracket is Lv80-89; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    },
+    {
+     "id": "RDM.b7.burst.1.2",
+     "when": "120s party buff window",
+     "cond": [
+      "cooldown.ready:7521"
+     ],
+     "do": [
+      {
+       "actionId": 7521,
+       "name": "魔元化",
+       "en": "Manafication"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "S6: Embolden on the third melee hit; Manafication right before the melee combo; keep Manafication (110s) near Embolden (120s).",
+     "arithmetic": "Extrapolated: the cited source(s) S4,S6 cover other levels (S4=(90, 100); S6=(90, 100)) but this bracket is Lv80-89; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    },
+    {
+     "id": "RDM.b7.burst.2.1",
+     "when": "oGCDs",
+     "cond": [
+      "cooldown.ready:7517"
+     ],
+     "do": [
+      {
+       "actionId": 7517,
+       "name": "飛刺",
+       "en": "Fleche"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": ""
+    },
+    {
+     "id": "RDM.b7.burst.2.2",
+     "when": "oGCDs",
+     "cond": [
+      "cooldown.ready:7519"
+     ],
+     "do": [
+      {
+       "actionId": 7519,
+       "name": "六分反擊",
+       "en": "Contre Sixte"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [
+    {
+     "id": "RDM.b7.res.1",
+     "when": "Acceleration: keep a charge for movement",
+     "cond": [
+      "level>=88",
+      "charges:7518>=2",
+      "status.self:促進 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7518,
+       "name": "促進",
+       "en": "Acceleration"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S4: avoid overcapping and save one charge for movement. (also cited S4, which cover other levels)"
+    }
+   ],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "RDM.b7.mv.1.1",
+     "when": "moving",
+     "cond": [
+      "moving",
+      "status.self:連續魔法 absent",
+      "cooldown.ready:7518",
+      "status.self:促進 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7518,
+       "name": "促進",
+       "en": "Acceleration"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "",
+     "arithmetic": "Extrapolated: the cited source(s) S4 cover other levels (S4=(90, 100)) but this bracket is Lv80-89; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    },
+    {
+     "id": "RDM.b7.mv.1.2",
+     "when": "moving",
+     "cond": [
+      "moving",
+      "status.self:連續魔法 absent",
+      "cooldown.ready:7561"
+     ],
+     "do": [
+      {
+       "actionId": 7561,
+       "name": "即刻詠唱",
+       "en": "Swiftcast"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "",
+     "arithmetic": "Extrapolated: the cited source(s) S4 cover other levels (S4=(90, 100)) but this bracket is Lv80-89; the TC sheet (S1) confirms the same actions exist at these levels, so the same step is applied."
+    },
+    {
+     "id": "RDM.b7.mv.2.1",
+     "when": "nothing instant, in range",
+     "cond": [
+      "moving",
+      "gauge:BlackMana>=5",
+      "gauge:WhiteMana>=5"
+     ],
+     "do": [
+      {
+       "actionId": 16528,
+       "name": "魔續斬",
+       "en": "Enchanted Reprise"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S6: Engagement over Displacement for movement; Reprise last resort. (also cited S6, which cover other levels)"
+    },
+    {
+     "id": "RDM.b7.mv.2.2",
+     "when": "nothing instant, in range",
+     "cond": [
+      "moving",
+      "cooldown.ready:16527"
+     ],
+     "do": [
+      {
+       "actionId": 16527,
+       "name": "交劍",
+       "en": "Engagement"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S6: Engagement over Displacement for movement; Reprise last resort. (also cited S6, which cover other levels)"
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "RDM.b7.rs.1",
+     "when": "raise under Dualcast",
+     "cond": [
+      "level>=64",
+      "party.dead>=1",
+      "status.self:連續魔法 present"
+     ],
+     "do": [
+      {
+       "actionId": 7523,
+       "name": "赤復活",
+       "en": "Verraise"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Verraise 10s cast (sheet 7523) vs 0s under Dualcast/Swiftcast.",
+     "note": ""
+    },
+    {
+     "id": "RDM.b7.rs.2",
+     "when": "raise under Swiftcast",
+     "cond": [
+      "level>=64",
+      "party.dead>=1",
+      "status.self:即刻詠唱 present"
+     ],
+     "do": [
+      {
+       "actionId": 7523,
+       "name": "赤復活",
+       "en": "Verraise"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Same: 0s cast under Swiftcast.",
+     "note": ""
+    },
+    {
+     "id": "RDM.b7.rs.3",
+     "when": "press Swiftcast when someone is dead",
+     "cond": [
+      "level>=64",
+      "party.dead>=1",
+      "cooldown.ready:7561",
+      "status.self:即刻詠唱 absent",
+      "status.self:連續魔法 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7561,
+       "name": "即刻詠唱",
+       "en": "Swiftcast"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "60s recast vs 10s cast.",
+     "note": ""
+    },
+    {
+     "id": "RDM.b7.rs.4",
+     "when": "hard-cast Verraise with Swiftcast on cooldown",
+     "cond": [
+      "level>=64",
+      "party.dead>=1",
+      "cooldown.notready:7561",
+      "status.self:連續魔法 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7523,
+       "name": "赤復活",
+       "en": "Verraise"
+      }
+     ],
+     "basis": "recall",
+     "note": "Only when safe (10s cast)."
+    },
+    {
+     "id": "RDM.b7.du.1",
+     "when": "party magic raidwide incoming",
+     "cond": [
+      "level>=86",
+      "incoming.raidwide"
+     ],
+     "do": [
+      {
+       "actionId": 25857,
+       "name": "抗死",
+       "en": "Magick Barrier"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "10% mitigation for 10s per 120s.",
+     "note": "Magic Barrier (row 25857): -10% magic damage taken and +5% healing received for 10s on the party, 120s recast."
+    },
+    {
+     "id": "RDM.b7.du.3",
+     "when": "MP low",
+     "cond": [
+      "mp.pct<=60",
+      "cooldown.ready:7562"
+     ],
+     "do": [
+      {
+       "actionId": 7562,
+       "name": "醒夢",
+       "en": "Lucid Dreaming"
+      }
+     ],
+     "basis": "recall",
+     "note": ""
+    }
+   ],
+   "threshold": 3
+  },
+  {
+   "id": "RDM.b8",
+   "levelMin": 90,
+   "levelMax": 100,
+   "kitChange": "決斷 (25858, Lv90, line AoE, step after Scorch, +4 each mana); 魔元化 up to 6 stacks (Lv90 trait); 荊棘環繞 (37005, Lv92, granted by Embolden); 顯貴衝擊 (37006, Lv96, granted by Acceleration, replaces Jolt III/Impact); 光芒四射 (37007, Lv100, after all Manafication stacks are consumed). Lv94 trait raises many potencies (Verflare/Verholy 650, Scorch 750, Resolution 850, Fleche 480).",
+   "newActions": [
+    {
+     "id": 25858,
+     "name": "決斷",
+     "lv": 90
+    },
+    {
+     "id": 37005,
+     "name": "荊棘環繞",
+     "lv": 92
+    },
+    {
+     "id": 37006,
+     "name": "顯貴衝擊",
+     "lv": 96
+    },
+    {
+     "id": 37007,
+     "name": "光芒四射",
+     "lv": 100
+    }
+   ],
+   "opener": [
+    {
+     "id": "RDM.b8.op.1",
+     "when": "opener (GCD about 2.5s)",
+     "cond": [
+      "time.since.combat.start<=0s"
+     ],
+     "do": [
+      {
+       "actionId": 25855,
+       "name": "赤大雷電",
+       "en": "Verthunder III"
+      },
+      {
+       "actionId": 25856,
+       "name": "赤大勁風",
+       "en": "Veraero III"
+      },
+      {
+       "actionId": 7561,
+       "name": "即刻詠唱",
+       "en": "Swiftcast"
+      },
+      {
+       "actionId": 7518,
+       "name": "促進",
+       "en": "Acceleration"
+      },
+      {
+       "actionId": 7521,
+       "name": "魔元化",
+       "en": "Manafication"
+      },
+      {
+       "actionId": 7520,
+       "name": "鼓勵",
+       "en": "Embolden"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6"
+     ],
+     "note": "S6: Verthunder lands at 0s, then Veraero; Swiftcast + Acceleration give two instant GCDs, Manafication + Embolden before the melee combo. With black-heavy mana the finisher is Verholy and gives Verstone; the alternative is white-heavy and Verflare.",
+     "sequence": true
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "RDM.b8.st.1",
+     "when": "Resolution after Scorch",
+     "cond": [
+      "combo.last:16530"
+     ],
+     "do": [
+      {
+       "actionId": 25858,
+       "name": "決斷",
+       "en": "Resolution"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4",
+      "S6"
+     ],
+     "note": "Finisher chain Verflare/Verholy -> Scorch -> Resolution is the strongest part of the rotation (S4); Resolution also works single target (S6)."
+    },
+    {
+     "id": "RDM.b8.st.2a",
+     "when": "Scorch after the finisher",
+     "cond": [
+      "combo.last:7525"
+     ],
+     "do": [
+      {
+       "actionId": 16530,
+       "name": "焦熱",
+       "en": "Scorch"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "note": ""
+    },
+    {
+     "id": "RDM.b8.st.2b",
+     "when": "Scorch after the finisher",
+     "cond": [
+      "combo.last:7526"
+     ],
+     "do": [
+      {
+       "actionId": 16530,
+       "name": "焦熱",
+       "en": "Scorch"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "note": ""
+    },
+    {
+     "id": "RDM.b8.st.3.1",
+     "when": "3 stacks",
+     "cond": [
+      "gauge:ManaStacks>=3",
+      "mana.lower:white"
+     ],
+     "do": [
+      {
+       "actionId": 7526,
+       "name": "赤神聖",
+       "en": "Verholy"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "note": "S4: choose by lower mana and procs."
+    },
+    {
+     "id": "RDM.b8.st.3.2",
+     "when": "3 stacks",
+     "cond": [
+      "gauge:ManaStacks>=3",
+      "mana.lower:black"
+     ],
+     "do": [
+      {
+       "actionId": 7525,
+       "name": "赤火光",
+       "en": "Verflare"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "note": "S4: choose by lower mana and procs."
+    },
+    {
+     "id": "RDM.b8.st.m3",
+     "when": "melee step 3",
+     "cond": [
+      "combo.last:7528"
+     ],
+     "do": [
+      {
+       "actionId": 7529,
+       "name": "魔連攻",
+       "en": "Enchanted Redoublement"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Enchanted Redoublement (15|15) completes the 3-hit combo (S5)."
+    },
+    {
+     "id": "RDM.b8.st.m2",
+     "when": "melee step 2",
+     "cond": [
+      "combo.last:7527"
+     ],
+     "do": [
+      {
+       "actionId": 7528,
+       "name": "魔交擊斬",
+       "en": "Enchanted Zwerchhau"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Enchanted Zwerchhau (15|15)."
+    },
+    {
+     "id": "RDM.b8.st.m1a",
+     "when": "start melee with free Magicked Swordplay stacks",
+     "cond": [
+      "level>=60",
+      "status.self:魔法劍術 present",
+      "status.self:連續魔法 absent",
+      "target.in_melee_range"
+     ],
+     "do": [
+      {
+       "actionId": 7527,
+       "name": "魔回刺",
+       "en": "Enchanted Riposte"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Manafication stacks make the combo free (S5)."
+    },
+    {
+     "id": "RDM.b8.st.m1",
+     "when": "start melee at 50|50 mana, no Dualcast pending",
+     "cond": [
+      "gauge:BlackMana>=50",
+      "gauge:WhiteMana>=50",
+      "status.self:連續魔法 absent",
+      "target.in_melee_range"
+     ],
+     "do": [
+      {
+       "actionId": 7527,
+       "name": "魔回刺",
+       "en": "Enchanted Riposte"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S5: full combo at 50|50. Do not start while Dualcast is up (any non-ability action cancels it, sheet trait 216)."
+    },
+    {
+     "id": "RDM.b8.st.5",
+     "when": "Grand Impact ready (from Acceleration, Lv96)",
+     "cond": [
+      "level>=96",
+      "status.self:顯貴衝擊預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 37006,
+       "name": "顯貴衝擊",
+       "en": "Grand Impact"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5",
+      "S3"
+     ],
+     "note": "S5: instant AoE GCD; only one stack can be held, so spend it before the next Acceleration."
+    },
+    {
+     "id": "RDM.b8.st.6a",
+     "when": "procs",
+     "cond": [
+      "status.self:赤火焰預備 present",
+      "status.self:連續魔法 absent",
+      "mana.lower:black"
+     ],
+     "do": [
+      {
+       "actionId": 7510,
+       "name": "赤火焰",
+       "en": "Verfire"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "note": ""
+    },
+    {
+     "id": "RDM.b8.st.6b",
+     "when": "procs",
+     "cond": [
+      "status.self:赤巨岩預備 present",
+      "status.self:連續魔法 absent",
+      "mana.lower:white"
+     ],
+     "do": [
+      {
+       "actionId": 7511,
+       "name": "赤巨岩",
+       "en": "Verstone"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "note": ""
+    },
+    {
+     "id": "RDM.b8.st.7.1",
+     "when": "Dualcast (連續魔法) is up: spend it on the long-cast spell of the lower mana",
+     "cond": [
+      "status.self:連續魔法 present",
+      "mana.lower:black"
+     ],
+     "do": [
+      {
+       "actionId": 25855,
+       "name": "赤大雷電",
+       "en": "Verthunder III"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "note": ""
+    },
+    {
+     "id": "RDM.b8.st.7.2",
+     "when": "Dualcast (連續魔法) is up: spend it on the long-cast spell of the lower mana",
+     "cond": [
+      "status.self:連續魔法 present",
+      "mana.lower:white"
+     ],
+     "do": [
+      {
+       "actionId": 25856,
+       "name": "赤大勁風",
+       "en": "Veraero III"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "note": ""
+    },
+    {
+     "id": "RDM.b8.st.8.1",
+     "when": "otherwise",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 37004,
+       "name": "激盪",
+       "en": "Jolt III"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": [
+    {
+     "id": "RDM.b8.aoe.1.4",
+     "when": "3 stacks, Scorch, Resolution",
+     "cond": [
+      "enemies.near.target(5)>=3",
+      "combo.last:16530"
+     ],
+     "do": [
+      {
+       "actionId": 25858,
+       "name": "決斷",
+       "en": "Resolution"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6"
+     ],
+     "note": "S6: Moulinet combo then Holy/Flare; Scorch and Resolution are also AoE."
+    },
+    {
+     "id": "RDM.b8.aoe.1.1",
+     "when": "3 stacks, Scorch, Resolution",
+     "cond": [
+      "gauge:ManaStacks>=3",
+      "enemies.near.target(5)>=3",
+      "mana.lower:white"
+     ],
+     "do": [
+      {
+       "actionId": 7526,
+       "name": "赤神聖",
+       "en": "Verholy"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6"
+     ],
+     "note": "S6: Moulinet combo then Holy/Flare; Scorch and Resolution are also AoE."
+    },
+    {
+     "id": "RDM.b8.aoe.1.2",
+     "when": "3 stacks, Scorch, Resolution",
+     "cond": [
+      "gauge:ManaStacks>=3",
+      "enemies.near.target(5)>=3",
+      "mana.lower:black"
+     ],
+     "do": [
+      {
+       "actionId": 7525,
+       "name": "赤火光",
+       "en": "Verflare"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6"
+     ],
+     "note": "S6: Moulinet combo then Holy/Flare; Scorch and Resolution are also AoE."
+    },
+    {
+     "id": "RDM.b8.aoe.1.3a",
+     "when": "3 stacks, Scorch, Resolution",
+     "cond": [
+      "enemies.near.target(5)>=3",
+      "combo.last:7525"
+     ],
+     "do": [
+      {
+       "actionId": 16530,
+       "name": "焦熱",
+       "en": "Scorch"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6"
+     ],
+     "note": "S6: Moulinet combo then Holy/Flare; Scorch and Resolution are also AoE."
+    },
+    {
+     "id": "RDM.b8.aoe.1.3b",
+     "when": "3 stacks, Scorch, Resolution",
+     "cond": [
+      "enemies.near.target(5)>=3",
+      "combo.last:7526"
+     ],
+     "do": [
+      {
+       "actionId": 16530,
+       "name": "焦熱",
+       "en": "Scorch"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S6"
+     ],
+     "note": "S6: Moulinet combo then Holy/Flare; Scorch and Resolution are also AoE."
+    },
+    {
+     "id": "RDM.b8.aoe.am3",
+     "when": "Moulinet step 3",
+     "cond": [
+      "combo.last:37002",
+      "enemies.near.target(5)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 37003,
+       "name": "魔劃圓斬・三段",
+       "en": "Enchanted Moulinet Trois"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Third Enchanted Moulinet (15|15, S5)."
+    },
+    {
+     "id": "RDM.b8.aoe.am2",
+     "when": "Moulinet step 2",
+     "cond": [
+      "combo.last:7530",
+      "enemies.near.target(5)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 37002,
+       "name": "魔劃圓斬・二段",
+       "en": "Enchanted Moulinet Deux"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "Second Enchanted Moulinet (15|15, S5)."
+    },
+    {
+     "id": "RDM.b8.aoe.am1",
+     "when": "start Moulinet at 50|50 (or free stacks)",
+     "cond": [
+      "gauge:BlackMana>=50",
+      "gauge:WhiteMana>=50",
+      "status.self:連續魔法 absent",
+      "enemies.near.target(5)>=3"
+     ],
+     "do": [
+      {
+       "actionId": 7530,
+       "name": "魔劃圓斬・一段",
+       "en": "Enchanted Moulinet"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": "S5: at 50|50 press Moulinet three times as the AoE mana spend."
+    },
+    {
+     "id": "RDM.b8.aoe.3.1",
+     "when": "starter",
+     "cond": [
+      "enemies.near.target(5)>=3",
+      "mana.lower:black",
+      "status.self:連續魔法 absent"
+     ],
+     "do": [
+      {
+       "actionId": 16524,
+       "name": "赤中雷電",
+       "en": "Verthunder II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "note": ""
+    },
+    {
+     "id": "RDM.b8.aoe.3.2",
+     "when": "starter",
+     "cond": [
+      "enemies.near.target(5)>=3",
+      "mana.lower:white",
+      "status.self:連續魔法 absent"
+     ],
+     "do": [
+      {
+       "actionId": 16525,
+       "name": "赤中勁風",
+       "en": "Veraero II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "note": ""
+    },
+    {
+     "id": "RDM.b8.aoe.3.3",
+     "when": "starter",
+     "cond": [
+      "enemies.near.target(5)>=3",
+      "status.self:連續魔法 present"
+     ],
+     "do": [
+      {
+       "actionId": 16526,
+       "name": "衝擊",
+       "en": "Impact"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "note": ""
+    },
+    {
+     "id": "RDM.b8.aoe.3.4",
+     "when": "starter",
+     "cond": [
+      "enemies.near.target(5)>=3",
+      "level>=96",
+      "status.self:顯貴衝擊預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 37006,
+       "name": "顯貴衝擊",
+       "en": "Grand Impact"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "note": ""
+    }
+   ],
+   "thresholdArithmetic": "3 (S4).",
+   "burst": [
+    {
+     "id": "RDM.b8.burst.1.1",
+     "when": "Embolden window",
+     "cond": [
+      "cooldown.ready:7520"
+     ],
+     "do": [
+      {
+       "actionId": 7520,
+       "name": "鼓勵",
+       "en": "Embolden"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4",
+      "S6"
+     ],
+     "note": "S4: Vice of Thorns (granted by Embolden) generally under buffs; Manafication pairs with Embolden; S6: Embolden on the third melee hit."
+    },
+    {
+     "id": "RDM.b8.burst.1.2",
+     "when": "Embolden window",
+     "cond": [
+      "level>=92",
+      "status.self:荊棘環繞預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 37005,
+       "name": "荊棘環繞",
+       "en": "Vice of Thorns"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4",
+      "S6"
+     ],
+     "note": "S4: Vice of Thorns (granted by Embolden) generally under buffs; Manafication pairs with Embolden; S6: Embolden on the third melee hit."
+    },
+    {
+     "id": "RDM.b8.burst.1.3",
+     "when": "Embolden window",
+     "cond": [
+      "cooldown.ready:7521"
+     ],
+     "do": [
+      {
+       "actionId": 7521,
+       "name": "魔元化",
+       "en": "Manafication"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4",
+      "S6"
+     ],
+     "note": "S4: Vice of Thorns (granted by Embolden) generally under buffs; Manafication pairs with Embolden; S6: Embolden on the third melee hit."
+    },
+    {
+     "id": "RDM.b8.burst.2",
+     "when": "Prefulgence under buffs (Lv100)",
+     "cond": [
+      "level>=100",
+      "status.self:光芒四射預備 present",
+      "burst.window"
+     ],
+     "do": [
+      {
+       "actionId": 37007,
+       "name": "光芒四射",
+       "en": "Prefulgence"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4",
+      "S5"
+     ],
+     "note": "S4/S5: hold Prefulgence for buff windows (30s). TC trait: Prefulgence Ready appears after all six Manafication stacks are used; S3 says Manafication itself grants it (disagreement)."
+    },
+    {
+     "id": "RDM.b8.burst.3.1",
+     "when": "oGCDs on cooldown",
+     "cond": [
+      "cooldown.ready:7517"
+     ],
+     "do": [
+      {
+       "actionId": 7517,
+       "name": "飛刺",
+       "en": "Fleche"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": ""
+    },
+    {
+     "id": "RDM.b8.burst.3.2",
+     "when": "oGCDs on cooldown",
+     "cond": [
+      "cooldown.ready:7519"
+     ],
+     "do": [
+      {
+       "actionId": 7519,
+       "name": "六分反擊",
+       "en": "Contre Sixte"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S5"
+     ],
+     "note": ""
+    }
+   ],
+   "resource": [
+    {
+     "id": "RDM.b8.res.1",
+     "when": "Acceleration charge handling",
+     "cond": [
+      "charges:7518>=2",
+      "status.self:促進 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7518,
+       "name": "促進",
+       "en": "Acceleration"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "note": "Save one for movement."
+    }
+   ],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "RDM.b8.mv.1.1",
+     "when": "moving",
+     "cond": [
+      "moving",
+      "status.self:連續魔法 absent",
+      "cooldown.ready:7518",
+      "status.self:促進 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7518,
+       "name": "促進",
+       "en": "Acceleration"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4",
+      "S5"
+     ],
+     "note": "S4: Acceleration, Grand Impact and Swiftcast keep casting while moving; Enchanted Reprise is the emergency option."
+    },
+    {
+     "id": "RDM.b8.mv.1.2",
+     "when": "moving",
+     "cond": [
+      "moving",
+      "status.self:連續魔法 absent",
+      "cooldown.ready:7561"
+     ],
+     "do": [
+      {
+       "actionId": 7561,
+       "name": "即刻詠唱",
+       "en": "Swiftcast"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4",
+      "S5"
+     ],
+     "note": "S4: Acceleration, Grand Impact and Swiftcast keep casting while moving; Enchanted Reprise is the emergency option."
+    },
+    {
+     "id": "RDM.b8.mv.1.3",
+     "when": "moving",
+     "cond": [
+      "moving",
+      "status.self:連續魔法 absent",
+      "level>=96",
+      "status.self:顯貴衝擊預備 present"
+     ],
+     "do": [
+      {
+       "actionId": 37006,
+       "name": "顯貴衝擊",
+       "en": "Grand Impact"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4",
+      "S5"
+     ],
+     "note": "S4: Acceleration, Grand Impact and Swiftcast keep casting while moving; Enchanted Reprise is the emergency option."
+    },
+    {
+     "id": "RDM.b8.mv.2",
+     "when": "last resort",
+     "cond": [
+      "moving",
+      "target.in_melee_range",
+      "gauge:BlackMana>=5",
+      "gauge:WhiteMana>=5"
+     ],
+     "do": [
+      {
+       "actionId": 16528,
+       "name": "魔續斬",
+       "en": "Enchanted Reprise"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S4"
+     ],
+     "note": ""
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "RDM.b8.rs.1",
+     "when": "raise under Dualcast",
+     "cond": [
+      "level>=64",
+      "party.dead>=1",
+      "status.self:連續魔法 present"
+     ],
+     "do": [
+      {
+       "actionId": 7523,
+       "name": "赤復活",
+       "en": "Verraise"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Verraise 10s cast (sheet 7523) vs 0s under Dualcast/Swiftcast.",
+     "note": ""
+    },
+    {
+     "id": "RDM.b8.rs.2",
+     "when": "raise under Swiftcast",
+     "cond": [
+      "level>=64",
+      "party.dead>=1",
+      "status.self:即刻詠唱 present"
+     ],
+     "do": [
+      {
+       "actionId": 7523,
+       "name": "赤復活",
+       "en": "Verraise"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Same: 0s cast under Swiftcast.",
+     "note": ""
+    },
+    {
+     "id": "RDM.b8.rs.3",
+     "when": "press Swiftcast when someone is dead",
+     "cond": [
+      "level>=64",
+      "party.dead>=1",
+      "cooldown.ready:7561",
+      "status.self:即刻詠唱 absent",
+      "status.self:連續魔法 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7561,
+       "name": "即刻詠唱",
+       "en": "Swiftcast"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "60s recast vs 10s cast.",
+     "note": ""
+    },
+    {
+     "id": "RDM.b8.rs.4",
+     "when": "hard-cast Verraise with Swiftcast on cooldown",
+     "cond": [
+      "level>=64",
+      "party.dead>=1",
+      "cooldown.notready:7561",
+      "status.self:連續魔法 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7523,
+       "name": "赤復活",
+       "en": "Verraise"
+      }
+     ],
+     "basis": "recall",
+     "note": "Only when safe (10s cast)."
+    },
+    {
+     "id": "RDM.b8.du.1",
+     "when": "party magic raidwide",
+     "cond": [
+      "incoming.raidwide"
+     ],
+     "do": [
+      {
+       "actionId": 25857,
+       "name": "抗死",
+       "en": "Magick Barrier"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "10% magic mitigation for 10s, 120s recast (row 25857).",
+     "note": ""
+    },
+    {
+     "id": "RDM.b8.du.3",
+     "when": "MP low",
+     "cond": [
+      "mp.pct<=60",
+      "cooldown.ready:7562"
+     ],
+     "do": [
+      {
+       "actionId": 7562,
+       "name": "醒夢",
+       "en": "Lucid Dreaming"
+      }
+     ],
+     "basis": "recall",
+     "note": ""
+    }
+   ],
+   "threshold": 3
+  }
+ ],
+ "openQuestions": [
+  "Per-spell potency below Lv62 (Verthunder/Veraero/Verfire/Verstone numbers are conditional text in S1; trait values only).",
+  "Exact minimum mana for each Enchanted step (S5 gives 20|20, 15|15, 15|15; the sheet confirms 15|15 and 20|20 for Moulinet).",
+  "Whether Manafication cancels a combo in progress in the remake (S5 says it breaks the combo).",
+  "Exact Prefulgence Ready trigger (TC vs global text)."
+ ],
+ "startLevel": 50,
+ "startLevelBasis": "TC ClassJob sheet row 35 column 42 (StartingLevel=50), read locally",
+ "idAllowlist": [
+  7525,
+  7526,
+  7527,
+  7528,
+  7529,
+  7530,
+  16528,
+  16530,
+  25858,
+  37002,
+  37003,
+  37006,
+  37007
+ ]
+}

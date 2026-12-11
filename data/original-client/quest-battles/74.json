@@ -1,0 +1,592 @@
+{
+ "schema": "original-client-quest-battle/1",
+ "questBattleId": 74,
+ "quest": {
+  "id": 66614,
+  "name": "黑魔的引導，法師的真實",
+  "level": 50,
+  "nativeId": "JobBlm500_01078",
+  "groups": [
+   "class:THM-BLM"
+  ]
+ },
+ "sheet": {
+  "timeLimit": 30,
+  "timeLimitUnit": "minutes (INFERRED; the sheet gives a bare number, 30 on most rows)",
+  "levelSync": 50,
+  "questBattleScene": 1,
+  "label": "client-sheet"
+ },
+ "territory": {
+  "territoryTypeIds": [
+   318
+  ],
+  "sheetName": "e0075",
+  "survey": null,
+  "label": "client-sheet (QUEST BATTLE TERRITORYTYPE param) ; survey = data/story/msq/quest-battle-survey.json (earlier build)"
+ },
+ "entry": {
+  "questSequence": 1,
+  "actor": {
+   "id": 1001709,
+   "define": "ACTOR4",
+   "name": "可可比格",
+   "listenerKind": "npc",
+   "listenerRow": 3,
+   "condition": [
+    0,
+    0
+   ]
+  },
+  "headScene": 5,
+  "promptScene": 6,
+  "scenes": [
+   5,
+   6
+  ],
+  "confidence": "join",
+  "basis": [
+   "weak:battle-prompt-by-proximity",
+   "join:speaker-name"
+  ],
+  "label": "client-sheet (listener row) + client-lua-static (YesNoQuestBattle define) + INFERRED (alignment; the prompt follows the briefing scene of the NPC one sequence before the duty row)"
+ },
+ "dutyListenerRows": [
+  {
+   "row": 4,
+   "listener": 5000000,
+   "sequence": 2,
+   "meaning": "content-result ToDo (completes when the duty ends); listener id >= 5000000 is not an NPC"
+  }
+ ],
+ "resultSequence": 2,
+ "objective": null,
+ "allies": {
+  "named": [],
+  "layout": [
+   {
+    "param": "INIT_P_POP_1ST_A_01",
+    "levelRow": 4278135,
+    "levelType": 9,
+    "position": [
+     -462.666,
+     -2.86,
+     47.982
+    ],
+    "yaw": 0.0,
+    "radius": 6.0,
+    "territoryTypeId": 318,
+    "label": "pack-reference",
+    "bnpcBaseId": 1578,
+    "nameCandidate": {
+     "bnpcNameId": 1453,
+     "displayNameTC": "第269團募緣修士 韃札",
+     "level": 50,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": null
+   },
+   {
+    "param": "INIT_P_POP_1ST_B_01",
+    "levelRow": 4278137,
+    "levelType": 9,
+    "position": [
+     -460.492,
+     -3.041,
+     49.827
+    ],
+    "yaw": 0.0,
+    "radius": 6.0,
+    "territoryTypeId": 318,
+    "label": "pack-reference",
+    "bnpcBaseId": 1577,
+    "nameCandidate": {
+     "bnpcNameId": 2099,
+     "displayNameTC": "樂觀的德佐爾・梅羅克",
+     "level": 50,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": null
+   },
+   {
+    "param": "INIT_P_POP_1ST_C_01",
+    "levelRow": 4278138,
+    "levelType": 9,
+    "position": [
+     -465.615,
+     -3.165,
+     51.323
+    ],
+    "yaw": 0.0,
+    "radius": 6.0,
+    "territoryTypeId": 318,
+    "label": "pack-reference",
+    "bnpcBaseId": 1576,
+    "nameCandidate": {
+     "bnpcNameId": 2098,
+     "displayNameTC": "孤高的卡札古・春",
+     "level": 50,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": null
+   },
+   {
+    "param": "INIT_ENPC_POP_01",
+    "levelRow": 4284477,
+    "levelType": 8,
+    "position": [
+     -463.296,
+     -3.165,
+     67.114
+    ],
+    "yaw": 0.0,
+    "radius": 1.0,
+    "territoryTypeId": 318,
+    "label": "pack-reference",
+    "enpcBaseId": 1007306,
+    "enpcName": "庫庫魯卡"
+   }
+  ],
+  "label": "client-sheet params (ids) + pack-reference (Level row cross-check)"
+ },
+ "enemies": {
+  "layout": [
+   {
+    "param": "INIT_POP_BOSS",
+    "levelRow": 4278139,
+    "levelType": 9,
+    "position": [
+     -463.553,
+     -2.004,
+     70.997
+    ],
+    "yaw": -3.1004,
+    "radius": 6.0,
+    "territoryTypeId": 318,
+    "label": "pack-reference",
+    "bnpcBaseId": 1575,
+    "nameCandidate": {
+     "bnpcNameId": 2100,
+     "displayNameTC": "巴巴妥司",
+     "level": 50,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": "boss"
+   },
+   {
+    "param": "INIT_POP_2ND_VOIDGATE_A",
+    "levelRow": 4278142,
+    "levelType": 9,
+    "position": [
+     -460.668,
+     -1.383,
+     75.49
+    ],
+    "yaw": 0.0,
+    "radius": 6.0,
+    "territoryTypeId": 318,
+    "label": "pack-reference",
+    "bnpcBaseId": 2245,
+    "nameCandidate": {
+     "bnpcNameId": 2097,
+     "displayNameTC": "虛無界之門",
+     "level": 50,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 2
+   },
+   {
+    "param": "INIT_POP_2ND_VOIDGATE_B",
+    "levelRow": 4278143,
+    "levelType": 9,
+    "position": [
+     -466.1,
+     -1.344,
+     75.681
+    ],
+    "yaw": 0.0,
+    "radius": 6.0,
+    "territoryTypeId": 318,
+    "label": "pack-reference",
+    "bnpcBaseId": 2245,
+    "nameCandidate": {
+     "bnpcNameId": 2097,
+     "displayNameTC": "虛無界之門",
+     "level": 50,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 2
+   },
+   {
+    "param": "INIT_POP_3RD_VOIDGATE_C",
+    "levelRow": 4278156,
+    "levelType": 9,
+    "position": [
+     -462.638,
+     -2.33,
+     35.939
+    ],
+    "yaw": -0.0,
+    "radius": 6.0,
+    "territoryTypeId": 318,
+    "label": "pack-reference",
+    "bnpcBaseId": 2245,
+    "nameCandidate": {
+     "bnpcNameId": 2097,
+     "displayNameTC": "虛無界之門",
+     "level": 50,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 3
+   },
+   {
+    "param": "INIT_POP_3RD_C_01_RANDOM_POP",
+    "levelRow": 4278157,
+    "levelType": 9,
+    "position": [
+     -462.608,
+     -2.377,
+     36.731
+    ],
+    "yaw": 0.1582,
+    "radius": 6.0,
+    "territoryTypeId": 318,
+    "label": "pack-reference",
+    "bnpcBaseId": 1581,
+    "nameCandidate": {
+     "bnpcNameId": 2103,
+     "displayNameTC": "虛無號手",
+     "level": 50,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 3
+   },
+   {
+    "param": "INIT_POP_2ND_A_01_RANDOM_POP",
+    "levelRow": 4278336,
+    "levelType": 9,
+    "position": [
+     -460.641,
+     -1.383,
+     75.596
+    ],
+    "yaw": 0.0,
+    "radius": 6.0,
+    "territoryTypeId": 318,
+    "label": "pack-reference",
+    "bnpcBaseId": 1579,
+    "nameCandidate": {
+     "bnpcNameId": 2101,
+     "displayNameTC": "虛無燈火",
+     "level": 48,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 2
+   },
+   {
+    "param": "INIT_POP_2ND_B_01_RANDOM_POP",
+    "levelRow": 4278337,
+    "levelType": 9,
+    "position": [
+     -466.12,
+     -1.34,
+     75.679
+    ],
+    "yaw": 0.0,
+    "radius": 6.0,
+    "territoryTypeId": 318,
+    "label": "pack-reference",
+    "bnpcBaseId": 1580,
+    "nameCandidate": {
+     "bnpcNameId": 2102,
+     "displayNameTC": "暗黑電漿體",
+     "level": 48,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 2
+   }
+  ],
+  "waveGroups": {
+   "boss": [
+    "INIT_POP_BOSS"
+   ],
+   "2": [
+    "INIT_POP_2ND_VOIDGATE_A",
+    "INIT_POP_2ND_VOIDGATE_B",
+    "INIT_POP_2ND_A_01_RANDOM_POP",
+    "INIT_POP_2ND_B_01_RANDOM_POP"
+   ],
+   "3": [
+    "INIT_POP_3RD_VOIDGATE_C",
+    "INIT_POP_3RD_C_01_RANDOM_POP"
+   ]
+  },
+  "count": 7,
+  "nameNote": "BNpcName is NOT bound by any local source for these placements; nameCandidate is reference tier only (AGENTS.md: placement evidence is separate from BNpcBase/ModelChara)"
+ },
+ "otherLayout": [
+  {
+   "param": "POP_RANGE_DAZA_MOVE",
+   "levelRow": 4330432,
+   "levelType": 40,
+   "position": [
+    -470.017,
+    -3.165,
+    66.577
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "territoryTypeId": 318,
+   "label": "pack-reference"
+  }
+ ],
+ "cutscenes": [],
+ "yellKeys": [
+  "QIB_YELL_01",
+  "QIB_YELL_02",
+  "QIB_YELL_03"
+ ],
+ "winLose": {
+  "win": {
+   "source": "none",
+   "adapted": "all enemies of every listed wave defeated (boss wave last)",
+   "label": "改編"
+  },
+  "lose": {
+   "source": "none",
+   "adapted": "player KO (allies do not count) -> duty fails, return to the entry point, quest stays at the same sequence",
+   "label": "改編"
+  },
+  "timeLimit": {
+   "source": "client-sheet",
+   "value": 30,
+   "failureRule": "改編: timeout counts as lose"
+  }
+ },
+ "enemyActions": {
+  "candidates": [],
+  "note": "owner, schedule and probability are UNKNOWN in every local source; candidates are DEF_ACTION_* params joined to Action rows only",
+  "videoObservedCasts": [
+   {
+    "episode": 13,
+    "title": "【最终幻想14】咒术师/黑魔法师职业全剧情任务流程实况【FF14】 p13 50级 黑魔的引导,法师的真实",
+    "sourceUrl": "https://www.bilibili.com/video/BV1Ws411274Z/?p=13",
+    "label": "video-observation",
+    "limits": "2015 CN client footage, not TC 7.3; names are simplified-Chinese transliteration (must be re-checked against TC BNpcName/Action); intervals are observed, not configured",
+    "summary": [
+     {
+      "actorObserved": "巴巴妥司",
+      "actorLevel": "",
+      "actionObserved": "地狱葬送",
+      "castCount": 3,
+      "firstVisibleSeconds": [
+       407.5,
+       507.5,
+       626.5
+      ],
+      "episodeLevelContextOnly": true
+     },
+     {
+      "actorObserved": "巴巴妥司",
+      "actorLevel": "",
+      "actionObserved": "荒芜新星",
+      "castCount": 6,
+      "firstVisibleSeconds": [
+       414.0,
+       434.0,
+       521.5,
+       596.5,
+       620.5,
+       638.5
+      ],
+      "episodeLevelContextOnly": true
+     },
+     {
+      "actorObserved": "暗黑离子电",
+      "actorLevel": "48",
+      "actionObserved": "黑雷",
+      "castCount": 1,
+      "firstVisibleSeconds": [
+       498.0
+      ],
+      "episodeLevelContextOnly": true
+     },
+     {
+      "actorObserved": "虚无号手",
+      "actorLevel": "50",
+      "actionObserved": "定身",
+      "castCount": 3,
+      "firstVisibleSeconds": [
+       538.0,
+       561.5,
+       588.5
+      ],
+      "episodeLevelContextOnly": true
+     },
+     {
+      "actorObserved": "虚无灯火",
+      "actorLevel": "48",
+      "actionObserved": "爆炎",
+      "castCount": 2,
+      "firstVisibleSeconds": [
+       487.5,
+       494.0
+      ],
+      "episodeLevelContextOnly": true
+     }
+    ]
+   }
+  ]
+ },
+ "adaptedProposal": {
+  "label": "改編 (adapted; not original behaviour)",
+  "start": {
+   "position": [
+    -462.666,
+    -2.86,
+    47.982
+   ],
+   "yaw": 0.0,
+   "basis": "ally start Level row"
+  },
+  "waves": [
+   {
+    "wave": 1,
+    "members": [
+     "INIT_POP_2ND_VOIDGATE_A",
+     "INIT_POP_2ND_VOIDGATE_B",
+     "INIT_POP_2ND_A_01_RANDOM_POP",
+     "INIT_POP_2ND_B_01_RANDOM_POP"
+    ],
+    "trigger": "battle-start"
+   },
+   {
+    "wave": 2,
+    "members": [
+     "INIT_POP_3RD_VOIDGATE_C",
+     "INIT_POP_3RD_C_01_RANDOM_POP"
+    ],
+    "trigger": "previous-wave-defeated"
+   },
+   {
+    "wave": 3,
+    "members": [
+     "INIT_POP_BOSS"
+    ],
+    "trigger": "previous-wave-defeated",
+    "boss": true
+   }
+  ],
+  "enemyActionRule": "use the DEF_ACTION candidates at the generic enemy cadence of the project's field rule; none of the timings is from source",
+  "sourceAdaptation": null
+ },
+ "layoutIdentityCandidates": [
+  {
+   "layoutId": 4278135,
+   "bnpcBaseId": 1578,
+   "bnpcNameId": 1453,
+   "nameTc": "第269團募緣修士 韃札",
+   "actorLevel": 50,
+   "label": "pack-reference",
+   "note": "emulator layout (Sapphire data/bnpcs) matched to the Level row; name must be re-checked against BNpcName"
+  },
+  {
+   "layoutId": 4278137,
+   "bnpcBaseId": 1577,
+   "bnpcNameId": 2099,
+   "nameTc": "樂觀的德佐爾・梅羅克",
+   "actorLevel": 50,
+   "label": "pack-reference",
+   "note": "emulator layout (Sapphire data/bnpcs) matched to the Level row; name must be re-checked against BNpcName"
+  },
+  {
+   "layoutId": 4278138,
+   "bnpcBaseId": 1576,
+   "bnpcNameId": 2098,
+   "nameTc": "孤高的卡札古・春",
+   "actorLevel": 50,
+   "label": "pack-reference",
+   "note": "emulator layout (Sapphire data/bnpcs) matched to the Level row; name must be re-checked against BNpcName"
+  },
+  {
+   "layoutId": 4278139,
+   "bnpcBaseId": 1575,
+   "bnpcNameId": 2100,
+   "nameTc": "巴巴妥司",
+   "actorLevel": 50,
+   "label": "pack-reference",
+   "note": "emulator layout (Sapphire data/bnpcs) matched to the Level row; name must be re-checked against BNpcName"
+  },
+  {
+   "layoutId": 4278142,
+   "bnpcBaseId": 2245,
+   "bnpcNameId": 2097,
+   "nameTc": "虛無界之門",
+   "actorLevel": 50,
+   "label": "pack-reference",
+   "note": "emulator layout (Sapphire data/bnpcs) matched to the Level row; name must be re-checked against BNpcName"
+  },
+  {
+   "layoutId": 4278143,
+   "bnpcBaseId": 2245,
+   "bnpcNameId": 2097,
+   "nameTc": "虛無界之門",
+   "actorLevel": 50,
+   "label": "pack-reference",
+   "note": "emulator layout (Sapphire data/bnpcs) matched to the Level row; name must be re-checked against BNpcName"
+  },
+  {
+   "layoutId": 4278156,
+   "bnpcBaseId": 2245,
+   "bnpcNameId": 2097,
+   "nameTc": "虛無界之門",
+   "actorLevel": 50,
+   "label": "pack-reference",
+   "note": "emulator layout (Sapphire data/bnpcs) matched to the Level row; name must be re-checked against BNpcName"
+  },
+  {
+   "layoutId": 4278157,
+   "bnpcBaseId": 1581,
+   "bnpcNameId": 2103,
+   "nameTc": "虛無號手",
+   "actorLevel": 50,
+   "label": "pack-reference",
+   "note": "emulator layout (Sapphire data/bnpcs) matched to the Level row; name must be re-checked against BNpcName"
+  },
+  {
+   "layoutId": 4278336,
+   "bnpcBaseId": 1579,
+   "bnpcNameId": 2101,
+   "nameTc": "虛無燈火",
+   "actorLevel": 48,
+   "label": "pack-reference",
+   "note": "emulator layout (Sapphire data/bnpcs) matched to the Level row; name must be re-checked against BNpcName"
+  },
+  {
+   "layoutId": 4278337,
+   "bnpcBaseId": 1580,
+   "bnpcNameId": 2102,
+   "nameTc": "暗黑電漿體",
+   "actorLevel": 48,
+   "label": "pack-reference",
+   "note": "emulator layout (Sapphire data/bnpcs) matched to the Level row; name must be re-checked against BNpcName"
+  }
+ ],
+ "tiers": {
+  "sheet": "client-sheet",
+  "layout": "pack-reference",
+  "names": "reference candidate only",
+  "script": "client-lua-static",
+  "proposal": "改編"
+ }
+}

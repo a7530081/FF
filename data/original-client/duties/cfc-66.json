@@ -1,0 +1,3598 @@
+{
+ "schemaVersion": 1,
+ "tool": "lane-duty/2026-12-07.1",
+ "status": "candidate-data; engineering only; nothing verified in the client; names verbatim from the installed TC sheets",
+ "duty": {
+  "cfc": 66,
+  "tcName": "善王莫古爾・莫古XII世殲滅戰",
+  "nameSource": "client_sheet",
+  "dutyClass": "trial",
+  "territoryType": 1067,
+  "territoryName": "f1fa_re",
+  "bg": "f1fa",
+  "placeName": "荊棘之園",
+  "instanceContentRow": 20011,
+  "contentMemberTypeId": 3,
+  "totalPlayers": 8,
+  "parties": 1,
+  "rolesPerPartySheet": {
+   "tank": 2,
+   "healer": 2,
+   "melee": 2,
+   "ranged": 2
+  },
+  "rolesNote": "sheet value; order tank/healer/melee/ranged INFERRED",
+  "levelRequired": 50,
+  "levelSync": 50,
+  "timeLimitMin": 60,
+  "allowUndersized": true,
+  "unlock": {
+   "msqQuest": {
+    "id": 66726,
+    "tcName": "大逆不道",
+    "param": "INSTANCEDUNGEON0",
+    "order": 225
+   },
+   "cfcUnlockQuest": null,
+   "note": "the MSQ quest has an INSTANCEDUNGEON# parameter naming this duty (parameter meaning INFERRED); CFC.UnlockQuest is empty for this row"
+  },
+  "dawnContentRow": null,
+  "dawnNote": "NO DawnContent row: the client Duty Support window cannot list this duty; entry path must be the Duty Finder (or an NPC event) with server-side recruited members"
+ },
+ "instanceContent": {
+  "readAndCrossChecked": {
+   "TimeLimitmin": 60,
+   "WinBGM": 18,
+   "BGM": 178,
+   "ContentFinderCondition": 66,
+   "InstanceContentType": 4
+  },
+  "inferredColumns": {
+   "FinalBossExp": 1170,
+   "InstanceContentRewardItem": 29,
+   "Cutscene": 401,
+   "ContentDirectorManagedSG": 89,
+   "FinalBossCurrencyA": 12,
+   "NewPlayerBonusA": 60
+  },
+  "inferenceNote": "pinned schema state/test-work/story-schemas/InstanceContent.yml; docs/dungeon-audio.md warns that equal column counts do not prove alignment. Only TimeLimit/WinBGM/BGM/CFC/type were cross-checked (catalogue and audio docs). 'BNpcBaseBoss' holds a BNpcName id (it equals the encounter key of the final boss: INFERRED); BossExp/Cutscene/LGBEventRange/Unknown6 are INFERRED labels.",
+  "bossNameLink": {
+   "bnpcNameId": null,
+   "tcName": null,
+   "tier": "INFERRED"
+  },
+  "lgbEventRangeMatch": []
+ },
+ "text": {
+  "instanceContentTextData": [
+   {
+    "id": 33800,
+    "text": "家臣們，\n到你們出馬的時候了咕波！",
+    "linkedAs": [
+     "ObjectiveStart"
+    ]
+   },
+   {
+    "id": 33801,
+    "text": "家臣們，\n給壞人以制裁咕波！",
+    "linkedAs": []
+   },
+   {
+    "id": 33802,
+    "text": "家臣們，\n聯起手來，對抗敵人咕波！",
+    "linkedAs": []
+   },
+   {
+    "id": 33803,
+    "text": "死亡莫古警告！\n你們會為忤逆行為付出代價咕波！",
+    "linkedAs": []
+   },
+   {
+    "id": 33804,
+    "text": "反抗莫古利家臣團的人\n會被莫古們徹底擊潰咕波！",
+    "linkedAs": []
+   },
+   {
+    "id": 33805,
+    "text": "挺、挺厲害的嘛咕波……\n但善王大人會收拾你們的咕波！",
+    "linkedAs": []
+   },
+   {
+    "id": 33806,
+    "text": "善王大人啊，\n請降下您的制裁咕波！",
+    "linkedAs": []
+   },
+   {
+    "id": 33807,
+    "text": "莫古們的戰鬥才剛剛開始咕波！",
+    "linkedAs": []
+   },
+   {
+    "id": 33808,
+    "text": "モーグリ家臣団よ、制裁を与えるクポ！",
+    "linkedAs": []
+   },
+   {
+    "id": 33809,
+    "text": "將力量集中到絨絨隕石上，\n把你們砸爛咕波！",
+    "linkedAs": [
+     "ObjectiveEnd"
+    ]
+   }
+  ],
+  "ranges": "full id range from the lowest to the highest of the four linked ids, non-empty rows only; for trials the linked 'objective' ids are boss speech lines, not objectives",
+  "leavePromptRows": [
+   {
+    "id": 1,
+    "text": "要離開〔…〕嗎？"
+   },
+   {
+    "id": 2,
+    "text": "單獨離開"
+   },
+   {
+    "id": 3,
+    "text": "全體離開"
+   },
+   {
+    "id": 4,
+    "text": "取消"
+   },
+   {
+    "id": 5,
+    "text": "打倒〔…〕"
+   }
+  ],
+  "tier": "client_sheet"
+ },
+ "rewards": {
+  "instanceContentRewardItemRow": {
+   "Column0": -1,
+   "Column1": -1
+  },
+  "columns": "raw (item ids / counts not decoded: meaning unknown-to-measure)",
+  "exp_gil": {
+   "FinalBossExp": 1170
+  },
+  "tier": "client_sheet values, INFERRED column meaning"
+ },
+ "audio": {
+  "bgmOverride": 178,
+  "winBgm": 18,
+  "territoryBgm": "see docs/dungeon-audio.md (TerritoryType BGM -> BGMSituation); not re-read here",
+  "tier": "client_sheet"
+ },
+ "cutscene": {
+  "cutsceneRow": 401,
+  "tier": "INFERRED",
+  "note": "InstanceContent column labelled Cutscene by the pinned schema; whether it is the entry or the clear cutscene is unknown-to-measure"
+ },
+ "directorSheets": {
+  "ContentTodo": null,
+  "ContentDirectorBattleTalk": null,
+  "ContentDirectorManagedSG": [
+   {
+    "Column0": 9284359,
+    "Column1": false,
+    "_subrow": 0
+   },
+   {
+    "Column0": 9284360,
+    "Column1": false,
+    "_subrow": 1
+   },
+   {
+    "Column0": 9284362,
+    "Column1": false,
+    "_subrow": 2
+   },
+   {
+    "Column0": 9284363,
+    "Column1": false,
+    "_subrow": 3
+   },
+   {
+    "Column0": 9284364,
+    "Column1": false,
+    "_subrow": 4
+   },
+   {
+    "Column0": 9284365,
+    "Column1": false,
+    "_subrow": 5
+   },
+   {
+    "Column0": 9284366,
+    "Column1": false,
+    "_subrow": 6
+   },
+   {
+    "Column0": 9284367,
+    "Column1": false,
+    "_subrow": 7
+   },
+   {
+    "Column0": 9284371,
+    "Column1": false,
+    "_subrow": 8
+   },
+   {
+    "Column0": 9284374,
+    "Column1": false,
+    "_subrow": 9
+   },
+   {
+    "Column0": 9284375,
+    "Column1": false,
+    "_subrow": 10
+   },
+   {
+    "Column0": 9284376,
+    "Column1": false,
+    "_subrow": 11
+   },
+   {
+    "Column0": 9284377,
+    "Column1": false,
+    "_subrow": 12
+   },
+   {
+    "Column0": 9284378,
+    "Column1": false,
+    "_subrow": 13
+   },
+   {
+    "Column0": 9284379,
+    "Column1": false,
+    "_subrow": 14
+   },
+   {
+    "Column0": 9284380,
+    "Column1": false,
+    "_subrow": 15
+   }
+  ],
+  "note": "read with a local subrow reader (work/lane-duty/tools/build_duties.py read_sub); raw values",
+  "tier": "client_sheet"
+ },
+ "layout": {
+  "source": "D:/Download/nj4h96/scenes/lgb/ffxiv/020000/917e1f1b_1_00001dc7bd00.json (planmap.lgb of f1fa, read-only; planevent/planlive hold no instances; BattleNPC layer LVD_bnpc_01 is empty)",
+  "tier": "client_layout",
+  "gap": null,
+  "popRanges": [],
+  "popRangeNote": "which PopRange is the arrival point is unknown-to-measure (InitZone PopRange field @0xc); candidates only",
+  "eventRanges": [],
+  "mapRangeCount": 1
+ },
+ "eventObjects": [
+  {
+   "instanceId": 4377979,
+   "eobjBase": 2000182,
+   "tcName": null,
+   "layer": "LVD_zone_01",
+   "position": [
+    -5.2697,
+    0.4673,
+    14.2576
+   ],
+   "layerSets": null,
+   "boundInstanceId": null,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 4377980,
+   "eobjBase": 2000139,
+   "tcName": "退出點",
+   "layer": "LVD_zone_01",
+   "position": [
+    0.0143,
+    -0.0,
+    -17.7862
+   ],
+   "layerSets": null,
+   "boundInstanceId": null,
+   "tier": "client_layout"
+  }
+ ],
+ "eventNpcs": [],
+ "coffers": {
+  "markers": [
+   {
+    "instanceId": 4377981,
+    "layer": "LVD_treasure_01",
+    "position": [
+     0.0299,
+     0.0,
+     -12.9217
+    ],
+    "treasureRow": 228,
+    "baseIdField": 228,
+    "tier": "client_layout",
+    "note": "treasure row = BaseId",
+    "observed": "matched"
+   },
+   {
+    "instanceId": 4620974,
+    "layer": "LVD_tresure_02",
+    "position": [
+     0.0299,
+     0.0,
+     -12.9217
+    ],
+    "treasureRow": 299,
+    "baseIdField": 299,
+    "tier": "client_layout",
+    "note": "treasure row = BaseId",
+    "observed": "layout-only",
+    "layoutOnlyNote": "layout-only, may belong to the sibling territory (the bg is shared with other territory ids) or to an inactive layer set; no AkuTrack Treasure observation with this row in this territory"
+   }
+  ],
+  "observedLootTables": [
+   {
+    "treasureRow": 228,
+    "itemIds": [
+     1951,
+     36138,
+     1812,
+     10570,
+     2207,
+     1881,
+     10508,
+     1672,
+     2208
+    ],
+    "positions": [
+     [
+      0.015,
+      -0.015,
+      -12.924
+     ],
+     [
+      0.03,
+      0.0,
+      -12.922
+     ],
+     [
+      0.015,
+      -0.015,
+      -12.924
+     ],
+     [
+      0.015,
+      -0.015,
+      -12.924
+     ],
+     [
+      0.015,
+      -0.015,
+      -12.924
+     ],
+     [
+      0.03,
+      0.0,
+      -12.922
+     ]
+    ],
+    "tier": "observation_cluster",
+    "note": "item ids only; names not joined (no verified TC Item join done here); 9-slot table = candidate pool, not drop rates"
+   }
+  ],
+  "crossCheck": [
+   {
+    "instanceId": 4377981,
+    "treasureRow": 228,
+    "positionMatch": true
+   }
+  ]
+ },
+ "exit": {
+  "observedExitObjects": [
+   {
+    "eobjBase": 2000139,
+    "tcName": "退出點",
+    "position": [
+     0.014,
+     -0.0,
+     -17.786
+    ],
+    "tier": "observation_cluster"
+   }
+  ],
+  "layoutExitMarkers": null,
+  "note": "EObj base 2000139 is the exit object (TC name 退出點, read from EObjName). Not present in the baked markers of s1d1/f1d1/w1d1; instanced exit position: see observed rows (empty = unknown-to-measure)"
+ },
+ "rooms": [],
+ "monsterGroups": [],
+ "observedOnlyNames": [
+  {
+   "bnpcNameId": 718,
+   "tcName": "絨絨之壁 庫普迪・庫普",
+   "bnpcBase": 9020,
+   "rows": 4,
+   "centroid": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "bbox": [
+    [
+     0.0,
+     -0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "samples": [
+    [
+     0.0,
+     -0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     -0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
+  },
+  {
+   "bnpcNameId": 718,
+   "tcName": "絨絨之壁 庫普迪・庫普",
+   "bnpcBase": 14620,
+   "rows": 11,
+   "centroid": [
+    0.902,
+    0.0,
+    -2.108
+   ],
+   "bbox": [
+    [
+     -1.138,
+     0.0,
+     -6.027
+    ],
+    [
+     10.392,
+     0.0,
+     6.0
+    ]
+   ],
+   "samples": [
+    [
+     0.0,
+     0.0,
+     -6.0
+    ],
+    [
+     -0.02,
+     0.0,
+     -6.03
+    ],
+    [
+     -0.2,
+     0.0,
+     -1.19
+    ],
+    [
+     10.39,
+     0.0,
+     6.0
+    ],
+    [
+     0.02,
+     0.0,
+     -3.98
+    ],
+    [
+     0.13,
+     0.0,
+     2.42
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
+  },
+  {
+   "bnpcNameId": 719,
+   "tcName": "毛毛之斧 庫普塔・咔帕",
+   "bnpcBase": 14621,
+   "rows": 15,
+   "centroid": [
+    -3.105,
+    0.0,
+    1.779
+   ],
+   "bbox": [
+    [
+     -10.392,
+     0.0,
+     -5.08
+    ],
+    [
+     3.044,
+     0.0,
+     7.629
+    ]
+   ],
+   "samples": [
+    [
+     -6.0,
+     0.0,
+     3.0
+    ],
+    [
+     -2.75,
+     0.0,
+     4.89
+    ],
+    [
+     -10.39,
+     0.0,
+     6.0
+    ],
+    [
+     -6.0,
+     0.0,
+     3.0
+    ],
+    [
+     -6.59,
+     0.0,
+     7.63
+    ],
+    [
+     2.53,
+     0.0,
+     -2.31
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
+  },
+  {
+   "bnpcNameId": 720,
+   "tcName": "茸茸之癒 庫普洛・奇普",
+   "bnpcBase": 9020,
+   "rows": 1,
+   "centroid": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "bbox": [
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "samples": [
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
+  },
+  {
+   "bnpcNameId": 720,
+   "tcName": "茸茸之癒 庫普洛・奇普",
+   "bnpcBase": 14622,
+   "rows": 14,
+   "centroid": [
+    0.755,
+    -0.0,
+    3.253
+   ],
+   "bbox": [
+    [
+     -5.0,
+     -0.0,
+     -8.0
+    ],
+    [
+     5.844,
+     0.0,
+     6.0
+    ]
+   ],
+   "samples": [
+    [
+     0.0,
+     -0.0,
+     6.0
+    ],
+    [
+     -0.95,
+     0.0,
+     3.82
+    ],
+    [
+     5.77,
+     0.0,
+     1.36
+    ],
+    [
+     -0.02,
+     0.0,
+     6.0
+    ],
+    [
+     0.0,
+     0.0,
+     6.0
+    ],
+    [
+     -0.02,
+     0.0,
+     6.0
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
+  },
+  {
+   "bnpcNameId": 721,
+   "tcName": "軟軟之弓 庫普括・叩吉",
+   "bnpcBase": 9020,
+   "rows": 2,
+   "centroid": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "bbox": [
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "samples": [
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
+  },
+  {
+   "bnpcNameId": 721,
+   "tcName": "軟軟之弓 庫普括・叩吉",
+   "bnpcBase": 14623,
+   "rows": 15,
+   "centroid": [
+    5.341,
+    -0.0,
+    1.098
+   ],
+   "bbox": [
+    [
+     -1.724,
+     -0.0,
+     -10.544
+    ],
+    [
+     15.975,
+     0.0,
+     9.446
+    ]
+   ],
+   "samples": [
+    [
+     6.0,
+     -0.0,
+     3.0
+    ],
+    [
+     -0.43,
+     0.0,
+     2.4
+    ],
+    [
+     2.46,
+     0.0,
+     5.43
+    ],
+    [
+     4.95,
+     0.0,
+     -2.11
+    ],
+    [
+     13.79,
+     0.0,
+     -6.85
+    ],
+    [
+     6.0,
+     -0.0,
+     3.0
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
+  },
+  {
+   "bnpcNameId": 722,
+   "tcName": "柔柔之力 普庫啦・普奇",
+   "bnpcBase": 9020,
+   "rows": 2,
+   "centroid": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "bbox": [
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "samples": [
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
+  },
+  {
+   "bnpcNameId": 722,
+   "tcName": "柔柔之力 普庫啦・普奇",
+   "bnpcBase": 14624,
+   "rows": 15,
+   "centroid": [
+    2.815,
+    0.0,
+    -0.938
+   ],
+   "bbox": [
+    [
+     -2.58,
+     0.0,
+     -8.283
+    ],
+    [
+     8.525,
+     0.0,
+     5.376
+    ]
+   ],
+   "samples": [
+    [
+     6.0,
+     0.0,
+     -3.0
+    ],
+    [
+     2.68,
+     0.0,
+     1.3
+    ],
+    [
+     -2.58,
+     0.0,
+     5.38
+    ],
+    [
+     6.0,
+     0.0,
+     -3.0
+    ],
+    [
+     4.35,
+     0.0,
+     -1.33
+    ],
+    [
+     5.65,
+     0.0,
+     0.38
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
+  },
+  {
+   "bnpcNameId": 723,
+   "tcName": "綿綿之音 普庫嘻・皮叩",
+   "bnpcBase": 14625,
+   "rows": 12,
+   "centroid": [
+    -1.109,
+    -0.0,
+    0.578
+   ],
+   "bbox": [
+    [
+     -5.861,
+     -0.0,
+     -6.264
+    ],
+    [
+     0.494,
+     0.0,
+     10.045
+    ]
+   ],
+   "samples": [
+    [
+     0.0,
+     -0.0,
+     0.0
+    ],
+    [
+     -0.02,
+     0.0,
+     -0.02
+    ],
+    [
+     -5.81,
+     0.0,
+     1.31
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     -0.11,
+     0.0,
+     0.01
+    ],
+    [
+     -5.86,
+     0.0,
+     1.32
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
+  },
+  {
+   "bnpcNameId": 724,
+   "tcName": "蓬蓬之障 普庫吶・帕叩",
+   "bnpcBase": 14626,
+   "rows": 13,
+   "centroid": [
+    -2.352,
+    0.0,
+    -1.169
+   ],
+   "bbox": [
+    [
+     -9.605,
+     0.0,
+     -6.568
+    ],
+    [
+     2.927,
+     0.0,
+     4.342
+    ]
+   ],
+   "samples": [
+    [
+     -6.0,
+     0.0,
+     -3.0
+    ],
+    [
+     2.93,
+     0.0,
+     -1.43
+    ],
+    [
+     -0.35,
+     0.0,
+     1.63
+    ],
+    [
+     -0.81,
+     0.0,
+     4.34
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     -9.08,
+     0.0,
+     -5.11
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
+  },
+  {
+   "bnpcNameId": 725,
+   "tcName": "善王莫古爾・莫古XII世",
+   "bnpcBase": 9020,
+   "rows": 2,
+   "centroid": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "bbox": [
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "samples": [
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
+  },
+  {
+   "bnpcNameId": 725,
+   "tcName": "善王莫古爾・莫古XII世",
+   "bnpcBase": 14627,
+   "rows": 9,
+   "centroid": [
+    0.795,
+    0.0,
+    -3.024
+   ],
+   "bbox": [
+    [
+     -0.107,
+     0.0,
+     -7.871
+    ],
+    [
+     5.192,
+     0.0,
+     0.533
+    ]
+   ],
+   "samples": [
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     -0.02,
+     0.0,
+     -0.02
+    ],
+    [
+     -0.02,
+     0.0,
+     -6.94
+    ],
+    [
+     2.11,
+     0.0,
+     -6.95
+    ],
+    [
+     5.19,
+     0.0,
+     -5.94
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
+  }
+ ],
+ "excludedByBuilder": null,
+ "bosses": [
+  {
+   "role": "final+adds",
+   "note": "observed BattleNpc name ids of territory 1067; the king (base 14627) and the seven courtiers (14620-14626) are the BossMod OIDs",
+   "observedNames": [
+    {
+     "bnpcNameId": 718,
+     "tcName": "絨絨之壁 庫普迪・庫普",
+     "bnpcBase": 9020,
+     "rows": 4,
+     "centroid": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "bbox": [
+      [
+       0.0,
+       -0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0
+      ]
+     ],
+     "samples": [
+      [
+       0.0,
+       -0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       -0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0
+      ]
+     ],
+     "tier": "observation_cluster"
+    },
+    {
+     "bnpcNameId": 718,
+     "tcName": "絨絨之壁 庫普迪・庫普",
+     "bnpcBase": 14620,
+     "rows": 11,
+     "centroid": [
+      0.902,
+      0.0,
+      -2.108
+     ],
+     "bbox": [
+      [
+       -1.138,
+       0.0,
+       -6.027
+      ],
+      [
+       10.392,
+       0.0,
+       6.0
+      ]
+     ],
+     "samples": [
+      [
+       0.0,
+       0.0,
+       -6.0
+      ],
+      [
+       -0.02,
+       0.0,
+       -6.03
+      ],
+      [
+       -0.2,
+       0.0,
+       -1.19
+      ],
+      [
+       10.39,
+       0.0,
+       6.0
+      ],
+      [
+       0.02,
+       0.0,
+       -3.98
+      ],
+      [
+       0.13,
+       0.0,
+       2.42
+      ]
+     ],
+     "tier": "observation_cluster"
+    },
+    {
+     "bnpcNameId": 719,
+     "tcName": "毛毛之斧 庫普塔・咔帕",
+     "bnpcBase": 14621,
+     "rows": 15,
+     "centroid": [
+      -3.105,
+      0.0,
+      1.779
+     ],
+     "bbox": [
+      [
+       -10.392,
+       0.0,
+       -5.08
+      ],
+      [
+       3.044,
+       0.0,
+       7.629
+      ]
+     ],
+     "samples": [
+      [
+       -6.0,
+       0.0,
+       3.0
+      ],
+      [
+       -2.75,
+       0.0,
+       4.89
+      ],
+      [
+       -10.39,
+       0.0,
+       6.0
+      ],
+      [
+       -6.0,
+       0.0,
+       3.0
+      ],
+      [
+       -6.59,
+       0.0,
+       7.63
+      ],
+      [
+       2.53,
+       0.0,
+       -2.31
+      ]
+     ],
+     "tier": "observation_cluster"
+    },
+    {
+     "bnpcNameId": 720,
+     "tcName": "茸茸之癒 庫普洛・奇普",
+     "bnpcBase": 9020,
+     "rows": 1,
+     "centroid": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bbox": [
+      [
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0
+      ]
+     ],
+     "samples": [
+      [
+       0.0,
+       0.0,
+       0.0
+      ]
+     ],
+     "tier": "observation_cluster"
+    },
+    {
+     "bnpcNameId": 720,
+     "tcName": "茸茸之癒 庫普洛・奇普",
+     "bnpcBase": 14622,
+     "rows": 14,
+     "centroid": [
+      0.755,
+      -0.0,
+      3.253
+     ],
+     "bbox": [
+      [
+       -5.0,
+       -0.0,
+       -8.0
+      ],
+      [
+       5.844,
+       0.0,
+       6.0
+      ]
+     ],
+     "samples": [
+      [
+       0.0,
+       -0.0,
+       6.0
+      ],
+      [
+       -0.95,
+       0.0,
+       3.82
+      ],
+      [
+       5.77,
+       0.0,
+       1.36
+      ],
+      [
+       -0.02,
+       0.0,
+       6.0
+      ],
+      [
+       0.0,
+       0.0,
+       6.0
+      ],
+      [
+       -0.02,
+       0.0,
+       6.0
+      ]
+     ],
+     "tier": "observation_cluster"
+    },
+    {
+     "bnpcNameId": 721,
+     "tcName": "軟軟之弓 庫普括・叩吉",
+     "bnpcBase": 9020,
+     "rows": 2,
+     "centroid": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bbox": [
+      [
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0
+      ]
+     ],
+     "samples": [
+      [
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0
+      ]
+     ],
+     "tier": "observation_cluster"
+    },
+    {
+     "bnpcNameId": 721,
+     "tcName": "軟軟之弓 庫普括・叩吉",
+     "bnpcBase": 14623,
+     "rows": 15,
+     "centroid": [
+      5.341,
+      -0.0,
+      1.098
+     ],
+     "bbox": [
+      [
+       -1.724,
+       -0.0,
+       -10.544
+      ],
+      [
+       15.975,
+       0.0,
+       9.446
+      ]
+     ],
+     "samples": [
+      [
+       6.0,
+       -0.0,
+       3.0
+      ],
+      [
+       -0.43,
+       0.0,
+       2.4
+      ],
+      [
+       2.46,
+       0.0,
+       5.43
+      ],
+      [
+       4.95,
+       0.0,
+       -2.11
+      ],
+      [
+       13.79,
+       0.0,
+       -6.85
+      ],
+      [
+       6.0,
+       -0.0,
+       3.0
+      ]
+     ],
+     "tier": "observation_cluster"
+    },
+    {
+     "bnpcNameId": 722,
+     "tcName": "柔柔之力 普庫啦・普奇",
+     "bnpcBase": 9020,
+     "rows": 2,
+     "centroid": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bbox": [
+      [
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0
+      ]
+     ],
+     "samples": [
+      [
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0
+      ]
+     ],
+     "tier": "observation_cluster"
+    },
+    {
+     "bnpcNameId": 722,
+     "tcName": "柔柔之力 普庫啦・普奇",
+     "bnpcBase": 14624,
+     "rows": 15,
+     "centroid": [
+      2.815,
+      0.0,
+      -0.938
+     ],
+     "bbox": [
+      [
+       -2.58,
+       0.0,
+       -8.283
+      ],
+      [
+       8.525,
+       0.0,
+       5.376
+      ]
+     ],
+     "samples": [
+      [
+       6.0,
+       0.0,
+       -3.0
+      ],
+      [
+       2.68,
+       0.0,
+       1.3
+      ],
+      [
+       -2.58,
+       0.0,
+       5.38
+      ],
+      [
+       6.0,
+       0.0,
+       -3.0
+      ],
+      [
+       4.35,
+       0.0,
+       -1.33
+      ],
+      [
+       5.65,
+       0.0,
+       0.38
+      ]
+     ],
+     "tier": "observation_cluster"
+    },
+    {
+     "bnpcNameId": 723,
+     "tcName": "綿綿之音 普庫嘻・皮叩",
+     "bnpcBase": 14625,
+     "rows": 12,
+     "centroid": [
+      -1.109,
+      -0.0,
+      0.578
+     ],
+     "bbox": [
+      [
+       -5.861,
+       -0.0,
+       -6.264
+      ],
+      [
+       0.494,
+       0.0,
+       10.045
+      ]
+     ],
+     "samples": [
+      [
+       0.0,
+       -0.0,
+       0.0
+      ],
+      [
+       -0.02,
+       0.0,
+       -0.02
+      ],
+      [
+       -5.81,
+       0.0,
+       1.31
+      ],
+      [
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       -0.11,
+       0.0,
+       0.01
+      ],
+      [
+       -5.86,
+       0.0,
+       1.32
+      ]
+     ],
+     "tier": "observation_cluster"
+    },
+    {
+     "bnpcNameId": 724,
+     "tcName": "蓬蓬之障 普庫吶・帕叩",
+     "bnpcBase": 14626,
+     "rows": 13,
+     "centroid": [
+      -2.352,
+      0.0,
+      -1.169
+     ],
+     "bbox": [
+      [
+       -9.605,
+       0.0,
+       -6.568
+      ],
+      [
+       2.927,
+       0.0,
+       4.342
+      ]
+     ],
+     "samples": [
+      [
+       -6.0,
+       0.0,
+       -3.0
+      ],
+      [
+       2.93,
+       0.0,
+       -1.43
+      ],
+      [
+       -0.35,
+       0.0,
+       1.63
+      ],
+      [
+       -0.81,
+       0.0,
+       4.34
+      ],
+      [
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       -9.08,
+       0.0,
+       -5.11
+      ]
+     ],
+     "tier": "observation_cluster"
+    },
+    {
+     "bnpcNameId": 725,
+     "tcName": "善王莫古爾・莫古XII世",
+     "bnpcBase": 9020,
+     "rows": 2,
+     "centroid": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bbox": [
+      [
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0
+      ]
+     ],
+     "samples": [
+      [
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0
+      ]
+     ],
+     "tier": "observation_cluster"
+    },
+    {
+     "bnpcNameId": 725,
+     "tcName": "善王莫古爾・莫古XII世",
+     "bnpcBase": 14627,
+     "rows": 9,
+     "centroid": [
+      0.795,
+      0.0,
+      -3.024
+     ],
+     "bbox": [
+      [
+       -0.107,
+       0.0,
+       -7.871
+      ],
+      [
+       5.192,
+       0.0,
+       0.533
+      ]
+     ],
+     "samples": [
+      [
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       -0.02,
+       0.0,
+       -0.02
+      ],
+      [
+       -0.02,
+       0.0,
+       -6.94
+      ],
+      [
+       2.11,
+       0.0,
+       -6.95
+      ],
+      [
+       5.19,
+       0.0,
+       -5.94
+      ],
+      [
+       0.0,
+       0.0,
+       0.0
+      ]
+     ],
+     "tier": "observation_cluster"
+    }
+   ],
+   "bossMod": {
+    "bossModNamespaces": [
+     "BossMod.RealmReborn.Trial.T14ThornmarchH"
+    ],
+    "actors": {
+     "WhiskerwallKupdiKoop": {
+      "base": 14620,
+      "comment": "R0.900, x1 (first set)"
+     },
+     "RuffletuftKuptaKapa": {
+      "base": 14621,
+      "comment": "R0.900, x1 (second set)"
+     },
+     "WoolywartKupquKogi": {
+      "base": 14623,
+      "comment": "R0.900, x1 (second set)"
+     },
+     "FurryfootKupliKipp": {
+      "base": 14622,
+      "comment": "R0.900, x1 (third set)"
+     },
+     "PuksiPikoTheShaggysong": {
+      "base": 14625,
+      "comment": "R0.900, x1 (third set)"
+     },
+     "PuklaPukiThePomburner": {
+      "base": 14624,
+      "comment": "R0.900, x1 (fourth set)"
+     },
+     "PuknaPakoTheTailturner": {
+      "base": 14626,
+      "comment": "R0.900, x1 (fourth set)"
+     },
+     "GoodKingMoggleMogXII": {
+      "base": 14627,
+      "comment": "R3.000, spawn during fight (main boss)"
+     },
+     "Helper": {
+      "base": 9020,
+      "comment": "R0.500, x12"
+     },
+     "PomBog": {
+      "base": 2002791,
+      "comment": "R0.500, EventObj type, spawn during fight"
+     }
+    },
+    "mechanics": [
+     {
+      "mechanic": "AutoAttack1",
+      "caster": "WhiskerwallKupdiKoop",
+      "casterBaseCandidate": 14620,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "player",
+      "bossModComment": "WhiskerwallKupdiKoop/RuffletuftKuptaKapa/PuknaPakoTheTailturner->player, no cast, single-target",
+      "tcAction": {
+       "actionId": 870,
+       "tcRow": true,
+       "tcName": "攻擊",
+       "castSec": 0.0,
+       "recastSec": 0.0,
+       "effectRange": 0,
+       "castType": 1,
+       "omen": 0,
+       "actionCategory": 1,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L19",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "mechanic": "AutoAttack1",
+      "caster": "RuffletuftKuptaKapa",
+      "casterBaseCandidate": 14621,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "player",
+      "bossModComment": "WhiskerwallKupdiKoop/RuffletuftKuptaKapa/PuknaPakoTheTailturner->player, no cast, single-target",
+      "tcAction": {
+       "actionId": 870,
+       "tcRow": true,
+       "tcName": "攻擊",
+       "castSec": 0.0,
+       "recastSec": 0.0,
+       "effectRange": 0,
+       "castType": 1,
+       "omen": 0,
+       "actionCategory": 1,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L19",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "mechanic": "AutoAttack1",
+      "caster": "PuknaPakoTheTailturner",
+      "casterBaseCandidate": 14626,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "player",
+      "bossModComment": "WhiskerwallKupdiKoop/RuffletuftKuptaKapa/PuknaPakoTheTailturner->player, no cast, single-target",
+      "tcAction": {
+       "actionId": 870,
+       "tcRow": true,
+       "tcName": "攻擊",
+       "castSec": 0.0,
+       "recastSec": 0.0,
+       "effectRange": 0,
+       "castType": 1,
+       "omen": 0,
+       "actionCategory": 1,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L19",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "mechanic": "AutoAttack2",
+      "caster": "FurryfootKupliKipp",
+      "casterBaseCandidate": 14622,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "player",
+      "bossModComment": "FurryfootKupliKipp/PuklaPukiThePomburner/GoodKingMoggleMogXII->player, no cast, single-target",
+      "tcAction": {
+       "actionId": 872,
+       "tcRow": true,
+       "tcName": "攻擊",
+       "castSec": 0.0,
+       "recastSec": 0.0,
+       "effectRange": 0,
+       "castType": 1,
+       "omen": 0,
+       "actionCategory": 1,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L20",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "mechanic": "AutoAttack2",
+      "caster": "PuklaPukiThePomburner",
+      "casterBaseCandidate": 14624,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "player",
+      "bossModComment": "FurryfootKupliKipp/PuklaPukiThePomburner/GoodKingMoggleMogXII->player, no cast, single-target",
+      "tcAction": {
+       "actionId": 872,
+       "tcRow": true,
+       "tcName": "攻擊",
+       "castSec": 0.0,
+       "recastSec": 0.0,
+       "effectRange": 0,
+       "castType": 1,
+       "omen": 0,
+       "actionCategory": 1,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L20",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "mechanic": "AutoAttack2",
+      "caster": "GoodKingMoggleMogXII",
+      "casterBaseCandidate": 14627,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "player",
+      "bossModComment": "FurryfootKupliKipp/PuklaPukiThePomburner/GoodKingMoggleMogXII->player, no cast, single-target",
+      "tcAction": {
+       "actionId": 872,
+       "tcRow": true,
+       "tcName": "攻擊",
+       "castSec": 0.0,
+       "recastSec": 0.0,
+       "effectRange": 0,
+       "castType": 1,
+       "omen": 0,
+       "actionCategory": 1,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L20",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "mechanic": "AutoAttack3",
+      "caster": "WoolywartKupquKogi",
+      "casterBaseCandidate": 14623,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "player",
+      "bossModComment": "WoolywartKupquKogi->player, no cast, single-target",
+      "tcAction": {
+       "actionId": 29187,
+       "tcRow": true,
+       "tcName": null,
+       "castSec": 0.0,
+       "recastSec": 0.0,
+       "effectRange": 0,
+       "castType": 1,
+       "omen": 0,
+       "actionCategory": 1,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L21",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "mechanic": "SpinningMogshield",
+      "caster": "WhiskerwallKupdiKoop",
+      "casterBaseCandidate": 14620,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "self",
+      "bossModComment": "WhiskerwallKupdiKoop->self, 3.0s cast, range 6 circle aoe",
+      "tcAction": {
+       "actionId": 29216,
+       "tcRow": true,
+       "tcName": "迴轉莫古盾",
+       "castSec": 3.0,
+       "recastSec": 0.0,
+       "effectRange": 6,
+       "castType": 2,
+       "omen": 1,
+       "actionCategory": 3,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L23",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "mechanic": "ThousandKuponzeSwipe",
+      "caster": "RuffletuftKuptaKapa",
+      "casterBaseCandidate": 14621,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "self",
+      "bossModComment": "RuffletuftKuptaKapa->self, 5.0s cast, range 20 90-degree cone aoe",
+      "tcAction": {
+       "actionId": 29215,
+       "tcRow": true,
+       "tcName": "百咕波橫掃",
+       "castSec": 5.0,
+       "recastSec": 0.0,
+       "effectRange": 20,
+       "castType": 13,
+       "omen": 4,
+       "actionCategory": 3,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L25",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "mechanic": "MograinOfDeath",
+      "caster": "WoolywartKupquKogi",
+      "casterBaseCandidate": 14623,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "self",
+      "bossModComment": "WoolywartKupquKogi->self, 3.0s cast, single-target, visual",
+      "tcAction": {
+       "actionId": 29191,
+       "tcRow": true,
+       "tcName": "莫古死亡雨",
+       "castSec": 3.0,
+       "recastSec": 0.0,
+       "effectRange": 0,
+       "castType": 1,
+       "omen": 0,
+       "actionCategory": 3,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L26",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "mechanic": "MograinOfDeathAOE",
+      "caster": "Helper",
+      "casterBaseCandidate": 9020,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "player",
+      "bossModComment": "Helper->player, 6.0s cast, range 6 circle spread",
+      "tcAction": {
+       "actionId": 29192,
+       "tcRow": true,
+       "tcName": "莫古死亡雨",
+       "castSec": 6.0,
+       "recastSec": 0.0,
+       "effectRange": 6,
+       "castType": 2,
+       "omen": 0,
+       "actionCategory": 3,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L27",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "mechanic": "PomHoly",
+      "caster": "FurryfootKupliKipp",
+      "casterBaseCandidate": 14622,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "self",
+      "bossModComment": "FurryfootKupliKipp->self, 5.0s cast, raidwide",
+      "tcAction": {
+       "actionId": 29211,
+       "tcRow": true,
+       "tcName": "絨絨神聖",
+       "castSec": 5.0,
+       "recastSec": 0.0,
+       "effectRange": 50,
+       "castType": 2,
+       "omen": 0,
+       "actionCategory": 2,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L29",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "mechanic": "PomCure",
+      "caster": "FurryfootKupliKipp",
+      "casterBaseCandidate": 14622,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "PuksiPikoTheShaggysong",
+      "bossModComment": "FurryfootKupliKipp->PuksiPikoTheShaggysong, 3.0s cast, single-target",
+      "tcAction": {
+       "actionId": 29212,
+       "tcRow": true,
+       "tcName": "澎澎療傷",
+       "castSec": 3.0,
+       "recastSec": 0.0,
+       "effectRange": 0,
+       "castType": 1,
+       "omen": 0,
+       "actionCategory": 2,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L30",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "mechanic": "MoggledayNightFever",
+      "caster": "PuksiPikoTheShaggysong",
+      "casterBaseCandidate": 14625,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "self",
+      "bossModComment": "PuksiPikoTheShaggysong->self, 5.0s cast, range 30 120-degree cone aoe",
+      "tcAction": {
+       "actionId": 29213,
+       "tcRow": true,
+       "tcName": "莫古狂夜曲",
+       "castSec": 5.0,
+       "recastSec": 0.0,
+       "effectRange": 30,
+       "castType": 13,
+       "omen": 5,
+       "actionCategory": 4,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L31",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "mechanic": "MoogleThrust",
+      "caster": "PuknaPakoTheTailturner",
+      "casterBaseCandidate": 14626,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "player",
+      "bossModComment": "PuknaPakoTheTailturner->player, 5.0s cast, single-target, tankbuster",
+      "tcAction": {
+       "actionId": 29214,
+       "tcRow": true,
+       "tcName": "莫古刺",
+       "castSec": 5.0,
+       "recastSec": 0.0,
+       "effectRange": 0,
+       "castType": 1,
+       "omen": 0,
+       "actionCategory": 3,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L33",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "mechanic": "PomMeteor",
+      "caster": "PuklaPukiThePomburner",
+      "casterBaseCandidate": 14624,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "self",
+      "bossModComment": "PuklaPukiThePomburner->self, 3.0s cast, single-target, visual",
+      "tcAction": {
+       "actionId": 29193,
+       "tcRow": true,
+       "tcName": "絨絨隕石",
+       "castSec": 3.0,
+       "recastSec": 0.0,
+       "effectRange": 0,
+       "castType": 1,
+       "omen": 0,
+       "actionCategory": 2,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L34",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "mechanic": "Explosion",
+      "caster": "Helper",
+      "casterBaseCandidate": 9020,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "location",
+      "bossModComment": "Helper->location, no cast, range 5 circle tower",
+      "tcAction": {
+       "actionId": 29194,
+       "tcRow": true,
+       "tcName": "爆炸",
+       "castSec": 0.0,
+       "recastSec": 0.0,
+       "effectRange": 5,
+       "castType": 2,
+       "omen": 0,
+       "actionCategory": 2,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L35",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "mechanic": "BigExplosion",
+      "caster": "Helper",
+      "casterBaseCandidate": 9020,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "location",
+      "bossModComment": "Helper->location, no cast, raidwide (by unsoaked tower)",
+      "tcAction": {
+       "actionId": 29195,
+       "tcRow": true,
+       "tcName": "大爆炸",
+       "castSec": 0.0,
+       "recastSec": 0.0,
+       "effectRange": 40,
+       "castType": 2,
+       "omen": 0,
+       "actionCategory": 2,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L36",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "mechanic": "MementoMoogle",
+      "caster": "GoodKingMoggleMogXII",
+      "casterBaseCandidate": 14627,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "self",
+      "bossModComment": "GoodKingMoggleMogXII->self, 6.0s cast, raidwide",
+      "tcAction": {
+       "actionId": 29217,
+       "tcRow": true,
+       "tcName": "死亡莫古警告",
+       "castSec": 6.0,
+       "recastSec": 0.0,
+       "effectRange": 50,
+       "castType": 2,
+       "omen": 0,
+       "actionCategory": 2,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L38",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "mechanic": "PomHolyBoss",
+      "caster": "GoodKingMoggleMogXII",
+      "casterBaseCandidate": 14627,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "self",
+      "bossModComment": "GoodKingMoggleMogXII->self, 5.0s cast, raidwide",
+      "tcAction": {
+       "actionId": 29210,
+       "tcRow": true,
+       "tcName": "絨絨神聖",
+       "castSec": 5.0,
+       "recastSec": 0.0,
+       "effectRange": 50,
+       "castType": 2,
+       "omen": 0,
+       "actionCategory": 2,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L39",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "mechanic": "ThousandKuponzeCharge",
+      "caster": "GoodKingMoggleMogXII",
+      "casterBaseCandidate": 14627,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "player",
+      "bossModComment": "GoodKingMoggleMogXII->player, 5.0s cast, single-target tankbuster",
+      "tcAction": {
+       "actionId": 29209,
+       "tcRow": true,
+       "tcName": "千咕波衝鋒",
+       "castSec": 5.0,
+       "recastSec": 0.0,
+       "effectRange": 0,
+       "castType": 1,
+       "omen": 0,
+       "actionCategory": 3,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L40",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "mechanic": "GoodKingsDecree1",
+      "caster": "GoodKingMoggleMogXII",
+      "casterBaseCandidate": 14627,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "self",
+      "bossModComment": "GoodKingMoggleMogXII->self, 4.0s cast, single-target, visual",
+      "tcAction": {
+       "actionId": 29188,
+       "tcRow": true,
+       "tcName": "善王號令",
+       "castSec": 4.0,
+       "recastSec": 0.0,
+       "effectRange": 0,
+       "castType": 1,
+       "omen": 0,
+       "actionCategory": 4,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L42",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "mechanic": "PomBog",
+      "caster": "PuknaPakoTheTailturner",
+      "casterBaseCandidate": 14626,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "self",
+      "bossModComment": "PuknaPakoTheTailturner->self, 5.0s cast, range 8 circle voidzone",
+      "tcAction": {
+       "actionId": 29207,
+       "tcRow": true,
+       "tcName": "絨絨沼澤",
+       "castSec": 5.0,
+       "recastSec": 0.0,
+       "effectRange": 8,
+       "castType": 2,
+       "omen": 1,
+       "actionCategory": 4,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L43",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "mechanic": "MogStone",
+      "caster": "GoodKingMoggleMogXII",
+      "casterBaseCandidate": 14627,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "self",
+      "bossModComment": "GoodKingMoggleMogXII->self, 3.0s cast, single-target, visual",
+      "tcAction": {
+       "actionId": 29203,
+       "tcRow": true,
+       "tcName": "莫古超巨岩",
+       "castSec": 3.0,
+       "recastSec": 0.0,
+       "effectRange": 0,
+       "castType": 1,
+       "omen": 0,
+       "actionCategory": 2,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L44",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "mechanic": "MogStoneAOE",
+      "caster": "Helper",
+      "casterBaseCandidate": 9020,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "player",
+      "bossModComment": "Helper->player, 6.0s cast, range 6 circle stack",
+      "tcAction": {
+       "actionId": 29204,
+       "tcRow": true,
+       "tcName": "莫古超巨岩",
+       "castSec": 6.0,
+       "recastSec": 0.0,
+       "effectRange": 6,
+       "castType": 2,
+       "omen": 0,
+       "actionCategory": 2,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L45",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "mechanic": "GoodKingsDecree2",
+      "caster": "GoodKingMoggleMogXII",
+      "casterBaseCandidate": 14627,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "self",
+      "bossModComment": "GoodKingMoggleMogXII->self, 4.0s cast, single-target, visual",
+      "tcAction": {
+       "actionId": 29189,
+       "tcRow": true,
+       "tcName": "善王號令",
+       "castSec": 4.0,
+       "recastSec": 0.0,
+       "effectRange": 0,
+       "castType": 1,
+       "omen": 0,
+       "actionCategory": 4,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L47",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "mechanic": "MoogleGoRoundBoss",
+      "caster": "GoodKingMoggleMogXII",
+      "casterBaseCandidate": 14627,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "self",
+      "bossModComment": "GoodKingMoggleMogXII->self, 9.0s cast, range 20 circle aoe",
+      "tcAction": {
+       "actionId": 29196,
+       "tcRow": true,
+       "tcName": "莫古飛天亂",
+       "castSec": 9.0,
+       "recastSec": 0.0,
+       "effectRange": 20,
+       "castType": 2,
+       "omen": 1,
+       "actionCategory": 3,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L48",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "mechanic": "MoogleGoRoundAdd",
+      "caster": "WhiskerwallKupdiKoop",
+      "casterBaseCandidate": 14620,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "self",
+      "bossModComment": "WhiskerwallKupdiKoop/RuffletuftKuptaKapa->self, 9.0s cast, range 20 circle aoe",
+      "tcAction": {
+       "actionId": 29197,
+       "tcRow": true,
+       "tcName": "莫古飛天亂",
+       "castSec": 9.0,
+       "recastSec": 0.0,
+       "effectRange": 20,
+       "castType": 2,
+       "omen": 1,
+       "actionCategory": 3,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L49",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "mechanic": "MoogleGoRoundAdd",
+      "caster": "RuffletuftKuptaKapa",
+      "casterBaseCandidate": 14621,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "self",
+      "bossModComment": "WhiskerwallKupdiKoop/RuffletuftKuptaKapa->self, 9.0s cast, range 20 circle aoe",
+      "tcAction": {
+       "actionId": 29197,
+       "tcRow": true,
+       "tcName": "莫古飛天亂",
+       "castSec": 9.0,
+       "recastSec": 0.0,
+       "effectRange": 20,
+       "castType": 2,
+       "omen": 1,
+       "actionCategory": 3,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L49",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "mechanic": "TwinPomMeteor",
+      "caster": "GoodKingMoggleMogXII",
+      "casterBaseCandidate": 14627,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "self",
+      "bossModComment": "GoodKingMoggleMogXII->self, 5.0s cast, single-target, visual",
+      "tcAction": {
+       "actionId": 29205,
+       "tcRow": true,
+       "tcName": "絨絨雙重隕石",
+       "castSec": 5.0,
+       "recastSec": 0.0,
+       "effectRange": 0,
+       "castType": 1,
+       "omen": 0,
+       "actionCategory": 2,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L50",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "mechanic": "TwinPomMeteorAOE",
+      "caster": "Helper",
+      "casterBaseCandidate": 9020,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "player",
+      "bossModComment": "Helper->player, 5.0s cast, range 6 circle shared tankbuster",
+      "tcAction": {
+       "actionId": 29206,
+       "tcRow": true,
+       "tcName": "絨絨雙重隕石",
+       "castSec": 5.0,
+       "recastSec": 0.0,
+       "effectRange": 6,
+       "castType": 2,
+       "omen": 0,
+       "actionCategory": 2,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L51",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "mechanic": "GoodKingsDecree3",
+      "caster": "GoodKingMoggleMogXII",
+      "casterBaseCandidate": 14627,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "self",
+      "bossModComment": "GoodKingMoggleMogXII->self, 4.0s cast, single-target, visual",
+      "tcAction": {
+       "actionId": 29190,
+       "tcRow": true,
+       "tcName": "善王號令",
+       "castSec": 4.0,
+       "recastSec": 0.0,
+       "effectRange": 0,
+       "castType": 1,
+       "omen": 0,
+       "actionCategory": 4,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L53",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "mechanic": "MogComet",
+      "caster": "GoodKingMoggleMogXII",
+      "casterBaseCandidate": 14627,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "self",
+      "bossModComment": "GoodKingMoggleMogXII->self, 3.0s cast, single-target, visual",
+      "tcAction": {
+       "actionId": 29198,
+       "tcRow": true,
+       "tcName": "莫古隕星",
+       "castSec": 3.0,
+       "recastSec": 0.0,
+       "effectRange": 0,
+       "castType": 1,
+       "omen": 0,
+       "actionCategory": 2,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L54",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "mechanic": "MogCometAOE",
+      "caster": "Helper",
+      "casterBaseCandidate": 9020,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "location",
+      "bossModComment": "Helper->location, 3.0s cast, range 6 circle baited aoe",
+      "tcAction": {
+       "actionId": 29199,
+       "tcRow": true,
+       "tcName": "莫古隕星",
+       "castSec": 3.0,
+       "recastSec": 0.0,
+       "effectRange": 6,
+       "castType": 2,
+       "omen": 1,
+       "actionCategory": 2,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L55",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "mechanic": "PomStone",
+      "caster": "FurryfootKupliKipp",
+      "casterBaseCandidate": 14622,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "self",
+      "bossModComment": "FurryfootKupliKipp->self, 3.0s cast, single-target, visual",
+      "tcAction": {
+       "actionId": 29200,
+       "tcRow": true,
+       "tcName": "絨絨大巨岩",
+       "castSec": 3.0,
+       "recastSec": 0.0,
+       "effectRange": 0,
+       "castType": 1,
+       "omen": 0,
+       "actionCategory": 2,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L56",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "mechanic": "PomStoneIn",
+      "caster": "Helper",
+      "casterBaseCandidate": 9020,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "self",
+      "bossModComment": "Helper->self, 5.0s cast, range 10 circle",
+      "tcAction": {
+       "actionId": 29201,
+       "tcRow": true,
+       "tcName": "絨絨大巨岩",
+       "castSec": 5.0,
+       "recastSec": 0.0,
+       "effectRange": 10,
+       "castType": 2,
+       "omen": 1,
+       "actionCategory": 2,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L57",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "mechanic": "PomStoneMid",
+      "caster": "Helper",
+      "casterBaseCandidate": 9020,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "self",
+      "bossModComment": "Helper->self, 5.0s cast, range 10-20 donut",
+      "tcAction": {
+       "actionId": 29202,
+       "tcRow": true,
+       "tcName": "絨絨大巨岩",
+       "castSec": 5.0,
+       "recastSec": 0.0,
+       "effectRange": 20,
+       "castType": 10,
+       "omen": 111,
+       "actionCategory": 2,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L58",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "mechanic": "PomStoneOut",
+      "caster": "Helper",
+      "casterBaseCandidate": 9020,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "self",
+      "bossModComment": "Helper->self, 5.0s cast, range 20-30 donut",
+      "tcAction": {
+       "actionId": 29619,
+       "tcRow": true,
+       "tcName": "絨絨大巨岩",
+       "castSec": 5.0,
+       "recastSec": 0.0,
+       "effectRange": 30,
+       "castType": 10,
+       "omen": 112,
+       "actionCategory": 2,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L59",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "mechanic": "MogCreation",
+      "caster": "GoodKingMoggleMogXII",
+      "casterBaseCandidate": 14627,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "self",
+      "bossModComment": "GoodKingMoggleMogXII->self, 3.0s cast, range 50 width 10 rect aoe",
+      "tcAction": {
+       "actionId": 29208,
+       "tcRow": true,
+       "tcName": "森羅善王",
+       "castSec": 3.0,
+       "recastSec": 0.0,
+       "effectRange": 50,
+       "castType": 12,
+       "omen": 2,
+       "actionCategory": 2,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L60",
+      "tier": "community_observation_not_official"
+     }
+    ],
+    "components": [
+     {
+      "component": "MoogleGoRound",
+      "base": ": Components.GenericAOEs(module)",
+      "shape": null,
+      "line": 3,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/MoogleGoRound.cs#L3",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "component": null,
+      "base": null,
+      "shape": "new AOEShapeCircle(20)",
+      "line": 6,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/MoogleGoRound.cs#L6",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "component": "PomStone",
+      "base": ": Components.GenericAOEs(module)",
+      "shape": null,
+      "line": 3,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/PomStone.cs#L3",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "component": "SpinningMogshield",
+      "base": ": Components.StandardAOEs(module, AID.SpinningMogshield, new AOEShapeCircle(6))",
+      "shape": null,
+      "line": 63,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L63",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "component": null,
+      "base": null,
+      "shape": "new AOEShapeCircle(6)",
+      "line": 63,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L63",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "component": "ThousandKuponzeSwipe",
+      "base": ": Components.StandardAOEs(module, AID.ThousandKuponzeSwipe, new AOEShapeCone(20, 45.Degrees()))",
+      "shape": null,
+      "line": 64,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L64",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "component": null,
+      "base": null,
+      "shape": "new AOEShapeCone(20, 45.Degrees())",
+      "line": 64,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L64",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "component": "MograinOfDeath",
+      "base": ": Components.SpreadFromCastTargets(module, AID.MograinOfDeathAOE, 6)",
+      "shape": null,
+      "line": 65,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L65",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "component": "PomHoly",
+      "base": ": Components.RaidwideCast(module, AID.PomHoly)",
+      "shape": null,
+      "line": 66,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L66",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "component": "MoggledayNightFever",
+      "base": ": Components.StandardAOEs(module, AID.MoggledayNightFever, new AOEShapeCone(30, 60.Degrees()))",
+      "shape": null,
+      "line": 67,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L67",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "component": null,
+      "base": null,
+      "shape": "new AOEShapeCone(30, 60.Degrees())",
+      "line": 67,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L67",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "component": "MoogleThrust",
+      "base": ": Components.SingleTargetCast(module, AID.MoogleThrust)",
+      "shape": null,
+      "line": 68,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L68",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "component": "MementoMoogle",
+      "base": ": Components.RaidwideCast(module, AID.MementoMoogle)",
+      "shape": null,
+      "line": 69,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L69",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "component": "PomHolyBoss",
+      "base": ": Components.RaidwideCast(module, AID.PomHolyBoss)",
+      "shape": null,
+      "line": 70,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L70",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "component": "ThousandKuponzeCharge",
+      "base": ": Components.SingleTargetCast(module, AID.ThousandKuponzeCharge)",
+      "shape": null,
+      "line": 71,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L71",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "component": "PomBog",
+      "base": ": Components.VoidzoneAtCastTarget(module, 8, AID.PomBog, OID.PomBog, 0.8f)",
+      "shape": null,
+      "line": 72,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L72",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "component": "MogStone",
+      "base": ": Components.StackWithCastTargets(module, AID.MogStoneAOE, 6, 8)",
+      "shape": null,
+      "line": 73,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L73",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "component": "TwinPomMeteor",
+      "base": ": Components.CastSharedTankbuster(module, AID.TwinPomMeteorAOE, 6)",
+      "shape": null,
+      "line": 74,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L74",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "component": "MogComet",
+      "base": ": Components.StandardAOEs(module, AID.MogCometAOE, 6)",
+      "shape": null,
+      "line": 75,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L75",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "component": "MogCreation",
+      "base": ": Components.StandardAOEs(module, AID.MogCreation, new AOEShapeRect(50, 5))",
+      "shape": null,
+      "line": 76,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L76",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "component": null,
+      "base": null,
+      "shape": "new AOEShapeRect(50, 5)",
+      "line": 76,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L76",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "component": null,
+      "base": null,
+      "shape": "new ArenaBoundsCircle(21)",
+      "line": 106,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T14ThornmarchH/T14ThornmarchH.cs#L106",
+      "tier": "community_observation_not_official"
+     }
+    ],
+    "stateBuilderCalls": [
+     "ActivateOnEnter<MementoMoogle>",
+     "ActivateOnEnter<MogComet>",
+     "ActivateOnEnter<MogCreation>",
+     "ActivateOnEnter<MogStone>",
+     "ActivateOnEnter<MoggledayNightFever>",
+     "ActivateOnEnter<MograinOfDeath>",
+     "ActivateOnEnter<MoogleGoRound>",
+     "ActivateOnEnter<MoogleThrust>",
+     "ActivateOnEnter<PomBog>",
+     "ActivateOnEnter<PomHoly>",
+     "ActivateOnEnter<PomHolyBoss>",
+     "ActivateOnEnter<PomMeteor>",
+     "ActivateOnEnter<PomStone>",
+     "ActivateOnEnter<SpinningMogshield>",
+     "ActivateOnEnter<ThousandKuponzeCharge>",
+     "ActivateOnEnter<ThousandKuponzeSwipe>",
+     "ActivateOnEnter<TwinPomMeteor>",
+     "SimplePhase"
+    ],
+    "nameIds": null
+   },
+   "adaptedScript": {
+    "label": "改編 (adapted)",
+    "status": "proposal only, not a recreation of the original encounter script",
+    "inputs": [
+     "TC Action rows (name, cast, recast, range, omen)",
+     "BossMod action-to-caster links and component names (community, Global)",
+     "no source for: phase thresholds, order, timers, enrage, target selection weights (implementation_choice)"
+    ],
+    "entries": [
+     {
+      "action": 29216,
+      "tcName": "迴轉莫古盾",
+      "caster": "WhiskerwallKupdiKoop",
+      "castSec": 3.0,
+      "intervalSecInput": null,
+      "intervalBasis": "TC Action.Recast100ms, INFERRED as the cooldown of the action; null = no recast value (use a phase or add trigger chosen by the script author)",
+      "firstUse": "implementation_choice: after the first 8 s of combat",
+      "omen": 1,
+      "effectRange": 6,
+      "castType": 2,
+      "target": "self"
+     },
+     {
+      "action": 29215,
+      "tcName": "百咕波橫掃",
+      "caster": "RuffletuftKuptaKapa",
+      "castSec": 5.0,
+      "intervalSecInput": null,
+      "intervalBasis": "TC Action.Recast100ms, INFERRED as the cooldown of the action; null = no recast value (use a phase or add trigger chosen by the script author)",
+      "firstUse": "implementation_choice: after the first 8 s of combat",
+      "omen": 4,
+      "effectRange": 20,
+      "castType": 13,
+      "target": "self"
+     },
+     {
+      "action": 29191,
+      "tcName": "莫古死亡雨",
+      "caster": "WoolywartKupquKogi",
+      "castSec": 3.0,
+      "intervalSecInput": null,
+      "intervalBasis": "TC Action.Recast100ms, INFERRED as the cooldown of the action; null = no recast value (use a phase or add trigger chosen by the script author)",
+      "firstUse": "implementation_choice: after the first 8 s of combat",
+      "omen": 0,
+      "effectRange": 0,
+      "castType": 1,
+      "target": "self"
+     },
+     {
+      "action": 29192,
+      "tcName": "莫古死亡雨",
+      "caster": "Helper",
+      "castSec": 6.0,
+      "intervalSecInput": null,
+      "intervalBasis": "TC Action.Recast100ms, INFERRED as the cooldown of the action; null = no recast value (use a phase or add trigger chosen by the script author)",
+      "firstUse": "implementation_choice: after the first 8 s of combat",
+      "omen": 0,
+      "effectRange": 6,
+      "castType": 2,
+      "target": "player"
+     },
+     {
+      "action": 29211,
+      "tcName": "絨絨神聖",
+      "caster": "FurryfootKupliKipp",
+      "castSec": 5.0,
+      "intervalSecInput": null,
+      "intervalBasis": "TC Action.Recast100ms, INFERRED as the cooldown of the action; null = no recast value (use a phase or add trigger chosen by the script author)",
+      "firstUse": "implementation_choice: after the first 8 s of combat",
+      "omen": 0,
+      "effectRange": 50,
+      "castType": 2,
+      "target": "self"
+     },
+     {
+      "action": 29212,
+      "tcName": "澎澎療傷",
+      "caster": "FurryfootKupliKipp",
+      "castSec": 3.0,
+      "intervalSecInput": null,
+      "intervalBasis": "TC Action.Recast100ms, INFERRED as the cooldown of the action; null = no recast value (use a phase or add trigger chosen by the script author)",
+      "firstUse": "implementation_choice: after the first 8 s of combat",
+      "omen": 0,
+      "effectRange": 0,
+      "castType": 1,
+      "target": "PuksiPikoTheShaggysong"
+     },
+     {
+      "action": 29213,
+      "tcName": "莫古狂夜曲",
+      "caster": "PuksiPikoTheShaggysong",
+      "castSec": 5.0,
+      "intervalSecInput": null,
+      "intervalBasis": "TC Action.Recast100ms, INFERRED as the cooldown of the action; null = no recast value (use a phase or add trigger chosen by the script author)",
+      "firstUse": "implementation_choice: after the first 8 s of combat",
+      "omen": 5,
+      "effectRange": 30,
+      "castType": 13,
+      "target": "self"
+     },
+     {
+      "action": 29214,
+      "tcName": "莫古刺",
+      "caster": "PuknaPakoTheTailturner",
+      "castSec": 5.0,
+      "intervalSecInput": null,
+      "intervalBasis": "TC Action.Recast100ms, INFERRED as the cooldown of the action; null = no recast value (use a phase or add trigger chosen by the script author)",
+      "firstUse": "implementation_choice: after the first 8 s of combat",
+      "omen": 0,
+      "effectRange": 0,
+      "castType": 1,
+      "target": "player"
+     },
+     {
+      "action": 29193,
+      "tcName": "絨絨隕石",
+      "caster": "PuklaPukiThePomburner",
+      "castSec": 3.0,
+      "intervalSecInput": null,
+      "intervalBasis": "TC Action.Recast100ms, INFERRED as the cooldown of the action; null = no recast value (use a phase or add trigger chosen by the script author)",
+      "firstUse": "implementation_choice: after the first 8 s of combat",
+      "omen": 0,
+      "effectRange": 0,
+      "castType": 1,
+      "target": "self"
+     },
+     {
+      "action": 29194,
+      "tcName": "爆炸",
+      "caster": "Helper",
+      "castSec": 0.0,
+      "intervalSecInput": null,
+      "intervalBasis": "TC Action.Recast100ms, INFERRED as the cooldown of the action; null = no recast value (use a phase or add trigger chosen by the script author)",
+      "firstUse": "implementation_choice: after the first 8 s of combat",
+      "omen": 0,
+      "effectRange": 5,
+      "castType": 2,
+      "target": "location"
+     },
+     {
+      "action": 29195,
+      "tcName": "大爆炸",
+      "caster": "Helper",
+      "castSec": 0.0,
+      "intervalSecInput": null,
+      "intervalBasis": "TC Action.Recast100ms, INFERRED as the cooldown of the action; null = no recast value (use a phase or add trigger chosen by the script author)",
+      "firstUse": "implementation_choice: after the first 8 s of combat",
+      "omen": 0,
+      "effectRange": 40,
+      "castType": 2,
+      "target": "location"
+     },
+     {
+      "action": 29217,
+      "tcName": "死亡莫古警告",
+      "caster": "GoodKingMoggleMogXII",
+      "castSec": 6.0,
+      "intervalSecInput": null,
+      "intervalBasis": "TC Action.Recast100ms, INFERRED as the cooldown of the action; null = no recast value (use a phase or add trigger chosen by the script author)",
+      "firstUse": "implementation_choice: after the first 8 s of combat",
+      "omen": 0,
+      "effectRange": 50,
+      "castType": 2,
+      "target": "self"
+     },
+     {
+      "action": 29210,
+      "tcName": "絨絨神聖",
+      "caster": "GoodKingMoggleMogXII",
+      "castSec": 5.0,
+      "intervalSecInput": null,
+      "intervalBasis": "TC Action.Recast100ms, INFERRED as the cooldown of the action; null = no recast value (use a phase or add trigger chosen by the script author)",
+      "firstUse": "implementation_choice: after the first 8 s of combat",
+      "omen": 0,
+      "effectRange": 50,
+      "castType": 2,
+      "target": "self"
+     },
+     {
+      "action": 29209,
+      "tcName": "千咕波衝鋒",
+      "caster": "GoodKingMoggleMogXII",
+      "castSec": 5.0,
+      "intervalSecInput": null,
+      "intervalBasis": "TC Action.Recast100ms, INFERRED as the cooldown of the action; null = no recast value (use a phase or add trigger chosen by the script author)",
+      "firstUse": "implementation_choice: after the first 8 s of combat",
+      "omen": 0,
+      "effectRange": 0,
+      "castType": 1,
+      "target": "player"
+     },
+     {
+      "action": 29188,
+      "tcName": "善王號令",
+      "caster": "GoodKingMoggleMogXII",
+      "castSec": 4.0,
+      "intervalSecInput": null,
+      "intervalBasis": "TC Action.Recast100ms, INFERRED as the cooldown of the action; null = no recast value (use a phase or add trigger chosen by the script author)",
+      "firstUse": "implementation_choice: after the first 8 s of combat",
+      "omen": 0,
+      "effectRange": 0,
+      "castType": 1,
+      "target": "self"
+     },
+     {
+      "action": 29207,
+      "tcName": "絨絨沼澤",
+      "caster": "PuknaPakoTheTailturner",
+      "castSec": 5.0,
+      "intervalSecInput": null,
+      "intervalBasis": "TC Action.Recast100ms, INFERRED as the cooldown of the action; null = no recast value (use a phase or add trigger chosen by the script author)",
+      "firstUse": "implementation_choice: after the first 8 s of combat",
+      "omen": 1,
+      "effectRange": 8,
+      "castType": 2,
+      "target": "self"
+     },
+     {
+      "action": 29203,
+      "tcName": "莫古超巨岩",
+      "caster": "GoodKingMoggleMogXII",
+      "castSec": 3.0,
+      "intervalSecInput": null,
+      "intervalBasis": "TC Action.Recast100ms, INFERRED as the cooldown of the action; null = no recast value (use a phase or add trigger chosen by the script author)",
+      "firstUse": "implementation_choice: after the first 8 s of combat",
+      "omen": 0,
+      "effectRange": 0,
+      "castType": 1,
+      "target": "self"
+     },
+     {
+      "action": 29204,
+      "tcName": "莫古超巨岩",
+      "caster": "Helper",
+      "castSec": 6.0,
+      "intervalSecInput": null,
+      "intervalBasis": "TC Action.Recast100ms, INFERRED as the cooldown of the action; null = no recast value (use a phase or add trigger chosen by the script author)",
+      "firstUse": "implementation_choice: after the first 8 s of combat",
+      "omen": 0,
+      "effectRange": 6,
+      "castType": 2,
+      "target": "player"
+     },
+     {
+      "action": 29189,
+      "tcName": "善王號令",
+      "caster": "GoodKingMoggleMogXII",
+      "castSec": 4.0,
+      "intervalSecInput": null,
+      "intervalBasis": "TC Action.Recast100ms, INFERRED as the cooldown of the action; null = no recast value (use a phase or add trigger chosen by the script author)",
+      "firstUse": "implementation_choice: after the first 8 s of combat",
+      "omen": 0,
+      "effectRange": 0,
+      "castType": 1,
+      "target": "self"
+     },
+     {
+      "action": 29196,
+      "tcName": "莫古飛天亂",
+      "caster": "GoodKingMoggleMogXII",
+      "castSec": 9.0,
+      "intervalSecInput": null,
+      "intervalBasis": "TC Action.Recast100ms, INFERRED as the cooldown of the action; null = no recast value (use a phase or add trigger chosen by the script author)",
+      "firstUse": "implementation_choice: after the first 8 s of combat",
+      "omen": 1,
+      "effectRange": 20,
+      "castType": 2,
+      "target": "self"
+     },
+     {
+      "action": 29197,
+      "tcName": "莫古飛天亂",
+      "caster": "WhiskerwallKupdiKoop",
+      "castSec": 9.0,
+      "intervalSecInput": null,
+      "intervalBasis": "TC Action.Recast100ms, INFERRED as the cooldown of the action; null = no recast value (use a phase or add trigger chosen by the script author)",
+      "firstUse": "implementation_choice: after the first 8 s of combat",
+      "omen": 1,
+      "effectRange": 20,
+      "castType": 2,
+      "target": "self"
+     },
+     {
+      "action": 29197,
+      "tcName": "莫古飛天亂",
+      "caster": "RuffletuftKuptaKapa",
+      "castSec": 9.0,
+      "intervalSecInput": null,
+      "intervalBasis": "TC Action.Recast100ms, INFERRED as the cooldown of the action; null = no recast value (use a phase or add trigger chosen by the script author)",
+      "firstUse": "implementation_choice: after the first 8 s of combat",
+      "omen": 1,
+      "effectRange": 20,
+      "castType": 2,
+      "target": "self"
+     },
+     {
+      "action": 29205,
+      "tcName": "絨絨雙重隕石",
+      "caster": "GoodKingMoggleMogXII",
+      "castSec": 5.0,
+      "intervalSecInput": null,
+      "intervalBasis": "TC Action.Recast100ms, INFERRED as the cooldown of the action; null = no recast value (use a phase or add trigger chosen by the script author)",
+      "firstUse": "implementation_choice: after the first 8 s of combat",
+      "omen": 0,
+      "effectRange": 0,
+      "castType": 1,
+      "target": "self"
+     },
+     {
+      "action": 29206,
+      "tcName": "絨絨雙重隕石",
+      "caster": "Helper",
+      "castSec": 5.0,
+      "intervalSecInput": null,
+      "intervalBasis": "TC Action.Recast100ms, INFERRED as the cooldown of the action; null = no recast value (use a phase or add trigger chosen by the script author)",
+      "firstUse": "implementation_choice: after the first 8 s of combat",
+      "omen": 0,
+      "effectRange": 6,
+      "castType": 2,
+      "target": "player"
+     },
+     {
+      "action": 29190,
+      "tcName": "善王號令",
+      "caster": "GoodKingMoggleMogXII",
+      "castSec": 4.0,
+      "intervalSecInput": null,
+      "intervalBasis": "TC Action.Recast100ms, INFERRED as the cooldown of the action; null = no recast value (use a phase or add trigger chosen by the script author)",
+      "firstUse": "implementation_choice: after the first 8 s of combat",
+      "omen": 0,
+      "effectRange": 0,
+      "castType": 1,
+      "target": "self"
+     },
+     {
+      "action": 29198,
+      "tcName": "莫古隕星",
+      "caster": "GoodKingMoggleMogXII",
+      "castSec": 3.0,
+      "intervalSecInput": null,
+      "intervalBasis": "TC Action.Recast100ms, INFERRED as the cooldown of the action; null = no recast value (use a phase or add trigger chosen by the script author)",
+      "firstUse": "implementation_choice: after the first 8 s of combat",
+      "omen": 0,
+      "effectRange": 0,
+      "castType": 1,
+      "target": "self"
+     },
+     {
+      "action": 29199,
+      "tcName": "莫古隕星",
+      "caster": "Helper",
+      "castSec": 3.0,
+      "intervalSecInput": null,
+      "intervalBasis": "TC Action.Recast100ms, INFERRED as the cooldown of the action; null = no recast value (use a phase or add trigger chosen by the script author)",
+      "firstUse": "implementation_choice: after the first 8 s of combat",
+      "omen": 1,
+      "effectRange": 6,
+      "castType": 2,
+      "target": "location"
+     },
+     {
+      "action": 29200,
+      "tcName": "絨絨大巨岩",
+      "caster": "FurryfootKupliKipp",
+      "castSec": 3.0,
+      "intervalSecInput": null,
+      "intervalBasis": "TC Action.Recast100ms, INFERRED as the cooldown of the action; null = no recast value (use a phase or add trigger chosen by the script author)",
+      "firstUse": "implementation_choice: after the first 8 s of combat",
+      "omen": 0,
+      "effectRange": 0,
+      "castType": 1,
+      "target": "self"
+     },
+     {
+      "action": 29201,
+      "tcName": "絨絨大巨岩",
+      "caster": "Helper",
+      "castSec": 5.0,
+      "intervalSecInput": null,
+      "intervalBasis": "TC Action.Recast100ms, INFERRED as the cooldown of the action; null = no recast value (use a phase or add trigger chosen by the script author)",
+      "firstUse": "implementation_choice: after the first 8 s of combat",
+      "omen": 1,
+      "effectRange": 10,
+      "castType": 2,
+      "target": "self"
+     },
+     {
+      "action": 29202,
+      "tcName": "絨絨大巨岩",
+      "caster": "Helper",
+      "castSec": 5.0,
+      "intervalSecInput": null,
+      "intervalBasis": "TC Action.Recast100ms, INFERRED as the cooldown of the action; null = no recast value (use a phase or add trigger chosen by the script author)",
+      "firstUse": "implementation_choice: after the first 8 s of combat",
+      "omen": 111,
+      "effectRange": 20,
+      "castType": 10,
+      "target": "self"
+     },
+     {
+      "action": 29619,
+      "tcName": "絨絨大巨岩",
+      "caster": "Helper",
+      "castSec": 5.0,
+      "intervalSecInput": null,
+      "intervalBasis": "TC Action.Recast100ms, INFERRED as the cooldown of the action; null = no recast value (use a phase or add trigger chosen by the script author)",
+      "firstUse": "implementation_choice: after the first 8 s of combat",
+      "omen": 112,
+      "effectRange": 30,
+      "castType": 10,
+      "target": "self"
+     },
+     {
+      "action": 29208,
+      "tcName": "森羅善王",
+      "caster": "GoodKingMoggleMogXII",
+      "castSec": 3.0,
+      "intervalSecInput": null,
+      "intervalBasis": "TC Action.Recast100ms, INFERRED as the cooldown of the action; null = no recast value (use a phase or add trigger chosen by the script author)",
+      "firstUse": "implementation_choice: after the first 8 s of combat",
+      "omen": 2,
+      "effectRange": 50,
+      "castType": 12,
+      "target": "self"
+     }
+    ],
+    "rules": [
+     "entries fire in listed order when off cooldown; ties broken by listed order (implementation_choice)",
+     "auto-attack from the TC Action row 870/872/6499 of the BossMod links at the boss weapon delay (delay not in any source: implementation_choice 3.0 s)",
+     "adds spawn at the BossMod add base ids at the boss position at 70 percent and 40 percent HP (implementation_choice, no source)"
+    ]
+   }
+  }
+ ],
+ "gaps": [
+  "no encounter file for territory 1067: placement tier is observation only (AkuTrack BattleNpc rows)",
+  "no baked scene cache (state/conversion-cache/territories/f1fa absent) and BattleNPC layer LVD_bnpc_01 of planmap.lgb is empty: monster placement is unknown",
+  "arrival PopRange, start/commence positions and wall/door EObj states are unknown-to-measure"
+ ],
+ "counts": {
+  "monsterGroups": 0,
+  "monsterPoints": 0,
+  "rooms": 0,
+  "eventObjects": 2,
+  "eventNpcs": 0,
+  "popRanges": 0,
+  "coffersInLayout": 2,
+  "coffersMatchedToObservation": 1,
+  "coffersLayoutOnly": 1,
+  "observedLootTables": 1,
+  "bosses": 1,
+  "bossMechanics": 39,
+  "observedOnlyNames": 13,
+  "legacyOnlyUnverifiedGroups": 0
+ },
+ "akuEventObjectBaseCounts": {
+  "2002791": {
+   "n": 4,
+   "tcName": null
+  },
+  "2000182": {
+   "n": 3,
+   "tcName": null
+  },
+  "2000139": {
+   "n": 3,
+   "tcName": "退出點"
+  }
+ },
+ "akuEventObjectNote": "AkuTrack EventObj rows are repeated observations (keys, firesand are item-like objects at varying positions): cross-check only, never placements",
+ "entrance": {
+  "tier": "INFERRED",
+  "marker": {
+   "kind": "EObj 2000182 (None)",
+   "instanceId": 4377979,
+   "position": [
+    -5.2697,
+    0.4673,
+    14.2576
+   ]
+  },
+  "nearbyShortcuts": [],
+  "nearestPopRange": null,
+  "note": "INFERRED entrance side: not measured. Use as the arrival candidate only; the client's PopRange pick (InitZone @0xc) is unknown-to-measure (M4).",
+  "distanceToExitObject": 32.5
+ }
+}

@@ -1,0 +1,769 @@
+{
+ "schemaVersion": 1,
+ "sourceClientVersion": "2026.11.05.0000.0000",
+ "reference": "https://www.ffxiv.com.tw/web/intro/guide/battle/paladin/",
+ "scope": "TC ClassJob 1 (GLA) and 19 (PLD), starter Item 1601 風化短劍. Names, icons, unlock levels, recasts and potencies from the TC Action sheet (data/jobs/generated/{gla,pld}). Skills open by level. Tank role actions are per-file copies (gla.*) of the shared TC role rows because a catalog file may only reference jobs it can load. Not implemented: 保護 Cover (27), 壁壘 Bulwark (52, beyond Lv50), 厄運流轉 damage-over-time part, 雪仇 Reprisal (needs an enemy outgoing-damage hook), 暴亂劍 MP restore.",
+ "jobs": [
+  {
+   "id": "GLA",
+   "name": "劍術士",
+   "partyRole": "tank",
+   "sourceClassJobId": 1,
+   "startingTownId": "uldah",
+   "starterEquipmentId": "item.1601",
+   "progressionTrackId": "GLA",
+   "requiredRoleAbilityIds": [
+    "gla.iron_will",
+    "gla.rampart",
+    "gla.reprisal",
+    "gla.total_eclipse",
+    "gla.shield_bash",
+    "gla.low_blow",
+    "gla.provoke",
+    "gla.interject",
+    "gla.arms_length",
+    "gla.sentinel",
+    "gla.shirk"
+   ],
+   "allowedSkillIds": [
+    "gla.fast_blade",
+    "gla.fight_or_flight",
+    "gla.riot_blade",
+    "gla.total_eclipse",
+    "gla.shield_lob",
+    "gla.rage_of_halone",
+    "gla.circle_of_scorn",
+    "gla.iron_will",
+    "gla.rampart",
+    "gla.reprisal"
+   ]
+  },
+  {
+   "id": "PLD",
+   "name": "騎士",
+   "partyRole": "tank",
+   "baseJobId": "GLA",
+   "progressionTrackId": "GLA",
+   "sourceClassJobId": 19,
+   "promotionLevel": 30,
+   "requiredUnlocks": [
+    "jobquest.66591"
+   ],
+   "requiredRoleAbilityIds": [
+    "gla.iron_will",
+    "gla.rampart",
+    "gla.reprisal",
+    "gla.total_eclipse",
+    "gla.shield_bash",
+    "gla.low_blow",
+    "gla.provoke",
+    "gla.interject",
+    "gla.arms_length",
+    "gla.sentinel",
+    "gla.shirk",
+    "pld.sheltron",
+    "pld.hallowed_ground",
+    "pld.bulwark"
+   ],
+   "allowedSkillIds": [
+    "gla.fast_blade",
+    "gla.fight_or_flight",
+    "gla.riot_blade",
+    "gla.total_eclipse",
+    "gla.shield_lob",
+    "gla.rage_of_halone",
+    "gla.circle_of_scorn",
+    "gla.iron_will",
+    "gla.rampart",
+    "gla.reprisal",
+    "gla.shield_bash",
+    "gla.low_blow",
+    "gla.provoke",
+    "gla.interject",
+    "gla.arms_length",
+    "gla.sentinel",
+    "gla.shirk",
+    "pld.spirits_within",
+    "pld.prominence",
+    "pld.bulwark"
+   ]
+  }
+ ],
+ "abilities": [
+  {
+   "id": "gla.fast_blade",
+   "name": "先鋒劍",
+   "sourceActionIds": [
+    9
+   ],
+   "sourceUnlockLevel": 1,
+   "iconId": 158,
+   "minPermanentLevel": 1,
+   "category": "active",
+   "jobIds": [
+    "GLA"
+   ],
+   "familyId": "sword.fast_blade",
+   "tags": [
+    "physical",
+    "melee",
+    "combo"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "filler": true,
+    "potency": 150,
+    "rangeMeters": 3,
+    "castSeconds": 0
+   }
+  },
+  {
+   "id": "gla.fight_or_flight",
+   "name": "戰逃反應",
+   "sourceActionIds": [
+    20
+   ],
+   "sourceUnlockLevel": 2,
+   "iconId": 166,
+   "minPermanentLevel": 2,
+   "category": "active",
+   "jobIds": [
+    "GLA"
+   ],
+   "familyId": "sword.fight_or_flight",
+   "tags": [
+    "physical",
+    "burst"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "cooldownSeconds": 60,
+    "applyStatus": { "sourceStatusId": 76,
+     "id": "fight_or_flight",
+     "name": "戰逃反應",
+          "target": "self",
+     "seconds": 20,
+     "damageDealtMultiplier": 1.25
+    }
+   }
+  },
+  {
+   "id": "gla.riot_blade",
+   "name": "暴亂劍",
+   "sourceActionIds": [
+    15
+   ],
+   "sourceUnlockLevel": 4,
+   "iconId": 156,
+   "minPermanentLevel": 4,
+   "category": "active",
+   "jobIds": [
+    "GLA"
+   ],
+   "familyId": "sword.riot_blade",
+   "requiresAll": [
+    "gla.fast_blade"
+   ],
+   "tags": [
+    "physical",
+    "melee",
+    "combo"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "filler": true,
+    "potency": 100,
+    "comboAfter": "gla.fast_blade",
+    "comboPotency": 260,
+    "rangeMeters": 3,
+    "castSeconds": 0
+   }
+  },
+  {
+   "id": "gla.total_eclipse",
+   "name": "日全蝕",
+   "sourceActionIds": [
+    7381
+   ],
+   "sourceUnlockLevel": 6,
+   "iconId": 2511,
+   "minPermanentLevel": 6,
+   "category": "active",
+   "jobIds": [
+    "GLA"
+   ],
+   "familyId": "sword.area",
+   "tags": [
+    "physical",
+    "melee",
+    "area",
+    "enmity"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 120,
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 5,
+    "rangeMeters": 0,
+    "castSeconds": 0,
+    "enmityMultiplier": 5
+   }
+  },
+  {
+   "id": "gla.rampart",
+   "name": "鐵壁",
+   "sourceActionIds": [
+    7531
+   ],
+   "sourceUnlockLevel": 8,
+   "iconId": 801,
+   "minPermanentLevel": 8,
+   "category": "tactical",
+   "jobIds": [
+    "GLA"
+   ],
+   "tags": [
+    "tank",
+    "defense"
+   ],
+   "gameplay": {
+    "damageReduction": 0.2,
+    "durationSeconds": 20,
+    "cooldownSeconds": 90
+   }
+  },
+  {
+   "id": "gla.reprisal",
+   "name": "雪仇",
+   "sourceActionIds": [
+    7535
+   ],
+   "sourceUnlockLevel": 22,
+   "iconId": 806,
+   "minPermanentLevel": 22,
+   "category": "tactical",
+   "jobIds": [
+    "GLA"
+   ],
+   "tags": [
+    "tank",
+    "defense"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "roleEffect": "reprisal",
+    "durationSeconds": 10,
+    "durationByPermanentLevel": {
+     "98": 15
+    },
+    "castSeconds": 0,
+    "cooldownSeconds": 60
+   }
+  },
+  {
+   "id": "gla.shield_bash",
+   "name": "盾牌猛擊",
+   "sourceActionIds": [
+    16
+   ],
+   "sourceUnlockLevel": 10,
+   "iconId": 154,
+   "minPermanentLevel": 10,
+   "category": "tactical",
+   "jobIds": [
+    "GLA"
+   ],
+   "tags": [
+    "tank",
+    "control"
+   ],
+   "gameplay": {
+    "stunSeconds": 6,
+    "rangeMeters": 3,
+    "cooldownSeconds": 2.5
+   }
+  },
+  {
+   "id": "gla.iron_will",
+   "name": "鋼鐵信念",
+   "sourceActionIds": [
+    28
+   ],
+   "sourceUnlockLevel": 10,
+   "iconId": 2505,
+   "minPermanentLevel": 10,
+   "category": "tactical",
+   "jobIds": [
+    "GLA"
+   ],
+   "tags": [
+    "tank",
+    "enmity"
+   ],
+   "gameplay": {
+    "stanceEnmityMultiplier": 10,
+    "cooldownSeconds": 2
+   }
+  },
+  {
+   "id": "gla.low_blow",
+   "name": "下踢",
+   "sourceActionIds": [
+    7540
+   ],
+   "sourceUnlockLevel": 12,
+   "iconId": 802,
+   "minPermanentLevel": 12,
+   "category": "tactical",
+   "jobIds": [
+    "GLA"
+   ],
+   "tags": [
+    "tank",
+    "control"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "stunSeconds": 5,
+    "cooldownSeconds": 25,
+    "rangeMeters": 3
+   }
+  },
+  {
+   "id": "gla.shield_lob",
+   "requiredQuestId": 65798,
+   "name": "投盾",
+   "sourceActionIds": [
+    24
+   ],
+   "sourceUnlockLevel": 15,
+   "iconId": 164,
+   "minPermanentLevel": 15,
+   "category": "active",
+   "jobIds": [
+    "GLA"
+   ],
+   "familyId": "sword.pull",
+   "tags": [
+    "physical",
+    "ranged"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "filler": true,
+    "potency": 100,
+    "enmityMultiplier": 3,
+    "rangeMeters": 20,
+    "castSeconds": 0,
+    "preservesCombo": true
+   }
+  },
+  {
+   "id": "gla.provoke",
+   "name": "挑釁",
+   "sourceActionIds": [
+    7533
+   ],
+   "sourceUnlockLevel": 15,
+   "iconId": 803,
+   "minPermanentLevel": 15,
+   "category": "tactical",
+   "jobIds": [
+    "GLA"
+   ],
+   "tags": [
+    "tank",
+    "enmity"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "provoke": true,
+    "cooldownSeconds": 30,
+    "rangeMeters": 25
+   }
+  },
+  {
+   "id": "gla.interject",
+   "name": "插言",
+   "sourceActionIds": [
+    7538
+   ],
+   "sourceUnlockLevel": 18,
+   "iconId": 808,
+   "minPermanentLevel": 18,
+   "category": "tactical",
+   "jobIds": [
+    "GLA"
+   ],
+   "tags": [
+    "tank",
+    "control"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "interrupt": true,
+    "cooldownSeconds": 30,
+    "rangeMeters": 3
+   }
+  },
+  {
+   "id": "gla.rage_of_halone",
+   "name": "戰女神之怒",
+   "sourceActionIds": [
+    21
+   ],
+   "sourceUnlockLevel": 26,
+   "iconId": 155,
+   "minPermanentLevel": 26,
+   "category": "active",
+   "jobIds": [
+    "GLA"
+   ],
+   "familyId": "sword.rage_of_halone",
+   "requiresAll": [
+    "gla.riot_blade"
+   ],
+   "tags": [
+    "physical",
+    "melee",
+    "combo"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "filler": true,
+    "potency": 100,
+    "comboAfter": "gla.riot_blade",
+    "comboPotency": 330,
+    "rangeMeters": 3,
+    "castSeconds": 0
+   }
+  },
+  {
+   "id": "gla.arms_length",
+   "name": "親疏自行",
+   "sourceActionIds": [
+    7548
+   ],
+   "sourceUnlockLevel": 32,
+   "iconId": 822,
+   "minPermanentLevel": 32,
+   "category": "tactical",
+   "jobIds": [
+    "GLA"
+   ],
+   "tags": [
+    "tank",
+    "defense"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "roleEffect": "surecast",
+    "durationSeconds": 6,
+    "cooldownSeconds": 120
+   }
+  },
+  {
+   "id": "gla.sentinel",
+   "name": "預警",
+   "sourceActionIds": [
+    17
+   ],
+   "sourceUnlockLevel": 38,
+   "iconId": 151,
+   "minPermanentLevel": 38,
+   "category": "tactical",
+   "jobIds": [
+    "GLA"
+   ],
+   "tags": [
+    "tank",
+    "defense"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "cooldownSeconds": 120,
+    "applyStatus": { "sourceStatusId": 74,
+     "id": "sentinel",
+     "name": "預警",
+          "target": "self",
+     "seconds": 15,
+     "damageTakenMultiplier": 0.7
+    }
+   }
+  },
+  {
+   "id": "gla.shirk",
+   "name": "退避",
+   "sourceActionIds": [
+    7537
+   ],
+   "sourceUnlockLevel": 48,
+   "iconId": 810,
+   "minPermanentLevel": 48,
+   "category": "tactical",
+   "jobIds": [
+    "GLA"
+   ],
+   "tags": [
+    "tank",
+    "enmity"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "shirk": true,
+    "cooldownSeconds": 120,
+    "rangeMeters": 25
+   }
+  },
+  {
+   "id": "gla.circle_of_scorn",
+   "name": "厄運流轉",
+   "sourceActionIds": [
+    23
+   ],
+   "sourceUnlockLevel": 50,
+   "iconId": 161,
+   "minPermanentLevel": 50,
+   "category": "active",
+   "jobIds": [
+    "GLA"
+   ],
+   "familyId": "sword.circle_of_scorn",
+   "tags": [
+    "physical",
+    "area"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "potency": 140,
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 5,
+    "rangeMeters": 0,
+    "castSeconds": 0,
+    "cooldownSeconds": 30
+   }
+  },
+  {
+   "id": "pld.spirits_within",
+   "requiredQuestId": 66591,
+   "name": "深奧之靈",
+   "sourceActionIds": [
+    29
+   ],
+   "sourceUnlockLevel": 30,
+   "iconId": 2503,
+   "minPermanentLevel": 30,
+   "category": "active",
+   "jobIds": [
+    "PLD"
+   ],
+   "familyId": "paladin.spirits_within",
+   "tags": [
+    "physical",
+    "melee"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "potency": 270,
+    "rangeMeters": 3,
+    "castSeconds": 0,
+    "cooldownSeconds": 30
+   }
+  },
+  {
+   "id": "pld.sheltron",
+   "requiredQuestId": 66592,
+   "name": "盾陣",
+   "sourceActionIds": [
+    3542
+   ],
+   "sourceUnlockLevel": 35,
+   "iconId": 2510,
+   "minPermanentLevel": 35,
+   "category": "tactical",
+   "jobIds": [
+    "PLD"
+   ],
+   "tags": [
+    "tank",
+    "defense",
+    "gauge"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "cooldownSeconds": 5,
+    "gaugeCost": {
+     "oath": 50
+    },
+    "applyStatus": {
+     "id": "sheltron",
+     "name": "盾陣",
+     "sourceStatusId": 1856,
+     "target": "self",
+     "seconds": 4,
+     "damageTakenMultiplier": 0.85
+    }
+   }
+  },
+  {
+   "id": "pld.prominence",
+   "requiredQuestId": 66593,
+   "name": "日珥斬",
+   "sourceActionIds": [
+    16457
+   ],
+   "sourceUnlockLevel": 40,
+   "iconId": 2516,
+   "minPermanentLevel": 40,
+   "category": "active",
+   "jobIds": [
+    "PLD"
+   ],
+   "familyId": "paladin.prominence",
+   "requiresAll": [
+    "gla.total_eclipse"
+   ],
+   "tags": [
+    "physical",
+    "melee",
+    "area",
+    "combo"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 100,
+    "comboAfter": "gla.total_eclipse",
+    "comboPotency": 220,
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 5,
+    "rangeMeters": 0,
+    "castSeconds": 0,
+    "enmityMultiplier": 5
+   }
+  },
+  {
+   "id": "pld.hallowed_ground",
+   "requiredQuestId": 66596,
+   "name": "神聖領域",
+   "sourceActionIds": [
+    30
+   ],
+   "sourceUnlockLevel": 50,
+   "iconId": 2502,
+   "minPermanentLevel": 50,
+   "category": "tactical",
+   "jobIds": [
+    "PLD"
+   ],
+   "tags": [
+    "tank",
+    "defense"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "cooldownSeconds": 420,
+    "applyStatus": {
+     "id": "hallowed_ground",
+     "name": "神聖領域",
+     "sourceStatusId": 1302,
+     "target": "self",
+     "seconds": 10,
+     "damageTakenMultiplier": 0
+    }
+   }
+  },
+  {
+   "id": "pld.bulwark",
+   "name": "壁壘",
+   "sourceActionIds": [
+    22
+   ],
+   "sourceUnlockLevel": 52,
+   "iconId": 167,
+   "minPermanentLevel": 52,
+   "category": "tactical",
+   "jobIds": [
+    "PLD"
+   ],
+   "tags": [
+    "tank",
+    "defense"
+   ],
+   "gameplay": {
+    "castSeconds": 0.0,
+    "ogcd": true,
+    "cooldownSeconds": 90.0,
+    "applyStatus": { "sourceStatusId": 77,
+     "id": "bulwark",
+     "name": "壁壘",
+     "target": "self",
+     "seconds": 10,
+     "alwaysBlock": true,
+     "blockFraction": 0.15
+    }
+   }
+  }
+ ],
+ "builds": [
+  {
+   "id": "gla.foundation",
+   "name": "劍術基礎",
+   "jobIds": [
+    "GLA"
+   ],
+   "startingAbilityIds": [
+    "gla.fast_blade"
+   ],
+   "preferredTags": [
+    "melee",
+    "defense"
+   ],
+   "preferredFamilyIds": [
+    "sword.fast_blade",
+    "sword.riot_blade"
+   ],
+   "abilityPriority": [
+    "gla.rage_of_halone",
+    "gla.riot_blade",
+    "gla.fast_blade",
+    "gla.shield_lob"
+   ],
+   "approachDistance": 2.4,
+   "burstPolicy": "contextual"
+  },
+  {
+   "id": "pld.foundation",
+   "name": "騎士・忠義之劍",
+   "jobIds": [
+    "PLD"
+   ],
+   "startingAbilityIds": [
+    "gla.fast_blade",
+    "gla.riot_blade",
+    "gla.shield_lob"
+   ],
+   "preferredTags": [
+    "melee",
+    "defense"
+   ],
+   "preferredFamilyIds": [
+    "sword.fast_blade",
+    "sword.riot_blade"
+   ],
+   "abilityPriority": [
+    "gla.rage_of_halone",
+    "gla.riot_blade",
+    "gla.fast_blade",
+    "gla.shield_lob"
+   ],
+   "approachDistance": 2.4,
+   "burstPolicy": "contextual"
+  }
+ ]
+}

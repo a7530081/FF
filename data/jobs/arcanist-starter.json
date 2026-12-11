@@ -1,0 +1,739 @@
+{
+ "schemaVersion": 1,
+ "sourceClientVersion": "2026.11.05.0000.0000",
+ "reference": "https://www.ffxiv.com.tw/web/intro/guide/battle/summoner/",
+ "scope": "TC ClassJob 26 (ACN), 27 (SMN), 28 (SCH), starter Item 2142. Everything from the TC Action sheet via data/jobs/generated/{acn,smn,sch}. Carbuncle, the summoned Egis and the fairy are pets and are not modelled.",
+ "jobs": [
+  {
+   "id": "ACN",
+   "name": "巴術士",
+   "partyRole": "damage",
+   "sourceClassJobId": 26,
+   "startingTownId": "limsa",
+   "starterEquipmentId": "item.2142",
+   "progressionTrackId": "ACN",
+   "manaPerThreeSeconds": 200,
+   "requiredRoleAbilityIds": [
+    "acn.resurrection"
+   ],
+   "allowedSkillIds": [
+    "acn.ruin",
+    "acn.ruin_ii",
+    "acn.outburst",
+    "acn.energy_drain",
+    "acn.fester",
+    "acn.resurrection"
+   ]
+  },
+  {
+   "id": "SMN",
+   "name": "召喚士",
+   "partyRole": "damage",
+   "baseJobId": "ACN",
+   "progressionTrackId": "ACN",
+   "sourceClassJobId": 27,
+   "promotionLevel": 30,
+   "manaPerThreeSeconds": 200,
+   "requiredUnlocks": [
+    "jobquest.66627"
+   ],
+   "requiredRoleAbilityIds": [
+    "acn.resurrection"
+   ],
+   "allowedSkillIds": [
+    "acn.ruin",
+    "acn.ruin_ii",
+    "acn.outburst",
+    "acn.energy_drain",
+    "acn.fester",
+    "smn.painflare",
+    "acn.resurrection"
+   ]
+  },
+  {
+   "id": "SCH",
+   "name": "學者",
+   "partyRole": "healer",
+   "baseJobId": "ACN",
+   "progressionTrackId": "ACN",
+   "sourceClassJobId": 28,
+   "promotionLevel": 30,
+   "manaPerThreeSeconds": 200,
+   "requiredUnlocks": [
+    "jobquest.66633"
+   ],
+   "requiredRoleAbilityIds": [
+    "acn.resurrection",
+    "sch.physick",
+    "sch.succor",
+    "sch.esuna",
+    "sch.swiftcast",
+    "sch.lucid_dreaming",
+    "sch.lustrate",
+    "sch.aetherflow"
+   ],
+   "allowedSkillIds": [
+    "sch.ruin",
+    "sch.bio",
+    "sch.bio_ii",
+    "sch.art_of_war",
+    "acn.resurrection",
+    "sch.physick",
+    "sch.adloquium",
+    "sch.succor",
+    "sch.lustrate",
+    "sch.aetherflow",
+    "sch.esuna",
+    "sch.swiftcast",
+    "sch.lucid_dreaming"
+   ]
+  }
+ ],
+ "abilities": [
+  {
+   "id": "acn.ruin",
+   "name": "毀滅",
+   "sourceActionIds": [
+    163
+   ],
+   "sourceUnlockLevel": 1,
+   "iconId": 501,
+   "minPermanentLevel": 1,
+   "category": "active",
+   "jobIds": [
+    "ACN"
+   ],
+   "familyId": "arcane.ruin",
+   "tags": [
+    "magic",
+    "single"
+   ],
+   "gameplay": {
+    "element": "unaspected",
+    "potency": 240,
+    "castSeconds": 1.5,
+    "manaCost": 300,
+    "rangeMeters": 25,
+    "filler": true
+   }
+  },
+  {
+   "id": "acn.ruin_ii",
+   "name": "中毀滅",
+   "sourceActionIds": [
+    172
+   ],
+   "sourceUnlockLevel": 30,
+   "iconId": 502,
+   "minPermanentLevel": 30,
+   "category": "evolution",
+   "jobIds": [
+    "ACN"
+   ],
+   "familyId": "arcane.ruin",
+   "requiresAll": [
+    "acn.ruin"
+   ],
+   "tags": [
+    "magic",
+    "single"
+   ],
+   "gameplay": {
+    "element": "unaspected",
+    "potency": 270,
+    "castSeconds": 1.5,
+    "manaCost": 300,
+    "rangeMeters": 25,
+    "filler": true
+   },
+   "rank": 2,
+   "replaces": [
+    "acn.ruin"
+   ]
+  },
+  {
+   "id": "acn.outburst",
+   "name": "迸裂",
+   "sourceActionIds": [
+    16511
+   ],
+   "sourceUnlockLevel": 26,
+   "iconId": 2698,
+   "minPermanentLevel": 26,
+   "category": "active",
+   "jobIds": [
+    "ACN"
+   ],
+   "familyId": "arcane.outburst",
+   "tags": [
+    "magic",
+    "area"
+   ],
+   "gameplay": {
+    "element": "unaspected",
+    "potency": 100,
+    "castSeconds": 1.5,
+    "manaCost": 300,
+    "rangeMeters": 25,
+    "radiusMeters": 5
+   }
+  },
+  {
+   "id": "acn.energy_drain",
+   "name": "吸取能量",
+   "sourceActionIds": [
+    16508
+   ],
+   "sourceUnlockLevel": 10,
+   "iconId": 514,
+   "minPermanentLevel": 10,
+   "category": "active",
+   "jobIds": [
+    "ACN"
+   ],
+   "familyId": "arcane.energy_drain",
+   "tags": [
+    "physical",
+    "gauge"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "element": "unaspected",
+    "potency": 200,
+    "cooldownSeconds": 60.0,
+    "castSeconds": 0.0,
+    "rangeMeters": 25,
+    "gaugeGain": {
+     "aetherflow": 2
+    }
+   }
+  },
+  {
+   "id": "acn.fester",
+   "name": "潰爛爆發",
+   "sourceActionIds": [
+    181
+   ],
+   "sourceUnlockLevel": 10,
+   "iconId": 2676,
+   "minPermanentLevel": 10,
+   "category": "active",
+   "jobIds": [
+    "ACN"
+   ],
+   "familyId": "arcane.fester",
+   "tags": [
+    "physical",
+    "gauge"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "element": "unaspected",
+    "potency": 340,
+    "cooldownSeconds": 1.0,
+    "castSeconds": 0.0,
+    "rangeMeters": 25,
+    "gaugeCost": {
+     "aetherflow": 1
+    }
+   }
+  },
+  {
+   "id": "acn.resurrection",
+   "name": "復生",
+   "sourceActionIds": [
+    173
+   ],
+   "sourceUnlockLevel": 12,
+   "iconId": 511,
+   "minPermanentLevel": 12,
+   "category": "tactical",
+   "jobIds": [
+    "ACN"
+   ],
+   "familyId": "arcane.raise",
+   "tags": [
+    "heal",
+    "raise"
+   ],
+   "gameplay": {
+    "raise": true,
+    "rangeMeters": 30,
+    "castSeconds": 8.0,
+    "manaCost": 2400
+   }
+  },
+  {
+   "id": "smn.painflare",
+   "name": "痛苦火光",
+   "sourceActionIds": [
+    3578
+   ],
+   "sourceUnlockLevel": 40,
+   "iconId": 2681,
+   "minPermanentLevel": 40,
+   "category": "active",
+   "jobIds": [
+    "SMN"
+   ],
+   "familyId": "arcane.painflare",
+   "tags": [
+    "physical",
+    "gauge",
+    "area"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "element": "unaspected",
+    "potency": 150,
+    "cooldownSeconds": 1.0,
+    "castSeconds": 0.0,
+    "radiusMeters": 5,
+    "rangeMeters": 25,
+    "gaugeCost": {
+     "aetherflow": 1
+    }
+   }
+  },
+  {
+   "id": "sch.ruin",
+   "name": "毀滅",
+   "sourceActionIds": [
+    17869
+   ],
+   "sourceUnlockLevel": 1,
+   "iconId": 501,
+   "minPermanentLevel": 1,
+   "category": "active",
+   "jobIds": [
+    "SCH"
+   ],
+   "familyId": "scholar.ruin",
+   "tags": [
+    "magic",
+    "single"
+   ],
+   "gameplay": {
+    "element": "unaspected",
+    "potency": 150,
+    "castSeconds": 1.5,
+    "manaCost": 300,
+    "rangeMeters": 25,
+    "filler": true
+   }
+  },
+  {
+   "id": "sch.bio",
+   "name": "毒化",
+   "sourceActionIds": [
+    17864
+   ],
+   "sourceUnlockLevel": 2,
+   "iconId": 503,
+   "minPermanentLevel": 2,
+   "category": "active",
+   "jobIds": [
+    "SCH"
+   ],
+   "familyId": "scholar.bio",
+   "tags": [
+    "magic",
+    "dot"
+   ],
+   "gameplay": {
+    "element": "unaspected",
+    "potency": 1,
+    "castSeconds": 0.0,
+    "manaCost": 300,
+    "rangeMeters": 25,
+    "applyStatus": { "sourceStatusId": 179,
+     "id": "bio",
+     "name": "毒化",
+     "target": "target",
+     "seconds": 30,
+     "dotPotency": 20
+    }
+   }
+  },
+  {
+   "id": "sch.bio_ii",
+   "name": "中度毒化",
+   "sourceActionIds": [
+    17865
+   ],
+   "sourceUnlockLevel": 26,
+   "iconId": 504,
+   "minPermanentLevel": 26,
+   "category": "evolution",
+   "jobIds": [
+    "SCH"
+   ],
+   "familyId": "scholar.bio",
+   "requiresAll": [
+    "sch.bio"
+   ],
+   "tags": [
+    "magic",
+    "dot"
+   ],
+   "gameplay": {
+    "element": "unaspected",
+    "potency": 1,
+    "castSeconds": 0.0,
+    "manaCost": 300,
+    "rangeMeters": 25,
+    "applyStatus": { "sourceStatusId": 189,
+     "id": "bio",
+     "name": "毒化",
+     "target": "target",
+     "seconds": 30,
+     "dotPotency": 40
+    }
+   },
+   "rank": 2,
+   "replaces": [
+    "sch.bio"
+   ]
+  },
+  {
+   "id": "sch.art_of_war",
+   "name": "破陣法",
+   "sourceActionIds": [
+    16539
+   ],
+   "sourceUnlockLevel": 46,
+   "iconId": 2819,
+   "minPermanentLevel": 46,
+   "category": "active",
+   "jobIds": [
+    "SCH"
+   ],
+   "familyId": "scholar.art_of_war",
+   "tags": [
+    "magic",
+    "area"
+   ],
+   "gameplay": {
+    "element": "unaspected",
+    "potency": 150,
+    "castSeconds": 0.0,
+    "manaCost": 400,
+    "rangeMeters": 0,
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 5
+   }
+  },
+  {
+   "id": "sch.physick",
+   "name": "醫術",
+   "sourceActionIds": [
+    190
+   ],
+   "sourceUnlockLevel": 4,
+   "iconId": 518,
+   "minPermanentLevel": 4,
+   "category": "tactical",
+   "jobIds": [
+    "SCH"
+   ],
+   "familyId": "scholar.physick",
+   "tags": [
+    "heal",
+    "single"
+   ],
+   "gameplay": {
+    "healPotency": 400,
+    "rangeMeters": 30,
+    "castSeconds": 1.5,
+    "manaCost": 400
+   }
+  },
+  {
+   "id": "sch.adloquium",
+   "name": "鼓舞激勵之策",
+   "sourceActionIds": [
+    185
+   ],
+   "sourceUnlockLevel": 30,
+   "iconId": 2801,
+   "minPermanentLevel": 30,
+   "category": "tactical",
+   "jobIds": [
+    "SCH"
+   ],
+   "familyId": "scholar.adloquium",
+   "tags": [
+    "heal",
+    "single",
+    "shield"
+   ],
+   "gameplay": {
+    "healPotency": 300,
+    "rangeMeters": 30,
+    "castSeconds": 2.0,
+    "manaCost": 900,
+    "applyStatus": { "sourceStatusId": 297,
+     "id": "galvanize",
+     "name": "鼓舞",
+     "target": "ally",
+     "seconds": 30,
+     "shieldPotency": 375
+    }
+   }
+  },
+  {
+   "id": "sch.succor",
+   "name": "士氣高揚之策",
+   "sourceActionIds": [
+    186
+   ],
+   "sourceUnlockLevel": 35,
+   "iconId": 2802,
+   "minPermanentLevel": 35,
+   "category": "tactical",
+   "jobIds": [
+    "SCH"
+   ],
+   "familyId": "scholar.succor",
+   "tags": [
+    "heal",
+    "area",
+    "shield"
+   ],
+   "gameplay": {
+    "healPotency": 200,
+    "healArea": true,
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 20,
+    "rangeMeters": 20,
+    "castSeconds": 2.0,
+    "manaCost": 900,
+    "applyStatus": {
+     "id": "succor",
+     "name": "士氣高揚之策",
+     "target": "party",
+     "seconds": 30,
+     "radiusMeters": 20,
+     "shieldPotency": 230
+    }
+   }
+  },
+  {
+   "id": "sch.lustrate",
+   "name": "生命活性法",
+   "sourceActionIds": [
+    189
+   ],
+   "sourceUnlockLevel": 45,
+   "iconId": 2805,
+   "minPermanentLevel": 45,
+   "category": "tactical",
+   "jobIds": [
+    "SCH"
+   ],
+   "familyId": "scholar.lustrate",
+   "tags": [
+    "heal",
+    "single",
+    "gauge"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "healPotency": 600,
+    "rangeMeters": 30,
+    "castSeconds": 0.0,
+    "cooldownSeconds": 1.0,
+    "gaugeCost": {
+     "aetherflow": 1
+    }
+   }
+  },
+  {
+   "id": "sch.aetherflow",
+   "name": "乙太超流",
+   "sourceActionIds": [
+    166
+   ],
+   "sourceUnlockLevel": 45,
+   "iconId": 510,
+   "minPermanentLevel": 45,
+   "category": "tactical",
+   "jobIds": [
+    "SCH"
+   ],
+   "familyId": "scholar.aetherflow",
+   "tags": [
+    "gauge",
+    "mana"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "castSeconds": 0.0,
+    "cooldownSeconds": 60.0,
+    "gaugeGain": {
+     "aetherflow": 3
+    },
+    "restoreManaFraction": 0.2
+   }
+  },
+  {
+   "id": "sch.esuna",
+   "name": "復原",
+   "sourceActionIds": [
+    7568
+   ],
+   "sourceUnlockLevel": 10,
+   "iconId": 884,
+   "minPermanentLevel": 10,
+   "category": "tactical",
+   "jobIds": [
+    "SCH"
+   ],
+   "familyId": "healer.esuna",
+   "tags": [
+    "heal",
+    "cleanse"
+   ],
+   "gameplay": {
+    "cleanseOrWard": true,
+    "durationSeconds": 0,
+    "rangeMeters": 30,
+    "castSeconds": 0.0,
+    "manaCost": 400
+   }
+  },
+  {
+   "id": "sch.swiftcast",
+   "name": "即刻詠唱",
+   "sourceActionIds": [
+    7561
+   ],
+   "sourceUnlockLevel": 18,
+   "iconId": 866,
+   "minPermanentLevel": 18,
+   "category": "tactical",
+   "jobIds": [
+    "SCH"
+   ],
+   "familyId": "healer.swiftcast",
+   "tags": [
+    "mobile",
+    "instant-cast"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "roleEffect": "swiftcast",
+    "manualIntervention": true,
+    "cooldownSeconds": 60.0,
+    "durationSeconds": 10,
+    "castSeconds": 0.0
+   }
+  },
+  {
+   "id": "sch.lucid_dreaming",
+   "name": "醒夢",
+   "sourceActionIds": [
+    7562
+   ],
+   "sourceUnlockLevel": 14,
+   "iconId": 865,
+   "minPermanentLevel": 14,
+   "category": "tactical",
+   "jobIds": [
+    "SCH"
+   ],
+   "familyId": "healer.lucid_dreaming",
+   "tags": [
+    "mana",
+    "recovery"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "roleEffect": "lucid",
+    "manualIntervention": true,
+    "cooldownSeconds": 60.0,
+    "durationSeconds": 21,
+    "castSeconds": 0.0
+   }
+  }
+ ],
+ "builds": [
+  {
+   "id": "acn.foundation",
+   "name": "巴術基礎",
+   "jobIds": [
+    "ACN"
+   ],
+   "startingAbilityIds": [
+    "acn.ruin"
+   ],
+   "preferredTags": [
+    "magic",
+    "single"
+   ],
+   "preferredFamilyIds": [
+    "arcane.ruin"
+   ],
+   "abilityPriority": [
+    "acn.fester",
+    "acn.ruin_ii",
+    "acn.ruin"
+   ],
+   "approachDistance": 20,
+   "burstPolicy": "contextual"
+  },
+  {
+   "id": "smn.foundation",
+   "name": "召喚士・乙太流",
+   "jobIds": [
+    "SMN"
+   ],
+   "startingAbilityIds": [
+    "acn.ruin"
+   ],
+   "preferredTags": [
+    "magic",
+    "gauge"
+   ],
+   "preferredFamilyIds": [
+    "arcane.ruin",
+    "arcane.painflare"
+   ],
+   "abilityPriority": [
+    "smn.painflare",
+    "acn.fester",
+    "acn.ruin_ii",
+    "acn.ruin"
+   ],
+   "approachDistance": 20,
+   "burstPolicy": "contextual"
+  },
+  {
+   "id": "sch.foundation",
+   "name": "學者・鼓舞之策",
+   "jobIds": [
+    "SCH"
+   ],
+   "startingAbilityIds": [
+    "sch.ruin",
+    "sch.physick"
+   ],
+   "preferredTags": [
+    "heal",
+    "shield"
+   ],
+   "preferredFamilyIds": [
+    "scholar.physick",
+    "scholar.adloquium"
+   ],
+   "abilityPriority": [
+    "sch.adloquium",
+    "sch.physick",
+    "sch.bio",
+    "sch.ruin"
+   ],
+   "burstPolicy": "contextual",
+   "healBelowHealthFraction": 0.65
+  }
+ ]
+}

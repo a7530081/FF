@@ -1,0 +1,2283 @@
+{
+ "schemaVersion": 1,
+ "job": "THM",
+ "jobId": 7,
+ "names": {
+  "tc": "咒術士",
+  "en": "Thaumaturge"
+ },
+ "kind": "class",
+ "inheritsClass": null,
+ "clientVersion": "2026.11.05.0000.0000",
+ "dataBasis": "TC Action/Trait sheets via tools/job_audit/local_excel.py (tooltips in work/job_rotations/jobdata/THM.json). Potencies decoded from ActionTransient at every level 1-100 for the THM/BLM rows (changes only at: 火焰 Lv42 Firestarter text, 中暴雪/中火焰 Lv35, 魔泉 Lv58/90, 靈極魂 Lv58, 冰寒 Lv58, 火光 Lv100, 超火焰 Lv100); no per-level potency changes. The THM jobdata file also lists BLM-category rows above Lv30 (大火焰 etc.); those belong to BLM. No hidden ClassJob-0 rows are needed for Lv1-30.",
+ "patchNotes": "Installed TC data is the 7.3-era client (2026.11.05). From 7.2 the AF/UI gauge no longer expires: the TC sheet says 持續時間：永久 for AF/UI, 雲砧 and 火苗; Game8 (S9 hub: 7.2 made AF/UB and proc effects permanent) agrees and S12's search snippet says the same. The Balance basic guide (S4, 7.4) says in a targeted re-fetch: 'The Thunderhead buff lasts for 30 seconds' and is consumed by the High Thunder casts; that disagrees with the TC tooltip (permanent) and with S9. Rules treat Thunderhead as available when present and add no timer; if it really expires in 30s, the thunder rules (which refresh on DoT <=3s) are still correct but should cast Thunder within the 30s. S5 (Shadowbringers THM guide) is pre-7.2: its advice against casting Thunder in the fire phase and its 'no buff' warnings are era differences and are not used. S7 is the retired Shadowbringers BLM page (Fire I refreshed Enochian; Fire IV x3 loops) and is likewise era-only. S6 is ARR level-50 content with obsolete MP numbers (266, <1000). Level numbers always come from the sheet (S1). The TC job guide (S2) has no rotation. THM Lv1-3 (before Transpose) has no fetched source and is inferred; Lv4-30 follows S5 (a Shadowbringers-era guide, pre-7.2 timers) and S3's Sub-35 / AoE 12-35 lines, so those rules are sourced with an era caveat.",
+ "sources": [
+  {
+   "id": "S1",
+   "name": "TC local Action/Trait/ActionTransient sheets (THM, BLM)",
+   "url": "local:D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd (Action, Trait, TraitTransient, ActionTransient decoded with tools/job_audit/_skilldefs_sestr.py at levels 1-100)",
+   "type": "tc-local-sheet",
+   "patch": "2026.11.05.0000.0000",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "read",
+   "note": "Rows 141,142,144,147,149,156,157,7447,7559-7562,25793,25880; traits 296,29,458,459(35),31,32(42). Status names: 173-178 (AF/UI stacks), 3870 雲砧, 161 雷電, 162 中雷電, 165 火苗, 167 即刻詠唱, 168 魔法護盾. Per-level decode shows no level-dependent potency changes for THM actions; Thunder-family tooltips already carry direct and DoT potencies."
+  },
+  {
+   "id": "S2",
+   "name": "TC official job guide: Black Mage",
+   "url": "https://www.ffxiv.com.tw/web/intro/guide/battle/blackmage/",
+   "type": "official-tc",
+   "patch": "level-100 kit",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched (HTTP 200)",
+   "note": "Confirmed again: skill/trait/gauge tables only, NO rotation or opener. Mechanics only. Its Lv15 Freeze / Lv35 Freeze labels are a summary artefact; the sheet decides levels."
+  },
+  {
+   "id": "S3",
+   "name": "The Balance: Black Mage Leveling Guide",
+   "url": "https://thebalanceffxiv.com/jobs/casters/black-mage/leveling-guide",
+   "type": "community",
+   "patch": "7.4 label (page changelog mentions 7.2)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched (HTTP 200); the variant URL https://www.thebalanceffxiv.com/jobs/casters/black-mage/leveling/ returned HTTP 404",
+   "note": "Single-target and 3+ target AoE leveling rotations by level range, including 'Sub 35' and AoE 12-35. Does not mention Polyglot or movement."
+  },
+  {
+   "id": "S4",
+   "name": "The Balance: Black Mage Basic Guide",
+   "url": "https://www.thebalanceffxiv.com/jobs/casters/black-mage/basic-guide/",
+   "type": "community",
+   "patch": "7.4 (updated 2025-12-19)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched (HTTP 200, twice)",
+   "note": "Level 100 loops, mechanics, AoE, Manafont/Amplifier/Ley Lines/Triplecast, movement. Opener sequences are images only; text gives the structure."
+  },
+  {
+   "id": "S5",
+   "name": "FFXIV Guild: Thaumaturge Leveling Guide (L1-30)",
+   "url": "https://ffxivguild.com/?p=8221",
+   "type": "community",
+   "patch": "Shadowbringers 5.x (posted 2020-09-09, updated 2020-10-09)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched (HTTP 200)",
+   "note": "Only fetched source that covers Thaumaturge levels 1-30. Old-timer-era: its advice to avoid Thunder in the fire phase and its 'no buff' warnings reflect the pre-7.2 mechanics; recorded as era difference."
+  },
+  {
+   "id": "S6",
+   "name": "Gamer Escape (consolegameswiki): Black Mage Guide / A Realm Reborn",
+   "url": "https://ffxiv.consolegameswiki.com/wiki/Black_Mage_Guide/A_Realm_Reborn",
+   "type": "community",
+   "patch": "ARR-era level-50 content (page edited 2025-11-28)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched (HTTP 200)",
+   "note": "Level-50 BLM only; mentions Scathe while moving, Thundercloud and Firestarter procs used immediately. Old MP thresholds (266, <1000) are obsolete and not used."
+  },
+  {
+   "id": "S7",
+   "name": "Gamer Escape (consolegameswiki): Black Mage Guide (retired Shadowbringers page)",
+   "url": "https://ffxiv.consolegameswiki.com/wiki/Black_Mage_Guide",
+   "type": "community",
+   "patch": "Shadowbringers, retired in 6.0",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched (HTTP 200)",
+   "note": "Level brackets 20-80 of the old guide; pre-7.2 mechanics. Used for era comparison only."
+  },
+  {
+   "id": "S8",
+   "name": "Global official job guide: Black Mage",
+   "url": "https://na.finalfantasyxiv.com/jobguide/blackmage/",
+   "type": "official-global",
+   "patch": "7.5-era level-100 values",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched (HTTP 200)",
+   "note": "Mechanics (Thunderhead rules, Firestarter, Paradox, Astral Soul). No rotation."
+  },
+  {
+   "id": "S9",
+   "name": "Game8 JP: Black Mage hub and Lv70/80/90/100 rotation pages",
+   "url": "https://game8.jp/ff14/280642 (hub); https://game8.jp/ff14/279790 (Lv70), /280091 (Lv80), /410885 (Lv90), /614316 (Lv100)",
+   "type": "community",
+   "patch": "hub 7.3 note; Lv100/80 pages 7.2 (updated 2025-11); Lv70 page 7.0 label, stale after 7.2; Lv90 page mixed",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched (HTTP 200, all five)",
+   "note": "Japanese names; the fetch summaries mislabel some JP names, so only structural statements are used. Lv70/Lv80/Lv90 pages describe pre-7.2 Fire-I/timer loops (commenters say outdated) and were not used for rules."
+  },
+  {
+   "id": "S10",
+   "name": "Icy Veins BLM leveling / guide",
+   "url": "https://www.icy-veins.com/ffxiv/black-mage-leveling ; https://www.icy-veins.com/ffxiv/black-mage-guide",
+   "type": "community",
+   "patch": "7.4",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "HTTP 403 (both URLs)",
+   "note": "Unreadable. Search result snippet only said the leveling rotation changes most at Lv60 (Fire IV) in the older Endwalker guide."
+  },
+  {
+   "id": "S11",
+   "name": "灰機 Wiki: 黑魔法師",
+   "url": "https://ff14.huijiwiki.com/wiki/%E9%BB%91%E9%AD%94%E6%B3%95%E5%B8%AB ; https://ff14.huijiwiki.com/wiki/黑魔法師",
+   "type": "huiji",
+   "patch": "unknown",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "HTTP 403 (both URL forms)",
+   "note": "Unreadable; no huiji content used."
+  },
+  {
+   "id": "S12",
+   "name": "Bilibili article: BLM 7.2 changes and rotation",
+   "url": "https://www.bilibili.com/opus/1047985205823930370",
+   "type": "community",
+   "patch": "7.2",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched but returned a captcha page",
+   "note": "Only the web-search snippet (Fire IV 320->300, Paradox 520->540, Flare Star 400->500, Xenoglossy 880->890; timers made permanent in 7.2) was seen; that matches the TC sheet and is not cited as sourced."
+  }
+ ],
+ "conditionVocabulary": [
+  "see work/job_rotations/SCHEMA.md for the base vocabulary",
+  "ADDED gauge:星極火階數<op>N, gauge:靈極冰階數<op>N : Astral Fire / Umbral Ice stacks (0-3 by level; 1 until Lv20, 2 until Lv35)",
+  "ADDED gauge:靈極心<op>N, gauge:通曉<op>N, gauge:星極魂<op>N : Umbral Hearts (0-3), Polyglot (cap 1, 2 from Lv80, 3 from Lv98), Astral Soul (0-6, Lv100)",
+  "ADDED status.self:星極火 / 靈極冰 present|absent (any stack); status.self:雲砧 present (Thunderhead, status 3870); status.self:火苗 present (Firestarter, status 165); status.self:悖論水晶 present (Paradox crystal, status 3223)",
+  "ADDED status.self:黑魔紋 / 三連詠唱 / 即刻詠唱 present : Ley Lines (737), Triplecast (1211), Swiftcast (167) buffs",
+  "ADDED status.target:<Thunder tier> absent|remaining<=Ns : the caster's own thunder DoT on the target; only one thunder DoT of the caster can exist per target (any tier counts)",
+  "ADDED cooldown.remaining:<actionId><=Ns, target.ttk>=Ns, incoming.knockback, not_in_combat, mp.pct<op>N, mp<op>N (MP points, max MP 10000 [recall])",
+  "ADDED enemies.near.target(5)>=N : N enemies within 5 yalms of the target (AoE spells hit target + surrounding enemies)",
+  "do[].resolvedActionId : slot upgrades in place (e.g. 火焰 141 resolves to 悖論 25797 while the Paradox crystal is lit; 雷電 144 resolves to 大雷電 153 at Lv45)",
+  "ADDED last.gcd:<actionId> : the previous GCD cast by the caster was this action",
+  "ADDED gauge:星極魂>=6 : Astral Soul full (Lv100 Flare Star gate); incoming.knockback; ley_circle.out_of_position",
+  "ADDED level<=N (companion of level>=N); ADDED gauge:靈極心<=N; enemies.near.target(5)==N : exactly N enemies (used for the 2-target hybrid)",
+  "Evaluation order inside a bracket (planner contract): movement list when `moving` > upkeep > burst/oGCD weaves > resource > aoe (only when its threshold is met) > singleTarget; inside each list the FIRST rule whose cond holds and whose action is usable wins. cond is AND-only, so every OR is written as separate rules. The aoe list is always evaluated and every aoe rule carries its own enemies.near.target count; aoeMeta.threshold is the count at which the Freeze/Transpose AoE loop replaces the single-target loop, while individual rules (Flare, Foul) may fire at 2.",
+  "opener.reference_only : documentation-only cond, never true at runtime (the opener rule records structure, not an executable list)",
+  "Thunder slot: do[].actionId is the base slot (雷電 144 / 中雷電 7447) and resolvedActionId is the tier at the bracket's levels (大雷電 153 from Lv45, 高階雷電 36986 from Lv92; 超雷電 7420 from Lv64, 高階中雷電 36987 from Lv92). Status names in cond use the tier's own TC name.",
+  "[recall] max MP 10000 at every level is assumed in arithmetic only (decisions use absolute mp thresholds or mp.pct)"
+ ],
+ "brackets": [
+  {
+   "id": "THM.b1",
+   "levelMin": 1,
+   "levelMax": 3,
+   "kitChange": "Start of class. Lv1: only 暴雪 (142, 180, 靈極冰). Lv2: 火焰 (141, 180, 星極火). One stack only (極性精通 Lv1): AF = fire +40%, fire costs x2, no MP regen; UI = ice hit +2500 MP, fire -10%. No Transpose until Lv4: switching element costs a GCD because the opposite spell only clears the current state (sheet text rows 141/142).",
+   "newActions": [
+    {
+     "id": 142,
+     "name": "暴雪",
+     "lv": 1
+    },
+    {
+     "id": 141,
+     "name": "火焰",
+     "lv": 2
+    }
+   ],
+   "startable": true,
+   "bracketNote": "No movement list: no instant GCD exists before Thunder (Lv6); the planner keeps the normal list and accepts the cast. cond is AND-only, so ORs are separate rules. Dry-run evidence (scratch simulator, not shipped): BLM brackets b2-b11 single-target lists reproduce S3's sequences when started from UI3 with full MP; starting from no aspect costs 2000 MP for Fire III and loses one Fire IV. AoE and THM lists were checked by reasoning only.",
+   "singleTarget": [
+    {
+     "id": "THM.b1.st.1",
+     "when": "Lv2+, AF and MP for another Fire",
+     "cond": [
+      "level>=2",
+      "status.self:星極火 present",
+      "mp>=1600"
+     ],
+     "do": [
+      {
+       "actionId": 141,
+       "name": "火焰",
+       "en": "Fire"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1",
+      "S5"
+     ],
+     "arithmetic": "Fire 180 x 1.4 = 252 at 1600 MP.",
+     "note": "S5 core cycle (Fire until MP runs out), Transpose not yet available."
+    },
+    {
+     "id": "THM.b1.st.2",
+     "when": "in AF and MP < 1600 (Blizzard clears AF; a second Blizzard enters UI)",
+     "cond": [
+      "status.self:星極火 present"
+     ],
+     "do": [
+      {
+       "actionId": 142,
+       "name": "暴雪",
+       "en": "Blizzard"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "No Transpose: two Blizzards needed to reach UI.",
+     "note": ""
+    },
+    {
+     "id": "THM.b1.st.3",
+     "when": "Lv2+, MP full, not in AF (a Fire from UI only clears UI, the next enters AF)",
+     "cond": [
+      "level>=2",
+      "mp.pct>=100"
+     ],
+     "do": [
+      {
+       "actionId": 141,
+       "name": "火焰",
+       "en": "Fire"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1",
+      "S5"
+     ],
+     "note": ""
+    },
+    {
+     "id": "THM.b1.st.4",
+     "when": "MP not full",
+     "cond": [
+      "mp.pct<100"
+     ],
+     "do": [
+      {
+       "actionId": 142,
+       "name": "暴雪",
+       "en": "Blizzard"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1",
+      "S5"
+     ],
+     "arithmetic": "UI1 hit +2500 MP.",
+     "note": ""
+    },
+    {
+     "id": "THM.b1.st.5",
+     "when": "fallback (Lv1)",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 142,
+       "name": "暴雪",
+       "en": "Blizzard"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Only spell at Lv1.",
+     "note": ""
+    }
+   ],
+   "aoe": [],
+   "opener": [],
+   "burst": [],
+   "resource": [],
+   "upkeep": [],
+   "movement": [],
+   "defensiveUtility": [],
+   "aoeMeta": null
+  },
+  {
+   "id": "THM.b2",
+   "levelMin": 4,
+   "levelMax": 5,
+   "kitChange": "星靈移位 (149, Lv4, instant, 5s recast) swaps AF<->UI at stack 1 with no GCD, removing the wasted clearing cast.",
+   "newActions": [
+    {
+     "id": 149,
+     "name": "星靈移位",
+     "lv": 4
+    }
+   ],
+   "startable": true,
+   "singleTarget": [
+    {
+     "id": "THM.b2.st.1",
+     "when": "in AF and MP for another Fire",
+     "cond": [
+      "status.self:星極火 present",
+      "mp>=1600"
+     ],
+     "do": [
+      {
+       "actionId": 141,
+       "name": "火焰",
+       "en": "Fire"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3",
+      "S5"
+     ],
+     "arithmetic": "Fire costs 800 x 2 = 1600 in AF; AF1 x1.4 (252), AF2 x1.6 (288, Lv20+).",
+     "note": "S3 'Sub 35': Fire spam until low MP; S5: Fire until MP runs out."
+    },
+    {
+     "id": "THM.b2.st.2",
+     "when": "in AF and MP spent",
+     "cond": [
+      "status.self:星極火 present"
+     ],
+     "do": [
+      {
+       "actionId": 149,
+       "name": "星靈移位",
+       "en": "Transpose"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3",
+      "S5"
+     ],
+     "note": "S3: Transpose then Blizzard until max MP."
+    },
+    {
+     "id": "THM.b2.st.3",
+     "when": "in UI and MP full",
+     "cond": [
+      "status.self:靈極冰 present",
+      "mp.pct>=100"
+     ],
+     "do": [
+      {
+       "actionId": 149,
+       "name": "星靈移位",
+       "en": "Transpose"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3",
+      "S5"
+     ],
+     "arithmetic": "Transpose is an oGCD (cast 0, recast 5s): AF at 1 stack.",
+     "note": "S3/S5: Transpose to Fire."
+    },
+    {
+     "id": "THM.b2.st.4",
+     "when": "no aspect and MP full (pull)",
+     "cond": [
+      "status.self:星極火 absent",
+      "status.self:靈極冰 absent",
+      "mp.pct>=100"
+     ],
+     "do": [
+      {
+       "actionId": 141,
+       "name": "火焰",
+       "en": "Fire"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": ""
+    },
+    {
+     "id": "THM.b2.st.5",
+     "when": "UI or none, MP not full",
+     "cond": [
+      "mp.pct<100"
+     ],
+     "do": [
+      {
+       "actionId": 142,
+       "name": "暴雪",
+       "en": "Blizzard"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3",
+      "S5"
+     ],
+     "arithmetic": "UI1 hit +2500 MP, UI2 (Lv20) +5000: two casts at UI2 refill (max MP 10000 [recall]).",
+     "note": "S5: Blizzard until MP is full."
+    },
+    {
+     "id": "THM.b2.st.6",
+     "when": "fallback",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 142,
+       "name": "暴雪",
+       "en": "Blizzard"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": [],
+   "opener": [],
+   "burst": [],
+   "resource": [],
+   "upkeep": [],
+   "movement": [],
+   "defensiveUtility": [],
+   "aoeMeta": null,
+   "bracketNote": "No movement list: no instant GCD before Thunder (Lv6); Transpose is an oGCD but flips the phase, so it is not a movement action. cond is AND-only, so ORs are separate rules. Dry-run evidence (scratch simulator, not shipped): BLM brackets b2-b11 single-target lists reproduce S3's sequences when started from UI3 with full MP; starting from no aspect costs 2000 MP for Fire III and loses one Fire IV. AoE and THM lists were checked by reasoning only."
+  },
+  {
+   "id": "THM.b3",
+   "levelMin": 6,
+   "levelMax": 11,
+   "kitChange": "雷電 (144, Lv6): instant, 0 MP, potency 100 + DoT 45 per 3s tick for 24s. Needs 雲砧 (Thunderhead): granted on entering AF/UI from none and on every AF<->UI swap (Transpose). 昏亂 Lv8, 催眠 Lv10 (role actions).",
+   "newActions": [
+    {
+     "id": 144,
+     "name": "雷電",
+     "lv": 6
+    },
+    {
+     "id": 7560,
+     "name": "昏亂",
+     "lv": 8
+    },
+    {
+     "id": 25880,
+     "name": "催眠",
+     "lv": 10
+    }
+   ],
+   "startable": true,
+   "singleTarget": [
+    {
+     "id": "THM.b3.st.1",
+     "when": "in AF and MP for another Fire",
+     "cond": [
+      "status.self:星極火 present",
+      "mp>=1600"
+     ],
+     "do": [
+      {
+       "actionId": 141,
+       "name": "火焰",
+       "en": "Fire"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3",
+      "S5"
+     ],
+     "arithmetic": "Fire costs 800 x 2 = 1600 in AF; AF1 x1.4 (252), AF2 x1.6 (288, Lv20+).",
+     "note": "S3 'Sub 35': Fire spam until low MP; S5: Fire until MP runs out."
+    },
+    {
+     "id": "THM.b3.st.2",
+     "when": "in AF and MP spent",
+     "cond": [
+      "status.self:星極火 present"
+     ],
+     "do": [
+      {
+       "actionId": 149,
+       "name": "星靈移位",
+       "en": "Transpose"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3",
+      "S5"
+     ],
+     "note": "S3: Transpose then Blizzard until max MP."
+    },
+    {
+     "id": "THM.b3.st.3",
+     "when": "in UI and MP full",
+     "cond": [
+      "status.self:靈極冰 present",
+      "mp.pct>=100"
+     ],
+     "do": [
+      {
+       "actionId": 149,
+       "name": "星靈移位",
+       "en": "Transpose"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3",
+      "S5"
+     ],
+     "arithmetic": "Transpose is an oGCD (cast 0, recast 5s): AF at 1 stack.",
+     "note": "S3/S5: Transpose to Fire."
+    },
+    {
+     "id": "THM.b3.st.4",
+     "when": "no aspect and MP full (pull)",
+     "cond": [
+      "status.self:星極火 absent",
+      "status.self:靈極冰 absent",
+      "mp.pct>=100"
+     ],
+     "do": [
+      {
+       "actionId": 141,
+       "name": "火焰",
+       "en": "Fire"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": ""
+    },
+    {
+     "id": "THM.b3.st.5",
+     "when": "UI or none, MP not full",
+     "cond": [
+      "mp.pct<100"
+     ],
+     "do": [
+      {
+       "actionId": 142,
+       "name": "暴雪",
+       "en": "Blizzard"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3",
+      "S5"
+     ],
+     "arithmetic": "UI1 hit +2500 MP, UI2 (Lv20) +5000: two casts at UI2 refill (max MP 10000 [recall]).",
+     "note": "S5: Blizzard until MP is full."
+    },
+    {
+     "id": "THM.b3.st.6",
+     "when": "fallback",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 142,
+       "name": "暴雪",
+       "en": "Blizzard"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": [],
+   "opener": [],
+   "burst": [],
+   "resource": [],
+   "upkeep": [
+    {
+     "id": "THM.b3.up.1",
+     "when": "own thunder DoT absent or <=3s left, Thunderhead up",
+     "cond": [
+      "status.self:雲砧 present",
+      "status.target:雷電 remaining<=3s",
+      "target.ttk>=15s"
+     ],
+     "do": [
+      {
+       "actionId": 144,
+       "name": "雷電",
+       "en": "Thunder"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3",
+      "S4"
+     ],
+     "arithmetic": "Thunder 100 + 8 x 45 = 460 (24s). Against AF2/AF3 Fire 288/324: 100 + 45k >= 324 -> k >= 5 -> 15s of target life; against a UI-phase filler Blizzard 180 only 2 ticks (6s)",
+     "note": "S3 (35-59, 60+): refresh when <3s remains unless the target dies soon; S4 (Lv100): refresh at <3s, do not refresh early. The ttk gate is derived from sheet potencies. One thunder DoT per caster per target, so all tiers share the slot."
+    },
+    {
+     "id": "THM.b3.up.2",
+     "when": "own thunder DoT missing entirely (fresh target), Thunderhead up",
+     "cond": [
+      "status.self:雲砧 present",
+      "status.target:雷電 absent",
+      "target.ttk>=15s"
+     ],
+     "do": [
+      {
+       "actionId": 144,
+       "name": "雷電",
+       "en": "Thunder"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Thunder 100 + 8 x 45 = 460 (24s). Against AF2/AF3 Fire 288/324: 100 + 45k >= 324 -> k >= 5 -> 15s of target life; against a UI-phase filler Blizzard 180 only 2 ticks (6s)",
+     "note": "First application on a new target."
+    }
+   ],
+   "movement": [
+    {
+     "id": "THM.b3.mv.1",
+     "when": "moving",
+     "cond": [
+      "moving",
+      "status.self:雲砧 present"
+     ],
+     "do": [
+      {
+       "actionId": 144,
+       "name": "雷電",
+       "en": "Thunder"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1",
+      "S5"
+     ],
+     "note": "Thunder: instant, 0 MP, needs 雲砧 (renewed by every AF/UI swap): free movement GCD, no ttk gate (an otherwise idle GCD)"
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "THM.b3.def.1",
+     "when": "target uses a heavy magic attack or raidwide",
+     "cond": [
+      "incoming.raidwide",
+      "cooldown.ready:7560",
+      "level>=8"
+     ],
+     "do": [
+      {
+       "actionId": 7560,
+       "name": "昏亂",
+       "en": "Addle"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "昏亂 Addle: -10% magic damage dealt by the target (sheet row 7560). Trigger is a design choice; S4 only lists Addle as a BLM utility."
+    },
+    {
+     "id": "THM.b3.def.2",
+     "when": "dungeon pack must be disabled to flee or reset",
+     "cond": [
+      "enemies.near.target(5)>=2",
+      "incoming.raidwide",
+      "party.lowest.hp.pct<=30",
+      "level>=10"
+     ],
+     "do": [
+      {
+       "actionId": 25880,
+       "name": "催眠",
+       "en": "Sleep"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1",
+      "S5"
+     ],
+     "note": "催眠 Sleep (cast 2.5, 30s). S5 calls it useful for dungeon escapes; the trigger here is an emergency design choice."
+    }
+   ],
+   "aoeMeta": null,
+   "bracketNote": "cond is AND-only, so ORs are separate rules. Dry-run evidence (scratch simulator, not shipped): BLM brackets b2-b11 single-target lists reproduce S3's sequences when started from UI3 with full MP; starting from no aspect costs 2000 MP for Fire III and loses one Fire IV. AoE and THM lists were checked by reasoning only."
+  },
+  {
+   "id": "THM.b4",
+   "levelMin": 12,
+   "levelMax": 17,
+   "kitChange": "中暴雪 (25793, Lv12): AoE ice 80 per target, 3.0s, 800 MP. 醒夢 (7562, Lv14, role, 60s). 崩潰 (156, Lv15, quest-gated): instant 100 unaspected, 800 MP, 20% double.",
+   "newActions": [
+    {
+     "id": 25793,
+     "name": "中暴雪",
+     "lv": 12
+    },
+    {
+     "id": 7562,
+     "name": "醒夢",
+     "lv": 14
+    },
+    {
+     "id": 156,
+     "name": "崩潰",
+     "lv": 15
+    }
+   ],
+   "startable": true,
+   "singleTarget": [
+    {
+     "id": "THM.b4.st.1",
+     "when": "in AF and MP for another Fire",
+     "cond": [
+      "status.self:星極火 present",
+      "mp>=1600"
+     ],
+     "do": [
+      {
+       "actionId": 141,
+       "name": "火焰",
+       "en": "Fire"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3",
+      "S5"
+     ],
+     "arithmetic": "Fire costs 800 x 2 = 1600 in AF; AF1 x1.4 (252), AF2 x1.6 (288, Lv20+).",
+     "note": "S3 'Sub 35': Fire spam until low MP; S5: Fire until MP runs out."
+    },
+    {
+     "id": "THM.b4.st.2",
+     "when": "in AF and MP spent",
+     "cond": [
+      "status.self:星極火 present"
+     ],
+     "do": [
+      {
+       "actionId": 149,
+       "name": "星靈移位",
+       "en": "Transpose"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3",
+      "S5"
+     ],
+     "note": "S3: Transpose then Blizzard until max MP."
+    },
+    {
+     "id": "THM.b4.st.3",
+     "when": "in UI and MP full",
+     "cond": [
+      "status.self:靈極冰 present",
+      "mp.pct>=100"
+     ],
+     "do": [
+      {
+       "actionId": 149,
+       "name": "星靈移位",
+       "en": "Transpose"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3",
+      "S5"
+     ],
+     "arithmetic": "Transpose is an oGCD (cast 0, recast 5s): AF at 1 stack.",
+     "note": "S3/S5: Transpose to Fire."
+    },
+    {
+     "id": "THM.b4.st.4",
+     "when": "no aspect and MP full (pull)",
+     "cond": [
+      "status.self:星極火 absent",
+      "status.self:靈極冰 absent",
+      "mp.pct>=100"
+     ],
+     "do": [
+      {
+       "actionId": 141,
+       "name": "火焰",
+       "en": "Fire"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": ""
+    },
+    {
+     "id": "THM.b4.st.5",
+     "when": "UI or none, MP not full",
+     "cond": [
+      "mp.pct<100"
+     ],
+     "do": [
+      {
+       "actionId": 142,
+       "name": "暴雪",
+       "en": "Blizzard"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3",
+      "S5"
+     ],
+     "arithmetic": "UI1 hit +2500 MP, UI2 (Lv20) +5000: two casts at UI2 refill (max MP 10000 [recall]).",
+     "note": "S5: Blizzard until MP is full."
+    },
+    {
+     "id": "THM.b4.st.6",
+     "when": "fallback",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 142,
+       "name": "暴雪",
+       "en": "Blizzard"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": [
+    {
+     "id": "THM.b4.aoe.1",
+     "when": "3+ enemies, UI or none, MP not full",
+     "cond": [
+      "enemies.near.target(5)>=3",
+      "mp.pct<100",
+      "status.self:星極火 absent"
+     ],
+     "do": [
+      {
+       "actionId": 25793,
+       "name": "中暴雪",
+       "en": "Blizzard II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "arithmetic": "Blizzard II 80 x 3 = 240 per 3.0s (80/s) vs Blizzard 180 per 2.5s (72/s).",
+     "note": "S3 AoE 12-35: Blizzard II until full MP > Transpose > Fire II x3 > Transpose (Fire II arrives Lv18; before that the AF half is the single-target Fire/Transpose rules)."
+    }
+   ],
+   "opener": [],
+   "burst": [],
+   "resource": [],
+   "upkeep": [
+    {
+     "id": "THM.b4.up.1",
+     "when": "own thunder DoT absent or <=3s left, Thunderhead up",
+     "cond": [
+      "status.self:雲砧 present",
+      "status.target:雷電 remaining<=3s",
+      "target.ttk>=15s"
+     ],
+     "do": [
+      {
+       "actionId": 144,
+       "name": "雷電",
+       "en": "Thunder"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3",
+      "S4"
+     ],
+     "arithmetic": "Thunder 100 + 8 x 45 = 460 (24s). Against AF2/AF3 Fire 288/324: 100 + 45k >= 324 -> k >= 5 -> 15s of target life; against a UI-phase filler Blizzard 180 only 2 ticks (6s)",
+     "note": "S3 (35-59, 60+): refresh when <3s remains unless the target dies soon; S4 (Lv100): refresh at <3s, do not refresh early. The ttk gate is derived from sheet potencies. One thunder DoT per caster per target, so all tiers share the slot."
+    },
+    {
+     "id": "THM.b4.up.2",
+     "when": "own thunder DoT missing entirely (fresh target), Thunderhead up",
+     "cond": [
+      "status.self:雲砧 present",
+      "status.target:雷電 absent",
+      "target.ttk>=15s"
+     ],
+     "do": [
+      {
+       "actionId": 144,
+       "name": "雷電",
+       "en": "Thunder"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Thunder 100 + 8 x 45 = 460 (24s). Against AF2/AF3 Fire 288/324: 100 + 45k >= 324 -> k >= 5 -> 15s of target life; against a UI-phase filler Blizzard 180 only 2 ticks (6s)",
+     "note": "First application on a new target."
+    }
+   ],
+   "movement": [
+    {
+     "id": "THM.b4.mv.1",
+     "when": "moving",
+     "cond": [
+      "moving",
+      "status.self:雲砧 present"
+     ],
+     "do": [
+      {
+       "actionId": 144,
+       "name": "雷電",
+       "en": "Thunder"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1",
+      "S5"
+     ],
+     "note": "Thunder: instant, 0 MP, needs 雲砧 (renewed by every AF/UI swap): free movement GCD, no ttk gate (an otherwise idle GCD)"
+    },
+    {
+     "id": "THM.b4.mv.2",
+     "when": "moving",
+     "cond": [
+      "moving",
+      "status.self:即刻詠唱 absent",
+      "status.self:三連詠唱 absent",
+      "level>=15"
+     ],
+     "do": [
+      {
+       "actionId": 156,
+       "name": "崩潰",
+       "en": "Scathe"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1",
+      "S5",
+      "S6"
+     ],
+     "note": "Scathe (instant, 100 unaspected, 800 MP, 20% double): last-resort filler; S5 and S6 name it as the moving filler (S5 calls it weak)"
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "THM.b4.def.1",
+     "when": "target uses a heavy magic attack or raidwide",
+     "cond": [
+      "incoming.raidwide",
+      "cooldown.ready:7560"
+     ],
+     "do": [
+      {
+       "actionId": 7560,
+       "name": "昏亂",
+       "en": "Addle"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "昏亂 Addle: -10% magic damage dealt by the target (sheet row 7560). Trigger is a design choice; S4 only lists Addle as a BLM utility."
+    },
+    {
+     "id": "THM.b4.def.2",
+     "when": "dungeon pack must be disabled to flee or reset",
+     "cond": [
+      "enemies.near.target(5)>=2",
+      "incoming.raidwide",
+      "party.lowest.hp.pct<=30"
+     ],
+     "do": [
+      {
+       "actionId": 25880,
+       "name": "催眠",
+       "en": "Sleep"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1",
+      "S5"
+     ],
+     "note": "催眠 Sleep (cast 2.5, 30s). S5 calls it useful for dungeon escapes; the trigger here is an emergency design choice."
+    }
+   ],
+   "aoeMeta": {
+    "threshold": 3,
+    "thresholdNote": "3+ (S3)",
+    "thresholdArithmetic": "Blizzard II 80n per 3.0s vs Blizzard 180 per 2.5s: n=2 53/s < 72/s, n=3 80/s > 72/s."
+   },
+   "bracketNote": "cond is AND-only, so ORs are separate rules. Dry-run evidence (scratch simulator, not shipped): BLM brackets b2-b11 single-target lists reproduce S3's sequences when started from UI3 with full MP; starting from no aspect costs 2000 MP for Fire III and loses one Fire IV. AoE and THM lists were checked by reasoning only."
+  },
+  {
+   "id": "THM.b5",
+   "levelMin": 18,
+   "levelMax": 19,
+   "kitChange": "中火焰 (147, Lv18): AoE fire 80 per target, 3.0s, 1500 MP (3000 in AF). 即刻詠唱 (7561, Lv18, role).",
+   "newActions": [
+    {
+     "id": 147,
+     "name": "中火焰",
+     "lv": 18
+    },
+    {
+     "id": 7561,
+     "name": "即刻詠唱",
+     "lv": 18
+    }
+   ],
+   "startable": true,
+   "singleTarget": [
+    {
+     "id": "THM.b5.st.1",
+     "when": "in AF and MP for another Fire",
+     "cond": [
+      "status.self:星極火 present",
+      "mp>=1600"
+     ],
+     "do": [
+      {
+       "actionId": 141,
+       "name": "火焰",
+       "en": "Fire"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3",
+      "S5"
+     ],
+     "arithmetic": "Fire costs 800 x 2 = 1600 in AF; AF1 x1.4 (252), AF2 x1.6 (288, Lv20+).",
+     "note": "S3 'Sub 35': Fire spam until low MP; S5: Fire until MP runs out."
+    },
+    {
+     "id": "THM.b5.st.2",
+     "when": "in AF and MP spent",
+     "cond": [
+      "status.self:星極火 present"
+     ],
+     "do": [
+      {
+       "actionId": 149,
+       "name": "星靈移位",
+       "en": "Transpose"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3",
+      "S5"
+     ],
+     "note": "S3: Transpose then Blizzard until max MP."
+    },
+    {
+     "id": "THM.b5.st.3",
+     "when": "in UI and MP full",
+     "cond": [
+      "status.self:靈極冰 present",
+      "mp.pct>=100"
+     ],
+     "do": [
+      {
+       "actionId": 149,
+       "name": "星靈移位",
+       "en": "Transpose"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3",
+      "S5"
+     ],
+     "arithmetic": "Transpose is an oGCD (cast 0, recast 5s): AF at 1 stack.",
+     "note": "S3/S5: Transpose to Fire."
+    },
+    {
+     "id": "THM.b5.st.4",
+     "when": "no aspect and MP full (pull)",
+     "cond": [
+      "status.self:星極火 absent",
+      "status.self:靈極冰 absent",
+      "mp.pct>=100"
+     ],
+     "do": [
+      {
+       "actionId": 141,
+       "name": "火焰",
+       "en": "Fire"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": ""
+    },
+    {
+     "id": "THM.b5.st.5",
+     "when": "UI or none, MP not full",
+     "cond": [
+      "mp.pct<100"
+     ],
+     "do": [
+      {
+       "actionId": 142,
+       "name": "暴雪",
+       "en": "Blizzard"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3",
+      "S5"
+     ],
+     "arithmetic": "UI1 hit +2500 MP, UI2 (Lv20) +5000: two casts at UI2 refill (max MP 10000 [recall]).",
+     "note": "S5: Blizzard until MP is full."
+    },
+    {
+     "id": "THM.b5.st.6",
+     "when": "fallback",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 142,
+       "name": "暴雪",
+       "en": "Blizzard"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": [
+    {
+     "id": "THM.b5.aoe.1",
+     "when": "3+ enemies, in AF with MP for Fire II",
+     "cond": [
+      "enemies.near.target(5)>=3",
+      "status.self:星極火 present",
+      "mp>=3000"
+     ],
+     "do": [
+      {
+       "actionId": 147,
+       "name": "中火焰",
+       "en": "Fire II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "arithmetic": "Fire II 80 x 1.4 per target: n=3 336 per 3.0s (112/s) vs Fire 252 per 2.5s (101/s). 3000 MP per cast -> 3 casts per full bar (max MP 10000 [recall]), matching S3's 'Fire II x3'.",
+     "note": "S3: Blizzard II until full MP > Transpose > Fire II x3 > Transpose."
+    },
+    {
+     "id": "THM.b5.aoe.2",
+     "when": "3+ enemies, in AF, MP < 3000",
+     "cond": [
+      "enemies.near.target(5)>=3",
+      "status.self:星極火 present"
+     ],
+     "do": [
+      {
+       "actionId": 149,
+       "name": "星靈移位",
+       "en": "Transpose"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "THM.b5.aoe.3",
+     "when": "3+ enemies, UI MP full",
+     "cond": [
+      "enemies.near.target(5)>=3",
+      "status.self:靈極冰 present",
+      "mp.pct>=100"
+     ],
+     "do": [
+      {
+       "actionId": 149,
+       "name": "星靈移位",
+       "en": "Transpose"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "THM.b5.aoe.4",
+     "when": "3+ enemies, MP not full",
+     "cond": [
+      "enemies.near.target(5)>=3",
+      "mp.pct<100"
+     ],
+     "do": [
+      {
+       "actionId": 25793,
+       "name": "中暴雪",
+       "en": "Blizzard II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    }
+   ],
+   "opener": [],
+   "burst": [],
+   "resource": [],
+   "upkeep": [
+    {
+     "id": "THM.b5.up.1",
+     "when": "own thunder DoT absent or <=3s left, Thunderhead up",
+     "cond": [
+      "status.self:雲砧 present",
+      "status.target:雷電 remaining<=3s",
+      "target.ttk>=15s"
+     ],
+     "do": [
+      {
+       "actionId": 144,
+       "name": "雷電",
+       "en": "Thunder"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3",
+      "S4"
+     ],
+     "arithmetic": "Thunder 100 + 8 x 45 = 460 (24s). Against AF2/AF3 Fire 288/324: 100 + 45k >= 324 -> k >= 5 -> 15s of target life; against a UI-phase filler Blizzard 180 only 2 ticks (6s)",
+     "note": "S3 (35-59, 60+): refresh when <3s remains unless the target dies soon; S4 (Lv100): refresh at <3s, do not refresh early. The ttk gate is derived from sheet potencies. One thunder DoT per caster per target, so all tiers share the slot."
+    },
+    {
+     "id": "THM.b5.up.2",
+     "when": "own thunder DoT missing entirely (fresh target), Thunderhead up",
+     "cond": [
+      "status.self:雲砧 present",
+      "status.target:雷電 absent",
+      "target.ttk>=15s"
+     ],
+     "do": [
+      {
+       "actionId": 144,
+       "name": "雷電",
+       "en": "Thunder"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Thunder 100 + 8 x 45 = 460 (24s). Against AF2/AF3 Fire 288/324: 100 + 45k >= 324 -> k >= 5 -> 15s of target life; against a UI-phase filler Blizzard 180 only 2 ticks (6s)",
+     "note": "First application on a new target."
+    }
+   ],
+   "movement": [
+    {
+     "id": "THM.b5.mv.1",
+     "when": "moving",
+     "cond": [
+      "moving",
+      "status.self:雲砧 present"
+     ],
+     "do": [
+      {
+       "actionId": 144,
+       "name": "雷電",
+       "en": "Thunder"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1",
+      "S5"
+     ],
+     "note": "Thunder: instant, 0 MP, needs 雲砧 (renewed by every AF/UI swap): free movement GCD, no ttk gate (an otherwise idle GCD)"
+    },
+    {
+     "id": "THM.b5.mv.2",
+     "when": "moving",
+     "cond": [
+      "moving",
+      "cooldown.ready:7561",
+      "status.self:即刻詠唱 absent",
+      "status.self:三連詠唱 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7561,
+       "name": "即刻詠唱",
+       "en": "Swiftcast"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S5",
+      "S4"
+     ],
+     "note": "Swiftcast (60s): one instant cast, then cast the loop spell; S5 (THM) names it as the free instant cast while moving"
+    },
+    {
+     "id": "THM.b5.mv.3",
+     "when": "moving",
+     "cond": [
+      "moving",
+      "status.self:即刻詠唱 absent",
+      "status.self:三連詠唱 absent"
+     ],
+     "do": [
+      {
+       "actionId": 156,
+       "name": "崩潰",
+       "en": "Scathe"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1",
+      "S5",
+      "S6"
+     ],
+     "note": "Scathe (instant, 100 unaspected, 800 MP, 20% double): last-resort filler; S5 and S6 name it as the moving filler (S5 calls it weak)"
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "THM.b5.def.1",
+     "when": "target uses a heavy magic attack or raidwide",
+     "cond": [
+      "incoming.raidwide",
+      "cooldown.ready:7560"
+     ],
+     "do": [
+      {
+       "actionId": 7560,
+       "name": "昏亂",
+       "en": "Addle"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "昏亂 Addle: -10% magic damage dealt by the target (sheet row 7560). Trigger is a design choice; S4 only lists Addle as a BLM utility."
+    },
+    {
+     "id": "THM.b5.def.2",
+     "when": "dungeon pack must be disabled to flee or reset",
+     "cond": [
+      "enemies.near.target(5)>=2",
+      "incoming.raidwide",
+      "party.lowest.hp.pct<=30"
+     ],
+     "do": [
+      {
+       "actionId": 25880,
+       "name": "催眠",
+       "en": "Sleep"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1",
+      "S5"
+     ],
+     "note": "催眠 Sleep (cast 2.5, 30s). S5 calls it useful for dungeon escapes; the trigger here is an emergency design choice."
+    }
+   ],
+   "aoeMeta": {
+    "threshold": 3,
+    "thresholdNote": "3+ (S3)",
+    "thresholdArithmetic": "Fire II 112 per target/s at AF1: n=2 75/s < Fire 101/s; n=3 112/s > 101/s. MP 3000 vs 1600."
+   },
+   "bracketNote": "cond is AND-only, so ORs are separate rules. Dry-run evidence (scratch simulator, not shipped): BLM brackets b2-b11 single-target lists reproduce S3's sequences when started from UI3 with full MP; starting from no aspect costs 2000 MP for Fire III and loses one Fire IV. AoE and THM lists were checked by reasoning only."
+  },
+  {
+   "id": "THM.b6",
+   "levelMin": 20,
+   "levelMax": 25,
+   "kitChange": "Lv20 traits: 極性精通II (2 stacks: AF2 fire +60%, ice -20%; UI2 ice hit +5000 MP) and 技能效果提高 (x1.1 damage). Transpose still lands at stack 1; Fire/Blizzard add one stack per cast.",
+   "newActions": [],
+   "startable": true,
+   "singleTarget": [
+    {
+     "id": "THM.b6.st.1",
+     "when": "in AF and MP for another Fire",
+     "cond": [
+      "status.self:星極火 present",
+      "mp>=1600"
+     ],
+     "do": [
+      {
+       "actionId": 141,
+       "name": "火焰",
+       "en": "Fire"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3",
+      "S5"
+     ],
+     "arithmetic": "Fire costs 800 x 2 = 1600 in AF; AF1 x1.4 (252), AF2 x1.6 (288, Lv20+).",
+     "note": "S3 'Sub 35': Fire spam until low MP; S5: Fire until MP runs out."
+    },
+    {
+     "id": "THM.b6.st.2",
+     "when": "in AF and MP spent",
+     "cond": [
+      "status.self:星極火 present"
+     ],
+     "do": [
+      {
+       "actionId": 149,
+       "name": "星靈移位",
+       "en": "Transpose"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3",
+      "S5"
+     ],
+     "note": "S3: Transpose then Blizzard until max MP."
+    },
+    {
+     "id": "THM.b6.st.3",
+     "when": "in UI and MP full",
+     "cond": [
+      "status.self:靈極冰 present",
+      "mp.pct>=100"
+     ],
+     "do": [
+      {
+       "actionId": 149,
+       "name": "星靈移位",
+       "en": "Transpose"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3",
+      "S5"
+     ],
+     "arithmetic": "Transpose is an oGCD (cast 0, recast 5s): AF at 1 stack.",
+     "note": "S3/S5: Transpose to Fire."
+    },
+    {
+     "id": "THM.b6.st.4",
+     "when": "no aspect and MP full (pull)",
+     "cond": [
+      "status.self:星極火 absent",
+      "status.self:靈極冰 absent",
+      "mp.pct>=100"
+     ],
+     "do": [
+      {
+       "actionId": 141,
+       "name": "火焰",
+       "en": "Fire"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": ""
+    },
+    {
+     "id": "THM.b6.st.5",
+     "when": "UI or none, MP not full",
+     "cond": [
+      "mp.pct<100"
+     ],
+     "do": [
+      {
+       "actionId": 142,
+       "name": "暴雪",
+       "en": "Blizzard"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3",
+      "S5"
+     ],
+     "arithmetic": "UI1 hit +2500 MP, UI2 (Lv20) +5000: two casts at UI2 refill (max MP 10000 [recall]).",
+     "note": "S5: Blizzard until MP is full."
+    },
+    {
+     "id": "THM.b6.st.6",
+     "when": "fallback",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 142,
+       "name": "暴雪",
+       "en": "Blizzard"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": [
+    {
+     "id": "THM.b6.aoe.1",
+     "when": "3+ enemies, in AF with MP for Fire II",
+     "cond": [
+      "enemies.near.target(5)>=3",
+      "status.self:星極火 present",
+      "mp>=3000"
+     ],
+     "do": [
+      {
+       "actionId": 147,
+       "name": "中火焰",
+       "en": "Fire II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "arithmetic": "Fire II 80 x 1.6 = 128 per target per 3.0s.",
+     "note": "S3 12-35 loop."
+    },
+    {
+     "id": "THM.b6.aoe.2",
+     "when": "3+ enemies, in AF MP < 3000",
+     "cond": [
+      "enemies.near.target(5)>=3",
+      "status.self:星極火 present"
+     ],
+     "do": [
+      {
+       "actionId": 149,
+       "name": "星靈移位",
+       "en": "Transpose"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "THM.b6.aoe.3",
+     "when": "3+ enemies, UI MP full",
+     "cond": [
+      "enemies.near.target(5)>=3",
+      "status.self:靈極冰 present",
+      "mp.pct>=100"
+     ],
+     "do": [
+      {
+       "actionId": 149,
+       "name": "星靈移位",
+       "en": "Transpose"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "THM.b6.aoe.4",
+     "when": "3+ enemies, MP not full",
+     "cond": [
+      "enemies.near.target(5)>=3",
+      "mp.pct<100"
+     ],
+     "do": [
+      {
+       "actionId": 25793,
+       "name": "中暴雪",
+       "en": "Blizzard II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    }
+   ],
+   "opener": [],
+   "burst": [],
+   "resource": [],
+   "upkeep": [
+    {
+     "id": "THM.b6.up.1",
+     "when": "own thunder DoT absent or <=3s left, Thunderhead up",
+     "cond": [
+      "status.self:雲砧 present",
+      "status.target:雷電 remaining<=3s",
+      "target.ttk>=15s"
+     ],
+     "do": [
+      {
+       "actionId": 144,
+       "name": "雷電",
+       "en": "Thunder"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3",
+      "S4"
+     ],
+     "arithmetic": "Thunder 100 + 8 x 45 = 460 (24s). Against AF2/AF3 Fire 288/324: 100 + 45k >= 324 -> k >= 5 -> 15s of target life; against a UI-phase filler Blizzard 180 only 2 ticks (6s)",
+     "note": "S3 (35-59, 60+): refresh when <3s remains unless the target dies soon; S4 (Lv100): refresh at <3s, do not refresh early. The ttk gate is derived from sheet potencies. One thunder DoT per caster per target, so all tiers share the slot."
+    },
+    {
+     "id": "THM.b6.up.2",
+     "when": "own thunder DoT missing entirely (fresh target), Thunderhead up",
+     "cond": [
+      "status.self:雲砧 present",
+      "status.target:雷電 absent",
+      "target.ttk>=15s"
+     ],
+     "do": [
+      {
+       "actionId": 144,
+       "name": "雷電",
+       "en": "Thunder"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Thunder 100 + 8 x 45 = 460 (24s). Against AF2/AF3 Fire 288/324: 100 + 45k >= 324 -> k >= 5 -> 15s of target life; against a UI-phase filler Blizzard 180 only 2 ticks (6s)",
+     "note": "First application on a new target."
+    }
+   ],
+   "movement": [
+    {
+     "id": "THM.b6.mv.1",
+     "when": "moving",
+     "cond": [
+      "moving",
+      "status.self:雲砧 present"
+     ],
+     "do": [
+      {
+       "actionId": 144,
+       "name": "雷電",
+       "en": "Thunder"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1",
+      "S5"
+     ],
+     "note": "Thunder: instant, 0 MP, needs 雲砧 (renewed by every AF/UI swap): free movement GCD, no ttk gate (an otherwise idle GCD)"
+    },
+    {
+     "id": "THM.b6.mv.2",
+     "when": "moving",
+     "cond": [
+      "moving",
+      "cooldown.ready:7561",
+      "status.self:即刻詠唱 absent",
+      "status.self:三連詠唱 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7561,
+       "name": "即刻詠唱",
+       "en": "Swiftcast"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S5",
+      "S4"
+     ],
+     "note": "Swiftcast (60s): one instant cast, then cast the loop spell; S5 (THM) names it as the free instant cast while moving"
+    },
+    {
+     "id": "THM.b6.mv.3",
+     "when": "moving",
+     "cond": [
+      "moving",
+      "status.self:即刻詠唱 absent",
+      "status.self:三連詠唱 absent"
+     ],
+     "do": [
+      {
+       "actionId": 156,
+       "name": "崩潰",
+       "en": "Scathe"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1",
+      "S5",
+      "S6"
+     ],
+     "note": "Scathe (instant, 100 unaspected, 800 MP, 20% double): last-resort filler; S5 and S6 name it as the moving filler (S5 calls it weak)"
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "THM.b6.def.1",
+     "when": "target uses a heavy magic attack or raidwide",
+     "cond": [
+      "incoming.raidwide",
+      "cooldown.ready:7560"
+     ],
+     "do": [
+      {
+       "actionId": 7560,
+       "name": "昏亂",
+       "en": "Addle"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "昏亂 Addle: -10% magic damage dealt by the target (sheet row 7560). Trigger is a design choice; S4 only lists Addle as a BLM utility."
+    },
+    {
+     "id": "THM.b6.def.2",
+     "when": "dungeon pack must be disabled to flee or reset",
+     "cond": [
+      "enemies.near.target(5)>=2",
+      "incoming.raidwide",
+      "party.lowest.hp.pct<=30"
+     ],
+     "do": [
+      {
+       "actionId": 25880,
+       "name": "催眠",
+       "en": "Sleep"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1",
+      "S5"
+     ],
+     "note": "催眠 Sleep (cast 2.5, 30s). S5 calls it useful for dungeon escapes; the trigger here is an emergency design choice."
+    }
+   ],
+   "aoeMeta": {
+    "threshold": 3,
+    "thresholdNote": "3+ (S3)",
+    "thresholdArithmetic": "Fire II 128 per target / 3.0s (42.7 x n per s) vs Fire 288 / 2.5s = 115/s: n=2 85/s, n=3 128/s."
+   },
+   "bracketNote": "cond is AND-only, so ORs are separate rules. Dry-run evidence (scratch simulator, not shipped): BLM brackets b2-b11 single-target lists reproduce S3's sequences when started from UI3 with full MP; starting from no aspect costs 2000 MP for Fire III and loses one Fire IV. AoE and THM lists were checked by reasoning only."
+  },
+  {
+   "id": "THM.b7",
+   "levelMin": 26,
+   "levelMax": 30,
+   "kitChange": "中雷電 (7447, Lv26): AoE thunder 60 + DoT 30 per tick for 18s (shares the one-thunder-DoT limit). Lv30 (class cap): 魔法護盾 (157, quest-gated). The BLM job-change quest at Lv30 opens BLM.b1.",
+   "newActions": [
+    {
+     "id": 7447,
+     "name": "中雷電",
+     "lv": 26
+    },
+    {
+     "id": 157,
+     "name": "魔法護盾",
+     "lv": 30
+    }
+   ],
+   "startable": true,
+   "singleTarget": [
+    {
+     "id": "THM.b7.st.1",
+     "when": "in AF and MP for another Fire",
+     "cond": [
+      "status.self:星極火 present",
+      "mp>=1600"
+     ],
+     "do": [
+      {
+       "actionId": 141,
+       "name": "火焰",
+       "en": "Fire"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3",
+      "S5"
+     ],
+     "arithmetic": "Fire costs 800 x 2 = 1600 in AF; AF1 x1.4 (252), AF2 x1.6 (288, Lv20+).",
+     "note": "S3 'Sub 35': Fire spam until low MP; S5: Fire until MP runs out."
+    },
+    {
+     "id": "THM.b7.st.2",
+     "when": "in AF and MP spent",
+     "cond": [
+      "status.self:星極火 present"
+     ],
+     "do": [
+      {
+       "actionId": 149,
+       "name": "星靈移位",
+       "en": "Transpose"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3",
+      "S5"
+     ],
+     "note": "S3: Transpose then Blizzard until max MP."
+    },
+    {
+     "id": "THM.b7.st.3",
+     "when": "in UI and MP full",
+     "cond": [
+      "status.self:靈極冰 present",
+      "mp.pct>=100"
+     ],
+     "do": [
+      {
+       "actionId": 149,
+       "name": "星靈移位",
+       "en": "Transpose"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3",
+      "S5"
+     ],
+     "arithmetic": "Transpose is an oGCD (cast 0, recast 5s): AF at 1 stack.",
+     "note": "S3/S5: Transpose to Fire."
+    },
+    {
+     "id": "THM.b7.st.4",
+     "when": "no aspect and MP full (pull)",
+     "cond": [
+      "status.self:星極火 absent",
+      "status.self:靈極冰 absent",
+      "mp.pct>=100"
+     ],
+     "do": [
+      {
+       "actionId": 141,
+       "name": "火焰",
+       "en": "Fire"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": ""
+    },
+    {
+     "id": "THM.b7.st.5",
+     "when": "UI or none, MP not full",
+     "cond": [
+      "mp.pct<100"
+     ],
+     "do": [
+      {
+       "actionId": 142,
+       "name": "暴雪",
+       "en": "Blizzard"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3",
+      "S5"
+     ],
+     "arithmetic": "UI1 hit +2500 MP, UI2 (Lv20) +5000: two casts at UI2 refill (max MP 10000 [recall]).",
+     "note": "S5: Blizzard until MP is full."
+    },
+    {
+     "id": "THM.b7.st.6",
+     "when": "fallback",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 142,
+       "name": "暴雪",
+       "en": "Blizzard"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": [
+    {
+     "id": "THM.b7.aoe.1",
+     "when": "3+ enemies, in AF with MP for Fire II",
+     "cond": [
+      "enemies.near.target(5)>=3",
+      "status.self:星極火 present",
+      "mp>=3000"
+     ],
+     "do": [
+      {
+       "actionId": 147,
+       "name": "中火焰",
+       "en": "Fire II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": "S3 loop."
+    },
+    {
+     "id": "THM.b7.aoe.2",
+     "when": "3+ enemies, in AF MP < 3000",
+     "cond": [
+      "enemies.near.target(5)>=3",
+      "status.self:星極火 present"
+     ],
+     "do": [
+      {
+       "actionId": 149,
+       "name": "星靈移位",
+       "en": "Transpose"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "THM.b7.aoe.3",
+     "when": "3+ enemies, UI MP full",
+     "cond": [
+      "enemies.near.target(5)>=3",
+      "status.self:靈極冰 present",
+      "mp.pct>=100"
+     ],
+     "do": [
+      {
+       "actionId": 149,
+       "name": "星靈移位",
+       "en": "Transpose"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    },
+    {
+     "id": "THM.b7.aoe.4",
+     "when": "3+ enemies, MP not full",
+     "cond": [
+      "enemies.near.target(5)>=3",
+      "mp.pct<100"
+     ],
+     "do": [
+      {
+       "actionId": 25793,
+       "name": "中暴雪",
+       "en": "Blizzard II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "note": ""
+    }
+   ],
+   "opener": [],
+   "burst": [],
+   "resource": [],
+   "upkeep": [
+    {
+     "id": "THM.b7.up.1",
+     "when": "own thunder DoT absent or <=3s left, Thunderhead up",
+     "cond": [
+      "status.self:雲砧 present",
+      "status.target:雷電 remaining<=3s",
+      "target.ttk>=15s"
+     ],
+     "do": [
+      {
+       "actionId": 144,
+       "name": "雷電",
+       "en": "Thunder"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3",
+      "S4"
+     ],
+     "arithmetic": "Thunder 100 + 8 x 45 = 460 (24s). Against AF2/AF3 Fire 288/324: 100 + 45k >= 324 -> k >= 5 -> 15s of target life; against a UI-phase filler Blizzard 180 only 2 ticks (6s)",
+     "note": "S3 (35-59, 60+): refresh when <3s remains unless the target dies soon; S4 (Lv100): refresh at <3s, do not refresh early. The ttk gate is derived from sheet potencies. One thunder DoT per caster per target, so all tiers share the slot."
+    },
+    {
+     "id": "THM.b7.up.2",
+     "when": "own thunder DoT missing entirely (fresh target), Thunderhead up",
+     "cond": [
+      "status.self:雲砧 present",
+      "status.target:雷電 absent",
+      "target.ttk>=15s"
+     ],
+     "do": [
+      {
+       "actionId": 144,
+       "name": "雷電",
+       "en": "Thunder"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Thunder 100 + 8 x 45 = 460 (24s). Against AF2/AF3 Fire 288/324: 100 + 45k >= 324 -> k >= 5 -> 15s of target life; against a UI-phase filler Blizzard 180 only 2 ticks (6s)",
+     "note": "First application on a new target."
+    },
+    {
+     "id": "THM.b7.up.3",
+     "when": "3+ enemies near target and AoE DoT missing, Thunderhead up",
+     "cond": [
+      "enemies.near.target(5)>=3",
+      "status.self:雲砧 present",
+      "status.target:中雷電 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7447,
+       "name": "中雷電",
+       "en": "Thunder II"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Thunder II 60 + 6 x 30 = 240 per target (18s); 3 targets = 720",
+     "note": "First application."
+    },
+    {
+     "id": "THM.b7.up.4",
+     "when": "3+ enemies near target and AoE DoT absent or <=3s, Thunderhead up",
+     "cond": [
+      "enemies.near.target(5)>=3",
+      "status.self:雲砧 present",
+      "status.target:中雷電 remaining<=3s"
+     ],
+     "do": [
+      {
+       "actionId": 7447,
+       "name": "中雷電",
+       "en": "Thunder II"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S3"
+     ],
+     "arithmetic": "Thunder II 60 + 6 x 30 = 240 per target (18s); 3 targets = 720",
+     "note": "S3 AoE uses Thunder II tiers as the filler while Transpose recharges; the <3s refresh follows S3/S4 single-target wording."
+    }
+   ],
+   "movement": [
+    {
+     "id": "THM.b7.mv.1",
+     "when": "moving",
+     "cond": [
+      "moving",
+      "status.self:雲砧 present"
+     ],
+     "do": [
+      {
+       "actionId": 144,
+       "name": "雷電",
+       "en": "Thunder"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1",
+      "S5"
+     ],
+     "note": "Thunder: instant, 0 MP, needs 雲砧 (renewed by every AF/UI swap): free movement GCD, no ttk gate (an otherwise idle GCD)"
+    },
+    {
+     "id": "THM.b7.mv.2",
+     "when": "moving",
+     "cond": [
+      "moving",
+      "cooldown.ready:7561",
+      "status.self:即刻詠唱 absent",
+      "status.self:三連詠唱 absent"
+     ],
+     "do": [
+      {
+       "actionId": 7561,
+       "name": "即刻詠唱",
+       "en": "Swiftcast"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S5",
+      "S4"
+     ],
+     "note": "Swiftcast (60s): one instant cast, then cast the loop spell; S5 (THM) names it as the free instant cast while moving"
+    },
+    {
+     "id": "THM.b7.mv.3",
+     "when": "moving",
+     "cond": [
+      "moving",
+      "status.self:即刻詠唱 absent",
+      "status.self:三連詠唱 absent"
+     ],
+     "do": [
+      {
+       "actionId": 156,
+       "name": "崩潰",
+       "en": "Scathe"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1",
+      "S5",
+      "S6"
+     ],
+     "note": "Scathe (instant, 100 unaspected, 800 MP, 20% double): last-resort filler; S5 and S6 name it as the moving filler (S5 calls it weak)"
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "THM.b7.def.1",
+     "when": "target uses a heavy magic attack or raidwide",
+     "cond": [
+      "incoming.raidwide",
+      "cooldown.ready:7560"
+     ],
+     "do": [
+      {
+       "actionId": 7560,
+       "name": "昏亂",
+       "en": "Addle"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "昏亂 Addle: -10% magic damage dealt by the target (sheet row 7560). Trigger is a design choice; S4 only lists Addle as a BLM utility."
+    },
+    {
+     "id": "THM.b7.def.2",
+     "when": "dungeon pack must be disabled to flee or reset",
+     "cond": [
+      "enemies.near.target(5)>=2",
+      "incoming.raidwide",
+      "party.lowest.hp.pct<=30"
+     ],
+     "do": [
+      {
+       "actionId": 25880,
+       "name": "催眠",
+       "en": "Sleep"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1",
+      "S5"
+     ],
+     "note": "催眠 Sleep (cast 2.5, 30s). S5 calls it useful for dungeon escapes; the trigger here is an emergency design choice."
+    },
+    {
+     "id": "THM.b7.def.3",
+     "when": "incoming tank-buster style hit on the caster",
+     "cond": [
+      "incoming.tankbuster",
+      "cooldown.ready:157",
+      "level>=30"
+     ],
+     "do": [
+      {
+       "actionId": 157,
+       "name": "魔法護盾",
+       "en": "Manaward"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "魔法護盾 Manaward: absorbs 30% max HP, 20s, 120s recast (sheet row 157). S4 only says 'personal shield for mitigation or emergencies'."
+    }
+   ],
+   "aoeMeta": {
+    "threshold": 3,
+    "thresholdNote": "3+ (S3); Thunder II DoT: 2 targets 480 vs 460 single (tie), 3 targets 720",
+    "thresholdArithmetic": "Fire II as b6; Thunder II 60 + 6 x 30 = 240 per target (18s) vs Thunder 460: n=2 480, n=3 720."
+   },
+   "bracketNote": "cond is AND-only, so ORs are separate rules. Dry-run evidence (scratch simulator, not shipped): BLM brackets b2-b11 single-target lists reproduce S3's sequences when started from UI3 with full MP; starting from no aspect costs 2000 MP for Fire III and loses one Fire IV. AoE and THM lists were checked by reasoning only."
+  }
+ ],
+ "idAllowlist": {},
+ "openQuestions": [
+  "Max MP is recalled as 10000 at all levels (sheet-consistent: UI restore 2500/5000/10000), not read from a fetched page. For Lv1-30 it may be lower; decisions use mp thresholds (1600 per AF Fire, 3000 per AF Fire II) and mp.pct, so only cast counts per phase would change.",
+  "Lv1-3 (b1) is inferred (no source below Transpose); Lv4-30 cycle is sourced from S5 (Shadowbringers era) and S3 (current Sub-35 line), with the 7.2 permanent-gauge caveat.",
+  "S5 is Shadowbringers-era (pre-7.2 timers). Confirm in the client that Thunder does not alter AF/UI and that the Thunderhead lasts as the TC text says (permanent) vs S4 (30s).",
+  "Scathe's 20% double-damage proc, and whether Lucid Dreaming's MP tick works under AF (S4/S5 say it is not worth using), are not verified. No rule casts Lucid in the loop.",
+  "Sleep/Addle/Manaward triggers are design choices (inferred); no source gives automation triggers."
+ ]
+}

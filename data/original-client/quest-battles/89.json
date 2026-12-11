@@ -1,0 +1,334 @@
+{
+ "schema": "original-client-quest-battle/1",
+ "questBattleId": 89,
+ "quest": {
+  "id": 66992,
+  "name": "絕不倒下",
+  "level": 50,
+  "nativeId": "GaiUse315_01456",
+  "groups": [
+   "msq:uldah",
+   "msq:gridania",
+   "msq:limsa"
+  ]
+ },
+ "sheet": {
+  "timeLimit": 30,
+  "timeLimitUnit": "minutes (INFERRED; the sheet gives a bare number, 30 on most rows)",
+  "levelSync": 50,
+  "questBattleScene": 1,
+  "label": "client-sheet"
+ },
+ "territory": {
+  "territoryTypeIds": [
+   379
+  ],
+  "sheetName": "e0090",
+  "survey": {
+   "bg": "ffxiv/lak_l1/fld/l1f1/level/l1f1",
+   "served": "field",
+   "servedTerritoryId": 156
+  },
+  "label": "client-sheet (QUEST BATTLE TERRITORYTYPE param) ; survey = data/story/msq/quest-battle-survey.json (earlier build)"
+ },
+ "entry": {
+  "questSequence": 1,
+  "actor": {
+   "id": 1008969,
+   "define": "ACTOR9",
+   "name": "敏菲利亞",
+   "listenerKind": "npc",
+   "listenerRow": 1,
+   "condition": [
+    0,
+    0
+   ]
+  },
+  "headScene": 3,
+  "promptScene": 4,
+  "scenes": [
+   3,
+   4
+  ],
+  "confidence": "join",
+  "basis": [
+   "weak:battle-prompt-by-proximity",
+   "join:speaker-name"
+  ],
+  "label": "client-sheet (listener row) + client-lua-static (YesNoQuestBattle define) + INFERRED (alignment; the prompt follows the briefing scene of the NPC one sequence before the duty row)"
+ },
+ "dutyListenerRows": [],
+ "resultSequence": null,
+ "objective": null,
+ "allies": {
+  "named": [],
+  "layout": [
+   {
+    "param": "INIT_ENPC_01",
+    "levelRow": 4759673,
+    "levelType": 8,
+    "position": [
+     133.593,
+     -1.062,
+     -559.357
+    ],
+    "yaw": -0.1444,
+    "radius": 1.0,
+    "territoryTypeId": 379,
+    "label": "pack-reference",
+    "enpcBaseId": 1009062,
+    "enpcName": "陽山"
+   },
+   {
+    "param": "INIT_ENPC_02",
+    "levelRow": 4759674,
+    "levelType": 8,
+    "position": [
+     134.629,
+     -0.943,
+     -559.579
+    ],
+    "yaw": -0.2858,
+    "radius": 1.0,
+    "territoryTypeId": 379,
+    "label": "pack-reference",
+    "enpcBaseId": 1009063,
+    "enpcName": "小春"
+   },
+   {
+    "param": "INIT_ENPC_03",
+    "levelRow": 4759676,
+    "levelType": 8,
+    "position": [
+     137.205,
+     2.271,
+     -562.179
+    ],
+    "yaw": -0.3498,
+    "radius": 1.0,
+    "territoryTypeId": 379,
+    "label": "pack-reference",
+    "enpcBaseId": 1009064,
+    "enpcName": "紫雲"
+   },
+   {
+    "param": "INIT_ENPC_04",
+    "levelRow": 4759677,
+    "levelType": 8,
+    "position": [
+     136.4,
+     2.299,
+     -562.554
+    ],
+    "yaw": -0.3548,
+    "radius": 1.0,
+    "territoryTypeId": 379,
+    "label": "pack-reference",
+    "enpcBaseId": 1009065,
+    "enpcName": "六花"
+   },
+   {
+    "param": "INIT_ENPC_05",
+    "levelRow": 4759678,
+    "levelType": 8,
+    "position": [
+     126.902,
+     -0.186,
+     -562.116
+    ],
+    "yaw": -0.2204,
+    "radius": 1.0,
+    "territoryTypeId": 379,
+    "label": "pack-reference",
+    "enpcBaseId": 1009066,
+    "enpcName": "桑克瑞德"
+   },
+   {
+    "param": "INIT_ENPC_06",
+    "levelRow": 4759679,
+    "levelType": 8,
+    "position": [
+     129.65,
+     -0.724,
+     -560.538
+    ],
+    "yaw": -0.17,
+    "radius": 1.0,
+    "territoryTypeId": 379,
+    "label": "pack-reference",
+    "enpcBaseId": 1009067,
+    "enpcName": "伊達"
+   },
+   {
+    "param": "INIT_ENPC_07",
+    "levelRow": 4868546,
+    "levelType": 8,
+    "position": [
+     130.441,
+     -2.892,
+     -554.631
+    ],
+    "yaw": -0.3491,
+    "radius": 1.0,
+    "territoryTypeId": 379,
+    "label": "pack-reference",
+    "enpcBaseId": 1009436,
+    "enpcName": "博學的庫爾特內"
+   }
+  ],
+  "label": "client-sheet params (ids) + pack-reference (Level row cross-check)"
+ },
+ "enemies": {
+  "layout": [
+   {
+    "param": "INIT_POP_1ST_01",
+    "levelRow": 4755440,
+    "levelType": 9,
+    "position": [
+     131.734,
+     -4.094,
+     -550.341
+    ],
+    "yaw": -0.3491,
+    "radius": 6.0,
+    "territoryTypeId": 379,
+    "label": "pack-reference",
+    "bnpcBaseId": 3101,
+    "nameCandidate": {
+     "bnpcNameId": 2872,
+     "displayNameTC": "白光刃 赫利・博爾達",
+     "level": 50,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 1
+   },
+   {
+    "param": "INIT_POP_2ST_01",
+    "levelRow": 4755441,
+    "levelType": 9,
+    "position": [
+     130.441,
+     -2.892,
+     -554.631
+    ],
+    "yaw": -0.3491,
+    "radius": 6.0,
+    "territoryTypeId": 379,
+    "label": "pack-reference",
+    "bnpcBaseId": 3102,
+    "nameCandidate": {
+     "bnpcNameId": 2873,
+     "displayNameTC": "博學的庫爾特內",
+     "level": 50,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 2
+   }
+  ],
+  "waveGroups": {
+   "1": [
+    "INIT_POP_1ST_01"
+   ],
+   "2": [
+    "INIT_POP_2ST_01"
+   ]
+  },
+  "count": 2,
+  "nameNote": "BNpcName is NOT bound by any local source for these placements; nameCandidate is reference tier only (AGENTS.md: placement evidence is separate from BNpcBase/ModelChara)"
+ },
+ "otherLayout": [
+  {
+   "param": "LOC_POS_ACTOR0",
+   "levelRow": 4887579,
+   "levelType": 5,
+   "position": [
+    132.568,
+    -3.415,
+    -552.567
+   ],
+   "yaw": -0.02,
+   "radius": 0.5,
+   "territoryTypeId": 379,
+   "label": "pack-reference"
+  },
+  {
+   "param": "LOC_POS_ACTOR1",
+   "levelRow": 4887580,
+   "levelType": 5,
+   "position": [
+    148.858,
+    -3.245,
+    -550.468
+   ],
+   "yaw": -1.7335,
+   "radius": 0.5,
+   "territoryTypeId": 379,
+   "label": "pack-reference"
+  }
+ ],
+ "cutscenes": [
+  {
+   "param": "CUT_SCENE_01",
+   "cutsceneId": 580
+  }
+ ],
+ "yellKeys": [
+  "QIB_YELL_01",
+  "QIB_YELL_02",
+  "QIB_YELL_03"
+ ],
+ "winLose": {
+  "win": {
+   "source": "none",
+   "adapted": "all enemies of every listed wave defeated (boss wave last)",
+   "label": "改編"
+  },
+  "lose": {
+   "source": "none",
+   "adapted": "player KO (allies do not count) -> duty fails, return to the entry point, quest stays at the same sequence",
+   "label": "改編"
+  },
+  "timeLimit": {
+   "source": "client-sheet",
+   "value": 30,
+   "failureRule": "改編: timeout counts as lose"
+  }
+ },
+ "enemyActions": {
+  "candidates": [],
+  "note": "owner, schedule and probability are UNKNOWN in every local source; candidates are DEF_ACTION_* params joined to Action rows only",
+  "videoObservedCasts": null
+ },
+ "adaptedProposal": {
+  "label": "改編 (adapted; not original behaviour)",
+  "start": null,
+  "waves": [
+   {
+    "wave": 1,
+    "members": [
+     "INIT_POP_1ST_01"
+    ],
+    "trigger": "battle-start"
+   },
+   {
+    "wave": 2,
+    "members": [
+     "INIT_POP_2ST_01"
+    ],
+    "trigger": "previous-wave-defeated"
+   }
+  ],
+  "enemyActionRule": "use the DEF_ACTION candidates at the generic enemy cadence of the project's field rule; none of the timings is from source",
+  "sourceAdaptation": null
+ },
+ "layoutIdentityCandidates": null,
+ "tiers": {
+  "sheet": "client-sheet",
+  "layout": "pack-reference",
+  "names": "reference candidate only",
+  "script": "client-lua-static",
+  "proposal": "改編"
+ }
+}

@@ -1,0 +1,1654 @@
+{
+ "schemaVersion": 1,
+ "sourceClientVersion": "2026.11.05.0000.0000",
+ "job": {
+  "id": 19,
+  "abbr": "PLD",
+  "name": "騎士",
+  "nameEnglish": "Paladin",
+  "role": "tank",
+  "parentId": 1,
+  "parentAbbr": "GLA",
+  "isBaseClass": false,
+  "startingLevel": 1,
+  "unlockQuestId": 66591,
+  "soulCrystalItemId": 4542,
+  "limitBreakActionIds": [
+   197,
+   198,
+   199
+  ],
+  "replaceActionRow": 1,
+  "isLimitedJob": false
+ },
+ "provenanceLegend": {
+  "sheet": "read from a local TC sheet column (see evidence columnChecks)",
+  "parsed": "parsed from SeString-evaluated description text at the bracket's job/level",
+  "inferred": "derived by a documented rule; check rule/confidence",
+  "not-derivable-from-local-sheets": "local data does not carry this value; take it from the official guide"
+ },
+ "generatedBy": "tools/job_audit/build_skill_defs.py",
+ "draftPoolWarning": "Complete source inventory. Never use this list directly as a draft pool.",
+ "traits": [
+  {
+   "id": 207,
+   "name": "神聖魔法精通",
+   "sheet": {
+    "level": 64,
+    "classJobId": 19,
+    "classJobCategory": 20,
+    "quest": null,
+    "icon": {
+     "id": 5210,
+     "path": "ui/icon/005000/005210.tex"
+    },
+    "value": -50
+   },
+   "description": "自身發動的全部魔法的MP消耗減少50%，且詠唱不會被敵人的攻擊打斷\n同時，王權劍追加以下效果\n\n連擊成功：神聖魔法效果提高\n持續時間：30秒\n神聖魔法效果提高效果：下次發動聖靈或聖環不需要詠唱時間，同時威力提高\n發動條件：王權劍連擊成功時",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "王權劍",
+      "actionIds": [
+       3539
+      ]
+     },
+     {
+      "name": "聖靈",
+      "actionIds": [
+       7384
+      ]
+     },
+     {
+      "name": "聖環",
+      "actionIds": [
+       16458
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "grantsEffect",
+      "confidence": "high",
+      "sourceSpan": "連擊成功：神聖魔法效果提高",
+      "name": "神聖魔法效果提高",
+      "knownStatusName": true,
+      "trigger": "連擊成功"
+     },
+     {
+      "kind": "duration",
+      "confidence": "high",
+      "sourceSpan": "持續時間：30秒",
+      "seconds": 30,
+      "subject": "神聖魔法效果提高",
+      "label": "持續時間"
+     },
+     {
+      "kind": "effectText",
+      "confidence": "low",
+      "sourceSpan": "神聖魔法效果提高效果：下次發動聖靈或聖環不需要詠唱時間，同時威力提高",
+      "subject": "神聖魔法效果提高",
+      "text": "下次發動聖靈或聖環不需要詠唱時間，同時威力提高",
+      "knownStatusName": true
+     },
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：王權劍連擊成功時",
+      "text": "王權劍連擊成功時",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "王權劍連擊成功時"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "自身發動的全部魔法的MP消耗減少50%，且詠唱不會被敵人的攻擊打斷",
+      "residue": "自身發動的全部魔法的MP消耗減少50%，且詠唱不會被敵人的攻擊打斷",
+      "state": "none"
+     },
+     {
+      "line": "同時，王權劍追加以下效果",
+      "residue": "王權劍追加以下效果",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 209,
+   "name": "忠義精通",
+   "sheet": {
+    "level": 35,
+    "classJobId": 19,
+    "classJobCategory": 20,
+    "quest": {
+     "id": 66592,
+     "name": "敬仰的背影",
+     "status": "ok"
+    },
+    "icon": {
+     "id": 5211,
+     "path": "ui/icon/005000/005211.tex"
+    },
+    "value": 0
+   },
+   "description": "發動時獲得5點忠義量值\n發動條件：自動攻擊命中時",
+   "parsed": {
+    "mentionsActions": [],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "gaugeGain",
+      "confidence": "high",
+      "sourceSpan": "獲得5點忠義量值",
+      "amount": 5,
+      "resource": "忠義量值"
+     },
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：自動攻擊命中時",
+      "text": "自動攻擊命中時",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "自動攻擊命中時"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "發動時獲得5點忠義量值",
+      "residue": "發動時",
+      "state": "partial"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 246,
+   "name": "騎士精神",
+   "sheet": {
+    "level": 58,
+    "classJobId": 19,
+    "classJobCategory": 20,
+    "quest": null,
+    "icon": {
+     "id": 5212,
+     "path": "ui/icon/005000/005212.tex"
+    },
+    "value": 0
+   },
+   "description": "暴亂劍與深奧之靈可恢復MP",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "深奧之靈",
+      "actionIds": [
+       29
+      ]
+     },
+     {
+      "name": "暴亂劍",
+      "actionIds": [
+       15
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [],
+    "unparsedFragments": [
+     {
+      "line": "暴亂劍與深奧之靈可恢復MP",
+      "residue": "暴亂劍與深奧之靈可恢復MP",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 260,
+   "name": "戰女神之怒精通",
+   "sheet": {
+    "level": 60,
+    "classJobId": 19,
+    "classJobCategory": 20,
+    "quest": {
+     "id": 67573,
+     "name": "真正的騎士",
+     "status": "ok"
+    },
+    "icon": {
+     "id": 5213,
+     "path": "ui/icon/005000/005213.tex"
+    },
+    "value": 0
+   },
+   "description": "戰女神之怒變為王權劍",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "戰女神之怒",
+      "actionIds": [
+       21
+      ]
+     },
+     {
+      "name": "王權劍",
+      "actionIds": [
+       3539
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "戰女神之怒",
+      "toName": "王權劍",
+      "fromIds": [
+       21
+      ],
+      "toIds": [
+       3539
+      ],
+      "sourceSpan": "戰女神之怒變為王權劍",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "戰女神之怒變為王權劍",
+      "fromName": "戰女神之怒",
+      "toName": "王權劍"
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": [
+    {
+     "base": {
+      "id": 21,
+      "name": "戰女神之怒"
+     },
+     "replacement": {
+      "id": 3539,
+      "name": "王權劍"
+     },
+     "source": "ReplaceAction[1].1",
+     "provenance": "sheet"
+    }
+   ]
+  },
+  {
+   "id": 261,
+   "name": "日珥斬效果提高",
+   "sheet": {
+    "level": 72,
+    "classJobId": 19,
+    "classJobCategory": 20,
+    "quest": null,
+    "icon": {
+     "id": 5214,
+     "path": "ui/icon/005000/005214.tex"
+    },
+    "value": 0
+   },
+   "description": "日珥斬追加以下效果\n\n連擊成功：恢復自身MP\n連擊成功：神聖魔法效果提高\n持續時間：30秒\n神聖魔法效果提高效果：下次發動聖靈或聖環不需要詠唱時間，同時威力提高\n發動條件：日珥斬連擊成功時",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "日珥斬",
+      "actionIds": [
+       16457
+      ]
+     },
+     {
+      "name": "聖靈",
+      "actionIds": [
+       7384
+      ]
+     },
+     {
+      "name": "聖環",
+      "actionIds": [
+       16458
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "restoresMp",
+      "confidence": "high",
+      "sourceSpan": "恢復自身MP"
+     },
+     {
+      "kind": "grantsEffect",
+      "confidence": "high",
+      "sourceSpan": "連擊成功：神聖魔法效果提高",
+      "name": "神聖魔法效果提高",
+      "knownStatusName": true,
+      "trigger": "連擊成功"
+     },
+     {
+      "kind": "duration",
+      "confidence": "high",
+      "sourceSpan": "持續時間：30秒",
+      "seconds": 30,
+      "subject": "神聖魔法效果提高",
+      "label": "持續時間"
+     },
+     {
+      "kind": "effectText",
+      "confidence": "low",
+      "sourceSpan": "神聖魔法效果提高效果：下次發動聖靈或聖環不需要詠唱時間，同時威力提高",
+      "subject": "神聖魔法效果提高",
+      "text": "下次發動聖靈或聖環不需要詠唱時間，同時威力提高",
+      "knownStatusName": true
+     },
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：日珥斬連擊成功時",
+      "text": "日珥斬連擊成功時",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "日珥斬連擊成功時"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "日珥斬追加以下效果",
+      "residue": "日珥斬追加以下效果",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 262,
+   "name": "盾陣效果提高",
+   "sheet": {
+    "level": 74,
+    "classJobId": 19,
+    "classJobCategory": 20,
+    "quest": null,
+    "icon": {
+     "id": 5215,
+     "path": "ui/icon/005000/005215.tex"
+    },
+    "value": 0
+   },
+   "description": "盾陣的持續時間延長到6秒",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "盾陣",
+      "actionIds": [
+       3542
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [],
+    "unparsedFragments": [
+     {
+      "line": "盾陣的持續時間延長到6秒",
+      "residue": "盾陣的持續時間延長到6秒",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 263,
+   "name": "安魂祈禱效果提高",
+   "sheet": {
+    "level": 80,
+    "classJobId": 19,
+    "classJobCategory": 20,
+    "quest": null,
+    "icon": {
+     "id": 5216,
+     "path": "ui/icon/005000/005216.tex"
+    },
+    "value": 0
+   },
+   "description": "對自身附加悔罪預備狀態\n持續時間：30秒\n發動條件：安魂祈禱發動時",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "安魂祈禱",
+      "actionIds": [
+       7383
+      ]
+     },
+     {
+      "name": "悔罪",
+      "actionIds": [
+       16459
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "grantsEffect",
+      "confidence": "high",
+      "sourceSpan": "對自身附加悔罪預備狀態",
+      "name": "悔罪預備",
+      "target": "自身",
+      "knownStatusName": true
+     },
+     {
+      "kind": "duration",
+      "confidence": "high",
+      "sourceSpan": "持續時間：30秒",
+      "seconds": 30,
+      "subject": "悔罪預備",
+      "label": "持續時間"
+     },
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：安魂祈禱發動時",
+      "text": "安魂祈禱發動時",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "安魂祈禱發動時"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 264,
+   "name": "忠義之劍",
+   "sheet": {
+    "level": 76,
+    "classJobId": 19,
+    "classJobCategory": 20,
+    "quest": null,
+    "icon": {
+     "id": 5217,
+     "path": "ui/icon/005000/005217.tex"
+    },
+    "value": 0
+   },
+   "description": "對自身附加贖罪劍預備狀態\n持續時間：30秒\n發動條件：王權劍連擊成功時",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "王權劍",
+      "actionIds": [
+       3539
+      ]
+     },
+     {
+      "name": "贖罪劍",
+      "actionIds": [
+       16460
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "grantsEffect",
+      "confidence": "high",
+      "sourceSpan": "對自身附加贖罪劍預備狀態",
+      "name": "贖罪劍預備",
+      "target": "自身",
+      "knownStatusName": true
+     },
+     {
+      "kind": "duration",
+      "confidence": "high",
+      "sourceSpan": "持續時間：30秒",
+      "seconds": 30,
+      "subject": "贖罪劍預備",
+      "label": "持續時間"
+     },
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：王權劍連擊成功時",
+      "text": "王權劍連擊成功時",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "王權劍連擊成功時"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 317,
+   "name": "防護精通",
+   "sheet": {
+    "level": 1,
+    "classJobId": 1,
+    "classJobCategory": 38,
+    "quest": null,
+    "icon": {
+     "id": 5190,
+     "path": "ui/icon/005000/005190.tex"
+    },
+    "value": -20
+   },
+   "description": "將自身所受的傷害減輕20%\n另外，隨耐力提升的最大HP值和隨力量提升的傷害量將受到防護職業專屬修正的影響",
+   "parsed": {
+    "mentionsActions": [],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "percentEffect",
+      "confidence": "medium",
+      "sourceSpan": "將自身所受的傷害減輕20%",
+      "text": "將自身所受的傷害減輕",
+      "percent": 20
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "另外，隨耐力提升的最大HP值和隨力量提升的傷害量將受到防護職業專屬修正的影響",
+      "residue": "隨耐力提升的最大HP值和隨力量提升的傷害量將受到防護職業專屬修正的影響",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 412,
+   "name": "盾陣精通",
+   "sheet": {
+    "level": 82,
+    "classJobId": 19,
+    "classJobCategory": 20,
+    "quest": null,
+    "icon": {
+     "id": 5218,
+     "path": "ui/icon/005000/005218.tex"
+    },
+    "value": 0
+   },
+   "description": "盾陣變為聖盾陣",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "聖盾陣",
+      "actionIds": [
+       25746
+      ]
+     },
+     {
+      "name": "盾陣",
+      "actionIds": [
+       3542
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "盾陣",
+      "toName": "聖盾陣",
+      "fromIds": [
+       3542
+      ],
+      "toIds": [
+       25746
+      ],
+      "sourceSpan": "盾陣變為聖盾陣",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "盾陣變為聖盾陣",
+      "fromName": "盾陣",
+      "toName": "聖盾陣"
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": [
+    {
+     "base": {
+      "id": 3542,
+      "name": "盾陣"
+     },
+     "replacement": {
+      "id": 25746,
+      "name": "聖盾陣"
+     },
+     "source": "ReplaceAction[1].2",
+     "provenance": "sheet"
+    }
+   ]
+  },
+  {
+   "id": 413,
+   "name": "干預效果提高",
+   "sheet": {
+    "level": 82,
+    "classJobId": 19,
+    "classJobCategory": 20,
+    "quest": null,
+    "icon": {
+     "id": 5219,
+     "path": "ui/icon/005000/005219.tex"
+    },
+    "value": 0
+   },
+   "description": "干預的持續時間延長到8秒，並追加以下效果\n\n追加效果：為目標附加騎士的堅守狀態\n持續時間：4秒\n騎士的堅守效果：令目標受到的傷害減輕10%\n追加效果：為目標附加騎士的加護狀態\n持續時間：12秒\n騎士的加護效果：令目標HP持續恢復\n恢復力：250",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "干預",
+      "actionIds": [
+       7382
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "grantsEffect",
+      "confidence": "high",
+      "sourceSpan": "追加效果：為目標附加騎士的堅守狀態",
+      "name": "騎士的堅守",
+      "knownStatusName": true,
+      "trigger": "追加效果"
+     },
+     {
+      "kind": "grantsEffect",
+      "confidence": "high",
+      "sourceSpan": "為目標附加騎士的堅守狀態",
+      "name": "騎士的堅守",
+      "target": "目標",
+      "knownStatusName": true
+     },
+     {
+      "kind": "duration",
+      "confidence": "high",
+      "sourceSpan": "持續時間：4秒",
+      "seconds": 4,
+      "subject": "騎士的堅守",
+      "label": "持續時間"
+     },
+     {
+      "kind": "effectText",
+      "confidence": "low",
+      "sourceSpan": "騎士的堅守效果：令目標受到的傷害減輕10%",
+      "subject": "騎士的堅守",
+      "text": "令目標受到的傷害減輕10%",
+      "knownStatusName": true
+     },
+     {
+      "kind": "percentEffect",
+      "confidence": "medium",
+      "sourceSpan": "騎士的堅守效果：令目標受到的傷害減輕10%",
+      "text": "騎士的堅守效果：令目標受到的傷害減輕",
+      "percent": 10,
+      "subject": "騎士的堅守"
+     },
+     {
+      "kind": "grantsEffect",
+      "confidence": "high",
+      "sourceSpan": "追加效果：為目標附加騎士的加護狀態",
+      "name": "騎士的加護",
+      "knownStatusName": true,
+      "trigger": "追加效果"
+     },
+     {
+      "kind": "grantsEffect",
+      "confidence": "high",
+      "sourceSpan": "為目標附加騎士的加護狀態",
+      "name": "騎士的加護",
+      "target": "目標",
+      "knownStatusName": true
+     },
+     {
+      "kind": "duration",
+      "confidence": "high",
+      "sourceSpan": "持續時間：12秒",
+      "seconds": 12,
+      "subject": "騎士的加護",
+      "label": "持續時間"
+     },
+     {
+      "kind": "healDescriptor",
+      "confidence": "high",
+      "sourceSpan": "令目標HP持續恢復",
+      "who": "目標",
+      "overTime": true
+     },
+     {
+      "kind": "effectText",
+      "confidence": "low",
+      "sourceSpan": "騎士的加護效果：令目標HP持續恢復",
+      "subject": "騎士的加護",
+      "text": "令目標HP持續恢復",
+      "knownStatusName": true
+     },
+     {
+      "kind": "hotPotency",
+      "confidence": "high",
+      "sourceSpan": "恢復力：250",
+      "value": 250,
+      "label": "恢復力"
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "干預的持續時間延長到8秒，並追加以下效果",
+      "residue": "干預的持續時間延長到8秒，並追加以下效果",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 414,
+   "name": "神聖魔法精通II",
+   "sheet": {
+    "level": 84,
+    "classJobId": 19,
+    "classJobCategory": 20,
+    "quest": null,
+    "icon": {
+     "id": 5220,
+     "path": "ui/icon/005000/005220.tex"
+    },
+    "value": 0
+   },
+   "description": "聖靈、聖環和悔罪可恢復HP\n恢復力：400",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "聖靈",
+      "actionIds": [
+       7384
+      ]
+     },
+     {
+      "name": "聖環",
+      "actionIds": [
+       16458
+      ]
+     },
+     {
+      "name": "悔罪",
+      "actionIds": [
+       16459
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "healPotency",
+      "confidence": "high",
+      "sourceSpan": "恢復力：400",
+      "value": 400,
+      "label": "恢復力"
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "聖靈、聖環和悔罪可恢復HP",
+      "residue": "聖靈、聖環和悔罪可恢復HP",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 415,
+   "name": "深奧之靈精通",
+   "sheet": {
+    "level": 86,
+    "classJobId": 19,
+    "classJobCategory": 20,
+    "quest": null,
+    "icon": {
+     "id": 5221,
+     "path": "ui/icon/005000/005221.tex"
+    },
+    "value": 0
+   },
+   "description": "深奧之靈變為償贖劍",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "深奧之靈",
+      "actionIds": [
+       29
+      ]
+     },
+     {
+      "name": "償贖劍",
+      "actionIds": [
+       25747
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "深奧之靈",
+      "toName": "償贖劍",
+      "fromIds": [
+       29
+      ],
+      "toIds": [
+       25747
+      ],
+      "sourceSpan": "深奧之靈變為償贖劍",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "深奧之靈變為償贖劍",
+      "fromName": "深奧之靈",
+      "toName": "償贖劍"
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": [
+    {
+     "base": {
+      "id": 29,
+      "name": "深奧之靈"
+     },
+     "replacement": {
+      "id": 25747,
+      "name": "償贖劍"
+     },
+     "source": "ReplaceAction[1].3",
+     "provenance": "sheet"
+    }
+   ]
+  },
+  {
+   "id": 416,
+   "name": "聖光幕簾效果提高",
+   "sheet": {
+    "level": 88,
+    "classJobId": 19,
+    "classJobCategory": 20,
+    "quest": null,
+    "icon": {
+     "id": 5222,
+     "path": "ui/icon/005000/005222.tex"
+    },
+    "value": 0
+   },
+   "description": "聖光幕簾發動時為目標恢復HP\n恢復力：400",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "聖光幕簾",
+      "actionIds": [
+       3540
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "healPotency",
+      "confidence": "high",
+      "sourceSpan": "恢復力：400",
+      "value": 400,
+      "label": "恢復力"
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "聖光幕簾發動時為目標恢復HP",
+      "residue": "聖光幕簾發動時為目標恢復HP",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 504,
+   "name": "技能威力提高",
+   "sheet": {
+    "level": 84,
+    "classJobId": 19,
+    "classJobCategory": 20,
+    "quest": null,
+    "icon": {
+     "id": 6801,
+     "path": "ui/icon/006000/006801.tex"
+    },
+    "value": 0
+   },
+   "description": "部分技能的威力提高\n\n先鋒劍的威力：200\n暴亂劍的威力：140\n王權劍的威力：140\n聖靈的威力：350\n贖罪劍的威力：400\n祈告劍的威力：420\n葬送劍的威力：440",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "先鋒劍",
+      "actionIds": [
+       9
+      ]
+     },
+     {
+      "name": "暴亂劍",
+      "actionIds": [
+       15
+      ]
+     },
+     {
+      "name": "王權劍",
+      "actionIds": [
+       3539
+      ]
+     },
+     {
+      "name": "贖罪劍",
+      "actionIds": [
+       16460
+      ]
+     },
+     {
+      "name": "祈告劍",
+      "actionIds": [
+       36918
+      ]
+     },
+     {
+      "name": "葬送劍",
+      "actionIds": [
+       36919
+      ]
+     },
+     {
+      "name": "聖靈",
+      "actionIds": [
+       7384
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "先鋒劍的威力：200",
+      "value": 200,
+      "condition": "先鋒劍的",
+      "label": "先鋒劍的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "暴亂劍的威力：140",
+      "value": 140,
+      "condition": "暴亂劍的",
+      "label": "暴亂劍的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "王權劍的威力：140",
+      "value": 140,
+      "condition": "王權劍的",
+      "label": "王權劍的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "聖靈的威力：350",
+      "value": 350,
+      "condition": "聖靈的",
+      "label": "聖靈的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "贖罪劍的威力：400",
+      "value": 400,
+      "condition": "贖罪劍的",
+      "label": "贖罪劍的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "祈告劍的威力：420",
+      "value": 420,
+      "condition": "祈告劍的",
+      "label": "祈告劍的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "葬送劍的威力：440",
+      "value": 440,
+      "condition": "葬送劍的",
+      "label": "葬送劍的威力"
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "部分技能的威力提高",
+      "residue": "部分技能的威力提高",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 564,
+   "name": "預警精通",
+   "sheet": {
+    "level": 92,
+    "classJobId": 19,
+    "classJobCategory": 20,
+    "quest": null,
+    "icon": {
+     "id": 5202,
+     "path": "ui/icon/005000/005202.tex"
+    },
+    "value": 0
+   },
+   "description": "預警變為極致防禦",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "極致防禦",
+      "actionIds": [
+       36920
+      ]
+     },
+     {
+      "name": "預警",
+      "actionIds": [
+       17
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "預警",
+      "toName": "極致防禦",
+      "fromIds": [
+       17
+      ],
+      "toIds": [
+       36920
+      ],
+      "sourceSpan": "預警變為極致防禦",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "預警變為極致防禦",
+      "fromName": "預警",
+      "toName": "極致防禦"
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": [
+    {
+     "base": {
+      "id": 17,
+      "name": "預警"
+     },
+     "replacement": {
+      "id": 36920,
+      "name": "極致防禦"
+     },
+     "source": "ReplaceAction[1].6",
+     "provenance": "sheet"
+    }
+   ]
+  },
+  {
+   "id": 565,
+   "name": "安魂祈禱精通",
+   "sheet": {
+    "level": 96,
+    "classJobId": 19,
+    "classJobCategory": 20,
+    "quest": null,
+    "icon": {
+     "id": 5223,
+     "path": "ui/icon/005000/005223.tex"
+    },
+    "value": 0
+   },
+   "description": "安魂祈禱變為絕對統治",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "安魂祈禱",
+      "actionIds": [
+       7383
+      ]
+     },
+     {
+      "name": "絕對統治",
+      "actionIds": [
+       36921
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "安魂祈禱",
+      "toName": "絕對統治",
+      "fromIds": [
+       7383
+      ],
+      "toIds": [
+       36921
+      ],
+      "sourceSpan": "安魂祈禱變為絕對統治",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "安魂祈禱變為絕對統治",
+      "fromName": "安魂祈禱",
+      "toName": "絕對統治"
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": [
+    {
+     "base": {
+      "id": 7383,
+      "name": "安魂祈禱"
+     },
+     "replacement": {
+      "id": 36921,
+      "name": "絕對統治"
+     },
+     "source": "ReplaceAction[1].7",
+     "provenance": "sheet"
+    }
+   ]
+  },
+  {
+   "id": 566,
+   "name": "英勇之劍效果提高",
+   "sheet": {
+    "level": 100,
+    "classJobId": 19,
+    "classJobCategory": 20,
+    "quest": null,
+    "icon": {
+     "id": 5224,
+     "path": "ui/icon/005000/005224.tex"
+    },
+    "value": 0
+   },
+   "description": "對自身附加榮耀之劍預備狀態\n持續時間：30秒\n發動條件：英勇之劍發動時\n持續時間內，絕對統治變為榮耀之劍",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "絕對統治",
+      "actionIds": [
+       36921
+      ]
+     },
+     {
+      "name": "英勇之劍",
+      "actionIds": [
+       25750
+      ]
+     },
+     {
+      "name": "榮耀之劍",
+      "actionIds": [
+       36922
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "絕對統治",
+      "toName": "榮耀之劍",
+      "fromIds": [
+       36921
+      ],
+      "toIds": [
+       36922
+      ],
+      "sourceSpan": "絕對統治變為榮耀之劍",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "grantsEffect",
+      "confidence": "high",
+      "sourceSpan": "對自身附加榮耀之劍預備狀態",
+      "name": "榮耀之劍預備",
+      "target": "自身",
+      "knownStatusName": true
+     },
+     {
+      "kind": "duration",
+      "confidence": "high",
+      "sourceSpan": "持續時間：30秒",
+      "seconds": 30,
+      "subject": "榮耀之劍預備",
+      "label": "持續時間"
+     },
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：英勇之劍發動時",
+      "text": "英勇之劍發動時",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "英勇之劍發動時"
+       }
+      ]
+     },
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "絕對統治變為榮耀之劍",
+      "fromName": "絕對統治",
+      "toName": "榮耀之劍"
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "持續時間內，絕對統治變為榮耀之劍",
+      "residue": "持續時間內，",
+      "state": "partial"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 639,
+   "name": "鐵壁效果提高",
+   "sheet": {
+    "level": 94,
+    "classJobId": 0,
+    "classJobCategory": 113,
+    "quest": null,
+    "icon": {
+     "id": 6804,
+     "path": "ui/icon/006000/006804.tex"
+    },
+    "value": 0
+   },
+   "description": "增加「自身所受的HP恢復效果提高15%」的效果",
+   "parsed": {
+    "mentionsActions": [],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "percentEffect",
+      "confidence": "medium",
+      "sourceSpan": "增加「自身所受的HP恢復效果提高15%",
+      "text": "增加「自身所受的HP恢復效果提高",
+      "percent": 15
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "增加「自身所受的HP恢復效果提高15%」的效果",
+      "residue": "」的效果",
+      "state": "partial"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 640,
+   "name": "雪仇效果提高",
+   "sheet": {
+    "level": 98,
+    "classJobId": 0,
+    "classJobCategory": 113,
+    "quest": null,
+    "icon": {
+     "id": 6805,
+     "path": "ui/icon/006000/006805.tex"
+    },
+    "value": 0
+   },
+   "description": "雪仇的持續時間延長到15秒",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "雪仇",
+      "actionIds": [
+       7535
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [],
+    "unparsedFragments": [
+     {
+      "line": "雪仇的持續時間延長到15秒",
+      "residue": "雪仇的持續時間延長到15秒",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 650,
+   "name": "技能威力提高II",
+   "sheet": {
+    "level": 94,
+    "classJobId": 19,
+    "classJobCategory": 20,
+    "quest": null,
+    "icon": {
+     "id": 6802,
+     "path": "ui/icon/006000/006802.tex"
+    },
+    "value": 0
+   },
+   "description": "部分技能的威力提高\n\n先鋒劍的威力：220\n暴亂劍的威力：170\n王權劍的威力：200\n聖靈的威力：400\n贖罪劍的威力：460\n祈告劍的威力：500\n葬送劍的威力：540\n悔罪的威力：500\n信念之劍的威力：260\n真理之劍的威力：380\n英勇之劍的威力：500",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "信念之劍",
+      "actionIds": [
+       25748
+      ]
+     },
+     {
+      "name": "真理之劍",
+      "actionIds": [
+       25749
+      ]
+     },
+     {
+      "name": "英勇之劍",
+      "actionIds": [
+       25750
+      ]
+     },
+     {
+      "name": "先鋒劍",
+      "actionIds": [
+       9
+      ]
+     },
+     {
+      "name": "暴亂劍",
+      "actionIds": [
+       15
+      ]
+     },
+     {
+      "name": "王權劍",
+      "actionIds": [
+       3539
+      ]
+     },
+     {
+      "name": "贖罪劍",
+      "actionIds": [
+       16460
+      ]
+     },
+     {
+      "name": "祈告劍",
+      "actionIds": [
+       36918
+      ]
+     },
+     {
+      "name": "葬送劍",
+      "actionIds": [
+       36919
+      ]
+     },
+     {
+      "name": "聖靈",
+      "actionIds": [
+       7384
+      ]
+     },
+     {
+      "name": "悔罪",
+      "actionIds": [
+       16459
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "先鋒劍的威力：220",
+      "value": 220,
+      "condition": "先鋒劍的",
+      "label": "先鋒劍的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "暴亂劍的威力：170",
+      "value": 170,
+      "condition": "暴亂劍的",
+      "label": "暴亂劍的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "王權劍的威力：200",
+      "value": 200,
+      "condition": "王權劍的",
+      "label": "王權劍的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "聖靈的威力：400",
+      "value": 400,
+      "condition": "聖靈的",
+      "label": "聖靈的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "贖罪劍的威力：460",
+      "value": 460,
+      "condition": "贖罪劍的",
+      "label": "贖罪劍的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "祈告劍的威力：500",
+      "value": 500,
+      "condition": "祈告劍的",
+      "label": "祈告劍的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "葬送劍的威力：540",
+      "value": 540,
+      "condition": "葬送劍的",
+      "label": "葬送劍的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "悔罪的威力：500",
+      "value": 500,
+      "condition": "悔罪的",
+      "label": "悔罪的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "信念之劍的威力：260",
+      "value": 260,
+      "condition": "信念之劍的",
+      "label": "信念之劍的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "真理之劍的威力：380",
+      "value": 380,
+      "condition": "真理之劍的",
+      "label": "真理之劍的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "英勇之劍的威力：500",
+      "value": 500,
+      "condition": "英勇之劍的",
+      "label": "英勇之劍的威力"
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "部分技能的威力提高",
+      "residue": "部分技能的威力提高",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 665,
+   "name": "戰逃反應效果提高",
+   "sheet": {
+    "level": 54,
+    "classJobId": 19,
+    "classJobCategory": 20,
+    "quest": {
+     "id": 67570,
+     "name": "心中聖劍",
+     "status": "ok"
+    },
+    "icon": {
+     "id": 5205,
+     "path": "ui/icon/005000/005205.tex"
+    },
+    "value": 0
+   },
+   "description": "對自身附加瀝血劍預備狀態\n持續時間：30秒\n發動條件：戰逃反應發動時",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "戰逃反應",
+      "actionIds": [
+       20
+      ]
+     },
+     {
+      "name": "瀝血劍",
+      "actionIds": [
+       3538
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "grantsEffect",
+      "confidence": "high",
+      "sourceSpan": "對自身附加瀝血劍預備狀態",
+      "name": "瀝血劍預備",
+      "target": "自身",
+      "knownStatusName": true
+     },
+     {
+      "kind": "duration",
+      "confidence": "high",
+      "sourceSpan": "持續時間：30秒",
+      "seconds": 30,
+      "subject": "瀝血劍預備",
+      "label": "持續時間"
+     },
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：戰逃反應發動時",
+      "text": "戰逃反應發動時",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "戰逃反應發動時"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": []
+  }
+ ]
+}

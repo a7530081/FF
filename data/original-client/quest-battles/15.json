@@ -1,0 +1,204 @@
+{
+ "schema": "original-client-quest-battle/1",
+ "questBattleId": 15,
+ "quest": {
+  "id": 65665,
+  "name": "牢獄之影",
+  "level": 9,
+  "nativeId": "SubFst035_00129",
+  "groups": [
+   "msq:gridania"
+  ]
+ },
+ "sheet": {
+  "timeLimit": 30,
+  "timeLimitUnit": "minutes (INFERRED; the sheet gives a bare number, 30 on most rows)",
+  "levelSync": 13,
+  "questBattleScene": 1,
+  "label": "client-sheet"
+ },
+ "territory": {
+  "territoryTypeIds": [
+   225
+  ],
+  "sheetName": "e0002",
+  "survey": {
+   "bg": "ffxiv/fst_f1/fld/f1f1/level/f1f1",
+   "served": "field",
+   "servedTerritoryId": 148
+  },
+  "label": "client-sheet (QUEST BATTLE TERRITORYTYPE param) ; survey = data/story/msq/quest-battle-survey.json (earlier build)"
+ },
+ "entry": {
+  "questSequence": 3,
+  "actor": {
+   "id": 1000740,
+   "define": "ACTOR7",
+   "name": "負傷的魔道士",
+   "listenerKind": "npc",
+   "listenerRow": 7,
+   "condition": [
+    0,
+    0
+   ]
+  },
+  "headScene": 18,
+  "promptScene": 19,
+  "scenes": [
+   18,
+   19
+  ],
+  "confidence": "structure",
+  "basis": [
+   "structure:battle-prompt"
+  ],
+  "label": "client-sheet (listener row) + client-lua-static (YesNoQuestBattle define) + INFERRED (alignment; the prompt follows the briefing scene of the NPC one sequence before the duty row)"
+ },
+ "dutyListenerRows": [
+  {
+   "row": 9,
+   "listener": 5020000,
+   "sequence": 4,
+   "meaning": "content-result ToDo (completes when the duty ends); listener id >= 5000000 is not an NPC"
+  }
+ ],
+ "resultSequence": 4,
+ "objective": {
+  "text": "向阿萊斯坦報告",
+  "label": "client-sheet (TODO text; macros unresolved)"
+ },
+ "allies": {
+  "named": [],
+  "layout": [],
+  "label": "client-sheet params (ids) + pack-reference (Level row cross-check)"
+ },
+ "enemies": {
+  "layout": [
+   {
+    "param": "INIT_POP_01",
+    "levelRow": 3869528,
+    "levelType": 9,
+    "position": [
+     241.932,
+     24.791,
+     190.982
+    ],
+    "yaw": 1.6221,
+    "radius": 6.0,
+    "territoryTypeId": 225,
+    "label": "pack-reference",
+    "bnpcBaseId": 549,
+    "nameCandidate": {
+     "bnpcNameId": 30,
+     "displayNameTC": "泥土魔像",
+     "level": 10,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 1
+   }
+  ],
+  "waveGroups": {
+   "1": [
+    "INIT_POP_01"
+   ]
+  },
+  "count": 1,
+  "nameNote": "BNpcName is NOT bound by any local source for these placements; nameCandidate is reference tier only (AGENTS.md: placement evidence is separate from BNpcBase/ModelChara)"
+ },
+ "otherLayout": [
+  {
+   "param": "LOC_POS_ACTOR0",
+   "levelRow": 3884691,
+   "levelType": 5,
+   "position": [
+    211.595,
+    23.458,
+    221.882
+   ],
+   "yaw": 2.2148,
+   "radius": 1.0,
+   "territoryTypeId": 225,
+   "label": "pack-reference"
+  },
+  {
+   "param": "LOC_POS_ACTOR1",
+   "levelRow": 3884694,
+   "levelType": 5,
+   "position": [
+    252.541,
+    24.0,
+    191.77
+   ],
+   "yaw": -1.5708,
+   "radius": 1.0,
+   "territoryTypeId": 225,
+   "label": "pack-reference"
+  }
+ ],
+ "cutscenes": [
+  {
+   "param": "CUT_SCENE_01",
+   "cutsceneId": 69
+  }
+ ],
+ "yellKeys": [],
+ "winLose": {
+  "win": {
+   "source": "none",
+   "adapted": "all enemies of every listed wave defeated (boss wave last)",
+   "label": "改編"
+  },
+  "lose": {
+   "source": "none",
+   "adapted": "player KO (allies do not count) -> duty fails, return to the entry point, quest stays at the same sequence",
+   "label": "改編"
+  },
+  "timeLimit": {
+   "source": "client-sheet",
+   "value": 30,
+   "failureRule": "改編: timeout counts as lose"
+  }
+ },
+ "enemyActions": {
+  "candidates": [
+   {
+    "param": "DEF_ACTION_SAND_BREATH",
+    "slot": 5,
+    "actionId": 445,
+    "actionNameTc": "沙塵噴射",
+    "actionRowExists": true,
+    "owner": "UNKNOWN",
+    "schedule": "UNKNOWN",
+    "probability": "UNKNOWN",
+    "label": "pack-reference",
+    "note": "QuestBattle DEF_ACTION_* parameter name + existing Action row; which enemy uses it, when and how often is not in any source"
+   }
+  ],
+  "note": "owner, schedule and probability are UNKNOWN in every local source; candidates are DEF_ACTION_* params joined to Action rows only",
+  "videoObservedCasts": null
+ },
+ "adaptedProposal": {
+  "label": "改編 (adapted; not original behaviour)",
+  "start": null,
+  "waves": [
+   {
+    "wave": 1,
+    "members": [
+     "INIT_POP_01"
+    ],
+    "trigger": "battle-start"
+   }
+  ],
+  "enemyActionRule": "use the DEF_ACTION candidates at the generic enemy cadence of the project's field rule; none of the timings is from source",
+  "sourceAdaptation": "data/story/msq/quest-battle-adaptations.json (earlier build, coordinator decision 2026-12-05)"
+ },
+ "layoutIdentityCandidates": null,
+ "tiers": {
+  "sheet": "client-sheet",
+  "layout": "pack-reference",
+  "names": "reference candidate only",
+  "script": "client-lua-static",
+  "proposal": "改編"
+ }
+}

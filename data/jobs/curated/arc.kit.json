@@ -1,0 +1,132 @@
+{
+ "schemaVersion": 1,
+ "job": "ARC",
+ "autoRotation": {
+  "model": "outline-v1",
+  "quality": "outline: generic combo/DoT/proc/AoE loop, not reviewed against a guide; marked as outline in docs/auto-rotation-design.md 4.3",
+  "design": "docs/auto-rotation-design.md 3.9.4 (outline); engine: src/Reimagined.Combat/RoleRotation.cs PlanDamageLoop",
+  "thresholds": {
+   "dotRefreshSeconds": {
+    "value": 3,
+    "source": "project-data (strategies/arc.json dot.windbite remaining<=3s)"
+   },
+   "dotTtkMinSeconds": {
+    "value": 10,
+    "source": "read RSR DyingTimeToKill 10 @ab85a41d0d"
+   },
+   "maxDotTargets": {
+    "value": 2,
+    "source": "implementation_choice (BMR healer DoT cap 2)"
+   },
+   "burstTtkMinSeconds": {
+    "value": 15,
+    "source": "project-data 3.6.3"
+   },
+   "selfHealBelowFraction": {
+    "value": 0.5,
+    "source": "project-data (strategies/arc.json role.second-wind)"
+   }
+  },
+  "areaBreakpoints": [
+   {
+    "fromLevel": 1,
+    "targets": 3,
+    "source": "project-data (strategies/arc.json enemies.near.target(5) >= 3)"
+   }
+  ]
+ },
+ "projectAbilities": [
+  {
+   "abilityId": "arc.bow_mastery",
+   "pool": true,
+   "reason": "Project-original draft ability with no TC action row; balance value local to V3.1."
+  }
+ ],
+ "levelBindings": [
+  {
+   "abilityId": "arc.heavy_shot",
+   "actionId": 97,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "arc.straight_shot",
+   "actionId": 98,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "arc.venomous_bite",
+   "actionId": 100,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "arc.quick_nock",
+   "actionId": 106,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "arc.bloodletter",
+   "actionId": 110,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "arc.windbite",
+   "actionId": 113,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "ranged.second_wind",
+   "actionId": 7541,
+   "keys": {
+    "healPotency": "healPotency"
+   }
+  },
+  {
+   "abilityId": "arc.wide_volley",
+   "actionId": 36974,
+   "keys": {
+    "potency": "potency"
+   }
+  }
+ ],
+ "resources": [],
+ "traits": [
+  {
+   "traitId": 18,
+   "name": "技能傷害提高",
+   "level": 20,
+   "effects": [
+    {
+     "tag": "*",
+     "key": "damageMultiplier",
+     "value": 1.1
+    }
+   ],
+   "note": "Derived from the TC Trait description by work/engine_jobs/make_curated.py."
+  },
+  {
+   "traitId": 20,
+   "name": "技能傷害提高II",
+   "level": 40,
+   "effects": [
+    {
+     "tag": "*",
+     "key": "damageMultiplier",
+     "value": 1.2
+    }
+   ],
+   "note": "Derived from the TC Trait description by work/engine_jobs/make_curated.py."
+  }
+ ]
+}

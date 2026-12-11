@@ -1,0 +1,2608 @@
+{
+ "schemaVersion": 1,
+ "generatedBy": "tools/job_audit/build_blu_spells.py",
+ "sources": {
+  "sheets": [
+   "AozAction",
+   "AozActionTransient",
+   "Action",
+   "PlaceName",
+   "Quest"
+  ],
+  "root": "D:\\Download\\FINAL FANTASY XIV TC\\素材提取\\named_tables\\exd",
+  "schema": "none in the repo for AozAction/AozActionTransient; columns inferred (see columnInferences)"
+ },
+ "columnInferences": {
+  "AozAction.Column0": "Action row id (all 124 resolve in Action and have ClassJob BLU in generated/blu)",
+  "AozAction.Column1": "star rating 1-5; equals the stars in AozActionTransient.Column0 text for every row",
+  "AozActionTransient.Column0": "attack type / element / rating text (verbatim)",
+  "AozActionTransient.Column1": "flavour description; usually names the monster that uses the spell (verbatim)",
+  "AozActionTransient.Column2": "image id 72201.. (one per spell, sequential with the AozAction row)",
+  "AozActionTransient.Column3/4": "Quest ids (68729-68734, 69268-69272, 69525-69529, 70309-70312): BLU job quests. Inferred as 'quest that requires this spell' from upstream EXDSchema memory; meaning not proven locally",
+  "AozActionTransient.Column5": "Inferred PlaceName id of a learning area (0 = none). 110 rows are non-zero; 100 resolve to a named PlaceName row whose name fits the monster in the description for the samples read (臭氣 -> 黑衣森林中央林區, 橡果炸彈 -> 黑衣森林北部林區, 高山氣流 -> 布雷福洛克斯野營地, 終有一死 -> 霧鬚王基地). 10 rows hold small ids (2, 5, 6, 10, 12, 14, 17) whose PlaceName text is empty, so the link target is NOT confirmed for them; they may point at another sheet",
+  "AozActionTransient.Column6": "spell number (No.) 1..124, 124 distinct of 124 rows",
+  "AozActionTransient.Column7": "unknown enum 1-4; observed: value 1 (33 rows) and 4 (77) always go with a non-zero Column5, values 2 (13) and 3 (1) never do. Possibly a learn-type code; not proven",
+  "AozActionTransient.Column8..19": "twelve booleans, unknown; column 8 true for 100 rows"
+ },
+ "checks": {
+  "rowsWithAction": 124,
+  "distinctSpellNumbers": 124,
+  "numberRange": [
+   1,
+   124
+  ],
+  "actionUnlockLinkEqualsAozRowPlus101": false,
+  "actionUnlockLinkEqualsAozRowPlus101Count": 123,
+  "actionUnlockLinkNote": "Action.UnlockLink is 101 + AozAction row for rows 1-123 and 461 for row 124; its target sheet is not identified here",
+  "column7Distribution": {
+   "4": 77,
+   "3": 1,
+   "1": 33,
+   "2": 13
+  },
+  "column7RowsWithLocation": {
+   "4": 77,
+   "3": 0,
+   "1": 33,
+   "2": 0
+  },
+  "withLocation": 110,
+  "withLocationNameResolved": 100,
+  "withRequiredQuest": 16,
+  "starsMatchText": true
+ },
+ "notInSheets": [
+  "which monster teaches the spell: only prose in the description text (not a link column)",
+  "how it is learned (being hit by the spell while a Blue Mage with the Mimic/learning rules, a Masked Carnivale clear, a trial or a dungeon): no field encodes the method",
+  "level, area or fight of the monster per spell; drop or encounter tables",
+  "the meaning of AozActionTransient columns 7-19 (the official guide gives no per-spell source either)"
+ ],
+ "spells": [
+  {
+   "actionId": 11383,
+   "tcName": "鼻息",
+   "aozRow": 1,
+   "spellNumber": 25,
+   "stars": 4,
+   "starsText": "攻擊類型：魔法攻擊屬性：風評級：★★★★",
+   "descriptionText": "杜彭老師的秘技。噴出猛烈的鼻息來攻擊正面敵人的青魔法。除了能讓敵人受到狂風侵襲外，還可以微妙地造成一些精神傷害。",
+   "locationPlaceNameId": 81,
+   "locationPlaceName": "沉默花壇",
+   "requiredForQuests": [],
+   "imageId": 72201,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 102,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 11384,
+   "tcName": "4星噸",
+   "aozRow": 2,
+   "spellNumber": 26,
+   "stars": 4,
+   "starsText": "攻擊類型：物理打擊攻擊屬性：無評級：★★★★",
+   "descriptionText": "奧爾特羅斯的絕招。製造出虛幻的砝碼並使其落下壓向敵人。實際上砝碼究竟是不是正好4星噸就不好說了。",
+   "locationPlaceNameId": 81,
+   "locationPlaceName": "沉默花壇",
+   "requiredForQuests": [],
+   "imageId": 72202,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8,
+    18
+   ],
+   "actionUnlockLink": 103,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 11385,
+   "tcName": "水槍",
+   "aozRow": 3,
+   "spellNumber": 1,
+   "stars": 1,
+   "starsText": "攻擊類型：魔法攻擊屬性：水評級：★",
+   "descriptionText": "從克拉肯身上學習到的青魔法。放出高壓水流對敵人造成衝擊。因為是利用水屬性乙太凝聚空氣中的水分，所以即使在看似沒有水的地方也能夠使用。",
+   "locationPlaceNameId": null,
+   "locationPlaceName": null,
+   "requiredForQuests": [],
+   "imageId": 72203,
+   "unknownEnumColumn7": 3,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 104,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 11386,
+   "tcName": "苦悶之歌",
+   "aozRow": 4,
+   "spellNumber": 9,
+   "stars": 2,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★★",
+   "descriptionText": "賽蓮所擅長的青魔法。將惡毒的魔力融入歌聲，污染聽到的人的精神，由此引起敵人的幻痛，間接對肉體造成傷害。",
+   "locationPlaceNameId": 17,
+   "locationPlaceName": null,
+   "requiredForQuests": [],
+   "imageId": 72204,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 105,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 11387,
+   "tcName": "高壓電流",
+   "aozRow": 5,
+   "spellNumber": 6,
+   "stars": 4,
+   "starsText": "攻擊類型：魔法攻擊屬性：雷評級：★★★★",
+   "descriptionText": "亞拉戈帝國開發出的機械魔法。嘗試讓機械發動魔法的過程中誕生的產物。首先控制雷屬性乙太，然後提高電壓，最後將電流向四周放射出去。",
+   "locationPlaceNameId": 93,
+   "locationPlaceName": "沃連牢獄",
+   "requiredForQuests": [],
+   "imageId": 72205,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8,
+    12
+   ],
+   "actionUnlockLink": 106,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 11388,
+   "tcName": "臭氣",
+   "aozRow": 6,
+   "spellNumber": 28,
+   "stars": 3,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★★★",
+   "descriptionText": "毛爾波爾使用的青魔法。操縱風土兩種屬性的乙太，使乙太轉向靈極性，由此向口中吐出的氣息中加入毒素大範圍噴射。被稱為是最臭的青魔法。",
+   "locationPlaceNameId": 54,
+   "locationPlaceName": "黑衣森林中央林區",
+   "requiredForQuests": [],
+   "imageId": 72206,
+   "unknownEnumColumn7": 1,
+   "unknownFlagColumns": [
+    8,
+    10,
+    12,
+    13,
+    14,
+    18
+   ],
+   "actionUnlockLink": 107,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 11389,
+   "tcName": "狂亂",
+   "aozRow": 7,
+   "spellNumber": 4,
+   "stars": 3,
+   "starsText": "攻擊類型：物理打擊攻擊屬性：無評級：★★★",
+   "descriptionText": "祖鳥使用的青魔法。使用魔法操縱自身的精神，消除腦內的恐懼並增幅憤怒，以此解除肉體的枷鎖，將全部力量發揮出來攻向敵人。",
+   "locationPlaceNameId": 17,
+   "locationPlaceName": null,
+   "requiredForQuests": [],
+   "imageId": 72207,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 108,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 11390,
+   "tcName": "水紋吐息",
+   "aozRow": 8,
+   "spellNumber": 3,
+   "stars": 4,
+   "starsText": "攻擊類型：魔法攻擊屬性：水評級：★★★★",
+   "descriptionText": "標誌性的水屬性青魔法。以強大的魔力操縱周圍的水分，製造出大量的水泡包裹住敵人。更能加入有毒成分，侵蝕被包裹的敵人。",
+   "locationPlaceNameId": 81,
+   "locationPlaceName": "沉默花壇",
+   "requiredForQuests": [],
+   "imageId": 72208,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 109,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 11391,
+   "tcName": "平原震裂",
+   "aozRow": 9,
+   "spellNumber": 11,
+   "stars": 2,
+   "starsText": "攻擊類型：魔法攻擊屬性：土評級：★★",
+   "descriptionText": "土屬性的魔法生物使用的青魔法。使用魔法操縱乙太來引發局部地震。據說魔力強大的人使用時連地形都能改變。",
+   "locationPlaceNameId": 18,
+   "locationPlaceName": "行會理符",
+   "requiredForQuests": [],
+   "imageId": 72209,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 110,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 11392,
+   "tcName": "橡果炸彈",
+   "aozRow": 10,
+   "spellNumber": 18,
+   "stars": 1,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★",
+   "descriptionText": "樹妖等草木綱魔物使用的青魔法。撒出橡果狀的魔力塊並引起連鎖爆炸，借此散佈具有催眠效果的成分。這種魔法是為了從取食樹液的百蟲綱魔物手中保護自己而誕生的。",
+   "locationPlaceNameId": 57,
+   "locationPlaceName": "黑衣森林北部林區",
+   "requiredForQuests": [],
+   "imageId": 72210,
+   "unknownEnumColumn7": 1,
+   "unknownFlagColumns": [
+    8,
+    16
+   ],
+   "actionUnlockLink": 111,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 11393,
+   "tcName": "怒髮衝冠",
+   "aozRow": 11,
+   "spellNumber": 12,
+   "stars": 2,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★★",
+   "descriptionText": "野生生物的鬥爭本能。透過憤怒來增幅魔力，提高自身的戰鬥能力。青魔道士拿來用的話也許能提高魔法攻擊的威力。",
+   "locationPlaceNameId": 55,
+   "locationPlaceName": "黑衣森林東部林區",
+   "requiredForQuests": [],
+   "imageId": 72211,
+   "unknownEnumColumn7": 1,
+   "unknownFlagColumns": [
+    9
+   ],
+   "actionUnlockLink": 112,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 11394,
+   "tcName": "精神衝擊",
+   "aozRow": 12,
+   "spellNumber": 41,
+   "stars": 1,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★",
+   "descriptionText": "奪魂魔使用的精神攻擊魔法。使敵人產生身體遭到切割的錯覺，伴隨著麻痺對敵人的身體造成傷害。據說擅長限制對手的忍術兵爆破者也會使用。",
+   "locationPlaceNameId": 2,
+   "locationPlaceName": null,
+   "requiredForQuests": [
+    {
+     "id": 68731,
+     "name": "青色吐息"
+    },
+    {
+     "id": 68730,
+     "name": "青出於藍"
+    }
+   ],
+   "imageId": 72212,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8,
+    12
+   ],
+   "actionUnlockLink": 113,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 11395,
+   "tcName": "吸血",
+   "aozRow": 13,
+   "spellNumber": 17,
+   "stars": 1,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★",
+   "descriptionText": "蝙蝠和沙蚤使用的青魔法。透過血液吸收敵人的生命乙太，並轉化為自身的魔力。人們推測最初這種魔法是由攝取養分的吸血行為逐漸演變來的。",
+   "locationPlaceNameId": 31,
+   "locationPlaceName": "拉諾西亞低地",
+   "requiredForQuests": [
+    {
+     "id": 68730,
+     "name": "青出於藍"
+    },
+    {
+     "id": 68729,
+     "name": "藍色假面誕生"
+    }
+   ],
+   "imageId": 72213,
+   "unknownEnumColumn7": 1,
+   "unknownFlagColumns": [
+    8,
+    9
+   ],
+   "actionUnlockLink": 114,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 11396,
+   "tcName": "投彈",
+   "aozRow": 14,
+   "spellNumber": 19,
+   "stars": 2,
+   "starsText": "攻擊類型：魔法攻擊屬性：火評級：★★",
+   "descriptionText": "模仿哥布林族投擲炸彈的青魔法。哥布林族在炸彈的火藥裡加入魔力，以此提高爆炸威力。用青魔法模仿這種形式，造出虛假的炸彈進行燃燒攻擊。",
+   "locationPlaceNameId": 30,
+   "locationPlaceName": "中拉諾西亞",
+   "requiredForQuests": [],
+   "imageId": 72214,
+   "unknownEnumColumn7": 1,
+   "unknownFlagColumns": [
+    8,
+    15
+   ],
+   "actionUnlockLink": 115,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 11397,
+   "tcName": "千根針",
+   "aozRow": 15,
+   "spellNumber": 36,
+   "stars": 4,
+   "starsText": "攻擊類型：物理突刺攻擊屬性：無評級：★★★★",
+   "descriptionText": "仙人掌怪擅長的射出針刺攻擊。不過實際上並不會真的射出針刺，而是將細長的魔力塊快速射出，使敵人受到如同針扎般的痛楚。",
+   "locationPlaceNameId": 45,
+   "locationPlaceName": "南薩納蘭",
+   "requiredForQuests": [
+    {
+     "id": 68733,
+     "name": "晴天霹靂"
+    },
+    {
+     "id": 68732,
+     "name": "青雲之志"
+    }
+   ],
+   "imageId": 72215,
+   "unknownEnumColumn7": 1,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 116,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 11398,
+   "tcName": "鑽頭砲",
+   "aozRow": 16,
+   "spellNumber": 5,
+   "stars": 2,
+   "starsText": "攻擊類型：物理突刺攻擊屬性：無評級：★★",
+   "descriptionText": "模仿魔導兵器攻擊方式的青魔法。讓奔湧的魔力旋轉起來，以此獲得驚人的貫穿力。由於魔導兵器的這種攻擊手段本身是從鑿石機上得到的靈感，所以這個青魔法對被石化的敵人也有更加顯著的效果。",
+   "locationPlaceNameId": 46,
+   "locationPlaceName": "北薩納蘭",
+   "requiredForQuests": [],
+   "imageId": 72216,
+   "unknownEnumColumn7": 1,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 117,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 11399,
+   "tcName": "詭異視線",
+   "aozRow": 17,
+   "spellNumber": 27,
+   "stars": 2,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★★",
+   "descriptionText": "達哈卡等妖異使用的攻擊方式。以眼球為基礎構築魔法陣，凝聚魔力和惡意一併放射出去，因此可以引起敵人更大的敵意。",
+   "locationPlaceNameId": 14,
+   "locationPlaceName": null,
+   "requiredForQuests": [],
+   "imageId": 72217,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 118,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 11400,
+   "tcName": "鋒利菜刀",
+   "aozRow": 18,
+   "spellNumber": 15,
+   "stars": 4,
+   "starsText": "攻擊類型：物理斬擊攻擊屬性：無評級：★★★★",
+   "descriptionText": "提燈怪使用的青魔法。用魔力聚集所有的怨恨之情，提高武器的鋒利程度砍向敵人。對於無法動彈的敵人來說這種攻擊非常可怕。",
+   "locationPlaceNameId": 10,
+   "locationPlaceName": null,
+   "requiredForQuests": [],
+   "imageId": 72218,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 119,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 11401,
+   "tcName": "若隱若現",
+   "aozRow": 19,
+   "spellNumber": 7,
+   "stars": 1,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★",
+   "descriptionText": "一種傳送魔法。將自身的魔力流出，以此製造簡易的地脈，利用簡易地脈進行傳送。只能移動很短的距離，但需要緊急迴避時十分有效。",
+   "locationPlaceNameId": 46,
+   "locationPlaceName": "北薩納蘭",
+   "requiredForQuests": [],
+   "imageId": 72219,
+   "unknownEnumColumn7": 1,
+   "unknownFlagColumns": [],
+   "actionUnlockLink": 120,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 11402,
+   "tcName": "火炎放射",
+   "aozRow": 20,
+   "spellNumber": 2,
+   "stars": 4,
+   "starsText": "攻擊類型：魔法攻擊屬性：火評級：★★★★",
+   "descriptionText": "向自身前方放出火焰的青魔法。與咒術中的火炎原理相似，透過放出火屬性乙太來引起火焰燃燒的現象。也有兵器可以透過噴射可燃液體加以點燃來產生相似效果。",
+   "locationPlaceNameId": 20,
+   "locationPlaceName": "海德林",
+   "requiredForQuests": [],
+   "imageId": 72220,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 121,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 11403,
+   "tcName": "拍掌",
+   "aozRow": 21,
+   "spellNumber": 23,
+   "stars": 3,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★★★",
+   "descriptionText": "盧恩族擅長的青魔法。為了從凶猛的肉食野獸口中保護自己而創造出的魔法，將魔力凝聚在手掌上，透過拍手產生的衝擊波來驚嚇敵人。",
+   "locationPlaceNameId": 32,
+   "locationPlaceName": "東拉諾西亞",
+   "requiredForQuests": [
+    {
+     "id": 68732,
+     "name": "青雲之志"
+    },
+    {
+     "id": 68731,
+     "name": "青色吐息"
+    }
+   ],
+   "imageId": 72221,
+   "unknownEnumColumn7": 1,
+   "unknownFlagColumns": [
+    8,
+    15
+   ],
+   "actionUnlockLink": 122,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 11404,
+   "tcName": "怒視",
+   "aozRow": 22,
+   "spellNumber": 10,
+   "stars": 4,
+   "starsText": "攻擊類型：魔法攻擊屬性：雷評級：★★★★",
+   "descriptionText": "獨眼狂人發射的詭異光線。原理與詭異視線相似，從以眼球為基礎的魔法陣中放出魔法。不過怒視的集中度更高，可以使敵人如遭雷擊麻痺當場。",
+   "locationPlaceNameId": 5,
+   "locationPlaceName": null,
+   "requiredForQuests": [
+    {
+     "id": 68734,
+     "name": "第二代藍色假面"
+    },
+    {
+     "id": 68733,
+     "name": "晴天霹靂"
+    }
+   ],
+   "imageId": 72222,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8,
+    12
+   ],
+   "actionUnlockLink": 123,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 11405,
+   "tcName": "飛彈",
+   "aozRow": 23,
+   "spellNumber": 35,
+   "stars": 4,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★★★★",
+   "descriptionText": "模仿飛彈的青魔法。發射乙太構成的虛假飛彈。中彈時的衝擊力十分強勁，對於越是頑強的敵人越能造成更多傷害。",
+   "locationPlaceNameId": 85,
+   "locationPlaceName": "榿木泉",
+   "requiredForQuests": [],
+   "imageId": 72223,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8,
+    19
+   ],
+   "actionUnlockLink": 124,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 11406,
+   "tcName": "純白微風",
+   "aozRow": 24,
+   "spellNumber": 13,
+   "stars": 3,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★★★",
+   "descriptionText": "原始的治療魔法。將純淨的乙太用風吹向四周。不僅對自身、對周圍的同伴也有著高效的治療效果，代價是巨額的魔力消耗。",
+   "locationPlaceNameId": null,
+   "locationPlaceName": null,
+   "requiredForQuests": [],
+   "imageId": 72224,
+   "unknownEnumColumn7": 2,
+   "unknownFlagColumns": [
+    9
+   ],
+   "actionUnlockLink": 125,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 11407,
+   "tcName": "最終刺針",
+   "aozRow": 25,
+   "spellNumber": 8,
+   "stars": 2,
+   "starsText": "攻擊類型：物理突刺攻擊屬性：無評級：★★",
+   "descriptionText": "胡蜂最後的一刺。將自身的生命力全部轉換成魔力，生成劇毒注入敵人體內。若沒有玉石俱焚的氣魄不建議使用。",
+   "locationPlaceNameId": 30,
+   "locationPlaceName": "中拉諾西亞",
+   "requiredForQuests": [],
+   "imageId": 72225,
+   "unknownEnumColumn7": 1,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 126,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 11408,
+   "tcName": "自爆",
+   "aozRow": 26,
+   "spellNumber": 21,
+   "stars": 1,
+   "starsText": "攻擊類型：魔法攻擊屬性：火評級：★",
+   "descriptionText": "炸彈標誌性代言的青魔法。將構成生命的乙太全部轉換成火屬性魔力引起大爆炸。在身上沾滿油脂的情況下使用時，能夠令火力更上一層樓。",
+   "locationPlaceNameId": 42,
+   "locationPlaceName": "西薩納蘭",
+   "requiredForQuests": [],
+   "imageId": 72226,
+   "unknownEnumColumn7": 1,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 127,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 11409,
+   "tcName": "融合",
+   "aozRow": 27,
+   "spellNumber": 22,
+   "stars": 2,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★★",
+   "descriptionText": "新大陸的死靈使用的青魔法。將自己的生命力和魔力全部分給他人，獻出生命來讓對方完全恢復。犧牲自己，拯救他人。",
+   "locationPlaceNameId": null,
+   "locationPlaceName": null,
+   "requiredForQuests": [],
+   "imageId": 72227,
+   "unknownEnumColumn7": 2,
+   "unknownFlagColumns": [
+    9
+   ],
+   "actionUnlockLink": 128,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 11410,
+   "tcName": "油性分泌物",
+   "aozRow": 28,
+   "spellNumber": 32,
+   "stars": 3,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★★★",
+   "descriptionText": "巨蛙使用的青魔法。給自己塗上油脂，得以讓自己變得滑溜溜的，以此迴避敵人的攻擊。使用起來有點噁心，但也有十分狂熱的愛好者。",
+   "locationPlaceNameId": 42,
+   "locationPlaceName": "西薩納蘭",
+   "requiredForQuests": [],
+   "imageId": 72228,
+   "unknownEnumColumn7": 1,
+   "unknownFlagColumns": [
+    9
+   ],
+   "actionUnlockLink": 129,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 11411,
+   "tcName": "破防",
+   "aozRow": 29,
+   "spellNumber": 20,
+   "stars": 2,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★★",
+   "descriptionText": "新大陸的巨人種族使用的青魔法。這是一種原始的詛咒，透過侵蝕敵人的精神來瓦解對方的防禦。當敵人變得毫無防備後，己方攻擊的效果將大幅提升。",
+   "locationPlaceNameId": null,
+   "locationPlaceName": null,
+   "requiredForQuests": [],
+   "imageId": 72229,
+   "unknownEnumColumn7": 2,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 130,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 11412,
+   "tcName": "滑舌",
+   "aozRow": 30,
+   "spellNumber": 31,
+   "stars": 4,
+   "starsText": "攻擊類型：物理打擊攻擊屬性：無評級：★★★★",
+   "descriptionText": "巨蛙擅長的青魔法。本來是伸出黏黏的舌頭捕獲遠處獵物的捕食技能。青魔法則是用魔力製造出無形的舌頭來模仿這一效果。",
+   "locationPlaceNameId": 42,
+   "locationPlaceName": "西薩納蘭",
+   "requiredForQuests": [],
+   "imageId": 72230,
+   "unknownEnumColumn7": 1,
+   "unknownFlagColumns": [
+    8,
+    15
+   ],
+   "actionUnlockLink": 131,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 11413,
+   "tcName": "甩尾",
+   "aozRow": 31,
+   "spellNumber": 40,
+   "stars": 4,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★★★★",
+   "descriptionText": "棘刺殼蝦使用的青魔法。將魔力凝聚在尾巴尖上，放出螺旋狀的乙太來侵蝕敵人的生命力。由於需要有高超的乙太操縱技術，很難成功施放。",
+   "locationPlaceNameId": 28,
+   "locationPlaceName": "利姆薩・羅敏薩上層甲板",
+   "requiredForQuests": [],
+   "imageId": 72231,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8,
+    19
+   ],
+   "actionUnlockLink": 132,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 11414,
+   "tcName": "5級石化",
+   "aozRow": 32,
+   "spellNumber": 14,
+   "stars": 2,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★★",
+   "descriptionText": "惡精靈等妖異使用的詛咒。可以找出特定成長階段的對手的心靈破綻，污染對方的精神，以此停止其生命活動。魔法名中的「級」字可能是什麼地方對成長階段的叫法……",
+   "locationPlaceNameId": 6,
+   "locationPlaceName": null,
+   "requiredForQuests": [],
+   "imageId": 72232,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8,
+    11
+   ],
+   "actionUnlockLink": 133,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 11415,
+   "tcName": "月之笛",
+   "aozRow": 33,
+   "spellNumber": 39,
+   "stars": 1,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★",
+   "descriptionText": "新大陸的妖異使用的青魔法。作為信仰月亮的少數部族的神而君臨於世的妖異，為了支配信徒所利用的某種可以使精神亢奮的笛聲。",
+   "locationPlaceNameId": null,
+   "locationPlaceName": null,
+   "requiredForQuests": [],
+   "imageId": 72233,
+   "unknownEnumColumn7": 2,
+   "unknownFlagColumns": [
+    9
+   ],
+   "actionUnlockLink": 134,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 11416,
+   "tcName": "死亡宣告",
+   "aozRow": 34,
+   "spellNumber": 42,
+   "stars": 4,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★★★★",
+   "descriptionText": "新大陸的妖異使用的青魔法。是一種強有力的詛咒，對敵人宣言其生命所剩無幾，透過暗示來實行咒殺。只不過由於可以左右生死的效果過於強力，所以成功率也相應的很低。",
+   "locationPlaceNameId": null,
+   "locationPlaceName": null,
+   "requiredForQuests": [],
+   "imageId": 72234,
+   "unknownEnumColumn7": 2,
+   "unknownFlagColumns": [
+    8,
+    19
+   ],
+   "actionUnlockLink": 135,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 11417,
+   "tcName": "非凡防禦",
+   "aozRow": 35,
+   "spellNumber": 30,
+   "stars": 4,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★★★★",
+   "descriptionText": "新大陸的海洋生物使用的青魔法。皮膚很薄的海洋生物為了保護自身而進化出了高超的乙太操縱技術。將用於攻擊的乙太分出一部分加強防禦，創造出可以保護自身的魔法障壁。",
+   "locationPlaceNameId": null,
+   "locationPlaceName": null,
+   "requiredForQuests": [],
+   "imageId": 72235,
+   "unknownEnumColumn7": 2,
+   "unknownFlagColumns": [
+    9
+   ],
+   "actionUnlockLink": 136,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 11418,
+   "tcName": "冰棘屏障",
+   "aozRow": 36,
+   "spellNumber": 16,
+   "stars": 1,
+   "starsText": "攻擊類型：魔法攻擊屬性：冰評級：★",
+   "descriptionText": "部分妖異使用的青魔法。是一種對施術者自身施加的詛咒，會將敵人對自己的敵意轉換為冰屬性乙太，凝成冰柱反射出去。",
+   "locationPlaceNameId": 54,
+   "locationPlaceName": "黑衣森林中央林區",
+   "requiredForQuests": [],
+   "imageId": 72236,
+   "unknownEnumColumn7": 1,
+   "unknownFlagColumns": [
+    9,
+    10
+   ],
+   "actionUnlockLink": 137,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 11419,
+   "tcName": "冰凍咆哮",
+   "aozRow": 37,
+   "spellNumber": 33,
+   "stars": 2,
+   "starsText": "攻擊類型：魔法攻擊屬性：冰評級：★★",
+   "descriptionText": "奇美拉使用的青魔法。據說是合成時所用的原產自極北之地的山羊為保護自己不受冰雪侵襲而練就了冰屬性乙太操控能力，後來將這種能力發展成了攻擊手段。",
+   "locationPlaceNameId": 12,
+   "locationPlaceName": null,
+   "requiredForQuests": [],
+   "imageId": 72237,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8,
+    11
+   ],
+   "actionUnlockLink": 138,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 11420,
+   "tcName": "雷電咆哮",
+   "aozRow": 38,
+   "spellNumber": 34,
+   "stars": 2,
+   "starsText": "攻擊類型：魔法攻擊屬性：雷評級：★★",
+   "descriptionText": "奇美拉使用的青魔法。據說是透過合成擅長操控雷電的龍族而使奇美拉獲得的能力。使用時會在周圍引發激烈的放電現象。",
+   "locationPlaceNameId": 12,
+   "locationPlaceName": null,
+   "requiredForQuests": [],
+   "imageId": 72238,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8,
+    12
+   ],
+   "actionUnlockLink": 139,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 11421,
+   "tcName": "驚奇光",
+   "aozRow": 39,
+   "spellNumber": 43,
+   "stars": 2,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★★",
+   "descriptionText": "火焰蜥蜴擅長的青魔法。利用放出魔力時的發光現象來暫時奪取敵人的視力。將融入惡意的光線進行漫反射，致使敵人陷入魔力過敏狀態。",
+   "locationPlaceNameId": 67,
+   "locationPlaceName": "摩杜納",
+   "requiredForQuests": [],
+   "imageId": 72239,
+   "unknownEnumColumn7": 1,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 140,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 11422,
+   "tcName": "噴墨",
+   "aozRow": 40,
+   "spellNumber": 37,
+   "stars": 3,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★★★",
+   "descriptionText": "克拉肯使用的青魔法。將青魔法水槍進一步強化，向魔力聚集出的水分中加入不純物質，製造出魔法的墨汁並發射，可以遮蔽敵人的視野。",
+   "locationPlaceNameId": 28,
+   "locationPlaceName": "利姆薩・羅敏薩上層甲板",
+   "requiredForQuests": [],
+   "imageId": 72240,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8,
+    14
+   ],
+   "actionUnlockLink": 141,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 11423,
+   "tcName": "投擲沙丁魚",
+   "aozRow": 41,
+   "spellNumber": 24,
+   "stars": 1,
+   "starsText": "攻擊類型：物理突刺攻擊屬性：無評級：★",
+   "descriptionText": "碧企鵝擅長的青魔法。把捕食時吞下的魚一口氣噴射出來，以此來驚嚇敵人。用青魔法再現這個過程則是噴射出魔力製造的魚，在施加衝擊的同時來使對方動搖。",
+   "locationPlaceNameId": 32,
+   "locationPlaceName": "東拉諾西亞",
+   "requiredForQuests": [],
+   "imageId": 72241,
+   "unknownEnumColumn7": 1,
+   "unknownFlagColumns": [
+    8,
+    13
+   ],
+   "actionUnlockLink": 142,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 11424,
+   "tcName": "超硬化",
+   "aozRow": 42,
+   "spellNumber": 29,
+   "stars": 4,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★★★★",
+   "descriptionText": "龜甲龍擅長的青魔法。操縱土屬性乙太來展開含有金屬成分的魔法障壁，以此來強化鎧甲和服裝。不過由於重量增加會導致強化效果中無法移動。",
+   "locationPlaceNameId": 25,
+   "locationPlaceName": "庫爾札斯",
+   "requiredForQuests": [],
+   "imageId": 72242,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    9
+   ],
+   "actionUnlockLink": 143,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 11425,
+   "tcName": "火投槍",
+   "aozRow": 43,
+   "spellNumber": 38,
+   "stars": 3,
+   "starsText": "攻擊類型：物理突刺攻擊屬性：火評級：★★★",
+   "descriptionText": "從新大陸的輝鱗人身上繼承而來的戰鬥技術。向投槍裡注入火屬性乙太後進行投擲的技巧。青魔法中則需要用魔力製造出投槍進行再現。",
+   "locationPlaceNameId": 30,
+   "locationPlaceName": "中拉諾西亞",
+   "requiredForQuests": [],
+   "imageId": 72243,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 144,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 11426,
+   "tcName": "飛翎雨",
+   "aozRow": 44,
+   "spellNumber": 44,
+   "stars": 5,
+   "starsText": "攻擊類型：魔法攻擊屬性：風評級：★★★★★",
+   "descriptionText": "迦樓羅的絕招。散佈魔法羽毛的同時引發暴風來撕裂敵人。透過對敵人造成無數的裂傷來維持強烈的疼痛感，十分冷酷無情。",
+   "locationPlaceNameId": 65,
+   "locationPlaceName": "黃金谷",
+   "requiredForQuests": [],
+   "imageId": 72244,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 145,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 11427,
+   "tcName": "噴發",
+   "aozRow": 45,
+   "spellNumber": 45,
+   "stars": 5,
+   "starsText": "攻擊類型：魔法攻擊屬性：火評級：★★★★★",
+   "descriptionText": "伊弗利特的絕招。操縱地脈來增強火屬性之力，從而使地面上出現火柱。那副光景彷彿火山噴發。",
+   "locationPlaceNameId": 63,
+   "locationPlaceName": "庫爾札斯中央高地",
+   "requiredForQuests": [],
+   "imageId": 72245,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 146,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 11428,
+   "tcName": "山崩",
+   "aozRow": 46,
+   "spellNumber": 46,
+   "stars": 5,
+   "starsText": "攻擊類型：物理打擊攻擊屬性：土評級：★★★★★",
+   "descriptionText": "泰坦的絕招。透過放出強力的土屬性乙太來製造出岩石塊，給予敵人劇烈的打擊。如同山崩地裂般的可怕光景導致的衝擊感無法估量。",
+   "locationPlaceNameId": 64,
+   "locationPlaceName": "澤梅爾要塞",
+   "requiredForQuests": [],
+   "imageId": 72246,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 147,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 11429,
+   "tcName": "轟雷",
+   "aozRow": 47,
+   "spellNumber": 47,
+   "stars": 5,
+   "starsText": "攻擊類型：魔法攻擊屬性：雷評級：★★★★★",
+   "descriptionText": "拉姆的絕招。從空中放出強有力的落雷。其電壓遠高於自然現象所產生的雷電，其軌跡彷彿是巨大的戰錘落下般貫穿敵人。",
+   "locationPlaceNameId": 78,
+   "locationPlaceName": "高徑",
+   "requiredForQuests": [],
+   "imageId": 72247,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 148,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 11430,
+   "tcName": "冰雪亂舞",
+   "aozRow": 48,
+   "spellNumber": 48,
+   "stars": 5,
+   "starsText": "攻擊類型：魔法攻擊屬性：冰評級：★★★★★",
+   "descriptionText": "濕婆的絕招。製造出魔法的弓，放出冰柱箭雨。這一技能受到了冰之巫女伊塞勒在尾羽部落見到的獵人箭術的深刻影響。",
+   "locationPlaceNameId": 80,
+   "locationPlaceName": "蛇蛻林",
+   "requiredForQuests": [],
+   "imageId": 72248,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 149,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 11431,
+   "tcName": "水神的面紗",
+   "aozRow": 49,
+   "spellNumber": 49,
+   "stars": 5,
+   "starsText": "攻擊類型：魔法攻擊屬性：水評級：★★★★★",
+   "descriptionText": "利維坦的絕招。收集大氣中的水分來製造蘊含魔力的水膜。這層如同面紗般的水膜既是反彈傷害的魔法鏡，也是保護施術者的盾。",
+   "locationPlaceNameId": 73,
+   "locationPlaceName": "蜜場",
+   "requiredForQuests": [],
+   "imageId": 72249,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    9
+   ],
+   "actionUnlockLink": 150,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 18295,
+   "tcName": "高山氣流",
+   "aozRow": 50,
+   "spellNumber": 50,
+   "stars": 2,
+   "starsText": "攻擊類型：魔法攻擊屬性：風評級：★★",
+   "descriptionText": "獅鷲使用的青魔法。主要是在爭奪地盤抵禦外敵的時候使用的魔法，有如阿巴拉提亞山脈高地的勁風般強烈。",
+   "locationPlaceNameId": 36,
+   "locationPlaceName": "布雷福洛克斯野營地",
+   "requiredForQuests": [],
+   "imageId": 72251,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 151,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 18296,
+   "tcName": "萬變水波",
+   "aozRow": 51,
+   "spellNumber": 51,
+   "stars": 3,
+   "starsText": "攻擊類型：魔法攻擊屬性：水評級：★★★",
+   "descriptionText": "有生命活水的特殊攻擊。機械裝置「水合核心」透過操控流體創造了激流。如果能用魔法進行再現，就算再巨大的敵人也都可以沖走了。",
+   "locationPlaceNameId": 114,
+   "locationPlaceName": "月芽叢",
+   "requiredForQuests": [],
+   "imageId": 72252,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 152,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 18297,
+   "tcName": "狂風暴雪",
+   "aozRow": 52,
+   "spellNumber": 52,
+   "stars": 4,
+   "starsText": "攻擊類型：魔法攻擊屬性：冰評級：★★★★",
+   "descriptionText": "雪人使用的青魔法。將體內生成的冰冷媒介融入吐息之中，就可以產生有如狂風暴雪般的冷風。如果吹向被水毒侵蝕的敵人，則可以使其從體內開始全身冰凍。",
+   "locationPlaceNameId": 2200,
+   "locationPlaceName": "庫爾札斯西部高地",
+   "requiredForQuests": [
+    {
+     "id": 69269,
+     "name": "進一步的可能性"
+    },
+    {
+     "id": 69268,
+     "name": "蒼藍的新領域"
+    }
+   ],
+   "imageId": 72253,
+   "unknownEnumColumn7": 1,
+   "unknownFlagColumns": [
+    8,
+    11
+   ],
+   "actionUnlockLink": 153,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 18298,
+   "tcName": "生物電",
+   "aozRow": 53,
+   "spellNumber": 53,
+   "stars": 2,
+   "starsText": "攻擊類型：魔法攻擊屬性：雷評級：★★",
+   "descriptionText": "海蟒使用的青魔法。將累積的雷屬性乙太與吐出的水塊結合，使其成為帶電水塊。它可以使獵物變虛弱從而便於捕獲。",
+   "locationPlaceNameId": 2100,
+   "locationPlaceName": "阿巴拉提亞雲海",
+   "requiredForQuests": [],
+   "imageId": 72254,
+   "unknownEnumColumn7": 1,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 154,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 18299,
+   "tcName": "寒光",
+   "aozRow": 54,
+   "spellNumber": 54,
+   "stars": 2,
+   "starsText": "攻擊類型：物理斬擊攻擊屬性：無評級：★★",
+   "descriptionText": "裝甲人偶的特殊攻擊。如閃光般快速揮動長槍型的武器，從而橫掃前方的敵人。如果要用青魔法再現這種攻擊，需要從生成乙太長槍開始。",
+   "locationPlaceNameId": 112,
+   "locationPlaceName": "十二神大聖堂",
+   "requiredForQuests": [],
+   "imageId": 72255,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 155,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 18300,
+   "tcName": "深淵貫穿",
+   "aozRow": 55,
+   "spellNumber": 55,
+   "stars": 4,
+   "starsText": "攻擊類型：物理突刺攻擊屬性：無評級：★★★★",
+   "descriptionText": "上級惡魔的絕招。透過乙太鍊成無數的劍，從各個方位刺向敵人。這也可以透過刺傷敵人的神經系統，使其產生麻痺。",
+   "locationPlaceNameId": 31,
+   "locationPlaceName": "拉諾西亞低地",
+   "requiredForQuests": [],
+   "imageId": 72256,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8,
+    12
+   ],
+   "actionUnlockLink": 156,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 18301,
+   "tcName": "嘰嘰喳喳",
+   "aozRow": 56,
+   "spellNumber": 56,
+   "stars": 1,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★",
+   "descriptionText": "猴面雀使用的青魔法。聽到這奇妙的叫聲後會有一種領悟了宇宙神秘的感覺。因為宇宙的情報量過多大腦處理不過來，所以會陷入深沉的睡眠。",
+   "locationPlaceNameId": 2100,
+   "locationPlaceName": "阿巴拉提亞雲海",
+   "requiredForQuests": [],
+   "imageId": 72257,
+   "unknownEnumColumn7": 1,
+   "unknownFlagColumns": [
+    8,
+    16
+   ],
+   "actionUnlockLink": 157,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 18302,
+   "tcName": "怪音波",
+   "aozRow": 57,
+   "spellNumber": 57,
+   "stars": 2,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★★",
+   "descriptionText": "疫蟲等魔物使用的青魔法。透過震動身體的一部分，發出令人不適的音波。據說該震動發出的音波能打消一部分乙太波長，從而解除部分強化魔法。",
+   "locationPlaceNameId": 2101,
+   "locationPlaceName": "魔大陸阿濟茲拉",
+   "requiredForQuests": [],
+   "imageId": 72258,
+   "unknownEnumColumn7": 1,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 158,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 18303,
+   "tcName": "澎澎療傷",
+   "aozRow": 58,
+   "spellNumber": 58,
+   "stars": 3,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★★★",
+   "descriptionText": "部分莫古利使用的治療魔法。原理和幻術的療傷沒有區別，不過理論卻很隨便。大概就是用頭上的絨球聚集魔力，然後隨便一抖就可以治療他人了。",
+   "locationPlaceNameId": 66,
+   "locationPlaceName": "東方地域",
+   "requiredForQuests": [],
+   "imageId": 72259,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    9
+   ],
+   "actionUnlockLink": 159,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 18304,
+   "tcName": "哥布防禦",
+   "aozRow": 59,
+   "spellNumber": 59,
+   "stars": 4,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★★★★",
+   "descriptionText": "部分哥布林使用的青魔法。科學家集團青藍之手在用科學原理研究分析魔法的過程中創造出的新魔法，透過在身體表面展開如皮膚般輕薄的魔法障壁，可以吸收外界帶來的衝擊。",
+   "locationPlaceNameId": 2001,
+   "locationPlaceName": "德拉瓦尼亞河谷地",
+   "requiredForQuests": [],
+   "imageId": 72260,
+   "unknownEnumColumn7": 1,
+   "unknownFlagColumns": [
+    9
+   ],
+   "actionUnlockLink": 160,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 18305,
+   "tcName": "魔法錘",
+   "aozRow": 60,
+   "spellNumber": 60,
+   "stars": 2,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★★",
+   "descriptionText": "比布羅斯等魔物使用的青魔法。用物理或魔法的錘子敲打敵人頭部，使其變得虛脫，從而強制放出體內的魔力，是非常可怕的招式。",
+   "locationPlaceNameId": 196,
+   "locationPlaceName": "眼鏡岩",
+   "requiredForQuests": [],
+   "imageId": 72261,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8,
+    9
+   ],
+   "actionUnlockLink": 161,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 18306,
+   "tcName": "防禦指示",
+   "aozRow": 61,
+   "spellNumber": 61,
+   "stars": 1,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★",
+   "descriptionText": "鷹蜂女王使用的青魔法。透過釋放特殊的費洛蒙，可以命令蜂群守護自己。學會此青魔法後，經常會把隊友看成肉盾。",
+   "locationPlaceNameId": 41,
+   "locationPlaceName": "烏爾達哈來生回廊",
+   "requiredForQuests": [],
+   "imageId": 72262,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    9
+   ],
+   "actionUnlockLink": 162,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 18307,
+   "tcName": "蛙腿",
+   "aozRow": 62,
+   "spellNumber": 62,
+   "stars": 1,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★",
+   "descriptionText": "智蛙使用的青魔法。這魔法之歌可以將周圍敵人的仇恨瞬間聚集到自己身上。假扮成普通的青蛙，以傻傻的音調放聲歌唱即可。",
+   "locationPlaceNameId": 2001,
+   "locationPlaceName": "德拉瓦尼亞河谷地",
+   "requiredForQuests": [
+    {
+     "id": 69272,
+     "name": "真正的齊格弗里德"
+    },
+    {
+     "id": 69271,
+     "name": "在銅鈴銅山大發雷霆之人"
+    }
+   ],
+   "imageId": 72263,
+   "unknownEnumColumn7": 1,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 163,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 18308,
+   "tcName": "音爆",
+   "aozRow": 63,
+   "spellNumber": 63,
+   "stars": 4,
+   "starsText": "攻擊類型：魔法攻擊屬性：風評級：★★★★",
+   "descriptionText": "祖鳥使用的青魔法。揮動巨大翅膀產生的衝擊波，在風屬性乙太的操控下壓縮成了風刃飛向敵人。其威力有如名刀一擊。",
+   "locationPlaceNameId": 17,
+   "locationPlaceName": null,
+   "requiredForQuests": [],
+   "imageId": 72264,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 164,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 18309,
+   "tcName": "口笛",
+   "aozRow": 64,
+   "spellNumber": 64,
+   "stars": 3,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★★★",
+   "descriptionText": "長頸駝使用的青魔法。透過自我暗示提升力量，是一種強化魔法。繁殖期的長頸駝會一邊發出口笛的聲音，一邊用該魔法強化自己，以向異性展示自己。",
+   "locationPlaceNameId": 2100,
+   "locationPlaceName": "阿巴拉提亞雲海",
+   "requiredForQuests": [
+    {
+     "id": 69270,
+     "name": "挑戰者出現！"
+    },
+    {
+     "id": 69269,
+     "name": "進一步的可能性"
+    }
+   ],
+   "imageId": 72265,
+   "unknownEnumColumn7": 1,
+   "unknownFlagColumns": [
+    9
+   ],
+   "actionUnlockLink": 165,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 18310,
+   "tcName": "白騎士之旅",
+   "aozRow": 65,
+   "spellNumber": 65,
+   "stars": 2,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★★",
+   "descriptionText": "捕獲異端者用人偶騎士的特殊攻擊。透過照射特定波長的乙太，可以侵蝕對方的肉體，使其動作變得遲緩。如果對方精神也被侵蝕，那麼威力會更加強大。",
+   "locationPlaceNameId": 34,
+   "locationPlaceName": "拉諾西亞高地",
+   "requiredForQuests": [],
+   "imageId": 72266,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8,
+    10
+   ],
+   "actionUnlockLink": 166,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 18311,
+   "tcName": "黑騎士之旅",
+   "aozRow": 66,
+   "spellNumber": 66,
+   "stars": 2,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★★",
+   "descriptionText": "拷問異端者用人偶騎士的特殊攻擊。透過照射特定波長的乙太，可以侵蝕對方的精神，從而奪取對方行動的自由。如果對方肉體也被侵蝕，那麼威力會更加強大。",
+   "locationPlaceNameId": 34,
+   "locationPlaceName": "拉諾西亞高地",
+   "requiredForQuests": [],
+   "imageId": 72267,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8,
+    17
+   ],
+   "actionUnlockLink": 167,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 18312,
+   "tcName": "5級致死一擊",
+   "aozRow": 67,
+   "spellNumber": 67,
+   "stars": 4,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★★★★",
+   "descriptionText": "部分妖異使用的青魔法。侵蝕成長到特定階段的對象，對他們的心靈與精神進行污染，強制停止肉體的自淨作用，奪取他們的性命。宛如死神般的招式。",
+   "locationPlaceNameId": 31,
+   "locationPlaceName": "拉諾西亞低地",
+   "requiredForQuests": [],
+   "imageId": 72268,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8,
+    19
+   ],
+   "actionUnlockLink": 168,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 18313,
+   "tcName": "火箭砲",
+   "aozRow": 68,
+   "spellNumber": 68,
+   "stars": 2,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★★",
+   "descriptionText": "模仿魔導兵器攻擊方式的青魔法。發射用魔力創造出的幻影飛彈，讓敵人產生錯覺以為自己被攻擊了。錯覺越是強烈，實際受到的傷害就越大。",
+   "locationPlaceNameId": 219,
+   "locationPlaceName": "渡渡鳥巢營",
+   "requiredForQuests": [],
+   "imageId": 72269,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8,
+    19
+   ],
+   "actionUnlockLink": 169,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 18314,
+   "tcName": "永恆射線",
+   "aozRow": 69,
+   "spellNumber": 69,
+   "stars": 4,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★★★★",
+   "descriptionText": "模仿蠻神兵器使用的破壞光線的青魔法。用極細的熱光線將目標的神經系統與動力傳達系統燒毀，從而奪取對方行動的自由。重要的是，只要能夠攻擊到對方，無論多少次都能奪取對方行動的自由。",
+   "locationPlaceNameId": 115,
+   "locationPlaceName": "搖籃樹",
+   "requiredForQuests": [],
+   "imageId": 72270,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8,
+    15
+   ],
+   "actionUnlockLink": 170,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 18315,
+   "tcName": "仙人盾",
+   "aozRow": 70,
+   "spellNumber": 70,
+   "stars": 1,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★",
+   "descriptionText": "某種仙人掌怪使用的青魔法。偶爾會有仙人掌怪將自己的魔力獻給擁有更多種子的仙人掌怪。這是它們在嚴酷的荒野中為了讓種族延續而獲得的某種本能。",
+   "locationPlaceNameId": 26,
+   "locationPlaceName": "摩杜納",
+   "requiredForQuests": [],
+   "imageId": 72271,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    9
+   ],
+   "actionUnlockLink": 171,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 18316,
+   "tcName": "復仇衝擊",
+   "aozRow": 71,
+   "spellNumber": 71,
+   "stars": 2,
+   "starsText": "攻擊類型：物理打擊攻擊屬性：無評級：★★",
+   "descriptionText": "瓦拉其族代代相傳的攻擊魔法。瀕死狀態下才能發揮該魔法的真正威力，主要是利用了攻擊者瀕死時心理產生的負荷，從而大幅提升攻擊威力。該青魔法源自哪種生物則是族裡的秘密。",
+   "locationPlaceNameId": null,
+   "locationPlaceName": null,
+   "requiredForQuests": [],
+   "imageId": 72272,
+   "unknownEnumColumn7": 2,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 172,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 18317,
+   "tcName": "天使低語",
+   "aozRow": 72,
+   "spellNumber": 72,
+   "stars": 4,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★★★★",
+   "descriptionText": "瓦拉其族代代相傳的復活魔法。將像天使一樣的使魔作為媒介把魔力注入對象，可以使其復活。不過，瓦拉其族的宗教信仰中沒有天使，有關天使的起源仍是謎團。",
+   "locationPlaceNameId": null,
+   "locationPlaceName": null,
+   "requiredForQuests": [],
+   "imageId": 72273,
+   "unknownEnumColumn7": 2,
+   "unknownFlagColumns": [
+    9
+   ],
+   "actionUnlockLink": 173,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 18318,
+   "tcName": "蛻皮",
+   "aozRow": 73,
+   "spellNumber": 73,
+   "stars": 2,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★★",
+   "descriptionText": "瓦魔蛾使用的青魔法。透過活化自身的治癒能力，可以排除體內的代謝物和毒素。使用此魔法後，會有一種類似蛻皮的感覺。",
+   "locationPlaceNameId": 2100,
+   "locationPlaceName": "阿巴拉提亞雲海",
+   "requiredForQuests": [
+    {
+     "id": 69271,
+     "name": "在銅鈴銅山大發雷霆之人"
+    },
+    {
+     "id": 69270,
+     "name": "挑戰者出現！"
+    }
+   ],
+   "imageId": 72274,
+   "unknownEnumColumn7": 1,
+   "unknownFlagColumns": [
+    9
+   ],
+   "actionUnlockLink": 174,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 18319,
+   "tcName": "逆流",
+   "aozRow": 74,
+   "spellNumber": 74,
+   "stars": 3,
+   "starsText": "攻擊類型：魔法攻擊屬性：雷評級：★★★",
+   "descriptionText": "古老雙足飛龍使用的青魔法。將雲中飛行時累積的雷電逆流放出。被擊中的人會一時間有如重物壓身般，無法正常行動。",
+   "locationPlaceNameId": 39,
+   "locationPlaceName": "格里達尼亞",
+   "requiredForQuests": [],
+   "imageId": 72275,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8,
+    18
+   ],
+   "actionUnlockLink": 175,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 18320,
+   "tcName": "捕食",
+   "aozRow": 75,
+   "spellNumber": 75,
+   "stars": 1,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★",
+   "descriptionText": "野生生物的捕食行動。不過運用到青魔法時不是直接吸取對方的血肉，而是奪取對方的乙太。可以恢復自身的體力以及暫時提高自己的最大體力。",
+   "locationPlaceNameId": 93,
+   "locationPlaceName": "沃連牢獄",
+   "requiredForQuests": [],
+   "imageId": 72276,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8,
+    9
+   ],
+   "actionUnlockLink": 176,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 18321,
+   "tcName": "小窺伺探測",
+   "aozRow": 76,
+   "spellNumber": 76,
+   "stars": 3,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★★★",
+   "descriptionText": "自走人偶抄寫員使用的特殊魔法。調查對方的弱點，暫時擴大弱點範圍。某人偶師傅為了調查伴侶是否有外遇而製作的自走人偶，調查弱點的功能純屬偶然。",
+   "locationPlaceNameId": 196,
+   "locationPlaceName": "眼鏡岩",
+   "requiredForQuests": [],
+   "imageId": 72277,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 177,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 18322,
+   "tcName": "乙太複製",
+   "aozRow": 77,
+   "spellNumber": 77,
+   "stars": 4,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★★★★",
+   "descriptionText": "晶片使用的青魔法。分析對方乙太的同時，將自身的乙太波長與其靠攏。從而可以暫時獲得對方乙太的所帶來的優勢。",
+   "locationPlaceNameId": 40,
+   "locationPlaceName": "烏爾達哈現世回廊",
+   "requiredForQuests": [],
+   "imageId": 72278,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    9
+   ],
+   "actionUnlockLink": 178,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 18323,
+   "tcName": "穿甲散彈",
+   "aozRow": 78,
+   "spellNumber": 78,
+   "stars": 5,
+   "starsText": "攻擊類型：魔法攻擊屬性：土評級：★★★★★",
+   "descriptionText": "羅波那的絕招。操縱土屬性乙太，從周圍的礦物中吸取所需物質，生成無數的金屬顆粒。釋放該金屬顆粒，可以將前方的敵人一網打盡。",
+   "locationPlaceNameId": 86,
+   "locationPlaceName": "榮耀溪",
+   "requiredForQuests": [],
+   "imageId": 72279,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 179,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 18324,
+   "tcName": "類星體",
+   "aozRow": 79,
+   "spellNumber": 79,
+   "stars": 5,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★★★★★",
+   "descriptionText": "索菲亞的絕招。重視「調和」的女神索菲亞會對破壞「均衡」的人們落下神罰的流星。那象徵著毀滅命運的流星，宛如凶星一般。",
+   "locationPlaceNameId": 183,
+   "locationPlaceName": "拉撒格蘭關",
+   "requiredForQuests": [],
+   "imageId": 72280,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 180,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 18325,
+   "tcName": "正義飛踢",
+   "aozRow": 80,
+   "spellNumber": 80,
+   "stars": 5,
+   "starsText": "攻擊類型：物理打擊攻擊屬性：無評級：★★★★★",
+   "descriptionText": "殘暴正義號的必殺技。飛翔吧，正義號，穿越天空！我們的夢想、希望、友情與愛和勇氣合體，懲戒作惡的壞人！接招吧，正義飛踢！！",
+   "locationPlaceNameId": 139,
+   "locationPlaceName": "林場水車",
+   "requiredForQuests": [],
+   "imageId": 72281,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 181,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 23264,
+   "tcName": "魚叉三段",
+   "aozRow": 81,
+   "spellNumber": 81,
+   "stars": 1,
+   "starsText": "攻擊類型：物理突刺攻擊屬性：無評級：★",
+   "descriptionText": "鯰魚精族擅長的傳統捕魚技。用捕魚的尖槍刺出三連擊。本來是捕魚用的技巧，後來發展成了防身術。",
+   "locationPlaceNameId": 2410,
+   "locationPlaceName": "延夏",
+   "requiredForQuests": [],
+   "imageId": 72282,
+   "unknownEnumColumn7": 1,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 182,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 23265,
+   "tcName": "霹靂霹靂",
+   "aozRow": 82,
+   "spellNumber": 82,
+   "stars": 2,
+   "starsText": "攻擊類型：魔法攻擊屬性：雷評級：★★",
+   "descriptionText": "鯰魚精族釋放的雷擊。懶惰的鯰魚精為了輕鬆捕魚，會使用這種雷擊魔法將魚兒電翻。此外，釋放的雷擊還會促進血液循環，增強自身力量。",
+   "locationPlaceNameId": 2410,
+   "locationPlaceName": "延夏",
+   "requiredForQuests": [
+    {
+     "id": 69527,
+     "name": "挑戰者藍色假面"
+    },
+    {
+     "id": 69526,
+     "name": "蒙面鬥將大會與青色頭巾"
+    }
+   ],
+   "imageId": 72283,
+   "unknownEnumColumn7": 1,
+   "unknownFlagColumns": [
+    8,
+    9
+   ],
+   "actionUnlockLink": 183,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 23266,
+   "tcName": "掀地板之術",
+   "aozRow": 83,
+   "spellNumber": 83,
+   "stars": 3,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★★★",
+   "descriptionText": "模仿道順丸忍眾妨礙技的青魔法。用魔力製造出幻影的草席，然後再將其翻轉過來，從而使敵人失去平衡。如果使用熟練的話，就連草席的香氣都能再現出來。",
+   "locationPlaceNameId": 262,
+   "locationPlaceName": "烽火嶺燈塔",
+   "requiredForQuests": [],
+   "imageId": 72284,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8,
+    15
+   ],
+   "actionUnlockLink": 184,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 23267,
+   "tcName": "冷霧",
+   "aozRow": 84,
+   "spellNumber": 84,
+   "stars": 4,
+   "starsText": "攻擊類型：魔法攻擊屬性：冰評級：★★★★",
+   "descriptionText": "霧龍在自我保護時使用的技能。使自身周圍環繞冷氣，讓攻擊自己的敵人凍冰。此時還需要製作一張空氣膜保護自己，這樣就不會波及到自身了。",
+   "locationPlaceNameId": 585,
+   "locationPlaceName": "紅茶川",
+   "requiredForQuests": [],
+   "imageId": 72285,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8,
+    9,
+    11
+   ],
+   "actionUnlockLink": 185,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 23269,
+   "tcName": "讚歌",
+   "aozRow": 85,
+   "spellNumber": 85,
+   "stars": 2,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★★",
+   "descriptionText": "吉祥天女的絕招。這是愛的讚歌。不知愛為何物之人唱出此歌，會將周圍燃燒殆盡。心懷慈愛之人唱出此歌，會綻放治癒之光。此曲完美展現了愛為何物。",
+   "locationPlaceNameId": 263,
+   "locationPlaceName": "毒蠍交易所",
+   "requiredForQuests": [],
+   "imageId": 72286,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8,
+    9
+   ],
+   "actionUnlockLink": 186,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 23270,
+   "tcName": "聖光射線",
+   "aozRow": 86,
+   "spellNumber": 86,
+   "stars": 2,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★★",
+   "descriptionText": "魔列車釋放的淨化之光。會將亡靈和不淨之物的靈魂淨化。發明了魔導列車的加雷馬帝國有著一個奇怪的傳說，那就是有種專門承載死者的列車……這究竟是？",
+   "locationPlaceNameId": 286,
+   "locationPlaceName": "大霸王樹",
+   "requiredForQuests": [],
+   "imageId": 72287,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 187,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 23271,
+   "tcName": "污泥潑灑",
+   "aozRow": 87,
+   "spellNumber": 87,
+   "stars": 1,
+   "starsText": "攻擊類型：魔法攻擊屬性：土評級：★",
+   "descriptionText": "枯腐泥妖擅長的絕技。操控土屬性乙太製作出泥土，再將泥土投向敵人。會對身穿白色衣物的敵人帶來極大的精神創傷。",
+   "locationPlaceNameId": 584,
+   "locationPlaceName": "口哨磨坊",
+   "requiredForQuests": [],
+   "imageId": 72288,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 188,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 23272,
+   "tcName": "天使的點心",
+   "aozRow": 88,
+   "spellNumber": 88,
+   "stars": 3,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★★★",
+   "descriptionText": "新大陸的守護像使用的青魔法。用魔法生成類似萬能藥的物質，可以活化自身治癒能力。如果擁有治癒知識之人使用此魔法，會帶來更強大的效果。",
+   "locationPlaceNameId": null,
+   "locationPlaceName": null,
+   "requiredForQuests": [],
+   "imageId": 72289,
+   "unknownEnumColumn7": 2,
+   "unknownFlagColumns": [
+    9
+   ],
+   "actionUnlockLink": 189,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 23273,
+   "tcName": "玄結界",
+   "aozRow": 89,
+   "spellNumber": 89,
+   "stars": 4,
+   "starsText": "攻擊類型：魔法攻擊屬性：水評級：★★★★",
+   "descriptionText": "玄武的絕招。展開水屬性乙太製作的魔法屏障。可以吸收並累積受到的衝擊，再將其全部釋放，是一個攻防兼備的魔法。",
+   "locationPlaceNameId": 284,
+   "locationPlaceName": "亞拉戈繁星路",
+   "requiredForQuests": [],
+   "imageId": 72290,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8,
+    9
+   ],
+   "actionUnlockLink": 190,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 23275,
+   "tcName": "鬥靈彈",
+   "aozRow": 90,
+   "spellNumber": 90,
+   "stars": 2,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★★",
+   "descriptionText": "模仿雙豹伊沃恩武技的青魔法。用雙拳擊出聚集的乙太。於山中修行的伊沃恩，在模仿夸爾釋放的衝擊波時創造出的技能。",
+   "locationPlaceNameId": 236,
+   "locationPlaceName": "尼姆浮游遺跡",
+   "requiredForQuests": [],
+   "imageId": 72291,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 191,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 23276,
+   "tcName": "鬥爭本能",
+   "aozRow": 91,
+   "spellNumber": 91,
+   "stars": 2,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★★",
+   "descriptionText": "部分夸爾使用的青魔法。在同伴紛紛倒下的時候，喚醒鬥爭的本能提高自身能力的技巧。隻身前往需要多人才能挑戰的戰鬥時，也會產生同樣的效果。",
+   "locationPlaceNameId": 34,
+   "locationPlaceName": "拉諾西亞高地",
+   "requiredForQuests": [
+    {
+     "id": 69526,
+     "name": "蒙面鬥將大會與青色頭巾"
+    },
+    {
+     "id": 69525,
+     "name": "紅蓮模仿者"
+    }
+   ],
+   "imageId": 72292,
+   "unknownEnumColumn7": 1,
+   "unknownFlagColumns": [
+    9
+   ],
+   "actionUnlockLink": 192,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 23277,
+   "tcName": "超振動",
+   "aozRow": 92,
+   "spellNumber": 92,
+   "stars": 1,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★",
+   "descriptionText": "模仿恐甲螞蜓特技的青魔法。將身體的一部分視為翅膀，透過細微的震動產生超音波。如果震動傳到了被凍結或被石化的敵人那裡，則會將敵人震成細小的碎片。",
+   "locationPlaceNameId": 2407,
+   "locationPlaceName": "基拉巴尼亞山區",
+   "requiredForQuests": [
+    {
+     "id": 69528,
+     "name": "探親的黃金頭巾"
+    },
+    {
+     "id": 69527,
+     "name": "挑戰者藍色假面"
+    }
+   ],
+   "imageId": 72293,
+   "unknownEnumColumn7": 1,
+   "unknownFlagColumns": [
+    8,
+    19
+   ],
+   "actionUnlockLink": 193,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 23278,
+   "tcName": "冰焰",
+   "aozRow": 93,
+   "spellNumber": 93,
+   "stars": 2,
+   "starsText": "攻擊類型：魔法攻擊屬性：冰評級：★★",
+   "descriptionText": "老者使用的魔法。明明是冰屬性魔法，名字中卻帶著焰字。該魔法和老者的原型都出自一本古典小說。不知道「冰焰」是得名於作者的玩笑，還是它造成如同燒傷般的重度凍傷。",
+   "locationPlaceNameId": 252,
+   "locationPlaceName": "新植林",
+   "requiredForQuests": [],
+   "imageId": 72294,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 194,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 23279,
+   "tcName": "芥末炸彈",
+   "aozRow": 94,
+   "spellNumber": 94,
+   "stars": 4,
+   "starsText": "攻擊類型：魔法攻擊屬性：火評級：★★★★",
+   "descriptionText": "模仿歐米茄使用的化學兵器的青魔法。用魔法合成有害成分，再透過爆炸將其散播出去。本來是無味的毒素，但因混入了不純物，有了類似芥末的味道，從而得名。",
+   "locationPlaceNameId": 589,
+   "locationPlaceName": "姆恩・圖伊釀造庫",
+   "requiredForQuests": [],
+   "imageId": 72295,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 195,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 23280,
+   "tcName": "龍之力",
+   "aozRow": 95,
+   "spellNumber": 95,
+   "stars": 3,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★★★",
+   "descriptionText": "新大陸的龍族使用的青魔法。將乙太膜覆蓋全身，從而降低外部來的刺激，使防禦力提高。目前還不能確定是否真的有使用此技能的龍族，也或許是與龍族長得很像的甲鱗綱魔物在使用。",
+   "locationPlaceNameId": null,
+   "locationPlaceName": null,
+   "requiredForQuests": [],
+   "imageId": 72296,
+   "unknownEnumColumn7": 2,
+   "unknownFlagColumns": [
+    9
+   ],
+   "actionUnlockLink": 196,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 23281,
+   "tcName": "乙太火花",
+   "aozRow": 96,
+   "spellNumber": 96,
+   "stars": 1,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★",
+   "descriptionText": "陀魯婆使用的青魔法。射出環境乙太，給敵人體表造成無數細小的傷痕。這些錯綜複雜的傷痕，會慢慢折磨敵人，使其血流不止。",
+   "locationPlaceNameId": 2408,
+   "locationPlaceName": "基拉巴尼亞湖區",
+   "requiredForQuests": [
+    {
+     "id": 69529,
+     "name": "模仿師格格"
+    },
+    {
+     "id": 69528,
+     "name": "探親的黃金頭巾"
+    }
+   ],
+   "imageId": 72297,
+   "unknownEnumColumn7": 1,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 197,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 23282,
+   "tcName": "水力吸引",
+   "aozRow": 97,
+   "spellNumber": 97,
+   "stars": 4,
+   "starsText": "攻擊類型：魔法攻擊屬性：水評級：★★★★",
+   "descriptionText": "水鬼擅長的青魔法。用魔法的水流吸引周圍的敵人。至於為什麼連飛在空中的鳥都能吸引過來……這或許就是魔法被稱為魔法的原因吧。",
+   "locationPlaceNameId": 279,
+   "locationPlaceName": "菲斯卡冒險者營地",
+   "requiredForQuests": [],
+   "imageId": 72298,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 198,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 23283,
+   "tcName": "水脈詛咒",
+   "aozRow": 98,
+   "spellNumber": 98,
+   "stars": 2,
+   "starsText": "攻擊類型：魔法攻擊屬性：水評級：★★",
+   "descriptionText": "賽太歲使用的一種風水術。將乙太傳入地下，從而創造出人造水脈，可以推走水脈上的人。如果隨意使用，很可能會波及到同伴，這會導致某種意義上真的被人詛咒。",
+   "locationPlaceNameId": 536,
+   "locationPlaceName": "無名墓",
+   "requiredForQuests": [],
+   "imageId": 72299,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8,
+    9
+   ],
+   "actionUnlockLink": 199,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 23284,
+   "tcName": "陸行鳥隕石",
+   "aozRow": 99,
+   "spellNumber": 99,
+   "stars": 1,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★",
+   "descriptionText": "一種名為紅陸行鳥的追獵種的絕招。用周圍環境中的沙塵製作岩塊，再將其燒至通紅後墜落地面。正是因為此技能，所以紅陸行鳥才會被世界各地的人們懼怕。",
+   "locationPlaceNameId": 2000,
+   "locationPlaceName": "德拉瓦尼亞山麓地",
+   "requiredForQuests": [],
+   "imageId": 72300,
+   "unknownEnumColumn7": 1,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 200,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 23285,
+   "tcName": "馬特拉魔法飛彈",
+   "aozRow": 100,
+   "spellNumber": 100,
+   "stars": 3,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★★★",
+   "descriptionText": "新大陸的妖異使用的青魔法。連續發射光彈。名字與瓦拉其族將對手逼入絕境的詛咒，以及將HP和MP相互轉換的秘術的名字相同。",
+   "locationPlaceNameId": null,
+   "locationPlaceName": null,
+   "requiredForQuests": [],
+   "imageId": 72301,
+   "unknownEnumColumn7": 2,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 201,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 23286,
+   "tcName": "生成外設",
+   "aozRow": 101,
+   "spellNumber": 101,
+   "stars": 4,
+   "starsText": "攻擊類型：物理打擊攻擊屬性：無評級：★★★★",
+   "descriptionText": "模仿歐米茄使用技術的青魔法。完全掌握了時空狹縫的歐米茄，可以用資料創造出任意的東西。現在將此技術用魔法再現，創造出鐵拳的幻影，攻擊敵人。",
+   "locationPlaceNameId": 589,
+   "locationPlaceName": "姆恩・圖伊釀造庫",
+   "requiredForQuests": [],
+   "imageId": 72302,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8,
+    15
+   ],
+   "actionUnlockLink": 202,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 23287,
+   "tcName": "如意大旋風",
+   "aozRow": 102,
+   "spellNumber": 102,
+   "stars": 5,
+   "starsText": "攻擊類型：物理打擊攻擊屬性：無評級：★★★★★",
+   "descriptionText": "齊天大聖的絕招。神通力創造出的可伸縮自如的武器——如意棒，現在用魔法將其再現。透過高速揮動如意棒，可以帶動四周的空氣，產生旋風。",
+   "locationPlaceNameId": 536,
+   "locationPlaceName": "無名墓",
+   "requiredForQuests": [],
+   "imageId": 72303,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 203,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 23288,
+   "tcName": "鬼宿腳",
+   "aozRow": 103,
+   "spellNumber": 103,
+   "stars": 5,
+   "starsText": "攻擊類型：物理打擊攻擊屬性：無評級：★★★★★",
+   "descriptionText": "朱雀的絕招。以電光石火般的速度連續踢向敵人。鬼宿為東方占卜術中天球的一角，雖然幾乎所有事情都象徵著吉兆，但只有婚姻象徵著凶兆。",
+   "locationPlaceNameId": 596,
+   "locationPlaceName": "無法繼續前進",
+   "requiredForQuests": [],
+   "imageId": 72304,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 204,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 23290,
+   "tcName": "月下彼岸花",
+   "aozRow": 104,
+   "spellNumber": 104,
+   "stars": 5,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★★★★★",
+   "descriptionText": "月讀的絕招。讓混有惡意的魔力聚為花束，再使其爆炸。將一年只開花一次的月下美人，喻為親手葬送自己的彼岸花，這種決意正是此魔法的力量之源。",
+   "locationPlaceNameId": 537,
+   "locationPlaceName": "主宰者加爾梵斯之王墓",
+   "requiredForQuests": [],
+   "imageId": 72305,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 205,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 34563,
+   "tcName": "哥布林拳",
+   "aozRow": 105,
+   "spellNumber": 105,
+   "stars": 1,
+   "starsText": "攻擊類型：物理打擊攻擊屬性：無評級：★",
+   "descriptionText": "大哥布林的絕招。連續毆打敵人的野蠻招式。變為青魔法後可以透過在拳頭上附加魔力來提升傷害，這個時候如果下定決心正面迎敵將會發揮出更加強大的力量。",
+   "locationPlaceNameId": 2954,
+   "locationPlaceName": "珂露西亞島",
+   "requiredForQuests": [
+    {
+     "id": 70310,
+     "name": "霧鬚王的左右手"
+    },
+    {
+     "id": 70309,
+     "name": "拯救客源"
+    }
+   ],
+   "imageId": 72306,
+   "unknownEnumColumn7": 1,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 206,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 34564,
+   "tcName": "大迴旋",
+   "aozRow": 106,
+   "spellNumber": 106,
+   "stars": 2,
+   "starsText": "攻擊類型：物理打擊攻擊屬性：無評級：★★",
+   "descriptionText": "大犰狳的特殊攻擊。透過魔法再現大犰狳用三叉狀的尾巴抓住岩石進行揮舞的攻擊招式。高速旋轉的魔力岩塊將會吹飛所有靠近的生物。",
+   "locationPlaceNameId": 656,
+   "locationPlaceName": "溶洞",
+   "requiredForQuests": [],
+   "imageId": 72307,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8,
+    9
+   ],
+   "actionUnlockLink": 207,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 34565,
+   "tcName": "刺陣",
+   "aozRow": 107,
+   "spellNumber": 107,
+   "stars": 1,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★",
+   "descriptionText": "部分犰狳使用的青魔法。用魔力硬化外皮進行防禦。雖然可以反彈物理上的衝擊，但這並不意味著能夠減輕挨打的痛苦。",
+   "locationPlaceNameId": 2955,
+   "locationPlaceName": "安穆・艾蘭",
+   "requiredForQuests": [
+    {
+     "id": 70311,
+     "name": "森林裡的強盜"
+    },
+    {
+     "id": 70310,
+     "name": "霧鬚王的左右手"
+    }
+   ],
+   "imageId": 72308,
+   "unknownEnumColumn7": 1,
+   "unknownFlagColumns": [
+    9
+   ],
+   "actionUnlockLink": 208,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 34566,
+   "tcName": "補水",
+   "aozRow": 108,
+   "spellNumber": 108,
+   "stars": 1,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★",
+   "descriptionText": "部分犰狳使用的青魔法。集中空氣中的水分濕潤身體，以此來恢復損傷。畢竟乾燥和壓力十分不利於皮膚的保養。",
+   "locationPlaceNameId": 2955,
+   "locationPlaceName": "安穆・艾蘭",
+   "requiredForQuests": [
+    {
+     "id": 70312,
+     "name": "鬥技場上的尖銳槍"
+    },
+    {
+     "id": 70311,
+     "name": "森林裡的強盜"
+    }
+   ],
+   "imageId": 72309,
+   "unknownEnumColumn7": 1,
+   "unknownFlagColumns": [
+    9
+   ],
+   "actionUnlockLink": 209,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 34567,
+   "tcName": "魔法吐息",
+   "aozRow": 109,
+   "spellNumber": 109,
+   "stars": 3,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★★★",
+   "descriptionText": "新大陸的大型甲殼類使用的青魔法。將複數乙太混合並吹向敵人，引起敵人體內生命乙太的屬性崩壞，從內部開始侵蝕對方。",
+   "locationPlaceNameId": null,
+   "locationPlaceName": null,
+   "requiredForQuests": [],
+   "imageId": 72310,
+   "unknownEnumColumn7": 2,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 210,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 34568,
+   "tcName": "獸魂的憤怒",
+   "aozRow": 110,
+   "spellNumber": 110,
+   "stars": 4,
+   "starsText": "攻擊類型：物理打擊攻擊屬性：無評級：★★★★",
+   "descriptionText": "幻光狂戰士的必殺技。借由怒火激發靈魂釋放出破壞性的波動。雖然威力超群卻也會對身體造成極大的損傷。",
+   "locationPlaceNameId": 737,
+   "locationPlaceName": "艦尾樓",
+   "requiredForQuests": [],
+   "imageId": 72311,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 211,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 34569,
+   "tcName": "玩泥球",
+   "aozRow": 111,
+   "spellNumber": 111,
+   "stars": 2,
+   "starsText": "攻擊類型：魔法攻擊屬性：土評級：★★",
+   "descriptionText": "土泥人的絕招。操控土屬性乙太製造巨大的泥球並扔向敵人。頑固的泥污會讓人渾身不爽，給對方帶來持續的精神傷害。",
+   "locationPlaceNameId": 746,
+   "locationPlaceName": "海鰻橋廊",
+   "requiredForQuests": [],
+   "imageId": 72312,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 212,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 34570,
+   "tcName": "大掃除",
+   "aozRow": 112,
+   "spellNumber": 112,
+   "stars": 3,
+   "starsText": "攻擊類型：物理打擊攻擊屬性：無評級：★★★",
+   "descriptionText": "宮殿的隱者的特技。用青魔法召喚魔法掃帚進行大清掃。每掃除一塊泥污都會提升自我肯定感，一個好心情也會給身心帶來好影響。",
+   "locationPlaceNameId": 692,
+   "locationPlaceName": "拳鬥間",
+   "requiredForQuests": [],
+   "imageId": 72313,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8,
+    9
+   ],
+   "actionUnlockLink": 213,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 34571,
+   "tcName": "紅寶石電圈",
+   "aozRow": 113,
+   "spellNumber": 113,
+   "stars": 4,
+   "starsText": "攻擊類型：物理斬擊攻擊屬性：無評級：★★★★",
+   "descriptionText": "仿照紅寶石武器的技術的青魔法。原本是透過神兵武器內藏的電圈將能量以爪狀展開後進行橫掃的攻擊，現在利用乙太將其以青魔法的形式進行再現。",
+   "locationPlaceNameId": 717,
+   "locationPlaceName": "鏡海魚店",
+   "requiredForQuests": [],
+   "imageId": 72314,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 214,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 34572,
+   "tcName": "魔之符文",
+   "aozRow": 114,
+   "spellNumber": 114,
+   "stars": 4,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★★★★",
+   "descriptionText": "緹坦妮雅的愛用符文。使用妖精語中蘊含咒文要素的「符文」放射乙太波動，受到乙太波動的對象將會因為共振現象而吸收「符文」放射出的乙太。",
+   "locationPlaceNameId": 657,
+   "locationPlaceName": "霧鬚王基地",
+   "requiredForQuests": [],
+   "imageId": 72315,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8,
+    9
+   ],
+   "actionUnlockLink": 215,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 34573,
+   "tcName": "空間轉換",
+   "aozRow": 115,
+   "spellNumber": 115,
+   "stars": 4,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★★★★",
+   "descriptionText": "至尊伊甸的絕招。將周圍的空間進行轉換，從而引發強烈的乙太排斥現象。雖然危害巨大，但由於是構築自身防禦的必要手段，因此需要較長的時間進行詠唱。",
+   "locationPlaceNameId": 653,
+   "locationPlaceName": "御道",
+   "requiredForQuests": [],
+   "imageId": 72316,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8,
+    19
+   ],
+   "actionUnlockLink": 216,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 34574,
+   "tcName": "加強信音",
+   "aozRow": 116,
+   "spellNumber": 116,
+   "stars": 3,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★★★",
+   "descriptionText": "得到寬恕的猥褻的絕招。將光屬性乙太以帶狀延伸進行的攻擊。充其量不過是透過魔法進行再現的產物，該攻擊不具備讓對象產生食罪靈化的效果。",
+   "locationPlaceNameId": 659,
+   "locationPlaceName": "溶洞",
+   "requiredForQuests": [],
+   "imageId": 72317,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 217,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 34575,
+   "tcName": "力場",
+   "aozRow": 117,
+   "spellNumber": 117,
+   "stars": 3,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★★★",
+   "descriptionText": "賽菲羅特的絕招。原本是包圍在敵人身上，為敵人帶來負面影響的力場，現在透過逆向思考將其轉為防護用的技能。不過該立場並不穩定，只能隨機發揮出物理現象或是魔法現象中的一種。",
+   "locationPlaceNameId": null,
+   "locationPlaceName": null,
+   "requiredForQuests": [],
+   "imageId": 72318,
+   "unknownEnumColumn7": 2,
+   "unknownFlagColumns": [
+    9
+   ],
+   "actionUnlockLink": 218,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 34576,
+   "tcName": "斷罪飛翔",
+   "aozRow": 118,
+   "spellNumber": 118,
+   "stars": 3,
+   "starsText": "攻擊類型：物理突刺攻擊屬性：無評級：★★★",
+   "descriptionText": "無瑕靈君的絕招。幻化出數把光之劍從空中落下進行攻擊。有傳言說沃斯里大王會使用該技能將食罪靈製成妙料，為此每次使用該技能都會逐漸向完美神轉變。",
+   "locationPlaceNameId": 666,
+   "locationPlaceName": "領航員室",
+   "requiredForQuests": [],
+   "imageId": 72319,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 219,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 34577,
+   "tcName": "激射眼",
+   "aozRow": 119,
+   "spellNumber": 119,
+   "stars": 3,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★★★",
+   "descriptionText": "伊甸之約的絕招。將眼球當做魔法陣的原理與怪光線等技能相同，不過由於該技能集中了大量乙太，所以在命中時甚至會產生氣浪。該魔法的缺點就是使用後會使眼睛乾澀。",
+   "locationPlaceNameId": 758,
+   "locationPlaceName": "緊鎖的門",
+   "requiredForQuests": [],
+   "imageId": 72320,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 220,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 34578,
+   "tcName": "糖果手杖",
+   "aozRow": 120,
+   "spellNumber": 120,
+   "stars": 2,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★★",
+   "descriptionText": "美眼因克・佐恩的絕招。召喚大量糖果從頭頂落下，用香甜的衝擊為肉體帶來痛苦的傷害。雖然叫糖果手杖，但掉落的糖果中不乏手杖形狀以外的糖果，這些可能都是額外贈送的。",
+   "locationPlaceNameId": 649,
+   "locationPlaceName": "福隆戴爾藥學院",
+   "requiredForQuests": [],
+   "imageId": 72321,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8,
+    9
+   ],
+   "actionUnlockLink": 221,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 34579,
+   "tcName": "必滅之炎",
+   "aozRow": 121,
+   "spellNumber": 121,
+   "stars": 3,
+   "starsText": "攻擊類型：魔法攻擊屬性：火評級：★★★",
+   "descriptionText": "盧格斯的必殺技。釋放在對方燃盡之前絕對不會熄滅的火炎。在透過青魔法進行再現的時候，有人指出該技能可能存在稍有失誤便會毀滅一個城市的危險，為此青魔道士行會對該技能進行了調整。現在該技能的威力得到了控制，可以用小火將敵人慢慢烤至兩面焦黃。",
+   "locationPlaceNameId": 692,
+   "locationPlaceName": "拳鬥間",
+   "requiredForQuests": [],
+   "imageId": 72322,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 222,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 34580,
+   "tcName": "咕嚕咕嚕",
+   "aozRow": 122,
+   "spellNumber": 122,
+   "stars": 5,
+   "starsText": "攻擊類型：魔法攻擊屬性：水評級：★★★★★",
+   "descriptionText": "水滴精的必殺技。使大量的水流動並形成旋渦然後一口氣釋放。原本是為了陪伴幼兒玩水所創造的使魔，但這水流的威力實在是太強了。",
+   "locationPlaceNameId": 746,
+   "locationPlaceName": "海鰻橋廊",
+   "requiredForQuests": [],
+   "imageId": 72323,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 223,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 34581,
+   "tcName": "默示錄",
+   "aozRow": 123,
+   "spellNumber": 123,
+   "stars": 5,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★★★★★",
+   "descriptionText": "至大災獸的特殊攻擊。如同名字含義中的「天啟」一樣，該技能並非透過語言或是文字，而是透過想像的力量造成破壞。如果一直保持著終結一切這種自暴自棄的想法，該技能似乎能夠半永久地持續下去。",
+   "locationPlaceNameId": 652,
+   "locationPlaceName": "學者走廊",
+   "requiredForQuests": [],
+   "imageId": 72324,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 224,
+   "actionUnlockLevel": 1
+  },
+  {
+   "actionId": 34582,
+   "tcName": "終有一死",
+   "aozRow": 124,
+   "spellNumber": 124,
+   "stars": 5,
+   "starsText": "攻擊類型：魔法攻擊屬性：無評級：★★★★★",
+   "descriptionText": "緹坦妮雅的必殺技。運用多個符文構築出魔力的旋渦。此外，在妖精語中「終有一死」一詞不光是對有命數之人的藐視，同時也含有對其感到悲哀和同情的意思，是一個非常複雜的詞語。",
+   "locationPlaceNameId": 657,
+   "locationPlaceName": "霧鬚王基地",
+   "requiredForQuests": [],
+   "imageId": 72325,
+   "unknownEnumColumn7": 4,
+   "unknownFlagColumns": [
+    8
+   ],
+   "actionUnlockLink": 461,
+   "actionUnlockLevel": 1
+  }
+ ]
+}

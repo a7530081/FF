@@ -1,0 +1,323 @@
+{
+ "schemaVersion": 1,
+ "sourceClientVersion": "2026.11.05.0000.0000",
+ "reference": "https://www.ffxiv.com.tw/web/intro/guide/battle/ninja/",
+ "scope": "TC ClassJob 29 (ROG) and 30 (NIN). Everything from the TC Action sheet via data/jobs/generated/{rog,nin}. Mudra and Ninjutsu are not modelled.",
+ "jobs": [
+  {
+   "id": "ROG",
+   "name": "雙劍士",
+   "partyRole": "damage",
+   "sourceClassJobId": 29,
+   "progressionTrackId": "ROG",
+   "companionWeaponId": "item.7952",
+   "requiredRoleAbilityIds": [
+    "melee.second_wind",
+    "melee.leg_sweep"
+   ],
+   "allowedSkillIds": [
+    "rog.spinning_edge",
+    "rog.gust_slash",
+    "rog.aeolian_edge",
+    "rog.death_blossom",
+    "rog.throwing_dagger",
+    "rog.mug",
+    "melee.second_wind",
+    "melee.leg_sweep"
+   ]
+  },
+  {
+   "id": "NIN",
+   "name": "忍者",
+   "partyRole": "damage",
+   "baseJobId": "ROG",
+   "progressionTrackId": "ROG",
+   "sourceClassJobId": 30,
+   "promotionLevel": 30,
+   "requiredUnlocks": [
+    "jobquest.65748"
+   ],
+   "requiredRoleAbilityIds": [
+    "melee.second_wind",
+    "melee.leg_sweep"
+   ],
+   "allowedSkillIds": [
+    "rog.spinning_edge",
+    "rog.gust_slash",
+    "rog.aeolian_edge",
+    "rog.death_blossom",
+    "rog.throwing_dagger",
+    "rog.mug",
+    "nin.assassinate",
+    "melee.second_wind",
+    "melee.leg_sweep"
+   ]
+  }
+ ],
+ "abilities": [
+  {
+   "id": "rog.spinning_edge",
+   "name": "雙刃旋",
+   "sourceActionIds": [
+    2240
+   ],
+   "sourceUnlockLevel": 1,
+   "iconId": 601,
+   "minPermanentLevel": 1,
+   "category": "active",
+   "jobIds": [
+    "ROG"
+   ],
+   "familyId": "dagger.spinning_edge",
+   "tags": [
+    "physical",
+    "melee",
+    "combo"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 180,
+    "rangeMeters": 3,
+    "castSeconds": 0.0,
+    "filler": true
+   }
+  },
+  {
+   "id": "rog.gust_slash",
+   "name": "絕風",
+   "sourceActionIds": [
+    2242
+   ],
+   "sourceUnlockLevel": 4,
+   "iconId": 602,
+   "minPermanentLevel": 4,
+   "category": "active",
+   "jobIds": [
+    "ROG"
+   ],
+   "familyId": "dagger.gust_slash",
+   "requiresAll": [
+    "rog.spinning_edge"
+   ],
+   "tags": [
+    "physical",
+    "melee",
+    "combo"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 100,
+    "rangeMeters": 3,
+    "castSeconds": 0.0,
+    "filler": true,
+    "comboAfter": "rog.spinning_edge",
+    "comboPotency": 260
+   }
+  },
+  {
+   "id": "rog.aeolian_edge",
+   "name": "旋風刃",
+   "sourceActionIds": [
+    2255
+   ],
+   "sourceUnlockLevel": 26,
+   "iconId": 605,
+   "minPermanentLevel": 26,
+   "category": "active",
+   "jobIds": [
+    "ROG"
+   ],
+   "familyId": "dagger.aeolian_edge",
+   "requiresAll": [
+    "rog.gust_slash"
+   ],
+   "tags": [
+    "physical",
+    "melee",
+    "combo"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 100,
+    "rangeMeters": 3,
+    "castSeconds": 0.0,
+    "filler": true,
+    "comboAfter": "rog.gust_slash",
+    "comboPotency": 280
+   }
+  },
+  {
+   "id": "rog.death_blossom",
+   "name": "血雨飛花",
+   "sourceActionIds": [
+    2254
+   ],
+   "sourceUnlockLevel": 38,
+   "iconId": 615,
+   "minPermanentLevel": 38,
+   "category": "active",
+   "jobIds": [
+    "ROG"
+   ],
+   "familyId": "dagger.death_blossom",
+   "tags": [
+    "physical",
+    "melee",
+    "area"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 100,
+    "rangeMeters": 0,
+    "castSeconds": 0.0,
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 5
+   }
+  },
+  {
+   "id": "rog.throwing_dagger",
+   "name": "飛刀",
+   "sourceActionIds": [
+    2247
+   ],
+   "sourceUnlockLevel": 15,
+   "iconId": 614,
+   "minPermanentLevel": 15,
+   "category": "active",
+   "jobIds": [
+    "ROG"
+   ],
+   "familyId": "dagger.throwing_dagger",
+   "tags": [
+    "physical",
+    "melee",
+    "ranged"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 120,
+    "rangeMeters": 20,
+    "castSeconds": 0.0,
+    "filler": true,
+    "preservesCombo": true
+   }
+  },
+  {
+   "id": "rog.mug",
+   "name": "奪取",
+   "sourceActionIds": [
+    2248
+   ],
+   "sourceUnlockLevel": 15,
+   "iconId": 613,
+   "minPermanentLevel": 15,
+   "category": "active",
+   "jobIds": [
+    "ROG"
+   ],
+   "familyId": "dagger.mug",
+   "tags": [
+    "physical",
+    "debuff"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "element": "physical",
+    "potency": 150,
+    "cooldownSeconds": 120.0,
+    "castSeconds": 0.0,
+    "applyStatus": { "sourceStatusId": 638,
+     "id": "mug",
+     "name": "受傷加重",
+     "target": "target",
+     "seconds": 20,
+     "damageTakenMultiplier": 1.05
+    }
+   }
+  },
+  {
+   "id": "nin.assassinate",
+   "name": "斷絕",
+   "sourceActionIds": [
+    2246
+   ],
+   "sourceUnlockLevel": 40,
+   "iconId": 612,
+   "minPermanentLevel": 40,
+   "category": "active",
+   "jobIds": [
+    "NIN"
+   ],
+   "familyId": "dagger.assassinate",
+   "tags": [
+    "physical",
+    "melee"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "element": "physical",
+    "potency": 200,
+    "cooldownSeconds": 60.0,
+    "castSeconds": 0.0
+   }
+  }
+ ],
+ "builds": [
+  {
+   "id": "rog.foundation",
+   "name": "雙劍基礎",
+   "jobIds": [
+    "ROG"
+   ],
+   "startingAbilityIds": [
+    "rog.spinning_edge"
+   ],
+   "preferredTags": [
+    "melee",
+    "combo"
+   ],
+   "preferredFamilyIds": [
+    "dagger.spinning_edge",
+    "dagger.gust_slash"
+   ],
+   "abilityPriority": [
+    "rog.aeolian_edge",
+    "rog.gust_slash",
+    "rog.spinning_edge"
+   ],
+   "approachDistance": 2.4,
+   "burstPolicy": "contextual"
+  },
+  {
+   "id": "nin.foundation",
+   "name": "忍者・影刃連擊",
+   "jobIds": [
+    "NIN"
+   ],
+   "startingAbilityIds": [
+    "rog.spinning_edge",
+    "rog.gust_slash"
+   ],
+   "preferredTags": [
+    "melee",
+    "combo"
+   ],
+   "preferredFamilyIds": [
+    "dagger.spinning_edge",
+    "dagger.aeolian_edge"
+   ],
+   "abilityPriority": [
+    "rog.aeolian_edge",
+    "rog.gust_slash",
+    "rog.spinning_edge"
+   ],
+   "approachDistance": 2.4,
+   "burstPolicy": "contextual"
+  }
+ ]
+}

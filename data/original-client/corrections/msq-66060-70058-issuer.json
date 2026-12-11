@@ -1,0 +1,39 @@
+{
+ "schema": "lane-batch2-corrections/1",
+ "corrections": [
+  {
+   "quests": [
+    66060,
+    70058
+   ],
+   "field": "issuer",
+   "wrong": {
+    "enpcBaseId": 1034221,
+    "where": "work/lane-msq/out/msq-2.0-plan.json (66060), work/lane-world-data baselines (npc-placement-missing 1 open), data/original-client/quests/scenes/66060.json define"
+   },
+   "right": {
+    "enpcBaseId": 1006657,
+    "name": "勞班",
+    "territory": 147,
+    "placements": [
+     {
+      "territory": 147,
+      "instanceId": 4270118,
+      "position": [
+       -294.7905,
+       88,
+       -225.1485
+      ],
+      "policy": "standing",
+      "name": "勞班"
+     }
+    ]
+   },
+   "evidence": {
+    "questSheet": "Quest row 66060 Column2 = 1006657 and row 70058 Column2 = 1006657 (issuer column, MEASURED from the installed TC sheet); row 66060 also has 1034221 in the script-parameter column 1470, ENpcResident 1034221 has an empty name (no placement can exist)",
+    "npcPlacement": "data/original-client/npcs/147.json already holds 1006657 勞班 standing"
+   },
+   "consequence": "no placement is missing for these two quests; the msq plan counts 66060 as the 1 open npc-placement-missing quest wrongly; patch the issuer field of msq-2.0-plan.json / blockers.json when the plan is regenerated"
+  }
+ ]
+}

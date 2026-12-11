@@ -1,0 +1,1313 @@
+{
+ "schema": "thm-progression/1",
+ "generatedBy": "work/original-client-run/level_packets.py --regen (local TC sheets read-only via tools/job_audit/local_excel.py)",
+ "levelRange": [
+  1,
+  50
+ ],
+ "sources": {
+  "sheetsRoot": "FINAL FANTASY XIV TC/素材提取/named_tables/exd (installed TC export, read-only)",
+  "ParamGrow": [
+   {
+    "file": "ParamGrow.exh",
+    "bytes": 102,
+    "sha256": "52404f809efee808211a87e40b07b038b0b278d54e7d427eda5a0a9edf0e4e97"
+   },
+   {
+    "file": "ParamGrow_0.exd",
+    "bytes": 11344,
+    "sha256": "0fc9b43d11180c9f589044656d5d9480e4d8acb0fb408db2b10101ddc154c18d"
+   }
+  ],
+  "ClassJob": [
+   {
+    "file": "ClassJob.exh",
+    "bytes": 242,
+    "sha256": "6d82cd84439269d6dda8fcef31c4fd631c5d45f8f0e8ba61007c8616c6933820"
+   },
+   {
+    "file": "ClassJob_0_tc.exd",
+    "bytes": 7064,
+    "sha256": "96b81b6116f99dcb769d37d3f232128ae107767c602b786a0e593e4e889d16db"
+   }
+  ],
+  "Tribe": [
+   {
+    "file": "Tribe.exh",
+    "bytes": 82,
+    "sha256": "7bfa6347a0e7ebf6ed8b10dd76c5423eead7929116f9c2dc3a6c5de42dc39022"
+   },
+   {
+    "file": "Tribe_0_tc.exd",
+    "bytes": 960,
+    "sha256": "4dd9edf001db923786c1722dd42ef4d0e6fed66a84f16b2051e368e3239bba6b"
+   }
+  ],
+  "ClassJobCategory": [
+   {
+    "file": "ClassJobCategory.exh",
+    "bytes": 230,
+    "sha256": "385ac649c9305a03177af487571d17c6c5cf4bb50818a5c89c2a409a09d0fdf6"
+   },
+   {
+    "file": "ClassJobCategory_0_tc.exd",
+    "bytes": 25476,
+    "sha256": "998c14821ad263a0ac6d11f72fbbd10b38c80a6fde5f99d3f66edf2efe0c9c59"
+   }
+  ],
+  "Action": [
+   {
+    "file": "Action.exh",
+    "bytes": 322,
+    "sha256": "94c1bd096ec5d747e376d86a8a6c860428555a4811423e2379a0563a5855f80d"
+   },
+   {
+    "file": "Action_0_tc.exd",
+    "bytes": 4191272,
+    "sha256": "4d797f79c8011cb63fc9bb0e8cb894e5929f18096bd863a5ae3665c93df98dcf"
+   }
+  ],
+  "actionSchema": "tools/job_audit/schemas/Action.yml (Local 70-column TC Action omits upstream Unknown28 packed bit.)",
+  "exe": "work/original-client-study/ffxiv_dx11.exe (TC 7.3 copy, sha256 D0A0673B...)",
+  "reference": [
+   {
+    "repo": "https://github.com/SapphireServer/Sapphire",
+    "commit": "620aed104d06943b229c1dd2d18e60fd5088d76d",
+    "license": "AGPL-3.0",
+    "files": [
+     "src/world/Math/CalcStats.cpp (levelTable MAIN)",
+     "src/world/Actor/Player.cpp (calculateStats)",
+     "src/world/Manager/PlayerMgr.cpp (onGainExp, onLevelChanged)",
+     "src/world/Network/Util/PacketUtil.cpp (sendStatusUpdate, sendBaseParams)",
+     "src/common/Network/CommonActorControl.h (categories)"
+    ],
+    "use": "behaviour only; code written independently"
+   },
+   {
+    "repo": "https://github.com/xivdev/EXDSchema",
+    "commit": "branch latest (fetched 2026-12-06)",
+    "files": [
+     "ParamGrow.yml"
+    ],
+    "use": "ParamGrow column names"
+   },
+   {
+    "repo": "https://github.com/redstrate/Kawari",
+    "commit": "d6b7f9b72edcf7acac3075f6df2243f71d08f4b3",
+    "license": "AGPL-3.0",
+    "files": [
+     "src/ipc/zone/server/player_stats.rs",
+     "update_class_info.rs"
+    ],
+    "use": "PlayerStats field order (agrees with BaseParam.PacketIndex)"
+   }
+  ]
+ },
+ "columns": {
+  "ParamGrow": [
+   {
+    "col": 0,
+    "offset": 0,
+    "type": 6,
+    "name": "ExpToNext"
+   },
+   {
+    "col": 4,
+    "offset": 4,
+    "type": 6,
+    "name": "MpModifier"
+   },
+   {
+    "col": 5,
+    "offset": 8,
+    "type": 6,
+    "name": "BaseSpeed"
+   },
+   {
+    "col": 6,
+    "offset": 12,
+    "type": 6,
+    "name": "LevelModifier"
+   },
+   {
+    "col": 9,
+    "offset": 16,
+    "type": 6,
+    "name": "HuntingLogExpReward"
+   },
+   {
+    "col": 10,
+    "offset": 20,
+    "type": 6,
+    "name": "MonsterNoteSeals"
+   },
+   {
+    "col": 3,
+    "offset": 24,
+    "type": 5,
+    "name": "ScaledQuestXP"
+   },
+   {
+    "col": 8,
+    "offset": 26,
+    "type": 5,
+    "name": "HpModifier"
+   },
+   {
+    "col": 11,
+    "offset": 28,
+    "type": 5,
+    "name": "ItemLevelSync"
+   },
+   {
+    "col": 12,
+    "offset": 30,
+    "type": 5,
+    "name": "ProperDungeon"
+   },
+   {
+    "col": 13,
+    "offset": 32,
+    "type": 5,
+    "name": "ProperGuildOrder"
+   },
+   {
+    "col": 14,
+    "offset": 34,
+    "type": 5,
+    "name": "CraftingLevel"
+   },
+   {
+    "col": 1,
+    "offset": 36,
+    "type": 3,
+    "name": "AdditionalActions"
+   },
+   {
+    "col": 2,
+    "offset": 37,
+    "type": 3,
+    "name": "ApplyAction"
+   },
+   {
+    "col": 7,
+    "offset": 38,
+    "type": 3,
+    "name": "QuestExpModifier"
+   }
+  ],
+  "ParamGrowUse": "expToNext = ExpToNext (col0 @0); baseSpeed = BaseSpeed (col2 @8, the client cast-time \"sub\", MEASURED read 0x895a6d); levelModifier = LevelModifier (col3 @0xc, the divisor, MEASURED read 0x895a80). Equal for 1..50, they diverge from 51 (342/366).",
+  "ClassJob": "raw offsets: modifiers HP@56 MP@58 STR@60 VIT@62 DEX@64 INT@66 MND@68 PIE@70 (u16); ClassJobCategory@90, StartingLevel@101 (exe reads +0x65 in 0x196cdf8), ExpArrayIndex@104 (exe reads +0x68 in 0x9e7859). Names by value check (PLD 140/100/100/110/95/60/100, BLM INT 115).",
+  "Tribe": "STR@10 VIT@11 DEX@12 INT@13 MND@14 PIE@15 (i8), names from tools/territory/npcs/schemas_src/Tribe.yml",
+  "Action": "Cast100ms @0x14 (col37; read by the client cast-time function 0x895268), Recast100ms @0x16 (col39), CooldownGroup @0x2e (col40), ClassJobLevel @0x27 (col12; level gate 0x8a0adf/0x8a0b1b), ClassJob @0x37 (col10), ClassJobCategory @0x33 (col49), UnlockLink @4 (col48; gate 0x8aac70), IsRoleAction bit @0x3b, IsPvP bit @0x3d, IsPlayerAction bit @0x3e."
+ },
+ "tiers": {
+  "expToNext/baseSpeed/levelModifier": "MEASURED (local ParamGrow)",
+  "main": "REFERENCE (Sapphire levelTable MAIN; its SUB/DIV checked equal to local ParamGrow 1..50)",
+  "attribute formula": "REFERENCE (Sapphire calculateStats): floor(MAIN*ClassJob modifier/100) + Tribe bonus",
+  "sub-stats at BaseSpeed, Det = MAIN, AMP = INT, HMP = MND, AttackPower = STR, Haste 100": "REFERENCE (Sapphire); Tenacity/DirectHit at BaseSpeed INFERRED (Sapphire does not set them)",
+  "tribe bonus": "implementation_choice: applied only when the caller passes the character Tribe row",
+  "classJobs/tribes/actions": "MEASURED (local sheets)"
+ },
+ "playerStatsIndex": {
+  "0": 1,
+  "1": 2,
+  "2": 3,
+  "3": 4,
+  "4": 5,
+  "5": 6,
+  "6": 7,
+  "7": 8,
+  "8": 9,
+  "9": 10,
+  "10": 11,
+  "11": 14,
+  "12": 19,
+  "13": 20,
+  "14": 21,
+  "15": 22,
+  "16": 23,
+  "17": 24,
+  "18": 27,
+  "19": 33,
+  "20": 34,
+  "21": 36,
+  "22": 44,
+  "23": 45,
+  "24": 46,
+  "25": 47,
+  "26": 70,
+  "27": 71,
+  "28": 72,
+  "29": 73
+ },
+ "levels": [
+  {
+   "level": 1,
+   "expToNext": 300,
+   "baseSpeed": 56,
+   "levelModifier": 56,
+   "main": 20
+  },
+  {
+   "level": 2,
+   "expToNext": 450,
+   "baseSpeed": 57,
+   "levelModifier": 57,
+   "main": 21
+  },
+  {
+   "level": 3,
+   "expToNext": 630,
+   "baseSpeed": 60,
+   "levelModifier": 60,
+   "main": 22
+  },
+  {
+   "level": 4,
+   "expToNext": 970,
+   "baseSpeed": 62,
+   "levelModifier": 62,
+   "main": 24
+  },
+  {
+   "level": 5,
+   "expToNext": 1440,
+   "baseSpeed": 65,
+   "levelModifier": 65,
+   "main": 26
+  },
+  {
+   "level": 6,
+   "expToNext": 1940,
+   "baseSpeed": 68,
+   "levelModifier": 68,
+   "main": 27
+  },
+  {
+   "level": 7,
+   "expToNext": 3000,
+   "baseSpeed": 70,
+   "levelModifier": 70,
+   "main": 29
+  },
+  {
+   "level": 8,
+   "expToNext": 3920,
+   "baseSpeed": 73,
+   "levelModifier": 73,
+   "main": 31
+  },
+  {
+   "level": 9,
+   "expToNext": 4970,
+   "baseSpeed": 76,
+   "levelModifier": 76,
+   "main": 33
+  },
+  {
+   "level": 10,
+   "expToNext": 5900,
+   "baseSpeed": 78,
+   "levelModifier": 78,
+   "main": 35
+  },
+  {
+   "level": 11,
+   "expToNext": 7430,
+   "baseSpeed": 82,
+   "levelModifier": 82,
+   "main": 36
+  },
+  {
+   "level": 12,
+   "expToNext": 8620,
+   "baseSpeed": 85,
+   "levelModifier": 85,
+   "main": 38
+  },
+  {
+   "level": 13,
+   "expToNext": 10200,
+   "baseSpeed": 89,
+   "levelModifier": 89,
+   "main": 41
+  },
+  {
+   "level": 14,
+   "expToNext": 11300,
+   "baseSpeed": 93,
+   "levelModifier": 93,
+   "main": 44
+  },
+  {
+   "level": 15,
+   "expToNext": 13100,
+   "baseSpeed": 96,
+   "levelModifier": 96,
+   "main": 46
+  },
+  {
+   "level": 16,
+   "expToNext": 15200,
+   "baseSpeed": 100,
+   "levelModifier": 100,
+   "main": 49
+  },
+  {
+   "level": 17,
+   "expToNext": 17400,
+   "baseSpeed": 104,
+   "levelModifier": 104,
+   "main": 52
+  },
+  {
+   "level": 18,
+   "expToNext": 19600,
+   "baseSpeed": 109,
+   "levelModifier": 109,
+   "main": 54
+  },
+  {
+   "level": 19,
+   "expToNext": 21900,
+   "baseSpeed": 113,
+   "levelModifier": 113,
+   "main": 57
+  },
+  {
+   "level": 20,
+   "expToNext": 24300,
+   "baseSpeed": 116,
+   "levelModifier": 116,
+   "main": 60
+  },
+  {
+   "level": 21,
+   "expToNext": 27400,
+   "baseSpeed": 122,
+   "levelModifier": 122,
+   "main": 63
+  },
+  {
+   "level": 22,
+   "expToNext": 30600,
+   "baseSpeed": 127,
+   "levelModifier": 127,
+   "main": 67
+  },
+  {
+   "level": 23,
+   "expToNext": 33900,
+   "baseSpeed": 133,
+   "levelModifier": 133,
+   "main": 71
+  },
+  {
+   "level": 24,
+   "expToNext": 37300,
+   "baseSpeed": 138,
+   "levelModifier": 138,
+   "main": 74
+  },
+  {
+   "level": 25,
+   "expToNext": 40800,
+   "baseSpeed": 144,
+   "levelModifier": 144,
+   "main": 78
+  },
+  {
+   "level": 26,
+   "expToNext": 49200,
+   "baseSpeed": 150,
+   "levelModifier": 150,
+   "main": 81
+  },
+  {
+   "level": 27,
+   "expToNext": 54600,
+   "baseSpeed": 155,
+   "levelModifier": 155,
+   "main": 85
+  },
+  {
+   "level": 28,
+   "expToNext": 61900,
+   "baseSpeed": 162,
+   "levelModifier": 162,
+   "main": 89
+  },
+  {
+   "level": 29,
+   "expToNext": 65600,
+   "baseSpeed": 168,
+   "levelModifier": 168,
+   "main": 92
+  },
+  {
+   "level": 30,
+   "expToNext": 68400,
+   "baseSpeed": 173,
+   "levelModifier": 173,
+   "main": 97
+  },
+  {
+   "level": 31,
+   "expToNext": 74000,
+   "baseSpeed": 181,
+   "levelModifier": 181,
+   "main": 101
+  },
+  {
+   "level": 32,
+   "expToNext": 82700,
+   "baseSpeed": 188,
+   "levelModifier": 188,
+   "main": 106
+  },
+  {
+   "level": 33,
+   "expToNext": 88700,
+   "baseSpeed": 194,
+   "levelModifier": 194,
+   "main": 110
+  },
+  {
+   "level": 34,
+   "expToNext": 95000,
+   "baseSpeed": 202,
+   "levelModifier": 202,
+   "main": 115
+  },
+  {
+   "level": 35,
+   "expToNext": 102000,
+   "baseSpeed": 209,
+   "levelModifier": 209,
+   "main": 119
+  },
+  {
+   "level": 36,
+   "expToNext": 113000,
+   "baseSpeed": 215,
+   "levelModifier": 215,
+   "main": 124
+  },
+  {
+   "level": 37,
+   "expToNext": 121000,
+   "baseSpeed": 223,
+   "levelModifier": 223,
+   "main": 128
+  },
+  {
+   "level": 38,
+   "expToNext": 133000,
+   "baseSpeed": 229,
+   "levelModifier": 229,
+   "main": 134
+  },
+  {
+   "level": 39,
+   "expToNext": 142000,
+   "baseSpeed": 236,
+   "levelModifier": 236,
+   "main": 139
+  },
+  {
+   "level": 40,
+   "expToNext": 155000,
+   "baseSpeed": 244,
+   "levelModifier": 244,
+   "main": 144
+  },
+  {
+   "level": 41,
+   "expToNext": 163000,
+   "baseSpeed": 253,
+   "levelModifier": 253,
+   "main": 150
+  },
+  {
+   "level": 42,
+   "expToNext": 171000,
+   "baseSpeed": 263,
+   "levelModifier": 263,
+   "main": 155
+  },
+  {
+   "level": 43,
+   "expToNext": 179000,
+   "baseSpeed": 272,
+   "levelModifier": 272,
+   "main": 161
+  },
+  {
+   "level": 44,
+   "expToNext": 187000,
+   "baseSpeed": 283,
+   "levelModifier": 283,
+   "main": 166
+  },
+  {
+   "level": 45,
+   "expToNext": 195000,
+   "baseSpeed": 292,
+   "levelModifier": 292,
+   "main": 171
+  },
+  {
+   "level": 46,
+   "expToNext": 214000,
+   "baseSpeed": 302,
+   "levelModifier": 302,
+   "main": 177
+  },
+  {
+   "level": 47,
+   "expToNext": 229000,
+   "baseSpeed": 311,
+   "levelModifier": 311,
+   "main": 183
+  },
+  {
+   "level": 48,
+   "expToNext": 244000,
+   "baseSpeed": 322,
+   "levelModifier": 322,
+   "main": 189
+  },
+  {
+   "level": 49,
+   "expToNext": 259000,
+   "baseSpeed": 331,
+   "levelModifier": 331,
+   "main": 196
+  },
+  {
+   "level": 50,
+   "expToNext": 421000,
+   "baseSpeed": 341,
+   "levelModifier": 341,
+   "main": 202
+  }
+ ],
+ "classJobs": {
+  "1": {
+   "abbreviation": "GLA",
+   "modifiers": {
+    "HP": 130,
+    "MP": 100,
+    "STR": 95,
+    "VIT": 100,
+    "DEX": 90,
+    "INT": 50,
+    "MND": 95,
+    "PIE": 100
+   },
+   "classJobCategory": 30,
+   "startingLevel": 1,
+   "expArrayIndex": 1
+  },
+  "2": {
+   "abbreviation": "PGL",
+   "modifiers": {
+    "HP": 105,
+    "MP": 100,
+    "STR": 100,
+    "VIT": 95,
+    "DEX": 100,
+    "INT": 45,
+    "MND": 85,
+    "PIE": 100
+   },
+   "classJobCategory": 30,
+   "startingLevel": 1,
+   "expArrayIndex": 0
+  },
+  "3": {
+   "abbreviation": "MRD",
+   "modifiers": {
+    "HP": 135,
+    "MP": 100,
+    "STR": 100,
+    "VIT": 100,
+    "DEX": 90,
+    "INT": 30,
+    "MND": 50,
+    "PIE": 100
+   },
+   "classJobCategory": 30,
+   "startingLevel": 1,
+   "expArrayIndex": 2
+  },
+  "4": {
+   "abbreviation": "LNC",
+   "modifiers": {
+    "HP": 110,
+    "MP": 100,
+    "STR": 105,
+    "VIT": 100,
+    "DEX": 95,
+    "INT": 40,
+    "MND": 60,
+    "PIE": 100
+   },
+   "classJobCategory": 30,
+   "startingLevel": 1,
+   "expArrayIndex": 4
+  },
+  "5": {
+   "abbreviation": "ARC",
+   "modifiers": {
+    "HP": 100,
+    "MP": 100,
+    "STR": 85,
+    "VIT": 95,
+    "DEX": 105,
+    "INT": 80,
+    "MND": 75,
+    "PIE": 100
+   },
+   "classJobCategory": 30,
+   "startingLevel": 1,
+   "expArrayIndex": 3
+  },
+  "6": {
+   "abbreviation": "CNJ",
+   "modifiers": {
+    "HP": 100,
+    "MP": 100,
+    "STR": 50,
+    "VIT": 95,
+    "DEX": 100,
+    "INT": 100,
+    "MND": 105,
+    "PIE": 100
+   },
+   "classJobCategory": 31,
+   "startingLevel": 1,
+   "expArrayIndex": 6
+  },
+  "7": {
+   "abbreviation": "THM",
+   "modifiers": {
+    "HP": 100,
+    "MP": 100,
+    "STR": 40,
+    "VIT": 95,
+    "DEX": 95,
+    "INT": 105,
+    "MND": 70,
+    "PIE": 100
+   },
+   "classJobCategory": 31,
+   "startingLevel": 1,
+   "expArrayIndex": 5
+  },
+  "19": {
+   "abbreviation": "PLD",
+   "modifiers": {
+    "HP": 140,
+    "MP": 100,
+    "STR": 100,
+    "VIT": 110,
+    "DEX": 95,
+    "INT": 60,
+    "MND": 100,
+    "PIE": 100
+   },
+   "classJobCategory": 30,
+   "startingLevel": 1,
+   "expArrayIndex": 1
+  },
+  "20": {
+   "abbreviation": "MNK",
+   "modifiers": {
+    "HP": 110,
+    "MP": 100,
+    "STR": 110,
+    "VIT": 100,
+    "DEX": 105,
+    "INT": 50,
+    "MND": 90,
+    "PIE": 100
+   },
+   "classJobCategory": 30,
+   "startingLevel": 1,
+   "expArrayIndex": 0
+  },
+  "21": {
+   "abbreviation": "WAR",
+   "modifiers": {
+    "HP": 145,
+    "MP": 100,
+    "STR": 105,
+    "VIT": 110,
+    "DEX": 95,
+    "INT": 40,
+    "MND": 55,
+    "PIE": 100
+   },
+   "classJobCategory": 30,
+   "startingLevel": 1,
+   "expArrayIndex": 2
+  },
+  "22": {
+   "abbreviation": "DRG",
+   "modifiers": {
+    "HP": 115,
+    "MP": 100,
+    "STR": 115,
+    "VIT": 105,
+    "DEX": 100,
+    "INT": 45,
+    "MND": 65,
+    "PIE": 100
+   },
+   "classJobCategory": 30,
+   "startingLevel": 1,
+   "expArrayIndex": 4
+  },
+  "23": {
+   "abbreviation": "BRD",
+   "modifiers": {
+    "HP": 105,
+    "MP": 100,
+    "STR": 90,
+    "VIT": 100,
+    "DEX": 115,
+    "INT": 85,
+    "MND": 80,
+    "PIE": 100
+   },
+   "classJobCategory": 30,
+   "startingLevel": 1,
+   "expArrayIndex": 3
+  },
+  "24": {
+   "abbreviation": "WHM",
+   "modifiers": {
+    "HP": 105,
+    "MP": 100,
+    "STR": 55,
+    "VIT": 100,
+    "DEX": 105,
+    "INT": 105,
+    "MND": 115,
+    "PIE": 100
+   },
+   "classJobCategory": 31,
+   "startingLevel": 1,
+   "expArrayIndex": 6
+  },
+  "25": {
+   "abbreviation": "BLM",
+   "modifiers": {
+    "HP": 105,
+    "MP": 100,
+    "STR": 45,
+    "VIT": 100,
+    "DEX": 100,
+    "INT": 115,
+    "MND": 75,
+    "PIE": 100
+   },
+   "classJobCategory": 31,
+   "startingLevel": 1,
+   "expArrayIndex": 5
+  },
+  "26": {
+   "abbreviation": "ACN",
+   "modifiers": {
+    "HP": 100,
+    "MP": 100,
+    "STR": 85,
+    "VIT": 95,
+    "DEX": 95,
+    "INT": 105,
+    "MND": 75,
+    "PIE": 100
+   },
+   "classJobCategory": 31,
+   "startingLevel": 1,
+   "expArrayIndex": 18
+  },
+  "27": {
+   "abbreviation": "SMN",
+   "modifiers": {
+    "HP": 105,
+    "MP": 100,
+    "STR": 90,
+    "VIT": 100,
+    "DEX": 100,
+    "INT": 115,
+    "MND": 80,
+    "PIE": 100
+   },
+   "classJobCategory": 31,
+   "startingLevel": 1,
+   "expArrayIndex": 18
+  },
+  "28": {
+   "abbreviation": "SCH",
+   "modifiers": {
+    "HP": 105,
+    "MP": 100,
+    "STR": 90,
+    "VIT": 100,
+    "DEX": 100,
+    "INT": 105,
+    "MND": 115,
+    "PIE": 100
+   },
+   "classJobCategory": 31,
+   "startingLevel": 1,
+   "expArrayIndex": 18
+  },
+  "29": {
+   "abbreviation": "ROG",
+   "modifiers": {
+    "HP": 103,
+    "MP": 100,
+    "STR": 80,
+    "VIT": 95,
+    "DEX": 100,
+    "INT": 60,
+    "MND": 70,
+    "PIE": 100
+   },
+   "classJobCategory": 30,
+   "startingLevel": 1,
+   "expArrayIndex": 19
+  },
+  "30": {
+   "abbreviation": "NIN",
+   "modifiers": {
+    "HP": 108,
+    "MP": 100,
+    "STR": 85,
+    "VIT": 100,
+    "DEX": 110,
+    "INT": 65,
+    "MND": 75,
+    "PIE": 100
+   },
+   "classJobCategory": 30,
+   "startingLevel": 1,
+   "expArrayIndex": 19
+  }
+ },
+ "tribes": {
+  "1": {
+   "STR": 2,
+   "VIT": 0,
+   "DEX": -1,
+   "INT": 3,
+   "MND": -1,
+   "PIE": 0
+  },
+  "2": {
+   "STR": 3,
+   "VIT": 2,
+   "DEX": 0,
+   "INT": -2,
+   "MND": 0,
+   "PIE": 0
+  },
+  "3": {
+   "STR": 0,
+   "VIT": -1,
+   "DEX": 3,
+   "INT": 2,
+   "MND": -1,
+   "PIE": 0
+  },
+  "4": {
+   "STR": 0,
+   "VIT": -1,
+   "DEX": 0,
+   "INT": 3,
+   "MND": 1,
+   "PIE": 0
+  },
+  "5": {
+   "STR": -1,
+   "VIT": -1,
+   "DEX": 3,
+   "INT": 2,
+   "MND": 0,
+   "PIE": 0
+  },
+  "6": {
+   "STR": -1,
+   "VIT": -2,
+   "DEX": 1,
+   "INT": 2,
+   "MND": 3,
+   "PIE": 0
+  },
+  "7": {
+   "STR": 2,
+   "VIT": 0,
+   "DEX": 3,
+   "INT": -1,
+   "MND": -1,
+   "PIE": 0
+  },
+  "8": {
+   "STR": -1,
+   "VIT": -2,
+   "DEX": 2,
+   "INT": 1,
+   "MND": 3,
+   "PIE": 0
+  },
+  "9": {
+   "STR": 2,
+   "VIT": 3,
+   "DEX": -1,
+   "INT": -2,
+   "MND": 1,
+   "PIE": 0
+  },
+  "10": {
+   "STR": 0,
+   "VIT": 3,
+   "DEX": -2,
+   "INT": 0,
+   "MND": 2,
+   "PIE": 0
+  },
+  "11": {
+   "STR": -1,
+   "VIT": -1,
+   "DEX": 2,
+   "INT": 0,
+   "MND": 3,
+   "PIE": 0
+  },
+  "12": {
+   "STR": 3,
+   "VIT": 2,
+   "DEX": 0,
+   "INT": 0,
+   "MND": -2,
+   "PIE": 0
+  },
+  "13": {
+   "STR": 3,
+   "VIT": 3,
+   "DEX": -3,
+   "INT": -3,
+   "MND": 3,
+   "PIE": 0
+  },
+  "14": {
+   "STR": 3,
+   "VIT": 3,
+   "DEX": -3,
+   "INT": -3,
+   "MND": 3,
+   "PIE": 0
+  },
+  "15": {
+   "STR": 0,
+   "VIT": -2,
+   "DEX": 3,
+   "INT": 1,
+   "MND": 1,
+   "PIE": 0
+  },
+  "16": {
+   "STR": -1,
+   "VIT": -1,
+   "DEX": 0,
+   "INT": 3,
+   "MND": 2,
+   "PIE": 0
+  }
+ },
+ "thmClassJobCategories": [
+  1,
+  8,
+  31,
+  34,
+  37,
+  40,
+  43,
+  46,
+  49,
+  52,
+  54,
+  55,
+  56,
+  57,
+  61,
+  62,
+  63,
+  71,
+  72,
+  74,
+  79,
+  82,
+  90,
+  108,
+  109,
+  116,
+  119,
+  120,
+  130,
+  142,
+  144,
+  185,
+  192,
+  193,
+  195,
+  198,
+  199
+ ],
+ "actions": [
+  {
+   "actionId": 141,
+   "name": "火焰",
+   "level": 2,
+   "cast100ms": 20,
+   "recast100ms": 25,
+   "cooldownGroup": 58,
+   "classJob": 7,
+   "classJobCategory": 55,
+   "actionCategory": 2,
+   "isRoleAction": false,
+   "unlockLink": 0,
+   "primaryCostType": 3,
+   "primaryCostValue": 8
+  },
+  {
+   "actionId": 142,
+   "name": "暴雪",
+   "level": 1,
+   "cast100ms": 20,
+   "recast100ms": 25,
+   "cooldownGroup": 58,
+   "classJob": 7,
+   "classJobCategory": 55,
+   "actionCategory": 2,
+   "isRoleAction": false,
+   "unlockLink": 0,
+   "primaryCostType": 3,
+   "primaryCostValue": 4
+  },
+  {
+   "actionId": 144,
+   "name": "雷電",
+   "level": 6,
+   "cast100ms": 0,
+   "recast100ms": 25,
+   "cooldownGroup": 58,
+   "classJob": 7,
+   "classJobCategory": 55,
+   "actionCategory": 2,
+   "isRoleAction": false,
+   "unlockLink": 0,
+   "primaryCostType": 10,
+   "primaryCostValue": 3870
+  },
+  {
+   "actionId": 147,
+   "name": "中火焰",
+   "level": 18,
+   "cast100ms": 30,
+   "recast100ms": 25,
+   "cooldownGroup": 58,
+   "classJob": 7,
+   "classJobCategory": 55,
+   "actionCategory": 2,
+   "isRoleAction": false,
+   "unlockLink": 0,
+   "primaryCostType": 3,
+   "primaryCostValue": 15
+  },
+  {
+   "actionId": 149,
+   "name": "星靈移位",
+   "level": 4,
+   "cast100ms": 0,
+   "recast100ms": 50,
+   "cooldownGroup": 2,
+   "classJob": 7,
+   "classJobCategory": 55,
+   "actionCategory": 4,
+   "isRoleAction": false,
+   "unlockLink": 0,
+   "primaryCostType": 0,
+   "primaryCostValue": 0
+  },
+  {
+   "actionId": 152,
+   "name": "大火焰",
+   "level": 35,
+   "cast100ms": 35,
+   "recast100ms": 25,
+   "cooldownGroup": 58,
+   "classJob": 7,
+   "classJobCategory": 55,
+   "actionCategory": 2,
+   "isRoleAction": false,
+   "unlockLink": 0,
+   "primaryCostType": 3,
+   "primaryCostValue": 20
+  },
+  {
+   "actionId": 155,
+   "name": "乙太步",
+   "level": 50,
+   "cast100ms": 0,
+   "recast100ms": 100,
+   "cooldownGroup": 3,
+   "classJob": 7,
+   "classJobCategory": 55,
+   "actionCategory": 4,
+   "isRoleAction": false,
+   "unlockLink": 0,
+   "primaryCostType": 0,
+   "primaryCostValue": 0
+  },
+  {
+   "actionId": 156,
+   "name": "崩潰",
+   "level": 15,
+   "cast100ms": 0,
+   "recast100ms": 25,
+   "cooldownGroup": 58,
+   "classJob": 7,
+   "classJobCategory": 55,
+   "actionCategory": 2,
+   "isRoleAction": false,
+   "unlockLink": 65886,
+   "primaryCostType": 3,
+   "primaryCostValue": 8
+  },
+  {
+   "actionId": 157,
+   "name": "魔法護盾",
+   "level": 30,
+   "cast100ms": 0,
+   "recast100ms": 1200,
+   "cooldownGroup": 22,
+   "classJob": 7,
+   "classJobCategory": 55,
+   "actionCategory": 4,
+   "isRoleAction": false,
+   "unlockLink": 65889,
+   "primaryCostType": 0,
+   "primaryCostValue": 0
+  },
+  {
+   "actionId": 7447,
+   "name": "中雷電",
+   "level": 26,
+   "cast100ms": 0,
+   "recast100ms": 25,
+   "cooldownGroup": 58,
+   "classJob": 7,
+   "classJobCategory": 55,
+   "actionCategory": 2,
+   "isRoleAction": false,
+   "unlockLink": 0,
+   "primaryCostType": 10,
+   "primaryCostValue": 3870
+  },
+  {
+   "actionId": 7559,
+   "name": "沉穩詠唱",
+   "level": 44,
+   "cast100ms": 0,
+   "recast100ms": 1200,
+   "cooldownGroup": 49,
+   "classJob": -1,
+   "classJobCategory": 120,
+   "actionCategory": 4,
+   "isRoleAction": true,
+   "unlockLink": 0,
+   "primaryCostType": 0,
+   "primaryCostValue": 0
+  },
+  {
+   "actionId": 7560,
+   "name": "昏亂",
+   "level": 8,
+   "cast100ms": 0,
+   "recast100ms": 900,
+   "cooldownGroup": 47,
+   "classJob": -1,
+   "classJobCategory": 116,
+   "actionCategory": 4,
+   "isRoleAction": true,
+   "unlockLink": 0,
+   "primaryCostType": 0,
+   "primaryCostValue": 0
+  },
+  {
+   "actionId": 7561,
+   "name": "即刻詠唱",
+   "level": 18,
+   "cast100ms": 0,
+   "recast100ms": 600,
+   "cooldownGroup": 44,
+   "classJob": -1,
+   "classJobCategory": 120,
+   "actionCategory": 4,
+   "isRoleAction": true,
+   "unlockLink": 0,
+   "primaryCostType": 0,
+   "primaryCostValue": 0
+  },
+  {
+   "actionId": 7562,
+   "name": "醒夢",
+   "level": 14,
+   "cast100ms": 0,
+   "recast100ms": 600,
+   "cooldownGroup": 45,
+   "classJob": -1,
+   "classJobCategory": 120,
+   "actionCategory": 4,
+   "isRoleAction": true,
+   "unlockLink": 0,
+   "primaryCostType": 0,
+   "primaryCostValue": 0
+  },
+  {
+   "actionId": 25793,
+   "name": "中暴雪",
+   "level": 12,
+   "cast100ms": 30,
+   "recast100ms": 25,
+   "cooldownGroup": 58,
+   "classJob": 7,
+   "classJobCategory": 55,
+   "actionCategory": 2,
+   "isRoleAction": false,
+   "unlockLink": 0,
+   "primaryCostType": 3,
+   "primaryCostValue": 8
+  },
+  {
+   "actionId": 25880,
+   "name": "催眠",
+   "level": 10,
+   "cast100ms": 25,
+   "recast100ms": 25,
+   "cooldownGroup": 58,
+   "classJob": -1,
+   "classJobCategory": 116,
+   "actionCategory": 2,
+   "isRoleAction": true,
+   "unlockLink": 0,
+   "primaryCostType": 3,
+   "primaryCostValue": 8
+  }
+ ]
+}

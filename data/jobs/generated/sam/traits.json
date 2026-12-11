@@ -1,0 +1,1236 @@
+{
+ "schemaVersion": 1,
+ "sourceClientVersion": "2026.11.05.0000.0000",
+ "job": {
+  "id": 34,
+  "abbr": "SAM",
+  "name": "武士",
+  "nameEnglish": "Samurai",
+  "role": "melee",
+  "parentId": null,
+  "parentAbbr": null,
+  "isBaseClass": false,
+  "startingLevel": 50,
+  "unlockQuestId": 68095,
+  "soulCrystalItemId": 17741,
+  "limitBreakActionIds": [
+   200,
+   201,
+   7861
+  ],
+  "replaceActionRow": 14,
+  "isLimitedJob": false
+ },
+ "provenanceLegend": {
+  "sheet": "read from a local TC sheet column (see evidence columnChecks)",
+  "parsed": "parsed from SeString-evaluated description text at the bracket's job/level",
+  "inferred": "derived by a documented rule; check rule/confidence",
+  "not-derivable-from-local-sheets": "local data does not carry this value; take it from the official guide"
+ },
+ "generatedBy": "tools/job_audit/build_skill_defs.py",
+ "draftPoolWarning": "Complete source inventory. Never use this list directly as a draft pool.",
+ "traits": [
+  {
+   "id": 208,
+   "name": "劍氣精通II",
+   "sheet": {
+    "level": 62,
+    "classJobId": 34,
+    "classJobCategory": 111,
+    "quest": null,
+    "icon": {
+     "id": 6151,
+     "path": "ui/icon/006000/006151.tex"
+    },
+    "value": 5
+   },
+   "description": "可以追加獲得劍氣量值\n發動條件：除居合術之外的戰技命中時",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "居合術",
+      "actionIds": [
+       7867
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：除居合術之外的戰技命中時",
+      "text": "除居合術之外的戰技命中時",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "除居合術之外的戰技命中時"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "可以追加獲得劍氣量值",
+      "residue": "可以追加獲得劍氣量值",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 215,
+   "name": "劍氣精通",
+   "sheet": {
+    "level": 52,
+    "classJobId": 34,
+    "classJobCategory": 111,
+    "quest": null,
+    "icon": {
+     "id": 6152,
+     "path": "ui/icon/006000/006152.tex"
+    },
+    "value": 0
+   },
+   "description": "可獲得劍氣量值\n發動條件：特定戰技命中時或發動心眼成功減輕所受的傷害時",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "心眼",
+      "actionIds": [
+       7498
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：特定戰技命中時或發動心眼成功減輕所受的傷害時",
+      "text": "特定戰技命中時或發動心眼成功減輕所受的傷害時",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "特定戰技命中時或發動心眼成功減輕所受的傷害時"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "可獲得劍氣量值",
+      "residue": "可獲得劍氣量值",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 277,
+   "name": "居合術效果提高",
+   "sheet": {
+    "level": 74,
+    "classJobId": 34,
+    "classJobCategory": 111,
+    "quest": null,
+    "icon": {
+     "id": 6153,
+     "path": "ui/icon/006000/006153.tex"
+    },
+    "value": 0
+   },
+   "description": "居合術的詠唱時間縮短到1.3秒\n同時為自身附加燕回返預備狀態\n持續時間：30秒\n發動條件：彼岸花之外的居合術發動時",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "居合術",
+      "actionIds": [
+       7867
+      ]
+     },
+     {
+      "name": "燕回返",
+      "actionIds": [
+       16483
+      ]
+     },
+     {
+      "name": "彼岸花",
+      "actionIds": [
+       7489
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "grantsEffect",
+      "confidence": "high",
+      "sourceSpan": "為自身附加燕回返預備狀態",
+      "name": "燕回返預備",
+      "target": "自身",
+      "knownStatusName": true
+     },
+     {
+      "kind": "duration",
+      "confidence": "high",
+      "sourceSpan": "持續時間：30秒",
+      "seconds": 30,
+      "subject": "燕回返預備",
+      "label": "持續時間"
+     },
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：彼岸花之外的居合術發動時",
+      "text": "彼岸花之外的居合術發動時",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "彼岸花之外的居合術發動時"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "居合術的詠唱時間縮短到1.3秒",
+      "residue": "居合術的詠唱時間縮短到1.3秒",
+      "state": "none"
+     },
+     {
+      "line": "同時為自身附加燕回返預備狀態",
+      "residue": "同時",
+      "state": "partial"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 278,
+   "name": "風月風花效果提高",
+   "sheet": {
+    "level": 78,
+    "classJobId": 34,
+    "classJobCategory": 111,
+    "quest": null,
+    "icon": {
+     "id": 6154,
+     "path": "ui/icon/006000/006154.tex"
+    },
+    "value": 0
+   },
+   "description": "風月與風花效果量提高到13%",
+   "parsed": {
+    "mentionsActions": [],
+    "modifications": [],
+    "items": [],
+    "unparsedFragments": [
+     {
+      "line": "風月與風花效果量提高到13%",
+      "residue": "風月與風花效果量提高到13%",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 443,
+   "name": "明鏡止水效果提高",
+   "sheet": {
+    "level": 76,
+    "classJobId": 34,
+    "classJobCategory": 111,
+    "quest": null,
+    "icon": {
+     "id": 6156,
+     "path": "ui/icon/006000/006156.tex"
+    },
+    "value": 2
+   },
+   "description": "明鏡止水變為累積技能\n累積次數：2",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "明鏡止水",
+      "actionIds": [
+       7499
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "明鏡止水",
+      "toName": "累積技能",
+      "fromIds": [
+       7499
+      ],
+      "toIds": [],
+      "sourceSpan": "明鏡止水變為累積技能",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "明鏡止水變為累積技能",
+      "fromName": "明鏡止水",
+      "toName": "累積技能"
+     },
+     {
+      "kind": "charges",
+      "confidence": "high",
+      "sourceSpan": "累積次數：2",
+      "value": 2
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 514,
+   "name": "意氣衝天效果提高",
+   "sheet": {
+    "level": 90,
+    "classJobId": 34,
+    "classJobCategory": 111,
+    "quest": null,
+    "icon": {
+     "id": 6157,
+     "path": "ui/icon/006000/006157.tex"
+    },
+    "value": 0
+   },
+   "description": "對自身附加奧義斬浪預備狀態\n持續時間：30秒\n發動條件：意氣衝天發動時",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "意氣衝天",
+      "actionIds": [
+       16482
+      ]
+     },
+     {
+      "name": "奧義斬浪",
+      "actionIds": [
+       25781
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "grantsEffect",
+      "confidence": "high",
+      "sourceSpan": "對自身附加奧義斬浪預備狀態",
+      "name": "奧義斬浪預備",
+      "target": "自身",
+      "knownStatusName": true
+     },
+     {
+      "kind": "duration",
+      "confidence": "high",
+      "sourceSpan": "持續時間：30秒",
+      "seconds": 30,
+      "subject": "奧義斬浪預備",
+      "label": "持續時間"
+     },
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：意氣衝天發動時",
+      "text": "意氣衝天發動時",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "意氣衝天發動時"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 519,
+   "name": "風雅精通",
+   "sheet": {
+    "level": 86,
+    "classJobId": 34,
+    "classJobCategory": 111,
+    "quest": null,
+    "icon": {
+     "id": 6158,
+     "path": "ui/icon/006000/006158.tex"
+    },
+    "value": 0
+   },
+   "description": "風雅變為風光",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "風雅",
+      "actionIds": [
+       7483
+      ]
+     },
+     {
+      "name": "風光",
+      "actionIds": [
+       25780
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "風雅",
+      "toName": "風光",
+      "fromIds": [
+       7483
+      ],
+      "toIds": [
+       25780
+      ],
+      "sourceSpan": "風雅變為風光",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "風雅變為風光",
+      "fromName": "風雅",
+      "toName": "風光"
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": [
+    {
+     "base": {
+      "id": 7483,
+      "name": "風雅"
+     },
+     "replacement": {
+      "id": 25780,
+      "name": "風光"
+     },
+     "source": "ReplaceAction[14].3",
+     "provenance": "sheet"
+    }
+   ]
+  },
+  {
+   "id": 520,
+   "name": "技能威力提高",
+   "sheet": {
+    "level": 66,
+    "classJobId": 34,
+    "classJobCategory": 111,
+    "quest": null,
+    "icon": {
+     "id": 6801,
+     "path": "ui/icon/006000/006801.tex"
+    },
+    "value": 0
+   },
+   "description": "部分技能的威力提高\n\n刃風的威力：200\n陣風的威力：120\n士風的威力：120",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "刃風",
+      "actionIds": [
+       7477
+      ]
+     },
+     {
+      "name": "陣風",
+      "actionIds": [
+       7478
+      ]
+     },
+     {
+      "name": "士風",
+      "actionIds": [
+       7479
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "刃風的威力：200",
+      "value": 200,
+      "condition": "刃風的",
+      "label": "刃風的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "陣風的威力：120",
+      "value": 120,
+      "condition": "陣風的",
+      "label": "陣風的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "士風的威力：120",
+      "value": 120,
+      "condition": "士風的",
+      "label": "士風的威力"
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "部分技能的威力提高",
+      "residue": "部分技能的威力提高",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 521,
+   "name": "技能威力提高II",
+   "sheet": {
+    "level": 84,
+    "classJobId": 34,
+    "classJobCategory": 111,
+    "quest": null,
+    "icon": {
+     "id": 6802,
+     "path": "ui/icon/006000/006802.tex"
+    },
+    "value": 0
+   },
+   "description": "部分技能的威力提高\n\n月光的威力：110\n花車的威力：110\n雪風的威力：110",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "雪風",
+      "actionIds": [
+       7480
+      ]
+     },
+     {
+      "name": "月光",
+      "actionIds": [
+       7481
+      ]
+     },
+     {
+      "name": "花車",
+      "actionIds": [
+       7482
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "月光的威力：110",
+      "value": 110,
+      "condition": "月光的",
+      "label": "月光的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "花車的威力：110",
+      "value": 110,
+      "condition": "花車的",
+      "label": "花車的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "雪風的威力：110",
+      "value": 110,
+      "condition": "雪風的",
+      "label": "雪風的威力"
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "部分技能的威力提高",
+      "residue": "部分技能的威力提高",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 589,
+   "name": "心眼精通",
+   "sheet": {
+    "level": 82,
+    "classJobId": 34,
+    "classJobCategory": 111,
+    "quest": null,
+    "icon": {
+     "id": 6159,
+     "path": "ui/icon/006000/006159.tex"
+    },
+    "value": 0
+   },
+   "description": "心眼變為天眼通",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "天眼通",
+      "actionIds": [
+       36962
+      ]
+     },
+     {
+      "name": "心眼",
+      "actionIds": [
+       7498
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "心眼",
+      "toName": "天眼通",
+      "fromIds": [
+       7498
+      ],
+      "toIds": [
+       36962
+      ],
+      "sourceSpan": "心眼變為天眼通",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "心眼變為天眼通",
+      "fromName": "心眼",
+      "toName": "天眼通"
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": [
+    {
+     "base": {
+      "id": 7498,
+      "name": "心眼"
+     },
+     "replacement": {
+      "id": 36962,
+      "name": "天眼通"
+     },
+     "source": "ReplaceAction[14].4",
+     "provenance": "sheet"
+    }
+   ]
+  },
+  {
+   "id": 590,
+   "name": "刃風精通",
+   "sheet": {
+    "level": 92,
+    "classJobId": 34,
+    "classJobCategory": 111,
+    "quest": null,
+    "icon": {
+     "id": 6160,
+     "path": "ui/icon/006000/006160.tex"
+    },
+    "value": 0
+   },
+   "description": "刃風變為曉風",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "刃風",
+      "actionIds": [
+       7477
+      ]
+     },
+     {
+      "name": "曉風",
+      "actionIds": [
+       36963
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "刃風",
+      "toName": "曉風",
+      "fromIds": [
+       7477
+      ],
+      "toIds": [
+       36963
+      ],
+      "sourceSpan": "刃風變為曉風",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "刃風變為曉風",
+      "fromName": "刃風",
+      "toName": "曉風"
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": [
+    {
+     "base": {
+      "id": 7477,
+      "name": "刃風"
+     },
+     "replacement": {
+      "id": 36963,
+      "name": "曉風"
+     },
+     "source": "ReplaceAction[14].5",
+     "provenance": "sheet"
+    }
+   ]
+  },
+  {
+   "id": 591,
+   "name": "必殺劍效果提高",
+   "sheet": {
+    "level": 94,
+    "classJobId": 34,
+    "classJobCategory": 111,
+    "quest": null,
+    "icon": {
+     "id": 6161,
+     "path": "ui/icon/006000/006161.tex"
+    },
+    "value": -600
+   },
+   "description": "必殺劍・紅蓮和必殺劍・閃影的冷卻時間縮短到60秒",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "必殺劍・紅蓮",
+      "actionIds": [
+       7496
+      ]
+     },
+     {
+      "name": "必殺劍・閃影",
+      "actionIds": [
+       16481
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [],
+    "unparsedFragments": [
+     {
+      "line": "必殺劍・紅蓮和必殺劍・閃影的冷卻時間縮短到60秒",
+      "residue": "必殺劍・紅蓮和必殺劍・閃影的冷卻時間縮短到60秒",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 592,
+   "name": "意氣衝天效果提高II",
+   "sheet": {
+    "level": 96,
+    "classJobId": 34,
+    "classJobCategory": 111,
+    "quest": null,
+    "icon": {
+     "id": 6162,
+     "path": "ui/icon/006000/006162.tex"
+    },
+    "value": 0
+   },
+   "description": "對自身附加殘心預備狀態\n持續時間：30秒\n發動條件：意氣衝天發動時",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "意氣衝天",
+      "actionIds": [
+       16482
+      ]
+     },
+     {
+      "name": "殘心",
+      "actionIds": [
+       36964
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "grantsEffect",
+      "confidence": "high",
+      "sourceSpan": "對自身附加殘心預備狀態",
+      "name": "殘心預備",
+      "target": "自身",
+      "knownStatusName": true
+     },
+     {
+      "kind": "duration",
+      "confidence": "high",
+      "sourceSpan": "持續時間：30秒",
+      "seconds": 30,
+      "subject": "殘心預備",
+      "label": "持續時間"
+     },
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：意氣衝天發動時",
+      "text": "意氣衝天發動時",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "意氣衝天發動時"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 593,
+   "name": "明鏡止水效果提高II",
+   "sheet": {
+    "level": 100,
+    "classJobId": 34,
+    "classJobCategory": 111,
+    "quest": null,
+    "icon": {
+     "id": 6163,
+     "path": "ui/icon/006000/006163.tex"
+    },
+    "value": 0
+   },
+   "description": "對自身附加天道狀態\n持續時間：30秒\n發動條件：明鏡止水發動時\n持續時間內，天下五劍變為天道五劍，紛亂雪月花變為天道雪月花",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "紛亂雪月花",
+      "actionIds": [
+       7487
+      ]
+     },
+     {
+      "name": "天道雪月花",
+      "actionIds": [
+       36966
+      ]
+     },
+     {
+      "name": "明鏡止水",
+      "actionIds": [
+       7499
+      ]
+     },
+     {
+      "name": "天下五劍",
+      "actionIds": [
+       7488
+      ]
+     },
+     {
+      "name": "天道五劍",
+      "actionIds": [
+       36965
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "天下五劍",
+      "toName": "天道五劍",
+      "fromIds": [
+       7488
+      ],
+      "toIds": [
+       36965
+      ],
+      "sourceSpan": "天下五劍變為天道五劍",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     },
+     {
+      "kind": "replacementText",
+      "fromName": "紛亂雪月花",
+      "toName": "天道雪月花",
+      "fromIds": [
+       7487
+      ],
+      "toIds": [
+       36966
+      ],
+      "sourceSpan": "紛亂雪月花變為天道雪月花",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "grantsEffect",
+      "confidence": "high",
+      "sourceSpan": "對自身附加天道狀態",
+      "name": "天道",
+      "target": "自身",
+      "knownStatusName": true
+     },
+     {
+      "kind": "duration",
+      "confidence": "high",
+      "sourceSpan": "持續時間：30秒",
+      "seconds": 30,
+      "subject": "天道",
+      "label": "持續時間"
+     },
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：明鏡止水發動時",
+      "text": "明鏡止水發動時",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "明鏡止水發動時"
+       }
+      ]
+     },
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "天下五劍變為天道五劍",
+      "fromName": "天下五劍",
+      "toName": "天道五劍"
+     },
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "紛亂雪月花變為天道雪月花",
+      "fromName": "紛亂雪月花",
+      "toName": "天道雪月花"
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "持續時間內，天下五劍變為天道五劍，紛亂雪月花變為天道雪月花",
+      "residue": "持續時間內，",
+      "state": "partial"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 641,
+   "name": "牽制效果提高",
+   "sheet": {
+    "level": 98,
+    "classJobId": 0,
+    "classJobCategory": 114,
+    "quest": null,
+    "icon": {
+     "id": 6851,
+     "path": "ui/icon/006000/006851.tex"
+    },
+    "value": 0
+   },
+   "description": "牽制的持續時間延長到15秒",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "牽制",
+      "actionIds": [
+       7549
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [],
+    "unparsedFragments": [
+     {
+      "line": "牽制的持續時間延長到15秒",
+      "residue": "牽制的持續時間延長到15秒",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 642,
+   "name": "內丹效果提高",
+   "sheet": {
+    "level": 94,
+    "classJobId": 0,
+    "classJobCategory": 118,
+    "quest": null,
+    "icon": {
+     "id": 6852,
+     "path": "ui/icon/006000/006852.tex"
+    },
+    "value": 0
+   },
+   "description": "內丹的恢復力提高到800",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "內丹",
+      "actionIds": [
+       7541
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [],
+    "unparsedFragments": [
+     {
+      "line": "內丹的恢復力提高到800",
+      "residue": "內丹的恢復力提高到800",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 655,
+   "name": "技能威力提高III",
+   "sheet": {
+    "level": 94,
+    "classJobId": 34,
+    "classJobCategory": 111,
+    "quest": null,
+    "icon": {
+     "id": 6803,
+     "path": "ui/icon/006000/006803.tex"
+    },
+    "value": 0
+   },
+   "description": "部分技能的威力提高\n\n陣風的威力：140\n燕飛效果提高時燕飛的威力：270\n士風的威力：140\n月光的威力：160\n彼岸花持續傷害的威力：50\n花車的威力：160\n雪風的威力：160\n紛亂雪月花的威力：640\n回返雪月花的威力：640\n照破的威力：640\n奧義斬浪的威力：1000\n回返斬浪的威力：1000",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "紛亂雪月花",
+      "actionIds": [
+       7487
+      ]
+     },
+     {
+      "name": "回返雪月花",
+      "actionIds": [
+       16486
+      ]
+     },
+     {
+      "name": "奧義斬浪",
+      "actionIds": [
+       25781
+      ]
+     },
+     {
+      "name": "回返斬浪",
+      "actionIds": [
+       25782
+      ]
+     },
+     {
+      "name": "彼岸花",
+      "actionIds": [
+       7489
+      ]
+     },
+     {
+      "name": "陣風",
+      "actionIds": [
+       7478
+      ]
+     },
+     {
+      "name": "士風",
+      "actionIds": [
+       7479
+      ]
+     },
+     {
+      "name": "雪風",
+      "actionIds": [
+       7480
+      ]
+     },
+     {
+      "name": "月光",
+      "actionIds": [
+       7481
+      ]
+     },
+     {
+      "name": "花車",
+      "actionIds": [
+       7482
+      ]
+     },
+     {
+      "name": "燕飛",
+      "actionIds": [
+       7486
+      ]
+     },
+     {
+      "name": "照破",
+      "actionIds": [
+       16487
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "陣風的威力：140",
+      "value": 140,
+      "condition": "陣風的",
+      "label": "陣風的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "燕飛效果提高時燕飛的威力：270",
+      "value": 270,
+      "condition": "燕飛效果提高時燕飛的",
+      "label": "燕飛效果提高時燕飛的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "士風的威力：140",
+      "value": 140,
+      "condition": "士風的",
+      "label": "士風的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "月光的威力：160",
+      "value": 160,
+      "condition": "月光的",
+      "label": "月光的威力"
+     },
+     {
+      "kind": "dotPotency",
+      "confidence": "high",
+      "sourceSpan": "彼岸花持續傷害的威力：50",
+      "value": 50,
+      "label": "彼岸花持續傷害的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "花車的威力：160",
+      "value": 160,
+      "condition": "花車的",
+      "label": "花車的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "雪風的威力：160",
+      "value": 160,
+      "condition": "雪風的",
+      "label": "雪風的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "紛亂雪月花的威力：640",
+      "value": 640,
+      "condition": "紛亂雪月花的",
+      "label": "紛亂雪月花的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "回返雪月花的威力：640",
+      "value": 640,
+      "condition": "回返雪月花的",
+      "label": "回返雪月花的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "照破的威力：640",
+      "value": 640,
+      "condition": "照破的",
+      "label": "照破的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "奧義斬浪的威力：1000",
+      "value": 1000,
+      "condition": "奧義斬浪的",
+      "label": "奧義斬浪的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "回返斬浪的威力：1000",
+      "value": 1000,
+      "condition": "回返斬浪的",
+      "label": "回返斬浪的威力"
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "部分技能的威力提高",
+      "residue": "部分技能的威力提高",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  }
+ ]
+}

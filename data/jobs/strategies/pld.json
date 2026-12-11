@@ -1,0 +1,163 @@
+{
+ "schemaVersion": 1,
+ "job": "PLD",
+ "note": "New job: generic selector order plus tank rules from TC tooltips (no pre-data planner existed for GLA/PLD).",
+ "brackets": [
+  {
+   "fromLevel": 30,
+   "toLevel": 100,
+   "status": "pending-reference",
+   "source": "TC tooltips of the GLA/PLD Lv1-50 kit; recorded rotation differs (docs/jobs.md)",
+   "steps": [
+    {
+     "selector": "heal-forecast"
+    },
+    {
+     "selector": "cleanse"
+    },
+    {
+     "selector": "acquire-target"
+    },
+    {
+     "selector": "song"
+    },
+    {
+     "selector": "charged-arrow"
+    },
+    {
+     "selector": "haste-on-boss"
+    },
+    {
+     "selector": "mitigation-on-telegraph"
+    },
+    {
+     "selector": "barrier-when-low"
+    },
+    {
+     "selector": "combo-heal"
+    },
+    {
+     "id": "tank.provoke-loose",
+     "when": [
+      "in_combat",
+      "enemy.on_other_than_self",
+      "target.not_targeting_self"
+     ],
+     "do": [
+      "gla.provoke"
+     ],
+     "weave": true
+    },
+    {
+     "id": "tank.interrupt",
+     "when": [
+      "enemy.casting.interruptible"
+     ],
+     "do": [
+      "gla.interject",
+      "gla.low_blow"
+     ],
+     "weave": true
+    },
+    {
+     "id": "tank.invulnerable",
+     "when": [
+      "in_combat",
+      "self.hp.pct < 15"
+     ],
+     "do": [
+      "pld.hallowed_ground"
+     ],
+     "weave": true,
+     "note": "神聖領域 as the last resort."
+    },
+    {
+     "id": "tank.mitigate-buster",
+     "when": [
+      "incoming.tankbuster"
+     ],
+     "do": [
+      "gla.sentinel",
+      "gla.rampart",
+      "pld.sheltron"
+     ],
+     "weave": true
+    },
+    {
+     "id": "tank.mitigate-low",
+     "when": [
+      "in_combat",
+      "self.hp.pct < 50"
+     ],
+     "do": [
+      "gla.sentinel",
+      "gla.rampart"
+     ],
+     "weave": true
+    },
+    {
+     "id": "gauge.sheltron",
+     "when": [
+      "in_combat",
+      "gauge:oath >= 100"
+     ],
+     "do": [
+      "pld.sheltron"
+     ],
+     "weave": true,
+     "note": "Spend 忠義 before it overcaps."
+    },
+    {
+     "id": "tank.knockback",
+     "when": [
+      "incoming.knockback"
+     ],
+     "do": [
+      "gla.arms_length"
+     ],
+     "weave": true
+    },
+    {
+     "id": "burst.fight-or-flight",
+     "when": [
+      "in_combat",
+      "burst.window",
+      "combat.in_melee_range"
+     ],
+     "do": [
+      "gla.fight_or_flight"
+     ],
+     "weave": true
+    },
+    {
+     "id": "ogcd.damage",
+     "when": [
+      "in_combat",
+      "combat.in_melee_range"
+     ],
+     "do": [
+      "pld.spirits_within",
+      "gla.circle_of_scorn"
+     ],
+     "weave": true
+    },
+    {
+     "id": "aoe.prominence",
+     "when": [
+      "combo.last:gla.total_eclipse",
+      "enemies.near.self(5) >= 3"
+     ],
+     "do": [
+      "pld.prominence"
+     ]
+    },
+    {
+     "selector": "area-sweep"
+    },
+    {
+     "selector": "priority"
+    }
+   ]
+  }
+ ]
+}

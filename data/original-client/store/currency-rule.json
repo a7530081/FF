@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "rule": "store-currency-v1",
+ "label": "implementation_choice (owner 2026-12-07: 戰利水晶 by chance from monster kills and from duty clears; numbers chosen here, no source)",
+ "currency": {"item": 36656, "name": "戰利水晶", "evidence": "SHEET Item 36656: ItemUICategory 100 (currency), StackSize 20000; stored as a bag stack on this route (whether the client's currency window lists it is a live measurement, HOOKS.md M4)"},
+ "fieldKill": {
+  "chance": "0.20 x rank factor, capped at 0.9",
+  "rankFactor": {"1": 1.0, "2": 1.5, "5": 2.5, "9": 4.0},
+  "rankSource": "FieldMonsterHpV3.Rank (1/2/5/9) of the defeated monster (rules data); unknown rank = 1",
+  "quantity": "1 + floor(level / 10)",
+  "roll": "deterministic: LootTable.StableSeed(\"store/\" + character + \"/\" + killKey) mixed by splitmix64, uniform [0,1) < chance",
+  "oncePer": "kill key (the same key as InventoryHost.OnEnemyDefeated: \"<slain>-<generation>\"), kept in ClientStoreState.AwardKeys (last 512) and the host's set"
+ },
+ "dutyClear": {
+  "base": {"dungeon": 40, "guildhest": 20, "trial": 60, "raid": 100, "alliance": 150, "deep-dungeon": 30, "other": 20},
+  "classFallback": "DutyDef has no duty class: party size 4 -> dungeon, 8 -> trial, 24 -> alliance, else other (IC)",
+  "amount": "round(base x (1 + level / 50)) x (2 on the first clear)",
+  "oncePer": "clear key (\"<cfc>-<instance>\")"
+ },
+ "prices": {"outfit-piece": 80, "mount": 1000, "minion": 200, "emote": 400, "hairstyle": 200, "facewear": 100, "orchestrion": 120, "rule": "IC category price; sell-gift items use the category price (owner: category average)"},
+ "pace": {
+  "model": "150 kills per hour (E20 MEASURED 10-20 s per kill plus 9 s between kills, IC); 3 dungeon clears per hour (IC)",
+  "table": [
+   {"level": 1, "killsPerHour": 30, "dungeonPerHour": 123, "mountHoursKills": 33.3, "outfitPieceMinutesKills": 160.0},
+   {"level": 15, "killsPerHour": 60, "dungeonPerHour": 156, "mountHoursKills": 16.7, "outfitPieceMinutesKills": 80.0},
+   {"level": 30, "killsPerHour": 120, "dungeonPerHour": 192, "mountHoursKills": 8.3, "outfitPieceMinutesKills": 40.0},
+   {"level": 50, "killsPerHour": 180, "dungeonPerHour": 240, "mountHoursKills": 5.6, "outfitPieceMinutesKills": 26.7},
+   {"level": 70, "killsPerHour": 240, "dungeonPerHour": 288, "mountHoursKills": 4.2, "outfitPieceMinutesKills": 20.0},
+   {"level": 90, "killsPerHour": 300, "dungeonPerHour": 336, "mountHoursKills": 3.3, "outfitPieceMinutesKills": 16.0},
+   {"level": 100, "killsPerHour": 330, "dungeonPerHour": 360, "mountHoursKills": 3.0, "outfitPieceMinutesKills": 14.5}
+  ],
+  "tableSource": "printed by tests/Reimagined.Store.Checks pace_table_hours_per_item_printed (expected values; rank 1 only)",
+  "wholeCatalogue": "152,220 crystals for all 703 items = about 850 h of level-50 field kills; owner tuning knob: BaseKillChance / DutyBase in ClientStore.cs StoreCurrency"
+ },
+ "checks": ["kill_roll_is_deterministic_and_near_its_chance (20,000 seeds per rank within 0.02)", "award_is_idempotent_per_key", "duty_clear_award_by_class_level_and_first_clear", "pace_table_hours_per_item_printed"]
+}

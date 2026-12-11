@@ -1,0 +1,440 @@
+{
+ "schemaVersion": 1,
+ "sourceClientVersion": "2026.11.05.0000.0000",
+ "reference": "https://www.ffxiv.com.tw/web/intro/guide/battle/dragoon/",
+ "scope": "TC ClassJob 4 (LNC) and 22 (DRG), starter Item 1819. Everything from the TC Action sheet via data/jobs/generated/{lnc,drg}. Movement actions (龍翼滑翔, 迴避跳躍) are not modelled.",
+ "jobs": [
+  {
+   "id": "LNC",
+   "name": "槍術士",
+   "partyRole": "damage",
+   "sourceClassJobId": 4,
+   "startingTownId": "gridania",
+   "starterEquipmentId": "item.1819",
+   "progressionTrackId": "LNC",
+   "requiredRoleAbilityIds": [
+    "melee.second_wind",
+    "melee.leg_sweep"
+   ],
+   "allowedSkillIds": [
+    "lnc.true_thrust",
+    "lnc.vorpal_thrust",
+    "lnc.disembowel",
+    "lnc.full_thrust",
+    "lnc.chaos_thrust",
+    "lnc.piercing_talon",
+    "lnc.lance_charge",
+    "melee.second_wind",
+    "melee.leg_sweep"
+   ]
+  },
+  {
+   "id": "DRG",
+   "name": "龍騎士",
+   "partyRole": "damage",
+   "baseJobId": "LNC",
+   "progressionTrackId": "LNC",
+   "sourceClassJobId": 22,
+   "promotionLevel": 30,
+   "requiredUnlocks": [
+    "jobquest.66603"
+   ],
+   "requiredRoleAbilityIds": [
+    "melee.second_wind",
+    "melee.leg_sweep"
+   ],
+   "allowedSkillIds": [
+    "lnc.true_thrust",
+    "lnc.vorpal_thrust",
+    "lnc.disembowel",
+    "lnc.full_thrust",
+    "lnc.chaos_thrust",
+    "lnc.piercing_talon",
+    "lnc.lance_charge",
+    "drg.jump",
+    "drg.doom_spike",
+    "drg.dragonfire_dive",
+    "melee.second_wind",
+    "melee.leg_sweep"
+   ]
+  }
+ ],
+ "abilities": [
+  {
+   "id": "lnc.true_thrust",
+   "name": "精準刺",
+   "sourceActionIds": [
+    75
+   ],
+   "sourceUnlockLevel": 1,
+   "iconId": 310,
+   "minPermanentLevel": 1,
+   "category": "active",
+   "jobIds": [
+    "LNC"
+   ],
+   "familyId": "lance.true_thrust",
+   "tags": [
+    "physical",
+    "melee",
+    "combo"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 170,
+    "rangeMeters": 3,
+    "castSeconds": 0.0,
+    "filler": true
+   }
+  },
+  {
+   "id": "lnc.vorpal_thrust",
+   "name": "貫通刺",
+   "sourceActionIds": [
+    78
+   ],
+   "sourceUnlockLevel": 4,
+   "iconId": 312,
+   "minPermanentLevel": 4,
+   "category": "active",
+   "jobIds": [
+    "LNC"
+   ],
+   "familyId": "lance.vorpal_thrust",
+   "requiresAll": [
+    "lnc.true_thrust"
+   ],
+   "tags": [
+    "physical",
+    "melee",
+    "combo"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 100,
+    "rangeMeters": 3,
+    "castSeconds": 0.0,
+    "filler": true,
+    "comboAfter": "lnc.true_thrust",
+    "comboPotency": 250
+   }
+  },
+  {
+   "id": "lnc.disembowel",
+   "name": "開膛槍",
+   "sourceActionIds": [
+    87
+   ],
+   "sourceUnlockLevel": 18,
+   "iconId": 317,
+   "minPermanentLevel": 18,
+   "category": "active",
+   "jobIds": [
+    "LNC"
+   ],
+   "familyId": "lance.disembowel",
+   "requiresAll": [
+    "lnc.true_thrust"
+   ],
+   "tags": [
+    "physical",
+    "melee",
+    "combo",
+    "buff"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 100,
+    "rangeMeters": 3,
+    "castSeconds": 0.0,
+    "filler": true,
+    "comboAfter": "lnc.true_thrust",
+    "comboPotency": 210,
+    "comboApplyStatus": {
+     "id": "power_surge",
+     "name": "龍槍",
+     "sourceStatusId": 2720,
+     "target": "self",
+     "seconds": 30,
+     "damageDealtMultiplier": 1.1
+    }
+   }
+  },
+  {
+   "id": "lnc.full_thrust",
+   "name": "直刺",
+   "sourceActionIds": [
+    84
+   ],
+   "sourceUnlockLevel": 26,
+   "iconId": 314,
+   "minPermanentLevel": 26,
+   "category": "active",
+   "jobIds": [
+    "LNC"
+   ],
+   "familyId": "lance.full_thrust",
+   "requiresAll": [
+    "lnc.vorpal_thrust"
+   ],
+   "tags": [
+    "physical",
+    "melee",
+    "combo"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 100,
+    "rangeMeters": 3,
+    "castSeconds": 0.0,
+    "filler": true,
+    "comboAfter": "lnc.vorpal_thrust",
+    "comboPotency": 380
+   }
+  },
+  {
+   "id": "lnc.chaos_thrust",
+   "name": "櫻花怒放",
+   "sourceActionIds": [
+    88
+   ],
+   "sourceUnlockLevel": 50,
+   "iconId": 308,
+   "minPermanentLevel": 50,
+   "category": "active",
+   "jobIds": [
+    "LNC"
+   ],
+   "familyId": "lance.chaos_thrust",
+   "requiresAll": [
+    "lnc.disembowel"
+   ],
+   "tags": [
+    "physical",
+    "melee",
+    "combo"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 100,
+    "rangeMeters": 3,
+    "castSeconds": 0.0,
+    "filler": true,
+    "comboAfter": "lnc.disembowel",
+    "comboPotency": 220,
+    "comboApplyStatus": {
+     "id": "chaos_thrust",
+     "name": "櫻花怒放",
+     "target": "target",
+     "seconds": 24,
+     "dotPotency": 40
+    }
+   }
+  },
+  {
+   "id": "lnc.piercing_talon",
+   "name": "貫穿尖",
+   "sourceActionIds": [
+    90
+   ],
+   "sourceUnlockLevel": 15,
+   "iconId": 315,
+   "minPermanentLevel": 15,
+   "category": "active",
+   "jobIds": [
+    "LNC"
+   ],
+   "familyId": "lance.piercing_talon",
+   "tags": [
+    "physical",
+    "melee",
+    "ranged"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 150,
+    "rangeMeters": 20,
+    "castSeconds": 0.0,
+    "filler": true,
+    "preservesCombo": true
+   }
+  },
+  {
+   "id": "lnc.lance_charge",
+   "name": "猛槍",
+   "sourceActionIds": [
+    85
+   ],
+   "sourceUnlockLevel": 30,
+   "iconId": 309,
+   "minPermanentLevel": 30,
+   "category": "active",
+   "jobIds": [
+    "LNC"
+   ],
+   "familyId": "lance.lance_charge",
+   "tags": [
+    "physical",
+    "burst"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "cooldownSeconds": 60.0,
+    "castSeconds": 0.0,
+    "applyStatus": { "sourceStatusId": 1864,
+     "id": "lance_charge",
+     "name": "猛槍",
+     "target": "self",
+     "seconds": 20,
+     "damageDealtMultiplier": 1.1
+    }
+   }
+  },
+  {
+   "id": "drg.jump",
+   "name": "跳躍",
+   "sourceActionIds": [
+    92
+   ],
+   "sourceUnlockLevel": 30,
+   "iconId": 2576,
+   "minPermanentLevel": 30,
+   "category": "active",
+   "jobIds": [
+    "DRG"
+   ],
+   "familyId": "lance.jump",
+   "tags": [
+    "physical",
+    "melee"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "element": "physical",
+    "potency": 250,
+    "cooldownSeconds": 30.0,
+    "castSeconds": 0.0,
+    "rangeMeters": 20
+   }
+  },
+  {
+   "id": "drg.doom_spike",
+   "name": "死天槍",
+   "sourceActionIds": [
+    86
+   ],
+   "sourceUnlockLevel": 40,
+   "iconId": 306,
+   "minPermanentLevel": 40,
+   "category": "active",
+   "jobIds": [
+    "DRG"
+   ],
+   "familyId": "lance.doom_spike",
+   "tags": [
+    "physical",
+    "melee",
+    "area"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 110,
+    "rangeMeters": 0,
+    "castSeconds": 0.0,
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 10
+   }
+  },
+  {
+   "id": "drg.dragonfire_dive",
+   "name": "龍炎衝",
+   "sourceActionIds": [
+    96
+   ],
+   "sourceUnlockLevel": 50,
+   "iconId": 2578,
+   "minPermanentLevel": 50,
+   "category": "active",
+   "jobIds": [
+    "DRG"
+   ],
+   "familyId": "lance.dragonfire_dive",
+   "tags": [
+    "physical",
+    "area"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "element": "fire",
+    "potency": 500,
+    "cooldownSeconds": 120.0,
+    "castSeconds": 0.0,
+    "radiusMeters": 5,
+    "rangeMeters": 20,
+    "secondaryTargetMultiplier": 0.5
+   }
+  }
+ ],
+ "builds": [
+  {
+   "id": "lnc.foundation",
+   "name": "槍術基礎",
+   "jobIds": [
+    "LNC"
+   ],
+   "startingAbilityIds": [
+    "lnc.true_thrust"
+   ],
+   "preferredTags": [
+    "melee",
+    "combo"
+   ],
+   "preferredFamilyIds": [
+    "lance.true_thrust",
+    "lance.vorpal_thrust"
+   ],
+   "abilityPriority": [
+    "lnc.full_thrust",
+    "lnc.vorpal_thrust",
+    "lnc.true_thrust"
+   ],
+   "approachDistance": 2.4,
+   "burstPolicy": "contextual"
+  },
+  {
+   "id": "drg.foundation",
+   "name": "龍騎士・龍槍連刺",
+   "jobIds": [
+    "DRG"
+   ],
+   "startingAbilityIds": [
+    "lnc.true_thrust",
+    "lnc.vorpal_thrust"
+   ],
+   "preferredTags": [
+    "melee",
+    "combo"
+   ],
+   "preferredFamilyIds": [
+    "lance.true_thrust",
+    "lance.chaos_thrust"
+   ],
+   "abilityPriority": [
+    "lnc.chaos_thrust",
+    "lnc.full_thrust",
+    "lnc.disembowel",
+    "lnc.vorpal_thrust",
+    "lnc.true_thrust"
+   ],
+   "approachDistance": 2.4,
+   "burstPolicy": "contextual"
+  }
+ ]
+}

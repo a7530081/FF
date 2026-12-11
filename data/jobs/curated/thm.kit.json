@@ -1,0 +1,98 @@
+{
+ "schemaVersion": 1,
+ "job": "THM",
+ "autoRotation": {
+  "model": "elemental-v1",
+  "design": "docs/auto-rotation-design.md 3.9.1 (plan step 6); engine: src/Reimagined.Combat/ElementalRotation.cs",
+  "note": "Families list catalog ability ids best first (upgrade then base); the resolver takes the first owned, level-legal, ready member. Costs, minimum MP and soul cost come from the catalog via the engine, never from this file.",
+  "families": {
+   "thunderSingle": ["blm.high_thunder", "blm.thunder_iii", "thm.thunder"],
+   "thunderArea": ["blm.high_thunder_ii", "blm.thunder_iv", "thm.thunder_ii"]
+  },
+  "thresholds": {
+   "neutralFireManaFraction": {"value": 0.96, "source": "BMR xan/Casters/BLM.cs @30dea8fa25 (no element: MP >= 9600 -> fire), re-read 2026-12-06"},
+   "iceExitManaFraction": {"value": 0.96, "source": "BMR xan/Casters/BLM.cs @30dea8fa25 AlmostMaxMP (MaxMP * 0.96), re-read 2026-12-06"},
+   "thunderRefreshSeconds": {"value": 3, "source": "project-data: catalog thm.thunder refreshOnlyWhenRemainingBelow 3 (used when an owned DoT has no value). RSR's general refresh is a per-action GCD count and Wrath ST uses 5 s (re-read 2026-12-06), so 3 s is not a tool value."},
+   "thunderMovingRefreshSeconds": {"value": 6, "source": "RSR BLM_Reborn.cs @ab85a41d0d ThunderMovementRefreshSeconds 6.0, re-read 2026-12-06"},
+   "thunderTtkMinSeconds": {"value": 9, "source": "RSR BLM_Reborn.cs @ab85a41d0d ThunderTtkThreshold 9.0 (skip when ttk <= 9), re-read 2026-12-06"},
+   "maxDotTargets": {"value": 3, "source": "implementation_choice"},
+   "polyglotEndOfFightSeconds": {"value": 10, "source": "implementation_choice"},
+   "lucidManaFraction": {"value": 0.75, "source": "RSR BLM_Reborn.cs @ab85a41d0d AttackAbility (no Blizzard III, Umbral Ice, MP < 7500), re-read 2026-12-06"},
+   "amplifierMinSecondsToFullPolyglot": {"value": 10, "source": "BMR xan/Casters/BLM.cs @30dea8fa25 (MaxPolyglotIn > 10), re-read 2026-12-06"},
+   "leyLinesStillSeconds": {"value": 2.5, "source": "Wrath BLM_Helper.cs @e34e8b8489 UseLeyLines (TimeStoodStill > 2.5 s, not moving), re-read 2026-12-06"},
+   "leyLinesTtkMinSeconds": {"value": 20, "source": "implementation_choice (project-data rotations use 15-20 s gates)"}
+  }
+ },
+ "projectAbilities": [
+  {
+   "abilityId": "thm.quick_incantation",
+   "pool": true,
+   "reason": "Project-original draft ability with no TC action row; balance value local to V3.1."
+  },
+  {
+   "abilityId": "thm.frugal_formula",
+   "pool": true,
+   "reason": "Project-original draft ability with no TC action row; balance value local to V3.1."
+  },
+  {
+   "abilityId": "thm.frost_prism",
+   "pool": true,
+   "reason": "Project-original draft ability with no TC action row; balance value local to V3.1."
+  }
+ ],
+ "levelBindings": [
+  {
+   "abilityId": "thm.fire",
+   "actionId": 141,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "thm.blizzard",
+   "actionId": 142,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "thm.thunder",
+   "actionId": 144,
+   "keys": {
+    "potency": "potency",
+    "dotPotency": "dotPotency"
+   }
+  },
+  {
+   "abilityId": "thm.fire_ii",
+   "actionId": 147,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "thm.scathe",
+   "actionId": 156,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "thm.thunder_ii",
+   "actionId": 7447,
+   "keys": {
+    "potency": "potency",
+    "dotPotency": "dotPotency"
+   }
+  },
+  {
+   "abilityId": "thm.blizzard_ii",
+   "actionId": 25793,
+   "keys": {
+    "potency": "potency"
+   }
+  }
+ ],
+ "resources": [],
+ "traits": []
+}

@@ -1,0 +1,1658 @@
+{
+  "schemaVersion": 1,
+  "job": "BLU",
+  "jobId": 36,
+  "names": {
+    "tc": "青魔道士",
+    "en": "Blue Mage"
+  },
+  "kind": "job",
+  "inheritsClass": null,
+  "clientVersion": "2026.11.05.0000.0000",
+  "outline": true,
+  "dataBasis": "TC Action/Trait/ClassJob sheets (S1) plus S2/S3 for the limited-job rules. Outline only.",
+  "startableRange": {
+    "min": 1,
+    "max": 80,
+    "note": "Sheet StartingLevel 1; cap 80 from S2/S3 (not in the sheet)."
+  },
+  "spellSetModel": {
+    "activeSlots": 24,
+    "savedSets": 5,
+    "lockedInCombat": true,
+    "source": [
+      "S2",
+      "S3"
+    ],
+    "learning": "witness the enemy ability, enemy must be defeated with the player alive; 100% in level-synced duties, star-rank dependent chance otherwise (about 5% for the hardest tier); party members share the spell (S3). Two spells always drop for job quests. Whalaqee Totems and Masked Carnivale (32 stages, Lv50) give others (S2).",
+    "sheetGating": "S1: every blue-magic action row is ClassLevel 1 with an UnlockLink value (102-224 and 461); the sheet carries no level or tier for acquisition.",
+    "levelBasedSlots": "not stated by S2/S3/S1: unresolved"
+  },
+  "patchNotes": "S1 is the 7.3-era TC client; S2 and S3 are current global/community pages (job added 4.5, cap 80). The TC sheet already contains post-6.x spells (rows to 34582, e.g. 終有一死), matching the Endwalker-era set. TC names are verbatim from the sheet; English names in this file are recall-level and unverified.",
+  "sources": [
+    {
+      "id": "S1",
+      "name": "TC local Action/Trait sheets (jobdata/BLU.txt)",
+      "url": "local:D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd (Action, Trait, ClassJob)",
+      "type": "tc-local-sheet",
+      "patch": "2026.11.05.0000.0000",
+      "retrieved": "2026-12-04",
+      "fetchStatus": "read",
+      "note": "125 blue-magic rows 11383-34582 (all ClassLevel 1, quest/unlock-gated by UnlockLink 102-224, 461), role rows 7559-7562/7560/25880 (Lv8/10/14/18/44), Traits 219-224 (Lv1/10/20/30/40/50: 學習, then x1.1..x1.5 skill effect), ClassJob row 36 StartingLevel column = 1."
+    },
+    {
+      "id": "S2",
+      "name": "NA official job guide: Blue Mage",
+      "url": "https://na.finalfantasyxiv.com/jobguide/bluemage/",
+      "type": "official-global",
+      "patch": "current NA guide",
+      "retrieved": "2026-12-04",
+      "fetchStatus": "fetched HTTP 200",
+      "note": "Limited job, Lv1-80, up to 24 active actions, 5 saved sets, no change in combat, spells learned from enemies (not by level), Whalaqee Totems, Masked Carnivale (32 stages, entry Lv50). No rotation, no Moon Flute/Mimicry text."
+    },
+    {
+      "id": "S3",
+      "name": "Console Games Wiki: Blue Mage",
+      "url": "https://ffxiv.consolegameswiki.com/wiki/Blue_Mage",
+      "type": "community",
+      "patch": "added 4.5; current wiki",
+      "retrieved": "2026-12-04",
+      "fetchStatus": "fetched HTTP 200 (read 0-200000 of 212673 chars)",
+      "note": "Level cap 80, 100% learn chance in level-synced duties, 24 actives / 5 sets, Aetherial Mimicry roles, 'no job gauge or traditional combos; strongest damage from stacking individual spell effects'. No level-based slot count."
+    },
+    {
+      "id": "S4",
+      "name": "The Balance: Blue Mage basic guide",
+      "url": "https://www.thebalanceffxiv.com/jobs/casters/blue-mage/basic-guide/",
+      "type": "community",
+      "patch": "n/a",
+      "retrieved": "2026-12-04",
+      "fetchStatus": "HTTP 404",
+      "note": "No page; no content used."
+    },
+    {
+      "id": "S5",
+      "name": "bilibili Blue Mage 6.45 rotation / leveling articles (opus 862612961313685505, 675607...)",
+      "url": "https://www.bilibili.com/opus/862612961313685505",
+      "type": "community",
+      "patch": "6.45",
+      "retrieved": "2026-12-04",
+      "fetchStatus": "fetch returned a bilibili CAPTCHA page, no article text (both opus URLs)",
+      "note": "No article text; no content used."
+    }
+  ],
+  "conditionVocabulary": [
+    "see work/job_rotations/SCHEMA.md",
+    "blu.spell.learned:<id>  (the spell has been learned and is in the player's active set; the set is locked in combat, max 24 actives per S2)",
+    "blu.mimicry:<tank|dps|healer> active  (乙太複製 state)"
+  ],
+  "brackets": [
+    {
+      "id": "BLU.b1",
+      "levelMin": 1,
+      "levelMax": 9,
+      "kitChange": "Start of job (sheet StartingLevel 1, cap 80). Trait 219 學習. No level-gated spells; the active set is built from learned spells. Spells are learned from monsters (not by level, S2/S3); sheet lists all 125 spells as level 1 with UnlockLink gates. Trait multipliers: Lv1 學習 (learn), Lv10 x1.1, Lv20 x1.2, Lv30 x1.3, Lv40 x1.4, Lv50 x1.5 (traits 219-224).",
+      "newActions": [],
+      "singleTarget": [
+        {
+          "id": "BLU.b1.st.1",
+          "when": "high-potency cooldown spells, in descending potency per cast (use on cooldown)",
+          "cond": [],
+          "do": [
+            {
+              "actionId": 34582,
+              "name": "終有一死"
+            },
+            {
+              "actionId": 23290,
+              "name": "月下彼岸花",
+              "en": "Nightbloom"
+            },
+            {
+              "actionId": 23264,
+              "name": "魚叉三段",
+              "en": "Triple Trident"
+            },
+            {
+              "actionId": 34576,
+              "name": "斷罪飛翔",
+              "en": "Winged Reprobation"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Rows 34582 (800, cdg21), 23290 (400 plus a 75/tick 60s DoT, cdg19 with 23287), 23264 (3 hits x 150, 90s), 34576 (300/400, 90s). Potency per cast above the 2.5s filler spells (about 200-220).",
+          "note": "Spell availability depends on what the player learned; order is only a priority, each is gated on cooldown.ready."
+        },
+        {
+          "id": "BLU.b1.st.2",
+          "when": "filler GCD",
+          "cond": [],
+          "do": [
+            {
+              "actionId": 18308,
+              "name": "音爆",
+              "en": "Sonic Boom"
+            },
+            {
+              "actionId": 11385,
+              "name": "水槍",
+              "en": "Water Cannon"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Rows 18308 (210, cast 1.0) vs 11385 (200, cast 2.0): the shorter cast loses less to cast-time; both fit 2.5s GCD.",
+          "note": "Real filler depends on the learned set."
+        }
+      ],
+      "aoe": null,
+      "opener": null,
+      "burst": [
+        {
+          "id": "BLU.b1.burst.1",
+          "when": "open the damage window: Off-guard / Peculiar Light on the target",
+          "cond": [
+            "blu.spell.learned:11411",
+            "target.boss"
+          ],
+          "do": [
+            {
+              "actionId": 11411,
+              "name": "破防",
+              "en": "Off-guard"
+            },
+            {
+              "actionId": 11421,
+              "name": "驚奇光",
+              "en": "Peculiar Light"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Rows 11411/11421: +5% damage taken (all / magic only) for 15s, shared 60s group 5.",
+          "note": "Pick Peculiar Light only if the spell set is magic-heavy; the two share the cooldown."
+        },
+        {
+          "id": "BLU.b1.burst.2",
+          "when": "window start: Moon Flute",
+          "cond": [
+            "blu.spell.learned:11415",
+            "burst.window"
+          ],
+          "do": [
+            {
+              "actionId": 11415,
+              "name": "月之笛",
+              "en": "Moon Flute"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Row 11415: damage +50%, move speed +30% for 15s, then 15s of berserk (no spells/abilities). 15s fits about 6 GCDs at 2.5s, so only spells worth >= the debuff cost should be queued inside it.",
+          "note": "Cast time 2.0s, GCD 2.5. After 15s the player is locked out for 15s: do not start it with a long window remaining unless the burst plan covers it."
+        },
+        {
+          "id": "BLU.b1.burst.3",
+          "when": "next spell is a big hit: buff it first",
+          "cond": [
+            "blu.spell.learned:11393"
+          ],
+          "do": [
+            {
+              "actionId": 11393,
+              "name": "怒髮衝冠",
+              "en": "Bristle"
+            },
+            {
+              "actionId": 18309,
+              "name": "口笛",
+              "en": "Whistle"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Row 11393: next magic spell +50% (30s); row 18309: next physical spell +80% (30s, not with the charged buff).",
+          "note": "Choose Bristle for a magic spell and Whistle for a physical one."
+        },
+        {
+          "id": "BLU.b1.end.1",
+          "when": "last action of the fight: Final Sting",
+          "cond": [
+            "blu.spell.learned:11407",
+            "target.hp.pct<=5"
+          ],
+          "do": [
+            {
+              "actionId": 11407,
+              "name": "最終刺針",
+              "en": "Final Sting"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Row 11407: 2000 potency; afterwards the caster is incapacitated and gains 意志薄弱 (Weakness) for 600s, which also blocks other sacrificial spells.",
+          "note": "Only as a deliberate fight finisher; not in the default planner."
+        }
+      ],
+      "resource": [
+        {
+          "id": "BLU.b1.mp.1",
+          "when": "start of fight: choose Aetherial Mimicry from the party's DPS/healer/tank",
+          "cond": [
+            "blu.spell.learned:18322",
+            "blu.mimicry:dps absent"
+          ],
+          "do": [
+            {
+              "actionId": 18322,
+              "name": "乙太複製",
+              "en": "Aetherial Mimicry"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1",
+            "S3"
+          ],
+          "arithmetic": "Row 18322: copies a party member's role; DPS mimicry gives +20% crit and direct-hit rate and strengthens some spells (S1 text; S3 lists the three roles; the sheet row names it 乙太複製).",
+          "note": "Needs a friendly of the desired role; permanent until re-cast. Which mimicry boosts which spell is in each spell's tooltip (e.g. Matra Magic 50->100 potency per hit with DPS mimicry)."
+        },
+        {
+          "id": "BLU.b1.mp.2",
+          "when": "MP low",
+          "cond": [
+            "mp.pct<=20",
+            "blu.spell.learned:18305"
+          ],
+          "do": [
+            {
+              "actionId": 18305,
+              "name": "魔法錘",
+              "en": "Magic Hammer"
+            },
+            {
+              "actionId": 34578,
+              "name": "糖果手杖",
+              "en": "Candy Cane"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Rows 18305/34578: restore 10% max MP, 90s shared group 10 (cdg).",
+          "note": "Spell costs are 1-30 MP (S1)."
+        }
+      ],
+      "upkeep": [
+        {
+          "id": "BLU.b1.up.1",
+          "when": "target lacks the long DoT",
+          "cond": [
+            "blu.spell.learned:34579",
+            "status.target:必滅之炎 absent"
+          ],
+          "do": [
+            {
+              "actionId": 34579,
+              "name": "必滅之炎"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Row 34579: 40 potency per tick, no expiry while the target stays in combat; only one may exist at a time.",
+          "note": "Long fights only."
+        }
+      ],
+      "movement": [],
+      "defensiveUtility": [
+        {
+          "id": "BLU.b1.du.1",
+          "when": "incoming raidwide (Lv8)",
+          "cond": [
+            "incoming.raidwide"
+          ],
+          "do": [
+            {
+              "actionId": 7560,
+              "name": "昏亂",
+              "en": "Addle"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Row 7560: magic damage -10%, physical -5%.",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "BLU.b2",
+      "levelMin": 10,
+      "levelMax": 19,
+      "kitChange": "Lv10 trait x1.1, 催眠 (Sleep, 25880) Lv10, 昏亂 (Addle) Lv8, 醒夢 Lv14, 即刻詠唱 Lv18. Spell-set shape unchanged.",
+      "newActions": [
+        {
+          "id": 25880,
+          "name": "催眠",
+          "lv": 10
+        },
+        {
+          "id": 7562,
+          "name": "醒夢",
+          "lv": 14
+        },
+        {
+          "id": 7561,
+          "name": "即刻詠唱",
+          "lv": 18
+        }
+      ],
+      "singleTarget": [
+        {
+          "id": "BLU.b2.st.1",
+          "when": "high-potency cooldown spells, in descending potency per cast (use on cooldown)",
+          "cond": [],
+          "do": [
+            {
+              "actionId": 34582,
+              "name": "終有一死"
+            },
+            {
+              "actionId": 23290,
+              "name": "月下彼岸花",
+              "en": "Nightbloom"
+            },
+            {
+              "actionId": 23264,
+              "name": "魚叉三段",
+              "en": "Triple Trident"
+            },
+            {
+              "actionId": 34576,
+              "name": "斷罪飛翔",
+              "en": "Winged Reprobation"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Rows 34582 (800, cdg21), 23290 (400 plus a 75/tick 60s DoT, cdg19 with 23287), 23264 (3 hits x 150, 90s), 34576 (300/400, 90s). Potency per cast above the 2.5s filler spells (about 200-220).",
+          "note": "Spell availability depends on what the player learned; order is only a priority, each is gated on cooldown.ready."
+        },
+        {
+          "id": "BLU.b2.st.2",
+          "when": "filler GCD",
+          "cond": [],
+          "do": [
+            {
+              "actionId": 18308,
+              "name": "音爆",
+              "en": "Sonic Boom"
+            },
+            {
+              "actionId": 11385,
+              "name": "水槍",
+              "en": "Water Cannon"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Rows 18308 (210, cast 1.0) vs 11385 (200, cast 2.0): the shorter cast loses less to cast-time; both fit 2.5s GCD.",
+          "note": "Real filler depends on the learned set."
+        }
+      ],
+      "aoe": null,
+      "opener": null,
+      "burst": [
+        {
+          "id": "BLU.b2.burst.1",
+          "when": "open the damage window: Off-guard / Peculiar Light on the target",
+          "cond": [
+            "blu.spell.learned:11411",
+            "target.boss"
+          ],
+          "do": [
+            {
+              "actionId": 11411,
+              "name": "破防",
+              "en": "Off-guard"
+            },
+            {
+              "actionId": 11421,
+              "name": "驚奇光",
+              "en": "Peculiar Light"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Rows 11411/11421: +5% damage taken (all / magic only) for 15s, shared 60s group 5.",
+          "note": "Pick Peculiar Light only if the spell set is magic-heavy; the two share the cooldown."
+        },
+        {
+          "id": "BLU.b2.burst.2",
+          "when": "window start: Moon Flute",
+          "cond": [
+            "blu.spell.learned:11415",
+            "burst.window"
+          ],
+          "do": [
+            {
+              "actionId": 11415,
+              "name": "月之笛",
+              "en": "Moon Flute"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Row 11415: damage +50%, move speed +30% for 15s, then 15s of berserk (no spells/abilities). 15s fits about 6 GCDs at 2.5s, so only spells worth >= the debuff cost should be queued inside it.",
+          "note": "Cast time 2.0s, GCD 2.5. After 15s the player is locked out for 15s: do not start it with a long window remaining unless the burst plan covers it."
+        },
+        {
+          "id": "BLU.b2.burst.3",
+          "when": "next spell is a big hit: buff it first",
+          "cond": [
+            "blu.spell.learned:11393"
+          ],
+          "do": [
+            {
+              "actionId": 11393,
+              "name": "怒髮衝冠",
+              "en": "Bristle"
+            },
+            {
+              "actionId": 18309,
+              "name": "口笛",
+              "en": "Whistle"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Row 11393: next magic spell +50% (30s); row 18309: next physical spell +80% (30s, not with the charged buff).",
+          "note": "Choose Bristle for a magic spell and Whistle for a physical one."
+        },
+        {
+          "id": "BLU.b2.end.1",
+          "when": "last action of the fight: Final Sting",
+          "cond": [
+            "blu.spell.learned:11407",
+            "target.hp.pct<=5"
+          ],
+          "do": [
+            {
+              "actionId": 11407,
+              "name": "最終刺針",
+              "en": "Final Sting"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Row 11407: 2000 potency; afterwards the caster is incapacitated and gains 意志薄弱 (Weakness) for 600s, which also blocks other sacrificial spells.",
+          "note": "Only as a deliberate fight finisher; not in the default planner."
+        }
+      ],
+      "resource": [
+        {
+          "id": "BLU.b2.mp.1",
+          "when": "start of fight: choose Aetherial Mimicry from the party's DPS/healer/tank",
+          "cond": [
+            "blu.spell.learned:18322",
+            "blu.mimicry:dps absent"
+          ],
+          "do": [
+            {
+              "actionId": 18322,
+              "name": "乙太複製",
+              "en": "Aetherial Mimicry"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1",
+            "S3"
+          ],
+          "arithmetic": "Row 18322: copies a party member's role; DPS mimicry gives +20% crit and direct-hit rate and strengthens some spells (S1 text; S3 lists the three roles; the sheet row names it 乙太複製).",
+          "note": "Needs a friendly of the desired role; permanent until re-cast. Which mimicry boosts which spell is in each spell's tooltip (e.g. Matra Magic 50->100 potency per hit with DPS mimicry)."
+        },
+        {
+          "id": "BLU.b2.mp.2",
+          "when": "MP low",
+          "cond": [
+            "mp.pct<=20",
+            "blu.spell.learned:18305"
+          ],
+          "do": [
+            {
+              "actionId": 18305,
+              "name": "魔法錘",
+              "en": "Magic Hammer"
+            },
+            {
+              "actionId": 34578,
+              "name": "糖果手杖",
+              "en": "Candy Cane"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Rows 18305/34578: restore 10% max MP, 90s shared group 10 (cdg).",
+          "note": "Spell costs are 1-30 MP (S1)."
+        }
+      ],
+      "upkeep": [
+        {
+          "id": "BLU.b2.up.1",
+          "when": "target lacks the long DoT",
+          "cond": [
+            "blu.spell.learned:34579",
+            "status.target:必滅之炎 absent"
+          ],
+          "do": [
+            {
+              "actionId": 34579,
+              "name": "必滅之炎"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Row 34579: 40 potency per tick, no expiry while the target stays in combat; only one may exist at a time.",
+          "note": "Long fights only."
+        }
+      ],
+      "movement": [],
+      "defensiveUtility": [
+        {
+          "id": "BLU.b2.du.1",
+          "when": "incoming raidwide",
+          "cond": [
+            "incoming.raidwide"
+          ],
+          "do": [
+            {
+              "actionId": 7560,
+              "name": "昏亂",
+              "en": "Addle"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Row 7560.",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "BLU.b3",
+      "levelMin": 20,
+      "levelMax": 29,
+      "kitChange": "Lv20 trait x1.2.",
+      "newActions": [],
+      "singleTarget": [
+        {
+          "id": "BLU.b3.st.1",
+          "when": "high-potency cooldown spells, in descending potency per cast (use on cooldown)",
+          "cond": [],
+          "do": [
+            {
+              "actionId": 34582,
+              "name": "終有一死"
+            },
+            {
+              "actionId": 23290,
+              "name": "月下彼岸花",
+              "en": "Nightbloom"
+            },
+            {
+              "actionId": 23264,
+              "name": "魚叉三段",
+              "en": "Triple Trident"
+            },
+            {
+              "actionId": 34576,
+              "name": "斷罪飛翔",
+              "en": "Winged Reprobation"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Rows 34582 (800, cdg21), 23290 (400 plus a 75/tick 60s DoT, cdg19 with 23287), 23264 (3 hits x 150, 90s), 34576 (300/400, 90s). Potency per cast above the 2.5s filler spells (about 200-220).",
+          "note": "Spell availability depends on what the player learned; order is only a priority, each is gated on cooldown.ready."
+        },
+        {
+          "id": "BLU.b3.st.2",
+          "when": "filler GCD",
+          "cond": [],
+          "do": [
+            {
+              "actionId": 18308,
+              "name": "音爆",
+              "en": "Sonic Boom"
+            },
+            {
+              "actionId": 11385,
+              "name": "水槍",
+              "en": "Water Cannon"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Rows 18308 (210, cast 1.0) vs 11385 (200, cast 2.0): the shorter cast loses less to cast-time; both fit 2.5s GCD.",
+          "note": "Real filler depends on the learned set."
+        }
+      ],
+      "aoe": null,
+      "opener": null,
+      "burst": [
+        {
+          "id": "BLU.b3.burst.1",
+          "when": "open the damage window: Off-guard / Peculiar Light on the target",
+          "cond": [
+            "blu.spell.learned:11411",
+            "target.boss"
+          ],
+          "do": [
+            {
+              "actionId": 11411,
+              "name": "破防",
+              "en": "Off-guard"
+            },
+            {
+              "actionId": 11421,
+              "name": "驚奇光",
+              "en": "Peculiar Light"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Rows 11411/11421: +5% damage taken (all / magic only) for 15s, shared 60s group 5.",
+          "note": "Pick Peculiar Light only if the spell set is magic-heavy; the two share the cooldown."
+        },
+        {
+          "id": "BLU.b3.burst.2",
+          "when": "window start: Moon Flute",
+          "cond": [
+            "blu.spell.learned:11415",
+            "burst.window"
+          ],
+          "do": [
+            {
+              "actionId": 11415,
+              "name": "月之笛",
+              "en": "Moon Flute"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Row 11415: damage +50%, move speed +30% for 15s, then 15s of berserk (no spells/abilities). 15s fits about 6 GCDs at 2.5s, so only spells worth >= the debuff cost should be queued inside it.",
+          "note": "Cast time 2.0s, GCD 2.5. After 15s the player is locked out for 15s: do not start it with a long window remaining unless the burst plan covers it."
+        },
+        {
+          "id": "BLU.b3.burst.3",
+          "when": "next spell is a big hit: buff it first",
+          "cond": [
+            "blu.spell.learned:11393"
+          ],
+          "do": [
+            {
+              "actionId": 11393,
+              "name": "怒髮衝冠",
+              "en": "Bristle"
+            },
+            {
+              "actionId": 18309,
+              "name": "口笛",
+              "en": "Whistle"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Row 11393: next magic spell +50% (30s); row 18309: next physical spell +80% (30s, not with the charged buff).",
+          "note": "Choose Bristle for a magic spell and Whistle for a physical one."
+        },
+        {
+          "id": "BLU.b3.end.1",
+          "when": "last action of the fight: Final Sting",
+          "cond": [
+            "blu.spell.learned:11407",
+            "target.hp.pct<=5"
+          ],
+          "do": [
+            {
+              "actionId": 11407,
+              "name": "最終刺針",
+              "en": "Final Sting"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Row 11407: 2000 potency; afterwards the caster is incapacitated and gains 意志薄弱 (Weakness) for 600s, which also blocks other sacrificial spells.",
+          "note": "Only as a deliberate fight finisher; not in the default planner."
+        }
+      ],
+      "resource": [
+        {
+          "id": "BLU.b3.mp.1",
+          "when": "start of fight: choose Aetherial Mimicry from the party's DPS/healer/tank",
+          "cond": [
+            "blu.spell.learned:18322",
+            "blu.mimicry:dps absent"
+          ],
+          "do": [
+            {
+              "actionId": 18322,
+              "name": "乙太複製",
+              "en": "Aetherial Mimicry"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1",
+            "S3"
+          ],
+          "arithmetic": "Row 18322: copies a party member's role; DPS mimicry gives +20% crit and direct-hit rate and strengthens some spells (S1 text; S3 lists the three roles; the sheet row names it 乙太複製).",
+          "note": "Needs a friendly of the desired role; permanent until re-cast. Which mimicry boosts which spell is in each spell's tooltip (e.g. Matra Magic 50->100 potency per hit with DPS mimicry)."
+        },
+        {
+          "id": "BLU.b3.mp.2",
+          "when": "MP low",
+          "cond": [
+            "mp.pct<=20",
+            "blu.spell.learned:18305"
+          ],
+          "do": [
+            {
+              "actionId": 18305,
+              "name": "魔法錘",
+              "en": "Magic Hammer"
+            },
+            {
+              "actionId": 34578,
+              "name": "糖果手杖",
+              "en": "Candy Cane"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Rows 18305/34578: restore 10% max MP, 90s shared group 10 (cdg).",
+          "note": "Spell costs are 1-30 MP (S1)."
+        }
+      ],
+      "upkeep": [
+        {
+          "id": "BLU.b3.up.1",
+          "when": "target lacks the long DoT",
+          "cond": [
+            "blu.spell.learned:34579",
+            "status.target:必滅之炎 absent"
+          ],
+          "do": [
+            {
+              "actionId": 34579,
+              "name": "必滅之炎"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Row 34579: 40 potency per tick, no expiry while the target stays in combat; only one may exist at a time.",
+          "note": "Long fights only."
+        }
+      ],
+      "movement": [],
+      "defensiveUtility": [
+        {
+          "id": "BLU.b3.du.1",
+          "when": "incoming raidwide",
+          "cond": [
+            "incoming.raidwide"
+          ],
+          "do": [
+            {
+              "actionId": 7560,
+              "name": "昏亂",
+              "en": "Addle"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Row 7560.",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "BLU.b4",
+      "levelMin": 30,
+      "levelMax": 39,
+      "kitChange": "Lv30 trait x1.3.",
+      "newActions": [],
+      "singleTarget": [
+        {
+          "id": "BLU.b4.st.1",
+          "when": "high-potency cooldown spells, in descending potency per cast (use on cooldown)",
+          "cond": [],
+          "do": [
+            {
+              "actionId": 34582,
+              "name": "終有一死"
+            },
+            {
+              "actionId": 23290,
+              "name": "月下彼岸花",
+              "en": "Nightbloom"
+            },
+            {
+              "actionId": 23264,
+              "name": "魚叉三段",
+              "en": "Triple Trident"
+            },
+            {
+              "actionId": 34576,
+              "name": "斷罪飛翔",
+              "en": "Winged Reprobation"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Rows 34582 (800, cdg21), 23290 (400 plus a 75/tick 60s DoT, cdg19 with 23287), 23264 (3 hits x 150, 90s), 34576 (300/400, 90s). Potency per cast above the 2.5s filler spells (about 200-220).",
+          "note": "Spell availability depends on what the player learned; order is only a priority, each is gated on cooldown.ready."
+        },
+        {
+          "id": "BLU.b4.st.2",
+          "when": "filler GCD",
+          "cond": [],
+          "do": [
+            {
+              "actionId": 18308,
+              "name": "音爆",
+              "en": "Sonic Boom"
+            },
+            {
+              "actionId": 11385,
+              "name": "水槍",
+              "en": "Water Cannon"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Rows 18308 (210, cast 1.0) vs 11385 (200, cast 2.0): the shorter cast loses less to cast-time; both fit 2.5s GCD.",
+          "note": "Real filler depends on the learned set."
+        }
+      ],
+      "aoe": null,
+      "opener": null,
+      "burst": [
+        {
+          "id": "BLU.b4.burst.1",
+          "when": "open the damage window: Off-guard / Peculiar Light on the target",
+          "cond": [
+            "blu.spell.learned:11411",
+            "target.boss"
+          ],
+          "do": [
+            {
+              "actionId": 11411,
+              "name": "破防",
+              "en": "Off-guard"
+            },
+            {
+              "actionId": 11421,
+              "name": "驚奇光",
+              "en": "Peculiar Light"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Rows 11411/11421: +5% damage taken (all / magic only) for 15s, shared 60s group 5.",
+          "note": "Pick Peculiar Light only if the spell set is magic-heavy; the two share the cooldown."
+        },
+        {
+          "id": "BLU.b4.burst.2",
+          "when": "window start: Moon Flute",
+          "cond": [
+            "blu.spell.learned:11415",
+            "burst.window"
+          ],
+          "do": [
+            {
+              "actionId": 11415,
+              "name": "月之笛",
+              "en": "Moon Flute"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Row 11415: damage +50%, move speed +30% for 15s, then 15s of berserk (no spells/abilities). 15s fits about 6 GCDs at 2.5s, so only spells worth >= the debuff cost should be queued inside it.",
+          "note": "Cast time 2.0s, GCD 2.5. After 15s the player is locked out for 15s: do not start it with a long window remaining unless the burst plan covers it."
+        },
+        {
+          "id": "BLU.b4.burst.3",
+          "when": "next spell is a big hit: buff it first",
+          "cond": [
+            "blu.spell.learned:11393"
+          ],
+          "do": [
+            {
+              "actionId": 11393,
+              "name": "怒髮衝冠",
+              "en": "Bristle"
+            },
+            {
+              "actionId": 18309,
+              "name": "口笛",
+              "en": "Whistle"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Row 11393: next magic spell +50% (30s); row 18309: next physical spell +80% (30s, not with the charged buff).",
+          "note": "Choose Bristle for a magic spell and Whistle for a physical one."
+        },
+        {
+          "id": "BLU.b4.end.1",
+          "when": "last action of the fight: Final Sting",
+          "cond": [
+            "blu.spell.learned:11407",
+            "target.hp.pct<=5"
+          ],
+          "do": [
+            {
+              "actionId": 11407,
+              "name": "最終刺針",
+              "en": "Final Sting"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Row 11407: 2000 potency; afterwards the caster is incapacitated and gains 意志薄弱 (Weakness) for 600s, which also blocks other sacrificial spells.",
+          "note": "Only as a deliberate fight finisher; not in the default planner."
+        }
+      ],
+      "resource": [
+        {
+          "id": "BLU.b4.mp.1",
+          "when": "start of fight: choose Aetherial Mimicry from the party's DPS/healer/tank",
+          "cond": [
+            "blu.spell.learned:18322",
+            "blu.mimicry:dps absent"
+          ],
+          "do": [
+            {
+              "actionId": 18322,
+              "name": "乙太複製",
+              "en": "Aetherial Mimicry"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1",
+            "S3"
+          ],
+          "arithmetic": "Row 18322: copies a party member's role; DPS mimicry gives +20% crit and direct-hit rate and strengthens some spells (S1 text; S3 lists the three roles; the sheet row names it 乙太複製).",
+          "note": "Needs a friendly of the desired role; permanent until re-cast. Which mimicry boosts which spell is in each spell's tooltip (e.g. Matra Magic 50->100 potency per hit with DPS mimicry)."
+        },
+        {
+          "id": "BLU.b4.mp.2",
+          "when": "MP low",
+          "cond": [
+            "mp.pct<=20",
+            "blu.spell.learned:18305"
+          ],
+          "do": [
+            {
+              "actionId": 18305,
+              "name": "魔法錘",
+              "en": "Magic Hammer"
+            },
+            {
+              "actionId": 34578,
+              "name": "糖果手杖",
+              "en": "Candy Cane"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Rows 18305/34578: restore 10% max MP, 90s shared group 10 (cdg).",
+          "note": "Spell costs are 1-30 MP (S1)."
+        }
+      ],
+      "upkeep": [
+        {
+          "id": "BLU.b4.up.1",
+          "when": "target lacks the long DoT",
+          "cond": [
+            "blu.spell.learned:34579",
+            "status.target:必滅之炎 absent"
+          ],
+          "do": [
+            {
+              "actionId": 34579,
+              "name": "必滅之炎"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Row 34579: 40 potency per tick, no expiry while the target stays in combat; only one may exist at a time.",
+          "note": "Long fights only."
+        }
+      ],
+      "movement": [],
+      "defensiveUtility": [
+        {
+          "id": "BLU.b4.du.1",
+          "when": "incoming raidwide",
+          "cond": [
+            "incoming.raidwide"
+          ],
+          "do": [
+            {
+              "actionId": 7560,
+              "name": "昏亂",
+              "en": "Addle"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Row 7560.",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "BLU.b5",
+      "levelMin": 40,
+      "levelMax": 49,
+      "kitChange": "Lv40 trait x1.4; Lv44 沉穩詠唱 (Surecast).",
+      "newActions": [
+        {
+          "id": 7559,
+          "name": "沉穩詠唱",
+          "lv": 44
+        }
+      ],
+      "singleTarget": [
+        {
+          "id": "BLU.b5.st.1",
+          "when": "high-potency cooldown spells, in descending potency per cast (use on cooldown)",
+          "cond": [],
+          "do": [
+            {
+              "actionId": 34582,
+              "name": "終有一死"
+            },
+            {
+              "actionId": 23290,
+              "name": "月下彼岸花",
+              "en": "Nightbloom"
+            },
+            {
+              "actionId": 23264,
+              "name": "魚叉三段",
+              "en": "Triple Trident"
+            },
+            {
+              "actionId": 34576,
+              "name": "斷罪飛翔",
+              "en": "Winged Reprobation"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Rows 34582 (800, cdg21), 23290 (400 plus a 75/tick 60s DoT, cdg19 with 23287), 23264 (3 hits x 150, 90s), 34576 (300/400, 90s). Potency per cast above the 2.5s filler spells (about 200-220).",
+          "note": "Spell availability depends on what the player learned; order is only a priority, each is gated on cooldown.ready."
+        },
+        {
+          "id": "BLU.b5.st.2",
+          "when": "filler GCD",
+          "cond": [],
+          "do": [
+            {
+              "actionId": 18308,
+              "name": "音爆",
+              "en": "Sonic Boom"
+            },
+            {
+              "actionId": 11385,
+              "name": "水槍",
+              "en": "Water Cannon"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Rows 18308 (210, cast 1.0) vs 11385 (200, cast 2.0): the shorter cast loses less to cast-time; both fit 2.5s GCD.",
+          "note": "Real filler depends on the learned set."
+        }
+      ],
+      "aoe": null,
+      "opener": null,
+      "burst": [
+        {
+          "id": "BLU.b5.burst.1",
+          "when": "open the damage window: Off-guard / Peculiar Light on the target",
+          "cond": [
+            "blu.spell.learned:11411",
+            "target.boss"
+          ],
+          "do": [
+            {
+              "actionId": 11411,
+              "name": "破防",
+              "en": "Off-guard"
+            },
+            {
+              "actionId": 11421,
+              "name": "驚奇光",
+              "en": "Peculiar Light"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Rows 11411/11421: +5% damage taken (all / magic only) for 15s, shared 60s group 5.",
+          "note": "Pick Peculiar Light only if the spell set is magic-heavy; the two share the cooldown."
+        },
+        {
+          "id": "BLU.b5.burst.2",
+          "when": "window start: Moon Flute",
+          "cond": [
+            "blu.spell.learned:11415",
+            "burst.window"
+          ],
+          "do": [
+            {
+              "actionId": 11415,
+              "name": "月之笛",
+              "en": "Moon Flute"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Row 11415: damage +50%, move speed +30% for 15s, then 15s of berserk (no spells/abilities). 15s fits about 6 GCDs at 2.5s, so only spells worth >= the debuff cost should be queued inside it.",
+          "note": "Cast time 2.0s, GCD 2.5. After 15s the player is locked out for 15s: do not start it with a long window remaining unless the burst plan covers it."
+        },
+        {
+          "id": "BLU.b5.burst.3",
+          "when": "next spell is a big hit: buff it first",
+          "cond": [
+            "blu.spell.learned:11393"
+          ],
+          "do": [
+            {
+              "actionId": 11393,
+              "name": "怒髮衝冠",
+              "en": "Bristle"
+            },
+            {
+              "actionId": 18309,
+              "name": "口笛",
+              "en": "Whistle"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Row 11393: next magic spell +50% (30s); row 18309: next physical spell +80% (30s, not with the charged buff).",
+          "note": "Choose Bristle for a magic spell and Whistle for a physical one."
+        },
+        {
+          "id": "BLU.b5.end.1",
+          "when": "last action of the fight: Final Sting",
+          "cond": [
+            "blu.spell.learned:11407",
+            "target.hp.pct<=5"
+          ],
+          "do": [
+            {
+              "actionId": 11407,
+              "name": "最終刺針",
+              "en": "Final Sting"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Row 11407: 2000 potency; afterwards the caster is incapacitated and gains 意志薄弱 (Weakness) for 600s, which also blocks other sacrificial spells.",
+          "note": "Only as a deliberate fight finisher; not in the default planner."
+        }
+      ],
+      "resource": [
+        {
+          "id": "BLU.b5.mp.1",
+          "when": "start of fight: choose Aetherial Mimicry from the party's DPS/healer/tank",
+          "cond": [
+            "blu.spell.learned:18322",
+            "blu.mimicry:dps absent"
+          ],
+          "do": [
+            {
+              "actionId": 18322,
+              "name": "乙太複製",
+              "en": "Aetherial Mimicry"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1",
+            "S3"
+          ],
+          "arithmetic": "Row 18322: copies a party member's role; DPS mimicry gives +20% crit and direct-hit rate and strengthens some spells (S1 text; S3 lists the three roles; the sheet row names it 乙太複製).",
+          "note": "Needs a friendly of the desired role; permanent until re-cast. Which mimicry boosts which spell is in each spell's tooltip (e.g. Matra Magic 50->100 potency per hit with DPS mimicry)."
+        },
+        {
+          "id": "BLU.b5.mp.2",
+          "when": "MP low",
+          "cond": [
+            "mp.pct<=20",
+            "blu.spell.learned:18305"
+          ],
+          "do": [
+            {
+              "actionId": 18305,
+              "name": "魔法錘",
+              "en": "Magic Hammer"
+            },
+            {
+              "actionId": 34578,
+              "name": "糖果手杖",
+              "en": "Candy Cane"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Rows 18305/34578: restore 10% max MP, 90s shared group 10 (cdg).",
+          "note": "Spell costs are 1-30 MP (S1)."
+        }
+      ],
+      "upkeep": [
+        {
+          "id": "BLU.b5.up.1",
+          "when": "target lacks the long DoT",
+          "cond": [
+            "blu.spell.learned:34579",
+            "status.target:必滅之炎 absent"
+          ],
+          "do": [
+            {
+              "actionId": 34579,
+              "name": "必滅之炎"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Row 34579: 40 potency per tick, no expiry while the target stays in combat; only one may exist at a time.",
+          "note": "Long fights only."
+        }
+      ],
+      "movement": [],
+      "defensiveUtility": [
+        {
+          "id": "BLU.b5.du.1",
+          "when": "incoming raidwide",
+          "cond": [
+            "incoming.raidwide"
+          ],
+          "do": [
+            {
+              "actionId": 7560,
+              "name": "昏亂",
+              "en": "Addle"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Row 7560.",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "BLU.b6",
+      "levelMin": 50,
+      "levelMax": 80,
+      "kitChange": "Lv50 trait x1.5; Masked Carnivale entry at Lv50 (S2). Level cap 80 (S2, S3), so this bracket runs to the cap.",
+      "newActions": [],
+      "singleTarget": [
+        {
+          "id": "BLU.b6.st.1",
+          "when": "high-potency cooldown spells, in descending potency per cast (use on cooldown)",
+          "cond": [],
+          "do": [
+            {
+              "actionId": 34582,
+              "name": "終有一死"
+            },
+            {
+              "actionId": 23290,
+              "name": "月下彼岸花",
+              "en": "Nightbloom"
+            },
+            {
+              "actionId": 23264,
+              "name": "魚叉三段",
+              "en": "Triple Trident"
+            },
+            {
+              "actionId": 34576,
+              "name": "斷罪飛翔",
+              "en": "Winged Reprobation"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Rows 34582 (800, cdg21), 23290 (400 plus a 75/tick 60s DoT, cdg19 with 23287), 23264 (3 hits x 150, 90s), 34576 (300/400, 90s). Potency per cast above the 2.5s filler spells (about 200-220).",
+          "note": "Spell availability depends on what the player learned; order is only a priority, each is gated on cooldown.ready."
+        },
+        {
+          "id": "BLU.b6.st.2",
+          "when": "filler GCD",
+          "cond": [],
+          "do": [
+            {
+              "actionId": 18308,
+              "name": "音爆",
+              "en": "Sonic Boom"
+            },
+            {
+              "actionId": 11385,
+              "name": "水槍",
+              "en": "Water Cannon"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Rows 18308 (210, cast 1.0) vs 11385 (200, cast 2.0): the shorter cast loses less to cast-time; both fit 2.5s GCD.",
+          "note": "Real filler depends on the learned set."
+        }
+      ],
+      "aoe": null,
+      "opener": null,
+      "burst": [
+        {
+          "id": "BLU.b6.burst.1",
+          "when": "open the damage window: Off-guard / Peculiar Light on the target",
+          "cond": [
+            "blu.spell.learned:11411",
+            "target.boss"
+          ],
+          "do": [
+            {
+              "actionId": 11411,
+              "name": "破防",
+              "en": "Off-guard"
+            },
+            {
+              "actionId": 11421,
+              "name": "驚奇光",
+              "en": "Peculiar Light"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Rows 11411/11421: +5% damage taken (all / magic only) for 15s, shared 60s group 5.",
+          "note": "Pick Peculiar Light only if the spell set is magic-heavy; the two share the cooldown."
+        },
+        {
+          "id": "BLU.b6.burst.2",
+          "when": "window start: Moon Flute",
+          "cond": [
+            "blu.spell.learned:11415",
+            "burst.window"
+          ],
+          "do": [
+            {
+              "actionId": 11415,
+              "name": "月之笛",
+              "en": "Moon Flute"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Row 11415: damage +50%, move speed +30% for 15s, then 15s of berserk (no spells/abilities). 15s fits about 6 GCDs at 2.5s, so only spells worth >= the debuff cost should be queued inside it.",
+          "note": "Cast time 2.0s, GCD 2.5. After 15s the player is locked out for 15s: do not start it with a long window remaining unless the burst plan covers it."
+        },
+        {
+          "id": "BLU.b6.burst.3",
+          "when": "next spell is a big hit: buff it first",
+          "cond": [
+            "blu.spell.learned:11393"
+          ],
+          "do": [
+            {
+              "actionId": 11393,
+              "name": "怒髮衝冠",
+              "en": "Bristle"
+            },
+            {
+              "actionId": 18309,
+              "name": "口笛",
+              "en": "Whistle"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Row 11393: next magic spell +50% (30s); row 18309: next physical spell +80% (30s, not with the charged buff).",
+          "note": "Choose Bristle for a magic spell and Whistle for a physical one."
+        },
+        {
+          "id": "BLU.b6.end.1",
+          "when": "last action of the fight: Final Sting",
+          "cond": [
+            "blu.spell.learned:11407",
+            "target.hp.pct<=5"
+          ],
+          "do": [
+            {
+              "actionId": 11407,
+              "name": "最終刺針",
+              "en": "Final Sting"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Row 11407: 2000 potency; afterwards the caster is incapacitated and gains 意志薄弱 (Weakness) for 600s, which also blocks other sacrificial spells.",
+          "note": "Only as a deliberate fight finisher; not in the default planner."
+        }
+      ],
+      "resource": [
+        {
+          "id": "BLU.b6.mp.1",
+          "when": "start of fight: choose Aetherial Mimicry from the party's DPS/healer/tank",
+          "cond": [
+            "blu.spell.learned:18322",
+            "blu.mimicry:dps absent"
+          ],
+          "do": [
+            {
+              "actionId": 18322,
+              "name": "乙太複製",
+              "en": "Aetherial Mimicry"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1",
+            "S3"
+          ],
+          "arithmetic": "Row 18322: copies a party member's role; DPS mimicry gives +20% crit and direct-hit rate and strengthens some spells (S1 text; S3 lists the three roles; the sheet row names it 乙太複製).",
+          "note": "Needs a friendly of the desired role; permanent until re-cast. Which mimicry boosts which spell is in each spell's tooltip (e.g. Matra Magic 50->100 potency per hit with DPS mimicry)."
+        },
+        {
+          "id": "BLU.b6.mp.2",
+          "when": "MP low",
+          "cond": [
+            "mp.pct<=20",
+            "blu.spell.learned:18305"
+          ],
+          "do": [
+            {
+              "actionId": 18305,
+              "name": "魔法錘",
+              "en": "Magic Hammer"
+            },
+            {
+              "actionId": 34578,
+              "name": "糖果手杖",
+              "en": "Candy Cane"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Rows 18305/34578: restore 10% max MP, 90s shared group 10 (cdg).",
+          "note": "Spell costs are 1-30 MP (S1)."
+        }
+      ],
+      "upkeep": [
+        {
+          "id": "BLU.b6.up.1",
+          "when": "target lacks the long DoT",
+          "cond": [
+            "blu.spell.learned:34579",
+            "status.target:必滅之炎 absent"
+          ],
+          "do": [
+            {
+              "actionId": 34579,
+              "name": "必滅之炎"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Row 34579: 40 potency per tick, no expiry while the target stays in combat; only one may exist at a time.",
+          "note": "Long fights only."
+        }
+      ],
+      "movement": [],
+      "defensiveUtility": [
+        {
+          "id": "BLU.b6.du.1",
+          "when": "incoming raidwide",
+          "cond": [
+            "incoming.raidwide"
+          ],
+          "do": [
+            {
+              "actionId": 7560,
+              "name": "昏亂",
+              "en": "Addle"
+            }
+          ],
+          "basis": "inferred",
+          "sources": [
+            "S1"
+          ],
+          "arithmetic": "Row 7560.",
+          "note": ""
+        }
+      ]
+    }
+  ],
+  "openQuestions": [
+    "Spell acquisition tiers: the sheet gives no level or tier for any blue spell (all ClassLevel 1, gated by UnlockLink 102-224/461). The remake needs a learning model (monster, star rank, carnivale, totem) taken from the source data (Monster/learn rows) that was not in this task.",
+    "Active-spell slot count by level (S2/S3 say 24 maximum but not how it scales).",
+    "Aetherial Mimicry, Moon Flute, Waning Nocturne timings: only the TC tooltip text (S1) was used; S2 had no text for them.",
+    "Which spell set to build: no guide could be read (The Balance 404, bilibili CAPTCHA, Icy Veins and Huiji not tried/403). All rules here are tooltip-derived inferences with no community ordering behind them.",
+    "Several en names are recall (Bristle, Whistle, Moon Flute, Magic Hammer, Nightbloom, Triple Trident, Winged Reprobation, Sonic Boom, Water Cannon, Aetherial Mimicry, Off-guard, Peculiar Light, Final Sting; unlabelled where unsure) and may be wrong; verify against a global Action table.",
+    "Level-synced learning chance 100% (S3) implies the remake can grant spells by encounter; the exact encounters were not researched.",
+    "Final Sting incapacitation (意志薄弱) rules and PvE 'raise' interaction: tooltips only."
+  ]
+}

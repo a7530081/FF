@@ -1,0 +1,5358 @@
+{
+ "schema": 1,
+ "kind": "aetherytes",
+ "status": "DATA ONLY; engineering check, nothing run in the client",
+ "counts": {
+  "rows": 68,
+  "teleportListed": 27,
+  "aethernetShards": 41,
+  "withArrival": 58,
+  "withoutArrival": 10,
+  "housingExcluded": 10
+ },
+ "teleportListRule": "teleportListed = IsAetheryte and Order != 0 (client UpdateAetheryteList 0xa1b8d0, MEASURED in docs/original-client-travel-packets.md section 4); the attune bit index is the Aetheryte row id",
+ "aethernetNote": "AethernetGroup is the sheet column; members of one group with an AethernetName (plus the main aetheryte) are one network. Invisible rows are gate/airship shards. Whether the client lists invisible shards is UNKNOWN (measure live).",
+ "aethernetGroups": {
+  "1": [
+   8,
+   41,
+   42,
+   43,
+   44,
+   45,
+   46,
+   48,
+   49,
+   93
+  ],
+  "2": [
+   2,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30,
+   31,
+   32,
+   54,
+   94
+  ],
+  "3": [
+   9,
+   33,
+   34,
+   35,
+   36,
+   37,
+   38,
+   39,
+   40,
+   47,
+   50,
+   51,
+   95,
+   125
+  ],
+  "4": [
+   88
+  ],
+  "5": [
+   62,
+   63,
+   64,
+   65,
+   66,
+   67,
+   68,
+   69,
+   89
+  ]
+ },
+ "teleportCost": {
+  "status": "GAP: the client formula (GetTeleportCost 0xa1d390) is not traced and no sheet column holds a fee. The project rule teleport-fee-v1 (TerritoryTravel.cs) is the only implemented one.",
+  "implementation_choice": "teleport-fee-v1: clamp(100 + round(0.25 * distance(TerritoryTypeTelepo X/Y of both territories)), 100, 999) gil, 0 when either telepo is unknown",
+  "inputsPerTerritory": {
+   "128": {
+    "x": 9924,
+    "y": 8856,
+    "expansion": 200,
+    "relay": 0
+   },
+   "129": {
+    "x": 9924,
+    "y": 8856,
+    "expansion": 200,
+    "relay": 0
+   },
+   "130": {
+    "x": 11540,
+    "y": 9608,
+    "expansion": 200,
+    "relay": 0
+   },
+   "131": {
+    "x": 11540,
+    "y": 9608,
+    "expansion": 200,
+    "relay": 0
+   },
+   "132": {
+    "x": 12212,
+    "y": 7646,
+    "expansion": 200,
+    "relay": 0
+   },
+   "133": {
+    "x": 12212,
+    "y": 7646,
+    "expansion": 200,
+    "relay": 0
+   },
+   "134": {
+    "x": 9974,
+    "y": 8632,
+    "expansion": 200,
+    "relay": 0
+   },
+   "135": {
+    "x": 10214,
+    "y": 8914,
+    "expansion": 200,
+    "relay": 0
+   },
+   "137": {
+    "x": 10392,
+    "y": 8516,
+    "expansion": 200,
+    "relay": 0
+   },
+   "138": {
+    "x": 9824,
+    "y": 8384,
+    "expansion": 200,
+    "relay": 0
+   },
+   "139": {
+    "x": 10160,
+    "y": 8278,
+    "expansion": 200,
+    "relay": 0
+   },
+   "140": {
+    "x": 11228,
+    "y": 9564,
+    "expansion": 200,
+    "relay": 0
+   },
+   "141": {
+    "x": 11460,
+    "y": 9144,
+    "expansion": 200,
+    "relay": 0
+   },
+   "144": {
+    "x": 11550,
+    "y": 9972,
+    "expansion": 200,
+    "relay": 0
+   },
+   "145": {
+    "x": 12120,
+    "y": 8914,
+    "expansion": 200,
+    "relay": 0
+   },
+   "146": {
+    "x": 11706,
+    "y": 9798,
+    "expansion": 200,
+    "relay": 0
+   },
+   "147": {
+    "x": 11486,
+    "y": 8698,
+    "expansion": 200,
+    "relay": 0
+   },
+   "148": {
+    "x": 12252,
+    "y": 7936,
+    "expansion": 200,
+    "relay": 0
+   },
+   "152": {
+    "x": 12628,
+    "y": 7794,
+    "expansion": 200,
+    "relay": 0
+   },
+   "153": {
+    "x": 12056,
+    "y": 8234,
+    "expansion": 200,
+    "relay": 0
+   },
+   "154": {
+    "x": 11814,
+    "y": 7702,
+    "expansion": 200,
+    "relay": 0
+   },
+   "155": {
+    "x": 11274,
+    "y": 7792,
+    "expansion": 200,
+    "relay": 0
+   },
+   "156": {
+    "x": 11376,
+    "y": 8388,
+    "expansion": 200,
+    "relay": 0
+   },
+   "180": {
+    "x": 10294,
+    "y": 8126,
+    "expansion": 200,
+    "relay": 0
+   },
+   "250": {
+    "x": 9476,
+    "y": 8798,
+    "expansion": 200,
+    "relay": 0
+   },
+   "388": {
+    "x": 11550,
+    "y": 9972,
+    "expansion": 200,
+    "relay": 0
+   }
+  },
+  "inputsPerAetheryte": "aetherstream [X, Y] in each row (Aetheryte.AetherstreamX/Y)"
+ },
+ "housingExcluded": [
+  {
+   "aetheryteId": 56,
+   "name": "公會房屋",
+   "territory": 339
+  },
+  {
+   "aetheryteId": 57,
+   "name": "公會房屋",
+   "territory": 340
+  },
+  {
+   "aetheryteId": 58,
+   "name": "公會房屋",
+   "territory": 341
+  },
+  {
+   "aetheryteId": 59,
+   "name": "個人房屋",
+   "territory": 339
+  },
+  {
+   "aetheryteId": 60,
+   "name": "個人房屋",
+   "territory": 340
+  },
+  {
+   "aetheryteId": 61,
+   "name": "個人房屋",
+   "territory": 341
+  },
+  {
+   "aetheryteId": 96,
+   "name": "公會房屋",
+   "territory": 641
+  },
+  {
+   "aetheryteId": 97,
+   "name": "個人房屋",
+   "territory": 641
+  },
+  {
+   "aetheryteId": 164,
+   "name": "公會房屋",
+   "territory": 979
+  },
+  {
+   "aetheryteId": 165,
+   "name": "個人房屋",
+   "territory": 979
+  }
+ ],
+ "aetherytes": [
+  {
+   "aetheryteId": 2,
+   "kind": "aetheryte",
+   "name": "格里達尼亞新街",
+   "placeName": "格里達尼亞新街",
+   "aethernetName": "乙太之光廣場（冒險者行會/木工師行會/雙蛇黨）",
+   "territory": 132,
+   "territoryName": "格里達尼亞新街",
+   "map": 2,
+   "aethernetGroup": 2,
+   "order": 21,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": true,
+   "aetherstream": [
+    1560,
+    720
+   ],
+   "territoryTelepo": {
+    "x": 12212,
+    "y": 7646,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 1359064,
+    "position": [
+     40.177,
+     1.2,
+     33.549
+    ],
+    "facing": -2.0572,
+    "bg": "f1t1",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 1359064,
+     "position": [
+      40.177,
+      1.2,
+      33.549
+     ],
+     "facing": -2.0572,
+     "bg": "f1t1",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 1,
+     "levelId": 3661246,
+     "position": [
+      31.643,
+      1.2,
+      37.827
+     ],
+     "facing": 2.957,
+     "bg": "f1t1",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 2,
+     "levelId": 3661247,
+     "position": [
+      24.512,
+      1.2,
+      31.172
+     ],
+     "facing": 1.7046,
+     "bg": "f1t1",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 3,
+     "levelId": 3661248,
+     "position": [
+      29.588,
+      1.2,
+      22.808
+     ],
+     "facing": 0.472,
+     "bg": "f1t1",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [
+    {
+     "bg": "f1t1",
+     "instanceId": 3693652,
+     "position": [
+      32.942,
+      2.695,
+      30.033
+     ]
+    }
+   ],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 3,
+   "kind": "aetheryte",
+   "name": "彎枝牧場",
+   "placeName": "彎枝牧場",
+   "aethernetName": "",
+   "territory": 148,
+   "territoryName": "黑衣森林中央林區",
+   "map": 4,
+   "aethernetGroup": 0,
+   "order": 22,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": true,
+   "aetherstream": [
+    1540,
+    820
+   ],
+   "territoryTelepo": {
+    "x": 12252,
+    "y": 7936,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 1359242,
+    "position": [
+     19.515,
+     -1.215,
+     41.42
+    ],
+    "facing": -2.3445,
+    "bg": "f1f1",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 1359242,
+     "position": [
+      19.515,
+      -1.215,
+      41.42
+     ],
+     "facing": -2.3445,
+     "bg": "f1f1",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 1,
+     "levelId": 3679309,
+     "position": [
+      7.459,
+      -1.22,
+      30.559
+     ],
+     "facing": 0.821,
+     "bg": "f1f1",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 2,
+     "levelId": 3679310,
+     "position": [
+      13.029,
+      -1.22,
+      44.194
+     ],
+     "facing": 3.0837,
+     "bg": "f1f1",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 3,
+     "levelId": 3679311,
+     "position": [
+      20.423,
+      -1.215,
+      33.913
+     ],
+     "facing": -1.3223,
+     "bg": "f1f1",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [
+    {
+     "bg": "f1f1",
+     "instanceId": 3693758,
+     "position": [
+      13.099,
+      0.594,
+      35.928
+     ]
+    }
+   ],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 4,
+   "kind": "aetheryte",
+   "name": "霍桑山寨",
+   "placeName": "霍桑山寨",
+   "aethernetName": "",
+   "territory": 152,
+   "territoryName": "黑衣森林東部林區",
+   "map": 5,
+   "aethernetGroup": 0,
+   "order": 23,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": true,
+   "aetherstream": [
+    1700,
+    820
+   ],
+   "territoryTelepo": {
+    "x": 12628,
+    "y": 7794,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 1359244,
+    "position": [
+     -196.215,
+     3.1,
+     291.934
+    ],
+    "facing": 1.0742,
+    "bg": "f1f2",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 1359244,
+     "position": [
+      -196.215,
+      3.1,
+      291.934
+     ],
+     "facing": 1.0742,
+     "bg": "f1f2",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 1,
+     "levelId": 3684583,
+     "position": [
+      -197.745,
+      3.354,
+      297.716
+     ],
+     "facing": 1.5565,
+     "bg": "f1f2",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 2,
+     "levelId": 3684585,
+     "position": [
+      -188.153,
+      2.026,
+      284.655
+     ],
+     "facing": 0.2403,
+     "bg": "f1f2",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 3,
+     "levelId": 3684587,
+     "position": [
+      -192.695,
+      2.277,
+      287.327
+     ],
+     "facing": 0.4331,
+     "bg": "f1f2",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [
+    {
+     "bg": "f1f2",
+     "instanceId": 3693818,
+     "position": [
+      -186.514,
+      3.827,
+      297.569
+     ]
+    }
+   ],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 5,
+   "kind": "aetheryte",
+   "name": "石場水車",
+   "placeName": "石場水車",
+   "aethernetName": "",
+   "territory": 153,
+   "territoryName": "黑衣森林南部林區",
+   "map": 6,
+   "aethernetGroup": 0,
+   "order": 24,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": true,
+   "aetherstream": [
+    1580,
+    920
+   ],
+   "territoryTelepo": {
+    "x": 12056,
+    "y": 8234,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 1359648,
+    "position": [
+     186.122,
+     9.084,
+     -73.221
+    ],
+    "facing": -0.9592,
+    "bg": "f1f3",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 1359648,
+     "position": [
+      186.122,
+      9.084,
+      -73.221
+     ],
+     "facing": -0.9592,
+     "bg": "f1f3",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 1,
+     "levelId": 3684688,
+     "position": [
+      180.37,
+      8.278,
+      -62.093
+     ],
+     "facing": -2.7975,
+     "bg": "f1f3",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 2,
+     "levelId": 3684695,
+     "position": [
+      174.052,
+      8.796,
+      -62.884
+     ],
+     "facing": 2.4316,
+     "bg": "f1f3",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 3,
+     "levelId": 3684710,
+     "position": [
+      185.758,
+      8.413,
+      -66.61
+     ],
+     "facing": -1.8545,
+     "bg": "f1f3",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [
+    {
+     "bg": "f1f3",
+     "instanceId": 1359647,
+     "position": [
+      178.63,
+      10.568,
+      -68.174
+     ]
+    }
+   ],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 6,
+   "kind": "aetheryte",
+   "name": "恬靜路營地",
+   "placeName": "恬靜路營地",
+   "aethernetName": "",
+   "territory": 153,
+   "territoryName": "黑衣森林南部林區",
+   "map": 6,
+   "aethernetGroup": 0,
+   "order": 25,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": true,
+   "aetherstream": [
+    1520,
+    980
+   ],
+   "territoryTelepo": {
+    "x": 12056,
+    "y": 8234,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 1359650,
+    "position": [
+     -227.483,
+     21.454,
+     349.537
+    ],
+    "facing": -0.4354,
+    "bg": "f1f3",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 1359650,
+     "position": [
+      -227.483,
+      21.454,
+      349.537
+     ],
+     "facing": -0.4354,
+     "bg": "f1f3",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 1,
+     "levelId": 3684714,
+     "position": [
+      -229.718,
+      21.41,
+      360.945
+     ],
+     "facing": -3.0345,
+     "bg": "f1f3",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 2,
+     "levelId": 3684715,
+     "position": [
+      -224.697,
+      20.947,
+      355.389
+     ],
+     "facing": -1.5337,
+     "bg": "f1f3",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 3,
+     "levelId": 3684716,
+     "position": [
+      -233.84,
+      21.455,
+      349.724
+     ],
+     "facing": 0.592,
+     "bg": "f1f3",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [
+    {
+     "bg": "f1f3",
+     "instanceId": 1359649,
+     "position": [
+      -230.055,
+      22.638,
+      355.462
+     ]
+    }
+   ],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 7,
+   "kind": "aetheryte",
+   "name": "秋瓜浮村",
+   "placeName": "秋瓜浮村",
+   "aethernetName": "",
+   "territory": 154,
+   "territoryName": "黑衣森林北部林區",
+   "map": 7,
+   "aethernetGroup": 0,
+   "order": 26,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": true,
+   "aetherstream": [
+    1400,
+    720
+   ],
+   "territoryTelepo": {
+    "x": 11814,
+    "y": 7702,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 1359652,
+    "position": [
+     -31.493,
+     -39.901,
+     238.436
+    ],
+    "facing": -1.9546,
+    "bg": "f1f4",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 1359652,
+     "position": [
+      -31.493,
+      -39.901,
+      238.436
+     ],
+     "facing": -1.9546,
+     "bg": "f1f4",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 1,
+     "levelId": 3684633,
+     "position": [
+      -34.515,
+      -40.467,
+      225.615
+     ],
+     "facing": -0.6689,
+     "bg": "f1f4",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 2,
+     "levelId": 3684671,
+     "position": [
+      -52.67,
+      -40.466,
+      235.095
+     ],
+     "facing": 1.6827,
+     "bg": "f1f4",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 3,
+     "levelId": 3684682,
+     "position": [
+      -50.342,
+      -40.466,
+      227.565
+     ],
+     "facing": 1.0022,
+     "bg": "f1f4",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [
+    {
+     "bg": "f1f4",
+     "instanceId": 3693825,
+     "position": [
+      -41.562,
+      -38.533,
+      233.763
+     ]
+    }
+   ],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 8,
+   "kind": "aetheryte",
+   "name": "利姆薩・羅敏薩下層甲板",
+   "placeName": "利姆薩・羅敏薩下層甲板",
+   "aethernetName": "乙太之光廣場",
+   "territory": 129,
+   "territoryName": "利姆薩・羅敏薩下層甲板",
+   "map": 12,
+   "aethernetGroup": 1,
+   "order": 1,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": true,
+   "aetherstream": [
+    640,
+    1200
+   ],
+   "territoryTelepo": {
+    "x": 9924,
+    "y": 8856,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 3693843,
+    "position": [
+     -96.537,
+     18.546,
+     0.164
+    ],
+    "facing": 1.557,
+    "bg": "s1t2",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 3693843,
+     "position": [
+      -96.537,
+      18.546,
+      0.164
+     ],
+     "facing": 1.557,
+     "bg": "s1t2",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 1,
+     "levelId": 3693844,
+     "position": [
+      -71.367,
+      18.547,
+      0.061
+     ],
+     "facing": -1.5629,
+     "bg": "s1t2",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 2,
+     "levelId": 3693848,
+     "position": [
+      -84.073,
+      18.544,
+      12.655
+     ],
+     "facing": 3.1387,
+     "bg": "s1t2",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 3,
+     "levelId": 3693849,
+     "position": [
+      -83.851,
+      18.546,
+      -12.493
+     ],
+     "facing": 0.0237,
+     "bg": "s1t2",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [
+    {
+     "bg": "s1t2",
+     "instanceId": 3693860,
+     "position": [
+      -84.001,
+      20.777,
+      0.034
+     ]
+    }
+   ],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 9,
+   "kind": "aetheryte",
+   "name": "烏爾達哈現世回廊",
+   "placeName": "烏爾達哈現世回廊",
+   "aethernetName": "乙太之光廣場（格鬥士行會/不滅隊）",
+   "territory": 130,
+   "territoryName": "烏爾達哈現世回廊",
+   "map": 13,
+   "aethernetGroup": 3,
+   "order": 41,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": true,
+   "aetherstream": [
+    1260,
+    1380
+   ],
+   "territoryTelepo": {
+    "x": 11540,
+    "y": 9608,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 3693863,
+    "position": [
+     -144.305,
+     -3.155,
+     -163.06
+    ],
+    "facing": 0.8446,
+    "bg": "w1t1",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 3693863,
+     "position": [
+      -144.305,
+      -3.155,
+      -163.06
+     ],
+     "facing": 0.8446,
+     "bg": "w1t1",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 1,
+     "levelId": 3693864,
+     "position": [
+      -137.855,
+      -3.155,
+      -168.629
+     ],
+     "facing": 0.5739,
+     "bg": "w1t1",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 2,
+     "levelId": 3693865,
+     "position": [
+      -140.256,
+      -3.155,
+      -174.522
+     ],
+     "facing": 0.4699,
+     "bg": "w1t1",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 3,
+     "levelId": 3693866,
+     "position": [
+      -150.298,
+      -3.134,
+      -166.529
+     ],
+     "facing": 0.8768,
+     "bg": "w1t1",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [
+    {
+     "bg": "w1t1",
+     "instanceId": 3885037,
+     "position": [
+      -144.509,
+      -1.351,
+      -169.659
+     ]
+    }
+   ],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 10,
+   "kind": "aetheryte",
+   "name": "莫拉比造船廠",
+   "placeName": "莫拉比造船廠",
+   "aethernetName": "",
+   "territory": 135,
+   "territoryName": "拉諾西亞低地",
+   "map": 16,
+   "aethernetGroup": 0,
+   "order": 3,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": true,
+   "aetherstream": [
+    780,
+    1220
+   ],
+   "territoryTelepo": {
+    "x": 10214,
+    "y": 8914,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 3860373,
+    "position": [
+     156.876,
+     14.096,
+     680.845
+    ],
+    "facing": -3.0105,
+    "bg": "s1f2",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 3860373,
+     "position": [
+      156.876,
+      14.096,
+      680.845
+     ],
+     "facing": -3.0105,
+     "bg": "s1f2",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 1,
+     "levelId": 3860385,
+     "position": [
+      148.223,
+      14.096,
+      674.328
+     ],
+     "facing": 1.6433,
+     "bg": "s1f2",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 2,
+     "levelId": 3860391,
+     "position": [
+      155.719,
+      14.096,
+      665.725
+     ],
+     "facing": 0.0587,
+     "bg": "s1f2",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 3,
+     "levelId": 3860399,
+     "position": [
+      163.393,
+      14.096,
+      673.113
+     ],
+     "facing": -1.5184,
+     "bg": "s1f2",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [
+    {
+     "bg": "s1f2",
+     "instanceId": 3885038,
+     "position": [
+      156.116,
+      15.531,
+      673.223
+     ]
+    }
+   ],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 11,
+   "kind": "aetheryte",
+   "name": "太陽海岸",
+   "placeName": "太陽海岸",
+   "aethernetName": "",
+   "territory": 137,
+   "territoryName": "東拉諾西亞",
+   "map": 17,
+   "aethernetGroup": 0,
+   "order": 4,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": true,
+   "aetherstream": [
+    820,
+    1120
+   ],
+   "territoryTelepo": {
+    "x": 10392,
+    "y": 8516,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 3961173,
+    "position": [
+     491.614,
+     18.236,
+     474.858
+    ],
+    "facing": -2.7156,
+    "bg": "s1f3",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 3961173,
+     "position": [
+      491.614,
+      18.236,
+      474.858
+     ],
+     "facing": -2.7156,
+     "bg": "s1f3",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 1,
+     "levelId": 3961180,
+     "position": [
+      495.205,
+      18.186,
+      466.149
+     ],
+     "facing": -1.3011,
+     "bg": "s1f3",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 2,
+     "levelId": 3961183,
+     "position": [
+      486.414,
+      18.186,
+      462.739
+     ],
+     "facing": 0.4369,
+     "bg": "s1f3",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 3,
+     "levelId": 3961184,
+     "position": [
+      483.003,
+      18.186,
+      471.239
+     ],
+     "facing": 1.9773,
+     "bg": "s1f3",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [
+    {
+     "bg": "s1f3",
+     "instanceId": 3961160,
+     "position": [
+      489.163,
+      20.841,
+      468.814
+     ]
+    }
+   ],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 12,
+   "kind": "aetheryte",
+   "name": "葡萄酒港",
+   "placeName": "葡萄酒港",
+   "aethernetName": "",
+   "territory": 137,
+   "territoryName": "東拉諾西亞",
+   "map": 17,
+   "aethernetGroup": 0,
+   "order": 5,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": true,
+   "aetherstream": [
+    780,
+    1040
+   ],
+   "territoryTelepo": {
+    "x": 10392,
+    "y": 8516,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 3961228,
+    "position": [
+     -24.452,
+     70.506,
+     3.706
+    ],
+    "facing": 1.5289,
+    "bg": "s1f3",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 3961228,
+     "position": [
+      -24.452,
+      70.506,
+      3.706
+     ],
+     "facing": 1.5289,
+     "bg": "s1f3",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 1,
+     "levelId": 3961229,
+     "position": [
+      -18.404,
+      70.404,
+      -2.62
+     ],
+     "facing": 0.0,
+     "bg": "s1f3",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 2,
+     "levelId": 3961230,
+     "position": [
+      -18.38,
+      70.501,
+      10.255
+     ],
+     "facing": 3.1311,
+     "bg": "s1f3",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 3,
+     "levelId": 3961231,
+     "position": [
+      -12.282,
+      70.501,
+      3.776
+     ],
+     "facing": -1.5606,
+     "bg": "s1f3",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [
+    {
+     "bg": "s1f3",
+     "instanceId": 3961219,
+     "position": [
+      -18.38,
+      72.69,
+      3.834
+     ]
+    }
+   ],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 13,
+   "kind": "aetheryte",
+   "name": "雨燕塔殖民地",
+   "placeName": "雨燕塔殖民地",
+   "aethernetName": "",
+   "territory": 138,
+   "territoryName": "西拉諾西亞",
+   "map": 18,
+   "aethernetGroup": 0,
+   "order": 6,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": true,
+   "aetherstream": [
+    600,
+    1100
+   ],
+   "territoryTelepo": {
+    "x": 9824,
+    "y": 8384,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 3965407,
+    "position": [
+     651.437,
+     9.399,
+     507.082
+    ],
+    "facing": -0.0158,
+    "bg": "s1f4",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 3965407,
+     "position": [
+      651.437,
+      9.399,
+      507.082
+     ],
+     "facing": -0.0158,
+     "bg": "s1f4",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 1,
+     "levelId": 3965408,
+     "position": [
+      645.242,
+      9.134,
+      513.297
+     ],
+     "facing": 1.5878,
+     "bg": "s1f4",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 2,
+     "levelId": 3965409,
+     "position": [
+      657.589,
+      8.948,
+      513.229
+     ],
+     "facing": -1.566,
+     "bg": "s1f4",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 3,
+     "levelId": 3965410,
+     "position": [
+      651.486,
+      8.493,
+      519.496
+     ],
+     "facing": -3.1372,
+     "bg": "s1f4",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [
+    {
+     "bg": "s1f4",
+     "instanceId": 3965404,
+     "position": [
+      651.558,
+      11.741,
+      513.368
+     ]
+    }
+   ],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 14,
+   "kind": "aetheryte",
+   "name": "小麥酒港",
+   "placeName": "小麥酒港",
+   "aethernetName": "",
+   "territory": 138,
+   "territoryName": "西拉諾西亞",
+   "map": 18,
+   "aethernetGroup": 0,
+   "order": 7,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": true,
+   "aetherstream": [
+    540,
+    1100
+   ],
+   "territoryTelepo": {
+    "x": 9824,
+    "y": 8384,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 3965420,
+    "position": [
+     267.36,
+     -22.7,
+     218.704
+    ],
+    "facing": -1.5891,
+    "bg": "s1f4",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 3965420,
+     "position": [
+      267.36,
+      -22.7,
+      218.704
+     ],
+     "facing": -1.5891,
+     "bg": "s1f4",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 1,
+     "levelId": 3965421,
+     "position": [
+      254.803,
+      -22.699,
+      218.78
+     ],
+     "facing": 1.5623,
+     "bg": "s1f4",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 2,
+     "levelId": 3965422,
+     "position": [
+      261.031,
+      -22.73,
+      212.295
+     ],
+     "facing": 0.0,
+     "bg": "s1f4",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 3,
+     "levelId": 3965423,
+     "position": [
+      260.955,
+      -22.675,
+      225.032
+     ],
+     "facing": -3.1285,
+     "bg": "s1f4",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [
+    {
+     "bg": "s1f4",
+     "instanceId": 3965417,
+     "position": [
+      260.974,
+      -19.595,
+      218.552
+     ]
+    }
+   ],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 15,
+   "kind": "aetheryte",
+   "name": "石綠湖營地",
+   "placeName": "石綠湖營地",
+   "aethernetName": "",
+   "territory": 139,
+   "territoryName": "拉諾西亞高地",
+   "map": 19,
+   "aethernetGroup": 0,
+   "order": 8,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": true,
+   "aetherstream": [
+    760,
+    1000
+   ],
+   "territoryTelepo": {
+    "x": 10160,
+    "y": 8278,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 4142002,
+    "position": [
+     437.484,
+     4.213,
+     84.107
+    ],
+    "facing": 0.0,
+    "bg": "s1f5",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 4142002,
+     "position": [
+      437.484,
+      4.213,
+      84.107
+     ],
+     "facing": 0.0,
+     "bg": "s1f5",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 1,
+     "levelId": 4142044,
+     "position": [
+      447.978,
+      4.207,
+      94.687
+     ],
+     "facing": -1.5705,
+     "bg": "s1f5",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 2,
+     "levelId": 4142045,
+     "position": [
+      426.858,
+      4.235,
+      94.556
+     ],
+     "facing": 1.5705,
+     "bg": "s1f5",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 3,
+     "levelId": 4142046,
+     "position": [
+      437.524,
+      4.211,
+      105.078
+     ],
+     "facing": 3.1329,
+     "bg": "s1f5",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [
+    {
+     "bg": "s1f5",
+     "instanceId": 4141981,
+     "position": [
+      437.454,
+      5.539,
+      94.592
+     ]
+    }
+   ],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 16,
+   "kind": "aetheryte",
+   "name": "瞭望陣營地",
+   "placeName": "瞭望陣營地",
+   "aethernetName": "",
+   "territory": 180,
+   "territoryName": "拉諾西亞外地",
+   "map": 30,
+   "aethernetGroup": 0,
+   "order": 9,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": true,
+   "aetherstream": [
+    680,
+    960
+   ],
+   "territoryTelepo": {
+    "x": 10294,
+    "y": 8126,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 4142062,
+    "position": [
+     -117.633,
+     64.323,
+     -219.456
+    ],
+    "facing": 0.0,
+    "bg": "s1f6",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 4142062,
+     "position": [
+      -117.633,
+      64.323,
+      -219.456
+     ],
+     "facing": 0.0,
+     "bg": "s1f6",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 1,
+     "levelId": 4142063,
+     "position": [
+      -117.582,
+      64.758,
+      -205.919
+     ],
+     "facing": -3.1416,
+     "bg": "s1f6",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 2,
+     "levelId": 4142064,
+     "position": [
+      -123.913,
+      64.774,
+      -212.613
+     ],
+     "facing": 1.5705,
+     "bg": "s1f6",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 3,
+     "levelId": 4142065,
+     "position": [
+      -111.385,
+      64.469,
+      -212.676
+     ],
+     "facing": -1.5705,
+     "bg": "s1f6",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [
+    {
+     "bg": "s1f6",
+     "instanceId": 4142059,
+     "position": [
+      -117.517,
+      66.045,
+      -212.638
+     ]
+    }
+   ],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 17,
+   "kind": "aetheryte",
+   "name": "地平關",
+   "placeName": "地平關",
+   "aethernetName": "",
+   "territory": 140,
+   "territoryName": "西薩納蘭",
+   "map": 20,
+   "aethernetGroup": 0,
+   "order": 42,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": true,
+   "aetherstream": [
+    1120,
+    1260
+   ],
+   "territoryTelepo": {
+    "x": 11228,
+    "y": 9564,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 3965476,
+    "position": [
+     73.03,
+     45.919,
+     -232.058
+    ],
+    "facing": -0.8374,
+    "bg": "w1f1",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 3965476,
+     "position": [
+      73.03,
+      45.919,
+      -232.058
+     ],
+     "facing": -0.8374,
+     "bg": "w1f1",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 1,
+     "levelId": 3965481,
+     "position": [
+      62.893,
+      45.919,
+      -232.149
+     ],
+     "facing": 0.7761,
+     "bg": "w1f1",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 2,
+     "levelId": 3965483,
+     "position": [
+      62.914,
+      45.919,
+      -221.942
+     ],
+     "facing": 2.3897,
+     "bg": "w1f1",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 3,
+     "levelId": 3965484,
+     "position": [
+      73.082,
+      45.919,
+      -222.0
+     ],
+     "facing": -2.3696,
+     "bg": "w1f1",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [
+    {
+     "bg": "w1f1",
+     "instanceId": 3965474,
+     "position": [
+      68.04,
+      48.23,
+      -227.011
+     ]
+    }
+   ],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 18,
+   "kind": "aetheryte",
+   "name": "枯骨營地",
+   "placeName": "枯骨營地",
+   "aethernetName": "",
+   "territory": 145,
+   "territoryName": "東薩納蘭",
+   "map": 22,
+   "aethernetGroup": 0,
+   "order": 44,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": true,
+   "aetherstream": [
+    1360,
+    1210
+   ],
+   "territoryTelepo": {
+    "x": 12120,
+    "y": 8914,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 3965498,
+    "position": [
+     -379.738,
+     -59.0,
+     142.563
+    ],
+    "facing": -1.6099,
+    "bg": "w1f3",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 3965498,
+     "position": [
+      -379.738,
+      -59.0,
+      142.563
+     ],
+     "facing": -1.6099,
+     "bg": "w1f3",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 1,
+     "levelId": 3965499,
+     "position": [
+      -393.247,
+      -59.0,
+      142.673
+     ],
+     "facing": 1.559,
+     "bg": "w1f3",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 2,
+     "levelId": 3965501,
+     "position": [
+      -386.505,
+      -59.0,
+      149.441
+     ],
+     "facing": 3.1144,
+     "bg": "w1f3",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 3,
+     "levelId": 3965503,
+     "position": [
+      -386.433,
+      -59.0,
+      135.671
+     ],
+     "facing": 0.0,
+     "bg": "w1f3",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [
+    {
+     "bg": "w1f3",
+     "instanceId": 3965493,
+     "position": [
+      -386.334,
+      -57.153,
+      142.615
+     ]
+    }
+   ],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 19,
+   "kind": "aetheryte",
+   "name": "小阿拉米格",
+   "placeName": "小阿拉米格",
+   "aethernetName": "",
+   "territory": 146,
+   "territoryName": "南薩納蘭",
+   "map": 23,
+   "aethernetGroup": 0,
+   "order": 45,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": true,
+   "aetherstream": [
+    1360,
+    1340
+   ],
+   "territoryTelepo": {
+    "x": 11706,
+    "y": 9798,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 3965549,
+    "position": [
+     -153.169,
+     26.317,
+     -418.709
+    ],
+    "facing": -0.9663,
+    "bg": "w1f4",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 3965549,
+     "position": [
+      -153.169,
+      26.317,
+      -418.709
+     ],
+     "facing": -0.9663,
+     "bg": "w1f4",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 1,
+     "levelId": 3965550,
+     "position": [
+      -162.776,
+      26.317,
+      -421.699
+     ],
+     "facing": 0.3068,
+     "bg": "w1f4",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 2,
+     "levelId": 3965551,
+     "position": [
+      -166.963,
+      26.317,
+      -414.142
+     ],
+     "facing": 1.8565,
+     "bg": "w1f4",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 3,
+     "levelId": 3965553,
+     "position": [
+      -159.487,
+      26.317,
+      -407.999
+     ],
+     "facing": -3.1357,
+     "bg": "w1f4",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [
+    {
+     "bg": "w1f4",
+     "instanceId": 3965543,
+     "position": [
+      -159.359,
+      30.127,
+      -415.434
+     ]
+    }
+   ],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 20,
+   "kind": "aetheryte",
+   "name": "遺忘綠洲",
+   "placeName": "遺忘綠洲",
+   "aethernetName": "",
+   "territory": 146,
+   "territoryName": "南薩納蘭",
+   "map": 23,
+   "aethernetGroup": 0,
+   "order": 46,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": true,
+   "aetherstream": [
+    1360,
+    1440
+   ],
+   "territoryTelepo": {
+    "x": 11706,
+    "y": 9798,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 3965584,
+    "position": [
+     -320.587,
+     8.48,
+     406.715
+    ],
+    "facing": -1.6453,
+    "bg": "w1f4",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 3965584,
+     "position": [
+      -320.587,
+      8.48,
+      406.715
+     ],
+     "facing": -1.6453,
+     "bg": "w1f4",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 1,
+     "levelId": 3965587,
+     "position": [
+      -332.687,
+      8.481,
+      406.563
+     ],
+     "facing": 1.586,
+     "bg": "w1f4",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 2,
+     "levelId": 3965589,
+     "position": [
+      -326.546,
+      8.481,
+      400.355
+     ],
+     "facing": 0.0,
+     "bg": "w1f4",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 3,
+     "levelId": 3965590,
+     "position": [
+      -326.623,
+      8.481,
+      413.288
+     ],
+     "facing": -3.126,
+     "bg": "w1f4",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [
+    {
+     "bg": "w1f4",
+     "instanceId": 3965579,
+     "position": [
+      -326.593,
+      10.711,
+      406.642
+     ]
+    }
+   ],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 21,
+   "kind": "aetheryte",
+   "name": "藍霧營地",
+   "placeName": "藍霧營地",
+   "aethernetName": "",
+   "territory": 147,
+   "territoryName": "北薩納蘭",
+   "map": 24,
+   "aethernetGroup": 0,
+   "order": 47,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": true,
+   "aetherstream": [
+    1280,
+    1160
+   ],
+   "territoryTelepo": {
+    "x": 11486,
+    "y": 8698,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 3965676,
+    "position": [
+     28.535,
+     6.979,
+     454.249
+    ],
+    "facing": -1.5914,
+    "bg": "w1f5",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 3965676,
+     "position": [
+      28.535,
+      6.979,
+      454.249
+     ],
+     "facing": -1.5914,
+     "bg": "w1f5",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 1,
+     "levelId": 3965684,
+     "position": [
+      13.516,
+      6.979,
+      454.268
+     ],
+     "facing": 1.5857,
+     "bg": "w1f5",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 2,
+     "levelId": 3965688,
+     "position": [
+      21.235,
+      6.979,
+      446.558
+     ],
+     "facing": 0.0,
+     "bg": "w1f5",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 3,
+     "levelId": 3965690,
+     "position": [
+      21.015,
+      6.979,
+      461.551
+     ],
+     "facing": -3.1165,
+     "bg": "w1f5",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [
+    {
+     "bg": "w1f5",
+     "instanceId": 3965672,
+     "position": [
+      20.985,
+      8.846,
+      454.037
+     ]
+    }
+   ],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 22,
+   "kind": "aetheryte",
+   "name": "青磷精煉所",
+   "placeName": "青磷精煉所",
+   "aethernetName": "",
+   "territory": 147,
+   "territoryName": "北薩納蘭",
+   "map": 24,
+   "aethernetGroup": 0,
+   "order": 48,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": true,
+   "aetherstream": [
+    1260,
+    1100
+   ],
+   "territoryTelepo": {
+    "x": 11486,
+    "y": 8698,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 3965709,
+    "position": [
+     -20.84,
+     48.309,
+     -30.851
+    ],
+    "facing": -1.5609,
+    "bg": "w1f5",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 3965709,
+     "position": [
+      -20.84,
+      48.309,
+      -30.851
+     ],
+     "facing": -1.5609,
+     "bg": "w1f5",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 1,
+     "levelId": 3965711,
+     "position": [
+      -32.302,
+      48.309,
+      -30.857
+     ],
+     "facing": 1.5653,
+     "bg": "w1f5",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 2,
+     "levelId": 3965712,
+     "position": [
+      -26.55,
+      48.309,
+      -36.535
+     ],
+     "facing": 0.0,
+     "bg": "w1f5",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 3,
+     "levelId": 3965713,
+     "position": [
+      -26.555,
+      48.309,
+      -25.111
+     ],
+     "facing": -3.1329,
+     "bg": "w1f5",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [
+    {
+     "bg": "w1f5",
+     "instanceId": 3965708,
+     "position": [
+      -26.566,
+      49.889,
+      -30.823
+     ]
+    }
+   ],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 23,
+   "kind": "aetheryte",
+   "name": "巨龍首營地",
+   "placeName": "巨龍首營地",
+   "aethernetName": "",
+   "territory": 155,
+   "territoryName": "庫爾札斯中央高地",
+   "map": 53,
+   "aethernetGroup": 0,
+   "order": 62,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": true,
+   "aetherstream": [
+    1180,
+    580
+   ],
+   "territoryTelepo": {
+    "x": 11274,
+    "y": 7792,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 3965792,
+    "position": [
+     228.603,
+     312,
+     -238.728
+    ],
+    "facing": -0.8727,
+    "bg": "r1f1",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 3965792,
+     "position": [
+      228.603,
+      312,
+      -238.728
+     ],
+     "facing": -0.8727,
+     "bg": "r1f1",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 1,
+     "levelId": 3965794,
+     "position": [
+      219.125,
+      312,
+      -230.672
+     ],
+     "facing": 2.2573,
+     "bg": "r1f1",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 2,
+     "levelId": 3965796,
+     "position": [
+      220.857,
+      312,
+      -239.873
+     ],
+     "facing": 0.5377,
+     "bg": "r1f1",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 3,
+     "levelId": 3965797,
+     "position": [
+      227.306,
+      312,
+      -229.684
+     ],
+     "facing": -2.611,
+     "bg": "r1f1",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [
+    {
+     "bg": "r1f1",
+     "instanceId": 3965790,
+     "position": [
+      223.987,
+      315.81,
+      -234.831
+     ]
+    }
+   ],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 24,
+   "kind": "aetheryte",
+   "name": "喪靈鐘",
+   "placeName": "喪靈鐘",
+   "aethernetName": "",
+   "territory": 156,
+   "territoryName": "摩杜納",
+   "map": 25,
+   "aethernetGroup": 0,
+   "order": 221,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": true,
+   "aetherstream": [
+    1240,
+    860
+   ],
+   "territoryTelepo": {
+    "x": 11376,
+    "y": 8388,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 3965896,
+    "position": [
+     47.751,
+     20.491,
+     -667.904
+    ],
+    "facing": -1.5964,
+    "bg": "l1f1",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 3965896,
+     "position": [
+      47.751,
+      20.491,
+      -667.904
+     ],
+     "facing": -1.5964,
+     "bg": "l1f1",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 1,
+     "levelId": 3965898,
+     "position": [
+      31.993,
+      20.324,
+      -668.038
+     ],
+     "facing": 1.567,
+     "bg": "l1f1",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 2,
+     "levelId": 3965899,
+     "position": [
+      39.994,
+      20.324,
+      -660.244
+     ],
+     "facing": -3.1399,
+     "bg": "l1f1",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 3,
+     "levelId": 3965900,
+     "position": [
+      40.052,
+      20.324,
+      -676.002
+     ],
+     "facing": 0.0,
+     "bg": "l1f1",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [
+    {
+     "bg": "l1f1",
+     "instanceId": 3965894,
+     "position": [
+      40.03,
+      24.022,
+      -668.006
+     ]
+    }
+   ],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 25,
+   "kind": "aethernet-shard",
+   "name": "弓術士行會前",
+   "placeName": "",
+   "aethernetName": "弓術士行會前",
+   "territory": 132,
+   "territoryName": "格里達尼亞新街",
+   "map": 0,
+   "aethernetGroup": 2,
+   "order": 0,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": false,
+   "aetherstream": [
+    0,
+    0
+   ],
+   "territoryTelepo": {
+    "x": 12212,
+    "y": 7646,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 2563653,
+    "position": [
+     165.172,
+     -2.539,
+     83.034
+    ],
+    "facing": 2.2825,
+    "bg": "f1t1",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 2563653,
+     "position": [
+      165.172,
+      -2.539,
+      83.034
+     ],
+     "facing": 2.2825,
+     "bg": "f1t1",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [
+    {
+     "bg": "f1t1",
+     "instanceId": 4165569,
+     "position": [
+      166.594,
+      -1.721,
+      86.146
+     ]
+    }
+   ],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 26,
+   "kind": "aethernet-shard",
+   "name": "市場（皮革師行會前）",
+   "placeName": "",
+   "aethernetName": "市場（皮革師行會前）",
+   "territory": 133,
+   "territoryName": "格里達尼亞舊街",
+   "map": 0,
+   "aethernetGroup": 2,
+   "order": 0,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": false,
+   "aetherstream": [
+    0,
+    0
+   ],
+   "territoryTelepo": {
+    "x": 12212,
+    "y": 7646,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 2563690,
+    "position": [
+     101.232,
+     8.36,
+     -108.338
+    ],
+    "facing": -1.7241,
+    "bg": "f1t2",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 2563690,
+     "position": [
+      101.232,
+      8.36,
+      -108.338
+     ],
+     "facing": -1.7241,
+     "bg": "f1t2",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [
+    {
+     "bg": "f1t2",
+     "instanceId": 4165586,
+     "position": [
+      101.3,
+      9.025,
+      -111.288
+     ]
+    }
+   ],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 27,
+   "kind": "aethernet-shard",
+   "name": "槍術士行會前",
+   "placeName": "",
+   "aethernetName": "槍術士行會前",
+   "territory": 133,
+   "territoryName": "格里達尼亞舊街",
+   "map": 0,
+   "aethernetGroup": 2,
+   "order": 0,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": false,
+   "aetherstream": [
+    0,
+    0
+   ],
+   "territoryTelepo": {
+    "x": 12212,
+    "y": 7646,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 2563700,
+    "position": [
+     117.217,
+     11.577,
+     -231.311
+    ],
+    "facing": 2.2949,
+    "bg": "f1t2",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 2563700,
+     "position": [
+      117.217,
+      11.577,
+      -231.311
+     ],
+     "facing": 2.2949,
+     "bg": "f1t2",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [
+    {
+     "bg": "f1t2",
+     "instanceId": 4165742,
+     "position": [
+      121.252,
+      12.66,
+      -229.603
+     ]
+    }
+   ],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 28,
+   "kind": "aethernet-shard",
+   "name": "幻術士行會前",
+   "placeName": "",
+   "aethernetName": "幻術士行會前",
+   "territory": 133,
+   "territoryName": "格里達尼亞舊街",
+   "map": 0,
+   "aethernetGroup": 2,
+   "order": 0,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": false,
+   "aetherstream": [
+    0,
+    0
+   ],
+   "territoryTelepo": {
+    "x": 12212,
+    "y": 7646,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 2563702,
+    "position": [
+     -146.938,
+     4.0,
+     -13.787
+    ],
+    "facing": -1.4609,
+    "bg": "f1t2",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 2563702,
+     "position": [
+      -146.938,
+      4.0,
+      -13.787
+     ],
+     "facing": -1.4609,
+     "bg": "f1t2",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [
+    {
+     "bg": "f1t2",
+     "instanceId": 4165743,
+     "position": [
+      -145.139,
+      4.968,
+      -11.745
+     ]
+    }
+   ],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 29,
+   "kind": "aethernet-shard",
+   "name": "園藝師行會前",
+   "placeName": "",
+   "aethernetName": "園藝師行會前",
+   "territory": 133,
+   "territoryName": "格里達尼亞舊街",
+   "map": 0,
+   "aethernetGroup": 2,
+   "order": 0,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": false,
+   "aetherstream": [
+    0,
+    0
+   ],
+   "territoryTelepo": {
+    "x": 12212,
+    "y": 7646,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 2563740,
+    "position": [
+     -307.932,
+     7.06,
+     -174.981
+    ],
+    "facing": 1.4148,
+    "bg": "f1t2",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 2563740,
+     "position": [
+      -307.932,
+      7.06,
+      -174.981
+     ],
+     "facing": 1.4148,
+     "bg": "f1t2",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [
+    {
+     "bg": "f1t2",
+     "instanceId": 4165747,
+     "position": [
+      -311.067,
+      7.974,
+      -177.034
+     ]
+    }
+   ],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 30,
+   "kind": "aethernet-shard",
+   "name": "米・凱特露天劇場",
+   "placeName": "",
+   "aethernetName": "米・凱特露天劇場",
+   "territory": 133,
+   "territoryName": "格里達尼亞舊街",
+   "map": 0,
+   "aethernetGroup": 2,
+   "order": 0,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": false,
+   "aetherstream": [
+    0,
+    0
+   ],
+   "territoryTelepo": {
+    "x": 12212,
+    "y": 7646,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 2563748,
+    "position": [
+     -73.865,
+     6.994,
+     -136.568
+    ],
+    "facing": 1.1362,
+    "bg": "f1t2",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 2563748,
+     "position": [
+      -73.865,
+      6.994,
+      -136.568
+     ],
+     "facing": 1.1362,
+     "bg": "f1t2",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [
+    {
+     "bg": "f1t2",
+     "instanceId": 4165748,
+     "position": [
+      -73.91,
+      8.009,
+      -140.138
+     ]
+    }
+   ],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 31,
+   "kind": "aethernet-shard",
+   "name": "青貉門（中央林區東側方面）",
+   "placeName": "",
+   "aethernetName": "青貉門（中央林區東側方面）",
+   "territory": 148,
+   "territoryName": "黑衣森林中央林區",
+   "map": 0,
+   "aethernetGroup": 2,
+   "order": 0,
+   "invisible": true,
+   "requiredQuest": null,
+   "teleportListed": false,
+   "aetherstream": [
+    0,
+    0
+   ],
+   "territoryTelepo": {
+    "x": 12252,
+    "y": 7936,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 2563810,
+    "position": [
+     128.68,
+     25.625,
+     -302.236
+    ],
+    "facing": -0.4073,
+    "bg": "f1f1",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 2563810,
+     "position": [
+      128.68,
+      25.625,
+      -302.236
+     ],
+     "facing": -0.4073,
+     "bg": "f1f1",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 32,
+   "kind": "aethernet-shard",
+   "name": "黃蛇門（北部林區方面）",
+   "placeName": "",
+   "aethernetName": "黃蛇門（北部林區方面）",
+   "territory": 154,
+   "territoryName": "黑衣森林北部林區",
+   "map": 0,
+   "aethernetGroup": 2,
+   "order": 0,
+   "invisible": true,
+   "requiredQuest": null,
+   "teleportListed": false,
+   "aetherstream": [
+    0,
+    0
+   ],
+   "territoryTelepo": {
+    "x": 11814,
+    "y": 7702,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 2563828,
+    "position": [
+     448.666,
+     -0.882,
+     198.039
+    ],
+    "facing": -0.8154,
+    "bg": "f1f4",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 2563828,
+     "position": [
+      448.666,
+      -0.882,
+      198.039
+     ],
+     "facing": -0.8154,
+     "bg": "f1f4",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 33,
+   "kind": "aethernet-shard",
+   "name": "冒險者行會前",
+   "placeName": "",
+   "aethernetName": "冒險者行會前",
+   "territory": 130,
+   "territoryName": "烏爾達哈現世回廊",
+   "map": 0,
+   "aethernetGroup": 3,
+   "order": 0,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": false,
+   "aetherstream": [
+    0,
+    0
+   ],
+   "territoryTelepo": {
+    "x": 11540,
+    "y": 9608,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 4168380,
+    "position": [
+     65.85,
+     4,
+     -117.953
+    ],
+    "facing": 2.6279,
+    "bg": "w1t1",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 4168380,
+     "position": [
+      65.85,
+      4,
+      -117.953
+     ],
+     "facing": 2.6279,
+     "bg": "w1t1",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [
+    {
+     "bg": "w1t1",
+     "instanceId": 4168379,
+     "position": [
+      64.239,
+      4.556,
+      -115.3
+     ]
+    }
+   ],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 34,
+   "kind": "aethernet-shard",
+   "name": "咒術士行會前",
+   "placeName": "",
+   "aethernetName": "咒術士行會前",
+   "territory": 130,
+   "territoryName": "烏爾達哈現世回廊",
+   "map": 0,
+   "aethernetGroup": 3,
+   "order": 0,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": false,
+   "aetherstream": [
+    0,
+    0
+   ],
+   "territoryTelepo": {
+    "x": 11540,
+    "y": 9608,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 4168385,
+    "position": [
+     -155.498,
+     14.005,
+     70.98
+    ],
+    "facing": -1.6196,
+    "bg": "w1t1",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 4168385,
+     "position": [
+      -155.498,
+      14.005,
+      70.98
+     ],
+     "facing": -1.6196,
+     "bg": "w1t1",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [
+    {
+     "bg": "w1t1",
+     "instanceId": 4168384,
+     "position": [
+      -154.817,
+      14.653,
+      73.077
+     ]
+    }
+   ],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 35,
+   "kind": "aethernet-shard",
+   "name": "劍術士行會前（鬥技場）",
+   "placeName": "",
+   "aethernetName": "劍術士行會前（鬥技場）",
+   "territory": 131,
+   "territoryName": "烏爾達哈來生回廊",
+   "map": 0,
+   "aethernetGroup": 3,
+   "order": 0,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": false,
+   "aetherstream": [
+    0,
+    0
+   ],
+   "territoryTelepo": {
+    "x": 11540,
+    "y": 9608,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 4169078,
+    "position": [
+     -53.54,
+     10.0,
+     10.271
+    ],
+    "facing": -1.6702,
+    "bg": "w1t2",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 4169078,
+     "position": [
+      -53.54,
+      10.0,
+      10.271
+     ],
+     "facing": -1.6702,
+     "bg": "w1t2",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [
+    {
+     "bg": "w1t2",
+     "instanceId": 4169076,
+     "position": [
+      -53.827,
+      10.725,
+      12.241
+     ]
+    }
+   ],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 36,
+   "kind": "aethernet-shard",
+   "name": "採掘師行會前（天青鬥場）",
+   "placeName": "",
+   "aethernetName": "採掘師行會前（天青鬥場）",
+   "territory": 131,
+   "territoryName": "烏爾達哈來生回廊",
+   "map": 0,
+   "aethernetGroup": 3,
+   "order": 0,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": false,
+   "aetherstream": [
+    0,
+    0
+   ],
+   "territoryTelepo": {
+    "x": 11540,
+    "y": 9608,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 4169094,
+    "position": [
+     30.702,
+     12.279,
+     111.953
+    ],
+    "facing": 0.0764,
+    "bg": "w1t2",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 4169094,
+     "position": [
+      30.702,
+      12.279,
+      111.953
+     ],
+     "facing": 0.0764,
+     "bg": "w1t2",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [
+    {
+     "bg": "w1t2",
+     "instanceId": 4169093,
+     "position": [
+      33.522,
+      13.232,
+      113.219
+     ]
+    }
+   ],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 37,
+   "kind": "aethernet-shard",
+   "name": "鍊金術師行會前",
+   "placeName": "",
+   "aethernetName": "鍊金術師行會前",
+   "territory": 131,
+   "territoryName": "烏爾達哈來生回廊",
+   "map": 0,
+   "aethernetGroup": 3,
+   "order": 0,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": false,
+   "aetherstream": [
+    0,
+    0
+   ],
+   "territoryTelepo": {
+    "x": 11540,
+    "y": 9608,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 4169099,
+    "position": [
+     -100.573,
+     41,
+     90.454
+    ],
+    "facing": -0.0894,
+    "bg": "w1t2",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 4169099,
+     "position": [
+      -100.573,
+      41,
+      90.454
+     ],
+     "facing": -0.0894,
+     "bg": "w1t2",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [
+    {
+     "bg": "w1t2",
+     "instanceId": 4169098,
+     "position": [
+      -98.229,
+      42.373,
+      88.467
+     ]
+    }
+   ],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 38,
+   "kind": "aethernet-shard",
+   "name": "娜娜莫新門（西薩納蘭方面）",
+   "placeName": "",
+   "aethernetName": "娜娜莫新門（西薩納蘭方面）",
+   "territory": 140,
+   "territoryName": "西薩納蘭",
+   "map": 0,
+   "aethernetGroup": 3,
+   "order": 0,
+   "invisible": true,
+   "requiredQuest": null,
+   "teleportListed": false,
+   "aetherstream": [
+    0,
+    0
+   ],
+   "territoryTelepo": {
+    "x": 11228,
+    "y": 9564,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 4169491,
+    "position": [
+     447.651,
+     93.935,
+     167.152
+    ],
+    "facing": -2.3395,
+    "bg": "w1f1",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 4169491,
+     "position": [
+      447.651,
+      93.935,
+      167.152
+     ],
+     "facing": -2.3395,
+     "bg": "w1f1",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 39,
+   "kind": "aethernet-shard",
+   "name": "納爾之門（中薩納蘭北方面）",
+   "placeName": "",
+   "aethernetName": "納爾之門（中薩納蘭北方面）",
+   "territory": 141,
+   "territoryName": "中薩納蘭",
+   "map": 0,
+   "aethernetGroup": 3,
+   "order": 0,
+   "invisible": true,
+   "requiredQuest": null,
+   "teleportListed": false,
+   "aetherstream": [
+    0,
+    0
+   ],
+   "territoryTelepo": {
+    "x": 11460,
+    "y": 9144,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 4169494,
+    "position": [
+     -123.848,
+     15.809,
+     311.642
+    ],
+    "facing": 2.6862,
+    "bg": "w1f2",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 4169494,
+     "position": [
+      -123.848,
+      15.809,
+      311.642
+     ],
+     "facing": 2.6862,
+     "bg": "w1f2",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 40,
+   "kind": "aethernet-shard",
+   "name": "札爾之門（中薩納蘭南方面）",
+   "placeName": "",
+   "aethernetName": "札爾之門（中薩納蘭南方面）",
+   "territory": 141,
+   "territoryName": "中薩納蘭",
+   "map": 0,
+   "aethernetGroup": 3,
+   "order": 0,
+   "invisible": true,
+   "requiredQuest": null,
+   "teleportListed": false,
+   "aetherstream": [
+    0,
+    0
+   ],
+   "territoryTelepo": {
+    "x": 11460,
+    "y": 9144,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 4169496,
+    "position": [
+     37.118,
+     15.81,
+     577.158
+    ],
+    "facing": 1.7911,
+    "bg": "w1f2",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 4169496,
+     "position": [
+      37.118,
+      15.81,
+      577.158
+     ],
+     "facing": 1.7911,
+     "bg": "w1f2",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 41,
+   "kind": "aethernet-shard",
+   "name": "冒險者行會前（鍛造師行會/甲冑師行會/黑渦團）",
+   "placeName": "",
+   "aethernetName": "冒險者行會前（鍛造師行會/甲冑師行會/黑渦團）",
+   "territory": 128,
+   "territoryName": "利姆薩・羅敏薩上層甲板",
+   "map": 0,
+   "aethernetGroup": 1,
+   "order": 0,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": false,
+   "aetherstream": [
+    0,
+    0
+   ],
+   "territoryTelepo": {
+    "x": 9924,
+    "y": 8856,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 4170478,
+    "position": [
+     18.541,
+     40,
+     70.683
+    ],
+    "facing": -0.446,
+    "bg": "s1t1",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 4170478,
+     "position": [
+      18.541,
+      40,
+      70.683
+     ],
+     "facing": -0.446,
+     "bg": "s1t1",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [
+    {
+     "bg": "s1t1",
+     "instanceId": 4170479,
+     "position": [
+      16.072,
+      40.787,
+      68.833
+     ]
+    }
+   ],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 42,
+   "kind": "aethernet-shard",
+   "name": "烹調師行會前（俾斯麥餐廳）",
+   "placeName": "",
+   "aethernetName": "烹調師行會前（俾斯麥餐廳）",
+   "territory": 128,
+   "territoryName": "利姆薩・羅敏薩上層甲板",
+   "map": 0,
+   "aethernetGroup": 1,
+   "order": 0,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": false,
+   "aetherstream": [
+    0,
+    0
+   ],
+   "territoryTelepo": {
+    "x": 9924,
+    "y": 8856,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 4170467,
+    "position": [
+     -56.934,
+     42.078,
+     -129.868
+    ],
+    "facing": -2.1106,
+    "bg": "s1t1",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 4170467,
+     "position": [
+      -56.934,
+      42.078,
+      -129.868
+     ],
+     "facing": -2.1106,
+     "bg": "s1t1",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [
+    {
+     "bg": "s1t1",
+     "instanceId": 4170471,
+     "position": [
+      -56.488,
+      44.497,
+      -131.444
+     ]
+    }
+   ],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 43,
+   "kind": "aethernet-shard",
+   "name": "巴術士行會前（渡輪碼頭）",
+   "placeName": "",
+   "aethernetName": "巴術士行會前（渡輪碼頭）",
+   "territory": 129,
+   "territoryName": "利姆薩・羅敏薩下層甲板",
+   "map": 0,
+   "aethernetGroup": 1,
+   "order": 0,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": false,
+   "aetherstream": [
+    0,
+    0
+   ],
+   "territoryTelepo": {
+    "x": 9924,
+    "y": 8856,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 4170361,
+    "position": [
+     -333.618,
+     12,
+     54.898
+    ],
+    "facing": -2.8552,
+    "bg": "s1t2",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 4170361,
+     "position": [
+      -333.618,
+      12,
+      54.898
+     ],
+     "facing": -2.8552,
+     "bg": "s1t2",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [
+    {
+     "bg": "s1t2",
+     "instanceId": 4170363,
+     "position": [
+      -335.162,
+      12.632,
+      56.411
+     ]
+    }
+   ],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 44,
+   "kind": "aethernet-shard",
+   "name": "漁師行會前（雙劍士行會）",
+   "placeName": "",
+   "aethernetName": "漁師行會前（雙劍士行會）",
+   "territory": 129,
+   "territoryName": "利姆薩・羅敏薩下層甲板",
+   "map": 0,
+   "aethernetGroup": 1,
+   "order": 0,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": false,
+   "aetherstream": [
+    0,
+    0
+   ],
+   "territoryTelepo": {
+    "x": 9924,
+    "y": 8856,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 4170387,
+    "position": [
+     -181.163,
+     4.0,
+     182.475
+    ],
+    "facing": 2.7252,
+    "bg": "s1t2",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 4170387,
+     "position": [
+      -181.163,
+      4.0,
+      182.475
+     ],
+     "facing": 2.7252,
+     "bg": "s1t2",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [
+    {
+     "bg": "s1t2",
+     "instanceId": 4170388,
+     "position": [
+      -179.381,
+      4.832,
+      182.999
+     ]
+    }
+   ],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 45,
+   "kind": "aethernet-shard",
+   "name": "和風陸門（中拉諾西亞方面）",
+   "placeName": "",
+   "aethernetName": "和風陸門（中拉諾西亞方面）",
+   "territory": 134,
+   "territoryName": "中拉諾西亞",
+   "map": 0,
+   "aethernetGroup": 1,
+   "order": 0,
+   "invisible": true,
+   "requiredQuest": null,
+   "teleportListed": false,
+   "aetherstream": [
+    0,
+    0
+   ],
+   "territoryTelepo": {
+    "x": 9974,
+    "y": 8632,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 4170499,
+    "position": [
+     -3.081,
+     41.922,
+     146.57
+    ],
+    "facing": 1.9891,
+    "bg": "s1f1",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 4170499,
+     "position": [
+      -3.081,
+      41.922,
+      146.57
+     ],
+     "facing": 1.9891,
+     "bg": "s1f1",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 46,
+   "kind": "aethernet-shard",
+   "name": "暴風陸門（拉諾西亞低地方面）",
+   "placeName": "",
+   "aethernetName": "暴風陸門（拉諾西亞低地方面）",
+   "territory": 135,
+   "territoryName": "拉諾西亞低地",
+   "map": 0,
+   "aethernetGroup": 1,
+   "order": 0,
+   "invisible": true,
+   "requiredQuest": null,
+   "teleportListed": false,
+   "aetherstream": [
+    0,
+    0
+   ],
+   "territoryTelepo": {
+    "x": 10214,
+    "y": 8914,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 4170784,
+    "position": [
+     -25.806,
+     70.657,
+     102.623
+    ],
+    "facing": 1.554,
+    "bg": "s1f2",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 4170784,
+     "position": [
+      -25.806,
+      70.657,
+      102.623
+     ],
+     "facing": 1.554,
+     "bg": "s1f2",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 47,
+   "kind": "aethernet-shard",
+   "name": "裁縫師行會前",
+   "placeName": "",
+   "aethernetName": "裁縫師行會前",
+   "territory": 131,
+   "territoryName": "烏爾達哈來生回廊",
+   "map": 0,
+   "aethernetGroup": 3,
+   "order": 0,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": false,
+   "aetherstream": [
+    0,
+    0
+   ],
+   "territoryTelepo": {
+    "x": 11540,
+    "y": 9608,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 4194547,
+    "position": [
+     90.276,
+     12,
+     61.199
+    ],
+    "facing": 1.5007,
+    "bg": "w1t2",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 4194547,
+     "position": [
+      90.276,
+      12,
+      61.199
+     ],
+     "facing": 1.5007,
+     "bg": "w1t2",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [
+    {
+     "bg": "w1t2",
+     "instanceId": 4195235,
+     "position": [
+      89.676,
+      12.935,
+      58.277
+     ]
+    }
+   ],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 48,
+   "kind": "aethernet-shard",
+   "name": "斧術士行會前（珊瑚塔）",
+   "placeName": "",
+   "aethernetName": "斧術士行會前（珊瑚塔）",
+   "territory": 128,
+   "territoryName": "利姆薩・羅敏薩上層甲板",
+   "map": 0,
+   "aethernetGroup": 1,
+   "order": 0,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": false,
+   "aetherstream": [
+    0,
+    0
+   ],
+   "territoryTelepo": {
+    "x": 9924,
+    "y": 8856,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 4203091,
+    "position": [
+     -3.075,
+     44,
+     -218.32
+    ],
+    "facing": 2.6395,
+    "bg": "s1t1",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 4203091,
+     "position": [
+      -3.075,
+      44,
+      -218.32
+     ],
+     "facing": 2.6395,
+     "bg": "s1t1",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [
+    {
+     "bg": "s1t1",
+     "instanceId": 4203155,
+     "position": [
+      -5.16,
+      44.655,
+      -218.049
+     ]
+    }
+   ],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 49,
+   "kind": "aethernet-shard",
+   "name": "市場（國際街廣場）",
+   "placeName": "",
+   "aethernetName": "市場（國際街廣場）",
+   "territory": 129,
+   "territoryName": "利姆薩・羅敏薩下層甲板",
+   "map": 0,
+   "aethernetGroup": 1,
+   "order": 0,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": false,
+   "aetherstream": [
+    0,
+    0
+   ],
+   "territoryTelepo": {
+    "x": 9924,
+    "y": 8856,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 4203092,
+    "position": [
+     -213.924,
+     16,
+     49.712
+    ],
+    "facing": -1.7171,
+    "bg": "s1t2",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 4203092,
+     "position": [
+      -213.924,
+      16,
+      49.712
+     ],
+     "facing": -1.7171,
+     "bg": "s1t2",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [
+    {
+     "bg": "s1t2",
+     "instanceId": 4203159,
+     "position": [
+      -213.597,
+      16.75,
+      51.819
+     ]
+    }
+   ],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 50,
+   "kind": "aethernet-shard",
+   "name": "金工師行會前",
+   "placeName": "",
+   "aethernetName": "金工師行會前",
+   "territory": 131,
+   "territoryName": "烏爾達哈來生回廊",
+   "map": 0,
+   "aethernetGroup": 3,
+   "order": 0,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": false,
+   "aetherstream": [
+    0,
+    0
+   ],
+   "territoryTelepo": {
+    "x": 11540,
+    "y": 9608,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 4203093,
+    "position": [
+     -20.185,
+     14.05,
+     75.651
+    ],
+    "facing": -0.3109,
+    "bg": "w1t2",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 4203093,
+     "position": [
+      -20.185,
+      14.05,
+      75.651
+     ],
+     "facing": -0.3109,
+     "bg": "w1t2",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [
+    {
+     "bg": "w1t2",
+     "instanceId": 4203168,
+     "position": [
+      -19.314,
+      14.631,
+      72.053
+     ]
+    }
+   ],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 51,
+   "kind": "aethernet-shard",
+   "name": "烏爾達哈王政廳",
+   "placeName": "",
+   "aethernetName": "烏爾達哈王政廳",
+   "territory": 131,
+   "territoryName": "烏爾達哈來生回廊",
+   "map": 0,
+   "aethernetGroup": 3,
+   "order": 0,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": false,
+   "aetherstream": [
+    0,
+    0
+   ],
+   "territoryTelepo": {
+    "x": 11540,
+    "y": 9608,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 4203094,
+    "position": [
+     6.058,
+     30,
+     -21.955
+    ],
+    "facing": 0.6477,
+    "bg": "w1t2",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 4203094,
+     "position": [
+      6.058,
+      30,
+      -21.955
+     ],
+     "facing": 0.6477,
+     "bg": "w1t2",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [
+    {
+     "bg": "w1t2",
+     "instanceId": 4203171,
+     "position": [
+      6.638,
+      30.663,
+      -24.815
+     ]
+    }
+   ],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 52,
+   "kind": "aetheryte",
+   "name": "盛夏農莊",
+   "placeName": "盛夏農莊",
+   "aethernetName": "",
+   "territory": 134,
+   "territoryName": "中拉諾西亞",
+   "map": 15,
+   "aethernetGroup": 0,
+   "order": 2,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": true,
+   "aetherstream": [
+    700,
+    1170
+   ],
+   "territoryTelepo": {
+    "x": 9974,
+    "y": 8632,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 4205005,
+    "position": [
+     224,
+     113.1,
+     -261
+    ],
+    "facing": 0.7197,
+    "bg": "s1f1",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 4205005,
+     "position": [
+      224,
+      113.1,
+      -261
+     ],
+     "facing": 0.7197,
+     "bg": "s1f1",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 1,
+     "levelId": 4205006,
+     "position": [
+      232,
+      112.864,
+      -261
+     ],
+     "facing": -0.707,
+     "bg": "s1f1",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 2,
+     "levelId": 4205007,
+     "position": [
+      224,
+      113.1,
+      -253
+     ],
+     "facing": 2.3617,
+     "bg": "s1f1",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 3,
+     "levelId": 4205008,
+     "position": [
+      232,
+      113.062,
+      -253
+     ],
+     "facing": -2.4414,
+     "bg": "s1f1",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [
+    {
+     "bg": "s1f1",
+     "instanceId": 4204999,
+     "position": [
+      227.991,
+      115.535,
+      -257.034
+     ]
+    }
+   ],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 53,
+   "kind": "aetheryte",
+   "name": "黑塵驛站",
+   "placeName": "黑塵驛站",
+   "aethernetName": "",
+   "territory": 141,
+   "territoryName": "中薩納蘭",
+   "map": 21,
+   "aethernetGroup": 0,
+   "order": 43,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": true,
+   "aetherstream": [
+    1290,
+    1230
+   ],
+   "territoryTelepo": {
+    "x": 11460,
+    "y": 9144,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 4205026,
+    "position": [
+     -16.151,
+     -1.877,
+     -163.139
+    ],
+    "facing": 3.1321,
+    "bg": "w1f2",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 4205026,
+     "position": [
+      -16.151,
+      -1.877,
+      -163.139
+     ],
+     "facing": 3.1321,
+     "bg": "w1f2",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 1,
+     "levelId": 4205028,
+     "position": [
+      -16.158,
+      -1.876,
+      -170.043
+     ],
+     "facing": 0.0003,
+     "bg": "w1f2",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 2,
+     "levelId": 4205029,
+     "position": [
+      -12.589,
+      -1.877,
+      -166.559
+     ],
+     "facing": -1.5703,
+     "bg": "w1f2",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    },
+    {
+     "slot": 3,
+     "levelId": 4205031,
+     "position": [
+      -19.593,
+      -1.876,
+      -166.559
+     ],
+     "facing": 1.5994,
+     "bg": "w1f2",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [
+    {
+     "bg": "w1f2",
+     "instanceId": 4205023,
+     "position": [
+      -16.143,
+      0.344,
+      -166.581
+     ]
+    }
+   ],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 54,
+   "kind": "aethernet-shard",
+   "name": "白狼門（中央林區西側方面）",
+   "placeName": "",
+   "aethernetName": "白狼門（中央林區西側方面）",
+   "territory": 148,
+   "territoryName": "黑衣森林中央林區",
+   "map": 0,
+   "aethernetGroup": 2,
+   "order": 0,
+   "invisible": true,
+   "requiredQuest": 66338,
+   "teleportListed": false,
+   "aetherstream": [
+    0,
+    0
+   ],
+   "territoryTelepo": {
+    "x": 12252,
+    "y": 7936,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 4251958,
+    "position": [
+     -304.191,
+     63.449,
+     -279.048
+    ],
+    "facing": -0.1503,
+    "bg": "f1f1",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 4251958,
+     "position": [
+      -304.191,
+      63.449,
+      -279.048
+     ],
+     "facing": -0.1503,
+     "bg": "f1f1",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 55,
+   "kind": "aetheryte",
+   "name": "狼獄停船場",
+   "placeName": "狼獄停船場",
+   "aethernetName": "",
+   "territory": 250,
+   "territoryName": "狼獄停船場",
+   "map": 51,
+   "aethernetGroup": 0,
+   "order": 10,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": true,
+   "aetherstream": [
+    600,
+    1240
+   ],
+   "territoryTelepo": {
+    "x": 9476,
+    "y": 8798,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": null,
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 4265667,
+     "position": null,
+     "facing": null,
+     "bg": null,
+     "source": null,
+     "gap": "PopRange 4265667 is in no indexed pack (territory 250 has no marker file) and the Level sheet has no such row"
+    },
+    {
+     "slot": 1,
+     "levelId": 4265670,
+     "position": null,
+     "facing": null,
+     "bg": null,
+     "source": null,
+     "gap": "PopRange 4265670 is in no indexed pack (territory 250 has no marker file) and the Level sheet has no such row"
+    },
+    {
+     "slot": 2,
+     "levelId": 4265671,
+     "position": null,
+     "facing": null,
+     "bg": null,
+     "source": null,
+     "gap": "PopRange 4265671 is in no indexed pack (territory 250 has no marker file) and the Level sheet has no such row"
+    },
+    {
+     "slot": 3,
+     "levelId": 4265672,
+     "position": null,
+     "facing": null,
+     "bg": null,
+     "source": null,
+     "gap": "PopRange 4265672 is in no indexed pack (territory 250 has no marker file) and the Level sheet has no such row"
+    }
+   ],
+   "crystal": [],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 62,
+   "kind": "aetheryte",
+   "name": "金碟遊樂園",
+   "placeName": "金碟遊樂園",
+   "aethernetName": "乙太之光廣場",
+   "territory": 144,
+   "territoryName": "金碟遊樂園",
+   "map": 196,
+   "aethernetGroup": 5,
+   "order": 49,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": true,
+   "aetherstream": [
+    1320,
+    1480
+   ],
+   "territoryTelepo": {
+    "x": 11550,
+    "y": 9972,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": null,
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 5668783,
+     "position": null,
+     "facing": null,
+     "bg": null,
+     "source": null,
+     "gap": "PopRange 5668783 is in no indexed pack (territory 144 has no marker file) and the Level sheet has no such row"
+    },
+    {
+     "slot": 1,
+     "levelId": 5668784,
+     "position": null,
+     "facing": null,
+     "bg": null,
+     "source": null,
+     "gap": "PopRange 5668784 is in no indexed pack (territory 144 has no marker file) and the Level sheet has no such row"
+    },
+    {
+     "slot": 2,
+     "levelId": 5668785,
+     "position": null,
+     "facing": null,
+     "bg": null,
+     "source": null,
+     "gap": "PopRange 5668785 is in no indexed pack (territory 144 has no marker file) and the Level sheet has no such row"
+    },
+    {
+     "slot": 3,
+     "levelId": 5668786,
+     "position": null,
+     "facing": null,
+     "bg": null,
+     "source": null,
+     "gap": "PopRange 5668786 is in no indexed pack (territory 144 has no marker file) and the Level sheet has no such row"
+    }
+   ],
+   "crystal": [],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 63,
+   "kind": "aethernet-shard",
+   "name": "入口廣場（幻卡廣場）",
+   "placeName": "",
+   "aethernetName": "入口廣場（幻卡廣場）",
+   "territory": 144,
+   "territoryName": "金碟遊樂園",
+   "map": 0,
+   "aethernetGroup": 5,
+   "order": 0,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": false,
+   "aetherstream": [
+    0,
+    0
+   ],
+   "territoryTelepo": {
+    "x": 11550,
+    "y": 9972,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": null,
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 5669847,
+     "position": null,
+     "facing": null,
+     "bg": null,
+     "source": null,
+     "gap": "PopRange 5669847 is in no indexed pack (territory 144 has no marker file) and the Level sheet has no such row"
+    }
+   ],
+   "crystal": [],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 64,
+   "kind": "aethernet-shard",
+   "name": "奇妙廣場東區（多瑪方城戰）",
+   "placeName": "",
+   "aethernetName": "奇妙廣場東區（多瑪方城戰）",
+   "territory": 144,
+   "territoryName": "金碟遊樂園",
+   "map": 0,
+   "aethernetGroup": 5,
+   "order": 0,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": false,
+   "aetherstream": [
+    0,
+    0
+   ],
+   "territoryTelepo": {
+    "x": 11550,
+    "y": 9972,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": null,
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 5669865,
+     "position": null,
+     "facing": null,
+     "bg": null,
+     "source": null,
+     "gap": "PopRange 5669865 is in no indexed pack (territory 144 has no marker file) and the Level sheet has no such row"
+    }
+   ],
+   "crystal": [],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 65,
+   "kind": "aethernet-shard",
+   "name": "奇妙廣場西區",
+   "placeName": "",
+   "aethernetName": "奇妙廣場西區",
+   "territory": 144,
+   "territoryName": "金碟遊樂園",
+   "map": 0,
+   "aethernetGroup": 5,
+   "order": 0,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": false,
+   "aetherstream": [
+    0,
+    0
+   ],
+   "territoryTelepo": {
+    "x": 11550,
+    "y": 9972,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": null,
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 5669869,
+     "position": null,
+     "facing": null,
+     "bg": null,
+     "source": null,
+     "gap": "PopRange 5669869 is in no indexed pack (territory 144 has no marker file) and the Level sheet has no such row"
+    }
+   ],
+   "crystal": [],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 66,
+   "kind": "aethernet-shard",
+   "name": "演出廣場",
+   "placeName": "",
+   "aethernetName": "演出廣場",
+   "territory": 144,
+   "territoryName": "金碟遊樂園",
+   "map": 0,
+   "aethernetGroup": 5,
+   "order": 0,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": false,
+   "aetherstream": [
+    0,
+    0
+   ],
+   "territoryTelepo": {
+    "x": 11550,
+    "y": 9972,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": null,
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 5669903,
+     "position": null,
+     "facing": null,
+     "bg": null,
+     "source": null,
+     "gap": "PopRange 5669903 is in no indexed pack (territory 144 has no marker file) and the Level sheet has no such row"
+    }
+   ],
+   "crystal": [],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 67,
+   "kind": "aethernet-shard",
+   "name": "仙人彩",
+   "placeName": "",
+   "aethernetName": "仙人彩",
+   "territory": 144,
+   "territoryName": "金碟遊樂園",
+   "map": 0,
+   "aethernetGroup": 5,
+   "order": 0,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": false,
+   "aetherstream": [
+    0,
+    0
+   ],
+   "territoryTelepo": {
+    "x": 11550,
+    "y": 9972,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": null,
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 5669975,
+     "position": null,
+     "facing": null,
+     "bg": null,
+     "source": null,
+     "gap": "PopRange 5669975 is in no indexed pack (territory 144 has no marker file) and the Level sheet has no such row"
+    }
+   ],
+   "crystal": [],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 68,
+   "kind": "aethernet-shard",
+   "name": "圓形廣場",
+   "placeName": "",
+   "aethernetName": "圓形廣場",
+   "territory": 144,
+   "territoryName": "金碟遊樂園",
+   "map": 0,
+   "aethernetGroup": 5,
+   "order": 0,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": false,
+   "aetherstream": [
+    0,
+    0
+   ],
+   "territoryTelepo": {
+    "x": 11550,
+    "y": 9972,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": null,
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 5673521,
+     "position": null,
+     "facing": null,
+     "bg": null,
+     "source": null,
+     "gap": "PopRange 5673521 is in no indexed pack (territory 144 has no marker file) and the Level sheet has no such row"
+    }
+   ],
+   "crystal": [],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 69,
+   "kind": "aethernet-shard",
+   "name": "陸行鳥廣場",
+   "placeName": "",
+   "aethernetName": "陸行鳥廣場",
+   "territory": 388,
+   "territoryName": "陸行鳥廣場",
+   "map": 0,
+   "aethernetGroup": 5,
+   "order": 0,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": false,
+   "aetherstream": [
+    0,
+    0
+   ],
+   "territoryTelepo": {
+    "x": 11550,
+    "y": 9972,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": null,
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 5673526,
+     "position": null,
+     "facing": null,
+     "bg": null,
+     "source": null,
+     "gap": "PopRange 5673526 is in no indexed pack (territory 388 has no marker file) and the Level sheet has no such row"
+    }
+   ],
+   "crystal": [],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 88,
+   "kind": "aethernet-shard",
+   "name": "聖徒門（庫爾札斯中央高地方面）",
+   "placeName": "",
+   "aethernetName": "聖徒門（庫爾札斯中央高地方面）",
+   "territory": 155,
+   "territoryName": "庫爾札斯中央高地",
+   "map": 0,
+   "aethernetGroup": 4,
+   "order": 0,
+   "invisible": true,
+   "requiredQuest": null,
+   "teleportListed": false,
+   "aetherstream": [
+    0,
+    0
+   ],
+   "territoryTelepo": {
+    "x": 11274,
+    "y": 7792,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 5916727,
+    "position": [
+     -161.983,
+     304.154,
+     -321.962
+    ],
+    "facing": 0.8139,
+    "bg": "r1f1",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 5916727,
+     "position": [
+      -161.983,
+      304.154,
+      -321.962
+     ],
+     "facing": 0.8139,
+     "bg": "r1f1",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 89,
+   "kind": "aethernet-shard",
+   "name": "陸行鳥廣場（寵物廣場）",
+   "placeName": "",
+   "aethernetName": "陸行鳥廣場（寵物廣場）",
+   "territory": 388,
+   "territoryName": "陸行鳥廣場",
+   "map": 0,
+   "aethernetGroup": 5,
+   "order": 0,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": false,
+   "aetherstream": [
+    0,
+    0
+   ],
+   "territoryTelepo": {
+    "x": 11550,
+    "y": 9972,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": null,
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 6099359,
+     "position": null,
+     "facing": null,
+     "bg": null,
+     "source": null,
+     "gap": "PopRange 6099359 is in no indexed pack (territory 388 has no marker file) and the Level sheet has no such row"
+    }
+   ],
+   "crystal": [],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 93,
+   "kind": "aethernet-shard",
+   "name": "利姆薩・羅敏薩飛艇坪",
+   "placeName": "",
+   "aethernetName": "利姆薩・羅敏薩飛艇坪",
+   "territory": 128,
+   "territoryName": "利姆薩・羅敏薩上層甲板",
+   "map": 74,
+   "aethernetGroup": 1,
+   "order": 0,
+   "invisible": true,
+   "requiredQuest": null,
+   "teleportListed": false,
+   "aetherstream": [
+    0,
+    0
+   ],
+   "territoryTelepo": {
+    "x": 9924,
+    "y": 8856,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 6390356,
+    "position": [
+     -19.457,
+     92.0,
+     -9.603
+    ],
+    "facing": -0.4318,
+    "bg": "s1t1",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 6390356,
+     "position": [
+      -19.457,
+      92.0,
+      -9.603
+     ],
+     "facing": -0.4318,
+     "bg": "s1t1",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 94,
+   "kind": "aethernet-shard",
+   "name": "格里達尼亞飛艇坪",
+   "placeName": "",
+   "aethernetName": "格里達尼亞飛艇坪",
+   "territory": 132,
+   "territoryName": "格里達尼亞新街",
+   "map": 2,
+   "aethernetGroup": 2,
+   "order": 0,
+   "invisible": true,
+   "requiredQuest": null,
+   "teleportListed": false,
+   "aetherstream": [
+    0,
+    0
+   ],
+   "territoryTelepo": {
+    "x": 12212,
+    "y": 7646,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 6390357,
+    "position": [
+     24.586,
+     -19,
+     95.99
+    ],
+    "facing": 0.0,
+    "bg": "f1t1",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 6390357,
+     "position": [
+      24.586,
+      -19,
+      95.99
+     ],
+     "facing": 0.0,
+     "bg": "f1t1",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 95,
+   "kind": "aethernet-shard",
+   "name": "烏爾達哈飛艇坪",
+   "placeName": "",
+   "aethernetName": "烏爾達哈飛艇坪",
+   "territory": 130,
+   "territoryName": "烏爾達哈現世回廊",
+   "map": 70,
+   "aethernetGroup": 3,
+   "order": 0,
+   "invisible": true,
+   "requiredQuest": null,
+   "teleportListed": false,
+   "aetherstream": [
+    0,
+    0
+   ],
+   "territoryTelepo": {
+    "x": 11540,
+    "y": 9608,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 6390350,
+    "position": [
+     -17.116,
+     82.999,
+     -9.925
+    ],
+    "facing": -0.8504,
+    "bg": "w1t1",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 6390350,
+     "position": [
+      -17.116,
+      82.999,
+      -9.925
+     ],
+     "facing": -0.8504,
+     "bg": "w1t1",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  },
+  {
+   "aetheryteId": 125,
+   "kind": "aethernet-shard",
+   "name": "市場（藍玉大街國際市場）",
+   "placeName": "",
+   "aethernetName": "市場（藍玉大街國際市場）",
+   "territory": 131,
+   "territoryName": "烏爾達哈來生回廊",
+   "map": 0,
+   "aethernetGroup": 3,
+   "order": 0,
+   "invisible": false,
+   "requiredQuest": null,
+   "teleportListed": false,
+   "aetherstream": [
+    0,
+    0
+   ],
+   "territoryTelepo": {
+    "x": 11540,
+    "y": 9608,
+    "expansion": 200,
+    "relay": 0
+   },
+   "arrival": {
+    "slot": 0,
+    "levelId": 6953712,
+    "position": [
+     130.926,
+     4,
+     -33.463
+    ],
+    "facing": 1.7662,
+    "bg": "w1t2",
+    "source": "client-layout (PopRange marker with this InstanceId)",
+    "gap": null
+   },
+   "levels": [
+    {
+     "slot": 0,
+     "levelId": 6953712,
+     "position": [
+      130.926,
+      4,
+      -33.463
+     ],
+     "facing": 1.7662,
+     "bg": "w1t2",
+     "source": "client-layout (PopRange marker with this InstanceId)",
+     "gap": null
+    }
+   ],
+   "crystal": [
+    {
+     "bg": "w1t2",
+     "instanceId": 6953720,
+     "position": [
+      131.955,
+      4.716,
+      -29.779
+     ]
+    }
+   ],
+   "label": "client-sheet (Aetheryte, PlaceName TC); positions client-layout"
+  }
+ ]
+}

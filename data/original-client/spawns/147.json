@@ -1,0 +1,8076 @@
+{
+ "schemaVersion": 1,
+ "tool": "original-client-spawns/2026-12-06.1",
+ "generated": "2026-12-06",
+ "territory": {
+  "territoryType": 147,
+  "bg": "w1f5",
+  "placeNameId": 46,
+  "placeName": "北薩納蘭",
+  "collisionBounds": {
+   "min": [
+    -959.241,
+    -310.806,
+    -912.705
+   ],
+   "max": [
+    668.252,
+    249.119,
+    1221.285
+   ]
+  },
+  "collisionBoundsSource": "state/conversion-cache/territories/w1f5/collision/manifest.json"
+ },
+ "status": "candidate-data; nothing is official; runtime_ready=false",
+ "clientLayoutFinding": {
+  "battleNpcObjectsInLevelLgb": 0,
+  "summary": "The installed TC level files list no BattleNPC instance for this map: the LVD_BNPC*/NM layers exist as empty shells. Ambient placement therefore comes from the legacy export (tier legacy_layout_candidate) and observations.",
+  "audit": "data/original-client/spawns/_client-layout-audit.json"
+ },
+ "sources": {
+  "sapphire_33_reference": {
+   "repository": "https://github.com/SapphireServer/Sapphire",
+   "commit": "620aed104d06943b229c1dd2d18e60fd5088d76d",
+   "licence": "AGPL-3.0",
+   "scope": "README targets international 3.3; capture build unknown",
+   "viaPack": "tables/sapphire_legacy_layouts.jsonl.gz, tables/sapphire_legacy_patrol_points.jsonl.gz",
+   "fileSha256": [
+    "86e67f437910d711c2462f145bb8020c2b52aacb10b7a4e42d29f72212a13377"
+   ]
+  },
+  "teamcraft_mappy_live": {
+   "url": "https://us-central1-ffxivteamcraft.cloudfunctions.net/getMappyData",
+   "sha256": "ffb89268c7ef502668086c2d1f01db53cd55669da87a215cdda1178cbfda04e5",
+   "scope": "community observations; no version or time; positions are where actors were seen"
+  },
+  "tc_sheet:Level": {
+   "sheet": "Level (TC), via tables/tw_client_placement_references.jsonl.gz",
+   "commit": "8adc04cbe4eb469017025a80d9a439451805523d"
+  },
+  "stats_monster_hp_context_groups_community": {
+   "table": "tables/stats_monster_hp_context_groups_community.jsonl.gz",
+   "origin": "Mappy observations grouped by territory/base/name/level/fate"
+  },
+  "tc_sheet": {
+   "installedSheets": {
+    "BNpcName.exh": "3792f3ab9a9ab56e7efc87ca6a2b5753c43c7a524d0cb6ee547b99f1ca68159b",
+    "BNpcName_0_tc.exd": "bdc0caaaa41d34bcc14a31f5ef2a0571eeea28bc0dd0845e6ad68875496d2106",
+    "BNpcBase.exh": "16fefa46af7acff88e5de7e2cd09ba4db31f5333780a96ad09c3d61a48f71261",
+    "BNpcBase_0.exd": "d6750ce3df187b648f2ad50ebf44eee0e8b51356e01f685cfd06e8e5a807477a"
+   }
+  },
+  "pack": {
+   "summarySha256": "b8120321f6c7484a964b9138198d1e2888657f06891d9870ec019a7fe6cf6c2a",
+   "packVersionNote": null
+  }
+ },
+ "fieldProvenance": {
+  "ambient[].bnpcBase / points[].*raw": {
+   "source": "sapphire_33_reference",
+   "tier": "legacy_layout_candidate",
+   "note": "Old PS3-era placement export at Sapphire 620aed1 (README targets 3.3). Raw values; nothing here is verified for the installed 7.3 client."
+  },
+  "ambient[].bnpcName.id": {
+   "source": "sapphire_33_reference",
+   "tier": "legacy_layout_candidate"
+  },
+  "ambient[].bnpcName.tcName": {
+   "source": "tc_sheet:BNpcName column 0 (installed TC exd)",
+   "tier": "client_sheet"
+  },
+  "ambient[].points[].position / level / instanceId / wanderingRangeRaw / popIntervalRaw / nonpopRaw / aggroRaw / serverPathId": {
+   "source": "sapphire_33_reference",
+   "tier": "legacy_layout_candidate"
+  },
+  "ambient[].points[].patrol": {
+   "source": "sapphire_33_reference (paths)",
+   "tier": "legacy_layout_candidate",
+   "note": "world = origin + relative control point, as computed by the pack from the same repository"
+  },
+  "ambient[].interpreted.*": {
+   "source": "project rules named in each entry",
+   "tier": "implementation_choice",
+   "note": "popInterval read as seconds, activeType 1 read as passive, SenseType names, wander radius read as metres. Sapphire's own hard-coded 20 s idle, 40 m leash and 75 degree cone are deliberately not adopted."
+  },
+  "ambient[].hp": {
+   "source": "stats_monster_hp_context_groups_community",
+   "tier": "observation_cluster",
+   "note": "Observed maximum HP (Mappy) per (territory, base, name, level, fate 0). No sample count or patch stamp in the source."
+  },
+  "candidateClusters[]": {
+   "source": "teamcraft_mappy_live",
+   "tier": "observation_cluster",
+   "note": "Greedy leader clusters (radius 15.0 m, implementation_choice) of observed actor positions. Not spawn anchors; wander and respawn are null."
+  },
+  "separate.levelSheet[]": {
+   "source": "tc_sheet:Level",
+   "tier": "client_layout",
+   "note": "Client Level sheet rows of type 9 (quest/event placements, Object = BNpcBase). Not LGB layout; never used to raise an ambient entry."
+  },
+  "separate.legacy*[]": {
+   "source": "sapphire_33_reference",
+   "tier": "legacy_layout_candidate",
+   "note": "FATE/quest/guard/dummy/other groups; not ambient."
+  }
+ },
+ "ambient": [
+  {
+   "groupKey": "147.ambient.113.131",
+   "bnpcBase": {
+    "value": 131,
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 113,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "tcName": {
+     "value": "土元精",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelRange": {
+    "value": [
+     49,
+     49
+    ],
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate"
+   },
+   "count": 28,
+   "layers": [
+    "LVD_BNPC_01",
+    "LVD_BNPC_02"
+   ],
+   "interpreted": {
+    "respawnSeconds": {
+     "byRawValue": {
+      "120": 28
+     },
+     "tier": "implementation_choice",
+     "rule": "popInterval read as seconds (unit not stated by the export; Sapphire Territory.cpp compares seconds)"
+    },
+    "wanderRadiusM": {
+     "byRawValue": {
+      "6": 28
+     },
+     "tier": "implementation_choice",
+     "rule": "wanderingRange read as metres around the anchor; 0 = stationary"
+    },
+    "aggro": {
+     "byAssumedValue": {
+      "passive": 28
+     },
+     "tier": "implementation_choice",
+     "rule": "activeType 1 = passive, otherwise the Sense/SenseRange pairs (SenseType names after Sapphire Common.h); no level-difference shrink or cone applied"
+    }
+   },
+   "points": [
+    {
+     "instanceId": 4143658,
+     "position": [
+      -43.8479,
+      4.2725,
+      328.9052
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 89700,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 1,
+      "sense": [
+       2,
+       0
+      ],
+      "senseRange": [
+       10,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4143658"
+    },
+    {
+     "instanceId": 4143664,
+     "position": [
+      21.1993,
+      12.4447,
+      247.1431
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 89700,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 1,
+      "sense": [
+       2,
+       0
+      ],
+      "senseRange": [
+       10,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4143664"
+    },
+    {
+     "instanceId": 4143665,
+     "position": [
+      26.9983,
+      8.7276,
+      301.5732
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 89700,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 1,
+      "sense": [
+       2,
+       0
+      ],
+      "senseRange": [
+       10,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4143665"
+    },
+    {
+     "instanceId": 4143667,
+     "position": [
+      91.2955,
+      17.0128,
+      203.5665
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 89700,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 1,
+      "sense": [
+       2,
+       0
+      ],
+      "senseRange": [
+       10,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4143667"
+    },
+    {
+     "instanceId": 4143675,
+     "position": [
+      151.9648,
+      23.0312,
+      219.0411
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 89700,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 1,
+      "sense": [
+       2,
+       0
+      ],
+      "senseRange": [
+       10,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4143675"
+    },
+    {
+     "instanceId": 4143678,
+     "position": [
+      12.4081,
+      27.1751,
+      161.4936
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 89700,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 1,
+      "sense": [
+       2,
+       0
+      ],
+      "senseRange": [
+       10,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4143678"
+    },
+    {
+     "instanceId": 4143680,
+     "position": [
+      102.5456,
+      20.6795,
+      134.9202
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 89700,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 1,
+      "sense": [
+       2,
+       0
+      ],
+      "senseRange": [
+       10,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4143680"
+    },
+    {
+     "instanceId": 4143681,
+     "position": [
+      5.0651,
+      32.3524,
+      92.033
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 89700,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 1,
+      "sense": [
+       2,
+       0
+      ],
+      "senseRange": [
+       10,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4143681"
+    },
+    {
+     "instanceId": 4143683,
+     "position": [
+      122.4944,
+      28.121,
+      63.4179
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 89700,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 1,
+      "sense": [
+       2,
+       0
+      ],
+      "senseRange": [
+       10,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4143683"
+    },
+    {
+     "instanceId": 4143686,
+     "position": [
+      159.2632,
+      38.4399,
+      -21.0908
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 89700,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 1,
+      "sense": [
+       2,
+       0
+      ],
+      "senseRange": [
+       10,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4143686"
+    },
+    {
+     "instanceId": 4143689,
+     "position": [
+      156.1822,
+      38.1009,
+      -21.7388
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 89700,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 1,
+      "sense": [
+       2,
+       0
+      ],
+      "senseRange": [
+       10,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4143689"
+    },
+    {
+     "instanceId": 4143696,
+     "position": [
+      191.5622,
+      35.2456,
+      19.6556
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 89700,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 1,
+      "sense": [
+       2,
+       0
+      ],
+      "senseRange": [
+       10,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4143696"
+    },
+    {
+     "instanceId": 4143697,
+     "position": [
+      237.0793,
+      24.979,
+      10.8491
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 89700,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 1,
+      "sense": [
+       2,
+       0
+      ],
+      "senseRange": [
+       10,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4143697"
+    },
+    {
+     "instanceId": 4143698,
+     "position": [
+      270.7407,
+      24.979,
+      19.8214
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 89700,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 1,
+      "sense": [
+       2,
+       0
+      ],
+      "senseRange": [
+       10,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4143698"
+    },
+    {
+     "instanceId": 4143699,
+     "position": [
+      -171.0689,
+      65.2018,
+      -114.2443
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 89744,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 1,
+      "sense": [
+       2,
+       0
+      ],
+      "senseRange": [
+       10,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4143699"
+    },
+    {
+     "instanceId": 4144093,
+     "position": [
+      -116.0754,
+      69.6879,
+      -168.9937
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 89744,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 1,
+      "sense": [
+       2,
+       0
+      ],
+      "senseRange": [
+       10,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4144093"
+    },
+    {
+     "instanceId": 4144094,
+     "position": [
+      -264.973,
+      66.3004,
+      -94.8654
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 89744,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 1,
+      "sense": [
+       2,
+       0
+      ],
+      "senseRange": [
+       10,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4144094"
+    },
+    {
+     "instanceId": 4144096,
+     "position": [
+      -268.0248,
+      82.2919,
+      -176.8368
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 89744,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 1,
+      "sense": [
+       2,
+       0
+      ],
+      "senseRange": [
+       10,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4144096"
+    },
+    {
+     "instanceId": 4144098,
+     "position": [
+      -269.3981,
+      82.5665,
+      -178.0576
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 89744,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 1,
+      "sense": [
+       2,
+       0
+      ],
+      "senseRange": [
+       10,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4144098"
+    },
+    {
+     "instanceId": 4144099,
+     "position": [
+      -264.6983,
+      84.5502,
+      -278.523
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 89744,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 1,
+      "sense": [
+       2,
+       0
+      ],
+      "senseRange": [
+       10,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4144099"
+    },
+    {
+     "instanceId": 4144100,
+     "position": [
+      -188.4615,
+      82.0947,
+      -246.2707
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 89744,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 1,
+      "sense": [
+       2,
+       0
+      ],
+      "senseRange": [
+       10,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4144100"
+    },
+    {
+     "instanceId": 4144111,
+     "position": [
+      -151.1706,
+      81.993,
+      -335.126
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 89744,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 1,
+      "sense": [
+       2,
+       0
+      ],
+      "senseRange": [
+       10,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4144111"
+    },
+    {
+     "instanceId": 4144120,
+     "position": [
+      -94.1322,
+      86.0953,
+      -349.3621
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 89744,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 1,
+      "sense": [
+       2,
+       0
+      ],
+      "senseRange": [
+       10,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4144120"
+    },
+    {
+     "instanceId": 4144121,
+     "position": [
+      -135.9332,
+      74.8057,
+      -201.9964
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 89744,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 1,
+      "sense": [
+       2,
+       0
+      ],
+      "senseRange": [
+       10,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4144121"
+    },
+    {
+     "instanceId": 4144122,
+     "position": [
+      -197.6258,
+      75.4838,
+      -186.585
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 89744,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 1,
+      "sense": [
+       2,
+       0
+      ],
+      "senseRange": [
+       10,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4144122"
+    },
+    {
+     "instanceId": 4144123,
+     "position": [
+      -66.867,
+      77.0039,
+      -231.5426
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 89744,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 1,
+      "sense": [
+       2,
+       0
+      ],
+      "senseRange": [
+       10,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4144123"
+    },
+    {
+     "instanceId": 4144125,
+     "position": [
+      -52.4294,
+      74.259,
+      -179.3505
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 89744,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 1,
+      "sense": [
+       2,
+       0
+      ],
+      "senseRange": [
+       10,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4144125"
+    },
+    {
+     "instanceId": 4321602,
+     "position": [
+      -34.0668,
+      78.0594,
+      -197.5377
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 89744,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 1,
+      "sense": [
+       2,
+       0
+      ],
+      "senseRange": [
+       10,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4321602"
+    }
+   ],
+   "hp": {
+    "value": [
+     {
+      "level": 49,
+      "distinctMaxHp": [
+       2501
+      ],
+      "minMaxHp": 2501,
+      "maxMaxHp": 2501,
+      "records": 58,
+      "sourceFlags": []
+     }
+    ],
+    "levelsWithoutObservation": [],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster"
+   },
+   "observedInMappy": {
+    "rows": 58,
+    "levels": [
+     49
+    ],
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster"
+   }
+  },
+  {
+   "groupKey": "147.ambient.242.183",
+   "bnpcBase": {
+    "value": 183,
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 242,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "tcName": {
+     "value": "惡精靈",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelRange": {
+    "value": [
+     49,
+     49
+    ],
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate"
+   },
+   "count": 6,
+   "layers": [
+    "LVD_BNPC_01"
+   ],
+   "interpreted": {
+    "respawnSeconds": {
+     "byRawValue": {
+      "120": 6
+     },
+     "tier": "implementation_choice",
+     "rule": "popInterval read as seconds (unit not stated by the export; Sapphire Territory.cpp compares seconds)"
+    },
+    "wanderRadiusM": {
+     "byRawValue": {
+      "6": 6
+     },
+     "tier": "implementation_choice",
+     "rule": "wanderingRange read as metres around the anchor; 0 = stationary"
+    },
+    "aggro": {
+     "byAssumedValue": {
+      "vision 14 m": 6
+     },
+     "tier": "implementation_choice",
+     "rule": "activeType 1 = passive, otherwise the Sense/SenseRange pairs (SenseType names after Sapphire Common.h); no level-difference shrink or cone applied"
+    }
+   },
+   "points": [
+    {
+     "instanceId": 4143601,
+     "position": [
+      128.8014,
+      32.1506,
+      22.1713
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 89700,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 30246,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4143601"
+    },
+    {
+     "instanceId": 4143603,
+     "position": [
+      145.5798,
+      36.3631,
+      0.951
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 89700,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 30246,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4143603"
+    },
+    {
+     "instanceId": 4143605,
+     "position": [
+      199.0001,
+      37.9386,
+      -38.0926
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 89700,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 30246,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4143605"
+    },
+    {
+     "instanceId": 4143606,
+     "position": [
+      210.1013,
+      43.2593,
+      -62.8825
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 89700,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 30246,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4143606"
+    },
+    {
+     "instanceId": 4143607,
+     "position": [
+      168.7818,
+      34.2457,
+      -48.9626
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 89700,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 30246,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4143607"
+    },
+    {
+     "instanceId": 4143609,
+     "position": [
+      124.0967,
+      36.3274,
+      1.7396
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 89700,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 30246,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4143609"
+    }
+   ],
+   "hp": {
+    "value": [
+     {
+      "level": 49,
+      "distinctMaxHp": [
+       2501
+      ],
+      "minMaxHp": 2501,
+      "maxMaxHp": 2501,
+      "records": 10,
+      "sourceFlags": []
+     }
+    ],
+    "levelsWithoutObservation": [],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster"
+   },
+   "observedInMappy": {
+    "rows": 10,
+    "levels": [
+     49
+    ],
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster"
+   }
+  },
+  {
+   "groupKey": "147.ambient.270.327",
+   "bnpcBase": {
+    "value": 327,
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 270,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "tcName": {
+     "value": "榴彈怪",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelRange": {
+    "value": [
+     49,
+     49
+    ],
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate"
+   },
+   "count": 7,
+   "layers": [
+    "LVD_BNPC_01"
+   ],
+   "interpreted": {
+    "respawnSeconds": {
+     "byRawValue": {
+      "120": 7
+     },
+     "tier": "implementation_choice",
+     "rule": "popInterval read as seconds (unit not stated by the export; Sapphire Territory.cpp compares seconds)"
+    },
+    "wanderRadiusM": {
+     "byRawValue": {
+      "6": 7
+     },
+     "tier": "implementation_choice",
+     "rule": "wanderingRange read as metres around the anchor; 0 = stationary"
+    },
+    "aggro": {
+     "byAssumedValue": {
+      "vision 14 m": 7
+     },
+     "tier": "implementation_choice",
+     "rule": "activeType 1 = passive, otherwise the Sense/SenseRange pairs (SenseType names after Sapphire Common.h); no level-difference shrink or cone applied"
+    }
+   },
+   "points": [
+    {
+     "instanceId": 4143576,
+     "position": [
+      232.0909,
+      25.1247,
+      91.2298
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 89700,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4143576"
+    },
+    {
+     "instanceId": 4143582,
+     "position": [
+      235.3182,
+      25.0,
+      90.2518
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 89700,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4143582"
+    },
+    {
+     "instanceId": 4143583,
+     "position": [
+      217.8915,
+      24.9957,
+      66.1522
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 89700,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4143583"
+    },
+    {
+     "instanceId": 4143584,
+     "position": [
+      238.1317,
+      25.0,
+      69.7569
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 89700,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4143584"
+    },
+    {
+     "instanceId": 4143585,
+     "position": [
+      181.9545,
+      24.0961,
+      108.7932
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 89700,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4143585"
+    },
+    {
+     "instanceId": 4143587,
+     "position": [
+      187.7345,
+      23.4678,
+      81.3506
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 89700,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4143587"
+    },
+    {
+     "instanceId": 4143599,
+     "position": [
+      206.1402,
+      24.9825,
+      99.3086
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 89700,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4143599"
+    }
+   ],
+   "hp": {
+    "value": [
+     {
+      "level": 49,
+      "distinctMaxHp": [
+       2501
+      ],
+      "minMaxHp": 2501,
+      "maxMaxHp": 2501,
+      "records": 9,
+      "sourceFlags": []
+     }
+    ],
+    "levelsWithoutObservation": [],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster"
+   },
+   "observedInMappy": {
+    "rows": 9,
+    "levels": [
+     49
+    ],
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster"
+   }
+  },
+  {
+   "groupKey": "147.ambient.275.188",
+   "bnpcBase": {
+    "value": 188,
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 275,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "tcName": {
+     "value": "石英礦妖蟲",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelRange": {
+    "value": [
+     49,
+     49
+    ],
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate"
+   },
+   "count": 8,
+   "layers": [
+    "LVD_BNPC_01"
+   ],
+   "interpreted": {
+    "respawnSeconds": {
+     "byRawValue": {
+      "120": 8
+     },
+     "tier": "implementation_choice",
+     "rule": "popInterval read as seconds (unit not stated by the export; Sapphire Territory.cpp compares seconds)"
+    },
+    "wanderRadiusM": {
+     "byRawValue": {
+      "6": 8
+     },
+     "tier": "implementation_choice",
+     "rule": "wanderingRange read as metres around the anchor; 0 = stationary"
+    },
+    "aggro": {
+     "byAssumedValue": {
+      "passive": 8
+     },
+     "tier": "implementation_choice",
+     "rule": "activeType 1 = passive, otherwise the Sense/SenseRange pairs (SenseType names after Sapphire Common.h); no level-difference shrink or cone applied"
+    }
+   },
+   "points": [
+    {
+     "instanceId": 4143562,
+     "position": [
+      91.5388,
+      16.617,
+      247.4556
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 89700,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 1,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 30246,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4143562"
+    },
+    {
+     "instanceId": 4143564,
+     "position": [
+      113.6009,
+      20.6357,
+      256.7523
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 89700,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 1,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 30246,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4143564"
+    },
+    {
+     "instanceId": 4143565,
+     "position": [
+      97.404,
+      15.4583,
+      235.3365
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 89700,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 1,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 30246,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4143565"
+    },
+    {
+     "instanceId": 4143567,
+     "position": [
+      90.4992,
+      15.4315,
+      213.212
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 89700,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 1,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 30246,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4143567"
+    },
+    {
+     "instanceId": 4143568,
+     "position": [
+      94.0087,
+      15.9869,
+      210.038
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 89700,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 1,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 30246,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4143568"
+    },
+    {
+     "instanceId": 4143569,
+     "position": [
+      72.8046,
+      17.2119,
+      188.1284
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 89700,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 1,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 30246,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4143569"
+    },
+    {
+     "instanceId": 4143570,
+     "position": [
+      113.5834,
+      20.7258,
+      198.4311
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 89700,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 1,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 30246,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4143570"
+    },
+    {
+     "instanceId": 4143572,
+     "position": [
+      110.2706,
+      19.6679,
+      255.7999
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 89700,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 1,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 30246,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4143572"
+    }
+   ],
+   "hp": {
+    "value": [
+     {
+      "level": 49,
+      "distinctMaxHp": [
+       2501
+      ],
+      "minMaxHp": 2501,
+      "maxMaxHp": 2501,
+      "records": 12,
+      "sourceFlags": []
+     }
+    ],
+    "levelsWithoutObservation": [],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster"
+   },
+   "observedInMappy": {
+    "rows": 12,
+    "levels": [
+     49
+    ],
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster"
+   }
+  },
+  {
+   "groupKey": "147.ambient.304.173",
+   "bnpcBase": {
+    "value": 173,
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 304,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "tcName": {
+     "value": "石蜥蜴",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelRange": {
+    "value": [
+     49,
+     49
+    ],
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate"
+   },
+   "count": 10,
+   "layers": [
+    "LVD_BNPC_01"
+   ],
+   "interpreted": {
+    "respawnSeconds": {
+     "byRawValue": {
+      "120": 10
+     },
+     "tier": "implementation_choice",
+     "rule": "popInterval read as seconds (unit not stated by the export; Sapphire Territory.cpp compares seconds)"
+    },
+    "wanderRadiusM": {
+     "byRawValue": {
+      "6": 10
+     },
+     "tier": "implementation_choice",
+     "rule": "wanderingRange read as metres around the anchor; 0 = stationary"
+    },
+    "aggro": {
+     "byAssumedValue": {
+      "vision 14 m": 10
+     },
+     "tier": "implementation_choice",
+     "rule": "activeType 1 = passive, otherwise the Sense/SenseRange pairs (SenseType names after Sapphire Common.h); no level-difference shrink or cone applied"
+    }
+   },
+   "points": [
+    {
+     "instanceId": 4143257,
+     "position": [
+      -22.7513,
+      11.3068,
+      255.0239
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 89700,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4143257"
+    },
+    {
+     "instanceId": 4143258,
+     "position": [
+      36.0265,
+      12.3445,
+      271.0154
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 89700,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4143258"
+    },
+    {
+     "instanceId": 4143259,
+     "position": [
+      55.8021,
+      17.5936,
+      268.8792
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 89700,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4143259"
+    },
+    {
+     "instanceId": 4143262,
+     "position": [
+      -27.0966,
+      22.8185,
+      171.6186
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 89700,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4143262"
+    },
+    {
+     "instanceId": 4143263,
+     "position": [
+      -2.7836,
+      22.066,
+      179.7916
+     ],
+     "rotationRad": 1.1733,
+     "level": 49,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 89700,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4143263"
+    },
+    {
+     "instanceId": 4143264,
+     "position": [
+      81.3153,
+      19.1805,
+      136.7971
+     ],
+     "rotationRad": 1.1733,
+     "level": 49,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 89700,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4143264"
+    },
+    {
+     "instanceId": 4143549,
+     "position": [
+      88.1208,
+      26.5354,
+      85.4657
+     ],
+     "rotationRad": 0.9246,
+     "level": 49,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 89700,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4143549"
+    },
+    {
+     "instanceId": 4143550,
+     "position": [
+      25.7092,
+      31.1634,
+      87.5619
+     ],
+     "rotationRad": 1.1733,
+     "level": 49,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 89700,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4143550"
+    },
+    {
+     "instanceId": 4143554,
+     "position": [
+      154.9248,
+      26.4133,
+      55.6802
+     ],
+     "rotationRad": 1.1733,
+     "level": 49,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 89700,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4143554"
+    },
+    {
+     "instanceId": 4143633,
+     "position": [
+      103.8987,
+      29.5872,
+      51.316
+     ],
+     "rotationRad": 1.1733,
+     "level": 49,
+     "layer": "LVD_BNPC_01",
+     "layerGroupId": 89700,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_01/bnpcs/4143633"
+    }
+   ],
+   "hp": {
+    "value": [
+     {
+      "level": 49,
+      "distinctMaxHp": [
+       2501
+      ],
+      "minMaxHp": 2501,
+      "maxMaxHp": 2501,
+      "records": 43,
+      "sourceFlags": []
+     }
+    ],
+    "levelsWithoutObservation": [],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster"
+   },
+   "observedInMappy": {
+    "rows": 43,
+    "levels": [
+     49
+    ],
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster"
+   }
+  },
+  {
+   "groupKey": "147.ambient.53.55",
+   "bnpcBase": {
+    "value": 55,
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 53,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "tcName": {
+     "value": "第三大隊劍鬥士",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelRange": {
+    "value": [
+     49,
+     49
+    ],
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate"
+   },
+   "count": 3,
+   "layers": [
+    "LVD_BNPC_02"
+   ],
+   "interpreted": {
+    "respawnSeconds": {
+     "byRawValue": {
+      "120": 3
+     },
+     "tier": "implementation_choice",
+     "rule": "popInterval read as seconds (unit not stated by the export; Sapphire Territory.cpp compares seconds)"
+    },
+    "wanderRadiusM": {
+     "byRawValue": {
+      "6": 3
+     },
+     "tier": "implementation_choice",
+     "rule": "wanderingRange read as metres around the anchor; 0 = stationary"
+    },
+    "aggro": {
+     "byAssumedValue": {
+      "vision 14 m": 3
+     },
+     "tier": "implementation_choice",
+     "rule": "activeType 1 = passive, otherwise the Sense/SenseRange pairs (SenseType names after Sapphire Common.h); no level-difference shrink or cone applied"
+    }
+   },
+   "points": [
+    {
+     "instanceId": 4143985,
+     "position": [
+      -236.9425,
+      74.3362,
+      -139.6126
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 89744,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 30096,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4143985"
+    },
+    {
+     "instanceId": 4143994,
+     "position": [
+      -93.1079,
+      75.1628,
+      -232.6867
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 89744,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 30096,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4143994"
+    },
+    {
+     "instanceId": 4143997,
+     "position": [
+      -235.4079,
+      81.0,
+      -178.8388
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 89744,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 30096,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4143997"
+    }
+   ],
+   "hp": {
+    "value": [
+     {
+      "level": 49,
+      "distinctMaxHp": [
+       2501
+      ],
+      "minMaxHp": 2501,
+      "maxMaxHp": 2501,
+      "records": 3,
+      "sourceFlags": []
+     }
+    ],
+    "levelsWithoutObservation": [],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster"
+   },
+   "observedInMappy": {
+    "rows": 3,
+    "levels": [
+     49
+    ],
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster"
+   }
+  },
+  {
+   "groupKey": "147.ambient.60.63",
+   "bnpcBase": {
+    "value": 63,
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 60,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "tcName": {
+     "value": "第三大隊拳鬥士",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelRange": {
+    "value": [
+     49,
+     49
+    ],
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate"
+   },
+   "count": 3,
+   "layers": [
+    "LVD_BNPC_02"
+   ],
+   "interpreted": {
+    "respawnSeconds": {
+     "byRawValue": {
+      "120": 3
+     },
+     "tier": "implementation_choice",
+     "rule": "popInterval read as seconds (unit not stated by the export; Sapphire Territory.cpp compares seconds)"
+    },
+    "wanderRadiusM": {
+     "byRawValue": {
+      "6": 3
+     },
+     "tier": "implementation_choice",
+     "rule": "wanderingRange read as metres around the anchor; 0 = stationary"
+    },
+    "aggro": {
+     "byAssumedValue": {
+      "vision 14 m": 3
+     },
+     "tier": "implementation_choice",
+     "rule": "activeType 1 = passive, otherwise the Sense/SenseRange pairs (SenseType names after Sapphire Common.h); no level-difference shrink or cone applied"
+    }
+   },
+   "points": [
+    {
+     "instanceId": 4144005,
+     "position": [
+      -224.9333,
+      84.4891,
+      -253.5897
+     ],
+     "rotationRad": -1.2772,
+     "level": 49,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 89744,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 0,
+     "normalAiRaw": 30079,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4144005"
+    },
+    {
+     "instanceId": 4144009,
+     "position": [
+      -183.7318,
+      82.1712,
+      -277.5268
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 89744,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 30096,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4144009"
+    },
+    {
+     "instanceId": 4144012,
+     "position": [
+      -137.4991,
+      78.9653,
+      -316.3654
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 89744,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 30096,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4144012"
+    }
+   ],
+   "hp": {
+    "value": [
+     {
+      "level": 49,
+      "distinctMaxHp": [
+       2501
+      ],
+      "minMaxHp": 2501,
+      "maxMaxHp": 2501,
+      "records": 4,
+      "sourceFlags": []
+     }
+    ],
+    "levelsWithoutObservation": [],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster"
+   },
+   "observedInMappy": {
+    "rows": 4,
+    "levels": [
+     49
+    ],
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster"
+   }
+  },
+  {
+   "groupKey": "147.ambient.61.64",
+   "bnpcBase": {
+    "value": 64,
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 61,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "tcName": {
+     "value": "第三大隊旗手",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelRange": {
+    "value": [
+     49,
+     49
+    ],
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate"
+   },
+   "count": 6,
+   "layers": [
+    "LVD_BNPC_02"
+   ],
+   "interpreted": {
+    "respawnSeconds": {
+     "byRawValue": {
+      "120": 6
+     },
+     "tier": "implementation_choice",
+     "rule": "popInterval read as seconds (unit not stated by the export; Sapphire Territory.cpp compares seconds)"
+    },
+    "wanderRadiusM": {
+     "byRawValue": {
+      "6": 6
+     },
+     "tier": "implementation_choice",
+     "rule": "wanderingRange read as metres around the anchor; 0 = stationary"
+    },
+    "aggro": {
+     "byAssumedValue": {
+      "vision 14 m": 6
+     },
+     "tier": "implementation_choice",
+     "rule": "activeType 1 = passive, otherwise the Sense/SenseRange pairs (SenseType names after Sapphire Common.h); no level-difference shrink or cone applied"
+    }
+   },
+   "points": [
+    {
+     "instanceId": 4143988,
+     "position": [
+      -173.022,
+      75.4785,
+      -197.7587
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 89744,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 30096,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4143988"
+    },
+    {
+     "instanceId": 4143995,
+     "position": [
+      -123.6416,
+      77.9124,
+      -256.3624
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 89744,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 30096,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4143995"
+    },
+    {
+     "instanceId": 4143998,
+     "position": [
+      -230.075,
+      80.9167,
+      -190.7763
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 89744,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 30096,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4143998"
+    },
+    {
+     "instanceId": 4144004,
+     "position": [
+      -226.3676,
+      84.4891,
+      -253.5897
+     ],
+     "rotationRad": 0.6764,
+     "level": 49,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 89744,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 0,
+     "normalAiRaw": 30073,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4144004"
+    },
+    {
+     "instanceId": 4144007,
+     "position": [
+      -185.7482,
+      82.9938,
+      -343.9232
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 89744,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 30096,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4144007"
+    },
+    {
+     "instanceId": 4144010,
+     "position": [
+      -150.1251,
+      79.3499,
+      -288.5403
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 89744,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 30096,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4144010"
+    }
+   ],
+   "hp": {
+    "value": [
+     {
+      "level": 49,
+      "distinctMaxHp": [
+       2501
+      ],
+      "minMaxHp": 2501,
+      "maxMaxHp": 2501,
+      "records": 7,
+      "sourceFlags": []
+     }
+    ],
+    "levelsWithoutObservation": [],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster"
+   },
+   "observedInMappy": {
+    "rows": 7,
+    "levels": [
+     49
+    ],
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster"
+   }
+  },
+  {
+   "groupKey": "147.ambient.58.61",
+   "bnpcBase": {
+    "value": 61,
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 58,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "tcName": {
+     "value": "第三大隊繩鬥士",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelRange": {
+    "value": [
+     49,
+     49
+    ],
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate"
+   },
+   "count": 3,
+   "layers": [
+    "LVD_BNPC_02"
+   ],
+   "interpreted": {
+    "respawnSeconds": {
+     "byRawValue": {
+      "120": 3
+     },
+     "tier": "implementation_choice",
+     "rule": "popInterval read as seconds (unit not stated by the export; Sapphire Territory.cpp compares seconds)"
+    },
+    "wanderRadiusM": {
+     "byRawValue": {
+      "6": 3
+     },
+     "tier": "implementation_choice",
+     "rule": "wanderingRange read as metres around the anchor; 0 = stationary"
+    },
+    "aggro": {
+     "byAssumedValue": {
+      "vision 14 m": 3
+     },
+     "tier": "implementation_choice",
+     "rule": "activeType 1 = passive, otherwise the Sense/SenseRange pairs (SenseType names after Sapphire Common.h); no level-difference shrink or cone applied"
+    }
+   },
+   "points": [
+    {
+     "instanceId": 4144006,
+     "position": [
+      -220.5387,
+      84.5807,
+      -272.1752
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 89744,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 30096,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4144006"
+    },
+    {
+     "instanceId": 4144008,
+     "position": [
+      -241.6266,
+      82.8717,
+      -325.6734
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 89744,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 30096,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4144008"
+    },
+    {
+     "instanceId": 4144011,
+     "position": [
+      -145.4032,
+      79.1484,
+      -287.9835
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 89744,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 30096,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4144011"
+    }
+   ],
+   "hp": {
+    "value": [
+     {
+      "level": 49,
+      "distinctMaxHp": [
+       2501
+      ],
+      "minMaxHp": 2501,
+      "maxMaxHp": 2501,
+      "records": 5,
+      "sourceFlags": []
+     }
+    ],
+    "levelsWithoutObservation": [],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster"
+   },
+   "observedInMappy": {
+    "rows": 5,
+    "levels": [
+     49
+    ],
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster"
+   }
+  },
+  {
+   "groupKey": "147.ambient.59.62",
+   "bnpcBase": {
+    "value": 62,
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 59,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "tcName": {
+     "value": "第三大隊騎士",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelRange": {
+    "value": [
+     49,
+     49
+    ],
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate"
+   },
+   "count": 3,
+   "layers": [
+    "LVD_BNPC_02"
+   ],
+   "interpreted": {
+    "respawnSeconds": {
+     "byRawValue": {
+      "120": 3
+     },
+     "tier": "implementation_choice",
+     "rule": "popInterval read as seconds (unit not stated by the export; Sapphire Territory.cpp compares seconds)"
+    },
+    "wanderRadiusM": {
+     "byRawValue": {
+      "6": 3
+     },
+     "tier": "implementation_choice",
+     "rule": "wanderingRange read as metres around the anchor; 0 = stationary"
+    },
+    "aggro": {
+     "byAssumedValue": {
+      "vision 14 m": 3
+     },
+     "tier": "implementation_choice",
+     "rule": "activeType 1 = passive, otherwise the Sense/SenseRange pairs (SenseType names after Sapphire Common.h); no level-difference shrink or cone applied"
+    }
+   },
+   "points": [
+    {
+     "instanceId": 4143987,
+     "position": [
+      -175.6161,
+      72.4651,
+      -175.5245
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 89744,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 30096,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4143987"
+    },
+    {
+     "instanceId": 4143993,
+     "position": [
+      -149.58,
+      77.5039,
+      -222.4188
+     ],
+     "rotationRad": -0.0,
+     "level": 49,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 89744,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 30096,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4143993"
+    },
+    {
+     "instanceId": 4143996,
+     "position": [
+      -226.7938,
+      81.0,
+      -184.1223
+     ],
+     "rotationRad": 0.4166,
+     "level": 49,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 89744,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 0,
+     "normalAiRaw": 30076,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4143996"
+    }
+   ],
+   "hp": {
+    "value": [
+     {
+      "level": 49,
+      "distinctMaxHp": [
+       2501
+      ],
+      "minMaxHp": 2501,
+      "maxMaxHp": 2501,
+      "records": 3,
+      "sourceFlags": []
+     }
+    ],
+    "levelsWithoutObservation": [],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster"
+   },
+   "observedInMappy": {
+    "rows": 3,
+    "levels": [
+     49
+    ],
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster"
+   }
+  },
+  {
+   "groupKey": "147.ambient.269.200",
+   "bnpcBase": {
+    "value": 200,
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 269,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "tcName": {
+     "value": "魔導先鋒",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelRange": {
+    "value": [
+     49,
+     49
+    ],
+    "source": "sapphire_33_reference",
+    "tier": "legacy_layout_candidate"
+   },
+   "count": 8,
+   "layers": [
+    "LVD_BNPC_02"
+   ],
+   "interpreted": {
+    "respawnSeconds": {
+     "byRawValue": {
+      "120": 8
+     },
+     "tier": "implementation_choice",
+     "rule": "popInterval read as seconds (unit not stated by the export; Sapphire Territory.cpp compares seconds)"
+    },
+    "wanderRadiusM": {
+     "byRawValue": {
+      "6": 8
+     },
+     "tier": "implementation_choice",
+     "rule": "wanderingRange read as metres around the anchor; 0 = stationary"
+    },
+    "aggro": {
+     "byAssumedValue": {
+      "vision 14 m": 8
+     },
+     "tier": "implementation_choice",
+     "rule": "activeType 1 = passive, otherwise the Sense/SenseRange pairs (SenseType names after Sapphire Common.h); no level-difference shrink or cone applied"
+    }
+   },
+   "points": [
+    {
+     "instanceId": 4144014,
+     "position": [
+      -270.9845,
+      86.1144,
+      -209.5522
+     ],
+     "rotationRad": 1.0836,
+     "level": 49,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 89744,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4144014"
+    },
+    {
+     "instanceId": 4144019,
+     "position": [
+      -271.3225,
+      85.8455,
+      -250.3515
+     ],
+     "rotationRad": 1.0836,
+     "level": 49,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 89744,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4144019"
+    },
+    {
+     "instanceId": 4144020,
+     "position": [
+      -215.5399,
+      78.7894,
+      -220.9133
+     ],
+     "rotationRad": 1.0836,
+     "level": 49,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 89744,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4144020"
+    },
+    {
+     "instanceId": 4144021,
+     "position": [
+      -207.9408,
+      79.2578,
+      -225.9793
+     ],
+     "rotationRad": 1.0835,
+     "level": 49,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 89744,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4144021"
+    },
+    {
+     "instanceId": 4144022,
+     "position": [
+      -206.4393,
+      81.9867,
+      -312.5811
+     ],
+     "rotationRad": 1.0836,
+     "level": 49,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 89744,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4144022"
+    },
+    {
+     "instanceId": 4144024,
+     "position": [
+      -245.6716,
+      85.1859,
+      -295.6746
+     ],
+     "rotationRad": 1.0836,
+     "level": 49,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 89744,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4144024"
+    },
+    {
+     "instanceId": 4144026,
+     "position": [
+      -281.5443,
+      84.7333,
+      -337.2701
+     ],
+     "rotationRad": 1.0835,
+     "level": 49,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 89744,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4144026"
+    },
+    {
+     "instanceId": 4144030,
+     "position": [
+      -197.8943,
+      73.6858,
+      -155.9625
+     ],
+     "rotationRad": 1.0835,
+     "level": 49,
+     "layer": "LVD_BNPC_02",
+     "layerGroupId": 89744,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "nonpopRaw": 0,
+     "invalidRepopRaw": 0,
+     "horizontalPopRangeRaw": 0.0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       14,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 40
+     },
+     "moveAiRaw": 1,
+     "normalAiRaw": 0,
+     "behaviorTerritoryRangeRaw": 0,
+     "serverPathId": 0,
+     "linkRaw": {
+      "linkCountLimit": 0,
+      "linkFamily": 0,
+      "linkGroup": 0,
+      "linkOverride": 0,
+      "linkParent": 0,
+      "linkRange": 0,
+      "linkReply": 0
+     },
+     "dropItemRaw": 0,
+     "qualityFlags": [],
+     "sourceRow": "/LVD_BNPC_02/bnpcs/4144030"
+    }
+   ],
+   "hp": {
+    "value": [
+     {
+      "level": 49,
+      "distinctMaxHp": [
+       2501
+      ],
+      "minMaxHp": 2501,
+      "maxMaxHp": 2501,
+      "records": 5,
+      "sourceFlags": []
+     }
+    ],
+    "levelsWithoutObservation": [],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster"
+   },
+   "observedInMappy": {
+    "rows": 5,
+    "levels": [
+     49
+    ],
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster"
+   }
+  }
+ ],
+ "candidateClusters": [
+  {
+   "groupKey": "obs:147:1028:21",
+   "bnpcBase": {
+    "value": 21,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 1028,
+     "source": "teamcraft_mappy_live",
+     "tier": "observation_cluster"
+    },
+    "tcName": {
+     "value": "欺詐小頑童",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelsObserved": [
+    43
+   ],
+   "rows": 1,
+   "clusters": [
+    {
+     "clusterId": "obs:147:21:1028:0",
+     "centroid": [
+      -19.8847,
+      3.8527,
+      370.9681
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      43
+     ],
+     "observationIds": [
+      "mappy-live:21994"
+     ]
+    }
+   ],
+   "wanderRadiusM": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "respawnSeconds": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "aggro": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "hp": {
+    "value": [
+     {
+      "level": 43,
+      "distinctMaxHp": [
+       1891
+      ],
+      "minMaxHp": 1891,
+      "maxMaxHp": 1891,
+      "records": 1,
+      "sourceFlags": []
+     }
+    ],
+    "levelsWithoutObservation": [],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster"
+   },
+   "note": "Observed positions only; not spawn anchors (Mappy records actors seen in view)."
+  },
+  {
+   "groupKey": "obs:147:1121:7",
+   "bnpcBase": {
+    "value": 7,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 1121,
+     "source": "teamcraft_mappy_live",
+     "tier": "observation_cluster"
+    },
+    "tcName": {
+     "value": "虛無蠅王",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelsObserved": [
+    42
+   ],
+   "rows": 1,
+   "clusters": [
+    {
+     "clusterId": "obs:147:7:1121:0",
+     "centroid": [
+      -15.6795,
+      9.8117,
+      259.3403
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      42
+     ],
+     "observationIds": [
+      "mappy-live:5423"
+     ]
+    }
+   ],
+   "wanderRadiusM": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "respawnSeconds": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "aggro": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "hp": {
+    "value": [
+     {
+      "level": 42,
+      "distinctMaxHp": [
+       1789
+      ],
+      "minMaxHp": 1789,
+      "maxMaxHp": 1789,
+      "records": 1,
+      "sourceFlags": []
+     }
+    ],
+    "levelsWithoutObservation": [],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster"
+   },
+   "note": "Observed positions only; not spawn anchors (Mappy records actors seen in view)."
+  },
+  {
+   "groupKey": "obs:147:1734:1830",
+   "bnpcBase": {
+    "value": 1830,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 1734,
+     "source": "teamcraft_mappy_live",
+     "tier": "observation_cluster"
+    },
+    "tcName": {
+     "value": "巴特商會的保鑣",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelsObserved": [
+    42
+   ],
+   "rows": 1,
+   "clusters": [
+    {
+     "clusterId": "obs:147:1830:1734:0",
+     "centroid": [
+      -17.3685,
+      11.7947,
+      253.9443
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      42
+     ],
+     "observationIds": [
+      "mappy-live:41125"
+     ]
+    }
+   ],
+   "wanderRadiusM": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "respawnSeconds": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "aggro": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "hp": {
+    "value": [
+     {
+      "level": 42,
+      "distinctMaxHp": [
+       1789
+      ],
+      "minMaxHp": 1789,
+      "maxMaxHp": 1789,
+      "records": 1,
+      "sourceFlags": []
+     }
+    ],
+    "levelsWithoutObservation": [],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster"
+   },
+   "note": "Observed positions only; not spawn anchors (Mappy records actors seen in view)."
+  },
+  {
+   "groupKey": "obs:147:1738:182",
+   "bnpcBase": {
+    "value": 182,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 1738,
+     "source": "teamcraft_mappy_live",
+     "tier": "observation_cluster"
+    },
+    "tcName": {
+     "value": "巴羅爾之鈴",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelsObserved": [
+    42
+   ],
+   "rows": 2,
+   "clusters": [
+    {
+     "clusterId": "obs:147:182:1738:0",
+     "centroid": [
+      -13.1575,
+      9.4927,
+      260.2893
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      42
+     ],
+     "observationIds": [
+      "mappy-live:28197"
+     ]
+    },
+    {
+     "clusterId": "obs:147:182:1738:1",
+     "centroid": [
+      11.9717,
+      2.7858,
+      356.8967
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      42
+     ],
+     "observationIds": [
+      "mappy-live:45076"
+     ]
+    }
+   ],
+   "wanderRadiusM": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "respawnSeconds": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "aggro": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "hp": {
+    "value": [
+     {
+      "level": 42,
+      "distinctMaxHp": [
+       1789
+      ],
+      "minMaxHp": 1789,
+      "maxMaxHp": 1789,
+      "records": 2,
+      "sourceFlags": []
+     }
+    ],
+    "levelsWithoutObservation": [],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster"
+   },
+   "note": "Observed positions only; not spawn anchors (Mappy records actors seen in view)."
+  },
+  {
+   "groupKey": "obs:147:8138:10133",
+   "bnpcBase": {
+    "value": 10133,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 8138,
+     "source": "teamcraft_mappy_live",
+     "tier": "observation_cluster"
+    },
+    "tcName": {
+     "value": "魔導先鋒強化型",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelsObserved": [
+    50
+   ],
+   "rows": 3,
+   "clusters": [
+    {
+     "clusterId": "obs:147:10133:8138:0",
+     "centroid": [
+      -271.4777,
+      86.712,
+      -210.7553
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      50
+     ],
+     "observationIds": [
+      "mappy-live:12291"
+     ]
+    },
+    {
+     "clusterId": "obs:147:10133:8138:1",
+     "centroid": [
+      -243.0755,
+      84.9011,
+      -295.7837
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      50
+     ],
+     "observationIds": [
+      "mappy-live:41798"
+     ]
+    },
+    {
+     "clusterId": "obs:147:10133:8138:2",
+     "centroid": [
+      -199.9216,
+      73.9434,
+      -155.0244
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      50
+     ],
+     "observationIds": [
+      "mappy-live:32820"
+     ]
+    }
+   ],
+   "wanderRadiusM": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "respawnSeconds": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "aggro": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "hp": {
+    "value": [
+     {
+      "level": 50,
+      "distinctMaxHp": [
+       5178
+      ],
+      "minMaxHp": 5178,
+      "maxMaxHp": 5178,
+      "records": 3,
+      "sourceFlags": []
+     }
+    ],
+    "levelsWithoutObservation": [],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster"
+   },
+   "note": "Observed positions only; not spawn anchors (Mappy records actors seen in view)."
+  }
+ ],
+ "separate": {
+  "legacyFate": [
+   {
+    "groupKey": "147.fate.FATE_004.1508.2135",
+    "layer": "FATE_004",
+    "bnpcBase": {
+     "value": 2135,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "bnpcName": {
+     "id": {
+      "value": 1508,
+      "source": "sapphire_33_reference",
+      "tier": "legacy_layout_candidate"
+     },
+     "tcName": {
+      "value": "虛像之眼阿里瑪斯毗",
+      "source": "tc_sheet:BNpcName",
+      "tier": "client_sheet"
+     }
+    },
+    "levelRange": [
+     49,
+     49
+    ],
+    "count": 1,
+    "points": [
+     {
+      "instanceId": 4317488,
+      "position": [
+       191.5876,
+       41.1743,
+       -54.4716
+      ],
+      "level": 49,
+      "nonpopRaw": 1,
+      "popIntervalRaw": 120,
+      "wanderingRangeRaw": 6
+     }
+    ]
+   },
+   {
+    "groupKey": "147.fate.FATE_005.1275.1208",
+    "layer": "FATE_005",
+    "bnpcBase": {
+     "value": 1208,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "bnpcName": {
+     "id": {
+      "value": 1275,
+      "source": "sapphire_33_reference",
+      "tier": "legacy_layout_candidate"
+     },
+     "tcName": {
+      "value": "不滅隊兵卒",
+      "source": "tc_sheet:BNpcName",
+      "tier": "client_sheet"
+     }
+    },
+    "levelRange": [
+     49,
+     49
+    ],
+    "count": 1,
+    "points": [
+     {
+      "instanceId": 4317505,
+      "position": [
+       135.9117,
+       30.0321,
+       34.5239
+      ],
+      "level": 49,
+      "nonpopRaw": 1,
+      "popIntervalRaw": 120,
+      "wanderingRangeRaw": 6
+     }
+    ]
+   },
+   {
+    "groupKey": "147.fate.FATE_007.1275.1209",
+    "layer": "FATE_007",
+    "bnpcBase": {
+     "value": 1209,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "bnpcName": {
+     "id": {
+      "value": 1275,
+      "source": "sapphire_33_reference",
+      "tier": "legacy_layout_candidate"
+     },
+     "tcName": {
+      "value": "不滅隊兵卒",
+      "source": "tc_sheet:BNpcName",
+      "tier": "client_sheet"
+     }
+    },
+    "levelRange": [
+     49,
+     49
+    ],
+    "count": 1,
+    "points": [
+     {
+      "instanceId": 4317577,
+      "position": [
+       -135.6951,
+       63.6805,
+       -135.6405
+      ],
+      "level": 49,
+      "nonpopRaw": 1,
+      "popIntervalRaw": 120,
+      "wanderingRangeRaw": 6
+     }
+    ]
+   },
+   {
+    "groupKey": "147.fate.FATE_008.59.62",
+    "layer": "FATE_008",
+    "bnpcBase": {
+     "value": 62,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "bnpcName": {
+     "id": {
+      "value": 59,
+      "source": "sapphire_33_reference",
+      "tier": "legacy_layout_candidate"
+     },
+     "tcName": {
+      "value": "第三大隊騎士",
+      "source": "tc_sheet:BNpcName",
+      "tier": "client_sheet"
+     }
+    },
+    "levelRange": [
+     49,
+     49
+    ],
+    "count": 1,
+    "points": [
+     {
+      "instanceId": 4317662,
+      "position": [
+       -127.9297,
+       83.497,
+       -354.7934
+      ],
+      "level": 49,
+      "nonpopRaw": 1,
+      "popIntervalRaw": 120,
+      "wanderingRangeRaw": 6
+     }
+    ]
+   },
+   {
+    "groupKey": "147.fate.FATE_008.1509.2136",
+    "layer": "FATE_008",
+    "bnpcBase": {
+     "value": 2136,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "bnpcName": {
+     "id": {
+      "value": 1509,
+      "source": "sapphire_33_reference",
+      "tier": "legacy_layout_candidate"
+     },
+     "tcName": {
+      "value": "魔導先鋒試驗型",
+      "source": "tc_sheet:BNpcName",
+      "tier": "client_sheet"
+     }
+    },
+    "levelRange": [
+     49,
+     49
+    ],
+    "count": 1,
+    "points": [
+     {
+      "instanceId": 4317660,
+      "position": [
+       -129.4758,
+       83.8392,
+       -357.3661
+      ],
+      "level": 49,
+      "nonpopRaw": 1,
+      "popIntervalRaw": 120,
+      "wanderingRangeRaw": 6
+     }
+    ]
+   },
+   {
+    "groupKey": "147.fate.FATE_009.1726.2168",
+    "layer": "FATE_009",
+    "bnpcBase": {
+     "value": 2168,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "bnpcName": {
+     "id": {
+      "value": 1726,
+      "source": "sapphire_33_reference",
+      "tier": "legacy_layout_candidate"
+     },
+     "tcName": {
+      "value": "艾瑪姬娜礦山公司的技術工",
+      "source": "tc_sheet:BNpcName",
+      "tier": "client_sheet"
+     }
+    },
+    "levelRange": [
+     0,
+     0
+    ],
+    "count": 1,
+    "points": [
+     {
+      "instanceId": 4317440,
+      "position": [
+       28.8987,
+       35.0281,
+       55.7717
+      ],
+      "level": 0,
+      "nonpopRaw": 1,
+      "popIntervalRaw": 120,
+      "wanderingRangeRaw": 6
+     }
+    ]
+   },
+   {
+    "groupKey": "147.fate.FATE_011.1510.2137",
+    "layer": "FATE_011",
+    "bnpcBase": {
+     "value": 2137,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "bnpcName": {
+     "id": {
+      "value": 1510,
+      "source": "sapphire_33_reference",
+      "tier": "legacy_layout_candidate"
+     },
+     "tcName": {
+      "value": "臘克魔",
+      "source": "tc_sheet:BNpcName",
+      "tier": "client_sheet"
+     }
+    },
+    "levelRange": [
+     49,
+     49
+    ],
+    "count": 1,
+    "points": [
+     {
+      "instanceId": 4317671,
+      "position": [
+       -59.4746,
+       77.1421,
+       -206.3331
+      ],
+      "level": 49,
+      "nonpopRaw": 1,
+      "popIntervalRaw": 120,
+      "wanderingRangeRaw": 6
+     }
+    ]
+   },
+   {
+    "groupKey": "147.fate.FATE_012.1511.2138",
+    "layer": "FATE_012",
+    "bnpcBase": {
+     "value": 2138,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "bnpcName": {
+     "id": {
+      "value": 1511,
+      "source": "sapphire_33_reference",
+      "tier": "legacy_layout_candidate"
+     },
+     "tcName": {
+      "value": "炸彈男爵",
+      "source": "tc_sheet:BNpcName",
+      "tier": "client_sheet"
+     }
+    },
+    "levelRange": [
+     49,
+     49
+    ],
+    "count": 1,
+    "points": [
+     {
+      "instanceId": 4317680,
+      "position": [
+       191.4466,
+       24.5933,
+       108.6814
+      ],
+      "level": 49,
+      "nonpopRaw": 1,
+      "popIntervalRaw": 120,
+      "wanderingRangeRaw": 6
+     }
+    ]
+   },
+   {
+    "groupKey": "147.fate.FATE_013.1275.1206",
+    "layer": "FATE_013",
+    "bnpcBase": {
+     "value": 1206,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "bnpcName": {
+     "id": {
+      "value": 1275,
+      "source": "sapphire_33_reference",
+      "tier": "legacy_layout_candidate"
+     },
+     "tcName": {
+      "value": "不滅隊兵卒",
+      "source": "tc_sheet:BNpcName",
+      "tier": "client_sheet"
+     }
+    },
+    "levelRange": [
+     44,
+     44
+    ],
+    "count": 1,
+    "points": [
+     {
+      "instanceId": 4317688,
+      "position": [
+       43.1588,
+       33.7408,
+       50.8734
+      ],
+      "level": 44,
+      "nonpopRaw": 1,
+      "popIntervalRaw": 120,
+      "wanderingRangeRaw": 6
+     }
+    ]
+   },
+   {
+    "groupKey": "147.fate.FATE_014.1275.1208",
+    "layer": "FATE_014",
+    "bnpcBase": {
+     "value": 1208,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "bnpcName": {
+     "id": {
+      "value": 1275,
+      "source": "sapphire_33_reference",
+      "tier": "legacy_layout_candidate"
+     },
+     "tcName": {
+      "value": "不滅隊兵卒",
+      "source": "tc_sheet:BNpcName",
+      "tier": "client_sheet"
+     }
+    },
+    "levelRange": [
+     44,
+     44
+    ],
+    "count": 1,
+    "points": [
+     {
+      "instanceId": 4317696,
+      "position": [
+       53.1673,
+       14.4012,
+       196.5578
+      ],
+      "level": 44,
+      "nonpopRaw": 1,
+      "popIntervalRaw": 120,
+      "wanderingRangeRaw": 6
+     }
+    ]
+   },
+   {
+    "groupKey": "147.fate.FATE_015.1726.2168",
+    "layer": "FATE_015",
+    "bnpcBase": {
+     "value": 2168,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "bnpcName": {
+     "id": {
+      "value": 1726,
+      "source": "sapphire_33_reference",
+      "tier": "legacy_layout_candidate"
+     },
+     "tcName": {
+      "value": "艾瑪姬娜礦山公司的技術工",
+      "source": "tc_sheet:BNpcName",
+      "tier": "client_sheet"
+     }
+    },
+    "levelRange": [
+     46,
+     46
+    ],
+    "count": 1,
+    "points": [
+     {
+      "instanceId": 4308013,
+      "position": [
+       -95.6976,
+       83.5638,
+       -268.4794
+      ],
+      "level": 46,
+      "nonpopRaw": 1,
+      "popIntervalRaw": 120,
+      "wanderingRangeRaw": 6
+     }
+    ]
+   },
+   {
+    "groupKey": "147.fate.FATE_018.1275.1207",
+    "layer": "FATE_018",
+    "bnpcBase": {
+     "value": 1207,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "bnpcName": {
+     "id": {
+      "value": 1275,
+      "source": "sapphire_33_reference",
+      "tier": "legacy_layout_candidate"
+     },
+     "tcName": {
+      "value": "不滅隊兵卒",
+      "source": "tc_sheet:BNpcName",
+      "tier": "client_sheet"
+     }
+    },
+    "levelRange": [
+     46,
+     46
+    ],
+    "count": 1,
+    "points": [
+     {
+      "instanceId": 4317705,
+      "position": [
+       -50.6409,
+       11.0325,
+       255.2857
+      ],
+      "level": 46,
+      "nonpopRaw": 1,
+      "popIntervalRaw": 120,
+      "wanderingRangeRaw": 6
+     }
+    ]
+   },
+   {
+    "groupKey": "147.fate.FATE_019.1718.2106",
+    "layer": "FATE_019",
+    "bnpcBase": {
+     "value": 2106,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "bnpcName": {
+     "id": {
+      "value": 1718,
+      "source": "sapphire_33_reference",
+      "tier": "legacy_layout_candidate"
+     },
+     "tcName": {
+      "value": "慎重的商人",
+      "source": "tc_sheet:BNpcName",
+      "tier": "client_sheet"
+     }
+    },
+    "levelRange": [
+     46,
+     46
+    ],
+    "count": 1,
+    "points": [
+     {
+      "instanceId": 4322756,
+      "position": [
+       17.5708,
+       4.0912,
+       397.7983
+      ],
+      "level": 46,
+      "nonpopRaw": 1,
+      "popIntervalRaw": 120,
+      "wanderingRangeRaw": 6
+     }
+    ]
+   },
+   {
+    "groupKey": "147.fate.FATE_024.1512.2139",
+    "layer": "FATE_024",
+    "bnpcBase": {
+     "value": 2139,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "bnpcName": {
+     "id": {
+      "value": 1512,
+      "source": "sapphire_33_reference",
+      "tier": "legacy_layout_candidate"
+     },
+     "tcName": {
+      "value": "艾迪生",
+      "source": "tc_sheet:BNpcName",
+      "tier": "client_sheet"
+     }
+    },
+    "levelRange": [
+     49,
+     49
+    ],
+    "count": 1,
+    "points": [
+     {
+      "instanceId": 4317815,
+      "position": [
+       214.6085,
+       24.3617,
+       90.0031
+      ],
+      "level": 49,
+      "nonpopRaw": 1,
+      "popIntervalRaw": 120,
+      "wanderingRangeRaw": 6
+     }
+    ]
+   },
+   {
+    "groupKey": "147.fate.FATE_024.1513.2140",
+    "layer": "FATE_024",
+    "bnpcBase": {
+     "value": 2140,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "bnpcName": {
+     "id": {
+      "value": 1513,
+      "source": "sapphire_33_reference",
+      "tier": "legacy_layout_candidate"
+     },
+     "tcName": {
+      "value": "密爾布",
+      "source": "tc_sheet:BNpcName",
+      "tier": "client_sheet"
+     }
+    },
+    "levelRange": [
+     49,
+     49
+    ],
+    "count": 1,
+    "points": [
+     {
+      "instanceId": 4317831,
+      "position": [
+       252.1523,
+       25.0,
+       2.3743
+      ],
+      "level": 49,
+      "nonpopRaw": 1,
+      "popIntervalRaw": 120,
+      "wanderingRangeRaw": 6
+     }
+    ]
+   },
+   {
+    "groupKey": "147.fate.FATE_024.1681.2214",
+    "layer": "FATE_024",
+    "bnpcBase": {
+     "value": 2214,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "bnpcName": {
+     "id": {
+      "value": 1681,
+      "source": "sapphire_33_reference",
+      "tier": "legacy_layout_candidate"
+     },
+     "tcName": {
+      "value": "迷狂信徒",
+      "source": "tc_sheet:BNpcName",
+      "tier": "client_sheet"
+     }
+    },
+    "levelRange": [
+     49,
+     49
+    ],
+    "count": 2,
+    "points": [
+     {
+      "instanceId": 4323849,
+      "position": [
+       212.2009,
+       29.3842,
+       59.4812
+      ],
+      "level": 49,
+      "nonpopRaw": 1,
+      "popIntervalRaw": 120,
+      "wanderingRangeRaw": 6
+     },
+     {
+      "instanceId": 4323856,
+      "position": [
+       230.643,
+       24.9744,
+       53.9094
+      ],
+      "level": 49,
+      "nonpopRaw": 1,
+      "popIntervalRaw": 120,
+      "wanderingRangeRaw": 6
+     }
+    ]
+   },
+   {
+    "groupKey": "147.fate.FATE_024.1681.2215",
+    "layer": "FATE_024",
+    "bnpcBase": {
+     "value": 2215,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "bnpcName": {
+     "id": {
+      "value": 1681,
+      "source": "sapphire_33_reference",
+      "tier": "legacy_layout_candidate"
+     },
+     "tcName": {
+      "value": "迷狂信徒",
+      "source": "tc_sheet:BNpcName",
+      "tier": "client_sheet"
+     }
+    },
+    "levelRange": [
+     49,
+     49
+    ],
+    "count": 4,
+    "points": [
+     {
+      "instanceId": 4323852,
+      "position": [
+       227.7976,
+       25.0,
+       75.6001
+      ],
+      "level": 49,
+      "nonpopRaw": 1,
+      "popIntervalRaw": 120,
+      "wanderingRangeRaw": 6
+     },
+     {
+      "instanceId": 4323853,
+      "position": [
+       244.4833,
+       25.4512,
+       72.6058
+      ],
+      "level": 49,
+      "nonpopRaw": 1,
+      "popIntervalRaw": 120,
+      "wanderingRangeRaw": 6
+     },
+     {
+      "instanceId": 4323854,
+      "position": [
+       243.4883,
+       31.9925,
+       77.6825
+      ],
+      "level": 49,
+      "nonpopRaw": 1,
+      "popIntervalRaw": 120,
+      "wanderingRangeRaw": 6
+     },
+     {
+      "instanceId": 4323855,
+      "position": [
+       244.5566,
+       31.9925,
+       79.1529
+      ],
+      "level": 49,
+      "nonpopRaw": 1,
+      "popIntervalRaw": 120,
+      "wanderingRangeRaw": 6
+     }
+    ]
+   },
+   {
+    "groupKey": "147.fate.FATE_024.1681.2216",
+    "layer": "FATE_024",
+    "bnpcBase": {
+     "value": 2216,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "bnpcName": {
+     "id": {
+      "value": 1681,
+      "source": "sapphire_33_reference",
+      "tier": "legacy_layout_candidate"
+     },
+     "tcName": {
+      "value": "迷狂信徒",
+      "source": "tc_sheet:BNpcName",
+      "tier": "client_sheet"
+     }
+    },
+    "levelRange": [
+     49,
+     49
+    ],
+    "count": 2,
+    "points": [
+     {
+      "instanceId": 4323851,
+      "position": [
+       250.9062,
+       25.0,
+       59.1705
+      ],
+      "level": 49,
+      "nonpopRaw": 1,
+      "popIntervalRaw": 120,
+      "wanderingRangeRaw": 6
+     },
+     {
+      "instanceId": 4323858,
+      "position": [
+       237.9409,
+       25.1624,
+       64.761
+      ],
+      "level": 49,
+      "nonpopRaw": 1,
+      "popIntervalRaw": 120,
+      "wanderingRangeRaw": 6
+     }
+    ]
+   },
+   {
+    "groupKey": "147.fate.FATE_024.1681.2217",
+    "layer": "FATE_024",
+    "bnpcBase": {
+     "value": 2217,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "bnpcName": {
+     "id": {
+      "value": 1681,
+      "source": "sapphire_33_reference",
+      "tier": "legacy_layout_candidate"
+     },
+     "tcName": {
+      "value": "迷狂信徒",
+      "source": "tc_sheet:BNpcName",
+      "tier": "client_sheet"
+     }
+    },
+    "levelRange": [
+     49,
+     49
+    ],
+    "count": 1,
+    "points": [
+     {
+      "instanceId": 4323857,
+      "position": [
+       231.3976,
+       24.9662,
+       51.7889
+      ],
+      "level": 49,
+      "nonpopRaw": 1,
+      "popIntervalRaw": 120,
+      "wanderingRangeRaw": 6
+     }
+    ]
+   },
+   {
+    "groupKey": "147.fate.FATE_024.1690.2217",
+    "layer": "FATE_024",
+    "bnpcBase": {
+     "value": 2217,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "bnpcName": {
+     "id": {
+      "value": 1690,
+      "source": "sapphire_33_reference",
+      "tier": "legacy_layout_candidate"
+     },
+     "tcName": {
+      "value": "迷狂祭司",
+      "source": "tc_sheet:BNpcName",
+      "tier": "client_sheet"
+     }
+    },
+    "levelRange": [
+     49,
+     49
+    ],
+    "count": 1,
+    "points": [
+     {
+      "instanceId": 4323847,
+      "position": [
+       242.6233,
+       31.9925,
+       79.404
+      ],
+      "level": 49,
+      "nonpopRaw": 1,
+      "popIntervalRaw": 120,
+      "wanderingRangeRaw": 6
+     }
+    ]
+   },
+   {
+    "groupKey": "147.fate.FATE_024.1870.2214",
+    "layer": "FATE_024",
+    "bnpcBase": {
+     "value": 2214,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "bnpcName": {
+     "id": {
+      "value": 1870,
+      "source": "sapphire_33_reference",
+      "tier": "legacy_layout_candidate"
+     },
+     "tcName": {
+      "value": "迷狂的羔羊",
+      "source": "tc_sheet:BNpcName",
+      "tier": "client_sheet"
+     }
+    },
+    "levelRange": [
+     49,
+     49
+    ],
+    "count": 1,
+    "points": [
+     {
+      "instanceId": 4323880,
+      "position": [
+       252.7597,
+       25.1462,
+       19.2313
+      ],
+      "level": 49,
+      "nonpopRaw": 1,
+      "popIntervalRaw": 120,
+      "wanderingRangeRaw": 6
+     }
+    ]
+   },
+   {
+    "groupKey": "147.fate.FATE_024.1870.2215",
+    "layer": "FATE_024",
+    "bnpcBase": {
+     "value": 2215,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "bnpcName": {
+     "id": {
+      "value": 1870,
+      "source": "sapphire_33_reference",
+      "tier": "legacy_layout_candidate"
+     },
+     "tcName": {
+      "value": "迷狂的羔羊",
+      "source": "tc_sheet:BNpcName",
+      "tier": "client_sheet"
+     }
+    },
+    "levelRange": [
+     49,
+     49
+    ],
+    "count": 3,
+    "points": [
+     {
+      "instanceId": 4323902,
+      "position": [
+       255.3265,
+       25.0,
+       10.4162
+      ],
+      "level": 49,
+      "nonpopRaw": 1,
+      "popIntervalRaw": 120,
+      "wanderingRangeRaw": 6
+     },
+     {
+      "instanceId": 4323903,
+      "position": [
+       242.8843,
+       25.0,
+       16.8658
+      ],
+      "level": 49,
+      "nonpopRaw": 1,
+      "popIntervalRaw": 120,
+      "wanderingRangeRaw": 6
+     },
+     {
+      "instanceId": 4323904,
+      "position": [
+       265.247,
+       25.0,
+       14.8433
+      ],
+      "level": 49,
+      "nonpopRaw": 1,
+      "popIntervalRaw": 120,
+      "wanderingRangeRaw": 6
+     }
+    ]
+   },
+   {
+    "groupKey": "147.fate.FATE_024.1870.2216",
+    "layer": "FATE_024",
+    "bnpcBase": {
+     "value": 2216,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "bnpcName": {
+     "id": {
+      "value": 1870,
+      "source": "sapphire_33_reference",
+      "tier": "legacy_layout_candidate"
+     },
+     "tcName": {
+      "value": "迷狂的羔羊",
+      "source": "tc_sheet:BNpcName",
+      "tier": "client_sheet"
+     }
+    },
+    "levelRange": [
+     49,
+     49
+    ],
+    "count": 1,
+    "points": [
+     {
+      "instanceId": 4323882,
+      "position": [
+       259.8228,
+       25.1559,
+       19.382
+      ],
+      "level": 49,
+      "nonpopRaw": 1,
+      "popIntervalRaw": 120,
+      "wanderingRangeRaw": 6
+     }
+    ]
+   },
+   {
+    "groupKey": "147.fate.FATE_024.1870.2217",
+    "layer": "FATE_024",
+    "bnpcBase": {
+     "value": 2217,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "bnpcName": {
+     "id": {
+      "value": 1870,
+      "source": "sapphire_33_reference",
+      "tier": "legacy_layout_candidate"
+     },
+     "tcName": {
+      "value": "迷狂的羔羊",
+      "source": "tc_sheet:BNpcName",
+      "tier": "client_sheet"
+     }
+    },
+    "levelRange": [
+     49,
+     49
+    ],
+    "count": 3,
+    "points": [
+     {
+      "instanceId": 4323833,
+      "position": [
+       253.7334,
+       25.0,
+       2.0804
+      ],
+      "level": 49,
+      "nonpopRaw": 1,
+      "popIntervalRaw": 120,
+      "wanderingRangeRaw": 6
+     },
+     {
+      "instanceId": 4323834,
+      "position": [
+       250.8721,
+       25.0,
+       3.3053
+      ],
+      "level": 49,
+      "nonpopRaw": 1,
+      "popIntervalRaw": 120,
+      "wanderingRangeRaw": 6
+     },
+     {
+      "instanceId": 4323844,
+      "position": [
+       252.9038,
+       25.0,
+       4.1296
+      ],
+      "level": 49,
+      "nonpopRaw": 1,
+      "popIntervalRaw": 120,
+      "wanderingRangeRaw": 6
+     }
+    ]
+   },
+   {
+    "groupKey": "147.fate.FATE_027.1514.2141",
+    "layer": "FATE_027",
+    "bnpcBase": {
+     "value": 2141,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "bnpcName": {
+     "id": {
+      "value": 1514,
+      "source": "sapphire_33_reference",
+      "tier": "legacy_layout_candidate"
+     },
+     "tcName": {
+      "value": "絕望的密爾布",
+      "source": "tc_sheet:BNpcName",
+      "tier": "client_sheet"
+     }
+    },
+    "levelRange": [
+     49,
+     49
+    ],
+    "count": 1,
+    "points": [
+     {
+      "instanceId": 4323887,
+      "position": [
+       252.6024,
+       25.0,
+       3.0268
+      ],
+      "level": 49,
+      "nonpopRaw": 1,
+      "popIntervalRaw": 120,
+      "wanderingRangeRaw": 6
+     }
+    ]
+   },
+   {
+    "groupKey": "147.fate.FATE_028.1446.1800",
+    "layer": "FATE_028",
+    "bnpcBase": {
+     "value": 1800,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "bnpcName": {
+     "id": {
+      "value": 1446,
+      "source": "sapphire_33_reference",
+      "tier": "legacy_layout_candidate"
+     },
+     "tcName": {
+      "value": "強化奇美拉",
+      "source": "tc_sheet:BNpcName",
+      "tier": "client_sheet"
+     }
+    },
+    "levelRange": [
+     49,
+     49
+    ],
+    "count": 1,
+    "points": [
+     {
+      "instanceId": 4323764,
+      "position": [
+       -211.9554,
+       84.4271,
+       -360.7942
+      ],
+      "level": 49,
+      "nonpopRaw": 1,
+      "popIntervalRaw": 120,
+      "wanderingRangeRaw": 6
+     }
+    ]
+   }
+  ],
+  "legacyQuest": [
+   {
+    "groupKey": "147.quest.QST_GaiUsb811.2005.1913",
+    "layer": "QST_GaiUsb811",
+    "bnpcBase": {
+     "value": 1913,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "bnpcName": {
+     "id": {
+      "value": 2005,
+      "source": "sapphire_33_reference",
+      "tier": "legacy_layout_candidate"
+     },
+     "tcName": {
+      "value": "青磷礦爬蟲",
+      "source": "tc_sheet:BNpcName",
+      "tier": "client_sheet"
+     }
+    },
+    "levelRange": [
+     38,
+     38
+    ],
+    "count": 6,
+    "points": [
+     {
+      "instanceId": 4293195,
+      "position": [
+       -46.0593,
+       3.788,
+       418.6924
+      ],
+      "level": 38,
+      "nonpopRaw": 1,
+      "popIntervalRaw": 120,
+      "wanderingRangeRaw": 6
+     },
+     {
+      "instanceId": 4293196,
+      "position": [
+       -44.4839,
+       3.7399,
+       416.186
+      ],
+      "level": 38,
+      "nonpopRaw": 1,
+      "popIntervalRaw": 120,
+      "wanderingRangeRaw": 6
+     },
+     {
+      "instanceId": 4293197,
+      "position": [
+       -25.9251,
+       3.9825,
+       414.1888
+      ],
+      "level": 38,
+      "nonpopRaw": 1,
+      "popIntervalRaw": 120,
+      "wanderingRangeRaw": 6
+     },
+     {
+      "instanceId": 4293198,
+      "position": [
+       -28.8243,
+       3.83,
+       410.9712
+      ],
+      "level": 38,
+      "nonpopRaw": 1,
+      "popIntervalRaw": 120,
+      "wanderingRangeRaw": 6
+     },
+     {
+      "instanceId": 4293199,
+      "position": [
+       -24.6942,
+       5.0261,
+       425.3936
+      ],
+      "level": 38,
+      "nonpopRaw": 1,
+      "popIntervalRaw": 120,
+      "wanderingRangeRaw": 6
+     },
+     {
+      "instanceId": 4293200,
+      "position": [
+       -27.3289,
+       3.9825,
+       422.6597
+      ],
+      "level": 38,
+      "nonpopRaw": 1,
+      "popIntervalRaw": 120,
+      "wanderingRangeRaw": 6
+     }
+    ]
+   },
+   {
+    "groupKey": "147.quest.QST_GaiUsc903.2008.188",
+    "layer": "QST_GaiUsc903",
+    "bnpcBase": {
+     "value": 188,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "bnpcName": {
+     "id": {
+      "value": 2008,
+      "source": "sapphire_33_reference",
+      "tier": "legacy_layout_candidate"
+     },
+     "tcName": {
+      "value": "榍石礦妖蟲",
+      "source": "tc_sheet:BNpcName",
+      "tier": "client_sheet"
+     }
+    },
+    "levelRange": [
+     49,
+     49
+    ],
+    "count": 1,
+    "points": [
+     {
+      "instanceId": 4301884,
+      "position": [
+       -68.455,
+       -1.1182,
+       299.386
+      ],
+      "level": 49,
+      "nonpopRaw": 1,
+      "popIntervalRaw": 120,
+      "wanderingRangeRaw": 6
+     }
+    ]
+   },
+   {
+    "groupKey": "147.quest.QST_GaiUsc906.270.2092",
+    "layer": "QST_GaiUsc906",
+    "bnpcBase": {
+     "value": 2092,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "bnpcName": {
+     "id": {
+      "value": 270,
+      "source": "sapphire_33_reference",
+      "tier": "legacy_layout_candidate"
+     },
+     "tcName": {
+      "value": "榴彈怪",
+      "source": "tc_sheet:BNpcName",
+      "tier": "client_sheet"
+     }
+    },
+    "levelRange": [
+     49,
+     49
+    ],
+    "count": 1,
+    "points": [
+     {
+      "instanceId": 4302012,
+      "position": [
+       136.6891,
+       32.5416,
+       14.9873
+      ],
+      "level": 49,
+      "nonpopRaw": 1,
+      "popIntervalRaw": 120,
+      "wanderingRangeRaw": 6
+     }
+    ]
+   }
+  ],
+  "legacyGuard": [
+   {
+    "groupKey": "147.guard.LVD_guard_01.1275.791",
+    "layer": "LVD_guard_01",
+    "bnpcBase": {
+     "value": 791,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "bnpcName": {
+     "id": {
+      "value": 1275,
+      "source": "sapphire_33_reference",
+      "tier": "legacy_layout_candidate"
+     },
+     "tcName": {
+      "value": "不滅隊兵卒",
+      "source": "tc_sheet:BNpcName",
+      "tier": "client_sheet"
+     }
+    },
+    "levelRange": [
+     50,
+     50
+    ],
+    "count": 1,
+    "points": [
+     {
+      "instanceId": 4057838,
+      "position": [
+       29.8923,
+       35.8824,
+       42.7007
+      ],
+      "level": 50,
+      "nonpopRaw": 0,
+      "popIntervalRaw": 120,
+      "wanderingRangeRaw": 6
+     }
+    ]
+   },
+   {
+    "groupKey": "147.guard.LVD_guard_01.1275.792",
+    "layer": "LVD_guard_01",
+    "bnpcBase": {
+     "value": 792,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "bnpcName": {
+     "id": {
+      "value": 1275,
+      "source": "sapphire_33_reference",
+      "tier": "legacy_layout_candidate"
+     },
+     "tcName": {
+      "value": "不滅隊兵卒",
+      "source": "tc_sheet:BNpcName",
+      "tier": "client_sheet"
+     }
+    },
+    "levelRange": [
+     50,
+     50
+    ],
+    "count": 1,
+    "points": [
+     {
+      "instanceId": 4057854,
+      "position": [
+       -104.7716,
+       56.9862,
+       -91.2758
+      ],
+      "level": 50,
+      "nonpopRaw": 0,
+      "popIntervalRaw": 120,
+      "wanderingRangeRaw": 6
+     }
+    ]
+   },
+   {
+    "groupKey": "147.guard.LVD_guard_01.1275.793",
+    "layer": "LVD_guard_01",
+    "bnpcBase": {
+     "value": 793,
+     "source": "sapphire_33_reference",
+     "tier": "legacy_layout_candidate"
+    },
+    "bnpcName": {
+     "id": {
+      "value": 1275,
+      "source": "sapphire_33_reference",
+      "tier": "legacy_layout_candidate"
+     },
+     "tcName": {
+      "value": "不滅隊兵卒",
+      "source": "tc_sheet:BNpcName",
+      "tier": "client_sheet"
+     }
+    },
+    "levelRange": [
+     50,
+     50
+    ],
+    "count": 1,
+    "points": [
+     {
+      "instanceId": 4057836,
+      "position": [
+       28.0316,
+       4.2988,
+       383.961
+      ],
+      "level": 50,
+      "nonpopRaw": 0,
+      "popIntervalRaw": 120,
+      "wanderingRangeRaw": 6
+     }
+    ]
+   }
+  ],
+  "legacyTrainingDummy": [],
+  "legacyOther": [],
+  "ambientWithoutBnpcNameBinding": [],
+  "levelSheet": [
+   {
+    "levelRowId": 4057836,
+    "bnpcBase": {
+     "value": 793,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     28.0316,
+     4.2988,
+     383.961
+    ],
+    "radius": 6.0,
+    "yaw": -2.58993,
+    "mapId": 24,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4057836,
+     "groupKey": "LVD_guard_01",
+     "baseEqual": true,
+     "distanceM": 0.0,
+     "bnpcNameId": 1275,
+     "tcName": "不滅隊兵卒"
+    }
+   },
+   {
+    "levelRowId": 4057838,
+    "bnpcBase": {
+     "value": 791,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     29.8923,
+     35.8824,
+     42.7007
+    ],
+    "radius": 6.0,
+    "yaw": 0.89616,
+    "mapId": 24,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4057838,
+     "groupKey": "LVD_guard_01",
+     "baseEqual": true,
+     "distanceM": 0.0,
+     "bnpcNameId": 1275,
+     "tcName": "不滅隊兵卒"
+    }
+   },
+   {
+    "levelRowId": 4057854,
+    "bnpcBase": {
+     "value": 792,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     -104.772,
+     56.9862,
+     -91.2758
+    ],
+    "radius": 6.0,
+    "yaw": -2.4901,
+    "mapId": 24,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4057854,
+     "groupKey": "LVD_guard_01",
+     "baseEqual": true,
+     "distanceM": 0.0,
+     "bnpcNameId": 1275,
+     "tcName": "不滅隊兵卒"
+    }
+   },
+   {
+    "levelRowId": 4293195,
+    "bnpcBase": {
+     "value": 1913,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     -46.0593,
+     3.788,
+     418.692
+    ],
+    "radius": 6.0,
+    "yaw": 2.01727,
+    "mapId": 24,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4293195,
+     "groupKey": "QST_GaiUsb811",
+     "baseEqual": true,
+     "distanceM": 0.0,
+     "bnpcNameId": 2005,
+     "tcName": "青磷礦爬蟲"
+    }
+   },
+   {
+    "levelRowId": 4293196,
+    "bnpcBase": {
+     "value": 1913,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     -44.4839,
+     3.7399,
+     416.186
+    ],
+    "radius": 6.0,
+    "yaw": 0.400779,
+    "mapId": 24,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4293196,
+     "groupKey": "QST_GaiUsb811",
+     "baseEqual": true,
+     "distanceM": 0.0,
+     "bnpcNameId": 2005,
+     "tcName": "青磷礦爬蟲"
+    }
+   },
+   {
+    "levelRowId": 4293197,
+    "bnpcBase": {
+     "value": 1913,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     -25.9251,
+     3.9825,
+     414.189
+    ],
+    "radius": 6.0,
+    "yaw": -2.21088,
+    "mapId": 24,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4293197,
+     "groupKey": "QST_GaiUsb811",
+     "baseEqual": true,
+     "distanceM": 0.0,
+     "bnpcNameId": 2005,
+     "tcName": "青磷礦爬蟲"
+    }
+   },
+   {
+    "levelRowId": 4293198,
+    "bnpcBase": {
+     "value": 1913,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     -28.8243,
+     3.83,
+     410.971
+    ],
+    "radius": 6.0,
+    "yaw": 0.615375,
+    "mapId": 24,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4293198,
+     "groupKey": "QST_GaiUsb811",
+     "baseEqual": true,
+     "distanceM": 0.0,
+     "bnpcNameId": 2005,
+     "tcName": "青磷礦爬蟲"
+    }
+   },
+   {
+    "levelRowId": 4293199,
+    "bnpcBase": {
+     "value": 1913,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     -24.6942,
+     5.0261,
+     425.394
+    ],
+    "radius": 6.0,
+    "yaw": -2.52378,
+    "mapId": 24,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4293199,
+     "groupKey": "QST_GaiUsb811",
+     "baseEqual": true,
+     "distanceM": 0.0,
+     "bnpcNameId": 2005,
+     "tcName": "青磷礦爬蟲"
+    }
+   },
+   {
+    "levelRowId": 4293200,
+    "bnpcBase": {
+     "value": 1913,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     -27.3289,
+     3.9825,
+     422.66
+    ],
+    "radius": 6.0,
+    "yaw": 0.747875,
+    "mapId": 24,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4293200,
+     "groupKey": "QST_GaiUsb811",
+     "baseEqual": true,
+     "distanceM": 0.0,
+     "bnpcNameId": 2005,
+     "tcName": "青磷礦爬蟲"
+    }
+   },
+   {
+    "levelRowId": 4301884,
+    "bnpcBase": {
+     "value": 188,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     -68.455,
+     -1.1182,
+     299.386
+    ],
+    "radius": 6.0,
+    "yaw": -1.83884,
+    "mapId": 24,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4301884,
+     "groupKey": "QST_GaiUsc903",
+     "baseEqual": true,
+     "distanceM": 0.0,
+     "bnpcNameId": 2008,
+     "tcName": "榍石礦妖蟲"
+    }
+   },
+   {
+    "levelRowId": 4302012,
+    "bnpcBase": {
+     "value": 2092,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     136.689,
+     32.5416,
+     14.9873
+    ],
+    "radius": 6.0,
+    "yaw": 0.207228,
+    "mapId": 24,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": {
+     "instanceId": 4302012,
+     "groupKey": "QST_GaiUsc906",
+     "baseEqual": true,
+     "distanceM": 0.0,
+     "bnpcNameId": 270,
+     "tcName": "榴彈怪"
+    }
+   },
+   {
+    "levelRowId": 5589314,
+    "bnpcBase": {
+     "value": 55,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     -255.662,
+     60.3265,
+     -63.7458
+    ],
+    "radius": 6.0,
+    "yaw": 1.43625,
+    "mapId": 24,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": null
+   },
+   {
+    "levelRowId": 5589315,
+    "bnpcBase": {
+     "value": 3566,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     -258.106,
+     60.3189,
+     -65.6291
+    ],
+    "radius": 6.0,
+    "yaw": 1.64551,
+    "mapId": 24,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": null
+   },
+   {
+    "levelRowId": 5589318,
+    "bnpcBase": {
+     "value": 64,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     -255.682,
+     60.228,
+     -67.0479
+    ],
+    "radius": 6.0,
+    "yaw": 1.28121,
+    "mapId": 24,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": null
+   },
+   {
+    "levelRowId": 5589325,
+    "bnpcBase": {
+     "value": 62,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     -270.1,
+     82.4444,
+     -176.745
+    ],
+    "radius": 6.0,
+    "yaw": 0.721934,
+    "mapId": 24,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": null
+   },
+   {
+    "levelRowId": 5589332,
+    "bnpcBase": {
+     "value": 3566,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     -265.858,
+     82.2918,
+     -178.668
+    ],
+    "radius": 6.0,
+    "yaw": 1.22246,
+    "mapId": 24,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": null
+   },
+   {
+    "levelRowId": 5654263,
+    "bnpcBase": {
+     "value": 3657,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     -266.957,
+     82.9632,
+     -182.94
+    ],
+    "radius": 6.0,
+    "yaw": 0.336051,
+    "mapId": 24,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": null
+   },
+   {
+    "levelRowId": 5899999,
+    "bnpcBase": {
+     "value": 4686,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     2.1534,
+     23.7994,
+     171.895
+    ],
+    "radius": 6.0,
+    "yaw": -0.0346336,
+    "mapId": 24,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": null
+   },
+   {
+    "levelRowId": 5923260,
+    "bnpcBase": {
+     "value": 4787,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     13.3029,
+     5.6671,
+     276.041
+    ],
+    "radius": 6.0,
+    "yaw": -0.369148,
+    "mapId": 24,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": null
+   },
+   {
+    "levelRowId": 5923261,
+    "bnpcBase": {
+     "value": 4788,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     15.7982,
+     5.6632,
+     277.272
+    ],
+    "radius": 6.0,
+    "yaw": -0.384325,
+    "mapId": 24,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": null
+   },
+   {
+    "levelRowId": 6935934,
+    "bnpcBase": {
+     "value": 7228,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     83.2217,
+     14.4738,
+     220.3
+    ],
+    "radius": 6.0,
+    "yaw": 0.237002,
+    "mapId": 24,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": null
+   },
+   {
+    "levelRowId": 6935937,
+    "bnpcBase": {
+     "value": 7228,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     85.8185,
+     14.5426,
+     220.694
+    ],
+    "radius": 6.0,
+    "yaw": 0.155136,
+    "mapId": 24,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": null
+   },
+   {
+    "levelRowId": 6935938,
+    "bnpcBase": {
+     "value": 7229,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     89.6997,
+     14.8511,
+     221.227
+    ],
+    "radius": 6.0,
+    "yaw": 0.298682,
+    "mapId": 24,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": null
+   },
+   {
+    "levelRowId": 6935939,
+    "bnpcBase": {
+     "value": 7230,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     89.7042,
+     14.8474,
+     220.401
+    ],
+    "radius": 6.0,
+    "yaw": -0.0728295,
+    "mapId": 24,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": null
+   },
+   {
+    "levelRowId": 6980694,
+    "bnpcBase": {
+     "value": 7221,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     -297.658,
+     84.4271,
+     -358.304
+    ],
+    "radius": 6.0,
+    "yaw": 1.71609,
+    "mapId": 24,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": null
+   },
+   {
+    "levelRowId": 6980698,
+    "bnpcBase": {
+     "value": 7221,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     -296.474,
+     84.4271,
+     -360.436
+    ],
+    "radius": 6.0,
+    "yaw": 1.26142,
+    "mapId": 24,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": null
+   },
+   {
+    "levelRowId": 6980699,
+    "bnpcBase": {
+     "value": 7221,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     -302.331,
+     84.4271,
+     -359.705
+    ],
+    "radius": 6.0,
+    "yaw": 1.57045,
+    "mapId": 24,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": null
+   },
+   {
+    "levelRowId": 6980708,
+    "bnpcBase": {
+     "value": 7221,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     -296.235,
+     84.4634,
+     -357.317
+    ],
+    "radius": 6.0,
+    "yaw": 2.14395,
+    "mapId": 24,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": null
+   },
+   {
+    "levelRowId": 6980710,
+    "bnpcBase": {
+     "value": 7221,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     -298.955,
+     84.0,
+     -366.041
+    ],
+    "radius": 6.0,
+    "yaw": 0.752485,
+    "mapId": 24,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": null
+   },
+   {
+    "levelRowId": 6980713,
+    "bnpcBase": {
+     "value": 7221,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     -294.902,
+     84.0,
+     -352.152
+    ],
+    "radius": 6.0,
+    "yaw": 2.86374,
+    "mapId": 24,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": null
+   },
+   {
+    "levelRowId": 6980825,
+    "bnpcBase": {
+     "value": 7221,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     -298.299,
+     84.4731,
+     -357.304
+    ],
+    "radius": 6.0,
+    "yaw": 1.71489,
+    "mapId": 24,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": null
+   },
+   {
+    "levelRowId": 6980826,
+    "bnpcBase": {
+     "value": 7221,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     -298.611,
+     84.4978,
+     -361.243
+    ],
+    "radius": 6.0,
+    "yaw": 1.06771,
+    "mapId": 24,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": null
+   },
+   {
+    "levelRowId": 6980829,
+    "bnpcBase": {
+     "value": 7222,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     -301.12,
+     84.4271,
+     -359.062
+    ],
+    "radius": 6.0,
+    "yaw": 1.57045,
+    "mapId": 24,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "legacyTwin": null
+   }
+  ],
+  "observedHuntMarks": [
+   {
+    "bnpcBase": {
+     "value": 3183,
+     "source": "teamcraft_mappy_live",
+     "tier": "observation_cluster",
+     "rowInTcSheet": true
+    },
+    "bnpcName": {
+     "id": {
+      "value": 2927,
+      "source": "teamcraft_mappy_live",
+      "tier": "observation_cluster"
+     },
+     "tcName": {
+      "value": "不滅的菲蘭德鬥軍曹",
+      "source": "tc_sheet:BNpcName",
+      "tier": "client_sheet"
+     }
+    },
+    "levelsObserved": [
+     50
+    ],
+    "rows": 1,
+    "reason": "in hunt_mark_catalog (rank B); elite-hunt marks are not ambient",
+    "huntSource": "hunthelper_marks",
+    "hp": {
+     "value": [
+      {
+       "level": 50,
+       "distinctMaxHp": [
+        19443
+       ],
+       "minMaxHp": 19443,
+       "maxMaxHp": 19443,
+       "records": 1,
+       "sourceFlags": []
+      }
+     ],
+     "levelsWithoutObservation": [],
+     "source": "stats_monster_hp_context_groups_community",
+     "tier": "observation_cluster"
+    }
+   }
+  ],
+  "observedPairsOnlyInSapphireNonAmbient": [
+   {
+    "bnpcBase": {
+     "value": 791,
+     "source": "teamcraft_mappy_live",
+     "tier": "observation_cluster",
+     "rowInTcSheet": true
+    },
+    "bnpcName": {
+     "id": {
+      "value": 1275,
+      "source": "teamcraft_mappy_live",
+      "tier": "observation_cluster"
+     },
+     "tcName": {
+      "value": "不滅隊兵卒",
+      "source": "tc_sheet:BNpcName",
+      "tier": "client_sheet"
+     }
+    },
+    "levelsObserved": [
+     50
+    ],
+    "rows": 1,
+    "reason": "Sapphire has this pair only in non-ambient groups",
+    "sapphireGroupKeys": [
+     "LVD_guard_01"
+    ],
+    "hp": {
+     "value": [
+      {
+       "level": 50,
+       "distinctMaxHp": [
+        12945
+       ],
+       "minMaxHp": 12945,
+       "maxMaxHp": 12945,
+       "records": 3,
+       "sourceFlags": []
+      }
+     ],
+     "levelsWithoutObservation": [],
+     "source": "stats_monster_hp_context_groups_community",
+     "tier": "observation_cluster"
+    }
+   },
+   {
+    "bnpcBase": {
+     "value": 792,
+     "source": "teamcraft_mappy_live",
+     "tier": "observation_cluster",
+     "rowInTcSheet": true
+    },
+    "bnpcName": {
+     "id": {
+      "value": 1275,
+      "source": "teamcraft_mappy_live",
+      "tier": "observation_cluster"
+     },
+     "tcName": {
+      "value": "不滅隊兵卒",
+      "source": "tc_sheet:BNpcName",
+      "tier": "client_sheet"
+     }
+    },
+    "levelsObserved": [
+     50
+    ],
+    "rows": 1,
+    "reason": "Sapphire has this pair only in non-ambient groups",
+    "sapphireGroupKeys": [
+     "LVD_guard_01"
+    ],
+    "hp": {
+     "value": [
+      {
+       "level": 50,
+       "distinctMaxHp": [
+        12945
+       ],
+       "minMaxHp": 12945,
+       "maxMaxHp": 12945,
+       "records": 2,
+       "sourceFlags": []
+      }
+     ],
+     "levelsWithoutObservation": [],
+     "source": "stats_monster_hp_context_groups_community",
+     "tier": "observation_cluster"
+    }
+   },
+   {
+    "bnpcBase": {
+     "value": 793,
+     "source": "teamcraft_mappy_live",
+     "tier": "observation_cluster",
+     "rowInTcSheet": true
+    },
+    "bnpcName": {
+     "id": {
+      "value": 1275,
+      "source": "teamcraft_mappy_live",
+      "tier": "observation_cluster"
+     },
+     "tcName": {
+      "value": "不滅隊兵卒",
+      "source": "tc_sheet:BNpcName",
+      "tier": "client_sheet"
+     }
+    },
+    "levelsObserved": [
+     50
+    ],
+    "rows": 1,
+    "reason": "Sapphire has this pair only in non-ambient groups",
+    "sapphireGroupKeys": [
+     "LVD_guard_01"
+    ],
+    "hp": {
+     "value": [
+      {
+       "level": 50,
+       "distinctMaxHp": [
+        12945
+       ],
+       "minMaxHp": 12945,
+       "maxMaxHp": 12945,
+       "records": 3,
+       "sourceFlags": []
+      }
+     ],
+     "levelsWithoutObservation": [],
+     "source": "stats_monster_hp_context_groups_community",
+     "tier": "observation_cluster"
+    }
+   },
+   {
+    "bnpcBase": {
+     "value": 2214,
+     "source": "teamcraft_mappy_live",
+     "tier": "observation_cluster",
+     "rowInTcSheet": true
+    },
+    "bnpcName": {
+     "id": {
+      "value": 1681,
+      "source": "teamcraft_mappy_live",
+      "tier": "observation_cluster"
+     },
+     "tcName": {
+      "value": "迷狂信徒",
+      "source": "tc_sheet:BNpcName",
+      "tier": "client_sheet"
+     }
+    },
+    "levelsObserved": [
+     49
+    ],
+    "rows": 2,
+    "reason": "Sapphire has this pair only in non-ambient groups",
+    "sapphireGroupKeys": [
+     "FATE_024"
+    ],
+    "hp": {
+     "value": [
+      {
+       "level": 49,
+       "distinctMaxHp": [
+        2501
+       ],
+       "minMaxHp": 2501,
+       "maxMaxHp": 2501,
+       "records": 4,
+       "sourceFlags": []
+      }
+     ],
+     "levelsWithoutObservation": [],
+     "source": "stats_monster_hp_context_groups_community",
+     "tier": "observation_cluster"
+    }
+   },
+   {
+    "bnpcBase": {
+     "value": 2215,
+     "source": "teamcraft_mappy_live",
+     "tier": "observation_cluster",
+     "rowInTcSheet": true
+    },
+    "bnpcName": {
+     "id": {
+      "value": 1681,
+      "source": "teamcraft_mappy_live",
+      "tier": "observation_cluster"
+     },
+     "tcName": {
+      "value": "迷狂信徒",
+      "source": "tc_sheet:BNpcName",
+      "tier": "client_sheet"
+     }
+    },
+    "levelsObserved": [
+     49
+    ],
+    "rows": 1,
+    "reason": "Sapphire has this pair only in non-ambient groups",
+    "sapphireGroupKeys": [
+     "FATE_024"
+    ],
+    "hp": {
+     "value": [
+      {
+       "level": 49,
+       "distinctMaxHp": [
+        2501
+       ],
+       "minMaxHp": 2501,
+       "maxMaxHp": 2501,
+       "records": 1,
+       "sourceFlags": []
+      }
+     ],
+     "levelsWithoutObservation": [],
+     "source": "stats_monster_hp_context_groups_community",
+     "tier": "observation_cluster"
+    }
+   },
+   {
+    "bnpcBase": {
+     "value": 2217,
+     "source": "teamcraft_mappy_live",
+     "tier": "observation_cluster",
+     "rowInTcSheet": true
+    },
+    "bnpcName": {
+     "id": {
+      "value": 1690,
+      "source": "teamcraft_mappy_live",
+      "tier": "observation_cluster"
+     },
+     "tcName": {
+      "value": "迷狂祭司",
+      "source": "tc_sheet:BNpcName",
+      "tier": "client_sheet"
+     }
+    },
+    "levelsObserved": [
+     49
+    ],
+    "rows": 1,
+    "reason": "Sapphire has this pair only in non-ambient groups",
+    "sapphireGroupKeys": [
+     "FATE_024"
+    ],
+    "hp": {
+     "value": [
+      {
+       "level": 49,
+       "distinctMaxHp": [
+        2501
+       ],
+       "minMaxHp": 2501,
+       "maxMaxHp": 2501,
+       "records": 1,
+       "sourceFlags": []
+      }
+     ],
+     "levelsWithoutObservation": [],
+     "source": "stats_monster_hp_context_groups_community",
+     "tier": "observation_cluster"
+    }
+   }
+  ],
+  "observedFateRows": [
+   {
+    "fateId": 446,
+    "bnpcBase": 2135,
+    "bnpcNameId": 1508,
+    "tcName": "虛像之眼阿里瑪斯毗",
+    "rows": 1
+   },
+   {
+    "fateId": 447,
+    "bnpcBase": 173,
+    "bnpcNameId": 304,
+    "tcName": "石蜥蜴",
+    "rows": 3
+   },
+   {
+    "fateId": 556,
+    "bnpcBase": 2168,
+    "bnpcNameId": 1726,
+    "tcName": "艾瑪姬娜礦山公司的技術工",
+    "rows": 2
+   },
+   {
+    "fateId": 638,
+    "bnpcBase": 188,
+    "bnpcNameId": 275,
+    "tcName": "石英礦妖蟲",
+    "rows": 3
+   },
+   {
+    "fateId": 639,
+    "bnpcBase": 183,
+    "bnpcNameId": 242,
+    "tcName": "惡精靈",
+    "rows": 4
+   },
+   {
+    "fateId": 639,
+    "bnpcBase": 1162,
+    "bnpcNameId": 1275,
+    "tcName": "不滅隊兵卒",
+    "rows": 2
+   },
+   {
+    "fateId": 641,
+    "bnpcBase": 188,
+    "bnpcNameId": 275,
+    "tcName": "石英礦妖蟲",
+    "rows": 2
+   },
+   {
+    "fateId": 641,
+    "bnpcBase": 201,
+    "bnpcNameId": 288,
+    "tcName": "洋紅擬仙人掌怪",
+    "rows": 1
+   },
+   {
+    "fateId": 642,
+    "bnpcBase": 2106,
+    "bnpcNameId": 1718,
+    "tcName": "慎重的商人",
+    "rows": 2
+   },
+   {
+    "fateId": 642,
+    "bnpcBase": 2119,
+    "bnpcNameId": 1731,
+    "tcName": "不悔中堅",
+    "rows": 1
+   },
+   {
+    "fateId": 647,
+    "bnpcBase": 645,
+    "bnpcNameId": 1448,
+    "tcName": "有翼拾荒鷹",
+    "rows": 1
+   },
+   {
+    "fateId": 647,
+    "bnpcBase": 1800,
+    "bnpcNameId": 1446,
+    "tcName": "強化奇美拉",
+    "rows": 1
+   }
+  ]
+ },
+ "counts": {
+  "ambientGroups": 11,
+  "ambientPoints": 85,
+  "candidateClusterGroups": 5,
+  "candidateClusters": 8,
+  "tiers": {
+   "legacy_layout_candidate": 11,
+   "observation_cluster": 5,
+   "client_layout": 0,
+   "implementation_choice": "interpreted values inside ambient[].interpreted only"
+  },
+  "separate": {
+   "legacyFate": 26,
+   "legacyQuest": 3,
+   "legacyGuard": 3,
+   "legacyTrainingDummy": 0,
+   "legacyOther": 0,
+   "levelSheet": 33,
+   "observedHuntMarks": 1,
+   "observedPairsOnlyInSapphireNonAmbient": 6
+  }
+ }
+}

@@ -1,0 +1,1512 @@
+{
+ "schemaVersion": 1,
+ "sourceClientVersion": "2026.11.05.0000.0000",
+ "job": {
+  "id": 21,
+  "abbr": "WAR",
+  "name": "戰士",
+  "nameEnglish": "Warrior",
+  "role": "tank",
+  "parentId": 3,
+  "parentAbbr": "MRD",
+  "isBaseClass": false,
+  "startingLevel": 1,
+  "unlockQuestId": 66585,
+  "soulCrystalItemId": 4544,
+  "limitBreakActionIds": [
+   197,
+   198,
+   4240
+  ],
+  "replaceActionRow": 3,
+  "isLimitedJob": false
+ },
+ "provenanceLegend": {
+  "sheet": "read from a local TC sheet column (see evidence columnChecks)",
+  "parsed": "parsed from SeString-evaluated description text at the bracket's job/level",
+  "inferred": "derived by a documented rule; check rule/confidence",
+  "not-derivable-from-local-sheets": "local data does not carry this value; take it from the official guide"
+ },
+ "generatedBy": "tools/job_audit/build_skill_defs.py",
+ "draftPoolWarning": "Complete source inventory. Never use this list directly as a draft pool.",
+ "traits": [
+  {
+   "id": 157,
+   "name": "戰嚎效果提高",
+   "sheet": {
+    "level": 66,
+    "classJobId": 21,
+    "classJobCategory": 22,
+    "quest": null,
+    "icon": {
+     "id": 5259,
+     "path": "ui/icon/005000/005259.tex"
+    },
+    "value": 0
+   },
+   "description": "戰嚎的冷卻時間縮短5秒\n發動條件：裂石飛環或地毀人亡命中敵人時，部分特定敵人除外",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "裂石飛環",
+      "actionIds": [
+       3549
+      ]
+     },
+     {
+      "name": "地毀人亡",
+      "actionIds": [
+       3550
+      ]
+     },
+     {
+      "name": "戰嚎",
+      "actionIds": [
+       52
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：裂石飛環或地毀人亡命中敵人時，部分特定敵人除外",
+      "text": "裂石飛環或地毀人亡命中敵人時，部分特定敵人除外",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "裂石飛環或地毀人亡命中敵人時"
+       },
+       {
+        "type": "text",
+        "text": "部分特定敵人除外"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "戰嚎的冷卻時間縮短5秒",
+      "residue": "戰嚎的冷卻時間縮短5秒",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 218,
+   "name": "狂暴精通",
+   "sheet": {
+    "level": 70,
+    "classJobId": 21,
+    "classJobCategory": 22,
+    "quest": {
+     "id": 68440,
+     "name": "燃燒吧高吉",
+     "status": "ok"
+    },
+    "icon": {
+     "id": 5260,
+     "path": "ui/icon/005000/005260.tex"
+    },
+    "value": 0
+   },
+   "description": "狂暴變為原初的解放",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "原初的解放",
+      "actionIds": [
+       7389
+      ]
+     },
+     {
+      "name": "狂暴",
+      "actionIds": [
+       38
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "狂暴",
+      "toName": "原初的解放",
+      "fromIds": [
+       38
+      ],
+      "toIds": [
+       7389
+      ],
+      "sourceSpan": "狂暴變為原初的解放",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "狂暴變為原初的解放",
+      "fromName": "狂暴",
+      "toName": "原初的解放"
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": [
+    {
+     "base": {
+      "id": 38,
+      "name": "狂暴"
+     },
+     "replacement": {
+      "id": 7389,
+      "name": "原初的解放"
+     },
+     "source": "ReplaceAction[3].2",
+     "provenance": "sheet"
+    }
+   ]
+  },
+  {
+   "id": 249,
+   "name": "獸魂",
+   "sheet": {
+    "level": 35,
+    "classJobId": 21,
+    "classJobCategory": 22,
+    "quest": {
+     "id": 66586,
+     "name": "破壁",
+     "status": "ok"
+    },
+    "icon": {
+     "id": 5261,
+     "path": "ui/icon/005000/005261.tex"
+    },
+    "value": 0
+   },
+   "description": "可獲得獸魂量值\n發動條件：凶殘裂與暴風斬連擊成功時",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "凶殘裂",
+      "actionIds": [
+       37
+      ]
+     },
+     {
+      "name": "暴風斬",
+      "actionIds": [
+       42
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：凶殘裂與暴風斬連擊成功時",
+      "text": "凶殘裂與暴風斬連擊成功時",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "凶殘裂與暴風斬連擊成功時"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "可獲得獸魂量值",
+      "residue": "可獲得獸魂量值",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 265,
+   "name": "原初之魂精通",
+   "sheet": {
+    "level": 54,
+    "classJobId": 21,
+    "classJobCategory": 22,
+    "quest": {
+     "id": 66124,
+     "name": "追尋上古英雄",
+     "status": "ok"
+    },
+    "icon": {
+     "id": 5262,
+     "path": "ui/icon/005000/005262.tex"
+    },
+    "value": 0
+   },
+   "description": "原初之魂變為裂石飛環",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "原初之魂",
+      "actionIds": [
+       49
+      ]
+     },
+     {
+      "name": "裂石飛環",
+      "actionIds": [
+       3549
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "原初之魂",
+      "toName": "裂石飛環",
+      "fromIds": [
+       49
+      ],
+      "toIds": [
+       3549
+      ],
+      "sourceSpan": "原初之魂變為裂石飛環",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "原初之魂變為裂石飛環",
+      "fromName": "原初之魂",
+      "toName": "裂石飛環"
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": [
+    {
+     "base": {
+      "id": 49,
+      "name": "原初之魂"
+     },
+     "replacement": {
+      "id": 3549,
+      "name": "裂石飛環"
+     },
+     "source": "ReplaceAction[3].1",
+     "provenance": "sheet"
+    }
+   ]
+  },
+  {
+   "id": 266,
+   "name": "鋼鐵旋風精通",
+   "sheet": {
+    "level": 60,
+    "classJobId": 21,
+    "classJobCategory": 22,
+    "quest": {
+     "id": 66137,
+     "name": "為保護一切的亂擊",
+     "status": "ok"
+    },
+    "icon": {
+     "id": 5263,
+     "path": "ui/icon/005000/005263.tex"
+    },
+    "value": 0
+   },
+   "description": "鋼鐵旋風變為地毀人亡",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "鋼鐵旋風",
+      "actionIds": [
+       51
+      ]
+     },
+     {
+      "name": "地毀人亡",
+      "actionIds": [
+       3550
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "鋼鐵旋風",
+      "toName": "地毀人亡",
+      "fromIds": [
+       51
+      ],
+      "toIds": [
+       3550
+      ],
+      "sourceSpan": "鋼鐵旋風變為地毀人亡",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "鋼鐵旋風變為地毀人亡",
+      "fromName": "鋼鐵旋風",
+      "toName": "地毀人亡"
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": [
+    {
+     "base": {
+      "id": 51,
+      "name": "鋼鐵旋風"
+     },
+     "replacement": {
+      "id": 3550,
+      "name": "地毀人亡"
+     },
+     "source": "ReplaceAction[3].3",
+     "provenance": "sheet"
+    }
+   ]
+  },
+  {
+   "id": 267,
+   "name": "原初的混沌",
+   "sheet": {
+    "level": 72,
+    "classJobId": 21,
+    "classJobCategory": 22,
+    "quest": null,
+    "icon": {
+     "id": 5264,
+     "path": "ui/icon/005000/005264.tex"
+    },
+    "value": 0
+   },
+   "description": "對自身附加原初的混沌狀態\n持續時間：30秒\n原初的混沌效果：獲得50點獸魂，地毀人亡變為混沌旋風\n當學會狂魂後，裂石飛環變為狂魂\n發動條件：戰嚎發動時",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "裂石飛環",
+      "actionIds": [
+       3549
+      ]
+     },
+     {
+      "name": "地毀人亡",
+      "actionIds": [
+       3550
+      ]
+     },
+     {
+      "name": "混沌旋風",
+      "actionIds": [
+       16463
+      ]
+     },
+     {
+      "name": "戰嚎",
+      "actionIds": [
+       52
+      ]
+     },
+     {
+      "name": "狂魂",
+      "actionIds": [
+       16465
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "地毀人亡",
+      "toName": "混沌旋風",
+      "fromIds": [
+       3550
+      ],
+      "toIds": [
+       16463
+      ],
+      "sourceSpan": "地毀人亡變為混沌旋風",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     },
+     {
+      "kind": "replacementText",
+      "fromName": "裂石飛環",
+      "toName": "狂魂",
+      "fromIds": [
+       3549
+      ],
+      "toIds": [
+       16465
+      ],
+      "sourceSpan": "裂石飛環變為狂魂",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "grantsEffect",
+      "confidence": "high",
+      "sourceSpan": "對自身附加原初的混沌狀態",
+      "name": "原初的混沌",
+      "target": "自身",
+      "knownStatusName": true
+     },
+     {
+      "kind": "duration",
+      "confidence": "high",
+      "sourceSpan": "持續時間：30秒",
+      "seconds": 30,
+      "subject": "原初的混沌",
+      "label": "持續時間"
+     },
+     {
+      "kind": "gaugeGain",
+      "confidence": "high",
+      "sourceSpan": "獲得50點獸魂",
+      "amount": 50,
+      "resource": "獸魂"
+     },
+     {
+      "kind": "effectText",
+      "confidence": "low",
+      "sourceSpan": "原初的混沌效果：獲得50點獸魂，地毀人亡變為混沌旋風",
+      "subject": "原初的混沌",
+      "text": "獲得50點獸魂，地毀人亡變為混沌旋風",
+      "knownStatusName": true
+     },
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "地毀人亡變為混沌旋風",
+      "fromName": "地毀人亡",
+      "toName": "混沌旋風"
+     },
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "裂石飛環變為狂魂",
+      "fromName": "裂石飛環",
+      "toName": "狂魂"
+     },
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：戰嚎發動時",
+      "text": "戰嚎發動時",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "戰嚎發動時"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "當學會狂魂後，裂石飛環變為狂魂",
+      "residue": "當學會狂魂後，",
+      "state": "partial"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 268,
+   "name": "獸魂精通",
+   "sheet": {
+    "level": 74,
+    "classJobId": 21,
+    "classJobCategory": 22,
+    "quest": null,
+    "icon": {
+     "id": 5265,
+     "path": "ui/icon/005000/005265.tex"
+    },
+    "value": 0
+   },
+   "description": "可獲得獸魂量值\n發動條件：秘銀暴風連擊成功時",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "秘銀暴風",
+      "actionIds": [
+       16462
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：秘銀暴風連擊成功時",
+      "text": "秘銀暴風連擊成功時",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "秘銀暴風連擊成功時"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "可獲得獸魂量值",
+      "residue": "可獲得獸魂量值",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 269,
+   "name": "戰慄效果提高",
+   "sheet": {
+    "level": 78,
+    "classJobId": 21,
+    "classJobCategory": 22,
+    "quest": null,
+    "icon": {
+     "id": 5258,
+     "path": "ui/icon/005000/005258.tex"
+    },
+    "value": 0
+   },
+   "description": "為戰慄附加自身所受的HP恢復效果提高20%的效果",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "戰慄",
+      "actionIds": [
+       40
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "percentEffect",
+      "confidence": "medium",
+      "sourceSpan": "為戰慄附加自身所受的HP恢復效果提高20%",
+      "text": "為戰慄附加自身所受的HP恢復效果提高",
+      "percent": 20
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "為戰慄附加自身所受的HP恢復效果提高20%的效果",
+      "residue": "的效果",
+      "state": "partial"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 318,
+   "name": "防護精通",
+   "sheet": {
+    "level": 1,
+    "classJobId": 3,
+    "classJobCategory": 44,
+    "quest": null,
+    "icon": {
+     "id": 5190,
+     "path": "ui/icon/005000/005190.tex"
+    },
+    "value": -20
+   },
+   "description": "將自身所受的傷害減輕20%\n另外，隨耐力提升的最大HP值和隨力量提升的傷害量將受到防護職業專屬修正的影響",
+   "parsed": {
+    "mentionsActions": [],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "percentEffect",
+      "confidence": "medium",
+      "sourceSpan": "將自身所受的傷害減輕20%",
+      "text": "將自身所受的傷害減輕",
+      "percent": 20
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "另外，隨耐力提升的最大HP值和隨力量提升的傷害量將受到防護職業專屬修正的影響",
+      "residue": "隨耐力提升的最大HP值和隨力量提升的傷害量將受到防護職業專屬修正的影響",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 417,
+   "name": "擺脫效果提高",
+   "sheet": {
+    "level": 76,
+    "classJobId": 21,
+    "classJobCategory": 22,
+    "quest": null,
+    "icon": {
+     "id": 5266,
+     "path": "ui/icon/005000/005266.tex"
+    },
+    "value": 0
+   },
+   "description": "發動擺脫後，為目標恢復HP\n恢復力：300",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "擺脫",
+      "actionIds": [
+       7388
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "healPotency",
+      "confidence": "high",
+      "sourceSpan": "恢復力：300",
+      "value": 300,
+      "label": "恢復力"
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "發動擺脫後，為目標恢復HP",
+      "residue": "發動擺脫後，為目標恢復HP",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 418,
+   "name": "原初的直覺精通",
+   "sheet": {
+    "level": 82,
+    "classJobId": 21,
+    "classJobCategory": 22,
+    "quest": null,
+    "icon": {
+     "id": 5267,
+     "path": "ui/icon/005000/005267.tex"
+    },
+    "value": 0
+   },
+   "description": "原初的直覺變為原初的血氣",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "原初的直覺",
+      "actionIds": [
+       3551
+      ]
+     },
+     {
+      "name": "原初的血氣",
+      "actionIds": [
+       25751
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "原初的直覺",
+      "toName": "原初的血氣",
+      "fromIds": [
+       3551
+      ],
+      "toIds": [
+       25751
+      ],
+      "sourceSpan": "原初的直覺變為原初的血氣",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "原初的直覺變為原初的血氣",
+      "fromName": "原初的直覺",
+      "toName": "原初的血氣"
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": [
+    {
+     "base": {
+      "id": 3551,
+      "name": "原初的直覺"
+     },
+     "replacement": {
+      "id": 25751,
+      "name": "原初的血氣"
+     },
+     "source": "ReplaceAction[3].4",
+     "provenance": "sheet"
+    }
+   ]
+  },
+  {
+   "id": 419,
+   "name": "原初的勇猛效果提高",
+   "sheet": {
+    "level": 82,
+    "classJobId": 21,
+    "classJobCategory": 22,
+    "quest": null,
+    "icon": {
+     "id": 5268,
+     "path": "ui/icon/005000/005268.tex"
+    },
+    "value": 0
+   },
+   "description": "原初的勇猛與原初的武猛的持續時間延長到8秒\n同時原初的武猛追加以下效果\n\n追加效果：為目標附加原初的血潮狀態\n持續時間：4秒\n原初的血潮效果：令目標受到的傷害減輕10%\n追加效果：為目標附加能夠抵禦一定傷害的防護罩原初的血煙\n該防護罩能夠抵消相當於恢復力400的傷害量\n持續時間：20秒",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "原初的勇猛",
+      "actionIds": [
+       16464
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "grantsEffect",
+      "confidence": "high",
+      "sourceSpan": "追加效果：為目標附加原初的血潮狀態",
+      "name": "原初的血潮",
+      "knownStatusName": true,
+      "trigger": "追加效果"
+     },
+     {
+      "kind": "grantsEffect",
+      "confidence": "high",
+      "sourceSpan": "為目標附加原初的血潮狀態",
+      "name": "原初的血潮",
+      "target": "目標",
+      "knownStatusName": true
+     },
+     {
+      "kind": "duration",
+      "confidence": "high",
+      "sourceSpan": "持續時間：4秒",
+      "seconds": 4,
+      "subject": "原初的血潮",
+      "label": "持續時間"
+     },
+     {
+      "kind": "effectText",
+      "confidence": "low",
+      "sourceSpan": "原初的血潮效果：令目標受到的傷害減輕10%",
+      "subject": "原初的血潮",
+      "text": "令目標受到的傷害減輕10%",
+      "knownStatusName": true
+     },
+     {
+      "kind": "percentEffect",
+      "confidence": "medium",
+      "sourceSpan": "原初的血潮效果：令目標受到的傷害減輕10%",
+      "text": "原初的血潮效果：令目標受到的傷害減輕",
+      "percent": 10,
+      "subject": "原初的血潮"
+     },
+     {
+      "kind": "grantsEffect",
+      "confidence": "medium",
+      "sourceSpan": "追加效果：為目標附加能夠抵禦一定傷害的防護罩原初的血煙",
+      "name": "能夠抵禦一定傷害的防護罩原初的血煙",
+      "knownStatusName": false,
+      "trigger": "追加效果"
+     },
+     {
+      "kind": "shieldDescriptor",
+      "confidence": "high",
+      "sourceSpan": "為目標附加能夠抵禦一定傷害的防護罩"
+     },
+     {
+      "kind": "shield",
+      "confidence": "high",
+      "sourceSpan": "該防護罩能夠抵消相當於恢復力400的傷害量",
+      "basis": "potency",
+      "value": 400,
+      "subject": "能夠抵禦一定傷害的防護罩原初的血煙"
+     },
+     {
+      "kind": "duration",
+      "confidence": "high",
+      "sourceSpan": "持續時間：20秒",
+      "seconds": 20,
+      "subject": "能夠抵禦一定傷害的防護罩原初的血煙",
+      "label": "持續時間"
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "原初的勇猛與原初的武猛的持續時間延長到8秒",
+      "residue": "原初的勇猛與原初的武猛的持續時間延長到8秒",
+      "state": "none"
+     },
+     {
+      "line": "同時原初的武猛追加以下效果",
+      "residue": "同時原初的武猛追加以下效果",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 420,
+   "name": "泰然自若效果提高",
+   "sheet": {
+    "level": 84,
+    "classJobId": 21,
+    "classJobCategory": 22,
+    "quest": null,
+    "icon": {
+     "id": 5269,
+     "path": "ui/icon/005000/005269.tex"
+    },
+    "value": 0
+   },
+   "description": "發動泰然自若時，持續恢復自身的HP\n恢復力：200\n持續時間：15秒",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "泰然自若",
+      "actionIds": [
+       3552
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "healPotency",
+      "confidence": "high",
+      "sourceSpan": "恢復力：200",
+      "value": 200,
+      "label": "恢復力"
+     },
+     {
+      "kind": "duration",
+      "confidence": "medium",
+      "sourceSpan": "持續時間：15秒",
+      "seconds": 15,
+      "label": "持續時間"
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "發動泰然自若時，持續恢復自身的HP",
+      "residue": "發動泰然自若時，持續恢復自身的HP",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 421,
+   "name": "猛攻效果提高",
+   "sheet": {
+    "level": 88,
+    "classJobId": 21,
+    "classJobCategory": 22,
+    "quest": null,
+    "icon": {
+     "id": 5270,
+     "path": "ui/icon/005000/005270.tex"
+    },
+    "value": 3
+   },
+   "description": "猛攻的累積次數增加到3次",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "猛攻",
+      "actionIds": [
+       7386
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [],
+    "unparsedFragments": [
+     {
+      "line": "猛攻的累積次數增加到3次",
+      "residue": "猛攻的累積次數增加到3次",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 505,
+   "name": "技能威力提高",
+   "sheet": {
+    "level": 84,
+    "classJobId": 21,
+    "classJobCategory": 22,
+    "quest": null,
+    "icon": {
+     "id": 6801,
+     "path": "ui/icon/006000/006801.tex"
+    },
+    "value": 0
+   },
+   "description": "部分技能的威力提高\n\n重劈的威力：200\n凶殘裂的威力：150\n暴風斬的威力：160\n暴風碎的威力：160",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "凶殘裂",
+      "actionIds": [
+       37
+      ]
+     },
+     {
+      "name": "暴風斬",
+      "actionIds": [
+       42
+      ]
+     },
+     {
+      "name": "暴風碎",
+      "actionIds": [
+       45
+      ]
+     },
+     {
+      "name": "重劈",
+      "actionIds": [
+       31
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "重劈的威力：200",
+      "value": 200,
+      "condition": "重劈的",
+      "label": "重劈的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "凶殘裂的威力：150",
+      "value": 150,
+      "condition": "凶殘裂的",
+      "label": "凶殘裂的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "暴風斬的威力：160",
+      "value": 160,
+      "condition": "暴風斬的",
+      "label": "暴風斬的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "暴風碎的威力：160",
+      "value": 160,
+      "condition": "暴風碎的",
+      "label": "暴風碎的威力"
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "部分技能的威力提高",
+      "residue": "部分技能的威力提高",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 567,
+   "name": "復仇精通",
+   "sheet": {
+    "level": 92,
+    "classJobId": 21,
+    "classJobCategory": 22,
+    "quest": null,
+    "icon": {
+     "id": 5271,
+     "path": "ui/icon/005000/005271.tex"
+    },
+    "value": 0
+   },
+   "description": "復仇變為戮罪",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "復仇",
+      "actionIds": [
+       44
+      ]
+     },
+     {
+      "name": "戮罪",
+      "actionIds": [
+       36923
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "復仇",
+      "toName": "戮罪",
+      "fromIds": [
+       44
+      ],
+      "toIds": [
+       36923
+      ],
+      "sourceSpan": "復仇變為戮罪",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "復仇變為戮罪",
+      "fromName": "復仇",
+      "toName": "戮罪"
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": [
+    {
+     "base": {
+      "id": 44,
+      "name": "復仇"
+     },
+     "replacement": {
+      "id": 36923,
+      "name": "戮罪"
+     },
+     "source": "ReplaceAction[3].5",
+     "provenance": "sheet"
+    }
+   ]
+  },
+  {
+   "id": 568,
+   "name": "原初的解放效果提高",
+   "sheet": {
+    "level": 96,
+    "classJobId": 21,
+    "classJobCategory": 22,
+    "quest": null,
+    "icon": {
+     "id": 5272,
+     "path": "ui/icon/005000/005272.tex"
+    },
+    "value": 0
+   },
+   "description": "對自身附加原初的搏動狀態\n最大階數：3階 持續時間：30秒\n附加3階原初的搏動後，該狀態變為原初的怒震預備，原初的解放變為原初的怒震\n發動條件：原初的解放狀態中發動裂石飛環或地毀人亡命中敵人時",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "原初的解放",
+      "actionIds": [
+       7389
+      ]
+     },
+     {
+      "name": "原初的怒震",
+      "actionIds": [
+       36924
+      ]
+     },
+     {
+      "name": "裂石飛環",
+      "actionIds": [
+       3549
+      ]
+     },
+     {
+      "name": "地毀人亡",
+      "actionIds": [
+       3550
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "該狀態",
+      "toName": "原初的怒震預備",
+      "fromIds": [],
+      "toIds": [],
+      "sourceSpan": "該狀態變為原初的怒震預備",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     },
+     {
+      "kind": "replacementText",
+      "fromName": "原初的解放",
+      "toName": "原初的怒震",
+      "fromIds": [
+       7389
+      ],
+      "toIds": [
+       36924
+      ],
+      "sourceSpan": "原初的解放變為原初的怒震",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "grantsEffect",
+      "confidence": "high",
+      "sourceSpan": "對自身附加原初的搏動狀態",
+      "name": "原初的搏動",
+      "target": "自身",
+      "knownStatusName": true
+     },
+     {
+      "kind": "duration",
+      "confidence": "high",
+      "sourceSpan": "持續時間：30秒",
+      "seconds": 30,
+      "subject": "原初的搏動",
+      "label": "持續時間"
+     },
+     {
+      "kind": "maxStacks",
+      "confidence": "high",
+      "sourceSpan": "最大階數：3階",
+      "value": 3,
+      "subject": "原初的搏動"
+     },
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "該狀態變為原初的怒震預備",
+      "fromName": "該狀態",
+      "toName": "原初的怒震預備"
+     },
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "原初的解放變為原初的怒震",
+      "fromName": "原初的解放",
+      "toName": "原初的怒震"
+     },
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：原初的解放狀態中發動裂石飛環或地毀人亡命中敵人時",
+      "text": "原初的解放狀態中發動裂石飛環或地毀人亡命中敵人時",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "原初的解放狀態中發動裂石飛環或地毀人亡命中敵人時"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "附加3階原初的搏動後，該狀態變為原初的怒震預備，原初的解放變為原初的怒震",
+      "residue": "附加3階原初的搏動後，",
+      "state": "partial"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 569,
+   "name": "蠻荒崩裂效果提高",
+   "sheet": {
+    "level": 100,
+    "classJobId": 21,
+    "classJobCategory": 22,
+    "quest": null,
+    "icon": {
+     "id": 5273,
+     "path": "ui/icon/005000/005273.tex"
+    },
+    "value": 0
+   },
+   "description": "對自身附加盡毀預備狀態\n持續時間：20秒\n發動條件：蠻荒崩裂發動時",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "蠻荒崩裂",
+      "actionIds": [
+       25753
+      ]
+     },
+     {
+      "name": "盡毀",
+      "actionIds": [
+       36925
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "grantsEffect",
+      "confidence": "high",
+      "sourceSpan": "對自身附加盡毀預備狀態",
+      "name": "盡毀預備",
+      "target": "自身",
+      "knownStatusName": true
+     },
+     {
+      "kind": "duration",
+      "confidence": "high",
+      "sourceSpan": "持續時間：20秒",
+      "seconds": 20,
+      "subject": "盡毀預備",
+      "label": "持續時間"
+     },
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：蠻荒崩裂發動時",
+      "text": "蠻荒崩裂發動時",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "蠻荒崩裂發動時"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 639,
+   "name": "鐵壁效果提高",
+   "sheet": {
+    "level": 94,
+    "classJobId": 0,
+    "classJobCategory": 113,
+    "quest": null,
+    "icon": {
+     "id": 6804,
+     "path": "ui/icon/006000/006804.tex"
+    },
+    "value": 0
+   },
+   "description": "增加「自身所受的HP恢復效果提高15%」的效果",
+   "parsed": {
+    "mentionsActions": [],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "percentEffect",
+      "confidence": "medium",
+      "sourceSpan": "增加「自身所受的HP恢復效果提高15%",
+      "text": "增加「自身所受的HP恢復效果提高",
+      "percent": 15
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "增加「自身所受的HP恢復效果提高15%」的效果",
+      "residue": "」的效果",
+      "state": "partial"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 640,
+   "name": "雪仇效果提高",
+   "sheet": {
+    "level": 98,
+    "classJobId": 0,
+    "classJobCategory": 113,
+    "quest": null,
+    "icon": {
+     "id": 6805,
+     "path": "ui/icon/006000/006805.tex"
+    },
+    "value": 0
+   },
+   "description": "雪仇的持續時間延長到15秒",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "雪仇",
+      "actionIds": [
+       7535
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [],
+    "unparsedFragments": [
+     {
+      "line": "雪仇的持續時間延長到15秒",
+      "residue": "雪仇的持續時間延長到15秒",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 654,
+   "name": "技能威力提高II",
+   "sheet": {
+    "level": 94,
+    "classJobId": 21,
+    "classJobCategory": 22,
+    "quest": null,
+    "icon": {
+     "id": 6802,
+     "path": "ui/icon/006000/006802.tex"
+    },
+    "value": 0
+   },
+   "description": "部分技能的威力提高\n\n重劈的威力：240\n兇殘裂的威力：190\n暴風斬的威力：220\n暴風碎的威力：220\n裂石飛環的威力：580\n動亂的威力：420",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "裂石飛環",
+      "actionIds": [
+       3549
+      ]
+     },
+     {
+      "name": "暴風斬",
+      "actionIds": [
+       42
+      ]
+     },
+     {
+      "name": "暴風碎",
+      "actionIds": [
+       45
+      ]
+     },
+     {
+      "name": "重劈",
+      "actionIds": [
+       31
+      ]
+     },
+     {
+      "name": "動亂",
+      "actionIds": [
+       7387
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "重劈的威力：240",
+      "value": 240,
+      "condition": "重劈的",
+      "label": "重劈的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "兇殘裂的威力：190",
+      "value": 190,
+      "condition": "兇殘裂的",
+      "label": "兇殘裂的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "暴風斬的威力：220",
+      "value": 220,
+      "condition": "暴風斬的",
+      "label": "暴風斬的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "暴風碎的威力：220",
+      "value": 220,
+      "condition": "暴風碎的",
+      "label": "暴風碎的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "裂石飛環的威力：580",
+      "value": 580,
+      "condition": "裂石飛環的",
+      "label": "裂石飛環的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "動亂的威力：420",
+      "value": 420,
+      "condition": "動亂的",
+      "label": "動亂的威力"
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "部分技能的威力提高",
+      "residue": "部分技能的威力提高",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  }
+ ]
+}

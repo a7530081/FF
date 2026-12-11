@@ -1,0 +1,3488 @@
+{
+ "schema": "class-progression/1",
+ "generatedBy": "work/lane-jobs/gen_progression.py (TC sheets read-only via tools/job_audit/local_excel.py)",
+ "levelRange": [
+  1,
+  50
+ ],
+ "class": {
+  "classJob": 29,
+  "abbreviation": "ROG",
+  "nameTC": "雙劍士",
+  "nameEN": "Rogue",
+  "role": "melee DPS",
+  "expArrayIndex": 19,
+  "creatable": false,
+  "creatableNote": "charamake-tc.json startingClasses (8 classes: GLA PGL MRD LNC ARC CNJ THM ACN); ROG is not creatable (ItemStartingWeapon 0, StartingTown 0)",
+  "starterWeapon": null
+ },
+ "jobs": [
+  {
+   "classJob": 30,
+   "abbreviation": "NIN",
+   "nameTC": "忍者",
+   "nameEN": "Ninja",
+   "role": "melee DPS",
+   "expArrayIndex": 19,
+   "jobStone": {
+    "job": "NIN",
+    "jobClassJob": 30,
+    "requiredClassLevel": 30,
+    "jobQuest": {
+     "id": 65748,
+     "name": "月與影"
+    },
+    "crystal": {
+     "item": 7886,
+     "name": "忍者之證",
+     "source": "data/jobs/job-quests.json jobQuestIndex (project data derived from TC Quest/ClassJob sheets)"
+    },
+    "switchHotbarBlock": {
+     "from": 29,
+     "to": 30
+    },
+    "switchPackets": [
+     "UpdateClassInfo(class_id=job, level, exp: level_packets.update_class_info)",
+     "PlayerStats with job ClassJob modifiers (level_packets.player_stats(class_job=job))",
+     "ActorGauge for the job (generic or measured layout)",
+     "class-job byte of the local spawn (CommonSpawn +0x77): re-spawn or ActorControl (UNMEASURED)"
+    ],
+    "packetStatus": "UNTESTED; features.md 3.1 row \"Job change by weapon swap\" (REFERENCE Kawari change_class_based_on_weapon)",
+    "grant": "rules only: a permanent job change is never granted by a run-level offer (AGENTS.md); the front only mirrors the career SelectedJobId the rules set after the job quest + crystal (data/jobs/job-promotions.json)"
+   }
+  }
+ ],
+ "sources": {
+  "Action": [
+   {
+    "file": "Action.exh",
+    "bytes": 322,
+    "sha256": "94c1bd096ec5d747e376d86a8a6c860428555a4811423e2379a0563a5855f80d"
+   },
+   {
+    "file": "Action_0_tc.exd",
+    "bytes": 4191272,
+    "sha256": "4d797f79c8011cb63fc9bb0e8cb894e5929f18096bd863a5ae3665c93df98dcf"
+   }
+  ],
+  "ClassJobCategory": [
+   {
+    "file": "ClassJobCategory.exh",
+    "bytes": 230,
+    "sha256": "385ac649c9305a03177af487571d17c6c5cf4bb50818a5c89c2a409a09d0fdf6"
+   },
+   {
+    "file": "ClassJobCategory_0_tc.exd",
+    "bytes": 25476,
+    "sha256": "998c14821ad263a0ac6d11f72fbbd10b38c80a6fde5f99d3f66edf2efe0c9c59"
+   }
+  ],
+  "Trait": [
+   {
+    "file": "Trait.exh",
+    "bytes": 82,
+    "sha256": "38d10946063cfb2146a95ec605d93bea5659735fa0cd3a06e3598ecc7443c7d7"
+   },
+   {
+    "file": "Trait_0_tc.exd",
+    "bytes": 39132,
+    "sha256": "46ca4aa687e4f61b85a965346e2292a1f1412b56948fa19bac54bee4cb830e58"
+   }
+  ],
+  "actionSchema": "tools/job_audit/schemas/Action.yml (Local 70-column TC Action omits upstream Unknown28 packed bit.)",
+  "rules": [
+   "data/jobs/rotations/<job>.json",
+   "data/jobs/curated/<job>.json",
+   "data/jobs/curated/<job>.kit.json"
+  ],
+  "items": [
+   "data/original-client/items/items.json",
+   "data/original-client/items/starter-and-progression.json"
+  ],
+  "catalogue": "data/original-client/catalogue/job-quests.json"
+ },
+ "tiers": {
+  "actions/traits": "MEASURED (local TC sheets)",
+  "hotbar order": "implementation_choice",
+  "rulesImplemented": "MEASURED: action id appears in abilities[].sourceActionIds of a data/jobs/*.json catalog (existence only, not proof the auto rotation uses it)",
+  "companionLook": "MEASURED item rows; armour u32 packing INFERRED (items.json modelNote)"
+ },
+ "actions": [
+  {
+   "actionId": 2240,
+   "name": "雙刃旋",
+   "level": 1,
+   "cast100ms": 0,
+   "recast100ms": 25,
+   "cooldownGroup": 58,
+   "classJob": 29,
+   "classJobCategory": 93,
+   "actionCategory": 3,
+   "isRoleAction": false,
+   "unlockLink": 0,
+   "primaryCostType": 0,
+   "primaryCostValue": 0,
+   "owner": "class",
+   "range": -1,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": false,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": true,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "NIN",
+    "ROG"
+   ],
+   "rulesImplemented": true,
+   "rulesAbilities": [
+    "rog.spinning_edge"
+   ]
+  },
+  {
+   "actionId": 2241,
+   "name": "殘影",
+   "level": 2,
+   "cast100ms": 0,
+   "recast100ms": 1200,
+   "cooldownGroup": 21,
+   "classJob": 29,
+   "classJobCategory": 93,
+   "actionCategory": 4,
+   "isRoleAction": false,
+   "unlockLink": 0,
+   "primaryCostType": 0,
+   "primaryCostValue": 0,
+   "owner": "class",
+   "range": 0,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": true,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": true,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "NIN",
+    "ROG"
+   ],
+   "rulesImplemented": false,
+   "rulesAbilities": []
+  },
+  {
+   "actionId": 2242,
+   "name": "絕風",
+   "level": 4,
+   "cast100ms": 0,
+   "recast100ms": 25,
+   "cooldownGroup": 58,
+   "classJob": 29,
+   "classJobCategory": 93,
+   "actionCategory": 3,
+   "isRoleAction": false,
+   "unlockLink": 0,
+   "primaryCostType": 0,
+   "primaryCostValue": 0,
+   "owner": "class",
+   "range": -1,
+   "actionCombo": 2240,
+   "maxCharges": 0,
+   "preservesCombo": false,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": true,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "NIN",
+    "ROG"
+   ],
+   "rulesImplemented": true,
+   "rulesAbilities": [
+    "rog.gust_slash"
+   ]
+  },
+  {
+   "actionId": 2245,
+   "name": "隱遁",
+   "level": 10,
+   "cast100ms": 0,
+   "recast100ms": 200,
+   "cooldownGroup": 3,
+   "classJob": 29,
+   "classJobCategory": 93,
+   "actionCategory": 4,
+   "isRoleAction": false,
+   "unlockLink": 0,
+   "primaryCostType": 0,
+   "primaryCostValue": 0,
+   "owner": "class",
+   "range": 0,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": true,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": true,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "NIN",
+    "ROG"
+   ],
+   "rulesImplemented": false,
+   "rulesAbilities": []
+  },
+  {
+   "actionId": 2246,
+   "name": "斷絕",
+   "level": 40,
+   "cast100ms": 0,
+   "recast100ms": 600,
+   "cooldownGroup": 10,
+   "classJob": 30,
+   "classJobCategory": 92,
+   "actionCategory": 4,
+   "isRoleAction": false,
+   "unlockLink": 0,
+   "primaryCostType": 0,
+   "primaryCostValue": 0,
+   "owner": "job",
+   "range": -1,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": true,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": true,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "NIN"
+   ],
+   "rulesImplemented": true,
+   "rulesAbilities": [
+    "nin.assassinate"
+   ]
+  },
+  {
+   "actionId": 2247,
+   "name": "飛刀",
+   "level": 15,
+   "cast100ms": 0,
+   "recast100ms": 25,
+   "cooldownGroup": 58,
+   "classJob": 29,
+   "classJobCategory": 93,
+   "actionCategory": 3,
+   "isRoleAction": false,
+   "unlockLink": 65680,
+   "primaryCostType": 0,
+   "primaryCostValue": 0,
+   "owner": "class",
+   "range": 20,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": true,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": true,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "NIN",
+    "ROG"
+   ],
+   "rulesImplemented": true,
+   "rulesAbilities": [
+    "rog.throwing_dagger"
+   ]
+  },
+  {
+   "actionId": 2248,
+   "name": "奪取",
+   "level": 15,
+   "cast100ms": 0,
+   "recast100ms": 1200,
+   "cooldownGroup": 22,
+   "classJob": 29,
+   "classJobCategory": 93,
+   "actionCategory": 4,
+   "isRoleAction": false,
+   "unlockLink": 65681,
+   "primaryCostType": 0,
+   "primaryCostValue": 0,
+   "owner": "class",
+   "range": -1,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": true,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": true,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "NIN",
+    "ROG"
+   ],
+   "rulesImplemented": true,
+   "rulesAbilities": [
+    "rog.mug"
+   ]
+  },
+  {
+   "actionId": 2254,
+   "name": "血雨飛花",
+   "level": 38,
+   "cast100ms": 0,
+   "recast100ms": 25,
+   "cooldownGroup": 58,
+   "classJob": 29,
+   "classJobCategory": 93,
+   "actionCategory": 3,
+   "isRoleAction": false,
+   "unlockLink": 0,
+   "primaryCostType": 0,
+   "primaryCostValue": 0,
+   "owner": "class",
+   "range": 0,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": false,
+   "castType": 2,
+   "effectRange": 5,
+   "needToFaceTarget": true,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "NIN",
+    "ROG"
+   ],
+   "rulesImplemented": true,
+   "rulesAbilities": [
+    "rog.death_blossom"
+   ]
+  },
+  {
+   "actionId": 2255,
+   "name": "旋風刃",
+   "level": 26,
+   "cast100ms": 0,
+   "recast100ms": 25,
+   "cooldownGroup": 58,
+   "classJob": 29,
+   "classJobCategory": 93,
+   "actionCategory": 3,
+   "isRoleAction": false,
+   "unlockLink": 0,
+   "primaryCostType": 0,
+   "primaryCostValue": 0,
+   "owner": "class",
+   "range": -1,
+   "actionCombo": 2242,
+   "maxCharges": 0,
+   "preservesCombo": false,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": true,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "NIN",
+    "ROG"
+   ],
+   "rulesImplemented": true,
+   "rulesAbilities": [
+    "rog.aeolian_edge"
+   ]
+  },
+  {
+   "actionId": 2258,
+   "name": "攻其不備",
+   "level": 18,
+   "cast100ms": 0,
+   "recast100ms": 600,
+   "cooldownGroup": 9,
+   "classJob": 29,
+   "classJobCategory": 93,
+   "actionCategory": 4,
+   "isRoleAction": false,
+   "unlockLink": 0,
+   "primaryCostType": 101,
+   "primaryCostValue": 586,
+   "owner": "class",
+   "range": -1,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": true,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": true,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "NIN",
+    "ROG"
+   ],
+   "rulesImplemented": false,
+   "rulesAbilities": []
+  },
+  {
+   "actionId": 2259,
+   "name": "天之印",
+   "level": 30,
+   "cast100ms": 0,
+   "recast100ms": 200,
+   "cooldownGroup": 4,
+   "classJob": 30,
+   "classJobCategory": 92,
+   "actionCategory": 4,
+   "isRoleAction": false,
+   "unlockLink": 65748,
+   "primaryCostType": 0,
+   "primaryCostValue": 0,
+   "owner": "job",
+   "range": 0,
+   "actionCombo": 0,
+   "maxCharges": 2,
+   "preservesCombo": true,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": true,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "NIN"
+   ],
+   "rulesImplemented": false,
+   "rulesAbilities": []
+  },
+  {
+   "actionId": 2260,
+   "name": "忍術",
+   "level": 30,
+   "cast100ms": 0,
+   "recast100ms": 15,
+   "cooldownGroup": 58,
+   "classJob": 30,
+   "classJobCategory": 92,
+   "actionCategory": 4,
+   "isRoleAction": false,
+   "unlockLink": 65748,
+   "primaryCostType": 10,
+   "primaryCostValue": 496,
+   "owner": "job",
+   "range": 0,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": true,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": true,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "NIN"
+   ],
+   "rulesImplemented": false,
+   "rulesAbilities": []
+  },
+  {
+   "actionId": 2261,
+   "name": "地之印",
+   "level": 35,
+   "cast100ms": 0,
+   "recast100ms": 200,
+   "cooldownGroup": 4,
+   "classJob": 30,
+   "classJobCategory": 92,
+   "actionCategory": 4,
+   "isRoleAction": false,
+   "unlockLink": 65750,
+   "primaryCostType": 0,
+   "primaryCostValue": 0,
+   "owner": "job",
+   "range": 0,
+   "actionCombo": 0,
+   "maxCharges": 2,
+   "preservesCombo": true,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": true,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "NIN"
+   ],
+   "rulesImplemented": false,
+   "rulesAbilities": []
+  },
+  {
+   "actionId": 2262,
+   "name": "縮地",
+   "level": 40,
+   "cast100ms": 0,
+   "recast100ms": 600,
+   "cooldownGroup": 16,
+   "classJob": 30,
+   "classJobCategory": 92,
+   "actionCategory": 4,
+   "isRoleAction": false,
+   "unlockLink": 65752,
+   "primaryCostType": 0,
+   "primaryCostValue": 0,
+   "owner": "job",
+   "range": 20,
+   "actionCombo": 0,
+   "maxCharges": 1,
+   "preservesCombo": true,
+   "castType": 7,
+   "effectRange": 1,
+   "needToFaceTarget": true,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "NIN"
+   ],
+   "rulesImplemented": false,
+   "rulesAbilities": []
+  },
+  {
+   "actionId": 2263,
+   "name": "人之印",
+   "level": 45,
+   "cast100ms": 0,
+   "recast100ms": 200,
+   "cooldownGroup": 4,
+   "classJob": 30,
+   "classJobCategory": 92,
+   "actionCategory": 4,
+   "isRoleAction": false,
+   "unlockLink": 65768,
+   "primaryCostType": 0,
+   "primaryCostValue": 0,
+   "owner": "job",
+   "range": 0,
+   "actionCombo": 0,
+   "maxCharges": 2,
+   "preservesCombo": true,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": true,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "NIN"
+   ],
+   "rulesImplemented": false,
+   "rulesAbilities": []
+  },
+  {
+   "actionId": 2264,
+   "name": "活殺自在",
+   "level": 50,
+   "cast100ms": 0,
+   "recast100ms": 600,
+   "cooldownGroup": 11,
+   "classJob": 30,
+   "classJobCategory": 92,
+   "actionCategory": 4,
+   "isRoleAction": false,
+   "unlockLink": 65770,
+   "primaryCostType": 0,
+   "primaryCostValue": 0,
+   "owner": "job",
+   "range": 0,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": true,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": true,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "NIN"
+   ],
+   "rulesImplemented": false,
+   "rulesAbilities": []
+  },
+  {
+   "actionId": 7541,
+   "name": "內丹",
+   "level": 8,
+   "cast100ms": 0,
+   "recast100ms": 1200,
+   "cooldownGroup": 50,
+   "classJob": -1,
+   "classJobCategory": 118,
+   "actionCategory": 4,
+   "isRoleAction": true,
+   "unlockLink": 0,
+   "primaryCostType": 0,
+   "primaryCostValue": 0,
+   "owner": "role",
+   "range": 0,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": true,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": true,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "ARC",
+    "BRD",
+    "DNC",
+    "DRG",
+    "LNC",
+    "MCH",
+    "MNK",
+    "NIN",
+    "PGL",
+    "ROG",
+    "RPR",
+    "SAM",
+    "VPR"
+   ],
+   "rulesImplemented": true,
+   "rulesAbilities": [
+    "ranged.second_wind",
+    "melee.second_wind"
+   ]
+  },
+  {
+   "actionId": 7542,
+   "name": "浴血",
+   "level": 12,
+   "cast100ms": 0,
+   "recast100ms": 900,
+   "cooldownGroup": 47,
+   "classJob": -1,
+   "classJobCategory": 114,
+   "actionCategory": 4,
+   "isRoleAction": true,
+   "unlockLink": 0,
+   "primaryCostType": 0,
+   "primaryCostValue": 0,
+   "owner": "role",
+   "range": 0,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": true,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": true,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "DRG",
+    "LNC",
+    "MNK",
+    "NIN",
+    "PGL",
+    "ROG",
+    "RPR",
+    "SAM",
+    "VPR"
+   ],
+   "rulesImplemented": false,
+   "rulesAbilities": []
+  },
+  {
+   "actionId": 7546,
+   "name": "真北",
+   "level": 50,
+   "cast100ms": 0,
+   "recast100ms": 450,
+   "cooldownGroup": 46,
+   "classJob": -1,
+   "classJobCategory": 114,
+   "actionCategory": 4,
+   "isRoleAction": true,
+   "unlockLink": 0,
+   "primaryCostType": 0,
+   "primaryCostValue": 0,
+   "owner": "role",
+   "range": 0,
+   "actionCombo": 0,
+   "maxCharges": 2,
+   "preservesCombo": true,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": true,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "DRG",
+    "LNC",
+    "MNK",
+    "NIN",
+    "PGL",
+    "ROG",
+    "RPR",
+    "SAM",
+    "VPR"
+   ],
+   "rulesImplemented": false,
+   "rulesAbilities": []
+  },
+  {
+   "actionId": 7548,
+   "name": "親疏自行",
+   "level": 32,
+   "cast100ms": 0,
+   "recast100ms": 1200,
+   "cooldownGroup": 49,
+   "classJob": -1,
+   "classJobCategory": 161,
+   "actionCategory": 4,
+   "isRoleAction": true,
+   "unlockLink": 0,
+   "primaryCostType": 0,
+   "primaryCostValue": 0,
+   "owner": "role",
+   "range": 0,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": true,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": true,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "ARC",
+    "BRD",
+    "DNC",
+    "DRG",
+    "DRK",
+    "GLA",
+    "GNB",
+    "LNC",
+    "MCH",
+    "MNK",
+    "MRD",
+    "NIN",
+    "PGL",
+    "PLD",
+    "ROG",
+    "RPR",
+    "SAM",
+    "VPR",
+    "WAR"
+   ],
+   "rulesImplemented": true,
+   "rulesAbilities": [
+    "ranged.arms_length",
+    "gla.arms_length",
+    "tank.arms_length"
+   ]
+  },
+  {
+   "actionId": 7549,
+   "name": "牽制",
+   "level": 22,
+   "cast100ms": 0,
+   "recast100ms": 900,
+   "cooldownGroup": 48,
+   "classJob": -1,
+   "classJobCategory": 114,
+   "actionCategory": 4,
+   "isRoleAction": true,
+   "unlockLink": 0,
+   "primaryCostType": 0,
+   "primaryCostValue": 0,
+   "owner": "role",
+   "range": 10,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": true,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": true,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "DRG",
+    "LNC",
+    "MNK",
+    "NIN",
+    "PGL",
+    "ROG",
+    "RPR",
+    "SAM",
+    "VPR"
+   ],
+   "rulesImplemented": false,
+   "rulesAbilities": []
+  },
+  {
+   "actionId": 7863,
+   "name": "掃腿",
+   "level": 10,
+   "cast100ms": 0,
+   "recast100ms": 400,
+   "cooldownGroup": 44,
+   "classJob": -1,
+   "classJobCategory": 114,
+   "actionCategory": 4,
+   "isRoleAction": true,
+   "unlockLink": 0,
+   "primaryCostType": 0,
+   "primaryCostValue": 0,
+   "owner": "role",
+   "range": -1,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": true,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": true,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "DRG",
+    "LNC",
+    "MNK",
+    "NIN",
+    "PGL",
+    "ROG",
+    "RPR",
+    "SAM",
+    "VPR"
+   ],
+   "rulesImplemented": true,
+   "rulesAbilities": [
+    "melee.leg_sweep"
+   ]
+  }
+ ],
+ "traits": [
+  {
+   "traitId": 90,
+   "name": "下落受傷減輕",
+   "level": 14,
+   "classJob": 29,
+   "owner": "class",
+   "classJobCategory": 93,
+   "quest": 0,
+   "value": 10
+  },
+  {
+   "traitId": 93,
+   "name": "移動速度提高",
+   "level": 20,
+   "classJob": 29,
+   "owner": "class",
+   "classJobCategory": 93,
+   "quest": 0,
+   "value": 10
+  },
+  {
+   "traitId": 584,
+   "name": "攻擊速度提高",
+   "level": 45,
+   "classJob": 30,
+   "owner": "job",
+   "classJobCategory": 92,
+   "quest": 0,
+   "value": 0
+  }
+ ],
+ "byLevel": {
+  "1": [
+   2240
+  ],
+  "2": [
+   2241
+  ],
+  "4": [
+   2242
+  ],
+  "8": [
+   7541
+  ],
+  "10": [
+   2245,
+   7863
+  ],
+  "12": [
+   7542
+  ],
+  "15": [
+   2247,
+   2248
+  ],
+  "18": [
+   2258
+  ],
+  "22": [
+   7549
+  ],
+  "26": [
+   2255
+  ],
+  "30": [
+   2259,
+   2260
+  ],
+  "32": [
+   7548
+  ],
+  "35": [
+   2261
+  ],
+  "38": [
+   2254
+  ],
+  "40": [
+   2246,
+   2262
+  ],
+  "45": [
+   2263
+  ],
+  "50": [
+   2264,
+   7546
+  ]
+ },
+ "rules": {
+  "models": {
+   "ROG": {
+    "kit": "data/jobs/curated/rog.kit.json",
+    "model": "outline-v1",
+    "resources": []
+   },
+   "NIN": {
+    "kit": "data/jobs/curated/nin.kit.json",
+    "model": "outline-v1",
+    "resources": []
+   }
+  }
+ },
+ "hotbar": {
+  "ROG": {
+   "label": "ROG",
+   "hotbarDatBlock": 29,
+   "slotType": 1,
+   "slotTypeNote": "HOTBAR.DAT record byte 7 = 1 observed for Action slots (two files); see HOTBAR_DAT.md section",
+   "priorityBasis": "implementation_choice: data/jobs/rotations/<job>.json order, then sheet level",
+   "bars": [
+    [
+     2240,
+     2241,
+     2242,
+     2245,
+     7541,
+     7542,
+     7863,
+     2248,
+     2247,
+     2258,
+     7549,
+     2255
+    ],
+    [
+     7548,
+     2254,
+     7546
+    ]
+   ],
+   "overflow": [],
+   "slots": [
+    {
+     "bar": 0,
+     "slot": 0,
+     "actionId": 2240,
+     "name": "雙刃旋",
+     "level": 1,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 0,
+     "slot": 1,
+     "actionId": 2241,
+     "name": "殘影",
+     "level": 2,
+     "rulesImplemented": false
+    },
+    {
+     "bar": 0,
+     "slot": 2,
+     "actionId": 2242,
+     "name": "絕風",
+     "level": 4,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 0,
+     "slot": 3,
+     "actionId": 2245,
+     "name": "隱遁",
+     "level": 10,
+     "rulesImplemented": false
+    },
+    {
+     "bar": 0,
+     "slot": 4,
+     "actionId": 7541,
+     "name": "內丹",
+     "level": 8,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 0,
+     "slot": 5,
+     "actionId": 7542,
+     "name": "浴血",
+     "level": 12,
+     "rulesImplemented": false
+    },
+    {
+     "bar": 0,
+     "slot": 6,
+     "actionId": 7863,
+     "name": "掃腿",
+     "level": 10,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 0,
+     "slot": 7,
+     "actionId": 2248,
+     "name": "奪取",
+     "level": 15,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 0,
+     "slot": 8,
+     "actionId": 2247,
+     "name": "飛刀",
+     "level": 15,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 0,
+     "slot": 9,
+     "actionId": 2258,
+     "name": "攻其不備",
+     "level": 18,
+     "rulesImplemented": false
+    },
+    {
+     "bar": 0,
+     "slot": 10,
+     "actionId": 7549,
+     "name": "牽制",
+     "level": 22,
+     "rulesImplemented": false
+    },
+    {
+     "bar": 0,
+     "slot": 11,
+     "actionId": 2255,
+     "name": "旋風刃",
+     "level": 26,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 1,
+     "slot": 0,
+     "actionId": 7548,
+     "name": "親疏自行",
+     "level": 32,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 1,
+     "slot": 1,
+     "actionId": 2254,
+     "name": "血雨飛花",
+     "level": 38,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 1,
+     "slot": 2,
+     "actionId": 7546,
+     "name": "真北",
+     "level": 50,
+     "rulesImplemented": false
+    }
+   ]
+  },
+  "NIN": {
+   "label": "NIN",
+   "hotbarDatBlock": 30,
+   "slotType": 1,
+   "slotTypeNote": "HOTBAR.DAT record byte 7 = 1 observed for Action slots (two files); see HOTBAR_DAT.md section",
+   "priorityBasis": "implementation_choice: data/jobs/rotations/<job>.json order, then sheet level",
+   "bars": [
+    [
+     2255,
+     2242,
+     2240,
+     2259,
+     2260,
+     2248,
+     2258,
+     2245,
+     2247,
+     7541,
+     2241,
+     7549
+    ],
+    [
+     7548,
+     7542,
+     7863,
+     2261,
+     2254,
+     2246,
+     2262,
+     2263,
+     2264,
+     7546
+    ]
+   ],
+   "overflow": [],
+   "slots": [
+    {
+     "bar": 0,
+     "slot": 0,
+     "actionId": 2255,
+     "name": "旋風刃",
+     "level": 26,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 0,
+     "slot": 1,
+     "actionId": 2242,
+     "name": "絕風",
+     "level": 4,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 0,
+     "slot": 2,
+     "actionId": 2240,
+     "name": "雙刃旋",
+     "level": 1,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 0,
+     "slot": 3,
+     "actionId": 2259,
+     "name": "天之印",
+     "level": 30,
+     "rulesImplemented": false
+    },
+    {
+     "bar": 0,
+     "slot": 4,
+     "actionId": 2260,
+     "name": "忍術",
+     "level": 30,
+     "rulesImplemented": false
+    },
+    {
+     "bar": 0,
+     "slot": 5,
+     "actionId": 2248,
+     "name": "奪取",
+     "level": 15,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 0,
+     "slot": 6,
+     "actionId": 2258,
+     "name": "攻其不備",
+     "level": 18,
+     "rulesImplemented": false
+    },
+    {
+     "bar": 0,
+     "slot": 7,
+     "actionId": 2245,
+     "name": "隱遁",
+     "level": 10,
+     "rulesImplemented": false
+    },
+    {
+     "bar": 0,
+     "slot": 8,
+     "actionId": 2247,
+     "name": "飛刀",
+     "level": 15,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 0,
+     "slot": 9,
+     "actionId": 7541,
+     "name": "內丹",
+     "level": 8,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 0,
+     "slot": 10,
+     "actionId": 2241,
+     "name": "殘影",
+     "level": 2,
+     "rulesImplemented": false
+    },
+    {
+     "bar": 0,
+     "slot": 11,
+     "actionId": 7549,
+     "name": "牽制",
+     "level": 22,
+     "rulesImplemented": false
+    },
+    {
+     "bar": 1,
+     "slot": 0,
+     "actionId": 7548,
+     "name": "親疏自行",
+     "level": 32,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 1,
+     "slot": 1,
+     "actionId": 7542,
+     "name": "浴血",
+     "level": 12,
+     "rulesImplemented": false
+    },
+    {
+     "bar": 1,
+     "slot": 2,
+     "actionId": 7863,
+     "name": "掃腿",
+     "level": 10,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 1,
+     "slot": 3,
+     "actionId": 2261,
+     "name": "地之印",
+     "level": 35,
+     "rulesImplemented": false
+    },
+    {
+     "bar": 1,
+     "slot": 4,
+     "actionId": 2254,
+     "name": "血雨飛花",
+     "level": 38,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 1,
+     "slot": 5,
+     "actionId": 2246,
+     "name": "斷絕",
+     "level": 40,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 1,
+     "slot": 6,
+     "actionId": 2262,
+     "name": "縮地",
+     "level": 40,
+     "rulesImplemented": false
+    },
+    {
+     "bar": 1,
+     "slot": 7,
+     "actionId": 2263,
+     "name": "人之印",
+     "level": 45,
+     "rulesImplemented": false
+    },
+    {
+     "bar": 1,
+     "slot": 8,
+     "actionId": 2264,
+     "name": "活殺自在",
+     "level": 50,
+     "rulesImplemented": false
+    },
+    {
+     "bar": 1,
+     "slot": 9,
+     "actionId": 7546,
+     "name": "真北",
+     "level": 50,
+     "rulesImplemented": false
+    }
+   ]
+  }
+ },
+ "gauge": {
+  "ROG": {
+   "status": "unknown",
+   "note": "UNKNOWN layout: only the THM/BLM gauge is MEASURED in the repo (gauge_packets.py). Layout must be read from the exe copy like the BLM one: switch at 0x8b4ff0 (ClassJob-1) -> gauge vtable -> vf[1] copy routine; payload offset = gauge field offset - 6. Until then send a generic zero-data ActorGauge (gauge_packets.actor_gauge(class_job)) or none; the rules keep the resource and the client HUD stays empty.",
+   "rulesResources": [],
+   "rulesResourcesNote": "kit \"resources\"; empty list = the rules track no job resource for this job yet"
+  },
+  "NIN": {
+   "status": "unknown",
+   "note": "UNKNOWN layout: only the THM/BLM gauge is MEASURED in the repo (gauge_packets.py). Layout must be read from the exe copy like the BLM one: switch at 0x8b4ff0 (ClassJob-1) -> gauge vtable -> vf[1] copy routine; payload offset = gauge field offset - 6. Until then send a generic zero-data ActorGauge (gauge_packets.actor_gauge(class_job)) or none; the rules keep the resource and the client HUD stays empty.",
+   "rulesResources": [],
+   "rulesResourcesNote": "kit \"resources\"; empty list = the rules track no job resource for this job yet"
+  }
+ },
+ "clientGates": {
+  "questGated": [
+   {
+    "actionId": 2247,
+    "name": "飛刀",
+    "level": 15,
+    "unlockLink": 65680
+   },
+   {
+    "actionId": 2248,
+    "name": "奪取",
+    "level": 15,
+    "unlockLink": 65681
+   },
+   {
+    "actionId": 2259,
+    "name": "天之印",
+    "level": 30,
+    "unlockLink": 65748
+   },
+   {
+    "actionId": 2260,
+    "name": "忍術",
+    "level": 30,
+    "unlockLink": 65748
+   },
+   {
+    "actionId": 2261,
+    "name": "地之印",
+    "level": 35,
+    "unlockLink": 65750
+   },
+   {
+    "actionId": 2262,
+    "name": "縮地",
+    "level": 40,
+    "unlockLink": 65752
+   },
+   {
+    "actionId": 2263,
+    "name": "人之印",
+    "level": 45,
+    "unlockLink": 65768
+   },
+   {
+    "actionId": 2264,
+    "name": "活殺自在",
+    "level": 50,
+    "unlockLink": 65770
+   }
+  ],
+  "questGatedNote": "client refuses these until the quest-completed flag is set client-side (gate 0x8aac70, level_packets header); the packet that sets it is UNKNOWN (play.md E5 gap 8: Scathe/Manaward)",
+  "nonMpCost": [
+   {
+    "actionId": 2258,
+    "name": "攻其不備",
+    "level": 18,
+    "costType": 101,
+    "costValue": 586
+   },
+   {
+    "actionId": 2260,
+    "name": "忍術",
+    "level": 30,
+    "costType": 10,
+    "costValue": 496
+   }
+  ],
+  "nonMpCostNote": "PrimaryCostType 3 = MP, 0 = none; other types need the client to see a status/resource (THM Thunder: type 10 = status 3870, bridge_front.REQUIRED_STATUS); mapping per type is MEASURED only for 10",
+  "combo": [
+   {
+    "actionId": 2242,
+    "name": "絕風",
+    "comboAfter": 2240
+   },
+   {
+    "actionId": 2255,
+    "name": "旋風刃",
+    "comboAfter": 2242
+   }
+  ],
+  "weaponRangeActions": [
+   2240,
+   2242,
+   2246,
+   2248,
+   2255,
+   2258,
+   7863
+  ],
+  "weaponRangeNote": "Action.Range -1 = the weapon's range: melee for GLA PGL MRD LNC ROG, ranged for ARC (the rules set rangeMeters per ability; fast_blade 3). Melee needs a stand-off near the target, see PATCH.md",
+  "instantWeaponskills": [
+   2240,
+   2242,
+   2247,
+   2254,
+   2255
+  ],
+  "castTimeSpells": []
+ },
+ "companionLook": {
+  "ROG": {
+   "1": {
+    "equipAs": "ROG",
+    "main": 30066935561,
+    "off": 30066935561,
+    "gear": {
+     "Head": 70558,
+     "Body": 65582,
+     "Hands": 65743,
+     "Legs": 71577,
+     "Feet": 71577,
+     "Ears": 131073,
+     "Neck": 131073,
+     "Wrists": 131073,
+     "RightRing": 131073,
+     "LeftRing": 65633
+    },
+    "items": {
+     "MainHand": {
+      "item": 7952,
+      "name": "風化小刀",
+      "ilvl": 1,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "Head": {
+      "item": 14837,
+      "name": "遠征護耳帽",
+      "ilvl": 1,
+      "lvEquip": 1,
+      "sources": [
+       "dungeon:Lv1"
+      ]
+     },
+     "Body": {
+      "item": 2994,
+      "name": "陸行鳥套裝",
+      "ilvl": 1,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Hands": {
+      "item": 8568,
+      "name": "長風護手",
+      "ilvl": 6,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Legs": {
+      "item": 17493,
+      "name": "血盟冒險者下身",
+      "ilvl": 1,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Feet": {
+      "item": 17494,
+      "name": "血盟冒險者矮靴",
+      "ilvl": 1,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Ears": {
+      "item": 15131,
+      "name": "新秀耳環",
+      "ilvl": 5,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Neck": {
+      "item": 15130,
+      "name": "新秀項環",
+      "ilvl": 5,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Wrists": {
+      "item": 15132,
+      "name": "新秀手鏈",
+      "ilvl": 5,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "RingRight": {
+      "item": 15133,
+      "name": "新秀指環",
+      "ilvl": 5,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "RingLeft": {
+      "item": 22356,
+      "name": "恆鋒戒指",
+      "ilvl": 1,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     }
+    },
+    "rule": "E24 companion look = recommended set IC-GEAR-2 (starter-and-progression.json)"
+   },
+   "5": {
+    "equipAs": "ROG",
+    "main": 4297131785,
+    "off": 4297131835,
+    "gear": {
+     "Head": 65558,
+     "Body": 4456457,
+     "Hands": 65546,
+     "Legs": 65546,
+     "Feet": 65546,
+     "Ears": 131073,
+     "Neck": 131073,
+     "Wrists": 131073,
+     "RightRing": 131073,
+     "LeftRing": 65633
+    },
+    "items": {
+     "MainHand": {
+      "item": 9184,
+      "name": "青銅小刀",
+      "ilvl": 5,
+      "lvEquip": 5,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "Head": {
+      "item": 2653,
+      "name": "鞣革眼罩",
+      "ilvl": 5,
+      "lvEquip": 5,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "Body": {
+      "item": 3003,
+      "name": "訂製束腰衣",
+      "ilvl": 6,
+      "lvEquip": 5,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "Hands": {
+      "item": 3530,
+      "name": "鞣革半指護手",
+      "ilvl": 5,
+      "lvEquip": 5,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "Legs": {
+      "item": 3311,
+      "name": "草布垮褲",
+      "ilvl": 5,
+      "lvEquip": 5,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Feet": {
+      "item": 3762,
+      "name": "鞣革尖頭靴",
+      "ilvl": 5,
+      "lvEquip": 5,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Ears": {
+      "item": 15131,
+      "name": "新秀耳環",
+      "ilvl": 5,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Neck": {
+      "item": 15130,
+      "name": "新秀項環",
+      "ilvl": 5,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Wrists": {
+      "item": 15132,
+      "name": "新秀手鏈",
+      "ilvl": 5,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "RingRight": {
+      "item": 15133,
+      "name": "新秀指環",
+      "ilvl": 5,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "RingLeft": {
+      "item": 22356,
+      "name": "恆鋒戒指",
+      "ilvl": 1,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     }
+    },
+    "rule": "E24 companion look = recommended set IC-GEAR-2 (starter-and-progression.json)"
+   },
+   "10": {
+    "equipAs": "ROG",
+    "main": 12887000841,
+    "off": 12887000891,
+    "gear": {
+     "Head": 65550,
+     "Body": 65550,
+     "Hands": 65549,
+     "Legs": 65539,
+     "Feet": 65557,
+     "Ears": 131073,
+     "Neck": 131073,
+     "Wrists": 655364,
+     "RightRing": 131073,
+     "LeftRing": 131073
+    },
+    "items": {
+     "MainHand": {
+      "item": 8660,
+      "name": "青銅短刀",
+      "ilvl": 10,
+      "lvEquip": 10,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "Head": {
+      "item": 2662,
+      "name": "青銅角盔",
+      "ilvl": 10,
+      "lvEquip": 10,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "Body": {
+      "item": 3016,
+      "name": "鞣革皮甲",
+      "ilvl": 10,
+      "lvEquip": 10,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "Hands": {
+      "item": 3534,
+      "name": "鞣革連指手套",
+      "ilvl": 8,
+      "lvEquip": 8,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Legs": {
+      "item": 3318,
+      "name": "草布軟甲褲",
+      "ilvl": 10,
+      "lvEquip": 10,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "Feet": {
+      "item": 3770,
+      "name": "鞣革長筒靴",
+      "ilvl": 10,
+      "lvEquip": 10,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "Ears": {
+      "item": 15131,
+      "name": "新秀耳環",
+      "ilvl": 5,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Neck": {
+      "item": 4305,
+      "name": "紅銅衝鋒項環",
+      "ilvl": 8,
+      "lvEquip": 8,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "Wrists": {
+      "item": 4092,
+      "name": "鞣革手環",
+      "ilvl": 8,
+      "lvEquip": 8,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "RingRight": {
+      "item": 4422,
+      "name": "紅銅戒指",
+      "ilvl": 9,
+      "lvEquip": 9,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "RingLeft": {
+      "item": 15133,
+      "name": "新秀指環",
+      "ilvl": 5,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     }
+    },
+    "rule": "E24 companion look = recommended set IC-GEAR-2 (starter-and-progression.json)"
+   },
+   "15": {
+    "equipAs": "ROG",
+    "main": 21477066505,
+    "off": 21477066555,
+    "gear": {
+     "Head": 3276823,
+     "Body": 524302,
+     "Hands": 65655,
+     "Legs": 65655,
+     "Feet": 9830409,
+     "Ears": 131073,
+     "Neck": 131073,
+     "Wrists": 655364,
+     "RightRing": 131073,
+     "LeftRing": 131073
+    },
+    "items": {
+     "MainHand": {
+      "item": 31425,
+      "name": "掠奪匕首",
+      "ilvl": 17,
+      "lvEquip": 15,
+      "sources": [
+       "dungeon:Lv15"
+      ]
+     },
+     "Head": {
+      "item": 2682,
+      "name": "海盜頭巾",
+      "ilvl": 17,
+      "lvEquip": 15,
+      "sources": [
+       "dungeon:Lv15"
+      ]
+     },
+     "Body": {
+      "item": 3030,
+      "name": "掠奪皮甲",
+      "ilvl": 17,
+      "lvEquip": 15,
+      "sources": [
+       "dungeon:Lv15"
+      ]
+     },
+     "Hands": {
+      "item": 3554,
+      "name": "強打手套",
+      "ilvl": 17,
+      "lvEquip": 15,
+      "sources": [
+       "dungeon:Lv15"
+      ]
+     },
+     "Legs": {
+      "item": 3329,
+      "name": "強打短裙",
+      "ilvl": 17,
+      "lvEquip": 15,
+      "sources": [
+       "dungeon:Lv15"
+      ]
+     },
+     "Feet": {
+      "item": 3783,
+      "name": "掠奪狩獵靴",
+      "ilvl": 17,
+      "lvEquip": 15,
+      "sources": [
+       "dungeon:Lv15"
+      ]
+     },
+     "Ears": {
+      "item": 4206,
+      "name": "掠奪耳夾",
+      "ilvl": 17,
+      "lvEquip": 15,
+      "sources": [
+       "dungeon:Lv15"
+      ]
+     },
+     "Neck": {
+      "item": 4310,
+      "name": "乙太黃銅衝鋒項環",
+      "ilvl": 16,
+      "lvEquip": 15,
+      "sources": [
+       "dungeon:Lv15"
+      ]
+     },
+     "Wrists": {
+      "item": 4092,
+      "name": "鞣革手環",
+      "ilvl": 8,
+      "lvEquip": 8,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "RingRight": {
+      "item": 4422,
+      "name": "紅銅戒指",
+      "ilvl": 9,
+      "lvEquip": 9,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "RingLeft": {
+      "item": 15133,
+      "name": "新秀指環",
+      "ilvl": 5,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     }
+    },
+    "rule": "E24 companion look = recommended set IC-GEAR-2 (starter-and-progression.json)"
+   },
+   "20": {
+    "equipAs": "ROG",
+    "main": 8592230153,
+    "off": 8592230203,
+    "gear": {
+     "Head": 1835030,
+     "Body": 2293768,
+     "Hands": 7143433,
+     "Legs": 4128776,
+     "Feet": 6553608,
+     "Ears": 131073,
+     "Neck": 131073,
+     "Wrists": 196612,
+     "RightRing": 131073,
+     "LeftRing": 131073
+    },
+    "items": {
+     "MainHand": {
+      "item": 9189,
+      "name": "教練刺刀",
+      "ilvl": 22,
+      "lvEquip": 20,
+      "sources": [
+       "dungeon:Lv20"
+      ]
+     },
+     "Head": {
+      "item": 2718,
+      "name": "夸爾眼罩",
+      "ilvl": 22,
+      "lvEquip": 20,
+      "sources": [
+       "dungeon:Lv20"
+      ]
+     },
+     "Body": {
+      "item": 3055,
+      "name": "教練格鬥服",
+      "ilvl": 22,
+      "lvEquip": 20,
+      "sources": [
+       "dungeon:Lv20"
+      ]
+     },
+     "Hands": {
+      "item": 31434,
+      "name": "教練弓術手套",
+      "ilvl": 22,
+      "lvEquip": 20,
+      "sources": [
+       "dungeon:Lv20"
+      ]
+     },
+     "Legs": {
+      "item": 31435,
+      "name": "教練三角褲",
+      "ilvl": 22,
+      "lvEquip": 20,
+      "sources": [
+       "dungeon:Lv20"
+      ]
+     },
+     "Feet": {
+      "item": 31436,
+      "name": "教練戰靴",
+      "ilvl": 22,
+      "lvEquip": 20,
+      "sources": [
+       "dungeon:Lv20"
+      ]
+     },
+     "Ears": {
+      "item": 4210,
+      "name": "乙太黃銅耳夾",
+      "ilvl": 20,
+      "lvEquip": 20,
+      "sources": [
+       "dungeon:Lv20"
+      ]
+     },
+     "Neck": {
+      "item": 4310,
+      "name": "乙太黃銅衝鋒項環",
+      "ilvl": 16,
+      "lvEquip": 15,
+      "sources": [
+       "dungeon:Lv15"
+      ]
+     },
+     "Wrists": {
+      "item": 4102,
+      "name": "拂曉手環",
+      "ilvl": 18,
+      "lvEquip": 18,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "RingRight": {
+      "item": 4430,
+      "name": "黃銅戒指",
+      "ilvl": 18,
+      "lvEquip": 18,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "RingLeft": {
+      "item": 4422,
+      "name": "紅銅戒指",
+      "ilvl": 9,
+      "lvEquip": 9,
+      "sources": [
+       "gil-shop"
+      ]
+     }
+    },
+    "rule": "E24 companion look = recommended set IC-GEAR-2 (starter-and-progression.json)"
+   },
+   "25": {
+    "equipAs": "ROG",
+    "main": 12887197449,
+    "off": 12887197499,
+    "gear": {
+     "Head": 11272203,
+     "Body": 917517,
+     "Hands": 7798794,
+     "Legs": 10223629,
+     "Feet": 5767181,
+     "Ears": 131073,
+     "Neck": 131073,
+     "Wrists": 196612,
+     "RightRing": 131073,
+     "LeftRing": 131073
+    },
+    "items": {
+     "MainHand": {
+      "item": 9195,
+      "name": "蠍尾針",
+      "ilvl": 26,
+      "lvEquip": 24,
+      "sources": [
+       "dungeon:Lv24"
+      ]
+     },
+     "Head": {
+      "item": 2747,
+      "name": "夜鷹面罩",
+      "ilvl": 26,
+      "lvEquip": 24,
+      "sources": [
+       "dungeon:Lv24"
+      ]
+     },
+     "Body": {
+      "item": 3094,
+      "name": "劫道棉甲",
+      "ilvl": 26,
+      "lvEquip": 24,
+      "sources": [
+       "dungeon:Lv24"
+      ]
+     },
+     "Hands": {
+      "item": 3584,
+      "name": "劫道護手",
+      "ilvl": 26,
+      "lvEquip": 24,
+      "sources": [
+       "dungeon:Lv24"
+      ]
+     },
+     "Legs": {
+      "item": 31445,
+      "name": "劫道馬褲",
+      "ilvl": 26,
+      "lvEquip": 24,
+      "sources": [
+       "dungeon:Lv24"
+      ]
+     },
+     "Feet": {
+      "item": 31446,
+      "name": "劫道護腿",
+      "ilvl": 26,
+      "lvEquip": 24,
+      "sources": [
+       "dungeon:Lv24"
+      ]
+     },
+     "Ears": {
+      "item": 4210,
+      "name": "乙太黃銅耳夾",
+      "ilvl": 20,
+      "lvEquip": 20,
+      "sources": [
+       "dungeon:Lv20"
+      ]
+     },
+     "Neck": {
+      "item": 4310,
+      "name": "乙太黃銅衝鋒項環",
+      "ilvl": 16,
+      "lvEquip": 15,
+      "sources": [
+       "dungeon:Lv15"
+      ]
+     },
+     "Wrists": {
+      "item": 4102,
+      "name": "拂曉手環",
+      "ilvl": 18,
+      "lvEquip": 18,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "RingRight": {
+      "item": 4430,
+      "name": "黃銅戒指",
+      "ilvl": 18,
+      "lvEquip": 18,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "RingLeft": {
+      "item": 4422,
+      "name": "紅銅戒指",
+      "ilvl": 9,
+      "lvEquip": 9,
+      "sources": [
+       "gil-shop"
+      ]
+     }
+    },
+    "rule": "E24 companion look = recommended set IC-GEAR-2 (starter-and-progression.json)"
+   }
+  },
+  "NIN": {
+   "1": {
+    "equipAs": "ROG",
+    "main": 30066935561,
+    "off": 30066935561,
+    "gear": {
+     "Head": 70558,
+     "Body": 65582,
+     "Hands": 65743,
+     "Legs": 71577,
+     "Feet": 71577,
+     "Ears": 131073,
+     "Neck": 131073,
+     "Wrists": 131073,
+     "RightRing": 131073,
+     "LeftRing": 65633
+    },
+    "items": {
+     "MainHand": {
+      "item": 7952,
+      "name": "風化小刀",
+      "ilvl": 1,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "Head": {
+      "item": 14837,
+      "name": "遠征護耳帽",
+      "ilvl": 1,
+      "lvEquip": 1,
+      "sources": [
+       "dungeon:Lv1"
+      ]
+     },
+     "Body": {
+      "item": 2994,
+      "name": "陸行鳥套裝",
+      "ilvl": 1,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Hands": {
+      "item": 8568,
+      "name": "長風護手",
+      "ilvl": 6,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Legs": {
+      "item": 17493,
+      "name": "血盟冒險者下身",
+      "ilvl": 1,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Feet": {
+      "item": 17494,
+      "name": "血盟冒險者矮靴",
+      "ilvl": 1,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Ears": {
+      "item": 15131,
+      "name": "新秀耳環",
+      "ilvl": 5,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Neck": {
+      "item": 15130,
+      "name": "新秀項環",
+      "ilvl": 5,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Wrists": {
+      "item": 15132,
+      "name": "新秀手鏈",
+      "ilvl": 5,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "RingRight": {
+      "item": 15133,
+      "name": "新秀指環",
+      "ilvl": 5,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "RingLeft": {
+      "item": 22356,
+      "name": "恆鋒戒指",
+      "ilvl": 1,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     }
+    },
+    "rule": "E24 companion look = recommended set IC-GEAR-2 (starter-and-progression.json)"
+   },
+   "5": {
+    "equipAs": "ROG",
+    "main": 4297131785,
+    "off": 4297131835,
+    "gear": {
+     "Head": 65558,
+     "Body": 4456457,
+     "Hands": 65546,
+     "Legs": 65546,
+     "Feet": 65546,
+     "Ears": 131073,
+     "Neck": 131073,
+     "Wrists": 131073,
+     "RightRing": 131073,
+     "LeftRing": 65633
+    },
+    "items": {
+     "MainHand": {
+      "item": 9184,
+      "name": "青銅小刀",
+      "ilvl": 5,
+      "lvEquip": 5,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "Head": {
+      "item": 2653,
+      "name": "鞣革眼罩",
+      "ilvl": 5,
+      "lvEquip": 5,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "Body": {
+      "item": 3003,
+      "name": "訂製束腰衣",
+      "ilvl": 6,
+      "lvEquip": 5,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "Hands": {
+      "item": 3530,
+      "name": "鞣革半指護手",
+      "ilvl": 5,
+      "lvEquip": 5,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "Legs": {
+      "item": 3311,
+      "name": "草布垮褲",
+      "ilvl": 5,
+      "lvEquip": 5,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Feet": {
+      "item": 3762,
+      "name": "鞣革尖頭靴",
+      "ilvl": 5,
+      "lvEquip": 5,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Ears": {
+      "item": 15131,
+      "name": "新秀耳環",
+      "ilvl": 5,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Neck": {
+      "item": 15130,
+      "name": "新秀項環",
+      "ilvl": 5,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Wrists": {
+      "item": 15132,
+      "name": "新秀手鏈",
+      "ilvl": 5,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "RingRight": {
+      "item": 15133,
+      "name": "新秀指環",
+      "ilvl": 5,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "RingLeft": {
+      "item": 22356,
+      "name": "恆鋒戒指",
+      "ilvl": 1,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     }
+    },
+    "rule": "E24 companion look = recommended set IC-GEAR-2 (starter-and-progression.json)"
+   },
+   "10": {
+    "equipAs": "ROG",
+    "main": 12887000841,
+    "off": 12887000891,
+    "gear": {
+     "Head": 65550,
+     "Body": 65550,
+     "Hands": 65549,
+     "Legs": 65539,
+     "Feet": 65557,
+     "Ears": 131073,
+     "Neck": 131073,
+     "Wrists": 655364,
+     "RightRing": 131073,
+     "LeftRing": 131073
+    },
+    "items": {
+     "MainHand": {
+      "item": 8660,
+      "name": "青銅短刀",
+      "ilvl": 10,
+      "lvEquip": 10,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "Head": {
+      "item": 2662,
+      "name": "青銅角盔",
+      "ilvl": 10,
+      "lvEquip": 10,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "Body": {
+      "item": 3016,
+      "name": "鞣革皮甲",
+      "ilvl": 10,
+      "lvEquip": 10,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "Hands": {
+      "item": 3534,
+      "name": "鞣革連指手套",
+      "ilvl": 8,
+      "lvEquip": 8,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Legs": {
+      "item": 3318,
+      "name": "草布軟甲褲",
+      "ilvl": 10,
+      "lvEquip": 10,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "Feet": {
+      "item": 3770,
+      "name": "鞣革長筒靴",
+      "ilvl": 10,
+      "lvEquip": 10,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "Ears": {
+      "item": 15131,
+      "name": "新秀耳環",
+      "ilvl": 5,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Neck": {
+      "item": 4305,
+      "name": "紅銅衝鋒項環",
+      "ilvl": 8,
+      "lvEquip": 8,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "Wrists": {
+      "item": 4092,
+      "name": "鞣革手環",
+      "ilvl": 8,
+      "lvEquip": 8,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "RingRight": {
+      "item": 4422,
+      "name": "紅銅戒指",
+      "ilvl": 9,
+      "lvEquip": 9,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "RingLeft": {
+      "item": 15133,
+      "name": "新秀指環",
+      "ilvl": 5,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     }
+    },
+    "rule": "E24 companion look = recommended set IC-GEAR-2 (starter-and-progression.json)"
+   },
+   "15": {
+    "equipAs": "ROG",
+    "main": 21477066505,
+    "off": 21477066555,
+    "gear": {
+     "Head": 3276823,
+     "Body": 524302,
+     "Hands": 65655,
+     "Legs": 65655,
+     "Feet": 9830409,
+     "Ears": 131073,
+     "Neck": 131073,
+     "Wrists": 655364,
+     "RightRing": 131073,
+     "LeftRing": 131073
+    },
+    "items": {
+     "MainHand": {
+      "item": 31425,
+      "name": "掠奪匕首",
+      "ilvl": 17,
+      "lvEquip": 15,
+      "sources": [
+       "dungeon:Lv15"
+      ]
+     },
+     "Head": {
+      "item": 2682,
+      "name": "海盜頭巾",
+      "ilvl": 17,
+      "lvEquip": 15,
+      "sources": [
+       "dungeon:Lv15"
+      ]
+     },
+     "Body": {
+      "item": 3030,
+      "name": "掠奪皮甲",
+      "ilvl": 17,
+      "lvEquip": 15,
+      "sources": [
+       "dungeon:Lv15"
+      ]
+     },
+     "Hands": {
+      "item": 3554,
+      "name": "強打手套",
+      "ilvl": 17,
+      "lvEquip": 15,
+      "sources": [
+       "dungeon:Lv15"
+      ]
+     },
+     "Legs": {
+      "item": 3329,
+      "name": "強打短裙",
+      "ilvl": 17,
+      "lvEquip": 15,
+      "sources": [
+       "dungeon:Lv15"
+      ]
+     },
+     "Feet": {
+      "item": 3783,
+      "name": "掠奪狩獵靴",
+      "ilvl": 17,
+      "lvEquip": 15,
+      "sources": [
+       "dungeon:Lv15"
+      ]
+     },
+     "Ears": {
+      "item": 4206,
+      "name": "掠奪耳夾",
+      "ilvl": 17,
+      "lvEquip": 15,
+      "sources": [
+       "dungeon:Lv15"
+      ]
+     },
+     "Neck": {
+      "item": 4310,
+      "name": "乙太黃銅衝鋒項環",
+      "ilvl": 16,
+      "lvEquip": 15,
+      "sources": [
+       "dungeon:Lv15"
+      ]
+     },
+     "Wrists": {
+      "item": 4092,
+      "name": "鞣革手環",
+      "ilvl": 8,
+      "lvEquip": 8,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "RingRight": {
+      "item": 4422,
+      "name": "紅銅戒指",
+      "ilvl": 9,
+      "lvEquip": 9,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "RingLeft": {
+      "item": 15133,
+      "name": "新秀指環",
+      "ilvl": 5,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     }
+    },
+    "rule": "E24 companion look = recommended set IC-GEAR-2 (starter-and-progression.json)"
+   },
+   "20": {
+    "equipAs": "ROG",
+    "main": 8592230153,
+    "off": 8592230203,
+    "gear": {
+     "Head": 1835030,
+     "Body": 2293768,
+     "Hands": 7143433,
+     "Legs": 4128776,
+     "Feet": 6553608,
+     "Ears": 131073,
+     "Neck": 131073,
+     "Wrists": 196612,
+     "RightRing": 131073,
+     "LeftRing": 131073
+    },
+    "items": {
+     "MainHand": {
+      "item": 9189,
+      "name": "教練刺刀",
+      "ilvl": 22,
+      "lvEquip": 20,
+      "sources": [
+       "dungeon:Lv20"
+      ]
+     },
+     "Head": {
+      "item": 2718,
+      "name": "夸爾眼罩",
+      "ilvl": 22,
+      "lvEquip": 20,
+      "sources": [
+       "dungeon:Lv20"
+      ]
+     },
+     "Body": {
+      "item": 3055,
+      "name": "教練格鬥服",
+      "ilvl": 22,
+      "lvEquip": 20,
+      "sources": [
+       "dungeon:Lv20"
+      ]
+     },
+     "Hands": {
+      "item": 31434,
+      "name": "教練弓術手套",
+      "ilvl": 22,
+      "lvEquip": 20,
+      "sources": [
+       "dungeon:Lv20"
+      ]
+     },
+     "Legs": {
+      "item": 31435,
+      "name": "教練三角褲",
+      "ilvl": 22,
+      "lvEquip": 20,
+      "sources": [
+       "dungeon:Lv20"
+      ]
+     },
+     "Feet": {
+      "item": 31436,
+      "name": "教練戰靴",
+      "ilvl": 22,
+      "lvEquip": 20,
+      "sources": [
+       "dungeon:Lv20"
+      ]
+     },
+     "Ears": {
+      "item": 4210,
+      "name": "乙太黃銅耳夾",
+      "ilvl": 20,
+      "lvEquip": 20,
+      "sources": [
+       "dungeon:Lv20"
+      ]
+     },
+     "Neck": {
+      "item": 4310,
+      "name": "乙太黃銅衝鋒項環",
+      "ilvl": 16,
+      "lvEquip": 15,
+      "sources": [
+       "dungeon:Lv15"
+      ]
+     },
+     "Wrists": {
+      "item": 4102,
+      "name": "拂曉手環",
+      "ilvl": 18,
+      "lvEquip": 18,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "RingRight": {
+      "item": 4430,
+      "name": "黃銅戒指",
+      "ilvl": 18,
+      "lvEquip": 18,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "RingLeft": {
+      "item": 4422,
+      "name": "紅銅戒指",
+      "ilvl": 9,
+      "lvEquip": 9,
+      "sources": [
+       "gil-shop"
+      ]
+     }
+    },
+    "rule": "E24 companion look = recommended set IC-GEAR-2 (starter-and-progression.json)"
+   },
+   "25": {
+    "equipAs": "ROG",
+    "main": 12887197449,
+    "off": 12887197499,
+    "gear": {
+     "Head": 11272203,
+     "Body": 917517,
+     "Hands": 7798794,
+     "Legs": 10223629,
+     "Feet": 5767181,
+     "Ears": 131073,
+     "Neck": 131073,
+     "Wrists": 196612,
+     "RightRing": 131073,
+     "LeftRing": 131073
+    },
+    "items": {
+     "MainHand": {
+      "item": 9195,
+      "name": "蠍尾針",
+      "ilvl": 26,
+      "lvEquip": 24,
+      "sources": [
+       "dungeon:Lv24"
+      ]
+     },
+     "Head": {
+      "item": 2747,
+      "name": "夜鷹面罩",
+      "ilvl": 26,
+      "lvEquip": 24,
+      "sources": [
+       "dungeon:Lv24"
+      ]
+     },
+     "Body": {
+      "item": 3094,
+      "name": "劫道棉甲",
+      "ilvl": 26,
+      "lvEquip": 24,
+      "sources": [
+       "dungeon:Lv24"
+      ]
+     },
+     "Hands": {
+      "item": 3584,
+      "name": "劫道護手",
+      "ilvl": 26,
+      "lvEquip": 24,
+      "sources": [
+       "dungeon:Lv24"
+      ]
+     },
+     "Legs": {
+      "item": 31445,
+      "name": "劫道馬褲",
+      "ilvl": 26,
+      "lvEquip": 24,
+      "sources": [
+       "dungeon:Lv24"
+      ]
+     },
+     "Feet": {
+      "item": 31446,
+      "name": "劫道護腿",
+      "ilvl": 26,
+      "lvEquip": 24,
+      "sources": [
+       "dungeon:Lv24"
+      ]
+     },
+     "Ears": {
+      "item": 4210,
+      "name": "乙太黃銅耳夾",
+      "ilvl": 20,
+      "lvEquip": 20,
+      "sources": [
+       "dungeon:Lv20"
+      ]
+     },
+     "Neck": {
+      "item": 4310,
+      "name": "乙太黃銅衝鋒項環",
+      "ilvl": 16,
+      "lvEquip": 15,
+      "sources": [
+       "dungeon:Lv15"
+      ]
+     },
+     "Wrists": {
+      "item": 4102,
+      "name": "拂曉手環",
+      "ilvl": 18,
+      "lvEquip": 18,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "RingRight": {
+      "item": 4430,
+      "name": "黃銅戒指",
+      "ilvl": 18,
+      "lvEquip": 18,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "RingLeft": {
+      "item": 4422,
+      "name": "紅銅戒指",
+      "ilvl": 9,
+      "lvEquip": 9,
+      "sources": [
+       "gil-shop"
+      ]
+     }
+    },
+    "rule": "E24 companion look = recommended set IC-GEAR-2 (starter-and-progression.json)"
+   },
+   "30": {
+    "equipAs": "NIN",
+    "main": 17182164745,
+    "off": 17182164795,
+    "gear": {
+     "Head": 4325399,
+     "Body": 65559,
+     "Hands": 65559,
+     "Legs": 65559,
+     "Feet": 65559,
+     "Ears": 65537,
+     "Neck": 327682,
+     "Wrists": 327682,
+     "RightRing": 327682,
+     "LeftRing": 327682
+    },
+    "items": {
+     "MainHand": {
+      "item": 9198,
+      "name": "偷心",
+      "ilvl": 30,
+      "lvEquip": 28,
+      "sources": [
+       "dungeon:Lv28"
+      ]
+     },
+     "Head": {
+      "item": 31456,
+      "name": "莊園頭巾",
+      "ilvl": 30,
+      "lvEquip": 28,
+      "sources": [
+       "dungeon:Lv28"
+      ]
+     },
+     "Body": {
+      "item": 31457,
+      "name": "莊園襯衫",
+      "ilvl": 30,
+      "lvEquip": 28,
+      "sources": [
+       "dungeon:Lv28"
+      ]
+     },
+     "Hands": {
+      "item": 31458,
+      "name": "莊園纏手帶",
+      "ilvl": 30,
+      "lvEquip": 28,
+      "sources": [
+       "dungeon:Lv28"
+      ]
+     },
+     "Legs": {
+      "item": 31459,
+      "name": "莊園束膝褲",
+      "ilvl": 30,
+      "lvEquip": 28,
+      "sources": [
+       "dungeon:Lv28"
+      ]
+     },
+     "Feet": {
+      "item": 31460,
+      "name": "莊園涼鞋",
+      "ilvl": 30,
+      "lvEquip": 28,
+      "sources": [
+       "dungeon:Lv28"
+      ]
+     },
+     "Ears": {
+      "item": 4227,
+      "name": "乙太白銀耳夾",
+      "ilvl": 30,
+      "lvEquip": 28,
+      "sources": [
+       "dungeon:Lv28"
+      ]
+     },
+     "Neck": {
+      "item": 4329,
+      "name": "乙太螢石項環",
+      "ilvl": 28,
+      "lvEquip": 28,
+      "sources": [
+       "dungeon:Lv28"
+      ]
+     },
+     "Wrists": {
+      "item": 4118,
+      "name": "乙太螢石手鐲",
+      "ilvl": 28,
+      "lvEquip": 28,
+      "sources": [
+       "dungeon:Lv28"
+      ]
+     },
+     "RingRight": {
+      "item": 4451,
+      "name": "乙太螢石戒指",
+      "ilvl": 29,
+      "lvEquip": 28,
+      "sources": [
+       "dungeon:Lv28"
+      ]
+     },
+     "RingLeft": {
+      "item": 4450,
+      "name": "螢石戒指",
+      "ilvl": 29,
+      "lvEquip": 29,
+      "sources": [
+       "gil-shop"
+      ]
+     }
+    },
+    "rule": "E24 companion look = recommended set IC-GEAR-2 (starter-and-progression.json)"
+   },
+   "35": {
+    "equipAs": "NIN",
+    "main": 21477132041,
+    "off": 21477132091,
+    "gear": {
+     "Head": 4128789,
+     "Body": 65557,
+     "Hands": 65557,
+     "Legs": 65557,
+     "Feet": 65557,
+     "Ears": 65537,
+     "Neck": 327682,
+     "Wrists": 327682,
+     "RightRing": 524290,
+     "LeftRing": 327682
+    },
+    "items": {
+     "MainHand": {
+      "item": 9203,
+      "name": "日光浴",
+      "ilvl": 37,
+      "lvEquip": 35,
+      "sources": [
+       "dungeon:Lv35"
+      ]
+     },
+     "Head": {
+      "item": 31487,
+      "name": "喀恩護目鏡",
+      "ilvl": 37,
+      "lvEquip": 35,
+      "sources": [
+       "dungeon:Lv35"
+      ]
+     },
+     "Body": {
+      "item": 31488,
+      "name": "喀恩外套",
+      "ilvl": 37,
+      "lvEquip": 35,
+      "sources": [
+       "dungeon:Lv35"
+      ]
+     },
+     "Hands": {
+      "item": 31489,
+      "name": "喀恩手套",
+      "ilvl": 37,
+      "lvEquip": 35,
+      "sources": [
+       "dungeon:Lv35"
+      ]
+     },
+     "Legs": {
+      "item": 31490,
+      "name": "喀恩戰鬥馬褲",
+      "ilvl": 37,
+      "lvEquip": 35,
+      "sources": [
+       "dungeon:Lv35"
+      ]
+     },
+     "Feet": {
+      "item": 31491,
+      "name": "喀恩長筒靴",
+      "ilvl": 37,
+      "lvEquip": 35,
+      "sources": [
+       "dungeon:Lv35"
+      ]
+     },
+     "Ears": {
+      "item": 4227,
+      "name": "乙太白銀耳夾",
+      "ilvl": 30,
+      "lvEquip": 28,
+      "sources": [
+       "dungeon:Lv28"
+      ]
+     },
+     "Neck": {
+      "item": 4329,
+      "name": "乙太螢石項環",
+      "ilvl": 28,
+      "lvEquip": 28,
+      "sources": [
+       "dungeon:Lv28"
+      ]
+     },
+     "Wrists": {
+      "item": 4118,
+      "name": "乙太螢石手鐲",
+      "ilvl": 28,
+      "lvEquip": 28,
+      "sources": [
+       "dungeon:Lv28"
+      ]
+     },
+     "RingRight": {
+      "item": 9382,
+      "name": "雙劍士指環",
+      "ilvl": 34,
+      "lvEquip": 32,
+      "sources": [
+       "dungeon:Lv32"
+      ]
+     },
+     "RingLeft": {
+      "item": 4451,
+      "name": "乙太螢石戒指",
+      "ilvl": 29,
+      "lvEquip": 28,
+      "sources": [
+       "dungeon:Lv28"
+      ]
+     }
+    },
+    "rule": "E24 companion look = recommended set IC-GEAR-2 (starter-and-progression.json)"
+   },
+   "40": {
+    "equipAs": "NIN",
+    "main": 17182099209,
+    "off": 17182099259,
+    "gear": {
+     "Head": 13762569,
+     "Body": 1048585,
+     "Hands": 8126473,
+     "Legs": 5439497,
+     "Feet": 5308429,
+     "Ears": 327682,
+     "Neck": 327682,
+     "Wrists": 327682,
+     "RightRing": 327682,
+     "LeftRing": 65537
+    },
+    "items": {
+     "MainHand": {
+      "item": 31510,
+      "name": "哭鳴匕首",
+      "ilvl": 40,
+      "lvEquip": 38,
+      "sources": [
+       "dungeon:Lv38"
+      ]
+     },
+     "Head": {
+      "item": 2782,
+      "name": "偷獵者狩獵帽",
+      "ilvl": 40,
+      "lvEquip": 38,
+      "sources": [
+       "dungeon:Lv38"
+      ]
+     },
+     "Body": {
+      "item": 3134,
+      "name": "偷獵者束腰獵衣",
+      "ilvl": 40,
+      "lvEquip": 38,
+      "sources": [
+       "dungeon:Lv38"
+      ]
+     },
+     "Hands": {
+      "item": 3618,
+      "name": "獵戶弓術手套",
+      "ilvl": 40,
+      "lvEquip": 38,
+      "sources": [
+       "dungeon:Lv38"
+      ]
+     },
+     "Legs": {
+      "item": 31500,
+      "name": "偷獵者腿套",
+      "ilvl": 40,
+      "lvEquip": 38,
+      "sources": [
+       "dungeon:Lv38"
+      ]
+     },
+     "Feet": {
+      "item": 3846,
+      "name": "工程師護腿",
+      "ilvl": 40,
+      "lvEquip": 38,
+      "sources": [
+       "dungeon:Lv38"
+      ]
+     },
+     "Ears": {
+      "item": 4242,
+      "name": "乙太紫水晶耳墜",
+      "ilvl": 39,
+      "lvEquip": 38,
+      "sources": [
+       "dungeon:Lv38"
+      ]
+     },
+     "Neck": {
+      "item": 4348,
+      "name": "乙太紫水晶項環",
+      "ilvl": 38,
+      "lvEquip": 38,
+      "sources": [
+       "dungeon:Lv38"
+      ]
+     },
+     "Wrists": {
+      "item": 4142,
+      "name": "乙太紫水晶手鐲",
+      "ilvl": 38,
+      "lvEquip": 38,
+      "sources": [
+       "dungeon:Lv38"
+      ]
+     },
+     "RingRight": {
+      "item": 4477,
+      "name": "乙太紫水晶戒指",
+      "ilvl": 39,
+      "lvEquip": 38,
+      "sources": [
+       "dungeon:Lv38"
+      ]
+     },
+     "RingLeft": {
+      "item": 4466,
+      "name": "乙太秘銀戒指",
+      "ilvl": 37,
+      "lvEquip": 37,
+      "sources": [
+       "dungeon:Lv38"
+      ]
+     }
+    },
+    "rule": "E24 companion look = recommended set IC-GEAR-2 (starter-and-progression.json)"
+   },
+   "45": {
+    "equipAs": "NIN",
+    "main": 30066804489,
+    "off": 30066804539,
+    "gear": {
+     "Head": 65706,
+     "Body": 3342346,
+     "Hands": 65706,
+     "Legs": 65706,
+     "Feet": 65706,
+     "Ears": 327682,
+     "Neck": 327682,
+     "Wrists": 327682,
+     "RightRing": 327682,
+     "LeftRing": 65537
+    },
+    "items": {
+     "MainHand": {
+      "item": 31547,
+      "name": "澤梅爾輔劍",
+      "ilvl": 46,
+      "lvEquip": 44,
+      "sources": [
+       "dungeon:Lv44"
+      ]
+     },
+     "Head": {
+      "item": 7889,
+      "name": "亂波半首",
+      "ilvl": 50,
+      "lvEquip": 45,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Body": {
+      "item": 3207,
+      "name": "海盜戰裝",
+      "ilvl": 46,
+      "lvEquip": 44,
+      "sources": [
+       "dungeon:Lv44"
+      ]
+     },
+     "Hands": {
+      "item": 7892,
+      "name": "亂波手甲",
+      "ilvl": 50,
+      "lvEquip": 45,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Legs": {
+      "item": 7891,
+      "name": "亂波袴",
+      "ilvl": 50,
+      "lvEquip": 45,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Feet": {
+      "item": 7893,
+      "name": "亂波纏足",
+      "ilvl": 50,
+      "lvEquip": 45,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Ears": {
+      "item": 4242,
+      "name": "乙太紫水晶耳墜",
+      "ilvl": 39,
+      "lvEquip": 38,
+      "sources": [
+       "dungeon:Lv38"
+      ]
+     },
+     "Neck": {
+      "item": 4348,
+      "name": "乙太紫水晶項環",
+      "ilvl": 38,
+      "lvEquip": 38,
+      "sources": [
+       "dungeon:Lv38"
+      ]
+     },
+     "Wrists": {
+      "item": 4142,
+      "name": "乙太紫水晶手鐲",
+      "ilvl": 38,
+      "lvEquip": 38,
+      "sources": [
+       "dungeon:Lv38"
+      ]
+     },
+     "RingRight": {
+      "item": 4477,
+      "name": "乙太紫水晶戒指",
+      "ilvl": 39,
+      "lvEquip": 38,
+      "sources": [
+       "dungeon:Lv38"
+      ]
+     },
+     "RingLeft": {
+      "item": 4466,
+      "name": "乙太秘銀戒指",
+      "ilvl": 37,
+      "lvEquip": 37,
+      "sources": [
+       "dungeon:Lv38"
+      ]
+     }
+    },
+    "rule": "E24 companion look = recommended set IC-GEAR-2 (starter-and-progression.json)"
+   },
+   "50": {
+    "equipAs": "NIN",
+    "main": 4295165705,
+    "off": 4295165755,
+    "gear": {
+     "Head": 131322,
+     "Body": 131322,
+     "Hands": 131322,
+     "Legs": 131322,
+     "Feet": 131322,
+     "Ears": 65581,
+     "Neck": 65581,
+     "Wrists": 65581,
+     "RightRing": 65581,
+     "LeftRing": 131091
+    },
+    "items": {
+     "MainHand": {
+      "item": 9005,
+      "name": "龍神匕首",
+      "ilvl": 135,
+      "lvEquip": 50,
+      "sources": [
+       "dungeon:Lv50"
+      ]
+     },
+     "Head": {
+      "item": 9925,
+      "name": "惡魔游擊頭冠",
+      "ilvl": 120,
+      "lvEquip": 50,
+      "sources": [
+       "dungeon:Lv50"
+      ]
+     },
+     "Body": {
+      "item": 9926,
+      "name": "惡魔游擊胸衣",
+      "ilvl": 120,
+      "lvEquip": 50,
+      "sources": [
+       "dungeon:Lv50"
+      ]
+     },
+     "Hands": {
+      "item": 9927,
+      "name": "惡魔游擊手套",
+      "ilvl": 120,
+      "lvEquip": 50,
+      "sources": [
+       "dungeon:Lv50"
+      ]
+     },
+     "Legs": {
+      "item": 9928,
+      "name": "惡魔游擊垮褲",
+      "ilvl": 120,
+      "lvEquip": 50,
+      "sources": [
+       "dungeon:Lv50"
+      ]
+     },
+     "Feet": {
+      "item": 9929,
+      "name": "惡魔游擊戰靴",
+      "ilvl": 120,
+      "lvEquip": 50,
+      "sources": [
+       "dungeon:Lv50"
+      ]
+     },
+     "Ears": {
+      "item": 8976,
+      "name": "龍神精準耳墜",
+      "ilvl": 130,
+      "lvEquip": 50,
+      "sources": [
+       "dungeon:Lv50"
+      ]
+     },
+     "Neck": {
+      "item": 8977,
+      "name": "龍神精準項環",
+      "ilvl": 130,
+      "lvEquip": 50,
+      "sources": [
+       "dungeon:Lv50"
+      ]
+     },
+     "Wrists": {
+      "item": 8975,
+      "name": "龍神精準手鐲",
+      "ilvl": 130,
+      "lvEquip": 50,
+      "sources": [
+       "dungeon:Lv50"
+      ]
+     },
+     "RingRight": {
+      "item": 8978,
+      "name": "龍神精準指環",
+      "ilvl": 130,
+      "lvEquip": 50,
+      "sources": [
+       "dungeon:Lv50"
+      ]
+     },
+     "RingLeft": {
+      "item": 11030,
+      "name": "瑪瑙精準戒指",
+      "ilvl": 115,
+      "lvEquip": 50,
+      "sources": [
+       "gil-shop"
+      ]
+     }
+    },
+    "rule": "E24 companion look = recommended set IC-GEAR-2 (starter-and-progression.json)"
+   }
+  }
+ }
+}

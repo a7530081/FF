@@ -1,0 +1,538 @@
+{
+ "schemaVersion": 1,
+ "sourceClientVersion": "2026.11.05.0000.0000",
+ "job": {
+  "id": 7,
+  "abbr": "THM",
+  "name": "咒術士",
+  "nameEnglish": "Thaumaturge",
+  "role": "ranged",
+  "parentId": null,
+  "parentAbbr": null,
+  "isBaseClass": true,
+  "startingLevel": 1,
+  "unlockQuestId": null,
+  "soulCrystalItemId": null,
+  "limitBreakActionIds": [
+   203,
+   204,
+   205
+  ],
+  "replaceActionRow": null,
+  "isLimitedJob": false
+ },
+ "provenanceLegend": {
+  "sheet": "read from a local TC sheet column (see evidence columnChecks)",
+  "parsed": "parsed from SeString-evaluated description text at the bracket's job/level",
+  "inferred": "derived by a documented rule; check rule/confidence",
+  "not-derivable-from-local-sheets": "local data does not carry this value; take it from the official guide"
+ },
+ "generatedBy": "tools/job_audit/build_skill_defs.py",
+ "draftPoolWarning": "Complete source inventory. Never use this list directly as a draft pool.",
+ "traits": [
+  {
+   "id": 29,
+   "name": "技能效果提高",
+   "sheet": {
+    "level": 20,
+    "classJobId": 7,
+    "classJobCategory": 55,
+    "quest": null,
+    "icon": {
+     "id": 5185,
+     "path": "ui/icon/005000/005185.tex"
+    },
+    "value": 10
+   },
+   "description": "除自動攻擊外的技能造成的傷害提高至基本值的1.1倍，恢復技能的恢復量也提高至基本值的1.1倍",
+   "parsed": {
+    "mentionsActions": [],
+    "modifications": [],
+    "items": [],
+    "unparsedFragments": [
+     {
+      "line": "除自動攻擊外的技能造成的傷害提高至基本值的1.1倍，恢復技能的恢復量也提高至基本值的1.1倍",
+      "residue": "除自動攻擊外的技能造成的傷害提高至基本值的1.1倍，恢復技能的恢復量也提高至基本值的1.1倍",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 31,
+   "name": "技能效果提高II",
+   "sheet": {
+    "level": 40,
+    "classJobId": 7,
+    "classJobCategory": 55,
+    "quest": null,
+    "icon": {
+     "id": 5186,
+     "path": "ui/icon/005000/005186.tex"
+    },
+    "value": 30
+   },
+   "description": "除自動攻擊外的技能造成的傷害提高至基本值的1.3倍，恢復技能的恢復量也提高至基本值的1.3倍",
+   "parsed": {
+    "mentionsActions": [],
+    "modifications": [],
+    "items": [],
+    "unparsedFragments": [
+     {
+      "line": "除自動攻擊外的技能造成的傷害提高至基本值的1.3倍，恢復技能的恢復量也提高至基本值的1.3倍",
+      "residue": "除自動攻擊外的技能造成的傷害提高至基本值的1.3倍，恢復技能的恢復量也提高至基本值的1.3倍",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 32,
+   "name": "火苗",
+   "sheet": {
+    "level": 42,
+    "classJobId": 7,
+    "classJobCategory": 55,
+    "quest": null,
+    "icon": {
+     "id": 5352,
+     "path": "ui/icon/005000/005352.tex"
+    },
+    "value": 0
+   },
+   "description": "下次詠唱大火焰時不需要詠唱時間也不會消耗MP\n持續時間：永久\n發動條件：火焰（發動機率40%）",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "大火焰",
+      "actionIds": [
+       152
+      ]
+     },
+     {
+      "name": "火焰",
+      "actionIds": [
+       141
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "duration",
+      "confidence": "medium",
+      "sourceSpan": "持續時間：永久",
+      "permanent": true,
+      "label": "持續時間"
+     },
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：火焰（發動機率40%）",
+      "text": "火焰（發動機率40%）",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "火焰（發動機率40%）"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "下次詠唱大火焰時不需要詠唱時間也不會消耗MP",
+      "residue": "下次詠唱大火焰時不需要詠唱時間也不會消耗MP",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 296,
+   "name": "極性精通",
+   "sheet": {
+    "level": 1,
+    "classJobId": 7,
+    "classJobCategory": 55,
+    "quest": null,
+    "icon": {
+     "id": 5362,
+     "path": "ui/icon/005000/005362.tex"
+    },
+    "value": 0
+   },
+   "description": "發動部分魔法後，對自身附加星極火或靈極冰狀態\n最大階數：1階 持續時間：永久\n\n星極火效果：火屬性魔法威力提高40%\n火屬性魔法消耗的MP提高2倍\nMP不會自然恢復\n冰屬性魔法消耗的MP變為0\n冰屬性魔法威力降低10%\n\n靈極冰效果：冰屬性魔法消耗的MP變為0\n冰屬性魔法命中時恢復2500點MP\n火屬性魔法消耗的MP變為0\n火屬性魔法威力降低10%",
+   "parsed": {
+    "mentionsActions": [],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "冰屬性魔法消耗的MP",
+      "toName": "0",
+      "fromIds": [],
+      "toIds": [],
+      "sourceSpan": "冰屬性魔法消耗的MP變為0",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     },
+     {
+      "kind": "replacementText",
+      "fromName": "靈極冰效果：冰屬性魔法消耗的MP",
+      "toName": "0",
+      "fromIds": [],
+      "toIds": [],
+      "sourceSpan": "靈極冰效果：冰屬性魔法消耗的MP變為0",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     },
+     {
+      "kind": "replacementText",
+      "fromName": "火屬性魔法消耗的MP",
+      "toName": "0",
+      "fromIds": [],
+      "toIds": [],
+      "sourceSpan": "火屬性魔法消耗的MP變為0",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "grantsEffect",
+      "confidence": "medium",
+      "sourceSpan": "對自身附加星極火或靈極冰狀態",
+      "name": "星極火或靈極冰",
+      "target": "自身",
+      "knownStatusName": false
+     },
+     {
+      "kind": "duration",
+      "confidence": "high",
+      "sourceSpan": "持續時間：永久",
+      "permanent": true,
+      "subject": "星極火或靈極冰",
+      "label": "持續時間"
+     },
+     {
+      "kind": "maxStacks",
+      "confidence": "high",
+      "sourceSpan": "最大階數：1階",
+      "value": 1,
+      "subject": "星極火或靈極冰"
+     },
+     {
+      "kind": "effectText",
+      "confidence": "low",
+      "sourceSpan": "星極火效果：火屬性魔法威力提高40%",
+      "subject": "星極火",
+      "text": "火屬性魔法威力提高40%",
+      "knownStatusName": true
+     },
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "冰屬性魔法消耗的MP變為0",
+      "fromName": "冰屬性魔法消耗的MP",
+      "toName": "0"
+     },
+     {
+      "kind": "effectText",
+      "confidence": "low",
+      "sourceSpan": "靈極冰效果：冰屬性魔法消耗的MP變為0",
+      "subject": "靈極冰",
+      "text": "冰屬性魔法消耗的MP變為0",
+      "knownStatusName": true
+     },
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "靈極冰效果：冰屬性魔法消耗的MP變為0",
+      "fromName": "靈極冰效果：冰屬性魔法消耗的MP",
+      "toName": "0"
+     },
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "火屬性魔法消耗的MP變為0",
+      "fromName": "火屬性魔法消耗的MP",
+      "toName": "0"
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "發動部分魔法後，對自身附加星極火或靈極冰狀態",
+      "residue": "發動部分魔法後，",
+      "state": "partial"
+     },
+     {
+      "line": "火屬性魔法消耗的MP提高2倍",
+      "residue": "火屬性魔法消耗的MP提高2倍",
+      "state": "none"
+     },
+     {
+      "line": "MP不會自然恢復",
+      "residue": "MP不會自然恢復",
+      "state": "none"
+     },
+     {
+      "line": "冰屬性魔法威力降低10%",
+      "residue": "冰屬性魔法威力降低10%",
+      "state": "none"
+     },
+     {
+      "line": "冰屬性魔法命中時恢復2500點MP",
+      "residue": "冰屬性魔法命中時恢復2500點MP",
+      "state": "none"
+     },
+     {
+      "line": "火屬性魔法威力降低10%",
+      "residue": "火屬性魔法威力降低10%",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 458,
+   "name": "極性精通II",
+   "sheet": {
+    "level": 20,
+    "classJobId": 7,
+    "classJobCategory": 55,
+    "quest": null,
+    "icon": {
+     "id": 5366,
+     "path": "ui/icon/005000/005366.tex"
+    },
+    "value": 0
+   },
+   "description": "星極火與靈極冰可以累積到2階\n累積到2階後會發動以下效果\n\n星極火效果：火屬性魔法威力提高60%\n冰屬性魔法威力降低20%\n\n靈極冰效果：冰屬性魔法命中時恢復5000點MP\n火屬性魔法威力降低20%",
+   "parsed": {
+    "mentionsActions": [],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "effectText",
+      "confidence": "low",
+      "sourceSpan": "星極火效果：火屬性魔法威力提高60%",
+      "subject": "星極火",
+      "text": "火屬性魔法威力提高60%",
+      "knownStatusName": true
+     },
+     {
+      "kind": "effectText",
+      "confidence": "low",
+      "sourceSpan": "靈極冰效果：冰屬性魔法命中時恢復5000點MP",
+      "subject": "靈極冰",
+      "text": "冰屬性魔法命中時恢復5000點MP",
+      "knownStatusName": true
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "星極火與靈極冰可以累積到2階",
+      "residue": "星極火與靈極冰可以累積到2階",
+      "state": "none"
+     },
+     {
+      "line": "累積到2階後會發動以下效果",
+      "residue": "累積到2階後會發動以下效果",
+      "state": "none"
+     },
+     {
+      "line": "冰屬性魔法威力降低20%",
+      "residue": "冰屬性魔法威力降低20%",
+      "state": "none"
+     },
+     {
+      "line": "火屬性魔法威力降低20%",
+      "residue": "火屬性魔法威力降低20%",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 459,
+   "name": "極性精通III",
+   "sheet": {
+    "level": 35,
+    "classJobId": 7,
+    "classJobCategory": 55,
+    "quest": null,
+    "icon": {
+     "id": 5367,
+     "path": "ui/icon/005000/005367.tex"
+    },
+    "value": 0
+   },
+   "description": "發動中火焰命中時，對自身附加最大階數的星極火狀態，發動中暴雪命中時，對自身附加最大階數的靈極冰狀態\n\n星極火與靈極冰可以累積到3階\n累積到3階後會發動以下效果\n\n星極火效果：火屬性魔法威力提高80%\n冰屬性魔法威力降低30%\n冰屬性魔法詠唱時間減半\n\n靈極冰效果：冰屬性魔法命中時恢復10000點MP\n火屬性魔法威力降低30%\n火屬性魔法詠唱時間減半",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "中火焰",
+      "actionIds": [
+       147
+      ]
+     },
+     {
+      "name": "中暴雪",
+      "actionIds": [
+       25793
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "grantsEffect",
+      "confidence": "medium",
+      "sourceSpan": "對自身附加最大階數的星極火狀態",
+      "name": "最大階數的星極火",
+      "target": "自身",
+      "knownStatusName": false
+     },
+     {
+      "kind": "grantsEffect",
+      "confidence": "medium",
+      "sourceSpan": "對自身附加最大階數的靈極冰狀態",
+      "name": "最大階數的靈極冰",
+      "target": "自身",
+      "knownStatusName": false
+     },
+     {
+      "kind": "effectText",
+      "confidence": "low",
+      "sourceSpan": "星極火效果：火屬性魔法威力提高80%",
+      "subject": "星極火",
+      "text": "火屬性魔法威力提高80%",
+      "knownStatusName": true
+     },
+     {
+      "kind": "effectText",
+      "confidence": "low",
+      "sourceSpan": "靈極冰效果：冰屬性魔法命中時恢復10000點MP",
+      "subject": "靈極冰",
+      "text": "冰屬性魔法命中時恢復10000點MP",
+      "knownStatusName": true
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "發動中火焰命中時，對自身附加最大階數的星極火狀態，發動中暴雪命中時，對自身附加最大階數的靈極冰狀態",
+      "residue": "發動中火焰命中時， | ，發動中暴雪命中時，",
+      "state": "partial"
+     },
+     {
+      "line": "星極火與靈極冰可以累積到3階",
+      "residue": "星極火與靈極冰可以累積到3階",
+      "state": "none"
+     },
+     {
+      "line": "累積到3階後會發動以下效果",
+      "residue": "累積到3階後會發動以下效果",
+      "state": "none"
+     },
+     {
+      "line": "冰屬性魔法威力降低30%",
+      "residue": "冰屬性魔法威力降低30%",
+      "state": "none"
+     },
+     {
+      "line": "冰屬性魔法詠唱時間減半",
+      "residue": "冰屬性魔法詠唱時間減半",
+      "state": "none"
+     },
+     {
+      "line": "火屬性魔法威力降低30%",
+      "residue": "火屬性魔法威力降低30%",
+      "state": "none"
+     },
+     {
+      "line": "火屬性魔法詠唱時間減半",
+      "residue": "火屬性魔法詠唱時間減半",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 643,
+   "name": "昏亂效果提高",
+   "sheet": {
+    "level": 98,
+    "classJobId": 0,
+    "classJobCategory": 198,
+    "quest": null,
+    "icon": {
+     "id": 6827,
+     "path": "ui/icon/006000/006827.tex"
+    },
+    "value": 0
+   },
+   "description": "昏亂的持續時間延長到15秒",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "昏亂",
+      "actionIds": [
+       7560
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [],
+    "unparsedFragments": [
+     {
+      "line": "昏亂的持續時間延長到15秒",
+      "residue": "昏亂的持續時間延長到15秒",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 644,
+   "name": "即刻詠唱效果提高",
+   "sheet": {
+    "level": 94,
+    "classJobId": 0,
+    "classJobCategory": 199,
+    "quest": null,
+    "icon": {
+     "id": 6828,
+     "path": "ui/icon/006000/006828.tex"
+    },
+    "value": -200
+   },
+   "description": "即刻詠唱的冷卻時間縮短到40秒",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "即刻詠唱",
+      "actionIds": [
+       7561
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [],
+    "unparsedFragments": [
+     {
+      "line": "即刻詠唱的冷卻時間縮短到40秒",
+      "residue": "即刻詠唱的冷卻時間縮短到40秒",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  }
+ ]
+}

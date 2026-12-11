@@ -1,0 +1,947 @@
+{
+ "schemaVersion": 1,
+ "sourceClientVersion": "2026.11.05.0000.0000",
+ "job": {
+  "id": 25,
+  "abbr": "BLM",
+  "name": "黑魔道士",
+  "nameEnglish": "Black Mage",
+  "role": "ranged",
+  "parentId": 7,
+  "parentAbbr": "THM",
+  "isBaseClass": false,
+  "startingLevel": 1,
+  "unlockQuestId": 66609,
+  "soulCrystalItemId": 4548,
+  "limitBreakActionIds": [
+   203,
+   204,
+   205
+  ],
+  "replaceActionRow": 7,
+  "isLimitedJob": false
+ },
+ "provenanceLegend": {
+  "sheet": "read from a local TC sheet column (see evidence columnChecks)",
+  "parsed": "parsed from SeString-evaluated description text at the bracket's job/level",
+  "inferred": "derived by a documented rule; check rule/confidence",
+  "not-derivable-from-local-sheets": "local data does not carry this value; take it from the official guide"
+ },
+ "generatedBy": "tools/job_audit/build_skill_defs.py",
+ "draftPoolWarning": "Complete source inventory. Never use this list directly as a draft pool.",
+ "statuses": [
+  {
+   "id": 3,
+   "name": "睡眠",
+   "sheet": {
+    "description": "陷入沉睡，無法做出任何行動",
+    "icon": {
+     "id": 215013,
+     "path": "ui/icon/215000/215013.tex"
+    },
+    "maxStacks": 0,
+    "classJobCategory": {
+     "id": 1,
+     "name": "所有職業"
+    },
+    "statusCategory": "detrimental"
+   },
+   "durationSeconds": {
+    "value": null,
+    "status": "not-derivable-from-local-sheets",
+    "note": "Status rows carry no duration; see links[].durationSeconds parsed from action text"
+   },
+   "links": [
+    {
+     "actionId": 25880,
+     "relation": "granted-by-text",
+     "confidence": "medium",
+     "durationSeconds": null,
+     "fromLevel": 10
+    }
+   ]
+  },
+  {
+   "id": 160,
+   "name": "沉穩詠唱",
+   "sheet": {
+    "description": "下次魔法詠唱不會被攻擊打斷",
+    "icon": {
+     "id": 210452,
+     "path": "ui/icon/210000/210452.tex"
+    },
+    "maxStacks": 0,
+    "classJobCategory": {
+     "id": 120,
+     "name": "幻術士 咒術士 白魔道士 黑魔道士 巴術士 召喚士 學者 占星術師 赤魔道士 青魔道士 賢者 繪靈法師"
+    },
+    "statusCategory": "beneficial"
+   },
+   "durationSeconds": {
+    "value": null,
+    "status": "not-derivable-from-local-sheets",
+    "note": "Status rows carry no duration; see links[].durationSeconds parsed from action text"
+   },
+   "links": [
+    {
+     "actionId": 7559,
+     "relation": "same-name-as-action",
+     "confidence": "medium",
+     "durationSeconds": null
+    }
+   ]
+  },
+  {
+   "id": 165,
+   "name": "火苗",
+   "sheet": {
+    "description": "下次詠唱大火焰時不需要詠唱時間也不會消耗MP",
+    "icon": {
+     "id": 210460,
+     "path": "ui/icon/210000/210460.tex"
+    },
+    "maxStacks": 0,
+    "classJobCategory": {
+     "id": 1,
+     "name": "所有職業"
+    },
+    "statusCategory": "beneficial"
+   },
+   "durationSeconds": {
+    "value": null,
+    "status": "not-derivable-from-local-sheets",
+    "note": "Status rows carry no duration; see links[].durationSeconds parsed from action text"
+   },
+   "links": [
+    {
+     "actionId": 141,
+     "relation": "granted-by-text",
+     "confidence": "high",
+     "durationSeconds": null,
+     "fromLevel": 42
+    },
+    {
+     "actionId": 152,
+     "relation": "ActionProcStatus"
+    },
+    {
+     "actionId": 25797,
+     "relation": "granted-by-text",
+     "confidence": "high",
+     "durationSeconds": null,
+     "fromLevel": 90
+    }
+   ]
+  },
+  {
+   "id": 167,
+   "name": "即刻詠唱",
+   "sheet": {
+    "description": "下次詠唱魔法不需要詠唱時間",
+    "icon": {
+     "id": 210454,
+     "path": "ui/icon/210000/210454.tex"
+    },
+    "maxStacks": 0,
+    "classJobCategory": {
+     "id": 120,
+     "name": "幻術士 咒術士 白魔道士 黑魔道士 巴術士 召喚士 學者 占星術師 赤魔道士 青魔道士 賢者 繪靈法師"
+    },
+    "statusCategory": "beneficial"
+   },
+   "durationSeconds": {
+    "value": null,
+    "status": "not-derivable-from-local-sheets",
+    "note": "Status rows carry no duration; see links[].durationSeconds parsed from action text"
+   },
+   "links": [
+    {
+     "actionId": 7561,
+     "relation": "same-name-as-action",
+     "confidence": "medium",
+     "durationSeconds": null
+    }
+   ]
+  },
+  {
+   "id": 737,
+   "name": "黑魔紋",
+   "sheet": {
+    "description": "在地上產生黑魔紋",
+    "icon": {
+     "id": 212653,
+     "path": "ui/icon/212000/212653.tex"
+    },
+    "maxStacks": 0,
+    "classJobCategory": {
+     "id": 1,
+     "name": "所有職業"
+    },
+    "statusCategory": "beneficial"
+   },
+   "durationSeconds": {
+    "value": null,
+    "status": "not-derivable-from-local-sheets",
+    "note": "Status rows carry no duration; see links[].durationSeconds parsed from action text"
+   },
+   "links": [
+    {
+     "actionId": 3573,
+     "relation": "required-by-text"
+    },
+    {
+     "actionId": 36988,
+     "relation": "required-by-text"
+    }
+   ]
+  },
+  {
+   "id": 926,
+   "name": "睡眠",
+   "sheet": {
+    "description": "陷入沉睡，無法做出任何行動",
+    "icon": {
+     "id": 215013,
+     "path": "ui/icon/215000/215013.tex"
+    },
+    "maxStacks": 0,
+    "classJobCategory": {
+     "id": 1,
+     "name": "所有職業"
+    },
+    "statusCategory": "detrimental"
+   },
+   "durationSeconds": {
+    "value": null,
+    "status": "not-derivable-from-local-sheets",
+    "note": "Status rows carry no duration; see links[].durationSeconds parsed from action text"
+   },
+   "links": [
+    {
+     "actionId": 25880,
+     "relation": "granted-by-text",
+     "confidence": "medium",
+     "durationSeconds": null,
+     "fromLevel": 10
+    }
+   ]
+  },
+  {
+   "id": 1204,
+   "name": "醒夢",
+   "sheet": {
+    "description": "MP持續恢復",
+    "icon": {
+     "id": 213909,
+     "path": "ui/icon/213000/213909.tex"
+    },
+    "maxStacks": 0,
+    "classJobCategory": {
+     "id": 120,
+     "name": "幻術士 咒術士 白魔道士 黑魔道士 巴術士 召喚士 學者 占星術師 赤魔道士 青魔道士 賢者 繪靈法師"
+    },
+    "statusCategory": "beneficial"
+   },
+   "durationSeconds": {
+    "value": null,
+    "status": "not-derivable-from-local-sheets",
+    "note": "Status rows carry no duration; see links[].durationSeconds parsed from action text"
+   },
+   "links": [
+    {
+     "actionId": 7562,
+     "relation": "same-name-as-action",
+     "confidence": "medium",
+     "durationSeconds": null
+    }
+   ]
+  },
+  {
+   "id": 1324,
+   "name": "雷電",
+   "sheet": {
+    "description": "受到持續傷害",
+    "icon": {
+     "id": 210457,
+     "path": "ui/icon/210000/210457.tex"
+    },
+    "maxStacks": 0,
+    "classJobCategory": {
+     "id": 26,
+     "name": "黑魔道士"
+    },
+    "statusCategory": "detrimental"
+   },
+   "durationSeconds": {
+    "value": null,
+    "status": "not-derivable-from-local-sheets",
+    "note": "Status rows carry no duration; see links[].durationSeconds parsed from action text"
+   },
+   "links": [
+    {
+     "actionId": 144,
+     "relation": "same-name-as-action",
+     "confidence": "medium",
+     "durationSeconds": null
+    }
+   ]
+  },
+  {
+   "id": 1348,
+   "name": "睡眠",
+   "sheet": {
+    "description": "陷入沉睡，無法做出任何行動",
+    "icon": {
+     "id": 215013,
+     "path": "ui/icon/215000/215013.tex"
+    },
+    "maxStacks": 0,
+    "classJobCategory": {
+     "id": 1,
+     "name": "所有職業"
+    },
+    "statusCategory": "detrimental"
+   },
+   "durationSeconds": {
+    "value": null,
+    "status": "not-derivable-from-local-sheets",
+    "note": "Status rows carry no duration; see links[].durationSeconds parsed from action text"
+   },
+   "links": [
+    {
+     "actionId": 25880,
+     "relation": "granted-by-text",
+     "confidence": "medium",
+     "durationSeconds": null,
+     "fromLevel": 10
+    }
+   ]
+  },
+  {
+   "id": 1363,
+   "name": "睡眠",
+   "sheet": {
+    "description": "陷入沉睡，無法做出任何行動",
+    "icon": {
+     "id": 215013,
+     "path": "ui/icon/215000/215013.tex"
+    },
+    "maxStacks": 0,
+    "classJobCategory": {
+     "id": 1,
+     "name": "所有職業"
+    },
+    "statusCategory": "detrimental"
+   },
+   "durationSeconds": {
+    "value": null,
+    "status": "not-derivable-from-local-sheets",
+    "note": "Status rows carry no duration; see links[].durationSeconds parsed from action text"
+   },
+   "links": [
+    {
+     "actionId": 25880,
+     "relation": "granted-by-text",
+     "confidence": "medium",
+     "durationSeconds": null,
+     "fromLevel": 10
+    }
+   ]
+  },
+  {
+   "id": 1510,
+   "name": "睡眠",
+   "sheet": {
+    "description": "陷入沉睡，無法做出任何行動",
+    "icon": {
+     "id": 215013,
+     "path": "ui/icon/215000/215013.tex"
+    },
+    "maxStacks": 0,
+    "classJobCategory": {
+     "id": 1,
+     "name": "所有職業"
+    },
+    "statusCategory": "detrimental"
+   },
+   "durationSeconds": {
+    "value": null,
+    "status": "not-derivable-from-local-sheets",
+    "note": "Status rows carry no duration; see links[].durationSeconds parsed from action text"
+   },
+   "links": [
+    {
+     "actionId": 25880,
+     "relation": "granted-by-text",
+     "confidence": "medium",
+     "durationSeconds": null,
+     "fromLevel": 10
+    }
+   ]
+  },
+  {
+   "id": 1596,
+   "name": "睡眠",
+   "sheet": {
+    "description": "陷入沉睡，無法做出任何行動",
+    "icon": {
+     "id": 215013,
+     "path": "ui/icon/215000/215013.tex"
+    },
+    "maxStacks": 0,
+    "classJobCategory": {
+     "id": 1,
+     "name": "所有職業"
+    },
+    "statusCategory": "detrimental"
+   },
+   "durationSeconds": {
+    "value": null,
+    "status": "not-derivable-from-local-sheets",
+    "note": "Status rows carry no duration; see links[].durationSeconds parsed from action text"
+   },
+   "links": [
+    {
+     "actionId": 25880,
+     "relation": "granted-by-text",
+     "confidence": "medium",
+     "durationSeconds": null,
+     "fromLevel": 10
+    }
+   ]
+  },
+  {
+   "id": 1947,
+   "name": "睡眠",
+   "sheet": {
+    "description": "陷入沉睡，無法做出任何行動",
+    "icon": {
+     "id": 215013,
+     "path": "ui/icon/215000/215013.tex"
+    },
+    "maxStacks": 0,
+    "classJobCategory": {
+     "id": 1,
+     "name": "所有職業"
+    },
+    "statusCategory": "detrimental"
+   },
+   "durationSeconds": {
+    "value": null,
+    "status": "not-derivable-from-local-sheets",
+    "note": "Status rows carry no duration; see links[].durationSeconds parsed from action text"
+   },
+   "links": [
+    {
+     "actionId": 25880,
+     "relation": "granted-by-text",
+     "confidence": "medium",
+     "durationSeconds": null,
+     "fromLevel": 10
+    }
+   ]
+  },
+  {
+   "id": 1987,
+   "name": "即刻詠唱",
+   "sheet": {
+    "description": "下次詠唱的魔法沒有任何詠唱時間",
+    "icon": {
+     "id": 210454,
+     "path": "ui/icon/210000/210454.tex"
+    },
+    "maxStacks": 0,
+    "classJobCategory": {
+     "id": 124,
+     "name": "黑魔道士 召喚士 赤魔道士 青魔道士 繪靈法師"
+    },
+    "statusCategory": "beneficial"
+   },
+   "durationSeconds": {
+    "value": null,
+    "status": "not-derivable-from-local-sheets",
+    "note": "Status rows carry no duration; see links[].durationSeconds parsed from action text"
+   },
+   "links": [
+    {
+     "actionId": 7561,
+     "relation": "same-name-as-action",
+     "confidence": "medium",
+     "durationSeconds": null
+    }
+   ]
+  },
+  {
+   "id": 1988,
+   "name": "昏亂",
+   "sheet": {
+    "description": "攻擊所造成的傷害降低",
+    "icon": {
+     "id": 213917,
+     "path": "ui/icon/213000/213917.tex"
+    },
+    "maxStacks": 0,
+    "classJobCategory": {
+     "id": 124,
+     "name": "黑魔道士 召喚士 赤魔道士 青魔道士 繪靈法師"
+    },
+    "statusCategory": "detrimental"
+   },
+   "durationSeconds": {
+    "value": null,
+    "status": "not-derivable-from-local-sheets",
+    "note": "Status rows carry no duration; see links[].durationSeconds parsed from action text"
+   },
+   "links": [
+    {
+     "actionId": 7560,
+     "relation": "same-name-as-action",
+     "confidence": "medium",
+     "durationSeconds": null
+    }
+   ]
+  },
+  {
+   "id": 1989,
+   "name": "魔法護盾",
+   "sheet": {
+    "description": "抵消一定傷害",
+    "icon": {
+     "id": 210456,
+     "path": "ui/icon/210000/210456.tex"
+    },
+    "maxStacks": 0,
+    "classJobCategory": {
+     "id": 124,
+     "name": "黑魔道士 召喚士 赤魔道士 青魔道士 繪靈法師"
+    },
+    "statusCategory": "beneficial"
+   },
+   "durationSeconds": {
+    "value": null,
+    "status": "not-derivable-from-local-sheets",
+    "note": "Status rows carry no duration; see links[].durationSeconds parsed from action text"
+   },
+   "links": [
+    {
+     "actionId": 157,
+     "relation": "same-name-as-action",
+     "confidence": "medium",
+     "durationSeconds": null
+    }
+   ]
+  },
+  {
+   "id": 2075,
+   "name": "中雷電",
+   "sheet": {
+    "description": "受到持續傷害",
+    "icon": {
+     "id": 210458,
+     "path": "ui/icon/210000/210458.tex"
+    },
+    "maxStacks": 0,
+    "classJobCategory": {
+     "id": 26,
+     "name": "黑魔道士"
+    },
+    "statusCategory": "detrimental"
+   },
+   "durationSeconds": {
+    "value": null,
+    "status": "not-derivable-from-local-sheets",
+    "note": "Status rows carry no duration; see links[].durationSeconds parsed from action text"
+   },
+   "links": [
+    {
+     "actionId": 7447,
+     "relation": "same-name-as-action",
+     "confidence": "medium",
+     "durationSeconds": null
+    }
+   ]
+  },
+  {
+   "id": 2983,
+   "name": "睡眠",
+   "sheet": {
+    "description": "陷入沉睡，無法做出任何行動",
+    "icon": {
+     "id": 215013,
+     "path": "ui/icon/215000/215013.tex"
+    },
+    "maxStacks": 0,
+    "classJobCategory": {
+     "id": 1,
+     "name": "所有職業"
+    },
+    "statusCategory": "detrimental"
+   },
+   "durationSeconds": {
+    "value": null,
+    "status": "not-derivable-from-local-sheets",
+    "note": "Status rows carry no duration; see links[].durationSeconds parsed from action text"
+   },
+   "links": [
+    {
+     "actionId": 25880,
+     "relation": "granted-by-text",
+     "confidence": "medium",
+     "durationSeconds": null,
+     "fromLevel": 10
+    }
+   ]
+  },
+  {
+   "id": 3169,
+   "name": "通曉",
+   "sheet": {
+    "description": "可以發動穢濁",
+    "icon": {
+     "id": 214984,
+     "path": "ui/icon/214000/214984.tex"
+    },
+    "maxStacks": 0,
+    "classJobCategory": {
+     "id": 26,
+     "name": "黑魔道士"
+    },
+    "statusCategory": "beneficial"
+   },
+   "durationSeconds": {
+    "value": null,
+    "status": "not-derivable-from-local-sheets",
+    "note": "Status rows carry no duration; see links[].durationSeconds parsed from action text"
+   },
+   "links": [
+    {
+     "actionId": 7422,
+     "relation": "required-by-text"
+    },
+    {
+     "actionId": 16507,
+     "relation": "required-by-text"
+    },
+    {
+     "actionId": 25796,
+     "relation": "granted-by-text",
+     "confidence": "high",
+     "durationSeconds": null,
+     "fromLevel": 86
+    }
+   ]
+  },
+  {
+   "id": 3212,
+   "name": "星極火",
+   "sheet": {
+    "description": "可以發動大火焰",
+    "icon": {
+     "id": 210463,
+     "path": "ui/icon/210000/210463.tex"
+    },
+    "maxStacks": 0,
+    "classJobCategory": {
+     "id": 26,
+     "name": "黑魔道士"
+    },
+    "statusCategory": "beneficial"
+   },
+   "durationSeconds": {
+    "value": null,
+    "status": "not-derivable-from-local-sheets",
+    "note": "Status rows carry no duration; see links[].durationSeconds parsed from action text"
+   },
+   "links": [
+    {
+     "actionId": 141,
+     "relation": "granted-by-text",
+     "confidence": "high",
+     "durationSeconds": null,
+     "fromLevel": 2
+    },
+    {
+     "actionId": 147,
+     "relation": "granted-by-text",
+     "confidence": "high",
+     "durationSeconds": null,
+     "fromLevel": 18
+    },
+    {
+     "actionId": 158,
+     "relation": "required-by-text"
+    },
+    {
+     "actionId": 162,
+     "relation": "required-by-text"
+    },
+    {
+     "actionId": 3577,
+     "relation": "required-by-text"
+    },
+    {
+     "actionId": 16505,
+     "relation": "required-by-text"
+    }
+   ]
+  },
+  {
+   "id": 3214,
+   "name": "靈極冰",
+   "sheet": {
+    "description": "可以發動大暴雪",
+    "icon": {
+     "id": 210466,
+     "path": "ui/icon/210000/210466.tex"
+    },
+    "maxStacks": 0,
+    "classJobCategory": {
+     "id": 26,
+     "name": "黑魔道士"
+    },
+    "statusCategory": "beneficial"
+   },
+   "durationSeconds": {
+    "value": null,
+    "status": "not-derivable-from-local-sheets",
+    "note": "Status rows carry no duration; see links[].durationSeconds parsed from action text"
+   },
+   "links": [
+    {
+     "actionId": 142,
+     "relation": "granted-by-text",
+     "confidence": "high",
+     "durationSeconds": null,
+     "fromLevel": 1
+    },
+    {
+     "actionId": 25793,
+     "relation": "granted-by-text",
+     "confidence": "high",
+     "durationSeconds": null,
+     "fromLevel": 12
+    },
+    {
+     "actionId": 16506,
+     "relation": "granted-by-text",
+     "confidence": "high",
+     "durationSeconds": null,
+     "fromLevel": 35
+    },
+    {
+     "actionId": 159,
+     "relation": "required-by-text"
+    },
+    {
+     "actionId": 3576,
+     "relation": "required-by-text"
+    }
+   ]
+  },
+  {
+   "id": 3223,
+   "name": "悖論水晶",
+   "sheet": {
+    "description": "可以發動悖論",
+    "icon": {
+     "id": 214961,
+     "path": "ui/icon/214000/214961.tex"
+    },
+    "maxStacks": 0,
+    "classJobCategory": {
+     "id": 26,
+     "name": "黑魔道士"
+    },
+    "statusCategory": "beneficial"
+   },
+   "durationSeconds": {
+    "value": null,
+    "status": "not-derivable-from-local-sheets",
+    "note": "Status rows carry no duration; see links[].durationSeconds parsed from action text"
+   },
+   "links": [
+    {
+     "actionId": 158,
+     "relation": "granted-by-text",
+     "confidence": "high",
+     "durationSeconds": null,
+     "fromLevel": 90
+    },
+    {
+     "actionId": 25797,
+     "relation": "required-by-text"
+    }
+   ]
+  },
+  {
+   "id": 3466,
+   "name": "睡眠",
+   "sheet": {
+    "description": "陷入沉睡，無法做出任何行動",
+    "icon": {
+     "id": 215013,
+     "path": "ui/icon/215000/215013.tex"
+    },
+    "maxStacks": 0,
+    "classJobCategory": {
+     "id": 1,
+     "name": "所有職業"
+    },
+    "statusCategory": "detrimental"
+   },
+   "durationSeconds": {
+    "value": null,
+    "status": "not-derivable-from-local-sheets",
+    "note": "Status rows carry no duration; see links[].durationSeconds parsed from action text"
+   },
+   "links": [
+    {
+     "actionId": 25880,
+     "relation": "granted-by-text",
+     "confidence": "medium",
+     "durationSeconds": null,
+     "fromLevel": 10
+    }
+   ]
+  },
+  {
+   "id": 3870,
+   "name": "雲砧",
+   "sheet": {
+    "description": "可以發動雷系魔法",
+    "icon": {
+     "id": 212660,
+     "path": "ui/icon/212000/212660.tex"
+    },
+    "maxStacks": 0,
+    "classJobCategory": {
+     "id": 26,
+     "name": "黑魔道士"
+    },
+    "statusCategory": "beneficial"
+   },
+   "durationSeconds": {
+    "value": null,
+    "status": "not-derivable-from-local-sheets",
+    "note": "Status rows carry no duration; see links[].durationSeconds parsed from action text"
+   },
+   "links": [
+    {
+     "actionId": 144,
+     "relation": "required-by-text"
+    },
+    {
+     "actionId": 144,
+     "relation": "ActionProcStatus"
+    },
+    {
+     "actionId": 7447,
+     "relation": "required-by-text"
+    },
+    {
+     "actionId": 7447,
+     "relation": "ActionProcStatus"
+    },
+    {
+     "actionId": 158,
+     "relation": "granted-by-text",
+     "confidence": "high",
+     "durationSeconds": null,
+     "fromLevel": 30
+    },
+    {
+     "actionId": 153,
+     "relation": "required-by-text"
+    },
+    {
+     "actionId": 153,
+     "relation": "ActionProcStatus"
+    },
+    {
+     "actionId": 7420,
+     "relation": "required-by-text"
+    },
+    {
+     "actionId": 7420,
+     "relation": "ActionProcStatus"
+    },
+    {
+     "actionId": 36986,
+     "relation": "required-by-text"
+    },
+    {
+     "actionId": 36986,
+     "relation": "ActionProcStatus"
+    },
+    {
+     "actionId": 36987,
+     "relation": "required-by-text"
+    },
+    {
+     "actionId": 36987,
+     "relation": "ActionProcStatus"
+    }
+   ]
+  },
+  {
+   "id": 3871,
+   "name": "高階雷電",
+   "sheet": {
+    "description": "雷屬性持續傷害，HP逐漸流失",
+    "icon": {
+     "id": 212661,
+     "path": "ui/icon/212000/212661.tex"
+    },
+    "maxStacks": 0,
+    "classJobCategory": {
+     "id": 26,
+     "name": "黑魔道士"
+    },
+    "statusCategory": "detrimental"
+   },
+   "durationSeconds": {
+    "value": null,
+    "status": "not-derivable-from-local-sheets",
+    "note": "Status rows carry no duration; see links[].durationSeconds parsed from action text"
+   },
+   "links": [
+    {
+     "actionId": 36986,
+     "relation": "same-name-as-action",
+     "confidence": "high",
+     "durationSeconds": null
+    }
+   ]
+  },
+  {
+   "id": 3872,
+   "name": "高階中雷電",
+   "sheet": {
+    "description": "雷屬性持續傷害，HP逐漸流失",
+    "icon": {
+     "id": 212662,
+     "path": "ui/icon/212000/212662.tex"
+    },
+    "maxStacks": 0,
+    "classJobCategory": {
+     "id": 26,
+     "name": "黑魔道士"
+    },
+    "statusCategory": "detrimental"
+   },
+   "durationSeconds": {
+    "value": null,
+    "status": "not-derivable-from-local-sheets",
+    "note": "Status rows carry no duration; see links[].durationSeconds parsed from action text"
+   },
+   "links": [
+    {
+     "actionId": 36987,
+     "relation": "same-name-as-action",
+     "confidence": "high",
+     "durationSeconds": null
+    }
+   ]
+  }
+ ]
+}

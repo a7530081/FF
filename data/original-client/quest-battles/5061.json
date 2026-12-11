@@ -1,0 +1,146 @@
+{
+ "schema": "original-client-quest-battle/1",
+ "questBattleId": 5061,
+ "quest": {
+  "id": 70058,
+  "name": "超越幻想，究極武器",
+  "level": 50,
+  "nativeId": "XxcFst503_04522",
+  "groups": [
+   "msq:uldah",
+   "msq:gridania",
+   "msq:limsa",
+   "unlock:dungeon-unlock"
+  ]
+ },
+ "sheet": {
+  "timeLimit": null,
+  "timeLimitUnit": "minutes (INFERRED; the sheet gives a bare number, 30 on most rows)",
+  "levelSync": null,
+  "questBattleScene": null,
+  "label": "client-sheet"
+ },
+ "territory": {
+  "territoryTypeIds": [],
+  "sheetName": null,
+  "survey": {
+   "bg": null,
+   "served": null,
+   "servedTerritoryId": null
+  },
+  "label": "client-sheet (QUEST BATTLE TERRITORYTYPE param) ; survey = data/story/msq/quest-battle-survey.json (earlier build)"
+ },
+ "entry": {
+  "questSequence": 5,
+  "actor": {
+   "id": 1006669,
+   "define": "ACTOR2",
+   "name": "畢格斯",
+   "listenerKind": "npc",
+   "listenerRow": 20,
+   "condition": [
+    0,
+    0
+   ]
+  },
+  "headScene": 23,
+  "promptScene": 24,
+  "scenes": [
+   23,
+   24
+  ],
+  "confidence": "order-dp",
+  "basis": [
+   "weak:battle-prompt-by-proximity"
+  ],
+  "label": "client-sheet (listener row) + client-lua-static (YesNoQuestBattle define) + INFERRED (alignment; the prompt follows the briefing scene of the NPC one sequence before the duty row)"
+ },
+ "dutyListenerRows": [
+  {
+   "row": 4,
+   "listener": 5010000,
+   "sequence": 2,
+   "meaning": "content-result ToDo (completes when the duty ends); listener id >= 5000000 is not an NPC"
+  },
+  {
+   "row": 9,
+   "listener": 5020000,
+   "sequence": 3,
+   "meaning": "content-result ToDo (completes when the duty ends); listener id >= 5000000 is not an NPC"
+  },
+  {
+   "row": 14,
+   "listener": 5010000,
+   "sequence": 4,
+   "meaning": "content-result ToDo (completes when the duty ends); listener id >= 5000000 is not an NPC"
+  },
+  {
+   "row": 19,
+   "listener": 5020000,
+   "sequence": 5,
+   "meaning": "content-result ToDo (completes when the duty ends); listener id >= 5000000 is not an NPC"
+  },
+  {
+   "row": 29,
+   "listener": 5020000,
+   "sequence": 7,
+   "meaning": "content-result ToDo (completes when the duty ends); listener id >= 5000000 is not an NPC"
+  }
+ ],
+ "resultSequence": 2,
+ "objective": {
+  "text": "突破天幕魔導城",
+  "label": "client-sheet (TODO text; macros unresolved)"
+ },
+ "allies": {
+  "named": [],
+  "layout": [],
+  "label": "client-sheet params (ids) + pack-reference (Level row cross-check)"
+ },
+ "enemies": {
+  "layout": [],
+  "waveGroups": {},
+  "count": 0,
+  "nameNote": "BNpcName is NOT bound by any local source for these placements; nameCandidate is reference tier only (AGENTS.md: placement evidence is separate from BNpcBase/ModelChara)"
+ },
+ "otherLayout": [],
+ "cutscenes": [],
+ "yellKeys": [],
+ "winLose": {
+  "win": {
+   "source": "none",
+   "adapted": "all enemies of every listed wave defeated (boss wave last)",
+   "label": "改編"
+  },
+  "lose": {
+   "source": "none",
+   "adapted": "player KO (allies do not count) -> duty fails, return to the entry point, quest stays at the same sequence",
+   "label": "改編"
+  },
+  "timeLimit": {
+   "source": "client-sheet",
+   "value": null,
+   "failureRule": "改編: timeout counts as lose"
+  }
+ },
+ "enemyActions": {
+  "candidates": [],
+  "note": "owner, schedule and probability are UNKNOWN in every local source; candidates are DEF_ACTION_* params joined to Action rows only",
+  "videoObservedCasts": null
+ },
+ "adaptedProposal": {
+  "label": "改編 (adapted; not original behaviour)",
+  "start": null,
+  "waves": [],
+  "enemyActionRule": "use the DEF_ACTION candidates at the generic enemy cadence of the project's field rule; none of the timings is from source",
+  "sourceAdaptation": null
+ },
+ "layoutIdentityCandidates": null,
+ "tiers": {
+  "sheet": "client-sheet",
+  "layout": "pack-reference",
+  "names": "reference candidate only",
+  "script": "client-lua-static",
+  "proposal": "改編"
+ }
+}

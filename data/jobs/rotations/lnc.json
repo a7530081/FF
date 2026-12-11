@@ -1,0 +1,689 @@
+{
+ "schemaVersion": 1,
+ "job": "LNC",
+ "jobId": 4,
+ "names": {
+  "tc": "槍術士",
+  "en": "Lancer"
+ },
+ "kind": "class",
+ "inheritsClass": null,
+ "clientVersion": "2026.11.05.0000.0000",
+ "dataBasis": "TC Action/Trait sheets read via tools/job_audit/local_excel.py; tooltip text in work/job_rotations/jobdata/LNC.json",
+ "patchNotes": "Lancer is the class (Lv1-30) of Dragoon. The sheet's LNC list carries Lv1-30 actions only; 猛槍 (Lv30) is quest-gated (65975) and effectively the first Dragoon button. Balance leveling guide (Patch 7.5 header) is a Dragoon guide whose 1-17, 18-25 and 26-49 blocks describe the same kit; it does not mention Lancer by name. ffxivguild is a 2020 Shadowbringers page (archived): its Lv1-30 skill list matches TC levels (Life Surge 6, Piercing Talon 15, Disembowel 18, Full Thrust 26) but the page is not version-current. Icy Veins and 灰機 returned 403.",
+ "sources": [
+  {
+   "id": "S1",
+   "name": "TC local Action/Trait sheets (LNC)",
+   "url": "local:D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd (Action, Trait, TraitTransient) via work/job_rotations/jobdata/LNC.json",
+   "type": "tc-local-sheet",
+   "patch": "2026.11.05 client (7.3-era data)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "read",
+   "note": "rows 75, 78, 83, 90, 87, 84, 85, 7541, 7863, 7542, 7549 (and role rows)"
+  },
+  {
+   "id": "B_DRG_LV",
+   "name": "The Balance: Dragoon Leveling Guide",
+   "url": "https://thebalanceffxiv.com/jobs/melee/dragoon/leveling-guide",
+   "type": "community",
+   "patch": "header Patch 7.5, updated 2026-06-27 (changelog tail says 7.4 bump)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200",
+   "note": "Per-level-range GCD lists. Covers DRG levels 1-100 in ranges 1-17, 18-25, 26-49, 50-55, 56-57, 58-63, 64-100. Does not cover Lancer as a separate class page, but levels 1-30 content is the same kit. Some of its heading levels differ from the TC sheet (e.g. Doom Spike listed in the 26-49 block; TC unlocks it at 40)."
+  },
+  {
+   "id": "B_DRG_BASIC",
+   "name": "The Balance: Dragoon basic guide",
+   "url": "https://www.thebalanceffxiv.com/jobs/melee/dragoon/basic-guide/",
+   "type": "community",
+   "patch": "Patch 7.5, updated 2026-06-27",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200",
+   "note": "Level 100 content: 10-GCD loop, Life Surge, High Jump, Dragonfire Dive, Wyrmwind Thrust, AoE thresholds, positionals."
+  },
+  {
+   "id": "L_LNC",
+   "name": "ffxivguild.com: Lancer leveling guide (Shb updated)",
+   "url": "https://ffxivguild.com/?p=8297",
+   "type": "community",
+   "patch": "Shadowbringers (2020)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200",
+   "note": "Old guide, archived. Levels 1-30 skill list and rotation (keep Disembowel up, filler True>Vorpal>Full, Life Surge before Full Thrust, no AoE). Skill unlock levels in it differ from the TC sheet (e.g. Lance Charge at 30 matches; Bloodbath/Second Wind at 12/8 match)."
+  },
+  {
+   "id": "X_IV_DRGLV",
+   "name": "Icy Veins: Dragoon leveling",
+   "url": "https://www.icy-veins.com/ffxiv/dragoon-leveling",
+   "type": "community",
+   "patch": "7.55",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "HTTP 403",
+   "note": "Blocked; closed."
+  },
+  {
+   "id": "X_HJ_DRG",
+   "name": "灰機 Wiki: 龙骑士",
+   "url": "https://ff14.huijiwiki.com/wiki/龙骑士",
+   "type": "huiji",
+   "patch": "unknown",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "HTTP 403",
+   "note": "Web reader blocked. A web search for the wiki's summoner rotation page returned no huijiwiki URLs."
+  }
+ ],
+ "conditionVocabulary": [
+  "see work/job_rotations/SCHEMA.md for the base vocabulary",
+  "target.in_melee_range absent  (target farther than melee reach; new form)",
+  "self.hp.pct<op>N  (own HP percent; new form)",
+  "combo.branch.last:buff|pure  (which 5-hit chain the previously COMPLETED combo was: the Power Surge/DoT chain via the Disembowel-line action, or the Vorpal-line chain; new form)",
+  "combo.step.hit2  (the previous GCD was the first hit of a combo, i.e. the planner is choosing the second hit; new form)",
+  "status.target:<name> remaining<=Ns  (own DoT on the current target)",
+  "target.ttk<=Ns  (expected time to kill; new form)",
+  "ally.dead.count>=N, ally.has_debuff:<kind>, ally.hp.pct<op>N, ally.is_tank  (healer-only forms)",
+  "combo.last:<id>|<id>  (either action id was the previous combo action; new form)",
+  "positional.ok:rear|flank  (current facing satisfies the positional; new form)",
+  "incoming.knockback  (encounter script says a knockback/pull is coming; new form)",
+  "target.in_melee_range present|absent",
+  "enemies.near.target(5)==2  (exactly two enemies; the schema >=N form combined with <3)",
+  "combat.imminent  (pull countdown running / pre-pull window; new form)",
+  "party.member.hp.pct<op>N, tank.hp.pct<op>N, party.avg.hp.pct<op>N  (healer-only HP forms)",
+  "gauge:<name><op>N  also covers stack counters such as 乙太超流 stacks, 天龍眼 stacks, 龍眼 flag, fairy gauge"
+ ],
+ "brackets": [
+  {
+   "id": "LNC.b1",
+   "levelMin": 1,
+   "levelMax": 3,
+   "kitChange": "Class start: only 精準刺 (75).",
+   "newActions": [
+    {
+     "id": 75,
+     "name": "精準刺",
+     "lv": 1
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "LNC.b1.st.1",
+     "when": "Only GCD available",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 75,
+       "name": "精準刺",
+       "en": "True Thrust"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Single GCD attack in the kit at Lv1-3 (rows 75 only).",
+     "note": ""
+    }
+   ],
+   "aoe": null,
+   "opener": null,
+   "burst": [],
+   "resource": [],
+   "upkeep": [],
+   "movement": [],
+   "defensiveUtility": []
+  },
+  {
+   "id": "LNC.b2",
+   "levelMin": 4,
+   "levelMax": 17,
+   "kitChange": "貫通刺 (78, Lv4, combo from 75) forms the 2-hit combo; 龍劍 (83, Lv6) guarantees a crit and heals; role actions 內丹 (Lv8), 掃腿 (Lv10), 浴血 (Lv12); 貫穿尖 (90, Lv15, ranged filler, quest-gated).",
+   "newActions": [
+    {
+     "id": 78,
+     "name": "貫通刺",
+     "lv": 4
+    },
+    {
+     "id": 83,
+     "name": "龍劍",
+     "lv": 6
+    },
+    {
+     "id": 7541,
+     "name": "內丹",
+     "lv": 8
+    },
+    {
+     "id": 7863,
+     "name": "掃腿",
+     "lv": 10
+    },
+    {
+     "id": 7542,
+     "name": "浴血",
+     "lv": 12
+    },
+    {
+     "id": 90,
+     "name": "貫穿尖",
+     "lv": 15
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "LNC.b2.st.1",
+     "when": "Previous GCD was 精準刺 and the combo window is open",
+     "cond": [
+      "combo.last:75",
+      "combo.window"
+     ],
+     "do": [
+      {
+       "actionId": 78,
+       "name": "貫通刺",
+       "en": "Vorpal Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV",
+      "L_LNC"
+     ],
+     "note": "Both guides give True Thrust -> Vorpal Thrust as the whole single-target loop at this level range. Potencies of 75/78 are blank in the sheet (conditional text), so no numeric comparison is made."
+    },
+    {
+     "id": "LNC.b2.st.2",
+     "when": "Otherwise start the combo",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 75,
+       "name": "精準刺",
+       "en": "True Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV",
+      "L_LNC"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": null,
+   "opener": null,
+   "burst": [
+    {
+     "id": "LNC.b2.burst.1",
+     "when": "Life Surge right before the combo finisher (貫通刺) whenever ready",
+     "cond": [
+      "level>=6",
+      "cooldown.ready:83",
+      "combo.last:75"
+     ],
+     "do": [
+      {
+       "actionId": 83,
+       "name": "龍劍",
+       "en": "Life Surge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV",
+      "L_LNC"
+     ],
+     "note": "Balance 1-17: Life Surge is paired with Vorpal Thrust, the strongest weaponskill at this point. 40s recast, one charge (second charge only from Lv88, trait 438). Weave it before pressing 78."
+    }
+   ],
+   "resource": [],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "LNC.b2.mv.1",
+     "when": "Target out of melee reach (mechanic or chase)",
+     "cond": [
+      "level>=15",
+      "target.in_melee_range absent"
+     ],
+     "do": [
+      {
+       "actionId": 90,
+       "name": "貫穿尖",
+       "en": "Piercing Talon"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC",
+      "L_LNC"
+     ],
+     "note": "Piercing Talon is a ranged (20 range) filler used only when melee is impossible. The base potency is blank in the sheet; it unlocks via a job quest (unlockLink 65591), so require the quest flag as well as the level."
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "LNC.b2.def.1",
+     "when": "Low HP and no healer help (solo / quest content)",
+     "cond": [
+      "level>=8",
+      "self.hp.pct<=50",
+      "cooldown.ready:7541"
+     ],
+     "do": [
+      {
+       "actionId": 7541,
+       "name": "內丹",
+       "en": "Second Wind"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "note": "L_LNC describes Second Wind as the instant self-heal; the HP threshold is a tunable, not sourced."
+    },
+    {
+     "id": "LNC.b2.def.2",
+     "when": "Enemy cast should be stopped and the enemy is stun-able",
+     "cond": [
+      "level>=10",
+      "enemy.casting.interruptible",
+      "cooldown.ready:7863"
+     ],
+     "do": [
+      {
+       "actionId": 7863,
+       "name": "掃腿",
+       "en": "Leg Sweep"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "L_LNC"
+     ],
+     "note": "L_LNC calls Leg Sweep an instant stun useful for interrupts (3s stun in the sheet). Bosses are normally immune; check stun immunity in the encounter data."
+    },
+    {
+     "id": "LNC.b2.def.3",
+     "when": "Sustained melee damage on self",
+     "cond": [
+      "level>=12",
+      "self.hp.pct<=70",
+      "cooldown.ready:7542"
+     ],
+     "do": [
+      {
+       "actionId": 7542,
+       "name": "浴血",
+       "en": "Bloodbath"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "L_LNC"
+     ],
+     "note": "Bloodbath converts a share of physical damage to HP for 20s; threshold is a tunable."
+    }
+   ]
+  },
+  {
+   "id": "LNC.b3",
+   "levelMin": 18,
+   "levelMax": 25,
+   "kitChange": "開膛槍 (87, Lv18, combo from 75) is the buffing 2-hit combo (sets the +10% 龍槍 buff per the Balance); 牽制 (7549, Lv22).",
+   "newActions": [
+    {
+     "id": 87,
+     "name": "開膛槍",
+     "lv": 18
+    },
+    {
+     "id": 7549,
+     "name": "牽制",
+     "lv": 22
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "LNC.b3.st.1",
+     "when": "Previous GCD was 精準刺 and the 龍槍 buff is missing or about to lapse",
+     "cond": [
+      "combo.step.hit2",
+      "status.self:龍槍 absent"
+     ],
+     "do": [
+      {
+       "actionId": 87,
+       "name": "開膛槍",
+       "en": "Disembowel"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": "Balance 18-25: keep Power Surge up at all times; apply it, then use the pure damage combo until it needs reapplying. TC tooltip text for 87 is blank at this level, so the buff duration (30s) is the Balance/Global value (the sheet itself states 30s for 龍槍 on 螺旋擊/音速刺)."
+    },
+    {
+     "id": "LNC.b3.st.2",
+     "when": "Same step but buff has <=5s left (refresh before it can lapse)",
+     "cond": [
+      "combo.step.hit2",
+      "status.self:龍槍 remaining<=5s"
+     ],
+     "do": [
+      {
+       "actionId": 87,
+       "name": "開膛槍",
+       "en": "Disembowel"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1",
+      "B_DRG_LV"
+     ],
+     "arithmetic": "Decision is made when the 2nd hit is about to be cast at time t. If the pure combo (78) is chosen, the next decision is 2 GCDs later = t+5.0s. The buff must still be up then, so refresh when remaining <= 5.0s. Buff 30s = 12 GCDs; cycle = 1 buffing combo + 4 pure combos (about 25s).",
+     "note": "Thresholds assume 2.5s GCD (cdg 58 recast 2.5)."
+    },
+    {
+     "id": "LNC.b3.st.3",
+     "when": "Previous GCD was 精準刺, buff healthy",
+     "cond": [
+      "combo.step.hit2"
+     ],
+     "do": [
+      {
+       "actionId": 78,
+       "name": "貫通刺",
+       "en": "Vorpal Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": "Pure damage filler combo: True Thrust -> Vorpal Thrust."
+    },
+    {
+     "id": "LNC.b3.st.4",
+     "when": "Otherwise start the combo",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 75,
+       "name": "精準刺",
+       "en": "True Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": null,
+   "opener": null,
+   "burst": [
+    {
+     "id": "LNC.b3.burst.1",
+     "when": "Life Surge with 貫通刺 (the Balance keeps it on Vorpal Thrust until Full Thrust exists)",
+     "cond": [
+      "cooldown.ready:83",
+      "combo.step.hit2",
+      "status.self:龍槍 remaining>5s"
+     ],
+     "do": [
+      {
+       "actionId": 83,
+       "name": "龍劍",
+       "en": "Life Surge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": "Do not spend it on the buffing branch (87): the guaranteed crit is wasted on the lower-potency finisher."
+    }
+   ],
+   "resource": [],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "LNC.b3.mv.1",
+     "when": "Out of melee reach",
+     "cond": [
+      "target.in_melee_range absent"
+     ],
+     "do": [
+      {
+       "actionId": 90,
+       "name": "貫穿尖",
+       "en": "Piercing Talon"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC",
+      "L_LNC"
+     ],
+     "note": ""
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "LNC.b3.def.1",
+     "when": "Feint on heavy physical hits (boss auto/raidwide tuned by encounter data)",
+     "cond": [
+      "level>=22",
+      "incoming.raidwide",
+      "cooldown.ready:7549"
+     ],
+     "do": [
+      {
+       "actionId": 7549,
+       "name": "牽制",
+       "en": "Feint"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "B_DRG_LV"
+     ],
+     "note": "Balance lists Feint among the survival tools; exact use timing is not stated. Treat as a tunable (-10% physical / -5% magic damage from the target, 90s)."
+    }
+   ]
+  },
+  {
+   "id": "LNC.b4",
+   "levelMin": 26,
+   "levelMax": 30,
+   "kitChange": "直刺 (84, Lv26, 3rd hit after 貫通刺, combo 380 potency). Class cap is Lv30; 猛槍 (85, Lv30, quest-gated 65975) appears in the LNC sheet but is a DRG action in practice.",
+   "newActions": [
+    {
+     "id": 84,
+     "name": "直刺",
+     "lv": 26
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "LNC.b4.st.1",
+     "when": "Previous GCD was 貫通刺",
+     "cond": [
+      "combo.last:78"
+     ],
+     "do": [
+      {
+       "actionId": 84,
+       "name": "直刺",
+       "en": "Full Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV",
+      "L_LNC"
+     ],
+     "note": "Sheet row 84: 100 potency, 380 inside the combo."
+    },
+    {
+     "id": "LNC.b4.st.2",
+     "when": "Previous GCD was 精準刺 and the 龍槍 buff is missing or <=7.5s",
+     "cond": [
+      "combo.step.hit2",
+      "status.self:龍槍 absent"
+     ],
+     "do": [
+      {
+       "actionId": 87,
+       "name": "開膛槍",
+       "en": "Disembowel"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV",
+      "L_LNC"
+     ],
+     "note": "Balance 26-49 and the old guide agree: buffing combo is True Thrust -> Disembowel, applied manually."
+    },
+    {
+     "id": "LNC.b4.st.3",
+     "when": "Same step, buff <=7.5s left",
+     "cond": [
+      "combo.step.hit2",
+      "status.self:龍槍 remaining<=7.5s"
+     ],
+     "do": [
+      {
+       "actionId": 87,
+       "name": "開膛槍",
+       "en": "Disembowel"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1",
+      "B_DRG_LV"
+     ],
+     "arithmetic": "Pure combo is now 3 GCDs, so after choosing it at time t the next decision is t+7.5s; refresh if remaining <= 7.5s. Cycle = 1 buffing (2 GCD) + 3 pure (9 GCD) = 11 GCD = 27.5s < 30s buff.",
+     "note": ""
+    },
+    {
+     "id": "LNC.b4.st.4",
+     "when": "Previous GCD was 精準刺, buff healthy",
+     "cond": [
+      "combo.step.hit2"
+     ],
+     "do": [
+      {
+       "actionId": 78,
+       "name": "貫通刺",
+       "en": "Vorpal Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV",
+      "L_LNC"
+     ],
+     "note": ""
+    },
+    {
+     "id": "LNC.b4.st.5",
+     "when": "Otherwise start the combo",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 75,
+       "name": "精準刺",
+       "en": "True Thrust"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV",
+      "L_LNC"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": null,
+   "opener": null,
+   "burst": [
+    {
+     "id": "LNC.b4.burst.1",
+     "when": "Life Surge on 直刺 (now the strongest finisher)",
+     "cond": [
+      "level>=26",
+      "cooldown.ready:83",
+      "combo.last:78"
+     ],
+     "do": [
+      {
+       "actionId": 83,
+       "name": "龍劍",
+       "en": "Life Surge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_LV",
+      "L_LNC"
+     ],
+     "note": "Balance 26-49: Life Surge is now paired with Full Thrust. Weave before pressing 84."
+    }
+   ],
+   "resource": [],
+   "upkeep": [
+    {
+     "id": "LNC.b4.upkeep.1",
+     "when": "Refresh 牽制 / use 浴血 / 內丹 as in earlier bracket",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 7541,
+       "name": "內丹",
+       "en": "Second Wind"
+      }
+     ],
+     "basis": "recall",
+     "sources": [
+      "L_LNC"
+     ],
+     "note": "Role-action rules from LNC.b2 and LNC.b3 carry over unchanged."
+    }
+   ],
+   "movement": [
+    {
+     "id": "LNC.b4.mv.1",
+     "when": "Out of melee reach",
+     "cond": [
+      "target.in_melee_range absent"
+     ],
+     "do": [
+      {
+       "actionId": 90,
+       "name": "貫穿尖",
+       "en": "Piercing Talon"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_DRG_BASIC",
+      "L_LNC"
+     ],
+     "note": ""
+    }
+   ],
+   "defensiveUtility": []
+  }
+ ],
+ "openQuestions": [
+  "Potencies of 精準刺/貫通刺/開膛槍 below Lv76 are blank in the sheet; no numeric comparison was made.",
+  "Second Wind / Bloodbath / Leg Sweep / Feint use thresholds are tunables (recall), not sourced.",
+  "Buff duration of 開膛槍 (30s) is from the Balance/Global; the sheet text for Lv18 is blank."
+ ]
+}

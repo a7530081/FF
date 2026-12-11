@@ -1,0 +1,1046 @@
+{
+ "schemaVersion": 1,
+ "tool": "lane-duty/2026-12-07.1",
+ "status": "candidate-data; engineering only; nothing verified in the client; names verbatim from the installed TC sheets",
+ "duty": {
+  "cfc": 56,
+  "tcName": "伊弗利特討伐戰",
+  "nameSource": "client_sheet",
+  "dutyClass": "trial",
+  "territoryType": 1045,
+  "territoryName": "w1fa_re",
+  "bg": "w1fa",
+  "placeName": "炎帝陵",
+  "instanceContentRow": 20001,
+  "contentMemberTypeId": 2,
+  "totalPlayers": 4,
+  "parties": 1,
+  "rolesPerPartySheet": {
+   "tank": 1,
+   "healer": 1,
+   "melee": 1,
+   "ranged": 1
+  },
+  "rolesNote": "sheet value; order tank/healer/melee/ranged INFERRED",
+  "levelRequired": 20,
+  "levelSync": 22,
+  "timeLimitMin": 60,
+  "allowUndersized": true,
+  "unlock": {
+   "msqQuest": {
+    "id": 65879,
+    "tcName": "凶猛火神伊弗利特",
+    "param": "INSTANCEDUNGEON0",
+    "order": 92
+   },
+   "cfcUnlockQuest": null,
+   "note": "the MSQ quest has an INSTANCEDUNGEON# parameter naming this duty (parameter meaning INFERRED); CFC.UnlockQuest is empty for this row"
+  },
+  "dawnContentRow": 203,
+  "dawnNote": "Duty Support row exists (kind INFERRED from row range); the client Duty Support window can list it"
+ },
+ "instanceContent": {
+  "readAndCrossChecked": {
+   "TimeLimitmin": 60,
+   "WinBGM": 18,
+   "BGM": 120,
+   "ContentFinderCondition": 56,
+   "InstanceContentType": 4
+  },
+  "inferredColumns": {
+   "NewPlayerBonusGil": 1500,
+   "NewPlayerBonusExp": 90,
+   "FinalBossExp": 174,
+   "Cutscene": 86
+  },
+  "inferenceNote": "pinned schema state/test-work/story-schemas/InstanceContent.yml; docs/dungeon-audio.md warns that equal column counts do not prove alignment. Only TimeLimit/WinBGM/BGM/CFC/type were cross-checked (catalogue and audio docs). 'BNpcBaseBoss' holds a BNpcName id (it equals the encounter key of the final boss: INFERRED); BossExp/Cutscene/LGBEventRange/Unknown6 are INFERRED labels.",
+  "bossNameLink": {
+   "bnpcNameId": null,
+   "tcName": null,
+   "tier": "INFERRED"
+  },
+  "lgbEventRangeMatch": []
+ },
+ "text": {
+  "instanceContentTextData": [
+   {
+    "id": 2600,
+    "text": "勇猛無比……\n神之力量！震懾四方！",
+    "linkedAs": [
+     "ObjectiveStart"
+    ]
+   },
+   {
+    "id": 2601,
+    "text": "驍勇善戰……\n螻蟻之輩！妄想弒神？",
+    "linkedAs": []
+   },
+   {
+    "id": 2602,
+    "text": "兵貴神速……\n火獄之楔！施以審判！",
+    "linkedAs": []
+   },
+   {
+    "id": 2603,
+    "text": "永垂不朽……\n地獄業火！燃燒殆盡！",
+    "linkedAs": []
+   },
+   {
+    "id": 2604,
+    "text": "堂堂正正……\n吾之敵手！不愧其名！",
+    "linkedAs": []
+   },
+   {
+    "id": 2605,
+    "text": "不共戴天……\n祝福光芒……莫非命也……",
+    "linkedAs": [
+     "ObjectiveEnd"
+    ]
+   }
+  ],
+  "ranges": "full id range from the lowest to the highest of the four linked ids, non-empty rows only; for trials the linked 'objective' ids are boss speech lines, not objectives",
+  "leavePromptRows": [
+   {
+    "id": 1,
+    "text": "要離開〔…〕嗎？"
+   },
+   {
+    "id": 2,
+    "text": "單獨離開"
+   },
+   {
+    "id": 3,
+    "text": "全體離開"
+   },
+   {
+    "id": 4,
+    "text": "取消"
+   },
+   {
+    "id": 5,
+    "text": "打倒〔…〕"
+   }
+  ],
+  "tier": "client_sheet"
+ },
+ "rewards": {
+  "instanceContentRewardItemRow": null,
+  "columns": "raw (item ids / counts not decoded: meaning unknown-to-measure)",
+  "exp_gil": {
+   "NewPlayerBonusGil": 1500,
+   "NewPlayerBonusExp": 90,
+   "FinalBossExp": 174
+  },
+  "tier": "client_sheet values, INFERRED column meaning"
+ },
+ "audio": {
+  "bgmOverride": 120,
+  "winBgm": 18,
+  "territoryBgm": "see docs/dungeon-audio.md (TerritoryType BGM -> BGMSituation); not re-read here",
+  "tier": "client_sheet"
+ },
+ "cutscene": {
+  "cutsceneRow": 86,
+  "tier": "INFERRED",
+  "note": "InstanceContent column labelled Cutscene by the pinned schema; whether it is the entry or the clear cutscene is unknown-to-measure"
+ },
+ "directorSheets": {
+  "ContentTodo": null,
+  "ContentDirectorBattleTalk": null,
+  "ContentDirectorManagedSG": null,
+  "note": "read with a local subrow reader (work/lane-duty/tools/build_duties.py read_sub); raw values",
+  "tier": "client_sheet"
+ },
+ "layout": {
+  "source": "state/conversion-cache/territories/w1fa/scene/markers.json",
+  "tier": "client_layout",
+  "gap": null,
+  "popRanges": [
+   {
+    "instanceId": 6472069,
+    "layer": "LVD_gimmick_ec003_02",
+    "position": [
+     0.0,
+     0.0,
+     4.1
+    ],
+    "rotationRad": -8.7422784e-08,
+    "layerSets": [
+     2
+    ],
+    "tier": "client_layout"
+   }
+  ],
+  "popRangeNote": "which PopRange is the arrival point is unknown-to-measure (InitZone PopRange field @0xc); candidates only",
+  "eventRanges": [],
+  "mapRangeCount": 0
+ },
+ "eventObjects": [
+  {
+   "instanceId": 4177871,
+   "eobjBase": 2000182,
+   "tcName": null,
+   "layer": "LVD_gimmick_01",
+   "position": [
+    -16.0,
+    0.0,
+    0.0
+   ],
+   "layerSets": [
+    3,
+    16777217,
+    352,
+    0
+   ],
+   "boundInstanceId": 4177874,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 4177870,
+   "eobjBase": 2000139,
+   "tcName": "退出點",
+   "layer": "LVD_gimmick_01",
+   "position": [
+    16.0,
+    0.0,
+    0.0
+   ],
+   "layerSets": [
+    3,
+    16777217,
+    352,
+    0
+   ],
+   "boundInstanceId": 0,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 6472550,
+   "eobjBase": 2007452,
+   "tcName": null,
+   "layer": "LVD_gimmick_ec003_01",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "layerSets": [
+    1
+   ],
+   "boundInstanceId": 0,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 6479100,
+   "eobjBase": 2007454,
+   "tcName": "傳輸乙太",
+   "layer": "LVD_gimmick_ec003_02",
+   "position": [
+    0.0,
+    0.0,
+    11.3
+   ],
+   "layerSets": [
+    2
+   ],
+   "boundInstanceId": 0,
+   "tier": "client_layout"
+  }
+ ],
+ "eventNpcs": [
+  {
+   "instanceId": 6573606,
+   "enpcBase": 1018442,
+   "layer": "LVD_bnpc_ec003",
+   "position": [
+    0.0,
+    -20.0,
+    0.0
+   ],
+   "rotationRad": 0,
+   "moveAi": 1,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 6573608,
+   "enpcBase": 1018443,
+   "layer": "LVD_bnpc_ec003",
+   "position": [
+    0.0,
+    -20.0,
+    0.0
+   ],
+   "rotationRad": 0,
+   "moveAi": 1,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 9303228,
+   "enpcBase": 1043359,
+   "layer": "LVD_FaithLayout",
+   "position": [
+    -5.3932,
+    0.0,
+    -2.3349
+   ],
+   "rotationRad": 1.5707964,
+   "moveAi": 0,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 9303229,
+   "enpcBase": 1043360,
+   "layer": "LVD_FaithLayout",
+   "position": [
+    -6.3932,
+    0.0,
+    0.489
+   ],
+   "rotationRad": 1.5357556,
+   "moveAi": 0,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 9303230,
+   "enpcBase": 1043361,
+   "layer": "LVD_FaithLayout",
+   "position": [
+    -5.7906,
+    -0.0,
+    -0.7054
+   ],
+   "rotationRad": 1.5300549,
+   "moveAi": 0,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 9303231,
+   "enpcBase": 1043362,
+   "layer": "LVD_FaithLayout",
+   "position": [
+    -5.296,
+    0.0,
+    1.8285
+   ],
+   "rotationRad": 1.4871951,
+   "moveAi": 0,
+   "tier": "client_layout"
+  }
+ ],
+ "coffers": {
+  "markers": [
+   {
+    "instanceId": 4300444,
+    "layer": "LVD_treasure_01",
+    "position": [
+     5.0,
+     0.0,
+     0.0
+    ],
+    "treasureRow": 202,
+    "baseIdField": 0,
+    "tier": "client_layout",
+    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+    "observed": "layout-only",
+    "layoutOnlyNote": "layout-only, may belong to the sibling territory (the bg is shared with other territory ids) or to an inactive layer set; no AkuTrack Treasure observation with this row in this territory"
+   },
+   {
+    "instanceId": 4378657,
+    "layer": "LVD_treasure_02",
+    "position": [
+     5.0,
+     0.0,
+     0.0
+    ],
+    "treasureRow": 226,
+    "baseIdField": 0,
+    "tier": "client_layout",
+    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+    "observed": "layout-only",
+    "layoutOnlyNote": "layout-only, may belong to the sibling territory (the bg is shared with other territory ids) or to an inactive layer set; no AkuTrack Treasure observation with this row in this territory"
+   }
+  ],
+  "observedLootTables": [],
+  "crossCheck": []
+ },
+ "exit": {
+  "observedExitObjects": [
+   {
+    "eobjBase": 2000139,
+    "tcName": "退出點",
+    "position": [
+     16.0,
+     0.0,
+     0.0
+    ],
+    "tier": "observation_cluster"
+   }
+  ],
+  "layoutExitMarkers": [],
+  "note": "EObj base 2000139 is the exit object (TC name 退出點, read from EObjName). Not present in the baked markers of s1d1/f1d1/w1d1; instanced exit position: see observed rows (empty = unknown-to-measure)"
+ },
+ "rooms": [
+  {
+   "roomId": "LVD_bnpc_01",
+   "idRule": "encounter layer name (client layer name from the legacy export)",
+   "centroid": [
+    17.1,
+    0.0,
+    0.0
+   ],
+   "bbox": [
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     36.3,
+     0.0,
+     0.0
+    ]
+   ],
+   "placeName": null,
+   "monsterGroups": [
+    "1045.ambient.1185.207",
+    "1045.ambient.1185.401",
+    "1045.ambient.1186.208"
+   ]
+  }
+ ],
+ "monsterGroups": [
+  {
+   "groupKey": "1045.ambient.1185.207",
+   "placement": {
+    "bnpcNameId": 1185,
+    "tcName": "伊弗利特",
+    "level": [
+     20,
+     20
+    ],
+    "count": 1,
+    "layers": [
+     "LVD_bnpc_01"
+    ],
+    "points": [
+     {
+      "instanceId": 4126276,
+      "position": [
+       15.0,
+       0.0,
+       0.0
+      ],
+      "rotationRad": -1.5708,
+      "layer": "LVD_bnpc_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1045.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 207,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     207,
+     401
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1045.ambient.1185.401",
+   "placement": {
+    "bnpcNameId": 1185,
+    "tcName": "伊弗利特",
+    "level": [
+     20,
+     20
+    ],
+    "count": 1,
+    "layers": [
+     "LVD_bnpc_01"
+    ],
+    "points": [
+     {
+      "instanceId": 4126284,
+      "position": [
+       36.3,
+       0.0,
+       0.0
+      ],
+      "rotationRad": -0.0,
+      "layer": "LVD_bnpc_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1045.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 401,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     207,
+     401
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1045.ambient.1186.208",
+   "placement": {
+    "bnpcNameId": 1186,
+    "tcName": "火獄之楔",
+    "level": [
+     20,
+     20
+    ],
+    "count": 1,
+    "layers": [
+     "LVD_bnpc_01"
+    ],
+    "points": [
+     {
+      "instanceId": 4126281,
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotationRad": -0.0,
+      "layer": "LVD_bnpc_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1045.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 208,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     208
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  }
+ ],
+ "observedOnlyNames": [],
+ "excludedByBuilder": [],
+ "bosses": [
+  {
+   "role": "final",
+   "bnpcNameId": 1185,
+   "tcName": "伊弗利特",
+   "placementGroups": [
+    "1045.ambient.1185.207",
+    "1045.ambient.1185.401"
+   ],
+   "placementBaseCandidates": [
+    207,
+    401
+   ],
+   "observedBases": {
+    "207": 13,
+    "401": 6
+   },
+   "bossMod": {
+    "bossModNamespaces": [
+     "BossMod.RealmReborn.Trial.T01IfritN"
+    ],
+    "actors": {
+     "Boss": {
+      "base": 207,
+      "comment": "x1"
+     },
+     "InfernalNail": {
+      "base": 208,
+      "comment": "spawn during fight"
+     },
+     "Helper": {
+      "base": 401,
+      "comment": "x19"
+     }
+    },
+    "mechanics": [
+     {
+      "mechanic": "AutoAttack",
+      "caster": "Boss",
+      "casterBaseCandidate": 207,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "player",
+      "bossModComment": "Boss->player, no cast",
+      "tcAction": {
+       "actionId": 872,
+       "tcRow": true,
+       "tcName": "攻擊",
+       "castSec": 0.0,
+       "recastSec": 0.0,
+       "effectRange": 0,
+       "castType": 1,
+       "omen": 0,
+       "actionCategory": 1,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T01IfritN/T01IfritN.cs#L12",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "mechanic": "Incinerate",
+      "caster": "Boss",
+      "casterBaseCandidate": 207,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "self",
+      "bossModComment": "Boss->self, no cast, range 10+R ?-degree cone cleave",
+      "tcAction": {
+       "actionId": 453,
+       "tcRow": true,
+       "tcName": "焚燬",
+       "castSec": 0.0,
+       "recastSec": 0.0,
+       "effectRange": 10,
+       "castType": 3,
+       "omen": 0,
+       "actionCategory": 3,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T01IfritN/T01IfritN.cs#L13",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "mechanic": "VulcanBurst",
+      "caster": "Boss",
+      "casterBaseCandidate": 207,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "self",
+      "bossModComment": "Boss->self, no cast, range 16+R circle unavoidable aoe with knockback ?",
+      "tcAction": {
+       "actionId": 454,
+       "tcRow": true,
+       "tcName": "火神爆裂",
+       "castSec": 0.0,
+       "recastSec": 0.0,
+       "effectRange": 16,
+       "castType": 5,
+       "omen": 0,
+       "actionCategory": 3,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T01IfritN/T01IfritN.cs#L14",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "mechanic": "Eruption",
+      "caster": "Boss",
+      "casterBaseCandidate": 207,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "self",
+      "bossModComment": "Boss->self, 2.2s cast, visual",
+      "tcAction": {
+       "actionId": 455,
+       "tcRow": true,
+       "tcName": "噴發",
+       "castSec": 2.2,
+       "recastSec": 0.0,
+       "effectRange": 0,
+       "castType": 1,
+       "omen": 0,
+       "actionCategory": 3,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T01IfritN/T01IfritN.cs#L15",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "mechanic": "EruptionAOE",
+      "caster": "Helper",
+      "casterBaseCandidate": 401,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "location",
+      "bossModComment": "Helper->location, 3.0s cast, range 8 aoe",
+      "tcAction": {
+       "actionId": 733,
+       "tcRow": true,
+       "tcName": "噴發",
+       "castSec": 3.0,
+       "recastSec": 0.0,
+       "effectRange": 8,
+       "castType": 2,
+       "omen": 6,
+       "actionCategory": 3,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T01IfritN/T01IfritN.cs#L16",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "mechanic": "Hellfire",
+      "caster": "Boss",
+      "casterBaseCandidate": 207,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "self",
+      "bossModComment": "Boss->self, 2.0s cast, infernal nail 'enrage'",
+      "tcAction": {
+       "actionId": 458,
+       "tcRow": true,
+       "tcName": "地獄火焰",
+       "castSec": 2.0,
+       "recastSec": 0.0,
+       "effectRange": 30,
+       "castType": 5,
+       "omen": 0,
+       "actionCategory": 3,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T01IfritN/T01IfritN.cs#L17",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "mechanic": "RadiantPlume",
+      "caster": "Boss",
+      "casterBaseCandidate": 207,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "self",
+      "bossModComment": "Boss->self, 2.2s cast, visual",
+      "tcAction": {
+       "actionId": 456,
+       "tcRow": true,
+       "tcName": "光輝炎柱",
+       "castSec": 2.2,
+       "recastSec": 0.0,
+       "effectRange": 0,
+       "castType": 1,
+       "omen": 0,
+       "actionCategory": 3,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T01IfritN/T01IfritN.cs#L18",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "mechanic": "RadiantPlumeAOE",
+      "caster": "Helper",
+      "casterBaseCandidate": 401,
+      "casterBaseNote": "BossMod OID value; equals BNpcBase for ARR modules, identity not verified for TW (caster_bnpc_base_identity_verified=false)",
+      "observedTarget": "location",
+      "bossModComment": "Helper->location, 3.0s cast, range 8 aoe",
+      "tcAction": {
+       "actionId": 734,
+       "tcRow": true,
+       "tcName": "光輝炎柱",
+       "castSec": 3.0,
+       "recastSec": 0.0,
+       "effectRange": 8,
+       "castType": 2,
+       "omen": 7,
+       "actionCategory": 3,
+       "source": {
+        "source": "tc_sheet:Action (pinned schema story-schemas/Action.yml; EffectRange/CastType/Omen meanings INFERRED)",
+        "tier": "client_sheet"
+       }
+      },
+      "mechanicSource": {
+       "existence_name_cast_range": "local data (TC Action sheet)",
+       "who_uses_it_and_shape_note": "evidence pack observation: BossMod source (Global, commit 6e74941cb3), community, not an official script",
+       "timing_phase_ai_targeting": "none (BossMod carries no timeline; no TC source)"
+      },
+      "evidenceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T01IfritN/T01IfritN.cs#L19",
+      "tier": "community_observation_not_official"
+     }
+    ],
+    "components": [
+     {
+      "component": "Incinerate",
+      "base": ": Components.Cleave(module, AID.Incinerate, new AOEShapeCone(16, 60.Degrees()))",
+      "shape": null,
+      "line": 40,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T01IfritN/T01IfritN.cs#L40",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "component": null,
+      "base": null,
+      "shape": "new AOEShapeCone(16, 60.Degrees())",
+      "line": 40,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T01IfritN/T01IfritN.cs#L40",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "component": "Eruption",
+      "base": ": Components.StandardAOEs(module, AID.EruptionAOE, 8)",
+      "shape": null,
+      "line": 41,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T01IfritN/T01IfritN.cs#L41",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "component": "RadiantPlume",
+      "base": ": Components.StandardAOEs(module, AID.RadiantPlumeAOE, 8)",
+      "shape": null,
+      "line": 42,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T01IfritN/T01IfritN.cs#L42",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "component": "Nails",
+      "base": ": Components.Adds(module, (uint)OID.InfernalNail, 2)",
+      "shape": null,
+      "line": 43,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T01IfritN/T01IfritN.cs#L43",
+      "tier": "community_observation_not_official"
+     },
+     {
+      "component": null,
+      "base": null,
+      "shape": "new ArenaBoundsCircle(20)",
+      "line": 59,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T01IfritN/T01IfritN.cs#L59",
+      "tier": "community_observation_not_official"
+     }
+    ],
+    "stateBuilderCalls": [
+     "ActivateOnEnter<Eruption>",
+     "ActivateOnEnter<Hints>",
+     "ActivateOnEnter<Incinerate>",
+     "ActivateOnEnter<Nails>",
+     "ActivateOnEnter<RadiantPlume>",
+     "TrivialPhase"
+    ],
+    "nameIds": 1185
+   },
+   "adaptedScript": {
+    "label": "改編 (adapted)",
+    "status": "proposal only, not a recreation of the original encounter script",
+    "inputs": [
+     "TC Action rows (name, cast, recast, range, omen)",
+     "BossMod action-to-caster links and component names (community, Global)",
+     "no source for: phase thresholds, order, timers, enrage, target selection weights (implementation_choice)"
+    ],
+    "entries": [
+     {
+      "action": 453,
+      "tcName": "焚燬",
+      "caster": "Boss",
+      "castSec": 0.0,
+      "intervalSecInput": null,
+      "intervalBasis": "TC Action.Recast100ms, INFERRED as the cooldown of the action; null = no recast value (use a phase or add trigger chosen by the script author)",
+      "firstUse": "implementation_choice: after the first 8 s of combat",
+      "omen": 0,
+      "effectRange": 10,
+      "castType": 3,
+      "target": "self"
+     },
+     {
+      "action": 454,
+      "tcName": "火神爆裂",
+      "caster": "Boss",
+      "castSec": 0.0,
+      "intervalSecInput": null,
+      "intervalBasis": "TC Action.Recast100ms, INFERRED as the cooldown of the action; null = no recast value (use a phase or add trigger chosen by the script author)",
+      "firstUse": "implementation_choice: after the first 8 s of combat",
+      "omen": 0,
+      "effectRange": 16,
+      "castType": 5,
+      "target": "self"
+     },
+     {
+      "action": 455,
+      "tcName": "噴發",
+      "caster": "Boss",
+      "castSec": 2.2,
+      "intervalSecInput": null,
+      "intervalBasis": "TC Action.Recast100ms, INFERRED as the cooldown of the action; null = no recast value (use a phase or add trigger chosen by the script author)",
+      "firstUse": "implementation_choice: after the first 8 s of combat",
+      "omen": 0,
+      "effectRange": 0,
+      "castType": 1,
+      "target": "self"
+     },
+     {
+      "action": 733,
+      "tcName": "噴發",
+      "caster": "Helper",
+      "castSec": 3.0,
+      "intervalSecInput": null,
+      "intervalBasis": "TC Action.Recast100ms, INFERRED as the cooldown of the action; null = no recast value (use a phase or add trigger chosen by the script author)",
+      "firstUse": "implementation_choice: after the first 8 s of combat",
+      "omen": 6,
+      "effectRange": 8,
+      "castType": 2,
+      "target": "location"
+     },
+     {
+      "action": 458,
+      "tcName": "地獄火焰",
+      "caster": "Boss",
+      "castSec": 2.0,
+      "intervalSecInput": null,
+      "intervalBasis": "TC Action.Recast100ms, INFERRED as the cooldown of the action; null = no recast value (use a phase or add trigger chosen by the script author)",
+      "firstUse": "implementation_choice: after the first 8 s of combat",
+      "omen": 0,
+      "effectRange": 30,
+      "castType": 5,
+      "target": "self"
+     },
+     {
+      "action": 456,
+      "tcName": "光輝炎柱",
+      "caster": "Boss",
+      "castSec": 2.2,
+      "intervalSecInput": null,
+      "intervalBasis": "TC Action.Recast100ms, INFERRED as the cooldown of the action; null = no recast value (use a phase or add trigger chosen by the script author)",
+      "firstUse": "implementation_choice: after the first 8 s of combat",
+      "omen": 0,
+      "effectRange": 0,
+      "castType": 1,
+      "target": "self"
+     },
+     {
+      "action": 734,
+      "tcName": "光輝炎柱",
+      "caster": "Helper",
+      "castSec": 3.0,
+      "intervalSecInput": null,
+      "intervalBasis": "TC Action.Recast100ms, INFERRED as the cooldown of the action; null = no recast value (use a phase or add trigger chosen by the script author)",
+      "firstUse": "implementation_choice: after the first 8 s of combat",
+      "omen": 7,
+      "effectRange": 8,
+      "castType": 2,
+      "target": "location"
+     }
+    ],
+    "rules": [
+     "entries fire in listed order when off cooldown; ties broken by listed order (implementation_choice)",
+     "auto-attack from the TC Action row 870/872/6499 of the BossMod links at the boss weapon delay (delay not in any source: implementation_choice 3.0 s)",
+     "adds spawn at the BossMod add base ids at the boss position at 70 percent and 40 percent HP (implementation_choice, no source)"
+    ]
+   }
+  }
+ ],
+ "gaps": [
+  "arrival PopRange, start/commence positions and wall/door EObj states are unknown-to-measure"
+ ],
+ "counts": {
+  "monsterGroups": 3,
+  "monsterPoints": 3,
+  "rooms": 1,
+  "eventObjects": 4,
+  "eventNpcs": 6,
+  "popRanges": 1,
+  "coffersInLayout": 2,
+  "coffersMatchedToObservation": 0,
+  "coffersLayoutOnly": 2,
+  "observedLootTables": 0,
+  "bosses": 1,
+  "bossMechanics": 8,
+  "observedOnlyNames": 0,
+  "legacyOnlyUnverifiedGroups": 0
+ },
+ "akuEventObjectBaseCounts": {
+  "2000139": {
+   "n": 2,
+   "tcName": "退出點"
+  },
+  "2000182": {
+   "n": 1,
+   "tcName": null
+  }
+ },
+ "akuEventObjectNote": "AkuTrack EventObj rows are repeated observations (keys, firesand are item-like objects at varying positions): cross-check only, never placements",
+ "entrance": {
+  "tier": "INFERRED",
+  "marker": {
+   "kind": "EObj 2000182 (None)",
+   "instanceId": 4177871,
+   "position": [
+    -16.0,
+    0.0,
+    0.0
+   ]
+  },
+  "nearbyShortcuts": [],
+  "nearestPopRange": {
+   "instanceId": 6472069,
+   "position": [
+    0.0,
+    0.0,
+    4.1
+   ],
+   "distance": 16.52
+  },
+  "note": "INFERRED entrance side: not measured. Use as the arrival candidate only; the client's PopRange pick (InitZone @0xc) is unknown-to-measure (M4).",
+  "distanceToExitObject": 32.0
+ }
+}

@@ -1,0 +1,4951 @@
+{
+ "schema": "class-progression/1",
+ "generatedBy": "work/lane-jobs/gen_progression.py (TC sheets read-only via tools/job_audit/local_excel.py)",
+ "levelRange": [
+  1,
+  50
+ ],
+ "class": {
+  "classJob": 26,
+  "abbreviation": "ACN",
+  "nameTC": "巴術士",
+  "nameEN": "Arcanist",
+  "role": "ranged DPS (physical/magical)",
+  "expArrayIndex": 18,
+  "creatable": true,
+  "creatableNote": "charamake-tc.json startingClasses (8 classes: GLA PGL MRD LNC ARC CNJ THM ACN); ROG is not creatable (ItemStartingWeapon 0, StartingTown 0)",
+  "starterWeapon": {
+   "itemRow": 2142,
+   "name": "風化魔導書",
+   "EquipSlotCategory": 13,
+   "ModelMain": {
+    "raw": 4295034540,
+    "id": 1708,
+    "base": 1,
+    "variant": 1,
+    "u64ForSpawn": 4295034540
+   },
+   "ModelSub": {
+    "raw": 0,
+    "id": 0,
+    "base": 0,
+    "variant": 0,
+    "u64ForSpawn": 0
+   },
+   "LevelEquip": 1
+  }
+ },
+ "jobs": [
+  {
+   "classJob": 27,
+   "abbreviation": "SMN",
+   "nameTC": "召喚士",
+   "nameEN": "Summoner",
+   "role": "ranged DPS (physical/magical)",
+   "expArrayIndex": 18,
+   "jobStone": {
+    "job": "SMN",
+    "jobClassJob": 27,
+    "requiredClassLevel": 30,
+    "jobQuest": {
+     "id": 66627,
+     "name": "業火的召喚"
+    },
+    "crystal": {
+     "item": 4549,
+     "name": "召喚士之證",
+     "source": "data/jobs/job-quests.json jobQuestIndex (project data derived from TC Quest/ClassJob sheets)"
+    },
+    "switchHotbarBlock": {
+     "from": 26,
+     "to": 27
+    },
+    "switchPackets": [
+     "UpdateClassInfo(class_id=job, level, exp: level_packets.update_class_info)",
+     "PlayerStats with job ClassJob modifiers (level_packets.player_stats(class_job=job))",
+     "ActorGauge for the job (generic or measured layout)",
+     "class-job byte of the local spawn (CommonSpawn +0x77): re-spawn or ActorControl (UNMEASURED)"
+    ],
+    "packetStatus": "UNTESTED; features.md 3.1 row \"Job change by weapon swap\" (REFERENCE Kawari change_class_based_on_weapon)",
+    "grant": "rules only: a permanent job change is never granted by a run-level offer (AGENTS.md); the front only mirrors the career SelectedJobId the rules set after the job quest + crystal (data/jobs/job-promotions.json)"
+   }
+  },
+  {
+   "classJob": 28,
+   "abbreviation": "SCH",
+   "nameTC": "學者",
+   "nameEN": "Scholar",
+   "role": "healer",
+   "expArrayIndex": 18,
+   "jobStone": {
+    "job": "SCH",
+    "jobClassJob": 28,
+    "requiredClassLevel": 30,
+    "jobQuest": {
+     "id": 66633,
+     "name": "被遺忘的學問"
+    },
+    "crystal": {
+     "item": 4550,
+     "name": "學者之證",
+     "source": "items.json row whose name = <ClassJob TC name>之證 (name rule INFERRED; for the 8 jobs with a soulCrystal block it equals starter-and-progression.json)"
+    },
+    "switchHotbarBlock": {
+     "from": 26,
+     "to": 28
+    },
+    "switchPackets": [
+     "UpdateClassInfo(class_id=job, level, exp: level_packets.update_class_info)",
+     "PlayerStats with job ClassJob modifiers (level_packets.player_stats(class_job=job))",
+     "ActorGauge for the job (generic or measured layout)",
+     "class-job byte of the local spawn (CommonSpawn +0x77): re-spawn or ActorControl (UNMEASURED)"
+    ],
+    "packetStatus": "UNTESTED; features.md 3.1 row \"Job change by weapon swap\" (REFERENCE Kawari change_class_based_on_weapon)",
+    "grant": "rules only: a permanent job change is never granted by a run-level offer (AGENTS.md); the front only mirrors the career SelectedJobId the rules set after the job quest + crystal (data/jobs/job-promotions.json)"
+   }
+  }
+ ],
+ "sources": {
+  "Action": [
+   {
+    "file": "Action.exh",
+    "bytes": 322,
+    "sha256": "94c1bd096ec5d747e376d86a8a6c860428555a4811423e2379a0563a5855f80d"
+   },
+   {
+    "file": "Action_0_tc.exd",
+    "bytes": 4191272,
+    "sha256": "4d797f79c8011cb63fc9bb0e8cb894e5929f18096bd863a5ae3665c93df98dcf"
+   }
+  ],
+  "ClassJobCategory": [
+   {
+    "file": "ClassJobCategory.exh",
+    "bytes": 230,
+    "sha256": "385ac649c9305a03177af487571d17c6c5cf4bb50818a5c89c2a409a09d0fdf6"
+   },
+   {
+    "file": "ClassJobCategory_0_tc.exd",
+    "bytes": 25476,
+    "sha256": "998c14821ad263a0ac6d11f72fbbd10b38c80a6fde5f99d3f66edf2efe0c9c59"
+   }
+  ],
+  "Trait": [
+   {
+    "file": "Trait.exh",
+    "bytes": 82,
+    "sha256": "38d10946063cfb2146a95ec605d93bea5659735fa0cd3a06e3598ecc7443c7d7"
+   },
+   {
+    "file": "Trait_0_tc.exd",
+    "bytes": 39132,
+    "sha256": "46ca4aa687e4f61b85a965346e2292a1f1412b56948fa19bac54bee4cb830e58"
+   }
+  ],
+  "actionSchema": "tools/job_audit/schemas/Action.yml (Local 70-column TC Action omits upstream Unknown28 packed bit.)",
+  "rules": [
+   "data/jobs/rotations/<job>.json",
+   "data/jobs/curated/<job>.json",
+   "data/jobs/curated/<job>.kit.json"
+  ],
+  "items": [
+   "data/original-client/items/items.json",
+   "data/original-client/items/starter-and-progression.json"
+  ],
+  "catalogue": "data/original-client/catalogue/job-quests.json"
+ },
+ "tiers": {
+  "actions/traits": "MEASURED (local TC sheets)",
+  "hotbar order": "implementation_choice",
+  "rulesImplemented": "MEASURED: action id appears in abilities[].sourceActionIds of a data/jobs/*.json catalog (existence only, not proof the auto rotation uses it)",
+  "companionLook": "MEASURED item rows; armour u32 packing INFERRED (items.json modelNote)"
+ },
+ "actions": [
+  {
+   "actionId": 163,
+   "name": "毀滅",
+   "level": 1,
+   "cast100ms": 15,
+   "recast100ms": 25,
+   "cooldownGroup": 58,
+   "classJob": 26,
+   "classJobCategory": 69,
+   "actionCategory": 2,
+   "isRoleAction": false,
+   "unlockLink": 0,
+   "primaryCostType": 3,
+   "primaryCostValue": 3,
+   "owner": "class",
+   "range": 25,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": false,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": true,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "ACN",
+    "SMN"
+   ],
+   "rulesImplemented": true,
+   "rulesAbilities": [
+    "acn.ruin"
+   ]
+  },
+  {
+   "actionId": 166,
+   "name": "乙太超流",
+   "level": 45,
+   "cast100ms": 0,
+   "recast100ms": 600,
+   "cooldownGroup": 14,
+   "classJob": 28,
+   "classJobCategory": 29,
+   "actionCategory": 4,
+   "isRoleAction": false,
+   "unlockLink": 0,
+   "primaryCostType": 0,
+   "primaryCostValue": 0,
+   "owner": "job",
+   "range": 0,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": true,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": true,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "SCH"
+   ],
+   "rulesImplemented": true,
+   "rulesAbilities": [
+    "sch.aetherflow"
+   ]
+  },
+  {
+   "actionId": 167,
+   "name": "吸取能量",
+   "level": 45,
+   "cast100ms": 0,
+   "recast100ms": 10,
+   "cooldownGroup": 4,
+   "classJob": 28,
+   "classJobCategory": 29,
+   "actionCategory": 4,
+   "isRoleAction": false,
+   "unlockLink": 0,
+   "primaryCostType": 30,
+   "primaryCostValue": 1,
+   "owner": "job",
+   "range": 25,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": true,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": true,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "SCH"
+   ],
+   "rulesImplemented": false,
+   "rulesAbilities": []
+  },
+  {
+   "actionId": 172,
+   "name": "中毀滅",
+   "level": 30,
+   "cast100ms": 15,
+   "recast100ms": 25,
+   "cooldownGroup": 58,
+   "classJob": 26,
+   "classJobCategory": 69,
+   "actionCategory": 2,
+   "isRoleAction": false,
+   "unlockLink": 65997,
+   "primaryCostType": 3,
+   "primaryCostValue": 3,
+   "owner": "class",
+   "range": 25,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": false,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": true,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "ACN",
+    "SMN"
+   ],
+   "rulesImplemented": true,
+   "rulesAbilities": [
+    "acn.ruin_ii"
+   ]
+  },
+  {
+   "actionId": 173,
+   "name": "復生",
+   "level": 12,
+   "cast100ms": 80,
+   "recast100ms": 25,
+   "cooldownGroup": 58,
+   "classJob": 26,
+   "classJobCategory": 68,
+   "actionCategory": 2,
+   "isRoleAction": false,
+   "unlockLink": 0,
+   "primaryCostType": 3,
+   "primaryCostValue": 24,
+   "owner": "class",
+   "range": 30,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": false,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": false,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "ACN",
+    "SCH",
+    "SMN"
+   ],
+   "rulesImplemented": true,
+   "rulesAbilities": [
+    "acn.resurrection"
+   ]
+  },
+  {
+   "actionId": 181,
+   "name": "潰爛爆發",
+   "level": 10,
+   "cast100ms": 0,
+   "recast100ms": 10,
+   "cooldownGroup": 1,
+   "classJob": 26,
+   "classJobCategory": 69,
+   "actionCategory": 4,
+   "isRoleAction": false,
+   "unlockLink": 0,
+   "primaryCostType": 30,
+   "primaryCostValue": 1,
+   "owner": "class",
+   "range": 25,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": true,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": true,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "ACN",
+    "SMN"
+   ],
+   "rulesImplemented": true,
+   "rulesAbilities": [
+    "acn.fester"
+   ]
+  },
+  {
+   "actionId": 185,
+   "name": "鼓舞激勵之策",
+   "level": 30,
+   "cast100ms": 20,
+   "recast100ms": 25,
+   "cooldownGroup": 58,
+   "classJob": 28,
+   "classJobCategory": 29,
+   "actionCategory": 2,
+   "isRoleAction": false,
+   "unlockLink": 66633,
+   "primaryCostType": 3,
+   "primaryCostValue": 9,
+   "owner": "job",
+   "range": 30,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": false,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": false,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "SCH"
+   ],
+   "rulesImplemented": true,
+   "rulesAbilities": [
+    "sch.adloquium"
+   ]
+  },
+  {
+   "actionId": 186,
+   "name": "士氣高揚之策",
+   "level": 35,
+   "cast100ms": 20,
+   "recast100ms": 25,
+   "cooldownGroup": 58,
+   "classJob": 28,
+   "classJobCategory": 29,
+   "actionCategory": 2,
+   "isRoleAction": false,
+   "unlockLink": 66634,
+   "primaryCostType": 3,
+   "primaryCostValue": 9,
+   "owner": "job",
+   "range": 0,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": false,
+   "castType": 2,
+   "effectRange": 20,
+   "needToFaceTarget": false,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "SCH"
+   ],
+   "rulesImplemented": true,
+   "rulesAbilities": [
+    "sch.succor"
+   ]
+  },
+  {
+   "actionId": 188,
+   "name": "野戰治療陣",
+   "level": 50,
+   "cast100ms": 0,
+   "recast100ms": 300,
+   "cooldownGroup": 8,
+   "classJob": 28,
+   "classJobCategory": 29,
+   "actionCategory": 4,
+   "isRoleAction": false,
+   "unlockLink": 66638,
+   "primaryCostType": 30,
+   "primaryCostValue": 1,
+   "owner": "job",
+   "range": 30,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": true,
+   "castType": 7,
+   "effectRange": 15,
+   "needToFaceTarget": true,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "SCH"
+   ],
+   "rulesImplemented": false,
+   "rulesAbilities": []
+  },
+  {
+   "actionId": 189,
+   "name": "生命活性法",
+   "level": 45,
+   "cast100ms": 0,
+   "recast100ms": 10,
+   "cooldownGroup": 1,
+   "classJob": 28,
+   "classJobCategory": 29,
+   "actionCategory": 4,
+   "isRoleAction": false,
+   "unlockLink": 66637,
+   "primaryCostType": 30,
+   "primaryCostValue": 1,
+   "owner": "job",
+   "range": 30,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": true,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": false,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "SCH"
+   ],
+   "rulesImplemented": true,
+   "rulesAbilities": [
+    "sch.lustrate"
+   ]
+  },
+  {
+   "actionId": 190,
+   "name": "醫術",
+   "level": 4,
+   "cast100ms": 15,
+   "recast100ms": 25,
+   "cooldownGroup": 58,
+   "classJob": 28,
+   "classJobCategory": 29,
+   "actionCategory": 2,
+   "isRoleAction": false,
+   "unlockLink": 0,
+   "primaryCostType": 3,
+   "primaryCostValue": 4,
+   "owner": "job",
+   "range": 30,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": false,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": false,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "SCH"
+   ],
+   "rulesImplemented": true,
+   "rulesAbilities": [
+    "sch.physick"
+   ]
+  },
+  {
+   "actionId": 3578,
+   "name": "痛苦火光",
+   "level": 40,
+   "cast100ms": 0,
+   "recast100ms": 10,
+   "cooldownGroup": 2,
+   "classJob": 27,
+   "classJobCategory": 28,
+   "actionCategory": 4,
+   "isRoleAction": false,
+   "unlockLink": 66629,
+   "primaryCostType": 30,
+   "primaryCostValue": 1,
+   "owner": "job",
+   "range": 25,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": true,
+   "castType": 2,
+   "effectRange": 5,
+   "needToFaceTarget": true,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "SMN"
+   ],
+   "rulesImplemented": true,
+   "rulesAbilities": [
+    "smn.painflare"
+   ]
+  },
+  {
+   "actionId": 7559,
+   "name": "沉穩詠唱",
+   "level": 44,
+   "cast100ms": 0,
+   "recast100ms": 1200,
+   "cooldownGroup": 49,
+   "classJob": -1,
+   "classJobCategory": 120,
+   "actionCategory": 4,
+   "isRoleAction": true,
+   "unlockLink": 0,
+   "primaryCostType": 0,
+   "primaryCostValue": 0,
+   "owner": "role",
+   "range": 0,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": true,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": true,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "ACN",
+    "AST",
+    "BLM",
+    "BLU",
+    "CNJ",
+    "PCT",
+    "RDM",
+    "SCH",
+    "SGE",
+    "SMN",
+    "THM",
+    "WHM"
+   ],
+   "rulesImplemented": true,
+   "rulesAbilities": [
+    "caster.surecast",
+    "healer.surecast"
+   ]
+  },
+  {
+   "actionId": 7560,
+   "name": "昏亂",
+   "level": 8,
+   "cast100ms": 0,
+   "recast100ms": 900,
+   "cooldownGroup": 47,
+   "classJob": -1,
+   "classJobCategory": 116,
+   "actionCategory": 4,
+   "isRoleAction": true,
+   "unlockLink": 0,
+   "primaryCostType": 0,
+   "primaryCostValue": 0,
+   "owner": "role",
+   "range": 25,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": true,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": true,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "ACN",
+    "BLM",
+    "BLU",
+    "PCT",
+    "RDM",
+    "SMN",
+    "THM"
+   ],
+   "rulesImplemented": true,
+   "rulesAbilities": [
+    "caster.addle"
+   ]
+  },
+  {
+   "actionId": 7561,
+   "name": "即刻詠唱",
+   "level": 18,
+   "cast100ms": 0,
+   "recast100ms": 600,
+   "cooldownGroup": 44,
+   "classJob": -1,
+   "classJobCategory": 120,
+   "actionCategory": 4,
+   "isRoleAction": true,
+   "unlockLink": 0,
+   "primaryCostType": 0,
+   "primaryCostValue": 0,
+   "owner": "role",
+   "range": 0,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": true,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": true,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "ACN",
+    "AST",
+    "BLM",
+    "BLU",
+    "CNJ",
+    "PCT",
+    "RDM",
+    "SCH",
+    "SGE",
+    "SMN",
+    "THM",
+    "WHM"
+   ],
+   "rulesImplemented": true,
+   "rulesAbilities": [
+    "sch.swiftcast",
+    "caster.swiftcast",
+    "healer.swiftcast"
+   ]
+  },
+  {
+   "actionId": 7562,
+   "name": "醒夢",
+   "level": 14,
+   "cast100ms": 0,
+   "recast100ms": 600,
+   "cooldownGroup": 45,
+   "classJob": -1,
+   "classJobCategory": 120,
+   "actionCategory": 4,
+   "isRoleAction": true,
+   "unlockLink": 0,
+   "primaryCostType": 0,
+   "primaryCostValue": 0,
+   "owner": "role",
+   "range": 0,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": true,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": true,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "ACN",
+    "AST",
+    "BLM",
+    "BLU",
+    "CNJ",
+    "PCT",
+    "RDM",
+    "SCH",
+    "SGE",
+    "SMN",
+    "THM",
+    "WHM"
+   ],
+   "rulesImplemented": true,
+   "rulesAbilities": [
+    "sch.lucid_dreaming",
+    "caster.lucid_dreaming",
+    "healer.lucid_dreaming"
+   ]
+  },
+  {
+   "actionId": 7568,
+   "name": "復原",
+   "level": 10,
+   "cast100ms": 0,
+   "recast100ms": 25,
+   "cooldownGroup": 58,
+   "classJob": -1,
+   "classJobCategory": 117,
+   "actionCategory": 2,
+   "isRoleAction": true,
+   "unlockLink": 0,
+   "primaryCostType": 3,
+   "primaryCostValue": 4,
+   "owner": "role",
+   "range": 30,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": false,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": false,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "AST",
+    "CNJ",
+    "SCH",
+    "SGE",
+    "WHM"
+   ],
+   "rulesImplemented": true,
+   "rulesAbilities": [
+    "sch.esuna",
+    "cnj.esuna"
+   ]
+  },
+  {
+   "actionId": 7571,
+   "name": "營救",
+   "level": 48,
+   "cast100ms": 0,
+   "recast100ms": 1200,
+   "cooldownGroup": 50,
+   "classJob": -1,
+   "classJobCategory": 117,
+   "actionCategory": 4,
+   "isRoleAction": true,
+   "unlockLink": 0,
+   "primaryCostType": 0,
+   "primaryCostValue": 0,
+   "owner": "role",
+   "range": 30,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": true,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": false,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "AST",
+    "CNJ",
+    "SCH",
+    "SGE",
+    "WHM"
+   ],
+   "rulesImplemented": false,
+   "rulesAbilities": []
+  },
+  {
+   "actionId": 16230,
+   "name": "醫術",
+   "level": 4,
+   "cast100ms": 15,
+   "recast100ms": 25,
+   "cooldownGroup": 58,
+   "classJob": 26,
+   "classJobCategory": 69,
+   "actionCategory": 2,
+   "isRoleAction": false,
+   "unlockLink": 0,
+   "primaryCostType": 3,
+   "primaryCostValue": 4,
+   "owner": "class",
+   "range": 30,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": false,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": false,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "ACN",
+    "SMN"
+   ],
+   "rulesImplemented": false,
+   "rulesAbilities": []
+  },
+  {
+   "actionId": 16508,
+   "name": "吸取能量",
+   "level": 10,
+   "cast100ms": 0,
+   "recast100ms": 600,
+   "cooldownGroup": 12,
+   "classJob": 26,
+   "classJobCategory": 69,
+   "actionCategory": 4,
+   "isRoleAction": false,
+   "unlockLink": 0,
+   "primaryCostType": 0,
+   "primaryCostValue": 0,
+   "owner": "class",
+   "range": 25,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": true,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": true,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "ACN",
+    "SMN"
+   ],
+   "rulesImplemented": true,
+   "rulesAbilities": [
+    "acn.energy_drain"
+   ]
+  },
+  {
+   "actionId": 16511,
+   "name": "迸裂",
+   "level": 26,
+   "cast100ms": 15,
+   "recast100ms": 25,
+   "cooldownGroup": 58,
+   "classJob": 26,
+   "classJobCategory": 69,
+   "actionCategory": 2,
+   "isRoleAction": false,
+   "unlockLink": 0,
+   "primaryCostType": 3,
+   "primaryCostValue": 3,
+   "owner": "class",
+   "range": 25,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": false,
+   "castType": 2,
+   "effectRange": 5,
+   "needToFaceTarget": true,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "ACN",
+    "SMN"
+   ],
+   "rulesImplemented": true,
+   "rulesAbilities": [
+    "acn.outburst"
+   ]
+  },
+  {
+   "actionId": 16537,
+   "name": "仙光的低語",
+   "level": 20,
+   "cast100ms": 0,
+   "recast100ms": 600,
+   "cooldownGroup": 15,
+   "classJob": 28,
+   "classJobCategory": 29,
+   "actionCategory": 4,
+   "isRoleAction": false,
+   "unlockLink": 0,
+   "primaryCostType": 0,
+   "primaryCostValue": 0,
+   "owner": "job",
+   "range": 0,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": true,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": false,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "SCH"
+   ],
+   "rulesImplemented": false,
+   "rulesAbilities": []
+  },
+  {
+   "actionId": 16538,
+   "name": "異想的幻光",
+   "level": 40,
+   "cast100ms": 0,
+   "recast100ms": 1200,
+   "cooldownGroup": 22,
+   "classJob": 28,
+   "classJobCategory": 29,
+   "actionCategory": 4,
+   "isRoleAction": false,
+   "unlockLink": 0,
+   "primaryCostType": 0,
+   "primaryCostValue": 0,
+   "owner": "job",
+   "range": 0,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": true,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": false,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "SCH"
+   ],
+   "rulesImplemented": false,
+   "rulesAbilities": []
+  },
+  {
+   "actionId": 16539,
+   "name": "破陣法",
+   "level": 46,
+   "cast100ms": 0,
+   "recast100ms": 25,
+   "cooldownGroup": 58,
+   "classJob": 28,
+   "classJobCategory": 29,
+   "actionCategory": 2,
+   "isRoleAction": false,
+   "unlockLink": 0,
+   "primaryCostType": 3,
+   "primaryCostValue": 4,
+   "owner": "job",
+   "range": 0,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": false,
+   "castType": 2,
+   "effectRange": 5,
+   "needToFaceTarget": true,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "SCH"
+   ],
+   "rulesImplemented": true,
+   "rulesAbilities": [
+    "sch.art_of_war"
+   ]
+  },
+  {
+   "actionId": 16560,
+   "name": "沉靜",
+   "level": 8,
+   "cast100ms": 25,
+   "recast100ms": 25,
+   "cooldownGroup": 58,
+   "classJob": -1,
+   "classJobCategory": 117,
+   "actionCategory": 2,
+   "isRoleAction": true,
+   "unlockLink": 0,
+   "primaryCostType": 3,
+   "primaryCostValue": 6,
+   "owner": "role",
+   "range": 30,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": false,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": true,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "AST",
+    "CNJ",
+    "SCH",
+    "SGE",
+    "WHM"
+   ],
+   "rulesImplemented": true,
+   "rulesAbilities": [
+    "healer.repose"
+   ]
+  },
+  {
+   "actionId": 17215,
+   "name": "朝日召喚",
+   "level": 4,
+   "cast100ms": 15,
+   "recast100ms": 25,
+   "cooldownGroup": 58,
+   "classJob": 28,
+   "classJobCategory": 29,
+   "actionCategory": 2,
+   "isRoleAction": false,
+   "unlockLink": 0,
+   "primaryCostType": 3,
+   "primaryCostValue": 2,
+   "owner": "job",
+   "range": 0,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": false,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": true,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "SCH"
+   ],
+   "rulesImplemented": false,
+   "rulesAbilities": []
+  },
+  {
+   "actionId": 17864,
+   "name": "毒化",
+   "level": 2,
+   "cast100ms": 0,
+   "recast100ms": 25,
+   "cooldownGroup": 58,
+   "classJob": 28,
+   "classJobCategory": 29,
+   "actionCategory": 2,
+   "isRoleAction": false,
+   "unlockLink": 0,
+   "primaryCostType": 3,
+   "primaryCostValue": 3,
+   "owner": "job",
+   "range": 25,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": false,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": true,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "SCH"
+   ],
+   "rulesImplemented": true,
+   "rulesAbilities": [
+    "sch.bio"
+   ]
+  },
+  {
+   "actionId": 17865,
+   "name": "中度毒化",
+   "level": 26,
+   "cast100ms": 0,
+   "recast100ms": 25,
+   "cooldownGroup": 58,
+   "classJob": 28,
+   "classJobCategory": 29,
+   "actionCategory": 2,
+   "isRoleAction": false,
+   "unlockLink": 0,
+   "primaryCostType": 3,
+   "primaryCostValue": 3,
+   "owner": "job",
+   "range": 25,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": false,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": true,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "SCH"
+   ],
+   "rulesImplemented": true,
+   "rulesAbilities": [
+    "sch.bio_ii"
+   ]
+  },
+  {
+   "actionId": 17869,
+   "name": "毀滅",
+   "level": 1,
+   "cast100ms": 15,
+   "recast100ms": 25,
+   "cooldownGroup": 58,
+   "classJob": 28,
+   "classJobCategory": 29,
+   "actionCategory": 2,
+   "isRoleAction": false,
+   "unlockLink": 0,
+   "primaryCostType": 3,
+   "primaryCostValue": 3,
+   "owner": "job",
+   "range": 25,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": false,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": true,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "SCH"
+   ],
+   "rulesImplemented": true,
+   "rulesAbilities": [
+    "sch.ruin"
+   ]
+  },
+  {
+   "actionId": 17870,
+   "name": "中毀滅",
+   "level": 38,
+   "cast100ms": 0,
+   "recast100ms": 25,
+   "cooldownGroup": 58,
+   "classJob": 28,
+   "classJobCategory": 29,
+   "actionCategory": 2,
+   "isRoleAction": false,
+   "unlockLink": 0,
+   "primaryCostType": 3,
+   "primaryCostValue": 4,
+   "owner": "job",
+   "range": 25,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": false,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": true,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "SCH"
+   ],
+   "rulesImplemented": false,
+   "rulesAbilities": []
+  },
+  {
+   "actionId": 25798,
+   "name": "卡邦庫爾召喚",
+   "level": 2,
+   "cast100ms": 15,
+   "recast100ms": 25,
+   "cooldownGroup": 58,
+   "classJob": 26,
+   "classJobCategory": 69,
+   "actionCategory": 2,
+   "isRoleAction": false,
+   "unlockLink": 0,
+   "primaryCostType": 3,
+   "primaryCostValue": 4,
+   "owner": "class",
+   "range": 0,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": false,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": true,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "ACN",
+    "SMN"
+   ],
+   "rulesImplemented": false,
+   "rulesAbilities": []
+  },
+  {
+   "actionId": 25799,
+   "name": "守護之光",
+   "level": 2,
+   "cast100ms": 0,
+   "recast100ms": 600,
+   "cooldownGroup": 21,
+   "classJob": 26,
+   "classJobCategory": 69,
+   "actionCategory": 4,
+   "isRoleAction": false,
+   "unlockLink": 0,
+   "primaryCostType": 0,
+   "primaryCostValue": 0,
+   "owner": "class",
+   "range": 0,
+   "actionCombo": 0,
+   "maxCharges": 1,
+   "preservesCombo": true,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": false,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "ACN",
+    "SMN"
+   ],
+   "rulesImplemented": false,
+   "rulesAbilities": []
+  },
+  {
+   "actionId": 25800,
+   "name": "乙太蓄能",
+   "level": 6,
+   "cast100ms": 0,
+   "recast100ms": 600,
+   "cooldownGroup": 10,
+   "classJob": 26,
+   "classJobCategory": 69,
+   "actionCategory": 2,
+   "isRoleAction": false,
+   "unlockLink": 0,
+   "primaryCostType": 0,
+   "primaryCostValue": 0,
+   "owner": "class",
+   "range": 0,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": true,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": true,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "ACN",
+    "SMN"
+   ],
+   "rulesImplemented": false,
+   "rulesAbilities": []
+  },
+  {
+   "actionId": 25802,
+   "name": "紅寶石召喚",
+   "level": 6,
+   "cast100ms": 0,
+   "recast100ms": 25,
+   "cooldownGroup": 58,
+   "classJob": 26,
+   "classJobCategory": 69,
+   "actionCategory": 2,
+   "isRoleAction": false,
+   "unlockLink": 0,
+   "primaryCostType": 71,
+   "primaryCostValue": 1,
+   "owner": "class",
+   "range": 25,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": false,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": true,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "ACN",
+    "SMN"
+   ],
+   "rulesImplemented": false,
+   "rulesAbilities": []
+  },
+  {
+   "actionId": 25803,
+   "name": "黃寶石召喚",
+   "level": 15,
+   "cast100ms": 0,
+   "recast100ms": 25,
+   "cooldownGroup": 58,
+   "classJob": 26,
+   "classJobCategory": 69,
+   "actionCategory": 2,
+   "isRoleAction": false,
+   "unlockLink": 66639,
+   "primaryCostType": 71,
+   "primaryCostValue": 2,
+   "owner": "class",
+   "range": 25,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": false,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": true,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "ACN",
+    "SMN"
+   ],
+   "rulesImplemented": false,
+   "rulesAbilities": []
+  },
+  {
+   "actionId": 25804,
+   "name": "綠寶石召喚",
+   "level": 22,
+   "cast100ms": 0,
+   "recast100ms": 25,
+   "cooldownGroup": 58,
+   "classJob": 26,
+   "classJobCategory": 69,
+   "actionCategory": 2,
+   "isRoleAction": false,
+   "unlockLink": 0,
+   "primaryCostType": 71,
+   "primaryCostValue": 3,
+   "owner": "class",
+   "range": 25,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": false,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": true,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "ACN",
+    "SMN"
+   ],
+   "rulesImplemented": false,
+   "rulesAbilities": []
+  },
+  {
+   "actionId": 25805,
+   "name": "火神召喚",
+   "level": 30,
+   "cast100ms": 0,
+   "recast100ms": 25,
+   "cooldownGroup": 58,
+   "classJob": 27,
+   "classJobCategory": 28,
+   "actionCategory": 2,
+   "isRoleAction": false,
+   "unlockLink": 66627,
+   "primaryCostType": 71,
+   "primaryCostValue": 1,
+   "owner": "job",
+   "range": 25,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": false,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": true,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "SMN"
+   ],
+   "rulesImplemented": false,
+   "rulesAbilities": []
+  },
+  {
+   "actionId": 25806,
+   "name": "土神召喚",
+   "level": 35,
+   "cast100ms": 0,
+   "recast100ms": 25,
+   "cooldownGroup": 58,
+   "classJob": 27,
+   "classJobCategory": 28,
+   "actionCategory": 2,
+   "isRoleAction": false,
+   "unlockLink": 66628,
+   "primaryCostType": 71,
+   "primaryCostValue": 2,
+   "owner": "job",
+   "range": 25,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": false,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": true,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "SMN"
+   ],
+   "rulesImplemented": false,
+   "rulesAbilities": []
+  },
+  {
+   "actionId": 25807,
+   "name": "風神召喚",
+   "level": 45,
+   "cast100ms": 0,
+   "recast100ms": 25,
+   "cooldownGroup": 58,
+   "classJob": 27,
+   "classJobCategory": 28,
+   "actionCategory": 2,
+   "isRoleAction": false,
+   "unlockLink": 66631,
+   "primaryCostType": 71,
+   "primaryCostValue": 3,
+   "owner": "job",
+   "range": 25,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": false,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": true,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "SMN"
+   ],
+   "rulesImplemented": false,
+   "rulesAbilities": []
+  },
+  {
+   "actionId": 25880,
+   "name": "催眠",
+   "level": 10,
+   "cast100ms": 25,
+   "recast100ms": 25,
+   "cooldownGroup": 58,
+   "classJob": -1,
+   "classJobCategory": 116,
+   "actionCategory": 2,
+   "isRoleAction": true,
+   "unlockLink": 0,
+   "primaryCostType": 3,
+   "primaryCostValue": 8,
+   "owner": "role",
+   "range": 30,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": false,
+   "castType": 2,
+   "effectRange": 5,
+   "needToFaceTarget": true,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "ACN",
+    "BLM",
+    "BLU",
+    "PCT",
+    "RDM",
+    "SMN",
+    "THM"
+   ],
+   "rulesImplemented": true,
+   "rulesAbilities": [
+    "caster.sleep"
+   ]
+  },
+  {
+   "actionId": 25883,
+   "name": "寶石耀",
+   "level": 6,
+   "cast100ms": 25,
+   "recast100ms": 25,
+   "cooldownGroup": 58,
+   "classJob": 26,
+   "classJobCategory": 69,
+   "actionCategory": 2,
+   "isRoleAction": false,
+   "unlockLink": 0,
+   "primaryCostType": 0,
+   "primaryCostValue": 0,
+   "owner": "class",
+   "range": 25,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": false,
+   "castType": 1,
+   "effectRange": 0,
+   "needToFaceTarget": true,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "ACN",
+    "SMN"
+   ],
+   "rulesImplemented": false,
+   "rulesAbilities": []
+  },
+  {
+   "actionId": 25884,
+   "name": "寶石輝",
+   "level": 26,
+   "cast100ms": 25,
+   "recast100ms": 25,
+   "cooldownGroup": 58,
+   "classJob": 26,
+   "classJobCategory": 69,
+   "actionCategory": 2,
+   "isRoleAction": false,
+   "unlockLink": 0,
+   "primaryCostType": 0,
+   "primaryCostValue": 0,
+   "owner": "class",
+   "range": 25,
+   "actionCombo": 0,
+   "maxCharges": 0,
+   "preservesCombo": false,
+   "castType": 2,
+   "effectRange": 5,
+   "needToFaceTarget": true,
+   "requiresLineOfSight": true,
+   "usableBy": [
+    "ACN",
+    "SMN"
+   ],
+   "rulesImplemented": false,
+   "rulesAbilities": []
+  }
+ ],
+ "traits": [
+  {
+   "traitId": 66,
+   "name": "技能效果提高",
+   "level": 20,
+   "classJob": 26,
+   "owner": "class",
+   "classJobCategory": 68,
+   "quest": 0,
+   "value": 10
+  },
+  {
+   "traitId": 69,
+   "name": "技能效果提高II",
+   "level": 40,
+   "classJob": 26,
+   "owner": "class",
+   "classJobCategory": 68,
+   "quest": 0,
+   "value": 30
+  },
+  {
+   "traitId": 217,
+   "name": "毀滅精通",
+   "level": 30,
+   "classJob": 26,
+   "owner": "class",
+   "classJobCategory": 69,
+   "quest": 65997,
+   "value": 0
+  },
+  {
+   "traitId": 324,
+   "name": "毒化精通",
+   "level": 26,
+   "classJob": 28,
+   "owner": "job",
+   "classJobCategory": 29,
+   "quest": 0,
+   "value": 0
+  },
+  {
+   "traitId": 466,
+   "name": "乙太蓄能效果提高",
+   "level": 15,
+   "classJob": 26,
+   "owner": "class",
+   "classJobCategory": 69,
+   "quest": 66639,
+   "value": 0
+  },
+  {
+   "traitId": 467,
+   "name": "乙太蓄能效果提高II",
+   "level": 22,
+   "classJob": 26,
+   "owner": "class",
+   "classJobCategory": 69,
+   "quest": 0,
+   "value": 0
+  },
+  {
+   "traitId": 468,
+   "name": "紅寶石召喚精通",
+   "level": 30,
+   "classJob": 27,
+   "owner": "job",
+   "classJobCategory": 28,
+   "quest": 66627,
+   "value": 0
+  },
+  {
+   "traitId": 469,
+   "name": "黃寶石召喚精通",
+   "level": 35,
+   "classJob": 27,
+   "owner": "job",
+   "classJobCategory": 28,
+   "quest": 66628,
+   "value": 0
+  },
+  {
+   "traitId": 470,
+   "name": "綠寶石召喚精通",
+   "level": 45,
+   "classJob": 27,
+   "owner": "job",
+   "classJobCategory": 28,
+   "quest": 66631,
+   "value": 0
+  },
+  {
+   "traitId": 471,
+   "name": "內力迸發",
+   "level": 50,
+   "classJob": 27,
+   "owner": "job",
+   "classJobCategory": 28,
+   "quest": 66632,
+   "value": 0
+  }
+ ],
+ "byLevel": {
+  "1": [
+   163,
+   17869
+  ],
+  "2": [
+   17864,
+   25798,
+   25799
+  ],
+  "4": [
+   190,
+   16230,
+   17215
+  ],
+  "6": [
+   25800,
+   25802,
+   25883
+  ],
+  "8": [
+   7560,
+   16560
+  ],
+  "10": [
+   181,
+   7568,
+   16508,
+   25880
+  ],
+  "12": [
+   173
+  ],
+  "14": [
+   7562
+  ],
+  "15": [
+   25803
+  ],
+  "18": [
+   7561
+  ],
+  "20": [
+   16537
+  ],
+  "22": [
+   25804
+  ],
+  "26": [
+   16511,
+   17865,
+   25884
+  ],
+  "30": [
+   172,
+   185,
+   25805
+  ],
+  "35": [
+   186,
+   25806
+  ],
+  "38": [
+   17870
+  ],
+  "40": [
+   3578,
+   16538
+  ],
+  "44": [
+   7559
+  ],
+  "45": [
+   166,
+   167,
+   189,
+   25807
+  ],
+  "46": [
+   16539
+  ],
+  "48": [
+   7571
+  ],
+  "50": [
+   188
+  ]
+ },
+ "rules": {
+  "models": {
+   "ACN": {
+    "kit": "data/jobs/curated/acn.kit.json",
+    "model": "outline-v1",
+    "resources": [
+     {
+      "id": "aetherflow"
+     }
+    ]
+   },
+   "SMN": {
+    "kit": "data/jobs/curated/smn.kit.json",
+    "model": "outline-v1",
+    "resources": [
+     {
+      "id": "aetherflow"
+     }
+    ]
+   },
+   "SCH": {
+    "kit": "data/jobs/curated/sch.kit.json",
+    "model": "healer-v1",
+    "resources": [
+     {
+      "id": "aetherflow"
+     }
+    ]
+   }
+  }
+ },
+ "hotbar": {
+  "ACN": {
+   "label": "ACN",
+   "hotbarDatBlock": 26,
+   "slotType": 1,
+   "slotTypeNote": "HOTBAR.DAT record byte 7 = 1 observed for Action slots (two files); see HOTBAR_DAT.md section",
+   "priorityBasis": "implementation_choice: data/jobs/rotations/<job>.json order, then sheet level",
+   "bars": [
+    [
+     163,
+     25798,
+     25799,
+     16230,
+     25883,
+     25802,
+     25800,
+     7560,
+     16508,
+     181,
+     7562,
+     173
+    ],
+    [
+     25880,
+     25803,
+     7561,
+     25804,
+     172,
+     25884,
+     16511,
+     7559
+    ]
+   ],
+   "overflow": [],
+   "slots": [
+    {
+     "bar": 0,
+     "slot": 0,
+     "actionId": 163,
+     "name": "毀滅",
+     "level": 1,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 0,
+     "slot": 1,
+     "actionId": 25798,
+     "name": "卡邦庫爾召喚",
+     "level": 2,
+     "rulesImplemented": false
+    },
+    {
+     "bar": 0,
+     "slot": 2,
+     "actionId": 25799,
+     "name": "守護之光",
+     "level": 2,
+     "rulesImplemented": false
+    },
+    {
+     "bar": 0,
+     "slot": 3,
+     "actionId": 16230,
+     "name": "醫術",
+     "level": 4,
+     "rulesImplemented": false
+    },
+    {
+     "bar": 0,
+     "slot": 4,
+     "actionId": 25883,
+     "name": "寶石耀",
+     "level": 6,
+     "rulesImplemented": false
+    },
+    {
+     "bar": 0,
+     "slot": 5,
+     "actionId": 25802,
+     "name": "紅寶石召喚",
+     "level": 6,
+     "rulesImplemented": false
+    },
+    {
+     "bar": 0,
+     "slot": 6,
+     "actionId": 25800,
+     "name": "乙太蓄能",
+     "level": 6,
+     "rulesImplemented": false
+    },
+    {
+     "bar": 0,
+     "slot": 7,
+     "actionId": 7560,
+     "name": "昏亂",
+     "level": 8,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 0,
+     "slot": 8,
+     "actionId": 16508,
+     "name": "吸取能量",
+     "level": 10,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 0,
+     "slot": 9,
+     "actionId": 181,
+     "name": "潰爛爆發",
+     "level": 10,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 0,
+     "slot": 10,
+     "actionId": 7562,
+     "name": "醒夢",
+     "level": 14,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 0,
+     "slot": 11,
+     "actionId": 173,
+     "name": "復生",
+     "level": 12,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 1,
+     "slot": 0,
+     "actionId": 25880,
+     "name": "催眠",
+     "level": 10,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 1,
+     "slot": 1,
+     "actionId": 25803,
+     "name": "黃寶石召喚",
+     "level": 15,
+     "rulesImplemented": false
+    },
+    {
+     "bar": 1,
+     "slot": 2,
+     "actionId": 7561,
+     "name": "即刻詠唱",
+     "level": 18,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 1,
+     "slot": 3,
+     "actionId": 25804,
+     "name": "綠寶石召喚",
+     "level": 22,
+     "rulesImplemented": false
+    },
+    {
+     "bar": 1,
+     "slot": 4,
+     "actionId": 172,
+     "name": "中毀滅",
+     "level": 30,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 1,
+     "slot": 5,
+     "actionId": 25884,
+     "name": "寶石輝",
+     "level": 26,
+     "rulesImplemented": false
+    },
+    {
+     "bar": 1,
+     "slot": 6,
+     "actionId": 16511,
+     "name": "迸裂",
+     "level": 26,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 1,
+     "slot": 7,
+     "actionId": 7559,
+     "name": "沉穩詠唱",
+     "level": 44,
+     "rulesImplemented": true
+    }
+   ]
+  },
+  "SMN": {
+   "label": "SMN",
+   "hotbarDatBlock": 27,
+   "slotType": 1,
+   "slotTypeNote": "HOTBAR.DAT record byte 7 = 1 observed for Action slots (two files); see HOTBAR_DAT.md section",
+   "priorityBasis": "implementation_choice: data/jobs/rotations/<job>.json order, then sheet level",
+   "bars": [
+    [
+     25883,
+     25805,
+     25806,
+     25804,
+     172,
+     25800,
+     16508,
+     181,
+     7562,
+     25884,
+     16511,
+     173
+    ],
+    [
+     25807,
+     3578,
+     7559,
+     163,
+     25798,
+     25799,
+     16230,
+     25802,
+     7560,
+     25880,
+     25803,
+     7561
+    ]
+   ],
+   "overflow": [],
+   "slots": [
+    {
+     "bar": 0,
+     "slot": 0,
+     "actionId": 25883,
+     "name": "寶石耀",
+     "level": 6,
+     "rulesImplemented": false
+    },
+    {
+     "bar": 0,
+     "slot": 1,
+     "actionId": 25805,
+     "name": "火神召喚",
+     "level": 30,
+     "rulesImplemented": false
+    },
+    {
+     "bar": 0,
+     "slot": 2,
+     "actionId": 25806,
+     "name": "土神召喚",
+     "level": 35,
+     "rulesImplemented": false
+    },
+    {
+     "bar": 0,
+     "slot": 3,
+     "actionId": 25804,
+     "name": "綠寶石召喚",
+     "level": 22,
+     "rulesImplemented": false
+    },
+    {
+     "bar": 0,
+     "slot": 4,
+     "actionId": 172,
+     "name": "中毀滅",
+     "level": 30,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 0,
+     "slot": 5,
+     "actionId": 25800,
+     "name": "乙太蓄能",
+     "level": 6,
+     "rulesImplemented": false
+    },
+    {
+     "bar": 0,
+     "slot": 6,
+     "actionId": 16508,
+     "name": "吸取能量",
+     "level": 10,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 0,
+     "slot": 7,
+     "actionId": 181,
+     "name": "潰爛爆發",
+     "level": 10,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 0,
+     "slot": 8,
+     "actionId": 7562,
+     "name": "醒夢",
+     "level": 14,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 0,
+     "slot": 9,
+     "actionId": 25884,
+     "name": "寶石輝",
+     "level": 26,
+     "rulesImplemented": false
+    },
+    {
+     "bar": 0,
+     "slot": 10,
+     "actionId": 16511,
+     "name": "迸裂",
+     "level": 26,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 0,
+     "slot": 11,
+     "actionId": 173,
+     "name": "復生",
+     "level": 12,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 1,
+     "slot": 0,
+     "actionId": 25807,
+     "name": "風神召喚",
+     "level": 45,
+     "rulesImplemented": false
+    },
+    {
+     "bar": 1,
+     "slot": 1,
+     "actionId": 3578,
+     "name": "痛苦火光",
+     "level": 40,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 1,
+     "slot": 2,
+     "actionId": 7559,
+     "name": "沉穩詠唱",
+     "level": 44,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 1,
+     "slot": 3,
+     "actionId": 163,
+     "name": "毀滅",
+     "level": 1,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 1,
+     "slot": 4,
+     "actionId": 25798,
+     "name": "卡邦庫爾召喚",
+     "level": 2,
+     "rulesImplemented": false
+    },
+    {
+     "bar": 1,
+     "slot": 5,
+     "actionId": 25799,
+     "name": "守護之光",
+     "level": 2,
+     "rulesImplemented": false
+    },
+    {
+     "bar": 1,
+     "slot": 6,
+     "actionId": 16230,
+     "name": "醫術",
+     "level": 4,
+     "rulesImplemented": false
+    },
+    {
+     "bar": 1,
+     "slot": 7,
+     "actionId": 25802,
+     "name": "紅寶石召喚",
+     "level": 6,
+     "rulesImplemented": false
+    },
+    {
+     "bar": 1,
+     "slot": 8,
+     "actionId": 7560,
+     "name": "昏亂",
+     "level": 8,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 1,
+     "slot": 9,
+     "actionId": 25880,
+     "name": "催眠",
+     "level": 10,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 1,
+     "slot": 10,
+     "actionId": 25803,
+     "name": "黃寶石召喚",
+     "level": 15,
+     "rulesImplemented": false
+    },
+    {
+     "bar": 1,
+     "slot": 11,
+     "actionId": 7561,
+     "name": "即刻詠唱",
+     "level": 18,
+     "rulesImplemented": true
+    }
+   ]
+  },
+  "SCH": {
+   "label": "SCH",
+   "hotbarDatBlock": 28,
+   "slotType": 1,
+   "slotTypeNote": "HOTBAR.DAT record byte 7 = 1 observed for Action slots (two files); see HOTBAR_DAT.md section",
+   "priorityBasis": "implementation_choice: data/jobs/rotations/<job>.json order, then sheet level",
+   "bars": [
+    [
+     17869,
+     17215,
+     17864,
+     190,
+     7562,
+     173,
+     7568,
+     17865,
+     7561,
+     16537,
+     185,
+     186
+    ],
+    [
+     17870,
+     7559,
+     16538,
+     166,
+     167,
+     16539,
+     7571,
+     189,
+     16560,
+     188
+    ]
+   ],
+   "overflow": [],
+   "slots": [
+    {
+     "bar": 0,
+     "slot": 0,
+     "actionId": 17869,
+     "name": "毀滅",
+     "level": 1,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 0,
+     "slot": 1,
+     "actionId": 17215,
+     "name": "朝日召喚",
+     "level": 4,
+     "rulesImplemented": false
+    },
+    {
+     "bar": 0,
+     "slot": 2,
+     "actionId": 17864,
+     "name": "毒化",
+     "level": 2,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 0,
+     "slot": 3,
+     "actionId": 190,
+     "name": "醫術",
+     "level": 4,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 0,
+     "slot": 4,
+     "actionId": 7562,
+     "name": "醒夢",
+     "level": 14,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 0,
+     "slot": 5,
+     "actionId": 173,
+     "name": "復生",
+     "level": 12,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 0,
+     "slot": 6,
+     "actionId": 7568,
+     "name": "復原",
+     "level": 10,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 0,
+     "slot": 7,
+     "actionId": 17865,
+     "name": "中度毒化",
+     "level": 26,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 0,
+     "slot": 8,
+     "actionId": 7561,
+     "name": "即刻詠唱",
+     "level": 18,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 0,
+     "slot": 9,
+     "actionId": 16537,
+     "name": "仙光的低語",
+     "level": 20,
+     "rulesImplemented": false
+    },
+    {
+     "bar": 0,
+     "slot": 10,
+     "actionId": 185,
+     "name": "鼓舞激勵之策",
+     "level": 30,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 0,
+     "slot": 11,
+     "actionId": 186,
+     "name": "士氣高揚之策",
+     "level": 35,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 1,
+     "slot": 0,
+     "actionId": 17870,
+     "name": "中毀滅",
+     "level": 38,
+     "rulesImplemented": false
+    },
+    {
+     "bar": 1,
+     "slot": 1,
+     "actionId": 7559,
+     "name": "沉穩詠唱",
+     "level": 44,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 1,
+     "slot": 2,
+     "actionId": 16538,
+     "name": "異想的幻光",
+     "level": 40,
+     "rulesImplemented": false
+    },
+    {
+     "bar": 1,
+     "slot": 3,
+     "actionId": 166,
+     "name": "乙太超流",
+     "level": 45,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 1,
+     "slot": 4,
+     "actionId": 167,
+     "name": "吸取能量",
+     "level": 45,
+     "rulesImplemented": false
+    },
+    {
+     "bar": 1,
+     "slot": 5,
+     "actionId": 16539,
+     "name": "破陣法",
+     "level": 46,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 1,
+     "slot": 6,
+     "actionId": 7571,
+     "name": "營救",
+     "level": 48,
+     "rulesImplemented": false
+    },
+    {
+     "bar": 1,
+     "slot": 7,
+     "actionId": 189,
+     "name": "生命活性法",
+     "level": 45,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 1,
+     "slot": 8,
+     "actionId": 16560,
+     "name": "沉靜",
+     "level": 8,
+     "rulesImplemented": true
+    },
+    {
+     "bar": 1,
+     "slot": 9,
+     "actionId": 188,
+     "name": "野戰治療陣",
+     "level": 50,
+     "rulesImplemented": false
+    }
+   ]
+  }
+ },
+ "gauge": {
+  "ACN": {
+   "status": "unknown",
+   "note": "UNKNOWN layout: only the THM/BLM gauge is MEASURED in the repo (gauge_packets.py). Layout must be read from the exe copy like the BLM one: switch at 0x8b4ff0 (ClassJob-1) -> gauge vtable -> vf[1] copy routine; payload offset = gauge field offset - 6. Until then send a generic zero-data ActorGauge (gauge_packets.actor_gauge(class_job)) or none; the rules keep the resource and the client HUD stays empty.",
+   "rulesResources": [
+    "aetherflow"
+   ],
+   "rulesResourcesNote": "kit \"resources\"; empty list = the rules track no job resource for this job yet"
+  },
+  "SMN": {
+   "status": "unknown",
+   "note": "UNKNOWN layout: only the THM/BLM gauge is MEASURED in the repo (gauge_packets.py). Layout must be read from the exe copy like the BLM one: switch at 0x8b4ff0 (ClassJob-1) -> gauge vtable -> vf[1] copy routine; payload offset = gauge field offset - 6. Until then send a generic zero-data ActorGauge (gauge_packets.actor_gauge(class_job)) or none; the rules keep the resource and the client HUD stays empty.",
+   "rulesResources": [
+    "aetherflow"
+   ],
+   "rulesResourcesNote": "kit \"resources\"; empty list = the rules track no job resource for this job yet"
+  },
+  "SCH": {
+   "status": "unknown",
+   "note": "UNKNOWN layout: only the THM/BLM gauge is MEASURED in the repo (gauge_packets.py). Layout must be read from the exe copy like the BLM one: switch at 0x8b4ff0 (ClassJob-1) -> gauge vtable -> vf[1] copy routine; payload offset = gauge field offset - 6. Until then send a generic zero-data ActorGauge (gauge_packets.actor_gauge(class_job)) or none; the rules keep the resource and the client HUD stays empty.",
+   "rulesResources": [
+    "aetherflow"
+   ],
+   "rulesResourcesNote": "kit \"resources\"; empty list = the rules track no job resource for this job yet"
+  }
+ },
+ "clientGates": {
+  "questGated": [
+   {
+    "actionId": 172,
+    "name": "中毀滅",
+    "level": 30,
+    "unlockLink": 65997
+   },
+   {
+    "actionId": 185,
+    "name": "鼓舞激勵之策",
+    "level": 30,
+    "unlockLink": 66633
+   },
+   {
+    "actionId": 186,
+    "name": "士氣高揚之策",
+    "level": 35,
+    "unlockLink": 66634
+   },
+   {
+    "actionId": 188,
+    "name": "野戰治療陣",
+    "level": 50,
+    "unlockLink": 66638
+   },
+   {
+    "actionId": 189,
+    "name": "生命活性法",
+    "level": 45,
+    "unlockLink": 66637
+   },
+   {
+    "actionId": 3578,
+    "name": "痛苦火光",
+    "level": 40,
+    "unlockLink": 66629
+   },
+   {
+    "actionId": 25803,
+    "name": "黃寶石召喚",
+    "level": 15,
+    "unlockLink": 66639
+   },
+   {
+    "actionId": 25805,
+    "name": "火神召喚",
+    "level": 30,
+    "unlockLink": 66627
+   },
+   {
+    "actionId": 25806,
+    "name": "土神召喚",
+    "level": 35,
+    "unlockLink": 66628
+   },
+   {
+    "actionId": 25807,
+    "name": "風神召喚",
+    "level": 45,
+    "unlockLink": 66631
+   }
+  ],
+  "questGatedNote": "client refuses these until the quest-completed flag is set client-side (gate 0x8aac70, level_packets header); the packet that sets it is UNKNOWN (play.md E5 gap 8: Scathe/Manaward)",
+  "nonMpCost": [
+   {
+    "actionId": 167,
+    "name": "吸取能量",
+    "level": 45,
+    "costType": 30,
+    "costValue": 1
+   },
+   {
+    "actionId": 181,
+    "name": "潰爛爆發",
+    "level": 10,
+    "costType": 30,
+    "costValue": 1
+   },
+   {
+    "actionId": 188,
+    "name": "野戰治療陣",
+    "level": 50,
+    "costType": 30,
+    "costValue": 1
+   },
+   {
+    "actionId": 189,
+    "name": "生命活性法",
+    "level": 45,
+    "costType": 30,
+    "costValue": 1
+   },
+   {
+    "actionId": 3578,
+    "name": "痛苦火光",
+    "level": 40,
+    "costType": 30,
+    "costValue": 1
+   },
+   {
+    "actionId": 25802,
+    "name": "紅寶石召喚",
+    "level": 6,
+    "costType": 71,
+    "costValue": 1
+   },
+   {
+    "actionId": 25803,
+    "name": "黃寶石召喚",
+    "level": 15,
+    "costType": 71,
+    "costValue": 2
+   },
+   {
+    "actionId": 25804,
+    "name": "綠寶石召喚",
+    "level": 22,
+    "costType": 71,
+    "costValue": 3
+   },
+   {
+    "actionId": 25805,
+    "name": "火神召喚",
+    "level": 30,
+    "costType": 71,
+    "costValue": 1
+   },
+   {
+    "actionId": 25806,
+    "name": "土神召喚",
+    "level": 35,
+    "costType": 71,
+    "costValue": 2
+   },
+   {
+    "actionId": 25807,
+    "name": "風神召喚",
+    "level": 45,
+    "costType": 71,
+    "costValue": 3
+   }
+  ],
+  "nonMpCostNote": "PrimaryCostType 3 = MP, 0 = none; other types need the client to see a status/resource (THM Thunder: type 10 = status 3870, bridge_front.REQUIRED_STATUS); mapping per type is MEASURED only for 10",
+  "combo": [],
+  "weaponRangeActions": [],
+  "weaponRangeNote": "Action.Range -1 = the weapon's range: melee for GLA PGL MRD LNC ROG, ranged for ARC (the rules set rangeMeters per ability; fast_blade 3). Melee needs a stand-off near the target, see PATCH.md",
+  "instantWeaponskills": [],
+  "castTimeSpells": [
+   {
+    "actionId": 163,
+    "cast100ms": 15
+   },
+   {
+    "actionId": 172,
+    "cast100ms": 15
+   },
+   {
+    "actionId": 173,
+    "cast100ms": 80
+   },
+   {
+    "actionId": 185,
+    "cast100ms": 20
+   },
+   {
+    "actionId": 186,
+    "cast100ms": 20
+   },
+   {
+    "actionId": 190,
+    "cast100ms": 15
+   },
+   {
+    "actionId": 16230,
+    "cast100ms": 15
+   },
+   {
+    "actionId": 16511,
+    "cast100ms": 15
+   },
+   {
+    "actionId": 16560,
+    "cast100ms": 25
+   },
+   {
+    "actionId": 17215,
+    "cast100ms": 15
+   },
+   {
+    "actionId": 17869,
+    "cast100ms": 15
+   },
+   {
+    "actionId": 25798,
+    "cast100ms": 15
+   },
+   {
+    "actionId": 25880,
+    "cast100ms": 25
+   },
+   {
+    "actionId": 25883,
+    "cast100ms": 25
+   },
+   {
+    "actionId": 25884,
+    "cast100ms": 25
+   }
+  ]
+ },
+ "companionLook": {
+  "ACN": {
+   "1": {
+    "equipAs": "ACN",
+    "main": 4295034540,
+    "off": 0,
+    "gear": {
+     "Head": 70558,
+     "Body": 65582,
+     "Hands": 65743,
+     "Legs": 71577,
+     "Feet": 71577,
+     "Ears": 131073,
+     "Neck": 131073,
+     "Wrists": 131073,
+     "RightRing": 131073,
+     "LeftRing": 65633
+    },
+    "items": {
+     "MainHand": {
+      "item": 2142,
+      "name": "風化魔導書",
+      "ilvl": 1,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop",
+       "quest-reward",
+       "starter-weapon"
+      ]
+     },
+     "Head": {
+      "item": 14837,
+      "name": "遠征護耳帽",
+      "ilvl": 1,
+      "lvEquip": 1,
+      "sources": [
+       "dungeon:Lv1"
+      ]
+     },
+     "Body": {
+      "item": 2994,
+      "name": "陸行鳥套裝",
+      "ilvl": 1,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Hands": {
+      "item": 8568,
+      "name": "長風護手",
+      "ilvl": 6,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Legs": {
+      "item": 17493,
+      "name": "血盟冒險者下身",
+      "ilvl": 1,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Feet": {
+      "item": 17494,
+      "name": "血盟冒險者矮靴",
+      "ilvl": 1,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Ears": {
+      "item": 15131,
+      "name": "新秀耳環",
+      "ilvl": 5,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Neck": {
+      "item": 15130,
+      "name": "新秀項環",
+      "ilvl": 5,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Wrists": {
+      "item": 15132,
+      "name": "新秀手鏈",
+      "ilvl": 5,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "RingRight": {
+      "item": 15133,
+      "name": "新秀指環",
+      "ilvl": 5,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "RingLeft": {
+      "item": 22356,
+      "name": "恆鋒戒指",
+      "ilvl": 1,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     }
+    },
+    "rule": "E24 companion look = recommended set IC-GEAR-2 (starter-and-progression.json)"
+   },
+   "5": {
+    "equipAs": "ACN",
+    "main": 12884969132,
+    "off": 0,
+    "gear": {
+     "Head": 65543,
+     "Body": 10485767,
+     "Hands": 65549,
+     "Legs": 65543,
+     "Feet": 262145,
+     "Ears": 131073,
+     "Neck": 131073,
+     "Wrists": 131073,
+     "RightRing": 131073,
+     "LeftRing": 65633
+    },
+    "items": {
+     "MainHand": {
+      "item": 2143,
+      "name": "鞣革魔導書",
+      "ilvl": 5,
+      "lvEquip": 5,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "Head": {
+      "item": 2655,
+      "name": "草布寬邊帽",
+      "ilvl": 5,
+      "lvEquip": 5,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "Body": {
+      "item": 3007,
+      "name": "訂製詠魔長袍",
+      "ilvl": 6,
+      "lvEquip": 5,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "Hands": {
+      "item": 3531,
+      "name": "鞣革連指輕手套",
+      "ilvl": 5,
+      "lvEquip": 5,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Legs": {
+      "item": 3312,
+      "name": "草布緊身褲",
+      "ilvl": 5,
+      "lvEquip": 5,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Feet": {
+      "item": 3764,
+      "name": "鞣革涼鞋",
+      "ilvl": 5,
+      "lvEquip": 5,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Ears": {
+      "item": 15131,
+      "name": "新秀耳環",
+      "ilvl": 5,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Neck": {
+      "item": 15130,
+      "name": "新秀項環",
+      "ilvl": 5,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Wrists": {
+      "item": 15132,
+      "name": "新秀手鏈",
+      "ilvl": 5,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "RingRight": {
+      "item": 15133,
+      "name": "新秀指環",
+      "ilvl": 5,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "RingLeft": {
+      "item": 22356,
+      "name": "恆鋒戒指",
+      "ilvl": 1,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     }
+    },
+    "rule": "E24 companion look = recommended set IC-GEAR-2 (starter-and-progression.json)"
+   },
+   "10": {
+    "equipAs": "ACN",
+    "main": 12884969132,
+    "off": 0,
+    "gear": {
+     "Head": 9961476,
+     "Body": 65565,
+     "Hands": 65543,
+     "Legs": 3407876,
+     "Feet": 6815748,
+     "Ears": 131073,
+     "Neck": 65539,
+     "Wrists": 131073,
+     "RightRing": 65539,
+     "LeftRing": 131073
+    },
+    "items": {
+     "MainHand": {
+      "item": 2145,
+      "name": "雕花鞣革魔導書",
+      "ilvl": 10,
+      "lvEquip": 10,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "Head": {
+      "item": 2661,
+      "name": "業餘兜帽",
+      "ilvl": 10,
+      "lvEquip": 10,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "Body": {
+      "item": 3000,
+      "name": "草布僧袍",
+      "ilvl": 8,
+      "lvEquip": 8,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "Hands": {
+      "item": 3535,
+      "name": "鞣革手箍",
+      "ilvl": 8,
+      "lvEquip": 8,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Legs": {
+      "item": 3316,
+      "name": "業餘馬褲",
+      "ilvl": 10,
+      "lvEquip": 10,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "Feet": {
+      "item": 3769,
+      "name": "業餘鴨嘴靴",
+      "ilvl": 10,
+      "lvEquip": 10,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "Ears": {
+      "item": 15131,
+      "name": "新秀耳環",
+      "ilvl": 5,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Neck": {
+      "item": 4306,
+      "name": "獸骨項鍊",
+      "ilvl": 8,
+      "lvEquip": 8,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Wrists": {
+      "item": 4091,
+      "name": "紅銅手鏈",
+      "ilvl": 8,
+      "lvEquip": 8,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "RingRight": {
+      "item": 4421,
+      "name": "獸骨戒指",
+      "ilvl": 9,
+      "lvEquip": 9,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "RingLeft": {
+      "item": 15133,
+      "name": "新秀指環",
+      "ilvl": 5,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     }
+    },
+    "rule": "E24 companion look = recommended set IC-GEAR-2 (starter-and-progression.json)"
+   },
+   "15": {
+    "equipAs": "ACN",
+    "main": 17179936428,
+    "off": 0,
+    "gear": {
+     "Head": 8257552,
+     "Body": 720925,
+     "Hands": 65656,
+     "Legs": 65656,
+     "Feet": 7340036,
+     "Ears": 131075,
+     "Neck": 65539,
+     "Wrists": 131073,
+     "RightRing": 65539,
+     "LeftRing": 131073
+    },
+    "items": {
+     "MainHand": {
+      "item": 31428,
+      "name": "掠奪魔導書",
+      "ilvl": 17,
+      "lvEquip": 15,
+      "sources": [
+       "dungeon:Lv15"
+      ]
+     },
+     "Head": {
+      "item": 2679,
+      "name": "掠奪騎士帽",
+      "ilvl": 17,
+      "lvEquip": 15,
+      "sources": [
+       "dungeon:Lv15"
+      ]
+     },
+     "Body": {
+      "item": 3024,
+      "name": "棉布僧袍",
+      "ilvl": 15,
+      "lvEquip": 15,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "Hands": {
+      "item": 3555,
+      "name": "助手臂套",
+      "ilvl": 17,
+      "lvEquip": 15,
+      "sources": [
+       "dungeon:Lv15"
+      ]
+     },
+     "Legs": {
+      "item": 3330,
+      "name": "助手短裙",
+      "ilvl": 17,
+      "lvEquip": 15,
+      "sources": [
+       "dungeon:Lv15"
+      ]
+     },
+     "Feet": {
+      "item": 3782,
+      "name": "掠奪鴨嘴靴",
+      "ilvl": 17,
+      "lvEquip": 15,
+      "sources": [
+       "dungeon:Lv15"
+      ]
+     },
+     "Ears": {
+      "item": 4207,
+      "name": "掠奪耳環",
+      "ilvl": 17,
+      "lvEquip": 15,
+      "sources": [
+       "dungeon:Lv15"
+      ]
+     },
+     "Neck": {
+      "item": 4306,
+      "name": "獸骨項鍊",
+      "ilvl": 8,
+      "lvEquip": 8,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Wrists": {
+      "item": 4096,
+      "name": "乙太黃銅手鏈",
+      "ilvl": 16,
+      "lvEquip": 15,
+      "sources": [
+       "dungeon:Lv15"
+      ]
+     },
+     "RingRight": {
+      "item": 4421,
+      "name": "獸骨戒指",
+      "ilvl": 9,
+      "lvEquip": 9,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "RingLeft": {
+      "item": 15133,
+      "name": "新秀指環",
+      "ilvl": 5,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     }
+    },
+    "rule": "E24 companion look = recommended set IC-GEAR-2 (starter-and-progression.json)"
+   },
+   "20": {
+    "equipAs": "ACN",
+    "main": 25769871023,
+    "off": 0,
+    "gear": {
+     "Head": 8257543,
+     "Body": 983047,
+     "Hands": 6488071,
+     "Legs": 3866631,
+     "Feet": 9306122,
+     "Ears": 131075,
+     "Neck": 65539,
+     "Wrists": 196612,
+     "RightRing": 65539,
+     "LeftRing": 65539
+    },
+    "items": {
+     "MainHand": {
+      "item": 2152,
+      "name": "教練魔導書",
+      "ilvl": 22,
+      "lvEquip": 20,
+      "sources": [
+       "dungeon:Lv20"
+      ]
+     },
+     "Head": {
+      "item": 2722,
+      "name": "教練寬邊帽",
+      "ilvl": 22,
+      "lvEquip": 20,
+      "sources": [
+       "dungeon:Lv20"
+      ]
+     },
+     "Body": {
+      "item": 3056,
+      "name": "教練長袍",
+      "ilvl": 22,
+      "lvEquip": 20,
+      "sources": [
+       "dungeon:Lv20"
+      ]
+     },
+     "Hands": {
+      "item": 31438,
+      "name": "教練手箍",
+      "ilvl": 22,
+      "lvEquip": 20,
+      "sources": [
+       "dungeon:Lv20"
+      ]
+     },
+     "Legs": {
+      "item": 31439,
+      "name": "教練緊身褲",
+      "ilvl": 22,
+      "lvEquip": 20,
+      "sources": [
+       "dungeon:Lv20"
+      ]
+     },
+     "Feet": {
+      "item": 31440,
+      "name": "教練尖頭靴",
+      "ilvl": 22,
+      "lvEquip": 20,
+      "sources": [
+       "dungeon:Lv20"
+      ]
+     },
+     "Ears": {
+      "item": 4207,
+      "name": "掠奪耳環",
+      "ilvl": 17,
+      "lvEquip": 15,
+      "sources": [
+       "dungeon:Lv15"
+      ]
+     },
+     "Neck": {
+      "item": 4311,
+      "name": "獸牙項鍊",
+      "ilvl": 17,
+      "lvEquip": 17,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Wrists": {
+      "item": 4102,
+      "name": "拂曉手環",
+      "ilvl": 18,
+      "lvEquip": 18,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "RingRight": {
+      "item": 4434,
+      "name": "乙太白珊瑚戒指",
+      "ilvl": 19,
+      "lvEquip": 19,
+      "sources": [
+       "dungeon:Lv20"
+      ]
+     },
+     "RingLeft": {
+      "item": 4433,
+      "name": "白珊瑚戒指",
+      "ilvl": 19,
+      "lvEquip": 19,
+      "sources": [
+       "gil-shop"
+      ]
+     }
+    },
+    "rule": "E24 companion look = recommended set IC-GEAR-2 (starter-and-progression.json)"
+   },
+   "25": {
+    "equipAs": "ACN",
+    "main": 17179936429,
+    "off": 0,
+    "gear": {
+     "Head": 1572884,
+     "Body": 3866658,
+     "Hands": 65540,
+     "Legs": 4653063,
+     "Feet": 7536644,
+     "Ears": 131075,
+     "Neck": 65539,
+     "Wrists": 196612,
+     "RightRing": 65539,
+     "LeftRing": 65539
+    },
+    "items": {
+     "MainHand": {
+      "item": 2159,
+      "name": "學生用黃銅之書",
+      "ilvl": 26,
+      "lvEquip": 24,
+      "sources": [
+       "dungeon:Lv24"
+      ]
+     },
+     "Head": {
+      "item": 2748,
+      "name": "酷刑單片眼鏡",
+      "ilvl": 26,
+      "lvEquip": 24,
+      "sources": [
+       "dungeon:Lv24"
+      ]
+     },
+     "Body": {
+      "item": 3095,
+      "name": "苦行者短袍",
+      "ilvl": 26,
+      "lvEquip": 24,
+      "sources": [
+       "dungeon:Lv24"
+      ]
+     },
+     "Hands": {
+      "item": 31448,
+      "name": "苦行者半手套",
+      "ilvl": 26,
+      "lvEquip": 24,
+      "sources": [
+       "dungeon:Lv24"
+      ]
+     },
+     "Legs": {
+      "item": 3364,
+      "name": "苦行者緊身褲",
+      "ilvl": 26,
+      "lvEquip": 24,
+      "sources": [
+       "dungeon:Lv24"
+      ]
+     },
+     "Feet": {
+      "item": 3824,
+      "name": "酷刑官鴨嘴靴",
+      "ilvl": 26,
+      "lvEquip": 24,
+      "sources": [
+       "dungeon:Lv24"
+      ]
+     },
+     "Ears": {
+      "item": 4207,
+      "name": "掠奪耳環",
+      "ilvl": 17,
+      "lvEquip": 15,
+      "sources": [
+       "dungeon:Lv15"
+      ]
+     },
+     "Neck": {
+      "item": 4311,
+      "name": "獸牙項鍊",
+      "ilvl": 17,
+      "lvEquip": 17,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Wrists": {
+      "item": 4102,
+      "name": "拂曉手環",
+      "ilvl": 18,
+      "lvEquip": 18,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "RingRight": {
+      "item": 4434,
+      "name": "乙太白珊瑚戒指",
+      "ilvl": 19,
+      "lvEquip": 19,
+      "sources": [
+       "dungeon:Lv20"
+      ]
+     },
+     "RingLeft": {
+      "item": 4433,
+      "name": "白珊瑚戒指",
+      "ilvl": 19,
+      "lvEquip": 19,
+      "sources": [
+       "gil-shop"
+      ]
+     }
+    },
+    "rule": "E24 companion look = recommended set IC-GEAR-2 (starter-and-progression.json)"
+   }
+  },
+  "SMN": {
+   "1": {
+    "equipAs": "ACN",
+    "main": 4295034540,
+    "off": 0,
+    "gear": {
+     "Head": 70558,
+     "Body": 65582,
+     "Hands": 65743,
+     "Legs": 71577,
+     "Feet": 71577,
+     "Ears": 131073,
+     "Neck": 131073,
+     "Wrists": 131073,
+     "RightRing": 131073,
+     "LeftRing": 65633
+    },
+    "items": {
+     "MainHand": {
+      "item": 2142,
+      "name": "風化魔導書",
+      "ilvl": 1,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop",
+       "quest-reward",
+       "starter-weapon"
+      ]
+     },
+     "Head": {
+      "item": 14837,
+      "name": "遠征護耳帽",
+      "ilvl": 1,
+      "lvEquip": 1,
+      "sources": [
+       "dungeon:Lv1"
+      ]
+     },
+     "Body": {
+      "item": 2994,
+      "name": "陸行鳥套裝",
+      "ilvl": 1,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Hands": {
+      "item": 8568,
+      "name": "長風護手",
+      "ilvl": 6,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Legs": {
+      "item": 17493,
+      "name": "血盟冒險者下身",
+      "ilvl": 1,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Feet": {
+      "item": 17494,
+      "name": "血盟冒險者矮靴",
+      "ilvl": 1,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Ears": {
+      "item": 15131,
+      "name": "新秀耳環",
+      "ilvl": 5,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Neck": {
+      "item": 15130,
+      "name": "新秀項環",
+      "ilvl": 5,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Wrists": {
+      "item": 15132,
+      "name": "新秀手鏈",
+      "ilvl": 5,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "RingRight": {
+      "item": 15133,
+      "name": "新秀指環",
+      "ilvl": 5,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "RingLeft": {
+      "item": 22356,
+      "name": "恆鋒戒指",
+      "ilvl": 1,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     }
+    },
+    "rule": "E24 companion look = recommended set IC-GEAR-2 (starter-and-progression.json)"
+   },
+   "5": {
+    "equipAs": "ACN",
+    "main": 12884969132,
+    "off": 0,
+    "gear": {
+     "Head": 65543,
+     "Body": 10485767,
+     "Hands": 65549,
+     "Legs": 65543,
+     "Feet": 262145,
+     "Ears": 131073,
+     "Neck": 131073,
+     "Wrists": 131073,
+     "RightRing": 131073,
+     "LeftRing": 65633
+    },
+    "items": {
+     "MainHand": {
+      "item": 2143,
+      "name": "鞣革魔導書",
+      "ilvl": 5,
+      "lvEquip": 5,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "Head": {
+      "item": 2655,
+      "name": "草布寬邊帽",
+      "ilvl": 5,
+      "lvEquip": 5,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "Body": {
+      "item": 3007,
+      "name": "訂製詠魔長袍",
+      "ilvl": 6,
+      "lvEquip": 5,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "Hands": {
+      "item": 3531,
+      "name": "鞣革連指輕手套",
+      "ilvl": 5,
+      "lvEquip": 5,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Legs": {
+      "item": 3312,
+      "name": "草布緊身褲",
+      "ilvl": 5,
+      "lvEquip": 5,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Feet": {
+      "item": 3764,
+      "name": "鞣革涼鞋",
+      "ilvl": 5,
+      "lvEquip": 5,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Ears": {
+      "item": 15131,
+      "name": "新秀耳環",
+      "ilvl": 5,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Neck": {
+      "item": 15130,
+      "name": "新秀項環",
+      "ilvl": 5,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Wrists": {
+      "item": 15132,
+      "name": "新秀手鏈",
+      "ilvl": 5,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "RingRight": {
+      "item": 15133,
+      "name": "新秀指環",
+      "ilvl": 5,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "RingLeft": {
+      "item": 22356,
+      "name": "恆鋒戒指",
+      "ilvl": 1,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     }
+    },
+    "rule": "E24 companion look = recommended set IC-GEAR-2 (starter-and-progression.json)"
+   },
+   "10": {
+    "equipAs": "ACN",
+    "main": 12884969132,
+    "off": 0,
+    "gear": {
+     "Head": 9961476,
+     "Body": 65565,
+     "Hands": 65543,
+     "Legs": 3407876,
+     "Feet": 6815748,
+     "Ears": 131073,
+     "Neck": 65539,
+     "Wrists": 131073,
+     "RightRing": 65539,
+     "LeftRing": 131073
+    },
+    "items": {
+     "MainHand": {
+      "item": 2145,
+      "name": "雕花鞣革魔導書",
+      "ilvl": 10,
+      "lvEquip": 10,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "Head": {
+      "item": 2661,
+      "name": "業餘兜帽",
+      "ilvl": 10,
+      "lvEquip": 10,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "Body": {
+      "item": 3000,
+      "name": "草布僧袍",
+      "ilvl": 8,
+      "lvEquip": 8,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "Hands": {
+      "item": 3535,
+      "name": "鞣革手箍",
+      "ilvl": 8,
+      "lvEquip": 8,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Legs": {
+      "item": 3316,
+      "name": "業餘馬褲",
+      "ilvl": 10,
+      "lvEquip": 10,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "Feet": {
+      "item": 3769,
+      "name": "業餘鴨嘴靴",
+      "ilvl": 10,
+      "lvEquip": 10,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "Ears": {
+      "item": 15131,
+      "name": "新秀耳環",
+      "ilvl": 5,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Neck": {
+      "item": 4306,
+      "name": "獸骨項鍊",
+      "ilvl": 8,
+      "lvEquip": 8,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Wrists": {
+      "item": 4091,
+      "name": "紅銅手鏈",
+      "ilvl": 8,
+      "lvEquip": 8,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "RingRight": {
+      "item": 4421,
+      "name": "獸骨戒指",
+      "ilvl": 9,
+      "lvEquip": 9,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "RingLeft": {
+      "item": 15133,
+      "name": "新秀指環",
+      "ilvl": 5,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     }
+    },
+    "rule": "E24 companion look = recommended set IC-GEAR-2 (starter-and-progression.json)"
+   },
+   "15": {
+    "equipAs": "ACN",
+    "main": 17179936428,
+    "off": 0,
+    "gear": {
+     "Head": 8257552,
+     "Body": 720925,
+     "Hands": 65656,
+     "Legs": 65656,
+     "Feet": 7340036,
+     "Ears": 131075,
+     "Neck": 65539,
+     "Wrists": 131073,
+     "RightRing": 65539,
+     "LeftRing": 131073
+    },
+    "items": {
+     "MainHand": {
+      "item": 31428,
+      "name": "掠奪魔導書",
+      "ilvl": 17,
+      "lvEquip": 15,
+      "sources": [
+       "dungeon:Lv15"
+      ]
+     },
+     "Head": {
+      "item": 2679,
+      "name": "掠奪騎士帽",
+      "ilvl": 17,
+      "lvEquip": 15,
+      "sources": [
+       "dungeon:Lv15"
+      ]
+     },
+     "Body": {
+      "item": 3024,
+      "name": "棉布僧袍",
+      "ilvl": 15,
+      "lvEquip": 15,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "Hands": {
+      "item": 3555,
+      "name": "助手臂套",
+      "ilvl": 17,
+      "lvEquip": 15,
+      "sources": [
+       "dungeon:Lv15"
+      ]
+     },
+     "Legs": {
+      "item": 3330,
+      "name": "助手短裙",
+      "ilvl": 17,
+      "lvEquip": 15,
+      "sources": [
+       "dungeon:Lv15"
+      ]
+     },
+     "Feet": {
+      "item": 3782,
+      "name": "掠奪鴨嘴靴",
+      "ilvl": 17,
+      "lvEquip": 15,
+      "sources": [
+       "dungeon:Lv15"
+      ]
+     },
+     "Ears": {
+      "item": 4207,
+      "name": "掠奪耳環",
+      "ilvl": 17,
+      "lvEquip": 15,
+      "sources": [
+       "dungeon:Lv15"
+      ]
+     },
+     "Neck": {
+      "item": 4306,
+      "name": "獸骨項鍊",
+      "ilvl": 8,
+      "lvEquip": 8,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Wrists": {
+      "item": 4096,
+      "name": "乙太黃銅手鏈",
+      "ilvl": 16,
+      "lvEquip": 15,
+      "sources": [
+       "dungeon:Lv15"
+      ]
+     },
+     "RingRight": {
+      "item": 4421,
+      "name": "獸骨戒指",
+      "ilvl": 9,
+      "lvEquip": 9,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "RingLeft": {
+      "item": 15133,
+      "name": "新秀指環",
+      "ilvl": 5,
+      "lvEquip": 1,
+      "sources": [
+       "gil-shop"
+      ]
+     }
+    },
+    "rule": "E24 companion look = recommended set IC-GEAR-2 (starter-and-progression.json)"
+   },
+   "20": {
+    "equipAs": "ACN",
+    "main": 25769871023,
+    "off": 0,
+    "gear": {
+     "Head": 8257543,
+     "Body": 983047,
+     "Hands": 6488071,
+     "Legs": 3866631,
+     "Feet": 9306122,
+     "Ears": 131075,
+     "Neck": 65539,
+     "Wrists": 196612,
+     "RightRing": 65539,
+     "LeftRing": 65539
+    },
+    "items": {
+     "MainHand": {
+      "item": 2152,
+      "name": "教練魔導書",
+      "ilvl": 22,
+      "lvEquip": 20,
+      "sources": [
+       "dungeon:Lv20"
+      ]
+     },
+     "Head": {
+      "item": 2722,
+      "name": "教練寬邊帽",
+      "ilvl": 22,
+      "lvEquip": 20,
+      "sources": [
+       "dungeon:Lv20"
+      ]
+     },
+     "Body": {
+      "item": 3056,
+      "name": "教練長袍",
+      "ilvl": 22,
+      "lvEquip": 20,
+      "sources": [
+       "dungeon:Lv20"
+      ]
+     },
+     "Hands": {
+      "item": 31438,
+      "name": "教練手箍",
+      "ilvl": 22,
+      "lvEquip": 20,
+      "sources": [
+       "dungeon:Lv20"
+      ]
+     },
+     "Legs": {
+      "item": 31439,
+      "name": "教練緊身褲",
+      "ilvl": 22,
+      "lvEquip": 20,
+      "sources": [
+       "dungeon:Lv20"
+      ]
+     },
+     "Feet": {
+      "item": 31440,
+      "name": "教練尖頭靴",
+      "ilvl": 22,
+      "lvEquip": 20,
+      "sources": [
+       "dungeon:Lv20"
+      ]
+     },
+     "Ears": {
+      "item": 4207,
+      "name": "掠奪耳環",
+      "ilvl": 17,
+      "lvEquip": 15,
+      "sources": [
+       "dungeon:Lv15"
+      ]
+     },
+     "Neck": {
+      "item": 4311,
+      "name": "獸牙項鍊",
+      "ilvl": 17,
+      "lvEquip": 17,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Wrists": {
+      "item": 4102,
+      "name": "拂曉手環",
+      "ilvl": 18,
+      "lvEquip": 18,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "RingRight": {
+      "item": 4434,
+      "name": "乙太白珊瑚戒指",
+      "ilvl": 19,
+      "lvEquip": 19,
+      "sources": [
+       "dungeon:Lv20"
+      ]
+     },
+     "RingLeft": {
+      "item": 4433,
+      "name": "白珊瑚戒指",
+      "ilvl": 19,
+      "lvEquip": 19,
+      "sources": [
+       "gil-shop"
+      ]
+     }
+    },
+    "rule": "E24 companion look = recommended set IC-GEAR-2 (starter-and-progression.json)"
+   },
+   "25": {
+    "equipAs": "ACN",
+    "main": 17179936429,
+    "off": 0,
+    "gear": {
+     "Head": 1572884,
+     "Body": 3866658,
+     "Hands": 65540,
+     "Legs": 4653063,
+     "Feet": 7536644,
+     "Ears": 131075,
+     "Neck": 65539,
+     "Wrists": 196612,
+     "RightRing": 65539,
+     "LeftRing": 65539
+    },
+    "items": {
+     "MainHand": {
+      "item": 2159,
+      "name": "學生用黃銅之書",
+      "ilvl": 26,
+      "lvEquip": 24,
+      "sources": [
+       "dungeon:Lv24"
+      ]
+     },
+     "Head": {
+      "item": 2748,
+      "name": "酷刑單片眼鏡",
+      "ilvl": 26,
+      "lvEquip": 24,
+      "sources": [
+       "dungeon:Lv24"
+      ]
+     },
+     "Body": {
+      "item": 3095,
+      "name": "苦行者短袍",
+      "ilvl": 26,
+      "lvEquip": 24,
+      "sources": [
+       "dungeon:Lv24"
+      ]
+     },
+     "Hands": {
+      "item": 31448,
+      "name": "苦行者半手套",
+      "ilvl": 26,
+      "lvEquip": 24,
+      "sources": [
+       "dungeon:Lv24"
+      ]
+     },
+     "Legs": {
+      "item": 3364,
+      "name": "苦行者緊身褲",
+      "ilvl": 26,
+      "lvEquip": 24,
+      "sources": [
+       "dungeon:Lv24"
+      ]
+     },
+     "Feet": {
+      "item": 3824,
+      "name": "酷刑官鴨嘴靴",
+      "ilvl": 26,
+      "lvEquip": 24,
+      "sources": [
+       "dungeon:Lv24"
+      ]
+     },
+     "Ears": {
+      "item": 4207,
+      "name": "掠奪耳環",
+      "ilvl": 17,
+      "lvEquip": 15,
+      "sources": [
+       "dungeon:Lv15"
+      ]
+     },
+     "Neck": {
+      "item": 4311,
+      "name": "獸牙項鍊",
+      "ilvl": 17,
+      "lvEquip": 17,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Wrists": {
+      "item": 4102,
+      "name": "拂曉手環",
+      "ilvl": 18,
+      "lvEquip": 18,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "RingRight": {
+      "item": 4434,
+      "name": "乙太白珊瑚戒指",
+      "ilvl": 19,
+      "lvEquip": 19,
+      "sources": [
+       "dungeon:Lv20"
+      ]
+     },
+     "RingLeft": {
+      "item": 4433,
+      "name": "白珊瑚戒指",
+      "ilvl": 19,
+      "lvEquip": 19,
+      "sources": [
+       "gil-shop"
+      ]
+     }
+    },
+    "rule": "E24 companion look = recommended set IC-GEAR-2 (starter-and-progression.json)"
+   },
+   "30": {
+    "equipAs": "SMN",
+    "main": 8590001836,
+    "off": 0,
+    "gear": {
+     "Head": 15925253,
+     "Body": 1048605,
+     "Hands": 2686996,
+     "Legs": 5832709,
+     "Feet": 10682375,
+     "Ears": 393218,
+     "Neck": 393218,
+     "Wrists": 393218,
+     "RightRing": 131075,
+     "LeftRing": 393218
+    },
+    "items": {
+     "MainHand": {
+      "item": 2165,
+      "name": "學生用鞣革魔導書",
+      "ilvl": 30,
+      "lvEquip": 28,
+      "sources": [
+       "dungeon:Lv28"
+      ]
+     },
+     "Head": {
+      "item": 31462,
+      "name": "莊園貝雷帽",
+      "ilvl": 30,
+      "lvEquip": 28,
+      "sources": [
+       "dungeon:Lv28"
+      ]
+     },
+     "Body": {
+      "item": 3090,
+      "name": "棉絨僧袍",
+      "ilvl": 27,
+      "lvEquip": 27,
+      "sources": [
+       "gil-shop",
+       "quest-reward"
+      ]
+     },
+     "Hands": {
+      "item": 31464,
+      "name": "莊園半指手套",
+      "ilvl": 30,
+      "lvEquip": 28,
+      "sources": [
+       "dungeon:Lv28"
+      ]
+     },
+     "Legs": {
+      "item": 31465,
+      "name": "莊園褲襪",
+      "ilvl": 30,
+      "lvEquip": 28,
+      "sources": [
+       "dungeon:Lv28"
+      ]
+     },
+     "Feet": {
+      "item": 31466,
+      "name": "莊園皮靴",
+      "ilvl": 30,
+      "lvEquip": 28,
+      "sources": [
+       "dungeon:Lv28"
+      ]
+     },
+     "Ears": {
+      "item": 4217,
+      "name": "乙太賽黃晶耳墜",
+      "ilvl": 29,
+      "lvEquip": 28,
+      "sources": [
+       "dungeon:Lv28"
+      ]
+     },
+     "Neck": {
+      "item": 4323,
+      "name": "乙太賽黃晶項環",
+      "ilvl": 28,
+      "lvEquip": 28,
+      "sources": [
+       "dungeon:Lv28"
+      ]
+     },
+     "Wrists": {
+      "item": 4112,
+      "name": "乙太賽黃晶手鐲",
+      "ilvl": 28,
+      "lvEquip": 28,
+      "sources": [
+       "dungeon:Lv28"
+      ]
+     },
+     "RingRight": {
+      "item": 4455,
+      "name": "乙太獸角戒指",
+      "ilvl": 29,
+      "lvEquip": 28,
+      "sources": [
+       "dungeon:Lv28"
+      ]
+     },
+     "RingLeft": {
+      "item": 4445,
+      "name": "乙太賽黃晶戒指",
+      "ilvl": 29,
+      "lvEquip": 28,
+      "sources": [
+       "dungeon:Lv28"
+      ]
+     }
+    },
+    "rule": "E24 companion look = recommended set IC-GEAR-2 (starter-and-progression.json)"
+   },
+   "35": {
+    "equipAs": "SMN",
+    "main": 21474903725,
+    "off": 0,
+    "gear": {
+     "Head": 65659,
+     "Body": 3866653,
+     "Hands": 8192005,
+     "Legs": 5701653,
+     "Feet": 8716292,
+     "Ears": 393218,
+     "Neck": 393218,
+     "Wrists": 393218,
+     "RightRing": 327682,
+     "LeftRing": 131075
+    },
+    "items": {
+     "MainHand": {
+      "item": 2168,
+      "name": "學生用白銀之書",
+      "ilvl": 37,
+      "lvEquip": 35,
+      "sources": [
+       "dungeon:Lv35"
+      ]
+     },
+     "Head": {
+      "item": 2771,
+      "name": "戰鬥法師帽",
+      "ilvl": 34,
+      "lvEquip": 32,
+      "sources": [
+       "dungeon:Lv32"
+      ]
+     },
+     "Body": {
+      "item": 31493,
+      "name": "喀恩僧袍",
+      "ilvl": 37,
+      "lvEquip": 35,
+      "sources": [
+       "dungeon:Lv35"
+      ]
+     },
+     "Hands": {
+      "item": 31494,
+      "name": "喀恩半指手套",
+      "ilvl": 37,
+      "lvEquip": 35,
+      "sources": [
+       "dungeon:Lv35"
+      ]
+     },
+     "Legs": {
+      "item": 31495,
+      "name": "喀恩術士馬褲",
+      "ilvl": 37,
+      "lvEquip": 35,
+      "sources": [
+       "dungeon:Lv35"
+      ]
+     },
+     "Feet": {
+      "item": 31496,
+      "name": "喀恩鴨嘴靴",
+      "ilvl": 37,
+      "lvEquip": 35,
+      "sources": [
+       "dungeon:Lv35"
+      ]
+     },
+     "Ears": {
+      "item": 4217,
+      "name": "乙太賽黃晶耳墜",
+      "ilvl": 29,
+      "lvEquip": 28,
+      "sources": [
+       "dungeon:Lv28"
+      ]
+     },
+     "Neck": {
+      "item": 4323,
+      "name": "乙太賽黃晶項環",
+      "ilvl": 28,
+      "lvEquip": 28,
+      "sources": [
+       "dungeon:Lv28"
+      ]
+     },
+     "Wrists": {
+      "item": 4112,
+      "name": "乙太賽黃晶手鐲",
+      "ilvl": 28,
+      "lvEquip": 28,
+      "sources": [
+       "dungeon:Lv28"
+      ]
+     },
+     "RingRight": {
+      "item": 4464,
+      "name": "巴術士指環",
+      "ilvl": 34,
+      "lvEquip": 32,
+      "sources": [
+       "dungeon:Lv32"
+      ]
+     },
+     "RingLeft": {
+      "item": 4455,
+      "name": "乙太獸角戒指",
+      "ilvl": 29,
+      "lvEquip": 28,
+      "sources": [
+       "dungeon:Lv28"
+      ]
+     }
+    },
+    "rule": "E24 companion look = recommended set IC-GEAR-2 (starter-and-progression.json)"
+   },
+   "40": {
+    "equipAs": "SMN",
+    "main": 4295034541,
+    "off": 0,
+    "gear": {
+     "Head": 9699335,
+     "Body": 3342365,
+     "Hands": 7536645,
+     "Legs": 4653072,
+     "Feet": 9764873,
+     "Ears": 393218,
+     "Neck": 393218,
+     "Wrists": 393218,
+     "RightRing": 393218,
+     "LeftRing": 458754
+    },
+    "items": {
+     "MainHand": {
+      "item": 31515,
+      "name": "哭鳴魔導書",
+      "ilvl": 40,
+      "lvEquip": 38,
+      "sources": [
+       "dungeon:Lv38"
+      ]
+     },
+     "Head": {
+      "item": 2781,
+      "name": "占卜帽",
+      "ilvl": 40,
+      "lvEquip": 38,
+      "sources": [
+       "dungeon:Lv38"
+      ]
+     },
+     "Body": {
+      "item": 3136,
+      "name": "先知僧袍",
+      "ilvl": 40,
+      "lvEquip": 38,
+      "sources": [
+       "dungeon:Lv38"
+      ]
+     },
+     "Hands": {
+      "item": 31501,
+      "name": "占卜半指手套",
+      "ilvl": 40,
+      "lvEquip": 38,
+      "sources": [
+       "dungeon:Lv38"
+      ]
+     },
+     "Legs": {
+      "item": 31502,
+      "name": "占卜束膝褲",
+      "ilvl": 40,
+      "lvEquip": 38,
+      "sources": [
+       "dungeon:Lv38"
+      ]
+     },
+     "Feet": {
+      "item": 31503,
+      "name": "占卜狩獵靴",
+      "ilvl": 40,
+      "lvEquip": 38,
+      "sources": [
+       "dungeon:Lv38"
+      ]
+     },
+     "Ears": {
+      "item": 4236,
+      "name": "乙太透綠柱石耳墜",
+      "ilvl": 39,
+      "lvEquip": 38,
+      "sources": [
+       "dungeon:Lv38"
+      ]
+     },
+     "Neck": {
+      "item": 4342,
+      "name": "乙太透綠柱石項環",
+      "ilvl": 38,
+      "lvEquip": 38,
+      "sources": [
+       "dungeon:Lv38"
+      ]
+     },
+     "Wrists": {
+      "item": 4136,
+      "name": "乙太透綠柱石手鐲",
+      "ilvl": 38,
+      "lvEquip": 38,
+      "sources": [
+       "dungeon:Lv38"
+      ]
+     },
+     "RingRight": {
+      "item": 4471,
+      "name": "乙太透綠柱石戒指",
+      "ilvl": 39,
+      "lvEquip": 38,
+      "sources": [
+       "dungeon:Lv38"
+      ]
+     },
+     "RingLeft": {
+      "item": 4481,
+      "name": "乙太白珍珠戒指",
+      "ilvl": 39,
+      "lvEquip": 38,
+      "sources": [
+       "dungeon:Lv38"
+      ]
+     }
+    },
+    "rule": "E24 companion look = recommended set IC-GEAR-2 (starter-and-progression.json)"
+   },
+   "45": {
+    "equipAs": "SMN",
+    "main": 8590001837,
+    "off": 0,
+    "gear": {
+     "Head": 65668,
+     "Body": 3342365,
+     "Hands": 65668,
+     "Legs": 65668,
+     "Feet": 65668,
+     "Ears": 393218,
+     "Neck": 393218,
+     "Wrists": 393218,
+     "RightRing": 393218,
+     "LeftRing": 458754
+    },
+    "items": {
+     "MainHand": {
+      "item": 31552,
+      "name": "澤梅爾之書",
+      "ilvl": 46,
+      "lvEquip": 44,
+      "sources": [
+       "dungeon:Lv44"
+      ]
+     },
+     "Head": {
+      "item": 2904,
+      "name": "喚靈長角",
+      "ilvl": 50,
+      "lvEquip": 45,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Body": {
+      "item": 3136,
+      "name": "先知僧袍",
+      "ilvl": 40,
+      "lvEquip": 38,
+      "sources": [
+       "dungeon:Lv38"
+      ]
+     },
+     "Hands": {
+      "item": 3688,
+      "name": "喚靈手箍",
+      "ilvl": 50,
+      "lvEquip": 45,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Legs": {
+      "item": 3465,
+      "name": "喚靈腰裙",
+      "ilvl": 50,
+      "lvEquip": 45,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Feet": {
+      "item": 3896,
+      "name": "喚靈長靴",
+      "ilvl": 50,
+      "lvEquip": 45,
+      "sources": [
+       "gil-shop"
+      ]
+     },
+     "Ears": {
+      "item": 4236,
+      "name": "乙太透綠柱石耳墜",
+      "ilvl": 39,
+      "lvEquip": 38,
+      "sources": [
+       "dungeon:Lv38"
+      ]
+     },
+     "Neck": {
+      "item": 4342,
+      "name": "乙太透綠柱石項環",
+      "ilvl": 38,
+      "lvEquip": 38,
+      "sources": [
+       "dungeon:Lv38"
+      ]
+     },
+     "Wrists": {
+      "item": 4136,
+      "name": "乙太透綠柱石手鐲",
+      "ilvl": 38,
+      "lvEquip": 38,
+      "sources": [
+       "dungeon:Lv38"
+      ]
+     },
+     "RingRight": {
+      "item": 4471,
+      "name": "乙太透綠柱石戒指",
+      "ilvl": 39,
+      "lvEquip": 38,
+      "sources": [
+       "dungeon:Lv38"
+      ]
+     },
+     "RingLeft": {
+      "item": 4481,
+      "name": "乙太白珍珠戒指",
+      "ilvl": 39,
+      "lvEquip": 38,
+      "sources": [
+       "dungeon:Lv38"
+      ]
+     }
+    },
+    "rule": "E24 companion look = recommended set IC-GEAR-2 (starter-and-progression.json)"
+   },
+   "50": {
+    "equipAs": "SMN",
+    "main": 4295362213,
+    "off": 0,
+    "gear": {
+     "Head": 65789,
+     "Body": 65789,
+     "Hands": 131324,
+     "Legs": 131324,
+     "Feet": 131324,
+     "Ears": 65581,
+     "Neck": 65581,
+     "Wrists": 65581,
+     "RightRing": 65581,
+     "LeftRing": 131091
+    },
+    "items": {
+     "MainHand": {
+      "item": 9008,
+      "name": "龍神書",
+      "ilvl": 135,
+      "lvEquip": 50,
+      "sources": [
+       "dungeon:Lv50"
+      ]
+     },
+     "Head": {
+      "item": 9937,
+      "name": "惡魔詠咒寬邊帽",
+      "ilvl": 120,
+      "lvEquip": 50,
+      "sources": [
+       "dungeon:Lv50"
+      ]
+     },
+     "Body": {
+      "item": 9938,
+      "name": "惡魔詠咒長袍",
+      "ilvl": 120,
+      "lvEquip": 50,
+      "sources": [
+       "dungeon:Lv50"
+      ]
+     },
+     "Hands": {
+      "item": 9939,
+      "name": "惡魔詠咒手套",
+      "ilvl": 120,
+      "lvEquip": 50,
+      "sources": [
+       "dungeon:Lv50"
+      ]
+     },
+     "Legs": {
+      "item": 9940,
+      "name": "惡魔詠咒紗裙",
+      "ilvl": 120,
+      "lvEquip": 50,
+      "sources": [
+       "dungeon:Lv50"
+      ]
+     },
+     "Feet": {
+      "item": 9941,
+      "name": "惡魔詠咒涼鞋",
+      "ilvl": 120,
+      "lvEquip": 50,
+      "sources": [
+       "dungeon:Lv50"
+      ]
+     },
+     "Ears": {
+      "item": 8996,
+      "name": "龍神詠咒耳墜",
+      "ilvl": 130,
+      "lvEquip": 50,
+      "sources": [
+       "dungeon:Lv50"
+      ]
+     },
+     "Neck": {
+      "item": 8997,
+      "name": "龍神詠咒項環",
+      "ilvl": 130,
+      "lvEquip": 50,
+      "sources": [
+       "dungeon:Lv50"
+      ]
+     },
+     "Wrists": {
+      "item": 8995,
+      "name": "龍神詠咒手鐲",
+      "ilvl": 130,
+      "lvEquip": 50,
+      "sources": [
+       "dungeon:Lv50"
+      ]
+     },
+     "RingRight": {
+      "item": 8998,
+      "name": "龍神詠咒指環",
+      "ilvl": 130,
+      "lvEquip": 50,
+      "sources": [
+       "dungeon:Lv50"
+      ]
+     },
+     "RingLeft": {
+      "item": 11078,
+      "name": "瑪瑙詠咒戒指",
+      "ilvl": 115,
+      "lvEquip": 50,
+      "sources": [
+       "gil-shop"
+      ]
+     }
+    },
+    "rule": "E24 companion look = recommended set IC-GEAR-2 (starter-and-progression.json)"
+   }
+  },
+  "SCH": {
+   "1": {
+    "equipAs": "ACN",
+    "main": 4295034540,
+    "off": 0,
+    "gear": {},
+    "items": {
+     "MainHand": {
+      "item": 2142,
+      "name": "風化魔導書",
+      "ilvl": 1,
+      "lvEquip": 1,
+      "classJobCategory": 68,
+      "source": "starter-weapon"
+     }
+    }
+   },
+   "5": {
+    "equipAs": "ACN",
+    "main": 12884969132,
+    "off": 0,
+    "gear": {},
+    "items": {
+     "MainHand": {
+      "item": 2143,
+      "name": "鞣革魔導書",
+      "ilvl": 5,
+      "lvEquip": 5,
+      "classJobCategory": 68,
+      "source": "gil-shop"
+     }
+    }
+   },
+   "10": {
+    "equipAs": "ACN",
+    "main": 12884969132,
+    "off": 0,
+    "gear": {},
+    "items": {
+     "MainHand": {
+      "item": 2145,
+      "name": "雕花鞣革魔導書",
+      "ilvl": 10,
+      "lvEquip": 10,
+      "classJobCategory": 68,
+      "source": "gil-shop"
+     }
+    }
+   },
+   "15": {
+    "equipAs": "ACN",
+    "main": 17179936428,
+    "off": 0,
+    "gear": {},
+    "items": {
+     "MainHand": {
+      "item": 2147,
+      "name": "硬革魔導書",
+      "ilvl": 15,
+      "lvEquip": 15,
+      "classJobCategory": 68,
+      "source": "gil-shop"
+     }
+    }
+   },
+   "20": {
+    "equipAs": "ACN",
+    "main": 17179936428,
+    "off": 0,
+    "gear": {},
+    "items": {
+     "MainHand": {
+      "item": 2149,
+      "name": "雕花硬革魔導書",
+      "ilvl": 20,
+      "lvEquip": 20,
+      "classJobCategory": 68,
+      "source": "gil-shop"
+     }
+    }
+   },
+   "25": {
+    "equipAs": "ACN",
+    "main": 17179936430,
+    "off": 0,
+    "gear": {},
+    "items": {
+     "MainHand": {
+      "item": 2151,
+      "name": "紫杉巫書",
+      "ilvl": 22,
+      "lvEquip": 22,
+      "classJobCategory": 68,
+      "source": "gil-shop"
+     }
+    }
+   },
+   "30": {
+    "equipAs": "SCH",
+    "main": 4295034543,
+    "off": 0,
+    "gear": {},
+    "items": {
+     "MainHand": {
+      "item": 2160,
+      "name": "雕花山羊革魔導書",
+      "ilvl": 30,
+      "lvEquip": 30,
+      "classJobCategory": 68,
+      "source": "gil-shop"
+     }
+    }
+   },
+   "35": {
+    "equipAs": "SCH",
+    "main": 4295034541,
+    "off": 0,
+    "gear": {},
+    "items": {
+     "MainHand": {
+      "item": 2166,
+      "name": "白銀之書",
+      "ilvl": 34,
+      "lvEquip": 34,
+      "classJobCategory": 68,
+      "source": "gil-shop"
+     }
+    }
+   },
+   "40": {
+    "equipAs": "SCH",
+    "main": 4295034541,
+    "off": 0,
+    "gear": {},
+    "items": {
+     "MainHand": {
+      "item": 2169,
+      "name": "雕花白銀之書",
+      "ilvl": 38,
+      "lvEquip": 38,
+      "classJobCategory": 68,
+      "source": "gil-shop"
+     }
+    }
+   },
+   "45": {
+    "equipAs": "SCH",
+    "main": 8590001837,
+    "off": 0,
+    "gear": {
+     "Head": 65669,
+     "Legs": 65669,
+     "Hands": 65669,
+     "Feet": 65669
+    },
+    "items": {
+     "MainHand": {
+      "item": 2185,
+      "name": "綠金之書",
+      "ilvl": 45,
+      "lvEquip": 45,
+      "classJobCategory": 68,
+      "source": "gil-shop"
+     },
+     "Head": {
+      "item": 2905,
+      "name": "學士方帽",
+      "ilvl": 50,
+      "lvEquip": 45,
+      "classJobCategory": 29,
+      "source": "gil-shop"
+     },
+     "Legs": {
+      "item": 3466,
+      "name": "學士裙褲",
+      "ilvl": 50,
+      "lvEquip": 45,
+      "classJobCategory": 29,
+      "source": "gil-shop"
+     },
+     "Hands": {
+      "item": 3689,
+      "name": "學士手套",
+      "ilvl": 50,
+      "lvEquip": 45,
+      "classJobCategory": 29,
+      "source": "gil-shop"
+     },
+     "Feet": {
+      "item": 3897,
+      "name": "學士高靴",
+      "ilvl": 50,
+      "lvEquip": 45,
+      "classJobCategory": 29,
+      "source": "gil-shop"
+     }
+    }
+   },
+   "50": {
+    "equipAs": "SCH",
+    "main": 47244707500,
+    "off": 0,
+    "gear": {
+     "Head": 1310737,
+     "Body": 2490386,
+     "Legs": 2490386,
+     "Hands": 2490386,
+     "Feet": 2490386,
+     "RightRing": 524322,
+     "LeftRing": 524322
+    },
+    "items": {
+     "MainHand": {
+      "item": 10652,
+      "name": "古鳥革魔導典",
+      "ilvl": 115,
+      "lvEquip": 50,
+      "classJobCategory": 29,
+      "source": "gil-shop"
+     },
+     "Head": {
+      "item": 10880,
+      "name": "虹布治癒小丑帽",
+      "ilvl": 115,
+      "lvEquip": 50,
+      "classJobCategory": 64,
+      "source": "gil-shop"
+     },
+     "Body": {
+      "item": 10887,
+      "name": "虹布治癒長袍",
+      "ilvl": 115,
+      "lvEquip": 50,
+      "classJobCategory": 64,
+      "source": "gil-shop"
+     },
+     "Legs": {
+      "item": 10908,
+      "name": "虹布治癒長褲",
+      "ilvl": 115,
+      "lvEquip": 50,
+      "classJobCategory": 64,
+      "source": "gil-shop"
+     },
+     "Hands": {
+      "item": 10894,
+      "name": "古鳥革治癒手套",
+      "ilvl": 115,
+      "lvEquip": 50,
+      "classJobCategory": 64,
+      "source": "gil-shop"
+     },
+     "Feet": {
+      "item": 10915,
+      "name": "古鳥革治癒尖頭靴",
+      "ilvl": 115,
+      "lvEquip": 50,
+      "classJobCategory": 64,
+      "source": "gil-shop"
+     },
+     "RingRight": {
+      "item": 6126,
+      "name": "巴術大師戒指",
+      "ilvl": 55,
+      "lvEquip": 50,
+      "classJobCategory": 68,
+      "source": "gil-shop"
+     },
+     "RingLeft": {
+      "item": 6126,
+      "name": "巴術大師戒指",
+      "ilvl": 55,
+      "lvEquip": 50,
+      "classJobCategory": 68,
+      "source": "gil-shop"
+     }
+    }
+   }
+  }
+ }
+}

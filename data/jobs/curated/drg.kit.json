@@ -1,0 +1,117 @@
+{
+ "schemaVersion": 1,
+ "job": "DRG",
+ "projectAbilities": [],
+ "levelBindings": [
+  {
+   "abilityId": "lnc.true_thrust",
+   "actionId": 75,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "lnc.vorpal_thrust",
+   "actionId": 78,
+   "keys": {
+    "potency": "potency",
+    "comboPotency": "comboPotency"
+   }
+  },
+  {
+   "abilityId": "lnc.full_thrust",
+   "actionId": 84,
+   "keys": {
+    "potency": "potency",
+    "comboPotency": "comboPotency"
+   }
+  },
+  {
+   "abilityId": "drg.doom_spike",
+   "actionId": 86,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "lnc.disembowel",
+   "actionId": 87,
+   "keys": {
+    "potency": "potency",
+    "comboPotency": "comboPotency"
+   }
+  },
+  {
+   "abilityId": "lnc.chaos_thrust",
+   "actionId": 88,
+   "keys": {
+    "potency": "potency",
+    "comboPotency": "comboPotency"
+   }
+  },
+  {
+   "abilityId": "lnc.piercing_talon",
+   "actionId": 90,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "drg.jump",
+   "actionId": 92,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "drg.dragonfire_dive",
+   "actionId": 96,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "melee.second_wind",
+   "actionId": 7541,
+   "keys": {
+    "healPotency": "healPotency"
+   }
+  }
+ ],
+ "resources": [],
+ "traits": [],
+ "autoRotation": {
+  "model": "outline-v1",
+  "quality": "outline: generic combo/form/proc/AoE loop built from the TC kit, not reviewed against a guide; marked as outline in docs/auto-rotation-design.md 4.3. Missing mechanics are listed in the 4.2 data-gap list.",
+  "design": "docs/auto-rotation-design.md 3.9.4 (outline); engine: src/Reimagined.Combat/RoleRotation.cs PlanDamageLoop",
+  "thresholds": {
+   "dotRefreshSeconds": {
+    "value": 3,
+    "source": "implementation_choice (3 s window, as the ARC outline block)"
+   },
+   "dotTtkMinSeconds": {
+    "value": 10,
+    "source": "read RSR DyingTimeToKill 10 @ab85a41d0d"
+   },
+   "maxDotTargets": {
+    "value": 2,
+    "source": "implementation_choice (BMR healer DoT cap 2)"
+   },
+   "burstTtkMinSeconds": {
+    "value": 15,
+    "source": "project-data 3.6.3"
+   },
+   "selfHealBelowFraction": {
+    "value": 0.5,
+    "source": "implementation_choice (as the ARC outline block)"
+   }
+  },
+  "areaBreakpoints": [
+   {
+    "fromLevel": 1,
+    "targets": 3,
+    "source": "implementation_choice (3 targets, as the ARC outline block)"
+   }
+  ]
+ }
+}

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "sourceClientVersion": "2026.11.05.0000.0000",
+  "reference": "https://www.ffxiv.com.tw/web/intro/guide/battle/warrior/",
+  "scope": "Starter Marauder. Skills open by level (user rule 2026-12-05): Rampart Lv8, Defiance and Overpower Lv10, Tomahawk Lv15, Storm's Path Lv26, exactly at the TC Action.ClassJobLevel; nothing is granted early. Below Lv10 the class has no stance, so low-level tanking relies on damage enmity. The stance starts enabled once owned. Enmity multipliers, passive skills and rank bonuses are project balance values.",
+  "jobs": [{
+    "id":"MRD","name":"斧術士","partyRole":"tank","sourceClassJobId":3,"startingTownId":"limsa","starterEquipmentId":"starter.mrd.axe",
+    "progressionTrackId":"MRD","requiredRoleAbilityIds":["mrd.defiance","tank.rampart","mrd.overpower","tank.low_blow","tank.provoke","tank.interject","tank.arms_length","mrd.vengeance","tank.shirk","mrd.holmgang","mrd.thrill_of_battle"],
+    "allowedSkillIds":["mrd.heavy_swing","mrd.tomahawk","mrd.maim","mrd.overpower","mrd.defiance","tank.rampart","war.storm_path","mrd.berserk","mrd.storm_eye","mrd.tempered_edge","mrd.holding_ground","mrd.holmgang","mrd.thrill_of_battle"]
+  }],
+  "abilities": [
+    {"id":"mrd.heavy_swing","name":"重劈","sourceActionIds":[31],"sourceUnlockLevel":1,"iconId":260,
+      "category":"active","jobIds":["MRD"],"familyId":"axe.single","tags":["physical","melee"],"maxRank":4,
+      "gameplay":{"element":"physical","filler":true,"weaponskill":true,"potency":150,"potencyPerRank":24,"rangeMeters":3,"castSeconds":0}},
+    {"id":"mrd.tomahawk","requiredQuestId":65852,"name":"飛斧","sourceActionIds":[46],"sourceUnlockLevel":15,"iconId":261,"minPermanentLevel":15,
+      "category":"active","jobIds":["MRD"],"familyId":"axe.pull","tags":["physical","ranged"],"maxRank":3,
+      "gameplay":{"element":"physical","filler":true,"weaponskill":true,"potency":150,"potencyPerRank":16,"enmityMultiplier":3,"rangeMeters":20,"castSeconds":0,"preservesCombo":true}},
+    {"id":"mrd.maim","name":"凶殘裂","sourceActionIds":[37],"sourceUnlockLevel":4,"iconId":255,
+      "category":"active","jobIds":["MRD"],"minPermanentLevel":4,"familyId":"axe.combo","tags":["physical","melee","combo"],
+      "requiresAll":["mrd.heavy_swing"],"gameplay":{"element":"physical","weaponskill":true,"filler":true,"potency":100,"comboAfter":"mrd.heavy_swing","comboPotency":250,"comboGaugeGain":{"beastGauge":10},"rangeMeters":3,"castSeconds":0}},
+    {"id":"mrd.overpower","name":"超壓斧","sourceActionIds":[41],"sourceUnlockLevel":10,"iconId":254,
+      "category":"active","jobIds":["MRD"],"minPermanentLevel":10,"familyId":"axe.area","tags":["physical","melee","area","enmity"],
+      "gameplay":{"element":"physical","weaponskill":true,"potency":110,"areaCenteredOnCaster":true,"radiusMeters":5,"rangeMeters":0,"castSeconds":0,"enmityMultiplier":5}},
+    {"id":"mrd.defiance","name":"守護","sourceActionIds":[48],"sourceUnlockLevel":10,"iconId":2551,"minPermanentLevel":10,
+      "category":"tactical","jobIds":["MRD"],"tags":["tank","enmity"],"gameplay":{"stanceEnmityMultiplier":10,"cooldownSeconds":2}},
+    {"id":"tank.rampart","name":"鐵壁","sourceActionIds":[7531],"sourceUnlockLevel":8,"iconId":801,"minPermanentLevel":8,
+      "category":"tactical","jobIds":["MRD"],"tags":["tank","defense"],"gameplay":{"damageReduction":0.2,"durationSeconds":20,"cooldownSeconds":90}},
+    {"id":"mrd.tempered_edge","name":"淬刃","category":"passive","jobIds":["MRD"],"requiresAll":["mrd.heavy_swing"],
+      "tags":["physical"],"gameplay":{"elementFilter":"physical","potencyMultiplier":1.15}},
+    {"id":"mrd.holding_ground","name":"穩守陣地","category":"passive","jobIds":["MRD"],"requiresAll":["tank.rampart"],
+      "tags":["tank","defense"],"gameplay":{"mitigationDurationMultiplier":1.25}},
+    {"id":"war.storm_path","name":"暴風斬","sourceActionIds":[42],"sourceUnlockLevel":26,"iconId":258,"minPermanentLevel":26,"category":"active","jobIds":["MRD"],"tags":["physical","melee","combo"],"familyId":"axe.path",
+     "gameplay":{"element":"physical","filler":true,"weaponskill":true,"potency":100,"comboAfter":"mrd.maim","comboPotency":380,"comboHeal":250,"comboGaugeGain":{"beastGauge":20},"rangeMeters":3,"castSeconds":0}},
+    {"id": "mrd.berserk", "name": "狂暴", "sourceActionIds": [38], "sourceUnlockLevel": 6, "iconId": 259, "minPermanentLevel": 6, "category": "active", "jobIds": ["MRD"], "familyId": "axe.berserk", "tags": ["physical", "burst"], "gameplay": {"ogcd": true, "cooldownSeconds": 60, "applyStatus": {"id": "berserk", "name": "狂暴", "sourceStatusId": 86, "target": "self", "seconds": 15, "stacks": 3, "consumedBy": "weaponskill", "appliesTo": "weaponskill", "damageDealtMultiplier": 1.5}, "extendsStatus": {"id": "storms_eye", "seconds": 10, "maxSeconds": 60, "fromLevel": 40}}},
+    {"id": "tank.low_blow", "name": "下踢", "sourceActionIds": [7540], "sourceUnlockLevel": 12, "iconId": 802, "minPermanentLevel": 12, "category": "tactical", "jobIds": ["MRD"], "tags": ["tank", "control"], "gameplay": {"ogcd": true, "stunSeconds": 5, "cooldownSeconds": 25, "rangeMeters": 3}},
+    {"id": "tank.provoke", "name": "挑釁", "sourceActionIds": [7533], "sourceUnlockLevel": 15, "iconId": 803, "minPermanentLevel": 15, "category": "tactical", "jobIds": ["MRD"], "tags": ["tank", "enmity"], "gameplay": {"ogcd": true, "provoke": true, "cooldownSeconds": 30, "rangeMeters": 25}},
+    {"id": "tank.interject", "name": "插言", "sourceActionIds": [7538], "sourceUnlockLevel": 18, "iconId": 808, "minPermanentLevel": 18, "category": "tactical", "jobIds": ["MRD"], "tags": ["tank", "control"], "gameplay": {"ogcd": true, "interrupt": true, "cooldownSeconds": 30, "rangeMeters": 3}},
+    {"id": "tank.arms_length", "name": "親疏自行", "sourceActionIds": [7548], "sourceUnlockLevel": 32, "iconId": 822, "minPermanentLevel": 32, "category": "tactical", "jobIds": ["MRD"], "tags": ["tank", "defense"], "gameplay": {"ogcd": true, "roleEffect": "surecast", "durationSeconds": 6, "cooldownSeconds": 120}},
+    {"id": "mrd.vengeance", "name": "復仇", "sourceActionIds": [44], "sourceUnlockLevel": 38, "iconId": 267, "minPermanentLevel": 38, "category": "tactical", "jobIds": ["MRD"], "tags": ["tank", "defense"], "gameplay": {"ogcd": true, "cooldownSeconds": 120, "applyStatus": { "sourceStatusId": 89,"id": "vengeance", "name": "復仇", "target": "self", "seconds": 15, "damageTakenMultiplier": 0.7}}},
+    {"id": "tank.shirk", "name": "退避", "sourceActionIds": [7537], "sourceUnlockLevel": 48, "iconId": 810, "minPermanentLevel": 48, "category": "tactical", "jobIds": ["MRD"], "tags": ["tank", "enmity"], "gameplay": {"ogcd": true, "shirk": true, "cooldownSeconds": 120, "rangeMeters": 25}},
+    {"id": "mrd.storm_eye", "name": "暴風碎", "sourceActionIds": [45], "sourceUnlockLevel": 50, "iconId": 264, "minPermanentLevel": 50, "category": "active", "jobIds": ["MRD"], "familyId": "axe.eye", "tags": ["physical", "melee", "combo", "buff"], "requiresAll": ["mrd.maim"], "gameplay": {"element": "physical", "weaponskill": true, "filler": true, "potency": 100, "comboAfter": "mrd.maim", "comboPotency": 380, "comboGaugeGain": {"beastGauge": 10}, "comboApplyStatus": {"id": "storms_eye", "name": "戰場風暴", "sourceStatusId": 2677, "target": "self", "seconds": 30, "maxSeconds": 60, "extendExisting": true, "damageDealtMultiplier": 1.1}, "rangeMeters": 3, "castSeconds": 0}},
+    {"id": "mrd.holmgang", "name": "死鬥", "sourceActionIds": [43], "sourceUnlockLevel": 42, "iconId": 266, "minPermanentLevel": 42, "category": "tactical", "jobIds": ["MRD"], "tags": ["tank", "defense", "survival"], "gameplay": {"castSeconds": 0.0, "ogcd": true, "cooldownSeconds": 240.0, "applyStatus": { "sourceStatusId": 409,"id": "holmgang", "name": "死鬥", "target": "self", "seconds": 10, "healthFloor": 1}}},
+    {"id": "mrd.thrill_of_battle", "requiredQuestId": 65855, "name": "戰慄", "sourceActionIds": [40], "sourceUnlockLevel": 30, "iconId": 263, "minPermanentLevel": 30, "category": "tactical", "jobIds": ["MRD"], "tags": ["tank", "defense", "heal"], "gameplay": {"castSeconds": 0.0, "ogcd": true, "cooldownSeconds": 90.0, "applyStatus": { "sourceStatusId": 87,"id": "thrill_of_battle", "name": "戰慄", "target": "self", "seconds": 10, "maxHealthMultiplier": 1.2, "healFractionOfMax": 0.2}}}
+  ],
+  "builds":[{
+    "id":"mrd.foundation","name":"斧術基礎","jobIds":["MRD"],"startingAbilityIds":["mrd.heavy_swing","mrd.tomahawk"],
+    "preferredTags":["melee","defense"],"preferredFamilyIds":["axe.single","axe.combo"],
+    "abilityPriority":["mrd.maim","mrd.heavy_swing","mrd.tomahawk"],"approachDistance":2.4,"burstPolicy":"contextual"
+  }]
+}

@@ -1,0 +1,909 @@
+{
+ "schemaVersion": 1,
+ "job": "CNJ",
+ "jobId": 6,
+ "names": {
+  "tc": "幻術士",
+  "en": "Conjurer"
+ },
+ "kind": "class",
+ "inheritsClass": null,
+ "clientVersion": "2026.11.05.0000.0000",
+ "dataBasis": "TC Action/Trait sheets read via tools/job_audit/local_excel.py; tooltip text in work/job_rotations/jobdata/CNJ.json",
+ "brackets": [
+  {
+   "id": "CNJ.c1",
+   "levelMin": 1,
+   "levelMax": 3,
+   "kitChange": "Start of class: 巨岩 (119, potency 140, 1.5s cast) and 療傷 (120, Lv2). No instant GCD and no DoT yet.",
+   "newActions": [
+    {
+     "id": 119,
+     "name": "巨岩",
+     "lv": 1
+    },
+    {
+     "id": 120,
+     "name": "療傷",
+     "lv": 2
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "CNJ.c1.sing.1",
+     "when": "Otherwise cast the best available Stone/Glare filler (hard-cast; Glare III from Lv82 is 1.5s)",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 119,
+       "name": "巨岩",
+       "en": "Stone"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_WHM_LV",
+      "B_WHM_BASIC",
+      "S1"
+     ],
+     "note": "Filler chain by level: Stone (1) > Stone II (18, 190) > Stone III (54, 220) > Stone IV (64, 260) > Glare (72, 290) > Glare III (82, 340 at Lv94+). Potencies from TC tooltips; Glare III base potency before the Lv94 trait is not resolved."
+    }
+   ],
+   "aoe": null,
+   "opener": null,
+   "burst": [],
+   "resource": [],
+   "upkeep": [],
+   "movement": [],
+   "defensiveUtility": [],
+   "roleDuties": {
+    "enmity": [],
+    "mitigation": [],
+    "healing": [
+     {
+      "id": "CNJ.c1.heal.1",
+      "when": "Single-target GCD heal without Lilies: Cure II (Cure only at Lv<30 or when MP is critically low)",
+      "cond": [
+       "level>=2",
+       "party.member.hp.pct<=70",
+       "mp>=400"
+      ],
+      "do": [
+       {
+        "actionId": 120,
+        "name": "療傷",
+        "en": "Cure"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_WHM_LV",
+       "B_WHM_BASIC",
+       "C_WIKI"
+      ],
+      "note": "Balance 30-44: Cure II is the main single-target heal; Cure for low mana only. Balance basic: avoid Cure except emergency; Cure has 15% chance to make the next Cure II free (trait 25, Lv32). 70% threshold is recall. At Lv<30 Balance says Cure is for tank healing or extra damage."
+     }
+    ],
+    "mp": [],
+    "raise": [],
+    "cleanse": []
+   }
+  },
+  {
+   "id": "CNJ.c2",
+   "levelMin": 4,
+   "levelMax": 9,
+   "kitChange": "勁風 (121, Lv4): instant, 50 direct + 30 DoT potency for 30s. 沉靜 (16560, Lv8) is a role crowd-control action and is not part of auto-cast.",
+   "newActions": [
+    {
+     "id": 121,
+     "name": "勁風",
+     "lv": 4
+    },
+    {
+     "id": 16560,
+     "name": "沉靜",
+     "lv": 8
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "CNJ.c2.sing.1",
+     "when": "DoT missing or about to fall off on the boss/long-lived target: refresh the DoT",
+     "cond": [
+      "status.target:DoT absent"
+     ],
+     "do": [
+      {
+       "actionId": 121,
+       "name": "勁風",
+       "en": "Aero"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_WHM_LV",
+      "B_WHM_BASIC"
+     ],
+     "note": "Balance leveling 1-29: Aero on bosses, refresh at <=2s left, Stone otherwise; Balance basic (Lv100): refresh Dia when under 15s remains or before the boss goes untargetable, since DoTs do not tick then. Local rule: the planner uses the 2.5s rule at Lv<72 (recall) and the 15s rule at Dia (sourced, basic page)."
+    },
+    {
+     "id": "CNJ.c2.sing.2",
+     "when": "Otherwise cast the best available Stone/Glare filler (hard-cast; Glare III from Lv82 is 1.5s)",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 119,
+       "name": "巨岩",
+       "en": "Stone"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_WHM_LV",
+      "B_WHM_BASIC",
+      "S1"
+     ],
+     "note": "Filler chain by level: Stone (1) > Stone II (18, 190) > Stone III (54, 220) > Stone IV (64, 260) > Glare (72, 290) > Glare III (82, 340 at Lv94+). Potencies from TC tooltips; Glare III base potency before the Lv94 trait is not resolved."
+    }
+   ],
+   "aoe": null,
+   "opener": null,
+   "burst": [],
+   "resource": [],
+   "upkeep": [
+    {
+     "id": "CNJ.c2.upke.1",
+     "when": "Keep the DoT on a boss; on trash, apply while the tank gathers, then switch to filler",
+     "cond": [
+      "target.boss"
+     ],
+     "do": [
+      {
+       "actionId": 121,
+       "name": "勁風",
+       "en": "Aero"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_WHM_LV",
+      "B_WHM_BASIC"
+     ],
+     "note": "Balance leveling 1-29: Aero on bosses, trash Aero while gathering then Stone. Dia potency at Lv72-93 is not resolved from the sheet; global guide lists 85 + 85 DoT, TC trait 651 raises it at Lv94."
+    }
+   ],
+   "movement": [
+    {
+     "id": "CNJ.c2.move.1",
+     "when": "Moving and the DoT is due: cast the instant DoT",
+     "cond": [
+      "moving",
+      "status.target:DoT remaining<=4s"
+     ],
+     "do": [
+      {
+       "actionId": 121,
+       "name": "勁風",
+       "en": "Aero"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "勁風 (121) is cast 0.0; 天輝 (16532) cast 0.0 per sheet.",
+     "arithmetic": "All Stone/Glare GCDs except Glare IV have 1.5s cast; the DoT row is instant (rows 121, 132, 16532)."
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "CNJ.c2.defe.1",
+     "when": "Never auto-cast 沉靜 (Repose); manual crowd control only",
+     "cond": [
+      "level>=8"
+     ],
+     "do": [
+      {
+       "actionId": 16560,
+       "name": "沉靜",
+       "en": "Repose"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "note": "Role crowd-control action (row 16560, Lv8); the planner leaves it off."
+    }
+   ],
+   "roleDuties": {
+    "enmity": [],
+    "mitigation": [],
+    "healing": [
+     {
+      "id": "CNJ.c2.heal.1",
+      "when": "Single-target GCD heal without Lilies: Cure II (Cure only at Lv<30 or when MP is critically low)",
+      "cond": [
+       "party.member.hp.pct<=70",
+       "mp>=400"
+      ],
+      "do": [
+       {
+        "actionId": 120,
+        "name": "療傷",
+        "en": "Cure"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_WHM_LV",
+       "B_WHM_BASIC",
+       "C_WIKI"
+      ],
+      "note": "Balance 30-44: Cure II is the main single-target heal; Cure for low mana only. Balance basic: avoid Cure except emergency; Cure has 15% chance to make the next Cure II free (trait 25, Lv32). 70% threshold is recall. At Lv<30 Balance says Cure is for tank healing or extra damage."
+     }
+    ],
+    "mp": [],
+    "raise": [],
+    "cleanse": []
+   }
+  },
+  {
+   "id": "CNJ.c3",
+   "levelMin": 10,
+   "levelMax": 17,
+   "kitChange": "醫治 (124, Lv10, party heal), 復原 (7568, Lv10, cleanse), 復活 (125, Lv12, 8.0s cast), 醒夢 (7562, Lv14, MP regen).",
+   "newActions": [
+    {
+     "id": 124,
+     "name": "醫治",
+     "lv": 10
+    },
+    {
+     "id": 7568,
+     "name": "復原",
+     "lv": 10
+    },
+    {
+     "id": 125,
+     "name": "復活",
+     "lv": 12
+    },
+    {
+     "id": 7562,
+     "name": "醒夢",
+     "lv": 14
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "CNJ.c3.sing.1",
+     "when": "DoT missing or about to fall off on the boss/long-lived target: refresh the DoT",
+     "cond": [
+      "status.target:DoT absent"
+     ],
+     "do": [
+      {
+       "actionId": 121,
+       "name": "勁風",
+       "en": "Aero"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_WHM_LV",
+      "B_WHM_BASIC"
+     ],
+     "note": "Balance leveling 1-29: Aero on bosses, refresh at <=2s left, Stone otherwise; Balance basic (Lv100): refresh Dia when under 15s remains or before the boss goes untargetable, since DoTs do not tick then. Local rule: the planner uses the 2.5s rule at Lv<72 (recall) and the 15s rule at Dia (sourced, basic page)."
+    },
+    {
+     "id": "CNJ.c3.sing.2",
+     "when": "Otherwise cast the best available Stone/Glare filler (hard-cast; Glare III from Lv82 is 1.5s)",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 119,
+       "name": "巨岩",
+       "en": "Stone"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_WHM_LV",
+      "B_WHM_BASIC",
+      "S1"
+     ],
+     "note": "Filler chain by level: Stone (1) > Stone II (18, 190) > Stone III (54, 220) > Stone IV (64, 260) > Glare (72, 290) > Glare III (82, 340 at Lv94+). Potencies from TC tooltips; Glare III base potency before the Lv94 trait is not resolved."
+    }
+   ],
+   "aoe": null,
+   "opener": null,
+   "burst": [],
+   "resource": [],
+   "upkeep": [
+    {
+     "id": "CNJ.c3.upke.1",
+     "when": "Keep the DoT on a boss; on trash, apply while the tank gathers, then switch to filler",
+     "cond": [
+      "target.boss"
+     ],
+     "do": [
+      {
+       "actionId": 121,
+       "name": "勁風",
+       "en": "Aero"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_WHM_LV",
+      "B_WHM_BASIC"
+     ],
+     "note": "Balance leveling 1-29: Aero on bosses, trash Aero while gathering then Stone. Dia potency at Lv72-93 is not resolved from the sheet; global guide lists 85 + 85 DoT, TC trait 651 raises it at Lv94."
+    }
+   ],
+   "movement": [
+    {
+     "id": "CNJ.c3.move.1",
+     "when": "Moving and the DoT is due: cast the instant DoT",
+     "cond": [
+      "moving",
+      "status.target:DoT remaining<=4s"
+     ],
+     "do": [
+      {
+       "actionId": 121,
+       "name": "勁風",
+       "en": "Aero"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "勁風 (121) is cast 0.0; 天輝 (16532) cast 0.0 per sheet.",
+     "arithmetic": "All Stone/Glare GCDs except Glare IV have 1.5s cast; the DoT row is instant (rows 121, 132, 16532)."
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "CNJ.c3.defe.1",
+     "when": "Never auto-cast 沉靜 (Repose); manual crowd control only",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 16560,
+       "name": "沉靜",
+       "en": "Repose"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "note": "Role crowd-control action (row 16560, Lv8); the planner leaves it off."
+    }
+   ],
+   "roleDuties": {
+    "enmity": [],
+    "mitigation": [],
+    "healing": [
+     {
+      "id": "CNJ.c3.heal.1",
+      "when": "Single-target GCD heal without Lilies: Cure II (Cure only at Lv<30 or when MP is critically low)",
+      "cond": [
+       "party.member.hp.pct<=70",
+       "mp>=400"
+      ],
+      "do": [
+       {
+        "actionId": 120,
+        "name": "療傷",
+        "en": "Cure"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_WHM_LV",
+       "B_WHM_BASIC",
+       "C_WIKI"
+      ],
+      "note": "Balance 30-44: Cure II is the main single-target heal; Cure for low mana only. Balance basic: avoid Cure except emergency; Cure has 15% chance to make the next Cure II free (trait 25, Lv32). 70% threshold is recall. At Lv<30 Balance says Cure is for tank healing or extra damage."
+     },
+     {
+      "id": "CNJ.c3.heal.2",
+      "when": "Party-wide damage with no Lily: Medica III / Medica II / Medica (HoT line); Cure III for burst heals",
+      "cond": [
+       "party.avg.hp.pct<=75"
+      ],
+      "do": [
+       {
+        "actionId": 124,
+        "name": "醫治",
+        "en": "Medica"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_WHM_LV",
+       "B_WHM_BASIC"
+      ],
+      "note": "Balance 45-50: Medica II is the main AoE heal when not in danger. 61-70: Plenary adds to it. 91-100: Medica III HoT 175 per tick. Balance basic: Medica III strong with regen; Cure III (600, 1500 MP) for burst. Cure III replaces Medica at Lv40 but costs more (Balance 30-44). 75% is recall."
+     }
+    ],
+    "mp": [
+     {
+      "id": "CNJ.c3.mp.1",
+      "when": "Lucid Dreaming on cooldown when MP is at or below 80%",
+      "cond": [
+       "level>=14",
+       "mp.pct<=80",
+       "cooldown.ready:7562"
+      ],
+      "do": [
+       {
+        "actionId": 7562,
+        "name": "醒夢",
+        "en": "Lucid Dreaming"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_WHM_BASIC"
+      ],
+      "note": "Balance basic: use around 80% MP, keep it on cooldown. Lv14 row 7562."
+     }
+    ],
+    "raise": [
+     {
+      "id": "CNJ.c3.rais.1",
+      "when": "No Swiftcast: hard-cast Raise only if out of combat or safe",
+      "cond": [
+       "level>=12",
+       "party.dead>=1",
+       "cooldown.ready:7561"
+      ],
+      "do": [
+       {
+        "actionId": 125,
+        "name": "復活",
+        "en": "Raise"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": "Row 125 (8.0s, 2400 MP); Lv12-17 has no Swiftcast."
+     }
+    ],
+    "cleanse": [
+     {
+      "id": "CNJ.c3.clea.1",
+      "when": "Esuna a party member with a removable debuff when no heal is pending",
+      "cond": [
+       "ally.has_debuff:removable"
+      ],
+      "do": [
+       {
+        "actionId": 7568,
+        "name": "復原",
+        "en": "Esuna"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": "Row 7568 (Lv10, instant, 400 MP). No fetched source gives triage rules."
+     }
+    ]
+   }
+  },
+  {
+   "id": "CNJ.c4",
+   "levelMin": 18,
+   "levelMax": 29,
+   "kitChange": "中巨岩 (127, potency 190) replaces 巨岩 via trait 179; 即刻詠唱 (7561, Lv18) enables an instant raise. Trait 23 (Lv20) adds +10% damage and healing.",
+   "newActions": [
+    {
+     "id": 127,
+     "name": "中巨岩",
+     "lv": 18
+    },
+    {
+     "id": 7561,
+     "name": "即刻詠唱",
+     "lv": 18
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "CNJ.c4.sing.1",
+     "when": "DoT missing or about to fall off on the boss/long-lived target: refresh the DoT",
+     "cond": [
+      "status.target:DoT absent"
+     ],
+     "do": [
+      {
+       "actionId": 121,
+       "name": "勁風",
+       "en": "Aero"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_WHM_LV",
+      "B_WHM_BASIC"
+     ],
+     "note": "Balance leveling 1-29: Aero on bosses, refresh at <=2s left, Stone otherwise; Balance basic (Lv100): refresh Dia when under 15s remains or before the boss goes untargetable, since DoTs do not tick then. Local rule: the planner uses the 2.5s rule at Lv<72 (recall) and the 15s rule at Dia (sourced, basic page)."
+    },
+    {
+     "id": "CNJ.c4.sing.2",
+     "when": "Otherwise cast the best available Stone/Glare filler (hard-cast; Glare III from Lv82 is 1.5s)",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 127,
+       "name": "中巨岩",
+       "en": "Stone II"
+      },
+      {
+       "actionId": 119,
+       "name": "巨岩",
+       "en": "Stone"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_WHM_LV",
+      "B_WHM_BASIC",
+      "S1"
+     ],
+     "note": "Filler chain by level: Stone (1) > Stone II (18, 190) > Stone III (54, 220) > Stone IV (64, 260) > Glare (72, 290) > Glare III (82, 340 at Lv94+). Potencies from TC tooltips; Glare III base potency before the Lv94 trait is not resolved."
+    }
+   ],
+   "aoe": null,
+   "opener": null,
+   "burst": [],
+   "resource": [],
+   "upkeep": [
+    {
+     "id": "CNJ.c4.upke.1",
+     "when": "Keep the DoT on a boss; on trash, apply while the tank gathers, then switch to filler",
+     "cond": [
+      "target.boss"
+     ],
+     "do": [
+      {
+       "actionId": 121,
+       "name": "勁風",
+       "en": "Aero"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_WHM_LV",
+      "B_WHM_BASIC"
+     ],
+     "note": "Balance leveling 1-29: Aero on bosses, trash Aero while gathering then Stone. Dia potency at Lv72-93 is not resolved from the sheet; global guide lists 85 + 85 DoT, TC trait 651 raises it at Lv94."
+    }
+   ],
+   "movement": [
+    {
+     "id": "CNJ.c4.move.1",
+     "when": "Moving and the DoT is due: cast the instant DoT",
+     "cond": [
+      "moving",
+      "status.target:DoT remaining<=4s"
+     ],
+     "do": [
+      {
+       "actionId": 121,
+       "name": "勁風",
+       "en": "Aero"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "note": "勁風 (121) is cast 0.0; 天輝 (16532) cast 0.0 per sheet.",
+     "arithmetic": "All Stone/Glare GCDs except Glare IV have 1.5s cast; the DoT row is instant (rows 121, 132, 16532)."
+    },
+    {
+     "id": "CNJ.c4.move.2",
+     "when": "Moving and a hard-cast heal or raise is required: Swiftcast it",
+     "cond": [
+      "moving",
+      "cooldown.ready:7561"
+     ],
+     "do": [
+      {
+       "actionId": 7561,
+       "name": "即刻詠唱",
+       "en": "Swiftcast"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "B_WHM_BASIC"
+     ],
+     "note": "Balance basic: Swiftcast is also movement tech but usually kept for raise."
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "CNJ.c4.defe.1",
+     "when": "Never auto-cast 沉靜 (Repose); manual crowd control only",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 16560,
+       "name": "沉靜",
+       "en": "Repose"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "note": "Role crowd-control action (row 16560, Lv8); the planner leaves it off."
+    }
+   ],
+   "roleDuties": {
+    "enmity": [],
+    "mitigation": [],
+    "healing": [
+     {
+      "id": "CNJ.c4.heal.1",
+      "when": "Single-target GCD heal without Lilies: Cure II (Cure only at Lv<30 or when MP is critically low)",
+      "cond": [
+       "party.member.hp.pct<=70",
+       "mp>=400"
+      ],
+      "do": [
+       {
+        "actionId": 120,
+        "name": "療傷",
+        "en": "Cure"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_WHM_LV",
+       "B_WHM_BASIC",
+       "C_WIKI"
+      ],
+      "note": "Balance 30-44: Cure II is the main single-target heal; Cure for low mana only. Balance basic: avoid Cure except emergency; Cure has 15% chance to make the next Cure II free (trait 25, Lv32). 70% threshold is recall. At Lv<30 Balance says Cure is for tank healing or extra damage."
+     },
+     {
+      "id": "CNJ.c4.heal.2",
+      "when": "Party-wide damage with no Lily: Medica III / Medica II / Medica (HoT line); Cure III for burst heals",
+      "cond": [
+       "party.avg.hp.pct<=75"
+      ],
+      "do": [
+       {
+        "actionId": 124,
+        "name": "醫治",
+        "en": "Medica"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_WHM_LV",
+       "B_WHM_BASIC"
+      ],
+      "note": "Balance 45-50: Medica II is the main AoE heal when not in danger. 61-70: Plenary adds to it. 91-100: Medica III HoT 175 per tick. Balance basic: Medica III strong with regen; Cure III (600, 1500 MP) for burst. Cure III replaces Medica at Lv40 but costs more (Balance 30-44). 75% is recall."
+     }
+    ],
+    "mp": [
+     {
+      "id": "CNJ.c4.mp.1",
+      "when": "Lucid Dreaming on cooldown when MP is at or below 80%",
+      "cond": [
+       "mp.pct<=80",
+       "cooldown.ready:7562"
+      ],
+      "do": [
+       {
+        "actionId": 7562,
+        "name": "醒夢",
+        "en": "Lucid Dreaming"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_WHM_BASIC"
+      ],
+      "note": "Balance basic: use around 80% MP, keep it on cooldown. Lv14 row 7562."
+     }
+    ],
+    "raise": [
+     {
+      "id": "CNJ.c4.rais.1",
+      "when": "A party member is down: Swiftcast then Raise (plus Thin Air at Lv58+ to drop the MP cost)",
+      "cond": [
+       "party.dead>=1",
+       "cooldown.ready:7561"
+      ],
+      "do": [
+       {
+        "actionId": 7561,
+        "name": "即刻詠唱",
+        "en": "Swiftcast"
+       },
+       {
+        "actionId": 125,
+        "name": "復活",
+        "en": "Raise"
+       }
+      ],
+      "basis": "sourced",
+      "sources": [
+       "B_WHM_BASIC"
+      ],
+      "note": "Balance basic: Raise has a long cast; pair with Swiftcast and Thin Air. Raise is 8.0s cast / 2400 MP at row 125. Swiftcast shortens to 40s cooldown at Lv94 per Balance leveling; the TC export for role traits is not in jobdata so the TC value is unresolved."
+     },
+     {
+      "id": "CNJ.c4.rais.2",
+      "when": "No Swiftcast: hard-cast Raise only if out of combat or safe",
+      "cond": [
+       "party.dead>=1",
+       "cooldown.ready:7561"
+      ],
+      "do": [
+       {
+        "actionId": 125,
+        "name": "復活",
+        "en": "Raise"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": "Row 125 (8.0s, 2400 MP); Lv12-17 has no Swiftcast."
+     }
+    ],
+    "cleanse": [
+     {
+      "id": "CNJ.c4.clea.1",
+      "when": "Esuna a party member with a removable debuff when no heal is pending",
+      "cond": [
+       "ally.has_debuff:removable"
+      ],
+      "do": [
+       {
+        "actionId": 7568,
+        "name": "復原",
+        "en": "Esuna"
+       }
+      ],
+      "basis": "recall",
+      "sources": [],
+      "note": "Row 7568 (Lv10, instant, 400 MP). No fetched source gives triage rules."
+     }
+    ]
+   }
+  }
+ ],
+ "patchNotes": "Installed TC data is the 2026.11 client (7.3-era). Fetched guides: The Balance leveling and basic pages show Patch 7.3 (updated 7 Aug 2025; internal changelog entry 29 Jul 2024), The Balance openers shows 7.4; global job guide is 7.5-ish; consolegameswiki lists unlock levels. Disagreements: (1) Afflatus Misery potency: Balance basic 1240, global 1400, TC trait 651 raises 苦難之心 to 1360 at Lv94. (2) Balance leveling groups 30-50 into one section and its 71-80 text says Holy is not worth over Glare on 2 targets while 81-90 says Holy priority is 'unchanged from 72' and 91-100 says 3+; the planner uses 3 at Lv72+. (3) Balance leveling says Enhanced Swiftcast (Lv94) makes Swiftcast a 40s cooldown; the TC job export lists Swiftcast at 120s and does not contain the role trait, so the TC value is unresolved. (4) Global guide describes Transcendent Afflatus both as 'after three uses' and 'after consuming three Lilies'; Balance basic says each Solace/Rapture grants one Blood Lily and Misery needs three. (5) Balance leveling says Cure II is for 30+, trait 25 text names Cure II as the free spell at Lv32. (6) Lv1-29 is covered by one Balance paragraph only; breakdown into 1-3/4-9/10-17/18-29 is by TC unlock levels and recall. Healing HP thresholds are not given by any fetched source: rules carrying numeric HP triggers are tagged recall for the number while the priority order is cited to the Balance guides. Heal potencies in the TC export are blank for most heals; only the Lv85 trait 489 values (Cure 500, Medica 400, Cure II 800, Regen 250, Medica II 250 + 150 HoT, Solace 800, Rapture 400) are used. CNJ file covers Lv1-29; in the TC sheet CNJ and WHM share the Lv1-29 rows (classJob 6) and WHM adds nothing new at Lv30-34 except 中療傷 / 神速詠唱 and trait 25 (Lv32).",
+ "sources": [
+  {
+   "id": "S1",
+   "name": "TC local Action/Trait sheets (CNJ/WHM)",
+   "url": "local:D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd (Action, Trait) via work/job_rotations/jobdata/CNJ.json and WHM.json",
+   "type": "tc-local-sheet",
+   "patch": "2026.11.05 client (7.3-era data)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "read",
+   "note": "Action rows 119-140, 3568-3571, 7430-7433, 7559-7571, 16531-16536, 16560, 25859-25862, 37008-37011; Traits 23,25,26,179,180,181,182,196,307-310,487-490,623-626,651. Heal potencies are blank in the tooltip export; the only numbers used are the Lv85 trait 489 values."
+  },
+  {
+   "id": "B_WHM_LV",
+   "name": "The Balance: White Mage Leveling Guide",
+   "url": "https://thebalanceffxiv.com/jobs/healers/white-mage/leveling-guide",
+   "type": "community",
+   "patch": "Patch 7.3 (page header says updated 7 Aug 2025)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200",
+   "note": "Sections 1-29, 30-50 (one section), 51-60, 61-70, 71-80, 81-90, 91-100. Nothing on Lilies/Lucid/Swiftcast/Thin Air timing in the leveling sections."
+  },
+  {
+   "id": "B_WHM_BASIC",
+   "name": "The Balance: White Mage basic guide",
+   "url": "https://www.thebalanceffxiv.com/jobs/healers/white-mage/basic-guide/",
+   "type": "community",
+   "patch": "Patch 7.3 (updated 7 Aug 2025, opener note 15 Sep 2025)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200",
+   "note": "Level 100: Glare III filler, Dia refresh <15s left or before untargetable, Lily/Misery, PoM, Assize, Thin Air, Lucid, heal priority, Cure/Freecure, Swiftcast raise, MP."
+  },
+  {
+   "id": "B_WHM_OPEN",
+   "name": "The Balance: White Mage openers",
+   "url": "https://thebalanceffxiv.com/jobs/healers/white-mage/openers",
+   "type": "community",
+   "patch": "Patch 7.4 (page header)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200",
+   "note": "Standard opener read from text alt; Double Misery and 2-minute burst were images only and not read."
+  },
+  {
+   "id": "G_WHM",
+   "name": "Global official job guide: White Mage",
+   "url": "https://na.finalfantasyxiv.com/jobguide/whitemage/",
+   "type": "official-global",
+   "patch": "7.5-ish, Lv100 values",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200",
+   "note": "Mechanics and tooltips, no rotation. Lists Misery 1400 / Dia 85+85 (differs from TC trait 651 values)."
+  },
+  {
+   "id": "T_WHM",
+   "name": "TC official job guide: White Mage",
+   "url": "https://www.ffxiv.com.tw/web/intro/guide/battle/whitemage/",
+   "type": "official-tc",
+   "patch": "TC level 100",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200",
+   "note": "Finding: skill list and Lily HUD only, no rotation, opener or priority list."
+  },
+  {
+   "id": "C_WIKI",
+   "name": "Gamer Escape / Console Games Wiki: White Mage",
+   "url": "https://ffxiv.consolegameswiki.com/wiki/White_Mage",
+   "type": "community",
+   "patch": "unspecified (action list through Lv100)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200 (first 100000 of 128688 chars read)",
+   "note": "Unlock levels for CNJ/WHM actions and traits (Freecure Lv32, Secret of the Lily Lv52, ...). No rotation advice. Matches the TC sheet for the levels used."
+  },
+  {
+   "id": "A_AEL",
+   "name": "aeloria-codex: white mage leveling",
+   "url": "https://aeloria-codex.github.io/white-mage-leveling.html",
+   "type": "community",
+   "patch": "not stated (Dawntrail-era)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched HTTP 200",
+   "note": "Level-independent advice only; used as a corroborating statement for Thin Air before expensive spells and Liturgy before unavoidable damage."
+  },
+  {
+   "id": "X_HJ_WHM",
+   "name": "灰機 Wiki: 白魔法师",
+   "url": "https://ff14.huijiwiki.com/wiki/白魔法师",
+   "type": "huiji",
+   "patch": "unknown",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "HTTP 403",
+   "note": "Web reader blocked; not used."
+  },
+  {
+   "id": "X_IV_WHM",
+   "name": "Icy Veins: White Mage DPS rotation / healing priority / leveling",
+   "url": "https://icy-veins.com/ffxiv/white-mage-dps-rotation-for-healers ; https://icy-veins.com/ffxiv/white-mage-pve-healing-rotation-ability-priority ; https://www.icy-veins.com/ffxiv/white-mage-leveling",
+   "type": "community",
+   "patch": "7.2-7.55 (search listing)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "HTTP 403 on all three",
+   "note": "Blocked; closed. A WebSearch surfaced Ginx (ginx.tv) and Gamer Guides opener snippets; those pages were not fetched and are not cited."
+  }
+ ],
+ "conditionVocabulary": [
+  "see work/job_rotations/SCHEMA.md for the base vocabulary",
+  "party.member.hp.pct<op>N, tank.hp.pct<op>N, party.avg.hp.pct<op>N  (healer-only HP forms, as in sch.json)",
+  "ally.dead.count>=N, ally.has_debuff:<kind>  (healer-only forms, as in sch.json)",
+  "gauge:治療百合<op>N  (Healing Lily stacks 0-3, trait 196 Lv52 gains one per 20s in combat)",
+  "gauge:血百合<op>N  (Blood Lily stacks 0-3, trait Lv74; a full set of 3 enables 苦難之心)",
+  "status.self:<name> present|absent  (statuses named from the TC tooltip because the status-name export is not reliably aligned; 神速詠唱 stacks of 閃颯預備 are named 閃颯預備)",
+  "enemies.near.target(<m>)>=N  (base form, used with m=8 for Holy/Assize radius)",
+  "target.ttk<=Ns  (expected time to kill, as in sch.json)",
+  "combat.imminent, burst.window, incoming.tankbuster, incoming.raidwide, party.dead>=1 (base forms)",
+  "time.since.dot.applied (not used); DoT refresh is expressed with status.target:<name> remaining<=Ns",
+  "status.target:DoT absent|remaining<=Ns  (DoT = whichever of 勁風/中勁風/天輝 appears first in the rule do-list that the bracket has unlocked)",
+  "mp<op>N  (MP in sheet units: 400 = 4 on the sheet; Cure II costs 1000)"
+ ],
+ "idAllowlist": [],
+ "idAllowlistNote": "All cited ids were found in jobdata/CNJ.json or WHM.json; no hidden ClassJob-0 rows were needed.",
+ "openQuestions": [
+  "Heal potencies for Lv<85 are unresolved (ActionTransient decode was not run); relative heal ordering therefore cites guides, not tooltip arithmetic.",
+  "Dia / Aero II DoT potency per tick and Glare III potency before the Lv94 trait are not resolved from the sheet.",
+  "Freecure status name (trait 25) and 閃颯預備 / 神愛撫預備 status ids are not confirmed in status_names.json.",
+  "Enhanced Swiftcast (Lv94) and Lucid Dreaming MP per tick are role traits missing from the job export; values come from the Balance guide only.",
+  "Icy Veins (3 pages) and 灰機 Wiki returned HTTP 403, so there is no second, independent per-level rotation source; Lv1-17 has only a recall/TC-derived basis.",
+  "Balance Double Misery opener and 2-minute burst were images; not read.",
+  "HP thresholds for each heal are recall; no source gave numeric triggers."
+ ]
+}

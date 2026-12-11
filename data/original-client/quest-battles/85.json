@@ -1,0 +1,834 @@
+{
+ "schema": "original-client-quest-battle/1",
+ "questBattleId": 85,
+ "quest": {
+  "id": 66638,
+  "name": "新時代的學者",
+  "level": 50,
+  "nativeId": "JobSch500_01102",
+  "groups": [
+   "class:ACN-SMN-SCH"
+  ]
+ },
+ "sheet": {
+  "timeLimit": 30,
+  "timeLimitUnit": "minutes (INFERRED; the sheet gives a bare number, 30 on most rows)",
+  "levelSync": 50,
+  "questBattleScene": 1,
+  "label": "client-sheet"
+ },
+ "territory": {
+  "territoryTypeIds": [
+   329
+  ],
+  "sheetName": "e0086",
+  "survey": null,
+  "label": "client-sheet (QUEST BATTLE TERRITORYTYPE param) ; survey = data/story/msq/quest-battle-survey.json (earlier build)"
+ },
+ "entry": {
+  "questSequence": 1,
+  "actor": {
+   "id": 1007838,
+   "define": "ACTOR1",
+   "name": "阿爾卡・佐爾卡",
+   "listenerKind": "npc",
+   "listenerRow": 0,
+   "condition": [
+    0,
+    0
+   ]
+  },
+  "headScene": 2,
+  "promptScene": 2,
+  "scenes": [
+   2
+  ],
+  "confidence": "order-dp",
+  "basis": [
+   "weak:battle-prompt-by-proximity"
+  ],
+  "label": "client-sheet (listener row) + client-lua-static (YesNoQuestBattle define) + INFERRED (alignment; the prompt follows the briefing scene of the NPC one sequence before the duty row)"
+ },
+ "dutyListenerRows": [],
+ "resultSequence": null,
+ "objective": null,
+ "allies": {
+  "named": [],
+  "layout": [
+   {
+    "param": "INIT_ENPC_POP_1_EXC_A",
+    "levelRow": 4305701,
+    "levelType": 8,
+    "position": [
+     132.799,
+     -18.082,
+     376.577
+    ],
+    "yaw": 3.0819,
+    "radius": 1.0,
+    "territoryTypeId": 329,
+    "label": "pack-reference",
+    "enpcBaseId": 1007308,
+    "enpcName": "老練的斧術士"
+   },
+   {
+    "param": "INIT_ENPC_POP_1_EXC_B",
+    "levelRow": 4305703,
+    "levelType": 8,
+    "position": [
+     186.734,
+     -18.0,
+     368.937
+    ],
+    "yaw": -1.1391,
+    "radius": 1.0,
+    "territoryTypeId": 329,
+    "label": "pack-reference",
+    "enpcBaseId": 1007309,
+    "enpcName": "氣盛的斧術士"
+   },
+   {
+    "param": "INIT_P_POP_ARUKA_01",
+    "levelRow": 4305636,
+    "levelType": 9,
+    "position": [
+     185.229,
+     -14.145,
+     290.364
+    ],
+    "yaw": -2.9326,
+    "radius": 6.0,
+    "territoryTypeId": 329,
+    "label": "pack-reference",
+    "bnpcBaseId": 1526,
+    "nameCandidate": {
+     "bnpcNameId": 2147,
+     "displayNameTC": "航海者 阿爾卡・佐爾卡",
+     "level": 50,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": null
+   },
+   {
+    "param": "INIT_P_POP_ARUKA_02",
+    "levelRow": 4306047,
+    "levelType": 9,
+    "position": [
+     142.1,
+     -14.0,
+     265.924
+    ],
+    "yaw": -1.4643,
+    "radius": 6.0,
+    "territoryTypeId": 329,
+    "label": "pack-reference",
+    "bnpcBaseId": 1520,
+    "nameCandidate": {
+     "bnpcNameId": 2147,
+     "displayNameTC": "航海者 阿爾卡・佐爾卡",
+     "level": 50,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": null
+   },
+   {
+    "param": "INIT_P_POP_BOSS_TONBELI_01",
+    "levelRow": 4306053,
+    "levelType": 9,
+    "position": [
+     139.247,
+     -14.023,
+     265.827
+    ],
+    "yaw": 1.6349,
+    "radius": 6.0,
+    "territoryTypeId": 329,
+    "label": "pack-reference",
+    "bnpcBaseId": 1528,
+    "nameCandidate": {
+     "bnpcNameId": 1650,
+     "displayNameTC": "提燈怪流浪者",
+     "level": 50,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": null
+   },
+   {
+    "param": "INIT_P_POP_TONBELI_URAMI_01",
+    "levelRow": 4306152,
+    "levelType": 9,
+    "position": [
+     134.175,
+     -18.0,
+     465.101
+    ],
+    "yaw": 0.0,
+    "radius": 6.0,
+    "territoryTypeId": 329,
+    "label": "pack-reference",
+    "bnpcBaseId": 1523,
+    "nameCandidate": {
+     "bnpcNameId": 1613,
+     "displayNameTC": "咒怨之火",
+     "level": 50,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": null
+   }
+  ],
+  "label": "client-sheet params (ids) + pack-reference (Level row cross-check)"
+ },
+ "enemies": {
+  "layout": [
+   {
+    "param": "INIT_POP_1_TONBELI_01",
+    "levelRow": 4305708,
+    "levelType": 9,
+    "position": [
+     132.856,
+     -18.033,
+     373.364
+    ],
+    "yaw": 0.0,
+    "radius": 6.0,
+    "territoryTypeId": 329,
+    "label": "pack-reference",
+    "bnpcBaseId": 1524,
+    "nameCandidate": {
+     "bnpcNameId": 1887,
+     "displayNameTC": "提燈怪匍匐者",
+     "level": 50,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 1
+   },
+   {
+    "param": "INIT_POP_1_TONBELI_02",
+    "levelRow": 4305709,
+    "levelType": 9,
+    "position": [
+     129.683,
+     -18.067,
+     373.809
+    ],
+    "yaw": 0.754,
+    "radius": 6.0,
+    "territoryTypeId": 329,
+    "label": "pack-reference",
+    "bnpcBaseId": 1524,
+    "nameCandidate": {
+     "bnpcNameId": 1887,
+     "displayNameTC": "提燈怪匍匐者",
+     "level": 50,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 1
+   },
+   {
+    "param": "INIT_POP_1_TONBELI_03",
+    "levelRow": 4305710,
+    "levelType": 9,
+    "position": [
+     128.251,
+     -18.067,
+     376.569
+    ],
+    "yaw": 1.7422,
+    "radius": 6.0,
+    "territoryTypeId": 329,
+    "label": "pack-reference",
+    "bnpcBaseId": 1524,
+    "nameCandidate": {
+     "bnpcNameId": 1887,
+     "displayNameTC": "提燈怪匍匐者",
+     "level": 50,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 1
+   },
+   {
+    "param": "INIT_POP_1_TONBELI_04",
+    "levelRow": 4305712,
+    "levelType": 9,
+    "position": [
+     183.499,
+     -18.0,
+     370.75
+    ],
+    "yaw": 2.4767,
+    "radius": 6.0,
+    "territoryTypeId": 329,
+    "label": "pack-reference",
+    "bnpcBaseId": 1524,
+    "nameCandidate": {
+     "bnpcNameId": 1887,
+     "displayNameTC": "提燈怪匍匐者",
+     "level": 50,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 1
+   },
+   {
+    "param": "INIT_POP_1_TONBELI_05",
+    "levelRow": 4305713,
+    "levelType": 9,
+    "position": [
+     184.789,
+     -18.0,
+     372.017
+    ],
+    "yaw": 2.4767,
+    "radius": 6.0,
+    "territoryTypeId": 329,
+    "label": "pack-reference",
+    "bnpcBaseId": 1524,
+    "nameCandidate": {
+     "bnpcNameId": 1887,
+     "displayNameTC": "提燈怪匍匐者",
+     "level": 50,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 1
+   },
+   {
+    "param": "INIT_POP_1_KING_TONBELI_01",
+    "levelRow": 4305715,
+    "levelType": 9,
+    "position": [
+     186.938,
+     -18.1,
+     373.067
+    ],
+    "yaw": -2.8428,
+    "radius": 6.0,
+    "territoryTypeId": 329,
+    "label": "pack-reference",
+    "bnpcBaseId": 1525,
+    "nameCandidate": {
+     "bnpcNameId": 1888,
+     "displayNameTC": "提燈怪施法者",
+     "level": 50,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 1
+   },
+   {
+    "param": "INIT_POP_2_TONBELI_01",
+    "levelRow": 4305752,
+    "levelType": 9,
+    "position": [
+     138.019,
+     -14.0,
+     265.162
+    ],
+    "yaw": 1.5844,
+    "radius": 6.0,
+    "territoryTypeId": 329,
+    "label": "pack-reference",
+    "bnpcBaseId": 1524,
+    "nameCandidate": {
+     "bnpcNameId": 1887,
+     "displayNameTC": "提燈怪匍匐者",
+     "level": 50,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 2
+   },
+   {
+    "param": "INIT_POP_2_TONBELI_02",
+    "levelRow": 4305753,
+    "levelType": 9,
+    "position": [
+     137.913,
+     -14.0,
+     267.881
+    ],
+    "yaw": 1.5844,
+    "radius": 6.0,
+    "territoryTypeId": 329,
+    "label": "pack-reference",
+    "bnpcBaseId": 1524,
+    "nameCandidate": {
+     "bnpcNameId": 1887,
+     "displayNameTC": "提燈怪匍匐者",
+     "level": 50,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 2
+   },
+   {
+    "param": "INIT_POP_2_BOSS_TONBELI_01",
+    "levelRow": 4305761,
+    "levelType": 9,
+    "position": [
+     173.129,
+     -18.0,
+     374.268
+    ],
+    "yaw": 1.7174,
+    "radius": 6.0,
+    "territoryTypeId": 329,
+    "label": "pack-reference",
+    "bnpcBaseId": 1522,
+    "nameCandidate": {
+     "bnpcNameId": 1650,
+     "displayNameTC": "提燈怪流浪者",
+     "level": 50,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": "boss"
+   },
+   {
+    "param": "INIT_POP_3_TONBELI_01",
+    "levelRow": 4305764,
+    "levelType": 9,
+    "position": [
+     183.019,
+     -18.0,
+     353.838
+    ],
+    "yaw": 0.0,
+    "radius": 6.0,
+    "territoryTypeId": 329,
+    "label": "pack-reference",
+    "bnpcBaseId": 1524,
+    "nameCandidate": {
+     "bnpcNameId": 1887,
+     "displayNameTC": "提燈怪匍匐者",
+     "level": 50,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 3
+   },
+   {
+    "param": "INIT_POP_3_TONBELI_02",
+    "levelRow": 4305765,
+    "levelType": 9,
+    "position": [
+     186.866,
+     -18.0,
+     350.2
+    ],
+    "yaw": 0.0,
+    "radius": 6.0,
+    "territoryTypeId": 329,
+    "label": "pack-reference",
+    "bnpcBaseId": 1524,
+    "nameCandidate": {
+     "bnpcNameId": 1887,
+     "displayNameTC": "提燈怪匍匐者",
+     "level": 50,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 3
+   },
+   {
+    "param": "INIT_POP_3_KING_TONBELI_01",
+    "levelRow": 4305766,
+    "levelType": 9,
+    "position": [
+     139.422,
+     -14.0,
+     254.087
+    ],
+    "yaw": 0.0,
+    "radius": 6.0,
+    "territoryTypeId": 329,
+    "label": "pack-reference",
+    "bnpcBaseId": 1525,
+    "nameCandidate": {
+     "bnpcNameId": 1888,
+     "displayNameTC": "提燈怪施法者",
+     "level": 50,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 3
+   },
+   {
+    "param": "INIT_POP_4_TONBELI_01",
+    "levelRow": 4305771,
+    "levelType": 9,
+    "position": [
+     140.984,
+     -14.0,
+     262.996
+    ],
+    "yaw": 1.526,
+    "radius": 6.0,
+    "territoryTypeId": 329,
+    "label": "pack-reference",
+    "bnpcBaseId": 1524,
+    "nameCandidate": {
+     "bnpcNameId": 1887,
+     "displayNameTC": "提燈怪匍匐者",
+     "level": 50,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 4
+   },
+   {
+    "param": "INIT_POP_4_TONBELI_02",
+    "levelRow": 4305772,
+    "levelType": 9,
+    "position": [
+     140.711,
+     -14.0,
+     271.041
+    ],
+    "yaw": 1.7614,
+    "radius": 6.0,
+    "territoryTypeId": 329,
+    "label": "pack-reference",
+    "bnpcBaseId": 1524,
+    "nameCandidate": {
+     "bnpcNameId": 1887,
+     "displayNameTC": "提燈怪匍匐者",
+     "level": 50,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 4
+   },
+   {
+    "param": "INIT_POP_4_BELZBB_01",
+    "levelRow": 4305777,
+    "levelType": 9,
+    "position": [
+     192.794,
+     -14.1,
+     276.913
+    ],
+    "yaw": 0.0,
+    "radius": 6.0,
+    "territoryTypeId": 329,
+    "label": "pack-reference",
+    "bnpcBaseId": 1527,
+    "nameCandidate": {
+     "bnpcNameId": 1889,
+     "displayNameTC": "惡臭仙蠅",
+     "level": 50,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 4
+   },
+   {
+    "param": "INIT_POP_4_KING_TONBELI_01",
+    "levelRow": 4305779,
+    "levelType": 9,
+    "position": [
+     188.354,
+     -14.0,
+     323.937
+    ],
+    "yaw": -3.1036,
+    "radius": 6.0,
+    "territoryTypeId": 329,
+    "label": "pack-reference",
+    "bnpcBaseId": 1525,
+    "nameCandidate": {
+     "bnpcNameId": 1888,
+     "displayNameTC": "提燈怪施法者",
+     "level": 50,
+     "tier": "REFERENCE (SapphireServer legacy layout; base id matched; TC sheet name read by id; not bound as placement evidence)",
+     "sapphireNameMatchesTcSheet": true
+    },
+    "wave": 4
+   }
+  ],
+  "waveGroups": {
+   "1": [
+    "INIT_POP_1_TONBELI_01",
+    "INIT_POP_1_TONBELI_02",
+    "INIT_POP_1_TONBELI_03",
+    "INIT_POP_1_TONBELI_04",
+    "INIT_POP_1_TONBELI_05",
+    "INIT_POP_1_KING_TONBELI_01"
+   ],
+   "2": [
+    "INIT_POP_2_TONBELI_01",
+    "INIT_POP_2_TONBELI_02"
+   ],
+   "boss": [
+    "INIT_POP_2_BOSS_TONBELI_01"
+   ],
+   "3": [
+    "INIT_POP_3_TONBELI_01",
+    "INIT_POP_3_TONBELI_02",
+    "INIT_POP_3_KING_TONBELI_01"
+   ],
+   "4": [
+    "INIT_POP_4_TONBELI_01",
+    "INIT_POP_4_TONBELI_02",
+    "INIT_POP_4_BELZBB_01",
+    "INIT_POP_4_KING_TONBELI_01"
+   ]
+  },
+  "count": 16,
+  "nameNote": "BNpcName is NOT bound by any local source for these placements; nameCandidate is reference tier only (AGENTS.md: placement evidence is separate from BNpcBase/ModelChara)"
+ },
+ "otherLayout": [
+  {
+   "param": "POP_RANGE_ENEMY_MOVE_01",
+   "levelRow": 4305782,
+   "levelType": 40,
+   "position": [
+    139.34,
+    -14.0,
+    266.672
+   ],
+   "yaw": -1.585,
+   "radius": 0.224,
+   "territoryTypeId": 329,
+   "label": "pack-reference"
+  },
+  {
+   "param": "POP_EVENT_RANGE_01",
+   "levelRow": 4306023,
+   "levelType": 49,
+   "position": [
+    128.822,
+    -18.0,
+    398.291
+   ],
+   "yaw": 0.0,
+   "radius": 10.298,
+   "territoryTypeId": 329,
+   "label": "pack-reference"
+  },
+  {
+   "param": "POP_EVENT_RANGE_02",
+   "levelRow": 4306025,
+   "levelType": 49,
+   "position": [
+    165.568,
+    -18.06,
+    376.579
+   ],
+   "yaw": 0.0,
+   "radius": 7.09,
+   "territoryTypeId": 329,
+   "label": "pack-reference"
+  },
+  {
+   "param": "POP_EVENT_RANGE_03",
+   "levelRow": 4306027,
+   "levelType": 49,
+   "position": [
+    183.496,
+    -14.0,
+    310.862
+   ],
+   "yaw": 0.0,
+   "radius": 15.582,
+   "territoryTypeId": 329,
+   "label": "pack-reference"
+  },
+  {
+   "param": "WARP_01",
+   "levelRow": 4306049,
+   "levelType": 40,
+   "position": [
+    142.127,
+    -14.0,
+    267.617
+   ],
+   "yaw": -1.6736,
+   "radius": 0.127,
+   "territoryTypeId": 329,
+   "label": "pack-reference"
+  }
+ ],
+ "cutscenes": [],
+ "yellKeys": [
+  "QIB_YELL_03",
+  "QIB_YELL_04",
+  "QIB_YELL_07",
+  "QIB_YELL_08",
+  "QIB_YELL_09",
+  "QIB_YELL_10"
+ ],
+ "winLose": {
+  "win": {
+   "source": "none",
+   "adapted": "all enemies of every listed wave defeated (boss wave last)",
+   "label": "改編"
+  },
+  "lose": {
+   "source": "none",
+   "adapted": "player KO (allies do not count) -> duty fails, return to the entry point, quest stays at the same sequence",
+   "label": "改編"
+  },
+  "timeLimit": {
+   "source": "client-sheet",
+   "value": 30,
+   "failureRule": "改編: timeout counts as lose"
+  }
+ },
+ "enemyActions": {
+  "candidates": [
+   {
+    "param": "DEF_ACTION_TONBELI_CURSE",
+    "slot": 33,
+    "actionId": 946,
+    "actionNameTc": "詛咒的危言",
+    "actionRowExists": true,
+    "owner": "UNKNOWN",
+    "schedule": "UNKNOWN",
+    "probability": "UNKNOWN",
+    "label": "pack-reference",
+    "note": "QuestBattle DEF_ACTION_* parameter name + existing Action row; which enemy uses it, when and how often is not in any source"
+   },
+   {
+    "param": "DEF_ACTION_MONSTER_SUMMON",
+    "slot": 35,
+    "actionId": 867,
+    "actionNameTc": "召喚妖異",
+    "actionRowExists": true,
+    "owner": "UNKNOWN",
+    "schedule": "UNKNOWN",
+    "probability": "UNKNOWN",
+    "label": "pack-reference",
+    "note": "QuestBattle DEF_ACTION_* parameter name + existing Action row; which enemy uses it, when and how often is not in any source"
+   },
+   {
+    "param": "DEF_ACTION_MINNANO_URAMI",
+    "slot": 36,
+    "actionId": 1327,
+    "actionNameTc": "大家的怨恨",
+    "actionRowExists": true,
+    "owner": "UNKNOWN",
+    "schedule": "UNKNOWN",
+    "probability": "UNKNOWN",
+    "label": "pack-reference",
+    "note": "QuestBattle DEF_ACTION_* parameter name + existing Action row; which enemy uses it, when and how often is not in any source"
+   },
+   {
+    "param": "DEF_ACTION_ENCOURAGEMENT",
+    "slot": 37,
+    "actionId": 185,
+    "actionNameTc": "鼓舞激勵之策",
+    "actionRowExists": true,
+    "owner": "UNKNOWN",
+    "schedule": "UNKNOWN",
+    "probability": "UNKNOWN",
+    "label": "pack-reference",
+    "note": "QuestBattle DEF_ACTION_* parameter name + existing Action row; which enemy uses it, when and how often is not in any source"
+   },
+   {
+    "param": "DEF_ACTION_CURE",
+    "slot": 38,
+    "actionId": 120,
+    "actionNameTc": "療傷",
+    "actionRowExists": true,
+    "owner": "UNKNOWN",
+    "schedule": "UNKNOWN",
+    "probability": "UNKNOWN",
+    "label": "pack-reference",
+    "note": "QuestBattle DEF_ACTION_* parameter name + existing Action row; which enemy uses it, when and how often is not in any source"
+   },
+   {
+    "param": "DEF_ACTION_FIGIC",
+    "slot": 39,
+    "actionId": 190,
+    "actionNameTc": "醫術",
+    "actionRowExists": true,
+    "owner": "UNKNOWN",
+    "schedule": "UNKNOWN",
+    "probability": "UNKNOWN",
+    "label": "pack-reference",
+    "note": "QuestBattle DEF_ACTION_* parameter name + existing Action row; which enemy uses it, when and how often is not in any source"
+   }
+  ],
+  "note": "owner, schedule and probability are UNKNOWN in every local source; candidates are DEF_ACTION_* params joined to Action rows only",
+  "videoObservedCasts": null
+ },
+ "adaptedProposal": {
+  "label": "改編 (adapted; not original behaviour)",
+  "start": {
+   "position": [
+    185.229,
+    -14.145,
+    290.364
+   ],
+   "yaw": -2.9326,
+   "basis": "ally start Level row"
+  },
+  "waves": [
+   {
+    "wave": 1,
+    "members": [
+     "INIT_POP_1_TONBELI_01",
+     "INIT_POP_1_TONBELI_02",
+     "INIT_POP_1_TONBELI_03",
+     "INIT_POP_1_TONBELI_04",
+     "INIT_POP_1_TONBELI_05",
+     "INIT_POP_1_KING_TONBELI_01"
+    ],
+    "trigger": "battle-start"
+   },
+   {
+    "wave": 2,
+    "members": [
+     "INIT_POP_2_TONBELI_01",
+     "INIT_POP_2_TONBELI_02"
+    ],
+    "trigger": "previous-wave-defeated"
+   },
+   {
+    "wave": 3,
+    "members": [
+     "INIT_POP_3_TONBELI_01",
+     "INIT_POP_3_TONBELI_02",
+     "INIT_POP_3_KING_TONBELI_01"
+    ],
+    "trigger": "previous-wave-defeated"
+   },
+   {
+    "wave": 4,
+    "members": [
+     "INIT_POP_4_TONBELI_01",
+     "INIT_POP_4_TONBELI_02",
+     "INIT_POP_4_BELZBB_01",
+     "INIT_POP_4_KING_TONBELI_01"
+    ],
+    "trigger": "previous-wave-defeated"
+   },
+   {
+    "wave": 5,
+    "members": [
+     "INIT_POP_2_BOSS_TONBELI_01"
+    ],
+    "trigger": "previous-wave-defeated",
+    "boss": true
+   }
+  ],
+  "enemyActionRule": "use the DEF_ACTION candidates at the generic enemy cadence of the project's field rule; none of the timings is from source",
+  "sourceAdaptation": null
+ },
+ "layoutIdentityCandidates": null,
+ "tiers": {
+  "sheet": "client-sheet",
+  "layout": "pack-reference",
+  "names": "reference candidate only",
+  "script": "client-lua-static",
+  "proposal": "改編"
+ }
+}

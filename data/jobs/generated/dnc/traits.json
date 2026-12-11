@@ -1,0 +1,1179 @@
+{
+ "schemaVersion": 1,
+ "sourceClientVersion": "2026.11.05.0000.0000",
+ "job": {
+  "id": 38,
+  "abbr": "DNC",
+  "name": "舞者",
+  "nameEnglish": "Dancer",
+  "role": "ranged",
+  "parentId": null,
+  "parentAbbr": null,
+  "isBaseClass": false,
+  "startingLevel": 60,
+  "unlockQuestId": 68785,
+  "soulCrystalItemId": 25217,
+  "limitBreakActionIds": [
+   4238,
+   4239,
+   17106
+  ],
+  "replaceActionRow": 17,
+  "isLimitedJob": false
+ },
+ "provenanceLegend": {
+  "sheet": "read from a local TC sheet column (see evidence columnChecks)",
+  "parsed": "parsed from SeString-evaluated description text at the bracket's job/level",
+  "inferred": "derived by a documented rule; check rule/confidence",
+  "not-derivable-from-local-sheets": "local data does not carry this value; take it from the official guide"
+ },
+ "generatedBy": "tools/job_audit/build_skill_defs.py",
+ "draftPoolWarning": "Complete source inventory. Never use this list directly as a draft pool.",
+ "traits": [
+  {
+   "id": 251,
+   "name": "技能傷害提高",
+   "sheet": {
+    "level": 50,
+    "classJobId": 38,
+    "classJobCategory": 150,
+    "quest": null,
+    "icon": {
+     "id": 6351,
+     "path": "ui/icon/006000/006351.tex"
+    },
+    "value": 10
+   },
+   "description": "除自動攻擊外的技能造成的傷害提高至基本傷害的1.1倍",
+   "parsed": {
+    "mentionsActions": [],
+    "modifications": [],
+    "items": [],
+    "unparsedFragments": [
+     {
+      "line": "除自動攻擊外的技能造成的傷害提高至基本傷害的1.1倍",
+      "residue": "除自動攻擊外的技能造成的傷害提高至基本傷害的1.1倍",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 252,
+   "name": "幻扇",
+   "sheet": {
+    "level": 30,
+    "classJobId": 38,
+    "classJobCategory": 150,
+    "quest": null,
+    "icon": {
+     "id": 6352,
+     "path": "ui/icon/006000/006352.tex"
+    },
+    "value": 0
+   },
+   "description": "對自身附加幻扇狀態\n最多可累積到4階\n發動條件：特定技能命中時",
+   "parsed": {
+    "mentionsActions": [],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "grantsEffect",
+      "confidence": "medium",
+      "sourceSpan": "對自身附加幻扇狀態",
+      "name": "幻扇",
+      "target": "自身",
+      "knownStatusName": false
+     },
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：特定技能命中時",
+      "text": "特定技能命中時",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "特定技能命中時"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "最多可累積到4階",
+      "residue": "最多可累積到4階",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 253,
+   "name": "技能傷害提高II",
+   "sheet": {
+    "level": 60,
+    "classJobId": 38,
+    "classJobCategory": 150,
+    "quest": null,
+    "icon": {
+     "id": 6353,
+     "path": "ui/icon/006000/006353.tex"
+    },
+    "value": 20
+   },
+   "description": "除自動攻擊外的技能造成的傷害提高至基本傷害的1.2倍",
+   "parsed": {
+    "mentionsActions": [],
+    "modifications": [],
+    "items": [],
+    "unparsedFragments": [
+     {
+      "line": "除自動攻擊外的技能造成的傷害提高至基本傷害的1.2倍",
+      "residue": "除自動攻擊外的技能造成的傷害提高至基本傷害的1.2倍",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 254,
+   "name": "前衝步效果提高",
+   "sheet": {
+    "level": 68,
+    "classJobId": 38,
+    "classJobCategory": 150,
+    "quest": null,
+    "icon": {
+     "id": 6354,
+     "path": "ui/icon/006000/006354.tex"
+    },
+    "value": 2
+   },
+   "description": "前衝步變為累積技能\n累積次數：2",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "前衝步",
+      "actionIds": [
+       16010
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "前衝步",
+      "toName": "累積技能",
+      "fromIds": [
+       16010
+      ],
+      "toIds": [],
+      "sourceSpan": "前衝步變為累積技能",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "前衝步變為累積技能",
+      "fromName": "前衝步",
+      "toName": "累積技能"
+     },
+     {
+      "kind": "charges",
+      "confidence": "high",
+      "sourceSpan": "累積次數：2",
+      "value": 2
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 255,
+   "name": "伶俐",
+   "sheet": {
+    "level": 76,
+    "classJobId": 38,
+    "classJobCategory": 150,
+    "quest": null,
+    "icon": {
+     "id": 6355,
+     "path": "ui/icon/006000/006355.tex"
+    },
+    "value": 0
+   },
+   "description": "標準舞步結束及技巧舞步結束成功時，對自身及周圍的隊員附加伶俐狀態\n對自身附加的伶俐效果：瀑瀉、逆瀑瀉、噴泉、墜噴泉、風車、升風車、落刃雨、落血雨命中後，獲得5點伶俐量值\n為隊員附加的伶俐效果：隊員發動戰技或魔法命中時，自身獲得10點伶俐量值\n隊員的伶俐發動機率會根據各職業產生變化",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "標準舞步結束",
+      "actionIds": [
+       16003
+      ]
+     },
+     {
+      "name": "技巧舞步結束",
+      "actionIds": [
+       16004
+      ]
+     },
+     {
+      "name": "逆瀑瀉",
+      "actionIds": [
+       15991
+      ]
+     },
+     {
+      "name": "墜噴泉",
+      "actionIds": [
+       15992
+      ]
+     },
+     {
+      "name": "落刃雨",
+      "actionIds": [
+       15994
+      ]
+     },
+     {
+      "name": "升風車",
+      "actionIds": [
+       15995
+      ]
+     },
+     {
+      "name": "落血雨",
+      "actionIds": [
+       15996
+      ]
+     },
+     {
+      "name": "瀑瀉",
+      "actionIds": [
+       15989
+      ]
+     },
+     {
+      "name": "噴泉",
+      "actionIds": [
+       15990
+      ]
+     },
+     {
+      "name": "風車",
+      "actionIds": [
+       15993
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "gaugeGain",
+      "confidence": "high",
+      "sourceSpan": "獲得5點伶俐量值",
+      "amount": 5,
+      "resource": "伶俐量值"
+     },
+     {
+      "kind": "effectText",
+      "confidence": "low",
+      "sourceSpan": "對自身附加的伶俐效果：瀑瀉、逆瀑瀉、噴泉、墜噴泉、風車、升風車、落刃雨、落血雨命中後，獲得5點伶俐量值",
+      "subject": "對自身附加的伶俐",
+      "text": "瀑瀉、逆瀑瀉、噴泉、墜噴泉、風車、升風車、落刃雨、落血雨命中後，獲得5點伶俐量值",
+      "knownStatusName": false
+     },
+     {
+      "kind": "gaugeGain",
+      "confidence": "high",
+      "sourceSpan": "獲得10點伶俐量值",
+      "amount": 10,
+      "resource": "伶俐量值"
+     },
+     {
+      "kind": "effectText",
+      "confidence": "low",
+      "sourceSpan": "為隊員附加的伶俐效果：隊員發動戰技或魔法命中時，自身獲得10點伶俐量值",
+      "subject": "為隊員附加的伶俐",
+      "text": "隊員發動戰技或魔法命中時，自身獲得10點伶俐量值",
+      "knownStatusName": false
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "標準舞步結束及技巧舞步結束成功時，對自身及周圍的隊員附加伶俐狀態",
+      "residue": "標準舞步結束及技巧舞步結束成功時，對自身及周圍的隊員附加伶俐狀態",
+      "state": "none"
+     },
+     {
+      "line": "隊員的伶俐發動機率會根據各職業產生變化",
+      "residue": "隊員的伶俐發動機率會根據各職業產生變化",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 256,
+   "name": "前衝步效果提高II",
+   "sheet": {
+    "level": 78,
+    "classJobId": 38,
+    "classJobCategory": 150,
+    "quest": null,
+    "icon": {
+     "id": 6356,
+     "path": "ui/icon/006000/006356.tex"
+    },
+    "value": 3
+   },
+   "description": "前衝步最多可累積3次",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "前衝步",
+      "actionIds": [
+       16010
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [],
+    "unparsedFragments": [
+     {
+      "line": "前衝步最多可累積3次",
+      "residue": "前衝步最多可累積3次",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 453,
+   "name": "技巧舞步結束效果提高",
+   "sheet": {
+    "level": 82,
+    "classJobId": 38,
+    "classJobCategory": 150,
+    "quest": null,
+    "icon": {
+     "id": 6357,
+     "path": "ui/icon/006000/006357.tex"
+    },
+    "value": 0
+   },
+   "description": "對自身附加提拉納預備狀態\n持續時間：30秒\n該效果附加後技巧舞步結束變為提拉納\n發動條件：技巧舞步結束成功時",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "技巧舞步結束",
+      "actionIds": [
+       16004
+      ]
+     },
+     {
+      "name": "提拉納",
+      "actionIds": [
+       25790
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "該效果附加後技巧舞步結束",
+      "toName": "提拉納",
+      "fromIds": [],
+      "toIds": [
+       25790
+      ],
+      "sourceSpan": "該效果附加後技巧舞步結束變為提拉納",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "grantsEffect",
+      "confidence": "high",
+      "sourceSpan": "對自身附加提拉納預備狀態",
+      "name": "提拉納預備",
+      "target": "自身",
+      "knownStatusName": true
+     },
+     {
+      "kind": "duration",
+      "confidence": "high",
+      "sourceSpan": "持續時間：30秒",
+      "seconds": 30,
+      "subject": "提拉納預備",
+      "label": "持續時間"
+     },
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "該效果附加後技巧舞步結束變為提拉納",
+      "fromName": "該效果附加後技巧舞步結束",
+      "toName": "提拉納"
+     },
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：技巧舞步結束成功時",
+      "text": "技巧舞步結束成功時",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "技巧舞步結束成功時"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 454,
+   "name": "伶俐效果提高",
+   "sheet": {
+    "level": 84,
+    "classJobId": 38,
+    "classJobCategory": 150,
+    "quest": null,
+    "icon": {
+     "id": 6358,
+     "path": "ui/icon/006000/006358.tex"
+    },
+    "value": 0
+   },
+   "description": "伶俐增加量提高到10\n發動條件：逆瀑瀉、墜噴泉、升風車、落血雨",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "逆瀑瀉",
+      "actionIds": [
+       15991
+      ]
+     },
+     {
+      "name": "墜噴泉",
+      "actionIds": [
+       15992
+      ]
+     },
+     {
+      "name": "升風車",
+      "actionIds": [
+       15995
+      ]
+     },
+     {
+      "name": "落血雨",
+      "actionIds": [
+       15996
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：逆瀑瀉、墜噴泉、升風車、落血雨",
+      "text": "逆瀑瀉、墜噴泉、升風車、落血雨",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "逆瀑瀉、墜噴泉、升風車、落血雨"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "伶俐增加量提高到10",
+      "residue": "伶俐增加量提高到10",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 455,
+   "name": "百花爭艷效果提高",
+   "sheet": {
+    "level": 86,
+    "classJobId": 38,
+    "classJobCategory": 150,
+    "quest": null,
+    "icon": {
+     "id": 6359,
+     "path": "ui/icon/006000/006359.tex"
+    },
+    "value": 0
+   },
+   "description": "對自身附加扇舞・終預備狀態\n持續時間：30秒\n發動條件：百花爭艷發動時",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "百花爭艷",
+      "actionIds": [
+       16013
+      ]
+     },
+     {
+      "name": "扇舞・終",
+      "actionIds": [
+       25791
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "grantsEffect",
+      "confidence": "medium",
+      "sourceSpan": "對自身附加扇舞・終預備狀態",
+      "name": "扇舞・終預備",
+      "target": "自身",
+      "knownStatusName": false
+     },
+     {
+      "kind": "duration",
+      "confidence": "high",
+      "sourceSpan": "持續時間：30秒",
+      "seconds": 30,
+      "subject": "扇舞・終預備",
+      "label": "持續時間"
+     },
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：百花爭艷發動時",
+      "text": "百花爭艷發動時",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "百花爭艷發動時"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 456,
+   "name": "防守之桑巴效果提高",
+   "sheet": {
+    "level": 88,
+    "classJobId": 38,
+    "classJobCategory": 150,
+    "quest": null,
+    "icon": {
+     "id": 6360,
+     "path": "ui/icon/006000/006360.tex"
+    },
+    "value": -300
+   },
+   "description": "防守之桑巴的冷卻時間縮短到90秒",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "防守之桑巴",
+      "actionIds": [
+       16012
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [],
+    "unparsedFragments": [
+     {
+      "line": "防守之桑巴的冷卻時間縮短到90秒",
+      "residue": "防守之桑巴的冷卻時間縮短到90秒",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 457,
+   "name": "進攻之探戈效果提高",
+   "sheet": {
+    "level": 90,
+    "classJobId": 38,
+    "classJobCategory": 150,
+    "quest": null,
+    "icon": {
+     "id": 6361,
+     "path": "ui/icon/006000/006361.tex"
+    },
+    "value": 0
+   },
+   "description": "對自身附加流星舞預備狀態\n持續時間：20秒\n發動條件：進攻之探戈發動時",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "進攻之探戈",
+      "actionIds": [
+       16011
+      ]
+     },
+     {
+      "name": "流星舞",
+      "actionIds": [
+       25792
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "grantsEffect",
+      "confidence": "high",
+      "sourceSpan": "對自身附加流星舞預備狀態",
+      "name": "流星舞預備",
+      "target": "自身",
+      "knownStatusName": true
+     },
+     {
+      "kind": "duration",
+      "confidence": "high",
+      "sourceSpan": "持續時間：20秒",
+      "seconds": 20,
+      "subject": "流星舞預備",
+      "label": "持續時間"
+     },
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：進攻之探戈發動時",
+      "text": "進攻之探戈發動時",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "進攻之探戈發動時"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 609,
+   "name": "標準舞步結束效果提高",
+   "sheet": {
+    "level": 92,
+    "classJobId": 38,
+    "classJobCategory": 150,
+    "quest": null,
+    "icon": {
+     "id": 6362,
+     "path": "ui/icon/006000/006362.tex"
+    },
+    "value": 0
+   },
+   "description": "對自身附加落幕舞預備狀態\n持續時間：30秒\n發動條件：標準舞步結束成功時",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "標準舞步結束",
+      "actionIds": [
+       16003
+      ]
+     },
+     {
+      "name": "落幕舞",
+      "actionIds": [
+       36983
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "grantsEffect",
+      "confidence": "high",
+      "sourceSpan": "對自身附加落幕舞預備狀態",
+      "name": "落幕舞預備",
+      "target": "自身",
+      "knownStatusName": true
+     },
+     {
+      "kind": "duration",
+      "confidence": "high",
+      "sourceSpan": "持續時間：30秒",
+      "seconds": 30,
+      "subject": "落幕舞預備",
+      "label": "持續時間"
+     },
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：標準舞步結束成功時",
+      "text": "標準舞步結束成功時",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "標準舞步結束成功時"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 610,
+   "name": "百花爭艷效果提高II",
+   "sheet": {
+    "level": 96,
+    "classJobId": 38,
+    "classJobCategory": 150,
+    "quest": null,
+    "icon": {
+     "id": 6363,
+     "path": "ui/icon/006000/006363.tex"
+    },
+    "value": 0
+   },
+   "description": "對自身附加結束動作預備狀態\n持續時間：30秒\n發動條件：百花爭艷發動時\n持續時間內，標準舞步變為結束動作",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "標準舞步",
+      "actionIds": [
+       15997
+      ]
+     },
+     {
+      "name": "百花爭艷",
+      "actionIds": [
+       16013
+      ]
+     },
+     {
+      "name": "結束動作",
+      "actionIds": [
+       36984
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "標準舞步",
+      "toName": "結束動作",
+      "fromIds": [
+       15997
+      ],
+      "toIds": [
+       36984
+      ],
+      "sourceSpan": "標準舞步變為結束動作",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "grantsEffect",
+      "confidence": "high",
+      "sourceSpan": "對自身附加結束動作預備狀態",
+      "name": "結束動作預備",
+      "target": "自身",
+      "knownStatusName": true
+     },
+     {
+      "kind": "duration",
+      "confidence": "high",
+      "sourceSpan": "持續時間：30秒",
+      "seconds": 30,
+      "subject": "結束動作預備",
+      "label": "持續時間"
+     },
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：百花爭艷發動時",
+      "text": "百花爭艷發動時",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "百花爭艷發動時"
+       }
+      ]
+     },
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "標準舞步變為結束動作",
+      "fromName": "標準舞步",
+      "toName": "結束動作"
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "持續時間內，標準舞步變為結束動作",
+      "residue": "持續時間內，",
+      "state": "partial"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 611,
+   "name": "防守之桑巴效果提高II",
+   "sheet": {
+    "level": 98,
+    "classJobId": 38,
+    "classJobCategory": 150,
+    "quest": null,
+    "icon": {
+     "id": 6364,
+     "path": "ui/icon/006000/006364.tex"
+    },
+    "value": 0
+   },
+   "description": "防守之桑巴的效果量提高到15%",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "防守之桑巴",
+      "actionIds": [
+       16012
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [],
+    "unparsedFragments": [
+     {
+      "line": "防守之桑巴的效果量提高到15%",
+      "residue": "防守之桑巴的效果量提高到15%",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 612,
+   "name": "技巧舞步結束效果提高II",
+   "sheet": {
+    "level": 100,
+    "classJobId": 38,
+    "classJobCategory": 150,
+    "quest": null,
+    "icon": {
+     "id": 6365,
+     "path": "ui/icon/006000/006365.tex"
+    },
+    "value": 0
+   },
+   "description": "對自身附加拂曉舞預備狀態\n持續時間：30秒\n發動條件：技巧舞步結束成功時\n持續時間內且伶俐50點以上時，劍舞變為拂曉舞",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "技巧舞步結束",
+      "actionIds": [
+       16004
+      ]
+     },
+     {
+      "name": "拂曉舞",
+      "actionIds": [
+       36985
+      ]
+     },
+     {
+      "name": "劍舞",
+      "actionIds": [
+       16005
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "劍舞",
+      "toName": "拂曉舞",
+      "fromIds": [
+       16005
+      ],
+      "toIds": [
+       36985
+      ],
+      "sourceSpan": "劍舞變為拂曉舞",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "grantsEffect",
+      "confidence": "high",
+      "sourceSpan": "對自身附加拂曉舞預備狀態",
+      "name": "拂曉舞預備",
+      "target": "自身",
+      "knownStatusName": true
+     },
+     {
+      "kind": "duration",
+      "confidence": "high",
+      "sourceSpan": "持續時間：30秒",
+      "seconds": 30,
+      "subject": "拂曉舞預備",
+      "label": "持續時間"
+     },
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：技巧舞步結束成功時",
+      "text": "技巧舞步結束成功時",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "技巧舞步結束成功時"
+       }
+      ]
+     },
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "劍舞變為拂曉舞",
+      "fromName": "劍舞",
+      "toName": "拂曉舞"
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "持續時間內且伶俐50點以上時，劍舞變為拂曉舞",
+      "residue": "持續時間內且伶俐50點以上時，",
+      "state": "partial"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 642,
+   "name": "內丹效果提高",
+   "sheet": {
+    "level": 94,
+    "classJobId": 0,
+    "classJobCategory": 118,
+    "quest": null,
+    "icon": {
+     "id": 6852,
+     "path": "ui/icon/006000/006852.tex"
+    },
+    "value": 0
+   },
+   "description": "內丹的恢復力提高到800",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "內丹",
+      "actionIds": [
+       7541
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [],
+    "unparsedFragments": [
+     {
+      "line": "內丹的恢復力提高到800",
+      "residue": "內丹的恢復力提高到800",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 662,
+   "name": "技能威力提高",
+   "sheet": {
+    "level": 94,
+    "classJobId": 38,
+    "classJobCategory": 150,
+    "quest": null,
+    "icon": {
+     "id": 6806,
+     "path": "ui/icon/006000/006806.tex"
+    },
+    "value": 0
+   },
+   "description": "部分技能的威力提高\n\n傾瀉的威力：220\n噴泉的威力：120\n雙色標準舞步結束的威力：850\n逆瀑瀉的威力：280\n扇舞・序的威力：180\n墜噴泉的威力：340\n扇舞・急的威力：220\n四色技巧舞步結束的威力：1300\n劍舞的威力：520\n扇舞・終的威力：420",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "雙色標準舞步結束",
+      "actionIds": [
+       16192
+      ]
+     },
+     {
+      "name": "四色技巧舞步結束",
+      "actionIds": [
+       16196
+      ]
+     },
+     {
+      "name": "扇舞・序",
+      "actionIds": [
+       16007
+      ]
+     },
+     {
+      "name": "扇舞・急",
+      "actionIds": [
+       16009
+      ]
+     },
+     {
+      "name": "扇舞・終",
+      "actionIds": [
+       25791
+      ]
+     },
+     {
+      "name": "逆瀑瀉",
+      "actionIds": [
+       15991
+      ]
+     },
+     {
+      "name": "墜噴泉",
+      "actionIds": [
+       15992
+      ]
+     },
+     {
+      "name": "噴泉",
+      "actionIds": [
+       15990
+      ]
+     },
+     {
+      "name": "劍舞",
+      "actionIds": [
+       16005
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "傾瀉的威力：220",
+      "value": 220,
+      "condition": "傾瀉的",
+      "label": "傾瀉的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "噴泉的威力：120",
+      "value": 120,
+      "condition": "噴泉的",
+      "label": "噴泉的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "雙色標準舞步結束的威力：850",
+      "value": 850,
+      "condition": "雙色標準舞步結束的",
+      "label": "雙色標準舞步結束的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "逆瀑瀉的威力：280",
+      "value": 280,
+      "condition": "逆瀑瀉的",
+      "label": "逆瀑瀉的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "扇舞・序的威力：180",
+      "value": 180,
+      "condition": "扇舞・序的",
+      "label": "扇舞・序的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "墜噴泉的威力：340",
+      "value": 340,
+      "condition": "墜噴泉的",
+      "label": "墜噴泉的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "扇舞・急的威力：220",
+      "value": 220,
+      "condition": "扇舞・急的",
+      "label": "扇舞・急的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "四色技巧舞步結束的威力：1300",
+      "value": 1300,
+      "condition": "四色技巧舞步結束的",
+      "label": "四色技巧舞步結束的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "劍舞的威力：520",
+      "value": 520,
+      "condition": "劍舞的",
+      "label": "劍舞的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "扇舞・終的威力：420",
+      "value": 420,
+      "condition": "扇舞・終的",
+      "label": "扇舞・終的威力"
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "部分技能的威力提高",
+      "residue": "部分技能的威力提高",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  }
+ ]
+}

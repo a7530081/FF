@@ -1,0 +1,2978 @@
+{
+ "schemaVersion": 1,
+ "sourceClientVersion": "2026.11.05.0000.0000",
+ "job": {
+  "id": 4,
+  "abbr": "LNC",
+  "name": "槍術士",
+  "nameEnglish": "Lancer",
+  "role": "melee",
+  "parentId": null,
+  "parentAbbr": null,
+  "isBaseClass": true,
+  "startingLevel": 1,
+  "unlockQuestId": null,
+  "soulCrystalItemId": null,
+  "limitBreakActionIds": [
+   200,
+   201,
+   4242
+  ],
+  "replaceActionRow": null,
+  "isLimitedJob": false
+ },
+ "provenanceLegend": {
+  "sheet": "read from a local TC sheet column (see evidence columnChecks)",
+  "parsed": "parsed from SeString-evaluated description text at the bracket's job/level",
+  "inferred": "derived by a documented rule; check rule/confidence",
+  "not-derivable-from-local-sheets": "local data does not carry this value; take it from the official guide"
+ },
+ "generatedBy": "tools/job_audit/build_skill_defs.py",
+ "draftPoolWarning": "Complete source inventory. Never use this list directly as a draft pool.",
+ "actions": [
+  {
+   "id": 200,
+   "name": "英勇斬擊",
+   "owner": {
+    "classJobId": 0,
+    "abbr": null,
+    "ownedByThisJob": false,
+    "ownedByBaseClass": false
+   },
+   "membership": [
+    "classJob-limitBreak-1"
+   ],
+   "flags": {
+    "roleAction": false,
+    "limitBreakTier": 1,
+    "conditionalOnly": false,
+    "isPlayerAction": false,
+    "limitedJob": false
+   },
+   "sheet": {
+    "unlockLevel": 0,
+    "unlockLink": null,
+    "unlockQuest": null,
+    "actionCategory": {
+     "id": 9,
+     "name": "極限爆發"
+    },
+    "gcd": false,
+    "castSeconds": 2.0,
+    "extraCastSeconds": 0.0,
+    "recastSeconds": 0.0,
+    "cooldownGroup": 0,
+    "additionalCooldownGroup": null,
+    "maxCharges": 0,
+    "primaryCost": {
+     "type": 11,
+     "value": 0,
+     "provenance": "sheet"
+    },
+    "secondaryCost": null,
+    "rangeMeters": 8,
+    "effectRangeMeters": 0,
+    "xAxisModifier": 0,
+    "castType": 1,
+    "aspect": 7,
+    "attackType": 8,
+    "targets": {
+     "CanTargetSelf": false,
+     "CanTargetParty": false,
+     "CanTargetAlliance": false,
+     "CanTargetHostile": true,
+     "CanTargetAlly": false,
+     "TargetArea": false,
+     "CanTargetOwnPet": false,
+     "CanTargetPartyPet": false
+    },
+    "requiresLineOfSight": true,
+    "needToFaceTarget": true,
+    "affectsPosition": false,
+    "preservesCombo": true,
+    "comboPredecessor": null,
+    "statusGainSelf": null,
+    "procStatus": null,
+    "icon": {
+     "id": 103,
+     "path": "ui/icon/000000/000103.tex"
+    },
+    "presentation": {
+     "castTimeline": {
+      "actionCastTimelineRow": 50,
+      "timeline": {
+       "rowId": 2234,
+       "key": "limitbreak/lbk_melee_start"
+      },
+      "vfx": null
+     },
+     "castVfx": {
+      "actionCastVfxRow": 20,
+      "vfx": {
+       "rowId": 187,
+       "key": "cmml_castx1f"
+      }
+     },
+     "animationEnd": {
+      "rowId": 2243,
+      "key": "limitbreak/lbk_melee_lv1"
+     },
+     "hitTimeline": {
+      "rowId": 1875,
+      "key": "normal_hit/normal_hit"
+     },
+     "omenRow": null,
+     "playbackVerified": false
+    },
+    "behaviourType": 0
+   },
+   "inferred": {
+    "targetShape": {
+     "castTypeShape": "single-target",
+     "descriptionShape": "single",
+     "rule": "CastType -> shape by agreement with description wording (evidence castTypeEvidence)"
+    },
+    "rangeNote": null,
+    "comboConfidence": null,
+    "comboWindowSeconds": null,
+    "uiFamilyRoot": null
+   },
+   "parsed": {
+    "levelBrackets": [
+     {
+      "fromLevel": 1,
+      "toLevel": 100,
+      "text": "對目標發動物理攻擊 威力：2400",
+      "values": {
+       "potency": {
+        "value": 2400,
+        "confidence": "high"
+       }
+      },
+      "items": [
+       {
+        "kind": "attack",
+        "confidence": "high",
+        "sourceSpan": "對目標發動物理攻擊",
+        "damageType": "physical",
+        "shape": "single"
+       },
+       {
+        "kind": "potency",
+        "confidence": "high",
+        "sourceSpan": "威力：2400",
+        "value": 2400,
+        "label": "威力"
+       }
+      ],
+      "lineCoverage": {
+       "full": 1
+      },
+      "unparsedFragments": []
+     }
+    ],
+    "comboPredecessorText": null
+   },
+   "statuses": {
+    "granted": [],
+    "required": [],
+    "consumedResources": []
+   },
+   "gaugeHints": [],
+   "replacements": {
+    "replaceAction": [],
+    "followUps": [],
+    "followsFrom": []
+   },
+   "traitLinks": []
+  },
+  {
+   "id": 201,
+   "name": "刀光劍舞",
+   "owner": {
+    "classJobId": 0,
+    "abbr": null,
+    "ownedByThisJob": false,
+    "ownedByBaseClass": false
+   },
+   "membership": [
+    "classJob-limitBreak-2"
+   ],
+   "flags": {
+    "roleAction": false,
+    "limitBreakTier": 2,
+    "conditionalOnly": false,
+    "isPlayerAction": false,
+    "limitedJob": false
+   },
+   "sheet": {
+    "unlockLevel": 0,
+    "unlockLink": null,
+    "unlockQuest": null,
+    "actionCategory": {
+     "id": 9,
+     "name": "極限爆發"
+    },
+    "gcd": false,
+    "castSeconds": 3.0,
+    "extraCastSeconds": 0.0,
+    "recastSeconds": 0.0,
+    "cooldownGroup": 0,
+    "additionalCooldownGroup": null,
+    "maxCharges": 0,
+    "primaryCost": {
+     "type": 11,
+     "value": 0,
+     "provenance": "sheet"
+    },
+    "secondaryCost": null,
+    "rangeMeters": 8,
+    "effectRangeMeters": 0,
+    "xAxisModifier": 0,
+    "castType": 1,
+    "aspect": 7,
+    "attackType": 8,
+    "targets": {
+     "CanTargetSelf": false,
+     "CanTargetParty": false,
+     "CanTargetAlliance": false,
+     "CanTargetHostile": true,
+     "CanTargetAlly": false,
+     "TargetArea": false,
+     "CanTargetOwnPet": false,
+     "CanTargetPartyPet": false
+    },
+    "requiresLineOfSight": true,
+    "needToFaceTarget": true,
+    "affectsPosition": false,
+    "preservesCombo": true,
+    "comboPredecessor": null,
+    "statusGainSelf": null,
+    "procStatus": null,
+    "icon": {
+     "id": 103,
+     "path": "ui/icon/000000/000103.tex"
+    },
+    "presentation": {
+     "castTimeline": {
+      "actionCastTimelineRow": 50,
+      "timeline": {
+       "rowId": 2234,
+       "key": "limitbreak/lbk_melee_start"
+      },
+      "vfx": null
+     },
+     "castVfx": {
+      "actionCastVfxRow": 20,
+      "vfx": {
+       "rowId": 187,
+       "key": "cmml_castx1f"
+      }
+     },
+     "animationEnd": {
+      "rowId": 2244,
+      "key": "limitbreak/lbk_melee_lv2"
+     },
+     "hitTimeline": {
+      "rowId": 1875,
+      "key": "normal_hit/normal_hit"
+     },
+     "omenRow": null,
+     "playbackVerified": false
+    },
+    "behaviourType": 0
+   },
+   "inferred": {
+    "targetShape": {
+     "castTypeShape": "single-target",
+     "descriptionShape": "single",
+     "rule": "CastType -> shape by agreement with description wording (evidence castTypeEvidence)"
+    },
+    "rangeNote": null,
+    "comboConfidence": null,
+    "comboWindowSeconds": null,
+    "uiFamilyRoot": null
+   },
+   "parsed": {
+    "levelBrackets": [
+     {
+      "fromLevel": 1,
+      "toLevel": 100,
+      "text": "對目標發動物理攻擊 威力：5250",
+      "values": {
+       "potency": {
+        "value": 5250,
+        "confidence": "high"
+       }
+      },
+      "items": [
+       {
+        "kind": "attack",
+        "confidence": "high",
+        "sourceSpan": "對目標發動物理攻擊",
+        "damageType": "physical",
+        "shape": "single"
+       },
+       {
+        "kind": "potency",
+        "confidence": "high",
+        "sourceSpan": "威力：5250",
+        "value": 5250,
+        "label": "威力"
+       }
+      ],
+      "lineCoverage": {
+       "full": 1
+      },
+      "unparsedFragments": []
+     }
+    ],
+    "comboPredecessorText": null
+   },
+   "statuses": {
+    "granted": [],
+    "required": [],
+    "consumedResources": []
+   },
+   "gaugeHints": [],
+   "replacements": {
+    "replaceAction": [],
+    "followUps": [],
+    "followsFrom": []
+   },
+   "traitLinks": []
+  },
+  {
+   "id": 4242,
+   "name": "蒼天龍炎",
+   "owner": {
+    "classJobId": 0,
+    "abbr": null,
+    "ownedByThisJob": false,
+    "ownedByBaseClass": false
+   },
+   "membership": [
+    "classJob-limitBreak-3"
+   ],
+   "flags": {
+    "roleAction": false,
+    "limitBreakTier": 3,
+    "conditionalOnly": false,
+    "isPlayerAction": false,
+    "limitedJob": false
+   },
+   "sheet": {
+    "unlockLevel": 0,
+    "unlockLink": null,
+    "unlockQuest": null,
+    "actionCategory": {
+     "id": 9,
+     "name": "極限爆發"
+    },
+    "gcd": false,
+    "castSeconds": 4.5,
+    "extraCastSeconds": 0.0,
+    "recastSeconds": 0.0,
+    "cooldownGroup": 0,
+    "additionalCooldownGroup": null,
+    "maxCharges": 0,
+    "primaryCost": {
+     "type": 11,
+     "value": 0,
+     "provenance": "sheet"
+    },
+    "secondaryCost": null,
+    "rangeMeters": 8,
+    "effectRangeMeters": 0,
+    "xAxisModifier": 0,
+    "castType": 1,
+    "aspect": 7,
+    "attackType": 8,
+    "targets": {
+     "CanTargetSelf": false,
+     "CanTargetParty": false,
+     "CanTargetAlliance": false,
+     "CanTargetHostile": true,
+     "CanTargetAlly": false,
+     "TargetArea": false,
+     "CanTargetOwnPet": false,
+     "CanTargetPartyPet": false
+    },
+    "requiresLineOfSight": true,
+    "needToFaceTarget": true,
+    "affectsPosition": false,
+    "preservesCombo": true,
+    "comboPredecessor": null,
+    "statusGainSelf": null,
+    "procStatus": null,
+    "icon": {
+     "id": 103,
+     "path": "ui/icon/000000/000103.tex"
+    },
+    "presentation": {
+     "castTimeline": {
+      "actionCastTimelineRow": 55,
+      "timeline": {
+       "rowId": 3928,
+       "key": "limitbreak/lbk_dragoon_start"
+      },
+      "vfx": null
+     },
+     "castVfx": {
+      "actionCastVfxRow": 32,
+      "vfx": {
+       "rowId": 206,
+       "key": "lmdr_castx3f"
+      }
+     },
+     "animationEnd": {
+      "rowId": 3930,
+      "key": "limitbreak/lbk_dragoon_lv3"
+     },
+     "hitTimeline": {
+      "rowId": 1875,
+      "key": "normal_hit/normal_hit"
+     },
+     "omenRow": null,
+     "playbackVerified": false
+    },
+    "behaviourType": 0
+   },
+   "inferred": {
+    "targetShape": {
+     "castTypeShape": "single-target",
+     "descriptionShape": null,
+     "rule": "CastType -> shape by agreement with description wording (evidence castTypeEvidence)"
+    },
+    "rangeNote": null,
+    "comboConfidence": null,
+    "comboWindowSeconds": null,
+    "uiFamilyRoot": null
+   },
+   "parsed": {
+    "levelBrackets": [],
+    "comboPredecessorText": null,
+    "note": "no ActionTransient description text"
+   },
+   "statuses": {
+    "granted": [],
+    "required": [],
+    "consumedResources": []
+   },
+   "gaugeHints": [],
+   "replacements": {
+    "replaceAction": [],
+    "followUps": [],
+    "followsFrom": []
+   },
+   "traitLinks": []
+  },
+  {
+   "id": 75,
+   "name": "精準刺",
+   "owner": {
+    "classJobId": 4,
+    "abbr": "LNC",
+    "ownedByThisJob": true,
+    "ownedByBaseClass": false
+   },
+   "membership": [
+    "classJobCategory-flag"
+   ],
+   "flags": {
+    "roleAction": false,
+    "limitBreakTier": null,
+    "conditionalOnly": false,
+    "isPlayerAction": true,
+    "limitedJob": false
+   },
+   "sheet": {
+    "unlockLevel": 1,
+    "unlockLink": null,
+    "unlockQuest": null,
+    "actionCategory": {
+     "id": 3,
+     "name": "戰技"
+    },
+    "gcd": true,
+    "castSeconds": 0.0,
+    "extraCastSeconds": 0.0,
+    "recastSeconds": 2.5,
+    "cooldownGroup": 58,
+    "additionalCooldownGroup": null,
+    "maxCharges": 0,
+    "primaryCost": null,
+    "secondaryCost": null,
+    "rangeMeters": -1,
+    "effectRangeMeters": 0,
+    "xAxisModifier": 0,
+    "castType": 1,
+    "aspect": 7,
+    "attackType": -1,
+    "targets": {
+     "CanTargetSelf": false,
+     "CanTargetParty": false,
+     "CanTargetAlliance": false,
+     "CanTargetHostile": true,
+     "CanTargetAlly": false,
+     "TargetArea": false,
+     "CanTargetOwnPet": false,
+     "CanTargetPartyPet": false
+    },
+    "requiresLineOfSight": true,
+    "needToFaceTarget": true,
+    "affectsPosition": false,
+    "preservesCombo": false,
+    "comboPredecessor": null,
+    "statusGainSelf": null,
+    "procStatus": null,
+    "icon": {
+     "id": 310,
+     "path": "ui/icon/000000/000310.tex"
+    },
+    "presentation": {
+     "castTimeline": null,
+     "castVfx": null,
+     "animationEnd": {
+      "rowId": 343,
+      "key": "ws/bt_2sp_emp/wsh001"
+     },
+     "hitTimeline": {
+      "rowId": 1875,
+      "key": "normal_hit/normal_hit"
+     },
+     "omenRow": null,
+     "playbackVerified": false
+    },
+    "behaviourType": 0
+   },
+   "inferred": {
+    "targetShape": {
+     "castTypeShape": "single-target",
+     "descriptionShape": "single",
+     "rule": "CastType -> shape by agreement with description wording (evidence castTypeEvidence)"
+    },
+    "rangeNote": "Range -1: the equipped weapon's auto-attack range (melee or bow/gun); metres not stored in the sheet",
+    "comboConfidence": null,
+    "comboWindowSeconds": null,
+    "uiFamilyRoot": null
+   },
+   "parsed": {
+    "levelBrackets": [
+     {
+      "fromLevel": 1,
+      "toLevel": 100,
+      "text": "對目標發動物理攻擊 威力：170",
+      "values": {
+       "potency": {
+        "value": 170,
+        "confidence": "high"
+       }
+      },
+      "items": [
+       {
+        "kind": "attack",
+        "confidence": "high",
+        "sourceSpan": "對目標發動物理攻擊",
+        "damageType": "physical",
+        "shape": "single"
+       },
+       {
+        "kind": "potency",
+        "confidence": "high",
+        "sourceSpan": "威力：170",
+        "value": 170,
+        "label": "威力"
+       }
+      ],
+      "lineCoverage": {
+       "full": 1
+      },
+      "unparsedFragments": []
+     }
+    ],
+    "comboPredecessorText": null
+   },
+   "statuses": {
+    "granted": [],
+    "required": [],
+    "consumedResources": []
+   },
+   "gaugeHints": [],
+   "replacements": {
+    "replaceAction": [],
+    "followUps": [
+     {
+      "id": 16479,
+      "name": "龍眼雷電",
+      "source": "ActionIndirection"
+     }
+    ],
+    "followsFrom": []
+   },
+   "traitLinks": []
+  },
+  {
+   "id": 78,
+   "name": "貫通刺",
+   "owner": {
+    "classJobId": 4,
+    "abbr": "LNC",
+    "ownedByThisJob": true,
+    "ownedByBaseClass": false
+   },
+   "membership": [
+    "classJobCategory-flag"
+   ],
+   "flags": {
+    "roleAction": false,
+    "limitBreakTier": null,
+    "conditionalOnly": false,
+    "isPlayerAction": true,
+    "limitedJob": false
+   },
+   "sheet": {
+    "unlockLevel": 4,
+    "unlockLink": null,
+    "unlockQuest": null,
+    "actionCategory": {
+     "id": 3,
+     "name": "戰技"
+    },
+    "gcd": true,
+    "castSeconds": 0.0,
+    "extraCastSeconds": 0.0,
+    "recastSeconds": 2.5,
+    "cooldownGroup": 58,
+    "additionalCooldownGroup": null,
+    "maxCharges": 0,
+    "primaryCost": null,
+    "secondaryCost": {
+     "type": 63,
+     "value": 582,
+     "provenance": "sheet",
+     "interpretation": {
+      "traitGate": {
+       "id": 582,
+       "name": "長槍精通IV",
+       "level": 96
+      },
+      "rule": "secondary cost types 62/63 hold a Trait id of the owning class/job (62: trait that grants the action, 63: trait that upgrades/replaces it); not a resource",
+      "confidence": "medium",
+      "provenance": "inferred"
+     }
+    },
+    "rangeMeters": -1,
+    "effectRangeMeters": 0,
+    "xAxisModifier": 0,
+    "castType": 1,
+    "aspect": 7,
+    "attackType": -1,
+    "targets": {
+     "CanTargetSelf": false,
+     "CanTargetParty": false,
+     "CanTargetAlliance": false,
+     "CanTargetHostile": true,
+     "CanTargetAlly": false,
+     "TargetArea": false,
+     "CanTargetOwnPet": false,
+     "CanTargetPartyPet": false
+    },
+    "requiresLineOfSight": true,
+    "needToFaceTarget": true,
+    "affectsPosition": false,
+    "preservesCombo": false,
+    "comboPredecessor": {
+     "id": 75,
+     "name": "精準刺"
+    },
+    "statusGainSelf": null,
+    "procStatus": null,
+    "icon": {
+     "id": 312,
+     "path": "ui/icon/000000/000312.tex"
+    },
+    "presentation": {
+     "castTimeline": null,
+     "castVfx": null,
+     "animationEnd": {
+      "rowId": 345,
+      "key": "ws/bt_2sp_emp/wsh003"
+     },
+     "hitTimeline": {
+      "rowId": 1875,
+      "key": "normal_hit/normal_hit"
+     },
+     "omenRow": null,
+     "playbackVerified": false
+    },
+    "behaviourType": 0
+   },
+   "inferred": {
+    "targetShape": {
+     "castTypeShape": "single-target",
+     "descriptionShape": "single",
+     "rule": "CastType -> shape by agreement with description wording (evidence castTypeEvidence)"
+    },
+    "rangeNote": "Range -1: the equipped weapon's auto-attack range (melee or bow/gun); metres not stored in the sheet",
+    "comboConfidence": "high",
+    "comboWindowSeconds": {
+     "value": null,
+     "status": "not-derivable-from-local-sheets",
+     "note": "combo window is server behaviour; take it from the official job guide"
+    },
+    "uiFamilyRoot": null
+   },
+   "parsed": {
+    "levelBrackets": [
+     {
+      "fromLevel": 4,
+      "toLevel": 100,
+      "text": "對目標發動物理攻擊 威力：100\n連擊條件：精準刺\n連擊中威力：250",
+      "values": {
+       "potency": {
+        "value": 100,
+        "confidence": "high"
+       },
+       "comboPotency": {
+        "value": 250,
+        "confidence": "high"
+       }
+      },
+      "items": [
+       {
+        "kind": "attack",
+        "confidence": "high",
+        "sourceSpan": "對目標發動物理攻擊",
+        "damageType": "physical",
+        "shape": "single"
+       },
+       {
+        "kind": "potency",
+        "confidence": "high",
+        "sourceSpan": "威力：100",
+        "value": 100,
+        "label": "威力"
+       },
+       {
+        "kind": "comboPredecessor",
+        "confidence": "high",
+        "sourceSpan": "連擊條件：精準刺",
+        "names": [
+         "精準刺"
+        ]
+       },
+       {
+        "kind": "comboPotency",
+        "confidence": "high",
+        "sourceSpan": "連擊中威力：250",
+        "value": 250,
+        "combo": true,
+        "label": "連擊中威力",
+        "comboPredecessor": [
+         "精準刺"
+        ]
+       }
+      ],
+      "lineCoverage": {
+       "full": 3
+      },
+      "unparsedFragments": []
+     }
+    ],
+    "comboPredecessorText": [
+     "精準刺"
+    ]
+   },
+   "statuses": {
+    "granted": [],
+    "required": [],
+    "consumedResources": []
+   },
+   "gaugeHints": [],
+   "replacements": {
+    "replaceAction": [],
+    "followUps": [],
+    "followsFrom": []
+   },
+   "traitLinks": []
+  },
+  {
+   "id": 83,
+   "name": "龍劍",
+   "owner": {
+    "classJobId": 4,
+    "abbr": "LNC",
+    "ownedByThisJob": true,
+    "ownedByBaseClass": false
+   },
+   "membership": [
+    "classJobCategory-flag"
+   ],
+   "flags": {
+    "roleAction": false,
+    "limitBreakTier": null,
+    "conditionalOnly": false,
+    "isPlayerAction": true,
+    "limitedJob": false
+   },
+   "sheet": {
+    "unlockLevel": 6,
+    "unlockLink": null,
+    "unlockQuest": null,
+    "actionCategory": {
+     "id": 4,
+     "name": "能力"
+    },
+    "gcd": false,
+    "castSeconds": 0.0,
+    "extraCastSeconds": 0.0,
+    "recastSeconds": 40.0,
+    "cooldownGroup": 15,
+    "additionalCooldownGroup": 71,
+    "maxCharges": 1,
+    "primaryCost": null,
+    "secondaryCost": null,
+    "rangeMeters": 0,
+    "effectRangeMeters": 0,
+    "xAxisModifier": 0,
+    "castType": 1,
+    "aspect": 0,
+    "attackType": 0,
+    "targets": {
+     "CanTargetSelf": true,
+     "CanTargetParty": false,
+     "CanTargetAlliance": false,
+     "CanTargetHostile": false,
+     "CanTargetAlly": false,
+     "TargetArea": false,
+     "CanTargetOwnPet": false,
+     "CanTargetPartyPet": false
+    },
+    "requiresLineOfSight": true,
+    "needToFaceTarget": true,
+    "affectsPosition": false,
+    "preservesCombo": true,
+    "comboPredecessor": null,
+    "statusGainSelf": null,
+    "procStatus": null,
+    "icon": {
+     "id": 304,
+     "path": "ui/icon/000000/000304.tex"
+    },
+    "presentation": {
+     "castTimeline": null,
+     "castVfx": null,
+     "animationEnd": {
+      "rowId": 402,
+      "key": "ability/2sp_dragoon/abl001"
+     },
+     "hitTimeline": {
+      "rowId": 1875,
+      "key": "normal_hit/normal_hit"
+     },
+     "omenRow": null,
+     "playbackVerified": false
+    },
+    "behaviourType": 0
+   },
+   "inferred": {
+    "targetShape": {
+     "castTypeShape": "single-target",
+     "descriptionShape": null,
+     "rule": "CastType -> shape by agreement with description wording (evidence castTypeEvidence)"
+    },
+    "rangeNote": null,
+    "comboConfidence": null,
+    "comboWindowSeconds": null,
+    "uiFamilyRoot": null
+   },
+   "parsed": {
+    "levelBrackets": [
+     {
+      "fromLevel": 6,
+      "toLevel": 100,
+      "text": "效果時間內，自身發動的1次戰技必定打出暴擊，並且恢復自身HP\n受暴擊發動率提高效果影響時，攻擊造成的傷害提高\n該效果不適用於持續傷害等狀態\n持續時間：5秒",
+      "values": {
+       "duration.龍劍": {
+        "value": 5,
+        "confidence": "high"
+       }
+      },
+      "items": [
+       {
+        "kind": "critRateBuffConvertsToDamage",
+        "confidence": "high",
+        "sourceSpan": "受暴擊發動率提高效果影響時，攻擊造成的傷害提高"
+       },
+       {
+        "kind": "notApplicableToDot",
+        "confidence": "high",
+        "sourceSpan": "該效果不適用於持續傷害等狀態"
+       },
+       {
+        "kind": "duration",
+        "confidence": "high",
+        "sourceSpan": "持續時間：5秒",
+        "seconds": 5,
+        "label": "持續時間",
+        "subject": "龍劍",
+        "subjectRule": "only duration clause and no other named effect: the action's own effect"
+       }
+      ],
+      "lineCoverage": {
+       "none": 1,
+       "full": 3
+      },
+      "unparsedFragments": [
+       {
+        "line": "效果時間內，自身發動的1次戰技必定打出暴擊，並且恢復自身HP",
+        "residue": "效果時間內，自身發動的1次戰技必定打出暴擊，並且恢復自身HP",
+        "state": "none"
+       }
+      ]
+     }
+    ],
+    "comboPredecessorText": null
+   },
+   "statuses": {
+    "granted": [],
+    "required": [],
+    "consumedResources": []
+   },
+   "gaugeHints": [],
+   "replacements": {
+    "replaceAction": [],
+    "followUps": [],
+    "followsFrom": []
+   },
+   "traitLinks": []
+  },
+  {
+   "id": 7541,
+   "name": "內丹",
+   "owner": {
+    "classJobId": -1,
+    "abbr": null,
+    "ownedByThisJob": false,
+    "ownedByBaseClass": false
+   },
+   "membership": [
+    "classJobCategory-flag"
+   ],
+   "flags": {
+    "roleAction": true,
+    "limitBreakTier": null,
+    "conditionalOnly": false,
+    "isPlayerAction": true,
+    "limitedJob": false
+   },
+   "sheet": {
+    "unlockLevel": 8,
+    "unlockLink": null,
+    "unlockQuest": null,
+    "actionCategory": {
+     "id": 4,
+     "name": "能力"
+    },
+    "gcd": false,
+    "castSeconds": 0.0,
+    "extraCastSeconds": 0.0,
+    "recastSeconds": 120.0,
+    "cooldownGroup": 50,
+    "additionalCooldownGroup": null,
+    "maxCharges": 0,
+    "primaryCost": null,
+    "secondaryCost": null,
+    "rangeMeters": 0,
+    "effectRangeMeters": 0,
+    "xAxisModifier": 0,
+    "castType": 1,
+    "aspect": 0,
+    "attackType": 0,
+    "targets": {
+     "CanTargetSelf": true,
+     "CanTargetParty": false,
+     "CanTargetAlliance": false,
+     "CanTargetHostile": false,
+     "CanTargetAlly": false,
+     "TargetArea": false,
+     "CanTargetOwnPet": false,
+     "CanTargetPartyPet": false
+    },
+    "requiresLineOfSight": true,
+    "needToFaceTarget": true,
+    "affectsPosition": false,
+    "preservesCombo": true,
+    "comboPredecessor": null,
+    "statusGainSelf": null,
+    "procStatus": null,
+    "icon": {
+     "id": 821,
+     "path": "ui/icon/000000/000821.tex"
+    },
+    "presentation": {
+     "castTimeline": null,
+     "castVfx": null,
+     "animationEnd": {
+      "rowId": 5425,
+      "key": "rol_common/rol011"
+     },
+     "hitTimeline": {
+      "rowId": 1875,
+      "key": "normal_hit/normal_hit"
+     },
+     "omenRow": null,
+     "playbackVerified": false
+    },
+    "behaviourType": 0
+   },
+   "inferred": {
+    "targetShape": {
+     "castTypeShape": "single-target",
+     "descriptionShape": null,
+     "rule": "CastType -> shape by agreement with description wording (evidence castTypeEvidence)"
+    },
+    "rangeNote": null,
+    "comboConfidence": null,
+    "comboWindowSeconds": null,
+    "uiFamilyRoot": null
+   },
+   "parsed": {
+    "levelBrackets": [
+     {
+      "fromLevel": 8,
+      "toLevel": 93,
+      "text": "恢復自身HP 恢復力：500",
+      "values": {
+       "healPotency": {
+        "value": 500,
+        "confidence": "high"
+       }
+      },
+      "items": [
+       {
+        "kind": "healDescriptor",
+        "confidence": "high",
+        "sourceSpan": "恢復自身HP",
+        "who": "自身",
+        "overTime": false
+       },
+       {
+        "kind": "healPotency",
+        "confidence": "high",
+        "sourceSpan": "恢復力：500",
+        "value": 500,
+        "label": "恢復力"
+       }
+      ],
+      "lineCoverage": {
+       "full": 1
+      },
+      "unparsedFragments": []
+     },
+     {
+      "fromLevel": 94,
+      "toLevel": 100,
+      "text": "恢復自身HP 恢復力：800",
+      "values": {
+       "healPotency": {
+        "value": 800,
+        "confidence": "high"
+       }
+      },
+      "items": [
+       {
+        "kind": "healDescriptor",
+        "confidence": "high",
+        "sourceSpan": "恢復自身HP",
+        "who": "自身",
+        "overTime": false
+       },
+       {
+        "kind": "healPotency",
+        "confidence": "high",
+        "sourceSpan": "恢復力：800",
+        "value": 800,
+        "label": "恢復力"
+       }
+      ],
+      "lineCoverage": {
+       "full": 1
+      },
+      "unparsedFragments": [],
+      "bracketStartTraitCandidates": [
+       {
+        "traitId": 642,
+        "name": "內丹效果提高"
+       }
+      ]
+     }
+    ],
+    "comboPredecessorText": null
+   },
+   "statuses": {
+    "granted": [],
+    "required": [],
+    "consumedResources": []
+   },
+   "gaugeHints": [],
+   "replacements": {
+    "replaceAction": [],
+    "followUps": [],
+    "followsFrom": []
+   },
+   "traitLinks": [
+    {
+     "traitId": 642,
+     "name": "內丹效果提高",
+     "level": 94,
+     "relation": "mentioned-in-trait-text"
+    }
+   ]
+  },
+  {
+   "id": 7863,
+   "name": "掃腿",
+   "owner": {
+    "classJobId": -1,
+    "abbr": null,
+    "ownedByThisJob": false,
+    "ownedByBaseClass": false
+   },
+   "membership": [
+    "classJobCategory-flag"
+   ],
+   "flags": {
+    "roleAction": true,
+    "limitBreakTier": null,
+    "conditionalOnly": false,
+    "isPlayerAction": true,
+    "limitedJob": false
+   },
+   "sheet": {
+    "unlockLevel": 10,
+    "unlockLink": null,
+    "unlockQuest": null,
+    "actionCategory": {
+     "id": 4,
+     "name": "能力"
+    },
+    "gcd": false,
+    "castSeconds": 0.0,
+    "extraCastSeconds": 0.0,
+    "recastSeconds": 40.0,
+    "cooldownGroup": 44,
+    "additionalCooldownGroup": null,
+    "maxCharges": 0,
+    "primaryCost": null,
+    "secondaryCost": null,
+    "rangeMeters": -1,
+    "effectRangeMeters": 0,
+    "xAxisModifier": 0,
+    "castType": 1,
+    "aspect": 7,
+    "attackType": -1,
+    "targets": {
+     "CanTargetSelf": false,
+     "CanTargetParty": false,
+     "CanTargetAlliance": false,
+     "CanTargetHostile": true,
+     "CanTargetAlly": false,
+     "TargetArea": false,
+     "CanTargetOwnPet": false,
+     "CanTargetPartyPet": false
+    },
+    "requiresLineOfSight": true,
+    "needToFaceTarget": true,
+    "affectsPosition": false,
+    "preservesCombo": true,
+    "comboPredecessor": null,
+    "statusGainSelf": null,
+    "procStatus": null,
+    "icon": {
+     "id": 824,
+     "path": "ui/icon/000000/000824.tex"
+    },
+    "presentation": {
+     "castTimeline": null,
+     "castVfx": null,
+     "animationEnd": {
+      "rowId": 5424,
+      "key": "rol_common/rol010"
+     },
+     "hitTimeline": {
+      "rowId": 1875,
+      "key": "normal_hit/normal_hit"
+     },
+     "omenRow": null,
+     "playbackVerified": false
+    },
+    "behaviourType": 0
+   },
+   "inferred": {
+    "targetShape": {
+     "castTypeShape": "single-target",
+     "descriptionShape": null,
+     "rule": "CastType -> shape by agreement with description wording (evidence castTypeEvidence)"
+    },
+    "rangeNote": "Range -1: the equipped weapon's auto-attack range (melee or bow/gun); metres not stored in the sheet",
+    "comboConfidence": null,
+    "comboWindowSeconds": null,
+    "uiFamilyRoot": null
+   },
+   "parsed": {
+    "levelBrackets": [
+     {
+      "fromLevel": 10,
+      "toLevel": 100,
+      "text": "令目標陷入眩暈狀態 持續時間：3秒",
+      "values": {
+       "duration.unattached": {
+        "value": 3,
+        "confidence": "medium"
+       }
+      },
+      "items": [
+       {
+        "kind": "duration",
+        "confidence": "medium",
+        "sourceSpan": "持續時間：3秒",
+        "seconds": 3,
+        "label": "持續時間"
+       },
+       {
+        "kind": "grantsEffect",
+        "confidence": "high",
+        "sourceSpan": "令目標陷入眩暈狀態",
+        "name": "眩暈",
+        "target": "目標",
+        "knownStatusName": true
+       }
+      ],
+      "lineCoverage": {
+       "full": 1
+      },
+      "unparsedFragments": []
+     }
+    ],
+    "comboPredecessorText": null
+   },
+   "statuses": {
+    "granted": [
+     {
+      "name": "眩暈",
+      "stacks": null,
+      "chancePercent": null,
+      "statusCandidates": [
+       {
+        "id": 2,
+        "name": "眩暈"
+       },
+       {
+        "id": 142,
+        "name": "眩暈"
+       },
+       {
+        "id": 149,
+        "name": "眩暈"
+       },
+       {
+        "id": 201,
+        "name": "眩暈"
+       },
+       {
+        "id": 1343,
+        "name": "眩暈"
+       },
+       {
+        "id": 1513,
+        "name": "眩暈"
+       },
+       {
+        "id": 2656,
+        "name": "眩暈"
+       },
+       {
+        "id": 2953,
+        "name": "眩暈"
+       }
+      ],
+      "allNameMatches": 15,
+      "provenance": "parsed-from-description",
+      "confidence": "medium",
+      "sourceSpan": "令目標陷入眩暈狀態",
+      "fromLevel": 10
+     }
+    ],
+    "required": [],
+    "consumedResources": []
+   },
+   "gaugeHints": [],
+   "replacements": {
+    "replaceAction": [],
+    "followUps": [],
+    "followsFrom": []
+   },
+   "traitLinks": []
+  },
+  {
+   "id": 7542,
+   "name": "浴血",
+   "owner": {
+    "classJobId": -1,
+    "abbr": null,
+    "ownedByThisJob": false,
+    "ownedByBaseClass": false
+   },
+   "membership": [
+    "classJobCategory-flag"
+   ],
+   "flags": {
+    "roleAction": true,
+    "limitBreakTier": null,
+    "conditionalOnly": false,
+    "isPlayerAction": true,
+    "limitedJob": false
+   },
+   "sheet": {
+    "unlockLevel": 12,
+    "unlockLink": null,
+    "unlockQuest": null,
+    "actionCategory": {
+     "id": 4,
+     "name": "能力"
+    },
+    "gcd": false,
+    "castSeconds": 0.0,
+    "extraCastSeconds": 0.0,
+    "recastSeconds": 90.0,
+    "cooldownGroup": 47,
+    "additionalCooldownGroup": null,
+    "maxCharges": 0,
+    "primaryCost": null,
+    "secondaryCost": null,
+    "rangeMeters": 0,
+    "effectRangeMeters": 0,
+    "xAxisModifier": 0,
+    "castType": 1,
+    "aspect": 0,
+    "attackType": 0,
+    "targets": {
+     "CanTargetSelf": true,
+     "CanTargetParty": false,
+     "CanTargetAlliance": false,
+     "CanTargetHostile": false,
+     "CanTargetAlly": false,
+     "TargetArea": false,
+     "CanTargetOwnPet": false,
+     "CanTargetPartyPet": false
+    },
+    "requiresLineOfSight": true,
+    "needToFaceTarget": true,
+    "affectsPosition": false,
+    "preservesCombo": true,
+    "comboPredecessor": null,
+    "statusGainSelf": null,
+    "procStatus": null,
+    "icon": {
+     "id": 823,
+     "path": "ui/icon/000000/000823.tex"
+    },
+    "presentation": {
+     "castTimeline": null,
+     "castVfx": null,
+     "animationEnd": {
+      "rowId": 5426,
+      "key": "rol_common/rol012"
+     },
+     "hitTimeline": {
+      "rowId": 1875,
+      "key": "normal_hit/normal_hit"
+     },
+     "omenRow": null,
+     "playbackVerified": false
+    },
+    "behaviourType": 0
+   },
+   "inferred": {
+    "targetShape": {
+     "castTypeShape": "single-target",
+     "descriptionShape": null,
+     "rule": "CastType -> shape by agreement with description wording (evidence castTypeEvidence)"
+    },
+    "rangeNote": null,
+    "comboConfidence": null,
+    "comboWindowSeconds": null,
+    "uiFamilyRoot": null
+   },
+   "parsed": {
+    "levelBrackets": [
+     {
+      "fromLevel": 12,
+      "toLevel": 100,
+      "text": "一定時間內，將自身物理攻擊所造成傷害的一部分轉化為自身的HP\n持續時間：20秒",
+      "values": {
+       "duration.浴血": {
+        "value": 20,
+        "confidence": "high"
+       }
+      },
+      "items": [
+       {
+        "kind": "duration",
+        "confidence": "high",
+        "sourceSpan": "持續時間：20秒",
+        "seconds": 20,
+        "label": "持續時間",
+        "subject": "浴血",
+        "subjectRule": "only duration clause and no other named effect: the action's own effect"
+       }
+      ],
+      "lineCoverage": {
+       "none": 1,
+       "full": 1
+      },
+      "unparsedFragments": [
+       {
+        "line": "一定時間內，將自身物理攻擊所造成傷害的一部分轉化為自身的HP",
+        "residue": "將自身物理攻擊所造成傷害的一部分轉化為自身的HP",
+        "state": "none"
+       }
+      ]
+     }
+    ],
+    "comboPredecessorText": null
+   },
+   "statuses": {
+    "granted": [],
+    "required": [],
+    "consumedResources": []
+   },
+   "gaugeHints": [],
+   "replacements": {
+    "replaceAction": [],
+    "followUps": [],
+    "followsFrom": []
+   },
+   "traitLinks": []
+  },
+  {
+   "id": 90,
+   "name": "貫穿尖",
+   "owner": {
+    "classJobId": 4,
+    "abbr": "LNC",
+    "ownedByThisJob": true,
+    "ownedByBaseClass": false
+   },
+   "membership": [
+    "classJobCategory-flag"
+   ],
+   "flags": {
+    "roleAction": false,
+    "limitBreakTier": null,
+    "conditionalOnly": false,
+    "isPlayerAction": true,
+    "limitedJob": false
+   },
+   "sheet": {
+    "unlockLevel": 15,
+    "unlockLink": 65591,
+    "unlockQuest": {
+     "id": 65591,
+     "name": "實力的證明",
+     "status": "ok"
+    },
+    "actionCategory": {
+     "id": 3,
+     "name": "戰技"
+    },
+    "gcd": true,
+    "castSeconds": 0.0,
+    "extraCastSeconds": 0.0,
+    "recastSeconds": 2.5,
+    "cooldownGroup": 58,
+    "additionalCooldownGroup": null,
+    "maxCharges": 0,
+    "primaryCost": null,
+    "secondaryCost": null,
+    "rangeMeters": 20,
+    "effectRangeMeters": 0,
+    "xAxisModifier": 0,
+    "castType": 1,
+    "aspect": 7,
+    "attackType": -1,
+    "targets": {
+     "CanTargetSelf": false,
+     "CanTargetParty": false,
+     "CanTargetAlliance": false,
+     "CanTargetHostile": true,
+     "CanTargetAlly": false,
+     "TargetArea": false,
+     "CanTargetOwnPet": false,
+     "CanTargetPartyPet": false
+    },
+    "requiresLineOfSight": true,
+    "needToFaceTarget": true,
+    "affectsPosition": false,
+    "preservesCombo": true,
+    "comboPredecessor": null,
+    "statusGainSelf": null,
+    "procStatus": {
+     "id": 1870,
+     "name": "貫穿尖效果提高",
+     "via": "Action.ActionProcStatus->ActionProcStatus.Column0",
+     "provenance": "sheet",
+     "meaning": "status that highlights/enables this action"
+    },
+    "icon": {
+     "id": 315,
+     "path": "ui/icon/000000/000315.tex"
+    },
+    "presentation": {
+     "castTimeline": null,
+     "castVfx": null,
+     "animationEnd": {
+      "rowId": 352,
+      "key": "ws/bt_2sp_emp/ws_s06"
+     },
+     "hitTimeline": {
+      "rowId": 1875,
+      "key": "normal_hit/normal_hit"
+     },
+     "omenRow": null,
+     "playbackVerified": false
+    },
+    "behaviourType": 0
+   },
+   "inferred": {
+    "targetShape": {
+     "castTypeShape": "single-target",
+     "descriptionShape": "single",
+     "rule": "CastType -> shape by agreement with description wording (evidence castTypeEvidence)"
+    },
+    "rangeNote": null,
+    "comboConfidence": null,
+    "comboWindowSeconds": null,
+    "uiFamilyRoot": null
+   },
+   "parsed": {
+    "levelBrackets": [
+     {
+      "fromLevel": 15,
+      "toLevel": 100,
+      "text": "對目標發動遠程物理攻擊 威力：150",
+      "values": {
+       "potency": {
+        "value": 150,
+        "confidence": "high"
+       }
+      },
+      "items": [
+       {
+        "kind": "attack",
+        "confidence": "high",
+        "sourceSpan": "對目標發動遠程物理攻擊",
+        "damageType": "physical",
+        "shape": "single"
+       },
+       {
+        "kind": "potency",
+        "confidence": "high",
+        "sourceSpan": "威力：150",
+        "value": 150,
+        "label": "威力"
+       }
+      ],
+      "lineCoverage": {
+       "full": 1
+      },
+      "unparsedFragments": []
+     }
+    ],
+    "comboPredecessorText": null
+   },
+   "statuses": {
+    "granted": [],
+    "required": [],
+    "consumedResources": []
+   },
+   "gaugeHints": [],
+   "replacements": {
+    "replaceAction": [],
+    "followUps": [],
+    "followsFrom": []
+   },
+   "traitLinks": []
+  },
+  {
+   "id": 87,
+   "name": "開膛槍",
+   "owner": {
+    "classJobId": 4,
+    "abbr": "LNC",
+    "ownedByThisJob": true,
+    "ownedByBaseClass": false
+   },
+   "membership": [
+    "classJobCategory-flag"
+   ],
+   "flags": {
+    "roleAction": false,
+    "limitBreakTier": null,
+    "conditionalOnly": false,
+    "isPlayerAction": true,
+    "limitedJob": false
+   },
+   "sheet": {
+    "unlockLevel": 18,
+    "unlockLink": null,
+    "unlockQuest": null,
+    "actionCategory": {
+     "id": 3,
+     "name": "戰技"
+    },
+    "gcd": true,
+    "castSeconds": 0.0,
+    "extraCastSeconds": 0.0,
+    "recastSeconds": 2.5,
+    "cooldownGroup": 58,
+    "additionalCooldownGroup": null,
+    "maxCharges": 0,
+    "primaryCost": null,
+    "secondaryCost": {
+     "type": 63,
+     "value": 582,
+     "provenance": "sheet",
+     "interpretation": {
+      "traitGate": {
+       "id": 582,
+       "name": "長槍精通IV",
+       "level": 96
+      },
+      "rule": "secondary cost types 62/63 hold a Trait id of the owning class/job (62: trait that grants the action, 63: trait that upgrades/replaces it); not a resource",
+      "confidence": "medium",
+      "provenance": "inferred"
+     }
+    },
+    "rangeMeters": -1,
+    "effectRangeMeters": 0,
+    "xAxisModifier": 0,
+    "castType": 1,
+    "aspect": 7,
+    "attackType": -1,
+    "targets": {
+     "CanTargetSelf": false,
+     "CanTargetParty": false,
+     "CanTargetAlliance": false,
+     "CanTargetHostile": true,
+     "CanTargetAlly": false,
+     "TargetArea": false,
+     "CanTargetOwnPet": false,
+     "CanTargetPartyPet": false
+    },
+    "requiresLineOfSight": true,
+    "needToFaceTarget": true,
+    "affectsPosition": false,
+    "preservesCombo": false,
+    "comboPredecessor": {
+     "id": 75,
+     "name": "精準刺"
+    },
+    "statusGainSelf": null,
+    "procStatus": null,
+    "icon": {
+     "id": 317,
+     "path": "ui/icon/000000/000317.tex"
+    },
+    "presentation": {
+     "castTimeline": null,
+     "castVfx": null,
+     "animationEnd": {
+      "rowId": 355,
+      "key": "ws/bt_2sp_emp/ws_s09"
+     },
+     "hitTimeline": {
+      "rowId": 1875,
+      "key": "normal_hit/normal_hit"
+     },
+     "omenRow": null,
+     "playbackVerified": false
+    },
+    "behaviourType": 0
+   },
+   "inferred": {
+    "targetShape": {
+     "castTypeShape": "single-target",
+     "descriptionShape": "single",
+     "rule": "CastType -> shape by agreement with description wording (evidence castTypeEvidence)"
+    },
+    "rangeNote": "Range -1: the equipped weapon's auto-attack range (melee or bow/gun); metres not stored in the sheet",
+    "comboConfidence": "high",
+    "comboWindowSeconds": {
+     "value": null,
+     "status": "not-derivable-from-local-sheets",
+     "note": "combo window is server behaviour; take it from the official job guide"
+    },
+    "uiFamilyRoot": null
+   },
+   "parsed": {
+    "levelBrackets": [
+     {
+      "fromLevel": 18,
+      "toLevel": 100,
+      "text": "對目標發動物理攻擊 威力：100\n連擊條件：精準刺\n連擊中威力：210\n連擊成功：龍槍\n持續時間：30秒\n龍槍效果：自身發動攻擊造成的傷害提高10%",
+      "values": {
+       "potency": {
+        "value": 100,
+        "confidence": "high"
+       },
+       "comboPotency": {
+        "value": 210,
+        "confidence": "high"
+       },
+       "duration.龍槍": {
+        "value": 30,
+        "confidence": "high"
+       }
+      },
+      "items": [
+       {
+        "kind": "attack",
+        "confidence": "high",
+        "sourceSpan": "對目標發動物理攻擊",
+        "damageType": "physical",
+        "shape": "single"
+       },
+       {
+        "kind": "potency",
+        "confidence": "high",
+        "sourceSpan": "威力：100",
+        "value": 100,
+        "label": "威力"
+       },
+       {
+        "kind": "comboPredecessor",
+        "confidence": "high",
+        "sourceSpan": "連擊條件：精準刺",
+        "names": [
+         "精準刺"
+        ]
+       },
+       {
+        "kind": "comboPotency",
+        "confidence": "high",
+        "sourceSpan": "連擊中威力：210",
+        "value": 210,
+        "combo": true,
+        "label": "連擊中威力",
+        "comboPredecessor": [
+         "精準刺"
+        ]
+       },
+       {
+        "kind": "grantsEffect",
+        "confidence": "high",
+        "sourceSpan": "連擊成功：龍槍",
+        "name": "龍槍",
+        "knownStatusName": true,
+        "trigger": "連擊成功"
+       },
+       {
+        "kind": "duration",
+        "confidence": "high",
+        "sourceSpan": "持續時間：30秒",
+        "seconds": 30,
+        "subject": "龍槍",
+        "label": "持續時間"
+       },
+       {
+        "kind": "effectText",
+        "confidence": "low",
+        "sourceSpan": "龍槍效果：自身發動攻擊造成的傷害提高10%",
+        "subject": "龍槍",
+        "text": "自身發動攻擊造成的傷害提高10%",
+        "knownStatusName": true
+       },
+       {
+        "kind": "percentEffect",
+        "confidence": "medium",
+        "sourceSpan": "龍槍效果：自身發動攻擊造成的傷害提高10%",
+        "text": "龍槍效果：自身發動攻擊造成的傷害提高",
+        "percent": 10,
+        "subject": "龍槍"
+       }
+      ],
+      "lineCoverage": {
+       "full": 6
+      },
+      "unparsedFragments": []
+     }
+    ],
+    "comboPredecessorText": [
+     "精準刺"
+    ]
+   },
+   "statuses": {
+    "granted": [
+     {
+      "name": "龍槍",
+      "stacks": null,
+      "chancePercent": null,
+      "statusCandidates": [
+       {
+        "id": 120,
+        "name": "龍槍"
+       }
+      ],
+      "allNameMatches": 2,
+      "provenance": "parsed-from-description",
+      "confidence": "high",
+      "sourceSpan": "連擊成功：龍槍",
+      "fromLevel": 18,
+      "durationSeconds": 30,
+      "permanent": null
+     }
+    ],
+    "required": [],
+    "consumedResources": []
+   },
+   "gaugeHints": [],
+   "replacements": {
+    "replaceAction": [],
+    "followUps": [],
+    "followsFrom": []
+   },
+   "traitLinks": []
+  },
+  {
+   "id": 7549,
+   "name": "牽制",
+   "owner": {
+    "classJobId": -1,
+    "abbr": null,
+    "ownedByThisJob": false,
+    "ownedByBaseClass": false
+   },
+   "membership": [
+    "classJobCategory-flag"
+   ],
+   "flags": {
+    "roleAction": true,
+    "limitBreakTier": null,
+    "conditionalOnly": false,
+    "isPlayerAction": true,
+    "limitedJob": false
+   },
+   "sheet": {
+    "unlockLevel": 22,
+    "unlockLink": null,
+    "unlockQuest": null,
+    "actionCategory": {
+     "id": 4,
+     "name": "能力"
+    },
+    "gcd": false,
+    "castSeconds": 0.0,
+    "extraCastSeconds": 0.0,
+    "recastSeconds": 90.0,
+    "cooldownGroup": 48,
+    "additionalCooldownGroup": null,
+    "maxCharges": 0,
+    "primaryCost": null,
+    "secondaryCost": null,
+    "rangeMeters": 10,
+    "effectRangeMeters": 0,
+    "xAxisModifier": 0,
+    "castType": 1,
+    "aspect": 7,
+    "attackType": -1,
+    "targets": {
+     "CanTargetSelf": false,
+     "CanTargetParty": false,
+     "CanTargetAlliance": false,
+     "CanTargetHostile": true,
+     "CanTargetAlly": false,
+     "TargetArea": false,
+     "CanTargetOwnPet": false,
+     "CanTargetPartyPet": false
+    },
+    "requiresLineOfSight": true,
+    "needToFaceTarget": true,
+    "affectsPosition": false,
+    "preservesCombo": true,
+    "comboPredecessor": null,
+    "statusGainSelf": null,
+    "procStatus": null,
+    "icon": {
+     "id": 828,
+     "path": "ui/icon/000000/000828.tex"
+    },
+    "presentation": {
+     "castTimeline": null,
+     "castVfx": null,
+     "animationEnd": {
+      "rowId": 5433,
+      "key": "rol_common/rol019"
+     },
+     "hitTimeline": {
+      "rowId": 1875,
+      "key": "normal_hit/normal_hit"
+     },
+     "omenRow": null,
+     "playbackVerified": false
+    },
+    "behaviourType": 0
+   },
+   "inferred": {
+    "targetShape": {
+     "castTypeShape": "single-target",
+     "descriptionShape": null,
+     "rule": "CastType -> shape by agreement with description wording (evidence castTypeEvidence)"
+    },
+    "rangeNote": null,
+    "comboConfidence": null,
+    "comboWindowSeconds": null,
+    "uiFamilyRoot": null
+   },
+   "parsed": {
+    "levelBrackets": [
+     {
+      "fromLevel": 22,
+      "toLevel": 97,
+      "text": "一定時間內，令目標物理攻擊造成的傷害降低10%，魔法攻擊造成的傷害降低5%\n持續時間：10秒",
+      "values": {
+       "duration.牽制": {
+        "value": 10,
+        "confidence": "high"
+       }
+      },
+      "items": [
+       {
+        "kind": "duration",
+        "confidence": "high",
+        "sourceSpan": "持續時間：10秒",
+        "seconds": 10,
+        "label": "持續時間",
+        "subject": "牽制",
+        "subjectRule": "only duration clause and no other named effect: the action's own effect"
+       }
+      ],
+      "lineCoverage": {
+       "none": 1,
+       "full": 1
+      },
+      "unparsedFragments": [
+       {
+        "line": "一定時間內，令目標物理攻擊造成的傷害降低10%，魔法攻擊造成的傷害降低5%",
+        "residue": "令目標物理攻擊造成的傷害降低10%，魔法攻擊造成的傷害降低5%",
+        "state": "none"
+       }
+      ]
+     },
+     {
+      "fromLevel": 98,
+      "toLevel": 100,
+      "text": "一定時間內，令目標物理攻擊造成的傷害降低10%，魔法攻擊造成的傷害降低5%\n持續時間：15秒",
+      "values": {
+       "duration.牽制": {
+        "value": 15,
+        "confidence": "high"
+       }
+      },
+      "items": [
+       {
+        "kind": "duration",
+        "confidence": "high",
+        "sourceSpan": "持續時間：15秒",
+        "seconds": 15,
+        "label": "持續時間",
+        "subject": "牽制",
+        "subjectRule": "only duration clause and no other named effect: the action's own effect"
+       }
+      ],
+      "lineCoverage": {
+       "none": 1,
+       "full": 1
+      },
+      "unparsedFragments": [
+       {
+        "line": "一定時間內，令目標物理攻擊造成的傷害降低10%，魔法攻擊造成的傷害降低5%",
+        "residue": "令目標物理攻擊造成的傷害降低10%，魔法攻擊造成的傷害降低5%",
+        "state": "none"
+       }
+      ],
+      "bracketStartTraitCandidates": [
+       {
+        "traitId": 641,
+        "name": "牽制效果提高"
+       }
+      ]
+     }
+    ],
+    "comboPredecessorText": null
+   },
+   "statuses": {
+    "granted": [],
+    "required": [],
+    "consumedResources": []
+   },
+   "gaugeHints": [],
+   "replacements": {
+    "replaceAction": [],
+    "followUps": [],
+    "followsFrom": []
+   },
+   "traitLinks": [
+    {
+     "traitId": 641,
+     "name": "牽制效果提高",
+     "level": 98,
+     "relation": "mentioned-in-trait-text"
+    }
+   ]
+  },
+  {
+   "id": 84,
+   "name": "直刺",
+   "owner": {
+    "classJobId": 4,
+    "abbr": "LNC",
+    "ownedByThisJob": true,
+    "ownedByBaseClass": false
+   },
+   "membership": [
+    "classJobCategory-flag"
+   ],
+   "flags": {
+    "roleAction": false,
+    "limitBreakTier": null,
+    "conditionalOnly": false,
+    "isPlayerAction": true,
+    "limitedJob": false
+   },
+   "sheet": {
+    "unlockLevel": 26,
+    "unlockLink": null,
+    "unlockQuest": null,
+    "actionCategory": {
+     "id": 3,
+     "name": "戰技"
+    },
+    "gcd": true,
+    "castSeconds": 0.0,
+    "extraCastSeconds": 0.0,
+    "recastSeconds": 2.5,
+    "cooldownGroup": 58,
+    "additionalCooldownGroup": null,
+    "maxCharges": 0,
+    "primaryCost": null,
+    "secondaryCost": {
+     "type": 63,
+     "value": 437,
+     "provenance": "sheet",
+     "interpretation": {
+      "traitGate": {
+       "id": 437,
+       "name": "長槍精通II",
+       "level": 86
+      },
+      "rule": "secondary cost types 62/63 hold a Trait id of the owning class/job (62: trait that grants the action, 63: trait that upgrades/replaces it); not a resource",
+      "confidence": "medium",
+      "provenance": "inferred"
+     }
+    },
+    "rangeMeters": -1,
+    "effectRangeMeters": 0,
+    "xAxisModifier": 0,
+    "castType": 1,
+    "aspect": 7,
+    "attackType": -1,
+    "targets": {
+     "CanTargetSelf": false,
+     "CanTargetParty": false,
+     "CanTargetAlliance": false,
+     "CanTargetHostile": true,
+     "CanTargetAlly": false,
+     "TargetArea": false,
+     "CanTargetOwnPet": false,
+     "CanTargetPartyPet": false
+    },
+    "requiresLineOfSight": true,
+    "needToFaceTarget": true,
+    "affectsPosition": false,
+    "preservesCombo": false,
+    "comboPredecessor": {
+     "id": 78,
+     "name": "貫通刺"
+    },
+    "statusGainSelf": null,
+    "procStatus": null,
+    "icon": {
+     "id": 314,
+     "path": "ui/icon/000000/000314.tex"
+    },
+    "presentation": {
+     "castTimeline": null,
+     "castVfx": null,
+     "animationEnd": {
+      "rowId": 354,
+      "key": "ws/bt_2sp_emp/ws_s08"
+     },
+     "hitTimeline": {
+      "rowId": 1875,
+      "key": "normal_hit/normal_hit"
+     },
+     "omenRow": null,
+     "playbackVerified": false
+    },
+    "behaviourType": 0
+   },
+   "inferred": {
+    "targetShape": {
+     "castTypeShape": "single-target",
+     "descriptionShape": "single",
+     "rule": "CastType -> shape by agreement with description wording (evidence castTypeEvidence)"
+    },
+    "rangeNote": "Range -1: the equipped weapon's auto-attack range (melee or bow/gun); metres not stored in the sheet",
+    "comboConfidence": "high",
+    "comboWindowSeconds": {
+     "value": null,
+     "status": "not-derivable-from-local-sheets",
+     "note": "combo window is server behaviour; take it from the official job guide"
+    },
+    "uiFamilyRoot": null
+   },
+   "parsed": {
+    "levelBrackets": [
+     {
+      "fromLevel": 26,
+      "toLevel": 100,
+      "text": "對目標發動物理攻擊 威力：100\n連擊條件：貫通刺 連擊中威力：380",
+      "values": {
+       "potency": {
+        "value": 100,
+        "confidence": "high"
+       },
+       "comboPotency": {
+        "value": 380,
+        "confidence": "high"
+       }
+      },
+      "items": [
+       {
+        "kind": "attack",
+        "confidence": "high",
+        "sourceSpan": "對目標發動物理攻擊",
+        "damageType": "physical",
+        "shape": "single"
+       },
+       {
+        "kind": "potency",
+        "confidence": "high",
+        "sourceSpan": "威力：100",
+        "value": 100,
+        "label": "威力"
+       },
+       {
+        "kind": "comboPredecessor",
+        "confidence": "high",
+        "sourceSpan": "連擊條件：貫通刺",
+        "names": [
+         "貫通刺"
+        ]
+       },
+       {
+        "kind": "comboPotency",
+        "confidence": "high",
+        "sourceSpan": "連擊中威力：380",
+        "value": 380,
+        "combo": true,
+        "label": "連擊中威力",
+        "comboPredecessor": [
+         "貫通刺"
+        ]
+       }
+      ],
+      "lineCoverage": {
+       "full": 2
+      },
+      "unparsedFragments": []
+     }
+    ],
+    "comboPredecessorText": [
+     "貫通刺"
+    ]
+   },
+   "statuses": {
+    "granted": [],
+    "required": [],
+    "consumedResources": []
+   },
+   "gaugeHints": [],
+   "replacements": {
+    "replaceAction": [],
+    "followUps": [],
+    "followsFrom": []
+   },
+   "traitLinks": []
+  },
+  {
+   "id": 85,
+   "name": "猛槍",
+   "owner": {
+    "classJobId": 4,
+    "abbr": "LNC",
+    "ownedByThisJob": true,
+    "ownedByBaseClass": false
+   },
+   "membership": [
+    "classJobCategory-flag"
+   ],
+   "flags": {
+    "roleAction": false,
+    "limitBreakTier": null,
+    "conditionalOnly": false,
+    "isPlayerAction": true,
+    "limitedJob": false
+   },
+   "sheet": {
+    "unlockLevel": 30,
+    "unlockLink": 65975,
+    "unlockQuest": {
+     "id": 65975,
+     "name": "勇氣的證明",
+     "status": "ok"
+    },
+    "actionCategory": {
+     "id": 4,
+     "name": "能力"
+    },
+    "gcd": false,
+    "castSeconds": 0.0,
+    "extraCastSeconds": 0.0,
+    "recastSeconds": 60.0,
+    "cooldownGroup": 10,
+    "additionalCooldownGroup": null,
+    "maxCharges": 0,
+    "primaryCost": null,
+    "secondaryCost": null,
+    "rangeMeters": 0,
+    "effectRangeMeters": 0,
+    "xAxisModifier": 0,
+    "castType": 1,
+    "aspect": 0,
+    "attackType": 0,
+    "targets": {
+     "CanTargetSelf": true,
+     "CanTargetParty": false,
+     "CanTargetAlliance": false,
+     "CanTargetHostile": false,
+     "CanTargetAlly": false,
+     "TargetArea": false,
+     "CanTargetOwnPet": false,
+     "CanTargetPartyPet": false
+    },
+    "requiresLineOfSight": true,
+    "needToFaceTarget": true,
+    "affectsPosition": false,
+    "preservesCombo": true,
+    "comboPredecessor": null,
+    "statusGainSelf": null,
+    "procStatus": null,
+    "icon": {
+     "id": 309,
+     "path": "ui/icon/000000/000309.tex"
+    },
+    "presentation": {
+     "castTimeline": null,
+     "castVfx": null,
+     "animationEnd": {
+      "rowId": 404,
+      "key": "ability/2sp_dragoon/abl006"
+     },
+     "hitTimeline": {
+      "rowId": 1875,
+      "key": "normal_hit/normal_hit"
+     },
+     "omenRow": null,
+     "playbackVerified": false
+    },
+    "behaviourType": 0
+   },
+   "inferred": {
+    "targetShape": {
+     "castTypeShape": "single-target",
+     "descriptionShape": null,
+     "rule": "CastType -> shape by agreement with description wording (evidence castTypeEvidence)"
+    },
+    "rangeNote": null,
+    "comboConfidence": null,
+    "comboWindowSeconds": null,
+    "uiFamilyRoot": null
+   },
+   "parsed": {
+    "levelBrackets": [
+     {
+      "fromLevel": 30,
+      "toLevel": 100,
+      "text": "一定時間內，自身發動攻擊造成的傷害提高10%\n持續時間：20秒",
+      "values": {
+       "duration.猛槍": {
+        "value": 20,
+        "confidence": "high"
+       }
+      },
+      "items": [
+       {
+        "kind": "percentEffect",
+        "confidence": "medium",
+        "sourceSpan": "自身發動攻擊造成的傷害提高10%",
+        "text": "自身發動攻擊造成的傷害提高",
+        "percent": 10
+       },
+       {
+        "kind": "duration",
+        "confidence": "high",
+        "sourceSpan": "持續時間：20秒",
+        "seconds": 20,
+        "label": "持續時間",
+        "subject": "猛槍",
+        "subjectRule": "only duration clause and no other named effect: the action's own effect"
+       }
+      ],
+      "lineCoverage": {
+       "full": 2
+      },
+      "unparsedFragments": []
+     }
+    ],
+    "comboPredecessorText": null
+   },
+   "statuses": {
+    "granted": [],
+    "required": [],
+    "consumedResources": []
+   },
+   "gaugeHints": [],
+   "replacements": {
+    "replaceAction": [],
+    "followUps": [],
+    "followsFrom": []
+   },
+   "traitLinks": []
+  },
+  {
+   "id": 7548,
+   "name": "親疏自行",
+   "owner": {
+    "classJobId": -1,
+    "abbr": null,
+    "ownedByThisJob": false,
+    "ownedByBaseClass": false
+   },
+   "membership": [
+    "classJobCategory-flag"
+   ],
+   "flags": {
+    "roleAction": true,
+    "limitBreakTier": null,
+    "conditionalOnly": false,
+    "isPlayerAction": true,
+    "limitedJob": false
+   },
+   "sheet": {
+    "unlockLevel": 32,
+    "unlockLink": null,
+    "unlockQuest": null,
+    "actionCategory": {
+     "id": 4,
+     "name": "能力"
+    },
+    "gcd": false,
+    "castSeconds": 0.0,
+    "extraCastSeconds": 0.0,
+    "recastSeconds": 120.0,
+    "cooldownGroup": 49,
+    "additionalCooldownGroup": null,
+    "maxCharges": 0,
+    "primaryCost": null,
+    "secondaryCost": null,
+    "rangeMeters": 0,
+    "effectRangeMeters": 0,
+    "xAxisModifier": 0,
+    "castType": 1,
+    "aspect": 0,
+    "attackType": 0,
+    "targets": {
+     "CanTargetSelf": true,
+     "CanTargetParty": false,
+     "CanTargetAlliance": false,
+     "CanTargetHostile": false,
+     "CanTargetAlly": false,
+     "TargetArea": false,
+     "CanTargetOwnPet": false,
+     "CanTargetPartyPet": false
+    },
+    "requiresLineOfSight": true,
+    "needToFaceTarget": true,
+    "affectsPosition": false,
+    "preservesCombo": true,
+    "comboPredecessor": null,
+    "statusGainSelf": null,
+    "procStatus": null,
+    "icon": {
+     "id": 822,
+     "path": "ui/icon/000000/000822.tex"
+    },
+    "presentation": {
+     "castTimeline": null,
+     "castVfx": null,
+     "animationEnd": {
+      "rowId": 5432,
+      "key": "rol_common/rol018"
+     },
+     "hitTimeline": {
+      "rowId": 1875,
+      "key": "normal_hit/normal_hit"
+     },
+     "omenRow": null,
+     "playbackVerified": false
+    },
+    "behaviourType": 0
+   },
+   "inferred": {
+    "targetShape": {
+     "castTypeShape": "single-target",
+     "descriptionShape": null,
+     "rule": "CastType -> shape by agreement with description wording (evidence castTypeEvidence)"
+    },
+    "rangeNote": null,
+    "comboConfidence": null,
+    "comboWindowSeconds": null,
+    "uiFamilyRoot": null
+   },
+   "parsed": {
+    "levelBrackets": [
+     {
+      "fromLevel": 32,
+      "toLevel": 100,
+      "text": "一定時間內令自身受到的除特定攻擊之外其他所有擊退與吸引效果失效\n持續時間：6秒\n追加效果：受到物理攻擊時，使攻擊者減速20%\n持續時間：15秒",
+      "values": {
+       "duration.unattached": {
+        "value": 6,
+        "confidence": "medium"
+       },
+       "duration.受到物理攻擊時，使攻擊者減速20%": {
+        "value": 15,
+        "confidence": "high"
+       }
+      },
+      "items": [
+       {
+        "kind": "duration",
+        "confidence": "medium",
+        "sourceSpan": "持續時間：6秒",
+        "seconds": 6,
+        "label": "持續時間"
+       },
+       {
+        "kind": "grantsEffect",
+        "confidence": "medium",
+        "sourceSpan": "追加效果：受到物理攻擊時，使攻擊者減速20%",
+        "name": "受到物理攻擊時，使攻擊者減速20%",
+        "knownStatusName": false,
+        "trigger": "追加效果"
+       },
+       {
+        "kind": "duration",
+        "confidence": "high",
+        "sourceSpan": "持續時間：15秒",
+        "seconds": 15,
+        "subject": "受到物理攻擊時，使攻擊者減速20%",
+        "label": "持續時間"
+       }
+      ],
+      "lineCoverage": {
+       "none": 1,
+       "full": 3
+      },
+      "unparsedFragments": [
+       {
+        "line": "一定時間內令自身受到的除特定攻擊之外其他所有擊退與吸引效果失效",
+        "residue": "一定時間內令自身受到的除特定攻擊之外其他所有擊退與吸引效果失效",
+        "state": "none"
+       }
+      ]
+     }
+    ],
+    "comboPredecessorText": null
+   },
+   "statuses": {
+    "granted": [
+     {
+      "name": "受到物理攻擊時，使攻擊者減速20%",
+      "stacks": null,
+      "chancePercent": null,
+      "statusCandidates": [],
+      "allNameMatches": 0,
+      "provenance": "parsed-from-description",
+      "confidence": "low",
+      "sourceSpan": "追加效果：受到物理攻擊時，使攻擊者減速20%",
+      "fromLevel": 32,
+      "durationSeconds": 15,
+      "permanent": null
+     }
+    ],
+    "required": [],
+    "consumedResources": []
+   },
+   "gaugeHints": [],
+   "replacements": {
+    "replaceAction": [],
+    "followUps": [],
+    "followsFrom": []
+   },
+   "traitLinks": []
+  },
+  {
+   "id": 88,
+   "name": "櫻花怒放",
+   "owner": {
+    "classJobId": 4,
+    "abbr": "LNC",
+    "ownedByThisJob": true,
+    "ownedByBaseClass": false
+   },
+   "membership": [
+    "classJobCategory-flag"
+   ],
+   "flags": {
+    "roleAction": false,
+    "limitBreakTier": null,
+    "conditionalOnly": false,
+    "isPlayerAction": true,
+    "limitedJob": false
+   },
+   "sheet": {
+    "unlockLevel": 50,
+    "unlockLink": null,
+    "unlockQuest": null,
+    "actionCategory": {
+     "id": 3,
+     "name": "戰技"
+    },
+    "gcd": true,
+    "castSeconds": 0.0,
+    "extraCastSeconds": 0.0,
+    "recastSeconds": 2.5,
+    "cooldownGroup": 58,
+    "additionalCooldownGroup": null,
+    "maxCharges": 0,
+    "primaryCost": null,
+    "secondaryCost": {
+     "type": 63,
+     "value": 437,
+     "provenance": "sheet",
+     "interpretation": {
+      "traitGate": {
+       "id": 437,
+       "name": "長槍精通II",
+       "level": 86
+      },
+      "rule": "secondary cost types 62/63 hold a Trait id of the owning class/job (62: trait that grants the action, 63: trait that upgrades/replaces it); not a resource",
+      "confidence": "medium",
+      "provenance": "inferred"
+     }
+    },
+    "rangeMeters": -1,
+    "effectRangeMeters": 0,
+    "xAxisModifier": 0,
+    "castType": 1,
+    "aspect": 7,
+    "attackType": -1,
+    "targets": {
+     "CanTargetSelf": false,
+     "CanTargetParty": false,
+     "CanTargetAlliance": false,
+     "CanTargetHostile": true,
+     "CanTargetAlly": false,
+     "TargetArea": false,
+     "CanTargetOwnPet": false,
+     "CanTargetPartyPet": false
+    },
+    "requiresLineOfSight": true,
+    "needToFaceTarget": true,
+    "affectsPosition": false,
+    "preservesCombo": false,
+    "comboPredecessor": {
+     "id": 87,
+     "name": "開膛槍"
+    },
+    "statusGainSelf": null,
+    "procStatus": null,
+    "icon": {
+     "id": 308,
+     "path": "ui/icon/000000/000308.tex"
+    },
+    "presentation": {
+     "castTimeline": null,
+     "castVfx": null,
+     "animationEnd": {
+      "rowId": 350,
+      "key": "ws/bt_2sp_emp/ws_s02"
+     },
+     "hitTimeline": {
+      "rowId": 1875,
+      "key": "normal_hit/normal_hit"
+     },
+     "omenRow": null,
+     "playbackVerified": false
+    },
+    "behaviourType": 0
+   },
+   "inferred": {
+    "targetShape": {
+     "castTypeShape": "single-target",
+     "descriptionShape": "single",
+     "rule": "CastType -> shape by agreement with description wording (evidence castTypeEvidence)"
+    },
+    "rangeNote": "Range -1: the equipped weapon's auto-attack range (melee or bow/gun); metres not stored in the sheet",
+    "comboConfidence": "high",
+    "comboWindowSeconds": {
+     "value": null,
+     "status": "not-derivable-from-local-sheets",
+     "note": "combo window is server behaviour; take it from the official job guide"
+    },
+    "uiFamilyRoot": null
+   },
+   "parsed": {
+    "levelBrackets": [
+     {
+      "fromLevel": 50,
+      "toLevel": 100,
+      "text": "對目標發動物理攻擊 威力：100\n背面攻擊威力：140\n連擊條件：開膛槍 連擊中威力：220\n連擊中背面攻擊威力：260\n連擊成功：持續傷害\n威力：40 持續時間：24秒",
+      "values": {
+       "potency": {
+        "value": 100,
+        "confidence": "high"
+       },
+       "positionalPotency.rear": {
+        "value": 140,
+        "confidence": "high"
+       },
+       "comboPotency": {
+        "value": 220,
+        "confidence": "high"
+       },
+       "comboPositionalPotency.rear": {
+        "value": 260,
+        "confidence": "high"
+       },
+       "dotPotency": {
+        "value": 40,
+        "confidence": "high"
+       },
+       "duration.持續傷害": {
+        "value": 24,
+        "confidence": "high"
+       }
+      },
+      "items": [
+       {
+        "kind": "attack",
+        "confidence": "high",
+        "sourceSpan": "對目標發動物理攻擊",
+        "damageType": "physical",
+        "shape": "single"
+       },
+       {
+        "kind": "potency",
+        "confidence": "high",
+        "sourceSpan": "威力：100",
+        "value": 100,
+        "label": "威力"
+       },
+       {
+        "kind": "positionalPotency",
+        "confidence": "high",
+        "sourceSpan": "背面攻擊威力：140",
+        "value": 140,
+        "position": "rear",
+        "label": "背面攻擊威力"
+       },
+       {
+        "kind": "comboPredecessor",
+        "confidence": "high",
+        "sourceSpan": "連擊條件：開膛槍",
+        "names": [
+         "開膛槍"
+        ]
+       },
+       {
+        "kind": "comboPotency",
+        "confidence": "high",
+        "sourceSpan": "連擊中威力：220",
+        "value": 220,
+        "combo": true,
+        "label": "連擊中威力",
+        "comboPredecessor": [
+         "開膛槍"
+        ]
+       },
+       {
+        "kind": "comboPositionalPotency",
+        "confidence": "high",
+        "sourceSpan": "連擊中背面攻擊威力：260",
+        "value": 260,
+        "position": "rear",
+        "combo": true,
+        "label": "連擊中背面攻擊威力",
+        "comboPredecessor": [
+         "開膛槍"
+        ]
+       },
+       {
+        "kind": "grantsEffect",
+        "confidence": "high",
+        "sourceSpan": "連擊成功：持續傷害",
+        "name": "持續傷害",
+        "knownStatusName": true,
+        "trigger": "連擊成功"
+       },
+       {
+        "kind": "dotPotency",
+        "confidence": "high",
+        "sourceSpan": "威力：40",
+        "value": 40,
+        "label": "威力"
+       },
+       {
+        "kind": "duration",
+        "confidence": "high",
+        "sourceSpan": "持續時間：24秒",
+        "seconds": 24,
+        "subject": "持續傷害",
+        "label": "持續時間"
+       }
+      ],
+      "lineCoverage": {
+       "full": 6
+      },
+      "unparsedFragments": []
+     }
+    ],
+    "comboPredecessorText": [
+     "開膛槍"
+    ]
+   },
+   "statuses": {
+    "granted": [
+     {
+      "name": "持續傷害",
+      "stacks": null,
+      "chancePercent": null,
+      "statusCandidates": [
+       {
+        "id": 979,
+        "name": "持續傷害"
+       },
+       {
+        "id": 2935,
+        "name": "持續傷害"
+       },
+       {
+        "id": 2967,
+        "name": "持續傷害"
+       },
+       {
+        "id": 3288,
+        "name": "持續傷害"
+       },
+       {
+        "id": 3359,
+        "name": "持續傷害"
+       },
+       {
+        "id": 3795,
+        "name": "持續傷害"
+       },
+       {
+        "id": 4149,
+        "name": "持續傷害"
+       }
+      ],
+      "allNameMatches": 7,
+      "provenance": "parsed-from-description",
+      "confidence": "medium",
+      "sourceSpan": "連擊成功：持續傷害",
+      "fromLevel": 50,
+      "durationSeconds": 24,
+      "permanent": null
+     }
+    ],
+    "required": [],
+    "consumedResources": []
+   },
+   "gaugeHints": [],
+   "replacements": {
+    "replaceAction": [],
+    "followUps": [],
+    "followsFrom": []
+   },
+   "traitLinks": []
+  },
+  {
+   "id": 7546,
+   "name": "真北",
+   "owner": {
+    "classJobId": -1,
+    "abbr": null,
+    "ownedByThisJob": false,
+    "ownedByBaseClass": false
+   },
+   "membership": [
+    "classJobCategory-flag"
+   ],
+   "flags": {
+    "roleAction": true,
+    "limitBreakTier": null,
+    "conditionalOnly": false,
+    "isPlayerAction": true,
+    "limitedJob": false
+   },
+   "sheet": {
+    "unlockLevel": 50,
+    "unlockLink": null,
+    "unlockQuest": null,
+    "actionCategory": {
+     "id": 4,
+     "name": "能力"
+    },
+    "gcd": false,
+    "castSeconds": 0.0,
+    "extraCastSeconds": 0.0,
+    "recastSeconds": 45.0,
+    "cooldownGroup": 46,
+    "additionalCooldownGroup": 51,
+    "maxCharges": 2,
+    "primaryCost": null,
+    "secondaryCost": null,
+    "rangeMeters": 0,
+    "effectRangeMeters": 0,
+    "xAxisModifier": 0,
+    "castType": 1,
+    "aspect": 0,
+    "attackType": 0,
+    "targets": {
+     "CanTargetSelf": true,
+     "CanTargetParty": false,
+     "CanTargetAlliance": false,
+     "CanTargetHostile": false,
+     "CanTargetAlly": false,
+     "TargetArea": false,
+     "CanTargetOwnPet": false,
+     "CanTargetPartyPet": false
+    },
+    "requiresLineOfSight": true,
+    "needToFaceTarget": true,
+    "affectsPosition": false,
+    "preservesCombo": true,
+    "comboPredecessor": null,
+    "statusGainSelf": null,
+    "procStatus": null,
+    "icon": {
+     "id": 830,
+     "path": "ui/icon/000000/000830.tex"
+    },
+    "presentation": {
+     "castTimeline": null,
+     "castVfx": null,
+     "animationEnd": {
+      "rowId": 5430,
+      "key": "rol_common/rol016"
+     },
+     "hitTimeline": {
+      "rowId": 1875,
+      "key": "normal_hit/normal_hit"
+     },
+     "omenRow": null,
+     "playbackVerified": false
+    },
+    "behaviourType": 0
+   },
+   "inferred": {
+    "targetShape": {
+     "castTypeShape": "single-target",
+     "descriptionShape": null,
+     "rule": "CastType -> shape by agreement with description wording (evidence castTypeEvidence)"
+    },
+    "rangeNote": null,
+    "comboConfidence": null,
+    "comboWindowSeconds": null,
+    "uiFamilyRoot": null
+   },
+   "parsed": {
+    "levelBrackets": [
+     {
+      "fromLevel": 50,
+      "toLevel": 100,
+      "text": "一定時間內無視技能的方向要求 持續時間：10秒\n累積次數：2",
+      "values": {
+       "duration.真北": {
+        "value": 10,
+        "confidence": "high"
+       },
+       "charges": {
+        "value": 2,
+        "confidence": "high"
+       }
+      },
+      "items": [
+       {
+        "kind": "duration",
+        "confidence": "high",
+        "sourceSpan": "持續時間：10秒",
+        "seconds": 10,
+        "label": "持續時間",
+        "subject": "真北",
+        "subjectRule": "only duration clause and no other named effect: the action's own effect"
+       },
+       {
+        "kind": "charges",
+        "confidence": "high",
+        "sourceSpan": "累積次數：2",
+        "value": 2
+       }
+      ],
+      "lineCoverage": {
+       "partial": 1,
+       "full": 1
+      },
+      "unparsedFragments": [
+       {
+        "line": "一定時間內無視技能的方向要求 持續時間：10秒",
+        "residue": "一定時間內無視技能的方向要求",
+        "state": "partial"
+       }
+      ]
+     }
+    ],
+    "comboPredecessorText": null
+   },
+   "statuses": {
+    "granted": [],
+    "required": [],
+    "consumedResources": []
+   },
+   "gaugeHints": [],
+   "replacements": {
+    "replaceAction": [],
+    "followUps": [],
+    "followsFrom": []
+   },
+   "traitLinks": []
+  }
+ ]
+}

@@ -1,0 +1,2239 @@
+{
+  "schemaVersion": 1,
+  "designVersion": "3.1",
+  "sourceClientVersion": "2026.11.05.0000.0000",
+  "sourceAudit": "blackmage-source-audit.json",
+  "balanceStatus": "Provisional design values based on source identity; not final balance or gameplay acceptance.",
+  "jobs": [
+    {
+      "id": "THM",
+      "name": "咒術士",
+      "sourceClassJobId": 7,
+      "startingTownId": "uldah",
+      "starterEquipmentId": "starter.thm.staff",
+      "baseJobId": null,
+      "promotionLevel": 1,
+      "progressionTrackId": "THM",
+      "requiredUnlocks": [],
+      "coreAbilityIds": [
+        "thm.elemental_aspects",
+        "thm.damage_mastery",
+        "thm.firestarter",
+        "blm.fire_shift"
+      ],
+      "requiredRoleAbilityIds": [
+        "thm.transpose",
+        "thm.manaward",
+        "thm.aetherial_manipulation",
+        "caster.addle",
+        "caster.sleep",
+        "caster.lucid_dreaming",
+        "caster.swiftcast",
+        "caster.surecast"
+      ],
+      "allowedSkillIds": [
+        "thm.elemental_aspects",
+        "thm.damage_mastery",
+        "thm.firestarter",
+        "thm.blizzard",
+        "thm.fire",
+        "thm.thunder",
+        "thm.blizzard_ii",
+        "thm.fire_ii",
+        "thm.thunder_ii",
+        "thm.scathe",
+        "thm.transpose",
+        "thm.manaward",
+        "thm.aetherial_manipulation",
+        "blm.fire_shift",
+        "caster.addle",
+        "caster.sleep",
+        "caster.lucid_dreaming",
+        "caster.swiftcast",
+        "caster.surecast",
+        "caster.skyshard",
+        "caster.starstorm",
+        "thm.quick_incantation",
+        "thm.frugal_formula",
+        "thm.frost_prism"
+      ]
+    },
+    {
+      "id": "BLM",
+      "name": "黑魔道士",
+      "sourceClassJobId": 25,
+      "baseJobId": "THM",
+      "promotionLevel": 30,
+      "progressionTrackId": "THM",
+      "requiredUnlocks": [
+        "jobquest.66609"
+      ],
+      "coreAbilityIds": [
+        "thm.elemental_aspects",
+        "thm.damage_mastery",
+        "thm.firestarter",
+        "blm.fire_shift",
+        "blm.ice_shift",
+        "blm.umbral_soul",
+        "blm.enochian",
+        "blm.umbral_hearts",
+        "blm.polyglot",
+        "blm.paradox",
+        "blm.astral_soul"
+      ],
+      "requiredRoleAbilityIds": [
+        "thm.transpose",
+        "thm.manaward",
+        "thm.aetherial_manipulation",
+        "blm.manafont",
+        "blm.between_lines",
+        "blm.triplecast",
+        "blm.amplifier",
+        "blm.retrace",
+        "caster.addle",
+        "caster.sleep",
+        "caster.lucid_dreaming",
+        "caster.swiftcast",
+        "caster.surecast"
+      ],
+      "allowedSkillIds": [
+        "thm.elemental_aspects",
+        "thm.damage_mastery",
+        "thm.firestarter",
+        "thm.blizzard",
+        "thm.fire",
+        "thm.thunder",
+        "thm.blizzard_ii",
+        "thm.fire_ii",
+        "thm.thunder_ii",
+        "thm.scathe",
+        "thm.transpose",
+        "thm.manaward",
+        "thm.aetherial_manipulation",
+        "blm.fire_shift",
+        "blm.ice_shift",
+        "blm.umbral_soul",
+        "blm.manafont",
+        "blm.freeze",
+        "blm.flare",
+        "blm.ley_lines",
+        "blm.enochian",
+        "blm.umbral_hearts",
+        "blm.blizzard_iv",
+        "blm.fire_iv",
+        "blm.between_lines",
+        "blm.triplecast",
+        "blm.polyglot",
+        "blm.foul",
+        "blm.despair",
+        "blm.xenoglossy",
+        "blm.high_fire_ii",
+        "blm.high_blizzard_ii",
+        "blm.amplifier",
+        "blm.paradox",
+        "blm.thunder_iii",
+        "blm.thunder_iv",
+        "blm.high_thunder",
+        "blm.high_thunder_ii",
+        "blm.retrace",
+        "blm.astral_soul",
+        "blm.flare_star",
+        "caster.addle",
+        "caster.sleep",
+        "caster.lucid_dreaming",
+        "caster.swiftcast",
+        "caster.surecast",
+        "caster.skyshard",
+        "caster.starstorm",
+        "blm.meteor",
+        "thm.quick_incantation",
+        "thm.frugal_formula",
+        "thm.frost_prism",
+        "blm.ice_shatter",
+        "blm.storm_conduction",
+        "blm.astral_focus",
+        "blm.umbral_shelter",
+        "blm.mobile_weave",
+        "blm.heart_economy"
+      ]
+    }
+  ],
+  "abilities": [
+    {
+      "id": "thm.elemental_aspects",
+      "name": "極性與火冰轉換",
+      "sourceActionIds": [],
+      "category": "innate",
+      "jobIds": [
+        "THM",
+        "BLM"
+      ],
+      "minPermanentLevel": 1,
+      "familyId": "thm.elemental_aspects",
+      "rank": 1,
+      "maxRank": 1,
+      "requiresAll": [],
+      "replaces": [],
+      "slotCost": 0,
+      "tags": [
+        "core",
+        "elemental"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "resource": "elements",
+        "manaMax": 10000,
+        "astralFireMaxStacks": 3,
+        "umbralIceMaxStacks": 3,
+        "astralFireManaMultiplier": 2,
+        "iceManaRecoveryByStacks": [
+          2500,
+          5000,
+          10000
+        ],
+        "oppositeElementTransitionEnabled": true,
+        "suppressPassiveManaRegenerationInAstralFire": true,
+        "castingMovementMultiplier": 0.45,
+        "movementPolicy": "V3.1 Roguelike adaptation: hardcasts continue while moving at reduced speed; not native retail behavior.",
+        "elementalMaximumByLevel": {
+          "1": 1,
+          "20": 2,
+          "35": 3
+        }
+      },
+      "sourceTraitIds": [
+        296,
+        458,
+        459
+      ]
+    },
+    {
+      "id": "thm.damage_mastery",
+      "name": "技能效果提高",
+      "sourceActionIds": [],
+      "category": "innate",
+      "jobIds": [
+        "THM",
+        "BLM"
+      ],
+      "minPermanentLevel": 20,
+      "familyId": "thm.damage_mastery",
+      "rank": 1,
+      "maxRank": 1,
+      "requiresAll": [],
+      "replaces": [],
+      "slotCost": 0,
+      "tags": [
+        "core",
+        "potency"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "sourceBonusByPermanentLevel": {
+          "20": 0.1,
+          "40": 0.3
+        }
+      },
+      "sourceTraitIds": [
+        29,
+        31
+      ]
+    },
+    {
+      "id": "thm.firestarter",
+      "name": "火苗",
+      "sourceActionIds": [],
+      "category": "innate",
+      "jobIds": [
+        "THM",
+        "BLM"
+      ],
+      "minPermanentLevel": 42,
+      "familyId": "thm.firestarter",
+      "rank": 1,
+      "maxRank": 1,
+      "requiresAll": [],
+      "replaces": [],
+      "slotCost": 0,
+      "tags": [
+        "core",
+        "fire",
+        "mobile"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "triggerActionIds": [
+          141
+        ],
+        "sourceTriggerChance": 0.4,
+        "nextFireShiftInstantAndFree": true
+      },
+      "sourceTraitIds": [
+        32
+      ]
+    },
+    {
+      "id": "thm.blizzard",
+      "name": "暴雪",
+      "sourceActionIds": [
+        142
+      ],
+      "category": "active",
+      "jobIds": [
+        "THM",
+        "BLM"
+      ],
+      "minPermanentLevel": 1,
+      "familyId": "blackmagic.ice.single",
+      "rank": 1,
+      "maxRank": 3,
+      "requiresAll": [],
+      "replaces": [],
+      "slotCost": 1,
+      "tags": [
+        "ice",
+        "single",
+        "recovery"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "oppositeElementOnlyClears": true,
+        "element": "ice",
+        "manaCost": 400,
+        "castSeconds": 2,
+        "potency": 180,
+        "potencyPerRank": 18,
+        "grantsUmbralIce": 1,
+        "role": "mana-recovery-filler"
+      }
+    },
+    {
+      "id": "thm.fire",
+      "name": "火焰",
+      "sourceActionIds": [
+        141
+      ],
+      "category": "active",
+      "jobIds": [
+        "THM",
+        "BLM"
+      ],
+      "minPermanentLevel": 2,
+      "familyId": "blackmagic.fire.single",
+      "rank": 1,
+      "maxRank": 1,
+      "requiresAll": [],
+      "replaces": [],
+      "slotCost": 1,
+      "tags": [
+        "fire",
+        "single",
+        "spender"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "oppositeElementOnlyClears": true,
+        "element": "fire",
+        "manaCost": 800,
+        "castSeconds": 2,
+        "potency": 180,
+        "grantsAstralFire": 1,
+        "role": "mana-spending-filler"
+      }
+    },
+    {
+      "id": "thm.thunder",
+      "name": "雷電",
+      "sourceActionIds": [
+        144
+      ],
+      "category": "active",
+      "jobIds": [
+        "THM",
+        "BLM"
+      ],
+      "minPermanentLevel": 6,
+      "familyId": "blackmagic.thunder.single",
+      "rank": 1,
+      "maxRank": 1,
+      "requiresAll": [],
+      "replaces": [],
+      "slotCost": 1,
+      "tags": [
+        "thunder",
+        "single",
+        "dot",
+        "mobile"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "element": "thunder",
+        "manaCost": 0,
+        "castSeconds": 0,
+        "potency": 100,
+        "dotPotency": 45,
+        "dotSeconds": 24,
+        "requiresThunderhead": true,
+        "refreshOnlyWhenRemainingBelow": 3
+      }
+    },
+    {
+      "id": "thm.blizzard_ii",
+      "name": "中暴雪",
+      "sourceActionIds": [
+        25793
+      ],
+      "category": "active",
+      "jobIds": [
+        "THM",
+        "BLM"
+      ],
+      "minPermanentLevel": 12,
+      "familyId": "blackmagic.ice.area",
+      "rank": 1,
+      "maxRank": 1,
+      "requiresAll": [],
+      "replaces": [],
+      "slotCost": 1,
+      "tags": [
+        "ice",
+        "area",
+        "recovery"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "element": "ice",
+        "manaCost": 800,
+        "castSeconds": 3,
+        "potency": 80,
+        "radiusMeters": 5,
+        "grantsUmbralIce": 3,
+        "minimumEnemies": 3
+      }
+    },
+    {
+      "id": "thm.fire_ii",
+      "name": "中火焰",
+      "sourceActionIds": [
+        147
+      ],
+      "category": "active",
+      "jobIds": [
+        "THM",
+        "BLM"
+      ],
+      "minPermanentLevel": 18,
+      "familyId": "blackmagic.fire.area",
+      "rank": 1,
+      "maxRank": 1,
+      "requiresAll": [],
+      "replaces": [],
+      "slotCost": 1,
+      "tags": [
+        "fire",
+        "area",
+        "spender"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "element": "fire",
+        "manaCost": 1500,
+        "castSeconds": 3,
+        "potency": 80,
+        "radiusMeters": 5,
+        "grantsAstralFire": 3,
+        "minimumEnemies": 3
+      }
+    },
+    {
+      "id": "thm.thunder_ii",
+      "name": "中雷電",
+      "sourceActionIds": [
+        7447
+      ],
+      "category": "active",
+      "jobIds": [
+        "THM",
+        "BLM"
+      ],
+      "minPermanentLevel": 26,
+      "familyId": "blackmagic.thunder.area",
+      "rank": 1,
+      "maxRank": 1,
+      "requiresAll": [],
+      "replaces": [],
+      "slotCost": 1,
+      "tags": [
+        "thunder",
+        "area",
+        "dot",
+        "mobile"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "element": "thunder",
+        "manaCost": 0,
+        "castSeconds": 0,
+        "potency": 60,
+        "dotPotency": 30,
+        "dotSeconds": 18,
+        "radiusMeters": 5,
+        "requiresThunderhead": true,
+        "minimumEnemies": 3
+      }
+    },
+    {
+      "id": "thm.scathe",
+      "requiredQuestId": 65886,
+      "name": "崩潰",
+      "sourceActionIds": [
+        156
+      ],
+      "category": "active",
+      "jobIds": [
+        "THM",
+        "BLM"
+      ],
+      "minPermanentLevel": 15,
+      "familyId": "thm.scathe",
+      "rank": 1,
+      "maxRank": 1,
+      "requiresAll": [],
+      "replaces": [],
+      "slotCost": 1,
+      "tags": [
+        "mobile",
+        "single",
+        "unaspected"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "element": "unaspected",
+        "manaCost": 800,
+        "castSeconds": 0,
+        "potency": 100,
+        "useWhileMoving": true
+      }
+    },
+    {
+      "id": "thm.transpose",
+      "name": "星靈移位",
+      "sourceActionIds": [
+        149
+      ],
+      "category": "tactical",
+      "jobIds": [
+        "THM",
+        "BLM"
+      ],
+      "minPermanentLevel": 4,
+      "familyId": "thm.transpose",
+      "rank": 1,
+      "maxRank": 1,
+      "requiresAll": [],
+      "replaces": [],
+      "slotCost": 0,
+      "tags": [
+        "core",
+        "elemental",
+        "transition"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "swapElement": true,
+        "resultingStacks": 1,
+        "cooldownSeconds": 5
+      }
+    },
+    {
+      "id": "thm.manaward",
+      "requiredQuestId": 65889,
+      "name": "魔法護盾",
+      "sourceActionIds": [
+        157
+      ],
+      "category": "tactical",
+      "jobIds": [
+        "THM",
+        "BLM"
+      ],
+      "minPermanentLevel": 30,
+      "familyId": "thm.manaward",
+      "rank": 1,
+      "maxRank": 1,
+      "requiresAll": [],
+      "replaces": [],
+      "slotCost": 0,
+      "tags": [
+        "survival",
+        "barrier"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "barrierFraction": 0.3,
+        "durationSeconds": 20,
+        "cooldownSeconds": 120
+      }
+    },
+    {
+      "id": "thm.aetherial_manipulation",
+      "name": "乙太步",
+      "sourceActionIds": [
+        155
+      ],
+      "category": "tactical",
+      "jobIds": [
+        "THM",
+        "BLM"
+      ],
+      "minPermanentLevel": 50,
+      "familyId": "thm.aetherial_manipulation",
+      "rank": 1,
+      "maxRank": 1,
+      "requiresAll": [],
+      "replaces": [],
+      "slotCost": 0,
+      "tags": [
+        "movement",
+        "party"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "requiresAllyTarget": true,
+        "maximumDistanceMeters": 25,
+        "cooldownSeconds": 10,
+        "manualIntervention": true
+      }
+    },
+    {
+      "id": "blm.fire_shift",
+      "name": "大火焰",
+      "sourceActionIds": [
+        152
+      ],
+      "category": "innate",
+      "jobIds": [
+        "THM",
+        "BLM"
+      ],
+      "minPermanentLevel": 35,
+      "familyId": "blm.fire_shift",
+      "rank": 1,
+      "maxRank": 1,
+      "requiresAll": [],
+      "replaces": [],
+      "slotCost": 0,
+      "tags": [
+        "fire",
+        "transition",
+        "core"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "element": "fire",
+        "grantsAstralFire": 3,
+        "castSeconds": 3.5,
+        "manaCost": 2000,
+        "useWhenEnteringAstralFire": true,
+        "notEquivalentToFillerUpgrade": true
+      }
+    },
+    {
+      "id": "blm.ice_shift",
+      "requiredQuestId": 66610,
+      "name": "大暴雪",
+      "sourceActionIds": [
+        154
+      ],
+      "category": "innate",
+      "jobIds": [
+        "BLM"
+      ],
+      "minPermanentLevel": 35,
+      "familyId": "blm.ice_shift",
+      "rank": 1,
+      "maxRank": 1,
+      "requiresAll": [],
+      "replaces": [],
+      "slotCost": 0,
+      "tags": [
+        "ice",
+        "transition",
+        "core"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "element": "ice",
+        "grantsUmbralIce": 3,
+        "castSeconds": 3.5,
+        "manaCost": 800,
+        "useWhenEnteringUmbralIce": true,
+        "notEquivalentToFillerUpgrade": true
+      }
+    },
+    {
+      "id": "blm.umbral_soul",
+      "name": "靈極魂",
+      "sourceActionIds": [
+        16506
+      ],
+      "category": "innate",
+      "jobIds": [
+        "BLM"
+      ],
+      "minPermanentLevel": 35,
+      "familyId": "blm.umbral_soul",
+      "rank": 1,
+      "maxRank": 1,
+      "requiresAll": [],
+      "replaces": [],
+      "slotCost": 0,
+      "tags": [
+        "ice",
+        "core",
+        "between-pulls"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "requiresUmbralIce": true,
+        "grantsUmbralHeart": 1,
+        "useOutsideCombat": true,
+        "notRandomPool": true
+      }
+    },
+    {
+      "id": "blm.manafont",
+      "requiredQuestId": 66609,
+      "name": "魔泉",
+      "sourceActionIds": [
+        158
+      ],
+      "category": "tactical",
+      "jobIds": [
+        "BLM"
+      ],
+      "minPermanentLevel": 30,
+      "familyId": "blm.manafont",
+      "rank": 1,
+      "maxRank": 1,
+      "requiresAll": [],
+      "replaces": [],
+      "slotCost": 0,
+      "tags": [
+        "mana",
+        "burst"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "restoreManaFraction": 1,
+        "grantsAstralFire": 3,
+        "grantsUmbralHearts": 3,
+        "cooldownSeconds": 100,
+        "cooldownByPermanentLevel": {
+          "30": 120,
+          "84": 100
+        },
+        "requiresAstralFire": true
+      },
+      "sourceTraitIds": [
+        463
+      ]
+    },
+    {
+      "id": "blm.freeze",
+      "requiredQuestId": 66611,
+      "name": "冰寒",
+      "sourceActionIds": [
+        159
+      ],
+      "category": "active",
+      "jobIds": [
+        "BLM"
+      ],
+      "minPermanentLevel": 40,
+      "familyId": "blm.freeze",
+      "rank": 1,
+      "maxRank": 1,
+      "requiresAll": [],
+      "replaces": [],
+      "slotCost": 1,
+      "tags": [
+        "ice",
+        "area",
+        "control",
+        "hearts"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "element": "ice",
+        "manaCost": 1000,
+        "castSeconds": 2,
+        "potency": 120,
+        "requiresUmbralIce": true,
+        "grantsUmbralHearts": 3,
+        "radiusMeters": 5,
+        "distinctFromIceAreaFiller": true
+      }
+    },
+    {
+      "id": "blm.flare",
+      "requiredQuestId": 66614,
+      "name": "火光",
+      "sourceActionIds": [
+        162
+      ],
+      "category": "active",
+      "jobIds": [
+        "BLM"
+      ],
+      "minPermanentLevel": 50,
+      "familyId": "blm.flare",
+      "rank": 1,
+      "maxRank": 1,
+      "requiresAll": [],
+      "replaces": [],
+      "slotCost": 1,
+      "tags": [
+        "fire",
+        "area",
+        "finisher",
+        "burst"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "element": "fire",
+        "manaCostMode": "all",
+        "minimumMana": 800,
+        "allHeartsManaCostPercent": 66,
+        "castSeconds": 2,
+        "potency": 240,
+        "requiresAstralFire": true,
+        "grantsAstralSoul": 3,
+        "radiusMeters": 5,
+        "secondaryTargetMultiplier": 0.7
+      }
+    },
+    {
+      "id": "blm.ley_lines",
+      "requiredQuestId": 67215,
+      "name": "黑魔紋",
+      "sourceActionIds": [
+        3573
+      ],
+      "category": "active",
+      "jobIds": [
+        "BLM"
+      ],
+      "minPermanentLevel": 52,
+      "familyId": "blm.ley_lines",
+      "rank": 1,
+      "maxRank": 1,
+      "requiresAll": [],
+      "replaces": [],
+      "slotCost": 1,
+      "tags": [
+        "stationary",
+        "burst",
+        "cast-speed"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "durationSeconds": 20,
+        "cooldownSeconds": 120,
+        "castTimeMultiplier": 0.85,
+        "deployOnlyWhenSafe": true,
+        "radiusMeters": 3
+      }
+    },
+    {
+      "id": "blm.enochian",
+      "name": "天語",
+      "sourceActionIds": [],
+      "category": "innate",
+      "jobIds": [
+        "BLM"
+      ],
+      "minPermanentLevel": 56,
+      "familyId": "blm.enochian",
+      "rank": 1,
+      "maxRank": 1,
+      "requiresAll": [],
+      "replaces": [],
+      "slotCost": 0,
+      "tags": [
+        "core",
+        "elemental"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "resource": "enochian",
+        "requiresAnyElementalAspect": true,
+        "notIndependentCooldown": true,
+        "sourceBonusByPermanentLevel": {
+          "56": 0.05,
+          "70": 0.1,
+          "78": 0.15,
+          "86": 0.22,
+          "96": 0.27
+        }
+      },
+      "sourceTraitIds": [
+        460,
+        174,
+        322,
+        509,
+        659
+      ]
+    },
+    {
+      "id": "blm.umbral_hearts",
+      "name": "靈極心",
+      "sourceActionIds": [],
+      "category": "innate",
+      "jobIds": [
+        "BLM"
+      ],
+      "minPermanentLevel": 58,
+      "familyId": "blm.umbral_hearts",
+      "rank": 1,
+      "maxRank": 1,
+      "requiresAll": [],
+      "replaces": [],
+      "slotCost": 0,
+      "tags": [
+        "core",
+        "ice",
+        "hearts"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "resource": "umbralHearts",
+        "maximum": 3,
+        "fireCostBonusSuppression": true
+      },
+      "sourceTraitIds": [
+        295
+      ]
+    },
+    {
+      "id": "blm.blizzard_iv",
+      "requiredQuestId": 67218,
+      "name": "超暴雪",
+      "sourceActionIds": [
+        3576
+      ],
+      "category": "evolution",
+      "jobIds": [
+        "BLM"
+      ],
+      "minPermanentLevel": 58,
+      "familyId": "blackmagic.ice.single",
+      "rank": 2,
+      "maxRank": 1,
+      "requiresAll": [
+        "thm.blizzard"
+      ],
+      "replaces": [
+        "thm.blizzard"
+      ],
+      "slotCost": 1,
+      "tags": [
+        "ice",
+        "single",
+        "recovery",
+        "hearts"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "originalKeepsReplaced": true,
+        "element": "ice",
+        "manaCost": 800,
+        "castSeconds": 2,
+        "potency": 300,
+        "requiresUmbralIce": true,
+        "grantsUmbralHearts": 3
+      }
+    },
+    {
+      "id": "blm.fire_iv",
+      "requiredQuestId": 67219,
+      "name": "超火焰",
+      "sourceActionIds": [
+        3577
+      ],
+      "category": "evolution",
+      "jobIds": [
+        "BLM"
+      ],
+      "minPermanentLevel": 60,
+      "familyId": "blackmagic.fire.single",
+      "rank": 2,
+      "maxRank": 1,
+      "requiresAll": [
+        "thm.fire"
+      ],
+      "replaces": [
+        "thm.fire"
+      ],
+      "slotCost": 1,
+      "tags": [
+        "fire",
+        "single",
+        "spender",
+        "astral-soul"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "originalKeepsReplaced": true,
+        "element": "fire",
+        "manaCost": 800,
+        "castSeconds": 2,
+        "potency": 300,
+        "requiresAstralFire": true,
+        "grantsAstralSoul": 1
+      }
+    },
+    {
+      "id": "blm.between_lines",
+      "name": "魔紋步",
+      "sourceActionIds": [
+        7419
+      ],
+      "category": "tactical",
+      "jobIds": [
+        "BLM"
+      ],
+      "minPermanentLevel": 62,
+      "familyId": "blm.between_lines",
+      "rank": 1,
+      "maxRank": 1,
+      "requiresAll": [
+        "blm.ley_lines"
+      ],
+      "replaces": [],
+      "slotCost": 0,
+      "tags": [
+        "movement",
+        "stationary"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "requiresOwnedLeyLines": true,
+        "maximumDistanceMeters": 25,
+        "cooldownSeconds": 3,
+        "manualIntervention": true
+      }
+    },
+    {
+      "id": "blm.triplecast",
+      "name": "三連詠唱",
+      "sourceActionIds": [
+        7421
+      ],
+      "category": "tactical",
+      "jobIds": [
+        "BLM"
+      ],
+      "minPermanentLevel": 66,
+      "familyId": "blm.triplecast",
+      "rank": 1,
+      "maxRank": 1,
+      "requiresAll": [],
+      "replaces": [],
+      "slotCost": 0,
+      "tags": [
+        "mobile",
+        "burst",
+        "instant-cast"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "instantSpellCharges": 3,
+        "cooldownSeconds": 60
+      }
+    },
+    {
+      "id": "blm.polyglot",
+      "name": "通曉",
+      "sourceActionIds": [],
+      "category": "innate",
+      "jobIds": [
+        "BLM"
+      ],
+      "minPermanentLevel": 70,
+      "familyId": "blm.polyglot",
+      "rank": 1,
+      "maxRank": 1,
+      "requiresAll": [],
+      "replaces": [],
+      "slotCost": 0,
+      "tags": [
+        "core",
+        "polyglot"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "resource": "polyglot",
+        "generationSeconds": 30,
+        "requiresEnochian": true,
+        "maximumByLevel": {
+          "70": 1,
+          "80": 2,
+          "98": 3
+        }
+      },
+      "sourceTraitIds": [
+        174,
+        297,
+        615
+      ]
+    },
+    {
+      "id": "blm.foul",
+      "requiredQuestId": 68128,
+      "name": "穢濁",
+      "sourceActionIds": [
+        7422
+      ],
+      "category": "active",
+      "jobIds": [
+        "BLM"
+      ],
+      "minPermanentLevel": 70,
+      "familyId": "blm.foul",
+      "rank": 1,
+      "maxRank": 1,
+      "requiresAll": [
+        "blm.polyglot"
+      ],
+      "replaces": [],
+      "slotCost": 1,
+      "tags": [
+        "area",
+        "polyglot",
+        "burst",
+        "mobile"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "polyglotCost": 1,
+        "potency": 600,
+        "radiusMeters": 5,
+        "secondaryTargetMultiplier": 0.75,
+        "castSeconds": 2,
+        "instantAtPermanentLevel": 80,
+        "notAnUpgradeOfXenoglossy": true
+      },
+      "sourceTraitIds": [
+        461
+      ]
+    },
+    {
+      "id": "blm.despair",
+      "name": "絕望",
+      "sourceActionIds": [
+        16505
+      ],
+      "category": "active",
+      "jobIds": [
+        "BLM"
+      ],
+      "minPermanentLevel": 72,
+      "familyId": "blm.despair",
+      "rank": 1,
+      "maxRank": 1,
+      "requiresAll": [],
+      "replaces": [],
+      "slotCost": 1,
+      "tags": [
+        "fire",
+        "single",
+        "finisher",
+        "burst"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "element": "fire",
+        "manaCostMode": "all",
+        "minimumMana": 800,
+        "requiresAstralFire": true,
+        "castSeconds": 2,
+        "instantAtPermanentLevel": 100,
+        "potency": 350
+      },
+      "sourceTraitIds": [616]
+    },
+    {
+      "id": "blm.xenoglossy",
+      "name": "異言",
+      "sourceActionIds": [
+        16507
+      ],
+      "category": "active",
+      "jobIds": [
+        "BLM"
+      ],
+      "minPermanentLevel": 80,
+      "familyId": "blm.xenoglossy",
+      "rank": 1,
+      "maxRank": 1,
+      "requiresAll": [
+        "blm.polyglot"
+      ],
+      "replaces": [],
+      "slotCost": 1,
+      "tags": [
+        "single",
+        "polyglot",
+        "burst",
+        "mobile"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "polyglotCost": 1,
+        "castSeconds": 0,
+        "potency": 890,
+        "notAnUpgradeOfFoul": true
+      }
+    },
+    {
+      "id": "blm.high_fire_ii",
+      "name": "高階中火焰",
+      "sourceActionIds": [
+        25794
+      ],
+      "category": "evolution",
+      "jobIds": [
+        "BLM"
+      ],
+      "minPermanentLevel": 82,
+      "familyId": "blackmagic.fire.area",
+      "rank": 2,
+      "maxRank": 1,
+      "requiresAll": [
+        "thm.fire_ii"
+      ],
+      "replaces": [
+        "thm.fire_ii"
+      ],
+      "slotCost": 1,
+      "tags": [
+        "fire",
+        "area",
+        "spender"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "element": "fire",
+        "manaCost": 1500,
+        "castSeconds": 3,
+        "potency": 100,
+        "grantsAstralFire": 3,
+        "radiusMeters": 5
+      },
+      "sourceTraitIds": [
+        462
+      ]
+    },
+    {
+      "id": "blm.high_blizzard_ii",
+      "name": "高階中暴雪",
+      "sourceActionIds": [
+        25795
+      ],
+      "category": "evolution",
+      "jobIds": [
+        "BLM"
+      ],
+      "minPermanentLevel": 82,
+      "familyId": "blackmagic.ice.area",
+      "rank": 2,
+      "maxRank": 1,
+      "requiresAll": [
+        "thm.blizzard_ii"
+      ],
+      "replaces": [
+        "thm.blizzard_ii"
+      ],
+      "slotCost": 1,
+      "tags": [
+        "ice",
+        "area",
+        "recovery"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "element": "ice",
+        "manaCost": 800,
+        "castSeconds": 3,
+        "potency": 100,
+        "grantsUmbralIce": 3,
+        "radiusMeters": 5
+      },
+      "sourceTraitIds": [
+        462
+      ]
+    },
+    {
+      "id": "blm.amplifier",
+      "name": "詳述",
+      "sourceActionIds": [
+        25796
+      ],
+      "category": "tactical",
+      "jobIds": [
+        "BLM"
+      ],
+      "minPermanentLevel": 86,
+      "familyId": "blm.amplifier",
+      "rank": 1,
+      "maxRank": 1,
+      "requiresAll": [
+        "blm.polyglot"
+      ],
+      "replaces": [],
+      "slotCost": 0,
+      "tags": [
+        "polyglot",
+        "burst"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "grantsPolyglot": 1,
+        "cooldownSeconds": 120,
+        "requiresAnyElementalAspect": true
+      }
+    },
+    {
+      "id": "blm.paradox",
+      "name": "悖論",
+      "sourceActionIds": [
+        25797
+      ],
+      "category": "innate",
+      "jobIds": [
+        "BLM"
+      ],
+      "minPermanentLevel": 90,
+      "familyId": "blm.paradox",
+      "rank": 1,
+      "maxRank": 1,
+      "requiresAll": [],
+      "replaces": [],
+      "slotCost": 0,
+      "tags": [
+        "core",
+        "transition",
+        "mobile"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "resource": "paradox",
+        "requiresParadoxMarker": true,
+        "temporaryReplaces": [
+          "thm.fire",
+          "thm.blizzard"
+        ],
+        "notIndependentRandomAbility": true,
+        "castSeconds": 0,
+        "potency": 540
+      },
+      "sourceTraitIds": [
+        465
+      ]
+    },
+    {
+      "id": "blm.thunder_iii",
+      "requiredQuestId": 66612,
+      "name": "大雷電",
+      "sourceActionIds": [
+        153
+      ],
+      "category": "evolution",
+      "jobIds": [
+        "BLM"
+      ],
+      "minPermanentLevel": 45,
+      "familyId": "blackmagic.thunder.single",
+      "rank": 2,
+      "maxRank": 1,
+      "requiresAll": [
+        "thm.thunder"
+      ],
+      "replaces": [
+        "thm.thunder"
+      ],
+      "slotCost": 1,
+      "tags": [
+        "thunder",
+        "single",
+        "dot",
+        "mobile"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "potency": 120,
+        "dotPotency": 50,
+        "dotSeconds": 27,
+        "castSeconds": 0,
+        "requiresThunderhead": true
+      },
+      "sourceTraitIds": [
+        171
+      ]
+    },
+    {
+      "id": "blm.thunder_iv",
+      "name": "超雷電",
+      "sourceActionIds": [
+        7420
+      ],
+      "category": "evolution",
+      "jobIds": [
+        "BLM"
+      ],
+      "minPermanentLevel": 64,
+      "familyId": "blackmagic.thunder.area",
+      "rank": 2,
+      "maxRank": 1,
+      "requiresAll": [
+        "thm.thunder_ii"
+      ],
+      "replaces": [
+        "thm.thunder_ii"
+      ],
+      "slotCost": 1,
+      "tags": [
+        "thunder",
+        "area",
+        "dot",
+        "mobile"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "potency": 80,
+        "dotPotency": 35,
+        "dotSeconds": 21,
+        "castSeconds": 0,
+        "radiusMeters": 5,
+        "requiresThunderhead": true
+      },
+      "sourceTraitIds": [
+        172
+      ]
+    },
+    {
+      "id": "blm.high_thunder",
+      "name": "高階雷電",
+      "sourceActionIds": [
+        36986
+      ],
+      "category": "evolution",
+      "jobIds": [
+        "BLM"
+      ],
+      "minPermanentLevel": 92,
+      "familyId": "blackmagic.thunder.single",
+      "rank": 3,
+      "maxRank": 1,
+      "requiresAll": [
+        "blm.thunder_iii"
+      ],
+      "replaces": [
+        "blm.thunder_iii"
+      ],
+      "slotCost": 1,
+      "tags": [
+        "thunder",
+        "single",
+        "dot",
+        "mobile"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "potency": 150,
+        "dotPotency": 60,
+        "dotSeconds": 30,
+        "castSeconds": 0,
+        "requiresThunderhead": true
+      },
+      "sourceTraitIds": [
+        613
+      ]
+    },
+    {
+      "id": "blm.high_thunder_ii",
+      "name": "高階中雷電",
+      "sourceActionIds": [
+        36987
+      ],
+      "category": "evolution",
+      "jobIds": [
+        "BLM"
+      ],
+      "minPermanentLevel": 92,
+      "familyId": "blackmagic.thunder.area",
+      "rank": 3,
+      "maxRank": 1,
+      "requiresAll": [
+        "blm.thunder_iv"
+      ],
+      "replaces": [
+        "blm.thunder_iv"
+      ],
+      "slotCost": 1,
+      "tags": [
+        "thunder",
+        "area",
+        "dot",
+        "mobile"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "potency": 100,
+        "dotPotency": 40,
+        "dotSeconds": 24,
+        "castSeconds": 0,
+        "radiusMeters": 5,
+        "requiresThunderhead": true
+      },
+      "sourceTraitIds": [
+        613
+      ]
+    },
+    {
+      "id": "blm.retrace",
+      "requiredQuestId": 67215,
+      "name": "魔紋重置",
+      "sourceActionIds": [
+        36988
+      ],
+      "category": "tactical",
+      "jobIds": [
+        "BLM"
+      ],
+      "minPermanentLevel": 96,
+      "familyId": "blm.retrace",
+      "rank": 1,
+      "maxRank": 1,
+      "requiresAll": [
+        "blm.ley_lines"
+      ],
+      "replaces": [],
+      "slotCost": 0,
+      "tags": [
+        "movement",
+        "stationary"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "relocateOwnedLeyLines": true,
+        "cooldownSeconds": 40,
+        "manualIntervention": true
+      },
+      "sourceTraitIds": [
+        614
+      ]
+    },
+    {
+      "id": "blm.astral_soul",
+      "name": "星極魂",
+      "sourceActionIds": [],
+      "category": "innate",
+      "jobIds": [
+        "BLM"
+      ],
+      "minPermanentLevel": 100,
+      "familyId": "blm.astral_soul",
+      "rank": 1,
+      "maxRank": 1,
+      "requiresAll": [],
+      "replaces": [],
+      "slotCost": 0,
+      "tags": [
+        "core",
+        "astral-soul"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "resource": "astralSoul",
+        "maximum": 6,
+        "lostWhenLeavingAstralFire": true
+      },
+      "sourceTraitIds": [
+        616
+      ]
+    },
+    {
+      "id": "blm.flare_star",
+      "name": "耀星",
+      "sourceActionIds": [
+        36989
+      ],
+      "category": "active",
+      "jobIds": [
+        "BLM"
+      ],
+      "minPermanentLevel": 100,
+      "familyId": "blm.flare_star",
+      "rank": 1,
+      "maxRank": 1,
+      "requiresAll": [
+        "blm.astral_soul"
+      ],
+      "replaces": [],
+      "slotCost": 1,
+      "tags": [
+        "fire",
+        "area",
+        "astral-soul",
+        "burst"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "requiresAstralFire": true,
+        "element": "fire",
+        "manaCost": 0,
+        "castSeconds": 2,
+        "astralSoulCost": 6,
+        "potency": 500,
+        "radiusMeters": 5,
+        "secondaryTargetMultiplier": 0.35,
+        "notIndependentCooldown": true
+      },
+      "requiresAny": [
+        "blm.fire_iv",
+        "blm.flare"
+      ]
+    },
+    {
+      "id": "caster.addle",
+      "name": "昏亂",
+      "sourceActionIds": [
+        7560
+      ],
+      "category": "tactical",
+      "jobIds": [
+        "THM",
+        "BLM"
+      ],
+      "minPermanentLevel": 8,
+      "familyId": "caster.addle",
+      "rank": 1,
+      "maxRank": 1,
+      "requiresAll": [],
+      "replaces": [],
+      "slotCost": 0,
+      "tags": [
+        "tactical",
+        "mitigation"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "roleEffect": "addle",
+        "manualIntervention": true,
+        "cooldownSeconds": 90,
+        "durationSeconds": 10,
+        "durationByPermanentLevel": {
+          "98": 15
+        }
+      }
+    },
+    {
+      "id": "caster.sleep",
+      "name": "催眠",
+      "sourceActionIds": [
+        25880
+      ],
+      "category": "tactical",
+      "jobIds": [
+        "THM",
+        "BLM"
+      ],
+      "minPermanentLevel": 10,
+      "familyId": "caster.sleep",
+      "rank": 1,
+      "maxRank": 1,
+      "requiresAll": [],
+      "replaces": [],
+      "slotCost": 0,
+      "tags": [
+        "tactical",
+        "control"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "roleEffect": "sleep",
+        "manualIntervention": true,
+        "rangeMeters": 30,
+        "castSeconds": 2.5,
+        "manaCost": 800,
+        "durationSeconds": 30
+      }
+    },
+    {
+      "id": "caster.lucid_dreaming",
+      "name": "醒夢",
+      "sourceActionIds": [
+        7562
+      ],
+      "category": "tactical",
+      "jobIds": [
+        "THM",
+        "BLM"
+      ],
+      "minPermanentLevel": 14,
+      "familyId": "caster.lucid_dreaming",
+      "rank": 1,
+      "maxRank": 1,
+      "requiresAll": [],
+      "replaces": [],
+      "slotCost": 0,
+      "tags": [
+        "mana",
+        "recovery"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "roleEffect": "lucid",
+        "manualIntervention": true,
+        "cooldownSeconds": 60,
+        "durationSeconds": 21
+      }
+    },
+    {
+      "id": "caster.swiftcast",
+      "name": "即刻詠唱",
+      "sourceActionIds": [
+        7561
+      ],
+      "category": "tactical",
+      "jobIds": [
+        "THM",
+        "BLM"
+      ],
+      "minPermanentLevel": 18,
+      "familyId": "caster.swiftcast",
+      "rank": 1,
+      "maxRank": 1,
+      "requiresAll": [],
+      "replaces": [],
+      "slotCost": 0,
+      "tags": [
+        "mobile",
+        "instant-cast"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "roleEffect": "swiftcast",
+        "manualIntervention": true,
+        "cooldownSeconds": 60,
+        "durationSeconds": 10,
+        "cooldownByPermanentLevel": {
+          "94": 40
+        }
+      }
+    },
+    {
+      "id": "caster.surecast",
+      "name": "沉穩詠唱",
+      "sourceActionIds": [
+        7559
+      ],
+      "category": "tactical",
+      "jobIds": [
+        "THM",
+        "BLM"
+      ],
+      "minPermanentLevel": 44,
+      "familyId": "caster.surecast",
+      "rank": 1,
+      "maxRank": 1,
+      "requiresAll": [],
+      "replaces": [],
+      "slotCost": 0,
+      "tags": [
+        "survival",
+        "knockback"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "roleEffect": "surecast",
+        "manualIntervention": true,
+        "cooldownSeconds": 120,
+        "durationSeconds": 6
+      }
+    },
+    {
+      "id": "caster.skyshard",
+      "name": "蒼天破碎",
+      "sourceActionIds": [
+        203
+      ],
+      "category": "limit",
+      "jobIds": [
+        "THM",
+        "BLM"
+      ],
+      "minPermanentLevel": 1,
+      "familyId": "caster.skyshard",
+      "rank": 1,
+      "maxRank": 1,
+      "requiresAll": [],
+      "replaces": [],
+      "slotCost": 0,
+      "tags": [
+        "limit",
+        "area"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "partyLimitLevel": 1
+      }
+    },
+    {
+      "id": "caster.starstorm",
+      "name": "小型隕石",
+      "sourceActionIds": [
+        204
+      ],
+      "category": "limit",
+      "jobIds": [
+        "THM",
+        "BLM"
+      ],
+      "minPermanentLevel": 1,
+      "familyId": "caster.starstorm",
+      "rank": 1,
+      "maxRank": 1,
+      "requiresAll": [],
+      "replaces": [],
+      "slotCost": 0,
+      "tags": [
+        "limit",
+        "area"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "partyLimitLevel": 2
+      }
+    },
+    {
+      "id": "blm.meteor",
+      "name": "隕石流星",
+      "sourceActionIds": [
+        205
+      ],
+      "category": "limit",
+      "jobIds": [
+        "BLM"
+      ],
+      "minPermanentLevel": 30,
+      "familyId": "blm.meteor",
+      "rank": 1,
+      "maxRank": 1,
+      "requiresAll": [],
+      "replaces": [],
+      "slotCost": 0,
+      "tags": [
+        "limit",
+        "area"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "partyLimitLevel": 3
+      }
+    },
+    {
+      "id": "thm.quick_incantation",
+      "name": "詠唱練習",
+      "sourceActionIds": [],
+      "category": "passive",
+      "jobIds": [
+        "THM",
+        "BLM"
+      ],
+      "minPermanentLevel": 1,
+      "familyId": "thm.quick_incantation",
+      "rank": 1,
+      "maxRank": 1,
+      "requiresAll": [],
+      "replaces": [],
+      "slotCost": 1,
+      "tags": [
+        "casting",
+        "mobile"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "castTimeMultiplier": 0.85
+      },
+      "provenance": "V3.1 original level-one run modifier; no original Action or Trait equivalence claimed."
+    },
+    {
+      "id": "thm.frugal_formula",
+      "name": "節魔公式",
+      "sourceActionIds": [],
+      "category": "passive",
+      "jobIds": [
+        "THM",
+        "BLM"
+      ],
+      "minPermanentLevel": 1,
+      "familyId": "thm.frugal_formula",
+      "rank": 1,
+      "maxRank": 1,
+      "requiresAll": [],
+      "replaces": [],
+      "slotCost": 1,
+      "tags": [
+        "mana",
+        "recovery"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "manaCostMultiplier": 0.8
+      },
+      "provenance": "V3.1 original level-one run modifier; no original Action or Trait equivalence claimed."
+    },
+    {
+      "id": "thm.frost_prism",
+      "name": "冰晶聚焦",
+      "sourceActionIds": [],
+      "category": "passive",
+      "jobIds": [
+        "THM",
+        "BLM"
+      ],
+      "minPermanentLevel": 1,
+      "familyId": "thm.frost_prism",
+      "rank": 1,
+      "maxRank": 1,
+      "requiresAll": [],
+      "replaces": [],
+      "slotCost": 1,
+      "tags": [
+        "ice",
+        "single"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "potencyMultiplier": 1.2,
+        "elementFilter": "ice"
+      },
+      "provenance": "V3.1 original level-one run modifier; no original Action or Trait equivalence claimed."
+    },
+    {
+      "id": "blm.ice_shatter",
+      "name": "冰晶碎裂",
+      "sourceActionIds": [],
+      "category": "passive",
+      "jobIds": [
+        "BLM"
+      ],
+      "minPermanentLevel": 40,
+      "familyId": "blm.ice_shatter",
+      "rank": 1,
+      "maxRank": 1,
+      "requiresAll": [],
+      "replaces": [],
+      "slotCost": 1,
+      "tags": [
+        "ice",
+        "control",
+        "area"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "brittleAfterIceHits": 3,
+        "shatterOnHeavyHit": true
+      },
+      "provenance": "V3.1 original build modifier; no original Action or Trait equivalence claimed."
+    },
+    {
+      "id": "blm.storm_conduction",
+      "name": "雷脈傳導",
+      "sourceActionIds": [],
+      "category": "passive",
+      "jobIds": [
+        "BLM"
+      ],
+      "minPermanentLevel": 45,
+      "familyId": "blm.storm_conduction",
+      "rank": 1,
+      "maxRank": 1,
+      "requiresAll": [],
+      "replaces": [],
+      "slotCost": 1,
+      "tags": [
+        "thunder",
+        "dot",
+        "area"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "conductOnDottedTargets": true,
+        "maximumSecondaryTargets": 2
+      },
+      "provenance": "V3.1 original build modifier; no original Action or Trait equivalence claimed."
+    },
+    {
+      "id": "blm.astral_focus",
+      "name": "星極專注",
+      "sourceActionIds": [],
+      "category": "passive",
+      "jobIds": [
+        "BLM"
+      ],
+      "minPermanentLevel": 60,
+      "familyId": "blm.astral_focus",
+      "rank": 1,
+      "maxRank": 1,
+      "requiresAll": [],
+      "replaces": [],
+      "slotCost": 1,
+      "tags": [
+        "fire",
+        "stationary",
+        "burst"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "stationaryFirePotencyMultiplier": 1.15,
+        "movementBreaksFocus": true
+      },
+      "provenance": "V3.1 original build modifier; no original Action or Trait equivalence claimed."
+    },
+    {
+      "id": "blm.umbral_shelter",
+      "name": "靈極庇護",
+      "sourceActionIds": [],
+      "category": "passive",
+      "jobIds": [
+        "BLM"
+      ],
+      "minPermanentLevel": 58,
+      "familyId": "blm.umbral_shelter",
+      "rank": 1,
+      "maxRank": 1,
+      "requiresAll": [],
+      "replaces": [],
+      "slotCost": 1,
+      "tags": [
+        "ice",
+        "hearts",
+        "survival"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "convertExcessHeartsToBarrier": true
+      },
+      "provenance": "V3.1 original build modifier; no original Action or Trait equivalence claimed."
+    },
+    {
+      "id": "blm.mobile_weave",
+      "name": "游移詠法",
+      "sourceActionIds": [],
+      "category": "passive",
+      "jobIds": [
+        "BLM"
+      ],
+      "minPermanentLevel": 66,
+      "familyId": "blm.mobile_weave",
+      "rank": 1,
+      "maxRank": 1,
+      "requiresAll": [],
+      "replaces": [],
+      "slotCost": 1,
+      "tags": [
+        "mobile",
+        "polyglot",
+        "thunder"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "instantSpellsGrantMovementGrace": true
+      },
+      "provenance": "V3.1 original build modifier; no original Action or Trait equivalence claimed."
+    },
+    {
+      "id": "blm.heart_economy",
+      "name": "靈極節約",
+      "sourceActionIds": [],
+      "category": "passive",
+      "jobIds": [
+        "BLM"
+      ],
+      "minPermanentLevel": 58,
+      "familyId": "blm.heart_economy",
+      "rank": 1,
+      "maxRank": 1,
+      "requiresAll": [],
+      "replaces": [],
+      "slotCost": 1,
+      "tags": [
+        "hearts",
+        "fire",
+        "mana"
+      ],
+      "weight": 1,
+      "gameplay": {
+        "chancePreserveHeart": 0.2
+      },
+      "provenance": "V3.1 original build modifier; no original Action or Trait equivalence claimed."
+    }
+  ],
+  "builds": [
+    {
+      "id": "thm.foundation",
+      "name": "咒術基礎",
+      "jobIds": [
+        "THM"
+      ],
+      "startingAbilityIds": [
+        "thm.blizzard"
+      ],
+      "preferredTags": [
+        "fire",
+        "ice",
+        "single"
+      ],
+      "preferredFamilyIds": [
+        "blackmagic.fire.single",
+        "blackmagic.ice.single"
+      ],
+      "abilityPriority": [
+        "thm.fire",
+        "thm.quick_incantation",
+        "thm.frost_prism",
+        "thm.frugal_formula",
+        "thm.thunder",
+        "thm.fire_ii",
+        "thm.blizzard_ii"
+      ],
+      "burstPolicy": "situational",
+      "resourceStrategy": "Learn elemental spending and recovery with guaranteed basic ice access; promotion is permanently unlocked outside the run."
+    },
+    {
+      "id": "blm.astral_artillery",
+      "name": "星極砲擊",
+      "jobIds": [
+        "BLM"
+      ],
+      "startingAbilityIds": [
+        "thm.blizzard"
+      ],
+      "preferredTags": [
+        "fire",
+        "stationary",
+        "astral-soul",
+        "burst"
+      ],
+      "preferredFamilyIds": [
+        "blackmagic.fire.single"
+      ],
+      "abilityPriority": [
+        "thm.fire",
+        "blm.fire_iv",
+        "blm.ley_lines",
+        "blm.astral_focus",
+        "blm.despair",
+        "blm.flare_star"
+      ],
+      "burstPolicy": "situational",
+      "resourceStrategy": "Spend in Astral Fire; recover in Umbral Ice; preserve hearts and Astral Soul finisher opportunities.",
+      "targetSwitch": {
+        "areaMinimumTargets": 3,
+        "preferBossSingleTarget": true
+      }
+    },
+    {
+      "id": "blm.umbral_tempest",
+      "name": "靈極冰嵐",
+      "jobIds": [
+        "BLM"
+      ],
+      "startingAbilityIds": [
+        "thm.blizzard"
+      ],
+      "preferredTags": [
+        "ice",
+        "area",
+        "control",
+        "hearts",
+        "survival"
+      ],
+      "preferredFamilyIds": [
+        "blackmagic.ice.area",
+        "blackmagic.ice.single"
+      ],
+      "abilityPriority": [
+        "thm.blizzard_ii",
+        "blm.freeze",
+        "blm.ice_shatter",
+        "blm.umbral_shelter",
+        "blm.high_blizzard_ii",
+        "blm.foul"
+      ],
+      "burstPolicy": "situational",
+      "resourceStrategy": "Use Umbral Ice to maintain safe pressure and hearts; control groups and convert excess defense into shatter opportunities.",
+      "targetSwitch": {
+        "areaMinimumTargets": 2,
+        "preferControlledGroups": true
+      }
+    },
+    {
+      "id": "blm.thunder_weaver",
+      "name": "雷脈游移",
+      "jobIds": [
+        "BLM"
+      ],
+      "startingAbilityIds": [
+        "thm.blizzard"
+      ],
+      "preferredTags": [
+        "thunder",
+        "dot",
+        "mobile",
+        "polyglot"
+      ],
+      "preferredFamilyIds": [
+        "blackmagic.thunder.single",
+        "blackmagic.thunder.area"
+      ],
+      "abilityPriority": [
+        "thm.thunder",
+        "blm.thunder_iii",
+        "blm.storm_conduction",
+        "blm.mobile_weave",
+        "blm.xenoglossy",
+        "blm.high_thunder"
+      ],
+      "burstPolicy": "situational",
+      "resourceStrategy": "Generate Thunderhead through real stance transitions, refresh DoTs only when needed, use Polyglot during movement and avoid capping.",
+      "targetSwitch": {
+        "areaMinimumTargets": 3,
+        "spreadDotsBeforeRefresh": true
+      }
+    }
+  ],
+  "resourceBaselineReference": {
+    "url": "https://www.ffxiv.com.tw/web/intro/guide/battle/blackmage/",
+    "pveLastUpdate": "2026/09/29",
+    "localClientVersion": "2026.11.05.0000.0000",
+    "verifiedLocalTraitIds": [
+      296,
+      458,
+      459,
+      460,
+      295,
+      174,
+      297,
+      465,
+      615,
+      616,
+      659
+    ],
+    "scope": "Resource unlocks/capacities reconciled with local traits. Roguelike acquired loadouts and 45% moving casts remain intentional adaptations."
+  }
+}

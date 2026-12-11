@@ -1,0 +1,1400 @@
+{
+ "schemaVersion": 1,
+ "sourceClientVersion": "2026.11.05.0000.0000",
+ "job": {
+  "id": 24,
+  "abbr": "WHM",
+  "name": "白魔道士",
+  "nameEnglish": "White Mage",
+  "role": "healer",
+  "parentId": 6,
+  "parentAbbr": "CNJ",
+  "isBaseClass": false,
+  "startingLevel": 1,
+  "unlockQuestId": 66615,
+  "soulCrystalItemId": 4547,
+  "limitBreakActionIds": [
+   206,
+   207,
+   208
+  ],
+  "replaceActionRow": 6,
+  "isLimitedJob": false
+ },
+ "provenanceLegend": {
+  "sheet": "read from a local TC sheet column (see evidence columnChecks)",
+  "parsed": "parsed from SeString-evaluated description text at the bracket's job/level",
+  "inferred": "derived by a documented rule; check rule/confidence",
+  "not-derivable-from-local-sheets": "local data does not carry this value; take it from the official guide"
+ },
+ "generatedBy": "tools/job_audit/build_skill_defs.py",
+ "draftPoolWarning": "Complete source inventory. Never use this list directly as a draft pool.",
+ "traits": [
+  {
+   "id": 23,
+   "name": "技能效果提高",
+   "sheet": {
+    "level": 20,
+    "classJobId": 6,
+    "classJobCategory": 53,
+    "quest": null,
+    "icon": {
+     "id": 5185,
+     "path": "ui/icon/005000/005185.tex"
+    },
+    "value": 10
+   },
+   "description": "除自動攻擊外的技能造成的傷害提高至基本值的1.1倍，恢復技能的恢復量也提高至基本值的1.1倍",
+   "parsed": {
+    "mentionsActions": [],
+    "modifications": [],
+    "items": [],
+    "unparsedFragments": [
+     {
+      "line": "除自動攻擊外的技能造成的傷害提高至基本值的1.1倍，恢復技能的恢復量也提高至基本值的1.1倍",
+      "residue": "除自動攻擊外的技能造成的傷害提高至基本值的1.1倍，恢復技能的恢復量也提高至基本值的1.1倍",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 25,
+   "name": "療傷效果提高",
+   "sheet": {
+    "level": 32,
+    "classJobId": 6,
+    "classJobCategory": 53,
+    "quest": null,
+    "icon": {
+     "id": 5330,
+     "path": "ui/icon/005000/005330.tex"
+    },
+    "value": 0
+   },
+   "description": "下次詠唱的中療傷不消耗MP\n持續時間：15秒\n發動條件：療傷（發動機率15%）",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "中療傷",
+      "actionIds": [
+       135
+      ]
+     },
+     {
+      "name": "療傷",
+      "actionIds": [
+       120
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "duration",
+      "confidence": "medium",
+      "sourceSpan": "持續時間：15秒",
+      "seconds": 15,
+      "label": "持續時間"
+     },
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：療傷（發動機率15%）",
+      "text": "療傷（發動機率15%）",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "療傷（發動機率15%）"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "下次詠唱的中療傷不消耗MP",
+      "residue": "下次詠唱的中療傷不消耗MP",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 26,
+   "name": "技能效果提高II",
+   "sheet": {
+    "level": 40,
+    "classJobId": 6,
+    "classJobCategory": 53,
+    "quest": null,
+    "icon": {
+     "id": 5186,
+     "path": "ui/icon/005000/005186.tex"
+    },
+    "value": 30
+   },
+   "description": "除自動攻擊外的技能造成的傷害提高至基本值的1.3倍，恢復技能的恢復量也提高至基本值的1.3倍",
+   "parsed": {
+    "mentionsActions": [],
+    "modifications": [],
+    "items": [],
+    "unparsedFragments": [
+     {
+      "line": "除自動攻擊外的技能造成的傷害提高至基本值的1.3倍，恢復技能的恢復量也提高至基本值的1.3倍",
+      "residue": "除自動攻擊外的技能造成的傷害提高至基本值的1.3倍，恢復技能的恢復量也提高至基本值的1.3倍",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 179,
+   "name": "巨岩精通",
+   "sheet": {
+    "level": 18,
+    "classJobId": 6,
+    "classJobCategory": 53,
+    "quest": null,
+    "icon": {
+     "id": 5333,
+     "path": "ui/icon/005000/005333.tex"
+    },
+    "value": 0
+   },
+   "description": "巨岩變為中巨岩",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "中巨岩",
+      "actionIds": [
+       127
+      ]
+     },
+     {
+      "name": "巨岩",
+      "actionIds": [
+       119
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "巨岩",
+      "toName": "中巨岩",
+      "fromIds": [
+       119
+      ],
+      "toIds": [
+       127
+      ],
+      "sourceSpan": "巨岩變為中巨岩",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "巨岩變為中巨岩",
+      "fromName": "巨岩",
+      "toName": "中巨岩"
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 180,
+   "name": "勁風精通",
+   "sheet": {
+    "level": 46,
+    "classJobId": 6,
+    "classJobCategory": 53,
+    "quest": null,
+    "icon": {
+     "id": 5334,
+     "path": "ui/icon/005000/005334.tex"
+    },
+    "value": 0
+   },
+   "description": "勁風變為中勁風",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "中勁風",
+      "actionIds": [
+       132
+      ]
+     },
+     {
+      "name": "勁風",
+      "actionIds": [
+       121
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "勁風",
+      "toName": "中勁風",
+      "fromIds": [
+       121
+      ],
+      "toIds": [
+       132
+      ],
+      "sourceSpan": "勁風變為中勁風",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "勁風變為中勁風",
+      "fromName": "勁風",
+      "toName": "中勁風"
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": [
+    {
+     "base": {
+      "id": 121,
+      "name": "勁風"
+     },
+     "replacement": {
+      "id": 132,
+      "name": "中勁風"
+     },
+     "source": "ReplaceAction[6].1",
+     "provenance": "sheet"
+    }
+   ]
+  },
+  {
+   "id": 181,
+   "name": "巨岩精通II",
+   "sheet": {
+    "level": 54,
+    "classJobId": 24,
+    "classJobCategory": 25,
+    "quest": {
+     "id": 67257,
+     "name": "收集龍屍的女性",
+     "status": "ok"
+    },
+    "icon": {
+     "id": 5336,
+     "path": "ui/icon/005000/005336.tex"
+    },
+    "value": 0
+   },
+   "description": "中巨岩變為大巨岩",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "中巨岩",
+      "actionIds": [
+       127
+      ]
+     },
+     {
+      "name": "大巨岩",
+      "actionIds": [
+       3568
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "中巨岩",
+      "toName": "大巨岩",
+      "fromIds": [
+       127
+      ],
+      "toIds": [
+       3568
+      ],
+      "sourceSpan": "中巨岩變為大巨岩",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "中巨岩變為大巨岩",
+      "fromName": "中巨岩",
+      "toName": "大巨岩"
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 182,
+   "name": "巨岩精通III",
+   "sheet": {
+    "level": 64,
+    "classJobId": 24,
+    "classJobCategory": 25,
+    "quest": null,
+    "icon": {
+     "id": 5337,
+     "path": "ui/icon/005000/005337.tex"
+    },
+    "value": 0
+   },
+   "description": "大巨岩變為超巨岩",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "大巨岩",
+      "actionIds": [
+       3568
+      ]
+     },
+     {
+      "name": "超巨岩",
+      "actionIds": [
+       7431
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "大巨岩",
+      "toName": "超巨岩",
+      "fromIds": [
+       3568
+      ],
+      "toIds": [
+       7431
+      ],
+      "sourceSpan": "大巨岩變為超巨岩",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "大巨岩變為超巨岩",
+      "fromName": "大巨岩",
+      "toName": "超巨岩"
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 196,
+   "name": "神秘百合",
+   "sheet": {
+    "level": 52,
+    "classJobId": 24,
+    "classJobCategory": 25,
+    "quest": {
+     "id": 67256,
+     "name": "踏上淨化之旅",
+     "status": "ok"
+    },
+    "icon": {
+     "id": 5335,
+     "path": "ui/icon/005000/005335.tex"
+    },
+    "value": 0
+   },
+   "description": "對自身附加治療百合狀態\n最多可累積到3階\n發動條件：自身進入戰鬥狀態後每經過20秒",
+   "parsed": {
+    "mentionsActions": [],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "grantsEffect",
+      "confidence": "medium",
+      "sourceSpan": "對自身附加治療百合狀態",
+      "name": "治療百合",
+      "target": "自身",
+      "knownStatusName": false
+     },
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：自身進入戰鬥狀態後每經過20秒",
+      "text": "自身進入戰鬥狀態後每經過20秒",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "自身進入戰鬥狀態後每經過20秒"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "最多可累積到3階",
+      "residue": "最多可累積到3階",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 307,
+   "name": "勁風精通II",
+   "sheet": {
+    "level": 72,
+    "classJobId": 24,
+    "classJobCategory": 25,
+    "quest": null,
+    "icon": {
+     "id": 5339,
+     "path": "ui/icon/005000/005339.tex"
+    },
+    "value": 0
+   },
+   "description": "勁風變為天輝",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "勁風",
+      "actionIds": [
+       121
+      ]
+     },
+     {
+      "name": "天輝",
+      "actionIds": [
+       16532
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "勁風",
+      "toName": "天輝",
+      "fromIds": [
+       121
+      ],
+      "toIds": [
+       16532
+      ],
+      "sourceSpan": "勁風變為天輝",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "勁風變為天輝",
+      "fromName": "勁風",
+      "toName": "天輝"
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": [
+    {
+     "base": {
+      "id": 121,
+      "name": "勁風"
+     },
+     "replacement": {
+      "id": 16532,
+      "name": "天輝"
+     },
+     "source": "ReplaceAction[6].1",
+     "provenance": "sheet"
+    }
+   ]
+  },
+  {
+   "id": 308,
+   "name": "巨岩精通IV",
+   "sheet": {
+    "level": 72,
+    "classJobId": 24,
+    "classJobCategory": 25,
+    "quest": null,
+    "icon": {
+     "id": 5340,
+     "path": "ui/icon/005000/005340.tex"
+    },
+    "value": 0
+   },
+   "description": "超巨岩變為閃耀",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "超巨岩",
+      "actionIds": [
+       7431
+      ]
+     },
+     {
+      "name": "閃耀",
+      "actionIds": [
+       16533
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "超巨岩",
+      "toName": "閃耀",
+      "fromIds": [
+       7431
+      ],
+      "toIds": [
+       16533
+      ],
+      "sourceSpan": "超巨岩變為閃耀",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "超巨岩變為閃耀",
+      "fromName": "超巨岩",
+      "toName": "閃耀"
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 309,
+   "name": "安慰之心效果提高",
+   "sheet": {
+    "level": 74,
+    "classJobId": 24,
+    "classJobCategory": 25,
+    "quest": null,
+    "icon": {
+     "id": 5341,
+     "path": "ui/icon/005000/005341.tex"
+    },
+    "value": 0
+   },
+   "description": "對自身附加血百合狀態\n最多可累積到3階\n發動條件：安慰之心",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "安慰之心",
+      "actionIds": [
+       16531
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "grantsEffect",
+      "confidence": "medium",
+      "sourceSpan": "對自身附加血百合狀態",
+      "name": "血百合",
+      "target": "自身",
+      "knownStatusName": false
+     },
+     {
+      "kind": "requirement",
+      "confidence": "high",
+      "sourceSpan": "發動條件：安慰之心",
+      "text": "安慰之心",
+      "conditions": [
+       {
+        "type": "statusPresent",
+        "status": "安慰之心"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "最多可累積到3階",
+      "residue": "最多可累積到3階",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 310,
+   "name": "庇護所效果提高",
+   "sheet": {
+    "level": 78,
+    "classJobId": 24,
+    "classJobCategory": 25,
+    "quest": null,
+    "icon": {
+     "id": 5342,
+     "path": "ui/icon/005000/005342.tex"
+    },
+    "value": 0
+   },
+   "description": "為庇護所附加區域內的自身和隊員所受的HP恢復效果提高10%的效果",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "庇護所",
+      "actionIds": [
+       3569
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "percentEffect",
+      "confidence": "medium",
+      "sourceSpan": "為庇護所附加區域內的自身和隊員所受的HP恢復效果提高10%",
+      "text": "為庇護所附加區域內的自身和隊員所受的HP恢復效果提高",
+      "percent": 10
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "為庇護所附加區域內的自身和隊員所受的HP恢復效果提高10%的效果",
+      "residue": "的效果",
+      "state": "partial"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 487,
+   "name": "閃耀精通",
+   "sheet": {
+    "level": 82,
+    "classJobId": 24,
+    "classJobCategory": 25,
+    "quest": null,
+    "icon": {
+     "id": 5343,
+     "path": "ui/icon/005000/005343.tex"
+    },
+    "value": 0
+   },
+   "description": "閃耀變為閃灼",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "閃耀",
+      "actionIds": [
+       16533
+      ]
+     },
+     {
+      "name": "閃灼",
+      "actionIds": [
+       25859
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "閃耀",
+      "toName": "閃灼",
+      "fromIds": [
+       16533
+      ],
+      "toIds": [
+       25859
+      ],
+      "sourceSpan": "閃耀變為閃灼",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "閃耀變為閃灼",
+      "fromName": "閃耀",
+      "toName": "閃灼"
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 488,
+   "name": "神聖精通",
+   "sheet": {
+    "level": 82,
+    "classJobId": 24,
+    "classJobCategory": 25,
+    "quest": null,
+    "icon": {
+     "id": 5344,
+     "path": "ui/icon/005000/005344.tex"
+    },
+    "value": 0
+   },
+   "description": "神聖變為豪聖",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "神聖",
+      "actionIds": [
+       139
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "神聖",
+      "toName": "豪聖",
+      "fromIds": [
+       139
+      ],
+      "toIds": [],
+      "sourceSpan": "神聖變為豪聖",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "神聖變為豪聖",
+      "fromName": "神聖",
+      "toName": "豪聖"
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": [
+    {
+     "base": {
+      "id": 139,
+      "name": "神聖"
+     },
+     "replacement": {
+      "id": 25860,
+      "name": "大神聖"
+     },
+     "source": "ReplaceAction[6].2",
+     "provenance": "sheet"
+    }
+   ]
+  },
+  {
+   "id": 489,
+   "name": "治療技能效果提高",
+   "sheet": {
+    "level": 85,
+    "classJobId": 24,
+    "classJobCategory": 25,
+    "quest": null,
+    "icon": {
+     "id": 6826,
+     "path": "ui/icon/006000/006826.tex"
+    },
+    "value": 0
+   },
+   "description": "部分技能的恢復力提高\n\n療傷的恢復力：500\n醫治的恢復力：400\n中療傷的恢復力：800\n再生的持續恢復力：250\n大療傷的恢復力：600\n醫濟的恢復力：250\n醫濟的持續恢復力：150\n安慰之心的恢復力：800\n狂喜之心的恢復力：400",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "安慰之心",
+      "actionIds": [
+       16531
+      ]
+     },
+     {
+      "name": "狂喜之心",
+      "actionIds": [
+       16534
+      ]
+     },
+     {
+      "name": "大療傷",
+      "actionIds": [
+       131
+      ]
+     },
+     {
+      "name": "中療傷",
+      "actionIds": [
+       135
+      ]
+     },
+     {
+      "name": "療傷",
+      "actionIds": [
+       120
+      ]
+     },
+     {
+      "name": "醫治",
+      "actionIds": [
+       124
+      ]
+     },
+     {
+      "name": "醫濟",
+      "actionIds": [
+       133
+      ]
+     },
+     {
+      "name": "再生",
+      "actionIds": [
+       137
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "conditionalHealPotency",
+      "confidence": "medium",
+      "sourceSpan": "療傷的恢復力：500",
+      "value": 500,
+      "condition": "療傷的",
+      "label": "療傷的恢復力"
+     },
+     {
+      "kind": "conditionalHealPotency",
+      "confidence": "medium",
+      "sourceSpan": "醫治的恢復力：400",
+      "value": 400,
+      "condition": "醫治的",
+      "label": "醫治的恢復力"
+     },
+     {
+      "kind": "conditionalHealPotency",
+      "confidence": "medium",
+      "sourceSpan": "中療傷的恢復力：800",
+      "value": 800,
+      "condition": "中療傷的",
+      "label": "中療傷的恢復力"
+     },
+     {
+      "kind": "conditionalHealPotency",
+      "confidence": "medium",
+      "sourceSpan": "再生的持續恢復力：250",
+      "value": 250,
+      "condition": "再生的持續",
+      "label": "再生的持續恢復力"
+     },
+     {
+      "kind": "conditionalHealPotency",
+      "confidence": "medium",
+      "sourceSpan": "大療傷的恢復力：600",
+      "value": 600,
+      "condition": "大療傷的",
+      "label": "大療傷的恢復力"
+     },
+     {
+      "kind": "conditionalHealPotency",
+      "confidence": "medium",
+      "sourceSpan": "醫濟的恢復力：250",
+      "value": 250,
+      "condition": "醫濟的",
+      "label": "醫濟的恢復力"
+     },
+     {
+      "kind": "conditionalHealPotency",
+      "confidence": "medium",
+      "sourceSpan": "醫濟的持續恢復力：150",
+      "value": 150,
+      "condition": "醫濟的持續",
+      "label": "醫濟的持續恢復力"
+     },
+     {
+      "kind": "conditionalHealPotency",
+      "confidence": "medium",
+      "sourceSpan": "安慰之心的恢復力：800",
+      "value": 800,
+      "condition": "安慰之心的",
+      "label": "安慰之心的恢復力"
+     },
+     {
+      "kind": "conditionalHealPotency",
+      "confidence": "medium",
+      "sourceSpan": "狂喜之心的恢復力：400",
+      "value": 400,
+      "condition": "狂喜之心的",
+      "label": "狂喜之心的恢復力"
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "部分技能的恢復力提高",
+      "residue": "部分技能的恢復力提高",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 490,
+   "name": "神祝禱效果提高",
+   "sheet": {
+    "level": 88,
+    "classJobId": 24,
+    "classJobCategory": 25,
+    "quest": null,
+    "icon": {
+     "id": 5345,
+     "path": "ui/icon/005000/005345.tex"
+    },
+    "value": 2
+   },
+   "description": "神祝禱變為累積技能\n累積次數：2",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "神祝禱",
+      "actionIds": [
+       7432
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "神祝禱",
+      "toName": "累積技能",
+      "fromIds": [
+       7432
+      ],
+      "toIds": [],
+      "sourceSpan": "神祝禱變為累積技能",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "神祝禱變為累積技能",
+      "fromName": "神祝禱",
+      "toName": "累積技能"
+     },
+     {
+      "kind": "charges",
+      "confidence": "high",
+      "sourceSpan": "累積次數：2",
+      "value": 2
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 623,
+   "name": "神速詠唱效果提高",
+   "sheet": {
+    "level": 92,
+    "classJobId": 24,
+    "classJobCategory": 25,
+    "quest": null,
+    "icon": {
+     "id": 5346,
+     "path": "ui/icon/005000/005346.tex"
+    },
+    "value": 0
+   },
+   "description": "對自身附加3階閃颯預備狀態\n持續時間：30秒\n發動條件：神速詠唱發動時",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "神速詠唱",
+      "actionIds": [
+       136
+      ]
+     },
+     {
+      "name": "閃颯",
+      "actionIds": [
+       37009
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "grantsEffect",
+      "confidence": "high",
+      "sourceSpan": "對自身附加3階閃颯預備狀態",
+      "name": "閃颯預備",
+      "stacks": 3,
+      "target": "自身",
+      "knownStatusName": true
+     },
+     {
+      "kind": "duration",
+      "confidence": "high",
+      "sourceSpan": "持續時間：30秒",
+      "seconds": 30,
+      "subject": "閃颯預備",
+      "label": "持續時間"
+     },
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：神速詠唱發動時",
+      "text": "神速詠唱發動時",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "神速詠唱發動時"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 624,
+   "name": "醫濟精通",
+   "sheet": {
+    "level": 96,
+    "classJobId": 24,
+    "classJobCategory": 25,
+    "quest": null,
+    "icon": {
+     "id": 5347,
+     "path": "ui/icon/005000/005347.tex"
+    },
+    "value": 0
+   },
+   "description": "醫濟變為醫養",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "醫濟",
+      "actionIds": [
+       133
+      ]
+     },
+     {
+      "name": "醫養",
+      "actionIds": [
+       37010
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "醫濟",
+      "toName": "醫養",
+      "fromIds": [
+       133
+      ],
+      "toIds": [
+       37010
+      ],
+      "sourceSpan": "醫濟變為醫養",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "醫濟變為醫養",
+      "fromName": "醫濟",
+      "toName": "醫養"
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": [
+    {
+     "base": {
+      "id": 133,
+      "name": "醫濟"
+     },
+     "replacement": {
+      "id": 37010,
+      "name": "醫養"
+     },
+     "source": "ReplaceAction[6].5",
+     "provenance": "sheet"
+    }
+   ]
+  },
+  {
+   "id": 625,
+   "name": "神名效果提高",
+   "sheet": {
+    "level": 98,
+    "classJobId": 24,
+    "classJobCategory": 25,
+    "quest": null,
+    "icon": {
+     "id": 5349,
+     "path": "ui/icon/005000/005349.tex"
+    },
+    "value": 2
+   },
+   "description": "神名變為累積技能\n累積次數：2",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "神名",
+      "actionIds": [
+       3570
+      ]
+     }
+    ],
+    "modifications": [
+     {
+      "kind": "replacementText",
+      "fromName": "神名",
+      "toName": "累積技能",
+      "fromIds": [
+       3570
+      ],
+      "toIds": [],
+      "sourceSpan": "神名變為累積技能",
+      "provenance": "parsed-from-description",
+      "confidence": "medium"
+     }
+    ],
+    "items": [
+     {
+      "kind": "replacementText",
+      "confidence": "medium",
+      "sourceSpan": "神名變為累積技能",
+      "fromName": "神名",
+      "toName": "累積技能"
+     },
+     {
+      "kind": "charges",
+      "confidence": "high",
+      "sourceSpan": "累積次數：2",
+      "value": 2
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 626,
+   "name": "節制效果提高",
+   "sheet": {
+    "level": 100,
+    "classJobId": 24,
+    "classJobCategory": 25,
+    "quest": null,
+    "icon": {
+     "id": 5348,
+     "path": "ui/icon/005000/005348.tex"
+    },
+    "value": 0
+   },
+   "description": "對自身附加神愛撫預備狀態\n持續時間：30秒\n發動條件：節制發動時",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "神愛撫",
+      "actionIds": [
+       37011
+      ]
+     },
+     {
+      "name": "節制",
+      "actionIds": [
+       16536
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "grantsEffect",
+      "confidence": "high",
+      "sourceSpan": "對自身附加神愛撫預備狀態",
+      "name": "神愛撫預備",
+      "target": "自身",
+      "knownStatusName": true
+     },
+     {
+      "kind": "duration",
+      "confidence": "high",
+      "sourceSpan": "持續時間：30秒",
+      "seconds": 30,
+      "subject": "神愛撫預備",
+      "label": "持續時間"
+     },
+     {
+      "kind": "requirement",
+      "confidence": "medium",
+      "sourceSpan": "發動條件：節制發動時",
+      "text": "節制發動時",
+      "conditions": [
+       {
+        "type": "text",
+        "text": "節制發動時"
+       }
+      ]
+     }
+    ],
+    "unparsedFragments": []
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 644,
+   "name": "即刻詠唱效果提高",
+   "sheet": {
+    "level": 94,
+    "classJobId": 0,
+    "classJobCategory": 199,
+    "quest": null,
+    "icon": {
+     "id": 6828,
+     "path": "ui/icon/006000/006828.tex"
+    },
+    "value": -200
+   },
+   "description": "即刻詠唱的冷卻時間縮短到40秒",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "即刻詠唱",
+      "actionIds": [
+       7561
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [],
+    "unparsedFragments": [
+     {
+      "line": "即刻詠唱的冷卻時間縮短到40秒",
+      "residue": "即刻詠唱的冷卻時間縮短到40秒",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  },
+  {
+   "id": 651,
+   "name": "技能威力提高",
+   "sheet": {
+    "level": 94,
+    "classJobId": 24,
+    "classJobCategory": 25,
+    "quest": null,
+    "icon": {
+     "id": 6831,
+     "path": "ui/icon/006000/006831.tex"
+    },
+    "value": 0
+   },
+   "description": "部分技能的威力提高\n\n天輝的威力：85\n天輝持續傷害的威力：85\n苦難之心的威力：1360\n閃灼的威力：340",
+   "parsed": {
+    "mentionsActions": [
+     {
+      "name": "苦難之心",
+      "actionIds": [
+       16535
+      ]
+     },
+     {
+      "name": "天輝",
+      "actionIds": [
+       16532
+      ]
+     },
+     {
+      "name": "閃灼",
+      "actionIds": [
+       25859
+      ]
+     }
+    ],
+    "modifications": [],
+    "items": [
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "天輝的威力：85",
+      "value": 85,
+      "condition": "天輝的",
+      "label": "天輝的威力"
+     },
+     {
+      "kind": "dotPotency",
+      "confidence": "high",
+      "sourceSpan": "天輝持續傷害的威力：85",
+      "value": 85,
+      "label": "天輝持續傷害的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "苦難之心的威力：1360",
+      "value": 1360,
+      "condition": "苦難之心的",
+      "label": "苦難之心的威力"
+     },
+     {
+      "kind": "conditionalPotency",
+      "confidence": "medium",
+      "sourceSpan": "閃灼的威力：340",
+      "value": 340,
+      "condition": "閃灼的",
+      "label": "閃灼的威力"
+     }
+    ],
+    "unparsedFragments": [
+     {
+      "line": "部分技能的威力提高",
+      "residue": "部分技能的威力提高",
+      "state": "none"
+     }
+    ]
+   },
+   "replaceActionUpgrades": []
+  }
+ ]
+}

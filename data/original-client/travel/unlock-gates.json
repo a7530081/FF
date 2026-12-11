@@ -1,0 +1,789 @@
+{
+"schema": "original-client unlock gates v1",
+"builder": "work/original-client-run/level_packets.py --unlock-gates (local TC sheets read-only via tools/job_audit/local_excel.py)",
+"sources": {
+"Trait": [
+{
+"path": "D:\\Download\\FINAL FANTASY XIV TC\\素材提取\\named_tables\\exd\\Trait.exh",
+"bytes": 82,
+"sha256": "38d10946063cfb2146a95ec605d93bea5659735fa0cd3a06e3598ecc7443c7d7"
+},
+{
+"path": "D:\\Download\\FINAL FANTASY XIV TC\\素材提取\\named_tables\\exd\\Trait_0_tc.exd",
+"bytes": 39132,
+"sha256": "46ca4aa687e4f61b85a965346e2292a1f1412b56948fa19bac54bee4cb830e58"
+}
+],
+"MountSpeed": [
+{
+"path": "D:\\Download\\FINAL FANTASY XIV TC\\素材提取\\named_tables\\exd\\MountSpeed.exh",
+"bytes": 54,
+"sha256": "f353099e4324e08acafc6663378d0adad2481a5aadb680d46ebabf0396aca989"
+},
+{
+"path": "D:\\Download\\FINAL FANTASY XIV TC\\素材提取\\named_tables\\exd\\MountSpeed_0.exd",
+"bytes": 1740,
+"sha256": "c6aeabd7ec029ac6b54d75381e8cf9914275501d71be31c7d6e69f9d15490334"
+}
+],
+"TerritoryType": [
+{
+"path": "D:\\Download\\FINAL FANTASY XIV TC\\素材提取\\named_tables\\exd\\TerritoryType.exh",
+"bytes": 218,
+"sha256": "374b7abf80c4fb479e08358b64d551583eec51f0d7f31da5914460f16c20921f"
+},
+{
+"path": "D:\\Download\\FINAL FANTASY XIV TC\\素材提取\\named_tables\\exd\\TerritoryType_1.exd",
+"bytes": 140924,
+"sha256": "3d5a8bc81568adc71de19364fcafae651172b8117bcc087b6145408eeedfa280"
+}
+],
+"traitSchema": "tools/job_audit/schemas/Trait.yml (Quest = source column 6, ClassJob 3, Level 5)",
+"mountSpeedColumns": "source column 0 u32 = Quest (or UnlockLink when < 0x10000), 1 u32 = UnlockLink, 2 u8 = unknown (NOT a speed: values 1..102; never sent as ACS 928 p1)",
+"territoryColumn": "TerritoryType source column 33 = MountSpeed (u8 @+0x38; INFERRED name, physical position, e19 findings)"
+},
+"clientCheck": "id < 0x10000 -> UnlockLink bit (PlayerSetup 0x363 / ACS 41); else quest-complete bit (503 / 419). MEASURED-STATIC 0xa4c340",
+"traits": [
+{
+"traitId": 95,
+"name": "岩石低吟V",
+"classJob": 16,
+"level": 53,
+"quest": 67617
+},
+{
+"traitId": 100,
+"name": "樹木低吟V",
+"classJob": 17,
+"level": 53,
+"quest": 67585
+},
+{
+"traitId": 106,
+"name": "浮島垂釣",
+"classJob": 18,
+"level": 53,
+"quest": 67622
+},
+{
+"traitId": 110,
+"name": "熔岩垂釣",
+"classJob": 18,
+"level": 55,
+"quest": 67623
+},
+{
+"traitId": 111,
+"name": "魔泉垂釣",
+"classJob": 18,
+"level": 58,
+"quest": 67624
+},
+{
+"traitId": 138,
+"name": "品質精查",
+"classJob": 8,
+"level": 63,
+"quest": 67978
+},
+{
+"traitId": 139,
+"name": "品質精查",
+"classJob": 9,
+"level": 63,
+"quest": 68152
+},
+{
+"traitId": 140,
+"name": "品質精查",
+"classJob": 10,
+"level": 63,
+"quest": 68131
+},
+{
+"traitId": 141,
+"name": "品質精查",
+"classJob": 11,
+"level": 63,
+"quest": 68136
+},
+{
+"traitId": 142,
+"name": "品質精查",
+"classJob": 12,
+"level": 63,
+"quest": 68146
+},
+{
+"traitId": 143,
+"name": "品質精查",
+"classJob": 13,
+"level": 63,
+"quest": 67968
+},
+{
+"traitId": 144,
+"name": "品質精查",
+"classJob": 14,
+"level": 63,
+"quest": 67973
+},
+{
+"traitId": 145,
+"name": "品質精查",
+"classJob": 15,
+"level": 63,
+"quest": 68141
+},
+{
+"traitId": 154,
+"name": "自動魚群測定",
+"classJob": 18,
+"level": 61,
+"quest": 68458
+},
+{
+"traitId": 163,
+"name": "紅蓮龍血",
+"classJob": 22,
+"level": 70,
+"quest": 68450
+},
+{
+"traitId": 171,
+"name": "雷電精通",
+"classJob": 25,
+"level": 45,
+"quest": 66612
+},
+{
+"traitId": 174,
+"name": "天語效果提高",
+"classJob": 25,
+"level": 70,
+"quest": 68128
+},
+{
+"traitId": 178,
+"name": "龍神附體效果提高",
+"classJob": 27,
+"level": 70,
+"quest": 68165
+},
+{
+"traitId": 181,
+"name": "巨岩精通II",
+"classJob": 24,
+"level": 54,
+"quest": 67257
+},
+{
+"traitId": 187,
+"name": "凶星精通",
+"classJob": 33,
+"level": 54,
+"quest": 67558
+},
+{
+"traitId": 192,
+"name": "GP恢復量提高",
+"classJob": 16,
+"level": 70,
+"quest": 68094
+},
+{
+"traitId": 193,
+"name": "GP恢復量提高",
+"classJob": 17,
+"level": 70,
+"quest": 68160
+},
+{
+"traitId": 194,
+"name": "GP恢復量提高",
+"classJob": 18,
+"level": 70,
+"quest": 68435
+},
+{
+"traitId": 196,
+"name": "神秘百合",
+"classJob": 24,
+"level": 52,
+"quest": 67256
+},
+{
+"traitId": 209,
+"name": "忠義精通",
+"classJob": 19,
+"level": 35,
+"quest": 66592
+},
+{
+"traitId": 214,
+"name": "炎法精通",
+"classJob": 28,
+"level": 54,
+"quest": 67209
+},
+{
+"traitId": 217,
+"name": "毀滅精通",
+"classJob": 26,
+"level": 30,
+"quest": 65997
+},
+{
+"traitId": 218,
+"name": "狂暴精通",
+"classJob": 21,
+"level": 70,
+"quest": 68440
+},
+{
+"traitId": 249,
+"name": "獸魂",
+"classJob": 21,
+"level": 35,
+"quest": 66586
+},
+{
+"traitId": 260,
+"name": "戰女神之怒精通",
+"classJob": 19,
+"level": 60,
+"quest": 67573
+},
+{
+"traitId": 265,
+"name": "原初之魂精通",
+"classJob": 21,
+"level": 54,
+"quest": 66124
+},
+{
+"traitId": 266,
+"name": "鋼鐵旋風精通",
+"classJob": 21,
+"level": 60,
+"quest": 66137
+},
+{
+"traitId": 282,
+"name": "直線射擊精通",
+"classJob": 23,
+"level": 70,
+"quest": 68430
+},
+{
+"traitId": 288,
+"name": "分裂彈精通",
+"classJob": 31,
+"level": 54,
+"quest": 67243
+},
+{
+"traitId": 289,
+"name": "獨頭彈精通",
+"classJob": 31,
+"level": 60,
+"quest": 67248
+},
+{
+"traitId": 327,
+"name": "自動海洋之相",
+"classJob": 18,
+"level": 70,
+"quest": 68458
+},
+{
+"traitId": 333,
+"name": "高產精通",
+"classJob": 16,
+"level": 68,
+"quest": 68093
+},
+{
+"traitId": 336,
+"name": "豐收精通",
+"classJob": 17,
+"level": 68,
+"quest": 68159
+},
+{
+"traitId": 384,
+"name": "魂衣",
+"classJob": 39,
+"level": 80,
+"quest": 69614
+},
+{
+"traitId": 428,
+"name": "鐵山靠精通",
+"classJob": 20,
+"level": 54,
+"quest": 67564
+},
+{
+"traitId": 433,
+"name": "震腳效果提高",
+"classJob": 20,
+"level": 60,
+"quest": 67567
+},
+{
+"traitId": 434,
+"name": "跳躍效果提高",
+"classJob": 22,
+"level": 54,
+"quest": 67228
+},
+{
+"traitId": 460,
+"name": "天語",
+"classJob": 25,
+"level": 56,
+"quest": 67217
+},
+{
+"traitId": 466,
+"name": "乙太蓄能效果提高",
+"classJob": 26,
+"level": 15,
+"quest": 66639
+},
+{
+"traitId": 468,
+"name": "紅寶石召喚精通",
+"classJob": 27,
+"level": 30,
+"quest": 66627
+},
+{
+"traitId": 469,
+"name": "黃寶石召喚精通",
+"classJob": 27,
+"level": 35,
+"quest": 66628
+},
+{
+"traitId": 470,
+"name": "綠寶石召喚精通",
+"classJob": 27,
+"level": 45,
+"quest": 66631
+},
+{
+"traitId": 471,
+"name": "內力迸發",
+"classJob": 27,
+"level": 50,
+"quest": 66632
+},
+{
+"traitId": 473,
+"name": "毀滅精通II",
+"classJob": 27,
+"level": 54,
+"quest": 67638
+},
+{
+"traitId": 474,
+"name": "乙太蓄能精通",
+"classJob": 27,
+"level": 58,
+"quest": 67640
+},
+{
+"traitId": 515,
+"name": "斷絕精通",
+"classJob": 30,
+"level": 56,
+"quest": 67222
+},
+{
+"traitId": 645,
+"name": "強化洞察",
+"classJob": 16,
+"level": 100,
+"quest": 67631
+},
+{
+"traitId": 646,
+"name": "強化洞察",
+"classJob": 17,
+"level": 100,
+"quest": 67631
+},
+{
+"traitId": 665,
+"name": "戰逃反應效果提高",
+"classJob": 19,
+"level": 54,
+"quest": 67570
+}
+],
+"mountSpeed": {
+"1": {
+"quest": 66260,
+"link": 353,
+"column2": 2
+},
+"2": {
+"quest": 66260,
+"link": 354,
+"column2": 3
+},
+"3": {
+"quest": 66391,
+"link": 355,
+"column2": 4
+},
+"4": {
+"quest": 66503,
+"link": 356,
+"column2": 5
+},
+"5": {
+"quest": 66393,
+"link": 357,
+"column2": 6
+},
+"6": {
+"quest": 66393,
+"link": 358,
+"column2": 7
+},
+"7": {
+"quest": 66260,
+"link": 344,
+"column2": 12
+},
+"8": {
+"quest": 66260,
+"link": 345,
+"column2": 13
+},
+"9": {
+"quest": 66312,
+"link": 346,
+"column2": 14
+},
+"10": {
+"quest": 66335,
+"link": 347,
+"column2": 15
+},
+"11": {
+"quest": 66260,
+"link": 348,
+"column2": 22
+},
+"12": {
+"quest": 66260,
+"link": 349,
+"column2": 23
+},
+"13": {
+"quest": 66054,
+"link": 350,
+"column2": 24
+},
+"14": {
+"quest": 66358,
+"link": 351,
+"column2": 25
+},
+"15": {
+"quest": 70058,
+"link": 352,
+"column2": 26
+},
+"16": {
+"quest": 66541,
+"link": 359,
+"column2": 31
+},
+"17": {
+"quest": 66488,
+"link": 360,
+"column2": 42
+},
+"18": {
+"quest": 67142,
+"link": 361,
+"column2": 43
+},
+"19": {
+"quest": 67183,
+"link": 365,
+"column2": 44
+},
+"20": {
+"quest": 67203,
+"link": 366,
+"column2": 45
+},
+"21": {
+"quest": 67152,
+"link": 362,
+"column2": 47
+},
+"22": {
+"quest": 67195,
+"link": 363,
+"column2": 48
+},
+"23": {
+"quest": 67162,
+"link": 364,
+"column2": 49
+},
+"24": {
+"quest": 67205,
+"link": 0,
+"column2": 46
+},
+"25": {
+"quest": 70058,
+"link": 0,
+"column2": 1
+},
+"26": {
+"quest": 70058,
+"link": 0,
+"column2": 11
+},
+"27": {
+"quest": 70058,
+"link": 0,
+"column2": 21
+},
+"28": {
+"quest": 68068,
+"link": 400,
+"column2": 52
+},
+"29": {
+"quest": 68080,
+"link": 401,
+"column2": 53
+},
+"30": {
+"quest": 68086,
+"link": 402,
+"column2": 54
+},
+"31": {
+"quest": 68089,
+"link": 0,
+"column2": 51
+},
+"32": {
+"quest": 68025,
+"link": 403,
+"column2": 62
+},
+"33": {
+"quest": 68032,
+"link": 404,
+"column2": 63
+},
+"34": {
+"quest": 68051,
+"link": 405,
+"column2": 64
+},
+"35": {
+"quest": 68089,
+"link": 0,
+"column2": 61
+},
+"36": {
+"quest": 407,
+"link": 0,
+"column2": 65
+},
+"37": {
+"quest": 408,
+"link": 0,
+"column2": 66
+},
+"38": {
+"quest": 409,
+"link": 0,
+"column2": 67
+},
+"39": {
+"quest": 410,
+"link": 0,
+"column2": 68
+},
+"40": {
+"quest": 411,
+"link": 0,
+"column2": 69
+},
+"41": {
+"quest": 412,
+"link": 0,
+"column2": 70
+},
+"42": {
+"quest": 241,
+"link": 0,
+"column2": 100
+},
+"43": {
+"quest": 242,
+"link": 0,
+"column2": 101
+},
+"44": {
+"quest": 422,
+"link": 0,
+"column2": 71
+},
+"45": {
+"quest": 423,
+"link": 0,
+"column2": 72
+},
+"46": {
+"quest": 424,
+"link": 0,
+"column2": 73
+},
+"47": {
+"quest": 425,
+"link": 0,
+"column2": 74
+},
+"48": {
+"quest": 426,
+"link": 0,
+"column2": 80
+},
+"49": {
+"quest": 427,
+"link": 0,
+"column2": 75
+},
+"50": {
+"quest": 67895,
+"link": 0,
+"column2": 41
+},
+"51": {
+"quest": 477,
+"link": 0,
+"column2": 81
+},
+"52": {
+"quest": 478,
+"link": 0,
+"column2": 82
+},
+"53": {
+"quest": 479,
+"link": 0,
+"column2": 83
+},
+"54": {
+"quest": 480,
+"link": 0,
+"column2": 84
+},
+"55": {
+"quest": 481,
+"link": 0,
+"column2": 85
+},
+"56": {
+"quest": 482,
+"link": 0,
+"column2": 86
+},
+"57": {
+"quest": 70847,
+"link": 542,
+"column2": 102
+},
+"58": {
+"quest": 70789,
+"link": 70789,
+"column2": 0
+},
+"59": {
+"quest": 70945,
+"link": 70945,
+"column2": 0
+},
+"60": {
+"quest": 477,
+"link": 0,
+"column2": 0
+}
+},
+"territoryMountSpeed": {
+"134": 1,
+"135": 2,
+"137": 3,
+"138": 4,
+"139": 5,
+"140": 11,
+"141": 12,
+"145": 13,
+"146": 14,
+"147": 15,
+"148": 7,
+"152": 8,
+"153": 9,
+"154": 10,
+"155": 17,
+"156": 16,
+"180": 6,
+"339": 25,
+"340": 26,
+"341": 27,
+"397": 18,
+"398": 21,
+"399": 22,
+"400": 23,
+"401": 19,
+"402": 20,
+"478": 24,
+"612": 28,
+"613": 32,
+"614": 33,
+"620": 29,
+"621": 30,
+"622": 34,
+"635": 31,
+"641": 35,
+"813": 36,
+"814": 37,
+"815": 38,
+"816": 39,
+"817": 40,
+"818": 41,
+"920": 42,
+"956": 44,
+"957": 45,
+"958": 46,
+"959": 47,
+"960": 49,
+"961": 48,
+"975": 43,
+"979": 50,
+"1187": 51,
+"1188": 52,
+"1189": 53,
+"1190": 54,
+"1191": 55,
+"1192": 56,
+"1237": 58,
+"1252": 57,
+"1291": 59
+}
+}

@@ -1,0 +1,1085 @@
+{
+ "schemaVersion": 1,
+ "job": "ROG",
+ "jobId": 29,
+ "names": {
+  "tc": "雙劍士",
+  "en": "Rogue"
+ },
+ "kind": "class",
+ "inheritsClass": null,
+ "dataBasis": "TC Action/Trait sheets via tools/job_audit/local_excel.py; tooltips in work/job_rotations/jobdata/ROG.json and ActionTransient. Most GCD potencies in the sheet are level-conditional binary and unreadable; only plain-text potencies are quoted.",
+ "clientVersion": "2026.11.05.0000.0000",
+ "patchNotes": "Local sheet is 7.x Dawntrail-era; the only ROG-range rotation source (S2) is Shadowbringers-era, so combo order and 'Mug on cooldown' are patch-stable but any potency statements in it were not used. Lv1-30 content has not changed structurally across patches (recall).",
+ "sources": [
+  {
+   "id": "S1",
+   "name": "TC local Action/Trait sheets",
+   "url": "local:D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd (Action, ActionTransient, Trait)",
+   "type": "tc-local-sheet",
+   "patch": "2026.11.05.0000.0000",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "read",
+   "note": "rows 2240-2248,2254,2255,2258,7541,7542,7546-7549,7863; jobdata/ROG.json"
+  },
+  {
+   "id": "S2",
+   "name": "FFXIV Guild: Rogue (ROG) Leveling Guide & Rotation",
+   "url": "https://ffxivguild.com/ffxiv-rog-rogue-leveling-guide/",
+   "type": "community",
+   "patch": "Shadowbringers-era (labelled ShB Updated)",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched, HTTP 200",
+   "note": "Level-by-level skill notes and the Lv30 rotation (combo, Mug, optional Trick Attack). Pre-Dawntrail; its Shadowfang advice has no sheet row and was dropped."
+  },
+  {
+   "id": "S3",
+   "name": "Web search: rogue leveling guide 1-30",
+   "url": "(WebSearch, generic query)",
+   "type": "community",
+   "patch": "n/a",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "searched",
+   "note": "Returned ffxivguild, Console Games Wiki class list and a forum thread; no rotation text beyond S2."
+  },
+  {
+   "id": "S4",
+   "name": "The Balance: Ninja leveling guide",
+   "url": "https://thebalanceffxiv.com/jobs/melee/ninja/leveling-guide",
+   "type": "community",
+   "patch": "7.4",
+   "retrieved": "2026-12-04",
+   "fetchStatus": "fetched, HTTP 200",
+   "note": "Has no guidance for levels below 50; used for NIN, not ROG."
+  }
+ ],
+ "conditionVocabulary": [
+  "Base forms: see work/job_rotations/SCHEMA.md.",
+  "status.self:<name> stacks>=N : stack count of a self status (e.g. 風纏).",
+  "gauge:<name><op>N : job gauge value (忍氣, 暗血, 晶壤 cartridges).",
+  "mudra.charges>=N : combined charge count of 天之印/地之印/人之印 (they share cooldown group 4, 2 charges, 20s).",
+  "position.rear / position.flank : attacker is behind / beside the target (positional bonus).",
+  "stealth.hidden : 隱遁 (Hide) active; used for 攻其不備.",
+  "target.hp.pct<op>N, self.hp.pct<op>N : HP percentage of target / self.",
+  "enemies.near.self(<m>)>=N : target count around the caster for self-centred AoE (alias of enemies.near.target for 0m).",
+  "SEQUENCE convention for `do`: an element {\"sequence\": [step actions in cast order], \"produces\": {result action}} means the planner must cast the listed actions in order (mudra then 忍術 etc.) with nothing else in between; steps are ordinary action entries. The `produces` action id is the transformed action row.",
+  "AUTO-TRANSFORM convention: combo steps and procs are listed as separate rules gated by combo.last:<id> or a status; the hotbar button may be a different row that transforms into the listed one."
+ ],
+ "brackets": [
+  {
+   "id": "ROG.b1",
+   "levelMin": 1,
+   "levelMax": 3,
+   "kitChange": "Class start: 雙刃旋 (2240, Lv1); 殘影 (2241, Lv2) is a 20s shield on a 120s cooldown. Only one damage GCD exists.",
+   "newActions": [
+    {
+     "id": 2240,
+     "name": "雙刃旋",
+     "lv": 1
+    },
+    {
+     "id": 2241,
+     "name": "殘影",
+     "lv": 2
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "ROG.b1.st.1",
+     "when": "always",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 2240,
+       "name": "雙刃旋",
+       "en": "Spinning Edge"
+      }
+     ],
+     "basis": "inferred",
+     "sources": [
+      "S1"
+     ],
+     "arithmetic": "Only damaging GCD in Lv1-3 (sheet rows 2240).",
+     "note": ""
+    }
+   ],
+   "aoe": null,
+   "opener": null,
+   "burst": [],
+   "resource": [],
+   "upkeep": [],
+   "movement": [],
+   "defensiveUtility": [
+    {
+     "id": "ROG.b1.du.1",
+     "when": "self HP low in a hard solo fight",
+     "cond": [
+      "self.hp.pct<=50",
+      "level>=2"
+     ],
+     "do": [
+      {
+       "actionId": 2241,
+       "name": "殘影",
+       "en": "Shade Shift"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "note": "Shield = 20% max HP for 20s (S1 row 2241). Source S2 says use often when soloing tough fights, but that page is Shadowbringers-era so the threshold is a design choice."
+    }
+   ]
+  },
+  {
+   "id": "ROG.b2",
+   "levelMin": 4,
+   "levelMax": 7,
+   "kitChange": "絕風 (2242, Lv4) adds the second combo step after 雙刃旋.",
+   "newActions": [
+    {
+     "id": 2242,
+     "name": "絕風",
+     "lv": 4
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "ROG.b2.st.1",
+     "when": "combo.last is 雙刃旋",
+     "cond": [
+      "combo.last:2240",
+      "combo.window"
+     ],
+     "do": [
+      {
+       "actionId": 2242,
+       "name": "絕風",
+       "en": "Gust Slash"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "Combo order Spinning Edge > Gust Slash is stated by S2 (Lv30 rotation); Gust Slash itself requires 雙刃旋 as combo prerequisite (sheet comboFrom 2240)."
+    },
+    {
+     "id": "ROG.b2.st.2",
+     "when": "otherwise (combo not running or expired)",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 2240,
+       "name": "雙刃旋",
+       "en": "Spinning Edge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "Restart combo; combo breaks if any other GCD weaponskill is used or the window lapses."
+    }
+   ],
+   "aoe": null,
+   "opener": null,
+   "burst": [],
+   "resource": [],
+   "upkeep": [],
+   "movement": [],
+   "defensiveUtility": [
+    {
+     "id": "ROG.b2.du.1",
+     "when": "self HP low in a hard solo fight",
+     "cond": [
+      "self.hp.pct<=50",
+      "cooldown.ready:2241"
+     ],
+     "do": [
+      {
+       "actionId": 2241,
+       "name": "殘影",
+       "en": "Shade Shift"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "note": "As in b1."
+    }
+   ]
+  },
+  {
+   "id": "ROG.b3",
+   "levelMin": 8,
+   "levelMax": 14,
+   "kitChange": "Role actions arrive: 內丹 (7541, Lv8), 隱遁 (2245, Lv10), 掃腿 (7863, Lv10), 浴血 (7542, Lv12). Trait Lv14 reduces fall damage only. No new damage GCD.",
+   "newActions": [
+    {
+     "id": 7541,
+     "name": "內丹",
+     "lv": 8
+    },
+    {
+     "id": 2245,
+     "name": "隱遁",
+     "lv": 10
+    },
+    {
+     "id": 7863,
+     "name": "掃腿",
+     "lv": 10
+    },
+    {
+     "id": 7542,
+     "name": "浴血",
+     "lv": 12
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "ROG.b3.st.1",
+     "when": "combo.last is 雙刃旋 (two-step loop)",
+     "cond": [
+      "combo.last:2240"
+     ],
+     "do": [
+      {
+       "actionId": 2242,
+       "name": "絕風",
+       "en": "Gust Slash"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "Same loop as b2 (S2: Spinning Edge then Gust Slash)."
+    },
+    {
+     "id": "ROG.b3.st.2",
+     "when": "otherwise",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 2240,
+       "name": "雙刃旋",
+       "en": "Spinning Edge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": null,
+   "opener": null,
+   "burst": [],
+   "resource": [],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "ROG.b3.mv.1",
+     "when": "out of combat travel",
+     "cond": [
+      "level>=10"
+     ],
+     "do": [
+      {
+       "actionId": 2245,
+       "name": "隱遁",
+       "en": "Hide"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "note": "Sneak movement; 50% slower (S1 row 2245)."
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "ROG.b3.du.1",
+     "when": "self HP <= 50% in combat",
+     "cond": [
+      "self.hp.pct<=50",
+      "cooldown.ready:7541"
+     ],
+     "do": [
+      {
+       "actionId": 7541,
+       "name": "內丹",
+       "en": "Second Wind"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "note": "Instant self heal; S2 advises using it early so the 120s cooldown recovers sooner. Threshold is a design choice."
+    },
+    {
+     "id": "ROG.b3.du.2",
+     "when": "Lv12+: taking damage while attacking",
+     "cond": [
+      "self.hp.pct<=70",
+      "cooldown.ready:7542",
+      "level>=12"
+     ],
+     "do": [
+      {
+       "actionId": 7542,
+       "name": "浴血",
+       "en": "Bloodbath"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "note": "20s window converting part of physical damage to HP (S1 row 7542)."
+    },
+    {
+     "id": "ROG.b3.du.3",
+     "when": "need to interrupt/stun a dangerous add",
+     "cond": [
+      "incoming.tankbuster",
+      "level>=10"
+     ],
+     "do": [
+      {
+       "actionId": 7863,
+       "name": "掃腿",
+       "en": "Leg Sweep"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "note": "3s stun, 40s cooldown (S1 row 7863)."
+    },
+    {
+     "id": "ROG.b3.du.4",
+     "when": "hard solo fight, self HP low",
+     "cond": [
+      "self.hp.pct<=50",
+      "cooldown.ready:2241"
+     ],
+     "do": [
+      {
+       "actionId": 2241,
+       "name": "殘影",
+       "en": "Shade Shift"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "note": "20% max-HP shield 20s (row 2241); threshold is a design choice."
+    }
+   ]
+  },
+  {
+   "id": "ROG.b4",
+   "levelMin": 15,
+   "levelMax": 17,
+   "kitChange": "飛刀 (2247, Lv15, ranged GCD, 20 yalm) and 奪取 (2248, Lv15, 150 potency + 5% damage-taken debuff for 20s, 120s recast) arrive. Both have quest unlock links.",
+   "newActions": [
+    {
+     "id": 2247,
+     "name": "飛刀",
+     "lv": 15
+    },
+    {
+     "id": 2248,
+     "name": "奪取",
+     "lv": 15
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "ROG.b4.st.1",
+     "when": "combo.last is 雙刃旋",
+     "cond": [
+      "combo.last:2240",
+      "combo.window"
+     ],
+     "do": [
+      {
+       "actionId": 2242,
+       "name": "絕風",
+       "en": "Gust Slash"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "ROG.b4.st.2",
+     "when": "otherwise",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 2240,
+       "name": "雙刃旋",
+       "en": "Spinning Edge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": null,
+   "opener": null,
+   "burst": [
+    {
+     "id": "ROG.b4.burst.1",
+     "when": "Mug off cooldown while in melee range",
+     "cond": [
+      "cooldown.ready:2248",
+      "target.hp.pct>25"
+     ],
+     "do": [
+      {
+       "actionId": 2248,
+       "name": "奪取",
+       "en": "Mug"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S1"
+     ],
+     "arithmetic": "150 potency + 5% vulnerability for 20s on a 120s cooldown (row 2248).",
+     "note": "S2 advises using Mug whenever available. Do not spend it on a target about to die (design choice)."
+    }
+   ],
+   "resource": [],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "ROG.b4.mv.1",
+     "when": "target out of melee reach and moving",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 2247,
+       "name": "飛刀",
+       "en": "Throwing Dagger"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "S2: use Throwing Dagger for targets that cannot be reached; not while approaching a target that will be in melee range anyway."
+    },
+    {
+     "id": "ROG.b4.mv.2",
+     "when": "out-of-combat sneaking",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 2245,
+       "name": "隱遁",
+       "en": "Hide"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "note": "Hide: 50% slower, permanent until broken (row 2245)."
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "ROG.b4.du.1",
+     "when": "hard solo fight, self HP low",
+     "cond": [
+      "self.hp.pct<=50",
+      "cooldown.ready:2241"
+     ],
+     "do": [
+      {
+       "actionId": 2241,
+       "name": "殘影",
+       "en": "Shade Shift"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "note": "20% max-HP shield 20s (row 2241); threshold is a design choice."
+    },
+    {
+     "id": "ROG.b4.du.2",
+     "when": "self HP <= 50% in combat",
+     "cond": [
+      "self.hp.pct<=50",
+      "cooldown.ready:7541"
+     ],
+     "do": [
+      {
+       "actionId": 7541,
+       "name": "內丹",
+       "en": "Second Wind"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "note": "Instant self heal (row 7541)."
+    },
+    {
+     "id": "ROG.b4.du.3",
+     "when": "stun a dangerous add",
+     "cond": [
+      "incoming.tankbuster",
+      "cooldown.ready:7863"
+     ],
+     "do": [
+      {
+       "actionId": 7863,
+       "name": "掃腿",
+       "en": "Leg Sweep"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "note": "3s stun, 40s cd (row 7863)."
+    },
+    {
+     "id": "ROG.b4.du.4",
+     "when": "taking damage while attacking",
+     "cond": [
+      "self.hp.pct<=70",
+      "cooldown.ready:7542"
+     ],
+     "do": [
+      {
+       "actionId": 7542,
+       "name": "浴血",
+       "en": "Bloodbath"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "note": "20s (row 7542)."
+    }
+   ]
+  },
+  {
+   "id": "ROG.b5",
+   "levelMin": 18,
+   "levelMax": 25,
+   "kitChange": "攻其不備 (2258, Lv18): 300 potency (400 from the rear), 60s recast, usable only from 隱遁, +10% damage taken by target for 15s. 牽制 (7549, Lv22, role).",
+   "newActions": [
+    {
+     "id": 2258,
+     "name": "攻其不備",
+     "lv": 18
+    },
+    {
+     "id": 7549,
+     "name": "牽制",
+     "lv": 22
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "ROG.b5.st.1",
+     "when": "combo.last is 雙刃旋",
+     "cond": [
+      "combo.last:2240",
+      "combo.window"
+     ],
+     "do": [
+      {
+       "actionId": 2242,
+       "name": "絕風",
+       "en": "Gust Slash"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "ROG.b5.st.2",
+     "when": "otherwise",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 2240,
+       "name": "雙刃旋",
+       "en": "Spinning Edge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": null,
+   "opener": [
+    {
+     "id": "ROG.b5.op.1",
+     "when": "pull a single stationary target while out of combat: hide, then strike",
+     "cond": [
+      "target.boss",
+      "stealth.hidden",
+      "position.rear"
+     ],
+     "do": [
+      {
+       "actionId": 2258,
+       "name": "攻其不備",
+       "en": "Trick Attack"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S1"
+     ],
+     "arithmetic": "Rear 400 vs 300 (row 2258 text).",
+     "note": "S2: Trick Attack only works while hidden and is an optional opener. The sheet says 發動條件：隱遁. Hide itself can only be entered out of combat in play (recall), so Trick Attack is a pull-time action at this level; later levels give 水遁/風遁 stealth (NIN)."
+    },
+    {
+     "id": "ROG.b5.op.2",
+     "when": "before the pull: sneak up",
+     "cond": [
+      "time.since.combat.start<=0s"
+     ],
+     "do": [
+      {
+       "actionId": 2245,
+       "name": "隱遁",
+       "en": "Hide"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "note": "Precondition for Trick Attack."
+    }
+   ],
+   "burst": [
+    {
+     "id": "ROG.b5.burst.1",
+     "when": "Mug off cooldown",
+     "cond": [
+      "cooldown.ready:2248"
+     ],
+     "do": [
+      {
+       "actionId": 2248,
+       "name": "奪取",
+       "en": "Mug"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "As b4."
+    }
+   ],
+   "resource": [],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "ROG.b5.mv.1",
+     "when": "target out of melee reach and moving",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 2247,
+       "name": "飛刀",
+       "en": "Throwing Dagger"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "As b4."
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "ROG.b5.du.1",
+     "when": "hard pull with a dangerous add",
+     "cond": [
+      "incoming.tankbuster",
+      "level>=22"
+     ],
+     "do": [
+      {
+       "actionId": 7549,
+       "name": "牽制",
+       "en": "Feint"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "note": "Feint -10% physical / -5% magic damage dealt by target (row 7549), 90s."
+    },
+    {
+     "id": "ROG.b5.du.2",
+     "when": "hard solo fight, self HP low",
+     "cond": [
+      "self.hp.pct<=50",
+      "cooldown.ready:2241"
+     ],
+     "do": [
+      {
+       "actionId": 2241,
+       "name": "殘影",
+       "en": "Shade Shift"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "note": "20% max-HP shield 20s (row 2241); threshold is a design choice."
+    },
+    {
+     "id": "ROG.b5.du.3",
+     "when": "self HP <= 50% in combat",
+     "cond": [
+      "self.hp.pct<=50",
+      "cooldown.ready:7541"
+     ],
+     "do": [
+      {
+       "actionId": 7541,
+       "name": "內丹",
+       "en": "Second Wind"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "note": "Instant self heal (row 7541)."
+    },
+    {
+     "id": "ROG.b5.du.4",
+     "when": "stun a dangerous add",
+     "cond": [
+      "incoming.tankbuster",
+      "cooldown.ready:7863"
+     ],
+     "do": [
+      {
+       "actionId": 7863,
+       "name": "掃腿",
+       "en": "Leg Sweep"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "note": "3s stun, 40s cd (row 7863)."
+    },
+    {
+     "id": "ROG.b5.du.5",
+     "when": "taking damage while attacking",
+     "cond": [
+      "self.hp.pct<=70",
+      "cooldown.ready:7542"
+     ],
+     "do": [
+      {
+       "actionId": 7542,
+       "name": "浴血",
+       "en": "Bloodbath"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "note": "20s (row 7542)."
+    }
+   ]
+  },
+  {
+   "id": "ROG.b6",
+   "levelMin": 26,
+   "levelMax": 30,
+   "kitChange": "旋風刃 (2255, Lv26) becomes the combo finisher after 絕風 and is the main damage jump; it has a rear-positional bonus (sheet text). At Lv30 the class ends; 血雨飛花 (Lv38) and all AoE belong to NIN only.",
+   "newActions": [
+    {
+     "id": 2255,
+     "name": "旋風刃",
+     "lv": 26
+    }
+   ],
+   "singleTarget": [
+    {
+     "id": "ROG.b6.st.1",
+     "when": "combo.last is 絕風",
+     "cond": [
+      "combo.last:2242",
+      "combo.window"
+     ],
+     "do": [
+      {
+       "actionId": 2255,
+       "name": "旋風刃",
+       "en": "Aeolian Edge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S1"
+     ],
+     "note": "S2 Lv26: Aeolian Edge as finisher is a significant DPS increase. Try to hit from the rear (sheet lists a rear-positional potency)."
+    },
+    {
+     "id": "ROG.b6.st.2",
+     "when": "combo.last is 雙刃旋",
+     "cond": [
+      "combo.last:2240",
+      "combo.window"
+     ],
+     "do": [
+      {
+       "actionId": 2242,
+       "name": "絕風",
+       "en": "Gust Slash"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    },
+    {
+     "id": "ROG.b6.st.3",
+     "when": "otherwise",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 2240,
+       "name": "雙刃旋",
+       "en": "Spinning Edge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": ""
+    }
+   ],
+   "aoe": [
+    {
+     "id": "ROG.b6.aoe.1",
+     "when": "Lv<=30: no AoE ability exists",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 2240,
+       "name": "雙刃旋",
+       "en": "Spinning Edge"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2",
+      "S1"
+     ],
+     "arithmetic": "No ROG AoE row under Lv38 in the sheet.",
+     "note": "S2 confirms no Rogue AoE at this range; keep single-target loop and let auto-attack cleave."
+    }
+   ],
+   "opener": [
+    {
+     "id": "ROG.b6.op.1",
+     "when": "pull from hide when practical",
+     "cond": [
+      "stealth.hidden",
+      "position.rear"
+     ],
+     "do": [
+      {
+       "actionId": 2258,
+       "name": "攻其不備",
+       "en": "Trick Attack"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "S2 marks it optional."
+    }
+   ],
+   "burst": [
+    {
+     "id": "ROG.b6.burst.1",
+     "when": "Mug off cooldown",
+     "cond": [
+      "cooldown.ready:2248"
+     ],
+     "do": [
+      {
+       "actionId": 2248,
+       "name": "奪取",
+       "en": "Mug"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "S2 (Lv30 rotation): use Mug as often as possible."
+    }
+   ],
+   "resource": [],
+   "upkeep": [],
+   "movement": [
+    {
+     "id": "ROG.b6.mv.1",
+     "when": "out-of-combat sneaking",
+     "cond": [],
+     "do": [
+      {
+       "actionId": 2245,
+       "name": "隱遁",
+       "en": "Hide"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "note": "Hide: 50% slower, permanent until broken (row 2245)."
+    },
+    {
+     "id": "ROG.b6.mv.2",
+     "when": "target out of melee reach and moving",
+     "cond": [
+      "moving"
+     ],
+     "do": [
+      {
+       "actionId": 2247,
+       "name": "飛刀",
+       "en": "Throwing Dagger"
+      }
+     ],
+     "basis": "sourced",
+     "sources": [
+      "S2"
+     ],
+     "note": "S2: Throwing Dagger for targets that cannot be reached."
+    }
+   ],
+   "defensiveUtility": [
+    {
+     "id": "ROG.b6.du.1",
+     "when": "prolonged boss fight, damage becomes sustained",
+     "cond": [
+      "self.hp.pct<=60"
+     ],
+     "do": [
+      {
+       "actionId": 7542,
+       "name": "浴血",
+       "en": "Bloodbath"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "note": ""
+    },
+    {
+     "id": "ROG.b6.du.2",
+     "when": "hard solo fight, self HP low",
+     "cond": [
+      "self.hp.pct<=50",
+      "cooldown.ready:2241"
+     ],
+     "do": [
+      {
+       "actionId": 2241,
+       "name": "殘影",
+       "en": "Shade Shift"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "note": "20% max-HP shield 20s (row 2241); threshold is a design choice."
+    },
+    {
+     "id": "ROG.b6.du.3",
+     "when": "self HP <= 50% in combat",
+     "cond": [
+      "self.hp.pct<=50",
+      "cooldown.ready:7541"
+     ],
+     "do": [
+      {
+       "actionId": 7541,
+       "name": "內丹",
+       "en": "Second Wind"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "note": "Instant self heal (row 7541)."
+    },
+    {
+     "id": "ROG.b6.du.4",
+     "when": "stun a dangerous add",
+     "cond": [
+      "incoming.tankbuster",
+      "cooldown.ready:7863"
+     ],
+     "do": [
+      {
+       "actionId": 7863,
+       "name": "掃腿",
+       "en": "Leg Sweep"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "note": "3s stun, 40s cd (row 7863)."
+    },
+    {
+     "id": "ROG.b6.du.5",
+     "when": "hard pull with a dangerous add",
+     "cond": [
+      "incoming.tankbuster",
+      "cooldown.ready:7549"
+     ],
+     "do": [
+      {
+       "actionId": 7549,
+       "name": "牽制",
+       "en": "Feint"
+      }
+     ],
+     "basis": "recall",
+     "sources": [],
+     "note": "-10% physical / -5% magic (row 7549)."
+    }
+   ],
+   "aoeMeta": {
+    "threshold": null,
+    "thresholdNote": "none (no AoE until NIN Lv38)",
+    "thresholdArithmetic": "n/a"
+   }
+  }
+ ],
+ "openQuestions": [
+  "No fetched source gives a Lv1-30 priority beyond the combo, Mug and optional Trick Attack.",
+  "Potencies of 雙刃旋/絕風/旋風刃 at low level are conditional in the sheet and unresolved.",
+  "Whether 隱遁 can be entered in combat in the TC client is unverified (sheet text says 發動條件：自身處於非戰鬥狀態 inside the ninjutsu-reset sentence only).",
+  "Status row ids not cited (status_names.json offset unchecked); statuses referenced by name."
+ ]
+}
