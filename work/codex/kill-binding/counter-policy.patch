@@ -1,0 +1,54 @@
+--- a/work/e25d/tools/build_playable_e25d.py
++++ b/work/e25d/tools/build_playable_e25d.py
+@@ -105,7 +105,10 @@
+         quest_groups.setdefault((g["questId"], g["seq"]), []).append(g)
+ KB = json.load(open(KB_PATH, encoding="utf8")) if KB_PATH.exists() else {"bindings": [], "counters": []}
+ KBIND = {(b["questId"], b["seq"], b["bnpcBaseId"]): b for b in KB["bindings"] if b.get("bnpcNameId")}
+-KCOUNT = {(c["questId"], c["seq"], c["todoIndex"]): c for c in KB["counters"] if c.get("var")}
++# Codex proposal: explicit unresolved server counters may not become ordinary ToDo credit.
++BLOCKED_COUNTERS = {(c["questId"], c["seq"], c["todoIndex"]): c["reason"] for c in KB.get("blockedCounters", [])}
++KCOUNT = {(c["questId"], c["seq"], c["todoIndex"]): c for c in KB["counters"]
++          if c.get("var") and (c["questId"], c["seq"], c["todoIndex"]) not in BLOCKED_COUNTERS}
+ 
+ 
+ def overlay(qid, r):
+@@ -140,7 +143,9 @@
+ 
+ 
+ def evaluate(qid, r, sd):
+-    why = []
++    why = ["counter policy OPEN at seq %s ToDo %s: %s" % (seq, todo, reason)
++           for (quest, seq, todo), reason in BLOCKED_COUNTERS.items()
++           if quest == qid and any(st.get("seq") == seq for st in r["steps"])]
+     caps = set()
+     groups = {m["group"] + ":" + m["name"] for m in r["memberships"]}
+     if not any(g.startswith(("msq:", "class:")) for g in groups):
+--- a/data/original-client/quests/kill-bindings.json
++++ b/data/original-client/quests/kill-bindings.json
+@@ -15066,5 +15066,23 @@
+  "e25d": {
+   "note": "rows with addedBy=E25-D come from work/e25d/tools/kill_evidence.py + apply_kill_bindings.py (rule IC-E25D-KILL-1); re-run apply_kill_bindings.py after kill_bindings.py",
+   "added": 79
+- }
+-}
+\ No newline at end of file
++ },
++ "blockedCounters": [
++  {
++   "questId": 65824,
++   "seq": 1,
++   "todoIndex": 0,
++   "reason": "native ToDo qty 1 is a talk+battle objective; historical server UI8AL=2 counts two Level members, not a proven TC ToDo counter",
++   "label": "OPEN",
++   "evidence": "records.json 65824 steps seq1; Sapphire ClsGla101.cpp:102-135 (REF); local Lua isTodoChecked has no UI8 expression"
++  },
++  {
++   "questId": 65843,
++   "seq": 1,
++   "todoIndex": 0,
++   "reason": "native ToDo qty 0 with EObj interaction; reference chains Enemy0 -> Enemy1/2, hidden UI8AL>=4 and UI8BH flag; no proven plain TC counter",
++   "label": "OPEN",
++   "evidence": "records.json 65843 steps seq1; Sapphire SubWil064.cpp:84-112,146-161 (REF); local Lua isTodoChecked has no UI8 expression"
++  }
++ ]
++}

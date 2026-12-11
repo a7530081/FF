@@ -1,0 +1,383 @@
+{
+  "tier": "MEASURED-static cache/Lua conditions; server behavior REF; proposed gameplay values OPEN",
+  "rows": [
+    {
+      "questId": 65824,
+      "quest": "折斷長槍的劍光",
+      "nativeId": "ClsGla101_00288",
+      "seq": 1,
+      "todo": [
+        {
+          "todoIndex": 0,
+          "qty": 1,
+          "text": "和懦弱的劍術士對話 和槍術士戰鬥",
+          "luaCounter": null,
+          "luaIsTodoChecked": {
+            "returns": true,
+            "label": "client-lua-static",
+            "lossy": true,
+            "note": "project decode of IsTodoChecked returns true where the client code is N <= GetQuestUI8xx(...); see packIsTodoChecked for the real expression (19 target quests only)"
+          }
+        }
+      ],
+      "listener_rows": [
+        {
+          "index": 0,
+          "listener": 1002296,
+          "conditionType": 0,
+          "conditionValue": 0,
+          "actorSpawnSeq": 1,
+          "actorDespawnSeq": 0,
+          "questUInt8A": 1,
+          "behavior": 0
+        },
+        {
+          "index": 1,
+          "listener": 1245,
+          "conditionType": 3,
+          "conditionValue": 3976825,
+          "actorSpawnSeq": 1,
+          "actorDespawnSeq": 0,
+          "questUInt8A": 5,
+          "behavior": 0
+        },
+        {
+          "index": 2,
+          "listener": 1245,
+          "conditionType": 3,
+          "conditionValue": 3976826,
+          "actorSpawnSeq": 1,
+          "actorDespawnSeq": 0,
+          "questUInt8A": 5,
+          "behavior": 0
+        },
+        {
+          "index": 3,
+          "listener": 1002296,
+          "conditionType": 0,
+          "conditionValue": 0,
+          "actorSpawnSeq": 2,
+          "actorDespawnSeq": 1,
+          "questUInt8A": 1,
+          "behavior": 0
+        },
+        {
+          "index": 4,
+          "listener": 1001739,
+          "conditionType": 0,
+          "conditionValue": 0,
+          "actorSpawnSeq": 3,
+          "actorDespawnSeq": 2,
+          "questUInt8A": 1,
+          "behavior": 0
+        },
+        {
+          "index": 5,
+          "listener": 2001756,
+          "conditionType": 0,
+          "conditionValue": 0,
+          "actorSpawnSeq": 4,
+          "actorDespawnSeq": 3,
+          "questUInt8A": 1,
+          "behavior": 0
+        },
+        {
+          "index": 6,
+          "listener": 1003945,
+          "conditionType": 0,
+          "conditionValue": 0,
+          "actorSpawnSeq": 4,
+          "actorDespawnSeq": 255,
+          "questUInt8A": 1,
+          "behavior": 0
+        },
+        {
+          "index": 7,
+          "listener": 1003945,
+          "conditionType": 0,
+          "conditionValue": 0,
+          "actorSpawnSeq": 5,
+          "actorDespawnSeq": 4,
+          "questUInt8A": 1,
+          "behavior": 0
+        },
+        {
+          "index": 8,
+          "listener": 1001739,
+          "conditionType": 0,
+          "conditionValue": 0,
+          "actorSpawnSeq": 255,
+          "actorDespawnSeq": 5,
+          "questUInt8A": 1,
+          "behavior": 0
+        }
+      ],
+      "local_lua_is_todo_checked": [
+        {
+          "seq": 0,
+          "todoIndex": null,
+          "returns": false,
+          "condition": "p1:GetQuestSequence(p0:GetQuestId()) == SEQ_0"
+        },
+        {
+          "seq": null,
+          "todoIndex": 0,
+          "returns": true,
+          "condition": "p2 == 0"
+        },
+        {
+          "seq": null,
+          "todoIndex": 1,
+          "returns": true,
+          "condition": "not (p2 == 0) and p2 == 1"
+        },
+        {
+          "seq": null,
+          "todoIndex": 2,
+          "returns": true,
+          "condition": "not (p2 == 0) and not (p2 == 1) and p2 == 2"
+        },
+        {
+          "seq": null,
+          "todoIndex": 3,
+          "returns": true,
+          "condition": "not (p2 == 0) and not (p2 == 1) and not (p2 == 2) and p2 == 3"
+        },
+        {
+          "seq": null,
+          "todoIndex": 4,
+          "returns": true,
+          "condition": "not (p2 == 0) and not (p2 == 1) and not (p2 == 2) and not (p2 == 3) and p2 == 4"
+        },
+        {
+          "seq": null,
+          "todoIndex": 5,
+          "returns": false,
+          "condition": "not (p2 == 0) and not (p2 == 1) and not (p2 == 2) and not (p2 == 3) and not (p2 == 4) and p2 == 5"
+        }
+      ],
+      "local_lua_is_accept_event": [
+        {
+          "seq": 1,
+          "actorDefine": "ACTOR1",
+          "actorValue": 1002296,
+          "counterVar": null,
+          "thresholdAtLeast": null,
+          "returns": true,
+          "meaning": "returns True for this sequence/actor (no counter condition)",
+          "condition": "p1:GetQuestSequence(p0:GetQuestId()) == SEQ_1 and p3 == ACTOR1"
+        },
+        {
+          "seq": 1,
+          "actorDefine": null,
+          "actorValue": null,
+          "counterVar": null,
+          "thresholdAtLeast": null,
+          "returns": true,
+          "meaning": "returns True for this sequence/actor (no counter condition)",
+          "condition": "p1:GetQuestSequence(p0:GetQuestId()) == SEQ_1 and not (p3 == ACTOR1) and p4 == ENEMY0"
+        },
+        {
+          "seq": 1,
+          "actorDefine": null,
+          "actorValue": null,
+          "counterVar": null,
+          "thresholdAtLeast": null,
+          "returns": true,
+          "meaning": "returns True for this sequence/actor (no counter condition)",
+          "condition": "p1:GetQuestSequence(p0:GetQuestId()) == SEQ_1 and not (p3 == ACTOR1) and not (p4 == ENEMY0) and p4 == ENEMY1"
+        },
+        {
+          "seq": 4,
+          "actorDefine": "EOBJECT0",
+          "actorValue": 2001756,
+          "counterVar": "UI8AL",
+          "thresholdAtLeast": 1,
+          "returns": false,
+          "meaning": "returns False once UI8AL >= 1",
+          "condition": "p1:GetQuestSequence(p0:GetQuestId()) == SEQ_4 and p3 == EOBJECT0 and 1 <= p1:GetQuestUI8AL(p0:GetQuestId())"
+        },
+        {
+          "seq": 4,
+          "actorDefine": "EOBJECT0",
+          "actorValue": 2001756,
+          "counterVar": null,
+          "thresholdAtLeast": null,
+          "returns": true,
+          "meaning": "returns True for this sequence/actor (no counter condition)",
+          "condition": "p1:GetQuestSequence(p0:GetQuestId()) == SEQ_4 and p3 == EOBJECT0"
+        },
+        {
+          "seq": 4,
+          "actorDefine": "ACTOR2",
+          "actorValue": 1003945,
+          "counterVar": null,
+          "thresholdAtLeast": null,
+          "returns": true,
+          "meaning": "returns True for this sequence/actor (no counter condition)",
+          "condition": "p1:GetQuestSequence(p0:GetQuestId()) == SEQ_4 and not (p3 == EOBJECT0) and p3 == ACTOR2"
+        }
+      ],
+      "server_reference": {
+        "path": "work/world-evidence-pack/v2/research_completion/rewards_scripts/sources/Sapphire/src/scripts/quest/classquest/DoW/GLA/ClsGla101.cpp",
+        "lines": "102-135",
+        "sha256": "13241bb06a6aa07056ea726ab303c88e82d6d2b5862f0db956aaac3f67036c8a",
+        "tier": "REF only, not executed or copied"
+      },
+      "status": "OPEN",
+      "correction": "blockedCounters guard proposal; no UI8 threshold adopted"
+    },
+    {
+      "questId": 65843,
+      "quest": "礦石狂",
+      "nativeId": "SubWil064_00307",
+      "seq": 1,
+      "todo": [
+        {
+          "todoIndex": 0,
+          "qty": 0,
+          "text": "把大塊銀礦石擺在岩盤的裂痕上",
+          "luaCounter": null,
+          "luaIsTodoChecked": {
+            "returns": true,
+            "label": "client-lua-static",
+            "lossy": true,
+            "note": "project decode of IsTodoChecked returns true where the client code is N <= GetQuestUI8xx(...); see packIsTodoChecked for the real expression (19 target quests only)"
+          }
+        }
+      ],
+      "listener_rows": [
+        {
+          "index": 0,
+          "listener": 2000268,
+          "conditionType": 0,
+          "conditionValue": 0,
+          "actorSpawnSeq": 1,
+          "actorDespawnSeq": 255,
+          "questUInt8A": 1,
+          "behavior": 0
+        },
+        {
+          "index": 1,
+          "listener": 2000268,
+          "conditionType": 0,
+          "conditionValue": 0,
+          "actorSpawnSeq": 1,
+          "actorDespawnSeq": 0,
+          "questUInt8A": 8,
+          "behavior": 0
+        },
+        {
+          "index": 2,
+          "listener": 187,
+          "conditionType": 3,
+          "conditionValue": 3785130,
+          "actorSpawnSeq": 1,
+          "actorDespawnSeq": 0,
+          "questUInt8A": 5,
+          "behavior": 0
+        },
+        {
+          "index": 3,
+          "listener": 187,
+          "conditionType": 3,
+          "conditionValue": 3785131,
+          "actorSpawnSeq": 1,
+          "actorDespawnSeq": 0,
+          "questUInt8A": 5,
+          "behavior": 0
+        },
+        {
+          "index": 4,
+          "listener": 187,
+          "conditionType": 3,
+          "conditionValue": 3785134,
+          "actorSpawnSeq": 1,
+          "actorDespawnSeq": 0,
+          "questUInt8A": 5,
+          "behavior": 0
+        },
+        {
+          "index": 5,
+          "listener": 1001447,
+          "conditionType": 0,
+          "conditionValue": 0,
+          "actorSpawnSeq": 255,
+          "actorDespawnSeq": 1,
+          "questUInt8A": 1,
+          "behavior": 0
+        }
+      ],
+      "local_lua_is_todo_checked": [
+        {
+          "seq": 0,
+          "todoIndex": null,
+          "returns": false,
+          "condition": "p1:GetQuestSequence(p0:GetQuestId()) == SEQ_0"
+        },
+        {
+          "seq": null,
+          "todoIndex": 0,
+          "returns": true,
+          "condition": "p2 == 0"
+        },
+        {
+          "seq": null,
+          "todoIndex": 1,
+          "returns": false,
+          "condition": "not (p2 == 0) and p2 == 1"
+        }
+      ],
+      "local_lua_is_accept_event": [
+        {
+          "seq": 1,
+          "actorDefine": "EOBJECT0",
+          "actorValue": 2000268,
+          "counterVar": null,
+          "thresholdAtLeast": null,
+          "returns": true,
+          "meaning": "returns True for this sequence/actor (no counter condition)",
+          "condition": "p1:GetQuestSequence(p0:GetQuestId()) == SEQ_1 and p3 == EOBJECT0"
+        },
+        {
+          "seq": 1,
+          "actorDefine": null,
+          "actorValue": null,
+          "counterVar": null,
+          "thresholdAtLeast": null,
+          "returns": true,
+          "meaning": "returns True for this sequence/actor (no counter condition)",
+          "condition": "p1:GetQuestSequence(p0:GetQuestId()) == SEQ_1 and not (p3 == EOBJECT0) and p4 == ENEMY0"
+        },
+        {
+          "seq": 1,
+          "actorDefine": null,
+          "actorValue": null,
+          "counterVar": null,
+          "thresholdAtLeast": null,
+          "returns": true,
+          "meaning": "returns True for this sequence/actor (no counter condition)",
+          "condition": "p1:GetQuestSequence(p0:GetQuestId()) == SEQ_1 and not (p3 == EOBJECT0) and not (p4 == ENEMY0) and p4 == ENEMY1"
+        },
+        {
+          "seq": 1,
+          "actorDefine": null,
+          "actorValue": null,
+          "counterVar": null,
+          "thresholdAtLeast": null,
+          "returns": true,
+          "meaning": "returns True for this sequence/actor (no counter condition)",
+          "condition": "p1:GetQuestSequence(p0:GetQuestId()) == SEQ_1 and not (p3 == EOBJECT0) and not (p4 == ENEMY0) and not (p4 == ENEMY1) and p4 == ENEMY2"
+        }
+      ],
+      "server_reference": {
+        "path": "work/world-evidence-pack/v2/research_completion/rewards_scripts/sources/Sapphire/src/scripts/quest/subquest/thanalan_central/SubWil064.cpp",
+        "lines": "84-112,146-161",
+        "sha256": "53fce7ef6e78c45fd83be62296bc9e4be4c6738f5223ccbf23196bf355889f50",
+        "tier": "REF only, not executed or copied"
+      },
+      "status": "OPEN",
+      "correction": "blockedCounters guard proposal; no UI8 threshold adopted"
+    }
+  ]
+}

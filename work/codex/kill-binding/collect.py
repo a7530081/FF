@@ -1,0 +1,19 @@
+from pathlib import Path
+import json,sys,hashlib,collections
+R=Path(__file__).resolve().parents[3];O=Path(__file__).resolve().parent;G=Path('D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd');sys.path.insert(0,str(R/'tools/job_audit'));from local_excel import read_sheet
+raw=(R/'work/e25d/out/kill-evidence.json').read_bytes();ev=json.loads(raw);cand=[x for x in ev['rows'] if x['decision']=='candidate'];rr=(R/'work/quest-data/cache/records.json').read_bytes();rec=json.loads(rr)
+names=read_sheet(G,'BNpcName',source_columns={0});name={k:v['Column0'] for k,v in names.rows.items()};byname=collections.defaultdict(list)
+for k,v in name.items():byname[v].append(k)
+lrids={x['layoutLevelRow'] for x in cand if x['layoutLevelRow']}|{3976825,3976826,3785130,3785131,3785134};levels=read_sheet(G,'Level',R/'tools/engine_route/town_schemas',row_ids=lrids);bases=read_sheet(G,'BNpcBase',row_ids={x['bnpcBaseId'] for x in cand}|{1245,187},source_columns={0})
+questtexts={};sources={}
+for q in sorted({x['questId'] for x in cand}|{65824,65843}):
+ nid=rec[str(q)]['nativeId'];sub=nid.split('_')[1][:3];sn=f'quest/{sub}/{nid}';s=read_sheet(G,sn);questtexts[q]=s.rows;sources[q]={'sheet':sn,'sources':s.sources,'rows':len(s.rows)}
+result=[]
+for old in cand:
+ q,seq,b=old['questId'],old['seq'],old['bnpcBaseId'];st=next(x for x in rec[str(q)]['steps'] if x.get('seq')==seq);want={f'SEQ_{seq:02}',f'SEQ_{seq+1:02}'}|{f"TODO_{t['todoIndex']:02}" for t in st.get('todos',[]) if isinstance(t.get('todoIndex'),int)};selected=[r for r in questtexts[q].values() if any((r.get('Column0')or'').endswith(w) for w in want)];pairs=[]
+ for n,pair in old['pairs'].items():
+  n=int(n);nm=name.get(n);hits=[r.get('Column0') for r in selected if nm and nm in (r.get('Column1')or'')];pairs.append({'bnpcNameId':n,'name':nm,'old_name_matches':nm==pair['name'],'local_step_text_rows':hits,'duplicate_name_row_ids':byname[nm],'pairing_tier':'INFERRED: reused community/legacy pair; native Level has no BNpcName link','pairing_evidence':pair['evidence']})
+ level=levels.rows.get(old['layoutLevelRow']);allhits=[p for p in pairs if p['local_step_text_rows']];assert not allhits,(q,seq,b)
+ result.append({'questId':q,'quest':rec[str(q)]['name'],'seq':seq,'bnpcBaseId':b,'layoutLevelRow':old['layoutLevelRow'],'todoIndex':old['todoIndex'],'territories':old['territories'],'level':level,'level_object_matches_base':bool(level and level['Object']==b and level['Type']==9),'bnpcBase_exists':b in bases.rows,'candidates':pairs,'local_text_rows_checked':[r.get('Column0') for r in selected],'text_payload_macros':any(2 in bytes.fromhex(r.get('Column1RawHex','')) for r in selected),'status':'OPEN','reason':old['why'],'other_monsters_or_person':old['stepNamesOtherMonsters'],'searched_tables':['BNpcName','BNpcBase','Level',sources[q]['sheet']],'not_proven':'BNpcBase/territory/ModelChara cannot identify the displayed BNpcName; no step-scoped literal name match'})
+none=[x for x in ev['rows'] if x['decision']=='none'];out={'tier':'MEASURED-static file checks; pairings remain INFERRED; unresolved decision OPEN','count':len(result),'quests':len({x['questId'] for x in result}),'summary':{'new_bindings':0,'open':len(result),'base_exists':sum(x['bnpcBase_exists'] for x in result),'level_object_matches':sum(x['level_object_matches_base'] for x in result),'native_names_unchanged':all(p['old_name_matches'] for x in result for p in x['candidates'])},'inputs':{'kill_evidence_sha256':hashlib.sha256(raw).hexdigest(),'records_sha256':hashlib.sha256(rr).hexdigest()},'sources':{'BNpcName':names.sources,'BNpcBase':bases.sources,'Level':levels.sources,'quest_tables':sources},'rows':result,'outside_59_none':none}
+(O/'candidates.json').write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding='utf-8');print(json.dumps(out['summary']));print('sources',len(sources),'name candidates',sum(len(x['candidates']) for x in result))
