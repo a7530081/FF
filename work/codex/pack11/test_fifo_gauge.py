@@ -24,4 +24,5 @@ assert gw.dedupe_key(23,gw.encode(23,{'songFlags':0}))!=gw.dedupe_key(23,gw.enco
 b.a.char_class=24;b.c=types.SimpleNamespace(ipc=lambda *args:b.sent.append(args));b.sent=[]
 b.r_gauge({'jobId':'WHM','lilyTimerMs':0,'lilyTimerActive':False});b.r_gauge({'jobId':'WHM','lilyTimerMs':0,'lilyTimerActive':True});assert len(b.sent)==2
 b.r_gauge({'jobId':'WHM','lilyTimerMs':1000,'lilyTimerActive':True});assert len(b.sent)==2
-print(json.dumps({'status':'PASS','checks':17,'scope':'pure FIFO/shared allocator/respawn id/duplicate delete/pool exhaustion/gauge bytes/dedupe','network':'blocked bind/listen/connect'}))
+assert 'songTimerMs = me.BardSong?.RemainingMilliseconds(snap.Tick) ?? 0' in (P/'src/Reimagined.OriginalFront/Program.cs').read_text(encoding='utf-8')
+print(json.dumps({'status':'PASS','checks':18,'scope':'pure FIFO/shared allocator/respawn id/duplicate delete/pool exhaustion/gauge bytes/dedupe','network':'blocked bind/listen/connect'}))

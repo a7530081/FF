@@ -11,4 +11,8 @@ var mf=cat.Ability("blm.manafont").Gameplay;Check(mf.GetProperty("cooldownSecond
 var ice=Kit("THM",10);ice.Abilities.Clear();foreach(var id in new[]{"thm.blizzard","thm.fire","thm.umbral_aspects"})if(cat.Abilities.Any(a=>a.Id==id))ice.Abilities[id]=1;foreach(var a in cat.Abilities.Where(a=>a.Category==AbilityCategory.Innate&&a.JobIds.Contains("THM")&&a.MinPermanentLevel<=10))ice.Abilities[a.Id]=1;
 w=World(ice);Check(w.RequestAbility("p","thm.blizzard","dummy").Accepted,"blizzard refused");w.Advance(151);Check(w.Snapshot().Actors.Single().UmbralIce>0,"no UI");Check(w.RequestAbility("p","thm.fire","dummy").Accepted,"fire in ice refused");w.Advance(121);var elem=w.Snapshot().Actors.Single();Check(elem.UmbralIce==0&&elem.AstralFire==0,"fire must only clear ice");
 var whm=Kit("WHM",60);whm.Abilities["cnj.stone"]=1;w=World(whm);Check(w.Snapshot().Actors.Single().Resources!["lily"].GenerationElapsedMs==0,"initial lily timer");w.SetTarget("p","dummy");Check(w.RequestAbility("p","cnj.stone","dummy").Accepted,"WHM stone refused");w.Advance(420);var lily=w.Snapshot().Actors.Single().Resources!["lily"];Check(lily.GenerationActive&&lily.GenerationElapsedMs>0&&lily.GenerationElapsedMs<20000,"lily progress missing");
+var songClock=new BardSongSnapshot("brd.test",0,2700,null);long combatTick=900,hostTick=90000;
+Check(songClock.RemainingMilliseconds(combatTick)==30000,"song must use combat epoch, not host epoch");
+Check(songClock.RemainingMilliseconds(hostTick)==0,"test clocks must expose wrong-clock failure");
+Check(songClock.RemainingMilliseconds(0)==45000&&songClock.RemainingMilliseconds(2800)==0,"song timer clamp");
 Console.WriteLine(JsonSerializer.Serialize(new{status="PASS",checks,scope="public CombatWorld and catalog, no state/listeners/game"}));

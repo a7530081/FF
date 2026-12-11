@@ -55,7 +55,7 @@
          self.gauge_key = key
 --- a/src/Reimagined.Combat/Contracts.cs
 +++ b/src/Reimagined.Combat/Contracts.cs
-@@ -70,7 +70,7 @@
+@@ -70,11 +70,16 @@
      IReadOnlyDictionary<string, ResourceSnapshot>? Resources = null, IReadOnlyList<KitStatusSnapshot>? EffectStatuses = null,
      long AnimationLockUntil = 0, string? ComboLast = null, long ComboUntil = 0);
  /// <summary>A generic job resource (gauge, stacks, marker) in the snapshot "resources" view.</summary>
@@ -64,6 +64,16 @@
  /// <summary>A data-defined status (buff, debuff, DoT, HoT, shield) with its verbatim TC status name and id where known.</summary>
  public sealed record KitStatusSnapshot(string Id, string Name, string SourceId, string AbilityId, long StartedAt, long ExpiresAt,
      int Stacks, int SourceStatusId, string TargetId);
+-public sealed record BardSongSnapshot(string AbilityId, long StartedAt, long ExpiresAt, long? LastRepertoireAt);
++public sealed record BardSongSnapshot(string AbilityId, long StartedAt, long ExpiresAt, long? LastRepertoireAt)
++{
++    // ExpiresAt is a CombatWorld tick, independent of host/loading/zone clocks.
++    public int RemainingMilliseconds(long combatTick) =>
++        (int)Math.Clamp((ExpiresAt - combatTick) * 1000L / CombatWorld.TicksPerSecond, 0, 45000);
++}
+ public sealed record ArrowChargeSnapshot(int Group, int Available, int Maximum, long NextChargeAt);
+ public sealed record RecastSnapshot(long StartedAt, long ReadyAt, bool Shared);
+ public sealed record StatusSnapshot(string Id, string SourceId, long ExpiresAt, int DamagePerTick, long NextTickAt,
 --- a/src/Reimagined.Combat/JobResources.cs
 +++ b/src/Reimagined.Combat/JobResources.cs
 @@ -59,7 +59,15 @@
@@ -102,7 +112,7 @@
 +                    lilyTimerMs = res.GetValueOrDefault("lily")?.GenerationElapsedMs ?? 0,
 +                    lilyTimerActive = res.GetValueOrDefault("lily")?.GenerationActive ?? false,
 +                    songStartedAt = me.BardSong?.StartedAt,
-+                    songTimerMs = me.BardSong is {} song ? (int)Math.Clamp((song.ExpiresAt - tick) * 1000L / CombatWorld.TicksPerSecond, 0, 45000) : 0,
++                    songTimerMs = me.BardSong?.RemainingMilliseconds(snap.Tick) ?? 0,
 +                    // Low two bits only; last-played/coda have no authoritative model here.
 +                    songFlags = me.BardSong is {} playing ? (int)GameplayNumber(catalog.Ability(playing.AbilityId), "songGaugeKind") : 0,
                      resources = res.Where(r => r.Key != "mana").ToDictionary(r => r.Key, r => new[] { r.Value.Value, r.Value.Maximum }) });

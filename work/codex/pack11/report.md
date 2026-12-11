@@ -6,7 +6,7 @@
 |魔泉 100 或 120|TC Action158 Recast100ms=1200；Trait463 Lv84 說明縮至100秒；blackmage-v31.json cooldownByPermanentLevel 30:120,84:100|不改，非單一常數|
 |失血箭／死亡箭雨|Action110/117 MaxCharges=2；Trait445 Lv84 增至3；BardSong.ArrowPool 共用group10|ARC／BRD50為2，BRD84為3，既有程式已正確|
 |冰狀態用火焰|TC 本地描述與 oppositeElementOnlyClears 相符；C#檢查先造 UI 再 Fire，最後 AF=UI=0|不改；沒有多送雲砧|
-|生成索引|原先最低可用索引與3秒冷卻仍可能太早重用|改共享 FIFO，free 末端回收；重生繼續用單調增加 entity id。200 上限不變，舊高索引顯示問題仍須實機驗|
+|生成索引|原先最低可用索引與3秒冷卻仍可能太早重用|改共享 FIFO，free 末端回收；重生繼續用單調增加 entity id。1–199 索引池不變，舊高索引顯示問題仍須實機驗|
 |WHM|原規則有百合20秒戰鬥累積，host漏傳progress|snapshot輸出elapsed/active，host傳lilyTimerMs，啟停納入去重。滿層計時策略未改，仍需實機核對|
 |BRD|原規則有Song快照，host/encoder漏SongTimer及SongFlags|傳45秒內剩餘ms、低兩位歌種；歌種1/2/3只具本機收錄 REF enum，非台服實機證據。coda/last-played不捏造|
 |EffectResult|E24已有HP/死亡延遲，但還沒送結果封包|只做未接線排程草稿；opcode、格式接受度、逐技能延遲由Claude實機驗證|
@@ -21,4 +21,8 @@
 
 合併注意：Claude現正在修改同一路徑，補丁基準不包含那些未提交修改。請先審閱／合併，不能直接覆蓋或把apply-check基準通過當成目前主線可無衝突套用。EffectResult草稿不接線、不送猜測封包。
 
-實際結果：C#專用14項、FIFO/量表17項與排程草稿全通過；三項建置0警告0錯誤；JobSim736/12/26/27均0錯誤且SHA相同；24場舊紀錄summary逐欄完全相同。完整golden後僅補保留既有max=0但value非0的snapshot條件、移除過期註解；該metadata保留修正經final-combat再驗，不重跑不讀Resources欄的完整trace。沒有新增遊戲實測。
+實際結果：C#專用17項、FIFO/量表18項與排程草稿全通過；三項建置0警告0錯誤；JobSim736/12/26/27均0錯誤且SHA相同；24場舊紀錄summary逐欄完全相同。完整golden後僅補保留既有max=0但value非0的snapshot條件、移除過期註解；該metadata保留修正經final-combat再驗，不重跑不讀Resources欄的完整trace。沒有新增遊戲實測。
+
+交叉審查修正：歌曲 ExpiresAt 屬 CombatWorld，不能減 host tick。已改為 BardSongSnapshot.RemainingMilliseconds(snap.Tick)，新增戰鬥tick900／host tick90000的差異時基測例；final build與C#17、Python18均通過。此host輸出錯誤不在JobSim trace內，因此以專用測例補驗，不以golden相同掩蓋。
+
+已知校時缺口 OPEN：過場／loading hold 期間規則tick停止，但用戶端量表可自行tick；resume epoch尚未穿過host和bridge兩層去重。相同歌曲/資源恢復後可能未重送校時，不能宣稱全程同步。需要Claude在實機決定並驗證resume重送策略；既有Polyglot也有類似缺口。

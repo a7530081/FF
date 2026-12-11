@@ -1,0 +1,17 @@
+{
+  "review": "independent read-only cross-check by portable_paths agent",
+  "findings": [
+    {
+      "issue": "BRD expiresAt/world vs host clock mismatch",
+      "status": "FIXED in Codex patch only",
+      "implementation": "BardSongSnapshot.RemainingMilliseconds(snap.Tick)",
+      "verification": "worldTick900/hostTick90000 C# plus adapter source check; final front build0, C#17, Python18"
+    },
+    {
+      "issue": "same song timer after scene/loading hold may not resync",
+      "status": "OPEN",
+      "reason": "host/bridge keys have no resume epoch; no live test this round"
+    }
+  ],
+  "golden_limit": "JobSim traces do not exercise host wire timer calculation; unchanged golden alone did not catch this issue"
+}
