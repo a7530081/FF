@@ -78,3 +78,10 @@ Quests42→43→47→47、前端62/62，736＋12／26／27循環樣本各層與�
 實際C#reader載入312 kits／823 attacks；135未綁定與26物件／21步驟均列證據。
 產物：pack10/report.md、mob-skills.json、timelines/及原始靜態JSON。
 待決：INFERRED排程／傷害與時間軸consumer；未實機、主程式未改。
+
+## 任務6：戰鬥時序與量表離線提案
+
+7檔FIFO/量表修補、未接線EffectResult草稿、114列歷史稽核與9職業矩陣完成。
+C#14、Python17、四組736/12/26/27樣本雜湊一致，24場歷史時序summary重算一致。
+產物：pack11/report.md、fifo-gauge.patch、effect-result-design.md、audit-items.md及結構化證據。
+待決：MNK/NIN/SMN等模型缺口、歌種REF語意、EffectResult格式與延遲仍須Claude實機；主程式未改。

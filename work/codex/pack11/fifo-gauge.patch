@@ -1,0 +1,173 @@
+--- a/work/original-client-run/bridge_front.py
++++ b/work/original-client-run/bridge_front.py
+@@ -270,8 +270,7 @@
+ 
+ 
+ # ---------------------------------------------------------------------------------------------------------------- rules link
+-# E22: seconds a freed NpcSpawn index rests before reuse (implementation_choice; see r_spawn)
+-INDEX_COOL_S = 3.0
++# Codex proposal: actor indices use FIFO, independent of wall-clock cooldown.
+ 
+ class Link:
+     """One loopback JSON-lines connection to the .NET rules host; messages are dispatched to the active zone connection."""
+@@ -492,7 +491,7 @@
+         c = self.c
+         if not c.free:
+             return None
+-        idx = min(c.free); c.free.remove(idx)
++        idx = c.free.pop(0)
+         aid = c.next_id; c.next_id += 1
+         return idx, aid
+ 
+@@ -3093,13 +3092,8 @@
+         rid = m['id']
+         if rid in self.actors or not self.free:
+             return
+-        # E5: always the lowest free spawn index (e5b: after a few teleports indices passed ~130 and those NpcSpawns never
+-        # rendered, nor did the allies' party rows; the client-side index limit itself is not measured)
+-        # E22 (e22-pthm1 batch 2, MEASURED: m140.3927737 deleted from idx 49 and spawned again into idx 49 0.48 s later; the client never
+-        # sent a request for that target, 47 intents) implementation_choice: an index freed less than INDEX_COOL_S ago is used last
+-        cool = getattr(self, 'freed_at', {}); now_t = time.time()
+-        warm = [i for i in self.free if now_t - cool.get(i, 0.0) >= INDEX_COOL_S]
+-        idx = min(warm) if warm else min(self.free); self.free.remove(idx); aid = self.next_id; self.next_id += 1
++        # FIFO shared with event NPCs: a released index is appended at the tail.
++        idx = self.free.pop(0); aid = self.next_id; self.next_id += 1
+         if idx >= 100:
+             self.L('SPAWN index %d >= 100 (%d actors shown): may not render' % (idx, len(self.actors)))
+         pos = (m['x'], m['y'], m['z']); rot = m.get('rot', 0.0)
+@@ -3141,8 +3135,6 @@
+             return
+         self.send('DeleteActor', e3.p_delete_actor(a['index'], a['id']), src=a['id'])
+         self.free.append(a['index']); self.hate.discard(a['id'])
+-        if not hasattr(self, 'freed_at'): self.freed_at = {}
+-        self.freed_at[a['index']] = time.time()
+         self.status_lists.pop(m['id'], None); self.status_sent.pop(m['id'], None)
+         for k in ('hp_q', 'death_q', 'hit_at'):      # E24 timing: nothing held for a removed actor
+             self.__dict__.get(k, {}).pop(m['id'], None)
+@@ -4203,7 +4195,7 @@
+         if not getattr(self.a, 'bridge_gauge', 1) or not gw.has_gauge(self.a.char_class) or self.__dict__.get('gauge_raw_mute'):
+             return
+         payload = gw.encode(self.a.char_class, m)
+-        key = gw.dedupe_key(self.a.char_class, payload)
++        key = (gw.dedupe_key(self.a.char_class, payload), bool(m.get("lilyTimerActive")), m.get("songStartedAt"))
+         if key == getattr(self, 'gauge_key', None):
+             return
+         self.gauge_key = key
+--- a/src/Reimagined.Combat/Contracts.cs
++++ b/src/Reimagined.Combat/Contracts.cs
+@@ -70,7 +70,7 @@
+     IReadOnlyDictionary<string, ResourceSnapshot>? Resources = null, IReadOnlyList<KitStatusSnapshot>? EffectStatuses = null,
+     long AnimationLockUntil = 0, string? ComboLast = null, long ComboUntil = 0);
+ /// <summary>A generic job resource (gauge, stacks, marker) in the snapshot "resources" view.</summary>
+-public sealed record ResourceSnapshot(int Value, int Maximum);
++public sealed record ResourceSnapshot(int Value, int Maximum, int GenerationElapsedMs = 0, bool GenerationActive = false);
+ /// <summary>A data-defined status (buff, debuff, DoT, HoT, shield) with its verbatim TC status name and id where known.</summary>
+ public sealed record KitStatusSnapshot(string Id, string Name, string SourceId, string AbilityId, long StartedAt, long ExpiresAt,
+     int Stacks, int SourceStatusId, string TargetId);
+--- a/src/Reimagined.Combat/JobResources.cs
++++ b/src/Reimagined.Combat/JobResources.cs
+@@ -59,7 +59,15 @@
+         Add("astralSoul", actor.AstralSoul, SoulMaximum(actor));
+         Add("paradox", actor.Paradox ? 1 : 0, ParadoxEligible(actor) ? 1 : 0);
+         Add("mana", actor.Mana, actor.MaxMana);
+-        foreach (var r in KitResources(actor).Where(r => !view.ContainsKey(r.Id))) Add(r.Id, actor.Gauge(r.Id), GaugeMaximum(actor, r.Id));
++        foreach (var r in KitResources(actor).Where(r => !view.ContainsKey(r.Id)))
++        {
++            var maximum = GaugeMaximum(actor, r.Id);
++            if (maximum <= 0 && actor.Gauge(r.Id) == 0) continue;
++            var active = maximum > 0 && actor.Health > 0 && r.GenerationSeconds > 0 && actor.GaugeGenerationAt.ContainsKey(r.Id);
++            var elapsed = active ? (int)Math.Clamp((Seconds(r.GenerationSeconds) - Math.Max(0, actor.GaugeGenerationAt[r.Id] - Tick))
++                * 1000L / TicksPerSecond, 0, r.GenerationSeconds * 1000) : 0;
++            view[r.Id] = new(actor.Gauge(r.Id), maximum, elapsed, active);
++        }
+         return view;
+     }
+ 
+--- a/src/Reimagined.OriginalFront/Program.cs
++++ b/src/Reimagined.OriginalFront/Program.cs
+@@ -2481,6 +2481,9 @@
+             // ActorGauge 987 payload per ClassJob (work/lane-gauges/gauge_wire.json). The key leaves the timer out (the client ticks it).
+             var res = me.Resources ?? new Dictionary<string, ResourceSnapshot>();
+             var resKey = string.Join(",", res.Where(r => r.Key != "mana").OrderBy(r => r.Key, StringComparer.Ordinal).Select(r => $"{r.Key}={r.Value.Value}/{r.Value.Maximum}"));
++            // Timer progress does not trigger per-tick sends; start/stop and song replacement do.
++            resKey += "|timers=" + string.Join(",", res.Where(r => r.Value.GenerationActive).Select(r => r.Key)) +
++                $"|song={me.BardSong?.AbilityId}:{me.BardSong?.ExpiresAt}";
+             var g = (me.JobId, me.AstralFire, me.UmbralIce, me.UmbralHearts, me.Polyglot, me.Paradox, me.EnochianActive, me.ElementalMaximum, me.AstralSoul, me.TankStanceActive, resKey);
+             if (g != shownGauge)
+             {
+@@ -2491,6 +2494,12 @@
+                 Emit(new { type = "gauge", jobId = me.JobId, astralFire = me.AstralFire, umbralIce = me.UmbralIce, umbralHearts = me.UmbralHearts,
+                     polyglot = me.Polyglot, paradox = me.Paradox, enochian = me.EnochianActive, elementalMaximum = me.ElementalMaximum,
+                     astralSoul = me.AstralSoul, polyglotTimerMs = polyMs, tankStance = me.TankStanceActive,
++                    lilyTimerMs = res.GetValueOrDefault("lily")?.GenerationElapsedMs ?? 0,
++                    lilyTimerActive = res.GetValueOrDefault("lily")?.GenerationActive ?? false,
++                    songStartedAt = me.BardSong?.StartedAt,
++                    songTimerMs = me.BardSong is {} song ? (int)Math.Clamp((song.ExpiresAt - tick) * 1000L / CombatWorld.TicksPerSecond, 0, 45000) : 0,
++                    // Low two bits only; last-played/coda have no authoritative model here.
++                    songFlags = me.BardSong is {} playing ? (int)GameplayNumber(catalog.Ability(playing.AbilityId), "songGaugeKind") : 0,
+                     resources = res.Where(r => r.Key != "mana").ToDictionary(r => r.Key, r => new[] { r.Value.Value, r.Value.Maximum }) });
+             }
+         }
+--- a/data/jobs/job-promotions.json
++++ b/data/jobs/job-promotions.json
+@@ -15,13 +15,13 @@
+     {"id":"brd.wardens_paean","name":"光陰神的禮讚凱歌","sourceActionIds":[3561],"sourceUnlockLevel":35,"requiredQuestId":66622,"iconId":2609,"minPermanentLevel":35,
+      "category":"tactical","jobIds":["BRD"],"familyId":"bard.paean","tags":["cleanse","support"],"gameplay":{"cleanseOrWard":true,"sourceStatusId":866,"rangeMeters":30,"durationSeconds":30,"cooldownSeconds":45}},
+     {"id":"brd.mages_ballad","requiredQuestId":66621,"name":"賢者的敘事謠","sourceActionIds":[114],"sourceUnlockLevel":30,"iconId":2602,"minPermanentLevel":30,
+-     "category":"tactical","jobIds":["BRD"],"familyId":"bard.ballad","tags":["song","support"],"gameplay":{"songDamageMultiplier":1.01,"songPriority":2,"radiusMeters":50,"durationSeconds":45,"cooldownSeconds":120,"sourceStatusId":2217,"repertoireIntervalSeconds":3,"repertoireChance":0.8,"arrowRecastReductionSeconds":7.5}},
++     "category":"tactical","jobIds":["BRD"],"familyId":"bard.ballad","tags":["song","support"],"gameplay":{"songDamageMultiplier":1.01,"songPriority":2,"songGaugeKind":1,"radiusMeters":50,"durationSeconds":45,"cooldownSeconds":120,"sourceStatusId":2217,"repertoireIntervalSeconds":3,"repertoireChance":0.8,"arrowRecastReductionSeconds":7.5}},
+     {"id":"whm.presence","requiredQuestId":66615,"name":"神速詠唱","sourceActionIds":[136],"sourceUnlockLevel":30,"iconId":2626,"minPermanentLevel":30,"category":"tactical","jobIds":["WHM"],"tags":["heal","burst"],
+      "gameplay":{"hasteMultiplier":0.8,"durationSeconds":15,"cooldownSeconds":120}},
+-    {"id": "brd.armys_paeon", "requiredQuestId":66623,"name": "軍神的讚美歌", "sourceActionIds": [116], "sourceUnlockLevel": 40, "iconId": 2603, "minPermanentLevel": 40, "category": "tactical", "jobIds": ["BRD"], "familyId": "bard.paeon", "tags": ["song", "support"], "gameplay": {"songDamageMultiplier": 1.01, "songPriority": 3, "radiusMeters": 50, "durationSeconds": 45, "cooldownSeconds": 120, "repertoireIntervalSeconds": 3, "repertoireChance": 0.8, "sourceStatusId": 2218}},
++    {"id": "brd.armys_paeon", "requiredQuestId":66623,"name": "軍神的讚美歌", "sourceActionIds": [116], "sourceUnlockLevel": 40, "iconId": 2603, "minPermanentLevel": 40, "category": "tactical", "jobIds": ["BRD"], "familyId": "bard.paeon", "tags": ["song", "support"], "gameplay": {"songDamageMultiplier": 1.01, "songPriority": 3, "songGaugeKind": 2, "radiusMeters": 50, "durationSeconds": 45, "cooldownSeconds": 120, "repertoireIntervalSeconds": 3, "repertoireChance": 0.8, "sourceStatusId": 2218}},
+     {"id": "brd.rain_of_death", "requiredQuestId":66624,"name": "死亡箭雨", "sourceActionIds": [117], "sourceUnlockLevel": 45, "iconId": 2605, "minPermanentLevel": 45, "category": "active", "jobIds": ["BRD"], "familyId": "bow.rain_of_death", "tags": ["ranged", "physical", "area"], "gameplay": {"element": "physical", "potency": 100, "radiusMeters": 8, "rangeMeters": 25, "castSeconds": 0, "arrowChargeGroup": 10, "chargeSeconds": 15, "baseCharges": 2, "chargesByJobLevel": {"BRD": {"84": 3}}}},
+     {"id": "brd.battle_voice", "requiredQuestId":66626,"name": "戰鬥之聲", "sourceActionIds": [118], "sourceUnlockLevel": 50, "iconId": 2601, "minPermanentLevel": 50, "category": "active", "jobIds": ["BRD"], "familyId": "bard.battle_voice", "tags": ["burst", "support"], "gameplay": {"ogcd": true, "cooldownSeconds": 120, "applyStatus": {"id": "battle_voice", "name": "戰鬥之聲", "sourceStatusId": 141, "target": "party", "radiusMeters": 30, "seconds": 20, "damageDealtMultiplier": 1.05}}},
+-    {"id": "brd.wanderers_minuet", "requiredQuestId":67250,"name": "放浪神的小步舞曲", "sourceActionIds": [3559], "sourceUnlockLevel": 52, "iconId": 2607, "minPermanentLevel": 52, "category": "tactical", "jobIds": ["BRD"], "familyId": "bard.minuet", "tags": ["song", "support"], "gameplay": {"songDamageMultiplier": 1.01, "songPriority": 1, "radiusMeters": 50, "durationSeconds": 45, "cooldownSeconds": 120, "repertoireIntervalSeconds": 3, "repertoireChance": 0.8, "sourceStatusId": 2216, "repertoireGaugeGain": {"repertoire": 1}}},
++    {"id": "brd.wanderers_minuet", "requiredQuestId":67250,"name": "放浪神的小步舞曲", "sourceActionIds": [3559], "sourceUnlockLevel": 52, "iconId": 2607, "minPermanentLevel": 52, "category": "tactical", "jobIds": ["BRD"], "familyId": "bard.minuet", "tags": ["song", "support"], "gameplay": {"songDamageMultiplier": 1.01, "songPriority": 1, "songGaugeKind": 3, "radiusMeters": 50, "durationSeconds": 45, "cooldownSeconds": 120, "repertoireIntervalSeconds": 3, "repertoireChance": 0.8, "sourceStatusId": 2216, "repertoireGaugeGain": {"repertoire": 1}}},
+     {"id": "brd.pitch_perfect", "name": "完美音調", "sourceActionIds": [7404], "sourceUnlockLevel": 52, "iconId": 2611, "minPermanentLevel": 52, "category": "active", "jobIds": ["BRD"], "familyId": "bard.pitch_perfect", "tags": ["ranged", "physical", "area", "gauge"], "gameplay": {"ogcd": true, "potency": 360, "radiusMeters": 5, "rangeMeters": 25, "castSeconds": 0, "cooldownSeconds": 1, "gaugeCost": {"repertoire": 3}}},
+     {"id": "brd.empyreal_arrow", "requiredQuestId":67251,"name": "九天連箭", "sourceActionIds": [3558], "sourceUnlockLevel": 54, "iconId": 2606, "minPermanentLevel": 54, "category": "active", "jobIds": ["BRD"], "familyId": "bard.empyreal", "tags": ["ranged", "physical"], "gameplay": {"ogcd": true, "potency": 240, "rangeMeters": 25, "castSeconds": 0, "cooldownSeconds": 15}},
+     {"id": "brd.sidewinder", "requiredQuestId":67254,"name": "側風誘導箭", "sourceActionIds": [3562], "sourceUnlockLevel": 60, "iconId": 2610, "minPermanentLevel": 60, "category": "active", "jobIds": ["BRD"], "familyId": "bard.sidewinder", "tags": ["ranged", "physical"], "gameplay": {"ogcd": true, "potency": 320, "rangeMeters": 25, "castSeconds": 0, "cooldownSeconds": 60}},
+--- a/work/original-client-run/gauge_wire.py
++++ b/work/original-client-run/gauge_wire.py
+@@ -96,12 +96,11 @@
+     ], gaps=['stance gem = Status 91 on the player (status path); MRD never shows the bar (Trait 249 is WAR-only)']),
+     (6, 24): dict(gauge='CNJ/WHM lily gauge (JobHudWHM0; CNJ has no HUD)', fields=[
+         F('LilyTimer', 4, '<H', 0, 20000, 'timer', 'MEASURED-STATIC',
+-          'lilyTimerMs (implementation_choice: optional key, NOT emitted by the rules today -> 0)',
++          'lilyTimerMs from ResourceSnapshot.GenerationElapsedMs (rules count-up)',
+           lambda m: top(m, 'lilyTimerMs')),
+         F('Lily', 6, '<B', 0, 3, 'value', 'MEASURED-STATIC', 'resources.lily', lambda m: res(m, 'lily')),
+         F('BloodLily', 7, '<B', 0, 3, 'value', 'MEASURED-STATIC', 'resources.bloodLily', lambda m: res(m, 'bloodLily')),
+-    ], gaps=['lily timer: the rules expose no lily progress; every gauge message resets the client count-up (tick 0x8ad370, '
+-             'in combat, cap 20000) to 0, so the bar restarts whenever a lily/blood lily changes']),
++    ], gaps=['full-cap timer behaviour still needs client verification; the existing rules generation policy is unchanged']),
+     (28,): dict(gauge='SCH aetherflow/fairy gauge (JobHudACN0/SCH0)', fields=[
+         F('Aetherflow', 2, '<B', 0, 3, 'value', 'MEASURED-STATIC', 'resources.aetherflow', lambda m: res(m, 'aetherflow')),
+         F('FairyGauge', 3, '<B', 0, 100, 'value', 'MEASURED-STATIC',
+@@ -119,12 +118,13 @@
+              'ACN: filler 0xe7f7b0 accepts ACN with the SCH layout (+8); which filler the ACN HUD uses is UNRESOLVED '
+              '(gauge-wire.md sec. 7.5); the SMN layout (payload 9) is encoded because the ACN gauge object is the SMN class']),
+     (5, 23): dict(gauge='ARC/BRD song gauge (JobHudBRD0; ARC has no HUD)', fields=[
++        F('SongTimer', 2, '<H', 0, 45000, 'timer', 'MEASURED-STATIC', 'songTimerMs from rules song expiry', lambda m: top(m, 'songTimerMs')),
++        F('SongFlags', 9, '<B', 0, 3, 'flags', 'REF', 'songGaugeKind; low bits only, enum semantics need live verification', lambda m: top(m, 'songFlags')),
+         F('Repertoire', 6, '<B', 0, 3, 'value', 'MEASURED-STATIC', 'resources.repertoire', lambda m: res(m, 'repertoire')),
+         F('SoulVoice', 7, '<B', 0, 100, 'value', 'MEASURED-STATIC',
+           'resources.soulVoice (implementation_choice: optional id, NOT in brd.kit.json today -> 0)',
+           lambda m: res(m, 'soulVoice')),
+-    ], gaps=['payload 2 u16 SongTimer (client-ticked) and 9 SongFlags (song kind bits0..1, MEASURED filler): the rules have no '
+-             'song state, sent 0, so the song part of the HUD stays empty while repertoire shows',
++    ], gaps=['song enum semantics are REF, not TC live-verified; last-played flags have no authoritative model',
+              'payload 8 RadiantFinaleCoda (REF): sent 0', 'soul voice has no rules source']),
+ }
+ # every other gauge class: zeroed payload (fields listed in the data file, all gaps)
+--- a/src/Reimagined.Runs/GameplayKeys.cs
++++ b/src/Reimagined.Runs/GameplayKeys.cs
+@@ -35,7 +35,7 @@
+         // Tank, healer and party duties.
+         ["stanceEnmityMultiplier"] = Kind.Behaviour, ["provoke"] = Kind.Behaviour, ["shirk"] = Kind.Behaviour,
+         ["interrupt"] = Kind.Behaviour, ["stunSeconds"] = Kind.Behaviour, ["raise"] = Kind.Behaviour, ["healFullHealth"] = Kind.Behaviour, ["grantsHawksEyeSeconds"] = Kind.Behaviour,
+-        ["songPriority"] = Kind.Parameter, ["repertoireGaugeGain"] = Kind.Parameter,
++        ["songPriority"] = Kind.Parameter, ["songGaugeKind"] = Kind.Parameter, ["repertoireGaugeGain"] = Kind.Parameter,
+         ["raiseHealthFraction"] = Kind.Parameter, ["requiresAllyTarget"] = Kind.Behaviour,
+         // Plan item B (docs/auto-rotation-design.md 4.2): gap closer movement, heal granted by an attack, MP returned by an attack, mitigation class for the tank ladder.
+         ["gapCloser"] = Kind.Behaviour, ["gapCloserStopMeters"] = Kind.Parameter, ["attackHealPotency"] = Kind.Parameter,
