@@ -1,6 +1,15 @@
-# 現在從這裡開始（12 月 11 日 21 時 50 分更新）
+# 現在從這裡開始（12 月 11 日 23 時 25 分更新）
 
 寫給今晚的 Claude Code 與 Codex。只有這一份是最新的。和 tonight.md、handbook.md、packages 衝突時以這一份與 code-check.md 為準，和磁碟衝突時以磁碟為準，和 AGENTS.md 衝突時以 AGENTS.md 為準並告訴擁有者。
+
+## 23 時 25 分更新：Codex 的修補檔在 main 上，這裡獨立套過一次
+
+main 在 a55dd3f，Claude Code 已經接上。work/codex/takeover/ 有四個修補檔與 README.md。下面是在沒有 Windows 與 dotnet 的環境、a55dd3f 的乾淨副本上做的檢查，給 Claude Code 套用時參考。
+
+- **01、02、03 照順序套完後的前端檢查（MEASURED，這裡）**：test_codex_cutscene 12/12、test_scene_flow 55 項、test_quest_battle_result 12/12、test_event_packets 68/68、test_duty_flow 44/44，兩邊能力清單一致（4 項），playable 187 筆。test_event_flow 60/62，失敗的兩項和套用前相同（缺一個沒上傳的本機檔、LF 與 CRLF 的逐位元組比較），不是修補檔造成的。.NET 的檢查這裡跑不了，要在擁有者電腦上跑 Quests.Checks 與整套。
+- **套 02 要注意換行**：儲存庫裡的修補檔全部是 LF（work/codex/.gitattributes 設了 `*.patch text eol=lf`），但 02 要改的三個 data 檔（data/original-client/quests/ 底下的 playable.json、data-ready-e25d.json、playable-before-after-e25d.json）在儲存庫裡存成 CRLF。這裡 `git apply --check` 嚴格模式失敗在這三個檔案與 tests/Reimagined.Quests.Checks/Program.cs 第 52 行（後者原因沒查清，OPEN）。加 `--ignore-whitespace` 可以套，但三個 data 檔會變成混合換行。擁有者電腦上 Codex 當初寫出的修補檔可能還留著 CR，所以先跑 `git apply --check`。嚴格模式過不了時：用 `--ignore-whitespace` 套，接著把那三個 data 檔的換行統一回 CRLF（或用產生器重新產生），用 `git ls-files --eol` 與 `git diff --stat` 確認只有預期的變動，再跑檢查。01 與 03 在這裡嚴格模式可以套。
+- **04 不要整份套**：Codex 自己標成草稿，65584、65917、65629 的專屬生怪還沒接。建議先到 03。
+- **起始區域還是缺口（讀自 Codex 的報告，這裡沒有重驗）**：66130 在 182，65575 的資料在 183，65643 在 181，三個起始區域的服務、可見層、轉場綁定都還是 OPEN，QuestCatalog.Reachable 只從 35 變成 37。只開過場動畫能力，實機不一定走得完三城的第一個主線。請在找擁有者上線之前先看 work/codex/takeover/ 的 territory-182.md 與 scene-order-65643.md，能離線補的先補，找擁有者時先講清楚這一輪預期看得到什麼、看不到什麼。
 
 ## 21 時 50 分更新：Claude Code 暫時連不上
 
