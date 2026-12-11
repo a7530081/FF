@@ -1,3 +1,11 @@
+<!-- task16-start -->
+## 任務16：快取清理唯讀清單
+可刪候選18項、39.31 GiB；主線逐檔保留1.13 GiB，另104.31 GiB待決。
+來源、影響、重建缺口與三份清單見cache-cleanup/report.md。
+刪除腳本只產出及靜態解析，連預覽都未執行，state/data未改。
+此段依共用規則留在本機總報告；本次依擁有者要求只提交cache-cleanup。
+<!-- task16-end -->
+
 <!-- task15-start -->
 ## 任務15：config與主線資料上傳
 3009797（config）、eb2fa9d（data非story）、9a7c772（story）已推送。
@@ -37,3 +45,22 @@ STATE、HANDOFF、TASKS 草稿均在 state-drafts/，未改根目錄狀態檔。
 原工具排序照指定產生；另保留 any/all、未知前置與前端閘門計算，未修改工具。
 模型前段為 cutscene（+2）、data 綜合缺口（再 +10）、scene-order（再 +9）；增加數是條件式靜態推估。
 三城在第一個主線受閘門阻擋，完整實機尚未驗收。詳 unlock/report.md。
+
+## 任務 13 進行中：R10 補查里程碑
+依擁有者指定 R10 唯讀核對，三張同版表的 EXH 雜湊、來源欄位索引、型別及位移全部相符。
+解決 EObj 舊 schema 21/20 差異；57 個技能獎勵 UnlockLink 全等於任務列號；已匯出 46 個 EventAction 候選。
+輸出見 lookups/report.md、01–08 JSON 及 r10-schema-verification.json。
+血量159、指定兌換商店與原始K2 listener配對仍OPEN，未改來源程式、資料或state。
+
+## code-check 9193c6f 複核里程碑
+已用 git fetch 與 git show 讀取，未 checkout 或套用遠端修改。
+磁碟再次核對 E25-A 有收尾、事件敵人在.NET、battle-result欄位不一致；修正 inventory/code-check-notes.md。
+前端純靜態補測 travel_flow 17/17、event_packets 71/71；其餘基線限制仍在。
+路徑修補提案僅在paths/，git apply --check通過；全目錄路徑／清理掃描仍在既有句柄46476執行中，後續等待同一程序。
+
+## 任務18：事件敵人接線
+
+離線 Quests.Checks 42/42 → 46/46；OriginalFront 建置通過。
+未改能力清單與固定任務數，主資料夾不變。
+產物：event-enemy/report.md、event-enemy-wiring.patch、evidence.json。
+待決：event-enemies 開放與 native 放棄路由、所有畫面驗收交由Claude／擁有者。
