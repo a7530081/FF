@@ -1,0 +1,167 @@
+diff --git a/data/original-client/quests/definitions-e25d.json b/data/original-client/quests/definitions-e25d.json
+index bc5bc52..8d10c94 100644
+--- a/data/original-client/quests/definitions-e25d.json
++++ b/data/original-client/quests/definitions-e25d.json
+@@ -129012,7 +129012,7 @@
+     },
+     {
+      "seq": 3,
+-     "type": "quest-battle",
++     "type": "instance-entry",
+      "targetEnpc": [],
+      "todos": [
+       {
+diff --git a/src/Reimagined.OriginalFront/DutyHost.cs b/src/Reimagined.OriginalFront/DutyHost.cs
+index 8c95bf4..e874d36 100644
+--- a/src/Reimagined.OriginalFront/DutyHost.cs
++++ b/src/Reimagined.OriginalFront/DutyHost.cs
+@@ -49,6 +49,14 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string,
+         ["tank"] = ["GLA", "MRD"], ["healer"] = ["CNJ", "ACN"], ["damage"] = ["ARC", "LNC", "PGL", "ROG", "THM"]
+     };
+ 
++    public object? OnInstanceDefeat(int? territory, int nameId, bool retreated, long tick)
++    {
++        if (retreated || Active is not { Phase: DutyPhase.Entered } session || session.Duty.Territory != territory
++            || session.BossesDown.Contains(nameId) || !session.Duty.Bosses.Any(b => b.BNpcNameId == nameId)) return null;
++        return Handle(new JsonObject { ["type"] = "duty-op", ["ctx"] = 0L, ["op"] = "event",
++            ["kind"] = "boss-down", ["bnpcName"] = nameId }, tick);
++    }
++
+     public IEnumerable<int> Unlocked()
+     {
+         var w = who();
+diff --git a/src/Reimagined.OriginalFront/Program.cs b/src/Reimagined.OriginalFront/Program.cs
+index 689372e..bb69355 100644
+--- a/src/Reimagined.OriginalFront/Program.cs
++++ b/src/Reimagined.OriginalFront/Program.cs
+@@ -2439,11 +2439,11 @@ public sealed class Bridge : IDisposable
+         // E24 duty combat world: a duty boss BNpcName dying in the instance -> duty-op event boss-down (clear on the final boss)
+         if (InDutyWorld)
+             foreach (var e in events)
+-                if (e.Kind == "enemy-defeated" && e.TargetId is { } slainD && !fields.RetreatedIds.Contains(slainD) && Defeated(v, slainD) is { } corpseD &&
+-                    dutyHost!.Active!.Duty.Bosses.Any(b => b.BNpcNameId == corpseD.BNpcNameId) && !dutyHost.Active.BossesDown.Contains(corpseD.BNpcNameId))
++                if (e.Kind == "enemy-defeated" && e.TargetId is { } slainD && Defeated(v, slainD) is { } corpseD &&
++                    dutyHost!.OnInstanceDefeat(fields.TerritoryOf(CharacterId), corpseD.BNpcNameId, fields.RetreatedIds.Contains(slainD), tick) is { } ans)
+                 {
+                     Console.WriteLine($"DUTY WORLD boss down {corpseD.BNpcNameId} (tick {tick})");
+-                    if (dutyHost.Handle(new JsonObject { ["type"] = "duty-op", ["ctx"] = 0L, ["op"] = "event", ["kind"] = "boss-down", ["bnpcName"] = corpseD.BNpcNameId }, tick) is { } ans) DutyAnswer(ans);
++                    DutyAnswer(ans);
+                     if (!InDuty) break;
+                 }
+         // items lane: the human's kill loot (loot.json BNpcName relations); the monster still exists in this view (removals come after events)
+diff --git a/src/Reimagined.Runs/ClientDuties.cs b/src/Reimagined.Runs/ClientDuties.cs
+index 630d471..a4fcc26 100644
+--- a/src/Reimagined.Runs/ClientDuties.cs
++++ b/src/Reimagined.Runs/ClientDuties.cs
+@@ -104,7 +104,8 @@ public sealed class DutySession
+         if (Phase != DutyPhase.Entered) return "not-in-duty";
+         if (Duty.Bosses.All(b => b.BNpcNameId != bnpcNameId)) return "not-a-boss";
+         BossesDown.Add(bnpcNameId);
+-        if (Duty.Bosses.Where(b => b.Role == "final").All(b => BossesDown.Contains(b.BNpcNameId))) Phase = DutyPhase.Cleared;
++        if (Duty.Bosses.Any(b => b.Role == "final" && b.BNpcNameId == bnpcNameId)
++            && Duty.Bosses.Where(b => b.Role == "final").All(b => BossesDown.Contains(b.BNpcNameId))) Phase = DutyPhase.Cleared;
+         return null;
+     }
+ 
+diff --git a/tests/Reimagined.Duty.Checks/Program.cs b/tests/Reimagined.Duty.Checks/Program.cs
+index 461b49d..0cfb145 100644
+--- a/tests/Reimagined.Duty.Checks/Program.cs
++++ b/tests/Reimagined.Duty.Checks/Program.cs
+@@ -143,6 +143,63 @@ Check("e24_level_sync_caps_the_run_and_survives_a_level_up_refresh", () =>
+     Eq(18, run.PermanentLevelAtEntry, "a level-up refresh keeps the sync");
+ });
+ 
++Check("incomplete_catalog_cannot_award_on_intermediate", () =>
++{
++    var incomplete = duties.Duties[4] with { Bosses = [new DutyBoss("intermediate", 1204, "fixture")] };
++    var session = new DutySession(incomplete, 1, [], default);
++    Eq(null, session.Enter(1));
++    Eq(null, session.BossDown(1204));
++    Eq(DutyPhase.Entered, session.Phase);
++});
++
++foreach (var (cfc, quest, waiting, next, territory, final) in new[]
++    { (4, 65781, 4, 255, 1036, 1206), (2, 66213, 2, 255, 1037, 73), (3, 66196, 3, 4, 1038, 101) })
++    Check($"arr_duty_{cfc}_registration_instance_defeat_award_quest_return", () =>
++    {
++        var source = JsonNode.Parse(File.ReadAllText(Path.Combine(project, "data/original-client/quests/definitions-e25d.json")))!;
++        var row = source["quests"]!.AsArray().Single(q => (int)q!["questId"]! == quest)!;
++        var path = Path.Combine(tmpRoot, $"quest-{quest}.json");
++        File.WriteAllText(path, new JsonObject { ["quests"] = new JsonArray(row.DeepClone()) }.ToJsonString());
++        var rules = new QuestRules(QuestCatalog.Load(path));
++        var log = new ClientQuestLog();
++        // Isolate the duty objective from earlier quest acceptance and the client scene route.
++        var progress = new QuestProgress { Seq = waiting };
++        using var runs = Fresh("arr-duty-" + cfc);
++        var host = new DutyHost(duties, runs, _ => Op(), _ => {}, () =>
++            ("THM", "damage", 20, log.Active.Keys.ToList(), (140, 2.5, 3.5, -4.5, 1.5)))
++            { ClearExp = DutyHost.LoadClearExp(Path.Combine(project, "data/original-client/duties")) };
++        long tick = 0;
++        JsonNode Send(string op) => Jn(host.Handle(new JsonObject { ["type"] = "duty-op", ["op"] = op, ["cfc"] = cfc }, ++tick)!);
++        Eq("duty-locked", (string?)Send("register")["reason"]);
++        log.Active.Add(quest, progress);
++        Eq("ready", (string?)Send("register")["action"]);
++        var entry = Send("commence");
++        Eq("enter", (string?)entry["action"]); Eq(territory, (int)entry["territory"]!); Eq(4, entry["party"]!.AsArray().Count);
++        True(host.OnInstanceDefeat(null, final, false, ++tick) is null);
++        True(host.OnInstanceDefeat(territory + 20, final, false, ++tick) is null);
++        True(host.OnInstanceDefeat(territory, final, true, ++tick) is null);
++        True(host.OnInstanceDefeat(territory, -1, false, ++tick) is null);
++        var mids = duties.Duties[cfc].Bosses.Where(b => b.Role == "mid").ToList();
++        True(mids.Count > 0);
++        foreach (var mid in mids)
++        {
++            Eq("state", (string?)Jn(host.OnInstanceDefeat(territory, mid.BNpcNameId, false, ++tick)!)["action"]);
++            True(host.OnInstanceDefeat(territory, mid.BNpcNameId, false, ++tick) is null);
++        }
++        var award = Jn(host.OnInstanceDefeat(territory, final, false, ++tick)!);
++        Eq("award", (string?)award["action"]); Eq("event", (string?)award["op"]); True((bool)award["firstClear"]!);
++        Eq(duties.Duties[cfc].ClearGil, (long)award["gil"]!); Eq(host.ClearExp[cfc], (long)award["exp"]!);
++        True(host.OnInstanceDefeat(territory, final, false, ++tick) is null);
++        Eq(0, rules.DutyCleared(log, cfc + 100).Count);
++        Eq(next, rules.DutyCleared(log, (int)award["cfc"]!).Single().Entry.Seq);
++        Eq(0, rules.DutyCleared(log, cfc).Count);
++        if (quest == 66196) { progress.Seq = 5; Eq(0, rules.DutyCleared(log, 3).Count); Eq(5, progress.Seq); }
++        var result = Send("leave");
++        Eq("return", (string?)result["action"]); Eq(140, (int)result["returnTerritory"]!);
++        Eq(2.5, (double)result["x"]!); Eq(3.5, (double)result["y"]!); Eq(-4.5, (double)result["z"]!);
++        Eq(1.5, (double)result["rot"]!); True(host.Active is null);
++    });
++
+ Console.WriteLine($"DUTY CHECKS {total - failed}/{total}");
+ return failed == 0 ? 0 : 1;
+ 
+diff --git a/work/e25d/tools/build_playable_e25d.py b/work/e25d/tools/build_playable_e25d.py
+index c876cf0..3654056 100644
+--- a/work/e25d/tools/build_playable_e25d.py
++++ b/work/e25d/tools/build_playable_e25d.py
+@@ -149,10 +149,29 @@ def is_rammbroes_talk(st, sd):
+                     for it in (sd or {}).get("interactions", [])))
+ 
+ 
++def correct_copperbell_step(record):
++    quest = json.loads((ROOT / "data/story/msq/quests/66196.json").read_bytes())
++    content = quest["content"]
++    duties = [(i["cfcId"], i["territoryId"]) for i in content["instanceContent"]]
++    battles = [(i["questBattleId"], i["territoryIds"]) for i in content["questBattles"]]
++    results = [(t["completesSeq"], a["id"]) for t in quest["objectives"]["todos"]
++               for a in t["targets"] if a["role"] == "content-result"]
++    todo, = [t for t in quest["objectives"]["todos"] if t["index"] == 2]
++    areas = [(a["levelId"], a["territoryId"]) for a in todo["levelDetails"]]
++    step, = [s for s in record["steps"] if s.get("seq") == 3]
++    if (quest["id"] != 66196 or duties != [(3, 1038)] or battles != [(44, [274])]
++            or results != [(3, 5010000), (5, 5020000)] or areas != [(4217168, 1038)]
++            or step["type"] not in ("quest-battle", "instance-entry")):
++        raise ValueError("66196 result conflicts with source objectives for Copperbell and QB44")
++    step["type"] = "instance-entry"
++
++
+ def overlay(qid, r, sd):
+     """E25-C: BNpcName bindings and kill counters from kill-bindings.json (evidence per row); records.json stays untouched"""
+     import copy
+     r = copy.deepcopy(r)
++    if qid == 66196:
++        correct_copperbell_step(r)
+     for st in r["steps"]:
+         if qid == 67636 and st.get("seq") == 1 and is_rammbroes_talk(st, sd):
+             st["type"] = "talk"

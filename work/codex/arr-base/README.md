@@ -12,7 +12,8 @@
 |09|event-enemy，普通計數與候選擺放|[09-event-enemy.patch](09-event-enemy/09-event-enemy.patch)，605a2ad 加 05–08、07b|Quests 55/55、Python 66/66、61/61、12/12；四組 SHA 一致|1/1/0，187 筆、171 筆能力篩選|物件成功、自然生怪與重生時機|
 |10|kill-binding，未決計數器與原生擺放校核|[10-kill-binding.patch](10-kill-binding/10-kill-binding.patch)，186bee6 加 05–09、07b|Quests 55/55、Python 67/67、61/61、12/12；四組 SHA 一致|1/1/0，187 筆、171 筆能力篩選|59 個名稱候選、隱藏計數、原生觸發|
 |10b（套在 10 後）|七組普通任務敵人原生擺放同步|[10b-placement-sync.patch](10-kill-binding/placement-sync/10b-placement-sync.patch)，186bee6 加前層|全量重建、Quests 55/55、Python 67/67、61/61、12/12；原戰鬥輸出重驗 SHA|同 10|實機觸發與出現順序|
-|後續（未開始）|11 instance-duty 與後續能力|待證明資料與封包欄位|待做|不得採上界為完成數|20B–D/21待做；20E已完成|
+|11|instance-duty，CFC 4／2／3|[11-instance-duty.patch](11-instance-duty/11-instance-duty.patch)，4e6d583 加前層|Duty 10/10、Quests 55/55、Python duty 44/44；雜湊紀錄見同層|1/1/0，清單 187，能力篩選 171|原版進出場、自然首領死亡與任務更新同場核對|
+|後續（未開始）|12 kill-k2 與後續能力|待證明資料與封包欄位|待做|不得採上界為完成數|20B–D/21待做；20E已完成|
 
 主表見roadmap.md；roadmap.json含521節點、三城折疊站、八起始分支、每步候選greedy分數、每個卡點、23CFC、data56、source行號/hash。evidence.json是小型可審核摘要。
 
