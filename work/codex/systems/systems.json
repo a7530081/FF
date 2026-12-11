@@ -1,0 +1,5462 @@
+[
+  {
+    "carriers": [],
+    "slug": "mounts",
+    "system": "坐騎與寵物",
+    "priority": 5,
+    "offline": 5,
+    "selected": true,
+    "minimum": "從本機列載入擁有項，控制上下騎及召出收回；同時只能一隻",
+    "persistence": "已解鎖坐騎與寵物、召喚狀態",
+    "live": "選單解鎖、禁騎區、換區及重登",
+    "sourceStatus": "已接上並有檢查",
+    "sources": [
+      {
+        "file": "work/original-client-run/bridge_front.py",
+        "line": 35
+      },
+      {
+        "file": "work/original-client-run/test_mount_actions.py",
+        "line": 1
+      },
+      {
+        "file": "src/Reimagined.Combat/ActorStatusEffects.cs",
+        "line": 109
+      },
+      {
+        "file": "src/Reimagined.Combat/AdditionalEffects.cs",
+        "line": 19
+      }
+    ],
+    "search": "Mount",
+    "tables": [
+      {
+        "table": "Mount",
+        "reference": "legacy/r6/catalog/schema/Mount.json",
+        "keys": 451,
+        "rows": 451,
+        "missingPages": [],
+        "fields": [
+          "Singular",
+          "Plural",
+          "Adjective",
+          "PossessivePronoun",
+          "StartsWithVowel",
+          "Unknown0",
+          "Pronoun",
+          "Article",
+          "Unknown1"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            54,
+            54
+          ],
+          "rows": [
+            451,
+            451
+          ],
+          "fieldLayouts": [
+            54,
+            54
+          ]
+        },
+        "sample": [
+          {
+            "id": 0,
+            "field": "Order",
+            "local": -1,
+            "ref": -1
+          },
+          {
+            "id": 0,
+            "field": "ExitMoveDist",
+            "local": 10,
+            "ref": 10
+          },
+          {
+            "id": 0,
+            "field": "ExitMoveSpeed",
+            "local": 10,
+            "ref": 10
+          }
+        ]
+      },
+      {
+        "table": "Companion",
+        "reference": "legacy/r6/catalog/schema/Companion.json",
+        "keys": 568,
+        "rows": 568,
+        "missingPages": [],
+        "fields": [
+          "Singular",
+          "Plural",
+          "Adjective",
+          "PossessivePronoun",
+          "StartsWithVowel",
+          "Unknown0",
+          "Pronoun",
+          "Article",
+          "Model"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            40,
+            40
+          ],
+          "rows": [
+            568,
+            568
+          ],
+          "fieldLayouts": [
+            40,
+            40
+          ]
+        },
+        "sample": [
+          {
+            "id": 0,
+            "field": "HP",
+            "local": 100,
+            "ref": 100
+          },
+          {
+            "id": 0,
+            "field": "Scale",
+            "local": 100,
+            "ref": 100
+          },
+          {
+            "id": 0,
+            "field": "WanderingWait",
+            "local": 8,
+            "ref": 8
+          }
+        ]
+      }
+    ],
+    "protocolCandidates": [],
+    "protocolStatus": "OPEN，原生 opcode 存在需另證系統語意、方向及欄位"
+  },
+  {
+    "carriers": [
+      [
+        "server_zone",
+        416,
+        "ItemInfo"
+      ],
+      [
+        "server_zone",
+        464,
+        "InventoryTransactionFinish"
+      ]
+    ],
+    "slug": "shops",
+    "system": "一般商店與兌換",
+    "priority": 5,
+    "offline": 5,
+    "selected": true,
+    "minimum": "按商店、數量、貨幣與背包空間完成一次交易；多方買賣略過",
+    "persistence": "貨幣與物品堆疊，共用物品交易紀錄",
+    "live": "購買取消、缺錢、滿包、刷新餘額",
+    "sourceStatus": "已接上並有檢查",
+    "sources": [
+      {
+        "file": "src/Reimagined.Runs/ShopCatalog.cs",
+        "line": 9
+      },
+      {
+        "file": "tests/Reimagined.Quests.Checks/Program.cs",
+        "line": 18
+      },
+      {
+        "file": "src/Reimagined.OriginalFront/Program.cs",
+        "line": 137
+      },
+      {
+        "file": "src/Reimagined.Runs/RunService.Quests.cs",
+        "line": 18
+      }
+    ],
+    "search": "ShopCatalog",
+    "tables": [
+      {
+        "table": "GilShop",
+        "reference": "legacy/r6/catalog/schema/GilShop.json",
+        "keys": 1107,
+        "rows": 1107,
+        "missingPages": [],
+        "fields": [
+          "Name",
+          "Icon",
+          "Quest",
+          "AcceptTalk",
+          "FailTalk",
+          "FestivalId",
+          "FestivalPhase",
+          "Unknown2"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            8,
+            8
+          ],
+          "rows": [
+            1107,
+            1107
+          ],
+          "fieldLayouts": [
+            8,
+            8
+          ]
+        }
+      },
+      {
+        "table": "GilShopItem",
+        "reference": "legacy/r6/catalog/schema/GilShopItem.json",
+        "keys": 1106,
+        "rows": 16282,
+        "missingPages": [],
+        "fields": [
+          "Item",
+          "QuestRequired[0]",
+          "QuestRequired[1]",
+          "AchievementRequired",
+          "StateRequired",
+          "Patch",
+          "Unknown_70_1",
+          "Unknown_70_2",
+          "Unknown1"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            10,
+            10
+          ],
+          "rows": [
+            16282,
+            16282
+          ],
+          "fieldLayouts": [
+            10,
+            10
+          ]
+        }
+      },
+      {
+        "table": "SpecialShop",
+        "reference": "legacy/r6/catalog/schema/SpecialShop.json",
+        "keys": 1427,
+        "rows": 1427,
+        "missingPages": [],
+        "fields": [
+          "Name",
+          "Item[0].ReceiveCount[0]",
+          "Item[0].ReceiveCount[1]",
+          "Item[0].CurrencyCost[0]",
+          "Item[0].CurrencyCost[1]",
+          "Item[0].CurrencyCost[2]",
+          "Item[0].Item[0]",
+          "Item[0].Item[1]",
+          "Item[0].Category[0]"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            2051,
+            2051
+          ],
+          "rows": [
+            1427,
+            1427
+          ],
+          "fieldLayouts": [
+            2051,
+            2051
+          ]
+        },
+        "sample": [
+          {
+            "id": 1769472,
+            "field": "Item[0].ReceiveCount[0]",
+            "local": 1,
+            "ref": 1
+          },
+          {
+            "id": 1769472,
+            "field": "Item[0].ReceiveCount[1]",
+            "local": 1,
+            "ref": 1
+          },
+          {
+            "id": 1769472,
+            "field": "Item[1].ReceiveCount[0]",
+            "local": 1,
+            "ref": 1
+          }
+        ]
+      }
+    ],
+    "protocolCandidates": [],
+    "protocolStatus": "OPEN，原生 opcode 存在需另證系統語意、方向及欄位"
+  },
+  {
+    "carriers": [],
+    "slug": "teleport",
+    "system": "傳送與以太之光",
+    "priority": 5,
+    "offline": 5,
+    "selected": true,
+    "minimum": "已共鳴的目的地才可計價與傳送；以角色位置更新返回",
+    "persistence": "已共鳴清單、金額及所在地",
+    "live": "同區、跨區、取消或無錢後位置",
+    "sourceStatus": "已接上並有檢查",
+    "sources": [
+      {
+        "file": "src/Reimagined.Runs/TravelFares.cs",
+        "line": 3
+      },
+      {
+        "file": "tests/Reimagined.Travel.Checks/Program.cs",
+        "line": 56
+      }
+    ],
+    "search": "TravelFares",
+    "tables": [
+      {
+        "table": "Aetheryte",
+        "reference": "legacy/r6/catalog/schema/Aetheryte.json",
+        "keys": 239,
+        "rows": 239,
+        "missingPages": [],
+        "fields": [
+          "Singular",
+          "Plural",
+          "Adjective",
+          "PossessivePronoun",
+          "StartsWithVowel",
+          "Unknown0",
+          "Pronoun",
+          "Article",
+          "Unknown1"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            25,
+            25
+          ],
+          "rows": [
+            239,
+            239
+          ],
+          "fieldLayouts": [
+            25,
+            25
+          ]
+        },
+        "sample": [
+          {
+            "id": 1,
+            "field": "Level[0]",
+            "local": 1360027,
+            "ref": 1360027
+          },
+          {
+            "id": 1,
+            "field": "Level[1]",
+            "local": 3785149,
+            "ref": 3785149
+          },
+          {
+            "id": 1,
+            "field": "Level[2]",
+            "local": 3785150,
+            "ref": 3785150
+          }
+        ]
+      },
+      {
+        "table": "Level",
+        "reference": "legacy/r6/catalog/schema/Level.json",
+        "keys": 59074,
+        "rows": 59074,
+        "missingPages": [],
+        "fields": [
+          "X",
+          "Y",
+          "Z",
+          "Yaw",
+          "Radius",
+          "Object",
+          "EventId",
+          "Map",
+          "Territory"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            10,
+            10
+          ],
+          "rows": [
+            59074,
+            59074
+          ],
+          "fieldLayouts": [
+            10,
+            10
+          ]
+        },
+        "sample": [
+          {
+            "id": 1034660,
+            "field": "Object",
+            "local": 1000003,
+            "ref": 1000003
+          },
+          {
+            "id": 1034660,
+            "field": "Map",
+            "local": 1,
+            "ref": 1
+          },
+          {
+            "id": 1034660,
+            "field": "Territory",
+            "local": 1,
+            "ref": 1
+          }
+        ]
+      }
+    ],
+    "protocolCandidates": [],
+    "protocolStatus": "OPEN，原生 opcode 存在需另證系統語意、方向及欄位"
+  },
+  {
+    "carriers": [
+      [
+        "server_zone",
+        416,
+        "ItemInfo"
+      ],
+      [
+        "server_zone",
+        835,
+        "UpdateInventorySlot"
+      ]
+    ],
+    "slug": "crafting",
+    "system": "製作",
+    "priority": 5,
+    "offline": 4,
+    "selected": true,
+    "minimum": "核對配方、材料及產量，工序成功或取消只結算一次；品質公式待證",
+    "persistence": "材料、產物、職業進度及工序",
+    "live": "耐久、品質、取消及背包已滿",
+    "sourceStatus": "有零件沒接線",
+    "sources": [
+      {
+        "file": "work/original-client-run/level_packets.py",
+        "line": 244
+      }
+    ],
+    "search": "Crafting",
+    "tables": [
+      {
+        "table": "Recipe",
+        "reference": "legacy/r6/catalog/schema/Recipe.json",
+        "keys": 14409,
+        "rows": 14409,
+        "missingPages": [],
+        "fields": [
+          "RequiredQuality",
+          "Quest",
+          "Number",
+          "CraftType",
+          "ItemResult",
+          "Ingredient[0]",
+          "Ingredient[1]",
+          "Ingredient[2]",
+          "Ingredient[3]"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            47,
+            47
+          ],
+          "rows": [
+            14409,
+            14409
+          ],
+          "fieldLayouts": [
+            47,
+            47
+          ]
+        },
+        "sample": [
+          {
+            "id": 0,
+            "field": "Ingredient[6]",
+            "local": -1,
+            "ref": -1
+          },
+          {
+            "id": 0,
+            "field": "Ingredient[7]",
+            "local": -1,
+            "ref": -1
+          },
+          {
+            "id": 0,
+            "field": "DifficultyFactor",
+            "local": 100,
+            "ref": 100
+          }
+        ]
+      },
+      {
+        "table": "RecipeLevelTable",
+        "reference": "legacy/r6/catalog/schema/RecipeLevelTable.json",
+        "keys": 800,
+        "rows": 800,
+        "missingPages": [],
+        "fields": [
+          "Quality",
+          "SuggestedCraftsmanship",
+          "Difficulty",
+          "Durability",
+          "ConditionsFlag",
+          "ClassJobLevel",
+          "Stars",
+          "ProgressDivider",
+          "QualityDivider"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            11,
+            11
+          ],
+          "rows": [
+            800,
+            800
+          ],
+          "fieldLayouts": [
+            11,
+            11
+          ]
+        },
+        "sample": [
+          {
+            "id": 0,
+            "field": "Quality",
+            "local": 100,
+            "ref": 100
+          },
+          {
+            "id": 0,
+            "field": "SuggestedCraftsmanship",
+            "local": 10000,
+            "ref": 10000
+          },
+          {
+            "id": 0,
+            "field": "Difficulty",
+            "local": 100,
+            "ref": 100
+          }
+        ]
+      }
+    ],
+    "protocolCandidates": [
+      [
+        "server_zone",
+        109,
+        "CraftingLog"
+      ]
+    ],
+    "protocolStatus": "OPEN，原生 opcode 存在需另證系統語意、方向及欄位"
+  },
+  {
+    "carriers": [
+      [
+        "server_zone",
+        416,
+        "ItemInfo"
+      ],
+      [
+        "server_zone",
+        835,
+        "UpdateInventorySlot"
+      ]
+    ],
+    "slug": "gathering",
+    "system": "採集",
+    "priority": 5,
+    "offline": 4,
+    "selected": true,
+    "minimum": "核對採集點與品項，接受合法品項並於成功後入包；刷新另驗",
+    "persistence": "採集圖鑑、道具、節點使用次數",
+    "live": "節點可見性、品項、成功結果與刷新",
+    "sourceStatus": "有零件沒接線",
+    "sources": [
+      {
+        "file": "work/original-client-run/event_packets.py",
+        "line": 45
+      }
+    ],
+    "search": "Gathering",
+    "tables": [
+      {
+        "table": "GatheringItem",
+        "reference": "legacy/r6/catalog/schema/GatheringItem.json",
+        "keys": 2055,
+        "rows": 2055,
+        "missingPages": [],
+        "fields": [
+          "Unknown0",
+          "SublimeVariant",
+          "Item",
+          "GatheringItemLevel",
+          "PerceptionReq",
+          "Unknown2",
+          "Unknown3",
+          "Unknown4",
+          "Unknown5"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            10,
+            10
+          ],
+          "rows": [
+            2055,
+            2055
+          ],
+          "fieldLayouts": [
+            10,
+            10
+          ]
+        },
+        "sample": [
+          {
+            "id": 1,
+            "field": "Item",
+            "local": 2,
+            "ref": 2
+          },
+          {
+            "id": 1,
+            "field": "GatheringItemLevel",
+            "local": 1,
+            "ref": 1
+          }
+        ]
+      },
+      {
+        "table": "GatheringPointBase",
+        "reference": "legacy/r6/catalog/schema/GatheringPointBase.json",
+        "keys": 1302,
+        "rows": 1302,
+        "missingPages": [],
+        "fields": [
+          "GatheringType",
+          "Item[0]",
+          "Item[1]",
+          "Item[2]",
+          "Item[3]",
+          "Item[4]",
+          "Item[5]",
+          "Item[6]",
+          "Item[7]"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            10,
+            10
+          ],
+          "rows": [
+            1302,
+            1302
+          ],
+          "fieldLayouts": [
+            10,
+            10
+          ]
+        },
+        "sample": [
+          {
+            "id": 10,
+            "field": "GatheringType",
+            "local": 2,
+            "ref": 2
+          },
+          {
+            "id": 10,
+            "field": "Item[1]",
+            "local": 138,
+            "ref": 138
+          },
+          {
+            "id": 10,
+            "field": "Item[2]",
+            "local": 113,
+            "ref": 113
+          }
+        ]
+      }
+    ],
+    "protocolCandidates": [
+      [
+        "server_zone",
+        936,
+        "GatheringLog"
+      ]
+    ],
+    "protocolStatus": "OPEN，原生 opcode 存在需另證系統語意、方向及欄位"
+  },
+  {
+    "carriers": [
+      [
+        "server_zone",
+        416,
+        "ItemInfo"
+      ],
+      [
+        "server_zone",
+        835,
+        "UpdateInventorySlot"
+      ]
+    ],
+    "slug": "repair",
+    "system": "修理與魔晶石",
+    "priority": 5,
+    "offline": 4,
+    "selected": true,
+    "minimum": "只對可修裝備估價；確認後扣款與修復；魔晶石鑲嵌另按槽與裝備限制",
+    "persistence": "耐久、裝備實例、鑲嵌槽、貨幣",
+    "live": "修理前後估價、物品身分及鑲嵌上限",
+    "sourceStatus": "有零件沒接線",
+    "sources": [
+      {
+        "file": "src/Reimagined.Runs/ClientInventory.cs",
+        "line": 34
+      },
+      {
+        "file": "work/original-client-run/inventory_packets.py",
+        "line": 121
+      }
+    ],
+    "search": "Repair",
+    "tables": [
+      {
+        "table": "ItemRepairPrice",
+        "reference": "legacy/r6/catalog/schema/ItemRepairPrice.json",
+        "keys": 101,
+        "rows": 101,
+        "missingPages": [],
+        "fields": [
+          "Unknown0"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            1,
+            1
+          ],
+          "rows": [
+            101,
+            101
+          ],
+          "fieldLayouts": [
+            1,
+            1
+          ]
+        }
+      },
+      {
+        "table": "ItemRepairResource",
+        "reference": "legacy/r6/catalog/schema/ItemRepairResource.json",
+        "keys": 9,
+        "rows": 9,
+        "missingPages": [],
+        "fields": [
+          "Item"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            1,
+            1
+          ],
+          "rows": [
+            9,
+            9
+          ],
+          "fieldLayouts": [
+            1,
+            1
+          ]
+        },
+        "sample": [
+          {
+            "id": 1,
+            "field": "Item",
+            "local": 5594,
+            "ref": 5594
+          }
+        ]
+      },
+      {
+        "table": "Materia",
+        "reference": "legacy/r6/catalog/schema/Materia.json",
+        "keys": 1410,
+        "rows": 1410,
+        "missingPages": [],
+        "fields": [
+          "Item[0]",
+          "Item[1]",
+          "Item[2]",
+          "Item[3]",
+          "Item[4]",
+          "Item[5]",
+          "Item[6]",
+          "Item[7]",
+          "Item[8]"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            33,
+            33
+          ],
+          "rows": [
+            1410,
+            1410
+          ],
+          "fieldLayouts": [
+            33,
+            33
+          ]
+        },
+        "sample": [
+          {
+            "id": 1,
+            "field": "Item[0]",
+            "local": 5724,
+            "ref": 5724
+          },
+          {
+            "id": 1,
+            "field": "Item[1]",
+            "local": 5725,
+            "ref": 5725
+          },
+          {
+            "id": 1,
+            "field": "Item[2]",
+            "local": 5726,
+            "ref": 5726
+          }
+        ]
+      }
+    ],
+    "protocolCandidates": [],
+    "protocolStatus": "OPEN，原生 opcode 存在需另證系統語意、方向及欄位"
+  },
+  {
+    "carriers": [],
+    "slug": "achievement",
+    "system": "成就與稱號",
+    "priority": 4,
+    "offline": 4,
+    "selected": false,
+    "minimum": "依已證事件累計，達標後發獎、指定稱號",
+    "persistence": "各成就計數、完成時間、頭銜及領獎",
+    "live": "完成提示、重複事件與稱號刷新",
+    "sourceStatus": "有零件沒接線",
+    "sources": [
+      {
+        "file": "work/original-client-run/bridge_front.py",
+        "line": 1848
+      }
+    ],
+    "search": "Achievement",
+    "tables": [
+      {
+        "table": "Achievement",
+        "reference": "legacy/r6/catalog/schema/Achievement.json",
+        "keys": 3825,
+        "rows": 3825,
+        "missingPages": [],
+        "fields": [
+          "Name",
+          "Description",
+          "Item",
+          "Key",
+          "Data[0]",
+          "Data[1]",
+          "Data[2]",
+          "Data[3]",
+          "Data[4]"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            26,
+            26
+          ],
+          "rows": [
+            3825,
+            3825
+          ],
+          "fieldLayouts": [
+            26,
+            26
+          ]
+        },
+        "sample": [
+          {
+            "id": 1,
+            "field": "Key",
+            "local": 11,
+            "ref": 11
+          },
+          {
+            "id": 1,
+            "field": "Data[0]",
+            "local": 100,
+            "ref": 100
+          },
+          {
+            "id": 1,
+            "field": "Icon",
+            "local": 2565,
+            "ref": 2565
+          }
+        ]
+      },
+      {
+        "table": "Title",
+        "reference": "legacy/r6/catalog/schema/Title.json",
+        "keys": 819,
+        "rows": 819,
+        "missingPages": [],
+        "fields": [
+          "Masculine",
+          "Feminine",
+          "IsPrefix",
+          "Order"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            4,
+            4
+          ],
+          "rows": [
+            819,
+            819
+          ],
+          "fieldLayouts": [
+            4,
+            4
+          ]
+        },
+        "sample": [
+          {
+            "id": 1,
+            "field": "Order",
+            "local": 1,
+            "ref": 1
+          }
+        ]
+      }
+    ],
+    "protocolCandidates": [],
+    "protocolStatus": "OPEN，原生 opcode 存在需另證系統語意、方向及欄位"
+  },
+  {
+    "carriers": [],
+    "slug": "housing",
+    "system": "房屋與庭具",
+    "priority": 4,
+    "offline": 4,
+    "selected": false,
+    "minimum": "單人取得一處住宅，進出、擺放、旋轉與收回室內外家具",
+    "persistence": "土地、建物、庭具家具的實例及座標",
+    "live": "回區後位置、權限、庭具與室內邊界",
+    "sourceStatus": "完全沒有（所查規則與前端來源未見專用入口）",
+    "sources": [],
+    "search": "Housing",
+    "tables": [
+      {
+        "table": "HousingFurniture",
+        "reference": "legacy/r6/catalog/schema/HousingFurniture.json",
+        "keys": 1690,
+        "rows": 1690,
+        "missingPages": [],
+        "fields": [
+          "UsageParameter",
+          "CustomTalk",
+          "Item",
+          "ModelKey",
+          "HousingItemCategory",
+          "UsageType",
+          "Placement",
+          "AquariumTier",
+          "Unknown1"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            15,
+            15
+          ],
+          "rows": [
+            1690,
+            1690
+          ],
+          "fieldLayouts": [
+            15,
+            15
+          ]
+        },
+        "sample": [
+          {
+            "id": 196609,
+            "field": "Item",
+            "local": 6601,
+            "ref": 6601
+          },
+          {
+            "id": 196609,
+            "field": "ModelKey",
+            "local": 1,
+            "ref": 1
+          },
+          {
+            "id": 196609,
+            "field": "HousingItemCategory",
+            "local": 13,
+            "ref": 13
+          }
+        ]
+      },
+      {
+        "table": "HousingYardObject",
+        "reference": "legacy/r6/catalog/schema/HousingYardObject.json",
+        "keys": 378,
+        "rows": 378,
+        "missingPages": [],
+        "fields": [
+          "UsageParameter",
+          "CustomTalk",
+          "Item",
+          "ModelKey",
+          "HousingItemCategory",
+          "UsageType",
+          "Unknown0",
+          "Unknown1",
+          "Unknown2"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            15,
+            15
+          ],
+          "rows": [
+            378,
+            378
+          ],
+          "fieldLayouts": [
+            15,
+            15
+          ]
+        },
+        "sample": [
+          {
+            "id": 131072,
+            "field": "HousingItemCategory",
+            "local": 17,
+            "ref": 17
+          }
+        ]
+      },
+      {
+        "table": "HousingLandSet",
+        "reference": "legacy/r6/catalog/schema/HousingLandSet.json",
+        "keys": 5,
+        "rows": 5,
+        "missingPages": [],
+        "fields": [
+          "LandSet[0].UnknownRange1",
+          "LandSet[0].PlacardId",
+          "LandSet[0].UnknownRange2",
+          "LandSet[0].InitialPrice",
+          "LandSet[0].PlotSize",
+          "LandSet[1].UnknownRange1",
+          "LandSet[1].PlacardId",
+          "LandSet[1].UnknownRange2",
+          "LandSet[1].InitialPrice"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            302,
+            302
+          ],
+          "rows": [
+            5,
+            5
+          ],
+          "fieldLayouts": [
+            302,
+            302
+          ]
+        },
+        "sample": [
+          {
+            "id": 0,
+            "field": "LandSet[0].UnknownRange1",
+            "local": 4387479,
+            "ref": 4387479
+          },
+          {
+            "id": 0,
+            "field": "LandSet[0].PlacardId",
+            "local": 4387476,
+            "ref": 4387476
+          },
+          {
+            "id": 0,
+            "field": "LandSet[0].UnknownRange2",
+            "local": 4508941,
+            "ref": 4508941
+          }
+        ]
+      }
+    ],
+    "protocolCandidates": [],
+    "protocolStatus": "OPEN，原生 opcode 存在需另證系統語意、方向及欄位"
+  },
+  {
+    "carriers": [],
+    "slug": "triad",
+    "system": "金蝶・九宮幻卡",
+    "priority": 4,
+    "offline": 4,
+    "selected": false,
+    "minimum": "建立牌組與 NPC 對手，判定合法放置、翻面、回合與勝負",
+    "persistence": "卡牌圖鑑、牌組、金蝶幣",
+    "live": "卡面方位、特殊規則、勝負與獎勵",
+    "sourceStatus": "有零件沒接線",
+    "sources": [
+      {
+        "file": "work/original-client-run/event_flow.py",
+        "line": 61
+      },
+      {
+        "file": "work/original-client-run/test_event_flow.py",
+        "line": 248
+      }
+    ],
+    "search": "TripleTriad",
+    "tables": [
+      {
+        "table": "TripleTriadCardResident",
+        "reference": "legacy/r6/catalog/schema/TripleTriadCardResident.json",
+        "keys": 455,
+        "rows": 455,
+        "missingPages": [],
+        "fields": [
+          "Acquisition",
+          "Location",
+          "Quest",
+          "Unknown0",
+          "SaleValue",
+          "Order",
+          "Top",
+          "Bottom",
+          "Left"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            16,
+            16
+          ],
+          "rows": [
+            455,
+            455
+          ],
+          "fieldLayouts": [
+            16,
+            16
+          ]
+        },
+        "sample": [
+          {
+            "id": 0,
+            "field": "TripleTriadCardRarity",
+            "local": 1,
+            "ref": 1
+          }
+        ]
+      },
+      {
+        "table": "TripleTriadRule",
+        "reference": "legacy/r6/catalog/schema/TripleTriadRule.json",
+        "keys": 16,
+        "rows": 16,
+        "missingPages": [],
+        "fields": [
+          "Name",
+          "Description",
+          "Unknown0",
+          "Unknown1",
+          "Unknown2",
+          "Unknown3",
+          "Unknown4"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            7,
+            7
+          ],
+          "rows": [
+            16,
+            16
+          ],
+          "fieldLayouts": [
+            7,
+            7
+          ]
+        }
+      }
+    ],
+    "protocolCandidates": [],
+    "protocolStatus": "OPEN，原生 opcode 存在需另證系統語意、方向及欄位"
+  },
+  {
+    "carriers": [
+      [
+        "server_zone",
+        233,
+        "WeatherChange"
+      ]
+    ],
+    "slug": "weather",
+    "system": "天氣與時間",
+    "priority": 4,
+    "offline": 4,
+    "selected": false,
+    "minimum": "從地區與時段取得天氣，跨時間邊界才更新",
+    "persistence": "時間基準；一般天氣可從純函式重算",
+    "live": "地區切換、跨時段與副本固定天氣",
+    "sourceStatus": "有可重算天氣的前端程式",
+    "sources": [
+      {
+        "file": "work/original-client-run/weather_front.py",
+        "line": 56
+      },
+      {
+        "file": "work/original-client-run/weather_front.py",
+        "line": 56
+      },
+      {
+        "file": "work/original-client-run/bridge_front.py",
+        "line": 590
+      },
+      {
+        "file": "work/original-client-run/test_world_e19.py",
+        "line": 56
+      }
+    ],
+    "search": "weather_for",
+    "tables": [
+      {
+        "table": "WeatherRate",
+        "reference": "legacy/r6/catalog/schema/WeatherRate.json",
+        "keys": 172,
+        "rows": 172,
+        "missingPages": [],
+        "fields": [
+          "Weather[0]",
+          "Weather[1]",
+          "Weather[2]",
+          "Weather[3]",
+          "Weather[4]",
+          "Weather[5]",
+          "Weather[6]",
+          "Weather[7]",
+          "Rate[0]"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            16,
+            16
+          ],
+          "rows": [
+            172,
+            172
+          ],
+          "fieldLayouts": [
+            16,
+            16
+          ]
+        },
+        "sample": [
+          {
+            "id": 0,
+            "field": "Weather[0]",
+            "local": 2,
+            "ref": 2
+          },
+          {
+            "id": 0,
+            "field": "Rate[0]",
+            "local": 100,
+            "ref": 100
+          }
+        ]
+      },
+      {
+        "table": "Weather",
+        "reference": "legacy/r6/catalog/schema/Weather.json",
+        "keys": 203,
+        "rows": 203,
+        "missingPages": [],
+        "fields": [
+          "Name",
+          "Description",
+          "Unknown0",
+          "Unknown1",
+          "Unknown2",
+          "Unknown3",
+          "Icon"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            7,
+            7
+          ],
+          "rows": [
+            203,
+            203
+          ],
+          "fieldLayouts": [
+            7,
+            7
+          ]
+        },
+        "sample": [
+          {
+            "id": 1,
+            "field": "Icon",
+            "local": 60201,
+            "ref": 60201
+          }
+        ]
+      }
+    ],
+    "protocolCandidates": [],
+    "protocolStatus": "OPEN，原生 opcode 存在需另證系統語意、方向及欄位"
+  },
+  {
+    "carriers": [],
+    "slug": "buddy",
+    "system": "陸行鳥夥伴與運輸",
+    "priority": 4,
+    "offline": 3,
+    "selected": false,
+    "minimum": "夥伴召出、技能與經驗，租乘則按已開放路線到站",
+    "persistence": "夥伴等級、技能、已開放運輸站",
+    "live": "招喚、到站、提前下車與計費",
+    "sourceStatus": "有零件沒接線",
+    "sources": [
+      {
+        "file": "src/Reimagined.Server/TownPresence.cs",
+        "line": 64
+      },
+      {
+        "file": "work/original-client-run/event_flow.py",
+        "line": 62
+      }
+    ],
+    "search": "ChocoboTaxi",
+    "tables": [
+      {
+        "table": "Buddy",
+        "reference": "legacy/r6/catalog/schema/Buddy.json",
+        "keys": 2,
+        "rows": 2,
+        "missingPages": [],
+        "fields": [
+          "SoundEffect4",
+          "SoundEffect3",
+          "SoundEffect2",
+          "SoundEffect1",
+          "QuestRequirement2",
+          "QuestRequirement1",
+          "BaseEquip",
+          "Base"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            8,
+            8
+          ],
+          "rows": [
+            2,
+            2
+          ],
+          "fieldLayouts": [
+            8,
+            8
+          ]
+        },
+        "sample": [
+          {
+            "id": 1,
+            "field": "QuestRequirement2",
+            "local": 65536,
+            "ref": 65536
+          },
+          {
+            "id": 1,
+            "field": "QuestRequirement1",
+            "local": 65536,
+            "ref": 65536
+          }
+        ]
+      },
+      {
+        "table": "ChocoboTaxi",
+        "reference": "legacy/r6/catalog/schema/ChocoboTaxi.json",
+        "keys": 326,
+        "rows": 326,
+        "missingPages": [],
+        "fields": [
+          "Location",
+          "Fare",
+          "Unknown0",
+          "TimeRequired",
+          "Unknown1"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            5,
+            5
+          ],
+          "rows": [
+            326,
+            326
+          ],
+          "fieldLayouts": [
+            5,
+            5
+          ]
+        },
+        "sample": [
+          {
+            "id": 0,
+            "field": "Fare",
+            "local": 80,
+            "ref": 80
+          }
+        ]
+      },
+      {
+        "table": "ChocoboTaxiStand",
+        "reference": "legacy/r6/catalog/schema/ChocoboTaxiStand.json",
+        "keys": 93,
+        "rows": 93,
+        "missingPages": [],
+        "fields": [
+          "PlaceName",
+          "TargetLocations[0]",
+          "TargetLocations[1]",
+          "TargetLocations[2]",
+          "TargetLocations[3]",
+          "TargetLocations[4]",
+          "TargetLocations[5]",
+          "TargetLocations[6]",
+          "TargetLocations[7]"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            9,
+            9
+          ],
+          "rows": [
+            93,
+            93
+          ],
+          "fieldLayouts": [
+            9,
+            9
+          ]
+        },
+        "sample": [
+          {
+            "id": 1179648,
+            "field": "TargetLocations[0]",
+            "local": 1,
+            "ref": 1
+          }
+        ]
+      }
+    ],
+    "protocolCandidates": [],
+    "protocolStatus": "OPEN，原生 opcode 存在需另證系統語意、方向及欄位"
+  },
+  {
+    "carriers": [],
+    "slug": "company",
+    "system": "大國防聯軍與軍票",
+    "priority": 4,
+    "offline": 3,
+    "selected": false,
+    "minimum": "加入一個軍團，按條件晉階、添軍票與兌換",
+    "persistence": "陣營、階級、軍票與資格",
+    "live": "選團、階級限制、付款與解鎖",
+    "sourceStatus": "有零件沒接線",
+    "sources": [
+      {
+        "file": "src/Reimagined.Runs/ClientInventory.cs",
+        "line": 59
+      },
+      {
+        "file": "src/Reimagined.Runs/ItemCatalog.cs",
+        "line": 26
+      }
+    ],
+    "search": "GrandCompany",
+    "tables": [
+      {
+        "table": "GrandCompany",
+        "reference": "legacy/r6/catalog/schema/GrandCompany.json",
+        "keys": 4,
+        "rows": 4,
+        "missingPages": [],
+        "fields": [
+          "Name",
+          "Unknown0",
+          "Unknown1",
+          "Unknown2",
+          "Unknown3",
+          "Unknown4",
+          "Unknown5",
+          "Unknown6",
+          "Unknown7"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            10,
+            10
+          ],
+          "rows": [
+            4,
+            4
+          ],
+          "fieldLayouts": [
+            10,
+            10
+          ]
+        }
+      },
+      {
+        "table": "GrandCompanyRank",
+        "reference": "legacy/r6/catalog/schema/GrandCompanyRank.json",
+        "keys": 20,
+        "rows": 20,
+        "missingPages": [],
+        "fields": [
+          "MaxSeals",
+          "RequiredSeals",
+          "IconMaelstrom",
+          "IconSerpents",
+          "IconFlames",
+          "QuestMaelstrom",
+          "QuestSerpents",
+          "QuestFlames",
+          "Tier"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            11,
+            11
+          ],
+          "rows": [
+            20,
+            20
+          ],
+          "fieldLayouts": [
+            11,
+            11
+          ]
+        },
+        "sample": [
+          {
+            "id": 1,
+            "field": "MaxSeals",
+            "local": 10000,
+            "ref": 10000
+          },
+          {
+            "id": 1,
+            "field": "RequiredSeals",
+            "local": 2000,
+            "ref": 2000
+          },
+          {
+            "id": 1,
+            "field": "IconMaelstrom",
+            "local": 83001,
+            "ref": 83001
+          }
+        ]
+      },
+      {
+        "table": "GCShop",
+        "reference": "legacy/r6/catalog/schema/GCShop.json",
+        "keys": 4,
+        "rows": 4,
+        "missingPages": [],
+        "fields": [
+          "GrandCompany"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            1,
+            1
+          ],
+          "rows": [
+            4,
+            4
+          ],
+          "fieldLayouts": [
+            1,
+            1
+          ]
+        }
+      }
+    ],
+    "protocolCandidates": [],
+    "protocolStatus": "OPEN，原生 opcode 存在需另證系統語意、方向及欄位"
+  },
+  {
+    "carriers": [],
+    "slug": "fates",
+    "system": "危命任務",
+    "priority": 4,
+    "offline": 3,
+    "selected": false,
+    "minimum": "開始場次、目標、貢獻與一次性結算；單人縮放需另驗",
+    "persistence": "可選保留參與與結果；場內進度需定持久策略",
+    "live": "加入、離開、同步等級與結算",
+    "sourceStatus": "完全沒有（所查規則與前端來源未見專用入口）",
+    "sources": [],
+    "search": "FateEvent",
+    "tables": [
+      {
+        "table": "Fate",
+        "reference": "legacy/r6/catalog/schema/Fate.json",
+        "keys": 2051,
+        "rows": 2051,
+        "missingPages": [],
+        "fields": [
+          "Name",
+          "Description",
+          "Objective",
+          "StatusText[0]",
+          "StatusText[1]",
+          "StatusText[2]",
+          "Unknown0",
+          "Unknown1",
+          "ReqEventItem"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            111,
+            111
+          ],
+          "rows": [
+            2051,
+            2051
+          ],
+          "fieldLayouts": [
+            111,
+            111
+          ]
+        },
+        "sample": [
+          {
+            "id": 0,
+            "field": "ScreenImageAccept",
+            "local": 33,
+            "ref": 33
+          },
+          {
+            "id": 0,
+            "field": "ScreenImageComplete",
+            "local": 34,
+            "ref": 34
+          },
+          {
+            "id": 0,
+            "field": "ScreenImageFailed",
+            "local": 35,
+            "ref": 35
+          }
+        ]
+      },
+      {
+        "table": "FateProgressUI",
+        "reference": "legacy/r6/catalog/schema/FateProgressUI.json",
+        "keys": 18,
+        "rows": 18,
+        "missingPages": [],
+        "fields": [
+          "Location",
+          "ReqFatesToRank2",
+          "ReqFatesToRank3",
+          "ReqFatesToRank4",
+          "DisplayOrder",
+          "Unknown0"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            6,
+            6
+          ],
+          "rows": [
+            18,
+            18
+          ],
+          "fieldLayouts": [
+            6,
+            6
+          ]
+        },
+        "sample": [
+          {
+            "id": 0,
+            "field": "Location",
+            "local": 813,
+            "ref": 813
+          },
+          {
+            "id": 0,
+            "field": "ReqFatesToRank2",
+            "local": 6,
+            "ref": 6
+          },
+          {
+            "id": 0,
+            "field": "ReqFatesToRank3",
+            "local": 60,
+            "ref": 60
+          }
+        ]
+      }
+    ],
+    "protocolCandidates": [],
+    "protocolStatus": "OPEN，原生 opcode 存在需另證系統語意、方向及欄位"
+  },
+  {
+    "carriers": [],
+    "slug": "fishing",
+    "system": "釣魚",
+    "priority": 4,
+    "offline": 3,
+    "selected": false,
+    "minimum": "先確認水域、魚餌與候選魚；沒有證據不設定咬鉤率",
+    "persistence": "魚類圖鑑、餌、漁獲與魚種紀錄",
+    "live": "天氣、時間、咬鉤與提竿",
+    "sourceStatus": "完全沒有（所查規則與前端來源未見專用入口）",
+    "sources": [],
+    "search": "Fishing",
+    "tables": [
+      {
+        "table": "FishParameter",
+        "reference": "legacy/r6/catalog/schema/FishParameter.json",
+        "keys": 2160,
+        "rows": 2160,
+        "missingPages": [],
+        "fields": [
+          "Text",
+          "Unknown_70_1",
+          "Unknown_70_2",
+          "Unknown_70_3",
+          "AchievementCredit",
+          "Item",
+          "GatheringItemLevel",
+          "Unknown1",
+          "FishingSpot"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            14,
+            14
+          ],
+          "rows": [
+            2160,
+            2160
+          ],
+          "fieldLayouts": [
+            14,
+            14
+          ]
+        },
+        "sample": [
+          {
+            "id": 1,
+            "field": "Item",
+            "local": 4776,
+            "ref": 4776
+          },
+          {
+            "id": 1,
+            "field": "GatheringItemLevel",
+            "local": 4,
+            "ref": 4
+          },
+          {
+            "id": 1,
+            "field": "FishingSpot",
+            "local": 36,
+            "ref": 36
+          }
+        ]
+      },
+      {
+        "table": "FishingSpot",
+        "reference": "legacy/r6/catalog/schema/FishingSpot.json",
+        "keys": 493,
+        "rows": 493,
+        "missingPages": [],
+        "fields": [
+          "BigFishOnReach",
+          "BigFishOnEnd",
+          "BigFishOnRefresh",
+          "Item[0]",
+          "Item[1]",
+          "Item[2]",
+          "Item[3]",
+          "Item[4]",
+          "Item[5]"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            25,
+            25
+          ],
+          "rows": [
+            493,
+            493
+          ],
+          "fieldLayouts": [
+            25,
+            25
+          ]
+        },
+        "sample": [
+          {
+            "id": 0,
+            "field": "PlaceName",
+            "local": 950,
+            "ref": 950
+          }
+        ]
+      }
+    ],
+    "protocolCandidates": [],
+    "protocolStatus": "OPEN，原生 opcode 存在需另證系統語意、方向及欄位"
+  },
+  {
+    "carriers": [
+      [
+        "server_zone",
+        416,
+        "ItemInfo"
+      ]
+    ],
+    "slug": "glamour",
+    "system": "幻化、染色與投影",
+    "priority": 4,
+    "offline": 3,
+    "selected": false,
+    "minimum": "保留裝備外觀與顏色；套用後實物、外觀、染料各自更新",
+    "persistence": "裝備外觀與染色槽、投影櫃與套裝",
+    "live": "限制不符、雙染槽與換區顯示",
+    "sourceStatus": "有零件沒接線",
+    "sources": [
+      {
+        "file": "work/original-client-run/inventory_packets.py",
+        "line": 117
+      },
+      {
+        "file": "work/original-client-run/test_inventory_packets.py",
+        "line": 41
+      }
+    ],
+    "search": "Glamour",
+    "tables": [
+      {
+        "table": "Stain",
+        "reference": "legacy/r6/catalog/schema/Stain.json",
+        "keys": 129,
+        "rows": 129,
+        "missingPages": [],
+        "fields": [
+          "InlineName",
+          "Name",
+          "Color",
+          "Shade",
+          "SubOrder",
+          "IsMetallic",
+          "IsHousingApplicable"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            7,
+            7
+          ],
+          "rows": [
+            129,
+            129
+          ],
+          "fieldLayouts": [
+            7,
+            7
+          ]
+        },
+        "sample": [
+          {
+            "id": 0,
+            "field": "Shade",
+            "local": 2,
+            "ref": 2
+          },
+          {
+            "id": 0,
+            "field": "SubOrder",
+            "local": 1,
+            "ref": 1
+          }
+        ]
+      },
+      {
+        "table": "MirageStoreSetItem",
+        "reference": "legacy/r6/catalog/schema/MirageStoreSetItem.json",
+        "keys": 528,
+        "rows": 528,
+        "missingPages": [],
+        "fields": [
+          "MainHand",
+          "OffHand",
+          "Head",
+          "Body",
+          "Hands",
+          "Legs",
+          "Feet",
+          "Earrings",
+          "Necklace"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            11,
+            11
+          ],
+          "rows": [
+            528,
+            528
+          ],
+          "fieldLayouts": [
+            11,
+            11
+          ]
+        },
+        "sample": [
+          {
+            "id": 0,
+            "field": "Head",
+            "local": 1,
+            "ref": 1
+          }
+        ]
+      }
+    ],
+    "protocolCandidates": [],
+    "protocolStatus": "OPEN，原生 opcode 存在需另證系統語意、方向及欄位"
+  },
+  {
+    "carriers": [],
+    "slug": "leves",
+    "system": "理符",
+    "priority": 4,
+    "offline": 3,
+    "selected": false,
+    "minimum": "接取、額度、目標、交回，按唯一任務場次發獎",
+    "persistence": "進行中理符、額度及累計時間",
+    "live": "取消、時間重置、交回與領獎",
+    "sourceStatus": "有零件沒接線",
+    "sources": [
+      {
+        "file": "work/original-client-run/event_flow.py",
+        "line": 61
+      },
+      {
+        "file": "work/original-client-run/event_packets.py",
+        "line": 14
+      }
+    ],
+    "search": "GuildLeve",
+    "tables": [
+      {
+        "table": "Leve",
+        "reference": "legacy/r6/catalog/schema/Leve.json",
+        "keys": 1808,
+        "rows": 1808,
+        "missingPages": [],
+        "fields": [
+          "Name",
+          "Description",
+          "ExpFactor",
+          "ExpReward",
+          "GilReward",
+          "LeveRewardItem",
+          "JournalGenre",
+          "LevelLevemete",
+          "LevelStart"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            31,
+            31
+          ],
+          "rows": [
+            1808,
+            1808
+          ],
+          "fieldLayouts": [
+            31,
+            31
+          ]
+        },
+        "sample": [
+          {
+            "id": 0,
+            "field": "PlaceNameStartZone",
+            "local": 1,
+            "ref": 1
+          },
+          {
+            "id": 0,
+            "field": "IconCityState",
+            "local": 20011,
+            "ref": 20011
+          },
+          {
+            "id": 0,
+            "field": "BGM",
+            "local": 14,
+            "ref": 14
+          }
+        ]
+      },
+      {
+        "table": "BattleLeve",
+        "reference": "legacy/r6/catalog/schema/BattleLeve.json",
+        "keys": 229,
+        "rows": 229,
+        "missingPages": [],
+        "fields": [
+          "Time[0]",
+          "Time[1]",
+          "Time[2]",
+          "Time[3]",
+          "Time[4]",
+          "Time[5]",
+          "Time[6]",
+          "Time[7]",
+          "LeveData[0].BNpcName"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            183,
+            183
+          ],
+          "rows": [
+            229,
+            229
+          ],
+          "fieldLayouts": [
+            183,
+            183
+          ]
+        },
+        "sample": [
+          {
+            "id": 65537,
+            "field": "LeveData[0].BNpcName",
+            "local": 1,
+            "ref": 1
+          },
+          {
+            "id": 65537,
+            "field": "LeveData[0].ToDoNumberInvolved",
+            "local": 2,
+            "ref": 2
+          },
+          {
+            "id": 65537,
+            "field": "LeveData[0].ToDoParam[2]",
+            "local": 2,
+            "ref": 2
+          }
+        ]
+      }
+    ],
+    "protocolCandidates": [],
+    "protocolStatus": "OPEN，原生 opcode 存在需另證系統語意、方向及欄位"
+  },
+  {
+    "carriers": [
+      [
+        "server_zone",
+        416,
+        "ItemInfo"
+      ]
+    ],
+    "slug": "loot",
+    "system": "掉落與寶箱",
+    "priority": 4,
+    "offline": 3,
+    "selected": false,
+    "minimum": "有來源的掉落放入寶箱，領取時先確認背包；單人不用投骰",
+    "persistence": "寶箱身分、已領清單與背包",
+    "live": "生成、稀有物品限制與滿包重試",
+    "sourceStatus": "有零件沒接線",
+    "sources": [
+      {
+        "file": "src/Reimagined.OriginalFront/DutyHost.cs",
+        "line": 10
+      },
+      {
+        "file": "src/Reimagined.OriginalFront/InventoryHost.cs",
+        "line": 87
+      },
+      {
+        "file": "src/Reimagined.OriginalFront/Program.cs",
+        "line": 185
+      },
+      {
+        "file": "src/Reimagined.Runs/ClientDuties.cs",
+        "line": 9
+      }
+    ],
+    "search": "Coffer",
+    "tables": [
+      {
+        "table": "Treasure",
+        "reference": "legacy/r6/catalog/schema/Treasure.json",
+        "keys": 1909,
+        "rows": 1909,
+        "missingPages": [],
+        "fields": [
+          "Unknown0",
+          "Unknown1",
+          "Unknown2",
+          "Unknown3",
+          "Unknown4",
+          "Unknown5",
+          "Unknown6",
+          "Unknown7",
+          "SGB"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            12,
+            12
+          ],
+          "rows": [
+            1909,
+            1909
+          ],
+          "fieldLayouts": [
+            12,
+            12
+          ]
+        },
+        "sample": [
+          {
+            "id": 1,
+            "field": "SGB",
+            "local": 1598,
+            "ref": 1598
+          }
+        ]
+      },
+      {
+        "table": "ItemUICategory",
+        "reference": "legacy/r6/catalog/schema/ItemUICategory.json",
+        "keys": 113,
+        "rows": 113,
+        "missingPages": [],
+        "fields": [
+          "Name",
+          "Icon",
+          "OrderMinor",
+          "OrderMajor"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            4,
+            4
+          ],
+          "rows": [
+            113,
+            113
+          ],
+          "fieldLayouts": [
+            4,
+            4
+          ]
+        },
+        "sample": [
+          {
+            "id": 1,
+            "field": "Icon",
+            "local": 60101,
+            "ref": 60101
+          },
+          {
+            "id": 1,
+            "field": "OrderMinor",
+            "local": 6,
+            "ref": 6
+          },
+          {
+            "id": 1,
+            "field": "OrderMajor",
+            "local": 1,
+            "ref": 1
+          }
+        ]
+      }
+    ],
+    "protocolCandidates": [],
+    "protocolStatus": "OPEN，原生 opcode 存在需另證系統語意、方向及欄位"
+  },
+  {
+    "carriers": [],
+    "slug": "lottery",
+    "system": "金蝶・仙人微彩",
+    "priority": 4,
+    "offline": 3,
+    "selected": false,
+    "minimum": "記錄刮格、選線與當日次數，防重複領獎",
+    "persistence": "號碼、期間、選線、已領取獎勵",
+    "live": "購票限制、刮格、選線與兌獎時段",
+    "sourceStatus": "完全沒有（所查規則與前端來源未見專用入口）",
+    "sources": [],
+    "search": "Lottery",
+    "tables": [
+      {
+        "table": "GoldSaucerContent",
+        "reference": "legacy/r6/catalog/schema/GoldSaucerContent.json",
+        "keys": 87,
+        "rows": 87,
+        "missingPages": [],
+        "fields": [
+          "Unknown0",
+          "ContentFinderCondition",
+          "Unknown2",
+          "TimeLimit"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            4,
+            4
+          ],
+          "rows": [
+            87,
+            87
+          ],
+          "fieldLayouts": [
+            4,
+            4
+          ]
+        },
+        "sample": [
+          {
+            "id": 0,
+            "field": "TimeLimit",
+            "local": 10,
+            "ref": 10
+          }
+        ]
+      },
+      {
+        "table": "LotteryExchangeShop",
+        "reference": "legacy/r6/catalog/schema/LotteryExchangeShop.json",
+        "keys": 13,
+        "rows": 13,
+        "missingPages": [],
+        "fields": [
+          "Name",
+          "LotteryExchangeParams[0].AmountAccepted",
+          "LotteryExchangeParams[0].ItemAccepted",
+          "LotteryExchangeParams[0].Unknown0",
+          "LotteryExchangeParams[0].Unknown1",
+          "LotteryExchangeParams[1].AmountAccepted",
+          "LotteryExchangeParams[1].ItemAccepted",
+          "LotteryExchangeParams[1].Unknown0",
+          "LotteryExchangeParams[1].Unknown1"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            134,
+            134
+          ],
+          "rows": [
+            13,
+            13
+          ],
+          "fieldLayouts": [
+            134,
+            134
+          ]
+        },
+        "sample": [
+          {
+            "id": 3407874,
+            "field": "LotteryExchangeParams[0].AmountAccepted",
+            "local": 1,
+            "ref": 1
+          },
+          {
+            "id": 3407874,
+            "field": "LotteryExchangeParams[0].ItemAccepted",
+            "local": 17341,
+            "ref": 17341
+          },
+          {
+            "id": 3407874,
+            "field": "LotteryExchangeParams[1].AmountAccepted",
+            "local": 40,
+            "ref": 40
+          }
+        ]
+      }
+    ],
+    "protocolCandidates": [],
+    "protocolStatus": "OPEN，原生 opcode 存在需另證系統語意、方向及欄位"
+  },
+  {
+    "carriers": [],
+    "slug": "retainers",
+    "system": "雇員與探險",
+    "priority": 4,
+    "offline": 3,
+    "selected": false,
+    "minimum": "設定單人雇員、存取物品並安排探險與一次性領取",
+    "persistence": "雇員、儲物、探險起迄與領取狀態",
+    "live": "雇員出現、容量、時間與回收",
+    "sourceStatus": "有零件沒接線",
+    "sources": [
+      {
+        "file": "work/original-client-run/chara_lobby.py",
+        "line": 35
+      },
+      {
+        "file": "work/original-client-run/event_packets.py",
+        "line": 46
+      },
+      {
+        "file": "work/original-client-run/lobby_b.py",
+        "line": 104
+      },
+      {
+        "file": "work/original-client-run/test_lobby_b.py",
+        "line": 110
+      }
+    ],
+    "search": "Retainer",
+    "tables": [
+      {
+        "table": "RetainerTask",
+        "reference": "legacy/r6/catalog/schema/RetainerTask.json",
+        "keys": 1104,
+        "rows": 1104,
+        "missingPages": [],
+        "fields": [
+          "Experience",
+          "Unknown0",
+          "RetainerTaskParameter",
+          "VentureCost",
+          "MaxTimemin",
+          "RequiredItemLevel",
+          "RequiredGathering",
+          "Unknown1",
+          "Task"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            14,
+            14
+          ],
+          "rows": [
+            1104,
+            1104
+          ],
+          "fieldLayouts": [
+            14,
+            14
+          ]
+        },
+        "sample": [
+          {
+            "id": 0,
+            "field": "RetainerTaskParameter",
+            "local": 1,
+            "ref": 1
+          },
+          {
+            "id": 0,
+            "field": "VentureCost",
+            "local": 1,
+            "ref": 1
+          },
+          {
+            "id": 0,
+            "field": "RetainerLevel",
+            "local": 1,
+            "ref": 1
+          }
+        ]
+      },
+      {
+        "table": "RetainerTaskNormal",
+        "reference": "legacy/r6/catalog/schema/RetainerTaskNormal.json",
+        "keys": 972,
+        "rows": 972,
+        "missingPages": [],
+        "fields": [
+          "Item",
+          "GatheringLog",
+          "FishingLog",
+          "Quantity[0]",
+          "Quantity[1]",
+          "Quantity[2]",
+          "Quantity[3]",
+          "Quantity[4]"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            8,
+            8
+          ],
+          "rows": [
+            972,
+            972
+          ],
+          "fieldLayouts": [
+            8,
+            8
+          ]
+        },
+        "sample": [
+          {
+            "id": 1,
+            "field": "Item",
+            "local": 5291,
+            "ref": 5291
+          },
+          {
+            "id": 1,
+            "field": "Quantity[0]",
+            "local": 5,
+            "ref": 5
+          },
+          {
+            "id": 1,
+            "field": "Quantity[1]",
+            "local": 7,
+            "ref": 7
+          }
+        ]
+      }
+    ],
+    "protocolCandidates": [
+      [
+        "server_zone",
+        693,
+        "RetainerInformation"
+      ]
+    ],
+    "protocolStatus": "OPEN，原生 opcode 存在需另證系統語意、方向及欄位"
+  },
+  {
+    "carriers": [
+      [
+        "server_zone",
+        791,
+        "ActorControlTarget"
+      ]
+    ],
+    "slug": "emotes",
+    "system": "表情與姿勢",
+    "priority": 3,
+    "offline": 4,
+    "selected": false,
+    "minimum": "判定擁有與目標，播放並在允許任務才計數",
+    "persistence": "解鎖、常用及持續姿勢",
+    "live": "目標身分、無目標、循環與取消",
+    "sourceStatus": "已接上並有檢查",
+    "sources": [
+      {
+        "file": "work/original-client-run/bridge_front.py",
+        "line": 1845
+      },
+      {
+        "file": "work/original-client-run/test_e19_front.py",
+        "line": 59
+      },
+      {
+        "file": "work/original-client-run/bridge_front.py",
+        "line": 1845
+      }
+    ],
+    "search": "CT_EMOTE",
+    "tables": [
+      {
+        "table": "Emote",
+        "reference": "legacy/r6/catalog/schema/Emote.json",
+        "keys": 321,
+        "rows": 321,
+        "missingPages": [],
+        "fields": [
+          "Name",
+          "UnlockLink",
+          "TextCommand",
+          "ActionTimeline[0]",
+          "ActionTimeline[1]",
+          "ActionTimeline[2]",
+          "ActionTimeline[3]",
+          "ActionTimeline[4]",
+          "ActionTimeline[5]"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            25,
+            25
+          ],
+          "rows": [
+            321,
+            321
+          ],
+          "fieldLayouts": [
+            25,
+            25
+          ]
+        },
+        "sample": [
+          {
+            "id": 1,
+            "field": "TextCommand",
+            "local": 402,
+            "ref": 402
+          },
+          {
+            "id": 1,
+            "field": "ActionTimeline[0]",
+            "local": 689,
+            "ref": 689
+          },
+          {
+            "id": 1,
+            "field": "ActionTimeline[2]",
+            "local": 674,
+            "ref": 674
+          }
+        ]
+      },
+      {
+        "table": "EmoteCategory",
+        "reference": "legacy/r6/catalog/schema/EmoteCategory.json",
+        "keys": 5,
+        "rows": 5,
+        "missingPages": [],
+        "fields": [
+          "Name"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            1,
+            1
+          ],
+          "rows": [
+            5,
+            5
+          ],
+          "fieldLayouts": [
+            1,
+            1
+          ]
+        }
+      }
+    ],
+    "protocolCandidates": [],
+    "protocolStatus": "OPEN，原生 opcode 存在需另證系統語意、方向及欄位"
+  },
+  {
+    "carriers": [],
+    "slug": "collection",
+    "system": "圖鑑、樂譜與收藏",
+    "priority": 3,
+    "offline": 3,
+    "selected": false,
+    "minimum": "確認取得來源、解鎖圖鑑條目與重複獲得政策",
+    "persistence": "樂譜、探險與其他收藏 ID",
+    "live": "圖鑑更新、獎勵與資料持久化",
+    "sourceStatus": "有零件沒接線",
+    "sources": [
+      {
+        "file": "src/Reimagined.OriginalFront/StoreHost.cs",
+        "line": 42
+      },
+      {
+        "file": "src/Reimagined.Runs/ClientStore.cs",
+        "line": 10
+      },
+      {
+        "file": "src/Reimagined.Runs/RunService.Store.cs",
+        "line": 34
+      },
+      {
+        "file": "tests/Reimagined.Store.Checks/Program.cs",
+        "line": 63
+      }
+    ],
+    "search": "Orchestrion",
+    "tables": [
+      {
+        "table": "Orchestrion",
+        "reference": "legacy/r6/catalog/schema/Orchestrion.json",
+        "keys": 789,
+        "rows": 789,
+        "missingPages": [],
+        "fields": [
+          "Name",
+          "Description"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            2,
+            2
+          ],
+          "rows": [
+            789,
+            789
+          ],
+          "fieldLayouts": [
+            2,
+            2
+          ]
+        }
+      },
+      {
+        "table": "Adventure",
+        "reference": "legacy/r6/catalog/schema/Adventure.json",
+        "keys": 340,
+        "rows": 340,
+        "missingPages": [],
+        "fields": [
+          "Name",
+          "Impression",
+          "Description",
+          "Level",
+          "MinLevel",
+          "PlaceName",
+          "IconList",
+          "IconDiscovered",
+          "IconUndiscovered"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            14,
+            14
+          ],
+          "rows": [
+            340,
+            340
+          ],
+          "fieldLayouts": [
+            14,
+            14
+          ]
+        },
+        "sample": [
+          {
+            "id": 2162688,
+            "field": "Level",
+            "local": 4876856,
+            "ref": 4876856
+          },
+          {
+            "id": 2162688,
+            "field": "PlaceName",
+            "local": 27,
+            "ref": 27
+          },
+          {
+            "id": 2162688,
+            "field": "IconList",
+            "local": 81501,
+            "ref": 81501
+          }
+        ]
+      },
+      {
+        "table": "McGuffin",
+        "reference": "legacy/r6/catalog/schema/McGuffin.json",
+        "keys": 9,
+        "rows": 9,
+        "missingPages": [],
+        "fields": [
+          "UIData"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            1,
+            1
+          ],
+          "rows": [
+            9,
+            9
+          ],
+          "fieldLayouts": [
+            1,
+            1
+          ]
+        },
+        "sample": [
+          {
+            "id": 1,
+            "field": "UIData",
+            "local": 1,
+            "ref": 1
+          }
+        ]
+      }
+    ],
+    "protocolCandidates": [],
+    "protocolStatus": "OPEN，原生 opcode 存在需另證系統語意、方向及欄位"
+  },
+  {
+    "carriers": [],
+    "slug": "jumbo",
+    "system": "金蝶・仙人仙彩",
+    "priority": 3,
+    "offline": 3,
+    "selected": false,
+    "minimum": "登記四位彩券、按週比對中獎尾數並一次兌獎",
+    "persistence": "週次、票號、已領取狀態",
+    "live": "跨週開獎及兌獎時段",
+    "sourceStatus": "完全沒有（所查規則與前端來源未見專用入口）",
+    "sources": [],
+    "search": "JumboCactpot",
+    "tables": [
+      {
+        "table": "GoldSaucerTextData",
+        "reference": "legacy/r6/catalog/schema/GoldSaucerTextData.json",
+        "keys": 191,
+        "rows": 191,
+        "missingPages": [],
+        "fields": [
+          "Text"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            1,
+            1
+          ],
+          "rows": [
+            191,
+            191
+          ],
+          "fieldLayouts": [
+            1,
+            1
+          ]
+        }
+      },
+      {
+        "table": "GoldSaucerContent",
+        "reference": "legacy/r6/catalog/schema/GoldSaucerContent.json",
+        "keys": 87,
+        "rows": 87,
+        "missingPages": [],
+        "fields": [
+          "Unknown0",
+          "ContentFinderCondition",
+          "Unknown2",
+          "TimeLimit"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            4,
+            4
+          ],
+          "rows": [
+            87,
+            87
+          ],
+          "fieldLayouts": [
+            4,
+            4
+          ]
+        },
+        "sample": [
+          {
+            "id": 0,
+            "field": "TimeLimit",
+            "local": 10,
+            "ref": 10
+          }
+        ]
+      }
+    ],
+    "protocolCandidates": [],
+    "protocolStatus": "OPEN，原生 opcode 存在需另證系統語意、方向及欄位"
+  },
+  {
+    "carriers": [],
+    "slug": "treasure",
+    "system": "尋寶與寶圖",
+    "priority": 3,
+    "offline": 3,
+    "selected": false,
+    "minimum": "解圖、挖掘、遭遇與寶箱一次性領取；傳送門待測",
+    "persistence": "當前地圖、挖掘位置及寶箱領取",
+    "live": "開寶箱觸發、取消與重試",
+    "sourceStatus": "完全沒有（所查規則與前端來源未見專用入口）",
+    "sources": [],
+    "search": "TreasureHunt",
+    "tables": [
+      {
+        "table": "TreasureHuntRank",
+        "reference": "legacy/r6/catalog/schema/TreasureHuntRank.json",
+        "keys": 31,
+        "rows": 31,
+        "missingPages": [],
+        "fields": [
+          "Icon",
+          "ItemName",
+          "KeyItemName",
+          "InstanceMap",
+          "Unknown0",
+          "Unknown1",
+          "MaxPartySize",
+          "TreasureHuntTexture",
+          "Unknown2"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            9,
+            9
+          ],
+          "rows": [
+            31,
+            31
+          ],
+          "fieldLayouts": [
+            9,
+            9
+          ]
+        },
+        "sample": [
+          {
+            "id": 0,
+            "field": "Icon",
+            "local": 60356,
+            "ref": 60356
+          },
+          {
+            "id": 0,
+            "field": "ItemName",
+            "local": 6688,
+            "ref": 6688
+          },
+          {
+            "id": 0,
+            "field": "KeyItemName",
+            "local": 2001087,
+            "ref": 2001087
+          }
+        ]
+      },
+      {
+        "table": "TreasureSpot",
+        "reference": "legacy/r6/catalog/schema/TreasureSpot.json",
+        "keys": 31,
+        "rows": 1142,
+        "missingPages": [],
+        "fields": [
+          "MapOffsetX",
+          "MapOffsetY",
+          "Location"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            3,
+            3
+          ],
+          "rows": [
+            1142,
+            1142
+          ],
+          "fieldLayouts": [
+            3,
+            3
+          ]
+        }
+      }
+    ],
+    "protocolCandidates": [],
+    "protocolStatus": "OPEN，原生 opcode 存在需另證系統語意、方向及欄位"
+  },
+  {
+    "carriers": [],
+    "slug": "tribe",
+    "system": "友好部族",
+    "priority": 3,
+    "offline": 3,
+    "selected": false,
+    "minimum": "接受日常、累積友好等級，依階級開放交易",
+    "persistence": "聲望、期間配額、任務與獎勵",
+    "live": "跨日、升階、商品解鎖",
+    "sourceStatus": "完全沒有（所查規則與前端來源未見專用入口）",
+    "sources": [],
+    "search": "BeastTribe",
+    "tables": [
+      {
+        "table": "BeastTribe",
+        "reference": "legacy/r6/catalog/schema/BeastTribe.json",
+        "keys": 21,
+        "rows": 21,
+        "missingPages": [],
+        "fields": [
+          "Name",
+          "Plural",
+          "NameRelation",
+          "Adjective",
+          "PossessivePronoun",
+          "StartsWithVowel",
+          "Pronoun",
+          "Article",
+          "DEF"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            20,
+            20
+          ],
+          "rows": [
+            21,
+            21
+          ],
+          "fieldLayouts": [
+            20,
+            20
+          ]
+        },
+        "sample": [
+          {
+            "id": 1,
+            "field": "IconReputation",
+            "local": 61901,
+            "ref": 61901
+          },
+          {
+            "id": 1,
+            "field": "Icon",
+            "local": 65016,
+            "ref": 65016
+          },
+          {
+            "id": 1,
+            "field": "Level",
+            "local": 4496854,
+            "ref": 4496854
+          }
+        ]
+      },
+      {
+        "table": "BeastReputationRank",
+        "reference": "legacy/r6/catalog/schema/BeastReputationRank.json",
+        "keys": 9,
+        "rows": 9,
+        "missingPages": [],
+        "fields": [
+          "Name",
+          "AlliedNames",
+          "Color",
+          "RequiredReputation"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            4,
+            4
+          ],
+          "rows": [
+            9,
+            9
+          ],
+          "fieldLayouts": [
+            4,
+            4
+          ]
+        },
+        "sample": [
+          {
+            "id": 1,
+            "field": "Color",
+            "local": 56,
+            "ref": 56
+          },
+          {
+            "id": 1,
+            "field": "RequiredReputation",
+            "local": 150,
+            "ref": 150
+          }
+        ]
+      }
+    ],
+    "protocolCandidates": [],
+    "protocolStatus": "OPEN，原生 opcode 存在需另證系統語意、方向及欄位"
+  },
+  {
+    "carriers": [],
+    "slug": "arcade",
+    "system": "金蝶・機台",
+    "priority": 3,
+    "offline": 2,
+    "selected": false,
+    "minimum": "選機台、開始、判定及發獎，每場只能結算一次",
+    "persistence": "入場費、分數與獎勵",
+    "live": "每個機台的時間窗及取消退費",
+    "sourceStatus": "完全沒有（所查規則與前端來源未見專用入口）",
+    "sources": [],
+    "search": "ArcadeMachine",
+    "tables": [
+      {
+        "table": "GoldSaucerArcadeMachine",
+        "reference": "legacy/r6/catalog/schema/GoldSaucerArcadeMachine.json",
+        "keys": 7,
+        "rows": 7,
+        "missingPages": [],
+        "fields": [
+          "Unknown0",
+          "Poor",
+          "Unknown1",
+          "Unknown2",
+          "Unknown3",
+          "Unknown4",
+          "Unknown5",
+          "Good",
+          "Unknown6"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            43,
+            43
+          ],
+          "rows": [
+            7,
+            7
+          ],
+          "fieldLayouts": [
+            43,
+            43
+          ]
+        },
+        "sample": [
+          {
+            "id": 2359297,
+            "field": "Poor",
+            "local": 121502,
+            "ref": 121502
+          },
+          {
+            "id": 2359297,
+            "field": "Good",
+            "local": 121501,
+            "ref": 121501
+          },
+          {
+            "id": 2359297,
+            "field": "Great",
+            "local": 121501,
+            "ref": 121501
+          }
+        ]
+      },
+      {
+        "table": "GoldSaucerContent",
+        "reference": "legacy/r6/catalog/schema/GoldSaucerContent.json",
+        "keys": 87,
+        "rows": 87,
+        "missingPages": [],
+        "fields": [
+          "Unknown0",
+          "ContentFinderCondition",
+          "Unknown2",
+          "TimeLimit"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            4,
+            4
+          ],
+          "rows": [
+            87,
+            87
+          ],
+          "fieldLayouts": [
+            4,
+            4
+          ]
+        },
+        "sample": [
+          {
+            "id": 0,
+            "field": "TimeLimit",
+            "local": 10,
+            "ref": 10
+          }
+        ]
+      }
+    ],
+    "protocolCandidates": [],
+    "protocolStatus": "OPEN，原生 opcode 存在需另證系統語意、方向及欄位"
+  },
+  {
+    "carriers": [],
+    "slug": "bluemage",
+    "system": "青魔法",
+    "priority": 3,
+    "offline": 2,
+    "selected": false,
+    "minimum": "從有證據的敵方行動學習並設為常用；機率不明時保留",
+    "persistence": "已學咒文、啟用咒文及常用組",
+    "live": "學習條件、擊殺歸屬與設置技能",
+    "sourceStatus": "完全沒有（所查規則與前端來源未見專用入口）",
+    "sources": [],
+    "search": "BlueMage",
+    "tables": [
+      {
+        "table": "AozAction",
+        "reference": "legacy/r6/catalog/schema/AozAction.json",
+        "keys": 125,
+        "rows": 125,
+        "missingPages": [],
+        "fields": [
+          "Action",
+          "Rank"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            2,
+            2
+          ],
+          "rows": [
+            125,
+            125
+          ],
+          "fieldLayouts": [
+            2,
+            2
+          ]
+        },
+        "sample": [
+          {
+            "id": 1,
+            "field": "Action",
+            "local": 11383,
+            "ref": 11383
+          },
+          {
+            "id": 1,
+            "field": "Rank",
+            "local": 4,
+            "ref": 4
+          }
+        ]
+      },
+      {
+        "table": "AozActionTransient",
+        "reference": "legacy/r6/catalog/schema/AozActionTransient.json",
+        "keys": 125,
+        "rows": 125,
+        "missingPages": [],
+        "fields": [
+          "Stats",
+          "Description",
+          "Icon",
+          "RequiredForQuest",
+          "PreviousQuest",
+          "Location",
+          "Number",
+          "LocationKey",
+          "TargetsEnemy"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            20,
+            20
+          ],
+          "rows": [
+            125,
+            125
+          ],
+          "fieldLayouts": [
+            20,
+            20
+          ]
+        },
+        "sample": [
+          {
+            "id": 1,
+            "field": "Icon",
+            "local": 72201,
+            "ref": 72201
+          },
+          {
+            "id": 1,
+            "field": "Location",
+            "local": 81,
+            "ref": 81
+          },
+          {
+            "id": 1,
+            "field": "Number",
+            "local": 25,
+            "ref": 25
+          }
+        ]
+      }
+    ],
+    "protocolCandidates": [],
+    "protocolStatus": "OPEN，原生 opcode 存在需另證系統語意、方向及欄位"
+  },
+  {
+    "carriers": [],
+    "slug": "gates",
+    "system": "金蝶・定時活動",
+    "priority": 3,
+    "offline": 2,
+    "selected": false,
+    "minimum": "依場次倒數報名，保存目標及一次性結果",
+    "persistence": "金蝶幣及已領場次",
+    "live": "報名窗、同步操作與中途離開",
+    "sourceStatus": "完全沒有（所查規則與前端來源未見專用入口）",
+    "sources": [],
+    "search": "GFATE",
+    "tables": [
+      {
+        "table": "GFATE",
+        "reference": "legacy/r6/catalog/schema/GFATE.json",
+        "keys": 96,
+        "rows": 96,
+        "missingPages": [],
+        "fields": [
+          "GFATEParams[0].LGBPopRange",
+          "GFATEParams[0].Icon",
+          "GFATEParams[0].Unknown0",
+          "GFATEParams[0].Unknown1",
+          "GFATEParams[0].Unknown2",
+          "GFATEParams[1].LGBPopRange",
+          "GFATEParams[1].Icon",
+          "GFATEParams[1].Unknown0",
+          "GFATEParams[1].Unknown1"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            87,
+            87
+          ],
+          "rows": [
+            96,
+            96
+          ],
+          "fieldLayouts": [
+            87,
+            87
+          ]
+        },
+        "sample": [
+          {
+            "id": 1,
+            "field": "GFATEParams[0].LGBPopRange",
+            "local": 4982056,
+            "ref": 4982056
+          },
+          {
+            "id": 1,
+            "field": "GFATEParams[0].Icon",
+            "local": 71311,
+            "ref": 71311
+          },
+          {
+            "id": 1,
+            "field": "GFATEParams[1].LGBPopRange",
+            "local": 4982056,
+            "ref": 4982056
+          }
+        ]
+      },
+      {
+        "table": "GFateType",
+        "reference": "legacy/r6/catalog/schema/GFateType.json",
+        "keys": 9,
+        "rows": 9,
+        "missingPages": [],
+        "fields": [
+          "Unknown0"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            1,
+            1
+          ],
+          "rows": [
+            9,
+            9
+          ],
+          "fieldLayouts": [
+            1,
+            1
+          ]
+        }
+      },
+      {
+        "table": "GFateDance",
+        "reference": "legacy/r6/catalog/schema/GFateDance.json",
+        "keys": 11,
+        "rows": 11,
+        "missingPages": [],
+        "fields": [
+          "Unknown0",
+          "Unknown1"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            2,
+            2
+          ],
+          "rows": [
+            11,
+            11
+          ],
+          "fieldLayouts": [
+            2,
+            2
+          ]
+        }
+      }
+    ],
+    "protocolCandidates": [],
+    "protocolStatus": "OPEN，原生 opcode 存在需另證系統語意、方向及欄位"
+  },
+  {
+    "carriers": [],
+    "slug": "hunts",
+    "system": "狩獵與通緝",
+    "priority": 3,
+    "offline": 2,
+    "selected": false,
+    "minimum": "接取討伐單、辨認目標、累計並交回",
+    "persistence": "週間討伐單、計數與貨幣",
+    "live": "換日／換週、命中與領取",
+    "sourceStatus": "完全沒有（所查規則與前端來源未見專用入口）",
+    "sources": [],
+    "search": "MobHunt",
+    "tables": [
+      {
+        "table": "MobHuntReward",
+        "reference": "legacy/r6/catalog/schema/MobHuntReward.json",
+        "keys": 24,
+        "rows": 24,
+        "missingPages": [],
+        "fields": [
+          "ExpReward",
+          "GilReward",
+          "CurrencyReward",
+          "Expansion"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            4,
+            4
+          ],
+          "rows": [
+            24,
+            24
+          ],
+          "fieldLayouts": [
+            4,
+            4
+          ]
+        },
+        "sample": [
+          {
+            "id": 1,
+            "field": "GilReward",
+            "local": 1000,
+            "ref": 1000
+          },
+          {
+            "id": 1,
+            "field": "CurrencyReward",
+            "local": 8,
+            "ref": 8
+          },
+          {
+            "id": 1,
+            "field": "Expansion",
+            "local": 1,
+            "ref": 1
+          }
+        ]
+      },
+      {
+        "table": "MobHuntTarget",
+        "reference": "legacy/r6/catalog/schema/MobHuntTarget.json",
+        "keys": 811,
+        "rows": 811,
+        "missingPages": [],
+        "fields": [
+          "Icon",
+          "Name",
+          "FATE",
+          "TerritoryType",
+          "PlaceName"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            5,
+            5
+          ],
+          "rows": [
+            811,
+            811
+          ],
+          "fieldLayouts": [
+            5,
+            5
+          ]
+        },
+        "sample": [
+          {
+            "id": 1,
+            "field": "Icon",
+            "local": 84001,
+            "ref": 84001
+          },
+          {
+            "id": 1,
+            "field": "Name",
+            "local": 785,
+            "ref": 785
+          },
+          {
+            "id": 1,
+            "field": "TerritoryType",
+            "local": 53,
+            "ref": 53
+          }
+        ]
+      }
+    ],
+    "protocolCandidates": [],
+    "protocolStatus": "OPEN，原生 opcode 存在需另證系統語意、方向及欄位"
+  },
+  {
+    "carriers": [],
+    "slug": "racing",
+    "system": "金蝶・陸行鳥競賽",
+    "priority": 3,
+    "offline": 2,
+    "selected": false,
+    "minimum": "保存坐騎、報名、路線與名次；NPC 競爭者與碰撞待驗",
+    "persistence": "賽鳥、能力、能力道具與歷史名次",
+    "live": "開跑、加速、技能、賽段及名次",
+    "sourceStatus": "完全沒有（所查規則與前端來源未見專用入口）",
+    "sources": [],
+    "search": "ChocoboRace",
+    "tables": [
+      {
+        "table": "ChocoboRace",
+        "reference": "legacy/r6/catalog/schema/ChocoboRace.json",
+        "keys": 61,
+        "rows": 61,
+        "missingPages": [],
+        "fields": [
+          "ChocoboRaceRank",
+          "ChocoboRaceTerritory"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            2,
+            2
+          ],
+          "rows": [
+            61,
+            61
+          ],
+          "fieldLayouts": [
+            2,
+            2
+          ]
+        },
+        "sample": [
+          {
+            "id": 1,
+            "field": "ChocoboRaceRank",
+            "local": 1,
+            "ref": 1
+          },
+          {
+            "id": 1,
+            "field": "ChocoboRaceTerritory",
+            "local": 1,
+            "ref": 1
+          }
+        ]
+      },
+      {
+        "table": "ChocoboRaceAbility",
+        "reference": "legacy/r6/catalog/schema/ChocoboRaceAbility.json",
+        "keys": 71,
+        "rows": 71,
+        "missingPages": [],
+        "fields": [
+          "Name",
+          "Description",
+          "Icon",
+          "Value",
+          "ChocoboRaceAbilityType"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            5,
+            5
+          ],
+          "rows": [
+            71,
+            71
+          ],
+          "fieldLayouts": [
+            5,
+            5
+          ]
+        },
+        "sample": [
+          {
+            "id": 1,
+            "field": "Icon",
+            "local": 70001,
+            "ref": 70001
+          },
+          {
+            "id": 1,
+            "field": "Value",
+            "local": 1,
+            "ref": 1
+          }
+        ]
+      }
+    ],
+    "protocolCandidates": [],
+    "protocolStatus": "OPEN，原生 opcode 存在需另證系統語意、方向及欄位"
+  },
+  {
+    "carriers": [],
+    "slug": "verminion",
+    "system": "金蝶・萌寵之王",
+    "priority": 3,
+    "offline": 2,
+    "selected": false,
+    "minimum": "選寵物、部署、目標與勝負；NPC 場次優先",
+    "persistence": "寵物、編隊、通關紀錄",
+    "live": "場景載入、移動、攻擊及結算",
+    "sourceStatus": "完全沒有（所查規則與前端來源未見專用入口）",
+    "sources": [],
+    "search": "Verminion",
+    "tables": [
+      {
+        "table": "MinionRules",
+        "reference": "legacy/r6/catalog/schema/MinionRules.json",
+        "keys": 14,
+        "rows": 14,
+        "missingPages": [],
+        "fields": [
+          "Rule",
+          "Description"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            2,
+            2
+          ],
+          "rows": [
+            14,
+            14
+          ],
+          "fieldLayouts": [
+            2,
+            2
+          ]
+        }
+      },
+      {
+        "table": "MinionStage",
+        "reference": "legacy/r6/catalog/schema/MinionStage.json",
+        "keys": 34,
+        "rows": 34,
+        "missingPages": [],
+        "fields": [
+          "Unknown0",
+          "Unknown1",
+          "Unknown2"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            3,
+            3
+          ],
+          "rows": [
+            34,
+            34
+          ],
+          "fieldLayouts": [
+            3,
+            3
+          ]
+        }
+      }
+    ],
+    "protocolCandidates": [],
+    "protocolStatus": "OPEN，原生 opcode 存在需另證系統語意、方向及欄位"
+  },
+  {
+    "carriers": [],
+    "slug": "fashion",
+    "system": "金蝶・時尚品鑑",
+    "priority": 2,
+    "offline": 3,
+    "selected": false,
+    "minimum": "按週載入主題、記錄每週已試次數與領獎",
+    "persistence": "期間、穿著快照、得分與獎勵",
+    "live": "主題顯示、配裝、評分與兌獎",
+    "sourceStatus": "完全沒有（所查規則與前端來源未見專用入口）",
+    "sources": [],
+    "search": "FashionCheck",
+    "tables": [
+      {
+        "table": "FashionCheckWeeklyTheme",
+        "reference": "legacy/r6/catalog/schema/FashionCheckWeeklyTheme.json",
+        "keys": 495,
+        "rows": 495,
+        "missingPages": [],
+        "fields": [
+          "Name"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            1,
+            1
+          ],
+          "rows": [
+            495,
+            495
+          ],
+          "fieldLayouts": [
+            1,
+            1
+          ]
+        }
+      },
+      {
+        "table": "FashionCheckThemeCategory",
+        "reference": "legacy/r6/catalog/schema/FashionCheckThemeCategory.json",
+        "keys": 260,
+        "rows": 260,
+        "missingPages": [],
+        "fields": [
+          "Name"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            1,
+            1
+          ],
+          "rows": [
+            260,
+            260
+          ],
+          "fieldLayouts": [
+            1,
+            1
+          ]
+        }
+      }
+    ],
+    "protocolCandidates": [],
+    "protocolStatus": "OPEN，原生 opcode 存在需另證系統語意、方向及欄位"
+  },
+  {
+    "carriers": [
+      [
+        "server_zone",
+        502,
+        "EventPlay"
+      ],
+      [
+        "server_zone",
+        721,
+        "EventStart"
+      ]
+    ],
+    "slug": "npc",
+    "system": "理髮、改名與自訂 NPC 對話",
+    "priority": 2,
+    "offline": 3,
+    "selected": false,
+    "minimum": "依 NPC 功能選項打開服務並確認，理髮與改名分別驗收",
+    "persistence": "外觀選項、名稱、費用與操作紀錄",
+    "live": "預覽、取消及成功後角色資料",
+    "sourceStatus": "有零件沒接線",
+    "sources": [
+      {
+        "file": "src/Reimagined.Server/TownPresence.cs",
+        "line": 62
+      },
+      {
+        "file": "work/original-client-run/event_flow.py",
+        "line": 61
+      },
+      {
+        "file": "work/original-client-run/event_packets.py",
+        "line": 15
+      },
+      {
+        "file": "work/original-client-run/store_flow.py",
+        "line": 83
+      }
+    ],
+    "search": "CustomTalk",
+    "tables": [
+      {
+        "table": "CustomTalk",
+        "reference": "legacy/r6/catalog/schema/CustomTalk.json",
+        "keys": 959,
+        "rows": 959,
+        "missingPages": [],
+        "fields": [
+          "Script[0].ScriptInstruction",
+          "Script[0].ScriptArg",
+          "Script[1].ScriptInstruction",
+          "Script[1].ScriptArg",
+          "Script[2].ScriptInstruction",
+          "Script[2].ScriptArg",
+          "Script[3].ScriptInstruction",
+          "Script[3].ScriptArg",
+          "Script[4].ScriptInstruction"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            79,
+            79
+          ],
+          "rows": [
+            959,
+            959
+          ],
+          "fieldLayouts": [
+            79,
+            79
+          ]
+        },
+        "sample": [
+          {
+            "id": 720898,
+            "field": "Script[0].ScriptArg",
+            "local": 22,
+            "ref": 22
+          },
+          {
+            "id": 720898,
+            "field": "Script[1].ScriptArg",
+            "local": 3902,
+            "ref": 3902
+          },
+          {
+            "id": 720898,
+            "field": "Script[2].ScriptArg",
+            "local": 3903,
+            "ref": 3903
+          }
+        ]
+      },
+      {
+        "table": "CharaMakeType",
+        "reference": "legacy/r6/catalog/schema/CharaMakeType.json",
+        "keys": 32,
+        "rows": 32,
+        "missingPages": [],
+        "fields": [
+          "CharaMakeStruct[0].Menu",
+          "CharaMakeStruct[0].SubMenuMask",
+          "CharaMakeStruct[0].Customize",
+          "CharaMakeStruct[0].SubMenuParam[0]",
+          "CharaMakeStruct[0].SubMenuParam[1]",
+          "CharaMakeStruct[0].SubMenuParam[2]",
+          "CharaMakeStruct[0].SubMenuParam[3]",
+          "CharaMakeStruct[0].SubMenuParam[4]",
+          "CharaMakeStruct[0].SubMenuParam[5]"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            3368,
+            3368
+          ],
+          "rows": [
+            32,
+            32
+          ],
+          "fieldLayouts": [
+            3368,
+            3368
+          ]
+        },
+        "sample": [
+          {
+            "id": 0,
+            "field": "CharaMakeStruct[0].Menu",
+            "local": 201,
+            "ref": 201
+          },
+          {
+            "id": 0,
+            "field": "CharaMakeStruct[0].Customize",
+            "local": 3,
+            "ref": 3
+          },
+          {
+            "id": 0,
+            "field": "CharaMakeStruct[0].SubMenuParam[0]",
+            "local": 265,
+            "ref": 265
+          }
+        ]
+      }
+    ],
+    "protocolCandidates": [],
+    "protocolStatus": "OPEN，原生 opcode 存在需另證系統語意、方向及欄位"
+  },
+  {
+    "carriers": [],
+    "slug": "airforce",
+    "system": "金蝶・空軍裝甲駕駛員",
+    "priority": 2,
+    "offline": 2,
+    "selected": false,
+    "minimum": "沿既定路線射擊靶標、計算連擊與最終得分",
+    "persistence": "場次、命中與連擊",
+    "live": "CFC640 的車速、靶標、命中",
+    "sourceStatus": "完全沒有（所查規則與前端來源未見專用入口）",
+    "sources": [],
+    "search": "GFateRideShooting",
+    "tables": [
+      {
+        "table": "GFateRideShooting",
+        "reference": "legacy/r6/catalog/schema/GFateRideShooting.json",
+        "keys": 4,
+        "rows": 4,
+        "missingPages": [],
+        "fields": [
+          "ContentEntry"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            1,
+            1
+          ],
+          "rows": [
+            4,
+            4
+          ],
+          "fieldLayouts": [
+            1,
+            1
+          ]
+        },
+        "sample": [
+          {
+            "id": 1,
+            "field": "ContentEntry",
+            "local": 2883639,
+            "ref": 2883639
+          }
+        ]
+      },
+      {
+        "table": "ContentFinderCondition",
+        "reference": "legacy/r6/catalog/schema/ContentFinderCondition.json",
+        "keys": 1066,
+        "rows": 1066,
+        "missingPages": [],
+        "fields": [
+          "Name",
+          "NameShort",
+          "LevelingRoulette",
+          "HighLevelRoulette",
+          "MSQRoulette",
+          "GuildHestRoulette",
+          "ExpertRoulette",
+          "TrialRoulette",
+          "DailyFrontlineChallenge"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            98,
+            98
+          ],
+          "rows": [
+            1066,
+            1066
+          ],
+          "fieldLayouts": [
+            98,
+            98
+          ]
+        },
+        "sample": [
+          {
+            "id": 0,
+            "field": "AcceptClassJobCategory",
+            "local": 108,
+            "ref": 108
+          }
+        ]
+      }
+    ],
+    "protocolCandidates": [],
+    "protocolStatus": "OPEN，原生 opcode 存在需另證系統語意、方向及欄位"
+  },
+  {
+    "carriers": [],
+    "slug": "basket",
+    "system": "金蝶・怪物投籃",
+    "priority": 2,
+    "offline": 2,
+    "selected": false,
+    "minimum": "記錄投籃目標與蓄力，命中及連勝獎金待驗",
+    "persistence": "場次、連勝數與獎勵",
+    "live": "蓄力、命中與連勝",
+    "sourceStatus": "完全沒有（所查規則與前端來源未見專用入口）",
+    "sources": [],
+    "search": "MonsterToss",
+    "tables": [
+      {
+        "table": "GoldSaucerArcadeMachine",
+        "reference": "legacy/r6/catalog/schema/GoldSaucerArcadeMachine.json",
+        "keys": 7,
+        "rows": 7,
+        "missingPages": [],
+        "fields": [
+          "Unknown0",
+          "Poor",
+          "Unknown1",
+          "Unknown2",
+          "Unknown3",
+          "Unknown4",
+          "Unknown5",
+          "Good",
+          "Unknown6"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            43,
+            43
+          ],
+          "rows": [
+            7,
+            7
+          ],
+          "fieldLayouts": [
+            43,
+            43
+          ]
+        },
+        "sample": [
+          {
+            "id": 2359297,
+            "field": "Poor",
+            "local": 121502,
+            "ref": 121502
+          },
+          {
+            "id": 2359297,
+            "field": "Good",
+            "local": 121501,
+            "ref": 121501
+          },
+          {
+            "id": 2359297,
+            "field": "Great",
+            "local": 121501,
+            "ref": 121501
+          }
+        ]
+      },
+      {
+        "table": "GoldSaucerContent",
+        "reference": "legacy/r6/catalog/schema/GoldSaucerContent.json",
+        "keys": 87,
+        "rows": 87,
+        "missingPages": [],
+        "fields": [
+          "Unknown0",
+          "ContentFinderCondition",
+          "Unknown2",
+          "TimeLimit"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            4,
+            4
+          ],
+          "rows": [
+            87,
+            87
+          ],
+          "fieldLayouts": [
+            4,
+            4
+          ]
+        },
+        "sample": [
+          {
+            "id": 0,
+            "field": "TimeLimit",
+            "local": 10,
+            "ref": 10
+          }
+        ]
+      }
+    ],
+    "protocolCandidates": [],
+    "protocolStatus": "OPEN，原生 opcode 存在需另證系統語意、方向及欄位"
+  },
+  {
+    "carriers": [],
+    "slug": "botany",
+    "system": "金蝶・孤樹無援",
+    "priority": 2,
+    "offline": 2,
+    "selected": false,
+    "minimum": "取得判定區間並在時限內操作",
+    "persistence": "場次、剩餘時限與得分",
+    "live": "操作範圍與時間",
+    "sourceStatus": "完全沒有（所查規則與前端來源未見專用入口）",
+    "sources": [],
+    "search": "OutOnALimb",
+    "tables": [
+      {
+        "table": "GoldSaucerArcadeMachine",
+        "reference": "legacy/r6/catalog/schema/GoldSaucerArcadeMachine.json",
+        "keys": 7,
+        "rows": 7,
+        "missingPages": [],
+        "fields": [
+          "Unknown0",
+          "Poor",
+          "Unknown1",
+          "Unknown2",
+          "Unknown3",
+          "Unknown4",
+          "Unknown5",
+          "Good",
+          "Unknown6"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            43,
+            43
+          ],
+          "rows": [
+            7,
+            7
+          ],
+          "fieldLayouts": [
+            43,
+            43
+          ]
+        },
+        "sample": [
+          {
+            "id": 2359297,
+            "field": "Poor",
+            "local": 121502,
+            "ref": 121502
+          },
+          {
+            "id": 2359297,
+            "field": "Good",
+            "local": 121501,
+            "ref": 121501
+          },
+          {
+            "id": 2359297,
+            "field": "Great",
+            "local": 121501,
+            "ref": 121501
+          }
+        ]
+      },
+      {
+        "table": "GoldSaucerContent",
+        "reference": "legacy/r6/catalog/schema/GoldSaucerContent.json",
+        "keys": 87,
+        "rows": 87,
+        "missingPages": [],
+        "fields": [
+          "Unknown0",
+          "ContentFinderCondition",
+          "Unknown2",
+          "TimeLimit"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            4,
+            4
+          ],
+          "rows": [
+            87,
+            87
+          ],
+          "fieldLayouts": [
+            4,
+            4
+          ]
+        },
+        "sample": [
+          {
+            "id": 0,
+            "field": "TimeLimit",
+            "local": 10,
+            "ref": 10
+          }
+        ]
+      }
+    ],
+    "protocolCandidates": [],
+    "protocolStatus": "OPEN，原生 opcode 存在需另證系統語意、方向及欄位"
+  },
+  {
+    "carriers": [],
+    "slug": "courier",
+    "system": "金蝶・從天而降的送貨人",
+    "priority": 2,
+    "offline": 2,
+    "selected": false,
+    "minimum": "運送指定物至交付點並驗收",
+    "persistence": "場次、物件與交付",
+    "live": "取得、掉落及失敗後重試",
+    "sourceStatus": "完全沒有（所查規則與前端來源未見專用入口）",
+    "sources": [],
+    "search": "GoldSaucerCourier",
+    "tables": [
+      {
+        "table": "GFATE",
+        "reference": "legacy/r6/catalog/schema/GFATE.json",
+        "keys": 96,
+        "rows": 96,
+        "missingPages": [],
+        "fields": [
+          "GFATEParams[0].LGBPopRange",
+          "GFATEParams[0].Icon",
+          "GFATEParams[0].Unknown0",
+          "GFATEParams[0].Unknown1",
+          "GFATEParams[0].Unknown2",
+          "GFATEParams[1].LGBPopRange",
+          "GFATEParams[1].Icon",
+          "GFATEParams[1].Unknown0",
+          "GFATEParams[1].Unknown1"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            87,
+            87
+          ],
+          "rows": [
+            96,
+            96
+          ],
+          "fieldLayouts": [
+            87,
+            87
+          ]
+        },
+        "sample": [
+          {
+            "id": 1,
+            "field": "GFATEParams[0].LGBPopRange",
+            "local": 4982056,
+            "ref": 4982056
+          },
+          {
+            "id": 1,
+            "field": "GFATEParams[0].Icon",
+            "local": 71311,
+            "ref": 71311
+          },
+          {
+            "id": 1,
+            "field": "GFATEParams[1].LGBPopRange",
+            "local": 4982056,
+            "ref": 4982056
+          }
+        ]
+      },
+      {
+        "table": "GoldSaucerTalk",
+        "reference": "legacy/r6/catalog/schema/GoldSaucerTalk.json",
+        "keys": 511,
+        "rows": 511,
+        "missingPages": [],
+        "fields": [
+          "Message",
+          "ChoicesText[0]",
+          "ChoicesText[1]",
+          "ChoicesText[2]",
+          "ChoicesText[3]",
+          "ChoicesText[4]",
+          "ChoicesText[5]",
+          "ChoicesText[6]",
+          "ChoicesText[7]"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            28,
+            28
+          ],
+          "rows": [
+            511,
+            511
+          ],
+          "fieldLayouts": [
+            28,
+            28
+          ]
+        },
+        "sample": [
+          {
+            "id": 16,
+            "field": "ActionTimeline",
+            "local": 764,
+            "ref": 764
+          }
+        ]
+      }
+    ],
+    "protocolCandidates": [],
+    "protocolStatus": "OPEN，原生 opcode 存在需另證系統語意、方向及欄位"
+  },
+  {
+    "carriers": [],
+    "slug": "dance",
+    "system": "金蝶・舞蹈大師的特訓",
+    "priority": 2,
+    "offline": 2,
+    "selected": false,
+    "minimum": "記錄該輪動作順序，核對角色輸入",
+    "persistence": "場次、答對輪數、獎勵",
+    "live": "動作序列與時限",
+    "sourceStatus": "完全沒有（所查規則與前端來源未見專用入口）",
+    "sources": [],
+    "search": "GFateDance",
+    "tables": [
+      {
+        "table": "GFateDance",
+        "reference": "legacy/r6/catalog/schema/GFateDance.json",
+        "keys": 11,
+        "rows": 11,
+        "missingPages": [],
+        "fields": [
+          "Unknown0",
+          "Unknown1"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            2,
+            2
+          ],
+          "rows": [
+            11,
+            11
+          ],
+          "fieldLayouts": [
+            2,
+            2
+          ]
+        }
+      },
+      {
+        "table": "GoldSaucerTalk",
+        "reference": "legacy/r6/catalog/schema/GoldSaucerTalk.json",
+        "keys": 511,
+        "rows": 511,
+        "missingPages": [],
+        "fields": [
+          "Message",
+          "ChoicesText[0]",
+          "ChoicesText[1]",
+          "ChoicesText[2]",
+          "ChoicesText[3]",
+          "ChoicesText[4]",
+          "ChoicesText[5]",
+          "ChoicesText[6]",
+          "ChoicesText[7]"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            28,
+            28
+          ],
+          "rows": [
+            511,
+            511
+          ],
+          "fieldLayouts": [
+            28,
+            28
+          ]
+        },
+        "sample": [
+          {
+            "id": 16,
+            "field": "ActionTimeline",
+            "local": 764,
+            "ref": 764
+          }
+        ]
+      }
+    ],
+    "protocolCandidates": [],
+    "protocolStatus": "OPEN，原生 opcode 存在需另證系統語意、方向及欄位"
+  },
+  {
+    "carriers": [],
+    "slug": "gilgamesh",
+    "system": "金蝶・重擊伽美什",
+    "priority": 2,
+    "offline": 2,
+    "selected": false,
+    "minimum": "計時停指針、分數及一次性發獎",
+    "persistence": "場次、指針落點及獎勵",
+    "live": "停止時刻與得分",
+    "sourceStatus": "完全沒有（所查規則與前端來源未見專用入口）",
+    "sources": [],
+    "search": "GilgameshMachine",
+    "tables": [
+      {
+        "table": "GoldSaucerArcadeMachine",
+        "reference": "legacy/r6/catalog/schema/GoldSaucerArcadeMachine.json",
+        "keys": 7,
+        "rows": 7,
+        "missingPages": [],
+        "fields": [
+          "Unknown0",
+          "Poor",
+          "Unknown1",
+          "Unknown2",
+          "Unknown3",
+          "Unknown4",
+          "Unknown5",
+          "Good",
+          "Unknown6"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            43,
+            43
+          ],
+          "rows": [
+            7,
+            7
+          ],
+          "fieldLayouts": [
+            43,
+            43
+          ]
+        },
+        "sample": [
+          {
+            "id": 2359297,
+            "field": "Poor",
+            "local": 121502,
+            "ref": 121502
+          },
+          {
+            "id": 2359297,
+            "field": "Good",
+            "local": 121501,
+            "ref": 121501
+          },
+          {
+            "id": 2359297,
+            "field": "Great",
+            "local": 121501,
+            "ref": 121501
+          }
+        ]
+      },
+      {
+        "table": "GoldSaucerContent",
+        "reference": "legacy/r6/catalog/schema/GoldSaucerContent.json",
+        "keys": 87,
+        "rows": 87,
+        "missingPages": [],
+        "fields": [
+          "Unknown0",
+          "ContentFinderCondition",
+          "Unknown2",
+          "TimeLimit"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            4,
+            4
+          ],
+          "rows": [
+            87,
+            87
+          ],
+          "fieldLayouts": [
+            4,
+            4
+          ]
+        },
+        "sample": [
+          {
+            "id": 0,
+            "field": "TimeLimit",
+            "local": 10,
+            "ref": 10
+          }
+        ]
+      }
+    ],
+    "protocolCandidates": [],
+    "protocolStatus": "OPEN，原生 opcode 存在需另證系統語意、方向及欄位"
+  },
+  {
+    "carriers": [],
+    "slug": "leap",
+    "system": "金蝶・登高跳跳樂",
+    "priority": 2,
+    "offline": 2,
+    "selected": false,
+    "minimum": "載入指定路線與收藏品，抵達終點後結算",
+    "persistence": "參與場次、收藏與完賽",
+    "live": "CFC600 入場、跳躍及終點",
+    "sourceStatus": "完全沒有（所查規則與前端來源未見專用入口）",
+    "sources": [],
+    "search": "GFateClimbing",
+    "tables": [
+      {
+        "table": "GFateClimbing",
+        "reference": "legacy/r6/catalog/schema/GFateClimbing.json",
+        "keys": 15,
+        "rows": 15,
+        "missingPages": [],
+        "fields": [
+          "Unknown0",
+          "Unknown1"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            2,
+            2
+          ],
+          "rows": [
+            15,
+            15
+          ],
+          "fieldLayouts": [
+            2,
+            2
+          ]
+        }
+      },
+      {
+        "table": "ContentFinderCondition",
+        "reference": "legacy/r6/catalog/schema/ContentFinderCondition.json",
+        "keys": 1066,
+        "rows": 1066,
+        "missingPages": [],
+        "fields": [
+          "Name",
+          "NameShort",
+          "LevelingRoulette",
+          "HighLevelRoulette",
+          "MSQRoulette",
+          "GuildHestRoulette",
+          "ExpertRoulette",
+          "TrialRoulette",
+          "DailyFrontlineChallenge"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            98,
+            98
+          ],
+          "rows": [
+            1066,
+            1066
+          ],
+          "fieldLayouts": [
+            98,
+            98
+          ]
+        },
+        "sample": [
+          {
+            "id": 0,
+            "field": "AcceptClassJobCategory",
+            "local": 108,
+            "ref": 108
+          }
+        ]
+      }
+    ],
+    "protocolCandidates": [],
+    "protocolStatus": "OPEN，原生 opcode 存在需另證系統語意、方向及欄位"
+  },
+  {
+    "carriers": [],
+    "slug": "mahjong",
+    "system": "金蝶・多瑪方城戰",
+    "priority": 2,
+    "offline": 2,
+    "selected": false,
+    "minimum": "可對三個 NPC 進行一局並保存結算，規則與 AI 須有來源",
+    "persistence": "場次、座位、點數與局況",
+    "live": "選座、摸打牌、和牌、NPC 回合",
+    "sourceStatus": "完全沒有（所查規則與前端來源未見專用入口）",
+    "sources": [],
+    "search": "Mahjong",
+    "tables": [
+      {
+        "table": "GoldSaucerContent",
+        "reference": "legacy/r6/catalog/schema/GoldSaucerContent.json",
+        "keys": 87,
+        "rows": 87,
+        "missingPages": [],
+        "fields": [
+          "Unknown0",
+          "ContentFinderCondition",
+          "Unknown2",
+          "TimeLimit"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            4,
+            4
+          ],
+          "rows": [
+            87,
+            87
+          ],
+          "fieldLayouts": [
+            4,
+            4
+          ]
+        },
+        "sample": [
+          {
+            "id": 0,
+            "field": "TimeLimit",
+            "local": 10,
+            "ref": 10
+          }
+        ]
+      }
+    ],
+    "protocolCandidates": [],
+    "protocolStatus": "OPEN，原生 opcode 存在需另證系統語意、方向及欄位"
+  },
+  {
+    "carriers": [],
+    "slug": "mail",
+    "system": "郵件",
+    "priority": 2,
+    "offline": 2,
+    "selected": false,
+    "minimum": "單人收件、已讀、領附件；收件人與附件共用交易規則",
+    "persistence": "信件、附件、讀取與領取狀態",
+    "live": "郵差 UI、附件已領、滿包後重試",
+    "sourceStatus": "完全沒有（所查規則與前端來源未見專用入口）",
+    "sources": [],
+    "search": "MoogleLetter",
+    "tables": [
+      {
+        "table": "DeliveryQuest",
+        "reference": "legacy/r6/catalog/schema/DeliveryQuest.json",
+        "keys": 25,
+        "rows": 25,
+        "missingPages": [],
+        "fields": [
+          "Quest"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            1,
+            1
+          ],
+          "rows": [
+            25,
+            25
+          ],
+          "fieldLayouts": [
+            1,
+            1
+          ]
+        },
+        "sample": [
+          {
+            "id": 0,
+            "field": "Quest",
+            "local": 67017,
+            "ref": 67017
+          }
+        ]
+      },
+      {
+        "table": "ItemUICategory",
+        "reference": "legacy/r6/catalog/schema/ItemUICategory.json",
+        "keys": 113,
+        "rows": 113,
+        "missingPages": [],
+        "fields": [
+          "Name",
+          "Icon",
+          "OrderMinor",
+          "OrderMajor"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            4,
+            4
+          ],
+          "rows": [
+            113,
+            113
+          ],
+          "fieldLayouts": [
+            4,
+            4
+          ]
+        },
+        "sample": [
+          {
+            "id": 1,
+            "field": "Icon",
+            "local": 60101,
+            "ref": 60101
+          },
+          {
+            "id": 1,
+            "field": "OrderMinor",
+            "local": 6,
+            "ref": 6
+          },
+          {
+            "id": 1,
+            "field": "OrderMajor",
+            "local": 1,
+            "ref": 1
+          }
+        ]
+      }
+    ],
+    "protocolCandidates": [],
+    "protocolStatus": "OPEN，原生 opcode 存在需另證系統語意、方向及欄位"
+  },
+  {
+    "carriers": [
+      [
+        "server_zone",
+        416,
+        "ItemInfo"
+      ]
+    ],
+    "slug": "market",
+    "system": "市場與交易",
+    "priority": 2,
+    "offline": 2,
+    "selected": false,
+    "minimum": "單人可檢查物品、上架撤回；無其他玩家的成交須另訂設計",
+    "persistence": "掛單、託管物品、成交紀錄",
+    "live": "搜尋、上架、撤回與稅金",
+    "sourceStatus": "完全沒有（所查規則與前端來源未見專用入口）",
+    "sources": [],
+    "search": "MarketBoard",
+    "tables": [
+      {
+        "table": "ItemSearchCategory",
+        "reference": "legacy/r6/catalog/schema/ItemSearchCategory.json",
+        "keys": 101,
+        "rows": 101,
+        "missingPages": [],
+        "fields": [
+          "Name",
+          "Icon",
+          "Category",
+          "Order",
+          "ClassJob",
+          "Unknown0"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            6,
+            6
+          ],
+          "rows": [
+            101,
+            101
+          ],
+          "fieldLayouts": [
+            6,
+            6
+          ]
+        },
+        "sample": [
+          {
+            "id": 1,
+            "field": "Icon",
+            "local": 60102,
+            "ref": 60102
+          }
+        ]
+      },
+      {
+        "table": "ItemUICategory",
+        "reference": "legacy/r6/catalog/schema/ItemUICategory.json",
+        "keys": 113,
+        "rows": 113,
+        "missingPages": [],
+        "fields": [
+          "Name",
+          "Icon",
+          "OrderMinor",
+          "OrderMajor"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            4,
+            4
+          ],
+          "rows": [
+            113,
+            113
+          ],
+          "fieldLayouts": [
+            4,
+            4
+          ]
+        },
+        "sample": [
+          {
+            "id": 1,
+            "field": "Icon",
+            "local": 60101,
+            "ref": 60101
+          },
+          {
+            "id": 1,
+            "field": "OrderMinor",
+            "local": 6,
+            "ref": 6
+          },
+          {
+            "id": 1,
+            "field": "OrderMajor",
+            "local": 1,
+            "ref": 1
+          }
+        ]
+      }
+    ],
+    "protocolCandidates": [
+      [
+        "client_zone",
+        544,
+        "MarketBoardPurchaseHandler (per FFXIVOpcodes)"
+      ],
+      [
+        "client_zone",
+        544,
+        "MarketBoardPurchaseHandler (per FFXIVOpcodes)"
+      ],
+      [
+        "server_zone",
+        146,
+        "MarketBoardPurchase"
+      ],
+      [
+        "server_zone",
+        362,
+        "MarketBoardItemListing"
+      ],
+      [
+        "server_zone",
+        381,
+        "ItemMarketBoardInfo"
+      ],
+      [
+        "server_zone",
+        493,
+        "MarketBoardItemListingHistory"
+      ],
+      [
+        "server_zone",
+        923,
+        "MarketBoardItemListingCount"
+      ],
+      [
+        "server_zone",
+        993,
+        "MarketBoardSearchResult"
+      ]
+    ],
+    "protocolStatus": "OPEN，原生 opcode 存在需另證系統語意、方向及欄位"
+  },
+  {
+    "carriers": [],
+    "slug": "mining",
+    "system": "金蝶・礦脈探索",
+    "priority": 2,
+    "offline": 2,
+    "selected": false,
+    "minimum": "選擇深度、檢查結果及結算",
+    "persistence": "深度、場次及獎勵",
+    "live": "深度回報與重試",
+    "sourceStatus": "完全沒有（所查規則與前端來源未見專用入口）",
+    "sources": [],
+    "search": "FinerMiner",
+    "tables": [
+      {
+        "table": "GoldSaucerArcadeMachine",
+        "reference": "legacy/r6/catalog/schema/GoldSaucerArcadeMachine.json",
+        "keys": 7,
+        "rows": 7,
+        "missingPages": [],
+        "fields": [
+          "Unknown0",
+          "Poor",
+          "Unknown1",
+          "Unknown2",
+          "Unknown3",
+          "Unknown4",
+          "Unknown5",
+          "Good",
+          "Unknown6"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            43,
+            43
+          ],
+          "rows": [
+            7,
+            7
+          ],
+          "fieldLayouts": [
+            43,
+            43
+          ]
+        },
+        "sample": [
+          {
+            "id": 2359297,
+            "field": "Poor",
+            "local": 121502,
+            "ref": 121502
+          },
+          {
+            "id": 2359297,
+            "field": "Good",
+            "local": 121501,
+            "ref": 121501
+          },
+          {
+            "id": 2359297,
+            "field": "Great",
+            "local": 121501,
+            "ref": 121501
+          }
+        ]
+      },
+      {
+        "table": "GoldSaucerContent",
+        "reference": "legacy/r6/catalog/schema/GoldSaucerContent.json",
+        "keys": 87,
+        "rows": 87,
+        "missingPages": [],
+        "fields": [
+          "Unknown0",
+          "ContentFinderCondition",
+          "Unknown2",
+          "TimeLimit"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            4,
+            4
+          ],
+          "rows": [
+            87,
+            87
+          ],
+          "fieldLayouts": [
+            4,
+            4
+          ]
+        },
+        "sample": [
+          {
+            "id": 0,
+            "field": "TimeLimit",
+            "local": 10,
+            "ref": 10
+          }
+        ]
+      }
+    ],
+    "protocolCandidates": [],
+    "protocolStatus": "OPEN，原生 opcode 存在需另證系統語意、方向及欄位"
+  },
+  {
+    "carriers": [],
+    "slug": "moogle",
+    "system": "金蝶・莫古抓球機",
+    "priority": 2,
+    "offline": 2,
+    "selected": false,
+    "minimum": "控制抓取位置、物件及結算",
+    "persistence": "場次、所抓物與獎勵",
+    "live": "橫縱軸操作與中獎",
+    "sourceStatus": "完全沒有（所查規則與前端來源未見專用入口）",
+    "sources": [],
+    "search": "MooglePaw",
+    "tables": [
+      {
+        "table": "GoldSaucerArcadeMachine",
+        "reference": "legacy/r6/catalog/schema/GoldSaucerArcadeMachine.json",
+        "keys": 7,
+        "rows": 7,
+        "missingPages": [],
+        "fields": [
+          "Unknown0",
+          "Poor",
+          "Unknown1",
+          "Unknown2",
+          "Unknown3",
+          "Unknown4",
+          "Unknown5",
+          "Good",
+          "Unknown6"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            43,
+            43
+          ],
+          "rows": [
+            7,
+            7
+          ],
+          "fieldLayouts": [
+            43,
+            43
+          ]
+        },
+        "sample": [
+          {
+            "id": 2359297,
+            "field": "Poor",
+            "local": 121502,
+            "ref": 121502
+          },
+          {
+            "id": 2359297,
+            "field": "Good",
+            "local": 121501,
+            "ref": 121501
+          },
+          {
+            "id": 2359297,
+            "field": "Great",
+            "local": 121501,
+            "ref": 121501
+          }
+        ]
+      },
+      {
+        "table": "GoldSaucerContent",
+        "reference": "legacy/r6/catalog/schema/GoldSaucerContent.json",
+        "keys": 87,
+        "rows": 87,
+        "missingPages": [],
+        "fields": [
+          "Unknown0",
+          "ContentFinderCondition",
+          "Unknown2",
+          "TimeLimit"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            4,
+            4
+          ],
+          "rows": [
+            87,
+            87
+          ],
+          "fieldLayouts": [
+            4,
+            4
+          ]
+        },
+        "sample": [
+          {
+            "id": 0,
+            "field": "TimeLimit",
+            "local": 10,
+            "ref": 10
+          }
+        ]
+      }
+    ],
+    "protocolCandidates": [],
+    "protocolStatus": "OPEN，原生 opcode 存在需另證系統語意、方向及欄位"
+  },
+  {
+    "carriers": [],
+    "slug": "slice",
+    "system": "金蝶・必中一閃快刀斬魔",
+    "priority": 2,
+    "offline": 2,
+    "selected": false,
+    "minimum": "記錄每輪站位，按已證範圍處理存活者",
+    "persistence": "場次、回合與結果",
+    "live": "方向、範圍及退場",
+    "sourceStatus": "完全沒有（所查規則與前端來源未見專用入口）",
+    "sources": [],
+    "search": "GFateRoulette",
+    "tables": [
+      {
+        "table": "GFateRoulette",
+        "reference": "legacy/r6/catalog/schema/GFateRoulette.json",
+        "keys": 11,
+        "rows": 11,
+        "missingPages": [],
+        "fields": [
+          "Unknown0"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            1,
+            1
+          ],
+          "rows": [
+            11,
+            11
+          ],
+          "fieldLayouts": [
+            1,
+            1
+          ]
+        }
+      },
+      {
+        "table": "GFATE",
+        "reference": "legacy/r6/catalog/schema/GFATE.json",
+        "keys": 96,
+        "rows": 96,
+        "missingPages": [],
+        "fields": [
+          "GFATEParams[0].LGBPopRange",
+          "GFATEParams[0].Icon",
+          "GFATEParams[0].Unknown0",
+          "GFATEParams[0].Unknown1",
+          "GFATEParams[0].Unknown2",
+          "GFATEParams[1].LGBPopRange",
+          "GFATEParams[1].Icon",
+          "GFATEParams[1].Unknown0",
+          "GFATEParams[1].Unknown1"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            87,
+            87
+          ],
+          "rows": [
+            96,
+            96
+          ],
+          "fieldLayouts": [
+            87,
+            87
+          ]
+        },
+        "sample": [
+          {
+            "id": 1,
+            "field": "GFATEParams[0].LGBPopRange",
+            "local": 4982056,
+            "ref": 4982056
+          },
+          {
+            "id": 1,
+            "field": "GFATEParams[0].Icon",
+            "local": 71311,
+            "ref": 71311
+          },
+          {
+            "id": 1,
+            "field": "GFATEParams[1].LGBPopRange",
+            "local": 4982056,
+            "ref": 4982056
+          }
+        ]
+      }
+    ],
+    "protocolCandidates": [],
+    "protocolStatus": "OPEN，原生 opcode 存在需另證系統語意、方向及欄位"
+  },
+  {
+    "carriers": [],
+    "slug": "survivor",
+    "system": "金蝶・暴風倖存者",
+    "priority": 2,
+    "offline": 2,
+    "selected": false,
+    "minimum": "逐輪確認場地、擊退與出界",
+    "persistence": "場次、存活及結果",
+    "live": "攻擊範圍與出界時序",
+    "sourceStatus": "完全沒有（所查規則與前端來源未見專用入口）",
+    "sources": [],
+    "search": "GoldSaucerSurvivor",
+    "tables": [
+      {
+        "table": "GFATE",
+        "reference": "legacy/r6/catalog/schema/GFATE.json",
+        "keys": 96,
+        "rows": 96,
+        "missingPages": [],
+        "fields": [
+          "GFATEParams[0].LGBPopRange",
+          "GFATEParams[0].Icon",
+          "GFATEParams[0].Unknown0",
+          "GFATEParams[0].Unknown1",
+          "GFATEParams[0].Unknown2",
+          "GFATEParams[1].LGBPopRange",
+          "GFATEParams[1].Icon",
+          "GFATEParams[1].Unknown0",
+          "GFATEParams[1].Unknown1"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            87,
+            87
+          ],
+          "rows": [
+            96,
+            96
+          ],
+          "fieldLayouts": [
+            87,
+            87
+          ]
+        },
+        "sample": [
+          {
+            "id": 1,
+            "field": "GFATEParams[0].LGBPopRange",
+            "local": 4982056,
+            "ref": 4982056
+          },
+          {
+            "id": 1,
+            "field": "GFATEParams[0].Icon",
+            "local": 71311,
+            "ref": 71311
+          },
+          {
+            "id": 1,
+            "field": "GFATEParams[1].LGBPopRange",
+            "local": 4982056,
+            "ref": 4982056
+          }
+        ]
+      },
+      {
+        "table": "GoldSaucerTalk",
+        "reference": "legacy/r6/catalog/schema/GoldSaucerTalk.json",
+        "keys": 511,
+        "rows": 511,
+        "missingPages": [],
+        "fields": [
+          "Message",
+          "ChoicesText[0]",
+          "ChoicesText[1]",
+          "ChoicesText[2]",
+          "ChoicesText[3]",
+          "ChoicesText[4]",
+          "ChoicesText[5]",
+          "ChoicesText[6]",
+          "ChoicesText[7]"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            28,
+            28
+          ],
+          "rows": [
+            511,
+            511
+          ],
+          "fieldLayouts": [
+            28,
+            28
+          ]
+        },
+        "sample": [
+          {
+            "id": 16,
+            "field": "ActionTimeline",
+            "local": 764,
+            "ref": 764
+          }
+        ]
+      }
+    ],
+    "protocolCandidates": [],
+    "protocolStatus": "OPEN，原生 opcode 存在需另證系統語意、方向及欄位"
+  },
+  {
+    "carriers": [],
+    "slug": "tower",
+    "system": "金蝶・強襲水晶塔",
+    "priority": 2,
+    "offline": 2,
+    "selected": false,
+    "minimum": "接受擊打與回傳得分",
+    "persistence": "場次、擊打位置及獎勵",
+    "live": "命中區與分數",
+    "sourceStatus": "完全沒有（所查規則與前端來源未見專用入口）",
+    "sources": [],
+    "search": "CrystalTowerStriker",
+    "tables": [
+      {
+        "table": "GoldSaucerArcadeMachine",
+        "reference": "legacy/r6/catalog/schema/GoldSaucerArcadeMachine.json",
+        "keys": 7,
+        "rows": 7,
+        "missingPages": [],
+        "fields": [
+          "Unknown0",
+          "Poor",
+          "Unknown1",
+          "Unknown2",
+          "Unknown3",
+          "Unknown4",
+          "Unknown5",
+          "Good",
+          "Unknown6"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            43,
+            43
+          ],
+          "rows": [
+            7,
+            7
+          ],
+          "fieldLayouts": [
+            43,
+            43
+          ]
+        },
+        "sample": [
+          {
+            "id": 2359297,
+            "field": "Poor",
+            "local": 121502,
+            "ref": 121502
+          },
+          {
+            "id": 2359297,
+            "field": "Good",
+            "local": 121501,
+            "ref": 121501
+          },
+          {
+            "id": 2359297,
+            "field": "Great",
+            "local": 121501,
+            "ref": 121501
+          }
+        ]
+      },
+      {
+        "table": "GoldSaucerContent",
+        "reference": "legacy/r6/catalog/schema/GoldSaucerContent.json",
+        "keys": 87,
+        "rows": 87,
+        "missingPages": [],
+        "fields": [
+          "Unknown0",
+          "ContentFinderCondition",
+          "Unknown2",
+          "TimeLimit"
+        ],
+        "comparisons": {
+          "headerHashMatches": true,
+          "columns": [
+            4,
+            4
+          ],
+          "rows": [
+            87,
+            87
+          ],
+          "fieldLayouts": [
+            4,
+            4
+          ]
+        },
+        "sample": [
+          {
+            "id": 0,
+            "field": "TimeLimit",
+            "local": 10,
+            "ref": 10
+          }
+        ]
+      }
+    ],
+    "protocolCandidates": [],
+    "protocolStatus": "OPEN，原生 opcode 存在需另證系統語意、方向及欄位"
+  }
+]
