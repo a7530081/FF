@@ -1,0 +1,22 @@
+# 修補套用與重驗
+
+開場區由 Claude Code 提交後，先針對第 11 層的死亡處理 hunk 做乾淨副本重播。下表基準是各層當時驗證的 Git 提交；每列依賴先前各列。主程式或輸入改動時須重新驗證。07c 的 prepare.py 可依下表重播整個既有修補鏈，在新副本維持各檔原始換行，檢查 BOM。命令與套件參數見 [完整重播說明](07-quest-battle/entry-supplement/replay.md)。
+
+|次序|修補或盤點|原驗證基準|套用／檢查|
+|---|---|---|---|
+|前置|takeover 01–03|5235e88 已納入原主線|從包含提交的主線開始|
+|1|05-attune-align|d86be35|prepare.py；Quests、event_flow|
+|2|06-scene-order|8faef36|同上；65643 保持 OPEN|
+|3|07-quest-battle|47afe28|同上；quest_battle_result|
+|4|08-eobj|c62ae17|同上；event_flow|
+|5|07b-catalog-sync|c62ae17|同上；核對 E25d 重建|
+|6|09-event-enemy|605a2ad|同上；Quests、scene_flow|
+|7|10-kill-binding|186bee6|同上；重新產生定義及封鎖清單|
+|8|10b-placement-sync|186bee6|同上；七組原生配置|
+|9|11-instance-duty|4e6d583|同上；Duty、Quests、duty_flow；注意 OriginalFront/Program.cs 死亡處理|
+|10|10c-legacy-names|27f4109|同上；verify-scope.py、verify-stack.py|
+|11|07c-entry-supplement|c3050c6|prepare.py；verify-native.py、verify-generation.py、verify-suites.py|
+|11b|07d-e25d-prompts|e3ce9ac 全鏈重播|在 07c 後用 catalog-sync/apply-07d.py；四個入口清空、518 筆定義核對|
+|12–14|K2、emote、event-npc|各層 verification.json|維持能力關閉；audit.py、12 的 verify-open.py 與原生分支工具|
+
+四組 JobSim 的實跑檔和 SHA-256 見 10c。之後只重驗既有檔案雜湊的層，驗證紀錄內會載明。套用修補、規則測試通過與原版實機須分別記錄。
