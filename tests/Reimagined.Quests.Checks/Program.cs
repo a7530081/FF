@@ -888,6 +888,38 @@ Check("codex_k1_host_updates_dedupes_cleans_abandons_and_reaccepts", () =>
     finally { if(added)caps.Remove(QuestHost.EventEnemyCapability); }
 });
 
+// E26-opening: the opening -> city move is derived from quest data (issuer in the opening territory, receiver in the city of the same bg pack);
+// no quest id in the rule. Statically it fires for the "second" main quest of each city and nothing else in the playable list.
+Check("opening_exit_rule_fires_only_for_the_second_main_quests", () =>
+{
+    var towns = OpeningData.Load(project);
+    Eq(3, towns.Count, "towns in " + OpeningData.RelativePath);
+    var cities = towns.ToDictionary(t => t.OpeningTerritory, t => t.CityTerritory);
+    True(cities.Count == 3 && cities[182] == 130 && cities[183] == 132 && cities[181] == 128, "182->130, 183->132, 181->128");
+    True(towns.All(t => new[] { t.X, t.Y, t.Z, t.Facing }.All(double.IsFinite) && t.Source.Contains("POS_SEQ_1_CLOSED_RETURN_1")), "start points carry their source");
+    var fired = quests.Quests.Values.SelectMany(q => cities.Keys.Select(here => (q, here, city: OpeningRules.ExitCity(q, here, cities))))
+        .Where(x => x.city is not null).OrderBy(x => x.q.Id).ToArray();
+    Console.WriteLine("  opening exit rule fires for: " + string.Join(", ", fired.Select(x => $"{x.q.Id} {x.q.Name} (start class {x.q.StartClassJobId}) {x.here}->{x.city}")));
+    // Ul'dah 66104 GLA / 66105 PGL / 66106 THM, Gridania 65621 LNC / 65659 ARC / 65660 CNJ, Limsa 65644 MRD (65645 ACN is not in playable.json)
+    True(fired.Select(x => x.q.Id).SequenceEqual([65621, 65644, 65659, 65660, 66104, 66105, 66106]), "fired for " + string.Join(",", fired.Select(x => x.q.Id)));
+    True(fired.All(x => x.q.Name == "冒險者入門" && x.q.Previous.Count == 1 && x.q.StartClassJobId != 0), "all are 冒險者入門 start-class variants with one previous quest");
+    True(fired.Where(x => x.here == 182).All(x => x.city == 130 && x.q.IssuerNpc == 1003988 && x.q.ReceiverNpc == 1001353 && x.q.Previous[0] == 66130), "Ul'dah: 莫莫蒂 1003988 @182 -> 1001353 @130 after 66130");
+    True(fired.Where(x => x.here == 183).All(x => x.city == 132 && x.q.IssuerNpc == 1001140 && x.q.ReceiverNpc == 1000100 && x.q.Previous[0] == 65575), "Gridania: 繆恩 1001140 @183 -> 1000100 @132 after 65575");
+    True(fired.Where(x => x.here == 181).All(x => x.city == 128 && x.q.IssuerNpc == 1002697 && x.q.ReceiverNpc == 1000972 && x.q.Previous[0] == 65643), "Limsa: 巴德龍 1002697 @181 -> 1000972 @128 after 65643");
+    // never from the city or any other territory, never for the first quests, never without the map (switch off = empty map)
+    True(quests.Quests.Values.All(q => new[] { 128, 130, 132, 131, 140 }.All(here => OpeningRules.ExitCity(q, here, cities) is null)), "no move outside an opening territory");
+    True(OpeningRules.ExitCity(Q(66130), 182, cities) is null && OpeningRules.ExitCity(Q(65575), 183, cities) is null, "the first quests (issuer and receiver both in the opening) do not move");
+    True(quests.Quests.Values.All(q => OpeningRules.ExitCity(q, 182, new Dictionary<int, int>()) is null), "no registered opening territory = no move");
+    True(Q(66130).IssuerTerritory == 182 && Q(66130).ReceiverTerritory == 182 && Q(66106).IssuerTerritory == 182 && Q(66106).ReceiverTerritory == 130, "territories read from playable.json");
+    // the rules accept the second quest from the opening NPC once the first is done (the front does not offer it yet: capability attune)
+    var s = Fresh("opening-exit");
+    True(s.QuestAccept(Op(), 66130, 1003987).Accepted && s.QuestComplete(Op(), 66130, 1003988, 0).Accepted, "66130 accept + complete");
+    var second = s.QuestAccept(Op(), 66106, 1003988);
+    True(second.Accepted && second.Entry!.Seq == 1, "66106 accepted from 莫莫蒂 1003988, seq 1: " + second.Reason);
+    True(Q(66106).Capabilities.Contains("attune") && !QuestCatalog.FrontServedCapabilities.Contains("attune") && !quests.Reachable(66106),
+        "66106 needs the attune capability, which the front does not serve: the move cannot be reached from the client this round");
+});
+
 Console.WriteLine($"QUEST CHECKS {total - failed}/{total}");
 return failed == 0 ? 0 : 1;
 

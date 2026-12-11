@@ -95,6 +95,10 @@ public sealed class Bridge : IDisposable
     private DutyHost? dutyHost;         // E16 lane-duty merge, only with OF_DUTY=1 (default path untouched), see work/lane-duty/PATCH.md
     private StoreHost? storeHost;       // store lane (work/lane-store-impl): 水晶商城 (改編), only with OF_STORE=1
     private TravelHost? travelHost;     // travel lane (E14 merge): teleport / zone line / mounts (RunService.Travel.cs), see work/lane-travel/PATCH.md
+    // E26-opening (OF_OPENING=1, default off; read once per host instance): the opening territories 181 / 182 / 183 are served as their own maps,
+    // a NEW career starts there, exits are refused there and accepting the next main quest moves the character to the city. Off: nothing below runs.
+    private readonly bool openingOn = OpeningData.SwitchOn;
+    private IReadOnlyList<OpeningTown> openingTowns = [];
     public List<string> Log { get; } = [];
 
     private sealed class Shown
@@ -118,6 +122,17 @@ public sealed class Bridge : IDisposable
         var travel = new FieldTravel(Read<HuntingGround[]>("config/travel/fields.json"), Read<RideBook>("config/travel/mounts.json"),
             Path.Combine(project, "state/conversion-cache/field-hunts"), encounters.FieldRoutes, FieldFlight.Load(Path.Combine(project, "config/travel/flight.json")));
         territories = TerritoryCatalog.Load(project);
+        if (openingOn)
+        {
+            var openingIssues = new List<string>();
+            openingTowns = OpeningData.Load(project, openingIssues);
+            foreach (var t in openingTowns)
+                Console.WriteLine(territories.RegisterOpening(t.OpeningTerritory, t.CityTerritory)
+                    ? $"OPENING territory {t.OpeningTerritory} ({t.City}, bg {t.Bg}) served as its own map: collision and markers of city {t.CityTerritory}, no exits; new-career start ({t.X:F2},{t.Y:F2},{t.Z:F2}) [INFERRED: {t.Source}]"
+                    : $"OPENING territory {t.OpeningTerritory} ({t.City}) NOT registered: city {t.CityTerritory} is not a served town");
+            foreach (var issue in openingIssues) Console.WriteLine("OPENING data: " + issue);
+            Console.WriteLine($"OPENING switch on (OF_OPENING=1): {territories.OpeningCities.Count} opening territories; code only, never run live");
+        }
         Directory.CreateDirectory(a.StateDir);
         // The original-client route keeps its own save (never state/server-v31/careers.json).
         runs = new RunService(catalog, Path.Combine(a.StateDir, "careers.json"), CombatCapabilities.Supports, saveMode: SaveMode.Deferred)
@@ -174,7 +189,8 @@ public sealed class Bridge : IDisposable
                 Console.WriteLine($"FLIGHT data attached (OF_FLIGHT/OF_DIVE): {travelCatalog.Flight!.Mounts.Count} mount rows, {travelCatalog.Flight.Sets.Count} sets, milestones {string.Join(",", travelCatalog.Flight.Milestones.Select(kv => $"set {kv.Key}->quest {kv.Value}"))}; code only, never run live");
             }
             runs.AttachTravel(travelCatalog);
-            travelHost = new TravelHost(runs, Op, Say, () => (territory, !deathReturning && fields.Present(CharacterId) && fields.InCombat(CharacterId), false), () => InDuty);
+            travelHost = new TravelHost(runs, Op, Say, () => (territory, !deathReturning && fields.Present(CharacterId) && fields.InCombat(CharacterId), false), () => InDuty,
+                openingOn ? t => territories.Maps.TryGetValue(t, out var om) && om.Kind == "opening" : null);   // E26-opening: no way out of an opening territory but the quest move
         }
         // E16 (lane-duty merge, opt-in OF_DUTY=1): instanced duties (data/original-client/duties). Not attached by default.
         var dutyData = Path.Combine(project, "data/original-client/duties");
@@ -704,7 +720,12 @@ public sealed class Bridge : IDisposable
                 break;
             case "quest-op" or "shop-op" or "aetheryte-op":
             case "quest-grant" when Environment.GetEnvironmentVariable("OF_QUEST_TEST_AID") == "1":   // TEST AID, never part of acceptance play
-                if ((questHost is not null ? questHost.Handle(m) : QuestHost.NotAttached(m)) is { } questAnswer) Emit(questAnswer);
+                if ((questHost is not null ? questHost.Handle(m) : QuestHost.NotAttached(m)) is { } questAnswer)
+                {
+                    Emit(questAnswer);
+                    // E26-opening: the quest-result goes out first (front: UpdateQuest and the event's EventFinish), then the zone change
+                    if (openingOn && type == "quest-op" && (string?)m["op"] == "accept") OpeningExitOnAccept(m, questAnswer);
+                }
                 // Owner 2026-12-08 original kit: a completed class quest (e.g. 65886 Scathe) or its quest EXP teaches at once
                 if (type == "quest-op" && (string?)m["op"] == "complete" && runs.OriginalKitRuns && fields.Present(CharacterId))
                 {
@@ -2304,6 +2325,55 @@ public sealed class Bridge : IDisposable
     /// (front: ClassJob.StartingTown -> Town -> Aetheryte, data/original-client/charamake-tc.json); an existing one keeps its
     /// saved town location, else the host's --territory. The same rules host serves one character at a time.</summary>
     private string loadedId = "";
+
+    /// <summary>E26-opening (OF_OPENING=1): the location a selected career enters at, decided before the normal rule reads it.
+    ///  * A career created by this select (never an existing one) whose front named an opening territory that is registered here and belongs to
+    ///    the career's own start city gets that territory and the data file's start point as its saved location (so a relog returns there).
+    ///  * Login repair: a career saved in an opening territory that already holds (active or completed) the quest whose accept leaves the opening
+    ///    is moved to the city at the same point (the accept-time move was interrupted or refused); it can never be stranded by that.
+    /// Every other career is returned untouched.</summary>
+    private CharacterView OpeningSelect(JsonObject m, bool created, CharacterView profile)
+    {
+        var at = profile.Career.TownLocation;
+        if (created && at is null && m["openingTerritory"] is JsonValue ov && ov.TryGetValue<int>(out var ot))
+        {
+            var town = openingTowns.FirstOrDefault(t => t.OpeningTerritory == ot);
+            if (town is null || !territories.OpeningCities.ContainsKey(ot) || town.City != profile.Career.OriginTownId)
+            {
+                Say($"select: opening territory {ot} is not served for this career (start city {profile.Career.OriginTownId}); using the normal start");
+                return profile;
+            }
+            runs.SaveTownLocation(Owner, CharacterId, new TownLocation(ot, town.X, town.Y, town.Z, town.Facing));
+            Console.WriteLine($"OPENING start: new career {CharacterId} ({town.City}) -> territory {ot} at ({town.X:F2},{town.Y:F2},{town.Z:F2}) facing {town.Facing:F3} [INFERRED: {town.Source}]");
+            return runs.GetCharacter(Owner, CharacterId);
+        }
+        if (at is not null && territories.OpeningCities.TryGetValue(at.TerritoryId, out var city) && quests is not null && profile.Career.ClientQuests is { } log &&
+            log.Active.Keys.Concat(log.Completed).FirstOrDefault(id => quests.Find(id) is { } q && OpeningRules.ExitCity(q, at.TerritoryId, territories.OpeningCities) == city) is int held && held != 0)
+        {
+            runs.SaveTownLocation(Owner, CharacterId, at with { TerritoryId = city });
+            Console.WriteLine($"OPENING exit (login repair): {CharacterId} holds quest {held} but was saved in {at.TerritoryId} -> city {city} at ({at.X:F2},{at.Y:F2},{at.Z:F2})");
+            return runs.GetCharacter(Owner, CharacterId);
+        }
+        return profile;
+    }
+
+    /// <summary>E26-opening (rule opening-exit-on-accept-v1, OpeningRules.ExitCity; implementation_choice): after an ACCEPTED quest-op accept in an
+    /// opening territory of a quest whose issuer is there and whose receiver is in the city of the same bg pack, the character moves to that city
+    /// through the normal travel arrival (saved location, town presence, `zone` message). Same coordinates: the two territories are one bg pack and
+    /// the issuer / receiver Level rows of those quests are the same spot (INFERRED). A refused arrival leaves the quest accepted; the next login
+    /// repairs it (OpeningSelect).</summary>
+    private void OpeningExitOnAccept(JsonObject m, object answer)
+    {
+        var e = JsonSerializer.SerializeToElement(answer, json);
+        if (!e.TryGetProperty("accepted", out var acc) || acc.ValueKind != JsonValueKind.True) return;
+        if (m["questId"] is not JsonValue qv || !qv.TryGetValue<int>(out var questId) || quests?.Find(questId) is not { } q) return;
+        if (fields.Present(CharacterId) || OpeningRules.ExitCity(q, territory, territories.OpeningCities) is not { } city) return;
+        Console.WriteLine($"OPENING exit: quest {questId} {q.Name} accepted in {territory} (issuer {q.IssuerNpc} @{q.IssuerTerritory}, receiver {q.ReceiverNpc} @{q.ReceiverTerritory}) " +
+            $"-> city {city} at ({townFeet.X:F2},{townFeet.Y:F2},{townFeet.Z:F2}) tick {tick}");
+        if (!ArriveTravel(city, townFeet.X, townFeet.Y, townFeet.Z, townFacing, "opening exit"))
+            Say($"opening exit to {city} refused; quest {questId} stays accepted and the next login enters the city");
+    }
+
     private void SelectCharacter(JsonObject m)
     {
         var id = (string?)m["careerId"] ?? throw new ArgumentException("select without careerId");
@@ -2331,6 +2401,7 @@ public sealed class Bridge : IDisposable
         PreGrant(id);
         var profile = runs.GetCharacter(Owner, CharacterId);
         if (profile.Run is { } run && run.Mode != RunMode.Field) throw new InvalidOperationException("character is in a non-field run: " + run.Id);
+        if (openingOn) profile = OpeningSelect(m, created, profile);     // E26-opening: may save a location (new career; login repair), nothing else
         // implementation_choice: a saved location wins; the character this host loaded at start (Load) keeps --territory as
         // before; any other career without a saved location (new, or never moved yet) enters its class start city.
         var saved = profile.Career.TownLocation?.TerritoryId;
@@ -2342,12 +2413,31 @@ public sealed class Bridge : IDisposable
             Say($"TEST AID OF_TEST_TERRITORY: {target} -> {testTerritory}");
             target = testTerritory; atStart = false;
         }
+        // E26-opening rollback (implementation_choice): a career whose saved location is in an opening territory can only exist after a session
+        // with OF_OPENING=1. With the switch off that territory is not served; instead of the host's --territory the character enters the
+        // city of the same bg pack at the same point (same geometry) FOR THIS SESSION ONLY. The saved location is NOT rewritten: the first
+        // quest's receiver and the issuer of the next main quest stand only in the opening territory, so a saved city location would strand
+        // the career for good; with the save untouched the next OF_OPENING=1 login re-enters the opening territory. A real move made in
+        // this session (zone line, teleport, Return) saves its destination as always. No other career reaches this branch.
+        TownLocation? sessionOnly = null;
+        if (!openingOn && saved == target && !fields.IsField(target) && !territories.Maps.ContainsKey(target) && profile.Career.TownLocation is { } openingAt &&
+            OpeningData.Load(a.ProjectRoot).FirstOrDefault(t => t.OpeningTerritory == target) is { } back && territories.Maps.ContainsKey(back.CityTerritory))
+        {
+            Say($"select: the saved location is in the opening territory {target}, which is not served (OF_OPENING is off); entering the city {back.CityTerritory} at the same point for this session (the saved location stays {target})");
+            Console.WriteLine($"OPENING rollback (session only, save kept in {target}): {CharacterId} -> city {back.CityTerritory} at ({openingAt.X:F2},{openingAt.Y:F2},{openingAt.Z:F2})");
+            target = back.CityTerritory; sessionOnly = openingAt;
+        }
         if (!fields.IsField(target) && !territories.Maps.ContainsKey(target))
         {
             Say($"select: territory {target} is not served; using {a.Territory}");
             target = a.Territory; atStart = false;
         }
         EnterTerritory(target);
+        if (sessionOnly is { } so && territory == target && territories.Maps.TryGetValue(target, out var soMap))
+        {   // EnterTerritory used the first PopRange (the saved territory differs); stand at the saved point instead
+            townFeet = new((float)so.X, (float)so.Y, (float)so.Z); townFacing = so.Facing;
+            townArmed = soMap.Exits.All(e => !e.Contains(townFeet + new Vector3(0, 0.9f, 0)));
+        }
         if (atStart && !fields.IsField(target) && m["startPos"] is JsonArray p && p.Count == 3)
         {
             townFeet = new((float)(double)p[0]!, (float)(double)p[1]!, (float)(double)p[2]!);
@@ -3839,6 +3929,176 @@ public static class SelfTest
                     "E19: flight data attached by default (flight-sync answered without error): " + fs?.ToJsonString());
             }
             catch (Exception ex) { Check(false, "E19 world self-test threw " + ex.GetType().Name + ": " + ex.Message); }
+        }
+        // E26-opening (switch OF_OPENING, default off; engineering check only, never run in the client): off = a select is what it was (the opening
+        // territory named by a front is ignored, 182 is not served); on = a NEW career starts in its opening territory at the data start point and
+        // returns there on relog, an existing career keeps today's rule, every way out is refused, the first quest stays, accepting the quest whose
+        // receiver is in the city moves the character there (quest-result first, then one `zone`); off again = a career saved in 182 enters 130.
+        {
+            List<JsonObject> D(Bridge bb) => bb.Drain().Select(l => JsonNode.Parse(l)!.AsObject()).ToList();
+            var openingBefore = Environment.GetEnvironmentVariable(OpeningData.Switch);
+            double[] home = [-144.305, -3.155, -163.06];       // charamake-tc.json towns[3].homeAetheryte.position (what the front sends as startPos)
+            JsonObject Sel(string id, string job, int? opening)
+            {
+                var o = new JsonObject { ["type"] = "select", ["careerId"] = id, ["name"] = "Opening " + job, ["job"] = job, ["classJob"] = 0, ["startTerritory"] = 130,
+                    ["startPos"] = new JsonArray(home[0], home[1], home[2]), ["weaponItem"] = 0 };
+                if (opening is { } ot) o["openingTerritory"] = ot;
+                return o;
+            }
+            JsonObject? Entered(Bridge bb, JsonObject select) { bb.Handle(select); return D(bb).LastOrDefault(m => (string?)m["type"] is "entered" or "select-failed"); }
+            bool At(JsonObject? m, int territory, double x, double y, double z) => m is not null && (string?)m["type"] == "entered" && (int)m["territory"]! == territory &&
+                Math.Abs((double)m["x"]! - x) < 0.01 && Math.Abs((double)m["y"]! - y) < 0.01 && Math.Abs((double)m["z"]! - z) < 0.01;
+            try
+            {
+                var towns = OpeningData.Load(a.ProjectRoot);
+                var uldah = towns.FirstOrDefault(t => t.City == "uldah");
+                Check(towns.Count == 3 && uldah is { OpeningTerritory: 182, CityTerritory: 130 } && towns.Any(t => t is { City: "gridania", OpeningTerritory: 183, CityTerritory: 132 }) &&
+                    towns.Any(t => t is { City: "limsa", OpeningTerritory: 181, CityTerritory: 128 }),
+                    "E26-opening data: 182->130 uldah, 183->132 gridania, 181->128 limsa (" + OpeningData.RelativePath + ")");
+                if (uldah is null) throw new InvalidOperationException("no uldah row in " + OpeningData.RelativePath);
+                var openingDir = Path.Combine(dir, "opening");
+                Environment.SetEnvironmentVariable(OpeningData.Switch, null);
+                using (var off = new Bridge(a with { StateDir = Path.Combine(dir, "opening-off"), TestCareerLevel = 0 }))
+                {
+                    off.Load(); off.Handle(new JsonObject { ["type"] = "hello" }); D(off);
+                    var e0 = Entered(off, Sel("oc-open-off", "THM", 182));
+                    Check(At(e0, 130, home[0], home[1], home[2]), "E26-opening off: a new career enters 130 at the home aetheryte point even when a front names 182: " + e0?.ToJsonString());
+                    off.Handle(new JsonObject { ["type"] = "command", ["name"] = "travel to 182" });
+                    var t0 = D(off);
+                    Check(!t0.Any(m => (string?)m["type"] == "zone") && t0.Any(m => (string?)m["type"] == "log" && ((string?)m["text"] ?? "").Contains("182: not served")),
+                        "E26-opening off: territory 182 is not served (no opening map registered)");
+                }
+                Environment.SetEnvironmentVariable(OpeningData.Switch, "1");
+                var lines = TravelCatalog.Load(Path.Combine(a.ProjectRoot, "data/original-client/travel")).ZoneLines;
+                var trap = lines.FirstOrDefault(l => l.Candidates.Contains(182) && l.DestPos is not null);
+                using (var ob = new Bridge(a with { StateDir = openingDir, TestCareerLevel = 0 }))
+                {
+                    ob.Load(); ob.Handle(new JsonObject { ["type"] = "hello" }); D(ob);
+                    var e1 = Entered(ob, Sel("oc-existing", "GLA", null));
+                    Check(At(e1, 130, home[0], home[1], home[2]), "E26-opening on: a select without the opening key (front switch off) keeps today's start in 130: " + e1?.ToJsonString());
+                    var e2 = Entered(ob, Sel("oc-new", "THM", 182));
+                    Check(At(e2, 182, uldah.X, uldah.Y, uldah.Z) && Math.Abs((double)e2!["rot"]! - uldah.Facing) < 0.001,
+                        $"E26-opening on: a NEW career starts in 182 at the data start point ({uldah.X},{uldah.Y},{uldah.Z}): " + e2?.ToJsonString());
+                    var e3 = Entered(ob, Sel("oc-existing", "GLA", 182));
+                    Check(At(e3, 130, home[0], home[1], home[2]), "E26-opening on: an EXISTING career without a saved location is untouched (130) even when the front names 182: " + e3?.ToJsonString());
+                    var e4 = Entered(ob, Sel("oc-new", "THM", 182));
+                    Check(At(e4, 182, uldah.X, uldah.Y, uldah.Z), "E26-opening on: relog of the new career returns to the saved opening location: " + e4?.ToJsonString());
+                    var e5 = Entered(ob, Sel("oc-wrong-city", "THM", 183));
+                    Check(At(e5, 130, home[0], home[1], home[2]), "E26-opening on: an opening territory of another city is refused for a new career (normal start): " + e5?.ToJsonString());
+                    Entered(ob, Sel("oc-new", "THM", 182));
+                    ob.Handle(new JsonObject { ["type"] = "travel-sync" });
+                    var ts = D(ob).FirstOrDefault(m => (string?)m["type"] == "travel-state");
+                    Check(ts is not null && ts["error"] is null && (int)ts["territory"]! == 182, "E26-opening on: travel-sync in 182 answers without error: " + ts?.ToJsonString());
+                    // every way out is refused with a result and a log line; nothing moves
+                    var refusedAll = true; var moved = false; var said = 0;
+                    var outs = new List<JsonObject>
+                    {
+                        new() { ["type"] = "travel-op", ["ctx"] = 1L, ["op"] = "zone-line", ["exitId"] = trap?.ExitId ?? 0L },
+                        new() { ["type"] = "teleport", ["aetheryte"] = 9, ["ticket"] = false },
+                        new() { ["type"] = "travel-op", ["ctx"] = 2L, ["op"] = "teleport-commit" },
+                        new() { ["type"] = "travel-op", ["ctx"] = 3L, ["op"] = "return", ["commit"] = false },
+                        new() { ["type"] = "travel-op", ["ctx"] = 4L, ["op"] = "return", ["commit"] = true },
+                        new() { ["type"] = "travel-op", ["ctx"] = 5L, ["op"] = "aethernet", ["from"] = 9, ["to"] = 33 },
+                        new() { ["type"] = "zonejump", ["exitId"] = trap?.ExitId ?? 0L },
+                    };
+                    foreach (var req in outs)
+                    {
+                        ob.Handle(req);
+                        var got = D(ob);
+                        refusedAll &= got.Any(m => (string?)m["type"] == "travel-result" && m["accepted"]!.GetValue<bool>() == false && (string?)m["reason"] == TravelHost.OpeningRefusal);
+                        moved |= got.Any(m => (string?)m["type"] is "zone" or "travel-failed");
+                        said += got.Count(m => (string?)m["type"] == "log" && ((string?)m["text"] ?? "").Contains("refused in the opening territory 182"));
+                    }
+                    for (var i = 0; i < 30; i++) ob.Tick();
+                    moved |= D(ob).Any(m => (string?)m["type"] == "zone");
+                    Check(trap is not null && refusedAll && !moved && said == outs.Count,
+                        $"E26-opening on: zone line {trap?.ExitId} (-> {trap?.Dest}), teleport, Return, aethernet and a client 527 are refused in 182 ({TravelHost.OpeningRefusal}), each with a log line; no zone change (said {said}/{outs.Count})");
+                    // quests: the first quest stays in the opening; accepting the quest whose receiver is in the city moves there
+                    var live = QuestCatalog.Load(Path.Combine(a.ProjectRoot, "data", "original-client", "quests", "playable.json"));
+                    var cities = new Dictionary<int, int> { [182] = 130, [183] = 132, [181] = 128 };
+                    var first = live.Quests.Values.Single(q => q.IssuerTerritory == 182 && q.ReceiverTerritory == 182 && q.Previous.Count == 0);
+                    var second = live.Quests.Values.Single(q => OpeningRules.ExitCity(q, 182, cities) == 130 && q.StartClassJobId == 7);
+                    JsonObject QOp(long ctx, string op, int quest, int npc) => new() { ["type"] = "quest-op", ["ctx"] = ctx, ["op"] = op, ["questId"] = quest, ["npc"] = npc, ["choice"] = 0 };
+                    ob.Handle(QOp(11, "accept", first.Id, first.IssuerNpc));
+                    var a1 = D(ob);
+                    ob.Handle(QOp(12, "complete", first.Id, first.ReceiverNpc));
+                    var c1 = D(ob);
+                    bool Ok(List<JsonObject> ms, string op) => ms.Any(m => (string?)m["type"] == "quest-result" && (string?)m["op"] == op && m["accepted"]!.GetValue<bool>());
+                    Check(Ok(a1, "accept") && Ok(c1, "complete") && !a1.Concat(c1).Any(m => (string?)m["type"] == "zone"),
+                        $"E26-opening on: first quest {first.Id} {first.Name} is accepted and completed inside 182 with no zone change: " +
+                        string.Join(" ", a1.Concat(c1).Where(m => (string?)m["type"] == "quest-result").Select(m => $"{m["op"]}:{m["accepted"]}:{m["reason"]}")));
+                    ob.Handle(new JsonObject { ["type"] = "pos", ["x"] = 21.5, ["y"] = 7.45, ["z"] = -80.0, ["rot"] = 0.5 });    // the player walked to 莫莫蒂
+                    D(ob);
+                    ob.Handle(QOp(13, "accept", second.Id, second.IssuerNpc));
+                    var a2 = D(ob);
+                    var iResult = a2.FindIndex(m => (string?)m["type"] == "quest-result" && m["accepted"]!.GetValue<bool>());
+                    var zones = a2.Select((m, i) => (m, i)).Where(x => (string?)x.m["type"] == "zone").ToList();
+                    Check(iResult >= 0 && zones.Count == 1 && zones[0].i > iResult && (int)zones[0].m["territory"]! == 130 &&
+                        Math.Abs((double)zones[0].m["x"]! - 21.5) < 0.01 && Math.Abs((double)zones[0].m["y"]! - 7.45) < 0.01 && Math.Abs((double)zones[0].m["z"]! - -80.0) < 0.01,
+                        $"E26-opening on: accepting {second.Id} {second.Name} (issuer @{second.IssuerTerritory}, receiver @{second.ReceiverTerritory}) sends the quest-result, then exactly one zone to 130 at the same point: " +
+                        string.Join(" ", a2.Where(m => (string?)m["type"] is "quest-result" or "zone" or "log").Select(m => m.ToJsonString())));
+                    ob.Handle(new JsonObject { ["type"] = "quest-sync" });
+                    var qs = D(ob).FirstOrDefault(m => (string?)m["type"] == "quest-state");
+                    Check(qs is not null && qs["active"]!.AsArray().Any(e => (int)e!["quest"]! == second.Id && (int)e["seq"]! == 1) && qs["completed"]!.AsArray().Any(c => (int)c! == first.Id),
+                        $"E26-opening on: after the move {second.Id} is still active at seq 1 and {first.Id} is completed");
+                    ob.Handle(new JsonObject { ["type"] = "teleport", ["aetheryte"] = 9, ["ticket"] = false });
+                    var tq = D(ob).FirstOrDefault(m => (string?)m["type"] == "travel-result");
+                    Check(tq is not null && (string?)tq["reason"] != TravelHost.OpeningRefusal, "E26-opening on: in the city (130) travel is no longer refused as opening: " + tq?.ToJsonString());
+                    var e6 = Entered(ob, Sel("oc-new", "THM", 182));
+                    Check(At(e6, 130, 21.5, 7.45, -80.0), "E26-opening on: relog after the move enters 130 at the saved point: " + e6?.ToJsonString());
+                    var e7 = Entered(ob, Sel("oc-roll", "PGL", 182));
+                    Check(At(e7, 182, uldah.X, uldah.Y, uldah.Z), "E26-opening on: a second new career (PGL) also starts in 182: " + e7?.ToJsonString());
+                }
+                Environment.SetEnvironmentVariable(OpeningData.Switch, null);
+                using (var back = new Bridge(a with { StateDir = openingDir, TestCareerLevel = 0 }))
+                {
+                    back.Load(); back.Handle(new JsonObject { ["type"] = "hello" }); D(back);
+                    var r1 = Entered(back, Sel("oc-roll", "PGL", null));
+                    Check(At(r1, 130, uldah.X, uldah.Y, uldah.Z) && Math.Abs((double)r1!["rot"]! - uldah.Facing) < 0.001,
+                        "E26-opening rollback (switch off again): a career saved in 182 enters the city 130 at the same point and facing: " + r1?.ToJsonString());
+                    var r1b = Entered(back, Sel("oc-roll", "PGL", null));
+                    Check(At(r1b, 130, uldah.X, uldah.Y, uldah.Z), "E26-opening rollback: a second switch-off login is the same (the save was not rewritten to 130's first PopRange or anything else): " + r1b?.ToJsonString());
+                    var r2 = Entered(back, Sel("oc-new", "THM", null));
+                    Check(At(r2, 130, 21.5, 7.45, -80.0), "E26-opening rollback: the career that already moved to 130 is unchanged: " + r2?.ToJsonString());
+                    var r3 = Entered(back, Sel("oc-existing", "GLA", null));
+                    Check(r3 is not null && (string?)r3["type"] == "entered" && (int)r3["territory"]! == 130, "E26-opening rollback: the career that never had a saved location still enters 130: " + r3?.ToJsonString());
+                }
+                // the rollback is session-only: the save still says 182, so switching on again returns the career to the opening territory,
+                // where the first quest's receiver and the next quest's issuer stand (an accepted first quest is not stranded)
+                Environment.SetEnvironmentVariable(OpeningData.Switch, "1");
+                var live2 = QuestCatalog.Load(Path.Combine(a.ProjectRoot, "data", "original-client", "quests", "playable.json"));
+                var first2 = live2.Quests.Values.Single(q => q.IssuerTerritory == 182 && q.ReceiverTerritory == 182 && q.Previous.Count == 0);
+                bool Ok2(List<JsonObject> ms, string op) => ms.Any(m => (string?)m["type"] == "quest-result" && (string?)m["op"] == op && m["accepted"]!.GetValue<bool>());
+                List<JsonObject> ga, gc; JsonObject? g2;
+                using (var again = new Bridge(a with { StateDir = openingDir, TestCareerLevel = 0 }))
+                {
+                    again.Load(); again.Handle(new JsonObject { ["type"] = "hello" }); D(again);
+                    var g1 = Entered(again, Sel("oc-roll", "PGL", 182));
+                    Check(At(g1, 182, uldah.X, uldah.Y, uldah.Z), "E26-opening rollback is session-only: after a switch-off login the career saved in 182 re-enters 182 when the switch is on again: " + g1?.ToJsonString());
+                    again.Handle(new JsonObject { ["type"] = "quest-op", ["ctx"] = 21L, ["op"] = "accept", ["questId"] = first2.Id, ["npc"] = first2.IssuerNpc, ["choice"] = 0 });
+                    ga = D(again);
+                }
+                Environment.SetEnvironmentVariable(OpeningData.Switch, null);
+                using (var mid = new Bridge(a with { StateDir = openingDir, TestCareerLevel = 0 }))
+                {
+                    mid.Load(); mid.Handle(new JsonObject { ["type"] = "hello" }); D(mid);
+                    var m1 = Entered(mid, Sel("oc-roll", "PGL", null));
+                    Check(At(m1, 130, uldah.X, uldah.Y, uldah.Z), "E26-opening rollback with the first quest active: the switch-off login enters 130 for the session: " + m1?.ToJsonString());
+                }
+                Environment.SetEnvironmentVariable(OpeningData.Switch, "1");
+                using (var again2 = new Bridge(a with { StateDir = openingDir, TestCareerLevel = 0 }))
+                {
+                    again2.Load(); again2.Handle(new JsonObject { ["type"] = "hello" }); D(again2);
+                    g2 = Entered(again2, Sel("oc-roll", "PGL", 182));
+                    again2.Handle(new JsonObject { ["type"] = "quest-op", ["ctx"] = 22L, ["op"] = "complete", ["questId"] = first2.Id, ["npc"] = first2.ReceiverNpc, ["choice"] = 0 });
+                    gc = D(again2);
+                }
+                Check(Ok2(ga, "accept") && At(g2, 182, uldah.X, uldah.Y, uldah.Z) && Ok2(gc, "complete"),
+                    $"E26-opening rollback does not strand an accepted first quest: {first2.Id} accepted in 182, a switch-off login in between, then back in 182 it is completed at its receiver: " +
+                    string.Join(" ", ga.Concat(gc).Where(m => (string?)m["type"] == "quest-result").Select(m => $"{m["op"]}:{m["accepted"]}:{m["reason"]}")) + " " + g2?.ToJsonString());
+            }
+            catch (Exception ex) { Check(false, "E26-opening self-test threw " + ex.GetType().Name + ": " + ex.Message); }
+            finally { Environment.SetEnvironmentVariable(OpeningData.Switch, openingBefore); }
         }
         try { Directory.Delete(dir, true); } catch (IOException) { }
         Console.WriteLine($"SELFTEST {checks - fails}/{checks}");

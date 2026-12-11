@@ -187,6 +187,49 @@ internal static class TerritoryChecks
             };
         });
 
+        // E26-opening: the opening territories 181 / 182 / 183 are never part of Load (the shared catalog above has none of them: every served map
+        // is in the index); only RegisterOpening (the OF_OPENING=1 original-client host) adds them, on a catalog of its own.
+        Record("territory_opening_maps_exist_only_after_register_opening", () =>
+        {
+            Require(new[] { 181, 182, 183 }.All(id => territories.Map(id) is null) && territories.OpeningCities.Count == 0, "Load served an opening territory.");
+            using var data = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(project, "data/original-client/opening/territories.json")));
+            var towns = data.RootElement.GetProperty("towns").EnumerateArray().ToArray();
+            Require(towns.Length == 3, $"opening data lists {towns.Length} towns.");
+            var own = TerritoryCatalog.Load(project, eager: false);
+            Require(own.Map(182) is null, "a fresh catalog serves 182 before RegisterOpening.");
+            var measured = new JsonArray();
+            foreach (var town in towns)
+            {
+                int opening = town.GetProperty("openingTerritory").GetInt32(), city = town.GetProperty("cityTerritory").GetInt32();
+                var bg = town.GetProperty("bg").GetString()!;
+                Require(own.RegisterOpening(opening, city), $"RegisterOpening({opening},{city}) refused: {string.Join("; ", own.Issues.TakeLast(1))}");
+                Require(own.RegisterOpening(opening, city), $"RegisterOpening({opening},{city}) is not idempotent.");
+                var o = own.Maps[opening]; var c = own.Maps[city];
+                Require(o.Kind == "opening" && c.Kind == "town" && o.TerritoryId == opening, $"{opening}: kind {o.Kind}, city kind {c.Kind}");
+                Require(o.BgName == bg && o.BgName == c.BgName && o.BgPath == c.BgPath && o.CityId == c.CityId, $"{opening}: bg {o.BgName} vs city {c.BgName}");
+                Require(o.Exits.Count == 0 && c.Exits.Count > 0, $"{opening}: {o.Exits.Count} exits (city {c.Exits.Count}); an opening map must have none.");
+                Require(o.Pops.Count == c.Pops.Count && o.Pops.Count > 0, $"{opening}: pops {o.Pops.Count} vs {c.Pops.Count}");
+                Require(own.OpeningCities[opening] == city, $"{opening}: OpeningCities");
+                Require(own.AllMaps.First(m => m.BgName == bg).TerritoryId == city, $"{bg}: the first map of the bg is no longer the city.");
+                Require(own.Maps.Values.Where(m => m.Kind == "town" && m.CityId == c.CityId).All(m => m.TerritoryId != opening), $"{opening} is listed as a town.");
+                Require(ReferenceEquals(o.Collision, c.Collision), $"{opening}: collision pack is not shared with {city}.");
+                // start point of a new character (label INFERRED): standable on the pack's collision, close to the data point
+                var p = town.GetProperty("start").GetProperty("position").EnumerateArray().Select(v => v.GetSingle()).ToArray();
+                var at = new Vector3(p[0], p[1], p[2]);
+                var stand = FieldTerritory.Stand(o.Collision, at + new Vector3(0, 1, 0));
+                Require(stand is { } st && Planar(st, at) < 2f && Math.Abs(st.Y - at.Y) < 2f, $"{opening}: start point {at} is not standable (nearest floor {stand}).");
+                var npc = town.GetProperty("start").GetProperty("offerNpc").GetProperty("position").EnumerateArray().Select(v => v.GetSingle()).ToArray();
+                Require(Planar(at, new Vector3(npc[0], npc[1], npc[2])) < 15f, $"{opening}: start point is not near the first-quest NPC.");
+                measured.Add(new JsonObject { ["opening"] = opening, ["city"] = city, ["bg"] = bg, ["start"] = at.ToString(), ["floor"] = stand!.Value.ToString(),
+                    ["planarToFloor"] = Math.Round(Planar(stand.Value, at), 3), ["planarToOfferNpc"] = Math.Round(Planar(at, new Vector3(npc[0], npc[1], npc[2])), 2) });
+            }
+            Require(!own.RegisterOpening(130, 132), "an id that is already a served map was registered as opening.");
+            Require(!own.RegisterOpening(999, 140), "a field was accepted as the city of an opening territory.");
+            Require(!own.RegisterOpening(182, 132), "182 was re-registered under another city.");
+            Require(own.Maps.Count == territories.Maps.Count + 3 && own.FieldMaps.Count == territories.FieldMaps.Count, "RegisterOpening changed other maps.");
+            measurements["opening"] = measured;
+        });
+
         Record("territory_pack_without_code_reference_is_entered_and_described", () =>
         {
             // Limsa Lominsa Upper Decks 128 (s1t1): no code names it; it is served because the index lists it.

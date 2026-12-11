@@ -17,8 +17,16 @@ namespace Reimagined.OriginalFront;
 ///      unlock-mount {mount}, unlock-flight {territory}, move {x,y,z,rot}.
 /// The delegates give the facts the save store does not know: the territory the host believes the character is in, combat, indoors.
 /// </summary>
-public sealed class TravelHost(RunService runs, Func<string, Operation> op, Action<string> say, Func<(int Territory, bool InCombat, bool Indoors)> ctxOf, Func<bool>? inDuty = null)
+public sealed class TravelHost(RunService runs, Func<string, Operation> op, Action<string> say, Func<(int Territory, bool InCombat, bool Indoors)> ctxOf, Func<bool>? inDuty = null,
+    Func<int, bool>? isOpening = null)
 {
+    /// <summary>E26-opening (OF_OPENING=1 host only; isOpening is null otherwise, so nothing changes): the ops that would take the character out of
+    /// an opening territory (181 / 182 / 183). All city zone lines list the opening territory as a candidate and lead to places with no way back
+    /// into it, so they are refused there together with teleport, Return and the aethernet (rule opening-no-exit-v1, implementation_choice). The
+    /// character leaves by accepting the next main quest (OpeningRules.ExitCity).</summary>
+    public static readonly IReadOnlySet<string> OpeningRefusedOps = new HashSet<string>(StringComparer.Ordinal) { "zone-line", "teleport-query", "teleport-commit", "return", "aethernet" };
+    public const string OpeningRefusal = "opening-territory";
+
     private static string Code(Exception e) => e is RuleException r ? r.Code : "internal-error";
     private TravelCtx Ctx() { var (t, c, i) = ctxOf(); return new TravelCtx(t, c, i); }
 
@@ -86,6 +94,11 @@ public sealed class TravelHost(RunService runs, Func<string, Operation> op, Acti
         try
         {
             var c = Ctx();
+            if (isOpening is not null && OpeningRefusedOps.Contains(what) && isOpening(c.Territory))
+            {
+                say($"travel: {what} refused in the opening territory {c.Territory}: you cannot leave yet; the next main quest takes you to the city");
+                return Result(ctxId, TravelOutcome.No(what, OpeningRefusal, 4));
+            }
             long L(string k) => (long?)m[k] ?? 0;
             int I(string k) => (int?)m[k] ?? 0;
             var o = what switch

@@ -458,9 +458,13 @@ def select_character(za, z, log=print, hp0=100, mp0=10000):
     """Charamake (docs/original-client-charamake.md): called by zone_c.ZoneServer.select when the lobby's GameLogin picked a record.
     The rules host attaches the record's career (creating it with the class's starter weapon if new) and answers "entered"
     with the entry point, exactly as start_link does for the first character."""
+    # E26-opening: the key exists only with OF_OPENING=1 for a record without a career (chara_lobby.zone_chara); otherwise the message is unchanged
+    extra = {'openingTerritory': z['opening_territory']} if z.get('opening_territory') else {}
+    if extra:
+        log('OPENING select: new character -> opening territory %s (OF_OPENING=1; the rules host decides)' % z['opening_territory'])
     m = LINK.select(careerId=z['career_id'], name=z['name'], job=z['job'], classJob=z['class_id'],
                     startTerritory=z['start_territory'], startPos=list(z['start_pos']) if z['start_pos'] else None,
-                    weaponItem=z.get('weapon_item'))
+                    weaponItem=z.get('weapon_item'), **extra)
     za.territory = m['territory']
     za.pos = (m['x'], m['y'], m['z'])
     za.rot = m['rot']

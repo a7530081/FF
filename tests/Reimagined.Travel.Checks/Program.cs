@@ -428,6 +428,57 @@ Check("e17_host_flight_sync_contract", () =>
     var p = Jn(plain.FlightSync()); Eq("flight-state", (string?)p["type"], "no flight data still answers"); True(!(bool)p["open"]!, "closed without data");
 });
 
+// E26-opening (OF_OPENING=1 host only): the opening territories 181 / 182 / 183 are zone-line candidates of every city exit, so without the
+// refusal a character walks out of 182 and can never return (the trap); with the host's isOpening delegate every way out is a refused result.
+Check("opening_territory_zone_lines_are_a_trap_without_the_refusal_and_refused_with_it", () =>
+{
+    double[] start = [40.211, 4.0, -151.389];
+    var line = travel.ZoneLines.First(l => l.Candidates.Contains(182) && l.DestPos is not null);
+    True(new[] { 181, 182, 183 }.All(t => travel.Territories.ContainsKey(t)), "travel/territories.json has rows 181/182/183");
+    True(new[] { 181, 182, 183 }.All(t => travel.ZoneLines.Any(l => l.Candidates.Contains(t))), "every opening territory is a zone-line candidate (the trap exists in data)");
+    // default host (no delegate = switch off): unchanged behaviour, the zone line is accepted from 182
+    var s0 = Fresh("opening-plain", 182, start);
+    var ctx = (182, false, false);
+    var plain = new TravelHost(s0, _ => Op(), _ => { }, () => ctx);
+    var walked = Jn(plain.Handle(J($"{{\"type\":\"travel-op\",\"ctx\":1,\"op\":\"zone-line\",\"exitId\":{line.ExitId}}}"))!);
+    True((bool)walked["accepted"]! && (int)walked["territory"]! == line.Dest && line.Dest != 182, "without the delegate the zone line leaves 182 (unchanged default)");
+    // opening host
+    var s = Fresh("opening-host", 182, start); Attune(s, Gridania, Uldah); s.ChangeGil(Op(), 5000);
+    var said = new List<string>();
+    var host = new TravelHost(s, _ => Op(), said.Add, () => ctx, null, t => t is 181 or 182 or 183);
+    var sync = Jn(host.Handle(J("{\"type\":\"travel-sync\"}"))!);
+    Eq("travel-state", (string?)sync["type"], "sync type"); Eq(182, (int)sync["territory"]!, "sync territory"); True(sync["error"] is null, "sync has no error");
+    var gilBefore = s.TravelSync(Op()).Gil;
+    var requests = new[]
+    {
+        $"{{\"type\":\"travel-op\",\"ctx\":2,\"op\":\"zone-line\",\"exitId\":{line.ExitId}}}",
+        $"{{\"type\":\"teleport\",\"aetheryte\":{Gridania},\"ticket\":false}}",
+        $"{{\"type\":\"travel-op\",\"ctx\":3,\"op\":\"teleport-query\",\"aetheryte\":{Uldah}}}",
+        "{\"type\":\"travel-op\",\"ctx\":4,\"op\":\"teleport-commit\"}",
+        "{\"type\":\"travel-op\",\"ctx\":5,\"op\":\"return\",\"commit\":false}",
+        "{\"type\":\"travel-op\",\"ctx\":6,\"op\":\"return\",\"commit\":true}",
+        "{\"type\":\"travel-op\",\"ctx\":7,\"op\":\"aethernet\",\"from\":9,\"to\":33}",
+    };
+    foreach (var r in requests)
+    {
+        var o = Jn(host.Handle(J(r))!);
+        Eq("travel-result", (string?)o["type"], "a result for " + r);
+        True(!(bool)o["accepted"]! && (string?)o["reason"] == TravelHost.OpeningRefusal && (int)o["code"]! == 4, "refused as opening-territory: " + r + " -> " + o.ToJsonString());
+    }
+    Eq(requests.Length, said.Count(x => x.Contains("refused in the opening territory 182")), "one log line per refusal");
+    var at = s.TravelSync(Op());
+    True(at.Territory == 182 && Math.Abs(at.X - start[0]) < 0.001 && Math.Abs(at.Z - start[2]) < 0.001 && at.Gil == gilBefore, $"nothing moved and no fee was taken: {at.Territory} ({at.X},{at.Z}) gil {at.Gil}");
+    // ops that do not leave are not touched by the refusal
+    foreach (var keep in new[] { "{\"type\":\"travel-op\",\"ctx\":8,\"op\":\"teleport-cancel\"}", $"{{\"type\":\"travel-op\",\"ctx\":9,\"op\":\"set-home\",\"aetheryte\":{Uldah}}}",
+                 "{\"type\":\"travel-op\",\"ctx\":10,\"op\":\"mount\",\"mount\":1}", "{\"type\":\"travel-op\",\"ctx\":11,\"op\":\"move\",\"x\":41,\"y\":4,\"z\":-151,\"rot\":0}" })
+        True((string?)Jn(host.Handle(J(keep))!)["reason"] != TravelHost.OpeningRefusal, "not an exit, not refused as opening: " + keep);
+    // the same host in the city: the same zone line works again
+    ctx = (130, false, false);
+    s.SaveTownLocation("owner", "character", new TownLocation(130, start[0], start[1], start[2], 0));
+    var city = Jn(host.Handle(J($"{{\"type\":\"travel-op\",\"ctx\":12,\"op\":\"zone-line\",\"exitId\":{line.ExitId}}}"))!);
+    True(line.Candidates.Contains(130) ? (bool)city["accepted"]! : (string?)city["reason"] != TravelHost.OpeningRefusal, "in the city the zone line is not refused as opening: " + city.ToJsonString());
+});
+
 Console.WriteLine($"TRAVEL CHECKS {total - failed}/{total}");
 return failed == 0 ? 0 : 1;
 

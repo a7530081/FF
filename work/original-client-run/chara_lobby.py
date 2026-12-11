@@ -150,6 +150,27 @@ def start_point(tc, class_job):
                 pop_range=h['popRange'], opening_territory=t['openingTerritory']['territoryType'], opening_name=t['openingTerritory']['name'])
 
 
+# E26-opening (switch OF_OPENING=1, default off; the rules host reads the same variable): the opening territories 181 / 182 / 183 and their
+# cities, data/original-client/opening/territories.json (tools/original-client/opening/build_opening_territories.py).
+OPENING_DATA = os.path.join(ROOT, 'data', 'original-client', 'opening', 'territories.json')
+
+
+def opening_on():
+    return os.environ.get('OF_OPENING') == '1'
+
+
+def opening_territory(sp, path=OPENING_DATA):
+    """The opening TerritoryType a NEW character of this start point begins in, or None (switch off, no start point, data file missing,
+    or the file does not list the town's opening territory). The start position is the rules host's (same data file), not sent from here."""
+    if not opening_on() or not sp or not sp.get('opening_territory'):
+        return None
+    try:
+        towns = json.load(open(path, encoding='utf-8'))['towns']
+    except (OSError, ValueError, KeyError):
+        return None
+    return next((t['openingTerritory'] for t in towns if t.get('openingTerritory') == sp['opening_territory']), None)
+
+
 def client_select_json(rec, world_name, class_job, level, territory, look):
     """ClientSelectData JSON for one record. Field order MEASURED (exe reflection table 0x2745650, 27 fields); encoding and
     the ClassLv indexing by ExpArrayIndex REFERENCE Kawari client_select_data.rs test vector (GLA: levels[1] = 1)."""
@@ -376,6 +397,15 @@ class CharaLobby:
 def zone_chara(v, hp=100, mp=10000):
     """The zone_c ZoneServer.chara fields for a selected record view (used by the pending zone patch)."""
     rec = v['rec']; main, off, gear, _ = v['look']; sp = v['start'] or {}
+    z = _zone_chara(v, rec, main, off, gear, sp, hp, mp)
+    # E26-opening: only with OF_OPENING=1 and only for a record whose career does not exist yet; without the switch the dict has no such key
+    ot = None if v.get('career_exists') else opening_territory(sp)
+    if ot:
+        z['opening_territory'] = ot
+    return z
+
+
+def _zone_chara(v, rec, main, off, gear, sp, hp, mp):
     return dict(weapon_item=v.get('weapon_item'),name=rec['name'], content_id=v['content_id'], actor_id=v['actor_id'], world_id=rec['worldId'], class_id=v['class_job'],
                 exp_index=v['exp_index'], level=v['level'], race=rec['race'], tribe=rec['tribe'], gender=rec['gender'],
                 customize=list(rec['customize']), voice=rec['voice'], guardian=rec['guardian'], birth_month=rec['birthMonth'],

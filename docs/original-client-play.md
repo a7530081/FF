@@ -3655,3 +3655,64 @@ tests/Reimagined.Quests.Checks 新增 4 項：
   - 69412 的交付是 hand-over 卻只標 cutscene；69420 兩個目標無位置；66711 seq 1 五個對話目標 qty 0。
   - 規則端 InScene 在 hello／select 不清除（前端 close 已補，C# 端待補）。
   - event-enemies 開啟前：K1 無法放置時無訊息、credit 失敗後怪物殘留、換職業與 setlevel 兩條重建路徑不刷新任務怪。
+
+## E26-opening 開場區 181／182／183 服務（預設關閉的開關 OF_OPENING=1）（2026-12-12）
+
+工程檢查，未開遊戲、未啟動前端或規則端。設計來源：work/e26/review/result.json 的 territory 調查（方案 a）。擁有者的實機步驟、預期與還原方式在 work/e26/opening-live-steps.md。
+
+### 做了什麼
+
+開關：環境變數 `OF_OPENING=1`，規則端（Bridge 建構時讀一次）與前端（chara_lobby.opening_on）讀同一個變數，預設關。關閉時 TerritoryCatalog.Load、select 訊息、TravelHost、接任務流程都走原本路徑。
+
+1. **資料**：新增 data/original-client/opening/territories.json（產生器 tools/original-client/opening/build_opening_territories.py，只讀專案內檔案）。每個城市記錄開場區 TerritoryType、同一 bg 的主城 TerritoryType、新角色出生點與來源。開場區的認定用明確資料而不是程式裡的 6：產生器從 served-index.json 的 siblingUses 取 TerritoryIntendedUse 6 的那一列，並與 Opening 表定義（data/story/opening/*.json）及 charamake-tc.json 交叉核對。MEASURED-static：182→130（w1t1）、183→132（f1t1）、181→128（s1t1）。
+2. **地圖註冊**：TerritoryCatalog.RegisterOpening（src/Reimagined.Server/Territories.cs）把開場區加成獨立地圖，Kind 為 "opening"，共用主城的碰撞與 PopRange，Exits 為空。只由 OF_OPENING=1 的 OriginalFront Bridge 呼叫，Load 本身不註冊，所以其他主機與預設路徑的地圖清單不變。Maps／Kind 的使用者已逐一核對：TownPresence 只取 Kind "town"；FieldWorld 與 TerritoryTravel 只走 Exits；StoryQuestHost.Battles 依 BgName 取第一張，主城先註冊所以不變；NpcInteraction、RouteReach、StoryQuestHost 屬另一個主機，不會遇到這張地圖。
+3. **不能離開**（規則 opening-no-exit-v1，implementation_choice）：TravelHost 多一個 isOpening 委派，只在開關開啟時傳入。所在區域是開場區時，zone-line、teleport-query（含舊 teleport 訊息）、teleport-commit、return、aethernet 一律回 `accepted:false, reason:"opening-territory", code:4`，並送一行 `travel: <op> refused in the opening territory <id>: ...`。原因：zone-lines.json 每個主城出口的 territoryCandidates 都含開場區，不擋的話角色會走到 141／131／140 等處而回不來（Travel.Checks 以資料重現了這個陷阱）。
+4. **新角色出生在開場區**：前端只在開關開啟、且該大廳記錄還沒有對應 career 時，在 select 訊息多帶 `openingTerritory`（其他欄位與順序不變）。規則端只在「這次 select 才建立 career」、該區已註冊、且屬於該 career 的起始城市時，把存檔位置設為開場區出生點，之後照既有的「存檔位置優先」規則進場，所以重登回同一點。既有 career（包括從未存過位置的）不變。
+   - 出生點（INFERRED，採用為 implementation_choice）：Opening 表定義 `POS_SEQ_1_CLOSED_RETURN_1` 的 Level 列，即開場腳本在接第一個任務前把角色拉回的位置。烏爾達哈 Level 4101691 (40.211, 4.0, -151.389)、格里達尼亞 Level 2351921 (124.678, -12.832, 144.758)、利姆薩 Level 4101797 (-46.982, 20.0, -0.063)。面向發任務 NPC（ENPC_QUEST_OFFER）為 implementation_choice。原版首次登入位置不在資料裡（docs/opening-flow.md）。
+   - 調查報告列的 PopRange 候選（w1t1 4101669、s1t1 4101800，層 EVT_OP_ONLY_BOX）記在資料檔 alternates，未採用：三城只有兩城有，且利姆薩那一點比「永遠封閉」範圍的拉回點更靠外。這是與調查建議不同之處。
+5. **開場區→主城**（規則 opening-exit-on-accept-v1，implementation_choice）：OpeningRules.ExitCity 從任務資料判斷（QuestDef 新增 IssuerTerritory／ReceiverTerritory，讀 playable.json 的 issuer.territoryId／receiver.territoryId）。在開場區接受一個「發任務者在該開場區、交任務者在同 bg 主城」的任務時，先送出 quest-result，再用既有的 ArriveTravel 換到主城同一座標（INFERRED：兩區是同一套場景，且這些任務的發／交 NPC 兩個 Level 列在同一點）。程式裡沒有任務編號。
+   - 靜態驗證：playable.json 187 個任務中恰好 7 個觸發：66104／66105／66106（烏爾達哈，莫莫蒂 1003988@182→1001353@130）、65621／65659／65660（格里達尼亞，繆恩 1001140@183→1000100@132）、65644（利姆薩，巴德龍 1002697@181→1000972@128）。對 definitions-e25d.json 全部 518 個定義則是 8 個，多出的 65645（利姆薩巴術士變體）不在 playable.json。全部是「冒險者入門」的起始職業變體；第一個任務（發／交都在開場區）不觸發。
+   - 登入修復：若存檔位置還在開場區、但任務日誌已持有（進行中或已完成）上述任務，select 時直接放到主城同一點（換區當下被拒或中斷時不會卡住）。
+6. **還原分支**（implementation_choice，唯一在開關關閉時新增的行為）：存檔位置在開場區的 career 只可能來自開過開關的場次。開關關閉時該區不服務，原本會落到主機的 `--territory`（Play-Original 預設 140）；現在改為**只在這一場**進同 bg 的主城同一座標與面向，**不改存檔位置**（仍是 181／182／183），記錄 `OPENING rollback (session only, save kept in <區>)`。其他 career 不會走到這個分支。
+   - 審查修正（work/e26/s3）：原本這個分支會把存檔位置改成主城。第一個任務的交任務 NPC 與「冒險者入門」的發任務 NPC（莫莫蒂 1003988、繆恩 1001140）只在 npcs/182.json、183.json，npcs/130.json、132.json 沒有（MEASURED-static），而 OpeningSelect 只安置當次新建的 career，所以存成主城後已接的第一個任務無法交、後續主線也接不到，重新開啟開關也救不回來。改為不存檔後，下次 `OF_OPENING=1` 登入照「存檔位置優先」回到開場區原點。
+   - 仍存在的限制（未改，記錄）：在關閉開關的那一場裡若實際移動（走換區線、傳送、返回、副本進出），既有的 ArriveTravel／FieldWorld.Leave／TravelFares 會照常存下目的地，存檔位置就離開開場區，之後開關再開也不會回去（OPEN：是否要在這種場次擋下離開主城，或提供正式的放回方式，未決定）。
+   - 存檔區（182）與當場所在區（130）不同的狀態，其他讀取 TownLocation 的地方已逐一核對（MEASURED-static）：EnterTerritory 不同區時用第一個 PopRange（本分支之後覆寫為存檔點）；RunService.Travel 的費用與所在區以主機傳入的 territory 為先（E14 merge）；TravelSync／travel-result 回報的 territory 欄位是存檔區，前端只在 `zone` 訊息與 InitZone 用 territory；TravelMove 只改座標不改區；DutyWho 的所在區取主機的 territory。角色在野外時存檔區本來就與所在區不同，屬既有的正常狀態。
+
+### 前端需要的 181／182／183 資料（第 5 項的核對）
+
+MEASURED-static，全部已存在，沒有新增或修改：data/original-client/npcs/181.json、182.json、183.json（mode opening，三個第一任務的發／交 NPC 名稱與任務定義逐字相同）；travel/territories.json 有三列（intendedUse 6，map 與主城相同）；zone_c.TERRITORY_MAP 有三區；weather/weather-rates.json 有三區的 WeatherRate（與主城不是同一個 rate：同一時間 182 為晴朗、130 為碧空）。
+
+### 檢查
+
+- tests/Reimagined.Server.Checks/TerritoryChecks.cs `territory_opening_maps_exist_only_after_register_opening`：Load 不含開場區；RegisterOpening 後 Kind、bg、碰撞共用、無出口、主城仍是該 bg 的第一張地圖；三個出生點在碰撞上可站立且離發任務 NPC 15 公尺內；錯誤的註冊被拒。
+- tests/Reimagined.Travel.Checks `opening_territory_zone_lines_are_a_trap_without_the_refusal_and_refused_with_it`。
+- tests/Reimagined.Quests.Checks `opening_exit_rule_fires_only_for_the_second_main_quests`。
+- OriginalFront 自我測試新增 E26-opening 一組（開關關：新角色仍在 130、182 不服務；開關開：新角色在 182 出生點、重登回原處、既有角色不變、別城的開場區被拒、七種離開方式全被拒、66130 在 182 內接受並完成、接受 66106 後先 quest-result 再恰好一個 zone 到 130 同座標、之後任務仍在 seq 1；再關：存在 182 的角色進 130 同座標同面向、連續兩次登入相同；再開：同一角色回到 182；在 182 接第一個任務→關開關登入一次（進 130）→再開，回到 182 並在交任務 NPC 完成任務）。
+- work/original-client-run/test_opening.py（33 項，無 socket）：資料檔與產生器一致、開關關閉時 zone_chara 與 select 訊息逐位元組相同、前端資料齊備、今天前端在開場區會發哪些任務，以及 66130（182）與 65575（183）在前端事件流程的靜態走查（對發任務者接受、對交任務者完成，各一個 EventStart 與一個 EventFinish）。
+- tests/Reimagined.Quests.Checks 的專案檔多編入 src/Reimagined.OriginalFront/OpeningData.cs（只依賴 Runs），用來直接檢查載入與規則。
+
+結果（work/e26/s2，`sh work/e14/run-suites.sh work/e26/s2 dotnet|python`）：
+
+- .NET：16 項全部 exit 0（logs/summary-dotnet.txt）。Server 67 項通過、Quests 48/48、Travel 31/31、自我測試 91/91（原 72）。第一次執行 Quests.Checks 建置失敗（檢查用到 OpeningData／OpeningRules，但專案檔未編入該檔；logs/summary-dotnet-run1.txt），補上專案檔後整組重跑通過。
+- 前端：40 項中 38 項 exit 0（logs/summary-python.txt），失敗的只有 test_store_host.py 與 test_store_overlay.py，與基準相同。test_opening.py 33/33。
+- 審查修正後重跑（work/e26/s3）：結果見本節末「s3 重跑」。
+- 以上都是工程檢查。沒有任何一項在客戶端執行過。
+
+### OPEN 與已知缺口
+
+- **OPEN（最重要）**：第二個主線「冒險者入門」帶 `attune` 能力，前端未提供（event_flow.SUPPORTED_CAPABILITIES），所以不會發放，第 5 點的換區這一輪從客戶端觸發不到；新角色做完第一個任務後留在開場區；還原分支只是讓它在開關關閉的場次暫時站在主城，不會把它搬出開場區。開 `attune` 會改變 Reachable 與技能鎖，屬下一批。
+- OPEN：利姆薩 65643 不在 playable.json（中段場景只有 order-dp），181 這一輪只能驗進場與 NPC。65645 也未列入。
+- OPEN／MEASURE-LIVE：客戶端是否接受以 181／182／183 的 InitZone 進場、開場層與主城層的顯示、被拒的 527 之後客戶端的表現、出生點是否合適、換區是否在接任務的 EventFinish 之後才到（規則端順序已檢查，前端依訊息順序處理為 INFERRED）。
+- OPEN：開場腳本（type 15 handler、三段 NCUT、封閉範圍、操作教學）未接；接任務場景 50（FadeOut）未串在換區之前。
+- 既有行為（未改，記錄）：65575 的接受場景含淡出，前端走舊的場景清單路徑；場景 2 回傳 [1] 時會再要求一次 accept，規則端以 already-active 拒絕後事件結束，任務維持已接（test_opening.py 靜態走查；客戶端實際回傳值 INFERRED）。
+- OPEN：183 的 EObj 2001659／2001660（65575 scene 4、9）不在已烘焙的 f1t1 標記內。
+- 未處理（範圍外）：開場區內的副本登記（OF_DUTY=1）與測試輔助 `travel to` 不經過 TravelHost 的拒絕；`travel to <主城> x y z` 可作為標示過的測試輔助把卡住的角色移走。
+- charamake-tc.json 的 towns[*].openingTerritory.served 仍為 false（該檔由安裝目錄的表重新產生，本次不重跑）。
+
+### s3 重跑（審查修正：還原分支不寫存檔）
+
+`sh work/e14/run-suites.sh work/e26/s3 dotnet|python`，工程檢查，未開遊戲。
+
+- .NET 第二次執行：16 項全部 exit 0（work/e26/s3/logs/summary-dotnet.txt）。Server 67 項通過、0 失敗（另有既有的 1 項 SKIP：長程劇情走查）；自我測試 95/95（原 91，新增 4 項：關開關連續第二次登入位置相同、再開開關回到 182、已接第一個任務時關開關登入進 130、之後回 182 在交任務 NPC 完成 66130）。
+- .NET 第一次執行：Server.Checks 有 1 項失敗 `story_quest_layer_enemies_spawn_on_their_step_and_their_kills_count`（`Killed 2 quest 銀礦爬蟲, counted 3`；記錄留在 logs/run-Server-run1.log），其餘 66 項通過，自我測試同樣 95/95（logs/run-selftest-run1.log）。該次的 summary 檔被之後的 python 執行覆寫（run-suites.sh 兩種模式共用 summary.txt），各項結果是從 run-*.log 讀回的。未改任何程式碼直接重跑即通過。Server.Checks 不參考 OriginalFront，且自 s2 起 src／tests／data／tools 只有 OriginalFront/Program.cs 有變動（MEASURED-static：檔案時間）。這一項在 work/e26/s1、s2 是 PASS，work 下其他現存的 run-Server.log 也都沒有這項失敗，屬間歇性失敗，原因 OPEN（規則端計了 3 次擊殺，檢查只觀察到 2 隻處於 Dead）。
+- 前端：40 項中 38 項 exit 0（logs/summary-python.txt），失敗的只有 test_store_host.py 與 test_store_overlay.py，與基準相同。test_opening.py 33/33。

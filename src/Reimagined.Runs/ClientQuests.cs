@@ -54,6 +54,11 @@ public sealed record QuestDef(int Id, string Name, int Level, string CategoryNam
     public IReadOnlyList<int> InstanceCfcIds { get; init; } = [];
     public IReadOnlyList<int> QuestBattleIds { get; init; } = [];
 
+    /// <summary>E26-opening: TerritoryType of the issuer / receiver ENpc placement (playable.json issuer.territoryId / receiver.territoryId, the
+    /// client-sheet Level rows); 0 when the record has none. Read by the opening -> city move (OpeningRules.ExitCity) only.</summary>
+    public int IssuerTerritory { get; init; }
+    public int ReceiverTerritory { get; init; }
+
     public QuestStepDef? Step(int seq) => Steps.FirstOrDefault(s => s.Seq == seq);
 
     /// <summary>The sequence after <paramref name="seq"/> in the sheet order (255 last); null at the end.</summary>
@@ -122,6 +127,9 @@ public sealed class QuestCatalog
         return new(territory, bnpc, xyz[0], xyz[1], xyz[2], yaw);
     }
 
+    private static int NpcTerritory(JsonElement npc) =>
+        npc.ValueKind == JsonValueKind.Object && npc.TryGetProperty("territoryId", out var t) && t.ValueKind == JsonValueKind.Number && t.TryGetInt32(out var id) ? id : 0;
+
     public static QuestCatalog Load(string playableJsonPath)
     {
         using var doc = JsonDocument.Parse(File.ReadAllBytes(playableJsonPath));
@@ -179,7 +187,8 @@ public sealed class QuestCatalog
             {
                 ClassJobUnlock = req.TryGetProperty("classJobUnlock", out var cu) && cu.ValueKind == JsonValueKind.Number ? cu.GetInt32() : 0,
                 Capabilities = q.TryGetProperty("capabilities", out var cp) && cp.ValueKind == JsonValueKind.Array ? cp.EnumerateArray().Select(x => x.GetString() ?? "").ToArray() : [],
-                InstanceCfcIds = QInts("instances", "cfcId"), QuestBattleIds = QInts("questBattles", "questBattleId")
+                InstanceCfcIds = QInts("instances", "cfcId"), QuestBattleIds = QInts("questBattles", "questBattleId"),
+                IssuerTerritory = NpcTerritory(q.GetProperty("issuer")), ReceiverTerritory = NpcTerritory(q.GetProperty("receiver"))
             });
         }
         var alias = new Dictionary<int, HashSet<int>>();

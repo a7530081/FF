@@ -210,6 +210,30 @@ public sealed class TerritoryCatalog
         { Issues.Add($"{territoryId} {bgName}: instance markers unreadable ({error.Message})"); return false; }
     }
 
+    private readonly Dictionary<int, int> openingCities = [];
+    /// <summary>E26-opening: opening TerritoryType -> the city TerritoryType of the same bg pack (only what RegisterOpening accepted).</summary>
+    public IReadOnlyDictionary<int, int> OpeningCities => openingCities;
+
+    /// <summary>
+    /// E26-opening (OF_OPENING=1 rules host only; rule opening-territory-map-v1, implementation_choice): the opening TerritoryType of a
+    /// starting city (181 / 182 / 183, TerritoryIntendedUse 6; data/original-client/opening/territories.json) served as its own town-presence
+    /// map of Kind "opening". It is the same bg pack as the city, so it shares the city map's collision pack and PopRanges; it has no
+    /// exits (a character cannot walk out; the host moves it to the city). Never part of the served index: Load does not register it,
+    /// so every other host and the default original-client host are unchanged. False when the city map is not a served town or the
+    /// id is already taken.
+    /// </summary>
+    public bool RegisterOpening(int openingTerritoryId, int cityTerritoryId)
+    {
+        if (openingCities.TryGetValue(openingTerritoryId, out var known)) return known == cityTerritoryId;
+        if (maps.ContainsKey(openingTerritoryId) || fieldMaps.ContainsKey(openingTerritoryId)) { Issues.Add($"{openingTerritoryId}: opening territory id is already a served map; not registered"); return false; }
+        if (!maps.TryGetValue(cityTerritoryId, out var city) || city.Kind != "town" || !collisions.TryGetValue(city.BgName, out var pack))
+        { Issues.Add($"{openingTerritoryId}: city map {cityTerritoryId} is not a served town; opening territory not registered"); return false; }
+        maps[openingTerritoryId] = new TerritoryMap { TerritoryId = openingTerritoryId, BgPath = city.BgPath, BgName = city.BgName, CollisionSource = pack,
+            Exits = [], Pops = city.Pops, CityId = city.CityId, Kind = "opening", PlaceName = city.PlaceName, Defects = city.Defects };
+        openingCities[openingTerritoryId] = cityTerritoryId;
+        return true;
+    }
+
     /// <summary>FAIL lines of tools/server/run_geometry_gate.py per bg, as defect strings.</summary>
     private static Dictionary<string, string[]> ReadDefects(string path, List<string> issues)
     {
