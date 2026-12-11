@@ -1,0 +1,377 @@
+diff --git a/data/original-client/quests/definitions-e25d.json b/data/original-client/quests/definitions-e25d.json
+index 6baad09..ea269cf 100644
+--- a/data/original-client/quests/definitions-e25d.json
++++ b/data/original-client/quests/definitions-e25d.json
+@@ -250177,7 +250177,7 @@
+     },
+     {
+      "seq": 1,
+-     "type": "investigate",
++     "type": "talk",
+      "targetEnpc": [
+       {
+        "enpcBaseId": 1006725,
+@@ -250263,25 +250263,7 @@
+       }
+      ],
+      "targetEobj": [],
+-     "areaRows": [
+-      {
+-       "todoIndex": 0,
+-       "rows": [
+-        {
+-         "levelId": 4272588,
+-         "territoryId": 156,
+-         "position": [
+-          446.835,
+-          -5.306,
+-          -465.704
+-         ],
+-         "radius": 1.0,
+-         "levelType": 8,
+-         "object": 1006725
+-        }
+-       ]
+-      }
+-     ],
++     "areaRows": [],
+      "journalText": "前情回顧：\n冒險者和隸屬於聖寇伊納克財團的雅・蜜朵拉一起，為使役召喚獸而進行了艱苦的修練。在修練途中，他們遇上了在艾奧傑亞各地搶奪靈魂水晶的召喚士特里斯坦，在冒險者們的努力下，特里斯坦最終被打倒，但給予特里斯坦召喚士之力的無影卻不知去向。\n　　　　　　　　　　　　*　*　*\n雅・蜜朵拉想和冒險者一起去拜訪拉姆布魯斯。和摩杜納聖寇伊納克調查地的拉姆布魯斯談談。"
+     },
+     {
+@@ -250451,9 +250433,7 @@
+    "routeOrder": null,
+    "questBattles": [],
+    "instances": [],
+-   "capabilities": [
+-    "eobj-interact"
+-   ],
++   "capabilities": [],
+    "tier": "A",
+    "sceneMapFile": "scenes/67636.json",
+    "sceneSchema": 2,
+diff --git a/data/original-client/quests/playable.json b/data/original-client/quests/playable.json
+index ec2e1b5..b28546d 100644
+--- a/data/original-client/quests/playable.json
++++ b/data/original-client/quests/playable.json
+@@ -56452,7 +56452,7 @@
+     },
+     {
+      "seq": 1,
+-     "type": "investigate",
++     "type": "talk",
+      "targetEnpc": [
+       {
+        "enpcBaseId": 1006725,
+@@ -56538,25 +56538,7 @@
+       }
+      ],
+      "targetEobj": [],
+-     "areaRows": [
+-      {
+-       "todoIndex": 0,
+-       "rows": [
+-        {
+-         "levelId": 4272588,
+-         "territoryId": 156,
+-         "position": [
+-          446.835,
+-          -5.306,
+-          -465.704
+-         ],
+-         "radius": 1.0,
+-         "levelType": 8,
+-         "object": 1006725
+-        }
+-       ]
+-      }
+-     ],
++     "areaRows": [],
+      "journalText": "前情回顧：\n冒險者和隸屬於聖寇伊納克財團的雅・蜜朵拉一起，為使役召喚獸而進行了艱苦的修練。在修練途中，他們遇上了在艾奧傑亞各地搶奪靈魂水晶的召喚士特里斯坦，在冒險者們的努力下，特里斯坦最終被打倒，但給予特里斯坦召喚士之力的無影卻不知去向。\n　　　　　　　　　　　　*　*　*\n雅・蜜朵拉想和冒險者一起去拜訪拉姆布魯斯。和摩杜納聖寇伊納克調查地的拉姆布魯斯談談。"
+     },
+     {
+@@ -56725,9 +56707,7 @@
+    "clientEvidenceComplete": false,
+    "routeOrder": null,
+    "questBattles": [],
+-   "capabilities": [
+-    "eobj-interact"
+-   ],
++   "capabilities": [],
+    "tier": "A",
+    "sceneMapFile": "scenes/67636.json",
+    "sceneSchema": 2,
+diff --git a/src/Reimagined.Runs/ClientQuests.cs b/src/Reimagined.Runs/ClientQuests.cs
+index 78b61d5..c780fec 100644
+--- a/src/Reimagined.Runs/ClientQuests.cs
++++ b/src/Reimagined.Runs/ClientQuests.cs
+@@ -24,6 +24,7 @@ public sealed record QuestStepDef(int Seq, string Type, IReadOnlyList<int> Targe
+     /// <summary>E24: EObj targets of an interact-eobj / wait-at-location / investigate / enter-area step (playable.json "targetEobj", optional;
+     /// EObj base ids from the class quest records, client-sheet ToDo Level rows).</summary>
+     public IReadOnlyList<int> TargetEobjs { get; init; } = [];
++    public IReadOnlySet<(int Base, int LevelRow)> TargetEobjPlacements { get; init; } = new HashSet<(int, int)>();
+ 
+     /// <summary>E25-B: the step's ToDo quantity (largest Quest-sheet ToDo qty of the step; 0/1 = one objective) and the UI8 counter of that ToDo.
+     /// A talk / emote / interact step with Qty &gt; 1 needs that many distinct targets (client-sheet quantities; distinctness IC-QSTEP-1).</summary>
+@@ -151,6 +152,15 @@ public sealed class QuestCatalog
+                     if (!k.IsEventEnemy && Array.IndexOf(CounterNames, k.Counter) < 0) throw new InvalidDataException($"quest {q.GetProperty("questId").GetInt32()}: unmapped counter {k.Counter}");
+                 var eobjs = s.TryGetProperty("targetEobj", out var te) && te.ValueKind == JsonValueKind.Array
+                     ? te.EnumerateArray().Select(t => t.ValueKind == JsonValueKind.Number ? t.GetInt32() : (t.TryGetProperty("eobjId", out var ei) ? ei : t.GetProperty("eobjBaseId")).GetInt32()).ToList() : [];
++                var placements = new HashSet<(int, int)>();
++                if (te.ValueKind == JsonValueKind.Array)
++                    foreach (var target in te.EnumerateArray())
++                        if (target.ValueKind == JsonValueKind.Object && target.TryGetProperty("levelRow", out var row)
++                            && row.ValueKind == JsonValueKind.Number && row.TryGetInt32(out int placement) && placement > 0)
++                        {
++                            var baseId = target.TryGetProperty("eobjId", out var id) ? id : target.GetProperty("eobjBaseId");
++                            placements.Add((baseId.GetInt32(), placement));
++                        }
+                 // E25-B: ToDo quantity / counter, emote and action ids, quest battle (all optional keys; older lists simply lack them)
+                 var qty = 0; string? todoCounter = null;
+                 if (s.TryGetProperty("todos", out var tds) && tds.ValueKind == JsonValueKind.Array)
+@@ -163,7 +173,7 @@ public sealed class QuestCatalog
+                 int[] Ints(string n) => s.TryGetProperty(n, out var a) && a.ValueKind == JsonValueKind.Array ? a.EnumerateArray().Where(x => x.ValueKind == JsonValueKind.Number).Select(x => x.GetInt32()).ToArray() : [];
+                 steps.Add(new QuestStepDef(s.GetProperty("seq").GetInt32(), s.GetProperty("type").GetString() ?? "", targets, kills)
+                 {
+-                    TargetEobjs = eobjs, Qty = Math.Min(qty, 15), TodoCounter = todoCounter, EmoteIds = Ints("emoteIds"), ActionIds = Ints("actionIds"),
++                    TargetEobjs = eobjs.Distinct().ToArray(), TargetEobjPlacements = placements, Qty = Math.Min(qty, 15), TodoCounter = todoCounter, EmoteIds = Ints("emoteIds"), ActionIds = Ints("actionIds"),
+                     QuestBattleId = s.TryGetProperty("questBattleId", out var qbv) && qbv.ValueKind == JsonValueKind.Number ? qbv.GetInt32() : 0
+                 });
+             }
+@@ -313,24 +323,35 @@ public sealed class QuestRules(QuestCatalog catalog)
+         if (!st.TargetEobjs.Contains(eobj)) return (false, "wrong-eobj", null);
+         // E25-B: use-action-at-location also names the action (records actionIds, client-lua-static); no ids in the data = refused, not guessed
+         if (st.Type == "use-action-at-location" && !st.ActionIds.Contains(action)) return (false, st.ActionIds.Count == 0 ? "no-action-data" : "wrong-action", null);
+-        // E25-B IC-QSTEP-1: Qty > 1 with fewer distinct EObj ids than Qty = several placed instances of one EObj base; the front's instance
+-        // (layout / entity id) keys the credit then. Without an instance id every interaction counts (INFERRED).
+-        long key = st.TargetEobjs.Count >= st.Qty || instance == 0 ? eobj : ((long)eobj << 32) | (uint)instance;
+-        return Credit(q, p, st, key, st.Qty, repeatAllowed: st.TargetEobjs.Count < st.Qty && instance == 0);
++        long key = eobj;
++        if (st.TargetEobjs.Count < st.Qty)
++        {
++            // Several credits from the same base require stable instance identity. Legacy rows without
++            // placement metadata keep their explicit positive instance key.
++            if (instance <= 0) return (false, "missing-eobj-instance", null);
++            if (st.TargetEobjPlacements.Count > 0 && !st.TargetEobjPlacements.Contains((eobj, instance)))
++                return (false, "wrong-eobj-instance", null);
++            key = ((long)eobj << 32) | (uint)instance;
++            return Credit(q, p, st, key, st.Qty, countInstances: true);
++        }
++        return Credit(q, p, st, key, st.Qty);
+     }
+ 
+     /// <summary>E25-B (generic step machinery): one objective of the current step happened for <paramref name="key"/>. A step whose ToDo quantity is
+     /// &gt; 1 counts distinct keys on its ToDo UI8 counter (client-sheet quantity, shown by the client's to-do list) and advances when the counter
+     /// reaches the quantity; any other step advances at once. IC-QSTEP-1 (implementation_choice): which targets count as distinct.</summary>
+-    private static (bool Ok, string? Reason, QuestEntry? Entry) Credit(QuestDef q, QuestProgress p, QuestStepDef st, long key, int need, bool repeatAllowed = false)
++    private static (bool Ok, string? Reason, QuestEntry? Entry) Credit(QuestDef q, QuestProgress p, QuestStepDef st, long key, int need, bool countInstances = false)
+     {
+         if (need > 1 && st.TodoCounter is { } c)
+         {
+             p.Credited ??= [];
+-            if (!p.Credited.Add(key) && !repeatAllowed) return (false, "already-credited", null);
+-            var n = Math.Min(15, p.Counters.GetValueOrDefault(c) + 1);
+-            p.Counters[c] = n;
+-            if (n < need) return (true, null, View(q.Id, p));
++            if (!p.Credited.Add(key)) return (false, "already-credited", null);
++            // Old EObj progress may contain only a base key (or only a display counter). Preserve
++            // that visible progress, but finish only after enough distinct placements are verified.
++            int prior = p.Counters.GetValueOrDefault(c);
++            int count = countInstances ? p.Credited.Count(k => k > uint.MaxValue) : prior + 1;
++            p.Counters[c] = Math.Min(15, Math.Max(prior, count));
++            if (count < need) return (true, null, View(q.Id, p));
+         }
+         Advance(q, p);
+         return (true, null, View(q.Id, p));
+diff --git a/tests/Reimagined.Quests.Checks/Program.cs b/tests/Reimagined.Quests.Checks/Program.cs
+index 74d6695..7f1bac4 100644
+--- a/tests/Reimagined.Quests.Checks/Program.cs
++++ b/tests/Reimagined.Quests.Checks/Program.cs
+@@ -546,6 +546,8 @@ Check("e25b_interact_family_instances_and_use_action_at_location", () =>
+     var q = Syn(9005, new QuestStepDef(1, "interact-eobj", [], []) { TargetEobjs = [2000001], Qty = 3, TodoCounter = "UI8BL" },
+                       new QuestStepDef(2, "use-action-at-location", [], []) { TargetEobjs = [2000002], ActionIds = [123] });
+     var (r, l) = SynLog(q);
++    Eq("missing-eobj-instance", r.Interact(l, q, 2000001).Reason, "missing instance cannot earn credit");
++    Eq("missing-eobj-instance", r.Interact(l, q, 2000001, -1).Reason, "negative instance");
+     True(r.Interact(l, q, 2000001, 11).Ok && r.Interact(l, q, 2000001, 12).Ok && l.Active[9005].Seq == 1, "two placed instances 2/3");
+     Eq("already-credited", r.Interact(l, q, 2000001, 12).Reason, "same instance twice");
+     True(r.Interact(l, q, 2000001, 13).Ok && l.Active[9005].Seq == 2, "third instance advances");
+@@ -619,6 +621,61 @@ Check("e25b_quest_battle_7_waves_boss_last_win_lose_and_time_limit", () =>
+     Eq("lost", r3.PlayerDown().Phase, "player KO");
+ });
+ 
++Check("arr_67636_native_talk_requires_an_eligible_summoner", () =>
++{
++    var q = Q(67636);
++    var rules = new QuestRules(quests);
++    var log = new ClientQuestLog();
++    Eq("prerequisite", rules.AcceptBlock(log, q, "SMN", q.Level, 26), "both prerequisites required");
++    log.Completed.Add(66632);
++    Eq("prerequisite", rules.AcceptBlock(log, q, "SMN", q.Level, 26), "second prerequisite required");
++    log.Completed.Add(65964);
++    Eq("class", rules.AcceptBlock(log, q, "ACN", q.Level, 26), "base class is not summoner");
++    Eq("level", rules.AcceptBlock(log, q, "SMN", q.Level - 1, 26), "required level");
++    True(rules.AcceptBlock(log, q, "SMN", q.Level, 26) is null, "eligible summoner");
++    rules.Accept(log, q, 27);
++    Eq("wrong-npc", rules.Talk(log, q, 1014017).Reason, "optional NPC cannot complete");
++    Eq("not-an-interact-step", rules.Interact(log, q, 1006725).Reason, "NPC is not an EObj");
++    True(rules.Talk(log, q, 1006725).Ok && log.Active[q.Id].Seq == 2, "first target");
++    True(rules.Talk(log, q, 1014018).Ok && log.Active[q.Id].Seq == 255, "second target");
++    True(rules.CompleteBlock(log, q, 1006756) is null, "report at issuer");
++});
++
++Check("arr_65913_mushrooms_have_distinct_base_and_placement_identity", () =>
++{
++    var defs = JsonNode.Parse(File.ReadAllText(Path.Combine(project, "data/original-client/quests/definitions-e25c.json")))!;
++    var mushroom = defs["quests"]!.AsArray().Single(q => (int)q!["questId"]! == 65913)!;
++    var file = Path.Combine(Path.GetDirectoryName(FreshSave("mushrooms"))!, "definition.json");
++    File.WriteAllText(file, new JsonObject { ["quests"] = new JsonArray(mushroom.DeepClone()) }.ToJsonString());
++    var catalog = QuestCatalog.Load(file);
++    var q = catalog.Find(65913)!;
++    var rules = new QuestRules(catalog);
++    var log = new ClientQuestLog();
++    rules.Accept(log, q, 7);
++    var step = q.Step(1)!;
++    (int Base, int Level)[] targets = [(2000748, 3800559), (2000749, 3800562), (2000750, 3800569), (2000751, 3800617)];
++    True(step.TargetEobjPlacements.SetEquals(targets), "quest placement pairs");
++    foreach (var target in targets)
++    {
++        True(rules.Interact(log, q, target.Base, target.Level).Ok, "unique mushroom");
++        if (log.Active[q.Id].Seq == 1)
++            Eq("already-credited", rules.Interact(log, q, target.Base, target.Level + 1).Reason, "a second ID does not credit the same base");
++    }
++    Eq(255, log.Active[q.Id].Seq, "all four reach report");
++
++    var mixed = Syn(9081, new QuestStepDef(1, "interact-eobj", [], []) {
++        TargetEobjs = [2], Qty = 2, TodoCounter = "UI8AL",
++        TargetEobjPlacements = new HashSet<(int, int)> { (2, 21), (2, 22) } });
++    var (r, l) = SynLog(mixed);
++    l.Active[mixed.Id].Credited = [2]; // old base-only credit has no resolvable instance
++    l.Active[mixed.Id].Counters["UI8AL"] = 1;
++    Eq("wrong-eobj-instance", r.Interact(l, mixed, 2, 23).Reason, "unlisted instance");
++    True(r.Interact(l, mixed, 2, 21).Ok && l.Active[mixed.Id].Seq == 1, "old counter cannot cause early completion");
++    Eq(1, l.Active[mixed.Id].Counters["UI8AL"], "old visible progress retained");
++    Eq("already-credited", r.Interact(l, mixed, 2, 21).Reason, "duplicate instance");
++    True(r.Interact(l, mixed, 2, 22).Ok && l.Active[mixed.Id].Seq == 255, "second known instance");
++});
++
+ Check("arr_qb37_real_waves_and_qb53_missing_layout", () =>
+ {
+     var dir = Path.Combine(project, "data/original-client/quest-battles");
+@@ -703,9 +760,9 @@ Check("e25b_rules_walk_every_listed_quest_from_accept_to_report", () =>
+         else if (!stuck.Any(x => x.StartsWith(q.Id + " "))) stuck.Add($"{q.Id} report not reachable");
+     }
+     Console.WriteLine($"  walk: {walked} listed quests accept->report; stuck {stuck.Count}: {string.Join("; ", stuck)}");
+-    // Issuer guild dialogue is handled separately; 67636 still has no interactable target.
++    // Issuer guild dialogue is handled separately. Every remaining sequence must reach report.
+     var guildJoins = quests.Quests.Values.Count(q => q.Steps.Any(s => s.Type == "guild-join-dialogue"));
+-    True(stuck.SequenceEqual(new[] { "67636 seq 1 investigate" }), "unexpected walk gaps");
++    Eq(0, stuck.Count, "unexpected walk gaps");
+     Eq(quests.Quests.Count - guildJoins - stuck.Count, walked, "every other listed quest reaches report");
+ });
+ 
+diff --git a/work/e25d/tools/build_playable_e25d.py b/work/e25d/tools/build_playable_e25d.py
+index 96926e8..b3dbfc5 100644
+--- a/work/e25d/tools/build_playable_e25d.py
++++ b/work/e25d/tools/build_playable_e25d.py
+@@ -108,11 +108,27 @@ KBIND = {(b["questId"], b["seq"], b["bnpcBaseId"]): b for b in KB["bindings"] if
+ KCOUNT = {(c["questId"], c["seq"], c["todoIndex"]): c for c in KB["counters"] if c.get("var")}
+ 
+ 
+-def overlay(qid, r):
++def is_rammbroes_talk(st, sd):
++    # 67636 seq1: 調查 belongs to the place name in the ToDo. The quest names ACTOR1,
++    # a placed NPC; scene 2 is its completing talk. No EObj is an objective here.
++    targets = [(a["kind"], a["id"], a.get("levelId")) for a in st["actors"]
++               if a.get("role") in ("target", "area-target")]
++    todos = [(t["text"], t["qty"]) for t in st["todos"]]
++    return (st.get("seq") == 1 and st["type"] in ("investigate", "talk")
++            and targets == [("ENpcResident", 1006725, 4272588)]
++            and todos == [("和聖寇伊納克調查地的拉姆布魯斯對話", 1)]
++            and any(it["sequence"] == 1 and it["actor"]["id"] == 1006725
++                    and it["trigger"] == "talk" and it["headScene"] == 2 and it["completesStep"]
++                    for it in (sd or {}).get("interactions", [])))
++
++
++def overlay(qid, r, sd):
+     """E25-C: BNpcName bindings and kill counters from kill-bindings.json (evidence per row); records.json stays untouched"""
+     import copy
+     r = copy.deepcopy(r)
+     for st in r["steps"]:
++        if qid == 67636 and st.get("seq") == 1 and is_rammbroes_talk(st, sd):
++            st["type"] = "talk"
+         for k in st.get("kill") or []:
+             b = KBIND.get((qid, st.get("seq"), k.get("bnpcBaseId")))
+             if b and not k.get("bnpcNameId"):
+@@ -365,7 +381,7 @@ for qid in sorted(int(k) for k in records):
+     # step list must be typed: the previous gate stepListComplete is replaced by "every step typed and every NPC step mapped"; keep placements gate
+     if not r["completeness"].get("stepsTyped"):
+         continue
+-    r = overlay(qid, r)
++    r = overlay(qid, r, sd)
+     why, caps = evaluate(qid, r, sd)
+     try:   # E25-C: a step definition for every typed quest (rules-loadable; gates recorded), definitions.json
+         _d = plan(qid, r, sd, caps); _d["gates"] = why; DEFS.append(_d)
+@@ -463,6 +479,14 @@ old_by = {q["questId"]: q for q in before["quests"]}
+ for i, q in enumerate(ordered):
+     if q["questId"] in old_by:
+         keep = dict(old_by[q["questId"]])
++        if q["questId"] == 67636:
++            # R0 preserves the installed record. Carry only the verified correction across
++            # that merge, retaining old-only keys and every other step and capability.
++            corrected = next((s for s in q["steps"] if s["seq"] == 1 and s["type"] == "talk"), None)
++            if corrected is not None and "eobj-interact" not in q["capabilities"]:
++                keep["capabilities"] = [c for c in keep["capabilities"] if c != "eobj-interact"]
++                keep["steps"] = [dict(s, type="talk", areaRows=corrected["areaRows"]) if s["seq"] == 1 else s
++                                 for s in keep["steps"]]
+         for k in ("order", "needsTestGrant", "prerequisitesInList"):
+             if k in q:
+                 keep[k] = q[k]
+diff --git a/work/original-client-run/test_event_flow.py b/work/original-client-run/test_event_flow.py
+index 376a2b6..1d296d7 100644
+--- a/work/original-client-run/test_event_flow.py
++++ b/work/original-client-run/test_event_flow.py
+@@ -1017,6 +1017,44 @@ def plays(step):
+ ENTRY_65839 = dict(slot=0, quest=65839, seq=1, flags=0, acceptJob=7, vars=[0] * 6)
+ 
+ 
++@check('arr_67636_normal_offer_and_two_npc_talks')
++def _():
++    qid = 67636
++    plans = F.QuestPlans.load(os.path.join(LANE, 'data/original-client/quests/playable.json'), scenes_new=True)
++    quest = plans.get(qid)
++    mirror = F.QuestMirror()
++    mirror.level = quest['level']
++    issuer_table = tc(133)
++    issuer = F.EventFlow(issuer_table, plans, mirror, SHOPS, scene_docs=SCENE_DOCS)
++    assert not F._available(plans, mirror, qid)
++    mirror.completed = {66632, 65964}
++    assert F._available(plans, mirror, qid)
++    accept = issuer.on_talk(entity_of(issuer_table, 1006756), qid)
++    assert plays(accept) == [0]
++    answer = issuer.on_scene_return(qid, 0, 0, [1])
++    assert [r['op'] for r in answer.rules] == ['accept']
++    entry = dict(slot=0, quest=qid, seq=1, flags=0, acceptJob=27, vars=[0] * 6)
++    reply = issuer.on_rules(dict(type='quest-result', ctx=answer.rules[0]['ctx'], op='accept',
++                                 questId=qid, accepted=True, entry=entry))
++    assert plays(reply) == [1]
++    issuer.on_scene_return(qid, 1, 0, [])
++    field_table = tc(156)
++    field = F.EventFlow(field_table, plans, mirror, SHOPS, scene_docs=SCENE_DOCS)
++    for seq, npc, scene, following in ((1, 1006725, 2, 2), (2, 1014018, 5, 255)):
++        step = field.on_talk(entity_of(field_table, npc), qid)
++        assert plays(step) == [scene], (seq, step.notes)
++        answer = field.on_scene_return(qid, scene, 0, [])
++        assert [(r['op'], r['seq'], r['npc']) for r in answer.rules] == [('talk', seq, npc)]
++        entry = dict(entry, seq=following)
++        field.on_rules(dict(type='quest-result', ctx=answer.rules[0]['ctx'], op='talk', questId=qid,
++                            accepted=True, entry=entry))
++        assert mirror.active[qid]['seq'] == following
++    report = issuer.on_talk(entity_of(issuer_table, 1006756), qid)
++    assert plays(report) == [8]
++    answer = issuer.on_scene_return(qid, 8, 0, [1])
++    assert [r['op'] for r in answer.rules] == ['complete']
++
++
+ @check('e16_scene_run_is_ignored_in_the_default_mode')
+ def _():
+     plans = F.QuestPlans.load(os.path.join(LANE, 'data/original-client/quests/playable.json'), scenes_new=False)
