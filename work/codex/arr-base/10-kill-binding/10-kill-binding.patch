@@ -1,0 +1,179 @@
+diff --git a/data/original-client/quests/definitions-e25d.json b/data/original-client/quests/definitions-e25d.json
+index 3cf6401..bc5bc52 100644
+--- a/data/original-client/quests/definitions-e25d.json
++++ b/data/original-client/quests/definitions-e25d.json
+@@ -52017,6 +52017,7 @@
+    "sceneMapFile": "scenes/65824.json",
+    "sceneSchema": 2,
+    "gates": [
++    "counter policy OPEN: quest 65824, seq 1, ToDo 0: Sapphire ClsGla101 counts 2 kills (UI8AL == 2) but the TC sheet ToDo quantity is 1: conflict, left OPEN",
+     "steps [2, 5] are mapped by order alone (order-dp): measure in the client first",
+     "kill target 黑影之民傭兵: ToDo 0 has no UI8 counter",
+     "kill target 黑影之民傭兵: ToDo 0 has no UI8 counter",
+@@ -52654,6 +52655,7 @@
+    "sceneMapFile": "scenes/65843.json",
+    "sceneSchema": 2,
+    "gates": [
++    "counter policy OPEN: quest 65843, seq 1, ToDo 0: Sapphire SubWil064 chains spawns (Enemy0 kill spawns Enemy1/2) and counts UI8AL to 4 with UI8BH as a flag; sheet quantity 0: not a plain counter, left OPEN",
+     "kill target 銀礦爬蟲: ToDo 0 has no UI8 counter",
+     "kill target 銀礦爬蟲: ToDo 0 has no UI8 counter",
+     "kill target 銀礦爬蟲: ToDo 0 has no UI8 counter",
+diff --git a/data/original-client/quests/kill-bindings.json b/data/original-client/quests/kill-bindings.json
+index 13716d7..6fd852f 100644
+--- a/data/original-client/quests/kill-bindings.json
++++ b/data/original-client/quests/kill-bindings.json
+@@ -15066,5 +15066,23 @@
+  "e25d": {
+   "note": "rows with addedBy=E25-D come from work/e25d/tools/kill_evidence.py + apply_kill_bindings.py (rule IC-E25D-KILL-1); re-run apply_kill_bindings.py after kill_bindings.py",
+   "added": 79
+- }
++ },
++ "blockedCounters": [
++  {
++   "questId": 65824,
++   "seq": 1,
++   "todoIndex": 0,
++   "reason": "Sapphire ClsGla101 counts 2 kills (UI8AL == 2) but the TC sheet ToDo quantity is 1: conflict, left OPEN",
++   "label": "OPEN",
++   "addedBy": "E25-D"
++  },
++  {
++   "questId": 65843,
++   "seq": 1,
++   "todoIndex": 0,
++   "reason": "Sapphire SubWil064 chains spawns (Enemy0 kill spawns Enemy1/2) and counts UI8AL to 4 with UI8BH as a flag; sheet quantity 0: not a plain counter, left OPEN",
++   "label": "OPEN",
++   "addedBy": "E25-D"
++  }
++ ]
+ }
+\ No newline at end of file
+diff --git a/data/original-client/quests/playable-blocked-e25d.json b/data/original-client/quests/playable-blocked-e25d.json
+index b251f23..f2e32e6 100644
+--- a/data/original-client/quests/playable-blocked-e25d.json
++++ b/data/original-client/quests/playable-blocked-e25d.json
+@@ -741,6 +741,7 @@
+    "name": "折斷長槍的劍光",
+    "level": 10,
+    "reasons": [
++    "counter policy OPEN: quest 65824, seq 1, ToDo 0: Sapphire ClsGla101 counts 2 kills (UI8AL == 2) but the TC sheet ToDo quantity is 1: conflict, left OPEN",
+     "steps [2, 5] are mapped by order alone (order-dp): measure in the client first",
+     "kill target 黑影之民傭兵: ToDo 0 has no UI8 counter",
+     "kill target 黑影之民傭兵: ToDo 0 has no UI8 counter",
+@@ -760,6 +761,7 @@
+    "name": "礦石狂",
+    "level": 4,
+    "reasons": [
++    "counter policy OPEN: quest 65843, seq 1, ToDo 0: Sapphire SubWil064 chains spawns (Enemy0 kill spawns Enemy1/2) and counts UI8AL to 4 with UI8BH as a flag; sheet quantity 0: not a plain counter, left OPEN",
+     "kill target 銀礦爬蟲: ToDo 0 has no UI8 counter",
+     "kill target 銀礦爬蟲: ToDo 0 has no UI8 counter",
+     "kill target 銀礦爬蟲: ToDo 0 has no UI8 counter",
+diff --git a/work/e25d/tools/build_playable_e25d.py b/work/e25d/tools/build_playable_e25d.py
+index 857683d..c876cf0 100644
+--- a/work/e25d/tools/build_playable_e25d.py
++++ b/work/e25d/tools/build_playable_e25d.py
+@@ -108,6 +108,33 @@ KBIND = {(b["questId"], b["seq"], b["bnpcBaseId"]): b for b in KB["bindings"] if
+ KCOUNT = {(c["questId"], c["seq"], c["todoIndex"]): c for c in KB["counters"] if c.get("var")}
+ 
+ 
++def held_counter_reasons():
++    # Binding overlays can supply research candidates. The installed policy still governs admission.
++    canonical = ROOT / "data/original-client/quests/kill-bindings.json"
++    base = json.loads(canonical.read_bytes()) if KB_PATH.resolve() != canonical.resolve() and canonical.exists() else KB
++    reasons = collections.defaultdict(list)
++    historical_ids = {q["questId"] for q in before["quests"]}
++    held = {(c["questId"], c["seq"], c["todoIndex"]): c["reason"] for c in KB.get("blockedCounters", [])}
++    held.update({(c["questId"], c["seq"], c["todoIndex"]): c["reason"] for c in base.get("blockedCounters", [])})
++    for (qid, seq, index), reason in held.items():
++        target = [t for s in records.get(str(qid), {}).get("steps", []) if s.get("seq") == seq
++                  for t in s.get("todos", []) if t["todoIndex"] == index]
++        tag = f"counter policy OPEN: quest {qid}, seq {seq}, ToDo {index}"
++        if len(target) != 1:
++            raise ValueError(f"{tag}: expected exactly one native ToDo; review policy")
++        if (target[0].get("luaCounter") or {}).get("var"):
++            raise ValueError(f"{tag}: source Lua counter conflicts; review source and policy")
++        if (qid, seq, index) in KCOUNT:
++            raise ValueError(f"{tag}: binding overlay conflicts; review binding and policy")
++        if qid in historical_ids:
++            raise ValueError(f"{tag}: R0 retention conflicts; review historical entry and policy")
++        reasons[qid].append(f"{tag}: {reason}")
++    return reasons
++
++
++COUNTER_HOLDS = held_counter_reasons()
++
++
+ def is_rammbroes_talk(st, sd):
+     # 67636 seq1: 調查 belongs to the place name in the ToDo. The quest names ACTOR1,
+     # a placed NPC; scene 2 is its completing talk. No EObj is an objective here.
+@@ -156,7 +183,7 @@ def npc_ref(a):
+ 
+ 
+ def evaluate(qid, r, sd):
+-    why = []
++    why = list(COUNTER_HOLDS.get(qid, ()))
+     caps = set()
+     groups = {m["group"] + ":" + m["name"] for m in r["memberships"]}
+     if not any(g.startswith(("msq:", "class:")) for g in groups):
+diff --git a/work/e25d/tools/small_gaps_e25d.py b/work/e25d/tools/small_gaps_e25d.py
+index 3f4e4d2..5612ce2 100644
+--- a/work/e25d/tools/small_gaps_e25d.py
++++ b/work/e25d/tools/small_gaps_e25d.py
+@@ -36,10 +36,21 @@ COUNTERS = [  # quest, seq, todo, var, threshold, Sapphire file, lines read
+     (66358, 1, 0, 'UI8BH', 1, SAP + 'subquest/thanalan_south/GaiUsb103.cpp', 'onBNpcKill Enemy0 -> setUI8BH(1); setSeq(Seq2)'),
+ ]
+ OPEN_COUNTERS = [
+-    dict(questId=65824, seq=1, why='Sapphire ClsGla101 counts 2 kills (UI8AL == 2) but the TC sheet ToDo quantity is 1: conflict, left OPEN'),
+-    dict(questId=65843, seq=1, why='Sapphire SubWil064 chains spawns (Enemy0 kill spawns Enemy1/2) and counts UI8AL to 4 with UI8BH as a flag; sheet quantity 0: '
++    dict(questId=65824, seq=1, todoIndex=0, why='Sapphire ClsGla101 counts 2 kills (UI8AL == 2) but the TC sheet ToDo quantity is 1: conflict, left OPEN'),
++    dict(questId=65843, seq=1, todoIndex=0, why='Sapphire SubWil064 chains spawns (Enemy0 kill spawns Enemy1/2) and counts UI8AL to 4 with UI8BH as a flag; sheet quantity 0: '
+                                    'not a plain counter, left OPEN'),
+ ]
++def record_open_counters(bindings, rows):
++    # Preserve separate policies; regenerate only this producer's entries on each run.
++    kept = [row for row in bindings.get('blockedCounters', []) if row.get('addedBy') != 'E25-D']
++    existing = {(c['questId'], c['seq'], c['todoIndex']) for c in kept}
++    bindings['blockedCounters'] = kept + [
++        dict(questId=row['questId'], seq=row['seq'], todoIndex=row['todoIndex'],
++             reason=row['why'], label='OPEN', addedBy='E25-D')
++        for row in rows if 'todoIndex' in row and (row['questId'], row['seq'], row['todoIndex']) not in existing
++    ]
++
++
+ kb = json.load(open(Q + 'kill-bindings.json', encoding='utf-8'))
+ kb['counters'] = [c for c in kb['counters'] if c.get('addedBy') != 'E25-D']
+ for q, seq, ti, var, thr, path, how in COUNTERS:
+@@ -53,6 +64,7 @@ for q, seq, ti, var, thr, path, how in COUNTERS:
+     kb['counters'].append(dict(questId=q, seq=seq, todoIndex=ti, bnpcBaseId=k['bnpcBaseId'], var=var, max=thr, kind='kill-counter',
+                                evidence='Sapphire 3.3 %s: %s (reference, T3); TC sheet ToDo qty %s' % (path.split('/')[-1], how, td['qty']),
+                                label='INFERRED', rule='IC-E25D-CNT-1', addedBy='E25-D'))
++record_open_counters(kb, OPEN_COUNTERS)
+ dump(kb, Q + 'kill-bindings.json')
+ findings['counters'] = dict(added=[c for c in kb['counters'] if c.get('addedBy') == 'E25-D'], open=OPEN_COUNTERS)
+ 
+diff --git a/work/original-client-run/test_event_flow.py b/work/original-client-run/test_event_flow.py
+index e189254..f7d9602 100644
+--- a/work/original-client-run/test_event_flow.py
++++ b/work/original-client-run/test_event_flow.py
+@@ -703,6 +703,21 @@ def _():
+         assert not F._available(PLANS, mirror, qid), qid
+ 
+ 
++@check('arr_unresolved_counted_kills_stay_off_offer_list')
++def _():
++    root = os.path.join(LANE, 'data/original-client/quests')
++    defs = {q['questId']: q for q in F.load_json(os.path.join(root, 'definitions-e25d.json'))['quests']}
++    for qid in (65824, 65843):
++        assert PLANS.get(qid) is None and PLANS_NEW.get(qid) is None
++        quest = defs[qid]
++        assert any(reason.startswith(f'counter policy OPEN: quest {qid}, seq 1, ToDo 0:') for reason in quest['gates'])
++        step = next(s for s in quest['steps'] if s['seq'] == 1)
++        todo, = [t for t in step['todos'] if t['index'] == 0]
++        assert todo['counter'] is None and todo['counterMax'] is None
++    neighbor = next(s for s in defs[65824]['steps'] if s['seq'] == 2)
++    assert neighbor['todos'][0]['counter'] == 'UI8AL'
++
++
+ @check('arr_event_enemy_candidates_require_separate_activation_evidence')
+ def _():
+     ready = F.load_json(os.path.join(LANE, 'data/original-client/quests/data-ready-e25d.json'))

@@ -1,0 +1,76 @@
+{
+  "base": "186bee62e940c3e4fd26746cda8b5bd18d9b93b2",
+  "prerequisites": [
+    "05-attune-align.patch",
+    "06-scene-order.patch",
+    "07-quest-battle.patch",
+    "08-eobj.patch",
+    "07b-catalog-sync.patch",
+    "09-event-enemy.patch"
+  ],
+  "patch": "10-kill-binding.patch",
+  "patch_sha256": "e8cdb3df5160a792e3eb03042df77082b92ef44d6adf993e654cf9704b0474cf",
+  "quests_checks": {
+    "k1_walk": "33/34, existing 66728 seq2 enter-area",
+    "guild_join_outside_walk": 9,
+    "rule_walk": 178,
+    "rule_walk_stuck": [],
+    "failed": 0,
+    "passed": 55
+  },
+  "python": {
+    "event_flow": 67,
+    "quest_battle_result": 12,
+    "scene_flow": 61,
+    "scene_interactions_walked": 4881,
+    "failed": 0
+  },
+  "builder": {
+    "change": "one additional diagnostic per quest per output",
+    "upstream": "Only OPEN declaration and record_open_counters transformation executed, twice plus external policy preservation; unrelated sections of small_gaps_e25d.py not executed.",
+    "neighbor": {
+      "todo": 1,
+      "fixture_value": "UI8FH",
+      "allowed": true,
+      "seq": 2,
+      "quest": 65824
+    },
+    "changed_quests": [
+      65824,
+      65843
+    ],
+    "source_inputs": "SHA256 before=after",
+    "outputs_compared": 6,
+    "changed_outputs": [
+      "definitions.json",
+      "playable-blocked.json"
+    ],
+    "expected_rejections": 6,
+    "listed": 187,
+    "partial_catalogs": 0,
+    "rejected": [
+      "raw Lua for each held tuple",
+      "binding overlay for each (also when alternate KB lacks policy)",
+      "historical retained quest for each"
+    ]
+  },
+  "fixture_hashes": [
+    {
+      "path": "work/e25c/out/playable-before-e25c.json",
+      "sha256": "26fa875f8b6e82ae5b1c7d923d7a07e3dd342d1ef2d0c94bee772751d5979dc7"
+    },
+    {
+      "path": "work/e25d/out/playable-before-e25d.json",
+      "sha256": "4b2f4fb375c207ad1eba6d120a195b8cc223dc6df01712d7bb25d13b724a83e9"
+    },
+    {
+      "path": "work/e24/quest-tools/out/playable.installed-before-e24.json",
+      "sha256": "6f8c85bc770c40a1af3c5f5045db15f906dd9f783727ca751963f188f7b384da"
+    }
+  ],
+  "eol_files": [
+    "apply-false.json",
+    "apply-true.json"
+  ],
+  "scope": "No BNpcName binding added. No live play. Held ToDo semantics remain unresolved."
+}

@@ -154,3 +154,7 @@ counter還原CRLF、PS BOM保留；local common另須原SHA相符，非純Git基
 ## 任務 22 第二部分 · 09 event-enemy
 65917 一次擊殺只記一次；65646 六個野外觀察位置不作原生配置。35 個候選的 43 步都涉及物件，生怪時機未驗。盤點與修補在 arr-base/09-event-enemy/。
 Quests 55/55、Python 66/66、61/61、12/12，四組戰鬥雜湊相同。清單 187、能力篩選 171、三城 1／1／0；下一層 10 kill-binding。
+
+## 任務 22 第二部分 · 10 kill-binding
+59 個名稱候選維持 OPEN，防護涵蓋兩筆未決計數器及 R0 衝突。原生 Quest/Level 證實普通怪七組擺放需更正，65917 有兩個位置。詳 arr-base/10-kill-binding/。
+Quests 55/55、Python 67/67、61/61、12/12，四組戰鬥樣本同 09。清單 187、能力篩選 171、三城 1／1／0；下一能力層 11 instance-duty。
