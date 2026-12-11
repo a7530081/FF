@@ -5,3 +5,4 @@
 |系統|離線進度|修補與基準|待實機項目|
 |---|---|---|---|
 |單人房屋|室內家具與庭具分區、所有權、收回及背包守恆已重播|[rules.patch](housing/rules.patch)，3c5cfe3|4|
+|金蝶遊樂場|基本幻卡含 NPC 選牌與九手結算、兩種彩券的本機規則已重播；獎金待驗|[rules.patch](gold-saucer/rules.patch)，3c5cfe3|4|
