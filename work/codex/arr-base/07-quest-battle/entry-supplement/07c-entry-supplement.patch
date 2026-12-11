@@ -1,0 +1,455 @@
+diff --git a/data/original-client/quests/definitions-e25c.json b/data/original-client/quests/definitions-e25c.json
+index 609c18d..6d53ab2 100644
+--- a/data/original-client/quests/definitions-e25c.json
++++ b/data/original-client/quests/definitions-e25c.json
+@@ -7286,11 +7286,7 @@
+          "name": "沾滿血的豬牙"
+         }
+        ],
+-       "startsQuestBattle": {
+-        "define": "QUESTBATTLE0",
+-        "questBattleId": 8,
+-        "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"
+-       },
++       "startsQuestBattle": null,
+        "completesStep": true
+       }
+      ],
+@@ -14483,11 +14479,7 @@
+        "hasCutscene": false,
+        "handsOverItems": false,
+        "tradeItems": [],
+-       "startsQuestBattle": {
+-        "define": "QUESTBATTLE0",
+-        "questBattleId": 2,
+-        "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"
+-       },
++       "startsQuestBattle": null,
+        "completesStep": false
+       }
+      ],
+@@ -91528,11 +91520,7 @@
+        "hasCutscene": false,
+        "handsOverItems": false,
+        "tradeItems": [],
+-       "startsQuestBattle": {
+-        "define": "QUESTBATTLE0",
+-        "questBattleId": 9,
+-        "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"
+-       },
++       "startsQuestBattle": null,
+        "completesStep": false
+       },
+       {
+@@ -122105,11 +122093,7 @@
+        "hasCutscene": false,
+        "handsOverItems": false,
+        "tradeItems": [],
+-       "startsQuestBattle": {
+-        "define": "QUESTBATTLE0",
+-        "questBattleId": 33,
+-        "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"
+-       },
++       "startsQuestBattle": null,
+        "completesStep": true
+       },
+       {
+diff --git a/data/original-client/quests/scenes/65592.json b/data/original-client/quests/scenes/65592.json
+index c4405f8..31a1130 100644
+--- a/data/original-client/quests/scenes/65592.json
++++ b/data/original-client/quests/scenes/65592.json
+@@ -302,11 +302,7 @@
+      "fadeOutWithoutFadeIn": true,
+      "hasFade": true,
+      "handsOverItems": false,
+-     "startsQuestBattle": {
+-      "define": "QUESTBATTLE0",
+-      "questBattleId": 8,
+-      "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"
+-     },
++     "startsQuestBattle": null,
+      "speakers": [],
+      "talkLines": 0,
+      "offer": false,
+@@ -317,6 +313,12 @@
+      "suggestedSceneFlags": {
+       "value": 0,
+       "label": "REFERENCE (Kawari SceneFlags); not measured on TC"
++     },
++     "promptEvidence": {
++      "define": "QUESTBATTLE1",
++      "questBattleId": 55,
++      "label": "client-lua-static prompt + Quest script argument; actor-to-prompt link unverified",
++      "entryTriggerStatus": "unverified"
+      }
+     }
+    ],
+@@ -354,11 +356,7 @@
+      "name": "沾滿血的豬牙"
+     }
+    ],
+-   "startsQuestBattle": {
+-    "define": "QUESTBATTLE0",
+-    "questBattleId": 8,
+-    "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"
+-   },
++   "startsQuestBattle": null,
+    "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+   },
+   {
+diff --git a/data/original-client/quests/scenes/65612.json b/data/original-client/quests/scenes/65612.json
+index b5c3d8c..c9ff340 100644
+--- a/data/original-client/quests/scenes/65612.json
++++ b/data/original-client/quests/scenes/65612.json
+@@ -243,18 +243,20 @@
+      "fadeOutWithoutFadeIn": false,
+      "hasFade": false,
+      "handsOverItems": false,
+-     "startsQuestBattle": {
+-      "define": "QUESTBATTLE0",
+-      "questBattleId": 2,
+-      "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"
+-     },
++     "startsQuestBattle": null,
+      "speakers": [],
+      "talkLines": 0,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false,
+-     "empty": false
++     "empty": false,
++     "promptEvidence": {
++      "define": "QUESTBATTLE0",
++      "questBattleId": 2,
++      "label": "client-lua-static prompt + Quest script argument; actor-to-prompt link unverified",
++      "entryTriggerStatus": "unverified"
++     }
+     }
+    ],
+    "confidence": "order-dp",
+@@ -275,11 +277,7 @@
+    "needsFadeOrZoneMove": false,
+    "handsOverItems": false,
+    "tradeItems": [],
+-   "startsQuestBattle": {
+-    "define": "QUESTBATTLE0",
+-    "questBattleId": 2,
+-    "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"
+-   },
++   "startsQuestBattle": null,
+    "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+   },
+   {
+diff --git a/data/original-client/quests/scenes/65662.json b/data/original-client/quests/scenes/65662.json
+index edac729..3dc014b 100644
+--- a/data/original-client/quests/scenes/65662.json
++++ b/data/original-client/quests/scenes/65662.json
+@@ -792,7 +792,13 @@
+   },
+   {
+    "scene": 13,
+-   "role": "quest-battle-prompt"
++   "role": "quest-battle-prompt",
++   "promptEvidence": {
++    "define": "QUESTBATTLE0",
++    "questBattleId": 90,
++    "label": "client-lua-static prompt + Quest script argument; actor-to-prompt link unverified",
++    "entryTriggerStatus": "unverified"
++   }
+   },
+   {
+    "scene": 14,
+diff --git a/data/original-client/quests/scenes/65886.json b/data/original-client/quests/scenes/65886.json
+index d5d14c8..560b0ac 100644
+--- a/data/original-client/quests/scenes/65886.json
++++ b/data/original-client/quests/scenes/65886.json
+@@ -741,7 +741,13 @@
+   },
+   {
+    "scene": 13,
+-   "role": "quest-battle-prompt"
++   "role": "quest-battle-prompt",
++   "promptEvidence": {
++    "define": "QUESTBATTLE0",
++    "questBattleId": 40,
++    "label": "client-lua-static prompt + Quest script argument; actor-to-prompt link unverified",
++    "entryTriggerStatus": "unverified"
++   }
+   }
+  ],
+  "readiness": {
+diff --git a/data/original-client/quests/scenes/65975.json b/data/original-client/quests/scenes/65975.json
+index f2f126f..a950362 100644
+--- a/data/original-client/quests/scenes/65975.json
++++ b/data/original-client/quests/scenes/65975.json
+@@ -295,18 +295,20 @@
+      "fadeOutWithoutFadeIn": false,
+      "hasFade": false,
+      "handsOverItems": false,
+-     "startsQuestBattle": {
+-      "define": "QUESTBATTLE0",
+-      "questBattleId": 9,
+-      "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"
+-     },
++     "startsQuestBattle": null,
+      "speakers": [],
+      "talkLines": 0,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false,
+-     "empty": false
++     "empty": false,
++     "promptEvidence": {
++      "define": "QUESTBATTLE1",
++      "questBattleId": 10,
++      "label": "client-lua-static prompt + Quest script argument; actor-to-prompt link unverified",
++      "entryTriggerStatus": "unverified"
++     }
+     }
+    ],
+    "confidence": "order-dp",
+@@ -327,11 +329,7 @@
+    "needsFadeOrZoneMove": false,
+    "handsOverItems": false,
+    "tradeItems": [],
+-   "startsQuestBattle": {
+-    "define": "QUESTBATTLE0",
+-    "questBattleId": 9,
+-    "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"
+-   },
++   "startsQuestBattle": null,
+    "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+   },
+   {
+diff --git a/data/original-client/quests/scenes/66103.json b/data/original-client/quests/scenes/66103.json
+index 30119e7..ef484e4 100644
+--- a/data/original-client/quests/scenes/66103.json
++++ b/data/original-client/quests/scenes/66103.json
+@@ -433,11 +433,7 @@
+      "fadeOutWithoutFadeIn": true,
+      "hasFade": true,
+      "handsOverItems": false,
+-     "startsQuestBattle": {
+-      "define": "QUESTBATTLE0",
+-      "questBattleId": 33,
+-      "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"
+-     },
++     "startsQuestBattle": null,
+      "speakers": [],
+      "talkLines": 0,
+      "offer": false,
+@@ -448,6 +444,12 @@
+      "suggestedSceneFlags": {
+       "value": 0,
+       "label": "REFERENCE (Kawari SceneFlags); not measured on TC"
++     },
++     "promptEvidence": {
++      "define": "QUESTBATTLE1",
++      "questBattleId": 34,
++      "label": "client-lua-static prompt + Quest script argument; actor-to-prompt link unverified",
++      "entryTriggerStatus": "unverified"
+      }
+     }
+    ],
+@@ -469,11 +471,7 @@
+    "needsFadeOrZoneMove": true,
+    "handsOverItems": false,
+    "tradeItems": [],
+-   "startsQuestBattle": {
+-    "define": "QUESTBATTLE0",
+-    "questBattleId": 33,
+-    "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"
+-   },
++   "startsQuestBattle": null,
+    "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+   },
+   {
+diff --git a/data/original-client/quests/scenes/70127.json b/data/original-client/quests/scenes/70127.json
+index 1ecb69d..ab35f95 100644
+--- a/data/original-client/quests/scenes/70127.json
++++ b/data/original-client/quests/scenes/70127.json
+@@ -1596,7 +1596,13 @@
+  "unusedScenes": [
+   {
+    "scene": 2,
+-   "role": "quest-battle-prompt"
++   "role": "quest-battle-prompt",
++   "promptEvidence": {
++    "define": "QUESTBATTLE0",
++    "questBattleId": 5063,
++    "label": "client-lua-static prompt + Quest script argument; actor-to-prompt link unverified",
++    "entryTriggerStatus": "unverified"
++   }
+   },
+   {
+    "scene": 8,
+diff --git a/work/e25c/tools/scene_event_order.py b/work/e25c/tools/scene_event_order.py
+index 56bd798..ef33f07 100644
+--- a/work/e25c/tools/scene_event_order.py
++++ b/work/e25c/tools/scene_event_order.py
+@@ -365,8 +365,11 @@ def scene_doc(Q, n):
+          "handsOverItems": bool(x["trade"]), "startsQuestBattle": None, "speakers": x["speakers"], "talkLines": x["talk"], "offer": x["offer"],
+          "accepted": x["accepted"], "reward": x["reward"], "completed": x["completed"], "empty": x["empty"]}
+     if x["battle"]:
+-        d["startsQuestBattle"] = {"define": "QUESTBATTLE0", "questBattleId": Q.vals.get("QUESTBATTLE0"),
+-                                  "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"}
++        prompt = BS.prompt_binding(Q.q, sc, Q.vals)
++        if prompt.get("entryTriggerStatus") == "unverified":
++            d["promptEvidence"] = prompt
++        else:
++            d["startsQuestBattle"] = prompt
+     if x["cutscene"] or x["fade"]:
+         d["suggestedSceneFlags"] = {"value": BS.FLAG_CUTSCENE if x["cutscene"] else 0, "label": "REFERENCE (Kawari SceneFlags); not measured on TC"}
+     return d
+@@ -441,9 +444,11 @@ def refine(q):
+     Q = Quest(q)
+     rec = records().get(str(q))
+     res, why = Q.assign() if (Q.events or Q.defs) else ({}, 'no events')
+-    if res is None:
+-        return None, [dict(questId=q, skipped=why)]
++    import build_scenes as BS
+     doc = copy.deepcopy(Q.map)
++    refreshed = BS.apply_prompt_evidence(doc, q, Q.lua, Q.vals)
++    if res is None:
++        return (doc if refreshed else None), [dict(questId=q, skipped=why)]
+     changes = []
+     ref = ref_key(sapphire(), q, rec) if rec else None
+     step_by_seq = {x['seq']: x for x in rec['steps'] if x.get('seq') is not None} if rec else {}
+@@ -547,7 +552,7 @@ def refine(q):
+     before = dict(doc['readiness'])
+     doc['readiness'].update(stepsWithoutMapping=miss, stepsWithOrderDpOnly=weak, mappedForPlay=not miss and not weak, mappedButUnconfirmed=not miss and bool(weak))
+     doc['interactions'].sort(key=lambda m: (m['sequence'] == 255, m['sequence'], m['actor'].get('listenerRow') if m['actor'].get('listenerRow') is not None else -1))
+-    if not any('now' in c for c in changes) and not flips and before == doc['readiness']:
++    if not refreshed and not any('now' in c for c in changes) and not flips and before == doc['readiness']:
+         return None, changes
+     doc['e25cStaticRefinement'] = dict(tool='work/e25c/tools/scene_event_order.py', refined=sum(1 for c in changes if 'now' in c and not c.get('created')),
+                                        created=sum(1 for c in changes if c.get('created')), completesStepByAreaTarget=flips, readinessBefore=before,
+diff --git a/work/lane-scenes/build_quest_battles.py b/work/lane-scenes/build_quest_battles.py
+index ca70bca..8e1f369 100644
+--- a/work/lane-scenes/build_quest_battles.py
++++ b/work/lane-scenes/build_quest_battles.py
+@@ -58,9 +58,12 @@ def entry_of(qid, qbid):
+         return None
+     d = json.load(open(p, encoding="utf8"))
+     for m in d["interactions"]:
+-        if m["startsQuestBattle"] and (m["startsQuestBattle"].get("questBattleId") in (qbid, None)):
++        matching = [s for s in m["scenes"] if s.get("startsQuestBattle")
++                    and s["startsQuestBattle"].get("questBattleId") == qbid
++                    and s["startsQuestBattle"].get("entryTriggerStatus") != "unverified"]
++        if len(matching) == 1:
+             return {"questSequence": m["sequence"], "actor": m["actor"], "headScene": m["headScene"],
+-                    "promptScene": next(s["scene"] for s in m["scenes"] if s["startsQuestBattle"]),
++                    "promptScene": matching[0]["scene"],
+                     "scenes": [s["scene"] for s in m["scenes"]], "confidence": m["confidence"], "basis": m["basis"],
+                     "label": "client-sheet (listener row) + client-lua-static (YesNoQuestBattle define) + INFERRED (alignment; the prompt follows the briefing scene of the NPC one sequence before the duty row)"}
+     return None
+diff --git a/work/lane-scenes/build_scenes.py b/work/lane-scenes/build_scenes.py
+index 93b2654..76692d2 100644
+--- a/work/lane-scenes/build_scenes.py
++++ b/work/lane-scenes/build_scenes.py
+@@ -26,6 +26,66 @@ def returns_of(sc):
+     return out
+ 
+ 
++# A native listener and a Lua prompt exist separately for these scenes.
++# Until observed together, keep existing actor assignments out of battle dispatch.
++UNVERIFIED_BATTLE_ENTRIES = {(65592, 10), (65612, 11), (65662, 13), (65886, 13),
++                             (65975, 7), (66103, 8), (70127, 2)}
++
++
++def prompt_binding(quest_id, scene, defines):
++    symbols = set()
++    for step in scene["steps"]:
++        if step.get("kind") != "yes_no_battle":
++            continue
++        args = step.get("args") or []
++        first = args[0] if args else None
++        symbols.add(first.get("define") if isinstance(first, dict) else None)
++    if not symbols:
++        return None
++    symbol = next(iter(symbols)) if len(symbols) == 1 else None
++    battle_id = defines.get(symbol) if symbol and re.fullmatch(r"QUESTBATTLE\d+", symbol) else None
++    result = {"define": symbol, "questBattleId": battle_id,
++              "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"}
++    if not battle_id or (int(quest_id), scene["scene"]) in UNVERIFIED_BATTLE_ENTRIES:
++        result["label"] = "client-lua-static prompt + Quest script argument; actor-to-prompt link unverified"
++        result["entryTriggerStatus"] = "unverified"
++    return result
++
++
++def apply_prompt_evidence(doc, quest_id, lua, defines):
++    """Reconcile raw prompt arguments even when refining previously generated scene maps."""
++    if not any(q == int(quest_id) for q, _ in UNVERIFIED_BATTLE_ENTRIES):
++        return False
++    raw = {s["scene"]: s for s in lua["scenes"]}
++    changed = False
++    for entry in doc["interactions"]:
++        for scene in entry["scenes"]:
++            n = scene["scene"]
++            if (int(quest_id), n) not in UNVERIFIED_BATTLE_ENTRIES:
++                continue
++            value = prompt_binding(quest_id, raw[n], defines)
++            if not value:
++                raise ValueError(f"Expected a battle prompt for {quest_id} scene {n}")
++            if scene.get("promptEvidence") != value or scene.get("startsQuestBattle") is not None:
++                scene["promptEvidence"] = value
++                scene["startsQuestBattle"] = None
++                changed = True
++        active = next((s["startsQuestBattle"] for s in entry["scenes"] if s.get("startsQuestBattle")), None)
++        if entry.get("startsQuestBattle") != active:
++            entry["startsQuestBattle"] = active
++            changed = True
++    for row in doc["unusedScenes"]:
++        n = row["scene"]
++        if (int(quest_id), n) in UNVERIFIED_BATTLE_ENTRIES:
++            value = prompt_binding(quest_id, raw[n], defines)
++            if not value:
++                raise ValueError(f"Expected an unused battle prompt for {quest_id} scene {n}")
++            if row.get("promptEvidence") != value:
++                row["promptEvidence"] = value
++                changed = True
++    return changed
++
++
+ def method_counts(sc):
+     c = collections.Counter(s.get("method") for s in sc.get("steps", []))
+     return c
+@@ -218,8 +278,11 @@ def build_one(q, rec, scene, by, playable_plan=None):
+              "speakers": x["speakers"], "talkLines": x["talk"], "offer": x["offer"], "accepted": x["accepted"],
+              "reward": x["reward"], "completed": x["completed"], "empty": x["empty"]}
+         if x["battle"]:
+-            d["startsQuestBattle"] = {"define": "QUESTBATTLE0", "questBattleId": defines.get("QUESTBATTLE0"),
+-                                      "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"}
++            prompt = prompt_binding(q, scs[n], defines)
++            if prompt.get("entryTriggerStatus") == "unverified":
++                d["promptEvidence"] = prompt
++            else:
++                d["startsQuestBattle"] = prompt
+         if x["cutscene"] or x["fade"]:
+             d["suggestedSceneFlags"] = {"value": FLAG_CUTSCENE if x["cutscene"] else 0, "label": "REFERENCE (Kawari SceneFlags); not measured on TC"}
+         return d
+@@ -275,6 +338,7 @@ def build_one(q, rec, scene, by, playable_plan=None):
+                         "stepType": s.get("stepType"), "reason": "no scene aligned (kill/area listener, or ambient actor, or the numbering is ambiguous)"})
+     unused = [{"scene": n, "role": role_of(infos[n])} for n in sorted(infos)
+               if n not in {sd for m in res["mappings"] for sd in m["scenes"]}]
++    apply_prompt_evidence({"interactions": mappings, "unusedScenes": unused}, q, scene, defines)
+     # step-level readiness: every step that needs an NPC interaction has a mapping at >= order-exact
+     need = [s for s in rec["steps"] if s.get("seq") is not None and s["type"] in ("accept", "talk", "report", "deliver-item", "accept-and-complete", "interact-eobj", "investigate", "quest-battle", "instance-entry", "guild-join-dialogue")]
+     miss = []
+diff --git a/work/original-client-run/scene_flow.py b/work/original-client-run/scene_flow.py
+index 56c7847..451100c 100644
+--- a/work/original-client-run/scene_flow.py
++++ b/work/original-client-run/scene_flow.py
+@@ -152,6 +152,10 @@ class SceneRun:
+     # -- plumbing
+     def _play(self, step, scene):
+         sd = self.by_scene[scene]
++        if (sd.get("promptEvidence") or {}).get("entryTriggerStatus") == "unverified":
++            step.notes.append("quest battle prompt withheld: actor-to-scene trigger unverified")
++            self._finish(step, FINISH_ABORT)
++            return
+         flags = self.scene_flags.get(scene, self.cutscene_flags if sd['isCutscene'] else 0)
+         self.cur = scene
+         step.packets.append(pk('EventPlay', ep.event_play(self.target, self.handler, scene, [], flags)))

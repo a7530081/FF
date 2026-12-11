@@ -167,3 +167,5 @@ Quests 55/55、Python 67/67、61/61、12/12，四組戰鬥樣本同 09。清單 
 三城連續路線 1／1／0，清單 187、能力篩選 171。證據、補丁與重跑方式見 arr-base/11-instance-duty/。
 
 10c 重新核對 59 筆候選，其中 35 筆找到相符實例，14 筆通過階段及名稱核對，列為推定。生成的 172 群、322 個位置及可玩清單維持一致。詳見 arr-base/10-kill-binding/legacy-name-sync/。
+
+07c 核對七組任務戰鬥入口，修正第二場提示用的 define，繼續拒絕未證實的入口。QB53 有 18 個歷史擺放，其中包含兩個 P_POP；原版敵群與波次仍 OPEN。詳見 arr-base/07-quest-battle/entry-supplement/。

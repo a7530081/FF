@@ -14,6 +14,7 @@
 |10b（套在 10 後）|七組普通任務敵人原生擺放同步|[10b-placement-sync.patch](10-kill-binding/placement-sync/10b-placement-sync.patch)，186bee6 加前層|全量重建、Quests 55/55、Python 67/67、61/61、12/12；原戰鬥輸出重驗 SHA|同 10|實機觸發與出現順序|
 |11|instance-duty，CFC 4／2／3|[11-instance-duty.patch](11-instance-duty/11-instance-duty.patch)，4e6d583 加前層|Duty 10/10、Quests 55/55、Python duty 44/44；雜湊紀錄見同層|1/1/0，清單 187，能力篩選 171|原版進出場、自然首領死亡與任務更新同場核對|
 |10c|14 筆推定擊殺名稱|[10c 修補](10-kill-binding/legacy-name-sync/10c-legacy-names.patch)，27f4109 疊至 11|59 筆候選、64 筆對照；Quests 55/55、Duty 10/10|1/1/0，清單 187、能力篩選 171|出生、歸屬和擊殺計分|
+|07c|任務戰鬥入口補充|[07c 補丁](07-quest-battle/entry-supplement/07c-entry-supplement.patch)，c3050c6 疊至 10c|Quests 55/55、四組 Python 通過，七組入口逐項重建|1/1/0，清單 187|入口觸發者與 QB53 波次|
 |後續（未開始）|12 kill-k2 與後續能力|待證明資料與封包欄位|待做|不得採上界為完成數|20B–D/21待做；20E已完成|
 
 主表見roadmap.md；roadmap.json含521節點、三城折疊站、八起始分支、每步候選greedy分數、每個卡點、23CFC、data56、source行號/hash。evidence.json是小型可審核摘要。
