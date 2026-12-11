@@ -7,3 +7,6 @@
 產出：report.md、兩份patch、source-paths.csv、source-scan-scope.json、inventory-summary.json、current-use.json、patch-base.json、proposed-files.json、validation.json、powershell-syntax.json及提案／驗證腳本。
 
 OPEN：實際搬家、venv／SDK、game連結、未覆蓋1047筆靜態命中、同名檔Claude併行修改。原scan/source-scan與before/proposed留本機不上傳。沒有讀state內容或帳密；沒有Git暫存／提交。
+
+
+任務20 A1：完成BOM修正與Git乾淨簽出canonical LF實際套用。兩PS BOM與Parser通過，12個Python AST通過；未修改主目錄或index。證據見apply-notes/bom-report.md與bom-results.json；root統一正式提交後核對canonical SHA。

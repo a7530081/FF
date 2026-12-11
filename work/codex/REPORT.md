@@ -106,3 +106,9 @@ EventAction46候選中45列存在、1071缺列；23區直接LGB口徑與快取ma
 ## 任務4：路徑盤點與修補提案
 
 任務4：寫死路徑盤點與修補提案。沿用1080筆／699檔聚焦結果，完成17檔Git基準補丁與1檔本機SHA基準補丁；主入口與選定生成器改相對路徑／集中設定。13 Python AST、2 PowerShell Parser、2 sh -n與副本apply-check通過；未套用、未啟動遊戲／服務。產出：work/codex/paths/report.md、relocatable-paths.patch、local-quest-data.patch、source-paths.csv、validation.json。未覆蓋歷史工具仍保留硬路徑；實際搬家與venv/game連結由Claude或使用者驗證。需要決定：審閱並選擇套用範圍，尤其本機未追蹤common.py補丁。
+
+## 任務20 A1：修補BOM套用問題
+
+固定a55dd3f乾淨Git副本重現舊patch失敗；補回run_e1第一行BOM後，canonical LF patch嚴格套用成功。
+兩支PS BOM保留、2 Parser／12 Python AST通過；產生器同步保留PS BOM。證據：apply-notes/bom-report.md、bom-results.json。
+只驗離線套用／語法，未套用主目錄；A2繼續核CRLF，E等Claude Code提交。

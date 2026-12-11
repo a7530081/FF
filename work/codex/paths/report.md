@@ -58,3 +58,11 @@
 驗證：13個Python AST、2個PowerShell Parser、2個sh -n皆通過；兩份補丁在 `work/codex/paths/before` 的固定來源集合各自 `git apply --check` 通過，沒有套用主線。`sh -n`只解析，沒有執行套件或監聽服務。e14全套原本含HTTP／self-test／存檔分支，此輪沒有跑，也不建議拿它當本輪離線驗收入口。沒有把編譯／語法通過當作遊戲驗收。
 
 重跑提案：`refresh-paths.py` 從固定Git提交重建本資料夾的 before/proposed，再產生兩份補丁；本機 common.py 另讀兩次確認沒有當下競態，並記錄raw SHA與正規化SHA。`validate-paths.py`只做語法及apply-check。PowerShell語法結果見powershell-syntax.json。review時先核對patch-base.json與當前檔案，不執行所提案的啟動器或生成器。raw scan/source-scan 與驗證副本不列入上傳清單。
+
+
+任務20 A1（BOM修正）
+結論：已更正先前產生器剝除PowerShell BOM的問題。relocatable-paths.patch只有run_e1首行context補回EF BB BF；run_e3套後BOM也實際確認保留。此補丁仍以a55dd3f為基準，17檔範圍不變。
+
+舊canonical LF補丁在乾淨Git簽出重現失敗；修後以私有候選commit的git show讀出canonical bytes，在另一套Git追蹤來源上嚴格apply-check及實際apply成功，兩PS Parser與12個Python AST通過。主目錄沒有套用、沒有執行目標腳本。完整證據與重現程序見work/codex/apply-notes/bom-report.md、bom-results.json、bom-verify.py。
+
+patch-base的PS source_hashes_lf_utf8現在包含原BOM，其餘來源政策未變；不再把去掉BOM的before副本當作真簽出證據。正式提交後請核對canonical patch SHA256為5d4aa8e25f16421d0e785815bb2357a65f5c8fd24f7a18a04f65f9c2bfa145b3。本輪不改根.gitattributes；CRLF資料檔另由A2處理。

@@ -4,7 +4,10 @@ O=Path(__file__).resolve().parent;R=O.parents[2];BASE='a55dd3f59114adab7bce6e92b
 def source(rel):
  if rel=='work/quest-data/common.py':
   raw=(R/rel).read_bytes();assert raw==(R/rel).read_bytes(), 'concurrent local edit';s=raw.decode('utf-8-sig').replace('\r\n','\n')
- else:s=subprocess.check_output(G+['show',BASE+':'+rel]).decode('utf-8-sig').replace('\r\n','\n')
+ else:
+  # Preserve PowerShell's UTF-8 BOM in both diff context and proposed output.
+  raw=subprocess.check_output(G+['show',BASE+':'+rel])
+  s=raw.decode('utf-8' if rel.endswith('.ps1') else 'utf-8-sig').replace('\r\n','\n')
  source_hashes[rel]=hashlib.sha256(s.encode()).hexdigest();return s
 def change(rel,fn):
  old=source(rel);new=fn(old);assert new!=old,rel;changes[rel]=(old,new)
@@ -119,5 +122,5 @@ for rel,(old,new) in changes.items():
  target_chunks=local_chunks if rel=='work/quest-data/common.py' else chunks
  target_chunks.extend(difflib.unified_diff(old.splitlines(True),new.splitlines(True),fromfile='a/'+rel if old else '/dev/null',tofile='b/'+rel))
 (O/'local-quest-data.patch').write_text(''.join(local_chunks),encoding='utf-8',newline='\n')
-(O/'relocatable-paths.patch').write_text(''.join(chunks),encoding='utf-8',newline='\n');(O/'proposed-files.json').write_text(json.dumps(list(changes),ensure_ascii=False,indent=2),encoding='utf-8');(O/'patch-base.json').write_text(json.dumps({'base':BASE,'source_hashes_lf_utf8':source_hashes,'paths':list(changes),'applied_to_main':False,'local_untracked_source':{'work/quest-data/common.py':{'raw_sha256':hashlib.sha256((R/'work/quest-data/common.py').read_bytes()).hexdigest(),'normalized_lf_utf8_sha256':source_hashes['work/quest-data/common.py']}}},indent=2),encoding='utf-8')
+(O/'relocatable-paths.patch').write_text(''.join(chunks),encoding='utf-8',newline='\n');(O/'proposed-files.json').write_text(json.dumps(list(changes),ensure_ascii=False,indent=2),encoding='utf-8');(O/'patch-base.json').write_text(json.dumps({'base':BASE,'source_hashes_lf_utf8':source_hashes,'source_hash_policy':{'ps1':'LF UTF-8 including original BOM','other':'LF UTF-8 with leading BOM stripped; unchanged from task4'},'paths':list(changes),'applied_to_main':False,'local_untracked_source':{'work/quest-data/common.py':{'raw_sha256':hashlib.sha256((R/'work/quest-data/common.py').read_bytes()).hexdigest(),'normalized_lf_utf8_sha256':source_hashes['work/quest-data/common.py']}}},indent=2),encoding='utf-8')
 print('proposed files',len(changes),'python AST',sum(x.endswith('.py') for x in changes))
