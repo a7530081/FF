@@ -1,0 +1,27 @@
+diff --git a/src/Reimagined.Runs/RunService.Travel.cs b/src/Reimagined.Runs/RunService.Travel.cs
+index c33a2c3..842ed88 100644
+--- a/src/Reimagined.Runs/RunService.Travel.cs
++++ b/src/Reimagined.Runs/RunService.Travel.cs
+@@ -215,6 +215,8 @@ public sealed partial class RunService
+         if (RunBlock(state, career) is { } rb) return TravelOutcome.No("aethernet", rb);
+         if (ctx.InCombat) return TravelOutcome.No("aethernet", "in-combat");
+         if (!cat.Aetherytes.TryGetValue(fromId, out var from) || !cat.Aetherytes.TryGetValue(toId, out var to)) return TravelOutcome.No("aethernet", "unknown-aetheryte");
++        var currentTerritory = ctx.Territory != 0 ? ctx.Territory : career.TownLocation?.TerritoryId;
++        if (currentTerritory != from.Territory) return TravelOutcome.No("aethernet", "wrong-source-territory");
+         if (from.Group == 0 || from.Group != to.Group || fromId == toId) return TravelOutcome.No("aethernet", "not-same-network");
+         if (!AttunedOf(career).Contains(fromId) || !AttunedOf(career).Contains(toId)) return TravelOutcome.No("aethernet", "not-attuned");
+         if (to.Arrival is null) return TravelOutcome.No("aethernet", "arrival-unresolved");
+diff --git a/tests/Reimagined.Travel.Checks/Program.cs b/tests/Reimagined.Travel.Checks/Program.cs
+index 13cb547..f8f4d15 100644
+--- a/tests/Reimagined.Travel.Checks/Program.cs
++++ b/tests/Reimagined.Travel.Checks/Program.cs
+@@ -181,6 +181,9 @@ Check("aethernet_same_group_attuned_free_and_refusals", () =>
+     True(shards.Count >= 2, "shards with arrival in 130");
+     Eq("not-attuned", s.Aethernet(Op(), Uldah, shards[0].Id, Field(t: 130)).Reason, "unattuned");
+     Attune(s, Uldah, shards[0].Id);
++    var before = s.GetCharacter("owner", "character").Career.TownLocation;
++    Eq("wrong-source-territory", s.Aethernet(Op(), Uldah, shards[0].Id, Field(t: 140)).Reason, "source city is not the current territory");
++    Eq(before, s.GetCharacter("owner", "character").Career.TownLocation, "refusal preserves position");
+     var ok = s.Aethernet(Op(), Uldah, shards[0].Id, Field(t: 130)); True(ok.Accepted, "aethernet " + ok.Reason); Eq(0L, ok.Fee, "free");
+     Eq(shards[0].Arrival![0], ok.X, "arrival x");
+     Attune(s, Gridania);

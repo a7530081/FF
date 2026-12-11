@@ -7,3 +7,4 @@
 |單人房屋|室內家具與庭具分區、所有權、收回及背包守恆已重播|[rules.patch](housing/rules.patch)，3c5cfe3|4|
 |金蝶遊樂場|基本幻卡含 NPC 選牌與九手結算、兩種彩券的本機規則已重播；獎金待驗|[rules.patch](gold-saucer/rules.patch)，3c5cfe3|4|
 |一般商店與兌換|買回拒絕未知店號並保留金額及物品，Quests 47/47；兌換欄位仍 OPEN|[shops.patch](shops/shops.patch)，3c5cfe3|3|
+|傳送與以太之光|拒絕跨區冒用網路起點，Travel 30/30；到達點待驗|[teleport.patch](teleport/teleport.patch)，b9e6691|3|

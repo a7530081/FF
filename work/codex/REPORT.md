@@ -211,3 +211,5 @@ Quests 55/55、Python 67/67、61/61、12/12，四組戰鬥樣本同 09。清單 
 21 金蝶遊樂場：基本幻卡含 NPC 選牌與九手結算、兩種彩券的本機規則已重播；獎金待驗；實機驗收見 systems/gold-saucer/live-checklist.md。
 
 21 一般商店與兌換：買回拒絕未知店號並保留金額及物品，Quests 47/47；兌換欄位仍 OPEN；實機驗收見 systems/shops/live-checklist.md。
+
+21 傳送與以太之光：拒絕跨區冒用網路起點，Travel 30/30；到達點待驗；實機驗收見 systems/teleport/live-checklist.md。
