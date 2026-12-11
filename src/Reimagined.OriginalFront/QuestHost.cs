@@ -20,8 +20,24 @@ namespace Reimagined.OriginalFront;
 ///
 /// Entry = {slot, quest, seq, flags, acceptJob, vars:[6 bytes], counters:{UI8AL:n}}. Refusals are accepted:false results with a reason, never exceptions.
 /// </summary>
-public sealed class QuestHost(RunService runs, Func<string, Operation> op, Action<string> say)
+public sealed class QuestHost(RunService runs, Func<string, Operation> op, Action<string> say, Action<IReadOnlyList<StoryQuestSpawn>>? setQuestSpawns = null)
 {
+    public const string EventEnemyCapability = "event-enemies"; // exact existing generator/data spelling (plural)
+    public static bool EventEnemiesEnabled => QuestCatalog.FrontServedCapabilities.Contains(EventEnemyCapability);
+    public void RefreshSpawns()
+    {
+        if (!EventEnemiesEnabled || setQuestSpawns is null) return;
+        try { setQuestSpawns(runs.QuestFieldSpawns(op("quest-field-spawns"))); }
+        catch (Exception e) { say("quests: spawn sync failed: " + Code(e)); }
+    }
+    public static bool TryEventIdentity(string? id, out int quest, out int seq, out int level)
+    {
+        quest = seq = level = 0;
+        if (id is null || !id.StartsWith("qq", StringComparison.Ordinal)) return false;
+        var parts = id[2..].Split('.');
+        return parts.Length == 4 && int.TryParse(parts[0], out quest) && quest > 0 && int.TryParse(parts[1], out seq) && seq is >= 0 and <= 255
+            && int.TryParse(parts[2], out level) && level > 0 && long.TryParse(parts[3], out var instance) && instance > 0;
+    }
     private readonly HashSet<string> killKeys = new(StringComparer.Ordinal);
 
     private static object Slot(SlotChange c) => new { c = c.Container, s = c.Slot, item = c.ItemId, qty = c.Quantity, hq = c.Hq, cond = c.Condition, primary = c.Primary };
@@ -34,7 +50,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
 
     public object Sync()
     {
-        try { return State(runs.GetQuestSnapshot(op("quest-sync"))); }
+        try { RefreshSpawns(); return State(runs.GetQuestSnapshot(op("quest-sync"))); }
         catch (Exception e) { var code = Code(e); say("quests: sync failed: " + code); return EmptyState(code); }
     }
 
@@ -74,6 +90,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                     var q = I("questId"); var npc = I("npc");
                     var o = name switch
                     {
+                        "abandon" when EventEnemiesEnabled => runs.QuestAbandon(op("quest-abandon"), q),
                         "accept" => runs.QuestAccept(op("quest-accept"), q, npc),
                         "talk" => runs.QuestTalk(op("quest-talk"), q, npc),
                         "interact" => runs.QuestInteract(op("quest-interact"), q, I("eobj"), I("instance"), I("action")),   // E24: EObj / location objectives (front routing: OPEN); E25-B instance/action
@@ -87,6 +104,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         _ => new QuestOutcome(name, q, false, "unknown-op", null, false, false, null, [])
                     };
                     if (!o.Accepted) say($"quests: {name} {q} refused: {o.Reason}");
+                    if (o.Accepted) RefreshSpawns();
                     return QuestResult(ctx, o);
                 }
                 case "shop-op":
@@ -167,19 +185,33 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
             foreach (var a in runs.GetQuestSnapshot(op("quest-sync")).Active)
             {
                 var o = runs.QuestEmote(op("quest-emote"), a.Quest, npc, emote);
-                if (o.Accepted && o.Entry is { } e) { say($"quests: emote {emote} at {npc} -> quest {a.Quest} seq {e.Seq}"); return new { type = "quest-update", entry = Entry(e) }; }
+                if (o.Accepted && o.Entry is { } e) { RefreshSpawns(); say($"quests: emote {emote} at {npc} -> quest {a.Quest} seq {e.Seq}"); return new { type = "quest-update", entry = Entry(e) }; }
             }
         }
         catch (Exception e) { say($"quests: emote credit failed: {Code(e)}"); }
         return null;
     }
 
-    public List<object> OnEnemyDefeated(int bnpcNameId, string killKey)
+    public List<object> OnEnemyDefeated(int bnpcNameId, string killKey, string? monsterId = null)
     {
         var res = new List<object>();
         if (!killKeys.Add(killKey)) return res;
         try { foreach (var e in runs.QuestKill(op("quest-kill"), bnpcNameId)) res.Add(new { type = "quest-update", entry = Entry(e) }); }
         catch (Exception e) { say($"quests: kill credit failed: {Code(e)}"); }
+        if (EventEnemiesEnabled && TryEventIdentity(monsterId, out var quest, out var seq, out var row))
+        {
+            try
+            {
+                var active = runs.GetQuestSnapshot(op("quest-sync")).Active.FirstOrDefault(e => e.Quest == quest);
+                if (active is not null && active.Seq == seq)
+                {
+                    var outcome = runs.QuestEventEnemyKill(op("quest-event-enemy-kill"), quest, row, bnpcNameId);
+                    if (outcome.Accepted && outcome.Entry is { } entry) res.Add(new { type = "quest-update", entry = Entry(entry) });
+                }
+            }
+            catch (Exception e) { say("quests: event enemy credit failed: " + Code(e)); }
+        }
+        if (EventEnemiesEnabled && res.Count > 0) RefreshSpawns();
         return res;
     }
 }

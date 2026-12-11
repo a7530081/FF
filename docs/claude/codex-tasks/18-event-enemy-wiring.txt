@@ -1,0 +1,33 @@
+任務 18：事件敵人的規則端接線，做成修補檔。資料夾 work/codex/event-enemy/。建議強度 high。
+
+背景：任務裡要打的指定怪（事件敵人）目前接不到。規則已經寫好也有檢查，缺的只是把它們接起來。這一項全在 C# 的規則端，不必開遊戲。解鎖排序（work/codex/unlock/report.md）顯示，前面的閘門開了之後，這一項能多走到的主線任務最多。先讀 docs/claude/code-check.md 第 3 節「第 1 包：事件敵人」，那裡的行號是第一個還原點當時的，用關鍵字再找一次。
+
+已經有的（動手前逐一打開確認，和下面寫的不一樣就以程式為準並寫進報告）：
+- 依 Level 列記擊殺的規則與檢查：src/Reimagined.Runs/ClientQuests.cs、src/Reimagined.Runs/RunService.Quests.cs（QuestEventEnemyKill）、tests/Reimagined.Quests.Checks/Program.cs。
+- 依任務放怪與清怪：src/Reimagined.Server/FieldWorld.QuestSpawns.cs 的 FieldWorlds.SetQuestSpawns，離區清理已包含。目前唯一的呼叫者在另一條路線（StoryQuestHost.cs）。
+- 擊殺回呼：src/Reimagined.OriginalFront/QuestHost.cs 的 OnEnemyDefeated，目前只呼叫一般計數擊殺 QuestKill。
+- 資料：spawn-groups-e25d（172 組）。驗收任務用 65938。
+
+缺的接線（這就是修補檔要做的）：
+1. 擊殺：怪物與擊殺都在規則端，所以直接在 OnEnemyDefeated 這一層處理，不經過 Python 前端，也不新增前端送來的 op。從被打倒的怪取出它屬於哪個任務、哪一列 Level，呼叫 QuestEventEnemyKill，把結果照現有的 quest-update 格式送回。一般計數擊殺的行為不能變。
+2. 擊殺回呼目前只帶名稱編號。把呼叫端（src/Reimagined.OriginalFront/Program.cs 註冊擊殺回呼的地方）改成帶得出任務與 Level 列。
+3. 放怪：接受任務、步驟推進、進區、登入同步這四個時機呼叫 SetQuestSpawns，放棄或完成任務時清掉。
+4. ClientQuests.cs 讀 eventEnemy.placement（由 work/e25d/tools/build_playable_e25d.py 寫出）。
+5. 成員的等級與血量：照任務戰鬥那邊的做法用任務等級（FieldWorld.QuestBattle.cs），標 INFERRED。
+
+限制：
+- 能力清單（work/original-client-run/event_flow.py 與 src/Reimagined.Runs/ClientQuests.cs 各一份）這一項不要動。Claude Code 今晚正在同一批加 cutscene，要不要加 event-enemy 由它決定。你的修補檔在清單沒有 event-enemy 時必須完全不改變現有行為，並在報告裡寫清楚「要開放這些任務，兩邊清單各加哪一個字」。
+- 測試裡寫死的可玩任務數（work/original-client-run/test_event_flow.py 與 tests/Reimagined.Quests.Checks/Program.cs 各一處）不要改，只在報告裡寫開放後預期變成多少、依據是什麼。
+- 主工作資料夾的 src、tests、tools、work（work/codex 以外）一個字都不改。Claude Code 同時在那裡工作。
+
+怎麼驗證（不碰主工作資料夾）：
+- 在 work/codex/event-enemy/wt 開一份獨立的工作副本：git worktree add --detach，起點用 origin/main。先在 work/codex/.gitignore 加一行把這個資料夾排除，再建立。config 與 data 現在都在儲存庫，所以副本裡有資料。state 不在副本裡，需要 state 的檢查不要跑。
+- 在副本裡套用你的修補檔，為新接線補檢查（加在 tests/Reimagined.Quests.Checks，照現有寫法），用專案的可攜版 dotnet 建置，輸出到 work/codex/event-enemy/out。只跑 Quests.Checks，暫存資料夾照 work/e14/run-suites.sh 的寫法設在 work/codex/event-enemy/tmp 底下。
+- 不要跑 OriginalFront 的自我測試、Server.Checks、或任何會監聽連接埠的東西。Claude Code 可能正在實機測試，連接埠 54994 到 54996 是它在用。建置用單一程序（-m:1）。
+- 建置或檢查被沙箱擋住時，停下來回報，修補檔照樣交付並標明「未建置」。
+- 做完後移除這份工作副本（git worktree remove），只留修補檔與輸出紀錄。
+
+產出：
+- work/codex/event-enemy/event-enemy-wiring.patch：對 origin/main 的統一格式修補檔，含新增的檢查。附上產生它的 main 提交編號。
+- work/codex/event-enemy/report.md：最上面五行結論。每一處修改寫檔案、為什麼、依據（MEASURED-static 或 INFERRED）。Quests.Checks 修補前後的通過數。開放任務要動的兩個字與預期多出的任務數。只有實機能確認的事列成清單（例如怪出現的位置、打倒後任務日誌有沒有跳），給擁有者一次實機驗證用。
+- 卡住時可以先看 work/codex/reference/index.md（任務 17 的索引）的「事件敵人」那一列，那批資料是線索不是事實。

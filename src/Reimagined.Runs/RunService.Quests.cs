@@ -19,6 +19,29 @@ public sealed partial class RunService
 
     public void AttachQuests(QuestCatalog quests, ShopCatalog? shops = null) { questRules = new QuestRules(quests); shopCatalog = shops; }
 
+    // Codex K1 wiring: reads only active, uncredited members; does not invent missing placement coordinates.
+    public List<StoryQuestSpawn> QuestFieldSpawns(Operation operation) => store.Mutate(operation,
+        new { kind = "quest-field-spawns", operation.CharacterId }, state =>
+    {
+        var rules = QRules(); var log = LogOf(Own(state, operation)); var result = new List<StoryQuestSpawn>();
+        foreach (var (id, progress) in log.Active)
+        {
+            if (rules.Catalog.Find(id) is not { } q || q.Step(progress.Seq) is not { } step || !QuestRules.IsK1Step(step)) continue;
+            foreach (var k in rules.EventEnemyGroup(log, q))
+                if (k.Placement is { } p) result.Add(new(q.Id, step.Seq, k.EventLevelRow, k.BNpcNameId, k.Name, p.BNpcBaseId,
+                    q.Level, p.TerritoryId, p.X, p.Y, p.Z, p.Yaw, null, "client-sheet Level placement; quest-level stats INFERRED"));
+        }
+        return result;
+    });
+
+    public QuestOutcome QuestAbandon(Operation operation, int questId) => store.Mutate(operation,
+        new { kind = "quest-abandon", operation.CharacterId, questId }, state =>
+    {
+        var log = LogOf(Own(state, operation));
+        return log.Active.Remove(questId) ? new QuestOutcome("abandon", questId, true, null, null, true, false, null, [])
+            : Refuse("abandon", questId, "not-active");
+    });
+
     private QuestRules QRules() => questRules ?? throw Error("quests-unavailable");
 
     private static ClientQuestLog LogOf(Career c) => c.ClientQuests ??= new ClientQuestLog();

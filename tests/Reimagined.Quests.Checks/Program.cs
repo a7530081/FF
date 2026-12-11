@@ -49,10 +49,10 @@ QuestOutcome Finish(RunService s, int id, int choice = 0) => s.QuestComplete(Op(
 // ------------------------------------------------------------------------------------------------------ data
 Check("catalog_loads_32_playable_quests_with_mapped_counters", () =>   // E15: lane-scenes schema 2 (13 + 5); E19: + 65719 guild join, 65880 join variant; E20: + 4 from lane-batch2-prep; E21: + 8 class-guild joins
 {
-    Eq(164, quests.Quests.Count, "quests");   // E24 IC-QGEN-1: playable.json generated for 2.0 MSQ + Lv1-50 class quests (32 -> 123); E25-C: + 41 (R0: front-served capabilities only); E25-D: + 0 (every newly data-complete quest needs an unserved capability)
+    Eq(187, quests.Quests.Count, "quests");   // E24 IC-QGEN-1: playable.json generated for 2.0 MSQ + Lv1-50 class quests (32 -> 123); E25-C: + 41 (R0: front-served capabilities only); E25-D: + 0 (every newly data-complete quest needs an unserved capability)
     True(Q(65719).Steps.Count == 1 && Q(65719).Steps[0].Type == "guild-join-dialogue" && Q(65719).StartClassJobId == 0, "65719 single guild-join step, no start-class restriction");
     True(Q(65880).Previous.SequenceEqual([65719]), "65880 needs 65719");
-    True(quests.Quests.Values.All(q => q.Steps.SelectMany(s => s.Kills).All(k => Array.IndexOf(QuestCatalog.CounterNames, k.Counter) >= 0)), "counters mapped");
+    True(quests.Quests.Values.All(q => q.Steps.SelectMany(s => s.Kills).All(k => k.IsEventEnemy || Array.IndexOf(QuestCatalog.CounterNames, k.Counter) >= 0)), "counters mapped");
     True(quests.Aliases[65880].Contains(65881) && quests.Aliases[65881].Contains(65880), "alias present");
     True(Q(65881).Steps.Select(s => s.Seq).SequenceEqual([0, 1, 2, 255]), "65881 sequences " + string.Join(",", Q(65881).Steps.Select(s => s.Seq)));
     True(shops.Count > 1000, "shops loaded: " + shops.Count);
@@ -677,7 +677,10 @@ Check("e25c_new_listed_quests_need_only_front_served_capabilities_and_kept_entri
     var before = JsonNode.Parse(File.ReadAllText(Path.Combine(project, "work/e25c/out/playable-before-e25c.json")))!["quests"]!.AsArray().Select(q => (int)q!["questId"]!).ToHashSet();
     True(before.All(id => quests.Find(id) is not null), "every earlier entry still listed");
     var added = quests.Quests.Values.Where(q => !before.Contains(q.Id)).ToList();
-    Eq(41, added.Count, "added");
+    var historical = JsonNode.Parse(File.ReadAllText(Path.Combine(project, "work/e25d/out/playable-before-e25d.json")))!["quests"]!.AsArray().Select(q => (int)q!["questId"]!).ToHashSet();
+    var historicalAdded = historical.Except(before).ToHashSet();
+    Eq(41, historicalAdded.Count, "E25-C historical added");
+    True(historicalAdded.All(id => added.Any(q => q.Id == id)), "every E25-C added entry still listed");
     var bad = added.Where(q => q.Capabilities.Any(c => !QuestCatalog.FrontServedCapabilities.Contains(c))).Select(q => q.Id).ToList();
     True(bad.Count == 0, "unserved capability: " + string.Join(",", bad));
     var orders = doc["quests"]!.AsArray().Select(q => (int)q!["order"]!).ToList();
@@ -690,7 +693,10 @@ Check("e25c_definitions_load_and_data_ready_quests_wait_only_for_the_front", () 
     // wait for event enemies (those have no ToDo counter by design) must load in QuestCatalog as they are.
     var defsDoc = JsonNode.Parse(File.ReadAllText(Path.Combine(project, "data/original-client/quests/definitions-e25c.json")))!.AsObject();
     True(defsDoc["quests"]!.AsArray().Count >= 500, "definitions " + defsDoc["quests"]!.AsArray().Count);
-    var ready = JsonNode.Parse(File.ReadAllText(Path.Combine(project, "data/original-client/quests/data-ready-e25c.json")))!["quests"]!.AsArray();
+    var historicalReady = JsonNode.Parse(File.ReadAllText(Path.Combine(project, "data/original-client/quests/data-ready-e25c.json")))!;
+    var historicalFront = historicalReady["frontServed"]!.AsArray().Select(c => (string)c!).ToHashSet();
+    var historicalListed = JsonNode.Parse(File.ReadAllText(Path.Combine(project, "work/e25d/out/playable-before-e25d.json")))!["quests"]!.AsArray().Select(q => (int)q!["questId"]!).ToHashSet();
+    var ready = historicalReady["quests"]!.AsArray();
     True(ready.Count > 0, "data-ready list");
     var loadable = ready.Where(r => !r!["waitsForFront"]!.AsArray().Any(c => (string?)c == "event-enemies")).Select(r => (int)r!["questId"]!).ToHashSet();
     var sub = new JsonObject { ["schema"] = "e25c-check", ["quests"] = new JsonArray(defsDoc["quests"]!.AsArray().Where(q => loadable.Contains((int)q!["questId"]!)).Select(q => q!.DeepClone()).ToArray()) };
@@ -701,9 +707,10 @@ Check("e25c_definitions_load_and_data_ready_quests_wait_only_for_the_front", () 
     foreach (var r in ready)
     {
         var id = (int)r!["questId"]!;
-        True(quests.Find(id) is null, id + " data-ready must not be listed");
+        True(!historicalListed.Contains(id), id + " E25-C data-ready was not historically listed");
+        if (quests.Find(id) is { } current) True(current.Capabilities.All(QuestCatalog.FrontServedCapabilities.Contains), id + " newly listed only when current front serves all capabilities");
         if (r["waitsForFront"]!.AsArray().Any(c => (string?)c == "event-enemies")) True(r["waitsForRules"] is JsonArray { Count: > 0 }, id + " event-enemy kills also wait for a rules change");
-        True(r["waitsForFront"]!.AsArray().Count > 0 && r["waitsForFront"]!.AsArray().All(c => !QuestCatalog.FrontServedCapabilities.Contains((string)c!)), id + " waits for an unserved capability");
+        True(r["waitsForFront"]!.AsArray().Count > 0 && r["waitsForFront"]!.AsArray().All(c => !historicalFront.Contains((string)c!)), id + " historically waits for an unserved capability");
         True(defsDoc["quests"]!.AsArray().Any(q => (int)q!["questId"]! == id), id + " has a definition");
     }
 });
@@ -777,7 +784,7 @@ Check("e25d_rules_ready_event_enemy_quests_load_and_walk_to_report", () =>
     var ready = JsonNode.Parse(File.ReadAllText(Path.Combine(project, "data/original-client/quests/data-ready-e25d.json")))!["quests"]!.AsArray();
     var defsDoc = JsonNode.Parse(File.ReadAllText(Path.Combine(project, "data/original-client/quests/definitions-e25d.json")))!;
     True(ready.All(r => r!["waitsForRules"] is null), "no data-ready quest waits for the rules any more");
-    var ids = ready.Select(r => (int)r!["questId"]!).ToHashSet();
+    var ids = ready.Select(r => (int)r!["questId"]!).Concat(quests.Quests.Values.Where(q => q.Capabilities.Contains(QuestHost.EventEnemyCapability)).Select(q => q.Id)).ToHashSet();
     var sub = new JsonObject { ["quests"] = new JsonArray(defsDoc["quests"]!.AsArray().Where(q => ids.Contains((int)q!["questId"]!)).Select(q => q!.DeepClone()).ToArray()) };
     var subPath = Path.Combine(Path.GetDirectoryName(FreshSave("e25d-ready"))!, "ready.json");
     File.WriteAllText(subPath, sub.ToJsonString());
@@ -817,7 +824,68 @@ Check("e25d_rules_ready_event_enemy_quests_load_and_walk_to_report", () =>
     True(k1Stuck.Count == 0, "stuck at an event-enemy step: " + string.Join("; ", k1Stuck));
     True(stuck.Count <= 1, "other stops " + string.Join("; ", stuck));
     // R0: none of them is listed until the front serves event-enemies
-    True(k1.All(q => quests.Find(q.Id) is null), "K1 quests are not in playable.json");
+    True(k1.All(q => quests.Find(q.Id) is null || q.Capabilities.All(QuestCatalog.FrontServedCapabilities.Contains)), "K1 quests are listed only when every capability is served");
+});
+
+Check("codex_cutscene_quests_are_loaded_and_reachable_without_grants", () =>
+{
+    True(QuestCatalog.FrontServedCapabilities.Contains("cutscene"), "capability enabled");
+    foreach (var id in new[] { 66130, 65575 })
+    {
+        True(quests.Find(id) is { } q && q.Capabilities.Contains("cutscene"), "real cutscene definition " + id);
+        True(quests.Reachable(id), "opening quest is reachable " + id);
+    }
+});
+
+
+Check("codex_event_placement_loads_native_65938", () =>
+{
+    var all = JsonNode.Parse(File.ReadAllText(Path.Combine(project, "data/original-client/quests/definitions-e25d.json")))!;
+    var selected = all["quests"]!.AsArray().Single(q => (int)q!["questId"]! == 65938)!;
+    var path = Path.Combine(Path.GetDirectoryName(FreshSave("codex-placement"))!, "placement.json");
+    File.WriteAllText(path, new JsonObject { ["quests"] = new JsonArray(selected.DeepClone()) }.ToJsonString());
+    var defs = QuestCatalog.Load(path);
+    var q = defs.Find(65938)!; var k = q.Step(1)!.Kills.Single();
+    Eq(3927183, k.EventLevelRow); Eq(134, k.Placement!.TerritoryId); Eq(39, k.Placement.BNpcBaseId);
+    Eq(-320.943, k.Placement.X); Eq(25.954, k.Placement.Y); Eq(-526.726, k.Placement.Z);
+});
+Check("codex_event_identity_rejects_unrelated_and_malformed", () =>
+{
+    True(QuestHost.TryEventIdentity("qq65938.1.3927183.17", out var q, out var seq, out var row));
+    Eq(65938,q); Eq(1,seq); Eq(3927183,row);
+    foreach (var id in new[]{ "m134.3927183", "qb7.42", "qq1.256.3.4", "qq1.1.-3.4", "qq1.1.3", "qq1.1.3.4.extra" })
+        True(!QuestHost.TryEventIdentity(id,out _,out _,out _),id);
+});
+Check("codex_disabled_capability_does_not_call_spawn_sink", () =>
+{
+    var caps=(HashSet<string>)QuestCatalog.FrontServedCapabilities;var removed=caps.Remove(QuestHost.EventEnemyCapability);
+    try {
+    var calls=0;var service=Fresh("codex-disabled");var host=new QuestHost(service,_=>Op(),_=>{},_=>calls++);
+    host.Sync();host.RefreshSpawns();host.OnEnemyDefeated(962,"disabled","qq65938.1.3927183.1");
+    Eq(0,calls);True(!QuestHost.EventEnemiesEnabled);
+    } finally {if(removed)caps.Add(QuestHost.EventEnemyCapability);}
+});
+Check("codex_k1_host_updates_dedupes_cleans_abandons_and_reaccepts", () =>
+{
+    var caps=(HashSet<string>)QuestCatalog.FrontServedCapabilities;var added=caps.Add(QuestHost.EventEnemyCapability);
+    try
+    {
+        var member=new QuestKillDef(962,"n962",1,"") { EventLevelRow=3927183,Placement=new(134,39,-320.943,25.954,-526.726,0.7019) };
+        var q=Syn(9301,new QuestStepDef(1,"kill",[],[member]));var catalog=new QuestCatalog([q],new Dictionary<int,HashSet<int>>());
+        var service=Fresh("codex-enabled");service.AttachQuests(catalog,shops);IReadOnlyList<StoryQuestSpawn> desired=[];
+        var host=new QuestHost(service,_=>Op(),_=>{},x=>desired=x);
+        object Msg(string op)=>host.Handle(J("{\"type\":\"quest-op\",\"op\":\""+op+"\",\"questId\":9301,\"npc\":100}"))!;
+        True((bool)Jn(Msg("accept"))["accepted"]!);Eq(1,desired.Count);Eq(q.Level,desired[0].Level);
+        Eq(0,host.OnEnemyDefeated(962,"ambient","m134.1").Count);Eq(1,desired.Count);
+        Eq(1,host.OnEnemyDefeated(962,"event-1","qq9301.1.3927183.1").Count);Eq(0,desired.Count);
+        Eq(0,host.OnEnemyDefeated(962,"event-1","qq9301.1.3927183.1").Count);
+        True((bool)Jn(Msg("abandon"))["accepted"]!);True((bool)Jn(Msg("accept"))["accepted"]!);Eq(1,desired.Count);
+        Eq(0,host.OnEnemyDefeated(1,"wrong-name","qq9301.1.3927183.2").Count);
+        Eq(0,host.OnEnemyDefeated(962,"stale-seq","qq9301.2.3927183.3").Count);
+        Eq(1,host.OnEnemyDefeated(962,"event-2","qq9301.1.3927183.4").Count);
+        True((bool)Jn(Msg("complete"))["accepted"]!);host.Sync();Eq(0,desired.Count);
+    }
+    finally { if(added)caps.Remove(QuestHost.EventEnemyCapability); }
 });
 
 Console.WriteLine($"QUEST CHECKS {total - failed}/{total}");

@@ -355,7 +355,7 @@ def scene_interaction(docs, qid, st, base=None):
     return None
 
 
-SUPPORTED_CAPABILITIES = {'guild-join', 'scene-zone-move', 'hand-over'}   # E20: hand-over still needs OF_QUEST_ALLOW_HANDOVER=1
+SUPPORTED_CAPABILITIES = {'guild-join', 'scene-zone-move', 'hand-over', 'cutscene'}   # E20: hand-over still needs OF_QUEST_ALLOW_HANDOVER=1
 
 
 def unsupported_capabilities(q):
@@ -384,6 +384,9 @@ def _available(plans, mirror, qid):
     # E20 D: a capability the server does not implement yet (cutscene, quest-battle, emote, reward-choice, attune, eobj, ...) keeps the
     # quest off the offer list, so it can never be accepted and then stall; the reason is recorded by unsupported_capabilities().
     if unsupported_capabilities(q):
+        return False
+    # E26 review fix: the cutscene flags, world hold and watchdog exist only on the SceneRun path (OF_SCENES_NEW=1)
+    if 'cutscene' in (q.get('capabilities') or []) and docs is None:
         return False
     prev = q['requirements']['previous']
     if not prev:
@@ -535,6 +538,20 @@ class Step:
         return self
 
 
+# Codex task19: flags and duration are experimental, not client-verified.
+SCENE_RETURN_WAIT_S = 150.0     # E26: watchdog note only (a cutscene can be longer); the event stays open
+# E26 review fix: EventFinish during a playing cutscene left the screen black (E24), so the hard limit is far above any 2.0 cutscene
+# and applies to cutscene scenes only. OF_QUEST_CUTSCENE_TIMEOUT_S=0 disables the hard limit (watchdog note only). implementation_choice.
+CUTSCENE_HARD_LIMIT_S = float(os.environ.get('OF_QUEST_CUTSCENE_TIMEOUT_S', '1800'))
+
+
+def cutscene_flags():
+    value = int(os.environ.get('OF_QUEST_CUTSCENE_FLAGS', '0'), 0)
+    if value not in (0, 0xC01):
+        raise ValueError('OF_QUEST_CUTSCENE_FLAGS must be 0 or 0xC01 (OPEN)')
+    return value
+
+
 RULES_WAIT_S = 5.0     # E14 Bug B safety net: a session still waiting for the rules host after this long is finished (result 0)
 
 
@@ -606,7 +623,7 @@ class EventFlow:
     def _scene_begin(self, s, step, it, mode):
         """Play interaction `it` through scene_flow.SceneRun inside session `s`. EventFlow already sent the EventStart (_start), so the run's
         start() is not used: its first scene is played directly and the run is marked started. Exactly one EventFinish closes the session."""
-        run = sf.SceneRun(s.ctx['quest'], it, s.handler, s.target, ev_type=s.ev_type, arg=s.arg, npc=s.ctx.get('base'))
+        run = sf.SceneRun(s.ctx['quest'], it, s.handler, s.target, ev_type=s.ev_type, arg=s.arg, npc=s.ctx.get('base'), cutscene_flags=cutscene_flags())
         run.started = True
         s.ctx.update(run=run, mode='scene', sceneMode=mode, ruleQueue=[], deferred=None)
         step.notes.append('quest %d seq %d: SceneRun over interaction actor %s (%s), plan %s' % (
@@ -618,6 +635,7 @@ class EventFlow:
         sst = sf.SceneStep()
         run._play(sst, it['playPlan'][0]['scene'])
         s.waiting = 'return'
+        s.return_since = time.monotonic()
         self._scene_apply(s, step, sst)
 
     def _scene_apply(self, s, step, sst):
@@ -643,6 +661,7 @@ class EventFlow:
             self.open.pop(s.handler, None)
         else:
             s.waiting = 'return'
+            s.return_since = time.monotonic()
 
     def _scene_rules_answer(self, s, step, msg):
         run = s.ctx['run']
@@ -677,12 +696,36 @@ class EventFlow:
         s.rules_since = time.monotonic()
         step.rules.append(msg)
 
+    def using_cutscene_hold(self):
+        for s in self.open.values():
+            run = s.ctx.get('run')
+            if run is not None and not run.done and run.cur is not None:
+                if run.by_scene[run.cur].get('isCutscene'):
+                    return True
+        return False
+
+    def waiting_scene_return(self):
+        return any(s.waiting == 'return' and self._cur_is_cutscene(s) for s in self.open.values())
+
+    @staticmethod
+    def _cur_is_cutscene(s):
+        run = s.ctx.get('run')
+        return bool(run is not None and not run.done and run.cur is not None and run.by_scene[run.cur].get('isCutscene'))
+
     def expire(self, now=None, limit=RULES_WAIT_S):
         """E14 Bug B safety net: finish (result 0) every session that has waited for the rules host longer than `limit` seconds."""
         now = time.monotonic() if now is None else now
         step = Step()
         for s in list(self.open.values()):
-            if s.waiting == 'rules' and now - getattr(s, 'rules_since', now) > limit:
+            if s.waiting == 'return' and self._cur_is_cutscene(s) and now - getattr(s, 'return_since', now) > SCENE_RETURN_WAIT_S:
+                waited = now - getattr(s, 'return_since', now)
+                if CUTSCENE_HARD_LIMIT_S > 0 and waited > CUTSCENE_HARD_LIMIT_S:
+                    step.notes.append('scene-return-timeout handler %#x after %.1f s (hard limit, OPEN timeout policy)' % (s.handler, waited))
+                    self._finish(s, step, result=0)
+                elif not getattr(s, 'return_watchdog_noted', False):
+                    s.return_watchdog_noted = True
+                    step.notes.append('scene watchdog: cutscene handler %#x still open after %.1f s (no EventReturn yet); event kept open' % (s.handler, waited))
+            elif s.waiting == 'rules' and now - getattr(s, 'rules_since', now) > limit:
                 step.notes.append('unhandled-event handler %#x: no rules answer after %.1f s (ctx %s), finished' % (s.handler, limit, s.pending_ctx))
                 self._finish(s, step, result=0)
         return step

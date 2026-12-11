@@ -15,6 +15,7 @@ public sealed record QuestKillDef(int BNpcNameId, string Name, int Qty, string C
     /// BNpcName). 0 = an ordinary counted kill.</summary>
     public int EventLevelRow { get; init; }
     public bool IsEventEnemy => EventLevelRow != 0;
+    public QuestEnemyPlacement? Placement { get; init; }
 }
 
 /// <summary>One sequence of a quest (0 accept, N, 255 report).</summary>
@@ -33,6 +34,8 @@ public sealed record QuestStepDef(int Seq, string Type, IReadOnlyList<int> Targe
     public IReadOnlyList<int> ActionIds { get; init; } = [];
     public int QuestBattleId { get; init; }
 }
+
+public sealed record QuestEnemyPlacement(int TerritoryId, int BNpcBaseId, double X, double Y, double Z, double Yaw);
 
 public sealed record QuestRewardItemDef(int ItemId, int Count);
 
@@ -87,7 +90,7 @@ public sealed class QuestCatalog
 
     /// <summary>E24: the capabilities the original-client front serves (= work/original-client-run/event_flow.py SUPPORTED_CAPABILITIES; hand-over
     /// additionally needs OF_QUEST_ALLOW_HANDOVER=1 on the front). A quest with another capability is listed but never offered.</summary>
-    public static readonly IReadOnlySet<string> FrontServedCapabilities = new HashSet<string>(StringComparer.Ordinal) { "guild-join", "scene-zone-move", "hand-over" };
+    public static readonly IReadOnlySet<string> FrontServedCapabilities = new HashSet<string>(StringComparer.Ordinal) { "guild-join", "scene-zone-move", "hand-over", "cutscene" };
 
     /// <summary>E24 (IC-QGEN-1): a quest a new player can actually finish on this route: listed, every capability served by the front, and its
     /// previous quests (join all/any, aliases count) reachable the same way. Used by the interim skill-lock rule, so listing a quest whose chain
@@ -103,6 +106,20 @@ public sealed class QuestCatalog
         var ok = q.Previous.Count == 0 || (q.PreviousJoin == "any" ? q.Previous.Any(Prev) : q.Previous.All(Prev));
         memo[id] = ok;
         return ok;
+    }
+
+    private static QuestEnemyPlacement? ParsePlacement(JsonElement kill, int row)
+    {
+        if (row == 0 || !kill.TryGetProperty("eventEnemy", out var ev) || !ev.TryGetProperty("placement", out var p) || p.ValueKind != JsonValueKind.Object) return null;
+        if (!p.TryGetProperty("levelId", out var id) || id.ValueKind != JsonValueKind.Number || !id.TryGetInt32(out var level) || level != row || !p.TryGetProperty("levelType", out var t) || t.ValueKind != JsonValueKind.Number || !t.TryGetInt32(out var kind) || kind != 9) return null;
+        if (!p.TryGetProperty("position", out var pos) || pos.ValueKind != JsonValueKind.Array || pos.GetArrayLength() != 3) return null;
+        if (pos.EnumerateArray().Any(x => x.ValueKind != JsonValueKind.Number)) return null;
+        var xyz = pos.EnumerateArray().Select(x => x.GetDouble()).ToArray();
+        if (!p.TryGetProperty("territoryId", out var terr) || terr.ValueKind != JsonValueKind.Number || !terr.TryGetInt32(out var territory)) return null;
+        var bnpc = kill.TryGetProperty("bnpcBaseId", out var b) && b.ValueKind == JsonValueKind.Number ? b.GetInt32() : 0;
+        var yaw = p.TryGetProperty("yaw", out var y) && y.ValueKind == JsonValueKind.Number ? y.GetDouble() : 0;
+        if (territory <= 0 || bnpc <= 0 || xyz.Any(x => !double.IsFinite(x)) || !double.IsFinite(yaw)) return null;
+        return new(territory, bnpc, xyz[0], xyz[1], xyz[2], yaw);
     }
 
     public static QuestCatalog Load(string playableJsonPath)
@@ -128,7 +145,7 @@ public sealed class QuestCatalog
                     if (counter is null && row == 0) throw new InvalidDataException("kill without counter");
                     if (row != 0 && kills.Any(x => x.EventLevelRow == row)) continue;
                     kills.Add(new QuestKillDef(k.GetProperty("bnpcNameId").GetInt32(), k.GetProperty("name").GetString() ?? "", row != 0 ? 1 : k.GetProperty("qty").GetInt32(), counter ?? "")
-                        { EventLevelRow = row });
+                        { EventLevelRow = row, Placement = ParsePlacement(k, row) });
                 }
                 foreach (var k in kills)
                     if (!k.IsEventEnemy && Array.IndexOf(CounterNames, k.Counter) < 0) throw new InvalidDataException($"quest {q.GetProperty("questId").GetInt32()}: unmapped counter {k.Counter}");

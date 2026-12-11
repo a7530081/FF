@@ -18,14 +18,16 @@ public sealed partial class FieldWorlds
     public const double QuestSpawnHearing = 15;
 
     /// <summary>Make the session's quest monsters match <paramref name="desired"/> (spawns of this territory only).</summary>
-    public void SetQuestSpawns(string characterId, IReadOnlyList<StoryQuestSpawn> desired)
+    private long eventEnemyInstance;
+    public void SetQuestSpawns(string characterId, IReadOnlyList<StoryQuestSpawn> desired, bool originalClientEventEnemies = false)
     {
         if (!sessions.TryGetValue(characterId, out var s) || s.Battle is not null) return;
         var territory = s.Territory.Map.TerritoryId;
         var wanted = desired.Where(d => d.TerritoryId == territory).GroupBy(d => d.Key).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
         foreach (var (key, m) in s.QuestMonsters.ToArray())
         {
-            if (wanted.ContainsKey(key) || m.State == MonsterState.Engaged) continue;
+            if (wanted.ContainsKey(key) || (!originalClientEventEnemies && m.State == MonsterState.Engaged)) continue;
+            if (originalClientEventEnemies && m.State == MonsterState.Engaged) Disengage(s, m, s.LastSeen, "quest-step-ended");
             s.QuestMonsters.Remove(key);
             s.ById.Remove(m.Spawn.Id);
         }
@@ -37,8 +39,8 @@ public sealed partial class FieldWorlds
             // Model: the binding's model path, else an ambient placement of the same BNpcName (or BNpcBase) in a loaded field.
             var loaded = fields.Values.Where(f => f.IsValueCreated).SelectMany(f => f.Value.Spawns).ToArray();
             var look = loaded.FirstOrDefault(a => a.BNpcNameId == spawn.BNpcNameId) ?? loaded.FirstOrDefault(a => a.BNpcBaseId == spawn.BNpcBaseId);
-            var id = "q" + spawn.Key;
-            var v3 = monsterHpV3;      // E20: the original-client route (dataset spawns) only
+            var id = "q" + spawn.Key + (originalClientEventEnemies ? "." + System.Threading.Interlocked.Increment(ref eventEnemyInstance) : "");
+            var v3 = monsterHpV3;      // E26 review fix: event enemies use the same HP/strike rules as every other monster on this route;      // E20: the original-client route (dataset spawns) only
             var template = new EnemyDefinition(id, spawn.Name, new CombatPoint(home.Value.X, home.Value.Z, home.Value.Y),
                 v3 is not null ? v3.Health(spawn.Level) : FieldMonsterRules.FieldHealth(monsterHp, spawn.Level), false,
                 FieldMonsterRules.RunExperience, spawn.ModelPath ?? look?.ModelPath ?? "",

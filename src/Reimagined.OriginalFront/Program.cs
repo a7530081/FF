@@ -135,7 +135,7 @@ public sealed class Bridge : IDisposable
         {
             quests = QuestCatalog.Load(questData);
             runs.AttachQuests(quests, ShopCatalog.Load(Path.Combine(project, "data/original-client/items/shops.json"), Path.Combine(project, "data/original-client/items/items.json")));
-            questHost = new QuestHost(runs, Op, Say);
+            questHost = new QuestHost(runs, Op, Say, desired => fields.SetQuestSpawns(CharacterId, desired, originalClientEventEnemies: true));
         }
         // E23 OF_QUEST_LOCK_INTERIM (改編, default on): gate quests not playable on this route count as done; list in evidence/jobs/quest-lock-interim.json
         {
@@ -427,6 +427,7 @@ public sealed class Bridge : IDisposable
     private Vector3 startFeet; private double startFacing;
     private void RememberStart()
     {
+        questHost?.RefreshSpawns(); // constructor, login and every ZoneChanged entry synchronize K1 placements
         if (fields.Present(CharacterId) && fields.View(Career(), tick) is { } v)
         { startFeet = new((float)v.Self.X, (float)v.Self.Y, (float)v.Self.Z); startFacing = v.Self.Facing; }
     }
@@ -2434,7 +2435,7 @@ public sealed class Bridge : IDisposable
         // events lane: kill credit for quest counters (BNpcName of the corpse; E13: from the kill record when the view no longer lists it)
         foreach (var e in events)
             if (e.Kind == "enemy-defeated" && e.TargetId is { } slainQ && questHost is not null && Defeated(v, slainQ) is { } corpseQ)
-                foreach (var questUpdate in questHost.OnEnemyDefeated(corpseQ.BNpcNameId, $"{slainQ}-{corpseQ.Generation}")) Emit(questUpdate);
+                foreach (var questUpdate in questHost.OnEnemyDefeated(corpseQ.BNpcNameId, $"{slainQ}-{corpseQ.Generation}", slainQ)) Emit(questUpdate);
         // E24 duty combat world: a duty boss BNpcName dying in the instance -> duty-op event boss-down (clear on the final boss)
         if (InDutyWorld)
             foreach (var e in events)

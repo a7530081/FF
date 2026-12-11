@@ -860,7 +860,7 @@ def _():
   for plans, want in ((PLANS, {65866, 66155, 66245}), (PLANS_NEW, {65866})):
     # E24: the general builder (work/e24/quest-tools, IC-QGEN-1) lists 123 quests; the 32 earlier entries are kept verbatim (merge_install.py)
     old32 = {q['questId'] for q in F.load_json(os.path.join(REPO, 'work/e24/quest-tools/out/playable.installed-before-e24.json'))['quests']}
-    assert len(plans.quests) == 164 and old32 <= set(plans.quests)   # E25-C: 123 + 41 (work/e25c/for-A.md section 6)
+    assert len(plans.quests) == 187 and old32 <= set(plans.quests)   # E25-C: 123 + 41 (work/e25c/for-A.md section 6)
     assert len(old32) == 32   # E21: + 8 class-guild joins (work/e21/gen_guild_joins.py); E20: + lane-batch2-prep 65990, 65822, 66069, 66089; E15: lane-scenes playable.json schema 2 (13 old + 65839, 65866, 66155, 69392, 66245); E19: + 65719, 65880
     blocked = {q['questId'] for q in plans.quests.values() for st in q['steps'] if st.get('scenesBlocked')}
     # E15 (new mode): 65866 seq 255 is a hand-over (NpcTrade, M2 unmeasured); 66209 filled from interactions[]
@@ -880,8 +880,18 @@ def _():
               for t in st['todos']:
                   # E24: a counter is required where progress is counted (kill credit); a report / talk todo of a new quest may have none
                   # in the quest Lua (e.g. 65789 seq 255). The earlier 32 entries keep the strict rule.
-                  if q['questId'] in old32 or st['type'] == 'kill':
+                  event_members = [k for k in st.get('kills', []) if (k.get('eventEnemy') or {}).get('levelRow')]
+                  counted = [k for k in st.get('kills', []) if not (k.get('eventEnemy') or {}).get('levelRow')]
+                  counted_indices = {k.get('todoIndex') for k in counted}
+                  if q['questId'] in old32 or (st['type'] == 'kill' and (not event_members or t['index'] in counted_indices)):
                       assert t['counter'] in F.UI8_VARS, (q['questId'], t)
+              if st['type'] == 'kill':
+                  for k in st.get('kills', []):
+                      row = (k.get('eventEnemy') or {}).get('levelRow')
+                      if row:
+                          assert isinstance(row, int) and row > 0 and k['bnpcNameId'] > 0, (q['questId'], k)
+                      else:
+                          assert k.get('counter') in F.UI8_VARS, (q['questId'], k)
 
 
 @check('quests_that_cannot_finish_are_not_offered')

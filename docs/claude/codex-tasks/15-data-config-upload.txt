@@ -1,0 +1,39 @@
+任務 15：把 config 與主線會讀的 data 提交到 main。資料夾 work/codex/data-upload/。
+
+前提：擁有者看過任務 14 的報告，貼出這一項就是同意提交下面「提交範圍」列的檔案，而且只同意這些。共用規則裡「只提交 work/codex/」在這一項放寬到下面的範圍與 .gitignore，其他規則照舊。state 底下任何檔案都不提交。
+
+提交範圍
+A. work/codex/data-inventory/recommendations.json 的 upload_exact_paths 全部。預期 8285 檔、583161036 位元組。
+B. 任務 14 列為「要我決定」、沒有任何掃描命中、而且主線程式會讀的小檔案：
+   - config/dungeons 的 3 個檔、config/towns 其餘 3 個檔、config/project.json
+   - data/original-client 直屬其餘 11 個檔
+   - data/original-client/items 其餘 8 個檔、mounts 1 個檔、corrections 1 個檔、opening 1 個檔
+   - data/jobs 直屬 20 個檔、data/jobs/reference 28 個檔
+   預期合計 77 檔、25665183 位元組。
+C. data/story/scenes 其餘 103 個檔（預期 80578352 位元組），有條件：
+   - 先看 102 個「IPv4 形狀」命中各是什麼。如果全部是遊戲數值資料（版本、座標、編號一類），不是主機、網址或位址欄位，就一併提交。只要有一筆不是，整批 C 都不提交，在報告列出檔名與種類（不貼內容）。
+   - 超過 50 MB 的那一個檔低於 GitHub 的 100 MB 上限，可以提交，推送時的大小警告可以接受。
+
+不提交
+- data/original-client/catalogue/README.md（含個人路徑）
+- data/story 底下的 cutscenes、quests、jobquests、opening 與直屬檔案，data/ui，data/reference
+- state 全部，包括存檔、轉換快取、執行紀錄
+
+做法
+1. 開始前確認 A、B、C 的檔案數與位元組數和上面相同。任何一項不同就停下來回報，不要提交。
+2. 修改 .gitignore。規則以資料夾為單位，不要逐檔列出幾千行，讓這些資料夾之後新增的同類檔案會自動被追蹤。原有的二進位、封存檔與憑證排除規則必須繼續生效。不提交清單裡的路徑與 state 必須繼續被忽略。
+3. 只用明確路徑加入檔案，不用 git add -A 或 git add .。
+4. 提交前驗證並把結果寫進報告：
+   - 已暫存的集合等於 A 加 B（C 通過時再加 C），不多不少。
+   - 已暫存的路徑沒有任何一個在 state/ 底下，沒有任何一個超過 100 MB。
+   - 對已暫存的檔案重跑任務 14 的掃描，除了 C 允許的命中以外是 0。
+   - 沒有二進位或封存檔混進來。
+   任何一項不符就取消暫存、停下來回報。
+5. 分三次提交：config、data（不含 data/story）、data/story。提交訊息用「codex: 上傳 config 與主線資料（任務 15）」加上是哪一部分。
+6. 推送到 main。不強制推送，不安裝 Git LFS 或任何東西。推送失敗就把那一次提交再拆小後重試，仍失敗就停下來回報。
+
+另外做一項唯讀量測，寫到 work/codex/data-upload/runtime-cache.md，不提交任何 state 檔案：
+- 主線伺服器實際會讀的轉換快取檔案有哪些、共多少個、多大、有幾個超過 50 MB 與 100 MB。已知的讀取位置：state/conversion-cache/territories/<名稱>/collision/collision.rcol、scene/markers.json、spawns/spawns.json，state/conversion-cache/towns/uldah/district.json，以及 FieldTravel 從 state/conversion-cache/field-hunts 讀的檔案（讀 src 確認是哪些）。
+- data/tests/zone 不存在，列出哪些測試會用到它。
+
+產出 work/codex/data-upload/report.md，結論放最前面：三次提交的編號、各自的檔案數與大小、驗證結果、C 有沒有提交與理由、唯讀量測的結論。提交並推送 work/codex/data-upload/ 之後停下來。

@@ -3637,3 +3637,21 @@ tests/Reimagined.Quests.Checks 新增 4 項：
 6. 規則端缺口（不是 K1）：66728 seq 2 enter-area 只有 Level 列區域（4502966，Type 51，半徑 202），沒有 EObj id。`QuestRules.Interact` 需要 EObj id，所以規則走查停在這一步。和已列任務 67636 的 investigate 是同一類問題。
    - 需要的是「到達區域」的規則與前端 R2。
    - 66728 在 data-ready 裡，A 接上 event-enemies 後它仍會停在這一步。
+
+## E26 套用 Codex 接手修補（01–03）與審查修正（2026-12-12）
+
+工程檢查，未開遊戲。來源：work/codex/takeover/patches 01-offline-01、02-cutscene、03-event-enemy（04 未套）。審查結果在 work/e26/review/result.json（8 個唯讀審查員＋3 個驗證）。
+
+- 能力清單兩邊一致：cutscene、guild-join、hand-over、scene-zone-move（tools/claude/check_capabilities.py）。playable.json 164 → 187。event-enemies 能力未開，03 的新路徑在能力關閉時不作用。
+- 審查後的修正（E26 review fix）：
+  1. event_flow.py：過場的 EventReturn 計時只算 isCutscene 場景；150 秒只記 watchdog，不送 EventFinish；硬上限 `OF_QUEST_CUTSCENE_TIMEOUT_S`（預設 1800，0＝停用）。implementation_choice，旗標與時長仍 OPEN。
+  2. bridge_front.py close()：斷線時若仍在 scene hold 就送 `scene off`。
+  3. event_flow.py `_available`：沒有 SceneRun（OF_SCENES_NEW≠1）時不發放帶 cutscene 的任務。
+  4. FieldWorld.QuestSpawns.cs：事件敵人沿用本路線的 monsterHpV3 與 OriginalFrontStrikeV2。
+- 測試（work/e26/s1）：.NET 16 組全過（Quests 47/47）；前端 37 支中 test_store_host、test_store_overlay 失敗，與套用前基準（work/e26/base）相同；test_event_hooks 於移除一項修正後 23/23。
+- 已知未解：
+  - 181／182／183 開場區未服務，66130／65575／65643 實機走不到（OPEN，下一項）。
+  - 新增 23 個任務中 21 個含室內房間（212、351、198、205、395）步驟，沒有進入路徑。
+  - 69412 的交付是 hand-over 卻只標 cutscene；69420 兩個目標無位置；66711 seq 1 五個對話目標 qty 0。
+  - 規則端 InScene 在 hello／select 不清除（前端 close 已補，C# 端待補）。
+  - event-enemies 開啟前：K1 無法放置時無訊息、credit 失敗後怪物殘留、換職業與 setlevel 兩條重建路徑不刷新任務怪。

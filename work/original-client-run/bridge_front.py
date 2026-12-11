@@ -617,6 +617,8 @@ class BridgeConn(e3.E3):
 
     def close(self):
         self._weather_cancel('disconnect')       # E19
+        if self.link and self.link.conn is self and self.__dict__.get('scene_hold'):
+            self._scene_hold(False, 'disconnect')     # E26 review fix: never leave the world paused
         if self.link and self.link.conn is self:
             self.link.conn = None
         return super().close()
@@ -828,6 +830,11 @@ class BridgeConn(e3.E3):
         self._conditions_release('cast over: clear the mirrored Casting bit', hold_update=True)
 
     def _events_apply(self, step):
+        quest_hold = bool(getattr(self, 'evflow', None) is not None and getattr(self.evflow, 'using_cutscene_hold', lambda: False)())
+        if quest_hold:
+            self._scene_hold(True, 'quest cutscene')
+        was_quest_hold = self.__dict__.get('quest_scene_hold', False)
+        self.quest_scene_hold = quest_hold
         for name, op, payload in step.packets:
             if name == 'QuestCompleteList':
                 payload = self._patch_503(payload)     # E17 fly quests (adaptation b) + E19 trait quests (改編), packet only
@@ -835,6 +842,8 @@ class BridgeConn(e3.E3):
         if any(name == 'EventFinish' for name, _, _ in step.packets) and not (getattr(self, 'evflow', None) is not None and self.evflow.open):
             # only when no event stays open (a repeated Talk finishes the old session and starts a new one in the same step)
             self._conditions_release('after EventFinish %s' % step.finished)
+        if was_quest_hold and not quest_hold and not self.__dict__.get('duty_intro'):
+            self._scene_hold(False, 'quest cutscene finished/aborted')
         for r in step.rules:
             self.link.send(**r)
         for n in step.notes:
@@ -846,6 +855,10 @@ class BridgeConn(e3.E3):
                 self._travel_op(op, 'aetheryte menu', {}, **t)
             else:
                 self.L('EVENTS travel request %s dropped: travel lane off' % (t,))
+        if getattr(self, 'evflow', None) is not None and getattr(self.evflow, 'waiting_scene_return', lambda: False)():
+            tm = threading.Timer(evf.SCENE_RETURN_WAIT_S + 0.5, self._events_expire); tm.daemon = True; tm.start()
+            if evf.CUTSCENE_HARD_LIMIT_S > evf.SCENE_RETURN_WAIT_S:
+                tm = threading.Timer(evf.CUTSCENE_HARD_LIMIT_S + 0.5, self._events_expire); tm.daemon = True; tm.start()
         if step.rules and self.evflow is not None:
             # E14 Bug B safety net: a session that never gets its rules answer is finished after RULES_WAIT_S
             tm = threading.Timer(evf.RULES_WAIT_S + 0.5, self._events_expire); tm.daemon = True; tm.start()
