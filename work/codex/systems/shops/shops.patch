@@ -1,0 +1,28 @@
+diff --git a/src/Reimagined.Runs/RunService.Quests.cs b/src/Reimagined.Runs/RunService.Quests.cs
+index 26b0538..75b68e2 100644
+--- a/src/Reimagined.Runs/RunService.Quests.cs
++++ b/src/Reimagined.Runs/RunService.Quests.cs
+@@ -355,6 +355,8 @@ public sealed partial class RunService
+         RequireOutsideRunOrField(state, career);
+         var list = BuybackOf(career.CharacterId);
+         ShopOutcome No(string r, int item = 0, long total = 0, int qty = 0) => new("buyback", false, r, shopId, item, qty, total, [], career.Gil, []);
++        if (shopCatalog is null) return No("shops-unavailable");
++        if (shopCatalog.Find(shopId) is null) return No("unknown-shop");
+         if (index < 0 || index >= list.Count) return No("bad-index");
+         var line = list[index];
+         var itemRules = ItemRules();
+diff --git a/tests/Reimagined.Quests.Checks/Program.cs b/tests/Reimagined.Quests.Checks/Program.cs
+index eedd626..d1f8b63 100644
+--- a/tests/Reimagined.Quests.Checks/Program.cs
++++ b/tests/Reimagined.Quests.Checks/Program.cs
+@@ -388,6 +388,10 @@ Check("e20_shop_buyback_at_the_sold_price_newest_first_and_cleared_with_the_area
+     var list = s.Buyback("character"); Eq(1, list.Count, "one line"); Eq(stackable.Id, list[0].Item, "item"); Eq(3, list[0].Qty, "qty"); Eq((long)unit, list[0].UnitPrice, "unit");
+     True(s.ShopBuyback(Op(), shop, 5).Reason == "bad-index", "bad index");
+     var gil = s.GetCharacter("owner", "character").Career.Gil;
++    var invalid = s.ShopBuyback(Op(), -1, 0);
++    True(!invalid.Accepted && invalid.Reason == "unknown-shop", "buyback requires a catalog shop");
++    Eq(gil, s.GetCharacter("owner", "character").Career.Gil, "refusal keeps gil");
++    Eq(1, s.Buyback("character").Count, "refusal keeps buyback row");
+     var back = s.ShopBuyback(Op(), shop, 0);
+     True(back.Accepted, "buyback " + back.Reason); Eq(gil - unit * 3, back.GilAfter, "paid the sold price"); Eq(0, s.Buyback("character").Count, "line removed");
+     True(s.GetInventorySnapshot(Op()).Slots.Where(x => x.ItemId == stackable.Id).Sum(x => x.Quantity) == 3, "stack back");
