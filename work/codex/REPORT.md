@@ -219,3 +219,5 @@ Quests 55/55、Python 67/67、61/61、12/12，四組戰鬥樣本同 09。清單 
 21 製作：以三份原生配方驗證扣料、產量、取消與失敗回滾，9/9；實機驗收見 systems/crafting/live-checklist.md。
 
 21 修理與魔晶石：NPC 修理、自行修理與一般孔位守門已重播；費率與禁忌鑲嵌待驗；實機驗收見 systems/repair/live-checklist.md。
+
+21 採集：普通採集點、產物、拒絕與領取去重規則 14/14；機率與刷新 OPEN；實機驗收見 systems/gathering/live-checklist.md。

@@ -1,0 +1,144 @@
+diff --git a/src/Reimagined.Runs/GatheringRules.cs b/src/Reimagined.Runs/GatheringRules.cs
+new file mode 100644
+index 0000000..f42410c
+--- /dev/null
++++ b/src/Reimagined.Runs/GatheringRules.cs
+@@ -0,0 +1,76 @@
++namespace Reimagined.Runs;
++
++public sealed record GatherMember(int Slot, int GatherRow, int Item, bool Hidden);
++public sealed record GatherPoint(int Id, int Base, int Territory, int Type, List<int> Bonus,
++    int Subcategory, List<GatherMember> Members);
++
++// Store one visit under the character and commit it atomically with ClientInventory.
++public sealed class GatherVisit
++{
++    public string Phase { get; set; } = "new";
++    public int Point { get; set; }
++    public long Instance { get; set; }
++    public int Remaining { get; set; }
++    public int Attempt { get; set; }
++    public int? PendingSlot { get; set; }
++
++}
++
++public sealed class GatheringJournal
++{
++    public SortedSet<int> DiscoveredGatherRows { get; set; } = [];
++}
++
++public sealed class GatheringRules(IReadOnlyDictionary<int, GatherPoint> points, InventoryRules inventory)
++{
++    // The calling server must already have verified visibility, distance and current uses.
++    public string? Open(GatherVisit visit, int point, long instance, int territory, int toolType, int remaining)
++    {
++        if (visit.Phase != "new") return "visit-used";
++        if (!points.TryGetValue(point, out var node)) return "unknown-point";
++        if (instance <= 0 || node.Territory != territory || node.Type != toolType) return "wrong-node-context";
++        if (node.Bonus.Count != 0 || node.Subcategory != 0) return "special-node-unverified";
++        if (remaining <= 0) return "depleted";
++        visit.Point = point;
++        visit.Instance = instance;
++        visit.Remaining = remaining;
++        visit.Phase = "open";
++        return null;
++    }
++
++    public string? Select(GatherVisit visit, long instance, int slot, int gatherRow)
++    {
++        if (visit.Phase != "open" || visit.Instance != instance) return "inactive-or-wrong-instance";
++        if (visit.PendingSlot != null) return "attempt-pending";
++        var member = points[visit.Point].Members.SingleOrDefault(m => m.Slot == slot);
++        if (member is null || member.GatherRow != gatherRow || member.Hidden) return "unavailable-member";
++        visit.PendingSlot = slot;
++        visit.Attempt++;
++        return null;
++    }
++
++    // Authoritative outcome only: quantity and the post-action node uses come from the verified resolver.
++    public string? Resolve(GatherVisit visit, GatheringJournal journal, ClientInventory bag, long instance, int attempt, int quantity, int remaining)
++    {
++        if (visit.Phase != "open" || visit.Instance != instance || visit.Attempt != attempt ||
++            visit.PendingSlot is not int slot) return "stale-result";
++        if (quantity < 0 || remaining < 0 || remaining > visit.Remaining) return "invalid-result";
++        var member = points[visit.Point].Members.Single(m => m.Slot == slot);
++        if (quantity > 0)
++        {
++            var result = inventory.Add(bag, member.Item, quantity);
++            if (!result.Accepted) return result.Reason ?? "delivery-refused";
++            journal.DiscoveredGatherRows.Add(member.GatherRow);
++        }
++        visit.PendingSlot = null;
++        visit.Remaining = remaining;
++        if (remaining == 0) visit.Phase = "depleted";
++        return null;
++    }
++
++    public static void Close(GatherVisit visit)
++    {
++        visit.PendingSlot = null;
++        visit.Phase = "closed";
++    }
++}
+diff --git a/tests/Reimagined.Gathering.Checks/Program.cs b/tests/Reimagined.Gathering.Checks/Program.cs
+new file mode 100644
+index 0000000..30fde4f
+--- /dev/null
++++ b/tests/Reimagined.Gathering.Checks/Program.cs
+@@ -0,0 +1,38 @@
++using System.Text.Json;
++using Reimagined.Runs;
++
++using var j = JsonDocument.Parse(File.ReadAllBytes(args[0]));
++var nodes = j.RootElement.GetProperty("rows").Deserialize<List<GatherPoint>>(
++    new JsonSerializerOptions { PropertyNameCaseInsensitive=true })!.ToDictionary(n=>n.Id);
++var inventory = new InventoryRules(ItemCatalog.Load("data/original-client/items/items.json"));
++var rules = new GatheringRules(nodes, inventory);
++var bag = new ClientInventory();
++var journal = new GatheringJournal();
++var visit = new GatherVisit();
++int count = 0;
++void Check(bool ok, string name) {
++    if (!ok) throw new InvalidOperationException(name);
++    Console.WriteLine("PASS " + name); count++;
++}
++Check(rules.Open(visit, 1, 100,148,2,2)=="unknown-point","unknown point");
++Check(rules.Open(visit, 30013,100,134,2,2)=="wrong-node-context","territory");
++Check(rules.Open(visit,30013,100,148,0,2)=="wrong-node-context","tool type");
++Check(rules.Open(visit,30012,100,148,2,2)=="special-node-unverified","same base with bonus stays closed");
++Check(rules.Open(visit,30013,100,148,2,2) is null,"ordinary TC point");
++Check(rules.Select(visit,101,0,137)=="inactive-or-wrong-instance","other placement");
++Check(rules.Select(visit,100,1,137)=="unavailable-member" && rules.Select(visit,100,0,5509)=="unavailable-member","slot and gathering row required");
++Check(rules.Select(visit,100,0,137) is null && rules.Select(visit,100,0,137)=="attempt-pending","one attempt");
++Check(rules.Resolve(visit,journal,bag,100,1,1,1) is null && bag.Count(5509)==1 && journal.DiscoveredGatherRows.SetEquals([137]),"latex delivered and recorded");
++Check(rules.Resolve(visit,journal,bag,100,1,1,1)=="stale-result" && bag.Count(5509)==1,"replayed success refused");
++Check(rules.Select(visit,100,1,133) is null && rules.Resolve(visit,journal,bag,100,2,0,0) is null &&
++    !journal.DiscoveredGatherRows.Contains(133) && bag.Count(5380)==0 && visit.Phase=="depleted","verified zero yield and depleted");
++var next = new GatherVisit();
++Check(rules.Open(next,30013,200,148,2,1) is null && rules.Select(next,200,1,133) is null,"another session");
++var full = new ClientInventory();
++foreach (var c in InvContainers.Bags)
++    for (int i=0;i<InvContainers.Capacity(c);i++) full.Set(c,i,new ItemStack {ItemId=5106,Quantity=1});
++Check(rules.Resolve(next,journal,full,200,1,1,0) is not null && next.PendingSlot==1 &&
++    next.Remaining==1 && full.Count(5380)==0 && !journal.DiscoveredGatherRows.Contains(133),"bag full preserves attempt and journal");
++GatheringRules.Close(next);
++Check(rules.Resolve(next,journal,bag,200,1,1,0)=="stale-result" && journal.DiscoveredGatherRows.SetEquals([137]),"closed visit and persistent discovery");
++Console.WriteLine($"GATHERING CHECKS {count}/{count}");
+diff --git a/tests/Reimagined.Gathering.Checks/Reimagined.Gathering.Checks.csproj b/tests/Reimagined.Gathering.Checks/Reimagined.Gathering.Checks.csproj
+new file mode 100644
+index 0000000..f5d2199
+--- /dev/null
++++ b/tests/Reimagined.Gathering.Checks/Reimagined.Gathering.Checks.csproj
+@@ -0,0 +1,12 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup>
++    <OutputType>Exe</OutputType>
++    <TargetFramework>net8.0</TargetFramework>
++    <ImplicitUsings>enable</ImplicitUsings>
++    <Nullable>enable</Nullable>
++    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
++  </PropertyGroup>
++  <ItemGroup>
++    <ProjectReference Include="../../src/Reimagined.Runs/Reimagined.Runs.csproj" />
++  </ItemGroup>
++</Project>
