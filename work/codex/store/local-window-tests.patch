@@ -1,0 +1,92 @@
+diff --git a/work/original-client-run/test_store_host.py b/work/original-client-run/test_store_host.py
+--- a/work/original-client-run/test_store_host.py
++++ b/work/original-client-run/test_store_host.py
+@@ -16,7 +16,8 @@
+ 
+ HERE = Path(__file__).resolve().parent
+ sys.path.insert(0, str(HERE))
+-REPO = Path('D:/Download/remake')
++from store_window_test_checks import catalogue, follows
++REPO = HERE.parents[1]
+ import store_overlay as so   # noqa: E402
+ import store_host as sh      # noqa: E402
+ import store_web as sw       # noqa: E402
+@@ -33,7 +34,7 @@
+ args = sys.argv[1:]
+ SHOT = Path(args[args.index('--shot') + 1]) if '--shot' in args else None
+ HOSTDIR = Path(args[args.index('--host') + 1]) if '--host' in args else HERE / 'store-host'
+-DATA = next((p for p in (REPO / 'work/lane-store-impl/web/out', HERE / 'store-web') if (p / 'data.json').is_file()), HERE / 'store-web')
++DATA = catalogue(HERE)
+ u32, k32, gdi = so.u32, so.k32, so.gdi
+ so.set_dpi_aware()
+ u32.GetWindowRgn.argtypes = [w.HWND, w.HANDLE]
+@@ -201,9 +202,7 @@
+         check('still on our page after the blocked navigation', json.loads(ov.eval('location.origin') or 'null') == 'http://127.0.0.1:%d' % web.port)
+         # ---- follow / hide
+         u32.SetWindowPos(G, None, 160, 100, 2300, 1300, so.SWP_NOZORDER | so.SWP_NOACTIVATE)
+-        time.sleep(0.4)
+-        c = so.client_rect_screen(G); want = so.layout(c, u32.GetDpiForWindow(G) or 96)
+-        check('follows the game window move/resize', wrect(h) == (want[0], want[1], want[0] + want[2], want[1] + want[3]), (wrect(h), want))
++        check('follows the game window move/resize', *follows(so, G, h, lambda: wrect(h)))
+         u32.ShowWindow(G, 6); time.sleep(0.4)
+         check('hidden while the game is minimised', not u32.IsWindowVisible(h))
+         u32.ShowWindow(G, 9); time.sleep(0.6)
+diff --git a/work/original-client-run/test_store_overlay.py b/work/original-client-run/test_store_overlay.py
+--- a/work/original-client-run/test_store_overlay.py
++++ b/work/original-client-run/test_store_overlay.py
+@@ -14,7 +14,8 @@
+ HERE = Path(__file__).resolve().parent
+ sys.path.insert(0, str(HERE))
+ sys.path.insert(0, str(HERE.parents[1] / 'tools' / 'store'))
+-REPO = Path('D:/Download/remake')
++from store_window_test_checks import catalogue, follows, wait_for_visible_check
++REPO = HERE.parents[1]
+ import store_overlay as so   # noqa: E402
+ import store_web as sw       # noqa: E402
+ 
+@@ -30,7 +31,7 @@
+ args = sys.argv[1:]
+ SHOT = Path(args[args.index('--shot') + 1]) if '--shot' in args else None
+ PING = Path(args[args.index('--ping') + 1]) if '--ping' in args else None
+-DATA = next((p for p in (REPO / 'work/lane-store-impl/web/out', HERE / 'store-web') if (p / 'data.json').is_file()), HERE / 'store-web')
++DATA = catalogue(HERE)
+ u32, k32, gdi = so.u32, so.k32, so.gdi
+ so.set_dpi_aware()
+ 
+@@ -126,7 +127,23 @@
+         c = so.client_rect_screen(G); want = so.layout(c, u32.GetDpiForWindow(G) or 96)
+         got = ov.page_rect()
+         print('content margins cut by the window region (l,t,r,b):', ov.inset, 'dpi', u32.GetDpiForWindow(G))
+-        check('Edge title strip measured and cut (top margin > 0)', ov.inset[1] > 0, ov.inset)
++        def measured_inset():
++            margins = so.content_child(h)
++            if margins is not None:
++                return margins == ov.inset, (margins, ov.inset)
++            # Some Edge builds expose no visible renderer child. In that case the production
++            # fallback must use the whole popup, without an arbitrary title-strip crop.
++            u32.GetWindowRgn.argtypes = [w.HWND, w.HANDLE]
++            gdi.DeleteObject.argtypes = [w.HANDLE]
++            region = gdi.CreateRectRgn(0, 0, 0, 0)
++            if not region:
++                return False, 'cannot allocate region for inspection'
++            try:
++                has_region = u32.GetWindowRgn(h, region) != 0
++            finally:
++                gdi.DeleteObject(region)
++            return not has_region and ov.inset == (0, 0, 0, 0), ('no visible renderer child', has_region, ov.inset)
++        check('visible renderer margins match the applied crop', *wait_for_visible_check(so, G, h, measured_inset))
+         check('visible page exactly on the planned rect inside the game client area',
+               got == (want[0], want[1], want[0] + want[2], want[1] + want[3]) and got[0] >= c[0] and got[1] >= c[1]
+               and got[2] <= c[0] + c[2] and got[3] <= c[1] + c[3], (got, want, c))
+@@ -146,10 +163,7 @@
+         check('refuses a non-loopback start URL', bad)
+         # follow a move/resize of the game window (our dummy)
+         u32.SetWindowPos(G, None, 200, 120, 1300, 860, so.SWP_NOZORDER | so.SWP_NOACTIVATE)
+-        time.sleep(0.4)
+-        c = so.client_rect_screen(G); want = so.layout(c, u32.GetDpiForWindow(G) or 96)
+-        got = ov.page_rect()
+-        check('follows the game window move/resize', got == (want[0], want[1], want[0] + want[2], want[1] + want[3]), (got, want))
++        check('follows the game window move/resize', *follows(so, G, h, ov.page_rect))
+         u32.ShowWindow(G, 6)                     # SW_MINIMIZE on OUR dummy
+         time.sleep(0.4)
+         check('hidden while the game is minimised', not u32.IsWindowVisible(h))
