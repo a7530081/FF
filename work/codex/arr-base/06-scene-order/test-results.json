@@ -1,0 +1,35 @@
+{
+  "base": "8faef362e7446e0d8a68e6f803f69e22be2a3428",
+  "prerequisite": "05-attune-align.patch",
+  "patch": "06-scene-order.patch",
+  "patch_sha256": "05c9a284053b2e5bf4c9995b8d8be0b4eba67cc6c215d2a37ffe50bd624162f4",
+  "patch_check": "git apply --cached --check --whitespace=error, index contains 05",
+  "runtime_changes": 0,
+  "quests_checks": {
+    "passed": 49,
+    "failed": 0,
+    "entry": "tests/Reimagined.Quests.Checks",
+    "new_check": "arr_lominsa_intro_scene_order_stays_unlisted"
+  },
+  "python_event_flow": {
+    "passed": 64,
+    "failed": 0,
+    "entry": "work/original-client-run/test_event_flow.py",
+    "new_check": "arr_lominsa_intro_candidate_scenes_do_not_admit_the_quest"
+  },
+  "fixture_hashes": [
+    {
+      "path": "work/e25c/out/playable-before-e25c.json",
+      "sha256": "26fa875f8b6e82ae5b1c7d923d7a07e3dd342d1ef2d0c94bee772751d5979dc7"
+    },
+    {
+      "path": "work/e25d/out/playable-before-e25d.json",
+      "sha256": "4b2f4fb375c207ad1eba6d120a195b8cc223dc6df01712d7bb25d13b724a83e9"
+    },
+    {
+      "path": "work/e24/quest-tools/out/playable.installed-before-e24.json",
+      "sha256": "6f8c85bc770c40a1af3c5f5045db15f906dd9f783727ca751963f188f7b384da"
+    }
+  ],
+  "scope": "Offline checks only. A rank-filtered lookup is tested explicitly, normal low-level lookup can still return an order-dp candidate. The runtime quest catalogs exclude 65643."
+}

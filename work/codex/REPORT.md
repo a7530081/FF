@@ -135,3 +135,7 @@ counter還原CRLF、PS BOM保留；local common另須原SHA相符，非純Git基
 七筆共鳴任務的本城水晶、NPC 與交付物已核對。三項進度與交付回覆未接通，雙端維持關閉。清單 187，能力篩選 170，三城長度 1／1／0。
 基準 d86be35 的獨立副本通過 Quests 48/48、Python 63/63；四組戰鬥樣本兩輪實跑，與既有雜湊相同。證據與修補見 arr-base/05-attune-align/。
 下一層 06 scene-order，優先利姆薩 65643；實機與開場區交由 Claude Code。
+
+## 任務 22 第二部分 · 06 scene-order
+65643 的場景 5、13 腳本相同，階段對應維持 OPEN；場景 11 的觸發者在 R10 與本機生成表間有分歧。證據與實機清單在 arr-base/06-scene-order/。
+隔離驗證 Quests 49/49、Python 64/64，四組戰鬥雜湊與 05 相同；187 筆清單、170 筆能力篩選、三城連續長度 1／1／0。下一層 07 quest-battle。

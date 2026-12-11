@@ -1,0 +1,47 @@
+diff --git a/tests/Reimagined.Quests.Checks/Program.cs b/tests/Reimagined.Quests.Checks/Program.cs
+index 522b37b..6a6ed9a 100644
+--- a/tests/Reimagined.Quests.Checks/Program.cs
++++ b/tests/Reimagined.Quests.Checks/Program.cs
+@@ -579,6 +579,12 @@ Check("arr_attune_intro_quests_stay_out_of_reachability", () =>
+     True(!QuestCatalog.FrontServedCapabilities.Contains("attune"), "intro objective credit is not yet verified");
+ });
+ 
++Check("arr_lominsa_intro_scene_order_stays_unlisted", () =>
++{
++    True(quests.Find(65643) is null, "unconfirmed scene order must not enter the rules catalog");
++    True(!quests.Reachable(65643), "unconfirmed city opening must not extend the playable route");
++});
++
+ Check("e25b_attune_step_talk_needs_an_attunement", () =>
+ {
+     var q = Syn(9006, new QuestStepDef(1, "attune-aetheryte", [201], []));
+diff --git a/work/original-client-run/test_event_flow.py b/work/original-client-run/test_event_flow.py
+index fa7e2cb..376a2b6 100644
+--- a/work/original-client-run/test_event_flow.py
++++ b/work/original-client-run/test_event_flow.py
+@@ -703,6 +703,25 @@ def _():
+         assert not F._available(PLANS, mirror, qid), qid
+ 
+ 
++@check('arr_lominsa_intro_candidate_scenes_do_not_admit_the_quest')
++def _():
++    import scene_flow
++
++    qid = 65643
++    docs = scene_flow.SceneDocs(os.path.join(LANE, 'data/original-client/quests/scenes'))
++    readiness = docs.get(qid)['readiness']
++    assert readiness['stepsWithOrderDpOnly'] == [1] and not readiness['mappedForPlay']
++    for seq, actor, head in ((1, 1002732, 5), (1, 2001679, 10), (1, 2001680, 11), (255, 1002732, 13)):
++        candidate = docs.interaction(qid, seq, actor_id=actor)
++        assert candidate['confidence'] == 'order-dp' and candidate['scenes'][0]['scene'] == head, (seq, actor)
++        assert docs.interaction(qid, seq, actor_id=actor, min_rank=2) is None, (seq, actor)
++    for seq, actor, chain in ((0, 1001028, [0, 1, 2]), (255, 1002697, [12])):
++        anchored = docs.interaction(qid, seq, actor_id=actor, min_rank=4)
++        assert [s['scene'] for s in anchored['scenes']] == chain, (seq, actor)
++    for plans in (PLANS, PLANS_NEW):
++        assert plans.get(qid) is None and not F._available(plans, F.QuestMirror(), qid)
++
++
+ @check('aetheryte_attune_then_menu')
+ def _():
+     flow, table, m = new_flow(130)
