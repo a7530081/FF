@@ -22,6 +22,7 @@
 | 16-cache-cleanup-list | 轉換快取與 state 的可刪除清單：主線會讀哪些、哪些只有舊用戶端用。只列清單，擁有者自己刪 | medium | 不會 |
 | 17-reference-index | 擁有者的參考資料夾的索引與十條抽查。只讀，裡面的內容當線索不當事實 | high | 不會 |
 | 18-event-enemy-wiring | 事件敵人的規則端接線，做成修補檔，在獨立的工作副本裡建置並只跑 Quests.Checks | high | 會，只在 work/codex 底下的副本 |
+| 19-takeover-prep | Claude Code 連不上時的接手準備：在獨立副本裡把小修正、過場動畫能力、事件敵人接線做成一疊驗證過的修補檔，外加實機檢查表 | high | 會，只在 work/codex 底下的副本 |
 
 用工具執行：`python tools/claude/run_codex.py --tasks 1 2`。它會把 00 和選定的任務接起來，用 gpt-6.1-sol 執行。
 手動執行：把 00 的內容和任務的內容依序貼進 Codex。

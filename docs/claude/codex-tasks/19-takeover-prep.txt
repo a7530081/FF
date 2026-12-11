@@ -1,0 +1,44 @@
+任務 19：Claude Code 連不上時的接手準備。資料夾 work/codex/takeover/。建議強度 high。
+
+背景：12 月 11 日晚上 Claude Code 暫時連不上，原本排給它的離線部分沒有人做。這一項把那些事先做好、先驗證好，做成一疊照順序就能套用的修補檔。Claude Code 回來後只要審過、套用、帶擁有者實機。主工作資料夾仍然不改：共用規則第 1 條照舊，套用到主資料夾與提交到 main 不在這一項裡。
+
+先讀（用 git show，不簽出到工作資料夾）：origin/claude/handbook:docs/claude/code-check.md 的第 2、3、7、8 節，origin/claude/offline-01:docs/claude/offline-01.md。code-check.md 的行號是第一個還原點當時的，用關鍵字再找一次，和程式不一樣時以程式為準並寫進報告。
+
+工作副本：在 work/codex/takeover/wt 開一份獨立的工作副本（git worktree add --detach，起點 origin/main；先確認 work/codex/.gitignore 已排除這個資料夾）。任務 18 的副本還在的話可以共用同一份，但修補檔要照下面的順序疊。全部做完後移除副本。
+
+A. 基準（還沒改任何東西）
+1. 在副本裡跑前端整套與 .NET 各套件，照 work/e14/run-suites.sh 的寫法，但所有輸出與暫存都放在 work/codex/takeover/ 底下，dotnet 與虛擬環境用主資料夾裡那一份（只讀取、只執行，不改）。
+2. 會監聽連接埠的檢查（例如大廳、區域、Server.Checks 的 HTTP 主機、OriginalFront 的自我測試）：先用唯讀的方式確認 54994 到 54996 沒有被占用。沒被占用才跑，被占用就跳過並註明。不關閉任何程序。不使用 17431。
+3. 需要 state 的檢查不跑。因為副本裡沒有 work 底下被排除的本機檔案而失敗的檢查，可以把主資料夾裡對應的檔案複製進副本（state/original-client 與 state/server-v31/careers.json 除外），或標成「副本缺檔」。這兩種都不算程式的失敗。
+4. 產出 baseline.md：每一支檢查的通過數、沒跑的原因。任務 2 留下的 OPEN 能在這裡補上的就補上。
+
+B. 修補檔 01：claude/offline-01 的小修正
+1. 取出 origin/claude/offline-01 相對於它的起點 16f0fd6 的差異，套在副本上。
+2. 跑 work/original-client-run/test_quest_battle_result.py、tools/claude/check_capabilities.py、場景流程與副本流程的檢查。在沒有 Windows 的環境已經跑過是 12/12、55 項、44/44，這裡要在這台電腦上再確認一次。
+3. 另外核對規則端 QuestHost.cs 讀 battle-result 的欄位名稱確實是 won，前端送出的訊息現在帶得到。
+
+C. 修補檔 02：過場動畫能力（code-check.md 第 3 節「第 2 包」列的五處）
+1. 前端 work/original-client-run/event_flow.py 與規則端 src/Reimagined.Runs/ClientQuests.cs 的能力清單同一批加上 cutscene。改完兩份清單必須完全一致（check_capabilities.py）。
+2. 場景開始時傳入可切換的過場動畫旗標。旗標的實際值標 OPEN：0 與 0xC01 兩個候選都保留，用環境變數切換，預設用目前送出的值，報告裡寫清楚實機要先試哪一個、看到什麼算對。
+3. 等待 EventReturn 的場景也要有逾時處理。
+4. 過場動畫期間暫緩其他送給客戶端的更新（照 code-check.md 指到的 _scene_hold）。
+5. 規則端提供 182，讓烏爾達哈的第一個主線 66130 的 NPC 找得到。先查清楚 182 需要哪些資料、儲存庫與主線快取清單（work/codex/data-upload/runtime-cache.md）裡有沒有；缺資料的話這一小項改成報告，不要硬接。
+6. 產生器（work/e25d/tools/build_playable_e25d.py）會讀規則端那一份清單。需要重跑就在副本裡跑，產出的資料檔差異一起放進修補檔。素材提取資料夾唯讀。
+7. 開放任務後，兩處寫死的可玩任務數（test_event_flow.py 與 tests/Reimagined.Quests.Checks/Program.cs）在這個修補檔裡一起改，報告裡列出新開放的任務編號與名稱（名稱照繁中資料表）。
+8. 為新行為補檢查，前端與規則端各至少一項。
+
+D. 修補檔 03：事件敵人接線
+任務 18 的修補檔改成疊在 01、02 之上，三個修補檔照順序套用必須乾淨。能力清單要不要加 event-enemy 做成獨立的修補檔 04（只改兩份清單、兩處任務數與重新產生的資料），讓 Claude Code 可以選擇只套到 03。
+
+E. 整疊驗證
+01 套完跑一次、02 套完跑一次、03 套完跑一次（04 有做的話也跑），項目同 A。產出一張表：每一步每一支檢查的通過數，和基準比多了什麼、少了什麼。任何一支從通過變成失敗，要嘛修好，要嘛在報告最上面寫清楚原因。
+
+F. 實機前的準備（只寫文件，不開遊戲）
+1. 利姆薩・羅敏薩的第一個主線 65643 卡在場景順序。從資料列出它的候選場景、每一個場景是對話還是過場動畫、建議的試播順序與理由，標 MEASURED-static 或 INFERRED。
+2. 寫 live-checklist.md 給擁有者：66130（烏爾達哈）、65575（格里達尼亞）、65938（事件敵人驗收）、65643 各一段。每段寫：要先套到哪一個修補檔、用哪些環境變數啟動、進遊戲後走哪幾步、畫面上看到什麼算成功、失敗時要回報哪一個記錄檔的哪一段。步驟由擁有者自己操作，代理人不送任何輸入。
+
+產出：
+- work/codex/takeover/patches/01-offline-01.patch、02-cutscene.patch、03-event-enemy.patch、（04-event-enemy-capability.patch），各自對前一個的狀態，並寫明起點的 main 提交編號。
+- work/codex/takeover/README.md：最上面五行結論，接著是「怎麼套用」（照順序的 git apply 指令與每一步之後該跑的檢查）、整疊驗證的表、只有實機能確認的事、需要擁有者決定的事。
+- work/codex/takeover/baseline.md、live-checklist.md、scene-order-65643.md。
+卡住時先查 work/codex/reference/index.md（任務 17），那批資料是線索不是事實。沙箱擋住建置、子程序或本機監聽時，停下來回報，已完成的修補檔照樣交付並標明哪些「未建置」「未執行」。
