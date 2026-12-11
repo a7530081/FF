@@ -288,7 +288,7 @@ class QuestBattleRun:
         enter:  travel {'op': 'enter-quest-battle', questBattleId, territoryTypeId, start: {position, yaw}, returnTo: {...}}      (MEASURE M4)
                 rules  {'type': 'quest-battle', 'op': 'start', questBattleId, enemies, allies, waves, timeLimitMinutes}               (adapted data)
         result: on_result('win'|'lose'|'timeout'|'abandon')
-                win     -> rules {'type': 'quest-op', 'op': 'battle-result', 'result': 'win'}  (advances the sequence), travel 'leave-quest-battle'
+                win     -> rules {'type': 'quest-op', 'op': 'battle-result', 'result': 'win', 'won': True}  (advances the sequence), travel 'leave-quest-battle'
                 others  -> travel 'leave-quest-battle'; quest stays at the same sequence (改編 retry rule)
 
     Phases: IDLE -> ENTERING -> ACTIVE -> LEAVING -> DONE. Time limit and win/lose conditions are the labelled adaptations of the data file.
@@ -322,7 +322,8 @@ class QuestBattleRun:
         self.result = result
         s.travel.append({'op': 'leave-quest-battle', 'questBattleId': self.b['questBattleId'], 'returnTo': self.return_to, 'status': 'MEASURE M4'})
         if result == 'win':
-            s.rules.append({'type': 'quest-op', 'op': 'battle-result', 'questId': self.q, 'questBattleId': self.b['questBattleId'], 'result': 'win'})
+            s.rules.append({'type': 'quest-op', 'op': 'battle-result', 'questId': self.q, 'questBattleId': self.b['questBattleId'], 'result': 'win',
+                            'won': True})   # the rules host reads the boolean 'won' (QuestHost.cs battle-result); 'result' stays for the logs
         else:
             s.notes.append('quest battle %s: %s; the quest stays at its sequence (改編 retry rule)' % (self.b['questBattleId'], result))
         self.phase = 'DONE'
