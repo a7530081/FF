@@ -14,7 +14,7 @@
 第一個還原點上傳後，docs/claude 的內容已經逐項對照過實際程式，結果在 code-check.md。**先讀那一份的第 2 節，再往下做。** 和這份流程衝突時以 code-check.md 為準。重點：
 
 - 角色出生在主城，不在開場區，沒有「離開開場區」要做。過場動畫卡在能力清單，不是卡在播放。
-- 順序改成：先套用 claude/offline-01 的小修正，再做事件敵人的規則端接線，然後才是過場動畫能力。
+- 順序：先套用 claude/offline-01 的小修正，再做過場動畫能力（三個主城的第一個主線任務都卡在這裡或場景順序）。事件敵人的規則端接線不必開遊戲，放在等實機的空檔做。依據是 Codex 算出的 work/codex/unlock/report.md。
 - 前端與規則端的能力清單要同一批改，改完跑 `python tools/claude/check_capabilities.py`（在 claude/offline-01）。
 - work/lane-flight 與 work/original-client-study 是執行時會用到的，搬移或刪除前看 code-check.md 第 6 節。
 - 取回這一份：`git fetch origin claude/handbook`，再 `git checkout FETCH_HEAD -- docs/claude`。
