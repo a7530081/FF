@@ -215,3 +215,5 @@ Quests 55/55、Python 67/67、61/61、12/12，四組戰鬥樣本同 09。清單 
 21 傳送與以太之光：拒絕跨區冒用網路起點，Travel 30/30；到達點待驗；實機驗收見 systems/teleport/live-checklist.md。
 
 21 坐騎與寵物：解除進水後殘留的騎乘狀態；Travel 31/31、寵物檢查 4/4；實機驗收見 systems/mounts/live-checklist.md。
+
+21 製作：以三份原生配方驗證扣料、產量、取消與失敗回滾，9/9；實機驗收見 systems/crafting/live-checklist.md。

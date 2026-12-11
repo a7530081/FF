@@ -1,0 +1,146 @@
+diff --git a/src/Reimagined.Runs/CraftingRules.cs b/src/Reimagined.Runs/CraftingRules.cs
+new file mode 100644
+index 0000000..d596444
+--- /dev/null
++++ b/src/Reimagined.Runs/CraftingRules.cs
+@@ -0,0 +1,72 @@
++namespace Reimagined.Runs;
++
++public sealed record CraftMaterial(int Item, int Quantity);
++public sealed record CraftRecipe(int Id, int CraftType, int Level, int Result, int Quantity,
++    List<CraftMaterial> Materials, bool Simple);
++
++// Persist this alongside the character inventory under the same SaveStore mutation.
++public sealed class CraftAttempt
++{
++    public int RecipeId { get; set; }
++    public string Phase { get; set; } = "idle";
++}
++
++public sealed class CraftingRules(IReadOnlyDictionary<int, CraftRecipe> recipes, InventoryRules inventory)
++{
++    public string? Start(CraftAttempt attempt, ClientInventory bag, int recipeId, int craftType, int level)
++    {
++        if (attempt.Phase != "idle") return "attempt-already-used";
++        if (!recipes.TryGetValue(recipeId, out var r)) return "unknown-recipe";
++        if (!r.Simple || r.Result <= 1 || r.Quantity <= 0 || r.Materials.Count == 0
++            || r.Materials.Any(m => m.Item <= 1 || m.Quantity <= 0)) return "unsupported-recipe";
++        if (r.CraftType != craftType || level < r.Level) return "profession-level";
++        if (!TakeMaterials(bag.Clone(), r)) return "materials";
++        attempt.RecipeId = r.Id;
++        attempt.Phase = "working";
++        return null;
++    }
++
++    public static string? Cancel(CraftAttempt attempt)
++    {
++        if (attempt.Phase != "working") return "not-working";
++        attempt.Phase = "cancelled";
++        return null;
++    }
++
++    // Only a trusted, completed normal-quality synthesis may be settled here.
++    public string? CompleteNormal(CraftAttempt attempt, ClientInventory bag)
++    {
++        if (attempt.Phase != "working") return "not-working";
++        if (!recipes.TryGetValue(attempt.RecipeId, out var r) || !r.Simple) return "unknown-or-unsupported-recipe";
++        var work = bag.Clone();
++        if (!TakeMaterials(work, r)) return "materials";
++        var grant = inventory.Add(work, r.Result, r.Quantity);
++        if (!grant.Accepted) return grant.Reason ?? "delivery-refused";
++        bag.Containers = work.Containers;
++        attempt.Phase = "completed";
++        return null;
++    }
++
++    private static bool TakeMaterials(ClientInventory work, CraftRecipe recipe)
++    {
++        foreach (var material in recipe.Materials)
++        {
++            var left = material.Quantity;
++            // HQ input affects synthesis quality; preserve it until that path is verified.
++            var sources = work.All().Where(s => s.Stack.ItemId == material.Item && !s.Stack.Hq &&
++                (material.Item is >= 2 and <= 19
++                    ? s.Container == InvContainers.Crystals && s.Slot == material.Item - 2
++                    : InvContainers.IsBag(s.Container))).ToList();
++            foreach (var source in sources)
++            {
++                var take = Math.Min(left, source.Stack.Quantity);
++                source.Stack.Quantity -= take;
++                if (source.Stack.Quantity == 0) work.Set(source.Container, source.Slot, null);
++                left -= take;
++                if (left == 0) break;
++            }
++            if (left != 0) return false;
++        }
++        return true;
++    }
++}
+diff --git a/tests/Reimagined.Crafting.Checks/Program.cs b/tests/Reimagined.Crafting.Checks/Program.cs
+new file mode 100644
+index 0000000..6aaf8d1
+--- /dev/null
++++ b/tests/Reimagined.Crafting.Checks/Program.cs
+@@ -0,0 +1,44 @@
++using System.Text.Json;
++using Reimagined.Runs;
++
++var json = JsonDocument.Parse(File.ReadAllBytes(args[0]));
++var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
++var recipes = json.RootElement.GetProperty("rows").Deserialize<List<CraftRecipe>>(options)!.ToDictionary(r => r.Id);
++var inventory = new InventoryRules(ItemCatalog.Load("data/original-client/items/items.json"));
++var rules = new CraftingRules(recipes, inventory);
++var recipe = recipes[1];
++int count = 0;
++void Check(bool ok, string name)
++{
++    if (!ok) throw new InvalidOperationException(name);
++    Console.WriteLine("PASS " + name); count++;
++}
++ClientInventory Materials(int multiplier)
++{
++    var bag = new ClientInventory();
++    foreach (var m in recipe.Materials)
++        if (!inventory.Add(bag, m.Item, m.Quantity * multiplier).Accepted) throw new Exception("input " + m.Item);
++    return bag;
++}
++var work = new CraftAttempt();
++var bag = Materials(2);
++Check(rules.Start(work, bag, 999999, 1, 1) == "unknown-recipe", "unknown recipe");
++Check(rules.Start(work, bag, 1, 0, 1) == "profession-level", "wrong craft type");
++Check(rules.Start(work, bag, 1, 1, 0) == "profession-level", "level");
++Check(rules.Start(work, new(), 1, 1, 1) == "materials", "missing inputs");
++Check(rules.Start(work, bag, 1, 1, 1) is null && bag.Count(5106) == 4, "begin preserves materials");
++Check(rules.CompleteNormal(work, bag) is null && bag.Count(5056) == 1 && bag.Count(5106) == 2
++    && bag.Count(5107) == 1 && bag.Count(2) == 1, "settle actual copper, tin, crystal and ingot");
++Check(rules.CompleteNormal(work, bag) == "not-working" && bag.Count(5056) == 1, "repeat outcome");
++var cancelled = new CraftAttempt();
++Check(rules.Start(cancelled, bag, 1, 1, 1) is null && CraftingRules.Cancel(cancelled) is null &&
++    rules.CompleteNormal(cancelled, bag) == "not-working" && bag.Count(2) == 1, "cancel");
++var full = Materials(2);
++foreach (var c in InvContainers.Bags)
++    for (var i=0; i<InvContainers.Capacity(c); i++)
++        if (full.Get(c,i) is null) full.Set(c,i,new ItemStack { ItemId=5106, Quantity=1 });
++var blocked = new CraftAttempt();
++var before = full.Count(5106);
++Check(rules.Start(blocked, full, 1, 1, 1) is null && rules.CompleteNormal(blocked, full) is not null &&
++    blocked.Phase=="working" && full.Count(5106)==before && full.Count(2)==2 && full.Count(5056)==0, "full restores every input");
++Console.WriteLine($"CRAFTING CHECKS {count}/{count}");
+diff --git a/tests/Reimagined.Crafting.Checks/Reimagined.Crafting.Checks.csproj b/tests/Reimagined.Crafting.Checks/Reimagined.Crafting.Checks.csproj
+new file mode 100644
+index 0000000..f5d2199
+--- /dev/null
++++ b/tests/Reimagined.Crafting.Checks/Reimagined.Crafting.Checks.csproj
+@@ -0,0 +1,12 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup>
++    <OutputType>Exe</OutputType>
++    <TargetFramework>net8.0</TargetFramework>
++    <ImplicitUsings>enable</ImplicitUsings>
++    <Nullable>enable</Nullable>
++    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
++  </PropertyGroup>
++  <ItemGroup>
++    <ProjectReference Include="../../src/Reimagined.Runs/Reimagined.Runs.csproj" />
++  </ItemGroup>
++</Project>
