@@ -20,3 +20,5 @@
 |12–14|K2、emote、event-npc|各層 verification.json|維持能力關閉；audit.py、12 的 verify-open.py 與原生分支工具|
 
 四組 JobSim 的實跑檔和 SHA-256 見 10c。之後只重驗既有檔案雜湊的層，驗證紀錄內會載明。套用修補、規則測試通過與原版實機須分別記錄。
+
+B2 在 07d 後套 quest-battle-coverage/apply-07e.py，以 matrix.json 的 103 組配對核對勝敗。規則探針及原版前端狀態機重跑方式見該層 report.md。

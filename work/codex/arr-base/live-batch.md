@@ -21,9 +21,9 @@
 |格4|65737 傭兵之道，核對 seq 0 accept，目標 1000421|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65737、steps[].seq／type。|
 |利4|65999 猛者的風度，核對 seq 0 accept，目標 1002626|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65999、steps[].seq／type。|
 |烏4|66207 美味的慰勞品，核對 seq 1 deliver-item，目標 1004599、1004600、1004601|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66207.json 的 interactions[].headScene／playPlan。|
-|格5|65981 追蹤可疑者，核對 seq 1 interact-eobj，目標 2000953|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65981.json 的 interactions[].headScene／playPlan。|
-|利5|66079 海詞石窟的潛伏者，核對 seq 1 interact-eobj，目標 2001582|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66079、steps[].seq／type。|
-|烏5|66086 大霸王樹下，核對 seq 2 quest-battle|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66086.json 的 interactions[].headScene／playPlan。|
+|格5|65981 追蹤可疑者，核對 seq 1 interact-eobj，目標 2000953。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
+|利5|66079 海詞石窟的潛伏者，核對 seq 1 interact-eobj，目標 2001582。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
+|烏5|66086 大霸王樹下，核對 seq 2 quest-battle。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |烏6|65839 預約的禮品，核對 seq 1 deliver-item，目標 1001455|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65839、steps[].seq／type。|
 |利6|66001 海盜登陸，核對 seq 0 accept，目標 1002626|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66001、steps[].seq／type。|
 |格6|69390 沙蚤的卵袋，核對 seq 1 kill|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=69390、steps[].seq／type。|
@@ -33,11 +33,11 @@
 |烏8|65843 礦石狂，核對 seq 1 kill，目標 2000268、2000268|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65843、steps[].seq／type。|
 |利8|66003 芳香的陸上勇者，核對 seq 2 interact-eobj，目標 2001237、2001238、2001239|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66003.json 的 interactions[].headScene／playPlan。|
 |格8|69391 森林面對的威脅，核對 seq 1 kill，目標 2000010|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/69391.json 的 interactions[].headScene／playPlan。|
-|格9|65665 牢獄之影，核對 seq 4 quest-battle|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65665.json 的 interactions[].headScene／playPlan。|
-|烏9|65856 成功的兩面，核對 seq 2 deliver-item，目標 1002948、1002949、1002950、1002951|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65856.json 的 interactions[].headScene／playPlan。|
+|格9|65665 牢獄之影，核對 seq 4 quest-battle。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
+|烏9|65856 成功的兩面，核對 seq 2 deliver-item，目標 1002948、1002949、1002950、1002951。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |利9|66004 海盜往事，核對 seq 1 kill|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66004、steps[].seq／type。|
 |格10|65712 彎枝牧場的邀請，核對 seq 0 accept，目標 1000100|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65712、steps[].seq／type。|
-|利10|66005 背叛的代價，核對 seq 5 quest-battle|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66005.json 的 interactions[].headScene／playPlan。|
+|利10|66005 背叛的代價，核對 seq 5 quest-battle。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |烏10|66159 前往地平關，核對 seq 0 accept，目標 1001353|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66159、steps[].seq／type。|
 |烏11|65864 寶石商人的憂鬱，核對 seq 0 accept，目標 1002065|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65864、steps[].seq／type。|
 |格11|65912 制裁侵略者！，核對 seq 2 kill|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65912、steps[].seq／type。|
@@ -60,17 +60,17 @@
 |烏17|65869 前往足跡谷，核對 seq 0 accept，目標 1002058|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65869、steps[].seq／type。|
 |格17|65923 取回遺留的貨物，核對 seq 1 kill，目標 2001016、2001018、2001017、2001086、2001087、2001088、2001845|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65923、steps[].seq／type。|
 |利17|65949 警惕海盜的目光，核對 seq 0 accept，目標 1002238|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65949.json 的 interactions[].headScene／playPlan。|
-|格18|65697 蕾亞的遺物，核對 seq 5 deliver-item，目標 1000471|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65697.json 的 interactions[].headScene／playPlan。|
+|格18|65697 蕾亞的遺物，核對 seq 5 deliver-item，目標 1000471。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |烏18|65870 下酒還得有魚肉，核對 seq 0 accept，目標 1002067|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65870、steps[].seq／type。|
-|利18|65950 烈火中的勝利號，核對 seq 2 investigate，目標 1002651|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65950.json 的 interactions[].headScene／playPlan。|
-|烏19|65872 銅刃之中的正義，核對 seq 0 accept，目標 1002071|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65872.json 的 interactions[].headScene／playPlan。|
+|利18|65950 烈火中的勝利號，核對 seq 2 investigate，目標 1002651。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
+|烏19|65872 銅刃之中的正義，核對 seq 0 accept，目標 1002071。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |格19|65982 不安的預兆，核對 seq 0 accept，目標 1000471|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65982、steps[].seq／type。|
 |利19|66225 藍色的刺青，核對 seq 0 accept，目標 1002237|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66225、steps[].seq／type。|
-|格20|65983 大樹之蔭下蠢動的黑暗，核對 seq 1 deliver-item，目標 1003061|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65983、steps[].seq／type。|
-|利20|66080 雨燕塔殖民地的黑暗，核對 seq 1 deliver-item，目標 1003282|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66080.json 的 interactions[].headScene／playPlan。|
+|格20|65983 大樹之蔭下蠢動的黑暗，核對 seq 1 deliver-item，目標 1003061。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
+|利20|66080 雨燕塔殖民地的黑暗，核對 seq 1 deliver-item，目標 1003282。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |烏20|66164 落日下的銀胄團，核對 seq 0 accept，目標 1002058|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66164、steps[].seq／type。|
 |格21|65984 祭典的準備，核對 seq 0 accept，目標 1003061|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65984、steps[].seq／type。|
-|烏21|66087 至寶的暗影，核對 seq 1 deliver-item，目標 1004002|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66087、steps[].seq／type。|
+|烏21|66087 至寶的暗影，核對 seq 1 deliver-item，目標 1004002。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |利21|66226 紳士淑女的嗜好，核對 seq 0 accept，目標 1003282|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66226、steps[].seq／type。|
 |格22|65985 大御靈祭典，核對 seq 0 accept，目標 1000100|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65985.json 的 interactions[].headScene／playPlan。|
 |利22|66081 後桅塔晚餐會，核對 seq 0 accept，目標 1000972|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66081.json 的 interactions[].headScene／playPlan。|
@@ -85,7 +85,7 @@
 |烏27 格26 利26|66212 森都的工作，核對 seq 0 accept，目標 1000972|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66212、steps[].seq／type。|
 |烏28 格27 利27|66213 在塔姆塔拉的深處，核對 seq 2 instance-entry|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66213、steps[].seq／type。|
 |烏29 格28 利28|66214 沙都的工作，核對 seq 0 accept，目標 1000100|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66214、steps[].seq／type。|
-|烏30 格29 利29|66196 消失在銅鈴中的夢，核對 seq 3 instance-entry|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66196.json 的 interactions[].headScene／playPlan。|
+|烏30 格29 利29|66196 消失在銅鈴中的夢，核對 seq 3 instance-entry。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |烏31 格30 利30|66045 拂曉血盟，核對 seq 0 accept，目標 1001353|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66045、steps[].seq／type。|
 |烏32 格31 利31|66046 前往枯骨營地，核對 seq 0 accept，目標 1003783|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66046、steps[].seq／type。|
 |烏33 格32 利32|66154 背後的同謀，核對 seq 1 kill，目標 2001663、2001664、2001665、2001866、1003942、1003943、1003944|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66154、steps[].seq／type。|
@@ -95,11 +95,11 @@
 |烏37 格36 利36|66158 空虛的財富，核對 seq 2 interact-eobj，目標 2001410|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66158.json 的 interactions[].headScene／playPlan。|
 |烏38 格37 利37|66110 消失之人的下落，核對 seq 0 accept，目標 1003929|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66110.json 的 interactions[].headScene／playPlan。|
 |烏39 格38 利38|65808 生命、魔晶石，萬物的答案，核對 seq 1 deliver-item，目標 1001425|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65808、steps[].seq／type。|
-|烏40 格39 利39|65879 凶猛火神伊弗利特，核對 seq 2 wait-at-location，目標 2001592|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65879、steps[].seq／type。|
+|烏40 格39 利39|65879 凶猛火神伊弗利特，核對 seq 2 wait-at-location，目標 2001592。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |烏41 格40 利40|66047 英雄之卵，核對 seq 2 interact-eobj，目標 2001690、2001691、1001029|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66047.json 的 interactions[].headScene／playPlan。|
-|烏42 格41 利41|66216 前行之路（雙蛇黨），核對 seq 0 accept，目標 1004884|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66216.json 的 interactions[].headScene／playPlan。|
-|烏42 格41 利41|66217 前行之路（黑渦團），核對 seq 0 accept，目標 1004885|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66217.json 的 interactions[].headScene／playPlan。|
-|烏42 格41 利41|66218 前行之路（不滅隊），核對 seq 0 accept，目標 1004883|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66218.json 的 interactions[].headScene／playPlan。|
+|烏42 格41 利41|66216 前行之路（雙蛇黨），核對 seq 0 accept，目標 1004884。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
+|烏42 格41 利41|66217 前行之路（黑渦團），核對 seq 0 accept，目標 1004885。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
+|烏42 格41 利41|66218 前行之路（不滅隊），核對 seq 0 accept，目標 1004883。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |烏43 格42 利42|66219 森林的意志給我指引，核對 seq 0 accept，目標 1002394|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66219、steps[].seq／type。|
 |烏43 格42 利42|66220 直至大海吞噬一切，核對 seq 0 accept，目標 1002388|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66220、steps[].seq／type。|
 |烏43 格42 利42|66221 為了財富為了國家，核對 seq 0 accept，目標 1002391|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66221、steps[].seq／type。|
@@ -111,14 +111,14 @@
 |烏49 格48 利48|69393 輕快的問候，核對 seq 1 use-emote，目標 1000563、1000576、1000587|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=69393、steps[].seq／type。|
 |烏50 格49 利49|69394 林中摯友，核對 seq 2 kill，目標 2001913、2001914、2001915|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/69394.json 的 interactions[].headScene／playPlan。|
 |烏51 格50 利50|66255 陌生人，核對 seq 3 kill，目標 2001918、2002280|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66255、steps[].seq／type。|
-|烏52 格51 利51|66260 克拉克希奧的決心，核對 seq 0 accept，目標 1000580|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66260.json 的 interactions[].headScene／playPlan。|
+|烏52 格51 利51|66260 克拉克希奧的決心，核對 seq 0 accept，目標 1000580。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |烏53 格52 利52|66261 飄蕩的族長，核對 seq 0 accept，目標 1000580|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66261、steps[].seq／type。|
 |烏54 格53 利53|69395 巴斯卡隆的規矩，核對 seq 0 accept，目標 1000590|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=69395、steps[].seq／type。|
 |烏55 格54 利54|69396 永不忘懷，核對 seq 2 deliver-item，目標 1001208|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=69396、steps[].seq／type。|
 |烏56 格55 利55|69397 佳釀，核對 seq 1 kill|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=69397、steps[].seq／type。|
 |烏57 格56 利56|66273 成熟的友情，核對 seq 0 accept，目標 1006193|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66273、steps[].seq／type。|
 |烏58 格57 利57|66274 穿針引線，核對 seq 1 kill，目標 2001949、2001950、2001951、2001952、2001953|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66274、steps[].seq／type。|
-|烏59 格58 利58|69398 浮出水面的犯人，核對 seq 2 kill，目標 2001954、1006201|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/69398.json 的 interactions[].headScene／playPlan。|
+|烏59 格58 利58|69398 浮出水面的犯人，核對 seq 2 kill，目標 2001954、1006201。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |烏60 格59 利59|66050 千獄深處的響聲，核對 seq 2 instance-entry|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66050.json 的 interactions[].headScene／playPlan。|
 |烏61 格60 利60|66279 巴斯卡隆的禮物，核對 seq 0 accept，目標 1000590|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66279、steps[].seq／type。|
 |烏62 格61 利61|66280 蠻神拉姆，確認原生接取及完成條件|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66280、steps[].seq／type。|
@@ -136,7 +136,7 @@
 |烏74 格73 利73|66312 再次光臨小阿拉米格，核對 seq 0 accept，目標 1000332|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66312、steps[].seq／type。|
 |烏75 格74 利74|66313 秘密企圖，核對 seq 0 accept，目標 1006215|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66313、steps[].seq／type。|
 |烏76 格75 利75|66314 威爾雷德的邀請，核對 seq 1 kill，目標 1006228|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66314、steps[].seq／type。|
-|烏77 格76 利76|66318 小阿拉米格的大麻煩，核對 seq 1 investigate，目標 2001980、2001981、1006225、1007616、1007617|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66318.json 的 interactions[].headScene／playPlan。|
+|烏77 格76 利76|66318 小阿拉米格的大麻煩，核對 seq 1 investigate，目標 2001980、2001981、1006225、1007616、1007617。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |烏78 格77 利77|66319 瞬間的返回，核對 seq 0 accept，目標 1006215|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66319、steps[].seq／type。|
 |烏79 格78 利78|69399 浮村怪事，核對 seq 0 accept，目標 1006688|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/69399.json 的 interactions[].headScene／playPlan。|
 |烏80 格79 利79|69400 席茲之亂，核對 seq 1 kill|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=69400、steps[].seq／type。|
@@ -148,7 +148,7 @@
 |烏86 格85 利85|66052 海都的仇敵，核對 seq 0 accept，目標 1006688|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66052、steps[].seq／type。|
 |烏87 格86 利86|66345 泰蛋討伐勇武傳，核對 seq 1 kill，目標 2002033|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66345、steps[].seq／type。|
 |烏88 格87 利87|66346 泰蛋討伐勇武後傳，核對 seq 1 kill，目標 2002034、2002633、2002634、2002635、2002636、2002637|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66346、steps[].seq／type。|
-|烏89 格88 利88|66347 憤怒的風車看守人，核對 seq 0 accept，目標 1006264|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66347、steps[].seq／type。|
+|烏89 格88 利88|66347 憤怒的風車看守人，核對 seq 0 accept，目標 1006264。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |烏90 格89 利89|66348 維斯凱特的考驗，核對 seq 1 interact-eobj，目標 2002035、2002035|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66348.json 的 interactions[].headScene／playPlan。|
 |烏91 格90 利90|66350 艾奧傑亞的珍味，核對 seq 0 accept，目標 1006266|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66350、steps[].seq／type。|
 |烏92 格91 利91|69401 堅鋼龜的巨蛋，核對 seq 1 kill，目標 2002646、2002043|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/69401.json 的 interactions[].headScene／playPlan。|
@@ -180,7 +180,7 @@
 |烏118 格117 利117|66433 四大名門，核對 seq 0 accept，目標 1006384|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66433、steps[].seq／type。|
 |烏119 格118 利118|66446 洗清嫌疑，核對 seq 1 kill，目標 1006407|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66446.json 的 interactions[].headScene／playPlan。|
 |烏120 格119 利119|66447 線索，核對 seq 3 interact-eobj，目標 2002139、2002141、2002140、2002137、2002138、2002678、2002679、2002680|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66447.json 的 interactions[].headScene／playPlan。|
-|烏121 格120 利120|66448 異端審問，核對 seq 0 accept，目標 1006384|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66448.json 的 interactions[].headScene／playPlan。|
+|烏121 格120 利120|66448 異端審問，核對 seq 0 accept，目標 1006384。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |烏122 格121 利121|69404 天上飛過之物，核對 seq 0 accept，目標 1006384|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=69404、steps[].seq／type。|
 |烏123 格122 利122|66460 冷淡的前哨，核對 seq 0 accept，目標 1006435|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66460、steps[].seq／type。|
 |烏124 格123 利123|66463 炊事前線，核對 seq 1 kill，目標 2002158|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66463、steps[].seq／type。|
@@ -188,7 +188,7 @@
 |烏126 格125 利125|66474 異端審問官的側面，核對 seq 0 accept，目標 1006461|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66474、steps[].seq／type。|
 |烏127 格126 利126|66475 埋藏在雪中的真相，核對 seq 1 kill，目標 2002170、2002322|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66475.json 的 interactions[].headScene／playPlan。|
 |烏128 格127 利127|66476 雪夜的回憶，核對 seq 1 investigate，目標 1006466|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66476.json 的 interactions[].headScene／playPlan。|
-|烏129 格128 利128|66477 對抗巨龍的歷史，核對 seq 0 accept，目標 1006444|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66477.json 的 interactions[].headScene／playPlan。|
+|烏129 格128 利128|66477 對抗巨龍的歷史，核對 seq 0 accept，目標 1006444。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |烏130 格129 利129|66488 石衛塔霸主，核對 seq 3 instance-entry，目標 2002481|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66488.json 的 interactions[].headScene／playPlan。|
 |烏131 格130 利130|66489 暴風突破口，核對 seq 0 accept，目標 1006492|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66489、steps[].seq／type。|
 |烏132 格131 利131|66491 首席弟子，核對 seq 0 accept，目標 1006493|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66491、steps[].seq／type。|
@@ -198,7 +198,7 @@
 |烏136 格135 利135|66497 幻影群島怪談，核對 seq 3 deliver-item，目標 1006501|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66497、steps[].seq／type。|
 |烏137 格136 利136|66498 才、才不怕鬼！，核對 seq 0 accept，目標 1006497|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66498、steps[].seq／type。|
 |烏138 格137 利137|66499 波濤之間，核對 seq 0 accept，目標 1006503|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66499、steps[].seq／type。|
-|烏139 格138 利138|66503 瘋狂的歌聲，核對 seq 3 wait-at-location，目標 2002189、2002299、2002328|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66503.json 的 interactions[].headScene／playPlan。|
+|烏139 格138 利138|66503 瘋狂的歌聲，核對 seq 3 wait-at-location，目標 2002189、2002299、2002328。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |烏140 格139 利139|69406 最後的偏屬性水晶，核對 seq 2 kill，目標 2002195、2002195|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=69406、steps[].seq／type。|
 |烏141 格140 利140|66511 企業號準備就緒！，核對 seq 0 accept，目標 1006710|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66511、steps[].seq／type。|
 |烏142 格141 利141|66055 暴虐風神迦樓羅，核對 seq 2 instance-entry|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66055、steps[].seq／type。|
@@ -207,21 +207,21 @@
 |烏145 格144 利144|66516 帝國的動向，核對 seq 1 deliver-item，目標 1006517|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66516、steps[].seq／type。|
 |烏146 格145 利145|66517 雪中的腳印，核對 seq 1 interact-eobj，目標 2002196、2002681、2002682、2002683、2002684、2002685|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66517.json 的 interactions[].headScene／playPlan。|
 |烏147 格146 利146|66518 尋找畢格斯，核對 seq 2 kill，目標 2002265|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66518.json 的 interactions[].headScene／playPlan。|
-|烏148 格147 利147|66519 重振旗鼓，核對 seq 0 accept，目標 1006520|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66519.json 的 interactions[].headScene／playPlan。|
+|烏148 格147 利147|66519 重振旗鼓，核對 seq 0 accept，目標 1006520。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |烏149 格148 利148|66520 兵聚中央堡，核對 seq 0 accept，目標 1006528|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66520、steps[].seq／type。|
 |烏150 格149 利149|66522 變裝潛入作戰，核對 seq 1 kill，目標 2002201|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66522.json 的 interactions[].headScene／playPlan。|
 |烏151 格150 利150|66537 帝國頻道阻塞干擾，核對 seq 1 kill，目標 2002231、2002231、2002233、2002233、2002230、2002230、2002232、2002232、2002234、2002234|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66537、steps[].seq／type。|
 |烏152 格151 利151|66538 另一類軍禮，核對 seq 1 kill，目標 2002238、2002546|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66538、steps[].seq／type。|
 |烏153 格152 利152|69407 另一類軍裝，核對 seq 1 kill|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=69407、steps[].seq／type。|
-|烏154 格153 利153|66540 奪取魔導裝甲，核對 seq 1 use-emote，目標 1006709|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66540.json 的 interactions[].headScene／playPlan。|
-|烏155 格154 利154|66541 魔導兵器所見之夢，核對 seq 3 deliver-item，目標 1006557|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66541.json 的 interactions[].headScene／playPlan。|
-|烏156 格155 利155|66057 逃離中央堡，核對 seq 2 use-emote，目標 1006567、1006568、1006569|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66057.json 的 interactions[].headScene／playPlan。|
+|烏154 格153 利153|66540 奪取魔導裝甲，核對 seq 1 use-emote，目標 1006709。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
+|烏155 格154 利154|66541 魔導兵器所見之夢，核對 seq 3 deliver-item，目標 1006557。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
+|烏156 格155 利155|66057 逃離中央堡，核對 seq 2 use-emote，目標 1006567、1006568、1006569。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |烏157 格156 利156|66058 王狼的最後通牒，核對 seq 0 accept，目標 1006573|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66058.json 的 interactions[].headScene／playPlan。|
-|烏158 格157 利157|70057 賢者行軍行動，核對 seq 3 interact-eobj，目標 2002252|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/70057.json 的 interactions[].headScene／playPlan。|
+|烏158 格157 利157|70057 賢者行軍行動，核對 seq 3 interact-eobj，目標 2002252。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |烏159 格158 利158|66573 通往決戰地點，核對 seq 0 accept，目標 1006578|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66573、steps[].seq／type。|
 |烏160 格159 利159|69408 士氣如火，核對 seq 2 use-emote，目標 1006648、1006649、1006650|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/69408.json 的 interactions[].headScene／playPlan。|
 |烏161 格160 利160|69409 南方堡死戰，核對 seq 2 instance-entry|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=69409、steps[].seq／type。|
-|烏162 格161 利161|70058 超越幻想，究極武器，核對 seq 2 quest-battle，目標 2002544|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/70058.json 的 interactions[].headScene／playPlan。|
+|烏162 格161 利161|70058 超越幻想，究極武器，核對 seq 2 quest-battle，目標 2002544。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |烏163 格162 利162|66711 拂曉之所在，核對 seq 0 accept，目標 1006693|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66711、steps[].seq／type。|
 |烏164 格163 利163|69410 追星，核對 seq 5 kill，目標 2002841|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=69410、steps[].seq／type。|
 |烏165 格164 利164|69411 母與子，核對 seq 0 accept，目標 1007739|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=69411、steps[].seq／type。|
@@ -255,7 +255,7 @@
 |烏193 格192 利192|66984 雷神拉姆，核對 seq 0 accept，目標 1008579|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66984、steps[].seq／type。|
 |烏194 格193 利193|69421 制裁之雷，核對 seq 4 enter-area|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=69421、steps[].seq／type。|
 |烏195 格194 利194|66989 神靈歸位、靈魂輪迴，核對 seq 0 accept，目標 1009097|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66989、steps[].seq／type。|
-|烏196 格195 利195|66992 絕不倒下，核對 seq 0 accept，目標 1008969|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66992.json 的 interactions[].headScene／playPlan。|
+|烏196 格195 利195|66992 絕不倒下，核對 seq 0 accept，目標 1008969。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |烏197 格196 利196|66993 先鋒組織，核對 seq 0 accept，目標 1009021|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66993.json 的 interactions[].headScene／playPlan。|
 |烏198 格197 利197|66994 喧囂的街角，核對 seq 0 accept，目標 1008969|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66994、steps[].seq／type。|
 |烏199 格198 利198|66995 風霜驟臨，核對 seq 3 kill，目標 2004151|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66995.json 的 interactions[].headScene／playPlan。|
@@ -276,7 +276,7 @@
 |烏214 格213 利213|65620 冷若霜雪的冰神濕婆，核對 seq 4 instance-entry|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65620、steps[].seq／type。|
 |烏215 格214 利214|65622 銀白的女神殿騎士，核對 seq 0 accept，目標 1010042|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65622、steps[].seq／type。|
 |烏216 格215 利215|65623 雲開霧散，核對 seq 0 accept，目標 1009976|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65623、steps[].seq／type。|
-|烏217 格216 利216|65624 大鬥將的末路，核對 seq 0 accept，目標 1008969|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65624.json 的 interactions[].headScene／playPlan。|
+|烏217 格216 利216|65624 大鬥將的末路，核對 seq 0 accept，目標 1008969。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |烏218 格217 利217|65625 寒冰的幻想，核對 seq 0 accept，目標 1010063|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65625、steps[].seq／type。|
 |烏219 格218 利218|65899 艾奧傑亞的支柱，核對 seq 0 accept，目標 1008969|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65899、steps[].seq／type。|
 |烏220 格219 利219|65900 黑市交易，核對 seq 2 kill，目標 1010847|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65900、steps[].seq／type。|
@@ -292,7 +292,7 @@
 |烏230 格229 利229|65909 投身戰場，核對 seq 0 accept，目標 1010953|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65909、steps[].seq／type。|
 |烏231 格230 利230|65927 召集義勇兵，核對 seq 0 accept，目標 1010896|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65927、steps[].seq／type。|
 |烏232 格231 利231|65954 交錯的思緒，核對 seq 4 kill，目標 2005062|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65954、steps[].seq／type。|
-|烏233 格232 利232|70127 皇都伊修加爾德保衛戰，核對 seq 2 quest-battle|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/70127.json 的 interactions[].headScene／playPlan。|
+|烏233 格232 利232|70127 皇都伊修加爾德保衛戰，核對 seq 2 quest-battle。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |烏234 格233 利233|65956 塔塔露的憂鬱，核對 seq 1 interact-eobj，目標 2005060|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65956、steps[].seq／type。|
 |烏235 格234 利234|65957 進擊的塔塔露，核對 seq 3 interact-eobj，目標 2005073、2005121|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65957.json 的 interactions[].headScene／playPlan。|
 |烏236 格235 利235|65958 大家都愛塔塔露，核對 seq 3 kill，目標 2005064|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65958、steps[].seq／type。|
@@ -309,33 +309,33 @@
 |職業|65582 雙眼與單弓，核對 seq 1 interact-eobj，目標 2000925、2000925、2000926、2000926、2000927、2000927、2000928、2000928、2000929、2000929、2000930、2000930、2000931、2000931、2000934、2000934|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65582.json 的 interactions[].headScene／playPlan。|
 |職業|65583 無懼的尖槍，核對 seq 1 kill，目標 2000908、2000908、2000909、2000909、2000910、2000910、2000911、2000911|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65583.json 的 interactions[].headScene／playPlan。|
 |職業|65584 土之試煉，核對 seq 2 kill，目標 2000883|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65584、steps[].seq／type。|
-|職業|65591 實力的證明，核對 seq 2 kill，目標 2000919、2000919|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65591、steps[].seq／type。|
-|職業|65592 命運的長槍，核對 seq 1 wait-at-location，目標 2000977|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65592.json 的 interactions[].headScene／playPlan。|
+|職業|65591 實力的證明，核對 seq 2 kill，目標 2000919、2000919。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
+|職業|65592 命運的長槍，核對 seq 1 wait-at-location，目標 2000977。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |職業|65603 蕾伊・阿里亞珀的弓術訓練，核對 seq 2 interact-eobj，目標 2000936、2000936、2000937、2000937、2000938、2000938、2000939、2000939、2000940、2000940、2001171、2001171、2001173、2001173、2001174、2001174|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65603.json 的 interactions[].headScene／playPlan。|
-|職業|65604 西爾瓦爾的弓術訓練，核對 seq 2 interact-eobj，目標 2000941、2000941、2000942、2000942、2000943、2000943、2000944、2000944、2000945、2000945、2000946、2000946、2001179、2001179、2001180、2001180|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65604.json 的 interactions[].headScene／playPlan。|
-|職業|65606 射向黑暗之箭，核對 seq 2 interact-eobj，目標 2000947、2000948、2000949|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65606.json 的 interactions[].headScene／playPlan。|
-|職業|65607 霧中的歧路，核對 seq 3 wait-at-location，目標 2000951|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65607.json 的 interactions[].headScene／playPlan。|
-|職業|65612 毫無迷惘的眼瞳，核對 seq 2 interact-eobj，目標 2000709|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65612.json 的 interactions[].headScene／playPlan。|
-|職業|65627 風之試煉，核對 seq 2 kill，目標 2000885|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65627.json 的 interactions[].headScene／playPlan。|
-|職業|65628 水之試煉，核對 seq 1 kill，目標 2000889、2000889|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65628.json 的 interactions[].headScene／playPlan。|
+|職業|65604 西爾瓦爾的弓術訓練，核對 seq 2 interact-eobj，目標 2000941、2000941、2000942、2000942、2000943、2000943、2000944、2000944、2000945、2000945、2000946、2000946、2001179、2001179、2001180、2001180。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
+|職業|65606 射向黑暗之箭，核對 seq 2 interact-eobj，目標 2000947、2000948、2000949。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
+|職業|65607 霧中的歧路，核對 seq 3 wait-at-location，目標 2000951。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
+|職業|65612 毫無迷惘的眼瞳，核對 seq 2 interact-eobj，目標 2000709。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
+|職業|65627 風之試煉，核對 seq 2 kill，目標 2000885。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
+|職業|65628 水之試煉，核對 seq 1 kill，目標 2000889、2000889。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |職業|65629 希爾菲的試煉，核對 seq 1 kill，目標 2000891|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65629、steps[].seq／type。|
 |職業|65637 如何加入雙劍士行會，核對 seq 0 guild-join-dialogue，目標 1009944|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65637、steps[].seq／type。|
 |職業|65638 悄然聲息的雙劍士，核對 seq 0 accept，目標 1009944|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65638、steps[].seq／type。|
 |職業|65640 雙劍於手，核對 seq 1 kill|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65640、steps[].seq／type。|
 |職業|65646 擊滅粉碎團，核對 seq 2 kill|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65646、steps[].seq／type。|
-|職業|65662 中飽私腹，核對 seq 4 use-action-at-location|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65662.json 的 interactions[].headScene／playPlan。|
+|職業|65662 中飽私腹，核對 seq 4 use-action-at-location。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |職業|65667 百步穿楊的弓術士，核對 seq 0 accept，目標 1000197|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65667、steps[].seq／type。|
 |職業|65668 開拓進取的槍術士，核對 seq 0 accept，目標 1000251|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65668、steps[].seq／type。|
 |職業|65669 融入自然的幻術士，核對 seq 0 accept，目標 1000323|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65669、steps[].seq／type。|
 |職業|65670 蕾伊・阿里亞珀的弓術訓練，核對 seq 2 interact-eobj，目標 2000955、2000955、2000956、2000956、2000957、2000957、2000958、2000958、2000959、2000959、2001175、2001175、2001177、2001177、2001178、2001178|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65670.json 的 interactions[].headScene／playPlan。|
 |職業|65679 勇氣之卵石，核對 seq 1 kill，目標 2000967、2001849|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65679、steps[].seq／type。|
-|職業|65680 沉默的悲鳴，核對 seq 3 wait-at-location，目標 2004861、2004860|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65680.json 的 interactions[].headScene／playPlan。|
-|職業|65681 以命換金，核對 seq 2 quest-battle|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65681、steps[].seq／type。|
-|職業|65682 消逝之星，核對 seq 2 use-action-at-location，目標 2004903|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65682.json 的 interactions[].headScene／playPlan。|
-|職業|65683 風之試煉，核對 seq 2 kill，目標 2001229|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65683.json 的 interactions[].headScene／playPlan。|
-|職業|65684 不動搖的決意，核對 seq 1 kill，目標 2004911、2004914、2004915|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65684.json 的 interactions[].headScene／playPlan。|
+|職業|65680 沉默的悲鳴，核對 seq 3 wait-at-location，目標 2004861、2004860。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
+|職業|65681 以命換金，核對 seq 2 quest-battle。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
+|職業|65682 消逝之星，核對 seq 2 use-action-at-location，目標 2004903。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
+|職業|65683 風之試煉，核對 seq 2 kill，目標 2001229。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
+|職業|65684 不動搖的決意，核對 seq 1 kill，目標 2004911、2004914、2004915。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |職業|65690 黑市商人之死，核對 seq 1 kill，目標 2004913|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65690.json 的 interactions[].headScene／playPlan。|
-|職業|65691 觸手可及的勝利，核對 seq 1 interact-eobj，目標 2004863|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65691、steps[].seq／type。|
+|職業|65691 觸手可及的勝利，核對 seq 1 interact-eobj，目標 2004863。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |職業|65713 如何加入劍術士行會，核對 seq 0 guild-join-dialogue，目標 1002277|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65713、steps[].seq／type。|
 |職業|65714 如何加入格鬥士行會，核對 seq 0 guild-join-dialogue，目標 1001286|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65714、steps[].seq／type。|
 |職業|65715 如何加入斧術士行會，核對 seq 0 guild-join-dialogue，目標 1000926|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65715、steps[].seq／type。|
@@ -345,127 +345,127 @@
 |職業|65719 如何加入咒術士行會，核對 seq 0 guild-join-dialogue，目標 1002279|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65719、steps[].seq／type。|
 |職業|65747 引導之杖，核對 seq 1 kill|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65747、steps[].seq／type。|
 |職業|65748 月與影，核對 seq 0 accept，目標 1009943|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65748.json 的 interactions[].headScene／playPlan。|
-|職業|65749 刃與心，核對 seq 1 interact-eobj，目標 2004927、2004927、2005015|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65749.json 的 interactions[].headScene／playPlan。|
+|職業|65749 刃與心，核對 seq 1 interact-eobj，目標 2004927、2004927、2005015。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |職業|65750 術與印，核對 seq 0 accept，目標 1010140|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65750、steps[].seq／type。|
-|職業|65751 朧與鴉，核對 seq 1 interact-eobj，目標 2004928、2004928、2005016|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65751.json 的 interactions[].headScene／playPlan。|
+|職業|65751 朧與鴉，核對 seq 1 interact-eobj，目標 2004928、2004928、2005016。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |職業|65752 忍與盜，核對 seq 0 accept，目標 1010139|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65752、steps[].seq／type。|
-|職業|65753 靜與動，核對 seq 1 wait-at-location，目標 2004930|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65753、steps[].seq／type。|
+|職業|65753 靜與動，核對 seq 1 wait-at-location，目標 2004930。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |職業|65754 第一槍，核對 seq 1 kill|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65754、steps[].seq／type。|
 |職業|65755 緊繃的弓弦，核對 seq 1 kill|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65755、steps[].seq／type。|
 |職業|65768 攻與守，核對 seq 1 kill，目標 1010573|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65768.json 的 interactions[].headScene／playPlan。|
-|職業|65769 心與行，核對 seq 0 accept，目標 1010628|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65769.json 的 interactions[].headScene／playPlan。|
-|職業|65770 師與徒，核對 seq 5 wait-at-location，目標 2004935|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65770、steps[].seq／type。|
+|職業|65769 心與行，核對 seq 0 accept，目標 1010628。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
+|職業|65770 師與徒，核對 seq 5 wait-at-location，目標 2004935。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |職業|65771 主與僕，核對 seq 3 interact-eobj，目標 2005921|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65771.json 的 interactions[].headScene／playPlan。|
 |職業|65789 最強劍術士之路，核對 seq 2 kill|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65789、steps[].seq／type。|
 |職業|65792 粉碎戰斧的劍風，核對 seq 1 use-emote，目標 1003984、1003990、1003992、1003994|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65792.json 的 interactions[].headScene／playPlan。|
-|職業|65797 折斷長槍的劍光，核對 seq 1 kill，目標 1002296|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65797.json 的 interactions[].headScene／playPlan。|
-|職業|65798 箭雨中的勝機，核對 seq 1 kill，目標 2001430、2001432、2001433、2001431、1004224|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65798.json 的 interactions[].headScene／playPlan。|
-|職業|65799 蠢動的黑暗，核對 seq 1 deliver-item，目標 1004140|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65799.json 的 interactions[].headScene／playPlan。|
-|職業|65800 利劍與鐵拳的交鋒，核對 seq 1 kill，目標 1004225|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65800.json 的 interactions[].headScene／playPlan。|
-|職業|65801 納爾札爾雙劍，核對 seq 2 kill，目標 2001435、2001455|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65801、steps[].seq／type。|
+|職業|65797 折斷長槍的劍光，核對 seq 1 kill，目標 1002296。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
+|職業|65798 箭雨中的勝機，核對 seq 1 kill，目標 2001430、2001432、2001433、2001431、1004224。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
+|職業|65799 蠢動的黑暗，核對 seq 1 deliver-item，目標 1004140。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
+|職業|65800 利劍與鐵拳的交鋒，核對 seq 1 kill，目標 1004225。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
+|職業|65801 納爾札爾雙劍，核對 seq 2 kill，目標 2001435、2001455。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |職業|65821 最強劍術士之路，核對 seq 0 accept，目標 1002277|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65821、steps[].seq／type。|
 |職業|65822 持劍在手，核對 seq 1 kill|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65822、steps[].seq／type。|
-|職業|65824 折斷長槍的劍光，核對 seq 1 kill，目標 1002296|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65824.json 的 interactions[].headScene／playPlan。|
+|職業|65824 折斷長槍的劍光，核對 seq 1 kill，目標 1002296。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |職業|65846 壓制戰場的斧術士，核對 seq 0 accept，目標 1000926|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65846、steps[].seq／type。|
 |職業|65847 壓制戰場的斧術士，核對 seq 2 kill|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65847、steps[].seq／type。|
 |職業|65848 豪邁的大斧，核對 seq 1 kill|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65848、steps[].seq／type。|
-|職業|65849 豪傑的試練與責任，核對 seq 3 interact-eobj，目標 2001480、2001480、2001481、2001481、2001482、2001482、2001493|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65849.json 的 interactions[].headScene／playPlan。|
+|職業|65849 豪傑的試練與責任，核對 seq 3 interact-eobj，目標 2001480、2001480、2001481、2001481、2001482、2001482、2001493。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |職業|65850 斧術的基石，核對 seq 1 kill|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65850、steps[].seq／type。|
 |職業|65851 斧術的基石，核對 seq 1 kill|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65851、steps[].seq／type。|
 |職業|65852 斧刃之聲，核對 seq 2 kill，目標 2000288|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65852.json 的 interactions[].headScene／playPlan。|
-|職業|65853 移動山脈庫加塔，核對 seq 5 kill，目標 2000289、2000290|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65853.json 的 interactions[].headScene／playPlan。|
-|職業|65854 突破阻隔，核對 seq 0 accept，目標 1000927|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65854.json 的 interactions[].headScene／playPlan。|
-|職業|65855 斬斷宿怨之日，核對 seq 3 kill，目標 2000296|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65855.json 的 interactions[].headScene／playPlan。|
+|職業|65853 移動山脈庫加塔，核對 seq 5 kill，目標 2000289、2000290。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
+|職業|65854 突破阻隔，核對 seq 0 accept，目標 1000927。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
+|職業|65855 斬斷宿怨之日，核對 seq 3 kill，目標 2000296。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |職業|65880 瀕臨深淵的咒術士，核對 seq 0 accept，目標 1002279|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65880、steps[].seq／type。|
 |職業|65881 瀕臨深淵的咒術士，核對 seq 2 kill|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65881、steps[].seq／type。|
 |職業|65882 釋放破壞的衝動，核對 seq 1 kill|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65882、steps[].seq／type。|
 |職業|65883 迫近之危，核對 seq 2 interact-eobj，目標 2001468、2001468|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65883.json 的 interactions[].headScene／playPlan。|
 |職業|65884 凋零之危，核對 seq 2 kill|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65884.json 的 interactions[].headScene／playPlan。|
 |職業|65885 凋零之危，核對 seq 2 kill|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65885.json 的 interactions[].headScene／playPlan。|
-|職業|65886 狂猛之危，核對 seq 4 wait-at-location，目標 2001470|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65886.json 的 interactions[].headScene／playPlan。|
-|職業|65887 圍困之危，核對 seq 3 investigate，目標 1002322、1002323、1002324|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65887.json 的 interactions[].headScene／playPlan。|
-|職業|65888 射向深淵的光，核對 seq 3 deliver-item，目標 1001708|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65888.json 的 interactions[].headScene／playPlan。|
-|職業|65889 膽小之人的勇氣，核對 seq 1 deliver-item，目標 1004070、1004096、1004094|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65889.json 的 interactions[].headScene／playPlan。|
+|職業|65886 狂猛之危，核對 seq 4 wait-at-location，目標 2001470。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
+|職業|65887 圍困之危，核對 seq 3 investigate，目標 1002322、1002323、1002324。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
+|職業|65888 射向深淵的光，核對 seq 3 deliver-item，目標 1001708。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
+|職業|65889 膽小之人的勇氣，核對 seq 1 deliver-item，目標 1004070、1004096、1004094。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |職業|65974 功勳卓越之人，核對 seq 2 kill，目標 2000963、2000963|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65974.json 的 interactions[].headScene／playPlan。|
-|職業|65975 勇氣的證明，核對 seq 1 interact-eobj，目標 2000924、2001842|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65975.json 的 interactions[].headScene／playPlan。|
-|職業|65976 心為森所惑，核對 seq 0 accept，目標 1000692|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65976、steps[].seq／type。|
-|職業|65977 領悟自然，核對 seq 1 kill，目標 2000899|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65977、steps[].seq／type。|
+|職業|65975 勇氣的證明，核對 seq 1 interact-eobj，目標 2000924、2001842。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
+|職業|65976 心為森所惑，核對 seq 0 accept，目標 1000692。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
+|職業|65977 領悟自然，核對 seq 1 kill，目標 2000899。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |職業|65987 如何加入巴術士行會，核對 seq 0 guild-join-dialogue，目標 1000895|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65987、steps[].seq／type。|
 |職業|65988 戰場上的謀略，核對 seq 0 accept，目標 1000895|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65988、steps[].seq／type。|
 |職業|65989 戰場上的謀略，核對 seq 2 kill|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65989、steps[].seq／type。|
 |職業|65990 魔導書與魔紋，核對 seq 1 kill|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65990、steps[].seq／type。|
 |職業|65991 創造現實的魔紋，核對 seq 1 kill|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65991.json 的 interactions[].headScene／playPlan。|
-|職業|65992 策劃戰術的關鍵，核對 seq 1 kill|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65992.json 的 interactions[].headScene／playPlan。|
-|職業|65993 策劃戰術的關鍵，核對 seq 1 kill|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65993.json 的 interactions[].headScene／playPlan。|
-|職業|65994 淒慘的臨檢戰術，核對 seq 2 kill，目標 2001896、1005211|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65994.json 的 interactions[].headScene／playPlan。|
-|職業|65995 固執的夾擊戰術，核對 seq 6 wait-at-location，目標 2002010|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=65995、steps[].seq／type。|
+|職業|65992 策劃戰術的關鍵，核對 seq 1 kill。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
+|職業|65993 策劃戰術的關鍵，核對 seq 1 kill。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
+|職業|65994 淒慘的臨檢戰術，核對 seq 2 kill，目標 2001896、1005211。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
+|職業|65995 固執的夾擊戰術，核對 seq 6 wait-at-location，目標 2002010。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |職業|65996 灑脫的佯攻戰術，核對 seq 3 interact-eobj，目標 2001892、2001893、2001894|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65996.json 的 interactions[].headScene／playPlan。|
-|職業|65997 巴術最高級命題的證明，核對 seq 1 deliver-item，目標 1005251|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/65997.json 的 interactions[].headScene／playPlan。|
+|職業|65997 巴術最高級命題的證明，核對 seq 1 deliver-item，目標 1005251。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |職業|66068 疾風迅雷的格鬥士，核對 seq 0 accept，目標 1001286|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66068、steps[].seq／type。|
 |職業|66069 疾風迅雷的格鬥士，核對 seq 2 kill|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66069、steps[].seq／type。|
 |職業|66089 一擊，核對 seq 1 kill|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66089、steps[].seq／type。|
 |職業|66090 堅若磐石，核對 seq 1 interact-eobj，目標 2001280、2001281、2001282、2001283、2001285|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66090.json 的 interactions[].headScene／playPlan。|
 |職業|66091 疾風迅雷，核對 seq 1 interact-eobj，目標 2001718、2001718、2001719、2001719、2001720、2001720、2001721、2001721、2001722、2001722、2001514、2001515、2001516、2001517、2001518|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66091.json 的 interactions[].headScene／playPlan。|
-|職業|66094 鬥魂不再，核對 seq 1 kill|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66094、steps[].seq／type。|
-|職業|66098 點燃鬥魂，核對 seq 2 kill，目標 2001389、2001389、2001390、2001390、2001391、2001391|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66098.json 的 interactions[].headScene／playPlan。|
-|職業|66102 烈火光明星，馳騁奔流星，核對 seq 3 interact-eobj，目標 2001522、2001522、2001523、2001523、2001524、2001524、2001525、2001525|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66102.json 的 interactions[].headScene／playPlan。|
-|職業|66103 拳聖，核對 seq 2 kill|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66103.json 的 interactions[].headScene／playPlan。|
+|職業|66094 鬥魂不再，核對 seq 1 kill。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
+|職業|66098 點燃鬥魂，核對 seq 2 kill，目標 2001389、2001389、2001390、2001390、2001391、2001391。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
+|職業|66102 烈火光明星，馳騁奔流星，核對 seq 3 interact-eobj，目標 2001522、2001522、2001523、2001523、2001524、2001524、2001525、2001525。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
+|職業|66103 拳聖，核對 seq 2 kill。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |職業|66121 傳說中的戰技，核對 seq 2 investigate，目標 1007067、1004349、1006550|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66121.json 的 interactions[].headScene／playPlan。|
 |職業|66234 疾風迅雷，核對 seq 1 interact-eobj，目標 2001798、2001798、2001799、2001799、2001800、2001800、2001801、2001801、2001790、2001791、2001792、2001793、2001794、2001795、2001802、2001802|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66234.json 的 interactions[].headScene／playPlan。|
-|職業|66585 責任與使命，核對 seq 2 investigate，目標 2002300、1006763|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66585.json 的 interactions[].headScene／playPlan。|
+|職業|66585 責任與使命，核對 seq 2 investigate，目標 2002300、1006763。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |職業|66586 破壁，核對 seq 2 kill，目標 2002301、2002302、2002303、2002304、2002305、2002306|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66586.json 的 interactions[].headScene／playPlan。|
 |職業|66587 原始熔岩，核對 seq 2 kill，目標 2002307|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66587.json 的 interactions[].headScene／playPlan。|
 |職業|66588 英雄巡禮，核對 seq 1 kill，目標 2002308、2002309、2002310|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66588、steps[].seq／type。|
 |職業|66589 較量，核對 seq 1 kill，目標 2002312、2002319|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66589、steps[].seq／type。|
-|職業|66590 頂級戰士，核對 seq 0 accept，目標 1006746|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66590.json 的 interactions[].headScene／playPlan。|
+|職業|66590 頂級戰士，核對 seq 0 accept，目標 1006746。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |職業|66591 自由騎士的誓約，核對 seq 2 kill，目標 2002344|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66591.json 的 interactions[].headScene／playPlan。|
 |職業|66592 敬仰的背影，核對 seq 1 kill，目標 2002346|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66592、steps[].seq／type。|
 |職業|66593 失望、憤怒、責任，核對 seq 1 kill，目標 2002347|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66593、steps[].seq／type。|
 |職業|66594 勾心鬥角，核對 seq 1 kill，目標 2002348、2002349、2002350、2002351|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66594、steps[].seq／type。|
-|職業|66595 各懷異心，核對 seq 1 wait-at-location，目標 2002356|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66595、steps[].seq／type。|
-|職業|66596 高舉騎士的聖劍，核對 seq 2 enter-area，目標 2002359、2002714|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66596.json 的 interactions[].headScene／playPlan。|
-|職業|66597 亡國的雷鳴，核對 seq 2 interact-eobj，目標 2002439、2002439|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66597.json 的 interactions[].headScene／playPlan。|
+|職業|66595 各懷異心，核對 seq 1 wait-at-location，目標 2002356。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
+|職業|66596 高舉騎士的聖劍，核對 seq 2 enter-area，目標 2002359、2002714。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
+|職業|66597 亡國的雷鳴，核對 seq 2 interact-eobj，目標 2002439、2002439。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |職業|66598 藍色的戰場，核對 seq 1 kill，目標 2002441、2002441|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66598.json 的 interactions[].headScene／playPlan。|
 |職業|66599 不和的旋律，核對 seq 2 kill，目標 2002443、2002443|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66599.json 的 interactions[].headScene／playPlan。|
 |職業|66600 脈輪的波紋，核對 seq 1 kill，目標 2002445、2002445|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66600.json 的 interactions[].headScene／playPlan。|
 |職業|66601 無明的內地，核對 seq 2 interact-eobj，目標 2002548、2002447、2002448|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66601.json 的 interactions[].headScene／playPlan。|
-|職業|66602 廢王的回歸，核對 seq 1 enter-area，目標 2002449、2002450|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66602.json 的 interactions[].headScene／playPlan。|
+|職業|66602 廢王的回歸，核對 seq 1 enter-area，目標 2002449、2002450。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |職業|66603 龍眼，核對 seq 5 kill，目標 2002420、2002422|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66603.json 的 interactions[].headScene／playPlan。|
 |職業|66604 戰神之槍，核對 seq 1 kill，目標 1007856|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66604、steps[].seq／type。|
 |職業|66605 無法抹消的爪痕，核對 seq 1 kill，目標 1007857|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66605、steps[].seq／type。|
 |職業|66606 雙龍邂逅，核對 seq 1 wait-at-location，目標 2002423|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66606、steps[].seq／type。|
 |職業|66607 邪龍之聲，核對 seq 1 kill，目標 2002425|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66607、steps[].seq／type。|
-|職業|66608 蒼天之龍騎士，核對 seq 1 enter-area，目標 2002426|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66608、steps[].seq／type。|
+|職業|66608 蒼天之龍騎士，核對 seq 1 enter-area，目標 2002426。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |職業|66609 罪人的低語，命運的神諭，核對 seq 1 kill，目標 2002533|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66609.json 的 interactions[].headScene／playPlan。|
 |職業|66610 預言的時刻，獻祭的鮮血，核對 seq 1 kill，目標 2002534|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66610.json 的 interactions[].headScene／playPlan。|
 |職業|66611 他鄉的知己，異族的友人，核對 seq 3 kill，目標 2002535|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66611.json 的 interactions[].headScene／playPlan。|
-|職業|66612 勸誘的迷霧，陰沉的門扉，核對 seq 1 interact-eobj，目標 2002433|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66612.json 的 interactions[].headScene／playPlan。|
+|職業|66612 勸誘的迷霧，陰沉的門扉，核對 seq 1 interact-eobj，目標 2002433。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |職業|66613 求索的旅途，綢繆的出路，核對 seq 1 interact-eobj，目標 2002434、2002434、2002435、2002435、2002436、2002436|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66613.json 的 interactions[].headScene／playPlan。|
-|職業|66614 黑魔的引導，法師的真實，核對 seq 2 enter-area，目標 2002438|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66614.json 的 interactions[].headScene／playPlan。|
-|職業|66615 偉人的後繼者，核對 seq 0 accept，目標 1000692|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66615.json 的 interactions[].headScene／playPlan。|
+|職業|66614 黑魔的引導，法師的真實，核對 seq 2 enter-area，目標 2002438。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
+|職業|66615 偉人的後繼者，核對 seq 0 accept，目標 1000692。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |職業|66616 森林的哀嘆，核對 seq 1 kill，目標 2002392、2002393|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66616、steps[].seq／type。|
 |職業|66617 角尊的榮譽，核對 seq 2 kill，目標 2002394、2002395|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66617.json 的 interactions[].headScene／playPlan。|
 |職業|66618 偉人的足跡，核對 seq 1 interact-eobj，目標 2002396、2002396、2002397、2002397、2002398、2002398|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66618.json 的 interactions[].headScene／playPlan。|
 |職業|66619 惡徒的報應，核對 seq 3 kill，目標 2002403、2002407|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66619.json 的 interactions[].headScene／playPlan。|
-|職業|66620 鎮撫的儀式，核對 seq 1 interact-eobj，目標 2002408、2002526|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66620、steps[].seq／type。|
+|職業|66620 鎮撫的儀式，核對 seq 1 interact-eobj，目標 2002408、2002526。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |職業|66621 詩與弓交織的旋律，核對 seq 3 interact-eobj，目標 2002364|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66621.json 的 interactions[].headScene／playPlan。|
 |職業|66622 弓兵的戰歌，核對 seq 1 kill，目標 2002366|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66622、steps[].seq／type。|
 |職業|66623 光陰神的境地，核對 seq 1 kill，目標 2002365|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66623、steps[].seq／type。|
-|職業|66624 罪孽深重的愚者，核對 seq 1 interact-eobj，目標 2002367、2002367|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66624、steps[].seq／type。|
+|職業|66624 罪孽深重的愚者，核對 seq 1 interact-eobj，目標 2002367、2002367。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |職業|66625 渴求淨罪之地，核對 seq 1 interact-eobj，目標 2002527、2002528、2002529、2002530|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66625.json 的 interactions[].headScene／playPlan。|
-|職業|66626 生命的讚歌，核對 seq 1 interact-eobj，目標 2002373、2002373|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66626、steps[].seq／type。|
-|職業|66627 業火的召喚，核對 seq 0 accept，目標 1000909|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66627.json 的 interactions[].headScene／playPlan。|
-|職業|66628 大地的召喚，核對 seq 0 accept，目標 1006756|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66628、steps[].seq／type。|
+|職業|66626 生命的讚歌，核對 seq 1 interact-eobj，目標 2002373、2002373。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
+|職業|66627 業火的召喚，核對 seq 0 accept，目標 1000909。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
+|職業|66628 大地的召喚，核對 seq 0 accept，目標 1006756。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |職業|66629 黑色召喚士的暗影，核對 seq 1 kill，目標 1006788|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66629、steps[].seq／type。|
 |職業|66630 亞拉戈裝束，核對 seq 1 investigate，目標 1006725|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66630、steps[].seq／type。|
-|職業|66631 烈風的召喚，核對 seq 0 accept，目標 1006756|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66631、steps[].seq／type。|
-|職業|66632 邪道與正道，核對 seq 1 investigate，目標 1006793|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66632.json 的 interactions[].headScene／playPlan。|
-|職業|66633 被遺忘的學問，核對 seq 0 accept，目標 1000895|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66633、steps[].seq／type。|
+|職業|66631 烈風的召喚，核對 seq 0 accept，目標 1006756。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
+|職業|66632 邪道與正道，核對 seq 1 investigate，目標 1006793。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
+|職業|66633 被遺忘的學問，核對 seq 0 accept，目標 1000895。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |職業|66634 找回失去的記憶，核對 seq 1 interact-eobj，目標 2002379、2002380、2002381、2002382|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66634.json 的 interactions[].headScene／playPlan。|
-|職業|66635 現實化的怨恨，核對 seq 0 accept，目標 1006757|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66635、steps[].seq／type。|
+|職業|66635 現實化的怨恨，核對 seq 0 accept，目標 1006757。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |職業|66636 還原古代設計，核對 seq 1 kill，目標 2002715、2002385|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66636.json 的 interactions[].headScene／playPlan。|
 |職業|66637 軍事學治療法，核對 seq 2 kill，目標 1007844、1007843、1007842、1007841、1007840|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66637、steps[].seq／type。|
-|職業|66638 新時代的學者，核對 seq 0 accept，目標 1006757|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66638.json 的 interactions[].headScene／playPlan。|
+|職業|66638 新時代的學者，核對 seq 0 accept，目標 1006757。核對入口提示、最後波次、勝敗及返場後階段|同場確認正確目標、完成條件與更新後的階段；失敗先查 quest-battles/<QB>.json 的 entry／adaptedProposal 及對應任務 steps。|
 |職業|66639 黃玉的魔紋，核對 seq 0 accept，目標 1000909|同場確認正確目標、完成條件與更新後的階段；失敗先查 definitions-e25d.json 的 questId=66639、steps[].seq／type。|
 |職業|66655 復甦的上古武器（勇悍斧），核對 seq 1 interact-eobj，目標 2002491|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66655.json 的 interactions[].headScene／playPlan。|
 |職業|66656 復甦的上古武器（無鋒劍柯塔納），核對 seq 1 interact-eobj，目標 2002492|同場確認正確目標、完成條件與更新後的階段；失敗先查 scenes/66656.json 的 interactions[].headScene／playPlan。|

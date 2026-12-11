@@ -4,6 +4,7 @@ import ast
 import json
 import re
 from collections import Counter
+from coverage_evidence import evidence
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -33,6 +34,7 @@ def inventory(root):
     for candidate in kill['rows']:
         by_quest.setdefault(candidate['quest'], []).append(dict(seq=candidate['seq'], base=candidate['base'],
                                                                decision=candidate['decision']))
+    per_quest = evidence()
     rows = []
     for node in model['input_graph']:
         qid = node['id']
@@ -56,10 +58,16 @@ def inventory(root):
         steps = [dict(seq=s['seq'], kind=s['type'], actors=[a['enpcBaseId'] for a in s.get('targetEnpc', [])],
                       objects=[a.get('eobjId') for a in s.get('targetEobj', []) if isinstance(a,dict)])
                  for s in q.get('steps', [])]
+        witness = next((s for s in steps if s['kind'] not in ('accept','report','talk')), steps[0] if steps else None)
+        followup = dict(step=witness,
+                        observe='同一角色從接取經指定階段至回報，逐次核對實例、事件完成、序列與任務獎勵',
+                        source=source if 'scene-order' in node['missing'] else 'data/original-client/quests/definitions-e25d.json',
+                        field='interactions[].headScene / playPlan' if 'scene-order' in node['missing'] else 'steps[].type / seq / targetEnpc / targetEobj',
+                        prerequisiteScope='任務自身的驗收；前置任務及職業限制另按 requirements 判定')
         rows.append(dict(id=qid, name=node['name'], kind=node['kind'], stations=stations.get(qid, {}),
-                         status=status, reason=reason, steps=steps, installed=raw is not None,
+                         status=status, reason=reason, followup=followup, steps=steps, installed=raw is not None,
                          sceneSource=source if (root / source).exists() else None, blockedCapabilities=missing,
-                         killNameReview=by_quest.get(qid, []), graphGapsAtRoadmapBaseline=node['missing'], prerequisites=node['requires'], join=node['previous_join']))
+                         coverage=per_quest.get(qid, []), killNameReview=by_quest.get(qid, []), graphGapsAtRoadmapBaseline=node['missing'], prerequisites=node['requires'], join=node['previous_join']))
     assert len({q['id'] for q in rows}) == len(rows) == 521
     assert Counter(q['kind'] for q in rows) == {'main':298,'class':183,'other':40}
     assert all(q in {r['id'] for r in rows} for q in stations)
