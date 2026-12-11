@@ -17,6 +17,7 @@
 - 金鑰樣式掃描 0 筆。兩筆含 token 字樣的是測試腳本在解析命令列參數，不是密碼。
 - 21 個檔案的內容含 Windows 使用者資料夾路徑，會露出電腦的使用者名稱。儲存庫是私人的，風險低。要清的話集中在 work/original-client-run（3）、work/lane-items、work/lane-duty-data、work/lane-duty-data-2、work/e21（各 2）。
 - config/ 被 .gitignore 排除（第 109 行，註記是來源不明先留在本機）。規則端啟動時要讀 config/dungeons、config/job-trials.json、config/story、config/travel（src/Reimagined.OriginalFront/Program.cs:114-119）。**只靠儲存庫無法啟動規則端，config/ 目前也沒有備份。** 這是擁有者的決定，不要自己加進去。
+- 12 月 11 日晚上擁有者傾向把 data 與 config 也放進儲存庫。先做 codex-tasks/14-data-config-inventory.txt 的唯讀盤點，他看過報告同意後才提交。存檔、遊戲本體、素材包、封包擷取、虛擬環境與 dotnet 仍留在本機。
 
 ## 2. 今晚的順序要改的地方
 

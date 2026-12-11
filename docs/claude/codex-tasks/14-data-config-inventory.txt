@@ -1,0 +1,24 @@
+任務 14：data、config、state 的上傳前盤點。資料夾 work/codex/data-inventory/。這一項全部唯讀。
+
+背景：擁有者想把 data 與 config 也放進私人儲存庫，讓儲存庫加上本機的遊戲就能還原出可執行的伺服器。目前這三個資料夾整個被 .gitignore 排除，沒有人看過裡面實際的大小與內容。先盤點、回報，由擁有者決定之後才提交。
+
+不能做的事：不提交、不暫存 data、config、state 底下任何檔案。不修改 .gitignore。不開啟也不修改 state/original-client 與 state/server-v31 裡的檔案，這兩處只看檔案數與大小。不進入連結點。報告裡不寫出 Windows 使用者名稱，用 <user> 代替。
+
+1. 大小與組成。對 config、data、state 各列出第一層與第二層子資料夾的檔案數、合計大小、副檔名分布、最大的 10 個檔案。可以用 python tools/claude/folder_sizes.py --deep config data state。
+2. 分類。每個子資料夾判定為下面其中一類，並寫依據（檔案開頭的自述、產生它的工具、修改時間）：
+   A. 手寫的設定或規則，無法重新產生。
+   B. 專案工具從本機遊戲或表格產生的資料。寫出是哪一支工具產生的、那支工具在不在儲存庫、重新產生大約要多久。
+   C. 快取或執行時自動產生，刪掉會自己重建。
+   D. 存檔與個人進度。
+   E. 封包擷取、紀錄檔、原始擷取、二進位檔、下載物。
+3. 掃描。只回報檔名與種類，不貼內容：疑似密碼、權杖、金鑰、工作階段代碼；帳號、電子郵件、IP 位址；內容含 Windows 使用者資料夾路徑的檔案數；單檔超過 50 MB 與超過 100 MB 的檔案；不是文字的檔案。另外說明第一次上傳時被排除的兩支商城測試裡，疑似權杖的東西是什麼種類。
+4. 對照執行時讀取的路徑。下面是從原始碼搜尋到、現行主線會讀的路徑，逐一標示存在或不存在、大小，再補上搜尋漏掉的：
+   config/dungeons、config/job-trials.json、config/story、config/travel、config/characters/appearance.json
+   data/jobs、data/territories、data/story/scenes、data/story/msq、data/tests/zone
+   data/original-client 底下的 quests、npcs、spawns、duties、items、travel、store、progression、mounts、weather，以及 opcodes-tc-7.3.json、charamake-tc.json、level-health.json、monster-hp-v2.json、monster-hp-v3.json、monster-skills.json、trait-damage.json、thm-progression.json、gauge-wire.json、field-output-parity.json
+   state/conversion-cache 底下的 territories、towns、field-hunts
+5. 測試需要什麼。列出 work/original-client-run 的 test_*.py 與 tests 底下各檢查套件各自讀取 data、config、state 的哪些檔案。目的是知道上傳哪些檔案之後，沒有遊戲的環境也能跑這些測試。
+6. 建議。產出三份清單，每份有路徑、檔案數、大小、理由：建議上傳、建議留在本機、要擁有者決定。預設的判斷方式：A 類與現行主線會讀的 B 類建議上傳；C、D、E 類建議留在本機；有疑似機密、超過 50 MB、或來源不明的列為要擁有者決定。算出「建議上傳」的合計檔案數與大小。
+7. 把對應的 .gitignore 修改寫成修補檔 work/codex/data-inventory/gitignore.patch，不要套用。
+
+產出 work/codex/data-inventory/report.md，第一行是結論：建議上傳的合計大小、有沒有擋路的發現、有幾項要擁有者決定。只提交並推送 work/codex/ 底下的檔案，然後停下來等擁有者回覆。擁有者說可以之後，才套用修補檔並提交他同意的那些資料夾。
