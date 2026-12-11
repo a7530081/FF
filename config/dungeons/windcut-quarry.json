@@ -1,0 +1,99 @@
+{
+  "dungeon": {
+    "id": "windcut.quarry",
+    "minimumPermanentLevel": 8,
+    "requiredBossIds": ["quarry-forewatch", "quarry-ridgeback"],
+    "clearCareerExperience": 5900
+  },
+  "recommendedLevel": 9,
+  "sceneKey": "windcut-quarry",
+  "bounds": { "halfWidth": 10.5, "halfDepth": 9.5 },
+  "actorSpawns": [{"x":-4.0,"z":4.6},{"x":-2.5,"z":4.6},{"x":-1.0,"z":4.6},{"x":0.5,"z":4.6}],
+  "sourceReference": "Copperbell Mines, local TerritoryType 1038, w1d1 BG layers and TERA terrain. Windcut Quarry uses two native rooms with project-authored enemy groups, rewards and mechanics.",
+  "balanceNote": "Two encounter groups sized for the adventurer and three eligible companions. Crosswinds push players away from the quarry guards. Inside the resonance ring is safe. Fallen rubble slows movement.",
+  "adventure": {
+    "routeName": "風切採石場",
+    "description": "改編挑戰。在銅鈴銅山的採石場迎戰來自托托・拉克千獄的蛛蠍。",
+    "equipment": [
+      {"id":"field.quarry-guardcoat","name":"風切護衣（舊版・訂製胸甲外觀）","slot":"body","requiredLevel":9,"bonusHealth":90},
+      {"id":"field.ironridge-band","name":"鐵脊指環（舊版・獸骨戒指外觀）","slot":"accessory","requiredLevel":12,"bonusHealth":105}
+    ],
+    "nativeEquipment": [31422, 31424, 31426, 31427, 4206, 3786, 3787],
+    "drops": [
+      {"enemyId":"quarry-ridgeback","loot":{"itemId":"item.31422","equipment":true},"chancePerThousand":350,"onlyForCurrentJob":true,"sourceUrl":"https://na.finalfantasyxiv.com/lodestone/playguide/db/item/5f7dabb051d/"},
+      {"enemyId":"quarry-ridgeback","loot":{"itemId":"item.31424","equipment":true},"chancePerThousand":350,"onlyForCurrentJob":true,"sourceUrl":"https://eu.finalfantasyxiv.com/lodestone/playguide/db/item/bbe9ccc8043/"},
+      {"enemyId":"quarry-ridgeback","loot":{"itemId":"item.31426","equipment":true},"chancePerThousand":350,"onlyForCurrentJob":true,"sourceUrl":"https://na.finalfantasyxiv.com/lodestone/playguide/db/item/f9c3d4461aa/"},
+      {"enemyId":"quarry-ridgeback","loot":{"itemId":"item.31427","equipment":true},"chancePerThousand":350,"onlyForCurrentJob":true,"sourceUrl":"https://na.finalfantasyxiv.com/lodestone/playguide/db/item/9158fb469f0/"},
+      {"enemyId":"quarry-forewatch","loot":{"itemId":"item.4206","equipment":true},"chancePerThousand":500,"sourceUrl":"https://na.finalfantasyxiv.com/lodestone/playguide/db/item/f3464d7869c/"},
+      {"enemyId":"quarry-ridgeback","loot":{"itemId":"item.3786","equipment":true},"onlyForCurrentJob":true,"sourceUrl":"https://na.finalfantasyxiv.com/lodestone/playguide/db/item/852ea51923d/"},
+      {"enemyId":"quarry-ridgeback","loot":{"itemId":"item.3787","equipment":true},"onlyForCurrentJob":true,"sourceUrl":"https://na.finalfantasyxiv.com/lodestone/playguide/db/item/4b6c0a22f8d/"}
+    ]
+  },
+  "stages": [
+    {
+      "id": "windcut.forecourt",
+      "name": "搬石場",
+      "recommendedRunLevel": 1,
+      "enemies": [
+        {
+          "id":"quarry-forewatch","name":"伴星蛛蠍","bnpcName":443,"bnpcBase":260,"isBoss":true,"maxHealth":1800,"experienceReward":55,
+          "position":{"x":-0.5,"z":-2.0},
+          "nativeModelPath":"chara/monster/m0001/obj/body/b0003/model/m0001b0003.mdl","nativeMaterialVariant":1,"modelScale":2.15,
+          "attacks":[
+            {"id":"quarry-crosswind","presentationId":"silkscreen","shape":"line","targetsPlayerPosition":false,
+             "telegraphSeconds":1.8,"radius":10,"innerRadius":1.45,"damage":158,"knockbackMeters":2.6,"recoverySeconds":2.0},
+            {"id":"quarry-fan","presentationId":"realm-shaker","shape":"cone","targetsPlayerPosition":false,
+             "telegraphSeconds":1.9,"radius":9,"angleDegrees":83,"damage":174,"recoverySeconds":2.5}
+          ]
+        },
+        {
+          "id":"quarry-scrambler-west","name":"伴星蛛蠍","bnpcName":443,"bnpcBase":260,"maxHealth":440,"experienceReward":20,
+          "position":{"x":-5.4,"z":-1.8},
+          "nativeModelPath":"chara/monster/m0001/obj/body/b0003/model/m0001b0003.mdl","nativeMaterialVariant":1,"modelScale":0.90,
+          "attacks":[{"id":"quarry-sting","shape":"circle","telegraphSeconds":1.95,"radius":1.60,"damage":65,"recoverySeconds":3.5}]
+        },
+        {
+          "id":"quarry-scrambler-east","name":"伴星蛛蠍","bnpcName":443,"bnpcBase":260,"maxHealth":440,"experienceReward":20,
+          "position":{"x":4.7,"z":-3.0},
+          "nativeModelPath":"chara/monster/m0001/obj/body/b0003/model/m0001b0003.mdl","nativeMaterialVariant":1,"modelScale":0.90,
+          "attacks":[{"id":"quarry-sting","shape":"circle","telegraphSeconds":1.95,"radius":1.60,"damage":65,"recoverySeconds":3.5}]
+        }
+      ]
+    },
+    {
+      "id":"windcut.ridge",
+      "name":"斷臺震裂",
+      "recommendedRunLevel":4,
+      "enemies":[
+        {
+          "id":"quarry-ridgeback","name":"霸星蛛蠍","bnpcName":444,"bnpcBase":259,"isBoss":true,"maxHealth":3920,"experienceReward":98,
+          "position":{"x":0.0,"z":-3.2},
+          "nativeModelPath":"chara/monster/m0001/obj/body/b0003/model/m0001b0003.mdl","nativeMaterialVariant":2,"modelScale":2.75,
+          "attacks":[
+            {"id":"quarry-resonance","presentationId":"realm-shaker","shape":"donut","targetsPlayerPosition":false,
+             "telegraphSeconds":2.5,"radius":10.0,"innerRadius":2.8,"damage":185,"recoverySeconds":2.6},
+            {"id":"quarry-falling-slate","presentationId":"tail-poison-circle","shape":"circle","targetsPlayerPosition":true,
+             "telegraphSeconds":1.7,"radius":2.2,"damage":124,"recoverySeconds":2.5,"randomTarget":true,
+             "persistentArea":{"id":"quarry-rubble","durationSeconds":7.5,"radius":2.2,"slowMultiplier":0.58}},
+            {"id":"quarry-crosswind","presentationId":"silkscreen","shape":"line","targetsPlayerPosition":false,
+             "telegraphSeconds":1.8,"radius":10.0,"innerRadius":1.45,"damage":160,"knockbackMeters":2.6,"recoverySeconds":2.0}
+          ],
+          "phases":[
+            {"id":"quarry-fissure","healthFraction":0.56,"spawns":[
+              {"id":"quarry-shardling-west","name":"伴星蛛蠍","bnpcName":443,"bnpcBase":260,"maxHealth":340,"experienceReward":16,"targetPriority":25,
+               "position":{"x":-3.8,"z":-2.4},"nativeModelPath":"chara/monster/m0001/obj/body/b0003/model/m0001b0003.mdl",
+               "pursuitSpeed":1.55,"meleeReach":1.15,
+               "nativeMaterialVariant":1,"modelScale":0.83,
+               "attacks":[{"id":"quarry-sting","shape":"circle","telegraphSeconds":1.75,"radius":1.5,"damage":58,"recoverySeconds":3.0}]},
+              {"id":"quarry-shardling-east","name":"伴星蛛蠍","bnpcName":443,"bnpcBase":260,"maxHealth":340,"experienceReward":16,"targetPriority":25,
+               "position":{"x":3.8,"z":-2.4},"nativeModelPath":"chara/monster/m0001/obj/body/b0003/model/m0001b0003.mdl",
+               "pursuitSpeed":1.55,"meleeReach":1.15,
+               "nativeMaterialVariant":1,"modelScale":0.83,
+               "attacks":[{"id":"quarry-sting","shape":"circle","telegraphSeconds":1.75,"radius":1.5,"damage":58,"recoverySeconds":3.0}]}
+            ]}
+          ]
+        }
+      ]
+    }
+  ]
+}

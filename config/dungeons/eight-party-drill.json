@@ -1,0 +1,33 @@
+{
+  "dungeon": {"id":"party.eight-drill","minimumPermanentLevel":1,"requiredBossIds":["drill-scorpion"],"clearCareerExperience":120},
+  "recommendedLevel":1, "sceneKey":"windcut-quarry", "companionPartySize":8,
+  "bounds":{"halfWidth":10.5,"halfDepth":9.5},
+  "actorSpawns":[{"x":0,"z":4},{"x":0,"z":2},{"x":-4,"z":4},{"x":4,"z":4},
+                 {"x":-2,"z":4},{"x":2,"z":4},{"x":-3,"z":2},{"x":3,"z":2}],
+  "sourceReference":"docs/party-mechanic-drill.md",
+  "balanceNote":"Authored training: seven companions fill 2 tanks / 2 healers / 4 damage with the player. Arena, roster selection, timings, damage, stack and enemy placement are adapted.",
+  "adventure":{
+    "routeName":"八人協作演練 · 踩塔與分攤",
+    "description":"改編演練，使用銅鈴銅山場地。兩座塔各需 3～4 人，受限制的 2 人留在圈外。接著全隊靠近分攤標記者，共同承受傷害。",
+    "drops":[], "equipment":[]
+  },
+  "stages":[{
+    "id":"drill.towers-stack","name":"雙塔與分攤","recommendedRunLevel":1,
+    "enemies":[{
+      "id":"drill-scorpion","name":"伴星蛛蠍","bnpcName":443,"bnpcBase":260,"isBoss":true,"maxHealth":3900,
+      "experienceReward":30,"position":{"x":0,"z":-5},
+      "nativeModelPath":"chara/monster/m0001/obj/body/b0003/model/m0001b0003.mdl","nativeMaterialVariant":1,"modelScale":1.6,
+      "sourceReference":"Original Totorak BNpcName 443 / BNpcBase 260, authored training placement. Tower and stack are arena mechanics.",
+      "attacks":[]
+    }],
+    "partyMechanicWaves":[
+      {"startsAtTick":60,"durationTicks":480,"obligations":[
+        {"id":"drill-west","kind":"tower","origin":{"x":-5,"z":0},"radius":3,"minCount":3,"maxCount":4,"frozenExcludedSlots":[0,1],"failurePartyDamage":450},
+        {"id":"drill-east","kind":"tower","origin":{"x":5,"z":0},"radius":3,"minCount":3,"maxCount":4,"frozenExcludedSlots":[0,1],"failurePartyDamage":450}
+      ]},
+      {"startsAtTick":630,"durationTicks":480,"obligations":[
+        {"id":"drill-stack","kind":"stack","anchorSlot":0,"radius":3,"minCount":8,"maxCount":8,"sharedDamage":840,"failurePartyDamage":450}
+      ]}
+    ]
+  }]
+}

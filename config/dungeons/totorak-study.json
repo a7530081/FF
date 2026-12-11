@@ -1,0 +1,493 @@
+{
+  "dungeon": {
+    "clearCareerExperience": 3500,
+    "requiredBossIds": [
+      "coeurl-nine-tails-1",
+      "coeurl-nine-tails-2",
+      "graffias"
+    ],
+    "passiveSlots": 6,
+    "activeSlots": 6,
+    "id": "totorak.study",
+    "minimumPermanentLevel": 1
+  },
+  "actorSpawns": [
+    {
+      "x": -4.0,
+      "z": 4.0
+    },
+    {
+      "x": -2.6,
+      "z": 4.0
+    },
+    {
+      "x": -1.2,
+      "z": 4.0
+    },
+    {
+      "x": 0.2,
+      "z": 4.0
+    }
+  ],
+  "sourceReference": "docs/totorak-reference.md",
+  "adventure": {
+    "routeName": "蛛窟巡查 · 練習",
+    "reference": {
+      "name": "托托・拉克千獄",
+      "entryLevel": 24,
+      "syncLevel": 27,
+      "sourceUrl": "https://na.finalfantasyxiv.com/lodestone/playguide/db/duty/cf7612fa294/"
+    },
+    "equipment": [
+      { "id": "starter.thm.staff", "name": "風化咒杖", "slot": "weapon", "requiredLevel": 1 },
+      { "id": "field.nightwatch-band", "name": "夜巡皮環", "slot": "accessory", "requiredLevel": 1, "bonusHealth": 70 },
+      { "id": "field.woven-vest", "name": "厚織背心", "slot": "body", "requiredLevel": 4, "bonusHealth": 40 },
+      { "id": "field.trail-boots", "name": "巡徑短靴", "slot": "boots", "requiredLevel": 6, "bonusHealth": 35 }
+    ],
+    "nativeEquipment": [1768, 1907, 2013, 2117, 3093, 3094, 3095],
+    "drops": [
+      {"enemyId":"graffias","loot":{"itemId":"item.1768","equipment":true},"chancePerThousand":350,"onlyForCurrentJob":true,"sourceUrl":"https://na.finalfantasyxiv.com/lodestone/playguide/db/item/963f020f7da/"},
+      {"enemyId":"graffias","loot":{"itemId":"item.1907","equipment":true},"chancePerThousand":350,"onlyForCurrentJob":true,"sourceUrl":"https://na.finalfantasyxiv.com/lodestone/playguide/db/item/ed95c6f02e1/"},
+      {"enemyId":"graffias","loot":{"itemId":"item.2013","equipment":true},"chancePerThousand":350,"onlyForCurrentJob":true,"sourceUrl":"https://na.finalfantasyxiv.com/lodestone/playguide/db/item/2fd0b9a4263/"},
+      {"enemyId":"graffias","loot":{"itemId":"item.2117","equipment":true},"chancePerThousand":350,"onlyForCurrentJob":true,"sourceUrl":"https://na.finalfantasyxiv.com/lodestone/playguide/db/item/e7dd53e089e/"},
+      { "enemyId": "coeurl-nine-tails-1", "loot": { "itemId": "field.nightwatch-band", "equipment": true } },
+      {"enemyId":"coeurl-nine-tails-2","loot":{"itemId":"item.3093","equipment":true},"chancePerThousand":350,"onlyForCurrentJob":true,"sourceUrl":"https://na.finalfantasyxiv.com/lodestone/playguide/db/duty/cf7612fa294/"},
+      {"enemyId":"coeurl-nine-tails-2","loot":{"itemId":"item.3094","equipment":true},"chancePerThousand":350,"onlyForCurrentJob":true,"sourceUrl":"https://na.finalfantasyxiv.com/lodestone/playguide/db/duty/cf7612fa294/"},
+      {"enemyId":"coeurl-nine-tails-2","loot":{"itemId":"item.3095","equipment":true},"chancePerThousand":350,"onlyForCurrentJob":true,"sourceUrl":"https://na.finalfantasyxiv.com/lodestone/playguide/db/duty/cf7612fa294/"},
+      { "enemyId": "graffias", "loot": { "itemId": "proof.shed-chitin", "equipment": false } }
+    ],
+    "quest": {
+      "id": "trail-survey", "name": "蛛窟巡查", "itemId": "proof.shed-chitin", "itemName": "蛛殼樣本",
+      "quantity": 1, "rewardEquipmentId": "field.trail-boots"
+    }
+  },
+  "balanceNote": "6.1 redesign and local TC source joins are documented in docs/totorak-reference.md. The flower, vine, Graffias, scorpions and pod use verified native geometry. The tail model and several boss thresholds remain unverified. Damage and encounter pacing are tuned for this route.",
+  "stages": [
+    {
+      "name": "豹尾花・第一關",
+      "id": "totorak.coeurl-one",
+      "enemies": [
+        {
+          "attacks": [
+            {
+              "radius": 4.0,
+              "poison": {
+                "tickSeconds": 3.0,
+                "damagePerTick": 12,
+                "id": "poison",
+                "durationSeconds": 15.0
+              },
+              "telegraphSeconds": 2.0,
+              "shape": "circle",
+              "targetsPlayerPosition": false,
+              "damageKind": "magical",
+              "damage": 65,
+              "id": "acid-mist",
+              "recoverySeconds": 3.0
+            }
+          ],
+          "nativeModelPath": "chara/monster/m0005/obj/body/b0001/model/m0005b0001.mdl",
+          "isBoss": true,
+          "name": "豹尾花",
+          "id": "coeurl-nine-tails-1",
+          "bnpcName": 442,
+          "experienceReward": 50,
+          "sourceReference": "Wiki current6.1 reference semantics; timings/damage/positions reconstructed. Name442 Base270 m0005 body1 variant1 scale1. Pinned Sapphire620aed104d06943b229c1dd2d18e60fd5088d76d f1r1 spawn name/base links cross-joined localTC BNpcBase physicalModelChara and ModelChara; work/asset_formats/totorak-enemy-join.json.",
+          "position": {
+            "x": 0.0,
+            "z": -3.0
+          },
+          "maxHealth": 1200,
+          "nativeMaterialVariant": 1,
+          "modelScale": 1.0
+        }
+      ]
+    },
+    {
+      "name": "豹尾花・守衛鞭",
+      "id": "totorak.coeurl-two",
+      "recommendedRunLevel": 2,
+      "enemies": [
+        {
+          "attacks": [
+            {
+              "radius": 4.0,
+              "poison": {
+                "tickSeconds": 3.0,
+                "damagePerTick": 12,
+                "id": "poison",
+                "durationSeconds": 15.0
+              },
+              "telegraphSeconds": 2.0,
+              "shape": "circle",
+              "targetsPlayerPosition": false,
+              "damageKind": "magical",
+              "damage": 65,
+              "id": "acid-mist",
+              "recoverySeconds": 3.0
+            }
+          ],
+          "nativeModelPath": "chara/monster/m0005/obj/body/b0001/model/m0005b0001.mdl",
+          "isBoss": true,
+          "name": "豹尾花",
+          "id": "coeurl-nine-tails-2",
+          "bnpcName": 442,
+          "phases": [
+            {
+              "healthFraction": 0.5,
+              "id": "guard-vines-half",
+              "spawns": [
+                {
+                  "attacks": [
+                    {
+                      "recoverySeconds": 3.0,
+                      "shape": "circle",
+                      "damage": 35,
+                      "targetsPlayerPosition": false,
+                      "telegraphSeconds": 2.0,
+                      "id": "guard-strike",
+                      "radius": 1.5
+                    }
+                  ],
+                  "nativeModelPath": "chara/monster/m0005/obj/body/b0001/model/m0005b0001.mdl",
+                  "despawnWithParent": true,
+                  "isBoss": false,
+                  "name": "守衛鞭",
+                  "id": "guard-vine-1",
+                  "bnpcName": 441,
+                  "parentEnemyId": "coeurl-nine-tails-2",
+                  "experienceReward": 10,
+                  "sourceReference": "Wiki current6.1 reference semantics; timings/damage/positions reconstructed. Name441 Base271/1355 m0005 body1 variant2 scale0.5. Pinned Sapphire620aed104d06943b229c1dd2d18e60fd5088d76d f1r1 spawn name/base links cross-joined localTC BNpcBase physicalModelChara and ModelChara; work/asset_formats/totorak-enemy-join.json.",
+                  "position": {
+                    "x": -3.0,
+                    "z": -3.0
+                  },
+                  "maxHealth": 180,
+                  "nativeMaterialVariant": 2,
+                  "modelScale": 0.5
+                },
+                {
+                  "attacks": [
+                    {
+                      "recoverySeconds": 3.0,
+                      "shape": "circle",
+                      "damage": 35,
+                      "targetsPlayerPosition": false,
+                      "telegraphSeconds": 2.0,
+                      "id": "guard-strike",
+                      "radius": 1.5
+                    }
+                  ],
+                  "nativeModelPath": "chara/monster/m0005/obj/body/b0001/model/m0005b0001.mdl",
+                  "despawnWithParent": true,
+                  "isBoss": false,
+                  "name": "守衛鞭",
+                  "id": "guard-vine-2",
+                  "bnpcName": 441,
+                  "parentEnemyId": "coeurl-nine-tails-2",
+                  "experienceReward": 10,
+                  "sourceReference": "Wiki current6.1 reference semantics; timings/damage/positions reconstructed. Name441 Base271/1355 m0005 body1 variant2 scale0.5. Pinned Sapphire620aed104d06943b229c1dd2d18e60fd5088d76d f1r1 spawn name/base links cross-joined localTC BNpcBase physicalModelChara and ModelChara; work/asset_formats/totorak-enemy-join.json.",
+                  "position": {
+                    "x": 3.0,
+                    "z": -3.0
+                  },
+                  "maxHealth": 180,
+                  "nativeMaterialVariant": 2,
+                  "modelScale": 0.5
+                }
+              ]
+            }
+          ],
+          "experienceReward": 70,
+          "sourceReference": "Wiki current6.1 reference semantics; timings/damage/positions reconstructed. Name442 Base270 m0005 body1 variant1 scale1. Pinned Sapphire620aed104d06943b229c1dd2d18e60fd5088d76d f1r1 spawn name/base links cross-joined localTC BNpcBase physicalModelChara and ModelChara; work/asset_formats/totorak-enemy-join.json.",
+          "position": {
+            "x": 0.0,
+            "z": -3.0
+          },
+          "maxHealth": 1600,
+          "nativeMaterialVariant": 1,
+          "modelScale": 1.0
+        }
+      ]
+    },
+    {
+      "name": "霸星蛛蠍",
+      "id": "totorak.graffias",
+      "recommendedRunLevel": 4,
+      "enemies": [
+        {
+          "attacks": [
+            {
+              "recoverySeconds": 3.0,
+              "shape": "circle",
+              "damage": 90,
+              "targetsPlayerPosition": false,
+              "telegraphSeconds": 2.0,
+              "id": "graffias-circle",
+              "presentationId": "realm-shaker",
+              "radius": 3.5
+            },
+            {
+              "radius": 30.0,
+              "telegraphSeconds": 1.5,
+              "shape": "single",
+              "targetsPlayerPosition": true,
+              "damage": 0,
+              "spawnAtTarget": true,
+              "id": "sticky-web-pod",
+              "spawnOnResolve": {
+                "attacks": [
+                  {
+                    "radius": 7.05,
+                    "poison": {
+                      "tickSeconds": 3.0,
+                      "damagePerTick": 12,
+                      "id": "poison",
+                      "durationSeconds": 15.0
+                    },
+                    "telegraphSeconds": 3.0,
+                    "shape": "circle",
+                    "targetsPlayerPosition": false,
+                    "damageKind": "magical",
+                    "damage": 50,
+                    "id": "pod-poison-burst",
+                    "recoverySeconds": 3.0,
+                    "despawnOnResolve": true
+                  }
+                ],
+                "nativeModelPath": "bg/ffxiv/fst_f1/rad/f1r1/bgparts/f1r1_k1_ochu2.mdl",
+                "modelScale": 0.7,
+                "despawnWithParent": true,
+                "isBoss": false,
+                "name": "小食腐獸苞",
+                "targetable": false,
+                "id": "fleshy-pod",
+                "bnpcName": 437,
+                "parentEnemyId": "graffias",
+                "experienceReward": 0,
+                "sourceReference": "TC BNpcName 437 小食腐獸苞. BNpcBase 572 → ModelChara 486 (type 4) → ExportedSG 1786 → sgbg_f1r1_ochu2.sgb, single f1r1_k1_ochu2.mdl, scale 0.7. TC Action 730 毒液飛散 (f1r1_boss_shigaibakuha), cast 3 s, effect range 6. Post-6.1 observations: https://www.kariburoworld.com/?p=504 and https://www.reddit.com/r/ffxiv/comments/u1xbdg/. Damage and poison duration tuned for this route.",
+                "position": {
+                  "x": 0.0,
+                  "z": 0.0
+                },
+                "maxHealth": 100
+              },
+              "randomTarget": true,
+              "recoverySeconds": 3.0
+            },
+            {
+              "radius": 7.0,
+              "telegraphSeconds": 2.0,
+              "shape": "line",
+              "targetsPlayerPosition": false,
+              "damage": 90,
+              "knockbackMeters": 4.0,
+              "id": "graffias-forward-knockback",
+              "presentationId": "silkscreen",
+              "innerRadius": 1.5,
+              "recoverySeconds": 3.0
+            }
+          ],
+          "nativeModelPath": "chara/monster/m0001/obj/body/b0003/model/m0001b0003.mdl",
+          "isBoss": true,
+          "name": "霸星蛛蠍",
+          "id": "graffias",
+          "bnpcName": 444,
+          "phases": [
+            {
+              "healthFraction": 0.8,
+              "id": "adds-eighty",
+              "spawns": [
+                {
+                  "attacks": [
+                    {
+                      "recoverySeconds": 3.0,
+                      "shape": "circle",
+                      "damage": 35,
+                      "targetsPlayerPosition": false,
+                      "telegraphSeconds": 2.0,
+                      "id": "scorpion-strike",
+                      "radius": 1.5
+                    }
+                  ],
+                  "nativeModelPath": "chara/monster/m0001/obj/body/b0003/model/m0001b0003.mdl",
+                  "despawnWithParent": true,
+                  "isBoss": false,
+                  "name": "伴星蛛蠍",
+                  "id": "graffias-add-80-a",
+                  "bnpcName": 443,
+                  "parentEnemyId": "graffias",
+                  "experienceReward": 10,
+                  "sourceReference": "Wiki current6.1 reference semantics; timings/damage/positions reconstructed. Name443 Base260 m0001 body3 variant1 scale1.5. Pinned Sapphire620aed104d06943b229c1dd2d18e60fd5088d76d f1r1 spawn name/base links cross-joined localTC BNpcBase physicalModelChara and ModelChara; work/asset_formats/totorak-enemy-join.json.",
+                  "position": {
+                    "x": -3.0,
+                    "z": -3.0
+                  },
+                  "maxHealth": 180,
+                  "nativeMaterialVariant": 1,
+                  "modelScale": 1.5
+                },
+                {
+                  "attacks": [
+                    {
+                      "recoverySeconds": 3.0,
+                      "shape": "circle",
+                      "damage": 35,
+                      "targetsPlayerPosition": false,
+                      "telegraphSeconds": 2.0,
+                      "id": "scorpion-strike",
+                      "radius": 1.5
+                    }
+                  ],
+                  "nativeModelPath": "chara/monster/m0001/obj/body/b0003/model/m0001b0003.mdl",
+                  "despawnWithParent": true,
+                  "isBoss": false,
+                  "name": "伴星蛛蠍",
+                  "id": "graffias-add-80-b",
+                  "bnpcName": 443,
+                  "parentEnemyId": "graffias",
+                  "experienceReward": 10,
+                  "sourceReference": "Wiki current6.1 reference semantics; timings/damage/positions reconstructed. Name443 Base260 m0001 body3 variant1 scale1.5. Pinned Sapphire620aed104d06943b229c1dd2d18e60fd5088d76d f1r1 spawn name/base links cross-joined localTC BNpcBase physicalModelChara and ModelChara; work/asset_formats/totorak-enemy-join.json.",
+                  "position": {
+                    "x": 3.0,
+                    "z": -3.0
+                  },
+                  "maxHealth": 180,
+                  "nativeMaterialVariant": 1,
+                  "modelScale": 1.5
+                }
+              ]
+            },
+            {
+              "healthFraction": 0.5,
+              "id": "tail-half",
+              "spawns": [
+                {
+                  "parentEnemyId": "graffias",
+                  "id": "graffias-tail",
+                  "bnpcName": 440,
+                  "onDefeat": {
+                    "stunSeconds": 4.0,
+                    "targetEnemyId": "graffias",
+                    "vulnerabilitySeconds": 60.0,
+                    "damageTakenMultiplier": 1.5
+                  },
+                  "isBoss": false,
+                  "attacks": [
+                    {
+                      "radius": 3.0,
+                      "poison": {
+                        "tickSeconds": 3.0,
+                        "damagePerTick": 12,
+                        "id": "poison",
+                        "durationSeconds": 15.0
+                      },
+                      "telegraphSeconds": 2.0,
+                      "shape": "circle",
+                      "persistentArea": {
+                        "durationSeconds": 15.0,
+                        "damagePerTick": 10,
+                        "tickSeconds": 3.0,
+                        "slowMultiplier": 0.5,
+                        "radius": 3.0,
+                        "id": "tail-poison-field"
+                      },
+                      "targetsPlayerPosition": true,
+                      "damage": 55,
+                      "id": "tail-poison-circle",
+                      "recoverySeconds": 3.0
+                    }
+                  ],
+                  "despawnWithParent": true,
+                  "position": {
+                    "x": 1.0,
+                    "z": -4.0
+                  },
+                  "name": "霸星蛛蠍的毒尾",
+                  "targetPriority": 100,
+                  "maxHealth": 450,
+                  "experienceReward": 0,
+                  "sourceReference": "Wiki current 6.1 redesign, inspected 2026-12-04 diff1858977; timings/damage/positions reconstructed. Native model identity pending local BNpc verification. Local BNpcName440霸星蛛蠍的毒尾 verified; model link unresolved.",
+                  "nativeModelPath": ""
+                }
+              ]
+            },
+            {
+              "healthFraction": 0.3,
+              "id": "adds-thirty",
+              "spawns": [
+                {
+                  "attacks": [
+                    {
+                      "recoverySeconds": 3.0,
+                      "shape": "circle",
+                      "damage": 35,
+                      "targetsPlayerPosition": false,
+                      "telegraphSeconds": 2.0,
+                      "id": "scorpion-strike",
+                      "radius": 1.5
+                    }
+                  ],
+                  "nativeModelPath": "chara/monster/m0001/obj/body/b0003/model/m0001b0003.mdl",
+                  "despawnWithParent": true,
+                  "isBoss": false,
+                  "name": "伴星蛛蠍",
+                  "id": "graffias-add-30-a",
+                  "bnpcName": 443,
+                  "parentEnemyId": "graffias",
+                  "experienceReward": 10,
+                  "sourceReference": "Wiki current6.1 reference semantics; timings/damage/positions reconstructed. Name443 Base260 m0001 body3 variant1 scale1.5. Pinned Sapphire620aed104d06943b229c1dd2d18e60fd5088d76d f1r1 spawn name/base links cross-joined localTC BNpcBase physicalModelChara and ModelChara; work/asset_formats/totorak-enemy-join.json.",
+                  "position": {
+                    "x": -3.0,
+                    "z": -3.0
+                  },
+                  "maxHealth": 180,
+                  "nativeMaterialVariant": 1,
+                  "modelScale": 1.5
+                },
+                {
+                  "attacks": [
+                    {
+                      "recoverySeconds": 3.0,
+                      "shape": "circle",
+                      "damage": 35,
+                      "targetsPlayerPosition": false,
+                      "telegraphSeconds": 2.0,
+                      "id": "scorpion-strike",
+                      "radius": 1.5
+                    }
+                  ],
+                  "nativeModelPath": "chara/monster/m0001/obj/body/b0003/model/m0001b0003.mdl",
+                  "despawnWithParent": true,
+                  "isBoss": false,
+                  "name": "伴星蛛蠍",
+                  "id": "graffias-add-30-b",
+                  "bnpcName": 443,
+                  "parentEnemyId": "graffias",
+                  "experienceReward": 10,
+                  "sourceReference": "Wiki current6.1 reference semantics; timings/damage/positions reconstructed. Name443 Base260 m0001 body3 variant1 scale1.5. Pinned Sapphire620aed104d06943b229c1dd2d18e60fd5088d76d f1r1 spawn name/base links cross-joined localTC BNpcBase physicalModelChara and ModelChara; work/asset_formats/totorak-enemy-join.json.",
+                  "position": {
+                    "x": 3.0,
+                    "z": -3.0
+                  },
+                  "maxHealth": 180,
+                  "nativeMaterialVariant": 1,
+                  "modelScale": 1.5
+                }
+              ]
+            }
+          ],
+          "experienceReward": 180,
+          "sourceReference": "Wiki current6.1 reference semantics; timings/damage/positions reconstructed. Name444 Base259 m0001 body3 variant2 scale2.5. Pinned Sapphire620aed104d06943b229c1dd2d18e60fd5088d76d f1r1 spawn name/base links cross-joined localTC BNpcBase physicalModelChara and ModelChara; work/asset_formats/totorak-enemy-join.json.",
+          "position": {
+            "x": 0.0,
+            "z": -3.0
+          },
+          "maxHealth": 3000,
+          "nativeMaterialVariant": 2,
+          "modelScale": 2.5
+        }
+      ]
+    }
+  ]
+}
