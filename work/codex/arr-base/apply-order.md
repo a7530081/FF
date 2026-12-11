@@ -26,3 +26,5 @@ B2 在 07d 後以 quest-battle-coverage/apply-07e.py 套用 07e-battle-results.p
 B3 在 07e 後用 15-duty-coverage/apply-15.py 套用 15-duty-coverage.patch。使用該目錄 verify.py 隔離跑 Duty、Quests 與地形，清單內 17 個 candidates 供實機交叉比對。
 
 B4 在 15 後套 16-eobj-placement.patch（quest-objects/apply-16.py）；verify-stack.py 從 bdf94f5 新副本實際重播全鏈並跑 Quests 與 event_flow。
+
+B5 是核對資料，無新增修補。執行 event-enemy-coverage/verify.py，核對事件基底與原生 Level 後再由實機確認重生。
