@@ -1,0 +1,266 @@
+[
+  {
+    "order": 0,
+    "id": "S00_setup",
+    "trigger": "onSetup (instance created)",
+    "eobjs": [
+      2001504,
+      2001506,
+      2001508,
+      2001539
+    ],
+    "source": "s1d1_re.lua:124-141",
+    "note": "Kawari hides the four boss walls only (not the lines 2001505/07/09/40). map_effect is never called anywhere in the script.",
+    "basis": "INFERRED reference behavior, local object IDs crosschecked"
+  },
+  {
+    "order": 1,
+    "id": "S01_sequence0",
+    "trigger": "beginSequence0",
+    "eobjs": [
+      2000212,
+      2000216,
+      2001548,
+      2001549
+    ],
+    "source": "s1d1_re.lua:314-339",
+    "note": "The visible memo colour equals the correct coral colour: EOBJ_CORAL_IDS={blue 2000213, red 2000214, green 2000215}, coral_color indexes it (lua:26-30,225). REF BossMod D01Sastasha.cs (Correct switch: memo colour) agrees. Clams spawn non-hostile (planmap hostile=false, base 269, name 1208).",
+    "basis": "INFERRED reference behavior, local object IDs crosschecked"
+  },
+  {
+    "order": 2,
+    "id": "S02_coral_touch",
+    "trigger": "player interacts with coral EObj 2000213/14/15 (GimmickAccessor type 2 InfalliblePrompt, param0=12 -> GimmickYesNo 12 \"發現了類似開關的裝置，要按下嗎？\"); only on \"Yes\" (params[0]==0)",
+    "eobjs": [
+      2000213,
+      2000214,
+      2000215
+    ],
+    "source": "s1d1_re.lua:156-160,218-231 + servers/world/src/server/director.rs:1033-1043",
+    "note": "",
+    "basis": "INFERRED reference behavior, local object IDs crosschecked"
+  },
+  {
+    "order": 3,
+    "id": "S03_coral_wrong",
+    "trigger": "touched coral != coral_color",
+    "eobjs": [
+      2000213,
+      2000214,
+      2000215
+    ],
+    "source": "s1d1_re.lua:229,299-312",
+    "note": "Spawned add is 洞穴海月水母 (name 1210, base 1038, level 15, hp 905 per Kawari planmap) at (76.82,29.10,-51.59); blue and red layout ids sit at the same position; no layout id exists for the green jelly (REF Kawari lua:62 TODO). Sapphire: wrong coral only has \"TODO: spawn adds\" (Sastasha.cpp ~L337).",
+    "basis": "INFERRED reference behavior, local object IDs crosschecked"
+  },
+  {
+    "order": 4,
+    "id": "S04_coral_right",
+    "trigger": "touched coral == coral_color",
+    "eobjs": [
+      2000213,
+      2000214,
+      2000215,
+      2000216
+    ],
+    "source": "s1d1_re.lua:226-228,341-353",
+    "note": "Sapphire sets var0=1 (Seq1) and sends log 2034 {0,0} identically (Sastasha.cpp ~L329-331).",
+    "basis": "INFERRED reference behavior, local object IDs crosschecked"
+  },
+  {
+    "order": 5,
+    "id": "S05_switch_first",
+    "trigger": "interact 隱藏開關 2000216 (type 4 Message, param0=2033) before Chopper dead",
+    "eobjs": [
+      2000216,
+      2001504,
+      2001505
+    ],
+    "source": "s1d1_re.lua:162-169,191-196",
+    "note": "First press spawns 銳牙夸爾 (name 1204, base 411, lvl 15, hp 3828 REF Kawari planmap) at (68.71,31.26,-44.24) and falls through to finish_gimmick (lua:188). Sapphire spawns the same boss in the same press (Sastasha.cpp ~L350-374).",
+    "basis": "INFERRED reference behavior, local object IDs crosschecked"
+  },
+  {
+    "order": 6,
+    "id": "S06_chopper_aggro_seal",
+    "trigger": "Chopper aggro (npc_behavior.rs:497 -> on_actor_aggro)",
+    "eobjs": [
+      2001504,
+      2001505
+    ],
+    "source": "servers/world/src/server/director.rs:417-433,394-404",
+    "note": "Place 662 豹子窩 = MapRange spot of the Chopper room (MEASURED-static: markers.json MapRange 4092537 spot 662, block 656 溶洞).",
+    "basis": "INFERRED reference behavior, local object IDs crosschecked"
+  },
+  {
+    "order": 7,
+    "id": "S07_chopper_death",
+    "trigger": "onActorDeath BNPC_CHOPPER 4035011",
+    "eobjs": [
+      2000700,
+      2001504,
+      2001505
+    ],
+    "source": "s1d1_re.lua:258-264 + servers/world/src/server/director.rs:337-340,406-415,215-223",
+    "note": "",
+    "basis": "INFERRED reference behavior, local object IDs crosschecked"
+  },
+  {
+    "order": 8,
+    "id": "S08_switch_second",
+    "trigger": "interact 隱藏開關 after Chopper dead -> event_action -> onEventActionCast target 2000216",
+    "eobjs": [
+      2000216,
+      2000217,
+      2000700,
+      2001506,
+      2001507
+    ],
+    "source": "s1d1_re.lua:170-172,231-232,355-372",
+    "note": "Sapphire sets var0=3 (Seq2), logs 2064 \"暗門開放成功！\" {0,0}, hides door 2000217 with permissionInvisibility 7 and disables its collision box; Kawari sends no 2064. Sapphire spawns Madison on var0==3 (onDirectorVarChange).",
+    "basis": "INFERRED reference behavior, local object IDs crosschecked"
+  },
+  {
+    "order": 9,
+    "id": "S09_madison1",
+    "trigger": "Madison#1 aggro / death",
+    "eobjs": [
+      2000225,
+      2001506,
+      2001507
+    ],
+    "source": "s1d1_re.lua:265-271",
+    "note": "Kawari: sequence advances on Madison#1 DEATH. Sapphire Madison.json: phase \"Run Away\" at hp<=50% (idle stub, todo disengage/movepath/talk); BossMod module ends when PrimaryActor IsDeadOrDestroyed OR IsAlly (D012CaptainMadison.cs:65). Real behaviour at 50% is OPEN (no TC text / no path source).",
+    "basis": "INFERRED reference behavior, local object IDs crosschecked"
+  },
+  {
+    "order": 10,
+    "id": "S10_keyholder_cq_key",
+    "trigger": "onActorDeath 蛇鱗海盜 3981878",
+    "eobjs": [
+      2000250
+    ],
+    "source": "s1d1_re.lua:272-273",
+    "note": "Layout has a fixed position for key 2000250 (-100.62,15.60,137.15), Kawari spawns it at the death position instead (not hidden in onSetup, so a duplicate with the layout object is possible: OPEN). EventItem 2000512 = 船長室的鑰匙 (Sapphire log 2031 {2000512}).",
+    "basis": "INFERRED reference behavior, local object IDs crosschecked"
+  },
+  {
+    "order": 11,
+    "id": "S11_pickup_cq_key",
+    "trigger": "interact 船長室的鑰匙 2000250 (type 1 Interactable)",
+    "eobjs": [
+      2000250
+    ],
+    "source": "s1d1_re.lua:174-176,243-246",
+    "note": "Sapphire: sets var0=23 (Seq4) and logs 2031 [2000512]. Kawari sets no var here.",
+    "basis": "INFERRED reference behavior, local object IDs crosschecked"
+  },
+  {
+    "order": 12,
+    "id": "S12_cq_door",
+    "trigger": "interact 船長室的門 2000227 (type 3 FalliblePrompt params [44,2068])",
+    "eobjs": [
+      2000227
+    ],
+    "source": "s1d1_re.lua:180-182,247-251,200-201",
+    "note": "Spawned reaver is 蛇尾海盜 base 412 (name 342, hp 1811 REF planmap) at (-95.03,20.0,194.59). Kawari TODO: when does it spawn.",
+    "basis": "INFERRED reference behavior, local object IDs crosschecked"
+  },
+  {
+    "order": 13,
+    "id": "S13_cq_reaver_death",
+    "trigger": "onActorDeath 3282344",
+    "eobjs": [
+      2000255
+    ],
+    "source": "s1d1_re.lua:274-275",
+    "note": "Layout position of 海人門的鑰匙 is (-95.52,20.0,177.20). EventItem 2000513.",
+    "basis": "INFERRED reference behavior, local object IDs crosschecked"
+  },
+  {
+    "order": 14,
+    "id": "S14_pickup_wr_key",
+    "trigger": "interact 海人門的鑰匙 2000255",
+    "eobjs": [
+      2000255,
+      2001539,
+      2001540
+    ],
+    "source": "s1d1_re.lua:237-242,383-399",
+    "note": "Kawari TODO: \"spawn them dogs\" (lua:392). Sapphire: var0=31 (Seq5) then Madison2 encounter on var change, log 2031 [2000513].",
+    "basis": "INFERRED reference behavior, local object IDs crosschecked"
+  },
+  {
+    "order": 15,
+    "id": "S15_wr_gate",
+    "trigger": "interact 海人門 2000231 (type 3, params [45,2068])",
+    "eobjs": [
+      2000231
+    ],
+    "source": "s1d1_re.lua:183-185,252-254,202-203",
+    "note": "",
+    "basis": "INFERRED reference behavior, local object IDs crosschecked"
+  },
+  {
+    "order": 16,
+    "id": "S16_hole_optional",
+    "trigger": "optional 處罰室 branch: key 2000256 (layout fixed) and door 2000232 (type 3, params [46,2068])",
+    "eobjs": [
+      2000232,
+      2000256
+    ],
+    "source": "s1d1_re.lua:174-179,198-199,233-236,252-254",
+    "note": "Kawari bug: `local has_hole` (lua:112) is unused, isGimmickFunctional reads global has_hole_key (lua:199) which does work. Treasure 99 is spawned in onSetup, not on opening the door.",
+    "basis": "INFERRED reference behavior, local object IDs crosschecked"
+  },
+  {
+    "order": 17,
+    "id": "S17_madison2",
+    "trigger": "Madison#2 aggro / death",
+    "eobjs": [
+      2000236,
+      2001508,
+      2001509,
+      2001539,
+      2001540
+    ],
+    "source": "s1d1_re.lua:276-284,402-407",
+    "note": "Order quirk (INFERRED): update_shortcut(BEFORE_DENN 11432972) runs inside beginSequence5 BEFORE update_shortcut(AFTER_CAPTAIN2 4165184) at lua:284, so the final shortcut target is 4165184 and BEFORE_DENN is overwritten. beginSequence5 does not call set_data (var0 stays 15; SEQ5=16 is never used). 50% dogs: Sapphire Madison2.json phase \"Hounds\" (log 2038 [1382,1205], 4 spawns); Kawari spawns none.",
+    "basis": "INFERRED reference behavior, local object IDs crosschecked"
+  },
+  {
+    "order": 18,
+    "id": "S18_denn_cutscene",
+    "trigger": "player enters EventRange 4069552 (GimmickRect; MapGimmick::Generic)",
+    "eobjs": [],
+    "source": "s1d1_re.lua:211-216 + servers/world/src/server/director.rs:1208-1228 + servers/world/src/server/zone.rs:44-46,mod.rs:427",
+    "note": "EventRange 4069552 (client_layout) at (-301.88,12.40,280.97) scale (10,10,2) layer LVD_gimmick_00, near the Denn wall 2001508 (-303.98,5.58,276.21). Plays once (seen_final_cutscene).",
+    "basis": "INFERRED reference behavior, local object IDs crosschecked"
+  },
+  {
+    "order": 19,
+    "id": "S19_denn_fight",
+    "trigger": "Denn aggro",
+    "eobjs": [
+      2001508,
+      2001509
+    ],
+    "source": "servers/world/src/server/director.rs:417-433",
+    "note": "Sapphire Denn.json plays battleTalk 2504 and 2505 (nameId 1206, 5000 ms) in the Setup phase onEnter; ordering/timing of 2505 is OPEN. MapRange 4092548 (priority 200) over Denn: block 658, spot 672 (MEASURED-static). Kawari adds nothing for the Unnatural Ripples/Baleen Guards (lua:204-205 returns false).",
+    "basis": "INFERRED reference behavior, local object IDs crosschecked"
+  },
+  {
+    "order": 20,
+    "id": "S20_denn_death_complete",
+    "trigger": "onActorDeath BNPC_DENN 3978771",
+    "eobjs": [
+      2000139,
+      2000700,
+      2001508,
+      2001509
+    ],
+    "source": "s1d1_re.lua:285-295 + servers/world/src/server/director.rs:224-230,854-889",
+    "note": "Sapphire: Denn phase \"Death\" sets directorVar 255 -> onDirectorVarChange -> sendDutyComplete; onLeaveTerritory with var==255 advances quests 66211 / 65781 seq 3 -> 255. Kawari: no TODO-free completion (mark duty completed per player is TODO in director.rs).",
+    "basis": "INFERRED reference behavior, local object IDs crosschecked"
+  }
+]

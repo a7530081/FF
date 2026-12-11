@@ -71,3 +71,10 @@ STATE、HANDOFF、TASKS 草稿均在 state-drafts/，未改根目錄狀態檔。
 Quests42→43→47→47、前端62/62，736＋12／26／27循環樣本各層與基準hash相同。
 產物：takeover/README.md、patches/、matrix.md、baseline.md、live-checklist.md及靜態證據JSON。
 待決：04因65584／65917／65629計數型怪生成未接，列草案；開場區服務、轉場與所有實機等Claude／擁有者。
+
+## 任務5：怪物技能與沙斯塔夏資料
+
+311怪／514列回對本機表，153個技能平鋪、四場時間軸通過5檔0問題。
+實際C#reader載入312 kits／823 attacks；135未綁定與26物件／21步驟均列證據。
+產物：pack10/report.md、mob-skills.json、timelines/及原始靜態JSON。
+待決：INFERRED排程／傷害與時間軸consumer；未實機、主程式未改。

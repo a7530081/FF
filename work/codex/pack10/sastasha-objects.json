@@ -1,0 +1,970 @@
+[
+  {
+    "eobj": 2001504,
+    "name": null,
+    "position": [
+      94.5976,
+      26.865,
+      -68.5841
+    ],
+    "gimmick": {
+      "eventHandler": 0,
+      "handlerType": 0,
+      "sgb": 0,
+      "popType": 1,
+      "target": true
+    },
+    "flow": [
+      {
+        "order": 0,
+        "step": "S00_setup",
+        "trigger": "onSetup (instance created)",
+        "source": "s1d1_re.lua:124-141"
+      },
+      {
+        "order": 5,
+        "step": "S05_switch_first",
+        "trigger": "interact 隱藏開關 2000216 (type 4 Message, param0=2033) before Chopper dead",
+        "source": "s1d1_re.lua:162-169,191-196"
+      },
+      {
+        "order": 6,
+        "step": "S06_chopper_aggro_seal",
+        "trigger": "Chopper aggro (npc_behavior.rs:497 -> on_actor_aggro)",
+        "source": "servers/world/src/server/director.rs:417-433,394-404"
+      },
+      {
+        "order": 7,
+        "step": "S07_chopper_death",
+        "trigger": "onActorDeath BNPC_CHOPPER 4035011",
+        "source": "s1d1_re.lua:258-264 + servers/world/src/server/director.rs:337-340,406-415,215-223"
+      }
+    ],
+    "basis": "layout/name MEASURED-static; flow INFERRED from reference"
+  },
+  {
+    "eobj": 2001506,
+    "name": null,
+    "position": [
+      -9.2398,
+      24.7899,
+      35.7782
+    ],
+    "gimmick": {
+      "eventHandler": 0,
+      "handlerType": 0,
+      "sgb": 0,
+      "popType": 1,
+      "target": true
+    },
+    "flow": [
+      {
+        "order": 0,
+        "step": "S00_setup",
+        "trigger": "onSetup (instance created)",
+        "source": "s1d1_re.lua:124-141"
+      },
+      {
+        "order": 8,
+        "step": "S08_switch_second",
+        "trigger": "interact 隱藏開關 after Chopper dead -> event_action -> onEventActionCast target 2000216",
+        "source": "s1d1_re.lua:170-172,231-232,355-372"
+      },
+      {
+        "order": 9,
+        "step": "S09_madison1",
+        "trigger": "Madison#1 aggro / death",
+        "source": "s1d1_re.lua:265-271"
+      }
+    ],
+    "basis": "layout/name MEASURED-static; flow INFERRED from reference"
+  },
+  {
+    "eobj": 2001508,
+    "name": null,
+    "position": [
+      -303.9836,
+      5.5764,
+      276.2141
+    ],
+    "gimmick": {
+      "eventHandler": 0,
+      "handlerType": 0,
+      "sgb": 0,
+      "popType": 1,
+      "target": true
+    },
+    "flow": [
+      {
+        "order": 0,
+        "step": "S00_setup",
+        "trigger": "onSetup (instance created)",
+        "source": "s1d1_re.lua:124-141"
+      },
+      {
+        "order": 17,
+        "step": "S17_madison2",
+        "trigger": "Madison#2 aggro / death",
+        "source": "s1d1_re.lua:276-284,402-407"
+      },
+      {
+        "order": 19,
+        "step": "S19_denn_fight",
+        "trigger": "Denn aggro",
+        "source": "servers/world/src/server/director.rs:417-433"
+      },
+      {
+        "order": 20,
+        "step": "S20_denn_death_complete",
+        "trigger": "onActorDeath BNPC_DENN 3978771",
+        "source": "s1d1_re.lua:285-295 + servers/world/src/server/director.rs:224-230,854-889"
+      }
+    ],
+    "basis": "layout/name MEASURED-static; flow INFERRED from reference"
+  },
+  {
+    "eobj": 2001539,
+    "name": null,
+    "position": [
+      -158.5609,
+      8.099,
+      214.3448
+    ],
+    "gimmick": {
+      "eventHandler": 0,
+      "handlerType": 0,
+      "sgb": 0,
+      "popType": 1,
+      "target": true
+    },
+    "flow": [
+      {
+        "order": 0,
+        "step": "S00_setup",
+        "trigger": "onSetup (instance created)",
+        "source": "s1d1_re.lua:124-141"
+      },
+      {
+        "order": 14,
+        "step": "S14_pickup_wr_key",
+        "trigger": "interact 海人門的鑰匙 2000255",
+        "source": "s1d1_re.lua:237-242,383-399"
+      },
+      {
+        "order": 17,
+        "step": "S17_madison2",
+        "trigger": "Madison#2 aggro / death",
+        "source": "s1d1_re.lua:276-284,402-407"
+      }
+    ],
+    "basis": "layout/name MEASURED-static; flow INFERRED from reference"
+  },
+  {
+    "eobj": 2000212,
+    "name": "沾有血污的筆記",
+    "position": [
+      320.813,
+      47.8625,
+      -130.7763
+    ],
+    "gimmick": {
+      "eventHandler": 1048585,
+      "handlerType": 16,
+      "sgb": 2221,
+      "popType": 1,
+      "target": true
+    },
+    "flow": [
+      {
+        "order": 1,
+        "step": "S01_sequence0",
+        "trigger": "beginSequence0",
+        "source": "s1d1_re.lua:314-339"
+      }
+    ],
+    "basis": "layout/name MEASURED-static; flow INFERRED from reference"
+  },
+  {
+    "eobj": 2000216,
+    "name": "隱藏開關",
+    "position": [
+      62.9079,
+      33.9695,
+      -31.1723
+    ],
+    "gimmick": {
+      "eventHandler": 983066,
+      "handlerType": 15,
+      "sgb": 0,
+      "gimmickAccessor": {
+        "row": 26,
+        "type": 4,
+        "params": [
+          2033,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "popType": 1,
+      "target": true
+    },
+    "flow": [
+      {
+        "order": 1,
+        "step": "S01_sequence0",
+        "trigger": "beginSequence0",
+        "source": "s1d1_re.lua:314-339"
+      },
+      {
+        "order": 4,
+        "step": "S04_coral_right",
+        "trigger": "touched coral == coral_color",
+        "source": "s1d1_re.lua:226-228,341-353"
+      },
+      {
+        "order": 5,
+        "step": "S05_switch_first",
+        "trigger": "interact 隱藏開關 2000216 (type 4 Message, param0=2033) before Chopper dead",
+        "source": "s1d1_re.lua:162-169,191-196"
+      },
+      {
+        "order": 8,
+        "step": "S08_switch_second",
+        "trigger": "interact 隱藏開關 after Chopper dead -> event_action -> onEventActionCast target 2000216",
+        "source": "s1d1_re.lua:170-172,231-232,355-372"
+      }
+    ],
+    "basis": "layout/name MEASURED-static; flow INFERRED from reference"
+  },
+  {
+    "eobj": 2001548,
+    "name": "沾有血污的筆記",
+    "position": [
+      320.813,
+      47.8625,
+      -130.7763
+    ],
+    "gimmick": {
+      "eventHandler": 1048586,
+      "handlerType": 16,
+      "sgb": 2221,
+      "popType": 1,
+      "target": true
+    },
+    "flow": [
+      {
+        "order": 1,
+        "step": "S01_sequence0",
+        "trigger": "beginSequence0",
+        "source": "s1d1_re.lua:314-339"
+      }
+    ],
+    "basis": "layout/name MEASURED-static; flow INFERRED from reference"
+  },
+  {
+    "eobj": 2001549,
+    "name": "沾有血污的筆記",
+    "position": [
+      320.813,
+      47.8625,
+      -130.7763
+    ],
+    "gimmick": {
+      "eventHandler": 1048587,
+      "handlerType": 16,
+      "sgb": 2221,
+      "popType": 1,
+      "target": true
+    },
+    "flow": [
+      {
+        "order": 1,
+        "step": "S01_sequence0",
+        "trigger": "beginSequence0",
+        "source": "s1d1_re.lua:314-339"
+      }
+    ],
+    "basis": "layout/name MEASURED-static; flow INFERRED from reference"
+  },
+  {
+    "eobj": 2000213,
+    "name": "藍珊瑚",
+    "position": [
+      75.8698,
+      35.1014,
+      -32.5372
+    ],
+    "gimmick": {
+      "eventHandler": 983063,
+      "handlerType": 15,
+      "sgb": 0,
+      "gimmickAccessor": {
+        "row": 23,
+        "type": 2,
+        "params": [
+          12,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "popType": 1,
+      "target": true
+    },
+    "flow": [
+      {
+        "order": 2,
+        "step": "S02_coral_touch",
+        "trigger": "player interacts with coral EObj 2000213/14/15 (GimmickAccessor type 2 InfalliblePrompt, param0=12 -> GimmickYesNo 12 \"發現了類似開關的裝置，要按下嗎？\"); only on \"Yes\" (params[0]==0)",
+        "source": "s1d1_re.lua:156-160,218-231 + servers/world/src/server/director.rs:1033-1043"
+      },
+      {
+        "order": 3,
+        "step": "S03_coral_wrong",
+        "trigger": "touched coral != coral_color",
+        "source": "s1d1_re.lua:229,299-312"
+      },
+      {
+        "order": 4,
+        "step": "S04_coral_right",
+        "trigger": "touched coral == coral_color",
+        "source": "s1d1_re.lua:226-228,341-353"
+      }
+    ],
+    "basis": "layout/name MEASURED-static; flow INFERRED from reference"
+  },
+  {
+    "eobj": 2000214,
+    "name": "紅珊瑚",
+    "position": [
+      88.7694,
+      31.1357,
+      -40.8696
+    ],
+    "gimmick": {
+      "eventHandler": 983064,
+      "handlerType": 15,
+      "sgb": 0,
+      "gimmickAccessor": {
+        "row": 24,
+        "type": 2,
+        "params": [
+          12,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "popType": 1,
+      "target": true
+    },
+    "flow": [
+      {
+        "order": 2,
+        "step": "S02_coral_touch",
+        "trigger": "player interacts with coral EObj 2000213/14/15 (GimmickAccessor type 2 InfalliblePrompt, param0=12 -> GimmickYesNo 12 \"發現了類似開關的裝置，要按下嗎？\"); only on \"Yes\" (params[0]==0)",
+        "source": "s1d1_re.lua:156-160,218-231 + servers/world/src/server/director.rs:1033-1043"
+      },
+      {
+        "order": 3,
+        "step": "S03_coral_wrong",
+        "trigger": "touched coral != coral_color",
+        "source": "s1d1_re.lua:229,299-312"
+      },
+      {
+        "order": 4,
+        "step": "S04_coral_right",
+        "trigger": "touched coral == coral_color",
+        "source": "s1d1_re.lua:226-228,341-353"
+      }
+    ],
+    "basis": "layout/name MEASURED-static; flow INFERRED from reference"
+  },
+  {
+    "eobj": 2000215,
+    "name": "綠珊瑚",
+    "position": [
+      64.9882,
+      33.6728,
+      -56.6906
+    ],
+    "gimmick": {
+      "eventHandler": 983065,
+      "handlerType": 15,
+      "sgb": 0,
+      "gimmickAccessor": {
+        "row": 25,
+        "type": 2,
+        "params": [
+          12,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "popType": 1,
+      "target": true
+    },
+    "flow": [
+      {
+        "order": 2,
+        "step": "S02_coral_touch",
+        "trigger": "player interacts with coral EObj 2000213/14/15 (GimmickAccessor type 2 InfalliblePrompt, param0=12 -> GimmickYesNo 12 \"發現了類似開關的裝置，要按下嗎？\"); only on \"Yes\" (params[0]==0)",
+        "source": "s1d1_re.lua:156-160,218-231 + servers/world/src/server/director.rs:1033-1043"
+      },
+      {
+        "order": 3,
+        "step": "S03_coral_wrong",
+        "trigger": "touched coral != coral_color",
+        "source": "s1d1_re.lua:229,299-312"
+      },
+      {
+        "order": 4,
+        "step": "S04_coral_right",
+        "trigger": "touched coral == coral_color",
+        "source": "s1d1_re.lua:226-228,341-353"
+      }
+    ],
+    "basis": "layout/name MEASURED-static; flow INFERRED from reference"
+  },
+  {
+    "eobj": 2001505,
+    "name": null,
+    "position": [
+      95.5106,
+      26.6207,
+      -67.8537
+    ],
+    "gimmick": {
+      "eventHandler": 0,
+      "handlerType": 0,
+      "sgb": 0,
+      "popType": 1,
+      "target": true
+    },
+    "flow": [
+      {
+        "order": 5,
+        "step": "S05_switch_first",
+        "trigger": "interact 隱藏開關 2000216 (type 4 Message, param0=2033) before Chopper dead",
+        "source": "s1d1_re.lua:162-169,191-196"
+      },
+      {
+        "order": 6,
+        "step": "S06_chopper_aggro_seal",
+        "trigger": "Chopper aggro (npc_behavior.rs:497 -> on_actor_aggro)",
+        "source": "servers/world/src/server/director.rs:417-433,394-404"
+      },
+      {
+        "order": 7,
+        "step": "S07_chopper_death",
+        "trigger": "onActorDeath BNPC_CHOPPER 4035011",
+        "source": "s1d1_re.lua:258-264 + servers/world/src/server/director.rs:337-340,406-415,215-223"
+      }
+    ],
+    "basis": "layout/name MEASURED-static; flow INFERRED from reference"
+  },
+  {
+    "eobj": 2000700,
+    "name": "捷徑",
+    "position": [
+      344.7057,
+      43.7816,
+      -217.366
+    ],
+    "gimmick": {
+      "eventHandler": 983114,
+      "handlerType": 15,
+      "sgb": 2629,
+      "gimmickAccessor": {
+        "row": 74,
+        "type": 5,
+        "params": [
+          36,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "popType": 1,
+      "target": true
+    },
+    "flow": [
+      {
+        "order": 7,
+        "step": "S07_chopper_death",
+        "trigger": "onActorDeath BNPC_CHOPPER 4035011",
+        "source": "s1d1_re.lua:258-264 + servers/world/src/server/director.rs:337-340,406-415,215-223"
+      },
+      {
+        "order": 8,
+        "step": "S08_switch_second",
+        "trigger": "interact 隱藏開關 after Chopper dead -> event_action -> onEventActionCast target 2000216",
+        "source": "s1d1_re.lua:170-172,231-232,355-372"
+      },
+      {
+        "order": 20,
+        "step": "S20_denn_death_complete",
+        "trigger": "onActorDeath BNPC_DENN 3978771",
+        "source": "s1d1_re.lua:285-295 + servers/world/src/server/director.rs:224-230,854-889"
+      }
+    ],
+    "basis": "layout/name MEASURED-static; flow INFERRED from reference"
+  },
+  {
+    "eobj": 2000217,
+    "name": "暗門",
+    "position": [
+      59.0,
+      32.0,
+      -35.0
+    ],
+    "gimmick": {
+      "eventHandler": 0,
+      "handlerType": 0,
+      "sgb": 0,
+      "popType": 1,
+      "target": true
+    },
+    "flow": [
+      {
+        "order": 8,
+        "step": "S08_switch_second",
+        "trigger": "interact 隱藏開關 after Chopper dead -> event_action -> onEventActionCast target 2000216",
+        "source": "s1d1_re.lua:170-172,231-232,355-372"
+      }
+    ],
+    "basis": "layout/name MEASURED-static; flow INFERRED from reference"
+  },
+  {
+    "eobj": 2001507,
+    "name": null,
+    "position": [
+      -2.8411,
+      23.1146,
+      38.0904
+    ],
+    "gimmick": {
+      "eventHandler": 0,
+      "handlerType": 0,
+      "sgb": 0,
+      "popType": 1,
+      "target": true
+    },
+    "flow": [
+      {
+        "order": 8,
+        "step": "S08_switch_second",
+        "trigger": "interact 隱藏開關 after Chopper dead -> event_action -> onEventActionCast target 2000216",
+        "source": "s1d1_re.lua:170-172,231-232,355-372"
+      },
+      {
+        "order": 9,
+        "step": "S09_madison1",
+        "trigger": "Madison#1 aggro / death",
+        "source": "s1d1_re.lua:265-271"
+      }
+    ],
+    "basis": "layout/name MEASURED-static; flow INFERRED from reference"
+  },
+  {
+    "eobj": 2000225,
+    "name": "舷梯門",
+    "position": [
+      -35.3,
+      24.0,
+      60.8
+    ],
+    "gimmick": {
+      "eventHandler": 0,
+      "handlerType": 0,
+      "sgb": 0,
+      "popType": 1,
+      "target": true
+    },
+    "flow": [
+      {
+        "order": 9,
+        "step": "S09_madison1",
+        "trigger": "Madison#1 aggro / death",
+        "source": "s1d1_re.lua:265-271"
+      }
+    ],
+    "basis": "layout/name MEASURED-static; flow INFERRED from reference"
+  },
+  {
+    "eobj": 2000250,
+    "name": "船長室的鑰匙",
+    "position": [
+      -100.625,
+      15.6,
+      137.1507
+    ],
+    "gimmick": {
+      "eventHandler": 983074,
+      "handlerType": 15,
+      "sgb": 1652,
+      "gimmickAccessor": {
+        "row": 34,
+        "type": 1,
+        "params": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "popType": 2,
+      "target": false
+    },
+    "flow": [
+      {
+        "order": 10,
+        "step": "S10_keyholder_cq_key",
+        "trigger": "onActorDeath 蛇鱗海盜 3981878",
+        "source": "s1d1_re.lua:272-273"
+      },
+      {
+        "order": 11,
+        "step": "S11_pickup_cq_key",
+        "trigger": "interact 船長室的鑰匙 2000250 (type 1 Interactable)",
+        "source": "s1d1_re.lua:174-176,243-246"
+      }
+    ],
+    "basis": "layout/name MEASURED-static; flow INFERRED from reference"
+  },
+  {
+    "eobj": 2000227,
+    "name": "船長室的門",
+    "position": [
+      -95.0447,
+      20.5131,
+      172.0396
+    ],
+    "gimmick": {
+      "eventHandler": 983068,
+      "handlerType": 15,
+      "sgb": 0,
+      "gimmickAccessor": {
+        "row": 28,
+        "type": 3,
+        "params": [
+          44,
+          2068,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "popType": 1,
+      "target": true
+    },
+    "flow": [
+      {
+        "order": 12,
+        "step": "S12_cq_door",
+        "trigger": "interact 船長室的門 2000227 (type 3 FalliblePrompt params [44,2068])",
+        "source": "s1d1_re.lua:180-182,247-251,200-201"
+      }
+    ],
+    "basis": "layout/name MEASURED-static; flow INFERRED from reference"
+  },
+  {
+    "eobj": 2000255,
+    "name": "海人門的鑰匙",
+    "position": [
+      -95.5153,
+      20.0,
+      177.1978
+    ],
+    "gimmick": {
+      "eventHandler": 983079,
+      "handlerType": 15,
+      "sgb": 1652,
+      "gimmickAccessor": {
+        "row": 39,
+        "type": 1,
+        "params": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "popType": 2,
+      "target": false
+    },
+    "flow": [
+      {
+        "order": 13,
+        "step": "S13_cq_reaver_death",
+        "trigger": "onActorDeath 3282344",
+        "source": "s1d1_re.lua:274-275"
+      },
+      {
+        "order": 14,
+        "step": "S14_pickup_wr_key",
+        "trigger": "interact 海人門的鑰匙 2000255",
+        "source": "s1d1_re.lua:237-242,383-399"
+      }
+    ],
+    "basis": "layout/name MEASURED-static; flow INFERRED from reference"
+  },
+  {
+    "eobj": 2001540,
+    "name": null,
+    "position": [
+      -163.5986,
+      8.0264,
+      214.0301
+    ],
+    "gimmick": {
+      "eventHandler": 0,
+      "handlerType": 0,
+      "sgb": 0,
+      "popType": 1,
+      "target": true
+    },
+    "flow": [
+      {
+        "order": 14,
+        "step": "S14_pickup_wr_key",
+        "trigger": "interact 海人門的鑰匙 2000255",
+        "source": "s1d1_re.lua:237-242,383-399"
+      },
+      {
+        "order": 17,
+        "step": "S17_madison2",
+        "trigger": "Madison#2 aggro / death",
+        "source": "s1d1_re.lua:276-284,402-407"
+      }
+    ],
+    "basis": "layout/name MEASURED-static; flow INFERRED from reference"
+  },
+  {
+    "eobj": 2000231,
+    "name": "海人門",
+    "position": [
+      -130.6,
+      16.0,
+      156.8
+    ],
+    "gimmick": {
+      "eventHandler": 983072,
+      "handlerType": 15,
+      "sgb": 0,
+      "gimmickAccessor": {
+        "row": 32,
+        "type": 3,
+        "params": [
+          45,
+          2068,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "popType": 1,
+      "target": true
+    },
+    "flow": [
+      {
+        "order": 15,
+        "step": "S15_wr_gate",
+        "trigger": "interact 海人門 2000231 (type 3, params [45,2068])",
+        "source": "s1d1_re.lua:183-185,252-254,202-203"
+      }
+    ],
+    "basis": "layout/name MEASURED-static; flow INFERRED from reference"
+  },
+  {
+    "eobj": 2000232,
+    "name": "處罰室的門",
+    "position": [
+      -36.0,
+      16.5,
+      163.3
+    ],
+    "gimmick": {
+      "eventHandler": 983073,
+      "handlerType": 15,
+      "sgb": 0,
+      "gimmickAccessor": {
+        "row": 33,
+        "type": 3,
+        "params": [
+          46,
+          2068,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "popType": 1,
+      "target": true
+    },
+    "flow": [
+      {
+        "order": 16,
+        "step": "S16_hole_optional",
+        "trigger": "optional 處罰室 branch: key 2000256 (layout fixed) and door 2000232 (type 3, params [46,2068])",
+        "source": "s1d1_re.lua:174-179,198-199,233-236,252-254"
+      }
+    ],
+    "basis": "layout/name MEASURED-static; flow INFERRED from reference"
+  },
+  {
+    "eobj": 2000256,
+    "name": "處罰室的鑰匙",
+    "position": [
+      -38.0766,
+      17.2327,
+      158.8394
+    ],
+    "gimmick": {
+      "eventHandler": 983080,
+      "handlerType": 15,
+      "sgb": 1652,
+      "gimmickAccessor": {
+        "row": 40,
+        "type": 1,
+        "params": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "popType": 1,
+      "target": false
+    },
+    "flow": [
+      {
+        "order": 16,
+        "step": "S16_hole_optional",
+        "trigger": "optional 處罰室 branch: key 2000256 (layout fixed) and door 2000232 (type 3, params [46,2068])",
+        "source": "s1d1_re.lua:174-179,198-199,233-236,252-254"
+      }
+    ],
+    "basis": "layout/name MEASURED-static; flow INFERRED from reference"
+  },
+  {
+    "eobj": 2000236,
+    "name": "舷梯門",
+    "position": [
+      -190.0,
+      7.0,
+      252.0
+    ],
+    "gimmick": {
+      "eventHandler": 0,
+      "handlerType": 0,
+      "sgb": 0,
+      "popType": 1,
+      "target": true
+    },
+    "flow": [
+      {
+        "order": 17,
+        "step": "S17_madison2",
+        "trigger": "Madison#2 aggro / death",
+        "source": "s1d1_re.lua:276-284,402-407"
+      }
+    ],
+    "basis": "layout/name MEASURED-static; flow INFERRED from reference"
+  },
+  {
+    "eobj": 2001509,
+    "name": null,
+    "position": [
+      -305.302,
+      5.5429,
+      275.7509
+    ],
+    "gimmick": {
+      "eventHandler": 0,
+      "handlerType": 0,
+      "sgb": 0,
+      "popType": 1,
+      "target": true
+    },
+    "flow": [
+      {
+        "order": 17,
+        "step": "S17_madison2",
+        "trigger": "Madison#2 aggro / death",
+        "source": "s1d1_re.lua:276-284,402-407"
+      },
+      {
+        "order": 19,
+        "step": "S19_denn_fight",
+        "trigger": "Denn aggro",
+        "source": "servers/world/src/server/director.rs:417-433"
+      },
+      {
+        "order": 20,
+        "step": "S20_denn_death_complete",
+        "trigger": "onActorDeath BNPC_DENN 3978771",
+        "source": "s1d1_re.lua:285-295 + servers/world/src/server/director.rs:224-230,854-889"
+      }
+    ],
+    "basis": "layout/name MEASURED-static; flow INFERRED from reference"
+  },
+  {
+    "eobj": 2000139,
+    "name": "退出點",
+    "position": [
+      -314.2791,
+      5.6306,
+      348.7356
+    ],
+    "gimmick": {
+      "eventHandler": 983045,
+      "handlerType": 15,
+      "sgb": 1629,
+      "gimmickAccessor": {
+        "row": 5,
+        "type": 6,
+        "params": [
+          8,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "popType": 1,
+      "target": true
+    },
+    "flow": [
+      {
+        "order": 20,
+        "step": "S20_denn_death_complete",
+        "trigger": "onActorDeath BNPC_DENN 3978771",
+        "source": "s1d1_re.lua:285-295 + servers/world/src/server/director.rs:224-230,854-889"
+      }
+    ],
+    "basis": "layout/name MEASURED-static; flow INFERRED from reference"
+  }
+]

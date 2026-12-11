@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "content_id": 4,
+  "territory": 1036,
+  "boss": {
+    "name": "麥迪森船長",
+    "bnpc_name_id": 1382,
+    "bnpc_base_id": 416
+  },
+  "auto_attack": {
+    "skill": 7,
+    "interval": 3.0,
+    "basis": "INFERRED",
+    "source": "MonsterSkills.cs AutoSeconds; Action存在不等於實際攻擊間隔"
+  },
+  "entries": [
+    {
+      "when": {
+        "every": 20.0,
+        "start": 0
+      },
+      "skill": 1000,
+      "target": "tank",
+      "basis": "INFERRED",
+      "source": "existing MonsterSkills.cs minimum sheet recast6 / default10 and current row firstUse; scalar cast/recast see native-actions.json",
+      "original_first_use": "OPEN"
+    },
+    {
+      "when": {
+        "hp_below": 50
+      },
+      "summon": {
+        "name": "壞血野狗",
+        "count": 4,
+        "bnpc_name_id": 1205
+      },
+      "basis": "INFERRED",
+      "source": "Sapphire Madison2 Hounds; LogMessage2038 confirms wording; exact placement pairing unresolved in reference"
+    }
+  ],
+  "status": "INFERRED current-engine scheduling proposal; original boss rotation OPEN"
+}
