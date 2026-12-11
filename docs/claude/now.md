@@ -19,7 +19,7 @@
 | 提交 | 里程碑測試通過後提交並推送 main（擁有者在開工指令裡同意才做） | 每項任務完成後只提交 work/codex/ |
 | 實機 | 只有 Claude Code，一次一個 | 不啟動遊戲，不跑會監聽連接埠的東西 |
 
-- 提交一律寫明路徑：`git commit -m "…" -- <路徑>`。不要用 `git add -A` 或 `git add .`，也不要留著已暫存但沒提交的檔案，不然會被另一邊的提交帶走。
+- 提交一律寫明路徑：先 `git add -- <路徑>`，再 `git commit -m "…" -- <路徑>`。不要用 `git add -A` 或 `git add .`，也不要留著已暫存但沒提交的檔案，不然會被另一邊的提交帶走。
 - 遇到 index.lock 表示另一邊正在用 git，等幾秒再試，不要刪那個檔案。
 - 推送前先 `git pull --rebase`（兩邊用同一個本機儲存庫時通常不需要）。不要強制推送。
 - Codex 要改 work/codex 以外的檔案時做成修補檔，由 Claude Code 審過再套用。
@@ -29,7 +29,7 @@
 主對話用中階模型。最高階只留給實機線的通訊協定問題。量大的閱讀交給子代理人，只收結論。
 
 1. 取回最新的說明：`git fetch origin claude/handbook`，再 `git checkout FETCH_HEAD -- docs/claude tools/claude`。讀這一份與 code-check.md 第 2、3 節，其他檔案用到再讀。
-2. 套用 claude/offline-01：照 docs/claude/offline-01.md。跑 `python work/original-client-run/test_quest_battle_result.py`、`python tools/claude/check_capabilities.py`，再跑一次前端整套（`sh work/e14/run-suites.sh <新資料夾> python`）當作今晚的基準。通過就是第一個里程碑。
+2. 套用 claude/offline-01：`git fetch origin claude/offline-01`，再 `git checkout FETCH_HEAD -- docs/claude/offline-01.md tools/claude/check_capabilities.py tools/claude/tests/test_capabilities.py work/original-client-run/scene_flow.py work/original-client-run/test_quest_battle_result.py`。說明在取回的 docs/claude/offline-01.md。跑 `python work/original-client-run/test_quest_battle_result.py`、`python tools/claude/check_capabilities.py`，再跑一次前端整套（`sh work/e14/run-suites.sh <新資料夾> python`）當作今晚的基準。通過就是第一個里程碑。
 3. 過場動畫能力（code-check.md 第 3 節第 2 包的五處修改）。前端與規則端的能力清單同一批加上 cutscene，改完跑 check_capabilities.py 與兩邊的檢查。規則端要能提供 182，烏爾達哈的第一個主線 66130 才走得通。
 4. 實機驗證 66130（烏爾達哈）與 65575（格里達尼亞）。**停**：告訴擁有者要開遊戲、走哪幾步、看什麼。代理人不送任何輸入。
 5. 等擁有者或等實機的空檔：審 Codex 的 work/codex/event-enemy/event-enemy-wiring.patch。審過就套用、建置、跑 Quests.Checks。要不要在能力清單加 event-enemy 由你決定，加的話兩邊同一批，並改掉兩處寫死的任務數。驗收任務 65938。
