@@ -1,0 +1,198 @@
+{
+  "tier": "MEASURED-static",
+  "base": "a55dd3f59114adab7bce6e92b7b5fc5f2add43f7",
+  "note": "lines from pinned before snapshots, except already-relative Play-Original and unchanged OS modules read from disk",
+  "rows": [
+    {
+      "file": "Play-Original.ps1",
+      "lines": [
+        20
+      ],
+      "target": "專案根",
+      "use": "目前玩家入口",
+      "note": "現行已由腳本目錄導出；未修改"
+    },
+    {
+      "file": "work/original-front-build.sh",
+      "lines": [
+        4
+      ],
+      "target": "專案根",
+      "use": "建置入口",
+      "note": "提案由腳本位置找專案根"
+    },
+    {
+      "file": "work/e14/run-suites.sh",
+      "lines": [
+        4
+      ],
+      "target": "專案根",
+      "use": "全套測試入口",
+      "note": "提案導出根、OUT轉絕對、引用含空白路徑；本輪禁止執行整套"
+    },
+    {
+      "file": "work/original-client-run/run_e1.ps1",
+      "lines": [
+        3
+      ],
+      "target": "專案根／Python",
+      "use": "玩家入口呼叫",
+      "note": "提案PSScriptRoot與相對venv；userdata參數加引號"
+    },
+    {
+      "file": "work/original-client-run/run_e3.ps1",
+      "lines": [
+        15
+      ],
+      "target": "專案根／Python",
+      "use": "實驗入口",
+      "note": "提案PSScriptRoot與相對venv"
+    },
+    {
+      "file": "work/original-client-run/run_e3.ps1",
+      "lines": [
+        25
+      ],
+      "target": "專案根／SDK",
+      "use": "實驗-Bridge分支",
+      "note": "提案共用projectRoot"
+    },
+    {
+      "file": "work/original-client-run/level_packets.py",
+      "lines": [
+        233
+      ],
+      "target": "素材提取",
+      "use": "僅 --build / _regen",
+      "note": "平時runtime讀已生成JSON；提案只在生成分支讀集中設定"
+    },
+    {
+      "file": "work/original-client-run/weather_front.py",
+      "lines": [
+        142
+      ],
+      "target": "素材提取",
+      "use": "僅 build()",
+      "note": "平時runtime讀weather-rates.json；提案只在生成分支讀集中設定"
+    },
+    {
+      "file": "work/original-client-run/sheets/_s.py",
+      "lines": [
+        3,
+        5,
+        6
+      ],
+      "target": "素材提取／專案內schema",
+      "use": "離線生成器共用loader",
+      "note": "提案named_tables設定＋ROOT相對schema"
+    },
+    {
+      "file": "work/original-client-run/sheets/build.py",
+      "lines": [
+        5,
+        6,
+        11,
+        66,
+        120
+      ],
+      "target": "素材提取／state參考／data輸出",
+      "use": "離線生成器",
+      "note": "提案ROOT相對；本輪沒有讀取其中state路徑或執行生成器"
+    },
+    {
+      "file": "work/original-client-run/sheets/gen_bnpc_models.py",
+      "lines": [
+        7,
+        8,
+        11,
+        28
+      ],
+      "target": "state參考／data輸出",
+      "use": "離線生成器",
+      "note": "提案ROOT相對；沒有執行"
+    },
+    {
+      "file": "work/original-client-run/sheets/gen_charamake.py",
+      "lines": [
+        14,
+        170
+      ],
+      "target": "素材提取",
+      "use": "離線生成器",
+      "note": "提案named_tables設定"
+    },
+    {
+      "file": "work/original-client-run/sheets/gen_level_health.py",
+      "lines": [
+        16
+      ],
+      "target": "素材提取",
+      "use": "歷史HP生成器",
+      "note": "只修路徑；原式implementation_choice未改"
+    },
+    {
+      "file": "work/lane-jobquests/build_jobquests.py",
+      "lines": [
+        22
+      ],
+      "target": "素材提取",
+      "use": "離線任務工具",
+      "note": "提案named_tables設定"
+    },
+    {
+      "file": "work/quest-data/common.py",
+      "lines": [
+        15
+      ],
+      "target": "素材提取",
+      "use": "本機未追蹤任務工具",
+      "note": "獨立SHA基準補丁，不可從固定Git提交重建本檔"
+    },
+    {
+      "file": "tools/story/build_quest_scenes.py",
+      "lines": [
+        31
+      ],
+      "target": "nj4h96",
+      "use": "離線場景工具",
+      "note": "提案asset_pack設定；opening_flow間接共用B.PACK"
+    },
+    {
+      "file": "tools/story/cutb_parse.py",
+      "lines": [
+        31
+      ],
+      "target": "nj4h96",
+      "use": "離線CUTB工具",
+      "note": "提案asset_pack設定；其他copy/cache行為沒有執行"
+    },
+    {
+      "file": "tools/story/crosscheck_pack_quests.py",
+      "lines": [
+        25
+      ],
+      "target": "nj4h96",
+      "use": "離線核對工具",
+      "note": "提案asset_pack與named_tables設定"
+    },
+    {
+      "file": "work/original-client-run/net_guard.py",
+      "lines": [
+        165,
+        221
+      ],
+      "target": "Windows系統DLL",
+      "use": "防護模組",
+      "note": "OS依賴不跟專案移動；未修改"
+    },
+    {
+      "file": "work/original-client-run/store_overlay.py",
+      "lines": [
+        98
+      ],
+      "target": "瀏覽器安裝",
+      "use": "條件式商城覆蓋",
+      "note": "OS／瀏覽器依賴；未啟動或修改"
+    }
+  ]
+}

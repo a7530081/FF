@@ -1,0 +1,1 @@
+任務4：寫死路徑盤點與修補提案。沿用1080筆／699檔聚焦結果，完成17檔Git基準補丁與1檔本機SHA基準補丁；主入口與選定生成器改相對路徑／集中設定。13 Python AST、2 PowerShell Parser、2 sh -n與副本apply-check通過；未套用、未啟動遊戲／服務。產出：work/codex/paths/report.md、relocatable-paths.patch、local-quest-data.patch、source-paths.csv、validation.json。未覆蓋歷史工具仍保留硬路徑；實際搬家與venv/game連結由Claude或使用者驗證。需要決定：審閱並選擇套用範圍，尤其本機未追蹤common.py補丁。

@@ -1,0 +1,412 @@
+--- /dev/null
++++ b/tools/project_paths.py
+@@ -0,0 +1,21 @@
++"""Project-relative external data paths; this module never opens a game or writes data."""
++from pathlib import Path
++import json
++import os
++
++PROJECT_ROOT = Path(__file__).resolve().parents[1]
++
++def local_paths(config_path=None):
++    selected = config_path or os.environ.get("FF_LOCAL_PATHS_CONFIG") or PROJECT_ROOT / "local-paths.json"
++    path = Path(selected).expanduser()
++    if not path.is_absolute():
++        path = PROJECT_ROOT / path
++    values = json.loads(path.read_text(encoding="utf-8-sig"))
++    result = {}
++    for key in ("game_install", "named_tables", "asset_pack"):
++        value = values.get(key)
++        if not isinstance(value, str) or not value.strip():
++            raise ValueError(f"Missing local path setting: {key}")
++        target = Path(os.path.expandvars(value)).expanduser()
++        result[key] = target if target.is_absolute() else PROJECT_ROOT / target
++    return result
+--- /dev/null
++++ b/local-paths.json
+@@ -0,0 +1,5 @@
++{
++  "game_install": "D:/Download/FINAL FANTASY XIV TC",
++  "named_tables": "D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd",
++  "asset_pack": "D:/Download/nj4h96"
++}
+--- a/work/original-client-run/run_e1.ps1
++++ b/work/original-client-run/run_e1.ps1
+@@ -1,16 +1,17 @@
+ param([int]$Seconds=80,[int]$WorldId=0)
+ $ErrorActionPreference='Stop'
+-$run="D:\Download\remake\work\original-client-run"
++$projectRoot = (Resolve-Path (Join-Path $PSScriptRoot "../..")).Path
++$run=$PSScriptRoot
+ $hosts = (1..12 + 98 | ForEach-Object { "DEV.LobbyHost{0:D2}=127.0.0.1 DEV.LobbyPort{0:D2}=54994" -f $_ }) -join ' '
+-$a = "DEV.TestSID=0000000000000000000000000000000000000000000000000000000000000000 $hosts DEV.GMServerHost=127.0.0.1 DEV.SaveDataBankHost=127.0.0.1 SYS.resetConfig=0 DEV.DataPathType=1 DEV.UseSqPack=1 DEV.MaxEntitledExpansionID=5 ver=2026.11.05.0000.0000 UserPath=$run\userdata"
++$a = "DEV.TestSID=0000000000000000000000000000000000000000000000000000000000000000 $hosts DEV.GMServerHost=127.0.0.1 DEV.SaveDataBankHost=127.0.0.1 SYS.resetConfig=0 DEV.DataPathType=1 DEV.UseSqPack=1 DEV.MaxEntitledExpansionID=5 ver=2026.11.05.0000.0000 UserPath=`"$run\userdata`""
+ if ($WorldId -gt 0) { $a += " SYS.WorldId=$WorldId" }   # stage C experiment: lobby slot from World row (see docs/original-client-e1.md)
+ $env:PYTHONIOENCODING='utf-8'
+-$out = & "D:\Download\remake\work\original-client-study\venv\Scripts\python.exe" -B "$run\launch_mem.py" "$run\game\ffxiv_dx11.exe" $a "$run\game"
++$out = & "$projectRoot\work\original-client-study\venv\Scripts\python.exe" -B "$run\launch_mem.py" "$run\game\ffxiv_dx11.exe" $a "$run\game"
+ if ($LASTEXITCODE -ne 0 -or -not ($out -match '^\d+$')) { "LAUNCH FAILED: $out"; exit 1 }
+ $gpid=[int]$out; $p=Get-Process -Id $gpid
+ $log="$run\logs\conn-watch.log"; "start $(Get-Date -Format o) pid=$gpid" | Out-File $log -Append -Encoding utf8
+ $ErrorActionPreference='SilentlyContinue'
+-$killed=$false; $sw=[Diagnostics.Stopwatch]::StartNew(); $seen=@{}; $markAt=$false; $vpy="D:\Download\remake\work\original-client-study\venv\Scripts\python.exe"
++$killed=$false; $sw=[Diagnostics.Stopwatch]::StartNew(); $seen=@{}; $markAt=$false; $vpy="$projectRoot\work\original-client-study\venv\Scripts\python.exe"
+ "E14_NET_GUARD=$(if ($env:E14_NET_GUARD) { $env:E14_NET_GUARD } else { 'default 1' }) E5_NO_NET_VERIFY=$(if ($env:E5_NO_NET_VERIFY) { $env:E5_NO_NET_VERIFY } else { 'default 1' })" | Out-File $log -Append -Encoding utf8
+ while ($sw.Elapsed.TotalSeconds -lt $Seconds -and -not $p.HasExited) {
+   $c = @(); try { $c = Get-NetTCPConnection -OwningProcess $gpid -ErrorAction Stop } catch { $c = @() }; $c = $c | Where-Object { $_.State -ne 'Listen' }
+--- a/work/original-client-run/run_e3.ps1
++++ b/work/original-client-run/run_e3.ps1
+@@ -12,7 +12,8 @@
+ # (E3_AUTO_START=1, E3_AUTO_CHARA=0); add '--chara-state <per-run folder>\lobby-characters.json' to -ServerArgs for lobby records.
+ param([string]$Name='e3', [string]$ServerArgs='', [int]$Seconds=240, [switch]$AutoLogin, [switch]$SelectOnly, [int]$Shots=12, [double]$ShotEvery=15, [switch]$KeepGame, [switch]$NoGame, [switch]$Bridge, [switch]$CastQueue, [string]$BridgeArgs='--start-near-monster', [string]$BridgeState='state\original-client-runs', [switch]$ShotTrigger, [switch]$StatusProbe, [switch]$FlightProbe, [int]$Burst=4, [double]$BurstEvery=0.15)
+ $ErrorActionPreference='Stop'
+-$run="D:\Download\remake\work\original-client-run"; $py="D:\Download\remake\work\original-client-study\venv\Scripts\python.exe"
++$projectRoot = (Resolve-Path (Join-Path $PSScriptRoot "../..")).Path
++$run=$PSScriptRoot; $py="$projectRoot\work\original-client-study\venv\Scripts\python.exe"
+ Set-Location $run
+ # E16: refuse before anything starts when Windows has no physical display (read-only check, never wakes anything); -NoGame needs none
+ if (-not $NoGame) { . "$run\display_check.ps1"; $disp = Test-PhysicalDisplay; if (-not $disp.Ok) { $disp.Message; "($($disp.Detail))"; exit 2 } }
+@@ -22,7 +23,7 @@
+ $host_=$null
+ if ($Bridge) {
+   if (Get-NetTCPConnection -State Listen -LocalPort 54996 -ErrorAction SilentlyContinue) { "PORT 54996 BUSY"; exit 1 }
+-  $root="D:\Download\remake"; $env:DOTNET_CLI_HOME="$root\work\engine_route\dotnet-home"
++  $root=$projectRoot; $env:DOTNET_CLI_HOME="$root\work\engine_route\dotnet-home"
+   $dll="$root\work\original-front-build\bin\Reimagined.OriginalFront\release\Reimagined.OriginalFront.dll"
+   if (-not (Test-Path $dll)) { "BRIDGE NOT BUILT: sh work/original-front-build.sh"; exit 1 }
+   $hargs=('"{0}" --project-root "{1}" --state "{1}\{2}" --port 54996 {3}' -f $dll, $root, $BridgeState, $BridgeArgs).Trim()
+--- a/work/original-front-build.sh
++++ b/work/original-front-build.sh
+@@ -1,13 +1,14 @@
+ #!/bin/sh
+ # build the original-client bridge into work/original-front-build (never the default Release output) and optionally self-test
+ # E16: fails on dotnet's own exit code (E15 ran a stale DLL because only " error " lines were grepped)
+-cd /d/Download/remake
++SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd) || exit 1
++cd "$SCRIPT_DIR/.." || exit 1
+ export DOTNET_CLI_HOME=$PWD/work/engine_route/dotnet-home NUGET_PACKAGES=$PWD/work/engine_route/nuget MSBuildEnableWorkloadResolver=false
+ LOG=work/original-front-build/last-build.log
+ mkdir -p work/original-front-build
+-work/engine_route/dotnet/dotnet.exe build src/Reimagined.OriginalFront/Reimagined.OriginalFront.csproj -c Release --artifacts-path work/original-front-build -m:1 -p:BuildInParallel=false > $LOG 2>&1
++work/engine_route/dotnet/dotnet.exe build src/Reimagined.OriginalFront/Reimagined.OriginalFront.csproj -c Release --artifacts-path work/original-front-build -m:1 -p:BuildInParallel=false > "$LOG" 2>&1
+ RC=$?
+-grep -E "error|warning CS" $LOG | sort -u | head -20
++grep -E "error|warning CS" "$LOG" | sort -u | head -20
+ if [ $RC -ne 0 ]; then echo "BUILD FAILED exit $RC (see $LOG); the DLL in work/original-front-build is STALE"; exit $RC; fi
+ echo "BUILD OK"
+ [ "$1" = test ] && work/engine_route/dotnet/dotnet.exe work/original-front-build/bin/Reimagined.OriginalFront/release/Reimagined.OriginalFront.dll --project-root "$PWD" --self-test 2>&1 | tail -40
+--- a/work/e14/run-suites.sh
++++ b/work/e14/run-suites.sh
+@@ -1,55 +1,58 @@
+ #!/bin/sh
+ # E14 suite runner (E13 + Travel.Checks + travel data check): usage run-suites.sh <outdir> [dotnet|python|all]
+ # Builds and runs every .NET suite, JobSim goldens, OriginalFront self-test, python tests. Logs in <outdir>/logs.
+-ROOT=/d/Download/remake
+-cd $ROOT
+-OUT=${1:-work/e14/suites}; WHAT=${2:-all}; mkdir -p $OUT/logs
+-R=$ROOT/work/engine_route
+-export DOTNET_CLI_HOME=$R/dotnet-home NUGET_PACKAGES=$R/nuget MSBuildEnableWorkloadResolver=false DOTNET_NOLOGO=1
++SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd) || exit 1
++ROOT=$(CDPATH= cd -- "$SCRIPT_DIR/../.." && pwd) || exit 1
++cd "$ROOT" || exit 1
++OUT=${1:-work/e14/suites}; WHAT=${2:-all}
++case "$OUT" in /*|[A-Za-z]:/*) ;; *) OUT="${ROOT}/$OUT" ;; esac
++mkdir -p "$OUT/logs"
++R="$ROOT/work/engine_route"
++export DOTNET_CLI_HOME="$R/dotnet-home" NUGET_PACKAGES="$R/nuget" MSBuildEnableWorkloadResolver=false DOTNET_NOLOGO=1
+ # E10 ran Server.Checks with the long story walk skipped (it is a 30+ min walk); same here
+ export FFXIV_SERVER_CHECKS_SKIP_WALK=1 PYTHONIOENCODING=utf-8
+ # E11: the HTTP host checks default to src/Reimagined.Server/bin/Release (stale); use this build
+-export FFXIV_SERVER_TEST_DLL=$ROOT/$OUT/bin/Reimagined.Server/release/Reimagined.Server.dll
+-D=$R/dotnet/dotnet.exe
+-PY=$ROOT/work/original-client-study/venv/Scripts/python.exe
+-S=$OUT/logs/summary.txt
+-: > $S
++export FFXIV_SERVER_TEST_DLL="$OUT/bin/Reimagined.Server/release/Reimagined.Server.dll"
++D="$R/dotnet/dotnet.exe"
++PY="$ROOT/work/original-client-study/venv/Scripts/python.exe"
++S="$OUT/logs/summary.txt"
++: > "$S"
+ if [ "$WHAT" != python ]; then
+ for p in Combat Runs Domain JobEngine JobQuests Server; do
+-  $D build tests/Reimagined.$p.Checks/Reimagined.$p.Checks.csproj -c Release --artifacts-path $OUT -m:1 -p:BuildInParallel=false > $OUT/logs/build-$p.log 2>&1 || echo "BUILD FAIL $p" >> $S
++  "$D" build tests/Reimagined.$p.Checks/Reimagined.$p.Checks.csproj -c Release --artifacts-path "$OUT" -m:1 -p:BuildInParallel=false > "$OUT/logs/build-$p.log" 2>&1 || echo "BUILD FAIL $p" >> "$S"
+ done
+-$D build tests/Reimagined.JobSim/Reimagined.JobSim.csproj -c Release --artifacts-path $OUT -m:1 -p:BuildInParallel=false > $OUT/logs/build-JobSim.log 2>&1 || echo "BUILD FAIL JobSim" >> $S
+-$D build src/Reimagined.OriginalFront/Reimagined.OriginalFront.csproj -c Release --artifacts-path $OUT -m:1 -p:BuildInParallel=false > $OUT/logs/build-OriginalFront.log 2>&1 || echo "BUILD FAIL OriginalFront" >> $S
++"$D" build tests/Reimagined.JobSim/Reimagined.JobSim.csproj -c Release --artifacts-path "$OUT" -m:1 -p:BuildInParallel=false > "$OUT/logs/build-JobSim.log" 2>&1 || echo "BUILD FAIL JobSim" >> "$S"
++"$D" build src/Reimagined.OriginalFront/Reimagined.OriginalFront.csproj -c Release --artifacts-path "$OUT" -m:1 -p:BuildInParallel=false > "$OUT/logs/build-OriginalFront.log" 2>&1 || echo "BUILD FAIL OriginalFront" >> "$S"
+ for p in Combat Runs JobEngine JobQuests; do
+-  timeout 2400 $D $OUT/bin/Reimagined.$p.Checks/release/Reimagined.$p.Checks.dll "$ROOT" > $OUT/logs/run-$p.log 2>&1; echo "$p exit $?" >> $S
++  timeout 2400 "$D" "$OUT/bin/Reimagined.$p.Checks/release/Reimagined.$p.Checks.dll" "$ROOT" > "$OUT/logs/run-$p.log" 2>&1; echo "$p exit $?" >> "$S"
+ done
+-timeout 1200 $D $OUT/bin/Reimagined.Domain.Checks/release/Reimagined.Domain.Checks.dll $OUT/logs/domain-checks.json > $OUT/logs/run-Domain.log 2>&1; echo "Domain exit $?" >> $S
+-timeout 3600 $D $OUT/bin/Reimagined.Server.Checks/release/Reimagined.Server.Checks.dll > $OUT/logs/run-Server.log 2>&1; echo "Server exit $?" >> $S
+-J=$OUT/bin/Reimagined.JobSim/release/Reimagined.JobSim.dll
+-timeout 3600 $D $J golden "$ROOT" $OUT/logs/golden.txt > $OUT/logs/run-golden.log 2>&1; echo "golden exit $?" >> $S
+-for m in rotation roles starters; do timeout 1800 $D $J $m "$ROOT" > $OUT/logs/run-$m.log 2>&1; echo "$m exit $?" >> $S; done
++timeout 1200 "$D" "$OUT/bin/Reimagined.Domain.Checks/release/Reimagined.Domain.Checks.dll" "$OUT/logs/domain-checks.json" > "$OUT/logs/run-Domain.log" 2>&1; echo "Domain exit $?" >> "$S"
++timeout 3600 "$D" "$OUT/bin/Reimagined.Server.Checks/release/Reimagined.Server.Checks.dll" > "$OUT/logs/run-Server.log" 2>&1; echo "Server exit $?" >> "$S"
++J="$OUT/bin/Reimagined.JobSim/release/Reimagined.JobSim.dll"
++timeout 3600 "$D" "$J" golden "$ROOT" "$OUT/logs/golden.txt" > "$OUT/logs/run-golden.log" 2>&1; echo "golden exit $?" >> "$S"
++for m in rotation roles starters; do timeout 1800 "$D" "$J" $m "$ROOT" > "$OUT/logs/run-$m.log" 2>&1; echo "$m exit $?" >> "$S"; done
+ # E13: lane check projects (items, quests). Their saves go to a scratch dir under work/e13 (path keeps the lane name the guard asks for)
+ for p in Items Quests Travel Duty Store; do   # E16: + Duty (lane-duty merge); E21: + Store (lane-store-impl merge)
+   [ -f tests/Reimagined.$p.Checks/Reimagined.$p.Checks.csproj ] || continue
+-  $D build tests/Reimagined.$p.Checks/Reimagined.$p.Checks.csproj -c Release --artifacts-path $OUT -m:1 -p:BuildInParallel=false > $OUT/logs/build-$p.log 2>&1 || echo "BUILD FAIL $p" >> $S
++  "$D" build tests/Reimagined.$p.Checks/Reimagined.$p.Checks.csproj -c Release --artifacts-path "$OUT" -m:1 -p:BuildInParallel=false > "$OUT/logs/build-$p.log" 2>&1 || echo "BUILD FAIL $p" >> "$S"
+ done
+-mkdir -p $ROOT/work/e14/tmp/lane-items $ROOT/work/e14/tmp/lane-events $ROOT/work/e14/tmp/lane-travel
+-[ -f $OUT/bin/Reimagined.Items.Checks/release/Reimagined.Items.Checks.dll ] && { REIMAGINED_ITEMS_TMP=$ROOT/work/e14/tmp/lane-items/ timeout 1200 $D $OUT/bin/Reimagined.Items.Checks/release/Reimagined.Items.Checks.dll > $OUT/logs/run-Items.log 2>&1; echo "Items exit $?" >> $S; }
+-[ -f $OUT/bin/Reimagined.Quests.Checks/release/Reimagined.Quests.Checks.dll ] && { REIMAGINED_QUESTS_TMP=$ROOT/work/e14/tmp/lane-events/ timeout 1200 $D $OUT/bin/Reimagined.Quests.Checks/release/Reimagined.Quests.Checks.dll > $OUT/logs/run-Quests.log 2>&1; echo "Quests exit $?" >> $S; }
+-[ -f $OUT/bin/Reimagined.Travel.Checks/release/Reimagined.Travel.Checks.dll ] && { REIMAGINED_TRAVEL_TMP=$ROOT/work/e14/tmp/lane-travel/ timeout 1200 $D $OUT/bin/Reimagined.Travel.Checks/release/Reimagined.Travel.Checks.dll > $OUT/logs/run-Travel.log 2>&1; echo "Travel exit $?" >> $S; }
+-mkdir -p $ROOT/work/e16/tmp/duty
+-[ -f $OUT/bin/Reimagined.Duty.Checks/release/Reimagined.Duty.Checks.dll ] && { REIMAGINED_DUTY_TMP=$ROOT/work/e16/tmp/duty timeout 1200 $D $OUT/bin/Reimagined.Duty.Checks/release/Reimagined.Duty.Checks.dll > $OUT/logs/run-Duty.log 2>&1; echo "Duty exit $?" >> $S; }
+-mkdir -p $ROOT/work/e21/tmp/lane-store-impl
+-[ -f $OUT/bin/Reimagined.Store.Checks/release/Reimagined.Store.Checks.dll ] && { REIMAGINED_STORE_TMP=$ROOT/work/e21/tmp/lane-store-impl/ REIMAGINED_STORE_DATA=$ROOT/data/original-client/store/catalogue.json timeout 1200 $D $OUT/bin/Reimagined.Store.Checks/release/Reimagined.Store.Checks.dll "$ROOT" > $OUT/logs/run-Store.log 2>&1; echo "Store exit $?" >> $S; }   # E21
+-timeout 1800 $D $OUT/bin/Reimagined.OriginalFront/release/Reimagined.OriginalFront.dll --self-test --project-root "$ROOT" > $OUT/logs/run-selftest.log 2>&1; echo "selftest exit $?" >> $S
++mkdir -p "$ROOT/work/e14/tmp/lane-items" "$ROOT/work/e14/tmp/lane-events" "$ROOT/work/e14/tmp/lane-travel"
++[ -f "$OUT/bin/Reimagined.Items.Checks/release/Reimagined.Items.Checks.dll" ] && { REIMAGINED_ITEMS_TMP="$ROOT/work/e14/tmp/lane-items/" timeout 1200 "$D" "$OUT/bin/Reimagined.Items.Checks/release/Reimagined.Items.Checks.dll" > "$OUT/logs/run-Items.log" 2>&1; echo "Items exit $?" >> "$S"; }
++[ -f "$OUT/bin/Reimagined.Quests.Checks/release/Reimagined.Quests.Checks.dll" ] && { REIMAGINED_QUESTS_TMP="$ROOT/work/e14/tmp/lane-events/" timeout 1200 "$D" "$OUT/bin/Reimagined.Quests.Checks/release/Reimagined.Quests.Checks.dll" > "$OUT/logs/run-Quests.log" 2>&1; echo "Quests exit $?" >> "$S"; }
++[ -f "$OUT/bin/Reimagined.Travel.Checks/release/Reimagined.Travel.Checks.dll" ] && { REIMAGINED_TRAVEL_TMP="$ROOT/work/e14/tmp/lane-travel/" timeout 1200 "$D" "$OUT/bin/Reimagined.Travel.Checks/release/Reimagined.Travel.Checks.dll" > "$OUT/logs/run-Travel.log" 2>&1; echo "Travel exit $?" >> "$S"; }
++mkdir -p "$ROOT/work/e16/tmp/duty"
++[ -f "$OUT/bin/Reimagined.Duty.Checks/release/Reimagined.Duty.Checks.dll" ] && { REIMAGINED_DUTY_TMP="$ROOT/work/e16/tmp/duty" timeout 1200 "$D" "$OUT/bin/Reimagined.Duty.Checks/release/Reimagined.Duty.Checks.dll" > "$OUT/logs/run-Duty.log" 2>&1; echo "Duty exit $?" >> "$S"; }
++mkdir -p "$ROOT/work/e21/tmp/lane-store-impl"
++[ -f "$OUT/bin/Reimagined.Store.Checks/release/Reimagined.Store.Checks.dll" ] && { REIMAGINED_STORE_TMP="$ROOT/work/e21/tmp/lane-store-impl/" REIMAGINED_STORE_DATA="$ROOT/data/original-client/store/catalogue.json" timeout 1200 "$D" "$OUT/bin/Reimagined.Store.Checks/release/Reimagined.Store.Checks.dll" "$ROOT" > "$OUT/logs/run-Store.log" 2>&1; echo "Store exit $?" >> "$S"; }   # E21
++timeout 1800 "$D" "$OUT/bin/Reimagined.OriginalFront/release/Reimagined.OriginalFront.dll" --self-test --project-root "$ROOT" > "$OUT/logs/run-selftest.log" 2>&1; echo "selftest exit $?" >> "$S"
+ fi
+ if [ "$WHAT" != dotnet ]; then
+-cd $ROOT/work/original-client-run
++cd "$ROOT/work/original-client-run"
+ for t in test_*.py; do
+-  timeout 1800 $PY -B $t > $ROOT/$OUT/logs/py-$t.log 2>&1; echo "$t exit $?" >> $ROOT/$S
++  timeout 1800 "$PY" -B $t > "$OUT/logs/py-$t.log" 2>&1; echo "$t exit $?" >> "$S"
+ done
+-cd $ROOT
+-timeout 600 $PY -B tools/original-client/travel/check_travel_data.py > $OUT/logs/py-check_travel_data.log 2>&1; echo "check_travel_data exit $?" >> $S
+-timeout 600 $PY -B tools/check_duty_data.py > $OUT/logs/py-check_duty_data.log 2>&1; echo "check_duty_data exit $?" >> $S   # E16 lane-duty merge
++cd "$ROOT"
++timeout 600 "$PY" -B tools/original-client/travel/check_travel_data.py > "$OUT/logs/py-check_travel_data.log" 2>&1; echo "check_travel_data exit $?" >> "$S"
++timeout 600 "$PY" -B tools/check_duty_data.py > "$OUT/logs/py-check_duty_data.log" 2>&1; echo "check_duty_data exit $?" >> "$S"   # E16 lane-duty merge
+ fi
+-echo done >> $S
++echo done >> "$S"
+--- a/work/lane-jobquests/build_jobquests.py
++++ b/work/lane-jobquests/build_jobquests.py
+@@ -19,7 +19,9 @@
+ import _msq_schema as S          # noqa: E402  (story reader)
+ import local_excel as L          # noqa: E402  (job-audit reader)
+ 
+-EXD = Path("D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd")
++sys.path.insert(0, str(ROOT / "tools"))
++from project_paths import local_paths
++EXD = local_paths()["named_tables"]
+ QSCHEMA = ROOT / "state/test-work/story-schemas/04c6c0831280e8ece7442cbd10b13e6715f9cd24.Quest.yml"
+ UI8 = ["UI8AL", "UI8AH", "UI8BL", "UI8BH", "UI8CL", "UI8CH", "UI8DL", "UI8DH", "UI8EL", "UI8EH", "UI8FL", "UI8FH"]
+ TAG = {"client-sheet": "sheet", "client-lua-static": "script", "pack-reference": "pack:work/world-evidence-pack", "video-observation": "pack:work/world-evidence-pack/v5-runtime",
+--- a/work/original-client-run/level_packets.py
++++ b/work/original-client-run/level_packets.py
+@@ -230,14 +230,16 @@
+ _SAPPHIRE_SUB = [56, 57, 60, 62, 65, 68, 70, 73, 76, 78, 82, 85, 89, 93, 96, 100, 104, 109, 113, 116, 122, 127, 133, 138,
+                  144, 150, 155, 162, 168, 173, 181, 188, 194, 202, 209, 215, 223, 229, 236, 244, 253, 263, 272, 283, 292,
+                  302, 311, 322, 331, 341]
+-_EXD = 'D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd'
++# External EXD location is resolved only by the offline _regen branch.
+ 
+ 
+ def _regen():
+     from pathlib import Path
+     sys.path.insert(0, os.path.join(ROOT, 'tools', 'job_audit'))
+     from local_excel import read_sheet
+-    exd = Path(_EXD)
++    sys.path.insert(0, os.path.join(ROOT, "tools"))
++    from project_paths import local_paths
++    exd = local_paths()["named_tables"]
+     schemas = Path(ROOT) / 'tools' / 'job_audit' / 'schemas'
+     pg = read_sheet(exd, 'ParamGrow')                      # no local schema: columns named by EXDSchema order (below)
+     pg_names = ['ExpToNext', 'MpModifier', 'BaseSpeed', 'LevelModifier', 'HuntingLogExpReward', 'MonsterNoteSeals',
+@@ -376,7 +378,9 @@
+     from pathlib import Path
+     sys.path.insert(0, os.path.join(ROOT, 'tools', 'job_audit'))
+     from local_excel import read_sheet
+-    exd = Path(_EXD)
++    sys.path.insert(0, os.path.join(ROOT, "tools"))
++    from project_paths import local_paths
++    exd = local_paths()["named_tables"]
+     tr = read_sheet(exd, 'Trait', Path(ROOT) / 'tools' / 'job_audit' / 'schemas')
+     traits = [{'traitId': rid, 'name': r['Name'], 'classJob': r['ClassJob'], 'level': r['Level'], 'quest': r['Quest']}
+               for rid, r in sorted(tr.rows.items()) if r['Quest']]
+--- a/work/original-client-run/weather_front.py
++++ b/work/original-client-run/weather_front.py
+@@ -139,7 +139,9 @@
+     sys.path.insert(0, os.path.join(ROOT, 'tools', 'job_audit'))
+     from pathlib import Path
+     from local_excel import read_sheet, fingerprint
+-    exd = Path('D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd')
++    sys.path.insert(0, os.path.join(ROOT, "tools"))
++    from project_paths import local_paths
++    exd = local_paths()["named_tables"]
+     tt = read_sheet(exd, 'TerritoryType', None)
+     col = {c['sourceColumn']: c['name'] for c in tt.columns}
+     wr = read_sheet(exd, 'WeatherRate', None)
+--- a/work/original-client-run/sheets/_s.py
++++ b/work/original-client-run/sheets/_s.py
+@@ -1,9 +1,13 @@
+ import sys
+ from pathlib import Path
+-sys.path.insert(0, "D:/Download/remake/tools/job_audit")
++ROOT = Path(__file__).resolve().parents[3]
++sys.path.insert(0, str(ROOT / "tools/job_audit"))
++sys.path.insert(0, str(ROOT / "tools"))
++from project_paths import local_paths
++
+ from local_excel import read_sheet
+-EXD = Path("D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd")
+-SCH = Path("D:/Download/remake/tools/territory/npcs/schemas_expanded")
++EXD = local_paths()["named_tables"]
++SCH = ROOT / "tools/territory/npcs/schemas_expanded"
+ def rd(name, ids=None):
+     try:
+         return read_sheet(EXD, name, SCH, row_ids=ids)
+--- a/work/original-client-run/sheets/build.py
++++ b/work/original-client-run/sheets/build.py
+@@ -2,13 +2,13 @@
+ from pathlib import Path
+ from _s import *
+ from local_excel import read_sheet as RS
+-STORY = Path("D:/Download/remake/state/test-work/story-schemas")
+-OUT = Path("D:/Download/remake/data/original-client/appearance-tc.json")
++STORY = ROOT / "state/test-work/story-schemas"
++OUT = ROOT / "data/original-client/appearance-tc.json"
+ def clean(v): return {a: b for a, b in v.items() if not a.endswith("RawHex")}
+ def wp(u): return {"id": u & 0xFFFF, "base": (u >> 16) & 0xFFFF, "variant": (u >> 32) & 0xFFFF, "dye": (u >> 48) & 0xFF, "raw": u}
+ def gp(u): return {"id": u & 0xFFFF, "variant": (u >> 16) & 0xFF, "raw": u}
+ doc = {"tool": "work/original-client-run/sheets/build.py", "date": "2026-12-06",
+-       "sources": "D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd (TC sheets, read-only) via tools/job_audit/local_excel.read_sheet; schemas tools/territory/npcs/schemas_expanded"}
++       "sources": str(EXD) + " (TC sheets, read-only) via tools/job_audit/local_excel.read_sheet; schemas tools/territory/npcs/schemas_expanded"}
+ 
+ # ---------- 1. THM starting equipment
+ cj = rd("ClassJob", {1, 6, 7})
+@@ -63,7 +63,7 @@
+ # project placement lookup
+ import glob
+ place = {}
+-for f in sorted(glob.glob("D:/Download/remake/data/territories/npcs/*.json")):
++for f in sorted(glob.glob(str(ROOT / "data/territories/npcs/*.json"))):
+     if any(x in f for x in ("appearance", "index", "model-paths")): continue
+     d = json.load(open(f, encoding="utf8"))
+     for n in d.get("npcs", []):
+@@ -117,7 +117,7 @@
+ chk["BNpcBase351"] = {k: v for k, v in clean(BB.rows[351]).items() if v not in (0, False)}
+ chk["BNpcName262"] = BN.rows[262]["Singular"]
+ chk["ModelChara26"] = {k: v for k, v in clean(MC.rows[26]).items() if v not in (0, False)}
+-sp = json.load(open("D:/Download/remake/state/conversion-cache/territories/w1f1/spawns/spawns.json", encoding="utf8"))
++sp = json.load(open(ROOT / "state/conversion-cache/territories/w1f1/spawns/spawns.json", encoding="utf8"))
+ seen = {}
+ for g in sp["groups"]:
+     key = (g["bnpcName"]["id"], g["bnpcBase"]["id"])
+--- a/work/original-client-run/sheets/gen_bnpc_models.py
++++ b/work/original-client-run/sheets/gen_bnpc_models.py
+@@ -2,13 +2,13 @@
+ # original-client front's NpcSpawn (ModelChara u16 @CommonSpawn+0x60). Source: TC BNpcBase sheet (read-only, local_excel).
+ import json, sys
+ from pathlib import Path
+-from _s import EXD, rd as rd2   # rd2: the expanded schemas name NpcEquip and ModelChara columns
++from _s import EXD, ROOT, rd as rd2   # rd2: the expanded schemas name NpcEquip and ModelChara columns
+ from local_excel import read_sheet
+-rd = lambda n, ids: read_sheet(EXD, n, Path("D:/Download/remake/state/test-work/story-schemas"), row_ids=ids)
+-OUT = sys.argv[1] if len(sys.argv) > 1 else "D:/Download/remake/data/original-client/bnpc-models.json"
++rd = lambda n, ids: read_sheet(EXD, n, (ROOT / "state/test-work/story-schemas"), row_ids=ids)
++OUT = sys.argv[1] if len(sys.argv) > 1 else str(ROOT / "data/original-client/bnpc-models.json")
+ bases = set()
+ for bg in ("w1f1", "w1f2"):
+-    sp = json.load(open("D:/Download/remake/state/conversion-cache/territories/%s/spawns/spawns.json" % bg, encoding="utf8"))
++    sp = json.load(open(ROOT / ("state/conversion-cache/territories/%s/spawns/spawns.json" % bg), encoding="utf8"))
+     bases |= {g["bnpcBase"]["id"] for g in sp["groups"]}
+ # E5 (2026-12-06): also every ambient base of the labelled spawn dataset (data/original-client/spawns/<territory>.json)
+ # E24 (owner: Sastasha humanoids naked; their bases were missing here, so the front spawned ModelChara 0 without NpcEquip): every
+@@ -25,7 +25,7 @@
+     elif isinstance(o, list):
+         for v in o:
+             _walk(v)
+-for f in list(Path("D:/Download/remake/data/original-client/spawns").glob("[0-9]*.json")) + list(Path("D:/Download/remake/data/original-client/spawns/encounters").glob("*.json")):
++for f in list((ROOT / "data/original-client/spawns").glob("[0-9]*.json")) + list((ROOT / "data/original-client/spawns/encounters").glob("*.json")):
+     _walk(json.load(open(f, encoding="utf8")))
+ rows = rd("BNpcBase", bases).rows
+ # E7 (2026-12-06): demihuman (ModelChara Type 2) and human bases draw their parts from NpcEquip; without it the e7c giants
+--- a/work/original-client-run/sheets/gen_charamake.py
++++ b/work/original-client-run/sheets/gen_charamake.py
+@@ -11,7 +11,9 @@
+ sys.path.insert(0, str(ROOT / "tools/job_audit"))
+ from local_excel import read_sheet  # noqa: E402
+ 
+-EXD = Path("D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd")
++sys.path.insert(0, str(ROOT / "tools"))
++from project_paths import local_paths
++EXD = local_paths()["named_tables"]
+ EXDSCHEMA = ROOT / "work/world-evidence-pack/v2/research_completion/combat_stats/repositories/xivdev__EXDSchema/source"
+ EXPANDED = ROOT / "tools/territory/npcs/schemas_expanded"
+ OUT = ROOT / "data/original-client/charamake-tc.json"
+@@ -167,7 +169,7 @@
+ 
+ doc = {
+     "tool": "work/original-client-run/sheets/gen_charamake.py",
+-    "sheetsRoot": "D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd (TC, read-only)",
++    "sheetsRoot": str(EXD) + " (TC, read-only)",
+     "schemaNames": "xivdev EXDSchema copy in work/world-evidence-pack (names only, read as data) for ClassJob, Race, Tribe, GuardianDeity, CharaMakeClassEquip; tools/territory/npcs/schemas_expanded for Item; others unnamed",
+     "startingClasses": classes,
+     "notCreatable": {"29": "ROG: not in CharaMakeClassEquip, ItemStartingWeapon 0, StartingTown 0"},
+--- a/work/original-client-run/sheets/gen_level_health.py
++++ b/work/original-client-run/sheets/gen_level_health.py
+@@ -13,7 +13,9 @@
+ 
+ HERE = os.path.dirname(os.path.abspath(__file__))
+ ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
+-EXD = Path('D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd')
++sys.path.insert(0, os.path.join(ROOT, "tools"))
++from project_paths import local_paths
++EXD = local_paths()["named_tables"]
+ OUT = os.path.join(ROOT, 'data', 'original-client', 'level-health.json')
+ HITS_TO_DOWN = 10
+ JOBS = {'GLA': 1, 'PGL': 2, 'MRD': 3, 'LNC': 4, 'ARC': 5, 'CNJ': 6, 'THM': 7, 'PLD': 19, 'MNK': 20, 'WAR': 21, 'DRG': 22,
+--- a/tools/story/build_quest_scenes.py
++++ b/tools/story/build_quest_scenes.py
+@@ -28,7 +28,9 @@
+ import luab_decode as L  # noqa: E402
+ 
+ PROJECT = Path(__file__).resolve().parents[2]
+-PACK = Path("D:/Download/nj4h96")
++sys.path.insert(0, str(PROJECT / "tools"))
++from project_paths import local_paths
++PACK = local_paths()["asset_pack"]
+ OUT = PROJECT / "data/story/scenes"
+ MSQ = PROJECT / "data/story/msq"
+ 
+--- a/tools/story/cutb_parse.py
++++ b/tools/story/cutb_parse.py
+@@ -28,7 +28,9 @@
+ from pathlib import Path
+ 
+ PROJECT = Path(__file__).resolve().parents[2]
+-PACK = Path("D:/Download/nj4h96")
++sys.path.insert(0, str(PROJECT / "tools"))
++from project_paths import local_paths
++PACK = local_paths()["asset_pack"]
+ EXPORT = PROJECT / "data/story/cutscenes"
+ CACHE = PROJECT / "work/cutb"
+ EVID = PROJECT / "evidence/story/cutb-timeline.json"
+--- a/tools/story/crosscheck_pack_quests.py
++++ b/tools/story/crosscheck_pack_quests.py
+@@ -22,8 +22,10 @@
+ sys.path.insert(0, str(PROJECT / "tools/job_audit"))
+ from local_excel import read_sheet  # noqa: E402
+ 
+-PACK = Path("D:/Download/nj4h96")
+-EXD = Path("D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd")
++sys.path.insert(0, str(PROJECT / "tools"))
++from project_paths import local_paths
++PACK = local_paths()["asset_pack"]
++EXD = local_paths()["named_tables"]
+ QUESTS = PROJECT / "data/story/quests/quests"
+ OUT = PROJECT / "evidence/story/pack-quests-crosscheck.json"
+ EMPTY = {"無", "空", ""}

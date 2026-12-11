@@ -102,3 +102,7 @@ C#17、Python18、四組736/12/26/27樣本雜湊一致，24場歷史時序summar
 57個技能獎勵UnlockLink逐項對Quest列號，36筆Quest與28個K2原始監聽補核完成；HP兩公式204組候選實算，159仍無有證據的重現。
 EventAction46候選中45列存在、1071缺列；23區直接LGB口徑與快取markers分開；特定兌換商店NPC仍未定位。
 產物：lookups/report.md（最上8列摘要）、01–08 JSON、08-listener-summary.md與來源/隱私檢查。所有欄值、推定與OPEN分開，未實機或修改主線。
+
+## 任務4：路徑盤點與修補提案
+
+任務4：寫死路徑盤點與修補提案。沿用1080筆／699檔聚焦結果，完成17檔Git基準補丁與1檔本機SHA基準補丁；主入口與選定生成器改相對路徑／集中設定。13 Python AST、2 PowerShell Parser、2 sh -n與副本apply-check通過；未套用、未啟動遊戲／服務。產出：work/codex/paths/report.md、relocatable-paths.patch、local-quest-data.patch、source-paths.csv、validation.json。未覆蓋歷史工具仍保留硬路徑；實際搬家與venv/game連結由Claude或使用者驗證。需要決定：審閱並選擇套用範圍，尤其本機未追蹤common.py補丁。
