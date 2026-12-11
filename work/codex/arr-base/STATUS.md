@@ -1,6 +1,4 @@
-結論：任務22第一部分路線圖完成，待主代理審核提交；停止在完整交付邊界。
-基準：Claude已提交5235e88；不再重套01–03。與925374a+01–03模型數字一致。
-產出：roadmap.md/json、evidence.json、README、calculate-roadmap.py、render-roadmap.py。
-已核：187列項/170cap候選、八職業三城prefix1/1/0、greedy上界、data56分類11/42/3+額外7attune、23CFC與五份現成資料/pack10精確Base過濾。
-下一步：05 attune-align原子層，預估3/4/0；未開始05、20B–D或21。20E已可用5235e88，由root另辦。
-限制：只寫本目錄；無state/遊戲/主線建置或測試、監聽、視窗、外連。實機與181–183轉場仍交Claude。
+05 已完成離線驗證，共鳴任務提供仍關閉。基準 d86be35；兩端新增測試，無主線程式變更。
+Quests.Checks 48/48、Python 63/63。四組戰鬥樣本 736、12、26、27 案在基準及套用後重跑，長度與 SHA-256 均吻合歷史值。見 test-results.json、gold-results.json。
+清單 187、能力篩選 170，三城條件式連續長度 1／1／0。七筆指定水晶、NPC、交付物已查明；前端路由、逐目標進度與原版實機仍待驗。
+下一層 06 scene-order，先看 65643。其後依路線圖完成任務 22，再做任務 20 B–D、任務 21。

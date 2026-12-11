@@ -1,0 +1,64 @@
+# 05 離線檢查重跑
+
+在 Windows PowerShell 執行。需要既有的本機 Git、.NET SDK 8.0.428 與專案的 Python 環境。每次建立新的副本，並在副本根目錄執行所有建置與測試。以下只使用本機 Git 物件與本機空套件來源。兩項測試均無監聽服務或視窗。
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$repo = 'D:\Download\remake'
+$layer = Join-Path $repo 'work\codex\arr-base\05-attune-align'
+$clone = Join-Path $layer ('local-' + [Guid]::NewGuid().ToString('N'))
+$base = 'd86be35176e597a04b7242ca8226a2ba806575a6'
+$python = Join-Path $repo 'work\original-client-study\venv\Scripts\python.exe'
+$dotnet = Join-Path $repo 'work\engine_route\dotnet\dotnet.exe'
+$patch = Join-Path $layer '05-attune-align.patch'
+function CheckExit { if ($LASTEXITCODE -ne 0) { throw "命令失敗 ($LASTEXITCODE)" } }
+
+git -c safe.directory=D:/Download/remake clone --quiet --local --shared --no-checkout $repo $clone
+CheckExit
+Set-Location -LiteralPath $clone
+git sparse-checkout set --cone src tests data config docs work/original-client-run work/e25c/out work/e25d/out work/e24/quest-tools/out work/e15/premerge-scenes
+CheckExit
+git -c advice.detachedHead=false checkout --quiet $base
+CheckExit
+git apply --check --whitespace=error $patch
+CheckExit
+git apply --whitespace=error $patch
+CheckExit
+
+$results = Get-Content -LiteralPath (Join-Path $layer 'test-results.json') -Raw | ConvertFrom-Json
+foreach ($fixture in $results.fixture_hashes) {
+    $rel = $fixture.path
+    if ($rel -notin @('work/e25c/out/playable-before-e25c.json',
+                      'work/e25d/out/playable-before-e25d.json',
+                      'work/e24/quest-tools/out/playable.installed-before-e24.json')) {
+        throw "非允許的 fixture $rel"
+    }
+    $dest = Join-Path $clone $rel
+    if (!(Test-Path -LiteralPath $dest)) {
+        New-Item -ItemType Directory -Force -Path (Split-Path $dest) | Out-Null
+        Copy-Item -LiteralPath (Join-Path $repo $rel) -Destination $dest
+    }
+    if ((Get-FileHash -LiteralPath $dest).Hash -ne $fixture.sha256) {
+        throw "fixture 雜湊不符 $rel"
+    }
+}
+
+& $python -I -B -X utf8 work/original-client-run/test_event_flow.py
+CheckExit
+$env:DOTNET_CLI_HOME = Join-Path $clone '.dotnet'
+$env:DOTNET_NOLOGO = '1'
+$env:DOTNET_SKIP_FIRST_TIME_EXPERIENCE = '1'
+$env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'
+$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = '0'
+$env:DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE = 'true'
+$env:NUGET_PACKAGES = Join-Path $clone '.packages'
+$env:REIMAGINED_QUESTS_TMP = Join-Path $clone 'lane-events/quest-checks-05'
+$offline = New-Item -ItemType Directory -Path (Join-Path $clone '.offline-packages')
+& $dotnet restore tests/Reimagined.Quests.Checks --source $offline.FullName -p:NuGetAudit=false -p:UseSharedCompilation=false --disable-build-servers
+CheckExit
+& $dotnet run --project tests/Reimagined.Quests.Checks --no-restore --disable-build-servers -p:UseSharedCompilation=false
+CheckExit
+```
+
+只從原專案複製上列三個歷史可玩清單，雜湊見同層 `test-results.json`。儲存測試在副本的 `lane-events/quest-checks-05` 產生合成資料，無須讀取既有存檔或複製 state。已驗證結果為 Python 63/63、Quests.Checks 48/48。這兩項驗證涵蓋前端任務提供清單與規則目錄的可達性，直接接取與實機另見本層說明。
+重新計算路線可在同一個 PowerShell 工作階段執行 `& $python -B (Join-Path $layer "route.py") --checkout $clone`。四組戰鬥樣本用 `& $python -B (Join-Path $layer "gold-verify.py") 新的批次名稱 --patch $patch`，每次指定不同批次名稱，等前一套測試結束後再執行。

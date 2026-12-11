@@ -1,0 +1,43 @@
+diff --git a/tests/Reimagined.Quests.Checks/Program.cs b/tests/Reimagined.Quests.Checks/Program.cs
+index eedd626..522b37b 100644
+--- a/tests/Reimagined.Quests.Checks/Program.cs
++++ b/tests/Reimagined.Quests.Checks/Program.cs
+@@ -567,6 +567,18 @@ Check("e25b_quest_battle_result_and_duty_clear_advance_only_their_step", () =>
+     True(moved.Count == 1 && moved[0].QuestId == 9003 && l.Active[9003].Seq == 255, "cfc 27 advances 9003 only");
+ });
+ 
++Check("arr_attune_intro_quests_stay_out_of_reachability", () =>
++{
++    int[] ids = [65621, 65644, 65659, 65660, 66104, 66105, 66106];
++    foreach (int id in ids)
++    {
++        var q = Q(id);
++        True(q.Capabilities.Contains("attune"), id + " requires attune");
++        True(!quests.Reachable(id), id + " remains blocked pending objective evidence");
++    }
++    True(!QuestCatalog.FrontServedCapabilities.Contains("attune"), "intro objective credit is not yet verified");
++});
++
+ Check("e25b_attune_step_talk_needs_an_attunement", () =>
+ {
+     var q = Syn(9006, new QuestStepDef(1, "attune-aetheryte", [201], []));
+diff --git a/work/original-client-run/test_event_flow.py b/work/original-client-run/test_event_flow.py
+index 3205e64..fa7e2cb 100644
+--- a/work/original-client-run/test_event_flow.py
++++ b/work/original-client-run/test_event_flow.py
+@@ -694,6 +694,15 @@ def _():
+ 
+ 
+ # ----------------------------------------------------------------------------------------------------- aetheryte
++@check('arr_attune_intro_quests_stay_off_offer_list')
++def _():
++    for qid in (65621, 65644, 65659, 65660, 66104, 66105, 66106):
++        q = PLANS.get(qid)
++        _, _, mirror = new_flow(level=q['level'], completed=q['requirements']['previous'])
++        assert 'attune' in F.unsupported_capabilities(q), qid
++        assert not F._available(PLANS, mirror, qid), qid
++
++
+ @check('aetheryte_attune_then_menu')
+ def _():
+     flow, table, m = new_flow(130)

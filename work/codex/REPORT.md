@@ -130,3 +130,8 @@ roadmap.md/json列greedy反事實上界、雙端閘門、23CFC與data56分類11/
 Claude已提交5235e88；四份canonical patch在兩種autocrlf、全新副本共8次實際套用成功，無需重做補丁。
 counter還原CRLF、PS BOM保留；local common另須原SHA相符，非純Git基準。證據：apply-notes/rebase-report.md、rebase-verification.json。
 未建置／套件／實機；本輪停止於22路線圖完成邊界，下一步05 attune-align，其後20B–D與21；20E已完成。
+
+## 任務 22 第二部分 · 05 attune-align
+七筆共鳴任務的本城水晶、NPC 與交付物已核對。三項進度與交付回覆未接通，雙端維持關閉。清單 187，能力篩選 170，三城長度 1／1／0。
+基準 d86be35 的獨立副本通過 Quests 48/48、Python 63/63；四組戰鬥樣本兩輪實跑，與既有雜湊相同。證據與修補見 arr-base/05-attune-align/。
+下一層 06 scene-order，優先利姆薩 65643；實機與開場區交由 Claude Code。

@@ -1,0 +1,35 @@
+{
+  "base": "d86be35176e597a04b7242ca8226a2ba806575a6",
+  "patch": "05-attune-align.patch",
+  "patch_sha256": "1961255929cff6ed2e95635eb507a05f79d28b424702745b6471e6c4609fd5b1",
+  "patch_check": "git apply --cached --check --whitespace=error against pristine index",
+  "runtime_changes": 0,
+  "quests_checks": {
+    "passed": 48,
+    "failed": 0,
+    "entry": "tests/Reimagined.Quests.Checks",
+    "new_check": "arr_attune_intro_quests_stay_out_of_reachability"
+  },
+  "python_event_flow": {
+    "passed": 63,
+    "failed": 0,
+    "entry": "work/original-client-run/test_event_flow.py",
+    "new_check": "arr_attune_intro_quests_stay_off_offer_list"
+  },
+  "fixture_hashes": [
+    {
+      "path": "work/e25c/out/playable-before-e25c.json",
+      "sha256": "26fa875f8b6e82ae5b1c7d923d7a07e3dd342d1ef2d0c94bee772751d5979dc7"
+    },
+    {
+      "path": "work/e25d/out/playable-before-e25d.json",
+      "sha256": "4b2f4fb375c207ad1eba6d120a195b8cc223dc6df01712d7bb25d13b724a83e9"
+    },
+    {
+      "path": "work/e24/quest-tools/out/playable.installed-before-e24.json",
+      "sha256": "6f8c85bc770c40a1af3c5f5045db15f906dd9f783727ca751963f188f7b384da"
+    }
+  ],
+  "golden_results": "separate",
+  "scope": "Offline tests of offer and catalog reachability only. Direct rules acceptance unchanged. No game, network listener or windows."
+}
