@@ -1,0 +1,20 @@
+--- a/src/Reimagined.OriginalFront/Program.cs
++++ b/src/Reimagined.OriginalFront/Program.cs
+@@ -218,6 +218,17 @@
+         foreach (var row in doc.RootElement.GetProperty("actions").EnumerateArray())
+             sheetActions[row.GetProperty("actionId").GetInt32()] = (row.GetProperty("cast100ms").GetInt32() / 10.0,
+                 row.GetProperty("recast100ms").GetInt32() / 10.0, row.GetProperty("level").GetInt32());
++        // lane-jobs: the other ARR classes and their jobs (data/original-client/progression/*.json, same row fields). NOT COMPILED.
++        // work/lane-jobs/rules-vs-sheet.json: a Python replica of the loop below finds 0 cast/gcd mismatches over all classes.
++        var progressionDir = Path.Combine(project, "data/original-client/progression");
++        if (Directory.Exists(progressionDir))
++            foreach (var file in Directory.GetFiles(progressionDir, "*.json").Where(f => !f.EndsWith("later-jobs.json")))
++            {
++                using var cls = JsonDocument.Parse(File.ReadAllBytes(file));
++                foreach (var row in cls.RootElement.GetProperty("actions").EnumerateArray())
++                    sheetActions.TryAdd(row.GetProperty("actionId").GetInt32(), (row.GetProperty("cast100ms").GetInt32() / 10.0,
++                        row.GetProperty("recast100ms").GetInt32() / 10.0, row.GetProperty("level").GetInt32()));
++            }
+         foreach (var ability in catalog.Abilities)
+             foreach (var source in ability.SourceActionIds)
+             {

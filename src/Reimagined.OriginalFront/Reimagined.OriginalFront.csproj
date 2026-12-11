@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Original-client route bridge (docs/original-client-play.md): runs the existing field rules (Reimagined.Server FieldWorlds,
+       Combat, Runs) headless and talks newline-delimited JSON to the Python protocol front over one 127.0.0.1 socket. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Reimagined.Server/Reimagined.Server.csproj" />
+    <ProjectReference Include="../Reimagined.Runs/Reimagined.Runs.csproj" />
+    <ProjectReference Include="../Reimagined.Combat/Reimagined.Combat.csproj" />
+  </ItemGroup>
+</Project>

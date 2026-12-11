@@ -1,0 +1,140 @@
+--- a/work/original-client-run/bridge_front.py
++++ b/work/original-client-run/bridge_front.py
+@@ -25,6 +25,8 @@
+ import level_packets as lp
+ import gauge_packets as gp
+ import e5_party_mp as pm
++import inventory_flow as flow      # items lane (work/lane-items/PATCH.md)
++import inventory_packets as ip
+ 
+ HERE = os.path.dirname(os.path.abspath(__file__))
+ DATA = os.path.join(HERE, '..', '..', 'data', 'original-client')
+@@ -157,6 +159,17 @@
+         self.port, self.log = port, log
+         self.s = None; self.lock = threading.Lock(); self.conn = None; self.entered = None; self.ev = threading.Event()
+         self.closed = False
++        self.inventory = None; self.inv_ev = threading.Event()      # items lane: the last `inv` message
++
++    def request_inventory(self, timeout=30):
++        """Items lane: ask the rules host for the whole inventory (the first call of a character seeds its starter gear). Returns the
++        `inv` message, or None when the rules host does not answer (the caller then keeps the old empty login)."""
++        self.inventory = None; self.inv_ev.clear()
++        self.send(type='inv-sync')
++        if not self.inv_ev.wait(timeout):
++            self.log('RULES sent no inventory within %ss' % timeout)
++            return None
++        return self.inventory
+ 
+     def connect(self, timeout=90):
+         t0 = time.time()
+@@ -220,6 +233,9 @@
+                     self.log('RULES bad line %r' % line[:200]); continue
+                 if m.get('type') == 'entered' and self.entered is None:
+                     self.entered = m; self.ev.set()
++                elif m.get('type') == 'inv':                 # items lane: answers request_inventory, never goes to a zone connection
++                    self.inventory = m; self.inv_ev.set()
++                    continue
+                 elif m.get('type') == 'select-failed':          # charamake: Link.select raises, the lobby refuses the login
+                     self.select_error = m; self.log('RULES select refused %s' % json.dumps(m, ensure_ascii=False)); self.ev.set()
+                     continue
+@@ -260,6 +276,7 @@
+     za.mp = int(m.get('mp') or za.mp)
+     za.char_level = max(1, int(m.get('level') or 1))     # E5: the saved career level drives PlayerSetup/PlayerStats/spawn
+     log('RULES entered %s' % json.dumps(m, ensure_ascii=False))
++    LINK.request_inventory()        # items lane: seeds the starter gear; zone_c.burst_a asks again for the fresh state
+     return m
+ 
+ 
+@@ -277,6 +294,7 @@
+     za.mp = int(m.get('mp') or mp0)
+     za.char_level = max(1, int(m.get('level') or 1))
+     log('RULES selected %s' % json.dumps(m, ensure_ascii=False))
++    LINK.request_inventory()        # items lane: zone_c.ZoneServer.select dresses the spawn from LINK.inventory['equipped']
+     return m
+ 
+ 
+@@ -319,11 +337,16 @@
+         self.shot_last = 0.0; self.shot_count = 0
+         self.intent_targets = {}; self.confirm_by_intent = {}      # E8: rules intent id -> client seq (confirm sent, `confirmed` not yet back)
+         self.seq0_sent = 0               # E8 item 5: seq-0 player Effects actually sent (counted for the run report)
++        # items lane: client InventoryModify 355 waiting for the rules answer (client ctx -> decoded op), the front's copy of the
++        # inventory (set by zone_c.burst_a through set_inventory) and the server-side ctx ids of 596/464 pairs
++        self.inv_pending = {}; self.inv_mirror = None; self.inv_alloc = flow.CtxAllocator()
+ 
+     # ---- hooks from zone_c
+     def after_spawn(self):
+         super().after_spawn()
+         self.in_world = True; self.zoning = False
++        if self.inv_mirror is not None:      # items lane: the real item level wins over the E3 --e3-load itemlevel placeholder (ACS 521 p1 1)
++            self._inv_send(flow.item_level_packets({'itemLevel': self.inv_mirror.item_level}))
+         if self.link:
+             self.link.conn = self
+             self.link.send(type='sync')      # everything visible is re-sent to this connection
+@@ -381,6 +404,37 @@
+                 text = ch[1].strip().lstrip('!/').lower()
+                 if text in ('recruit', 'disband', 'auto', 'auto on', 'auto off', 'manual', 'engage') or text.startswith('goto '):
+                     self.link.send(type='command', name=text)
++        elif op == ip.OP_INVENTORY_MODIFY:
++            self._on_inventory_modify(p)
++
++    # ---- items lane (docs/original-client-inventory-packets.md; engineering check only, not accepted by the client)
++    def set_inventory(self, inv):
++        """Called by zone_c.burst_a with the `inv` message sent in the login batches."""
++        self.inv_mirror = flow.InventoryMirror(inv)
++        self.inv_pending.clear()
++
++    def _inv_send(self, seq):
++        for name, opc, payload in seq:
++            self.c.ipc(name, payload, opcode=opc)
++
++    def _on_inventory_modify(self, p):
++        try:
++            op = ip.decode_item_operation(p)
++        except ValueError as e:
++            self.L('INVENTORY bad 355: %s' % e)
++            return
++        self.L('INVENTORY 355 %s' % (op,))
++        with self.lock:
++            if op['kind'] == ip.KIND['ContainerRequest']:      # no pending op exists: answer with the whole container, never an ack
++                if self.inv_mirror is not None:
++                    self._inv_send(flow.reply_to_container_request(op['src_container'], self.inv_mirror, self.inv_alloc, self.L))
++                return
++            msg = flow.rules_message(op)
++            if msg is None or not self.link or self.inv_mirror is None:
++                self._inv_send(flow.reply_without_rules(op, self.L))      # never leave the client's slot locked
++                return
++            self.inv_pending[op['ctx']] = op
++        self.link.send(**msg)
+ 
+     def command(self, cmd, why):
+         # control file / script: rules commands go to the .NET host; the E3 free-form probes (ac/acs/raw) still work
+@@ -468,6 +522,29 @@
+         with self.lock:
+             getattr(self, 'r_' + t.replace('-', '_'), self.r_unknown)(m)
+ 
++    def r_inv_result(self, m):
++        op = self.inv_pending.pop(m.get('ctx'), None)
++        if op is None:
++            self.L('INVENTORY result for an unknown ctx %s ignored' % m.get('ctx'))
++            return
++        if m.get('accepted') and self.inv_mirror is not None:
++            self.inv_mirror.apply(m.get('changed', []), m.get('itemLevel'))
++        seq = flow.reply_to_result(op, m, player_actor=self.c.actor, ctx_alloc=self.inv_alloc,
++                                   class_job=CLASSJOB.get(m.get('job'), self.a.char_class), log=self.L)
++        self._inv_send(seq)
++        self.L('INVENTORY %s ctx %#x %s -> %s' % (op['kind_name'], op['ctx'], 'accepted' if m.get('accepted') else 'refused: %s' % m.get('reason'),
++                                                 [n for n, _, _ in seq]))
++
++    def r_inv_loot(self, m):
++        if self.inv_mirror is not None and m.get('accepted', True):
++            self.inv_mirror.apply(m.get('changed', []), m.get('itemLevel'))
++        seq = flow.loot_packets_from(m, self.L)
++        self._inv_send(seq)
++        self.L('INVENTORY gain %s drops %s -> %s' % (m.get('source'), m.get('drops'), [n for n, _, _ in seq]))
++
++    def r_inv(self, m):
++        self.inv_mirror = flow.InventoryMirror(m)
++
+     def r_unknown(self, m):
+         self.L('RULES unhandled %s' % json.dumps(m, ensure_ascii=False)[:300])
+ 

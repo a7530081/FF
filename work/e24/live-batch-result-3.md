@@ -1,0 +1,14 @@
+﻿# E16 live batch result
+
+Started from work\e16\live-batch.ps1 at 2026-12-08T21:55:07. Every line below is a TESTAID-driven or no-input run, not acceptance play.
+
+Abort: none  |  non-loopback connections (conn-watch since batch start): 0  |  listeners left at end: 0
+
+| run | purpose | s | DirectX/watchdog | frames | evidence counts | accept_run | left | state |
+|---|---|---|---|---|---|---|---|---|
+| e24-pkthm20 | E23 pacing THM Lv20 at 153, level-typical gear, 300 s (>=5 kills), zero input | 316 | - | 14 | RULES rotation mode=1; EFFECT player=22; TEST LEVEL=1; start near=0; ENGAGE=38; STATS=16; OF_PREGRANT=1; OF_TEST_GEAR=2; QUEST LOCK=1 | work\e16\live\accept-e24-pkthm20.txt (+ .json) | listen 0 game 0 | state\original-client-runs\e24-pkthm20-1796764826 |
+| e24-pkthm30 | E23 pacing THM Lv30 at 153, level-typical gear, 300 s (>=5 kills), zero input | 317 | - | 14 | RULES rotation mode=1; EFFECT player=22; TEST LEVEL=1; start near=0; ENGAGE=37; STATS=16; OF_PREGRANT=1; OF_TEST_GEAR=2; QUEST LOCK=1 | work\e16\live\accept-e24-pkthm30.txt (+ .json) | listen 0 game 0 | state\original-client-runs\e24-pkthm30-1796765142 |
+| e24-pkthm40 | E23 pacing THM Lv40 at 153, level-typical gear, 300 s (>=5 kills), zero input | 317 | - | 14 | RULES rotation mode=1; EFFECT player=73; TEST LEVEL=1; start near=0; ENGAGE=39; STATS=16; OF_PREGRANT=1; OF_TEST_GEAR=2; QUEST LOCK=1 | work\e16\live\accept-e24-pkthm40.txt (+ .json) | listen 0 game 0 | state\original-client-runs\e24-pkthm40-1796765459 |
+| e24-pkthm10 | E24 pacing THM Lv10 at 140, IC-GEAR-2 level gear + ClassJob JobMod/fDET 140, 300 s (>=5 kills), zero input | 317 | - | 14 | RULES rotation mode=1; EFFECT player=82; TEST LEVEL=1; start near=0; ENGAGE=49; STATS=30; OF_PREGRANT=1; OF_TEST_GEAR=4; QUEST LOCK=1; TIMELINE damage=93 | work\e16\live\accept-e24-pkthm10.txt (+ .json) | listen 0 game 0 | state\original-client-runs\e24-pkthm10-1796765776 |
+| e24-pkthm50 | E24 pacing THM Lv50 at 153, IC-GEAR-2 level gear + ClassJob JobMod/fDET 140, 300 s (>=5 kills), zero input | 316 | - | 14 | RULES rotation mode=1; EFFECT player=55; TEST LEVEL=1; start near=0; ENGAGE=56; STATS=16; OF_PREGRANT=1; OF_TEST_GEAR=2; QUEST LOCK=1; TIMELINE damage=67 | work\e16\live\accept-e24-pkthm50.txt (+ .json) | listen 0 game 0 | state\original-client-runs\e24-pkthm50-1796766093 |
+| e24-dsas | E24 duty combat world: Sastasha (cfc 4) simulated by the rules (instance map 1036, 100 BNpcName-bound placements, party of 4 recruited); TEST AID OF_DUTY_AUTOWALK=bosses moves the party to each boss; clear -> coffer -> leave; zero input | 497 | - | 77 | DUTY WORLD=16; DUTY TESTAID=10; DUTY result=7; DIRECTOR send=9; DIRECTOR client CT=4; ZONE change=6; SPAWN=110; refuse=0; TRAVEL arrive=1; actor-downed=0 | - | listen 0 game 0 | state\original-client-runs\e24-dsas-1796766410 |

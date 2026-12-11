@@ -1,0 +1,80 @@
+--- a/work/original-client-run/bridge_front.py
++++ b/work/original-client-run/bridge_front.py
+@@ -178,6 +178,17 @@
+             raise TimeoutError('rules host sent no "entered"')
+         return self.entered
+ 
++    def select(self, timeout=90, **m):
++        """Charamake: ask the rules host to attach (or create) the selected character and wait for its new "entered"."""
++        prev = self.entered; self.entered = None; self.select_error = None; self.ev.clear()
++        self.send(type='select', **m)
++        if not self.ev.wait(timeout):
++            raise TimeoutError('rules host sent no "entered" after select')
++        if self.select_error is not None:
++            self.entered = prev                          # the previous character stays active on the rules host
++            raise RuntimeError('rules host refused the select: %s' % self.select_error.get('reason'))
++        return self.entered
++
+     def send(self, **m):
+         data = (json.dumps(m, ensure_ascii=False) + '\n').encode('utf-8')
+         with self.lock:
+@@ -207,6 +218,9 @@
+                     self.log('RULES bad line %r' % line[:200]); continue
+                 if m.get('type') == 'entered' and self.entered is None:
+                     self.entered = m; self.ev.set()
++                elif m.get('type') == 'select-failed':          # charamake: Link.select raises, the lobby refuses the login
++                    self.select_error = m; self.log('RULES select refused %s' % json.dumps(m, ensure_ascii=False)); self.ev.set()
++                    continue
+                 c = self.conn
+                 if c is not None:
+                     try:
+@@ -229,6 +243,7 @@
+ 
+ 
+ LINK = None
++ELEMENTAL_GAUGE_CLASSES = (7, 25)     # THM, BLM: gauge_packets.actor_gauge_blm refuses any other ClassJob
+ 
+ 
+ def start_link(za, log=print):
+@@ -246,6 +261,23 @@
+     return m
+ 
+ 
++def select_character(za, z, log=print, hp0=100, mp0=10000):
++    """Charamake (docs/original-client-charamake.md): called by zone_c.ZoneServer.select when the lobby's GameLogin picked a record.
++    The rules host attaches the record's career (creating it with the class's starter weapon if new) and answers "entered"
++    with the entry point, exactly as start_link does for the first character."""
++    m = LINK.select(careerId=z['career_id'], name=z['name'], job=z['job'], classJob=z['class_id'],
++                    startTerritory=z['start_territory'], startPos=list(z['start_pos']) if z['start_pos'] else None,
++                    weaponItem=z.get('weapon_item'))
++    za.territory = m['territory']
++    za.pos = (m['x'], m['y'], m['z'])
++    za.rot = m['rot']
++    za.hp = max(1, int(m.get('hp') or hp0))         # town: the rules have no actor (hp 0): defaults, never the previous character's
++    za.mp = int(m.get('mp') or mp0)
++    za.char_level = max(1, int(m.get('level') or 1))
++    log('RULES selected %s' % json.dumps(m, ensure_ascii=False))
++    return m
++
++
+ def dress_player(payload):
+     """PlayerSpawn (CommonSpawn at +0x20) with the THM Lv1 start gear."""
+     b = bytearray(payload)
+@@ -299,7 +331,7 @@
+             # E8 (e8c: the client took 46 s to load; the 15 s fallback let the rules fight unseen): fallback 120 s
+             threading.Timer(READY_FALLBACK_S, self._send_ready, args=('timeout %d s' % READY_FALLBACK_S,)).start()
+         # E6: an empty BLM-family gauge for the local ClassJob (the HUD opens it when the manager's ClassJob equals the player's)
+-        if getattr(self.a, 'bridge_gauge', 1):
++        if getattr(self.a, 'bridge_gauge', 1) and self.a.char_class in ELEMENTAL_GAUGE_CLASSES:   # charamake: other classes have no gauge builder yet
+             for name, payload in gp.gauge_init_packets(self.a.char_class, self.c.zs.chara.get('level', 1)):
+                 self.c.ipc(name, payload)
+         self.gauge_key = None
+@@ -1177,7 +1209,7 @@
+     def r_gauge(self, m):
+         """E6: ActorGauge 987 from the rules' element state (gauge_packets: MEASURED handler 0x8b4bd0; +n Astral Fire, -n Umbral
+         Ice). This build has no element timer (MEASURED), so only stacks/hearts/polyglot/flags are carried."""
+-        if not getattr(self.a, 'bridge_gauge', 1):
++        if not getattr(self.a, 'bridge_gauge', 1) or self.a.char_class not in ELEMENTAL_GAUGE_CLASSES:   # charamake: THM/BLM gauge only
+             return
+         stance = int(m.get('astralFire') or 0) - int(m.get('umbralIce') or 0)
+         key = (stance, m.get('umbralHearts'), m.get('polyglot'), m.get('paradox'), m.get('enochian'))

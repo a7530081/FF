@@ -1,0 +1,84 @@
+/* 新製: FFXIV-like window styling (dark translucent panel, thin light frame, gold title text). No external fonts or images. */
+:root {
+  --bg: #1b1d22; --panel: rgba(24, 26, 32, .96); --panel2: #2a2d35; --frame: #8a8170; --frame-hi: #d9cfb8;
+  --text: #eeeae0; --dim: #a9a397; --gold: #e9d6a0; --sel: #3d4a63; --ok: #9fd39a; --bad: #f08a7c;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; background: radial-gradient(ellipse at top, #2b3140 0%, var(--bg) 70%); color: var(--text);
+  font: 14px/1.45 "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif; }
+.window { margin: 16px auto; max-width: 1180px; background: var(--panel); border: 1px solid var(--frame); border-radius: 10px;
+  box-shadow: 0 0 0 1px #000 inset, 0 0 0 2px rgba(217, 207, 184, .15) inset, 0 8px 24px rgba(0, 0, 0, .6); overflow: hidden; }
+.window.small { max-width: 420px; margin: 0; }
+.titlebar { display: flex; align-items: center; justify-content: space-between; padding: 8px 14px;
+  background: linear-gradient(#3a3f4b, #23262d); border-bottom: 1px solid var(--frame); }
+.title { color: var(--gold); font-size: 17px; letter-spacing: .1em; text-shadow: 0 1px 2px #000; }
+.balance { display: flex; align-items: center; gap: 6px; padding: 2px 10px; background: #15171b; border: 1px solid #5d574c; border-radius: 12px; }
+.balance img, .cur { width: 22px; height: 22px; }
+.notice { padding: 6px 14px; background: #4a2b26; color: #ffd8cf; border-bottom: 1px solid #7a453c; }
+.body { display: grid; grid-template-columns: 150px 1fr 300px; min-height: 600px; }
+.tabs { display: flex; flex-direction: column; padding: 8px; gap: 4px; border-right: 1px solid #3b3e46; background: #1f2127; }
+.tab { text-align: left; padding: 8px 10px; color: var(--text); background: linear-gradient(#30343e, #262931); border: 1px solid #4b4f59;
+  border-radius: 6px; cursor: pointer; }
+.tab:hover { border-color: var(--frame-hi); }
+.tab.on { background: linear-gradient(#4b5974, #36425a); border-color: var(--frame-hi); color: var(--gold); }
+.tab[disabled] { opacity: .45; cursor: default; }
+.list { padding: 8px 10px; overflow: auto; max-height: 76vh; }
+.toolbar { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+.toolbar input[type=search], select { background: #121317; color: var(--text); border: 1px solid #555a64; border-radius: 4px; padding: 4px 8px; }
+.toolbar input[type=search] { flex: 1; min-width: 160px; }
+.chk { color: var(--dim); font-size: 13px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 6px; background: var(--panel2);
+  border: 1px solid #454953; border-radius: 6px; cursor: pointer; text-align: center; color: var(--text); }
+.card:hover { border-color: var(--frame-hi); }
+.card.sel { background: var(--sel); border-color: var(--gold); }
+.card img.icon { width: 40px; height: 40px; }
+.card .name { font-size: 13px; min-height: 2.9em; overflow: hidden; }
+.card .price { display: flex; align-items: center; gap: 4px; color: var(--gold); }
+.card .price img { width: 18px; height: 18px; }
+.badge { position: absolute; top: 4px; right: 4px; font-size: 11px; padding: 0 5px; border-radius: 8px; background: #3d5b3a; color: #d8f5d2; }
+.badge.held { background: #5b4a3a; color: #f5e3d2; }
+.empty, .detail-empty { color: var(--dim); padding: 24px; text-align: center; }
+.detail { border-left: 1px solid #3b3e46; padding: 12px; background: #1f2127; }
+.dhead { display: flex; gap: 10px; align-items: center; }
+.dhead img { width: 64px; height: 64px; border: 1px solid #555; border-radius: 6px; background: #111; }
+.dname { color: var(--gold); font-size: 16px; }
+.dcat, .dstate { color: var(--dim); font-size: 13px; }
+.dprice { display: flex; align-items: center; gap: 6px; margin: 12px 0 6px; font-size: 18px; color: var(--gold); }
+.pieces { padding-left: 18px; color: var(--dim); font-size: 13px; }
+.btn { padding: 6px 18px; color: var(--text); background: linear-gradient(#4a4e58, #33363d); border: 1px solid #6c6f78; border-radius: 14px; cursor: pointer; }
+.btn:hover { border-color: var(--frame-hi); }
+.btn.primary { background: linear-gradient(#6d5d36, #4d4126); border-color: #b49b5c; color: #fff4d6; }
+.btn[disabled] { opacity: .45; cursor: default; }
+#buyBtn { width: 100%; margin-top: 12px; }
+.modal { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, .55); }
+.mbody { padding: 14px; white-space: pre-line; }
+.mbtns { display: flex; justify-content: center; gap: 12px; padding: 0 14px 14px; }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); max-width: 640px; padding: 10px 18px; white-space: pre-line;
+  background: rgba(18, 19, 23, .95); border: 1px solid var(--frame); border-radius: 8px; }
+.toast.ok { color: var(--ok); } .toast.bad { color: var(--bad); }
+/* overlay mode (?overlay=1, OF_STORE_OVERLAY): the page IS the in-game window -> fill the viewport, scroll inside the panes only */
+.xbtn { display: none; margin-left: 10px; width: 26px; height: 26px; padding: 0; line-height: 24px; text-align: center; color: var(--text);
+  background: linear-gradient(#3a3f4b, #23262d); border: 1px solid #5d574c; border-radius: 50%; cursor: pointer; }
+.xbtn:hover, .xbtn:focus-visible { color: var(--gold); border-color: var(--frame); }
+.hright { display: flex; align-items: center; }
+html.overlay, html.overlay body { overflow: hidden; background: var(--bg); }
+/* 新製 FFXIV-style scrollbar (thin dark groove, gold-edged rounded thumb, no arrow buttons). Chromium only uses ::-webkit-scrollbar
+   when scrollbar-color/scrollbar-width are NOT set, so neither is set here. */
+html { color-scheme: dark; }
+::-webkit-scrollbar { width: 12px; height: 12px; background: transparent; }
+::-webkit-scrollbar-track { margin: 4px 0; background: linear-gradient(90deg, #0d0e11, #1b1c21 50%, #0d0e11); border: 1px solid #2c2e35;
+  border-radius: 6px; box-shadow: inset 0 0 3px #000; }
+::-webkit-scrollbar-thumb { border-radius: 6px; border: 1px solid #8a7a52; min-height: 32px;
+  background: linear-gradient(90deg, #4b4436, #77694a 45%, #5a5140); box-shadow: inset 0 1px 0 rgba(255, 240, 200, .25), 0 0 2px #000; }
+::-webkit-scrollbar-thumb:hover { border-color: #d9c28a; background: linear-gradient(90deg, #5a5140, #918058 45%, #6b6049); }
+::-webkit-scrollbar-thumb:active { border-color: #f0dca2; }
+::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+::-webkit-scrollbar-corner { background: transparent; }
+html.overlay .window { margin: 0; max-width: none; height: 100vh; border-radius: 0; display: flex; flex-direction: column; }
+html.overlay .xbtn { display: inline-block; }
+html.overlay .body { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+html.overlay .body > * { min-height: 0; }
+html.overlay .tabs, html.overlay .detail { overflow: auto; }
+html.overlay .list { max-height: none; min-height: 0; }

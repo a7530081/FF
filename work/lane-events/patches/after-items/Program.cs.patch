@@ -1,0 +1,53 @@
+--- a/src/Reimagined.OriginalFront/Program.cs
++++ b/src/Reimagined.OriginalFront/Program.cs
+@@ -90,6 +90,7 @@
+     private bool clientReady;
+     private int shownLevel = 1; private long shownExp;
+     private bool playerDown;
++    private QuestHost? questHost;   // events lane: quest log / aetherytes / shops (RunService.Quests.cs), see work/lane-events/PATCH.md
+     private InventoryHost? inventory;   // items lane: TC container/slot inventory (RunService.Items.cs), see work/lane-items/PATCH.md
+     public List<string> Log { get; } = [];
+ 
+@@ -117,6 +118,13 @@
+         Directory.CreateDirectory(a.StateDir);
+         // The original-client route keeps its own save (never state/server-v31/careers.json).
+         runs = new RunService(catalog, Path.Combine(a.StateDir, "careers.json"), CombatCapabilities.Supports, saveMode: SaveMode.Deferred);
++        // events lane: quest log, aetherytes and shops. Needs the items lane (rewards and purchases use the TC inventory). OF_NO_QUESTS=1 leaves it out.
++        var questData = Path.Combine(project, "data/original-client/quests/playable.json");
++        if (Environment.GetEnvironmentVariable("OF_NO_QUESTS") != "1" && File.Exists(questData))
++        {
++            runs.AttachQuests(QuestCatalog.Load(questData), ShopCatalog.Load(Path.Combine(project, "data/original-client/items/shops.json"), Path.Combine(project, "data/original-client/items/items.json")));
++            questHost = new QuestHost(runs, Op, Say);
++        }
+         // items lane: TC items/starter gear/loot relations. OF_INV_TEST_KIT=1 = test aid (level-1 pieces in the armoury of NEW inventories); OF_NO_LOOT=1 = no kill loot.
+         var itemData = ItemCatalog.Load(Path.Combine(project, "data/original-client/items/items.json"));
+         runs.AttachItems(itemData, StarterData.Load(project),
+@@ -533,6 +541,17 @@
+             case "inv-op":
+                 if (inventory is not null) Emit(inventory.Operate(m));
+                 break;
++            case "quest-sync":      // without quest data (files not copied, OF_NO_QUESTS=1) the front still gets an empty log, so it builds its NPC flow
++                if (questHost is null) Say("quests: not attached (data/original-client/quests/playable.json missing or OF_NO_QUESTS=1): empty quest log");
++                Emit(questHost is not null ? questHost.Sync() : QuestHost.EmptyState());
++                break;
++            case "quest-op" or "shop-op" or "aetheryte-op":
++            case "quest-grant" when Environment.GetEnvironmentVariable("OF_QUEST_TEST_AID") == "1":   // TEST AID, never part of acceptance play
++                if ((questHost is not null ? questHost.Handle(m) : QuestHost.NotAttached(m)) is { } questAnswer) Emit(questAnswer);
++                break;
++            case "teleport":
++                Say($"teleport to aetheryte {(int?)m["aetheryte"]} requested: not wired in the rules host (events lane gap)");
++                break;
+             case "command":
+                 RunCommand(((string?)m["name"] ?? "").Trim().ToLowerInvariant());
+                 break;
+@@ -1311,6 +1330,10 @@
+         world.EventsSince(eventCursor, events);
+         eventCursor = world.LastEventSequence;
+         foreach (var e in events) { Translate(e, snap); NoteStatusEvent(e); }
++        // events lane: kill credit for quest counters (BNpcName of the corpse; the monster still exists in this view, removals come after events)
++        foreach (var e in events)
++            if (e.Kind == "enemy-defeated" && e.TargetId is { } slainQ && questHost is not null && v.Monsters.FirstOrDefault(x => x.Id == slainQ) is { } corpseQ)
++                foreach (var questUpdate in questHost.OnEnemyDefeated(corpseQ.BNpcNameId, $"{slainQ}-{corpseQ.Generation}")) Emit(questUpdate);
+         // items lane: the human's kill loot (loot.json BNpcName relations); the monster still exists in this view (removals come after events)
+         foreach (var e in events)
+             if (e.Kind == "enemy-defeated" && e.TargetId is { } slain && inventory is not null && v.Monsters.FirstOrDefault(x => x.Id == slain) is { } corpse &&

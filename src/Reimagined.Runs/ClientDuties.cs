@@ -1,0 +1,129 @@
+using System.Text.Json;
+
+namespace Reimagined.Runs;
+
+/// <summary>
+/// E16 merge of work/lane-duty (PATCH.md section 2), opt-in through the host (OF_DUTY=1). Instanced duties of the original-client route:
+/// catalogue of data/original-client/duties/cfc-N.json (names verbatim from the TC sheets, built by work/lane-duty/tools/build_duties.py)
+/// and a pure session state machine (no persistence, no sockets). ENGINEERING ONLY: nothing here ran in the client.
+/// Phases: Registered -> (Commence) -> Entered -> (bosses down) -> Cleared -> (coffers) -> Left. Every refusal is a result, never an exception.
+/// implementation_choice (no source, PATCH.md 7): the queue pops at once; the party is filled with recruited AI members by the sheet's
+/// ContentMemberType totals (4: 1 tank / 1 healer / 2 damage; 8: 2/2/4); instance ids count from 1; coffers award one item of the observed
+/// pool (item ids only, no rates: the first id not yet given, deterministic); the clear pays the sheet's InstanceClearGil (column meaning INFERRED).
+/// </summary>
+public sealed record DutyBoss(string Role, int BNpcNameId, string Name);
+public sealed record DutyCoffer(int TreasureRow, double[] Position, IReadOnlyList<int> ItemIds);
+public sealed record DutyDef(int Cfc, string Name, int Territory, int TotalPlayers, int LevelRequired, int LevelSync, int TimeLimitMin, int UnlockQuest,
+    IReadOnlyList<DutyBoss> Bosses, IReadOnlyList<DutyCoffer> Coffers, double[]? Entrance, double[]? Exit, long ClearGil);
+
+public sealed class DutyCatalog
+{
+    public IReadOnlyDictionary<int, DutyDef> Duties { get; }
+    private DutyCatalog(Dictionary<int, DutyDef> d) => Duties = d;
+
+    public static DutyCatalog Load(string dir)
+    {
+        var res = new Dictionary<int, DutyDef>();
+        using var index = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(dir, "index.json")));
+        foreach (var e in index.RootElement.GetProperty("duties").EnumerateArray())
+        {
+            using var doc = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(dir, e.GetProperty("file").GetString()!)));
+            var r = doc.RootElement; var duty = r.GetProperty("duty");
+            static int I(JsonElement o, string k) => o.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetInt32() : 0;
+            static double[]? P(JsonElement o) => o.ValueKind == JsonValueKind.Array ? o.EnumerateArray().Select(x => x.GetDouble()).ToArray() : null;
+            var unlock = duty.TryGetProperty("unlock", out var u) && u.TryGetProperty("msqQuest", out var mq) && mq.ValueKind == JsonValueKind.Object ? I(mq, "id") : 0;
+            // a boss row without a single BNpcName (Thornmarch Hard 'final+adds': observedNames only, no placement) is not a boss the session can track
+            var bosses = r.TryGetProperty("bosses", out var bs) ? bs.EnumerateArray().Where(b => I(b, "bnpcNameId") > 0 && b.TryGetProperty("tcName", out _))
+                .Select(b => new DutyBoss(b.GetProperty("role").GetString() ?? "", I(b, "bnpcNameId"), b.GetProperty("tcName").GetString() ?? "")).ToList() : [];
+            var coffers = new List<DutyCoffer>();
+            if (r.TryGetProperty("coffers", out var cf) && cf.TryGetProperty("observedLootTables", out var lt))
+                foreach (var t in lt.EnumerateArray())
+                    coffers.Add(new DutyCoffer(I(t, "treasureRow"), t.TryGetProperty("positions", out var ps) && ps.GetArrayLength() > 0 ? P(ps[0])! : [0, 0, 0],
+                        t.GetProperty("itemIds").EnumerateArray().Select(x => x.GetInt32()).ToList()));
+            double[]? entrance = r.TryGetProperty("entrance", out var en) && en.TryGetProperty("marker", out var mk) && mk.TryGetProperty("position", out var ep) ? P(ep) : null;
+            double[]? exit = r.TryGetProperty("exit", out var ex) && ex.TryGetProperty("observedExitObjects", out var eo) && eo.GetArrayLength() > 0 ? P(eo[0].GetProperty("position")) : null;
+            long gil = r.TryGetProperty("rewards", out var rw) && rw.TryGetProperty("exp_gil", out var eg) && eg.TryGetProperty("InstanceClearGil", out var g) && g.ValueKind == JsonValueKind.Number ? g.GetInt64() : 0;
+            var def = new DutyDef(I(duty, "cfc"), duty.GetProperty("tcName").GetString() ?? "", I(duty, "territoryType"), I(duty, "totalPlayers"), I(duty, "levelRequired"),
+                I(duty, "levelSync"), I(duty, "timeLimitMin"), unlock, bosses, coffers, entrance, exit, gil);
+            res[def.Cfc] = def;
+        }
+        return new DutyCatalog(res);
+    }
+}
+
+/// <summary>One recruited slot of the duty party (the player holds one slot of its own role).</summary>
+public sealed record DutySlot(int Party, int Slot, string Role, bool Player);
+
+public static class DutyParty
+{
+    /// <summary>Role slots for a party size: 4 = tank, healer, damage, damage; 8 = 2 tanks, 2 healers, 4 damage. 24 (alliance) is refused
+    /// (rules-design.md 3: EncounterSet / AddCompanions cannot hold it; alliance list packets unknown, M8). The leader takes one slot of its role
+    /// (a role the sheet does not list becomes a damage slot).</summary>
+    public static List<DutySlot>? Plan(int totalPlayers, string leaderRole)
+    {
+        string[] roles = totalPlayers switch
+        {
+            4 => ["tank", "healer", "damage", "damage"],
+            8 => ["tank", "tank", "healer", "healer", "damage", "damage", "damage", "damage"],
+            _ => []
+        };
+        if (roles.Length == 0) return null;
+        var want = leaderRole is "tank" or "healer" ? leaderRole : "damage";
+        var taken = false;
+        return roles.Select((r, i) => { var p = !taken && r == want; taken |= p; return new DutySlot(0, i, r, p); }).ToList();
+    }
+}
+
+public enum DutyPhase { None, Registered, Entered, Cleared, Left }
+
+/// <summary>Pure in-memory duty session (one character). The host turns each outcome into a duty-result.</summary>
+public sealed class DutySession
+{
+    public DutyDef Duty { get; }
+    public int Instance { get; }
+    public DutyPhase Phase { get; private set; } = DutyPhase.Registered;
+    public List<DutySlot> Party { get; }
+    public HashSet<int> BossesDown { get; } = [];
+    public HashSet<int> CoffersOpened { get; } = [];
+    public int Wipes { get; private set; }
+    public long StartedTick { get; private set; }
+    public (int Territory, double X, double Y, double Z, double Rot) Launch { get; }
+    private readonly HashSet<int> given = [];
+
+    public DutySession(DutyDef duty, int instance, List<DutySlot> party, (int, double, double, double, double) launch) { Duty = duty; Instance = instance; Party = party; Launch = launch; }
+
+    public string? Enter(long tick)
+    {
+        if (Phase != DutyPhase.Registered) return "not-registered";
+        Phase = DutyPhase.Entered; StartedTick = tick; return null;
+    }
+
+    /// <summary>A boss died (BNpcName). The final boss clears the duty. Unknown names are refused.</summary>
+    public string? BossDown(int bnpcNameId)
+    {
+        if (Phase != DutyPhase.Entered) return "not-in-duty";
+        if (Duty.Bosses.All(b => b.BNpcNameId != bnpcNameId)) return "not-a-boss";
+        BossesDown.Add(bnpcNameId);
+        if (Duty.Bosses.Where(b => b.Role == "final").All(b => BossesDown.Contains(b.BNpcNameId))) Phase = DutyPhase.Cleared;
+        return null;
+    }
+
+    /// <summary>Open coffer <paramref name="index"/> (observed loot table order). Only after the clear for the final coffer, any time in the duty for
+    /// the others (implementation_choice). Returns the awarded item id (deterministic: first id of the pool not yet given) or a refusal.</summary>
+    public (int Item, string? Reason) OpenCoffer(int index)
+    {
+        if (Phase is not (DutyPhase.Entered or DutyPhase.Cleared)) return (0, "not-in-duty");
+        if (index < 0 || index >= Duty.Coffers.Count) return (0, "unknown-coffer");
+        if (!CoffersOpened.Add(index)) return (0, "already-opened");
+        var item = Duty.Coffers[index].ItemIds.FirstOrDefault(i => !given.Contains(i));
+        if (item != 0) given.Add(item);
+        return (item, null);
+    }
+
+    /// <summary>Wipe (implementation_choice): every member revives at the room entrance, the current boss resets; the timer keeps running.</summary>
+    public string? Wipe() { if (Phase != DutyPhase.Entered) return "not-in-duty"; Wipes++; return null; }
+
+    public bool TimedOut(long tick, int ticksPerSecond) => Phase == DutyPhase.Entered && tick - StartedTick > (long)Duty.TimeLimitMin * 60 * ticksPerSecond;
+
+    public string? Leave() { if (Phase is DutyPhase.None or DutyPhase.Left) return "not-in-duty"; Phase = DutyPhase.Left; return null; }
+}

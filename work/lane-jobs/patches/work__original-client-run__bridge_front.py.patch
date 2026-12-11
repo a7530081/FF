@@ -1,0 +1,79 @@
+--- a/work/original-client-run/bridge_front.py
++++ b/work/original-client-run/bridge_front.py
+@@ -77,7 +77,11 @@
+ STATUS_THUNDERHEAD = 3870
+ # TC ClassJob rows (THM 7 is SHEET-checked in E1; the others are the standard ClassJob numbering, INFERRED for TC)
+ CLASSJOB = {'GLA': 1, 'PGL': 2, 'MRD': 3, 'LNC': 4, 'ARC': 5, 'CNJ': 6, 'THM': 7, 'PLD': 19, 'MNK': 20, 'WAR': 21, 'DRG': 22,
+-            'BRD': 23, 'WHM': 24, 'BLM': 25, 'ACN': 26, 'ROG': 29}
++            'BRD': 23, 'WHM': 24, 'BLM': 25, 'ACN': 26, 'SMN': 27, 'SCH': 28, 'ROG': 29, 'NIN': 30,
++            # lane-jobs: SMN/SCH/NIN were missing, so CLASSJOB.get(job, 0) sent class 0 (no party-list icon) for them;
++            # ids from the TC ClassJob catalogue (data/original-client/catalogue/job-quests.json)
++            'MCH': 31, 'DRK': 32, 'AST': 33, 'SAM': 34, 'RDM': 35, 'BLU': 36, 'GNB': 37, 'DNC': 38, 'RPR': 39, 'SGE': 40,
++            'VPR': 41, 'PCT': 42}
+ # Generic-adventurer looks for recruited companions (data/original-client/appearance-tc.json, ENpcBase rows; the companions are
+ # project AI adventurers with project pool names, so a generic look is used, labelled, not a story character).
+ LOOK_BY_JOB = {'GLA': '1010355', 'PLD': '1010355', 'MRD': '1002296', 'WAR': '1002296', 'CNJ': '1010356', 'WHM': '1010356',
+@@ -87,7 +91,7 @@
+ # class = a DawnMember row whose Column0 is that ClassJob and Column1 0 (local TC sheet): implementation_choice, the row is
+ # used only for its class byte; no story character is implied (the shown name is the companion's own).
+ DAWN_ROW_BY_CLASSJOB = {1: 10020, 2: 10049, 3: 10000, 4: 10001, 5: 10047, 6: 10003, 7: 10002}
+-BASE_CLASS = {19: 1, 20: 2, 21: 3, 22: 4, 23: 5, 24: 6, 25: 7}
++BASE_CLASS = {19: 1, 20: 2, 21: 3, 22: 4, 23: 5, 24: 6, 25: 7, 27: 26, 28: 26, 30: 29}   # lane-jobs: + SMN SCH NIN
+ # E5 ally nameplate/row name (MEASURED spawn init 0x889d69): BattleNpc subkind 3 with bnpc_name 0 copies the spawn's own name
+ # string (CommonSpawn+0x232); subkind 9 always reads BNpcName[bnpc_name] (row 0 = empty -> the nameless e4 rows).
+ ALLY_SUBKIND_NAMED = 3
+@@ -115,13 +119,42 @@
+     return (entry.get('raw', 0) & 0xFFFFFFFFFFFF) | ((entry.get('dye', 0) & 0xFF) << 48)
+ 
+ 
+-def look(job):
++# lane-jobs: per-job weapon and class-specific gear for companions from data/original-client/progression/<CLASS>.json
++# (companionLook: real TC item rows; armour u32 packing INFERRED, items.json modelNote). Falls back to the generic look.
++JOB_CLASS = {'PLD': 'GLA', 'MNK': 'PGL', 'WAR': 'MRD', 'DRG': 'LNC', 'BRD': 'ARC', 'WHM': 'CNJ', 'BLM': 'THM', 'SMN': 'ACN',
++             'SCH': 'ACN', 'NIN': 'ROG'}
++_PROGRESSION = {}
++
++
++def look_gear(job, level):
++    cls = JOB_CLASS.get(job, job)
++    if cls not in _PROGRESSION:
++        try:
++            _PROGRESSION[cls] = load_json(os.path.join('progression', cls + '.json'))
++        except (OSError, ValueError):
++            _PROGRESSION[cls] = None
++    prog = _PROGRESSION[cls]
++    looks = prog and (prog['companionLook'].get(job) or prog['companionLook'].get(cls))
++    if not looks:
++        return None
++    bucket = max((b for b in map(int, looks) if b <= max(1, int(level or 1))), default=1)
++    return looks[str(bucket)]
++
++
++def look(job, level=None):
+     """(customize26, main, off, gear[10], source label) for a companion job."""
+     cands = load_json('appearance-tc.json')['companionCandidates']
+     row = LOOK_BY_JOB.get(job, '1002296')
+     c = cands[row]; eq = c['equipment']
+-    return (list(c['customize26']), weapon_u64(eq.get('MainHand')), weapon_u64(eq.get('OffHand')),
+-            [gear_u32(eq.get(s)) for s in GEAR_SLOTS], 'ENpcBase %s %s (generic adventurer look)' % (row, c['enpcResidentName']))
++    main, off = weapon_u64(eq.get('MainHand')), weapon_u64(eq.get('OffHand'))
++    gear = [gear_u32(eq.get(s)) for s in GEAR_SLOTS]
++    label = 'ENpcBase %s %s (generic adventurer look)' % (row, c['enpcResidentName'])
++    g = look_gear(job, level)
++    if g and g.get('main'):
++        main, off = g['main'] & 0xFFFFFFFFFFFF, (g.get('off') or 0) & 0xFFFFFFFFFFFF      # the job's own weapon; no foreign shield
++        gear = [g['gear'].get(s, gear[i]) for i, s in enumerate(GEAR_SLOTS)]
++        label += ' + %s weapon/gear (progression companionLook, bucket Lv%s)' % (g['equipAs'], level)
++    return (list(c['customize26']), main, off, gear, label)
+ 
+ 
+ def dress(common, main=0, off=0, gear=None):
+@@ -973,7 +1006,7 @@
+             self.send('NpcSpawn', payload, src=aid)
+             self.L('SPAWN enemy %s %r BNpcName %s BNpcBase %s ModelChara %s NpcEquip %s customize %s idx %d id %#x' % (rid, m['name'], m.get('bnpcName'), m.get('bnpcBase'), mdl, info.get('npcEquip', 0), info.get('bnpcCustomize', 0) if mdl == 0 and info.get('customize26') else '-', idx, aid))
+         else:
+-            cz, main, off, gear, src = look(m.get('jobId', ''))
++            cz, main, off, gear, src = look(m.get('jobId', ''), m.get('level'))
+             subkind = ALLY_SUBKIND_NAMED if getattr(self.a, 'bridge_ally_names', 1) else self.a.e3_ally_subkind
+             payload = bytearray(e3.p_npc_spawn(aid, idx, 2, subkind, pos, rot, m['name'], m['hpMax'], m.get('level', 1),
+                                                class_job=CLASSJOB.get(m.get('jobId', ''), 0), model_chara=0, battalion=0, aggression=0,

@@ -1,0 +1,185 @@
+--- a/work/original-client-run/bridge_front.py
++++ b/work/original-client-run/bridge_front.py
+@@ -25,6 +25,10 @@
+ import level_packets as lp
+ import gauge_packets as gp
+ import e5_party_mp as pm
++try:   # events lane (work/lane-events/PATCH.md): NPC spawns and quest/shop/aetheryte event flows; the front runs unchanged without event_flow.py
++    import event_flow as evf
++except ImportError:
++    evf = None
+ 
+ HERE = os.path.dirname(os.path.abspath(__file__))
+ DATA = os.path.join(HERE, '..', '..', 'data', 'original-client')
+@@ -289,6 +293,21 @@
+     return bytes(b)
+ 
+ 
++class _SpawnAlloc:
++    """events lane: the NPC spawn batch takes spawn indices and entity ids from the same pools as the rules actors (BridgeConn.free / next_id)."""
++
++    def __init__(self, conn):
++        self.c = conn
++
++    def take(self):
++        c = self.c
++        if not c.free:
++            return None
++        idx = min(c.free); c.free.remove(idx)
++        aid = c.next_id; c.next_id += 1
++        return idx, aid
++
++
+ # ---------------------------------------------------------------------------------------------------------------- per zone connection
+ class BridgeConn(e3.E3):
+     """Same hook interface as e3_exp.E3 (load packets, ping reply and LOADWAIT are inherited)."""
+@@ -319,6 +338,7 @@
+         self.shot_last = 0.0; self.shot_count = 0
+         self.intent_targets = {}; self.confirm_by_intent = {}      # E8: rules intent id -> client seq (confirm sent, `confirmed` not yet back)
+         self.seq0_sent = 0               # E8 item 5: seq-0 player Effects actually sent (counted for the run report)
++        self.evflow = None; self.evmirror = None      # events lane: EventFlow / QuestMirror of this connection
+ 
+     # ---- hooks from zone_c
+     def after_spawn(self):
+@@ -327,6 +347,7 @@
+         if self.link:
+             self.link.conn = self
+             self.link.send(type='sync')      # everything visible is re-sent to this connection
++            self._events_start()             # events lane: quest log, then NPC spawns
+             # E5: `ready` (rules auto-engage gate) goes out at the client's FinishZoning trigger (see on_client_ipc); e5a showed a
+             # cast queued before the load finished got no native request and the fallback chain never recovered. 15 s fallback.
+             self.ready_sent = False; self.zone_finished = False
+@@ -363,6 +384,7 @@
+ 
+     def on_client_ipc(self, op, p):
+         super().on_client_ipc(op, p)       # load wait, ping reply, POS log (with --e3-move); action decode is overridden below
++        self._events_client(op, p)         # events lane: Talk 766, scene returns/yields, teleport trigger
+         if op == e3.C_TRIGGER and len(p) >= 2 and struct.unpack_from('<H', p, 0)[0] == e3.TRIGGER_FINISH_ZONING:
+             self.zone_finished = True
+             self._send_ready('client FinishZoning')
+@@ -381,6 +403,84 @@
+                 text = ch[1].strip().lstrip('!/').lower()
+                 if text in ('recruit', 'disband', 'auto', 'auto on', 'auto off', 'manual', 'engage') or text.startswith('goto '):
+                     self.link.send(type='command', name=text)
++                elif text.startswith('questgrant ') and os.environ.get('OF_QUEST_TEST_AID') == '1':     # events lane TEST AID: mark quests completed (no reward)
++                    self.link.send(type='quest-grant', quests=[int(x) for x in text.split()[1:] if x.isdigit()])
++
++    # ---- events lane (work/lane-events/PATCH.md): NPC spawns, Talk/quest/shop/aetheryte flows. Engineering check only; not accepted by the client yet.
++    def _events_on(self):
++        return evf is not None and self.link is not None and os.environ.get('OF_EVENTS', '1') != '0'
++
++    def _events_start(self):
++        """After PlayerSpawn: ask the rules host for the quest log. The answer (r_quest_state) builds the flow, sends 398/503/820 and spawns the NPCs."""
++        self.evflow = None
++        if self._events_on():
++            self.link.send(type='quest-sync')
++
++    def _events_build(self):
++        terr = int(self.a.territory)
++        path = os.path.join(DATA, 'npcs', '%d.json' % terr)
++        if not os.path.exists(path):
++            self.L('EVENTS no NPC placement file for territory %d: no NPC spawn, no event flow' % terr)
++            return None
++        shops = evf.load_shops(os.path.join(DATA, 'items', 'shops.json'))
++        flow = evf.EventFlow(evf.NpcTable.load(path), evf.QuestPlans.load(os.path.join(DATA, 'quests', 'playable.json')), self.evmirror, shops,
++                             shop_reply=os.environ.get('OF_SHOP_REPLY', 'play'), log=self.L)
++        self.L('EVENTS flow for territory %d: %d placed NPCs, %d shops' % (terr, len(flow.table.npcs), len(shops)))
++        return flow
++
++    def _events_spawn(self):
++        f = self.evflow
++        if f is None or os.environ.get('OF_NPC_SPAWN', '1') == '0':
++            return
++        env = os.environ
++        sup = tuple(int(x) for x in env.get('OF_NPC_SUPPRESS_BASE', '').split(',') if x.strip().isdigit())
++        left = int(env.get('OF_NPC_BUDGET', '60')) - sum(1 for k, _ in f.table.spawned.values() if k == 'npc')    # the budget caps the NPCs of this connection, not each call
++        if left <= 0:
++            return
++        res = evf.spawn_batch(f.table, self.evmirror, _SpawnAlloc(self), plans=f.plans, budget=left,
++                              origin=(self.pos[0], self.pos[2]) if self.pos else None,
++                              radius=float(env['OF_NPC_RADIUS']) if env.get('OF_NPC_RADIUS') else None,
++                              include_aetherytes=env.get('OF_NPC_AETHERYTE') == '1', include_eobjs=env.get('OF_NPC_EOBJ') == '1',
++                              suppress_base=sup, decor=env.get('OF_NPC_DECOR') == '1', enpc_event_id=env.get('OF_ENPC_EVENTID') == '1')
++        for (name, op, payload), (kind, aid, n) in zip(res.packets, res.spawned):
++            self.c.ipc(name, payload, opcode=op, src=aid)
++            self.L('SPAWN %s %r base %s instance %s id %#x' % (kind, n.get('name') or n.get('eobjBaseId') or n.get('aetheryteId'), n.get('enpcBaseId', '-'), n['instanceId'], aid))
++        for kind, why, n in res.skipped:
++            self.L('SPAWN skipped %s %r: %s' % (kind, n.get('name'), why))
++
++    def _events_apply(self, step):
++        for name, op, payload in step.packets:
++            self.c.ipc(name, payload, opcode=op)
++        for r in step.rules:
++            self.link.send(**r)
++        for n in step.notes:
++            self.L('EVENTS %s' % n)
++
++    def _events_client(self, op, p):
++        """Every client packet passes here; EventFlow.on_client returns None for non-event packets."""
++        if self.evflow is None or not self.in_world or self.zoning:
++            return
++        with self.lock:
++            try:
++                step = self.evflow.on_client(op, p)
++            except Exception:
++                import traceback
++                self.L('EVENTS client packet %d error %s' % (op, traceback.format_exc().replace('\n', ' | ')))
++                return
++            if step is not None:
++                self._events_apply(step)
++
++    def _events_rules(self, m):
++        if self.evflow is None:
++            return
++        self._events_apply(self.evflow.on_rules(m))
++        if m.get('type') in ('quest-result', 'quest-update'):
++            self._events_spawn()           # quest-gated NPCs that became visible (NPCs that should vanish are not despawned: gap)
++        if m.get('type') == 'quest-result' and m.get('completeFlag') and self.link is not None:
++            self.link.send(type='quest-sync')      # experience may have raised the level: refresh the mirror (answer resends 398/503/820)
++
++    def _events_reset(self):
++        self.evflow = None                 # zone change: actors are deleted by the caller; the next after_spawn builds a new flow
+ 
+     def command(self, cmd, why):
+         # control file / script: rules commands go to the .NET host; the E3 free-form probes (ac/acs/raw) still work
+@@ -468,6 +568,32 @@
+         with self.lock:
+             getattr(self, 'r_' + t.replace('-', '_'), self.r_unknown)(m)
+ 
++    def r_quest_state(self, m):
++        if not self._events_on():
++            return
++        if self.evmirror is None:
++            self.evmirror = evf.QuestMirror()
++        self.evmirror.apply_sync(m)
++        if self.evflow is None:
++            self.evflow = self._events_build()
++            if self.evflow is None:
++                return
++        for name, op, payload in self.evmirror.login_packets():
++            self.c.ipc(name, payload, opcode=op)
++        self._events_spawn()
++
++    def r_quest_result(self, m):
++        self._events_rules(m)
++
++    def r_quest_update(self, m):
++        self._events_rules(m)
++
++    def r_shop_result(self, m):
++        self._events_rules(m)
++
++    def r_aetheryte_result(self, m):
++        self._events_rules(m)
++
+     def r_unknown(self, m):
+         self.L('RULES unhandled %s' % json.dumps(m, ensure_ascii=False)[:300])
+ 
+@@ -1274,6 +1400,7 @@
+             self.clear_party_rows()
+             self.actors.clear(); self.free = list(range(1, 200)); self.pending.clear(); self.party_ids = []
+             self.qslot = None; self.qwait = []; self.held = []; self.status_lists.clear(); self.status_sent.clear()
++            self._events_reset()
+             z = self.c.zs.chara
+             z['pos'] = (m['x'], m['y'], m['z']); z['rot'] = m['rot']; self.pos = z['pos']; self.rot = m['rot']
+             self.a.territory = m['territory']

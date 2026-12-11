@@ -1,0 +1,41 @@
+# -*- coding: utf-8 -*-
+"""BLU (limited). Spell ids = Action row ids. Conditions use spell_equipped:<id> (in the active 24-slot set) in addition to the common atoms."""
+R = []
+def r(lst, lo, hi, aid, cond, lab, note='', p=None):
+    d = dict(l=lst, lo=lo, hi=hi, id=aid, c=cond, lab=lab, n=note)
+    if p is not None: d['p'] = p
+    R.append(d)
+# ---- oGCD nukes (all MP 300-500, cd 30-120 s; potency from sheet)
+r('og', 1, 80, 34582, 'spell_equipped:34582 & cd_ready:34582 & ttk>=8', 'T1', '終有一死 800 AoE (shares cooldown with Apokalypsis-type partner), 120 s.')
+r('og', 1, 80, 23287, 'spell_equipped:23287 & cd_ready:23287 & ttk>=8', 'T1', '如意大旋風 600 AoE 120 s (shares with 月下彼岸花).')
+r('og', 1, 80, 23290, 'spell_equipped:23290 & cd_ready:23290 & ttk>=12', 'T1', '月下彼岸花 400 + DoT 75/60 s.')
+r('og', 1, 80, 11429, 'spell_equipped:11429 & cd_ready:11429', 'T1', '轟雷 400 (60 s, shares with 山崩).')
+r('og', 1, 80, 11428, 'spell_equipped:11428 & cd_ready:11428 & in_melee', 'T1', '山崩 400 cone, 60 s.')
+r('og', 1, 80, 11430, 'spell_equipped:11430 & cd_ready:11430', 'T1', '冰雪亂舞 350 cone, 90 s.')
+r('og', 1, 80, 18324, 'spell_equipped:18324 & cd_ready:18324', 'T1', '類星體 300 AoE (60 s).')
+r('og', 1, 80, 11427, 'spell_equipped:11427 & cd_ready:11427', 'T1', '噴發 300 ground AoE (30 s).')
+r('og', 1, 80, 11426, 'spell_equipped:11426 & cd_ready:11426 & ttk>=6', 'T1', '飛翎雨 220 + DoT 40 (30 s).')
+r('og', 18, 80, 7561, 'cd_ready:7561 & moving & will_hardcast', 'INF', 'Swiftcast.')
+r('og', 14, 80, 7562, 'mp<2500', 'INF', 'Lucid Dreaming (spells cost 100-500 MP of 10000).')
+r('og', 8, 80, 7560, 'target.casting_big_magic', 'INF', 'Addle.')
+# ---- GCD single target
+r('st', 1, 80, 23275, 'spell_equipped:23275 & cd_ready:23275', 'T1', '鬥靈彈 400, cast 2.0, own 30 s cooldown.', p=10)
+r('st', 1, 80, 18319, 'spell_equipped:18319', 'T1', '逆流 220 (40% Heavy). Best equal-cost filler after 鬥靈彈.', p=20)
+r('st', 1, 80, 18308, 'spell_equipped:18308', 'T1', '音爆 210, cast 1.0.', p=21)
+r('st', 1, 80, 11385, 'spell_equipped:11385', 'T1', '水槍 200, 100 MP: universal filler (always learned at start in-game? INF).', p=22)
+r('st', 1, 80, 11405, 'spell_equipped:11405 & !boss & target_level<=self_level & ttk>=6', 'T1', '飛彈 (Missile) deals 50% of current HP; ineffective on higher-level targets. Solo-field opener (see notes).', p=5)
+r('st', 1, 80, 11413, 'spell_equipped:11413 & !boss & target_level<=self_level & ttk>=8', 'T1', '甩尾 (Tail Screw) sets HP to single digits; low hit rate; solo-field only.', p=6)
+r('st', 1, 80, 11385, 'true', 'INF', 'Fallback: Water Cannon if equipped, else auto-attack (BLU always has some learned damage spell INF).')
+# ---- AoE (2+ because many 220 AoE spells cost the same MP as ST fillers)
+r('aoe', 1, 80, 18298, 'spell_equipped:18298', 'T1', '生物電 220 AoE (range 25, eff 6).', p=20)
+r('aoe', 1, 80, 23278, 'spell_equipped:23278', 'T1', '冰焰 220 AoE.', p=21)
+r('aoe', 1, 80, 11419, 'spell_equipped:11419 & enemies_near_5>=2', 'T1', '冰凍咆哮 220 self AoE + freeze.', p=22)
+r('aoe', 1, 80, 11385, 'true', 'INF', 'Fallback: single-target filler.')
+X = []
+def x(lo, hi, key, val): X.append(('BLU', lo, hi, key, val))
+x(1, 80, 'aoe_min_targets', 2)
+x(1, 80, 'aoe_arithmetic', 'AoE 220 spell x N vs ST filler 210-220 at equal MP: breakpoint 2 targets (sheet potencies; falloff 50% on non-primary targets means 3 for self-centred spells hitting at 50%)')
+x(1, 80, 'resources', {'MP_max': 10000, 'active_set': '24 slots, 5 saved sets (T2); locked in combat', 'learning': 'trait 學習 (Lv1): chance to learn a spell when the monster that used it is defeated; spell source tables are not in the sheet', 'trait_multiplier': 'Lv10 1.1, Lv20 1.2, Lv30 1.3, Lv40 1.4, Lv50 1.5 (T1 traits 220-224)'})
+x(1, 80, 'solo_notes', ['Feasible solo-field kit: equipped Water Cannon 11385 (100 MP) + Sonic Boom 18308; at-level mobs: open with Missile (11405, 50% current HP) then Water Cannon x2-3; Tail Screw (11413) is an alternative opener (hit rate low). Nothing here is level-gated: availability depends on learned spells (see data/jobs/reference/blu-spells.json for places).'])
+x(1, 80, 'party_notes', ['Party content needs a role-appropriate spell set (tank/heal spells exist: 非凡防禦 11417, 澎澎療傷 18303, 天使的點心 23272); out of scope for the first delivery'])
+x(1, 80, 'cycle', ['oGCD nukes on cooldown; GCD: 鬥靈彈 -> 逆流 -> 音爆 -> 水槍; AoE 3+: 生物電 / 冰焰'])

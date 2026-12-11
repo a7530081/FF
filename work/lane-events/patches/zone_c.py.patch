@@ -1,0 +1,11 @@
+--- a/work/original-client-run/zone_c.py
++++ b/work/original-client-run/zone_c.py
+@@ -70,6 +70,8 @@
+ # candidates) or answers with --client-replies; any other one is logged once per opcode ("UNHANDLED").
+ CLIENT_HANDLED = {632, 911, 603, 316, 119, 473, 117, 115, 527, 674, 499, 866, 133}   # 632 InitRequest starts the login burst
+ CLIENT_REPLIED = {677, 386, 580, 510, 646, 479}
++# events lane: Talk 766 and the scene return / yield families are handled by bridge_front._events_client (this set only silences the 'UNHANDLED' log)
++CLIENT_HANDLED |= {766, 710, 486, 702, 921, 522, 791, 589, 872, 512, 147, 335, 175, 619, 186, 737, 438, 385}
+ # TerritoryType.Map (local TC sheet TerritoryType via tools/story/_msq_schema.py, read 2026-12-06) for LocationDiscovered 614
+ TERRITORY_MAP = {128: 11, 129: 12, 130: 13, 131: 14, 132: 2, 133: 3, 138: 18, 140: 20, 141: 21, 145: 22, 146: 23, 147: 24,
+                  148: 4, 152: 5}

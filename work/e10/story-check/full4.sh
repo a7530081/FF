@@ -1,0 +1,7 @@
+#!/bin/sh
+cd /d/Download/remake
+for n in 1 2 3 4; do
+FFXIV_SERVER_ROUTE_TRACE=1 FFXIV_SERVER_CHECKS_SKIP_WALK=1 work/e10/story-check/run4.sh diagb $n &
+done
+wait
+echo ALLDONE4 >> work/e10/story-check/logs/summary.txt

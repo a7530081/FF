@@ -1,0 +1,18 @@
+--- pristine/src/Reimagined.Combat/Casting.cs	2026-12-06 09:50:06.605692500 +0800
++++ src/Reimagined.Combat/Casting.cs	2026-12-06 12:19:48.500168400 +0800
+@@ -143,6 +143,7 @@
+         }
+         if (Gameplay.Flag(ability, "requiresParadoxMarker")) return (actor.UmbralIce > 0 ? 0 : 1600, false);
+         if (actor.Firestarter && Gameplay.Flag(ability, "useWhenEnteringAstralFire")) return (0, false);
++        if (FreeNextSpell(actor, ability)) return (0, false);
+         var cost = Gameplay.Number(ability, "manaCost", 0);
+         if (element == "ice" && actor.UmbralIce > 0 || element == "ice" && actor.AstralFire > 0 ||
+             element == "fire" && actor.UmbralIce > 0) return (0, false);
+@@ -304,6 +305,7 @@
+         if (comboMet) ApplyStatuses(actor, ability, "comboApplyStatus", null, null, cast.Id, enemyScope: false);
+         ExtendStatuses(actor, ability);
+         ConsumeStacks(actor, ability);
++        AfterAttackResolved(actor, ability, enemy, cast.Id);
+         RollProc(actor, ability, cast.Id);
+         if (enemy is not null && Gameplay.Element(ability) == "thunder")
+             Conduct(actor, enemy, (int)potency, cast.Id, targets.Select(target => target.Definition.Id).ToHashSet(StringComparer.Ordinal));

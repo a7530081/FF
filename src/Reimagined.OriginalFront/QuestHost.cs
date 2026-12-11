@@ -1,0 +1,185 @@
+using System.Text.Json.Nodes;
+using Reimagined.Runs;
+
+namespace Reimagined.OriginalFront;
+
+/// <summary>
+/// Rules-side adapter between the Python protocol front (work/original-client-run/event_flow.py) and the quest log / shops of RunService.Quests.cs.
+/// It only builds the JSON-line messages and never touches sockets. The contract is documented in work/lane-events/PATCH.md:
+///
+///   front -> rules  {"type":"quest-sync"}                                   -> {"type":"quest-state", active[], completed[], attuned[], level, jobId}
+///   front -> rules  {"type":"quest-op","ctx","op":"accept|talk|complete","questId","npc","choice"}   -> {"type":"quest-result","ctx",...}
+///   front -> rules  {"type":"shop-op","ctx","op":"buy","shopId","index","qty"}                       -> {"type":"shop-result","ctx",...}
+///   front -> rules  {"type":"shop-op","ctx","op":"sell","shopId","container","slot"}  (E19: whole stack; result qty = units sold)
+///   quest-op complete on a guild-join quest (65719) completes it directly without reward (E19, RunService.GuildJoin): completeFlag, no entry
+///   front -> rules  {"type":"aetheryte-op","ctx","op":"attune","id"}                                -> {"type":"aetheryte-result","ctx",...}
+///   front -> rules  {"type":"quest-grant","quests":[..]}  (test aid)                                 -> {"type":"quest-state", ...}
+///   rules -> front  {"type":"quest-update","entry":{..}}  after an enemy-defeated that moved a counter
+///   E25-B (work/e25b/for-A.md): quest-op "interact" {questId, eobj, instance?, action?}; "emote" {questId, npc, emote};
+///   "battle-result" {questId, questBattleId, won}; "duty-cleared" {cfcId} (result.updated = every quest entry that advanced)
+///
+/// Entry = {slot, quest, seq, flags, acceptJob, vars:[6 bytes], counters:{UI8AL:n}}. Refusals are accepted:false results with a reason, never exceptions.
+/// </summary>
+public sealed class QuestHost(RunService runs, Func<string, Operation> op, Action<string> say)
+{
+    private readonly HashSet<string> killKeys = new(StringComparer.Ordinal);
+
+    private static object Slot(SlotChange c) => new { c = c.Container, s = c.Slot, item = c.ItemId, qty = c.Quantity, hq = c.Hq, cond = c.Condition, primary = c.Primary };
+    private static object Entry(QuestEntry e) => new { slot = e.Slot, quest = e.Quest, seq = e.Seq, flags = e.Flags, acceptJob = e.AcceptJob, vars = e.Vars, counters = e.Counters };
+
+    private static object State(QuestSnapshot s) => new
+    {
+        type = "quest-state", active = s.Active.Select(Entry).ToArray(), completed = s.Completed, attuned = s.Attuned, level = s.Level, job = s.Job, jobId = s.JobId
+    };
+
+    public object Sync()
+    {
+        try { return State(runs.GetQuestSnapshot(op("quest-sync"))); }
+        catch (Exception e) { var code = Code(e); say("quests: sync failed: " + code); return EmptyState(code); }
+    }
+
+    private static string Code(Exception e) => e is RuleException r ? r.Code : "internal-error";
+
+    /// <summary>The answer when the rules host has no quest data attached (data files not copied, OF_NO_QUESTS=1): an empty log, so the front still builds its NPC flow.</summary>
+    public static object EmptyState(string? error = null) => error is null
+        ? new { type = "quest-state", active = Array.Empty<object>(), completed = Array.Empty<int>(), attuned = Array.Empty<int>(), level = 1, job = "", jobId = 0 }
+        : new { type = "quest-state", active = Array.Empty<object>(), completed = Array.Empty<int>(), attuned = Array.Empty<int>(), level = 1, job = "", jobId = 0, error };
+
+    /// <summary>The refusal for quest-op / shop-op / aetheryte-op when no quest data is attached, so the client never waits inside an open event.</summary>
+    public static object? NotAttached(JsonObject m)
+    {
+        var ctx = (long?)m["ctx"] ?? 0;
+        return (string?)m["type"] switch
+        {
+            "quest-op" => new { type = "quest-result", ctx, op = (string?)m["op"] ?? "", questId = (int?)m["questId"] ?? 0, accepted = false, reason = "quests-not-attached" },
+            "shop-op" => new { type = "shop-result", ctx, op = (string?)m["op"] ?? "", accepted = false, reason = "quests-not-attached", shopId = (int?)m["shopId"] ?? 0, item = 0, qty = (int?)m["qty"] ?? 0, total = 0L, changed = Array.Empty<object>(), gil = 0L },
+            "aetheryte-op" => new { type = "aetheryte-result", ctx, accepted = false, reason = "quests-not-attached", newlyAttuned = false, id = (int?)m["id"] ?? 0 },
+            _ => null
+        };
+    }
+
+    /// <summary>Handles quest-op, shop-op, aetheryte-op and quest-grant. Returns the answer message, or null for an unknown type.</summary>
+    public object? Handle(JsonObject m)
+    {
+        var type = (string?)m["type"] ?? "";
+        long ctx = 0; var name = "";
+        int I(string k) => (int?)m[k] ?? 0;
+        try
+        {
+            ctx = (long?)m["ctx"] ?? 0; name = (string?)m["op"] ?? "";
+            switch (type)
+            {
+                case "quest-op":
+                {
+                    var q = I("questId"); var npc = I("npc");
+                    var o = name switch
+                    {
+                        "accept" => runs.QuestAccept(op("quest-accept"), q, npc),
+                        "talk" => runs.QuestTalk(op("quest-talk"), q, npc),
+                        "interact" => runs.QuestInteract(op("quest-interact"), q, I("eobj"), I("instance"), I("action")),   // E24: EObj / location objectives (front routing: OPEN); E25-B instance/action
+                        "emote" => runs.QuestEmote(op("quest-emote"), q, npc, I("emote")),                                  // E25-B use-emote (front routing: work/e25b/for-A.md)
+                        "battle-result" => runs.QuestBattleResult(op("quest-battle-result"), q, I("questBattleId"), (bool?)m["won"] ?? false),   // E25-B
+                        "duty-cleared" => runs.QuestDutyCleared(op("quest-duty-cleared"), I("cfcId")),                     // E25-B instance-entry steps
+                        "complete" => runs.QuestComplete(op("quest-complete"), q, npc, I("choice")),
+                        // E16: opt-in like the front's offer gate (the NpcTrade answer carrier is unmeasured, M2)
+                        "hand-over" when Environment.GetEnvironmentVariable("OF_QUEST_ALLOW_HANDOVER") == "1" => runs.QuestHandOver(op("quest-hand-over"), q, npc),
+                        "hand-over" => new QuestOutcome(name, q, false, "hand-over-disabled", null, false, false, null, []),
+                        _ => new QuestOutcome(name, q, false, "unknown-op", null, false, false, null, [])
+                    };
+                    if (!o.Accepted) say($"quests: {name} {q} refused: {o.Reason}");
+                    return QuestResult(ctx, o);
+                }
+                case "shop-op":
+                {
+                    // E19: sell names (container, slot) as the client's shop window sends it ([2, container, slot], MEASURED); the whole stack is sold
+                    var o = name == "buy" ? runs.ShopBuy(op("shop-buy"), I("shopId"), I("index"), I("qty")) : name == "sell" ? runs.ShopSell(op("shop-sell"), I("shopId"), I("container"), I("slot"))
+                        : name == "buyback" ? runs.ShopBuyback(op("shop-buyback"), I("shopId"), I("index"))
+                        : name == "list" ? new ShopOutcome("list", true, null, I("shopId"), 0, 0, 0, [], 0, [])
+                        : new ShopOutcome(name, false, "unknown-op", I("shopId"), 0, I("qty"), 0, [], 0, []);
+                    foreach (var n in o.Notes) say("shops: " + n);
+                    if (!o.Accepted) say($"shops: {name} refused: {o.Reason}");
+                    // E20: every shop answer carries the buy-back list (the window's params after the mode pair)
+                    var bb = runs.Buyback(op("shop-buyback-list").CharacterId).Select(b => new { shopId = b.ShopId, item = b.Item, qty = b.Qty, price = b.UnitPrice, hq = b.Hq, cond = b.Condition }).ToArray();
+                    return new { type = "shop-result", ctx, op = o.Op, accepted = o.Accepted, reason = o.Reason, shopId = o.ShopId, item = o.Item, qty = o.Qty, total = o.Total, changed = o.Changed.Select(Slot).ToArray(), gil = o.GilAfter, buyback = bb };
+                }
+                case "aetheryte-op":
+                {
+                    var o = runs.AetheryteAttune(op("aetheryte"), I("id"));
+                    return new { type = "aetheryte-result", ctx, accepted = o.Accepted, reason = o.Reason, newlyAttuned = o.NewlyAttuned, id = o.Id };
+                }
+                case "quest-grant":
+                {
+                    var ids = (m["quests"] as JsonArray)?.Select(x => (int)x!).ToList() ?? [];
+                    say($"quests: TEST AID grant {string.Join(",", ids)}");
+                    return State(runs.QuestGrant(op("quest-grant"), ids));
+                }
+            }
+        }
+        catch (Exception e)    // a rules exception or anything else (bad field type): always an answer, so the client never waits inside an open event
+        {
+            var code = Code(e);
+            say($"quests: {type}/{name} failed: {code}");
+            int Safe(string k) { try { return (int?)m[k] ?? 0; } catch (Exception) { return 0; } }
+            return type switch
+            {
+                "quest-op" => new { type = "quest-result", ctx, op = name, questId = Safe("questId"), accepted = false, reason = code },
+                "shop-op" => new { type = "shop-result", ctx, op = name, accepted = false, reason = code, shopId = Safe("shopId"), item = 0, qty = Safe("qty"), total = 0L, changed = Array.Empty<object>(), gil = 0L },
+                "aetheryte-op" => new { type = "aetheryte-result", ctx, accepted = false, reason = code, newlyAttuned = false, id = Safe("id") },
+                _ => (object)new { type = "quest-state", error = code }
+            };
+        }
+        return null;
+    }
+
+    private static object QuestResult(long ctx, QuestOutcome o)
+    {
+        object? reward = null;
+        if (o.Reward is { } r)
+        {
+            var drops = r.Items.Select(i => new { item = i.ItemId, qty = i.Count }).ToArray();
+            reward = new
+            {
+                exp = r.Exp, gil = r.Gil, items = drops,
+                loot = new { type = "inv-loot", source = "quest", bnpcName = 0, accepted = true, reason = (string?)null, drops, changed = r.Changed.Select(Slot).ToArray(), itemLevel = 0, gil = r.GilAfter }
+            };
+        }
+        return new
+        {
+            type = "quest-result", ctx, op = o.Op, questId = o.QuestId, accepted = o.Accepted, reason = o.Reason, slot = o.Slot,
+            entry = o.Entry is { } e ? Entry(e) : null, cleared = o.Cleared, completeFlag = o.CompleteFlag, reward,
+            updated = o.Updated.Select(Entry).ToArray()   // E25-B: duty-cleared lists every quest entry that advanced
+        };
+    }
+
+    /// <summary>An enemy was defeated: credit the counters of every active quest that lists its BNpcName. At most once per kill key. One quest-update per changed quest.</summary>
+    /// <summary>E19: the human performed an emote (client CT 500, MEASURED sender 0x18505e1) at a target. Quest steps that need an emote
+    /// (QuestHost has none in data/original-client/quests/playable.json today: gap) would advance here; the last emote is kept so a step
+    /// added later can read it. Returns a quest update or null.</summary>
+    public (int Emote, string? Target)? LastEmote { get; private set; }
+    public object? OnEmote(int emote, string? target)
+    {
+        LastEmote = (emote, target);
+        // E25-B: when the front passes the target's ENpcBase id (numeric target; work/e25b/for-A.md R4), every active quest whose current step
+        // is a use-emote step for that NPC gets the emote (QuestRules.Emote refuses every other quest; refusals are not logged here)
+        if (!int.TryParse(target, out var npc) || npc <= 0) return null;
+        try
+        {
+            foreach (var a in runs.GetQuestSnapshot(op("quest-sync")).Active)
+            {
+                var o = runs.QuestEmote(op("quest-emote"), a.Quest, npc, emote);
+                if (o.Accepted && o.Entry is { } e) { say($"quests: emote {emote} at {npc} -> quest {a.Quest} seq {e.Seq}"); return new { type = "quest-update", entry = Entry(e) }; }
+            }
+        }
+        catch (Exception e) { say($"quests: emote credit failed: {Code(e)}"); }
+        return null;
+    }
+
+    public List<object> OnEnemyDefeated(int bnpcNameId, string killKey)
+    {
+        var res = new List<object>();
+        if (!killKeys.Add(killKey)) return res;
+        try { foreach (var e in runs.QuestKill(op("quest-kill"), bnpcNameId)) res.Add(new { type = "quest-update", entry = Entry(e) }); }
+        catch (Exception e) { say($"quests: kill credit failed: {Code(e)}"); }
+        return res;
+    }
+}

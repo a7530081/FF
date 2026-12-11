@@ -1,0 +1,57 @@
+--- a/src/Reimagined.OriginalFront/Program.cs
++++ b/src/Reimagined.OriginalFront/Program.cs
+@@ -90,6 +90,7 @@
+     private bool clientReady;
+     private int shownLevel = 1; private long shownExp;
+     private bool playerDown;
++    private InventoryHost? inventory;   // items lane: TC container/slot inventory (RunService.Items.cs), see work/lane-items/PATCH.md
+     public List<string> Log { get; } = [];
+ 
+     private sealed class Shown
+@@ -116,6 +117,12 @@
+         Directory.CreateDirectory(a.StateDir);
+         // The original-client route keeps its own save (never state/server-v31/careers.json).
+         runs = new RunService(catalog, Path.Combine(a.StateDir, "careers.json"), CombatCapabilities.Supports, saveMode: SaveMode.Deferred);
++        // items lane: TC items/starter gear/loot relations. OF_INV_TEST_KIT=1 = test aid (level-1 pieces in the armoury of NEW inventories); OF_NO_LOOT=1 = no kill loot.
++        var itemData = ItemCatalog.Load(Path.Combine(project, "data/original-client/items/items.json"));
++        runs.AttachItems(itemData, StarterData.Load(project),
++            Environment.GetEnvironmentVariable("OF_NO_LOOT") == "1" ? null : LootTable.Load(Path.Combine(project, "data/original-client/items/loot.json"), itemData),
++            testKit: Environment.GetEnvironmentVariable("OF_INV_TEST_KIT") == "1");
++        inventory = new InventoryHost(runs, Op, Say);
+         // E5: the labelled original-client spawn dataset (docs/original-client-spawns.md) for 140/141/145; other territories and the
+         // old Godot-facing servers keep the conversion-cache spawns.json. --conversion-spawns restores the old source here too.
+         Func<int, string?>? dataset = a.SpawnDataset
+@@ -490,6 +497,12 @@
+                 else { townFeet = feet; townFacing = rot; }
+                 break;
+             }
++            case "inv-sync":
++                if (inventory is not null) Emit(inventory.Sync());
++                break;
++            case "inv-op":
++                if (inventory is not null) Emit(inventory.Operate(m));
++                break;
+             case "command":
+                 RunCommand(((string?)m["name"] ?? "").Trim().ToLowerInvariant());
+                 break;
+@@ -516,6 +529,9 @@
+     {
+         switch (name)
+         {
++            case var grant when grant.StartsWith("grant ", StringComparison.Ordinal) || grant.StartsWith("gil ", StringComparison.Ordinal):
++                if (inventory?.TestGrant(grant) is { } gain) Emit(gain);   // items lane TEST AID, never part of acceptance play
++                break;
+             case "recruit":
+                 wantAllies = true; ApplyCompanions(); Say("recruit: allies join (rules: territory-companions on)"); break;
+             case var rj when rj.StartsWith("recruit ", StringComparison.Ordinal) && fields.Present(CharacterId):
+@@ -1206,6 +1222,10 @@
+         world.EventsSince(eventCursor, events);
+         eventCursor = world.LastEventSequence;
+         foreach (var e in events) { Translate(e, snap); NoteStatusEvent(e); }
++        // items lane: the human's kill loot (loot.json BNpcName relations); the monster still exists in this view (removals come after events)
++        foreach (var e in events)
++            if (e.Kind == "enemy-defeated" && e.TargetId is { } slain && inventory is not null && v.Monsters.FirstOrDefault(x => x.Id == slain) is { } corpse &&
++                inventory.OnEnemyDefeated(corpse.BNpcNameId, $"{slain}-{corpse.Generation}") is { } dropped) Emit(dropped);
+         foreach (var id in shown.Keys.Where(k => !seen.Contains(k)).ToList())
+         {
+             var s = shown[id];

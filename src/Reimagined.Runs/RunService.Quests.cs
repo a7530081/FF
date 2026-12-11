@@ -1,0 +1,351 @@
+namespace Reimagined.Runs;
+
+/// <summary>What a shop transaction did (JSON-safe; the save store round-trips results).</summary>
+public sealed record ShopOutcome(string Op, bool Accepted, string? Reason, int ShopId, int Item, int Qty, long Total, List<SlotChange> Changed, long GilAfter, List<string> Notes);
+
+/// <summary>E20 owner item 4: one buy-back line (recently sold stack, unit price = the sell price paid).</summary>
+public sealed record BuybackLine(int ShopId, int Item, int Qty, long UnitPrice, bool Hq, int Condition);
+
+public sealed record AttuneOutcome(bool Accepted, string? Reason, bool NewlyAttuned, int Id);
+
+/// <summary>
+/// Quest log, aetheryte attunement and shops of the original-client route (work/lane-events/PATCH.md). New file. Persistence is
+/// Career.ClientQuests (State.cs hunk). Rewards use the TC inventory of RunService.Items.cs. Everything is an engineering model, not client behaviour.
+/// </summary>
+public sealed partial class RunService
+{
+    private QuestRules? questRules;
+    private ShopCatalog? shopCatalog;
+
+    public void AttachQuests(QuestCatalog quests, ShopCatalog? shops = null) { questRules = new QuestRules(quests); shopCatalog = shops; }
+
+    private QuestRules QRules() => questRules ?? throw Error("quests-unavailable");
+
+    private static ClientQuestLog LogOf(Career c) => c.ClientQuests ??= new ClientQuestLog();
+
+    private static int OriginalClassJobId(Career c) => QuestCatalog.ClassJobIds.GetValueOrDefault(c.OriginalClass, 0);
+
+    private QuestSnapshot Snap(Career career) => new(LogOf(career).Active.Select(a => QuestRules.View(a.Key, a.Value)).OrderBy(e => e.Slot).ToList(),
+        LogOf(career).Completed.ToList(), LogOf(career).Attuned.ToList(), Level(career, career.SelectedJobId), career.SelectedJobId,
+        QuestCatalog.ClassJobIds.GetValueOrDefault(career.SelectedJobId, 0));
+
+    private static QuestOutcome Refuse(string op, int quest, string reason) => new(op, quest, false, reason, null, false, false, null, []);
+
+    /// <summary>The whole log for the login batches (398 active list, 503 complete mask, 820 tracker).</summary>
+    public QuestSnapshot GetQuestSnapshot(Operation operation) => store.Mutate(operation, new { kind = "quest-snapshot", operation.CharacterId }, state =>
+        Snap(Own(state, operation)));
+
+    public QuestOutcome QuestAccept(Operation operation, int questId, int npc) => store.Mutate(operation, new { kind = "quest-accept", operation.CharacterId, questId, npc }, state =>
+    {
+        var career = Own(state, operation);
+        RequireOutsideRunOrField(state, career);
+        var rules = QRules();
+        if (rules.Catalog.Find(questId) is not { } q) return Refuse("accept", questId, "unknown-quest");
+        var log = LogOf(career);
+        if (q.IssuerNpc != npc) return Refuse("accept", questId, "wrong-npc");
+        if (IsGuildJoin(q)) return Refuse("accept", questId, "guild-join-completes-directly");
+        // E19: sibling variants (65880 join variant / 65881 start-class variant) are both listed; only one of them may ever be taken (IC-QUEST-ALIAS)
+        if (rules.Catalog.Aliases.TryGetValue(questId, out var sib) && sib.Any(a => log.Active.ContainsKey(a) || log.Completed.Contains(a))) return Refuse("accept", questId, "alias-taken");
+        if (rules.AcceptBlock(log, q, career.SelectedJobId, Level(career, career.SelectedJobId), OriginalClassJobId(career)) is { } why) return Refuse("accept", questId, why);
+        var (p, entry) = rules.Accept(log, q, QuestCatalog.ClassJobIds.GetValueOrDefault(career.SelectedJobId, 0));
+        return new QuestOutcome("accept", questId, true, null, entry, false, false, null, [], p.Slot);
+    });
+
+    public QuestOutcome QuestTalk(Operation operation, int questId, int npc) => store.Mutate(operation, new { kind = "quest-talk", operation.CharacterId, questId, npc }, state =>
+    {
+        var career = Own(state, operation);
+        RequireOutsideRunOrField(state, career);
+        var rules = QRules();
+        if (rules.Catalog.Find(questId) is not { } q) return Refuse("talk", questId, "unknown-quest");
+        var (ok, reason, entry) = rules.Talk(LogOf(career), q, npc);
+        return ok ? new QuestOutcome("talk", questId, true, null, entry, false, false, null, [], entry!.Slot) : Refuse("talk", questId, reason ?? "refused");
+    });
+
+    /// <summary>E24: EObj / location objective (QuestRules.Interact). Receipted like every other quest op.</summary>
+    public QuestOutcome QuestInteract(Operation operation, int questId, int eobj, int instance = 0, int action = 0) => store.Mutate(operation,
+        new { kind = "quest-interact", operation.CharacterId, questId, eobj, instance, action }, state =>
+    {
+        var career = Own(state, operation);
+        RequireOutsideRunOrField(state, career);
+        var rules = QRules();
+        if (rules.Catalog.Find(questId) is not { } q) return Refuse("interact", questId, "unknown-quest");
+        var (ok, reason, entry) = rules.Interact(LogOf(career), q, eobj, instance, action);
+        return ok ? new QuestOutcome("interact", questId, true, null, entry, false, false, null, [], entry!.Slot) : Refuse("interact", questId, reason ?? "refused");
+    });
+
+    /// <summary>E25-D K1: an event enemy of the quest (spawned by the front from its TC Level row) died (QuestRules.EventEnemyKilled). Receipted
+    /// like every other quest op; the step advances when the whole group is dead.</summary>
+    public QuestOutcome QuestEventEnemyKill(Operation operation, int questId, int levelRow, int bnpcNameId) => store.Mutate(operation,
+        new { kind = "quest-event-enemy-kill", operation.CharacterId, questId, levelRow, bnpcNameId }, state =>
+    {
+        var career = Own(state, operation);
+        RequireOutsideRunOrField(state, career);
+        var rules = QRules();
+        if (rules.Catalog.Find(questId) is not { } q) return Refuse("event-enemy-kill", questId, "unknown-quest");
+        var (ok, reason, entry) = rules.EventEnemyKilled(LogOf(career), q, levelRow, bnpcNameId);
+        return ok ? new QuestOutcome("event-enemy-kill", questId, true, null, entry, false, false, null, [], entry!.Slot) : Refuse("event-enemy-kill", questId, reason ?? "refused");
+    });
+
+    /// <summary>E25-D: the uncredited event enemies of the quest's current step (Level row, BNpcName, TC name) for the front to spawn.</summary>
+    public List<QuestEventEnemyView> QuestEventEnemies(Operation operation, int questId) => store.Mutate(operation, new { kind = "quest-event-enemies", operation.CharacterId, questId }, state =>
+    {
+        var rules = QRules();
+        return rules.Catalog.Find(questId) is { } q
+            ? rules.EventEnemyGroup(LogOf(Own(state, operation)), q).Select(k => new QuestEventEnemyView(k.EventLevelRow, k.BNpcNameId, k.Name)).ToList() : [];
+    });
+
+    /// <summary>E25-B: use-emote objective (QuestRules.Emote).</summary>
+    public QuestOutcome QuestEmote(Operation operation, int questId, int npc, int emote) => store.Mutate(operation, new { kind = "quest-emote", operation.CharacterId, questId, npc, emote }, state =>
+    {
+        var career = Own(state, operation);
+        RequireOutsideRunOrField(state, career);
+        var rules = QRules();
+        if (rules.Catalog.Find(questId) is not { } q) return Refuse("emote", questId, "unknown-quest");
+        var (ok, reason, entry) = rules.Emote(LogOf(career), q, npc, emote);
+        return ok ? new QuestOutcome("emote", questId, true, null, entry, false, false, null, [], entry!.Slot) : Refuse("emote", questId, reason ?? "refused");
+    });
+
+    /// <summary>E25-B: quest battle result (QuestRules.BattleResult). Called by the quest-battle host when the battle ends; not refused inside a
+    /// run because the battle itself is a run-like instance (the rules-side state is QuestBattleRun).</summary>
+    public QuestOutcome QuestBattleResult(Operation operation, int questId, int questBattleId, bool won) => store.Mutate(operation,
+        new { kind = "quest-battle-result", operation.CharacterId, questId, questBattleId, won }, state =>
+    {
+        var career = Own(state, operation);
+        var rules = QRules();
+        if (rules.Catalog.Find(questId) is not { } q) return Refuse("battle-result", questId, "unknown-quest");
+        var (ok, reason, entry) = rules.BattleResult(LogOf(career), q, questBattleId, won);
+        return ok ? new QuestOutcome("battle-result", questId, true, null, entry, false, false, null, [], entry!.Slot)
+                  : new QuestOutcome("battle-result", questId, false, reason ?? "refused", entry, false, false, null, []);
+    });
+
+    /// <summary>E25-B: a duty (ContentFinderCondition) was cleared; every quest waiting on it at an instance-entry step advances (QuestRules.DutyCleared).
+    /// The result lists the updated entries; Accepted is false only when no quest waited.</summary>
+    public QuestOutcome QuestDutyCleared(Operation operation, int cfcId) => store.Mutate(operation, new { kind = "quest-duty-cleared", operation.CharacterId, cfcId }, state =>
+    {
+        var career = Own(state, operation);
+        var moved = QRules().DutyCleared(LogOf(career), cfcId);
+        return new QuestOutcome("duty-cleared", moved.Count > 0 ? moved[0].QuestId : 0, moved.Count > 0, moved.Count > 0 ? null : "no-quest-waits", null, false, false, null,
+            moved.Select(m => m.Entry).ToList());
+    });
+
+    /// <summary>E16: hand-over step (QuestRules.HandOver). Receipted like every other quest op.</summary>
+    public QuestOutcome QuestHandOver(Operation operation, int questId, int npc) => store.Mutate(operation, new { kind = "quest-hand-over", operation.CharacterId, questId, npc }, state =>
+    {
+        var career = Own(state, operation);
+        RequireOutsideRunOrField(state, career);
+        var rules = QRules();
+        if (rules.Catalog.Find(questId) is not { } q) return Refuse("hand-over", questId, "unknown-quest");
+        var (ok, reason, entry) = rules.HandOver(LogOf(career), q, npc);
+        return ok ? new QuestOutcome("hand-over", questId, true, null, entry, false, false, null, [], entry!.Slot) : Refuse("hand-over", questId, reason ?? "refused");
+    });
+
+    /// <summary>
+    /// Turn-in. Everything or nothing: the rewards are first applied to a copy of the inventory (gil, fixed items, the chosen optional item); if it does
+    /// not fit nothing changes and the answer is a refusal "reward-bag-full". Experience (IC-QEXP-1, implementation_choice: ToNext(level) x ExpFactor / 1000,
+    /// to the selected job's track; the sheet gives only ExpFactor) is paid only when the quest id was not already in Career.RewardedQuestIds (the older
+    /// StoryQuests paid marker), so a quest paid by the rules route is never paid twice.
+    /// </summary>
+    public QuestOutcome QuestComplete(Operation operation, int questId, int npc, int choice) => store.Mutate(operation,
+        new { kind = "quest-complete", operation.CharacterId, questId, npc, choice }, state =>
+    {
+        var career = Own(state, operation);
+        RequireOutsideRunOrField(state, career);
+        var rules = QRules();
+        if (rules.Catalog.Find(questId) is not { } q) return Refuse("complete", questId, "unknown-quest");
+        var log = LogOf(career);
+        if (IsGuildJoin(q)) return GuildJoin(career, rules, q, npc);
+        if (rules.CompleteBlock(log, q, npc) is { } why) return Refuse("complete", questId, why);
+        var optional = q.Rewards.OptionalItems;
+        // IC-Q-CHOICE-1 (implementation_choice): the reward scene's return carries either a 0-based index or the chosen item id (the reference emulator is
+        // not confirmed to use either); both are accepted. Item ids never fall in the index range of 0..count-1 for these quests.
+        var pick = optional.Count == 0 ? -1 : choice >= 0 && choice < optional.Count ? choice : optional.ToList().FindIndex(i => i.ItemId == choice);
+        if (optional.Count > 0 && pick < 0) return Refuse("complete", questId, "bad-reward-choice");
+        var notes = new List<string>();
+        var itemRules = ItemRules();
+        var inv = InventoryOf(career, itemRules, notes).Clone();
+        var changed = new Dictionary<(int, int), SlotChange>();
+        var granted = new List<QuestRewardItemDef>();
+        void Merge(InventoryResult r) { foreach (var c in r.Changed) changed[(c.Container, c.Slot)] = c; }
+        var paid = career.RewardedQuestIds.Contains(questId);
+        if (!paid && q.Rewards.Gil > 0)
+        {
+            var g = itemRules.ChangeGil(inv, q.Rewards.Gil);
+            if (!g.Accepted) return Refuse("complete", questId, "reward-" + g.Reason);
+            Merge(g);
+        }
+        if (!paid)
+        {
+            foreach (var it in q.Rewards.Items.Concat(pick >= 0 ? [optional[pick]] : []))
+            {
+                if (itemRules.Items.Find(it.ItemId) is null) { notes.Add($"reward item {it.ItemId} is not in items.json: skipped"); continue; }
+                var r = itemRules.Add(inv, it.ItemId, it.Count);
+                if (!r.Accepted) return Refuse("complete", questId, "reward-" + r.Reason);
+                Merge(r); granted.Add(it);
+            }
+        }
+        long exp = 0;
+        if (!paid)
+        {
+            var track = catalog.ProgressionTrack(career.SelectedJobId);
+            var lvlNow = Level(career, career.SelectedJobId);
+            exp = rules.Catalog.QuestExp is { } qx && Environment.GetEnvironmentVariable("OF_QUEST_EXP_V0") != "1"
+                ? qx.Career(q.Rewards.ExpFactor, q.Level, lvlNow, CareerExperienceToNext(lvlNow))      // E21 original-front-quest-exp-v1
+                : CareerExperienceToNext(lvlNow) * q.Rewards.ExpFactor / 1000;                          // IC-QEXP-1 (before E21)
+            if (exp > 0) AddExperienceToTrack(career, track, exp);
+            career.ClientInventory = inv;
+            career.Gil = inv.Gil;
+            career.RewardedQuestIds.Add(questId);
+        }
+        else notes.Add("already paid (Career.RewardedQuestIds): no reward");
+        var slot = log.Active[questId].Slot;
+        log.Active.Remove(questId);
+        log.Completed.Add(questId);
+        var reward = new QuestRewardOutcome(exp, paid ? 0 : q.Rewards.Gil, granted, changed.Values.ToList(), career.Gil, notes);
+        return new QuestOutcome("complete", questId, true, null, null, true, true, reward, [], slot);
+    });
+
+    /// <summary>E19: a quest whose only step is the class-guild dialogue (data/original-client/quests/playable.json capability "guild-join", e.g. 65719).</summary>
+    private static bool IsGuildJoin(QuestDef q) => q.Steps.Count == 1 && q.Steps[0].Type == "guild-join-dialogue";
+
+    /// <summary>
+    /// E19 guild join (IC-Q-GUILD-1, implementation_choice): the quest is never active; the join answer of its dialogue completes it at once, without
+    /// reward (the sheet lists none: gil 0, ExpFactor 0, no items). Checks: the NPC is the issuer and the accept conditions hold (level, previous quests,
+    /// category; the quest-log-full check does not apply, no slot is used). E21: the class of Quest.ClassJobUnlock is unlocked; the
+    /// current class is not changed (equipping the class weapon does that). Answer: completeFlag true, cleared false, no entry (the front sends 419 only).
+    /// </summary>
+    private QuestOutcome GuildJoin(Career career, QuestRules rules, QuestDef q, int npc)
+    {
+        var log = LogOf(career);
+        if (q.IssuerNpc != npc) return Refuse("complete", q.Id, "wrong-npc");
+        var why = rules.AcceptBlock(log, q, career.SelectedJobId, Level(career, career.SelectedJobId), OriginalClassJobId(career));
+        if (why is not null and not "quest-log-full") return Refuse("complete", q.Id, why);
+        log.Active.Remove(q.Id);
+        log.Completed.Add(q.Id);
+        // E21 (original-front-guild-unlock-v1): joining admits the class of Quest.ClassJobUnlock (client-sheet). The class becomes usable
+        // (UnlockedJobs + its progression track); the current class is not changed here: equipping that class's weapon does it (WeaponClassChangeTarget).
+        var abbr = QuestCatalog.ClassJobIds.FirstOrDefault(kv => kv.Value == q.ClassJobUnlock).Key;
+        if (q.ClassJobUnlock > 0 && abbr is not null && catalog.Jobs.Any(j => j.Id == abbr))
+        {
+            career.UnlockedJobs.Add(abbr);
+            career.Progress.TryAdd(catalog.ProgressionTrack(abbr), new JobProgress());
+        }
+        return new QuestOutcome("complete", q.Id, true, null, null, false, true, null, [], -1);
+    }
+
+    /// <summary>One defeat of BNpcName <paramref name="bnpcNameId"/>. killKey (the front's unique key of the defeat) makes it idempotent through the operation id.</summary>
+    public List<QuestEntry> QuestKill(Operation operation, int bnpcNameId) => store.Mutate(operation, new { kind = "quest-kill", operation.CharacterId, bnpcNameId }, state =>
+        QRules().Kill(LogOf(Own(state, operation)), bnpcNameId).Select(k => k.Entry).ToList());
+
+    /// <summary>Test aid (implementation_choice): mark quests completed without rewards, so a later quest of a chain can be tried. Never called by the front on its own.</summary>
+    public QuestSnapshot QuestGrant(Operation operation, IReadOnlyList<int> questIds) => store.Mutate(operation, new { kind = "quest-grant", operation.CharacterId, questIds }, state =>
+    {
+        var career = Own(state, operation);
+        var log = LogOf(career);
+        foreach (var id in questIds) { log.Completed.Add(id); log.Active.Remove(id); }
+        return Snap(career);
+    });
+
+    public AttuneOutcome AetheryteAttune(Operation operation, int id) => store.Mutate(operation, new { kind = "aetheryte-attune", operation.CharacterId, id }, state =>
+    {
+        var career = Own(state, operation);
+        if (id <= 0 || id > 0xFFFF) return new AttuneOutcome(false, "bad-aetheryte", false, id);
+        return new AttuneOutcome(true, null, LogOf(career).Attuned.Add(id), id);
+    });
+
+    // ------------------------------------------------------------------------------------------------ shops
+    public ShopOutcome ShopBuy(Operation operation, int shopId, int index, int qty) => store.Mutate(operation, new { kind = "shop-buy", operation.CharacterId, shopId, index, qty }, state =>
+    {
+        var career = Own(state, operation);
+        RequireOutsideRunOrField(state, career);
+        ShopOutcome No(string r, int item = 0, long total = 0) => new("buy", false, r, shopId, item, qty, total, [], career.Gil, []);
+        if (shopCatalog is null) return No("shops-unavailable");
+        if (shopCatalog.Find(shopId) is not { } shop) return No("unknown-shop");
+        if (index < 0 || index >= shop.Items.Count) return No("bad-index");
+        var line = shop.Items[index];
+        if (line.Price < 0) return No("unresolved-price", line.Item);   // 39 GilShopItem lines have no resolved price (shops.json "unresolved")
+        var itemRules = ItemRules();
+        var notes = new List<string>();
+        if (itemRules.Items.Find(line.Item) is not { } row) return No("unknown-item", line.Item);
+        if (qty < 1 || qty > row.Stack) return No("bad-quantity", line.Item);
+        var total = (long)line.Price * qty;
+        var inv = InventoryOf(career, itemRules, notes).Clone();
+        var g = itemRules.ChangeGil(inv, -total);
+        if (!g.Accepted) return No(g.Reason ?? "refused", line.Item, total);
+        var a = itemRules.Add(inv, line.Item, qty);
+        if (!a.Accepted) return No(a.Reason ?? "refused", line.Item, total);
+        career.ClientInventory = inv; career.Gil = inv.Gil;
+        if (shop.QuestGate is { } gate) notes.Add($"shop has questGate {gate}: not enforced (IC-SHOP-GATE-1)");
+        return new ShopOutcome("buy", true, null, shopId, line.Item, qty, total, a.Changed.Concat(g.Changed).GroupBy(c => (c.Container, c.Slot)).Select(x => x.Last()).ToList(), career.Gil, notes);
+    });
+
+    /// <summary>
+    /// Sell the item in (container, slot). E19 (MEASURED play-1796683808: the gil-shop window returns [2, container, slot] on EventReturn 486, e.g.
+    /// [2, 0, 1] = bag 0 slot 1 and [2, 3500, 17] = armoury main hand slot 17): the window sends no quantity, so the whole stack is sold (INFERRED,
+    /// IC-SHOP-SELL-1). Containers: bags 0-3 and the armoury (3200-3209, 3300, 3400, 3500); never the equipped set 1000, gil or crystals.
+    /// Price per unit is items.json "sell" (client-sheet, Item.PriceLow); items without one cannot be sold. qty in the outcome = units sold.
+    /// </summary>
+    public ShopOutcome ShopSell(Operation operation, int shopId, int container, int slot) => store.Mutate(operation, new { kind = "shop-sell", operation.CharacterId, shopId, container, slot }, state =>
+    {
+        var career = Own(state, operation);
+        RequireOutsideRunOrField(state, career);
+        ShopOutcome No(string r, int item = 0, long total = 0, int qty = 0) => new("sell", false, r, shopId, item, qty, total, [], career.Gil, []);
+        if (shopCatalog is null) return No("shops-unavailable");
+        if (shopCatalog.Find(shopId) is null) return No("unknown-shop");
+        if (!(InvContainers.IsBag(container) || InvContainers.IsArmoury(container))) return No("bad-container");
+        if (slot < 0 || slot >= InvContainers.Capacity(container)) return No("bad-slot");
+        var itemRules = ItemRules();
+        var notes = new List<string>();
+        var inv = InventoryOf(career, itemRules, notes).Clone();
+        var (c, s) = (container, slot);
+        if (inv.Get(c, s) is not { } st) return No("empty-slot");
+        var qty = st.Quantity;
+        if (qty < 1) return No("bad-quantity", st.ItemId);
+        if (itemRules.Items.Find(st.ItemId) is { Untradable: true }) return No("untradable", st.ItemId, 0, qty);
+        if (shopCatalog.SellPrice(st.ItemId) is not { } unit || unit <= 0) return No("no-sell-price", st.ItemId, 0, qty);
+        var total = (long)unit * qty;
+        var itemId = st.ItemId;
+        inv.Set(c, s, null);
+        var g = itemRules.ChangeGil(inv, total);
+        if (!g.Accepted) return No(g.Reason ?? "refused", itemId, total);
+        career.ClientInventory = inv; career.Gil = inv.Gil;
+        var ch = new List<SlotChange> { new(c, s, inv.Get(c, s)?.ItemId ?? 0, inv.Get(c, s)?.Quantity ?? 0, inv.Get(c, s)?.Hq ?? false, inv.Get(c, s)?.Condition ?? 0, true) };
+        ch.AddRange(g.Changed);
+        // E20 owner item 4 (implementation_choice, rule original-front-buyback-v1): the last 10 sold stacks of this session (not saved;
+        // the original keeps the list until logout / area change), one list for every gil shop, newest first, bought back at the sell price
+        var list = BuybackOf(career.CharacterId);
+        list.Insert(0, new BuybackLine(shopId, itemId, qty, unit, st.Hq, st.Condition));
+        if (list.Count > BuybackSize) list.RemoveRange(BuybackSize, list.Count - BuybackSize);
+        return new ShopOutcome("sell", true, null, shopId, itemId, qty, total, ch, career.Gil, notes);
+    });
+
+    public const int BuybackSize = 10;
+    private readonly Dictionary<string, List<BuybackLine>> buyback = new(StringComparer.Ordinal);
+    private List<BuybackLine> BuybackOf(string characterId) { lock (buyback) return buyback.TryGetValue(characterId, out var l) ? l : buyback[characterId] = []; }
+    public IReadOnlyList<BuybackLine> Buyback(string characterId) { lock (buyback) return BuybackOf(characterId).ToList(); }
+    /// <summary>E20: the session buy-back list ends with the area (zone change) or logout, as in the original.</summary>
+    public void ClearBuyback(string characterId) { lock (buyback) buyback.Remove(characterId); }
+
+    /// <summary>E20 owner item 4: buy back line <paramref name="index"/> (client window [3, index], REFERENCE Kawari) at qty x the price it sold for.</summary>
+    public ShopOutcome ShopBuyback(Operation operation, int shopId, int index) => store.Mutate(operation, new { kind = "shop-buyback", operation.CharacterId, shopId, index }, state =>
+    {
+        var career = Own(state, operation);
+        RequireOutsideRunOrField(state, career);
+        var list = BuybackOf(career.CharacterId);
+        ShopOutcome No(string r, int item = 0, long total = 0, int qty = 0) => new("buyback", false, r, shopId, item, qty, total, [], career.Gil, []);
+        if (index < 0 || index >= list.Count) return No("bad-index");
+        var line = list[index];
+        var itemRules = ItemRules();
+        var notes = new List<string>();
+        var total = line.UnitPrice * line.Qty;
+        var inv = InventoryOf(career, itemRules, notes).Clone();
+        var g = itemRules.ChangeGil(inv, -total);
+        if (!g.Accepted) return No(g.Reason ?? "refused", line.Item, total, line.Qty);
+        var a = itemRules.Add(inv, line.Item, line.Qty, line.Hq);
+        if (!a.Accepted) return No(a.Reason ?? "refused", line.Item, total, line.Qty);
+        career.ClientInventory = inv; career.Gil = inv.Gil;
+        list.RemoveAt(index);
+        if (line.Condition != 30000) notes.Add($"buyback: condition {line.Condition} restored as new (gap: Add keeps no condition)");
+        return new ShopOutcome("buyback", true, null, shopId, line.Item, line.Qty, total,
+            a.Changed.Concat(g.Changed).GroupBy(c => (c.Container, c.Slot)).Select(x => x.Last()).ToList(), career.Gil, notes);
+    });
+}

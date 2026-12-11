@@ -1,0 +1,10 @@
+import json,sys
+sys.stdout.reconfigure(encoding='utf-8')
+d=json.load(open('blu-teachers.json',encoding='utf-8'))
+print(type(d),len(d))
+if isinstance(d,dict): print(list(d.keys())[:10])
+print(json.dumps(d,ensure_ascii=False)[:2500])
+m=json.load(open('mobs-arr.json',encoding='utf-8'))
+print(type(m),len(m))
+if isinstance(m,dict): print(list(m.keys())[:10])
+print(json.dumps(m,ensure_ascii=False)[:1800])

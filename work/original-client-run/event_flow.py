@@ -1,0 +1,1156 @@
+"""Event flow for the TC 7.3 client: NPC/EObj spawn batches and Talk -> EventStart/EventPlay/EventFinish state machines.
+
+Pure functions and small state objects only: no sockets, no files except the explicit loaders. Packet builders are the ones of
+event_packets.py, inventory_packets.py and e3_exp.py (not duplicated). Every function returns `Step` objects whose packets are
+(name, opcode, payload) tuples ready for `zone_c.ZoneConn.ipc(name, payload, opcode=opcode)`, and rules-host messages (JSON dicts) for the
+Link. Layouts and evidence labels: docs/original-client-event-packets.md. ENGINEERING CHECK ONLY: nothing here was accepted by the client.
+
+Invariant (tested): every EventStart (721) the flow sends is closed by exactly one EventFinish (177) that echoes handler, type and arg,
+whatever happens in between (decline, unknown handler, rules refusal, unexpected scene return, release_all()).
+
+Tiers: MEASURED = TC exe/sheet; REFERENCE = Kawari/Sapphire emulators (never "official"); INFERRED = deduced; implementation_choice = no source.
+"""
+import copy
+import json
+import os
+import sys
+import itertools
+import time
+from dataclasses import dataclass, field
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def _bootstrap():
+    """Find the directory with event_packets.py (same directory in the live tree; the live tree when this file sits in a lane copy)."""
+    cands = [HERE]
+    d = HERE
+    for _ in range(7):
+        cands.append(os.path.join(d, 'work', 'original-client-run'))
+        cands.append(os.path.join(d, 'work', 'lane-items', 'changed', 'work', 'original-client-run'))   # inventory_flow.py before the items lane lands
+        d = os.path.dirname(d)
+    for c in cands:
+        if os.path.isdir(c) and c not in sys.path and any(os.path.exists(os.path.join(c, f)) for f in ('event_packets.py', 'inventory_flow.py')):
+            sys.path.append(c)
+
+
+_bootstrap()
+import event_packets as ep   # noqa: E402
+import inventory_packets as ip   # noqa: E402
+import e3_exp as e3   # noqa: E402  (stdlib only, no import side effects)
+try:
+    import inventory_flow as inv_flow   # noqa: E402  (work/lane-items; optional until that lane is applied)
+except ImportError:   # pragma: no cover
+    inv_flow = None
+try:
+    import scene_flow as sf   # noqa: E402  (E16: SceneRun hook, used only with OF_SCENES_NEW=1)
+except ImportError:   # pragma: no cover
+    sf = None
+
+# ---------------------------------------------------------------- constants
+INVALID = ep.INVALID_ACTOR
+EV_TALK = ep.EVENT_TYPE['Talk']
+SCENE_FLAG_SHOP = ep.shop_scene_flags()            # 0x2001 (REFERENCE Kawari)
+SCENE_FLAG_MENU = ep.SCENE_FLAGS['HIDE_HOTBAR']    # 0x2000, aetheryte menu (REFERENCE)
+FINISH_RESULT = 1                                  # EventFinish result byte: doc 6a uses 1; its meaning is open (U4)
+NPC_KIND = ep.OBJECT_KIND['EventNpc']              # 3
+UI8_VARS = ['UI8AL', 'UI8AH', 'UI8BL', 'UI8BH', 'UI8CL', 'UI8CH', 'UI8DL', 'UI8DH', 'UI8EL', 'UI8EH', 'UI8FL', 'UI8FH']
+SHOP_SCENES = (0, 10)          # REFERENCE Kawari: greeting scene 0 then the shop window scene 10 (owner check 3 settles it)
+# handler kinds whose scene numbers are not traced (started and finished without a scene). E19: SwitchTalk left this set; it plays scene 0
+# like DefaultTalk (INFERRED, see default_talk_kinds) unless OF_SWITCHTALK_SCENE=0.
+SCENE_UNSAFE_KINDS = {'CustomTalk', 'Story', 'TripleTriad', 'TopicSelect', 'PreHandler', 'GuildleveAssignment',
+                      'CraftLeve', 'GCShop', 'SpecialShop', 'ChocoboTaxiStand', 'Warp'}
+GUILD_JOIN_STEP = 'guild-join-dialogue'
+# E19: the guild dialogue's YesNo answer. client-lua-static (scenes/65719.json scene 0 returns): the Yes branch returns {result: 7}, the No
+# branch returns false. How that table reaches the EventReturn params is INFERRED: params[0] == 7 is a join, anything else (also []) a decline.
+GUILD_JOIN_RESULT = 1   # E21 quest-wire P1 (MS): the scene map's {"result": 7} is "result of Lua call #7" (the YesNo), not a literal 7;
+                        # three real owner clicks on 65719 arrived as [1, 0, 0] (= Yes + the 2-value quest tail) and were logged as declined
+
+
+def _load_guild_join_results():
+    """E21: per-class join answer, client-lua-static (data/original-client/quests/guild-join-results.json: each guild quest's scene 0
+    Yes branch returns {result: N}; THM 7, ACN 8, CNJ 6, GLA 6, ...). Keyed by questId. Missing file -> only the constant above."""
+    import json as _json, re as _re
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'data', 'original-client', 'quests', 'guild-join-results.json')
+    out = {}
+    try:
+        d = _json.load(open(path, encoding='utf-8'))
+        for cls, row in d.get('classes', {}).items():
+            for r in row.get('sceneReturns', []):
+                m = _re.search(r'"result":\s*(\d+)', r.get('args') or '')
+                if m:
+                    out[int(row['questId'])] = int(m.group(1)); break
+    except Exception:
+        pass
+    return out
+
+
+GUILD_JOIN_RESULTS = _load_guild_join_results()
+
+
+def guild_join_result(quest_id):
+    # E21 quest-wire P1: every guild quest's join answer is the YesNo boolean (1). GUILD_JOIN_RESULTS keeps the call index N of the
+    # scene map for reference only (guild-join-results.json `resultMeaning`).
+    return GUILD_JOIN_RESULT
+# E19: LogMessage row printed (SystemLogMessage 488 family, handler 0) when a client-offered quest has no plan. Row 5784 「無法顯示，尚未開放。」
+# is a parameter-free TC row (text verbatim from the TC sheet, work/e19/quest-tools/lm_search.py); using it for "quest not supported" is an
+# implementation_choice (its own use in the client is unverified). OF_QUEST_UNSUPPORTED_LOG=<row> overrides it, 0 turns the line off.
+UNSUPPORTED_QUEST_LOG_ROW = 5784
+
+
+def default_talk_kinds():
+    """Handler kinds routed as a plain talk (scene 0 then finish). E19: SwitchTalk (0x1F) is included: scene 0 is INFERRED (the SwitchTalk
+    sheet only names DefaultTalk variations; the scene the client expects is not traced). OF_SWITCHTALK_SCENE=0 restores start+finish."""
+    return ('DefaultTalk',) if os.environ.get('OF_SWITCHTALK_SCENE', '1') == '0' else ('DefaultTalk', 'SwitchTalk')
+
+
+EV_NEST = 7                      # EventStart type Nest (REF Kawari ipc event_start.rs EventType::Nest)
+SWITCHTALK_NEST_ARG = 5          # REF Kawari SwitchTalk.lua start_event(target, EVENT_TYPE_NEST, 5)
+
+
+def switchtalk_nest_on():
+    return os.environ.get('OF_SWITCHTALK_NEST', '1') != '0'
+
+
+def switchtalk_target(npc, handler, completed):
+    """SwitchTalkVariation resolution (REF Kawari get_switch_talk_target): scan subrows from the highest down, return the DefaultTalk of the
+    first whose Quest0 and Quest1 (when set) are both completed. `npc` is the resolved npcs/<T>.json record (handlers[].variations)."""
+    if not npc:
+        return 0
+    for h in npc.get('handlers') or ():
+        if h.get('kind') == 'SwitchTalk' and int(h.get('handlerId') or 0) == int(handler):
+            for v in reversed(h.get('variations') or []):
+                q0, q1 = v.get('quest0'), v.get('quest1')
+                if (not q0 or int(q0) in completed) and (not q1 or int(q1) in completed) and v.get('defaultTalk'):
+                    return int(v['defaultTalk'])
+    return 0
+
+
+def unsupported_quest_log_row():
+    v = os.environ.get('OF_QUEST_UNSUPPORTED_LOG')
+    return int(v) if v is not None and v.strip().isdigit() else UNSUPPORTED_QUEST_LOG_ROW
+
+
+def pk(name, op_payload):
+    op, payload = op_payload
+    return (name, op, payload)
+
+
+# ---------------------------------------------------------------- quest variable bytes
+def quest_vars(counters):
+    """{'UI8AL': 2, 'UI8BH': 1} -> 6 bytes. Twelve 4-bit counters packed low nibble first (REFERENCE Sapphire Common.h QuestData.b; TC entry bytes
+    +0xa..+0xf; consistent with the TC Lua counters whose maximum is 3). An unknown name or a value above 15 raises (never silently dropped)."""
+    out = bytearray(6)
+    for name, value in counters.items():
+        if name not in UI8_VARS:
+            raise ValueError('unmapped quest variable %r' % name)
+        if not 0 <= int(value) <= 15:
+            raise ValueError('quest counter %s=%r does not fit a nibble' % (name, value))
+        i = UI8_VARS.index(name)
+        out[i // 2] |= (int(value) & 0xF) << (4 * (i % 2))
+    return bytes(out)
+
+
+def entry_from_msg(e):
+    """Rules `entry` {slot, quest, seq, flags, acceptJob, vars: [6 ints] or {name: n}, markers} -> (slot, 16-byte QuestWork entry)."""
+    v = e.get('vars') or []
+    vb = quest_vars(v) if isinstance(v, dict) else bytes(int(x) & 0xFF for x in v)[:6]
+    return int(e['slot']), ep.quest_entry(int(e['quest']), int(e['seq']), int(e.get('flags', 0)), int(e.get('acceptJob', 0)),
+                                          int(e.get('markerA', 0)), int(e.get('markerB', 0)), vb)
+
+
+# ---------------------------------------------------------------- data
+def load_json(path):
+    with open(path, encoding='utf-8') as f:
+        return json.load(f)
+
+
+class QuestPlans:
+    """data/original-client/quests/playable.json (work/lane-events/tools/build_playable.py)."""
+
+    LEGACY_FILE = 'playable-e14.json'    # E16: byte copy of work/e15/premerge-scenes/playable.json.before-scenes (the E13/E14 13-quest data)
+
+    def __init__(self, doc, scenes_new=None, legacy=None):
+        """E16 (protect the default play path): `scenes_new` (default: env OF_SCENES_NEW == '1') selects the scene source.
+        Default (False): every quest of the E13/E14 file `legacy` is taken from it unchanged (all fields, all steps, the scene lists the
+        owner's earlier sessions used); quests that exist only in the lane-scenes schema 2 file stay listed but are not offered when any step
+        would need scenes filled from interactions[] (scenesBlocked) or when they are hand-over quests (gate in _available).
+        OF_SCENES_NEW=1: the E15 behaviour (raw schema 2 + _scenes_from_interactions + the E15 gates)."""
+        self.doc = doc
+        self.scenes_new = (os.environ.get('OF_SCENES_NEW') == '1') if scenes_new is None else bool(scenes_new)
+        self.quests = {q['questId']: q for q in doc['quests']}
+        self.aliases = {int(k): set(v) for k, v in doc.get('aliases', {}).items()}
+        self.legacy_ids = set()
+        if not self.scenes_new and legacy is not None:
+            for q in legacy['quests']:
+                self.quests[q['questId']] = copy.deepcopy(q)
+                self.legacy_ids.add(q['questId'])
+        for qid, q in self.quests.items():
+            if qid in self.legacy_ids:
+                continue
+            for st in q['steps']:
+                if self.scenes_new:
+                    self._scenes_from_interactions(st)
+                elif not st.get('scenes') and st.get('interactions') and any(i.get('completesStep') for i in st['interactions']):
+                    st['scenesBlocked'] = 'scenes only from interactions[] (lane-scenes schema 2): needs OF_SCENES_NEW=1'
+        self.mode = 'new (OF_SCENES_NEW=1, lane-scenes schema 2)' if self.scenes_new else 'e14 (%d quests from %s)' % (len(self.legacy_ids), self.LEGACY_FILE)
+
+    @staticmethod
+    def _scenes_from_interactions(st):
+        """E15 (lane-scenes schema 2): a step with several interactions carries an empty scenes[] and the per-actor interactions[].
+        Fill scenes[] from the interaction of the step's target NPC that completes the step, only when it plays unconditionally
+        (no hand-over, every playPlan scene without a 'when' gate: the NpcTrade answer carrier is still unmeasured, M2)."""
+        if st.get('scenes') or not st.get('interactions'):
+            return
+        who = {n['enpcBaseId'] for n in st.get('targetEnpc', [])}
+        it = next((i for i in st['interactions'] if i.get('actorId') in who and i.get('completesStep')), None)
+        if it is None or it.get('handsOverItems') or any(p.get('when') for p in it.get('playPlan', [])):
+            st['scenesBlocked'] = 'no unconditional completing interaction for the target NPC (hand-over or gated scene)'
+            return
+        plan = [p['scene'] for p in it['playPlan']]
+        st['scenes'] = [dict(scene=sc, offer=False, accepted=False, reward=(i == len(plan) - 1 and st['seq'] == 255),
+                             completed=(i == len(plan) - 1)) for i, sc in enumerate(plan)]
+        st['scenesFrom'] = 'interactions[] actor %d (%s)' % (it['actorId'], it.get('confidence'))
+
+    @classmethod
+    def load(cls, path, scenes_new=None):
+        lp = os.path.join(os.path.dirname(path), cls.LEGACY_FILE)
+        return cls(load_json(path), scenes_new, load_json(lp) if os.path.isfile(lp) else None)
+
+    def get(self, qid):
+        return self.quests.get(qid)
+
+    def step(self, qid, seq):
+        for s in self.quests[qid]['steps']:
+            if s['seq'] == seq:
+                return s
+        return None
+
+    def next_seq(self, qid, seq):
+        seqs = [s['seq'] for s in self.quests[qid]['steps']]
+        i = seqs.index(seq)
+        return seqs[i + 1] if i + 1 < len(seqs) else None
+
+
+class QuestMirror:
+    """The front's copy of the rules host's quest log (the rules host is the authority; this is only what is needed to choose a flow and
+    to build login packets)."""
+
+    def __init__(self):
+        self.active = {}      # quest id -> dict(slot, seq, flags, acceptJob, vars(list of 6), markerA, markerB)
+        self.completed = set()
+        self.attuned = set()
+        self.level = 1
+        self.job_id = 0
+
+    def apply_sync(self, m):
+        self.active.clear()
+        for e in m.get('active', []):
+            self.apply_entry(e)
+        self.completed = {int(x) for x in m.get('completed', [])}
+        self.attuned = {int(x) for x in m.get('attuned', [])}
+        self.level = int(m.get('level', self.level))
+        self.job_id = int(m.get('jobId', self.job_id))
+
+    def apply_entry(self, e):
+        q = int(e['quest'])
+        if q == 0:
+            return
+        self.active[q] = dict(slot=int(e['slot']), seq=int(e['seq']), flags=int(e.get('flags', 0)), acceptJob=int(e.get('acceptJob', 0)),
+                              vars=list(e.get('vars') if not isinstance(e.get('vars'), dict) else quest_vars(e['vars'])) or [0] * 6,
+                              markerA=int(e.get('markerA', 0)), markerB=int(e.get('markerB', 0)))
+
+    def clear(self, qid):
+        self.active.pop(qid, None)
+
+    def tracker(self):
+        return [(1, e['slot']) for e in sorted(self.active.values(), key=lambda x: x['slot'])[:10]]
+
+    def login_packets(self):
+        """398 active list, 503 complete bitmask, 820 tracker (doc 0.6). Entries come from the stored mirror, not from a fresh rules answer."""
+        entries = [None] * ep.QUEST_SLOTS
+        for qid, e in self.active.items():
+            entries[e['slot']] = ep.quest_entry(qid, e['seq'], e['flags'], e['acceptJob'], e['markerA'], e['markerB'], bytes(e['vars']))
+        body = bytearray(16 * ep.QUEST_SLOTS)
+        for i, x in enumerate(entries):
+            if x is not None:
+                body[16 * i:16 * i + 16] = x
+        out = [('QuestActiveList', ep.QUEST_ACTIVE_LIST, bytes(body)),
+               pk('QuestCompleteList', ep.quest_complete_list(sorted(self.completed))),
+               pk('QuestTracker', ep.quest_tracker(self.tracker()))]
+        return out
+
+
+class NpcTable:
+    """Per-territory placement data (data/original-client/npcs/<territory>.json) plus the actors this connection has spawned."""
+
+    def __init__(self, doc):
+        self.doc = doc
+        self.territory = doc['territory']
+        self.npcs = doc['npcs']
+        self.by_base = {}
+        self.by_instance = {}    # E19: layout instance id -> entry (the client's own ENpc talk target is instanceId | 1 << 32, MEASURED live)
+        for n in self.npcs:
+            self.by_base.setdefault(n['enpcBaseId'], []).append(n)
+            if n.get('instanceId') is not None:
+                self.by_instance.setdefault(int(n['instanceId']), n)
+        self.spawned = {}        # entity id -> ('npc'|'aetheryte'|'eobj', entry)
+        self.entity_of = {}      # (kind, instanceId) -> entity id
+
+    @classmethod
+    def load(cls, path):
+        return cls(load_json(path))
+
+    def visible(self, mirror, plans=None, decor=False):
+        """Entries to spawn now. standing: always; decor: only when asked; quest-gated: while one of the entry's quests is available, active
+        or ready to be reported (implementation_choice; the raw layer-set ids are not interpreted)."""
+        out = []
+        for n in self.npcs:
+            p = n['spawn']['policy']
+            if p == 'standing' or (p == 'decor' and decor):
+                out.append(n)
+            elif p == 'quest-gated':
+                qs = n['spawn']['questIds']
+                if any(q in mirror.active or (q not in mirror.completed and plans is not None and plans.get(q) is not None and _available(plans, mirror, q))
+                       for q in qs):
+                    out.append(n)
+        return out
+
+    def resolve_target(self, target):
+        """766 target u64 -> (kind, entry) for an actor this connection spawned (entity id, type 0) or a client-placed ENpc (type 1).
+        E19 (MEASURED play-1796683808: Talk to 雅雅凱 sent 0x1003794a7 = layout instance 3642535 | 1 << 32): a type-1 id is the layout instance
+        id of the placement, so by_instance is checked first; the ENpcBase id match is kept as a fallback (older assumption, never seen live)."""
+        oid, typ = target & 0xFFFFFFFF, (target >> 32) & 0xFF
+        if oid in self.spawned:
+            return self.spawned[oid]
+        if typ == 1 and oid in self.by_instance:
+            return ('npc', self.by_instance[oid])
+        if typ == 1 and oid in self.by_base:
+            return ('npc', self.by_base[oid][0])
+        return None
+
+
+def handover_allowed():
+    return os.environ.get('OF_QUEST_ALLOW_HANDOVER') == '1'
+
+
+def scene_interaction(docs, qid, st, base=None):
+    """E16: the scene-map interaction (scene_flow.SceneDocs) a SceneRun would play for step `st` with NPC `base` (default: any target NPC of
+    the step), or None. Hand-over interactions count only with OF_QUEST_ALLOW_HANDOVER=1 (the NpcTrade answer carrier is unmeasured, M2);
+    fade-out zone moves (M3) and quest-battle prompts never do."""
+    if docs is None or st is None:
+        return None
+    bases = [base] if base is not None else [n['enpcBaseId'] for n in st.get('targetEnpc', [])]
+    for b in bases:
+        it = docs.interaction(qid, st['seq'], actor_id=b)
+        if it is None or (it.get('handsOverItems') or any(sc.get('handsOverItems') for sc in it.get('scenes', []))) and not handover_allowed():
+            continue
+        if st['seq'] != 0 and not it.get('completesStep'):
+            continue
+        # unmeasured scene kinds stay on the E15 path: a fade-out without fade-in needs a zone move whose target is not in the scene data
+        # (M3; 65881 seq 1) and a quest-battle prompt has no host side yet. Cutscene flags (M1) are sent as 0, like every E14/E15 scene.
+        if any(sc.get('fadeOutWithoutFadeIn') or sc.get('startsQuestBattle') for sc in it.get('scenes', [])):
+            continue
+        return it
+    return None
+
+
+SUPPORTED_CAPABILITIES = {'guild-join', 'scene-zone-move', 'hand-over'}   # E20: hand-over still needs OF_QUEST_ALLOW_HANDOVER=1
+
+
+def unsupported_capabilities(q):
+    return sorted(set(q.get('capabilities') or []) - SUPPORTED_CAPABILITIES)
+
+
+def _available(plans, mirror, qid):
+    q = plans.get(qid)
+    if q is None or qid in mirror.completed or qid in mirror.active:
+        return False
+    if mirror.level < q['level']:
+        return False
+    # E19: sibling variants (65880 join variant / 65881 start-class variant) are both listed now; never offer one while the other is active or
+    # done (the rules refuse it too: RunService.QuestAccept "alias-taken"), so the reward cannot be paid twice
+    if plans.aliases.get(qid, set()) & (set(mirror.active) | mirror.completed):
+        return False
+    # E15: never offer a quest that cannot be finished yet: a step without a playable scene (lane-scenes schema 2, e.g. 65866 report)
+    # or a hand-over (NpcTrade answer carrier unmeasured, M2: 65839, 66155). OF_QUEST_ALLOW_HANDOVER=1 lifts the hand-over gate.
+    # E16: with OF_SCENES_NEW=1 the EventFlow attaches SceneDocs to the plans (plans.scene_docs); a blocked step a SceneRun can play is then
+    # playable. Default mode never has scene_docs, so the E14 behaviour is unchanged.
+    docs = getattr(plans, 'scene_docs', None)
+    if any(st.get('scenesBlocked') and scene_interaction(docs, qid, st) is None for st in q['steps']):
+        return False
+    if 'hand-over' in (q.get('capabilities') or []) and os.environ.get('OF_QUEST_ALLOW_HANDOVER') != '1':
+        return False
+    # E20 D: a capability the server does not implement yet (cutscene, quest-battle, emote, reward-choice, attune, eobj, ...) keeps the
+    # quest off the offer list, so it can never be accepted and then stall; the reason is recorded by unsupported_capabilities().
+    if unsupported_capabilities(q):
+        return False
+    prev = q['requirements']['previous']
+    if not prev:
+        return True
+    ok = [bool(({p} | plans.aliases.get(p, set())) & mirror.completed) for p in prev]
+    return any(ok) if q['requirements']['previousJoin'] == 'any' else all(ok)
+
+
+class SimpleAlloc:
+    """Spawn index + entity id source for tests. The live front passes an object with the same `take()` backed by BridgeConn.free / next_id."""
+
+    def __init__(self, first_index=1, first_id=0x41000001, max_index=99):
+        self.index = first_index
+        self.next_id = first_id
+        self.max_index = max_index
+
+    def take(self):
+        if self.index > self.max_index:
+            return None
+        i, a = self.index, self.next_id
+        self.index += 1
+        self.next_id += 1
+        return i, a
+
+
+# ---------------------------------------------------------------- (a) spawn batch
+def npc_spawn_payload(entry, index, actor_id, kind=NPC_KIND, event_id=0):
+    """NpcSpawn 656 B through e3_exp.p_npc_spawn (not duplicated) + the ENpc fields the BNpc path does not set. Kind 3 acceptance is unmeasured (U2)."""
+    ap = entry.get('appearance') or {}
+    human = ap.get('modelKind') == 'human'
+    pos = tuple(entry['position'])
+    # E13 TEST AID (labelled, U2 measurement only): OF_NPC_TEST_OFFSET=<metres> shifts every server-spawned NPC along +x, so a copy the
+    # client accepted is visible next to the NPC the client placed itself (same position would hide it).
+    off = float(os.environ.get('OF_NPC_TEST_OFFSET') or 0)
+    if off:
+        pos = (pos[0] + off, pos[1], pos[2])
+    payload = bytearray(e3.p_npc_spawn(actor_id, index, kind, 0, pos, entry['yaw'], entry['name'], 0, 1, class_job=0,
+                                       model_chara=0 if human else int(ap.get('modelCharaId') or 0), bnpc_base=entry['enpcBaseId'],
+                                       bnpc_name=entry['enpcBaseId'], battalion=0, aggression=0, customize=ap.get('customize26') if human else None))
+    common = memoryview(payload)[0x10:0x10 + 626]
+    # main/off hand u64 at common +0x10/+0x18 and 10 gear u32 at +0x1fc: same offsets as bridge_front.dress (MEASURED there)
+    import struct
+    struct.pack_into('<QQ', common, 0x10, int(ap.get('main') or 0), int(ap.get('off') or 0))
+    for i, g in enumerate((ap.get('gear10') or [0] * 10)[:10]):
+        struct.pack_into('<I', common, 0x1fc + 4 * i, int(g))
+    if event_id:
+        struct.pack_into('<I', common, 0x40, event_id)    # ClientStructs names common +0x40 EventId (REFERENCE); written only when asked
+    return bytes(payload)
+
+
+def primary_handler(entry):
+    """The handler the NPC's spawn would carry as event id when OF_ENPC_EVENTID is on: first non-quest service handler, else first handler."""
+    hs = entry['handlers']
+    for h in hs:
+        if h['kind'] in ('GilShop', 'SpecialShop', 'Warp', 'DefaultTalk', 'CustomTalk', 'SwitchTalk'):
+            return h['handlerId']
+    return hs[0]['handlerId'] if hs else 0
+
+
+@dataclass
+class SpawnResult:
+    packets: list = field(default_factory=list)
+    spawned: list = field(default_factory=list)      # (kind, entity id, entry)
+    skipped: list = field(default_factory=list)      # (kind, reason, entry)
+
+
+def spawn_batch(table, mirror, alloc, *, plans=None, budget=60, origin=None, include_npcs=True, include_aetherytes=False, include_eobjs=False,
+                suppress_base=(), suppress_aetheryte=(), suppress_eobj=(), decor=False, enpc_event_id=False, radius=None):
+    """NPC / aetheryte / EObj spawn packets for one territory. `budget` caps the NpcSpawn count (the front's spawn indices are shared with
+    monsters and allies; indices >= 100 may not render). `origin` (x, z) sorts nearest first and `radius` (metres, optional) drops far ones.
+    Aetherytes and EObjs are OFF by default: the live round showed the client already shows the aetheryte (client-placed, U1);
+    `suppress_*` lists ids the client is known to place itself. Entries the same instance already spawned are skipped (no duplicates)."""
+    res = SpawnResult()
+    if include_npcs:
+        cand = [n for n in table.visible(mirror, plans, decor) if n['enpcBaseId'] not in suppress_base
+                and ('npc', n['instanceId']) not in table.entity_of]
+        if origin is not None:
+            cand.sort(key=lambda n: (n['position'][0] - origin[0]) ** 2 + (n['position'][2] - origin[1]) ** 2)
+            if radius:
+                cand = [n for n in cand if ((n['position'][0] - origin[0]) ** 2 + (n['position'][2] - origin[1]) ** 2) <= radius * radius]
+        for n in cand:
+            if budget <= 0:
+                res.skipped.append(('npc', 'budget', n))
+                continue
+            got = alloc.take()
+            if got is None:
+                res.skipped.append(('npc', 'no spawn index', n))
+                continue
+            idx, aid = got
+            budget -= 1
+            res.packets.append(('NpcSpawn', e3.E3_OPS['NpcSpawn'][0],
+                                npc_spawn_payload(n, idx, aid, event_id=primary_handler(n) if enpc_event_id else 0)))
+            table.spawned[aid] = ('npc', n)
+            table.entity_of[('npc', n['instanceId'])] = aid
+            res.spawned.append(('npc', aid, n))
+    if include_aetherytes:
+        for a in table.doc['aetherytes']:
+            if a['aetheryteId'] in suppress_aetheryte or ('aetheryte', a['instanceId']) in table.entity_of:
+                continue
+            got = alloc.take()
+            if got is None:
+                res.skipped.append(('aetheryte', 'no spawn index', a))
+                continue
+            idx, aid = got
+            res.packets.append(pk('ObjectSpawn', ep.object_spawn(idx, ep.OBJECT_KIND['Aetheryte'], a['aetheryteId'], aid, a['position'],
+                                                                 rotation=_rot16(a['yaw']), layout_id=a['instanceId'], event_id=a['handlerId'])))
+            table.spawned[aid] = ('aetheryte', a)
+            table.entity_of[('aetheryte', a['instanceId'])] = aid
+            res.spawned.append(('aetheryte', aid, a))
+    if include_eobjs:
+        for o in table.doc['eobjs']:
+            if o['layerClass'] != 'base' or o['eobjBaseId'] in suppress_eobj or ('eobj', o['instanceId']) in table.entity_of or not o['questUses']:
+                continue
+            if not any(u['questId'] in mirror.active for u in o['questUses']):
+                continue
+            got = alloc.take()
+            if got is None:
+                res.skipped.append(('eobj', 'no spawn index', o))
+                continue
+            idx, aid = got
+            q = next(u['questId'] for u in o['questUses'] if u['questId'] in mirror.active)
+            res.packets.append(pk('ObjectSpawn', ep.object_spawn(idx, ep.OBJECT_KIND['EventObj'], o['eobjBaseId'], aid, o['position'],
+                                                                 rotation=_rot16(o['yaw']), layout_id=o['instanceId'], event_id=q)))
+            table.spawned[aid] = ('eobj', o)
+            table.entity_of[('eobj', o['instanceId'])] = aid
+            res.spawned.append(('eobj', aid, o))
+    return res
+
+
+def _rot16(yaw):
+    return e3.quant_rot(yaw)
+
+
+# ---------------------------------------------------------------- (b) event state machine
+@dataclass
+class Step:
+    packets: list = field(default_factory=list)
+    rules: list = field(default_factory=list)
+    finished: list = field(default_factory=list)
+    notes: list = field(default_factory=list)
+    travel: list = field(default_factory=list)   # E14: travel-op requests ({'op', ...}) the front sends through its travel lane after the packets
+
+    def extend(self, o):
+        self.packets += o.packets
+        self.rules += o.rules
+        self.finished += o.finished
+        self.notes += o.notes
+        self.travel += o.travel
+        return self
+
+
+RULES_WAIT_S = 5.0     # E14 Bug B safety net: a session still waiting for the rules host after this long is finished (result 0)
+
+
+def unhandled_start_step(d, player_id=0):
+    """E14 Bug B safety net, usable with no EventFlow at all (territory without a placement file): answer a decoded client event start with
+    EventStart + EventFinish so the client is released, and log `unhandled-event`. The target is the clicked object when the packet carries one,
+    otherwise the player (the start must name an object the client has: §2 EventStart behaviour, MEASURED 0xb67ff0)."""
+    step = Step()
+    handler = d.get('handler', 0)
+    ev_type = ep.EVENT_TYPE.get(d['kind'].rstrip('?'), EV_TALK)
+    target = d.get('target') or player_id
+    arg = d.get('arg', 0) if d['kind'] != 'Talk' else 0
+    step.packets.append(pk('EventStart', ep.event_start(target, handler, ev_type, 0, arg)))
+    step.packets.append(pk('EventFinish', ep.event_finish(handler, ev_type, FINISH_RESULT, arg)))
+    step.finished.append(handler)
+    step.notes.append('unhandled-event handler %#x kind %s type %d target %#x: started and finished at once' % (handler, d['kind'], ev_type, target))
+    return step
+
+
+class Session:
+    def __init__(self, kind, handler, target, ev_type=EV_TALK, arg=0, **ctx):
+        self.kind, self.handler, self.target, self.ev_type, self.arg = kind, handler, target, ev_type, arg
+        self.scenes = []          # plan: dicts {scene, flags, params, offer, accepted, reward, completed, role}
+        self.cur = None           # scene awaiting its return
+        self.waiting = None       # 'return' | 'rules'
+        self.ctx = ctx
+        self.pending_ctx = None
+
+
+class EventFlow:
+    """One per zone connection. Feed it client events; it returns Steps."""
+
+    def __init__(self, table, plans, mirror, shops=None, *, shop_scenes=SHOP_SCENES, shop_reply='play', talk_scene=0,
+                 default_scene_kinds=None, attune_scene=None, aetheryte_dest=None, log=None, scene_docs=None):
+        if default_scene_kinds is None:     # E19: DefaultTalk + SwitchTalk (OF_SWITCHTALK_SCENE=0: DefaultTalk only)
+            default_scene_kinds = default_talk_kinds()
+        self.table, self.plans, self.mirror, self.shops = table, plans, mirror, shops or {}
+        # E16: SceneRun hook. Only in OF_SCENES_NEW=1 mode (plans.scenes_new); in the default mode scene_docs is ignored and the E13/E14
+        # flat scene lists are played exactly as before.
+        self.scene_docs = scene_docs if (scene_docs is not None and getattr(plans, 'scenes_new', False) and sf is not None) else None
+        if self.scene_docs is not None:
+            plans.scene_docs = self.scene_docs
+        self.shop_scenes, self.shop_reply, self.talk_scene = shop_scenes, shop_reply, talk_scene
+        self.default_scene_kinds = default_scene_kinds
+        self.attune_scene = attune_scene
+        self.aetheryte_dest = aetheryte_dest or {}
+        self.open = {}            # handler id -> Session
+        self.player_id = 0        # E14: the front sets the player actor id (target of starts that name no object)
+        self._ctx = itertools.count(1)
+        self.log = log or (lambda s: None)
+
+    # ---- plumbing
+    def _start(self, s, step):
+        step.packets.append(pk('EventStart', ep.event_start(s.target, s.handler, s.ev_type, 0, s.arg)))
+        self.open[s.handler] = s
+
+    def _finish(self, s, step, result=FINISH_RESULT):
+        run = s.ctx.get('run')
+        if run is not None:
+            run.done = True       # the SceneRun must never send its own EventFinish after this one
+        step.packets.append(pk('EventFinish', ep.event_finish(s.handler, s.ev_type, result, s.arg)))
+        step.finished.append(s.handler)
+        self.open.pop(s.handler, None)
+        parent = s.ctx.get('parent')      # E20: a nested event (SwitchTalk -> DefaultTalk) closes its outer event right after itself
+        if parent is not None and self.open.get(parent.handler) is parent:
+            self._finish(parent, step, result)
+
+    # ---- E16 SceneRun hook (OF_SCENES_NEW=1)
+    def _scene_begin(self, s, step, it, mode):
+        """Play interaction `it` through scene_flow.SceneRun inside session `s`. EventFlow already sent the EventStart (_start), so the run's
+        start() is not used: its first scene is played directly and the run is marked started. Exactly one EventFinish closes the session."""
+        run = sf.SceneRun(s.ctx['quest'], it, s.handler, s.target, ev_type=s.ev_type, arg=s.arg, npc=s.ctx.get('base'))
+        run.started = True
+        s.ctx.update(run=run, mode='scene', sceneMode=mode, ruleQueue=[], deferred=None)
+        step.notes.append('quest %d seq %d: SceneRun over interaction actor %s (%s), plan %s' % (
+            s.ctx['quest'], it['sequence'], it['actor']['id'], it.get('confidence'), [p['scene'] for p in it['playPlan']]))
+        if not it['playPlan']:
+            step.notes.append('interaction has no scene: started and finished')
+            self._finish(s, step)
+            return
+        sst = sf.SceneStep()
+        run._play(sst, it['playPlan'][0]['scene'])
+        s.waiting = 'return'
+        self._scene_apply(s, step, sst)
+
+    def _scene_apply(self, s, step, sst):
+        """Merge a SceneStep. Rules messages are sent one at a time (each with a ctx, like _rules); the packets the run produced after them
+        (next EventPlay or its EventFinish) are held until the rules host accepts, so a refusal can still end the event with result 0."""
+        run = s.ctx['run']
+        step.notes += sst.notes
+        for t in sst.travel:   # M3: the zone-move target is not in the scene data, nothing is sent to the travel lane
+            step.notes.append('scene travel request not sent (%s)' % (t,))
+        rules = list(sst.rules)
+        if rules:
+            s.ctx['ruleQueue'] = rules[1:]
+            s.ctx['deferred'] = (list(sst.packets), list(sst.finished))
+            self._rules(s, step, rules[0])
+            return
+        self._scene_release(s, step, sst.packets, sst.finished)
+
+    def _scene_release(self, s, step, packets, finished):
+        run = s.ctx['run']
+        step.packets += packets
+        step.finished += finished
+        if run.done:
+            self.open.pop(s.handler, None)
+        else:
+            s.waiting = 'return'
+
+    def _scene_rules_answer(self, s, step, msg):
+        run = s.ctx['run']
+        if not msg.get('accepted'):
+            step.notes.append('quest %s %s refused: %s' % (msg.get('questId'), msg.get('op', ''), msg.get('reason')))
+            s.ctx['deferred'] = None
+            s.ctx['ruleQueue'] = []
+            self._finish(s, step, result=0)
+            return
+        if s.ctx['ruleQueue']:
+            nxt = s.ctx['ruleQueue'].pop(0)
+            self._rules(s, step, nxt)
+            return
+        packets, finished = s.ctx['deferred'] or ([], [])
+        s.ctx['deferred'] = None
+        self._scene_release(s, step, packets, finished)
+
+    def _play_next(self, s, step):
+        """Play the next planned scene (waiting for its return) or finish."""
+        if not s.scenes:
+            self._finish(s, step)
+            return
+        sc = s.scenes.pop(0)
+        s.cur = sc
+        s.waiting = 'return'
+        step.packets.append(pk('EventPlay', ep.event_play(s.target, s.handler, sc['scene'], sc.get('params', ()), sc.get('flags', 0))))
+
+    def _rules(self, s, step, msg):
+        msg = dict(msg, ctx=next(self._ctx))
+        s.waiting = 'rules'
+        s.pending_ctx = msg['ctx']
+        s.rules_since = time.monotonic()
+        step.rules.append(msg)
+
+    def expire(self, now=None, limit=RULES_WAIT_S):
+        """E14 Bug B safety net: finish (result 0) every session that has waited for the rules host longer than `limit` seconds."""
+        now = time.monotonic() if now is None else now
+        step = Step()
+        for s in list(self.open.values()):
+            if s.waiting == 'rules' and now - getattr(s, 'rules_since', now) > limit:
+                step.notes.append('unhandled-event handler %#x: no rules answer after %.1f s (ctx %s), finished' % (s.handler, limit, s.pending_ctx))
+                self._finish(s, step, result=0)
+        return step
+
+    # ---- client events
+    def on_talk(self, target, handler):
+        """C->S 766 {target u64, handler u32}. Always answers with exactly one 721 and, eventually, one 177."""
+        step = Step()
+        if handler in self.open:   # a repeated start of an open event: close the old one first so the pair stays matched
+            step.notes.append('talk on open handler %#x: previous session closed' % handler)
+            self._finish(self.open[handler], step)
+        kind = ep.handler_kind(handler)
+        resolved = self.table.resolve_target(target)
+        base = resolved[1].get('enpcBaseId') if resolved and resolved[0] == 'npc' else None
+        s = Session(kind, handler, target)
+        s.ctx['base'] = base
+        s.ctx['npc'] = resolved[1] if resolved and resolved[0] == 'npc' else None
+        self._start(s, step)
+        route = {'Quest': self._route_Quest, 'GilShop': self._route_GilShop, 'Aetheryte': self._route_Aetheryte}.get(kind)
+        if kind == 'SwitchTalk' and switchtalk_nest_on() and 'SwitchTalk' in self.default_scene_kinds:
+            route = self._route_SwitchTalk
+        if route is None and kind in self.default_scene_kinds:
+            route = self._route_DefaultTalk
+        if route is None:
+            step.notes.append('%s handler %#x: scene numbers are not traced, started and finished without a scene' % (kind, handler))
+            self._finish(s, step)
+            return step
+        try:
+            route(s, step)
+        except Exception as e:   # never leave the player locked
+            step.notes.append('flow error %r: finished' % (e,))
+            if handler in self.open:
+                self._finish(s, step, result=0)
+        return step
+
+    def on_scene_return(self, handler, scene, status, params):
+        """C->S EventReturn (710 family): the client finished `scene`. Shop requests may also arrive here (U3)."""
+        step = Step()
+        s = self.open.get(handler)
+        if s is None:
+            # kept as before E14: every start this server answers is already paired with exactly one finish (start+finish safety net, rules
+            # timeout), so a return with no open session belongs to an event that was already finished; a second finish is not sent
+            step.notes.append('return for handler %#x with no open session ignored (already finished)' % handler)
+            return step
+        try:
+            # E21 quest-wire P2 (work/lane-wf/quest-wire/verified.md, MS): the status byte (+6 = handler+0x94) comes first. Non-zero =
+            # the client aborted the scene (0x35 busy, 0x39 no target, 0x40 unknown handler, 0x4e range, 0x51 refused, 0x32/0x33 cancelled);
+            # its params are not marshalled (may be garbage), so no rules op and no next scene. e21-eq3 advanced a quest on a 0x35 return.
+            if status:
+                step.notes.append('return status %#x for handler %#x scene %s: client aborted, session finished, params %s ignored'
+                                  % (status, handler, scene, list(params)))
+                self._finish(s, step, result=0)
+                return step
+            # Quest handlers (vf 0x148 = 0xc663d0) append the qword at handler+0x5c8 as two dwords: Lua count + 2 on the wire (accept =
+            # [1, f, f] on 486). Strip by position (the tail can be non-zero); other handler kinds are not affected.
+            if (s.kind == 'Quest' or (handler >> 16) == 1) and len(params) >= 2:
+                step.notes.append('quest return tail %s stripped' % (list(params[-2:]),))
+                params = list(params)[:-2]
+            if s.waiting == 'rules':
+                step.notes.append('return while waiting for the rules host ignored')
+                return step
+            if s.ctx.get('run') is not None:
+                self._scene_apply(s, step, s.ctx['run'].on_return(scene, list(params)))
+                return step
+            if s.cur is None or scene != s.cur['scene']:
+                step.notes.append('unexpected scene %s (expected %s): session aborted' % (scene, s.cur and s.cur['scene']))
+                self._finish(s, step, result=0)
+                return step
+            cur, s.cur = s.cur, None
+            self._on_return(s, step, cur, list(params))
+        except Exception as e:
+            step.notes.append('flow error %r: finished' % (e,))
+            if handler in self.open:
+                self._finish(s, step, result=0)
+        return step
+
+    def on_yield(self, handler, scene, yield_id, params):
+        """C->S EventYield (147 family): a mid-scene request. Only the shop uses it here (REFERENCE Kawari)."""
+        step = Step()
+        s = self.open.get(handler)
+        if s is not None and s.ctx.get('run') is not None:
+            step.notes += s.ctx['run'].on_yield(scene, yield_id, params).notes
+            return step
+        if s is None or s.kind != 'GilShop':
+            step.notes.append('yield for handler %#x ignored' % handler)
+            return step
+        self._shop_request(s, step, params, via='yield')
+        return step
+
+    def on_rules(self, msg):
+        """Rules host answers: quest-result, shop-result, aetheryte-result, quest-update (unsolicited)."""
+        step = Step()
+        t = msg.get('type')
+        if t == 'quest-update':
+            self._apply_quest_msg(msg, step)
+            return step
+        s = next((x for x in self.open.values() if x.pending_ctx == msg.get('ctx')), None)
+        if t == 'quest-result':
+            self._apply_quest_msg(msg, step)
+        if s is None:
+            step.notes.append('%s ctx %s matches no open session' % (t, msg.get('ctx')))
+            return step
+        s.pending_ctx = None
+        try:
+            if t == 'quest-result' and s.ctx.get('run') is not None:
+                self._scene_rules_answer(s, step, msg)
+            elif t == 'quest-result':
+                if not msg.get('accepted'):
+                    step.notes.append('quest %s refused: %s' % (msg.get('questId'), msg.get('reason')))
+                    s.scenes = []
+                self._play_next(s, step)
+            elif t == 'shop-result':
+                self._shop_result(s, step, msg)
+            elif t == 'aetheryte-result':
+                self._aetheryte_result(s, step, msg)
+            else:
+                step.notes.append('unknown rules message %s' % t)
+                self._finish(s, step, result=0)
+        except Exception as e:
+            step.notes.append('flow error %r: finished' % (e,))
+            if s.handler in self.open:
+                self._finish(s, step, result=0)
+        return step
+
+    def release_all(self):
+        """Zone change / disconnect: close every open event with its echo."""
+        step = Step()
+        for s in list(self.open.values()):
+            self._finish(s, step, result=0)
+        return step
+
+    # ---- quest packets (718 / 419 / 820 / rewards)
+    def _apply_quest_msg(self, msg, step):
+        e = msg.get('entry')
+        if msg.get('accepted', True) is False:
+            return
+        if e:
+            slot, entry = entry_from_msg(e)
+            step.packets.append(pk('UpdateQuest', ep.update_quest(slot, entry)))
+            self.mirror.apply_entry(e)
+        if msg.get('cleared'):
+            q = int(msg['questId'])
+            slot = self.mirror.active.get(q, {}).get('slot', msg.get('slot', 0))
+            step.packets.append(pk('UpdateQuest', ep.update_quest(slot, bytes(16))))
+            self.mirror.clear(q)
+        if msg.get('completeFlag'):
+            q = int(msg['questId'])
+            step.packets.append(pk('QuestCompleteFlag', ep.quest_complete_flag(q, True, 1)))
+            self.mirror.completed.add(q)
+        rw = msg.get('reward') or {}
+        if rw.get('loot'):
+            if inv_flow is None:
+                step.notes.append('reward loot not sent: inventory_flow (lane-items) is not applied')
+            else:
+                step.packets.extend(inv_flow.loot_packets_from(rw['loot']))
+        if e or msg.get('cleared'):   # doc 6d order (REFERENCE Sapphire): 718 clear, 419, rewards, 820
+            step.packets.append(pk('QuestTracker', ep.quest_tracker(msg.get('tracker') or self.mirror.tracker())))
+
+    # ---- routes (one per handler kind)
+    def _route_DefaultTalk(self, s, step):
+        s.scenes = [dict(scene=self.talk_scene, flags=0, params=[])]
+        self._play_next(s, step)
+
+    def _route_SwitchTalk(self, s, step):
+        """E20 (owner 2026-12-08: 「交談」 moved the camera and closed; play-1796713761 line 2999: scene 0 of the SwitchTalk handler itself
+        came back as an empty 710 after 0.33 s). REF Kawari events/generic/SwitchTalk.lua + lua/player.rs get_switch_talk_target: the
+        server resolves SwitchTalkVariation (the highest subrow whose Quest0/Quest1 are complete, an empty quest passes) to a DefaultTalk
+        row, starts it NESTED (EventStart type 7 Nest, arg 5) on the same target and plays its scene 0 with HIDE_HOTBAR|NO_DEFAULT_CAMERA
+        (0x2001); the return finishes the DefaultTalk, then the SwitchTalk. Variations: data/original-client/npcs/<T>.json (client-sheet).
+        No variation / no data: the E19 path (scene 0 on the SwitchTalk handler)."""
+        dt = switchtalk_target(s.ctx.get('npc'), s.handler, self.mirror.completed)
+        if not dt:
+            step.notes.append('SwitchTalk %#x: no DefaultTalk variation resolved, E19 scene 0 on the handler' % s.handler)
+            self._route_DefaultTalk(s, step)
+            return
+        if dt in self.open:
+            self._finish(self.open[dt], step)
+        child = Session('DefaultTalk', dt, s.target, ev_type=EV_NEST, arg=SWITCHTALK_NEST_ARG)
+        child.ctx['parent'] = s
+        s.waiting = 'child'
+        self._start(child, step)
+        child.scenes = [dict(scene=0, flags=SCENE_FLAG_SHOP, params=[])]
+        self._play_next(child, step)
+        step.notes.append('SwitchTalk %#x -> DefaultTalk %#x nested (type 7, arg %d, scene 0 flags 0x2001; REF Kawari)' % (s.handler, dt, SWITCHTALK_NEST_ARG))
+
+    def _route_Quest(self, s, step):
+        qid, base = s.handler, s.ctx.get('base')
+        plan = self.plans.get(qid)
+        if plan is None:
+            step.notes.append('quest %d has no plan (not in playable.json): started and finished' % qid)
+            self._finish(s, step)
+            self._unsupported_line(step, qid)
+            return
+        if qid in self.mirror.completed:
+            step.notes.append('quest %d already completed' % qid)
+            self._finish(s, step)
+            return
+        act = self.mirror.active.get(qid)
+        if act is None:
+            if not _available(self.plans, self.mirror, qid):
+                step.notes.append('quest %d not available (level/prerequisites)' % qid)
+                self._finish(s, step)
+                return
+            st = self.plans.step(qid, 0)
+            guild = st.get('type') == GUILD_JOIN_STEP
+            s.ctx.update(mode='guild-join' if guild else 'accept', quest=qid)
+            it = scene_interaction(self.scene_docs, qid, st, base) if self.scene_docs is not None else None
+            if it is not None:
+                self._scene_begin(s, step, it, 'guild-join' if guild else 'accept')
+                return
+            s.scenes = [dict(scene=x['scene'], flags=0, params=[], offer=x['offer'], accepted=x['accepted']) for x in st['scenes']]
+            if not s.scenes:
+                step.notes.append('quest %d accept step has no scene' % qid)
+                self._finish(s, step)
+                return
+            self._play_next(s, step)
+            return
+        st = self.plans.step(qid, act['seq'])
+        who = {n['enpcBaseId'] for n in (st or {}).get('targetEnpc', [])}
+        it = scene_interaction(self.scene_docs, qid, st, base) if self.scene_docs is not None and base in who else None
+        if it is not None:
+            s.ctx.update(quest=qid, seq=act['seq'])
+            self._scene_begin(s, step, it, st['type'])
+            return
+        if st is None or base not in who or st['type'] not in ('talk', 'report'):
+            step.notes.append('quest %d seq %d: nothing to do with NPC %s' % (qid, act['seq'], base))
+            self._finish(s, step)
+            return
+        s.ctx.update(mode='report' if st['type'] == 'report' else 'talk', quest=qid, seq=act['seq'])
+        s.scenes = [dict(scene=x['scene'], flags=0, params=[], reward=x['reward'], completed=x['completed']) for x in st['scenes']]
+        if not s.scenes:
+            step.notes.append('quest %d seq %d has no mapped scene' % (qid, act['seq']))
+            self._finish(s, step)
+            return
+        self._play_next(s, step)
+
+    def _unsupported_line(self, step, qid):
+        """E19: a visible line for a quest the client offered but this server has no plan for (after its EventFinish). SystemLogMessage with
+        handler 0 (the generic path prints the LogMessage row; same carrier as the loot line) and a parameter-free TC row; the row choice is
+        an implementation_choice (UNSUPPORTED_QUEST_LOG_ROW). No free-text chat builder is verified on this route, so the quest id is only in
+        the front log."""
+        row = unsupported_quest_log_row()
+        if row <= 0:
+            return
+        step.packets.append(pk('SystemLogMessage', ip.system_log_message(row, [], handler_id=0)))
+        step.notes.append('quest %d unsupported: SystemLogMessage row %d sent' % (qid, row))
+
+    def _on_return(self, s, step, cur, params):
+        k = s.kind
+        if k == 'Quest':
+            mode = s.ctx['mode']
+            if mode == 'accept':
+                if cur.get('offer') or (not any(x.get('offer') for x in s.scenes) and cur.get('accepted')):
+                    if params and params[0] == 1:
+                        self._rules(s, step, dict(type='quest-op', op='accept', questId=s.ctx['quest'], npc=s.ctx['base']))
+                        return
+                    step.notes.append('offer declined (return %s)' % (params,))
+                    s.scenes = []
+                self._play_next(s, step)
+            elif mode == 'guild-join':
+                # E19: guild dialogue (65719). Join = params[0] == GUILD_JOIN_RESULT (INFERRED from the scene's Lua return); the rules complete
+                # the quest without reward (RunService.QuestGuildJoin through quest-op complete) and the answer brings the 419 flag.
+                step.notes.append('quest %d guild dialogue scene %s returned %s' % (s.ctx['quest'], cur['scene'], params))
+                if params and params[0] == guild_join_result(s.ctx['quest']):
+                    self._rules(s, step, dict(type='quest-op', op='complete', questId=s.ctx['quest'], npc=s.ctx['base'], choice=0))
+                    return
+                step.notes.append('guild dialogue ended without a join (return %s; client-lua-static ClsThm001 returns false on every branch)' % (params,))
+                self._play_next(s, step)
+            elif mode == 'talk':
+                if params and params[0] != 1:
+                    # E21 quest-wire P4: after the strip a non-empty return is a Yes/No (scene 3 Yes = [1]); only Yes advances
+                    step.notes.append('talk return %s is not a Yes: quest not advanced' % (params,))
+                    self._finish(s, step, result=1)
+                    return
+                if s.scenes:
+                    self._play_next(s, step)
+                else:
+                    self._rules(s, step, dict(type='quest-op', op='talk', questId=s.ctx['quest'], seq=s.ctx['seq'], npc=s.ctx['base']))
+            elif mode == 'report':
+                if cur.get('reward') or cur.get('completed'):
+                    if params and params[0] == 1:
+                        self._rules(s, step, dict(type='quest-op', op='complete', questId=s.ctx['quest'], npc=s.ctx['base'],
+                                                  choice=params[1] if len(params) > 1 else 0))
+                        return
+                    step.notes.append('turn-in declined (return %s)' % (params,))
+                    s.scenes = []
+                self._play_next(s, step)
+        elif k == 'GilShop':
+            if cur['scene'] == self.shop_scenes[-1] and len(params) >= 2 and params[0] == ep.SHOP_MODE_BUYBACK:
+                self._shop_request(s, step, params, via='return')
+            elif cur['scene'] == self.shop_scenes[-1] and len(params) >= 3:
+                self._shop_request(s, step, params, via='return')
+            else:
+                self._play_next(s, step)
+        elif k == 'Aetheryte':
+            self._aetheryte_return(s, step, cur, params)
+        else:
+            self._play_next(s, step)
+
+    # ---- shop (GilShop)
+    def _route_GilShop(self, s, step):
+        shop = self.shops.get(s.handler)
+        if shop is None:
+            step.notes.append('GilShop %d is not in shops.json: started and finished' % s.handler)
+            self._finish(s, step)
+            return
+        s.ctx['shop'] = shop
+        s.scenes = [dict(scene=sc, flags=SCENE_FLAG_SHOP if sc == self.shop_scenes[-1] else 0,
+                         params=self._buyback_params([0]) if sc == self.shop_scenes[-1] else [])
+                    for sc in self.shop_scenes]
+        self._play_next(s, step)
+
+    def _shop_request(self, s, step, params, via):
+        """Buy [1, index, qty]: index = position in the shop's item list (GilShopItem subrow, INFERRED), the client's ExecuteBuy builds
+        [1, index, count] (MEASURED). Sell [2, container, slot] (E19, MEASURED play-1796683808 on EventReturn 486, handler 0x40047 scene 10:
+        [2, 0, 1] is bag 0 slot 1, [2, 0, 0] bag 0 slot 0, [2, 3500, 17] armoury main-hand slot 17); the window sends no quantity, so the
+        whole stack is sold (INFERRED). The rules check the container (bags 0-3 and armoury, never equipped 1000). Carrier family is U3."""
+        mode, a, b = (list(params) + [0, 0, 0])[:3]
+        shop = s.ctx.get('shop')
+        if mode == ep.SHOP_MODE_BUYBACK:
+            self._rules(s, step, dict(type='shop-op', op='buyback', shopId=s.handler, index=a, via=via))
+            return
+        if mode == ep.SHOP_MODE_BUY and shop and 0 <= a < len(shop['items']) and b >= 1:
+            it = shop['items'][a]
+            self._rules(s, step, dict(type='shop-op', op='buy', shopId=s.handler, index=a, item=it['item'], qty=b, via=via))
+        elif mode == ep.SHOP_MODE_SELL and len(params) >= 3:
+            self._rules(s, step, dict(type='shop-op', op='sell', shopId=s.handler, container=a, slot=b, qty=0, via=via))
+        else:
+            step.notes.append('shop request %s not understood: window stays open' % (list(params),))
+            self._shop_reply(s, step, [0, 100])
+
+    BUYBACK_PARAMS = 22     # REFERENCE Kawari buyback.rs: 10 lines x 22 u32 (item, qty, unit price, -, -, shop, -, -, condition, ...)
+
+    def _buyback_params(self, lead):
+        """E20 owner item 4: the shop window's buy-back tab is filled from the scene params after the lead (intro [0], replies [mode, 100|0]);
+        an empty list sends only the lead (the E19 form). Layout REFERENCE Kawari (retail sends 221/222 u32)."""
+        lines = getattr(self, 'buyback', None) or []
+        # OF_SHOP_BUYBACK=0: the E19 reply form (lead only). The 222-param form selects the 255-capacity EventPlay, whose size is the one
+        # family size not confirmed in the recorder (1048 vs 1052 REFERENCE): if the shop window misbehaves after a sale, turn this off.
+        if not lines or os.environ.get('OF_SHOP_BUYBACK', '1') == '0':
+            return list(lead)
+        out = list(lead) + [0] * (10 * self.BUYBACK_PARAMS)
+        for i, b in enumerate(lines[:10]):
+            o = len(lead) + i * self.BUYBACK_PARAMS
+            out[o] = int(b['item'])          # HQ flag position unknown (Kawari fills item id only): gap
+            out[o + 1] = int(b['qty']); out[o + 2] = int(b['price']); out[o + 5] = int(b.get('shopId') or 0); out[o + 8] = int(b.get('cond') or 0)
+        return out
+
+    def _shop_reply(self, s, step, params):
+        """The reply that returns the shop window to the client. REFERENCE Kawari: a new EventPlay of scene 10 (flags 0x2001). `shop_reply='resume'`
+        sends the resume family instead (U3: the carrier is untraced)."""
+        sc = self.shop_scenes[-1]
+        s.cur = dict(scene=sc)
+        s.waiting = 'return'
+        if self.shop_reply == 'resume':
+            step.packets.append(pk('EventResume', ep.event_resume(s.handler, sc, 0, params)))
+        else:
+            step.packets.append(pk('EventPlay', ep.event_play(s.target, s.handler, sc, params, SCENE_FLAG_SHOP)))
+
+    def _shop_result(self, s, step, msg):
+        if isinstance(msg.get('buyback'), list):
+            self.buyback = msg['buyback']
+        if msg.get('accepted'):
+            loot = dict(msg, type='inv-loot', source='gil', drops=[])
+            if inv_flow is not None:
+                step.packets.extend(inv_flow.loot_packets_from(loot))   # 835 per changed slot; source gil adds no 750/751 line
+            row = {'buy': ep.LOG_BUY, 'sell': ep.LOG_SELL, 'buyback': ep.LOG_BUYBACK}.get(msg['op'], ep.LOG_BUY)
+            params = [int(msg['item']), int(msg['qty']), int(msg['total'])]   # item, quantity, quantity x price (REFERENCE Kawari order)
+            step.packets.append(pk('SystemLogMessage', ip.system_log_message(row, params, handler_id=s.handler)))
+            lead = {'buy': [1, 100], 'sell': [2, 0], 'buyback': [ep.SHOP_MODE_BUYBACK, 100]}.get(msg['op'], [1, 100])   # sell terminator 0 (REFERENCE)
+            self._shop_reply(s, step, self._buyback_params(lead))
+        else:
+            step.notes.append('shop %s refused: %s' % (msg.get('op'), msg.get('reason')))
+            self._shop_reply(s, step, self._buyback_params([0, 100]))
+
+    # ---- aetheryte
+    def _route_Aetheryte(self, s, step):
+        aid = s.handler & 0xFFFF
+        s.ctx['aetheryte'] = aid
+        if aid not in self.mirror.attuned:
+            self._rules(s, step, dict(type='aetheryte-op', op='attune', id=aid))
+            return
+        self._aetheryte_menu(s, step)
+
+    def _aetheryte_menu(self, s, step):
+        s.scenes = [dict(scene=0, flags=SCENE_FLAG_MENU, params=[0])]
+        self._play_next(s, step)
+
+    def _aetheryte_result(self, s, step, msg):
+        aid = s.ctx['aetheryte']
+        scenes = [dict(scene=0, flags=SCENE_FLAG_MENU, params=[0])]
+        if msg.get('accepted', True):
+            self.mirror.attuned.add(aid)
+            if msg.get('newlyAttuned'):
+                step.packets.append(('ActorControlSelf', ip.OP['ActorControlSelf'], ip.actor_control_self(ep.ACS_LEARN_TELEPORT, aid, 1)))
+                if self.attune_scene is not None:
+                    scenes.insert(0, dict(scene=self.attune_scene, flags=0, params=[]))
+        else:
+            step.notes.append('attune refused: %s' % msg.get('reason'))
+        s.scenes = scenes
+        self._play_next(s, step)
+
+    def _aetheryte_return(self, s, step, cur, params):
+        """Menu scene 0 answers. MEASURED e14-t3 (the owner clicked the shard 咒術士行會前, handler 0x50022, in 130): the aethernet window opened
+        and its returns were [4, 0], [] (closed) and [4, 9] (乙太之光廣場 = Aetheryte 9). REFERENCE Sapphire Aetheryte.cpp: two results with cmd 4
+        = aethernet to result[1]; one result 1 = set home point. Before E14 every answer only finished the event and the character stayed in
+        place: after [4, x] the client waits for the warp (REFERENCE Kawari AethernetShard.lua: finish first, then warp, or it softlocks).
+        The event is finished first, then the warp goes through the travel lane (rules RunService.Aethernet, zone message on acceptance)."""
+        aid = s.ctx.get('aetheryte', s.handler & 0xFFFF)
+        if len(params) >= 2 and params[0] == 4 and params[1]:
+            self._finish(s, step)
+            step.travel.append({'op': 'aethernet', 'from': aid, 'to': int(params[1])})
+            step.notes.append('aethernet %d -> %d requested (menu return %s)' % (aid, params[1], params))
+            return
+        if len(params) == 1 and params[0] == 1:
+            self._finish(s, step)
+            step.travel.append({'op': 'set-home', 'aetheryte': aid})
+            step.notes.append('set home point %d requested (menu return %s)' % (aid, params))
+            return
+        if params:
+            step.notes.append('aetheryte %d menu return %s not handled: finished' % (aid, params))
+        self._play_next(s, step)
+
+    def on_teleport(self, aetheryte, use_ticket=False, sub_index=0):
+        """ClientTrigger 119 cmd 202. Replies ActorControlSelf 203 (REFERENCE TeleportStart) and asks the rules host to travel
+        (the front's existing zone change path performs the move). Refused (no packet, only a note) when the aetheryte is not attuned."""
+        step = Step()
+        if aetheryte not in self.mirror.attuned:
+            step.notes.append('teleport to %d refused: not attuned' % aetheryte)
+            return step
+        step.packets.append(('ActorControlSelf', ip.OP['ActorControlSelf'], ip.actor_control_self(ep.ACS_TELEPORT_START, 0, aetheryte)))
+        step.rules.append(dict(type='teleport', aetheryte=aetheryte, ticket=bool(use_ticket), territory=self.aetheryte_dest.get(aetheryte)))
+        return step
+
+    # ---- dispatch of decoded client packets
+    def on_client(self, opcode, payload):
+        """Decode with event_packets.decode_client and route. Returns a Step, or None when the packet is not an event packet."""
+        d = ep.decode_client(opcode, payload)
+        if d is None:
+            return None
+        k = d['kind']
+        if k == 'Talk':
+            return self.on_talk(d['target'], d['handler'])
+        if k == 'return' or k == 'return_ext':
+            return self.on_scene_return(d['handler'], d['scene'], d.get('status', 0), d['params'])
+        if k == 'yield':
+            return self.on_yield(d['handler'], d['scene'], d['yield_id'], d['params'])
+        if k == 'teleport':
+            return self.on_teleport(d['aetheryte'], d['use_ticket'], d['sub_index'])
+        if k in ep.CLIENT_START_KINDS:
+            # E14 Bug B safety net: every other client-initiated start (emote, range, territory, say...) has no route yet; never leave it unanswered
+            if d.get('handler') in self.open:
+                step = Step(); self._finish(self.open[d['handler']], step, result=0)
+                return step.extend(unhandled_start_step(d, self.player_id))
+            return unhandled_start_step(d, self.player_id)
+        return None
+
+
+def load_shops(path):
+    """shops.json -> {shop id: shop dict} (only shops with items)."""
+    return {s['shop']: s for s in load_json(path)['shops'] if s['items']}
+
+
+def aetheryte_destinations(npc_docs):
+    """{aetheryte id: territory id} from the placement files (an aetheryte instance sits in exactly one town/field scene; the same id may appear
+    in several territory variants and the first loaded wins)."""
+    out = {}
+    for d in npc_docs:
+        for a in d['aetherytes']:
+            out.setdefault(a['aetheryteId'], d['territory'])
+    return out

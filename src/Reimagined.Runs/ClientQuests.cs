@@ -1,0 +1,493 @@
+using System.Text.Json;
+
+namespace Reimagined.Runs;
+
+// Rules-side quest log of the original-client route (docs/original-client-event-packets.md section 5, work/lane-events/PATCH.md).
+// Data: data/original-client/quests/playable.json (work/lane-events/tools/build_playable.py from docs/original-client-quests.md records).
+// Everything here is an engineering model: no quest was played in the client. Evidence tiers: client-sheet = TC sheet, REFERENCE = emulator
+// source, implementation_choice = no source (named IC-Qxxx-n).
+
+/// <summary>One kill target of a step (BNpcName verbatim from the TC sheet; the binding is INFERRED in the quest data).</summary>
+public sealed record QuestKillDef(int BNpcNameId, string Name, int Qty, string Counter)
+{
+    /// <summary>E25-D K1: an event enemy (Quest listener ToDo 255, spawned by the quest at a TC Level row of Type 9). It has no ToDo counter
+    /// (Counter is ""), one member per distinct Level row (Qty 1), and it is credited by that Level row only (never by a field kill of the same
+    /// BNpcName). 0 = an ordinary counted kill.</summary>
+    public int EventLevelRow { get; init; }
+    public bool IsEventEnemy => EventLevelRow != 0;
+}
+
+/// <summary>One sequence of a quest (0 accept, N, 255 report).</summary>
+public sealed record QuestStepDef(int Seq, string Type, IReadOnlyList<int> TargetNpcs, IReadOnlyList<QuestKillDef> Kills)
+{
+    /// <summary>E24: EObj targets of an interact-eobj / wait-at-location / investigate / enter-area step (playable.json "targetEobj", optional;
+    /// EObj base ids from the class quest records, client-sheet ToDo Level rows).</summary>
+    public IReadOnlyList<int> TargetEobjs { get; init; } = [];
+
+    /// <summary>E25-B: the step's ToDo quantity (largest Quest-sheet ToDo qty of the step; 0/1 = one objective) and the UI8 counter of that ToDo.
+    /// A talk / emote / interact step with Qty &gt; 1 needs that many distinct targets (client-sheet quantities; distinctness IC-QSTEP-1).</summary>
+    public int Qty { get; init; }
+    public string? TodoCounter { get; init; }
+    /// <summary>E25-B: use-emote step emote ids (records emoteIds, client-lua-static), use-action-at-location action ids, quest-battle id.</summary>
+    public IReadOnlyList<int> EmoteIds { get; init; } = [];
+    public IReadOnlyList<int> ActionIds { get; init; } = [];
+    public int QuestBattleId { get; init; }
+}
+
+public sealed record QuestRewardItemDef(int ItemId, int Count);
+
+public sealed record QuestRewardDef(long Gil, int ExpFactor, IReadOnlyList<QuestRewardItemDef> Items, IReadOnlyList<QuestRewardItemDef> OptionalItems);
+
+public sealed record QuestDef(int Id, string Name, int Level, string CategoryName, int StartClassJobId, IReadOnlyList<int> Previous, string PreviousJoin,
+    int IssuerNpc, int ReceiverNpc, IReadOnlyList<QuestStepDef> Steps, QuestRewardDef Rewards)
+{
+    /// <summary>Quest.ClassJobUnlock (requirements.classJobUnlock; client-sheet): the class a guild-join quest admits, 0 when none.</summary>
+    public int ClassJobUnlock { get; init; }
+
+    /// <summary>E24 playable.json capabilities (cutscene, attune, eobj-interact, emote, quest-battle, hand-over, guild-join, scene-zone-move).</summary>
+    public IReadOnlyList<string> Capabilities { get; init; } = [];
+
+    /// <summary>E25-B: ContentFinderCondition ids of the quest's instance-entry duties and its QuestBattle ids (records "instances" / "questBattles").</summary>
+    public IReadOnlyList<int> InstanceCfcIds { get; init; } = [];
+    public IReadOnlyList<int> QuestBattleIds { get; init; } = [];
+
+    public QuestStepDef? Step(int seq) => Steps.FirstOrDefault(s => s.Seq == seq);
+
+    /// <summary>The sequence after <paramref name="seq"/> in the sheet order (255 last); null at the end.</summary>
+    public int? NextSeq(int seq)
+    {
+        var i = Steps.ToList().FindIndex(s => s.Seq == seq);
+        return i >= 0 && i + 1 < Steps.Count ? Steps[i + 1].Seq : null;
+    }
+}
+
+public sealed class QuestCatalog
+{
+    private readonly Dictionary<int, QuestDef> quests;
+    private readonly Dictionary<int, HashSet<int>> aliases;
+    public IReadOnlyDictionary<int, QuestDef> Quests => quests;
+    /// <summary>E21 original quest EXP (null without quest-exp.json: the IC-QEXP-1 fallback applies).</summary>
+    public QuestExpTable? QuestExp { get; private set; }
+    /// <summary>Sibling variants satisfy each other's prerequisites (implementation_choice IC-QUEST-ALIAS: same name and issuer, one is the start-class variant).</summary>
+    public IReadOnlyDictionary<int, HashSet<int>> Aliases => aliases;
+    /// <summary>ClassJob ids by abbreviation (standard numbering; THM 7 is sheet-checked in E1, the rest INFERRED for TC).</summary>
+    public static readonly IReadOnlyDictionary<string, int> ClassJobIds = new Dictionary<string, int>
+    { ["GLA"] = 1, ["PGL"] = 2, ["MRD"] = 3, ["LNC"] = 4, ["ARC"] = 5, ["CNJ"] = 6, ["THM"] = 7, ["PLD"] = 19, ["MNK"] = 20, ["WAR"] = 21, ["DRG"] = 22,
+      ["BRD"] = 23, ["WHM"] = 24, ["BLM"] = 25, ["ACN"] = 26, ["SMN"] = 27, ["SCH"] = 28, ["ROG"] = 29, ["NIN"] = 30 };
+    /// <summary>The 12 counter names of the six variable bytes, low nibble first (REFERENCE Sapphire Common.h QuestData.b).</summary>
+    public static readonly string[] CounterNames = ["UI8AL", "UI8AH", "UI8BL", "UI8BH", "UI8CL", "UI8CH", "UI8DL", "UI8DH", "UI8EL", "UI8EH", "UI8FL", "UI8FH"];
+
+    public QuestCatalog(IEnumerable<QuestDef> defs, IDictionary<int, HashSet<int>> aliasMap)
+    {
+        quests = defs.ToDictionary(q => q.Id);
+        aliases = new Dictionary<int, HashSet<int>>(aliasMap);
+    }
+
+    public QuestDef? Find(int id) => quests.GetValueOrDefault(id);
+
+    /// <summary>E24: the capabilities the original-client front serves (= work/original-client-run/event_flow.py SUPPORTED_CAPABILITIES; hand-over
+    /// additionally needs OF_QUEST_ALLOW_HANDOVER=1 on the front). A quest with another capability is listed but never offered.</summary>
+    public static readonly IReadOnlySet<string> FrontServedCapabilities = new HashSet<string>(StringComparer.Ordinal) { "guild-join", "scene-zone-move", "hand-over" };
+
+    /// <summary>E24 (IC-QGEN-1): a quest a new player can actually finish on this route: listed, every capability served by the front, and its
+    /// previous quests (join all/any, aliases count) reachable the same way. Used by the interim skill-lock rule, so listing a quest whose chain
+    /// is still blocked never locks its skills.</summary>
+    public bool Reachable(int id) => Reachable(id, new Dictionary<int, bool>());
+
+    private bool Reachable(int id, Dictionary<int, bool> memo)
+    {
+        if (memo.TryGetValue(id, out var known)) return known;
+        memo[id] = false;   // cycle guard
+        if (!quests.TryGetValue(id, out var q) || q.Capabilities.Any(c => !FrontServedCapabilities.Contains(c))) return false;
+        bool Prev(int p) => Reachable(p, memo) || (aliases.TryGetValue(p, out var al) && al.Any(a => Reachable(a, memo)));
+        var ok = q.Previous.Count == 0 || (q.PreviousJoin == "any" ? q.Previous.Any(Prev) : q.Previous.All(Prev));
+        memo[id] = ok;
+        return ok;
+    }
+
+    public static QuestCatalog Load(string playableJsonPath)
+    {
+        using var doc = JsonDocument.Parse(File.ReadAllBytes(playableJsonPath));
+        var root = doc.RootElement;
+        var defs = new List<QuestDef>();
+        foreach (var q in root.GetProperty("quests").EnumerateArray())
+        {
+            var req = q.GetProperty("requirements");
+            var steps = new List<QuestStepDef>();
+            foreach (var s in q.GetProperty("steps").EnumerateArray())
+            {
+                var targets = s.GetProperty("targetEnpc").EnumerateArray().Select(t => t.GetProperty("enpcBaseId").GetInt32()).ToList();
+                var kills = new List<QuestKillDef>();
+                foreach (var k in s.GetProperty("kills").EnumerateArray())
+                {
+                    var counter = k.TryGetProperty("counter", out var cv) && cv.ValueKind == JsonValueKind.String ? cv.GetString() : null;
+                    // E25-D K1: an event enemy has no counter but its own Level row (playable.json kills[].eventEnemy.levelRow); the same row listed
+                    // twice (several Quest listener rows for one spawn) is one member. A kill with neither stays a data error.
+                    var row = counter is null && k.TryGetProperty("eventEnemy", out var ev) && ev.ValueKind == JsonValueKind.Object
+                        && ev.TryGetProperty("levelRow", out var lr) && lr.ValueKind == JsonValueKind.Number ? lr.GetInt32() : 0;
+                    if (counter is null && row == 0) throw new InvalidDataException("kill without counter");
+                    if (row != 0 && kills.Any(x => x.EventLevelRow == row)) continue;
+                    kills.Add(new QuestKillDef(k.GetProperty("bnpcNameId").GetInt32(), k.GetProperty("name").GetString() ?? "", row != 0 ? 1 : k.GetProperty("qty").GetInt32(), counter ?? "")
+                        { EventLevelRow = row });
+                }
+                foreach (var k in kills)
+                    if (!k.IsEventEnemy && Array.IndexOf(CounterNames, k.Counter) < 0) throw new InvalidDataException($"quest {q.GetProperty("questId").GetInt32()}: unmapped counter {k.Counter}");
+                var eobjs = s.TryGetProperty("targetEobj", out var te) && te.ValueKind == JsonValueKind.Array
+                    ? te.EnumerateArray().Select(t => t.ValueKind == JsonValueKind.Number ? t.GetInt32() : (t.TryGetProperty("eobjId", out var ei) ? ei : t.GetProperty("eobjBaseId")).GetInt32()).ToList() : [];
+                // E25-B: ToDo quantity / counter, emote and action ids, quest battle (all optional keys; older lists simply lack them)
+                var qty = 0; string? todoCounter = null;
+                if (s.TryGetProperty("todos", out var tds) && tds.ValueKind == JsonValueKind.Array)
+                    foreach (var t in tds.EnumerateArray())
+                    {
+                        var tq = t.TryGetProperty("qty", out var tqv) && tqv.ValueKind == JsonValueKind.Number ? tqv.GetInt32() : 0;
+                        var tc = t.TryGetProperty("counter", out var tcv) && tcv.ValueKind == JsonValueKind.String ? tcv.GetString() : null;
+                        if (tq > qty && tc is not null && Array.IndexOf(CounterNames, tc) >= 0) { qty = tq; todoCounter = tc; }
+                    }
+                int[] Ints(string n) => s.TryGetProperty(n, out var a) && a.ValueKind == JsonValueKind.Array ? a.EnumerateArray().Where(x => x.ValueKind == JsonValueKind.Number).Select(x => x.GetInt32()).ToArray() : [];
+                steps.Add(new QuestStepDef(s.GetProperty("seq").GetInt32(), s.GetProperty("type").GetString() ?? "", targets, kills)
+                {
+                    TargetEobjs = eobjs, Qty = Math.Min(qty, 15), TodoCounter = todoCounter, EmoteIds = Ints("emoteIds"), ActionIds = Ints("actionIds"),
+                    QuestBattleId = s.TryGetProperty("questBattleId", out var qbv) && qbv.ValueKind == JsonValueKind.Number ? qbv.GetInt32() : 0
+                });
+            }
+            int[] QInts(string n, string k) => q.TryGetProperty(n, out var a) && a.ValueKind == JsonValueKind.Array
+                ? a.EnumerateArray().Select(x => x.ValueKind == JsonValueKind.Number ? x.GetInt32() : x.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetInt32() : 0).Where(x => x > 0).ToArray() : [];
+            var rw = q.GetProperty("rewards");
+            QuestRewardItemDef[] Items(string n) => rw.GetProperty(n).EnumerateArray().Select(i => new QuestRewardItemDef(i.GetProperty("itemId").GetInt32(), i.GetProperty("count").GetInt32())).ToArray();
+            defs.Add(new QuestDef(q.GetProperty("questId").GetInt32(), q.GetProperty("name").GetString() ?? "", q.GetProperty("level").GetInt32(),
+                req.GetProperty("categoryName").GetString() ?? "", req.TryGetProperty("startClassJobId", out var sc) && sc.ValueKind == JsonValueKind.Number ? sc.GetInt32() : 0,
+                req.GetProperty("previous").EnumerateArray().Select(p => p.GetInt32()).ToArray(), req.GetProperty("previousJoin").GetString() ?? "all",
+                q.GetProperty("issuer").GetProperty("enpcBaseId").GetInt32(), q.GetProperty("receiver").GetProperty("enpcBaseId").GetInt32(), steps,
+                new QuestRewardDef(rw.GetProperty("gil").GetInt64(), rw.GetProperty("expFactor").GetInt32(), Items("items"), Items("optionalItems")))
+            {
+                ClassJobUnlock = req.TryGetProperty("classJobUnlock", out var cu) && cu.ValueKind == JsonValueKind.Number ? cu.GetInt32() : 0,
+                Capabilities = q.TryGetProperty("capabilities", out var cp) && cp.ValueKind == JsonValueKind.Array ? cp.EnumerateArray().Select(x => x.GetString() ?? "").ToArray() : [],
+                InstanceCfcIds = QInts("instances", "cfcId"), QuestBattleIds = QInts("questBattles", "questBattleId")
+            });
+        }
+        var alias = new Dictionary<int, HashSet<int>>();
+        if (root.TryGetProperty("aliases", out var a))
+            foreach (var p in a.EnumerateObject()) alias[int.Parse(p.Name)] = p.Value.EnumerateArray().Select(x => x.GetInt32()).ToHashSet();
+        var cat = new QuestCatalog(defs, alias);
+        var expPath = Path.Combine(Path.GetDirectoryName(playableJsonPath) ?? ".", "quest-exp.json");
+        if (File.Exists(expPath))
+        {
+            using var ed = JsonDocument.Parse(File.ReadAllBytes(expPath));
+            int[] Arr(string n) => ed.RootElement.GetProperty(n).EnumerateArray().Select(x => x.GetInt32()).ToArray();
+            cat.QuestExp = new QuestExpTable(Arr("expToNext"), Arr("scaledQuestXp"), Arr("questExpModifier"));
+        }
+        return cat;
+    }
+}
+
+/// <summary>E21 rule original-front-quest-exp-v1 (data/original-client/quests/quest-exp.json, TC ParamGrow columns 0/6/14, T1; formula shape
+/// community datamining, INFERRED): original EXP = floor(ExpFactor x ScaledQuestXP(Lq) x QuestExpModifier(Lq) / 100), paid in the rules' career
+/// units as the same share of the player's level: round(original x CareerToNext(Lp) / ExpToNext(Lp)).</summary>
+public sealed record QuestExpTable(int[] ExpToNext, int[] ScaledQuestXp, int[] QuestExpModifier)
+{
+    public long Original(int expFactor, int questLevel)
+    {
+        var i = Math.Clamp(questLevel, 1, ScaledQuestXp.Length) - 1;
+        return (long)expFactor * ScaledQuestXp[i] * QuestExpModifier[i] / 100;
+    }
+    public long Career(int expFactor, int questLevel, int playerLevel, long careerToNext) =>
+        (long)Math.Round(Original(expFactor, questLevel) * (double)careerToNext / ExpToNext[Math.Clamp(playerLevel, 1, ExpToNext.Length) - 1]);
+}
+
+/// <summary>An accepted quest: slot in the client's 30-entry work area, sequence and the counters by nibble name.</summary>
+public sealed class QuestProgress
+{
+    public int Slot { get; set; }
+    public int Seq { get; set; }
+    public int Flags { get; set; }
+    public int AcceptJob { get; set; }
+    public SortedDictionary<string, int> Counters { get; set; } = new(StringComparer.Ordinal);
+    /// <summary>E25-B: targets already credited on the current multi-target step (IC-QSTEP-1); null otherwise, so older saves keep their bytes.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public SortedSet<long>? Credited { get; set; }
+
+    /// <summary>The six variable bytes (+0xa..+0xf of the QuestWork entry): twelve 4-bit counters, low nibble first.</summary>
+    public int[] VarBytes()
+    {
+        var b = new int[6];
+        foreach (var (name, v) in Counters)
+        {
+            var i = Array.IndexOf(QuestCatalog.CounterNames, name);
+            if (i < 0 || v is < 0 or > 15) throw new InvalidDataException($"counter {name}={v}");
+            b[i / 2] |= (v & 0xF) << (4 * (i % 2));
+        }
+        return b;
+    }
+}
+
+/// <summary>Per character quest state of the original-client route. Persisted on the career (State.cs hunk in PATCH.md).</summary>
+public sealed class ClientQuestLog
+{
+    public const int Slots = 30;
+    public SortedDictionary<int, QuestProgress> Active { get; set; } = new();
+    public SortedSet<int> Completed { get; set; } = [];
+    /// <summary>Attuned aetheryte ids (Aetheryte sheet rows).</summary>
+    public SortedSet<int> Attuned { get; set; } = [];
+
+    public int FreeSlot()
+    {
+        var used = Active.Values.Select(a => a.Slot).ToHashSet();
+        for (var i = 0; i < Slots; i++) if (!used.Contains(i)) return i;
+        return -1;
+    }
+}
+
+/// <summary>JSON-safe views (the save store round-trips operation results through JSON).</summary>
+public sealed record QuestEntry(int Slot, int Quest, int Seq, int Flags, int AcceptJob, int[] Vars, SortedDictionary<string, int> Counters);
+/// <summary>E25-D: one uncredited event enemy of the current step (JSON-safe view for the front).</summary>
+public sealed record QuestEventEnemyView(int LevelRow, int BNpcNameId, string Name);
+public sealed record QuestRewardOutcome(long Exp, long Gil, List<QuestRewardItemDef> Items, List<SlotChange> Changed, long GilAfter, List<string> Notes);
+public sealed record QuestOutcome(string Op, int QuestId, bool Accepted, string? Reason, QuestEntry? Entry, bool Cleared, bool CompleteFlag,
+    QuestRewardOutcome? Reward, List<QuestEntry> Updated, int Slot = -1);
+public sealed record QuestSnapshot(List<QuestEntry> Active, List<int> Completed, List<int> Attuned, int Level, string Job, int JobId);
+
+/// <summary>Pure rules over the log (no persistence): availability, accept, talk, kill credit, completion checks.</summary>
+public sealed class QuestRules(QuestCatalog catalog)
+{
+    public QuestCatalog Catalog { get; } = catalog;
+
+    public static QuestEntry View(int questId, QuestProgress p) => new(p.Slot, questId, p.Seq, p.Flags, p.AcceptJob, p.VarBytes(), new(p.Counters));
+
+    private bool Done(ClientQuestLog log, int id) =>
+        log.Completed.Contains(id) || (Catalog.Aliases.TryGetValue(id, out var al) && al.Any(log.Completed.Contains));
+
+    /// <summary>Why the quest cannot be accepted now (null: it can). Level and class use the selected job; categories are the TC ClassJobCategory names.</summary>
+    public string? AcceptBlock(ClientQuestLog log, QuestDef q, string jobAbbr, int level, int originalClassJobId)
+    {
+        if (log.Completed.Contains(q.Id)) return "already-completed";
+        if (log.Active.ContainsKey(q.Id)) return "already-active";
+        if (level < q.Level) return "level";
+        if (q.Previous.Count > 0)
+        {
+            var met = q.Previous.Select(p => Done(log, p)).ToList();
+            if (q.PreviousJoin == "any" ? !met.Any(x => x) : !met.All(x => x)) return "prerequisite";
+        }
+        if (q.StartClassJobId != 0 && q.StartClassJobId != originalClassJobId) return "class";    // a start-class variant belongs to that start class
+        if (CategoryJobs.TryGetValue(q.CategoryName, out var allowed) && !allowed.Contains(jobAbbr)) return "class";
+        if (log.FreeSlot() < 0) return "quest-log-full";
+        return null;
+    }
+
+    /// <summary>E24 (generalises the E14 咒術士 rule): the TC ClassJobCategory names of the class and job quest chains (client-sheet names, verbatim from
+    /// data/original-client/quests/class-*.json requirements.classJobCategory) and the jobs each admits. Membership INFERRED: a class category admits the
+    /// class and the job(s) it becomes (as the E14 咒術士 -> THM/BLM rule); the per-class columns of ClassJobCategory were not re-read. Other names
+    /// (所有職業, 所有（除設限特職）...) do not restrict.</summary>
+    public static readonly IReadOnlyDictionary<string, string[]> CategoryJobs = new Dictionary<string, string[]>(StringComparer.Ordinal)
+    {
+        ["劍術士"] = ["GLA", "PLD"], ["格鬥士"] = ["PGL", "MNK"], ["斧術士"] = ["MRD", "WAR"], ["槍術士"] = ["LNC", "DRG"], ["弓術士"] = ["ARC", "BRD"],
+        ["幻術士"] = ["CNJ", "WHM"], ["咒術士"] = ["THM", "BLM"], ["巴術士"] = ["ACN", "SMN", "SCH"], ["雙劍士"] = ["ROG", "NIN"],
+        ["騎士"] = ["PLD"], ["武僧"] = ["MNK"], ["戰士"] = ["WAR"], ["龍騎士"] = ["DRG"], ["吟遊詩人"] = ["BRD"], ["白魔道士"] = ["WHM"],
+        ["黑魔道士"] = ["BLM"], ["召喚士"] = ["SMN"], ["學者"] = ["SCH"], ["忍者"] = ["NIN"]
+    };
+
+    /// <summary>E24 EObj / location objective (interact-eobj, wait-at-location, investigate, enter-area): the EObj must be a target of the current
+    /// step. Advances to the next sequence. The front decides when the objective happened (client EventStart on the EObj, or the server-side
+    /// arrival rule IC-QAREA-1 for wait/enter steps); the rules only check the step and the target.</summary>
+    public (bool Ok, string? Reason, QuestEntry? Entry) Interact(ClientQuestLog log, QuestDef q, int eobj, int instance = 0, int action = 0)
+    {
+        if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
+        var st = q.Step(p.Seq);
+        if (st is null || st.Type is not ("interact-eobj" or "wait-at-location" or "investigate" or "enter-area" or "use-action-at-location")) return (false, "not-an-interact-step", null);
+        if (!st.TargetEobjs.Contains(eobj)) return (false, "wrong-eobj", null);
+        // E25-B: use-action-at-location also names the action (records actionIds, client-lua-static); no ids in the data = refused, not guessed
+        if (st.Type == "use-action-at-location" && !st.ActionIds.Contains(action)) return (false, st.ActionIds.Count == 0 ? "no-action-data" : "wrong-action", null);
+        // E25-B IC-QSTEP-1: Qty > 1 with fewer distinct EObj ids than Qty = several placed instances of one EObj base; the front's instance
+        // (layout / entity id) keys the credit then. Without an instance id every interaction counts (INFERRED).
+        long key = st.TargetEobjs.Count >= st.Qty || instance == 0 ? eobj : ((long)eobj << 32) | (uint)instance;
+        return Credit(q, p, st, key, st.Qty, repeatAllowed: st.TargetEobjs.Count < st.Qty && instance == 0);
+    }
+
+    /// <summary>E25-B (generic step machinery): one objective of the current step happened for <paramref name="key"/>. A step whose ToDo quantity is
+    /// &gt; 1 counts distinct keys on its ToDo UI8 counter (client-sheet quantity, shown by the client's to-do list) and advances when the counter
+    /// reaches the quantity; any other step advances at once. IC-QSTEP-1 (implementation_choice): which targets count as distinct.</summary>
+    private static (bool Ok, string? Reason, QuestEntry? Entry) Credit(QuestDef q, QuestProgress p, QuestStepDef st, long key, int need, bool repeatAllowed = false)
+    {
+        if (need > 1 && st.TodoCounter is { } c)
+        {
+            p.Credited ??= [];
+            if (!p.Credited.Add(key) && !repeatAllowed) return (false, "already-credited", null);
+            var n = Math.Min(15, p.Counters.GetValueOrDefault(c) + 1);
+            p.Counters[c] = n;
+            if (n < need) return (true, null, View(q.Id, p));
+        }
+        Advance(q, p);
+        return (true, null, View(q.Id, p));
+    }
+
+    private static void Advance(QuestDef q, QuestProgress p)
+    {
+        p.Seq = q.NextSeq(p.Seq) ?? 255;
+        p.Credited = null;
+        InitCounters(q, p);
+    }
+
+    /// <summary>E25-B use-emote step (14 steps in the 2.0 records): the NPC must be a target of the step and the emote one of the step's emote ids
+    /// (records emoteIds; Lua static). Qty &gt; 1 (e.g. 69393: three NPCs) needs that many distinct NPCs.</summary>
+    public (bool Ok, string? Reason, QuestEntry? Entry) Emote(ClientQuestLog log, QuestDef q, int npc, int emote)
+    {
+        if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
+        var st = q.Step(p.Seq);
+        if (st is null || st.Type != "use-emote") return (false, "not-an-emote-step", null);
+        if (!st.TargetNpcs.Contains(npc)) return (false, "wrong-npc", null);
+        if (st.EmoteIds.Count == 0) return (false, "no-emote-data", null);
+        if (!st.EmoteIds.Contains(emote)) return (false, "wrong-emote", null);
+        return Credit(q, p, st, npc, Math.Min(st.Qty, Math.Max(1, st.TargetNpcs.Count)));
+    }
+
+    /// <summary>E25-B quest-battle step: the battle's result. A win advances the sequence; a loss (KO or time limit) leaves the quest where it was
+    /// (adapted rule of data/original-client/quest-battles/*.json winLose, 改編). The battle must be the step's (or, without a step id, one of the quest's).</summary>
+    public (bool Ok, string? Reason, QuestEntry? Entry) BattleResult(ClientQuestLog log, QuestDef q, int questBattleId, bool won)
+    {
+        if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
+        var st = q.Step(p.Seq);
+        if (st is null || st.Type != "quest-battle") return (false, "not-a-battle-step", null);
+        var known = st.QuestBattleId != 0 ? [st.QuestBattleId] : q.QuestBattleIds;
+        if (known.Count > 0 && !known.Contains(questBattleId)) return (false, "wrong-battle", null);
+        if (!won) return (false, "battle-lost", View(q.Id, p));
+        Advance(q, p);
+        return (true, null, View(q.Id, p));
+    }
+
+    /// <summary>E25-B instance-entry step: a cleared duty (ContentFinderCondition id) advances every active quest whose current step is an
+    /// instance-entry step of that duty (records instances, client-sheet). Several quests may wait for the same duty.</summary>
+    public List<(int QuestId, QuestEntry Entry)> DutyCleared(ClientQuestLog log, int cfcId)
+    {
+        var res = new List<(int, QuestEntry)>();
+        foreach (var (qid, p) in log.Active)
+            if (Catalog.Find(qid) is { } q && q.Step(p.Seq) is { Type: "instance-entry" } && q.InstanceCfcIds.Contains(cfcId))
+            {
+                Advance(q, p);
+                res.Add((qid, View(qid, p)));
+            }
+        return res;
+    }
+
+    public (QuestProgress Progress, QuestEntry Entry) Accept(ClientQuestLog log, QuestDef q, int acceptJob)
+    {
+        var next = q.NextSeq(0) ?? 255;
+        var p = new QuestProgress { Slot = log.FreeSlot(), Seq = next, AcceptJob = acceptJob };
+        InitCounters(q, p);
+        log.Active[q.Id] = p;
+        return (p, View(q.Id, p));
+    }
+
+    private static void InitCounters(QuestDef q, QuestProgress p)
+    {
+        p.Counters.Clear();
+        if (q.Step(p.Seq) is not { } st) return;
+        foreach (var k in st.Kills.Where(k => !k.IsEventEnemy)) p.Counters[k.Counter] = 0;
+        // E25-B: a multi-target objective shows its ToDo counter from 0 (client to-do list "0/3")
+        if (st.Kills.Count == 0 && st.Qty > 1 && st.TodoCounter is { } c && IsObjectiveType(st.Type)) p.Counters[c] = 0;
+    }
+
+    private static bool IsObjectiveType(string t) => t is "talk" or "use-emote" or "interact-eobj" or "wait-at-location" or "investigate" or "enter-area" or "use-action-at-location";
+
+    private static bool KillStepDone(QuestStepDef st, QuestProgress p) => st.Kills.Count > 0 && !st.Kills.Any(k => k.IsEventEnemy)
+        && st.Kills.All(k => p.Counters.GetValueOrDefault(k.Counter) >= k.Qty);
+
+    /// <summary>E25-D rule K1 (IC-E25D-K1-1; INFERRED from Sapphire 3.3 ManFst401 onBNpcKill: layout Enemy0 -> setUI8 + setSeq, reference): a step
+    /// with event enemies and no ENpc target completes when every member of its group (distinct Level rows) is dead and every counted kill of
+    /// the step is full. A step with event enemies AND an ENpc target is K2: whether the kills are required is OPEN, so it never completes by
+    /// kills (its quests are not listed).</summary>
+    public static bool IsK1Step(QuestStepDef st) => st.Kills.Any(k => k.IsEventEnemy) && st.TargetNpcs.Count == 0;
+
+    private static bool K1Done(QuestStepDef st, QuestProgress p) => IsK1Step(st)
+        && st.Kills.Where(k => k.IsEventEnemy).All(k => p.Credited?.Contains(k.EventLevelRow) == true)
+        && st.Kills.Where(k => !k.IsEventEnemy).All(k => p.Counters.GetValueOrDefault(k.Counter) >= k.Qty);
+
+    /// <summary>E25-D: the event enemies the front should have alive for the quest's current step (members not yet credited): Level row,
+    /// BNpcName, TC name. Empty when the step has none. Where and when to spawn them (sequence start, EObj interaction, item use, area entry)
+    /// is the front's (work/e25d/for-A.md); the rules only keep the group.</summary>
+    public IReadOnlyList<QuestKillDef> EventEnemyGroup(ClientQuestLog log, QuestDef q)
+    {
+        if (!log.Active.TryGetValue(q.Id, out var p) || q.Step(p.Seq) is not { } st) return [];
+        return st.Kills.Where(k => k.IsEventEnemy && p.Credited?.Contains(k.EventLevelRow) != true).ToList();
+    }
+
+    /// <summary>E25-D K1: one event enemy of the quest died. <paramref name="levelRow"/> is the TC Level row the front spawned it from; the
+    /// BNpcName must match that member (a mismatch is refused, not guessed). Each member counts once (QuestProgress.Credited, cleared on
+    /// advance, so saves without event enemies keep their bytes). The step's ToDo counter, when it has one, shows the members credited so far
+    /// (INFERRED). Refusals: not-active, not-an-event-enemy (row not in the current step), wrong-bnpcname, already-credited.</summary>
+    public (bool Ok, string? Reason, QuestEntry? Entry) EventEnemyKilled(ClientQuestLog log, QuestDef q, int levelRow, int bnpcNameId)
+    {
+        if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
+        var st = q.Step(p.Seq);
+        var member = st?.Kills.FirstOrDefault(k => k.IsEventEnemy && k.EventLevelRow == levelRow);
+        if (st is null || member is null) return (false, "not-an-event-enemy", null);
+        if (bnpcNameId != 0 && member.BNpcNameId != bnpcNameId) return (false, "wrong-bnpcname", null);
+        p.Credited ??= [];
+        if (!p.Credited.Add(levelRow)) return (false, "already-credited", null);
+        if (st.TodoCounter is { } c) p.Counters[c] = Math.Min(15, st.Kills.Count(k => k.IsEventEnemy && p.Credited.Contains(k.EventLevelRow)));
+        if (K1Done(st, p)) Advance(q, p);
+        return (true, null, View(q.Id, p));
+    }
+
+    /// <summary>Talk objective: the NPC must be a target of the current talk step. Advances to the next sequence.</summary>
+    public (bool Ok, string? Reason, QuestEntry? Entry) Talk(ClientQuestLog log, QuestDef q, int npc)
+    {
+        if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
+        var st = q.Step(p.Seq);
+        // E25-B: the attune-aetheryte step (冒險者入門 variants) ends with a talk; it needs an attunement first (log.Attuned non-empty: which
+        // aetheryte is not in the step data, INFERRED: the city aetheryte of the quest's start area)
+        if (st is { Type: "attune-aetheryte" } && st.TargetNpcs.Contains(npc) && log.Attuned.Count == 0) return (false, "attune-first", null);
+        if (st is null || st.Type is not ("talk" or "attune-aetheryte")) return (false, "not-a-talk-step", null);
+        if (!st.TargetNpcs.Contains(npc)) return (false, "wrong-npc", null);
+        // E25-B IC-QSTEP-1: a talk step with ToDo qty > 1 (e.g. talk to three people) needs that many distinct NPCs, at most the number of targets
+        return Credit(q, p, st, npc, st.Type == "talk" ? Math.Min(st.Qty, Math.Max(1, st.TargetNpcs.Count)) : 1);
+    }
+
+    /// <summary>E16 hand-over (NpcTrade) step, opt-in (OF_QUEST_ALLOW_HANDOVER=1 on the host): the NPC must be a target of the current step.
+    /// A "deliver-item" step advances to the next sequence (the hand-over IS the objective); on the "report" step the hand-over is acknowledged
+    /// without a change (the reward scene's complete op finishes the quest). implementation_choice: the handed items are quest event items
+    /// (EventItem 2000xxx, e.g. 65839) that the TC inventory model does not hold, so nothing is removed; the answer carrier of the client's trade
+    /// window is unmeasured (M2).</summary>
+    public (bool Ok, string? Reason, QuestEntry? Entry) HandOver(ClientQuestLog log, QuestDef q, int npc)
+    {
+        if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
+        var st = q.Step(p.Seq);
+        if (st is null || st.Type is not ("deliver-item" or "report")) return (false, "not-a-hand-over-step", null);
+        if (!st.TargetNpcs.Contains(npc)) return (false, "wrong-npc", null);
+        if (st.Type == "deliver-item") { p.Seq = q.NextSeq(p.Seq) ?? 255; InitCounters(q, p); }
+        return (true, null, View(q.Id, p));
+    }
+
+    /// <summary>Credit one defeat of BNpcName <paramref name="bnpcNameId"/> to every active quest whose current step lists it. Counters stop at the
+    /// step's quantity; when every target of the step is full the sequence advances. IC-Q-KILL-1 (implementation_choice): every defeat the
+    /// player takes part in counts; the sheet only gives quantities.</summary>
+    public List<(int QuestId, QuestEntry Entry, bool Advanced)> Kill(ClientQuestLog log, int bnpcNameId)
+    {
+        var res = new List<(int, QuestEntry, bool)>();
+        foreach (var (qid, p) in log.Active)
+        {
+            if (Catalog.Find(qid) is not { } q || q.Step(p.Seq) is not { } st) continue;
+            var changed = false;
+            foreach (var k in st.Kills.Where(k => k.BNpcNameId == bnpcNameId && !k.IsEventEnemy))   // E25-D: event enemies only by Level row
+            {
+                var cur = p.Counters.GetValueOrDefault(k.Counter);
+                if (cur >= k.Qty) continue;
+                p.Counters[k.Counter] = cur + 1;
+                changed = true;
+            }
+            if (!changed) continue;
+            var advanced = false;
+            if (KillStepDone(st, p) || K1Done(st, p)) { Advance(q, p); advanced = true; }
+            res.Add((qid, View(qid, p), advanced));
+        }
+        return res;
+    }
+
+    /// <summary>Turn-in check: the quest is at its report sequence and the NPC is a target of that step.</summary>
+    public string? CompleteBlock(ClientQuestLog log, QuestDef q, int npc)
+    {
+        if (!log.Active.TryGetValue(q.Id, out var p)) return "not-active";
+        var st = q.Step(p.Seq);
+        if (st is null || st.Type != "report") return "not-ready";
+        if (!st.TargetNpcs.Contains(npc)) return "wrong-npc";
+        return null;
+    }
+}

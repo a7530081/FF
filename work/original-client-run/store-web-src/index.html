@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>商城</title>
+<link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+<!-- 改編 store front. Layout and styling 新製 (FFXIV-like window frame); item names, icons and messages from the local TC client. -->
+<div class="window" id="app">
+  <header class="titlebar">
+    <span class="title">商城</span>
+    <span class="hright"><span class="balance" id="balance" title="持有的戰利水晶"><img id="curIcon" alt=""><span id="balanceNum">—</span></span><button class="xbtn" id="closeBtn" type="button" title="關閉 (Esc)" aria-label="關閉">×</button></span>
+  </header>
+  <div class="notice" id="notice" hidden></div>
+  <div class="body">
+    <nav class="tabs" id="tabs" aria-label="分類"></nav>
+    <main class="list">
+      <div class="toolbar">
+        <input id="search" type="search" placeholder="搜尋道具名稱" autocomplete="off">
+        <select id="sort" aria-label="排序">
+          <option value="default">預設排序</option>
+          <option value="price-asc">價格（低→高）</option>
+          <option value="price-desc">價格（高→低）</option>
+          <option value="name">名稱</option>
+        </select>
+        <label class="chk" id="setsWrap"><input type="checkbox" id="setsView"> 套裝檢視</label>
+        <label class="chk"><input type="checkbox" id="hideOwned"> 隱藏已持有</label>
+      </div>
+      <div class="grid" id="grid" role="list"></div>
+      <div class="empty" id="empty" hidden>沒有符合條件的道具。</div>
+    </main>
+    <aside class="detail" id="detail">
+      <div class="detail-empty" id="detailEmpty">請選擇道具。</div>
+      <div id="detailBody" hidden>
+        <div class="dhead"><img id="dIcon" alt=""><div><div class="dname" id="dName"></div><div class="dcat" id="dCat"></div></div></div>
+        <div class="dprice"><img class="cur" id="dCur" alt=""><span id="dPrice"></span></div>
+        <div class="dstate" id="dState"></div>
+        <ul class="pieces" id="dPieces"></ul>
+        <button class="btn primary" id="buyBtn" type="button">購買</button>
+      </div>
+    </aside>
+  </div>
+</div>
+<div class="modal" id="confirm" hidden>
+  <div class="window small">
+    <header class="titlebar"><span class="title">確認</span></header>
+    <div class="mbody"><p id="confirmText"></p></div>
+    <div class="mbtns"><button class="btn primary" id="yesBtn" type="button">確定</button><button class="btn" id="noBtn" type="button">取消</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+<script src="static/app.js"></script>
+</body>
+</html>

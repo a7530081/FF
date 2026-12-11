@@ -1,0 +1,176 @@
+using System.Text.Json.Nodes;
+using Reimagined.Runs;
+
+namespace Reimagined.OriginalFront;
+
+/// <summary>
+/// E16 merge of work/lane-duty (PATCH.md 2 and 4), only attached when OF_DUTY=1 (default path untouched). JSON lines, no sockets:
+///   front -> rules {"type":"duty-sync"}                         -> {"type":"duty-state", unlocked[], cleared[], active}
+///   front -> rules {"type":"duty-op","ctx","op":...}            -> {"type":"duty-result","ctx","op","accepted","reason","action",...}
+///     ops: list | register {cfc} | commence {answer} | loaded | event {kind:"boss-down", bnpcName} | coffer {index} | wipe | leave {mode} | abandon
+/// ENGINEERING ONLY (code only, never run live). What is real: the catalogue (names verbatim from the TC sheets), the role plan, the session phases,
+/// the clear gil and coffer items through RunService (receipted operations). What is not: every client packet of the Duty Finder, CFNotify,
+/// director, EObj state, coffer window and Leave Duty (lane-duty measurement list M1-M13). The host has no field world for the instance
+/// territories (1036/1037/1038/1045/...): monsters and bosses are not spawned; a boss is marked down by the test aid `duty clear` or by a
+/// `event boss-down` op. Cleared / unlocked state is kept in memory only (persistence is a gap).
+/// </summary>
+public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, Operation> op, Action<string> say,
+    Func<(string JobId, string Role, int Level, IReadOnlyCollection<int> QuestsSeen, (int Territory, double X, double Y, double Z, double Rot) Here)> who)
+{
+    public DutyCatalog Catalog => catalog;
+    public DutySession? Active { get; private set; }
+    public HashSet<int> Cleared { get; } = [];
+    /// <summary>store lane: called once per clear with (duty, first clear, clear key); Program.cs awards 戰利水晶 (OF_STORE_CURRENCY=1).</summary>
+    public Action<DutyDef, bool, string>? StoreClear { get; set; }
+    private int nextInstance = 1;
+
+    /// <summary>E22 rule original-duty-clear-exp-v1 (data/original-client/duties/clear-exp.json, T1 InstanceContent): EXP per clear by CFC.</summary>
+    public Dictionary<int, long> ClearExp { get; set; } = [];
+    /// <summary>E24: coffer item grant through the inventory lane (Program wires InventoryHost.OnCofferItem and emits its inv-loot message).</summary>
+    public Func<int, string, (bool Accepted, string? Reason)>? CofferGrant { get; set; }
+    public static Dictionary<int, long> LoadClearExp(string dir)
+    {
+        var res = new Dictionary<int, long>();
+        var path = Path.Combine(dir, "clear-exp.json");
+        if (!File.Exists(path)) return res;
+        using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllBytes(path));
+        foreach (var d in doc.RootElement.GetProperty("duties").EnumerateObject())
+        {
+            var clear = d.Value.GetProperty("clearExp").GetInt64();
+            if (clear <= 0) clear = d.Value.GetProperty("finalBossExp").GetInt64() + d.Value.GetProperty("bossExp").EnumerateArray().Sum(x => x.GetInt64());
+            res[int.Parse(d.Name)] = clear;
+        }
+        return res;
+    }
+
+    /// <summary>AI members per role (implementation_choice: the jobs the companion planner already serves; distinct inside one party).</summary>
+    public static readonly IReadOnlyDictionary<string, string[]> RoleJobs = new Dictionary<string, string[]>
+    {
+        ["tank"] = ["GLA", "MRD"], ["healer"] = ["CNJ", "ACN"], ["damage"] = ["ARC", "LNC", "PGL", "ROG", "THM"]
+    };
+
+    public IEnumerable<int> Unlocked()
+    {
+        var w = who();
+        return catalog.Duties.Values.Where(d => (d.UnlockQuest == 0 || w.QuestsSeen.Contains(d.UnlockQuest)) && w.Level >= d.LevelRequired).Select(d => d.Cfc);
+    }
+
+    public object Sync() => new
+    {
+        type = "duty-state", unlocked = Unlocked().OrderBy(x => x).ToArray(), cleared = Cleared.OrderBy(x => x).ToArray(),
+        active = Active is { } s ? new { cfc = s.Duty.Cfc, instance = s.Instance, state = s.Phase.ToString().ToLowerInvariant(), territory = s.Duty.Territory } : null
+    };
+
+    /// <summary>Party slots with jobs: the player's own slot keeps its job; recruits take distinct jobs per role (never the player's job).</summary>
+    public static List<(DutySlot Slot, string Job)> FillParty(List<DutySlot> plan, string playerJob)
+    {
+        var used = new HashSet<string>(StringComparer.Ordinal) { playerJob };
+        var res = new List<(DutySlot, string)>();
+        foreach (var s in plan)
+        {
+            if (s.Player) { res.Add((s, playerJob)); continue; }
+            var job = RoleJobs[s.Role].FirstOrDefault(j => !used.Contains(j)) ?? RoleJobs[s.Role][0];
+            used.Add(job); res.Add((s, job));
+        }
+        return res;
+    }
+
+    private object Result(long ctx, string opName, bool ok, string? reason, string action = "none", object? extra = null)
+    {
+        var o = new JsonObject { ["type"] = "duty-result", ["ctx"] = ctx, ["op"] = opName, ["accepted"] = ok, ["reason"] = reason, ["action"] = action };
+        if (Active is { } s) { o["cfc"] = s.Duty.Cfc; o["instance"] = s.Instance; o["territory"] = s.Duty.Territory; o["state"] = s.Phase.ToString().ToLowerInvariant(); }
+        if (extra is not null) foreach (var (k, v) in JsonNode.Parse(System.Text.Json.JsonSerializer.Serialize(extra))!.AsObject()) o[k] = v?.DeepClone();
+        if (!ok) say($"duty: {opName} refused: {reason}");
+        return o;
+    }
+
+    /// <summary>Handles duty-sync and duty-op (null for another type). Never throws.</summary>
+    public object? Handle(JsonObject m, long tick, bool skipUnlock = false)
+    {
+        var type = (string?)m["type"] ?? "";
+        if (type == "duty-sync") return Sync();
+        if (type != "duty-op") return null;
+        var ctx = (long?)m["ctx"] ?? 0; var name = (string?)m["op"] ?? "";
+        try
+        {
+            switch (name)
+            {
+                case "list":
+                    return Result(ctx, name, true, null, "state", new { unlocked = Unlocked().Select(c => new { cfc = c, name = catalog.Duties[c].Name }).ToArray() });
+                case "register":
+                {
+                    var cfc = (int?)m["cfc"] ?? 0;
+                    if (Active is not null) return Result(ctx, name, false, "duty-in-progress");
+                    if (!catalog.Duties.TryGetValue(cfc, out var d)) return Result(ctx, name, false, "unknown-duty");
+                    if (!skipUnlock && !Unlocked().Contains(cfc)) return Result(ctx, name, false, "duty-locked");
+                    var w = who();
+                    if (DutyParty.Plan(d.TotalPlayers, w.Role) is not { } plan) return Result(ctx, name, false, "party-size-unsupported");
+                    Active = new DutySession(d, nextInstance++, plan, w.Here);
+                    say($"duty: registered {d.Cfc} {d.Name} ({d.TotalPlayers} players); queue pops at once (implementation_choice)");
+                    return Result(ctx, name, true, null, "ready", new { timeLimitMin = d.TimeLimitMin, levelSync = d.LevelSync });
+                }
+                case "commence":
+                {
+                    if (Active is not { } s) return Result(ctx, name, false, "not-registered");
+                    if ((string?)m["answer"] == "withdraw") { Active = null; return Result(ctx, name, true, null, "none"); }
+                    if (s.Enter(tick) is { } why) return Result(ctx, name, false, why);
+                    var party = FillParty(s.Party, who().JobId).Select(p => new { slot = p.Slot.Slot, party = p.Slot.Party, role = p.Slot.Role, jobId = p.Job, player = p.Slot.Player }).ToArray();
+                    var pos = s.Duty.Entrance ?? [0, 0, 0];
+                    return Result(ctx, name, true, null, "enter", new { x = pos[0], y = pos[1], z = pos[2], rot = 0.0, popRange = 0, timeLimitMin = s.Duty.TimeLimitMin, party,
+                        note = "arrival = INFERRED entrance marker (lane-duty M4); instance packets beyond PrepareZoning/InitZone unknown" });
+                }
+                case "event" when (string?)m["kind"] == "boss-down":
+                {
+                    if (Active is not { } s) return Result(ctx, name, false, "not-in-duty");
+                    if (s.BossDown((int?)m["bnpcName"] ?? 0) is { } why) return Result(ctx, name, false, why);
+                    if (s.Phase != DutyPhase.Cleared) return Result(ctx, name, true, null, "state");
+                    var first = Cleared.Add(s.Duty.Cfc);
+                    StoreClear?.Invoke(s.Duty, first, $"{s.Duty.Cfc}-{s.Instance}");
+                    long gil = 0;
+                    if (first && s.Duty.ClearGil > 0) { runs.ChangeGil(op("duty-clear-gil"), s.Duty.ClearGil); gil = s.Duty.ClearGil; }
+                    long exp = 0;
+                    if (ClearExp.TryGetValue(s.Duty.Cfc, out var ce) && ce > 0)
+                    {   // E22 original-duty-clear-exp-v1: every clear, to the player's current job
+                        runs.GrantDutyClearExperience(op("duty-clear-exp"), ce, originalUnits: true); exp = ce;   // E24: TC units -> career units   // field-run safe (the launch field run stays open)
+                        say($"duty clear EXP {ce} ({s.Duty.Name}, InstanceContent T1)");
+                    }
+                    return Result(ctx, name, true, null, "award", new { firstClear = first, gil, exp, coffers = s.Duty.Coffers.Count });
+                }
+                case "coffer":
+                {
+                    if (Active is not { } s) return Result(ctx, name, false, "not-in-duty");
+                    // E24 (owner click, e24-dsas): the client's own chest click (op 383) names no coffer row: index -1 = the next unopened one
+                    var index = (int?)m["index"] ?? -1;
+                    if (index < 0) index = Enumerable.Range(0, s.Duty.Coffers.Count).Where(i => !s.CoffersOpened.Contains(i)).DefaultIfEmpty(-1).First();
+                    if (index < 0 && s.Duty.Coffers.Count > 0) return Result(ctx, name, false, "already-opened");
+                    var (item, why) = s.OpenCoffer(index);
+                    if (why is not null) return Result(ctx, name, false, why);
+                    if (item == 0) return Result(ctx, name, true, null, "award", new { items = Array.Empty<object>() });
+                    if (CofferGrant is { } grant)
+                    {   // E24: through the inventory lane (inv-loot -> client container + obtain line), keyed per duty instance and coffer
+                        var (ok, reason) = grant(item, $"{s.Duty.Cfc}-{s.Instance}-{index}");
+                        return Result(ctx, name, ok, ok ? null : reason, "award", new { items = new[] { new { item, qty = 1 } } });
+                    }
+                    var g = runs.GrantItem(op("duty-coffer"), item, 1);
+                    return Result(ctx, name, g.Result.Accepted, g.Result.Accepted ? null : g.Result.Reason, "award", new { items = new[] { new { item, qty = 1 } } });
+                }
+                case "wipe":
+                {
+                    if (Active is not { } s) return Result(ctx, name, false, "not-in-duty");
+                    return s.Wipe() is { } why ? Result(ctx, name, false, why) : Result(ctx, name, true, null, "state", new { wipes = s.Wipes });
+                }
+                case "leave" or "abandon":
+                {
+                    if (Active is not { } s) return Result(ctx, name, false, "not-in-duty");
+                    if (s.Leave() is { } why) return Result(ctx, name, false, why);
+                    var l = s.Launch; Active = null;
+                    var r = Result(ctx, name, true, null, "return", new { cfc = s.Duty.Cfc, instance = s.Instance, returnTerritory = l.Territory, x = l.X, y = l.Y, z = l.Z, rot = l.Rot, mode = (string?)m["mode"] ?? "alone" });
+                    return r;
+                }
+                default:
+                    return Result(ctx, name, false, "unknown-op");
+            }
+        }
+        catch (Exception e) { return Result(ctx, name, false, e is RuleException r ? r.Code : "internal-error"); }
+    }
+}

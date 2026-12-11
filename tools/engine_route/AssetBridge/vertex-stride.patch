@@ -1,0 +1,24 @@
+--- a/xivModdingFramework/Models/FileTypes/MdlVertexReader.cs
++++ b/xivModdingFramework/Models/FileTypes/MdlVertexReader.cs
+@@ -32,8 +32,10 @@
+             {
+                 foreach (var entry in block0Sorted)
+                 {
++                    block0Reader.BaseStream.Position = i * meshData.MeshInfo.VertexDataEntrySize0 + entry.DataOffset;
+                     ReadData(vertexData, block0Reader, entry.DataUsage, entry.DataType, entry.Count);
+                 }
++                block0Reader.BaseStream.Position = (i + 1) * meshData.MeshInfo.VertexDataEntrySize0;
+             }
+ 
+             if (block0Reader.BaseStream.Position != block0Reader.BaseStream.Length)
+@@ -44,8 +46,10 @@
+             {
+                 foreach (var entry in block1Sorted)
+                 {
++                    block1Reader.BaseStream.Position = i * meshData.MeshInfo.VertexDataEntrySize1 + entry.DataOffset;
+                     ReadData(vertexData, block1Reader, entry.DataUsage, entry.DataType, entry.Count);
+                 }
++                block1Reader.BaseStream.Position = (i + 1) * meshData.MeshInfo.VertexDataEntrySize1;
+             }
+ 
+             if (block1Reader.BaseStream.Position != block1Reader.BaseStream.Length)

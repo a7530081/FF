@@ -1,0 +1,11 @@
+--- a/work/original-client-run/level_packets.py
++++ b/work/original-client-run/level_packets.py
+@@ -217,7 +217,7 @@
+         if not (r[2] == r[3] == _SAPPHIRE_SUB[lv - 1]):
+             raise SystemExit(f'Sapphire SUB/DIV disagree with local ParamGrow at level {lv}: {r[2]}/{r[3]}')
+         levels.append(row)
+-    cj = read_sheet(exd, 'ClassJob', row_ids={7, 25})
++    cj = read_sheet(exd, 'ClassJob', row_ids={1, 2, 3, 4, 5, 6, 7, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30})   # charamake: every creatable class and its job
+     by_off = lambda row, off: [row[c['name']] for c in cj.columns if c['offset'] == off][0]
+     cjs = {}
+     for rid, row in cj.rows.items():

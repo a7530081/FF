@@ -1,0 +1,12 @@
+--- a/src/Reimagined.Runs/State.cs	2026-12-06 21:07:00.332819000 +0800
++++ b/src/Reimagined.Runs/State.cs	2026-12-06 21:07:00.333818100 +0800
+@@ -44,6 +44,9 @@
+     public SortedSet<string> OwnedEquipment { get; set; } = new(StringComparer.Ordinal);
+     public SortedDictionary<string,int> Inventory { get; set; } = new(StringComparer.Ordinal);
+     public long Gil { get; set; }
++    /// <summary>Travel state of the original-client route (ClientTravel.cs): home point, unlocked mounts, flight zones, session mount/flight/dive state. Null until first used.</summary>
++    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
++    public ClientTravelState? ClientTravel { get; set; }
+     /// <summary>TC container/slot inventory of the original-client route (ClientInventory.cs). Null until first used; gil stays <see cref="Gil"/>.</summary>
+     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+     public ClientInventory? ClientInventory { get; set; }

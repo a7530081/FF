@@ -1,0 +1,40 @@
+E16 live batch plan 2026-12-08T08:04:17  WhatIf=False
+display: ok=True screens=[\\.\DISPLAY1] pnpPresent=[Generic Monitor (LG TV SSCR2)=OK]
+runs: eq1, est, erg, edr, erz, efp
+--- eq1: E20 item 1: ¶®¶®³Í SwitchTalk 0x1F000B nested DefaultTalk text, PlayerSetup first class (quest marker over ¶®¶®³Í), 65881 offer scene
+    state  : state\original-client-runs\e20-eq1-<stamp>  from state\original-client-runs\e15-a4\careers.json (copy)
+    env    : E14_NET_GUARD=1 E5_NO_NET_VERIFY=1 OF_QUEST_ALLOW_HANDOVER=1 OF_TEST_TOWN_POS=-196.0,18.46,62.5 OF_SCENES_NEW=1  (restored after the run)
+    run_e3 : -Name e20-eq1 -AutoLogin -Bridge -CastQueue -Seconds 130 -ShotEvery 1 -Shots 125 -BridgeArgs '--territory 130'
+    drive  : 8:auto off | 20:travel evtalk 1002279 2031627 | 50:travel evfinish | 60:travel evtalk 1002279 65881 | 110:travel evfinish
+    watch  : dx_watch.py max 250 s; frames -> evidence\original-client\e20-eq1-NNN.png; accept_run=False
+--- est: E20 item 3: Sprint 50 / food 48 / gauge kept across a zone change (FinishZoning status resend), status-off gate
+    state  : state\original-client-runs\e20-est-<stamp>  from state\original-client-runs\e15-p1\careers.json (copy)
+    env    : E14_NET_GUARD=1 E5_NO_NET_VERIFY=1   (restored after the run)
+    run_e3 : -Name e20-est -AutoLogin -Bridge -CastQueue -Seconds 110 -ShotEvery 2 -Shots 55 -BridgeArgs '--territory 141'
+    drive  : 8:auto off | 15:status 50 90 | 18:status 48 1800 | 30:travel to 140 | 75:travel to 141
+    watch  : dx_watch.py max 230 s; frames -> evidence\original-client\e20-est-NNN.png; accept_run=False
+--- erg: E20 item 7: natural regen out of combat (+10 % HP/MP per 3 s), then a fight (+1 %), combat end: Conditions 792 InCombat clear, hate list empty, leash
+    state  : state\original-client-runs\e20-erg-<stamp>  from state\original-client-runs\e15-p1\careers.json (copy)
+    env    : E14_NET_GUARD=1 E5_NO_NET_VERIFY=1   (restored after the run)
+    run_e3 : -Name e20-erg -AutoLogin -Bridge -CastQueue -Seconds 150 -ShotEvery 2 -Shots 75 -BridgeArgs '--territory 141 --start-near-monster'
+    drive  : 8:auto off | 15:test hurt-player | 45:auto on | 120:auto off
+    watch  : dx_watch.py max 270 s; frames -> evidence\original-client\e20-erg-NNN.png; accept_run=False
+--- edr: E20 item 8: player KO (AC 14, SetMode 2), Revive dialog frame after 3 s, return (TESTAID = CT 200 arg 8) to the home point with °I®z 43
+    state  : state\original-client-runs\e20-edr-<stamp>  from state\original-client-runs\e15-p1\careers.json (copy)
+    env    : E14_NET_GUARD=1 E5_NO_NET_VERIFY=1   (restored after the run)
+    run_e3 : -Name e20-edr -AutoLogin -Bridge -CastQueue -Seconds 120 -ShotEvery 1 -Shots 115 -BridgeArgs '--territory 141'
+    drive  : 8:auto off | 15:test down-player | 40:test death-return | 90:test down-player | 110:test death-return
+    watch  : dx_watch.py max 240 s; frames -> evidence\original-client\e20-edr-NNN.png; accept_run=False
+--- erz: E20 item 8: raise by the healer companion (CNJ/WHM recruited) while the party fights; °I®z 43 after the raise
+    state  : state\original-client-runs\e20-erz-<stamp>  from state\original-client-runs\e15-p1\careers.json (copy)
+    env    : E14_NET_GUARD=1 E5_NO_NET_VERIFY=1   (restored after the run)
+    run_e3 : -Name e20-erz -AutoLogin -Bridge -CastQueue -Seconds 150 -ShotEvery 1 -Shots 140 -BridgeArgs '--territory 141 --start-near-monster'
+    drive  : 8:auto off | 12:recruit pld whm nin | 30:auto on | 55:test down-player | 140:auto off
+    watch  : dx_watch.py max 270 s; frames -> evidence\original-client\e20-erz-NNN.png; accept_run=False
+--- efp: E20 item 5: flight regression probe in 140 (the owner tested in 140; E20 owner launcher opens every ARR field): InitZone 0x10, ACS 165, CT 616
+    state  : state\original-client-runs\e20-efp-<stamp>  from state\original-client-runs\e15-p1\careers.json (copy)
+    env    : E14_NET_GUARD=1 E5_NO_NET_VERIFY=1 OF_FLIGHT_TEST_ZONES=134,135,137,138,139,140,141,145,146,147,148,152,153,154,155,156,180 OF_FLIGHT=1  (restored after the run)
+    run_e3 : -Name e20-efp -AutoLogin -Bridge -CastQueue -Seconds 120 -ShotEvery 2 -Shots 60 -BridgeArgs '--territory 141' -FlightProbe
+    drive  : 8:auto off | 15:flight state | 25:travel unlock-mount 1 | 30:travel mount 1 | 50:travel to 140 | 80:flight state | 95:travel mount 1 | 110:flight state
+    watch  : dx_watch.py max 240 s; frames -> evidence\original-client\e20-efp-NNN.png; accept_run=False
+result: work/e20/live-batch-result.md

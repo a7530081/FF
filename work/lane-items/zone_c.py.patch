@@ -1,0 +1,42 @@
+--- a/work/original-client-run/zone_c.py
++++ b/work/original-client-run/zone_c.py
+@@ -14,6 +14,7 @@
+ import lobby_b as lb  # noqa: E402
+ import e3_exp as e3  # noqa: E402  (stage E3 experiments, docs/original-client-e3.md)
+ import bridge_front as bf  # noqa: E402  (stage E4 rules bridge, docs/original-client-play.md)
++import inventory_flow as flow  # noqa: E402  (items lane, work/lane-items/PATCH.md)
+ import level_packets as lp  # noqa: E402  (stage E5 level-scaled PlayerStats / level-up, docs/original-client-play.md)
+ 
+ # ---------------------------------------------------------------- opcodes (TC 7.3) and payload sizes
+@@ -238,9 +239,19 @@
+         skip = self.a.skip
+         if z.opcode('InitResponse') and 'InitResponse' not in skip:
+             self.ipc('InitResponse', struct.pack('<QII', 0, self.actor, 0))
++        inv = None
+         if 'ContainerInfo' not in skip:
+-            for i, cont in enumerate(CONTAINERS):
+-                self.ipc('ContainerInfo', p_container_info(i, cont))
++            # items lane: the real inventory of the rules host (taken now, so it is the state after the last zone). Without the rules
++            # link, or when it does not answer, the old 23 empty ContainerInfo go out unchanged.
++            inv = bf.LINK.request_inventory(10) if getattr(self.a, 'bridge', 0) and bf.LINK is not None else None
++            if inv:
++                for name, opc, payload in flow.login_batches(inv, CONTAINERS, log=self.L):
++                    self.ipc(name, payload, opcode=opc)
++                if hasattr(self.e3, 'set_inventory'):
++                    self.e3.set_inventory(inv)
++            else:
++                for i, cont in enumerate(CONTAINERS):
++                    self.ipc('ContainerInfo', p_container_info(i, cont))
+         if 'PlayerStats' not in skip:
+             self.ipc('PlayerStats', p_player_stats(c['hp'], c['mp'], c['level'], c['class_id']))
+         if 'PlayerSetup' not in skip:
+@@ -380,6 +391,9 @@
+         m = None
+         if getattr(a, 'bridge', 0) and bf.LINK is not None:
+             m = bf.select_character(a, z, hp0=DEFAULT_HP, mp0=DEFAULT_MP)    # raises before anything here changes: the lobby refuses the login
++            inv = getattr(bf.LINK, 'inventory', None)
++            if inv and inv.get('equipped'):      # items lane: the spawn wears what the inventory has equipped (same values as the charamake record for a new character)
++                z['gear_main'], z['gear_off'], z['gear_list'] = flow.spawn_models(inv['equipped'])
+         elif z['start_territory'] and z['start_pos'] and not v['career_exists']:
+             a.territory = z['start_territory']; a.pos = tuple(z['start_pos'])
+         a.dummy_actor_id, a.dummy_content_id = z['actor_id'], z['content_id']

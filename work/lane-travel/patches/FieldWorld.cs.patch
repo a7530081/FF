@@ -1,0 +1,32 @@
+--- a/src/Reimagined.Server/FieldWorld.cs
++++ b/src/Reimagined.Server/FieldWorld.cs
+@@ -521,6 +521,29 @@
+     }
+ 
+     /// <summary>
++    /// Arrival decided by the original-client route (work/lane-travel: zone line, teleport, aethernet, return). One entry point over the existing pieces:
++    /// the same served field -> <see cref="Relocate"/>; another served field -> <see cref="EnterAt"/> (Start leaves the old session first: its field run ends,
++    /// its monsters and companions are dropped, and the new territory's Monster[] is built from field.Spawns, i.e. data/original-client/spawns/&lt;id&gt;.json);
++    /// a territory with no served field (town, or a client-only scene with no collision pack) -> the session is left and the location is saved.
++    /// The point is grounded against the pack's collision when there is one; a point with no floor is refused.
++    /// Returns true when the character is now in a field world.
++    /// </summary>
++    public bool ArriveByClient(Career career, int territoryId, Vector3 feet, double facing, long tick)
++    {
++        var characterId = career.CharacterId;
++        if (!fields.TryGetValue(territoryId, out var lazy))
++        {
++            Leave(characterId, "travel", tick, new TownLocation(territoryId, feet.X, feet.Y, feet.Z, facing));
++            return false;
++        }
++        var floor = FieldTerritory.Stand(lazy.Value.Map.Collision, feet) ?? throw new RuleException("field-arrival-unavailable", $"{territoryId} has no standable floor near the arrival point.");
++        if (sessions.TryGetValue(characterId, out var s) && s.Territory.Map.TerritoryId == territoryId) { Relocate(characterId, floor, facing, tick); return true; }
++        if (sessions.ContainsKey(characterId)) Leave(characterId, "travel", tick, new TownLocation(territoryId, floor.X, floor.Y, floor.Z, facing));
++        EnterAt(runs.GetCharacter(career.OwnerId, characterId).Career, territoryId, floor, facing, tick);   // fresh Career: the first Leave cleared ActiveRunId
++        return true;
++    }
++
++    /// <summary>
+     /// Enter without walking (command territory-enter): at the PopRange a served map's exit pairs with this territory
+     /// (Ul'dah 2377075 arrives at the 140 PopRange it names), else the first grounded PopRange.
+     /// </summary>

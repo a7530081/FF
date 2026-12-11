@@ -1,0 +1,78 @@
+--- a/work/original-client-run/zone_c.py
++++ b/work/original-client-run/zone_c.py
+@@ -111,7 +111,9 @@
+     b[0x7e] = 100; b[0x7f] = 5                                   # max_level, expansion
+     b[0x83] = c['race']; b[0x84] = c['tribe']; b[0x85] = c['gender']
+     b[0x86] = c['class_id']; b[0x87] = c['exp_index']            # current_job (ClassJob row), current_class (exp array index)
+-    b[0x88] = 1; b[0x89] = 1; b[0x8a] = 1; b[0x8b] = 3           # deity, nameday month/day, city-state (3 = Ul'dah, INFERRED)
++    # deity, nameday month/day, city-state (KAWARI order). Charamake (docs/original-client-charamake.md): the lobby record's
++    # GuardianDeity/BirthMonth/Birthday and the class's ClassJob.StartingTown (Town row: 1 Limsa, 2 Gridania, 3 Ul'dah).
++    b[0x88] = c.get('guardian', 1); b[0x89] = c.get('birth_month', 1); b[0x8a] = c.get('birth_day', 1); b[0x8b] = c.get('city_state', 3)
+     for i in range(32):
+         struct.pack_into('<H', b, 0x160 + 2 * i, c['level'])     # levels[32]
+     b[0x323:0x343] = lb.fixed(c['name'], 32)
+@@ -138,12 +140,14 @@
+     b[o + 0x6e] = 0                                              # spawn_index
+     b[o + 0x6f] = 1                                              # mode Normal
+     b[o + 0x71] = 1; b[o + 0x72] = 4                             # object kind Player / sub kind 4
+-    b[o + 0x73] = 1                                              # voice
++    b[o + 0x73] = c.get('voice', 1) & 0xFF                       # voice (charamake: the CharaMake Voice value)
+     b[o + 0x76] = c['level']; b[o + 0x77] = c['class_id']
+     struct.pack_into('<fff', b, o + 0x1f0, *c['pos'])
+     b[o + 0x232:o + 0x252] = lb.fixed(c['name'], 32)
+     b[o + 0x252:o + 0x26c] = bytes(c['customize'])
+-    if c.get('gear'):                                            # E4: THM Lv1 start gear (bridge_front.dress_player)
++    if c.get('gear') and c.get('gear_list') is not None:          # charamake: the selected record's TC starter weapon + race clothes
++        bf.dress(memoryview(b)[0x20:0x20 + 626], c['gear_main'], c['gear_off'], c['gear_list'])
++    elif c.get('gear'):                                          # E4: THM Lv1 start gear (bridge_front.dress_player)
+         b = bytearray(bf.dress_player(bytes(b)))
+     return bytes(b)
+ 
+@@ -348,6 +352,8 @@
+         return lb.bundle_body(b, h, self.L)
+ 
+ # ---------------------------------------------------------------- server
++DEFAULT_HP, DEFAULT_MP = 100, 10000      # = the --hp / --mp defaults; a selected character in a town (rules hp 0) starts here
++
+ class ZoneServer:
+     def __init__(self, a, log, stop):
+         self.a, self.log, self.stop = a, log, stop
+@@ -363,6 +369,29 @@
+     def opcode(self, name):
+         return self.overrides.get(name, OPS[name][0])
+ 
++    def select(self, v):
++        """Charamake (docs/original-client-charamake.md): the lobby's GameLogin picked a lobby record (chara_lobby.CharaLobby.select,
++        called before GameLoginReply is sent). This character is what the next zone connection shows. With --bridge the rules
++        host attaches/creates the matching career and returns the entry point; without it the class's TC start city is used."""
++        import chara_lobby as cl
++        z = cl.zone_chara(v, DEFAULT_HP, DEFAULT_MP)
++        a = self.a
++        m = None
++        if getattr(a, 'bridge', 0) and bf.LINK is not None:
++            m = bf.select_character(a, z, hp0=DEFAULT_HP, mp0=DEFAULT_MP)    # raises before anything here changes: the lobby refuses the login
++        elif z['start_territory'] and z['start_pos'] and not v['career_exists']:
++            a.territory = z['start_territory']; a.pos = tuple(z['start_pos'])
++        a.dummy_actor_id, a.dummy_content_id = z['actor_id'], z['content_id']
++        a.character_name, a.char_class, a.exp_index = z['name'], z['class_id'], z['exp_index']
++        if m is None:
++            a.char_level = z['level']; a.hp, a.mp = z['hp'], z['mp']
++        for k in ('name', 'content_id', 'actor_id', 'world_id', 'class_id', 'exp_index', 'race', 'tribe', 'gender', 'customize',
++                  'voice', 'guardian', 'birth_month', 'birth_day', 'city_state', 'gear_main', 'gear_off', 'gear_list'):
++            self.chara[k] = z[k]
++        self.chara.update(pos=a.pos, rot=a.rot, hp=a.hp, mp=a.mp, level=a.char_level)
++        self.log('CHARA SELECT %s class %s Lv%s -> territory %s pos %s (%s)' % (
++            z['name'], z['class_id'], a.char_level, a.territory, a.pos, 'rules entered %s' % json.dumps(m, ensure_ascii=False) if m else 'no rules bridge'))
++
+     def serve(self, ready=None):
+         s = socket.socket()
+         if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
+@@ -473,6 +502,8 @@
+             setattr(a, k, v)
+         a.zone_host = a.zone_host if hasattr(a, 'zone_host') else '127.0.0.1'
+         zs = ZoneServer(a, sh.log, sh.stop); holder['zs'] = zs
++        if getattr(sh, 'chara', None) is not None:      # charamake: GameLogin selects the lobby record this zone serves
++            sh.chara.select_hooks.append(zs.select)
+         sh.log('START stage C zone args=%r opcodes=%s' % (vars(za), {k: zs.opcode(k) for k in OPS}))
+         ev = threading.Event()
+         threading.Thread(target=zs.serve, args=(ev.set,), daemon=True).start()

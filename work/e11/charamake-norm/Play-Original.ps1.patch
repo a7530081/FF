@@ -1,0 +1,28 @@
+--- a/Play-Original.ps1
++++ b/Play-Original.ps1
+@@ -9,7 +9,10 @@
+ # work\original-client-run\logs\play-control.txt. The character starts alone; allies join only on "recruit" and leave on
+ # "disband" or when the character leaves the field. Save: state\original-client\careers.json (levels, EXP, drafts persist).
+ # Monsters of 140/141/145 come from data\original-client\spawns (labelled dataset; docs/original-client-spawns.md).
+-param([int]$Seconds=14400, [switch]$NoCastQueue, [switch]$StartNearMonster, [switch]$Roam)
++# Character select (docs/original-client-charamake.md): the game stops at its own character list (lobby records in
++# state\original-client\lobby-characters.json; the existing save is slot 0). Create, delete and log in there with the client's
++# own screens. -AutoLogin restores the old no-input login with the first character in the list.
++param([int]$Seconds=14400, [switch]$NoCastQueue, [switch]$StartNearMonster, [switch]$Roam, [switch]$AutoLogin)
+ $ErrorActionPreference='Stop'
+ $root=$PSScriptRoot; $run="$root\work\original-client-run"; $py="$root\work\original-client-study\venv\Scripts\python.exe"
+ $dotnet="$root\work\engine_route\dotnet\dotnet.exe"; $env:DOTNET_CLI_HOME="$root\work\engine_route\dotnet-home"
+@@ -31,11 +34,11 @@
+ if ($rules.HasExited) { "RULES HOST EXITED, see logs\play-$stamp-rules-err.log"; exit 1 }
+ $ctl="logs\play-control.txt"; if (-not (Test-Path $ctl)) { New-Item -ItemType File $ctl | Out-Null }
+ $cast=$(if ($NoCastQueue) { 'actorcast' } else { 'queue' })
+-$srvArgs="-B zone_c.py --duration $($Seconds+120) --tag=-play --bridge 54996 --bridge-player-cast $cast --e3-load all --e3-move --e3-allies --e3-party partylist --e3-control $ctl"
++$srvArgs="-B zone_c.py --duration $($Seconds+120) --tag=-play --bridge 54996 --bridge-player-cast $cast --e3-load all --e3-move --e3-allies --e3-party partylist --e3-control $ctl --chara-state `"$root\state\original-client\lobby-characters.json`""
+ $srv=Start-Process -PassThru -WindowStyle Minimized -FilePath $py -ArgumentList $srvArgs -RedirectStandardOutput "logs\play-$stamp-front.log" -RedirectStandardError "logs\play-$stamp-front-err.log"
+ Start-Sleep -Seconds 5
+ if ($srv.HasExited) { "FRONT EXITED, see logs\play-$stamp-front-err.log"; Stop-Process -Id $rules.Id -Force; exit 1 }
+-$env:E3_AUTO_START='1'; $env:E3_AUTO_CHARA='1'; $env:E4_CAST_QUEUE=$(if ($NoCastQueue) { '0' } else { '1' })
++$env:E3_AUTO_START='1'; $env:E3_AUTO_CHARA=$(if ($AutoLogin) { '1' } else { '0' }); $env:E4_CAST_QUEUE=$(if ($NoCastQueue) { '0' } else { '1' })
+ try { & "$run\run_e1.ps1" -Seconds $Seconds 2>$null }
+ finally {
+   Get-Process ffxiv_dx11 -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$run\game\*" } | Stop-Process -Force

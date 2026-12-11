@@ -1,0 +1,10 @@
+E16 live batch plan 2026-12-08T08:24:40  WhatIf=False
+display: ok=True screens=[\\.\DISPLAY1] pnpPresent=[Generic Monitor (LG TV SSCR2)=OK]
+runs: edh
+--- edh: E20 item 8: home point set (TESTAID attune + sethome 9 Ul'dah), ACS 507, KO, return (TESTAID = CT 200 arg 8) -> zone to the home aetheryte
+    state  : state\original-client-runs\e20c-edh-<stamp>  from state\original-client-runs\e15-p1\careers.json (copy)
+    env    : E14_NET_GUARD=1 E5_NO_NET_VERIFY=1   (restored after the run)
+    run_e3 : -Name e20c-edh -AutoLogin -Bridge -CastQueue -Seconds 110 -ShotEvery 1 -Shots 100 -BridgeArgs '--territory 141'
+    drive  : 8:auto off | 12:travel attune 9 | 15:travel sethome 9 | 20:travel state | 30:test down-player | 50:test death-return
+    watch  : dx_watch.py max 230 s; frames -> evidence\original-client\e20c-edh-NNN.png; accept_run=False
+result: work/e20/live-batch-result-d.md

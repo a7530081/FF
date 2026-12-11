@@ -1,0 +1,113 @@
+// Original-client route (docs/original-client-spawns.md, docs/original-client-play.md E5, 2026-12-06).
+// Optional spawn source for FieldTerritory: data/original-client/spawns/<territoryId>.json instead of the conversion-cache
+// spawns.json. Off by default (FieldWorlds spawnDataset null); only the OriginalFront host turns it on.
+// Used: ambient[] groups only (tier legacy_layout_candidate, labelled per placement in FieldSpawn.StatSource);
+// candidateClusters (observation_cluster) and everything under "separate" are never spawned.
+// Interpretation fields come from ambient[].interpreted (tier implementation_choice): respawnSeconds = popIntervalRaw read as
+// seconds, wanderRadiusM = wanderingRangeRaw read as metres, aggro = activeType 1 passive, otherwise the first sense slot
+// (1 vision, 2 hearing). Max HP = the observed Mappy value for (base, name, level) when the dataset has exactly one distinct
+// value at that level (tier observation_cluster); otherwise the project baseline FieldMonsterRules.Health.
+// E19 (2026-12-07): superseded when data/original-client/monster-hp-v2.json is present: max HP = original-front-monster-hp-v2
+// (FieldMonsterHp.cs, ~15 s solo kill at level); the observed value is kept in the placement's stat source text.
+using System.Numerics;
+using System.Text.Json;
+using Reimagined.Combat;
+
+namespace Reimagined.Server;
+
+public sealed partial class FieldTerritory
+{
+    public const string DatasetStatRule = "original-client-spawns-v1";
+
+    /// <summary>Ambient placements from one dataset file. Names are the file's tcName (installed TC BNpcName text, checked by
+    /// tools/original-client/check_spawns.py).</summary>
+    /// <summary>E25 duty placement HP scale (OF_DUTY_PLACEMENT_HP_SCALE, default 1 = the Kawari values as is since E25 dsasdir3 (MEASURED: at 0.35 with level-synced companions bosses fell in 7-19 s); below 1 = implementation_choice).</summary>
+    public static double PlacementHpScale => double.TryParse(Environment.GetEnvironmentVariable("OF_DUTY_PLACEMENT_HP_SCALE"),
+        System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var v) && v > 0 ? v : 1.0;
+
+    public static List<FieldSpawn> ReadDatasetSpawns(TerritoryMap map, string path, IReadOnlyDictionary<int, EnemyDefinition> reviewed, List<string> issues,
+        FieldMonsterHpTable? hpTable = null, FieldMonsterHpV3? hpV3 = null, MonsterSkillTable? skills = null)
+    {
+        var spawns = new List<FieldSpawn>();
+        using var document = JsonDocument.Parse(File.ReadAllBytes(path));
+        var root = document.RootElement;
+        if (root.GetProperty("territory").GetProperty("territoryType").GetInt32() != map.TerritoryId)
+            throw new InvalidOperationException($"{path}: territory id differs from {map.TerritoryId}");
+        // E25 original-front-duty-placement-hp-v1: per-layout max HP beside the dataset (<territory>.hp.json, REF Kawari planmap drop-in)
+        var layoutHp = new Dictionary<long, int>();
+        var hpPath = Path.ChangeExtension(path, ".hp.json");
+        if (File.Exists(hpPath))
+        {
+            using var hpDoc = JsonDocument.Parse(File.ReadAllBytes(hpPath));
+            foreach (var row in hpDoc.RootElement.GetProperty("hp").EnumerateObject()) layoutHp[long.Parse(row.Name)] = row.Value.GetInt32();
+        }
+        foreach (var group in root.GetProperty("ambient").EnumerateArray())
+        {
+            var nameId = group.GetProperty("bnpcName").GetProperty("id").GetProperty("value").GetInt32();
+            var name = group.GetProperty("bnpcName").GetProperty("tcName").GetProperty("value").GetString() ?? "";
+            var baseId = group.GetProperty("bnpcBase").GetProperty("value").GetInt32();
+            var groupKey = group.GetProperty("groupKey").GetString() ?? "";
+            // observed max HP per level (exactly one distinct value only)
+            var observedHp = new Dictionary<int, int>();
+            if (group.TryGetProperty("hp", out var hp) && hp.TryGetProperty("value", out var hpValues) && hpValues.ValueKind == JsonValueKind.Array)
+                foreach (var row in hpValues.EnumerateArray())
+                    if (row.GetProperty("distinctMaxHp").GetArrayLength() == 1 && row.GetProperty("maxMaxHp").GetInt32() > 0)
+                        observedHp[row.GetProperty("level").GetInt32()] = row.GetProperty("maxMaxHp").GetInt32();
+            reviewed.TryGetValue(nameId, out var known);
+            foreach (var point in group.GetProperty("points").EnumerateArray())
+            {
+                var instance = point.GetProperty("instanceId").GetInt64();
+                var pos = point.GetProperty("position").EnumerateArray().Select(x => x.GetSingle()).ToArray();
+                var level = point.GetProperty("level").GetInt32();
+                var aggroRaw = point.GetProperty("aggroRaw");
+                var senses = aggroRaw.GetProperty("sense").EnumerateArray().Select(x => x.GetInt32()).ToArray();
+                var ranges = aggroRaw.GetProperty("senseRange").EnumerateArray().Select(x => x.GetDouble()).ToArray();
+                double SenseRange(int kind) { for (var i = 0; i < senses.Length && i < ranges.Length; i++) if (senses[i] == kind) return ranges[i]; return 0; }
+                var first = senses.FirstOrDefault(s => s is 1 or 2);
+                var aggro = aggroRaw.GetProperty("activeType").GetInt32() == 1 ? "passive" : first == 1 ? "vision" : first == 2 ? "hearing" : "passive";
+                var leash = aggroRaw.TryGetProperty("senseTerritoryRange", out var tr) && tr.GetDouble() > 0 ? tr.GetDouble() : 40;
+                var respawn = point.GetProperty("popIntervalRaw").GetInt32();
+                var wander = point.GetProperty("wanderingRangeRaw").GetDouble();
+                var id = $"m{map.TerritoryId}.{instance}";
+                var home = Stand(map.Collision, new Vector3(pos[0], pos[1], pos[2]), 1.5f, 6f);
+                if (home is null) { issues.Add($"{id} {nameId} {name}: no standable floor near ({pos[0]:F1},{pos[1]:F1},{pos[2]:F1}); placement skipped"); continue; }
+                // E19: with the v2 table every placement (reviewed definitions included) takes its max HP; the observed value stays
+                // in the record. Without the table: observed, else v1 (the E5 rule).
+                var observed = observedHp.TryGetValue(level, out var seen) ? $"observed {seen} (observation_cluster)" : "observed none";
+                var health = hpTable is not null ? hpTable.Health(level) : observedHp.ContainsKey(level) ? seen : FieldMonsterRules.Health(level);
+                var hpSource = hpTable is not null ? $"max HP {FieldMonsterHpTable.Rule} {health}; {observed}"
+                    : observedHp.ContainsKey(level) ? "max HP observed (observation_cluster)" : $"max HP {FieldMonsterRules.Rule}";
+                var rank = 1;
+                if (hpV3 is not null)
+                {   // E20 hp-v3: monster-level HP with an observed rank (x1/x2/x5/x9); the placement carries Level for the attacker growth
+                    rank = hpV3.Rank(level, observedHp.TryGetValue(level, out var o3) ? o3 : null);
+                    health = hpV3.Health(level, rank);
+                    hpSource = $"max HP {FieldMonsterHpV3.Rule} {health} (rank x{rank}); {observed}";
+                }
+                if (layoutHp.TryGetValue(instance, out var placedHp) && placedHp > 0)
+                {   // implementation_choice: x OF_DUTY_PLACEMENT_HP_SCALE (default 1 = Kawari values; E25 dsasdir3 boss fights 7-19 s at 0.35)
+                    // against retail (E25 self-test: the synced Lv18 party dealt ~11 damage/s to 銳牙夸爾 3828 HP and never killed it in 12 min)
+                    health = Math.Max(1, (int)Math.Round(placedHp * PlacementHpScale));
+                    hpSource = $"max HP original-front-duty-placement-hp-v1 {health} = {placedHp} (layout {instance}, REF Kawari planmap) x {PlacementHpScale:0.##}; {observed}";
+                }
+                var where = new CombatPoint(home.Value.X, home.Value.Z, home.Value.Y);
+                var template = known is not null
+                    ? known with { Id = id, Name = name, Position = where, IsBoss = false, MaxHealth = health,
+                        PursuitSpeed = FieldMonsterRules.ChaseSpeed, MeleeReach = FieldMonsterRules.MeleeReach, Level = hpV3 is not null ? level : 0 }
+                    : new EnemyDefinition(id, name, where, health, false, FieldMonsterRules.RunExperience, "",
+                        [hpV3 is not null ? FieldMonsterRules.OriginalFrontStrikeV2(level) : FieldMonsterRules.OriginalFrontStrike(level)],
+                        $"Placement {instance} ({groupKey}, legacy_layout_candidate); {hpSource}; damage " +
+                        (hpV3 is not null ? FieldMonsterHpV3.DamageRule : $"{FieldMonsterRules.Rule} x {FieldMonsterRules.OriginalFrontDamageScale} ({FieldMonsterRules.OriginalFrontDamageRule})") + ".",
+                        PursuitSpeed: FieldMonsterRules.ChaseSpeed, MeleeReach: FieldMonsterRules.MeleeReach, Level: hpV3 is not null ? level : 0);
+                // E25 original-front-monster-skills-v1: the placement's evidenced TC actions (BNpcName, per BNpcBase) replace the strike
+                if (known is null && skills?.Attacks(nameId, baseId) is { } kit)
+                    template = template with { Attacks = kit, SourceReference = template.SourceReference + $" Actions {MonsterSkillTable.Rule}: " +
+                        string.Join(",", kit.Select(k => k.ActionId)) + "." };
+                spawns.Add(new FieldSpawn(id, instance, groupKey, nameId, name, baseId, level, home.Value, point.GetProperty("rotationRad").GetDouble(),
+                    aggro, SenseRange(1), SenseRange(2), leash, Math.Max(5, respawn), Math.Max(0, wander), known?.NativeModelPath, known?.NativeMaterialVariant ?? 1,
+                    known?.ModelScale ?? 1, template, $"{DatasetStatRule}: {groupKey} legacy_layout_candidate; {hpSource}; respawn/wander/aggro implementation_choice"));
+            }
+        }
+        return spawns;
+    }
+}

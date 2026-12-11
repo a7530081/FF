@@ -1,0 +1,35 @@
+﻿cave 0x1fcdc80 .. 0x1fcdd1b 155 bytes
+CAVE_HEX = 81fb510700000f841100000081fb520700000f844f000000e92433abfe4d85f60f8470000000488b0543ae94004c39f00f8560000000f30f104c2470f30f10542478f30f105d808b45888944242048c7442428000000004c89f1488d057234abfe50e9e9418ffe4d85f60f8426000000488b05f9ad94004c39f00f8516000000498d8ef001000031d2488d054334abfe50e9ea6d73ffe93834abfe
+HOOK 0xa73e3d 0f877ed10000 -> 0f873d9e5501
+01fcdc80: 81fb51070000           cmp ebx, 0x751
+01fcdc86: 0f8411000000           je 0x141fcdc9d  ; ->1fcdc9d
+01fcdc8c: 81fb52070000           cmp ebx, 0x752
+01fcdc92: 0f844f000000           je 0x141fcdce7  ; ->1fcdce7
+01fcdc98: e92433abfe             jmp 0x140a80fc1  ; ->a80fc1
+01fcdc9d: 4d85f6                 test r14, r14
+01fcdca0: 0f8470000000           je 0x141fcdd16  ; ->1fcdd16
+01fcdca6: 488b0543ae9400         mov rax, qword ptr [rip + 0x94ae43]  ; [2918af0]
+01fcdcad: 4c39f0                 cmp rax, r14
+01fcdcb0: 0f8560000000           jne 0x141fcdd16  ; ->1fcdd16
+01fcdcb6: f30f104c2470           movss xmm1, dword ptr [rsp + 0x70]
+01fcdcbc: f30f10542478           movss xmm2, dword ptr [rsp + 0x78]
+01fcdcc2: f30f105d80             movss xmm3, dword ptr [rbp - 0x80]
+01fcdcc7: 8b4588                 mov eax, dword ptr [rbp - 0x78]
+01fcdcca: 89442420               mov dword ptr [rsp + 0x20], eax
+01fcdcce: 48c744242800000000     mov qword ptr [rsp + 0x28], 0
+01fcdcd7: 4c89f1                 mov rcx, r14
+01fcdcda: 488d057234abfe         lea rax, [rip - 0x154cb8e]  ; [a81153]
+01fcdce1: 50                     push rax
+01fcdce2: e9e9418ffe             jmp 0x1408c1ed0  ; ->8c1ed0
+01fcdce7: 4d85f6                 test r14, r14
+01fcdcea: 0f8426000000           je 0x141fcdd16  ; ->1fcdd16
+01fcdcf0: 488b05f9ad9400         mov rax, qword ptr [rip + 0x94adf9]  ; [2918af0]
+01fcdcf7: 4c39f0                 cmp rax, r14
+01fcdcfa: 0f8516000000           jne 0x141fcdd16  ; ->1fcdd16
+01fcdd00: 498d8ef0010000         lea rcx, [r14 + 0x1f0]
+01fcdd07: 31d2                   xor edx, edx
+01fcdd09: 488d054334abfe         lea rax, [rip - 0x154cbbd]  ; [a81153]
+01fcdd10: 50                     push rax
+01fcdd11: e9ea6d73ff             jmp 0x141704b00  ; ->1704b00
+01fcdd16: e93834abfe             jmp 0x140a81153  ; ->a81153
+hook 00a73e3d: 0f873d9e5501 ja 0x141fcdc80  ; ->1fcdc80

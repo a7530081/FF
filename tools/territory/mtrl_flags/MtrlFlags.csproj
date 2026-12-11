@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LuminaProject Condition="'$(LuminaProject)' == ''">$(MSBuildThisFileDirectory)../../../work/engine_route/Lumina-master/src/Lumina/Lumina.csproj</LuminaProject>
+    <XivModdingFrameworkProject Condition="'$(XivModdingFrameworkProject)' == ''">$(MSBuildThisFileDirectory)../../../work/engine_route/xivModdingFramework-master/xivModdingFramework/xivModdingFramework.csproj</XivModdingFrameworkProject>
+  </PropertyGroup>
+  <ItemGroup><ProjectReference Include="$(LuminaProject)" /><ProjectReference Include="$(XivModdingFrameworkProject)" /></ItemGroup>
+</Project>

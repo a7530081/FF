@@ -1,0 +1,10 @@
+E16 live batch plan 2026-12-07T20:54:56  WhatIf=False
+display: ok=True screens=[\\.\DISPLAY1] pnpPresent=[Generic Monitor (LG TV SSCR2)=OK]
+runs: v2
+--- v2: mount 1 speed in 141 with TEST AID OF_TEST_503_EXTRA=66260 (MountSpeed quest of 141 marked complete in the 503 packet only) vs v1
+    state  : state\original-client-runs\e18-v2-<stamp>  from state\original-client-runs\e15-p1\careers.json (copy)
+    env    : E14_NET_GUARD=1 E5_NO_NET_VERIFY=1 OF_TEST_503_EXTRA=66260  (restored after the run)
+    run_e3 : -Name e18-v2 -AutoLogin -Bridge -CastQueue -Seconds 80 -ShotEvery 2 -Shots 40 -BridgeArgs '--territory 141'
+    drive  : 8:auto off | 12:travel unlock-mount 1 | 14:travel mount 1 | 22:travel walkto -97.25 10.32 282.56 | 34:travel walkto -113.49 17.63 329.06 | 46:travel dismount
+    watch  : dx_watch.py max 200 s; frames -> evidence\original-client\e18-v2-NNN.png; accept_run=False
+result: worke18live-batch-result-r2.md

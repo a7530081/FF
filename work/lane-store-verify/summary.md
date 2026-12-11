@@ -1,0 +1,873 @@
+# 水晶商城目錄核對結果（lane-store-verify）
+
+由 `verify.py` 產生（唯讀；來源：TC 資料表、證據包社群表、`work/lane-store/` 快取）。`inferred-absence` 只代表「在下列資料表找不到」，不是「確認為商城專屬」。
+
+## 檢查的資料表（命中儲存格數）
+
+- GilShopItem: 16282
+- GCScripShopItem: 857
+- FccShop: 3
+- SpecialShop: 21938
+- PvPSeries: 47
+- CollectablesShopRewardItem: 124
+- LeveRewardItemGroup: 1704
+- RetainerTaskNormal: 1101
+- InstanceContent: 1069
+- MobHuntReward: 23
+- TripleTriad: 268
+- TreasureHuntRank: 27
+- Treasure: 1890
+- SatisfactionSupplyReward: 396
+- GCSupplyDutyReward: 895
+- WeeklyBingoRewardData: 675
+- WKSAchievementRewardItem: 3
+- WKSMissionReward: 66
+- AOZReportReward: 4
+- AOZWeeklyReward: 9
+- AnimaWeapon5TradeItem: 42
+- GatheringItem: 2047
+- Recipe: 13074
+- Achievement: 187
+- LotteryExchangeShop: 69
+- Quest (Reward[0-6], OptionalItemReward[0-4], EmoteReward): 6532
+- stats_monster_drop_edges_community [community]: 897
+- stats_container_loot_edges_community [community]: 4652
+- stats_fate_item_edges_community [community]: 1354
+- stats_instance_item_edges_community [community]: 9152
+- stats_duty_chest_boss_reward_details_community [community]: 15865
+- fieldops_bozja_vendor_to_item [community]: 18
+- fieldops_crescent_event_drop_edges [community]: 51
+
+## 類別前後對照
+
+| 層級 | 種類 | 原列數 | 原建議上架 | sell | keep-original-source | unknown |
+|---|---|---:|---:|---:|---:|---:|
+| description-text | orchestrion | 73 | 73 | 72 | 1 | 0 |
+| no-other-source-inferred | emote | 64 | 64 | 42 | 22 | 0 |
+| no-other-source-inferred | face-paint | 8 | 8 | 7 | 1 | 0 |
+| no-other-source-inferred | hairstyle | 21 | 21 | 15 | 6 | 0 |
+| no-other-source-inferred | minion | 250 | 250 | 104 | 141 | 5 |
+| no-other-source-inferred | mount | 98 | 98 | 69 | 28 | 1 |
+| no-other-source-inferred | orchestrion | 237 | 0 | 0 | 234 | 3 |
+| sheet-listed | other | 281 | 0 | 0 | 3 | 278 |
+| sheet-listed | outfit-piece | 725 | 418 | 386 | 339 | 0 |
+
+合計：sell 695／keep-original-source 775／unknown 287（共 1757）
+
+keep-original-source 證據強度：tc-sheet 366、community-only (not TC-verified) 368、tc-text 41。社群資料（Teamcraft／官方指南衍生）不是 TC 驗證，掉落率與版本未知。
+
+## 改為 keep-original-source（保留原取得方式）
+
+### mount（28）
+
+- 12076 哥布林戰車齒輪 ← stats_instance_item_edges:{'duty': '["亞歷山大零式機神城 啟動之章4"]', 'instanceContentId': '30028'}；stats_duty_chest_boss_reward_details:{'duty': '["亞歷山大零式機神城 啟動之章4"]', 'context': 'fight_chest', 'instanceContentId': '30028'}
+- 16563 阿里達烏斯主金鑰 ← stats_instance_item_edges:{'duty': '["亞歷山大零式機神城 天動之章4"]', 'instanceContentId': '30046'}；stats_duty_chest_boss_reward_details:{'duty': '["亞歷山大零式機神城 天動之章4"]', 'context': 'fight_chest', 'instanceContentId': '30046'}
+- 16564 黑天馬笛 ← stats_container_loot_edges:{'container': '特殊配給貨箱（新生/蒼天）', 'containerId': '36635'}；stats_container_loot_edges:{'container': '金飾寶藏', 'containerId': '16173'}
+- 20551 魔導獵手認證金鑰 ← stats_instance_item_edges:{'duty': '["紅蓮決戰阿拉米格"]', 'instanceContentId': '56'}；stats_duty_chest_boss_reward_details:{'duty': '["紅蓮決戰阿拉米格"]', 'context': 'fight_chest', 'instanceContentId': '56'}
+- 20556 老者水晶 ← stats_instance_item_edges:{'duty': '["歐米茄零式時空狹縫 德爾塔幻境4"]', 'instanceContentId': '30056'}；stats_duty_chest_boss_reward_details:{'duty': '["歐米茄零式時空狹縫 德爾塔幻境4"]', 'context': 'fight_chest', 'instanceContentId': '30056'}
+- 21905 空軍裝甲認證金鑰 ← stats_instance_item_edges:{'duty': '["歐米茄零式時空狹縫 西格瑪幻境4"]', 'instanceContentId': '30066'}；stats_duty_chest_boss_reward_details:{'duty': '["歐米茄零式時空狹縫 西格瑪幻境4"]', 'context': 'fight_chest', 'instanceContentId': '30066'}
+- 21907 暴龍角笛 ← stats_container_loot_edges:{'container': '常風地帶上鎖的寶箱', 'containerId': '22508'}
+- 23023 渡渡鳥角笛 ← stats_container_loot_edges:{'container': '白金寶藏', 'containerId': '23225'}；stats_container_loot_edges:{'container': '特殊配給貨箱（紅蓮）', 'containerId': '36636'}
+- 23985 歐米茄認證金鑰 ← stats_instance_item_edges:{'duty': '["歐米茄零式時空狹縫 阿爾法幻境4"]', 'instanceContentId': '30076'}；stats_duty_chest_boss_reward_details:{'duty': '["歐米茄零式時空狹縫 阿爾法幻境4"]', 'context': 'fight_chest', 'instanceContentId': '30076'}
+- 24219 火巨人角笛 ← stats_container_loot_edges:{'container': '特殊配給貨箱（紅蓮）', 'containerId': '36636'}
+- 24630 優雷卡鹽藍燕角笛 ← stats_container_loot_edges:{'container': '特殊配給貨箱（紅蓮）', 'containerId': '36636'}
+- 26779 氣墊船認證金鑰 ← stats_instance_item_edges:{'duty': '["伊甸零式希望樂園 覺醒之章4"]', 'instanceContentId': '30085'}；stats_duty_chest_boss_reward_details:{'duty': '["伊甸零式希望樂園 覺醒之章4"]', 'context': 'fight_chest', 'instanceContentId': '30085'}
+- 30107 拉姆水晶 ← stats_instance_item_edges:{'duty': '["伊甸零式希望樂園 共鳴之章4"]', 'instanceContentId': '30095'}；stats_duty_chest_boss_reward_details:{'duty': '["伊甸零式希望樂園 共鳴之章4"]', 'context': 'fight_chest', 'instanceContentId': '30095'}
+- 30861 加百列α認證金鑰 ← stats_container_loot_edges:{'container': '南方戰線上鎖的寶箱', 'containerId': '31357'}
+- 32839 伊甸水晶 ← stats_instance_item_edges:{'duty': '["伊甸零式希望樂園 再生之章4"]', 'instanceContentId': '30104'}；stats_duty_chest_boss_reward_details:{'duty': '["伊甸零式希望樂園 再生之章4"]', 'context': 'fight_chest', 'instanceContentId': '30104'}
+- 33684 恐爪龍角笛 ← stats_instance_item_edges:{'duty': '[]', 'instanceContentId': '-673'}
+- 36008 亞靈菲尼克斯角笛 ← stats_instance_item_edges:{'duty': '["零式萬魔殿 邊境之獄4"]', 'instanceContentId': '30108'}；stats_duty_chest_boss_reward_details:{'duty': '["零式萬魔殿 邊境之獄4"]', 'context': 'fight_chest', 'instanceContentId': '30108'}
+- 36911 正統裂鉗蟹角笛 ← InstanceContent#30132.15；stats_container_loot_edges:{'container': '鉑輝寶藏', 'containerId': '38947'}
+- 38463 炎靈獸水晶 ← stats_instance_item_edges:{'duty': '["零式萬魔殿 煉淨之獄4"]', 'instanceContentId': '30123'}
+- 40383 旅行協助機認證金鑰 ← PvPSeries#4.26
+- 40385 巨型鈍口螈角笛 ← stats_instance_item_edges:{'duty': '["零式萬魔殿 荒天之獄4"]', 'instanceContentId': '30133'}
+- 41492 壓迫者認證金鑰 ← PvPSeries#6.26
+- 41649 海島皮里福爾角笛 ← stats_container_loot_edges:{'container': '無人島特殊配給貨箱', 'containerId': '41667'}
+- 43597 獨輪車S1啟動鑰匙 ← stats_instance_item_edges:{'duty': '["阿卡狄亞零式登天鬥技場 輕量級4"]', 'instanceContentId': '30142'}
+- 46826 死亡之翼 ← stats_instance_item_edges:{'duty': '["極 永恆黑暗殲滅戰"]', 'instanceContentId': '20105'}
+- 47974 飛梭C9啟動鑰匙 ← stats_instance_item_edges:{'duty': '["阿卡狄亞零式登天鬥技場 次重量級4"]', 'instanceContentId': '30152'}
+- 47976 騎士之翼 ← stats_instance_item_edges:{'duty': '["極 澤蓮尼亞殲滅戰"]', 'instanceContentId': '20101'}
+- 48231 魔導螳螂認證密鑰 ← PvPSeries#8.26
+
+### minion（141）
+
+- 6170 黑渦團巧兒陸行鳥 ← GCScripShopItem#7.0
+- 6171 雙蛇黨巧兒陸行鳥 ← GCScripShopItem#16.0
+- 6172 不滅隊巧兒陸行鳥 ← GCScripShopItem#25.0
+- 6175 魔菇寶 ← stats_container_loot_edges:{'container': '特殊配給貨箱（新生/蒼天）', 'containerId': '36635'}
+- 6179 小小頑童 ← stats_fate_item_edges:{'fate': '狂暴巨獸——強化奇美拉', 'fateId': '647'}
+- 6191 巨蝌蚪 ← stats_container_loot_edges:{'container': '特殊配給貨箱（新生/蒼天）', 'containerId': '36635'}
+- 6192 胖嘟嘟跳蜥 ← stats_container_loot_edges:{'container': '特殊配給貨箱（新生/蒼天）', 'containerId': '36635'}
+- 6195 小殼蟹 ← stats_container_loot_edges:{'container': '特殊配給貨箱（新生/蒼天）', 'containerId': '36635'}；stats_fate_item_edges:{'fate': '死亡的假面——黃道巨蟹', 'fateId': '335'}
+- 8192 洋蔥王子 ← stats_container_loot_edges:{'container': '特殊配給貨箱（新生/蒼天）', 'containerId': '36635'}
+- 8194 蒜頭明星 ← stats_container_loot_edges:{'container': '特殊配給貨箱（新生/蒼天）', 'containerId': '36635'}
+- 8199 小夢貘 ← stats_container_loot_edges:{'container': '特殊配給貨箱（新生/蒼天）', 'containerId': '36635'}
+- 8201 發條礦車 ← stats_container_loot_edges:{'container': '白銀寶藏', 'containerId': '23223'}；stats_container_loot_edges:{'container': '特殊配給貨箱（新生/蒼天）', 'containerId': '36635'}
+- 8701 祝福禮盒 ← Item/MountTransient/CompanionTransient#8701 祝福禮盒 description: 送給參加永結同心典禮的朋友們的禮物 (Eternal Bond ceremony gift)
+- 9347 貓小胖 ← stats_container_loot_edges:{'container': '特殊配給貨箱（新生/蒼天）', 'containerId': '36635'}
+- 9350 暗鬥魚苗 ← stats_container_loot_edges:{'container': '特殊配給貨箱（新生/蒼天）', 'containerId': '36635'}
+- 12061 格斯塔拉 ← stats_container_loot_edges:{'container': '白銀寶藏', 'containerId': '23223'}
+- 12069 淘金熱 ← stats_container_loot_edges:{'container': '特殊配給貨箱（新生/蒼天）', 'containerId': '36635'}；stats_fate_item_edges:{'fate': '暴食人形岩——大地饕餮', 'fateId': '855'}
+- 13277 小小艾奇德娜 ← stats_instance_item_edges:{'duty': '["魔航船虛無方舟"]', 'instanceContentId': '30029'}；stats_duty_chest_boss_reward_details:{'duty': '["魔航船虛無方舟"]', 'context': 'fight_chest', 'instanceContentId': '30029'}
+- 14097 迷你浮士德 ← stats_instance_item_edges:{'duty': '["亞歷山大零式機神城 律動之章4"]', 'instanceContentId': '30037'}；stats_duty_chest_boss_reward_details:{'duty': '["亞歷山大零式機神城 律動之章4"]', 'context': 'fight_chest', 'instanceContentId': '30037'}
+- 14098 卡爾克 ← stats_container_loot_edges:{'container': '特殊配給貨箱（新生/蒼天）', 'containerId': '36635'}；stats_instance_item_edges:{'duty': '["星海空間顛倒塔"]', 'instanceContentId': '43'}；stats_duty_chest_boss_reward_details:{'duty': '["星海空間顛倒塔"]', 'context': 'fight_chest', 'instanceContentId': '43'}
+- 14099 布莉娜 ← stats_instance_item_edges:{'duty': '["星海空間顛倒塔"]', 'instanceContentId': '43'}；stats_duty_chest_boss_reward_details:{'duty': '["星海空間顛倒塔"]', 'context': 'fight_chest', 'instanceContentId': '43'}
+- 14100 藍閃蝶 ← InstanceContent#30047.14；stats_container_loot_edges:{'container': '白銀寶藏', 'containerId': '23223'}；stats_container_loot_edges:{'container': '黃金寶藏', 'containerId': '23224'}（共 7 筆）
+- 14103 芬里爾幼獸 ← stats_container_loot_edges:{'container': '特殊配給貨箱（新生/蒼天）', 'containerId': '36635'}
+- 15200 小石次郎 ← InstanceContent#5008.14
+- 15440 觸手 ← stats_container_loot_edges:{'container': '特殊配給貨箱（新生/蒼天）', 'containerId': '36635'}；stats_instance_item_edges:{'duty': '["黑渦傳說破艦島"]', 'instanceContentId': '45'}；stats_duty_chest_boss_reward_details:{'duty': '["黑渦傳說破艦島"]', 'context': 'fight_chest', 'instanceContentId': '45'}
+- 15445 卡洛菲斯提莉玩偶 ← stats_instance_item_edges:{'duty': '["禁忌城邦瑪哈"]', 'instanceContentId': '30038'}；stats_duty_chest_boss_reward_details:{'duty': '["禁忌城邦瑪哈"]', 'context': 'fight_chest', 'instanceContentId': '30038'}
+- 16572 疣豬小子 ← stats_container_loot_edges:{'container': '白銀寶藏', 'containerId': '23223'}；stats_container_loot_edges:{'container': '特殊配給貨箱（新生/蒼天）', 'containerId': '36635'}；stats_container_loot_edges:{'container': '無人島特殊配給貨箱', 'containerId': '41667'}（共 5 筆）
+- 16573 迷你艾妲 ← stats_container_loot_edges:{'container': '特殊配給貨箱（新生/蒼天）', 'containerId': '36635'}；stats_container_loot_edges:{'container': '鐵飾寶藏', 'containerId': '16171'}；stats_container_loot_edges:{'container': '銀飾寶藏', 'containerId': '16172'}（共 4 筆）
+- 16574 迷你亞歷山大 ← stats_instance_item_edges:{'duty': '["亞歷山大機神城 天動之章4"]', 'instanceContentId': '30042'}；stats_instance_item_edges:{'duty': '["亞歷山大零式機神城 天動之章4"]', 'instanceContentId': '30046'}；stats_duty_chest_boss_reward_details:{'duty': '["亞歷山大機神城 天動之章4"]', 'context': 'fight_chest', 'instanceContentId': '30042'}（共 4 筆）
+- 17525 鬥牛小犬 ← stats_container_loot_edges:{'container': '慶典禮物箱', 'containerId': '33441'}；stats_instance_item_edges:{'duty': '["堅牢鐵壁巴埃薩長城"]', 'instanceContentId': '48'}；stats_duty_chest_boss_reward_details:{'duty': '["堅牢鐵壁巴埃薩長城"]', 'context': 'fight_chest', 'instanceContentId': '48'}
+- 17531 迷你斯卡哈 ← stats_instance_item_edges:{'duty': '["影之國"]', 'instanceContentId': '30047'}；stats_duty_chest_boss_reward_details:{'duty': '["影之國"]', 'context': 'fight_chest', 'instanceContentId': '30047'}
+- 20524 巧兒海陸行鳥 ← stats_container_loot_edges:{'container': '白銀寶藏', 'containerId': '23223'}；stats_container_loot_edges:{'container': '特殊配給貨箱（紅蓮）', 'containerId': '36636'}；stats_container_loot_edges:{'container': '無人島特殊配給貨箱', 'containerId': '41667'}
+- 20525 獺獺 ← stats_container_loot_edges:{'container': '白銀寶藏', 'containerId': '23223'}；stats_container_loot_edges:{'container': '黃金寶藏', 'containerId': '23224'}；stats_container_loot_edges:{'container': '特殊配給貨箱（紅蓮）', 'containerId': '36636'}（共 4 筆）
+- 20528 龍之孫 ← stats_container_loot_edges:{'container': '黃金寶藏', 'containerId': '23224'}；stats_container_loot_edges:{'container': '特殊配給貨箱（紅蓮）', 'containerId': '36636'}；stats_container_loot_edges:{'container': '無人島特殊配給貨箱', 'containerId': '41667'}
+- 20529 刺球球 ← stats_container_loot_edges:{'container': '特殊配給貨箱（紅蓮）', 'containerId': '36636'}；stats_container_loot_edges:{'container': '無人島特殊配給貨箱', 'containerId': '41667'}；stats_instance_item_edges:{'duty': '["海底宮殿紫水宮"]', 'instanceContentId': '50'}（共 4 筆）
+- 20530 分福 ← stats_container_loot_edges:{'container': '白銀寶藏', 'containerId': '23223'}；stats_container_loot_edges:{'container': '特殊配給貨箱（紅蓮）', 'containerId': '36636'}；stats_container_loot_edges:{'container': '無人島特殊配給貨箱', 'containerId': '41667'}
+- 20531 旅雀兒 ← stats_container_loot_edges:{'container': '白銀寶藏', 'containerId': '23223'}；stats_container_loot_edges:{'container': '特殊配給貨箱（紅蓮）', 'containerId': '36636'}；stats_container_loot_edges:{'container': '無人島特殊配給貨箱', 'containerId': '41667'}（共 5 筆）
+- 20533 新型迷你夕霧 ← stats_container_loot_edges:{'container': '特殊配給貨箱（紅蓮）', 'containerId': '36636'}；stats_instance_item_edges:{'duty': '["惡黨孤城黃金閣"]', 'instanceContentId': '57'}；stats_duty_chest_boss_reward_details:{'duty': '["惡黨孤城黃金閣"]', 'context': 'fight_chest', 'instanceContentId': '57'}
+- 20536 迷你格林瓦特 ← stats_container_loot_edges:{'container': '特殊配給貨箱（紅蓮）', 'containerId': '36636'}；stats_instance_item_edges:{'duty': '["解放決戰多瑪王城"]', 'instanceContentId': '54'}；stats_duty_chest_boss_reward_details:{'duty': '["解放決戰多瑪王城"]', 'context': 'fight_chest', 'instanceContentId': '54'}
+- 20538 伊沃恩玩偶 ← stats_container_loot_edges:{'container': '特殊配給貨箱（紅蓮）', 'containerId': '36636'}；stats_instance_item_edges:{'duty': '["修行古剎星導寺"]', 'instanceContentId': '51'}；stats_duty_chest_boss_reward_details:{'duty': '["修行古剎星導寺"]', 'context': 'fight_chest', 'instanceContentId': '51'}
+- 20541 魔導復仇者追蹤型 ← stats_container_loot_edges:{'container': '特殊配給貨箱（紅蓮）', 'containerId': '36636'}；stats_instance_item_edges:{'duty': '["巨砲要塞帝國白山堡"]', 'instanceContentId': '55'}；stats_duty_chest_boss_reward_details:{'duty': '["巨砲要塞帝國白山堡"]', 'context': 'fight_chest', 'instanceContentId': '55'}
+- 20542 吉多 ← stats_container_loot_edges:{'container': '白銀寶藏', 'containerId': '23223'}；stats_container_loot_edges:{'container': '黃金寶藏', 'containerId': '23224'}；stats_container_loot_edges:{'container': '特殊配給貨箱（紅蓮）', 'containerId': '36636'}（共 6 筆）
+- 20543 迷你艾克斯迪司 ← stats_instance_item_edges:{'duty': '["歐米茄時空狹縫 德爾塔幻境4"]', 'instanceContentId': '30052'}；stats_instance_item_edges:{'duty': '["歐米茄零式時空狹縫 德爾塔幻境4"]', 'instanceContentId': '30056'}；stats_duty_chest_boss_reward_details:{'duty': '["歐米茄時空狹縫 德爾塔幻境4"]', 'context': 'fight_chest', 'instanceContentId': '30052'}（共 4 筆）
+- 21058 豆豆柴 ← stats_container_loot_edges:{'container': '南方戰線上鎖的寶箱', 'containerId': '31357'}；stats_container_loot_edges:{'container': '高原上鎖的寶箱', 'containerId': '33797'}；stats_container_loot_edges:{'container': '特殊配給貨箱（紅蓮）', 'containerId': '36636'}
+- 21059 天狗玩偶 ← stats_container_loot_edges:{'container': '南方戰線上鎖的寶箱', 'containerId': '31357'}；stats_container_loot_edges:{'container': '特殊配給貨箱（紅蓮）', 'containerId': '36636'}
+- 21063 六角小螈螈 ← stats_container_loot_edges:{'container': '南方戰線上鎖的寶箱', 'containerId': '31357'}；stats_container_loot_edges:{'container': '高原上鎖的寶箱', 'containerId': '33797'}；stats_container_loot_edges:{'container': '特殊配給貨箱（紅蓮）', 'containerId': '36636'}
+- 21064 小無尾熊 ← stats_container_loot_edges:{'container': '南方戰線上鎖的寶箱', 'containerId': '31357'}；stats_container_loot_edges:{'container': '高原上鎖的寶箱', 'containerId': '33797'}；stats_container_loot_edges:{'container': '特殊配給貨箱（紅蓮）', 'containerId': '36636'}
+- 21193 椒鹽海豹 ← stats_container_loot_edges:{'container': '南方戰線上鎖的寶箱', 'containerId': '31357'}；stats_container_loot_edges:{'container': '高原上鎖的寶箱', 'containerId': '33797'}；stats_container_loot_edges:{'container': '特殊配給貨箱（紅蓮）', 'containerId': '36636'}（共 5 筆）
+- 21911 白鼬 ← stats_container_loot_edges:{'container': '南方戰線上鎖的寶箱', 'containerId': '31357'}；stats_container_loot_edges:{'container': '高原上鎖的寶箱', 'containerId': '33797'}；stats_container_loot_edges:{'container': '特殊配給貨箱（紅蓮）', 'containerId': '36636'}（共 5 筆）
+- 21912 迷你凱夫卡 ← stats_instance_item_edges:{'duty': '["歐米茄時空狹縫 西格瑪幻境4"]', 'instanceContentId': '30062'}；stats_instance_item_edges:{'duty': '["歐米茄零式時空狹縫 西格瑪幻境4"]', 'instanceContentId': '30066'}；stats_duty_chest_boss_reward_details:{'duty': '["歐米茄時空狹縫 西格瑪幻境4"]', 'context': 'fight_chest', 'instanceContentId': '30062'}（共 4 筆）
+- 21917 米斯拉人偶 ← stats_container_loot_edges:{'container': '常風地帶上鎖的寶箱', 'containerId': '22508'}；stats_container_loot_edges:{'container': '特殊配給貨箱（紅蓮）', 'containerId': '36636'}
+- 21918 迷你法夫納 ← stats_container_loot_edges:{'container': '常風地帶上鎖的寶箱', 'containerId': '22508'}；stats_container_loot_edges:{'container': '特殊配給貨箱（紅蓮）', 'containerId': '36636'}
+- 21919 常風王子 ← stats_container_loot_edges:{'container': '常風地帶上鎖的寶箱', 'containerId': '22508'}；stats_container_loot_edges:{'container': '特殊配給貨箱（紅蓮）', 'containerId': '36636'}
+- 21921 舞海月 ← stats_container_loot_edges:{'container': '南方戰線上鎖的寶箱', 'containerId': '31357'}；stats_container_loot_edges:{'container': '高原上鎖的寶箱', 'containerId': '33797'}；stats_container_loot_edges:{'container': '特殊配給貨箱（紅蓮）', 'containerId': '36636'}
+- 23027 凱西幼苗 ← stats_container_loot_edges:{'container': '特殊配給貨箱（紅蓮）', 'containerId': '36636'}
+- 23028 塔魯塔魯人偶 ← stats_container_loot_edges:{'container': '恆冰地帶上鎖的寶箱', 'containerId': '23142'}；stats_container_loot_edges:{'container': '發生變異的結冰上鎖寶箱', 'containerId': '23379'}；stats_container_loot_edges:{'container': '特殊配給貨箱（紅蓮）', 'containerId': '36636'}
+- 23031 勞動八號 ← stats_instance_item_edges:{'duty': '["封閉聖塔黎鐸拉納大燈塔"]', 'instanceContentId': '30068'}；stats_duty_chest_boss_reward_details:{'duty': '["封閉聖塔黎鐸拉納大燈塔"]', 'context': 'fight_chest', 'instanceContentId': '30068'}
+- 23032 齊天小聖 ← stats_container_loot_edges:{'container': '南方戰線上鎖的寶箱', 'containerId': '31357'}；stats_container_loot_edges:{'container': '高原上鎖的寶箱', 'containerId': '33797'}；stats_container_loot_edges:{'container': '特殊配給貨箱（紅蓮）', 'containerId': '36636'}（共 5 筆）
+- 23998 小泥點 ← stats_container_loot_edges:{'container': '南方戰線上鎖的寶箱', 'containerId': '31357'}；stats_container_loot_edges:{'container': '高原上鎖的寶箱', 'containerId': '33797'}；stats_instance_item_edges:{'duty': '["污染庭園聖茉夏娜植物園"]', 'instanceContentId': '62'}（共 4 筆）
+- 23999 花籃莫古利 ← Item/MountTransient/CompanionTransient#23999 花籃莫古利 description: 永結同心典禮的贈品 (Eternal Bond ceremony gift)
+- 24000 艾爾凡人偶 ← InstanceContent#30086.14；stats_container_loot_edges:{'container': '特殊配給貨箱（紅蓮）', 'containerId': '36636'}
+- 24001 小長頸駝 ← stats_container_loot_edges:{'container': '湧火地帶上鎖的寶箱', 'containerId': '24141'}；stats_container_loot_edges:{'container': '發生變異的大火焰上鎖寶箱', 'containerId': '24142'}；stats_container_loot_edges:{'container': '特殊配給貨箱（紅蓮）', 'containerId': '36636'}
+- 24635 有限的美德 ← stats_container_loot_edges:{'container': '特殊配給貨箱（紅蓮）', 'containerId': '36636'}
+- 24639 迷你武裝重甲 ← stats_container_loot_edges:{'container': '南方戰線上鎖的寶箱', 'containerId': '31357'}；stats_container_loot_edges:{'container': '高原上鎖的寶箱', 'containerId': '33797'}；stats_instance_item_edges:{'duty': '["國境防線基姆利特暗區"]', 'instanceContentId': '64'}（共 4 筆）
+- 24640 小雪童子 ← stats_container_loot_edges:{'container': '豐水地帶上鎖的寶箱', 'containerId': '24848'}；stats_container_loot_edges:{'container': '發生變異的浸水上鎖寶箱', 'containerId': '24849'}
+- 24902 南方度假獺獺 ← stats_container_loot_edges:{'container': '南方戰線上鎖的寶箱', 'containerId': '31357'}；stats_container_loot_edges:{'container': '高原上鎖的寶箱', 'containerId': '33797'}；stats_container_loot_edges:{'container': '特殊配給貨箱（紅蓮）', 'containerId': '36636'}
+- 26786 迷你琳 ← stats_instance_item_edges:{'duty': '["伊甸希望樂園 共鳴之章4"]', 'instanceContentId': '30094'}；stats_instance_item_edges:{'duty': '["伊甸零式希望樂園 共鳴之章4"]', 'instanceContentId': '30095'}；stats_duty_chest_boss_reward_details:{'duty': '["伊甸希望樂園 共鳴之章4"]', 'context': 'fight_chest', 'instanceContentId': '30094'}（共 4 筆）
+- 26787 黑豆柴 ← stats_instance_item_edges:{'duty': '["殺戮鄉村水灘村"]', 'instanceContentId': '72'}；stats_duty_chest_boss_reward_details:{'duty': '["殺戮鄉村水灘村"]', 'context': 'fight_chest', 'instanceContentId': '72'}
+- 26788 變色龍 ← stats_instance_item_edges:{'duty': '["文明古跡奇坦那神影洞"]', 'instanceContentId': '66'}；stats_duty_chest_boss_reward_details:{'duty': '["文明古跡奇坦那神影洞"]', 'context': 'fight_chest', 'instanceContentId': '66'}
+- 26790 小犰狳 ← stats_instance_item_edges:{'duty': '["避暑離宮馬利卡大井"]', 'instanceContentId': '69'}；stats_duty_chest_boss_reward_details:{'duty': '["避暑離宮馬利卡大井"]', 'context': 'fight_chest', 'instanceContentId': '69'}
+- 26793 小小冰海天使 ← stats_instance_item_edges:{'duty': '["創造機構阿尼德羅學院"]', 'instanceContentId': '71'}；stats_duty_chest_boss_reward_details:{'duty': '["創造機構阿尼德羅學院"]', 'context': 'fight_chest', 'instanceContentId': '71'}
+- 26795 迷你伊甸 ← stats_instance_item_edges:{'duty': '["伊甸希望樂園 覺醒之章4"]', 'instanceContentId': '30084'}；stats_instance_item_edges:{'duty': '["伊甸零式希望樂園 覺醒之章4"]', 'instanceContentId': '30085'}；stats_duty_chest_boss_reward_details:{'duty': '["伊甸希望樂園 覺醒之章4"]', 'context': 'fight_chest', 'instanceContentId': '30084'}（共 4 筆）
+- 26801 石蓮小蝟 ← stats_instance_item_edges:{'duty': '["水妖幻園多恩美格禁園"]', 'instanceContentId': '65'}；stats_duty_chest_boss_reward_details:{'duty': '["水妖幻園多恩美格禁園"]', 'context': 'fight_chest', 'instanceContentId': '65'}
+- 26802 小判鮫級潛水艇 ← stats_container_loot_edges:{'container': '高原上鎖的寶箱', 'containerId': '33797'}
+- 26803 鯨頭鸛 ← stats_instance_item_edges:{'duty': '["終末幻想亞馬烏羅提"]', 'instanceContentId': '67'}；stats_duty_chest_boss_reward_details:{'duty': '["終末幻想亞馬烏羅提"]', 'context': 'fight_chest', 'instanceContentId': '67'}
+- 26806 得到寬恕的仇恨 ← stats_instance_item_edges:{'duty': '["偽造天界格魯格火山"]', 'instanceContentId': '70'}；stats_duty_chest_boss_reward_details:{'duty': '["偽造天界格魯格火山"]', 'context': 'fight_chest', 'instanceContentId': '70'}
+- 28626 小涼南茜 ← stats_instance_item_edges:{'duty': '["魔法宮殿宇宙宮"]', 'instanceContentId': '73'}；stats_duty_chest_boss_reward_details:{'duty': '["魔法宮殿宇宙宮"]', 'context': 'fight_chest', 'instanceContentId': '73'}
+- 28629 輔助機054 ← stats_instance_item_edges:{'duty': '["複製工廠廢墟"]', 'instanceContentId': '30087'}；stats_duty_chest_boss_reward_details:{'duty': '["複製工廠廢墟"]', 'context': 'fight_chest', 'instanceContentId': '30087'}
+- 28630 輔助機316 ← stats_instance_item_edges:{'duty': '["複製工廠廢墟"]', 'instanceContentId': '30087'}；stats_duty_chest_boss_reward_details:{'duty': '["複製工廠廢墟"]', 'context': 'fight_chest', 'instanceContentId': '30087'}
+- 30096 小小古代人 ← stats_instance_item_edges:{'duty': '["黑風海底阿尼德羅追憶館"]', 'instanceContentId': '74'}；stats_duty_chest_boss_reward_details:{'duty': '["黑風海底阿尼德羅追憶館"]', 'context': 'fight_chest', 'instanceContentId': '74'}
+- 30098 迷你杜麗雅 ← InstanceContent#30100.54；InstanceContent#30102.54；InstanceContent#30104.54
+- 30870 魔導地獄潛者追蹤型 ← stats_instance_item_edges:{'duty': '[]', 'instanceContentId': '-616'}
+- 30876 達因斯萊瓦追蹤型 ← stats_container_loot_edges:{'container': '南方戰線上鎖的寶箱', 'containerId': '31357'}
+- 30881 自走人偶2B ← stats_instance_item_edges:{'duty': '["人偶軍事基地"]', 'instanceContentId': '30096'}；stats_duty_chest_boss_reward_details:{'duty': '["人偶軍事基地"]', 'context': 'fight_chest', 'instanceContentId': '30096'}
+- 30882 自走人偶2P ← stats_instance_item_edges:{'duty': '["人偶軍事基地"]', 'instanceContentId': '30096'}；stats_duty_chest_boss_reward_details:{'duty': '["人偶軍事基地"]', 'context': 'fight_chest', 'instanceContentId': '30096'}
+- 32849 迷你蓋亞 ← stats_instance_item_edges:{'duty': '["伊甸希望樂園 再生之章4"]', 'instanceContentId': '30103'}；stats_instance_item_edges:{'duty': '["伊甸零式希望樂園 再生之章4"]', 'instanceContentId': '30104'}；stats_duty_chest_boss_reward_details:{'duty': '["伊甸希望樂園 再生之章4"]', 'context': 'fight_chest', 'instanceContentId': '30103'}（共 4 筆）
+- 32856 小水滴 ← stats_instance_item_edges:{'duty': '["魔術工坊瑪托雅工作室"]', 'instanceContentId': '76'}；stats_duty_chest_boss_reward_details:{'duty': '["魔術工坊瑪托雅工作室"]', 'context': 'fight_chest', 'instanceContentId': '76'}
+- 33693 魔導獵手追蹤型 ← stats_instance_item_edges:{'duty': '["黃金平原帕戈爾贊草原"]', 'instanceContentId': '77'}；stats_duty_chest_boss_reward_details:{'duty': '["黃金平原帕戈爾贊草原"]', 'context': 'fight_chest', 'instanceContentId': '77'}
+- 33697 機械生物 ← stats_instance_item_edges:{'duty': '["希望之砲臺：“塔”"]', 'instanceContentId': '30105'}；stats_duty_chest_boss_reward_details:{'duty': '["希望之砲臺：“塔”"]', 'context': 'fight_chest', 'instanceContentId': '30105'}
+- 33701 自走人偶9S ← stats_instance_item_edges:{'duty': '["希望之砲臺：“塔”"]', 'instanceContentId': '30105'}；stats_duty_chest_boss_reward_details:{'duty': '["希望之砲臺：“塔”"]', 'context': 'fight_chest', 'instanceContentId': '30105'}
+- 35972 梅加斯三姐妹之形 ← stats_instance_item_edges:{'duty': '["異形樓閣佐特塔"]', 'instanceContentId': '78'}；stats_duty_chest_boss_reward_details:{'duty': '["異形樓閣佐特塔"]', 'context': 'fight_chest', 'instanceContentId': '78'}
+- 35973 集成奧密克戎 ← stats_instance_item_edges:{'duty': '["電腦夢境斯提格瑪四"]', 'instanceContentId': '79'}；stats_duty_chest_boss_reward_details:{'duty': '["電腦夢境斯提格瑪四"]', 'context': 'fight_chest', 'instanceContentId': '79'}
+- 35974 阿尼瑪之形 ← stats_instance_item_edges:{'duty': '["魔導神門巴別塔"]', 'instanceContentId': '80'}；stats_duty_chest_boss_reward_details:{'duty': '["魔導神門巴別塔"]', 'context': 'fight_chest', 'instanceContentId': '80'}
+- 35975 遊星鳥 ← stats_instance_item_edges:{'duty': '["最終幻想末世終跡"]', 'instanceContentId': '84'}；stats_duty_chest_boss_reward_details:{'duty': '["最終幻想末世終跡"]', 'context': 'fight_chest', 'instanceContentId': '84'}
+- 35979 河馬幼獸 ← stats_instance_item_edges:{'duty': '["末日樹海萬相森國"]', 'instanceContentId': '83'}；stats_duty_chest_boss_reward_details:{'duty': '["末日樹海萬相森國"]', 'context': 'fight_chest', 'instanceContentId': '83'}
+- 35981 月面仙人掌怪王子 ← stats_instance_item_edges:{'duty': '["樂園都市笑笑鎮"]', 'instanceContentId': '85'}；stats_duty_chest_boss_reward_details:{'duty': '["樂園都市笑笑鎮"]', 'context': 'fight_chest', 'instanceContentId': '85'}
+- 35982 小巨怪 ← stats_instance_item_edges:{'duty': '["星海深幽尋因星晶鏡"]', 'instanceContentId': '81'}；stats_duty_chest_boss_reward_details:{'duty': '["星海深幽尋因星晶鏡"]', 'context': 'fight_chest', 'instanceContentId': '81'}
+- 35983 神杖小蛇 ← stats_instance_item_edges:{'duty': '["創造環境極北造物院"]', 'instanceContentId': '82'}；stats_duty_chest_boss_reward_details:{'duty': '["創造環境極北造物院"]', 'context': 'fight_chest', 'instanceContentId': '82'}
+- 35988 諾斯費拉圖 ← stats_instance_item_edges:{'duty': '["萬魔殿 邊境之獄4"]', 'instanceContentId': '30107'}；stats_duty_chest_boss_reward_details:{'duty': '["萬魔殿 邊境之獄4"]', 'context': 'fight_chest', 'instanceContentId': '30107'}；stats_duty_chest_boss_reward_details:{'duty': '["零式萬魔殿 邊境之獄4"]', 'context': 'fight_chest', 'instanceContentId': '30108'}
+- 36637 王家仙人掌怪 ← stats_instance_item_edges:{'duty': '[]', 'instanceContentId': '-818'}；stats_instance_item_edges:{'duty': '["驚奇百寶城"]', 'instanceContentId': '55009'}
+- 36854 門小奴 ← stats_instance_item_edges:{'duty': '["近東秘寶阿爾扎達爾海底遺跡群"]', 'instanceContentId': '87'}；stats_duty_chest_boss_reward_details:{'duty': '["近東秘寶阿爾扎達爾海底遺跡群"]', 'context': 'fight_chest', 'instanceContentId': '87'}
+- 36858 迷你阿澤瑪 ← stats_instance_item_edges:{'duty': '["燦爛神域阿格萊亞"]', 'instanceContentId': '30115'}；stats_duty_chest_boss_reward_details:{'duty': '["燦爛神域阿格萊亞"]', 'context': 'fight_chest', 'instanceContentId': '30115'}
+- 38448 迷你斯卡米留尼 ← stats_instance_item_edges:{'duty': '["異界孤城特羅亞宮廷"]', 'instanceContentId': '88'}；stats_duty_chest_boss_reward_details:{'duty': '["異界孤城特羅亞宮廷"]', 'context': 'fight_chest', 'instanceContentId': '88'}
+- 38451 擦擦羽衣精 ← stats_instance_item_edges:{'duty': '["多變迷宮 希拉狄哈水道"]', 'instanceContentId': '36001'}
+- 38452 水道蜥蜴 ← stats_instance_item_edges:{'duty': '["多變迷宮 希拉狄哈水道"]', 'instanceContentId': '36001'}
+- 38454 迷你艾里克托尼奧斯 ← stats_instance_item_edges:{'duty': '["萬魔殿 煉淨之獄4"]', 'instanceContentId': '30122'}
+- 39476 鈴小龍 ← stats_container_loot_edges:{'container': None, 'containerId': '47104'}
+- 39478 迷你凱納槽 ← stats_instance_item_edges:{'duty': '["雪山奧窟冥魂石洞"]', 'instanceContentId': '89'}
+- 39480 私用棒槌樹 ← stats_container_loot_edges:{'container': '金輝寶藏', 'containerId': '38946'}；stats_container_loot_edges:{'container': '鉑輝寶藏', 'containerId': '38947'}
+- 39481 迷你哈羅妮 ← stats_instance_item_edges:{'duty': '["喜悅神域歐芙洛緒涅"]', 'instanceContentId': '30125'}
+- 40369 海鸚 ← stats_instance_item_edges:{'duty': '["間歇靈泉哈姆島"]', 'instanceContentId': '90'}
+- 40371 送行提燈 ← stats_instance_item_edges:{'duty': '["多變迷宮 六根山"]', 'instanceContentId': '36002'}
+- 40373 紅電氣石武器 ← PvPSeries#4.16
+- 40377 忍犬白丸 ← stats_instance_item_edges:{'duty': '["多變迷宮 六根山"]', 'instanceContentId': '36002'}
+- 40378 忍犬黑丸 ← stats_instance_item_edges:{'duty': '["多變迷宮 六根山"]', 'instanceContentId': '36002'}
+- 40379 迷你雅典娜 ← stats_instance_item_edges:{'duty': '["萬魔殿 荒天之獄4"]', 'instanceContentId': '30132'}；stats_instance_item_edges:{'duty': '["零式萬魔殿 荒天之獄4"]', 'instanceContentId': '30133'}
+- 41471 烏洛薩帕 ← stats_instance_item_edges:{'duty': '["多變迷宮 阿羅阿羅島"]', 'instanceContentId': '36003'}
+- 41473 綠電氣石武器 ← PvPSeries#5.16
+- 41474 迷你奧修昂 ← stats_instance_item_edges:{'duty': '["榮華神域塔利亞"]', 'instanceContentId': '30134'}
+- 41477 迷你高貝扎 ← InstanceContent#30144.15；stats_instance_item_edges:{'duty': '["異界深淵月面地下溪谷"]', 'instanceContentId': '91'}
+- 41486 雷普魯 ← stats_instance_item_edges:{'duty': '["多變迷宮 阿羅阿羅島"]', 'instanceContentId': '36003'}
+- 43569 小小海牛 ← stats_instance_item_edges:{'duty': '["叢林激流生息河岸"]', 'instanceContentId': '94'}
+- 43570 飛梭M9 ← stats_instance_item_edges:{'duty': '["前哨基地先鋒營"]', 'instanceContentId': '97'}
+- 43576 小巧郊狼 ← PvPSeries#6.16
+- 43577 洛洛洛特雪精 ← stats_instance_item_edges:{'duty': '["通天絕壁沃克佐莫山"]', 'instanceContentId': '92'}
+- 43579 酒杯刺 ← stats_instance_item_edges:{'duty': '["荒野秘境仙人掌谷"]', 'instanceContentId': '98'}
+- 43581 說話的石頭 ← stats_instance_item_edges:{'duty': '["神聖禁地深空天坑"]', 'instanceContentId': '96'}
+- 43583 惡作劇小丑 ← stats_instance_item_edges:{'duty': '["惡夢樂園迷途鬼區"]', 'instanceContentId': '99'}
+- 43584 鐵皮哨兵T1 ← stats_instance_item_edges:{'duty': '["記憶幻想亞歷山德里亞"]', 'instanceContentId': '95'}
+- 43585 驗證體安波羅修 ← stats_instance_item_edges:{'duty': '["魂魄工廠創生設施"]', 'instanceContentId': '93'}
+- 43586 黑小貓 ← stats_instance_item_edges:{'duty': '["阿卡狄亞登天鬥技場 輕量級4"]', 'instanceContentId': '30141'}
+- 44483 Nano Lord ← stats_instance_item_edges:{'duty': '["朱諾：第一巡行"]', 'instanceContentId': '30144'}
+- 44485 堅鋼石武器 ← PvPSeries#7.16
+- 44486 小小巨嘴鳥 ← stats_container_loot_edges:{'container': None, 'containerId': '47104'}
+- 44487 躍陽兔 ← stats_instance_item_edges:{'duty': '["廢棄據點玉韋亞瓦塔實驗站"]', 'instanceContentId': '100'}
+- 44492 薄暗之雲 ← stats_instance_item_edges:{'duty': '["滅 黑暗之雲激鬥戰"]', 'instanceContentId': '20098'}
+- 46774 發條紅色哥布林坦克 ← PvPSeries#9.17
+- 46775 發條藍色哥布林坦克 ← PvPSeries#9.16
+- 46778 小烏鴉 ← stats_instance_item_edges:{'duty': '["永久幽界中央終端"]', 'instanceContentId': '102'}
+- 47961 發條壓迫者 ← PvPSeries#8.16
+- 47971 王家獵犬 ← stats_instance_item_edges:{'duty': '["王城遺跡永護塔底"]', 'instanceContentId': '101'}
+
+### emote（22）
+
+- 12040 演技教材・火盆舞 ← Quest#67079(紅蓮祭與委員長那不得不說的故事).EmoteReward
+- 13004 演技教材・勝利歡呼 ← Quest#67082(慶祝新生).EmoteReward
+- 20640 演技教材・靈光一現 ← Quest#67671(金碟遊樂園感謝的證明).EmoteReward
+- 20641 演技教材・小黃鶯之舞 ← Quest#67944(公主節的新裝公演).EmoteReward
+- 21307 演技教材・表達愛意 ← Quest#67955(在戀人節表達愛意).EmoteReward
+- 21319 演技教材・立正 ← GCScripShopItem#7.0；GCScripShopItem#16.0；GCScripShopItem#25.0
+- 21320 演技教材・稍息 ← GCScripShopItem#7.0；GCScripShopItem#16.0；GCScripShopItem#25.0
+- 22498 演技教材・沉思 ← GCScripShopItem#7.0；GCScripShopItem#16.0；GCScripShopItem#25.0
+- 24224 演技教材・說明計畫 ← stats_container_loot_edges:{'container': '發生變異的大火焰上鎖寶箱', 'containerId': '24142'}
+- 24235 演技教材・優雅仙人掌怪 ← Quest#68743(金碟遊樂園的明星).EmoteReward
+- 27978 演技教材・撩水 ← Quest#68671(紅蓮祭與永夏的挑戰).EmoteReward
+- 31338 演技教材・疑問 ← Quest#69499(金碟遊樂園的歡呼聲).EmoteReward
+- 31400 演技教材・烈焰之舞 ← InstanceContent#5048.14；Quest#69502(食人鯊與紅蓮祭).EmoteReward
+- 32828 演技教材・搓手 ← stats_container_loot_edges:{'container': '高原上鎖的寶箱', 'containerId': '33797'}
+- 40358 演技教材・手撫胸 ← PvPSeries#4.6
+- 40362 演技教材・守護天節的魔咒 ← Quest#70321(守護天節與可疑的契約).EmoteReward
+- 41460 演技教材・垂頭喪氣 ← PvPSeries#5.6
+- 41461 演技教材・比心 ← Quest#70344(在戀人節傳達愛意).EmoteReward
+- 43605 演技教材・搧大團扇 ← Quest#70718(紅蓮祭與綠怪物).EmoteReward
+- 44508 演技教材・待命 ← PvPSeries#7.6
+- 46794 演技教材・用羽毛筆記錄 ← PvPSeries#9.6
+- 47984 演技教材・暈頭轉向 ← PvPSeries#8.6
+
+### hairstyle（6）
+
+- 16703 髮型樣式：長髮 ← stats_container_loot_edges:{'container': '銅飾寶藏', 'containerId': '16170'}；stats_container_loot_edges:{'container': '鐵飾寶藏', 'containerId': '16171'}；stats_container_loot_edges:{'container': '銀飾寶藏', 'containerId': '16172'}
+- 33706 髮型樣式：側馬尾辮 ← stats_container_loot_edges:{'container': '高原上鎖的寶箱', 'containerId': '33797'}
+- 33707 髮型樣式：2B ← stats_instance_item_edges:{'duty': '["希望之砲臺：“塔”"]', 'instanceContentId': '30105'}；stats_duty_chest_boss_reward_details:{'duty': '["希望之砲臺：“塔”"]', 'context': 'fight_chest', 'instanceContentId': '30105'}
+- 33708 髮型樣式：9S ← stats_instance_item_edges:{'duty': '["希望之砲臺：“塔”"]', 'instanceContentId': '30105'}；stats_duty_chest_boss_reward_details:{'duty': '["希望之砲臺：“塔”"]', 'context': 'fight_chest', 'instanceContentId': '30105'}
+- 39473 髮型樣式：寸頭 ← stats_container_loot_edges:{'container': '銀輝寶藏', 'containerId': '38945'}
+- 43606 髮型樣式：二分區 ← stats_container_loot_edges:{'container': '陳舊的地圖G17', 'containerId': '43557'}
+
+### face-paint（1）
+
+- 48155 臉部配件：時髦眼鏡 ← stats_instance_item_edges:{'duty': '["阿卡狄亞登天鬥技場 次重量級4"]', 'instanceContentId': '30151'}
+
+### orchestrion（235）
+
+- 14271 陳舊的樂譜：唯一的行路 ← stats_container_loot_edges:{'container': '陳舊的地圖G1', 'containerId': '6688'}；stats_container_loot_edges:{'container': '陳舊的地圖G2', 'containerId': '6689'}；stats_container_loot_edges:{'container': '鞣革製的隱藏地圖', 'containerId': '8156'}（共 5 筆）
+- 14279 陳舊的樂譜：異想天開 ← stats_instance_item_edges:{'duty': '["蒼天聖戰 魔科學研究所"]', 'instanceContentId': '38'}；stats_duty_chest_boss_reward_details:{'duty': '["蒼天聖戰 魔科學研究所"]', 'context': 'fight_drop', 'instanceContentId': '38'}
+- 14280 陳舊的樂譜：上下易位 ← stats_instance_item_edges:{'duty': '["星海空間顛倒塔"]', 'instanceContentId': '43'}；stats_duty_chest_boss_reward_details:{'duty': '["星海空間顛倒塔"]', 'context': 'fight_drop', 'instanceContentId': '43'}
+- 14286 陳舊的樂譜：英傑 ← stats_instance_item_edges:{'duty': '["蒼天幻想 圓桌騎士殲滅戰"]', 'instanceContentId': '20036'}；stats_duty_chest_boss_reward_details:{'duty': '["蒼天幻想 圓桌騎士殲滅戰"]', 'context': 'fight_chest', 'instanceContentId': '20036'}
+- 14287 陳舊的樂譜：魔神 ← stats_instance_item_edges:{'duty': '["極 魔神賽菲羅特殲滅戰"]', 'instanceContentId': '20038'}；stats_duty_chest_boss_reward_details:{'duty': '["極 魔神賽菲羅特殲滅戰"]', 'context': 'fight_chest', 'instanceContentId': '20038'}
+- 15815 管弦樂琴樂譜：萬世箴言 ← stats_instance_item_edges:{'duty': '["學識寶庫迦巴勒幻想圖書館"]', 'instanceContentId': '31'}；stats_duty_chest_boss_reward_details:{'duty': '["學識寶庫迦巴勒幻想圖書館"]', 'context': 'fight_drop', 'instanceContentId': '31'}
+- 15816 管弦樂琴樂譜：堅不可摧 ← stats_instance_item_edges:{'duty': '["博物戰艦無限回廊"]', 'instanceContentId': '35'}；stats_duty_chest_boss_reward_details:{'duty': '["博物戰艦無限回廊"]', 'context': 'fight_drop', 'instanceContentId': '35'}
+- 15817 管弦樂琴樂譜：謝罪之詩 ← stats_instance_item_edges:{'duty': '["天龍宮殿憶罪宮"]', 'instanceContentId': '44'}；stats_duty_chest_boss_reward_details:{'duty': '["天龍宮殿憶罪宮"]', 'context': 'fight_chest', 'instanceContentId': '44'}
+- 15837 陳舊的樂譜：絕命怒嚎 ← stats_instance_item_edges:{'duty': '["極 尼德霍格征龍戰"]', 'instanceContentId': '20040'}；stats_duty_chest_boss_reward_details:{'duty': '["極 尼德霍格征龍戰"]', 'context': 'fight_chest', 'instanceContentId': '20040'}
+- 16812 管弦樂琴樂譜：漆黑的艾妲 ← stats_container_loot_edges:{'container': '鐵飾寶藏', 'containerId': '16171'}；stats_container_loot_edges:{'container': '銀飾寶藏', 'containerId': '16172'}
+- 16816 管弦樂琴樂譜：永眠 ← stats_instance_item_edges:{'duty': '["天山絕頂索姆阿爾靈峰"]', 'instanceContentId': '37'}；stats_duty_chest_boss_reward_details:{'duty': '["天山絕頂索姆阿爾靈峰"]', 'context': 'fight_drop', 'instanceContentId': '37'}
+- 16829 管弦樂琴樂譜：無邊無際（Duality） ← Orchestrion#114 透過道具序號獲得
+- 16830 管弦樂琴樂譜：不屈之刃（Duality） ← Orchestrion#115 透過道具序號獲得
+- 16834 陳舊的樂譜：平衡 ← stats_instance_item_edges:{'duty': '["極 女神索菲亞殲滅戰"]', 'instanceContentId': '20042'}；stats_duty_chest_boss_reward_details:{'duty': '["極 女神索菲亞殲滅戰"]', 'context': 'fight_chest', 'instanceContentId': '20042'}
+- 17633 管弦樂琴樂譜：聖座 ← stats_instance_item_edges:{'duty': '["聖教中樞伊修加爾德教皇廳"]', 'instanceContentId': '34'}；stats_duty_chest_boss_reward_details:{'duty': '["聖教中樞伊修加爾德教皇廳"]', 'context': 'fight_drop', 'instanceContentId': '34'}
+- 17652 陳舊的樂譜：無盡蒼空 ← stats_instance_item_edges:{'duty': '["極 俾斯麥殲滅戰"]', 'instanceContentId': '20034'}；stats_duty_chest_boss_reward_details:{'duty': '["極 俾斯麥殲滅戰"]', 'context': 'fight_chest', 'instanceContentId': '20034'}
+- 17653 陳舊的樂譜：災厄狂起 ← stats_instance_item_edges:{'duty': '["極 俾斯麥殲滅戰"]', 'instanceContentId': '20034'}；stats_duty_chest_boss_reward_details:{'duty': '["極 俾斯麥殲滅戰"]', 'context': 'fight_chest', 'instanceContentId': '20034'}
+- 17654 陳舊的樂譜：武神降臨 ← stats_instance_item_edges:{'duty': '["極 羅波那殲滅戰"]', 'instanceContentId': '20032'}；stats_duty_chest_boss_reward_details:{'duty': '["極 羅波那殲滅戰"]', 'context': 'fight_chest', 'instanceContentId': '20032'}
+- 17655 陳舊的樂譜：不屈之刃 ← stats_instance_item_edges:{'duty': '["極 羅波那殲滅戰"]', 'instanceContentId': '20032'}；stats_duty_chest_boss_reward_details:{'duty': '["極 羅波那殲滅戰"]', 'context': 'fight_chest', 'instanceContentId': '20032'}
+- 17656 陳舊的樂譜：無限 ← stats_instance_item_edges:{'duty': '["極 鬼神祖爾宛殲滅戰"]', 'instanceContentId': '20044'}；stats_duty_chest_boss_reward_details:{'duty': '["極 鬼神祖爾宛殲滅戰"]', 'context': 'fight_chest', 'instanceContentId': '20044'}
+- 17851 管弦樂琴樂譜：有毒植物 ← stats_instance_item_edges:{'duty': '["草木庭園聖茉夏娜植物園"]', 'instanceContentId': '41'}；stats_duty_chest_boss_reward_details:{'duty': '["草木庭園聖茉夏娜植物園"]', 'context': 'fight_drop', 'instanceContentId': '41'}
+- 17852 管弦樂琴樂譜：恐書症 ← stats_container_loot_edges:{'container': '黃金寶藏', 'containerId': '23224'}；stats_instance_item_edges:{'duty': '["秘本寶庫迦巴勒幻想圖書館"]', 'instanceContentId': '47'}；stats_duty_chest_boss_reward_details:{'duty': '["秘本寶庫迦巴勒幻想圖書館"]', 'context': 'fight_drop', 'instanceContentId': '47'}
+- 17857 管弦樂琴樂譜：鐵壁之外 ← stats_fate_item_edges:{'fate': '樹人長老——奇爾尼斯', 'fateId': '1129'}
+- 17858 管弦樂琴樂譜：火焰之海 ← stats_fate_item_edges:{'fate': '做夢的大名——大名觀夢螺', 'fateId': '1172'}
+- 17864 陳舊的樂譜：啟示 ← stats_instance_item_edges:{'duty': '["極 須佐之男殲滅戰"]', 'instanceContentId': '20047'}；stats_duty_chest_boss_reward_details:{'duty': '["極 須佐之男殲滅戰"]', 'context': 'fight_chest', 'instanceContentId': '20047'}
+- 17865 陳舊的樂譜：陰謀美計 ← stats_instance_item_edges:{'duty': '["極 吉祥天女殲滅戰"]', 'instanceContentId': '20049'}；stats_duty_chest_boss_reward_details:{'duty': '["極 吉祥天女殲滅戰"]', 'context': 'fight_chest', 'instanceContentId': '20049'}
+- 21285 管弦樂琴樂譜：打開的玉手箱 ← stats_container_loot_edges:{'container': '白金寶藏', 'containerId': '23225'}；stats_instance_item_edges:{'duty': '["海底宮殿紫水宮"]', 'instanceContentId': '50'}；stats_duty_chest_boss_reward_details:{'duty': '["海底宮殿紫水宮"]', 'context': 'fight_chest', 'instanceContentId': '50'}
+- 21286 管弦樂琴樂譜：英雄未成 ← stats_instance_item_edges:{'duty': '["試煉行路巴兒達木霸道"]', 'instanceContentId': '53'}；stats_duty_chest_boss_reward_details:{'duty': '["試煉行路巴兒達木霸道"]', 'context': 'fight_chest', 'instanceContentId': '53'}
+- 21287 管弦樂琴樂譜：策謀 ← stats_instance_item_edges:{'duty': '["惡黨孤城黃金閣"]', 'instanceContentId': '57'}；stats_duty_chest_boss_reward_details:{'duty': '["惡黨孤城黃金閣"]', 'context': 'fight_chest', 'instanceContentId': '57'}
+- 21288 管弦樂琴樂譜：離鄉 ← stats_instance_item_edges:{'duty': '["沉沒神殿斯卡拉遺跡"]', 'instanceContentId': '58'}；stats_duty_chest_boss_reward_details:{'duty': '["沉沒神殿斯卡拉遺跡"]', 'context': 'fight_chest', 'instanceContentId': '58'}
+- 21291 管弦樂琴樂譜：Trisection ← stats_instance_item_edges:{'duty': '["失落之都拉巴納斯塔"]', 'instanceContentId': '30058'}；stats_duty_chest_boss_reward_details:{'duty': '["失落之都拉巴納斯塔"]', 'context': 'fight_chest', 'instanceContentId': '30058'}
+- 21292 管弦樂琴樂譜：橋上之戰 ← stats_instance_item_edges:{'duty': '["失落之都拉巴納斯塔"]', 'instanceContentId': '30058'}；stats_duty_chest_boss_reward_details:{'duty': '["失落之都拉巴納斯塔"]', 'context': 'fight_chest', 'instanceContentId': '30058'}
+- 21293 管弦樂琴樂譜：Ultema the Nice Body ← stats_instance_item_edges:{'duty': '["失落之都拉巴納斯塔"]', 'instanceContentId': '30058'}；stats_duty_chest_boss_reward_details:{'duty': '["失落之都拉巴納斯塔"]', 'context': 'fight_chest', 'instanceContentId': '30058'}
+- 21296 管弦樂琴樂譜：究極武器（Orchestral） ← Orchestrion#191 透過道具序號獲得
+- 21297 管弦樂琴樂譜：英傑（Orchestral） ← Orchestrion#192 透過道具序號獲得
+- 21298 陳舊的樂譜：神龍見尾 ← stats_instance_item_edges:{'duty': '["極 神龍殲滅戰"]', 'instanceContentId': '20050'}；stats_duty_chest_boss_reward_details:{'duty': '["極 神龍殲滅戰"]', 'context': 'fight_chest', 'instanceContentId': '20050'}
+- 22479 管弦樂琴樂譜：邪風颯颯 ← stats_container_loot_edges:{'container': '常風地帶上鎖的寶箱', 'containerId': '22508'}
+- 22480 管弦樂琴樂譜：手下無情 ← stats_container_loot_edges:{'container': '常風地帶上鎖的寶箱', 'containerId': '22508'}
+- 22481 管弦樂琴樂譜：鬼島 ← stats_instance_item_edges:{'duty': '["紅玉火山獄之蓋"]', 'instanceContentId': '59'}；stats_duty_chest_boss_reward_details:{'duty': '["紅玉火山獄之蓋"]', 'context': 'fight_chest', 'instanceContentId': '59'}
+- 22482 管弦樂琴樂譜：堅不可摧（Duality） ← stats_container_loot_edges:{'container': '黃金寶藏', 'containerId': '23224'}；stats_instance_item_edges:{'duty': '["瘋狂戰艦無限回廊"]', 'instanceContentId': '60'}；stats_duty_chest_boss_reward_details:{'duty': '["瘋狂戰艦無限回廊"]', 'context': 'fight_chest', 'instanceContentId': '60'}
+- 22483 管弦樂琴樂譜：豹頭環眼 ← stats_instance_item_edges:{'duty': '["修行古剎星導寺"]', 'instanceContentId': '51'}；stats_duty_chest_boss_reward_details:{'duty': '["修行古剎星導寺"]', 'context': 'fight_chest', 'instanceContentId': '51'}
+- 22484 管弦樂琴樂譜：自由或是死亡 ← stats_instance_item_edges:{'duty': '["紅蓮決戰阿拉米格"]', 'instanceContentId': '56'}；stats_duty_chest_boss_reward_details:{'duty': '["紅蓮決戰阿拉米格"]', 'context': 'fight_chest', 'instanceContentId': '56'}
+- 22492 陳舊的樂譜：白帝竹林 ← stats_instance_item_edges:{'duty': '["極 白虎征魂戰"]', 'instanceContentId': '20052'}；stats_duty_chest_boss_reward_details:{'duty': '["極 白虎征魂戰"]', 'context': 'fight_chest', 'instanceContentId': '20052'}
+- 23319 管弦樂琴樂譜：離別 ← stats_container_loot_edges:{'container': '白銀寶藏', 'containerId': '23223'}
+- 23321 管弦樂琴樂譜：古都 ← stats_instance_item_edges:{'duty': '["神聖遺跡無限城市街古跡"]', 'instanceContentId': '42'}；stats_duty_chest_boss_reward_details:{'duty': '["神聖遺跡無限城市街古跡"]', 'context': 'fight_drop', 'instanceContentId': '42'}
+- 23322 管弦樂琴樂譜：月亮門 ← stats_instance_item_edges:{'duty': '["解放決戰多瑪王城"]', 'instanceContentId': '54'}；stats_duty_chest_boss_reward_details:{'duty': '["解放決戰多瑪王城"]', 'context': 'fight_chest', 'instanceContentId': '54'}
+- 23323 管弦樂琴樂譜：風水寶地 ← stats_instance_item_edges:{'duty': '["風水靈廟岩燕廟"]', 'instanceContentId': '61'}；stats_duty_chest_boss_reward_details:{'duty': '["風水靈廟岩燕廟"]', 'context': 'fight_chest', 'instanceContentId': '61'}
+- 23328 管弦樂琴樂譜：基魯菲岡之謎 ← stats_instance_item_edges:{'duty': '["封閉聖塔黎鐸拉納大燈塔"]', 'instanceContentId': '30068'}；stats_duty_chest_boss_reward_details:{'duty': '["封閉聖塔黎鐸拉納大燈塔"]', 'context': 'fight_chest', 'instanceContentId': '30068'}
+- 23329 管弦樂琴樂譜：Apoplexy ← stats_instance_item_edges:{'duty': '["封閉聖塔黎鐸拉納大燈塔"]', 'instanceContentId': '30068'}；stats_duty_chest_boss_reward_details:{'duty': '["封閉聖塔黎鐸拉納大燈塔"]', 'context': 'fight_chest', 'instanceContentId': '30068'}
+- 23330 管弦樂琴樂譜：劍閃 ← stats_instance_item_edges:{'duty': '["封閉聖塔黎鐸拉納大燈塔"]', 'instanceContentId': '30068'}；stats_duty_chest_boss_reward_details:{'duty': '["封閉聖塔黎鐸拉納大燈塔"]', 'context': 'fight_chest', 'instanceContentId': '30068'}
+- 23336 陳舊的樂譜：月下芳華 ← stats_instance_item_edges:{'duty': '["極 月讀殲滅戰"]', 'instanceContentId': '20056'}；stats_duty_chest_boss_reward_details:{'duty': '["極 月讀殲滅戰"]', 'context': 'fight_chest', 'instanceContentId': '20056'}
+- 24291 管弦樂琴樂譜：觸礁 ← stats_container_loot_edges:{'container': '慶典禮物箱', 'containerId': '33441'}；stats_instance_item_edges:{'duty': '["地脈靈燈天狼星燈塔"]', 'instanceContentId': '40'}；stats_duty_chest_boss_reward_details:{'duty': '["地脈靈燈天狼星燈塔"]', 'context': 'fight_drop', 'instanceContentId': '40'}
+- 24294 管弦樂琴樂譜：泥中蓮花 ← stats_instance_item_edges:{'duty': '["污染庭園聖茉夏娜植物園"]', 'instanceContentId': '62'}；stats_duty_chest_boss_reward_details:{'duty': '["污染庭園聖茉夏娜植物園"]', 'context': 'fight_chest', 'instanceContentId': '62'}
+- 24295 管弦樂琴樂譜：死亡大地 ← stats_instance_item_edges:{'duty': '["死亡大地終末焦土"]', 'instanceContentId': '63'}；stats_duty_chest_boss_reward_details:{'duty': '["死亡大地終末焦土"]', 'context': 'fight_chest', 'instanceContentId': '63'}
+- 24297 管弦樂琴樂譜：戰鬥2δ ← stats_instance_item_edges:{'duty': '["歐米茄時空狹縫 德爾塔幻境1"]', 'instanceContentId': '30049'}；stats_instance_item_edges:{'duty': '["歐米茄時空狹縫 德爾塔幻境2"]', 'instanceContentId': '30050'}；stats_instance_item_edges:{'duty': '["歐米茄時空狹縫 德爾塔幻境3"]', 'instanceContentId': '30051'}（共 6 筆）
+- 24298 管弦樂琴樂譜：決戰δ ← stats_instance_item_edges:{'duty': '["歐米茄時空狹縫 德爾塔幻境4"]', 'instanceContentId': '30052'}
+- 24300 管弦樂琴樂譜：決戰σ ← InstanceContent#5037.14；InstanceContent#20070.14；stats_instance_item_edges:{'duty': '["歐米茄時空狹縫 西格瑪幻境1"]', 'instanceContentId': '30059'}（共 8 筆）
+- 24305 管弦樂琴樂譜：戰鬥α ← stats_instance_item_edges:{'duty': '["歐米茄時空狹縫 阿爾法幻境1"]', 'instanceContentId': '30069'}；stats_duty_chest_boss_reward_details:{'duty': '["歐米茄時空狹縫 阿爾法幻境1"]', 'context': 'fight_chest', 'instanceContentId': '30069'}
+- 24306 管弦樂琴樂譜：萬龍之祖 ← stats_instance_item_edges:{'duty': '["歐米茄時空狹縫 阿爾法幻境2"]', 'instanceContentId': '30070'}；stats_duty_chest_boss_reward_details:{'duty': '["歐米茄時空狹縫 阿爾法幻境2"]', 'context': 'fight_chest', 'instanceContentId': '30070'}
+- 24307 管弦樂琴樂譜：Escape ← stats_instance_item_edges:{'duty': '["歐米茄時空狹縫 阿爾法幻境3"]', 'instanceContentId': '30071'}；stats_duty_chest_boss_reward_details:{'duty': '["歐米茄時空狹縫 阿爾法幻境3"]', 'context': 'fight_chest', 'instanceContentId': '30071'}
+- 24308 管弦樂琴樂譜：無心者 ← stats_instance_item_edges:{'duty': '["歐米茄時空狹縫 阿爾法幻境4"]', 'instanceContentId': '30072'}；stats_duty_chest_boss_reward_details:{'duty': '["歐米茄時空狹縫 阿爾法幻境4"]', 'context': 'fight_chest', 'instanceContentId': '30072'}
+- 24312 管弦樂琴樂譜：彼岸花開（Chiptune） ← Orchestrion#277 透過道具序號獲得
+- 24313 管弦樂琴樂譜：神龍見尾（Chiptune） ← Orchestrion#278 透過道具序號獲得
+- 24314 管弦樂琴樂譜：起義（THE PRIMALS） ← Orchestrion#279 透過道具序號獲得
+- 24315 管弦樂琴樂譜：忘卻的彼岸（GUNN演唱版） ← Orchestrion#280 透過道具序號獲得
+- 24319 陳舊的樂譜：千年旭光 ← stats_instance_item_edges:{'duty': '["極 朱雀征魂戰"]', 'instanceContentId': '20058'}；stats_duty_chest_boss_reward_details:{'duty': '["極 朱雀征魂戰"]', 'context': 'fight_chest', 'instanceContentId': '20058'}
+- 25059 管弦樂琴樂譜：硝煙彌漫 ← stats_instance_item_edges:{'duty': '["國境防線基姆利特暗區"]', 'instanceContentId': '64'}；stats_duty_chest_boss_reward_details:{'duty': '["國境防線基姆利特暗區"]', 'context': 'fight_chest', 'instanceContentId': '64'}
+- 25067 管弦樂琴樂譜：Gates of Paradise ← stats_container_loot_edges:{'container': '豐水地帶上鎖的寶箱', 'containerId': '24848'}
+- 25069 管弦樂琴樂譜：Turmoil ← stats_instance_item_edges:{'duty': '[]', 'instanceContentId': '-527'}
+- 25073 管弦樂琴樂譜：Under The Stars ← stats_instance_item_edges:{'duty': '["樂欲之所甌博訥修道院"]', 'instanceContentId': '30077'}；stats_duty_chest_boss_reward_details:{'duty': '["樂欲之所甌博訥修道院"]', 'context': 'fight_chest', 'instanceContentId': '30077'}
+- 25074 管弦樂琴樂譜：緊急1 ← stats_instance_item_edges:{'duty': '["樂欲之所甌博訥修道院"]', 'instanceContentId': '30077'}；stats_duty_chest_boss_reward_details:{'duty': '["樂欲之所甌博訥修道院"]', 'context': 'fight_chest', 'instanceContentId': '30077'}
+- 25075 管弦樂琴樂譜：Antipyretic ← stats_instance_item_edges:{'duty': '["樂欲之所甌博訥修道院"]', 'instanceContentId': '30077'}；stats_duty_chest_boss_reward_details:{'duty': '["樂欲之所甌博訥修道院"]', 'context': 'fight_chest', 'instanceContentId': '30077'}
+- 25076 管弦樂琴樂譜：異形之人 ← stats_instance_item_edges:{'duty': '["樂欲之所甌博訥修道院"]', 'instanceContentId': '30077'}；stats_duty_chest_boss_reward_details:{'duty': '["樂欲之所甌博訥修道院"]', 'context': 'fight_chest', 'instanceContentId': '30077'}
+- 25077 管弦樂琴樂譜：Ultema The Perfect Body! ← stats_instance_item_edges:{'duty': '["樂欲之所甌博訥修道院"]', 'instanceContentId': '30077'}；stats_duty_chest_boss_reward_details:{'duty': '["樂欲之所甌博訥修道院"]', 'context': 'fight_chest', 'instanceContentId': '30077'}
+- 25086 陳舊的樂譜：雲蒸龍變 ← stats_instance_item_edges:{'duty': '["極 青龍征魂戰"]', 'instanceContentId': '20061'}；stats_duty_chest_boss_reward_details:{'duty': '["極 青龍征魂戰"]', 'context': 'fight_chest', 'instanceContentId': '20061'}
+- 27905 管弦樂琴樂譜：烈火與利劍 ← stats_instance_item_edges:{'duty': '["殺戮鄉村水灘村"]', 'instanceContentId': '72'}；stats_duty_chest_boss_reward_details:{'duty': '["殺戮鄉村水灘村"]', 'context': 'fight_chest', 'instanceContentId': '72'}
+- 27906 管弦樂琴樂譜：虛構 ← stats_instance_item_edges:{'duty': '["水妖幻園多恩美格禁園"]', 'instanceContentId': '65'}；stats_duty_chest_boss_reward_details:{'duty': '["水妖幻園多恩美格禁園"]', 'context': 'fight_chest', 'instanceContentId': '65'}
+- 27907 管弦樂琴樂譜：解讀 ← stats_instance_item_edges:{'duty': '["文明古跡奇坦那神影洞"]', 'instanceContentId': '66'}；stats_duty_chest_boss_reward_details:{'duty': '["文明古跡奇坦那神影洞"]', 'context': 'fight_chest', 'instanceContentId': '66'}
+- 27908 管弦樂琴樂譜：幽深 ← stats_instance_item_edges:{'duty': '["避暑離宮馬利卡大井"]', 'instanceContentId': '69'}；stats_duty_chest_boss_reward_details:{'duty': '["避暑離宮馬利卡大井"]', 'context': 'fight_chest', 'instanceContentId': '69'}
+- 27909 管弦樂琴樂譜：凶獸腹中 ← stats_instance_item_edges:{'duty': '["偽造天界格魯格火山"]', 'instanceContentId': '70'}；stats_duty_chest_boss_reward_details:{'duty': '["偽造天界格魯格火山"]', 'context': 'fight_chest', 'instanceContentId': '70'}
+- 27910 管弦樂琴樂譜：末日時刻 ← stats_instance_item_edges:{'duty': '["終末幻想亞馬烏羅提"]', 'instanceContentId': '67'}；stats_duty_chest_boss_reward_details:{'duty': '["終末幻想亞馬烏羅提"]', 'context': 'fight_chest', 'instanceContentId': '67'}
+- 27911 管弦樂琴樂譜：無影之影 ← stats_instance_item_edges:{'duty': '["創造機構阿尼德羅學院"]', 'instanceContentId': '71'}；stats_duty_chest_boss_reward_details:{'duty': '["創造機構阿尼德羅學院"]', 'context': 'fight_chest', 'instanceContentId': '71'}
+- 27912 管弦樂琴樂譜：一瞬千里 ← stats_instance_item_edges:{'duty': '["異界遺構希爾科斯孿晶塔"]', 'instanceContentId': '68'}；stats_duty_chest_boss_reward_details:{'duty': '["異界遺構希爾科斯孿晶塔"]', 'context': 'fight_chest', 'instanceContentId': '68'}
+- 27913 管弦樂琴樂譜：異形 ← stats_instance_item_edges:{'duty': '["巨砲要塞帝國白山堡"]', 'instanceContentId': '55'}；stats_duty_chest_boss_reward_details:{'duty': '["巨砲要塞帝國白山堡"]', 'context': 'fight_chest', 'instanceContentId': '55'}
+- 27915 管弦樂琴樂譜：Force Your Way ← stats_instance_item_edges:{'duty': '["伊甸希望樂園 覺醒之章1"]', 'instanceContentId': '30078'}；stats_instance_item_edges:{'duty': '["伊甸希望樂園 覺醒之章2"]', 'instanceContentId': '30082'}；stats_duty_chest_boss_reward_details:{'duty': '["伊甸希望樂園 覺醒之章1"]', 'context': 'fight_chest', 'instanceContentId': '30078'}（共 4 筆）
+- 27916 管弦樂琴樂譜：地裂 ← stats_instance_item_edges:{'duty': '["伊甸希望樂園 覺醒之章4"]', 'instanceContentId': '30084'}；stats_duty_chest_boss_reward_details:{'duty': '["伊甸希望樂園 覺醒之章4"]', 'context': 'fight_chest', 'instanceContentId': '30084'}
+- 27919 管弦樂琴樂譜：神龍見尾（Journeys） ← Orchestrion#305 透過道具序號獲得
+- 27920 管弦樂琴樂譜：Escape（Journeys） ← Orchestrion#306 透過道具序號獲得
+- 27921 陳舊的樂譜：天使醒來 ← stats_instance_item_edges:{'duty': '["極 緹坦妮雅殲滅戰"]', 'instanceContentId': '20063'}；stats_duty_chest_boss_reward_details:{'duty': '["極 緹坦妮雅殲滅戰"]', 'context': 'fight_chest', 'instanceContentId': '20063'}
+- 27922 陳舊的樂譜：精神錯亂 ← stats_instance_item_edges:{'duty': '["極 無瑕靈君殲滅戰"]', 'instanceContentId': '20065'}；stats_duty_chest_boss_reward_details:{'duty': '["極 無瑕靈君殲滅戰"]', 'context': 'fight_chest', 'instanceContentId': '20065'}
+- 28061 管弦樂琴樂譜：耀眼浪蒼 ← stats_instance_item_edges:{'duty': '["伊甸希望樂園 覺醒之章3"]', 'instanceContentId': '30080'}；stats_duty_chest_boss_reward_details:{'duty': '["伊甸希望樂園 覺醒之章3"]', 'context': 'fight_chest', 'instanceContentId': '30080'}
+- 28888 管弦樂琴樂譜：華美宮殿 ← stats_instance_item_edges:{'duty': '["魔法宮殿宇宙宮"]', 'instanceContentId': '73'}；stats_duty_chest_boss_reward_details:{'duty': '["魔法宮殿宇宙宮"]', 'context': 'fight_chest', 'instanceContentId': '73'}
+- 28895 管弦樂琴樂譜：遺留之所／斜光 ← stats_instance_item_edges:{'duty': '["複製工廠廢墟"]', 'instanceContentId': '30087'}；stats_duty_chest_boss_reward_details:{'duty': '["複製工廠廢墟"]', 'context': 'fight_chest', 'instanceContentId': '30087'}
+- 28896 管弦樂琴樂譜：終結之音 ← stats_instance_item_edges:{'duty': '["希望之砲臺：“塔”"]', 'instanceContentId': '30105'}；stats_duty_chest_boss_reward_details:{'duty': '["希望之砲臺：“塔”"]', 'context': 'fight_chest', 'instanceContentId': '30105'}
+- 28898 管弦樂琴樂譜：異物顯現 ← stats_instance_item_edges:{'duty': '["複製工廠廢墟"]', 'instanceContentId': '30087'}；stats_duty_chest_boss_reward_details:{'duty': '["複製工廠廢墟"]', 'context': 'fight_chest', 'instanceContentId': '30087'}
+- 28899 管弦樂琴樂譜：遠古之歌／贖罪 ← stats_instance_item_edges:{'duty': '["複製工廠廢墟"]', 'instanceContentId': '30087'}；stats_duty_chest_boss_reward_details:{'duty': '["複製工廠廢墟"]', 'context': 'fight_chest', 'instanceContentId': '30087'}
+- 28900 管弦樂琴樂譜：雙極的惡夢 ← stats_instance_item_edges:{'duty': '["複製工廠廢墟"]', 'instanceContentId': '30087'}；stats_duty_chest_boss_reward_details:{'duty': '["複製工廠廢墟"]', 'context': 'fight_chest', 'instanceContentId': '30087'}
+- 28901 管弦樂琴樂譜：Weight of the World／Prelude Version ← stats_instance_item_edges:{'duty': '["複製工廠廢墟"]', 'instanceContentId': '30087'}；stats_duty_chest_boss_reward_details:{'duty': '["複製工廠廢墟"]', 'context': 'fight_chest', 'instanceContentId': '30087'}
+- 28902 管弦樂琴樂譜：月讀命之歌（Orchestral） ← Orchestrion#358 透過道具序號獲得
+- 28903 管弦樂琴樂譜：神龍見尾（Orchestral） ← Orchestrion#359 透過道具序號獲得
+- 28904 陳舊的樂譜：不滅孤念 ← stats_instance_item_edges:{'duty': '["極 黑迪斯殲滅戰"]', 'instanceContentId': '20067'}；stats_duty_chest_boss_reward_details:{'duty': '["極 黑迪斯殲滅戰"]', 'context': 'fight_chest', 'instanceContentId': '20067'}
+- 30248 管弦樂琴樂譜：雷轟電轉 ← stats_instance_item_edges:{'duty': '["伊甸希望樂園 共鳴之章1"]', 'instanceContentId': '30088'}；stats_duty_chest_boss_reward_details:{'duty': '["伊甸希望樂園 共鳴之章1"]', 'context': 'fight_chest', 'instanceContentId': '30088'}
+- 30249 管弦樂琴樂譜：原始的墮天使 ← stats_instance_item_edges:{'duty': '["伊甸希望樂園 共鳴之章2"]', 'instanceContentId': '30090'}；stats_duty_chest_boss_reward_details:{'duty': '["伊甸希望樂園 共鳴之章2"]', 'context': 'fight_chest', 'instanceContentId': '30090'}
+- 30255 管弦樂琴樂譜：潛伏於沙 ← stats_instance_item_edges:{'duty': '["黑風海底阿尼德羅追憶館"]', 'instanceContentId': '74'}；stats_duty_chest_boss_reward_details:{'duty': '["黑風海底阿尼德羅追憶館"]', 'context': 'fight_chest', 'instanceContentId': '74'}
+- 30268 陳舊的樂譜：究極武器（蠻荒神影） ← stats_instance_item_edges:{'duty': '["極 紅寶石武器破壞作戰"]', 'instanceContentId': '20069'}；stats_duty_chest_boss_reward_details:{'duty': '["極 紅寶石武器破壞作戰"]', 'context': 'fight_chest', 'instanceContentId': '20069'}
+- 31664 管弦樂琴樂譜：博茲雅的微風 ← stats_container_loot_edges:{'container': '南方戰線上鎖的寶箱', 'containerId': '31357'}
+- 31667 管弦樂琴樂譜：潛入（Zodiac Age Version） ← Orchestrion#390 「南方博茲雅戰線」的「帝國湖岸堡攻城戰」獲得
+- 31668 管弦樂琴樂譜：召喚獸戰（Zodiac Age Version） ← Orchestrion#391 「南方博茲雅戰線」的「帝國湖岸堡攻城戰」獲得
+- 31669 管弦樂琴樂譜：死鬥（Zodiac Age Version） ← Orchestrion#392 「南方博茲雅戰線」的「帝國湖岸堡攻城戰」獲得
+- 31670 管弦樂琴樂譜：異路同歸 ← stats_instance_item_edges:{'duty': '["漆黑決戰諾弗蘭特"]', 'instanceContentId': '75'}；stats_duty_chest_boss_reward_details:{'duty': '["漆黑決戰諾弗蘭特"]', 'context': 'fight_chest', 'instanceContentId': '75'}
+- 31671 管弦樂琴樂譜：宿命 ← Orchestrion#394 潛水艇探索獲得
+- 31678 管弦樂琴樂譜：謊言之城 ← stats_instance_item_edges:{'duty': '["人偶軍事基地"]', 'instanceContentId': '30096'}；stats_duty_chest_boss_reward_details:{'duty': '["人偶軍事基地"]', 'context': 'fight_chest', 'instanceContentId': '30096'}
+- 31679 管弦樂琴樂譜：祖母／破壞 ← stats_instance_item_edges:{'duty': '["人偶軍事基地"]', 'instanceContentId': '30096'}；stats_duty_chest_boss_reward_details:{'duty': '["人偶軍事基地"]', 'context': 'fight_chest', 'instanceContentId': '30096'}
+- 31680 管弦樂琴樂譜：異形的末路 ← stats_instance_item_edges:{'duty': '["人偶軍事基地"]', 'instanceContentId': '30096'}；stats_duty_chest_boss_reward_details:{'duty': '["人偶軍事基地"]', 'context': 'fight_chest', 'instanceContentId': '30096'}
+- 31681 管弦樂琴樂譜：天降之力～破壞一切的黑色巨人／混合版 ← stats_instance_item_edges:{'duty': '["人偶軍事基地"]', 'instanceContentId': '30096'}；stats_duty_chest_boss_reward_details:{'duty': '["人偶軍事基地"]', 'context': 'fight_chest', 'instanceContentId': '30096'}
+- 31682 管弦樂琴樂譜：幽冥水底（Scions & Sinners） ← Orchestrion#405 透過道具序號獲得
+- 31683 管弦樂琴樂譜：一瞬千里（Scions & Sinners：Band） ← Orchestrion#406 透過道具序號獲得
+- 31687 陳舊的樂譜：To the Edge ← stats_instance_item_edges:{'duty': '["極 光之戰士殲滅戰"]', 'instanceContentId': '20072'}；stats_duty_chest_boss_reward_details:{'duty': '["極 光之戰士殲滅戰"]', 'context': 'fight_chest', 'instanceContentId': '20072'}
+- 33113 管弦樂琴樂譜：無言之戰（Zodiac Age Version） ← Orchestrion#414 「天佑女王」的「女王古殿」獲得
+- 33115 管弦樂琴樂譜：剛出爐的仙子豬 ← stats_instance_item_edges:{'duty': '["魔術工坊瑪托雅工作室"]', 'instanceContentId': '76'}；stats_duty_chest_boss_reward_details:{'duty': '["魔術工坊瑪托雅工作室"]', 'context': 'fight_chest', 'instanceContentId': '76'}
+- 33117 管弦樂琴樂譜：The Legendary Beast ← stats_instance_item_edges:{'duty': '["伊甸希望樂園 再生之章3"]', 'instanceContentId': '30101'}；stats_duty_chest_boss_reward_details:{'duty': '["伊甸希望樂園 再生之章3"]', 'context': 'fight_chest', 'instanceContentId': '30101'}
+- 33118 管弦樂琴樂譜：不會失效的約定 ← stats_instance_item_edges:{'duty': '["伊甸希望樂園 再生之章4"]', 'instanceContentId': '30103'}；stats_duty_chest_boss_reward_details:{'duty': '["伊甸希望樂園 再生之章4"]', 'context': 'fight_chest', 'instanceContentId': '30103'}
+- 33119 管弦樂琴樂譜：The Extreme ← stats_instance_item_edges:{'duty': '["伊甸零式希望樂園 再生之章4"]', 'instanceContentId': '30104'}；stats_duty_chest_boss_reward_details:{'duty': '["伊甸零式希望樂園 再生之章4"]', 'context': 'fight_chest', 'instanceContentId': '30104'}
+- 33120 管弦樂琴樂譜：復仇 ← Orchestrion#421 潛水艇探索獲得
+- 33126 管弦樂琴樂譜：戰神的教義 ← Orchestrion#427 蒼天街的「咕波好運道」獲得
+- 33128 管弦樂琴樂譜：華彩的夜空 ← Orchestrion#429 蒼天街的「咕波好運道」獲得
+- 33131 管弦樂琴樂譜：跳舞娃娃卡爾克布莉娜 ～蒼天～ ← stats_instance_item_edges:{'duty': '["星海空間顛倒塔"]', 'instanceContentId': '43'}；stats_duty_chest_boss_reward_details:{'duty': '["星海空間顛倒塔"]', 'context': 'fight_chest', 'instanceContentId': '43'}
+- 33132 管弦樂琴樂譜：凶兆（Piano Collections） ← InstanceContent#5062.15
+- 33135 陳舊的樂譜：漆黑王狼重現世間 ← stats_instance_item_edges:{'duty': '["極 綠寶石武器破壞作戰"]', 'instanceContentId': '20074'}；stats_duty_chest_boss_reward_details:{'duty': '["極 綠寶石武器破壞作戰"]', 'context': 'fight_chest', 'instanceContentId': '20074'}
+- 33818 陳舊的樂譜：孤兒們的戰鬥 ← stats_instance_item_edges:{'duty': '["極 鑽石武器捕獲作戰"]', 'instanceContentId': '20076'}；stats_duty_chest_boss_reward_details:{'duty': '["極 鑽石武器捕獲作戰"]', 'context': 'fight_chest', 'instanceContentId': '20076'}
+- 33840 管弦樂琴樂譜：憤怒的惡魔 ← stats_instance_item_edges:{'duty': '[]', 'instanceContentId': '-673'}
+- 33841 管弦樂琴樂譜：烈火七部族 ← stats_instance_item_edges:{'duty': '["黃金平原帕戈爾贊草原"]', 'instanceContentId': '77'}；stats_duty_chest_boss_reward_details:{'duty': '["黃金平原帕戈爾贊草原"]', 'context': 'fight_chest', 'instanceContentId': '77'}
+- 33842 管弦樂琴樂譜：追悼 ← stats_instance_item_edges:{'duty': '["希望之砲臺：“塔”"]', 'instanceContentId': '30105'}；stats_duty_chest_boss_reward_details:{'duty': '["希望之砲臺：“塔”"]', 'context': 'fight_chest', 'instanceContentId': '30105'}
+- 33843 管弦樂琴樂譜：艾米爾／絕望 ← stats_instance_item_edges:{'duty': '["希望之砲臺：“塔”"]', 'instanceContentId': '30105'}；stats_duty_chest_boss_reward_details:{'duty': '["希望之砲臺：“塔”"]', 'context': 'fight_chest', 'instanceContentId': '30105'}
+- 33844 管弦樂琴樂譜：凱寧／FINAL FANTASY 主題曲版 ← stats_instance_item_edges:{'duty': '["希望之砲臺：“塔”"]', 'instanceContentId': '30105'}；stats_duty_chest_boss_reward_details:{'duty': '["希望之砲臺：“塔”"]', 'context': 'fight_chest', 'instanceContentId': '30105'}
+- 33848 管弦樂琴樂譜：蓄意 ← Orchestrion#442 潛水艇探索獲得
+- 33907 管弦樂琴樂譜：終結之音：丁 ← stats_instance_item_edges:{'duty': '["希望之砲臺：“塔”"]', 'instanceContentId': '30105'}；stats_duty_chest_boss_reward_details:{'duty': '["希望之砲臺：“塔”"]', 'context': 'fight_chest', 'instanceContentId': '30105'}
+- 36347 管弦樂琴樂譜：佐特塔 ← stats_instance_item_edges:{'duty': '["異形樓閣佐特塔"]', 'instanceContentId': '78'}；stats_duty_chest_boss_reward_details:{'duty': '["異形樓閣佐特塔"]', 'context': 'fight_chest', 'instanceContentId': '78'}
+- 36348 管弦樂琴樂譜：加雷馬快列 ← stats_instance_item_edges:{'duty': '["魔導神門巴別塔"]', 'instanceContentId': '80'}；stats_duty_chest_boss_reward_details:{'duty': '["魔導神門巴別塔"]', 'context': 'fight_chest', 'instanceContentId': '80'}
+- 36349 管弦樂琴樂譜：天空燃燒之日 ← stats_instance_item_edges:{'duty': '["末日樹海萬相森國"]', 'instanceContentId': '83'}；stats_duty_chest_boss_reward_details:{'duty': '["末日樹海萬相森國"]', 'context': 'fight_chest', 'instanceContentId': '83'}
+- 36350 管弦樂琴樂譜：創造之奇蹟 ← stats_instance_item_edges:{'duty': '["創造環境極北造物院"]', 'instanceContentId': '82'}；stats_duty_chest_boss_reward_details:{'duty': '["創造環境極北造物院"]', 'context': 'fight_chest', 'instanceContentId': '82'}
+- 36351 管弦樂琴樂譜：星海 ← stats_instance_item_edges:{'duty': '["星海深幽尋因星晶鏡"]', 'instanceContentId': '81'}；stats_duty_chest_boss_reward_details:{'duty': '["星海深幽尋因星晶鏡"]', 'context': 'fight_chest', 'instanceContentId': '81'}
+- 36352 管弦樂琴樂譜：先逝的群星 ← stats_instance_item_edges:{'duty': '["最終幻想末世終跡"]', 'instanceContentId': '84'}；stats_duty_chest_boss_reward_details:{'duty': '["最終幻想末世終跡"]', 'context': 'fight_chest', 'instanceContentId': '84'}
+- 36353 管弦樂琴樂譜：開開心心胡蘿蔔 ← stats_instance_item_edges:{'duty': '["樂園都市笑笑鎮"]', 'instanceContentId': '85'}；stats_duty_chest_boss_reward_details:{'duty': '["樂園都市笑笑鎮"]', 'context': 'fight_chest', 'instanceContentId': '85'}
+- 36357 管弦樂琴樂譜：懲戒的鐐銬 ← stats_instance_item_edges:{'duty': '["萬魔殿 邊境之獄3"]', 'instanceContentId': '30109'}；stats_duty_chest_boss_reward_details:{'duty': '["萬魔殿 邊境之獄3"]', 'context': 'fight_chest', 'instanceContentId': '30109'}
+- 36358 管弦樂琴樂譜：此處有獅 ← stats_instance_item_edges:{'duty': '["萬魔殿 邊境之獄4"]', 'instanceContentId': '30107'}；stats_duty_chest_boss_reward_details:{'duty': '["萬魔殿 邊境之獄4"]', 'context': 'fight_chest', 'instanceContentId': '30107'}
+- 36368 管弦樂琴樂譜：鋒芒 ← stats_instance_item_edges:{'duty': '["驚奇百寶城"]', 'instanceContentId': '55009'}
+- 36369 管弦樂琴樂譜：終局 ← stats_instance_item_edges:{'duty': '["驚奇百寶城"]', 'instanceContentId': '55009'}
+- 36372 管弦樂琴樂譜：通向黎明 ← stats_instance_item_edges:{'duty': '["漂流海域賽蓮海"]', 'instanceContentId': '52'}；stats_duty_chest_boss_reward_details:{'duty': '["漂流海域賽蓮海"]', 'context': 'fight_chest', 'instanceContentId': '52'}
+- 36373 管弦樂琴樂譜：邪龍咆哮 ← stats_instance_item_edges:{'duty': '["邪龍王座龍巢神殿"]', 'instanceContentId': '39'}；stats_duty_chest_boss_reward_details:{'duty': '["邪龍王座龍巢神殿"]', 'context': 'fight_chest', 'instanceContentId': '39'}
+- 36378 陳舊的樂譜：ENDCALLER ← stats_instance_item_edges:{'duty': '["極 佐狄亞克殲滅戰"]', 'instanceContentId': '20081'}；stats_duty_chest_boss_reward_details:{'duty': '["極 佐狄亞克殲滅戰"]', 'context': 'fight_chest', 'instanceContentId': '20081'}
+- 36379 陳舊的樂譜：Your Answer ← stats_instance_item_edges:{'duty': '["極 海德林殲滅戰"]', 'instanceContentId': '20078'}；stats_duty_chest_boss_reward_details:{'duty': '["極 海德林殲滅戰"]', 'context': 'fight_chest', 'instanceContentId': '20078'}
+- 37411 管弦樂琴樂譜：打開的地圖 ← stats_instance_item_edges:{'duty': '["近東秘寶阿爾扎達爾海底遺跡群"]', 'instanceContentId': '87'}；stats_duty_chest_boss_reward_details:{'duty': '["近東秘寶阿爾扎達爾海底遺跡群"]', 'context': 'fight_chest', 'instanceContentId': '87'}
+- 37416 管弦樂琴樂譜：巡禮者之路 ← stats_instance_item_edges:{'duty': '["燦爛神域阿格萊亞"]', 'instanceContentId': '30115'}；stats_duty_chest_boss_reward_details:{'duty': '["燦爛神域阿格萊亞"]', 'context': 'fight_chest', 'instanceContentId': '30115'}
+- 37417 管弦樂琴樂譜：威光 ← stats_instance_item_edges:{'duty': '["燦爛神域阿格萊亞"]', 'instanceContentId': '30115'}；stats_duty_chest_boss_reward_details:{'duty': '["燦爛神域阿格萊亞"]', 'context': 'fight_chest', 'instanceContentId': '30115'}
+- 37418 管弦樂琴樂譜：生命的天平 ← stats_instance_item_edges:{'duty': '["燦爛神域阿格萊亞"]', 'instanceContentId': '30115'}；stats_duty_chest_boss_reward_details:{'duty': '["燦爛神域阿格萊亞"]', 'context': 'fight_chest', 'instanceContentId': '30115'}
+- 37433 管弦樂琴樂譜：猶如夏雨 ← stats_instance_item_edges:{'duty': '["空中神域不獲島"]', 'instanceContentId': '33'}；stats_duty_chest_boss_reward_details:{'duty': '["空中神域不獲島"]', 'context': 'fight_chest', 'instanceContentId': '33'}
+- 37434 管弦樂琴樂譜：墮落 ← stats_instance_item_edges:{'duty': '["冰雪廢堡暮衛塔"]', 'instanceContentId': '36'}；stats_duty_chest_boss_reward_details:{'duty': '["冰雪廢堡暮衛塔"]', 'context': 'fight_chest', 'instanceContentId': '36'}
+- 37441 陳舊的樂譜：終結之戰 ← stats_instance_item_edges:{'duty': '["終極之戰"]', 'instanceContentId': '20083'}；stats_duty_chest_boss_reward_details:{'duty': '["終極之戰"]', 'context': 'fight_chest', 'instanceContentId': '20083'}
+- 38630 管弦樂琴樂譜：特羅亞國 ～曉月～ ← stats_instance_item_edges:{'duty': '["異界孤城特羅亞宮廷"]', 'instanceContentId': '88'}；stats_duty_chest_boss_reward_details:{'duty': '["異界孤城特羅亞宮廷"]', 'context': 'fight_chest', 'instanceContentId': '88'}
+- 38631 管弦樂琴樂譜：戰鬥2（FINAL FANTASY IV） ～曉月～ ← stats_instance_item_edges:{'duty': '["異界孤城特羅亞宮廷"]', 'instanceContentId': '88'}；stats_duty_chest_boss_reward_details:{'duty': '["異界孤城特羅亞宮廷"]', 'context': 'fight_chest', 'instanceContentId': '88'}
+- 38633 管弦樂琴樂譜：Silent Scream ← stats_instance_item_edges:{'duty': '["萬魔殿 煉淨之獄1"]', 'instanceContentId': '30116'}
+- 38634 管弦樂琴樂譜：Scream ← stats_instance_item_edges:{'duty': '["萬魔殿 煉淨之獄3"]', 'instanceContentId': '30118'}
+- 38635 管弦樂琴樂譜：Embers ← stats_instance_item_edges:{'duty': '["萬魔殿 煉淨之獄4"]', 'instanceContentId': '30122'}
+- 38636 管弦樂琴樂譜：White Stone Black ← stats_instance_item_edges:{'duty': '["零式萬魔殿 煉淨之獄4"]', 'instanceContentId': '30123'}
+- 38641 管弦樂琴樂譜：雙蛇黨統合司令部 ← GCScripShopItem#16.0
+- 38642 管弦樂琴樂譜：黑渦司令部 ← GCScripShopItem#7.0
+- 38643 管弦樂琴樂譜：不滅隊作戰總部 ← GCScripShopItem#25.0
+- 38644 管弦樂琴樂譜：露水之玉，明月之光 ← GCScripShopItem#16.0
+- 38645 管弦樂琴樂譜：海上漣漪 ← GCScripShopItem#7.0
+- 38646 管弦樂琴樂譜：沙中秘密 ← GCScripShopItem#25.0
+- 38648 管弦樂琴樂譜：鐘聲 ← stats_instance_item_edges:{'duty': '["聖教中樞伊修加爾德教皇廳"]', 'instanceContentId': '34'}；stats_duty_chest_boss_reward_details:{'duty': '["聖教中樞伊修加爾德教皇廳"]', 'context': 'fight_chest', 'instanceContentId': '34'}
+- 38649 管弦樂琴樂譜：聖痕 ← stats_instance_item_edges:{'duty': '["聖教中樞伊修加爾德教皇廳"]', 'instanceContentId': '34'}；stats_duty_chest_boss_reward_details:{'duty': '["聖教中樞伊修加爾德教皇廳"]', 'context': 'fight_chest', 'instanceContentId': '34'}
+- 38658 陳舊的樂譜：高貝扎四天王之戰 ← stats_instance_item_edges:{'duty': '["極 巴爾巴莉希亞殲滅戰"]', 'instanceContentId': '20085'}；stats_duty_chest_boss_reward_details:{'duty': '["極 巴爾巴莉希亞殲滅戰"]', 'context': 'fight_chest', 'instanceContentId': '20085'}
+- 39582 陳舊的樂譜：Forged in Crimson　～紅蓮的求道者～ ← stats_instance_item_edges:{'duty': '["極 盧比坎特殲滅戰"]', 'instanceContentId': '20087'}
+- 39598 管弦樂琴樂譜：洞中青輝 ← stats_instance_item_edges:{'duty': '["雪山奧窟冥魂石洞"]', 'instanceContentId': '89'}
+- 39599 管弦樂琴樂譜：禁地優雷卡 ～曉月～ ← Orchestrion#568 「正統優雷卡」中埋藏的寶藏獲得
+- 39600 管弦樂琴樂譜：眾神的寵愛 ← InstanceContent#5079.14；stats_instance_item_edges:{'duty': '["喜悅神域歐芙洛緒涅"]', 'instanceContentId': '30125'}
+- 39601 管弦樂琴樂譜：躍動的大地 ← stats_instance_item_edges:{'duty': '["喜悅神域歐芙洛緒涅"]', 'instanceContentId': '30125'}
+- 39602 管弦樂琴樂譜：滿月之夜 ← stats_instance_item_edges:{'duty': '["喜悅神域歐芙洛緒涅"]', 'instanceContentId': '30125'}
+- 39603 管弦樂琴樂譜：勝利的號角 ～新生～ ← stats_instance_item_edges:{'duty': '["厄爾庇斯育體寶殿"]', 'instanceContentId': '55011'}
+- 39604 管弦樂琴樂譜：險技 ← stats_instance_item_edges:{'duty': '["驚奇百寶城"]', 'instanceContentId': '55009'}；stats_instance_item_edges:{'duty': '["厄爾庇斯育體寶殿"]', 'instanceContentId': '55011'}
+- 39610 管弦樂琴樂譜：神聖的教導 ← stats_instance_item_edges:{'duty': '["黑渦傳說破艦島"]', 'instanceContentId': '45'}
+- 39614 管弦樂琴樂譜：掠奪者的財寶 ← stats_container_loot_edges:{'container': '銀輝寶藏', 'containerId': '38945'}；stats_container_loot_edges:{'container': '金輝寶藏', 'containerId': '38946'}
+- 39615 管弦樂琴樂譜：水晶雨 ← stats_container_loot_edges:{'container': '銀輝寶藏', 'containerId': '38945'}；stats_container_loot_edges:{'container': '金輝寶藏', 'containerId': '38946'}
+- 39618 管弦樂琴樂譜：夢中的天空 ← Orchestrion#587 潛水艇探索獲得
+- 40702 陳舊的樂譜：虛無界的救贖者 ← stats_instance_item_edges:{'duty': '["極 高貝扎殲滅戰"]', 'instanceContentId': '20090'}
+- 40706 管弦樂琴樂譜：星球的嘆息 ← stats_instance_item_edges:{'duty': '["間歇靈泉哈姆島"]', 'instanceContentId': '90'}
+- 40708 管弦樂琴樂譜：One Amongst the Weary ← stats_instance_item_edges:{'duty': '["萬魔殿 荒天之獄1"]', 'instanceContentId': '30126'}；stats_instance_item_edges:{'duty': '["萬魔殿 荒天之獄2"]', 'instanceContentId': '30128'}
+- 40709 管弦樂琴樂譜：Fleeting Moment ← stats_instance_item_edges:{'duty': '["萬魔殿 荒天之獄3"]', 'instanceContentId': '30130'}
+- 40710 管弦樂琴樂譜：Athena, the Tireless One ← stats_instance_item_edges:{'duty': '["萬魔殿 荒天之獄4"]', 'instanceContentId': '30132'}
+- 40711 管弦樂琴樂譜：Ultema The Perfect Body! ～曉月～ ← stats_instance_item_edges:{'duty': '["零式萬魔殿 荒天之獄4"]', 'instanceContentId': '30133'}
+- 41654 陳舊的樂譜：最後之戰（FINAL FANTASY IV） ← stats_instance_item_edges:{'duty': '["極 澤羅姆斯殲滅戰"]', 'instanceContentId': '20092'}
+- 41657 管弦樂琴樂譜：巴隆王國 ～曉月～ ← stats_instance_item_edges:{'duty': '["異界深淵月面地下溪谷"]', 'instanceContentId': '91'}
+- 41659 管弦樂琴樂譜：心願如風隨行 ← stats_instance_item_edges:{'duty': '["榮華神域塔利亞"]', 'instanceContentId': '30134'}
+- 41660 管弦樂琴樂譜：熱情的奔流 ← stats_instance_item_edges:{'duty': '["榮華神域塔利亞"]', 'instanceContentId': '30134'}
+- 41661 管弦樂琴樂譜：艾奧傑亞神話 ← stats_instance_item_edges:{'duty': '["榮華神域塔利亞"]', 'instanceContentId': '30134'}
+- 41664 管弦樂琴樂譜：槍旗飄揚 ← Orchestrion#650 潛水艇探索獲得
+- 41665 管弦樂琴樂譜：不屈不撓 ← Orchestrion#651 潛水艇探索獲得
+- 44295 管弦樂琴樂譜：海牛逆流而上 ← stats_instance_item_edges:{'duty': '["叢林激流生息河岸"]', 'instanceContentId': '94'}
+- 44296 管弦樂琴樂譜：高聳入雲 ← stats_instance_item_edges:{'duty': '["通天絕壁沃克佐莫山"]', 'instanceContentId': '92'}
+- 44297 管弦樂琴樂譜：樹海深處之夢 ← stats_instance_item_edges:{'duty': '["神聖禁地深空天坑"]', 'instanceContentId': '96'}
+- 44298 管弦樂琴樂譜：火花與閃光 ← stats_instance_item_edges:{'duty': '["前哨基地先鋒營"]', 'instanceContentId': '97'}
+- 44299 管弦樂琴樂譜：解剖生命 ← stats_instance_item_edges:{'duty': '["魂魄工廠創生設施"]', 'instanceContentId': '93'}
+- 44300 管弦樂琴樂譜：無盡的旅路 ← stats_instance_item_edges:{'duty': '["記憶幻想亞歷山德里亞"]', 'instanceContentId': '95'}
+- 44301 管弦樂琴樂譜：紅土大地恩惠 ← stats_instance_item_edges:{'duty': '["荒野秘境仙人掌谷"]', 'instanceContentId': '98'}
+- 44302 管弦樂琴樂譜：不見月明的小丑 ～黃金～ ← stats_instance_item_edges:{'duty': '["惡夢樂園迷途鬼區"]', 'instanceContentId': '99'}
+- 44305 管弦樂琴樂譜：It's Showtime! ← stats_instance_item_edges:{'duty': '["阿卡狄亞登天鬥技場 輕量級1"]', 'instanceContentId': '30135'}
+- 44306 管弦樂琴樂譜：Bee My Honey ← stats_instance_item_edges:{'duty': '["阿卡狄亞登天鬥技場 輕量級2"]', 'instanceContentId': '30137'}
+- 44307 管弦樂琴樂譜：Burning Souls ← stats_instance_item_edges:{'duty': '["阿卡狄亞登天鬥技場 輕量級3"]', 'instanceContentId': '30139'}
+- 44308 管弦樂琴樂譜：Give It All ← stats_instance_item_edges:{'duty': '["阿卡狄亞登天鬥技場 輕量級4"]', 'instanceContentId': '30141'}
+- 44309 管弦樂琴樂譜：A Risky Bet ← stats_instance_item_edges:{'duty': '["阿卡狄亞零式登天鬥技場 輕量級4"]', 'instanceContentId': '30142'}
+- 44322 管弦樂琴樂譜：此路不通 ← Orchestrion#685 尋寶獲得
+- 44326 管弦樂琴樂譜：地下湖的水滴 ← Orchestrion#689 潛水艇探索獲得
+- 44327 管弦樂琴樂譜：技師工坊 ← Orchestrion#690 潛水艇探索獲得
+- 44328 陳舊的樂譜：The Skyruin ← stats_instance_item_edges:{'duty': '["極 艷翼蛇鳥殲滅戰"]', 'instanceContentId': '20094'}
+- 44329 陳舊的樂譜：存在的理由 ← stats_instance_item_edges:{'duty': '["極 佐拉加殲滅戰"]', 'instanceContentId': '20097'}
+- 45007 管弦樂琴樂譜：兇猛的容器 ← stats_instance_item_edges:{'duty': '["廢棄據點玉韋亞瓦塔實驗站"]', 'instanceContentId': '100'}
+- 45037 管弦樂琴樂譜：自然的禮物 ← Orchestrion#723 潛水艇探索獲得
+- 45039 陳舊的樂譜：孤獨之路 ← stats_instance_item_edges:{'duty': '["極 永恆女王殲滅戰"]', 'instanceContentId': '20099'}
+- 46135 管弦樂琴樂譜：最後之戰（FINAL FANTASY IX） ～黃金～ ← Orchestrion#751 黃金篇主線劇情相關的高難度討伐戰「極？？？？殲滅戰」獲得
+（以最低品級參加時可提昇獲得機率）
+- 46136 管弦樂琴樂譜：追憶往昔 ← Orchestrion#752 「永久幽界中央終端」獲得
+- 46146 管弦樂琴樂譜：咖啡時間 ← Orchestrion#767 潛水艇探索獲得
+- 46155 管弦樂琴樂譜：萬花筒 ← Orchestrion#776 行星法恩娜的「宇宙好運道」獲得
+- 48210 管弦樂琴樂譜：觀星者 ← Orchestrion#736 渴望灣的「宇宙好運道」獲得
+- 48214 管弦樂琴樂譜：尋找公主 ～黃金～ ← stats_instance_item_edges:{'duty': '["王城遺跡永護塔底"]', 'instanceContentId': '101'}
+- 48215 管弦樂琴樂譜：Ride the Rhythm ← stats_instance_item_edges:{'duty': '["阿卡狄亞登天鬥技場 次重量級1"]', 'instanceContentId': '30145'}
+- 48216 管弦樂琴樂譜：Back to the Drawing Board ← stats_instance_item_edges:{'duty': '["阿卡狄亞登天鬥技場 次重量級2"]', 'instanceContentId': '30147'}
+- 48217 管弦樂琴樂譜：Not Afraid ← stats_instance_item_edges:{'duty': '["阿卡狄亞登天鬥技場 次重量級3"]', 'instanceContentId': '30149'}
+- 48218 管弦樂琴樂譜：Unleashed ← stats_instance_item_edges:{'duty': '["阿卡狄亞登天鬥技場 次重量級4"]', 'instanceContentId': '30151'}
+- 48219 管弦樂琴樂譜：Peerless ← stats_instance_item_edges:{'duty': '["阿卡狄亞零式登天鬥技場 次重量級4"]', 'instanceContentId': '30152'}
+- 48220 管弦樂琴樂譜：Echoes in the Distance ← Orchestrion#745 渴望灣的「宇宙好運道」獲得
+- 48221 管弦樂琴樂譜：Close in the Distance - Instrumental ← Orchestrion#746 渴望灣的「宇宙好運道」獲得
+- 48224 管弦樂琴樂譜：仰望黎明的天空 ← Orchestrion#749 潛水艇探索獲得
+- 48226 陳舊的樂譜：五月的玫瑰 ～黃金～ ← stats_instance_item_edges:{'duty': '["極 澤蓮尼亞殲滅戰"]', 'instanceContentId': '20101'}
+
+### outfit-piece（339）
+
+- 2638 南瓜頭 ← GilShopItem#262415.0；GilShopItem#262628.0
+- 2639 青嫩南瓜頭 ← GilShopItem#262415.0；GilShopItem#262628.0
+- 2640 白南瓜頭 ← GilShopItem#262415.0；GilShopItem#262628.0
+- 2641 成熟南瓜頭 ← GilShopItem#262415.0；GilShopItem#262628.0
+- 2643 馴鹿角 ← GilShopItem#262629.0；SpecialShop#1769485.8
+- 2645 天龍武士盔 ← GilShopItem#262423.0；GilShopItem#262630.0
+- 2646 朱漆天龍武士盔 ← GilShopItem#262423.0；GilShopItem#262630.0
+- 2647 金箔天龍武士盔 ← GilShopItem#262423.0；GilShopItem#262630.0
+- 2648 黑漆天龍武士盔 ← GilShopItem#262423.0；GilShopItem#262630.0
+- 2659 質樸蛋殼帽 ← GilShopItem#262460.0；GilShopItem#262633.0
+- 2671 陸行鳥蛋殼帽 ← GilShopItem#262460.0；GilShopItem#262633.0
+- 2707 迷彩蛋殼帽 ← GilShopItem#262460.0；GilShopItem#262633.0
+- 2751 三色蛋殼帽 ← GilShopItem#262460.0；GilShopItem#262633.0
+- 2809 暗黑蛋殼帽 ← GilShopItem#262460.0；GilShopItem#262633.0
+- 2966 馴鹿裝 ← GilShopItem#262629.0；SpecialShop#1769485.9
+- 2967 青藍君子浴衣 ← GilShopItem#262468.0；GilShopItem#262627.0；SpecialShop#1769612.18（共 4 筆）
+- 2968 碧綠君子浴衣 ← GilShopItem#262468.0；GilShopItem#262627.0；SpecialShop#1769612.19（共 4 筆）
+- 2969 墨黑君子浴衣 ← GilShopItem#262468.0；GilShopItem#262627.0；SpecialShop#1769612.20（共 4 筆）
+- 2970 丹紅淑女浴衣 ← GilShopItem#262469.0；GilShopItem#262627.0；SpecialShop#1769613.18（共 4 筆）
+- 2971 青藍淑女浴衣 ← GilShopItem#262469.0；GilShopItem#262627.0；SpecialShop#1769613.19（共 4 筆）
+- 2972 墨黑淑女浴衣 ← GilShopItem#262469.0；GilShopItem#262627.0；SpecialShop#1769613.20（共 4 筆）
+- 2973 火紅男式夏衣 ← GilShopItem#262468.0；GilShopItem#262626.0；SpecialShop#1769483.9（共 5 筆）
+- 2974 翠綠男式夏衣 ← GilShopItem#262468.0；GilShopItem#262626.0；SpecialShop#1769483.10（共 5 筆）
+- 2975 蔚藍男式夏衣 ← GilShopItem#262468.0；GilShopItem#262626.0；SpecialShop#1769483.11（共 5 筆）
+- 2976 金陽男式夏衣 ← GilShopItem#262468.0；GilShopItem#262626.0；SpecialShop#1769483.12（共 5 筆）
+- 2977 銀月男式夏衣 ← GilShopItem#262468.0；GilShopItem#262626.0；SpecialShop#1769483.13（共 5 筆）
+- 2978 火紅女式夏衣 ← GilShopItem#262469.0；GilShopItem#262626.0；SpecialShop#1769483.14（共 5 筆）
+- 2979 翠綠女式夏衣 ← GilShopItem#262469.0；GilShopItem#262626.0；SpecialShop#1769483.15（共 5 筆）
+- 2980 蔚藍女式夏衣 ← GilShopItem#262469.0；GilShopItem#262626.0；SpecialShop#1769483.16（共 5 筆）
+- 2981 金陽女式夏衣 ← GilShopItem#262469.0；GilShopItem#262626.0；SpecialShop#1769483.17（共 5 筆）
+- 2982 銀月女式夏衣 ← GilShopItem#262469.0；GilShopItem#262626.0；SpecialShop#1769483.18（共 5 筆）
+- 3280 墨黑君子束褲 ← GilShopItem#262468.0；GilShopItem#262627.0；SpecialShop#1769612.21（共 4 筆）
+- 3281 粉白君子束褲 ← GilShopItem#262468.0；GilShopItem#262627.0；SpecialShop#1769612.22（共 4 筆）
+- 3282 金黃君子束褲 ← GilShopItem#262468.0；GilShopItem#262627.0；SpecialShop#1769612.23（共 4 筆）
+- 3283 墨黑淑女束褲 ← GilShopItem#262469.0；GilShopItem#262627.0；SpecialShop#1769613.21（共 4 筆）
+- 3284 粉白淑女束褲 ← GilShopItem#262469.0；GilShopItem#262627.0；SpecialShop#1769613.22（共 4 筆）
+- 3285 金黃淑女束褲 ← GilShopItem#262469.0；GilShopItem#262627.0；SpecialShop#1769613.23（共 4 筆）
+- 3286 火紅男式夏褲 ← GilShopItem#262468.0；GilShopItem#262626.0；SpecialShop#1769483.19（共 5 筆）
+- 3287 翠綠男式夏褲 ← GilShopItem#262468.0；GilShopItem#262626.0；SpecialShop#1769483.20（共 5 筆）
+- 3288 蔚藍男式夏褲 ← GilShopItem#262468.0；GilShopItem#262626.0；SpecialShop#1769483.21（共 5 筆）
+- 3289 金陽男式夏褲 ← GilShopItem#262468.0；GilShopItem#262626.0；SpecialShop#1769483.22（共 5 筆）
+- 3290 銀月男式夏褲 ← GilShopItem#262468.0；GilShopItem#262626.0；SpecialShop#1769483.23（共 5 筆）
+- 3291 火紅女式夏褲 ← GilShopItem#262469.0；GilShopItem#262626.0；SpecialShop#1769483.24（共 5 筆）
+- 3292 翠綠女式夏褲 ← GilShopItem#262469.0；GilShopItem#262626.0；SpecialShop#1769483.25（共 5 筆）
+- 3293 蔚藍女式夏褲 ← GilShopItem#262469.0；GilShopItem#262626.0；SpecialShop#1769483.26（共 5 筆）
+- 3294 金陽女式夏褲 ← GilShopItem#262469.0；GilShopItem#262626.0；SpecialShop#1769483.27（共 5 筆）
+- 3295 銀月女式夏褲 ← GilShopItem#262469.0；GilShopItem#262626.0；SpecialShop#1769483.28（共 5 筆）
+- 3748 二齒木屐 ← GilShopItem#262468.0；GilShopItem#262627.0；SpecialShop#1769612.24（共 4 筆）
+- 3749 舟形木屐 ← GilShopItem#262469.0；GilShopItem#262627.0；SpecialShop#1769613.24（共 4 筆）
+- 4200 桃香 ← GilShopItem#262425.0；GilShopItem#262632.0；InstanceContent#30004.14
+- 4301 情人墜飾 ← GilShopItem#262424.0；GilShopItem#262631.0
+- 4302 白金情人墜飾 ← GilShopItem#262424.0；GilShopItem#262631.0
+- 4303 永戀之羈絆 ← GilShopItem#262424.0；GilShopItem#262631.0
+- 4404 質樸蛋戒指 ← GilShopItem#262460.0；GilShopItem#262633.0
+- 4405 暗黑蛋戒指 ← GilShopItem#262460.0；GilShopItem#262633.0
+- 4406 三色蛋戒指 ← GilShopItem#262460.0；GilShopItem#262633.0
+- 4407 迷彩蛋戒指 ← GilShopItem#262460.0；GilShopItem#262633.0
+- 4408 陸行鳥蛋戒指 ← GilShopItem#262460.0；GilShopItem#262633.0
+- 6033 怒火劍 ← SpecialShop#1769482.1
+- 6034 路希巨斧 ← SpecialShop#1769482.2
+- 6035 織女星指虎 ← SpecialShop#1769482.3
+- 6036 刃狀長矛 ← SpecialShop#1769482.4
+- 6037 逐星者 ← SpecialShop#1769482.5
+- 6038 鑲邊杖 ← SpecialShop#1769482.6
+- 6039 莫古利手杖 ← SpecialShop#1769482.7
+- 6040 魔導翼書 ← SpecialShop#1769482.8
+- 6041 聖府軍外套 ← SpecialShop#1769513.17；Quest#66692(閃光的女騎士).Reward[1]
+- 6042 聖府軍手套 ← SpecialShop#1769513.18；Quest#66689(未知的女騎士).Reward[1]
+- 6043 聖府軍短裙 ← SpecialShop#1769513.19；Quest#66690(異邦的女騎士).Reward[1]
+- 6044 聖府軍長靴 ← SpecialShop#1769513.20；Quest#66691(典雅的女騎士).Reward[1]
+- 6045 諾拉長袍 ← SpecialShop#1769512.17；Quest#66692(閃光的女騎士).Reward[0]
+- 6046 諾拉手套 ← SpecialShop#1769512.18；Quest#66689(未知的女騎士).Reward[0]
+- 6047 諾拉長褲 ← SpecialShop#1769512.19；Quest#66690(異邦的女騎士).Reward[0]
+- 6048 諾拉短靴 ← SpecialShop#1769512.20；Quest#66691(典雅的女騎士).Reward[0]
+- 6094 夜暮男式夏衣 ← GilShopItem#262468.0；GilShopItem#262626.0；SpecialShop#1769483.1（共 5 筆）
+- 6095 夜暮男式夏褲 ← GilShopItem#262468.0；GilShopItem#262626.0；SpecialShop#1769483.2（共 5 筆）
+- 6096 條紋男式夏衣 ← GilShopItem#262468.0；GilShopItem#262626.0；SpecialShop#1769483.3（共 5 筆）
+- 6097 條紋男式夏褲 ← GilShopItem#262468.0；GilShopItem#262626.0；SpecialShop#1769483.4（共 5 筆）
+- 6098 晨曦女式夏衣 ← GilShopItem#262469.0；GilShopItem#262626.0；SpecialShop#1769483.5（共 5 筆）
+- 6099 晨曦女式夏褲 ← GilShopItem#262469.0；GilShopItem#262626.0；SpecialShop#1769483.6（共 5 筆）
+- 6100 條紋女式夏衣 ← GilShopItem#262469.0；GilShopItem#262626.0；SpecialShop#1769483.7（共 6 筆）
+- 6101 條紋女式夏褲 ← GilShopItem#262469.0；GilShopItem#262626.0；SpecialShop#1769483.8（共 5 筆）
+- 6106 銀箔靈蛇武士盔 ← GilShopItem#262423.0；GilShopItem#262630.0；InstanceContent#25.15
+- 6107 尖嘯幽靈套裝 ← GilShopItem#262628.0；Quest#66702(守護天節的搗蛋鬧劇).Reward[0]；Quest#66706(守護天節的搗蛋鬧劇).Reward[0]（共 4 筆）
+- 6108 哭泣幽靈套裝 ← GilShopItem#262415.0；GilShopItem#262628.0；Quest#66699(守護天節的怪奇夜晚).Reward[0]（共 5 筆）
+- 6964 奔馬武士盔 ← GilShopItem#262630.0；Quest#66828(降神祭的馬奉行).Reward[0]
+- 6965 朱漆奔馬武士盔 ← GilShopItem#262630.0；Quest#66831(降神祭的汗馬).Reward[0]
+- 6966 金箔奔馬武士盔 ← GilShopItem#262630.0；Quest#66829(降神祭的駿馬).Reward[0]
+- 6967 黑漆奔馬武士盔 ← GilShopItem#262630.0；Quest#66830(降神祭的奔馬).Reward[0]
+- 6968 雪人頭 ← GilShopItem#262629.0；SpecialShop#1769485.1
+- 6969 雪人服 ← GilShopItem#262629.0；SpecialShop#1769485.2
+- 6970 雪人手套 ← GilShopItem#262629.0；SpecialShop#1769485.3
+- 6971 戀人帽 ← GilShopItem#262631.0；SpecialShop#1769486.1；SpecialShop#1769487.1
+- 6972 戀人圍裙服 ← GilShopItem#262631.0；SpecialShop#1769512.21；Quest#66837(戀人節永不結束).Reward[0]
+- 6973 戀人圍裙裝 ← GilShopItem#262631.0；SpecialShop#1769513.21；Quest#66837(戀人節永不結束).Reward[1]
+- 6974 戀人連指手套 ← GilShopItem#262631.0；SpecialShop#1769486.2；SpecialShop#1769487.2
+- 6975 戀人長褲 ← GilShopItem#262631.0；SpecialShop#1769512.22；Quest#66833(戀人節的邂逅).Reward[0]
+- 6976 戀人短裙 ← GilShopItem#262631.0；SpecialShop#1769513.22；Quest#66833(戀人節的邂逅).Reward[1]
+- 6977 戀人厚底鞋 ← GilShopItem#262631.0；SpecialShop#1769486.3；SpecialShop#1769487.3
+- 8532 黑炎君子浴衣 ← GilShopItem#262627.0；SpecialShop#1769687.7；Quest#67073(讓紅蓮祭熱鬧起來（納涼篇）).Reward[0]
+- 8533 白炎君子浴衣 ← GilShopItem#262627.0；SpecialShop#1769687.8；Quest#67074(讓紅蓮祭熱鬧起來（大砲篇）).Reward[0]
+- 8534 蒼炎君子浴衣 ← GilShopItem#262627.0；SpecialShop#1769687.9；Quest#67075(讓紅蓮祭熱鬧起來（禮花篇）).Reward[0]
+- 8535 紅蝶淑女浴衣 ← GilShopItem#262627.0；SpecialShop#1769688.7；Quest#67073(讓紅蓮祭熱鬧起來（納涼篇）).Reward[1]
+- 8536 蒼蝶淑女浴衣 ← GilShopItem#262627.0；SpecialShop#1769688.8；Quest#67074(讓紅蓮祭熱鬧起來（大砲篇）).Reward[1]
+- 8537 桃蝶淑女浴衣 ← GilShopItem#262627.0；SpecialShop#1769688.9；Quest#67075(讓紅蓮祭熱鬧起來（禮花篇）).Reward[1]
+- 8711 怪誕帽子 ← GilShopItem#262628.0；Quest#65774(帶來歡笑的幸運魔咒).Reward[0]
+- 8712 怪誕長袍 ← GilShopItem#262628.0；Quest#65774(帶來歡笑的幸運魔咒).Reward[1]
+- 8713 怪誕緊身褲 ← GilShopItem#262628.0；Quest#65774(帶來歡笑的幸運魔咒).Reward[2]
+- 8714 怪誕尖頭靴 ← GilShopItem#262628.0；Quest#65774(帶來歡笑的幸運魔咒).Reward[3]
+- 8715 南瓜耳墜 ← GilShopItem#262628.0；SpecialShop#1769526.1
+- 9268 吉羊武士盔 ← GilShopItem#262489.0；GilShopItem#262630.0；Quest#65788(降神祭的羊奉行).Reward[0]
+- 9269 黑漆吉羊武士盔 ← GilShopItem#262489.0；GilShopItem#262630.0；Quest#65845(沸洋洋的懷念之酒).Reward[0]
+- 9270 朱漆吉羊武士盔 ← GilShopItem#262489.0；GilShopItem#262630.0；Quest#65826(懶洋洋的想念之心).Reward[0]
+- 9271 白漆吉羊武士盔 ← GilShopItem#262489.0；GilShopItem#262630.0；Quest#65825(暖洋洋的思念之羽).Reward[0]
+- 9272 星芒圓錐帽 ← GilShopItem#262629.0；Quest#65890(你的微笑有如滿天星光).Reward[0]
+- 9273 星芒裝 ← GilShopItem#262629.0；Quest#65786(來自星光的奇蹟).Reward[0]
+- 9274 飄雪緊身褲 ← GilShopItem#262629.0；SpecialShop#1769541.2；SpecialShop#1769542.3
+- 9275 飄雪高筒靴 ← GilShopItem#262629.0；SpecialShop#1769541.3；SpecialShop#1769542.4
+- 9290 假鬍子 ← GilShopItem#262629.0；SpecialShop#1769541.4；SpecialShop#1769542.5
+- 10066 桃香項環 ← GilShopItem#262632.0；Quest#66037(公主節的父女親情).Reward[0]
+- 10067 質樸蛋耳墜 ← GilShopItem#262633.0；Quest#66095(尋蛋趣與夢中蛋).Reward[0]
+- 10068 暗黑蛋耳墜 ← GilShopItem#262633.0；SpecialShop#1769549.3
+- 10069 三色蛋耳墜 ← GilShopItem#262633.0；SpecialShop#1769549.1
+- 10070 迷彩蛋耳墜 ← GilShopItem#262633.0；SpecialShop#1769549.2
+- 10316 南海男式坎肩 ← GilShopItem#262627.0；SpecialShop#1769612.1；SpecialShop#1769687.11（共 4 筆）
+- 10317 南海女式連衣裙 ← GilShopItem#262627.0；SpecialShop#1769613.1；SpecialShop#1769688.11（共 4 筆）
+- 10318 南海男式短褲 ← GilShopItem#262627.0；SpecialShop#1769612.2；SpecialShop#1769687.12
+- 10319 南海女式夏褲 ← GilShopItem#262627.0；SpecialShop#1769613.2；SpecialShop#1769688.12
+- 10320 南海男式條紋坎肩 ← GilShopItem#262627.0；SpecialShop#1769612.3；SpecialShop#1769687.13
+- 10321 南海女式條紋連衣裙 ← GilShopItem#262627.0；SpecialShop#1769613.3；SpecialShop#1769688.13
+- 13099 魔女帽 ← GilShopItem#262575.0；GilShopItem#262628.0；Quest#67685(奇怪的馬戲團與守護天節).Reward[0]
+- 13100 魔女短上衣 ← GilShopItem#262575.0；GilShopItem#262628.0；InstanceContent#20041.14（共 5 筆）
+- 13101 魔女手套 ← GilShopItem#262575.0；GilShopItem#262628.0；Quest#67685(奇怪的馬戲團與守護天節).Reward[2]
+- 13102 魔女長靴 ← GilShopItem#262575.0；GilShopItem#262628.0；Quest#67685(奇怪的馬戲團與守護天節).Reward[3]
+- 13290 馴鹿茸角 ← GilShopItem#262629.0；Quest#67760(星芒鐘聲為誰響).Reward[0]
+- 13291 馴鹿手套 ← GilShopItem#262629.0；Quest#67760(星芒鐘聲為誰響).Reward[1]
+- 13292 馴鹿蹄靴 ← GilShopItem#262629.0；Quest#67760(星芒鐘聲為誰響).Reward[2]
+- 13293 聖人鬍鬚 ← GilShopItem#262585.0；GilShopItem#262629.0
+- 13294 聖人帽 ← GilShopItem#262585.0；GilShopItem#262629.0
+- 13295 勿視武士盔 ← GilShopItem#262630.0；Quest#67753(猴子發糕降神祭).Reward[0]
+- 13296 勿言武士盔 ← GilShopItem#262630.0；Quest#67753(猴子發糕降神祭).Reward[1]
+- 13297 勿聽武士盔 ← GilShopItem#262630.0；Quest#67753(猴子發糕降神祭).Reward[2]
+- 13298 黑羽平頂帽 ← GilShopItem#262587.0；GilShopItem#262631.0；Quest#67756(戀人節滿懷愛意).Reward[0]
+- 13299 白金情人耳墜 ← GilShopItem#262587.0；GilShopItem#262631.0；Quest#67754(戀人節愛向何方).Reward[0]
+- 13300 君子水干 ← GilShopItem#262632.0；SpecialShop#1769625.1；SpecialShop#1769639.1（共 6 筆）
+- 13567 紅羽平頂帽 ← GilShopItem#262587.0；GilShopItem#262631.0；Quest#67756(戀人節滿懷愛意).Reward[1]
+- 13568 情人耳墜 ← GilShopItem#262587.0；GilShopItem#262631.0；Quest#67754(戀人節愛向何方).Reward[1]
+- 13639 淑女水干 ← GilShopItem#262632.0；SpecialShop#1769625.3；SpecialShop#1769639.3（共 5 筆）
+- 13700 尤里安傑手箍 ← InstanceContent#30042.14；InstanceContent#30046.14
+- 13724 君子木屐 ← GilShopItem#262632.0；SpecialShop#1769625.2；SpecialShop#1769639.2（共 4 筆）
+- 13725 淑女木屐 ← GilShopItem#262632.0；SpecialShop#1769625.4；SpecialShop#1769639.4（共 4 筆）
+- 15467 傳代戰士戰冠 ← GilShopItem#262627.0；SpecialShop#1769684.1
+- 15468 傳代戰士鎧甲 ← GilShopItem#262627.0；SpecialShop#1769684.2；Quest#67676(紅蓮祭的滅火戰士).Reward[0]
+- 15469 傳代戰士護臂 ← GilShopItem#262627.0；SpecialShop#1769684.3
+- 15470 傳代戰士馬褲 ← GilShopItem#262627.0；SpecialShop#1769684.4
+- 15471 傳代戰士鎧靴 ← GilShopItem#262627.0；SpecialShop#1769684.5
+- 16042 艾普上衣 ← SpecialShop#1769753.1
+- 16043 艾普手套 ← SpecialShop#1769753.2
+- 16044 艾普短褲 ← SpecialShop#1769753.3
+- 16045 艾普矮靴 ← SpecialShop#1769753.4
+- 16046 大召喚士禮服 ← SpecialShop#1769753.5
+- 16047 大召喚士護臂 ← SpecialShop#1769753.6
+- 16048 大召喚士長靴 ← SpecialShop#1769753.7
+- 16612 星芒長袍 ← GilShopItem#262629.0；Quest#67911(星芒祭與消失的貨物).Reward[0]
+- 16613 吸血鬼坎肩 ← GilShopItem#262628.0；Quest#67084(守護天節和奇妙的舞會).Reward[0]
+- 16614 朱漆雄雞武士盔 ← GilShopItem#262630.0；Quest#67085(雞與鳥猿的降神祭).Reward[0]
+- 16615 黑漆雄雞武士盔 ← GilShopItem#262630.0；Quest#67085(雞與鳥猿的降神祭).Reward[1]
+- 17476 小黃鶯禮帽 ← GilShopItem#262632.0；GilShopItem#262648.0；SpecialShop#1769741.1
+- 17477 小黃鶯上衣 ← GilShopItem#262632.0；GilShopItem#262648.0；SpecialShop#1769741.2
+- 17478 小黃鶯手套 ← GilShopItem#262632.0；GilShopItem#262648.0；SpecialShop#1769741.3
+- 17479 小黃鶯短裙 ← GilShopItem#262632.0；GilShopItem#262648.0；SpecialShop#1769741.4
+- 17480 小黃鶯矮靴 ← GilShopItem#262632.0；GilShopItem#262648.0；SpecialShop#1769741.5
+- 17481 總管禮帽 ← GilShopItem#262632.0；GilShopItem#262648.0；SpecialShop#1769741.6
+- 17482 總管外套 ← GilShopItem#262632.0；GilShopItem#262648.0；SpecialShop#1769741.7
+- 17483 總管半指護手 ← GilShopItem#262632.0；GilShopItem#262648.0；SpecialShop#1769741.8
+- 17484 總管馬褲 ← GilShopItem#262632.0；GilShopItem#262648.0；SpecialShop#1769741.9
+- 17485 總管矮靴 ← GilShopItem#262632.0；GilShopItem#262648.0；SpecialShop#1769741.10
+- 17600 蒼天法師長袍 ← InstanceContent#30050.14；InstanceContent#30050.15；InstanceContent#30054.14（共 4 筆）
+- 17718 EX上仙緊箍 ← stats_container_loot_edges:{'container': '上仙裝備箱', 'containerId': '25056'}
+- 17719 EX上仙鬥衣 ← stats_container_loot_edges:{'container': '上仙裝備箱', 'containerId': '25056'}
+- 17720 EX上仙數珠 ← stats_container_loot_edges:{'container': '上仙裝備箱', 'containerId': '25056'}
+- 17721 EX上仙長褲 ← stats_container_loot_edges:{'container': '上仙裝備箱', 'containerId': '25056'}
+- 17722 EX上仙纏足 ← stats_container_loot_edges:{'container': '上仙裝備箱', 'containerId': '25056'}
+- 20564 紅蓮祭上衣 ← GilShopItem#262627.0；Quest#68496(寶物與紅蓮祭).Reward[0]
+- 20565 紅蓮祭小袴 ← GilShopItem#262627.0；Quest#68496(寶物與紅蓮祭).Reward[1]
+- 20566 紅蓮祭草履 ← GilShopItem#262627.0；Quest#68496(寶物與紅蓮祭).Reward[2]
+- 20628 漆黑的死亡巨鐮 ← stats_container_loot_edges:{'container': '漆黑的武器箱', 'containerId': '36346'}
+- 20629 漆黑的命運巨鐮 ← stats_container_loot_edges:{'container': '漆黑的武器箱', 'containerId': '36346'}
+- 20630 漆黑的精魂巨鐮 ← stats_container_loot_edges:{'container': '漆黑的武器箱', 'containerId': '36346'}
+- 20631 漆黑的心靈巨鐮 ← stats_container_loot_edges:{'container': '漆黑的武器箱', 'containerId': '36346'}
+- 20632 漆黑的鮮血巨鐮 ← stats_container_loot_edges:{'container': '漆黑的武器箱', 'containerId': '36346'}
+- 20678 白漆忠犬武士盔 ← GilShopItem#262630.0；Quest#67961(忠犬奮鬥降神祭).Reward[0]
+- 20679 黑漆忠犬武士盔 ← GilShopItem#262630.0；Quest#67961(忠犬奮鬥降神祭).Reward[1]
+- 21017 人狼耳朵 ← GilShopItem#262628.0
+- 21018 人狼身體 ← GilShopItem#262628.0
+- 21019 人狼手臂 ← GilShopItem#262628.0
+- 21020 人狼臀部 ← GilShopItem#262628.0
+- 21021 人狼腳掌 ← GilShopItem#262628.0；InstanceContent#20060.15；InstanceContent#20061.15（共 4 筆）
+- 21026 人狼腳爪 ← GilShopItem#262628.0
+- 22457 金豬武士盔 ← GilShopItem#262630.0；Quest#68550(豬豬危機降神祭).Reward[0]
+- 22458 朱漆金豬武士盔 ← GilShopItem#262630.0；Quest#68550(豬豬危機降神祭).Reward[1]
+- 23017 永夏墨鏡 ← GilShopItem#262627.0；stats_container_loot_edges:{'container': '永夏裝備箱', 'containerId': '23380'}
+- 23018 永夏短衣 ← GilShopItem#262627.0；stats_container_loot_edges:{'container': '永夏裝備箱', 'containerId': '23380'}
+- 23019 永夏短褲 ← GilShopItem#262627.0；stats_container_loot_edges:{'container': '永夏裝備箱', 'containerId': '23380'}
+- 23226 永夏涼鞋 ← GilShopItem#262627.0；stats_container_loot_edges:{'container': '永夏裝備箱', 'containerId': '23380'}
+- 24145 唱詩班禮帽 ← GilShopItem#262629.0；Quest#68711(獻給所有人的星芒祭).Reward[0]
+- 24146 唱詩班長袍 ← GilShopItem#262629.0；Quest#68711(獻給所有人的星芒祭).Reward[1]
+- 24147 唱詩班皮靴 ← GilShopItem#262629.0；Quest#68711(獻給所有人的星芒祭).Reward[2]
+- 24236 朱漆福鼠武士盔 ← GilShopItem#262630.0；SpecialShop#1769925.1；SpecialShop#1769926.1（共 5 筆）
+- 24237 青漆福鼠武士盔 ← GilShopItem#262630.0；SpecialShop#1769925.2；SpecialShop#1769926.2（共 5 筆）
+- 24590 花冠 ← GilShopItem#262632.0；Quest#68744(公主節與追夢的公主).Reward[0]
+- 24600 東方書生袴 ← InstanceContent#30092.14；InstanceContent#30093.14
+- 24605 魔石精外套 ← GilShopItem#262633.0；GilShopItem#262932.0；Quest#68738(尋蛋趣與解謎).Reward[0]
+- 24606 魔石精下身 ← GilShopItem#262633.0；Quest#68740(尋蛋趣是新的旅程).Reward[0]
+- 24607 魔石精皮靴 ← GilShopItem#262633.0；Quest#68740(尋蛋趣是新的旅程).Reward[1]
+- 25000 純白短裙 ← InstanceContent#75.14
+- 25020 基迦巨劍 ← SpecialShop#1769939.1
+- 25021 提燈怪菜刀 ← SpecialShop#1769939.2
+- 25055 EX如意金箍棒 ← stats_container_loot_edges:{'container': '上仙裝備箱', 'containerId': '25056'}
+- 27943 紅蓮祭纏頭帶 ← GilShopItem#262627.0；Quest#69200(仰慕的前輩與紅蓮祭).Reward[0]
+- 27944 白漆莫古利面具 ← GilShopItem#262627.0；SpecialShop#1770010.1
+- 27945 黑漆莫古利面具 ← GilShopItem#262627.0；SpecialShop#1770010.2
+- 27946 塗漆鯰魚精面具 ← GilShopItem#262627.0；SpecialShop#1770010.3
+- 27947 紅蓮祭白染法被 ← GilShopItem#262627.0；Quest#69200(仰慕的前輩與紅蓮祭).Reward[1]
+- 27948 紅蓮祭紅染法被 ← GilShopItem#262627.0；SpecialShop#1770010.4
+- 27949 紅蓮祭黑染法被 ← GilShopItem#262627.0；SpecialShop#1770010.5
+- 27950 紅蓮祭足袋 ← GilShopItem#262627.0；Quest#69200(仰慕的前輩與紅蓮祭).Reward[2]
+- 28556 朱漆壯牛武士盔 ← GilShopItem#262630.0；SpecialShop#1770035.1；SpecialShop#1770036.1（共 5 筆）
+- 28557 黑漆壯牛武士盔 ← GilShopItem#262630.0；SpecialShop#1770035.2；SpecialShop#1770036.2（共 5 筆）
+- 28558 玫瑰花戀人帽 ← GilShopItem#262631.0；SpecialShop#1770033.4
+- 28559 玫瑰花戀人坎肩 ← GilShopItem#262631.0；SpecialShop#1770033.5
+- 28560 玫瑰花戀人手套 ← GilShopItem#262631.0；SpecialShop#1770033.6
+- 28561 玫瑰花戀人長褲 ← GilShopItem#262631.0；SpecialShop#1770033.7
+- 28562 玫瑰花戀人皮鞋 ← GilShopItem#262631.0；SpecialShop#1770033.8
+- 28563 勿忘草戀人帽 ← GilShopItem#262631.0；SpecialShop#1770033.9
+- 28564 勿忘草戀人坎肩 ← GilShopItem#262631.0；SpecialShop#1770033.10
+- 28565 勿忘草戀人手套 ← GilShopItem#262631.0；SpecialShop#1770033.11
+- 28566 勿忘草戀人長褲 ← GilShopItem#262631.0；SpecialShop#1770033.12
+- 28567 勿忘草戀人皮鞋 ← GilShopItem#262631.0；SpecialShop#1770033.13
+- 28568 相思樹戀人帽 ← GilShopItem#262631.0；SpecialShop#1770033.14
+- 28569 相思樹戀人坎肩 ← GilShopItem#262631.0；SpecialShop#1770033.15
+- 28570 相思樹戀人手套 ← GilShopItem#262631.0；SpecialShop#1770033.16
+- 28571 相思樹戀人長褲 ← GilShopItem#262631.0；SpecialShop#1770033.17
+- 28572 相思樹戀人皮鞋 ← GilShopItem#262631.0；SpecialShop#1770033.18
+- 28573 玫瑰花戀人緞帶帽 ← GilShopItem#262631.0；SpecialShop#1770033.19
+- 28574 玫瑰花戀人禮服 ← GilShopItem#262631.0；SpecialShop#1770033.20
+- 28575 玫瑰花戀人緞帶手套 ← GilShopItem#262631.0；SpecialShop#1770033.21
+- 28576 玫瑰花戀人緊身褲 ← GilShopItem#262631.0；SpecialShop#1770033.22
+- 28577 玫瑰花戀人高跟鞋 ← GilShopItem#262631.0；SpecialShop#1770033.23
+- 28578 勿忘草戀人緞帶帽 ← GilShopItem#262631.0；SpecialShop#1770033.24
+- 28579 勿忘草戀人禮服 ← GilShopItem#262631.0；SpecialShop#1770033.25
+- 28580 勿忘草戀人緞帶手套 ← GilShopItem#262631.0；SpecialShop#1770033.26
+- 28581 勿忘草戀人緊身褲 ← GilShopItem#262631.0；SpecialShop#1770033.27
+- 28582 勿忘草戀人高跟鞋 ← GilShopItem#262631.0；SpecialShop#1770033.28
+- 28583 相思樹戀人緞帶帽 ← GilShopItem#262631.0；SpecialShop#1770033.29
+- 28584 相思樹戀人禮服 ← GilShopItem#262631.0；SpecialShop#1770033.30
+- 28585 相思樹戀人緞帶手套 ← GilShopItem#262631.0；SpecialShop#1770033.31
+- 28586 相思樹戀人緊身褲 ← GilShopItem#262631.0；SpecialShop#1770033.32
+- 28587 相思樹戀人高跟鞋 ← GilShopItem#262631.0；SpecialShop#1770033.33
+- 30042 總管單片眼鏡 ← GilShopItem#262632.0；Quest#69386(為了大家的公主節).Reward[0]
+- 30043 皇家桃花頭花 ← GilShopItem#262632.0；InstanceContent#30044.54；InstanceContent#30045.54（共 5 筆）
+- 30044 兔子頭 ← GilShopItem#262633.0；SpecialShop#1770047.4；Quest#69382(尋蛋趣看兔子).Reward[0]
+- 30045 兔子服 ← GilShopItem#262633.0；SpecialShop#1770047.5；Quest#69382(尋蛋趣看兔子).Reward[1]
+- 30046 兔子禮服 ← GilShopItem#262633.0；SpecialShop#1770047.6
+- 30063 血盟魔女長袍 ← InstanceContent#30064.54；InstanceContent#30065.54；InstanceContent#30066.54
+- 30750 夏炎草帽 ← GilShopItem#262627.0；SpecialShop#1770286.10
+- 30751 夏炎上衣 ← GilShopItem#262627.0；SpecialShop#1770286.11
+- 30752 夏炎腕環 ← GilShopItem#262627.0；SpecialShop#1770286.12
+- 30753 夏炎海灘長裙 ← GilShopItem#262627.0；SpecialShop#1770286.13
+- 30754 夏炎沙灘涼鞋 ← GilShopItem#262627.0；SpecialShop#1770286.14
+- 32803 莫古莫古戀心帽 ← GilShopItem#262631.0；Quest#69533(公主節與小小冒險者).Reward[0]
+- 32804 金漆猛虎武士盔 ← GilShopItem#262630.0；SpecialShop#1770314.1；SpecialShop#1770315.1（共 5 筆）
+- 32805 銀漆猛虎武士盔 ← GilShopItem#262630.0；SpecialShop#1770314.2；SpecialShop#1770315.2（共 5 筆）
+- 33653 小雞頭套 ← GilShopItem#262633.0；SpecialShop#1770335.2；Quest#69625(尋蛋趣與小雞的需求).Reward[0]
+- 33654 小雞玩偶服 ← GilShopItem#262633.0；SpecialShop#1770335.3；Quest#69625(尋蛋趣與小雞的需求).Reward[1]
+- 35853 降神猛士胴丸 ← GilShopItem#262630.0；Quest#70125(靈兔解簽降神祭).Reward[0]
+- 35854 降神猛士籠手 ← GilShopItem#262630.0；Quest#70125(靈兔解簽降神祭).Reward[1]
+- 35855 降神猛士佩楯 ← GilShopItem#262630.0；Quest#70125(靈兔解簽降神祭).Reward[2]
+- 35856 降神猛士護脛 ← GilShopItem#262630.0；Quest#70125(靈兔解簽降神祭).Reward[3]
+- 35857 公主迷你王冠 ← GilShopItem#262632.0；Quest#70007(公主節與時尚品鑑大賽).Reward[0]
+- 35863 小丑帽 ← GilShopItem#262628.0；SpecialShop#1770472.1
+- 35864 小丑上衣 ← GilShopItem#262628.0；SpecialShop#1770472.2
+- 35865 小丑短手套 ← GilShopItem#262628.0；SpecialShop#1770472.3
+- 35866 小丑下身 ← GilShopItem#262628.0；SpecialShop#1770472.4
+- 35867 小丑長靴 ← GilShopItem#262628.0；SpecialShop#1770472.5
+- 36335 漆黑的虛無巨鐮 ← stats_container_loot_edges:{'container': '漆黑的武器箱', 'containerId': '36346'}
+- 36826 街頭鴨舌帽 ← stats_container_loot_edges:{'container': '街頭裝備箱', 'containerId': '36814'}
+- 36827 街頭上衣 ← stats_container_loot_edges:{'container': '街頭裝備箱', 'containerId': '36814'}
+- 36828 街頭手飾 ← stats_container_loot_edges:{'container': '街頭裝備箱', 'containerId': '36814'}
+- 36829 街頭工裝褲 ← stats_container_loot_edges:{'container': '街頭裝備箱', 'containerId': '36814'}
+- 36830 街頭高幫鞋 ← stats_container_loot_edges:{'container': '街頭裝備箱', 'containerId': '36814'}
+- 36831 街頭外套 ← stats_container_loot_edges:{'container': '街頭裝備箱', 'containerId': '36814'}
+- 36832 夏暮頭帶 ← GilShopItem#262627.0；Quest#70077(紅蓮祭與新的起點).Reward[0]
+- 36833 夏暮沙灘罩衫 ← GilShopItem#262627.0；Quest#70077(紅蓮祭與新的起點).Reward[1]
+- 36834 夏暮腕環 ← GilShopItem#262627.0；Quest#70077(紅蓮祭與新的起點).Reward[2]
+- 36835 夏暮泳褲 ← GilShopItem#262627.0；Quest#70077(紅蓮祭與新的起點).Reward[3]
+- 36836 夏暮涼鞋 ← GilShopItem#262627.0；Quest#70077(紅蓮祭與新的起點).Reward[4]
+- 38228 守夜醫面具 ← GilShopItem#262628.0；Quest#70191(守護天節與危險的變裝遊行).Reward[0]
+- 38229 守夜醫白大褂 ← GilShopItem#262628.0；Quest#70191(守護天節與危險的變裝遊行).Reward[1]
+- 38230 守夜醫橡膠手套 ← GilShopItem#262628.0；Quest#70191(守護天節與危險的變裝遊行).Reward[2]
+- 38231 守夜醫下身 ← GilShopItem#262628.0；Quest#70191(守護天節與危險的變裝遊行).Reward[3]
+- 38232 守夜醫皮鞋 ← GilShopItem#262628.0；Quest#70191(守護天節與危險的變裝遊行).Reward[4]
+- 38233 提燈怪頭套 ← GilShopItem#262633.0；SpecialShop#1770644.2
+- 38234 提燈怪身體 ← GilShopItem#262633.0；SpecialShop#1770644.3
+- 38235 提燈怪手套 ← GilShopItem#262633.0；SpecialShop#1770644.4
+- 38236 提燈怪短褲 ← GilShopItem#262633.0；SpecialShop#1770644.5
+- 38237 提燈怪短靴 ← GilShopItem#262633.0；SpecialShop#1770644.6
+- 38241 貓小胖拖鞋 ← InstanceContent#93.15
+- 38253 愛情傳道士圓禮帽 ← GilShopItem#262631.0；GilShopItem#263147.0
+- 38254 愛情傳道士外套 ← GilShopItem#262631.0；GilShopItem#263147.0
+- 38255 愛情傳道士長褲 ← GilShopItem#262631.0；GilShopItem#263147.0
+- 38256 愛情傳道士短靴 ← GilShopItem#262631.0；GilShopItem#263147.0
+- 38257 愛情傳道士禮帽 ← GilShopItem#262631.0；GilShopItem#263147.0
+- 38258 愛情傳道士褶邊連衣裙 ← GilShopItem#262631.0；GilShopItem#263147.0
+- 38259 愛情傳道士短褲 ← GilShopItem#262631.0；GilShopItem#263147.0
+- 38260 愛情傳道士禮靴 ← GilShopItem#262631.0；GilShopItem#263147.0
+- 39245 鳳凰英雄頭盔 ← GilShopItem#262627.0；Quest#70260(紅蓮祭與盛夏的沙灘英雄).Reward[0]
+- 39246 鳳凰英雄戰衣 ← GilShopItem#262627.0；Quest#70260(紅蓮祭與盛夏的沙灘英雄).Reward[1]
+- 39300 就學水手短裙 ← InstanceContent#5071.14
+- 39621 蔽日的約定之錘 ← stats_container_loot_edges:{'container': '約定之錘武器箱', 'containerId': '39628'}
+- 39622 漆黑的約定之錘 ← stats_container_loot_edges:{'container': '約定之錘武器箱', 'containerId': '39628'}
+- 39623 荒蕪的約定之錘 ← stats_container_loot_edges:{'container': '約定之錘武器箱', 'containerId': '39628'}
+- 39624 暗影的約定之錘 ← InstanceContent#5079.15；stats_container_loot_edges:{'container': '約定之錘武器箱', 'containerId': '39628'}
+- 39625 靈極的約定之錘 ← stats_container_loot_edges:{'container': '約定之錘武器箱', 'containerId': '39628'}
+- 39626 黃道的約定之錘 ← stats_container_loot_edges:{'container': '約定之錘武器箱', 'containerId': '39628'}
+- 39627 幽暗的約定之錘 ← stats_container_loot_edges:{'container': '約定之錘武器箱', 'containerId': '39628'}
+- 40416 正統聖人帽 ← GilShopItem#262629.0；Quest#70317(星芒祭與孩子們的禮物).Reward[0]
+- 40417 正統聖人短袍 ← GilShopItem#262629.0；Quest#70317(星芒祭與孩子們的禮物).Reward[1]
+- 40418 正統聖人手套 ← GilShopItem#262629.0；Quest#70317(星芒祭與孩子們的禮物).Reward[2]
+- 40419 正統聖人下身 ← GilShopItem#262629.0；Quest#70317(星芒祭與孩子們的禮物).Reward[3]
+- 40420 正統聖人長靴 ← GilShopItem#262629.0；Quest#70317(星芒祭與孩子們的禮物).Reward[4]
+- 40423 領主手套 ← InstanceContent#20096.15；InstanceContent#20097.15
+- 41565 河童蓑衣頭套 ← GilShopItem#262634.0；Quest#70350(金碟遊樂園與河童之謎).Reward[0]
+- 41566 河童蓑衣裝 ← GilShopItem#262634.0；Quest#70350(金碟遊樂園與河童之謎).Reward[1]
+- 43471 夜魔角 ← GilShopItem#262628.0；Quest#70721(守護天節與被感謝的魔物).Reward[0]
+- 43472 夜魔襯衫 ← GilShopItem#262628.0；Quest#70721(守護天節與被感謝的魔物).Reward[1]
+- 43473 夜魔護手 ← GilShopItem#262628.0；Quest#70721(守護天節與被感謝的魔物).Reward[2]
+- 43474 夜魔長褲 ← GilShopItem#262628.0；Quest#70721(守護天節與被感謝的魔物).Reward[3]
+- 43475 夜魔短靴 ← GilShopItem#262628.0；Quest#70721(守護天節與被感謝的魔物).Reward[4]
+
+### other（3）
+
+- 15000  ← InstanceContent#5006.14
+- 15025  ← InstanceContent#5006.15
+- 28021  ← InstanceContent#20080.15；InstanceContent#20081.15
+
+## unknown
+
+- 無名稱列 278 筆（TC Item 表沒有名稱，維持排除；ID 見 json，verdict=unknown）。
+
+- 6166 凶惡巨獸寶寶 [minion/no-other-source-inferred] description speaks of street sale in Ul'dah (narrative, not a source)；CompanionTransient[5].col1:在烏爾達哈的路邊上出售的奇特的幼獸，商人宣傳說是傳說中的魔獸凶惡巨獸的幼獸。擁有紫色的身體和黑色的
+- 8206 熊貓寶寶 [minion/no-other-source-inferred] description: 桃源老師與其侍從艷麗小姐贈送 (gift wording, source unclear)；CompanionTransient[103].col1:桃源老師與其侍從艷麗小姐贈送的東方珍品。這是以名為熊貓的珍獸為原型而製作的魔法人偶。熊貓生活在東洲奧薩德
+- 14272 陳舊的樂譜：走向世界 [orchestrion/no-other-source-inferred] no Orchestrion row / acquisition text and no source in checked tables
+- 15839 陳舊的樂譜：蒼翼 [orchestrion/no-other-source-inferred] no Orchestrion row / acquisition text and no source in checked tables
+- 23337 陳舊的樂譜：海中 [orchestrion/no-other-source-inferred] no Orchestrion row / acquisition text and no source in checked tables
+- 24641 新型迷你塔塔露 [minion/no-other-source-inferred] description: gift of thanks commissioned for Alliance supporters (possible quest/event reward)；CompanionTransient[320].col1:製作的魔法人偶。為了向支援了拂曉在黃金港活動的人們送上謝禮，委託了黃金港的人偶師傅來製作。身上的服飾使用了武京產的高級布
+- 36859 諸神黃昏號模型 [minion/no-other-source-inferred] description: 作為計畫成功的紀念品發行 (commemorative issue, source unclear)；CompanionTransient[452].col1:要將這個模型作為諸神黃昏號計畫圓滿成功的紀念品發行，結果研究員們過於追求完美，又平白無故通宵加了許多天班。
+- 40384 加隆德GL-IS鑰匙 [mount/no-other-source-inferred] description: advertisement text 現在立刻購入的話，還贈送 (flavour; source unclear)；MountTransient[318].col1:大了青磷引擎的排量。現在立刻購入的話，還贈送威吉親手製作的吉祥物人偶。
+- 41483 迷你富爾什諾 [minion/no-other-source-inferred] description: 某博物志的促銷附贈品 (promotional bundle, source unclear)；CompanionTransient[503].col1:製作的魔法人偶。原本是作為哲學家議會宣傳活動的一環製作出來的，但由於本人投訴稱此次活動並沒有經過議會的審議，最終導致該人；CompanionTransient[503].col1:校長做出決定，將其作為了某博物志的促銷附贈品。

@@ -1,0 +1,184 @@
+"""Engineering checks for scene_flow.py (python -I -B test_scene_flow.py). Not a client test."""
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import scene_flow as sf   # noqa: E402
+import event_packets as ep   # noqa: E402
+
+LANE = os.path.abspath(os.path.join(HERE, '..', '..', 'data', 'original-client'))
+DOCS = sf.SceneDocs(os.path.join(LANE, 'quests', 'scenes'))
+OK = FAIL = 0
+
+
+def check(c, msg):
+    global OK, FAIL
+    if c:
+        OK += 1
+    else:
+        FAIL += 1
+        print('FAIL', msg)
+
+
+def ops(step):
+    return [(n, op) for n, op, _ in step.packets]
+
+
+def plays(step):
+    return [ep.decode_event_play(p)['scene'] for n, op, p in step.packets if n == 'EventPlay']
+
+
+def finishes(*steps):
+    return sum(1 for st in steps for n, _, _ in st.packets if n == 'EventFinish')
+
+
+def starts(*steps):
+    return sum(1 for st in steps for n, _, _ in st.packets if n == 'EventStart')
+
+
+H, T = 65881, 0x41000001
+
+# --- 1. offer accepted: 65881 seq 0 = offer, accepted scene follows (plan from the doc)
+it = DOCS.interaction(65881, 0)
+check(it is not None and it['scenes'][0]['role'] == 'offer', 'offer interaction found')
+r = sf.SceneRun(65881, it, H, T, npc=1002279)
+s0 = r.start()
+check(ops(s0) == [('EventStart', 721), ('EventPlay', 502)], 'start emits 721 + 502: %s' % ops(s0))
+check(plays(s0) == [0], 'first scene is the offer scene')
+s1 = r.on_return(0, [1])
+check(any(m['op'] == 'accept' for m in s1.rules), 'accept rules message on return 1')
+check(plays(s1) == [1], 'accepted scene plays after accept: %s' % plays(s1))
+s2 = r.on_return(1, [])
+check(finishes(s2) == 1 and r.done, 'finish after the last scene')
+check(starts(s0) == finishes(s1, s2), 'one finish per start')
+
+# --- 2. offer declined: decline reply (role declined) plays, no accept op, still exactly one finish
+r = sf.SceneRun(65881, it, H, T)
+a = r.start()
+b = r.on_return(0, [0])
+check(not any(m.get('op') == 'accept' for m in b.rules), 'no accept on decline')
+check(plays(b) == [2] and plays(b) != [1], 'decline plays the decline scene only (plan when return != 1): %s' % plays(b))
+c = r.on_return(2, [])
+check(finishes(c) == 1, 'declined run finishes once')
+
+# --- 3. unexpected scene aborts with result 0 echoing handler/type/arg
+r = sf.SceneRun(65881, it, H, T, arg=7)
+r.start()
+bad = r.on_return(99, [1])
+fin = [ep for ep in bad.packets if ep[0] == 'EventFinish']
+check(len(fin) == 1, 'abort finishes')
+import struct
+check(struct.unpack_from('<IBBxxI', fin[0][2], 0) == (H, 1, 0, 7), 'abort finish echoes handler/type/arg with result 0')
+check(finishes(r.abort()) == 0, 'abort after finish does nothing')
+
+# --- 4. hand-over then reward (65839 seq 1 hand-over; 255 trade+reward)
+it1 = DOCS.interaction(65839, 1)
+check(it1 and it1['handsOverItems'] and it1['scenes'][0]['role'] == 'item-hand-over', '65839 seq 1 is a hand-over interaction')
+r = sf.SceneRun(65839, it1, 65839, T)
+r.start()
+ok = r.on_return(it1['scenes'][0]['scene'], [1, 2, 3, 4])
+hand = [m for m in ok.rules if m['op'] == 'hand-over']
+check(len(hand) == 1 and hand[0]['items'], 'hand-over confirmed message carries the items')
+check(plays(ok) == [it1['scenes'][1]['scene']], 'result talk scene plays after confirmed hand-over')
+r2 = sf.SceneRun(65839, it1, 65839, T)
+r2.start()
+no = r2.on_return(it1['scenes'][0]['scene'], [0])
+check(finishes(no) == 1 and not no.rules, 'cancelled hand-over finishes without rules message or follow-up')
+it255 = DOCS.interaction(65839, 255)
+r3 = sf.SceneRun(65839, it255, 65839, T)
+r3.start()
+x = r3.on_return(it255['scenes'][0]['scene'], [1, 0, 0, 0])
+check(plays(x) == [it255['scenes'][1]['scene']] and any(m['op'] == 'hand-over' for m in x.rules), 'trade then reward scene')
+y = r3.on_return(it255['scenes'][1]['scene'], [1, 1])
+check(any(m['op'] == 'complete' and m['choice'] == 1 for m in y.rules) and finishes(y) == 1, 'reward taken with choice index')
+
+# --- 5. cutscene scene (66130 receiver run [4, 5]): flags default 0, candidate flags are opt-in
+itc = DOCS.interaction(66130, 255)
+check(itc['scenes'][0]['role'] == 'cutscene' and itc['confidence'] == 'reference', '66130 receiver run starts with the cutscene (reference override)')
+r = sf.SceneRun(66130, itc, 66130, T)
+st = r.start()
+check(ep.decode_event_play([p for n, o, p in st.packets if n == 'EventPlay'][0])['flags'] == 0, 'cutscene flags default 0')
+r = sf.SceneRun(66130, itc, 66130, T, cutscene_flags=sf.CUTSCENE_FLAGS_CANDIDATE)
+st = r.start()
+check(ep.decode_event_play([p for n, o, p in st.packets if n == 'EventPlay'][0])['flags'] == 0xC01, 'candidate flags 0xC01 only when requested')
+nx = r.on_return(4, [])
+check(plays(nx) == [5], 'reward scene follows the cutscene')
+fin = r.on_return(5, [1, 0])
+check(finishes(fin) == 1 and any(m['op'] == 'complete' for m in fin.rules), 'complete after reward')
+
+# --- 6. quest battle: prompt accepted -> battle-enter rule, event finished; prompt declined -> finished, no battle
+qbs = [q for q in (66086, 65856) if DOCS.get(q)]
+itq = None
+for q in qbs:
+    for m in DOCS.get(q)['interactions']:
+        if m['startsQuestBattle']:
+            itq, qq = m, q
+            break
+    if itq:
+        break
+check(itq is not None, 'a quest-battle interaction exists')
+prompt = next(s['scene'] for s in itq['scenes'] if s['startsQuestBattle'])
+r = sf.SceneRun(qq, itq, qq, T)
+r.start()
+# walk the scenes before the prompt
+while r.cur != prompt:
+    r.on_return(r.cur, [1])
+    if r.done:
+        break
+check(r.cur == prompt, 'prompt scene reached')
+res = r.on_return(prompt, [1])
+check(any(m['op'] == 'battle-enter' and m['questBattleId'] for m in res.rules) and finishes(res) == 1, 'battle accepted -> battle-enter + finish')
+r = sf.SceneRun(qq, itq, qq, T)
+r.start()
+while r.cur != prompt:
+    r.on_return(r.cur, [1])
+res = r.on_return(prompt, [0])
+check(not res.rules and finishes(res) == 1, 'battle declined -> finish only')
+
+bd = json.load(open(os.path.join(LANE, 'quest-battles', '%d.json' % (itq['startsQuestBattle']['questBattleId'])), encoding='utf-8'))
+qr = sf.QuestBattleRun(bd, qq, return_to={'territoryId': 141})
+e = qr.enter()
+check(e.travel and e.travel[0]['op'] == 'enter-quest-battle' and e.rules[0]['op'] == 'start' and qr.phase == 'ACTIVE', 'battle enter emits travel + start request')
+check(not qr.enter().travel, 'second enter ignored')
+w = qr.on_result('win')
+check(w.rules and w.rules[0]['op'] == 'battle-result' and w.travel[0]['op'] == 'leave-quest-battle' and qr.phase == 'DONE', 'win -> result rule + leave')
+qr2 = sf.QuestBattleRun(bd, qq)
+qr2.enter()
+l = qr2.on_result('lose')
+check(not l.rules and l.travel and 'stays' in l.notes[0], 'lose -> leave only, quest stays')
+
+# --- 7. every interaction of every quest plays through with all-1 returns and ends in exactly one finish
+n = 0
+import glob
+for f in glob.glob(os.path.join(LANE, 'quests', 'scenes', '[0-9]*.json')):
+    d = json.load(open(f, encoding='utf-8'))
+    for m in d['interactions']:
+        r = sf.SceneRun(d['questId'], m, d['questId'], T)
+        st = [r.start()]
+        guard = 0
+        while not r.done and guard < 40:
+            st.append(r.on_return(r.cur, [1, 0, 0, 0]))
+            guard += 1
+        n += 1
+        if not (r.done and starts(*st) == 1 and finishes(*st) == 1):
+            check(False, 'quest %s seq %s did not close once' % (d['questId'], m['sequence']))
+check(n > 1000, 'walked %d interactions' % n)
+check(True, 'ok')
+
+# --- E19: guild dialogue 65719 (stepType guild-join-dialogue): [1] = join (E21 P4: boolean Yes; 7 was the call index) -> complete op (no reward); anything else -> finish, no rules
+gj = DOCS.interaction(65719, 0, actor_id=1002279)
+check(gj is not None and gj['stepType'] == sf.GUILD_JOIN_STEP and [p['scene'] for p in gj['playPlan']] == [0], 'guild-join interaction 65719 found')
+for answer, want in (([1], True), ([1, 0], True), ([], False), ([0], False), ([7], False)):
+    r = sf.SceneRun(65719, gj, 65719, T, npc=1002279)
+    s0 = r.start()
+    s1 = r.on_return(0, answer)
+    joined = [x for x in s1.rules if x['op'] == 'complete']
+    check(bool(joined) == want and r.outcome.get('guildJoined') == want and r.outcome.get('guildJoinRaw') == answer, 'guild join %s -> %s: %s' % (answer, want, s1.rules))
+    check(not joined or joined[0] == {'type': 'quest-op', 'op': 'complete', 'questId': 65719, 'npc': 1002279, 'choice': 0}, 'complete op shape %s' % joined)
+    check(not any(x['op'] in ('accept', 'talk') for x in s1.rules), 'no accept/talk op for the guild dialogue')
+    check(r.done and starts(s0, s1) == 1 and finishes(s0, s1) == 1, 'guild dialogue closes once (%s)' % answer)
+
+print('ok', OK, 'fail', FAIL, 'interactions walked', n)
+sys.exit(1 if FAIL else 0)

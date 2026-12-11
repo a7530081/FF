@@ -1,0 +1,123 @@
+"""Generates work/lane-duty-data-2/summary.md and gaps.md from duties/*.json. Run: python -I -B work/lane-duty-data-2/tools/report.py"""
+import json, sys
+from pathlib import Path
+sys.stdout.reconfigure(encoding="utf-8")
+L = Path("D:/Download/remake/work/lane-duty-data-2")
+docs = [json.load(open(p, encoding="utf8")) for p in sorted((L / "duties").glob("cfc-*.json"), key=lambda p: int(p.stem.split("-")[1]))]
+ARR_ORDER = [4, 2, 3, 56, 1, 6, 8, 57, 11, 58, 15, 16, 830, 66, 72, 77, 27, 79, 59, 60, 61, 32, 84, 111, 92, 102]
+docs.sort(key=lambda d: (d["duty"]["expansion"], min((q.get("order") or 9999) for q in d["duty"]["unlockMsq"]) if d["duty"]["unlockMsq"] else 9999))
+rows = []
+tot = dict(b=0, r=0, tl=0, hp=0, pl=0)
+EXP = ((2, "Stormblood 4.x (MSQ-required)"), (3, "Shadowbringers 5.x (MSQ-required)"), (4, "Endwalker 6.x (MSQ-required)"), (5, "Dawntrail 7.0-7.3 (MSQ-required)"))
+per_exp = {}
+for grp, title in EXP:
+    rows.append(f"\n### {title}\n")
+    rows.append("| CFC | duty (TC) | type | size | roles (T/H/DPS) | sync Lv / iLv | bosses resolved/total | boss HP | boss timeline % | cactbot entries | exit pos | entry pos | DawnContent (NPC party) | mechanics (bosses with BossMod) | biggest gaps |")
+    rows.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+    X_ = dict(n=0, sizes={}, b=0, r=0, mech=0, tl=0, dawn=0, hp=0, tlduty=0)
+    a = dict(b=0, r=0, tl=0, hp=0)
+    for d in docs:
+        du = d["duty"]
+        if du["expansion"] != grp:
+            continue
+        bs = d["bosses"]
+        res = sum(1 for b in bs if b["bnpcNameId"] and b["tcName"])
+        tl = sum(1 for b in bs if b.get("timeline"))
+        hp = sum(1 for b in bs if b["hp"])
+        pl = sum(1 for b in bs if b["placement"].get("akuObservations"))
+        a["b"] += len(bs); a["r"] += res; a["tl"] += tl; a["hp"] += hp
+        t = du["rolesTotalDerived"]
+        size = f"{du['totalPlayers']}" + (f" ({du['parties']}x{du['playersPerParty']})" if du["parties"] > 1 else "")
+        roles = f"{t['tank']}/{t['healer']}/{t['dpsSlots']}"
+        pct = f"{100 * tl // max(1, len(bs))}% ({tl}/{len(bs)})"
+        e = d["entryExit"]
+        ex = "yes" if e["exitObject"]["observedPositions"] else "missing"
+        en = "candidate" if e.get("entranceCandidate") else ("popRanges only" if e.get("popRanges") else "missing")
+        mech = sum(1 for b in bs if b["mechanics"])
+        dw = du["dawnRows"]
+        dwtxt = (f"row {dw[0]['dawnContentRow']}: " + ", ".join(m_["name"] for m_ in (dw[0]["memberNpcRows"] or []))) if dw else "none"
+        X_["n"] += 1; X_["sizes"][du["totalPlayers"]] = X_["sizes"].get(du["totalPlayers"], 0) + 1
+        X_["b"] += len(bs); X_["r"] += res; X_["mech"] += mech; X_["tl"] += tl; X_["dawn"] += 1 if dw else 0; X_["hp"] += hp; X_["tlduty"] += 1 if d["timeline"]["entryCount"] else 0
+        gaps = [g for g in d["gaps"] if not g.startswith("HP missing")][:3]
+        if len(bs) - hp and not hp:
+            gaps.insert(0, "no boss HP")
+        rows.append(f"| {du['cfc']} | {du['tcName']} | {du['dutyClass']} | {size} | {roles} | {du['levelSync']} / {du['itemLevelSync']} | {res}/{len(bs)} | {hp}/{len(bs)} | {pct} | {d['timeline']['entryCount']} | {ex} | {en} | {dwtxt} | {mech}/{len(bs)} | {'; '.join(gaps)} |")
+        for k in ("b", "r", "tl", "hp"):
+            pass
+    per_exp[title] = X_
+    rows.append(f"\nSubtotal: bosses resolved {a['r']}/{a['b']}, with timeline {a['tl']}, with HP {a['hp']}.\n")
+    for k in tot:
+        tot[k] += a.get(k, 0)
+n_arr = sum(1 for d in docs if d["duty"]["expansion"] == 2)
+n_hw = len(docs) - n_arr
+import collections
+jc = collections.Counter()
+for d in docs:
+    for b in d["bosses"]:
+        jc[("BossMod module NameID (evidence-pack)" if b["role"] == "module" else "") or ""] += 0
+        j = b["identity"].get("lodestoneJoin")
+        if b["role"].startswith("deep-"):
+            jc["deep lane-duty file (earlier lane)"] += 1
+        elif b["role"] == "module" and not j:
+            jc["BossMod module NameID (evidence-pack)"] += 1
+        elif j and j.startswith("bossmod"):
+            jc["BossMod module NameID, confirmed by the Lodestone English name"] += 1
+        elif j:
+            jc["English-name join through AkuTrack (inferred): " + j] += 1
+        else:
+            jc["InstanceContent final boss (inferred)"] += 1
+join_txt = "; ".join(f"{v} x {k}" for k, v in jc.items() if v)
+exp_lines = ["| expansion | duties | sizes | bosses resolved/total | mechanics (BossMod) bosses | timeline bosses | duties with cactbot timeline | DawnContent covered | boss HP |", "|---|---|---|---|---|---|---|---|---|"]
+for t, x in per_exp.items():
+    exp_lines.append(f"| {t} | {x['n']} | {', '.join(f'{k}-player x{v}' for k, v in sorted(x['sizes'].items()))} | {x['r']}/{x['b']} | {x['mech']}/{x['b']} | {x['tl']}/{x['b']} | {x['tlduty']}/{x['n']} | {x['dawn']}/{x['n']} | {x['hp']}/{x['b']} |")
+exp_table = chr(10).join(exp_lines)
+head = f"""# lane-duty-data-2 summary
+
+Generated by tools/report.py from duties/cfc-*.json (tool lane-duty-data-2/2026-12-07.1). ENGINEERING DATA ONLY: nothing here was run in the client; evidence-pack values are Global/community observations, never TW official scripts.
+
+Duties: {len(docs)} (Stormblood 4.x {sum(1 for d in docs if d['duty']['expansion']==2)}, Shadowbringers 5.x {sum(1 for d in docs if d['duty']['expansion']==3)}, Endwalker 6.x {sum(1 for d in docs if d['duty']['expansion']==4)}, Dawntrail 7.0-7.3 {sum(1 for d in docs if d['duty']['expansion']==5)}; MSQ-required, not already in work/lane-duty-data). Source of the duty list: data/original-client/catalogue/msq.json (quests whose INSTANCEDUNGEON#/gate params name the duty; first requiring quest in that patch). Same schema, tags and rebuild order as work/lane-duty-data; additionally each duty records the DawnContent row and member NPC list (catalogue, from the DawnContent sheet).
+
+Per expansion coverage:
+{exp_table}
+
+
+Totals: bosses listed {tot['b']}, resolved to BNpcName id + TC text {tot['r']} ({100*tot['r']//max(1,tot['b'])}%), with attributed timeline {tot['tl']} ({100*tot['tl']//max(1,tot['b'])}%), with a HP value {tot['hp']} ({100*tot['hp']//max(1,tot['b'])}%).
+Identity basis of the resolved bosses: {join_txt}.
+Duties with any cactbot timeline: {sum(1 for d in docs if d['timeline']['entryCount'])}/{len(docs)}; duties with an observed exit object: {sum(1 for d in docs if d['entryExit']['exitObject']['observedPositions'])}/{len(docs)}; duties with an entrance candidate (marker match): {sum(1 for d in docs if d['entryExit'].get('entranceCandidate'))}/{len(docs)}.
+
+Definitions:
+- bosses resolved/total: total = union of BossMod non-trash modules, Lodestone (Global) distinct boss names, the InstanceContent final-boss id, and for the 5 deep duties the deep file. Lodestone lists can include adds (e.g. Pomguards) and collapse same-named bosses, so total is a listing, not a verified encounter roster. Resolved = BNpcName id found AND the TC text read from the BNpcName sheet.
+- boss timeline %: bosses to which a cactbot timeline block is attributed (single-boss duty, or block count equals boss count, assigned by list order = inferred). Cactbot is a Global overlay timeline, not a server scheduler; BossMod carries no delays; 0% means no time source exists in the pack.
+- boss HP: only the Global 2024-07-09 (7.0-era) ACT log in v5-runtime (territories 1194 Skydeep Cenote, 1198 Vanguard x2 sessions; values are Global, level-sync/patch may differ from TW 7.3) and the pack's Mappy HP tables (0 rows for these territories). Missing everywhere else.
+- exit pos: AkuTrack observation of EObj 2000139 (退出點) in the territory. entry pos: client LGB markers (state/conversion-cache own bg) exist only for territories converted earlier; entrance = InstanceContent.LGBEventRange marker (inferred).
+- sync Lv / iLv: ContentFinderCondition level sync / item level sync (sheet).
+- roles: sheet per-party columns multiplied by party count; dps = melee + ranged columns (column order inferred). The 24-player raids read 1/2/3/2 per party of 8 (3 parties).
+"""
+(L / "summary.md").write_text(head + "\n".join(rows) + "\n", encoding="utf8")
+# gaps
+g = ["# lane-duty-data-2 gaps: what a live measurement or another source must fill", "",
+     "Paths checked for every duty: installed TC sheets (InstanceContent, InstanceContentTextData, BNpcName, Action, EObjName, catalogue duties/msq), world-evidence-pack tables (bossmod_all_*, cactbot_*, stats_monster_hp_*, stats_lodestone_*, stats_duty_chest_*, sapphire_legacy_layouts, boss_aggro_distances, tw_client_placement_references not used), Aku catalogue, v5-runtime live_logs (only territory 293 has a session), state/conversion-cache markers (own bg only).", ""]
+cnt = {}
+for d in docs:
+    for x in d["gaps"]:
+        k = x.split(" for boss")[0].split(" '")[0]
+        cnt[k] = cnt.get(k, 0) + 1
+g += ["## Gap classes (count of gap lines; HP/mechanic lines are per boss, the others per duty)", ""] + [f"- {k}: {v}" for k, v in sorted(cnt.items(), key=lambda kv: -kv[1])] + [""]
+g += ["## What fills each class", "",
+      "- Boss HP: no TW-valid HP source exists in the pack. Needs (a) a live measurement in the owner's client (target HP at the duty's level sync) or (b) derivation from BNpcBase HP rate x ParamGrow at the sync level (formula not applied here). The only values present are the Global 2024-07-09 ACT-log maxima for CFC 829 and 831 (see boss hp.context); not TW 7.3.",
+      "- Timelines: cactbot timeline exists only for a few territories (Global, overlay). Everything else needs a recording of the owner's client (cast starts with timestamps) or a trusted TW log. BossMod gives actions and shapes, no schedule.",
+      "- Entry/exit positions: entry needs the client's PopRange pick at arrival (opcode capture, measurement M4 in lane-duty duty-flow.md); exit object positions come from observation of EObj 2000139 only where AkuTrack has rows; 4.x-7.x territories have no own-bg converted markers unless noted per duty.",
+      "- Boss identity: no listed boss is left without a BNpcName id in this run, but some got it through an inferred English-name join (count in summary.md) (Lodestone name = AkuTrack Singular_en of a name observed in the territory) and some from the earlier deep file. Confirming them needs the encounter's Level/ENpc rows of that territory (not scanned here) or a client capture. - Mechanic source: bosses with no BossMod module have no actions, shapes or add list at all (gap lines 'no mechanic source'); they need a recorded fight.",
+      "- Placement caveat: AkuTrack rows with BNpcBase 434 and 9020 recur in many territories (shared/generic bases); they are listed as observed, never as boss identity or model evidence.",
+      "- Same-named boss sections: Lodestone shows N sections but fewer distinct names for some duties; a live pass through the duty must list the bosses.",
+      "- Adds: counts, spawn timing and add base ids are not in any source; BossMod OID rows only give candidate bases.",
+      "- Mechanic timing/targeting/enrage: not in any source here (BossMod has no delays).",
+      "- 24-player alliance raids: boss rosters come from BossMod/Lodestone; no timeline, no HP, no placement rows beyond AkuTrack.", ""]
+g += ["## Per duty", ""]
+for d in docs:
+    g.append(f"### {d['duty']['cfc']} {d['duty']['tcName']}")
+    for x in d["gaps"]:
+        g.append(f"- {x}")
+    g.append("")
+(L / "gaps.md").write_text("\n".join(g), encoding="utf8")
+print(len(docs), tot)

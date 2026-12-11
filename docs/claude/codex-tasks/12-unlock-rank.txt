@@ -1,0 +1,16 @@
+任務 12：解鎖排序。資料夾 work/codex/unlock/。這一項全部唯讀，只產出資料與報告。
+
+背景：專案有三份任務清單，分別是可玩、資料備妥、被擋住，每個被擋住的任務有原因。擁有者要知道接下來先做哪一項功能，能讓新角色多走到最多任務。
+
+1. 先跑工具的測試：python -B -m unittest discover -s tools/claude/tests。有失敗就停下來回報，不要修改工具。
+2. 找出現行的可玩清單、資料備妥清單、被擋住的清單與各自的原因，以及任務的前置任務資料。來源寫進報告，每個來源標 MEASURED-static。
+3. 產出 work/codex/unlock/quests.json，格式照 tools/claude/examples/unlock/quests.example.json。每個任務一筆：id、name（繁中原文）、kind（main、class、other 三選一）、requires（前置任務的 id）、missing（還缺的項目，可玩的任務留空）、live_verified（實機驗證過才是 true）。
+   missing 只能用下面這些代號，一個任務可以有多個：
+   cutscene（過場動畫）、scene-order（場景順序要實機量）、event-enemy（事件敵人）、eobj（調查物件）、range（抵達區域）、instance-duty（副本進場與通關）、quest-battle（任務戰鬥）、event-npc（事件 NPC）、emote（表情步驟）、kill-k2（擊殺後要再交談）、kill-binding（擊殺名稱沒有綁定）、data（資料缺漏）。
+   判定不了原因的任務用 data，並在報告裡列出來。
+4. 執行：python tools/claude/unlock_rank.py work/codex/unlock/quests.json --out work/codex/unlock/rank.md --json work/codex/unlock/rank.json
+5. 再執行一次，主線加權：python tools/claude/unlock_rank.py work/codex/unlock/quests.json --weight main=3 class=1 --out work/codex/unlock/rank-main-first.md
+6. 另外算出三個起始城市各自的結果：新角色從第一個主線任務開始，照前置關係連續能走到第幾個主線任務，停在哪一個、缺什麼。
+7. 自我檢查：quests.json 裡 missing 是空的任務數，要等於現行可玩清單的數量。不相等就在報告最上面寫出差幾個、差在哪。
+
+產出 work/codex/unlock/report.md：最上面三行寫結論，也就是先做哪三項、各多走到幾個任務。接著是兩份排序的摘要、三個城市的結果、判定不了原因的任務、資料來源。

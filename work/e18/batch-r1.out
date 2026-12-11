@@ -1,0 +1,52 @@
+E16 live batch plan 2026-12-07T20:25:50  WhatIf=False
+display: ok=True screens=[\\.\DISPLAY1] pnpPresent=[Generic Monitor (LG TV SSCR2)=OK]
+runs: a4, cnj, gla, s152a, s152b, w1, w2, v1
+--- a4: teleport (Aetheryte 53) + Return cast-bar frames (redo of e15-a4)
+    state  : state\original-client-runs\e18-a4-<stamp>  from state\original-client-runs\e15-a4\careers.json (copy)
+    env    : E14_NET_GUARD=1 E5_NO_NET_VERIFY=1   (restored after the run)
+    run_e3 : -Name e18-a4 -AutoLogin -Bridge -CastQueue -Seconds 170 -ShotEvery 0.5 -Shots 320 -BridgeArgs '--territory 130'
+    drive  : 20:travel teleport 53 | 90:travel sethome 9 | 92:acs 507 9 | 95:acs 0x750 1 6 0x10000001
+    watch  : dx_watch.py max 290 s; frames -> evidence\original-client\e18-a4-NNN.png; accept_run=False
+--- cnj: new CNJ character in 148 (TEST AID OF_TEST_TERRITORY), auto-fight (ranged stand-off must equal E14)
+    state  : state\original-client-runs\e18-cnj-<stamp>  from work\e15\inject.py cnj-first (TESTAID lobby record)
+    env    : E14_NET_GUARD=1 E5_NO_NET_VERIFY=1 OF_TEST_TERRITORY=148  (restored after the run)
+    run_e3 : -Name e18-cnj -AutoLogin -Bridge -CastQueue -Seconds 240 -ShotEvery 3 -Shots 80 -BridgeArgs '--territory 140 --start-near-monster'
+    drive  : (none: auto-fight only)
+    watch  : dx_watch.py max 360 s; frames -> evidence\original-client\e18-cnj-NNN.png; accept_run=True
+--- gla: new GLA character in 140 (TEST AID OF_TEST_TERRITORY), auto-fight (melee stand-off 2.0 m / reach 2.6 m)
+    state  : state\original-client-runs\e18-gla-<stamp>  from work\e15\inject.py gla-first (TESTAID lobby record)
+    env    : E14_NET_GUARD=1 E5_NO_NET_VERIFY=1 OF_TEST_TERRITORY=140  (restored after the run)
+    run_e3 : -Name e18-gla -AutoLogin -Bridge -CastQueue -Seconds 240 -ShotEvery 3 -Shots 80 -BridgeArgs '--territory 140 --start-near-monster'
+    drive  : (none: auto-fight only)
+    watch  : dx_watch.py max 360 s; frames -> evidence\original-client\e18-gla-NNN.png; accept_run=True
+--- s152a: E10-S152 party scenario, OF_PREPULL=0 (control)
+    state  : state\original-client-runs\e18-s152a-<stamp>  from state\original-client-runs\e14-s152\careers.json (copy)
+    env    : E14_NET_GUARD=1 E5_NO_NET_VERIFY=1 OF_PREPULL=0 OF_FIELD_NONCE=e8seed2  (restored after the run)
+    run_e3 : -Name e18-s152a -AutoLogin -Bridge -CastQueue -Seconds 300 -ShotEvery 3 -Shots 100 -BridgeArgs '--territory 152 --start-near-instance 3729746 --test-career-level 44 --roam'
+    drive  : 20:recruit
+    watch  : dx_watch.py max 420 s; frames -> evidence\original-client\e18-s152a-NNN.png; accept_run=True
+--- s152b: E10-S152 party scenario, OF_PREPULL=1 (pre-pull on)
+    state  : state\original-client-runs\e18-s152b-<stamp>  from state\original-client-runs\e14-s152\careers.json (copy)
+    env    : E14_NET_GUARD=1 E5_NO_NET_VERIFY=1 OF_PREPULL=1 OF_FIELD_NONCE=e8seed2  (restored after the run)
+    run_e3 : -Name e18-s152b -AutoLogin -Bridge -CastQueue -Seconds 300 -ShotEvery 3 -Shots 100 -BridgeArgs '--territory 152 --start-near-instance 3729746 --test-career-level 44 --roam'
+    drive  : 20:recruit
+    watch  : dx_watch.py max 420 s; frames -> evidence\original-client\e18-s152b-NNN.png; accept_run=True
+--- w1: character select (no login): world column of 5 lobby records saved with the old world 63 must read ¤Ú«¢©i¯S
+    state  : state\original-client-runs\e18-w1-<stamp>  from state\original-client-runs\e12-l1\careers.json (copy)
+    env    : E14_NET_GUARD=1 E5_NO_NET_VERIFY=1   (restored after the run)
+    run_e3 : -Name e18-w1 -SelectOnly -Bridge -CastQueue -Seconds 70 -ShotEvery 2 -Shots 34 -BridgeArgs '--territory 130'
+    drive  : (none: auto-fight only)
+    watch  : dx_watch.py max 190 s; frames -> evidence\original-client\e18-w1-NNN.png; accept_run=False
+--- w2: login of slot 0 of the same 5-record lobby file (worldId 63 saved): HUD top-right world must read ¤Ú«¢©i¯S
+    state  : state\original-client-runs\e18-w2-<stamp>  from state\original-client-runs\e12-l1\careers.json (copy)
+    env    : E14_NET_GUARD=1 E5_NO_NET_VERIFY=1   (restored after the run)
+    run_e3 : -Name e18-w2 -AutoLogin -Bridge -CastQueue -Seconds 60 -ShotEvery 2 -Shots 30 -BridgeArgs '--territory 130'
+    drive  : 8:auto off
+    watch  : dx_watch.py max 180 s; frames -> evidence\original-client\e18-w2-NNN.png; accept_run=False
+--- v1: speeds in 141 (49.3 m MoveTo legs): on foot, ½Ä¨ë (client 473 via ACS 0x750 1 3), refused 2nd ½Ä¨ë (recast), mount 1; HUD world (lobby default)
+    state  : state\original-client-runs\e18-v1-<stamp>  from state\original-client-runs\e15-p1\careers.json (copy)
+    env    : E14_NET_GUARD=1 E5_NO_NET_VERIFY=1   (restored after the run)
+    run_e3 : -Name e18-v1 -AutoLogin -Bridge -CastQueue -Seconds 130 -ShotEvery 1 -Shots 125 -BridgeArgs '--territory 141'
+    drive  : 8:auto off | 12:travel walkto -97.25 10.32 282.56 | 26:travel walkto -113.49 17.63 329.06 | 40:acs 0x750 1 3 0x10000001 | 42:travel walkto -97.25 10.32 282.56 | 50:acs 0x750 1 3 0x10000001 | 53:travel walkto -113.49 17.63 329.06 | 66:travel unlock-mount 1 | 68:travel mount 1 | 76:travel walkto -97.25 10.32 282.56 | 88:travel walkto -113.49 17.63 329.06 | 100:travel dismount
+    watch  : dx_watch.py max 250 s; frames -> evidence\original-client\e18-v1-NNN.png; accept_run=False
+result: D:\Download\remake\work\e18\live-batch-result-r1.md

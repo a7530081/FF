@@ -1,0 +1,94 @@
+--- a/src/Reimagined.OriginalFront/Program.cs
++++ b/src/Reimagined.OriginalFront/Program.cs
+@@ -150,6 +150,7 @@
+             runs.GrantEquipment(Op("starter-staff"), "starter.thm.staff");
+             runs.Equip(Op("starter-staff-equip"), staff);
+         }
++        loadedId = CharacterId;
+         if (runs.GetCharacter(Owner, CharacterId).Run is null) GrantTestLevel();      // in a field run: EnterTerritory does it
+         var profile = runs.GetCharacter(Owner, CharacterId);
+         if (profile.Run is { } run && run.Mode != RunMode.Field) throw new InvalidOperationException("character is in a non-field run: " + run.Id);
+@@ -381,6 +382,22 @@
+                 eventCursor = fields.Present(CharacterId) ? fields.WorldOf(CharacterId).LastEventSequence : 0;
+                 EmitEntered("entered");
+                 break;
++            case "select":
++                // Charamake (docs/original-client-charamake.md): the lobby's GameLogin picked a lobby record.
++                shown.Clear(); shownStatus.Clear(); partyKey = ""; shownGauge = (-1, 0, 0, 0, false, false, 0); clientReady = false;
++                var before = CharacterId;
++                try { SelectCharacter(m); }
++                catch (Exception e) when (e is RuleException or ArgumentException or InvalidOperationException or KeyNotFoundException)
++                {
++                    // the front refuses the login (lobby NackReply) and the previous character stays active
++                    Console.WriteLine($"CHARAMAKE select refused: {e.GetType().Name} {e.Message}");
++                    if (CharacterId != before) { CharacterId = before; try { EnterTerritory(territory); } catch (ArgumentException) { } }
++                    Emit(new { type = "select-failed", careerId = (string?)m["careerId"], reason = e.Message });
++                    break;
++                }
++                eventCursor = fields.Present(CharacterId) ? fields.WorldOf(CharacterId).LastEventSequence : 0;
++                EmitEntered("entered");
++                break;
+             case "sync":
+                 // The front attached this zone connection (PlayerSpawn sent): everything visible is (re)sent by the next diff.
+                 shown.Clear(); shownStatus.Clear(); partyKey = ""; shownGauge = (-1, 0, 0, 0, false, false, 0);
+@@ -865,6 +882,60 @@
+             level = (career.Progress.TryGetValue(career.SelectedJobId, out var jp) ? jp.Level : 1), hp, mp, auto = Auto, allies = wantAllies });
+     }
+ 
++    /// <summary>Charamake (docs/original-client-charamake.md): attach the career of the lobby record the client logged in with,
++    /// creating it at level 1 with the class's own starter weapon (Job.StarterEquipmentId, the TC ClassJob.ItemStartingWeapon
++    /// item) when the record is new. A new character enters its class's start city at the given home-aetheryte position
++    /// (front: ClassJob.StartingTown -> Town -> Aetheryte, data/original-client/charamake-tc.json); an existing one keeps its
++    /// saved town location, else the host's --territory. The same rules host serves one character at a time.</summary>
++    private string loadedId = "";
++    private void SelectCharacter(JsonObject m)
++    {
++        var id = (string?)m["careerId"] ?? throw new ArgumentException("select without careerId");
++        if (!System.Text.RegularExpressions.Regex.IsMatch(id, @"\A[A-Za-z0-9_.:-]{1,64}\z")) throw new ArgumentException("bad careerId " + id);
++        if (id != CharacterId)
++        {
++            if (fields.Present(CharacterId)) fields.Leave(CharacterId, "original-front-select", tick);
++            if (wantAllies) { wantAllies = false; Say("allies leave: another character was selected"); }
++            CharacterId = id;
++        }
++        var created = false;
++        if (!runs.ListCharacters(Owner).Any(c => c.CharacterId == id))
++        {
++            var job = (string?)m["job"] ?? throw new ArgumentException("select of a new character without job");
++            runs.CreateCharacter(Op("create"), job, (string?)m["name"]);
++            if (catalog.Job(job).StarterEquipmentId is { } wid && encounters.Equipment.TryGetValue(wid, out var weapon))
++            {
++                runs.GrantEquipment(Op("starter-weapon"), wid);
++                runs.Equip(Op("starter-weapon-equip"), weapon);
++            }
++            else Say($"select: no starter weapon for {job} (StarterEquipmentId {catalog.Job(job).StarterEquipmentId ?? "none"})");
++            created = true;
++            Console.WriteLine($"CHARAMAKE created career {id} {job} '{Career().DisplayName}' weapon {Career().Equipment.GetValueOrDefault("weapon") ?? "none"} (front weapon item {m["weaponItem"]})");
++        }
++        var profile = runs.GetCharacter(Owner, CharacterId);
++        if (profile.Run is { } run && run.Mode != RunMode.Field) throw new InvalidOperationException("character is in a non-field run: " + run.Id);
++        // implementation_choice: a saved location wins; the character this host loaded at start (Load) keeps --territory as
++        // before; any other career without a saved location (new, or never moved yet) enters its class start city.
++        var saved = profile.Career.TownLocation?.TerritoryId;
++        var atStart = saved is null && id != loadedId;
++        int target = saved ?? (atStart ? ((int?)m["startTerritory"] ?? a.Territory) : a.Territory);
++        if (!fields.IsField(target) && !territories.Maps.ContainsKey(target))
++        {
++            Say($"select: territory {target} is not served; using {a.Territory}");
++            target = a.Territory; atStart = false;
++        }
++        EnterTerritory(target);
++        if (atStart && !fields.IsField(target) && m["startPos"] is JsonArray p && p.Count == 3)
++        {
++            townFeet = new((float)(double)p[0]!, (float)(double)p[1]!, (float)(double)p[2]!);
++            townArmed = territories.Maps[target].Exits.All(e => !e.Contains(townFeet + new Vector3(0, 0.9f, 0)));
++        }
++        RememberStart();
++        var prog = Career().Progress.TryGetValue(Career().SelectedJobId, out var jp0) ? jp0 : null;
++        shownLevel = prog?.Level ?? 1; shownExp = prog?.Experience ?? 0;
++        Console.WriteLine($"CHARAMAKE selected {CharacterId} {Career().SelectedJobId} Lv{shownLevel} territory {territory} at ({townFeet.X:F2},{townFeet.Y:F2},{townFeet.Z:F2}) {(created ? "new" : "existing")}");
++    }
++
+     private readonly List<CombatEvent> events = [];
+     private readonly List<object> deferredIntents = [];
+ 

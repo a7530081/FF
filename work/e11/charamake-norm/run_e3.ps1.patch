@@ -1,0 +1,22 @@
+--- a/work/original-client-run/run_e3.ps1
++++ b/work/original-client-run/run_e3.ps1
+@@ -8,7 +8,9 @@
+ # work\original-front-build) on 127.0.0.1:54996 and adds '--bridge 54996' to the server; -CastQueue sets E4_CAST_QUEUE=1 for
+ # launch_mem.py (native cast bar through the client's own action queue). -ShotEvery accepts fractions (e.g. 0.5).
+ #   .\run_e3.ps1 -Name play -AutoLogin -Bridge -CastQueue -Seconds 170 -ShotEvery 2 -Shots 80 -ServerArgs '--e3-load all --e3-move --e3-allies --e3-party helpers --e3-script 20:recruit'
+-param([string]$Name='e3', [string]$ServerArgs='', [int]$Seconds=240, [switch]$AutoLogin, [int]$Shots=12, [double]$ShotEvery=15, [switch]$KeepGame, [switch]$NoGame, [switch]$Bridge, [switch]$CastQueue, [string]$BridgeArgs='--start-near-monster', [string]$BridgeState='state\original-client-runs', [switch]$ShotTrigger, [switch]$StatusProbe)
++# Charamake (docs/original-client-charamake.md): -SelectOnly passes the title screen but stops at the native character list
++# (E3_AUTO_START=1, E3_AUTO_CHARA=0); add '--chara-state <per-run folder>\lobby-characters.json' to -ServerArgs for lobby records.
++param([string]$Name='e3', [string]$ServerArgs='', [int]$Seconds=240, [switch]$AutoLogin, [switch]$SelectOnly, [int]$Shots=12, [double]$ShotEvery=15, [switch]$KeepGame, [switch]$NoGame, [switch]$Bridge, [switch]$CastQueue, [string]$BridgeArgs='--start-near-monster', [string]$BridgeState='state\original-client-runs', [switch]$ShotTrigger, [switch]$StatusProbe)
+ $ErrorActionPreference='Stop'
+ $run="D:\Download\remake\work\original-client-run"; $py="D:\Download\remake\work\original-client-study\venv\Scripts\python.exe"
+ Set-Location $run
+@@ -35,7 +37,7 @@
+ $srv=Start-Process -PassThru -WindowStyle Minimized -FilePath $py -ArgumentList $srvArgs -RedirectStandardOutput "logs\$Name-$stamp-stdout.log" -RedirectStandardError "logs\$Name-$stamp-stderr.log"
+ Start-Sleep -Seconds $(if ($Bridge) { 8 } else { 3 })
+ if ($srv.HasExited) { "SERVER EXITED early, see logs\$Name-$stamp-stderr.log"; exit 1 }
+-if ($AutoLogin) { $env:E3_AUTO_START='1'; $env:E3_AUTO_CHARA='1' } else { $env:E3_AUTO_START='0'; $env:E3_AUTO_CHARA='0' }
++if ($AutoLogin) { $env:E3_AUTO_START='1'; $env:E3_AUTO_CHARA='1' } elseif ($SelectOnly) { $env:E3_AUTO_START='1'; $env:E3_AUTO_CHARA='0' } else { $env:E3_AUTO_START='0'; $env:E3_AUTO_CHARA='0' }
+ $env:E4_CAST_QUEUE = $(if ($CastQueue) { '1' } else { '0' })
+ $capArgs="-B capture_window.py --process ffxiv_dx11.exe --out logs\$Name-$stamp-%02d.png --every $ShotEvery --count $Shots$(if ($ShotTrigger) { " --trigger $trig" } else { '' })"
+ $cap=Start-Process -PassThru -WindowStyle Minimized -FilePath $py -ArgumentList $capArgs -RedirectStandardOutput "logs\$Name-$stamp-shots.log" -RedirectStandardError "logs\$Name-$stamp-shots-err.log"

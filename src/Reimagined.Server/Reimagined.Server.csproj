@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- Workstation GC: Server GC kept one heap and one spinning GC thread per core (32 here), which pauses badly when
+         the machine is saturated (e.g. by the rendered client) and inflated the working set. -->
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Field-world test hooks (FieldWorlds.Teleport etc.) used by the in-process FieldChecks. -->
+    <InternalsVisibleTo Include="Reimagined.Server.Checks" />
+    <!-- Original-client protocol bridge (docs/original-client-play.md): reads the field session's combat events. -->
+    <InternalsVisibleTo Include="Reimagined.OriginalFront" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Reimagined.Runs/Reimagined.Runs.csproj" />
+    <ProjectReference Include="../Reimagined.Combat/Reimagined.Combat.csproj" />
+  </ItemGroup>
+</Project>

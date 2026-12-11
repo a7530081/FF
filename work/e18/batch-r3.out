@@ -1,0 +1,10 @@
+E16 live batch plan 2026-12-07T20:56:49  WhatIf=False
+display: ok=True screens=[\\.\DISPLAY1] pnpPresent=[Generic Monitor (LG TV SSCR2)=OK]
+runs: s152c
+--- s152c: E18: s152a (OF_PREPULL=0) with a 480 s window: the 116.6 s fight of e18-s152a ran into the end of its 300 s window
+    state  : state\original-client-runs\e18-s152c-<stamp>  from state\original-client-runs\e14-s152\careers.json (copy)
+    env    : E14_NET_GUARD=1 E5_NO_NET_VERIFY=1 OF_PREPULL=0 OF_FIELD_NONCE=e8seed2  (restored after the run)
+    run_e3 : -Name e18-s152c -AutoLogin -Bridge -CastQueue -Seconds 480 -ShotEvery 4 -Shots 120 -BridgeArgs '--territory 152 --start-near-instance 3729746 --test-career-level 44 --roam'
+    drive  : 20:recruit
+    watch  : dx_watch.py max 600 s; frames -> evidence\original-client\e18-s152c-NNN.png; accept_run=True
+result: work/e18/live-batch-result-r3.md

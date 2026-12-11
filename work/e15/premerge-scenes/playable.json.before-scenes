@@ -1,0 +1,2193 @@
+{
+ "schema": "original-client-playable-quests/1",
+ "status": "engineering data; selection thresholds are implementation_choice; no scene was played",
+ "selection": {
+  "maxLevel": 20,
+  "classCategories": [
+   "咒術士",
+   "所有職業",
+   "所有（除設限特職）"
+  ],
+  "stepTypes": [
+   "accept",
+   "talk",
+   "kill",
+   "report"
+  ],
+  "excludes": "quest battle, instance, cutscene in a mapped scene, unmapped cutscene scene, incomplete scene dispatch, unplaced issuer/receiver/target, kill target without BNpcName or spawn dataset group, issuer placed only in another territory variant"
+ },
+ "uiVarNibbles": {
+  "order": [
+   "UI8AL",
+   "UI8AH",
+   "UI8BL",
+   "UI8BH",
+   "UI8CL",
+   "UI8CH",
+   "UI8DL",
+   "UI8DH",
+   "UI8EL",
+   "UI8EH",
+   "UI8FL",
+   "UI8FH"
+  ],
+  "tier": "REFERENCE: Sapphire Common.h QuestData.b packs 12 nibbles into 6 bytes (AL = byte0 low nibble); TC entry bytes +0xa..+0xf; consistent with ToDo max 3"
+ },
+ "variantsNotListed": [
+  {
+   "questId": 65880,
+   "name": "瀕臨深淵的咒術士",
+   "alternativeOf": 65881,
+   "why": "join variant for a character coming from another class; the THM start-class variant is 65881"
+  }
+ ],
+ "aliases": {
+  "65880": [
+   65881
+  ],
+  "65881": [
+   65880
+  ]
+ },
+ "quests": [
+  {
+   "questId": 65881,
+   "name": "瀕臨深淵的咒術士",
+   "nativeId": "ClsThm020_00345",
+   "level": 1,
+   "genre": "咒術士任務",
+   "groups": [
+    "class:THM-BLM"
+   ],
+   "requirements": {
+    "categoryName": "咒術士",
+    "categoryId": 8,
+    "startClassJobId": 7,
+    "previous": [],
+    "previousJoin": "all",
+    "evidence": "client-sheet"
+   },
+   "issuer": {
+    "enpcBaseId": 1002279,
+    "name": "雅雅凱",
+    "territoryId": 130,
+    "levelRow": 3642535,
+    "position": [
+     -196.887,
+     18.46,
+     59.953
+    ],
+    "evidence": "client-sheet"
+   },
+   "receiver": {
+    "enpcBaseId": 1001708,
+    "name": "可可布奇",
+    "territoryId": 130,
+    "levelRow": 3994611,
+    "position": [
+     -250.347,
+     18.0,
+     80.904
+    ],
+    "evidence": "client-sheet"
+   },
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1002279,
+       "name": "雅雅凱",
+       "territoryId": 130,
+       "levelRow": 3642535,
+       "position": [
+        -196.887,
+        18.46,
+        59.953
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 0,
+       "offer": true,
+       "accepted": false,
+       "reward": false,
+       "completed": false
+      },
+      {
+       "scene": 1,
+       "offer": false,
+       "accepted": true,
+       "reward": false,
+       "completed": false
+      }
+     ],
+     "sceneBasis": "structure: QuestOffer/QuestAccepted calls",
+     "journalText": "咒術士行會接待處的雅雅凱，在為冒險者辦理入會的手續時，需要確認一下冒險者的決心。"
+    },
+    {
+     "seq": 1,
+     "type": "talk",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1001709,
+       "name": "可可比格",
+       "territoryId": 130,
+       "levelRow": 3996616,
+       "position": [
+        -240.474,
+        18.7,
+        85.612
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [
+      {
+       "index": 0,
+       "text": "和可可比格對話",
+       "qty": 1,
+       "counter": "UI8AL",
+       "counterMax": 0
+      }
+     ],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 3,
+       "offer": false,
+       "accepted": false,
+       "reward": false,
+       "completed": false
+      }
+     ],
+     "sceneBasis": [
+      "speaker-join"
+     ],
+     "journalText": "雅雅凱為冒險者介紹了可可比格。和咒術士行會裡面的可可比格打聲招呼。"
+    },
+    {
+     "seq": 2,
+     "type": "kill",
+     "targetEnpc": [],
+     "todos": [
+      {
+       "index": 1,
+       "text": "使用咒術討伐星點栗鼠",
+       "qty": 3,
+       "counter": "UI8AL",
+       "counterMax": 3
+      },
+      {
+       "index": 2,
+       "text": "使用咒術討伐大黃蜂",
+       "qty": 3,
+       "counter": "UI8BH",
+       "counterMax": 3
+      },
+      {
+       "index": 3,
+       "text": "使用咒術討伐猛烈鼩鼱",
+       "qty": 3,
+       "counter": "UI8BL",
+       "counterMax": 3
+      }
+     ],
+     "kills": [
+      {
+       "bnpcNameId": 262,
+       "name": "星點栗鼠",
+       "qty": 3,
+       "todoIndex": 1,
+       "counter": "UI8AL",
+       "bnpcBaseId": 351,
+       "nameEvidence": "INFERRED",
+       "spawnTerritories": [
+        140,
+        141
+       ]
+      },
+      {
+       "bnpcNameId": 632,
+       "name": "大黃蜂",
+       "qty": 3,
+       "todoIndex": 2,
+       "counter": "UI8BH",
+       "bnpcBaseId": 385,
+       "nameEvidence": "INFERRED",
+       "spawnTerritories": [
+        141
+       ]
+      },
+      {
+       "bnpcNameId": 318,
+       "name": "猛烈鼩鼱",
+       "qty": 3,
+       "todoIndex": 3,
+       "counter": "UI8BL",
+       "bnpcBaseId": 205,
+       "nameEvidence": "INFERRED",
+       "spawnTerritories": [
+        141
+       ]
+      }
+     ],
+     "scenes": [],
+     "sceneBasis": null,
+     "journalText": "為了向可可布奇證明自己咒術士的魔力，討伐大黃蜂、星點栗鼠和猛烈鼩鼱各3隻。"
+    },
+    {
+     "seq": 255,
+     "type": "report",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1001708,
+       "name": "可可布奇",
+       "territoryId": 130,
+       "levelRow": 3994611,
+       "position": [
+        -250.347,
+        18.0,
+        80.904
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [
+      {
+       "index": 4,
+       "text": "向咒術士行會的可可布奇報告",
+       "qty": 1,
+       "counter": "UI8AL",
+       "counterMax": 0
+      }
+     ],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 4,
+       "offer": false,
+       "accepted": false,
+       "reward": true,
+       "completed": true
+      }
+     ],
+     "sceneBasis": [
+      "structure"
+     ],
+     "journalText": "打倒了指定的魔物。向咒術士行會的可可布奇報告。"
+    }
+   ],
+   "rewards": {
+    "gil": 0,
+    "expFactor": 400,
+    "expAmount": null,
+    "items": [
+     {
+      "itemId": 4728,
+      "name": "葡萄乾",
+      "count": 5
+     },
+     {
+      "itemId": 2219,
+      "name": "楓木方盾",
+      "count": 1
+     }
+    ],
+    "optionalItems": [],
+    "systemRewards": [
+     {
+      "questRewardOtherId": 21,
+      "name": null,
+      "icon": null,
+      "label": "client-sheet"
+     }
+    ],
+    "evidence": "client-sheet"
+   },
+   "sceneDispatch": "speaker-join",
+   "clientEvidenceComplete": false,
+   "routeOrder": null,
+   "order": 0,
+   "needsTestGrant": [],
+   "prerequisitesInList": true
+  },
+  {
+   "questId": 65882,
+   "name": "釋放破壞的衝動",
+   "nativeId": "ClsThm021_00346",
+   "level": 1,
+   "genre": "咒術士任務",
+   "groups": [
+    "class:THM-BLM"
+   ],
+   "requirements": {
+    "categoryName": "咒術士",
+    "categoryId": 8,
+    "startClassJobId": null,
+    "previous": [
+     65880
+    ],
+    "previousJoin": "all",
+    "evidence": "client-sheet"
+   },
+   "issuer": {
+    "enpcBaseId": 1001708,
+    "name": "可可布奇",
+    "territoryId": 130,
+    "levelRow": 3994611,
+    "position": [
+     -250.347,
+     18.0,
+     80.904
+    ],
+    "evidence": "client-sheet"
+   },
+   "receiver": {
+    "enpcBaseId": 1001708,
+    "name": "可可布奇",
+    "territoryId": 130,
+    "levelRow": 3994611,
+    "position": [
+     -250.347,
+     18.0,
+     80.904
+    ],
+    "evidence": "client-sheet"
+   },
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1001708,
+       "name": "可可布奇",
+       "territoryId": 130,
+       "levelRow": 3994611,
+       "position": [
+        -250.347,
+        18.0,
+        80.904
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 0,
+       "offer": true,
+       "accepted": true,
+       "reward": false,
+       "completed": false
+      }
+     ],
+     "sceneBasis": "structure: QuestOffer/QuestAccepted calls",
+     "journalText": "咒術士行會的會長可可布奇，想要測試冒險者的魔力。"
+    },
+    {
+     "seq": 1,
+     "type": "kill",
+     "targetEnpc": [],
+     "todos": [
+      {
+       "index": 0,
+       "text": "使用咒術討伐星點栗鼠",
+       "qty": 3,
+       "counter": "UI8AL",
+       "counterMax": 3
+      },
+      {
+       "index": 1,
+       "text": "使用咒術討伐大黃蜂",
+       "qty": 3,
+       "counter": "UI8BH",
+       "counterMax": 3
+      },
+      {
+       "index": 2,
+       "text": "使用咒術討伐猛烈鼩鼱",
+       "qty": 3,
+       "counter": "UI8BL",
+       "counterMax": 3
+      }
+     ],
+     "kills": [
+      {
+       "bnpcNameId": 262,
+       "name": "星點栗鼠",
+       "qty": 3,
+       "todoIndex": 0,
+       "counter": "UI8AL",
+       "bnpcBaseId": 351,
+       "nameEvidence": "INFERRED",
+       "spawnTerritories": [
+        140,
+        141
+       ]
+      },
+      {
+       "bnpcNameId": 632,
+       "name": "大黃蜂",
+       "qty": 3,
+       "todoIndex": 1,
+       "counter": "UI8BH",
+       "bnpcBaseId": 385,
+       "nameEvidence": "INFERRED",
+       "spawnTerritories": [
+        141
+       ]
+      },
+      {
+       "bnpcNameId": 318,
+       "name": "猛烈鼩鼱",
+       "qty": 3,
+       "todoIndex": 2,
+       "counter": "UI8BL",
+       "bnpcBaseId": 205,
+       "nameEvidence": "INFERRED",
+       "spawnTerritories": [
+        141
+       ]
+      }
+     ],
+     "scenes": [],
+     "sceneBasis": null,
+     "journalText": "為了向可可布奇證明自己咒術士的魔力，討伐大黃蜂、星點栗鼠和猛烈鼩鼱各3隻。"
+    },
+    {
+     "seq": 255,
+     "type": "report",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1001708,
+       "name": "可可布奇",
+       "territoryId": 130,
+       "levelRow": 3994611,
+       "position": [
+        -250.347,
+        18.0,
+        80.904
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [
+      {
+       "index": 3,
+       "text": "向咒術士行會的可可布奇報告",
+       "qty": 1,
+       "counter": "UI8AL",
+       "counterMax": 0
+      }
+     ],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 1,
+       "offer": false,
+       "accepted": false,
+       "reward": true,
+       "completed": true
+      }
+     ],
+     "sceneBasis": [
+      "structure"
+     ],
+     "journalText": "打倒了指定的魔物。向咒術士行會的可可布奇報告。"
+    }
+   ],
+   "rewards": {
+    "gil": 115,
+    "expFactor": 400,
+    "expAmount": null,
+    "items": [],
+    "optionalItems": [],
+    "systemRewards": [],
+    "evidence": "client-sheet"
+   },
+   "sceneDispatch": "structure",
+   "clientEvidenceComplete": true,
+   "routeOrder": null,
+   "order": 1,
+   "needsTestGrant": [],
+   "prerequisitesInList": true
+  },
+  {
+   "questId": 66131,
+   "name": "前往烏爾達哈調車庫",
+   "nativeId": "SubWil027_00595",
+   "level": 4,
+   "genre": "新生艾奧傑亞",
+   "groups": [
+    "msq:uldah"
+   ],
+   "requirements": {
+    "categoryName": "所有（除設限特職）",
+    "categoryId": 130,
+    "startClassJobId": null,
+    "previous": [
+     66104,
+     66105,
+     66106
+    ],
+    "previousJoin": "any",
+    "evidence": "client-sheet"
+   },
+   "issuer": {
+    "enpcBaseId": 1001353,
+    "name": "莫莫蒂",
+    "territoryId": 130,
+    "levelRow": 3146810,
+    "position": [
+     21.073,
+     7.45,
+     -78.782
+    ],
+    "evidence": "client-sheet"
+   },
+   "receiver": {
+    "enpcBaseId": 1003995,
+    "name": "帕帕夏恩",
+    "territoryId": 141,
+    "levelRow": 3970164,
+    "position": [
+     75.338,
+     2.138,
+     316.362
+    ],
+    "evidence": "client-sheet"
+   },
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1001353,
+       "name": "莫莫蒂",
+       "territoryId": 130,
+       "levelRow": 3146810,
+       "position": [
+        21.073,
+        7.45,
+        -78.782
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 0,
+       "offer": true,
+       "accepted": true,
+       "reward": false,
+       "completed": false
+      }
+     ],
+     "sceneBasis": "structure: QuestOffer/QuestAccepted calls",
+     "journalText": "流沙屋的莫莫蒂想要將冒險者介紹給烏爾達哈調車庫的某人。"
+    },
+    {
+     "seq": 255,
+     "type": "report",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1003995,
+       "name": "帕帕夏恩",
+       "territoryId": 141,
+       "levelRow": 3970164,
+       "position": [
+        75.338,
+        2.138,
+        316.362
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [
+      {
+       "index": 0,
+       "text": "和烏爾達哈調車庫的帕帕夏恩對話",
+       "qty": 1,
+       "counter": "UI8AL",
+       "counterMax": 0
+      }
+     ],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 1,
+       "offer": false,
+       "accepted": false,
+       "reward": true,
+       "completed": true
+      }
+     ],
+     "sceneBasis": [
+      "structure"
+     ],
+     "journalText": "莫莫蒂說，烏爾達哈調車庫的帕帕夏恩，可能會給予適合新手的工作。從納爾之門出城向東走，和烏爾達哈調車庫的帕帕夏恩談談。"
+    }
+   ],
+   "rewards": {
+    "gil": 127,
+    "expFactor": 400,
+    "expAmount": null,
+    "items": [],
+    "optionalItems": [
+     {
+      "itemId": 27634,
+      "name": "改良型筒靴",
+      "count": 1
+     },
+     {
+      "itemId": 27665,
+      "name": "改良型牛皮長靴",
+      "count": 1
+     },
+     {
+      "itemId": 5824,
+      "name": "亞拉戈銅幣",
+      "count": 1
+     }
+    ],
+    "systemRewards": [],
+    "evidence": "client-sheet"
+   },
+   "sceneDispatch": "structure",
+   "clientEvidenceComplete": true,
+   "routeOrder": 4,
+   "order": 2,
+   "needsTestGrant": [
+    66104,
+    66105,
+    66106
+   ],
+   "prerequisitesInList": false
+  },
+  {
+   "questId": 69388,
+   "name": "備戰",
+   "nativeId": "XxaWil063_03852",
+   "level": 4,
+   "genre": "新生艾奧傑亞",
+   "groups": [
+    "msq:uldah"
+   ],
+   "requirements": {
+    "categoryName": "所有（除設限特職）",
+    "categoryId": 130,
+    "startClassJobId": null,
+    "previous": [
+     65839
+    ],
+    "previousJoin": "all",
+    "evidence": "client-sheet"
+   },
+   "issuer": {
+    "enpcBaseId": 1001541,
+    "name": "羅傑",
+    "territoryId": 141,
+    "levelRow": 2494901,
+    "position": [
+     -99.395,
+     -11.381,
+     -41.724
+    ],
+    "evidence": "client-sheet"
+   },
+   "receiver": {
+    "enpcBaseId": 1001447,
+    "name": "瓦林",
+    "territoryId": 141,
+    "levelRow": 2464318,
+    "position": [
+     -32.639,
+     -1.033,
+     -148.486
+    ],
+    "evidence": "client-sheet"
+   },
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1001541,
+       "name": "羅傑",
+       "territoryId": 141,
+       "levelRow": 2494901,
+       "position": [
+        -99.395,
+        -11.381,
+        -41.724
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 0,
+       "offer": true,
+       "accepted": false,
+       "reward": false,
+       "completed": false
+      },
+      {
+       "scene": 1,
+       "offer": false,
+       "accepted": true,
+       "reward": false,
+       "completed": false
+      }
+     ],
+     "sceneBasis": "structure: QuestOffer/QuestAccepted calls",
+     "journalText": "金庫靈柩亭的羅傑有小道消息要告訴冒險者。"
+    },
+    {
+     "seq": 1,
+     "type": "talk",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1001447,
+       "name": "瓦林",
+       "territoryId": 141,
+       "levelRow": 2464318,
+       "position": [
+        -32.639,
+        -1.033,
+        -148.486
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [
+      {
+       "index": 0,
+       "text": "和瓦林對話",
+       "qty": 1,
+       "counter": "UI8AL",
+       "counterMax": 0
+      }
+     ],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 2,
+       "offer": false,
+       "accepted": false,
+       "reward": false,
+       "completed": false
+      }
+     ],
+     "sceneBasis": [
+      "speaker-join"
+     ],
+     "journalText": "和羅傑進行了交談。他告訴冒險者黑塵驛站正缺少人手，說不定可以在那裡找到一份不錯的工作。和中薩納蘭黑塵驛站的瓦林談談。"
+    },
+    {
+     "seq": 255,
+     "type": "report",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1001447,
+       "name": "瓦林",
+       "territoryId": 141,
+       "levelRow": 2464318,
+       "position": [
+        -32.639,
+        -1.033,
+        -148.486
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [
+      {
+       "index": 1,
+       "text": "讓瓦林查看裝備",
+       "qty": 1,
+       "counter": "UI8AL",
+       "counterMax": 0
+      }
+     ],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 3,
+       "offer": false,
+       "accepted": false,
+       "reward": true,
+       "completed": true
+      }
+     ],
+     "sceneBasis": [
+      "structure"
+     ],
+     "journalText": "黑塵驛站的鐵燈團員瓦林，希望冒險者能備齊一身足以勝任工作的裝備。在頭部、身體、手臂、腿部、腳部裝備上品級5級以上的防具後，讓瓦林查看。"
+    }
+   ],
+   "rewards": {
+    "gil": 0,
+    "expFactor": 400,
+    "expAmount": null,
+    "items": [],
+    "optionalItems": [
+     {
+      "itemId": 3008,
+      "name": "草布棉甲",
+      "count": 1
+     },
+     {
+      "itemId": 3000,
+      "name": "草布僧袍",
+      "count": 1
+     },
+     {
+      "itemId": 5824,
+      "name": "亞拉戈銅幣",
+      "count": 1
+     }
+    ],
+    "systemRewards": [],
+    "evidence": "client-sheet"
+   },
+   "sceneDispatch": "speaker-join",
+   "clientEvidenceComplete": false,
+   "routeOrder": 8,
+   "order": 3,
+   "needsTestGrant": [
+    65839
+   ],
+   "prerequisitesInList": false
+  },
+  {
+   "questId": 66159,
+   "name": "前往地平關",
+   "nativeId": "SubWil026_00623",
+   "level": 10,
+   "genre": "新生艾奧傑亞",
+   "groups": [
+    "msq:uldah"
+   ],
+   "requirements": {
+    "categoryName": "所有（除設限特職）",
+    "categoryId": 130,
+    "startClassJobId": null,
+    "previous": [
+     65856
+    ],
+    "previousJoin": "all",
+    "evidence": "client-sheet"
+   },
+   "issuer": {
+    "enpcBaseId": 1001353,
+    "name": "莫莫蒂",
+    "territoryId": 130,
+    "levelRow": 3146810,
+    "position": [
+     21.073,
+     7.45,
+     -78.782
+    ],
+    "evidence": "client-sheet"
+   },
+   "receiver": {
+    "enpcBaseId": 1002065,
+    "name": "達達內恩",
+    "territoryId": 140,
+    "levelRow": 3629895,
+    "position": [
+     60.947,
+     45.145,
+     -204.986
+    ],
+    "evidence": "client-sheet"
+   },
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1001353,
+       "name": "莫莫蒂",
+       "territoryId": 130,
+       "levelRow": 3146810,
+       "position": [
+        21.073,
+        7.45,
+        -78.782
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 0,
+       "offer": true,
+       "accepted": true,
+       "reward": false,
+       "completed": false
+      }
+     ],
+     "sceneBasis": "structure: QuestOffer/QuestAccepted calls",
+     "journalText": "流沙屋的莫莫蒂，希望冒險者去進行新的冒險。"
+    },
+    {
+     "seq": 255,
+     "type": "report",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1002065,
+       "name": "達達內恩",
+       "territoryId": 140,
+       "levelRow": 3629895,
+       "position": [
+        60.947,
+        45.145,
+        -204.986
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [
+      {
+       "index": 0,
+       "text": "和地平關的達達內恩對話",
+       "qty": 1,
+       "counter": "UI8AL",
+       "counterMax": 0
+      }
+     ],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 2,
+       "offer": false,
+       "accepted": false,
+       "reward": true,
+       "completed": true
+      }
+     ],
+     "sceneBasis": [
+      "structure"
+     ],
+     "journalText": "莫莫蒂說，寶石商人達達內恩正在尋找冒險者。前往西薩納蘭的村落地平關，向達達內恩領取工作。"
+    }
+   ],
+   "rewards": {
+    "gil": 0,
+    "expFactor": 400,
+    "expAmount": null,
+    "items": [],
+    "optionalItems": [
+     {
+      "itemId": 3318,
+      "name": "草布軟甲褲",
+      "count": 1
+     },
+     {
+      "itemId": 3316,
+      "name": "業餘馬褲",
+      "count": 1
+     },
+     {
+      "itemId": 5824,
+      "name": "亞拉戈銅幣",
+      "count": 2
+     }
+    ],
+    "systemRewards": [],
+    "evidence": "client-sheet"
+   },
+   "sceneDispatch": "structure",
+   "clientEvidenceComplete": true,
+   "routeOrder": 11,
+   "order": 4,
+   "needsTestGrant": [
+    65856
+   ],
+   "prerequisitesInList": false
+  },
+  {
+   "questId": 65864,
+   "name": "寶石商人的憂鬱",
+   "nativeId": "SubWil080_00328",
+   "level": 10,
+   "genre": "新生艾奧傑亞",
+   "groups": [
+    "msq:uldah"
+   ],
+   "requirements": {
+    "categoryName": "所有（除設限特職）",
+    "categoryId": 130,
+    "startClassJobId": null,
+    "previous": [
+     66159
+    ],
+    "previousJoin": "all",
+    "evidence": "client-sheet"
+   },
+   "issuer": {
+    "enpcBaseId": 1002065,
+    "name": "達達內恩",
+    "territoryId": 140,
+    "levelRow": 3629895,
+    "position": [
+     60.947,
+     45.145,
+     -204.986
+    ],
+    "evidence": "client-sheet"
+   },
+   "receiver": {
+    "enpcBaseId": 1002061,
+    "name": "德蘭肯・斯塔格",
+    "territoryId": 140,
+    "levelRow": 3629834,
+    "position": [
+     240.999,
+     58.318,
+     -160.998
+    ],
+    "evidence": "client-sheet"
+   },
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1002065,
+       "name": "達達內恩",
+       "territoryId": 140,
+       "levelRow": 3629895,
+       "position": [
+        60.947,
+        45.145,
+        -204.986
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 0,
+       "offer": true,
+       "accepted": true,
+       "reward": false,
+       "completed": false
+      }
+     ],
+     "sceneBasis": "structure: QuestOffer/QuestAccepted calls",
+     "journalText": "地平關的商人達達內恩，希望找人去趟銅鈴銅山。"
+    },
+    {
+     "seq": 255,
+     "type": "report",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1002061,
+       "name": "德蘭肯・斯塔格",
+       "territoryId": 140,
+       "levelRow": 3629834,
+       "position": [
+        240.999,
+        58.318,
+        -160.998
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [
+      {
+       "index": 0,
+       "text": "將達達內恩的催促書交給銅鈴銅山的德蘭肯・斯塔格",
+       "qty": 1,
+       "counter": "UI8AL",
+       "counterMax": 0
+      }
+     ],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 2,
+       "offer": false,
+       "accepted": false,
+       "reward": true,
+       "completed": true
+      }
+     ],
+     "sceneBasis": [
+      "structure"
+     ],
+     "journalText": "聽說銅鈴銅山那邊還未給達達內恩送來礦石。將達達內恩的催促書交給銅鈴銅山的德蘭肯・斯塔格。"
+    }
+   ],
+   "rewards": {
+    "gil": 0,
+    "expFactor": 400,
+    "expAmount": null,
+    "items": [],
+    "optionalItems": [
+     {
+      "itemId": 3770,
+      "name": "鞣革長筒靴",
+      "count": 1
+     },
+     {
+      "itemId": 3769,
+      "name": "業餘鴨嘴靴",
+      "count": 1
+     },
+     {
+      "itemId": 5824,
+      "name": "亞拉戈銅幣",
+      "count": 2
+     }
+    ],
+    "systemRewards": [],
+    "evidence": "client-sheet"
+   },
+   "sceneDispatch": "structure",
+   "clientEvidenceComplete": true,
+   "routeOrder": 12,
+   "order": 5,
+   "needsTestGrant": [],
+   "prerequisitesInList": true
+  },
+  {
+   "questId": 65868,
+   "name": "世代相傳的護身刀",
+   "nativeId": "SubWil084_00332",
+   "level": 10,
+   "genre": "新生艾奧傑亞",
+   "groups": [
+    "msq:uldah"
+   ],
+   "requirements": {
+    "categoryName": "所有（除設限特職）",
+    "categoryId": 130,
+    "startClassJobId": null,
+    "previous": [
+     69389
+    ],
+    "previousJoin": "all",
+    "evidence": "client-sheet"
+   },
+   "issuer": {
+    "enpcBaseId": 1001605,
+    "name": "利奧弗里克",
+    "territoryId": 141,
+    "levelRow": 3955852,
+    "position": [
+     94.488,
+     0.32,
+     -272.576
+    ],
+    "evidence": "client-sheet"
+   },
+   "receiver": {
+    "enpcBaseId": 1002058,
+    "name": "弗弗魯帕",
+    "territoryId": 140,
+    "levelRow": 3629823,
+    "position": [
+     59.617,
+     45.145,
+     -215.9
+    ],
+    "evidence": "client-sheet"
+   },
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1001605,
+       "name": "利奧弗里克",
+       "territoryId": 141,
+       "levelRow": 3955852,
+       "position": [
+        94.488,
+        0.32,
+        -272.576
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 0,
+       "offer": true,
+       "accepted": true,
+       "reward": false,
+       "completed": false
+      }
+     ],
+     "sceneBasis": "structure: QuestOffer/QuestAccepted calls",
+     "journalText": "無望流民街的利奧弗里克想讓冒險者幫忙送東西。"
+    },
+    {
+     "seq": 255,
+     "type": "report",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1002058,
+       "name": "弗弗魯帕",
+       "territoryId": 140,
+       "levelRow": 3629823,
+       "position": [
+        59.617,
+        45.145,
+        -215.9
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [
+      {
+       "index": 0,
+       "text": "將古董匕首交給地平關的弗弗魯帕",
+       "qty": 1,
+       "counter": "UI8AL",
+       "counterMax": 0
+      }
+     ],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 2,
+       "offer": false,
+       "accepted": false,
+       "reward": true,
+       "completed": true
+      }
+     ],
+     "sceneBasis": [
+      "structure"
+     ],
+     "journalText": "利奧弗里克想將自己的匕首轉讓給弗弗魯帕。將古董匕首交給地平關的弗弗魯帕。"
+    }
+   ],
+   "rewards": {
+    "gil": 196,
+    "expFactor": 400,
+    "expAmount": null,
+    "items": [],
+    "optionalItems": [],
+    "systemRewards": [],
+    "evidence": "client-sheet"
+   },
+   "sceneDispatch": "structure",
+   "clientEvidenceComplete": true,
+   "routeOrder": 17,
+   "order": 6,
+   "needsTestGrant": [
+    69389
+   ],
+   "prerequisitesInList": false
+  },
+  {
+   "questId": 65869,
+   "name": "前往足跡谷",
+   "nativeId": "SubWil085_00333",
+   "level": 10,
+   "genre": "新生艾奧傑亞",
+   "groups": [
+    "msq:uldah"
+   ],
+   "requirements": {
+    "categoryName": "所有（除設限特職）",
+    "categoryId": 130,
+    "startClassJobId": null,
+    "previous": [
+     65868
+    ],
+    "previousJoin": "all",
+    "evidence": "client-sheet"
+   },
+   "issuer": {
+    "enpcBaseId": 1002058,
+    "name": "弗弗魯帕",
+    "territoryId": 140,
+    "levelRow": 3629823,
+    "position": [
+     59.617,
+     45.145,
+     -215.9
+    ],
+    "evidence": "client-sheet"
+   },
+   "receiver": {
+    "enpcBaseId": 1002066,
+    "name": "托托魯納",
+    "territoryId": 140,
+    "levelRow": 3629896,
+    "position": [
+     -176.928,
+     15.649,
+     -270.985
+    ],
+    "evidence": "client-sheet"
+   },
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1002058,
+       "name": "弗弗魯帕",
+       "territoryId": 140,
+       "levelRow": 3629823,
+       "position": [
+        59.617,
+        45.145,
+        -215.9
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 0,
+       "offer": true,
+       "accepted": true,
+       "reward": false,
+       "completed": false
+      }
+     ],
+     "sceneBasis": "structure: QuestOffer/QuestAccepted calls",
+     "journalText": "地平關的弗弗魯帕很擔心前往足跡谷的同伴們。"
+    },
+    {
+     "seq": 255,
+     "type": "report",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1002066,
+       "name": "托托魯納",
+       "territoryId": 140,
+       "levelRow": 3629896,
+       "position": [
+        -176.928,
+        15.649,
+        -270.985
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [
+      {
+       "index": 0,
+       "text": "和托托魯納對話",
+       "qty": 1,
+       "counter": "UI8AL",
+       "counterMax": 0
+      }
+     ],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 1,
+       "offer": false,
+       "accepted": false,
+       "reward": true,
+       "completed": true
+      }
+     ],
+     "sceneBasis": [
+      "structure"
+     ],
+     "journalText": "和沙蠍眾的羅羅力特有深交的咒術士來到了足跡谷。弗弗魯帕對派去保護咒術士的銅刃團很不放心。去協助增強警力，和西薩納蘭足跡谷的托托魯納談談。"
+    }
+   ],
+   "rewards": {
+    "gil": 204,
+    "expFactor": 400,
+    "expAmount": null,
+    "items": [],
+    "optionalItems": [
+     {
+      "itemId": 2230,
+      "name": "青銅步兵盾",
+      "count": 1
+     },
+     {
+      "itemId": 5824,
+      "name": "亞拉戈銅幣",
+      "count": 6
+     }
+    ],
+    "systemRewards": [],
+    "evidence": "client-sheet"
+   },
+   "sceneDispatch": "structure",
+   "clientEvidenceComplete": true,
+   "routeOrder": 18,
+   "order": 7,
+   "needsTestGrant": [],
+   "prerequisitesInList": true
+  },
+  {
+   "questId": 65870,
+   "name": "下酒還得有魚肉",
+   "nativeId": "SubWil086_00334",
+   "level": 10,
+   "genre": "新生艾奧傑亞",
+   "groups": [
+    "msq:uldah"
+   ],
+   "requirements": {
+    "categoryName": "所有（除設限特職）",
+    "categoryId": 130,
+    "startClassJobId": null,
+    "previous": [
+     65869
+    ],
+    "previousJoin": "all",
+    "evidence": "client-sheet"
+   },
+   "issuer": {
+    "enpcBaseId": 1002067,
+    "name": "努努佐夫",
+    "territoryId": 140,
+    "levelRow": 3629897,
+    "position": [
+     -178.912,
+     15.624,
+     -269.947
+    ],
+    "evidence": "client-sheet"
+   },
+   "receiver": {
+    "enpcBaseId": 1002068,
+    "name": "拉夫",
+    "territoryId": 140,
+    "levelRow": 3629898,
+    "position": [
+     -284.497,
+     13.481,
+     -144.93
+    ],
+    "evidence": "client-sheet"
+   },
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1002067,
+       "name": "努努佐夫",
+       "territoryId": 140,
+       "levelRow": 3629897,
+       "position": [
+        -178.912,
+        15.624,
+        -269.947
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 0,
+       "offer": true,
+       "accepted": true,
+       "reward": false,
+       "completed": false
+      }
+     ],
+     "sceneBasis": "structure: QuestOffer/QuestAccepted calls",
+     "journalText": "在足跡谷進行戒備的努努佐夫想託冒險者幫忙傳話。"
+    },
+    {
+     "seq": 255,
+     "type": "report",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1002068,
+       "name": "拉夫",
+       "territoryId": 140,
+       "levelRow": 3629898,
+       "position": [
+        -284.497,
+        13.481,
+        -144.93
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [
+      {
+       "index": 0,
+       "text": "和拉夫對話",
+       "qty": 1,
+       "counter": "UI8AL",
+       "counterMax": 0
+      }
+     ],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 1,
+       "offer": false,
+       "accepted": false,
+       "reward": true,
+       "completed": true
+      }
+     ],
+     "sceneBasis": [
+      "structure"
+     ],
+     "journalText": "努努佐夫他們想在地平關的酒館款待調查團的咒術士們。去向西薩納蘭月牙灣的拉夫傳話，叫他備好宴席所需的魚。"
+    }
+   ],
+   "rewards": {
+    "gil": 195,
+    "expFactor": 400,
+    "expAmount": null,
+    "items": [],
+    "optionalItems": [
+     {
+      "itemId": 1605,
+      "name": "青銅騎兵劍",
+      "count": 1
+     },
+     {
+      "itemId": 1685,
+      "name": "硬革護拳",
+      "count": 1
+     },
+     {
+      "itemId": 2108,
+      "name": "蟹甲獸骨長杖",
+      "count": 1
+     },
+     {
+      "itemId": 5824,
+      "name": "亞拉戈銅幣",
+      "count": 3
+     }
+    ],
+    "systemRewards": [],
+    "evidence": "client-sheet"
+   },
+   "sceneDispatch": "structure",
+   "clientEvidenceComplete": true,
+   "routeOrder": 19,
+   "order": 8,
+   "needsTestGrant": [],
+   "prerequisitesInList": true
+  },
+  {
+   "questId": 66164,
+   "name": "落日下的銀胄團",
+   "nativeId": "ManWil006_00628",
+   "level": 14,
+   "genre": "新生艾奧傑亞",
+   "groups": [
+    "msq:uldah"
+   ],
+   "requirements": {
+    "categoryName": "所有（除設限特職）",
+    "categoryId": 130,
+    "startClassJobId": null,
+    "previous": [
+     65872
+    ],
+    "previousJoin": "all",
+    "evidence": "client-sheet"
+   },
+   "issuer": {
+    "enpcBaseId": 1002058,
+    "name": "弗弗魯帕",
+    "territoryId": 140,
+    "levelRow": 3629823,
+    "position": [
+     59.617,
+     45.145,
+     -215.9
+    ],
+    "evidence": "client-sheet"
+   },
+   "receiver": {
+    "enpcBaseId": 1001353,
+    "name": "莫莫蒂",
+    "territoryId": 130,
+    "levelRow": 3146810,
+    "position": [
+     21.073,
+     7.45,
+     -78.782
+    ],
+    "evidence": "client-sheet"
+   },
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1002058,
+       "name": "弗弗魯帕",
+       "territoryId": 140,
+       "levelRow": 3629823,
+       "position": [
+        59.617,
+        45.145,
+        -215.9
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 0,
+       "offer": true,
+       "accepted": true,
+       "reward": false,
+       "completed": false
+      }
+     ],
+     "sceneBasis": "structure: QuestOffer/QuestAccepted calls",
+     "journalText": "地平關的新任隊長代理弗弗魯帕，希望冒險者幫忙送密函。"
+    },
+    {
+     "seq": 255,
+     "type": "report",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1001353,
+       "name": "莫莫蒂",
+       "territoryId": 130,
+       "levelRow": 3146810,
+       "position": [
+        21.073,
+        7.45,
+        -78.782
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [
+      {
+       "index": 0,
+       "text": "將給歐文的密函交給流沙屋的莫莫蒂",
+       "qty": 1,
+       "counter": "UI8AL",
+       "counterMax": 0
+      }
+     ],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 2,
+       "offer": false,
+       "accepted": false,
+       "reward": true,
+       "completed": true
+      }
+     ],
+     "sceneBasis": [
+      "structure"
+     ],
+     "journalText": "弗弗魯帕發現了密函，推測裡面記載著重要事項。他想委託冒險者，將密函送去銀胄團的歐文那裡。但想進入銀胄團總部並不是那麼容易的事情，將給歐文的密函交給流沙屋的莫莫蒂，並和她談談。"
+    }
+   ],
+   "rewards": {
+    "gil": 220,
+    "expFactor": 400,
+    "expAmount": null,
+    "items": [],
+    "optionalItems": [],
+    "systemRewards": [],
+    "evidence": "client-sheet"
+   },
+   "sceneDispatch": "structure",
+   "clientEvidenceComplete": true,
+   "routeOrder": 21,
+   "order": 9,
+   "needsTestGrant": [
+    65872
+   ],
+   "prerequisitesInList": false
+  },
+  {
+   "questId": 66209,
+   "name": "海都的工作",
+   "nativeId": "SubFst102_00673",
+   "level": 14,
+   "genre": "新生艾奧傑亞",
+   "groups": [
+    "msq:uldah"
+   ],
+   "requirements": {
+    "categoryName": "所有（除設限特職）",
+    "categoryId": 130,
+    "startClassJobId": null,
+    "previous": [
+     66064
+    ],
+    "previousJoin": "all",
+    "evidence": "client-sheet"
+   },
+   "issuer": {
+    "enpcBaseId": 1002829,
+    "name": "雙蛇黨軍官",
+    "territoryId": 133,
+    "levelRow": 4082255,
+    "position": [
+     -157.02,
+     4.049,
+     -2.722
+    ],
+    "evidence": "client-sheet"
+   },
+   "receiver": {
+    "enpcBaseId": 1000972,
+    "name": "巴德龍",
+    "territoryId": 128,
+    "levelRow": 1673081,
+    "position": [
+     20.298,
+     40.2,
+     -6.102
+    ],
+    "evidence": "client-sheet"
+   },
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1002829,
+       "name": "雙蛇黨軍官",
+       "territoryId": 133,
+       "levelRow": 4082255,
+       "position": [
+        -157.02,
+        4.049,
+        -2.722
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 0,
+       "offer": true,
+       "accepted": true,
+       "reward": false,
+       "completed": false
+      }
+     ],
+     "sceneBasis": "structure: QuestOffer/QuestAccepted calls",
+     "journalText": "豐饒神祭壇的雙蛇黨軍官正在尋找有實力的冒險者。"
+    },
+    {
+     "seq": 255,
+     "type": "report",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1000972,
+       "name": "巴德龍",
+       "territoryId": 128,
+       "levelRow": 1673081,
+       "position": [
+        20.298,
+        40.2,
+        -6.102
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [
+      {
+       "index": 0,
+       "text": "和利姆薩・羅敏薩沉溺海豚亭的巴德龍對話",
+       "qty": 0,
+       "counter": "UI8AL",
+       "counterMax": 0
+      }
+     ],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 1,
+       "offer": false,
+       "accepted": false,
+       "reward": true,
+       "completed": true
+      }
+     ],
+     "sceneBasis": [
+      "structure"
+     ],
+     "journalText": "據雙蛇黨的軍官所說，利姆薩・羅敏薩的巴德龍在尋找有實力的冒險者。和利姆薩・羅敏薩沉溺海豚亭中的巴德龍對話。"
+    }
+   ],
+   "rewards": {
+    "gil": 286,
+    "expFactor": 400,
+    "expAmount": null,
+    "items": [
+     {
+      "itemId": 4570,
+      "name": "鳳凰尾巴",
+      "count": 3
+     }
+    ],
+    "optionalItems": [
+     {
+      "itemId": 3026,
+      "name": "青銅胸甲",
+      "count": 1
+     },
+     {
+      "itemId": 3022,
+      "name": "棉布襯衫",
+      "count": 1
+     },
+     {
+      "itemId": 3024,
+      "name": "棉布僧袍",
+      "count": 1
+     },
+     {
+      "itemId": 5824,
+      "name": "亞拉戈銅幣",
+      "count": 4
+     }
+    ],
+    "systemRewards": [],
+    "evidence": "client-sheet"
+   },
+   "sceneDispatch": "structure",
+   "clientEvidenceComplete": true,
+   "routeOrder": 26,
+   "order": 10,
+   "needsTestGrant": [
+    66064
+   ],
+   "prerequisitesInList": false
+  },
+  {
+   "questId": 66212,
+   "name": "森都的工作",
+   "nativeId": "SubSea150_00676",
+   "level": 15,
+   "genre": "新生艾奧傑亞",
+   "groups": [
+    "msq:uldah",
+    "msq:gridania",
+    "msq:limsa"
+   ],
+   "requirements": {
+    "categoryName": "所有（除設限特職）",
+    "categoryId": 130,
+    "startClassJobId": null,
+    "previous": [
+     65781
+    ],
+    "previousJoin": "all",
+    "evidence": "client-sheet"
+   },
+   "issuer": {
+    "enpcBaseId": 1000972,
+    "name": "巴德龍",
+    "territoryId": 128,
+    "levelRow": 1673081,
+    "position": [
+     20.298,
+     40.2,
+     -6.102
+    ],
+    "evidence": "client-sheet"
+   },
+   "receiver": {
+    "enpcBaseId": 1000100,
+    "name": "繆恩",
+    "territoryId": 132,
+    "levelRow": 1140490,
+    "position": [
+     23.85,
+     -8.0,
+     115.923
+    ],
+    "evidence": "client-sheet"
+   },
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1000972,
+       "name": "巴德龍",
+       "territoryId": 128,
+       "levelRow": 1673081,
+       "position": [
+        20.298,
+        40.2,
+        -6.102
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 0,
+       "offer": true,
+       "accepted": true,
+       "reward": false,
+       "completed": false
+      }
+     ],
+     "sceneBasis": "structure: QuestOffer/QuestAccepted calls",
+     "journalText": "巴德龍好像有新的工作想要交給冒險者。"
+    },
+    {
+     "seq": 255,
+     "type": "report",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1000100,
+       "name": "繆恩",
+       "territoryId": 132,
+       "levelRow": 1140490,
+       "position": [
+        23.85,
+        -8.0,
+        115.923
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [
+      {
+       "index": 0,
+       "text": "和格里達尼亞魔女咖啡館的繆恩對話",
+       "qty": 0,
+       "counter": "UI8AL",
+       "counterMax": 0
+      }
+     ],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 1,
+       "offer": false,
+       "accepted": false,
+       "reward": true,
+       "completed": true
+      }
+     ],
+     "sceneBasis": [
+      "structure"
+     ],
+     "journalText": "格里達尼亞的冒險者行會正在招募冒險者。巴德龍對成功探查了沙斯塔夏溶洞的冒險者很有信心，便委託給了冒險者。和格里達尼亞魔女咖啡館的繆恩對話。"
+    }
+   ],
+   "rewards": {
+    "gil": 239,
+    "expFactor": 400,
+    "expAmount": null,
+    "items": [
+     {
+      "itemId": 4552,
+      "name": "高級治療劑",
+      "count": 3
+     },
+     {
+      "itemId": 4555,
+      "name": "乙太藥",
+      "count": 3
+     }
+    ],
+    "optionalItems": [],
+    "systemRewards": [],
+    "evidence": "client-sheet"
+   },
+   "sceneDispatch": "structure",
+   "clientEvidenceComplete": true,
+   "routeOrder": 28,
+   "order": 11,
+   "needsTestGrant": [
+    65781
+   ],
+   "prerequisitesInList": false
+  },
+  {
+   "questId": 66214,
+   "name": "沙都的工作",
+   "nativeId": "SubFst103_00678",
+   "level": 16,
+   "genre": "新生艾奧傑亞",
+   "groups": [
+    "msq:uldah",
+    "msq:gridania",
+    "msq:limsa"
+   ],
+   "requirements": {
+    "categoryName": "所有（除設限特職）",
+    "categoryId": 130,
+    "startClassJobId": null,
+    "previous": [
+     66213
+    ],
+    "previousJoin": "all",
+    "evidence": "client-sheet"
+   },
+   "issuer": {
+    "enpcBaseId": 1000100,
+    "name": "繆恩",
+    "territoryId": 132,
+    "levelRow": 1140490,
+    "position": [
+     23.85,
+     -8.0,
+     115.923
+    ],
+    "evidence": "client-sheet"
+   },
+   "receiver": {
+    "enpcBaseId": 1001353,
+    "name": "莫莫蒂",
+    "territoryId": 130,
+    "levelRow": 3146810,
+    "position": [
+     21.073,
+     7.45,
+     -78.782
+    ],
+    "evidence": "client-sheet"
+   },
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1000100,
+       "name": "繆恩",
+       "territoryId": 132,
+       "levelRow": 1140490,
+       "position": [
+        23.85,
+        -8.0,
+        115.923
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 0,
+       "offer": true,
+       "accepted": true,
+       "reward": false,
+       "completed": false
+      }
+     ],
+     "sceneBasis": "structure: QuestOffer/QuestAccepted calls",
+     "journalText": "繆恩有工作想要委託給冒險者。"
+    },
+    {
+     "seq": 255,
+     "type": "report",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1001353,
+       "name": "莫莫蒂",
+       "territoryId": 130,
+       "levelRow": 3146810,
+       "position": [
+        21.073,
+        7.45,
+        -78.782
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [
+      {
+       "index": 0,
+       "text": "和烏爾達哈流沙屋的莫莫蒂對話",
+       "qty": 0,
+       "counter": "UI8AL",
+       "counterMax": 0
+      }
+     ],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 1,
+       "offer": false,
+       "accepted": false,
+       "reward": true,
+       "completed": true
+      }
+     ],
+     "sceneBasis": [
+      "structure"
+     ],
+     "journalText": "烏爾達哈的冒險者行會在募集冒險者。使用飛空艇前往烏爾達哈，和流沙屋的莫莫蒂對話。"
+    }
+   ],
+   "rewards": {
+    "gil": 197,
+    "expFactor": 400,
+    "expAmount": null,
+    "items": [],
+    "optionalItems": [],
+    "systemRewards": [],
+    "evidence": "client-sheet"
+   },
+   "sceneDispatch": "structure",
+   "clientEvidenceComplete": true,
+   "routeOrder": 30,
+   "order": 12,
+   "needsTestGrant": [
+    66213
+   ],
+   "prerequisitesInList": false
+  }
+ ]
+}
