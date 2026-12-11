@@ -20,7 +20,9 @@
 | 14-data-config-inventory | data、config、state 的上傳前盤點：大小、分類、機密掃描、建議清單。只盤點，提交要等擁有者回覆 | medium | 不會 |
 | 15-data-config-upload | 擁有者同意後把 config 與主線會讀的 data 提交到 main，並量測主線會讀的轉換快取 | medium | 不會 |
 | 16-cache-cleanup-list | 轉換快取與 state 的可刪除清單：主線會讀哪些、哪些只有舊用戶端用。只列清單，擁有者自己刪 | medium | 不會 |
+| 17-reference-index | 擁有者的參考資料夾的索引與十條抽查。只讀，裡面的內容當線索不當事實 | high | 不會 |
+| 18-event-enemy-wiring | 事件敵人的規則端接線，做成修補檔，在獨立的工作副本裡建置並只跑 Quests.Checks | high | 會，只在 work/codex 底下的副本 |
 
 用工具執行：`python tools/claude/run_codex.py --tasks 1 2`。它會把 00 和選定的任務接起來，用 gpt-6.1-sol 執行。
 手動執行：把 00 的內容和任務的內容依序貼進 Codex。
-順序與分批見 ../tonight.md，模型的選擇見 ../dispatch.md。
+今晚的順序見 ../now.md（最新），舊的分批在 ../tonight.md，模型的選擇見 ../dispatch.md。

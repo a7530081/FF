@@ -18,6 +18,7 @@
 - 21 個檔案的內容含 Windows 使用者資料夾路徑，會露出電腦的使用者名稱。儲存庫是私人的，風險低。要清的話集中在 work/original-client-run（3）、work/lane-items、work/lane-duty-data、work/lane-duty-data-2、work/e21（各 2）。
 - config/ 被 .gitignore 排除（第 109 行，註記是來源不明先留在本機）。規則端啟動時要讀 config/dungeons、config/job-trials.json、config/story、config/travel（src/Reimagined.OriginalFront/Program.cs:114-119）。**只靠儲存庫無法啟動規則端，config/ 目前也沒有備份。** 這是擁有者的決定，不要自己加進去。
 - 12 月 11 日晚上擁有者傾向把 data 與 config 也放進儲存庫。先做 codex-tasks/14-data-config-inventory.txt 的唯讀盤點，他看過報告同意後才提交。存檔、遊戲本體、素材包、封包擷取、虛擬環境與 dotnet 仍留在本機。
+- 12 月 11 日 20 時 Codex 已把 config（24 個檔案）與主線會讀的 data（8,441 個檔案）推上 main（3009797、eb2fa9d、9a7c772）。上面「config 不在儲存庫、沒有備份」那一條已經過時。主線會讀的地圖快取（1.13 GiB）仍只在本機。現況與今晚的分工看 now.md。
 
 ## 2. 今晚的順序要改的地方
 
@@ -184,6 +185,7 @@ work/e25c/for-A.md 另外還有需求（過場動畫 29 個任務、一般擊殺
 - 完整測試：`sh work/e14/run-suites.sh <輸出資料夾> [dotnet|python|all]`，在 Git Bash 裡跑，用可攜版 dotnet 與虛擬環境。
 - 前端測試不是 unittest，是各自獨立的檢查腳本，寫法是 `@check('名稱')` 或 `check(條件, 訊息)`，一支一支用 python 執行。
 - 幾乎所有前端測試都要 data/original-client 底下的 JSON，那些不在儲存庫。在沒有 data/ 的環境實測結果【已複核】：test_travel_flow.py 通過，test_event_packets.py 68/68 通過，其餘九支試過的都因為缺資料檔而中止。
+- 資料上傳後（main 4228793）在同一個環境重跑【已複核】：33 支前端檢查有 23 支全過。沒過的 10 支：test_bridge、test_e3（Windows 專用模組），test_charamake（要 dotnet），test_zone_c 44/45（一項要虛擬環境的套件），test_event_flow 60/62（一項缺 work/e24 的 out 檔，一項是換行差異，見 now.md），test_e17_flight、test_event_hooks、test_world_e19、test_store_web（缺沒上傳的本機檔案），test_store_page（要素材提取）。沒有一支是資料內容出錯。
 - 所以從儲存庫寫出來的前端修改，**一定要在擁有者的電腦上跑過完整測試才算數**。
 
 ## 8. claude/offline-01 分支

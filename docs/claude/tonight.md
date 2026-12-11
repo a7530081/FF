@@ -1,5 +1,7 @@
 # 今晚的開工流程
 
+**12 月 11 日 21 時起改看 now.md。** 這一份是資料上傳前寫的，階段 0 到 4 大多已由 Codex 做完，階段 5 的表已被 code-check.md 第 2 節取代。
+
 寫給負責調度的 Claude Code。先讀完這一份，再讀 dispatch.md 的「Claude Code 這邊怎麼省額度」。
 這裡和 AGENTS.md 衝突時以 AGENTS.md 為準，並告訴擁有者。這份流程依對話紀錄寫成，和磁碟不一致時以磁碟為準。12 月 11 日對照實際程式後的修正在 code-check.md。
 
