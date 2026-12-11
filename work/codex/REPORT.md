@@ -96,3 +96,9 @@ C#17、Python18、四組736/12/26/27樣本雜湊一致，24場歷史時序summar
 28個K2共存序列已核；9個只剩產生器K2閘門、19個另有缺口，kill-before-talk predicate仍全部OPEN。兩問題計數器只提保守guard，不猜閾值。
 固定a55dd3f重算：可玩164→164、資料齊全未列91→91，增加0；254個data-gate-pass另有R0保留65637，所以不與255混稱。9項純離線檢查PASS。
 產出report.md、candidates.json、k2-readiness.json、counter-findings.json、counter-proposal.json、counter-policy.patch、recalculation.json與validation.json。需擁有者/Claude決定是否接受guard；原版實機、K2/連鎖生成語意仍未驗。
+
+## 任務13：八項靜態查表
+
+57個技能獎勵UnlockLink逐項對Quest列號，36筆Quest與28個K2原始監聽補核完成；HP兩公式204組候選實算，159仍無有證據的重現。
+EventAction46候選中45列存在、1071缺列；23區直接LGB口徑與快取markers分開；特定兌換商店NPC仍未定位。
+產物：lookups/report.md（最上8列摘要）、01–08 JSON、08-listener-summary.md與來源/隱私檢查。所有欄值、推定與OPEN分開，未實機或修改主線。

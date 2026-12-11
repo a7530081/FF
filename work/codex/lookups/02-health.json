@@ -1,0 +1,6368 @@
+{
+  "evidence": "MEASURED-static",
+  "ParamGrow": {
+    "1": {
+      "Column0": 300,
+      "Column4": 10000,
+      "Column5": 56,
+      "Column6": 56,
+      "Column9": 2500,
+      "Column10": 1181,
+      "Column3": 50,
+      "Column8": 18,
+      "Column11": 1,
+      "Column12": 4,
+      "Column13": 10001,
+      "Column14": 1,
+      "Column1": 1,
+      "Column2": 0,
+      "Column7": 2
+    },
+    "50": {
+      "Column0": 421000,
+      "Column4": 10000,
+      "Column5": 341,
+      "Column6": 341,
+      "Column9": 0,
+      "Column10": 0,
+      "Column3": 300,
+      "Column8": 927,
+      "Column11": 130,
+      "Column12": 10,
+      "Column13": 10013,
+      "Column14": 50,
+      "Column1": 10,
+      "Column2": 10,
+      "Column7": 39
+    }
+  },
+  "ClassJob": [
+    {
+      "id": 1,
+      "name": "劍術士",
+      "abbreviation": "GLA",
+      "hp": 130,
+      "vit": 100
+    },
+    {
+      "id": 6,
+      "name": "幻術士",
+      "abbreviation": "CNJ",
+      "hp": 100,
+      "vit": 95
+    },
+    {
+      "id": 7,
+      "name": "咒術士",
+      "abbreviation": "THM",
+      "hp": 100,
+      "vit": 95
+    },
+    {
+      "id": 19,
+      "name": "騎士",
+      "abbreviation": "PLD",
+      "hp": 140,
+      "vit": 110
+    },
+    {
+      "id": 24,
+      "name": "白魔道士",
+      "abbreviation": "WHM",
+      "hp": 105,
+      "vit": 100
+    },
+    {
+      "id": 25,
+      "name": "黑魔道士",
+      "abbreviation": "BLM",
+      "hp": 105,
+      "vit": 100
+    }
+  ],
+  "Tribe": [
+    {
+      "id": 1,
+      "vit": 0
+    },
+    {
+      "id": 2,
+      "vit": 2
+    },
+    {
+      "id": 3,
+      "vit": -1
+    },
+    {
+      "id": 4,
+      "vit": -1
+    },
+    {
+      "id": 5,
+      "vit": -1
+    },
+    {
+      "id": 6,
+      "vit": -2
+    },
+    {
+      "id": 7,
+      "vit": 0
+    },
+    {
+      "id": 8,
+      "vit": -2
+    },
+    {
+      "id": 9,
+      "vit": 3
+    },
+    {
+      "id": 10,
+      "vit": 3
+    },
+    {
+      "id": 11,
+      "vit": -1
+    },
+    {
+      "id": 12,
+      "vit": 2
+    },
+    {
+      "id": 13,
+      "vit": 3
+    },
+    {
+      "id": 14,
+      "vit": 3
+    },
+    {
+      "id": 15,
+      "vit": -2
+    },
+    {
+      "id": 16,
+      "vit": -1
+    }
+  ],
+  "existing_rule": "maxHp = floor(LevelHP(L) * ClassJob.HP / 100) + floor((floor(MAIN(L) * ClassJob.VIT / 100) - MAIN(L)) * K(L)), K(L) = K50 * LevelHP(L) / LevelHP(50), K50 11.2 (15.5 tank)",
+  "OPEN": "No verified TC7.3 naked159 reproduction. Formula A percent field equivalence and low-level base HP are reference assumptions; Formula B knowingly uses an approximation and has unit/parentheses ambiguity. Native field values remain MEASURED-static.",
+  "ParamGrow_named": {
+    "1": {
+      "ExpToNext": 300,
+      "MpModifier": 10000,
+      "BaseSpeed": 56,
+      "LevelModifier": 56,
+      "HuntingLogExpReward": 2500,
+      "MonsterNoteSeals": 1181,
+      "ScaledQuestXP": 50,
+      "HpModifier": 18,
+      "ItemLevelSync": 1,
+      "ProperDungeon": 4,
+      "ProperGuildOrder": 10001,
+      "CraftingLevel": 1,
+      "AdditionalActions": 1,
+      "ApplyAction": 0,
+      "QuestExpModifier": 2
+    },
+    "50": {
+      "ExpToNext": 421000,
+      "MpModifier": 10000,
+      "BaseSpeed": 341,
+      "LevelModifier": 341,
+      "HuntingLogExpReward": 0,
+      "MonsterNoteSeals": 0,
+      "ScaledQuestXP": 300,
+      "HpModifier": 927,
+      "ItemLevelSync": 130,
+      "ProperDungeon": 10,
+      "ProperGuildOrder": 10013,
+      "CraftingLevel": 50,
+      "AdditionalActions": 10,
+      "ApplyAction": 10,
+      "QuestExpModifier": 39
+    }
+  },
+  "R10_layout_verification": {
+    "header_sha256": "52404f809efee808211a87e40b07b038b0b278d54e7d427eda5a0a9edf0e4e97",
+    "schema": "legacy/r6/catalog/schema/ParamGrow.json",
+    "schema_json_sha256": "efe91e678ad8ae14f612c6d5dd9bd78443d8401352eb234202be8f9f4c95fa32",
+    "layout_matches": true,
+    "semantics": "Pinned community field meanings; matching bytes alone do not verify gameplay semantics."
+  },
+  "calculations": {
+    "classification": "INFERRED formula/input interpretation; arithmetic is reproducible, not original-client measurement",
+    "scope": "Lv1/50, six project jobs, tribe0 plus16 native tribes; no gear/food. Formula A and B use their own reference base-stat models, do not silently mix them.",
+    "A_assumptions": {
+      "formula": "floor(jobHP * baseHP/100) + floor(ParamGrow.HpModifier/100 * (nakedVIT-MAIN))",
+      "baseHP_MAIN": "Sapphire local fixed level table: L1 86/20, L50 1700/202; same values in level-health.levelHpCsv/levelMain",
+      "perVit_candidate": "ParamGrow.HpModifier (offset26, values18/927) as the percentage candidate. Sapphire calls its field ParamBase; its exact old-schema equivalence to TC7.3 is not established.",
+      "nakedVIT": "floor(MAIN*ClassJob.VIT/100)+Tribe.VIT"
+    },
+    "B_assumptions": {
+      "formula": "100+ParamGrow.HpModifier+(VIT-baseVIT)*ParamGrow.LevelModifier/100*jobHP_multiplier",
+      "native_reference": "Kawari assigns base VIT from ParamGrow.BaseSpeed*jobVit/100. Bare VIT is floor of that value plus tribe. BaseSpeed here is a reference approximation, not verified original MAIN.",
+      "unit": "native jobHP multiplier=ClassJob.HP/100. Also retain the literal-percent-field result to expose unit ambiguity in the written formula.",
+      "rounding": "Round positive final HP to nearest integer, halves up, as the read reference does; A separately floors each term."
+    },
+    "rows": [
+      {
+        "level": 1,
+        "classJob": 1,
+        "job": "GLA",
+        "tribe": 0,
+        "tribeVit": 0,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 20,
+          "perVitPercentCandidate": 18,
+          "result": 111
+        },
+        "B": {
+          "baseVit": 56.0,
+          "nakedVit": 56,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.3,
+          "normalized_exact": "118",
+          "normalized_rounded": 118,
+          "literal_percent_field_exact": "118",
+          "literal_percent_field_rounded": 118
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.7861,
+          "result": 92
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 1,
+        "job": "GLA",
+        "tribe": 1,
+        "tribeVit": 0,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 20,
+          "perVitPercentCandidate": 18,
+          "result": 111
+        },
+        "B": {
+          "baseVit": 56.0,
+          "nakedVit": 56,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.3,
+          "normalized_exact": "118",
+          "normalized_rounded": 118,
+          "literal_percent_field_exact": "118",
+          "literal_percent_field_rounded": 118
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.7861,
+          "result": 92
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 1,
+        "job": "GLA",
+        "tribe": 2,
+        "tribeVit": 2,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 22,
+          "perVitPercentCandidate": 18,
+          "result": 111
+        },
+        "B": {
+          "baseVit": 56.0,
+          "nakedVit": 58,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.3,
+          "normalized_exact": "14932/125",
+          "normalized_rounded": 119,
+          "literal_percent_field_exact": "1318/5",
+          "literal_percent_field_rounded": 264
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.7861,
+          "result": 93
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 1,
+        "job": "GLA",
+        "tribe": 3,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 19,
+          "perVitPercentCandidate": 18,
+          "result": 110
+        },
+        "B": {
+          "baseVit": 56.0,
+          "nakedVit": 55,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.3,
+          "normalized_exact": "14659/125",
+          "normalized_rounded": 117,
+          "literal_percent_field_exact": "226/5",
+          "literal_percent_field_rounded": 45
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.7861,
+          "result": 91
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 1,
+        "job": "GLA",
+        "tribe": 4,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 19,
+          "perVitPercentCandidate": 18,
+          "result": 110
+        },
+        "B": {
+          "baseVit": 56.0,
+          "nakedVit": 55,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.3,
+          "normalized_exact": "14659/125",
+          "normalized_rounded": 117,
+          "literal_percent_field_exact": "226/5",
+          "literal_percent_field_rounded": 45
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.7861,
+          "result": 91
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 1,
+        "job": "GLA",
+        "tribe": 5,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 19,
+          "perVitPercentCandidate": 18,
+          "result": 110
+        },
+        "B": {
+          "baseVit": 56.0,
+          "nakedVit": 55,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.3,
+          "normalized_exact": "14659/125",
+          "normalized_rounded": 117,
+          "literal_percent_field_exact": "226/5",
+          "literal_percent_field_rounded": 45
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.7861,
+          "result": 91
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 1,
+        "job": "GLA",
+        "tribe": 6,
+        "tribeVit": -2,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 18,
+          "perVitPercentCandidate": 18,
+          "result": 110
+        },
+        "B": {
+          "baseVit": 56.0,
+          "nakedVit": 54,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.3,
+          "normalized_exact": "14568/125",
+          "normalized_rounded": 117,
+          "literal_percent_field_exact": "-138/5",
+          "literal_percent_field_rounded": -28
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.7861,
+          "result": 90
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 1,
+        "job": "GLA",
+        "tribe": 7,
+        "tribeVit": 0,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 20,
+          "perVitPercentCandidate": 18,
+          "result": 111
+        },
+        "B": {
+          "baseVit": 56.0,
+          "nakedVit": 56,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.3,
+          "normalized_exact": "118",
+          "normalized_rounded": 118,
+          "literal_percent_field_exact": "118",
+          "literal_percent_field_rounded": 118
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.7861,
+          "result": 92
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 1,
+        "job": "GLA",
+        "tribe": 8,
+        "tribeVit": -2,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 18,
+          "perVitPercentCandidate": 18,
+          "result": 110
+        },
+        "B": {
+          "baseVit": 56.0,
+          "nakedVit": 54,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.3,
+          "normalized_exact": "14568/125",
+          "normalized_rounded": 117,
+          "literal_percent_field_exact": "-138/5",
+          "literal_percent_field_rounded": -28
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.7861,
+          "result": 90
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 1,
+        "job": "GLA",
+        "tribe": 9,
+        "tribeVit": 3,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 23,
+          "perVitPercentCandidate": 18,
+          "result": 111
+        },
+        "B": {
+          "baseVit": 56.0,
+          "nakedVit": 59,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.3,
+          "normalized_exact": "15023/125",
+          "normalized_rounded": 120,
+          "literal_percent_field_exact": "1682/5",
+          "literal_percent_field_rounded": 336
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.7861,
+          "result": 94
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 1,
+        "job": "GLA",
+        "tribe": 10,
+        "tribeVit": 3,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 23,
+          "perVitPercentCandidate": 18,
+          "result": 111
+        },
+        "B": {
+          "baseVit": 56.0,
+          "nakedVit": 59,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.3,
+          "normalized_exact": "15023/125",
+          "normalized_rounded": 120,
+          "literal_percent_field_exact": "1682/5",
+          "literal_percent_field_rounded": 336
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.7861,
+          "result": 94
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 1,
+        "job": "GLA",
+        "tribe": 11,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 19,
+          "perVitPercentCandidate": 18,
+          "result": 110
+        },
+        "B": {
+          "baseVit": 56.0,
+          "nakedVit": 55,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.3,
+          "normalized_exact": "14659/125",
+          "normalized_rounded": 117,
+          "literal_percent_field_exact": "226/5",
+          "literal_percent_field_rounded": 45
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.7861,
+          "result": 91
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 1,
+        "job": "GLA",
+        "tribe": 12,
+        "tribeVit": 2,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 22,
+          "perVitPercentCandidate": 18,
+          "result": 111
+        },
+        "B": {
+          "baseVit": 56.0,
+          "nakedVit": 58,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.3,
+          "normalized_exact": "14932/125",
+          "normalized_rounded": 119,
+          "literal_percent_field_exact": "1318/5",
+          "literal_percent_field_rounded": 264
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.7861,
+          "result": 93
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 1,
+        "job": "GLA",
+        "tribe": 13,
+        "tribeVit": 3,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 23,
+          "perVitPercentCandidate": 18,
+          "result": 111
+        },
+        "B": {
+          "baseVit": 56.0,
+          "nakedVit": 59,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.3,
+          "normalized_exact": "15023/125",
+          "normalized_rounded": 120,
+          "literal_percent_field_exact": "1682/5",
+          "literal_percent_field_rounded": 336
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.7861,
+          "result": 94
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 1,
+        "job": "GLA",
+        "tribe": 14,
+        "tribeVit": 3,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 23,
+          "perVitPercentCandidate": 18,
+          "result": 111
+        },
+        "B": {
+          "baseVit": 56.0,
+          "nakedVit": 59,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.3,
+          "normalized_exact": "15023/125",
+          "normalized_rounded": 120,
+          "literal_percent_field_exact": "1682/5",
+          "literal_percent_field_rounded": 336
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.7861,
+          "result": 94
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 1,
+        "job": "GLA",
+        "tribe": 15,
+        "tribeVit": -2,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 18,
+          "perVitPercentCandidate": 18,
+          "result": 110
+        },
+        "B": {
+          "baseVit": 56.0,
+          "nakedVit": 54,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.3,
+          "normalized_exact": "14568/125",
+          "normalized_rounded": 117,
+          "literal_percent_field_exact": "-138/5",
+          "literal_percent_field_rounded": -28
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.7861,
+          "result": 90
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 1,
+        "job": "GLA",
+        "tribe": 16,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 19,
+          "perVitPercentCandidate": 18,
+          "result": 110
+        },
+        "B": {
+          "baseVit": 56.0,
+          "nakedVit": 55,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.3,
+          "normalized_exact": "14659/125",
+          "normalized_rounded": 117,
+          "literal_percent_field_exact": "226/5",
+          "literal_percent_field_rounded": 45
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.7861,
+          "result": 91
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 6,
+        "job": "CNJ",
+        "tribe": 0,
+        "tribeVit": 0,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 19,
+          "perVitPercentCandidate": 18,
+          "result": 85
+        },
+        "B": {
+          "baseVit": 53.2,
+          "nakedVit": 53,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "14736/125",
+          "normalized_rounded": 118,
+          "literal_percent_field_exact": "534/5",
+          "literal_percent_field_rounded": 107
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 70
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 6,
+        "job": "CNJ",
+        "tribe": 1,
+        "tribeVit": 0,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 19,
+          "perVitPercentCandidate": 18,
+          "result": 85
+        },
+        "B": {
+          "baseVit": 53.2,
+          "nakedVit": 53,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "14736/125",
+          "normalized_rounded": 118,
+          "literal_percent_field_exact": "534/5",
+          "literal_percent_field_rounded": 107
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 70
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 6,
+        "job": "CNJ",
+        "tribe": 2,
+        "tribeVit": 2,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 21,
+          "perVitPercentCandidate": 18,
+          "result": 86
+        },
+        "B": {
+          "baseVit": 53.2,
+          "nakedVit": 55,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "14876/125",
+          "normalized_rounded": 119,
+          "literal_percent_field_exact": "1094/5",
+          "literal_percent_field_rounded": 219
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 71
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 6,
+        "job": "CNJ",
+        "tribe": 3,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 18,
+          "perVitPercentCandidate": 18,
+          "result": 85
+        },
+        "B": {
+          "baseVit": 53.2,
+          "nakedVit": 52,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "14666/125",
+          "normalized_rounded": 117,
+          "literal_percent_field_exact": "254/5",
+          "literal_percent_field_rounded": 51
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 69
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 6,
+        "job": "CNJ",
+        "tribe": 4,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 18,
+          "perVitPercentCandidate": 18,
+          "result": 85
+        },
+        "B": {
+          "baseVit": 53.2,
+          "nakedVit": 52,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "14666/125",
+          "normalized_rounded": 117,
+          "literal_percent_field_exact": "254/5",
+          "literal_percent_field_rounded": 51
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 69
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 6,
+        "job": "CNJ",
+        "tribe": 5,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 18,
+          "perVitPercentCandidate": 18,
+          "result": 85
+        },
+        "B": {
+          "baseVit": 53.2,
+          "nakedVit": 52,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "14666/125",
+          "normalized_rounded": 117,
+          "literal_percent_field_exact": "254/5",
+          "literal_percent_field_rounded": 51
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 69
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 6,
+        "job": "CNJ",
+        "tribe": 6,
+        "tribeVit": -2,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 17,
+          "perVitPercentCandidate": 18,
+          "result": 85
+        },
+        "B": {
+          "baseVit": 53.2,
+          "nakedVit": 51,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "14596/125",
+          "normalized_rounded": 117,
+          "literal_percent_field_exact": "-26/5",
+          "literal_percent_field_rounded": -5
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 69
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 6,
+        "job": "CNJ",
+        "tribe": 7,
+        "tribeVit": 0,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 19,
+          "perVitPercentCandidate": 18,
+          "result": 85
+        },
+        "B": {
+          "baseVit": 53.2,
+          "nakedVit": 53,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "14736/125",
+          "normalized_rounded": 118,
+          "literal_percent_field_exact": "534/5",
+          "literal_percent_field_rounded": 107
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 70
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 6,
+        "job": "CNJ",
+        "tribe": 8,
+        "tribeVit": -2,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 17,
+          "perVitPercentCandidate": 18,
+          "result": 85
+        },
+        "B": {
+          "baseVit": 53.2,
+          "nakedVit": 51,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "14596/125",
+          "normalized_rounded": 117,
+          "literal_percent_field_exact": "-26/5",
+          "literal_percent_field_rounded": -5
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 69
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 6,
+        "job": "CNJ",
+        "tribe": 9,
+        "tribeVit": 3,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 22,
+          "perVitPercentCandidate": 18,
+          "result": 86
+        },
+        "B": {
+          "baseVit": 53.2,
+          "nakedVit": 56,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "14946/125",
+          "normalized_rounded": 120,
+          "literal_percent_field_exact": "1374/5",
+          "literal_percent_field_rounded": 275
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 72
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 6,
+        "job": "CNJ",
+        "tribe": 10,
+        "tribeVit": 3,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 22,
+          "perVitPercentCandidate": 18,
+          "result": 86
+        },
+        "B": {
+          "baseVit": 53.2,
+          "nakedVit": 56,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "14946/125",
+          "normalized_rounded": 120,
+          "literal_percent_field_exact": "1374/5",
+          "literal_percent_field_rounded": 275
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 72
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 6,
+        "job": "CNJ",
+        "tribe": 11,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 18,
+          "perVitPercentCandidate": 18,
+          "result": 85
+        },
+        "B": {
+          "baseVit": 53.2,
+          "nakedVit": 52,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "14666/125",
+          "normalized_rounded": 117,
+          "literal_percent_field_exact": "254/5",
+          "literal_percent_field_rounded": 51
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 69
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 6,
+        "job": "CNJ",
+        "tribe": 12,
+        "tribeVit": 2,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 21,
+          "perVitPercentCandidate": 18,
+          "result": 86
+        },
+        "B": {
+          "baseVit": 53.2,
+          "nakedVit": 55,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "14876/125",
+          "normalized_rounded": 119,
+          "literal_percent_field_exact": "1094/5",
+          "literal_percent_field_rounded": 219
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 71
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 6,
+        "job": "CNJ",
+        "tribe": 13,
+        "tribeVit": 3,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 22,
+          "perVitPercentCandidate": 18,
+          "result": 86
+        },
+        "B": {
+          "baseVit": 53.2,
+          "nakedVit": 56,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "14946/125",
+          "normalized_rounded": 120,
+          "literal_percent_field_exact": "1374/5",
+          "literal_percent_field_rounded": 275
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 72
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 6,
+        "job": "CNJ",
+        "tribe": 14,
+        "tribeVit": 3,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 22,
+          "perVitPercentCandidate": 18,
+          "result": 86
+        },
+        "B": {
+          "baseVit": 53.2,
+          "nakedVit": 56,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "14946/125",
+          "normalized_rounded": 120,
+          "literal_percent_field_exact": "1374/5",
+          "literal_percent_field_rounded": 275
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 72
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 6,
+        "job": "CNJ",
+        "tribe": 15,
+        "tribeVit": -2,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 17,
+          "perVitPercentCandidate": 18,
+          "result": 85
+        },
+        "B": {
+          "baseVit": 53.2,
+          "nakedVit": 51,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "14596/125",
+          "normalized_rounded": 117,
+          "literal_percent_field_exact": "-26/5",
+          "literal_percent_field_rounded": -5
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 69
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 6,
+        "job": "CNJ",
+        "tribe": 16,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 18,
+          "perVitPercentCandidate": 18,
+          "result": 85
+        },
+        "B": {
+          "baseVit": 53.2,
+          "nakedVit": 52,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "14666/125",
+          "normalized_rounded": 117,
+          "literal_percent_field_exact": "254/5",
+          "literal_percent_field_rounded": 51
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 69
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 7,
+        "job": "THM",
+        "tribe": 0,
+        "tribeVit": 0,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 19,
+          "perVitPercentCandidate": 18,
+          "result": 85
+        },
+        "B": {
+          "baseVit": 53.2,
+          "nakedVit": 53,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "14736/125",
+          "normalized_rounded": 118,
+          "literal_percent_field_exact": "534/5",
+          "literal_percent_field_rounded": 107
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 70
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 7,
+        "job": "THM",
+        "tribe": 1,
+        "tribeVit": 0,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 19,
+          "perVitPercentCandidate": 18,
+          "result": 85
+        },
+        "B": {
+          "baseVit": 53.2,
+          "nakedVit": 53,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "14736/125",
+          "normalized_rounded": 118,
+          "literal_percent_field_exact": "534/5",
+          "literal_percent_field_rounded": 107
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 70
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 7,
+        "job": "THM",
+        "tribe": 2,
+        "tribeVit": 2,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 21,
+          "perVitPercentCandidate": 18,
+          "result": 86
+        },
+        "B": {
+          "baseVit": 53.2,
+          "nakedVit": 55,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "14876/125",
+          "normalized_rounded": 119,
+          "literal_percent_field_exact": "1094/5",
+          "literal_percent_field_rounded": 219
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 71
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 7,
+        "job": "THM",
+        "tribe": 3,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 18,
+          "perVitPercentCandidate": 18,
+          "result": 85
+        },
+        "B": {
+          "baseVit": 53.2,
+          "nakedVit": 52,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "14666/125",
+          "normalized_rounded": 117,
+          "literal_percent_field_exact": "254/5",
+          "literal_percent_field_rounded": 51
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 69
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 7,
+        "job": "THM",
+        "tribe": 4,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 18,
+          "perVitPercentCandidate": 18,
+          "result": 85
+        },
+        "B": {
+          "baseVit": 53.2,
+          "nakedVit": 52,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "14666/125",
+          "normalized_rounded": 117,
+          "literal_percent_field_exact": "254/5",
+          "literal_percent_field_rounded": 51
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 69
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 7,
+        "job": "THM",
+        "tribe": 5,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 18,
+          "perVitPercentCandidate": 18,
+          "result": 85
+        },
+        "B": {
+          "baseVit": 53.2,
+          "nakedVit": 52,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "14666/125",
+          "normalized_rounded": 117,
+          "literal_percent_field_exact": "254/5",
+          "literal_percent_field_rounded": 51
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 69
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 7,
+        "job": "THM",
+        "tribe": 6,
+        "tribeVit": -2,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 17,
+          "perVitPercentCandidate": 18,
+          "result": 85
+        },
+        "B": {
+          "baseVit": 53.2,
+          "nakedVit": 51,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "14596/125",
+          "normalized_rounded": 117,
+          "literal_percent_field_exact": "-26/5",
+          "literal_percent_field_rounded": -5
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 69
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 7,
+        "job": "THM",
+        "tribe": 7,
+        "tribeVit": 0,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 19,
+          "perVitPercentCandidate": 18,
+          "result": 85
+        },
+        "B": {
+          "baseVit": 53.2,
+          "nakedVit": 53,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "14736/125",
+          "normalized_rounded": 118,
+          "literal_percent_field_exact": "534/5",
+          "literal_percent_field_rounded": 107
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 70
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 7,
+        "job": "THM",
+        "tribe": 8,
+        "tribeVit": -2,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 17,
+          "perVitPercentCandidate": 18,
+          "result": 85
+        },
+        "B": {
+          "baseVit": 53.2,
+          "nakedVit": 51,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "14596/125",
+          "normalized_rounded": 117,
+          "literal_percent_field_exact": "-26/5",
+          "literal_percent_field_rounded": -5
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 69
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 7,
+        "job": "THM",
+        "tribe": 9,
+        "tribeVit": 3,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 22,
+          "perVitPercentCandidate": 18,
+          "result": 86
+        },
+        "B": {
+          "baseVit": 53.2,
+          "nakedVit": 56,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "14946/125",
+          "normalized_rounded": 120,
+          "literal_percent_field_exact": "1374/5",
+          "literal_percent_field_rounded": 275
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 72
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 7,
+        "job": "THM",
+        "tribe": 10,
+        "tribeVit": 3,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 22,
+          "perVitPercentCandidate": 18,
+          "result": 86
+        },
+        "B": {
+          "baseVit": 53.2,
+          "nakedVit": 56,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "14946/125",
+          "normalized_rounded": 120,
+          "literal_percent_field_exact": "1374/5",
+          "literal_percent_field_rounded": 275
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 72
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 7,
+        "job": "THM",
+        "tribe": 11,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 18,
+          "perVitPercentCandidate": 18,
+          "result": 85
+        },
+        "B": {
+          "baseVit": 53.2,
+          "nakedVit": 52,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "14666/125",
+          "normalized_rounded": 117,
+          "literal_percent_field_exact": "254/5",
+          "literal_percent_field_rounded": 51
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 69
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 7,
+        "job": "THM",
+        "tribe": 12,
+        "tribeVit": 2,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 21,
+          "perVitPercentCandidate": 18,
+          "result": 86
+        },
+        "B": {
+          "baseVit": 53.2,
+          "nakedVit": 55,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "14876/125",
+          "normalized_rounded": 119,
+          "literal_percent_field_exact": "1094/5",
+          "literal_percent_field_rounded": 219
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 71
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 7,
+        "job": "THM",
+        "tribe": 13,
+        "tribeVit": 3,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 22,
+          "perVitPercentCandidate": 18,
+          "result": 86
+        },
+        "B": {
+          "baseVit": 53.2,
+          "nakedVit": 56,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "14946/125",
+          "normalized_rounded": 120,
+          "literal_percent_field_exact": "1374/5",
+          "literal_percent_field_rounded": 275
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 72
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 7,
+        "job": "THM",
+        "tribe": 14,
+        "tribeVit": 3,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 22,
+          "perVitPercentCandidate": 18,
+          "result": 86
+        },
+        "B": {
+          "baseVit": 53.2,
+          "nakedVit": 56,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "14946/125",
+          "normalized_rounded": 120,
+          "literal_percent_field_exact": "1374/5",
+          "literal_percent_field_rounded": 275
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 72
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 7,
+        "job": "THM",
+        "tribe": 15,
+        "tribeVit": -2,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 17,
+          "perVitPercentCandidate": 18,
+          "result": 85
+        },
+        "B": {
+          "baseVit": 53.2,
+          "nakedVit": 51,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "14596/125",
+          "normalized_rounded": 117,
+          "literal_percent_field_exact": "-26/5",
+          "literal_percent_field_rounded": -5
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 69
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 7,
+        "job": "THM",
+        "tribe": 16,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 18,
+          "perVitPercentCandidate": 18,
+          "result": 85
+        },
+        "B": {
+          "baseVit": 53.2,
+          "nakedVit": 52,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "14666/125",
+          "normalized_rounded": 117,
+          "literal_percent_field_exact": "254/5",
+          "literal_percent_field_rounded": 51
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 69
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 19,
+        "job": "PLD",
+        "tribe": 0,
+        "tribeVit": 0,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 22,
+          "perVitPercentCandidate": 18,
+          "result": 120
+        },
+        "B": {
+          "baseVit": 61.6,
+          "nakedVit": 61,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.4,
+          "normalized_exact": "73456/625",
+          "normalized_rounded": 118,
+          "literal_percent_field_exact": "1774/25",
+          "literal_percent_field_rounded": 71
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.7861,
+          "result": 100
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 19,
+        "job": "PLD",
+        "tribe": 1,
+        "tribeVit": 0,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 22,
+          "perVitPercentCandidate": 18,
+          "result": 120
+        },
+        "B": {
+          "baseVit": 61.6,
+          "nakedVit": 61,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.4,
+          "normalized_exact": "73456/625",
+          "normalized_rounded": 118,
+          "literal_percent_field_exact": "1774/25",
+          "literal_percent_field_rounded": 71
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.7861,
+          "result": 100
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 19,
+        "job": "PLD",
+        "tribe": 2,
+        "tribeVit": 2,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 24,
+          "perVitPercentCandidate": 18,
+          "result": 120
+        },
+        "B": {
+          "baseVit": 61.6,
+          "nakedVit": 63,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.4,
+          "normalized_exact": "74436/625",
+          "normalized_rounded": 119,
+          "literal_percent_field_exact": "5694/25",
+          "literal_percent_field_rounded": 228
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.7861,
+          "result": 102
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 19,
+        "job": "PLD",
+        "tribe": 3,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 21,
+          "perVitPercentCandidate": 18,
+          "result": 120
+        },
+        "B": {
+          "baseVit": 61.6,
+          "nakedVit": 60,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.4,
+          "normalized_exact": "72966/625",
+          "normalized_rounded": 117,
+          "literal_percent_field_exact": "-186/25",
+          "literal_percent_field_rounded": -7
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.7861,
+          "result": 99
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 19,
+        "job": "PLD",
+        "tribe": 4,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 21,
+          "perVitPercentCandidate": 18,
+          "result": 120
+        },
+        "B": {
+          "baseVit": 61.6,
+          "nakedVit": 60,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.4,
+          "normalized_exact": "72966/625",
+          "normalized_rounded": 117,
+          "literal_percent_field_exact": "-186/25",
+          "literal_percent_field_rounded": -7
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.7861,
+          "result": 99
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 19,
+        "job": "PLD",
+        "tribe": 5,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 21,
+          "perVitPercentCandidate": 18,
+          "result": 120
+        },
+        "B": {
+          "baseVit": 61.6,
+          "nakedVit": 60,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.4,
+          "normalized_exact": "72966/625",
+          "normalized_rounded": 117,
+          "literal_percent_field_exact": "-186/25",
+          "literal_percent_field_rounded": -7
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.7861,
+          "result": 99
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 19,
+        "job": "PLD",
+        "tribe": 6,
+        "tribeVit": -2,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 20,
+          "perVitPercentCandidate": 18,
+          "result": 120
+        },
+        "B": {
+          "baseVit": 61.6,
+          "nakedVit": 59,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.4,
+          "normalized_exact": "72476/625",
+          "normalized_rounded": 116,
+          "literal_percent_field_exact": "-2146/25",
+          "literal_percent_field_rounded": -86
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.7861,
+          "result": 99
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 19,
+        "job": "PLD",
+        "tribe": 7,
+        "tribeVit": 0,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 22,
+          "perVitPercentCandidate": 18,
+          "result": 120
+        },
+        "B": {
+          "baseVit": 61.6,
+          "nakedVit": 61,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.4,
+          "normalized_exact": "73456/625",
+          "normalized_rounded": 118,
+          "literal_percent_field_exact": "1774/25",
+          "literal_percent_field_rounded": 71
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.7861,
+          "result": 100
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 19,
+        "job": "PLD",
+        "tribe": 8,
+        "tribeVit": -2,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 20,
+          "perVitPercentCandidate": 18,
+          "result": 120
+        },
+        "B": {
+          "baseVit": 61.6,
+          "nakedVit": 59,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.4,
+          "normalized_exact": "72476/625",
+          "normalized_rounded": 116,
+          "literal_percent_field_exact": "-2146/25",
+          "literal_percent_field_rounded": -86
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.7861,
+          "result": 99
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 19,
+        "job": "PLD",
+        "tribe": 9,
+        "tribeVit": 3,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 25,
+          "perVitPercentCandidate": 18,
+          "result": 120
+        },
+        "B": {
+          "baseVit": 61.6,
+          "nakedVit": 64,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.4,
+          "normalized_exact": "74926/625",
+          "normalized_rounded": 120,
+          "literal_percent_field_exact": "7654/25",
+          "literal_percent_field_rounded": 306
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.7861,
+          "result": 102
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 19,
+        "job": "PLD",
+        "tribe": 10,
+        "tribeVit": 3,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 25,
+          "perVitPercentCandidate": 18,
+          "result": 120
+        },
+        "B": {
+          "baseVit": 61.6,
+          "nakedVit": 64,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.4,
+          "normalized_exact": "74926/625",
+          "normalized_rounded": 120,
+          "literal_percent_field_exact": "7654/25",
+          "literal_percent_field_rounded": 306
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.7861,
+          "result": 102
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 19,
+        "job": "PLD",
+        "tribe": 11,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 21,
+          "perVitPercentCandidate": 18,
+          "result": 120
+        },
+        "B": {
+          "baseVit": 61.6,
+          "nakedVit": 60,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.4,
+          "normalized_exact": "72966/625",
+          "normalized_rounded": 117,
+          "literal_percent_field_exact": "-186/25",
+          "literal_percent_field_rounded": -7
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.7861,
+          "result": 99
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 19,
+        "job": "PLD",
+        "tribe": 12,
+        "tribeVit": 2,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 24,
+          "perVitPercentCandidate": 18,
+          "result": 120
+        },
+        "B": {
+          "baseVit": 61.6,
+          "nakedVit": 63,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.4,
+          "normalized_exact": "74436/625",
+          "normalized_rounded": 119,
+          "literal_percent_field_exact": "5694/25",
+          "literal_percent_field_rounded": 228
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.7861,
+          "result": 102
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 19,
+        "job": "PLD",
+        "tribe": 13,
+        "tribeVit": 3,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 25,
+          "perVitPercentCandidate": 18,
+          "result": 120
+        },
+        "B": {
+          "baseVit": 61.6,
+          "nakedVit": 64,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.4,
+          "normalized_exact": "74926/625",
+          "normalized_rounded": 120,
+          "literal_percent_field_exact": "7654/25",
+          "literal_percent_field_rounded": 306
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.7861,
+          "result": 102
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 19,
+        "job": "PLD",
+        "tribe": 14,
+        "tribeVit": 3,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 25,
+          "perVitPercentCandidate": 18,
+          "result": 120
+        },
+        "B": {
+          "baseVit": 61.6,
+          "nakedVit": 64,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.4,
+          "normalized_exact": "74926/625",
+          "normalized_rounded": 120,
+          "literal_percent_field_exact": "7654/25",
+          "literal_percent_field_rounded": 306
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.7861,
+          "result": 102
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 19,
+        "job": "PLD",
+        "tribe": 15,
+        "tribeVit": -2,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 20,
+          "perVitPercentCandidate": 18,
+          "result": 120
+        },
+        "B": {
+          "baseVit": 61.6,
+          "nakedVit": 59,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.4,
+          "normalized_exact": "72476/625",
+          "normalized_rounded": 116,
+          "literal_percent_field_exact": "-2146/25",
+          "literal_percent_field_rounded": -86
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.7861,
+          "result": 99
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 19,
+        "job": "PLD",
+        "tribe": 16,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 21,
+          "perVitPercentCandidate": 18,
+          "result": 120
+        },
+        "B": {
+          "baseVit": 61.6,
+          "nakedVit": 60,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.4,
+          "normalized_exact": "72966/625",
+          "normalized_rounded": 117,
+          "literal_percent_field_exact": "-186/25",
+          "literal_percent_field_rounded": -7
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.7861,
+          "result": 99
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 24,
+        "job": "WHM",
+        "tribe": 0,
+        "tribeVit": 0,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 20,
+          "perVitPercentCandidate": 18,
+          "result": 90
+        },
+        "B": {
+          "baseVit": 56.0,
+          "nakedVit": 56,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "118",
+          "normalized_rounded": 118,
+          "literal_percent_field_exact": "118",
+          "literal_percent_field_rounded": 118
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 74
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 24,
+        "job": "WHM",
+        "tribe": 1,
+        "tribeVit": 0,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 20,
+          "perVitPercentCandidate": 18,
+          "result": 90
+        },
+        "B": {
+          "baseVit": 56.0,
+          "nakedVit": 56,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "118",
+          "normalized_rounded": 118,
+          "literal_percent_field_exact": "118",
+          "literal_percent_field_rounded": 118
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 74
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 24,
+        "job": "WHM",
+        "tribe": 2,
+        "tribeVit": 2,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 22,
+          "perVitPercentCandidate": 18,
+          "result": 90
+        },
+        "B": {
+          "baseVit": 56.0,
+          "nakedVit": 58,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "14897/125",
+          "normalized_rounded": 119,
+          "literal_percent_field_exact": "1178/5",
+          "literal_percent_field_rounded": 236
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 75
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 24,
+        "job": "WHM",
+        "tribe": 3,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 19,
+          "perVitPercentCandidate": 18,
+          "result": 89
+        },
+        "B": {
+          "baseVit": 56.0,
+          "nakedVit": 55,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "29353/250",
+          "normalized_rounded": 117,
+          "literal_percent_field_exact": "296/5",
+          "literal_percent_field_rounded": 59
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 73
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 24,
+        "job": "WHM",
+        "tribe": 4,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 19,
+          "perVitPercentCandidate": 18,
+          "result": 89
+        },
+        "B": {
+          "baseVit": 56.0,
+          "nakedVit": 55,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "29353/250",
+          "normalized_rounded": 117,
+          "literal_percent_field_exact": "296/5",
+          "literal_percent_field_rounded": 59
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 73
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 24,
+        "job": "WHM",
+        "tribe": 5,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 19,
+          "perVitPercentCandidate": 18,
+          "result": 89
+        },
+        "B": {
+          "baseVit": 56.0,
+          "nakedVit": 55,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "29353/250",
+          "normalized_rounded": 117,
+          "literal_percent_field_exact": "296/5",
+          "literal_percent_field_rounded": 59
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 73
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 24,
+        "job": "WHM",
+        "tribe": 6,
+        "tribeVit": -2,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 18,
+          "perVitPercentCandidate": 18,
+          "result": 89
+        },
+        "B": {
+          "baseVit": 56.0,
+          "nakedVit": 54,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "14603/125",
+          "normalized_rounded": 117,
+          "literal_percent_field_exact": "2/5",
+          "literal_percent_field_rounded": 0
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 72
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 24,
+        "job": "WHM",
+        "tribe": 7,
+        "tribeVit": 0,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 20,
+          "perVitPercentCandidate": 18,
+          "result": 90
+        },
+        "B": {
+          "baseVit": 56.0,
+          "nakedVit": 56,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "118",
+          "normalized_rounded": 118,
+          "literal_percent_field_exact": "118",
+          "literal_percent_field_rounded": 118
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 74
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 24,
+        "job": "WHM",
+        "tribe": 8,
+        "tribeVit": -2,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 18,
+          "perVitPercentCandidate": 18,
+          "result": 89
+        },
+        "B": {
+          "baseVit": 56.0,
+          "nakedVit": 54,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "14603/125",
+          "normalized_rounded": 117,
+          "literal_percent_field_exact": "2/5",
+          "literal_percent_field_rounded": 0
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 72
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 24,
+        "job": "WHM",
+        "tribe": 9,
+        "tribeVit": 3,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 23,
+          "perVitPercentCandidate": 18,
+          "result": 90
+        },
+        "B": {
+          "baseVit": 56.0,
+          "nakedVit": 59,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "29941/250",
+          "normalized_rounded": 120,
+          "literal_percent_field_exact": "1472/5",
+          "literal_percent_field_rounded": 294
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 75
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 24,
+        "job": "WHM",
+        "tribe": 10,
+        "tribeVit": 3,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 23,
+          "perVitPercentCandidate": 18,
+          "result": 90
+        },
+        "B": {
+          "baseVit": 56.0,
+          "nakedVit": 59,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "29941/250",
+          "normalized_rounded": 120,
+          "literal_percent_field_exact": "1472/5",
+          "literal_percent_field_rounded": 294
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 75
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 24,
+        "job": "WHM",
+        "tribe": 11,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 19,
+          "perVitPercentCandidate": 18,
+          "result": 89
+        },
+        "B": {
+          "baseVit": 56.0,
+          "nakedVit": 55,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "29353/250",
+          "normalized_rounded": 117,
+          "literal_percent_field_exact": "296/5",
+          "literal_percent_field_rounded": 59
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 73
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 24,
+        "job": "WHM",
+        "tribe": 12,
+        "tribeVit": 2,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 22,
+          "perVitPercentCandidate": 18,
+          "result": 90
+        },
+        "B": {
+          "baseVit": 56.0,
+          "nakedVit": 58,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "14897/125",
+          "normalized_rounded": 119,
+          "literal_percent_field_exact": "1178/5",
+          "literal_percent_field_rounded": 236
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 75
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 24,
+        "job": "WHM",
+        "tribe": 13,
+        "tribeVit": 3,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 23,
+          "perVitPercentCandidate": 18,
+          "result": 90
+        },
+        "B": {
+          "baseVit": 56.0,
+          "nakedVit": 59,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "29941/250",
+          "normalized_rounded": 120,
+          "literal_percent_field_exact": "1472/5",
+          "literal_percent_field_rounded": 294
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 75
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 24,
+        "job": "WHM",
+        "tribe": 14,
+        "tribeVit": 3,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 23,
+          "perVitPercentCandidate": 18,
+          "result": 90
+        },
+        "B": {
+          "baseVit": 56.0,
+          "nakedVit": 59,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "29941/250",
+          "normalized_rounded": 120,
+          "literal_percent_field_exact": "1472/5",
+          "literal_percent_field_rounded": 294
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 75
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 24,
+        "job": "WHM",
+        "tribe": 15,
+        "tribeVit": -2,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 18,
+          "perVitPercentCandidate": 18,
+          "result": 89
+        },
+        "B": {
+          "baseVit": 56.0,
+          "nakedVit": 54,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "14603/125",
+          "normalized_rounded": 117,
+          "literal_percent_field_exact": "2/5",
+          "literal_percent_field_rounded": 0
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 72
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 24,
+        "job": "WHM",
+        "tribe": 16,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 19,
+          "perVitPercentCandidate": 18,
+          "result": 89
+        },
+        "B": {
+          "baseVit": 56.0,
+          "nakedVit": 55,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "29353/250",
+          "normalized_rounded": 117,
+          "literal_percent_field_exact": "296/5",
+          "literal_percent_field_rounded": 59
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 73
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 25,
+        "job": "BLM",
+        "tribe": 0,
+        "tribeVit": 0,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 20,
+          "perVitPercentCandidate": 18,
+          "result": 90
+        },
+        "B": {
+          "baseVit": 56.0,
+          "nakedVit": 56,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "118",
+          "normalized_rounded": 118,
+          "literal_percent_field_exact": "118",
+          "literal_percent_field_rounded": 118
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 74
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 25,
+        "job": "BLM",
+        "tribe": 1,
+        "tribeVit": 0,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 20,
+          "perVitPercentCandidate": 18,
+          "result": 90
+        },
+        "B": {
+          "baseVit": 56.0,
+          "nakedVit": 56,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "118",
+          "normalized_rounded": 118,
+          "literal_percent_field_exact": "118",
+          "literal_percent_field_rounded": 118
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 74
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 25,
+        "job": "BLM",
+        "tribe": 2,
+        "tribeVit": 2,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 22,
+          "perVitPercentCandidate": 18,
+          "result": 90
+        },
+        "B": {
+          "baseVit": 56.0,
+          "nakedVit": 58,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "14897/125",
+          "normalized_rounded": 119,
+          "literal_percent_field_exact": "1178/5",
+          "literal_percent_field_rounded": 236
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 75
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 25,
+        "job": "BLM",
+        "tribe": 3,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 19,
+          "perVitPercentCandidate": 18,
+          "result": 89
+        },
+        "B": {
+          "baseVit": 56.0,
+          "nakedVit": 55,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "29353/250",
+          "normalized_rounded": 117,
+          "literal_percent_field_exact": "296/5",
+          "literal_percent_field_rounded": 59
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 73
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 25,
+        "job": "BLM",
+        "tribe": 4,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 19,
+          "perVitPercentCandidate": 18,
+          "result": 89
+        },
+        "B": {
+          "baseVit": 56.0,
+          "nakedVit": 55,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "29353/250",
+          "normalized_rounded": 117,
+          "literal_percent_field_exact": "296/5",
+          "literal_percent_field_rounded": 59
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 73
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 25,
+        "job": "BLM",
+        "tribe": 5,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 19,
+          "perVitPercentCandidate": 18,
+          "result": 89
+        },
+        "B": {
+          "baseVit": 56.0,
+          "nakedVit": 55,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "29353/250",
+          "normalized_rounded": 117,
+          "literal_percent_field_exact": "296/5",
+          "literal_percent_field_rounded": 59
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 73
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 25,
+        "job": "BLM",
+        "tribe": 6,
+        "tribeVit": -2,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 18,
+          "perVitPercentCandidate": 18,
+          "result": 89
+        },
+        "B": {
+          "baseVit": 56.0,
+          "nakedVit": 54,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "14603/125",
+          "normalized_rounded": 117,
+          "literal_percent_field_exact": "2/5",
+          "literal_percent_field_rounded": 0
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 72
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 25,
+        "job": "BLM",
+        "tribe": 7,
+        "tribeVit": 0,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 20,
+          "perVitPercentCandidate": 18,
+          "result": 90
+        },
+        "B": {
+          "baseVit": 56.0,
+          "nakedVit": 56,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "118",
+          "normalized_rounded": 118,
+          "literal_percent_field_exact": "118",
+          "literal_percent_field_rounded": 118
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 74
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 25,
+        "job": "BLM",
+        "tribe": 8,
+        "tribeVit": -2,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 18,
+          "perVitPercentCandidate": 18,
+          "result": 89
+        },
+        "B": {
+          "baseVit": 56.0,
+          "nakedVit": 54,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "14603/125",
+          "normalized_rounded": 117,
+          "literal_percent_field_exact": "2/5",
+          "literal_percent_field_rounded": 0
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 72
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 25,
+        "job": "BLM",
+        "tribe": 9,
+        "tribeVit": 3,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 23,
+          "perVitPercentCandidate": 18,
+          "result": 90
+        },
+        "B": {
+          "baseVit": 56.0,
+          "nakedVit": 59,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "29941/250",
+          "normalized_rounded": 120,
+          "literal_percent_field_exact": "1472/5",
+          "literal_percent_field_rounded": 294
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 75
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 25,
+        "job": "BLM",
+        "tribe": 10,
+        "tribeVit": 3,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 23,
+          "perVitPercentCandidate": 18,
+          "result": 90
+        },
+        "B": {
+          "baseVit": 56.0,
+          "nakedVit": 59,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "29941/250",
+          "normalized_rounded": 120,
+          "literal_percent_field_exact": "1472/5",
+          "literal_percent_field_rounded": 294
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 75
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 25,
+        "job": "BLM",
+        "tribe": 11,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 19,
+          "perVitPercentCandidate": 18,
+          "result": 89
+        },
+        "B": {
+          "baseVit": 56.0,
+          "nakedVit": 55,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "29353/250",
+          "normalized_rounded": 117,
+          "literal_percent_field_exact": "296/5",
+          "literal_percent_field_rounded": 59
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 73
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 25,
+        "job": "BLM",
+        "tribe": 12,
+        "tribeVit": 2,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 22,
+          "perVitPercentCandidate": 18,
+          "result": 90
+        },
+        "B": {
+          "baseVit": 56.0,
+          "nakedVit": 58,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "14897/125",
+          "normalized_rounded": 119,
+          "literal_percent_field_exact": "1178/5",
+          "literal_percent_field_rounded": 236
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 75
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 25,
+        "job": "BLM",
+        "tribe": 13,
+        "tribeVit": 3,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 23,
+          "perVitPercentCandidate": 18,
+          "result": 90
+        },
+        "B": {
+          "baseVit": 56.0,
+          "nakedVit": 59,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "29941/250",
+          "normalized_rounded": 120,
+          "literal_percent_field_exact": "1472/5",
+          "literal_percent_field_rounded": 294
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 75
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 25,
+        "job": "BLM",
+        "tribe": 14,
+        "tribeVit": 3,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 23,
+          "perVitPercentCandidate": 18,
+          "result": 90
+        },
+        "B": {
+          "baseVit": 56.0,
+          "nakedVit": 59,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "29941/250",
+          "normalized_rounded": 120,
+          "literal_percent_field_exact": "1472/5",
+          "literal_percent_field_rounded": 294
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 75
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 25,
+        "job": "BLM",
+        "tribe": 15,
+        "tribeVit": -2,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 18,
+          "perVitPercentCandidate": 18,
+          "result": 89
+        },
+        "B": {
+          "baseVit": 56.0,
+          "nakedVit": 54,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "14603/125",
+          "normalized_rounded": 117,
+          "literal_percent_field_exact": "2/5",
+          "literal_percent_field_rounded": 0
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 72
+        }
+      },
+      {
+        "level": 1,
+        "classJob": 25,
+        "job": "BLM",
+        "tribe": 16,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 86,
+          "baseMain": 20,
+          "nakedVit": 19,
+          "perVitPercentCandidate": 18,
+          "result": 89
+        },
+        "B": {
+          "baseVit": 56.0,
+          "nakedVit": 55,
+          "hpModifier": 18,
+          "levelModifier": 56,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "29353/250",
+          "normalized_rounded": 117,
+          "literal_percent_field_exact": "296/5",
+          "literal_percent_field_rounded": 59
+        },
+        "currentProject": {
+          "baseHp": 71,
+          "perVit": 0.568,
+          "result": 73
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 1,
+        "job": "GLA",
+        "tribe": 0,
+        "tribeVit": 0,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 202,
+          "perVitPercentCandidate": 927,
+          "result": 2210
+        },
+        "B": {
+          "baseVit": 341.0,
+          "nakedVit": 341,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.3,
+          "normalized_exact": "1027",
+          "normalized_rounded": 1027,
+          "literal_percent_field_exact": "1027",
+          "literal_percent_field_rounded": 1027
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 15.5,
+          "result": 1820
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 1,
+        "job": "GLA",
+        "tribe": 1,
+        "tribeVit": 0,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 202,
+          "perVitPercentCandidate": 927,
+          "result": 2210
+        },
+        "B": {
+          "baseVit": 341.0,
+          "nakedVit": 341,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.3,
+          "normalized_exact": "1027",
+          "normalized_rounded": 1027,
+          "literal_percent_field_exact": "1027",
+          "literal_percent_field_rounded": 1027
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 15.5,
+          "result": 1820
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 1,
+        "job": "GLA",
+        "tribe": 2,
+        "tribeVit": 2,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 204,
+          "perVitPercentCandidate": 927,
+          "result": 2228
+        },
+        "B": {
+          "baseVit": 341.0,
+          "nakedVit": 343,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.3,
+          "normalized_exact": "517933/500",
+          "normalized_rounded": 1036,
+          "literal_percent_field_exact": "9568/5",
+          "literal_percent_field_rounded": 1914
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 15.5,
+          "result": 1851
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 1,
+        "job": "GLA",
+        "tribe": 3,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 201,
+          "perVitPercentCandidate": 927,
+          "result": 2200
+        },
+        "B": {
+          "baseVit": 341.0,
+          "nakedVit": 340,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.3,
+          "normalized_exact": "1022567/1000",
+          "normalized_rounded": 1023,
+          "literal_percent_field_exact": "5837/10",
+          "literal_percent_field_rounded": 584
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 15.5,
+          "result": 1804
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 1,
+        "job": "GLA",
+        "tribe": 4,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 201,
+          "perVitPercentCandidate": 927,
+          "result": 2200
+        },
+        "B": {
+          "baseVit": 341.0,
+          "nakedVit": 340,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.3,
+          "normalized_exact": "1022567/1000",
+          "normalized_rounded": 1023,
+          "literal_percent_field_exact": "5837/10",
+          "literal_percent_field_rounded": 584
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 15.5,
+          "result": 1804
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 1,
+        "job": "GLA",
+        "tribe": 5,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 201,
+          "perVitPercentCandidate": 927,
+          "result": 2200
+        },
+        "B": {
+          "baseVit": 341.0,
+          "nakedVit": 340,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.3,
+          "normalized_exact": "1022567/1000",
+          "normalized_rounded": 1023,
+          "literal_percent_field_exact": "5837/10",
+          "literal_percent_field_rounded": 584
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 15.5,
+          "result": 1804
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 1,
+        "job": "GLA",
+        "tribe": 6,
+        "tribeVit": -2,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 200,
+          "perVitPercentCandidate": 927,
+          "result": 2191
+        },
+        "B": {
+          "baseVit": 341.0,
+          "nakedVit": 339,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.3,
+          "normalized_exact": "509067/500",
+          "normalized_rounded": 1018,
+          "literal_percent_field_exact": "702/5",
+          "literal_percent_field_rounded": 140
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 15.5,
+          "result": 1789
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 1,
+        "job": "GLA",
+        "tribe": 7,
+        "tribeVit": 0,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 202,
+          "perVitPercentCandidate": 927,
+          "result": 2210
+        },
+        "B": {
+          "baseVit": 341.0,
+          "nakedVit": 341,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.3,
+          "normalized_exact": "1027",
+          "normalized_rounded": 1027,
+          "literal_percent_field_exact": "1027",
+          "literal_percent_field_rounded": 1027
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 15.5,
+          "result": 1820
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 1,
+        "job": "GLA",
+        "tribe": 8,
+        "tribeVit": -2,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 200,
+          "perVitPercentCandidate": 927,
+          "result": 2191
+        },
+        "B": {
+          "baseVit": 341.0,
+          "nakedVit": 339,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.3,
+          "normalized_exact": "509067/500",
+          "normalized_rounded": 1018,
+          "literal_percent_field_exact": "702/5",
+          "literal_percent_field_rounded": 140
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 15.5,
+          "result": 1789
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 1,
+        "job": "GLA",
+        "tribe": 9,
+        "tribeVit": 3,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 205,
+          "perVitPercentCandidate": 927,
+          "result": 2237
+        },
+        "B": {
+          "baseVit": 341.0,
+          "nakedVit": 344,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.3,
+          "normalized_exact": "1040299/1000",
+          "normalized_rounded": 1040,
+          "literal_percent_field_exact": "23569/10",
+          "literal_percent_field_rounded": 2357
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 15.5,
+          "result": 1866
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 1,
+        "job": "GLA",
+        "tribe": 10,
+        "tribeVit": 3,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 205,
+          "perVitPercentCandidate": 927,
+          "result": 2237
+        },
+        "B": {
+          "baseVit": 341.0,
+          "nakedVit": 344,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.3,
+          "normalized_exact": "1040299/1000",
+          "normalized_rounded": 1040,
+          "literal_percent_field_exact": "23569/10",
+          "literal_percent_field_rounded": 2357
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 15.5,
+          "result": 1866
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 1,
+        "job": "GLA",
+        "tribe": 11,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 201,
+          "perVitPercentCandidate": 927,
+          "result": 2200
+        },
+        "B": {
+          "baseVit": 341.0,
+          "nakedVit": 340,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.3,
+          "normalized_exact": "1022567/1000",
+          "normalized_rounded": 1023,
+          "literal_percent_field_exact": "5837/10",
+          "literal_percent_field_rounded": 584
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 15.5,
+          "result": 1804
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 1,
+        "job": "GLA",
+        "tribe": 12,
+        "tribeVit": 2,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 204,
+          "perVitPercentCandidate": 927,
+          "result": 2228
+        },
+        "B": {
+          "baseVit": 341.0,
+          "nakedVit": 343,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.3,
+          "normalized_exact": "517933/500",
+          "normalized_rounded": 1036,
+          "literal_percent_field_exact": "9568/5",
+          "literal_percent_field_rounded": 1914
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 15.5,
+          "result": 1851
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 1,
+        "job": "GLA",
+        "tribe": 13,
+        "tribeVit": 3,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 205,
+          "perVitPercentCandidate": 927,
+          "result": 2237
+        },
+        "B": {
+          "baseVit": 341.0,
+          "nakedVit": 344,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.3,
+          "normalized_exact": "1040299/1000",
+          "normalized_rounded": 1040,
+          "literal_percent_field_exact": "23569/10",
+          "literal_percent_field_rounded": 2357
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 15.5,
+          "result": 1866
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 1,
+        "job": "GLA",
+        "tribe": 14,
+        "tribeVit": 3,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 205,
+          "perVitPercentCandidate": 927,
+          "result": 2237
+        },
+        "B": {
+          "baseVit": 341.0,
+          "nakedVit": 344,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.3,
+          "normalized_exact": "1040299/1000",
+          "normalized_rounded": 1040,
+          "literal_percent_field_exact": "23569/10",
+          "literal_percent_field_rounded": 2357
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 15.5,
+          "result": 1866
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 1,
+        "job": "GLA",
+        "tribe": 15,
+        "tribeVit": -2,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 200,
+          "perVitPercentCandidate": 927,
+          "result": 2191
+        },
+        "B": {
+          "baseVit": 341.0,
+          "nakedVit": 339,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.3,
+          "normalized_exact": "509067/500",
+          "normalized_rounded": 1018,
+          "literal_percent_field_exact": "702/5",
+          "literal_percent_field_rounded": 140
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 15.5,
+          "result": 1789
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 1,
+        "job": "GLA",
+        "tribe": 16,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 201,
+          "perVitPercentCandidate": 927,
+          "result": 2200
+        },
+        "B": {
+          "baseVit": 341.0,
+          "nakedVit": 340,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.3,
+          "normalized_exact": "1022567/1000",
+          "normalized_rounded": 1023,
+          "literal_percent_field_exact": "5837/10",
+          "literal_percent_field_rounded": 584
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 15.5,
+          "result": 1804
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 6,
+        "job": "CNJ",
+        "tribe": 0,
+        "tribeVit": 0,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 191,
+          "perVitPercentCandidate": 927,
+          "result": 1598
+        },
+        "B": {
+          "baseVit": 323.95,
+          "nakedVit": 323,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "2047521/2000",
+          "normalized_rounded": 1024,
+          "literal_percent_field_exact": "14061/20",
+          "literal_percent_field_rounded": 703
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1276
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 6,
+        "job": "CNJ",
+        "tribe": 1,
+        "tribeVit": 0,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 191,
+          "perVitPercentCandidate": 927,
+          "result": 1598
+        },
+        "B": {
+          "baseVit": 323.95,
+          "nakedVit": 323,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "2047521/2000",
+          "normalized_rounded": 1024,
+          "literal_percent_field_exact": "14061/20",
+          "literal_percent_field_rounded": 703
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1276
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 6,
+        "job": "CNJ",
+        "tribe": 2,
+        "tribeVit": 2,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 193,
+          "perVitPercentCandidate": 927,
+          "result": 1616
+        },
+        "B": {
+          "baseVit": 323.95,
+          "nakedVit": 325,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "2061161/2000",
+          "normalized_rounded": 1031,
+          "literal_percent_field_exact": "27701/20",
+          "literal_percent_field_rounded": 1385
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1299
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 6,
+        "job": "CNJ",
+        "tribe": 3,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 190,
+          "perVitPercentCandidate": 927,
+          "result": 1588
+        },
+        "B": {
+          "baseVit": 323.95,
+          "nakedVit": 322,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "2040701/2000",
+          "normalized_rounded": 1020,
+          "literal_percent_field_exact": "7241/20",
+          "literal_percent_field_rounded": 362
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1265
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 6,
+        "job": "CNJ",
+        "tribe": 4,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 190,
+          "perVitPercentCandidate": 927,
+          "result": 1588
+        },
+        "B": {
+          "baseVit": 323.95,
+          "nakedVit": 322,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "2040701/2000",
+          "normalized_rounded": 1020,
+          "literal_percent_field_exact": "7241/20",
+          "literal_percent_field_rounded": 362
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1265
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 6,
+        "job": "CNJ",
+        "tribe": 5,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 190,
+          "perVitPercentCandidate": 927,
+          "result": 1588
+        },
+        "B": {
+          "baseVit": 323.95,
+          "nakedVit": 322,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "2040701/2000",
+          "normalized_rounded": 1020,
+          "literal_percent_field_exact": "7241/20",
+          "literal_percent_field_rounded": 362
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1265
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 6,
+        "job": "CNJ",
+        "tribe": 6,
+        "tribeVit": -2,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 189,
+          "perVitPercentCandidate": 927,
+          "result": 1579
+        },
+        "B": {
+          "baseVit": 323.95,
+          "nakedVit": 321,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "2033881/2000",
+          "normalized_rounded": 1017,
+          "literal_percent_field_exact": "421/20",
+          "literal_percent_field_rounded": 21
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1254
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 6,
+        "job": "CNJ",
+        "tribe": 7,
+        "tribeVit": 0,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 191,
+          "perVitPercentCandidate": 927,
+          "result": 1598
+        },
+        "B": {
+          "baseVit": 323.95,
+          "nakedVit": 323,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "2047521/2000",
+          "normalized_rounded": 1024,
+          "literal_percent_field_exact": "14061/20",
+          "literal_percent_field_rounded": 703
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1276
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 6,
+        "job": "CNJ",
+        "tribe": 8,
+        "tribeVit": -2,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 189,
+          "perVitPercentCandidate": 927,
+          "result": 1579
+        },
+        "B": {
+          "baseVit": 323.95,
+          "nakedVit": 321,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "2033881/2000",
+          "normalized_rounded": 1017,
+          "literal_percent_field_exact": "421/20",
+          "literal_percent_field_rounded": 21
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1254
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 6,
+        "job": "CNJ",
+        "tribe": 9,
+        "tribeVit": 3,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 194,
+          "perVitPercentCandidate": 927,
+          "result": 1625
+        },
+        "B": {
+          "baseVit": 323.95,
+          "nakedVit": 326,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "2067981/2000",
+          "normalized_rounded": 1034,
+          "literal_percent_field_exact": "34521/20",
+          "literal_percent_field_rounded": 1726
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1310
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 6,
+        "job": "CNJ",
+        "tribe": 10,
+        "tribeVit": 3,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 194,
+          "perVitPercentCandidate": 927,
+          "result": 1625
+        },
+        "B": {
+          "baseVit": 323.95,
+          "nakedVit": 326,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "2067981/2000",
+          "normalized_rounded": 1034,
+          "literal_percent_field_exact": "34521/20",
+          "literal_percent_field_rounded": 1726
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1310
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 6,
+        "job": "CNJ",
+        "tribe": 11,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 190,
+          "perVitPercentCandidate": 927,
+          "result": 1588
+        },
+        "B": {
+          "baseVit": 323.95,
+          "nakedVit": 322,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "2040701/2000",
+          "normalized_rounded": 1020,
+          "literal_percent_field_exact": "7241/20",
+          "literal_percent_field_rounded": 362
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1265
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 6,
+        "job": "CNJ",
+        "tribe": 12,
+        "tribeVit": 2,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 193,
+          "perVitPercentCandidate": 927,
+          "result": 1616
+        },
+        "B": {
+          "baseVit": 323.95,
+          "nakedVit": 325,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "2061161/2000",
+          "normalized_rounded": 1031,
+          "literal_percent_field_exact": "27701/20",
+          "literal_percent_field_rounded": 1385
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1299
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 6,
+        "job": "CNJ",
+        "tribe": 13,
+        "tribeVit": 3,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 194,
+          "perVitPercentCandidate": 927,
+          "result": 1625
+        },
+        "B": {
+          "baseVit": 323.95,
+          "nakedVit": 326,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "2067981/2000",
+          "normalized_rounded": 1034,
+          "literal_percent_field_exact": "34521/20",
+          "literal_percent_field_rounded": 1726
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1310
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 6,
+        "job": "CNJ",
+        "tribe": 14,
+        "tribeVit": 3,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 194,
+          "perVitPercentCandidate": 927,
+          "result": 1625
+        },
+        "B": {
+          "baseVit": 323.95,
+          "nakedVit": 326,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "2067981/2000",
+          "normalized_rounded": 1034,
+          "literal_percent_field_exact": "34521/20",
+          "literal_percent_field_rounded": 1726
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1310
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 6,
+        "job": "CNJ",
+        "tribe": 15,
+        "tribeVit": -2,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 189,
+          "perVitPercentCandidate": 927,
+          "result": 1579
+        },
+        "B": {
+          "baseVit": 323.95,
+          "nakedVit": 321,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "2033881/2000",
+          "normalized_rounded": 1017,
+          "literal_percent_field_exact": "421/20",
+          "literal_percent_field_rounded": 21
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1254
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 6,
+        "job": "CNJ",
+        "tribe": 16,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 190,
+          "perVitPercentCandidate": 927,
+          "result": 1588
+        },
+        "B": {
+          "baseVit": 323.95,
+          "nakedVit": 322,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "2040701/2000",
+          "normalized_rounded": 1020,
+          "literal_percent_field_exact": "7241/20",
+          "literal_percent_field_rounded": 362
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1265
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 7,
+        "job": "THM",
+        "tribe": 0,
+        "tribeVit": 0,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 191,
+          "perVitPercentCandidate": 927,
+          "result": 1598
+        },
+        "B": {
+          "baseVit": 323.95,
+          "nakedVit": 323,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "2047521/2000",
+          "normalized_rounded": 1024,
+          "literal_percent_field_exact": "14061/20",
+          "literal_percent_field_rounded": 703
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1276
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 7,
+        "job": "THM",
+        "tribe": 1,
+        "tribeVit": 0,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 191,
+          "perVitPercentCandidate": 927,
+          "result": 1598
+        },
+        "B": {
+          "baseVit": 323.95,
+          "nakedVit": 323,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "2047521/2000",
+          "normalized_rounded": 1024,
+          "literal_percent_field_exact": "14061/20",
+          "literal_percent_field_rounded": 703
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1276
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 7,
+        "job": "THM",
+        "tribe": 2,
+        "tribeVit": 2,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 193,
+          "perVitPercentCandidate": 927,
+          "result": 1616
+        },
+        "B": {
+          "baseVit": 323.95,
+          "nakedVit": 325,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "2061161/2000",
+          "normalized_rounded": 1031,
+          "literal_percent_field_exact": "27701/20",
+          "literal_percent_field_rounded": 1385
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1299
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 7,
+        "job": "THM",
+        "tribe": 3,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 190,
+          "perVitPercentCandidate": 927,
+          "result": 1588
+        },
+        "B": {
+          "baseVit": 323.95,
+          "nakedVit": 322,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "2040701/2000",
+          "normalized_rounded": 1020,
+          "literal_percent_field_exact": "7241/20",
+          "literal_percent_field_rounded": 362
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1265
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 7,
+        "job": "THM",
+        "tribe": 4,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 190,
+          "perVitPercentCandidate": 927,
+          "result": 1588
+        },
+        "B": {
+          "baseVit": 323.95,
+          "nakedVit": 322,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "2040701/2000",
+          "normalized_rounded": 1020,
+          "literal_percent_field_exact": "7241/20",
+          "literal_percent_field_rounded": 362
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1265
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 7,
+        "job": "THM",
+        "tribe": 5,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 190,
+          "perVitPercentCandidate": 927,
+          "result": 1588
+        },
+        "B": {
+          "baseVit": 323.95,
+          "nakedVit": 322,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "2040701/2000",
+          "normalized_rounded": 1020,
+          "literal_percent_field_exact": "7241/20",
+          "literal_percent_field_rounded": 362
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1265
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 7,
+        "job": "THM",
+        "tribe": 6,
+        "tribeVit": -2,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 189,
+          "perVitPercentCandidate": 927,
+          "result": 1579
+        },
+        "B": {
+          "baseVit": 323.95,
+          "nakedVit": 321,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "2033881/2000",
+          "normalized_rounded": 1017,
+          "literal_percent_field_exact": "421/20",
+          "literal_percent_field_rounded": 21
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1254
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 7,
+        "job": "THM",
+        "tribe": 7,
+        "tribeVit": 0,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 191,
+          "perVitPercentCandidate": 927,
+          "result": 1598
+        },
+        "B": {
+          "baseVit": 323.95,
+          "nakedVit": 323,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "2047521/2000",
+          "normalized_rounded": 1024,
+          "literal_percent_field_exact": "14061/20",
+          "literal_percent_field_rounded": 703
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1276
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 7,
+        "job": "THM",
+        "tribe": 8,
+        "tribeVit": -2,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 189,
+          "perVitPercentCandidate": 927,
+          "result": 1579
+        },
+        "B": {
+          "baseVit": 323.95,
+          "nakedVit": 321,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "2033881/2000",
+          "normalized_rounded": 1017,
+          "literal_percent_field_exact": "421/20",
+          "literal_percent_field_rounded": 21
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1254
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 7,
+        "job": "THM",
+        "tribe": 9,
+        "tribeVit": 3,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 194,
+          "perVitPercentCandidate": 927,
+          "result": 1625
+        },
+        "B": {
+          "baseVit": 323.95,
+          "nakedVit": 326,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "2067981/2000",
+          "normalized_rounded": 1034,
+          "literal_percent_field_exact": "34521/20",
+          "literal_percent_field_rounded": 1726
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1310
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 7,
+        "job": "THM",
+        "tribe": 10,
+        "tribeVit": 3,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 194,
+          "perVitPercentCandidate": 927,
+          "result": 1625
+        },
+        "B": {
+          "baseVit": 323.95,
+          "nakedVit": 326,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "2067981/2000",
+          "normalized_rounded": 1034,
+          "literal_percent_field_exact": "34521/20",
+          "literal_percent_field_rounded": 1726
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1310
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 7,
+        "job": "THM",
+        "tribe": 11,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 190,
+          "perVitPercentCandidate": 927,
+          "result": 1588
+        },
+        "B": {
+          "baseVit": 323.95,
+          "nakedVit": 322,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "2040701/2000",
+          "normalized_rounded": 1020,
+          "literal_percent_field_exact": "7241/20",
+          "literal_percent_field_rounded": 362
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1265
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 7,
+        "job": "THM",
+        "tribe": 12,
+        "tribeVit": 2,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 193,
+          "perVitPercentCandidate": 927,
+          "result": 1616
+        },
+        "B": {
+          "baseVit": 323.95,
+          "nakedVit": 325,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "2061161/2000",
+          "normalized_rounded": 1031,
+          "literal_percent_field_exact": "27701/20",
+          "literal_percent_field_rounded": 1385
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1299
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 7,
+        "job": "THM",
+        "tribe": 13,
+        "tribeVit": 3,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 194,
+          "perVitPercentCandidate": 927,
+          "result": 1625
+        },
+        "B": {
+          "baseVit": 323.95,
+          "nakedVit": 326,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "2067981/2000",
+          "normalized_rounded": 1034,
+          "literal_percent_field_exact": "34521/20",
+          "literal_percent_field_rounded": 1726
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1310
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 7,
+        "job": "THM",
+        "tribe": 14,
+        "tribeVit": 3,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 194,
+          "perVitPercentCandidate": 927,
+          "result": 1625
+        },
+        "B": {
+          "baseVit": 323.95,
+          "nakedVit": 326,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "2067981/2000",
+          "normalized_rounded": 1034,
+          "literal_percent_field_exact": "34521/20",
+          "literal_percent_field_rounded": 1726
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1310
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 7,
+        "job": "THM",
+        "tribe": 15,
+        "tribeVit": -2,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 189,
+          "perVitPercentCandidate": 927,
+          "result": 1579
+        },
+        "B": {
+          "baseVit": 323.95,
+          "nakedVit": 321,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "2033881/2000",
+          "normalized_rounded": 1017,
+          "literal_percent_field_exact": "421/20",
+          "literal_percent_field_rounded": 21
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1254
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 7,
+        "job": "THM",
+        "tribe": 16,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 190,
+          "perVitPercentCandidate": 927,
+          "result": 1588
+        },
+        "B": {
+          "baseVit": 323.95,
+          "nakedVit": 322,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.0,
+          "normalized_exact": "2040701/2000",
+          "normalized_rounded": 1020,
+          "literal_percent_field_exact": "7241/20",
+          "literal_percent_field_rounded": 362
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1265
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 19,
+        "job": "PLD",
+        "tribe": 0,
+        "tribeVit": 0,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 222,
+          "perVitPercentCandidate": 927,
+          "result": 2565
+        },
+        "B": {
+          "baseVit": 375.1,
+          "nakedVit": 375,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.4,
+          "normalized_exact": "5132613/5000",
+          "normalized_rounded": 1027,
+          "literal_percent_field_exact": "48963/50",
+          "literal_percent_field_rounded": 979
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 15.5,
+          "result": 2270
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 19,
+        "job": "PLD",
+        "tribe": 1,
+        "tribeVit": 0,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 222,
+          "perVitPercentCandidate": 927,
+          "result": 2565
+        },
+        "B": {
+          "baseVit": 375.1,
+          "nakedVit": 375,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.4,
+          "normalized_exact": "5132613/5000",
+          "normalized_rounded": 1027,
+          "literal_percent_field_exact": "48963/50",
+          "literal_percent_field_rounded": 979
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 15.5,
+          "result": 2270
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 19,
+        "job": "PLD",
+        "tribe": 2,
+        "tribeVit": 2,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 224,
+          "perVitPercentCandidate": 927,
+          "result": 2583
+        },
+        "B": {
+          "baseVit": 375.1,
+          "nakedVit": 377,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.4,
+          "normalized_exact": "5180353/5000",
+          "normalized_rounded": 1036,
+          "literal_percent_field_exact": "96703/50",
+          "literal_percent_field_rounded": 1934
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 15.5,
+          "result": 2301
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 19,
+        "job": "PLD",
+        "tribe": 3,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 221,
+          "perVitPercentCandidate": 927,
+          "result": 2556
+        },
+        "B": {
+          "baseVit": 375.1,
+          "nakedVit": 374,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.4,
+          "normalized_exact": "5108743/5000",
+          "normalized_rounded": 1022,
+          "literal_percent_field_exact": "25093/50",
+          "literal_percent_field_rounded": 502
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 15.5,
+          "result": 2254
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 19,
+        "job": "PLD",
+        "tribe": 4,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 221,
+          "perVitPercentCandidate": 927,
+          "result": 2556
+        },
+        "B": {
+          "baseVit": 375.1,
+          "nakedVit": 374,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.4,
+          "normalized_exact": "5108743/5000",
+          "normalized_rounded": 1022,
+          "literal_percent_field_exact": "25093/50",
+          "literal_percent_field_rounded": 502
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 15.5,
+          "result": 2254
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 19,
+        "job": "PLD",
+        "tribe": 5,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 221,
+          "perVitPercentCandidate": 927,
+          "result": 2556
+        },
+        "B": {
+          "baseVit": 375.1,
+          "nakedVit": 374,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.4,
+          "normalized_exact": "5108743/5000",
+          "normalized_rounded": 1022,
+          "literal_percent_field_exact": "25093/50",
+          "literal_percent_field_rounded": 502
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 15.5,
+          "result": 2254
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 19,
+        "job": "PLD",
+        "tribe": 6,
+        "tribeVit": -2,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 220,
+          "perVitPercentCandidate": 927,
+          "result": 2546
+        },
+        "B": {
+          "baseVit": 375.1,
+          "nakedVit": 373,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.4,
+          "normalized_exact": "5084873/5000",
+          "normalized_rounded": 1017,
+          "literal_percent_field_exact": "1223/50",
+          "literal_percent_field_rounded": 24
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 15.5,
+          "result": 2239
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 19,
+        "job": "PLD",
+        "tribe": 7,
+        "tribeVit": 0,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 222,
+          "perVitPercentCandidate": 927,
+          "result": 2565
+        },
+        "B": {
+          "baseVit": 375.1,
+          "nakedVit": 375,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.4,
+          "normalized_exact": "5132613/5000",
+          "normalized_rounded": 1027,
+          "literal_percent_field_exact": "48963/50",
+          "literal_percent_field_rounded": 979
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 15.5,
+          "result": 2270
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 19,
+        "job": "PLD",
+        "tribe": 8,
+        "tribeVit": -2,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 220,
+          "perVitPercentCandidate": 927,
+          "result": 2546
+        },
+        "B": {
+          "baseVit": 375.1,
+          "nakedVit": 373,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.4,
+          "normalized_exact": "5084873/5000",
+          "normalized_rounded": 1017,
+          "literal_percent_field_exact": "1223/50",
+          "literal_percent_field_rounded": 24
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 15.5,
+          "result": 2239
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 19,
+        "job": "PLD",
+        "tribe": 9,
+        "tribeVit": 3,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 225,
+          "perVitPercentCandidate": 927,
+          "result": 2593
+        },
+        "B": {
+          "baseVit": 375.1,
+          "nakedVit": 378,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.4,
+          "normalized_exact": "5204223/5000",
+          "normalized_rounded": 1041,
+          "literal_percent_field_exact": "120573/50",
+          "literal_percent_field_rounded": 2411
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 15.5,
+          "result": 2316
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 19,
+        "job": "PLD",
+        "tribe": 10,
+        "tribeVit": 3,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 225,
+          "perVitPercentCandidate": 927,
+          "result": 2593
+        },
+        "B": {
+          "baseVit": 375.1,
+          "nakedVit": 378,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.4,
+          "normalized_exact": "5204223/5000",
+          "normalized_rounded": 1041,
+          "literal_percent_field_exact": "120573/50",
+          "literal_percent_field_rounded": 2411
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 15.5,
+          "result": 2316
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 19,
+        "job": "PLD",
+        "tribe": 11,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 221,
+          "perVitPercentCandidate": 927,
+          "result": 2556
+        },
+        "B": {
+          "baseVit": 375.1,
+          "nakedVit": 374,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.4,
+          "normalized_exact": "5108743/5000",
+          "normalized_rounded": 1022,
+          "literal_percent_field_exact": "25093/50",
+          "literal_percent_field_rounded": 502
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 15.5,
+          "result": 2254
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 19,
+        "job": "PLD",
+        "tribe": 12,
+        "tribeVit": 2,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 224,
+          "perVitPercentCandidate": 927,
+          "result": 2583
+        },
+        "B": {
+          "baseVit": 375.1,
+          "nakedVit": 377,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.4,
+          "normalized_exact": "5180353/5000",
+          "normalized_rounded": 1036,
+          "literal_percent_field_exact": "96703/50",
+          "literal_percent_field_rounded": 1934
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 15.5,
+          "result": 2301
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 19,
+        "job": "PLD",
+        "tribe": 13,
+        "tribeVit": 3,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 225,
+          "perVitPercentCandidate": 927,
+          "result": 2593
+        },
+        "B": {
+          "baseVit": 375.1,
+          "nakedVit": 378,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.4,
+          "normalized_exact": "5204223/5000",
+          "normalized_rounded": 1041,
+          "literal_percent_field_exact": "120573/50",
+          "literal_percent_field_rounded": 2411
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 15.5,
+          "result": 2316
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 19,
+        "job": "PLD",
+        "tribe": 14,
+        "tribeVit": 3,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 225,
+          "perVitPercentCandidate": 927,
+          "result": 2593
+        },
+        "B": {
+          "baseVit": 375.1,
+          "nakedVit": 378,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.4,
+          "normalized_exact": "5204223/5000",
+          "normalized_rounded": 1041,
+          "literal_percent_field_exact": "120573/50",
+          "literal_percent_field_rounded": 2411
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 15.5,
+          "result": 2316
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 19,
+        "job": "PLD",
+        "tribe": 15,
+        "tribeVit": -2,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 220,
+          "perVitPercentCandidate": 927,
+          "result": 2546
+        },
+        "B": {
+          "baseVit": 375.1,
+          "nakedVit": 373,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.4,
+          "normalized_exact": "5084873/5000",
+          "normalized_rounded": 1017,
+          "literal_percent_field_exact": "1223/50",
+          "literal_percent_field_rounded": 24
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 15.5,
+          "result": 2239
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 19,
+        "job": "PLD",
+        "tribe": 16,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 221,
+          "perVitPercentCandidate": 927,
+          "result": 2556
+        },
+        "B": {
+          "baseVit": 375.1,
+          "nakedVit": 374,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.4,
+          "normalized_exact": "5108743/5000",
+          "normalized_rounded": 1022,
+          "literal_percent_field_exact": "25093/50",
+          "literal_percent_field_rounded": 502
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 15.5,
+          "result": 2254
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 24,
+        "job": "WHM",
+        "tribe": 0,
+        "tribeVit": 0,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 202,
+          "perVitPercentCandidate": 927,
+          "result": 1785
+        },
+        "B": {
+          "baseVit": 341.0,
+          "nakedVit": 341,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "1027",
+          "normalized_rounded": 1027,
+          "literal_percent_field_exact": "1027",
+          "literal_percent_field_rounded": 1027
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1470
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 24,
+        "job": "WHM",
+        "tribe": 1,
+        "tribeVit": 0,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 202,
+          "perVitPercentCandidate": 927,
+          "result": 1785
+        },
+        "B": {
+          "baseVit": 341.0,
+          "nakedVit": 341,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "1027",
+          "normalized_rounded": 1027,
+          "literal_percent_field_exact": "1027",
+          "literal_percent_field_rounded": 1027
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1470
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 24,
+        "job": "WHM",
+        "tribe": 2,
+        "tribeVit": 2,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 204,
+          "perVitPercentCandidate": 927,
+          "result": 1803
+        },
+        "B": {
+          "baseVit": 341.0,
+          "nakedVit": 343,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "1034161/1000",
+          "normalized_rounded": 1034,
+          "literal_percent_field_exact": "17431/10",
+          "literal_percent_field_rounded": 1743
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1492
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 24,
+        "job": "WHM",
+        "tribe": 3,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 201,
+          "perVitPercentCandidate": 927,
+          "result": 1775
+        },
+        "B": {
+          "baseVit": 341.0,
+          "nakedVit": 340,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "2046839/2000",
+          "normalized_rounded": 1023,
+          "literal_percent_field_exact": "13379/20",
+          "literal_percent_field_rounded": 669
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1458
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 24,
+        "job": "WHM",
+        "tribe": 4,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 201,
+          "perVitPercentCandidate": 927,
+          "result": 1775
+        },
+        "B": {
+          "baseVit": 341.0,
+          "nakedVit": 340,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "2046839/2000",
+          "normalized_rounded": 1023,
+          "literal_percent_field_exact": "13379/20",
+          "literal_percent_field_rounded": 669
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1458
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 24,
+        "job": "WHM",
+        "tribe": 5,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 201,
+          "perVitPercentCandidate": 927,
+          "result": 1775
+        },
+        "B": {
+          "baseVit": 341.0,
+          "nakedVit": 340,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "2046839/2000",
+          "normalized_rounded": 1023,
+          "literal_percent_field_exact": "13379/20",
+          "literal_percent_field_rounded": 669
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1458
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 24,
+        "job": "WHM",
+        "tribe": 6,
+        "tribeVit": -2,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 200,
+          "perVitPercentCandidate": 927,
+          "result": 1766
+        },
+        "B": {
+          "baseVit": 341.0,
+          "nakedVit": 339,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "1019839/1000",
+          "normalized_rounded": 1020,
+          "literal_percent_field_exact": "3109/10",
+          "literal_percent_field_rounded": 311
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1447
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 24,
+        "job": "WHM",
+        "tribe": 7,
+        "tribeVit": 0,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 202,
+          "perVitPercentCandidate": 927,
+          "result": 1785
+        },
+        "B": {
+          "baseVit": 341.0,
+          "nakedVit": 341,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "1027",
+          "normalized_rounded": 1027,
+          "literal_percent_field_exact": "1027",
+          "literal_percent_field_rounded": 1027
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1470
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 24,
+        "job": "WHM",
+        "tribe": 8,
+        "tribeVit": -2,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 200,
+          "perVitPercentCandidate": 927,
+          "result": 1766
+        },
+        "B": {
+          "baseVit": 341.0,
+          "nakedVit": 339,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "1019839/1000",
+          "normalized_rounded": 1020,
+          "literal_percent_field_exact": "3109/10",
+          "literal_percent_field_rounded": 311
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1447
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 24,
+        "job": "WHM",
+        "tribe": 9,
+        "tribeVit": 3,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 205,
+          "perVitPercentCandidate": 927,
+          "result": 1812
+        },
+        "B": {
+          "baseVit": 341.0,
+          "nakedVit": 344,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "2075483/2000",
+          "normalized_rounded": 1038,
+          "literal_percent_field_exact": "42023/20",
+          "literal_percent_field_rounded": 2101
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1503
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 24,
+        "job": "WHM",
+        "tribe": 10,
+        "tribeVit": 3,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 205,
+          "perVitPercentCandidate": 927,
+          "result": 1812
+        },
+        "B": {
+          "baseVit": 341.0,
+          "nakedVit": 344,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "2075483/2000",
+          "normalized_rounded": 1038,
+          "literal_percent_field_exact": "42023/20",
+          "literal_percent_field_rounded": 2101
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1503
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 24,
+        "job": "WHM",
+        "tribe": 11,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 201,
+          "perVitPercentCandidate": 927,
+          "result": 1775
+        },
+        "B": {
+          "baseVit": 341.0,
+          "nakedVit": 340,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "2046839/2000",
+          "normalized_rounded": 1023,
+          "literal_percent_field_exact": "13379/20",
+          "literal_percent_field_rounded": 669
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1458
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 24,
+        "job": "WHM",
+        "tribe": 12,
+        "tribeVit": 2,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 204,
+          "perVitPercentCandidate": 927,
+          "result": 1803
+        },
+        "B": {
+          "baseVit": 341.0,
+          "nakedVit": 343,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "1034161/1000",
+          "normalized_rounded": 1034,
+          "literal_percent_field_exact": "17431/10",
+          "literal_percent_field_rounded": 1743
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1492
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 24,
+        "job": "WHM",
+        "tribe": 13,
+        "tribeVit": 3,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 205,
+          "perVitPercentCandidate": 927,
+          "result": 1812
+        },
+        "B": {
+          "baseVit": 341.0,
+          "nakedVit": 344,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "2075483/2000",
+          "normalized_rounded": 1038,
+          "literal_percent_field_exact": "42023/20",
+          "literal_percent_field_rounded": 2101
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1503
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 24,
+        "job": "WHM",
+        "tribe": 14,
+        "tribeVit": 3,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 205,
+          "perVitPercentCandidate": 927,
+          "result": 1812
+        },
+        "B": {
+          "baseVit": 341.0,
+          "nakedVit": 344,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "2075483/2000",
+          "normalized_rounded": 1038,
+          "literal_percent_field_exact": "42023/20",
+          "literal_percent_field_rounded": 2101
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1503
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 24,
+        "job": "WHM",
+        "tribe": 15,
+        "tribeVit": -2,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 200,
+          "perVitPercentCandidate": 927,
+          "result": 1766
+        },
+        "B": {
+          "baseVit": 341.0,
+          "nakedVit": 339,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "1019839/1000",
+          "normalized_rounded": 1020,
+          "literal_percent_field_exact": "3109/10",
+          "literal_percent_field_rounded": 311
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1447
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 24,
+        "job": "WHM",
+        "tribe": 16,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 201,
+          "perVitPercentCandidate": 927,
+          "result": 1775
+        },
+        "B": {
+          "baseVit": 341.0,
+          "nakedVit": 340,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "2046839/2000",
+          "normalized_rounded": 1023,
+          "literal_percent_field_exact": "13379/20",
+          "literal_percent_field_rounded": 669
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1458
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 25,
+        "job": "BLM",
+        "tribe": 0,
+        "tribeVit": 0,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 202,
+          "perVitPercentCandidate": 927,
+          "result": 1785
+        },
+        "B": {
+          "baseVit": 341.0,
+          "nakedVit": 341,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "1027",
+          "normalized_rounded": 1027,
+          "literal_percent_field_exact": "1027",
+          "literal_percent_field_rounded": 1027
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1470
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 25,
+        "job": "BLM",
+        "tribe": 1,
+        "tribeVit": 0,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 202,
+          "perVitPercentCandidate": 927,
+          "result": 1785
+        },
+        "B": {
+          "baseVit": 341.0,
+          "nakedVit": 341,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "1027",
+          "normalized_rounded": 1027,
+          "literal_percent_field_exact": "1027",
+          "literal_percent_field_rounded": 1027
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1470
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 25,
+        "job": "BLM",
+        "tribe": 2,
+        "tribeVit": 2,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 204,
+          "perVitPercentCandidate": 927,
+          "result": 1803
+        },
+        "B": {
+          "baseVit": 341.0,
+          "nakedVit": 343,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "1034161/1000",
+          "normalized_rounded": 1034,
+          "literal_percent_field_exact": "17431/10",
+          "literal_percent_field_rounded": 1743
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1492
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 25,
+        "job": "BLM",
+        "tribe": 3,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 201,
+          "perVitPercentCandidate": 927,
+          "result": 1775
+        },
+        "B": {
+          "baseVit": 341.0,
+          "nakedVit": 340,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "2046839/2000",
+          "normalized_rounded": 1023,
+          "literal_percent_field_exact": "13379/20",
+          "literal_percent_field_rounded": 669
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1458
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 25,
+        "job": "BLM",
+        "tribe": 4,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 201,
+          "perVitPercentCandidate": 927,
+          "result": 1775
+        },
+        "B": {
+          "baseVit": 341.0,
+          "nakedVit": 340,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "2046839/2000",
+          "normalized_rounded": 1023,
+          "literal_percent_field_exact": "13379/20",
+          "literal_percent_field_rounded": 669
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1458
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 25,
+        "job": "BLM",
+        "tribe": 5,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 201,
+          "perVitPercentCandidate": 927,
+          "result": 1775
+        },
+        "B": {
+          "baseVit": 341.0,
+          "nakedVit": 340,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "2046839/2000",
+          "normalized_rounded": 1023,
+          "literal_percent_field_exact": "13379/20",
+          "literal_percent_field_rounded": 669
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1458
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 25,
+        "job": "BLM",
+        "tribe": 6,
+        "tribeVit": -2,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 200,
+          "perVitPercentCandidate": 927,
+          "result": 1766
+        },
+        "B": {
+          "baseVit": 341.0,
+          "nakedVit": 339,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "1019839/1000",
+          "normalized_rounded": 1020,
+          "literal_percent_field_exact": "3109/10",
+          "literal_percent_field_rounded": 311
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1447
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 25,
+        "job": "BLM",
+        "tribe": 7,
+        "tribeVit": 0,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 202,
+          "perVitPercentCandidate": 927,
+          "result": 1785
+        },
+        "B": {
+          "baseVit": 341.0,
+          "nakedVit": 341,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "1027",
+          "normalized_rounded": 1027,
+          "literal_percent_field_exact": "1027",
+          "literal_percent_field_rounded": 1027
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1470
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 25,
+        "job": "BLM",
+        "tribe": 8,
+        "tribeVit": -2,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 200,
+          "perVitPercentCandidate": 927,
+          "result": 1766
+        },
+        "B": {
+          "baseVit": 341.0,
+          "nakedVit": 339,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "1019839/1000",
+          "normalized_rounded": 1020,
+          "literal_percent_field_exact": "3109/10",
+          "literal_percent_field_rounded": 311
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1447
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 25,
+        "job": "BLM",
+        "tribe": 9,
+        "tribeVit": 3,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 205,
+          "perVitPercentCandidate": 927,
+          "result": 1812
+        },
+        "B": {
+          "baseVit": 341.0,
+          "nakedVit": 344,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "2075483/2000",
+          "normalized_rounded": 1038,
+          "literal_percent_field_exact": "42023/20",
+          "literal_percent_field_rounded": 2101
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1503
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 25,
+        "job": "BLM",
+        "tribe": 10,
+        "tribeVit": 3,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 205,
+          "perVitPercentCandidate": 927,
+          "result": 1812
+        },
+        "B": {
+          "baseVit": 341.0,
+          "nakedVit": 344,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "2075483/2000",
+          "normalized_rounded": 1038,
+          "literal_percent_field_exact": "42023/20",
+          "literal_percent_field_rounded": 2101
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1503
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 25,
+        "job": "BLM",
+        "tribe": 11,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 201,
+          "perVitPercentCandidate": 927,
+          "result": 1775
+        },
+        "B": {
+          "baseVit": 341.0,
+          "nakedVit": 340,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "2046839/2000",
+          "normalized_rounded": 1023,
+          "literal_percent_field_exact": "13379/20",
+          "literal_percent_field_rounded": 669
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1458
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 25,
+        "job": "BLM",
+        "tribe": 12,
+        "tribeVit": 2,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 204,
+          "perVitPercentCandidate": 927,
+          "result": 1803
+        },
+        "B": {
+          "baseVit": 341.0,
+          "nakedVit": 343,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "1034161/1000",
+          "normalized_rounded": 1034,
+          "literal_percent_field_exact": "17431/10",
+          "literal_percent_field_rounded": 1743
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1492
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 25,
+        "job": "BLM",
+        "tribe": 13,
+        "tribeVit": 3,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 205,
+          "perVitPercentCandidate": 927,
+          "result": 1812
+        },
+        "B": {
+          "baseVit": 341.0,
+          "nakedVit": 344,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "2075483/2000",
+          "normalized_rounded": 1038,
+          "literal_percent_field_exact": "42023/20",
+          "literal_percent_field_rounded": 2101
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1503
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 25,
+        "job": "BLM",
+        "tribe": 14,
+        "tribeVit": 3,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 205,
+          "perVitPercentCandidate": 927,
+          "result": 1812
+        },
+        "B": {
+          "baseVit": 341.0,
+          "nakedVit": 344,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "2075483/2000",
+          "normalized_rounded": 1038,
+          "literal_percent_field_exact": "42023/20",
+          "literal_percent_field_rounded": 2101
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1503
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 25,
+        "job": "BLM",
+        "tribe": 15,
+        "tribeVit": -2,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 200,
+          "perVitPercentCandidate": 927,
+          "result": 1766
+        },
+        "B": {
+          "baseVit": 341.0,
+          "nakedVit": 339,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "1019839/1000",
+          "normalized_rounded": 1020,
+          "literal_percent_field_exact": "3109/10",
+          "literal_percent_field_rounded": 311
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1447
+        }
+      },
+      {
+        "level": 50,
+        "classJob": 25,
+        "job": "BLM",
+        "tribe": 16,
+        "tribeVit": -1,
+        "A": {
+          "baseHp": 1700,
+          "baseMain": 202,
+          "nakedVit": 201,
+          "perVitPercentCandidate": 927,
+          "result": 1775
+        },
+        "B": {
+          "baseVit": 341.0,
+          "nakedVit": 340,
+          "hpModifier": 927,
+          "levelModifier": 341,
+          "jobHpMultiplier": 1.05,
+          "normalized_exact": "2046839/2000",
+          "normalized_rounded": 1023,
+          "literal_percent_field_exact": "13379/20",
+          "literal_percent_field_rounded": 669
+        },
+        "currentProject": {
+          "baseHp": 1400,
+          "perVit": 11.2,
+          "result": 1458
+        }
+      }
+    ],
+    "source_refs": [
+      "work/world-evidence-pack/v2/research_completion/rewards_scripts/sources/Sapphire/src/world/Math/CalcStats.cpp:22",
+      "work/world-evidence-pack/v2/research_completion/rewards_scripts/sources/Sapphire/src/world/Math/CalcStats.cpp:123",
+      "work/world-evidence-pack/v2/research_completion/combat_stats/repositories/redstrate__Kawari/source/servers/world/src/zone_connection/stats.rs:184",
+      "work/world-evidence-pack/v2/research_completion/combat_stats/repositories/redstrate__Kawari/source/servers/world/src/zone_connection/stats.rs:238",
+      "src/Reimagined.Server/PlayerStatPipeline.cs:134"
+    ],
+    "project_input_sha256": "0677f33193fe4c30c69f07436513a7bc092e38a8742d2abd855fecbac9b83ed2"
+  },
+  "official159_review": {
+    "source": "work/world-evidence-pack/v2/research_completion/combat_stats/repositories/redstrate__Kawari/source/core/src/ipc/zone/server/spawn_player.rs:64",
+    "facts_only": [
+      "fixture parser asserts HP=maxHP159, MP10000, level1, classJob1, tribe Highlander",
+      "No naked-gear or food-stat assertion in the test; this is not a verified TC7.3 naked HP sample."
+    ],
+    "naked_gla_A_unique": [
+      110,
+      111
+    ],
+    "naked_gla_B_normalized_unique": [
+      117,
+      118,
+      119,
+      120
+    ],
+    "matches159": {
+      "A": [],
+      "B_normalized": [],
+      "B_literal_percent": []
+    },
+    "numeric_coincidence_rejected": {
+      "formula": "round(100+18+(56-0)*56/100*1.3)",
+      "result": 159,
+      "why_rejected": "Requires setting baseVIT=0; reference assigns56 for GLA. No native field/source supports zero, so this is not a valid reconstruction."
+    },
+    "conclusion": "OPEN: neither supported naked interpretation reproduces159; do not choose coefficients or misread BaseSpeed as MAIN to force a match."
+  }
+}
