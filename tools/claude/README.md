@@ -10,6 +10,7 @@
 | folder_sizes.py | 各資料夾大小、連結點、刪除候選被誰提到 | `python tools/claude/folder_sizes.py --refs tools/claude/cleanup_candidates.txt --out work/codex/cleanup/sizes.md` |
 | backup_save.py | 把存檔複製到專案外面帶日期的資料夾，保留最近 10 份。預設只預演 | `python tools/claude/backup_save.py --dest <專案外的資料夾>` |
 | validate_mob_data.py | 檢查第 10 包的技能表與時間軸檔 | `python tools/claude/validate_mob_data.py --self-test` |
+| unlock_rank.py | 依「補上哪一項能多走通幾個任務」排出剩下工作的順序。輸入檔由 Codex 任務 12 產生，格式見 examples/unlock | `python tools/claude/unlock_rank.py work/codex/unlock/quests.json --out work/codex/unlock/rank.md` |
 | run_codex.py | 把 docs/claude/codex-tasks 的任務交給 Codex 非互動執行，只印摘要 | `python tools/claude/run_codex.py --tasks 1 2` |
 
 測試：`python -m unittest discover -s tools/claude/tests`
@@ -21,4 +22,5 @@
 - precommit_report.py 的結束代碼是 1 時，表示還有不該上傳的東西，不要提交。
 - backup_save.py 的來源永遠只讀。它只會刪除目的地裡自己做的舊備份，而且只在加了 --apply 的時候。
 - run_codex.py 只接受 read-only 與 workspace-write 兩種沙箱，找不到 codex 時不會安裝。
+- unlock_rank.py 只做計算，結果準不準取決於輸入檔。「可玩」是任務自己不缺東西，「走得到」是前面一整串也都不缺。
 - 這些工具是在 Linux 上寫與測的，還沒在這台 Windows 電腦上跑過。第一次用先跑一次測試。

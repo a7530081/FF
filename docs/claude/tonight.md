@@ -41,14 +41,18 @@ python tools/claude/run_codex.py --tasks 1 2
 2. 對照 drafts 裡的 STATE.md、HANDOFF.md、TASKS.md，依實際狀況修正後建立在專案根目錄。
 3. 回報：E25-A 留下什麼、測試現況、草稿與磁碟不一致的地方。**停**，等擁有者回覆。現行的 AGENTS.md 先不換。
 
-## 階段 4：其餘離線任務（交給 Codex，分三批）
+## 階段 4：其餘離線任務（交給 Codex，分五批）
 
 | 批 | 指令 | 能不能和實機線同時 |
 | --- | --- | --- |
-| 一 | `python tools/claude/run_codex.py --tasks 4 11` | 可以，只讀 |
-| 二 | `python tools/claude/run_codex.py --tasks 5 6 7 --effort high` | 可以，只讀 |
-| 三 | `python tools/claude/run_codex.py --tasks 8` | 可以 |
-| 四 | `python tools/claude/run_codex.py --tasks 3 10` | 不可以，會建置與跑測試 |
+| 一 | `python tools/claude/run_codex.py --tasks 12 13` | 可以，只讀。排第一，因為它的結果決定階段 5 的順序與做法 |
+| 二 | `python tools/claude/run_codex.py --tasks 4 11` | 可以，只讀 |
+| 三 | `python tools/claude/run_codex.py --tasks 5 6 7 --effort high` | 可以，只讀 |
+| 四 | `python tools/claude/run_codex.py --tasks 8` | 可以 |
+| 五 | `python tools/claude/run_codex.py --tasks 3 10` | 不可以，會建置與跑測試 |
+
+第一批結束後讀兩個檔案的最上面一段：work/codex/unlock/report.md（先做哪三項）與 work/codex/lookups/report.md（八項查表的摘要表）。
+不必等第一批，階段 5 的第 1 項可以同時開始。
 
 一次只跑一批。每一批結束後：
 
@@ -62,10 +66,28 @@ python tools/claude/run_codex.py --tasks 1 2
 
 ## 階段 5：實機線（只有這裡需要最高階模型）
 
-依階段 3 的盤點接回 E25-A，順序照 TASKS.md。規則照 AGENTS.md 的實機測試段。
+依階段 3 的盤點接回 E25-A。規則照 AGENTS.md 的實機測試段。
+
+順序照下面這張表，它依「新角色每做完一項能多走到多少任務」排，數字是依紀錄估的。
+work/codex/unlock/report.md 出來後，它的順序和這張表不同時以它為準，並告訴擁有者。TASKS.md 照這個順序改寫。
+
+| 順序 | 做什麼 | 先讀 | 動工前先量 |
+| --- | --- | --- | --- |
+| 1 | 第 2 包加上離開開場區域，先做一個城市 | packages/pack-02.md、research/02、research/08 | live-measurements.md 第一、二段 |
+| 2 | 第 1 包：事件敵人 | packages/pack-01.md、research/01 | 第三段 |
+| 3 | 第 4 包：物件互動與抵達區域 | packages/pack-04.md、research/05 | 第四段。第一項實驗最先做，它決定這一包的大小 |
+| 4 | 第 6 包：任務戰鬥，先做通一場 | packages/pack-06.md、research/06 | 第五段 |
+| 同時 | 第 3 包的記錄模式 | packages/pack-03.md | 邊玩邊記 |
+| 5 | 第 5 包：副本進場與通關回報 | packages/pack-05.md、research/03 | |
+| 6 | 57 個職業任務的技能解鎖 | research/06 的技能解鎖段、work/codex/lookups/report.md 第 1 項 | 第五段 |
+| 7 | 第 7 包 | packages/pack-07.md、research/05 | 第四段 |
+| 8 | 第 8 包 | packages/pack-08.md、research/07 | 第六段 |
+
+第 1、2 項範圍都小，可以排在同一晚。handbook.md 的「第二輪查證後補上的解法」那張表，每個卡點都有具體解法與驗證方式，卡住時先查它。
 
 - 一次只做一條線、一個實機測試。每次實機測試前更新 HANDOFF.md。
-- 實作某一包之前，先讀 packages 裡那一包與 research 裡對應的小節，不要重新查。
+- 實作某一包之前，先讀 packages 裡那一包與 research 裡對應的小節，不要重新查。research 的內容是社群來源，沒有在這個專案或 7.3 上驗證過，照著做之前先量 live-measurements.md 裡對應的項目。
+- 量到的結果標 MEASURED 寫回 STATE.md，並在 live-measurements.md 把那一項打勾。
 - 每完成一個里程碑：更新 STATE.md 與 HANDOFF.md，提交並推送主線（擁有者已同意里程碑提交時才做，否則先問）。
 
 ## 額度快用完時

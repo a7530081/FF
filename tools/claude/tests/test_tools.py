@@ -18,6 +18,7 @@ import find_hardcoded_paths  # noqa: E402
 import folder_sizes  # noqa: E402
 import precommit_report  # noqa: E402
 import run_codex  # noqa: E402
+import unlock_rank  # noqa: E402
 import validate_mob_data  # noqa: E402
 
 
@@ -334,6 +335,76 @@ class RunCodexTests(unittest.TestCase):
     def test_no_danger_sandbox_option(self):
         with self.assertRaises(SystemExit), redirect_stderr(io.StringIO()):
             quiet(run_codex.main, ["--root", self.root, "--tasks", "1", "--sandbox", "danger-full-access"])
+
+class UnlockRankTests(unittest.TestCase):
+    def q(self, qid, requires=(), missing=(), kind="main", live=False):
+        return {"id": qid, "name": f"q{qid}", "kind": kind, "requires": list(requires),
+                "missing": list(missing), "live_verified": live}
+
+    def test_reachable_needs_whole_chain(self):
+        res = unlock_rank.analyse([self.q(1, missing=["a"]), self.q(2, [1]), self.q(3, [2])], {})
+        self.assertEqual(res["totals"]["playable"], 2)
+        self.assertEqual(res["totals"]["reachable"], 0)
+        self.assertEqual(res["order"][0]["token"], "a")
+        self.assertEqual(res["order"][0]["reachable_after"], 3)
+        self.assertEqual(res["walls"][0]["id"], 1)
+        self.assertEqual(res["walls"][0]["behind"], 2)
+
+    def test_order_prefers_bigger_gain(self):
+        quests = [self.q(1, missing=["small"]), self.q(2, [1]),
+                  self.q(10, missing=["big"]), self.q(11, [10]), self.q(12, [11]), self.q(13, [12])]
+        order = [s["token"] for s in unlock_rank.analyse(quests, {})["order"]]
+        self.assertEqual(order, ["big", "small"])
+
+    def test_weight_changes_order(self):
+        quests = [self.q(1, missing=["m"], kind="main"),
+                  self.q(10, missing=["c"], kind="class"), self.q(11, [10], kind="class")]
+        self.assertEqual(unlock_rank.analyse(quests, {})["order"][0]["token"], "c")
+        self.assertEqual(unlock_rank.analyse(quests, {"main": 5})["order"][0]["token"], "m")
+
+    def test_pair_needed_is_marked(self):
+        quests = [self.q(1, missing=["a", "b"]), self.q(2, [1])]
+        res = unlock_rank.analyse(quests, {})
+        self.assertEqual(len(res["order"]), 2)
+        self.assertFalse(res["order"][0]["alone"])
+        self.assertEqual(res["order"][1]["reachable_after"], 2)
+        only = {r["token"]: r["only_blocker"] for r in res["tokens"]}
+        self.assertEqual(only, {"a": 0, "b": 0})
+
+    def test_unknown_prerequisite_counts_as_done(self):
+        res = unlock_rank.analyse([self.q(2, [999])], {})
+        self.assertEqual(res["totals"]["reachable"], 1)
+        self.assertEqual(res["unknown_requires"], [{"quest": 2, "requires": 999}])
+
+    def test_cycle_reported_not_hung(self):
+        res = unlock_rank.analyse([self.q(1, [2]), self.q(2, [1]), self.q(3)], {})
+        self.assertEqual(res["totals"]["reachable"], 1)
+        self.assertEqual(res["never_reachable"], [1, 2])
+
+    def test_cli_writes_report_and_json(self):
+        with tempfile.TemporaryDirectory() as d:
+            src = os.path.join(d, "quests.json")
+            write(src, json.dumps({"quests": [self.q(1, missing=["過場動畫"]), self.q(2, [1], live=True)]},
+                                  ensure_ascii=False))
+            out, js = os.path.join(d, "o", "rank.md"), os.path.join(d, "o", "rank.json")
+            rc, _ = quiet(unlock_rank.main, [src, "--out", out, "--json", js])
+            self.assertEqual(rc, 0)
+            self.assertIn("| 1 | 過場動畫 | 2 | 2 |", slurp(out))
+            self.assertEqual(json.loads(slurp(js))["totals"]["live_verified"], 1)
+
+    def test_bad_input_returns_2(self):
+        with tempfile.TemporaryDirectory() as d:
+            src = os.path.join(d, "quests.json")
+            write(src, json.dumps({"quests": [{"id": 1}, {"id": 1}]}))
+            with redirect_stderr(io.StringIO()) as err:
+                rc, _ = quiet(unlock_rank.main, [src])
+            self.assertEqual(rc, 2)
+            self.assertIn("重複", err.getvalue())
+
+    def test_example_file_loads(self):
+        here = os.path.dirname(os.path.abspath(unlock_rank.__file__))
+        quests = unlock_rank.load(os.path.join(here, "examples", "unlock", "quests.example.json"))
+        self.assertEqual(unlock_rank.analyse(quests, {})["totals"]["quests"], 8)
 
 
 if __name__ == "__main__":

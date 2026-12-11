@@ -65,7 +65,7 @@ def codex_command(codex_bin: str | None) -> list[str]:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--root", default=".", help="專案根目錄")
-    ap.add_argument("--tasks", type=int, nargs="*", default=[], help="任務編號，1 到 11")
+    ap.add_argument("--tasks", type=int, nargs="*", default=[], help="任務編號，對應 docs/claude/codex-tasks 裡的檔名開頭")
     ap.add_argument("--prompt-file", help="改用這個檔案當整份提示詞（不加共用規則）")
     ap.add_argument("--model", default=DEFAULT_MODEL, help=f"Codex 模型，預設 {DEFAULT_MODEL}")
     ap.add_argument("--effort", default=DEFAULT_EFFORT, choices=["low", "medium", "high", "xhigh"],
