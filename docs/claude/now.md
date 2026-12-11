@@ -12,7 +12,9 @@ main 在 925374a。Codex 做完任務 5、6、7、13、4，全部在 work/codex/
 - **任務 13（lookups）**：八項查表完成。血量 159 仍然重現不出來；EventAction 1071 查無此列；兌換商店的 NPC 沒有定位到。
 - **任務 4（paths）**：17 個檔案的相對路徑修補檔，沒有套用，沒有驗證搬家後能啟動。**在乾淨簽出上套不上**：run_e1.ps1 開頭有 BOM，修補檔的上下文沒有。排除這個檔案後其餘可以套。
 - Codex 的下一輪在 codex-tasks/20-next-round.txt：先修上面兩個套用問題，再做商城兩個測試與測試流程老問題的靜態判讀，不在主資料夾建置或跑測試，不監聽連接埠。
-- 接著是 codex-tasks/21-systems-batch.txt（擁有者說一次可以多給一些）：用參考資料夾畫出主線以外還沒接上的系統地圖，替房屋、金蝶遊樂場與另外 6 個系統各做離線開發包。全部在 work/codex/systems/，是提案，接線與實機仍由 Claude Code 帶擁有者做，主線能不能走下去仍然排第一。
+- **擁有者 12 月 12 日 0 時 4 分定的優先順序：先盡快把 2.0 的基礎做完。** 所以 Codex 的順序是任務 20 的 A、任務 22（codex-tasks/22-arr-base.txt：三城連續主線長度的路線圖，再把 scene-order、eobj、event-enemy 能力開關、quest-battle、instance-duty 一層一層做成驗證過的修補檔，編號接在 takeover 後面）、任務 20 的 B 到 D、最後才是任務 21。Claude Code 這邊同樣以三城的主線能連續走多遠為準。
+- 搬遷與刪除：都還沒做。可刪除清單在 work/codex/cache-cleanup/（可以放心刪 39 GiB，另外 104 GiB 要擁有者決定），路徑修補檔在 work/codex/paths/（有一個檔套不上，搬家後能不能啟動沒驗證）。刪除要擁有者明確說要才動手；搬遷建議等 2.0 基礎的里程碑提交之後再做。
+- 最後是 codex-tasks/21-systems-batch.txt（擁有者說一次可以多給一些）：用參考資料夾畫出主線以外還沒接上的系統地圖，替房屋、金蝶遊樂場與另外 6 個系統各做離線開發包。全部在 work/codex/systems/，是提案，接線與實機仍由 Claude Code 帶擁有者做，主線能不能走下去仍然排第一。
 
 ## 23 時 25 分更新：Codex 的修補檔在 main 上，這裡獨立套過一次
 

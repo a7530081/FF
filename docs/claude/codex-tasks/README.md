@@ -25,6 +25,7 @@
 | 19-takeover-prep | Claude Code 連不上時的接手準備：在獨立副本裡把小修正、過場動畫能力、事件敵人接線做成一疊驗證過的修補檔，外加實機檢查表 | high | 會，只在 work/codex 底下的副本 |
 | 20-next-round | 下一輪：修正兩個修補檔的套用問題（BOM、換行），商城兩個測試與測試流程老問題的靜態判讀與修補檔，存檔備份工具審查，等 Claude Code 提交後重新對基準 | high | 只在 work/codex 底下的副本，不監聽連接埠 |
 | 21-systems-batch | 系統功能大批次：用擁有者的參考資料夾畫出還沒接上的系統地圖，再替房屋、金蝶遊樂場與另外 6 個系統各做一份離線開發包（規格、資料腳本、規則端修補檔、實機檢查表） | high | 只在 work/codex 底下的副本，不監聽連接埠 |
+| 22-arr-base | 2.0 基礎優先（排在 21 前面）：算出三城連續主線長度的路線圖，再照順序把 scene-order、eobj、event-enemy 能力開關、quest-battle、instance-duty 等一層一層做成驗證過的修補檔 | high | 只在 work/codex 底下的副本，不監聽連接埠 |
 
 用工具執行：`python tools/claude/run_codex.py --tasks 1 2`。它會把 00 和選定的任務接起來，用 gpt-6.1-sol 執行。
 手動執行：把 00 的內容和任務的內容依序貼進 Codex。
