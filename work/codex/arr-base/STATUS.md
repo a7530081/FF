@@ -10,3 +10,5 @@ Quests 55/55、Python 67/67、61/61、12/12；四組戰鬥樣本與 09 相同。
 07c 核對七組任務戰鬥入口，修正第二場提示用的 define，繼續拒絕未證實的入口。QB53 有 18 個歷史擺放，其中包含兩個 P_POP；原版敵群與波次仍 OPEN。詳見 arr-base/07-quest-battle/entry-supplement/。
 
 12 完成 28 個 K2 任務的離線校核。六個原生 Lua 分支顯示事件接受需低於計數門檻且對應 bit 為 false；仍缺擊殺改值的證據。詳見 arr-base/12-kill-k2/。
+
+13 校核十個表情任務。69393 的三目標計數及 65996/5 的無 NPC 目標分別列出驗收；目標識別仍 OPEN。詳見 arr-base/13-emote/。
