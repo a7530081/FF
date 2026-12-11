@@ -1,0 +1,33 @@
+# docs/claude 是什麼
+
+這個資料夾是在專案外面整理出來的說明與指令，給接手的 Claude Code、Codex 與擁有者看。
+全部依對話紀錄與公開資料寫成，沒有對過實際磁碟。和磁碟上的事實不一致時，以磁碟為準，並把差異記下來。
+和 AGENTS.md 衝突時，以 AGENTS.md 為準。
+
+## 從哪裡開始
+
+| 你是誰 | 先讀 |
+| --- | --- |
+| 今晚負責調度的 Claude Code | tonight.md，再讀 dispatch.md |
+| 被交付任務的 Codex | 你收到的提示詞已經完整，不必再讀別的 |
+| 要實作某一包功能 | packages/README.md，再讀那一包與 research 裡對應的小節 |
+| 擁有者 | dispatch.md 的前兩節 |
+
+## 內容
+
+| 路徑 | 內容 |
+| --- | --- |
+| tonight.md | 今晚的開工流程，分階段，寫給負責調度的一方 |
+| dispatch.md | 誰做什麼、用哪個模型、怎麼省額度 |
+| handbook.md | 專案總整理全文：目標、架構、時間線、現況、搬移清單、卡點解法、交接 |
+| packages/ | 12 個功能包的規格與驗收，一包一檔。pack-10-data-format.md 是第 10 包的資料格式 |
+| research/ | 公開原始碼查證，實作前先讀對應小節 |
+| codex-tasks/ | 交給 Codex 的共用規則與 11 項離線任務，純文字，一項一檔 |
+| drafts/ | 草稿：新版 AGENTS.md、STATE.md、HANDOFF.md、TASKS.md、上傳指令、排除清單、接手指令、派工範本、今晚給 Claude Code 的開工指令（claude-code-kickoff.txt，另有取不回檔案時用的舊版 claude-code-kickoff-fallback.txt） |
+
+drafts 裡的檔案都是草稿，刻意不放在專案根目錄。要對照實際狀況修正後，才由持有實機寫入權的一方放到根目錄。
+換掉現行的 AGENTS.md 是擁有者的決定。
+
+## 工具
+
+tools/claude 裡有幾支只用標準函式庫的 Python 工具，都是只讀或預設預演。用法見 tools/claude/README.md。

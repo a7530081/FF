@@ -1,0 +1,21 @@
+# 交給 Codex 的任務
+
+每個 .txt 是一段純文字提示詞。00 是共用規則，每次都要放在最前面。
+
+| 檔案 | 內容 | 建議強度 | 會不會建置或跑測試 |
+| --- | --- | --- | --- |
+| 01-inventory | 盤點中斷的那條線 | medium | 不會 |
+| 02-baseline | 建置與測試基線 | medium | 會 |
+| 03-test-fixes | 測試裡的三個老問題 | medium | 會 |
+| 04-paths | 寫死的磁碟路徑 | medium | 不會 |
+| 05-pack10-data | 怪物技能表與沙斯塔夏時間軸 | high | 不會 |
+| 06-pack11-offline | 戰鬥時序與職業量表的離線修正 | high | 不會 |
+| 07-kill-binding | 擊殺目標綁定 | high | 不會 |
+| 08-docs-split | 文件拆分與現況檔草稿 | medium | 不會 |
+| 09-save-backup | 存檔備份工具的審查與接法 | medium | 不會 |
+| 10-store-tests | 商城的兩個測試 | medium | 會 |
+| 11-cleanup-list | 可以刪除的東西清單 | medium | 不會 |
+
+用工具執行：`python tools/claude/run_codex.py --tasks 1 2`。它會把 00 和選定的任務接起來，用 gpt-6.1-sol 執行。
+手動執行：把 00 的內容和任務的內容依序貼進 Codex。
+順序與分批見 ../tonight.md，模型的選擇見 ../dispatch.md。

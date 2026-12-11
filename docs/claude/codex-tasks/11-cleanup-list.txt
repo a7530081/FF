@@ -1,0 +1,20 @@
+任務 11：可以刪除的東西清單。資料夾 work/codex/cleanup/。這一項全部唯讀，你不刪除、不搬動任何東西。
+
+背景：擁有者想刪掉用不到的東西來節省硬碟空間，刪除由擁有者自己動手。專案早期走過一條自製用戶端的路線，後來改成原版用戶端加本機伺服器，所以留下不少已被取代的東西。
+
+1. 列出專案資料夾底下每個頂層資料夾，以及 work、state、data 底下每個子資料夾的大小，由大到小。專案裡有 tools/claude/folder_sizes.py 的話先用它：python tools/claude/folder_sizes.py --refs tools/claude/cleanup_candidates.txt --out work/codex/cleanup/sizes.md。它只讀，不進入連結點，也會列出每個候選被哪些檔案提到。那份統計只是文字搜尋，判定仍要照第 2、3 步做。
+2. 從現行入口 Play-Original.ps1 與 run_e3.ps1 往下追，加上各測試套件與建置腳本，列出現行主線實際會讀取或啟動的檔案與資料夾。
+3. 對下面每個候選，全專案搜尋它的名稱，確認有沒有程式、腳本、設定、測試還在引用，再判定為「可以刪」「先別刪」「不能刪」。
+   候選：
+   a. 自製用戶端：src/Reimagined.Client、Play.cmd、tools/Start-LocalGame.ps1、tools/Check-Client.ps1，以及它專用的測試與工具。
+   b. 轉換管線：tools/territory 等地圖、場景、NPC、介面、特效的轉換工具，work/engine_route/godot，work/spell_chain、work/cutb、work/uld、work/lgb、work/map_inventory。
+   c. 大型快取：state/conversion-cache 的城鎮 NPC、野外怪物、共用貼圖。裡面的碰撞資料可能仍被規則主機讀取，要分開判定。
+   d. 暫存：state/local-runtime、state/test-work、state/server-checks 底下的暫存資料夾、根目錄多出來的 domain-checks.json。
+   e. 舊輪次：work/e19 到 work/e24 的舊啟動器與點擊測試包，work/e25b/out、work/e25c/out、work/e25d/out/backup 裡合併前的備份，work/rollback。
+   f. 可以重新產生的：bin、obj、舊的建置輸出、紀錄檔、截圖、封包擷取、下載的壓縮檔。
+   g. 參考資料：work/world-evidence-pack、開源伺服器的參考副本、data/story、evidence。後面的開發還會查參考副本，沒有把握就列為「先別刪」。
+4. 一律列為「不能刪」：data 裡現行主線讀取的資料、state/original-client、state/server-v31、work/engine_route/dotnet、work/original-client-run（包含 game 與 userdata）、預設模式仍在讀的 playable-e14.json。
+5. 專案外面的素材包 nj4h96 與「素材提取」資料夾不做判定，只回報現行主線與工具是否仍會讀取它們、讀哪些部分。
+6. 檢查 work/original-client-run/game 底下的連結點指向哪裡。在報告最上面提醒：有些刪除方式會順著連結點刪到遊戲本體的資料，含連結點的資料夾要先移除連結點本身。
+
+產出 work/codex/cleanup/report.md：最上面寫「可以刪」的合計大小，接著三張表，每列有路徑、大小、依據、還有誰在引用。另外產出一份只列「可以刪」路徑的清單。判定不了的一律放「先別刪」，不要用猜的。
