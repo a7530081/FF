@@ -118,3 +118,9 @@ EventAction46候選中45列存在、1071缺列；23區直接LGB口徑與快取ma
 12份canonical LF修補中3份碰index CRLF；四個乾淨local sparse clone、10次套用及EOL還原驗證通過。false autocrlf重現需ignore/mixed，true則plain通過並保持CRLF。
 補counter、takeover02、04草稿的可重現clone-only腳本；依01→02→03→04前置，不改主目錄或索引。logical內容/BOM與git ls-files--eol核對。
 未建置／遊戲／服務／視窗；04仍草稿；等Claude提交01–03後再做新基準E。根.gitattributes只提建議，未修改。
+
+## 任務22第一部分：2.0基礎路線圖
+
+基準5235e88；521任務，187列項中170僅通過cap閘門；三城條件式prefix烏／格／利為1／1／0，非實機完成數。
+roadmap.md/json列greedy反事實上界、雙端閘門、23CFC與data56分類11/42/3；額外7筆attune分列。
+本輪停在完整路線圖；下一步05 attune-align，預估3／4／0須離線層驗證與實機。20B–D、21未開始；E另記。
