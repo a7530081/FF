@@ -1,0 +1,356 @@
+diff --git a/src/Reimagined.OriginalFront/Program.cs b/src/Reimagined.OriginalFront/Program.cs
+--- a/src/Reimagined.OriginalFront/Program.cs
++++ b/src/Reimagined.OriginalFront/Program.cs
+@@ -135,7 +135,7 @@
+         {
+             quests = QuestCatalog.Load(questData);
+             runs.AttachQuests(quests, ShopCatalog.Load(Path.Combine(project, "data/original-client/items/shops.json"), Path.Combine(project, "data/original-client/items/items.json")));
+-            questHost = new QuestHost(runs, Op, Say);
++            questHost = new QuestHost(runs, Op, Say, desired => fields.SetQuestSpawns(CharacterId, desired, originalClientEventEnemies: true));
+         }
+         // E23 OF_QUEST_LOCK_INTERIM (改編, default on): gate quests not playable on this route count as done; list in evidence/jobs/quest-lock-interim.json
+         {
+@@ -427,6 +427,7 @@
+     private Vector3 startFeet; private double startFacing;
+     private void RememberStart()
+     {
++        questHost?.RefreshSpawns(); // constructor, login and every ZoneChanged entry synchronize K1 placements
+         if (fields.Present(CharacterId) && fields.View(Career(), tick) is { } v)
+         { startFeet = new((float)v.Self.X, (float)v.Self.Y, (float)v.Self.Z); startFacing = v.Self.Facing; }
+     }
+@@ -2434,7 +2435,7 @@
+         // events lane: kill credit for quest counters (BNpcName of the corpse; E13: from the kill record when the view no longer lists it)
+         foreach (var e in events)
+             if (e.Kind == "enemy-defeated" && e.TargetId is { } slainQ && questHost is not null && Defeated(v, slainQ) is { } corpseQ)
+-                foreach (var questUpdate in questHost.OnEnemyDefeated(corpseQ.BNpcNameId, $"{slainQ}-{corpseQ.Generation}")) Emit(questUpdate);
++                foreach (var questUpdate in questHost.OnEnemyDefeated(corpseQ.BNpcNameId, $"{slainQ}-{corpseQ.Generation}", slainQ)) Emit(questUpdate);
+         // E24 duty combat world: a duty boss BNpcName dying in the instance -> duty-op event boss-down (clear on the final boss)
+         if (InDutyWorld)
+             foreach (var e in events)
+diff --git a/src/Reimagined.OriginalFront/QuestHost.cs b/src/Reimagined.OriginalFront/QuestHost.cs
+--- a/src/Reimagined.OriginalFront/QuestHost.cs
++++ b/src/Reimagined.OriginalFront/QuestHost.cs
+@@ -20,8 +20,24 @@
+ ///
+ /// Entry = {slot, quest, seq, flags, acceptJob, vars:[6 bytes], counters:{UI8AL:n}}. Refusals are accepted:false results with a reason, never exceptions.
+ /// </summary>
+-public sealed class QuestHost(RunService runs, Func<string, Operation> op, Action<string> say)
++public sealed class QuestHost(RunService runs, Func<string, Operation> op, Action<string> say, Action<IReadOnlyList<StoryQuestSpawn>>? setQuestSpawns = null)
+ {
++    public const string EventEnemyCapability = "event-enemies"; // exact existing generator/data spelling (plural)
++    public static bool EventEnemiesEnabled => QuestCatalog.FrontServedCapabilities.Contains(EventEnemyCapability);
++    public void RefreshSpawns()
++    {
++        if (!EventEnemiesEnabled || setQuestSpawns is null) return;
++        try { setQuestSpawns(runs.QuestFieldSpawns(op("quest-field-spawns"))); }
++        catch (Exception e) { say("quests: spawn sync failed: " + Code(e)); }
++    }
++    public static bool TryEventIdentity(string? id, out int quest, out int seq, out int level)
++    {
++        quest = seq = level = 0;
++        if (id is null || !id.StartsWith("qq", StringComparison.Ordinal)) return false;
++        var parts = id[2..].Split('.');
++        return parts.Length == 4 && int.TryParse(parts[0], out quest) && quest > 0 && int.TryParse(parts[1], out seq) && seq is >= 0 and <= 255
++            && int.TryParse(parts[2], out level) && level > 0 && long.TryParse(parts[3], out var instance) && instance > 0;
++    }
+     private readonly HashSet<string> killKeys = new(StringComparer.Ordinal);
+ 
+     private static object Slot(SlotChange c) => new { c = c.Container, s = c.Slot, item = c.ItemId, qty = c.Quantity, hq = c.Hq, cond = c.Condition, primary = c.Primary };
+@@ -34,7 +50,7 @@
+ 
+     public object Sync()
+     {
+-        try { return State(runs.GetQuestSnapshot(op("quest-sync"))); }
++        try { RefreshSpawns(); return State(runs.GetQuestSnapshot(op("quest-sync"))); }
+         catch (Exception e) { var code = Code(e); say("quests: sync failed: " + code); return EmptyState(code); }
+     }
+ 
+@@ -74,6 +90,7 @@
+                     var q = I("questId"); var npc = I("npc");
+                     var o = name switch
+                     {
++                        "abandon" when EventEnemiesEnabled => runs.QuestAbandon(op("quest-abandon"), q),
+                         "accept" => runs.QuestAccept(op("quest-accept"), q, npc),
+                         "talk" => runs.QuestTalk(op("quest-talk"), q, npc),
+                         "interact" => runs.QuestInteract(op("quest-interact"), q, I("eobj"), I("instance"), I("action")),   // E24: EObj / location objectives (front routing: OPEN); E25-B instance/action
+@@ -87,6 +104,7 @@
+                         _ => new QuestOutcome(name, q, false, "unknown-op", null, false, false, null, [])
+                     };
+                     if (!o.Accepted) say($"quests: {name} {q} refused: {o.Reason}");
++                    if (o.Accepted) RefreshSpawns();
+                     return QuestResult(ctx, o);
+                 }
+                 case "shop-op":
+@@ -167,19 +185,33 @@
+             foreach (var a in runs.GetQuestSnapshot(op("quest-sync")).Active)
+             {
+                 var o = runs.QuestEmote(op("quest-emote"), a.Quest, npc, emote);
+-                if (o.Accepted && o.Entry is { } e) { say($"quests: emote {emote} at {npc} -> quest {a.Quest} seq {e.Seq}"); return new { type = "quest-update", entry = Entry(e) }; }
++                if (o.Accepted && o.Entry is { } e) { RefreshSpawns(); say($"quests: emote {emote} at {npc} -> quest {a.Quest} seq {e.Seq}"); return new { type = "quest-update", entry = Entry(e) }; }
+             }
+         }
+         catch (Exception e) { say($"quests: emote credit failed: {Code(e)}"); }
+         return null;
+     }
+ 
+-    public List<object> OnEnemyDefeated(int bnpcNameId, string killKey)
++    public List<object> OnEnemyDefeated(int bnpcNameId, string killKey, string? monsterId = null)
+     {
+         var res = new List<object>();
+         if (!killKeys.Add(killKey)) return res;
+         try { foreach (var e in runs.QuestKill(op("quest-kill"), bnpcNameId)) res.Add(new { type = "quest-update", entry = Entry(e) }); }
+         catch (Exception e) { say($"quests: kill credit failed: {Code(e)}"); }
++        if (EventEnemiesEnabled && TryEventIdentity(monsterId, out var quest, out var seq, out var row))
++        {
++            try
++            {
++                var active = runs.GetQuestSnapshot(op("quest-sync")).Active.FirstOrDefault(e => e.Quest == quest);
++                if (active is not null && active.Seq == seq)
++                {
++                    var outcome = runs.QuestEventEnemyKill(op("quest-event-enemy-kill"), quest, row, bnpcNameId);
++                    if (outcome.Accepted && outcome.Entry is { } entry) res.Add(new { type = "quest-update", entry = Entry(entry) });
++                }
++            }
++            catch (Exception e) { say("quests: event enemy credit failed: " + Code(e)); }
++        }
++        if (EventEnemiesEnabled && res.Count > 0) RefreshSpawns();
+         return res;
+     }
+ }
+diff --git a/src/Reimagined.Runs/ClientQuests.cs b/src/Reimagined.Runs/ClientQuests.cs
+--- a/src/Reimagined.Runs/ClientQuests.cs
++++ b/src/Reimagined.Runs/ClientQuests.cs
+@@ -15,6 +15,7 @@
+     /// BNpcName). 0 = an ordinary counted kill.</summary>
+     public int EventLevelRow { get; init; }
+     public bool IsEventEnemy => EventLevelRow != 0;
++    public QuestEnemyPlacement? Placement { get; init; }
+ }
+ 
+ /// <summary>One sequence of a quest (0 accept, N, 255 report).</summary>
+@@ -33,6 +34,8 @@
+     public IReadOnlyList<int> ActionIds { get; init; } = [];
+     public int QuestBattleId { get; init; }
+ }
++
++public sealed record QuestEnemyPlacement(int TerritoryId, int BNpcBaseId, double X, double Y, double Z, double Yaw);
+ 
+ public sealed record QuestRewardItemDef(int ItemId, int Count);
+ 
+@@ -103,6 +106,20 @@
+         var ok = q.Previous.Count == 0 || (q.PreviousJoin == "any" ? q.Previous.Any(Prev) : q.Previous.All(Prev));
+         memo[id] = ok;
+         return ok;
++    }
++
++    private static QuestEnemyPlacement? ParsePlacement(JsonElement kill, int row)
++    {
++        if (row == 0 || !kill.TryGetProperty("eventEnemy", out var ev) || !ev.TryGetProperty("placement", out var p) || p.ValueKind != JsonValueKind.Object) return null;
++        if (!p.TryGetProperty("levelId", out var id) || id.ValueKind != JsonValueKind.Number || !id.TryGetInt32(out var level) || level != row || !p.TryGetProperty("levelType", out var t) || t.ValueKind != JsonValueKind.Number || !t.TryGetInt32(out var kind) || kind != 9) return null;
++        if (!p.TryGetProperty("position", out var pos) || pos.ValueKind != JsonValueKind.Array || pos.GetArrayLength() != 3) return null;
++        if (pos.EnumerateArray().Any(x => x.ValueKind != JsonValueKind.Number)) return null;
++        var xyz = pos.EnumerateArray().Select(x => x.GetDouble()).ToArray();
++        if (!p.TryGetProperty("territoryId", out var terr) || terr.ValueKind != JsonValueKind.Number || !terr.TryGetInt32(out var territory)) return null;
++        var bnpc = kill.TryGetProperty("bnpcBaseId", out var b) && b.ValueKind == JsonValueKind.Number ? b.GetInt32() : 0;
++        var yaw = p.TryGetProperty("yaw", out var y) && y.ValueKind == JsonValueKind.Number ? y.GetDouble() : 0;
++        if (territory <= 0 || bnpc <= 0 || xyz.Any(x => !double.IsFinite(x)) || !double.IsFinite(yaw)) return null;
++        return new(territory, bnpc, xyz[0], xyz[1], xyz[2], yaw);
+     }
+ 
+     public static QuestCatalog Load(string playableJsonPath)
+@@ -128,7 +145,7 @@
+                     if (counter is null && row == 0) throw new InvalidDataException("kill without counter");
+                     if (row != 0 && kills.Any(x => x.EventLevelRow == row)) continue;
+                     kills.Add(new QuestKillDef(k.GetProperty("bnpcNameId").GetInt32(), k.GetProperty("name").GetString() ?? "", row != 0 ? 1 : k.GetProperty("qty").GetInt32(), counter ?? "")
+-                        { EventLevelRow = row });
++                        { EventLevelRow = row, Placement = ParsePlacement(k, row) });
+                 }
+                 foreach (var k in kills)
+                     if (!k.IsEventEnemy && Array.IndexOf(CounterNames, k.Counter) < 0) throw new InvalidDataException($"quest {q.GetProperty("questId").GetInt32()}: unmapped counter {k.Counter}");
+diff --git a/src/Reimagined.Runs/RunService.Quests.cs b/src/Reimagined.Runs/RunService.Quests.cs
+--- a/src/Reimagined.Runs/RunService.Quests.cs
++++ b/src/Reimagined.Runs/RunService.Quests.cs
+@@ -18,6 +18,29 @@
+     private ShopCatalog? shopCatalog;
+ 
+     public void AttachQuests(QuestCatalog quests, ShopCatalog? shops = null) { questRules = new QuestRules(quests); shopCatalog = shops; }
++
++    // Codex K1 wiring: reads only active, uncredited members; does not invent missing placement coordinates.
++    public List<StoryQuestSpawn> QuestFieldSpawns(Operation operation) => store.Mutate(operation,
++        new { kind = "quest-field-spawns", operation.CharacterId }, state =>
++    {
++        var rules = QRules(); var log = LogOf(Own(state, operation)); var result = new List<StoryQuestSpawn>();
++        foreach (var (id, progress) in log.Active)
++        {
++            if (rules.Catalog.Find(id) is not { } q || q.Step(progress.Seq) is not { } step || !QuestRules.IsK1Step(step)) continue;
++            foreach (var k in rules.EventEnemyGroup(log, q))
++                if (k.Placement is { } p) result.Add(new(q.Id, step.Seq, k.EventLevelRow, k.BNpcNameId, k.Name, p.BNpcBaseId,
++                    q.Level, p.TerritoryId, p.X, p.Y, p.Z, p.Yaw, null, "client-sheet Level placement; quest-level stats INFERRED"));
++        }
++        return result;
++    });
++
++    public QuestOutcome QuestAbandon(Operation operation, int questId) => store.Mutate(operation,
++        new { kind = "quest-abandon", operation.CharacterId, questId }, state =>
++    {
++        var log = LogOf(Own(state, operation));
++        return log.Active.Remove(questId) ? new QuestOutcome("abandon", questId, true, null, null, true, false, null, [])
++            : Refuse("abandon", questId, "not-active");
++    });
+ 
+     private QuestRules QRules() => questRules ?? throw Error("quests-unavailable");
+ 
+diff --git a/src/Reimagined.Server/FieldWorld.QuestSpawns.cs b/src/Reimagined.Server/FieldWorld.QuestSpawns.cs
+--- a/src/Reimagined.Server/FieldWorld.QuestSpawns.cs
++++ b/src/Reimagined.Server/FieldWorld.QuestSpawns.cs
+@@ -18,14 +18,16 @@
+     public const double QuestSpawnHearing = 15;
+ 
+     /// <summary>Make the session's quest monsters match <paramref name="desired"/> (spawns of this territory only).</summary>
+-    public void SetQuestSpawns(string characterId, IReadOnlyList<StoryQuestSpawn> desired)
++    private long eventEnemyInstance;
++    public void SetQuestSpawns(string characterId, IReadOnlyList<StoryQuestSpawn> desired, bool originalClientEventEnemies = false)
+     {
+         if (!sessions.TryGetValue(characterId, out var s) || s.Battle is not null) return;
+         var territory = s.Territory.Map.TerritoryId;
+         var wanted = desired.Where(d => d.TerritoryId == territory).GroupBy(d => d.Key).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
+         foreach (var (key, m) in s.QuestMonsters.ToArray())
+         {
+-            if (wanted.ContainsKey(key) || m.State == MonsterState.Engaged) continue;
++            if (wanted.ContainsKey(key) || (!originalClientEventEnemies && m.State == MonsterState.Engaged)) continue;
++            if (originalClientEventEnemies && m.State == MonsterState.Engaged) Disengage(s, m, s.LastSeen, "quest-step-ended");
+             s.QuestMonsters.Remove(key);
+             s.ById.Remove(m.Spawn.Id);
+         }
+@@ -37,15 +39,15 @@
+             // Model: the binding's model path, else an ambient placement of the same BNpcName (or BNpcBase) in a loaded field.
+             var loaded = fields.Values.Where(f => f.IsValueCreated).SelectMany(f => f.Value.Spawns).ToArray();
+             var look = loaded.FirstOrDefault(a => a.BNpcNameId == spawn.BNpcNameId) ?? loaded.FirstOrDefault(a => a.BNpcBaseId == spawn.BNpcBaseId);
+-            var id = "q" + spawn.Key;
+-            var v3 = monsterHpV3;      // E20: the original-client route (dataset spawns) only
++            var id = "q" + spawn.Key + (originalClientEventEnemies ? "." + System.Threading.Interlocked.Increment(ref eventEnemyInstance) : "");
++            var v3 = originalClientEventEnemies ? null : monsterHpV3;      // E20: the original-client route (dataset spawns) only
+             var template = new EnemyDefinition(id, spawn.Name, new CombatPoint(home.Value.X, home.Value.Z, home.Value.Y),
+-                v3 is not null ? v3.Health(spawn.Level) : FieldMonsterRules.FieldHealth(monsterHp, spawn.Level), false,
++                originalClientEventEnemies ? FieldMonsterRules.Health(spawn.Level) : (v3 is not null ? v3.Health(spawn.Level) : FieldMonsterRules.FieldHealth(monsterHp, spawn.Level)), false,
+                 FieldMonsterRules.RunExperience, spawn.ModelPath ?? look?.ModelPath ?? "",
+                 [v3 is not null ? FieldMonsterRules.OriginalFrontStrikeV2(spawn.Level) : FieldMonsterRules.Strike(spawn.Level)],
+-                $"Quest {spawn.QuestId} ToDo {spawn.TodoIndex} layout {spawn.LayoutInstanceId}; {spawn.Label}; stats {FieldMonsterRules.Rule}; max HP {(v3 is not null ? FieldMonsterHpV3.Rule : FieldMonsterRules.HealthRule(monsterHp))}.",
++                $"Quest {spawn.QuestId} ToDo {spawn.TodoIndex} layout {spawn.LayoutInstanceId}; {spawn.Label}; stats {FieldMonsterRules.Rule}; max HP {(originalClientEventEnemies ? "quest-level-v1 (INFERRED)" : v3 is not null ? FieldMonsterHpV3.Rule : FieldMonsterRules.HealthRule(monsterHp))}.",
+                 NativeMaterialVariant: look?.Variant ?? 1, PursuitSpeed: FieldMonsterRules.ChaseSpeed, MeleeReach: FieldMonsterRules.MeleeReach,
+-                Level: v3 is not null ? spawn.Level : 0);
++                Level: originalClientEventEnemies || v3 is not null ? spawn.Level : 0);
+             var field = new FieldSpawn(id, spawn.LayoutInstanceId, "quest." + spawn.QuestId, spawn.BNpcNameId, spawn.Name, spawn.BNpcBaseId, spawn.Level,
+                 home.Value, spawn.Yaw, "hearing", 0, QuestSpawnHearing, 40, int.MaxValue / 120, 0, spawn.ModelPath ?? look?.ModelPath,
+                 look?.Variant ?? 1, look?.ModelScale ?? 1, template, QuestSpawnRule + " (" + FieldMonsterRules.Rule + ")");
+diff --git a/tests/Reimagined.Quests.Checks/Program.cs b/tests/Reimagined.Quests.Checks/Program.cs
+--- a/tests/Reimagined.Quests.Checks/Program.cs
++++ b/tests/Reimagined.Quests.Checks/Program.cs
+@@ -52,7 +52,7 @@
+     Eq(187, quests.Quests.Count, "quests");   // E24 IC-QGEN-1: playable.json generated for 2.0 MSQ + Lv1-50 class quests (32 -> 123); E25-C: + 41 (R0: front-served capabilities only); E25-D: + 0 (every newly data-complete quest needs an unserved capability)
+     True(Q(65719).Steps.Count == 1 && Q(65719).Steps[0].Type == "guild-join-dialogue" && Q(65719).StartClassJobId == 0, "65719 single guild-join step, no start-class restriction");
+     True(Q(65880).Previous.SequenceEqual([65719]), "65880 needs 65719");
+-    True(quests.Quests.Values.All(q => q.Steps.SelectMany(s => s.Kills).All(k => Array.IndexOf(QuestCatalog.CounterNames, k.Counter) >= 0)), "counters mapped");
++    True(quests.Quests.Values.All(q => q.Steps.SelectMany(s => s.Kills).All(k => k.IsEventEnemy || Array.IndexOf(QuestCatalog.CounterNames, k.Counter) >= 0)), "counters mapped");
+     True(quests.Aliases[65880].Contains(65881) && quests.Aliases[65881].Contains(65880), "alias present");
+     True(Q(65881).Steps.Select(s => s.Seq).SequenceEqual([0, 1, 2, 255]), "65881 sequences " + string.Join(",", Q(65881).Steps.Select(s => s.Seq)));
+     True(shops.Count > 1000, "shops loaded: " + shops.Count);
+@@ -784,7 +784,7 @@
+     var ready = JsonNode.Parse(File.ReadAllText(Path.Combine(project, "data/original-client/quests/data-ready-e25d.json")))!["quests"]!.AsArray();
+     var defsDoc = JsonNode.Parse(File.ReadAllText(Path.Combine(project, "data/original-client/quests/definitions-e25d.json")))!;
+     True(ready.All(r => r!["waitsForRules"] is null), "no data-ready quest waits for the rules any more");
+-    var ids = ready.Select(r => (int)r!["questId"]!).ToHashSet();
++    var ids = ready.Select(r => (int)r!["questId"]!).Concat(quests.Quests.Values.Where(q => q.Capabilities.Contains(QuestHost.EventEnemyCapability)).Select(q => q.Id)).ToHashSet();
+     var sub = new JsonObject { ["quests"] = new JsonArray(defsDoc["quests"]!.AsArray().Where(q => ids.Contains((int)q!["questId"]!)).Select(q => q!.DeepClone()).ToArray()) };
+     var subPath = Path.Combine(Path.GetDirectoryName(FreshSave("e25d-ready"))!, "ready.json");
+     File.WriteAllText(subPath, sub.ToJsonString());
+@@ -824,7 +824,7 @@
+     True(k1Stuck.Count == 0, "stuck at an event-enemy step: " + string.Join("; ", k1Stuck));
+     True(stuck.Count <= 1, "other stops " + string.Join("; ", stuck));
+     // R0: none of them is listed until the front serves event-enemies
+-    True(k1.All(q => quests.Find(q.Id) is null), "K1 quests are not in playable.json");
++    True(k1.All(q => quests.Find(q.Id) is null || q.Capabilities.All(QuestCatalog.FrontServedCapabilities.Contains)), "K1 quests are listed only when every capability is served");
+ });
+ 
+ Check("codex_cutscene_quests_are_loaded_and_reachable_without_grants", () =>
+@@ -835,6 +835,57 @@
+         True(quests.Find(id) is { } q && q.Capabilities.Contains("cutscene"), "real cutscene definition " + id);
+         True(quests.Reachable(id), "opening quest is reachable " + id);
+     }
++});
++
++
++Check("codex_event_placement_loads_native_65938", () =>
++{
++    var all = JsonNode.Parse(File.ReadAllText(Path.Combine(project, "data/original-client/quests/definitions-e25d.json")))!;
++    var selected = all["quests"]!.AsArray().Single(q => (int)q!["questId"]! == 65938)!;
++    var path = Path.Combine(Path.GetDirectoryName(FreshSave("codex-placement"))!, "placement.json");
++    File.WriteAllText(path, new JsonObject { ["quests"] = new JsonArray(selected.DeepClone()) }.ToJsonString());
++    var defs = QuestCatalog.Load(path);
++    var q = defs.Find(65938)!; var k = q.Step(1)!.Kills.Single();
++    Eq(3927183, k.EventLevelRow); Eq(134, k.Placement!.TerritoryId); Eq(39, k.Placement.BNpcBaseId);
++    Eq(-320.943, k.Placement.X); Eq(25.954, k.Placement.Y); Eq(-526.726, k.Placement.Z);
++});
++Check("codex_event_identity_rejects_unrelated_and_malformed", () =>
++{
++    True(QuestHost.TryEventIdentity("qq65938.1.3927183.17", out var q, out var seq, out var row));
++    Eq(65938,q); Eq(1,seq); Eq(3927183,row);
++    foreach (var id in new[]{ "m134.3927183", "qb7.42", "qq1.256.3.4", "qq1.1.-3.4", "qq1.1.3", "qq1.1.3.4.extra" })
++        True(!QuestHost.TryEventIdentity(id,out _,out _,out _),id);
++});
++Check("codex_disabled_capability_does_not_call_spawn_sink", () =>
++{
++    var caps=(HashSet<string>)QuestCatalog.FrontServedCapabilities;var removed=caps.Remove(QuestHost.EventEnemyCapability);
++    try {
++    var calls=0;var service=Fresh("codex-disabled");var host=new QuestHost(service,_=>Op(),_=>{},_=>calls++);
++    host.Sync();host.RefreshSpawns();host.OnEnemyDefeated(962,"disabled","qq65938.1.3927183.1");
++    Eq(0,calls);True(!QuestHost.EventEnemiesEnabled);
++    } finally {if(removed)caps.Add(QuestHost.EventEnemyCapability);}
++});
++Check("codex_k1_host_updates_dedupes_cleans_abandons_and_reaccepts", () =>
++{
++    var caps=(HashSet<string>)QuestCatalog.FrontServedCapabilities;var added=caps.Add(QuestHost.EventEnemyCapability);
++    try
++    {
++        var member=new QuestKillDef(962,"n962",1,"") { EventLevelRow=3927183,Placement=new(134,39,-320.943,25.954,-526.726,0.7019) };
++        var q=Syn(9301,new QuestStepDef(1,"kill",[],[member]));var catalog=new QuestCatalog([q],new Dictionary<int,HashSet<int>>());
++        var service=Fresh("codex-enabled");service.AttachQuests(catalog,shops);IReadOnlyList<StoryQuestSpawn> desired=[];
++        var host=new QuestHost(service,_=>Op(),_=>{},x=>desired=x);
++        object Msg(string op)=>host.Handle(J("{\"type\":\"quest-op\",\"op\":\""+op+"\",\"questId\":9301,\"npc\":100}"))!;
++        True((bool)Jn(Msg("accept"))["accepted"]!);Eq(1,desired.Count);Eq(q.Level,desired[0].Level);
++        Eq(0,host.OnEnemyDefeated(962,"ambient","m134.1").Count);Eq(1,desired.Count);
++        Eq(1,host.OnEnemyDefeated(962,"event-1","qq9301.1.3927183.1").Count);Eq(0,desired.Count);
++        Eq(0,host.OnEnemyDefeated(962,"event-1","qq9301.1.3927183.1").Count);
++        True((bool)Jn(Msg("abandon"))["accepted"]!);True((bool)Jn(Msg("accept"))["accepted"]!);Eq(1,desired.Count);
++        Eq(0,host.OnEnemyDefeated(1,"wrong-name","qq9301.1.3927183.2").Count);
++        Eq(0,host.OnEnemyDefeated(962,"stale-seq","qq9301.2.3927183.3").Count);
++        Eq(1,host.OnEnemyDefeated(962,"event-2","qq9301.1.3927183.4").Count);
++        True((bool)Jn(Msg("complete"))["accepted"]!);host.Sync();Eq(0,desired.Count);
++    }
++    finally { if(added)caps.Remove(QuestHost.EventEnemyCapability); }
+ });
+ 
+ Console.WriteLine($"QUEST CHECKS {total - failed}/{total}");
+diff --git a/work/original-client-run/test_event_flow.py b/work/original-client-run/test_event_flow.py
+--- a/work/original-client-run/test_event_flow.py
++++ b/work/original-client-run/test_event_flow.py
+@@ -880,8 +880,18 @@
+               for t in st['todos']:
+                   # E24: a counter is required where progress is counted (kill credit); a report / talk todo of a new quest may have none
+                   # in the quest Lua (e.g. 65789 seq 255). The earlier 32 entries keep the strict rule.
+-                  if q['questId'] in old32 or st['type'] == 'kill':
++                  event_members = [k for k in st.get('kills', []) if (k.get('eventEnemy') or {}).get('levelRow')]
++                  counted = [k for k in st.get('kills', []) if not (k.get('eventEnemy') or {}).get('levelRow')]
++                  counted_indices = {k.get('todoIndex') for k in counted}
++                  if q['questId'] in old32 or (st['type'] == 'kill' and (not event_members or t['index'] in counted_indices)):
+                       assert t['counter'] in F.UI8_VARS, (q['questId'], t)
++              if st['type'] == 'kill':
++                  for k in st.get('kills', []):
++                      row = (k.get('eventEnemy') or {}).get('levelRow')
++                      if row:
++                          assert isinstance(row, int) and row > 0 and k['bnpcNameId'] > 0, (q['questId'], k)
++                      else:
++                          assert k.get('counter') in F.UI8_VARS, (q['questId'], k)
+ 
+ 
+ @check('quests_that_cannot_finish_are_not_offered')

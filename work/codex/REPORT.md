@@ -64,3 +64,10 @@ STATE、HANDOFF、TASKS 草稿均在 state-drafts/，未改根目錄狀態檔。
 未改能力清單與固定任務數，主資料夾不變。
 產物：event-enemy/report.md、event-enemy-wiring.patch、evidence.json。
 待決：event-enemies 開放與 native 放棄路由、所有畫面驗收交由Claude／擁有者。
+
+## 任務19：Claude離線接手準備
+
+01–04修補堆疊及18檔乾淨套用驗證完成；主線未套用，未啟動遊戲。
+Quests42→43→47→47、前端62/62，736＋12／26／27循環樣本各層與基準hash相同。
+產物：takeover/README.md、patches/、matrix.md、baseline.md、live-checklist.md及靜態證據JSON。
+待決：04因65584／65917／65629計數型怪生成未接，列草案；開場區服務、轉場與所有實機等Claude／擁有者。

@@ -29,3 +29,7 @@ Quests.Checks：修補前 42/42，修補後 46/46；OriginalFront 建置成功�
 - K2（事件敵人加對話目標）維持既有封鎖，不宣稱這條路已通。
 
 重跑：`python -B work/codex/event-enemy/check.py <新標籤>`（需重建副本並套本 patch、使用本機既有 SDK）。原始建置記錄留本機 *.local.log，不上傳。查核結構化證據見 evidence.json。
+
+## 任務19補查：能力開放邊界
+
+MEASURED-static：同名event-enemies能力也涵蓋一般計數的quest-placed kill，K1接線不會為這類怪生成。與cutscene合併開放時，65584、65917、65629三項候選落在此缺口。原文164→198只代表清單候選增加，不能當34項功能已接通。詳takeover/event-scope.json與takeover/README.md；04保留為待決草案，主資料夾未全開。

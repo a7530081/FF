@@ -1,0 +1,256 @@
+diff --git a/docs/claude/offline-01.md b/docs/claude/offline-01.md
+new file mode 100644
+index 0000000..16a06b6
+--- /dev/null
++++ b/docs/claude/offline-01.md
+@@ -0,0 +1,36 @@
++# claude/offline-01 分支的內容
++
++從 main 的第一個還原點（16f0fd6）開出。**不是合併請求**，由 Claude Code 審過再決定要不要套用。
++背景與行號在 claude/handbook 分支的 docs/claude/code-check.md。
++
++寫這些修改的環境沒有 dotnet，也沒有 data/ 與 config/，所以只做了不需要資料檔就能驗證的部分。
++
++## 內容
++
++| 檔案 | 改了什麼 | 這裡驗證過什麼 |
++| --- | --- | --- |
++| work/original-client-run/scene_flow.py | 任務戰鬥打贏時送給規則端的訊息多帶 `'won': True`。原本只帶 `'result': 'win'`，而規則端讀的是布林欄位 won（src/Reimagined.OriginalFront/QuestHost.cs 的 battle-result），打贏會被當成打輸 | 新檢查 12/12 通過。拿掉修正後同一支檢查會失敗 1 項 |
++| work/original-client-run/test_quest_battle_result.py | 新的檢查腳本，不需要資料檔。寫法和其他 test_*.py 一樣，可被 work/e14/run-suites.sh 一起跑 | 同上 |
++| tools/claude/check_capabilities.py | 比對前端與規則端的任務能力清單是否一致（需求 R0）。只讀兩個原始檔，不寫任何東西。結束代碼 0 一致、1 不一致、2 找不到清單 | 對這個分支的實際程式跑過，兩邊都是 3 項，一致 |
++| tools/claude/tests/test_capabilities.py | 上面工具的 6 項測試 | tools/claude 全部 37 項測試通過 |
++
++## 沒有驗證的
++
++- 沒有在擁有者的 Windows 電腦上跑過。
++- 沒有跑完整測試。test_scene_flow.py 需要 data/ 才跑得動，這裡沒有。套用後請跑 `sh work/e14/run-suites.sh <輸出資料夾> python`。
++- 任務戰鬥整條路還沒接通：前端送的 battle-enter 在規則端沒有分支，場景執行器的請求也還會被丟掉。這個修正只是拿掉其中一個已確定的錯，不會讓任務戰鬥能玩。
++
++## 刻意沒做的
++
++- 事件敵人的規則端接線（QuestHost.cs、Program.cs 的擊殺回呼、SetQuestSpawns 的呼叫）。那是 C#，這裡無法編譯，而且接在哪一層需要先看過擊殺回呼的實際資料，做法寫在 code-check.md 第 3 節。
++- 把 cutscene 加進能力清單。兩邊要同一批改，而且旗標要先在實機量一次。
++
++## 套用方式
++
++```
++git fetch origin claude/offline-01
++git diff main FETCH_HEAD --stat
++git checkout FETCH_HEAD -- work/original-client-run/scene_flow.py work/original-client-run/test_quest_battle_result.py tools/claude/check_capabilities.py tools/claude/tests/test_capabilities.py
++```
++
++套用前先確認 scene_flow.py 在 main 上沒有比 16f0fd6 更新的修改。有的話改用 `git cherry-pick`，或手動加上那一個欄位。
+diff --git a/tools/claude/check_capabilities.py b/tools/claude/check_capabilities.py
+new file mode 100644
+index 0000000..cb4afe5
+--- /dev/null
++++ b/tools/claude/check_capabilities.py
+@@ -0,0 +1,72 @@
++#!/usr/bin/env python3
++"""Compare the quest capability lists of the Python front and the .NET rules host.
++
++The two lists must stay identical (request R0 of the live line): the playable-quest generator reads the C# list, the front gates offers
++with the Python list, and a mismatch keeps quests off the offer list or locks class actions.
++
++    python tools/claude/check_capabilities.py            # run from the project root
++    python tools/claude/check_capabilities.py --root D:/path/to/project
++
++Exit code 0 = identical, 1 = different, 2 = a list could not be found. Reads two source files, writes nothing.
++"""
++import argparse
++import os
++import re
++import sys
++
++PY_FILE = os.path.join('work', 'original-client-run', 'event_flow.py')
++CS_FILE = os.path.join('src', 'Reimagined.Runs', 'ClientQuests.cs')
++
++PY_RE = re.compile(r'^SUPPORTED_CAPABILITIES\s*=\s*\{([^}]*)\}', re.M)
++CS_RE = re.compile(r'FrontServedCapabilities\s*=\s*new\s+HashSet<string>\s*\([^)]*\)\s*\{([^}]*)\}')
++NAME_RE = re.compile(r'''["']([a-z0-9-]+)["']''')
++
++
++def parse_python(text):
++    """The names in the front's SUPPORTED_CAPABILITIES set literal, or None when the assignment is not found."""
++    m = PY_RE.search(text)
++    return set(NAME_RE.findall(m.group(1))) if m else None
++
++
++def parse_csharp(text):
++    """The names in the rules host's FrontServedCapabilities initializer, or None when it is not found."""
++    m = CS_RE.search(text)
++    return set(NAME_RE.findall(m.group(1))) if m else None
++
++
++def compare(front, host):
++    """(only in the front, only in the rules host), both sorted."""
++    return sorted(front - host), sorted(host - front)
++
++
++def main(argv=None):
++    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
++    ap.add_argument('--root', default='.', help='project root (default: current folder)')
++    a = ap.parse_args(argv)
++    lists = {}
++    for label, rel, parse in (('front', PY_FILE, parse_python), ('rules host', CS_FILE, parse_csharp)):
++        path = os.path.join(a.root, rel)
++        try:
++            with open(path, encoding='utf-8') as f:
++                got = parse(f.read())
++        except OSError as e:
++            print('cannot read %s: %s' % (rel, e.strerror))
++            return 2
++        if got is None:
++            print('capability list not found in %s (the declaration changed shape; update this tool)' % rel)
++            return 2
++        lists[label] = got
++        print('%-10s %s: %s' % (label, rel.replace(os.sep, '/'), ', '.join(sorted(got)) or '(empty)'))
++    only_front, only_host = compare(lists['front'], lists['rules host'])
++    if not only_front and not only_host:
++        print('OK: the two lists are identical (%d capabilities)' % len(lists['front']))
++        return 0
++    if only_front:
++        print('DIFFERENT: only in the front: %s' % ', '.join(only_front))
++    if only_host:
++        print('DIFFERENT: only in the rules host: %s' % ', '.join(only_host))
++    return 1
++
++
++if __name__ == '__main__':
++    sys.exit(main())
+diff --git a/tools/claude/tests/test_capabilities.py b/tools/claude/tests/test_capabilities.py
+new file mode 100644
+index 0000000..5b15121
+--- /dev/null
++++ b/tools/claude/tests/test_capabilities.py
+@@ -0,0 +1,52 @@
++import os
++import sys
++import tempfile
++import unittest
++
++sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
++import check_capabilities as cc   # noqa: E402
++
++PY = "x = 1\nSUPPORTED_CAPABILITIES = {'guild-join', 'scene-zone-move', 'hand-over'}   # note {not this}\n"
++CS = ('public static readonly IReadOnlySet<string> FrontServedCapabilities = '
++      'new HashSet<string>(StringComparer.Ordinal) { "guild-join", "scene-zone-move", "hand-over" };\n')
++
++
++def project(py, cs):
++    root = tempfile.mkdtemp()
++    for rel, text in ((cc.PY_FILE, py), (cc.CS_FILE, cs)):
++        if text is None:
++            continue
++        path = os.path.join(root, rel)
++        os.makedirs(os.path.dirname(path))
++        with open(path, 'w', encoding='utf-8') as f:
++            f.write(text)
++    return root
++
++
++class CapabilityParity(unittest.TestCase):
++    def test_parsers_read_the_real_declarations(self):
++        want = {'guild-join', 'scene-zone-move', 'hand-over'}
++        self.assertEqual(cc.parse_python(PY), want)
++        self.assertEqual(cc.parse_csharp(CS), want)
++
++    def test_missing_declaration_is_none(self):
++        self.assertIsNone(cc.parse_python('OTHER = {1}\n'))
++        self.assertIsNone(cc.parse_csharp('class A {}\n'))
++
++    def test_identical_lists_exit_0(self):
++        self.assertEqual(cc.main(['--root', project(PY, CS)]), 0)
++
++    def test_extra_on_one_side_exits_1(self):
++        self.assertEqual(cc.main(['--root', project(PY.replace("'hand-over'", "'hand-over', 'cutscene'"), CS)]), 1)
++        self.assertEqual(cc.main(['--root', project(PY, CS.replace('"hand-over"', '"hand-over", "cutscene"'))]), 1)
++
++    def test_compare_names_each_side(self):
++        self.assertEqual(cc.compare({'a', 'b'}, {'b', 'c'}), (['a'], ['c']))
++
++    def test_missing_file_or_list_exits_2(self):
++        self.assertEqual(cc.main(['--root', project(PY, None)]), 2)
++        self.assertEqual(cc.main(['--root', project('nothing here\n', CS)]), 2)
++
++
++if __name__ == '__main__':
++    unittest.main()
+diff --git a/work/original-client-run/scene_flow.py b/work/original-client-run/scene_flow.py
+index e69abdc..8494a3c 100644
+--- a/work/original-client-run/scene_flow.py
++++ b/work/original-client-run/scene_flow.py
+@@ -288,7 +288,7 @@ class QuestBattleRun:
+         enter:  travel {'op': 'enter-quest-battle', questBattleId, territoryTypeId, start: {position, yaw}, returnTo: {...}}      (MEASURE M4)
+                 rules  {'type': 'quest-battle', 'op': 'start', questBattleId, enemies, allies, waves, timeLimitMinutes}               (adapted data)
+         result: on_result('win'|'lose'|'timeout'|'abandon')
+-                win     -> rules {'type': 'quest-op', 'op': 'battle-result', 'result': 'win'}  (advances the sequence), travel 'leave-quest-battle'
++                win     -> rules {'type': 'quest-op', 'op': 'battle-result', 'result': 'win', 'won': True}  (advances the sequence), travel 'leave-quest-battle'
+                 others  -> travel 'leave-quest-battle'; quest stays at the same sequence (改編 retry rule)
+ 
+     Phases: IDLE -> ENTERING -> ACTIVE -> LEAVING -> DONE. Time limit and win/lose conditions are the labelled adaptations of the data file.
+@@ -322,7 +322,8 @@ class QuestBattleRun:
+         self.result = result
+         s.travel.append({'op': 'leave-quest-battle', 'questBattleId': self.b['questBattleId'], 'returnTo': self.return_to, 'status': 'MEASURE M4'})
+         if result == 'win':
+-            s.rules.append({'type': 'quest-op', 'op': 'battle-result', 'questId': self.q, 'questBattleId': self.b['questBattleId'], 'result': 'win'})
++            s.rules.append({'type': 'quest-op', 'op': 'battle-result', 'questId': self.q, 'questBattleId': self.b['questBattleId'], 'result': 'win',
++                            'won': True})   # the rules host reads the boolean 'won' (QuestHost.cs battle-result); 'result' stays for the logs
+         else:
+             s.notes.append('quest battle %s: %s; the quest stays at its sequence (改編 retry rule)' % (self.b['questBattleId'], result))
+         self.phase = 'DONE'
+diff --git a/work/original-client-run/test_quest_battle_result.py b/work/original-client-run/test_quest_battle_result.py
+new file mode 100644
+index 0000000..2579956
+--- /dev/null
++++ b/work/original-client-run/test_quest_battle_result.py
+@@ -0,0 +1,49 @@
++"""Data-free check of QuestBattleRun.on_result (python -I -B test_quest_battle_result.py). Not a client test.
++
++The rules host reads the boolean field 'won' of a battle-result quest-op (src/Reimagined.OriginalFront/QuestHost.cs, "battle-result").
++A win must therefore carry won=True; otherwise the host counts it as a loss.
++"""
++import os
++import sys
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++sys.path.insert(0, HERE)
++import scene_flow as sf   # noqa: E402
++
++OK = FAIL = 0
++
++
++def check(c, msg):
++    global OK, FAIL
++    if c:
++        OK += 1
++    else:
++        FAIL += 1
++        print('FAIL', msg)
++
++
++def active_run():
++    run = sf.QuestBattleRun({'questBattleId': 53}, 65938, return_to={'territory': 130})
++    run.phase = 'ACTIVE'   # enter() needs the full battle document; the result path does not
++    return run
++
++
++win = active_run().on_result('win')
++check(len(win.rules) == 1, 'win sends exactly one rules message')
++msg = win.rules[0] if win.rules else {}
++check(msg.get('type') == 'quest-op' and msg.get('op') == 'battle-result', 'win sends a battle-result quest-op')
++check(msg.get('won') is True, "win carries won=True (the field the rules host reads)")
++check(msg.get('questId') == 65938 and msg.get('questBattleId') == 53, 'win names the quest and the battle')
++check(win.travel and win.travel[0]['op'] == 'leave-quest-battle', 'win leaves the battle')
++
++for other in ('lose', 'timeout', 'abandon'):
++    st = active_run().on_result(other)
++    check(not st.rules, '%s sends no rules message (the quest stays at its sequence)' % other)
++    check(st.travel and st.travel[0]['op'] == 'leave-quest-battle', '%s leaves the battle' % other)
++
++idle = sf.QuestBattleRun({'questBattleId': 53}, 65938)
++st = idle.on_result('win')
++check(not st.rules and not st.travel and idle.phase == 'IDLE', 'a result before the battle is active is ignored')
++
++print('%d/%d' % (OK, OK + FAIL))
++sys.exit(1 if FAIL else 0)
