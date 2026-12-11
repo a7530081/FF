@@ -1,0 +1,45 @@
+{
+  "base": "47afe283d8441ce6d27431c9d57612488ac8bfde",
+  "prerequisites": [
+    "05-attune-align.patch",
+    "06-scene-order.patch"
+  ],
+  "patch": "07-quest-battle.patch",
+  "patch_sha256": "6a73fe42872750983c02521a755f6aebb6e7be892e4e1970b9755404b6a200da",
+  "quests_checks": {
+    "passed": 51,
+    "rule_walk": 177,
+    "failed": 0,
+    "rule_walk_stuck": [
+      "67636 seq 1 investigate"
+    ]
+  },
+  "python": {
+    "quest_battle_result": 12,
+    "failed": 0,
+    "scene_interactions_walked": 4881,
+    "event_flow": 64,
+    "scene_flow": 61
+  },
+  "fixture_hashes": [
+    {
+      "path": "work/e25c/out/playable-before-e25c.json",
+      "sha256": "26fa875f8b6e82ae5b1c7d923d7a07e3dd342d1ef2d0c94bee772751d5979dc7"
+    },
+    {
+      "path": "work/e25d/out/playable-before-e25d.json",
+      "sha256": "4b2f4fb375c207ad1eba6d120a195b8cc223dc6df01712d7bb25d13b724a83e9"
+    },
+    {
+      "path": "work/e24/quest-tools/out/playable.installed-before-e24.json",
+      "sha256": "6f8c85bc770c40a1af3c5f5045db15f906dd9f783727ca751963f188f7b384da"
+    }
+  ],
+  "data_regeneration": "Checked true/false state and second --write idempotent",
+  "eol_files": [
+    "apply-false.json",
+    "apply-true.json"
+  ],
+  "first_run_finding": "Direct rejection of unbound results exposed 66079 seq2 previously advanced with ID zero. Source sheet and duty result listener uniquely bind QB35. Catalogs now contain that binding; 177 rule walks restored.",
+  "scope": "Offline safeguards only. No new entry/zone flow. No live test. Capability remains closed."
+}

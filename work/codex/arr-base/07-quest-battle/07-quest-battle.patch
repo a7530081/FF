@@ -1,0 +1,215 @@
+diff --git a/data/original-client/quests/definitions-e25c.json b/data/original-client/quests/definitions-e25c.json
+index 94fe93b..609c18d 100644
+--- a/data/original-client/quests/definitions-e25c.json
++++ b/data/original-client/quests/definitions-e25c.json
+@@ -113652,7 +113652,8 @@
+      ],
+      "targetEobj": [],
+      "areaRows": [],
+-     "journalText": "在海詞石窟遇到了一名攜帶古怪機械的女性，和陷入恐慌狀態的古卜。"
++     "journalText": "在海詞石窟遇到了一名攜帶古怪機械的女性，和陷入恐慌狀態的古卜。",
++     "questBattleId": 35
+     },
+     {
+      "seq": 255,
+diff --git a/data/original-client/quests/playable.json b/data/original-client/quests/playable.json
+index 2e6a7f3..ec2e1b5 100644
+--- a/data/original-client/quests/playable.json
++++ b/data/original-client/quests/playable.json
+@@ -12804,7 +12804,8 @@
+      ],
+      "targetEobj": [],
+      "areaRows": [],
+-     "journalText": "在海詞石窟遇到了一名攜帶古怪機械的女性，和陷入恐慌狀態的古卜。"
++     "journalText": "在海詞石窟遇到了一名攜帶古怪機械的女性，和陷入恐慌狀態的古卜。",
++     "questBattleId": 35
+     },
+     {
+      "seq": 255,
+diff --git a/src/Reimagined.Runs/ClientQuests.cs b/src/Reimagined.Runs/ClientQuests.cs
+index 2ef6ecc..78b61d5 100644
+--- a/src/Reimagined.Runs/ClientQuests.cs
++++ b/src/Reimagined.Runs/ClientQuests.cs
+@@ -364,7 +364,7 @@ public sealed class QuestRules(QuestCatalog catalog)
+         var st = q.Step(p.Seq);
+         if (st is null || st.Type != "quest-battle") return (false, "not-a-battle-step", null);
+         var known = st.QuestBattleId != 0 ? [st.QuestBattleId] : q.QuestBattleIds;
+-        if (known.Count > 0 && !known.Contains(questBattleId)) return (false, "wrong-battle", null);
++        if (questBattleId <= 0 || !known.Contains(questBattleId)) return (false, "wrong-battle", null);
+         if (!won) return (false, "battle-lost", View(q.Id, p));
+         Advance(q, p);
+         return (true, null, View(q.Id, p));
+diff --git a/src/Reimagined.Runs/QuestBattles.cs b/src/Reimagined.Runs/QuestBattles.cs
+index e099634..db057fb 100644
+--- a/src/Reimagined.Runs/QuestBattles.cs
++++ b/src/Reimagined.Runs/QuestBattles.cs
+@@ -15,7 +15,7 @@ public sealed record QuestBattleDef(int Id, int QuestId, int TerritoryTypeId, in
+     IReadOnlyList<string> Unbound, float[]? Start)
+ {
+     /// <summary>Playable on the rules side: at least one wave and every enemy bound to a BNpcName (AGENTS.md: displayed name verbatim from TC).</summary>
+-    public bool Complete => Waves.Count > 0 && Unbound.Count == 0;
++    public bool Complete => Waves.Count > 0 && Waves.All(w => w.Count > 0) && Unbound.Count == 0;
+ 
+     /// <summary>Reads one quest-battle file. Waves follow adaptedProposal.waves (改編: next wave when the previous one is down, boss last); without
+     /// a proposal the layout's wave numbers are used, boss last. Time limit: sheet value in minutes (unit INFERRED).</summary>
+@@ -68,19 +68,29 @@ public sealed record QuestBattleDef(int Id, int QuestId, int TerritoryTypeId, in
+             if (nameId == 0) unbound.Add(param);
+         }
+         var waves = new List<IReadOnlyList<QuestBattleEnemy>>();
++        var missingMembers = new HashSet<string>(StringComparer.Ordinal);
+         float[]? start = null;
+         if (r.TryGetProperty("adaptedProposal", out var ap) && ap.ValueKind == JsonValueKind.Object && ap.TryGetProperty("waves", out var aw) && aw.ValueKind == JsonValueKind.Array && aw.GetArrayLength() > 0)
+         {
+             foreach (var wave in aw.EnumerateArray())
+-                waves.Add(wave.GetProperty("members").EnumerateArray().Select(m => m.GetString() ?? "").Where(byParam.ContainsKey).Select(m => byParam[m]).ToList());
++            {
++                var enemies = new List<QuestBattleEnemy>();
++                foreach (var member in wave.GetProperty("members").EnumerateArray())
++                {
++                    var param = member.GetString() ?? "";
++                    if (byParam.TryGetValue(param, out var enemy)) enemies.Add(enemy);
++                    else missingMembers.Add(param);
++                }
++                waves.Add(enemies);
++            }
+             if (ap.TryGetProperty("start", out var st) && st.ValueKind == JsonValueKind.Object && st.TryGetProperty("position", out var sp) && sp.ValueKind == JsonValueKind.Array) start = sp.EnumerateArray().Select(x => x.GetSingle()).ToArray();
+         }
+         else
+             waves.AddRange(byParam.Values.GroupBy(e => e.Boss ? int.MaxValue : e.Wave).OrderBy(g => g.Key).Select(g => (IReadOnlyList<QuestBattleEnemy>)g.ToList()));
+-        waves.RemoveAll(w => w.Count == 0);
+         // only enemies that actually take part count as unbound
+         var used = waves.SelectMany(w => w).Select(e => e.Param).ToHashSet();
+         unbound.RemoveAll(p => !used.Contains(p));
++        unbound.AddRange(missingMembers);
+         return new QuestBattleDef(id, questId, terr, SheetInt("timeLimit") * 60, SheetInt("levelSync"), waves, unbound, start);
+     }
+ }
+@@ -96,11 +106,13 @@ public sealed record QuestBattleStep(string Phase, int Wave, IReadOnlyList<Quest
+ public sealed class QuestBattleRun(QuestBattleDef def, double startSeconds)
+ {
+     public QuestBattleDef Def { get; } = def;
+-    public string Phase { get; private set; } = "running";
++    public string Phase { get; private set; } = def.Complete ? "running" : "unavailable";
+     public int Wave { get; private set; }
+     private readonly HashSet<string> down = new(StringComparer.Ordinal);
+ 
+-    public QuestBattleStep Start() => new("running", 0, Def.Waves.Count > 0 ? Def.Waves[0] : [], Def.Complete ? null : "incomplete-data");
++    public QuestBattleStep Start() => Phase == "running"
++        ? new(Phase, Wave, Def.Waves[Wave], null)
++        : new(Phase, Wave, [], Phase == "unavailable" ? "incomplete-data" : "not-running");
+ 
+     /// <summary>An enemy (by layout param) was defeated. Returns the next wave's spawns when the current wave is cleared.</summary>
+     public QuestBattleStep Defeated(string param)
+diff --git a/tests/Reimagined.Quests.Checks/Program.cs b/tests/Reimagined.Quests.Checks/Program.cs
+index 6a6ed9a..74d6695 100644
+--- a/tests/Reimagined.Quests.Checks/Program.cs
++++ b/tests/Reimagined.Quests.Checks/Program.cs
+@@ -619,6 +619,54 @@ Check("e25b_quest_battle_7_waves_boss_last_win_lose_and_time_limit", () =>
+     Eq("lost", r3.PlayerDown().Phase, "player KO");
+ });
+ 
++Check("arr_qb37_real_waves_and_qb53_missing_layout", () =>
++{
++    var dir = Path.Combine(project, "data/original-client/quest-battles");
++    var def = QuestBattleDef.Load(Path.Combine(dir, "37.json"));
++    True(def.Complete && def.QuestId == 66086 && def.Waves.Select(w => w.Count).SequenceEqual([2, 4, 1]), "QB37 adapted waves");
++    var run = new QuestBattleRun(def, 0);
++    Eq(2, run.Start().Spawn.Count, "first wave");
++    Eq("not-in-current-wave", run.Defeated("INIT_POP_BOSS").Reason, "early boss");
++    var first = def.Waves[0][0].Param;
++    run.Defeated(first);
++    Eq(0, run.Defeated(first).Wave, "duplicate does not release next wave");
++    foreach (var wave in def.Waves)
++        foreach (var enemy in wave) run.Defeated(enemy.Param);
++    Eq("won", run.Phase, "all seven enemies defeated");
++    Eq(0, run.Start().Spawn.Count, "no respawn after victory");
++    var empty = QuestBattleDef.Load(Path.Combine(dir, "53.json"));
++    var partialDoc = JsonNode.Parse(File.ReadAllText(Path.Combine(dir, "37.json")))!;
++    partialDoc["adaptedProposal"]!["waves"]![0]!["members"]!.AsArray().Add("MISSING_LAYOUT_ROW");
++    var partialPath = Path.Combine(Path.GetDirectoryName(FreshSave("partial-battle"))!, "partial.json");
++    File.WriteAllText(partialPath, partialDoc.ToJsonString());
++    var partial = QuestBattleDef.Load(partialPath);
++    True(partial.Unbound.Contains("MISSING_LAYOUT_ROW"), "missing proposal member remains visible");
++    foreach (var bad in new[] { empty, partial })
++    {
++        var refused = new QuestBattleRun(bad, 0);
++        True(!bad.Complete && refused.Start().Spawn.Count == 0, "incomplete battle emits no spawns");
++        Eq("unavailable", refused.Defeated("INIT_POP_BOSS").Phase, "no win on a missing encounter");
++        Eq("unavailable", refused.Tick(99999).Phase, "timeout cannot change unavailable encounter");
++        Eq("unavailable", refused.PlayerDown().Phase, "KO cannot change unavailable encounter");
++    }
++});
++
++Check("arr_battle_result_requires_a_positive_bound_id", () =>
++{
++    Eq(35, Q(66079).Step(2)!.QuestBattleId, "native result binding survives catalog loading");
++    var step = new QuestStepDef(1, "quest-battle", [], []);
++    var unbound = Syn(9037, step);
++    var (rules, log) = SynLog(unbound);
++    foreach (var id in new[] { 0, 37 })
++        Eq("wrong-battle", rules.BattleResult(log, unbound, id, true).Reason, "unbound result");
++    Eq(1, log.Active[unbound.Id].Seq, "denial preserves sequence");
++    var bound = Syn(9038, step with { QuestBattleId = 37 }) with { QuestBattleIds = [53] };
++    var (r, l) = SynLog(bound);
++    Eq("wrong-battle", r.BattleResult(l, bound, 53, true).Reason, "step binding takes precedence");
++    Eq("battle-lost", r.BattleResult(l, bound, 37, false).Reason, "retry at same step");
++    True(r.BattleResult(l, bound, 37, true).Ok && l.Active[bound.Id].Seq == 255, "bound win after retry");
++});
++
+ Check("e25b_rules_walk_every_listed_quest_from_accept_to_report", () =>
+ {
+     // Rules only (no client, no prerequisites, no level): each step gets the event its type needs, first data target(s). Proves every listed
+@@ -655,7 +703,10 @@ Check("e25b_rules_walk_every_listed_quest_from_accept_to_report", () =>
+         else if (!stuck.Any(x => x.StartsWith(q.Id + " "))) stuck.Add($"{q.Id} report not reachable");
+     }
+     Console.WriteLine($"  walk: {walked} listed quests accept->report; stuck {stuck.Count}: {string.Join("; ", stuck)}");
+-    True(walked >= quests.Quests.Count - 9 - 1, $"walked {walked}");   // 9 guild joins skipped; 67636 investigate has no EObj target (data gap)
++    // Issuer guild dialogue is handled separately; 67636 still has no interactable target.
++    var guildJoins = quests.Quests.Values.Count(q => q.Steps.Any(s => s.Type == "guild-join-dialogue"));
++    True(stuck.SequenceEqual(new[] { "67636 seq 1 investigate" }), "unexpected walk gaps");
++    Eq(quests.Quests.Count - guildJoins - stuck.Count, walked, "every other listed quest reaches report");
+ });
+ 
+ Check("e25b_every_quest_battle_file_loads_and_gating_status_matches_complete", () =>
+diff --git a/work/original-client-run/scene_flow.py b/work/original-client-run/scene_flow.py
+index 8494a3c..56c7847 100644
+--- a/work/original-client-run/scene_flow.py
++++ b/work/original-client-run/scene_flow.py
+@@ -306,6 +306,14 @@ class QuestBattleRun:
+             s.notes.append('enter ignored in phase %s' % self.phase)
+             return s
+         prop = self.b.get('adaptedProposal') or {}
++        # Use the proposal's participating enemies, or all layout enemies for a legacy battle.
++        layout = self.b['enemies']['layout']
++        named = {e['param'] for e in layout if ((e.get('nameCandidate') or {}).get('bnpcNameId') or 0) > 0}
++        waves = prop.get('waves') or []
++        groups = [w['members'] for w in waves] if waves else [[e['param'] for e in layout]]
++        if self.b['quest']['id'] != self.q or any(not group or not named.issuperset(group) for group in groups):
++            s.notes.append('quest battle refused: incomplete layout or mismatched quest')
++            return s
+         s.travel.append({'op': 'enter-quest-battle', 'questBattleId': self.b['questBattleId'], 'territoryTypeId': (self.b['territory']['territoryTypeIds'] or [None])[0],
+                          'start': prop.get('start'), 'returnTo': self.return_to, 'status': 'MEASURE M4: zone-in packets for a solo duty are not traced'})
+         s.rules.append({'type': 'quest-battle', 'op': 'start', 'questBattleId': self.b['questBattleId'], 'questId': self.q,
+diff --git a/work/original-client-run/test_scene_flow.py b/work/original-client-run/test_scene_flow.py
+index e380856..9566d69 100644
+--- a/work/original-client-run/test_scene_flow.py
++++ b/work/original-client-run/test_scene_flow.py
+@@ -149,6 +149,18 @@ qr2.enter()
+ l = qr2.on_result('lose')
+ check(not l.rules and l.travel and 'stays' in l.notes[0], 'lose -> leave only, quest stays')
+ 
++# Incomplete, partial, or mismatched content cannot issue a duty transition or a win.
++missing = json.load(open(os.path.join(LANE, 'quest-battles', '53.json'), encoding='utf-8'))
++import copy
++partial = copy.deepcopy(bd)
++partial['adaptedProposal']['waves'][0]['members'].append('MISSING_LAYOUT_ROW')
++for doc, qid in ((missing, missing['quest']['id']), (partial, qq), (bd, qq + 1)):
++    denied = sf.QuestBattleRun(doc, qid)
++    entry = denied.enter()
++    check(denied.phase == 'IDLE' and not entry.travel and not entry.rules and entry.notes, 'incomplete or mismatched entry refused')
++    result = denied.on_result('win')
++    check(not result.travel and not result.rules, 'no simulated victory after refused entry')
++
+ # --- 7. every interaction of every quest plays through with all-1 returns and ends in exactly one finish
+ n = 0
+ import glob

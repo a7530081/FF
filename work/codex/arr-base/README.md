@@ -1,4 +1,4 @@
-06 已核對利姆薩 65643。古雷海法爾的場景 5 與 13 仍缺台服階段分派證據，連續主線長度為 1／1／0。下一層為 07 quest-battle。
+07 補上 66079 的 QB35 結果綁定。任務戰鬥入口仍待實機，三城條件式連續長度為 1／1／0。下一層為 08 eobj。
 
 |層|能力／產出|修補檔與基準|驗證|三城連續長度|等實機／下一步|
 |---|---|---|---|---|---|
@@ -6,7 +6,8 @@
 |22第一部分|完整roadmap/json與腳本|沒有新主程式修補；固定5235e88|靜態來源hash、any/unknown與計數一致性；不等於runtime|基準1/1/0；反事實詳roadmap|下一步05|
 |05|attune-align，共鳴任務維持關閉|[05-attune-align.patch](05-attune-align/05-attune-align.patch)，基準 d86be35|Quests 48/48、Python 63/63；戰鬥樣本見同層紀錄|1/1/0，清單 187，能力篩選 170|指定晶體已確認；逐目標更新、商人交付與回報待驗|
 |06|scene-order，65643 維持 OPEN|[06-scene-order.patch](06-scene-order/06-scene-order.patch)，基準 8faef36，先套 05|Quests 49/49、Python 64/64；戰鬥雜湊見同層紀錄|1/1/0，清單 187，能力篩選 170|同場記錄兩階段的場景號及場景 11 的觸發者|
-|後續（未開始）|07 quest-battle 與後續能力|待證明資料與封包欄位|待做|不得採上界為完成數|20B–D/21待做；20E已完成|
+|07|quest-battle，QB35 結果綁定、未完成配置防護|[07-quest-battle.patch](07-quest-battle/07-quest-battle.patch)，47afe28 加 05、06|Quests 51/51、Python 64/64、61/61、12/12；四組 SHA 一致|1/1/0，187 筆、170 筆能力篩選|QB37 觸發目標、進場與返區|
+|後續（未開始）|08 eobj 與後續能力|待證明資料與封包欄位|待做|不得採上界為完成數|20B–D/21待做；20E已完成|
 
 主表見roadmap.md；roadmap.json含521節點、三城折疊站、八起始分支、每步候選greedy分數、每個卡點、23CFC、data56、source行號/hash。evidence.json是小型可審核摘要。
 
