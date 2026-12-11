@@ -1,0 +1,30 @@
+任務 16：轉換快取與 state 的可刪除清單。資料夾 work/codex/cache-cleanup/。這一項全部唯讀，不刪除、不搬移、不修改任何檔案。
+
+背景：state 約 145 GB，其中 state/conversion-cache 約 140 GB。從檔案種類與日期看，大部分是 12 月 4 到 5 日替舊的自製用戶端轉換的貼圖、模型與場景。現在的主線是原版用戶端加本機伺服器，伺服器只讀其中很小一部分。擁有者想刪掉用不到的部分省硬碟空間，由擁有者自己刪。這一項要給出一份在實際磁碟上核對過的清單。
+
+已知主線會讀的位置（請讀程式逐一確認並補齊，不要只信這份清單）：
+- state/conversion-cache/territories/<名稱>/collision/collision.rcol、scene/markers.json、spawns/spawns.json（src/Reimagined.Server/Territories.cs、FieldWorld.cs）
+- state/conversion-cache/field-hunts/<區域>/navigation.json、region.json（src/Reimagined.Server/FieldTravel.cs）
+- state/conversion-cache/towns/uldah/district.json（Territories.cs）
+在儲存庫裡搜尋時，主線程式碼只引用 territories、field-hunts、towns 這三個子資料夾，其餘子資料夾只被 src/Reimagined.Client、tools/engine_route 等舊用戶端路線與測試引用。這是靜態搜尋的結果，要在實際磁碟上核對。
+
+要做的事
+1. 保留清單。列出主線執行時會讀的快取檔案的確切路徑樣式、檔案數與合計大小。來源包括 Play-Original 這條啟動鏈上的 .NET 專案與 Python 前端，以及會重新產生主線資料的工具（例如 tools/server/build_served_index.py、run_geometry_gate.py、tools/territory 裡產生碰撞、標記、出生點的工具、tools/original-client）。每一條附程式檔與行號。
+2. 逐一判定 state/conversion-cache 的每個第一層子資料夾，以及 towns、field-hunts、territories 裡保留清單以外的部分，屬於哪一種：
+   - 主線執行時會讀
+   - 只有重新產生主線資料的工具會讀（寫出是哪支工具、輸入來源是否還在本機）
+   - 只有測試會讀（寫出是哪個測試、在不在 work/e14/run-suites.sh 的套件裡）
+   - 只有舊的自製用戶端會讀（src/Reimagined.Client、tools/engine_route、Play.cmd 這條線）
+   - 找不到任何引用
+   各附大小。
+3. 刪掉之後會怎樣。對每一類寫清楚：哪個功能或測試會壞、能不能重建、重建需要什麼（遊戲本體、素材包、哪支工具），重建時間沒有量過就寫未量測，不要猜。
+4. state 底下快取以外的大項也照同樣方式判定：asset-audit、assets.sqlite、server-checks、reference-pack、encounter-ai-pack、test-work、side-bridge-build、cache、original-client-runs。state/original-client 與 state/server-v31 是存檔，不列入、不打開。
+5. 產出三份清單，各附檔案數與大小合計：
+   - 一定要留
+   - 可以刪（只有舊用戶端或沒有引用），照大小排序
+   - 要擁有者決定（工具或測試還會用）
+6. 產出一支給擁有者自己檢查與執行的 PowerShell 腳本 work/codex/cache-cleanup/remove-candidates.ps1，你不要執行它。要求：預設只列出將刪除的路徑與大小，不做任何刪除，要加明確的參數才會刪；只處理「可以刪」清單裡的路徑；路徑寫完整，不含萬用字元與變數拼接；遇到 state/conversion-cache 以外的路徑、保留清單裡的路徑、存檔路徑就拒絕並停止。
+
+不能做的事：不刪除、不搬移、不改名、不修改 state 與 data 底下任何檔案。不執行上面那支腳本。不啟動遊戲或伺服器。不打開存檔。報告裡不寫出 Windows 使用者名稱。
+
+產出 work/codex/cache-cleanup/report.md，結論放最前面（可以省多少空間、一定要留多少）。只提交並推送 work/codex/cache-cleanup/，然後停下來等擁有者。

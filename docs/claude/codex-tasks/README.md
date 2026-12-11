@@ -19,6 +19,7 @@
 | 13-sheet-lookups | 靜態查表：技能解鎖、血量公式、離開開場區域、任務戰鬥對照等八項 | medium | 不會 |
 | 14-data-config-inventory | data、config、state 的上傳前盤點：大小、分類、機密掃描、建議清單。只盤點，提交要等擁有者回覆 | medium | 不會 |
 | 15-data-config-upload | 擁有者同意後把 config 與主線會讀的 data 提交到 main，並量測主線會讀的轉換快取 | medium | 不會 |
+| 16-cache-cleanup-list | 轉換快取與 state 的可刪除清單：主線會讀哪些、哪些只有舊用戶端用。只列清單，擁有者自己刪 | medium | 不會 |
 
 用工具執行：`python tools/claude/run_codex.py --tasks 1 2`。它會把 00 和選定的任務接起來，用 gpt-6.1-sol 執行。
 手動執行：把 00 的內容和任務的內容依序貼進 Codex。
