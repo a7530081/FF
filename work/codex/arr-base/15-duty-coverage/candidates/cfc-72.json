@@ -1,0 +1,847 @@
+{
+ "schemaVersion": 1,
+ "tool": "lane-duty/2026-12-07.1",
+ "status": "candidate-data; engineering only; nothing verified in the client; names verbatim from the installed TC sheets",
+ "duty": {
+  "cfc": 72,
+  "tcName": "真 利維坦殲滅戰",
+  "nameSource": "client_sheet",
+  "dutyClass": "trial",
+  "territoryType": 281,
+  "territoryName": "o1fa",
+  "bg": "o1fa",
+  "placeName": "對利維坦雙體船",
+  "instanceContentRow": 20017,
+  "contentMemberTypeId": 3,
+  "totalPlayers": 8,
+  "parties": 1,
+  "rolesPerPartySheet": {
+   "tank": 2,
+   "healer": 2,
+   "melee": 2,
+   "ranged": 2
+  },
+  "rolesNote": "sheet value; order tank/healer/melee/ranged INFERRED",
+  "levelRequired": 50,
+  "levelSync": 50,
+  "timeLimitMin": 60,
+  "allowUndersized": true,
+  "unlock": {
+   "msqQuest": {
+    "id": 66897,
+    "tcName": "決戰利姆薩・羅敏薩",
+    "param": "INSTANCEDUNGEON0",
+    "order": 240
+   },
+   "cfcUnlockQuest": null,
+   "note": "the MSQ quest has an INSTANCEDUNGEON# parameter naming this duty (parameter meaning INFERRED); CFC.UnlockQuest is empty for this row"
+  },
+  "dawnContentRow": null,
+  "dawnNote": "NO DawnContent row: the client Duty Support window cannot list this duty; entry path must be the Duty Finder (or an NPC event) with server-side recruited members"
+ },
+ "instanceContent": {
+  "readAndCrossChecked": {
+   "TimeLimitmin": 60,
+   "WinBGM": 18,
+   "BGM": 203,
+   "ContentFinderCondition": 72,
+   "InstanceContentType": 4
+  },
+  "inferredColumns": {
+   "FinalBossExp": 1170,
+   "InstanceContentRewardItem": 35,
+   "Cutscene": 470,
+   "FinalBossCurrencyA": 15,
+   "NewPlayerBonusA": 75
+  },
+  "inferenceNote": "pinned schema state/test-work/story-schemas/InstanceContent.yml; docs/dungeon-audio.md warns that equal column counts do not prove alignment. Only TimeLimit/WinBGM/BGM/CFC/type were cross-checked (catalogue and audio docs). 'BNpcBaseBoss' holds a BNpcName id (it equals the encounter key of the final boss: INFERRED); BossExp/Cutscene/LGBEventRange/Unknown6 are INFERRED labels.",
+  "bossNameLink": {
+   "bnpcNameId": null,
+   "tcName": null,
+   "tier": "INFERRED"
+  },
+  "lgbEventRangeMatch": []
+ },
+ "text": {
+  "instanceContentTextData": [
+   {
+    "id": 5200,
+    "text": "被光明所污染的人們，你們竟敢侵入我的領域！",
+    "linkedAs": [
+     "ObjectiveStart"
+    ]
+   },
+   {
+    "id": 5201,
+    "text": "藍色純淨的大海將會清掃一切污穢！",
+    "linkedAs": []
+   },
+   {
+    "id": 5202,
+    "text": "水之力乃是淨化一切的力量！\n我的巨浪無人能敵！",
+    "linkedAs": []
+   },
+   {
+    "id": 5203,
+    "text": "竟然對我賣弄小伎倆？\n愚蠢！就讓你們見識一下大海的真正力量！",
+    "linkedAs": []
+   },
+   {
+    "id": 5204,
+    "text": "這就是光明的加護？\n我的力量……如泡沫一般消散……",
+    "linkedAs": []
+   },
+   {
+    "id": 5205,
+    "text": "屬性轉換乙太",
+    "linkedAs": [
+     "ObjectiveEnd"
+    ]
+   }
+  ],
+  "ranges": "full id range from the lowest to the highest of the four linked ids, non-empty rows only; for trials the linked 'objective' ids are boss speech lines, not objectives",
+  "leavePromptRows": [
+   {
+    "id": 1,
+    "text": "要離開〔…〕嗎？"
+   },
+   {
+    "id": 2,
+    "text": "單獨離開"
+   },
+   {
+    "id": 3,
+    "text": "全體離開"
+   },
+   {
+    "id": 4,
+    "text": "取消"
+   },
+   {
+    "id": 5,
+    "text": "打倒〔…〕"
+   }
+  ],
+  "tier": "client_sheet"
+ },
+ "rewards": {
+  "instanceContentRewardItemRow": {
+   "Column0": -1,
+   "Column1": -1
+  },
+  "columns": "raw (item ids / counts not decoded: meaning unknown-to-measure)",
+  "exp_gil": {
+   "FinalBossExp": 1170
+  },
+  "tier": "client_sheet values, INFERRED column meaning"
+ },
+ "audio": {
+  "bgmOverride": 203,
+  "winBgm": 18,
+  "territoryBgm": "see docs/dungeon-audio.md (TerritoryType BGM -> BGMSituation); not re-read here",
+  "tier": "client_sheet"
+ },
+ "cutscene": {
+  "cutsceneRow": 470,
+  "tier": "INFERRED",
+  "note": "InstanceContent column labelled Cutscene by the pinned schema; whether it is the entry or the clear cutscene is unknown-to-measure"
+ },
+ "directorSheets": {
+  "ContentTodo": null,
+  "ContentDirectorBattleTalk": null,
+  "ContentDirectorManagedSG": null,
+  "note": "read with a local subrow reader (work/lane-duty/tools/build_duties.py read_sub); raw values",
+  "tier": "client_sheet"
+ },
+ "layout": {
+  "source": "D:\\Download\\nj4h96\\scenes\\lgb\\ffxiv\\020000\\310e24a4_2_0000017c3800.json",
+  "tier": "client_layout",
+  "gap": null,
+  "popRanges": [],
+  "popRangeNote": "which PopRange is the arrival point is unknown-to-measure (InitZone PopRange field @0xc); candidates only",
+  "eventRanges": [],
+  "mapRangeCount": 1
+ },
+ "eventObjects": [
+  {
+   "instanceId": 4600282,
+   "eobjBase": 2003496,
+   "tcName": null,
+   "layer": "LVD_gimmick_01",
+   "position": [
+    4.2403,
+    0.0257,
+    2.3066
+   ],
+   "layerSets": null,
+   "boundInstanceId": null,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 4600283,
+   "eobjBase": 2003497,
+   "tcName": null,
+   "layer": "LVD_gimmick_01",
+   "position": [
+    0.073,
+    0.0257,
+    3.7295
+   ],
+   "layerSets": null,
+   "boundInstanceId": null,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 4600284,
+   "eobjBase": 2003498,
+   "tcName": "魔法障壁發動器",
+   "layer": "LVD_gimmick_01",
+   "position": [
+    -0.068,
+    0.0257,
+    18.8298
+   ],
+   "layerSets": null,
+   "boundInstanceId": null,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 4600356,
+   "eobjBase": 2003499,
+   "tcName": null,
+   "layer": "LVD_gimmick_01",
+   "position": [
+    -0.4278,
+    0.0257,
+    -1.6024
+   ],
+   "layerSets": null,
+   "boundInstanceId": null,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 4600361,
+   "eobjBase": 2003503,
+   "tcName": null,
+   "layer": "LVD_gimmick_01",
+   "position": [
+    -4.7215,
+    0.0257,
+    -0.558
+   ],
+   "layerSets": null,
+   "boundInstanceId": null,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 4600249,
+   "eobjBase": 2000182,
+   "tcName": null,
+   "layer": "LVD_zone_01",
+   "position": [
+    2.5598,
+    0.0257,
+    16.6058
+   ],
+   "layerSets": null,
+   "boundInstanceId": null,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 4600461,
+   "eobjBase": 2000139,
+   "tcName": "退出點",
+   "layer": "LVD_zone_01",
+   "position": [
+    0.0,
+    0.0257,
+    -15.0
+   ],
+   "layerSets": null,
+   "boundInstanceId": null,
+   "tier": "client_layout"
+  }
+ ],
+ "eventNpcs": [],
+ "coffers": {
+  "markers": [
+   {
+    "instanceId": 4637281,
+    "layer": "LVD_treasure_02",
+    "position": [
+     0.0201,
+     0.0307,
+     -12.7182
+    ],
+    "treasureRow": 309,
+    "baseIdField": 309,
+    "tier": "client_layout",
+    "note": "treasure row = BaseId",
+    "observed": "layout-only",
+    "layoutOnlyNote": "layout-only, may belong to the sibling territory (the bg is shared with other territory ids) or to an inactive layer set; no AkuTrack Treasure observation with this row in this territory"
+   }
+  ],
+  "observedLootTables": [],
+  "crossCheck": []
+ },
+ "exit": {
+  "observedExitObjects": [
+   {
+    "eobjBase": 2000139,
+    "tcName": "退出點",
+    "position": [
+     0.0,
+     0.026,
+     -15.0
+    ],
+    "tier": "observation_cluster"
+   }
+  ],
+  "layoutExitMarkers": null,
+  "note": "EObj base 2000139 is the exit object (TC name 退出點, read from EObjName). Not present in the baked markers of s1d1/f1d1/w1d1; instanced exit position: see observed rows (empty = unknown-to-measure)"
+ },
+ "rooms": [],
+ "monsterGroups": [],
+ "observedOnlyNames": [
+  {
+   "bnpcNameId": 2505,
+   "tcName": "利維坦",
+   "bnpcBase": 2765,
+   "rows": 2,
+   "centroid": [
+    -1.215,
+    0.026,
+    -3.32
+   ],
+   "bbox": [
+    [
+     -1.215,
+     0.026,
+     -3.32
+    ],
+    [
+     -1.215,
+     0.026,
+     -3.32
+    ]
+   ],
+   "samples": [
+    [
+     -1.21,
+     0.03,
+     -3.32
+    ],
+    [
+     -1.21,
+     0.03,
+     -3.32
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
+  },
+  {
+   "bnpcNameId": 2550,
+   "tcName": "利維坦",
+   "bnpcBase": 2663,
+   "rows": 9,
+   "centroid": [
+    1.5,
+    0.013,
+    -8.698
+   ],
+   "bbox": [
+    [
+     -14.59,
+     0.006,
+     -19.643
+    ],
+    [
+     14.598,
+     0.031,
+     13.0
+    ]
+   ],
+   "samples": [
+    [
+     0.03,
+     0.03,
+     -19.64
+    ],
+    [
+     -14.59,
+     0.01,
+     -13.0
+    ],
+    [
+     14.0,
+     0.01,
+     0.0
+    ],
+    [
+     14.6,
+     0.01,
+     -13.0
+    ],
+    [
+     0.03,
+     0.03,
+     -19.64
+    ],
+    [
+     -14.59,
+     0.01,
+     -13.0
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
+  },
+  {
+   "bnpcNameId": 2550,
+   "tcName": "利維坦",
+   "bnpcBase": 2695,
+   "rows": 4,
+   "centroid": [
+    0.0,
+    0.006,
+    0.084
+   ],
+   "bbox": [
+    [
+     -7.0,
+     0.006,
+     -19.902
+    ],
+    [
+     7.0,
+     0.006,
+     19.988
+    ]
+   ],
+   "samples": [
+    [
+     7.0,
+     0.01,
+     -19.9
+    ],
+    [
+     -7.0,
+     0.01,
+     -19.7
+    ],
+    [
+     7.0,
+     0.01,
+     19.95
+    ],
+    [
+     -7.0,
+     0.01,
+     19.99
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
+  },
+  {
+   "bnpcNameId": 2550,
+   "tcName": "利維坦",
+   "bnpcBase": 2696,
+   "rows": 57,
+   "centroid": [
+    -0.853,
+    0.003,
+    -0.081
+   ],
+   "bbox": [
+    [
+     -13.954,
+     -0.0,
+     -19.902
+    ],
+    [
+     12.484,
+     0.026,
+     19.988
+    ]
+   ],
+   "samples": [
+    [
+     -3.44,
+     0.03,
+     -3.52
+    ],
+    [
+     12.48,
+     0.0,
+     -9.77
+    ],
+    [
+     8.06,
+     0.0,
+     -2.93
+    ],
+    [
+     -9.99,
+     0.01,
+     -2.42
+    ],
+    [
+     -0.76,
+     0.01,
+     16.71
+    ],
+    [
+     3.55,
+     0.0,
+     0.33
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
+  },
+  {
+   "bnpcNameId": 2551,
+   "tcName": "利維坦的尾巴",
+   "bnpcBase": 2694,
+   "rows": 9,
+   "centroid": [
+    4.927,
+    0.008,
+    -4.333
+   ],
+   "bbox": [
+    [
+     -14.423,
+     0.006,
+     -13.0
+    ],
+    [
+     14.608,
+     0.026,
+     13.0
+    ]
+   ],
+   "samples": [
+    [
+     14.6,
+     0.01,
+     -13.0
+    ],
+    [
+     14.61,
+     0.01,
+     13.0
+    ],
+    [
+     -14.42,
+     0.01,
+     -13.0
+    ],
+    [
+     14.6,
+     0.01,
+     -13.0
+    ],
+    [
+     14.61,
+     0.01,
+     13.0
+    ],
+    [
+     -14.42,
+     0.01,
+     -13.0
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
+  },
+  {
+   "bnpcNameId": 2552,
+   "tcName": "波齒魚人",
+   "bnpcBase": 2691,
+   "rows": 19,
+   "centroid": [
+    -4.371,
+    0.006,
+    9.016
+   ],
+   "bbox": [
+    [
+     -9.133,
+     -0.0,
+     -7.252
+    ],
+    [
+     3.214,
+     0.087,
+     18.0
+    ]
+   ],
+   "samples": [
+    [
+     -7.0,
+     0.01,
+     18.0
+    ],
+    [
+     -2.43,
+     -0.0,
+     -0.17
+    ],
+    [
+     -7.8,
+     -0.0,
+     10.24
+    ],
+    [
+     -1.76,
+     -0.0,
+     9.56
+    ],
+    [
+     -5.18,
+     -0.0,
+     13.78
+    ],
+    [
+     -5.45,
+     -0.0,
+     10.82
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
+  },
+  {
+   "bnpcNameId": 2553,
+   "tcName": "波棘魚人",
+   "bnpcBase": 2692,
+   "rows": 60,
+   "centroid": [
+    2.18,
+    0.002,
+    -2.583
+   ],
+   "bbox": [
+    [
+     -14.0,
+     -0.0,
+     -18.0
+    ],
+    [
+     14.0,
+     0.006,
+     18.0
+    ]
+   ],
+   "samples": [
+    [
+     -7.0,
+     0.01,
+     -18.0
+    ],
+    [
+     -0.87,
+     -0.0,
+     2.27
+    ],
+    [
+     10.2,
+     0.01,
+     -2.23
+    ],
+    [
+     5.28,
+     -0.0,
+     14.47
+    ],
+    [
+     -14.0,
+     0.01,
+     0.0
+    ],
+    [
+     -3.92,
+     0.0,
+     -17.62
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
+  },
+  {
+   "bnpcNameId": 2554,
+   "tcName": "游渦泡沫",
+   "bnpcBase": 2693,
+   "rows": 14,
+   "centroid": [
+    0.0,
+    0.004,
+    1.857
+   ],
+   "bbox": [
+    [
+     -8.0,
+     -0.0,
+     -13.0
+    ],
+    [
+     8.0,
+     0.026,
+     13.0
+    ]
+   ],
+   "samples": [
+    [
+     8.0,
+     -0.0,
+     13.0
+    ],
+    [
+     8.0,
+     0.0,
+     -13.0
+    ],
+    [
+     -8.0,
+     -0.0,
+     13.0
+    ],
+    [
+     -8.0,
+     -0.0,
+     -13.0
+    ],
+    [
+     -8.0,
+     -0.0,
+     13.0
+    ],
+    [
+     8.0,
+     0.0,
+     -13.0
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
+  },
+  {
+   "bnpcNameId": 2608,
+   "tcName": "魔法障壁發動器",
+   "bnpcBase": 2948,
+   "rows": 2,
+   "centroid": [
+    -0.046,
+    0.816,
+    0.046
+   ],
+   "bbox": [
+    [
+     -0.046,
+     0.0,
+     0.046
+    ],
+    [
+     -0.046,
+     1.633,
+     0.046
+    ]
+   ],
+   "samples": [
+    [
+     -0.05,
+     1.63,
+     0.05
+    ],
+    [
+     -0.05,
+     0.0,
+     0.05
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
+  }
+ ],
+ "excludedByBuilder": null,
+ "bosses": [],
+ "gaps": [
+  "no encounter file for territory 281: placement tier is observation only (AkuTrack BattleNpc rows)",
+  "arrival PopRange, start/commence positions and wall/door EObj states are unknown-to-measure"
+ ],
+ "counts": {
+  "monsterGroups": 0,
+  "monsterPoints": 0,
+  "rooms": 0,
+  "eventObjects": 7,
+  "eventNpcs": 0,
+  "popRanges": 0,
+  "coffersInLayout": 1,
+  "coffersMatchedToObservation": 0,
+  "coffersLayoutOnly": 1,
+  "observedLootTables": 0,
+  "bosses": 0,
+  "bossMechanics": 0,
+  "observedOnlyNames": 9,
+  "legacyOnlyUnverifiedGroups": 0
+ },
+ "akuEventObjectBaseCounts": {
+  "2003505": {
+   "n": 63,
+   "tcName": null
+  },
+  "2003504": {
+   "n": 16,
+   "tcName": null
+  },
+  "2003498": {
+   "n": 4,
+   "tcName": "魔法障壁發動器"
+  },
+  "2000139": {
+   "n": 4,
+   "tcName": "退出點"
+  },
+  "2000182": {
+   "n": 3,
+   "tcName": null
+  },
+  "2003496": {
+   "n": 3,
+   "tcName": null
+  },
+  "2003497": {
+   "n": 3,
+   "tcName": null
+  },
+  "2003503": {
+   "n": 3,
+   "tcName": null
+  },
+  "2003499": {
+   "n": 3,
+   "tcName": null
+  }
+ },
+ "akuEventObjectNote": "AkuTrack EventObj rows are repeated observations (keys, firesand are item-like objects at varying positions): cross-check only, never placements",
+ "entrance": {
+  "tier": "INFERRED",
+  "marker": {
+   "kind": "EObj 2000182 (None)",
+   "instanceId": 4600249,
+   "position": [
+    2.5598,
+    0.0257,
+    16.6058
+   ]
+  },
+  "nearbyShortcuts": [],
+  "nearestPopRange": null,
+  "note": "INFERRED entrance side: not measured. Use as the arrival candidate only; the client's PopRange pick (InitZone @0xc) is unknown-to-measure (M4).",
+  "distanceToExitObject": 31.7
+ }
+}

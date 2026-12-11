@@ -1,0 +1,431 @@
+{
+ "schemaVersion": 1,
+ "tool": "lane-duty/2026-12-07.1",
+ "status": "candidate-data; engineering only; nothing verified in the client; names verbatim from the installed TC sheets",
+ "duty": {
+  "cfc": 77,
+  "tcName": "真 拉姆殲滅戰",
+  "nameSource": "client_sheet",
+  "dutyClass": "trial",
+  "territoryType": 374,
+  "territoryName": "f1fb",
+  "bg": "f1fb",
+  "placeName": "神判古樹",
+  "instanceContentRow": 20022,
+  "contentMemberTypeId": 3,
+  "totalPlayers": 8,
+  "parties": 1,
+  "rolesPerPartySheet": {
+   "tank": 2,
+   "healer": 2,
+   "melee": 2,
+   "ranged": 2
+  },
+  "rolesNote": "sheet value; order tank/healer/melee/ranged INFERRED",
+  "levelRequired": 50,
+  "levelSync": 50,
+  "timeLimitMin": 60,
+  "allowUndersized": true,
+  "unlock": {
+   "msqQuest": {
+    "id": 69421,
+    "tcName": "制裁之雷",
+    "param": "INSTANCEDUNGEON0",
+    "order": 250
+   },
+   "cfcUnlockQuest": null,
+   "note": "the MSQ quest has an INSTANCEDUNGEON# parameter naming this duty (parameter meaning INFERRED); CFC.UnlockQuest is empty for this row"
+  },
+  "dawnContentRow": null,
+  "dawnNote": "NO DawnContent row: the client Duty Support window cannot list this duty; entry path must be the Duty Finder (or an NPC event) with server-side recruited members"
+ },
+ "instanceContent": {
+  "readAndCrossChecked": {
+   "TimeLimitmin": 60,
+   "WinBGM": 18,
+   "BGM": 221,
+   "ContentFinderCondition": 77,
+   "InstanceContentType": 4
+  },
+  "inferredColumns": {
+   "FinalBossExp": 1170,
+   "InstanceContentRewardItem": 33,
+   "Cutscene": 561,
+   "FinalBossCurrencyA": 15,
+   "NewPlayerBonusA": 75
+  },
+  "inferenceNote": "pinned schema state/test-work/story-schemas/InstanceContent.yml; docs/dungeon-audio.md warns that equal column counts do not prove alignment. Only TimeLimit/WinBGM/BGM/CFC/type were cross-checked (catalogue and audio docs). 'BNpcBaseBoss' holds a BNpcName id (it equals the encounter key of the final boss: INFERRED); BossExp/Cutscene/LGBEventRange/Unknown6 are INFERRED labels.",
+  "bossNameLink": {
+   "bnpcNameId": null,
+   "tcName": null,
+   "tier": "INFERRED"
+  },
+  "lgbEventRangeMatch": []
+ },
+ "text": {
+  "instanceContentTextData": [
+   {
+    "id": 6200,
+    "text": "很好，光明的化身，你很有勇氣。\n不過實力究竟如何，就讓我來考驗一下吧！",
+    "linkedAs": [
+     "ObjectiveStart"
+    ]
+   },
+   {
+    "id": 6201,
+    "text": "在我的制裁面前，你能證明自己說過的言論嗎？",
+    "linkedAs": []
+   },
+   {
+    "id": 6202,
+    "text": "這場戰鬥會將會決定你的命運。\n你有足夠的力量抵抗住我的憤怒嗎？！",
+    "linkedAs": []
+   },
+   {
+    "id": 6203,
+    "text": "仲裁之時已至……\n出來吧！我的影子！",
+    "linkedAs": []
+   },
+   {
+    "id": 6204,
+    "text": "你究竟是什麼人？……\n這就是人類的可能性嗎……",
+    "linkedAs": []
+   },
+   {
+    "id": 6205,
+    "text": "天光在上，你們將得到我公正嚴明的制裁！",
+    "linkedAs": [
+     "ObjectiveEnd"
+    ]
+   }
+  ],
+  "ranges": "full id range from the lowest to the highest of the four linked ids, non-empty rows only; for trials the linked 'objective' ids are boss speech lines, not objectives",
+  "leavePromptRows": [
+   {
+    "id": 1,
+    "text": "要離開〔…〕嗎？"
+   },
+   {
+    "id": 2,
+    "text": "單獨離開"
+   },
+   {
+    "id": 3,
+    "text": "全體離開"
+   },
+   {
+    "id": 4,
+    "text": "取消"
+   },
+   {
+    "id": 5,
+    "text": "打倒〔…〕"
+   }
+  ],
+  "tier": "client_sheet"
+ },
+ "rewards": {
+  "instanceContentRewardItemRow": {
+   "Column0": -1,
+   "Column1": -1
+  },
+  "columns": "raw (item ids / counts not decoded: meaning unknown-to-measure)",
+  "exp_gil": {
+   "FinalBossExp": 1170
+  },
+  "tier": "client_sheet values, INFERRED column meaning"
+ },
+ "audio": {
+  "bgmOverride": 221,
+  "winBgm": 18,
+  "territoryBgm": "see docs/dungeon-audio.md (TerritoryType BGM -> BGMSituation); not re-read here",
+  "tier": "client_sheet"
+ },
+ "cutscene": {
+  "cutsceneRow": 561,
+  "tier": "INFERRED",
+  "note": "InstanceContent column labelled Cutscene by the pinned schema; whether it is the entry or the clear cutscene is unknown-to-measure"
+ },
+ "directorSheets": {
+  "ContentTodo": null,
+  "ContentDirectorBattleTalk": null,
+  "ContentDirectorManagedSG": null,
+  "note": "read with a local subrow reader (work/lane-duty/tools/build_duties.py read_sub); raw values",
+  "tier": "client_sheet"
+ },
+ "layout": {
+  "source": "D:\\Download\\nj4h96\\scenes\\lgb\\ffxiv\\020000\\322899b2_1_00001e088680.json",
+  "tier": "client_layout",
+  "gap": null,
+  "popRanges": [],
+  "popRangeNote": "which PopRange is the arrival point is unknown-to-measure (InitZone PopRange field @0xc); candidates only",
+  "eventRanges": [],
+  "mapRangeCount": 1
+ },
+ "eventObjects": [
+  {
+   "instanceId": 4712006,
+   "eobjBase": 2000182,
+   "tcName": null,
+   "layer": "LVD_zone_01",
+   "position": [
+    5.0262,
+    74.9947,
+    16.0393
+   ],
+   "layerSets": null,
+   "boundInstanceId": null,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 4712009,
+   "eobjBase": 2000139,
+   "tcName": "退出點",
+   "layer": "LVD_zone_01",
+   "position": [
+    0.0,
+    75.0,
+    -7.6719
+   ],
+   "layerSets": null,
+   "boundInstanceId": null,
+   "tier": "client_layout"
+  }
+ ],
+ "eventNpcs": [],
+ "coffers": {
+  "markers": [
+   {
+    "instanceId": 4769861,
+    "layer": "LVD_treasure_01",
+    "position": [
+     0.0,
+     75.09,
+     0.0
+    ],
+    "treasureRow": 340,
+    "baseIdField": 340,
+    "tier": "client_layout",
+    "note": "treasure row = BaseId",
+    "observed": "layout-only",
+    "layoutOnlyNote": "layout-only, may belong to the sibling territory (the bg is shared with other territory ids) or to an inactive layer set; no AkuTrack Treasure observation with this row in this territory"
+   }
+  ],
+  "observedLootTables": [],
+  "crossCheck": []
+ },
+ "exit": {
+  "observedExitObjects": [
+   {
+    "eobjBase": 2000139,
+    "tcName": "退出點",
+    "position": [
+     0.0,
+     75.0,
+     -7.672
+    ],
+    "tier": "observation_cluster"
+   }
+  ],
+  "layoutExitMarkers": null,
+  "note": "EObj base 2000139 is the exit object (TC name 退出點, read from EObjName). Not present in the baked markers of s1d1/f1d1/w1d1; instanced exit position: see observed rows (empty = unknown-to-measure)"
+ },
+ "rooms": [],
+ "monsterGroups": [],
+ "observedOnlyNames": [
+  {
+   "bnpcNameId": 2832,
+   "tcName": "拉姆",
+   "bnpcBase": 2987,
+   "rows": 4,
+   "centroid": [
+    -0.008,
+    75.087,
+    -0.008
+   ],
+   "bbox": [
+    [
+     -0.015,
+     75.084,
+     -0.015
+    ],
+    [
+     0.0,
+     75.09,
+     0.0
+    ]
+   ],
+   "samples": [
+    [
+     0.0,
+     75.08,
+     0.0
+    ],
+    [
+     -0.02,
+     75.09,
+     -0.02
+    ],
+    [
+     0.0,
+     75.08,
+     0.0
+    ],
+    [
+     -0.02,
+     75.09,
+     -0.02
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
+  },
+  {
+   "bnpcNameId": 2832,
+   "tcName": "拉姆",
+   "bnpcBase": 2988,
+   "rows": 2,
+   "centroid": [
+    4.951,
+    75.0,
+    3.834
+   ],
+   "bbox": [
+    [
+     4.951,
+     75.0,
+     3.834
+    ],
+    [
+     4.951,
+     75.0,
+     3.834
+    ]
+   ],
+   "samples": [
+    [
+     4.95,
+     75.0,
+     3.83
+    ],
+    [
+     4.95,
+     75.0,
+     3.83
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
+  },
+  {
+   "bnpcNameId": 2833,
+   "tcName": "仲裁者之影",
+   "bnpcBase": 2989,
+   "rows": 10,
+   "centroid": [
+    1.699,
+    74.702,
+    0.902
+   ],
+   "bbox": [
+    [
+     -15.287,
+     74.7,
+     -17.623
+    ],
+    [
+     15.477,
+     74.709,
+     9.033
+    ]
+   ],
+   "samples": [
+    [
+     15.48,
+     74.71,
+     9.03
+    ],
+    [
+     -13.94,
+     74.7,
+     8.98
+    ],
+    [
+     0.76,
+     74.7,
+     -16.38
+    ],
+    [
+     14.12,
+     74.7,
+     7.82
+    ],
+    [
+     15.48,
+     74.71,
+     9.03
+    ],
+    [
+     -13.94,
+     74.7,
+     8.98
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
+  }
+ ],
+ "excludedByBuilder": null,
+ "bosses": [],
+ "gaps": [
+  "no encounter file for territory 374: placement tier is observation only (AkuTrack BattleNpc rows)",
+  "arrival PopRange, start/commence positions and wall/door EObj states are unknown-to-measure"
+ ],
+ "counts": {
+  "monsterGroups": 0,
+  "monsterPoints": 0,
+  "rooms": 0,
+  "eventObjects": 2,
+  "eventNpcs": 0,
+  "popRanges": 0,
+  "coffersInLayout": 1,
+  "coffersMatchedToObservation": 0,
+  "coffersLayoutOnly": 1,
+  "observedLootTables": 0,
+  "bosses": 0,
+  "bossMechanics": 0,
+  "observedOnlyNames": 3,
+  "legacyOnlyUnverifiedGroups": 0
+ },
+ "akuEventObjectBaseCounts": {
+  "2004106": {
+   "n": 63,
+   "tcName": null
+  },
+  "2000182": {
+   "n": 2,
+   "tcName": null
+  },
+  "2000139": {
+   "n": 2,
+   "tcName": "退出點"
+  }
+ },
+ "akuEventObjectNote": "AkuTrack EventObj rows are repeated observations (keys, firesand are item-like objects at varying positions): cross-check only, never placements",
+ "entrance": {
+  "tier": "INFERRED",
+  "marker": {
+   "kind": "EObj 2000182 (None)",
+   "instanceId": 4712006,
+   "position": [
+    5.0262,
+    74.9947,
+    16.0393
+   ]
+  },
+  "nearbyShortcuts": [],
+  "nearestPopRange": null,
+  "note": "INFERRED entrance side: not measured. Use as the arrival candidate only; the client's PopRange pick (InitZone @0xc) is unknown-to-measure (M4).",
+  "distanceToExitObject": 24.2
+ }
+}

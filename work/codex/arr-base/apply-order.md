@@ -21,4 +21,6 @@
 
 四組 JobSim 的實跑檔和 SHA-256 見 10c。之後只重驗既有檔案雜湊的層，驗證紀錄內會載明。套用修補、規則測試通過與原版實機須分別記錄。
 
-B2 在 07d 後套 quest-battle-coverage/apply-07e.py，以 matrix.json 的 103 組配對核對勝敗。規則探針及原版前端狀態機重跑方式見該層 report.md。
+B2 在 07d 後以 quest-battle-coverage/apply-07e.py 套用 07e-battle-results.patch，以 matrix.json 的 103 組配對核對勝敗。規則探針及原版前端狀態機重跑方式見該層 report.md。
+
+B3 在 07e 後用 15-duty-coverage/apply-15.py 套用 15-duty-coverage.patch。使用該目錄 verify.py 隔離跑 Duty、Quests 與地形，清單內 17 個 candidates 供實機交叉比對。

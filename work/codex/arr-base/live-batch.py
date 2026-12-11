@@ -23,7 +23,20 @@ def generate():
             action += '，目標 ' + '、'.join(targets)
         source = f"scenes/{r['id']}.json 的 interactions[].headScene／playPlan" if 'scene-order' in r['graphGapsAtRoadmapBaseline'] else f"definitions-e25d.json 的 questId={r['id']}、steps[].seq／type"
         if r.get('coverage'):
-            action += '。' + '、'.join(dict.fromkeys(e['observe'] for e in r['coverage']))
+            checks = []
+            for item in r['coverage']:
+                fields = item['fields']
+                detail = ''
+                if 'battle' in fields:
+                    detail = f" QB{fields['battle']}"
+                elif 'cfc' in fields:
+                    detail = f" CFC{fields['cfc']}／區域 {fields['territory']}"
+                elif fields.get('measure'):
+                    detail = '，優先互動 ' + '、'.join(map(str, fields['measure']))
+                elif 'category' in fields:
+                    detail = '，' + fields['category']
+                checks.append(item['observe'] + detail)
+            action += '。' + '；'.join(dict.fromkeys(checks))
             source = '；'.join(dict.fromkeys(e['inspect'] for e in r['coverage']))
         lines.append(f"|{location}|{r['id']} {r['name']}，{action}|同場確認正確目標、完成條件與更新後的階段；失敗先查 {source}。|")
     return '\n'.join(lines)+'\n'
