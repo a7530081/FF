@@ -30,3 +30,5 @@ B4 在 15 後套 16-eobj-placement.patch（quest-objects/apply-16.py）；verify
 B5 是核對資料，無新增修補。執行 event-enemy-coverage/verify.py，核對事件基底與原生 Level 後再由實機確認重生。
 
 B6 只交證據，scene-coverage/index-scenes.py 逐互動分級；check-observations.py 檢查實機記錄能否定位唯一項目。
+
+B7 不新增正式修補。以 data-coverage/verify.py 比對 63 個資料缺口；三個無定義的階段保留給原生回報驗收。
