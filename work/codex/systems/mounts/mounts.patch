@@ -1,0 +1,43 @@
+diff --git a/src/Reimagined.Runs/RunService.Travel.cs b/src/Reimagined.Runs/RunService.Travel.cs
+index c33a2c3..42c72ba 100644
+--- a/src/Reimagined.Runs/RunService.Travel.cs
++++ b/src/Reimagined.Runs/RunService.Travel.cs
+@@ -340,7 +340,14 @@ public sealed partial class RunService
+         var career = Own(state, operation); var st = TravelOf(career);
+         switch (mode)
+         {
+-            case "swim": if (st.Mounted != 0 && st.Flying) return TravelOutcome.No("water", "flying"); st.Mounted = 0; st.Passengers.Clear(); st.Swimming = true; break;
++            case "swim":
++                if (st.Mounted != 0 && st.Flying) return TravelOutcome.No("water", "flying");
++                var released = st.Passengers.Keys.ToList();
++                st.Mounted = 0;
++                st.Passengers.Clear();
++                st.CompanionMounts.Clear();
++                st.Swimming = true;
++                return Fill("water", career, st, TCat(), released: released);
+             case "dive" when fromFlight && st.Flying: if (!diveAllowed) return TravelOutcome.No("water", "diving-not-allowed"); st.Flying = false; st.Diving = true; break;
+             case "dive": if (!st.Swimming) return TravelOutcome.No("water", "not-swimming"); if (!diveAllowed) return TravelOutcome.No("water", "diving-not-allowed"); st.Diving = true; break;
+             case "surface": st.Diving = false; break;
+diff --git a/tests/Reimagined.Travel.Checks/Program.cs b/tests/Reimagined.Travel.Checks/Program.cs
+index 13cb547..ef9bd70 100644
+--- a/tests/Reimagined.Travel.Checks/Program.cs
++++ b/tests/Reimagined.Travel.Checks/Program.cs
+@@ -278,6 +278,18 @@ Check("flight_flag_is_cleared_by_force_dismount_and_zone_change_without_unlock",
+ });
+ 
+ // ------------------------------------------------------------------------------------------------------ water
++Check("swimming_dismounts_passengers_and_independent_party_mounts", () =>
++{
++    var service = Fresh("swim-group", 140);
++    service.UnlockMount(Op(), mountIds.Duo);
++    service.Mount(Op(), mountIds.Duo, Field());
++    var seated = service.SeatCompanions(Op(), ["seat", "other"], Field());
++    True(seated.Passengers.ContainsKey("seat") && seated.CompanionMounts!.ContainsKey("other"), "party mounted");
++    var result = service.Water(Op(), "swim", true);
++    True(result.Accepted && result.Mounted == 0 && result.Released.SequenceEqual(["seat"]), "release passengers");
++    True(result.Passengers.Count == 0 && result.CompanionMounts!.Count == 0, "clear both mount lists");
++});
++
+ Check("swim_dive_surface_states_and_speeds", () =>
+ {
+     var s = Fresh("w", 140); s.UnlockMount(Op(), mountIds.Gobu); s.Mount(Op(), mountIds.Gobu, Field());
