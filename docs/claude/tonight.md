@@ -1,13 +1,23 @@
 # 今晚的開工流程
 
 寫給負責調度的 Claude Code。先讀完這一份，再讀 dispatch.md 的「Claude Code 這邊怎麼省額度」。
-這裡和 AGENTS.md 衝突時以 AGENTS.md 為準，並告訴擁有者。這份流程依對話紀錄寫成，和磁碟不一致時以磁碟為準。
+這裡和 AGENTS.md 衝突時以 AGENTS.md 為準，並告訴擁有者。這份流程依對話紀錄寫成，和磁碟不一致時以磁碟為準。12 月 11 日對照實際程式後的修正在 code-check.md。
 
 你的角色是調度。自己只做三種事：機械性的 git 與檔案工作、審核與套用修補檔、實機線。量大的離線工作一律交給 Codex。
 每個階段結束都用三到五行向擁有者回報，標了「停」的地方要等擁有者回覆。
 
 全程規則：不安裝、不下載、不刪除。不碰 state/original-client 與 state/server-v31/careers.json。不用 17431 連接埠。只連本機。
 遊戲安裝資料夾與素材包唯讀。電腦在上次中斷後重新開機過，沒有殘留程序，不必清場。
+
+## 最先讀：對照實際程式後的修正
+
+第一個還原點上傳後，docs/claude 的內容已經逐項對照過實際程式，結果在 code-check.md。**先讀那一份的第 2 節，再往下做。** 和這份流程衝突時以 code-check.md 為準。重點：
+
+- 角色出生在主城，不在開場區，沒有「離開開場區」要做。過場動畫卡在能力清單，不是卡在播放。
+- 順序改成：先套用 claude/offline-01 的小修正，再做事件敵人的規則端接線，然後才是過場動畫能力。
+- 前端與規則端的能力清單要同一批改，改完跑 `python tools/claude/check_capabilities.py`（在 claude/offline-01）。
+- work/lane-flight 與 work/original-client-study 是執行時會用到的，搬移或刪除前看 code-check.md 第 6 節。
+- 取回這一份：`git fetch origin claude/handbook`，再 `git checkout FETCH_HEAD -- docs/claude`。
 
 ## 開始前：Codex 是不是已經先做過
 

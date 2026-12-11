@@ -1,14 +1,14 @@
 # docs/claude 是什麼
 
 這個資料夾是在專案外面整理出來的說明與指令，給接手的 Claude Code、Codex 與擁有者看。
-全部依對話紀錄與公開資料寫成，沒有對過實際磁碟。和磁碟上的事實不一致時，以磁碟為準，並把差異記下來。
+除了 code-check.md 以外，全部依對話紀錄與公開資料寫成，沒有對過實際磁碟。code-check.md 是 12 月 11 日對照第一個還原點的程式寫的。和磁碟上的事實不一致時，以磁碟為準，並把差異記下來。
 和 AGENTS.md 衝突時，以 AGENTS.md 為準。
 
 ## 從哪裡開始
 
 | 你是誰 | 先讀 |
 | --- | --- |
-| 今晚負責調度的 Claude Code | tonight.md，再讀 dispatch.md |
+| 今晚負責調度的 Claude Code | tonight.md，再讀 code-check.md 第 2 節，然後 dispatch.md |
 | 先拿到整份說明的 Codex | codex-start.md，照它一段一段做。handbook.md 只當背景查 |
 | 被交付單項任務的 Codex | 你收到的提示詞已經完整，不必再讀別的 |
 | 要實作某一包功能 | packages/README.md 的「依解開多少任務重排的順序」，再讀那一包、research 裡對應的小節、live-measurements.md 裡對應的一段 |
@@ -19,6 +19,7 @@
 | 路徑 | 內容 |
 | --- | --- |
 | tonight.md | 今晚的開工流程，分階段，寫給負責調度的一方 |
+| code-check.md | 第一個還原點上傳後對照實際程式的修正，附行號。和其他檔案衝突時以它為準 |
 | codex-start.md | 擁有者先把整份說明交給 Codex 時的流程：上傳、13 項離線任務、狀態檔草稿、交接 |
 | dispatch.md | 誰做什麼、用哪個模型、怎麼省額度、兩邊都是桌面版時要注意的事 |
 | handbook.md | 專案總整理全文：目標、架構、時間線、現況、搬移清單、卡點解法、交接 |
