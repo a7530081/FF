@@ -7,3 +7,10 @@
 R6 已接通關推進，R8 數值已接而外觀仍缺，其餘前端缺口逐項標示。
 AGENTS.md 已量測大小與行數，舊 Godot 與抽選段落由後續修訂取消。
 產出 inventory/report.md、modified.csv、gitignore.txt；實機狀態仍 OPEN。
+
+## 任務 2：建置與測試基線
+三套件建置成功，Quests 42/42；其餘因輸出範圍或真實存檔限制未執行。
+不把已知計時、401 及商城失敗視為已修，詳 baseline/baseline.md。
+原測試保持原樣；原始日誌只留本機，不提交含實際使用者路徑的訊息。
+## 第 3 段：狀態檔草稿
+STATE、HANDOFF、TASKS 草稿均在 state-drafts/，未改根目錄狀態檔。

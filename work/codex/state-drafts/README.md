@@ -1,0 +1,1 @@
+僅保存草稿，未放到專案根目錄。模板的無提交已被本次推送取代；模板循環規格檔案不存在；Runs/Server/Python 尚未重跑。E25-A 中斷線盤點見 inventory/report.md；任務排序待 unlock 結果修正。
