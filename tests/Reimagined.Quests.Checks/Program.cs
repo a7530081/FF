@@ -546,6 +546,8 @@ Check("e25b_interact_family_instances_and_use_action_at_location", () =>
     var q = Syn(9005, new QuestStepDef(1, "interact-eobj", [], []) { TargetEobjs = [2000001], Qty = 3, TodoCounter = "UI8BL" },
                       new QuestStepDef(2, "use-action-at-location", [], []) { TargetEobjs = [2000002], ActionIds = [123] });
     var (r, l) = SynLog(q);
+    Eq("missing-eobj-instance", r.Interact(l, q, 2000001).Reason, "missing instance cannot earn credit");
+    Eq("missing-eobj-instance", r.Interact(l, q, 2000001, -1).Reason, "negative instance");
     True(r.Interact(l, q, 2000001, 11).Ok && r.Interact(l, q, 2000001, 12).Ok && l.Active[9005].Seq == 1, "two placed instances 2/3");
     Eq("already-credited", r.Interact(l, q, 2000001, 12).Reason, "same instance twice");
     True(r.Interact(l, q, 2000001, 13).Ok && l.Active[9005].Seq == 2, "third instance advances");
@@ -565,6 +567,24 @@ Check("e25b_quest_battle_result_and_duty_clear_advance_only_their_step", () =>
     Eq(0, r.DutyCleared(l, 4).Count, "another duty moves nothing");
     var moved = r.DutyCleared(l, 27);
     True(moved.Count == 1 && moved[0].QuestId == 9003 && l.Active[9003].Seq == 255, "cfc 27 advances 9003 only");
+});
+
+Check("arr_attune_intro_quests_stay_out_of_reachability", () =>
+{
+    int[] ids = [65621, 65644, 65659, 65660, 66104, 66105, 66106];
+    foreach (int id in ids)
+    {
+        var q = Q(id);
+        True(q.Capabilities.Contains("attune"), id + " requires attune");
+        True(!quests.Reachable(id), id + " remains blocked pending objective evidence");
+    }
+    True(!QuestCatalog.FrontServedCapabilities.Contains("attune"), "intro objective credit is not yet verified");
+});
+
+Check("arr_lominsa_intro_scene_order_stays_unlisted", () =>
+{
+    True(quests.Find(65643) is null, "unconfirmed scene order must not enter the rules catalog");
+    True(!quests.Reachable(65643), "unconfirmed city opening must not extend the playable route");
 });
 
 Check("e25b_attune_step_talk_needs_an_attunement", () =>
@@ -599,6 +619,110 @@ Check("e25b_quest_battle_7_waves_boss_last_win_lose_and_time_limit", () =>
     Eq("lost", r2.Tick(1800).Phase, "time limit");
     var r3 = new QuestBattleRun(def, 0); r3.Start();
     Eq("lost", r3.PlayerDown().Phase, "player KO");
+});
+
+Check("arr_67636_native_talk_requires_an_eligible_summoner", () =>
+{
+    var q = Q(67636);
+    var rules = new QuestRules(quests);
+    var log = new ClientQuestLog();
+    Eq("prerequisite", rules.AcceptBlock(log, q, "SMN", q.Level, 26), "both prerequisites required");
+    log.Completed.Add(66632);
+    Eq("prerequisite", rules.AcceptBlock(log, q, "SMN", q.Level, 26), "second prerequisite required");
+    log.Completed.Add(65964);
+    Eq("class", rules.AcceptBlock(log, q, "ACN", q.Level, 26), "base class is not summoner");
+    Eq("level", rules.AcceptBlock(log, q, "SMN", q.Level - 1, 26), "required level");
+    True(rules.AcceptBlock(log, q, "SMN", q.Level, 26) is null, "eligible summoner");
+    rules.Accept(log, q, 27);
+    Eq("wrong-npc", rules.Talk(log, q, 1014017).Reason, "optional NPC cannot complete");
+    Eq("not-an-interact-step", rules.Interact(log, q, 1006725).Reason, "NPC is not an EObj");
+    True(rules.Talk(log, q, 1006725).Ok && log.Active[q.Id].Seq == 2, "first target");
+    True(rules.Talk(log, q, 1014018).Ok && log.Active[q.Id].Seq == 255, "second target");
+    True(rules.CompleteBlock(log, q, 1006756) is null, "report at issuer");
+});
+
+Check("arr_65913_mushrooms_have_distinct_base_and_placement_identity", () =>
+{
+    var defs = JsonNode.Parse(File.ReadAllText(Path.Combine(project, "data/original-client/quests/definitions-e25c.json")))!;
+    var mushroom = defs["quests"]!.AsArray().Single(q => (int)q!["questId"]! == 65913)!;
+    var file = Path.Combine(Path.GetDirectoryName(FreshSave("mushrooms"))!, "definition.json");
+    File.WriteAllText(file, new JsonObject { ["quests"] = new JsonArray(mushroom.DeepClone()) }.ToJsonString());
+    var catalog = QuestCatalog.Load(file);
+    var q = catalog.Find(65913)!;
+    var rules = new QuestRules(catalog);
+    var log = new ClientQuestLog();
+    rules.Accept(log, q, 7);
+    var step = q.Step(1)!;
+    (int Base, int Level)[] targets = [(2000748, 3800559), (2000749, 3800562), (2000750, 3800569), (2000751, 3800617)];
+    True(step.TargetEobjPlacements.SetEquals(targets), "quest placement pairs");
+    foreach (var target in targets)
+    {
+        Eq("wrong-eobj-instance", rules.Interact(log, q, target.Base, targets.First(other => other.Base != target.Base).Level).Reason, "another target placement before first credit");
+        True(rules.Interact(log, q, target.Base, target.Level).Ok, "unique mushroom");
+        if (log.Active[q.Id].Seq == 1)
+            Eq("already-credited", rules.Interact(log, q, target.Base, target.Level).Reason, "replaying a valid placement cannot credit the same base");
+    }
+    Eq(255, log.Active[q.Id].Seq, "all four reach report");
+
+    var mixed = Syn(9081, new QuestStepDef(1, "interact-eobj", [], []) {
+        TargetEobjs = [2], Qty = 2, TodoCounter = "UI8AL",
+        TargetEobjPlacements = new HashSet<(int, int)> { (2, 21), (2, 22) } });
+    var (r, l) = SynLog(mixed);
+    l.Active[mixed.Id].Credited = [2]; // old base-only credit has no resolvable instance
+    l.Active[mixed.Id].Counters["UI8AL"] = 1;
+    Eq("wrong-eobj-instance", r.Interact(l, mixed, 2, 23).Reason, "unlisted instance");
+    True(r.Interact(l, mixed, 2, 21).Ok && l.Active[mixed.Id].Seq == 1, "old counter cannot cause early completion");
+    Eq(1, l.Active[mixed.Id].Counters["UI8AL"], "old visible progress retained");
+    Eq("already-credited", r.Interact(l, mixed, 2, 21).Reason, "duplicate instance");
+    True(r.Interact(l, mixed, 2, 22).Ok && l.Active[mixed.Id].Seq == 255, "second known instance");
+});
+
+Check("arr_qb37_real_waves_and_qb53_missing_layout", () =>
+{
+    var dir = Path.Combine(project, "data/original-client/quest-battles");
+    var def = QuestBattleDef.Load(Path.Combine(dir, "37.json"));
+    True(def.Complete && def.QuestId == 66086 && def.Waves.Select(w => w.Count).SequenceEqual([2, 4, 1]), "QB37 adapted waves");
+    var run = new QuestBattleRun(def, 0);
+    Eq(2, run.Start().Spawn.Count, "first wave");
+    Eq("not-in-current-wave", run.Defeated("INIT_POP_BOSS").Reason, "early boss");
+    var first = def.Waves[0][0].Param;
+    run.Defeated(first);
+    Eq(0, run.Defeated(first).Wave, "duplicate does not release next wave");
+    foreach (var wave in def.Waves)
+        foreach (var enemy in wave) run.Defeated(enemy.Param);
+    Eq("won", run.Phase, "all seven enemies defeated");
+    Eq(0, run.Start().Spawn.Count, "no respawn after victory");
+    var empty = QuestBattleDef.Load(Path.Combine(dir, "53.json"));
+    var partialDoc = JsonNode.Parse(File.ReadAllText(Path.Combine(dir, "37.json")))!;
+    partialDoc["adaptedProposal"]!["waves"]![0]!["members"]!.AsArray().Add("MISSING_LAYOUT_ROW");
+    var partialPath = Path.Combine(Path.GetDirectoryName(FreshSave("partial-battle"))!, "partial.json");
+    File.WriteAllText(partialPath, partialDoc.ToJsonString());
+    var partial = QuestBattleDef.Load(partialPath);
+    True(partial.Unbound.Contains("MISSING_LAYOUT_ROW"), "missing proposal member remains visible");
+    foreach (var bad in new[] { empty, partial })
+    {
+        var refused = new QuestBattleRun(bad, 0);
+        True(!bad.Complete && refused.Start().Spawn.Count == 0, "incomplete battle emits no spawns");
+        Eq("unavailable", refused.Defeated("INIT_POP_BOSS").Phase, "no win on a missing encounter");
+        Eq("unavailable", refused.Tick(99999).Phase, "timeout cannot change unavailable encounter");
+        Eq("unavailable", refused.PlayerDown().Phase, "KO cannot change unavailable encounter");
+    }
+});
+
+Check("arr_battle_result_requires_a_positive_bound_id", () =>
+{
+    Eq(35, Q(66079).Step(2)!.QuestBattleId, "native result binding survives catalog loading");
+    var step = new QuestStepDef(1, "quest-battle", [], []);
+    var unbound = Syn(9037, step);
+    var (rules, log) = SynLog(unbound);
+    foreach (var id in new[] { 0, 37 })
+        Eq("wrong-battle", rules.BattleResult(log, unbound, id, true).Reason, "unbound result");
+    Eq(1, log.Active[unbound.Id].Seq, "denial preserves sequence");
+    var bound = Syn(9038, step with { QuestBattleId = 37 }) with { QuestBattleIds = [53] };
+    var (r, l) = SynLog(bound);
+    Eq("wrong-battle", r.BattleResult(l, bound, 53, true).Reason, "step binding takes precedence");
+    Eq("battle-lost", r.BattleResult(l, bound, 37, false).Reason, "retry at same step");
+    True(r.BattleResult(l, bound, 37, true).Ok && l.Active[bound.Id].Seq == 255, "bound win after retry");
 });
 
 Check("e25b_rules_walk_every_listed_quest_from_accept_to_report", () =>
@@ -637,7 +761,10 @@ Check("e25b_rules_walk_every_listed_quest_from_accept_to_report", () =>
         else if (!stuck.Any(x => x.StartsWith(q.Id + " "))) stuck.Add($"{q.Id} report not reachable");
     }
     Console.WriteLine($"  walk: {walked} listed quests accept->report; stuck {stuck.Count}: {string.Join("; ", stuck)}");
-    True(walked >= quests.Quests.Count - 9 - 1, $"walked {walked}");   // 9 guild joins skipped; 67636 investigate has no EObj target (data gap)
+    // Issuer guild dialogue is handled separately. Every remaining sequence must reach report.
+    var guildJoins = quests.Quests.Values.Count(q => q.Steps.Any(s => s.Type == "guild-join-dialogue"));
+    Eq(0, stuck.Count, "unexpected walk gaps");
+    Eq(quests.Quests.Count - guildJoins - stuck.Count, walked, "every other listed quest reaches report");
 });
 
 Check("e25b_every_quest_battle_file_loads_and_gating_status_matches_complete", () =>
@@ -849,6 +976,56 @@ Check("codex_event_placement_loads_native_65938", () =>
     Eq(3927183, k.EventLevelRow); Eq(134, k.Placement!.TerritoryId); Eq(39, k.Placement.BNpcBaseId);
     Eq(-320.943, k.Placement.X); Eq(25.954, k.Placement.Y); Eq(-526.726, k.Placement.Z);
 });
+Check("arr_65917_one_defeat_updates_duplicate_native_listeners_once", () =>
+{
+    var defs = JsonNode.Parse(File.ReadAllText(Path.Combine(project, "data/original-client/quests/definitions-e25d.json")))!;
+    var entries = defs["quests"]!.AsArray().Where(q => (int)q!["questId"]! is 65917 or 65584 or 65629);
+    var path = Path.Combine(Path.GetDirectoryName(FreshSave("counted-rows"))!, "definitions.json");
+    File.WriteAllText(path, new JsonObject { ["quests"] = new JsonArray(entries.Select(q => q!.DeepClone()).ToArray()) }.ToJsonString());
+    var catalog = QuestCatalog.Load(path);
+    var st = catalog.Find(65917)!.Step(1)!;
+    True(st.Kills.Count(k => k.BNpcNameId == 590 && k.Counter == "UI8AL" && k.Qty == 2) == 2, "two native references");
+    // Isolate the native objective from eligibility and call the normal host defeat adapter.
+    var q = Syn(9501, st);
+    using var service = Fresh("counted-host");
+    service.AttachQuests(new QuestCatalog([q], new Dictionary<int, HashSet<int>>()), shops);
+    int spawnCalls = 0;
+    var host = new QuestHost(service, _ => Op(), _ => {}, _ => spawnCalls++);
+    True(service.QuestAccept(Op(), q.Id, q.IssuerNpc).Accepted);
+    Eq(0, host.OnEnemyDefeated(591, "unrelated").Count);
+    Eq(1, host.OnEnemyDefeated(590, "one").Count, "one defeat");
+    var current = service.GetQuestSnapshot(Op()).Active.Single();
+    Eq(1, current.Counters["UI8AL"], "one increment");
+    Eq(1, current.Seq, "one defeat does not complete the step");
+    Eq(0, host.OnEnemyDefeated(590, "one").Count, "ignore a replay");
+    Eq(1, host.OnEnemyDefeated(590, "two").Count);
+    Eq(255, service.GetQuestSnapshot(Op()).Active.Single().Seq, "two distinct defeats advance");
+    Eq(0, spawnCalls, "closed capability does not dispatch");
+    foreach (var (id, seq, name) in new[] { (65584, 2, 134), (65629, 1, 134), (65629, 3, 135), (65629, 5, 136) })
+    {
+        var native = catalog.Find(id)!;
+        var log = new ClientQuestLog();
+        var rules = new QuestRules(catalog);
+        rules.Accept(log, native, 6);
+        log.Active[id].Seq = seq; // isolated kill step; no object trigger is simulated
+        Eq(0, rules.EventEnemyGroup(log, native).Count, "ordinary target is not a K1 spawn");
+        Eq(0, rules.Kill(log, name + 10000).Count, "wrong BNpcName");
+        True(rules.Kill(log, name).Single().Advanced, "one ordinary defeat advances this step");
+    }
+});
+
+Check("arr_counted_defeat_updates_each_different_counter_once", () =>
+{
+    var q = Syn(9502, new QuestStepDef(1, "kill", [], [
+        new(590, "n", 1, "UI8AL"), new(590, "n", 3, "UI8AL"), new(590, "n", 2, "UI8AH")]));
+    var (rules, log) = SynLog(q);
+    rules.Kill(log, 590);
+    Eq(1, log.Active[q.Id].Counters["UI8AL"]); Eq(1, log.Active[q.Id].Counters["UI8AH"]);
+    rules.Kill(log, 590);
+    Eq(2, log.Active[q.Id].Counters["UI8AL"]); Eq(2, log.Active[q.Id].Counters["UI8AH"]);
+    True(rules.Kill(log, 590).Single().Advanced, "highest required quantity on shared counter");
+});
+
 Check("codex_event_identity_rejects_unrelated_and_malformed", () =>
 {
     True(QuestHost.TryEventIdentity("qq65938.1.3927183.17", out var q, out var seq, out var row));

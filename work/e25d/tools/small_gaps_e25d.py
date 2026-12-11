@@ -11,12 +11,13 @@ addedBy=E25-D are replaced, never duplicated).  Atomic writes.
      world evidence pack, T3 community) give 6 positions in territory 134 at Lv7; the Sapphire 3.3 layout puts BNpcName 367 at the same
      anchor (134.ambient.367.769).  Added as a quest-gated group (front must spawn it: capability event-enemies), positions = observations.
   4. findings only (no data change): quest-battle entry interactions, untyped MSQ steps, counters left OPEN -> work/e25d/out/small-gaps.json."""
+from pathlib import Path
 import json, os, gzip, sys, collections
-ROOT = 'D:/Download/remake'
+ROOT = str(Path(__file__).resolve().parents[3])
 Q = ROOT + '/data/original-client/quests/'
 sys.path.insert(0, ROOT + '/tools/job_audit')
 from local_excel import read_sheet  # noqa: E402
-from pathlib import Path  # noqa: E402
+REFERENCE_ROOT = os.environ.get('E25D_REFERENCE_ROOT', ROOT)
 TABLES = Path('D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd')
 records = json.load(open(ROOT + '/work/quest-data/cache/records.json', encoding='utf-8'))
 SAP = 'work/world-evidence-pack/v2/research_completion/rewards_scripts/sources/Sapphire/src/scripts/quest/'
@@ -36,16 +37,27 @@ COUNTERS = [  # quest, seq, todo, var, threshold, Sapphire file, lines read
     (66358, 1, 0, 'UI8BH', 1, SAP + 'subquest/thanalan_south/GaiUsb103.cpp', 'onBNpcKill Enemy0 -> setUI8BH(1); setSeq(Seq2)'),
 ]
 OPEN_COUNTERS = [
-    dict(questId=65824, seq=1, why='Sapphire ClsGla101 counts 2 kills (UI8AL == 2) but the TC sheet ToDo quantity is 1: conflict, left OPEN'),
-    dict(questId=65843, seq=1, why='Sapphire SubWil064 chains spawns (Enemy0 kill spawns Enemy1/2) and counts UI8AL to 4 with UI8BH as a flag; sheet quantity 0: '
+    dict(questId=65824, seq=1, todoIndex=0, why='Sapphire ClsGla101 counts 2 kills (UI8AL == 2) but the TC sheet ToDo quantity is 1: conflict, left OPEN'),
+    dict(questId=65843, seq=1, todoIndex=0, why='Sapphire SubWil064 chains spawns (Enemy0 kill spawns Enemy1/2) and counts UI8AL to 4 with UI8BH as a flag; sheet quantity 0: '
                                    'not a plain counter, left OPEN'),
 ]
+def record_open_counters(bindings, rows):
+    # Preserve separate policies; regenerate only this producer's entries on each run.
+    kept = [row for row in bindings.get('blockedCounters', []) if row.get('addedBy') != 'E25-D']
+    existing = {(c['questId'], c['seq'], c['todoIndex']) for c in kept}
+    bindings['blockedCounters'] = kept + [
+        dict(questId=row['questId'], seq=row['seq'], todoIndex=row['todoIndex'],
+             reason=row['why'], label='OPEN', addedBy='E25-D')
+        for row in rows if 'todoIndex' in row and (row['questId'], row['seq'], row['todoIndex']) not in existing
+    ]
+
+
 kb = json.load(open(Q + 'kill-bindings.json', encoding='utf-8'))
 kb['counters'] = [c for c in kb['counters'] if c.get('addedBy') != 'E25-D']
 for q, seq, ti, var, thr, path, how in COUNTERS:
     st = next(s for s in records[str(q)]['steps'] if s.get('seq') == seq)
     td = next(t for t in st['todos'] if t['todoIndex'] == ti)
-    src = open(ROOT + '/' + path, encoding='utf-8', errors='replace').read()
+    src = open(REFERENCE_ROOT + '/' + path, encoding='utf-8', errors='replace').read()
     assert ('set' + var) in src, (q, var)
     if td['qty'] not in (0, thr):
         OPEN_COUNTERS.append(dict(questId=q, seq=seq, why='sheet qty %s != script threshold %s' % (td['qty'], thr))); continue
@@ -53,6 +65,7 @@ for q, seq, ti, var, thr, path, how in COUNTERS:
     kb['counters'].append(dict(questId=q, seq=seq, todoIndex=ti, bnpcBaseId=k['bnpcBaseId'], var=var, max=thr, kind='kill-counter',
                                evidence='Sapphire 3.3 %s: %s (reference, T3); TC sheet ToDo qty %s' % (path.split('/')[-1], how, td['qty']),
                                label='INFERRED', rule='IC-E25D-CNT-1', addedBy='E25-D'))
+record_open_counters(kb, OPEN_COUNTERS)
 dump(kb, Q + 'kill-bindings.json')
 findings['counters'] = dict(added=[c for c in kb['counters'] if c.get('addedBy') == 'E25-D'], open=OPEN_COUNTERS)
 
@@ -92,7 +105,7 @@ findings['npcPlacements'] = dict(added=extra, stillMissing=missing,
 
 # ---------------------------------------------------------------- 3. 65646 哥布林賭徒 from Mappy observations
 obs = []
-for line in gzip.open(ROOT + '/work/world-evidence-pack/FFXIV_TW_7_3_World_Evidence/tables/mappy_actor_observations.jsonl.gz', 'rt', encoding='utf-8'):
+for line in gzip.open(REFERENCE_ROOT + '/work/world-evidence-pack/FFXIV_TW_7_3_World_Evidence/tables/mappy_actor_observations.jsonl.gz', 'rt', encoding='utf-8'):
     x = json.loads(line)
     if x.get('bnpc_name_id') == 3099 and x.get('territory_id') == 134 and x.get('duplicate_of') is None:
         obs.append(x)

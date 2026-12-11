@@ -24,6 +24,7 @@ public sealed record QuestStepDef(int Seq, string Type, IReadOnlyList<int> Targe
     /// <summary>E24: EObj targets of an interact-eobj / wait-at-location / investigate / enter-area step (playable.json "targetEobj", optional;
     /// EObj base ids from the class quest records, client-sheet ToDo Level rows).</summary>
     public IReadOnlyList<int> TargetEobjs { get; init; } = [];
+    public IReadOnlySet<(int Base, int LevelRow)> TargetEobjPlacements { get; init; } = new HashSet<(int, int)>();
 
     /// <summary>E25-B: the step's ToDo quantity (largest Quest-sheet ToDo qty of the step; 0/1 = one objective) and the UI8 counter of that ToDo.
     /// A talk / emote / interact step with Qty &gt; 1 needs that many distinct targets (client-sheet quantities; distinctness IC-QSTEP-1).</summary>
@@ -32,6 +33,8 @@ public sealed record QuestStepDef(int Seq, string Type, IReadOnlyList<int> Targe
     /// <summary>E25-B: use-emote step emote ids (records emoteIds, client-lua-static), use-action-at-location action ids, quest-battle id.</summary>
     public IReadOnlyList<int> EmoteIds { get; init; } = [];
     public IReadOnlyList<int> ActionIds { get; init; } = [];
+    // Null keeps legacy instance-entry definitions. Zero denotes a result outside the dungeon.
+    public int? DutyClearCfcId { get; init; }
     public int QuestBattleId { get; init; }
 }
 
@@ -159,6 +162,15 @@ public sealed class QuestCatalog
                     if (!k.IsEventEnemy && Array.IndexOf(CounterNames, k.Counter) < 0) throw new InvalidDataException($"quest {q.GetProperty("questId").GetInt32()}: unmapped counter {k.Counter}");
                 var eobjs = s.TryGetProperty("targetEobj", out var te) && te.ValueKind == JsonValueKind.Array
                     ? te.EnumerateArray().Select(t => t.ValueKind == JsonValueKind.Number ? t.GetInt32() : (t.TryGetProperty("eobjId", out var ei) ? ei : t.GetProperty("eobjBaseId")).GetInt32()).ToList() : [];
+                var placements = new HashSet<(int, int)>();
+                if (te.ValueKind == JsonValueKind.Array)
+                    foreach (var target in te.EnumerateArray())
+                        if (target.ValueKind == JsonValueKind.Object && target.TryGetProperty("levelRow", out var row)
+                            && row.ValueKind == JsonValueKind.Number && row.TryGetInt32(out int placement) && placement > 0)
+                        {
+                            var baseId = target.TryGetProperty("eobjId", out var id) ? id : target.GetProperty("eobjBaseId");
+                            placements.Add((baseId.GetInt32(), placement));
+                        }
                 // E25-B: ToDo quantity / counter, emote and action ids, quest battle (all optional keys; older lists simply lack them)
                 var qty = 0; string? todoCounter = null;
                 if (s.TryGetProperty("todos", out var tds) && tds.ValueKind == JsonValueKind.Array)
@@ -171,7 +183,8 @@ public sealed class QuestCatalog
                 int[] Ints(string n) => s.TryGetProperty(n, out var a) && a.ValueKind == JsonValueKind.Array ? a.EnumerateArray().Where(x => x.ValueKind == JsonValueKind.Number).Select(x => x.GetInt32()).ToArray() : [];
                 steps.Add(new QuestStepDef(s.GetProperty("seq").GetInt32(), s.GetProperty("type").GetString() ?? "", targets, kills)
                 {
-                    TargetEobjs = eobjs, Qty = Math.Min(qty, 15), TodoCounter = todoCounter, EmoteIds = Ints("emoteIds"), ActionIds = Ints("actionIds"),
+                    TargetEobjs = eobjs.Distinct().ToArray(), TargetEobjPlacements = placements, Qty = Math.Min(qty, 15), TodoCounter = todoCounter, EmoteIds = Ints("emoteIds"), ActionIds = Ints("actionIds"),
+                    DutyClearCfcId = s.TryGetProperty("dutyClearCfcId", out var dutyResult) ? dutyResult.GetInt32() : null,
                     QuestBattleId = s.TryGetProperty("questBattleId", out var qbv) && qbv.ValueKind == JsonValueKind.Number ? qbv.GetInt32() : 0
                 });
             }
@@ -322,24 +335,38 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (!st.TargetEobjs.Contains(eobj)) return (false, "wrong-eobj", null);
         // E25-B: use-action-at-location also names the action (records actionIds, client-lua-static); no ids in the data = refused, not guessed
         if (st.Type == "use-action-at-location" && !st.ActionIds.Contains(action)) return (false, st.ActionIds.Count == 0 ? "no-action-data" : "wrong-action", null);
-        // E25-B IC-QSTEP-1: Qty > 1 with fewer distinct EObj ids than Qty = several placed instances of one EObj base; the front's instance
-        // (layout / entity id) keys the credit then. Without an instance id every interaction counts (INFERRED).
-        long key = st.TargetEobjs.Count >= st.Qty || instance == 0 ? eobj : ((long)eobj << 32) | (uint)instance;
-        return Credit(q, p, st, key, st.Qty, repeatAllowed: st.TargetEobjs.Count < st.Qty && instance == 0);
+        // When the request names a placement, reject a Level row explicitly bound to a different target.
+        if (instance > 0 && st.TargetEobjPlacements.Any(p => p.LevelRow == instance)
+            && !st.TargetEobjPlacements.Contains((eobj, instance))) return (false, "wrong-eobj-instance", null);
+        long key = eobj;
+        if (st.TargetEobjs.Count < st.Qty)
+        {
+            // Several credits from the same base require stable instance identity. Legacy rows without
+            // placement metadata keep their explicit positive instance key.
+            if (instance <= 0) return (false, "missing-eobj-instance", null);
+            if (st.TargetEobjPlacements.Count > 0 && !st.TargetEobjPlacements.Contains((eobj, instance)))
+                return (false, "wrong-eobj-instance", null);
+            key = ((long)eobj << 32) | (uint)instance;
+            return Credit(q, p, st, key, st.Qty, countInstances: true);
+        }
+        return Credit(q, p, st, key, st.Qty);
     }
 
     /// <summary>E25-B (generic step machinery): one objective of the current step happened for <paramref name="key"/>. A step whose ToDo quantity is
     /// &gt; 1 counts distinct keys on its ToDo UI8 counter (client-sheet quantity, shown by the client's to-do list) and advances when the counter
     /// reaches the quantity; any other step advances at once. IC-QSTEP-1 (implementation_choice): which targets count as distinct.</summary>
-    private static (bool Ok, string? Reason, QuestEntry? Entry) Credit(QuestDef q, QuestProgress p, QuestStepDef st, long key, int need, bool repeatAllowed = false)
+    private static (bool Ok, string? Reason, QuestEntry? Entry) Credit(QuestDef q, QuestProgress p, QuestStepDef st, long key, int need, bool countInstances = false)
     {
         if (need > 1 && st.TodoCounter is { } c)
         {
             p.Credited ??= [];
-            if (!p.Credited.Add(key) && !repeatAllowed) return (false, "already-credited", null);
-            var n = Math.Min(15, p.Counters.GetValueOrDefault(c) + 1);
-            p.Counters[c] = n;
-            if (n < need) return (true, null, View(q.Id, p));
+            if (!p.Credited.Add(key)) return (false, "already-credited", null);
+            // Old EObj progress may contain only a base key (or only a display counter). Preserve
+            // that visible progress, but finish only after enough distinct placements are verified.
+            int prior = p.Counters.GetValueOrDefault(c);
+            int count = countInstances ? p.Credited.Count(k => k > uint.MaxValue) : prior + 1;
+            p.Counters[c] = Math.Min(15, Math.Max(prior, count));
+            if (count < need) return (true, null, View(q.Id, p));
         }
         Advance(q, p);
         return (true, null, View(q.Id, p));
@@ -373,7 +400,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         var st = q.Step(p.Seq);
         if (st is null || st.Type != "quest-battle") return (false, "not-a-battle-step", null);
         var known = st.QuestBattleId != 0 ? [st.QuestBattleId] : q.QuestBattleIds;
-        if (known.Count > 0 && !known.Contains(questBattleId)) return (false, "wrong-battle", null);
+        if (questBattleId <= 0 || !known.Contains(questBattleId)) return (false, "wrong-battle", null);
         if (!won) return (false, "battle-lost", View(q.Id, p));
         Advance(q, p);
         return (true, null, View(q.Id, p));
@@ -385,7 +412,8 @@ public sealed class QuestRules(QuestCatalog catalog)
     {
         var res = new List<(int, QuestEntry)>();
         foreach (var (qid, p) in log.Active)
-            if (Catalog.Find(qid) is { } q && q.Step(p.Seq) is { Type: "instance-entry" } && q.InstanceCfcIds.Contains(cfcId))
+            if (Catalog.Find(qid) is { } q && q.Step(p.Seq) is { Type: "instance-entry" } step
+                && q.InstanceCfcIds.Contains(cfcId) && (step.DutyClearCfcId is null || step.DutyClearCfcId == cfcId))
             {
                 Advance(q, p);
                 res.Add((qid, View(qid, p)));
@@ -492,11 +520,14 @@ public sealed class QuestRules(QuestCatalog catalog)
         {
             if (Catalog.Find(qid) is not { } q || q.Step(p.Seq) is not { } st) continue;
             var changed = false;
-            foreach (var k in st.Kills.Where(k => k.BNpcNameId == bnpcNameId && !k.IsEventEnemy))   // E25-D: event enemies only by Level row
+            // Multiple listener rows may describe one counted objective (65917). A single defeat
+            // credits each distinct UI counter once; event enemies still require their Level row.
+            var counters = st.Kills.Where(k => k.BNpcNameId == bnpcNameId && !k.IsEventEnemy).GroupBy(k => k.Counter);
+            foreach (var counter in counters)
             {
-                var cur = p.Counters.GetValueOrDefault(k.Counter);
-                if (cur >= k.Qty) continue;
-                p.Counters[k.Counter] = cur + 1;
+                var cur = p.Counters.GetValueOrDefault(counter.Key);
+                if (cur >= counter.Max(k => k.Qty)) continue;
+                p.Counters[counter.Key] = cur + 1;
                 changed = true;
             }
             if (!changed) continue;

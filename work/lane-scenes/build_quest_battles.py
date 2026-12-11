@@ -58,9 +58,12 @@ def entry_of(qid, qbid):
         return None
     d = json.load(open(p, encoding="utf8"))
     for m in d["interactions"]:
-        if m["startsQuestBattle"] and (m["startsQuestBattle"].get("questBattleId") in (qbid, None)):
+        matching = [s for s in m["scenes"] if s.get("startsQuestBattle")
+                    and s["startsQuestBattle"].get("questBattleId") == qbid
+                    and s["startsQuestBattle"].get("entryTriggerStatus") != "unverified"]
+        if len(matching) == 1:
             return {"questSequence": m["sequence"], "actor": m["actor"], "headScene": m["headScene"],
-                    "promptScene": next(s["scene"] for s in m["scenes"] if s["startsQuestBattle"]),
+                    "promptScene": matching[0]["scene"],
                     "scenes": [s["scene"] for s in m["scenes"]], "confidence": m["confidence"], "basis": m["basis"],
                     "label": "client-sheet (listener row) + client-lua-static (YesNoQuestBattle define) + INFERRED (alignment; the prompt follows the briefing scene of the NPC one sequence before the duty row)"}
     return None
@@ -77,6 +80,8 @@ for qid, rec in sorted(records.items(), key=lambda kv: int(kv[0])):
         prior = b.get("entryScenes", {}).get("scenes") or []
         quest_steps = {s["seq"]: s for s in rec["steps"] if s.get("seq") is not None}
         duty_rows = [l for l in rec["listenerParamsRaw"] if l["listener"] >= 5000000]
+        # A duty entry (5010000) or enemy-group listener (5000000) can precede the result.
+        result_rows = [l for l in duty_rows if l["listener"] == 5020000]
         ent = entry_of(qid, qbid)
         # step-level facts
         qb_step = next((s for s in rec["steps"] if s["type"] in ("quest-battle", "instance-entry")), None)
@@ -143,7 +148,8 @@ for qid, rec in sorted(records.items(), key=lambda kv: int(kv[0])):
                              "candidateSequences": sorted({l["actorSpawnSeq"] for l in duty_rows} | {l["actorSpawnSeq"] - 1 for l in duty_rows})},
             "dutyListenerRows": [{"row": l["index"], "listener": l["listener"], "sequence": l["actorSpawnSeq"],
                                   "meaning": "content-result ToDo (completes when the duty ends); listener id >= 5000000 is not an NPC"} for l in duty_rows],
-            "resultSequence": (duty_rows[0]["actorSpawnSeq"] if duty_rows else (qb_step or {}).get("seq")),
+            "resultSequence": (result_rows[0]["actorSpawnSeq"] if len(result_rows) == 1
+                               else duty_rows[0]["actorSpawnSeq"] if duty_rows else (qb_step or {}).get("seq")),
             "objective": objective,
             "allies": {"named": named, "layout": allies, "label": "client-sheet params (ids) + pack-reference (Level row cross-check)"},
             "enemies": {"layout": enemies, "waveGroups": {str(k): v for k, v in waves.items()}, "count": len(enemies),

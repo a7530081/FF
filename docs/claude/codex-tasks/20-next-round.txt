@@ -1,0 +1,26 @@
+任務 20：下一輪（任務 17、18、19、5、6、7、13、4 都做完之後）。資料夾各自照下面寫的。建議強度 high。
+
+背景：12 月 11 日深夜，Codex 的清單已全部做完並推上 main（到 925374a）。Claude Code 已接上，在主工作資料夾套用了 work/codex/takeover 的 01 到 03，還沒有提交，完整測試正在跑。所以這一輪的限制比平常更嚴：共用規則照舊，另外加三條。
+
+- 不要在主工作資料夾建置或跑測試。Claude Code 的測試正在用同一個資料夾與同一組連接埠。要建置或跑檢查就在 work/codex 底下的獨立副本，而且只跑不監聽連接埠、不開視窗的檢查。
+- 需要監聽連接埠或開視窗才能驗證的東西（商城主機、商城覆蓋視窗、Server 測試組），這一輪只做靜態判讀與修補檔，在報告裡寫清楚「還沒跑過，交給 Claude Code 跑」。
+- 每個修補檔都寫明基準提交。主資料夾目前有 Claude Code 還沒提交的修改，在基準上 apply-check 通過不代表現在套得上。
+
+照這個順序做，每一小項做完就提交一次 work/codex/。
+
+A. 修正已交付修補檔的兩個套用問題（資料夾沿用原本的）。
+   1. work/codex/paths/relocatable-paths.patch 在 a55dd3f 的乾淨簽出上套不上：work/original-client-run/run_e1.ps1 開頭有 UTF-8 BOM，修補檔第一行的上下文沒有，hunk 從第 1 行開始所以對不上（排除這個檔案後其餘 16 檔可以套）。重做這一個檔案的 hunk，保留 BOM，並檢查 run_e3.ps1 套用後 BOM 還在。PowerShell 腳本含中文時 BOM 不能掉。
+   2. work/codex/.gitattributes 把 *.patch 設成 eol=lf，所以存進儲存庫的修補檔都沒有 CR，但 data/original-client/quests/ 底下的檔案存成 CRLF。takeover 的 02-cutscene.patch 與 kill-binding 的 counter-policy.patch 因此在乾淨簽出上要加 --ignore-whitespace 才套得上，套完那些 data 檔會變成混合換行。為每一個碰到 CRLF 檔案的修補檔補一份可以重現的套用說明或小腳本：套用、把受影響的檔案統一回 CRLF、用 git ls-files --eol 確認，並在乾淨簽出的副本上實際走一次，把結果寫進報告。不要改 .gitattributes 以外的任何根目錄設定；.gitattributes 要不要改寫出建議就好。
+   產出：各資料夾的 report.md 補一節，或 work/codex/apply-notes/report.md。
+
+B. 任務 10（商城的兩個測試），照 10-store-tests.txt，但只做靜態的部分。資料夾 work/codex/store/。
+   Claude Code 今晚的前端基準是 37 組裡 35 組通過，沒過的正是商城主機與商城覆蓋視窗這兩組，所以這一項直接對得上。讀兩支測試與它們測的程式，判定是測試的假設過時、缺本機檔案（store-web 的建置輸出沒有進儲存庫）、還是功能真的壞了，每個判定附檔案與行號。做修補檔與新的購買流程測試檔，但不要啟動商城主機，不要開視窗，不要占用 17480。寫清楚 Claude Code 要跑哪一行指令來驗證。
+
+C. 任務 3（測試流程的三個老問題），照 03-test-fixes.txt。資料夾 work/codex/test-fixes/。
+   第 1 小項（Server 測試組的 401 與連接埠）只做判讀與修補檔，不跑。第 3 小項（寫死數量的檢查）以 takeover 的 02 套用後的數字為準（可玩 187），不要再以 164 當基準；列出所有寫死數量的位置，做成改由資料檔計算的修補檔，在獨立副本上只跑 Quests.Checks 與不監聽的 Python 檢查驗證。
+
+D. 任務 9（存檔備份工具的審查與接法），照 09-save-backup.txt。資料夾 work/codex/save-backup/。不執行備份，連預演也不跑。
+
+E. 等 main 上出現 Claude Code 的提交（內容包含 takeover 的 01 到 03）之後才做：把 pack11/fifo-gauge.patch、kill-binding/counter-policy.patch、paths 的兩個修補檔在那個新提交上重新 apply-check，對不上的重做，報告裡寫新的基準提交。還沒出現就跳過這一項，在報告裡寫「等 Claude Code 提交」。不要為了等它而停住前面幾項。
+
+報告：work/codex/REPORT.md 每一小項加四行以內的摘要，寫清楚哪些驗證過、哪些只做了靜態判讀、哪些等 Claude Code 跑。

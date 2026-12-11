@@ -104,7 +104,8 @@ public sealed class DutySession
         if (Phase != DutyPhase.Entered) return "not-in-duty";
         if (Duty.Bosses.All(b => b.BNpcNameId != bnpcNameId)) return "not-a-boss";
         BossesDown.Add(bnpcNameId);
-        if (Duty.Bosses.Where(b => b.Role == "final").All(b => BossesDown.Contains(b.BNpcNameId))) Phase = DutyPhase.Cleared;
+        if (Duty.Bosses.Any(b => b.Role == "final" && b.BNpcNameId == bnpcNameId)
+            && Duty.Bosses.Where(b => b.Role == "final").All(b => BossesDown.Contains(b.BNpcNameId))) Phase = DutyPhase.Cleared;
         return null;
     }
 

@@ -49,6 +49,14 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
         ["tank"] = ["GLA", "MRD"], ["healer"] = ["CNJ", "ACN"], ["damage"] = ["ARC", "LNC", "PGL", "ROG", "THM"]
     };
 
+    public object? OnInstanceDefeat(int? territory, int nameId, bool retreated, long tick)
+    {
+        if (retreated || Active is not { Phase: DutyPhase.Entered } session || session.Duty.Territory != territory
+            || session.BossesDown.Contains(nameId) || !session.Duty.Bosses.Any(b => b.BNpcNameId == nameId)) return null;
+        return Handle(new JsonObject { ["type"] = "duty-op", ["ctx"] = 0L, ["op"] = "event",
+            ["kind"] = "boss-down", ["bnpcName"] = nameId }, tick);
+    }
+
     public IEnumerable<int> Unlocked()
     {
         var w = who();

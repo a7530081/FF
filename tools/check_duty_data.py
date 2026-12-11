@@ -18,7 +18,7 @@ def check(name, cond):
     n += 1; ok += bool(cond)
     if not cond: print("FAIL", name)
 idx = json.load(open(duties / "index.json", encoding="utf8"))
-check("index lists 5 duties", len(idx["duties"]) == 5)
+check("index lists 6 duties (CFC1 added by Codex layer 15)", len(idx["duties"]) == 6)
 for e in idx["duties"]:
     d = json.load(open(duties / e["file"], encoding="utf8"))
     c = d["duty"]["cfc"]

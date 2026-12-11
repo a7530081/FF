@@ -152,6 +152,10 @@ class SceneRun:
     # -- plumbing
     def _play(self, step, scene):
         sd = self.by_scene[scene]
+        if (sd.get("promptEvidence") or {}).get("entryTriggerStatus") == "unverified":
+            step.notes.append("quest battle prompt withheld: actor-to-scene trigger unverified")
+            self._finish(step, FINISH_ABORT)
+            return
         flags = self.scene_flags.get(scene, self.cutscene_flags if sd['isCutscene'] else 0)
         self.cur = scene
         step.packets.append(pk('EventPlay', ep.event_play(self.target, self.handler, scene, [], flags)))
@@ -306,6 +310,14 @@ class QuestBattleRun:
             s.notes.append('enter ignored in phase %s' % self.phase)
             return s
         prop = self.b.get('adaptedProposal') or {}
+        # Use the proposal's participating enemies, or all layout enemies for a legacy battle.
+        layout = self.b['enemies']['layout']
+        named = {e['param'] for e in layout if ((e.get('nameCandidate') or {}).get('bnpcNameId') or 0) > 0}
+        waves = prop.get('waves') or []
+        groups = [w['members'] for w in waves] if waves else [[e['param'] for e in layout]]
+        if self.b['quest']['id'] != self.q or any(not group or not named.issuperset(group) for group in groups):
+            s.notes.append('quest battle refused: incomplete layout or mismatched quest')
+            return s
         s.travel.append({'op': 'enter-quest-battle', 'questBattleId': self.b['questBattleId'], 'territoryTypeId': (self.b['territory']['territoryTypeIds'] or [None])[0],
                          'start': prop.get('start'), 'returnTo': self.return_to, 'status': 'MEASURE M4: zone-in packets for a solo duty are not traced'})
         s.rules.append({'type': 'quest-battle', 'op': 'start', 'questBattleId': self.b['questBattleId'], 'questId': self.q,

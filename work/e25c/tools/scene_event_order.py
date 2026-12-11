@@ -365,8 +365,11 @@ def scene_doc(Q, n):
          "handsOverItems": bool(x["trade"]), "startsQuestBattle": None, "speakers": x["speakers"], "talkLines": x["talk"], "offer": x["offer"],
          "accepted": x["accepted"], "reward": x["reward"], "completed": x["completed"], "empty": x["empty"]}
     if x["battle"]:
-        d["startsQuestBattle"] = {"define": "QUESTBATTLE0", "questBattleId": Q.vals.get("QUESTBATTLE0"),
-                                  "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"}
+        prompt = BS.prompt_binding(Q.q, sc, Q.vals)
+        if prompt.get("entryTriggerStatus") == "unverified":
+            d["promptEvidence"] = prompt
+        else:
+            d["startsQuestBattle"] = prompt
     if x["cutscene"] or x["fade"]:
         d["suggestedSceneFlags"] = {"value": BS.FLAG_CUTSCENE if x["cutscene"] else 0, "label": "REFERENCE (Kawari SceneFlags); not measured on TC"}
     return d
@@ -441,9 +444,11 @@ def refine(q):
     Q = Quest(q)
     rec = records().get(str(q))
     res, why = Q.assign() if (Q.events or Q.defs) else ({}, 'no events')
-    if res is None:
-        return None, [dict(questId=q, skipped=why)]
+    import build_scenes as BS
     doc = copy.deepcopy(Q.map)
+    refreshed = BS.apply_prompt_evidence(doc, q, Q.lua, Q.vals)
+    if res is None:
+        return (doc if refreshed else None), [dict(questId=q, skipped=why)]
     changes = []
     ref = ref_key(sapphire(), q, rec) if rec else None
     step_by_seq = {x['seq']: x for x in rec['steps'] if x.get('seq') is not None} if rec else {}
@@ -547,7 +552,7 @@ def refine(q):
     before = dict(doc['readiness'])
     doc['readiness'].update(stepsWithoutMapping=miss, stepsWithOrderDpOnly=weak, mappedForPlay=not miss and not weak, mappedButUnconfirmed=not miss and bool(weak))
     doc['interactions'].sort(key=lambda m: (m['sequence'] == 255, m['sequence'], m['actor'].get('listenerRow') if m['actor'].get('listenerRow') is not None else -1))
-    if not any('now' in c for c in changes) and not flips and before == doc['readiness']:
+    if not refreshed and not any('now' in c for c in changes) and not flips and before == doc['readiness']:
         return None, changes
     doc['e25cStaticRefinement'] = dict(tool='work/e25c/tools/scene_event_order.py', refined=sum(1 for c in changes if 'now' in c and not c.get('created')),
                                        created=sum(1 for c in changes if c.get('created')), completesStepByAreaTarget=flips, readinessBefore=before,

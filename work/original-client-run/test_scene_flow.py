@@ -149,6 +149,18 @@ qr2.enter()
 l = qr2.on_result('lose')
 check(not l.rules and l.travel and 'stays' in l.notes[0], 'lose -> leave only, quest stays')
 
+# Incomplete, partial, or mismatched content cannot issue a duty transition or a win.
+missing = json.load(open(os.path.join(LANE, 'quest-battles', '53.json'), encoding='utf-8'))
+import copy
+partial = copy.deepcopy(bd)
+partial['adaptedProposal']['waves'][0]['members'].append('MISSING_LAYOUT_ROW')
+for doc, qid in ((missing, missing['quest']['id']), (partial, qq), (bd, qq + 1)):
+    denied = sf.QuestBattleRun(doc, qid)
+    entry = denied.enter()
+    check(denied.phase == 'IDLE' and not entry.travel and not entry.rules and entry.notes, 'incomplete or mismatched entry refused')
+    result = denied.on_result('win')
+    check(not result.travel and not result.rules, 'no simulated victory after refused entry')
+
 # --- 7. every interaction of every quest plays through with all-1 returns and ends in exactly one finish
 n = 0
 import glob

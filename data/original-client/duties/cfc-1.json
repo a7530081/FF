@@ -1,0 +1,3411 @@
+{
+ "schemaVersion": 1,
+ "tool": "lane-duty/2026-12-07.1",
+ "status": "candidate-data; engineering only; nothing verified in the client; names verbatim from the installed TC sheets",
+ "duty": {
+  "cfc": 1,
+  "tcName": "監獄廢墟托托・拉克千獄",
+  "nameSource": "client_sheet",
+  "dutyClass": "dungeon",
+  "territoryType": 1039,
+  "territoryName": "f1r1_re",
+  "bg": "f1r1",
+  "placeName": "托托・拉克千獄",
+  "instanceContentRow": 1,
+  "contentMemberTypeId": 2,
+  "totalPlayers": 4,
+  "parties": 1,
+  "rolesPerPartySheet": {
+   "tank": 1,
+   "healer": 1,
+   "melee": 1,
+   "ranged": 1
+  },
+  "rolesNote": "sheet value; order tank/healer/melee/ranged INFERRED",
+  "levelRequired": 24,
+  "levelSync": 27,
+  "timeLimitMin": 90,
+  "allowUndersized": true,
+  "unlock": {
+   "msqQuest": {
+    "id": 66050,
+    "tcName": "千獄深處的響聲",
+    "param": "INSTANCEDUNGEON0",
+    "order": 116
+   },
+   "cfcUnlockQuest": null,
+   "note": "the MSQ quest has an INSTANCEDUNGEON# parameter naming this duty (parameter meaning INFERRED); CFC.UnlockQuest is empty for this row"
+  },
+  "dawnContentRow": 204,
+  "dawnNote": "Duty Support row exists (kind INFERRED from row range); the client Duty Support window can list it"
+ },
+ "instanceContent": {
+  "readAndCrossChecked": {
+   "TimeLimitmin": 90,
+   "WinBGM": 18,
+   "BGM": 0,
+   "ContentFinderCondition": 1,
+   "InstanceContentType": 2
+  },
+  "inferredColumns": {
+   "NewPlayerBonusGil": 3400,
+   "NewPlayerBonusExp": 3600,
+   "FinalBossExp": 18230,
+   "BossExp[0]": 8100,
+   "BossExp[1]": 14180,
+   "InstanceClearExp": 40500,
+   "InstanceClearGil": 550,
+   "Cutscene": 22,
+   "LGBEventRange": 9083612,
+   "BNpcBaseBoss": 444,
+   "ContentDirectorManagedSG": 83,
+   "ContentTodo": 46,
+   "Unknown6": 14
+  },
+  "inferenceNote": "pinned schema state/test-work/story-schemas/InstanceContent.yml; docs/dungeon-audio.md warns that equal column counts do not prove alignment. Only TimeLimit/WinBGM/BGM/CFC/type were cross-checked (catalogue and audio docs). 'BNpcBaseBoss' holds a BNpcName id (it equals the encounter key of the final boss: INFERRED); BossExp/Cutscene/LGBEventRange/Unknown6 are INFERRED labels.",
+  "bossNameLink": {
+   "bnpcNameId": 444,
+   "tcName": "霸星蛛蠍",
+   "tier": "INFERRED"
+  },
+  "lgbEventRangeMatch": [
+   {
+    "instanceId": 9083612,
+    "layer": "LVD_RE_COMMON",
+    "position": [
+     -336.08,
+     16.2932,
+     -94.7138
+    ],
+    "scale": [
+     3,
+     3,
+     1
+    ],
+    "enabledInLayout": false,
+    "tier": "client_layout"
+   }
+  ]
+ },
+ "text": {
+  "instanceContentTextData": [
+   {
+    "id": 33300,
+    "text": "到達裸者大廳",
+    "linkedAs": [
+     "ObjectiveStart"
+    ]
+   },
+   {
+    "id": 33301,
+    "text": "突破裸者大廳",
+    "linkedAs": []
+   },
+   {
+    "id": 33302,
+    "text": "到達愚者大廳",
+    "linkedAs": []
+   },
+   {
+    "id": 33303,
+    "text": "突破愚者大廳",
+    "linkedAs": []
+   },
+   {
+    "id": 33304,
+    "text": "到達拷問之間",
+    "linkedAs": []
+   },
+   {
+    "id": 33305,
+    "text": "打倒霸星蛛蠍",
+    "linkedAs": [
+     "ObjectiveEnd"
+    ]
+   }
+  ],
+  "ranges": "full id range from the lowest to the highest of the four linked ids, non-empty rows only; for trials the linked 'objective' ids are boss speech lines, not objectives",
+  "leavePromptRows": [
+   {
+    "id": 1,
+    "text": "要離開〔…〕嗎？"
+   },
+   {
+    "id": 2,
+    "text": "單獨離開"
+   },
+   {
+    "id": 3,
+    "text": "全體離開"
+   },
+   {
+    "id": 4,
+    "text": "取消"
+   },
+   {
+    "id": 5,
+    "text": "打倒〔…〕"
+   }
+  ],
+  "tier": "client_sheet"
+ },
+ "rewards": {
+  "instanceContentRewardItemRow": null,
+  "columns": "raw (item ids / counts not decoded: meaning unknown-to-measure)",
+  "exp_gil": {
+   "NewPlayerBonusGil": 3400,
+   "NewPlayerBonusExp": 3600,
+   "FinalBossExp": 18230,
+   "BossExp[0]": 8100,
+   "BossExp[1]": 14180,
+   "InstanceClearExp": 40500,
+   "InstanceClearGil": 550
+  },
+  "tier": "client_sheet values, INFERRED column meaning"
+ },
+ "audio": {
+  "bgmOverride": 0,
+  "winBgm": 18,
+  "territoryBgm": "see docs/dungeon-audio.md (TerritoryType BGM -> BGMSituation); not re-read here",
+  "tier": "client_sheet"
+ },
+ "cutscene": {
+  "cutsceneRow": 22,
+  "tier": "INFERRED",
+  "note": "InstanceContent column labelled Cutscene by the pinned schema; whether it is the entry or the clear cutscene is unknown-to-measure"
+ },
+ "directorSheets": {
+  "ContentTodo": [
+   {
+    "Column1": 33300,
+    "Column0": 6,
+    "Column2": 1,
+    "Column3": 0,
+    "Column4": false,
+    "_subrow": 0
+   },
+   {
+    "Column1": 33301,
+    "Column0": 6,
+    "Column2": 1,
+    "Column3": 1,
+    "Column4": false,
+    "_subrow": 1
+   },
+   {
+    "Column1": 33302,
+    "Column0": 6,
+    "Column2": 1,
+    "Column3": 2,
+    "Column4": false,
+    "_subrow": 2
+   },
+   {
+    "Column1": 33303,
+    "Column0": 6,
+    "Column2": 1,
+    "Column3": 3,
+    "Column4": false,
+    "_subrow": 3
+   },
+   {
+    "Column1": 33304,
+    "Column0": 6,
+    "Column2": 1,
+    "Column3": 4,
+    "Column4": false,
+    "_subrow": 4
+   },
+   {
+    "Column1": 33305,
+    "Column0": 6,
+    "Column2": 1,
+    "Column3": 5,
+    "Column4": false,
+    "_subrow": 5
+   }
+  ],
+  "ContentDirectorBattleTalk": null,
+  "ContentDirectorManagedSG": [
+   {
+    "Column0": 9075331,
+    "Column1": false,
+    "_subrow": 0
+   },
+   {
+    "Column0": 9075329,
+    "Column1": false,
+    "_subrow": 1
+   },
+   {
+    "Column0": 9075330,
+    "Column1": false,
+    "_subrow": 2
+   },
+   {
+    "Column0": 9075334,
+    "Column1": false,
+    "_subrow": 3
+   },
+   {
+    "Column0": 9075332,
+    "Column1": false,
+    "_subrow": 4
+   },
+   {
+    "Column0": 9075328,
+    "Column1": false,
+    "_subrow": 5
+   }
+  ],
+  "note": "read with a local subrow reader (work/lane-duty/tools/build_duties.py read_sub); raw values",
+  "tier": "client_sheet"
+ },
+ "layout": {
+  "source": "state/conversion-cache/territories/f1r1/scene/markers.json",
+  "tier": "client_layout",
+  "gap": null,
+  "popRanges": [
+   {
+    "instanceId": 3943640,
+    "layer": "LVD_BNPC_boss_01",
+    "position": [
+     202.769,
+     -38.8877,
+     -144.2522
+    ],
+    "rotationRad": 1.570451,
+    "layerSets": [
+     14
+    ],
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 7372657,
+    "layer": "LVD_BNPC_boss_01",
+    "position": [
+     -124.0002,
+     -4.1927,
+     112.117
+    ],
+    "rotationRad": 1.570451,
+    "layerSets": [
+     14
+    ],
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 7372658,
+    "layer": "LVD_BNPC_boss_01",
+    "position": [
+     -71.4054,
+     -8.1712,
+     -47.7771
+    ],
+    "rotationRad": -1.570451,
+    "layerSets": [
+     14
+    ],
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 7372664,
+    "layer": "LVD_BNPC_boss_01",
+    "position": [
+     200.1271,
+     -39.6782,
+     -138.2781
+    ],
+    "rotationRad": 1.0852664,
+    "layerSets": [
+     14
+    ],
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 1356465,
+    "layer": "LVD_zone_01",
+    "position": [
+     -326.8674,
+     12.7763,
+     -79.6256
+    ],
+    "rotationRad": 1.5425721,
+    "layerSets": [
+     3,
+     16777217
+    ],
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 6540516,
+    "layer": "LVD_RE_BOSS",
+    "position": [
+     228.9987,
+     -39.2918,
+     -144.2195
+    ],
+    "rotationRad": 1.5310476,
+    "layerSets": [
+     14,
+     16777217
+    ],
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 9075736,
+    "layer": "LVD_RE_COMMON",
+    "position": [
+     -124.0916,
+     -4.2074,
+     110.8634
+    ],
+    "rotationRad": 1.5707964,
+    "layerSets": [
+     17
+    ],
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 9075737,
+    "layer": "LVD_RE_COMMON",
+    "position": [
+     -71.8245,
+     -7.5823,
+     -48.0324
+    ],
+    "rotationRad": -1.5707964,
+    "layerSets": [
+     17
+    ],
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 11485962,
+    "layer": "LVD_RE_COMMON",
+    "position": [
+     -137.781,
+     -5.2876,
+     109.2391
+    ],
+    "rotationRad": 1.4835298,
+    "layerSets": [
+     17
+    ],
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 11485963,
+    "layer": "LVD_RE_COMMON",
+    "position": [
+     -60.1117,
+     -8.4308,
+     -47.9726
+    ],
+    "rotationRad": -1.5184366,
+    "layerSets": [
+     17
+    ],
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 11485964,
+    "layer": "LVD_RE_COMMON",
+    "position": [
+     178.4704,
+     -36.5326,
+     -141.2191
+    ],
+    "rotationRad": 1.43117,
+    "layerSets": [
+     17
+    ],
+    "tier": "client_layout"
+   }
+  ],
+  "popRangeNote": "which PopRange is the arrival point is unknown-to-measure (InitZone PopRange field @0xc); candidates only",
+  "eventRanges": [
+   {
+    "instanceId": 3688844,
+    "layer": "LVD_BNPC_boss_01",
+    "position": [
+     210.8869,
+     -35.3585,
+     -144.8783
+    ],
+    "scale": [
+     10,
+     10,
+     10
+    ],
+    "enabledInLayout": false,
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 2339549,
+    "layer": "LVD_BNPC_boss_01",
+    "position": [
+     202.2176,
+     -36.5912,
+     -145.4702
+    ],
+    "scale": [
+     11.08353,
+     6.485781,
+     25.97411
+    ],
+    "enabledInLayout": false,
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 3943614,
+    "layer": "LVD_BNPC_boss_01",
+    "position": [
+     191.0547,
+     -32.6311,
+     -144.0492
+    ],
+    "scale": [
+     8.25,
+     4.4,
+     0.825
+    ],
+    "enabledInLayout": false,
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 9392992,
+    "layer": "LVD_Faith",
+    "position": [
+     -305.0031,
+     8.1734,
+     -80.9883
+    ],
+    "scale": [
+     3,
+     6.009598,
+     9.239781
+    ],
+    "enabledInLayout": false,
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 9392993,
+    "layer": "LVD_Faith",
+    "position": [
+     -124.8111,
+     -4.1703,
+     112.1828
+    ],
+    "scale": [
+     3,
+     3.390339,
+     8.745707
+    ],
+    "enabledInLayout": false,
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 9392994,
+    "layer": "LVD_Faith",
+    "position": [
+     198.6577,
+     -39.6955,
+     -143.8575
+    ],
+    "scale": [
+     3,
+     5,
+     19.64951
+    ],
+    "enabledInLayout": false,
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 9075704,
+    "layer": "LVD_RE_COMMON",
+    "position": [
+     -127.0221,
+     -0.1075,
+     112.1176
+    ],
+    "scale": [
+     1,
+     5,
+     8
+    ],
+    "enabledInLayout": false,
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 9075719,
+    "layer": "LVD_RE_COMMON",
+    "position": [
+     -67.9094,
+     -3.6017,
+     -48.1412
+    ],
+    "scale": [
+     1,
+     5,
+     8
+    ],
+    "enabledInLayout": false,
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 9075730,
+    "layer": "LVD_RE_COMMON",
+    "position": [
+     190.6227,
+     -35.9554,
+     -145.0947
+    ],
+    "scale": [
+     1,
+     5,
+     8
+    ],
+    "enabledInLayout": false,
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 9083612,
+    "layer": "LVD_RE_COMMON",
+    "position": [
+     -336.08,
+     16.2932,
+     -94.7138
+    ],
+    "scale": [
+     3,
+     3,
+     1
+    ],
+    "enabledInLayout": false,
+    "tier": "client_layout"
+   }
+  ],
+  "mapRangeCount": 21
+ },
+ "eventObjects": [
+  {
+   "instanceId": 3668230,
+   "eobjBase": 2000404,
+   "tcName": null,
+   "layer": "LVD_BNPC_boss_01",
+   "position": [
+    216.9375,
+    -35.5688,
+    -142.0768
+   ],
+   "layerSets": [
+    14
+   ],
+   "boundInstanceId": 0,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 2339551,
+   "eobjBase": 2000133,
+   "tcName": null,
+   "layer": "LVD_BNPC_boss_01",
+   "position": [
+    185.5649,
+    -34.1955,
+    -144.6403
+   ],
+   "layerSets": [
+    14
+   ],
+   "boundInstanceId": 0,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 3943637,
+   "eobjBase": 2001005,
+   "tcName": null,
+   "layer": "LVD_BNPC_boss_01",
+   "position": [
+    188.8646,
+    -35.987,
+    -144.2161
+   ],
+   "layerSets": [
+    14
+   ],
+   "boundInstanceId": 0,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 4374100,
+   "eobjBase": 2001152,
+   "tcName": null,
+   "layer": "LVD_BNPC_boss_01",
+   "position": [
+    197.4059,
+    -39.4751,
+    -147.9667
+   ],
+   "layerSets": [
+    14
+   ],
+   "boundInstanceId": 0,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 4127446,
+   "eobjBase": 2000182,
+   "tcName": null,
+   "layer": "LVD_zone_01",
+   "position": [
+    -322.2385,
+    11.9918,
+    -78.4702
+   ],
+   "layerSets": [
+    3,
+    16777217
+   ],
+   "boundInstanceId": 4127435,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 9087967,
+   "eobjBase": 2002872,
+   "tcName": null,
+   "layer": "LVD_RE_BOSS",
+   "position": [
+    -96.9484,
+    -4.1253,
+    109.6964
+   ],
+   "layerSets": [
+    14,
+    16777217
+   ],
+   "boundInstanceId": 9087968,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 9087976,
+   "eobjBase": 2002872,
+   "tcName": null,
+   "layer": "LVD_RE_BOSS",
+   "position": [
+    -96.5839,
+    -8.1042,
+    -49.6758
+   ],
+   "layerSets": [
+    14,
+    16777217
+   ],
+   "boundInstanceId": 9087977,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 9089456,
+   "eobjBase": 2002872,
+   "tcName": null,
+   "layer": "LVD_RE_BOSS",
+   "position": [
+    190.0062,
+    -39.2923,
+    -144.2093
+   ],
+   "layerSets": [
+    14,
+    16777217
+   ],
+   "boundInstanceId": 9089457,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 9089470,
+   "eobjBase": 2002735,
+   "tcName": null,
+   "layer": "LVD_RE_BOSS",
+   "position": [
+    191.2382,
+    -39.5293,
+    -143.9934
+   ],
+   "layerSets": [
+    14,
+    16777217
+   ],
+   "boundInstanceId": 0,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 9089607,
+   "eobjBase": 2002872,
+   "tcName": null,
+   "layer": "LVD_RE_BOSS",
+   "position": [
+    -126.3578,
+    -4.1202,
+    109.7257
+   ],
+   "layerSets": [
+    14,
+    16777217
+   ],
+   "boundInstanceId": 9089608,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 9089609,
+   "eobjBase": 2002735,
+   "tcName": null,
+   "layer": "LVD_RE_BOSS",
+   "position": [
+    -128.088,
+    -4.125,
+    112.1026
+   ],
+   "layerSets": [
+    14,
+    16777217
+   ],
+   "boundInstanceId": 0,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 9089610,
+   "eobjBase": 2002872,
+   "tcName": null,
+   "layer": "LVD_RE_BOSS",
+   "position": [
+    -70.0178,
+    -8.1713,
+    -46.968
+   ],
+   "layerSets": [
+    14,
+    16777217
+   ],
+   "boundInstanceId": 9089611,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 9089612,
+   "eobjBase": 2002735,
+   "tcName": null,
+   "layer": "LVD_RE_BOSS",
+   "position": [
+    -68.1067,
+    -8.0246,
+    -47.8665
+   ],
+   "layerSets": [
+    14,
+    16777217
+   ],
+   "boundInstanceId": 0,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 9083614,
+   "eobjBase": 2000700,
+   "tcName": "捷徑",
+   "layer": "LVD_RE_COMMON",
+   "position": [
+    -311.486,
+    9.497,
+    -76.989
+   ],
+   "layerSets": [
+    17
+   ],
+   "boundInstanceId": 0,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 9087055,
+   "eobjBase": 2007457,
+   "tcName": null,
+   "layer": "LVD_RE_COMMON",
+   "position": [
+    -326.0906,
+    12.8174,
+    -79.2782
+   ],
+   "layerSets": [
+    17
+   ],
+   "boundInstanceId": 9083637,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 9087958,
+   "eobjBase": 2000683,
+   "tcName": "退出點",
+   "layer": "LVD_RE_COMMON",
+   "position": [
+    237.5295,
+    -38.9002,
+    -144.1783
+   ],
+   "layerSets": [
+    17
+   ],
+   "boundInstanceId": 0,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 9276378,
+   "eobjBase": 2012978,
+   "tcName": "濕潤的貼紙",
+   "layer": "LVD_RE_COMMON",
+   "position": [
+    -241.5159,
+    4.6416,
+    -70.9095
+   ],
+   "layerSets": [
+    17
+   ],
+   "boundInstanceId": 0,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 9276384,
+   "eobjBase": 2012979,
+   "tcName": "濕潤的貼紙",
+   "layer": "LVD_RE_COMMON",
+   "position": [
+    -73.604,
+    -2.6471,
+    101.0971
+   ],
+   "layerSets": [
+    17
+   ],
+   "boundInstanceId": 0,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 9276389,
+   "eobjBase": 2012980,
+   "tcName": "濕潤的貼紙",
+   "layer": "LVD_RE_COMMON",
+   "position": [
+    -68.2424,
+    -10.918,
+    -129.088
+   ],
+   "layerSets": [
+    17
+   ],
+   "boundInstanceId": 0,
+   "tier": "client_layout"
+  }
+ ],
+ "eventNpcs": [
+  {
+   "instanceId": 9303236,
+   "enpcBase": 1043363,
+   "layer": "LDV_FaithLayout",
+   "position": [
+    216.6009,
+    -39.2704,
+    -144.5011
+   ],
+   "rotationRad": 1.540007,
+   "moveAi": 0,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 9303237,
+   "enpcBase": 1043364,
+   "layer": "LDV_FaithLayout",
+   "position": [
+    216.1783,
+    -39.2704,
+    -142.6217
+   ],
+   "rotationRad": 1.5358899,
+   "moveAi": 0,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 9303238,
+   "enpcBase": 1043365,
+   "layer": "LDV_FaithLayout",
+   "position": [
+    214.1395,
+    -39.2704,
+    -143.8182
+   ],
+   "rotationRad": 1.5707964,
+   "moveAi": 0,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 9303239,
+   "enpcBase": 1043366,
+   "layer": "LDV_FaithLayout",
+   "position": [
+    214.7987,
+    -39.2704,
+    -147.1553
+   ],
+   "rotationRad": 1.5707964,
+   "moveAi": 0,
+   "tier": "client_layout"
+  }
+ ],
+ "coffers": {
+  "markers": [
+   {
+    "instanceId": 2320619,
+    "layer": "LVD_tresurebox_01",
+    "position": [
+     -252.2775,
+     -0.0798,
+     -117.0215
+    ],
+    "treasureRow": 18,
+    "baseIdField": 0,
+    "tier": "client_layout",
+    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+    "observed": "layout-only",
+    "layoutOnlyNote": "layout-only, may belong to the sibling territory (the bg is shared with other territory ids) or to an inactive layer set; no AkuTrack Treasure observation with this row in this territory"
+   },
+   {
+    "instanceId": 2320620,
+    "layer": "LVD_tresurebox_01",
+    "position": [
+     15.8541,
+     -15.952,
+     33.0662
+    ],
+    "treasureRow": 19,
+    "baseIdField": 0,
+    "tier": "client_layout",
+    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+    "observed": "row-seen-position-differs"
+   },
+   {
+    "instanceId": 3800364,
+    "layer": "LVD_tresurebox_01",
+    "position": [
+     -146.1006,
+     -4.4765,
+     122.4272
+    ],
+    "treasureRow": 20,
+    "baseIdField": 0,
+    "tier": "client_layout",
+    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+    "observed": "layout-only",
+    "layoutOnlyNote": "layout-only, may belong to the sibling territory (the bg is shared with other territory ids) or to an inactive layer set; no AkuTrack Treasure observation with this row in this territory"
+   },
+   {
+    "instanceId": 3800408,
+    "layer": "LVD_tresurebox_01",
+    "position": [
+     -103.8606,
+     -4.1712,
+     111.991
+    ],
+    "treasureRow": 21,
+    "baseIdField": 0,
+    "tier": "client_layout",
+    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+    "observed": "matched"
+   },
+   {
+    "instanceId": 2320621,
+    "layer": "LVD_tresurebox_01",
+    "position": [
+     92.3566,
+     -15.4765,
+     28.8716
+    ],
+    "treasureRow": 22,
+    "baseIdField": 0,
+    "tier": "client_layout",
+    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+    "observed": "row-seen-position-differs"
+   },
+   {
+    "instanceId": 3800457,
+    "layer": "LVD_tresurebox_01",
+    "position": [
+     -89.952,
+     -8.1942,
+     -49.6681
+    ],
+    "treasureRow": 23,
+    "baseIdField": 0,
+    "tier": "client_layout",
+    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+    "observed": "row-seen-position-differs"
+   },
+   {
+    "instanceId": 2320622,
+    "layer": "LVD_tresurebox_01",
+    "position": [
+     -36.9116,
+     -8.4977,
+     38.3464
+    ],
+    "treasureRow": 24,
+    "baseIdField": 0,
+    "tier": "client_layout",
+    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+    "observed": "layout-only",
+    "layoutOnlyNote": "layout-only, may belong to the sibling territory (the bg is shared with other territory ids) or to an inactive layer set; no AkuTrack Treasure observation with this row in this territory"
+   },
+   {
+    "instanceId": 2320624,
+    "layer": "LVD_tresurebox_01",
+    "position": [
+     -125.3529,
+     -10.483,
+     -87.3274
+    ],
+    "treasureRow": 25,
+    "baseIdField": 0,
+    "tier": "client_layout",
+    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+    "observed": "row-seen-position-differs"
+   },
+   {
+    "instanceId": 3800384,
+    "layer": "LVD_tresurebox_01",
+    "position": [
+     26.5659,
+     -11.7648,
+     -74.3573
+    ],
+    "treasureRow": 26,
+    "baseIdField": 0,
+    "tier": "client_layout",
+    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+    "observed": "layout-only",
+    "layoutOnlyNote": "layout-only, may belong to the sibling territory (the bg is shared with other territory ids) or to an inactive layer set; no AkuTrack Treasure observation with this row in this territory"
+   },
+   {
+    "instanceId": 2320629,
+    "layer": "LVD_tresurebox_01",
+    "position": [
+     234.5464,
+     -39.2918,
+     -146.2272
+    ],
+    "treasureRow": 27,
+    "baseIdField": 0,
+    "tier": "client_layout",
+    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+    "observed": "row-seen-position-differs"
+   },
+   {
+    "instanceId": 2320672,
+    "layer": "LVD_tresurebox_01",
+    "position": [
+     -90.013,
+     -8.1942,
+     -46.2196
+    ],
+    "treasureRow": 28,
+    "baseIdField": 0,
+    "tier": "client_layout",
+    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+    "observed": "layout-only",
+    "layoutOnlyNote": "layout-only, may belong to the sibling territory (the bg is shared with other territory ids) or to an inactive layer set; no AkuTrack Treasure observation with this row in this territory"
+   },
+   {
+    "instanceId": 2320680,
+    "layer": "LVD_tresurebox_01",
+    "position": [
+     234.4853,
+     -39.2918,
+     -142.3209
+    ],
+    "treasureRow": 31,
+    "baseIdField": 0,
+    "tier": "client_layout",
+    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+    "observed": "layout-only",
+    "layoutOnlyNote": "layout-only, may belong to the sibling territory (the bg is shared with other territory ids) or to an inactive layer set; no AkuTrack Treasure observation with this row in this territory"
+   },
+   {
+    "instanceId": 4127920,
+    "layer": "LVD_tresurebox_01",
+    "position": [
+     -36.4844,
+     -8.4993,
+     57.1755
+    ],
+    "treasureRow": 29,
+    "baseIdField": 0,
+    "tier": "client_layout",
+    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+    "observed": "row-seen-position-differs"
+   },
+   {
+    "instanceId": 4167144,
+    "layer": "LVD_tresurebox_01",
+    "position": [
+     -4.7455,
+     -7.4922,
+     132.2499
+    ],
+    "treasureRow": 30,
+    "baseIdField": 0,
+    "tier": "client_layout",
+    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+    "observed": "layout-only",
+    "layoutOnlyNote": "layout-only, may belong to the sibling territory (the bg is shared with other territory ids) or to an inactive layer set; no AkuTrack Treasure observation with this row in this territory"
+   },
+   {
+    "instanceId": 4169039,
+    "layer": "LVD_tresurebox_01",
+    "position": [
+     4.2267,
+     -12.9484,
+     -71.3359
+    ],
+    "treasureRow": 31,
+    "baseIdField": 0,
+    "tier": "client_layout",
+    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+    "observed": "layout-only",
+    "layoutOnlyNote": "layout-only, may belong to the sibling territory (the bg is shared with other territory ids) or to an inactive layer set; no AkuTrack Treasure observation with this row in this territory"
+   },
+   {
+    "instanceId": 9089209,
+    "layer": "LVD_RE_TRESURE_01",
+    "position": [
+     -103.8682,
+     -4.1712,
+     111.9859
+    ],
+    "treasureRow": 21,
+    "baseIdField": 0,
+    "tier": "client_layout",
+    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+    "observed": "matched"
+   },
+   {
+    "instanceId": 9089210,
+    "layer": "LVD_RE_TRESURE_01",
+    "position": [
+     -44.7548,
+     -4.0726,
+     104.7531
+    ],
+    "treasureRow": 22,
+    "baseIdField": 0,
+    "tier": "client_layout",
+    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+    "observed": "matched"
+   },
+   {
+    "instanceId": 9089213,
+    "layer": "LVD_RE_TRESURE_01",
+    "position": [
+     8.1463,
+     -11.8497,
+     -45.1057
+    ],
+    "treasureRow": 29,
+    "baseIdField": 0,
+    "tier": "client_layout",
+    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+    "observed": "matched"
+   },
+   {
+    "instanceId": 9089215,
+    "layer": "LVD_RE_TRESURE_01",
+    "position": [
+     -90.1656,
+     -8.1752,
+     -47.837
+    ],
+    "treasureRow": 23,
+    "baseIdField": 0,
+    "tier": "client_layout",
+    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+    "observed": "matched"
+   },
+   {
+    "instanceId": 9089218,
+    "layer": "LVD_RE_TRESURE_01",
+    "position": [
+     54.1541,
+     -20.0202,
+     -99.8397
+    ],
+    "treasureRow": 25,
+    "baseIdField": 0,
+    "tier": "client_layout",
+    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+    "observed": "matched"
+   },
+   {
+    "instanceId": 9089220,
+    "layer": "LVD_RE_TRESURE_01",
+    "position": [
+     234.2226,
+     -39.2918,
+     -144.303
+    ],
+    "treasureRow": 27,
+    "baseIdField": 0,
+    "tier": "client_layout",
+    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+    "observed": "matched"
+   },
+   {
+    "instanceId": 9089212,
+    "layer": "LVD_RE_TRESURE_01",
+    "position": [
+     50.5143,
+     -16.0414,
+     62.2477
+    ],
+    "treasureRow": 19,
+    "baseIdField": 0,
+    "tier": "client_layout",
+    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+    "observed": "matched"
+   }
+  ],
+  "observedLootTables": [
+   {
+    "treasureRow": 19,
+    "itemIds": [
+     3584,
+     31448,
+     2748,
+     3585,
+     2749,
+     2747
+    ],
+    "positions": [
+     [
+      50.492,
+      -16.068,
+      62.242
+     ],
+     [
+      50.492,
+      -16.068,
+      62.242
+     ],
+     [
+      50.492,
+      -16.068,
+      62.242
+     ],
+     [
+      50.492,
+      -16.068,
+      62.242
+     ]
+    ],
+    "tier": "observation_cluster",
+    "note": "item ids only; names not joined (no verified TC Item join done here); 9-slot table = candidate pool, not drop rates"
+   },
+   {
+    "treasureRow": 21,
+    "itemIds": [
+     2748,
+     3585,
+     31448,
+     3584,
+     2749,
+     2747
+    ],
+    "positions": [
+     [
+      -103.868,
+      -4.196,
+      111.955
+     ],
+     [
+      -103.868,
+      -4.196,
+      111.955
+     ],
+     [
+      -103.868,
+      -4.196,
+      111.955
+     ],
+     [
+      -103.868,
+      -4.196,
+      111.955
+     ]
+    ],
+    "tier": "observation_cluster",
+    "note": "item ids only; names not joined (no verified TC Item join done here); 9-slot table = candidate pool, not drop rates"
+   },
+   {
+    "treasureRow": 22,
+    "itemIds": [
+     3824,
+     31443,
+     31446
+    ],
+    "positions": [
+     [
+      -44.785,
+      -4.074,
+      104.723
+     ],
+     [
+      -44.785,
+      -4.074,
+      104.723
+     ],
+     [
+      -44.785,
+      -4.074,
+      104.723
+     ],
+     [
+      -44.785,
+      -4.074,
+      104.723
+     ]
+    ],
+    "tier": "observation_cluster",
+    "note": "item ids only; names not joined (no verified TC Item join done here); 9-slot table = candidate pool, not drop rates"
+   },
+   {
+    "treasureRow": 23,
+    "itemIds": [
+     3093,
+     31445,
+     3095,
+     3094,
+     3364,
+     31442
+    ],
+    "positions": [
+     [
+      -90.196,
+      -8.194,
+      -47.837
+     ],
+     [
+      -90.196,
+      -8.194,
+      -47.837
+     ],
+     [
+      -90.196,
+      -8.194,
+      -47.837
+     ],
+     [
+      -90.196,
+      -8.194,
+      -47.837
+     ]
+    ],
+    "tier": "observation_cluster",
+    "note": "item ids only; names not joined (no verified TC Item join done here); 9-slot table = candidate pool, not drop rates"
+   },
+   {
+    "treasureRow": 25,
+    "itemIds": [
+     1907,
+     2159,
+     2117,
+     2013,
+     9195,
+     1696,
+     1835,
+     1768,
+     38470
+    ],
+    "positions": [
+     [
+      54.124,
+      -20.035,
+      -99.84
+     ],
+     [
+      54.124,
+      -20.035,
+      -99.84
+     ],
+     [
+      54.124,
+      -20.035,
+      -99.84
+     ],
+     [
+      54.124,
+      -20.035,
+      -99.84
+     ]
+    ],
+    "tier": "observation_cluster",
+    "note": "item ids only; names not joined (no verified TC Item join done here); 9-slot table = candidate pool, not drop rates"
+   },
+   {
+    "treasureRow": 27,
+    "itemIds": [
+     1835,
+     1768,
+     2245,
+     2013,
+     38652,
+     2117,
+     31446,
+     9195,
+     31443
+    ],
+    "positions": [
+     [
+      234.211,
+      -39.292,
+      -144.305
+     ],
+     [
+      234.223,
+      -39.292,
+      -144.303
+     ],
+     [
+      234.211,
+      -39.292,
+      -144.305
+     ],
+     [
+      234.211,
+      -39.292,
+      -144.305
+     ],
+     [
+      234.211,
+      -39.292,
+      -144.305
+     ],
+     [
+      234.223,
+      -39.292,
+      -144.303
+     ]
+    ],
+    "tier": "observation_cluster",
+    "note": "item ids only; names not joined (no verified TC Item join done here); 9-slot table = candidate pool, not drop rates"
+   },
+   {
+    "treasureRow": 29,
+    "itemIds": [
+     31442,
+     31445,
+     3094,
+     3095,
+     3093,
+     3364
+    ],
+    "positions": [
+     [
+      8.133,
+      -11.856,
+      -45.121
+     ],
+     [
+      8.133,
+      -11.856,
+      -45.121
+     ],
+     [
+      8.133,
+      -11.856,
+      -45.121
+     ],
+     [
+      8.133,
+      -11.856,
+      -45.121
+     ]
+    ],
+    "tier": "observation_cluster",
+    "note": "item ids only; names not joined (no verified TC Item join done here); 9-slot table = candidate pool, not drop rates"
+   }
+  ],
+  "crossCheck": [
+   {
+    "instanceId": 2320620,
+    "treasureRow": 19,
+    "positionMatch": false
+   },
+   {
+    "instanceId": 3800408,
+    "treasureRow": 21,
+    "positionMatch": true
+   },
+   {
+    "instanceId": 2320621,
+    "treasureRow": 22,
+    "positionMatch": false
+   },
+   {
+    "instanceId": 3800457,
+    "treasureRow": 23,
+    "positionMatch": false
+   },
+   {
+    "instanceId": 2320624,
+    "treasureRow": 25,
+    "positionMatch": false
+   },
+   {
+    "instanceId": 2320629,
+    "treasureRow": 27,
+    "positionMatch": false
+   },
+   {
+    "instanceId": 4127920,
+    "treasureRow": 29,
+    "positionMatch": false
+   },
+   {
+    "instanceId": 9089209,
+    "treasureRow": 21,
+    "positionMatch": true
+   },
+   {
+    "instanceId": 9089210,
+    "treasureRow": 22,
+    "positionMatch": true
+   },
+   {
+    "instanceId": 9089213,
+    "treasureRow": 29,
+    "positionMatch": true
+   },
+   {
+    "instanceId": 9089215,
+    "treasureRow": 23,
+    "positionMatch": true
+   },
+   {
+    "instanceId": 9089218,
+    "treasureRow": 25,
+    "positionMatch": true
+   },
+   {
+    "instanceId": 9089220,
+    "treasureRow": 27,
+    "positionMatch": true
+   },
+   {
+    "instanceId": 9089212,
+    "treasureRow": 19,
+    "positionMatch": true
+   }
+  ]
+ },
+ "exit": {
+  "observedExitObjects": [],
+  "layoutExitMarkers": [],
+  "note": "EObj base 2000139 is the exit object (TC name 退出點, read from EObjName). Not present in the baked markers of s1d1/f1d1/w1d1; instanced exit position: see observed rows (empty = unknown-to-measure)"
+ },
+ "rooms": [
+  {
+   "roomId": "LVD_BNPC_boss_01",
+   "idRule": "encounter layer name (client layer name from the legacy export)",
+   "centroid": [
+    166.91,
+    -33.066,
+    -105.393
+   ],
+   "bbox": [
+    [
+     -109.327,
+     -39.73,
+     -163.867
+    ],
+    [
+     238.772,
+     -4.132,
+     160.048
+    ]
+   ],
+   "placeName": null,
+   "monsterGroups": [
+    "1039.ambient.443.260",
+    "1039.ambient.441.271",
+    "1039.ambient.437.572",
+    "1039.ambient.92.102",
+    "1039.ambient.442.270",
+    "1039.ambient.444.259"
+   ]
+  },
+  {
+   "roomId": "LVD_BNPC_02",
+   "idRule": "encounter layer name (client layer name from the legacy export)",
+   "centroid": [
+    -7.04,
+    -11.387,
+    37.522
+   ],
+   "bbox": [
+    [
+     -75.639,
+     -17.533,
+     -52.903
+    ],
+    [
+     90.013,
+     -3.464,
+     136.278
+    ]
+   ],
+   "placeName": null,
+   "monsterGroups": [
+    "1039.ambient.438.1357",
+    "1039.ambient.154.1359",
+    "1039.ambient.441.1355",
+    "1039.ambient.157.1361",
+    "1039.ambient.158.1356",
+    "1039.ambient.153.1354",
+    "1039.ambient.155.1360"
+   ]
+  },
+  {
+   "roomId": "LVD_BNPC_01",
+   "idRule": "encounter layer name (client layer name from the legacy export)",
+   "centroid": [
+    -199.376,
+    -1.951,
+    10.693
+   ],
+   "bbox": [
+    [
+     -271.199,
+     -6.149,
+     -125.994
+    ],
+    [
+     -140.276,
+     4.349,
+     119.463
+    ]
+   ],
+   "placeName": null,
+   "monsterGroups": [
+    "1039.ambient.154.1359",
+    "1039.ambient.157.1361",
+    "1039.ambient.151.1353",
+    "1039.ambient.153.1354"
+   ]
+  },
+  {
+   "roomId": "LVD_BNPC_03",
+   "idRule": "encounter layer name (client layer name from the legacy export)",
+   "centroid": [
+    3.064,
+    -17.221,
+    -112.61
+   ],
+   "bbox": [
+    [
+     -125.2,
+     -32.059,
+     -144.994
+    ],
+    [
+     160.662,
+     -10.819,
+     -71.244
+    ]
+   ],
+   "placeName": null,
+   "monsterGroups": [
+    "1039.ambient.157.1361",
+    "1039.ambient.155.1360",
+    "1039.ambient.117.1358"
+   ]
+  }
+ ],
+ "monsterGroups": [
+  {
+   "groupKey": "1039.ambient.443.260",
+   "placement": {
+    "bnpcNameId": 443,
+    "tcName": "伴星蛛蠍",
+    "level": [
+     24,
+     24
+    ],
+    "count": 1,
+    "layers": [
+     "LVD_BNPC_boss_01"
+    ],
+    "points": [
+     {
+      "instanceId": 3862492,
+      "position": [
+       226.706,
+       -39.264,
+       -146.168
+      ],
+      "rotationRad": -1.5708,
+      "layer": "LVD_BNPC_boss_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1039.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 260,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     260
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1039.ambient.438.1357",
+   "placement": {
+    "bnpcNameId": 438,
+    "tcName": "囚人笑菌",
+    "level": [
+     24,
+     24
+    ],
+    "count": 4,
+    "layers": [
+     "LVD_BNPC_02"
+    ],
+    "points": [
+     {
+      "instanceId": 3908842,
+      "position": [
+       -22.294,
+       -9.018,
+       136.278
+      ],
+      "rotationRad": -0.9513,
+      "layer": "LVD_BNPC_02",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 3910755,
+      "position": [
+       -42.985,
+       -9.018,
+       51.774
+      ],
+      "rotationRad": 0.7747,
+      "layer": "LVD_BNPC_02",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 3910801,
+      "position": [
+       90.013,
+       -16.007,
+       25.009
+      ],
+      "rotationRad": -0.9513,
+      "layer": "LVD_BNPC_02",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 3921258,
+      "position": [
+       -75.639,
+       -6.973,
+       20.493
+      ],
+      "rotationRad": 0.7747,
+      "layer": "LVD_BNPC_02",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 0
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1039.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 1357,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     1357
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1039.ambient.154.1359",
+   "placement": {
+    "bnpcNameId": 154,
+    "tcName": "姆恩・圖伊紅花苗",
+    "level": [
+     24,
+     24
+    ],
+    "count": 4,
+    "layers": [
+     "LVD_BNPC_01",
+     "LVD_BNPC_02"
+    ],
+    "points": [
+     {
+      "instanceId": 1513570,
+      "position": [
+       -201.679,
+       -1.145,
+       -77.958
+      ],
+      "rotationRad": -1.5416,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 0,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 1513584,
+      "position": [
+       -140.276,
+       -0.015,
+       44.297
+      ],
+      "rotationRad": -0.7229,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 0,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 1513689,
+      "position": [
+       8.255,
+       -9.079,
+       -51.408
+      ],
+      "rotationRad": 0.4432,
+      "layer": "LVD_BNPC_02",
+      "wanderRadiusRaw": 0,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 3908734,
+      "position": [
+       -215.961,
+       0.931,
+       -13.382
+      ],
+      "rotationRad": 1.3118,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 0,
+      "respawnRaw": 0
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1039.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 1359,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     1359
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1039.ambient.441.271",
+   "placement": {
+    "bnpcNameId": 441,
+    "tcName": "守衛鞭",
+    "level": [
+     24,
+     24
+    ],
+    "count": 1,
+    "layers": [
+     "LVD_BNPC_boss_01"
+    ],
+    "points": [
+     {
+      "instanceId": 3656529,
+      "position": [
+       -93.385,
+       -8.154,
+       -47.444
+      ],
+      "rotationRad": 1.4994,
+      "layer": "LVD_BNPC_boss_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1039.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 271,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     271,
+     1355
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1039.ambient.441.1355",
+   "placement": {
+    "bnpcNameId": 441,
+    "tcName": "守衛鞭",
+    "level": [
+     24,
+     24
+    ],
+    "count": 8,
+    "layers": [
+     "LVD_BNPC_02"
+    ],
+    "points": [
+     {
+      "instanceId": 3641660,
+      "position": [
+       -72.191,
+       -5.112,
+       114.794
+      ],
+      "rotationRad": 0.53,
+      "layer": "LVD_BNPC_02",
+      "wanderRadiusRaw": 5,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3641683,
+      "position": [
+       -55.253,
+       -3.464,
+       112.23
+      ],
+      "rotationRad": -0.5717,
+      "layer": "LVD_BNPC_02",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3641690,
+      "position": [
+       45.121,
+       -17.533,
+       54.704
+      ],
+      "rotationRad": -0.0008,
+      "layer": "LVD_BNPC_02",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3641691,
+      "position": [
+       40.848,
+       -17.014,
+       40.391
+      ],
+      "rotationRad": 0.9826,
+      "layer": "LVD_BNPC_02",
+      "wanderRadiusRaw": 8,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3641692,
+      "position": [
+       52.14,
+       -16.983,
+       43.198
+      ],
+      "rotationRad": 1.4432,
+      "layer": "LVD_BNPC_02",
+      "wanderRadiusRaw": 8,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3641701,
+      "position": [
+       17.41,
+       -16.007,
+       1.938
+      ],
+      "rotationRad": -0.0012,
+      "layer": "LVD_BNPC_02",
+      "wanderRadiusRaw": 8,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3641702,
+      "position": [
+       15.457,
+       -16.007,
+       31.205
+      ],
+      "rotationRad": -0.1563,
+      "layer": "LVD_BNPC_02",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3641706,
+      "position": [
+       14.328,
+       -15.213,
+       11.826
+      ],
+      "rotationRad": -0.2197,
+      "layer": "LVD_BNPC_02",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1039.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 1355,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     271,
+     1355
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1039.ambient.157.1361",
+   "placement": {
+    "bnpcNameId": 157,
+    "tcName": "小蛛蠍",
+    "level": [
+     24,
+     24
+    ],
+    "count": 15,
+    "layers": [
+     "LVD_BNPC_01",
+     "LVD_BNPC_02",
+     "LVD_BNPC_03"
+    ],
+    "points": [
+     {
+      "instanceId": 1513624,
+      "position": [
+       -35.9,
+       -12.919,
+       -110.155
+      ],
+      "rotationRad": 0.2123,
+      "layer": "LVD_BNPC_03",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 1513625,
+      "position": [
+       -17.014,
+       -13.199,
+       -119.005
+      ],
+      "rotationRad": -0.9815,
+      "layer": "LVD_BNPC_03",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 1513629,
+      "position": [
+       130.205,
+       -24.064,
+       -116.045
+      ],
+      "rotationRad": 0.6854,
+      "layer": "LVD_BNPC_03",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 1513630,
+      "position": [
+       147.005,
+       -27.684,
+       -124.055
+      ],
+      "rotationRad": -0.3332,
+      "layer": "LVD_BNPC_03",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 1513631,
+      "position": [
+       160.662,
+       -32.059,
+       -144.457
+      ],
+      "rotationRad": -0.8985,
+      "layer": "LVD_BNPC_03",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 3642507,
+      "position": [
+       -234.791,
+       -0.076,
+       -125.994
+      ],
+      "rotationRad": 0.0511,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 14,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 3642508,
+      "position": [
+       -251.484,
+       -0.229,
+       -118.914
+      ],
+      "rotationRad": 1.0579,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 3642509,
+      "position": [
+       -233.547,
+       -0.62,
+       -104.547
+      ],
+      "rotationRad": 0.6044,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 3642517,
+      "position": [
+       -41.398,
+       -9.079,
+       -52.751
+      ],
+      "rotationRad": 0.3536,
+      "layer": "LVD_BNPC_02",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 3642518,
+      "position": [
+       -43.473,
+       -8.927,
+       -41.428
+      ],
+      "rotationRad": 1.1618,
+      "layer": "LVD_BNPC_02",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 3642519,
+      "position": [
+       -52.567,
+       -9.567,
+       -52.903
+      ],
+      "rotationRad": 0.6845,
+      "layer": "LVD_BNPC_02",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 3642524,
+      "position": [
+       -109.514,
+       -13.138,
+       -124.285
+      ],
+      "rotationRad": -0.208,
+      "layer": "LVD_BNPC_03",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 3642525,
+      "position": [
+       -109.453,
+       -13.199,
+       -130.144
+      ],
+      "rotationRad": -1.5171,
+      "layer": "LVD_BNPC_03",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 3642527,
+      "position": [
+       -111.612,
+       -12.115,
+       -95.363
+      ],
+      "rotationRad": -1.002,
+      "layer": "LVD_BNPC_03",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 3908202,
+      "position": [
+       -42.506,
+       -13.162,
+       -112.351
+      ],
+      "rotationRad": -1.077,
+      "layer": "LVD_BNPC_03",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 0
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1039.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 1361,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     1361
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1039.ambient.437.572",
+   "placement": {
+    "bnpcNameId": 437,
+    "tcName": "小食腐獸苞",
+    "level": [
+     24,
+     24
+    ],
+    "count": 14,
+    "layers": [
+     "LVD_BNPC_boss_01"
+    ],
+    "points": [
+     {
+      "instanceId": 3656521,
+      "position": [
+       226.962,
+       -39.252,
+       -142.169
+      ],
+      "rotationRad": 0.2618,
+      "layer": "LVD_BNPC_boss_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3853665,
+      "position": [
+       230.243,
+       -39.719,
+       -125.879
+      ],
+      "rotationRad": 1.4694,
+      "layer": "LVD_BNPC_boss_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3853667,
+      "position": [
+       236.787,
+       -39.705,
+       -133.747
+      ],
+      "rotationRad": 0.7739,
+      "layer": "LVD_BNPC_boss_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3853673,
+      "position": [
+       238.772,
+       -39.706,
+       -140.019
+      ],
+      "rotationRad": -0.0,
+      "layer": "LVD_BNPC_boss_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3853675,
+      "position": [
+       232.444,
+       -39.73,
+       -160.673
+      ],
+      "rotationRad": 0.7854,
+      "layer": "LVD_BNPC_boss_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3853678,
+      "position": [
+       238.586,
+       -39.594,
+       -136.049
+      ],
+      "rotationRad": 1.5708,
+      "layer": "LVD_BNPC_boss_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3853684,
+      "position": [
+       230.309,
+       -39.721,
+       -163.47
+      ],
+      "rotationRad": 0.2618,
+      "layer": "LVD_BNPC_boss_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3853686,
+      "position": [
+       212.451,
+       -39.719,
+       -163.867
+      ],
+      "rotationRad": 1.0472,
+      "layer": "LVD_BNPC_boss_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3853694,
+      "position": [
+       214.496,
+       -39.719,
+       -162.249
+      ],
+      "rotationRad": -1.5438,
+      "layer": "LVD_BNPC_boss_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3853697,
+      "position": [
+       213.773,
+       -39.711,
+       -160.13
+      ],
+      "rotationRad": -0.0,
+      "layer": "LVD_BNPC_boss_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3853698,
+      "position": [
+       206.488,
+       -39.694,
+       -128.512
+      ],
+      "rotationRad": -0.0311,
+      "layer": "LVD_BNPC_boss_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3853699,
+      "position": [
+       208.698,
+       -39.719,
+       -125.994
+      ],
+      "rotationRad": -0.8629,
+      "layer": "LVD_BNPC_boss_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3853700,
+      "position": [
+       211.231,
+       -39.704,
+       -124.592
+      ],
+      "rotationRad": 0.0873,
+      "layer": "LVD_BNPC_boss_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3925378,
+      "position": [
+       226.7,
+       -39.705,
+       -126.519
+      ],
+      "rotationRad": -0.0,
+      "layer": "LVD_BNPC_boss_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1039.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 572,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     572
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1039.ambient.92.102",
+   "placement": {
+    "bnpcNameId": 92,
+    "tcName": "心火蛛蠍",
+    "level": [
+     24,
+     24
+    ],
+    "count": 1,
+    "layers": [
+     "LVD_BNPC_boss_01"
+    ],
+    "points": [
+     {
+      "instanceId": 1513724,
+      "position": [
+       32.404,
+       -6.95,
+       160.048
+      ],
+      "rotationRad": -0.8532,
+      "layer": "LVD_BNPC_boss_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 0
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1039.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "legacy-only, unverified for 7.3 (name never observed in this territory): not placed by the runtime builder"
+   },
+   "model": {
+    "bnpcBase": 102,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1039.ambient.151.1353",
+   "placement": {
+    "bnpcNameId": 151,
+    "tcName": "污染血虱",
+    "level": [
+     24,
+     24
+    ],
+    "count": 8,
+    "layers": [
+     "LVD_BNPC_01"
+    ],
+    "points": [
+     {
+      "instanceId": 1513707,
+      "position": [
+       -208.026,
+       -5.447,
+       88.579
+      ],
+      "rotationRad": -1.1319,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 3,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 1513708,
+      "position": [
+       -203.204,
+       -4.776,
+       102.098
+      ],
+      "rotationRad": 1.0327,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 3,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 1513709,
+      "position": [
+       -197.528,
+       -4.959,
+       107.713
+      ],
+      "rotationRad": 1.4987,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 3,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 1513711,
+      "position": [
+       -183.429,
+       -5.539,
+       109.392
+      ],
+      "rotationRad": 0.7484,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 3,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 3910781,
+      "position": [
+       -209.064,
+       -5.181,
+       75.528
+      ],
+      "rotationRad": 0.7486,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 3,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 3910782,
+      "position": [
+       -147.906,
+       -5.19,
+       110.521
+      ],
+      "rotationRad": 0.7484,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 3,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 3910784,
+      "position": [
+       -150.561,
+       -5.0,
+       119.463
+      ],
+      "rotationRad": 0.7488,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 3,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 3910785,
+      "position": [
+       -160.265,
+       -4.125,
+       110.796
+      ],
+      "rotationRad": 1.3232,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 3,
+      "respawnRaw": 0
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1039.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 1353,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     1353
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1039.ambient.158.1356",
+   "placement": {
+    "bnpcNameId": 158,
+    "tcName": "獄門布丁",
+    "level": [
+     24,
+     24
+    ],
+    "count": 4,
+    "layers": [
+     "LVD_BNPC_02"
+    ],
+    "points": [
+     {
+      "instanceId": 1513563,
+      "position": [
+       -11.948,
+       -7.889,
+       134.417
+      ],
+      "rotationRad": -1.5705,
+      "layer": "LVD_BNPC_02",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 3909167,
+      "position": [
+       11.887,
+       -13.046,
+       80.308
+      ],
+      "rotationRad": -1.4101,
+      "layer": "LVD_BNPC_02",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 3909168,
+      "position": [
+       16.403,
+       -13.046,
+       84.581
+      ],
+      "rotationRad": -1.4103,
+      "layer": "LVD_BNPC_02",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 3910749,
+      "position": [
+       75.151,
+       -15.213,
+       14.664
+      ],
+      "rotationRad": -1.4101,
+      "layer": "LVD_BNPC_02",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 0
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1039.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 1356,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     1356
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1039.ambient.153.1354",
+   "placement": {
+    "bnpcNameId": 153,
+    "tcName": "獄門翼蜥",
+    "level": [
+     24,
+     24
+    ],
+    "count": 11,
+    "layers": [
+     "LVD_BNPC_01",
+     "LVD_BNPC_02"
+    ],
+    "points": [
+     {
+      "instanceId": 1513273,
+      "position": [
+       -264.24,
+       4.349,
+       -76.738
+      ],
+      "rotationRad": -1.5313,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 1513274,
+      "position": [
+       -271.199,
+       4.288,
+       -76.158
+      ],
+      "rotationRad": 0.0897,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 1513276,
+      "position": [
+       -206.043,
+       -1.206,
+       -86.839
+      ],
+      "rotationRad": 0.0846,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 1513280,
+      "position": [
+       -144.305,
+       -0.076,
+       50.187
+      ],
+      "rotationRad": 0.9418,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 1513281,
+      "position": [
+       -180.896,
+       0.626,
+       -21.134
+      ],
+      "rotationRad": 0.1996,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 1513288,
+      "position": [
+       -211.414,
+       0.29,
+       -16.739
+      ],
+      "rotationRad": -0.7502,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 1513293,
+      "position": [
+       -50.34,
+       -9.323,
+       45.945
+      ],
+      "rotationRad": -0.0003,
+      "layer": "LVD_BNPC_02",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 3908742,
+      "position": [
+       -208.057,
+       -6.149,
+       47.257
+      ],
+      "rotationRad": -0.7502,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 3908753,
+      "position": [
+       -212.573,
+       -5.508,
+       42.435
+      ],
+      "rotationRad": -0.7502,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 3910779,
+      "position": [
+       -180.926,
+       -0.931,
+       -12.467
+      ],
+      "rotationRad": -1.4303,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 3910780,
+      "position": [
+       -167.651,
+       -1.145,
+       -20.768
+      ],
+      "rotationRad": -1.4303,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 0
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1039.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 1354,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     1354
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1039.ambient.155.1360",
+   "placement": {
+    "bnpcNameId": 155,
+    "tcName": "蛛蠍陷阱草",
+    "level": [
+     24,
+     24
+    ],
+    "count": 3,
+    "layers": [
+     "LVD_BNPC_02",
+     "LVD_BNPC_03"
+    ],
+    "points": [
+     {
+      "instanceId": 1513285,
+      "position": [
+       -73.808,
+       -7.004,
+       20.218
+      ],
+      "rotationRad": -0.4026,
+      "layer": "LVD_BNPC_02",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 1513702,
+      "position": [
+       -10.33,
+       -13.199,
+       -120.501
+      ],
+      "rotationRad": -0.8318,
+      "layer": "LVD_BNPC_03",
+      "wanderRadiusRaw": 0,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 3910790,
+      "position": [
+       0.809,
+       -12.925,
+       -71.244
+      ],
+      "rotationRad": 0.6698,
+      "layer": "LVD_BNPC_03",
+      "wanderRadiusRaw": 0,
+      "respawnRaw": 0
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1039.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 1360,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     1360
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1039.ambient.442.270",
+   "placement": {
+    "bnpcNameId": 442,
+    "tcName": "豹尾花",
+    "level": [
+     24,
+     24
+    ],
+    "count": 2,
+    "layers": [
+     "LVD_BNPC_boss_01"
+    ],
+    "points": [
+     {
+      "instanceId": 3642541,
+      "position": [
+       -109.327,
+       -4.132,
+       111.919
+      ],
+      "rotationRad": -1.5705,
+      "layer": "LVD_BNPC_boss_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3642543,
+      "position": [
+       -78.141,
+       -8.133,
+       -48.051
+      ],
+      "rotationRad": -1.5691,
+      "layer": "LVD_BNPC_boss_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1039.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 270,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     270
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1039.ambient.117.1358",
+   "placement": {
+    "bnpcNameId": 117,
+    "tcName": "雷元精",
+    "level": [
+     24,
+     24
+    ],
+    "count": 3,
+    "layers": [
+     "LVD_BNPC_03"
+    ],
+    "points": [
+     {
+      "instanceId": 1513616,
+      "position": [
+       -125.2,
+       -10.819,
+       -85.74
+      ],
+      "rotationRad": -0.4608,
+      "layer": "LVD_BNPC_03",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 1513617,
+      "position": [
+       17.624,
+       -12.467,
+       -78.203
+      ],
+      "rotationRad": -0.8501,
+      "layer": "LVD_BNPC_03",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 0
+     },
+     {
+      "instanceId": 1513620,
+      "position": [
+       148.12,
+       -30.139,
+       -144.994
+      ],
+      "rotationRad": -1.1913,
+      "layer": "LVD_BNPC_03",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 0
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1039.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 1358,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     1358
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1039.ambient.444.259",
+   "placement": {
+    "bnpcNameId": 444,
+    "tcName": "霸星蛛蠍",
+    "level": [
+     24,
+     24
+    ],
+    "count": 1,
+    "layers": [
+     "LVD_BNPC_boss_01"
+    ],
+    "points": [
+     {
+      "instanceId": 3446839,
+      "position": [
+       231.994,
+       -39.292,
+       -144.298
+      ],
+      "rotationRad": -1.5705,
+      "layer": "LVD_BNPC_boss_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1039.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 259,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     259
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  }
+ ],
+ "observedOnlyNames": [
+  {
+   "bnpcNameId": 440,
+   "tcName": "霸星蛛蠍的毒尾",
+   "bnpcBase": 266,
+   "rows": 17,
+   "centroid": [
+    221.653,
+    -39.295,
+    -144.425
+   ],
+   "bbox": [
+    [
+     200.56,
+     -39.698,
+     -157.351
+    ],
+    [
+     237.064,
+     -38.937,
+     -133.793
+    ]
+   ],
+   "samples": [
+    [
+     226.64,
+     -39.29,
+     -145.45
+    ],
+    [
+     217.05,
+     -39.29,
+     -140.09
+    ],
+    [
+     220.1,
+     -39.29,
+     -143.44
+    ],
+    [
+     227.51,
+     -39.29,
+     -144.04
+    ],
+    [
+     200.56,
+     -39.7,
+     -141.13
+    ],
+    [
+     218.9,
+     -39.29,
+     -133.79
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
+  },
+  {
+   "bnpcNameId": 541,
+   "tcName": "木人",
+   "bnpcBase": 11744,
+   "rows": 1,
+   "centroid": [
+    -204.579,
+    -4.339,
+    106.605
+   ],
+   "bbox": [
+    [
+     -204.579,
+     -4.339,
+     106.605
+    ],
+    [
+     -204.579,
+     -4.339,
+     106.605
+    ]
+   ],
+   "samples": [
+    [
+     -204.58,
+     -4.34,
+     106.61
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
+  }
+ ],
+ "excludedByBuilder": [
+  {
+   "reason": "bnpc_name_zero",
+   "pairs": [
+    {
+     "bnpcBase": 259,
+     "bnpcNameId": 0,
+     "tcName": null,
+     "rows": 2
+    }
+   ]
+  },
+  {
+   "reason": "training_dummy_by_name",
+   "pairs": [
+    {
+     "bnpcBase": 11744,
+     "bnpcNameId": 541,
+     "tcName": "木人",
+     "rows": 1
+    }
+   ]
+  }
+ ],
+ "bosses": [
+  {
+   "role": "final",
+   "bnpcNameId": 444,
+   "tcName": "霸星蛛蠍",
+   "placementGroups": [
+    "1039.ambient.444.259"
+   ],
+   "placementBaseCandidates": [
+    259
+   ],
+   "observedBases": {
+    "259": 13
+   },
+   "bossMod": null,
+   "mechanics": "Final identity inferred from matching native InstanceContent link, territory encounter and observed base; boss timeline and special mechanics unverified."
+  }
+ ],
+ "gaps": [
+  "arrival PopRange, start/commence positions and wall/door EObj states are unknown-to-measure"
+ ],
+ "counts": {
+  "monsterGroups": 15,
+  "monsterPoints": 80,
+  "rooms": 4,
+  "eventObjects": 19,
+  "eventNpcs": 4,
+  "popRanges": 11,
+  "coffersInLayout": 22,
+  "coffersMatchedToObservation": 8,
+  "coffersLayoutOnly": 8,
+  "observedLootTables": 7,
+  "bosses": 1,
+  "bossMechanics": 0,
+  "observedOnlyNames": 2,
+  "legacyOnlyUnverifiedGroups": 1
+ },
+ "akuEventObjectBaseCounts": {
+  "2000404": {
+   "n": 804,
+   "tcName": null
+  },
+  "2002872": {
+   "n": 15,
+   "tcName": null
+  },
+  "2002735": {
+   "n": 9,
+   "tcName": null
+  },
+  "2011343": {
+   "n": 6,
+   "tcName": "捷徑"
+  },
+  "2000700": {
+   "n": 4,
+   "tcName": "捷徑"
+  },
+  "2012978": {
+   "n": 4,
+   "tcName": "濕潤的貼紙"
+  },
+  "2012979": {
+   "n": 4,
+   "tcName": "濕潤的貼紙"
+  },
+  "2012980": {
+   "n": 4,
+   "tcName": "濕潤的貼紙"
+  },
+  "2000133": {
+   "n": 4,
+   "tcName": null
+  },
+  "2000683": {
+   "n": 4,
+   "tcName": "退出點"
+  },
+  "2007457": {
+   "n": 3,
+   "tcName": null
+  },
+  "2001005": {
+   "n": 3,
+   "tcName": null
+  },
+  "2001152": {
+   "n": 3,
+   "tcName": null
+  }
+ },
+ "akuEventObjectNote": "AkuTrack EventObj rows are repeated observations (keys, firesand are item-like objects at varying positions): cross-check only, never placements",
+ "entrance": {
+  "tier": "INFERRED",
+  "marker": {
+   "kind": "IC.LGBEventRange EventRange marker",
+   "instanceId": 9083612,
+   "layer": "LVD_RE_COMMON",
+   "position": [
+    -336.08,
+    16.2932,
+    -94.7138
+   ],
+   "scale": [
+    3,
+    3,
+    1
+   ],
+   "enabledInLayout": false,
+   "tier": "client_layout"
+  },
+  "nearbyShortcuts": [
+   {
+    "instanceId": 9083614,
+    "tcName": "捷徑",
+    "distance": 31.07
+   }
+  ],
+  "nearestPopRange": {
+   "instanceId": 1356465,
+   "position": [
+    -326.8674,
+    12.7763,
+    -79.6256
+   ],
+   "distance": 18.02
+  },
+  "note": "INFERRED entrance side: not measured. Use as the arrival candidate only; the client's PopRange pick (InitZone @0xc) is unknown-to-measure (M4)."
+ }
+}

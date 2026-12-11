@@ -15,7 +15,7 @@ public sealed record QuestBattleDef(int Id, int QuestId, int TerritoryTypeId, in
     IReadOnlyList<string> Unbound, float[]? Start)
 {
     /// <summary>Playable on the rules side: at least one wave and every enemy bound to a BNpcName (AGENTS.md: displayed name verbatim from TC).</summary>
-    public bool Complete => Waves.Count > 0 && Unbound.Count == 0;
+    public bool Complete => Waves.Count > 0 && Waves.All(w => w.Count > 0) && Unbound.Count == 0;
 
     /// <summary>Reads one quest-battle file. Waves follow adaptedProposal.waves (改編: next wave when the previous one is down, boss last); without
     /// a proposal the layout's wave numbers are used, boss last. Time limit: sheet value in minutes (unit INFERRED).</summary>
@@ -68,19 +68,29 @@ public sealed record QuestBattleDef(int Id, int QuestId, int TerritoryTypeId, in
             if (nameId == 0) unbound.Add(param);
         }
         var waves = new List<IReadOnlyList<QuestBattleEnemy>>();
+        var missingMembers = new HashSet<string>(StringComparer.Ordinal);
         float[]? start = null;
         if (r.TryGetProperty("adaptedProposal", out var ap) && ap.ValueKind == JsonValueKind.Object && ap.TryGetProperty("waves", out var aw) && aw.ValueKind == JsonValueKind.Array && aw.GetArrayLength() > 0)
         {
             foreach (var wave in aw.EnumerateArray())
-                waves.Add(wave.GetProperty("members").EnumerateArray().Select(m => m.GetString() ?? "").Where(byParam.ContainsKey).Select(m => byParam[m]).ToList());
+            {
+                var enemies = new List<QuestBattleEnemy>();
+                foreach (var member in wave.GetProperty("members").EnumerateArray())
+                {
+                    var param = member.GetString() ?? "";
+                    if (byParam.TryGetValue(param, out var enemy)) enemies.Add(enemy);
+                    else missingMembers.Add(param);
+                }
+                waves.Add(enemies);
+            }
             if (ap.TryGetProperty("start", out var st) && st.ValueKind == JsonValueKind.Object && st.TryGetProperty("position", out var sp) && sp.ValueKind == JsonValueKind.Array) start = sp.EnumerateArray().Select(x => x.GetSingle()).ToArray();
         }
         else
             waves.AddRange(byParam.Values.GroupBy(e => e.Boss ? int.MaxValue : e.Wave).OrderBy(g => g.Key).Select(g => (IReadOnlyList<QuestBattleEnemy>)g.ToList()));
-        waves.RemoveAll(w => w.Count == 0);
         // only enemies that actually take part count as unbound
         var used = waves.SelectMany(w => w).Select(e => e.Param).ToHashSet();
         unbound.RemoveAll(p => !used.Contains(p));
+        unbound.AddRange(missingMembers);
         return new QuestBattleDef(id, questId, terr, SheetInt("timeLimit") * 60, SheetInt("levelSync"), waves, unbound, start);
     }
 }
@@ -96,11 +106,13 @@ public sealed record QuestBattleStep(string Phase, int Wave, IReadOnlyList<Quest
 public sealed class QuestBattleRun(QuestBattleDef def, double startSeconds)
 {
     public QuestBattleDef Def { get; } = def;
-    public string Phase { get; private set; } = "running";
+    public string Phase { get; private set; } = def.Complete ? "running" : "unavailable";
     public int Wave { get; private set; }
     private readonly HashSet<string> down = new(StringComparer.Ordinal);
 
-    public QuestBattleStep Start() => new("running", 0, Def.Waves.Count > 0 ? Def.Waves[0] : [], Def.Complete ? null : "incomplete-data");
+    public QuestBattleStep Start() => Phase == "running"
+        ? new(Phase, Wave, Def.Waves[Wave], null)
+        : new(Phase, Wave, [], Phase == "unavailable" ? "incomplete-data" : "not-running");
 
     /// <summary>An enemy (by layout param) was defeated. Returns the next wave's spawns when the current wave is cleared.</summary>
     public QuestBattleStep Defeated(string param)

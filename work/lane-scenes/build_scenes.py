@@ -26,6 +26,66 @@ def returns_of(sc):
     return out
 
 
+# A native listener and a Lua prompt exist separately for these scenes.
+# Until observed together, keep existing actor assignments out of battle dispatch.
+UNVERIFIED_BATTLE_ENTRIES = {(65592, 10), (65612, 11), (65662, 13), (65886, 13),
+                             (65975, 7), (66103, 8), (70127, 2)}
+
+
+def prompt_binding(quest_id, scene, defines):
+    symbols = set()
+    for step in scene["steps"]:
+        if step.get("kind") != "yes_no_battle":
+            continue
+        args = step.get("args") or []
+        first = args[0] if args else None
+        symbols.add(first.get("define") if isinstance(first, dict) else None)
+    if not symbols:
+        return None
+    symbol = next(iter(symbols)) if len(symbols) == 1 else None
+    battle_id = defines.get(symbol) if symbol and re.fullmatch(r"QUESTBATTLE\d+", symbol) else None
+    result = {"define": symbol, "questBattleId": battle_id,
+              "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"}
+    if not battle_id or (int(quest_id), scene["scene"]) in UNVERIFIED_BATTLE_ENTRIES:
+        result["label"] = "client-lua-static prompt + Quest script argument; actor-to-prompt link unverified"
+        result["entryTriggerStatus"] = "unverified"
+    return result
+
+
+def apply_prompt_evidence(doc, quest_id, lua, defines):
+    """Reconcile raw prompt arguments even when refining previously generated scene maps."""
+    if not any(q == int(quest_id) for q, _ in UNVERIFIED_BATTLE_ENTRIES):
+        return False
+    raw = {s["scene"]: s for s in lua["scenes"]}
+    changed = False
+    for entry in doc["interactions"]:
+        for scene in entry["scenes"]:
+            n = scene["scene"]
+            if (int(quest_id), n) not in UNVERIFIED_BATTLE_ENTRIES:
+                continue
+            value = prompt_binding(quest_id, raw[n], defines)
+            if not value:
+                raise ValueError(f"Expected a battle prompt for {quest_id} scene {n}")
+            if scene.get("promptEvidence") != value or scene.get("startsQuestBattle") is not None:
+                scene["promptEvidence"] = value
+                scene["startsQuestBattle"] = None
+                changed = True
+        active = next((s["startsQuestBattle"] for s in entry["scenes"] if s.get("startsQuestBattle")), None)
+        if entry.get("startsQuestBattle") != active:
+            entry["startsQuestBattle"] = active
+            changed = True
+    for row in doc["unusedScenes"]:
+        n = row["scene"]
+        if (int(quest_id), n) in UNVERIFIED_BATTLE_ENTRIES:
+            value = prompt_binding(quest_id, raw[n], defines)
+            if not value:
+                raise ValueError(f"Expected an unused battle prompt for {quest_id} scene {n}")
+            if row.get("promptEvidence") != value:
+                row["promptEvidence"] = value
+                changed = True
+    return changed
+
+
 def method_counts(sc):
     c = collections.Counter(s.get("method") for s in sc.get("steps", []))
     return c
@@ -218,8 +278,11 @@ def build_one(q, rec, scene, by, playable_plan=None):
              "speakers": x["speakers"], "talkLines": x["talk"], "offer": x["offer"], "accepted": x["accepted"],
              "reward": x["reward"], "completed": x["completed"], "empty": x["empty"]}
         if x["battle"]:
-            d["startsQuestBattle"] = {"define": "QUESTBATTLE0", "questBattleId": defines.get("QUESTBATTLE0"),
-                                      "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"}
+            prompt = prompt_binding(q, scs[n], defines)
+            if prompt.get("entryTriggerStatus") == "unverified":
+                d["promptEvidence"] = prompt
+            else:
+                d["startsQuestBattle"] = prompt
         if x["cutscene"] or x["fade"]:
             d["suggestedSceneFlags"] = {"value": FLAG_CUTSCENE if x["cutscene"] else 0, "label": "REFERENCE (Kawari SceneFlags); not measured on TC"}
         return d
@@ -275,6 +338,7 @@ def build_one(q, rec, scene, by, playable_plan=None):
                         "stepType": s.get("stepType"), "reason": "no scene aligned (kill/area listener, or ambient actor, or the numbering is ambiguous)"})
     unused = [{"scene": n, "role": role_of(infos[n])} for n in sorted(infos)
               if n not in {sd for m in res["mappings"] for sd in m["scenes"]}]
+    apply_prompt_evidence({"interactions": mappings, "unusedScenes": unused}, q, scene, defines)
     # step-level readiness: every step that needs an NPC interaction has a mapping at >= order-exact
     need = [s for s in rec["steps"] if s.get("seq") is not None and s["type"] in ("accept", "talk", "report", "deliver-item", "accept-and-complete", "interact-eobj", "investigate", "quest-battle", "instance-entry", "guild-join-dialogue")]
     miss = []

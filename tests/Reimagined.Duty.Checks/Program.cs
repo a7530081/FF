@@ -31,9 +31,9 @@ RunService Fresh(string tag)
     s.AttachItems(items, starters); s.CreateCharacter(Op(), "THM"); return s;
 }
 
-Check("catalogue_loads_five_duties_sastasha_first_with_sheet_names", () =>
+Check("catalogue_loads_six_duties_sastasha_first_with_sheet_names", () =>
 {
-    Eq(5, duties.Duties.Count, "duties");
+    Eq(6, duties.Duties.Count, "duties");
     var s = duties.Duties[4];
     Eq("天然要害沙斯塔夏溶洞", s.Name, "CFC 4 name verbatim (TC sheet)"); Eq(1036, s.Territory, "territory"); Eq(4, s.TotalPlayers, "players");
     Eq(65781, s.UnlockQuest, "MSQ unlock quest"); Eq(90, s.TimeLimitMin, "time limit"); Eq(15, s.LevelRequired, "level");
@@ -142,6 +142,63 @@ Check("e24_level_sync_caps_the_run_and_survives_a_level_up_refresh", () =>
     var run = runs.GetCharacter("owner", "character").Run!;
     Eq(18, run.PermanentLevelAtEntry, "a level-up refresh keeps the sync");
 });
+
+Check("incomplete_catalog_cannot_award_on_intermediate", () =>
+{
+    var incomplete = duties.Duties[4] with { Bosses = [new DutyBoss("intermediate", 1204, "fixture")] };
+    var session = new DutySession(incomplete, 1, [], default);
+    Eq(null, session.Enter(1));
+    Eq(null, session.BossDown(1204));
+    Eq(DutyPhase.Entered, session.Phase);
+});
+
+foreach (var (cfc, quest, waiting, next, territory, final) in new[]
+    { (4, 65781, 4, 255, 1036, 1206), (2, 66213, 2, 255, 1037, 73), (3, 66196, 3, 4, 1038, 101), (1, 66050, 2, 3, 1039, 444) })
+    Check($"arr_duty_{cfc}_registration_instance_defeat_award_quest_return", () =>
+    {
+        var source = JsonNode.Parse(File.ReadAllText(Path.Combine(project, "data/original-client/quests/definitions-e25d.json")))!;
+        var row = source["quests"]!.AsArray().Single(q => (int)q!["questId"]! == quest)!;
+        var path = Path.Combine(tmpRoot, $"quest-{quest}.json");
+        File.WriteAllText(path, new JsonObject { ["quests"] = new JsonArray(row.DeepClone()) }.ToJsonString());
+        var rules = new QuestRules(QuestCatalog.Load(path));
+        var log = new ClientQuestLog();
+        // Isolate the duty objective from earlier quest acceptance and the client scene route.
+        var progress = new QuestProgress { Seq = waiting };
+        using var runs = Fresh("arr-duty-" + cfc);
+        var host = new DutyHost(duties, runs, _ => Op(), _ => {}, () =>
+            ("THM", "damage", duties.Duties[cfc].LevelRequired, log.Active.Keys.ToList(), (140, 2.5, 3.5, -4.5, 1.5)))
+            { ClearExp = DutyHost.LoadClearExp(Path.Combine(project, "data/original-client/duties")) };
+        long tick = 0;
+        JsonNode Send(string op) => Jn(host.Handle(new JsonObject { ["type"] = "duty-op", ["op"] = op, ["cfc"] = cfc }, ++tick)!);
+        Eq("duty-locked", (string?)Send("register")["reason"]);
+        log.Active.Add(quest, progress);
+        Eq("ready", (string?)Send("register")["action"]);
+        var entry = Send("commence");
+        Eq("enter", (string?)entry["action"]); Eq(territory, (int)entry["territory"]!); Eq(4, entry["party"]!.AsArray().Count);
+        True(host.OnInstanceDefeat(null, final, false, ++tick) is null);
+        True(host.OnInstanceDefeat(territory + 20, final, false, ++tick) is null);
+        True(host.OnInstanceDefeat(territory, final, true, ++tick) is null);
+        True(host.OnInstanceDefeat(territory, -1, false, ++tick) is null);
+        var mids = duties.Duties[cfc].Bosses.Where(b => b.Role == "mid").ToList();
+        if (cfc != 1) True(mids.Count > 0); // CFC1 has a verified final identity and no bound intermediate boss.
+        foreach (var mid in mids)
+        {
+            Eq("state", (string?)Jn(host.OnInstanceDefeat(territory, mid.BNpcNameId, false, ++tick)!)["action"]);
+            True(host.OnInstanceDefeat(territory, mid.BNpcNameId, false, ++tick) is null);
+        }
+        var award = Jn(host.OnInstanceDefeat(territory, final, false, ++tick)!);
+        Eq("award", (string?)award["action"]); Eq("event", (string?)award["op"]); True((bool)award["firstClear"]!);
+        Eq(duties.Duties[cfc].ClearGil, (long)award["gil"]!); Eq(host.ClearExp[cfc], (long)award["exp"]!);
+        True(host.OnInstanceDefeat(territory, final, false, ++tick) is null);
+        Eq(0, rules.DutyCleared(log, cfc + 100).Count);
+        Eq(next, rules.DutyCleared(log, (int)award["cfc"]!).Single().Entry.Seq);
+        Eq(0, rules.DutyCleared(log, cfc).Count);
+        if (quest == 66196) { progress.Seq = 5; Eq(0, rules.DutyCleared(log, 3).Count); Eq(5, progress.Seq); }
+        var result = Send("leave");
+        Eq("return", (string?)result["action"]); Eq(140, (int)result["returnTerritory"]!);
+        Eq(2.5, (double)result["x"]!); Eq(3.5, (double)result["y"]!); Eq(-4.5, (double)result["z"]!);
+        Eq(1.5, (double)result["rot"]!); True(host.Active is null);
+    });
 
 Console.WriteLine($"DUTY CHECKS {total - failed}/{total}");
 return failed == 0 ? 0 : 1;

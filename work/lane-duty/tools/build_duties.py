@@ -9,18 +9,25 @@ Writes only under work/lane-duty/changed/data/original-client/duties/.
 Run: C:/Users/a7530081/AppData/Local/Programs/Python/Python312/python.exe -B work/lane-duty/tools/build_duties.py
 """
 from __future__ import annotations
-import json, math, struct, sys, collections
+import argparse, json, math, sqlite3, struct, sys, collections
 from pathlib import Path
 
 sys.dont_write_bytecode = True
 sys.stdout.reconfigure(encoding='utf-8')
-ROOT = Path("D:/Download/remake")
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--source', type=Path, default=Path(__file__).resolve().parents[3])
+parser.add_argument('--output', type=Path, default=Path(__file__).resolve().parents[1] / 'changed/data/original-client/duties')
+parser.add_argument('--asset-pack', type=Path, default=Path('D:/Download/nj4h96'))
+parser.add_argument('--observations', type=Path, help='optional expanded local AkuTrack observation subset')
+parser.add_argument('--arr-coverage', action='store_true', help='build all 23 route duties as offline draft data')
+args = parser.parse_args()
+ROOT = args.source.resolve()
 sys.path.insert(0, str(ROOT / "tools" / "story"))
 import _msq_schema as S  # noqa: E402
 
 EXD = Path("D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd")
 SD = ROOT / "state/test-work/story-schemas"
-OUT = ROOT / "work/lane-duty/changed/data/original-client/duties"
+OUT = args.output.resolve()
 BUILD = ROOT / "work/lane-duty/build"
 OUT.mkdir(parents=True, exist_ok=True)
 
@@ -106,7 +113,7 @@ bnn = S.read(EXD, "BNpcName", SD / "BNpcName.yml", want={"Singular"}) if (SD / "
 eobjn = S.read(EXD, "EObjName")
 place = S.read(EXD, "PlaceName", SD / "PlaceName.yml", want={"Name"})
 action = S.read(EXD, "Action", SD / "Action.yml", want={"Name", "Cast100ms", "Recast100ms", "EffectRange", "CastType", "Omen", "ActionCategory"})
-aku = json.load(open(BUILD / "aku_duty_rows.json", encoding="utf8"))
+aku = json.load(open(args.observations or BUILD / "aku_duty_rows.json", encoding="utf8"))
 bm = json.load(open(BUILD / "bossmod_rows.json", encoding="utf8"))
 bm_mods = json.load(open(BUILD / "bossmod_modules.json", encoding="utf8"))
 try:
@@ -137,12 +144,19 @@ def load_markers(territory):
     p = ROOT / f"state/conversion-cache/territories/{bg}/scene/markers.json"
     if p.exists():
         return json.load(open(p, encoding="utf8"))["markers"], str(p.relative_to(ROOT)).replace("\\", "/")
+    if territory in raw_plans:
+        plan = raw_plans[territory]
+        return load_plan(plan), str(plan)
     return None, None
 
 
 def load_nj_f1fa():
     """f1fa has no baked marker cache. nj4h96 scenes JSON (read-only, one file) gives the planmap placements."""
     p = Path("D:/Download/nj4h96/scenes/lgb/ffxiv/020000/917e1f1b_1_00001dc7bd00.json")
+    return load_plan(p)
+
+
+def load_plan(p):
     if not p.exists():
         return None
     d = json.load(open(p, encoding="utf8"))
@@ -540,12 +554,63 @@ def build_duty(cfc_id):
     return doc
 
 
+raw_plans = {}
+if args.arr_coverage:
+    if args.observations is None:
+        parser.error('--arr-coverage requires expanded observations; the five-duty fixture cannot confirm the new final boss')
+    route = json.loads((ROOT / "work/codex/arr-base/roadmap.json").read_bytes())
+    DUTIES = [r["cfc"] for r in route["duties"]]
+    sys.path.insert(0, str(ROOT / 'tools/job_audit'))
+    from local_excel import read_sheet
+    terr_sheet = read_sheet(EXD, 'TerritoryType', row_ids={CFC[c]['territoryType'] for c in DUTIES}, source_columns={1})
+    with sqlite3.connect((args.asset_pack/'index/assets.sqlite').resolve().as_uri() + '?mode=ro&immutable=1', uri=True) as assets:
+        for cfc in DUTIES:
+            territory = CFC[cfc]['territoryType']
+            bg_path = Path(terr_sheet.rows[territory]['Column1'])
+            if territory in BG:
+                continue
+            BG[territory] = bg_path.name
+            plan_game_path = 'bg/' + (bg_path.parent/'planmap.lgb').as_posix()
+            paths = assets.execute('select json from scenes where game_path=?',(plan_game_path,)).fetchall()
+            if len(paths)==1:
+                raw_plans[territory]=args.asset_pack/paths[0][0]
+    for cfc in DUTIES:
+        if cfc in BOSSCFG:
+            continue
+        duty = CFC[cfc]
+        territory = duty["territoryType"]
+        enc_file = ROOT / f"data/original-client/spawns/encounters/{territory}.json"
+        enc = json.loads(enc_file.read_bytes()) if enc_file.is_file() else {}
+        if enc and enc["territory"]["bg"] != BG[territory]:
+            raise ValueError(f'Native background and encounter mismatch for {cfc}')
+        candidate = ic[duty["contentLink"]["content"]].get("BNpcBaseBoss")
+        matches = [g for g in enc.get("ambient", []) if g["bnpcName"]["id"]["value"] == candidate and g["points"]]
+        BOSSCFG[cfc] = [dict(role="final", nameId=candidate, modules=[])] if candidate and matches and bnpc_name(candidate) else []
+
 index = {"schemaVersion": 1, "tool": GEN, "duties": []}
 for i in DUTIES:
     doc = build_duty(i)
+    if args.arr_coverage and i == 1:
+        final, = [b for b in doc["bosses"] if b["role"] == "final"]
+        groups = [g for g in doc["monsterGroups"] if g["placement"]["bnpcNameId"] == 444]
+        identity = [(g["model"]["bnpcBase"], p["instanceId"]) for g in groups for p in g["placement"]["points"]]
+        if (final["bnpcNameId"] != 444 or identity != [(259, 3446839)] or set(final["observedBases"]) != {"259"}
+                or not doc["entrance"]["marker"] or doc["duty"]["unlock"]["msqQuest"]["id"] != 66050):
+            raise ValueError("CFC1 identity, entrance candidate or quest changed")
+        final["mechanics"] = "Final identity inferred from matching native InstanceContent link, territory encounter and observed base; boss timeline and special mechanics unverified."
     fn = f"cfc-{i}.json"
     (OUT / fn).write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf8")
     index["duties"].append({"cfc": i, "tcName": doc["duty"]["tcName"], "territoryType": doc["duty"]["territoryType"], "totalPlayers": doc["duty"]["totalPlayers"],
                             "file": fn, "counts": doc["counts"], "gaps": doc["gaps"]})
     print(i, doc["duty"]["tcName"], doc["counts"])
+if args.arr_coverage:
+    (OUT / "candidate-index.json").write_text(json.dumps(index, ensure_ascii=False, indent=1), encoding="utf8")
+    indexed = {d["cfc"]: d for d in index["duties"]}
+    index["duties"] = [indexed[c] for c in (4, 2, 3, 56, 66, 1)]
+    exp = json.loads((ROOT / 'data/original-client/duties/clear-exp.json').read_bytes())
+    row = ic[CFC[1]['contentLink']['content']]
+    exp['duties']['1'] = dict(instanceContent=CFC[1]['contentLink']['content'],
+        bossExp=[row[f'BossExp[{j}]'] for j in range(5) if row.get(f'BossExp[{j}]')],
+        finalBossExp=row['FinalBossExp'], clearExp=row['InstanceClearExp'], clearGil=row['InstanceClearGil'])
+    (OUT / "clear-exp.json").write_text(json.dumps(exp, ensure_ascii=False, indent=1), encoding="utf8")
 (OUT / "index.json").write_text(json.dumps(index, ensure_ascii=False, indent=1), encoding="utf8")

@@ -2529,11 +2529,11 @@ public sealed class Bridge : IDisposable
         // E24 duty combat world: a duty boss BNpcName dying in the instance -> duty-op event boss-down (clear on the final boss)
         if (InDutyWorld)
             foreach (var e in events)
-                if (e.Kind == "enemy-defeated" && e.TargetId is { } slainD && !fields.RetreatedIds.Contains(slainD) && Defeated(v, slainD) is { } corpseD &&
-                    dutyHost!.Active!.Duty.Bosses.Any(b => b.BNpcNameId == corpseD.BNpcNameId) && !dutyHost.Active.BossesDown.Contains(corpseD.BNpcNameId))
+                if (e.Kind == "enemy-defeated" && e.TargetId is { } slainD && Defeated(v, slainD) is { } corpseD &&
+                    dutyHost!.OnInstanceDefeat(fields.TerritoryOf(CharacterId), corpseD.BNpcNameId, fields.RetreatedIds.Contains(slainD), tick) is { } ans)
                 {
                     Console.WriteLine($"DUTY WORLD boss down {corpseD.BNpcNameId} (tick {tick})");
-                    if (dutyHost.Handle(new JsonObject { ["type"] = "duty-op", ["ctx"] = 0L, ["op"] = "event", ["kind"] = "boss-down", ["bnpcName"] = corpseD.BNpcNameId }, tick) is { } ans) DutyAnswer(ans);
+                    DutyAnswer(ans);
                     if (!InDuty) break;
                 }
         // items lane: the human's kill loot (loot.json BNpcName relations); the monster still exists in this view (removals come after events)

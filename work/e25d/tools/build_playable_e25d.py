@@ -108,15 +108,94 @@ KBIND = {(b["questId"], b["seq"], b["bnpcBaseId"]): b for b in KB["bindings"] if
 KCOUNT = {(c["questId"], c["seq"], c["todoIndex"]): c for c in KB["counters"] if c.get("var")}
 
 
-def overlay(qid, r):
+def held_counter_reasons():
+    # Binding overlays can supply research candidates. The installed policy still governs admission.
+    canonical = ROOT / "data/original-client/quests/kill-bindings.json"
+    base = json.loads(canonical.read_bytes()) if KB_PATH.resolve() != canonical.resolve() and canonical.exists() else KB
+    reasons = collections.defaultdict(list)
+    historical_ids = {q["questId"] for q in before["quests"]}
+    held = {(c["questId"], c["seq"], c["todoIndex"]): c["reason"] for c in KB.get("blockedCounters", [])}
+    held.update({(c["questId"], c["seq"], c["todoIndex"]): c["reason"] for c in base.get("blockedCounters", [])})
+    for (qid, seq, index), reason in held.items():
+        target = [t for s in records.get(str(qid), {}).get("steps", []) if s.get("seq") == seq
+                  for t in s.get("todos", []) if t["todoIndex"] == index]
+        tag = f"counter policy OPEN: quest {qid}, seq {seq}, ToDo {index}"
+        if len(target) != 1:
+            raise ValueError(f"{tag}: expected exactly one native ToDo; review policy")
+        if (target[0].get("luaCounter") or {}).get("var"):
+            raise ValueError(f"{tag}: source Lua counter conflicts; review source and policy")
+        if (qid, seq, index) in KCOUNT:
+            raise ValueError(f"{tag}: binding overlay conflicts; review binding and policy")
+        if qid in historical_ids:
+            raise ValueError(f"{tag}: R0 retention conflicts; review historical entry and policy")
+        reasons[qid].append(f"{tag}: {reason}")
+    return reasons
+
+
+COUNTER_HOLDS = held_counter_reasons()
+
+
+def is_rammbroes_talk(st, sd):
+    # 67636 seq1: 調查 belongs to the place name in the ToDo. The quest names ACTOR1,
+    # a placed NPC; scene 2 is its completing talk. No EObj is an objective here.
+    targets = [(a["kind"], a["id"], a.get("levelId")) for a in st["actors"]
+               if a.get("role") in ("target", "area-target")]
+    todos = [(t["text"], t["qty"]) for t in st["todos"]]
+    return (st.get("seq") == 1 and st["type"] in ("investigate", "talk")
+            and targets == [("ENpcResident", 1006725, 4272588)]
+            and todos == [("和聖寇伊納克調查地的拉姆布魯斯對話", 1)]
+            and any(it["sequence"] == 1 and it["actor"]["id"] == 1006725
+                    and it["trigger"] == "talk" and it["headScene"] == 2 and it["completesStep"]
+                    for it in (sd or {}).get("interactions", [])))
+
+
+def totorak_result_binding(qid, step):
+    if qid != 66050 or step.get("seq") not in (2, 3):
+        return {}
+    quest = json.loads((ROOT / "data/story/msq/quests/66050.json").read_bytes())
+    duty, = quest["content"]["instanceContent"]
+    seq = step["seq"]
+    todo, = [t for t in quest["objectives"]["todos"] if t["completesSeq"] == seq]
+    expected = (5010000, 1039) if seq == 2 else (5020000, 153)
+    result, = [a["id"] for a in todo["targets"] if a["role"] == "content-result"]
+    area, = todo["levelDetails"]
+    if (duty["cfcId"], duty["territoryId"]) != (1, 1039) or (result, area["territoryId"]) != expected:
+        raise ValueError("66050 result conflicts with the native duty or outdoor objective")
+    return {"dutyClearCfcId": 1 if seq == 2 else 0}
+
+
+def correct_copperbell_step(record):
+    quest = json.loads((ROOT / "data/story/msq/quests/66196.json").read_bytes())
+    content = quest["content"]
+    duties = [(i["cfcId"], i["territoryId"]) for i in content["instanceContent"]]
+    battles = [(i["questBattleId"], i["territoryIds"]) for i in content["questBattles"]]
+    results = [(t["completesSeq"], a["id"]) for t in quest["objectives"]["todos"]
+               for a in t["targets"] if a["role"] == "content-result"]
+    todo, = [t for t in quest["objectives"]["todos"] if t["index"] == 2]
+    areas = [(a["levelId"], a["territoryId"]) for a in todo["levelDetails"]]
+    step, = [s for s in record["steps"] if s.get("seq") == 3]
+    if (quest["id"] != 66196 or duties != [(3, 1038)] or battles != [(44, [274])]
+            or results != [(3, 5010000), (5, 5020000)] or areas != [(4217168, 1038)]
+            or step["type"] not in ("quest-battle", "instance-entry")):
+        raise ValueError("66196 result conflicts with source objectives for Copperbell and QB44")
+    step["type"] = "instance-entry"
+
+
+def overlay(qid, r, sd):
     """E25-C: BNpcName bindings and kill counters from kill-bindings.json (evidence per row); records.json stays untouched"""
     import copy
     r = copy.deepcopy(r)
+    if qid == 66196:
+        correct_copperbell_step(r)
     for st in r["steps"]:
+        if qid == 67636 and st.get("seq") == 1 and is_rammbroes_talk(st, sd):
+            st["type"] = "talk"
         for k in st.get("kill") or []:
             b = KBIND.get((qid, st.get("seq"), k.get("bnpcBaseId")))
             if b and not k.get("bnpcNameId"):
                 k["bnpcNameId"], k["bnpcName"], k["bnpcNameLabel"] = b["bnpcNameId"], b["name"], b["evidence"]
+                if b.get("rule") == "IC-E25D-KILL-E4":
+                    k["nameOnlyBinding"] = True
         for t in st.get("todos", []):
             c = KCOUNT.get((qid, st.get("seq"), t["todoIndex"]))
             if c and (t.get("luaCounter") or {}).get("var") not in UI8_VARS:
@@ -140,7 +219,7 @@ def npc_ref(a):
 
 
 def evaluate(qid, r, sd):
-    why = []
+    why = list(COUNTER_HOLDS.get(qid, ()))
     caps = set()
     groups = {m["group"] + ":" + m["name"] for m in r["memberships"]}
     if not any(g.startswith(("msq:", "class:")) for g in groups):
@@ -225,6 +304,8 @@ def evaluate(qid, r, sd):
             if k.get("todoIndex") == 255:
                 # E25-C: ToDo-255 listeners are event enemies spawned at a Level row (client-sheet listener + Level), not ToDo counters
                 caps.add("event-enemies")
+                if k.get("nameOnlyBinding"):
+                    why.append("event enemy BNpcBase %s: name inferred, spawn membership and trigger unverified" % k["bnpcBaseId"])
                 if not nid:
                     why.append("kill target BNpcBase %s has no BNpcName" % k["bnpcBaseId"])
                 if not k.get("layoutLevelRow"):
@@ -280,6 +361,7 @@ def plan(qid, r, sd, caps):
                 flat = [dict(scene=x["scene"], offer=x["offer"], accepted=x["accepted"], reward=x["reward"], completed=x["completed"]) for x in m["scenes"]]
         steps.append(dict(
             seq=st["seq"], type=st["type"],
+            **totorak_result_binding(qid, st),
             targetEnpc=[npc_ref(a) for a in st.get("actors", []) if a.get("role") in ("issuer", "target", "area-target") and a.get("kind") == "ENpcResident"],  # E25-C: + area-target (talk to N NPCs)
             todos=[dict(index=t["todoIndex"], text=t["text"], qty=t["qty"], counter=(t.get("luaCounter") or {}).get("var"), counterMax=(t.get("luaCounter") or {}).get("max")) for t in st.get("todos", [])],
             kills=[dict(bnpcNameId=k.get("bnpcNameId"), name=k.get("bnpcName"), qty=kqty(st, k), qtySource=("sheet ToDoQty" if k.get("toDoQty") else "script counter max (Lua GetTodoArgs)"), todoIndex=k["todoIndex"],
@@ -344,12 +426,30 @@ def EVG(q):
             lr = (k.get("eventEnemy") or {}).get("levelRow")
             if lr:
                 mem.setdefault(lr, dict(levelRow=lr, bnpcNameId=k["bnpcNameId"], name=k["name"], bnpcBaseId=k["bnpcBaseId"], placement=k["eventEnemy"].get("placement")))
-        placed = [dict(levelRow=p["levelRow"], bnpcNameId=g["bnpcNameId"], name=g["tcName"], bnpcBaseId=p["bnpcBaseId"], position=p["position"], territoryId=g["territoryId"])
-                  for g in quest_groups.get((q["questId"], st["seq"]), []) if g["kind"] != "event-enemy" for p in g["placements"]]
-        if mem or placed:
-            out.append(dict(seq=st["seq"], kind="K1 event enemies (rules: quest-op event-enemy-kill by Level row)" if mem else "counted kill placed by a quest Level row (rules: ordinary kill credit by BNpcName)",
-                            members=list(mem.values()) or list({(p["levelRow"], tuple(p["position"])): p for p in placed}.values()),
-                            stepEobjTargets=[e["eobjId"] for e in st.get("targetEobj", [])], todo=[t["text"] for t in st.get("todos", [])],
+        placed = {}
+        observations = []
+        for group in quest_groups.get((q["questId"], st["seq"]), []):
+            if group["kind"] == "event-enemy":
+                continue
+            for p in group["placements"]:
+                row = p["levelRow"]
+                member = dict(levelRow=row, bnpcNameId=group["bnpcNameId"], name=group["tcName"], bnpcBaseId=p["bnpcBaseId"],
+                              position=p["position"], territoryId=group["territoryId"])
+                if group["kind"] == "quest-gated field group" and row is None:
+                    observations.append(member)
+                    continue
+                if type(row) is not int or row <= 0 or placed.setdefault(row, member) != member:
+                    raise ValueError(f"invalid or conflicting counted placement: quest {q['questId']}, sequence {st['seq']}, Level {row}")
+        groups = []
+        if mem:
+            groups.append(dict(kind="K1 event enemies (rules: quest-op event-enemy-kill by Level row)", members=list(mem.values())))
+        if placed:
+            groups.append(dict(kind="counted kill placed by a quest Level row (rules: ordinary kill credit by BNpcName)", members=list(placed.values())))
+        if observations:
+            groups.append(dict(kind="quest-gated field observations (no native Level row)", members=[], fieldObservations=observations))
+        for group in groups:
+            out.append(dict(seq=st["seq"], **group, stepEobjTargets=[e["eobjId"] for e in st.get("targetEobj", [])],
+                            todo=[t["text"] for t in st.get("todos", [])],
                             questionableSpawnType=sorted(x for x in _QA.get((q["questId"], st["seq"]), ()) if x),
                             spawnWindowNote="Quest listener actorSpawnSeq/actorDespawnSeq per member in spawn-groups-e25d.json"))
     return out
@@ -365,7 +465,7 @@ for qid in sorted(int(k) for k in records):
     # step list must be typed: the previous gate stepListComplete is replaced by "every step typed and every NPC step mapped"; keep placements gate
     if not r["completeness"].get("stepsTyped"):
         continue
-    r = overlay(qid, r)
+    r = overlay(qid, r, sd)
     why, caps = evaluate(qid, r, sd)
     try:   # E25-C: a step definition for every typed quest (rules-loadable; gates recorded), definitions.json
         _d = plan(qid, r, sd, caps); _d["gates"] = why; DEFS.append(_d)
@@ -463,6 +563,14 @@ old_by = {q["questId"]: q for q in before["quests"]}
 for i, q in enumerate(ordered):
     if q["questId"] in old_by:
         keep = dict(old_by[q["questId"]])
+        if q["questId"] == 67636:
+            # R0 preserves the installed record. Carry only the verified correction across
+            # that merge, retaining old-only keys and every other step and capability.
+            corrected = next((s for s in q["steps"] if s["seq"] == 1 and s["type"] == "talk"), None)
+            if corrected is not None and "eobj-interact" not in q["capabilities"]:
+                keep["capabilities"] = [c for c in keep["capabilities"] if c != "eobj-interact"]
+                keep["steps"] = [dict(s, type="talk", areaRows=corrected["areaRows"]) if s["seq"] == 1 else s
+                                 for s in keep["steps"]]
         for k in ("order", "needsTestGrant", "prerequisitesInList"):
             if k in q:
                 keep[k] = q[k]
@@ -472,6 +580,60 @@ for i, q in enumerate(ordered):
     ordered[i]["order"] = i
 if before.get("enrichedBy"):
     doc["enrichedBy"] = before["enrichedBy"]
+# R0 can restore a step from a list predating the result ID. Reconcile both catalogs
+# only after the retained entries have been merged. This is a result binding, not entry authorization.
+def bind_seagrot_result():
+    quest = json.loads((ROOT / "data/story/msq/quests/66079.json").read_bytes())
+    battle = json.loads((ROOT / "data/original-client/quest-battles/35.json").read_bytes())
+    links = [(b["instruction"], b["questBattleId"], b["linkedQuest"]) for b in quest["content"]["questBattles"]]
+    results = [(t["completesSeq"], a["id"]) for t in quest["objectives"]["todos"]
+               for a in t["targets"] if a["role"] == "content-result"]
+    listeners = [(r["sequence"], r["listener"]) for r in battle["dutyListenerRows"]]
+    if (quest["id"] != 66079 or links != [("QUESTBATTLE0", 35, 66079)] or battle["quest"]["id"] != 66079
+            or battle["questBattleId"] != 35 or battle["resultSequence"] != 2 or results != [(2, 5020000)] or listeners != results):
+        raise ValueError("66079 result binding no longer matches quest and battle sources")
+    for catalog in (DEFS, ordered):
+        target, = [q for q in catalog if q["questId"] == 66079]
+        step, = [st for st in target["steps"] if st["type"] == "quest-battle"]
+        if step["seq"] != 2 or step.get("questBattleId", 35) != 35:
+            raise ValueError("66079 generated result step conflicts with the verified binding")
+        step["questBattleId"] = 35
+
+
+def bind_verified_battle_result(quest):
+    """Bind a victory only to one native quest battle, result listener, journal ToDo and generated battle step."""
+    qid = quest["questId"]
+    record = records[str(qid)]
+    links = record.get("questBattles") or []
+    steps = [step for step in quest["steps"] if step["type"] == "quest-battle"]
+    if len(links) != 1 or len(steps) != 1:
+        return
+    link, step = links[0], steps[0]
+    battle_id = link["questBattleId"]
+    if battle_id not in battles:
+        return
+    battle = json.loads((ROOT / f"data/original-client/quest-battles/{battle_id}.json").read_bytes())
+    if (link.get("instruction") != "QUESTBATTLE0" or link.get("linkedQuest") != qid
+            or record["defines"].get("QUESTBATTLE0") != battle_id or (battle.get("quest") or {}).get("id") != qid
+            or not (battle.get("sheet") or {}).get("levelSync")):
+        return
+    listeners = [(row["index"], row["actorSpawnSeq"]) for row in record["listenerParamsRaw"] if row["listener"] == 5020000]
+    battle_listeners = [(row["row"], row["sequence"]) for row in battle["dutyListenerRows"] if row["listener"] == 5020000]
+    seq = step["seq"]
+    if len(listeners) != 1 or listeners != battle_listeners or listeners[0][1] != seq or battle.get("resultSequence") != seq:
+        return
+    todos = [todo for source_step in record["steps"] if source_step.get("seq") == seq
+             for todo in source_step.get("todos", []) if todo.get("completesSeq") == seq]
+    if len(todos) != 1 or todos[0]["todoIndex"] not in {todo["index"] for todo in step["todos"]}:
+        return
+    if step.get("questBattleId") not in (None, 0, battle_id):
+        raise ValueError(f"{qid} sequence {seq}: generated result conflicts with native battle {battle_id}")
+    step["questBattleId"] = battle_id
+
+
+bind_seagrot_result()
+for quest in DEFS + ordered:
+    bind_verified_battle_result(quest)
 doc["quests"] = ordered
 json.dump(dict(schema="e25c-quest-definitions/1", note="plan() of every typed quest (playable.json shape per quest) with its open gates; rules-loadable for engine checks, NOT an offer list",
                count=len(DEFS), quests=DEFS), open(OUT / "definitions.json", "w", encoding="utf8"), ensure_ascii=False, indent=1)

@@ -694,6 +694,59 @@ def _():
 
 
 # ----------------------------------------------------------------------------------------------------- aetheryte
+@check('arr_attune_intro_quests_stay_off_offer_list')
+def _():
+    for qid in (65621, 65644, 65659, 65660, 66104, 66105, 66106):
+        q = PLANS.get(qid)
+        _, _, mirror = new_flow(level=q['level'], completed=q['requirements']['previous'])
+        assert 'attune' in F.unsupported_capabilities(q), qid
+        assert not F._available(PLANS, mirror, qid), qid
+
+
+@check('arr_unresolved_counted_kills_stay_off_offer_list')
+def _():
+    root = os.path.join(LANE, 'data/original-client/quests')
+    defs = {q['questId']: q for q in F.load_json(os.path.join(root, 'definitions-e25d.json'))['quests']}
+    for qid in (65824, 65843):
+        assert PLANS.get(qid) is None and PLANS_NEW.get(qid) is None
+        quest = defs[qid]
+        assert any(reason.startswith(f'counter policy OPEN: quest {qid}, seq 1, ToDo 0:') for reason in quest['gates'])
+        step = next(s for s in quest['steps'] if s['seq'] == 1)
+        todo, = [t for t in step['todos'] if t['index'] == 0]
+        assert todo['counter'] is None and todo['counterMax'] is None
+    neighbor = next(s for s in defs[65824]['steps'] if s['seq'] == 2)
+    assert neighbor['todos'][0]['counter'] == 'UI8AL'
+
+
+@check('arr_event_enemy_candidates_require_separate_activation_evidence')
+def _():
+    ready = F.load_json(os.path.join(LANE, 'data/original-client/quests/data-ready-e25d.json'))
+    held = {q['questId'] for q in ready['quests'] if 'event-enemies' in q['waitsForFront']}
+    assert {65584, 65629, 65646, 65917} <= held
+    assert 'event-enemies' not in F.SUPPORTED_CAPABILITIES
+    for qid in held:
+        assert PLANS.get(qid) is None and PLANS_NEW.get(qid) is None, qid
+
+
+@check('arr_lominsa_intro_candidate_scenes_do_not_admit_the_quest')
+def _():
+    import scene_flow
+
+    qid = 65643
+    docs = scene_flow.SceneDocs(os.path.join(LANE, 'data/original-client/quests/scenes'))
+    readiness = docs.get(qid)['readiness']
+    assert readiness['stepsWithOrderDpOnly'] == [1] and not readiness['mappedForPlay']
+    for seq, actor, head in ((1, 1002732, 5), (1, 2001679, 10), (1, 2001680, 11), (255, 1002732, 13)):
+        candidate = docs.interaction(qid, seq, actor_id=actor)
+        assert candidate['confidence'] == 'order-dp' and candidate['scenes'][0]['scene'] == head, (seq, actor)
+        assert docs.interaction(qid, seq, actor_id=actor, min_rank=2) is None, (seq, actor)
+    for seq, actor, chain in ((0, 1001028, [0, 1, 2]), (255, 1002697, [12])):
+        anchored = docs.interaction(qid, seq, actor_id=actor, min_rank=4)
+        assert [s['scene'] for s in anchored['scenes']] == chain, (seq, actor)
+    for plans in (PLANS, PLANS_NEW):
+        assert plans.get(qid) is None and not F._available(plans, F.QuestMirror(), qid)
+
+
 @check('aetheryte_attune_then_menu')
 def _():
     flow, table, m = new_flow(130)
@@ -987,6 +1040,44 @@ def plays(step):
 
 
 ENTRY_65839 = dict(slot=0, quest=65839, seq=1, flags=0, acceptJob=7, vars=[0] * 6)
+
+
+@check('arr_67636_normal_offer_and_two_npc_talks')
+def _():
+    qid = 67636
+    plans = F.QuestPlans.load(os.path.join(LANE, 'data/original-client/quests/playable.json'), scenes_new=True)
+    quest = plans.get(qid)
+    mirror = F.QuestMirror()
+    mirror.level = quest['level']
+    issuer_table = tc(133)
+    issuer = F.EventFlow(issuer_table, plans, mirror, SHOPS, scene_docs=SCENE_DOCS)
+    assert not F._available(plans, mirror, qid)
+    mirror.completed = {66632, 65964}
+    assert F._available(plans, mirror, qid)
+    accept = issuer.on_talk(entity_of(issuer_table, 1006756), qid)
+    assert plays(accept) == [0]
+    answer = issuer.on_scene_return(qid, 0, 0, [1])
+    assert [r['op'] for r in answer.rules] == ['accept']
+    entry = dict(slot=0, quest=qid, seq=1, flags=0, acceptJob=27, vars=[0] * 6)
+    reply = issuer.on_rules(dict(type='quest-result', ctx=answer.rules[0]['ctx'], op='accept',
+                                 questId=qid, accepted=True, entry=entry))
+    assert plays(reply) == [1]
+    issuer.on_scene_return(qid, 1, 0, [])
+    field_table = tc(156)
+    field = F.EventFlow(field_table, plans, mirror, SHOPS, scene_docs=SCENE_DOCS)
+    for seq, npc, scene, following in ((1, 1006725, 2, 2), (2, 1014018, 5, 255)):
+        step = field.on_talk(entity_of(field_table, npc), qid)
+        assert plays(step) == [scene], (seq, step.notes)
+        answer = field.on_scene_return(qid, scene, 0, [])
+        assert [(r['op'], r['seq'], r['npc']) for r in answer.rules] == [('talk', seq, npc)]
+        entry = dict(entry, seq=following)
+        field.on_rules(dict(type='quest-result', ctx=answer.rules[0]['ctx'], op='talk', questId=qid,
+                            accepted=True, entry=entry))
+        assert mirror.active[qid]['seq'] == following
+    report = issuer.on_talk(entity_of(issuer_table, 1006756), qid)
+    assert plays(report) == [8]
+    answer = issuer.on_scene_return(qid, 8, 0, [1])
+    assert [r['op'] for r in answer.rules] == ['complete']
 
 
 @check('e16_scene_run_is_ignored_in_the_default_mode')
