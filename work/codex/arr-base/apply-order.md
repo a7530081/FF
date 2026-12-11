@@ -32,3 +32,5 @@ B5 是核對資料，無新增修補。執行 event-enemy-coverage/verify.py，�
 B6 只交證據，scene-coverage/index-scenes.py 逐互動分級；check-observations.py 檢查實機記錄能否定位唯一項目。
 
 B7 不新增正式修補。以 data-coverage/verify.py 比對 63 個資料缺口；三個無定義的階段保留給原生回報驗收。
+
+B8 是逐任務核對，jobs-other/audit.py 驗證 223 個非主線任務的前置、入門、轉職與其他解鎖。
