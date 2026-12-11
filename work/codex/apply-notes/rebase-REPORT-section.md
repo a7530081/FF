@@ -1,0 +1,1 @@
+任務20 E：已在Claude提交5235e88的兩個全新Git副本，依autocrlf=false/true實走四份canonical補丁共8次；不需重做補丁。counter依A2還原CRLF，兩PS BOM保留；local common以原SHA相符的本機來源另列例外。產出apply-notes/rebase-report.md、rebase-manifest.json、rebase-verification.json及重現腳本。沒有建置、程式測試、監聽或視窗；功能驗證仍交Claude Code。

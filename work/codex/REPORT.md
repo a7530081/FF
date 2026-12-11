@@ -124,3 +124,9 @@ EventAction46候選中45列存在、1071缺列；23區直接LGB口徑與快取ma
 基準5235e88；521任務，187列項中170僅通過cap閘門；三城條件式prefix烏／格／利為1／1／0，非實機完成數。
 roadmap.md/json列greedy反事實上界、雙端閘門、23CFC與data56分類11/42/3；額外7筆attune分列。
 本輪停在完整路線圖；下一步05 attune-align，預估3／4／0須離線層驗證與實機。20B–D、21未開始；E另記。
+
+## 任務20 E：Claude提交後的新基準核對
+
+Claude已提交5235e88；四份canonical patch在兩種autocrlf、全新副本共8次實際套用成功，無需重做補丁。
+counter還原CRLF、PS BOM保留；local common另須原SHA相符，非純Git基準。證據：apply-notes/rebase-report.md、rebase-verification.json。
+未建置／套件／實機；本輪停止於22路線圖完成邊界，下一步05 attune-align，其後20B–D與21；20E已完成。
