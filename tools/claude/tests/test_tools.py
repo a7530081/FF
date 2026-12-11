@@ -336,6 +336,39 @@ class RunCodexTests(unittest.TestCase):
         with self.assertRaises(SystemExit), redirect_stderr(io.StringIO()):
             quiet(run_codex.main, ["--root", self.root, "--tasks", "1", "--sandbox", "danger-full-access"])
 
+    def test_find_codex_order(self):
+        local = os.path.join(self.root, "AppData", "Local")
+        env = {"PATH": os.path.join(self.root, "nowhere"), "LOCALAPPDATA": local}
+        self.assertIsNone(run_codex.find_codex(None, env))
+        old = os.path.join(local, "OpenAI", "Codex", "bin", "aaa", "codex.exe")
+        new = os.path.join(local, "OpenAI", "Codex", "bin", "bbb", "codex.exe")
+        write(old, "x")
+        write(new, "x")
+        os.utime(old, (1000, 1000))
+        os.utime(new, (2000, 2000))
+        path, where = run_codex.find_codex(None, env)
+        self.assertEqual(path, new)
+        self.assertIn("桌面版", where)
+        cli = os.path.join(local, "Programs", "OpenAI", "Codex", "bin", "codex.exe")
+        write(cli, "x")
+        self.assertEqual(run_codex.find_codex(None, env)[0], cli)
+        self.assertEqual(run_codex.find_codex(None, dict(env, CODEX_BIN="C:/x/codex.exe"))[1], "環境變數 CODEX_BIN 指定")
+        self.assertEqual(run_codex.find_codex(self.fake, env), (self.fake, "--codex-bin 指定"))
+
+    def test_missing_codex_message_points_to_dry_run(self):
+        env = {"PATH": os.path.join(self.root, "nowhere")}
+        saved = dict(os.environ)
+        os.environ.clear()
+        os.environ.update(env)
+        try:
+            with self.assertRaises(SystemExit) as cm:
+                quiet(run_codex.main, ["--root", self.root, "--tasks", "1"])
+        finally:
+            os.environ.clear()
+            os.environ.update(saved)
+        self.assertIn("--dry-run", str(cm.exception))
+
+
 class UnlockRankTests(unittest.TestCase):
     def q(self, qid, requires=(), missing=(), kind="main", live=False):
         return {"id": qid, "name": f"q{qid}", "kind": kind, "requires": list(requires),

@@ -21,6 +21,6 @@
 - 計算大小時不會進入連結點，只把連結點列出來。
 - precommit_report.py 的結束代碼是 1 時，表示還有不該上傳的東西，不要提交。
 - backup_save.py 的來源永遠只讀。它只會刪除目的地裡自己做的舊備份，而且只在加了 --apply 的時候。
-- run_codex.py 只接受 read-only 與 workspace-write 兩種沙箱，找不到 codex 時不會安裝。
+- run_codex.py 只接受 read-only 與 workspace-write 兩種沙箱，找不到 codex 時不會安裝。找的順序是 --codex-bin、環境變數 CODEX_BIN、PATH、命令列工具的預設安裝位置、Codex 桌面版留在使用者資料夾的那一份，用到後兩種時會印出來源。
 - unlock_rank.py 只做計算，結果準不準取決於輸入檔。「可玩」是任務自己不缺東西，「走得到」是前面一整串也都不缺。
 - 這些工具是在 Linux 上寫與測的，還沒在這台 Windows 電腦上跑過。第一次用先跑一次測試。

@@ -9,13 +9,29 @@
 全程規則：不安裝、不下載、不刪除。不碰 state/original-client 與 state/server-v31/careers.json。不用 17431 連接埠。只連本機。
 遊戲安裝資料夾與素材包唯讀。電腦在上次中斷後重新開機過，沒有殘留程序，不必清場。
 
+## 開始前：Codex 是不是已經先做過
+
+擁有者可能已經先把整份說明交給 Codex，流程在 codex-start.md。開始前先看兩處：`git log --oneline -5`，以及 work/codex/REPORT.md 最上面的「給 Claude Code 的交接」。
+
+| 看到什麼 | 怎麼做 |
+| --- | --- |
+| git log 有「第一個還原點」 | 跳過階段 1 |
+| work/codex/inventory 與 work/codex/baseline 已有報告 | 跳過階段 2 |
+| work/codex/state-drafts/ 有三個狀態檔草稿 | 階段 3 改成審過這三份草稿再放到專案根目錄，不必重寫 |
+| REPORT.md 列出已完成的任務 | 階段 4 只交出還沒做的任務。做完的只審核並套用修補檔 |
+| Codex 還在跑 | 不重複它正在做的事。它在跑任務 2、3、10 時不開實機測試。第一次上傳只由一邊做 |
+
+兩處都沒有東西，就照下面從階段 0 做起。
+
 ## 階段 0：檢查（幾分鐘）
 
 1. `git status` 看摘要，不要列出全部檔案。
 2. `python -m unittest discover -s tools/claude/tests`，確認工具在這台電腦上能跑。失敗的話把失敗的測試名稱告訴擁有者，其餘照常進行。
 3. `python tools/claude/run_codex.py --check`，確認找得到 codex 而且模型可用。
+   - 擁有者的 Claude Code 與 Codex 都是桌面版。工具在 PATH 找不到 codex 時，會再找命令列工具的預設安裝位置，以及 Codex 桌面版留在使用者資料夾的那一份，並印出用的是哪一個。
    - 找不到 codex：不要安裝。之後每一批改用 `--dry-run` 產生提示詞檔，請擁有者把檔案內容貼進 Codex。
    - 模型被拒絕：把訊息告訴擁有者，由他決定換哪個模型。
+4. 找不到 git 或 python 時：桌面版在 Windows 不讀 PowerShell 的設定檔，PATH 要設在使用者或系統的環境變數。把訊息告訴擁有者，由他處理，不要自己改環境變數。
 
 ## 階段 1：第一次上傳（你自己做）
 
