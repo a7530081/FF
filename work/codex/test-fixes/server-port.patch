@@ -1,0 +1,59 @@
+diff --git a/tests/Reimagined.Server.Checks/Program.cs b/tests/Reimagined.Server.Checks/Program.cs
+index 6ab6cde..99389d9 100644
+--- a/tests/Reimagined.Server.Checks/Program.cs
++++ b/tests/Reimagined.Server.Checks/Program.cs
+@@ -24,7 +24,15 @@ Directory.CreateDirectory(data);
+ var dotnet = Path.Combine(workspace, "work/engine_route/dotnet/dotnet.exe");
+ var serverDll = Environment.GetEnvironmentVariable("FFXIV_SERVER_TEST_DLL") ??
+     Path.Combine(project, "src/Reimagined.Server/bin/Release/net8.0/Reimagined.Server.dll");
+-var url = "http://127.0.0.1:" + (Environment.GetEnvironmentVariable("FFXIV_SERVER_TEST_PORT") ?? "17449");
++// Hold a process-owned file handle across awaits and child restarts. A crashed process releases the handle.
++using var suiteLock = new FileStream(Path.Combine(Path.GetTempPath(), "reimagined-server-checks.lock"),
++    FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
++var portSetting = Environment.GetEnvironmentVariable("FFXIV_SERVER_TEST_PORT") ?? "0";
++if (!int.TryParse(portSetting, out var port) || port is < 0 or > 65535)
++    throw new ArgumentException("Invalid FFXIV_SERVER_TEST_PORT.");
++var bindUrl = $"http://127.0.0.1:{port}";
++var url = "";
++Task<string> listening = Task.FromResult("");
+ var observations = new List<object>();
+ var log = new StringBuilder();
+ var failed = 0;
+@@ -668,11 +676,27 @@ Process StartServer(string? dataDirectory = null)
+ {
+     var start = new ProcessStartInfo(dotnet) { UseShellExecute = false, CreateNoWindow = true,
+         RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = project };
+-    foreach (var argument in new[] { serverDll, "--project-root", project, "--data-directory", dataDirectory ?? data, "--listen", url }) start.ArgumentList.Add(argument);
++    foreach (var argument in new[] { serverDll, "--project-root", project, "--data-directory", dataDirectory ?? data, "--listen", bindUrl }) start.ArgumentList.Add(argument);
+     start.Environment["DOTNET_CLI_HOME"] = Path.Combine(workspace, "work/engine_route/dotnet-home");
+     start.Environment["Logging__LogLevel__Default"] = "Warning";
++    // Read the address from this child's Kestrel lifetime record after it has bound its socket.
++    start.Environment["Logging__LogLevel__Microsoft.Hosting.Lifetime"] = "Information";
++    var address = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
++    listening = address.Task;
+     var server = Process.Start(start) ?? throw new Exception("Server did not start.");
+-    server.OutputDataReceived += (_, message) => { if (message.Data is not null) lock (log) log.AppendLine(message.Data); };
++    server.OutputDataReceived += (_, message) =>
++    {
++        if (message.Data is not string line) return;
++        lock (log) log.AppendLine(line);
++        const string marker = "Now listening on: ";
++        var index = line.IndexOf(marker, StringComparison.Ordinal);
++        if (index >= 0 && Uri.TryCreate(line[(index + marker.Length)..].Trim(), UriKind.Absolute, out var bound)
++            && bound.Scheme == "http" && bound.Host == "127.0.0.1" && bound.Port > 0)
++            address.TrySetResult(bound.GetLeftPart(UriPartial.Authority));
++    };
++    server.EnableRaisingEvents = true;
++    server.Exited += (_, _) => address.TrySetException(new InvalidOperationException("Test server exited before address discovery."));
++    if (server.HasExited) address.TrySetException(new InvalidOperationException("Test server exited during startup."));
+     server.ErrorDataReceived += (_, message) => { if (message.Data is not null) lock (log) log.AppendLine(message.Data); };
+     server.BeginOutputReadLine();
+     server.BeginErrorReadLine();
+@@ -680,6 +704,7 @@ Process StartServer(string? dataDirectory = null)
+ }
+ async Task WaitForHealth()
+ {
++    url = await listening.WaitAsync(TimeSpan.FromSeconds(30));
+     using var client = new HttpClient { BaseAddress = new Uri(url), Timeout = TimeSpan.FromSeconds(1) };
+     for (var i = 0; i < 100; i++)
+     {

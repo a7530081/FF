@@ -1,0 +1,108 @@
+diff --git a/tests/Reimagined.Quests.Checks/Program.cs b/tests/Reimagined.Quests.Checks/Program.cs
+index eedd626..b978312 100644
+--- a/tests/Reimagined.Quests.Checks/Program.cs
++++ b/tests/Reimagined.Quests.Checks/Program.cs
+@@ -47,15 +47,17 @@ int Report(int id) => Q(id).Steps.Last().TargetNpcs[0];
+ QuestOutcome Finish(RunService s, int id, int choice = 0) => s.QuestComplete(Op(), id, Report(id), choice);
+ 
+ // ------------------------------------------------------------------------------------------------------ data
+-Check("catalog_loads_32_playable_quests_with_mapped_counters", () =>   // E15: lane-scenes schema 2 (13 + 5); E19: + 65719 guild join, 65880 join variant; E20: + 4 from lane-batch2-prep; E21: + 8 class-guild joins
++Check("catalog_loads_installed_playable_quests_with_mapped_counters", () =>   // E15: lane-scenes schema 2 (13 + 5); E19: + 65719 guild join, 65880 join variant; E20: + 4 from lane-batch2-prep; E21: + 8 class-guild joins
+ {
+-    Eq(187, quests.Quests.Count, "quests");   // E24 IC-QGEN-1: playable.json generated for 2.0 MSQ + Lv1-50 class quests (32 -> 123); E25-C: + 41 (R0: front-served capabilities only); E25-D: + 0 (every newly data-complete quest needs an unserved capability)
++    var installed = JsonNode.Parse(File.ReadAllText(Path.Combine(project, "data/original-client/quests/playable.json")))!["quests"]!.AsArray();
++    True(installed.Count == quests.Quests.Count && installed.All(q => quests.Find((int)q!["questId"]!) is not null), "installed quest IDs");
+     True(Q(65719).Steps.Count == 1 && Q(65719).Steps[0].Type == "guild-join-dialogue" && Q(65719).StartClassJobId == 0, "65719 single guild-join step, no start-class restriction");
+     True(Q(65880).Previous.SequenceEqual([65719]), "65880 needs 65719");
+     True(quests.Quests.Values.All(q => q.Steps.SelectMany(s => s.Kills).All(k => k.IsEventEnemy || Array.IndexOf(QuestCatalog.CounterNames, k.Counter) >= 0)), "counters mapped");
+     True(quests.Aliases[65880].Contains(65881) && quests.Aliases[65881].Contains(65880), "alias present");
+     True(Q(65881).Steps.Select(s => s.Seq).SequenceEqual([0, 1, 2, 255]), "65881 sequences " + string.Join(",", Q(65881).Steps.Select(s => s.Seq)));
+-    True(shops.Count > 1000, "shops loaded: " + shops.Count);
++    var shopRows = JsonNode.Parse(File.ReadAllText(Path.Combine(project, "data/original-client/items/shops.json")))!["shops"]!.AsArray();
++    Eq(shopRows.Count(row => row!["items"]!.AsArray().Count > 0), shops.Count, "nonempty shops");
+ });
+ 
+ Check("var_bytes_pack_low_nibble_first", () =>
+@@ -637,7 +639,10 @@ Check("e25b_rules_walk_every_listed_quest_from_accept_to_report", () =>
+         else if (!stuck.Any(x => x.StartsWith(q.Id + " "))) stuck.Add($"{q.Id} report not reachable");
+     }
+     Console.WriteLine($"  walk: {walked} listed quests accept->report; stuck {stuck.Count}: {string.Join("; ", stuck)}");
+-    True(walked >= quests.Quests.Count - 9 - 1, $"walked {walked}");   // 9 guild joins skipped; 67636 investigate has no EObj target (data gap)
++    var eligible = quests.Quests.Values.Where(q => !q.Steps.Any(s => s.Type == "guild-join-dialogue")).ToList();
++    var allowed = eligible.SelectMany(q => q.Steps.Where(s => s.Type == "investigate" && s.TargetEobjs.Count == 0)
++        .Select(s => $"{q.Id} seq {s.Seq} {s.Type}")).ToHashSet();
++    True(stuck.All(allowed.Contains) && walked + stuck.Count == eligible.Count, $"walked {walked}");   // 9 guild joins skipped; 67636 investigate has no EObj target (data gap)
+ });
+ 
+ Check("e25b_every_quest_battle_file_loads_and_gating_status_matches_complete", () =>
+@@ -646,7 +651,8 @@ Check("e25b_every_quest_battle_file_loads_and_gating_status_matches_complete", (
+     var files = Directory.GetFiles(dir, "*.json").Where(f => int.TryParse(Path.GetFileNameWithoutExtension(f), out _)).ToList();
+     var gn = QuestBattleDef.GatingNames(dir);
+     var defs = files.Select(f => { var id = int.Parse(Path.GetFileNameWithoutExtension(f)); return QuestBattleDef.Load(f, gn.GetValueOrDefault(id)); }).ToDictionary(d => d.Id);
+-    True(defs.Count == files.Count && defs.Count > 90, "loaded " + defs.Count);
++    var pairs = JsonNode.Parse(File.ReadAllText(Path.Combine(dir, "index.json")))!["battles"]!.AsArray();
++    True(pairs.Select(b => (int)b!["questBattleId"]!).ToHashSet().SetEquals(defs.Keys), "indexed battle files");
+     var gate = JsonNode.Parse(File.ReadAllText(Path.Combine(dir, "gating-class-quests.json")))!;
+     var bad = new List<string>();
+     foreach (var q in gate["quests"]!.AsArray())
+@@ -679,7 +685,10 @@ Check("e25c_new_listed_quests_need_only_front_served_capabilities_and_kept_entri
+     var added = quests.Quests.Values.Where(q => !before.Contains(q.Id)).ToList();
+     var historical = JsonNode.Parse(File.ReadAllText(Path.Combine(project, "work/e25d/out/playable-before-e25d.json")))!["quests"]!.AsArray().Select(q => (int)q!["questId"]!).ToHashSet();
+     var historicalAdded = historical.Except(before).ToHashSet();
+-    Eq(41, historicalAdded.Count, "E25-C historical added");
++    var delta = JsonNode.Parse(File.ReadAllText(Path.Combine(project, "data/original-client/quests/playable-before-after-e25c.json")))!;
++    var reported = delta["after"]!["playableIds"]!.AsArray().Select(x => (int)x!).Except(
++        delta["before"]!["playableIds"]!.AsArray().Select(x => (int)x!));
++    True(historicalAdded.SetEquals(reported), "E25-C historical added IDs");
+     True(historicalAdded.All(id => added.Any(q => q.Id == id)), "every E25-C added entry still listed");
+     var bad = added.Where(q => q.Capabilities.Any(c => !QuestCatalog.FrontServedCapabilities.Contains(c))).Select(q => q.Id).ToList();
+     True(bad.Count == 0, "unserved capability: " + string.Join(",", bad));
+@@ -692,7 +701,7 @@ Check("e25c_definitions_load_and_data_ready_quests_wait_only_for_the_front", ()
+     // definitions-e25c.json: plan() of every typed quest (playable.json shape; blocked ones keep their gaps). The data-ready quests that do not
+     // wait for event enemies (those have no ToDo counter by design) must load in QuestCatalog as they are.
+     var defsDoc = JsonNode.Parse(File.ReadAllText(Path.Combine(project, "data/original-client/quests/definitions-e25c.json")))!.AsObject();
+-    True(defsDoc["quests"]!.AsArray().Count >= 500, "definitions " + defsDoc["quests"]!.AsArray().Count);
++    Eq((int)defsDoc["count"]!, defsDoc["quests"]!.AsArray().Count, "declared definitions");
+     var historicalReady = JsonNode.Parse(File.ReadAllText(Path.Combine(project, "data/original-client/quests/data-ready-e25c.json")))!;
+     var historicalFront = historicalReady["frontServed"]!.AsArray().Select(c => (string)c!).ToHashSet();
+     var historicalListed = JsonNode.Parse(File.ReadAllText(Path.Combine(project, "work/e25d/out/playable-before-e25d.json")))!["quests"]!.AsArray().Select(q => (int)q!["questId"]!).ToHashSet();
+@@ -791,7 +800,10 @@ Check("e25d_rules_ready_event_enemy_quests_load_and_walk_to_report", () =>
+     var cat2 = QuestCatalog.Load(subPath);
+     Eq(ids.Count, cat2.Quests.Count, "every data-ready definition loads");
+     var k1 = cat2.Quests.Values.Where(q => q.Steps.Any(QuestRules.IsK1Step)).ToList();
+-    True(k1.Count >= 18, "K1 quests " + k1.Count);
++    var expectedK1 = sub["quests"]!.AsArray().Where(q => q!["steps"]!.AsArray().Any(s =>
++        s!["targetEnpc"]!.AsArray().Count == 0 && s["kills"]!.AsArray().Any(k => k!["counter"] is null && k["eventEnemy"]?["levelRow"] is not null)))
++        .Select(q => (int)q!["questId"]!).ToHashSet();
++    True(expectedK1.SetEquals(k1.Select(q => q.Id)), "K1 quest IDs from event placements");
+     var rules = new QuestRules(cat2); var stuck = new List<string>();
+     foreach (var q in k1)
+     {
+@@ -822,7 +834,9 @@ Check("e25d_rules_ready_event_enemy_quests_load_and_walk_to_report", () =>
+     // a stop on a non-kill step is a known gap of another rule (66728 seq 2 enter-area: only a Level-row area, no EObj id; same kind as 67636)
+     var k1Stuck = stuck.Where(x => x.EndsWith(" kill") || x.EndsWith("no report")).ToList();
+     True(k1Stuck.Count == 0, "stuck at an event-enemy step: " + string.Join("; ", k1Stuck));
+-    True(stuck.Count <= 1, "other stops " + string.Join("; ", stuck));
++    var dataGaps = k1.SelectMany(q => q.Steps.Where(s => s.Type == "enter-area" && s.TargetEobjs.Count == 0)
++        .Select(s => $"{q.Id} seq {s.Seq} {s.Type}")).ToHashSet();
++    True(stuck.All(dataGaps.Contains), "unexpected stops " + string.Join("; ", stuck));
+     // R0: none of them is listed until the front serves event-enemies
+     True(k1.All(q => quests.Find(q.Id) is null || q.Capabilities.All(QuestCatalog.FrontServedCapabilities.Contains)), "K1 quests are listed only when every capability is served");
+ });
+diff --git a/work/original-client-run/test_event_flow.py b/work/original-client-run/test_event_flow.py
+index 3205e64..ed90a65 100644
+--- a/work/original-client-run/test_event_flow.py
++++ b/work/original-client-run/test_event_flow.py
+@@ -860,8 +860,10 @@ def _():
+   for plans, want in ((PLANS, {65866, 66155, 66245}), (PLANS_NEW, {65866})):
+     # E24: the general builder (work/e24/quest-tools, IC-QGEN-1) lists 123 quests; the 32 earlier entries are kept verbatim (merge_install.py)
+     old32 = {q['questId'] for q in F.load_json(os.path.join(REPO, 'work/e24/quest-tools/out/playable.installed-before-e24.json'))['quests']}
+-    assert len(plans.quests) == 187 and old32 <= set(plans.quests)   # E25-C: 123 + 41 (work/e25c/for-A.md section 6)
+-    assert len(old32) == 32   # E21: + 8 class-guild joins (work/e21/gen_guild_joins.py); E20: + lane-batch2-prep 65990, 65822, 66069, 66089; E15: lane-scenes playable.json schema 2 (13 old + 65839, 65866, 66155, 69392, 66245); E19: + 65719, 65880
++    installed = F.load_json(os.path.join(REPO, 'data/original-client/quests/playable.json'))['quests']
++    expected = {q['questId'] for q in installed}
++    assert len(expected) == len(installed) and set(plans.quests) == expected
++    assert old32 and old32 <= expected
+     blocked = {q['questId'] for q in plans.quests.values() for st in q['steps'] if st.get('scenesBlocked')}
+     # E15 (new mode): 65866 seq 255 is a hand-over (NpcTrade, M2 unmeasured); 66209 filled from interactions[]
+     # E16 (default): also 66155 / 66245, whose steps would need scenes filled from interactions[]
