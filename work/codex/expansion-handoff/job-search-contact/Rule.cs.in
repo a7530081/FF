@@ -1,0 +1,29 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    public sealed record JobSearch(string Owner,string Character,int Attempt,string Operation,
+        int Quest,int Stage,int Slot,int Npc,int Zone,int Placement,int Marker,bool Found,int Counter,bool Flag,
+        bool Active,bool Accepted,bool Dispatched,bool Completed,bool Cancelled,bool Pending);
+    private static readonly HashSet<(int Quest,int Stage,int Slot,int Npc,int Zone,int Placement,int Marker)> JobSearchTargets=[
+{{ROWS}}
+    ];
+    public int ObserveJobSearch(Operation op, JobSearch e,
+        Func<string,string,int,JobSearch?>? current, bool enabled=false)
+    {
+        if(!enabled || current is null || op.OwnerId!=e.Owner || op.CharacterId!=e.Character ||
+            op.Id!=e.Operation || e.Attempt<=0 || e.Counter!=0 || e.Flag || !e.Active ||
+            !e.Accepted || !e.Dispatched || !e.Completed || e.Cancelled || e.Pending ||
+            !e.Found || !JobSearchTargets.Contains((e.Quest,e.Stage,e.Slot,e.Npc,e.Zone,e.Placement,e.Marker)))return -1;
+        return store.Mutate(op,new{kind="job-search",e},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var log=LogOf(c);
+            if(log.Completed.Contains(e.Quest) || !log.Active.TryGetValue(e.Quest,out var p) ||
+                p.Seq!=e.Stage || p.Credited is {Count:>0} || p.Counters.GetValueOrDefault("UI8AL")!=0 ||
+                QRules().Catalog.Find(e.Quest) is not {} q || q.Step(e.Stage)?.Type!="unresolved" ||
+                current(op.OwnerId,op.CharacterId,e.Quest)!=e)return -1;
+            QuestRules.Advance(q,p);
+            return p.Seq;
+        });
+    }
+}

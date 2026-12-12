@@ -1541,3 +1541,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [職業鏈 19 站交談](expansion-handoff/job-interviews/STATUS.md)　19 站含蒼天三職，101 種單站順序，3,832 項檢查，原 240 站尚有 221 站缺規則。
 
 [單 NPC 交談 53 站](expansion-handoff/job-single-contact/STATUS.md)　53 站共 1,325 項，含 848 組錯誤輸入拒絕。餘 168 站缺規則。
+
+[搜尋範圍與實例 14 站](expansion-handoff/job-search-contact/STATUS.md)　17 站核對圖層，14 站條件式通過 392 項檢查。餘 154 站缺規則。

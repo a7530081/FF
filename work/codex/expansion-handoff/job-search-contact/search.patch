@@ -1,0 +1,47 @@
+diff --git a/src/Reimagined.Runs/JobSearch.cs b/src/Reimagined.Runs/JobSearch.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/JobSearch.cs
+@@ -0,0 +1,42 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public sealed record JobSearch(string Owner,string Character,int Attempt,string Operation,
++        int Quest,int Stage,int Slot,int Npc,int Zone,int Placement,int Marker,bool Found,int Counter,bool Flag,
++        bool Active,bool Accepted,bool Dispatched,bool Completed,bool Cancelled,bool Pending);
++    private static readonly HashSet<(int Quest,int Stage,int Slot,int Npc,int Zone,int Placement,int Marker)> JobSearchTargets=[
++        (67236,1,0,1014750,418,5918182,5918735),
++        (67240,3,9,1014788,155,5920880,5920888),
++        (67556,4,10,1015130,419,5938150,5938155),
++        (67556,5,12,1015129,419,5938143,5938156),
++        (67590,1,0,1014879,418,5922562,5923250),
++        (67947,1,0,1021255,419,6841653,6841657),
++        (68441,3,7,1022148,478,6894972,6904525),
++        (68451,2,3,1022855,418,6944886,6944899),
++        (68453,2,5,1022891,400,6945453,6946400),
++        (68454,6,19,1022910,612,6949498,6949509),
++        (68734,1,0,1026955,147,7736159,7736164),
++        (68757,6,10,1030089,135,7935133,7935144),
++        (68760,3,3,1028379,621,7876960,7960380),
++        (70385,1,0,1046338,130,10208144,10208280),
++    ];
++    public int ObserveJobSearch(Operation op, JobSearch e,
++        Func<string,string,int,JobSearch?>? current, bool enabled=false)
++    {
++        if(!enabled || current is null || op.OwnerId!=e.Owner || op.CharacterId!=e.Character ||
++            op.Id!=e.Operation || e.Attempt<=0 || e.Counter!=0 || e.Flag || !e.Active ||
++            !e.Accepted || !e.Dispatched || !e.Completed || e.Cancelled || e.Pending ||
++            !e.Found || !JobSearchTargets.Contains((e.Quest,e.Stage,e.Slot,e.Npc,e.Zone,e.Placement,e.Marker)))return -1;
++        return store.Mutate(op,new{kind="job-search",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(e.Quest) || !log.Active.TryGetValue(e.Quest,out var p) ||
++                p.Seq!=e.Stage || p.Credited is {Count:>0} || p.Counters.GetValueOrDefault("UI8AL")!=0 ||
++                QRules().Catalog.Find(e.Quest) is not {} q || q.Step(e.Stage)?.Type!="unresolved" ||
++                current(op.OwnerId,op.CharacterId,e.Quest)!=e)return -1;
++            QuestRules.Advance(q,p);
++            return p.Seq;
++        });
++    }
++}
