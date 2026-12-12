@@ -289,3 +289,4 @@ Quests 55/55、Python 67/67、61/61、12/12，四組戰鬥樣本同 09。清單 
 25 系統 npc：逐項重播及實機缺口見 systems/solo-round3/npc/。未部署。
 25 系統 mail：逐項重播及實機缺口見 systems/solo-round3/mail/。未部署。
 25 系統 market：逐項重播及實機缺口見 systems/solo-round3/market/。未部署。
+25 系統總核對：原始 47 列全數對到規則提案與驗收；共用模組覆蓋多個金碟子活動。第二批八包 8/8；其餘三項已建立提案，待決及待實機項保持關閉。

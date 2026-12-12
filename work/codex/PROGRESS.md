@@ -1,6 +1,6 @@
 # 任務 25 進度
 
-依據 handbook 5ddf4a1。下一項：紅蓮後第二批八個系統，接著交付漆黑。所有交付均為預設關閉提案，原版實機另驗。
+依據 handbook 5ddf4a1。下一項：曉月、黃金至 7.3 各項交付，接著跨版驗證與審查未決規則。所有交付均為預設關閉提案，原版實機另驗。
 
 |項目|狀態|下一步或交付依據|
 |---|---|---|
@@ -11,7 +11,7 @@
 |2.1 八包交接|已交|[八包依存、接線與驗收](systems/handoff/apply-order.md)|
 |2.2 房屋|已交提案，正式售價與服務條件 OPEN|[兩層重播、300 筆土地與 115 筆僱用子列](systems/housing/estate-services/README.md)|
 |2.2 金碟|已交分項提案，完整結算 OPEN|[各子遊戲對照](systems/gold-saucer/activities/STATUS.md)、[幻卡與兩種票券](systems/gold-saucer/cards-tickets/README.md)|
-|2.3 其餘系統|未開始|依優先分數，每資料片後交八包；多人改編待決|
+|2.3 其餘系統|47 列皆有對應提案，部分流程 OPEN|[逐項索引](systems/task25-coverage.md)；扣除前兩批各八項，餘下 NPC、郵件、市場三項已列，後兩項改編待決|
 |3 蒼天 1 靜態路線|已交|[138 站及 14 場內容的原生對照](hw-base/roadmap.md)|
 |3 蒼天 2 正式定義載入|已交提案|138 個主線含後續 44 個已用正式載入器驗證；能力關閉，見 hw-base/02-post-definitions/|
 |3 蒼天 3 十項能力|已交提案|138 站逐層核對；十份規則提案重播，沒有可信輸入的能力保留 OPEN，見 hw-base/03-abilities/|
