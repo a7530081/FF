@@ -17,7 +17,7 @@
 |10|10c-legacy-names|27f4109|同上；verify-scope.py、verify-stack.py|已在 c7c326c|
 |11|07c-entry-supplement|c3050c6|prepare.py；verify-native.py、verify-generation.py、verify-suites.py|已在 c7c326c|
 |11b|07d-e25d-prompts|e3ce9ac 全鏈重播|在 07c 後用 catalog-sync/apply-07d.py；四個入口清空、518 筆定義核對|已在 c7c326c|
-|12–14|K2、emote、event-npc|各層 verification.json|維持能力關閉；audit.py、12 的 verify-open.py 與原生分支工具|未套用；此基準只有三份 OPEN 盤點，尚無正式修補。|
+|12–14|K2、emote、event_npc|333027d 分層，132b596 合驗|round2-trials/verify.py 與各層 *-results.json|三份 .patch 已交付，未套用。2、13、3 列皆預設關閉。|
 
 四組 JobSim 的實跑檔和 SHA-256 見 10c。之後只重驗既有檔案雜湊的層，驗證紀錄內會載明。套用修補、規則測試通過與原版實機須分別記錄。
 
@@ -37,7 +37,7 @@ B8 是逐任務核對，jobs-other/audit.py 驗證 223 個非主線任務的前�
 
 ## 任務 24 候選層
 
-17 個副本以 333027d 獨立重播。各層未套入正式服務；先執行 round2-duties/apply.py <獨立副本> <CFC>，對照同目錄的 result.json 與 live-checklist.md。結算只接受有實例與階段依據的事件。
+[25 份聯合重播](round2-handoff/verified.json)的基準為 132b596，含下列 17 個副本。六份路徑正規化後的雜湊另見 [paths.json](round2-fixes/paths.json)。各層未套入正式服務；先執行 round2-duties/apply.py <獨立副本> <CFC>，對照同目錄的 result.json 與 live-checklist.md。結算只接受有實例與階段依據的事件。
 
 * round2-duties/cfc-6/cfc-6.patch — 未套用，尾王死亡或正式完成事件待驗。
 * round2-duties/cfc-8/cfc-8.patch — 未套用，尾王死亡或正式完成事件待驗。
@@ -57,13 +57,11 @@ B8 是逐任務核對，jobs-other/audit.py 驗證 223 個非主線任務的前�
 * round2-duties/cfc-61/cfc-61.patch — 未套用，尾王死亡或正式完成事件待驗。
 * round2-duties/cfc-84/cfc-84.patch — 未套用，尾王死亡或正式完成事件待驗。
 
-第 12–14 層的單欄規則未套用。基準 333027d，使用 round2-trials/verify.py 分層驗證。以下欄位控制離線規則，正式入口仍待整合。
+第 12–14 層已有下列三份修補，未套用。單獨驗證基準 333027d，使用 round2-trials/verify.py 分層驗證。以下欄位控制離線規則，正式入口仍待整合。
 
 * round2-trials/k2.patch
 * round2-trials/emote.patch
 * round2-trials/event_npc.patch
 
 round2-duties/result-rule/result-rule.patch — 未套用。候選結算規則限可信的當場完成結果，與任務步序及副本資料一起重播；正式來源與離場仍待驗。
-round2-duties/final-binding/final-binding.patch — 未套用。先套 11、57 場次資料及 result-rule，再以 final-binding/verify.py 驗證。宿主需從同一場的死亡物件取得身分；只收到名稱時維持關閉。
-round2-duties/cfc-6/modern-binding/modern-binding.patch — 未套用。先套 CFC 6 候選層，再核對校正後的場內實例與結算來源。
-round2-duties/cfc-8/modern-binding/cfc8-modern-binding.patch — 未套用。先套 CFC8 資料，再套本層；共用 final-binding 現含 6、8、11、57，測試涵蓋兩個同名錯誤實例。
+原版兩份 modern-binding 與 final-binding **擱置，勿套用**。原版 handoff/apply.py 僅供歷史對照。請依 [第二輪新順序](round2-fixes/STATUS.md) 改用 bindings 下三份替代提案。1040、1041 的現行生成資料維持原樣，泰坦兩種基底都保持 OPEN。
