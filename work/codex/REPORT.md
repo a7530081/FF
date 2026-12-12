@@ -1509,3 +1509,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [黃金研究室道具與謎題](dt-base/lab-objects/STATUS.md)　68,040 項檢查含 55,440 次預期拒絕，360 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。
 
 [五版固定獎勵複核](expansion-handoff/fixed-awards/STATUS.md)　178 筆固定獎勵，21 筆品質及 1 筆數量 OPEN。已校正進度表副本與排隊件數並核對六項統計。
+
+[蒼天 67151 配置與交件](hw-base/67151-layout/STATUS.md)　996 項檢查、714 次拒絕，67151 由實例 5941705 核到 6 次條件式領獎。67201 抵達及 67699 場景派送仍 OPEN。
