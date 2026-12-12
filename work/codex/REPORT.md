@@ -430,3 +430,5 @@ R10 的 303 個風脈條件與台服表逐筆相符；五版 30 區使用 302 �
 40 個自訂目標的函式與原生表列已驗，1,280 個 R10 內含輸入覆核。顯示只轉交同角色自訂方法的可信回值；實際工作槽來源仍 OPEN。[原生特殊目標](expansion-handoff/optional-custom-objectives/STATUS.md)。
 
 [R10 路線與實機欄位清冊](reference/task25-route-coverage/STATUS.md)：4,260 個具名任務有 28,638 個路線步驟，979 個沒有；5,239 筆伺服器進度驗證均為 false。13 個副本驗收列的實機通關數均為 0。
+
+補冊剩餘 19 個任務、31 個索引完成 883 個正反例；含 24 個直接回雙零的原生目標。67105 的每日補給及 70917 的雙計數仍須宿主提供。[特殊回傳與來源](expansion-handoff/optional-other-objectives/STATUS.md)。
