@@ -125,3 +125,4 @@
 |所有的孩子們第二入口定位|已交提案，實機 OPEN|[69985 圖層入口](ew-base/69985-gap/STATUS.md)|
 |黃金 70481 調查和交件|已交靜態核對，派送 OPEN|[奇蹟之子](dt-base/70481-receiver/STATUS.md)|
 |漆黑 69313 全段核對|已交提案，實機 OPEN|[異界強者](shb-base/69313-receiver/STATUS.md)|
+|69985 圖層進場核對|已交提案，實機 OPEN|[僅核對已發生的 69985 進場](ew-base/69985-layout/STATUS.md)|

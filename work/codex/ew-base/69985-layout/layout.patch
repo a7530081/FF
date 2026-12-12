@@ -1,0 +1,42 @@
+diff --git a/src/Reimagined.Runs/RecordedLayout69985.cs b/src/Reimagined.Runs/RecordedLayout69985.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/RecordedLayout69985.cs
+@@ -0,0 +1,37 @@
++using P=Reimagined.Runs.PhysicalDuty;
++using S=Reimagined.Runs.StoryDuty;
++namespace Reimagined.Runs;
++
++/// <summary>Read-only comparison of two already verified host observations. Never a permission to enter.</summary>
++public static class RecordedLayout69985
++{
++    // The transform is the unmodified static LGB position, not a character's measured position.
++    public sealed record Layout(string Path,string Sha256,int Territory,int LayerSet,int Layer,
++        int Kind,int InstanceId,int EObj,float X,float Y,float Z);
++    public sealed record Guide(int Handler,int ArraySlot,int GuideId);
++    public sealed record Activation(S.Ticket Ticket,Layout Object,long Observation,
++        bool? HostVerified,bool? LayerActive,bool? Visible,bool? EnabledAtInteraction);
++    public sealed record Arrival(S.Ticket Registered,S.Ticket Entered,Layout Object,Guide Selection,
++        long ActivationObservation,int ActualTerritory,bool? HostVerified,bool? InReach,
++        bool? Interacted,bool? Selected,bool? Accepted,bool? EnteredConfirmed,P.Entrance? LevelEvidence);
++    private sealed record Expected(int Quest,int Stage,int Cfc,int Content,int Destination,Layout Object,Guide Selection);
++    private static readonly Expected Known=new(69985,2,786,81,978,new("bg/ex4/03_kld_k5/fld/k5f1/level/planevent.lgb","dfcc4f46e33604c395c9618f47c041a5e6079d6aa40c0d78c6238e65efb2f610",956,257097,263336,45,9062515,2012742,-238.25830078125f,-221.5126953125f,341.30621337890625f),new(854520,0,1900790));
++
++    // The host must supply an authenticated activation at the interaction and a completed entry in this attempt.
++    // The record number is local to that host, not a game field. Never populate these observations from a request.
++    public static bool MatchesHistory(S.Active? active,int stage,Activation? activation,Arrival? arrival,bool enabled=false)
++    {
++        if(!enabled || active is null || active.Quest!=Known.Quest || stage!=Known.Stage ||
++           string.IsNullOrWhiteSpace(active.Owner) || string.IsNullOrWhiteSpace(active.Actor) ||
++           active.Attempt<=0 || active.Instance<=0 ||
++           activation is not { HostVerified:true, LayerActive:true, Visible:true, EnabledAtInteraction:true, Observation:>0 } ||
++           arrival is not { HostVerified:true, InReach:true, Interacted:true, Selected:true, Accepted:true,
++                            EnteredConfirmed:true, LevelEvidence:null } ||
++           arrival.ActivationObservation!=activation.Observation ||
++           activation.Object!=Known.Object || arrival.Object!=Known.Object || arrival.Selection!=Known.Selection ||
++           arrival.ActualTerritory!=Known.Destination)
++            return false;
++        var expected=new S.Ticket(active,stage,Known.Cfc,Known.Content,Known.Destination);
++        return activation.Ticket==expected && arrival.Registered==expected && arrival.Entered==expected;
++    }
++}
