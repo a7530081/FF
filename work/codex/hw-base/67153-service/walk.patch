@@ -1,0 +1,140 @@
+diff --git a/src/Reimagined.Runs/ObservedWalk.cs b/src/Reimagined.Runs/ObservedWalk.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/ObservedWalk.cs
+@@ -0,0 +1,135 @@
++using S=Reimagined.Runs.StoryDuty;
++using P=Reimagined.Runs.PhysicalDuty;
++using T=Reimagined.Runs.DutyTurnIn;
++using E=Reimagined.Runs.DutyObjective;
++namespace Reimagined.Runs;
++
++public sealed partial class RunService
++{
++    // Host observations only. The plan does not select or dispatch any scene.
++    public sealed record WalkSpot(SceneActor Target,Appearance Cast,int[] Markers,int[] Hidden,
++        int? Action,bool Ask,bool HasGate,P.Open? Prompt);
++    public sealed record WalkVisit(SceneVisit Visit,int[] Markers,int[] Hidden,int? AL,bool? Flag,
++        int? Action,bool? ActionSucceeded,bool? Yes,P.Open? Prompt);
++    public sealed record WalkOffer(WalkVisit Event,int OfferScene,bool? Offered,bool? Accepted,bool? Eligible);
++    public sealed record WalkTrade(S.Ticket Ticket,SceneActor Target,int Scene,int Item,int Count,int BH,
++        bool? Dispatched,bool? EventMode,int? Result,bool? Cancelled);
++    public sealed partial class WalkPlan
++    {
++        private readonly int id,previous,next,scene,tradeScene,item;
++        private readonly int[] movies;
++        private readonly WalkSpot offer,following,report;
++        private readonly WalkSpot[] steps;
++        private readonly bool objectives;
++        private WalkPlan(int id,int previous,int next,WalkSpot offer,WalkSpot[] steps,int scene,int[] movies,
++                         WalkSpot report,WalkSpot following,bool objectives=false,int tradeScene=0,int item=0)
++        {
++            this.id=id;this.previous=previous;this.next=next;this.offer=offer;this.steps=steps;
++            this.scene=scene;this.movies=movies;this.report=report;this.following=following;
++            this.objectives=objectives;this.tradeScene=tradeScene;this.item=item;
++        }
++
++        private static bool Matches(WalkVisit? e,RouteKey k,WalkSpot r)
++        {
++            if(e is not {Visit.SeqZero:0,Markers:not null,Hidden:not null} ||
++               !SeenAt(e.Visit,k,r.Target,r.Cast) || !e.Markers.SequenceEqual(r.Markers) ||
++               !e.Hidden.SequenceEqual(r.Hidden) || e.Prompt!=r.Prompt || e.Action!=r.Action ||
++               (r.Action==null ? e.ActionSucceeded!=null : e.ActionSucceeded is not true) ||
++               (r.Ask ? e.Yes is not true : e.Yes!=null))return false;
++            return r.HasGate ? e.AL==0 && e.Flag is false : e.AL==null && e.Flag==null;
++        }
++
++        internal bool Starts(RouteKey k,WalkOffer? e,QuestDef? q)
++        {
++            if(e is not {OfferScene:0,Offered:true,Accepted:true,Eligible:true} || q==null || q.Id!=k.Quest ||
++               q.NextSeq(0)!=1 || (k.Quest!=id && k.Quest!=next))return false;
++            var target=k.Quest==id?offer:following;
++            return q.IssuerNpc==target.Target.Npc && q.IssuerTerritory==target.Target.Area &&
++                q.Previous.SequenceEqual([k.Quest==id?previous:id]) && Matches(e.Event,k,target);
++        }
++
++        internal bool Step(RouteKey k,int stage,WalkVisit? e)=>k.Quest==id && stage>0 && stage<=steps.Length &&
++            Matches(e,k,steps[stage-1]);
++
++        internal bool Victory(RouteKey k,S.Ticket t,E.Evidence? obj)=>k.Quest==id && t.Stage==steps.Length+1 &&
++            objectives==(obj!=null);
++
++        internal bool Return(RouteKey k,DirectBack? back)=>k.Quest==id &&
++            back is {Victory.Evidence.Registered:{ } t,Arrival:{SeqZero:0} a,Movies:not null,MovieEnded:true} &&
++            back.Victory.ArriveAt==steps.Length+2 && a.Stage==back.Victory.ArriveAt && t.Stage==steps.Length+1 &&
++            a.Session==t.Session && back.BeforeScene==scene && back.Movies.SequenceEqual(movies);
++
++        internal bool Report(RouteKey k,WalkVisit? e,T.Proof p,WalkTrade? trade)=>k.Quest==id &&
++            p.SeqZero==0 && report.Target==new SceneActor(p.Npc,p.Level,p.Area,p.Slot) &&
++            p.Scene==report.Cast.Scene && Matches(e,k,report) &&
++            (item==0 ? trade==null : trade==new WalkTrade(p.Last,report.Target,tradeScene,item,1,1,true,true,1,false));
++    }
++
++    public QuestOutcome BeginWalk(Operation op,WalkPlan plan,RouteKey k,WalkOffer? e,bool enabled=false)
++    {
++        if(!enabled || plan==null || !SameRoute(op,k,0) || !plan.Starts(k,e,QRules().Catalog.Find(k.Quest)))
++            return Refuse("accept",k?.Quest??0,"unconfirmed-start");
++        return QuestAccept(op,k.Quest,e!.Event.Visit.Target.Npc);
++    }
++
++    public QuestOutcome AdvanceWalk(Operation op,WalkPlan plan,RouteKey k,int stage,WalkVisit? e,bool enabled=false)
++    {
++        if(!enabled || plan==null || !SameRoute(op,k,stage) || !plan.Step(k,stage,e))
++            return Refuse("talk",k?.Quest??0,"unconfirmed-step");
++        var target=e!.Visit.Target;
++        bool interact=e.Action!=null;
++        string kind=interact?"interact":"talk";
++        return store.Mutate(op,new {kind="observed-step",op.CharacterId,k,stage,e},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var rules=QRules();
++            int id=k.Quest;
++            if(rules.Catalog.Find(id) is not { } q || c.ClientQuests is not { } log || log.Completed.Contains(id) ||
++               !log.Active.TryGetValue(id,out var p) || p.Seq!=stage || p.Counters.Count!=0 || p.Credited!=null ||
++               q.NextSeq(stage)!=stage+1 || q.Step(stage+1) is not {Qty:<=1,Kills.Count:0} ||
++               q.Step(stage) is not {Qty:<=1,Kills.Count:0} now || now.Type!=(interact?"interact-eobj":"talk"))
++                return Refuse(kind,id,"wrong-step");
++            var (ok,why,entry)=interact?rules.Interact(log,q,target.Npc,target.Level,0):rules.Talk(log,q,target.Npc);
++            return ok?new QuestOutcome(kind,id,true,null,entry,false,false,null,[],entry!.Slot):Refuse(kind,id,why??"failed");
++        });
++    }
++
++    public S.Ack WalkWon(Operation op,WalkPlan plan,RouteKey k,P.Entry? entry,P.Display? display,S.Result? verdict,
++                         E.Evidence? objectives=null,bool enabled=false)
++    {
++        if(!enabled || plan==null || entry?.Registered is not { } t || !SameRoute(op,k,t.Stage,t) ||
++           !plan.Victory(k,t,objectives) || !P.SameVictory(t.Session,t.Stage,entry,verdict,true) ||
++           P.MatchesDisplay(t.Session,t.Stage,display,true) is not true ||
++           (objectives!=null && objectives.Verdict!=verdict))return S.Refused("unconfirmed-victory");
++        return objectives==null?StoryDutyWon(op,t.Session,verdict,true):StoryDutyVerified(op,t.Session,objectives,true);
++    }
++
++    public S.Ack WalkBack(Operation op,WalkPlan plan,RouteKey k,DirectBack? back,bool enabled=false)
++    {
++        if(!enabled || plan==null || k==null || !plan.Return(k,back) ||
++           !SameRoute(op,k,back!.Arrival.Stage,back.Victory.Evidence.Registered,back.Victory))
++            return S.Refused("unconfirmed-return");
++        return StoryDutyReturned(op,back.Arrival.Session,back.Victory,back.Arrival,true);
++    }
++
++    public QuestOutcome FinishWalk(Operation op,WalkPlan plan,RouteKey k,DirectBack? back,string id,
++        WalkVisit? e,T.Proof? p,WalkTrade? trade=null,bool enabled=false)
++    {
++        if(!enabled || plan==null || k==null || p==null || string.IsNullOrWhiteSpace(id) || !plan.Return(k,back) ||
++           p.Last!=back!.Victory.Evidence.Registered || !SameRoute(op,k,255,p.Last,back.Victory,id) ||
++           !plan.Report(k,e,p,trade) || !T.Allows(op,back.Arrival.Session,QRules().Catalog.Find(k.Quest)!,p,true))
++            return Refuse("complete",k?.Quest??0,"unconfirmed-payment");
++        var active=back.Arrival.Session;
++        var arrival=back.Arrival;
++        var checkpoint=back.Victory;
++        return store.Mutate(op,new {kind="walk-report",op.CharacterId,active,id,arrival,checkpoint,p,trade},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(!CommittedArrival(state,op,active,id,checkpoint,arrival,255))
++                return Refuse("complete",k.Quest,"unknown-arrival");
++            return PayObservedDuty(c,k.Quest,p.Npc,p.Choice);
++        });
++    }
++}
