@@ -298,6 +298,11 @@ def decode_zonejump(p):
     return exit_id, (x, y, z)
 
 
+def zoneline_rescue_on():
+    """E26-enter F3 switch OF_ZONELINE_RESCUE=1 (default off), read per packet: rescue a client 527 that gets no zone change."""
+    return os.environ.get('OF_ZONELINE_RESCUE') == '1'
+
+
 # ---------------------------------------------------------------------------------------------------------------- rules link
 # E22: seconds a freed NpcSpawn index rests before reuse (implementation_choice; see r_spawn)
 INDEX_COOL_S = 3.0
@@ -717,9 +722,13 @@ class BridgeConn(e3.E3):
         if pos and self.link and self.in_world and not self.zoning:
             self._forward_pos(pos, time.time())
             self._travel_cast_moved(pos['pos'])
+        if pos and zoneline_rescue_on():
+            self._zoneline_pos(pos)            # E26-enter F3 (OF_ZONELINE_RESCUE=1 only): position ring for the pull-back point
         if op == C_ZONEJUMP:
             zj = decode_zonejump(p)
             self.L('ZONEJUMP %s' % (zj,))
+            if zj and zoneline_rescue_on():
+                self._zoneline_arm(zj)         # E26-enter F3: rescue if no zone change follows
             if zj and self.link:
                 self.link.send(type='zonejump', exitId=zj[0])
         elif op == C_CHAT:
@@ -957,7 +966,12 @@ class BridgeConn(e3.E3):
                 d = None
             if d is not None and (d['kind'] == 'Talk' or d['kind'] in evf.ep.CLIENT_START_KINDS):
                 with self.lock:
-                    self._events_apply(evf.unhandled_start_step(d, getattr(self, 'player', 0) or 0))
+                    st = evf.unhandled_start_step(d, getattr(self, 'player', 0) or 0, int(getattr(self.a, 'territory', 0) or 0))
+                    if d['kind'].startswith('EnterTerritory') and evf.opening_enter_mode() in ('scene40', 'scene0'):
+                        # E26-enter known gap: the scene modes need the EventFlow (its return path); before the quest-sync answer has
+                        # built it, this 506 gets the arg-only answer. `travel rezone` again once the flow is built.
+                        st.notes.append('opening-enter scene mode %s not applied: no event flow yet (arg-only answer)' % evf.opening_enter_mode())
+                    self._events_apply(st)
             return
         if self.evflow is None or not self.in_world or self.zoning:
             return
@@ -1077,7 +1091,7 @@ class BridgeConn(e3.E3):
             return self._quest_test(cmd)
         if cmd.split()[0] in ('flight', 'dive') and ffl is not None and (ffl.on('OF_FLIGHT') or ffl.on('OF_DIVE') or ffl.on('OF_PILLION')):
             return self._flight_test(cmd)
-        if cmd.split()[0] == 'travel' and len(cmd.split()) >= 2 and cmd.split()[1] in ('teleport', 'mount', 'dismount', 'seat', 'alight', 'state', 'walkto', 'aethernet', 'evpair', 'cond', 'evmenu', 'evfinish', 'evscene', 'evtalk', 'evreturn', 'setpos', 'evopen'):
+        if cmd.split()[0] == 'travel' and len(cmd.split()) >= 2 and cmd.split()[1] in ('teleport', 'mount', 'dismount', 'seat', 'alight', 'state', 'walkto', 'aethernet', 'evpair', 'cond', 'evmenu', 'evfinish', 'evscene', 'evtalk', 'evreturn', 'setpos', 'evopen', 'openmode', 'rezone'):
             return self._travel_test(cmd)
         if spr is not None and spr.on() and cmd.split()[0] == 'scenetest':     # E26-testplay TEST AID (OF_SCENE_PROBE=1)
             return spr.command(self, cmd, why)
@@ -1499,6 +1513,10 @@ class BridgeConn(e3.E3):
             self._tsteps(tfl.teleport_reply_steps(dict(accepted=False, code=code if code in (2, 4, 5, 6) else 4), int(m.get('to') or meta.get('aeth', 0) or 0)),
                          'refused %s (%s): client refusal line' % (op, m.get('reason')))
             self._conditions_release('refused %s' % op)
+        if op == 'zone-line' and not m.get('accepted') and not m.get('pending') and zoneline_rescue_on() and self.__dict__.get('zj_pending'):
+            # E26-enter F3 (OF_ZONELINE_RESCUE=1 only, and only for a client 527 still waiting): the client stays in BetweenAreas after a
+            # refused zone line (docs/original-client-travel-packets.md:44); rescue at once instead of waiting for the timer
+            self._zoneline_rescue('refused: %s' % m.get('reason'))
         if op == 'water' and meta.get('dive') is not None and ffl is not None:
             self._dive_answer(m, meta)            # E17 OF_DIVE=1
             return
@@ -1610,8 +1628,32 @@ class BridgeConn(e3.E3):
           travel alight <companionId>
           travel state                  travel-sync (log the rules travel state)
           travel walkto <x> <y> <z>     the client's own MoveTo (ACS 0x751) to a point, e.g. into a zone-line box (4d)
+          travel openmode <off|arg|scene40|scene0>   E26-enter TEST AID: set OF_OPENING_ENTER in this front (read at the next 506)
+          travel rezone                 E26-enter TEST AID: same-territory reload (PrepareZoning + InitZone + PlayerSpawn) at the current point
         Other `travel ...` forms go to the rules host (TravelTestAid in Program.cs)."""
         w = cmd.split()
+        if w[1] in ('openmode', 'rezone'):
+            # E26-enter TEST AIDs (control file only, never acceptance play): need neither the travel lane nor the rules link
+            if w[1] == 'openmode':
+                if evf is None:
+                    self.L('TRAVEL TESTAID openmode refused: event_flow is not loaded'); return
+                if len(w) != 3 or w[2] not in evf.OPENING_ENTER_MODES:
+                    self.L('TRAVEL TESTAID openmode usage: travel openmode <%s> (got %r); unchanged %s' % (
+                        '|'.join(evf.OPENING_ENTER_MODES), cmd, evf.opening_enter_mode()))
+                    return
+                os.environ['OF_OPENING_ENTER'] = w[2]
+                self.L('TRAVEL TESTAID openmode %s (OF_OPENING_ENTER, read at the next client 506)' % w[2])
+            else:
+                if self.zoning or not self.in_world:
+                    self.L('TRAVEL TESTAID rezone refused: a zone change is still loading (zoning %s, in world %s); send it again after the spawn' % (
+                        self.zoning, self.in_world))
+                    return
+                if self.evflow is not None and self.evflow.open:
+                    self.L('TRAVEL TESTAID rezone warning: events still open %s (dropped with the flow; the client may keep them)' % (
+                        ['%#x' % h for h in self.evflow.open],))
+                self.L('TRAVEL TESTAID rezone')
+                self._rezone_here('TESTAID travel rezone')
+            return
         if not self._travel_on():
             self.L('TRAVELTEST refused: no travel lane or no rules link: %r' % cmd); return
         self.L('TRAVEL TESTAID %s' % cmd)
@@ -4336,8 +4378,124 @@ class BridgeConn(e3.E3):
         self.L('ACTIONREQ seq=%d rejected by the rules: %s' % (seq, m.get('reason')))
 
     # ---- zone change (rules moved the character to another territory)
+    # ---- E26-enter F3: zone-line rescue (OF_ZONELINE_RESCUE=1 only; unset = nothing armed, nothing recorded, nothing sent)
+    ZONELINE_PULLBACK_Y = 12.0     # implementation_choice: the pull-back point is the last ring sample at least this far from the 527 point
+    ZONELINE_RING_STEP_Y = 1.0     # a sample is kept only when it is this far from the last kept one (a standing player adds nothing)
+    ZONELINE_RESCUE_LIMIT = 3      # consecutive rescues for the same exit before the front stops (loop guard)
+
+    def _zoneline_pos(self, pos):
+        """UpdatePosition samples only: a client stuck in BetweenAreas still sends pings (316), which must not count as 'moving again'."""
+        if pos.get('src') == 'ping':
+            return
+        p = tuple(pos['pos'])
+        ring = self.__dict__.get('zj_ring')
+        if ring is None:
+            import collections
+            ring = self.zj_ring = collections.deque(maxlen=48)
+        self.zj_last_pos_t = time.time()
+        if not ring or math.dist(ring[-1], p) >= self.ZONELINE_RING_STEP_Y:
+            ring.append(tuple(p))
+
+    def _zoneline_arm(self, zj):
+        with self.lock:
+            self._zoneline_cancel(None)
+            try:
+                secs = max(0.0, float(os.environ.get('OF_ZONELINE_RESCUE_S', '3')))
+            except ValueError:
+                self.L('ZONELINE OF_ZONELINE_RESCUE_S=%r is not a number: 3 s used' % os.environ.get('OF_ZONELINE_RESCUE_S'))
+                secs = 3.0
+            gen = self.__dict__['zj_gen'] = self.__dict__.get('zj_gen', 0) + 1
+            self.zj_pending = (time.time(), int(zj[0]), tuple(zj[1]), gen)
+            tm = self.zj_timer = threading.Timer(secs, self._zoneline_rescue, args=('no answer after %.1f s' % secs, gen))
+            tm.daemon = True; tm.start()
+            self.L('ZONELINE armed exit %d at %s: rescue after %.1f s without a zone change (OF_ZONELINE_RESCUE)' % (zj[0], zj[1], secs))
+
+    def _zoneline_cancel(self, why):
+        """Called first in zone_change (and before re-arming). No-op (no log line) when nothing is armed: zero change with the switch off."""
+        tm = self.__dict__.pop('zj_timer', None)
+        pend = self.__dict__.pop('zj_pending', None)
+        for t in (tm, self.__dict__.pop('zj_escalate', None)):
+            if t is not None:
+                t.cancel()
+        if why == 'zone change' and self.__dict__.get('zj_ring'):
+            self.zj_ring.clear()           # samples of the map being left must never become a pull-back point in the next one
+        if pend is not None and why:
+            self.L('ZONELINE exit %d: rescue cancelled (%s)' % (pend[1], why))
+            if why == 'zone change':
+                self.zj_streak = None      # the 527 was answered by a real zone change: the run of rescues for that exit ends
+
+    def _zoneline_pullback(self, origin):
+        ring = list(self.__dict__.get('zj_ring') or [])
+        for p in reversed(ring):
+            if math.dist(p, origin) >= self.ZONELINE_PULLBACK_Y:
+                return p, 'last sample >= %.0f y from the 527 point' % self.ZONELINE_PULLBACK_Y
+        if ring:
+            return ring[0], 'oldest sample (none >= %.0f y away)' % self.ZONELINE_PULLBACK_Y
+        return tuple(self.pos), 'no sample: current position'
+
+    def _zoneline_rescue(self, why, gen=None):
+        with self.lock:
+            pend = self.__dict__.get('zj_pending')
+            if pend is None or (gen is not None and pend[3] != gen) or not self.in_world or self.zoning:
+                return
+            tm = self.__dict__.pop('zj_timer', None)
+            if tm is not None:
+                tm.cancel()
+            self.zj_pending = None
+            _, exit_id, origin, _ = pend
+            streak = self.__dict__.get('zj_streak') or (exit_id, 0)
+            streak = (exit_id, streak[1] + 1 if streak[0] == exit_id else 1)
+            self.zj_streak = streak
+            if streak[1] > self.ZONELINE_RESCUE_LIMIT:
+                self.L('ZONELINE rescue stopped exit %d: %s (%d rescues in a row for this exit, limit %d; use travel rezone / setpos by hand)' % (
+                    exit_id, why, streak[1] - 1, self.ZONELINE_RESCUE_LIMIT))
+                return
+            mode = os.environ.get('OF_ZONELINE_RESCUE_MODE', 'rezone').strip().lower()
+            if mode not in ('release', 'rezone'):
+                mode = 'rezone'
+            p, src = self._zoneline_pullback(origin)
+            self.L('ZONELINE rescue %s exit %d: %s (pull-back %s, %s)' % (mode, exit_id, why, tuple(round(v, 3) for v in p), src))
+            if mode == 'release':
+                # R1: 792 release + ActorSetPos to the pull-back point + the client refusal line (ACS 203 code 4); what clears BetweenAreas is OPEN
+                self._conditions_release('zone line refused')
+                self.r_warp(dict(x=p[0], y=p[1], z=p[2], rot=self.rot, reason='zone-line rescue release'))
+                if tfl is not None:
+                    self._tsteps(tfl.teleport_reply_steps(dict(accepted=False, code=4), 0), 'zone-line rescue: client refusal line')
+                t0 = time.time()
+                tm = self.zj_escalate = threading.Timer(3.0, self._zoneline_escalate, args=(exit_id, t0, p))
+                tm.daemon = True; tm.start()
+                return
+            self._zoneline_rezone(exit_id, p, why)
+
+    def _zoneline_escalate(self, exit_id, t0, p):
+        with self.lock:
+            if self.__dict__.get('zj_escalate') is None or not self.in_world or self.zoning:
+                return
+            self.zj_escalate = None
+            if (self.__dict__.get('zj_last_pos_t') or 0.0) > t0:
+                self.L('ZONELINE rescue release exit %d: UpdatePosition resumed, no escalation' % exit_id)
+                return
+            self.L('ZONELINE rescue rezone exit %d: no UpdatePosition within 3 s after the release (escalated)' % exit_id)
+            self._zoneline_rezone(exit_id, p, 'escalated from release')
+
+    def _zoneline_rezone(self, exit_id, p, why):
+        self._rezone_here('zone-line rescue exit %d: %s' % (exit_id, why), pos=p, turn=True)
+
+    def _rezone_here(self, reason, pos=None, turn=False):
+        """Same-territory reload through the known-good zone_change path (PrepareZoning + InitZone; PlayerSpawn after the client's
+        FinishLoading). The rules host is not told (its territory does not change; it learns the position from the next move).
+        pos = None: the current point; turn = True: facing reversed (away from the zone line)."""
+        p = tuple(self.pos) if pos is None else tuple(pos)
+        rot = float(self.rot or 0.0)
+        if turn:
+            rot = math.atan2(math.sin(rot + math.pi), math.cos(rot + math.pi))
+        terr = int(self.a.territory)
+        self.L('REZONE same territory %d at %s rot %.3f (%s)' % (terr, p, rot, reason))
+        self.zone_change(dict(territory=terr, x=p[0], y=p[1], z=p[2], rot=rot))
+
     def zone_change(self, m):
         with self.lock:
+            self._zoneline_cancel('zone change')    # E26-enter F3: no-op unless OF_ZONELINE_RESCUE armed a rescue
             # E14 (e14-z2, MEASURED): the zone change to 130 came 1.3 s into the client's own 2.5 s Fire (473 seq 16); back in 140 every
             # queued request got 579 「目前狀態無法使用。」 (12 no-request refusals), the E6 symptom of a cast condition that was never
             # cleared. End a running client cast first with the same ACS 700 the rules cancel uses (MEASURED 0xa7b8f3).

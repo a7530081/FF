@@ -24,6 +24,8 @@ unset OF_DUTY_WIRE OF_DUTY_FINDER_STATES OF_DUTY_FINDER_TIMEOUT_S OF_OPENING_TES
 unset OF_OPENING_NO_EXIT OF_QUEST_INTRO_YIELD_RELEASE_S
 # E26-hittiming: the hit timing / EffectResultBasic / cast bar switches are off in every suite; the checks set them themselves
 unset OF_HIT_TMB OF_HIT_TMB_CAP_S OF_HIT_TMB_MIN_S OF_HIT_RESULT OF_MOB_CASTBAR OF_MOB_CASTBAR_CUT_S
+# E26-enter: the opening 506 answer mode and the zone-line rescue are off in every suite; test_opening_enter.py sets them itself
+unset OF_OPENING_ENTER OF_OPENING_SEQ OF_OPENING_SCENE1_FLAGS OF_ZONELINE_RESCUE OF_ZONELINE_RESCUE_S OF_ZONELINE_RESCUE_MODE
 # E11: the HTTP host checks default to src/Reimagined.Server/bin/Release (stale); use this build
 export FFXIV_SERVER_TEST_DLL=$ROOT/$OUT/bin/Reimagined.Server/release/Reimagined.Server.dll
 D=$R/dotnet/dotnet.exe

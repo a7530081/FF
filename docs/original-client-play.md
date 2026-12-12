@@ -4467,3 +4467,33 @@ MEASURED-static，全部已存在，沒有新增或修改：data/original-client
 - 第一場中空白鍵停在「自動對話」（事件模式未結束），換區後仍在；重登後恢復。該場用了多個測試輔助，原因未分離。
 - 被拒絕的換區線沒有讓客戶端復原（黑畫面只能重開）。
 - 過場以旗標 0 播放，HUD 不隱藏；下一場用 OF_QUEST_SCENE_FLAGS=1（Play-Trial.cmd）驗 0xC02。
+
+## E26-enter 開場 506 的回答模式與換區救援（2026-12-12，工程檢查；沒有實機）
+
+依據：work/e26/specs/opening-talk-diagnosis.md 第 2 節 F0–F3（F4 不需程式）。只改前端 Python（bridge_front.py、event_flow.py），沒有改 .NET。實機步驟：work/e26/live/enter.md。
+
+做了什麼：
+- `OF_OPENING_ENTER`（預設關，506 當下讀取）：`off`／未設／不認得的值＝今天的位元組；`arg`＝EnterTerritory 的 EventStart 與 EventFinish 的 arg 改成區域編號（182）；`scene40`／`scene0`＝只對開場 handler（0x13xxxx）在 EventFlow 內開一個 type 15 事件，送 EventStart＋EventPlay（場景 40 params [OF_OPENING_SEQ，預設 0]；或場景 0 flags 0x4BAC05 params [0]，再接場景 1 flags OF_OPENING_SCENE1_FLAGS，預設 0），每次回傳走既有的 on_scene_return → _on_return → _play_next，最後一次回傳後才送 EventFinish（同一 arg）與 792。不是 0x13 的 handler 在場景模式下仍用 arg 回答。
+- 控制檔測試輔助（TEST AID，只能從控制檔的 `travel ...` 路徑用）：`travel openmode <off|arg|scene40|scene0>`（設定本前端的 OF_OPENING_ENTER，記錄 `TRAVEL TESTAID openmode <v>`）；`travel rezone`（`_rezone_here`：同區、同點的 zone_change，記錄 `REZONE same territory …`）。兩者不需要旅行通道或規則連線，所以放在 `_travel_test` 的旅行通道檢查之前。
+- `OF_ZONELINE_RESCUE=1`（預設關）：客戶端 527 之後記下 (時間, 出口, 位置) 並開 daemon 計時器（OF_ZONELINE_RESCUE_S，預設 3 秒）；zone_change 的第一行取消它；規則端回 zone-line 拒絕（且有等待中的 527）就立刻救援。救援模式 OF_ZONELINE_RESCUE_MODE：預設 `rezone`（退回到距 527 點至少 12 碼的最後一個位置樣本、面向反轉，走 zone_change）；`release`（792＋ActorSetPos＋ACS 203 code 4，3 秒內沒有 UpdatePosition（ping 不算）就升級成 rezone）。同一出口連續救援上限 3 次。記錄 `ZONELINE rescue <mode> exit <id>: <why>`。位置樣本只在開關開啟時收集，每 1 碼以上才留一筆，最多 48 筆。
+
+標記：
+- arg＝區域編號、場景 40／0／1、0x4BAC05、OPENING_SEQ 預設 0、場景 1 旗標預設 0：全部 INFERRED（FFXIVClientStructs、R10 retail 擷取、解出的 Opening Lua 只當線索），程式註解已標明。
+- 12 碼、1 碼、48 筆、3 次、3 秒、預設模式 rezone：implementation_choice。什麼能讓客戶端離開 BetweenAreas 仍 OPEN。
+
+與規格不同處：
+- 規格寫在 `_travel_test` 內處理兩個新動詞；實作把它們放在旅行通道檢查之前（否則 OF_TRAVEL=0 或沒有規則連線時會被拒絕）。
+- 規格 F1 只寫 on_client 與 bridge_front:960 傳區域；另外處理了「場景模式但 EventFlow 尚未建好」的情況：該次 506 只得到 arg 回答，並記錄 `opening-enter scene mode … not applied: no event flow yet`。
+- 拒絕分支沒有加進既有的 aethernet/teleport-commit/return tuple（那會在開關關閉時也送 ACS 203 與 792），而是另開一個只在開關開啟且有等待中 527 時才動作的分支。
+- 行號：event_flow 570/1215-1220、bridge_front 720-724/960/1080/1494/1604/1680/4339 與修改前的檔案一致；evopen 的 `arg=0` 在 1687（規格寫 1689）。
+
+檢查（工程檢查，不代表客戶端行為）：
+- 新增 work/original-client-run/test_opening_enter.py：77/77 通過。內容：關閉時（未設、off、空字串、1、on、亂值）對 0x130003 與非開場 handler，unhandled_start_step 與 EventFlow.on_client 的輸出和 `git show HEAD` 的舊 event_flow.py 完全相同，BridgeConn 送出的封包與記錄行也與 log1 的形狀相同；arg 模式兩個封包都是 182（EventFinish hex 含 `030013000f010000b6000000`）；scene40／scene0 的封包順序、回傳後才結束、中止回傳、重複 506、`travel evfinish` 逃生；兩個動詞；救援的計時器路徑（0.2 秒）、拒絕路徑、zone_change 取消、接受時不救援、連續上限、release 與升級、換區後樣本清空（不會退回到上一張地圖的座標）、非數字的環境值；527 透過真正的 on_client_ipc（duty_test_kit 的假連線）在開關未設時不建立任何救援狀態、開啟時有 daemon 計時器；`travel rezone` 載入中拒絕、事件未結束時警告；rezone → quest-sync 回答重建 182 的流程 → scene40 的 506 播出場景 40。
+- test_e26_fix.py 39/39、test_event_hooks.py 23/23（含新的 live 檔名稱檢查）。
+- 套件：`sh work/e14/run-suites.sh work/e26/w-enter python`（修正後重跑）：51 個 Python 測試＋2 個資料檢查，51 個 exit 0，失敗的只有 test_store_host.py、test_store_overlay.py（既有、可接受）。第一次執行時 test_e3.py 曾因隨機迴環埠撞到大廳／記錄埠而失敗（「zone port collides with a lobby/log-only port」），重跑通過。
+
+已知缺口：
+- rezone 不送區域變更給規則端（規則端的區域不變）；客戶端 FinishZoning 後前端照常再送 `ready`（Program.cs:718：重設落地校正並重送能力值）。前端清掉 actors，規則端不知道；主城內沒有怪物，在野外用可能讓怪物不重新出現（OPEN，未測）。
+- 場景模式的開場事件沒有回傳逾時（不是 SceneRun 過場）；卡住時只能 `travel evfinish`。
+- 進場到 66130 接取之後，範圍事件會一直開著直到開場場景 30 播放；自動播放場景 30 沒有做（規格列為後續）。開場進度（0/1/2）存到規則端也沒有做（需要 .NET）。
+- 182 內的救援 rezone 會再觸發 506：若 OF_OPENING_ENTER 仍是 scene0，每次救援都會重播開場；實機步驟要求先設回 off。

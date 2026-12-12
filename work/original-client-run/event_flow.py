@@ -567,15 +567,37 @@ def cutscene_flags():
 RULES_WAIT_S = 5.0     # E14 Bug B safety net: a session still waiting for the rules host after this long is finished (result 0)
 
 
-def unhandled_start_step(d, player_id=0):
+# E26-enter (work/e26/specs/opening-talk-diagnosis.md F1/F2): how the client's own EnterTerritory 506 is answered. TEST switch, default off.
+#   off (unset)  today's answer: EventStart + EventFinish with arg 0 at once (byte-identical)
+#   arg          the same pair, arg = the territory id (INFERRED: FFXIVClientStructs "EventParam: TerritoryType Id", R10 retail capture = 182; clue)
+#   scene40      opening handler 0x13xxxx only: EventStart + EventPlay scene 40, EventFinish only after the client's return
+#   scene0       opening handler 0x13xxxx only: scene 0 then scene 1, EventFinish after the last return
+# Read at 506 time (the control-file TEST AID `travel openmode <v>` sets it in a running front). Scene numbers and flags are INFERRED
+# (decoded Opening Lua scenes 0/40 hold onLogin; 0x4BAC05 is an R10 retail capture, a clue only); none of it is client-verified.
+OPENING_ENTER_MODES = ('off', 'arg', 'scene40', 'scene0')
+
+
+def opening_enter_mode():
+    """OF_OPENING_ENTER: one of OPENING_ENTER_MODES; unset, empty or any other value is 'off' (an unknown value never turns a mode on)."""
+    v = os.environ.get('OF_OPENING_ENTER', 'off').strip().lower()
+    return v if v in OPENING_ENTER_MODES else 'off'
+
+
+def unhandled_start_step(d, player_id=0, territory=0):
     """E14 Bug B safety net, usable with no EventFlow at all (territory without a placement file): answer a decoded client event start with
     EventStart + EventFinish so the client is released, and log `unhandled-event`. The target is the clicked object when the packet carries one,
-    otherwise the player (the start must name an object the client has: §2 EventStart behaviour, MEASURED 0xb67ff0)."""
+    otherwise the player (the start must name an object the client has: §2 EventStart behaviour, MEASURED 0xb67ff0).
+    E26-enter: with OF_OPENING_ENTER on (any mode) an EnterTerritory start carries arg = `territory` (INFERRED); off = arg 0 as before."""
     step = Step()
     handler = d.get('handler', 0)
     ev_type = ep.EVENT_TYPE.get(d['kind'].rstrip('?'), EV_TALK)
     target = d.get('target') or player_id
     arg = d.get('arg', 0) if d['kind'] != 'Talk' else 0
+    if territory and d['kind'].startswith('EnterTerritory'):
+        mode = opening_enter_mode()
+        if mode != 'off':     # E26-enter F1 (TEST switch): arg = territory id, INFERRED; shared by the EventStart and the EventFinish
+            arg = int(territory)
+            step.notes.append('opening-enter mode %s: arg %d (INFERRED territory id)' % (mode, arg))
     step.packets.append(pk('EventStart', ep.event_start(target, handler, ev_type, 0, arg)))
     step.packets.append(pk('EventFinish', ep.event_finish(handler, ev_type, FINISH_RESULT, arg)))
     step.finished.append(handler)
@@ -1212,13 +1234,50 @@ class EventFlow:
             return self.on_yield(d['handler'], d['scene'], d['yield_id'], d['params'])
         if k == 'teleport':
             return self.on_teleport(d['aetheryte'], d['use_ticket'], d['sub_index'])
+        terr = int(getattr(self.table, 'territory', 0) or 0)
+        if k == 'EnterTerritory?' and (d.get('handler', 0) >> 16) == 0x13 and opening_enter_mode() in ('scene40', 'scene0'):
+            return self._opening_enter(d, opening_enter_mode(), terr)     # E26-enter F2 (TEST switch OF_OPENING_ENTER, default off)
         if k in ep.CLIENT_START_KINDS:
             # E14 Bug B safety net: every other client-initiated start (emote, range, territory, say...) has no route yet; never leave it unanswered
             if d.get('handler') in self.open:
                 step = Step(); self._finish(self.open[d['handler']], step, result=0)
-                return step.extend(unhandled_start_step(d, self.player_id))
-            return unhandled_start_step(d, self.player_id)
+                return step.extend(unhandled_start_step(d, self.player_id, terr))
+            return unhandled_start_step(d, self.player_id, terr)
         return None
+
+    def _opening_enter(self, d, mode, territory):
+        """E26-enter F2 (OF_OPENING_ENTER=scene40|scene0 only): the client's 506 on an Opening handler (0x13xxxx) is answered with
+        EventStart(type 15, arg = territory id) + EventPlay of the opening scene(s); each return goes through the generic path
+        (on_scene_return -> _on_return -> _play_next), and EventFinish (same arg) + the front's 792 release follow the last return only.
+        INFERRED values: arg = territory id; scene 40 / scene 0 hold onLogin in the decoded Opening Lua (data/story/opening/uldah.json);
+        scene 0 flags 0x4BAC05 = R10 retail capture (clue only); scene-1 flags OF_OPENING_SCENE1_FLAGS (default 0; Sapphire 0x2001 is a
+        candidate, work/e26/ref/opening.md section 5); scene-40 param OF_OPENING_SEQ (default 0 = new; the OPENING_SEQ values are OPEN).
+        No return timeout (not a SceneRun cutscene): `travel evfinish` is the escape."""
+        step = Step()
+        handler = d['handler']
+        if handler in self.open:
+            step.notes.append('opening-enter: handler %#x already open, previous session finished (result 0)' % handler)
+            self._finish(self.open[handler], step, result=0)
+        def num(name):
+            try:
+                return int(os.environ.get(name, '0'), 0)
+            except ValueError:     # never raise here: the 506 would go unanswered
+                step.notes.append('opening-enter: %s=%r is not a number, 0 used' % (name, os.environ.get(name)))
+                return 0
+        if mode == 'scene40':
+            plan = [dict(scene=40, flags=0, params=[num('OF_OPENING_SEQ')])]
+        else:
+            plan = [dict(scene=0, flags=0x4BAC05, params=[0]),
+                    dict(scene=1, flags=num('OF_OPENING_SCENE1_FLAGS'), params=[])]
+        s = Session('Opening', handler, self.player_id, ev_type=ep.EVENT_TYPE['EnterTerritory'], arg=territory)
+        self._start(s, step)
+        s.scenes = plan
+        self._play_next(s, step)
+        step.notes.append('opening-enter mode %s: handler %#x EventStart type %d arg %d + EventPlay scene %d flags %#x params %s; plan %s; '
+                          'EventFinish after the last return (TEST switch, INFERRED values)' % (
+                              mode, handler, s.ev_type, territory, s.cur['scene'], s.cur['flags'], s.cur['params'],
+                              [p['scene'] for p in plan]))
+        return step
 
 
 def load_shops(path):
