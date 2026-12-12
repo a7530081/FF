@@ -41,6 +41,8 @@ def main():
             patches.append(directory / 'rematch-combo/rules.patch')
         if slug == 'housing':
             patches.append(HERE / 'housing/storage-evidence/storage-rule.patch')
+        if slug == 'jumbo':
+            patches.append(directory / 'weekly-claims/counter.patch')
         assert guide.is_file() and patches and all(p.is_file() for p in patches), (slug, directory)
         rows.append((s["priority"],s["system"].replace("金蝶","金碟"),slug,guide.relative_to(HERE).as_posix(),
                      [p.relative_to(HERE).as_posix() for p in patches]))

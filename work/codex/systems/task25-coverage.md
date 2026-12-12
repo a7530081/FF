@@ -25,7 +25,7 @@
 |4|雇員與探險|[驗收](solo-round2/retainers/README.md)，[rules.patch](solo-round2/retainers/rules.patch)|
 |3|表情與姿勢|[驗收](solo-round2/emotes/README.md)，[rules.patch](solo-round2/emotes/rules.patch)|
 |3|圖鑑、樂譜與收藏|[驗收](solo-round2/collection/README.md)，[rules.patch](solo-round2/collection/rules.patch)|
-|3|金碟・仙人仙彩|[驗收](gold-saucer/cards-tickets/README.md)，[cards-tickets.patch](gold-saucer/cards-tickets/cards-tickets.patch)|
+|3|金碟・仙人仙彩|[驗收](gold-saucer/cards-tickets/README.md)，[cards-tickets.patch](gold-saucer/cards-tickets/cards-tickets.patch)、[counter.patch](gold-saucer/cards-tickets/weekly-claims/counter.patch)|
 |3|尋寶與寶圖|[驗收](solo-round2/treasure/README.md)，[rules.patch](solo-round2/treasure/rules.patch)|
 |3|友好部族|[驗收](solo-round2/tribe/README.md)，[rules.patch](solo-round2/tribe/rules.patch)|
 |3|金碟・機台|[驗收](gold-saucer/activities/arcade/README.md)，[rules.patch](gold-saucer/activities/arcade/rules.patch)|

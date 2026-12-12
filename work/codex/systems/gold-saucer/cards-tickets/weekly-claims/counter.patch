@@ -1,0 +1,64 @@
+diff --git a/weekly_counter.py b/weekly_counter.py
+new file mode 100644
+--- /dev/null
++++ b/weekly_counter.py
+@@ -0,0 +1,59 @@
++"""Offline weekly claim rules; caller supplies an authoritative published draw and server time."""
++from dataclasses import dataclass, field
++from cards_tickets import TicketBook
++from saucer import weekly_matches
++
++WEEK_SECONDS = 7 * 24 * 60 * 60
++
++
++@dataclass(frozen=True)
++class Draw:
++    period: int
++    published: int
++    number: str
++    # Ordered by matching trailing digits, from zero to four.
++    prizes: tuple
++    early_bonus: tuple
++    early_seconds: int
++    first_item: int
++
++    def __post_init__(self):
++        weekly_matches(self.number, self.number)
++        if any(type(x) is not int for x in (self.period, self.published, self.early_seconds, self.first_item)):
++            raise ValueError("invalid draw metadata")
++        if not 0 <= self.early_seconds <= WEEK_SECONDS or self.first_item <= 0:
++            raise ValueError("invalid award terms")
++        for amounts in (self.prizes, self.early_bonus):
++            if type(amounts) is not tuple or len(amounts) != 5 or any(type(v) is not int or v < 0 for v in amounts):
++                raise ValueError("five verified amounts required")
++
++
++@dataclass
++class WeeklyCounter:
++    # One counter and book per character; receipts and money belong in one host transaction.
++    book: TicketBook
++    enabled: bool = False
++    receipts: dict = field(default_factory=dict)
++    expired: set = field(default_factory=set)
++
++    def claim(self, key, draw, now, *, visiting_dc):
++        if not self.enabled or not self.book.enabled or visiting_dc is not False:
++            raise ValueError("claim unavailable here")
++        if key not in self.book.tickets or key[:2] != ("jumbo", draw.period):
++            raise ValueError("ticket does not belong to this draw")
++        if key in self.expired or key in self.book.redeemed:
++            raise ValueError("closed ticket")
++        if type(now) is not int or now < draw.published:
++            raise ValueError("unpublished draw")
++        age = now - draw.published
++        if age >= WEEK_SECONDS:
++            self.expired.add(key)
++            raise ValueError("ticket expired")
++        matches = weekly_matches(self.book.tickets[key], draw.number)
++        bonus = draw.early_bonus[matches] if age < draw.early_seconds else 0
++        amount = draw.prizes[matches] + bonus
++        item = draw.first_item if matches == 4 else None
++        self.book.redeem(key, draw.number, {matches: amount}, eligible=True)
++        receipt = (5 - matches, amount, item)
++        self.receipts[key] = receipt
++        return receipt
