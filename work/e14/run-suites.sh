@@ -27,6 +27,12 @@ unset OF_HIT_TMB OF_HIT_TMB_CAP_S OF_HIT_TMB_MIN_S OF_HIT_RESULT OF_MOB_CASTBAR 
 # E26-enter: the opening 506 answer mode and the zone-line rescue are unset in every suite (E26-live2: unset OF_OPENING_ENTER = arg, the
 # MEASURED-live default); test_opening_enter.py / test_e26_live2.py set them themselves. E26-live2: the director arg switch is off too.
 unset OF_OPENING_ENTER OF_OPENING_SEQ OF_OPENING_SCENE1_FLAGS OF_ZONELINE_RESCUE OF_ZONELINE_RESCUE_S OF_ZONELINE_RESCUE_MODE OF_DUTY_ENTER_ARG
+# E28 quest-var-sync: the quest-variable switches are off in every suite (Play-Trial.cmd sets OF_QUEST_VARS=1); the checks set them themselves
+unset OF_QUEST_VARS OF_QUEST_VARS_COMPLETE OF_QUEST_VARS_SEED OF_QUEST_VARS_ADVANCE OF_QUEST_VARS_RETALK OF_QUEST_TRADE_MULTI OF_QUEST_ALLOW_HANDOVER
+# E28 qb-entry-ct9003: the prompt switches and the instance-mode switches Play-Trial.cmd sets are off in every suite; the checks set them themselves
+unset OF_QB_PROMPT OF_QB_PROMPT_WIRE OF_DUTY OF_QB_WIRE OF_QB_BIND
+# E28 event-abort-cleanup: Play-Trial.cmd sets OF_EVENT_ABORT; off in every suite (test_event_abort.py and the checks set it themselves)
+unset OF_EVENT_ABORT OF_EVENT_ABORT_REOPEN_TARGET OF_EVENT_ABORT_REOPEN_SCENE
 # E11: the HTTP host checks default to src/Reimagined.Server/bin/Release (stale); use this build
 export FFXIV_SERVER_TEST_DLL=$ROOT/$OUT/bin/Reimagined.Server/release/Reimagined.Server.dll
 D=$R/dotnet/dotnet.exe
@@ -48,14 +54,14 @@ for p in $BP; do
 done 2>/dev/null
 [ "$WHAT" = legacy ] || {
   $D build src/Reimagined.OriginalFront/Reimagined.OriginalFront.csproj -c Release --artifacts-path $OUT -m:1 -p:BuildInParallel=false > $OUT/logs/build-OriginalFront.log 2>&1 || echo "BUILD FAIL OriginalFront" >> $S
-  for p in Items Quests Travel Duty Store IntroTour QuestTrial QuestRange RoomWarp StationTrial TradeMulti; do
+  for p in Items Quests Travel Duty Store IntroTour QuestTrial QuestRange RoomWarp StationTrial TradeMulti QuestVars; do   # E28: + QuestVars
     [ -f tests/Reimagined.$p.Checks/Reimagined.$p.Checks.csproj ] || continue
     $D build tests/Reimagined.$p.Checks/Reimagined.$p.Checks.csproj -c Release --artifacts-path $OUT -m:1 -p:BuildInParallel=false > $OUT/logs/build-$p.log 2>&1 || echo "BUILD FAIL $p" >> $S
   done
 }
 # JobSim project (not Checks-suffixed) is needed for rotation/roles/starters/golden
 [ "$WHAT" = fast ] || { $D build tests/Reimagined.JobSim/Reimagined.JobSim.csproj -c Release --artifacts-path $OUT -m:1 -p:BuildInParallel=false > $OUT/logs/build-JobSim.log 2>&1 || echo "BUILD FAIL JobSim" >> $S; }
-mkdir -p $ROOT/work/e14/tmp/lane-items $ROOT/work/e14/tmp/lane-events $ROOT/work/e14/tmp/lane-travel $ROOT/work/e16/tmp/duty $ROOT/work/e21/tmp/lane-store-impl $ROOT/work/e26/tmp/intro-checks $ROOT/work/e26/tmp/trial-checks $ROOT/work/e26/tmp/station-checks $ROOT/work/e26/tmp/trade-checks $ROOT/work/e26/tmp/range-checks
+mkdir -p $ROOT/work/e14/tmp/lane-items $ROOT/work/e14/tmp/lane-events $ROOT/work/e14/tmp/lane-travel $ROOT/work/e16/tmp/duty $ROOT/work/e21/tmp/lane-store-impl $ROOT/work/e26/tmp/intro-checks $ROOT/work/e26/tmp/trial-checks $ROOT/work/e26/tmp/station-checks $ROOT/work/e26/tmp/trade-checks $ROOT/work/e26/tmp/range-checks $ROOT/work/e28/tmp/questvars-checks
 # every group runs in its own subshell and writes its own summary file; they are merged into summary.txt after `wait`
 if [ "$WHAT" != legacy ]; then
 ( S=$OUT/logs/sum-g1.txt   # core rules
@@ -74,6 +80,7 @@ done ) &
 [ -f $OUT/bin/Reimagined.RoomWarp.Checks/release/Reimagined.RoomWarp.Checks.dll ] && { timeout 1200 $D $OUT/bin/Reimagined.RoomWarp.Checks/release/Reimagined.RoomWarp.Checks.dll "$ROOT" > $OUT/logs/run-RoomWarp.log 2>&1; echo "RoomWarp exit $?" >> $S; }
 [ -f $OUT/bin/Reimagined.StationTrial.Checks/release/Reimagined.StationTrial.Checks.dll ] && { REIMAGINED_STATION_TMP=$ROOT/work/e26/tmp/station-checks timeout 1200 $D $OUT/bin/Reimagined.StationTrial.Checks/release/Reimagined.StationTrial.Checks.dll "$ROOT" > $OUT/logs/run-StationTrial.log 2>&1; echo "StationTrial exit $?" >> $S; }
 [ -f $OUT/bin/Reimagined.TradeMulti.Checks/release/Reimagined.TradeMulti.Checks.dll ] && { REIMAGINED_TRADE_TMP=$ROOT/work/e26/tmp/trade-checks timeout 1200 $D $OUT/bin/Reimagined.TradeMulti.Checks/release/Reimagined.TradeMulti.Checks.dll "$ROOT" > $OUT/logs/run-TradeMulti.log 2>&1; echo "TradeMulti exit $?" >> $S; }
+[ -f $OUT/bin/Reimagined.QuestVars.Checks/release/Reimagined.QuestVars.Checks.dll ] && { REIMAGINED_QUESTVARS_TMP=$ROOT/work/e28/tmp/questvars-checks timeout 1200 $D $OUT/bin/Reimagined.QuestVars.Checks/release/Reimagined.QuestVars.Checks.dll "$ROOT" > $OUT/logs/run-QuestVars.log 2>&1; echo "QuestVars exit $?" >> $S; }   # E28 quest-var-sync
 ) &
 ( S=$OUT/logs/sum-g3.txt
 timeout 1800 $D $OUT/bin/Reimagined.OriginalFront/release/Reimagined.OriginalFront.dll --self-test --project-root "$ROOT" > $OUT/logs/run-selftest.log 2>&1; echo "selftest exit $?" >> $S ) &
@@ -121,7 +128,7 @@ J=$OUT/bin/Reimagined.JobSim/release/Reimagined.JobSim.dll
 timeout 3600 $D $J golden "$ROOT" $OUT/logs/golden.txt > $OUT/logs/run-golden.log 2>&1; echo "golden exit $?" >> $S
 for m in rotation roles starters; do timeout 1800 $D $J $m "$ROOT" > $OUT/logs/run-$m.log 2>&1; echo "$m exit $?" >> $S; done
 # E13: lane check projects (items, quests). Their saves go to a scratch dir under work/e13 (path keeps the lane name the guard asks for)
-for p in Items Quests Travel Duty Store IntroTour QuestTrial QuestRange RoomWarp StationTrial TradeMulti; do   # E16: + Duty (lane-duty merge); E21: + Store (lane-store-impl merge); E26-intro: + IntroTour; E26-testplay: + QuestTrial; E26-ranges: + QuestRange, RoomWarp; E26-stations: + StationTrial; E27-handover: + TradeMulti
+for p in Items Quests Travel Duty Store IntroTour QuestTrial QuestRange RoomWarp StationTrial TradeMulti QuestVars; do   # E28: + QuestVars; E16: + Duty (lane-duty merge); E21: + Store (lane-store-impl merge); E26-intro: + IntroTour; E26-testplay: + QuestTrial; E26-ranges: + QuestRange, RoomWarp; E26-stations: + StationTrial; E27-handover: + TradeMulti
   [ -f tests/Reimagined.$p.Checks/Reimagined.$p.Checks.csproj ] || continue
   $D build tests/Reimagined.$p.Checks/Reimagined.$p.Checks.csproj -c Release --artifacts-path $OUT -m:1 -p:BuildInParallel=false > $OUT/logs/build-$p.log 2>&1 || echo "BUILD FAIL $p" >> $S
 done
@@ -143,6 +150,8 @@ mkdir -p $ROOT/work/e26/tmp/station-checks
 [ -f $OUT/bin/Reimagined.StationTrial.Checks/release/Reimagined.StationTrial.Checks.dll ] && { REIMAGINED_STATION_TMP=$ROOT/work/e26/tmp/station-checks timeout 1200 $D $OUT/bin/Reimagined.StationTrial.Checks/release/Reimagined.StationTrial.Checks.dll "$ROOT" > $OUT/logs/run-StationTrial.log 2>&1; echo "StationTrial exit $?" >> $S; }   # E26-stations
 mkdir -p $ROOT/work/e26/tmp/trade-checks
 [ -f $OUT/bin/Reimagined.TradeMulti.Checks/release/Reimagined.TradeMulti.Checks.dll ] && { REIMAGINED_TRADE_TMP=$ROOT/work/e26/tmp/trade-checks timeout 1200 $D $OUT/bin/Reimagined.TradeMulti.Checks/release/Reimagined.TradeMulti.Checks.dll "$ROOT" > $OUT/logs/run-TradeMulti.log 2>&1; echo "TradeMulti exit $?" >> $S; }   # E27-handover
+mkdir -p $ROOT/work/e28/tmp/questvars-checks
+[ -f $OUT/bin/Reimagined.QuestVars.Checks/release/Reimagined.QuestVars.Checks.dll ] && { REIMAGINED_QUESTVARS_TMP=$ROOT/work/e28/tmp/questvars-checks timeout 1200 $D $OUT/bin/Reimagined.QuestVars.Checks/release/Reimagined.QuestVars.Checks.dll "$ROOT" > $OUT/logs/run-QuestVars.log 2>&1; echo "QuestVars exit $?" >> $S; }   # E28 quest-var-sync
 timeout 1800 $D $OUT/bin/Reimagined.OriginalFront/release/Reimagined.OriginalFront.dll --self-test --project-root "$ROOT" > $OUT/logs/run-selftest.log 2>&1; echo "selftest exit $?" >> $S
 fi
 if [ "$WHAT" != dotnet ]; then

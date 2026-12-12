@@ -90,7 +90,7 @@ Check("table_rows_match_the_generated_file_and_66039_has_none", () =>
 Check("off_no_listed_quest_gets_a_row_and_the_trial_quests_stay_closed_and_unreachable", () =>
 {
     True(plain.Quests.Values.All(q => q.Trade is null), "no playable.json quest has a trade row");
-    True(QuestCatalog.FrontServedCapabilities.SetEquals(new[] { "guild-join", "scene-zone-move", "hand-over", "cutscene" }), "four served capabilities");
+    True(QuestCatalog.FrontServedCapabilities.SetEquals(new[] { "guild-join", "scene-zone-move", "hand-over", "cutscene", "quest-var-sync", "quest-battle", "event-abort-cleanup" }), "seven listed capabilities (E28 + quest-var-sync, served only with OF_QUEST_VARS=1; + quest-battle, served only with OF_QB_PROMPT=1 in instance mode, per quest; + event-abort-cleanup, served only with OF_EVENT_ABORT on, carried by no quest)");
     foreach (var id in new[] { 66207, 65856 })
     {
         var q = merged.Find(id)!;

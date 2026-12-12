@@ -1,0 +1,749 @@
+{
+ "schema": "e27-gap-data-2/1",
+ "lane": "gap-data-2",
+ "questId": 65697,
+ "name": "蕾亞的遺物",
+ "nativeId": "SubFst055_00161",
+ "closed": true,
+ "result": "RESOLVED",
+ "missingDatum": {
+  "gate": "steps [3] have no scene mapping",
+  "label": "INFERRED",
+  "resolution": "seq 3 庫普魯・叩波 (1003002) plays scene 5, the quest-battle 14 prompt; scene 5 was wrongly attached to seq 2 呂凱洛.",
+  "evidence": [
+   "data/story/scenes/65697.json scene 5 methods YesNoQuestBattle + return; no other scene calls YesNoQuestBattle; defines QUESTBATTLE0 = 14",
+   "IsAcceptEvent true branch SEQ_3 p3 == ACTOR4 (1003002)",
+   "Quest 65697 QuestListenerParams[4] = 1003002 seq 3, [7] = 1003002 seq 4 (sheet Quest)",
+   "reference only (Sapphire 3.3): SubFst055.cpp Actor4 seq 3 -> Scene00005, seq 4 -> Scene00011"
+  ]
+ },
+ "questBattleEntry": {
+  "questBattleId": 14,
+  "seq": 3,
+  "actorId": 1003002,
+  "actor": "庫普魯・叩波",
+  "scene": 5,
+  "confidence": "reference",
+  "replaces": {
+   "seq": 2,
+   "actor": "呂凱洛",
+   "scene": 5,
+   "confidence": "order-dp"
+  }
+ },
+ "sceneMapEdits": [
+  {
+   "op": "addInteraction",
+   "sequence": 3,
+   "actorId": 1003002,
+   "define": "ACTOR4",
+   "listenerRow": 4,
+   "headScene": 5,
+   "confidence": "reference",
+   "startsQuestBattle": 14
+  },
+  {
+   "op": "removeNoScene",
+   "sequence": 3,
+   "actorId": 1003002
+  },
+  {
+   "op": "setPlayPlan",
+   "sequence": 2,
+   "actorId": 1000471,
+   "scenes": [
+    4
+   ],
+   "reason": "5 is the seq-3 QB prompt (Sapphire Actor0 seq 2 -> Scene00004 only)"
+  }
+ ],
+ "closedBecause": [
+  "closed capability quest-battle (FrontServedCapabilities)",
+  "steps [1, 2, 4] still order-dp",
+  "seq 3/4 EObj listeners 2000053 / 2001837 have no placement"
+ ],
+ "live": "65697 seq 3: talk to 庫普魯・叩波 (148); expect the quest-battle 14 YesNo prompt (scene 5).",
+ "definition": {
+  "questId": 65697,
+  "name": "蕾亞的遺物",
+  "nativeId": "SubFst055_00161",
+  "level": 14,
+  "genre": "新生艾奧傑亞",
+  "groups": [
+   "msq:gridania"
+  ],
+  "requirements": {
+   "categoryName": "所有（除設限特職）",
+   "categoryId": 130,
+   "startClassJobId": null,
+   "previous": [
+    65923
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1000471,
+   "name": "呂凱洛",
+   "territoryId": 148,
+   "levelRow": 1145877,
+   "position": [
+    -60.461,
+    0.2,
+    6.332
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1000471,
+   "name": "呂凱洛",
+   "territoryId": 148,
+   "levelRow": 1145877,
+   "position": [
+    -60.461,
+    0.2,
+    6.332
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1000471,
+      "name": "呂凱洛",
+      "territoryId": 148,
+      "levelRow": 1145877,
+      "position": [
+       -60.461,
+       0.2,
+       6.332
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1000471,
+      "actorName": "呂凱洛",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "彎枝牧場的呂凱洛，希望冒險者去尋找消失的陸行鳥蛋。"
+   },
+   {
+    "seq": 1,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1000476,
+      "name": "萊奧代爾",
+      "territoryId": 148,
+      "levelRow": 1146378,
+      "position": [
+       27.076,
+       -6.86,
+       14.16
+      ],
+      "evidence": "client-sheet"
+     },
+     {
+      "enpcBaseId": 1000483,
+      "name": "伯納德",
+      "territoryId": 148,
+      "levelRow": 1146385,
+      "position": [
+       85.515,
+       -6.148,
+       67.027
+      ],
+      "evidence": "client-sheet"
+     },
+     {
+      "enpcBaseId": 1000484,
+      "name": "尤蒙德",
+      "territoryId": 148,
+      "levelRow": 1146387,
+      "position": [
+       2.08,
+       -7.916,
+       -22.144
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 0,
+      "text": "和彎枝牧場的人對話",
+      "qty": 3,
+      "counter": "UI8AL",
+      "counterMax": 3
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1000476,
+      "actorName": "萊奧代爾",
+      "trigger": "talk",
+      "headScene": 1,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 1,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1000483,
+      "actorName": "伯納德",
+      "trigger": "talk",
+      "headScene": 2,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1000484,
+      "actorName": "尤蒙德",
+      "trigger": "talk",
+      "headScene": 3,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 3,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "消失的陸行鳥蛋對呂凱洛來說十分重要。為了尋找線索，詢問一下彎枝牧場的人。"
+   },
+   {
+    "seq": 2,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1000471,
+      "name": "呂凱洛",
+      "territoryId": 148,
+      "levelRow": 1145877,
+      "position": [
+       -60.461,
+       0.2,
+       6.332
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "和呂凱洛對話",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 4,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1000471,
+      "actorName": "呂凱洛",
+      "trigger": "talk",
+      "headScene": 4,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 4,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "詢問完了牧場的人。向呂凱洛報告。"
+   },
+   {
+    "seq": 3,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1003002,
+      "name": "庫普魯・叩波",
+      "territoryId": 148,
+      "levelRow": 3857282,
+      "position": [
+       -189.131,
+       -26.691,
+       295.543
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 2,
+      "text": "奪回蕾亞的蛋",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 5,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1003002,
+      "actorName": "庫普魯・叩波",
+      "trigger": "talk",
+      "headScene": 5,
+      "confidence": "reference",
+      "playPlan": [
+       {
+        "scene": 5,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": {
+       "define": "QUESTBATTLE0",
+       "questBattleId": 14,
+       "label": "client-lua-static (YesNoQuestBattle QUESTBATTLE0 define) + client-sheet (QuestBattle row)"
+      },
+      "completesStep": true,
+      "e27Basis": [
+       "client-lua-static: scene 5 is the only scene with YesNoQuestBattle(QUESTBATTLE0 = 14)",
+       "client-sheet: QuestListenerParams[4] = 1003002 at seq 3",
+       "reference: Sapphire SubFst055.cpp onTalk Actor4 seq 3 -> Scene00005 (QB prompt) -> seq 4"
+      ]
+     },
+     {
+      "actorId": 2000053,
+      "actorName": "蕾亞的蛋",
+      "trigger": "interact-eobj",
+      "headScene": 6,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 6,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2001837,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 10,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 10,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2000053,
+      "name": "蕾亞的蛋",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2001837,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [],
+    "journalText": "偷走蛋的人可能來自呂凱洛的故鄉——伊修加爾德。據說犯人往塔姆・塔拉墓園方向逃去了。追蹤犯人，並奪回蕾亞的蛋。"
+   },
+   {
+    "seq": 4,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1003002,
+      "name": "庫普魯・叩波",
+      "territoryId": 148,
+      "levelRow": 3857282,
+      "position": [
+       -189.131,
+       -26.691,
+       295.543
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 3,
+      "text": "保護蕾亞的蛋",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1003002,
+      "actorName": "庫普魯・叩波",
+      "trigger": "talk",
+      "headScene": 11,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 11,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 2000053,
+      "actorName": "蕾亞的蛋",
+      "trigger": "interact-eobj",
+      "headScene": 14,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 14,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2000053,
+      "name": "蕾亞的蛋",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [],
+    "journalText": "擊退了偷蛋的犯人。保護被盜的蕾亞的蛋。"
+   },
+   {
+    "seq": 5,
+    "type": "deliver-item",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1000471,
+      "name": "呂凱洛",
+      "territoryId": 148,
+      "levelRow": 1145877,
+      "position": [
+       -60.461,
+       0.2,
+       6.332
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 4,
+      "text": "將蕾亞的蛋交給呂凱洛",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 15,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 16,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1000471,
+      "actorName": "呂凱洛",
+      "trigger": "talk",
+      "headScene": 15,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 15,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 16,
+        "playAfter": 15,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": true,
+      "tradeItems": [
+       {
+        "define": "ITEM0",
+        "eventItemId": 2000096,
+        "name": "蕾亞的蛋"
+       }
+      ],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "將奪回的蕾亞的蛋，交給在彎枝牧場等待的飼養員呂凱洛。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1000471,
+      "name": "呂凱洛",
+      "territoryId": 148,
+      "levelRow": 1145877,
+      "position": [
+       -60.461,
+       0.2,
+       6.332
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 5,
+      "text": "和呂凱洛對話",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 18,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1000471,
+      "actorName": "呂凱洛",
+      "trigger": "talk",
+      "headScene": 18,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 18,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "追回了蕾亞的蛋，呂凱洛和凱夏也放下了心。凱夏說報酬由呂凱洛支付。去和呂凱洛談談。"
+   }
+  ],
+  "rewards": {
+   "gil": 101,
+   "expFactor": 400,
+   "expAmount": null,
+   "items": [
+    {
+     "itemId": 4564,
+     "name": "解毒藥",
+     "count": 5
+    }
+   ],
+   "optionalItems": [
+    {
+     "itemId": 2229,
+     "name": "鞣革皮盾",
+     "count": 1
+    },
+    {
+     "itemId": 5824,
+     "name": "亞拉戈銅幣",
+     "count": 2
+    }
+   ],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": "inferred",
+  "clientEvidenceComplete": false,
+  "routeOrder": 19,
+  "questBattles": [
+   {
+    "questBattleId": 14,
+    "placementCandidate": {
+     "afterSeq": 3,
+     "label": "INFERRED",
+     "basis": "scene 5 YesNoQuestBattle on 庫普魯・叩波 at seq 3 (this lane)"
+    },
+    "evidence": {
+     "type": "client-sheet",
+     "placement": "unknown"
+    }
+   }
+  ],
+  "instances": [],
+  "capabilities": [
+   "hand-over",
+   "quest-battle"
+  ],
+  "tier": "D",
+  "sceneMapFile": "scenes/65697.json",
+  "sceneSchema": 2,
+  "gates": [
+   "steps [1, 2, 4] are mapped by order alone (order-dp): measure in the client first"
+  ]
+ }
+}

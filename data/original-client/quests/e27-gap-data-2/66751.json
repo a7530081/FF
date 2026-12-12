@@ -1,0 +1,290 @@
+{
+ "schema": "e27-gap-data-2/1",
+ "lane": "gap-data-2",
+ "questId": 66751,
+ "name": "食人莊園",
+ "nativeId": "SubCts101_01215",
+ "closed": true,
+ "result": "RESOLVED",
+ "missingDatum": {
+  "gate": "receiver ENpc 2003023 (莊園大門) is not in the placement files (territory 148)",
+  "label": "MEASURED",
+  "resolution": "the receiver is an EObj, not an ENpc: 莊園大門 2003023 is placed by layout instance 4515177 (layer QST_SubCts101) in territory 148; the generator only searched the ENpc placements. The report (seq 255) is an EObj interaction.",
+  "evidence": [
+   "Quest 66751 QuestListenerParams[1] = 2003023 seq 255 (sheet Quest)",
+   "Level 4515177: Object 2003023, Type 45, Territory 148, (-576.115, 68.156, 69.422) (sheet Level); EObjName 2003023 = 莊園大門",
+   "data/original-client/npcs/148.json eobjs: 2003023 instance 4515177 layer QST_SubCts101 questUses 66751 seq 255"
+  ]
+ },
+ "closedBecause": [
+  "policy gate: not an MSQ or class/job quest (group unlock:dungeon-unlock)",
+  "capability eobj-interact (report on an EObj) is not served",
+  "the dungeon unlock itself (a duty row) is not handled here"
+ ],
+ "live": "66751 seq 255: interact with 莊園大門 at (-576.1, 68.2, 69.4) in 148; expect report scene 4 and the reward window.",
+ "definition": {
+  "questId": 66751,
+  "name": "食人莊園",
+  "nativeId": "SubCts101_01215",
+  "level": 50,
+  "genre": "支線任務：摩杜納",
+  "groups": [
+   "unlock:dungeon-unlock"
+  ],
+  "requirements": {
+   "categoryName": "戰鬥精英 魔法導師",
+   "categoryId": 34,
+   "startClassJobId": null,
+   "previous": [
+    70058
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1005523,
+   "name": "洛莉安娜",
+   "territoryId": 156,
+   "levelRow": 4515066,
+   "position": [
+    35.447,
+    21.225,
+    -643.763
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 2003023,
+   "name": "莊園大門",
+   "territoryId": 148,
+   "levelRow": 4515177,
+   "position": [
+    -576.115,
+    68.156,
+    69.422
+   ],
+   "evidence": "client-sheet (Level 4515177 Object 2003023, EObjName) + client-layout (npcs/148.json eobjs instance 4515177)",
+   "kind": "EObj",
+   "instanceId": 4515177,
+   "layer": "QST_SubCts101"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1005523,
+      "name": "洛莉安娜",
+      "territoryId": 156,
+      "levelRow": 4515066,
+      "position": [
+       35.447,
+       21.225,
+       -643.763
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1005523,
+      "actorName": "洛莉安娜",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "喪靈鐘的洛莉安娜聽到了可怕的傳聞。"
+   },
+   {
+    "seq": 1,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1006263,
+      "name": "于爾桑代爾",
+      "territoryId": 133,
+      "levelRow": 4258824,
+      "position": [
+       36.83,
+       16.352,
+       -334.585
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 0,
+      "text": "和格里達尼亞的于爾桑代爾對話",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 2,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1006263,
+      "actorName": "于爾桑代爾",
+      "trigger": "talk",
+      "headScene": 2,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "聽洛莉安娜說，靜語莊園周圍相繼有人失蹤。據說于爾桑代爾與這座宅邸有淵源，和格里達尼亞鬼哭隊駐地西北方的于爾桑代爾談談。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 1,
+      "text": "接觸靜語莊園的大門",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 4,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 2003023,
+      "actorName": "莊園大門",
+      "trigger": "interact-eobj",
+      "headScene": 4,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 4,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2003023,
+      "name": "莊園大門",
+      "territoryId": 148,
+      "levelRow": 4515177,
+      "position": [
+       -576.115,
+       68.156,
+       69.422
+      ],
+      "radius": 1.0,
+      "evidence": "client-sheet"
+     }
+    ],
+    "areaRows": [],
+    "journalText": "鬼哭隊收到于爾桑代爾的報告後，派人前往宅邸調查，但去的人都沒有回來。為了調查變樣的宅邸，接觸中央林區靜語莊園的大門。"
+   }
+  ],
+  "rewards": {
+   "gil": 939,
+   "expFactor": 0,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": "inferred",
+  "clientEvidenceComplete": false,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [
+   "eobj-interact"
+  ],
+  "tier": "A",
+  "sceneMapFile": "scenes/66751.json",
+  "sceneSchema": 2,
+  "gates": [
+   "not an MSQ or class/job quest (groups ['unlock:dungeon-unlock'])"
+  ]
+ }
+}

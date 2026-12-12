@@ -72,8 +72,8 @@ env = dict(os.environ, OF_QUEST_INTRO='1', PYTHONIOENCODING='utf-8')
 out = subprocess.run([sys.executable, '-B', '-c',
                       'import event_flow as F, intro_tour as I; print(sorted(F.SUPPORTED_CAPABILITIES), I._cache == {}, F.intro is I)'],
                      cwd=HERE, env=env, capture_output=True, text=True, timeout=120)
-check('a process with OF_QUEST_INTRO=1 that only imports event_flow still has the 4-name capability literal and has not opened the table',
-      out.stdout.strip() == "['cutscene', 'guild-join', 'hand-over', 'scene-zone-move'] True True", out.stdout + out.stderr)
+check('a process with OF_QUEST_INTRO=1 that only imports event_flow still has the 7-name capability literal (E28 + quest-var-sync, + quest-battle, + event-abort-cleanup) and has not opened the table',
+      out.stdout.strip() == "['cutscene', 'event-abort-cleanup', 'guild-join', 'hand-over', 'quest-battle', 'quest-var-sync', 'scene-zone-move'] True True", out.stdout + out.stderr)
 
 # ============================================================================================== 2. data file
 spec = importlib.util.spec_from_file_location('build_intro_tour', os.path.join(ROOT, 'work', 'e26', 'tools', 'build_intro_tour.py'))
@@ -352,7 +352,7 @@ switch(True)
 w0 = World(completed=(66130, 65575, 65643))
 check('switch ON: install lifts attune and the seq-1 scenesBlocked of the 7 quests in memory only (literal, playable.json bytes unchanged) and the 7 are offered',
       all(w0.flow(182).plans.get(q)['capabilities'] == [] and not next(s for s in w0.plans.get(q)['steps'] if s['seq'] == 1).get('scenesBlocked') for q in SEVEN)
-      and all(F._available(w0.plans, w0.mirror, q) for q in SEVEN) and F.SUPPORTED_CAPABILITIES == {'guild-join', 'scene-zone-move', 'hand-over', 'cutscene'}
+      and all(F._available(w0.plans, w0.mirror, q) for q in SEVEN) and F.SUPPORTED_CAPABILITIES == {'guild-join', 'scene-zone-move', 'hand-over', 'cutscene', 'quest-var-sync', 'quest-battle', 'event-abort-cleanup'}
       and hashlib.sha256(open(PLAYABLE_PATH, 'rb').read()).hexdigest() == sha_before and w0.plans.intro_quests == set(SEVEN))
 check('switch ON: one log line per plans object names the switch and the quests', len([x for x in w0.logs if x.startswith('intro: OF_QUEST_INTRO=1 serves 7 quests') and 'OF_QUEST_INTRO_FADE_FLAGS=- OF_QUEST_INTRO_TRADE_AID=-' in x]) == 1 and
       (w0.flow(130), len([x for x in w0.logs if x.startswith('intro: OF_QUEST_INTRO=1')]))[1] == 1, w0.logs)
@@ -560,7 +560,9 @@ cs = open(os.path.join(ROOT, 'src', 'Reimagined.Runs', 'IntroTour.cs'), encoding
 cs_names = re.findall(r'"(OF_[A-Z0-9_]+)"', re.search(r'Names = \[(.*?)\];', cs, re.S).group(1))
 check('start line: "QUEST switches: NAME=value ..." with - for unset; the name list and order equal QuestSwitches.Names of the rules host',
       line == 'QUEST switches: OF_QUEST_INTRO=1 OF_OPENING=1 OF_SCENES_NEW=1 OF_QUEST_ALLOW_HANDOVER=- OF_QUEST_CUTSCENE_FLAGS=0 OF_QUEST_TEST_AID=- '
-              'OF_QUEST_LOCK_INTERIM=- OF_QUEST_EXP_V0=- OF_NO_QUESTS=- OF_EVENTS=-' and cs_names == list(IT.QUEST_SWITCHES)
+              'OF_QUEST_LOCK_INTERIM=- OF_QUEST_EXP_V0=- OF_NO_QUESTS=- OF_EVENTS=- '
+              'OF_QUEST_VARS=- OF_QUEST_VARS_COMPLETE=- OF_QUEST_VARS_SEED=- OF_QUEST_VARS_ADVANCE=- OF_QUEST_VARS_RETALK=- '
+              'OF_QB_PROMPT=- OF_QB_PROMPT_WIRE=-' and cs_names == list(IT.QUEST_SWITCHES)
       and '"QUEST switches: "' in cs, (line, cs_names))
 zc = open(os.path.join(HERE, 'zone_c.py'), encoding='utf-8').read()
 pg = open(os.path.join(ROOT, 'src', 'Reimagined.OriginalFront', 'Program.cs'), encoding='utf-8').read()

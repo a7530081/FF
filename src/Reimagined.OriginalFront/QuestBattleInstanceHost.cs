@@ -4,9 +4,17 @@ using Reimagined.Runs;
 namespace Reimagined.OriginalFront;
 
 /// <summary>One enemy placement of a solo instanced quest battle (data/original-client/quest-battles/instance-bindings.json).
-/// Status: bound (BNpcName with placement evidence and a client nameplate check; none today), candidate (REFERENCE name, TC text), open.</summary>
+/// Status: bound (BNpcName with placement evidence), candidate (REFERENCE name, TC text), open. E28 build-2: BindingLevel "data" = bound by the
+/// blk-qb-enemies data-level evidence with the client nameplate check OPEN (accepted unless OF_QB_BIND=strict); Name = the bound TC name.</summary>
 public sealed record QuestBattleInstanceEnemy(string Param, long LevelRow, int BNpcBaseId, double X, double Y, double Z, double Yaw, bool Boss,
-    int BNpcNameId, int CandidateId, string? CandidateName, string Status);
+    int BNpcNameId, int CandidateId, string? CandidateName, string Status)
+{
+    public string? Name { get; init; }
+    public string BindingLevel { get; init; } = "";
+
+    /// <summary>Bound for the gate now: status bound with a BNpcName id, and not a data-level row while OF_QB_BIND=strict.</summary>
+    public bool BoundNow => Status == "bound" && BNpcNameId > 0 && !(QuestBattlePrompt.StrictBind && BindingLevel == "data");
+}
 
 /// <summary>One battle of instance-bindings.json: the battle territory (TerritoryType.QuestBattle), its CFC row, the QuestBattle sheet time limit
 /// and level sync, the first PopRange of the territory (start, INFERRED), the quest's prompt / battle sequences and the prompt actor candidates.</summary>
@@ -14,8 +22,15 @@ public sealed record QuestBattleInstanceDef(int QuestBattleId, int QuestId, stri
     int Cfc, int HostTerritoryId, string HostBg, int TimeLimitMin, int LevelSync, double StartX, double StartY, double StartZ, double StartYaw,
     int PromptSeq, int BattleSeq, IReadOnlyList<(string Kind, int Id)> PromptActors, IReadOnlyList<QuestBattleInstanceEnemy> Enemies)
 {
-    /// <summary>Every enemy is bound (AGENTS.md: a BNpcName row with placement evidence). False for every battle today.</summary>
-    public bool AllBound => Enemies.Count > 0 && Enemies.All(e => e.Status == "bound" && e.BNpcNameId > 0);
+    /// <summary>E28 qb-entry-ct9003 optional fields (defaults when absent): the prompt scene, the CT 9003 request kind (10 YesNoQuestBattle(qb),
+    /// 11 YesNoQuestBattle(qb, true)) and the waiver flag (false keeps the quest closed, E27 review S7).</summary>
+    public int? PromptScene { get; init; }
+    public int RequestKind { get; init; } = 10;
+    public bool Waive { get; init; } = true;
+
+    /// <summary>Every enemy is bound (AGENTS.md: a BNpcName row with placement evidence). E28 build-2: the four battles are bound at data level
+    /// (blk-qb-enemies; nameplate check OPEN); OF_QB_BIND=strict counts those rows as unbound (read per call).</summary>
+    public bool AllBound => Enemies.Count > 0 && Enemies.All(e => e.BoundNow);
 
     public static IReadOnlyDictionary<int, QuestBattleInstanceDef> Load(string path)
     {
@@ -34,11 +49,17 @@ public sealed record QuestBattleInstanceDef(int QuestBattleId, int QuestId, stri
                 var c = e.TryGetProperty("candidate", out var cv) && cv.ValueKind == JsonValueKind.Object ? cv : default;
                 return new QuestBattleInstanceEnemy(S(e, "param") ?? "", e.GetProperty("levelRow").GetInt64(), N(e, "bnpcBaseId"), p[0].GetDouble(), p[1].GetDouble(),
                     p[2].GetDouble(), e.GetProperty("yaw").GetDouble(), e.TryGetProperty("boss", out var bo) && bo.ValueKind == JsonValueKind.True, N(e, "bnpcNameId"),
-                    c.ValueKind == JsonValueKind.Object ? N(c, "bnpcNameId") : 0, c.ValueKind == JsonValueKind.Object ? S(c, "name") : null, S(e, "status") ?? "open");
+                    c.ValueKind == JsonValueKind.Object ? N(c, "bnpcNameId") : 0, c.ValueKind == JsonValueKind.Object ? S(c, "name") : null, S(e, "status") ?? "open")
+                    { Name = S(e, "name"), BindingLevel = S(e, "bindingLevel") ?? "" };
             }).ToArray();
             var def = new QuestBattleInstanceDef(N(b, "questBattleId"), N(b, "questId"), S(b, "questName") ?? "", N(b, "questLevel"), N(b, "territoryTypeId"),
                 S(b, "territoryName") ?? "", N(b, "cfc"), N(b, "hostTerritoryId"), S(b, "hostBg") ?? "", N(b, "timeLimitMin"), N(b, "levelSync"),
-                sp[0].GetDouble(), sp[1].GetDouble(), sp[2].GetDouble(), st.GetProperty("yaw").GetDouble(), N(b, "promptSeq"), N(b, "battleSeq"), actors, enemies);
+                sp[0].GetDouble(), sp[1].GetDouble(), sp[2].GetDouble(), st.GetProperty("yaw").GetDouble(), N(b, "promptSeq"), N(b, "battleSeq"), actors, enemies)
+            {
+                PromptScene = b.TryGetProperty("promptScene", out var ps) && ps.ValueKind == JsonValueKind.Number ? ps.GetInt32() : null,
+                RequestKind = b.TryGetProperty("requestKind", out var rk) && rk.ValueKind == JsonValueKind.Number ? rk.GetInt32() : 10,
+                Waive = !(b.TryGetProperty("waive", out var wv) && wv.ValueKind == JsonValueKind.False)
+            };
             result[def.QuestId] = def;
         }
         return result;
@@ -116,28 +137,53 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
 
     /// <summary>Called by StationTrial.BattleEnter after its shared checks (quest known and active, the step is the prompt step or the battle step,
     /// the battle is the step's). Refusals never change the quest.</summary>
+    /// <summary>Every refusal of <see cref="Enter"/> before the world is entered; (refusal, null) or (null, def, enemies mode). No state changes.</summary>
+    private (string? Refused, QuestBattleInstanceDef? Def, string Enemies) Gate(QuestDef q, QuestEntry entry, QuestStepDef step, bool atBattle, int questBattleId, int npc, int eobj)
+    {
+        var id = q.Id;
+        if (!DutyOn()) return ("quest-battle-needs-duty", null, "");                       // the director code of the front is guarded by OF_DUTY=1
+        if (!table.TryGetValue(id, out var def) || def.QuestBattleId != questBattleId) return ("not-in-allow-list", null, "");
+        if (InOpening()) return ("opening-territory", null, "");
+        if (Busy() || Current is not null) return ("quest-battle-busy", null, "");
+        if (!atBattle && (entry.Seq != def.PromptSeq || q.NextSeq(entry.Seq) != def.BattleSeq)) return ("not-a-battle-prompt-step", null, "");
+        if (atBattle && entry.Seq != def.BattleSeq) return ("not-a-battle-prompt-step", null, "");
+        // spec 3.1: the actor that played the prompt must be one of the battle's candidates (entry actor or the Codex/R10 clue); logged for L-1
+        var actor = eobj > 0 ? ("eobj", eobj) : ("npc", npc);
+        if (!atBattle && !def.PromptActors.Contains(actor)) return ("prompt-actor-unconfirmed", null, "");
+        // E28 (E27 review S1): a prompt step the win could not pass is refused before the battle, not after it
+        if (!atBattle && !PromptPassable(step, npc, eobj)) return ("prompt-step-not-passable", null, "");
+        if (def.TerritoryTypeId <= 0 || def.Cfc <= 0 || def.HostTerritoryId <= 0 || def.LevelSync <= 0 || def.TimeLimitMin <= 0) return ("quest-battle-data-incomplete", null, "");
+        string enemies;
+        if (tokens.Contains(TokenNoEnemies)) enemies = "none";      // E28 build-2: the measurement token wins over a bound table (zone-in without enemies)
+        else if (def.AllBound) enemies = "bound";
+        else if (tokens.Contains(TokenCandidates) && def.Enemies.All(e => e.CandidateId > 0 && !string.IsNullOrEmpty(e.CandidateName))) enemies = "candidate";
+        else return ("quest-battle-enemies-unbound", null, "");
+        if (EnterWorld is null) return ("quest-battle-data-incomplete", null, "");
+        return (null, def, enemies);
+    }
+
+    /// <summary>E28 qb-entry-ct9003: quest-op battle-check in instance mode = every refusal of <see cref="Enter"/> without entering the world.</summary>
+    public QuestOutcome Check(QuestDef q, QuestEntry entry, QuestStepDef step, bool atBattle, int questBattleId, int npc, int eobj)
+    {
+        var (refused, _, _) = Gate(q, entry, step, atBattle, questBattleId, npc, eobj);
+        return new("battle-check", q.Id, refused is null, refused, null, false, false, null, []);
+    }
+
+    /// <summary>E28 (E27 review S1): the prompt step can be passed the way <see cref="PassPrompt"/> passes it, judged without calling the rules:
+    /// a talk step with an NPC or an object (PassPrompt tries the object, then the step's only target NPC), or an interact-eobj step with an object.
+    /// Anything else can never be passed and is refused before the battle.</summary>
+    public static bool PromptPassable(QuestStepDef step, int npc, int eobj) =>
+        (step.Type == "talk" && (npc > 0 || eobj > 0)) || (step.Type == "interact-eobj" && eobj > 0);
+
     public QuestOutcome Enter(QuestDef q, QuestEntry entry, QuestStepDef step, bool atBattle, int questBattleId, int npc, int eobj, int instance)
     {
         var id = q.Id;
-        if (!DutyOn()) return No(id, "quest-battle-needs-duty");                       // the director code of the front is guarded by OF_DUTY=1
-        if (!table.TryGetValue(id, out var def) || def.QuestBattleId != questBattleId) return No(id, "not-in-allow-list");
-        if (InOpening()) return No(id, "opening-territory");
-        if (Busy() || Current is not null) return No(id, "quest-battle-busy");
-        if (!atBattle && (entry.Seq != def.PromptSeq || q.NextSeq(entry.Seq) != def.BattleSeq)) return No(id, "not-a-battle-prompt-step");
-        if (atBattle && entry.Seq != def.BattleSeq) return No(id, "not-a-battle-prompt-step");
-        // spec 3.1: the actor that played the prompt must be one of the battle's candidates (entry actor or the Codex/R10 clue); logged for L-1
+        var (gateRefused, gateDef, enemies) = Gate(q, entry, step, atBattle, questBattleId, npc, eobj);
+        if (gateRefused is not null) return No(id, gateRefused);
+        var def = gateDef!;
         var actor = eobj > 0 ? ("eobj", eobj) : ("npc", npc);
-        if (!atBattle && !def.PromptActors.Contains(actor))
-            return No(id, "prompt-actor-unconfirmed");
-        if (def.TerritoryTypeId <= 0 || def.Cfc <= 0 || def.HostTerritoryId <= 0 || def.LevelSync <= 0 || def.TimeLimitMin <= 0) return No(id, "quest-battle-data-incomplete");
-        string enemies;
-        if (def.AllBound) enemies = "bound";
-        else if (tokens.Contains(TokenCandidates) && def.Enemies.All(e => e.CandidateId > 0 && !string.IsNullOrEmpty(e.CandidateName))) enemies = "candidate";
-        else if (tokens.Contains(TokenNoEnemies)) enemies = "none";
-        else return No(id, "quest-battle-enemies-unbound");
-        if (EnterWorld is null) return No(id, "quest-battle-data-incomplete");
         var story = Story(def, enemies, WavesOf?.Invoke(def.QuestBattleId));
-        var (refused, launch) = EnterWorld(def, story, tokens.Contains(TokenCompanions));
+        var (refused, launch) = EnterWorld!(def, story, tokens.Contains(TokenCompanions));
         if (refused is not null) return No(id, refused);
         var b = new Battle { Def = def, Npc = npc, Eobj = eobj, Instance = instance, Launch = launch, Enemies = enemies, StartedAt = Now(), Nonce = (++nonce).ToString() };
         Current = b;
@@ -187,7 +233,16 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
                 {
                     var passed = PassPrompt(q, step, b.Npc, b.Eobj, b.Instance);
                     applied.Add(passed);
-                    if (!passed.Accepted) say($"quests: quest battle {b.Def.QuestBattleId} won but the prompt step was refused: {passed.Reason}");
+                    if (!passed.Accepted)
+                    {
+                        // E28 (E27 review S1): a won battle whose prompt step is refused (data changed in between) is reported lost, never a won
+                        // state over an unchanged log; the prompt is offered again
+                        say($"quests: quest battle {b.Def.QuestBattleId} won but the prompt step was refused: {passed.Reason}; reported as lost (prompt-step-refused)");
+                        b.Phase = "lost";
+                        var keep = runs.GetQuestSnapshot(op("quest-sync")).Active.FirstOrDefault(e => e.Quest == b.Def.QuestId)?.Seq;
+                        return (new { type = "quest-battle-state", phase = "lost", outcome = "prompt-step-refused", questId = b.Def.QuestId, questBattleId = b.Def.QuestBattleId,
+                            questSeq = keep, rule = Rule }, Array.Empty<QuestOutcome>());
+                    }
                 }
                 var now = runs.GetQuestSnapshot(op("quest-sync")).Active.FirstOrDefault(e => e.Quest == b.Def.QuestId);
                 if (now is not null && now.Seq == b.Def.BattleSeq)
@@ -234,8 +289,8 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
     public static StoryQuestBattle Story(QuestBattleInstanceDef def, string enemies, IReadOnlyList<IReadOnlyList<string>>? waves = null)
     {
         var list = enemies == "none" ? [] : def.Enemies.Select(e => new StoryBattleEnemy(e.Param, e.LevelRow, e.BNpcBaseId,
-            enemies == "bound" ? e.BNpcNameId : e.CandidateId, enemies != "bound" || e.CandidateId == e.BNpcNameId ? e.CandidateName ?? "" : "",
-            enemies == "bound" ? "bound" : "unbound-candidate (TEST TOKEN names=candidate)", "data/original-client/quest-battles/instance-bindings.json",
+            enemies == "bound" ? e.BNpcNameId : e.CandidateId, enemies == "bound" && e.Name is { Length: > 0 } bn ? bn : enemies != "bound" || e.CandidateId == e.BNpcNameId ? e.CandidateName ?? "" : "",
+            enemies == "bound" ? (e.BindingLevel == "data" ? "bound (data level: TC Level + observation + TC BNpcName; nameplate check OPEN)" : "bound") : "unbound-candidate (TEST TOKEN names=candidate)", "data/original-client/quest-battles/instance-bindings.json",
             0, e.Boss, e.X, e.Y, e.Z, e.Yaw, 0, 1.0)).ToList();
         var groups = enemies == "none" ? [] : (waves ?? DefaultWaves(def)).Select(w => w.Where(p => list.Any(e => e.Param == p)).ToArray()).Where(w => w.Length > 0).ToList();
         var waveOf = groups.SelectMany((w, i) => w.Select(p => (p, i + 1))).ToDictionary(x => x.p, x => x.Item2, StringComparer.Ordinal);

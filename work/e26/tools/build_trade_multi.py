@@ -32,7 +32,7 @@ Q = os.path.join(D, 'quests')
 OUT = os.path.join(Q, 'trade-multi.json')
 TOKEN = 'hand-over-multi'
 SWITCH = 'OF_QUEST_TRADE_MULTI'
-SERVED = ('cutscene', 'guild-join', 'hand-over', 'scene-zone-move')
+SERVED = ('cutscene', 'guild-join', 'hand-over', 'quest-var-sync', 'scene-zone-move')   # = event_flow.SUPPORTED_CAPABILITIES (E28 + quest-var-sync)
 CAP_SWITCH = {TOKEN: SWITCH, 'quest-battle': 'OF_QUEST_BATTLE'}
 
 # per-npc: the step's target NPCs each take one trade. single: one report trade at (seq, npc), item count `perTrade`.

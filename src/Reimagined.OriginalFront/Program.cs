@@ -186,7 +186,10 @@ public sealed class Bridge : IDisposable
                 if (StationSwitches.BattleMode == StationTrial.BattleInstance) qbInstance = QuestBattleInstanceAttach(project);     // E27 quest-battle
                 var station = new StationTrial(StationSwitches, quests, runs, Op, Say) { Instance = qbInstance };
                 questHost.StationEventEnemies = station.EventEnemies;
-                if (station.BattleMode is not null) questHost.StationBattleEnter = station.BattleEnter;
+                if (station.BattleMode is not null) { questHost.StationBattleEnter = station.BattleEnter; questHost.StationBattleCheck = station.BattleCheck; }   // E28: + battle-check
+                if (QuestBattlePrompt.On || Environment.GetEnvironmentVariable(QuestBattlePrompt.Switch) == "1")     // E28 qb-entry-ct9003
+                    Console.WriteLine($"QB PROMPT {QuestBattlePrompt.Switch}=1: capability quest-battle {(QuestBattlePrompt.On ? "served" : "not served (needs OF_QUEST_BATTLE=instance + OF_DUTY=1)")}; "
+                        + $"served quests [{string.Join(",", quests.Battles.ServedQuests())}]; battle-check answered; INFERRED reply carrier on the front, never run live");
                 Console.WriteLine($"STATION TRIAL switches on: {StationSwitches.Describe()}; engineering trial, never run live (no quest battle is served: prompt = refused, aid-win = TEST AID win without a fight)");
             }
             if (introOn)
@@ -483,6 +486,8 @@ public sealed class Bridge : IDisposable
 
     public const string SelfTestNonce = "e8seed1";
     private bool heldLogged;
+    private long heldSinceTick;          // E28 event-abort-cleanup: HOLD diagnostics (log only)
+    private string lastEventAbort = "none";
     public bool FieldHeld => !clientReady && fields.Present(CharacterId);
     /// <summary>E16 (OF_DUTY=1, implementation_choice): while a duty is entered or cleared the client is in the instance territory, which this
     /// host does not simulate. The field world of the launch territory is frozen (no tick, no Diff: its monsters must never be spawned into
@@ -818,6 +823,9 @@ public sealed class Bridge : IDisposable
                 break;
             case "death-return":
                 DeathReturn((string?)m["why"] ?? "client");
+                break;
+            case "event-abort":     // E28 event-abort-cleanup (front OF_EVENT_ABORT only): log; never touches the quest log (abort = no progress)
+                EventAbortReport(m);
                 break;
             case "duty-director":     // E25 Sastasha director (front duty_sastasha.py): spawn held placements, statuses, test-aid moves
                 DutyDirectorOp(m);
@@ -1830,6 +1838,34 @@ public sealed class Bridge : IDisposable
         return true;
     }
 
+    /// <summary>E28 event-abort-cleanup: HOLD diagnostics after 30 s, then every 60 s (log only; the release stays the front's `ready`).</summary>
+    private static readonly long HoldReportTicks = 30L * CombatWorld.TicksPerSecond, HoldRepeatTicks = 60L * CombatWorld.TicksPerSecond;
+
+    /// <summary>E28 event-abort-cleanup (work/e28/specs/event-abort-cleanup.md section 4): the front closed an event the client may still hold.
+    /// Logged; death / prompt-timeout / command also end a cutscene hold (zone and late are covered by ZoneChanged). The quest log is never
+    /// changed, credited or refunded. An unknown reason is logged and ignored.</summary>
+    private void EventAbortReport(JsonObject m)
+    {
+        var reason = (string?)m["reason"] ?? "";
+        // numbers read through their JSON text: an in-process JsonObject built with int values cannot be cast to long (self-test)
+        static long? Num(JsonNode? n) => n is not null && long.TryParse(n.ToJsonString(), out var v) ? v : null;
+        var handler = Num(m["handler"]) ?? 0;
+        string N(string k) => m[k] is { } v ? v.ToJsonString() : "-";
+        if (!EventAbort.Reasons.Contains(reason))
+        {
+            Console.WriteLine($"EVENT abort with unknown reason '{reason}' handler {handler:x}: ignored (tick {tick})");
+            return;
+        }
+        lastEventAbort = $"{reason} {handler:x}";
+        Console.WriteLine($"EVENT abort quest {N("questId")} handler {handler:x} scene {N("scene")} status {(Num(m["status"]) is { } st ? st.ToString("x") : "-")} reason {reason} (tick {tick})");
+        if (EventAbort.EndsScene.Contains(reason) && InScene)
+        {
+            InScene = false;
+            Console.WriteLine($"SCENE hold off: event abort {reason} (the front closed the cutscene) (tick {tick})");
+        }
+        if (reason == "zone" && openingExit is not null) Console.WriteLine($"EVENT abort zone with opening exit present: logged only (OPEN whether to release; login repair exists) (tick {tick})");
+    }
+
     // ------------------------------------------------------------------------------------------------ tick + diff
     public void Tick()
     {
@@ -1848,7 +1884,9 @@ public sealed class Bridge : IDisposable
             // no monster moves, aggroes or hits the player and the rules decide nothing. e8b: monsters at the arrival hit the
             // loading player to 490/2970 HP and the first queue was refused (「目前狀態無法使用。」); e8c: the client took 46 s to
             // load and the whole fight was over before it could see it. Spawns and the party still go out (Diff).
-            if (!heldLogged) { heldLogged = true; Console.WriteLine($"HOLD field until the client is ready (tick {tick})"); }
+            if (!heldLogged) { heldLogged = true; heldSinceTick = tick; Console.WriteLine($"HOLD field until the client is ready (tick {tick})"); }
+            else if (tick - heldSinceTick is var waited && waited >= HoldReportTicks && (waited - HoldReportTicks) % HoldRepeatTicks == 0)
+                Console.WriteLine($"HOLD still waiting for the client after {waited / CombatWorld.TicksPerSecond} s (last event-abort: {lastEventAbort})");   // E28: diagnostics only
             if (tick % 2 == 0) Diff();
             return;
         }
@@ -2192,9 +2230,12 @@ public sealed class Bridge : IDisposable
         var none = new QuestBattleSpot(territory, 0, 0, 0, 0);
         if (!territories.FieldMaps.TryGetValue(def.HostTerritoryId, out var host)) return ("quest-battle-not-served", none);
         if (fields.InQuestBattle(CharacterId)) return ("quest-battle-busy", none);
+        // E28 (E27 review S3): refuse BEFORE the field is left, so a refusal never leaves the character outside every world; the launch point is
+        // the one Leave saves (the current position), falling back to the saved location read before it
+        if (runs.GetCharacter(Owner, CharacterId).Career.TownLocation is not { } before) return ("quest-battle-no-launch", none);
         if (fields.Present(CharacterId)) fields.Leave(CharacterId, "quest-battle", tick);
         var career = runs.GetCharacter(Owner, CharacterId).Career;
-        if (career.TownLocation is not { } launch) return ("quest-battle-no-launch", none);
+        var launch = career.TownLocation ?? before;
         try
         {
             if (!companions) LeaveParty("quest battle entered (solo, CFC ContentMemberType 1)");
@@ -3920,6 +3961,25 @@ public static class SelfTest
                     "E24 scene hold: 8 s with no cast / effect / intent / hit HP / death (" + string.Join(",", held.Select(m => (string?)m["type"]).Distinct()) + ")");
                 b.Handle(new JsonObject { ["type"] = "command", ["name"] = "scene off" });
                 Check(!b.InScene, "E24 scene hold released by 'scene off'");
+                // E28 event-abort-cleanup (spec 4.3): `event-abort` reason command ends a scene hold; the quest log stays byte-identical;
+                // an unknown reason is logged and ignored (the hold stays)
+                b.Drain();
+                b.Handle(new JsonObject { ["type"] = "quest-sync" });
+                var qBefore = string.Join("\n", b.Drain().Where(l => l.Contains("\"quest-state\"", StringComparison.Ordinal)));
+                b.Handle(new JsonObject { ["type"] = "command", ["name"] = "scene on" });
+                b.Handle(new JsonObject { ["type"] = "event-abort", ["reason"] = "bogus", ["handler"] = 0x1021f });
+                var keptByUnknown = b.InScene;
+                b.Handle(new JsonObject { ["type"] = "event-abort", ["reason"] = "command", ["handler"] = 0x1021f, ["questId"] = 66079, ["scene"] = 3 });
+                var endedByCommand = !b.InScene;
+                b.Handle(new JsonObject { ["type"] = "command", ["name"] = "scene on" });
+                b.Handle(new JsonObject { ["type"] = "event-abort", ["reason"] = "zone", ["handler"] = 0x1021f });
+                var keptByZone = b.InScene;
+                b.Handle(new JsonObject { ["type"] = "command", ["name"] = "scene off" });
+                b.Drain();
+                b.Handle(new JsonObject { ["type"] = "quest-sync" });
+                var qAfter = string.Join("\n", b.Drain().Where(l => l.Contains("\"quest-state\"", StringComparison.Ordinal)));
+                Check(keptByUnknown && endedByCommand && keptByZone && qBefore.Length > 0 && qBefore == qAfter,
+                    $"E28 event-abort: unknown reason ignored (hold kept {keptByUnknown}), command ends the scene hold ({endedByCommand}), zone leaves it to ZoneChanged ({keptByZone}), quest-state identical ({qBefore.Length} chars)");
             }
             // E24 timing audit item 1: an HP drop caused by a hit is marked for the front's hit delay (DoT ticks are not)
             var hitHp = all.Count(m => (string?)m["type"] == "hp" && (string?)m["reason"] == "effect");

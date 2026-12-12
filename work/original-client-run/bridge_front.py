@@ -98,6 +98,14 @@ try:   # E27-eobj: log-only probe of every candidate EObj click carrier (OF_SCEN
     import eobj_probe as eop
 except ImportError:   # pragma: no cover
     eop = None
+try:   # E28 qb-entry-ct9003: CT 9003 answer of the quest-battle prompt (OF_QB_PROMPT=1, default off); every hook below returns at once when off
+    import qb_prompt as qbp
+except ImportError:   # pragma: no cover
+    qbp = None
+try:   # E28 event-abort-cleanup: close the events the front drops (OF_EVENT_ABORT, default off); every hook below returns at once when off
+    import event_abort as eab
+except ImportError:   # pragma: no cover
+    eab = None
 import weather_front as wf
 import duty_sastasha as dsas        # E25-A Sastasha director state machine (OF_DUTY_DIRECTOR=0 = off)         # E19 world task 1: InitZone weather + WeatherChange 233 at each 1400 s period (OF_WEATHER=0 = off)
 
@@ -665,6 +673,7 @@ class BridgeConn(e3.E3):
     def close(self):
         self._weather_cancel('disconnect')       # E19
         if dwr is not None: dwr.on_close(self)   # E26-duty: no stale director handler / open finder registration across connections
+        if eab is not None: eab.on_close(self)   # E28 event-abort-cleanup: the abort registry never outlives the connection
         if self.link and self.link.conn is self and self.__dict__.get('scene_hold'):
             self._scene_hold(False, 'disconnect')     # E26 review fix: never leave the world paused
         if self.link and self.link.conn is self:
@@ -691,10 +700,12 @@ class BridgeConn(e3.E3):
             return
         if self._duty_event(op, p):        # E24 duty director EnterTerritory + duty EObj gimmicks (OF_DUTY=1)
             return
+        if qbp is not None: qbp.tap(self, op, p)   # E28 qb-entry-ct9003 (OF_QB_PROMPT=1 only): EventReturns awaited by a prompt unlock
         self._events_client(op, p)         # events lane: Talk 766, scene returns/yields, teleport trigger
         if op == e3.C_TRIGGER and len(p) >= 2 and struct.unpack_from('<H', p, 0)[0] == e3.TRIGGER_FINISH_ZONING:
             self.zone_finished = True
             self._send_ready('client FinishZoning')
+            if eab is not None: eab.after_finish_zoning(self)   # E28 event-abort-cleanup (OF_EVENT_ABORT only): deferred 792, reopen recovery
             self._travel_arrived()
             # E20 (owner 2026-12-08: 衝刺 vanished after a map change): the new zone's actor starts with no statuses; the front-held ones
             # (衝刺, food) and the rules list (re-sent after `sync`) with their remaining seconds go out again once the client has loaded
@@ -711,6 +722,8 @@ class BridgeConn(e3.E3):
                 except Exception as e:
                     self.L('STORE minion re-send failed: %r' % (e,))
         if op == e3.C_TRIGGER:
+            if eab is not None: eab.ct9003(self, p)   # E28 event-abort-cleanup (OF_EVENT_ABORT prompt= only): arms the prompt watchdog, never consumes
+            if qbp is not None and qbp.on_client_trigger(self, p): return   # E28 qb-entry-ct9003 (OF_QB_PROMPT=1 only): CT 9003 kind 10/11
             self._travel_trigger(p)
             self._e19_trigger(p)
             self._duty_client_trigger(p)   # E20 duty director chain (OF_DUTY=1 only): CT 801 -> 834, FinishZoning -> commence
@@ -771,6 +784,8 @@ class BridgeConn(e3.E3):
                     self.link.send(type='quest-grant', quests=[int(x) for x in text.split()[1:] if x.isdigit()])
                 elif spr is not None and spr.on() and text.split()[:1] == ['scenetest']:     # E26-testplay TEST AID (OF_SCENE_PROBE=1)
                     spr.command(self, text, 'owner /say TEST AID')
+                elif text == 'unstick' and eab is not None and eab.cmd_on():     # E28 event-abort-cleanup `cmd`: finish all + the L5 recovery
+                    eab.unstick(self, 'owner chat')
         elif op == ip.OP_INVENTORY_MODIFY:
             self._on_inventory_modify(p)
 
@@ -824,7 +839,7 @@ class BridgeConn(e3.E3):
         if qtr is not None and qtr.enabled():      # E26-testplay: trial quests, in memory only (INFERRED scene order, see quest_trial.py)
             qtr.apply(plans, self.L)
         if stn is not None and stn.any_on():       # E26-stations: waive the switched-on closed capabilities of the allow-listed quests, in memory only
-            stn.apply(plans, evf.SUPPORTED_CAPABILITIES, self.L)
+            stn.apply(plans, evf.served_capabilities(), self.L)   # E28: quest-var-sync only while OF_QUEST_VARS=1
         # E16: OF_SCENES_NEW=1 also plays quest interactions through scene_flow.SceneRun (scene maps in quests/scenes); default: E14 lists
         docs = evf.sf.SceneDocs(os.path.join(DATA, 'quests', 'scenes')) if plans.scenes_new and getattr(evf, 'sf', None) is not None else None
         if docs is not None and qtr is not None and qtr.enabled():
@@ -836,6 +851,10 @@ class BridgeConn(e3.E3):
             terr, len(flow.table.npcs), len(shops), flow.plans.mode, 'on' if flow.scene_docs is not None else 'off', 'on' if evf.handover_allowed() else 'off'))
         if getattr(evf, 'sft', None) is not None and evf.sft.mode():      # E26-cutflags: per-scene flag table (OF_QUEST_SCENE_FLAGS=1/2, default off)
             self.L('EVENTS ' + evf.sft.describe())
+        if qbp is not None and qbp.on():           # E28 qb-entry-ct9003
+            self.L('EVENTS ' + qbp.describe())
+        if eab is not None and eab.on():           # E28 event-abort-cleanup
+            self.L('EVENTS ' + eab.describe())
         if oex is not None and oex.on():
             self.L('EVENTS opening exit: OF_OPENING_EXIT=1, accepts ask the rules host to hold the opening exit until the event is finished; code only, never run live')
         if rgf is not None and rgf.on():           # E26-ranges
@@ -845,6 +864,8 @@ class BridgeConn(e3.E3):
         if stn is not None and stn.any_on():       # E26-stations
             stn.attach(flow, self)
             self.L('EVENTS ' + stn.describe())
+        if getattr(evf, 'qv', None) is not None and evf.qv.on():   # E28 quest-var-sync (OF_QUEST_VARS=1, default off)
+            self.L('EVENTS ' + evf.qv.describe())
         return flow
 
     def _events_spawn(self):
@@ -950,6 +971,7 @@ class BridgeConn(e3.E3):
             tm = threading.Timer(step.intro_release_s + 0.5, self._events_expire); tm.daemon = True; tm.start()
         if oex is not None and oex.on():           # E26-cutflags: the accept event is closed -> tell the host it may move the character
             oex.after_step(self)
+        if eab is not None: eab.after_apply(self, step)   # E28 event-abort-cleanup (OF_EVENT_ABORT only): last EventStart, prompt watchdog
 
     def r_opening_exit(self, m):
         # E26-cutflags: sent only by a host with OF_OPENING_EXIT=1, and only after this front asked for it (opening_exit.tag_rules)
@@ -960,6 +982,8 @@ class BridgeConn(e3.E3):
         with self.lock:
             if self.evflow is not None and self.in_world and not self.zoning:
                 self._events_apply(self.evflow.expire())
+            if qbp is not None: qbp.tick(self)       # E28 qb-entry-ct9003 timers (OF_QB_PROMPT=1 only)
+            if eab is not None: eab.tick(self)       # E28 event-abort-cleanup timers (OF_EVENT_ABORT only; retry also runs while zoning)
 
     def _events_client(self, op, p):
         """Every client packet passes here; EventFlow.on_client returns None for non-event packets."""
@@ -969,6 +993,8 @@ class BridgeConn(e3.E3):
             eop.tap(self, op, p)
         if rwp is not None and op == rwp.C_TALK and rwp.on():      # E26-ranges: door click -> room-warp to the rules host; the answer below is unchanged
             rwp.on_client(self, op, p)
+        if eab is not None and eab.stale_return(self, op, p):      # E28 event-abort-cleanup (OF_EVENT_ABORT only): a return for a dropped event
+            return
         if self.evflow is None and evf is not None and self.in_world and not self.zoning:
             # E14 Bug B safety net: no flow for this territory (no placement file, OF_EVENTS=0, quest-sync not answered yet): a client event
             # start would otherwise stay unanswered and the player locked. Answer it with start + finish.
@@ -1039,6 +1065,10 @@ class BridgeConn(e3.E3):
             self.L('SHOP TESTAID buy-back list %s' % self.evflow.buyback); return
         if cmd.split()[0] == 'invtest':
             return self._inv_test(cmd)
+        if cmd.split()[:2] == ['event', 'unstick']:     # E28 event-abort-cleanup `cmd` (control file): finish all + the L5 recovery
+            if eab is None or not eab.cmd_on():
+                self.L('EVENTS abort unstick refused: OF_EVENT_ABORT has no cmd token'); return
+            eab.unstick(self, 'control %s' % why); return
         if cmd.split()[0] == 'mountact' and len(cmd.split()) >= 2:
             # E21 TEST AID (labelled, control file only): 'mountact <actionId>' = the decoded 473 type 1 a mount-hotbar press is INFERRED to
             # send (seq 0); runs the same handler, so the reply (Effect / ActorCast / ACS 700) and its animation are seen without a key press
@@ -1674,8 +1704,11 @@ class BridgeConn(e3.E3):
                         self.zoning, self.in_world))
                     return
                 if self.evflow is not None and self.evflow.open:
-                    self.L('TRAVEL TESTAID rezone warning: events still open %s (dropped with the flow; the client may keep them)' % (
-                        ['%#x' % h for h in self.evflow.open],))
+                    if eab is not None and eab.on() and eab.tokens()['pre']:
+                        self.L('TRAVEL TESTAID rezone: events %s closed before the rezone (OF_EVENT_ABORT pre)' % (['%#x' % h for h in self.evflow.open],))
+                    else:
+                        self.L('TRAVEL TESTAID rezone warning: events still open %s (dropped with the flow; the client may keep them)' % (
+                            ['%#x' % h for h in self.evflow.open],))
                 self.L('TRAVEL TESTAID rezone')
                 self._rezone_here('TESTAID travel rezone')
             return
@@ -2444,7 +2477,9 @@ class BridgeConn(e3.E3):
             rwp.spawn_doors(self)
 
     def r_quest_result(self, m):
+        if qbp is not None and qbp.on_rules(self, m): return   # E28 qb-entry-ct9003 (OF_QB_PROMPT=1 only): the battle-check answer
         self._events_rules(m)
+        if qbp is not None: qbp.after_rules(self, m)           # E28: refusal line after a refused prompt Yes (OF_QB_PROMPT=1 only)
 
     def r_quest_update(self, m):
         self._events_rules(m)
@@ -2458,8 +2493,15 @@ class BridgeConn(e3.E3):
     def r_unknown(self, m):
         self.L('RULES unhandled %s' % json.dumps(m, ensure_ascii=False)[:300])
 
-    def r_quest_battle_enter(self, m):     # E27 quest-battle: the rules send it only with OF_QUEST_BATTLE=instance (otherwise logged as before)
-        if qbf is None or not qbf.on_enter(self, m): return self.r_unknown(m)
+    def r_quest_battle_enter(self, m):     # E27 quest-battle: the rules send it only with OF_QUEST_BATTLE=instance
+        if qbf is None or not qbf.on_enter(self, m):
+            # E28 (E27 review S5): the rules already moved the character into the battle; a front that cannot zone it (no qb lane, or not in
+            # instance mode) asks for the return at once instead of leaving the player in a battle the client never entered
+            self.r_unknown(m)
+            if self.link is not None:
+                self.L('QB enter not served by this front (qb_front %s): the rules are asked to return the character (quest-battle-op leave, mode front-off)'
+                       % ('missing' if qbf is None else 'off'))
+                self.link.send(type='quest-battle-op', ctx=0, op='leave', mode='front-off')
 
     def r_quest_battle_state(self, m):     # E27 quest-battle
         if qbf is None or not qbf.on_state(self, m): return self.r_unknown(m)
@@ -4057,6 +4099,7 @@ class BridgeConn(e3.E3):
                 self.L('DEATH player: native fall (AC 14, SetMode 2); the client shows its Revive dialog after 3 s (return: CT 200 arg 8)')
             else:
                 self.L('DEATH player (rules revive in 5 s)')
+            if eab is not None: eab.on_death(self)   # E28 event-abort-cleanup `death` (OF_EVENT_ABORT only): open events finished after the fall
 
     RAISE_VFX = 113          # REFERENCE only (Sapphire GM Raise / Kawari Resurrection pass 113 in AC 200 p4); not verified in TC data
     RAISE_STAND_S = 2.2      # INFERRED: ActionTimeline 77 normal/revive length is not measured; SetMode 1 earlier cuts it (0x8bfeb3)
@@ -4589,6 +4632,7 @@ class BridgeConn(e3.E3):
 
     def zone_change(self, m):
         with self.lock:
+            if qbp is not None: qbp.before_zone(self, 'zone change -> %s' % m.get('territory'))   # E28 (OF_QB_PROMPT=1 only): unlock an open prompt first
             self._zoneline_cancel('zone change')    # E26-enter F3: no-op unless OF_ZONELINE_RESCUE armed a rescue
             # E14 (e14-z2, MEASURED): the zone change to 130 came 1.3 s into the client's own 2.5 s Fire (473 seq 16); back in 140 every
             # queued request got 579 「目前狀態無法使用。」 (12 no-request refusals), the E6 symptom of a cast condition that was never
@@ -4599,6 +4643,7 @@ class BridgeConn(e3.E3):
                 self.L('ZONE change during the client cast of %d (seq %d): ACS 700 sent first' % (act, seq))
             self.client_cast_end = 0.0
             self.travel_cast_cancel('zone change', tell_rules=False)    # E16: a pending teleport/return commit never fires into the new zone
+            if eab is not None: eab.zone_out(self, m)    # E28 event-abort-cleanup (OF_EVENT_ABORT only): pre = EventFinish + 792 before PrepareZoning
             self.zoning = True; self.in_world = False
             for rid, a in list(self.actors.items()):
                 self.send('DeleteActor', e3.p_delete_actor(a['index'], a['id']), src=a['id'])

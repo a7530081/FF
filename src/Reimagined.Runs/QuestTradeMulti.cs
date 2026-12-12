@@ -117,6 +117,7 @@ public static class TradeMulti
         var credited = p.Credited.Count(k => row.Npc(k) is not null);
         if (row.Counter is { } c) p.Counters[c] = Math.Min(15, credited);
         if (row.ItemVar is { } v) p.Counters[v] = have - n.PerTrade;
+        QuestVars.MarkTarget(q, p, npc);   // E28 quest-var-sync: the NPC's own nibble (OF_QUEST_VARS=1 only; no-op otherwise)
         if (row.PerNpc && credited >= row.Need) QuestRules.Advance(q, p);
         return (true, null, QuestRules.View(q.Id, p));
     }

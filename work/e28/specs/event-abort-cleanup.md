@@ -151,9 +151,11 @@ Each transition that sends packets logs one `EVENTS abort …` line and sends on
 
 ### 3.5 QB-prompt watchdog (`prompt=<s>`)
 
-- Armed when a CT 9003 arrives (`_events_client`, cmd 0x232b, payload as E2) while an open session has `qbPrompt` (its current scene has
-  `startsQuestBattle`), **and** no qb-entry-ct9003 handler answered it. Contract: that capability's hook returns True when it sent an answer.
-  Until it exists the watchdog is always armed.
+- Armed when a CT 9003 arrives (CT path before the qb_prompt hook, cmd 0x232b, payload as E2) while an open session has `qbPrompt` (its current
+  scene has `startsQuestBattle` or role `quest-battle-prompt`). **Corrected at build-3:** qb-entry-ct9003 exists (qb_prompt.py) and its hook
+  returns True also when it sent no reply, so the watchdog does not key on that return value. It keys on the session's `ctx['qbPrompt']`
+  phase instead: a session in phase `checking`, `replied` or `unlocking` is qb_prompt's (its 600 s limit owns the Yes/No window), and the
+  watchdog drops it.
 - Also armed, with a longer limit (`prompt-noct=<s>`, default 60), when a qbPrompt scene waits for its return without any CT 9003.
 - When it fires: EventFinish(result 0) + 792 for that session, record `finished-late` with reason `prompt-timeout`, a rules `event-abort`,
   and LogMessage-free (no invented text). The quest stays at its step and the player can talk to the stele again.
@@ -170,8 +172,8 @@ Each transition that sends packets logs one `EVENTS abort …` line and sends on
 | bridge_front.py FinishZoning branch (:694-697) | after `_send_ready`: `eab.after_finish_zoning(self)` (reopen; closes `finished-death`) |
 | bridge_front.py `_apply_death` player branch (:4048-4057) | `eab.on_death(self)` after the fall packets |
 | bridge_front.py CT path (:713-716) | `eab.ct9003(self, p)` for cmd 0x232b |
-| bridge_front.py `_events_apply` | remember `last_event_start` for each EventStart packet |
-| bridge_front.py timer | the existing expire tick (wherever `evflow.expire()` is called) also calls `eab.tick(self, now)` for `retry`, reopen 3 s and the prompt watchdog |
+| bridge_front.py `_events_apply` (end) | `eab.after_apply(self, step)`: remember `last_event_start` for each EventStart packet; arm `prompt-noct` for a prompt scene waiting for its return (build-3: the only place a newly played prompt scene is seen) |
+| bridge_front.py timer | `_events_expire` calls `eab.tick(self)` **outside** its `in_world and not zoning` guard (retry must fire while loading); the module also arms its own threading timers (qb_prompt pattern `_arm`/`_timer`/`TIMERS`/`CLOCK`), because `_events_expire` is only scheduled for cutscene and rules waits |
 | bridge_front.py chat (:772 area) and `command()` | `unstick` (chat) and `event unstick` (control), only with `cmd` |
 | bridge_front.py `_travel_test` rezone (:1676-1678) | with `pre`, the warning becomes `events closed before the rezone` (zone_out already did it) |
 | Play-Trial.cmd | one `set OF_EVENT_ABORT=…` line with a `rem` naming the off value |
@@ -271,6 +273,14 @@ Spawn sources do not change, so tools/job_audit/check_enemy_names.py is not need
 
 ## 10. Quests unblocked
 
+**Build-3 result (re-derived from v2 at apply time, Play-Trial switch set):** 0 quests newly registered. No v2 `closedTokens` entry is
+resolved by this capability and no definition carries the token `event-abort-cleanup`. Of the 99 quest-battle quests, 9 are in playable.json:
+66086 has no closed capability, and the other 8 still have `eobj-interact` and/or an unserved battle. 21 are not registered and have only
+`quest-battle` closed. Only 65665 and 66005 have a served battle (qb_prompt.served_quests), and they stay closed for the build-2 reasons
+(65665: prerequisite 69391 not registered and its own order-dp; 66005: seq 1/2/3/5 order-dp only). The rest have no instance-bindings
+battle. The capability removes the lock as a reason. It is not what keeps any of these closed. The list below is the spec writer's
+original count.
+
 **Hard-blocked (99): every 2.0 quest with a quest-battle step.** Without this capability the QB prompt locks the player (E1-E6), so the
 prompt cannot even be retried. This capability is **necessary but not sufficient**: entering the battle still needs qb-entry-ct9003 (plan.md a1
 #2) and each quest's other closed tokens. List from work/e27/lanes/arr-quest-status-v2.json (`closedTokens` contains `quest-battle`). Format:
@@ -298,3 +308,27 @@ re-derive the list from v2 at apply time rather than copy it.)
 
 **Recovery path (all 521):** with `late`, `pre`, `death`, `cmd`, any quest interaction interrupted by travel, a zone line, a teleport, death or a
 duty/QB entry no longer leaves the player locked or the rules HOLD waiting. This is not a completion claim for any quest.
+
+## 11. Build-3 corrections and implementation notes (2026-12-13, verified against the code)
+
+- Line numbers at build-3 (before the hooks were added): `zone_change` bridge_front.py:4610, `_events_client` :975, `_events_reset` :1038,
+  `_events_expire` :969, `_apply_death` :4053, FinishZoning branch :699-701, CT path :719, chat :765-779, `_travel_test` rezone warning :1686-1689,
+  `EventFlow.release_all` event_flow.py:968, `on_scene_return` "no open session ignored" :875-883. Rules: Handle `ready` Program.cs:723-728,
+  HOLD :1848-1858, the E24 scene-hold self-check :3920-3928.
+- qb_prompt ownership: in `zone_change` `qbp.before_zone` runs first and unlocks every prompt session it owns: EventFinish, then its own L5
+  recipe after 2 s without a return. Those sessions leave `flow.open`, so `eab.zone_out` records only what is still open, and `reopen` never
+  repeats qb_prompt's recipe (checked under the full Play-Trial set by test_event_abort.py). zone_out does record each prompt that qb_prompt
+  unlocked at this zone change as `finished-pre` (owner qb_prompt) and sends no packet for it. `late` therefore answers the client's
+  post-InitZone 0x38 return. That return is exactly live3 E4 (a stele prompt). `retry` covers it too. The second EventFinish after
+  qb_prompt's own is INFERRED harmless (section 8).
+- `EventFlow.abort_all(result=0) -> (step, sessions)`: children first, a session closed by a child's cascade is skipped (no second EventFinish).
+- `late` closes a record at once (`finished-late` is logged, then the state is `closed`). `late` (every) still answers a later stale return for
+  that handler. `reopen-sent` records are answered by any return whatever the `late` token is.
+- The 792 of a stale return while zoning is deferred to FinishZoning (`eab_cond_pending`).
+- `unstick` while zoning is refused with a log line (the recovery's EventStart must not go out while loading).
+- Capability gate: the token `event-abort-cleanup` is in both literals (event_flow.SUPPORTED_CAPABILITIES, ClientQuests.cs
+  FrontServedCapabilities). It is served only while OF_EVENT_ABORT is on, with the same parsing on both ends (`event_abort.on`,
+  `Reimagined.Runs.EventAbort.On`: unset, empty, blank or 0 = off). No quest definition carries it, so offers and Reachable are unchanged.
+  It is deliberately **not** added to quest-battle definitions: REMing the OF_EVENT_ABORT line would then close 66086.
+- Rules host: `case "event-abort"` -> `EventAbortReport` (log; InScene off for death/prompt-timeout/command; unknown reason logged and
+  ignored; quest log untouched). HOLD diagnostics every 60 s after 30 s (log only). The self-check sits next to the E24 scene-hold block.

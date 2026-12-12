@@ -19,6 +19,14 @@ TC name was read here) or `open` (no candidate). The instance host refuses a bat
 Labels: MEASURED-local = read here from a TC sheet or a project file; REF = reference tier (Sapphire layout via the project files);
 INFERRED = reasoning; OPEN = needs the client. Nothing here was seen in the client.
 
+E28 build-2 (qb-entry-ct9003): the enemy rows take the data-level bindings of the blk-qb-enemies lane
+(data/original-client/quest-battles/blk-qb-enemies/enemy-bindings.json, keyed by (questBattleId, levelRow, param), role enemy): a row the
+lane marks `bound` (TC Level placement + an independent observation of the same base and NameId in that territory + non-empty TC BNpcName
+text, the TC name re-read here) becomes `status: bound` with `bindingLevel: data` and `nameplateCheck: OPEN`. Integrator decision, recorded in
+docs/original-client-play.md (E28 build-2): the hosts accept a data-level `bound` row (INFERRED until the client nameplate check, live
+checklist); OF_QB_BIND=strict restores the earlier gate (a data-level row counts as a candidate only). QB18 (65856) is written `waive: false`
+(E27 review S7: its seq 3 has no scene; hand-over-multi is still closed), so neither end waives its capability.
+
 Usage: work/original-client-study/venv/Scripts/python.exe -I -B work/e26/tools/build_qb_bindings.py [--check]
 """
 import json
@@ -39,6 +47,8 @@ BATTLES = (37, 18, 15, 29)        # spec order: QB37 first
 PLAN_SECTION = {37: '### QB37 - 66086', 18: '### QB18 - 65856', 15: '### QB15 - 65665', 29: '### QB29 - 66005'}
 # prompt actor candidates besides the project entry actor (spec section 3.1: Codex live-support STATUS / R10 route = clue tier)
 PROMPT_CLUES = {37: [('npc', 1003996)], 18: [('npc', 1002955)], 15: [], 29: [('npc', 1002647)]}
+OVERLAY = os.path.join(QB_DIR, 'blk-qb-enemies', 'enemy-bindings.json')     # E28 build-2: data-level enemy bindings (lane blk-qb-enemies)
+NO_WAIVE = {18: 'E27 review S7: seq 3 of 65856 has no scene mapping and its hand-over-multi step is closed; the capability stays closed'}
 
 
 def load(path):
@@ -62,6 +72,7 @@ def build():
     for d in files.values():
         level_ids.update(e['levelRow'] for e in d['enemies']['layout'])
     levels = C.S.read(C.EXD, 'Level', C.SCHEMAS['Level'])     # whole sheet: the PopRange rows of each battle territory are looked up by Territory
+    overlay = {(r['questBattleId'], r['levelRow'], r['param']): r for r in load(OVERLAY)['rows'] if r.get('role') == 'enemy'}
     out = []
     for qb in BATTLES:
         d = files[qb]
@@ -102,7 +113,7 @@ def build():
                 if row[0].startswith('BNPC_NAME_') and row[1] != nid:
                     alt.append(dict(bnpcNameId=row[1], name=(names.get(row[1]) or {}).get('Column0'), source='QuestBattle sheet param %s (MEASURED-local); '
                                'INFERRED to be the masked mage talk/name constant, not this enemy (%s top finding 1)' % (row[0], PLAN)))
-            enemies.append(dict(
+            row = dict(
                 param=e['param'], levelRow=int(e['levelRow']), bnpcBaseId=int(e.get('bnpcBaseId') or 0),
                 position=[round(float(lv['X']), 3), round(float(lv['Y']), 3), round(float(lv['Z']), 3)], yaw=round(float(lv['Yaw']), 4),
                 wave=e.get('wave'), boss=e.get('wave') == 'boss',
@@ -111,7 +122,18 @@ def build():
                 alternatives=alt,
                 evidenceTier='REF candidate (Sapphire 3.3 layout matched by BNpcBase) + MEASURED-local Level row; no placement-name evidence',
                 evidencePaths=[rel(os.path.join(QB_DIR, '%d.json' % qb)), '%s "%s"' % (PLAN, PLAN_SECTION[qb])],
-                status='candidate' if nid else 'open'))
+                status='candidate' if nid else 'open')
+            ov = overlay.get((qb, int(e['levelRow']), e['param']))
+            if ov is not None and ov.get('status') == 'bound':
+                bid = int(ov['bnpcNameId'])
+                if int(ov.get('bnpcBaseId') or 0) != row['bnpcBaseId']:
+                    raise SystemExit('QB%d %s: overlay BNpcBase %s differs from the layout %s' % (qb, e['param'], ov.get('bnpcBaseId'), row['bnpcBaseId']))
+                tc_bound = (names.get(bid) or {}).get('Column0')
+                if not tc_bound or tc_bound != ov.get('name'):
+                    raise SystemExit('QB%d %s: overlay BNpcName %d reads %r in TC, overlay says %r' % (qb, e['param'], bid, tc_bound, ov.get('name')))
+                row.update(bnpcNameId=bid, name=tc_bound, status='bound', bindingLevel='data', nameplateCheck='OPEN', matchLevel=ov.get('matchLevel'),
+                           evidenceTier=ov.get('evidenceTier'), evidencePaths=row['evidencePaths'] + list(ov.get('evidencePaths') or []) + [rel(OVERLAY)])
+            enemies.append(row)
         out.append(dict(
             questBattleId=qb, questId=quest_id, questName=q['name'], questLevel=q['level'],
             territoryTypeId=t, territoryName=trow['Name'], placeName=int(trow['PlaceName']), cfc=cfc,
@@ -128,6 +150,7 @@ def build():
             promptActors=actors,
             promptTargets=dict(npcs=[n['enpcBaseId'] for n in prompt.get('targetEnpc', [])], eobjs=[o['eobjId'] for o in prompt.get('targetEobj', [])]),
             enemies=enemies,
+            **(dict(waive=False, waiveReason=NO_WAIVE[qb]) if qb in NO_WAIVE else {}),
             sources=['TC TerritoryType %d, QuestBattle %d, ContentFinderCondition %d, Level, BNpcName (MEASURED-local)' % (t, qb, cfc),
                      rel(os.path.join(QB_DIR, '%d.json' % qb)), rel(DEFS), '%s "%s"' % (PLAN, PLAN_SECTION[qb]), SPEC]))
     for b in out:
@@ -138,9 +161,10 @@ def build():
         schema='original-client-quest-battle-instance/1',
         generatedBy='work/e26/tools/build_qb_bindings.py',
         switch='OF_QUEST_BATTLE=instance (default off); test tokens OF_QB_WIRE names=candidate | noenemies',
-        statusRule='bound = placement evidence separate from BNpcBase/ModelChara AND a client nameplate check (AGENTS.md); none today. '
-                   'candidate = REF name candidate, TC name read here; open = no candidate. A battle with any non-bound enemy is refused '
-                   'without a test token.',
+        statusRule='bound = placement evidence separate from BNpcBase/ModelChara AND a name check. bindingLevel data (E28 build-2, lane '
+                   'blk-qb-enemies): TC Level placement + an independent same-base/NameId observation in the battle territory + TC BNpcName text; '
+                   'the client nameplate check is OPEN (nameplateCheck) and OF_QB_BIND=strict refuses such rows. candidate = REF name candidate, '
+                   'TC name read here; open = no candidate. A battle with any non-bound enemy is refused without a test token.',
         labels=dict(sheet='MEASURED-local (installed TC sheets, read-only)', candidate='REFERENCE tier', start='INFERRED', client='OPEN'),
         battles=out)
 

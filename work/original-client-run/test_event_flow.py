@@ -913,7 +913,7 @@ def _():
   for plans, want in ((PLANS, {65866, 66155, 66245}), (PLANS_NEW, {65866})):
     # E24: the general builder (work/e24/quest-tools, IC-QGEN-1) lists 123 quests; the 32 earlier entries are kept verbatim (merge_install.py)
     old32 = {q['questId'] for q in F.load_json(os.path.join(REPO, 'work/e24/quest-tools/out/playable.installed-before-e24.json'))['quests']}
-    assert len(plans.quests) == 187 and old32 <= set(plans.quests)   # E25-C: 123 + 41 (work/e25c/for-A.md section 6)
+    assert len(plans.quests) == 189 and old32 <= set(plans.quests)   # E25-C: 123 + 41 (work/e25c/for-A.md section 6); E28 build-1: + 66284 (msq-b lane); E28 build-2: + 66086 (gap-data-1, QB37)
     assert len(old32) == 32   # E21: + 8 class-guild joins (work/e21/gen_guild_joins.py); E20: + lane-batch2-prep 65990, 65822, 66069, 66089; E15: lane-scenes playable.json schema 2 (13 old + 65839, 65866, 66155, 69392, 66245); E19: + 65719, 65880
     blocked = {q['questId'] for q in plans.quests.values() for st in q['steps'] if st.get('scenesBlocked')}
     # E15 (new mode): 65866 seq 255 is a hand-over (NpcTrade, M2 unmeasured); 66209 filled from interactions[]

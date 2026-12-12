@@ -1,0 +1,161 @@
+{
+ "schema": "e27-gap-data-2-register/1",
+ "lane": "gap-data-2",
+ "baselineHead": "147766fd",
+ "selection": "work/codex/arr-base/quest-status.json, status != 等實機, reason matching /no scene mapping|no BNpcName|spawn group|not placed|placement/, sorted by quest id (75 entries); slice 2 of 6 = index % 6 == 1",
+ "slice": [
+  65588,
+  65645,
+  65697,
+  65801,
+  65887,
+  65959,
+  66005,
+  66098,
+  66260,
+  66585,
+  66617,
+  66751,
+  70058
+ ],
+ "covered": [
+  {
+   "questId": 65588,
+   "lane": "msq2x-24-25",
+   "file": "data/original-client/quests/e27-msq2x-24-25/65588.json"
+  },
+  {
+   "questId": 65801,
+   "lane": "job-PLD",
+   "file": "data/original-client/quests/e27-job-PLD/65801.json"
+  },
+  {
+   "questId": 66098,
+   "lane": "class-PGL",
+   "file": "data/original-client/quests/e27-class-PGL/66098.json"
+  },
+  {
+   "questId": 66585,
+   "lane": "job-WAR",
+   "file": "data/original-client/quests/e27-job-WAR/66585.json"
+  },
+  {
+   "questId": 66617,
+   "lane": "job-WHM",
+   "file": "data/original-client/quests/e27-job-WHM/66617.json"
+  }
+ ],
+ "resolved": [
+  {
+   "questId": 65645,
+   "name": "冒險者入門",
+   "result": "RESOLVED",
+   "label": "MEASURED",
+   "file": "data/original-client/quests/e27-gap-data-2/65645.json",
+   "closed": true,
+   "closedBecause": [
+    "not in playable.json and no intro-tour.json row yet: the integrator appends introTourRow to intro-tour.json (OF_QUEST_INTRO) and the definition to playable.json",
+    "scene numbers INFERRED from content exactly as 65644; live checks as 65644 (work/e26/live/intro.md)"
+   ]
+  },
+  {
+   "questId": 65697,
+   "name": "蕾亞的遺物",
+   "result": "RESOLVED",
+   "label": "INFERRED",
+   "file": "data/original-client/quests/e27-gap-data-2/65697.json",
+   "closed": true,
+   "closedBecause": [
+    "closed capability quest-battle (FrontServedCapabilities)",
+    "steps [1, 2, 4] still order-dp",
+    "seq 3/4 EObj listeners 2000053 / 2001837 have no placement"
+   ]
+  },
+  {
+   "questId": 65959,
+   "name": "臨時護衛",
+   "result": "RESOLVED",
+   "label": "INFERRED",
+   "file": "data/original-client/quests/e27-gap-data-2/65959.json",
+   "closed": true,
+   "closedBecause": [
+    "closed capability event-enemies (FrontServedCapabilities)"
+   ]
+  },
+  {
+   "questId": 66005,
+   "name": "背叛的代價",
+   "result": "RESOLVED",
+   "label": "INFERRED",
+   "file": "data/original-client/quests/e27-gap-data-2/66005.json",
+   "closed": true,
+   "closedBecause": [
+    "closed capability quest-battle",
+    "steps [1, 2, 3, 5] still order-dp",
+    "seq 4 EObj 2001734 (cutscene 26) placement unknown",
+    "other seq-4 repeat talkers (ACTOR3/6/7/8) remain in noScene"
+   ]
+  },
+  {
+   "questId": 66260,
+   "name": "克拉克希奧的決心",
+   "result": "RESOLVED",
+   "label": "INFERRED",
+   "file": "data/original-client/quests/e27-gap-data-2/66260.json",
+   "closed": true,
+   "closedBecause": [
+    "closed capability quest-battle",
+    "seq 3 EObj 2002270 / 2000723 / 2000983 have no placement; 2000983 has no scene (candidates 7-10, empty handlers)"
+   ]
+  },
+  {
+   "questId": 66751,
+   "name": "食人莊園",
+   "result": "RESOLVED",
+   "label": "MEASURED",
+   "file": "data/original-client/quests/e27-gap-data-2/66751.json",
+   "closed": true,
+   "closedBecause": [
+    "policy gate: not an MSQ or class/job quest (group unlock:dungeon-unlock)",
+    "capability eobj-interact (report on an EObj) is not served",
+    "the dungeon unlock itself (a duty row) is not handled here"
+   ]
+  }
+ ],
+ "open": [
+  {
+   "questId": 65887,
+   "name": "圍困之危",
+   "gate": "steps [3] have no scene mapping",
+   "result": "PARTIAL",
+   "found": [
+    "MEASURED: scene 4 (GLADIATOR_000_200) is the seq-2 強壯的劍術士 line (same text as scene 15, the seq-3 one); the generator attached it to the corpse 1002323",
+    "MEASURED: IsAcceptEvent SEQ_3: ACTOR4 1002322 (UI8AL), ACTOR5 1002323 (UI8BH), ACTOR6 1002324 (UI8BL), then ACTOR2 -> 14, ACTOR3 -> 15; the corpse scenes lie in 5..13 (nine empty handlers)",
+    "INFERRED: three scenes per corpse in script order (5-7 ACTOR4, 8-10 ACTOR5, 11-13 ACTOR6); EVENT_ACTION_SEARCH (1) defined; ITEM0-2 2000420 / 2000421 / 2000433 handed over at seq 4 (scene 16 NpcTrade)"
+   ],
+   "missing": "which of the three empty scenes per corpse the server plays (no Sapphire script for ClsThm200 in the local pack); quest battle 41 entry",
+   "live": "65887 seq 3 at 豐饒神井 (140): investigate corpse 1002322; record the event action shown and the scene number the client acknowledges, and whether UI8AL ticks."
+  },
+  {
+   "questId": 70058,
+   "name": "超越幻想，究極武器",
+   "gate": "steps [6] have no scene mapping",
+   "result": "OPEN",
+   "found": [
+    "MEASURED: seq 6 listeners: 1039201 拉哈布雷亞 (QuestListenerParams[24]), 1006669, 1006670, 2002544, 2012580; ToDo \"打倒無影拉哈布雷亞\"",
+    "MEASURED: scene 30 plays CUT_SCENE_CONTENT_31 (123) and the staff roll (124-131, 296, PlayStaffRoll, PlayToBeContinued)",
+    "INFERRED candidate: seq 6 拉哈布雷亞 -> scene 30 (the generator gave 30 to 畢格斯 by order); IsAcceptEvent counts (38 branches incl. territory/player branches) do not map 1:1 onto scenes"
+   ],
+   "missing": "seq 6 scene dispatch inside instance territory 1053; quest battle 5061 / instance 20082 entry; covered by duty lane duty-2 for the instance data",
+   "live": "70058 seq 6 inside 1053: after 拉哈布雷亞 is defeated, record which scene the client plays (expect 30, the staff roll) and the seq after it."
+  }
+ ],
+ "merge": [
+  "resolved files are inert: nothing reads e27-gap-data-2/ until merged",
+  "65645: append introTourRow to intro-tour.json quests (rebuild work/e26/tools/build_intro_tour.py with limsa quests [65644, 65645] once 65645 is in playable.json) and the definition to playable.json",
+  "65697 / 66005 / 66260: apply sceneMapEdits to scenes/<id>.json and questBattleEntry to quest-battles/index.json (entry seq/actor)",
+  "65959: add killBinding to kill-bindings-e25d.json; then run tools/job_audit/check_enemy_names.py once an encounter is generated",
+  "66751: receiver placement is the EObj table; the generator gate should accept EObj receivers",
+  "rerun check_gap_data_2.py --merged after merging"
+ ]
+}

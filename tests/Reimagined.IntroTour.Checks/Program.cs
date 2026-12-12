@@ -309,7 +309,9 @@ Check("quest_switch_line_lists_every_switch_with_a_dash_for_unset", () =>
 {
     var env = new Dictionary<string, string?> { ["OF_QUEST_INTRO"] = "1", ["OF_OPENING"] = "1", ["OF_SCENES_NEW"] = "1", ["OF_QUEST_CUTSCENE_FLAGS"] = "0", ["OF_EVENTS"] = "" };
     Eq("QUEST switches: OF_QUEST_INTRO=1 OF_OPENING=1 OF_SCENES_NEW=1 OF_QUEST_ALLOW_HANDOVER=- OF_QUEST_CUTSCENE_FLAGS=0 OF_QUEST_TEST_AID=- " +
-       "OF_QUEST_LOCK_INTERIM=- OF_QUEST_EXP_V0=- OF_NO_QUESTS=- OF_EVENTS=-", QuestSwitches.Line(k => env.GetValueOrDefault(k)));
+       "OF_QUEST_LOCK_INTERIM=- OF_QUEST_EXP_V0=- OF_NO_QUESTS=- OF_EVENTS=- "
+       + "OF_QUEST_VARS=- OF_QUEST_VARS_COMPLETE=- OF_QUEST_VARS_SEED=- OF_QUEST_VARS_ADVANCE=- OF_QUEST_VARS_RETALK=- "
+       + "OF_QB_PROMPT=- OF_QB_PROMPT_WIRE=-", QuestSwitches.Line(k => env.GetValueOrDefault(k)));   // E28 build-2: + the qb-entry-ct9003 switches
     True(QuestSwitches.Line().StartsWith("QUEST switches: OF_QUEST_INTRO=", StringComparison.Ordinal), "environment form");
 });
 

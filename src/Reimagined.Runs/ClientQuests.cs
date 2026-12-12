@@ -66,6 +66,10 @@ public sealed record QuestDef(int Id, string Name, int Level, string CategoryNam
     /// QuestRules only while TradeMulti.On (OF_QUEST_TRADE_MULTI=1 and OF_QUEST_ALLOW_HANDOVER=1).</summary>
     public TradeRow? Trade { get; init; }
 
+    /// <summary>E28 quest-var-sync: the quest's row of data/original-client/quests/quest-vars.json (null without one). Read only while
+    /// QuestVars.On (OF_QUEST_VARS=1).</summary>
+    public QvQuest? Vars { get; init; }
+
     public QuestStepDef? Step(int seq) => Steps.FirstOrDefault(s => s.Seq == seq);
 
     /// <summary>The sequence after <paramref name="seq"/> in the sheet order (255 last); null at the end.</summary>
@@ -102,7 +106,21 @@ public sealed class QuestCatalog
 
     /// <summary>E24: the capabilities the original-client front serves (= work/original-client-run/event_flow.py SUPPORTED_CAPABILITIES; hand-over
     /// additionally needs OF_QUEST_ALLOW_HANDOVER=1 on the front). A quest with another capability is listed but never offered.</summary>
-    public static readonly IReadOnlySet<string> FrontServedCapabilities = new HashSet<string>(StringComparer.Ordinal) { "guild-join", "scene-zone-move", "hand-over", "cutscene" };
+    public static readonly IReadOnlySet<string> FrontServedCapabilities = new HashSet<string>(StringComparer.Ordinal) { "guild-join", "scene-zone-move", "hand-over", "cutscene", "quest-var-sync", "quest-battle", "event-abort-cleanup" };
+
+    /// <summary>E28: a listed capability is served only while its switch is on (quest-var-sync: OF_QUEST_VARS=1; quest-battle: OF_QB_PROMPT=1 with
+    /// OF_QUEST_BATTLE=instance and OF_DUTY=1, <see cref="QuestBattlePrompt.On"/>); the front applies the same rule (event_flow.served_capabilities).
+    /// E28 build-3: event-abort-cleanup only while OF_EVENT_ABORT is on (<see cref="EventAbort.On"/>; no quest definition carries it).
+    /// Every other listed capability is served as before.</summary>
+    public static bool Served(string capability) => FrontServedCapabilities.Contains(capability) && (capability != QuestVars.Capability || QuestVars.On)
+        && (capability != QuestBattlePrompt.Capability || QuestBattlePrompt.On) && (capability != EventAbort.Capability || EventAbort.On);
+
+    /// <summary>E28 qb-entry-ct9003: the instance battles of instance-bindings.json (next to playable.json; empty when absent or for a catalog built in code).</summary>
+    public QuestBattlePrompt.BattleTable Battles { get; set; } = QuestBattlePrompt.BattleTable.Empty;
+
+    /// <summary>E28: <see cref="Served(string)"/> for one quest: quest-battle is served per quest only, when its battle passes
+    /// <see cref="QuestBattlePrompt.BattleTable.Served"/> (front: event_flow.unsupported_capabilities).</summary>
+    public bool ServedFor(QuestDef q, string capability) => Served(capability) && (capability != QuestBattlePrompt.Capability || Battles.Served(q.Id));
 
     /// <summary>E24 (IC-QGEN-1): a quest a new player can actually finish on this route: listed, every capability served by the front, and its
     /// previous quests (join all/any, aliases count) reachable the same way. Used by the interim skill-lock rule, so listing a quest whose chain
@@ -113,7 +131,7 @@ public sealed class QuestCatalog
     {
         if (memo.TryGetValue(id, out var known)) return known;
         memo[id] = false;   // cycle guard
-        if (!quests.TryGetValue(id, out var q) || q.Capabilities.Any(c => !FrontServedCapabilities.Contains(c))) return false;
+        if (!quests.TryGetValue(id, out var q) || q.Capabilities.Any(c => !ServedFor(q, c))) return false;
         bool Prev(int p) => Reachable(p, memo) || (aliases.TryGetValue(p, out var al) && al.Any(a => Reachable(a, memo)));
         var ok = q.Previous.Count == 0 || (q.PreviousJoin == "any" ? q.Previous.Any(Prev) : q.Previous.All(Prev));
         memo[id] = ok;
@@ -174,6 +192,7 @@ public sealed class QuestCatalog
         var root = doc.RootElement;
         var defs = new List<QuestDef>();
         var trades = TradeTable.Load(TradeTable.Discover(playableJsonPath));   // E27-handover (missing file = empty: no quest gets a row)
+        var qvars = QuestVarTable.Load(QuestVarTable.Discover(playableJsonPath));   // E28 quest-var-sync (missing file = empty)
         foreach (var q in root.GetProperty("quests").EnumerateArray())
         {
             if(rejected!=null && StationIssue(q) is { } issue)
@@ -243,13 +262,14 @@ public sealed class QuestCatalog
                 Capabilities = q.TryGetProperty("capabilities", out var cp) && cp.ValueKind == JsonValueKind.Array ? cp.EnumerateArray().Select(x => x.GetString() ?? "").ToArray() : [],
                 InstanceCfcIds = QInts("instances", "cfcId"), QuestBattleIds = QInts("questBattles", "questBattleId"),
                 IssuerTerritory = NpcTerritory(q.GetProperty("issuer")), ReceiverTerritory = NpcTerritory(q.GetProperty("receiver")),
-                Trade = trades.Find(q.GetProperty("questId").GetInt32())
+                Trade = trades.Find(q.GetProperty("questId").GetInt32()),
+                Vars = qvars.Find(q.GetProperty("questId").GetInt32())
             });
         }
         var alias = new Dictionary<int, HashSet<int>>();
         if (root.TryGetProperty("aliases", out var a))
             foreach (var p in a.EnumerateObject()) alias[int.Parse(p.Name)] = p.Value.EnumerateArray().Select(x => x.GetInt32()).ToHashSet();
-        var cat = new QuestCatalog(defs, alias);
+        var cat = new QuestCatalog(defs, alias) { Battles = QuestBattlePrompt.BattleTable.Load(QuestBattlePrompt.Discover(playableJsonPath)) };   // E28 qb-entry-ct9003
         var expPath = Path.Combine(Path.GetDirectoryName(playableJsonPath) ?? ".", "quest-exp.json");
         if (File.Exists(expPath))
         {
@@ -405,10 +425,25 @@ public sealed class QuestRules(QuestCatalog catalog)
     /// reaches the quantity; any other step advances at once. IC-QSTEP-1 (implementation_choice): which targets count as distinct.</summary>
     private static (bool Ok, string? Reason, QuestEntry? Entry) Credit(QuestDef q, QuestProgress p, QuestStepDef st, long key, int need, bool countInstances = false)
     {
+        // E28 quest-var-sync rule 8 (OF_QUEST_VARS=1, OF_QUEST_VARS_COMPLETE not "first"): a sequence whose targets have their own nibbles
+        // (quest-vars.json, client-lua-static gates) advances when every target is credited, whatever the sheet ToDo quantity (qty 0 steps
+        // ended on the first NPC before). INFERRED. A key that is not a table target keeps the rule below.
+        if (QuestVars.Rule8(q, p.Seq) is { } row && row.Target(QuestVars.IdOf(key)) is not null)
+        {
+            p.Credited ??= [];
+            if (!p.Credited.Add(key)) return (false, "already-credited", null);
+            if (need > 1 && st.TodoCounter is { } tc)
+                p.Counters[tc] = Math.Min(15, Math.Max(p.Counters.GetValueOrDefault(tc), p.Credited.Count(k => row.Target(QuestVars.IdOf(k)) is not null)));
+            QuestVars.MarkTarget(q, p, key);
+            if (!QuestVars.StepDone(row, p)) return (true, null, View(q.Id, p));
+            Advance(q, p);
+            return (true, null, View(q.Id, p));
+        }
         if (need > 1 && st.TodoCounter is { } c)
         {
             p.Credited ??= [];
             if (!p.Credited.Add(key)) return (false, "already-credited", null);
+            QuestVars.MarkTarget(q, p, key);   // E28 (OF_QUEST_VARS=1 with OF_QUEST_VARS_COMPLETE=first only; no-op otherwise)
             // Old EObj progress may contain only a base key (or only a display counter). Preserve
             // that visible progress, but finish only after enough distinct placements are verified.
             int prior = p.Counters.GetValueOrDefault(c);
@@ -422,10 +457,13 @@ public sealed class QuestRules(QuestCatalog catalog)
 
     internal static void Advance(QuestDef q, QuestProgress p)
     {
+        var before = QuestVars.Keep ? new Dictionary<string, int>(p.Counters) : null;
         p.Seq = q.NextSeq(p.Seq) ?? 255;
         p.Credited = null;
         InitCounters(q, p);
         if (q.Trade is not null && TradeMulti.On) TradeMulti.Seed(q, p);   // E27-handover (off: unchanged)
+        QuestVars.Seed(q, p);                                                // E28 quest-var-sync (off: unchanged)
+        if (before is not null) QuestVars.KeepAfterAdvance(q, p, before);    // E28 OF_QUEST_VARS_ADVANCE=keep variant only
     }
 
     /// <summary>E25-B use-emote step (14 steps in the 2.0 records): the NPC must be a target of the step and the emote one of the step's emote ids
@@ -476,6 +514,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         var p = new QuestProgress { Slot = log.FreeSlot(), Seq = next, AcceptJob = acceptJob };
         InitCounters(q, p);
         if (q.Trade is not null && TradeMulti.On) TradeMulti.Seed(q, p);   // E27-handover (off: unchanged)
+        QuestVars.Seed(q, p);                                                // E28 quest-var-sync (off: unchanged)
         log.Active[q.Id] = p;
         return (p, View(q.Id, p));
     }
@@ -558,7 +597,17 @@ public sealed class QuestRules(QuestCatalog catalog)
         var st = q.Step(p.Seq);
         if (st is null || st.Type is not ("deliver-item" or "report")) return (false, "not-a-hand-over-step", null);
         if (!st.TargetNpcs.Contains(npc)) return (false, "wrong-npc", null);
-        if (st.Type == "deliver-item") { p.Seq = q.NextSeq(p.Seq) ?? 255; InitCounters(q, p); }
+        // E28 quest-var-sync rule 8 (OF_QUEST_VARS=1): a deliver-item sequence whose NPCs have their own nibbles (66297, 65889, 66463, 66883)
+        // takes one hand-over per NPC and advances at the last one; off = the earlier rule (the first hand-over advances).
+        if (st.Type == "deliver-item" && QuestVars.Rule8(q, p.Seq) is { } row && row.Target(npc) is not null)
+        {
+            p.Credited ??= [];
+            if (!p.Credited.Add(npc)) return (false, "already-credited", null);
+            QuestVars.MarkTarget(q, p, npc);
+            QuestVars.TakeItems(row, p, npc);
+            if (!QuestVars.StepDone(row, p)) return (true, null, View(q.Id, p));
+        }
+        if (st.Type == "deliver-item") { p.Seq = q.NextSeq(p.Seq) ?? 255; p.Credited = QuestVars.On ? null : p.Credited; InitCounters(q, p); QuestVars.Seed(q, p); }
         return (true, null, View(q.Id, p));
     }
 

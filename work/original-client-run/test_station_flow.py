@@ -160,9 +160,13 @@ check('station-trial.json and the trial/<id>.json files are exactly what work/e2
       all(os.path.isfile(p) and open(p, encoding='utf-8', newline='').read() == gen.text(o) for p, o in built.items()))
 check('the generator writes only station-trial.json and files under data/original-client/quests/trial/',
       all(os.path.normpath(p) == os.path.normpath(LIST_PATH) or os.path.normpath(p).startswith(os.path.normpath(os.path.join(QDIR, 'trial')) + os.sep) for p in built))
-check('generator and module agree on capability -> switch, and the served list is event_flow.SUPPORTED_CAPABILITIES',
-      gen.CAP_SWITCH == stn.CAP_SWITCH == LIST['capabilitySwitch'] and set(gen.SERVED) == evf.SUPPORTED_CAPABILITIES == set(LIST['servedCapabilities']))
-check('the capability list of the front still has exactly the four served names', evf.SUPPORTED_CAPABILITIES == {'guild-join', 'scene-zone-move', 'hand-over', 'cutscene'})
+check('generator and module agree on capability -> switch, and the served list is event_flow.SUPPORTED_CAPABILITIES without quest-battle '
+      '(E28 build-2: quest-battle is served per quest only, so for the allow-list it stays a closed capability waived by OF_QUEST_BATTLE; '
+      'E28 build-3: event-abort-cleanup is carried by no quest)',
+      gen.CAP_SWITCH == stn.CAP_SWITCH == LIST['capabilitySwitch'] and set(gen.SERVED) == evf.SUPPORTED_CAPABILITIES - {'quest-battle', 'event-abort-cleanup'} == set(LIST['servedCapabilities']))
+check('the capability list of the front has exactly the six listed names (E28: + quest-var-sync, served only with OF_QUEST_VARS=1; + quest-battle, '
+      'served only with OF_QB_PROMPT=1 + OF_QUEST_BATTLE=instance + OF_DUTY=1, per quest)',
+      evf.SUPPORTED_CAPABILITIES == {'guild-join', 'scene-zone-move', 'hand-over', 'cutscene', 'quest-var-sync', 'quest-battle', 'event-abort-cleanup'} and 'quest-battle' not in evf.served_capabilities())
 check('allow-list: 8 pilots; names, levels and capabilities are copied from playable.json / definitions-e25d.json',
       len(PILOT) == 8 and all((PLAYABLE.get(q) or DEFS[q])['name'] == e['name'] and (PLAYABLE.get(q) or DEFS[q])['level'] == e['level']
                               and (PLAYABLE.get(q) or DEFS[q])['capabilities'] == e['capabilities'] and e['listed'] == (q in PLAYABLE) for q, e in PILOT.items()))
@@ -267,7 +271,7 @@ check('with every switch on, the %d other listed quests with capability quest-ba
       len(others) >= 5 and all(b.evflow.plans.get(x['questId'])['capabilities'] == x['capabilities'] and 'stationTrial' not in b.evflow.plans.get(x['questId'])
                                for x in others))
 check('with every switch on, only allow-listed quests are changed', sorted(q for q, x in b.evflow.plans.quests.items() if 'stationTrial' in x)
-      == sorted(PILOT) and evf.SUPPORTED_CAPABILITIES == {'guild-join', 'scene-zone-move', 'hand-over', 'cutscene'})
+      == sorted(PILOT) and evf.SUPPORTED_CAPABILITIES == {'guild-join', 'scene-zone-move', 'hand-over', 'cutscene', 'quest-var-sync', 'quest-battle', 'event-abort-cleanup'})
 env(QUEST_EOBJ='1', QUEST_BATTLE='prompt')
 b = bridge(134, completed=[65999], level=5)
 check('without OF_SCENES_NEW=1 nothing is waived and one line says why',

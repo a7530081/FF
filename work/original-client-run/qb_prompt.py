@@ -1,0 +1,497 @@
+"""E28 qb-entry-ct9003 (OF_QB_PROMPT=1, default off; spec work/e28/specs/qb-entry-ct9003.md): answer the quest-battle prompt's ClientTrigger
+0x232b (9003) so the client can open its Yes/No window.
+
+Why (MEASURED-live, work/e28/live3.md item 3): the prompt scene of a quest battle (Lua `quest:YesNoQuestBattle(QUESTBATTLE0)`) sends CT 0x232b
+`[p1 slot 0, p2 kind 10, p3 QuestBattle 35, p4 1]` and then waits; with no answer the owner saw only the system text and stayed locked.
+MEASURED-static (local exe, spec section 1.2): p1 is a request slot the reply must echo, p2 the request kind (10 = YesNoQuestBattle(qb),
+11 = YesNoQuestBattle(qb, true)), and the reply reaches the client's slot consumer through ActorControl category 925 (carrier A) or the IPC
+family 748 / 206 / 845 (carrier B), only while the quest's event is the client's current event. Which carrier opens the window is OPEN.
+
+Hooks (bridge_front.py, one guarded line each; with the switch off every function returns before logging or sending):
+  on_client_trigger(b, p)  CT 9003 kind 10/11 -> rules quest-op `battle-check` (side-effect free, spec section 4) -> reply; CT 823 logged
+  on_rules(b, m)           (caller holds b.lock) the battle-check answer (consumed here, never reaches event_flow); notes a refused battle-enter of a prompt
+  after_rules(b, m)        a refused battle-enter of a prompt session gets a SystemLogMessage line after its EventFinish (refuse=dialog)
+  tap(b, op, p)            client EventReturns seen while an unlock waits for them (the section 2.3 recipe)
+  before_zone(b, why)      (caller holds b.lock) an open prompt session is closed (unlock) before a zone change
+  tick(b, now)             (caller holds b.lock) timers: rules wait, yes=ct823, hard limit, unlock steps (threading timers call it; tests call it with a clock)
+Capability gate (event_flow.served_capabilities / ClientQuests.cs QuestCatalog.Served): the token `quest-battle` is served only while
+capability_on() (OF_QB_PROMPT=1 + OF_QUEST_BATTLE=instance + OF_DUTY=1) and, per quest, only when quest_served(qid): the quest's battle is in
+data/original-client/quest-battles/instance-bindings.json, not marked `waive: false`, and its enemy gate passes (every enemy `bound`, or the
+test token names=candidate of OF_QB_WIRE). The rules host applies the same rule to the same file.
+
+OF_QB_PROMPT_WIRE (comma list, read on every call; unknown words logged once and ignored):
+  reply=acs925|ac921|ipc748|ipc206|ipc845   carrier of the reply (default acs925, INFERRED choice)
+  dialog=1|0                                params[1] dialog flag (default 1, INFERRED)
+  refuse=dialog|ff|finish                   a refused battle-check: reply anyway / reply flag 0xFF / no reply and unlock (default dialog)
+  unlock=finish-then-recipe|recipe          unlock: EventFinish first, then the live3 L5 recipe / the recipe only
+  yes=return|ct823                          Yes = EventReturn [1] (default) / also CT 823 p1 != 0 with no return in YES_CT823_S
+  check=rules|none                          ask the rules first (default) / reply at once
+Labels: MEASURED-live / MEASURED-static / INFERRED / OPEN as in the spec. ENGINEERING ONLY: nothing here was seen by the client.
+"""
+import os
+import struct
+import threading
+import time
+
+SWITCH, WIRE = 'OF_QB_PROMPT', 'OF_QB_PROMPT_WIRE'
+CAPABILITY = 'quest-battle'
+CMD = 0x232B                    # 9003 (MEASURED-live F54781)
+CT_823 = 0x337                  # MEASURED-static 0x140c6fc8a: sent by the window code with dialog flag 0
+KINDS = (10, 11)                # MEASURED-static S3
+ACS_CATEGORY = 925              # MEASURED-static S7 (0xa811a4 jump table)
+IPC_OPCODE = {'ipc748': 748, 'ipc206': 206, 'ipc845': 845}   # MEASURED-static S8 (opcodes-tc-7.3.json slots 382-384)
+FLAG_FF = 0xFF
+DEFAULTS = {'reply': 'acs925', 'dialog': '1', 'refuse': 'dialog', 'unlock': 'finish-then-recipe', 'yes': 'return', 'check': 'rules'}
+CHOICES = {'reply': ('acs925', 'ac921', 'ipc748', 'ipc206', 'ipc845'), 'dialog': ('1', '0'), 'refuse': ('dialog', 'ff', 'finish'),
+           'unlock': ('finish-then-recipe', 'recipe'), 'yes': ('return', 'ct823'), 'check': ('rules', 'none')}
+RULES_WAIT_S = 5.0              # implementation choice (event_flow.RULES_WAIT_S order of magnitude)
+UNLOCK_CHECK_S = 2.0            # spec 2.3
+YES_CT823_S = 3.0               # spec 3 (yes=ct823)
+PROMPT_HARD_LIMIT_S = 600.0     # spec 6 (OPEN timeout policy)
+CTX_BASE = 0x51B00000           # battle-check ctx range (never an EventFlow ctx: those count from 1)
+RECIPE_SCENE = 1                # MEASURED-live F59742-F59753
+TIMERS = True                   # tests set False and drive tick() with their own clock
+CLOCK = time.monotonic
+
+_ctx = [CTX_BASE]
+
+
+# ---------------------------------------------------------------- switches
+def on(env=None):
+    return (os.environ if env is None else env).get(SWITCH) == '1'
+
+
+def tokens(env=None):
+    """{key: value} with the defaults, plus '_unknown' (sorted words that are not key=value of CHOICES)."""
+    env = os.environ if env is None else env
+    out = dict(DEFAULTS)
+    bad = []
+    for w in (env.get(WIRE) or '').split(','):
+        w = w.strip().lower()
+        if not w:
+            continue
+        k, _, v = w.partition('=')
+        if k in CHOICES and v in CHOICES[k]:
+            out[k] = v
+        else:
+            bad.append(w)
+    out['_unknown'] = sorted(bad)
+    return out
+
+
+def capability_on(env=None):
+    """The `quest-battle` capability token counts as served: OF_QB_PROMPT=1, OF_QUEST_BATTLE=instance and OF_DUTY=1 (after Yes the battle is
+    the instance host's, which needs the duty director lane)."""
+    env = os.environ if env is None else env
+    return on(env) and (env.get('OF_QUEST_BATTLE') or '').strip().lower() == 'instance' and env.get('OF_DUTY') == '1'
+
+
+def battle_entry_served(b, env=None):
+    """Enemy gate of one instance-bindings.json battle entry, the same rule as QuestBattleInstanceHost.Enter: every enemy bound (status bound
+    and a BNpcName id; with OF_QB_BIND=strict a data-level row (bindingLevel data, nameplate check OPEN) does not count), or names=candidate in OF_QB_WIRE and every enemy has a candidate id and name. `waive: false` (spec 4.5) is never served.
+    `noenemies` is a measurement token and does not make a quest playable."""
+    env = os.environ if env is None else env
+    if b is None or b.get('waive') is False:
+        return False
+    en = b.get('enemies') or []
+    if not en:
+        return False
+    strict = (env.get('OF_QB_BIND') or '').strip().lower() == 'strict'     # E28 build-2: data-level bound rows count as unbound
+    if all(e.get('status') == 'bound' and int(e.get('bnpcNameId') or 0) > 0 and not (strict and e.get('bindingLevel') == 'data') for e in en):
+        return True
+    wire = {t.strip().lower() for t in (env.get('OF_QB_WIRE') or '').split(',') if t.strip()}
+    return 'names=candidate' in wire and all(int((e.get('candidate') or {}).get('bnpcNameId') or 0) > 0 and (e.get('candidate') or {}).get('name')
+                                             for e in en)
+
+
+def quest_served(qid, env=None):
+    """Per quest: capability_on() and the quest's instance battle passes battle_entry_served()."""
+    if not capability_on(env):
+        return False
+    try:
+        import station_flow as stn
+    except ImportError:   # pragma: no cover
+        return False
+    return battle_entry_served(stn.instance_quests().get(int(qid or 0)), env)
+
+
+def served_quests(env=None):
+    """Sorted quest ids of quest_served() (parity checks against the rules host)."""
+    if not capability_on(env):
+        return []
+    import station_flow as stn
+    return sorted(q for q, b in stn.instance_quests().items() if battle_entry_served(b, env))
+
+
+# ---------------------------------------------------------------- packets
+def decode(p):
+    """CT 119 payload -> (cmd, p1, p2, p3, p4, p5) or None (MEASURED-live layout L2)."""
+    if len(p) < 0x18:
+        return None
+    cmd = struct.unpack_from('<H', p, 0)[0]
+    return (cmd,) + struct.unpack_from('<5I', p, 4)
+
+
+def reply_packet(slot, kind, qb, flag, p2=0, token='acs925'):
+    """(name, opcode or None, payload) of the reply (spec 2.2). acs925 = ActorControlSelf category 925 {slot, kind, qb, flag, p2, 0};
+    ac921 = ActorControl 921 category 925 {slot, kind, qb, flag}; ipcNNN = {u32 slot, u32 kind, u8 count, 3 pad, u32 params[count]} padded to 32."""
+    m = 0xFFFFFFFF
+    if token == 'ac921':
+        import e3_exp as e3
+        return ('ActorControl', None, e3.p_actor_control(ACS_CATEGORY, slot & m, kind & m, qb & m, flag & m))
+    if token in IPC_OPCODE:
+        params = [qb, flag] + ([p2] if kind == 11 else [])
+        b = struct.pack('<IIB3x', slot & m, kind & m, len(params)) + b''.join(struct.pack('<I', x & m) for x in params)
+        return ('QbPromptReply%d' % IPC_OPCODE[token], IPC_OPCODE[token], b + bytes(32 - len(b)))
+    import duty_director as ddr
+    return ('ActorControlSelf', None, ddr.p_acs(ACS_CATEGORY, slot, kind, qb, flag, p2, 0))
+
+
+# ---------------------------------------------------------------- helpers
+def _log(b, text):
+    try:
+        b.L('QB PROMPT ' + text)
+    except Exception:   # noqa: BLE001  a log line never stops the event path
+        pass
+
+
+def _tk(b):
+    t = tokens()
+    if t['_unknown'] and b.__dict__.get('qbp_warned') != t['_unknown']:
+        b.qbp_warned = t['_unknown']
+        _log(b, 'unknown %s words ignored: %s' % (WIRE, ','.join(t['_unknown'])))
+    return t
+
+
+def _arm(b, delay):
+    if not TIMERS:
+        return
+    tm = threading.Timer(max(0.0, delay) + 0.05, _timer, args=(b,))
+    tm.daemon = True
+    tm.start()
+
+
+def _timer(b):
+    try:
+        with b.lock:
+            tick(b)
+    except Exception as e:   # noqa: BLE001
+        _log(b, 'timer error %r (ignored)' % (e,))
+
+
+def _run_scene(s):
+    """(run, scene dict) of a SceneRun session waiting on its current scene, else (None, None)."""
+    run = s.ctx.get('run')
+    if run is None or getattr(run, 'done', True) or run.cur is None:
+        return None, None
+    return run, run.by_scene.get(run.cur) or {}
+
+
+def is_prompt_scene(s, qb=None):
+    run, sd = _run_scene(s)
+    if run is None or sd.get('role') != 'quest-battle-prompt':
+        return False
+    return qb is None or (sd.get('startsQuestBattle') or {}).get('questBattleId') == qb
+
+
+def find_prompt(flow, qb):
+    """(session, how): the open session whose SceneRun's CURRENT scene is the prompt of battle `qb` ('scene'); else the newest open Quest
+    session whose quest has any interaction with that battle ('quest'); else (None, None)."""
+    if flow is None:
+        return None, None
+    for s in flow.open.values():
+        if is_prompt_scene(s, qb):
+            return s, 'scene'
+    docs = getattr(flow, 'scene_docs', None)
+    for s in reversed(list(flow.open.values())):
+        if s.kind != 'Quest' or docs is None:
+            continue
+        doc = docs.get(s.handler) if hasattr(docs, 'get') else None
+        if doc and any((sc.get('startsQuestBattle') or {}).get('questBattleId') == qb for it in doc.get('interactions', []) for sc in it.get('scenes', [])):
+            return s, 'quest'
+    return None, None
+
+
+def _alive(b, s):
+    flow = getattr(b, 'evflow', None)
+    run = s.ctx.get('run')
+    return flow is not None and flow.open.get(s.handler) is s and run is not None and not run.done
+
+
+# ---------------------------------------------------------------- client trigger
+def on_client_trigger(b, p):
+    """bridge_front on_client_ipc, CT block, before _travel_trigger. True only for CT 9003 kind 10/11 while the switch is on."""
+    if not on():
+        return False
+    d = decode(p)
+    if d is None:
+        return False
+    cmd, slot, kind, qb, p4, p5 = d
+    if cmd == CT_823:
+        with b.lock:
+            _on_ct823(b, slot, kind, qb, p4)
+        return False
+    if cmd != CMD:
+        return False
+    if kind not in KINDS:
+        _log(b, 'CT 9003 slot %d kind %d qb %d p4 %d: not a quest-battle request (retainer bell / Mogpendium / other caller), logged only' % (slot, kind, qb, p4))
+        return False
+    with b.lock:
+        t = _tk(b)
+        flow = getattr(b, 'evflow', None)
+        s, how = find_prompt(flow, qb)
+        if s is None:
+            _log(b, 'CT 9003 slot %d kind %d qb %d p4 %d -> no open prompt session: no reply (logged only)' % (slot, kind, qb, p4))
+            return True
+        run, sd = _run_scene(s)
+        if how != 'scene':
+            _log(b, 'CT 9003 slot %d kind %d qb %d p4 %d -> session %#x matched by quest only (current scene %s is not the prompt): unlock, no reply'
+                 % (slot, kind, qb, p4, s.handler, run.cur if run else None))
+            unlock(b, s, 'CT 9003 without a prompt scene')
+            return True
+        st = s.ctx.get('qbPrompt')
+        if st is not None and st.get('slot') == slot and st.get('phase') in ('checking', 'replied'):
+            _log(b, 'CT 9003 slot %d again for session %#x (phase %s): at most one reply per slot, ignored' % (slot, s.handler, st['phase']))
+            return True
+        want = sd.get('requestKind')
+        st = dict(slot=slot, kind=kind, qb=qb, p4=p4, phase='checking', t0=CLOCK(), reason=None, scene=run.cur, ctx=None)
+        s.ctx['qbPrompt'] = st
+        _log(b, 'CT 9003 slot %d kind %d qb %d p4 %d -> session %#x scene %d%s' % (slot, kind, qb, p4, s.handler, run.cur,
+             '' if want in (None, kind) else ' (scene map requestKind %s differs: the client value is echoed)' % want))
+        if t['check'] == 'none':
+            decide(b, s, True, 'check=none')
+            return True
+        _ctx[0] += 1
+        st['ctx'] = _ctx[0]
+        # the same fields as the battle-enter the run sends after Yes (scene_flow.SceneRun.on_return + station_flow.rewrite_rules)
+        msg = dict(type='quest-op', ctx=st['ctx'], op='battle-check', questId=run.q, questBattleId=qb, seq=run.it.get('sequence'), npc=run.npc or 0,
+                   eobj=s.ctx.get('eobj') or 0, instance=s.ctx.get('eobjInstance') or 0, kind=kind)
+        b.__dict__.setdefault('qbp_pending', {})[st['ctx']] = s
+        if getattr(b, 'link', None) is not None:
+            b.link.send(**msg)
+        _arm(b, RULES_WAIT_S)
+        return True
+
+
+def _on_ct823(b, p1, p2, p3, p4):
+    flow = getattr(b, 'evflow', None)
+    s = next((x for x in (flow.open.values() if flow else ()) if (x.ctx.get('qbPrompt') or {}).get('phase') == 'replied'), None)
+    _log(b, 'CT 823 p1 %d p2 %d p3 %d p4 %d (session %s; OPEN meaning, spec S11/S12)' % (p1, p2, p3, p4, '%#x' % s.handler if s else 'none'))
+    if s is None or tokens()['yes'] != 'ct823' or not p1:
+        return
+    st = s.ctx['qbPrompt']
+    if st.get('ct823_at') is None:
+        st['ct823_at'] = CLOCK()
+        _arm(b, YES_CT823_S)
+
+
+# ---------------------------------------------------------------- rules
+def on_rules(b, m):
+    """bridge_front r_quest_result, before event_flow. True = consumed (only a battle-check answer while on)."""
+    if not on() or m.get('type') != 'quest-result':
+        return False
+    if m.get('op') == 'battle-check':      # the caller (bridge on_rules dispatch) already holds b.lock (a plain Lock: never taken again here)
+        s = (b.__dict__.get('qbp_pending') or {}).pop(m.get('ctx'), None)
+        if s is None:
+            _log(b, 'battle-check answer ctx %s matches no prompt (late or duplicate): dropped' % m.get('ctx'))
+            return True
+        decide(b, s, bool(m.get('accepted')), m.get('reason'))
+        return True
+    if m.get('op') == 'battle-enter' and not m.get('accepted'):
+        flow = getattr(b, 'evflow', None)
+        s = next((x for x in (flow.open.values() if flow else ()) if x.pending_ctx == m.get('ctx') and x.ctx.get('qbPrompt')), None)
+        if s is not None:
+            b.qbp_after = (s.handler, m.get('reason'))
+    return False
+
+
+def after_rules(b, m):
+    """After event_flow handled a refused battle-enter of a prompt session (EventFinish result 0 already out): one SystemLogMessage line."""
+    if not on():
+        return
+    got = b.__dict__.pop('qbp_after', None)
+    if got is None:
+        return
+    try:
+        import event_flow as evf
+        row = evf.unsupported_quest_log_row()
+        if row > 0:
+            op, payload = evf.ip.system_log_message(row, [], handler_id=0)
+            b.c.ipc('SystemLogMessage', payload, opcode=op)
+        _log(b, 'Yes refused by the rules (%s): event finished with result 0, SystemLogMessage row %d' % (got[1], row))
+    except Exception as e:   # noqa: BLE001
+        _log(b, 'refusal line failed %r (ignored)' % (e,))
+
+
+def decide(b, s, accepted, reason):
+    """The battle-check answer (or check=none / rules-timeout): reply, or apply the refuse= policy."""
+    st = s.ctx.get('qbPrompt')
+    if st is None or st.get('phase') != 'checking':
+        return
+    st['reason'] = reason
+    st['accepted'] = bool(accepted)
+    _log(b, 'check -> %s%s' % ('accepted' if accepted else 'refused', '' if not reason else ' (%s)' % reason))
+    if not _alive(b, s):
+        st['phase'] = 'gone'
+        _log(b, 'session %#x is no longer open: no reply' % s.handler)
+        return
+    t = _tk(b)
+    if accepted or t['refuse'] == 'dialog':
+        _reply(b, s, 0 if t['dialog'] == '0' else 1)
+    elif t['refuse'] == 'ff':
+        _reply(b, s, FLAG_FF)
+    else:
+        unlock(b, s, 'refuse=finish (%s)' % reason)
+
+
+def _reply(b, s, flag):
+    st = s.ctx['qbPrompt']
+    t = _tk(b)
+    name, opcode, payload = reply_packet(st['slot'], st['kind'], st['qb'], flag, 0, t['reply'])
+    b.c.ipc(name, payload, opcode=opcode)
+    st.update(phase='replied', flag=flag, t_reply=CLOCK())
+    _log(b, 'reply %s %s (slot %d kind %d qb %d flag %#x; INFERRED carrier, OF_QB_PROMPT_WIRE reply=)' % (t['reply'], payload.hex(), st['slot'], st['kind'],
+         st['qb'], flag))
+    _arm(b, PROMPT_HARD_LIMIT_S)
+
+
+# ---------------------------------------------------------------- unlock (spec 2.3)
+def unlock(b, s, why):
+    """Close a prompt session the client may still hold: EventFinish (unless unlock=recipe), then the live3 L5 recipe when no EventReturn
+    arrives within UNLOCK_CHECK_S."""
+    import event_flow as evf
+    import event_packets as ep
+    t = _tk(b)
+    flow = getattr(b, 'evflow', None)
+    st = s.ctx.get('qbPrompt')
+    if st is not None:
+        st['phase'] = 'unlocking'
+    ent = dict(handler=s.handler, target=s.target & 0xFFFFFFFF, ev_type=s.ev_type, arg=s.arg, t=CLOCK(), returned=False, why=why)
+    run = s.ctx.get('run')
+    if t['unlock'] == 'recipe':
+        if run is not None:
+            run.done = True
+        if flow is not None and flow.open.get(s.handler) is s:
+            flow.open.pop(s.handler, None)
+        _log(b, 'unlock step 2 now (unlock=recipe): %s' % why)
+        b.__dict__.setdefault('qbp_unlock', []).append(ent)
+        _recipe(b, ent)
+        return
+    step = evf.Step()
+    if flow is not None and flow.open.get(s.handler) is s:
+        flow._finish(s, step, result=0)
+    else:
+        step.packets.append(evf.pk('EventFinish', ep.event_finish(s.handler, s.ev_type, 0, s.arg)))
+        step.finished.append(s.handler)
+    ent['phase'] = 'finish'
+    b.__dict__.setdefault('qbp_unlock', []).append(ent)
+    _log(b, 'unlock step 1 EventFinish handler %#x (%s); recipe in %.1f s without an EventReturn' % (s.handler, why, UNLOCK_CHECK_S))
+    if hasattr(b, '_events_apply'):
+        b._events_apply(step)
+    _arm(b, UNLOCK_CHECK_S)
+
+
+def _recipe(b, ent):
+    """MEASURED-live L5 (F59742-F59753): EventStart (target low dword, type byte 0) + EventPlay scene 1 flags 0; the client answers status 0x39
+    and EventFinish + Conditions 792 byte0 0 follow."""
+    import event_packets as ep
+    o1, p1 = ep.event_start(ent['target'], ent['handler'], ent['ev_type'], 0, ent['arg'])
+    o2, p2 = ep.event_play(ent['target'], ent['handler'], RECIPE_SCENE, (), 0)
+    b.c.ipc('EventStart', p1, opcode=o1)
+    b.c.ipc('EventPlay', p2, opcode=o2)
+    ent.update(phase='recipe', t=CLOCK(), returned=False)
+    _log(b, 'unlock step 2 recipe EventStart + EventPlay scene %d handler %#x (MEASURED-live L5)' % (RECIPE_SCENE, ent['handler']))
+    _arm(b, UNLOCK_CHECK_S)
+
+
+def _recipe_finish(b, ent, why):
+    import event_packets as ep
+    o, p = ep.event_finish(ent['handler'], ent['ev_type'], 0, ent['arg'])
+    b.c.ipc('EventFinish', p, opcode=o)
+    if hasattr(b, '_conditions_release'):
+        b._conditions_release('quest-battle prompt unlock', byte0=0)
+    ent['phase'] = 'done'
+    _log(b, 'unlock step 3 EventFinish + Conditions handler %#x (%s)' % (ent['handler'], why))
+
+
+def tap(b, op, p):
+    """Every client packet (bridge on_client_ipc, before _events_client): an EventReturn for a handler being unlocked."""
+    if not on() or not b.__dict__.get('qbp_unlock'):
+        return
+    try:
+        import event_packets as ep
+        d = ep.decode_client(op, p)
+    except Exception:   # noqa: BLE001
+        return
+    if not d or d.get('kind') not in ('return', 'return_ext'):
+        return
+    with b.lock:
+        for ent in b.qbp_unlock:
+            if ent['handler'] != d['handler'] or ent.get('phase') in ('done', None):
+                continue
+            _log(b, 'return scene %d status %#x params %s for handler %#x during unlock (%s)' % (d['scene'], d.get('status', 0), d.get('params'),
+                 ent['handler'], ent['phase']))
+            if ent['phase'] == 'finish':
+                ent['phase'] = 'done'
+            elif ent['phase'] == 'recipe':
+                _recipe_finish(b, ent, 'client return')
+        b.qbp_unlock = [e for e in b.qbp_unlock if e.get('phase') != 'done']
+
+
+def before_zone(b, why):
+    """bridge_front.zone_change (top, under the lock): an open prompt session is unlocked before the client leaves the zone."""
+    if not on():
+        return
+    flow = getattr(b, 'evflow', None)
+    if flow is None:
+        return
+    for s in list(flow.open.values()):
+        if s.ctx.get('qbPrompt') is not None or is_prompt_scene(s):
+            _log(b, 'closed before zone change (%s): session %#x' % (why, s.handler))
+            unlock(b, s, 'zone change: %s' % why)
+
+
+def tick(b, now=None):
+    """Timers (under the bridge lock): rules wait, yes=ct823, hard limit, unlock steps."""
+    if not on():
+        return
+    now = CLOCK() if now is None else now
+    flow = getattr(b, 'evflow', None)
+    for ctx, s in list((b.__dict__.get('qbp_pending') or {}).items()):
+        st = s.ctx.get('qbPrompt') or {}
+        if now - st.get('t0', now) >= RULES_WAIT_S:
+            b.qbp_pending.pop(ctx, None)
+            _log(b, 'battle-check ctx %s: no rules answer in %.1f s' % (ctx, RULES_WAIT_S))
+            decide(b, s, False, 'rules-timeout')
+    for s in list(flow.open.values()) if flow is not None else ():
+        st = s.ctx.get('qbPrompt')
+        if not st or st.get('phase') != 'replied':
+            continue
+        if st.get('ct823_at') is not None and not st.get('ct823_done') and now - st['ct823_at'] >= YES_CT823_S and is_prompt_scene(s, st['qb']) \
+                and s.waiting == 'return':
+            st['ct823_done'] = True
+            _log(b, 'yes=ct823: no EventReturn %.1f s after CT 823: counted as Yes (INFERRED)' % YES_CT823_S)
+            b._events_apply(flow.on_scene_return(s.handler, st['scene'], 0, [1, 0, 0]))
+            continue
+        if now - st.get('t_reply', now) >= PROMPT_HARD_LIMIT_S:
+            _log(b, 'no return %.0f s after the reply (OPEN timeout policy)' % PROMPT_HARD_LIMIT_S)
+            unlock(b, s, 'hard limit')
+    for ent in list(b.__dict__.get('qbp_unlock') or ()):
+        if now - ent['t'] < UNLOCK_CHECK_S:
+            continue
+        if getattr(b, 'zoning', False) or not getattr(b, 'in_world', True):
+            _arm(b, UNLOCK_CHECK_S)        # the recipe needs the new zone first
+            continue
+        if ent['phase'] == 'finish':
+            _recipe(b, ent)
+        elif ent['phase'] == 'recipe':
+            _recipe_finish(b, ent, 'no return in %.1f s' % UNLOCK_CHECK_S)
+    if b.__dict__.get('qbp_unlock'):
+        b.qbp_unlock = [e for e in b.qbp_unlock if e.get('phase') != 'done']
+
+
+def describe(env=None):
+    t = tokens(env)
+    return 'qb prompt on (%s=1): reply %s dialog %s refuse %s unlock %s yes %s check %s; capability quest-battle %s; served quests %s; INFERRED carrier, never run live' % (
+        SWITCH, t['reply'], t['dialog'], t['refuse'], t['unlock'], t['yes'], t['check'], 'served' if capability_on(env) else 'not served (needs OF_QUEST_BATTLE=instance + OF_DUTY=1)',
+        served_quests(env))

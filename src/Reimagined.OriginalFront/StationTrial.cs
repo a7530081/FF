@@ -66,20 +66,47 @@ public sealed class StationTrial(StationTrial.Switches switches, QuestCatalog qu
     /// it), wrong-battle (not the battle of that step), quest-battle-entry-not-served (mode prompt), or the reason of the prompt step's own op.
     /// aid-win: the prompt step is passed with the op its type asks for (interact for an event object, talk for an NPC), then the battle
     /// step is passed with a won battle-result; the answer carries the entry after both.</summary>
-    public QuestOutcome BattleEnter(int questId, int questBattleId, int npc, int eobj, int instance)
+    /// <summary>The checks BattleEnter and BattleCheck share (no state is changed): the refusal, or the quest, its entry, the current step and
+    /// whether it is the battle step itself.</summary>
+    private (QuestOutcome? Refused, QuestDef Q, QuestEntry Entry, QuestStepDef Step, bool AtBattle) Shared(string opName, int questId, int questBattleId)
     {
-        if (switches.BattleMode is not { } mode) return new("battle-enter", questId, false, "unknown-op", null, false, false, null, []);
-        if (quests.Find(questId) is not { } q) return No(questId, "unknown-quest");
+        QuestOutcome N(string reason) => new(opName, questId, false, reason, null, false, false, null, []);
+        if (quests.Find(questId) is not { } q) return (N("unknown-quest"), null!, null!, null!, false);
         var entry = runs.GetQuestSnapshot(op("quest-sync")).Active.FirstOrDefault(e => e.Quest == questId);
-        if (entry is null) return No(questId, "not-active");
+        if (entry is null) return (N("not-active"), q, null!, null!, false);
         var step = q.Step(entry.Seq);
         var atBattle = step is { Type: "quest-battle" };
         var next = !atBattle && q.NextSeq(entry.Seq) is { } n ? q.Step(n) : null;
-        if (step is null || (!atBattle && next is not { Type: "quest-battle" })) return No(questId, "not-a-battle-prompt-step");
+        if (step is null || (!atBattle && next is not { Type: "quest-battle" })) return (N("not-a-battle-prompt-step"), q, entry, step!, atBattle);
         var battleStep = atBattle ? step : next!;
         // the same rule as QuestRules.BattleResult: the step's battle id when it has one, else one of the quest's
         IReadOnlyList<int> known = battleStep.QuestBattleId != 0 ? [battleStep.QuestBattleId] : q.QuestBattleIds;
-        if (questBattleId <= 0 || !known.Contains(questBattleId)) return No(questId, "wrong-battle");
+        if (questBattleId <= 0 || !known.Contains(questBattleId)) return (N("wrong-battle"), q, entry, step, atBattle);
+        return (null, q, entry, step, atBattle);
+    }
+
+    /// <summary>E28 qb-entry-ct9003: quest-op "battle-check" {questId, questBattleId, seq, npc, eobj, instance, kind} (the front asks it when the client's
+    /// CT 9003 arrives, before it answers the prompt). The same checks as <see cref="BattleEnter"/> and NOTHING is changed: off = unknown-op;
+    /// prompt = quest-battle-entry-not-served; aid-win = accepted when the prompt step can be passed; instance = every refusal of the instance
+    /// host's Enter without entering (QuestBattleInstanceHost.Check). Accepted answers carry reason null; the quest log is never touched.</summary>
+    public QuestOutcome BattleCheck(int questId, int questBattleId, int npc, int eobj, int instance)
+    {
+        QuestOutcome N(string reason) => new("battle-check", questId, false, reason, null, false, false, null, []);
+        if (switches.BattleMode is not { } mode) return N("unknown-op");
+        var (refused, q, entry, step, atBattle) = Shared("battle-check", questId, questBattleId);
+        if (refused is not null) return refused;
+        if (mode == BattleInstance)
+            return Instance is { } host ? host.Check(q, entry, step, atBattle, questBattleId, npc, eobj) : N("quest-battle-data-incomplete");
+        if (mode == BattlePrompt) return N(NotServed);
+        if (!atBattle && !QuestBattleInstanceHost.PromptPassable(step, npc, eobj)) return N("prompt-step-not-passable");
+        return new("battle-check", questId, true, null, null, false, false, null, []);
+    }
+
+    public QuestOutcome BattleEnter(int questId, int questBattleId, int npc, int eobj, int instance)
+    {
+        if (switches.BattleMode is not { } mode) return new("battle-enter", questId, false, "unknown-op", null, false, false, null, []);
+        var (refused, q, entry, step, atBattle) = Shared("battle-enter", questId, questBattleId);
+        if (refused is not null) return refused;
         if (mode == BattleInstance)      // E27 quest-battle: the instance host answers (refusals never change the quest)
             return Instance is { } host ? host.Enter(q, entry, step, atBattle, questBattleId, npc, eobj, instance) : No(questId, "quest-battle-data-incomplete");
         if (mode == BattlePrompt)

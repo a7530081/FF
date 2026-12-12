@@ -1,0 +1,42 @@
+{
+ "schema": "e27-b-register/1",
+ "lane": "msq-b",
+ "plan": "work/e26/plan/msq-b.md (main story stations 47-76, quests 66246..66318)",
+ "status": "candidate data, never played in the client; nothing here is loaded by any code until the integrator merges it",
+ "merge": [
+  "append each quest object e27-b/<id>.json to playable.json quests (set 'order'); drop the 'e27b' block if the list schema forbids extra keys",
+  "replace data/original-client/quests/scenes/<id>.json with e27-b/scenes/<id>.json (SceneDocs reads only scenes/<id>.json; without this the generated order-dp scenes 5/6/7 would play)",
+  "update the derived lists that still describe 66284 as order-dp / blocked: data/original-client/quests/scenes/index.json, playable-blocked-e25d.json (and coverage files if kept current)",
+  "confidence 'speaker-pair' ranks 0 in scene_flow/station_flow; work/e25c/tools/live_list.py reports completing interactions below rank 2 as weak, so it will list these three",
+  "regenerating playable.json with the e25c/e26 generators would drop this merge (they read definitions-e25d.json, not e27-b)",
+  "rerun tools/quest_e27b/check_e27b.py --merged and test_e27b.py with E27B_MERGED=1 against the merged tree"
+ ],
+ "register": [
+  {
+   "questId": 66284,
+   "name": "橋上的證言",
+   "previous": [66283],
+   "capabilities": [],
+   "stepTypes": ["accept", "talk", "report"],
+   "definition": "66284.json",
+   "sceneMap": "scenes/66284.json",
+   "evidence": "names/placements/previous client-sheet; scenes client-lua-static; seq-1 actor->scene INFERRED (speaker-pair)"
+  }
+ ],
+ "open": [
+  {"questId": 66246, "name": "誘人的特產", "blocker": "event-enemies capability closed (kill step: event enemy 食腐獸 Level row 4277224); 2 EObj 指定地點 with eobjBaseId null; report trade 琥珀色藥液 + 乳根 (item source OPEN); seq 1 talk order-dp"},
+  {"questId": 66251, "name": "初次接觸", "blocker": "emote capability closed (seq 3 use-emote 跳舞 at 科姆希奧); seq 1 talk order-dp"},
+  {"questId": 69394, "name": "林中摯友", "blocker": "3 EObj 紅菇 (eobjBaseId null, eobj click not served); kills 席茲雛鳥 / 凝血巨蠅 nameEvidence INFERRED; report trade 紅菇 (source OPEN); seq 1 talk order-dp"},
+  {"questId": 66255, "name": "陌生人", "blocker": "event-enemies capability closed (4 event enemies 第三大隊繩鬥士/騎士/拳鬥士/旗手); EObj targets (seq 3: 2 incl. 可疑的木箱, report: 1) order-dp; range trigger Level 4289786 (OF_QUEST_RANGE); report trade 補給品清單"},
+  {"questId": 66260, "name": "克拉克希奧的決心", "blocker": "quest battle 57 (seq 2 startsQuestBattle); seq 3 EObj 透明的絲線 and 'steps [3] have no scene mapping'"},
+  {"questId": 66274, "name": "穿針引線", "blocker": "event-enemies capability closed (3 event enemies); 5 EObj 指定地點 order-dp"},
+  {"questId": 69398, "name": "浮出水面的犯人", "blocker": "quest battle 13 (entry order-dp); K2 kill with talk target OPEN; seq 4 no scene mapping; EObj"},
+  {"questId": 66050, "name": "千獄深處的響聲", "blocker": "instance-duty (CFC 1 托托・拉克千獄, duty enter/clear/return not served on the natural path); seq 1 talk order-dp"},
+  {"questId": 66280, "name": "蠻神拉姆", "blocker": "no definition in definitions-e25d.json; seq 1 untyped special listener 5010000 with emote ToDo and EObj 2001957 指定地點; emote capability closed"},
+  {"questId": 66282, "name": "從森林歸來", "blocker": "no definition in definitions-e25d.json; seq 2 ToDo 進入砂之家 is a special 5020000 content-result listener with cutscene scene 3: no served code path: no installed quest has a 5010000/5020000 step, and the installed arrival steps (enter-area 66608, wait-at-location 66094/66595) all use an EObj target under the closed eobj-interact capability; scene-zone-move quests change zone by a scene fade, not by a territory-entry listener; previous 66280 OPEN"},
+  {"questId": 66292, "name": "佯動的狼煙", "blocker": "event-enemies capability closed (event enemy 骸旅團兵卒); EObj 指定地點 order-dp; report trade 拉爾戈護身符"},
+  {"questId": 66311, "name": "異邦的羈絆", "blocker": "event-enemies capability closed; K2 kill with talk target 加里艾恩 OPEN"},
+  {"questId": 66314, "name": "威爾雷德的邀請", "blocker": "event-enemies capability closed; K2 kill with talk target 威爾雷德 OPEN"},
+  {"questId": 66318, "name": "小阿拉米格的大麻煩", "blocker": "quest battle 58 (entry NPC conflict 博特里阿娜 / 威爾雷德); eobj-interact; hand-over 贊拉克地圖 + 破舊的匕首; steps [1, 3] order-dp"}
+ ]
+}

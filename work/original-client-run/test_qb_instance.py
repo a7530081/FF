@@ -16,7 +16,7 @@ res = []
 def check(n, c, detail=None):
     res.append((n, bool(c))); print(('PASS ' if c else 'FAIL ') + n + ('' if c or detail is None else ' :: %r' % (detail,)))
 
-EXTRA = ('OF_QUEST_BATTLE', 'OF_QB_WIRE', 'OF_DUTY_ENTER_ARG')
+EXTRA = ('OF_QUEST_BATTLE', 'OF_QB_WIRE', 'OF_DUTY_ENTER_ARG', 'OF_QB_PROMPT', 'OF_QB_BIND')
 def env(**kw):
     for k in EXTRA:
         os.environ.pop(k, None)
@@ -110,8 +110,17 @@ env(OF_DUTY='1')
 b = fresh()
 with b.lock:
     b.r_quest_battle_enter(dict(ENTER)); b.r_quest_battle_state({'type': 'quest-battle-state', 'phase': 'lost'})
-check('off: quest-battle-enter / quest-battle-state are logged as unhandled and send nothing', not b.c.sent and not b.link.msgs
-      and sum('RULES unhandled' in l for l in b.logs) == 2)
+check('off: quest-battle-enter / quest-battle-state are logged as unhandled and send no packet; E28 (E27 review S5): the enter (the rules already '
+      'moved the character) is answered with quest-battle-op leave mode front-off', not b.c.sent
+      and b.link.msgs == [dict(type='quest-battle-op', ctx=0, op='leave', mode='front-off')] and sum('RULES unhandled' in l for l in b.logs) == 2, b.link.msgs)
+keep = bf.qbf; bf.qbf = None
+try:
+    b = fresh(); b.link.msgs.clear()
+    with b.lock:
+        b.r_quest_battle_enter(dict(ENTER))
+finally:
+    bf.qbf = keep
+check('S5: with no qb_front module at all the enter is answered the same way', b.link.msgs == [dict(type='quest-battle-op', ctx=0, op='leave', mode='front-off')])
 
 # ================================================================== 2. director
 st = qbd.QuestBattleDirector(37, 270, 335, 1800, 8)
@@ -232,6 +241,9 @@ with open(os.path.join(HERE, '..', '..', 'data', 'original-client', 'quests', 'd
     defs = {q['questId']: q for q in json.load(fh)['quests']}
 s1 = next(s for s in defs[66086]['steps'] if s['seq'] == 1)
 it = dict(s1['interactions'][0], scenes=[dict(scene=2, startsQuestBattle=s1['interactions'][0]['startsQuestBattle'])])
+check('instance_prompt, OF_QUEST_BATTLE=instance without OF_QB_PROMPT=1 / OF_DUTY=1: no prompt is served (E28 build-2: it would lock the player)',
+      not stn.instance_prompt(66086, s1, it))
+env(OF_QUEST_BATTLE='instance', OF_QB_PROMPT='1', OF_DUTY='1')
 check('instance_prompt: the QB37 prompt at seq 1 is served; another seq or battle is not', stn.instance_prompt(66086, s1, it)
       and not stn.instance_prompt(66086, dict(s1, seq=2), it) and not stn.instance_prompt(65856, s1, it))
 env(OF_QUEST_BATTLE='aid-win')
@@ -246,17 +258,18 @@ for mode in (None, 'prompt', 'aid-win'):
     env(OF_QUEST_BATTLE=mode)
     check('scene_interaction, OF_QUEST_BATTLE=%s: no battle prompt is served (65665 seq 3 NPC 1000740, 66086 seq 1 EObj 2001853)' % mode,
           not served(65665, 3) and not served(66086, 1, 2001853))
-env(OF_QUEST_BATTLE='instance')
+env(OF_QUEST_BATTLE='instance', OF_QB_PROMPT='1', OF_DUTY='1')
 check('scene_interaction, instance: the QB15 prompt of NPC 1000740 (65665 seq 3, scene 19) is served from the real scene map', served(65665, 3)
       and evf.scene_interaction(docs, 65665, step(65665, 3))['actor']['id'] == 1000740)
-check('scene_interaction, instance: the QB37 prompt of EObj 2001853 (66086 seq 1) is served when that actor is asked', served(66086, 1, 2001853))
+check('scene_interaction, instance: the QB37 prompt of 66086 seq 1 is served on 穿袍子的少女 1003996 (E28 build-2: gap-data-1 HOOKS 2 moved scene 2 '
+      'from EObj 2001853, which has no interaction now)', served(66086, 1, 1003996) and served(66086, 1) and not served(66086, 1, 2001853))
 check('scene_interaction, instance: QB18 prompt NPC 1002952 (65856 seq 4) served when asked; the step target 1002955 is not a prompt', served(65856, 4, 1002952)
       and not served(65856, 4))
 check('scene_interaction, instance: QB29 is NOT served (scene map has the prompt at sequence 3 / NPC 1002648, the step table at seq 4: OPEN)',
       not served(66005, 4) and not served(66005, 4, 1002648))
 src = open(os.path.join(HERE, 'event_flow.py'), encoding='utf-8').read()
 check('event_flow.scene_interaction hook is one guarded line', src.count('stn.instance_prompt(qid, st, it)') == 1)
-env(OF_QUEST_BATTLE='instance')
+env(OF_QUEST_BATTLE='instance')     # without OF_QB_PROMPT: E28 build-2 waives nothing
 lines = []
 try:
     with open(os.path.join(HERE, '..', '..', 'data', 'original-client', 'quests', 'playable.json'), encoding='utf-8') as fh:
@@ -264,8 +277,11 @@ try:
     rr_ok = True
 except Exception as e:   # noqa: BLE001
     rr, rr_ok = e, False
-check('station_flow.apply in instance mode does not raise on the instance-only entries and says the four quests are not installed', rr_ok
-      and all(any('quest %d is not installed' % q in l for l in lines) for q in (66086, 65856, 65665, 66005)), (rr, lines[:6]))
+check('station_flow.apply in instance mode does not raise on the instance-only entries; 65665 / 66005 are not installed, 65856 is waive:false '
+      '(E27 review S7) and 66086 / 65665 / 66005 are NOT waived without OF_QB_PROMPT=1 (E28 build-2: the prompt would lock the player)', rr_ok
+      and all(any('quest %d: instance battle QB%d needs OF_QB_PROMPT=1' % qb in l for l in lines) for qb in ((65665, 15), (66005, 29)))
+      and any('quest 65856: instance battle QB18 is marked waive:false' in l for l in lines) and not any('quest 66086 is not installed' in l for l in lines)
+      and 66086 not in rr and any('quest 66086: instance battle QB37 needs OF_QB_PROMPT=1' in l for l in lines), (rr, lines[:6]))
 
 print('QB INSTANCE FRONT %d/%d' % (sum(1 for _, c in res if c), len(res)))
 sys.exit(0 if all(c for _, c in res) else 1)

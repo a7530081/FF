@@ -1,0 +1,549 @@
+#!/usr/bin/env python3
+"""E28 quest-var-sync: per-quest quest-variable table data/original-client/quests/quest-vars.json from the local quest Lua static decode.
+
+Spec: work/e28/specs/quest-var-sync.md (sections 4, 12). Reads only local files (no network, nothing written outside the output):
+  data/story/scenes/<id>.json                    client-lua-static hooks IsAnnounce / IsAcceptEvent / GetTodoArgs, defines, scenes
+  data/original-client/quests/scenes/<id>.json   scene map: interactions, unusedScenes, eventItemVars
+  quest definitions                              playable.json, e27-*/<id>.json (integrated lane definitions), trial/<id>.json,
+                                                 definitions-e25d.json (first hit wins; the source is recorded per quest)
+  trade-multi.json, intro-tour.json              rows that own the same nibbles (copied/compared, never overridden)
+  work/e27/lanes/arr-quest-status-v2.json        the 521 2.0 quest ids (scope)
+Every input is recorded with its sha256.
+
+    python tools/story/build_quest_vars.py            # write the table
+    python tools/story/build_quest_vars.py --check    # exit 1 when the file on disk differs from a fresh build
+    python tools/story/build_quest_vars.py --stats    # print the spec section 12 counts
+
+Labels: target gates, ToDo maxima and event-item nibbles are client-lua-static; "per target nibble set on credit", item seeds, the repeat
+scene rule and the completion rule 8 are INFERRED (spec section 4). Nothing here was observed in the client.
+"""
+import argparse
+import glob
+import hashlib
+import json
+import os
+import re
+import sys
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+QDIR = os.path.join(ROOT, 'data', 'original-client', 'quests')
+LUA_DIR = os.path.join(ROOT, 'data', 'story', 'scenes')
+MAP_DIR = os.path.join(QDIR, 'scenes')
+OUT = os.path.join(QDIR, 'quest-vars.json')
+SCOPE = os.path.join(ROOT, 'work', 'e27', 'lanes', 'arr-quest-status-v2.json')
+RECORD_DIRS = [os.path.join(ROOT, 'data', 'story', 'msq', 'quests'), os.path.join(ROOT, 'data', 'story', 'quests', 'quests')]   # itemsUsed (local-sheet)
+UI8 = ['UI8AL', 'UI8AH', 'UI8BL', 'UI8BH', 'UI8CL', 'UI8CH', 'UI8DL', 'UI8DH', 'UI8EL', 'UI8EH', 'UI8FL', 'UI8FH']
+SERVED_STEP = {'talk', 'use-emote', 'interact-eobj', 'deliver-item'}
+REPEAT_KINDS = {'turn', 'wait', 'animation', 'talk', 'return'}
+
+SEQ_RE = re.compile(r'GetQuestSequence\([^)]*\)\)\s*==\s*SEQ_(\w+)')
+TARGET_RE = re.compile(r'\bp[34]\s*==\s*([A-Z]+\d+)\b')
+GATE_RE = re.compile(r'\b(\d+)\s*<=\s*p1:GetQuestUI8([A-F][LH])\(')
+ANY_VAR_RE = re.compile(r'GetQuestUI8([A-F][LH])\(')
+BIT_RE = re.compile(r'GetQuestBitFlag')
+
+
+def rel(p):
+    return os.path.relpath(p, ROOT).replace(os.sep, '/')
+
+
+def sha(p):
+    with open(p, 'rb') as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
+def load(p):
+    with open(p, encoding='utf-8') as f:
+        return json.load(f)
+
+
+def strip_negated(cond):
+    """Remove `not (...)` groups (balanced parentheses) so only the positive conjuncts remain."""
+    out, i = [], 0
+    while i < len(cond):
+        if cond.startswith('not (', i):
+            depth, j = 0, i + 4
+            while j < len(cond):
+                if cond[j] == '(':
+                    depth += 1
+                elif cond[j] == ')':
+                    depth -= 1
+                    if depth == 0:
+                        break
+                j += 1
+            i = j + 1
+            continue
+        out.append(cond[i])
+        i += 1
+    return ''.join(out)
+
+
+def seq_value(tok):
+    if tok == 'FINISH':
+        return 255
+    return int(tok) if tok.isdigit() else None
+
+
+def hook_rows(lua, name):
+    """[(seq, define, result, gate (var, threshold) | None, unparsed)] of one target hook."""
+    rows = []
+    for st in (lua.get('hooks', {}).get(name) or {}).get('steps', []):
+        cond = st.get('condition')
+        args = st.get('args') or []
+        if not cond or not args or not isinstance(args[0], bool):
+            continue
+        pos = strip_negated(cond)
+        sm = SEQ_RE.search(pos)
+        tm = TARGET_RE.findall(pos)
+        if not sm or len(tm) != 1:
+            continue
+        seq = seq_value(sm.group(1))
+        gates = GATE_RE.findall(pos)
+        other = [v for v in ANY_VAR_RE.findall(pos)]
+        unparsed = (len(gates) != len(other)) or bool(BIT_RE.search(pos)) or len(gates) > 1
+        gate = ('UI8' + gates[0][1], int(gates[0][0])) if len(gates) == 1 else None
+        rows.append((seq, tm[0], bool(args[0]), gate, unparsed))
+    return rows
+
+
+def todo_args(lua):
+    """{index: (var, max)} from GetTodoArgs (client-lua-static); index from `p2 == N`."""
+    out = {}
+    for st in (lua.get('hooks', {}).get('GetTodoArgs') or {}).get('steps', []):
+        cond = st.get('condition') or ''
+        args = st.get('args') or []
+        m = re.search(r'\bp2\s*==\s*(\d+)', strip_negated(cond))
+        if not m or len(args) != 2 or not isinstance(args[0], dict):
+            continue
+        vm = ANY_VAR_RE.search(args[0].get('expr') or '')
+        if vm and isinstance(args[1], int):
+            out[int(m.group(1))] = ('UI8' + vm.group(1), int(args[1]))
+    return out
+
+
+def definition_sources():
+    srcs = [('playable.json', {q['questId']: q for q in load(os.path.join(QDIR, 'playable.json'))['quests']})]
+    for d in sorted(glob.glob(os.path.join(QDIR, 'e27-*'))):
+        m = {}
+        for f in sorted(glob.glob(os.path.join(d, '*.json'))):
+            try:
+                q = load(f)
+            except ValueError:
+                continue
+            if isinstance(q, dict) and isinstance(q.get('questId'), int) and 'steps' in q:
+                m[q['questId']] = q
+        if m:
+            srcs.append((rel(d) + '/', m))
+    m = {}
+    for f in sorted(glob.glob(os.path.join(QDIR, 'trial', '*.json'))):
+        q = load(f)
+        if isinstance(q, dict) and isinstance(q.get('questId'), int) and 'steps' in q:
+            m[q['questId']] = q
+    srcs.append(('trial/', m))
+    srcs.append(('definitions-e25d.json', {q['questId']: q for q in load(os.path.join(QDIR, 'definitions-e25d.json'))['quests']}))
+    return srcs
+
+
+def find_def(srcs, qid):
+    for name, m in srcs:
+        if qid in m:
+            return name, m[qid]
+    return None, None
+
+
+def step_of(defn, seq):
+    for s in (defn or {}).get('steps', []):
+        if s.get('seq') == seq:
+            return s
+    return None
+
+
+def prev_step(defn, seq):
+    seqs = [s['seq'] for s in (defn or {}).get('steps', [])]
+    if seq not in seqs:
+        return None
+    i = seqs.index(seq)
+    return defn['steps'][i - 1] if i > 0 else None
+
+
+def eobj_ids(st):
+    out = []
+    for t in (st or {}).get('targetEobj') or []:
+        if isinstance(t, int):
+            out.append(t)
+        elif isinstance(t, dict):
+            v = t.get('eobjId', t.get('eobjBaseId'))
+            if isinstance(v, int):
+                out.append(v)
+    return out
+
+
+def sheet_counters(st):
+    """Counters the step already owns: kill counters and the sheet ToDo counter with qty > 1."""
+    owned = {k.get('counter') for k in (st or {}).get('kills', []) if k.get('counter')}
+    best = None
+    for t in (st or {}).get('todos') or []:
+        if (t.get('qty') or 0) > 1 and t.get('counter') in UI8 and (best is None or t['qty'] > best[1]):
+            best = (t['counter'], t['qty'])
+    if best:
+        owned.add(best[0])
+    return owned, best
+
+
+def lua_scene(lua, n):
+    for sc in lua.get('scenes', []):
+        if sc.get('scene') == n:
+            return sc
+    return None
+
+
+def speakers(lua, nums):
+    out = set()
+    for n in nums:
+        sc = lua_scene(lua, n)
+        for st in (sc or {}).get('steps', []):
+            if st.get('kind') == 'talk' and st.get('speakerKey'):
+                out.add(st['speakerKey'])
+    return out
+
+
+def trade_count(lua, scene_nums, item_define):
+    total = 0
+    for n in scene_nums:
+        for st in (lua_scene(lua, n) or {}).get('steps', []):
+            a = st.get('args') or []
+            if st.get('method') == 'NpcTrade' and len(a) >= 5 and isinstance(a[3], dict) and a[3].get('define') == item_define and isinstance(a[4], int):
+                total += a[4]
+    return total
+
+
+def record_items(qid):
+    """(eventItemIds of the quest record's itemsUsed (local-sheet ITEM# -> EventItem), record path) or (set(), None)."""
+    for d in RECORD_DIRS:
+        p = os.path.join(d, '%d.json' % qid)
+        if os.path.isfile(p):
+            return {i.get('eventItemId') for i in load(p).get('itemsUsed') or [] if isinstance(i, dict)}, p
+    return set(), None
+
+
+def build_quest(qid, srcs, trade, intro):
+    lua_p = os.path.join(LUA_DIR, '%d.json' % qid)
+    if not os.path.isfile(lua_p):
+        return None, ('no-lua', 'data/story/scenes/%d.json missing' % qid)
+    lua = load(lua_p)
+    map_p = os.path.join(MAP_DIR, '%d.json' % qid)
+    smap = load(map_p) if os.path.isfile(map_p) else {}
+    defs = lua.get('defines', {})
+    dsrc, defn = find_def(srcs, qid)
+    ann, acc = hook_rows(lua, 'IsAnnounce'), hook_rows(lua, 'IsAcceptEvent')
+    todos = todo_args(lua)
+    inter = smap.get('interactions') or []
+    unused = sorted({u['scene'] for u in smap.get('unusedScenes') or [] if isinstance(u.get('scene'), int)})
+    ev = {}
+    for e in smap.get('eventItemVars') or []:
+        for it in e.get('items') or []:
+            ev.setdefault(e['sequence'], [])
+            if (it['eventItemId'], it['var']) not in [(x['eventItemId'], x['var']) for x in ev[e['sequence']]]:
+                ev[e['sequence']].append(dict(it))
+    seqs = sorted({r[0] for r in ann + acc if r[0] is not None} | set(ev))
+    trow = trade.get(qid)
+    used, rec_p = record_items(qid)
+    out_seqs, refused = [], []
+    for seq in seqs:
+        st = step_of(defn, seq)
+        # ---- targets with an "off when set" gate (ENEMY defines are kill counters: skipped)
+        tg = {}
+        bad = []
+        for hook, rows in (('announce', ann), ('accept', acc)):
+            for (s, define, result, gate, unparsed) in rows:
+                if s != seq or define.startswith('ENEMY'):
+                    continue
+                if unparsed:
+                    bad.append('%s %s: gate not parsed' % (hook, define))
+                    continue
+                if gate is None:
+                    continue
+                if result is not False:
+                    bad.append('%s %s: positive gate (%s %d) is not a completion flag' % (hook, define, gate[0], gate[1]))
+                    continue
+                t = tg.setdefault(define, dict(define=define, gate=gate, hooks=set()))
+                if t['gate'] != gate:
+                    bad.append('%s: hooks disagree on the gate (%s vs %s)' % (define, t['gate'], gate))
+                t['hooks'].add(hook)
+        vars_used = {}
+        for t in tg.values():
+            vars_used.setdefault(t['gate'][0], []).append(t['define'])
+        if len(tg) == 0:
+            kind = 'none'
+        elif len(tg) == 1:
+            kind = 'single'
+        elif len(vars_used) == 1:
+            kind = 'shared'
+        elif all(len(v) == 1 for v in vars_used.values()):
+            kind = 'per-target'
+        else:
+            kind = 'mixed'
+        row = dict(seq=seq, kind=kind)
+        if st is not None:
+            row['stepType'] = st.get('type')
+        # ---- ToDo maxima (rule 7) for this seq: GetTodoArgs indexes listed by the step's todos (sheet index), else all
+        idx = [t.get('index') for t in (st or {}).get('todos') or [] if isinstance(t.get('index'), int)]
+        todo = [dict(index=i, var=todos[i][0], max=todos[i][1]) for i in sorted(idx) if i in todos]
+        if todo:
+            row['todo'] = todo
+        targets = []
+        for define in sorted(tg, key=lambda d: (re.sub(r'\d+$', '', d), int(re.search(r'(\d+)$', d).group(1)))):
+            t = tg[define]
+            dv = defs.get(define) or {}
+            tkind = 'enpc' if define.startswith('ACTOR') else 'eobj' if define.startswith('EOBJECT') else 'eventrange' if define.startswith('EVENTRANGE') else 'other'
+            targets.append(dict(define=define, kind=tkind, id=dv.get('value'), name=dv.get('name'), var=t['gate'][0], threshold=t['gate'][1],
+                                announceOffWhenSet='announce' in t['hooks'], acceptOffWhenSet='accept' in t['hooks']))
+        # ---- repeat scene (rule 4, INFERRED) per target
+        for t in targets:
+            mine = sorted({sc['scene'] for it in inter if it.get('sequence') == seq and it['actor']['id'] == t['id'] for sc in it.get('scenes', [])})
+            t['repeatScene'] = None
+            if not mine:
+                continue
+            others = sorted({min(sc['scene'] for sc in it.get('scenes', [])) for it in inter
+                             if it.get('sequence') == seq and it['actor']['id'] != t['id'] and it.get('scenes')})
+            nxt = min([o for o in others if o > max(mine)], default=10 ** 9)
+            spk = speakers(lua, mine)
+            for u in unused:
+                if not (max(mine) < u < nxt) or not spk:
+                    continue
+                sc = lua_scene(lua, u)
+                if sc is None or speakers(lua, [u]) != spk:
+                    continue
+                if any(s2.get('kind') not in REPEAT_KINDS for s2 in sc.get('steps', [])):
+                    continue
+                t['repeatScene'] = u
+                t['repeatBasis'] = 'unusedScenes, speakers %s = own scenes %s, between %d and %s (rule 4, INFERRED)' % (
+                    sorted(spk), mine, max(mine), nxt if nxt < 10 ** 9 else '-')
+                break
+        # ---- trade counts per target at this seq (rule 5a)
+        items = ev.get(seq, [])
+        for t in targets:
+            its = [it for it in inter if it.get('sequence') == seq and it['actor']['id'] == t['id'] and it.get('handsOverItems')]
+            if its and items:
+                scenes = sorted({sc['scene'] for it in its for sc in it.get('scenes', []) if sc.get('handsOverItems')})
+                n = sum(trade_count(lua, scenes, x['define']) for x in items)
+                if n:
+                    t['tradeCount'] = n
+        if targets:
+            row['targets'] = targets
+        # ---- collision / applicability checks (rule 3) for per-target and mixed rows
+        reasons = list(bad)
+        if kind in ('per-target', 'mixed'):
+            owned, best = sheet_counters(st)
+            item_vars = {x['var'] for x in items}
+            if st is None:
+                reasons.append('no definition step for seq %d (%s)' % (seq, dsrc or 'no definition'))
+            else:
+                if st.get('type') not in SERVED_STEP:
+                    reasons.append('step type %s has no per-target credit path' % st.get('type'))
+                ids = {n['enpcBaseId'] for n in st.get('targetEnpc', [])} | set(eobj_ids(st))
+                for t in targets:
+                    want = 'eobj' if st.get('type') == 'interact-eobj' else 'enpc'
+                    if t['kind'] not in ('enpc', 'eobj'):
+                        reasons.append('%s is a %s target (credited outside Credit)' % (t['define'], t['kind']))
+                    elif t['kind'] != want:
+                        reasons.append('%s is an %s target, but a %s step credits only %s targets' % (t['define'], t['kind'], st.get('type'), want))
+                    elif t['id'] not in ids:
+                        reasons.append('%s %s is not a target of the definition step' % (t['define'], t['id']))
+                    if t['var'] in owned:
+                        reasons.append('%s gate %s equals a kill / sheet ToDo counter of the step' % (t['define'], t['var']))
+                    if t['var'] in item_vars:
+                        reasons.append('%s gate %s equals an event-item nibble of the seq' % (t['define'], t['var']))
+                gate_vars = {t['var'] for t in targets}
+                for td in todo:
+                    if td['max'] > 0 and td['var'] in gate_vars:
+                        reasons.append('ToDo %d counter %s is also a target gate' % (td['index'], td['var']))
+                    if td['max'] > 0 and td['var'] not in gate_vars and td['max'] > len(targets):
+                        reasons.append('ToDo %d max %d exceeds the %d gated targets' % (td['index'], td['max'], len(targets)))
+                if best and best[1] > len(targets):
+                    reasons.append('sheet ToDo qty %d exceeds the %d gated targets' % (best[1], len(targets)))
+        # ---- event-item seeds (rule 5) and per-credit collection (5b)
+        st_owned, _ = sheet_counters(st)
+        lua_todo_vars = {td['var'] for td in todo if td['max'] > 0}
+        gate_vars = {t['var'] for t in targets}
+        item_rows = []
+        for x in items:
+            r = dict(eventItemId=x['eventItemId'], var=x['var'], define=x.get('define'))
+            if seq == 0:
+                r.update(seed=None, seedBasis='seq 0 is the accept sequence (never sent)')
+                item_rows.append(r)
+                continue
+            clash = x['var'] in st_owned or x['var'] in lua_todo_vars or x['var'] in gate_vars
+            if clash:
+                r.update(seed=None, seedBasis='refused: nibble %s also used by a counter or target gate of the seq' % x['var'])
+                item_rows.append(r)
+                continue
+            tr = [it for it in inter if it.get('sequence') == seq and it.get('handsOverItems')]
+            scenes = sorted({sc['scene'] for it in tr for sc in it.get('scenes', []) if sc.get('handsOverItems')})
+            n = trade_count(lua, scenes, x.get('define'))
+            if n:
+                r.update(seed=min(n, 15), seedBasis='rule 5a: sum of NpcTrade counts of scenes %s (INFERRED)' % scenes)
+            else:
+                pv = prev_step(defn, seq)
+                pitems = ev.get(pv['seq'], []) if pv else []
+                if pv and pv.get('type') == 'interact-eobj' and any(p['eventItemId'] == x['eventItemId'] for p in pitems):
+                    _, pbest = sheet_counters(pv)
+                    q = pbest[1] if pbest else max(1, len(eobj_ids(pv)))
+                    r.update(seed=min(q, 15), seedBasis='rule 5b carry: %d collected at seq %d (INFERRED)' % (q, pv['seq']))
+                elif scenes and x['eventItemId'] in used:
+                    actors = sorted({it['actor']['id'] for it in tr})
+                    k = len(actors) if len(items) == 1 else 1
+                    r.update(seed=min(k, 15), seedBasis='rule 5c: itemsUsed lists the item; seq %d trades in scenes %s with %d NPC(s); count per trade not decoded '
+                             '(GetNpcTradeItemInfo reads the Quest sheet): 1 per NPC%s (INFERRED)' % (seq, scenes, len(actors), '' if len(items) == 1 else ', several items: 1 each'))
+                    if len(items) == 1:
+                        for t in targets:
+                            if t['id'] in actors and not t.get('tradeCount'):
+                                t['tradeCount'] = 1
+                else:
+                    r.update(seed=None, seedBasis='OPEN: no trade at this seq and no collection at the previous seq')
+            if st is not None and st.get('type') == 'interact-eobj':
+                r['perCredit'] = 1
+            item_rows.append(r)
+        if item_rows:
+            row['items'] = item_rows
+        # trade-multi rows own their nibbles: compare only
+        if trow:
+            for s0 in trow.get('seeds', []):
+                if s0['seq'] == seq:
+                    mine = next((i for i in item_rows if i['var'] == s0['var']), None)
+                    if mine is not None:
+                        if mine.get('seed') is not None and mine['seed'] != s0['count']:
+                            mine['ownRule'] = mine['seedBasis']
+                        mine.update(seed=s0['count'], seedBasis='copied from trade-multi.json (that row owns this nibble): ' + s0.get('basis', ''))
+        sheet_counted = False
+        if kind == 'shared':
+            # E28 hook 1 of work/e27/lanes/msq-b/FINAL/READY.md: one nibble counts the distinct targets (66379, 66496, 66499, 66155 seq 2);
+            # the gate threshold must equal the number of targets and every Lua ToDo with a maximum must be that same counter and maximum.
+            owned, best = sheet_counters(st)
+            var = targets[0]['var']
+            thr = {t['threshold'] for t in targets}
+            if st is None:
+                reasons.append('no definition step for seq %d (%s)' % (seq, dsrc or 'no definition'))
+            else:
+                if st.get('type') not in SERVED_STEP:
+                    reasons.append('step type %s has no shared credit path' % st.get('type'))
+                ids = {n['enpcBaseId'] for n in st.get('targetEnpc', [])} | set(eobj_ids(st))
+                want = 'eobj' if st.get('type') == 'interact-eobj' else 'enpc'
+                for t in targets:
+                    if t['kind'] != want:
+                        reasons.append('%s is a %s target, a %s step credits only %s targets' % (t['define'], t['kind'], st.get('type'), want))
+                    elif t['id'] not in ids:
+                        reasons.append('%s %s is not a target of the definition step' % (t['define'], t['id']))
+                if thr != {len(targets)}:
+                    reasons.append('gate thresholds %s differ from the %d targets' % (sorted(thr), len(targets)))
+                if var in {x['var'] for x in items}:
+                    reasons.append('shared gate %s equals an event-item nibble of the seq' % var)
+                if var in {k.get('counter') for k in st.get('kills', [])}:
+                    reasons.append('shared gate %s equals a kill counter' % var)
+                for td in todo:
+                    if td['max'] > 0 and (td['var'] != var or td['max'] != len(targets)):
+                        reasons.append('ToDo %d (%s max %d) is not the shared counter' % (td['index'], td['var'], td['max']))
+                sheet_counted = bool(best and best[0] == var and best[1] >= len(targets))
+        if kind in ('per-target', 'mixed', 'shared') and reasons:
+            row['status'] = 'refused'
+        elif sheet_counted and not reasons:
+            row['status'] = 'sheet-counted'   # the sheet ToDo qty already counts the targets (existing rule): nothing for this capability
+        else:
+            row['status'] = 'ok'
+        if reasons:
+            row['reasons'] = reasons
+            if row['status'] == 'refused':
+                refused.append(dict(questId=qid, seq=seq, reasons=reasons))
+        out_seqs.append(row)
+    # keep-variant safety: no nibble with two different roles across sequences
+    roles = {}
+    for r in out_seqs:
+        for t in r.get('targets', []):
+            roles.setdefault(t['var'], set()).add('gate')
+        for i in r.get('items', []):
+            roles.setdefault(i['var'], set()).add('item')
+        for td in r.get('todo', []):
+            if td['max'] > 0:
+                roles.setdefault(td['var'], set()).add('todo')
+        st = step_of(defn, r['seq'])
+        for k in (st or {}).get('kills', []):
+            if k.get('counter'):
+                roles.setdefault(k['counter'], set()).add('kill')
+    q = dict(questId=qid, nativeId=lua.get('nativeId'), name=lua.get('name'), source=rel(lua_p),
+             sceneMap=rel(map_p) if smap else None, record=rel(rec_p) if rec_p else None, definitionSource=dsrc, introOwned=qid in intro, tradeMultiOwned=qid in trade,
+             keepSafe=all(len(v) == 1 for v in roles.values()), seqs=out_seqs)
+    return q, None
+
+
+def build():
+    scope_doc = load(SCOPE)
+    ids = sorted(q['id'] for q in scope_doc['quests'])
+    srcs = definition_sources()
+    trade = {q['questId']: q for q in load(os.path.join(QDIR, 'trade-multi.json'))['quests']}
+    intro = {q['questId'] for q in load(os.path.join(QDIR, 'intro-tour.json'))['quests']}
+    inputs = {rel(SCOPE): sha(SCOPE)}
+    for p in [os.path.join(QDIR, 'playable.json'), os.path.join(QDIR, 'definitions-e25d.json'), os.path.join(QDIR, 'trade-multi.json'),
+              os.path.join(QDIR, 'intro-tour.json')] + sorted(glob.glob(os.path.join(QDIR, 'e27-*', '*.json'))) + sorted(glob.glob(os.path.join(QDIR, 'trial', '*.json'))):
+        inputs[rel(p)] = sha(p)
+    quests, missing, refused = [], [], []
+    for qid in ids:
+        q, miss = build_quest(qid, srcs, trade, intro)
+        if q is None:
+            missing.append(dict(questId=qid, reason=miss[1]))
+            continue
+        for p in (q['source'], q['sceneMap'], q['record']):
+            if p:
+                inputs[p] = sha(os.path.join(ROOT, p))
+        if not any(r['kind'] != 'none' or r.get('items') for r in q['seqs']):
+            continue
+        quests.append(q)
+        refused += [dict(questId=q['questId'], seq=r['seq'], reasons=r['reasons']) for r in q['seqs'] if r['status'] == 'refused']
+    return dict(schema='quest-vars/1', generatedBy='tools/story/build_quest_vars.py', spec='work/e28/specs/quest-var-sync.md',
+                labels=dict(gates='client-lua-static (IsAnnounce/IsAcceptEvent false under `T <= UI8xx`)', todo='client-lua-static GetTodoArgs',
+                            items='client-lua-static eventItemVars; seeds INFERRED (rule 5)', repeatScene='INFERRED (rule 4)',
+                            completion='INFERRED rule 8 (every gate satisfied)'),
+                scope='%d 2.0 quests of %s' % (len(ids), rel(SCOPE)), inputs=dict(sorted(inputs.items())),
+                quests=quests, refused=refused, noLua=missing)
+
+
+def text(doc):
+    return json.dumps(doc, ensure_ascii=False, indent=1) + '\n'
+
+
+def stats(doc):
+    a = {'per-target': set(), 'mixed': set(), 'shared': set(), 'single': set()}
+    for q in doc['quests']:
+        for r in q['seqs']:
+            if r['kind'] in a:
+                a[r['kind']].add(q['questId'])
+    return dict(groupA=len(a['per-target'] | a['mixed']), **{k: len(v) for k, v in a.items()},
+                refusedSeqs=len(doc['refused']), quests=len(doc['quests']),
+                actionable=sum(1 for q in doc['quests'] for r in q['seqs'] if r['kind'] in ('per-target', 'mixed') and r['status'] == 'ok'),
+                sharedActionable=sum(1 for q in doc['quests'] for r in q['seqs'] if r['kind'] == 'shared' and r['status'] == 'ok'))
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    ap.add_argument('--check', action='store_true')
+    ap.add_argument('--stats', action='store_true')
+    a = ap.parse_args(argv)
+    doc = build()
+    t = text(doc)
+    if a.stats:
+        print(json.dumps(stats(doc), ensure_ascii=False))
+    if a.check:
+        cur = open(OUT, encoding='utf-8', newline='').read() if os.path.isfile(OUT) else None
+        if cur != t:
+            print('quest-vars.json differs from a fresh build')
+            return 1
+        print('quest-vars.json reproduces byte for byte (%d quests)' % len(doc['quests']))
+        return 0
+    if not a.stats:
+        with open(OUT, 'w', encoding='utf-8', newline='\n') as f:
+            f.write(t)
+        print('written %s: %d quests, %d refused seqs' % (rel(OUT), len(doc['quests']), len(doc['refused'])))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

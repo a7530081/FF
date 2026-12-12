@@ -29,6 +29,9 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     /// host instance. StationBattleEnter (questId, questBattleId, npc, eobj, instance) answers the op "battle-enter" (OF_QUEST_BATTLE).</summary>
     public bool StationEventEnemies { get; set; }
     public Func<int, int, int, int, int, QuestOutcome>? StationBattleEnter { get; set; }
+    /// <summary>E28 qb-entry-ct9003: quest-op "battle-check" (questId, questBattleId, npc, eobj, instance), side-effect free (StationTrial.BattleCheck);
+    /// set together with StationBattleEnter. Without it the op stays "unknown-op".</summary>
+    public Func<int, int, int, int, int, QuestOutcome>? StationBattleCheck { get; set; }
     private bool EventEnemiesOn => EventEnemiesEnabled || StationEventEnemies;
     public void RefreshSpawns()
     {
@@ -99,6 +102,8 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         "abandon" when EventEnemiesOn => runs.QuestAbandon(op("quest-abandon"), q),
                         // E26-stations (OF_QUEST_BATTLE=prompt|aid-win on this host; without it the op stays "unknown-op" as before)
                         "battle-enter" when StationBattleEnter is not null => StationBattleEnter(q, I("questBattleId"), npc, I("eobj"), I("instance")),
+                        // E28 qb-entry-ct9003: asked by the front at the client's CT 9003, before it answers the prompt; never changes the quest
+                        "battle-check" when StationBattleCheck is not null => StationBattleCheck(q, I("questBattleId"), npc, I("eobj"), I("instance")),
                         // E26-intro (host switch OF_QUEST_INTRO=1 attaches the table; without it IntroHandles is false and the arms below answer as before)
                         "accept" when runs.IntroHandles(q) => runs.QuestIntroAccept(op("quest-intro-accept"), q, npc),
                         "intro-todo" when runs.IntroHandles(q) => runs.QuestIntroTodo(op("quest-intro-todo"), q, (string?)m["kind"] ?? "", npc, I("aetheryte")),
@@ -120,7 +125,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         _ => new QuestOutcome(name, q, false, "unknown-op", null, false, false, null, [])
                     };
                     if (!o.Accepted) say($"quests: {name} {q} refused: {o.Reason}");
-                    if (o.Accepted) RefreshSpawns();
+                    if (o.Accepted && name != "battle-check") RefreshSpawns();
                     return QuestResult(ctx, o);
                 }
                 case "shop-op":

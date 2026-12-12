@@ -59,7 +59,11 @@ public sealed class IntroTourTable
 public static class QuestSwitches
 {
     public static readonly string[] Names = ["OF_QUEST_INTRO", "OF_OPENING", "OF_SCENES_NEW", "OF_QUEST_ALLOW_HANDOVER", "OF_QUEST_CUTSCENE_FLAGS", "OF_QUEST_TEST_AID",
-        "OF_QUEST_LOCK_INTERIM", "OF_QUEST_EXP_V0", "OF_NO_QUESTS", "OF_EVENTS"];
+        "OF_QUEST_LOCK_INTERIM", "OF_QUEST_EXP_V0", "OF_NO_QUESTS", "OF_EVENTS",
+        // E28 quest-var-sync (QuestVars.Switches, same order)
+        "OF_QUEST_VARS", "OF_QUEST_VARS_COMPLETE", "OF_QUEST_VARS_SEED", "OF_QUEST_VARS_ADVANCE", "OF_QUEST_VARS_RETALK",
+        // E28 qb-entry-ct9003 (QuestBattlePrompt; the instance-mode switches it needs are printed by the STATION / QB lines)
+        "OF_QB_PROMPT", "OF_QB_PROMPT_WIRE"];
 
     public static string Line(Func<string, string?>? env = null)
     {

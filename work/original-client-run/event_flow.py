@@ -62,6 +62,18 @@ try:
     import trade_multi as tm   # noqa: E402  (E27-handover: multi-NPC hand-over, every hook below is a no-op unless OF_QUEST_TRADE_MULTI=1)
 except ImportError:   # pragma: no cover
     tm = None
+try:
+    import quest_vars as qv   # noqa: E402  (E28 quest-var-sync: per-target nibbles, every hook below is a no-op unless OF_QUEST_VARS=1)
+except ImportError:   # pragma: no cover
+    qv = None
+try:
+    import qb_prompt as qbp   # noqa: E402  (E28 qb-entry-ct9003: the quest-battle capability token, served only with OF_QB_PROMPT=1 + instance mode)
+except ImportError:   # pragma: no cover
+    qbp = None
+try:
+    import event_abort as eab   # noqa: E402  (E28 event-abort-cleanup: the capability token, served only while OF_EVENT_ABORT is on)
+except ImportError:   # pragma: no cover
+    eab = None
 
 # ---------------------------------------------------------------- constants
 INVALID = ep.INVALID_ACTOR
@@ -373,11 +385,39 @@ def scene_interaction(docs, qid, st, base=None):
     return None
 
 
-SUPPORTED_CAPABILITIES = {'guild-join', 'scene-zone-move', 'hand-over', 'cutscene'}   # E20: hand-over still needs OF_QUEST_ALLOW_HANDOVER=1
+SUPPORTED_CAPABILITIES = {'guild-join', 'scene-zone-move', 'hand-over', 'cutscene', 'quest-var-sync', 'quest-battle', 'event-abort-cleanup'}   # E20: hand-over still needs OF_QUEST_ALLOW_HANDOVER=1
+
+
+def served_capabilities():
+    """E28: the listed capabilities the front serves now; quest-var-sync only while OF_QUEST_VARS=1, quest-battle only while
+    qb_prompt.capability_on() (OF_QB_PROMPT=1 + OF_QUEST_BATTLE=instance + OF_DUTY=1); the rules host QuestCatalog.Served applies the same
+    rule. Every other listed capability is served as before."""
+    out = set(SUPPORTED_CAPABILITIES - {'quest-var-sync'}) if qv is None else set(qv.served(SUPPORTED_CAPABILITIES))
+    if qbp is None or not qbp.capability_on():
+        out.discard('quest-battle')
+    if eab is None or not eab.on():   # E28 build-3: event-abort-cleanup only while OF_EVENT_ABORT is on (no quest definition carries the token)
+        out.discard('event-abort-cleanup')
+    return out
+
+
+def battle_prompt_unanswered(qid, st, base):
+    """E28 build-2: True when the legacy talk path would play a quest-battle prompt scene of step `st` for NPC `base` while no CT 9003 answer is
+    served for that quest (qb_prompt off, or its battle not served). The E26 station modes OF_QUEST_BATTLE=prompt / aid-win keep today's path."""
+    if not any(i.get('startsQuestBattle') and i.get('actorId') in (base, None) for i in (st or {}).get('interactions', [])):
+        return False
+    if (os.environ.get('OF_QUEST_BATTLE') or '').strip().lower() in ('prompt', 'aid-win'):
+        return False
+    return not (qbp is not None and qbp.capability_on() and qbp.quest_served(qid))
 
 
 def unsupported_capabilities(q):
-    return sorted(set(q.get('capabilities') or []) - SUPPORTED_CAPABILITIES)
+    """The closed capabilities of plan `q`. E28 qb-entry-ct9003: `quest-battle` is served per quest only (qb_prompt.quest_served: its battle is
+    an instance-bindings.json battle the instance host can serve), mirrored by QuestCatalog.Reachable on the rules host."""
+    caps = set(q.get('capabilities') or [])
+    out = caps - served_capabilities()
+    if 'quest-battle' in caps and 'quest-battle' not in out and not (qbp is not None and qbp.quest_served(q.get('questId'))):
+        out.add('quest-battle')
+    return sorted(out)
 
 
 def _available(plans, mirror, qid):
@@ -665,7 +705,7 @@ class EventFlow:
         if intro is not None:
             intro.install(plans, self.log)   # E26-intro (OF_QUEST_INTRO=1 only)
         if tm is not None:
-            tm.install(self, SUPPORTED_CAPABILITIES)   # E27-handover (OF_QUEST_TRADE_MULTI=1 only)
+            tm.install(self, served_capabilities())   # E27-handover (OF_QUEST_TRADE_MULTI=1 only)
 
     # ---- plumbing
     def _start(self, s, step):
@@ -938,6 +978,24 @@ class EventFlow:
             self._finish(s, step, result=0)
         return step
 
+    def abort_all(self, result=0):
+        """E28 event-abort-cleanup (work/e28/specs/event-abort-cleanup.md 3.6): finish every open session with its echo (handler, type, arg),
+        nested children (ctx['parent']) before their parents, every SceneRun marked done. Returns (step, sessions): `sessions` lists each session
+        that was open, in the order its EventFinish went out (the parent cascade of _finish included), for the front's abort registry."""
+        step = Step()
+        snap = list(self.open.values())
+        order = [s for s in snap if s.ctx.get('parent') is not None] + [s for s in snap if s.ctx.get('parent') is None]
+        for s in order:
+            if self.open.get(s.handler) is not s:   # already closed by a child's cascade: never a second EventFinish
+                continue
+            self._finish(s, step, result)
+        done = []
+        for h in step.finished:
+            s = next((x for x in snap if x.handler == h and x not in done), None)
+            if s is not None:
+                done.append(s)
+        return step, done
+
     # ---- quest packets (718 / 419 / 820 / rewards)
     def _apply_quest_msg(self, msg, step):
         if tm is not None:
@@ -949,6 +1007,8 @@ class EventFlow:
             slot, entry = entry_from_msg(e)
             step.packets.append(pk('UpdateQuest', ep.update_quest(slot, entry)))
             self.mirror.apply_entry(e)
+            if qv is not None and qv.on():   # E28 (OF_QUEST_VARS=1 only): one QUESTVARS line per 718
+                step.notes.append(qv.log_line(slot, e))
         if msg.get('cleared'):
             q = int(msg['questId'])
             slot = self.mirror.active.get(q, {}).get('slot', msg.get('slot', 0))
@@ -1009,6 +1069,8 @@ class EventFlow:
         act = self.mirror.active.get(qid)
         if intro is not None and intro.route(self, s, step, qid, base, act):   # E26-intro (OF_QUEST_INTRO=1 only)
             return
+        if qv is not None and act is not None and qv.on() and qv.pre_route(self, s, step, qid, base, act):   # E28 (OF_QUEST_VARS=1 only)
+            return
         if tm is not None and act is not None and tm.pre_route(self, s, step, qid, base, act):   # E27-handover (OF_QUEST_TRADE_MULTI=1 only)
             return
         if act is None:
@@ -1041,6 +1103,11 @@ class EventFlow:
             step.notes.append('quest %d seq %d: nothing to do with NPC %s' % (qid, act['seq'], base))
             self._finish(s, step)
             return
+        if battle_prompt_unanswered(qid, st, base):   # E28 build-2: an active quest whose battle prompt nobody answers would lock the player (live3 item 3)
+            step.notes.append('quest %d seq %d: NPC %s plays a quest-battle prompt and the CT 9003 answer is off (OF_QB_PROMPT=1 + OF_QUEST_BATTLE=instance '
+                              '+ OF_DUTY=1); finished without the scene' % (qid, act['seq'], base))
+            self._finish(s, step)
+            return
         s.ctx.update(mode='report' if st['type'] == 'report' else 'talk', quest=qid, seq=act['seq'])
         s.scenes = [dict(scene=x['scene'], flags=0, params=[], reward=x['reward'], completed=x['completed']) for x in st['scenes']]
         if not s.scenes:
@@ -1066,6 +1133,8 @@ class EventFlow:
             mode = s.ctx['mode']
             if intro is not None and mode == intro.MODE:   # E26-intro
                 return intro.on_return(self, s, step, cur, params)
+            if qv is not None and mode == qv.MODE:   # E28 quest-var-sync repeat scene (only pre_route sets this mode)
+                return qv.on_return(self, s, step, cur, params)
             if mode == 'accept':
                 if cur.get('offer') or (not any(x.get('offer') for x in s.scenes) and cur.get('accepted')):
                     if params and params[0] == 1:

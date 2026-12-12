@@ -58,7 +58,7 @@ JsonObject Msg(QuestHost host, string op, int quest, string extra = "") =>
     {
         var station = new StationTrial(sw, quests, s, _ => Op(), said.Add);
         host.StationEventEnemies = station.EventEnemies;
-        if (station.BattleMode is not null) host.StationBattleEnter = station.BattleEnter;
+        if (station.BattleMode is not null) { host.StationBattleEnter = station.BattleEnter; host.StationBattleCheck = station.BattleCheck; }   // E28: + battle-check
     }
     return (host, said, spawns);
 }
@@ -99,7 +99,7 @@ Check("the_environment_is_read_by_main_only_and_never_by_the_quest_host", () =>
 
 Check("capability_lists_and_catalog_are_untouched_and_the_trial_quests_stay_unreachable", () =>
 {
-    True(QuestCatalog.FrontServedCapabilities.SetEquals(new[] { "guild-join", "scene-zone-move", "hand-over", "cutscene" }), "four served capabilities");
+    True(QuestCatalog.FrontServedCapabilities.SetEquals(new[] { "guild-join", "scene-zone-move", "hand-over", "cutscene", "quest-var-sync", "quest-battle", "event-abort-cleanup" }), "seven listed capabilities (E28 + quest-var-sync, served only with OF_QUEST_VARS=1; + quest-battle, served only with OF_QB_PROMPT=1 in instance mode, per quest; + event-abort-cleanup, served only with OF_EVENT_ABORT on, carried by no quest)");
     True(!QuestHost.EventEnemiesEnabled, "the served-capability switch of the K1 wiring is still off");
     Eq(plain.Quests.Count + install.Length, merged.Quests.Count, "merged = playable + the not-listed pilots");
     foreach (var q in plain.Quests.Values) Eq(plain.Reachable(q.Id), merged.Reachable(q.Id), $"reachable {q.Id}");
@@ -122,6 +122,8 @@ Check("off_battle_enter_is_unknown_op_and_no_event_enemy_is_spawned_or_credited"
     True((bool)Msg(host, "accept", 66079, ",\"npc\":1002626")["accepted"]!, "accept 66079 (accept never checks capabilities)");
     var r = Msg(host, "battle-enter", 66079, ",\"questBattleId\":35,\"eobj\":2001582,\"instance\":4081044");
     True(!(bool)r["accepted"]! && (string)r["reason"]! == "unknown-op", "battle-enter: " + r["reason"]);
+    var c = Msg(host, "battle-check", 66079, ",\"questBattleId\":35,\"eobj\":2001582,\"instance\":4081044,\"kind\":10");
+    True(host.StationBattleCheck is null && !(bool)c["accepted"]! && (string)c["reason"]! == "unknown-op", "E28 battle-check off: unknown-op (" + c["reason"] + ")");
     Eq(1, Seq(s, 66079), "quest unchanged");
     True((bool)Msg(host, "accept", 65938, ",\"npc\":1003239")["accepted"]!, "accept 65938");
     host.Sync(); host.RefreshSpawns();
@@ -218,6 +220,11 @@ Check("battle_prompt_mode_refuses_and_changes_nothing", () =>
     Eq("wrong-battle", (string)Msg(host, "battle-enter", 66079, ",\"questBattleId\":36,\"eobj\":2001582")["reason"]!, "a battle of another quest");
     Eq("not-active", (string)Msg(host, "battle-enter", 65938, ",\"questBattleId\":35")["reason"]!, "inactive quest");
     Eq("unknown-quest", (string)Msg(host, "battle-enter", 1, ",\"questBattleId\":35")["reason"]!, "unknown quest");
+    // E28 qb-entry-ct9003: the CT 9003 check answers the same refusal and changes nothing
+    var c = Msg(host, "battle-check", 66079, ",\"questBattleId\":35,\"eobj\":2001582,\"instance\":4081044,\"kind\":10");
+    True(!(bool)c["accepted"]! && (string)c["reason"]! == StationTrial.NotServed && (string)c["op"]! == "battle-check" && (long)c["ctx"]! == 7, c.ToJsonString());
+    Eq("wrong-battle", (string)Msg(host, "battle-check", 66079, ",\"questBattleId\":36,\"eobj\":2001582")["reason"]!, "check: a battle of another quest");
+    Eq(1, Seq(s, 66079), "quest unchanged by the checks");
 });
 
 Check("battle_aid_win_passes_the_prompt_step_and_the_battle_step_once", () =>
@@ -229,6 +236,10 @@ Check("battle_aid_win_passes_the_prompt_step_and_the_battle_step_once", () =>
     True(!(bool)bad["accepted"]! && (string)bad["reason"]! == "wrong-eobj" && Seq(s, 66079) == 1, "wrong object: refused, quest unchanged (" + bad["reason"] + ")");
     var none = Msg(host, "battle-enter", 66079, ",\"questBattleId\":35");
     True(!(bool)none["accepted"]! && (string)none["reason"]! == "prompt-step-not-passable" && Seq(s, 66079) == 1, "no object named: refused");
+    // E28 qb-entry-ct9003: battle-check accepts the passable prompt without touching the quest, refuses the unpassable one
+    var ck = Msg(host, "battle-check", 66079, ",\"questBattleId\":35,\"eobj\":2001582,\"instance\":4081044,\"kind\":10");
+    True((bool)ck["accepted"]! && ck["reason"] is null && ck["entry"] is null && Seq(s, 66079) == 1, "check accepted, quest unchanged: " + ck.ToJsonString());
+    Eq("prompt-step-not-passable", (string)Msg(host, "battle-check", 66079, ",\"questBattleId\":35")["reason"]!, "check with no object named");
     var r = Msg(host, "battle-enter", 66079, ",\"questBattleId\":35,\"eobj\":2001582,\"instance\":4081044");
     True((bool)r["accepted"]! && (string)r["op"]! == "battle-enter" && (int)r["entry"]!["seq"]! == 255, r.ToJsonString());
     Eq(255, Seq(s, 66079), "report step");

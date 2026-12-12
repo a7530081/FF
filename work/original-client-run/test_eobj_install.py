@@ -279,7 +279,7 @@ check('negative: trial quests NOT named by S1 stay out of the plans (65915, 6593
 check('negative: no listed quest changed (only the S1 quests carry stationTrial; capability lists untouched)',
       sorted(q for q, x in p.quests.items() if 'stationTrial' in x) == [65913, 66003]
       and all(p.get(q)['capabilities'] == PLAYABLE[q]['capabilities'] for q in PLAYABLE if q != 66079 and p.get(q) is not None)
-      and evf.SUPPORTED_CAPABILITIES == {'guild-join', 'scene-zone-move', 'hand-over', 'cutscene'})
+      and evf.SUPPORTED_CAPABILITIES == {'guild-join', 'scene-zone-move', 'hand-over', 'cutscene', 'quest-var-sync', 'quest-battle', 'event-abort-cleanup'})
 check('negative: 66003 is not offered below Lv5 or without 66002', not evf._available(bridge(134, completed=[66002], level=4).evflow.plans, bridge(134, completed=[66002], level=4).evmirror, 66003)
       and not evf._available(bridge(134, level=5).evflow.plans, bridge(134, level=5).evmirror, 66003))
 env(SCENES_NEW='1', QUEST_TRIAL=S2, QUEST_EOBJ='1')

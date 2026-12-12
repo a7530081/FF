@@ -185,6 +185,9 @@ def instance_prompt(qid, st, it):
     b = instance_quests().get(qid)
     if b is None or st is None or int(st.get('seq', -1)) != int(b['promptSeq']):
         return False
+    import qb_prompt as _qbp     # E28 build-2: no prompt scene without the CT 9003 answer (OF_QB_PROMPT=1 + instance + OF_DUTY=1), else live3 item 3 lock
+    if not _qbp.capability_on():
+        return False
     return any((sc.get('startsQuestBattle') or {}).get('questBattleId') == b['questBattleId'] for sc in it.get('scenes', []))
 
 
@@ -213,6 +216,22 @@ def apply(plans, supported, log=None, path=None):
         return changed
     entries = dict(allow_list(path))
     for qid, b in instance_quests().items():     # E27 quest-battle (instance mode only): the battle capability of the instance quests
+        if b.get('waive') is False:              # E28 (E27 review S7): a battle marked waive:false keeps its quest closed (e.g. 65856 seq 3 has no scene)
+            log('STATION quest %d: instance battle QB%d is marked waive:false (%s); its capability is not waived'
+                % (qid, b['questBattleId'], b.get('waiveReason') or 'instance-bindings.json'))
+            continue
+        try:
+            import qb_prompt as _qbp       # E28 build-2: the same enemy gate as the instance host (bound, or names=candidate); lazy import (no cycle)
+        except ImportError:   # pragma: no cover
+            _qbp = None
+        if _qbp is not None and not _qbp.capability_on():   # E28 build-2: without the CT 9003 answer the prompt scene locks the player (live3 item 3)
+            log('STATION quest %d: instance battle QB%d needs OF_QB_PROMPT=1 + OF_QUEST_BATTLE=instance + OF_DUTY=1 (the CT 9003 prompt answer); '
+                'its capability is not waived' % (qid, b['questBattleId']))
+            continue
+        if _qbp is not None and not _qbp.battle_entry_served(b):
+            log('STATION quest %d: instance battle QB%d does not pass the enemy gate (not every enemy bound%s); its capability is not waived'
+                % (qid, b['questBattleId'], ', OF_QB_BIND=strict' if (os.environ.get('OF_QB_BIND') or '').strip().lower() == 'strict' else ''))
+            continue
         entries.setdefault(qid, dict(questId=qid, listed=False, instanceBattle=b['questBattleId']))
     for qid, entry in sorted(entries.items()):
         q = plans.quests.get(qid)
@@ -500,6 +519,8 @@ def route_quest_eobj(flow, s, step, entry):
     if act is None:
         return stop('quest is not active')
     seq = act['seq']
+    if getattr(evf, 'qv', None) is not None and evf.qv.on() and evf.qv.pre_route(flow, s, step, qid, base, act, what='object'):
+        return   # E28 quest-var-sync (OF_QUEST_VARS=1 only): an object whose own nibble is set is not credited again
     st = flow.plans.step(qid, seq)
     it = pick_interaction(flow.scene_docs, qid, seq, base)
     if st is None or it is None:

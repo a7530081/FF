@@ -178,7 +178,7 @@ check('the two trial files carry the closed token hand-over-multi and no kill ro
       TRIAL[66207]['capabilities'] == ['hand-over', tm.TOKEN] and TRIAL[65856]['capabilities'] == ['hand-over', 'quest-battle', tm.TOKEN]
       and all(not s['kills'] for q in TRIAL.values() for s in q['steps']))
 check('the token is in neither capability list, and the two lists are still identical (tools/claude/check_capabilities.py)',
-      tm.TOKEN not in evf.SUPPORTED_CAPABILITIES and evf.SUPPORTED_CAPABILITIES == {'guild-join', 'scene-zone-move', 'hand-over', 'cutscene'}
+      tm.TOKEN not in evf.SUPPORTED_CAPABILITIES and evf.SUPPORTED_CAPABILITIES == {'guild-join', 'scene-zone-move', 'hand-over', 'cutscene', 'quest-var-sync', 'quest-battle', 'event-abort-cleanup'}
       and subprocess.run([sys.executable, '-B', os.path.join(ROOT, 'tools', 'claude', 'check_capabilities.py'), '--root', ROOT],
                          capture_output=True).returncode == 0)
 

@@ -142,6 +142,21 @@ def main():
                     check(route, ally["param"], {"bnpcName": None, "bnpcNameCandidates": [c["bNpcNameId"] for c in found["bNpcNameCandidates"]]},
                           ally["displayName"])
 
+    # E28 build-2: the solo instanced quest battles (data/original-client/quest-battles/instance-bindings.json, OF_QUEST_BATTLE=instance):
+    # every enemy the host spawns under its bound name (status bound, bindingLevel data = blk-qb-enemies, nameplate check OPEN) against
+    # its BNpcName row; candidate rows (shown only under the test token names=candidate) against their candidate row.
+    instance = PROJECT / "data/original-client/quest-battles/instance-bindings.json"
+    if instance.exists():
+        for battle in read(instance.relative_to(PROJECT))["battles"]:
+            route = f"quest-battle-instance.{battle['questBattleId']}"
+            for enemy in battle["enemies"]:
+                if enemy.get("status") == "bound":
+                    check(route, enemy["param"], {"bnpcName": enemy["bnpcNameId"]}, enemy.get("name"))
+                elif enemy.get("candidate"):
+                    check(route, enemy["param"], {"bnpcName": enemy["candidate"]["bnpcNameId"]}, enemy["candidate"].get("name"))
+                quest_battle_status.append(dict(route=route, id=enemy["param"], bnpcName=enemy.get("bnpcNameId"), display=enemy.get("name"),
+                                                nameStatus=enemy.get("status") + ("/" + enemy["bindingLevel"] if enemy.get("bindingLevel") else "")))
+
     report = dict(
         passed=not issues, questBattleNameStatus=quest_battle_status, nativeSheet="BNpcName", sources=names.sources,
         fieldModelSources=bases.sources + models.sources,

@@ -40,7 +40,11 @@ MODE = 'intro'
 
 # the quest switches both ends print once at start (rules host: src/Reimagined.Runs/IntroTour.cs QuestSwitches.Names, same order)
 QUEST_SWITCHES = ('OF_QUEST_INTRO', 'OF_OPENING', 'OF_SCENES_NEW', 'OF_QUEST_ALLOW_HANDOVER', 'OF_QUEST_CUTSCENE_FLAGS', 'OF_QUEST_TEST_AID',
-                  'OF_QUEST_LOCK_INTERIM', 'OF_QUEST_EXP_V0', 'OF_NO_QUESTS', 'OF_EVENTS')
+                  'OF_QUEST_LOCK_INTERIM', 'OF_QUEST_EXP_V0', 'OF_NO_QUESTS', 'OF_EVENTS',
+                  # E28 quest-var-sync (quest_vars.SWITCHES, same order)
+                  'OF_QUEST_VARS', 'OF_QUEST_VARS_COMPLETE', 'OF_QUEST_VARS_SEED', 'OF_QUEST_VARS_ADVANCE', 'OF_QUEST_VARS_RETALK',
+                  # E28 qb-entry-ct9003 (qb_prompt.SWITCH / WIRE)
+                  'OF_QB_PROMPT', 'OF_QB_PROMPT_WIRE')
 UI8 = ['UI8AL', 'UI8AH', 'UI8BL', 'UI8BH', 'UI8CL', 'UI8CH', 'UI8DL', 'UI8DH', 'UI8EL', 'UI8EH', 'UI8FL', 'UI8FH']   # = event_flow.UI8_VARS
 
 _cache = {}      # path -> ({quest id: row}, {"qid:scene": flags}) ; data only, the switch itself is read on every call

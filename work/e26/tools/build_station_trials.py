@@ -37,7 +37,7 @@ OUT_LIST = os.path.join(Q, 'station-trial.json')
 # capability -> the default-off switch that waives it on the front (station_flow.CAP_SWITCH must agree; test_station_flow.py checks it)
 CAP_SWITCH = {'eobj-interact': 'OF_QUEST_EOBJ', 'quest-battle': 'OF_QUEST_BATTLE', 'event-enemies': 'OF_QUEST_EVENT_ENEMIES', 'emote': 'OF_QUEST_EMOTE'}
 # capabilities both sides already serve (event_flow.SUPPORTED_CAPABILITIES / ClientQuests FrontServedCapabilities); test_station_flow.py checks it
-SERVED = ('cutscene', 'guild-join', 'hand-over', 'scene-zone-move')
+SERVED = ('cutscene', 'guild-join', 'hand-over', 'quest-var-sync', 'scene-zone-move')   # = event_flow.SUPPORTED_CAPABILITIES (E28 + quest-var-sync)
 
 # The allow-list. Only quests whose rules AND data are complete enough for an engineering trial; every other station quest is in NOT_LISTED.
 # why = which capability the quest pilots (free text for the owner, no player-visible string).
@@ -62,7 +62,7 @@ NOT_LISTED = [
     (66002, 'K2 step (event enemy + talk targets) never completes by kills; OutsideRange listener; emote + eobj + hand-over'),
     (66005, 'QB29 prompt is a non-completing order-dp interaction of NPC 1002648 inside a talk step; NPCs 1002649 / 1002650 unplaced; QB29 start null'),
     (65939, 'quest-placed kill row 3929855 has no spawner; seq 2 lists EObj 2001260 twice with two completing interactions'),
-    (66086, 'seq 1 is typed talk (NPC 1003996) while the QB37 prompt is on EObj 2001853; that scene is also a fade-out without fade-in'),
+    (66086, 'not a station route: E28 build-2 registered it in playable.json with the QB37 prompt on NPC 1003996 (gap-data-1 HOOKS 2); its battle is the instance path (instance-bindings.json), not this allow-list'),
     (65843, 'kill rows with neither counter nor event enemy: QuestCatalog.Load throws (counter policy OPEN)'),
     (65856, 'seq 3 has no scene; QB18 prompt on NPC 1002952 inside a step whose talk target is 1002955'),
     (66039, 'event enemy BNpcBase 187 has no BNpcName: QuestCatalog.Load throws; blocked by the monster-name rule'),

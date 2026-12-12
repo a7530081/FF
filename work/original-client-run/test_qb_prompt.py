@@ -1,0 +1,489 @@
+"""E28 qb-entry-ct9003 engineering checks of qb_prompt.py and its bridge_front / event_flow hooks (switch OF_QB_PROMPT=1, default off; spec
+work/e28/specs/qb-entry-ct9003.md section 7). No sockets, no client, no rules host: bridge_front.BridgeConn methods run on a fake connection
+(the test_station_flow.py harness), the client's packets are the live3 bytes or synthetic, the rules answers are synthetic.
+Nothing here proves client behaviour: whether the reply opens the Yes/No window is OPEN (work/e28/live-checklist.md).
+Run: work/original-client-study/venv/Scripts/python.exe -B test_qb_prompt.py"""
+import json
+import os
+import struct
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+for k in ('OF_QB_PROMPT', 'OF_QB_PROMPT_WIRE', 'OF_DUTY', 'OF_QB_WIRE'):
+    os.environ.pop(k, None)
+import argparse      # noqa: E402
+import threading     # noqa: E402
+import types         # noqa: E402
+import bridge_front as bf         # noqa: E402
+import event_flow as evf          # noqa: E402
+import event_packets as ep        # noqa: E402
+import e3_exp as e3               # noqa: E402
+import station_flow as stn        # noqa: E402
+import qb_prompt as qbp                     # noqa: E402
+import duty_director as ddr                 # noqa: E402
+
+R = []
+
+
+def check(name, ok, info=''):
+    R.append(bool(ok))
+    print(('PASS ' if ok else 'FAIL ') + name + ((' :: ' + str(info)) if info and not ok else ''))
+
+
+LANE = ('OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_CAST', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER', 'OF_QUEST_EOBJ_CARRIER', 'OF_QUEST_BATTLE',
+        'OF_QUEST_EVENT_ENEMIES', 'OF_QUEST_EMOTE', 'OF_QUEST_TRIAL', 'OF_SCENES_NEW', 'OF_QUEST_ALLOW_HANDOVER',
+        'OF_QB_PROMPT', 'OF_QB_PROMPT_WIRE', 'OF_DUTY', 'OF_QB_WIRE', 'OF_QB_BIND', 'OF_DUTY_WIRE',
+        'OF_OPENING', 'OF_QUEST_INTRO', 'OF_QUEST_SCENE_FLAGS', 'OF_QUEST_VARS', 'OF_QUEST_CUTSCENE_FLAGS')
+for k in LANE + ('OF_SCENE_PROBE', 'OF_QUEST_INTRO', 'OF_OPENING', 'OF_NPC_SPAWN', 'OF_NPC_EOBJ', 'OF_EVENTS', 'OF_TRAVEL', 'OF_QUEST_CUTSCENE_FLAGS',
+                 'OF_QUEST_RANGE', 'OF_ROOM_WARP', 'OF_QUEST_SCENE_FLAGS', 'OF_OPENING_EXIT', 'OF_QUEST_VARS'):
+    os.environ.pop(k, None)
+
+
+def env(**kw):
+    """Set exactly these switches (keys without the OF_ prefix); everything else of this lane is cleared."""
+    for k in LANE:
+        os.environ.pop(k, None)
+    for k, v in kw.items():
+        if v is not None:
+            os.environ['OF_' + k] = str(v)
+
+
+class FakeConn:
+    actor = 0x10000005
+
+    def __init__(self):
+        self.sent = []
+        self.zs = types.SimpleNamespace(chara={})
+
+    def ipc(self, name, payload, opcode=None, src=None):
+        self.sent.append((name, opcode, bytes(payload), src))
+
+
+class FakeLink:
+    def __init__(self):
+        self.msgs = []
+        self.conn = None
+
+    def send(self, **m):
+        self.msgs.append(m)
+
+
+def bridge(territory, active=(), completed=(), level=10):
+    b = object.__new__(bf.BridgeConn)
+    b.c = FakeConn(); b.lock = threading.Lock(); b.logs = []; b.L = b.logs.append   # a plain Lock as in BridgeConn: a hook that takes it twice deadlocks here too
+    b.link = FakeLink(); b.a = argparse.Namespace(territory=territory, e3_load=set(), e3_move=False)
+    b.free = list(range(1, 200)); b.next_id = 0x40000001; b.pos = (0.0, 0.0, 0.0); b.rot = 0.5
+    b.in_world = True; b.zoning = False; b.evflow = None; b.evmirror = None; b.player = 0x10000005
+    b.actors = {}; b.models = {}
+    b.send = lambda name, payload, src=None: b.c.sent.append((name, None, bytes(payload), src))
+    b.r_quest_state(dict(type='quest-state', active=[entry(q, s, slot=i) for i, (q, s) in enumerate(active)], completed=list(completed), attuned=[],
+                         level=level, jobId=3))
+    b.build_logs = list(b.logs)
+    b.c.sent.clear(); b.link.msgs.clear(); b.logs.clear()
+    return b
+
+
+def entry(quest, seq, slot=0, counters=None):
+    return dict(slot=slot, quest=quest, seq=seq, flags=0, acceptJob=3, vars=[0] * 6, counters=counters or {})
+
+
+def names(b):
+    """Packet names in order; the Conditions release that follows every EventFinish (E15) is left out."""
+    return [x[0] for x in b.c.sent if x[0] != 'Conditions']
+
+
+def talk(b, target, handler):
+    b._events_client(766, struct.pack('<QII', target, handler, 0))
+
+
+def ret(b, handler, scene, params, status=0):
+    op = 710 if len(params) <= 2 else 486
+    b._events_client(op, ep.encode_client(op, (handler, scene, status, params)))
+
+
+def answer(b, **kw):
+    """The rules answer to the last quest-op the front sent (echoes its ctx)."""
+    q = [m for m in b.link.msgs if m.get('type') == 'quest-op'][-1]
+    m = dict(type='quest-result', ctx=q['ctx'], op=q['op'], questId=q['questId'], accepted=True, reason=None, slot=0, entry=None, cleared=False,
+             completeFlag=False, reward=None, updated=[])
+    m.update(kw)
+    b.r_quest_result(m)
+    return q
+
+
+def plays(b):
+    return [struct.unpack_from('<H', p, 0xc)[0] for n, _, p, _ in b.c.sent if n == 'EventPlay']
+
+
+def ops(b):
+    return [m for m in b.link.msgs if m.get('type') == 'quest-op']
+
+
+def obj(instance, typ=1):
+    return (typ << 32) | instance
+
+
+TABLET = 4081044                      # 66079 seq 1 object (npcs/134.json), base 2001582
+PLAYABLE = {q['questId']: q for q in evf.load_json(os.path.join(bf.DATA, 'quests', 'playable.json'))['quests']}
+
+
+qbp.TIMERS = False
+CLOCK = [1000.0]
+qbp.CLOCK = lambda: CLOCK[0]
+
+LIVE_CT = bytes.fromhex('2b230000' '00000000' '0a000000' '23000000' '01000000' '00000000' '0000000000000000')   # F54781-F54782 (32 B)
+
+
+def ct(slot=0, kind=10, qb=35, p4=1, cmd=qbp.CMD):
+    return struct.pack('<H2x5IQ', cmd, slot, kind, qb, p4, 0, 0)
+
+
+def client_ct(b, p):
+    """The CT branch of BridgeConn.on_client_ipc (the qb_prompt hook first), without the zone_c base class."""
+    if bf.qbp is not None and bf.qbp.on_client_trigger(b, p):
+        return True
+    return False
+
+
+def acs925(b):
+    return [p for n, o, p, _ in b.c.sent if n == 'ActorControlSelf' and struct.unpack_from('<H', p, 0)[0] == 925]
+
+
+def qops(b, op):
+    return [m for m in b.link.msgs if m.get('type') == 'quest-op' and m.get('op') == op]
+
+
+def check_answer(b, accepted=True, reason=None):
+    q = qops(b, 'battle-check')[-1]
+    b.r_quest_result(dict(type='quest-result', ctx=q['ctx'], op='battle-check', questId=q['questId'], accepted=accepted, reason=reason, slot=0,
+                          entry=None, cleared=False, completeFlag=False, reward=None, updated=[]))
+    return q
+
+
+def prompt_bridge(**kw):
+    env(**dict(dict(SCENES_NEW='1', QUEST_EOBJ='1', QUEST_BATTLE='aid-win', QB_PROMPT='1'), **kw))
+    b = bridge(134, active=[(66079, 1)], completed=[65999])
+    talk(b, obj(TABLET), 66079)
+    return b
+
+
+# ============================================================================================== 0. switches and decode
+for v, want in ((None, False), ('0', False), ('yes', False), ('1', True)):
+    env(QB_PROMPT=v)
+    check('on(): OF_QB_PROMPT=%r -> %s' % (v, want), qbp.on() == want)
+env(QB_PROMPT='1', QB_PROMPT_WIRE=' reply=IPC748 , dialog=0,bogus, yes=ct823')
+t = qbp.tokens()
+check('tokens: read per call, lower-cased, unknown words kept for one log line', t['reply'] == 'ipc748' and t['dialog'] == '0' and t['yes'] == 'ct823'
+      and t['refuse'] == 'dialog' and t['_unknown'] == ['bogus'], t)
+check('live payload L2 decodes to slot 0, kind 10, qb 35, p4 1', qbp.decode(LIVE_CT) == (0x232B, 0, 10, 35, 1, 0))
+for e, want in ((dict(QB_PROMPT='1'), False), (dict(QB_PROMPT='1', QUEST_BATTLE='instance'), False), (dict(QB_PROMPT='1', DUTY='1'), False),
+                (dict(QUEST_BATTLE='instance', DUTY='1'), False), (dict(QB_PROMPT='1', QUEST_BATTLE='instance', DUTY='1'), True)):
+    env(**e)
+    check('capability_on() with %s -> %s (and the quest-battle token in served_capabilities() the same)' % (sorted(e), want),
+          qbp.capability_on() == want and (('quest-battle' in evf.served_capabilities()) == want))
+
+# ============================================================================================== 1. off = identical
+def replay():
+    b = bridge(134, active=[(66079, 1)], completed=[65999])
+    talk(b, obj(TABLET), 66079)
+    b.on_client_ipc_ct = client_ct(b, LIVE_CT)
+    b._events_expire()
+    ret(b, 66079, 3, [1])
+    b.r_quest_result(dict(type='quest-result', ctx=0x51B00001, op='battle-check', questId=66079, accepted=True, reason=None, entry=None))
+    if ops(b):
+        answer(b, accepted=False, reason='quest-battle-entry-not-served')
+    return [(n, o, p) for n, o, p, _ in b.c.sent], list(b.link.msgs), b.build_logs + b.logs, b.on_client_ipc_ct
+
+
+for label, kw in (('unset', {}), ('OF_QB_PROMPT=0', dict(QB_PROMPT='0')), ('OF_QB_PROMPT=yes', dict(QB_PROMPT='yes'))):
+    env(SCENES_NEW='1', QUEST_EOBJ='1', QUEST_BATTLE='aid-win', **kw)
+    a = replay()
+    keep = (bf.qbp, evf.qbp)
+    bf.qbp = evf.qbp = None
+    try:
+        n = replay()
+    finally:
+        bf.qbp, evf.qbp = keep
+    check('off (%s): CT 9003 not consumed; packets (bytes), rules messages and log lines identical with the module present and with '
+          'bridge_front.qbp = event_flow.qbp = None (%d packets, %d messages, %d lines)' % (label, len(a[0]), len(a[1]), len(a[2])),
+          a == n and a[3] is False and not any('QB PROMPT' in x for x in a[2]), [k for k in range(4) if a[k] != n[k]])
+
+# ============================================================================================== 2. kinds not answered
+b = prompt_bridge()
+for kind in (9, 12):
+    client_ct(b, ct(kind=kind))
+check('kinds 9 and 12: logged, not consumed, no rules message, no packet', not qops(b, 'battle-check') and not acs925(b)
+      and sum('not a quest-battle request' in x for x in b.logs) == 2)
+check('another CT command is not consumed', client_ct(b, ct(cmd=3)) is False)
+
+# ============================================================================================== 3. 66079: the live case end to end (aid-win)
+b = prompt_bridge()
+first = (names(b), plays(b))
+consumed = client_ct(b, LIVE_CT)
+q = qops(b, 'battle-check')
+check('66079 stele: EventStart + EventPlay 3 (the prompt)', first == (['EventStart', 'EventPlay'], [3]), first)
+check('CT 9003 (live bytes) is consumed and sends exactly one quest-op battle-check {66079, 35, seq 1, eobj 2001582, instance 4081044, kind 10}',
+      consumed and len(q) == 1 and (q[0]['questId'], q[0]['questBattleId'], q[0]['seq'], q[0]['eobj'], q[0]['instance'], q[0]['kind'], q[0]['npc'])
+      == (66079, 35, 1, 2001582, TABLET, 10, 0) and q[0]['ctx'] >= qbp.CTX_BASE, q)
+check('no reply before the rules answer', not acs925(b))
+n0 = len(b.c.sent)
+check_answer(b, True)
+r = acs925(b)
+check('accepted -> exactly one ActorControlSelf p_acs(925, 0, 10, 35, 1, 0, 0), 32 B, every byte; no EventFinish yet',
+      r == [ddr.p_acs(925, 0, 10, 35, 1, 0, 0)] and len(r[0]) == 32 and r[0] == bytes.fromhex('9d030000' '00000000' '0a000000' '23000000' '01000000' + '00' * 12)
+      and 'EventFinish' not in names(b) and b.evflow.open.get(66079) is not None, (r, names(b)))
+check('the battle-check answer never reached event_flow (no UpdateQuest, no note about an unmatched ctx)', names(b)[n0:] == ['ActorControlSelf']
+      and not any('matches no open session' in x for x in b.logs))
+check('log lines: CT 9003 ..., check -> accepted, reply acs925', any('QB PROMPT CT 9003 slot 0 kind 10 qb 35 p4 1 -> session 0x1021f scene 3' in x for x in b.logs)
+      and any('QB PROMPT check -> accepted' in x for x in b.logs) and any('QB PROMPT reply acs925' in x for x in b.logs), b.logs)
+client_ct(b, LIVE_CT)
+check('the same slot again: at most one reply per (session, slot)', len(acs925(b)) == 1 and len(qops(b, 'battle-check')) == 1)
+ret(b, 66079, 3, [1])
+o = qops(b, 'battle-enter')
+check('then Yes ([1]) -> today\'s battle-enter {35, eobj 2001582, instance 4081044}', len(o) == 1 and (o[0]['questBattleId'], o[0]['eobj'], o[0]['instance']) == (35, 2001582, TABLET), o)
+answer(b, entry=entry(66079, 255))
+check('aid-win answer: one EventFinish, UpdateQuest, mirror at 255 (the existing path)', names(b).count('EventFinish') == 1 and b.evmirror.active[66079]['seq'] == 255)
+
+# ============================================================================================== 4. slot echo, kind 11
+b = prompt_bridge()
+client_ct(b, ct(slot=3))
+check_answer(b, True)
+check('the slot is echoed: CT p1 3 -> ACS p1 3', acs925(b) == [ddr.p_acs(925, 3, 10, 35, 1, 0, 0)])
+b = prompt_bridge()
+run = b.evflow.open[66079].ctx['run']
+run.by_scene[3] = dict(run.by_scene[3], requestKind=11)
+client_ct(b, ct(kind=11))
+check_answer(b, True)
+check('kind 11 (requestKind 11, the 70057/70058/70127 shape): ACS p2 11, p3 qb, p4 flag, p5 0', acs925(b) == [ddr.p_acs(925, 0, 11, 35, 1, 0, 0)]
+      and qops(b, 'battle-check')[0]['kind'] == 11)
+
+# ============================================================================================== 5. carriers and dialog flag
+for tok in ('ac921', 'ipc748', 'ipc206', 'ipc845'):
+    b = prompt_bridge(QB_PROMPT_WIRE='reply=' + tok)
+    client_ct(b, LIVE_CT)
+    check_answer(b, True)
+    last = b.c.sent[-1]
+    if tok == 'ac921':
+        ok = last[0] == 'ActorControl' and last[2] == e3.p_actor_control(925, 0, 10, 35, 1) and last[3] is None
+    else:
+        op = int(tok[3:])
+        ok = last[1] == op and len(last[2]) == 32 and struct.unpack_from('<IIB', last[2], 0) == (0, 10, 2) and struct.unpack_from('<2I', last[2], 0xc) == (35, 1) \
+            and last[2][0x14:] == bytes(12) and last[2][9:12] == bytes(3)
+    check('reply=%s: the section 2.2 packet (from the player; count 2 at +8, params at +0xc for the IPC family)' % tok, ok and not acs925(b), last)
+k11 = qbp.reply_packet(1, 11, 5063, 1, 7, 'ipc845')
+check('IPC family, kind 11: count 3 and params [qb, flag, p2]', struct.unpack_from('<IIB', k11[2], 0) == (1, 11, 3) and struct.unpack_from('<3I', k11[2], 0xc) == (5063, 1, 7))
+b = prompt_bridge(QB_PROMPT_WIRE='dialog=0')
+client_ct(b, LIVE_CT); check_answer(b, True)
+check('dialog=0 -> flag 0', acs925(b) == [ddr.p_acs(925, 0, 10, 35, 0, 0, 0)])
+b = prompt_bridge(QB_PROMPT_WIRE='check=none')
+client_ct(b, LIVE_CT)
+check('check=none: reply at once, no rules message', acs925(b) == [ddr.p_acs(925, 0, 10, 35, 1, 0, 0)] and not qops(b, 'battle-check'))
+
+# ============================================================================================== 6. refusal policies
+b = prompt_bridge(QUEST_BATTLE='prompt')
+client_ct(b, LIVE_CT); check_answer(b, False, 'quest-battle-entry-not-served')
+check('refuse=dialog (default): the reply is sent anyway', acs925(b) == [ddr.p_acs(925, 0, 10, 35, 1, 0, 0)] and any('check -> refused (quest-battle-entry-not-served)' in x for x in b.logs))
+ret(b, 66079, 3, [1])
+answer(b, accepted=False, reason='quest-battle-entry-not-served')
+fin = [p for n, _, p, _ in b.c.sent if n == 'EventFinish']
+check('refuse=dialog then Yes: battle-enter refused -> EventFinish result 0, then one SystemLogMessage line; quest unchanged',
+      fin == [ep.event_finish(66079, 1, 0, 0)[1]] and names(b)[-1] == 'SystemLogMessage' and b.evmirror.active[66079]['seq'] == 1 and not b.evflow.open
+      and any('Yes refused by the rules (quest-battle-entry-not-served)' in x for x in b.logs), names(b))
+b = prompt_bridge(QUEST_BATTLE='prompt', QB_PROMPT_WIRE='refuse=ff')
+client_ct(b, LIVE_CT); check_answer(b, False, 'quest-battle-entry-not-served')
+check('refuse=ff: flag 0xFF', acs925(b) == [ddr.p_acs(925, 0, 10, 35, 0xFF, 0, 0)])
+b = prompt_bridge(QUEST_BATTLE='prompt', QB_PROMPT_WIRE='refuse=finish')
+client_ct(b, LIVE_CT)
+CLOCK[0] = 2000.0
+check_answer(b, False, 'quest-battle-entry-not-served')
+fin = [p for n, _, p, _ in b.c.sent if n == 'EventFinish']
+check('refuse=finish: no reply, EventFinish (result 0) at once, session closed', not acs925(b) and fin == [ep.event_finish(66079, 1, 0, 0)[1]] and not b.evflow.open)
+n0 = len(b.c.sent)
+CLOCK[0] = 2001.0; qbp.tick(b)
+check('unlock: nothing before UNLOCK_CHECK_S', len(b.c.sent) == n0)
+CLOCK[0] = 2002.5; qbp.tick(b)
+rec = b.c.sent[n0:]
+check('unlock step 2 after 2 s without a return: EventStart (target type 0) + EventPlay scene 1, the live3 L5 bytes',
+      [x[0] for x in rec] == ['EventStart', 'EventPlay'] and rec[0][2][:16] == bytes.fromhex('94453e00' '00000000' '1f020100' '01000000')
+      and rec[0][2] == ep.event_start(0x3E4594, 0x1021F, 1, 0, 0)[1] and rec[1][2] == ep.event_play(0x3E4594, 0x1021F, 1, (), 0)[1], rec)
+n0 = len(b.c.sent)
+qbp.tap(b, 710, bytes.fromhex('1f020100' '0100' '39' '00' + '00' * 8))    # F59750: scene 1 status 0x39, count 0
+fin = b.c.sent[n0:]
+check('the client 0x39 return -> EventFinish `1f020100 01 00 ...` + Conditions 792 byte0 0 (F59751-F59753)',
+      [x[0] for x in fin] == ['EventFinish', 'Conditions'] and fin[0][2] == bytes.fromhex('1f020100' '0100' '0000' '00000000' '00000000') and fin[1][2] == bytes(16)
+      and not b.__dict__.get('qbp_unlock'), fin)
+b = prompt_bridge(QUEST_BATTLE='prompt', QB_PROMPT_WIRE='refuse=finish,unlock=recipe')
+client_ct(b, LIVE_CT); check_answer(b, False, 'x')
+check('unlock=recipe: no EventFinish first, the recipe at once', [x[0] for x in b.c.sent][-2:] == ['EventStart', 'EventPlay'] and names(b).count('EventFinish') == 0
+      and not b.evflow.open)
+CLOCK[0] = 3000.0
+b = prompt_bridge(QUEST_BATTLE='prompt', QB_PROMPT_WIRE='refuse=finish')
+client_ct(b, LIVE_CT); check_answer(b, False, 'x')
+n0 = len(b.c.sent)
+qbp.tap(b, 710, bytes.fromhex('1f020100' '0300' '38' '02' + '00' * 8))    # F55756: scene 3 status 0x38 after the EventFinish
+CLOCK[0] = 3005.0; qbp.tick(b)
+check('a client return after step 1 ends the unlock (no recipe)', len(b.c.sent) == n0 and not b.__dict__.get('qbp_unlock'))
+
+# ============================================================================================== 7. no session
+env(SCENES_NEW='1', QUEST_EOBJ='1', QUEST_BATTLE='aid-win', QB_PROMPT='1')
+b = bridge(134, active=[(66079, 1)], completed=[65999])
+consumed = client_ct(b, LIVE_CT)
+check('no open event: logged, consumed, no packet, no rules message', consumed and not b.c.sent and not b.link.msgs and any('no open prompt session' in x for x in b.logs))
+b = prompt_bridge()
+s0 = b.evflow.open[66079]
+s0.ctx['run'].cur = 99                                # the session is open but its current scene is not the prompt
+client_ct(b, LIVE_CT)
+check('an open quest session whose current scene is not the prompt: matched by quest only -> no reply, no rules message, unlock (EventFinish result 0)',
+      not acs925(b) and not qops(b, 'battle-check') and names(b).count('EventFinish') == 1 and any('matched by quest only' in x for x in b.logs), b.logs[-3:])
+
+# ============================================================================================== 8. rules silent
+CLOCK[0] = 4000.0
+b = prompt_bridge()
+client_ct(b, LIVE_CT)
+CLOCK[0] = 4000.0 + qbp.RULES_WAIT_S + 0.1; qbp.tick(b)
+check('rules silent beyond RULES_WAIT_S: refusal policy with reason rules-timeout (refuse=dialog: reply anyway)', acs925(b) == [ddr.p_acs(925, 0, 10, 35, 1, 0, 0)]
+      and any('check -> refused (rules-timeout)' in x for x in b.logs))
+check_answer(b, True)
+check('a late answer is dropped (matches no prompt)', len(acs925(b)) == 1 and any('matches no prompt' in x for x in b.logs))
+
+# ============================================================================================== 9. zone change while REPLIED
+b = prompt_bridge()
+client_ct(b, LIVE_CT); check_answer(b, True)
+n0 = len(b.c.sent)
+import zone_c   # noqa: E402,F401  (zone_change imports p_prepare_zoning / p_init_zone from it)
+b.c.zs.overrides = {}
+try:
+    b.zone_change(dict(territory=134, x=1.0, y=2.0, z=3.0, rot=0.0))
+except Exception as e:   # the fake connection has no full zone state; only the order before PrepareZoning matters here
+    pass
+after = [x[0] for x in b.c.sent[n0:]]
+check('zone change while REPLIED: the unlock EventFinish goes out before PrepareZoning', 'EventFinish' in after and
+      ('PrepareZoning' not in after or after.index('EventFinish') < after.index('PrepareZoning')) and any('closed before zone change' in x for x in b.logs), after)
+
+# ============================================================================================== 10. CT 823 and yes=ct823
+CLOCK[0] = 5000.0
+b = prompt_bridge(QB_PROMPT_WIRE='yes=ct823')
+client_ct(b, LIVE_CT); check_answer(b, True)
+client_ct(b, ct(cmd=qbp.CT_823, slot=1, kind=0, qb=0, p4=0))
+check('CT 823 is logged and not consumed', any('QB PROMPT CT 823 p1 1' in x for x in b.logs))
+CLOCK[0] = 5000.0 + qbp.YES_CT823_S + 0.1; qbp.tick(b)
+check('yes=ct823: no return within 3 s -> counted as Yes: battle-enter once', len(qops(b, 'battle-enter')) == 1)
+ret(b, 66079, 3, [1])
+qbp.tick(b)
+check('a later EventReturn does not send a second battle-enter', len(qops(b, 'battle-enter')) == 1)
+b = prompt_bridge()
+client_ct(b, LIVE_CT); check_answer(b, True)
+client_ct(b, ct(cmd=qbp.CT_823, slot=1, kind=0, qb=0, p4=0))
+CLOCK[0] += 10; qbp.tick(b)
+check('yes=return (default): CT 823 alone never counts as Yes', not qops(b, 'battle-enter'))
+
+# ============================================================================================== 11. no reply after EventFinish
+b = prompt_bridge()
+ret(b, 66079, 3, [0])                                 # No: the session finishes
+client_ct(b, LIVE_CT)
+check('CT 9003 after the session finished: no ACS 925, no rules message', not acs925(b) and not qops(b, 'battle-check'))
+b = prompt_bridge()
+client_ct(b, LIVE_CT)
+ret(b, 66079, 3, [0])                                 # No while the check is pending
+check_answer(b, True)
+check('the check answer after the session finished: no reply', not acs925(b) and any('no longer open: no reply' in x for x in b.logs))
+
+# ============================================================================================== 12. hard limit
+CLOCK[0] = 6000.0
+b = prompt_bridge()
+client_ct(b, LIVE_CT); check_answer(b, True)
+CLOCK[0] = 6000.0 + qbp.PROMPT_HARD_LIMIT_S + 1; qbp.tick(b)
+check('no return for PROMPT_HARD_LIMIT_S after the reply: unlock (EventFinish result 0)', names(b).count('EventFinish') == 1 and not b.evflow.open)
+
+# ============================================================================================== 13. per-quest capability gate (front side)
+env(QB_PROMPT='1', QUEST_BATTLE='instance', DUTY='1')
+iq = stn.instance_quests()
+served = qbp.served_quests()
+check('served quests = instance-bindings.json battles whose enemy gate passes and not waive:false: %s' % served,
+      all(qbp.battle_entry_served(iq[q]) for q in served) and all(q in served for q in iq if qbp.battle_entry_served(iq[q])))
+fake = dict(questId=1, enemies=[dict(status='bound', bnpcNameId=5)])
+check('gate: all bound -> served; one candidate -> not without names=candidate; waive:false never; no enemies never',
+      qbp.battle_entry_served(fake) and not qbp.battle_entry_served(dict(fake, enemies=[dict(status='candidate', bnpcNameId=None, candidate=dict(bnpcNameId=9, name='x'))]))
+      and not qbp.battle_entry_served(dict(fake, waive=False)) and not qbp.battle_entry_served(dict(fake, enemies=[])))
+env(QB_PROMPT='1', QUEST_BATTLE='instance', DUTY='1', QB_WIRE='names=candidate')
+check('names=candidate (test token): candidate rows pass', qbp.battle_entry_served(dict(fake, enemies=[dict(status='candidate', candidate=dict(bnpcNameId=9, name='x'))])))
+env(QB_PROMPT='1', QUEST_BATTLE='instance', DUTY='1')
+listed = [q for q in PLAYABLE.values() if 'quest-battle' in (q.get('capabilities') or [])]
+check('every listed quest whose battle is not served keeps quest-battle closed (%d listed with the token)' % len(listed),
+      all(('quest-battle' in evf.unsupported_capabilities(q)) == (q['questId'] not in served) for q in listed))
+env()
+check('off: unsupported_capabilities lists quest-battle for every listed quest with the token', all('quest-battle' in evf.unsupported_capabilities(q) for q in listed))
+
+# ============================================================================================== 14. 66086 under the Play-Trial.cmd switch set
+# Play-Trial.cmd (E28 build-2): OF_OPENING=1 OF_SCENES_NEW=1 OF_QUEST_CUTSCENE_FLAGS=0 OF_QUEST_INTRO=1 OF_QUEST_SCENE_FLAGS=1 OF_QUEST_VARS=1
+# OF_QUEST_ALLOW_HANDOVER=1 + OF_QB_PROMPT=1 OF_QUEST_BATTLE=instance OF_DUTY=1 OF_DUTY_WIRE=spawnid,acs-late
+TRIAL = dict(OPENING='1', SCENES_NEW='1', QUEST_CUTSCENE_FLAGS='0', QUEST_INTRO='1', QUEST_SCENE_FLAGS='1', QUEST_VARS='1', QUEST_ALLOW_HANDOVER='1',
+             QB_PROMPT='1', QUEST_BATTLE='instance', DUTY='1', DUTY_WIRE='spawnid,acs-late')
+cmd = open(os.path.join(HERE, '..', '..', 'Play-Trial.cmd'), encoding='utf-8').read()
+check('Play-Trial.cmd sets exactly this switch set (the one-line-off switch OF_QB_PROMPT is set to 1)',
+      all(('set OF_%s=%s' % (k, v)) in cmd for k, v in TRIAL.items() if k != 'DUTY_WIRE') and 'set OF_DUTY_WIRE=spawnid,acs-late' in cmd)
+GIRL, PAPA = kit_npc = (3970361, 3970164)
+env(**TRIAL)
+check('trial switches: QB37 (66086) is served (every enemy bound at data level), QB18 (65856) is waive:false, QB15/QB29 quests are not registered',
+      qbp.served_quests() == [65665, 66005, 66086] and stn.instance_quests()[65856].get('waive') is False and 65665 not in PLAYABLE and 66005 not in PLAYABLE,
+      qbp.served_quests())
+q66086 = PLAYABLE[66086]
+check('66086 大霸王樹下 is registered with capabilities cutscene + quest-battle and needs 66207', q66086['name'] == '大霸王樹下'
+      and q66086['capabilities'] == ['cutscene', 'quest-battle'] and q66086['requirements']['previous'] == [66207])
+check('trial switches: 66086 has no closed capability', evf.unsupported_capabilities(q66086) == [])
+for label, extra in (('OF_QB_PROMPT=0', dict(QB_PROMPT='0')), ('OF_QB_BIND=strict', dict(QB_BIND='strict')), ('OF_DUTY unset', dict(DUTY=None))):
+    env(**dict(TRIAL, **extra))
+    check('%s: 66086 keeps quest-battle closed' % label, evf.unsupported_capabilities(q66086) == ['quest-battle'], evf.unsupported_capabilities(q66086))
+env(**TRIAL)
+others = {qid: evf.unsupported_capabilities(q) for qid, q in PLAYABLE.items() if qid != 66086}
+env(**dict(TRIAL, QB_PROMPT=None, QUEST_BATTLE=None, DUTY=None, DUTY_WIRE=None))
+before = {qid: evf.unsupported_capabilities(q) for qid, q in PLAYABLE.items() if qid != 66086}
+check('the closed capabilities of every other registered quest are the same with and without the qb switches (%d quests)' % len(others), others == before,
+      [q for q in others if others[q] != before[q]])
+def talk_replay(e):
+    env(**e)
+    b = bridge(134, active=[], completed=[65999], level=10)
+    talk(b, obj(3906890), 66079)                           # 修太爾威爾恩 (Limsa issuer): an ordinary offer, no battle
+    ret(b, 66079, 0, [0])
+    return [(n, o, p) for n, o, p, _ in b.c.sent], list(b.link.msgs)
+a, n = talk_replay(TRIAL), talk_replay(dict(TRIAL, QB_PROMPT=None, QUEST_BATTLE=None, DUTY=None, DUTY_WIRE=None))
+check('an ordinary talk / offer / decline replay at 134 sends the same bytes and rules messages with and without the qb switches (%d packets)' % len(a[0]),
+      a == n and len(a[0]) > 0, (a, n))
+# Only the `set OF_QB_PROMPT=1` line of Play-Trial.cmd REMed (OF_QUEST_BATTLE=instance and OF_DUTY=1 stay): 66086 must not be waived or offered and
+# its prompt scene must not play (a prompt without the CT 9003 answer is the live3 item 3 lock).
+env(**dict(TRIAL, QB_PROMPT=None))
+b = bridge(141, active=[(66086, 1)], completed=[66207], level=4)
+check('OF_QB_PROMPT line off (instance + duty still on): station_flow does not waive 66086 and its plan keeps quest-battle closed',
+      66086 not in (b.evflow.plans.quests[66086].get('stationTrial') or []) and 'quest-battle' in (b.evflow.plans.quests[66086].get('capabilities') or [])
+      and any('quest 66086: instance battle QB37 needs OF_QB_PROMPT=1' in x for x in b.build_logs), [x for x in b.build_logs if '66086' in x])
+talk(b, obj(GIRL), 66086)
+check('OF_QB_PROMPT line off: talking to 穿袍子的少女 plays no QB37 prompt scene 2', 2 not in plays(b), (names(b), plays(b), b.logs))
+b = bridge(141, active=[], completed=[66207], level=4)
+talk(b, obj(PAPA), 66086)
+check('OF_QB_PROMPT line off: 帕帕夏恩 does not offer 66086 (no scene 0)', 0 not in plays(b), (names(b), plays(b), b.logs[-3:]))
+env(**TRIAL)
+b = bridge(141, active=[(66086, 1)], completed=[66207], level=4)
+check('trial: the 66086 flow is built (territory 141) and the build log names the qb prompt line',
+      b.evflow is not None and any('qb prompt on (OF_QB_PROMPT=1)' in x and '66086' in x for x in b.build_logs), [x for x in b.build_logs if 'QB' in x or 'qb' in x])
+talk(b, obj(GIRL), 66086)
+check('66086 seq 1: talk to 穿袍子的少女 (Level 3970361) -> EventStart + EventPlay scene 2 (the QB37 prompt; scene map merged from gap-data-1)',
+      names(b) == ['EventStart', 'EventPlay'] and plays(b) == [2], (names(b), plays(b), b.logs[-4:]))
+client_ct(b, ct(slot=0, kind=10, qb=37, p4=1))
+q = qops(b, 'battle-check')
+check('CT 9003 {0, 10, 37, 1} -> battle-check {66086, 37, seq 1, npc 1003996, eobj 0}', len(q) == 1
+      and (q[0]['questId'], q[0]['questBattleId'], q[0]['seq'], q[0]['npc'], q[0]['eobj'], q[0]['kind']) == (66086, 37, 1, 1003996, 0, 10), q)
+check_answer(b, True)
+check('accepted -> ACS 925 {0, 10, 37, 1}', acs925(b) == [ddr.p_acs(925, 0, 10, 37, 1, 0, 0)])
+ret(b, 66086, 2, [1])
+o = qops(b, 'battle-enter')
+check('Yes -> battle-enter {66086, QB37, seq 1, npc 1003996}; the EventFinish waits for the rules', len(o) == 1
+      and (o[0]['questId'], o[0]['questBattleId'], o[0]['seq'], o[0]['npc']) == (66086, 37, 1, 1003996) and 'EventFinish' not in names(b), o)
+env()
+
+src = open(os.path.join(HERE, 'bridge_front.py'), encoding='utf-8').read()
+check('bridge_front hooks are single guarded lines', src.count('qbp.on_client_trigger(self, p)') == 1 and src.count('qbp.on_rules(self, m)') == 1
+      and src.count('qbp.before_zone(self') == 1 and src.count('qbp.tap(self, op, p)') == 1 and src.count('qbp.tick(self)') == 1)
+env()
+print('qb_prompt checks: %d/%d' % (sum(R), len(R)))
+sys.exit(0 if all(R) else 1)

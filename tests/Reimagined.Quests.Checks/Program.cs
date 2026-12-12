@@ -49,7 +49,8 @@ QuestOutcome Finish(RunService s, int id, int choice = 0) => s.QuestComplete(Op(
 // ------------------------------------------------------------------------------------------------------ data
 Check("catalog_loads_32_playable_quests_with_mapped_counters", () =>   // E15: lane-scenes schema 2 (13 + 5); E19: + 65719 guild join, 65880 join variant; E20: + 4 from lane-batch2-prep; E21: + 8 class-guild joins
 {
-    Eq(187, quests.Quests.Count, "quests");   // E24 IC-QGEN-1: playable.json generated for 2.0 MSQ + Lv1-50 class quests (32 -> 123); E25-C: + 41 (R0: front-served capabilities only); E25-D: + 0 (every newly data-complete quest needs an unserved capability)
+    Eq(189, quests.Quests.Count, "quests");   // E28 build-1: + 66284 橋上的證言 (msq-b lane, capability quest-var-sync); E28 build-2: + 66086 大霸王樹下 (gap-data-1, QB37)
+    // E24 IC-QGEN-1: playable.json generated for 2.0 MSQ + Lv1-50 class quests (32 -> 123); E25-C: + 41 (R0: front-served capabilities only); E25-D: + 0 (every newly data-complete quest needs an unserved capability)
     True(Q(65719).Steps.Count == 1 && Q(65719).Steps[0].Type == "guild-join-dialogue" && Q(65719).StartClassJobId == 0, "65719 single guild-join step, no start-class restriction");
     True(Q(65880).Previous.SequenceEqual([65719]), "65880 needs 65719");
     True(quests.Quests.Values.All(q => q.Steps.SelectMany(s => s.Kills).All(k => k.IsEventEnemy || Array.IndexOf(QuestCatalog.CounterNames, k.Counter) >= 0)), "counters mapped");

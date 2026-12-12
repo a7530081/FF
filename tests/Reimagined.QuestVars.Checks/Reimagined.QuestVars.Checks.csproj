@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup><ProjectReference Include="../../src/Reimagined.Runs/Reimagined.Runs.csproj" /></ItemGroup>
+  <!-- E28 quest-var-sync: the host files are compiled in (they only need Runs), so the code the live host runs is the code checked -->
+  <ItemGroup>
+    <Compile Include="../../src/Reimagined.OriginalFront/QuestHost.cs" />
+    <Compile Include="../../src/Reimagined.OriginalFront/QuestTrial.cs" />
+  </ItemGroup>
+</Project>
