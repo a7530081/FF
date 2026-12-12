@@ -157,3 +157,4 @@
 |蒼天 67878 接取|已交靜態核對，實機 OPEN|[險峻溪谷](hw-base/67878-intro/STATUS.md)|
 |蒼天 67881 七段|已交靜態核對，實機 OPEN|[呼喚土神之聲](hw-base/67881-intro/STATUS.md)|
 |蒼天 67205 至 67692|已交離線重播，實機 OPEN|[蒼天雙副本](hw-base/67205-service/STATUS.md)|
+|蒼天 67890 與 67891|已交靜態核對，實機 OPEN|[終結來臨](hw-base/67890-intro/STATUS.md)|
