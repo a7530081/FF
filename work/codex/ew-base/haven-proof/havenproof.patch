@@ -1,0 +1,69 @@
+diff --git a/src/Reimagined.Runs/EventHavenProof.cs b/src/Reimagined.Runs/EventHavenProof.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/EventHavenProof.cs
+@@ -0,0 +1,64 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    private bool havenproofEnabled;
++    public void AttachHavenProof(bool enabled=false)=>havenproofEnabled=enabled;
++    private bool HavenProofManaged(int id)=>havenproofEnabled && id is 69969 or 69970 or 69972;
++    public sealed record HavenProofRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
++    private static readonly HavenProofRow[] HavenProofRows=[
++        new(69969,1,2,1,1040132,8962158,8962158,0,0,961),
++        new(69969,2,5,1,1040134,8962160,8962160,0,0,961),
++        new(69969,3,6,1,2012151,8962166,8962166,0,0,961),
++        new(69969,4,7,1,1042043,9056733,9056733,0,0,961),
++        new(69969,255,9,1,1040135,8962171,8962171,0,13,961),
++        new(69970,1,2,1,2012153,8962174,8962174,0,0,961),
++        new(69970,2,3,1,1040138,8954911,8954911,0,0,961),
++        new(69970,3,7,1,1040141,8954912,8954910,1,0,961),
++        new(69970,255,26,1,1040138,8954911,8954911,0,28,961),
++        new(69972,1,3,1,2012167,8962227,8962229,1,0,961),
++        new(69972,1,4,1,2012168,8962228,8962229,2,0,961),
++        new(69972,2,6,1,2012169,8962230,8962231,1,0,961),
++        new(69972,3,10,1,2012170,8962232,8962233,1,0,961),
++        new(69972,4,14,1,2012171,8962234,8962235,1,0,961),
++        new(69972,255,16,1,1040151,8962236,8962236,0,23,961),
++    ];
++    public sealed record HavenProofReceipt(RouteKey Key,string Event,HavenProofRow Row,int Area,int Count,bool? Prior,
++        bool? Confirmed,bool? Cancelled,bool? StageComplete=null,int? Escort=null,bool? Sync=null,bool? Arrived=null,int? Menu=null,int? Film=null,int? Choice=null);
++    public QuestOutcome VisitHavenProof(Operation op,HavenProofReceipt e,Func<RouteKey,HavenProofReceipt?>? current,bool enabled=false)
++    {
++        var k=e.Key;var x=e.Row;
++        QuestOutcome No()=>Refuse("havenproof",k.Quest,"missing-proof");
++        bool claim=x.Stage==255;
++        int? film=claim?x.Id switch {69969=>2679,69972=>2681,_=>null}:null;
++        bool travel=x.Actor is 2012151 or 2012153;
++        if((travel?e.Arrived!=true:e.Arrived!=null) ||
++           (x.Id==69972 && !claim?e.Escort!=76:e.Escort!=null) ||
++           (x.Id==69972 && x.Stage==1?e.Sync!=true:e.Sync!=null) ||
++           (claim && x.Id!=69970?e.Menu is not (1 or 2):e.Menu!=null))return No();
++        if(!enabled || !HavenProofManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
++           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
++           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
++           e.Area!=x.Territory || x.Id!=k.Quest || !HavenProofRows.Contains(x) ||
++           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
++           e.Film!=film || e.StageComplete==null)return No();
++        return store.Mutate(op,new{kind="havenproof",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
++               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
++            var seen=p.Credited??[];
++            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
++            if(claim){
++                if(e.StageComplete!=true || e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
++                return PayHavenProof(c,k.Quest,x.Actor,e.Choice!.Value,true);
++            }
++            if(e.Count!=0 || e.StageComplete!=true)return No();
++            QuestRules.Advance(q,p);
++            p.Credited=[-k.Attempt];
++
++            return new QuestOutcome("havenproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++    }
++}

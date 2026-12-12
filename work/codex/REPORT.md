@@ -1443,3 +1443,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [曉月同行與三處敵人](ew-base/grove-proof/STATUS.md)　9,816 項檢查含 8,016 次預期拒絕，72 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。
 
 [曉月搜尋與六組二選一](ew-base/dialogue-proof/STATUS.md)　20,224 項檢查含 16,192 次預期拒絕，192 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。
+
+[曉月搜尋與同行採計](ew-base/haven-proof/STATUS.md)　666 項檢查含 526 次預期拒絕，8 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。
