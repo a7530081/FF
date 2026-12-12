@@ -1525,3 +1525,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [漆黑五站事件核對](shb-base/dispatch-audit/STATUS.md)　13 組位置與監聽候選，648 組錯配拒絕，五站仍 OPEN。
 
 [曉月四站事件核對](ew-base/dispatch-audit/STATUS.md)　17 組候選，1,071 組錯配拒絕。69996 未核到直接領獎指令，四站保持 OPEN。
+
+[黃金五站與零數量異常](dt-base/reward-outlier/STATUS.md)　5,417 列首欄中 70493 為唯一類型 1 零數量且物品有值，未代填。
