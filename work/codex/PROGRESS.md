@@ -221,3 +221,4 @@
 |曉月 69913 至 69914|已交離線重播，實機 OPEN|[拂曉出征重播](ew-base/69913-service/STATUS.md)|
 |2.0 實機支援交接入口|已複核 24 項與資料基準，實機 OPEN|[最新版](live-support/README.md)|
 |五版 40 件副本主線|已交離線重播，實機 OPEN|[40 件共用副本](expansion-handoff/forty-journeys/STATUS.md)|
+|曉月 70210 與 70211|已交靜態核對，實機 OPEN|[氣息的真相](ew-base/70210-intro/STATUS.md)|
