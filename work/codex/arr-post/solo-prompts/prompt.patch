@@ -1,0 +1,38 @@
+diff --git a/solo_prompt.py b/solo_prompt.py
+new file mode 100644
+--- /dev/null
++++ b/solo_prompt.py
+@@ -0,0 +1,33 @@
++"""Pure prompt decision for three ARR scenes. No enrollment, combat or quest mutation."""
++from dataclasses import dataclass
++
++@dataclass(frozen=True)
++class Prompt:
++    quest: int
++    scene: int
++    content: int
++    minimum_level: int
++    level_text: str
++
++PROMPTS = {
++    70057: Prompt(70057, 7, 5060, 49, "TEXT_XXCUSC901_04521_SYSTEM_000_450"),
++    70058: Prompt(70058, 24, 5061, 50, "TEXT_XXCFST503_04522_SYSTEM_100_900"),
++    70127: Prompt(70127, 2, 5063, 50, "TEXT_XXCUSE607_04591_SYSTEM_110_007"),
++}
++
++def decide(quest, scene, content, class_level, answer=None, *, enabled=False):
++    """Evaluate only the prompt branch; answer=None requests the prompt."""
++    p = PROMPTS.get(quest)
++    if enabled is not True or p is None or (p.scene, p.content) != (scene, content):
++        return ()
++    if type(class_level) is not int or class_level < 0:
++        raise ValueError("invalid current class level")
++    if answer is not None and type(answer) is not bool:
++        raise ValueError("unknown prompt response")
++    if class_level < p.minimum_level:
++        return (("SystemTalk", p.level_text, True), ("CancelEventScene",))
++    if answer is None:
++        return (("YesNoQuestBattle", p.content, True),)
++    if answer is False:
++        return (("CancelEventScene",),)
++    return (("ReturnFromScene",),)
