@@ -1,0 +1,390 @@
+diff --git a/tools/expansion-proposals/dt-native-system/rule.py b/tools/expansion-proposals/dt-native-system/rule.py
+new file mode 100644
+--- /dev/null
++++ b/tools/expansion-proposals/dt-native-system/rule.py
+@@ -0,0 +1,10 @@
++"""Derive a Phantom Job action palette from authoritative job progress while in the linked zone."""
++def palette(catalog, *, enabled=False, zone, cfc, job_row, rank, unlocked):
++    if not enabled or (zone,cfc)!=(catalog['zone'],catalog['cfc']) or job_row not in unlocked:
++        return None
++    job=next((j for j in catalog['jobs'] if j['row']==job_row),None)
++    if not job or not isinstance(rank,int) or isinstance(rank,bool) or rank<1:
++        return None
++    if job['maximum']<=0 or rank>job['maximum']:
++        return None
++    return tuple(a['id'] for a in job['actions'] if a['rank']<=rank)
+diff --git a/tools/expansion-proposals/dt-native-system/native.json b/tools/expansion-proposals/dt-native-system/native.json
+new file mode 100644
+--- /dev/null
++++ b/tools/expansion-proposals/dt-native-system/native.json
+@@ -0,0 +1,370 @@
++{
++ "jobs": [
++  {
++   "row": 0,
++   "name": "輔助自由人",
++   "maximum": 0,
++   "jobIndex": 13,
++   "actions": [
++    {
++     "rank": 5,
++     "id": 41650,
++     "name": "魔急救"
++    },
++    {
++     "rank": 10,
++     "id": 41651,
++     "name": "魔尋寶"
++    }
++   ]
++  },
++  {
++   "row": 1,
++   "name": "輔助騎士",
++   "maximum": 6,
++   "jobIndex": 1,
++   "actions": [
++    {
++     "rank": 1,
++     "id": 41588,
++     "name": "防護"
++    },
++    {
++     "rank": 2,
++     "id": 41589,
++     "name": "祈禱"
++    },
++    {
++     "rank": 3,
++     "id": 41590,
++     "name": "魔療癒"
++    },
++    {
++     "rank": 6,
++     "id": 41591,
++     "name": "起誓"
++    }
++   ]
++  },
++  {
++   "row": 2,
++   "name": "輔助狂戰士",
++   "maximum": 3,
++   "jobIndex": 5,
++   "actions": [
++    {
++     "rank": 1,
++     "id": 41592,
++     "name": "狂怒"
++    },
++    {
++     "rank": 2,
++     "id": 41594,
++     "name": "一擊"
++    }
++   ]
++  },
++  {
++   "row": 3,
++   "name": "輔助武僧",
++   "maximum": 6,
++   "jobIndex": 2,
++   "actions": [
++    {
++     "rank": 1,
++     "id": 41595,
++     "name": "踢擊"
++    },
++    {
++     "rank": 2,
++     "id": 41596,
++     "name": "魔反擊"
++    },
++    {
++     "rank": 3,
++     "id": 41597,
++     "name": "架招"
++    },
++    {
++     "rank": 5,
++     "id": 41598,
++     "name": "魔脈輪"
++    }
++   ]
++  },
++  {
++   "row": 4,
++   "name": "輔助獵人",
++   "maximum": 6,
++   "jobIndex": 6,
++   "actions": [
++    {
++     "rank": 1,
++     "id": 41599,
++     "name": "狙擊"
++    },
++    {
++     "rank": 2,
++     "id": 41600,
++     "name": "魔獵步"
++    },
++    {
++     "rank": 4,
++     "id": 41601,
++     "name": "魔獵鷹"
++    },
++    {
++     "rank": 6,
++     "id": 41602,
++     "name": "魔獨角獸"
++    }
++   ]
++  },
++  {
++   "row": 5,
++   "name": "輔助武士",
++   "maximum": 5,
++   "jobIndex": 4,
++   "actions": [
++    {
++     "rank": 1,
++     "id": 41603,
++     "name": "刀背打"
++    },
++    {
++     "rank": 2,
++     "id": 41604,
++     "name": "空手接白刃"
++    },
++    {
++     "rank": 3,
++     "id": 41605,
++     "name": "居合斬"
++    },
++    {
++     "rank": 4,
++     "id": 41606,
++     "name": "扔錢"
++    }
++   ]
++  },
++  {
++   "row": 6,
++   "name": "輔助吟遊詩人",
++   "maximum": 4,
++   "jobIndex": 10,
++   "actions": [
++    {
++     "rank": 1,
++     "id": 41608,
++     "name": "攻擊之歌"
++    },
++    {
++     "rank": 2,
++     "id": 41609,
++     "name": "愛之歌"
++    },
++    {
++     "rank": 3,
++     "id": 41607,
++     "name": "體力之歌"
++    },
++    {
++     "rank": 4,
++     "id": 41610,
++     "name": "英雄之歌"
++    }
++   ]
++  },
++  {
++   "row": 7,
++   "name": "輔助風水士",
++   "maximum": 5,
++   "jobIndex": 9,
++   "actions": [
++    {
++     "rank": 1,
++     "id": 41611,
++     "name": "戰鬥之鈴"
++    },
++    {
++     "rank": 2,
++     "id": 41612,
++     "name": "天氣"
++    },
++    {
++     "rank": 3,
++     "id": 41619,
++     "name": "休憩之鈴"
++    },
++    {
++     "rank": 4,
++     "id": 41620,
++     "name": "浮空"
++    }
++   ]
++  },
++  {
++   "row": 8,
++   "name": "輔助時魔道士",
++   "maximum": 5,
++   "jobIndex": 7,
++   "actions": [
++    {
++     "rank": 1,
++     "id": 41621,
++     "name": "魔強減速"
++    },
++    {
++     "rank": 2,
++     "id": 41623,
++     "name": "魔彗星"
++    },
++    {
++     "rank": 3,
++     "id": 41624,
++     "name": "魔封魔"
++    },
++    {
++     "rank": 4,
++     "id": 41622,
++     "name": "魔驅魔"
++    },
++    {
++     "rank": 5,
++     "id": 41625,
++     "name": "魔神速"
++    }
++   ]
++  },
++  {
++   "row": 9,
++   "name": "輔助砲擊士",
++   "maximum": 6,
++   "jobIndex": 12,
++   "actions": [
++    {
++     "rank": 1,
++     "id": 41626,
++     "name": "砲擊"
++    },
++    {
++     "rank": 2,
++     "id": 41627,
++     "name": "神聖砲"
++    },
++    {
++     "rank": 3,
++     "id": 41628,
++     "name": "暗黑砲"
++    },
++    {
++     "rank": 4,
++     "id": 41629,
++     "name": "衝擊砲"
++    },
++    {
++     "rank": 6,
++     "id": 41630,
++     "name": "老化砲"
++    }
++   ]
++  },
++  {
++   "row": 10,
++   "name": "輔助藥劑師",
++   "maximum": 4,
++   "jobIndex": 8,
++   "actions": [
++    {
++     "rank": 1,
++     "id": 41631,
++     "name": "魔恢復藥"
++    },
++    {
++     "rank": 2,
++     "id": 41633,
++     "name": "魔乙太藥"
++    },
++    {
++     "rank": 3,
++     "id": 41634,
++     "name": "蘇生"
++    },
++    {
++     "rank": 4,
++     "id": 41635,
++     "name": "魔聖靈藥"
++    }
++   ]
++  },
++  {
++   "row": 11,
++   "name": "輔助預言士",
++   "maximum": 5,
++   "jobIndex": 11,
++   "actions": [
++    {
++     "rank": 1,
++     "id": 41636,
++     "name": "預言"
++    },
++    {
++     "rank": 2,
++     "id": 41641,
++     "name": "痊癒宣告"
++    },
++    {
++     "rank": 3,
++     "id": 41642,
++     "name": "死亡宣告"
++    },
++    {
++     "rank": 4,
++     "id": 41643,
++     "name": "治癒宣告"
++    },
++    {
++     "rank": 5,
++     "id": 41644,
++     "name": "不死宣告"
++    }
++   ]
++  },
++  {
++   "row": 12,
++   "name": "輔助盜賊",
++   "maximum": 6,
++   "jobIndex": 3,
++   "actions": [
++    {
++     "rank": 1,
++     "id": 41646,
++     "name": "魔衝刺"
++    },
++    {
++     "rank": 2,
++     "id": 41645,
++     "name": "偷盜"
++    },
++    {
++     "rank": 3,
++     "id": 41647,
++     "name": "警戒"
++    },
++    {
++     "rank": 4,
++     "id": 41648,
++     "name": "陷阱感知"
++    },
++    {
++     "rank": 5,
++     "id": 41649,
++     "name": "偷盜武器"
++    }
++   ]
++  }
++ ],
++ "cfc": 1018,
++ "zone": 1252
++}
