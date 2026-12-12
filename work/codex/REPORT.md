@@ -1101,3 +1101,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [45 個戰鬥轉段](expansion-handoff/battle-transitions/STATUS.md)　1359 項檢查、1178 次拒絕。45 件各通過一次合成勝利轉段，不增加完整領獎件數。
 
 [到區與戰鬥合驗](expansion-handoff/arrival-coverage/STATUS.md)　68 份補充修補合驗，87 條定義符合、41241 次無關查詢拒絕，另核 45 條戰鬥定義。
+
+[停用保護](sb-base/68089-off-guard/STATUS.md)　合成重播 291 項檢查，含 20 次停用呼叫，保留操作編號供啟用後重用。

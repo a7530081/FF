@@ -365,3 +365,4 @@
 |黃金 70407、70469 玩家換區|已交離線重播，實機 OPEN|[黃金到區](dt-base/arrival-signals/STATUS.md)|
 |五版 45 個戰鬥入口與結果轉段|已交離線重播，實機 OPEN|[45 個戰鬥轉段](expansion-handoff/battle-transitions/STATUS.md)|
 |五版到區與戰鬥合驗|已交離線合驗，實機 OPEN|[到區與戰鬥合驗](expansion-handoff/arrival-coverage/STATUS.md)|
+|68089 兩入口停用回執|離線通過，實機 OPEN|[停用保護](sb-base/68089-off-guard/STATUS.md)|

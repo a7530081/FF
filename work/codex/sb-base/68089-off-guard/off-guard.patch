@@ -1,0 +1,50 @@
+diff --git a/src/Reimagined.Runs/GroupDialogue.cs b/src/Reimagined.Runs/GroupDialogue.cs
+--- a/src/Reimagined.Runs/GroupDialogue.cs
++++ b/src/Reimagined.Runs/GroupDialogue.cs
+@@ -66,12 +66,13 @@
+ public sealed partial class RunService
+ {
+-    // A blocked or rejected response is terminal for the interaction, including the four OPEN cases.
+-    public QuestOutcome GroupDialogueConfirmed(Operation op,long revision,GroupDialogue.Evidence e,bool enabled=false) =>
+-        store.Mutate(op,new {kind="group-dialogue",op.CharacterId,revision,e,enabled},state=>
++    // When enabled, a blocked or rejected response is terminal for the interaction, including the four OPEN cases.
++    public QuestOutcome GroupDialogueConfirmed(Operation op,long revision,GroupDialogue.Evidence e,bool enabled=false)
++    {
++        if (!enabled) return Refuse("talk",e?.Talk?.Quest ?? 0,"off");
++        return store.Mutate(op,new {kind="group-dialogue",op.CharacterId,revision,e,enabled},state=>
+         {
+             var owner=Own(state,op);
+             RequireOutsideRunOrField(state,owner);
+             int id=e.Talk?.Quest ?? 0;
+-            if (!enabled) return Refuse("talk",id,"off");
+             if (QRules().Catalog.Find(id) is not { } q) return Refuse("talk",id,"unknown-quest");
+             if (owner.ClientQuests is not { } log || log.Completed.Contains(id) || !log.Active.TryGetValue(id,out var p))
+@@ -81,3 +82,4 @@
+                 : new QuestOutcome("talk",q.Id,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+         });
++    }
+ }
+diff --git a/src/Reimagined.Runs/TwoDutyRoute.cs b/src/Reimagined.Runs/TwoDutyRoute.cs
+--- a/src/Reimagined.Runs/TwoDutyRoute.cs
++++ b/src/Reimagined.Runs/TwoDutyRoute.cs
+@@ -58,11 +58,12 @@
+ {
+     // Called outside the run on a trusted result, territory observation, or verified scene completion.
+-    public QuestOutcome TwoDutyStage(Operation op,long activeAttempt,TwoDutyRoute.Evidence e,bool enabled=false) =>
+-        store.Mutate(op,new {kind="two-duty-stage",op.CharacterId,activeAttempt,e,enabled},state=>
++    public QuestOutcome TwoDutyStage(Operation op,long activeAttempt,TwoDutyRoute.Evidence e,bool enabled=false)
++    {
++        if (!enabled) return Refuse("talk",TwoDutyRoute.Quest,"off");
++        return store.Mutate(op,new {kind="two-duty-stage",op.CharacterId,activeAttempt,e,enabled},state=>
+         {
+             var owner=Own(state,op);
+             RequireOutsideRunOrField(state,owner);
+             const int id=TwoDutyRoute.Quest;
+-            if (!enabled) return Refuse("talk",id,"off");
+             if (QRules().Catalog.Find(id) is not { } q) return Refuse("talk",id,"unknown-quest");
+             if (owner.ClientQuests is not { } log || log.Completed.Contains(id) || !log.Active.TryGetValue(id,out var p))
+@@ -72,3 +73,4 @@
+                 : new QuestOutcome("talk",id,true,null,QuestRules.View(id,p),false,false,null,[],p.Slot);
+         });
++    }
+ }
