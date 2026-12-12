@@ -1,0 +1,56 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    private bool pairedmarkersproofEnabled;
+    public void AttachPairedMarkersProof(bool enabled=false)=>pairedmarkersproofEnabled=enabled;
+    private bool PairedMarkersProofManaged(int id)=>pairedmarkersproofEnabled && id is 70434 or 70437 or 70440;
+    public sealed record PairedMarkersProofRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
+    private static readonly PairedMarkersProofRow[] PairedMarkersProofRows=[
+__ROWS__
+    ];
+    public sealed record PairedMarkersProofReceipt(RouteKey Key,string Event,PairedMarkersProofRow Row,int Area,int Count,bool? Prior,
+        bool? Confirmed,bool? Cancelled,bool? StageComplete=null,bool? Phase=null,string? Answers=null,string? Film=null,int? Choice=null);
+    public QuestOutcome VisitPairedMarkersProof(Operation op,PairedMarkersProofReceipt e,Func<RouteKey,PairedMarkersProofReceipt?>? current,bool enabled=false)
+    {
+        var k=e.Key;var x=e.Row;
+        QuestOutcome No()=>Refuse("pairedmarkersproof",k.Quest,"missing-proof");
+        bool claim=x.Stage==255;
+        string? film=claim?x.Id switch {70434=>"3309",70440=>"3315",_=>null}:null;
+        if(x.Id==70440 && x.Stage is 2 or 3?e.Phase!=true:e.Phase!=null)return No();
+        if(x.Id==70434 && claim?e.Answers is not ("1" or "21" or "231" or "31" or "321"):e.Answers!=null)return No();
+        if(!enabled || !PairedMarkersProofManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
+           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
+           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
+           e.Area!=x.Territory || x.Id!=k.Quest || !PairedMarkersProofRows.Contains(x) ||
+           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
+           e.Film!=film || e.StageComplete==null)return No();
+        return store.Mutate(op,new{kind="pairedmarkersproof",e},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var log=LogOf(c);
+            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
+               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
+               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
+            var seen=p.Credited??[];
+            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
+            if(claim){
+                if(e.StageComplete!=true || e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
+                return PayPairedMarkersProof(c,k.Quest,x.Actor,e.Choice!.Value,true);
+            }
+            var group=PairedMarkersProofRows.Where(v=>v.Id==x.Id && v.Stage==x.Stage).ToArray();
+            if(e.Count!=seen.Count(i=>i>0) || seen.Contains(x.Slot+1))return No();
+            bool done=e.Count+1==group.Length;
+            if(done!=e.StageComplete)return No();
+            if(!done){
+                seen.Add(-k.Attempt);seen.Add(x.Slot+1);p.Credited=seen;
+                if(x.Id==70434)p.Counters[new[]{"UI8AL","UI8BL","UI8CH","UI8BH"}[x.Bit-1]]=1;
+                else p.Counters["UI8AL"]=e.Count+1;
+                return new QuestOutcome("pairedmarkersproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+            }
+            QuestRules.Advance(q,p);
+            p.Credited=[-k.Attempt];
+
+            return new QuestOutcome("pairedmarkersproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+        });
+    }
+}
