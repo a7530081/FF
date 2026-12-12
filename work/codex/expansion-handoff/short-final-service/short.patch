@@ -1,0 +1,72 @@
+diff --git a/src/Reimagined.Runs/FinalShortJourney.cs b/src/Reimagined.Runs/FinalShortJourney.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/FinalShortJourney.cs
+@@ -0,0 +1,67 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public sealed record JourneyReading(RouteKey Key,int Stage,bool? Eligible,bool? Dispatched,bool? Finished,
++        bool? Cancelled,int[] Scenes,int[] Movies,string? Race,bool? Male,int? Answer,int? Choice);
++    private Func<RouteKey,int,JourneyReading?>? journeyReading;
++    public void AttachJourneyReading(Func<RouteKey,int,JourneyReading?> f)=>journeyReading=f;
++
++    private bool ShortVisit(Operation op,RouteKey k,int stage,SceneVisit? v,int? answer,int? choice)
++    {
++        if(k is not {Quest:69298 or 70062 or 70424} || !SameRoute(op,k,stage) || v is not {SeqZero:null} ||
++           journeyReading?.Invoke(k,stage) is not {Eligible:true,Dispatched:true,Finished:true,Cancelled:false,
++               Scenes:not null,Movies:not null} r || r.Key!=k || r.Stage!=stage || r.Choice!=choice || r.Answer!=answer)
++            return false;
++        bool Match(SceneActor a,Appearance p,int[] chain,int[] films)=>
++            SeenAt(v,k,a,p) && r.Scenes.SequenceEqual(chain) && r.Movies.SequenceEqual(films);
++        if(k.Quest==70062 && stage==255)
++        {
++            if(r.Male is not bool male || answer is not (1 or 2))return false;
++            int actor=r.Race switch {
++                "RACE_LALAFELL"=>1042856,
++                "RACE_ROEGADYN"=>male?1042855:1042854,
++                "RACE_JJM"=>male?1042855:1042854,
++                "other-confirmed"=>male?1042853:1042854,
++                _=>0
++            };
++            return actor>0 && Match(new(1039570,9158083,156,0),new(4,[],[actor],[]),[4],[]);
++        }
++        if(answer!=null || r.Male!=null || r.Race!=null)return false;
++        return (k.Quest,stage) switch {
++            (69298,0)=>Match(new(1032494,8259150,621,null),new(1,[],[],[]),[0,1],[]),
++            (69298,255)=>Match(new(1032121,8147080,844,0),new(3,[],[],[2233]),[3],[2233]),
++            (70062,0)=>Match(new(1041232,9011026,351,null),new(2,[],[],[2810,2811,2812]),[0,2],[2810,2811,2812]),
++            (70424,0)=>Match(new(1046664,10318120,1188,null),new(1,[],[],[]),[0,1],[]),
++            (70424,255)=>Match(new(1046667,10318148,1188,0),new(3,[new(1046668,10318149,1188,1),
++                new(1046669,10318150,1188,2),new(1046670,10318151,1188,3),new(1046671,10318152,1188,4)],[],[]),[2,3],[3297,3298]),
++            _=>false
++        };
++    }
++    public QuestOutcome TakeShort(Operation op,RouteKey k,SceneVisit? v,bool enabled=false)
++    {
++        if(!enabled || !ShortVisit(op,k,0,v,null,null) ||
++           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all"} q ||
++           q.Level!=(k.Quest==69298?80:k.Quest==70062?90:92) ||
++           !q.Previous.SequenceEqual([k.Quest==70062?70000:k.Quest-1]) ||
++           q.NextSeq(0)!=255 || q.IssuerNpc!=v!.Target.Npc || q.IssuerTerritory!=v.Target.Area)
++            return Refuse("accept",k?.Quest??0,"short-offer");
++        return QuestAccept(op,k.Quest,q.IssuerNpc);
++    }
++    public QuestOutcome ReportShort(Operation op,RouteKey k,SceneVisit? v,int? answer,int pick,
++        bool? awarded,bool? completed,bool enabled=false)
++    {
++        if(!enabled || awarded!=true || completed!=true || !ShortVisit(op,k,255,v,answer,pick) ||
++           QRules().Catalog.Find(k.Quest) is not { } q || q.Step(255)?.Type!="report" ||
++           q.ReceiverNpc!=v!.Target.Npc || q.ReceiverTerritory!=v.Target.Area ||
++           q.Rewards.Gil!=(k.Quest==69298?1694:k.Quest==70062?0:970) ||
++           q.Rewards.ExpFactor!=(k.Quest==70424?400:20) ||
++           (k.Quest==69298?pick is <0 or >3:pick!=-1))
++            return Refuse("complete",k?.Quest??0,"short-report");
++        QuestRewardItemDef[] fixedItems=k.Quest==70062?[new(37078,1),new(37079,1),new(37080,1),new(37081,1),new(37082,1)]:[];
++        QuestRewardItemDef[] optional=k.Quest==69298?[new(27891,2),new(27883,2),new(27884,2),new(27994,2)]:[];
++        if(!q.Rewards.Items.SequenceEqual(fixedItems) || !q.Rewards.OptionalItems.SequenceEqual(optional) ||
++           fixedItems.Concat(optional).Any(it=>ItemRules().Items.Find(it.ItemId)==null))
++            return Refuse("complete",k.Quest,"missing-short-reward");
++        return QuestComplete(op,k.Quest,q.ReceiverNpc,pick);
++    }
++}
