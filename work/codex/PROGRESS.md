@@ -149,3 +149,4 @@
 |蒼天 67152 至 67154|已交離線重播，實機 OPEN|[翻越靈峰重播](hw-base/67153-service/STATUS.md)|
 |蒼天 67183 至 67184|已交離線重播，實機 OPEN|[鑰匙重播](hw-base/67183-service/STATUS.md)|
 |蒼天 67205 至 67692 觸發者|已交靜態核對，實機 OPEN|[蒼天伊修加爾德](hw-base/67205-intro/STATUS.md)|
+|蒼天 67768 跨區對話|已交靜態核對，實機 OPEN|[星海的呼喚](hw-base/67768-intro/STATUS.md)|
