@@ -422,3 +422,5 @@ R10 的 303 個風脈條件與台服表逐筆相符；五版 30 區使用 302 �
 蒼天 69264/1 的缺口已獨立核對：一般分支回四欄（同角色奶油黃染劑查詢量、2、5768、false），SEQ_0 分支回兩個零。原生 ToDoQty=1，不能代替回傳常數。[四欄驗證](hw-base/optional-objective-arity/STATUS.md)。
 
 五版補冊中 3,038 任務的 10,472 個索引已能重播目標顯示。260 個已定位缺口含 213 個物品查詢與 40 個自訂目標；12 個未知入口與 57 個無直接回呼另列。[逐版數字與函式位置](expansion-handoff/optional-objective-args/STATUS.md)。
+
+3,828 個補冊中有 3,761 個直接註冊 IsTodoChecked，13,066 個原生 ToDo 的勾選條件全數離線重播。另 67 個無直接回呼且無已列目標，繼承行為 OPEN。[逐版勾選依據](expansion-handoff/optional-objective-checks/STATUS.md)。
