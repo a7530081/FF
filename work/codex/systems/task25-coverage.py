@@ -26,7 +26,16 @@ def main():
         directory=locate(slug)
         guide=directory/"README.md"
         patches=sorted(directory.glob("*.patch"))
-        assert guide.is_file() and patches,(slug,directory)
+        if slug in {"mounts", "shops", "teleport"}:
+            guide = HERE / "handoff/default-off/README.md"
+            patches = [guide.parent / f"{slug}.patch"]
+        if slug == "mahjong":
+            patches.append(directory / "solo-hand/rules.patch")
+            guide = directory / "solo-hand/README.md"
+        if slug == 'racing':
+            patches.append(directory / 'solo-tutorial/rules.patch')
+            guide = directory / 'solo-tutorial/README.md'
+        assert guide.is_file() and patches and all(p.is_file() for p in patches), (slug, directory)
         rows.append((s["priority"],s["system"].replace("金蝶","金碟"),slug,guide.relative_to(HERE).as_posix(),
                      [p.relative_to(HERE).as_posix() for p in patches]))
     assert len(rows)==47

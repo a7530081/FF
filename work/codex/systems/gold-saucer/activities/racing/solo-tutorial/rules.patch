@@ -1,0 +1,67 @@
+diff --git a/race_lesson.py b/race_lesson.py
+new file mode 100644
+--- /dev/null
++++ b/race_lesson.py
+@@ -0,0 +1,62 @@
++"""Offline CFC 481 adjudication of host-observed actions, with no client or reward writes."""
++from dataclasses import dataclass
++
++@dataclass(frozen=True)
++class Observation:
++    action: str
++    stamina: int | None = None
++    edge: str | None = None
++    item: int | None = None
++
++class RaceLesson:
++    def __init__(self, cfc, rows, *, enabled=False):
++        if not enabled:
++            raise PermissionError("race lesson disabled")
++        if cfc != 481:
++            raise ValueError("incorrect course")
++        self.rows = rows
++        self.stage = 3
++        self.warned = False
++        self.first_edge = None
++        self.held = None
++
++    def snapshot(self):
++        stage = self.rows[self.stage]
++        return {"stage": self.stage, "message": stage[8], "objective": stage[9],
++                "dialogue": [v for v in stage[:4] if v], "complete": self.stage == 11}
++
++    def observe(self, event):
++        if self.stage == 11:
++            return False
++        objective = self.rows[self.stage][9]
++        if objective == 114:
++            done = event.action == "accelerate"
++        elif objective == 115:
++            done = event.action == "accelerate" and event.stamina == 0
++        elif objective == 116:
++            if event.action == "acceleration-warning":
++                self.warned = True
++            done = event.action == "decelerate" and self.warned
++        elif objective == 117:
++            if event.action != "reach-edge" or event.edge not in ("left", "right"):
++                return False
++            if self.first_edge is None:
++                self.first_edge = event.edge
++            done = event.edge != self.first_edge
++        elif objective == 118:
++            done = event.action == "cross-pad"
++        elif objective == 119:
++            done = event.action == "jump"
++        elif objective == 120:
++            done = event.action == "collect-coffer" and isinstance(event.item, int) and event.item > 0
++            if done:
++                self.held = event.item
++        elif objective == 121:
++            done = event.action == "use-item" and self.held is not None and event.item == self.held
++            if done:
++                self.held = None
++        else:
++            raise ValueError("unknown native objective")
++        if done:
++            self.stage += 1
++        return done

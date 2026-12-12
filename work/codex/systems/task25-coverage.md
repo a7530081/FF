@@ -4,9 +4,9 @@
 
 |優先|系統|規則與驗收|
 |---|---|---|
-|5|坐騎與寵物|[驗收](mounts/README.md)，[mounts.patch](mounts/mounts.patch)|
-|5|一般商店與兌換|[驗收](shops/README.md)，[shops.patch](shops/shops.patch)|
-|5|傳送與以太之光|[驗收](teleport/README.md)，[teleport.patch](teleport/teleport.patch)|
+|5|坐騎與寵物|[驗收](handoff/default-off/README.md)，[mounts.patch](handoff/default-off/mounts.patch)|
+|5|一般商店與兌換|[驗收](handoff/default-off/README.md)，[shops.patch](handoff/default-off/shops.patch)|
+|5|傳送與以太之光|[驗收](handoff/default-off/README.md)，[teleport.patch](handoff/default-off/teleport.patch)|
 |5|製作|[驗收](crafting/README.md)，[crafting.patch](crafting/crafting.patch)|
 |5|採集|[驗收](gathering/README.md)，[gathering.patch](gathering/gathering.patch)|
 |5|修理與魔晶石|[驗收](repair/README.md)，[rules.patch](repair/rules.patch)|
@@ -32,7 +32,7 @@
 |3|青魔法|[驗收](solo-round2/bluemage/README.md)，[rules.patch](solo-round2/bluemage/rules.patch)|
 |3|金碟・定時活動|[驗收](gold-saucer/activities/gates/README.md)，[rules.patch](gold-saucer/activities/gates/rules.patch)|
 |3|狩獵與通緝|[驗收](solo-round2/hunts/README.md)，[rules.patch](solo-round2/hunts/rules.patch)|
-|3|金碟・陸行鳥競賽|[驗收](gold-saucer/activities/racing/README.md)，[rules.patch](gold-saucer/activities/racing/rules.patch)|
+|3|金碟・陸行鳥競賽|[驗收](gold-saucer/activities/racing/solo-tutorial/README.md)，[rules.patch](gold-saucer/activities/racing/rules.patch)、[rules.patch](gold-saucer/activities/racing/solo-tutorial/rules.patch)|
 |3|金碟・萌寵之王|[驗收](gold-saucer/activities/minions/README.md)，[rules.patch](gold-saucer/activities/minions/rules.patch)|
 |2|金碟・時尚品鑑|[驗收](gold-saucer/activities/fashion/README.md)，[rules.patch](gold-saucer/activities/fashion/rules.patch)|
 |2|理髮、改名與自訂 NPC 對話|[驗收](solo-round3/npc/README.md)，[npc.patch](solo-round3/npc/npc.patch)|
@@ -43,7 +43,7 @@
 |2|金碟・舞蹈大師的特訓|[驗收](gold-saucer/activities/gates/README.md)，[rules.patch](gold-saucer/activities/gates/rules.patch)|
 |2|金碟・重擊伽美什|[驗收](gold-saucer/activities/arcade/README.md)，[rules.patch](gold-saucer/activities/arcade/rules.patch)|
 |2|金碟・登高跳跳樂|[驗收](gold-saucer/activities/gates/README.md)，[rules.patch](gold-saucer/activities/gates/rules.patch)|
-|2|金碟・多瑪方城戰|[驗收](gold-saucer/activities/mahjong/README.md)，[rules.patch](gold-saucer/activities/mahjong/rules.patch)|
+|2|金碟・多瑪方城戰|[驗收](gold-saucer/activities/mahjong/solo-hand/README.md)，[rules.patch](gold-saucer/activities/mahjong/rules.patch)、[rules.patch](gold-saucer/activities/mahjong/solo-hand/rules.patch)|
 |2|郵件|[驗收](solo-round3/mail/README.md)，[mail.patch](solo-round3/mail/mail.patch)|
 |2|市場與交易|[驗收](solo-round3/market/README.md)，[market.patch](solo-round3/market/market.patch)|
 |2|金碟・礦脈探索|[驗收](gold-saucer/activities/arcade/README.md)，[rules.patch](gold-saucer/activities/arcade/rules.patch)|
