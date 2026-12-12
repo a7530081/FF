@@ -378,3 +378,4 @@
 |26 第二波 doh-ALC|靜態通過，實機 OPEN|[doh-ALC](takeover2/doh-ALC/STATUS.md)|
 |26 第二波 doh-BTN|靜態通過，實機 OPEN|[doh-BTN](takeover2/doh-BTN/STATUS.md)|
 |26 第二波 doh-FSH|靜態通過，實機 OPEN|[doh-FSH](takeover2/doh-FSH/STATUS.md)|
+|26 第二波 open-aetheryte|靜態通過，實機 OPEN|[open-aetheryte](takeover2/open-aetheryte/STATUS.md)|

@@ -1127,3 +1127,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [doh-BTN](takeover2/doh-BTN/STATUS.md)　移除固定路徑，13 件登記狀態不變。
 
 [doh-FSH](takeover2/doh-FSH/STATUS.md)　13 件靜態核對，保留原工作樹狀態，場景仍待重驗。
+
+[open-aetheryte](takeover2/open-aetheryte/STATUS.md)　純資料替代，缺原複查。
