@@ -1051,3 +1051,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [68822 監聽](shb-base/68822-listeners/STATUS.md)　核對兩段共用物件、交換、三個候選及道具使用範圍。實際落點與消耗 OPEN。
 
 [黃金再次對話](dt-base/repeat-talk/STATUS.md)　1518 項檢查、838 次拒絕，含 18 次跨段檢查，四條路線結算。
+
+[69308 數量](shb-base/69308-count/STATUS.md)　核對場景 59 的勝、平、敗邊界。未確認交易扣量。

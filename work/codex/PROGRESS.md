@@ -340,3 +340,4 @@
 |漆黑 69212 三處調查與交付|已交離線重播，實機 OPEN|[69212 調查與交付](shb-base/69212-route/STATUS.md)|
 |漆黑 68822 監聽列|已交靜態核對，實機 OPEN|[68822 監聽](shb-base/68822-listeners/STATUS.md)|
 |黃金 70432、70441、70464 再次對話|已交離線重播，實機 OPEN|[黃金再次對話](dt-base/repeat-talk/STATUS.md)|
+|漆黑 69308 牙齒數量|已交靜態核對，實機 OPEN|[69308 數量](shb-base/69308-count/STATUS.md)|
