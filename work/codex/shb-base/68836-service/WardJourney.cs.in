@@ -1,0 +1,119 @@
+using S=Reimagined.Runs.StoryDuty;
+using P=Reimagined.Runs.PhysicalDuty;
+using E=Reimagined.Runs.DutyObjective;
+using T=Reimagined.Runs.DutyTurnIn;
+namespace Reimagined.Runs;
+
+public sealed partial class RunService
+{
+    // A distinct host source must vouch for stages absent in both acceptance callbacks.
+    public sealed record WardPermit(RouteKey Key,int Stage,SceneActor Actor,int Scene,
+                                     bool? Eligible,bool? Dispatched,bool? Succeeded);
+    private Func<RouteKey,int,WardPermit?>? wardPermit;
+    public void AttachWardPermit(Func<RouteKey,int,WardPermit?> source)=>
+        wardPermit=source??throw new ArgumentNullException(nameof(source));
+
+    public QuestOutcome WardOffer(Operation op,RouteKey k,WalkOffer? e,bool enabled=false)
+    {
+        if(!enabled || k==null || !SameRoute(op,k,0) || k.Quest is not (68836 or 68837) ||
+           e is not {OfferScene:0,Eligible:true,Offered:true,Accepted:true,
+             Event:{Markers:[],Hidden:[],Action:null,ActionSucceeded:null,Yes:null,Prompt:null}} ||
+           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all"} q || q.NextSeq(0)!=1)
+            return Refuse("accept",k?.Quest??0,"missing-offer");
+        bool start=k.Quest==68836;
+        var npc=start?new SceneActor(1028923,7919070,844,null):new SceneActor(1029846,7929693,813,null);
+        Appearance cast=start?new(1,[],[],[1975]):new(1,[new(1029847,7929694,813,0),
+            new(1029848,7929695,813,1),new(1029849,7929696,813,2),new(1028930,7928725,813,3)],[],[]);
+        if(!SeenAt(e.Event.Visit,k,npc,cast) || q.IssuerNpc!=npc.Npc || q.IssuerTerritory!=npc.Area ||
+           (start ? !q.Previous.SequenceEqual([68826,68835]) || e.Event is not {Visit.SeqZero:null,AL:null,Flag:null} ||
+                    wardPermit?.Invoke(k,0)!=new WardPermit(k,0,npc,1,true,true,true)
+                  : !q.Previous.SequenceEqual([68836]) || e.Event is not {Visit.SeqZero:0,AL:0,Flag:false}))
+            return Refuse("accept",k.Quest,"unconfirmed-offer");
+        return QuestAccept(op,k.Quest,npc.Npc);
+    }
+
+    public QuestOutcome WardTalk(Operation op,RouteKey k,int stage,WalkVisit? e,bool enabled=false)
+    {
+        if(!enabled || k?.Quest!=68836 || stage is <1 or >3 || !SameRoute(op,k,stage) ||
+           e is not {Visit.SeqZero:null,Markers:[],Hidden:[],Action:null,ActionSucceeded:null,Yes:null})
+            return Refuse("talk",k?.Quest??0,"unconfirmed-talk");
+        SceneActor npc=stage switch {1=>new(1028923,7919070,844,0),2=>new(1028928,7919040,813,1),
+            _=>new(1029846,7929693,813,2)};
+        Appearance cast=stage==3?new(4,[new(1029847,7929694,813,3),new(1029848,7929695,813,4),
+            new(1029849,7929696,813,5)],[],[]):new(stage+1,[],[],[]);
+        if(!SeenAt(e.Visit,k,npc,cast) ||
+           (stage<3 ? e is not {AL:null,Flag:null,Prompt:null} ||
+                      wardPermit?.Invoke(k,stage)!=new WardPermit(k,stage,npc,stage+1,true,true,true)
+                    : e is not {AL:0,Flag:false} || e.Prompt!=new P.Open(4,"LogMessageContentOpen",72,742)))
+            return Refuse("talk",k.Quest,"missing-permission");
+        return store.Mutate(op,new {kind="ward-contact",op.CharacterId,k,stage,e},state=>
+        {
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var rules=QRules();
+            int id=k.Quest;
+            if(rules.Catalog.Find(id) is not { } q || c.ClientQuests is not { } log ||
+               log.Completed.Contains(id) || !log.Active.TryGetValue(id,out var p) || p.Seq!=stage ||
+               p.Counters.Count!=0 || p.Credited!=null || q.NextSeq(stage)!=stage+1 ||
+               q.Step(stage) is not {Type:"talk",Qty:<=1,Kills.Count:0} ||
+               q.Step(stage+1) is not {Qty:<=1,Kills.Count:0} next || next.Type!=(stage==3?"unresolved":"talk"))
+                return Refuse("talk",id,"unexpected-stage");
+            var (ok,why,entry)=rules.Talk(log,q,npc.Npc);
+            return ok?new QuestOutcome("talk",id,true,null,entry,false,false,null,[],entry!.Slot):Refuse("talk",id,why??"failed");
+        });
+    }
+
+    public S.Ack WardWon(Operation op,RouteKey k,P.Entry? e,P.Display? shown,E.Evidence? proof,bool enabled=false)
+    {
+        if(!enabled || k?.Quest!=68836 || e?.Registered is not {Stage:4,Cfc:676,Content:72,Zone:837} t ||
+           !SameRoute(op,k,4,t) || !P.SameVictory(t.Session,4,e,proof?.Verdict,true) ||
+           P.MatchesDisplay(t.Session,4,shown,true) is not true ||
+           E.Consistent(t.Session,4,proof,true) is not true)
+            return S.Refused("unconfirmed-victory");
+        return StoryDutyVerified(op,t.Session,proof,true);
+    }
+
+    // Match the committed objective trace as well as the checkpoint. A bare victory receipt is insufficient.
+    private bool WardHistory(Operation op,RouteKey k,DirectBack? b,E.Evidence? proof,int stage,string? returned)
+    {
+        if(k?.Quest!=68836 || b is not {Victory:{ArriveAt:5,Evidence.Registered:{Stage:4,Cfc:676} t},
+             Arrival:{Stage:5} a,BeforeScene:12,Movies:[1976,1977,1978],MovieEnded:true} ||
+           !SameRoute(op,k,stage,t,b.Victory,returned) || proof?.Verdict!=b.Victory.Evidence ||
+           E.Consistent(t.Session,4,proof,true) is not true ||
+           a!=new S.Arrival(t.Session,5,11,1,5020000,813,1,false,true,null))return false;
+        var active=t.Session;
+        return store.Read(state=>
+        {
+            var row=AfterContactRecord<S.Ack>(state,op,b.Victory.ReceiptId,
+                new {kind="verified-story-duty",op.CharacterId,active,proof});
+            return row is {Accepted:true,Entry:{Seq:5,Quest:68836}} && row.Checkpoint==b.Victory;
+        });
+    }
+
+    public S.Ack WardBack(Operation op,RouteKey k,DirectBack? b,E.Evidence? proof,bool enabled=false)
+    {
+        if(!enabled || b==null || !WardHistory(op,k,b,proof,5,null))return S.Refused("unconfirmed-return");
+        return StoryDutyReturned(op,b.Arrival.Session,b.Victory,b.Arrival,true);
+    }
+
+    public QuestOutcome WardReport(Operation op,RouteKey k,DirectBack? b,string id,E.Evidence? proof,
+                                   SceneVisit? report,T.Proof? p,bool enabled=false)
+    {
+        if(!enabled || k==null || b==null || string.IsNullOrWhiteSpace(id) || !WardHistory(op,k,b,proof,255,id) ||
+           p is not {SeqZero:null,Choice:-1} || p.Last!=b.Victory.Evidence.Registered || report is not {SeqZero:null} ||
+           !SeenAt(report,k,new(1029846,7929693,813,12),new(13,[],[],[])) ||
+           !T.Allows(op,b.Arrival.Session,QRules().Catalog.Find(k.Quest)!,p,true))
+            return Refuse("complete",k?.Quest??0,"unconfirmed-reward");
+        var active=b.Arrival.Session;
+        var arrival=b.Arrival;
+        var checkpoint=b.Victory;
+        return store.Mutate(op,new {kind="ward-report",op.CharacterId,active,id,arrival,checkpoint,p},state=>
+        {
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            if(!CommittedArrival(state,op,active,id,checkpoint,arrival,255))
+                return Refuse("complete",k.Quest,"unknown-arrival");
+            return PayObservedDuty(c,k.Quest,p.Npc,p.Choice);
+        });
+    }
+}
