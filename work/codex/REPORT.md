@@ -1543,3 +1543,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [單 NPC 交談 53 站](expansion-handoff/job-single-contact/STATUS.md)　53 站共 1,325 項，含 848 組錯誤輸入拒絕。餘 168 站缺規則。
 
 [搜尋範圍與實例 14 站](expansion-handoff/job-search-contact/STATUS.md)　17 站核對圖層，14 站條件式通過 392 項檢查。餘 154 站缺規則。
+
+[職業鏈交談與擊倒 10 站](expansion-handoff/job-event-groups/STATUS.md)　19 個位置、28 種排列、1,364 項檢查。17 站缺階段分支，另列同行缺口。餘 144 站。
