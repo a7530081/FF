@@ -1,0 +1,231 @@
+diff --git a/tools/ew-jobs-systems/rules.py b/tools/ew-jobs-systems/rules.py
+new file mode 100644
+--- /dev/null
++++ b/tools/ew-jobs-systems/rules.py
+@@ -0,0 +1,9 @@
++def rules_job(rule,completed,held):
++    return (rule['job'],rule['crystal']) if (rule['enabled'] and rule['job'] not in held and rule['unlock'] in completed
++           and (not rule['previous'] or (any if rule['join']=='any' else all)(q in completed for q in rule['previous']))) else None
++
++def system_observation(rule,ev):
++    if not rule['enabled'] or not ev.get('session'):return False
++    if rule['kind']=='dive':
++        return ev.get('quest')==68020 and ev.get('howTo')==238 and ev.get('waterVolumeConfirmed') is True and ev.get('underwater') is True
++    return any(all(ev.get(key)==v for key,v in row.items()) for row in rule['keys'])
+diff --git a/tools/ew-jobs-systems/jobs.json b/tools/ew-jobs-systems/jobs.json
+new file mode 100644
+--- /dev/null
++++ b/tools/ew-jobs-systems/jobs.json
+@@ -0,0 +1,144 @@
++[
++ {
++  "enabled": false,
++  "abbr": "RPR",
++  "job": 39,
++  "name": "奪魂者",
++  "startingLevel": 70,
++  "unlock": 69609,
++  "previous": [],
++  "join": "all",
++  "entryLevel": 70,
++  "crystal": 33354,
++  "observedRewardItems": [
++   33354,
++   35872,
++   35760
++  ],
++  "chain": [
++   {
++    "id": 69609,
++    "name": "何謂奪魂者",
++    "level": 70,
++    "previous": [],
++    "kind": "unlock"
++   },
++   {
++    "id": 69610,
++    "name": "大鐮的意義",
++    "level": 70,
++    "previous": [
++     69609
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 69611,
++    "name": "搜尋臉色蒼白的男子",
++    "level": 73,
++    "previous": [
++     69610
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 69612,
++    "name": "反擊",
++    "level": 75,
++    "previous": [
++     69611
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 69613,
++    "name": "濃於血的關係",
++    "level": 78,
++    "previous": [
++     69612
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 69614,
++    "name": "暗殺道",
++    "level": 80,
++    "previous": [
++     69613
++    ],
++    "kind": "class"
++   }
++  ]
++ },
++ {
++  "enabled": false,
++  "abbr": "SGE",
++  "job": 40,
++  "name": "賢者",
++  "startingLevel": 70,
++  "unlock": 69603,
++  "previous": [],
++  "join": "all",
++  "entryLevel": 70,
++  "crystal": 33355,
++  "observedRewardItems": [
++   33355,
++   35873,
++   35778
++  ],
++  "chain": [
++   {
++    "id": 69603,
++    "name": "賢者的誓詞",
++    "level": 70,
++    "previous": [],
++    "kind": "unlock"
++   },
++   {
++    "id": 69604,
++    "name": "賢者的進化",
++    "level": 70,
++    "previous": [
++     69603
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 69605,
++    "name": "是毒還是藥",
++    "level": 73,
++    "previous": [
++     69604
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 69606,
++    "name": "攪亂命理之人",
++    "level": 75,
++    "previous": [
++     69605
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 69607,
++    "name": "誓言化作希望",
++    "level": 78,
++    "previous": [
++     69606
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 69608,
++    "name": "生命瞬逝，術道恆久",
++    "level": 80,
++    "previous": [
++     69607
++    ],
++    "kind": "class"
++   }
++  ]
++ }
++]
+diff --git a/tools/ew-jobs-systems/systems.json b/tools/ew-jobs-systems/systems.json
+new file mode 100644
+--- /dev/null
++++ b/tools/ew-jobs-systems/systems.json
+@@ -0,0 +1,63 @@
++[
++ {
++  "enabled": false,
++  "name": "特殊迷宮探索",
++  "kind": "native-keys",
++  "keys": [
++   {
++    "cfc": 868,
++    "territory": 1069
++   },
++   {
++    "cfc": 878,
++    "territory": 1075
++   },
++   {
++    "cfc": 879,
++    "territory": 1076
++   },
++   {
++    "cfc": 945,
++    "territory": 1137
++   },
++   {
++    "cfc": 946,
++    "territory": 1155
++   },
++   {
++    "cfc": 947,
++    "territory": 1156
++   },
++   {
++    "cfc": 961,
++    "territory": 1176
++   },
++   {
++    "cfc": 979,
++    "territory": 1179
++   },
++   {
++    "cfc": 980,
++    "territory": 1180
++   }
++  ],
++  "sourceRows": 9
++ },
++ {
++  "enabled": false,
++  "name": "開拓無人島",
++  "kind": "native-keys",
++  "keys": [
++   {
++    "quest": 70179
++   },
++   {
++    "quest": 70329
++   },
++   {
++    "quest": 70330
++   }
++  ],
++  "sourceRows": 3
++ }
++]
