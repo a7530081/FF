@@ -1,0 +1,173 @@
+// Replay the physical path only. Messages are diagnostic and never supply an admission.
+var legs=JsonSerializer.Deserialize<Leg[]>(File.ReadAllBytes("legs.json"),options)!;
+int combinedRejected=0,physical=0,returned=0,groupRetries=0;
+void Reject(bool accepted,string reason)
+{
+    Test(!accepted,reason);
+    combinedRejected++;
+}
+var archive=new Dictionary<(S.Active,string),S.Win>();
+P.FirstLeg? first=null;
+P.Snapshot? host=null;
+void Attach(RunService s)
+{
+    s.AttachPairedAdmission((owner,who,quest)=>owner=="local" && who==actor && quest==id?host:null);
+    s.AttachStoryDutyArchive((who,key)=>archive.GetValueOrDefault((who,key)));
+}
+void At(RunService s,int seq)
+{
+    var current=s.GetQuestSnapshot(Op()).Active.Single();
+    Test(current.Quest==id && current.Seq==seq && current.Counters.Count==0,"expected clean "+seq);
+    Test(s.GetInventorySnapshot(Op()).Gil==start,"premature payment");
+    Reject(s.QuestComplete(Op(),id,q.ReceiverNpc,0).Accepted,"early "+seq);
+}
+var attempt=events.First().Attempt;
+Test(attempt==21 && events.All(e=>e.Attempt==attempt && e.Owner==actor && e.Quest==id),"one attempt");
+Test(legs.Select(x=>x.Stage).SequenceEqual([1,3]),"physical order");
+int outside=621;
+foreach(var leg in legs)
+{
+    int n=leg.Stage;
+    var e=events.Single(x=>x.Seq==n);
+    var clear=e.Duty!;
+    var r=events.Single(x=>x.Seq==n+1);
+    S.Ticket ConvertTicket(Ticket t)=>new(new("local",t.Owner,t.Quest,t.Attempt,t.Instance),
+        t.Seq,t.Cfc,clear.InstanceContent,t.Territory);
+    var ticket=ConvertTicket(clear.Registered);
+    var active=ticket.Session;
+    var entry=new F.Entry(ticket,ConvertTicket(clear.Entered),leg.Entrance,true,true,true,true,e.Territory);
+    var outcome=new S.Result(ticket,entry.Entered,ConvertTicket(clear.Result),leg.Family,leg.Listener,true,clear.Won,e.Flag1);
+    var arrival=new S.Arrival(active,n+1,leg.Slot,r.Kind,r.Source,r.Territory,1,r.Flag1,r.ObservedArea,0);
+    var display=new F.Display("local",actor,attempt,id,n,leg.Message,true);
+    Test(F.MatchesDisplay(active,n,display)==null && F.MatchesDisplay(active,n,display,true)==true,"display");
+    Test(F.MatchesDisplay(active,n,display with {Attempt=attempt-1},true)==false,"wrong attempt display");
+    Test(F.MatchesDisplay(active,n,display with {Seen=false},true)==null,"message absent");
+    Reject(F.Admitted(active,n,entry),"entry default");
+    Reject(F.SameVictory(active,n,entry,outcome),"win default");
+    // Only grant the synthetic host snapshot when the physical entrance, owner and tickets agree.
+    P.Snapshot? Observe(F.Entry? physicalEntry,S.Result? victory)
+    {
+        if(physicalEntry is null || physicalEntry.Object.Zone!=outside ||
+           !F.Admitted(active,n,physicalEntry,true) || !F.SameVictory(active,n,physicalEntry,victory,true))
+            return null;
+        return new(attempt,n,physicalEntry.Registered,first,null);
+    }
+    var falseCfc=new S.Ticket(active,n,242,55,1145);
+    var unrelated=outcome with {Registered=falseCfc,Entered=falseCfc,Reported=falseCfc};
+    var other=legs.Single(x=>x.Stage!=n);
+    S.Win checkpoint;
+    using(var svc=Open())
+    {
+        At(svc,n);
+        Reject(svc.PairedDutyWon(Op(),active,outcome,true).Accepted,"unattached");
+        Attach(svc);
+        foreach(var badEntry in new F.Entry?[]{
+            null,entry with {Accepted=null},entry with {InReach=false},entry with {Selected=null},
+            entry with {Interacted=false},entry with {Object=other.Entrance},
+            entry with {Object=leg.Entrance with {Zone=n==1?727:621}},
+            entry with {Object=leg.Entrance with {ArraySlot=1}},
+            entry with {ActualZone=outside},entry with {Entered=falseCfc},
+            entry with {Entered=ticket with {Session=active with {Attempt=attempt-1}}}})
+        {
+            Reject(F.Admitted(active,n,badEntry,true),"bad physical entry");
+            host=Observe(badEntry,outcome);
+            Reject(svc.PairedDutyWon(Op(),active,outcome,true).Accepted,"untrusted host");
+        }
+        Reject(Observe(entry with {Registered=falseCfc,Entered=falseCfc,ActualZone=1145},unrelated)!=null,"CFC 242");
+        foreach(var falseWin in new[]{outcome with {Dispatched=null},outcome with {Won=false},
+            outcome with {Listener=other.Listener},outcome with {PriorFlag=true},outcome with {Reported=falseCfc}})
+            Reject(Observe(entry,falseWin)!=null,"result/entry correlation");
+        var trusted=Observe(entry,outcome)!;
+        Test(trusted!=null,"physical eligibility");
+        physical++;
+        host=trusted;
+        Reject(svc.PairedDutyWon(Op(),active,outcome).Accepted,"default");
+        Reject(svc.PairedDutyWon(Op(),active,outcome with {Won=false},true).Accepted,"no clear");
+        if(n==3)
+        {
+            var earlier=first!.Victory.Evidence.Registered;
+            Test(active.Instance!=earlier.Session.Instance && first.Arrival.Territory==outside,"handoff");
+            host=trusted with {First=null};
+            Reject(svc.PairedDutyWon(Op(),active,outcome,true).Accepted,"lost first");
+            host=trusted with {First=first with {ReturnId=first.Victory.ReceiptId}};
+            Reject(svc.PairedDutyWon(Op(),active,outcome,true).Accepted,"missing map receipt");
+            foreach(var suspect in new[]{earlier.Session,active with {Attempt=attempt-1}})
+            {
+                var t=ticket with {Session=suspect};
+                host=trusted with {Admission=t};
+                var forgery=outcome with {Registered=t,Entered=t,Reported=t};
+                // A self-consistent physical ticket alone cannot exclude reuse of an old instance.
+                Test(F.SameVictory(suspect,n,entry with {Registered=t,Entered=t},forgery,true),"precondition");
+                Reject(svc.PairedDutyWon(Op(),suspect,forgery,true).Accepted,"forged second");
+            }
+            host=trusted;
+        }
+        At(svc,n);
+        var op=Op();
+        var won=svc.PairedDutyWon(op,active,outcome,true);
+        Test(won.Accepted && won.Entry?.Seq==n+1 && won.Checkpoint?.ReceiptId==op.Id,"won "+won.Reason);
+        checkpoint=JsonSerializer.Deserialize<S.Win>(JsonSerializer.Serialize(won.Checkpoint!))!;
+        archive.Add((active,checkpoint.ReceiptId),checkpoint);
+        Test(svc.PairedDutyWon(op,active,outcome,true).Checkpoint==checkpoint,"receipt retry");
+        Reject(svc.PairedDutyWon(Op(),active,outcome,true).Accepted,"repeat win");
+        progress.Add(n+1);
+    }
+    S.Ack back;
+    string backId;
+    using(var svc=Open())
+    {
+        At(svc,n+1);
+        Attach(svc);
+        host=new(attempt,n+1,ticket,first,null);
+        Reject(svc.PairedDutyReturned(Op(),active,checkpoint,arrival,true).Accepted,"missing pending");
+        host=host with {Pending=checkpoint};
+        Reject(svc.PairedDutyReturned(Op(),active,checkpoint,arrival).Accepted,"off return");
+        Reject(svc.PairedDutyReturned(Op(),active,first?.Victory??(checkpoint with {ReceiptId="old"}),arrival,true).Accepted,"old victory");
+        foreach(var badReturn in new[]{arrival with {Dispatched=false},arrival with {SeqZero=null},
+            arrival with {SeqZero=n+1},arrival with {Territory=outside},arrival with {Slot=other.Slot},
+            arrival with {Session=active with {Attempt=attempt-1}}})
+            Reject(svc.PairedDutyReturned(Op(),active,checkpoint,badReturn,true).Accepted,"bad return");
+        At(svc,n+1);
+        var op=Op();
+        backId=op.Id;
+        back=svc.PairedDutyReturned(op,active,checkpoint,arrival,true);
+        Test(back.Accepted && back.Entry?.Seq==n+2,"return "+back.Reason);
+        Test(svc.PairedDutyReturned(op,active,checkpoint,arrival,true).Entry?.Seq==n+2,"return retry");
+        Reject(svc.PairedDutyReturned(Op(),active,checkpoint,arrival,true).Accepted,"repeat return");
+        progress.Add(n+2);
+        outside=arrival.Territory;
+        returned++;
+    }
+    if(n==1)
+    {
+        first=JsonSerializer.Deserialize<P.FirstLeg>(JsonSerializer.Serialize(new P.FirstLeg(checkpoint,backId,arrival,back)))!;
+        continue;
+    }
+    var contact=events.Single(x=>x.Seq==5);
+    var talk=new D.Talk(ticket,contact.Seq,contact.Source,contact.Level,contact.Territory,15,contact.Scene,0,
+        contact.PriorCounter,contact.Flag1,true,true,contact.SceneConfirmed,false,null,null,[]);
+    using(var svc=Open())
+    {
+        At(svc,5);
+        Reject(svc.StoryDutyTalk(Op(),active,talk).Accepted,"off contact");
+        foreach(var invalid in new[]{talk with {Last=first!.Victory.Evidence.Registered},talk with {Returned=false},
+            talk with {Scene=45},talk with {SeqZero=null},talk with {UI8AL=1},talk with {Cancelled=true},
+            talk with {Dispatched=false},talk with {Npc=1021728},talk with {Area=727}})
+            Reject(svc.StoryDutyTalk(Op(),active,invalid,true).Accepted,"bad contact");
+        At(svc,5);
+        // StoryDutyTalk trusts the host. Bind it here to the committed second crossing.
+        bool Bound(S.Ack observed,S.Arrival location,D.Talk seen)=>observed.Accepted && observed.Entry?.Quest==id &&
+            observed.Entry.Seq==seen.Stage && observed.Checkpoint==null && seen.Last==checkpoint.Evidence.Registered &&
+            location==arrival && location.Session==seen.Last.Session && location.Territory==seen.Area;
+        Reject(Bound(first!.Returned,first.Arrival,talk),"old arrival");
+        Reject(Bound(back,arrival,talk with {Last=ticket with {Session=active with {Attempt=attempt-1}}}),"stale contact");
+        Test(Bound(back,arrival,talk),"return contact link");
+        var op=Op();
+        var ack=svc.StoryDutyTalk(op,active,talk,true);
+        Test(ack.Accepted && ack.Entry?.Seq==6,"contact "+ack.Reason);
+        Test(svc.StoryDutyTalk(op,active,talk,true).Entry?.Seq==6,"contact retry");
+        Reject(svc.StoryDutyTalk(Op(),active,talk,true).Accepted,"repeated contact");
+        progress.Add(6);
+    }
+}
+Test(outside==621 && physical==2 && returned==2,"two returns");
