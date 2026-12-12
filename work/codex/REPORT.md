@@ -1327,3 +1327,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [場景回執及五件穿裝](sb-base/watch-posts/STATUS.md)　3,156 項檢查含 2,340 次預期拒絕，24 次領獎含 9 次 HQ，5 次檔案操作重試。實機 OPEN。
 
 [搬運、放置與會合](sb-base/carry-stages/STATUS.md)　3,080 項檢查含 2,320 次預期拒絕，40 次領獎含 31 次 HQ，3 次檔案操作重試。實機 OPEN。
+
+[紅蓮十四站合驗](sb-base/delta-coverage/STATUS.md)　更正同名衝突，delivery.patch 取代 tide-deliveries/tide.patch。25,261 項檢查含 18,889 次預期拒絕，253 次領獎含 161 次 HQ，26 次檔案操作重試。實機 OPEN。
