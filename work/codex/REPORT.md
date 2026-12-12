@@ -1075,3 +1075,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [69996 影片分支](ew-base/69996-flags/STATUS.md)　16 組歷史旗標 × 3 個回答，48 次結算、96 次旁支驗證，交件人實際啟用仍 OPEN。
 
 [蒼天會合](hw-base/meetings/STATUS.md)　三件通過 825 項檢查、456 次拒絕。9 次段落切換均驗過期回執。
+
+[69987 效果](ew-base/69987-effects/STATUS.md)　兩種順序、四次效果確認、792 項檢查、452 次拒絕。實際效果與計數關係仍 OPEN。
