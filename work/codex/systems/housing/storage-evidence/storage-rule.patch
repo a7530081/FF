@@ -1,0 +1,48 @@
+diff --git a/native_storage.py b/native_storage.py
+new file mode 100644
+--- /dev/null
++++ b/native_storage.py
+@@ -0,0 +1,43 @@
++"""Native storage limits. Host supplies verified estate identities and room classifications."""
++from dataclasses import dataclass, field
++from estate_services import EstateService
++
++
++@dataclass
++class NativeStorage:
++    service: EstateService
++    kinds: dict = field(default_factory=dict)
++    enabled: bool = False
++
++    def store(self, actor, estate_id, token):
++        if not self.enabled:
++            raise ValueError("storage disabled")
++        estate = self.service.accessible(actor, estate_id)
++        limits = {"small": (200, 20), "medium": (300, 30), "large": (400, 40),
++                  "private-room": (100, 0), "apartment": (100, 0)}
++        kind = self.kinds.get(estate_id)
++        if kind not in limits:
++            raise ValueError("unknown estate type")
++        item = estate.furnishings.get(token)
++        if not item or item[0] != estate.location or item[1] in (6600, 7989):
++            raise ValueError("item cannot enter this storage")
++        capacity = limits[kind][int(estate.location == "yard")]
++        self.service.store(actor, estate_id, token, capacity)
++
++    def storage_allows_voluntary_removal(self, actor, estate_id):
++        if not self.enabled or estate_id not in self.kinds:
++            return False
++        self.service.accessible(actor, estate_id)
++        return not any(self.service.storage.get((estate_id, area))
++                       for area in ("inside", "yard"))
++
++    def role_allows_relocation(self, tenure, is_owner, has_land_permission):
++        # This tests the role precondition only. Vacancy, acquisition, inactivity,
++        # funds and capacity are distinct host checks.
++        if not self.enabled:
++            return False
++        if tenure == "personal":
++            return is_owner is True
++        if tenure == "guild":
++            return has_land_permission is True
++        return False

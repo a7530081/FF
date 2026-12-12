@@ -1,6 +1,6 @@
 # 任務 25 進度
 
-依據 handbook 5ddf4a1。下一項：核對住宅各房型倉庫上限，以及九宮幻卡平局再戰與連擊。Claude Code 可同步驗 ARR 58、61、830 首次入場及尾王勝利事件。所有交付均為預設關閉提案，原版實機另驗。
+依據 handbook 5ddf4a1。下一項：核對九宮幻卡平局再戰與連擊，再檢查主線跨版接取缺口。Claude Code 可同步驗 ARR 58、61、830 首次入場及尾王勝利事件。所有交付均為預設關閉提案，原版實機另驗。
 
 |項目|狀態|下一步或交付依據|
 |---|---|---|
@@ -9,7 +9,7 @@
 |1.3 職業與其他|已交|[184 個 OPEN 與 19 條鏈前五站](arr-base/round3-jobs/)|
 |1.4 三城實機清單|已交|[三城開場與逐步開關](arr-base/live-batch.md)|
 |2.1 八包交接|已交，預設關閉分支已驗|[八包依存、替代修補與開關驗收](systems/handoff/apply-order.md)|
-|2.2 房屋|已交提案，正式售價與服務條件 OPEN|[兩層重播、300 筆土地與 115 筆僱用子列](systems/housing/estate-services/README.md)|
+|2.2 房屋|已交提案，正式售價與服務條件 OPEN|[300 筆土地與 115 筆僱用子列](systems/housing/estate-services/README.md)、[房型倉庫與搬遷權限](systems/housing/storage-evidence/README.md)|
 |2.2 金碟|已交分項提案，完整結算 OPEN|[各子遊戲對照](systems/gold-saucer/activities/STATUS.md)、[幻卡與兩種票券](systems/gold-saucer/cards-tickets/README.md)|
 |2.3 其餘系統|47 列皆有對應提案，部分流程 OPEN|[逐項索引](systems/task25-coverage.md)；扣除前兩批各八項，餘下 NPC、郵件、市場三項已列，後兩項改編待決|
 |3 蒼天 1 靜態路線|已交|[138 站及 14 場內容的原生對照](hw-base/roadmap.md)|
