@@ -1,0 +1,40 @@
+namespace Reimagined.Runs;
+
+public static class NativeQuestEligibility
+{
+    // By default call the existing rules with their original arguments and precedence.
+    public static string? AcceptBlockForNativeJob(this QuestRules rules, ClientQuestLog log, QuestDef quest,
+        int selectedJob, string jobAbbr, int level, int originalClassJobId, bool enabled = false)
+    {
+        var original = rules.AcceptBlock(log, quest, jobAbbr, level, originalClassJobId);
+        if (!enabled || original is not null) return original;
+        var native = Requirement(quest.Id);
+        if (native.Category == 0 || native.Level != quest.Level) return "unreviewed-quest";
+        if (native.SecondCategory != 0 || native.SecondLevel != 0) return "unreviewed-secondary";
+        var category = Category(native.Category);
+        if (category.Name != quest.CategoryName) return "unreviewed-category";
+        if (selectedJob is < 1 or > 42 || Abbreviation(selectedJob) != jobAbbr) return "class";
+        if ((category.Jobs & (1UL << selectedJob)) == 0) return "class";
+        // Here each nonzero Required has the same single allowed job. No inference about parent jobs.
+        if (native.Required != 0 && category.Jobs != (1UL << native.Required)) return "unreviewed-required-job";
+        return null;
+    }
+
+    private static string? Abbreviation(int job) => job switch
+    {
+/*JOBS*/
+        _ => null
+    };
+
+    private static (string? Name, ulong Jobs) Category(int category) => category switch
+    {
+/*CATEGORIES*/
+        _ => (null, 0)
+    };
+
+    private static (int Category, int Level, int Required, int SecondCategory, int SecondLevel) Requirement(int quest) => quest switch
+    {
+/*QUESTS*/
+        _ => default
+    };
+}
