@@ -923,3 +923,5 @@ CFC 656、676 依本機文字定位候選。47 場缺唯一對應，實機勝利
 [漆黑後段物件](shb-base/object-reports/STATUS.md)　44,299 項檢查，25,245 次拒絕，121 組合成路徑各結算一次。
 
 [漆黑特殊物件](shb-base/object-conditions/STATUS.md)　68872、69185 核對 174 組條件，兩件 OPEN。
+
+[曉月物件與選單](ew-base/object-routes/STATUS.md)　27,052 項檢查、16,473 次拒絕，109 組合成路徑各結算一次。
