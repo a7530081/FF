@@ -1,0 +1,312 @@
+diff --git a/tools/solo-source-quest-steps/entrance_projection.py b/tools/solo-source-quest-steps/entrance_projection.py
+new file mode 100644
+--- /dev/null
++++ b/tools/solo-source-quest-steps/entrance_projection.py
+@@ -0,0 +1,36 @@
++"""Prevent a solo duty's source interaction from passing its quest stage."""
++from copy import deepcopy
++import json
++from pathlib import Path
++
++_ENTRIES = json.loads(Path(__file__).with_name("entries.json").read_bytes())
++
++
++def project_entrances(definitions, *, enabled=False):
++    if enabled is not True:
++        return definitions
++    result = deepcopy(definitions)
++    for quest in result["quests"]:
++        entry = _ENTRIES.get(str(quest["questId"]))
++        if entry is None:
++            continue
++        steps = [s for s in quest["steps"] if s["seq"] == entry["sequence"]]
++        if len(steps) != 1:
++            raise ValueError(f"expected one solo entrance stage: {quest['questId']}")
++        step = steps[0]
++        if entry["originalType"] == "unresolved":
++            if step["type"] != "unresolved":
++                raise ValueError("previously unresolved entrance changed")
++            continue
++        if step["type"] not in (entry["originalType"], "solo-duty-entry"):
++            raise ValueError("entrance type changed; recheck the current definition")
++        if entry["originalType"] == "talk":
++            objects = [target["enpcBaseId"] for target in step["targetEnpc"]]
++        else:
++            objects = [target.get("eobjId", target.get("eobjBaseId")) for target in step["targetEobj"]]
++            if len(step["targetEobj"]) != 1 or step["targetEobj"][0].get("levelRow") != entry["level"]:
++                raise ValueError("entrance placement changed")
++        if objects != [entry["actor"]]:
++            raise ValueError("entrance targets changed")
++        step["type"] = "solo-duty-entry"
++    return result
+diff --git a/tools/solo-source-quest-steps/entries.json b/tools/solo-source-quest-steps/entries.json
+new file mode 100644
+--- /dev/null
++++ b/tools/solo-source-quest-steps/entries.json
+@@ -0,0 +1,266 @@
++{
++ "67775": {
++  "sequence": 2,
++  "originalType": "unresolved",
++  "actor": 1016587,
++  "level": 6185317,
++  "territory": 155,
++  "cfc": 167
++ },
++ "67885": {
++  "sequence": 2,
++  "originalType": "talk",
++  "actor": 1017764,
++  "level": 6433903,
++  "territory": 146,
++  "cfc": 194
++ },
++ "67894": {
++  "sequence": 1,
++  "originalType": "talk",
++  "actor": 1018044,
++  "level": 6493836,
++  "territory": 156,
++  "cfc": 222
++ },
++ "68010": {
++  "sequence": 4,
++  "originalType": "talk",
++  "actor": 1020475,
++  "level": 6843851,
++  "territory": 628,
++  "cfc": 237
++ },
++ "68051": {
++  "sequence": 3,
++  "originalType": "talk",
++  "actor": 1020539,
++  "level": 6851362,
++  "territory": 622,
++  "cfc": 246
++ },
++ "68086": {
++  "sequence": 4,
++  "originalType": "talk",
++  "actor": 1021716,
++  "level": 6870687,
++  "territory": 621,
++  "cfc": 269
++ },
++ "68508": {
++  "sequence": 3,
++  "originalType": "talk",
++  "actor": 1024066,
++  "level": 7081665,
++  "territory": 737,
++  "cfc": 282
++ },
++ "68612": {
++  "sequence": 1,
++  "originalType": "interact-eobj",
++  "actor": 2009467,
++  "level": 7344560,
++  "territory": 351,
++  "cfc": 582
++ },
++ "68683": {
++  "sequence": 4,
++  "originalType": "interact-eobj",
++  "actor": 2009591,
++  "level": 7587550,
++  "territory": 622,
++  "cfc": 609
++ },
++ "68721": {
++  "sequence": 1,
++  "originalType": "talk",
++  "actor": 1026845,
++  "level": 7739239,
++  "territory": 829,
++  "cfc": 648
++ },
++ "68873": {
++  "sequence": 1,
++  "originalType": "talk",
++  "actor": 1029243,
++  "level": 7927579,
++  "territory": 817,
++  "cfc": 681
++ },
++ "69155": {
++  "sequence": 2,
++  "originalType": "talk",
++  "actor": 1029771,
++  "level": 7935164,
++  "territory": 815,
++  "cfc": 680
++ },
++ "69218": {
++  "sequence": 2,
++  "originalType": "talk",
++  "actor": 1032081,
++  "level": 8147802,
++  "territory": 351,
++  "cfc": 702
++ },
++ "69301": {
++  "sequence": 2,
++  "originalType": "talk",
++  "actor": 1032509,
++  "level": 8259972,
++  "territory": 817,
++  "cfc": 724
++ },
++ "69311": {
++  "sequence": 3,
++  "originalType": "interact-eobj",
++  "actor": 2011085,
++  "level": 8370991,
++  "territory": 918,
++  "cfc": 743
++ },
++ "69551": {
++  "sequence": 2,
++  "originalType": "talk",
++  "actor": 1035401,
++  "level": 8545779,
++  "territory": 180,
++  "cfc": 764
++ },
++ "69602": {
++  "sequence": 2,
++  "originalType": "talk",
++  "actor": 1036441,
++  "level": 8664342,
++  "territory": 132,
++  "cfc": 780
++ },
++ "69919": {
++  "sequence": 1,
++  "originalType": "talk",
++  "actor": 1038825,
++  "level": 8949649,
++  "territory": 621,
++  "cfc": 812
++ },
++ "69930": {
++  "sequence": 1,
++  "originalType": "talk",
++  "actor": 1039932,
++  "level": 8951228,
++  "territory": 958,
++  "cfc": 793
++ },
++ "69968": {
++  "sequence": 2,
++  "originalType": "talk",
++  "actor": 1040129,
++  "level": 8962149,
++  "territory": 961,
++  "cfc": 795
++ },
++ "69975": {
++  "sequence": 1,
++  "originalType": "talk",
++  "actor": 1039668,
++  "level": 8954365,
++  "territory": 958,
++  "cfc": 804
++ },
++ "70000": {
++  "sequence": 5,
++  "originalType": "unresolved",
++  "actor": 1041179,
++  "level": 8961301,
++  "territory": 1026,
++  "cfc": 798
++ },
++ "70057": {
++  "sequence": 3,
++  "originalType": "interact-eobj",
++  "actor": 2002252,
++  "level": 4301817,
++  "territory": 140,
++  "cfc": 865
++ },
++ "70058": {
++  "sequence": 6,
++  "originalType": "talk",
++  "actor": 1039201,
++  "level": 9164247,
++  "territory": 1053,
++  "cfc": 867
++ },
++ "70127": {
++  "sequence": 1,
++  "originalType": "talk",
++  "actor": 1006454,
++  "level": 4262396,
++  "territory": 155,
++  "cfc": 885
++ },
++ "70130": {
++  "sequence": 3,
++  "originalType": "talk",
++  "actor": 1043808,
++  "level": 9329965,
++  "territory": 1089,
++  "cfc": 874
++ },
++ "70209": {
++  "sequence": 1,
++  "originalType": "talk",
++  "actor": 1044257,
++  "level": 9553372,
++  "territory": 958,
++  "cfc": 910
++ },
++ "70288": {
++  "sequence": 1,
++  "originalType": "talk",
++  "actor": 1045695,
++  "level": 9943122,
++  "territory": 962,
++  "cfc": 960
++ },
++ "70419": {
++  "sequence": 2,
++  "originalType": "talk",
++  "actor": 1046681,
++  "level": 10270210,
++  "territory": 1185,
++  "cfc": 828
++ },
++ "70438": {
++  "sequence": 1,
++  "originalType": "talk",
++  "actor": 1047570,
++  "level": 10310654,
++  "territory": 1189,
++  "cfc": 983
++ },
++ "70444": {
++  "sequence": 3,
++  "originalType": "talk",
++  "actor": 1047682,
++  "level": 10319764,
++  "territory": 1189,
++  "cfc": 982
++ },
++ "70478": {
++  "sequence": 2,
++  "originalType": "unresolved",
++  "actor": 1048122,
++  "level": 10415384,
++  "territory": 1191,
++  "cfc": 998
++ },
++ "70785": {
++  "sequence": 1,
++  "originalType": "talk",
++  "actor": 1052248,
++  "level": 11041724,
++  "territory": 1190,
++  "cfc": 1009
++ }
++}
