@@ -1,0 +1,151 @@
+diff --git a/src/Reimagined.Runs/Finale.cs b/src/Reimagined.Runs/Finale.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/Finale.cs
+@@ -0,0 +1,146 @@
++using S=Reimagined.Runs.StoryDuty;
++using B=Reimagined.Runs.PairedAdmission;
++using P=Reimagined.Runs.PhysicalDuty;
++using T=Reimagined.Runs.DutyTurnIn;
++namespace Reimagined.Runs;
++
++public sealed partial class RunService
++{
++    private const int Finale=67205;
++    private static readonly SceneActor TataruBinding=new(1012858,5912494,433,19);
++    public QuestOutcome TakeFinale(Operation op,RouteKey k,OpeningVisit? e,bool? eligible,bool enabled=false)
++    {
++        if(!enabled || !SameRoute(op,k,0) || k.Quest is not (Finale or 67692) || eligible!=true ||
++           e is not {AL:null,Flag:null,OfferScene:0,Offered:true,Accepted:true,Prompt:null,Visit.SeqZero:null})
++            return Refuse("accept",k?.Quest??0,"unconfirmed-start");
++        bool first=k.Quest==Finale;
++        SceneActor issuer=first?new(1012848,5867844,402,null):new(1012857,5912493,433,null);
++        if(!SeenAt(e.Visit,k,issuer,new(1,first?[]:[TataruBinding with {Slot=null}],[],[])) ||
++           QRules().Catalog.Find(k.Quest) is not { } q || q.IssuerNpc!=issuer.Npc ||
++           q.IssuerTerritory!=issuer.Area || q.NextSeq(0)!=1 || !q.Previous.SequenceEqual([first?67204:Finale]))
++            return Refuse("accept",k.Quest,"unconfirmed-start");
++        return QuestAccept(op,k.Quest,issuer.Npc);
++    }
++
++    public sealed record Placement(int Slot,int Level,int Base);
++    public sealed record FieldKill(RouteKey Key,Placement Point,long Spawned,long Defeated,int Territory,
++        bool? Owned,bool? Dead,bool? Credited);
++    public sealed record FieldRecord(SceneVisit Contact,bool? Bit1,bool? BattleOwner,bool? TriggerOwner,
++        bool? Pop,FieldKill[] Kills,int? AL,bool? AllConfirmed);
++    private static readonly Placement[] Intruders=[
++        new(1,5872412,5039),
++        new(2,5872413,5039),
++        new(3,5872415,4363),
++        new(4,5872416,4397),
++        new(5,5872417,4397),
++        new(6,5872419,4398),
++    ];
++    private static bool SixObserved(RouteKey k,FieldRecord? e)
++    {
++        if(e is not {Contact.SeqZero:null,Bit1:false,BattleOwner:false,TriggerOwner:false,Pop:true,
++            Kills:{Length:6},AL:>=6 and <=255,AllConfirmed:true} ||
++           !SeenAt(e.Contact,k,new(1012850,5867850,402,0),new(2,[],[],[])))return false;
++        var ids=new HashSet<long>();
++        var places=new HashSet<Placement>();
++        foreach(var kill in e.Kills)
++            if(kill is not {Spawned:>0,Territory:402,Owned:true,Dead:true,Credited:true} ||
++               kill.Spawned!=kill.Defeated || kill.Key!=k || !ids.Add(kill.Defeated) ||
++               !Intruders.Contains(kill.Point) || !places.Add(kill.Point))return false;
++        return true;
++    }
++
++    public QuestOutcome CountIntruders(Operation op,RouteKey k,FieldRecord? e,bool enabled=false)
++    {
++        if(!enabled || !SameRoute(op,k,1) || k.Quest!=Finale || !SixObserved(k,e))
++            return Refuse("kill",k?.Quest??0,"unconfirmed-defeats");
++        var proof=e! with {Kills=e.Kills.OrderBy(v=>v.Point.Slot).ToArray()};
++        return store.Mutate(op,new {kind="six-intruders",op.CharacterId,k,proof},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(QRules().Catalog.Find(Finale) is not { } q || c.ClientQuests is not { } log ||
++               log.Completed.Contains(Finale) || !log.Active.TryGetValue(Finale,out var p) ||
++               p.Seq!=1 || p.Counters.Count!=0 || p.Credited!=null || q.NextSeq(1)!=2 ||
++               q.Step(1) is not {Type:"unresolved",Kills.Count:0} || q.Step(2) is not {Type:"talk",Qty:<=1,Kills.Count:0})
++                return Refuse("kill",Finale,"wrong-stage");
++            p.Seq=2;
++            return new QuestOutcome("kill",Finale,true,null,QuestRules.View(Finale,p),false,false,null,[],p.Slot);
++        });
++    }
++
++    // Neither IsAcceptEvent nor IsAnnounce authorizes this step. Never infer success from the counter.
++    public QuestOutcome AfterIntruders(Operation op,RouteKey k,SceneVisit? v,bool? hostAccepted,P.Display? open,
++                                        bool enabled=false)
++    {
++        if(!enabled || hostAccepted is not true || !SameRoute(op,k,2) || k.Quest!=Finale ||
++           !SeenAt(v,k,new(1012850,5867850,402,8),new(10,[],[],[])) || v!.SeqZero!=null ||
++           open!=new P.Display(k.Owner,k.Actor,k.Attempt,Finale,3,new(10,"LogMessageContentOpen",38,311),true))
++            return Refuse("talk",k?.Quest??0,"stage-two-open");
++        return store.Mutate(op,new {kind="after-intruders",op.CharacterId,k,v,open},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var rules=QRules();
++            if(rules.Catalog.Find(Finale) is not { } q || c.ClientQuests is not { } log ||
++               log.Completed.Contains(Finale) || !log.Active.TryGetValue(Finale,out var p) ||
++               p.Seq!=2 || p.Counters.Count!=0 || p.Credited!=null || q.NextSeq(2)!=3 ||
++               q.Step(2) is not {Type:"talk",Qty:<=1,Kills.Count:0} || q.Step(3) is not {Type:"unresolved",Kills.Count:0})
++                return Refuse("talk",Finale,"wrong-stage");
++            var (ok,why,entry)=rules.Talk(log,q,1012850);
++            return ok?new QuestOutcome("talk",Finale,true,null,entry,false,false,null,[],entry!.Slot)
++                     :Refuse("talk",Finale,why??"failed");
++        });
++    }
++
++    public S.Ack FinaleWon(Operation op,RouteKey k,P.Entry? entry,P.Display? display,S.Result? verdict,bool enabled=false)
++    {
++        if(!enabled || entry?.Registered is not {Stage:3 or 5} t || !SameRoute(op,k,t.Stage,t) || k.Quest!=Finale ||
++           !P.SameVictory(t.Session,t.Stage,entry,verdict,true) ||
++           P.MatchesDisplay(t.Session,t.Stage,display,true) is not true)return S.Refused("unconfirmed-entry");
++        return PairedDutyWon(op,t.Session,verdict,true);
++    }
++
++    public sealed record FinaleMovie(DirectBack Back,int? StaffRoll,int? AfterClip,bool? RollEnded);
++    private static bool FinaleHistory(FinaleMovie? e)
++    {
++        if(e?.Back is not {Victory:{Evidence.Registered:{ } t} w,Arrival:{ } a,MovieEnded:true,Movies:not null} b ||
++           t.Session!=a.Session || a.Stage!=w.ArriveAt || a.Stage!=t.Stage+1 || a.SeqZero!=null)return false;
++        if(t.Stage==3)return b.BeforeScene==12 && b.Movies.SequenceEqual([902,977]) &&
++            e is {StaffRoll:null,AfterClip:null,RollEnded:null};
++        return t.Stage==5 && b.BeforeScene==17 &&
++            b.Movies.SequenceEqual([904,905,906,907,860,910,908,909,970]) &&
++            e is {StaffRoll:2,AfterClip:6,RollEnded:true};
++    }
++
++    public S.Ack FinaleBack(Operation op,RouteKey k,FinaleMovie? e,bool enabled=false)
++    {
++        if(!enabled || !FinaleHistory(e) || k?.Quest!=Finale)return S.Refused("missing-effects");
++        var b=e!.Back;
++        if(!SameRoute(op,k,b.Arrival.Stage,b.Victory.Evidence.Registered,b.Victory))return S.Refused("wrong-route");
++        return PairedDutyReturned(op,b.Arrival.Session,b.Victory,b.Arrival,true);
++    }
++
++    public QuestOutcome ReportFinale(Operation op,RouteKey k,FinaleMovie? e,string id,SceneVisit? visit,
++                                      T.Proof? payment,bool enabled=false)
++    {
++        if(!enabled || string.IsNullOrWhiteSpace(id) || !FinaleHistory(e) || k?.Quest!=Finale ||
++           e!.Back.Victory.Evidence.Registered is not {Stage:5} t ||
++           !SameRoute(op,k,255,t,e.Back.Victory,id) || payment?.Last!=t || payment.SeqZero!=null ||
++           !T.Allows(op,t.Session,QRules().Catalog.Find(Finale)!,payment,true) ||
++           !SeenAt(visit,k,new(1012857,5912493,433,18),new(19,[TataruBinding],[],[])) || visit!.SeqZero!=null)
++            return Refuse("complete",k?.Quest??0,"unconfirmed-report");
++        var active=t.Session;
++        var proof=e.Back.Victory;
++        var arrival=e.Back.Arrival;
++        return store.Mutate(op,new {kind="finale-payment",op.CharacterId,active,id,proof,arrival,payment},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var prior=AfterContactRecord<S.Ack>(state,op,id,new {kind="paired-duty",op.CharacterId,active,
++                result=(S.Result?)null,proof,arrival});
++            if(prior is not {Accepted:true,Entry:{Quest:Finale,Seq:255},Checkpoint:null})
++                return Refuse("complete",Finale,"missing-committed-return");
++            return PayObservedDuty(c,Finale,payment.Npc,payment.Choice);
++        });
++    }
++}

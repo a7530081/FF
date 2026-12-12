@@ -2,7 +2,7 @@
 
 依據 handbook 5ddf4a1。[本輪 R10 來源、14 份修補的重播與實機優先順序](reference/r10-task25-replay/STATUS.md)・[5,239 筆相容重播](expansion-handoff/stable-books/STATUS.md)・[前次 R10 索引](reference/task25.md)。
 
-**下一項**　下一站 67205，先驗六個擺位，再驗雙副本、片尾與接取 67692。62 件中 16 件有離線前後段，35 件有交件待補前段，11 件仍缺依據。所有提案預設關閉，原版實機另驗。
+**下一項**　接著補 67768，核對場景 7 的六次建立和三選對話。62 件中 17 件有離線前後段，34 件有交件待補前段，11 件仍缺依據。所有提案預設關閉，原版實機另驗。
 
 |項目|狀態|下一步或交付依據|
 |---|---|---|
@@ -156,3 +156,4 @@
 |六十二件副本任務整合|已交離線重播，實機 OPEN|[十六件合併重播](expansion-handoff/sixteen-journeys/STATUS.md)|
 |蒼天 67878 接取|已交靜態核對，實機 OPEN|[險峻溪谷](hw-base/67878-intro/STATUS.md)|
 |蒼天 67881 七段|已交靜態核對，實機 OPEN|[呼喚土神之聲](hw-base/67881-intro/STATUS.md)|
+|蒼天 67205 至 67692|已交離線重播，實機 OPEN|[蒼天雙副本](hw-base/67205-service/STATUS.md)|
