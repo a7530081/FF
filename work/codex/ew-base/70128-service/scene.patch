@@ -1,0 +1,45 @@
+diff --git a/src/Reimagined.Runs/TraceTalk.cs b/src/Reimagined.Runs/TraceTalk.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/TraceTalk.cs
+@@ -0,0 +1,40 @@
++namespace Reimagined.Runs;
++
++public sealed partial class RunService
++{
++    public sealed record TraceVisit(RouteKey Key,SceneVisit? Second,bool? InOrder,bool? Checked68693,bool? Completed68693,
++        int? ConfirmedArea,bool? Arrived);
++    // The first cut depends on a separate history query. Require the host to have resolved it.
++    public QuestOutcome TraceTalk(Operation op,RouteKey k,int stage,WalkVisit? e,TraceVisit? proof,bool enabled=false)
++    {
++        if(!enabled || k?.Quest!=70128 || e?.Visit==null || !WalkPlan.Trace.Step(k,stage,e) ||
++           !SameRoute(op,k,stage) || proof?.Key!=k)
++            return Refuse("talk",k?.Quest??0,"trace-off");
++        bool valid=stage switch {
++            1=>proof is {Second.SeqZero:0,InOrder:true,Checked68693:true,Completed68693:not null,
++                          ConfirmedArea:null,Arrived:null} &&
++               SeenAt(proof.Second,k,e.Visit.Target,new(3,[],[],[2885])),
++            2=>proof==new TraceVisit(k,null,null,null,null,1056,true),
++            3=>proof is {Second.SeqZero:0,InOrder:true,Checked68693:null,Completed68693:null,ConfirmedArea:null,Arrived:null}
++               && SeenAt(proof.Second,k,e.Visit.Target,new(13,[],[],[])),
++            _=>false
++        };
++        if(!valid)return Refuse("talk",k.Quest,"missing-observation");
++        if(stage!=1)return AdvanceWalk(op,WalkPlan.Trace,k,stage,e,true);
++        return store.Mutate(op,new {kind="trace-talk",op.CharacterId,k,e,proof},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var rules=QRules();
++            if(rules.Catalog.Find(k.Quest) is not { } q || c.ClientQuests is not { } log ||
++               log.Completed.Contains(68693)!=proof.Completed68693 || log.Completed.Contains(k.Quest) ||
++               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=1 || p.Counters.Count!=0 || p.Credited!=null ||
++               q.NextSeq(1)!=2 || q.Step(1) is not {Type:"talk",Qty:<=1,Kills.Count:0} ||
++               q.Step(2) is not {Type:"talk",Qty:<=1,Kills.Count:0})
++                return Refuse("talk",k.Quest,"unexpected-state");
++            var (ok,why,entry)=rules.Talk(log,q,e.Visit.Target.Npc);
++            return ok?new QuestOutcome("talk",k.Quest,true,null,entry,false,false,null,[],entry!.Slot):
++                       Refuse("talk",k.Quest,why??"failed");
++        });
++    }
++}
