@@ -1,0 +1,112 @@
+diff --git a/src/Reimagined.Runs/EventShoreVisit.cs b/src/Reimagined.Runs/EventShoreVisit.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/EventShoreVisit.cs
+@@ -0,0 +1,107 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    private bool shorevisitEnabled;
++    public void AttachShoreVisit(bool enabled=false)=>shorevisitEnabled=enabled;
++    private bool ShoreVisitManaged(int id)=>shorevisitEnabled && id is 68820 or 68821 or 68822;
++    public sealed record ShoreVisitRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
++    private static readonly ShoreVisitRow[] ShoreVisitRows=[
++        new(68820,1,0,1,1029810,7929482,7929482,0,0,814),
++        new(68820,2,1,10,5000000,7929528,7929570,1,0,814),
++        new(68820,3,5,10,5000000,8036760,7929570,1,0,814),
++        new(68820,3,6,5,10859,7929737,7929570,0,0,814),
++        new(68820,4,10,1,1029811,7929523,7929523,0,0,814),
++        new(68820,5,11,1,2009961,7929541,7929541,1,0,814),
++        new(68820,6,13,1,1029814,7929545,7929545,1,0,814),
++        new(68820,7,16,1,2009962,7929568,7929571,1,0,814),
++        new(68820,7,17,1,1029815,7929564,7929572,0,0,814),
++        new(68820,7,18,1,1029816,7929565,7929573,0,0,814),
++        new(68820,255,20,1,1029814,7929545,7929545,0,26,814),
++        new(68821,1,0,1,1027516,7927588,7927588,1,0,814),
++        new(68821,2,2,1,2009963,7929575,7929743,1,0,814),
++        new(68821,3,4,1,1029818,7929578,7929578,0,0,814),
++        new(68821,4,5,1,1029819,7929581,7929581,1,0,814),
++        new(68821,5,7,1,1029844,7929596,7929596,1,0,814),
++        new(68821,255,10,1,1029823,7929603,7929603,0,15,814),
++        new(68822,1,1,1,2009964,7929607,7929607,1,0,814),
++        new(68822,2,4,15,5020000,0,7929764,0,0,820),
++        new(68822,3,6,1,1029824,7929612,7929612,1,0,820),
++        new(68822,4,9,1,1027524,7795958,7795958,0,0,820),
++        new(68822,5,10,1,1027526,7795976,7795976,1,0,820),
++        new(68822,6,12,1,2009965,7929616,7929620,1,0,820),
++        new(68822,6,13,1,2009966,7929617,7929620,2,0,820),
++        new(68822,6,14,1,2009967,7929619,7929620,3,0,820),
++        new(68822,7,17,1,5010000,0,7929757,1,0,820),
++        new(68822,7,18,8,5010000,0,7929757,1,0,820),
++        new(68822,8,21,1,1029827,7929615,7929615,1,0,820),
++        new(68822,9,23,1,1029990,7959372,7959372,1,0,820),
++        new(68822,255,26,1,1029830,7929632,7929632,0,35,820),
++    ];
++    public sealed record ShoreReceipt(RouteKey Key,string Event,ShoreVisitRow Row,int Area,int Count,bool? Prior,
++        bool? Confirmed,bool? Cancelled,int? Movie=null,bool? Defeated=null,bool? Warp=null,int? Menu=null,
++        int? Received=null,int? Item=null,bool? Rescued=null,bool? Dispatched=null,
++        bool? InRange=null,bool? Used=null,int? Remaining=null,int? ActiveSlot=null,int? Choice=null);
++    public QuestOutcome VisitShoreVisit(Operation op,ShoreReceipt e,Func<RouteKey,ShoreReceipt?>? current,bool enabled=false)
++    {
++        var k=e.Key;var x=e.Row;
++        QuestOutcome No()=>Refuse("shorevisit",k.Quest,"missing-proof");
++        bool claim=x.Stage==255;
++        bool clues=x.Id==68820 && x.Stage==7;
++        bool fight=x.Id==68820 && x.Stage==3;
++        bool rescue=x.Stage==4 && x.Id!=68822;
++        bool dispatch=x.Id==68820 && x.Stage is 1 or 4 || x.Id==68821 && x.Stage==3 || x.Id==68822 && x.Stage==4;
++        bool use=x.Id==68822 && x.Stage==7;
++        int? movie=(x.Id,x.Stage) switch{(68820,5)=>1964,(68821,3)=>1965,(68822,2)=>1966,(68822,9)=>1967,_=>null};
++        int? give=(x.Id,x.Stage) switch{(68822,5)=>2002700,(68822,7)=>2002575,_=>null};
++        int? get=(x.Id,x.Stage) switch{(68822,4)=>2002700,(68822,5)=>2002575,_=>null};
++        if(!enabled || !ShoreVisitManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
++           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
++           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
++           e.Area!=x.Territory || x.Id!=k.Quest || !ShoreVisitRows.Contains(x) ||
++           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
++           e.Movie!=movie || e.Item!=give || e.Received!=get ||
++           (x.Kind==5?e.Defeated!=true:e.Defeated!=null) ||
++           (rescue?e.Rescued!=true:e.Rescued!=null) ||
++           (dispatch?e.Dispatched!=true:e.Dispatched!=null) ||
++           (use?e.ActiveSlot!=x.Slot || e.InRange!=true || e.Used!=true || e.Remaining is not (0 or 1):
++                e.ActiveSlot!=null || e.InRange!=null || e.Used!=null || e.Remaining!=null) ||
++           (x.Id==68821 && x.Stage==1?e.Menu is not (1 or 2):
++            x.Id==68822 && x.Stage==8?e.Menu is not (1 or 2 or 3):e.Menu!=null) ||
++           (x.Kind==15?e.Warp!=true:e.Warp!=null))return No();
++        return store.Mutate(op,new{kind="shorevisit",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
++               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
++            var seen=p.Credited??[];
++            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
++            if(claim){
++                if(e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
++                return PayShoreVisit(c,k.Quest,x.Actor,e.Choice!.Value,true);
++            }
++            if(e.Count!=seen.Count(i=>i>0) || p.Counters.GetValueOrDefault(clues?"UI8AH":"UI8AL")!=e.Count)return No();
++            if(!use && x.Kind==1 && !(x.Actor>=2000000?step.TargetEobjs:step.TargetNpcs).Contains(x.Actor))return No();
++            if(x.Id==68822 && x.Stage is 5 or 6 or 7 && p.Counters.GetValueOrDefault(x.Stage==5?"UI8BL":"UI8BH")!=1)return No();
++            if(fight && x.Kind==10){
++                if(!seen.SetEquals([-k.Attempt]))return No();
++                seen.Add(0);
++            }else{
++                if(fight && !seen.Contains(0))return No();
++                if(!seen.Add(x.Actor))return No();
++                seen.Add(-k.Attempt);
++                if(clues && e.Count<2){
++                    p.Credited=seen;
++                    p.Counters["UI8AH"]=e.Count+1;
++                    if(x.Actor==2009962)p.Counters["UI8BL"]=1;
++                }else{
++                    QuestRules.Advance(q,p);
++                    p.Credited=[-k.Attempt];
++                    if(x.Id==68822 && p.Seq is 5 or 6 or 7)p.Counters[p.Seq==5?"UI8BL":"UI8BH"]=1;
++                }
++            }
++            return new QuestOutcome("shorevisit",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++    }
++}
