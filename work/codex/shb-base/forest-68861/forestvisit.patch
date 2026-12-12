@@ -1,0 +1,94 @@
+diff --git a/src/Reimagined.Runs/EventForestVisit.cs b/src/Reimagined.Runs/EventForestVisit.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/EventForestVisit.cs
+@@ -0,0 +1,89 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    private bool forestvisitEnabled;
++    public void AttachForestVisit(bool enabled=false)=>forestvisitEnabled=enabled;
++    private bool ForestVisitManaged(int id)=>forestvisitEnabled && id is 68861 or 68862 or 68863;
++    public sealed record ForestVisitRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
++    private static readonly ForestVisitRow[] ForestVisitRows=[
++        new(68861,1,1,1,1029197,7926710,7926710,1,0,817),
++        new(68861,2,4,1,1029198,7926726,7926726,1,0,817),
++        new(68861,3,7,2,1029198,7926726,7926726,1,0,817),
++        new(68861,4,10,23,1030382,7945902,7945902,1,0,817),
++        new(68861,4,12,23,1027463,7944974,7944974,2,0,817),
++        new(68861,4,14,23,1027750,7821208,7821208,3,0,817),
++        new(68861,255,16,1,1029199,7926729,7926729,0,23,817),
++        new(68862,1,1,1,1029200,7927167,7927167,0,0,817),
++        new(68862,2,2,1,2009863,7927172,7927172,1,0,817),
++        new(68862,3,4,1,1029200,7927167,7927167,0,0,817),
++        new(68862,4,5,1,2009864,7927173,7927173,1,0,817),
++        new(68862,255,7,1,1027741,7819232,7819232,0,11,817),
++        new(68863,1,1,1,2009866,7944199,7944199,1,0,817),
++        new(68863,2,6,5,10878,8005177,7944210,0,0,817),
++        new(68863,3,9,1,1029206,7944228,7944228,1,0,817),
++        new(68863,4,11,1,2009869,7944244,7944250,1,0,817),
++        new(68863,5,16,1,1029207,7944232,7944232,1,0,817),
++        new(68863,255,18,1,1029197,7926710,7926710,0,26,817),
++    ];
++    public sealed record ForestReceipt(RouteKey Key,string Event,ForestVisitRow Row,int Area,int Count,bool? Prior,
++        bool? Confirmed,bool? Cancelled,int? Menu=null,int? Answer=null,int? Gesture=null,
++        string? Channel=null,string? Phrase=null,int? Status=null,int? Carry=null,long? Load=null,bool? Delivered=null,
++        int? Range=null,bool? Owner=null,bool? Defeated=null,int? Action=null,int? Item=null,int? Qty=null,int? Choice=null);
++    public QuestOutcome VisitForestVisit(Operation op,ForestReceipt e,Func<RouteKey,ForestReceipt?>? current,bool enabled=false)
++    {
++        var k=e.Key;var x=e.Row;
++        QuestOutcome No()=>Refuse("forestvisit",k.Quest,"missing-proof");
++        bool claim=x.Stage==255;
++        bool water=x.Id==68862 && !claim, delivery=water && x.Stage%2==0;
++        bool item=x.Id==68863 && x.Stage>=4;
++        int? act=x.Actor switch {2009866=>50,2009869=>22,_=>(int?)null};
++        if(!enabled || !ForestVisitManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
++           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
++           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
++           e.Area!=x.Territory || x.Id!=k.Quest || !ForestVisitRows.Contains(x) ||
++           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
++           (claim?e.Menu is not (1 or 2):e.Menu!=null) ||
++           (claim && x.Id==68863?e.Answer is not (1 or 2 or 3):e.Answer!=null) ||
++           (x.Kind==2?e.Gesture!=19:e.Gesture!=null) ||
++           (x.Kind==23?e.Channel!="Say" || e.Phrase?.Contains("阿金托塔",StringComparison.Ordinal)!=true:
++                e.Channel!=null || e.Phrase!=null) ||
++           (water?e.Status!=404 || e.Carry!=7 || e.Load is null or <=0 || e.Delivered!=delivery:
++                e.Status!=null || e.Carry!=null || e.Load!=null || e.Delivered!=null) ||
++           (x.Kind==5?e.Range!=7944200 || e.Owner!=true || e.Defeated!=true:
++                e.Range!=null || e.Owner!=null || e.Defeated!=null) ||
++           e.Action!=act || (item?e.Item!=2002545 || e.Qty!=1:e.Item!=null || e.Qty!=null))return No();
++        return store.Mutate(op,new{kind="forestvisit",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
++               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
++            var seen=p.Credited??[];
++            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
++            int held=p.Counters.GetValueOrDefault("UI8BH");
++            if(item && held!=(x.Stage==4?0:1))return No();
++            if(claim){
++                if(e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
++                return PayForestVisit(c,k.Quest,x.Actor,e.Choice!.Value,true);
++            }
++            if(x.Kind!=5 && !(x.Actor>=2000000?step.TargetEobjs:step.TargetNpcs).Contains(x.Actor))return No();
++            if(x.Kind==23){
++                if(e.Count!=seen.Count(i=>i>0) || e.Count!=p.Counters.GetValueOrDefault("UI8AL") || !seen.Add(x.Actor))return No();
++                p.Counters["UI8AL"]=e.Count+1;
++                if(e.Count<2){
++                    p.Credited=seen;
++                    return new QuestOutcome("forestvisit",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++                }
++            }else if(e.Count!=0)return No();
++            if(water){
++                if(delivery && !seen.Contains(e.Load!.Value) || !delivery && !seen.Add(e.Load!.Value))return No();
++            }
++            QuestRules.Advance(q,p);
++            p.Credited=[-k.Attempt];
++            if(water && x.Stage<4)p.Credited.Add(e.Load!.Value);
++            if(item)p.Counters["UI8BH"]=1;
++            return new QuestOutcome("forestvisit",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++    }
++}
