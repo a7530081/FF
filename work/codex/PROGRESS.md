@@ -516,3 +516,4 @@
 |25 漆黑 69596、69597|離線通過，實機 OPEN|[三座終端與連續領獎](shb-base/terminal-69596/STATUS.md)|
 |25 漆黑主線覆核|已交覆核，實機 OPEN|[漆黑 157 站覆核](shb-base/route-coverage/STATUS.md)|
 |25 曉月與黃金資料核對|已交靜態核對，實機 OPEN|[曉月與黃金 144 站資料核對](ew-base/source-audit/STATUS.md)|
+|25 曉月獎勵來源|已交靜態核對，實機 OPEN|[70282 五選項對照](ew-base/reward-audit/STATUS.md)|

@@ -1407,3 +1407,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [漆黑 157 站覆核](shb-base/route-coverage/STATUS.md)　137 站有條件式領獎紀錄，七站待補證。副本十站條件式整段、一站末段、兩站缺證。未整合。
 
 [曉月與黃金 144 站資料核對](ew-base/source-audit/STATUS.md)　56 站有標記，163 筆單一候選未回填，12 筆查無定位。69991 類型衝突，70282 五項缺本地物品列。
+
+[70282 五選項對照](ew-base/reward-audit/STATUS.md)　本地原始表與五項定義一致，預設關閉。缺裝備完整列與入袋證據。
