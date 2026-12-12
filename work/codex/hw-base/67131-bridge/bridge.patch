@@ -1,0 +1,85 @@
+diff --git a/src/Reimagined.Runs/CloudBridge67131.cs b/src/Reimagined.Runs/CloudBridge67131.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/CloudBridge67131.cs
+@@ -0,0 +1,80 @@
++using L=Reimagined.Runs.CloudLookout67131;
++using B=Reimagined.Runs.BattleTransition;
++using S=Reimagined.Runs.SnowfieldReturn;
++using K=Reimagined.Runs.RunService.RouteKey;
++namespace Reimagined.Runs;
++
++// One in-memory attempt, on the host's serialized transaction path.
++// Host owns the log, independent action evidence and current observations.
++public sealed class CloudBridge67131
++{
++    public sealed record Observation(L.Receipt Current,bool? Consumed,L.Receipt? Previous);
++    public sealed record Encounter(L.Receipt First,L.Receipt Second,int Slot,int Level,int Area,int? AL,
++        bool? Bit1,bool? Allowed,bool? Consumed,B.Event Current);
++    public sealed record Host(Func<K,int,L.Binding?> Binding,Func<K,int,Observation?> Sight,
++        Func<K,Encounter?> Battle,Func<K,S.Ledger?> Arrival);
++
++    private readonly K key;
++    private readonly QuestRules rules;
++    private readonly ClientQuestLog log;
++    private readonly QuestProgress progress;
++    private readonly Host host;
++    private int stage=1;
++    private L.Receipt? first,second;
++    private string? proof;
++    private B.Event? won;
++
++    private CloudBridge67131(K k,QuestRules r,ClientQuestLog l,QuestProgress p,Host h)
++    {
++        key=k;rules=r;log=l;progress=p;host=h;
++    }
++    public static CloudBridge67131? Start(K k,QuestRules r,ClientQuestLog l,Host? h,bool enabled=false)
++    {
++        if(!enabled || k is not {Quest:67131,Attempt:>0} || string.IsNullOrWhiteSpace(k.Owner) ||
++           string.IsNullOrWhiteSpace(k.Actor) || h is not {Binding:not null,Sight:not null,Battle:not null,Arrival:not null} ||
++           l.Completed.Contains(67131) || !l.Active.TryGetValue(67131,out var p) || p.Seq!=1 ||
++           r.Catalog.Find(67131) is not {} q || q.NextSeq(1)!=2 || q.NextSeq(2)!=3 ||
++           q.NextSeq(3)!=4 || q.NextSeq(4)!=255 || q.Step(255) is not {Type:"report"})return null;
++        return new(k,r,l,p,h);
++    }
++    private bool At(int expected)=>stage==expected && progress.Seq==expected &&
++        !log.Completed.Contains(67131) && log.Active.TryGetValue(67131,out var p) && ReferenceEquals(progress,p);
++
++    public QuestEntry? Look(L.Receipt? e,bool enabled=false)
++    {
++        if(!enabled || stage is not (1 or 2) || !At(stage) || e?.Route is not {} r ||
++           r.Owner!=key.Owner || r.Actor!=key.Actor || r.Quest!=key.Quest || r.Attempt!=key.Attempt || r.Stage!=stage ||
++           host.Sight(key,stage) is not {Consumed:false} sight || sight.Current!=e || sight.Previous!=first ||
++           host.Binding(key,stage) is not {} bound ||
++           (stage==2 && (first==null || e.Serial==first.Serial || r.Operation==first.Route.Operation ||
++              bound.BindingId==proof)) ||
++           !L.Accept(r,e,(_,_)=>new(bound,sight.Current,sight.Consumed),true) ||
++           rules.Catalog.Find(67131) is not {} q || q.Step(stage) is not {Type:"interact-eobj"} step ||
++           step.Qty>1 || !step.TargetEobjs.SequenceEqual([e.Target.Base]))return null;
++        var result=rules.Interact(log,q,e.Target.Base,e.Target.Level);
++        if(!result.Ok)return null;
++        if(stage==1){first=e;proof=bound.BindingId;}else second=e;
++        stage++;
++        return result.Entry;
++    }
++    public QuestEntry? Win(B.Event? e,bool enabled=false)
++    {
++        if(!enabled || !At(3) || first==null || second==null ||
++           host.Battle(key) is not {Slot:2,Level:5857993,Area:401,AL:0,Bit1:false,Allowed:true,Consumed:false} h ||
++           h.First!=first || h.Second!=second || h.Current!=e || e==null ||
++           progress.Counters.GetValueOrDefault("UI8AL")!=0 ||
++           e.Confirmation==first.Route.Operation || e.Confirmation==second.Route.Operation ||
++           e.Result==first.Route.Operation || e.Result==second.Route.Operation)return null;
++        var entry=B.Apply(rules,log,key,e,_=>h.Current,true);
++        if(entry!=null){won=e;stage=4;}
++        return entry;
++    }
++    public QuestEntry? Return(S.Visit? e,bool enabled=false)
++    {
++        if(!enabled || !At(4) || won==null || e==null || host.Arrival(key) is not {} h ||
++           h.Victory!=won || e.EventId==first!.Route.Operation || e.EventId==second!.Route.Operation)return null;
++        var entry=S.Apply(rules,log,key,e,_=>h,true);
++        if(entry!=null)stage=255;
++        return entry;
++    }
++}

@@ -402,3 +402,4 @@
 |26 第三波 gap-order-6|靜態通過，實機 OPEN|[gap-order-6](takeover2/gap-order-6/STATUS.md)|
 |26 第三波 gap-definitions|靜態通過，實機 OPEN|[gap-definitions](takeover2/gap-definitions/STATUS.md)|
 |67137 兩次到區及對話|合成通過，實機 OPEN|[67137 對話](hw-base/67137-dialogue/STATUS.md)|
+|67131 兩處張望串戰鬥及返程|合成通過，實機 OPEN|[67131 戰前與返程](hw-base/67131-bridge/STATUS.md)|

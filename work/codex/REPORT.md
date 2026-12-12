@@ -1177,3 +1177,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [第三波合驗](takeover2/wave3/STATUS.md)　9 份 41 檔，狀態與 6b6b0b52 的 521 件逐筆一致。
 
 [67137 對話](hw-base/67137-dialogue/STATUS.md)　189 項檢查含 178 次拒絕，自勝利串至段 255。
+
+[67131 戰前與返程](hw-base/67131-bridge/STATUS.md)　408 項檢查，384 次拒絕。四組合成動作均須獨立證據，四次到達 255。
