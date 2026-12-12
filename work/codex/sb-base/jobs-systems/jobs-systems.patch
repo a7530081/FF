@@ -1,0 +1,767 @@
+diff --git a/tools/sb-jobs-systems/rules.py b/tools/sb-jobs-systems/rules.py
+new file mode 100644
+--- /dev/null
++++ b/tools/sb-jobs-systems/rules.py
+@@ -0,0 +1,9 @@
++def rules_job(rule,completed,held):
++    return (rule['job'],rule['crystal']) if (rule['enabled'] and rule['job'] not in held and rule['unlock'] in completed
++           and (not rule['previous'] or (any if rule['join']=='any' else all)(q in completed for q in rule['previous']))) else None
++
++def system_observation(rule,ev):
++    if not rule['enabled'] or not ev.get('session'):return False
++    if rule['kind']=='dive':
++        return ev.get('quest')==68020 and ev.get('howTo')==238 and ev.get('waterVolumeConfirmed') is True and ev.get('underwater') is True
++    return any(all(ev.get(key)==v for key,v in row.items()) for row in rule['keys'])
+diff --git a/tools/sb-jobs-systems/jobs.json b/tools/sb-jobs-systems/jobs.json
+new file mode 100644
+--- /dev/null
++++ b/tools/sb-jobs-systems/jobs.json
+@@ -0,0 +1,534 @@
++[
++ {
++  "enabled": false,
++  "abbr": "SAM",
++  "job": 34,
++  "name": "武士",
++  "startingLevel": 50,
++  "unlock": 68095,
++  "previous": [],
++  "join": "all",
++  "entryLevel": 50,
++  "crystal": 17741,
++  "observedRewardItems": [
++   17741,
++   20388,
++   20620
++  ],
++  "chain": [
++   {
++    "id": 68095,
++    "name": "武士之路",
++    "level": 50,
++    "previous": [],
++    "kind": "unlock"
++   },
++   {
++    "id": 68096,
++    "name": "老劍豪無雙齋",
++    "level": 50,
++    "previous": [
++     68095
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 68097,
++    "name": "沙都窮人遭奴役",
++    "level": 52,
++    "previous": [
++     68096
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 68098,
++    "name": "海都路人身首異",
++    "level": 54,
++    "previous": [
++     68097
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 68099,
++    "name": "森都騙子真情溢",
++    "level": 56,
++    "previous": [
++     68098
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 68100,
++    "name": "皇都鴛鴦崖下囈",
++    "level": 58,
++    "previous": [
++     68099
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 68101,
++    "name": "極惡之人木枯",
++    "level": 60,
++    "previous": [
++     68100
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 68102,
++    "name": "凜然的女武士",
++    "level": 60,
++    "previous": [
++     68101,
++     67895
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 68103,
++    "name": "風雲赤誠組",
++    "level": 63,
++    "previous": [
++     68102
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 68104,
++    "name": "松葉門外之變",
++    "level": 65,
++    "previous": [
++     68103
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 68105,
++    "name": "討伐雨月",
++    "level": 68,
++    "previous": [
++     68104
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 68106,
++    "name": "決戰龜甲島",
++    "level": 70,
++    "previous": [
++     68105
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 68759,
++    "name": "仗劍行俠無雙齋傳",
++    "level": 80,
++    "previous": [
++     68106,
++     68814,
++     69190
++    ],
++    "kind": "class"
++   }
++  ]
++ },
++ {
++  "enabled": false,
++  "abbr": "RDM",
++  "job": 35,
++  "name": "赤魔道士",
++  "startingLevel": 50,
++  "unlock": 68112,
++  "previous": [],
++  "join": "all",
++  "entryLevel": 50,
++  "crystal": 17740,
++  "observedRewardItems": [
++   17740,
++   20389,
++   20621
++  ],
++  "chain": [
++   {
++    "id": 68112,
++    "name": "成為赤魔道士",
++    "level": 50,
++    "previous": [],
++    "kind": "unlock"
++   },
++   {
++    "id": 68113,
++    "name": "赤紅疾風",
++    "level": 50,
++    "previous": [
++     68112
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 68114,
++    "name": "抗爭與回報",
++    "level": 52,
++    "previous": [
++     68113
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 68115,
++    "name": "追蹤暗殺團",
++    "level": 54,
++    "previous": [
++     68114
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 68116,
++    "name": "紫炎與深紅",
++    "level": 56,
++    "previous": [
++     68115
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 68117,
++    "name": "蘭巴德的幻影",
++    "level": 58,
++    "previous": [
++     68116
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 68118,
++    "name": "最後的抗爭",
++    "level": 60,
++    "previous": [
++     68117
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 68119,
++    "name": "無法逃避的命運",
++    "level": 60,
++    "previous": [
++     68118,
++     67895
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 68120,
++    "name": "血源",
++    "level": 63,
++    "previous": [
++     68119
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 68121,
++    "name": "夜之血族",
++    "level": 65,
++    "previous": [
++     68120
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 68122,
++    "name": "莉莉絲的後裔",
++    "level": 68,
++    "previous": [
++     68121
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 68123,
++    "name": "抗爭之力",
++    "level": 70,
++    "previous": [
++     68122
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 68760,
++    "name": "以劍承志",
++    "level": 80,
++    "previous": [
++     68123,
++     69164,
++     69190
++    ],
++    "kind": "class"
++   }
++  ]
++ },
++ {
++  "enabled": false,
++  "abbr": "BLU",
++  "job": 36,
++  "name": "青魔道士",
++  "startingLevel": 1,
++  "unlock": 68728,
++  "previous": [
++   70058
++  ],
++  "join": "all",
++  "entryLevel": 50,
++  "crystal": 22747,
++  "observedRewardItems": [
++   22747,
++   22746,
++   24587
++  ],
++  "chain": [
++   {
++    "id": 68728,
++    "name": "自稱青魔道士的男子",
++    "level": 50,
++    "previous": [
++     70058
++    ],
++    "kind": "unlock"
++   },
++   {
++    "id": 68729,
++    "name": "藍色假面誕生",
++    "level": 1,
++    "previous": [
++     68728
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 68730,
++    "name": "青出於藍",
++    "level": 10,
++    "previous": [
++     68729
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 68731,
++    "name": "青色吐息",
++    "level": 20,
++    "previous": [
++     68730
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 68732,
++    "name": "青雲之志",
++    "level": 30,
++    "previous": [
++     68731
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 68733,
++    "name": "晴天霹靂",
++    "level": 40,
++    "previous": [
++     68732
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 68734,
++    "name": "第二代藍色假面",
++    "level": 50,
++    "previous": [
++     68733
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 68735,
++    "name": "青更勝於藍",
++    "level": 50,
++    "previous": [
++     68734
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 69268,
++    "name": "蒼藍的新領域",
++    "level": 50,
++    "previous": [
++     68735,
++     67783
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 69269,
++    "name": "進一步的可能性",
++    "level": 53,
++    "previous": [
++     69268
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 69270,
++    "name": "挑戰者出現！",
++    "level": 55,
++    "previous": [
++     69269
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 69271,
++    "name": "在銅鈴銅山大發雷霆之人",
++    "level": 58,
++    "previous": [
++     69270
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 69272,
++    "name": "真正的齊格弗里德",
++    "level": 60,
++    "previous": [
++     69271
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 69273,
++    "name": "永別了，初代藍色假面",
++    "level": 60,
++    "previous": [
++     69272
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 69525,
++    "name": "紅蓮模仿者",
++    "level": 60,
++    "previous": [
++     69273,
++     68612
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 69526,
++    "name": "蒙面鬥將大會與青色頭巾",
++    "level": 63,
++    "previous": [
++     69525
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 69527,
++    "name": "挑戰者藍色假面",
++    "level": 65,
++    "previous": [
++     69526
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 69528,
++    "name": "探親的黃金頭巾",
++    "level": 68,
++    "previous": [
++     69527
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 69529,
++    "name": "模仿師格格",
++    "level": 70,
++    "previous": [
++     69528
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 69530,
++    "name": "青魔法的未來",
++    "level": 70,
++    "previous": [
++     69529
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 70309,
++    "name": "拯救客源",
++    "level": 70,
++    "previous": [
++     69530,
++     69318
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 70310,
++    "name": "霧鬚王的左右手",
++    "level": 73,
++    "previous": [
++     70309
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 70311,
++    "name": "森林裡的強盜",
++    "level": 75,
++    "previous": [
++     70310
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 70312,
++    "name": "鬥技場上的尖銳槍",
++    "level": 78,
++    "previous": [
++     70311
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 70313,
++    "name": "黃金鬥士的誕生",
++    "level": 80,
++    "previous": [
++     70312
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 70314,
++    "name": "反派之路",
++    "level": 80,
++    "previous": [
++     70313
++    ],
++    "kind": "class"
++   }
++  ]
++ }
++]
+diff --git a/tools/sb-jobs-systems/systems.json b/tools/sb-jobs-systems/systems.json
+new file mode 100644
+--- /dev/null
++++ b/tools/sb-jobs-systems/systems.json
+@@ -0,0 +1,209 @@
++[
++ {
++  "enabled": false,
++  "name": "優雷卡",
++  "kind": "native-keys",
++  "keys": [
++   {
++    "cfc": 283,
++    "territory": 732
++   },
++   {
++    "cfc": 581,
++    "territory": 763
++   },
++   {
++    "cfc": 598,
++    "territory": 795
++   },
++   {
++    "cfc": 639,
++    "territory": 827
++   }
++  ],
++  "sourceRows": 4
++ },
++ {
++  "enabled": false,
++  "name": "假面狂歡",
++  "kind": "native-keys",
++  "keys": [],
++  "sourceRows": 0
++ },
++ {
++  "enabled": false,
++  "name": "刺魚漁場筆記",
++  "kind": "native-keys",
++  "keys": [
++   {
++    "base": 464,
++    "territory": 613,
++    "level": 65
++   },
++   {
++    "base": 465,
++    "territory": 613,
++    "level": 65
++   },
++   {
++    "base": 466,
++    "territory": 613,
++    "level": 65
++   },
++   {
++    "base": 467,
++    "territory": 613,
++    "level": 65
++   },
++   {
++    "base": 468,
++    "territory": 613,
++    "level": 65
++   },
++   {
++    "base": 472,
++    "territory": 613,
++    "level": 70
++   },
++   {
++    "base": 469,
++    "territory": 614,
++    "level": 65
++   },
++   {
++    "base": 470,
++    "territory": 614,
++    "level": 65
++   },
++   {
++    "base": 471,
++    "territory": 614,
++    "level": 65
++   },
++   {
++    "base": 473,
++    "territory": 614,
++    "level": 70
++   },
++   {
++    "base": 474,
++    "territory": 614,
++    "level": 70
++   },
++   {
++    "base": 475,
++    "territory": 622,
++    "level": 70
++   },
++   {
++    "base": 476,
++    "territory": 622,
++    "level": 70
++   },
++   {
++    "base": 477,
++    "territory": 621,
++    "level": 70
++   },
++   {
++    "base": 478,
++    "territory": 621,
++    "level": 70
++   },
++   {
++    "base": 479,
++    "territory": 621,
++    "level": 70
++   },
++   {
++    "base": 480,
++    "territory": 613,
++    "level": 70
++   },
++   {
++    "base": 530,
++    "territory": 613,
++    "level": 70
++   },
++   {
++    "base": 481,
++    "territory": 614,
++    "level": 70
++   },
++   {
++    "base": 482,
++    "territory": 622,
++    "level": 70
++   },
++   {
++    "base": 483,
++    "territory": 621,
++    "level": 70
++   },
++   {
++    "base": 890,
++    "territory": 613,
++    "level": 85
++   },
++   {
++    "base": 891,
++    "territory": 613,
++    "level": 85
++   },
++   {
++    "base": 892,
++    "territory": 613,
++    "level": 85
++   },
++   {
++    "base": 896,
++    "territory": 613,
++    "level": 90
++   },
++   {
++    "base": 897,
++    "territory": 613,
++    "level": 90
++   },
++   {
++    "base": 898,
++    "territory": 621,
++    "level": 90
++   },
++   {
++    "base": 899,
++    "territory": 613,
++    "level": 85
++   },
++   {
++    "base": 903,
++    "territory": 621,
++    "level": 85
++   },
++   {
++    "base": 904,
++    "territory": 613,
++    "level": 85
++   },
++   {
++    "base": 942,
++    "territory": 613,
++    "level": 85
++   }
++  ],
++  "sourceRows": 31
++ },
++ {
++  "enabled": false,
++  "name": "潛水",
++  "kind": "dive",
++  "quest": 68020,
++  "howTo": 238,
++  "rows": [
++   54,
++   56,
++   63
++  ],
++  "missing": "水域體積與技能旗標寫入時機待實機；HowTo 不單獨開放移動。"
++ }
++]
