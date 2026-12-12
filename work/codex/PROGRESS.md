@@ -2,7 +2,7 @@
 
 依據 handbook 5ddf4a1。[本輪 R10 來源、14 份修補的重播與實機優先順序](reference/r10-task25-replay/STATUS.md)・[5,239 筆相容重播](expansion-handoff/stable-books/STATUS.md)・[前次 R10 索引](reference/task25.md)。
 
-**下一項**　將[返區分支](expansion-handoff/territory-branches/STATUS.md)的常數與派送條件接到 68089 的合成服務重播。[68089 串接重播](sb-base/68089-replay/STATUS.md) 已至 68498，實際入場與成功仍 OPEN。多人對話的 [10 份修補合併交接](expansion-handoff/multi-talk-handoff/STATUS.md) 已驗 14 組，4 組保留拒絕。所有交付均預設關閉，原版實機另驗。
+**下一項**　逐版核對副本結算後緊接返區的任務，從蒼天 67205 開始。[返區服務補強](expansion-handoff/territory-dispatch/STATUS.md)已驗兩次返區共 40 個服務反例。[68089 串接重播](sb-base/68089-replay/STATUS.md) 已至 68498，實際入場與成功仍 OPEN。多人對話的 [10 份修補合併交接](expansion-handoff/multi-talk-handoff/STATUS.md) 已驗 14 組，4 組保留拒絕。所有交付均預設關閉，原版實機另驗。
 
 |項目|狀態|下一步或交付依據|
 |---|---|---|
@@ -84,4 +84,4 @@
 |蒼天交易與聖靈武器|已交規則，原生取得與核銷 OPEN|[67747](hw-base/relic-scene-route/STATUS.md)、[67748](hw-base/relic-first-step/STATUS.md)、[9 個事件物品](hw-base/two-step-trades/STATUS.md)、[3 組交易及選單](hw-base/ordinary-trades/STATUS.md)|
 |多人交談合併|14 組合成重播，4 組待證|[交接及實機順序](expansion-handoff/multi-talk-handoff/STATUS.md)、[56 人旗標](expansion-handoff/multi-talk-flags/STATUS.md)、[36 人實例](hw-base/multi-talk-placements/STATUS.md)、[67159](hw-base/mog-dialogues/STATUS.md)、[七組補充](expansion-handoff/multi-talk-rules/STATUS.md)、[物品](expansion-handoff/multi-talk-items/STATUS.md)、[效果](ew-base/effect-talk/STATUS.md)|
 |新生階段補充|仍有選場及生成缺口|[65855 第 2 階段](arr-post/two-talks/STATUS.md)、[中段物件](arr-post/65855-objects/STATUS.md)、[66614 選場衝突](arr-post/scene-dispatch-audit/STATUS.md)、[六版掃描](expansion-handoff/multi-talk-audit/STATUS.md)、[原始計數](expansion-handoff/multi-talk-evidence/STATUS.md)|
-|紅蓮雙副本與返區|合成重播已交，常數與派送 OPEN|[68089 路線](sb-base/68089-route/STATUS.md)、[服務重播](sb-base/68089-replay/STATUS.md)、[159 個返區位置](expansion-handoff/territory-branches/STATUS.md)|
+|紅蓮雙副本與返區|合成重播已交，常數與派送 OPEN|[68089 路線](sb-base/68089-route/STATUS.md)、[服務重播](sb-base/68089-replay/STATUS.md)、[159 個返區位置](expansion-handoff/territory-branches/STATUS.md)、[服務補強](expansion-handoff/territory-dispatch/STATUS.md)|

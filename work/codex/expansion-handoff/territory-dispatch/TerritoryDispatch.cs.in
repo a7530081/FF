@@ -1,0 +1,27 @@
+namespace Reimagined.Runs;
+
+// An observation must come from a trusted callback in the current session.
+public static class TerritoryDispatch
+{
+    public sealed record Witness(string Owner,int Quest,int Seq,long Attempt,int Slot,
+        int? SeqZero,bool? Dispatched,int Source,int Kind,int Territory,int? Bit,bool? PriorFlag);
+
+    private static readonly Dictionary<(int Quest,int Seq),(int Slot,int? Territory,int? Bit)> Cases=new()
+    {
+{{ROWS}}
+    };
+
+    public static bool? Query(string owner,int quest,int seq,long attempt,Witness? e,bool enabled=false)
+    {
+        if (!enabled || e is null || e.Dispatched is not true || string.IsNullOrWhiteSpace(owner) ||
+            e.Owner!=owner || e.Quest!=quest || e.Seq!=seq || attempt<=0 || e.Attempt!=attempt ||
+            e.Kind!=1 || e.Source!=5020000 || e.SeqZero is not (>=0 and <=255) || e.SeqZero==seq)
+            return null;
+        if (!Cases.TryGetValue((quest,seq),out var row) || row.Slot!=e.Slot) return null;
+        if (row.Territory is null) return true;
+        if (e.Territory<=0) return null;
+        if (row.Territory!=e.Territory) return false;
+        if (e.Bit!=row.Bit) return null;
+        return !e.PriorFlag;
+    }
+}

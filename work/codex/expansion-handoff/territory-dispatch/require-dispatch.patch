@@ -1,0 +1,17 @@
+diff --git a/src/Reimagined.Runs/TwoDutyRoute.cs b/src/Reimagined.Runs/TwoDutyRoute.cs
+--- a/src/Reimagined.Runs/TwoDutyRoute.cs
++++ b/src/Reimagined.Runs/TwoDutyRoute.cs
+@@ -10,3 +10,3 @@
+         int Territory,int Kind=0,Win? Duty=null,bool ObservedArea=false,int Level=0,int Scene=-1,
+-        bool SceneConfirmed=false,int? PriorCounter=null);
++        bool SceneConfirmed=false,int? PriorCounter=null,TerritoryDispatch.Witness? Witness=null);
+
+@@ -40,4 +40,6 @@
+             int territory=p.Seq==2?727:621;
+-            if (step.Type!="unresolved" ||
+-                e!=new Evidence(owner,Quest,p.Seq,activeAttempt,false,5020000,territory,Kind:1,ObservedArea:true))
++            if (step.Type!="unresolved" || e.Witness is not { } w ||
++                w.Territory!=territory || w.PriorFlag!=e.Flag1 ||
++                TerritoryDispatch.Query(owner,q.Id,p.Seq,activeAttempt,w,enabled) is not true ||
++                e!=new Evidence(owner,Quest,p.Seq,activeAttempt,false,5020000,territory,Kind:1,ObservedArea:true,Witness:w))
+                 return "not-arrived";

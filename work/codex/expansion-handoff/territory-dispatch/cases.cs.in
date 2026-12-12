@@ -1,0 +1,22 @@
+int compared=0;
+var samples=JsonSerializer.Deserialize<Check[]>(File.ReadAllBytes("comparison.json"),options)!;
+foreach (var c in samples)
+{
+    var w=c.Event;
+    Test(TerritoryDispatch.Query(actor,c.Quest,c.Seq,21,w)==null,"default query");
+    Test(TerritoryDispatch.Query(actor,c.Quest,c.Seq,21,w,true)==c.Expected,"compared");
+    compared++;
+}
+IEnumerable<E> UnknownArea(E e)
+{
+    var w=e.Witness!;
+    yield return e with {Witness=null};
+    foreach(var bad in new[]{
+        w with {Owner="other"},w with {Quest=68088},w with {Seq=1},w with {Attempt=w.Attempt+1},
+        w with {Slot=w.Slot+1},w with {SeqZero=null},w with {SeqZero=-1},w with {SeqZero=256},
+        w with {SeqZero=e.Seq},w with {Dispatched=null},w with {Dispatched=false},
+        w with {Source=5010000},w with {Kind=2},w with {Territory=0},w with {Territory=999},
+        w with {Bit=null},w with {Bit=2},w with {PriorFlag=null},w with {PriorFlag=true}
+    }) yield return e with {Witness=bad};
+}
+int serviceRejected=0;
