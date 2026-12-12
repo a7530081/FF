@@ -1,0 +1,667 @@
+diff --git a/data/original-client/duties/cfc-59.json b/data/original-client/duties/cfc-59.json
+new file mode 100644
+--- /dev/null
++++ b/data/original-client/duties/cfc-59.json
+@@ -0,0 +1,644 @@
++{
++ "schemaVersion": 1,
++ "tool": "lane-duty/2026-12-07.1",
++ "status": "candidate-data; engineering only; nothing verified in the client; names verbatim from the installed TC sheets",
++ "duty": {
++  "cfc": 59,
++  "tcName": "真 伊弗利特殲滅戰",
++  "nameSource": "client_sheet",
++  "dutyClass": "trial",
++  "territoryType": 292,
++  "territoryName": "w1fa_2",
++  "bg": "w1fa",
++  "placeName": "炎帝陵",
++  "instanceContentRow": 20004,
++  "contentMemberTypeId": 3,
++  "totalPlayers": 8,
++  "parties": 1,
++  "rolesPerPartySheet": {
++   "tank": 2,
++   "healer": 2,
++   "melee": 2,
++   "ranged": 2
++  },
++  "rolesNote": "sheet value; order tank/healer/melee/ranged INFERRED",
++  "levelRequired": 50,
++  "levelSync": 50,
++  "timeLimitMin": 60,
++  "allowUndersized": true,
++  "unlock": {
++   "msqQuest": {
++    "id": 65899,
++    "tcName": "艾奧傑亞的支柱",
++    "param": "Quest.InstanceContent[0]",
++    "order": 275
++   },
++   "cfcUnlockQuest": null,
++   "note": "the MSQ quest has an INSTANCEDUNGEON# parameter naming this duty (parameter meaning INFERRED); CFC.UnlockQuest is empty for this row"
++  },
++  "dawnContentRow": null,
++  "dawnNote": "NO DawnContent row: the client Duty Support window cannot list this duty; entry path must be the Duty Finder (or an NPC event) with server-side recruited members"
++ },
++ "instanceContent": {
++  "readAndCrossChecked": {
++   "TimeLimitmin": 60,
++   "WinBGM": 18,
++   "BGM": 120,
++   "ContentFinderCondition": 59,
++   "InstanceContentType": 4
++  },
++  "inferredColumns": {
++   "FinalBossExp": 1170,
++   "InstanceContentRewardItem": 23,
++   "Cutscene": 363,
++   "FinalBossCurrencyA": 12,
++   "NewPlayerBonusA": 60
++  },
++  "inferenceNote": "pinned schema state/test-work/story-schemas/InstanceContent.yml; docs/dungeon-audio.md warns that equal column counts do not prove alignment. Only TimeLimit/WinBGM/BGM/CFC/type were cross-checked (catalogue and audio docs). 'BNpcBaseBoss' holds a BNpcName id (it equals the encounter key of the final boss: INFERRED); BossExp/Cutscene/LGBEventRange/Unknown6 are INFERRED labels.",
++  "bossNameLink": {
++   "bnpcNameId": null,
++   "tcName": null,
++   "tier": "INFERRED"
++  },
++  "lgbEventRangeMatch": []
++ },
++ "text": {
++  "instanceContentTextData": [
++   {
++    "id": 2600,
++    "text": "勇猛無比……\n神之力量！震懾四方！",
++    "linkedAs": [
++     "ObjectiveStart"
++    ]
++   },
++   {
++    "id": 2601,
++    "text": "驍勇善戰……\n螻蟻之輩！妄想弒神？",
++    "linkedAs": []
++   },
++   {
++    "id": 2602,
++    "text": "兵貴神速……\n火獄之楔！施以審判！",
++    "linkedAs": []
++   },
++   {
++    "id": 2603,
++    "text": "永垂不朽……\n地獄業火！燃燒殆盡！",
++    "linkedAs": []
++   },
++   {
++    "id": 2604,
++    "text": "堂堂正正……\n吾之敵手！不愧其名！",
++    "linkedAs": []
++   },
++   {
++    "id": 2605,
++    "text": "不共戴天……\n祝福光芒……莫非命也……",
++    "linkedAs": [
++     "ObjectiveEnd"
++    ]
++   }
++  ],
++  "ranges": "full id range from the lowest to the highest of the four linked ids, non-empty rows only; for trials the linked 'objective' ids are boss speech lines, not objectives",
++  "leavePromptRows": [
++   {
++    "id": 1,
++    "text": "要離開〔…〕嗎？"
++   },
++   {
++    "id": 2,
++    "text": "單獨離開"
++   },
++   {
++    "id": 3,
++    "text": "全體離開"
++   },
++   {
++    "id": 4,
++    "text": "取消"
++   },
++   {
++    "id": 5,
++    "text": "打倒〔…〕"
++   }
++  ],
++  "tier": "client_sheet"
++ },
++ "rewards": {
++  "instanceContentRewardItemRow": {
++   "Column0": -1,
++   "Column1": -1
++  },
++  "columns": "raw (item ids / counts not decoded: meaning unknown-to-measure)",
++  "exp_gil": {
++   "FinalBossExp": 1170
++  },
++  "tier": "client_sheet values, INFERRED column meaning"
++ },
++ "audio": {
++  "bgmOverride": 120,
++  "winBgm": 18,
++  "territoryBgm": "see docs/dungeon-audio.md (TerritoryType BGM -> BGMSituation); not re-read here",
++  "tier": "client_sheet"
++ },
++ "cutscene": {
++  "cutsceneRow": 363,
++  "tier": "INFERRED",
++  "note": "InstanceContent column labelled Cutscene by the pinned schema; whether it is the entry or the clear cutscene is unknown-to-measure"
++ },
++ "directorSheets": {
++  "ContentTodo": null,
++  "ContentDirectorBattleTalk": null,
++  "ContentDirectorManagedSG": null,
++  "note": "read with a local subrow reader (work/lane-duty/tools/build_duties.py read_sub); raw values",
++  "tier": "client_sheet"
++ },
++ "layout": {
++  "source": "state/conversion-cache/territories/w1fa/scene/markers.json",
++  "tier": "client_layout",
++  "gap": null,
++  "popRanges": [
++   {
++    "instanceId": 6472069,
++    "layer": "LVD_gimmick_ec003_02",
++    "position": [
++     0.0,
++     0.0,
++     4.1
++    ],
++    "rotationRad": -8.7422784e-08,
++    "layerSets": [
++     2
++    ],
++    "tier": "client_layout"
++   }
++  ],
++  "popRangeNote": "which PopRange is the arrival point is unknown-to-measure (InitZone PopRange field @0xc); candidates only",
++  "eventRanges": [],
++  "mapRangeCount": 0
++ },
++ "eventObjects": [
++  {
++   "instanceId": 4177871,
++   "eobjBase": 2000182,
++   "tcName": null,
++   "layer": "LVD_gimmick_01",
++   "position": [
++    -16.0,
++    0.0,
++    0.0
++   ],
++   "layerSets": [
++    3,
++    16777217,
++    352,
++    0
++   ],
++   "boundInstanceId": 4177874,
++   "tier": "client_layout"
++  },
++  {
++   "instanceId": 4177870,
++   "eobjBase": 2000139,
++   "tcName": "退出點",
++   "layer": "LVD_gimmick_01",
++   "position": [
++    16.0,
++    0.0,
++    0.0
++   ],
++   "layerSets": [
++    3,
++    16777217,
++    352,
++    0
++   ],
++   "boundInstanceId": 0,
++   "tier": "client_layout"
++  },
++  {
++   "instanceId": 6472550,
++   "eobjBase": 2007452,
++   "tcName": null,
++   "layer": "LVD_gimmick_ec003_01",
++   "position": [
++    0.0,
++    0.0,
++    0.0
++   ],
++   "layerSets": [
++    1
++   ],
++   "boundInstanceId": 0,
++   "tier": "client_layout"
++  },
++  {
++   "instanceId": 6479100,
++   "eobjBase": 2007454,
++   "tcName": "傳輸乙太",
++   "layer": "LVD_gimmick_ec003_02",
++   "position": [
++    0.0,
++    0.0,
++    11.3
++   ],
++   "layerSets": [
++    2
++   ],
++   "boundInstanceId": 0,
++   "tier": "client_layout"
++  }
++ ],
++ "eventNpcs": [
++  {
++   "instanceId": 6573606,
++   "enpcBase": 1018442,
++   "layer": "LVD_bnpc_ec003",
++   "position": [
++    0.0,
++    -20.0,
++    0.0
++   ],
++   "rotationRad": 0,
++   "moveAi": 1,
++   "tier": "client_layout"
++  },
++  {
++   "instanceId": 6573608,
++   "enpcBase": 1018443,
++   "layer": "LVD_bnpc_ec003",
++   "position": [
++    0.0,
++    -20.0,
++    0.0
++   ],
++   "rotationRad": 0,
++   "moveAi": 1,
++   "tier": "client_layout"
++  },
++  {
++   "instanceId": 9303228,
++   "enpcBase": 1043359,
++   "layer": "LVD_FaithLayout",
++   "position": [
++    -5.3932,
++    0.0,
++    -2.3349
++   ],
++   "rotationRad": 1.5707964,
++   "moveAi": 0,
++   "tier": "client_layout"
++  },
++  {
++   "instanceId": 9303229,
++   "enpcBase": 1043360,
++   "layer": "LVD_FaithLayout",
++   "position": [
++    -6.3932,
++    0.0,
++    0.489
++   ],
++   "rotationRad": 1.5357556,
++   "moveAi": 0,
++   "tier": "client_layout"
++  },
++  {
++   "instanceId": 9303230,
++   "enpcBase": 1043361,
++   "layer": "LVD_FaithLayout",
++   "position": [
++    -5.7906,
++    -0.0,
++    -0.7054
++   ],
++   "rotationRad": 1.5300549,
++   "moveAi": 0,
++   "tier": "client_layout"
++  },
++  {
++   "instanceId": 9303231,
++   "enpcBase": 1043362,
++   "layer": "LVD_FaithLayout",
++   "position": [
++    -5.296,
++    0.0,
++    1.8285
++   ],
++   "rotationRad": 1.4871951,
++   "moveAi": 0,
++   "tier": "client_layout"
++  }
++ ],
++ "coffers": {
++  "markers": [
++   {
++    "instanceId": 4300444,
++    "layer": "LVD_treasure_01",
++    "position": [
++     5.0,
++     0.0,
++     0.0
++    ],
++    "treasureRow": 202,
++    "baseIdField": 0,
++    "tier": "client_layout",
++    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
++    "observed": "matched"
++   },
++   {
++    "instanceId": 4378657,
++    "layer": "LVD_treasure_02",
++    "position": [
++     5.0,
++     0.0,
++     0.0
++    ],
++    "treasureRow": 226,
++    "baseIdField": 0,
++    "tier": "client_layout",
++    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
++    "observed": "layout-only",
++    "layoutOnlyNote": "layout-only, may belong to the sibling territory (the bg is shared with other territory ids) or to an inactive layer set; no AkuTrack Treasure observation with this row in this territory"
++   }
++  ],
++  "observedLootTables": [
++   {
++    "treasureRow": 202,
++    "itemIds": [
++     2050,
++     36135,
++     1811,
++     1671,
++     14891,
++     20357,
++     1950,
++     1741,
++     2204
++    ],
++    "positions": [
++     [
++      4.99,
++      -0.015,
++      -0.015
++     ],
++     [
++      5.0,
++      0.0,
++      0.0
++     ],
++     [
++      4.99,
++      -0.015,
++      -0.015
++     ],
++     [
++      4.99,
++      -0.015,
++      -0.015
++     ],
++     [
++      5.0,
++      0.0,
++      0.0
++     ]
++    ],
++    "tier": "observation_cluster",
++    "note": "item ids only; names not joined (no verified TC Item join done here); 9-slot table = candidate pool, not drop rates"
++   }
++  ],
++  "crossCheck": [
++   {
++    "instanceId": 4300444,
++    "treasureRow": 202,
++    "positionMatch": true
++   }
++  ]
++ },
++ "exit": {
++  "observedExitObjects": [],
++  "layoutExitMarkers": [],
++  "note": "EObj base 2000139 is the exit object (TC name 退出點, read from EObjName). Not present in the baked markers of s1d1/f1d1/w1d1; instanced exit position: see observed rows (empty = unknown-to-measure)"
++ },
++ "rooms": [],
++ "monsterGroups": [],
++ "observedOnlyNames": [
++  {
++   "bnpcNameId": 1185,
++   "tcName": "伊弗利特",
++   "bnpcBase": 209,
++   "rows": 24,
++   "centroid": [
++    4.022,
++    0.0,
++    2.092
++   ],
++   "bbox": [
++    [
++     -21.0,
++     0.0,
++     -21.0
++    ],
++    [
++     21.0,
++     0.0,
++     21.0
++    ]
++   ],
++   "samples": [
++    [
++     0.0,
++     0.0,
++     21.0
++    ],
++    [
++     14.58,
++     0.0,
++     0.01
++    ],
++    [
++     4.7,
++     0.0,
++     -0.29
++    ],
++    [
++     21.0,
++     0.0,
++     -0.0
++    ],
++    [
++     -14.85,
++     0.0,
++     14.85
++    ],
++    [
++     1.13,
++     0.0,
++     -0.01
++    ]
++   ],
++   "tier": "observation_cluster",
++   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
++  },
++  {
++   "bnpcNameId": 1185,
++   "tcName": "伊弗利特",
++   "bnpcBase": 434,
++   "rows": 6,
++   "centroid": [
++    35.999,
++    -0.137,
++    -0.005
++   ],
++   "bbox": [
++    [
++     35.996,
++     -0.205,
++     -0.015
++    ],
++    [
++     36.0,
++     0.0,
++     0.0
++    ]
++   ],
++   "samples": [
++    [
++     36.0,
++     0.0,
++     0.0
++    ],
++    [
++     36.0,
++     -0.21,
++     0.0
++    ],
++    [
++     36.0,
++     -0.2,
++     -0.02
++    ],
++    [
++     36.0,
++     -0.21,
++     0.0
++    ],
++    [
++     36.0,
++     0.0,
++     0.0
++    ],
++    [
++     36.0,
++     -0.2,
++     -0.02
++    ]
++   ],
++   "tier": "observation_cluster",
++   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
++  },
++  {
++   "bnpcNameId": 1186,
++   "tcName": "火獄之楔",
++   "bnpcBase": 210,
++   "rows": 8,
++   "centroid": [
++    0.0,
++    0.0,
++    0.0
++   ],
++   "bbox": [
++    [
++     -10.0,
++     0.0,
++     -10.0
++    ],
++    [
++     10.0,
++     0.0,
++     10.0
++    ]
++   ],
++   "samples": [
++    [
++     10.0,
++     0.0,
++     0.0
++    ],
++    [
++     0.0,
++     0.0,
++     10.0
++    ],
++    [
++     0.0,
++     0.0,
++     -10.0
++    ],
++    [
++     -10.0,
++     0.0,
++     0.0
++    ],
++    [
++     -10.0,
++     0.0,
++     0.0
++    ],
++    [
++     0.0,
++     0.0,
++     -10.0
++    ]
++   ],
++   "tier": "observation_cluster",
++   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
++  }
++ ],
++ "excludedByBuilder": null,
++ "bosses": [],
++ "gaps": [
++  "no encounter file for territory 292: placement tier is observation only (AkuTrack BattleNpc rows)",
++  "arrival PopRange, start/commence positions and wall/door EObj states are unknown-to-measure"
++ ],
++ "counts": {
++  "monsterGroups": 0,
++  "monsterPoints": 0,
++  "rooms": 0,
++  "eventObjects": 4,
++  "eventNpcs": 6,
++  "popRanges": 1,
++  "coffersInLayout": 2,
++  "coffersMatchedToObservation": 1,
++  "coffersLayoutOnly": 1,
++  "observedLootTables": 1,
++  "bosses": 0,
++  "bossMechanics": 0,
++  "observedOnlyNames": 3,
++  "legacyOnlyUnverifiedGroups": 0
++ },
++ "akuEventObjectBaseCounts": {},
++ "akuEventObjectNote": "AkuTrack EventObj rows are repeated observations (keys, firesand are item-like objects at varying positions): cross-check only, never placements",
++ "entrance": {
++  "tier": "INFERRED",
++  "marker": {
++   "kind": "EObj 2000182 (None)",
++   "instanceId": 4177871,
++   "position": [
++    -16.0,
++    0.0,
++    0.0
++   ]
++  },
++  "nearbyShortcuts": [],
++  "nearestPopRange": {
++   "instanceId": 6472069,
++   "position": [
++    0.0,
++    0.0,
++    4.1
++   ],
++   "distance": 16.52
++  },
++  "note": "INFERRED entrance side: not measured. Use as the arrival candidate only; the client's PopRange pick (InitZone @0xc) is unknown-to-measure (M4)."
++ }
++}
+diff --git a/data/original-client/duties/result-contracts/59.json b/data/original-client/duties/result-contracts/59.json
+new file mode 100644
+--- /dev/null
++++ b/data/original-client/duties/result-contracts/59.json
+@@ -0,0 +1,13 @@
++{
++ "cfc": 59,
++ "territory": 292,
++ "quest": 65899,
++ "sourceInstruction": "Quest.InstanceContent",
++ "clearSequence": [],
++ "objectives": [],
++ "partySize": 8,
++ "allowUndersized": true,
++ "finalDeathBinding": null,
++ "reason": "no territory-specific runtime encounter; observations/layout cannot establish final and active duty actors",
++ "registered": false
++}
