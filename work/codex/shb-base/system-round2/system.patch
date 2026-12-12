@@ -1,0 +1,341 @@
+diff --git a/tools/expansion-proposals/shb-native-system/rule.py b/tools/expansion-proposals/shb-native-system/rule.py
+new file mode 100644
+--- /dev/null
++++ b/tools/expansion-proposals/shb-native-system/rule.py
+@@ -0,0 +1,15 @@
++"""Validate a duty-support lineup using native candidate NPCs and host-confirmed role eligibility."""
++from collections import Counter
++def party(catalog, *, enabled=False, cfc, zone, level, player_role, allies, eligible_roles, unlocked):
++    if not enabled or not unlocked:
++        return None
++    duty=next((d for d in catalog['duties'] if d['cfc']==cfc and d['zone']==zone),None)
++    if not duty or level<duty['minLevel'] or len(allies)!=duty['size']-1:
++        return None
++    ids={npc for npc,_ in allies}
++    if len(ids)!=len(allies) or not ids<=set(duty['npcs']):
++        return None
++    if any(role not in eligible_roles.get(npc,()) for npc,role in allies):
++        return None
++    actual=Counter([player_role]+[r for _,r in allies])
++    return tuple(allies) if dict(actual)==duty['roles'] else None
+diff --git a/tools/expansion-proposals/shb-native-system/native.json b/tools/expansion-proposals/shb-native-system/native.json
+new file mode 100644
+--- /dev/null
++++ b/tools/expansion-proposals/shb-native-system/native.json
+@@ -0,0 +1,316 @@
++{
++ "duties": [
++  {
++   "dawn": 1,
++   "cfc": 676,
++   "zone": 837,
++   "minLevel": 71,
++   "name": "殺戮鄉村水灘村",
++   "size": 4,
++   "roles": {
++    "tank": 1,
++    "healer": 1,
++    "damage": 2
++   },
++   "npcs": [
++    1029846,
++    1029847,
++    1029848,
++    1029849
++   ],
++   "names": [
++    "水晶公",
++    "阿爾菲諾",
++    "阿莉塞",
++    "萊楠"
++   ],
++   "questCandidate": 68836
++  },
++  {
++   "dawn": 2,
++   "cfc": 649,
++   "zone": 821,
++   "minLevel": 73,
++   "name": "水妖幻園多恩美格禁園",
++   "size": 4,
++   "roles": {
++    "tank": 1,
++    "healer": 1,
++    "damage": 2
++   },
++   "npcs": [
++    1029157,
++    1029158,
++    1029159,
++    1029160,
++    1029161
++   ],
++   "names": [
++    "尤里安傑",
++    "桑克瑞德",
++    "敏菲利亞",
++    "阿爾菲諾",
++    "阿莉塞"
++   ],
++   "questCandidate": 68848
++  },
++  {
++   "dawn": 3,
++   "cfc": 651,
++   "zone": 823,
++   "minLevel": 75,
++   "name": "文明古跡奇坦那神影洞",
++   "size": 4,
++   "roles": {
++    "tank": 1,
++    "healer": 1,
++    "damage": 2
++   },
++   "npcs": [
++    1029210,
++    1029557,
++    1029850,
++    1029851
++   ],
++   "names": [
++    "桑克瑞德",
++    "雅・修朵拉",
++    "敏菲利亞",
++    "尤里安傑"
++   ],
++   "questCandidate": 68876
++  },
++  {
++   "dawn": 4,
++   "cfc": 656,
++   "zone": 836,
++   "minLevel": 77,
++   "name": "避暑離宮馬利卡大井",
++   "size": 4,
++   "roles": {
++    "tank": 1,
++    "healer": 1,
++    "damage": 2
++   },
++   "npcs": [
++    1030157,
++    1030158,
++    1030159,
++    1030160,
++    1030161,
++    1030162
++   ],
++   "names": [
++    "雅・修朵拉",
++    "桑克瑞德",
++    "琳",
++    "尤里安傑",
++    "阿爾菲諾",
++    "阿莉塞"
++   ],
++   "questCandidate": 69157
++  },
++  {
++   "dawn": 5,
++   "cfc": 659,
++   "zone": 822,
++   "minLevel": 79,
++   "name": "偽造天界格魯格火山",
++   "size": 4,
++   "roles": {
++    "tank": 1,
++    "healer": 1,
++    "damage": 2
++   },
++   "npcs": [
++    1030297,
++    1030298,
++    1030299,
++    1030300,
++    1030301,
++    1030302
++   ],
++   "names": [
++    "阿爾菲諾",
++    "阿莉塞",
++    "尤里安傑",
++    "桑克瑞德",
++    "琳",
++    "雅・修朵拉"
++   ],
++   "questCandidate": 69179
++  },
++  {
++   "dawn": 6,
++   "cfc": 652,
++   "zone": 838,
++   "minLevel": 80,
++   "name": "終末幻想亞馬烏羅提",
++   "size": 4,
++   "roles": {
++    "tank": 1,
++    "healer": 1,
++    "damage": 2
++   },
++   "npcs": [
++    1030361,
++    1030362,
++    1030363,
++    1030364,
++    1030365,
++    1030366
++   ],
++   "names": [
++    "阿爾菲諾",
++    "阿莉塞",
++    "桑克瑞德",
++    "琳",
++    "雅・修朵拉",
++    "尤里安傑"
++   ],
++   "questCandidate": 69190
++  },
++  {
++   "dawn": 7,
++   "cfc": 692,
++   "zone": 884,
++   "minLevel": 80,
++   "name": "魔法宮殿宇宙宮",
++   "size": 4,
++   "roles": {
++    "tank": 1,
++    "healer": 1,
++    "damage": 2
++   },
++   "npcs": [
++    1031726,
++    1031727,
++    1031728,
++    1031729
++   ],
++   "names": [
++    "水晶公",
++    "阿爾菲諾",
++    "阿莉塞",
++    "雅・修朵拉"
++   ],
++   "questCandidate": 69210
++  },
++  {
++   "dawn": 8,
++   "cfc": 714,
++   "zone": 898,
++   "minLevel": 80,
++   "name": "黑風海底阿尼德羅追憶館",
++   "size": 4,
++   "roles": {
++    "tank": 1,
++    "healer": 1,
++    "damage": 2
++   },
++   "npcs": [
++    1032539,
++    1032540,
++    1032541,
++    1032542,
++    1032543,
++    1032544
++   ],
++   "names": [
++    "尤里安傑",
++    "阿爾菲諾",
++    "阿莉塞",
++    "桑克瑞德",
++    "雅・修朵拉",
++    "琳"
++   ],
++   "questCandidate": 69305
++  },
++  {
++   "dawn": 9,
++   "cfc": 737,
++   "zone": 916,
++   "minLevel": 80,
++   "name": "漆黑決戰諾弗蘭特",
++   "size": 4,
++   "roles": {
++    "tank": 1,
++    "healer": 1,
++    "damage": 2
++   },
++   "npcs": [
++    1033839,
++    1033840,
++    1033841,
++    1033842,
++    1033843,
++    1033844
++   ],
++   "names": [
++    "阿爾菲諾",
++    "阿莉塞",
++    "桑克瑞德",
++    "雅・修朵拉",
++    "尤里安傑",
++    "琳"
++   ],
++   "questCandidate": 69313
++  },
++  {
++   "dawn": 10,
++   "cfc": 746,
++   "zone": 933,
++   "minLevel": 80,
++   "name": "魔術工坊瑪托雅工作室",
++   "size": 4,
++   "roles": {
++    "tank": 1,
++    "healer": 1,
++    "damage": 2
++   },
++   "npcs": [
++    1035381,
++    1035382,
++    1035383,
++    1035384
++   ],
++   "names": [
++    "阿爾菲諾",
++    "阿莉塞",
++    "雅・修朵拉",
++    "古・拉哈・提亞"
++   ],
++   "questCandidate": 69547
++  },
++  {
++   "dawn": 11,
++   "cfc": 777,
++   "zone": 938,
++   "minLevel": 80,
++   "name": "黃金平原帕戈爾贊草原",
++   "size": 4,
++   "roles": {
++    "tank": 1,
++    "healer": 1,
++    "damage": 2
++   },
++   "npcs": [
++    1036375,
++    1036376,
++    1036377,
++    1036378,
++    1036379,
++    1036380
++   ],
++   "names": [
++    "桑克瑞德",
++    "阿爾菲諾",
++    "阿莉塞",
++    "尤里安傑",
++    "雅・修朵拉",
++    "古・拉哈・提亞"
++   ],
++   "questCandidate": 69598
++  }
++ ]
++}
