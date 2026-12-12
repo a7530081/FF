@@ -1,0 +1,86 @@
+diff --git a/src/Reimagined.Runs/EventGatherOrdersProof.cs b/src/Reimagined.Runs/EventGatherOrdersProof.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/EventGatherOrdersProof.cs
+@@ -0,0 +1,81 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    private bool gatherordersproofEnabled;
++    public void AttachGatherOrdersProof(bool enabled=false)=>gatherordersproofEnabled=enabled;
++    private bool GatherOrdersProofManaged(int id)=>gatherordersproofEnabled && id is 70442 or 70443 or 70447;
++    public sealed record GatherOrdersProofRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
++    private static readonly GatherOrdersProofRow[] GatherOrdersProofRows=[
++        new(70442,1,4,1,1047640,10319436,10319436,1,0,1189),
++        new(70442,1,5,1,1047641,10319438,10319438,2,0,1189),
++        new(70442,2,8,1,1047638,10319432,10319432,0,0,1189),
++        new(70442,3,10,1,1047644,10319471,10319471,0,0,1189),
++        new(70442,4,11,1,2013652,10319495,10319495,0,0,1189),
++        new(70442,255,16,1,1047649,10319500,10319500,0,22,1189),
++        new(70443,1,5,1,1047655,10319508,10319508,1,0,1189),
++        new(70443,1,6,1,1047656,10319510,10319510,2,0,1189),
++        new(70443,1,7,1,1047659,10319513,10319513,3,0,1189),
++        new(70443,1,8,1,1047557,10764784,10764784,4,0,1189),
++        new(70443,2,11,1,1047649,10319500,10319500,0,0,1189),
++        new(70443,3,17,1,1047664,10319568,10319568,0,0,1189),
++        new(70443,4,27,1,2013653,10319695,10319700,1,0,1189),
++        new(70443,4,28,1,2013654,10319696,10319700,2,0,1189),
++        new(70443,4,29,1,2013655,10319697,10319700,3,0,1189),
++        new(70443,4,30,1,2013672,10764785,10764788,4,0,1189),
++        new(70443,4,31,1,2013675,10764786,10764788,5,0,1189),
++        new(70443,5,34,1,1047669,10319573,10319573,0,0,1189),
++        new(70443,255,36,1,1047622,10764797,10764797,0,48,1189),
++        new(70447,1,3,1,1047730,10306582,10306582,0,0,1185),
++        new(70447,2,8,1,1047731,10306585,10306585,0,0,1185),
++        new(70447,3,14,1,1047735,10306605,10306605,0,0,1185),
++        new(70447,4,21,1,1047740,10306613,10306613,0,0,1185),
++        new(70447,5,28,1,1047812,10433747,10433747,0,0,1185),
++        new(70447,255,34,1,1047742,10306673,10306673,0,40,1185),
++    ];
++    public sealed record GatherOrdersProofReceipt(RouteKey Key,string Event,GatherOrdersProofRow Row,int Area,int Count,bool? Prior,
++        bool? Confirmed,bool? Cancelled,bool? StageComplete=null,int? Item=null,int? Quantity=null,bool? Traded=null,bool? Phase=null,int? Answer=null,string? Film=null,int? Choice=null);
++    public QuestOutcome VisitGatherOrdersProof(Operation op,GatherOrdersProofReceipt e,Func<RouteKey,GatherOrdersProofReceipt?>? current,bool enabled=false)
++    {
++        var k=e.Key;var x=e.Row;
++        QuestOutcome No()=>Refuse("gatherordersproof",k.Quest,"missing-proof");
++        bool claim=x.Stage==255;
++        string? film=claim?x.Id switch {70442=>"3317",70447=>"3325",_=>null}:null;
++        int? item=(x.Id,x.Stage) switch {(70442,1 or 3)=>2003498,(70443,5)=>2003488,_=>null};
++        if(e.Item!=item || (item.HasValue?e.Traded!=true || e.Quantity!=(x.Id==70443?5:1):e.Traded!=null || e.Quantity!=null) ||
++           (x.Id==70442 && x.Stage==3?e.Phase!=true:e.Phase!=null))return No();
++        if(claim && x.Id==70447?e.Answer is not (1 or 2 or 3):e.Answer!=null)return No();
++        if(!enabled || !GatherOrdersProofManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
++           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
++           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
++           e.Area!=x.Territory || x.Id!=k.Quest || !GatherOrdersProofRows.Contains(x) ||
++           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
++           e.Film!=film || e.StageComplete==null)return No();
++        return store.Mutate(op,new{kind="gatherordersproof",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
++               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
++            var seen=p.Credited??[];
++            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
++            if(claim){
++                if(e.StageComplete!=true || e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
++                return PayGatherOrdersProof(c,k.Quest,x.Actor,e.Choice!.Value,true);
++            }
++            var group=GatherOrdersProofRows.Where(v=>v.Id==x.Id && v.Stage==x.Stage).ToArray();
++            if(e.Count!=seen.Count(i=>i>0) || seen.Contains(x.Slot+1))return No();
++            bool done=e.Count+1==group.Length;
++            if(done!=e.StageComplete)return No();
++            if(!done){
++                seen.Add(-k.Attempt);seen.Add(x.Slot+1);p.Credited=seen;
++                p.Counters["UI8AL"]=e.Count+1;
++                return new QuestOutcome("gatherordersproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++            }
++            QuestRules.Advance(q,p);
++            p.Credited=[-k.Attempt];
++
++            return new QuestOutcome("gatherordersproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++    }
++}
