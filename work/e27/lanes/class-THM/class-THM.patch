@@ -1,0 +1,948 @@
+diff --git a/data/original-client/quests/e27-class-THM/check_class_thm.py b/data/original-client/quests/e27-class-THM/check_class_thm.py
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/data/original-client/quests/e27-class-THM/check_class_thm.py
+@@ -0,0 +1,283 @@
++"""E27 lane class-THM: static checker for the THM class quests Lv5-30 (65883 .. 65889) and their register.
++
++Read-only. Never starts a game or server, never writes. Run:
++    work/original-client-study/venv/Scripts/python.exe -I -B -X utf8 data/original-client/quests/e27-class-THM/check_class_thm.py [--root DIR] [--no-sheets] [--json]
++
++What it validates (labels: MEASURED = read from a project data file or an installed TC sheet row by this script):
++  1. data: every register quest exists in class-THM-BLM.json and definitions-e25d.json with the same name, level, previous quests,
++     issuer/receiver NPC ids.
++  2. names and placements: every NPC / EObj / event-enemy placement of every step equals its Level row (territory, position, object id)
++     and every NPC name equals the ENpcResident sheet row (sheets optional: --no-sheets, or missing install -> reported as SKIPPED).
++  3. kill targets: BNpcName id -> name equals the BNpcName sheet row; spawn availability = which data/original-client/spawns/<territory>.json
++     ambient groups carry that BNpcName id; a kill without a BNpcName (event enemy of BNpcBase only) is reported, never guessed.
++  4. blockers: the blockers derived from the data (unserved capability, step type, unresolved kill name, event-only enemy, quest battle,
++     emote) must equal the blocker kinds written in register.json; a quest is 'servable' only if it has none. A stale register fails.
++Exit code 0 = register and data agree (that does NOT mean any quest is playable; client behaviour is never claimed).
++"""
++import argparse
++import json
++import re
++import sys
++from pathlib import Path
++
++HERE = Path(__file__).resolve().parent
++DEFAULT_ROOT = HERE.parents[3]
++TABLES = Path("D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd")
++QDIR = "data/original-client/quests"
++
++# step types the original-client front cannot drive without a closed capability (event_flow.py / station-trial.json capabilitySwitch)
++UNSERVED_STEP_TYPES = {"interact-eobj": "eobj-interact", "wait-at-location": "eobj-interact", "investigate": "eobj-interact"}
++CAPABILITY_SWITCH = {"eobj-interact": "OF_QUEST_EOBJ", "quest-battle": "OF_QUEST_BATTLE",
++                     "event-enemies": "OF_QUEST_EVENT_ENEMIES", "emote": "OF_QUEST_EMOTE", "event-npc": None}
++
++
++def jload(path):
++    with open(path, encoding="utf-8") as f:
++        return json.load(f)
++
++
++def served_capabilities(root):
++    """The closed list the front serves, parsed from the working tree (event_flow.py SUPPORTED_CAPABILITIES)."""
++    text = (root / "work/original-client-run/event_flow.py").read_text("utf-8")
++    m = re.search(r"^SUPPORTED_CAPABILITIES\s*=\s*\{([^}]*)\}", text, re.M)
++    if not m:
++        raise SystemExit("SUPPORTED_CAPABILITIES not found in event_flow.py")
++    return set(re.findall(r"'([^']+)'", m.group(1)))
++
++
++class Sheets:
++    def __init__(self, root, enabled=True):
++        self.ok = False
++        self.reason = "disabled (--no-sheets)"
++        if not enabled:
++            return
++        if not TABLES.exists():
++            self.reason = "install tables not found"
++            return
++        sys.path.insert(0, str(root / "tools/job_audit"))
++        try:
++            from local_excel import read_sheet
++        except ImportError as e:
++            self.reason = "local_excel import failed: %s" % e
++            return
++        self._read = read_sheet
++        self.schema = root / "tools/engine_route/town_schemas"
++        self.ok, self.reason = True, ""
++        self._cache = {}
++
++    def rows(self, sheet, ids, schema=False, column0=False):
++        key = (sheet, schema, column0)
++        have = self._cache.setdefault(key, {})
++        need = {i for i in ids if i not in have}
++        if need:
++            kw = {"row_ids": need}
++            if column0:
++                kw["source_columns"] = {0}
++            got = self._read(TABLES, sheet, self.schema if schema else None, **kw).rows
++            for i in need:
++                have[i] = got.get(i)
++        return {i: have[i] for i in ids}
++
++
++def load_spawns(root):
++    """territory -> {'ambient': {BNpcName ids}, 'quest': {Level row id: (BNpcName id, group key)}} from spawns/<territory>.json (candidate data)."""
++    out = {}
++    for p in sorted((root / "data/original-client/spawns").glob("[0-9]*.json")):
++        d = jload(p)
++        quest = {}
++        for g in d.get("separate", {}).get("legacyQuest", []):
++            for pt in g.get("points", []):
++                quest[pt["instanceId"]] = (g["bnpcName"]["id"]["value"], g["groupKey"])
++        out[int(p.stem)] = {"ambient": {a["bnpcName"]["id"]["value"] for a in d.get("ambient", [])}, "quest": quest,
++                            "questByName": {}}
++        for lid, (nid, gk) in quest.items():
++            out[int(p.stem)]["questByName"].setdefault(nid, set()).add(gk)
++    return out
++
++
++def spawn_sources(spawns, name_id, level_row):
++    """Where our spawn datasets can place this kill target: '<territory>:ambient' (by BNpcName id) or 'legacyQuest:<territory>:<group key>' (by Level row id)."""
++    got = []
++    for t, s in spawns.items():
++        if name_id is not None and name_id in s["ambient"]:
++            got.append("%d:ambient" % t)
++        if level_row in s["quest"] and (name_id is None or s["quest"][level_row][0] == name_id):
++            got.append("legacyQuest:%d:%s:name%d" % (t, s["quest"][level_row][1], s["quest"][level_row][0]))
++        elif level_row is None and name_id in s["questByName"]:   # kill row without an event placement: match the quest-layer group by BNpcName id
++            got += ["legacyQuest:%d:%s:name%d" % (t, gk, name_id) for gk in sorted(s["questByName"][name_id])]
++    return sorted(got)
++
++
++def derive(q, spawns, served):
++    """Facts and blockers computed from one definitions-e25d quest object. Returns (blockers: {kind: [detail]}, facts)."""
++    b = {}
++
++    def add(kind, detail):
++        b.setdefault(kind, []).append(detail)
++
++    for cap in q.get("capabilities") or []:
++        if cap not in served:
++            add("capability:" + cap, "closed capability %s (switch %s)" % (cap, CAPABILITY_SWITCH.get(cap)))
++    kills = []
++    for s in q["steps"]:
++        t = s["type"]
++        if t in UNSERVED_STEP_TYPES:
++            add("step-type:" + t, "seq %s" % s.get("seq"))
++        if t == "quest-battle" or s.get("seq") is None:
++            add("quest-battle", "step without seq (quest battle row)")
++        for k in s.get("kills") or []:
++            lvl = ((k.get("eventEnemy") or {}).get("placement") or {}).get("levelId")
++            row = {"seq": s["seq"], "bnpcNameId": k.get("bnpcNameId"), "bnpcBaseId": k.get("bnpcBaseId"), "event": bool(k.get("eventEnemy")),
++                   "spawn": spawn_sources(spawns, k.get("bnpcNameId"), lvl)}
++            kills.append(row)
++            twin = [x for x in row["spawn"] if x.startswith("legacyQuest:")]
++            if row["bnpcNameId"] is None:
++                add("kill-no-bnpcname", "seq %s BNpcBase %s Level row %s; legacy-twin candidates %s (INFERRED, Level rows carry no BNpcName)"
++                    % (s["seq"], row["bnpcBaseId"], lvl, twin))
++            elif not [x for x in row["spawn"] if x.endswith(":ambient")]:
++                add("kill-quest-layer-only", "seq %s BNpcName %s has no ambient spawn group; sources %s" % (s["seq"], row["bnpcNameId"], row["spawn"]))
++        for i in s.get("interactions") or []:
++            if i.get("startsQuestBattle"):
++                add("quest-battle", "seq %s prompt QB %s" % (s["seq"], i["startsQuestBattle"].get("questBattleId")))
++        for td in s["todos"]:
++            if t == "talk" and td["qty"] and td["counterMax"] and td["qty"] != td["counterMax"]:
++                add("emote-or-multi-talk", "seq %s ToDo qty %s counterMax %s '%s'" % (s["seq"], td["qty"], td["counterMax"], td["text"]))
++    for qb in q.get("questBattles") or []:
++        add("quest-battle", "QuestBattle %s" % qb.get("questBattleId"))
++    for g in q.get("gates") or []:
++        if "order alone" in g:
++            add("order-dp", g)
++        if "no scene mapping" in g:
++            add("no-scene-map", g)
++    return b, {"kills": kills}
++
++
++def check(root, use_sheets=True, register=None):
++    root = Path(root)
++    errors, notes = [], []
++    reg = register if register is not None else jload(HERE / "register.json")
++    cls = {x["questId"]: x for x in jload(root / QDIR / "class-THM-BLM.json")["quests"]}
++    defs = {x["questId"]: x for x in jload(root / QDIR / "definitions-e25d.json")["quests"]}
++    spawns = load_spawns(root)
++    served = served_capabilities(root)
++    sh = Sheets(root, use_sheets)
++    if not sh.ok:
++        notes.append("sheet checks SKIPPED: " + sh.reason)
++    if sorted(reg["servedCapabilities"]) != sorted(served):
++        errors.append("servedCapabilities in register %s != front %s" % (sorted(reg["servedCapabilities"]), sorted(served)))
++    servable = []
++    for r in reg["quests"]:
++        qid = r["questId"]
++        tag = "[%s]" % qid
++        c, d = cls.get(qid), defs.get(qid)
++        if c is None or d is None:
++            errors.append("%s missing in class-THM-BLM.json or definitions-e25d.json" % tag)
++            continue
++        if not (5 <= d["level"] <= 30):
++            errors.append("%s level %s outside 5..30" % (tag, d["level"]))
++        for field in ("name", "level"):
++            if r[field] != d[field] or c[field] != d[field]:
++                errors.append("%s %s differs: register %r class %r defs %r" % (tag, field, r[field], c[field], d[field]))
++        if sorted(r["previous"]["ids"]) != sorted(d["requirements"]["previous"]) or r["previous"]["join"] != d["requirements"]["previousJoin"]:
++            errors.append("%s previous differs from definitions %s" % (tag, d["requirements"]))
++        for who in ("issuer", "receiver"):
++            if c[who]["id"] != d[who]["enpcBaseId"]:
++                errors.append("%s %s id class %s != defs %s" % (tag, who, c[who]["id"], d[who]["enpcBaseId"]))
++        # derived blockers vs register
++        derived, facts = derive(d, spawns, served)
++        want = sorted(derived)
++        have = sorted(b["kind"] for b in r["blockers"])
++        if want != have:
++            errors.append("%s blocker kinds differ: derived %s register %s" % (tag, want, have))
++        if not derived:
++            servable.append(qid)
++        if (r["status"] == "servable") != (not derived):
++            errors.append("%s status %r but derived blockers %s" % (tag, r["status"], want))
++        if r["status"] == "servable" and not r.get("definitionFile"):
++            errors.append("%s servable but no definitionFile" % tag)
++        if r["status"] == "blocked" and r.get("definitionFile"):
++            errors.append("%s blocked but has definitionFile" % tag)
++        # kill facts vs register
++        reg_kills = {(k["seq"], k["bnpcNameId"], k["bnpcBaseId"]): k for k in r.get("kills", [])}
++        for k in facts["kills"]:
++            rk = reg_kills.get((k["seq"], k["bnpcNameId"], k["bnpcBaseId"]))
++            if rk is None:
++                errors.append("%s kill %s not in register.kills" % (tag, k))
++            elif sorted(rk["spawn"]) != k["spawn"]:
++                errors.append("%s kill seq %s spawn register %s data %s" % (tag, k["seq"], rk["spawn"], k["spawn"]))
++        if len(reg_kills) != len(facts["kills"]):
++            errors.append("%s register.kills count %d != data %d" % (tag, len(reg_kills), len(facts["kills"])))
++        # names / placements against sheets
++        if sh.ok:
++            errors += sheet_checks(sh, tag, d)
++    for f in sorted(HERE.glob("[0-9]*.json")):
++        qid = int(f.stem)
++        if qid not in servable:
++            errors.append("%s definition file present but quest is not servable by the derived rules" % f.name)
++    if reg.get("servable") != servable:
++        errors.append("register.servable %s != derived %s" % (reg.get("servable"), servable))
++    return errors, notes, servable
++
++
++def sheet_checks(sh, tag, d):
++    errs = []
++    npc_ids, levels, names = set(), {}, {}
++    for s in d["steps"]:
++        for n in s.get("targetEnpc") or []:
++            npc_ids.add(n["enpcBaseId"])
++            names[n["enpcBaseId"]] = n["name"]
++            if n.get("levelRow"):
++                levels[n["levelRow"]] = (n["enpcBaseId"], n["territoryId"], n["position"])
++        for e in s.get("targetEobj") or []:
++            if e.get("levelRow"):
++                levels[e["levelRow"]] = (e["eobjId"], e["territoryId"], e["position"])
++        for k in s.get("kills") or []:
++            ev = k.get("eventEnemy")
++            if ev and ev.get("placement"):
++                p = ev["placement"]
++                levels[p["levelId"]] = (p["object"], p["territoryId"], p["position"])
++    for qn in ("issuer", "receiver"):
++        npc_ids.add(d[qn]["enpcBaseId"])
++        names[d[qn]["enpcBaseId"]] = d[qn]["name"]
++    got = sh.rows("ENpcResident", sorted(npc_ids), schema=True)
++    for i, nm in names.items():
++        row = got.get(i)
++        if row is None or row["Singular"] != nm:
++            errs.append("%s ENpcResident %s: sheet %r data %r" % (tag, i, row and row["Singular"], nm))
++    lv = sh.rows("Level", sorted(levels), schema=True)
++    for rid, (obj, terr, pos) in levels.items():
++        row = lv.get(rid)
++        if row is None:
++            errs.append("%s Level row %s missing" % (tag, rid))
++            continue
++        if row["Object"] != obj or row["Territory"] != terr or any(abs(a - b) > 0.01 for a, b in zip((row["X"], row["Y"], row["Z"]), pos)):
++            errs.append("%s Level row %s: sheet obj %s terr %s pos %s; data obj %s terr %s pos %s" % (
++                tag, rid, row["Object"], row["Territory"], [round(row[k], 3) for k in "XYZ"], obj, terr, pos))
++    kill_names = {k["bnpcNameId"]: k["name"] for s in d["steps"] for k in s.get("kills") or [] if k.get("bnpcNameId")}
++    bn = sh.rows("BNpcName", sorted(kill_names), column0=True)
++    for i, nm in kill_names.items():
++        if bn[i] is None or bn[i]["Column0"] != nm:
++            errs.append("%s BNpcName %s: sheet %r data %r" % (tag, i, bn[i] and bn[i]["Column0"], nm))
++    return errs
++
++
++def main(argv=None):
++    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
++    ap.add_argument("--root", default=str(DEFAULT_ROOT))
++    ap.add_argument("--no-sheets", action="store_true")
++    ap.add_argument("--json", action="store_true")
++    a = ap.parse_args(argv)
++    errors, notes, servable = check(a.root, not a.no_sheets)
++    if a.json:
++        print(json.dumps({"errors": errors, "notes": notes, "servable": servable}, ensure_ascii=False, indent=1))
++    else:
++        for n in notes:
++            print("NOTE", n)
++        for e in errors:
++            print("ERROR", e)
++        print("servable quests: %s; errors: %d" % (servable or "none", len(errors)))
++    return 1 if errors else 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/data/original-client/quests/e27-class-THM/register.json b/data/original-client/quests/e27-class-THM/register.json
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/data/original-client/quests/e27-class-THM/register.json
+@@ -0,0 +1,547 @@
++{
++ "schema": "e27-class-THM-register/1",
++ "lane": "class-THM",
++ "status": "INERT: nothing here is read by the front or the rules host; no definition file is shipped because no quest qualifies (see servable)",
++ "labels": "MEASURED = project data file / installed TC sheet row read by check_class_thm.py; INFERRED; OPEN",
++ "servedCapabilities": [
++  "cutscene",
++  "guild-join",
++  "hand-over",
++  "scene-zone-move"
++ ],
++ "servedSource": "work/original-client-run/event_flow.py SUPPORTED_CAPABILITIES (= ClientQuests.cs FrontServedCapabilities); closed capability switches: data/original-client/quests/station-trial.json capabilitySwitch",
++ "servable": [],
++ "register": [],
++ "quests": [
++  {
++   "questId": 65883,
++   "name": "迫近之危",
++   "level": 5,
++   "status": "blocked",
++   "definitionFile": null,
++   "previous": {
++    "ids": [
++     65881,
++     65882
++    ],
++    "join": "any"
++   },
++   "capabilitiesNeeded": [
++    "eobj-interact",
++    "event-enemies",
++    "event-npc",
++    "hand-over"
++   ],
++   "blockers": [
++    {
++     "kind": "capability:eobj-interact",
++     "details": [
++      "closed capability eobj-interact (switch OF_QUEST_EOBJ)"
++     ]
++    },
++    {
++     "kind": "capability:event-enemies",
++     "details": [
++      "closed capability event-enemies (switch OF_QUEST_EVENT_ENEMIES)"
++     ]
++    },
++    {
++     "kind": "capability:event-npc",
++     "details": [
++      "closed capability event-npc (switch None)"
++     ]
++    },
++    {
++     "kind": "kill-quest-layer-only",
++     "details": [
++      "seq 3 BNpcName 1216 has no ambient spawn group; sources ['legacyQuest:140:140.quest.QST_CLSTHM_050.1216.12:name1216']"
++     ]
++    },
++    {
++     "kind": "order-dp",
++     "details": [
++      "steps [2] are mapped by order alone (order-dp): measure in the client first"
++     ]
++    },
++    {
++     "kind": "step-type:interact-eobj",
++     "details": [
++      "seq 2"
++     ]
++    }
++   ],
++   "kills": [
++    {
++     "seq": 3,
++     "bnpcNameId": 1216,
++     "bnpcBaseId": 12,
++     "event": true,
++     "spawn": [
++      "legacyQuest:140:140.quest.QST_CLSTHM_050.1216.12:name1216"
++     ]
++    }
++   ],
++   "summary": "5 blockers: EObj click (2001468 / 2001469), event enemy 盤旋兀鷲, event-only NPC 法法弗諾, order-dp scenes. No served path.",
++   "exact": [
++    "eobj-interact: seq 2 EObj 2001468 指定地點 Level row 4002288 (territory 140, [-87.372, 50.63, 315.605], radius 1.336, Level Type 45); seq 3 wait EObj 2001469 指定地點 Level row 4002293 ([-74.943, 53.256, 336.807], radius 0.992). MEASURED (definitions-e25d.json, Level sheet rows).",
++    "event-enemies: seq 3 BNpcBase 12 at Level row 4002289 (territory 140, [-87.372, 50.579, 315.605], radius 6, Type 9, EventId 0). BNpcName 1216 盤旋兀鷲 is from the quest text + Garland pairing (kill-bindings-e25d.json, INFERRED); spawns/140.json has it only as separate.legacyQuest QST_CLSTHM_050.1216.12 (Sapphire 3.3 layer, level 5, one point = this Level row), no ambient group. The BNpcName sheet row 1216 reads 盤旋兀鷲 (MEASURED).",
++    "event-npc: seq 4 deliver-item target 法法弗諾 1002027 exists only as Level row 2826866 (territory 140, [-255.229, 33.234, 407.295], source level-row in npc-placements-e25d.json): the front does not load it. MEASURED.",
++    "hand-over: item 2000415 兀鷲胸肉, scene 8 trade then scene 9 on ret==1 (needs OF_QUEST_ALLOW_HANDOVER=1).",
++    "order-dp: seq 2 scene order is unmeasured (scenes 2 and 5 both bound to EObj 2001468; scenes 6, 7 non-completing)."
++   ]
++  },
++  {
++   "questId": 65884,
++   "name": "凋零之危",
++   "level": 10,
++   "status": "blocked",
++   "definitionFile": null,
++   "previous": {
++    "ids": [
++     65881,
++     65883
++    ],
++    "join": "all"
++   },
++   "capabilitiesNeeded": [
++    "eobj-interact",
++    "event-enemies",
++    "hand-over"
++   ],
++   "blockers": [
++    {
++     "kind": "capability:eobj-interact",
++     "details": [
++      "closed capability eobj-interact (switch OF_QUEST_EOBJ)"
++     ]
++    },
++    {
++     "kind": "capability:event-enemies",
++     "details": [
++      "closed capability event-enemies (switch OF_QUEST_EVENT_ENEMIES)"
++     ]
++    },
++    {
++     "kind": "kill-no-bnpcname",
++     "details": [
++      "seq 4 BNpcBase 166 Level row 4074126; legacy-twin candidates ['legacyQuest:145:145.quest.QST_CLSTHM100_001.1177.166:name1177'] (INFERRED, Level rows carry no BNpcName)",
++      "seq 4 BNpcBase 1238 Level row 4184413; legacy-twin candidates ['legacyQuest:145:145.quest.QST_CLSTHM100_001.1177.1238:name1177'] (INFERRED, Level rows carry no BNpcName)"
++     ]
++    },
++    {
++     "kind": "order-dp",
++     "details": [
++      "steps [1, 3, 5] are mapped by order alone (order-dp): measure in the client first"
++     ]
++    },
++    {
++     "kind": "step-type:interact-eobj",
++     "details": [
++      "seq 5"
++     ]
++    }
++   ],
++   "kills": [
++    {
++     "seq": 2,
++     "bnpcNameId": 289,
++     "bnpcBaseId": 160,
++     "event": false,
++     "spawn": [
++      "141:ambient"
++     ]
++    },
++    {
++     "seq": 4,
++     "bnpcNameId": null,
++     "bnpcBaseId": 166,
++     "event": true,
++     "spawn": [
++      "legacyQuest:145:145.quest.QST_CLSTHM100_001.1177.166:name1177"
++     ]
++    },
++    {
++     "seq": 4,
++     "bnpcNameId": null,
++     "bnpcBaseId": 1238,
++     "event": true,
++     "spawn": [
++      "legacyQuest:145:145.quest.QST_CLSTHM100_001.1177.1238:name1177"
++     ]
++    }
++   ],
++   "summary": "Variant for a character that did 65881 + 65883. Seq 2 (kill 水蜥) is servable alone; seq 4 and 5 need EObj clicks and two event enemies whose BNpcName is only a legacy twin.",
++   "exact": [
++    "kill seq 2: 水蜥 BNpcName 289 (sheet row 289 = 水蜥, MEASURED), BNpcBase 160, ToDo qty 1 / counterMax 8, journal text says 8; spawns/141.json ambient group 141.ambient.289.160 (12 points, level 10 only) - a servable kill by itself.",
++    "kill-no-bnpcname seq 4: BNpcBase 166 at Level row 4074126 and BNpcBase 1238 at Level row 4184413 (territory 145, [-354.357, -35.885, 289.591] / [-351.208, -35.731, 293.091], radius 6, Type 9). The Level rows carry no BNpcName (MEASURED). Candidate: spawns/145.json separate.legacyQuest groups QST_CLSTHM100_001.1177.166 and .1177.1238 (same instance ids, distance 0) give BNpcName 1177 蜥蜴人破壞者 (sheet row 1177 reads 蜥蜴人破壞者, MEASURED; the legacy layer is Sapphire 3.3 = INFERRED; R10 clue also says 1177, UNVERIFIED). BNpcName rows 1214, 1215, 1220 carry the same text. The quest text names 蜥蜴人 targets. Needs 5 kills of 2 placements: counter UI8AH qty 5 with two placements = the event-enemy respawn rule is OPEN (Codex advance also refuses it).",
++    "eobj-interact: seq 4 EObj 2001511 裝甲運兵車 Level row 4074125 and seq 5 EObj 2001498 裝甲運兵車 Level row 4074124 (both [-366.277, -34.983, 293.58], r1.0, territory 145); EObj 2001759 has no name, no Level row (unknown, evidence unknown).",
++    "hand-over: seq 6 deliver-item to 可可巴尼 1001710: 2000417 蜥蜴人的鮮血 + 2000416 乙太藥運輸箱, scene 11 trade, scene 12 on ret==1.",
++    "order-dp: seq 1, 3, 5."
++   ]
++  },
++  {
++   "questId": 65885,
++   "name": "凋零之危",
++   "level": 10,
++   "status": "blocked",
++   "definitionFile": null,
++   "previous": {
++    "ids": [
++     65882,
++     65883
++    ],
++    "join": "all"
++   },
++   "capabilitiesNeeded": [
++    "eobj-interact",
++    "event-enemies"
++   ],
++   "blockers": [
++    {
++     "kind": "capability:eobj-interact",
++     "details": [
++      "closed capability eobj-interact (switch OF_QUEST_EOBJ)"
++     ]
++    },
++    {
++     "kind": "capability:event-enemies",
++     "details": [
++      "closed capability event-enemies (switch OF_QUEST_EVENT_ENEMIES)"
++     ]
++    },
++    {
++     "kind": "kill-no-bnpcname",
++     "details": [
++      "seq 4 BNpcBase 166 Level row 4074136; legacy-twin candidates ['legacyQuest:145:145.quest.QST_CLSTHM101_001.1177.166:name1177'] (INFERRED, Level rows carry no BNpcName)",
++      "seq 4 BNpcBase 1238 Level row 4184412; legacy-twin candidates ['legacyQuest:145:145.quest.QST_CLSTHM101_001.1177.1238:name1177'] (INFERRED, Level rows carry no BNpcName)"
++     ]
++    },
++    {
++     "kind": "order-dp",
++     "details": [
++      "steps [5] are mapped by order alone (order-dp): measure in the client first"
++     ]
++    },
++    {
++     "kind": "step-type:interact-eobj",
++     "details": [
++      "seq 5"
++     ]
++    }
++   ],
++   "kills": [
++    {
++     "seq": 2,
++     "bnpcNameId": 289,
++     "bnpcBaseId": 160,
++     "event": false,
++     "spawn": [
++      "141:ambient"
++     ]
++    },
++    {
++     "seq": 4,
++     "bnpcNameId": null,
++     "bnpcBaseId": 166,
++     "event": true,
++     "spawn": [
++      "legacyQuest:145:145.quest.QST_CLSTHM101_001.1177.166:name1177"
++     ]
++    },
++    {
++     "seq": 4,
++     "bnpcNameId": null,
++     "bnpcBaseId": 1238,
++     "event": true,
++     "spawn": [
++      "legacyQuest:145:145.quest.QST_CLSTHM101_001.1177.1238:name1177"
++     ]
++    }
++   ],
++   "summary": "Variant for a character that did 65882 + 65883. Same as 65884 with different Level rows / item ids; the hand-over is the seq 255 report scene.",
++   "exact": [
++    "kill seq 2: same as 65884 (水蜥 289, spawns/141.json).",
++    "kill-no-bnpcname seq 4: BNpcBase 166 Level row 4074136 and 1238 Level row 4184412 (territory 145, same positions as 65884). Legacy twin groups QST_CLSTHM101_001.1177.166 / .1177.1238 -> BNpcName 1177 蜥蜴人破壞者 (INFERRED, see 65884).",
++    "eobj-interact: seq 4 EObj 2001512 裝甲運兵車 (Level row 4074135), seq 5 EObj 2001499 裝甲運兵車 (Level row 4074134 [-366.277, -34.983, 293.58]); EObj 2001760 unnamed, no Level row.",
++    "hand-over at the report (seq 255, scene 11 trade then 12): 2000418 乙太藥運輸箱 + 2000419 蜥蜴人的鮮血 (note: different ids from 65884's 2000416 / 2000417).",
++    "order-dp: seq 5."
++   ]
++  },
++  {
++   "questId": 65886,
++   "name": "狂猛之危",
++   "level": 15,
++   "status": "blocked",
++   "definitionFile": null,
++   "previous": {
++    "ids": [
++     65884,
++     65885
++    ],
++    "join": "any"
++   },
++   "capabilitiesNeeded": [
++    "eobj-interact",
++    "quest-battle"
++   ],
++   "blockers": [
++    {
++     "kind": "capability:eobj-interact",
++     "details": [
++      "closed capability eobj-interact (switch OF_QUEST_EOBJ)"
++     ]
++    },
++    {
++     "kind": "capability:quest-battle",
++     "details": [
++      "closed capability quest-battle (switch OF_QUEST_BATTLE)"
++     ]
++    },
++    {
++     "kind": "emote-or-multi-talk",
++     "details": [
++      "seq 2 ToDo qty 5 counterMax 3 '對憤怒的商人們哭泣'"
++     ]
++    },
++    {
++     "kind": "order-dp",
++     "details": [
++      "steps [2, 3] are mapped by order alone (order-dp): measure in the client first"
++     ]
++    },
++    {
++     "kind": "quest-battle",
++     "details": [
++      "QuestBattle 40"
++     ]
++    },
++    {
++     "kind": "step-type:wait-at-location",
++     "details": [
++      "seq 4"
++     ]
++    }
++   ],
++   "kills": [],
++   "summary": "Emote step (cry at 3 merchants), EObj wait step, quest battle 40. Gives 崩潰 (Action 156) on completion.",
++   "exact": [
++    "emote: seq 2 ToDo '對憤怒的商人們哭泣' qty 5 / counterMax 3 on counter UI8AL; three distinct NPCs in 130: 生氣的商人 1002300 (Level row 4008057 [-176.924, 17.99, 62.388]), 憤怒的商人 1002301 (Level row 4008059), 情緒激動的商人 1002302 (Level row 4008060, [-176.689, 17.99, 64.368]). Local Emote sheet row 10 = 哭泣 (MEASURED this session). Each merchant has two Quest listener rows (questUInt8A 1 and 2, listenerParamsRaw index 1..6); that the UInt8A 2 row is the emote trigger is INFERRED. The Talk scenes 3-8 in scenes/65886.json are order-dp. Whether the client sends emote id 10 to the server and with what target field is OPEN (tools/quest-trials/emote.py is Codex's clue; switch OF_QUEST_EMOTE closed).",
++    "eobj-interact / wait-at-location: seq 4 EObj 2001470 指定地點 Level row 4009272 (territory 145, [-24.865, -25.333, 321.962], radius 1.0). Codex's 'Action 11' for this step has no local source I could find (OPEN).",
++    "quest-battle: QuestBattle 40 (definitions: prompt scene 13 in unusedScenes, 'no entry interaction aligned'); switch OF_QUEST_BATTLE closed; work/e26/specs/wp-quest-battle.md covers QB 37/18/15/29 only, not 40-43.",
++    "reward: 崩潰 Action 156 requires 65886 (data/jobs/blackmage-v31.json requiredQuestId 65886)."
++   ]
++  },
++  {
++   "questId": 65887,
++   "name": "圍困之危",
++   "level": 20,
++   "status": "blocked",
++   "definitionFile": null,
++   "previous": {
++    "ids": [
++     65886
++    ],
++    "join": "all"
++   },
++   "capabilitiesNeeded": [
++    "cutscene",
++    "eobj-interact",
++    "hand-over",
++    "quest-battle"
++   ],
++   "blockers": [
++    {
++     "kind": "capability:eobj-interact",
++     "details": [
++      "closed capability eobj-interact (switch OF_QUEST_EOBJ)"
++     ]
++    },
++    {
++     "kind": "capability:quest-battle",
++     "details": [
++      "closed capability quest-battle (switch OF_QUEST_BATTLE)"
++     ]
++    },
++    {
++     "kind": "no-scene-map",
++     "details": [
++      "steps [3] have no scene mapping"
++     ]
++    },
++    {
++     "kind": "order-dp",
++     "details": [
++      "steps [1, 7, 8] are mapped by order alone (order-dp): measure in the client first"
++     ]
++    },
++    {
++     "kind": "quest-battle",
++     "details": [
++      "seq 5 prompt QB 41",
++      "QuestBattle 41"
++     ]
++    },
++    {
++     "kind": "step-type:interact-eobj",
++     "details": [
++      "seq 7"
++     ]
++    },
++    {
++     "kind": "step-type:investigate",
++     "details": [
++      "seq 3"
++     ]
++    },
++    {
++     "kind": "step-type:wait-at-location",
++     "details": [
++      "seq 5"
++     ]
++    }
++   ],
++   "kills": [],
++   "summary": "Two EObj steps, a 3-corpse investigate, wait-at-location, hand-over, quest battle 41; steps without scene maps.",
++   "exact": [
++    "investigate seq 3: three NPC-kind targets 咒術士的屍體 1002322 / 1002323 / 1002324 (Level rows 4014040 / 4014041 / 4014143, territory 140, Type 8) ToDo 3, no scene mapping for seq 3 (gate 'steps [3] have no scene mapping').",
++    "wait-at-location seq 5: EObj 2001472 指定地點 Level row 4003482 (140, [150.725, 18.805, -5.749], r0.961) starts QB 41 (QUESTBATTLE0 define); seq 7 EObj 2001474 奇怪的石陰 Level row 4014193 ([96.247, 16.975, 188.861]).",
++    "quest-battle 41: entry only at order-dp. hand-over seq 4 to 可可布希 1002305. Cross-territory (130 -> 140)."
++   ]
++  },
++  {
++   "questId": 65888,
++   "name": "射向深淵的光",
++   "level": 25,
++   "status": "blocked",
++   "definitionFile": null,
++   "previous": {
++    "ids": [
++     65887
++    ],
++    "join": "all"
++   },
++   "capabilitiesNeeded": [
++    "hand-over",
++    "quest-battle"
++   ],
++   "blockers": [
++    {
++     "kind": "capability:quest-battle",
++     "details": [
++      "closed capability quest-battle (switch OF_QUEST_BATTLE)"
++     ]
++    },
++    {
++     "kind": "no-scene-map",
++     "details": [
++      "steps [5] have no scene mapping"
++     ]
++    },
++    {
++     "kind": "order-dp",
++     "details": [
++      "steps [2] are mapped by order alone (order-dp): measure in the client first"
++     ]
++    },
++    {
++     "kind": "quest-battle",
++     "details": [
++      "seq 4 prompt QB 42",
++      "QuestBattle 42"
++     ]
++    }
++   ],
++   "kills": [],
++   "summary": "Collect 3 papers from 3 scholars (talk), two hand-overs, quest battle 42 and an unmapped step 5 (EObj 2001757 with no name or Level row).",
++   "exact": [
++    "talk seq 2 qty 3: 可疑的妖異學者 1002307, 神經質的妖異學者 1002308, 怪異的妖異學者 1002309: no placement row in the data (NPC territory/position None).",
++    "deliver-item seq 3 (to 可可布奇) and seq 4 (to 可可比格, starts QB 42). seq 5 'no scene mapping': 可可布奇 1002310 at 145 Level row 4009278 [184.92, 3.181, -338.641] plus EObj 2001757 (unknown).",
++    "quest-battle 42 (switch closed)."
++   ]
++  },
++  {
++   "questId": 65889,
++   "name": "膽小之人的勇氣",
++   "level": 30,
++   "status": "blocked",
++   "definitionFile": null,
++   "previous": {
++    "ids": [
++     65888
++    ],
++    "join": "all"
++   },
++   "capabilitiesNeeded": [
++    "event-enemies",
++    "hand-over",
++    "quest-battle"
++   ],
++   "blockers": [
++    {
++     "kind": "capability:event-enemies",
++     "details": [
++      "closed capability event-enemies (switch OF_QUEST_EVENT_ENEMIES)"
++     ]
++    },
++    {
++     "kind": "capability:quest-battle",
++     "details": [
++      "closed capability quest-battle (switch OF_QUEST_BATTLE)"
++     ]
++    },
++    {
++     "kind": "kill-quest-layer-only",
++     "details": [
++      "seq 3 BNpcName 1213 has no ambient spawn group; sources ['legacyQuest:140:140.quest.QST_CLSTHM_300.1213.1239:name1213']"
++     ]
++    },
++    {
++     "kind": "no-scene-map",
++     "details": [
++      "steps [4] have no scene mapping"
++     ]
++    },
++    {
++     "kind": "order-dp",
++     "details": [
++      "steps [5] are mapped by order alone (order-dp): measure in the client first"
++     ]
++    },
++    {
++     "kind": "quest-battle",
++     "details": [
++      "seq 5 prompt QB 43",
++      "QuestBattle 43"
++     ]
++    }
++   ],
++   "kills": [
++    {
++     "seq": 3,
++     "bnpcNameId": 1213,
++     "bnpcBaseId": 1239,
++     "event": false,
++     "spawn": [
++      "legacyQuest:140:140.quest.QST_CLSTHM_300.1213.1239:name1213"
++     ]
++    }
++   ],
++   "summary": "Three-NPC hand-over of an info book, find the wounded adventurer, event enemy 茉門的傳教魔, quest battle 43; unmapped step 4.",
++   "exact": [
++    "deliver-item seq 1 qty 3: 蓋布哈德 1004070, 福爾克琳德 1004096, 巴斯伏・蓋瑟 1004094 (no placement in the data); needs the multi-NPC hand-over (OF_QUEST_TRADE_MULTI, Codex/other lane) in addition to OF_QUEST_ALLOW_HANDOVER.",
++    "kill seq 3: BNpcName 1213 茉門的傳教魔 (sheet MEASURED), BNpcBase 1239, Level row 4184423 (territory 140, [-384.648, 23.492, -549.558], level 28): only separate.legacyQuest QST_CLSTHM_300.1213.1239 in spawns/140.json, no ambient group (the definitions list spawnTerritories [140] from that layer).",
++    "seq 4 'no scene mapping' (talk 身受重傷的斧術士 1002315 Level row 4002785), seq 5 starts QB 43, EObj 2001758 unknown. Gives 魔法護盾 (Action 157, Lv30; blackmage-v31.json requiredQuestId 65889)."
++   ]
++  }
++ ],
++ "codexVerification": {
++  "starterTHM": "work/codex/arr-base/round2-fixes/jobs/starter.patch plan THM 65881 CHECKS OUT against playable.json / class-THM-BLM.json / spawns: issuer 雅雅凱 1002279, mentor 可可比格 1001709, receiver 可可布奇 1001708, scenes 0/3/4, hunts 262 星點栗鼠 (140,141), 632 大黃蜂 (141), 318 猛烈鼩鼱 (141), join 65880, follow 65882, guild 65719. All three BNpcName rows read the same text in the sheet.",
++  "advanceTHM": [
++   "65883 / 65884 / 65885 / 65886 prior quests, join mode, sibling links, hand-over item ids (65884: 2000416 2000417), Level rows and 崩潰 (156) agree with the data.",
++   "CORRECTION 1: 65885 goal list ends in a plain 'report' with Items [] but the native report scene 11 is a trade (definitions-e25d.json 65885 seq 255 tradeItems: 2000418 乙太藥運輸箱, 2000419 蜥蜴人的鮮血). Items should list [2000418, 2000419] (different ids from 65884).",
++   "CORRECTION 2: 65883 goals omit the seq 3 wait EObj 2001469 (Level row 4002293) that the listener (index 3, spawnSeq 3) turns on before the event enemy; the Level 4002289 death is the only target given.",
++   "NOTE 3: 65886 'wait-at-location' Action 11 has no source in the files I read (listenerParamsRaw has no field with 11); 'cry' action number is not given (Action 0). Emote sheet row 10 = 哭泣 is the only local candidate (emote id vs row id is OPEN).",
++   "NOTE 4: the BNpcName that Codex leaves open for 65884/65885 seq 4 has a local candidate: 1177 蜥蜴人破壞者 through the spawns legacy twin (INFERRED)."
++  ]
++ }
++}
+\ No newline at end of file
+diff --git a/data/original-client/quests/e27-class-THM/test_check_class_thm.py b/data/original-client/quests/e27-class-THM/test_check_class_thm.py
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/data/original-client/quests/e27-class-THM/test_check_class_thm.py
+@@ -0,0 +1,99 @@
++"""Tests for check_class_thm.py (stdlib unittest; run with: python -I -B -X utf8 -m unittest discover -s data/original-client/quests/e27-class-THM -p "test_*.py").
++Sheet-backed tests skip when the installed TC tables are not on this machine. Nothing here writes a file or starts a process."""
++import copy
++import sys
++import unittest
++from pathlib import Path
++
++HERE = Path(__file__).resolve().parent
++sys.path.insert(0, str(HERE))
++import check_class_thm as c  # noqa: E402
++
++import os
++ROOT = Path(os.environ.get("E27_ROOT") or c.DEFAULT_ROOT)   # E27_ROOT only for running a scratch copy against a checkout
++SERVED = {"guild-join", "scene-zone-move", "hand-over", "cutscene"}
++
++
++def quest(steps, caps=()):
++    return {"capabilities": list(caps), "steps": steps, "questBattles": [], "gates": []}
++
++
++def step(seq, typ, **kw):
++    d = {"seq": seq, "type": typ, "todos": [], "kills": [], "interactions": [], "targetEnpc": [], "targetEobj": []}
++    d.update(kw)
++    return d
++
++
++class Derive(unittest.TestCase):
++    def test_talk_kill_report_is_servable(self):
++        spawns = {141: {"ambient": {289}, "quest": {}, "questByName": {}}}
++        q = quest([step(0, "accept"), step(1, "talk", todos=[{"qty": 1, "counterMax": 0, "text": "t"}]),
++                   step(2, "kill", kills=[{"bnpcNameId": 289, "bnpcBaseId": 160}]), step(255, "report")])
++        b, f = c.derive(q, spawns, SERVED)
++        self.assertEqual(b, {})
++        self.assertEqual(f["kills"][0]["spawn"], ["141:ambient"])
++
++    def test_each_blocker_kind(self):
++        spawns = {145: {"ambient": set(), "quest": {4074126: (1177, "g")}, "questByName": {1177: {"g"}}}}
++        q = quest([step(1, "interact-eobj"), step(2, "wait-at-location"), step(3, "investigate"),
++                   step(4, "talk", todos=[{"qty": 5, "counterMax": 3, "text": "cry"}]),
++                   step(5, "kill", kills=[{"bnpcNameId": None, "bnpcBaseId": 166, "eventEnemy": {"placement": {"levelId": 4074126}}}]),
++                   step(6, "kill", kills=[{"bnpcNameId": 99, "bnpcBaseId": 1}])], caps=["eobj-interact", "quest-battle", "hand-over"])
++        q["questBattles"] = [{"questBattleId": 40}]
++        q["gates"] = ["steps [2] are mapped by order alone (order-dp)", "steps [3] have no scene mapping"]
++        b, _ = c.derive(q, spawns, SERVED)
++        self.assertEqual(sorted(b), sorted(["capability:eobj-interact", "capability:quest-battle", "step-type:interact-eobj",
++                                            "step-type:wait-at-location", "step-type:investigate", "emote-or-multi-talk", "kill-no-bnpcname",
++                                            "kill-quest-layer-only", "quest-battle", "order-dp", "no-scene-map"]))
++        self.assertIn("legacyQuest:145:g:name1177", b["kill-no-bnpcname"][0])
++
++    def test_spawn_sources(self):
++        sp = {140: {"ambient": {262}, "quest": {7: (1216, "q")}, "questByName": {1216: {"q"}}}}
++        self.assertEqual(c.spawn_sources(sp, 262, None), ["140:ambient"])
++        self.assertEqual(c.spawn_sources(sp, 1216, 7), ["legacyQuest:140:q:name1216"])
++        self.assertEqual(c.spawn_sources(sp, 1216, None), ["legacyQuest:140:q:name1216"])
++        self.assertEqual(c.spawn_sources(sp, 5, 8), [])
++
++
++class Register(unittest.TestCase):
++    def test_register_agrees_with_data(self):
++        errors, _, servable = c.check(ROOT, use_sheets=False)
++        self.assertEqual(errors, [])
++        self.assertEqual(servable, [])
++
++    def test_stale_register_is_caught(self):
++        reg = copy.deepcopy(c.jload(HERE / "register.json"))
++        reg["quests"][0]["blockers"] = reg["quests"][0]["blockers"][1:]
++        errors, _, _ = c.check(ROOT, use_sheets=False, register=reg)
++        self.assertTrue(any("blocker kinds differ" in e for e in errors))
++        reg = copy.deepcopy(c.jload(HERE / "register.json"))
++        reg["quests"][1]["kills"][0]["spawn"] = []
++        errors, _, _ = c.check(ROOT, use_sheets=False, register=reg)
++        self.assertTrue(any("spawn register" in e for e in errors))
++        reg = copy.deepcopy(c.jload(HERE / "register.json"))
++        reg["quests"][2]["status"] = "servable"
++        errors, _, _ = c.check(ROOT, use_sheets=False, register=reg)
++        self.assertTrue(errors)
++
++    def test_levels_and_ids(self):
++        reg = c.jload(HERE / "register.json")
++        self.assertEqual([q["questId"] for q in reg["quests"]], [65883, 65884, 65885, 65886, 65887, 65888, 65889])
++        self.assertTrue(all(5 <= q["level"] <= 30 for q in reg["quests"]))
++
++
++@unittest.skipUnless(c.TABLES.exists(), "installed TC tables not present")
++class Sheets(unittest.TestCase):
++    def test_names_and_placements_against_sheets(self):
++        errors, notes, _ = c.check(ROOT, use_sheets=True)
++        self.assertEqual(notes, [])
++        self.assertEqual(errors, [])
++
++    def test_emote_row_and_candidate_names(self):
++        sh = c.Sheets(ROOT)
++        self.assertEqual(sh.rows("Emote", [10], column0=True)[10]["Column0"], "哭泣")
++        names = sh.rows("BNpcName", [289, 1216, 1213, 1177], column0=True)
++        self.assertEqual([names[i]["Column0"] for i in (289, 1216, 1213, 1177)], ["水蜥", "盤旋兀鷲", "茉門的傳教魔", "蜥蜴人破壞者"])
++
++
++if __name__ == "__main__":
++    unittest.main()

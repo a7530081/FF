@@ -1,0 +1,12 @@
+diff --git a/src/Reimagined.Runs/JobData.cs b/src/Reimagined.Runs/JobData.cs
+--- a/src/Reimagined.Runs/JobData.cs
++++ b/src/Reimagined.Runs/JobData.cs
+@@ -53,7 +53,7 @@ public static class JobData
+             var specPath = Path.Combine(jobsDirectory, "spec-rotations", abbr + ".json");
+             if (File.Exists(specPath))
+             {
+-                kit.Spec = StrategyConditions.ReadSpec(specPath);
++                kit.Spec = GlaSpecOverlay.Apply(StrategyConditions.ReadSpec(specPath), jobsDirectory, abbr);   // E27 lane rotation-GLA: inert unless OF_GLA_SPEC_OVERLAY=1
+                 jobErrors.AddRange(StrategyConditions.ValidateSpec(catalog, job, kit.Spec));
+             }
+             errors.AddRange(jobErrors.Select(e => job.Id + ": " + e));

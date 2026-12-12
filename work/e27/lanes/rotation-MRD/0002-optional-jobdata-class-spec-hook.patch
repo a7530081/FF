@@ -1,0 +1,12 @@
+diff --git a/src/Reimagined.Runs/JobData.cs b/src/Reimagined.Runs/JobData.cs
+index 75c7aef..c2a1229 100644
+--- a/src/Reimagined.Runs/JobData.cs
++++ b/src/Reimagined.Runs/JobData.cs
+@@ -51,6 +51,7 @@ public static class JobData
+                 jobErrors.AddRange(StrategyConditions.Validate(catalog, job, kit.Strategy));
+             }
+             var specPath = Path.Combine(jobsDirectory, "spec-rotations", abbr + ".json");
++            if (File.Exists(Path.Combine(jobsDirectory, "spec-rotations-class", abbr + ".json"))) specPath = Path.Combine(jobsDirectory, "spec-rotations-class", abbr + ".json");   // E27 class spec (tools/job_audit/class_spec_mrd.py), when present
+             if (File.Exists(specPath))
+             {
+                 kit.Spec = StrategyConditions.ReadSpec(specPath);

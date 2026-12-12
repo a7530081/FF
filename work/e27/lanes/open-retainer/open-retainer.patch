@@ -1,0 +1,2521 @@
+diff --git a/data/original-client/e27-open-retainer/register.json b/data/original-client/e27-open-retainer/register.json
+new file mode 100644
+index 0000000..eea3512
+--- /dev/null
++++ b/data/original-client/e27-open-retainer/register.json
+@@ -0,0 +1,75 @@
++{
++ "schema": "e27-open-retainer/1/register",
++ "status": "DATA ONLY; nothing here was run in the client or the server; inert until the integrator merges it; default listed=false",
++ "dataReady": [
++  {
++   "questId": 66968,
++   "name": "僱員大探險（格里達尼亞）",
++   "level": 17,
++   "groups": [
++    "open:retainer"
++   ],
++   "waitsForFront": [
++    "event-npc",
++    "event-enemies",
++    "eobj-interact",
++    "cutscene",
++    "unlock-screen-image"
++   ],
++   "data": "data/original-client/e27-open-retainer/retainer-unlock-quests.json"
++  },
++  {
++   "questId": 66969,
++   "name": "僱員大探險（利姆薩・羅敏薩）",
++   "level": 17,
++   "groups": [
++    "open:retainer"
++   ],
++   "waitsForFront": [
++    "event-npc",
++    "event-enemies",
++    "eobj-interact",
++    "cutscene",
++    "unlock-screen-image"
++   ],
++   "data": "data/original-client/e27-open-retainer/retainer-unlock-quests.json"
++  },
++  {
++   "questId": 66970,
++   "name": "僱員大探險（烏爾達哈）",
++   "level": 17,
++   "groups": [
++    "open:retainer"
++   ],
++   "waitsForFront": [
++    "event-npc",
++    "event-enemies",
++    "eobj-interact",
++    "cutscene",
++    "unlock-screen-image"
++   ],
++   "data": "data/original-client/e27-open-retainer/retainer-unlock-quests.json"
++  }
++ ],
++ "desks": [
++  {
++   "enpcBaseId": 1003275,
++   "territoryId": 129,
++   "customTalk": 720905,
++   "state": "waits for CustomTalk flow (retainer-gaps.json desk-customtalk-720905)"
++  },
++  {
++   "enpcBaseId": 1000233,
++   "territoryId": 133,
++   "customTalk": 720905,
++   "state": "waits for CustomTalk flow (retainer-gaps.json desk-customtalk-720905)"
++  },
++  {
++   "enpcBaseId": 1001963,
++   "territoryId": 131,
++   "customTalk": 720905,
++   "state": "waits for CustomTalk flow (retainer-gaps.json desk-customtalk-720905)"
++  }
++ ],
++ "doNotList": "Do NOT add the three quests to playable.json: capabilities event-npc / eobj-interact / unlock-screen-image are not served (quest would stall)."
++}
+diff --git a/data/original-client/e27-open-retainer/retainer-desks.json b/data/original-client/e27-open-retainer/retainer-desks.json
+new file mode 100644
+index 0000000..7a63dd7
+--- /dev/null
++++ b/data/original-client/e27-open-retainer/retainer-desks.json
+@@ -0,0 +1,148 @@
++{
++ "schema": "e27-open-retainer/1/desks",
++ "status": "DATA ONLY; nothing here was run in the client or the server",
++ "customTalk": {
++  "rows": {
++   "720905": {
++    "script": "CmnDefRetainerDesk_00009",
++    "text65": "管理僱員"
++   },
++   "720906": {
++    "script": "CmnDefRetainerCall_00010",
++    "text65": "傳喚僱員"
++   },
++   "720907": {
++    "script": "CmnDefRetainerRemove_00011",
++    "text65": "解雇僱員"
++   }
++  },
++  "deskArgs": {
++   "deskNpcs(args 41-43)": [
++    1003275,
++    1000233,
++    1001963
++   ],
++   "note": "Args 41/42/43 are NPC_OF_LIMSA / NPC_OF_GRIDANIA / NPC_OF_ULDAH in the decoded script defines; the other args (Ishgard 1011198, 1018983, 1037056, 1048384) belong to later expansions"
++  }
++ },
++ "defaultTalkRows": {
++  "589871": [
++   "你好。\n這裡是僱員的聘用窗口。",
++   "非常抱歉，\n現在窗口暫停受理聘用申請。"
++  ],
++  "589966": [
++   "歡迎光臨。\n這裡是僱員接待窗口。",
++   "不過很抱歉，目前停止服務。"
++  ],
++  "589967": [
++   "我是負責僱員公告板的解說。"
++  ]
++ },
++ "desks": [
++  {
++   "enpcBaseId": 1003275,
++   "name": "弗里德維布",
++   "title": "僱員窗口",
++   "territoryId": 129,
++   "instanceId": 4082176,
++   "position": [
++    -147.0882,
++    18.2,
++    14.382
++   ],
++   "yaw": 0.32762,
++   "layer": "QST_ENPC02",
++   "spawnPolicy": "standing",
++   "handlers": [
++    {
++     "kind": "Quest",
++     "handlerId": 65648,
++     "questId": 65648,
++     "name": "漂泊的水手",
++     "role": "target"
++    },
++    {
++     "kind": "CustomTalk",
++     "handlerId": 720905,
++     "label": "CmnDefRetainerDesk_00009"
++    },
++    {
++     "kind": "Quest",
++     "handlerId": 66969,
++     "questId": 66969,
++     "name": "僱員大探險（利姆薩・羅敏薩）",
++     "role": "target"
++    }
++   ],
++   "source": "data/original-client/npcs/129.json"
++  },
++  {
++   "enpcBaseId": 1000233,
++   "name": "帕內爾",
++   "title": "僱員窗口",
++   "territoryId": 133,
++   "instanceId": 1141249,
++   "position": [
++    168.6579,
++    15.4573,
++    -95.9855
++   ],
++   "yaw": -1.73031,
++   "layer": "QST_ENPC_002",
++   "spawnPolicy": "standing",
++   "handlers": [
++    {
++     "kind": "Quest",
++     "handlerId": 65560,
++     "questId": 65560,
++     "name": "強人所難",
++     "role": "target"
++    },
++    {
++     "kind": "Quest",
++     "handlerId": 66968,
++     "questId": 66968,
++     "name": "僱員大探險（格里達尼亞）",
++     "role": "target"
++    },
++    {
++     "kind": "CustomTalk",
++     "handlerId": 720905,
++     "label": "CmnDefRetainerDesk_00009"
++    }
++   ],
++   "source": "data/original-client/npcs/133.json"
++  },
++  {
++   "enpcBaseId": 1001963,
++   "name": "恰恰比",
++   "title": "僱員窗口",
++   "territoryId": 131,
++   "instanceId": 3642867,
++   "position": [
++    106.0654,
++    4.6234,
++    -71.9768
++   ],
++   "yaw": 2.14238,
++   "layer": "QST_ENPC_013",
++   "spawnPolicy": "standing",
++   "handlers": [
++    {
++     "kind": "CustomTalk",
++     "handlerId": 720905,
++     "label": "CmnDefRetainerDesk_00009"
++    },
++    {
++     "kind": "Quest",
++     "handlerId": 66970,
++     "questId": 66970,
++     "name": "僱員大探險（烏爾達哈）",
++     "role": "target"
++    }
++   ],
++   "source": "data/original-client/npcs/131.json"
++  }
++ ],
++ "menuEntriesFromScript": "main menu = [create/hire, register-market-in-this-city (city specific), ...]; per-city register strings LIMSA/GRIDANIA/ULDAH; full list in data/story/scenes/custom/cmndefretainerdesk_00009.json scene 0"
++}
+diff --git a/data/original-client/e27-open-retainer/retainer-gaps.json b/data/original-client/e27-open-retainer/retainer-gaps.json
+new file mode 100644
+index 0000000..841ee49
+--- /dev/null
++++ b/data/original-client/e27-open-retainer/retainer-gaps.json
+@@ -0,0 +1,96 @@
++{
++ "schema": "e27-open-retainer/1/gaps",
++ "status": "DATA ONLY; nothing here was run in the client or the server",
++ "gaps": [
++  {
++   "id": "quest-event-npc",
++   "need": "event-npc capability (spawn the rescued 新人僱員 1008951/1005413/1008799 in 152/138/145 while the step is active)",
++   "state": "MISSING",
++   "evidence": "ClientQuests.cs:105 FrontServedCapabilities has no 'event-npc' (docs/original-client-play.md:3576 names the capability, R10)"
++  },
++  {
++   "id": "quest-event-enemies",
++   "need": "kill 2 enemies per quest (飢餓禿鷲 2757 / 凶殘螳螂 2755 / 狂熱土狗 2756)",
++   "state": "TRIAL-ONLY",
++   "evidence": "QuestHost.cs:24-26 EventEnemiesEnabled needs the served capability; StationTrial.cs:26 OF_QUEST_EVENT_ENEMIES=1 enables it for a trial; never run live"
++  },
++  {
++   "id": "quest-eobj",
++   "need": "eobj-interact: search the EObj 2004103/2004104/2004105 inside EVENTRANGE0 (EVENT_ACTION_SEARCH 1)",
++   "state": "MISSING",
++   "evidence": "not in FrontServedCapabilities; wp-handover-eobj.md covers the packet side offline only"
++  },
++  {
++   "id": "quest-cutscene-scene4",
++   "need": "scene 4 camera/fade rescue scene",
++   "state": "PARTLY",
++   "evidence": "'cutscene' is a served capability but the camera ops of this scene are not audited"
++  },
++  {
++   "id": "quest-unlock-screen-image",
++   "need": "ScreenImage(UNLOCK_RETAINER) in scene 10 + the retainer unlock flag the client reads",
++   "state": "MISSING",
++   "evidence": "no grep hit for UNLOCK_RETAINER or ScreenImage in src/ or work/original-client-run; the client-side unlock path is OPEN"
++  },
++  {
++   "id": "catalog-listing",
++   "need": "the three quests are not in playable.json / index-quests.json (521 rows) / definitions-e25d.json",
++   "state": "MISSING",
++   "evidence": "grep 66968 in those files = 0; register.json hands them to the integrator as data-ready (waits for front)"
++  },
++  {
++   "id": "desk-customtalk-720905",
++   "need": "CustomTalk 0xB0000|720905 (CmnDefRetainerDesk_00009): menu, hire / remove / market-register scenes",
++   "state": "MISSING",
++   "evidence": "event_flow.py:77 SCENE_UNSAFE_KINDS lists CustomTalk; only inn bed 0x14 and beauty salon 148 have flows (store_flow.py:84, :354)"
++  },
++  {
++   "id": "desk-engine-calls",
++   "need": "player-state queries and actions the desk script performs (GetAvailableRetainerSlots, GetRetainerEmployedCount, LoadRetainerCreation, MakeRetainer, SendRetainerCharaMake, CreateRetainer, SelectRetainer, RemoveRetainer, SetCurrentRetainerIndex, MarketRegister, LoadRetainerRemake, RemakeRetainer)",
++   "state": "MISSING",
++   "evidence": "retainer-script-calls.json lists the exact counts from the decoded scripts"
++  },
++  {
++   "id": "retainer-charamake",
++   "need": "hiring uses the lobby-style character maker for the retainer (script calls LoadRetainerCreation, SendRetainerCharaMake, PromptName)",
++   "state": "MISSING",
++   "evidence": "chara_lobby.py:35 / lobby_b.py:105 name action 6 RemakeRetainer only as a table entry; the in-game retainer maker packet is not in opcodes-tc-7.3.json (no entry named for it)"
++  },
++  {
++   "id": "retainer-state-store",
++   "need": "persistent retainer roster (name, race/appearance, personality, class/job, level, venture state, bag, gil, market)",
++   "state": "MISSING",
++   "evidence": "no Retainer type in src/ (grep 'Retainer' src/ returns nothing)"
++  },
++  {
++   "id": "lobby-retainer-list",
++   "need": "DistRetainerInfo 23 (sent all-zero) + UpdateRetainerSlots 16",
++   "state": "STUB",
++   "evidence": "lobby_b.py:188-189 sends 536 zero bytes; opcodes-tc-7.3.json:61/:64 name 16 and 23; enough for 0 retainers only"
++  },
++  {
++   "id": "zone-retainer-information",
++   "need": "RetainerInformation 693 (zone, verified opcode) and the retainer inventory packets (docs/original-client-inventory-packets.md:246 lists 0x170..0x194 as 'retainer, market, gearset, armoury and housing' code paths, not named)",
++   "state": "MISSING",
++   "evidence": "docs/original-client-features.md:233 plans 'RetainerInformation 693 empty'; opcodes-tc-7.3.json:4716 'verified' name only; payload layout OPEN"
++  },
++  {
++   "id": "bell-item-and-housing",
++   "need": "傳喚鈴 7064 bell (CmnDefRetainerBell_00544 is the bell script (placed-object nature INFERRED) with ~40 calls: OpenRetainerBag, RetainerTaskAccept, ...)",
++   "state": "MISSING",
++   "evidence": "bell needs an owned placeable (housing) or an ItemAction row; neither is served; the bell script is the retainer menu (sell, venture, class, level-up)"
++  },
++  {
++   "id": "ventures",
++   "need": "探索委託 (RetainerTask*, RetainerTaskRandom 30001..., 探險幣 21072 cost) with timers, results, rewards",
++   "state": "MISSING",
++   "evidence": "sheets are present (retainer-venture-sheets.json) but their column meaning is OPEN and no timer / reward / result packet exists"
++  },
++  {
++   "id": "market-board",
++   "need": "retainer sells on the market board (MarketRegister, OpenMarketFromRetainer)",
++   "state": "MISSING",
++   "evidence": "docs/original-client-features.md:147 'Retainers, market board: stub only'; docs/original-client-store.md covers the Gil/store adaptation only"
++  }
++ ]
++}
+diff --git a/data/original-client/e27-open-retainer/retainer-items.json b/data/original-client/e27-open-retainer/retainer-items.json
+new file mode 100644
+index 0000000..150b819
+--- /dev/null
++++ b/data/original-client/e27-open-retainer/retainer-items.json
+@@ -0,0 +1,84 @@
++{
++ "schema": "e27-open-retainer/1/items",
++ "status": "DATA ONLY; nothing here was run in the client or the server",
++ "items": [
++  {
++   "itemId": 7064,
++   "name": "傳喚鈴",
++   "description": "能夠叫出僱員的鈴鐺。\n只能夠設置一個。",
++   "icon": 52513,
++   "label": "MEASURED (Item.json row 7064, columns 1/9/11)"
++  },
++  {
++   "itemId": 21072,
++   "name": "探險幣",
++   "description": "",
++   "icon": 65049,
++   "label": "MEASURED (Item.json row 21072, columns 1/9/11)"
++  },
++  {
++   "itemId": 8837,
++   "name": "僱員營業證書",
++   "description": "僱員在住宅區庭院內的營業許可證。\n僱傭人員的限制數量隨房屋尺寸有所不同。\n小號：1名／中號：2名／大號：3名",
++   "icon": 26194,
++   "label": "MEASURED (Item.json row 8837, columns 1/9/11)"
++  },
++  {
++   "itemId": 8841,
++   "name": "僱員幻想藥",
++   "description": "傳聞中能夠隨心所欲改變僱員容貌的奇蹟之藥。\n使用之後可以在僱員窗口重新設置僱員的容貌，性格以及暱稱。",
++   "icon": 20630,
++   "label": "MEASURED (Item.json row 8841, columns 1/9/11)"
++  },
++  {
++   "itemId": 9748,
++   "name": "僱員文件櫃",
++   "description": "供僱員在室外使用的文件櫃。",
++   "icon": 52192,
++   "label": "MEASURED (Item.json row 9748, columns 1/9/11)"
++  },
++  {
++   "itemId": 9749,
++   "name": "僱員櫃台",
++   "description": "供僱員在室外使用的櫃台。",
++   "icon": 52193,
++   "label": "MEASURED (Item.json row 9749, columns 1/9/11)"
++  },
++  {
++   "itemId": 17002,
++   "name": "老練僱員冒險錄",
++   "description": "某位老練的僱員進行冒險的記錄。\n交給僱員後能夠將僱員等級提升至60級。（僱員的等級無法超過雇主對應的職業等級）",
++   "icon": 26170,
++   "label": "MEASURED (Item.json row 17002, columns 1/9/11)"
++  },
++  {
++   "itemId": 25201,
++   "name": "新銳僱員冒險錄",
++   "description": "某位新銳的僱員進行冒險的記錄。\n交給僱員後能夠將僱員等級提升至70級。（僱員的等級無法超過雇主對應的職業等級）",
++   "icon": 26164,
++   "label": "MEASURED (Item.json row 25201, columns 1/9/11)"
++  },
++  {
++   "itemId": 32161,
++   "name": "僱員的寶箱",
++   "description": "僱員帶回來的寶箱，還沒有確認裡面裝的是什麼……",
++   "icon": 26108,
++   "label": "MEASURED (Item.json row 32161, columns 1/9/11)"
++  },
++  {
++   "itemId": 33915,
++   "name": "英才僱員冒險錄",
++   "description": "某位英才的僱員進行冒險的記錄。\n交給僱員後能夠將僱員等級提升至80級。（僱員的等級無法超過雇主對應的職業等級）",
++   "icon": 26166,
++   "label": "MEASURED (Item.json row 33915, columns 1/9/11)"
++  },
++  {
++   "itemId": 41783,
++   "name": "出眾僱員冒險錄",
++   "description": "某位出眾的僱員進行冒險的記錄。\n交給僱員後能夠將僱員等級提升至90級。（僱員的等級無法超過雇主對應的職業等級）",
++   "icon": 26167,
++   "label": "MEASURED (Item.json row 41783, columns 1/9/11)"
++  }
++ ],
++ "note": "傳喚鈴 is the TC name of the bell item (no item is named 僱員鈴 in Item.json); the task's '僱員鈴' wording is not a sheet name."
++}
+diff --git a/data/original-client/e27-open-retainer/retainer-script-calls.json b/data/original-client/e27-open-retainer/retainer-script-calls.json
+new file mode 100644
+index 0000000..6e6a05f
+--- /dev/null
++++ b/data/original-client/e27-open-retainer/retainer-script-calls.json
+@@ -0,0 +1,155 @@
++{
++ "schema": "e27-open-retainer/1/script-calls",
++ "status": "DATA ONLY; nothing here was run in the client or the server",
++ "scripts": {
++  "cmndefretainerdesk_00009": {
++   "scenes": [
++    0,
++    1,
++    2,
++    3,
++    4,
++    5,
++    6,
++    7,
++    8,
++    9,
++    10,
++    11,
++    18,
++    22,
++    33,
++    44,
++    55
++   ],
++   "scriptCalls": {
++    "log_message:LogMessage": 10,
++    "menu:Menu": 8,
++    "other:FormatString": 20,
++    "other:LoadRetainerCreation": 1,
++    "other:LoadRetainerRemake": 1,
++    "other:MakeRetainer": 2,
++    "other:MarketRegister": 7,
++    "other:OnScene00011": 1,
++    "other:PromptName": 2,
++    "other:RemakeRetainer": 1,
++    "other:RemoveRetainer": 1,
++    "other:SelectRetainer": 9,
++    "other:SendRetainerCharaMake": 5,
++    "other:isEnableTown50": 1,
++    "other:isTown40Masked": 1,
++    "set:SetCharaMakeCondition": 6,
++    "set:SetCurrentRetainerIndex": 9,
++    "spawn:CreateRetainer": 1,
++    "yes_no:YesNo": 21
++   },
++   "playerStateQueries": {
++    "GetAvailableRetainerSlots": 6,
++    "GetAvailableRetainerSlotsSync": 2,
++    "GetContentFinderStatus": 10,
++    "GetMarketSellTaxRates": 93,
++    "GetQuestSequence": 1,
++    "GetRetainerEmployedCount": 190,
++    "GetRetainerName": 40,
++    "IsCurrentRetainerActive": 18,
++    "IsQuestAccepted": 1,
++    "IsQuestCompleted": 1,
++    "IsVentureTask": 2
++   },
++   "source": "data/story/scenes/custom/cmndefretainerdesk_00009.json"
++  },
++  "cmndefretainerbell_00544": {
++   "scenes": [
++    0,
++    1,
++    2,
++    3,
++    1000,
++    1001,
++    1002,
++    1003
++   ],
++   "scriptCalls": {
++    "howto:HowTo": 7,
++    "menu:Menu": 1,
++    "other:AcceptGreeting": 2,
++    "other:BindRetainer": 2,
++    "other:CompleteGreeting": 1,
++    "other:EnterGreeting": 1,
++    "other:FormatString": 2,
++    "other:LeaveGreeting": 1,
++    "other:LoadRetainerTaskData": 1,
++    "other:OnDepopRetainer": 1,
++    "other:OnScene_CallRetainer": 2,
++    "other:OpenMarketFromPlayer": 1,
++    "other:OpenMarketFromRetainer": 1,
++    "other:OpenRetainerBag": 1,
++    "other:OpenRetainerCharacterWidget": 3,
++    "other:OpenRetainerGil": 1,
++    "other:OpenRetainerInputComment": 1,
++    "other:OpenRetainerList": 1,
++    "other:OpenRetainerSalesHistory": 1,
++    "other:OpenRetainerStain": 1,
++    "other:OpenRetainerTaskAsk": 2,
++    "other:OpenRetainerTaskList": 1,
++    "other:OpenRetainerTaskResult": 1,
++    "other:OpenRetainerTaskStatus": 1,
++    "other:OpenRetainerTaskTresureList": 1,
++    "other:OpenRetainerVanity": 1,
++    "other:RequestRetainerList": 1,
++    "other:RequestRetainerSingleData": 1,
++    "other:RetainerClassChange": 1,
++    "other:RetainerClassReset": 1,
++    "other:RetainerJobChange": 1,
++    "other:RetainerLevelupItem": 1,
++    "other:RetainerTaskAccept": 1,
++    "other:SelectRetainerClass": 1,
++    "other:SelectRetainerJob": 1,
++    "other:SelectRetainerMenu": 1,
++    "other:UpdateRetainerClassJob": 3,
++    "other:UpdateRetainerFlagOn": 1,
++    "other:UpdateRetainerTaskAccept": 2,
++    "other:UpdateRetainerTaskCancel": 1,
++    "other:UpdateVentureTutorialFlagOn": 13,
++    "other:VentureDoneGreeting": 2,
++    "other:VentureResumeGreeting": 1,
++    "other:VenturingGreeting": 1,
++    "other:YesNoCheck": 3,
++    "set:SetCurrentRetainerEntityId": 1,
++    "set:SetCurrentRetainerId": 1,
++    "set:SetRecommendJobChange": 2,
++    "set:SetRetainerTaskAccepted": 3,
++    "spawn:CreateBindRetainerPixie": 2,
++    "yes_no:YesNo": 6
++   },
++   "playerStateQueries": {
++    "CanRetainerJobChange": 5,
++    "GetBuybackItemNum": 2,
++    "GetClassLevel": 17,
++    "GetJobLevel": 6,
++    "GetNumOfItems": 5,
++    "GetRace": 490,
++    "GetRetainerClassJob": 34,
++    "GetRetainerEmployedCount": 3,
++    "GetRetainerLevel": 21,
++    "GetRetainerLevelupItemInfo": 12,
++    "GetRetainerName": 19,
++    "GetRetainerTaskInfo": 32,
++    "GetSex": 120,
++    "GetSightPendingTaskId": 16,
++    "GetVentureFinishedRetainerName": 3,
++    "GetVentureTime": 5,
++    "IsHousingIndoorTerritory": 2,
++    "IsHowTo": 2,
++    "IsRecommendJobChange": 3,
++    "IsRetainerFlagOn": 7,
++    "IsRetainerItemEquip": 11,
++    "IsRetainerJob": 2,
++    "IsRetainerTaskAccepted": 4,
++    "IsVentureAddiction": 3,
++    "IsVentureTutorialFlagOn": 64
++   },
++   "source": "data/story/scenes/custom/cmndefretainerbell_00544.json"
++  }
++ }
++}
+diff --git a/data/original-client/e27-open-retainer/retainer-unlock-quests.json b/data/original-client/e27-open-retainer/retainer-unlock-quests.json
+new file mode 100644
+index 0000000..05cf67b
+--- /dev/null
++++ b/data/original-client/e27-open-retainer/retainer-unlock-quests.json
+@@ -0,0 +1,1178 @@
++{
++ "schema": "e27-open-retainer/1/quests",
++ "status": "DATA ONLY; nothing here was run in the client or the server",
++ "installedBuild": "2026.11.05.0000.0000",
++ "evidence": "MEASURED: local TC sheets via data/story (quest rows, text, QuestParams) and data/original-client/npcs (placements). INFERRED/OPEN labels are on the individual fields.",
++ "openQuestions": [
++  "The sheet says the three 僱員大探險 quests (Lv17, no previous quest, mutually exclusive via questLock) carry UNLOCK_RETAINER; docs/references/tw-7-3/FFXIV_TW_7_3_Reference.md:732 says 'after 拂曉血盟 66045'. Whether the hire menu is gated by these quests, by 66045 or by neither is OPEN (the desk script decode contains no quest check, scene 0 menu is unconditional).",
++  "Quest.json PreviousQuest for the three rows is empty in our decode; an in-client acceptance check beyond Lv17 (e.g. main-scenario progress) is OPEN.",
++  "Which city's quest a player gets is by city of the issuer (player picks any of the three; the other two lock). Starting-city lock behaviour is MEASURED from questLock only."
++ ],
++ "quests": [
++  {
++   "questId": 66968,
++   "name": "僱員大探險（格里達尼亞）",
++   "nativeId": "SubCts811_01432",
++   "level": 17,
++   "classJobCategory": "所有職業",
++   "journal": "黑衣森林支線任務",
++   "previousQuests": [],
++   "questLock": [
++    66969,
++    66970
++   ],
++   "acceptChecks": [],
++   "issuer": {
++    "enpcBaseId": 1008950,
++    "name": "很困惑的冒險者",
++    "territoryId": 132,
++    "levelRow": 4696190,
++    "position": [
++     29.193,
++     -1.412,
++     52.66
++    ]
++   },
++   "target": {
++    "enpcBaseId": 1000233,
++    "name": "帕內爾",
++    "title": "僱員窗口",
++    "territoryId": 133,
++    "levelRow": 1141249,
++    "position": [
++     168.658,
++     15.457,
++     -95.985
++    ]
++   },
++   "eventNpc": {
++    "enpcBaseId": 1008951,
++    "name": "新人僱員",
++    "territoryId": 152,
++    "position": [
++     -51.639,
++     -9.001,
++     296.95
++    ],
++    "levelRow": 4696191,
++    "spawnPolicy": "quest-gated (npcs/152.json)"
++   },
++   "eobj": {
++    "eobjBaseId": 2004103,
++    "territory": 152,
++    "instanceId": 4696198,
++    "layer": "QST_SubCts811_001",
++    "position": [
++     -51.7923,
++     -8.994,
++     296.9874
++    ],
++    "nameInSheet": null
++   },
++   "eventRange": {
++    "instruction": "EVENTRANGE0",
++    "levelRow": 4696194
++   },
++   "enemies": [
++    {
++     "instruction": "ENEMY0",
++     "layoutInstanceId": 4696192,
++     "bnpcNameId": 2757,
++     "name": "飢餓禿鷲",
++     "bnpcBaseId": 12,
++     "territoryId": 152,
++     "position": [
++      -54.7515,
++      -9.1944,
++      295.9792
++     ],
++     "layer": "QST_SubCts811_001",
++     "basis": "BNpcName verbatim from the TC sheet; instance->name pairing is 'reference-derived (Sapphire spawn capture)' in data/story, not an in-client reading"
++    },
++    {
++     "instruction": "ENEMY1",
++     "layoutInstanceId": 4696193,
++     "bnpcNameId": 2757,
++     "name": "飢餓禿鷲",
++     "bnpcBaseId": 12,
++     "territoryId": 152,
++     "position": [
++      -54.302,
++      -8.7582,
++      301.2893
++     ],
++     "layer": "QST_SubCts811_001",
++     "basis": "BNpcName verbatim from the TC sheet; instance->name pairing is 'reference-derived (Sapphire spawn capture)' in data/story, not an in-client reading"
++    }
++   ],
++   "todos": [
++    {
++     "index": 0,
++     "qty": 2,
++     "text": "在九藤救助新人僱員",
++     "levelRows": [
++      4696199
++     ],
++     "area": [
++      {
++       "territoryId": 152,
++       "position": [
++        -53.77,
++        -18.284,
++        301.69
++       ],
++       "radius": 203.0,
++       "levelType": 51
++      }
++     ]
++    },
++    {
++     "index": 1,
++     "qty": 1,
++     "text": "和格里達尼亞僱員窗口的帕內爾對話",
++     "levelRows": [
++      1141249
++     ],
++     "area": [
++      {
++       "territoryId": 133,
++       "position": [
++        168.658,
++        15.457,
++        -95.985
++       ],
++       "radius": 1.0,
++       "levelType": 8
++      }
++     ]
++    }
++   ],
++   "sequences": [
++    1,
++    255
++   ],
++   "rewards": {
++    "gil": 418,
++    "expFactor": 100,
++    "items": [
++     {
++      "itemId": 21072,
++      "name": "探險幣",
++      "count": 6,
++      "stain": 0
++     }
++    ],
++    "systemReward": [
++     93
++    ],
++    "optionalItems": []
++   },
++   "unlock": {
++    "instruction": "UNLOCK_RETAINER",
++    "value": 179,
++    "label": "INFERRED",
++    "basis": "QuestParams instruction NAME is MEASURED (sheet); that value 179 is the ScreenImage id passed by ScreenImage(UNLOCK_RETAINER) in scene 10 is INFERRED from the script call; what the client does to enable hiring is OPEN"
++   },
++   "journalText": [
++    {
++     "row": 0,
++     "text": "格里達尼亞的很困惑的冒險者有很在意的事情。"
++    },
++    {
++     "row": 1,
++     "text": "接受了很困惑的冒險者的委託，去尋找他的僱員。在東部林區的九藤尋找新人僱員，救助她脫離困境。"
++    },
++    {
++     "row": 2,
++     "text": "救助了新人僱員。她給冒險者準備了謝禮，前往格里達尼亞的僱員窗口找帕內爾領取。"
++    },
++    {
++     "row": 3,
++     "text": "帕內爾將謝禮「探險幣」轉交給了冒險者。使用傳喚鈴叫出自己的僱員，支付探險幣就可以委託他們去執行「僱員探險」。"
++    },
++    {
++     "row": 4,
++     "text": "空欄"
++    },
++    {
++     "row": 5,
++     "text": "空欄"
++    },
++    {
++     "row": 6,
++     "text": "空欄"
++    },
++    {
++     "row": 7,
++     "text": "空欄"
++    },
++    {
++     "row": 8,
++     "text": "空欄"
++    },
++    {
++     "row": 9,
++     "text": "空欄"
++    },
++    {
++     "row": 10,
++     "text": "空欄"
++    },
++    {
++     "row": 11,
++     "text": "空欄"
++    },
++    {
++     "row": 12,
++     "text": "空欄"
++    },
++    {
++     "row": 13,
++     "text": "空欄"
++    },
++    {
++     "row": 14,
++     "text": "空欄"
++    },
++    {
++     "row": 15,
++     "text": "空欄"
++    },
++    {
++     "row": 16,
++     "text": "空欄"
++    },
++    {
++     "row": 17,
++     "text": "空欄"
++    },
++    {
++     "row": 18,
++     "text": "空欄"
++    },
++    {
++     "row": 19,
++     "text": "空欄"
++    },
++    {
++     "row": 20,
++     "text": "空欄"
++    },
++    {
++     "row": 21,
++     "text": "空欄"
++    },
++    {
++     "row": 22,
++     "text": "空欄"
++    }
++   ],
++   "sceneStepKinds": {
++    "0": [
++     "system_talkx2",
++     "quest_offer",
++     "returnx3"
++    ],
++    "1": [
++     "animation",
++     "talk",
++     "turn",
++     "wait",
++     "animation",
++     "talkx3",
++     "quest_accepted",
++     "return"
++    ],
++    "2": [
++     "popup_message",
++     "return"
++    ],
++    "3": [
++     "popup_message",
++     "return",
++     "jmp",
++     "log_message",
++     "return"
++    ],
++    "4": [
++     "position",
++     "turn",
++     "wait",
++     "animation",
++     "turn",
++     "wait",
++     "turnx2",
++     "wait",
++     "camerax3",
++     "wait",
++     "bgm",
++     "fade",
++     "waitx2",
++     "animation",
++     "wait",
++     "animation",
++     "talk",
++     "animation",
++     "wait",
++     "animation",
++     "wait",
++     "animation",
++     "talk",
++     "animation",
++     "wait",
++     "animation",
++     "talk",
++     "animation",
++     "wait",
++     "sound",
++     "wait",
++     "animation",
++     "talk",
++     "animation",
++     "wait",
++     "camera",
++     "animation",
++     "wait",
++     "talk",
++     "wait",
++     "camera",
++     "wait",
++     "camerax3",
++     "animation",
++     "talkx3",
++     "animation",
++     "wait",
++     "animation",
++     "wait",
++     "turn",
++     "wait",
++     "animation",
++     "wait",
++     "visibility",
++     "wait",
++     "fade",
++     "waitx2",
++     "return"
++    ],
++    "9": [
++     "turn",
++     "wait",
++     "animation",
++     "talk",
++     "return"
++    ],
++    "10": [
++     "turn",
++     "wait",
++     "animation",
++     "talkx4",
++     "animation",
++     "talkx2",
++     "quest_reward",
++     "quest_completed",
++     "wait",
++     "screen_image",
++     "system_talkx2",
++     "returnx2"
++    ]
++   },
++   "sceneNotes": {
++    "0": "SystemTalk x2 ('available in all three city-states', 'same reward from any city') then QuestOffer",
++    "2": "ScenarioMessage 察覺到了敵人的氣息！ (condition: enemy-owner checks)",
++    "3": "ScenarioMessage 打倒出現的敵人之後才能進行下一步動作。 while UI8AL < 2 else LogMessage EVENT_NOT_TALK",
++    "4": "cutscene-style scene (Position/camera/Fade/Transparency), the rescue",
++    "10": "QuestReward, QuestCompleted, ScreenImage(UNLOCK_RETAINER), SystemTalk x2"
++   },
++   "capabilitiesNeeded": [
++    "event-npc",
++    "event-enemies",
++    "eobj-interact",
++    "cutscene",
++    "unlock-screen-image"
++   ],
++   "sourceFiles": [
++    "data/story/quests/quests/66968.json",
++    "data/story/scenes/66968.json",
++    "data/original-client/npcs/152.json"
++   ],
++   "listed": false
++  },
++  {
++   "questId": 66969,
++   "name": "僱員大探險（利姆薩・羅敏薩）",
++   "nativeId": "SubCts812_01433",
++   "level": 17,
++   "classJobCategory": "所有職業",
++   "journal": "拉諾西亞支線任務",
++   "previousQuests": [],
++   "questLock": [
++    66968,
++    66970
++   ],
++   "acceptChecks": [],
++   "issuer": {
++    "enpcBaseId": 1005412,
++    "name": "很困惑的冒險者",
++    "territoryId": 129,
++    "levelRow": 4696180,
++    "position": [
++     -108.116,
++     18.0,
++     -0.213
++    ]
++   },
++   "target": {
++    "enpcBaseId": 1003275,
++    "name": "弗里德維布",
++    "title": "僱員窗口",
++    "territoryId": 129,
++    "levelRow": 4082176,
++    "position": [
++     -147.088,
++     18.2,
++     14.382
++    ]
++   },
++   "eventNpc": {
++    "enpcBaseId": 1005413,
++    "name": "新人僱員",
++    "territoryId": 138,
++    "position": [
++     248.497,
++     -11.807,
++     97.459
++    ],
++    "levelRow": 4696183,
++    "spawnPolicy": "quest-gated (npcs/138.json)"
++   },
++   "eobj": {
++    "eobjBaseId": 2004104,
++    "territory": 138,
++    "instanceId": 4696188,
++    "layer": "QST_SubCts812_001",
++    "position": [
++     248.7252,
++     -11.8708,
++     97.9581
++    ],
++    "nameInSheet": null
++   },
++   "eventRange": {
++    "instruction": "EVENTRANGE0",
++    "levelRow": 4696186
++   },
++   "enemies": [
++    {
++     "instruction": "ENEMY0",
++     "layoutInstanceId": 4696184,
++     "bnpcNameId": 2755,
++     "name": "凶殘螳螂",
++     "bnpcBaseId": 397,
++     "territoryId": 138,
++     "position": [
++      247.835,
++      -12.3379,
++      102.2792
++     ],
++     "layer": "QST_SubCts812_001",
++     "basis": "BNpcName verbatim from the TC sheet; instance->name pairing is 'reference-derived (Sapphire spawn capture)' in data/story, not an in-client reading"
++    },
++    {
++     "instruction": "ENEMY1",
++     "layoutInstanceId": 4696185,
++     "bnpcNameId": 2755,
++     "name": "凶殘螳螂",
++     "bnpcBaseId": 397,
++     "territoryId": 138,
++     "position": [
++      253.5558,
++      -11.8359,
++      99.2885
++     ],
++     "layer": "QST_SubCts812_001",
++     "basis": "BNpcName verbatim from the TC sheet; instance->name pairing is 'reference-derived (Sapphire spawn capture)' in data/story, not an in-client reading"
++    }
++   ],
++   "todos": [
++    {
++     "index": 0,
++     "qty": 2,
++     "text": "在骷髏谷救助新人僱員",
++     "levelRows": [
++      4696189
++     ],
++     "area": [
++      {
++       "territoryId": 138,
++       "position": [
++        257.236,
++        -20.867,
++        103.995
++       ],
++       "radius": 203.0,
++       "levelType": 51
++      }
++     ]
++    },
++    {
++     "index": 1,
++     "qty": 1,
++     "text": "和利姆薩・羅敏薩僱員窗口的弗里德維布對話",
++     "levelRows": [
++      4082176
++     ],
++     "area": [
++      {
++       "territoryId": 129,
++       "position": [
++        -147.088,
++        18.2,
++        14.382
++       ],
++       "radius": 1.0,
++       "levelType": 8
++      }
++     ]
++    }
++   ],
++   "sequences": [
++    1,
++    255
++   ],
++   "rewards": {
++    "gil": 418,
++    "expFactor": 100,
++    "items": [
++     {
++      "itemId": 21072,
++      "name": "探險幣",
++      "count": 6,
++      "stain": 0
++     }
++    ],
++    "systemReward": [
++     93
++    ],
++    "optionalItems": []
++   },
++   "unlock": {
++    "instruction": "UNLOCK_RETAINER",
++    "value": 179,
++    "label": "INFERRED",
++    "basis": "QuestParams instruction NAME is MEASURED (sheet); that value 179 is the ScreenImage id passed by ScreenImage(UNLOCK_RETAINER) in scene 10 is INFERRED from the script call; what the client does to enable hiring is OPEN"
++   },
++   "journalText": [
++    {
++     "row": 0,
++     "text": "利姆薩・羅敏薩的很困惑的冒險者有很在意的事情。"
++    },
++    {
++     "row": 1,
++     "text": "接受了很困惑的冒險者的委託，去尋找他的僱員。在西拉諾西亞的骷髏谷尋找新人僱員，救助他脫離困境。"
++    },
++    {
++     "row": 2,
++     "text": "救助了新人僱員。他給冒險者準備了謝禮，前往利姆薩・羅敏薩的僱員窗口找弗里德維布領取。"
++    },
++    {
++     "row": 3,
++     "text": "弗里德維布將謝禮「探險幣」轉交給了冒險者。使用傳喚鈴叫出自己的僱員，支付探險幣就可以委託他們去執行「僱員探險」。"
++    },
++    {
++     "row": 4,
++     "text": "空欄"
++    },
++    {
++     "row": 5,
++     "text": "空欄"
++    },
++    {
++     "row": 6,
++     "text": "空欄"
++    },
++    {
++     "row": 7,
++     "text": "空欄"
++    },
++    {
++     "row": 8,
++     "text": "空欄"
++    },
++    {
++     "row": 9,
++     "text": "空欄"
++    },
++    {
++     "row": 10,
++     "text": "空欄"
++    },
++    {
++     "row": 11,
++     "text": "空欄"
++    },
++    {
++     "row": 12,
++     "text": "空欄"
++    },
++    {
++     "row": 13,
++     "text": "空欄"
++    },
++    {
++     "row": 14,
++     "text": "空欄"
++    },
++    {
++     "row": 15,
++     "text": "空欄"
++    },
++    {
++     "row": 16,
++     "text": "空欄"
++    },
++    {
++     "row": 17,
++     "text": "空欄"
++    },
++    {
++     "row": 18,
++     "text": "空欄"
++    },
++    {
++     "row": 19,
++     "text": "空欄"
++    },
++    {
++     "row": 20,
++     "text": "空欄"
++    },
++    {
++     "row": 21,
++     "text": "空欄"
++    },
++    {
++     "row": 22,
++     "text": "空欄"
++    }
++   ],
++   "sceneStepKinds": {
++    "0": [
++     "system_talkx2",
++     "quest_offer",
++     "returnx3"
++    ],
++    "1": [
++     "animation",
++     "talk",
++     "turn",
++     "wait",
++     "animation",
++     "talkx3",
++     "quest_accepted",
++     "return"
++    ],
++    "2": [
++     "popup_message",
++     "return"
++    ],
++    "3": [
++     "popup_message",
++     "return",
++     "jmp",
++     "log_message",
++     "return"
++    ],
++    "4": [
++     "position",
++     "turn",
++     "wait",
++     "animation",
++     "turn",
++     "wait",
++     "turnx2",
++     "wait",
++     "camerax3",
++     "wait",
++     "bgm",
++     "fade",
++     "waitx2",
++     "animation",
++     "wait",
++     "animation",
++     "talk",
++     "animation",
++     "wait",
++     "animation",
++     "wait",
++     "camerax2",
++     "animation",
++     "talk",
++     "animation",
++     "wait",
++     "animation",
++     "talk",
++     "animation",
++     "wait",
++     "sound",
++     "wait",
++     "animation",
++     "talk",
++     "animation",
++     "wait",
++     "camera",
++     "animation",
++     "wait",
++     "talk",
++     "wait",
++     "camera",
++     "wait",
++     "camerax3",
++     "animation",
++     "talkx3",
++     "animation",
++     "wait",
++     "animation",
++     "wait",
++     "turn",
++     "wait",
++     "animation",
++     "wait",
++     "visibility",
++     "wait",
++     "fade",
++     "waitx2",
++     "return"
++    ],
++    "9": [
++     "turn",
++     "wait",
++     "animation",
++     "talk",
++     "return"
++    ],
++    "10": [
++     "turn",
++     "wait",
++     "animation",
++     "talkx4",
++     "animation",
++     "talkx2",
++     "quest_reward",
++     "quest_completed",
++     "wait",
++     "screen_image",
++     "system_talkx2",
++     "returnx2"
++    ]
++   },
++   "sceneNotes": {
++    "0": "SystemTalk x2 ('available in all three city-states', 'same reward from any city') then QuestOffer",
++    "2": "ScenarioMessage 察覺到了敵人的氣息！ (condition: enemy-owner checks)",
++    "3": "ScenarioMessage 打倒出現的敵人之後才能進行下一步動作。 while UI8AL < 2 else LogMessage EVENT_NOT_TALK",
++    "4": "cutscene-style scene (Position/camera/Fade/Transparency), the rescue",
++    "10": "QuestReward, QuestCompleted, ScreenImage(UNLOCK_RETAINER), SystemTalk x2"
++   },
++   "capabilitiesNeeded": [
++    "event-npc",
++    "event-enemies",
++    "eobj-interact",
++    "cutscene",
++    "unlock-screen-image"
++   ],
++   "sourceFiles": [
++    "data/story/quests/quests/66969.json",
++    "data/story/scenes/66969.json",
++    "data/original-client/npcs/138.json"
++   ],
++   "listed": false
++  },
++  {
++   "questId": 66970,
++   "name": "僱員大探險（烏爾達哈）",
++   "nativeId": "SubCts813_01434",
++   "level": 17,
++   "classJobCategory": "所有職業",
++   "journal": "薩納蘭支線任務",
++   "previousQuests": [],
++   "questLock": [
++    66968,
++    66969
++   ],
++   "acceptChecks": [],
++   "issuer": {
++    "enpcBaseId": 1008798,
++    "name": "很困惑的冒險者",
++    "territoryId": 130,
++    "levelRow": 4696200,
++    "position": [
++     -93.048,
++     4.0,
++     -124.707
++    ]
++   },
++   "target": {
++    "enpcBaseId": 1001963,
++    "name": "恰恰比",
++    "title": "僱員窗口",
++    "territoryId": 131,
++    "levelRow": 3642867,
++    "position": [
++     106.065,
++     4.623,
++     -71.977
++    ]
++   },
++   "eventNpc": {
++    "enpcBaseId": 1008799,
++    "name": "新人僱員",
++    "territoryId": 145,
++    "position": [
++     -237.704,
++     -37.772,
++     103.425
++    ],
++    "levelRow": 4696203,
++    "spawnPolicy": "quest-gated (npcs/145.json)"
++   },
++   "eobj": {
++    "eobjBaseId": 2004105,
++    "territory": 145,
++    "instanceId": 4696208,
++    "layer": "QST_SubCts813_001",
++    "position": [
++     -239.3627,
++     -37.792,
++     104.3047
++    ],
++    "nameInSheet": null
++   },
++   "eventRange": {
++    "instruction": "EVENTRANGE0",
++    "levelRow": 4696207
++   },
++   "enemies": [
++    {
++     "instruction": "ENEMY0",
++     "layoutInstanceId": 4696205,
++     "bnpcNameId": 2756,
++     "name": "狂熱土狗",
++     "bnpcBaseId": 138,
++     "territoryId": 145,
++     "position": [
++      -241.3531,
++      -37.775,
++      102.3703
++     ],
++     "layer": "QST_SubCts813_001",
++     "basis": "BNpcName verbatim from the TC sheet; instance->name pairing is 'reference-derived (Sapphire spawn capture)' in data/story, not an in-client reading"
++    },
++    {
++     "instruction": "ENEMY1",
++     "layoutInstanceId": 4696206,
++     "bnpcNameId": 2756,
++     "name": "狂熱土狗",
++     "bnpcBaseId": 138,
++     "territoryId": 145,
++     "position": [
++      -238.3262,
++      -37.8187,
++      107.4043
++     ],
++     "layer": "QST_SubCts813_001",
++     "basis": "BNpcName verbatim from the TC sheet; instance->name pairing is 'reference-derived (Sapphire spawn capture)' in data/story, not an in-client reading"
++    }
++   ],
++   "todos": [
++    {
++     "index": 0,
++     "qty": 2,
++     "text": "在枯骨救助新人僱員",
++     "levelRows": [
++      4696209
++     ],
++     "area": [
++      {
++       "territoryId": 145,
++       "position": [
++        -240.726,
++        -46.021,
++        107.886
++       ],
++       "radius": 203.0,
++       "levelType": 51
++      }
++     ]
++    },
++    {
++     "index": 1,
++     "qty": 1,
++     "text": "和烏爾達哈僱員窗口的恰恰比對話",
++     "levelRows": [
++      3642867
++     ],
++     "area": [
++      {
++       "territoryId": 131,
++       "position": [
++        106.065,
++        4.623,
++        -71.977
++       ],
++       "radius": 1.0,
++       "levelType": 8
++      }
++     ]
++    }
++   ],
++   "sequences": [
++    1,
++    255
++   ],
++   "rewards": {
++    "gil": 418,
++    "expFactor": 100,
++    "items": [
++     {
++      "itemId": 21072,
++      "name": "探險幣",
++      "count": 6,
++      "stain": 0
++     }
++    ],
++    "systemReward": [
++     93
++    ],
++    "optionalItems": []
++   },
++   "unlock": {
++    "instruction": "UNLOCK_RETAINER",
++    "value": 179,
++    "label": "INFERRED",
++    "basis": "QuestParams instruction NAME is MEASURED (sheet); that value 179 is the ScreenImage id passed by ScreenImage(UNLOCK_RETAINER) in scene 10 is INFERRED from the script call; what the client does to enable hiring is OPEN"
++   },
++   "journalText": [
++    {
++     "row": 0,
++     "text": "烏爾達哈的很困惑的冒險者有很在意的事情。"
++    },
++    {
++     "row": 1,
++     "text": "接受了很困惑的冒險者的委託，去尋找他的僱員。在東薩納蘭的枯骨尋找新人僱員，救助她脫離困境。"
++    },
++    {
++     "row": 2,
++     "text": "救助了新人僱員。她給冒險者準備了謝禮，前往烏爾達哈的僱員窗口找恰恰比領取。"
++    },
++    {
++     "row": 3,
++     "text": "恰恰比將謝禮「探險幣」轉交給了冒險者。使用傳喚鈴叫出自己的僱員，支付探險幣就可以委託他們去執行「僱員探險」。"
++    },
++    {
++     "row": 4,
++     "text": "空欄"
++    },
++    {
++     "row": 5,
++     "text": "空欄"
++    },
++    {
++     "row": 6,
++     "text": "空欄"
++    },
++    {
++     "row": 7,
++     "text": "空欄"
++    },
++    {
++     "row": 8,
++     "text": "空欄"
++    },
++    {
++     "row": 9,
++     "text": "空欄"
++    },
++    {
++     "row": 10,
++     "text": "空欄"
++    },
++    {
++     "row": 11,
++     "text": "空欄"
++    },
++    {
++     "row": 12,
++     "text": "空欄"
++    },
++    {
++     "row": 13,
++     "text": "空欄"
++    },
++    {
++     "row": 14,
++     "text": "空欄"
++    },
++    {
++     "row": 15,
++     "text": "空欄"
++    },
++    {
++     "row": 16,
++     "text": "空欄"
++    },
++    {
++     "row": 17,
++     "text": "空欄"
++    },
++    {
++     "row": 18,
++     "text": "空欄"
++    },
++    {
++     "row": 19,
++     "text": "空欄"
++    },
++    {
++     "row": 20,
++     "text": "空欄"
++    },
++    {
++     "row": 21,
++     "text": "空欄"
++    },
++    {
++     "row": 22,
++     "text": "空欄"
++    }
++   ],
++   "sceneStepKinds": {
++    "0": [
++     "system_talkx2",
++     "quest_offer",
++     "returnx3"
++    ],
++    "1": [
++     "animation",
++     "talk",
++     "turn",
++     "wait",
++     "animation",
++     "talkx3",
++     "quest_accepted",
++     "return"
++    ],
++    "2": [
++     "popup_message",
++     "return"
++    ],
++    "3": [
++     "popup_message",
++     "return",
++     "jmp",
++     "log_message",
++     "return"
++    ],
++    "4": [
++     "position",
++     "turn",
++     "wait",
++     "animation",
++     "turn",
++     "wait",
++     "turnx2",
++     "wait",
++     "camerax3",
++     "wait",
++     "bgm",
++     "fade",
++     "waitx2",
++     "animation",
++     "wait",
++     "animation",
++     "talk",
++     "animation",
++     "wait",
++     "animation",
++     "wait",
++     "animation",
++     "talk",
++     "animation",
++     "wait",
++     "animation",
++     "talk",
++     "animation",
++     "wait",
++     "sound",
++     "wait",
++     "animation",
++     "talk",
++     "animation",
++     "wait",
++     "camera",
++     "animation",
++     "wait",
++     "talk",
++     "wait",
++     "camera",
++     "wait",
++     "camerax3",
++     "animation",
++     "talkx3",
++     "animation",
++     "wait",
++     "animation",
++     "wait",
++     "turn",
++     "wait",
++     "animation",
++     "wait",
++     "visibility",
++     "wait",
++     "fade",
++     "waitx2",
++     "return"
++    ],
++    "9": [
++     "turn",
++     "wait",
++     "animation",
++     "talk",
++     "return"
++    ],
++    "10": [
++     "turn",
++     "wait",
++     "animation",
++     "talkx4",
++     "animation",
++     "talkx2",
++     "quest_reward",
++     "quest_completed",
++     "wait",
++     "screen_image",
++     "system_talkx2",
++     "returnx2"
++    ]
++   },
++   "sceneNotes": {
++    "0": "SystemTalk x2 ('available in all three city-states', 'same reward from any city') then QuestOffer",
++    "2": "ScenarioMessage 察覺到了敵人的氣息！ (condition: enemy-owner checks)",
++    "3": "ScenarioMessage 打倒出現的敵人之後才能進行下一步動作。 while UI8AL < 2 else LogMessage EVENT_NOT_TALK",
++    "4": "cutscene-style scene (Position/camera/Fade/Transparency), the rescue",
++    "10": "QuestReward, QuestCompleted, ScreenImage(UNLOCK_RETAINER), SystemTalk x2"
++   },
++   "capabilitiesNeeded": [
++    "event-npc",
++    "event-enemies",
++    "eobj-interact",
++    "cutscene",
++    "unlock-screen-image"
++   ],
++   "sourceFiles": [
++    "data/story/quests/quests/66970.json",
++    "data/story/scenes/66970.json",
++    "data/original-client/npcs/145.json"
++   ],
++   "listed": false
++  }
++ ]
++}
+diff --git a/data/original-client/e27-open-retainer/retainer-venture-sheets.json b/data/original-client/e27-open-retainer/retainer-venture-sheets.json
+new file mode 100644
+index 0000000..f31d974
+--- /dev/null
++++ b/data/original-client/e27-open-retainer/retainer-venture-sheets.json
+@@ -0,0 +1,323 @@
++{
++ "schema": "e27-open-retainer/1/venture-sheets",
++ "status": "DATA ONLY; nothing here was run in the client or the server",
++ "source": "D:/Download/nj4h96/tables (read-only)",
++ "sheets": {
++  "RetainerTask": {
++   "rows": 1104,
++   "columnTypes": [
++    25,
++    3,
++    3,
++    5,
++    5,
++    5,
++    5,
++    6,
++    5,
++    3,
++    3,
++    5,
++    5,
++    5
++   ],
++   "firstRows": [
++    [
++     0,
++     false,
++     0,
++     1,
++     0,
++     1,
++     1,
++     0,
++     0,
++     0,
++     0,
++     0,
++     0,
++     0,
++     0
++    ],
++    [
++     1,
++     false,
++     34,
++     1,
++     0,
++     1,
++     1,
++     60,
++     500,
++     0,
++     0,
++     0,
++     0,
++     0,
++     1
++    ],
++    [
++     2,
++     false,
++     34,
++     2,
++     0,
++     2,
++     1,
++     60,
++     800,
++     0,
++     0,
++     0,
++     0,
++     0,
++     2
++    ]
++   ],
++   "sha256": "57d63c6b3a1946f0bac8b0988b50a2638e3e3e04fadda3cae67186e497d1767b",
++   "columnMeaning": "OPEN (the tables carry no column names; no Lumina schema is vendored here; do not read a column as a field name until a sheet-order source is found)"
++  },
++  "RetainerTaskNormal": {
++   "rows": 972,
++   "columnTypes": [
++    6,
++    3,
++    3,
++    3,
++    3,
++    3,
++    4,
++    4
++   ],
++   "firstRows": [
++    [
++     0,
++     0,
++     0,
++     0,
++     0,
++     0,
++     0,
++     0,
++     0
++    ],
++    [
++     1,
++     5291,
++     5,
++     7,
++     10,
++     12,
++     15,
++     0,
++     0
++    ],
++    [
++     2,
++     5318,
++     5,
++     7,
++     10,
++     12,
++     15,
++     0,
++     0
++    ]
++   ],
++   "sha256": "d578b0069810c4dfce1fd20484b531210692c44a5960998546c2ee3712cacb9c",
++   "columnMeaning": "OPEN (the tables carry no column names; no Lumina schema is vendored here; do not read a column as a field name until a sheet-order source is found)"
++  },
++  "RetainerTaskRandom": {
++   "rows": 125,
++   "columnTypes": [
++    0,
++    4
++   ],
++   "firstRows": [
++    [
++     30001,
++     "探索委託：平地1級",
++     0
++    ],
++    [
++     30002,
++     "探索委託：平地2級",
++     0
++    ],
++    [
++     30003,
++     "探索委託：平地3級",
++     0
++    ]
++   ],
++   "sha256": "e2b2eaadb20b7504a60b5ccd37d06d7983e25b3f3a00e559ae244b7a253acdf8",
++   "columnMeaning": "OPEN (the tables carry no column names; no Lumina schema is vendored here; do not read a column as a field name until a sheet-order source is found)"
++  },
++  "RetainerTaskParameter": {
++   "rows": 741,
++   "columnTypes": [
++    4,
++    4,
++    4,
++    4,
++    4,
++    4,
++    4,
++    4,
++    4,
++    4,
++    4,
++    4
++   ],
++   "firstRows": [
++    [
++     0,
++     0,
++     0,
++     0,
++     0,
++     164,
++     1350,
++     1485,
++     1620,
++     0,
++     0,
++     0,
++     0
++    ],
++    [
++     1,
++     5,
++     11,
++     16,
++     21,
++     20,
++     29,
++     32,
++     35,
++     13,
++     19,
++     21,
++     23
++    ],
++    [
++     2,
++     5,
++     12,
++     17,
++     22,
++     22,
++     31,
++     34,
++     37,
++     14,
++     20,
++     22,
++     24
++    ]
++   ],
++   "sha256": "6f0a7a9171f041e570055ecd8e2047fd84838b17bfff00bc98e482b4ef57b940",
++   "columnMeaning": "OPEN (the tables carry no column names; no Lumina schema is vendored here; do not read a column as a field name until a sheet-order source is found)"
++  },
++  "RetainerTaskLvRange": {
++   "rows": 21,
++   "columnTypes": [
++    3,
++    3
++   ],
++   "firstRows": [
++    [
++     0,
++     0,
++     0
++    ],
++    [
++     1,
++     1,
++     5
++    ],
++    [
++     2,
++     6,
++     10
++    ]
++   ],
++   "sha256": "c240e84d226e17813af2ac510d133212ea2d787f01abc13affb617b0e1074e3e",
++   "columnMeaning": "OPEN (the tables carry no column names; no Lumina schema is vendored here; do not read a column as a field name until a sheet-order source is found)"
++  },
++  "RetainerTaskParameterLvDiff": {
++   "rows": 101,
++   "columnTypes": [
++    3,
++    3
++   ],
++   "firstRows": [
++    [
++     0,
++     100,
++     100
++    ],
++    [
++     1,
++     100,
++     100
++    ],
++    [
++     2,
++     100,
++     100
++    ]
++   ],
++   "sha256": "63f77c6b94265cc54ab525fcf4ed7533a0327d4b849feca42ea204b5d024a460",
++   "columnMeaning": "OPEN (the tables carry no column names; no Lumina schema is vendored here; do not read a column as a field name until a sheet-order source is found)"
++  },
++  "RetainerFortuneRewardRange": {
++   "rows": 101,
++   "columnTypes": [
++    5
++   ],
++   "firstRows": [
++    [
++     0,
++     0
++    ],
++    [
++     1,
++     250
++    ],
++    [
++     2,
++     214
++    ]
++   ],
++   "sha256": "67d5b672b33ec64492b03f38976a3d2c1a5c5022211f3d57ebab9cd3b5e27668",
++   "columnMeaning": "OPEN (the tables carry no column names; no Lumina schema is vendored here; do not read a column as a field name until a sheet-order source is found)"
++  },
++  "ItemRetainerLevelUp": {
++   "rows": 5,
++   "columnTypes": [
++    7,
++    5
++   ],
++   "firstRows": [
++    [
++     0,
++     17001,
++     50
++    ],
++    [
++     1,
++     17002,
++     60
++    ],
++    [
++     2,
++     25201,
++     70
++    ]
++   ],
++   "sha256": "6270b7f7188658af82b040bd49ddf920779270fe2877ec7ef4742de0841257d1",
++   "columnMeaning": "OPEN (the tables carry no column names; no Lumina schema is vendored here; do not read a column as a field name until a sheet-order source is found)"
++  }
++ }
++}
+diff --git a/tools/original-client/e27-open-retainer/build_retainer_data.py b/tools/original-client/e27-open-retainer/build_retainer_data.py
+new file mode 100644
+index 0000000..941576f
+--- /dev/null
++++ b/tools/original-client/e27-open-retainer/build_retainer_data.py
+@@ -0,0 +1,291 @@
++#!/usr/bin/env python
++"""E27 open-retainer: derive the retainer data files from local read-only sources.
++
++DATA ONLY. Nothing here runs the game, a server or a listener, and nothing is wired into playable.json or the front.
++
++Inputs (read-only, all already extracted; nothing is rescanned):
++  data/story/quests/quests/<id>.json      quest sheet records (66968 / 66969 / 66970)
++  data/story/scenes/<id>.json             decoded quest scripts (scene step kinds)
++  data/story/scenes/custom/<label>.json   decoded CustomTalk scripts (CmnDefRetainerDesk_00009 / Bell_00544)
++  data/original-client/npcs/<T>.json      placements of the desk / quest NPCs and the quest EObj
++  <tables>/Item.json CustomTalk.json DefaultTalk.json RetainerTask*.json ...   TC sheets (default D:/Download/nj4h96/tables)
++
++Usage (from the repo root; --out is a scratch or the target data folder):
++  python -I -B -X utf8 tools/original-client/e27-open-retainer/build_retainer_data.py --out <dir> [--tables <dir>]
++check_retainer_data.py calls build_all() and compares it with the committed files, so a data/sheet drift is caught.
++Names are copied verbatim from the TC sheets / decoded text; no value is invented. Labels: MEASURED / INFERRED / OPEN.
++"""
++import argparse
++import hashlib
++import json
++import os
++import sys
++
++QUESTS = (66968, 66969, 66970)
++DESK_NPCS = (1003275, 1000233, 1001963)            # 利姆薩 / 格里達尼亞 / 烏爾達哈 (CustomTalk 720905 args NPC_OF_LIMSA / GRIDANIA / ULDAH)
++ITEM_IDS = (7064, 21072, 8837, 8841, 9748, 9749, 17002, 25201, 32161, 33915, 41783)
++SHEETS = ("RetainerTask", "RetainerTaskNormal", "RetainerTaskRandom", "RetainerTaskParameter", "RetainerTaskLvRange",
++          "RetainerTaskParameterLvDiff", "RetainerFortuneRewardRange", "ItemRetainerLevelUp")
++CUSTOM_ROWS = (720905, 720906, 720907)
++CUSTOM_SCRIPTS = ("cmndefretainerdesk_00009", "cmndefretainerbell_00544")
++SCHEMA = "e27-open-retainer/1"
++STATUS = "DATA ONLY; nothing here was run in the client or the server"
++
++
++def jload(path):
++    with open(path, encoding="utf8") as f:
++        return json.load(f)
++
++
++def sha(path):
++    h = hashlib.sha256()
++    with open(path, "rb") as f:
++        h.update(f.read())
++    return h.hexdigest()
++
++
++def pos3(p):
++    return [round(float(x), 4) for x in p]
++
++
++def scene_kinds(scene_doc, wanted=None):
++    out = {}
++    for sc in scene_doc["scenes"]:
++        if wanted is not None and sc["scene"] not in wanted:
++            continue
++        kinds = []
++        for st in sc["steps"]:
++            k = st["kind"]
++            if not kinds or kinds[-1][0] != k:
++                kinds.append([k, 1])
++            else:
++                kinds[-1][1] += 1
++        out[str(sc["scene"])] = [f"{k}x{n}" if n > 1 else k for k, n in kinds]
++    return out
++
++
++def quest_record(root, qid):
++    q = jload(os.path.join(root, "data/story/quests/quests/%d.json" % qid))
++    sc = jload(os.path.join(root, "data/story/scenes/%d.json" % qid))
++    req = q["requirements"]
++    todos = q["objectives"]["todos"]
++    ev_npc = next(a for a in q["scriptActors"] if a["name"] == "新人僱員")
++    eobj_id = q["scriptEventObjects"][0]["id"]
++    eobj_terr = ev_npc["placementCandidates"][0]["territoryId"]
++    eobj = None
++    for e in jload(os.path.join(root, "data/original-client/npcs/%d.json" % eobj_terr)).get("eobjs", []):
++        if e.get("eobjBaseId") == eobj_id:
++            eobj = {"eobjBaseId": eobj_id, "territory": eobj_terr, "instanceId": e["instanceId"], "layer": e["layer"], "position": pos3(e["position"]),
++                    "nameInSheet": e.get("name")}
++    params = {p["instruction"]: p["value"] for p in q["questParams"]}
++    return {
++        "questId": qid,
++        "name": q["name"],
++        "nativeId": q["nativeId"],
++        "level": req["classJobLevel"],
++        "classJobCategory": req["classJobCategory"]["name"],
++        "journal": q["journal"]["category"],
++        "previousQuests": req["previousQuests"],
++        "questLock": req["questLock"],
++        "acceptChecks": req["acceptChecks"],
++        "issuer": {"enpcBaseId": q["issuer"]["id"], "name": q["issuer"]["name"], "territoryId": q["issuer"]["placement"]["territoryId"],
++                   "levelRow": q["issuer"]["placement"]["levelId"], "position": pos3(q["issuer"]["placement"]["position"])},
++        "target": {"enpcBaseId": q["target"]["id"], "name": q["target"]["name"], "title": q["target"].get("title"),
++                   "territoryId": q["target"]["placement"]["territoryId"], "levelRow": q["target"]["placement"]["levelId"],
++                   "position": pos3(q["target"]["placement"]["position"])},
++        "eventNpc": {"enpcBaseId": ev_npc["id"], "name": ev_npc["name"], "territoryId": eobj_terr, "position": pos3(ev_npc["placementCandidates"][0]["position"]),
++                     "levelRow": ev_npc["placementCandidates"][0]["levelId"], "spawnPolicy": "quest-gated (npcs/%d.json)" % eobj_terr},
++        "eobj": eobj,
++        "eventRange": {"instruction": "EVENTRANGE0", "levelRow": params["EVENTRANGE0"]},
++        "enemies": [{"instruction": e["instruction"], "layoutInstanceId": e["layoutInstanceId"], "bnpcNameId": e["bnpcNameId"], "name": e["name"],
++                     "bnpcBaseId": e["bnpcBaseId"], "territoryId": e["territory"], "position": pos3(e["position"]), "layer": e["layer"],
++                     "basis": "BNpcName verbatim from the TC sheet; instance->name pairing is 'reference-derived (Sapphire spawn capture)' in data/story, not an in-client reading"}
++                    for e in q["enemies"]],
++        "todos": [{"index": t["index"], "qty": t["qty"], "text": t["text"], "levelRows": [lv["levelId"] for lv in t["levelDetails"]],
++                   "area": [{"territoryId": lv["territoryId"], "position": pos3(lv["position"]), "radius": lv["radius"], "levelType": lv["levelType"]}
++                            for lv in t["levelDetails"]]} for t in todos],
++        "sequences": [s["seq"] for s in q["objectives"]["sequences"]],
++        "rewards": {"gil": q["rewards"]["gil"], "expFactor": q["rewards"]["expFactor"], "items": q["rewards"]["items"],
++                    "systemReward": q["rewards"]["systemReward"], "optionalItems": q["rewards"]["optionalItems"]},
++        "unlock": {"instruction": "UNLOCK_RETAINER", "value": params["UNLOCK_RETAINER"], "label": "INFERRED",
++                   "basis": "QuestParams instruction NAME is MEASURED (sheet); that value 179 is the ScreenImage id passed by ScreenImage(UNLOCK_RETAINER) in scene 10 is INFERRED from the script call; "
++                            "what the client does to enable hiring is OPEN"},
++        "journalText": [{"row": j["row"], "text": j["text"]} for j in q["text"]["journal"]],
++        "sceneStepKinds": scene_kinds(sc, {0, 1, 2, 3, 4, 9, 10}),
++        "sceneNotes": {
++            "0": "SystemTalk x2 ('available in all three city-states', 'same reward from any city') then QuestOffer",
++            "2": "ScenarioMessage 察覺到了敵人的氣息！ (condition: enemy-owner checks)",
++            "3": "ScenarioMessage 打倒出現的敵人之後才能進行下一步動作。 while UI8AL < 2 else LogMessage EVENT_NOT_TALK",
++            "4": "cutscene-style scene (Position/camera/Fade/Transparency), the rescue",
++            "10": "QuestReward, QuestCompleted, ScreenImage(UNLOCK_RETAINER), SystemTalk x2"},
++        "capabilitiesNeeded": ["event-npc", "event-enemies", "eobj-interact", "cutscene", "unlock-screen-image"],
++        "sourceFiles": ["data/story/quests/quests/%d.json" % qid, "data/story/scenes/%d.json" % qid, "data/original-client/npcs/%d.json" % eobj_terr],
++        "listed": False,
++    }
++
++
++def desk_records(root, tables):
++    ct = {r[0]: r for r in jload(os.path.join(tables, "CustomTalk.json"))["rows"]}
++    row = ct[720905]
++    desk_text = {}
++    for r in jload(os.path.join(tables, "DefaultTalk.json"))["rows"]:
++        if r[0] in (589871, 589966, 589967):
++            desk_text[str(r[0])] = [c for c in r if isinstance(c, str) and c not in ("0",)][:2]
++    out = []
++    for npc in DESK_NPCS:
++        found = None
++        import glob
++        for f in sorted(glob.glob(os.path.join(root, "data/original-client/npcs/*.json"))):
++            d = jload(f)
++            stack = [d]
++            while stack and not found:
++                o = stack.pop()
++                if isinstance(o, dict):
++                    if o.get("enpcBaseId") == npc and o.get("title") == "僱員窗口":
++                        found = (os.path.basename(f), o)
++                    stack.extend(o.values())
++                elif isinstance(o, list):
++                    stack.extend(o)
++            if found:
++                break
++        fn, o = found
++        out.append({"enpcBaseId": npc, "name": o["name"], "title": o["title"], "territoryId": o["levelRow"]["territory"], "instanceId": o["instanceId"],
++                    "position": pos3(o["position"]), "yaw": o["yaw"], "layer": o["layer"], "spawnPolicy": o["spawn"]["policy"],
++                    "handlers": [{"kind": h["kind"], "handlerId": h["handlerId"], **({"label": h["label"]} if "label" in h else {}),
++                                  **({"questId": h["questId"], "name": h["name"], "role": h["role"]} if h["kind"] == "Quest" else {})} for h in o["handlers"]],
++                    "source": "data/original-client/npcs/" + fn})
++    return {
++        "customTalk": {
++            "rows": {str(r): {"script": ct[r][3], "text65": ct[r][65]} for r in CUSTOM_ROWS},
++            "deskArgs": {"deskNpcs(args 41-43)": [row[41], row[42], row[43]], 
++                         "note": "Args 41/42/43 are NPC_OF_LIMSA / NPC_OF_GRIDANIA / NPC_OF_ULDAH in the decoded script defines; the other args (Ishgard 1011198, 1018983, 1037056, 1048384) belong to later expansions"},
++        },
++        "defaultTalkRows": desk_text,
++        "desks": out,
++        "menuEntriesFromScript": "main menu = [create/hire, register-market-in-this-city (city specific), ...]; per-city register strings LIMSA/GRIDANIA/ULDAH; full list in data/story/scenes/custom/cmndefretainerdesk_00009.json scene 0",
++    }
++
++
++def item_records(tables):
++    rows = {r[0]: r for r in jload(os.path.join(tables, "Item.json"))["rows"]}
++    return [{"itemId": i, "name": rows[i][1], "description": rows[i][9], "icon": rows[i][11], "label": "MEASURED (Item.json row %d, columns 1/9/11)" % i} for i in ITEM_IDS]
++
++
++def sheet_records(tables):
++    out = {}
++    for s in SHEETS:
++        p = os.path.join(tables, s + ".json")
++        d = jload(p)
++        out[s] = {"rows": len(d["rows"]), "columnTypes": d["columnTypes"], "firstRows": d["rows"][:3], "sha256": sha(p),
++                  "columnMeaning": "OPEN (the tables carry no column names; no Lumina schema is vendored here; do not read a column as a field name until a sheet-order source is found)"}
++    return out
++
++
++def script_calls(root):
++    import re
++    out = {}
++    for name in CUSTOM_SCRIPTS:
++        s = jload(os.path.join(root, "data/story/scenes/custom/%s.json" % name))
++        meth, p0 = {}, {}
++        for sc in s["scenes"]:
++            for st in sc["steps"]:
++                if st["kind"] in ("other", "spawn", "set", "yes_no", "menu", "log_message", "howto"):
++                    k = "%s:%s" % (st["kind"], st.get("method"))
++                    meth[k] = meth.get(k, 0) + 1
++                for x in re.findall(r"p0:(\w+)\(", json.dumps(st, ensure_ascii=False)):
++                    p0[x] = p0.get(x, 0) + 1
++        for hn, h in s.get("hooks", {}).items():
++            for st in h["steps"]:
++                if st["kind"] in ("other", "spawn", "set", "yes_no", "menu", "log_message", "howto"):
++                    k = "%s:%s" % (st["kind"], st.get("method"))
++                    meth[k] = meth.get(k, 0) + 1
++                for x in re.findall(r"p\d:(\w+)\(", json.dumps(st, ensure_ascii=False)):
++                    p0[x] = p0.get(x, 0) + 1
++        out[name] = {"scenes": [sc["scene"] for sc in s["scenes"]], "scriptCalls": dict(sorted(meth.items())), "playerStateQueries": dict(sorted(p0.items())),
++                     "source": "data/story/scenes/custom/%s.json" % name}
++    return out
++
++
++# What a retainer feature needs from the server / front and what the repo has. Evidence given as file:line or sheet row.
++GAPS = [
++    ("quest-event-npc", "event-npc capability (spawn the rescued 新人僱員 1008951/1005413/1008799 in 152/138/145 while the step is active)", "MISSING",
++     "ClientQuests.cs:105 FrontServedCapabilities has no 'event-npc' (docs/original-client-play.md:3576 names the capability, R10)"),
++    ("quest-event-enemies", "kill 2 enemies per quest (飢餓禿鷲 2757 / 凶殘螳螂 2755 / 狂熱土狗 2756)", "TRIAL-ONLY",
++     "QuestHost.cs:24-26 EventEnemiesEnabled needs the served capability; StationTrial.cs:26 OF_QUEST_EVENT_ENEMIES=1 enables it for a trial; never run live"),
++    ("quest-eobj", "eobj-interact: search the EObj 2004103/2004104/2004105 inside EVENTRANGE0 (EVENT_ACTION_SEARCH 1)", "MISSING",
++     "not in FrontServedCapabilities; wp-handover-eobj.md covers the packet side offline only"),
++    ("quest-cutscene-scene4", "scene 4 camera/fade rescue scene", "PARTLY",
++     "'cutscene' is a served capability but the camera ops of this scene are not audited"),
++    ("quest-unlock-screen-image", "ScreenImage(UNLOCK_RETAINER) in scene 10 + the retainer unlock flag the client reads", "MISSING",
++     "no grep hit for UNLOCK_RETAINER or ScreenImage in src/ or work/original-client-run; the client-side unlock path is OPEN"),
++    ("catalog-listing", "the three quests are not in playable.json / index-quests.json (521 rows) / definitions-e25d.json", "MISSING",
++     "grep 66968 in those files = 0; register.json hands them to the integrator as data-ready (waits for front)"),
++    ("desk-customtalk-720905", "CustomTalk 0xB0000|720905 (CmnDefRetainerDesk_00009): menu, hire / remove / market-register scenes", "MISSING",
++     "event_flow.py:77 SCENE_UNSAFE_KINDS lists CustomTalk; only inn bed 0x14 and beauty salon 148 have flows (store_flow.py:84, :354)"),
++    ("desk-engine-calls", "player-state queries and actions the desk script performs (GetAvailableRetainerSlots, GetRetainerEmployedCount, LoadRetainerCreation, "
++     "MakeRetainer, SendRetainerCharaMake, CreateRetainer, SelectRetainer, RemoveRetainer, SetCurrentRetainerIndex, MarketRegister, LoadRetainerRemake, RemakeRetainer)", "MISSING",
++     "retainer-script-calls.json lists the exact counts from the decoded scripts"),
++    ("retainer-charamake", "hiring uses the lobby-style character maker for the retainer (script calls LoadRetainerCreation, SendRetainerCharaMake, PromptName)", "MISSING",
++     "chara_lobby.py:35 / lobby_b.py:105 name action 6 RemakeRetainer only as a table entry; the in-game retainer maker packet is not in opcodes-tc-7.3.json (no entry named for it)"),
++    ("retainer-state-store", "persistent retainer roster (name, race/appearance, personality, class/job, level, venture state, bag, gil, market)", "MISSING",
++     "no Retainer type in src/ (grep 'Retainer' src/ returns nothing)"),
++    ("lobby-retainer-list", "DistRetainerInfo 23 (sent all-zero) + UpdateRetainerSlots 16", "STUB",
++     "lobby_b.py:188-189 sends 536 zero bytes; opcodes-tc-7.3.json:61/:64 name 16 and 23; enough for 0 retainers only"),
++    ("zone-retainer-information", "RetainerInformation 693 (zone, verified opcode) and the retainer inventory packets (docs/original-client-inventory-packets.md:246 lists 0x170..0x194 as 'retainer, market, gearset, armoury and housing' code paths, not named)", "MISSING",
++     "docs/original-client-features.md:233 plans 'RetainerInformation 693 empty'; opcodes-tc-7.3.json:4716 'verified' name only; payload layout OPEN"),
++    ("bell-item-and-housing", "傳喚鈴 7064 bell (CmnDefRetainerBell_00544 is the bell script (placed-object nature INFERRED) with ~40 calls: OpenRetainerBag, RetainerTaskAccept, ...)", "MISSING",
++     "bell needs an owned placeable (housing) or an ItemAction row; neither is served; the bell script is the retainer menu (sell, venture, class, level-up)"),
++    ("ventures", "探索委託 (RetainerTask*, RetainerTaskRandom 30001..., 探險幣 21072 cost) with timers, results, rewards", "MISSING",
++     "sheets are present (retainer-venture-sheets.json) but their column meaning is OPEN and no timer / reward / result packet exists"),
++    ("market-board", "retainer sells on the market board (MarketRegister, OpenMarketFromRetainer)", "MISSING",
++     "docs/original-client-features.md:147 'Retainers, market board: stub only'; docs/original-client-store.md covers the Gil/store adaptation only"),
++]
++
++
++def build_all(root, tables):
++    quests = [quest_record(root, q) for q in QUESTS]
++    docs = {
++        "retainer-unlock-quests.json": {
++            "schema": SCHEMA + "/quests", "status": STATUS, "installedBuild": "2026.11.05.0000.0000",
++            "evidence": "MEASURED: local TC sheets via data/story (quest rows, text, QuestParams) and data/original-client/npcs (placements). INFERRED/OPEN labels are on the individual fields.",
++            "openQuestions": [
++                "The sheet says the three 僱員大探險 quests (Lv17, no previous quest, mutually exclusive via questLock) carry UNLOCK_RETAINER; docs/references/tw-7-3/FFXIV_TW_7_3_Reference.md:732 says 'after 拂曉血盟 66045'. Whether the hire menu is gated by these quests, by 66045 or by neither is OPEN (the desk script decode contains no quest check, scene 0 menu is unconditional).",
++                "Quest.json PreviousQuest for the three rows is empty in our decode; an in-client acceptance check beyond Lv17 (e.g. main-scenario progress) is OPEN.",
++                "Which city's quest a player gets is by city of the issuer (player picks any of the three; the other two lock). Starting-city lock behaviour is MEASURED from questLock only."],
++            "quests": quests},
++        "retainer-desks.json": {"schema": SCHEMA + "/desks", "status": STATUS, **desk_records(root, tables)},
++        "retainer-items.json": {"schema": SCHEMA + "/items", "status": STATUS, "items": item_records(tables),
++                                "note": "傳喚鈴 is the TC name of the bell item (no item is named 僱員鈴 in Item.json); the task's '僱員鈴' wording is not a sheet name."},
++        "retainer-venture-sheets.json": {"schema": SCHEMA + "/venture-sheets", "status": STATUS, "source": "D:/Download/nj4h96/tables (read-only)", "sheets": sheet_records(tables)},
++        "retainer-script-calls.json": {"schema": SCHEMA + "/script-calls", "status": STATUS, "scripts": script_calls(root)},
++        "retainer-gaps.json": {"schema": SCHEMA + "/gaps", "status": STATUS,
++                               "gaps": [{"id": g[0], "need": g[1], "state": g[2], "evidence": g[3]} for g in GAPS]},
++    }
++    docs["register.json"] = {
++        "schema": SCHEMA + "/register", "status": STATUS + "; inert until the integrator merges it; default listed=false",
++        "dataReady": [{"questId": q["questId"], "name": q["name"], "level": q["level"], "groups": ["open:retainer"], "waitsForFront": q["capabilitiesNeeded"],
++                       "data": "data/original-client/e27-open-retainer/retainer-unlock-quests.json"} for q in quests],
++        "desks": [{"enpcBaseId": d["enpcBaseId"], "territoryId": d["territoryId"], "customTalk": 720905, "state": "waits for CustomTalk flow (retainer-gaps.json desk-customtalk-720905)"}
++                  for d in docs["retainer-desks.json"]["desks"]],
++        "doNotList": "Do NOT add the three quests to playable.json: capabilities event-npc / eobj-interact / unlock-screen-image are not served (quest would stall)."}
++    return docs
++
++
++def main():
++    ap = argparse.ArgumentParser()
++    ap.add_argument("--out", required=True)
++    ap.add_argument("--tables", default="D:/Download/nj4h96/tables")
++    ap.add_argument("--root", default=".")
++    a = ap.parse_args()
++    docs = build_all(a.root, a.tables)
++    os.makedirs(a.out, exist_ok=True)
++    for name, doc in docs.items():
++        with open(os.path.join(a.out, name), "w", encoding="utf8", newline="\n") as f:
++            json.dump(doc, f, ensure_ascii=False, indent=1, sort_keys=False)
++            f.write("\n")
++        print("wrote", name)
++    return 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/tools/original-client/e27-open-retainer/check_retainer_data.py b/tools/original-client/e27-open-retainer/check_retainer_data.py
+new file mode 100644
+index 0000000..391d938
+--- /dev/null
++++ b/tools/original-client/e27-open-retainer/check_retainer_data.py
+@@ -0,0 +1,117 @@
++#!/usr/bin/env python
++"""E27 open-retainer checker (engineering check on DATA only; no client or server behaviour is claimed).
++
++  python -I -B -X utf8 tools/original-client/e27-open-retainer/check_retainer_data.py [--tables D:/Download/nj4h96/tables]
++
++Structural checks always run on the committed data/original-client/e27-open-retainer/*.json.
++Source checks (names verbatim against the TC sheets, committed files == rebuilt files) run when the tables folder exists.
++Exit 0 = all pass.
++"""
++import argparse
++import json
++import os
++import sys
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++sys.path.insert(0, HERE)
++import build_retainer_data as B   # noqa: E402
++
++ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
++DATA = os.path.join(ROOT, "data", "original-client", "e27-open-retainer")
++fails = []
++REPO_FOR_LIST = [ROOT]
++n = 0
++
++
++def check(label, ok, extra=""):
++    global n
++    n += 1
++    if not ok:
++        fails.append(label + (" :: " + str(extra) if extra else ""))
++
++
++def load(name):
++    with open(os.path.join(DATA, name), encoding="utf8") as f:
++        return json.load(f)
++
++
++def structural():
++    qd = load("retainer-unlock-quests.json")
++    quests = {q["questId"]: q for q in qd["quests"]}
++    check("three quests", sorted(quests) == [66968, 66969, 66970])
++    names = {66968: "僱員大探險（格里達尼亞）", 66969: "僱員大探險（利姆薩・羅敏薩）", 66970: "僱員大探險（烏爾達哈）"}
++    enemies = {66968: ("飢餓禿鷲", 2757), 66969: ("凶殘螳螂", 2755), 66970: ("狂熱土狗", 2756)}
++    targets = {66968: 1000233, 66969: 1003275, 66970: 1001963}
++    for qid, q in quests.items():
++        check("name %d" % qid, q["name"] == names[qid], q["name"])
++        check("level 17 %d" % qid, q["level"] == 17)
++        check("no previous quest %d" % qid, q["previousQuests"] == [])
++        check("mutually exclusive %d" % qid, sorted(q["questLock"]) == sorted(set(quests) - {qid}), q["questLock"])
++        check("two enemies of the right BNpcName %d" % qid, len(q["enemies"]) == 2 and all((e["name"], e["bnpcNameId"]) == enemies[qid] for e in q["enemies"]))
++        check("target is the city desk %d" % qid, q["target"]["enpcBaseId"] == targets[qid] and q["target"]["title"] == "僱員窗口")
++        check("reward 探險幣 x6 + 418 gil %d" % qid, q["rewards"]["gil"] == 418 and q["rewards"]["items"] and q["rewards"]["items"][0]["itemId"] == 21072 and q["rewards"]["items"][0]["count"] == 6)
++        check("UNLOCK_RETAINER 179 labelled INFERRED %d" % qid, q["unlock"]["instruction"] == "UNLOCK_RETAINER" and q["unlock"]["value"] == 179 and q["unlock"]["label"] == "INFERRED")
++        check("eobj found %d" % qid, q["eobj"] is not None and q["eobj"]["eobjBaseId"] in (2004103, 2004104, 2004105))
++        check("not listed %d" % qid, q["listed"] is False and "event-npc" in q["capabilitiesNeeded"] and "eobj-interact" in q["capabilitiesNeeded"])
++    dd = load("retainer-desks.json")
++    check("three desks", sorted(d["enpcBaseId"] for d in dd["desks"]) == [1000233, 1001963, 1003275])
++    for d in dd["desks"]:
++        check("desk %d carries CustomTalk 720905" % d["enpcBaseId"], any(h["kind"] == "CustomTalk" and h["handlerId"] == 720905 and h.get("label") == "CmnDefRetainerDesk_00009" for h in d["handlers"]))
++        check("desk %d is standing" % d["enpcBaseId"], d["spawnPolicy"] == "standing")
++    check("customtalk menu rows", [dd["customTalk"]["rows"][k]["text65"] for k in ("720905", "720906", "720907")] == ["管理僱員", "傳喚僱員", "解雇僱員"])
++    it = {i["itemId"]: i["name"] for i in load("retainer-items.json")["items"]}
++    check("bell item 7064 = 傳喚鈴", it.get(7064) == "傳喚鈴")
++    check("venture coin 21072 = 探險幣", it.get(21072) == "探險幣")
++    sh = load("retainer-venture-sheets.json")["sheets"]
++    check("sheet row counts", sh["RetainerTask"]["rows"] == 1104 and sh["RetainerTaskNormal"]["rows"] == 972 and sh["RetainerTaskRandom"]["rows"] == 125, {k: v["rows"] for k, v in sh.items()})
++    gaps = load("retainer-gaps.json")["gaps"]
++    check("gap states are known words", all(g["state"] in ("MISSING", "STUB", "PARTLY", "TRIAL-ONLY") for g in gaps))
++    check("every gap has evidence", all(g["evidence"] for g in gaps))
++    reg = load("register.json")
++    check("register lists 3 data-ready quests, none playable", len(reg["dataReady"]) == 3 and all(x["waitsForFront"] for x in reg["dataReady"]))
++    # never listed in the live catalog (read-only look at the main tree when it is there)
++    pj = os.path.join(REPO_FOR_LIST[0], "data", "original-client", "quests", "playable.json")
++    if os.path.exists(pj):
++        with open(pj, encoding="utf8") as f:
++            txt = f.read()
++        check("quests absent from playable.json", not any(str(q) in txt for q in (66968, 66969, 66970)))
++
++
++def sources(tables, repo):
++    def rows(sheet):
++        with open(os.path.join(tables, sheet + ".json"), encoding="utf8") as f:
++            return {r[0]: r for r in json.load(f)["rows"]}
++    quest, bnpc, enpc = rows("Quest"), rows("BNpcName"), rows("ENpcResident")
++    qd = load("retainer-unlock-quests.json")
++    for q in qd["quests"]:
++        check("Quest.json name %d" % q["questId"], quest[q["questId"]][1] == q["name"], quest[q["questId"]][1])
++        for e in q["enemies"]:
++            check("BNpcName.json %d" % e["bnpcNameId"], bnpc[e["bnpcNameId"]][1] == e["name"])
++        check("ENpcResident event npc %d" % q["eventNpc"]["enpcBaseId"], enpc[q["eventNpc"]["enpcBaseId"]][1] == q["eventNpc"]["name"])
++        check("ENpcResident issuer %d" % q["issuer"]["enpcBaseId"], enpc[q["issuer"]["enpcBaseId"]][1] == q["issuer"]["name"])
++        check("ENpcResident target %d" % q["target"]["enpcBaseId"], enpc[q["target"]["enpcBaseId"]][1] == q["target"]["name"])
++    rebuilt = B.build_all(repo, tables)
++    for name, doc in rebuilt.items():
++        check("committed %s == rebuilt" % name, load(name) == doc)
++
++
++def main():
++    ap = argparse.ArgumentParser()
++    ap.add_argument("--tables", default="D:/Download/nj4h96/tables")
++    ap.add_argument("--repo", default=ROOT, help="repo root holding data/story and data/original-client (default: this tree)")
++    a = ap.parse_args()
++    REPO_FOR_LIST[0] = a.repo
++    structural()
++    if os.path.isdir(a.tables) and os.path.exists(os.path.join(a.repo, "data/story/quests/quests/66968.json")):
++        sources(a.tables, a.repo)
++        mode = "structural+sources"
++    else:
++        mode = "structural only (tables or data/story missing)"
++    print("open-retainer check [%s]: %d checks, %d failed" % (mode, n, len(fails)))
++    for f in fails:
++        print("FAIL", f)
++    return 1 if fails else 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())

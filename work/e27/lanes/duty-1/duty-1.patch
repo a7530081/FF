@@ -1,0 +1,984 @@
+diff --git a/data/original-client/duties/e27-1/11.json b/data/original-client/duties/e27-1/11.json
+new file mode 100644
+index 0000000..ba526e0
+--- /dev/null
++++ b/data/original-client/duties/e27-1/11.json
+@@ -0,0 +1,130 @@
++{
++ "schemaVersion": 1,
++ "tool": "e27-duty-1/2026-12-12",
++ "cfc": 11,
++ "status": "candidate-data; default-off; registered=false; engineering only; nothing verified in the client; BNpcName text verbatim from the installed TC sheet",
++ "registered": false,
++ "duty": {
++  "tcName": "對龍城塞石衛塔",
++  "dutyClass": "dungeon",
++  "territoryType": 1042,
++  "instanceContentRow": 11,
++  "partySize": 4,
++  "parties": 1,
++  "rolesPerPartySheet": {
++   "tank": 1,
++   "healer": 1,
++   "melee": 1,
++   "ranged": 1
++  },
++  "rolesNote": "sheet value; order tank/healer/melee/ranged INFERRED",
++  "partySizeTier": "MEASURED (InstanceContent/ContentFinderCondition sheet value copied from cfc-11.json)",
++  "levelRequired": 41,
++  "levelSync": 43,
++  "timeLimitMin": 90,
++  "allowUndersized": true,
++  "levelTier": "MEASURED (cfc-11.json client_sheet; levelSync column meaning INFERRED)",
++  "ilvlRequired": null,
++  "ilvlSync": null,
++  "ilvlTier": "OPEN (not read in cfc-11.json; not rescanned)"
++ },
++ "entryRequirements": {
++  "msqQuest": {
++   "id": 66488,
++   "tcName": "石衛塔霸主",
++   "param": "INSTANCEDUNGEON0",
++   "order": 186
++  },
++  "cfcUnlockQuest": null,
++  "note": "quest INSTANCEDUNGEON0 parameter names this duty (parameter meaning INFERRED); CFC.UnlockQuest is empty. Entry gate for the local server: quest accepted + level >= levelRequired; AI companions are recruited for the missing party members (project amendment 2026-12-06)",
++  "tier": "INFERRED"
++ },
++ "finalBoss": {
++  "bnpcName": 1680,
++  "displayName": "足枷冰龍",
++  "nameVerdict": "confirmed",
++  "nameTier": "MEASURED value; column meaning INFERRED",
++  "nameBasis": "InstanceContent row 11 Column38 = 1680 and ObjectiveEnd text 4402 打倒足枷冰龍; unique BNpcName text",
++  "bnpcBase": 1455,
++  "bnpcBaseTier": "INFERRED",
++  "bnpcBaseBasis": "ModelChara 231 rank 2; legacy LVD_boss placement + 23 observation rows (community BossMod D103Isgebind, reference only). 1456 (ModelChara 403, rank 0, three placements in LVD_mboss_02) is INFERRED to be an earlier scripted appearance, not the final; 434/9020 are helpers",
++  "bnpcBaseCandidates": null,
++  "legacyBases": [
++   1455
++  ],
++  "helperBasesRejectedForDeathCredit": [
++   434,
++   9020,
++   1456
++  ],
++  "placement": {
++   "instanceId": 4001014,
++   "layer": "LVD_boss",
++   "file": "data/original-client/spawns/encounters/1042.json",
++   "group": "1042.ambient.1680.1455",
++   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++  },
++  "placementNote": "placement evidence is kept separate from BNpcBase/ModelChara; no native BattleNPC instance exists in the client layout files (Codex native-audit, MEASURED, not rescanned)"
++ },
++ "completion": {
++  "status": "BOUND-CANDIDATE",
++  "finalDeathBinding": null,
++  "deathToClearLink": "OPEN: no local source ties an actor death to the duty clear (no ContentDirector script). Do not register",
++  "questStep": {
++   "quest": 66488,
++   "clearSequence": [
++    3
++   ],
++   "objectives": [
++    {
++     "seq": 3,
++     "result": 5010000,
++     "territories": [
++      1042
++     ],
++     "acceptsClear": true
++    },
++    {
++     "seq": 4,
++     "result": 5020000,
++     "territories": [
++      132
++     ],
++     "acceptsClear": false
++    }
++   ],
++   "note": "quest 66488 seq 3 -> SEQ_04",
++   "tier": "MEASURED (result-contracts/11.json from the Codex clear sequence)"
++  },
++  "holdReason": "death -> clear trigger OPEN",
++  "registrable": false
++ },
++ "presentationFlow": {
++  "winBgm": 18,
++  "bgmOverride": 0,
++  "winBgmTier": "MEASURED (InstanceContent sheet, docs/dungeon-audio.md)",
++  "clearBanner": {
++   "icon": 120022,
++   "tex": "ui/icon/120000/tc/120022_hr1.tex",
++   "note": "docs/presentation-requirements.md; which banner row/duration this duty uses is OPEN"
++  },
++  "cutsceneRow": 298,
++  "cutsceneTier": "INFERRED (entry vs clear unknown)",
++  "chest": {
++   "layoutMarkers": 8,
++   "tier": "client_layout markers only; loot table/distribution OPEN (see cfc-11.json coffers)"
++  },
++  "exit": {
++   "eobjBase": 2000139,
++   "tcName": "退出點",
++   "observed": [],
++   "tier": "observation_cluster where present; empty = OPEN"
++  },
++  "remaining": "stay-in-instance after the final hit, exit prompt (LogMessage 1538/2018/9590, Addon 3792/2545) and return-reward are not built here; need a live session"
++ },
++ "open": [
++  "death -> duty clear trigger (all)",
++  "ilvl requirements not read",
++  "entrance PopRange/arrival position unknown-to-measure (cfc-11.json entrance tier INFERRED)"
++ ]
++}
+diff --git a/data/original-client/duties/e27-1/15.json b/data/original-client/duties/e27-1/15.json
+new file mode 100644
+index 0000000..c8b517d
+--- /dev/null
++++ b/data/original-client/duties/e27-1/15.json
+@@ -0,0 +1,124 @@
++{
++ "schemaVersion": 1,
++ "tool": "e27-duty-1/2026-12-12",
++ "cfc": 15,
++ "status": "candidate-data; default-off; registered=false; engineering only; nothing verified in the client; BNpcName text verbatim from the installed TC sheet",
++ "registered": false,
++ "duty": {
++  "tcName": "神兵要塞帝國南方堡",
++  "dutyClass": "dungeon",
++  "territoryType": 1043,
++  "instanceContentRow": 15,
++  "partySize": 4,
++  "parties": 1,
++  "rolesPerPartySheet": {
++   "tank": 1,
++   "healer": 1,
++   "melee": 1,
++   "ranged": 1
++  },
++  "rolesNote": "sheet value; order tank/healer/melee/ranged INFERRED",
++  "partySizeTier": "MEASURED (InstanceContent/ContentFinderCondition sheet value copied from cfc-15.json)",
++  "levelRequired": 50,
++  "levelSync": 50,
++  "timeLimitMin": 90,
++  "allowUndersized": true,
++  "levelTier": "MEASURED (cfc-15.json client_sheet; levelSync column meaning INFERRED)",
++  "ilvlRequired": null,
++  "ilvlSync": null,
++  "ilvlTier": "OPEN (not read in cfc-15.json; not rescanned)"
++ },
++ "entryRequirements": {
++  "msqQuest": {
++   "id": 69409,
++   "tcName": "南方堡死戰",
++   "param": "INSTANCEDUNGEON0",
++   "order": 217
++  },
++  "cfcUnlockQuest": null,
++  "note": "quest INSTANCEDUNGEON0 parameter names this duty (parameter meaning INFERRED); CFC.UnlockQuest is empty. Entry gate for the local server: quest accepted + level >= levelRequired; AI companions are recruited for the missing party members (project amendment 2026-12-06)",
++  "tier": "INFERRED"
++ },
++ "finalBoss": {
++  "bnpcName": 2118,
++  "displayName": "莉維亞・薩斯・尤尼烏斯",
++  "nameVerdict": "confirmed",
++  "nameTier": "MEASURED (sheet text; row choice by observation)",
++  "nameBasis": "ContentTodo row 5 = 33505 打倒莉維亞 (per work/e26/plan/duty-bosses.md; substring of the name); BNpcName 2118 is the only row in 1043 with that name that is observed or placed (10290 迷執愛戀的莉維亞 is a different row)",
++  "bnpcBase": 14542,
++  "bnpcBaseTier": "INFERRED",
++  "bnpcBaseBasis": "observed in 1043, ModelChara 3592 rank 2; legacy 1438 (ModelChara 545, rank 2) and 2027 (ModelChara 0, rank 6) are not matched to a native object; 9020 helper",
++  "bnpcBaseCandidates": null,
++  "legacyBases": [
++   1438,
++   2027
++  ],
++  "helperBasesRejectedForDeathCredit": [
++   9020
++  ],
++  "placement": {
++   "instanceId": null,
++   "candidates": [
++    4302710,
++    4249676
++   ],
++   "file": "data/original-client/spawns/encounters/1043.json",
++   "tier": "legacy_layout_candidate, neither matched to a native object"
++  },
++  "placementNote": "placement evidence is kept separate from BNpcBase/ModelChara; no native BattleNPC instance exists in the client layout files (Codex native-audit, MEASURED, not rescanned)"
++ },
++ "completion": {
++  "status": "OPEN",
++  "finalDeathBinding": null,
++  "deathToClearLink": "OPEN: no local source ties an actor death to the duty clear (no ContentDirector script). Do not register",
++  "questStep": {
++   "quest": 69409,
++   "clearSequence": [
++    2
++   ],
++   "objectives": [
++    {
++     "seq": 2,
++     "result": 5010000,
++     "territories": [
++      1043
++     ],
++     "acceptsClear": true
++    }
++   ],
++   "note": "quest 69409 seq 2 -> SEQ_03",
++   "tier": "MEASURED (result-contracts/15.json from the Codex clear sequence)"
++  },
++  "holdReason": "multi-stage duty; terminal actor/phase not proven (no ObjectiveEnd link; text 33505 is the last objective row)",
++  "registrable": false
++ },
++ "presentationFlow": {
++  "winBgm": 18,
++  "bgmOverride": 148,
++  "winBgmTier": "MEASURED (InstanceContent sheet, docs/dungeon-audio.md)",
++  "clearBanner": {
++   "icon": 120022,
++   "tex": "ui/icon/120000/tc/120022_hr1.tex",
++   "note": "docs/presentation-requirements.md; which banner row/duration this duty uses is OPEN"
++  },
++  "cutsceneRow": 266,
++  "cutsceneTier": "INFERRED (entry vs clear unknown)",
++  "chest": {
++   "layoutMarkers": 4,
++   "tier": "client_layout markers only; loot table/distribution OPEN (see cfc-15.json coffers)"
++  },
++  "exit": {
++   "eobjBase": 2000139,
++   "tcName": "退出點",
++   "observed": [],
++   "tier": "observation_cluster where present; empty = OPEN"
++  },
++  "remaining": "stay-in-instance after the final hit, exit prompt (LogMessage 1538/2018/9590, Addon 3792/2545) and return-reward are not built here; need a live session"
++ },
++ "open": [
++  "death -> duty clear trigger (all)",
++  "multi-stage duty; terminal actor/phase not proven (no ObjectiveEnd link; text 33505 is the last objective row)",
++  "ilvl requirements not read",
++  "entrance PopRange/arrival position unknown-to-measure (cfc-15.json entrance tier INFERRED)"
++ ]
++}
+diff --git a/data/original-client/duties/e27-1/57.json b/data/original-client/duties/e27-1/57.json
+new file mode 100644
+index 0000000..854df4a
+--- /dev/null
++++ b/data/original-client/duties/e27-1/57.json
+@@ -0,0 +1,131 @@
++{
++ "schemaVersion": 1,
++ "tool": "e27-duty-1/2026-12-12",
++ "cfc": 57,
++ "status": "candidate-data; default-off; registered=false; engineering only; nothing verified in the client; BNpcName text verbatim from the installed TC sheet",
++ "registered": false,
++ "duty": {
++  "tcName": "泰坦討伐戰",
++  "dutyClass": "trial",
++  "territoryType": 1046,
++  "instanceContentRow": 20002,
++  "partySize": 4,
++  "parties": 1,
++  "rolesPerPartySheet": {
++   "tank": 1,
++   "healer": 1,
++   "melee": 1,
++   "ranged": 1
++  },
++  "rolesNote": "sheet value; order tank/healer/melee/ranged INFERRED",
++  "partySizeTier": "MEASURED (InstanceContent/ContentFinderCondition sheet value copied from cfc-57.json)",
++  "levelRequired": 34,
++  "levelSync": 36,
++  "timeLimitMin": 60,
++  "allowUndersized": true,
++  "levelTier": "MEASURED (cfc-57.json client_sheet; levelSync column meaning INFERRED)",
++  "ilvlRequired": null,
++  "ilvlSync": null,
++  "ilvlTier": "OPEN (not read in cfc-57.json; not rescanned)"
++ },
++ "entryRequirements": {
++  "msqQuest": {
++   "id": 66393,
++   "tcName": "憤怒土神泰坦",
++   "param": "INSTANCEDUNGEON0",
++   "order": 162
++  },
++  "cfcUnlockQuest": null,
++  "note": "quest INSTANCEDUNGEON0 parameter names this duty (parameter meaning INFERRED); CFC.UnlockQuest is empty. Entry gate for the local server: quest accepted + level >= levelRequired; AI companions are recruited for the missing party members (project amendment 2026-12-06)",
++  "tier": "INFERRED"
++ },
++ "finalBoss": {
++  "bnpcName": 1801,
++  "displayName": "泰坦",
++  "nameVerdict": "candidate",
++  "nameTier": "INFERRED",
++  "nameBasis": "InstanceContent row 57 Column38 = 6089 resolves to the unrelated BNpcName text 保鑣, so it is not a boss link for this trial; the name is chosen by text match with quest 66393 (打倒蠻神泰坦) and by in-territory observation. BNpcName 8350 has the identical text and is not observed here",
++  "bnpcBase": 246,
++  "bnpcBaseTier": "INFERRED",
++  "bnpcBaseBasis": "ModelChara 306 rank 2; legacy placement + observation + community BossMod T02TitanN agree. 434 is a ModelChara 480 helper carrying the same name; 1802 泰坦的核心 is a phase object, not the final",
++  "bnpcBaseCandidates": null,
++  "legacyBases": [
++   246
++  ],
++  "helperBasesRejectedForDeathCredit": [
++   434
++  ],
++  "placement": {
++   "instanceId": 4039257,
++   "layer": "legacy",
++   "file": "data/original-client/spawns/encounters/1046.json",
++   "group": null,
++   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++  },
++  "placementNote": "placement evidence is kept separate from BNpcBase/ModelChara; no native BattleNPC instance exists in the client layout files (Codex native-audit, MEASURED, not rescanned)"
++ },
++ "completion": {
++  "status": "CANDIDATE",
++  "finalDeathBinding": null,
++  "deathToClearLink": "OPEN: no local source ties an actor death to the duty clear (no ContentDirector script). Do not register",
++  "questStep": {
++   "quest": 66393,
++   "clearSequence": [
++    2
++   ],
++   "objectives": [
++    {
++     "seq": 2,
++     "result": 5010000,
++     "territories": [
++      1046
++     ],
++     "acceptsClear": true
++    }
++   ],
++   "note": "quest 66393 seq 2 -> SEQ_03",
++   "tier": "MEASURED (result-contracts/57.json from the Codex clear sequence)"
++  },
++  "holdReason": "death -> clear trigger OPEN",
++  "registrable": false
++ },
++ "presentationFlow": {
++  "winBgm": 18,
++  "bgmOverride": 157,
++  "winBgmTier": "MEASURED (InstanceContent sheet, docs/dungeon-audio.md)",
++  "clearBanner": {
++   "icon": 120022,
++   "tex": "ui/icon/120000/tc/120022_hr1.tex",
++   "note": "docs/presentation-requirements.md; which banner row/duration this duty uses is OPEN"
++  },
++  "cutsceneRow": 244,
++  "cutsceneTier": "INFERRED (entry vs clear unknown)",
++  "chest": {
++   "layoutMarkers": 2,
++   "tier": "client_layout markers only; loot table/distribution OPEN (see cfc-57.json coffers)"
++  },
++  "exit": {
++   "eobjBase": 2000139,
++   "tcName": "退出點",
++   "observed": [
++    {
++     "eobjBase": 2000139,
++     "tcName": "退出點",
++     "position": [
++      0.0,
++      0.0,
++      -10.0
++     ],
++     "tier": "observation_cluster"
++    }
++   ],
++   "tier": "observation_cluster where present; empty = OPEN"
++  },
++  "remaining": "stay-in-instance after the final hit, exit prompt (LogMessage 1538/2018/9590, Addon 3792/2545) and return-reward are not built here; need a live session"
++ },
++ "open": [
++  "death -> duty clear trigger (all)",
++  "ilvl requirements not read",
++  "entrance PopRange/arrival position unknown-to-measure (cfc-57.json entrance tier INFERRED)"
++ ]
++}
+diff --git a/data/original-client/duties/e27-1/58.json b/data/original-client/duties/e27-1/58.json
+new file mode 100644
+index 0000000..e55d9ed
+--- /dev/null
++++ b/data/original-client/duties/e27-1/58.json
+@@ -0,0 +1,128 @@
++{
++ "schemaVersion": 1,
++ "tool": "e27-duty-1/2026-12-12",
++ "cfc": 58,
++ "status": "candidate-data; default-off; registered=false; engineering only; nothing verified in the client; BNpcName text verbatim from the installed TC sheet",
++ "registered": false,
++ "duty": {
++  "tcName": "迦樓羅討伐戰",
++  "dutyClass": "trial",
++  "territoryType": 1047,
++  "instanceContentRow": 20003,
++  "partySize": 4,
++  "parties": 1,
++  "rolesPerPartySheet": {
++   "tank": 1,
++   "healer": 1,
++   "melee": 1,
++   "ranged": 1
++  },
++  "rolesNote": "sheet value; order tank/healer/melee/ranged INFERRED",
++  "partySizeTier": "MEASURED (InstanceContent/ContentFinderCondition sheet value copied from cfc-58.json)",
++  "levelRequired": 44,
++  "levelSync": 46,
++  "timeLimitMin": 60,
++  "allowUndersized": true,
++  "levelTier": "MEASURED (cfc-58.json client_sheet; levelSync column meaning INFERRED)",
++  "ilvlRequired": null,
++  "ilvlSync": null,
++  "ilvlTier": "OPEN (not read in cfc-58.json; not rescanned)"
++ },
++ "entryRequirements": {
++  "msqQuest": {
++   "id": 66055,
++   "tcName": "暴虐風神迦樓羅",
++   "param": "INSTANCEDUNGEON0",
++   "order": 198
++  },
++  "cfcUnlockQuest": null,
++  "note": "quest INSTANCEDUNGEON0 parameter names this duty (parameter meaning INFERRED); CFC.UnlockQuest is empty. Entry gate for the local server: quest accepted + level >= levelRequired; AI companions are recruited for the missing party members (project amendment 2026-12-06)",
++  "tier": "INFERRED"
++ },
++ "finalBoss": {
++  "bnpcName": 1644,
++  "displayName": "迦樓羅",
++  "nameVerdict": "candidate",
++  "nameTier": "INFERRED",
++  "nameBasis": "InstanceContent row 58 Column38 = 6910 resolves to the unrelated BNpcName text 直言不諱 赫羅德里克, so it is not a boss link; the name is chosen by text match with quest 66055 (成功打倒了迦樓羅) and observation. BNpcName 7893 and 9287 have the identical text",
++  "bnpcBase": 239,
++  "bnpcBaseTier": "INFERRED",
++  "bnpcBaseBasis": "ModelChara 303 rank 2; legacy + observation + community BossMod T03GarudaN agree. 1570 is a ModelChara 480 helper",
++  "bnpcBaseCandidates": null,
++  "legacyBases": [
++   239
++  ],
++  "helperBasesRejectedForDeathCredit": [
++   1570
++  ],
++  "placement": {
++   "instanceId": 4246177,
++   "layer": "legacy",
++   "file": "data/original-client/spawns/encounters/1047.json",
++   "group": null,
++   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++  },
++  "placementNote": "placement evidence is kept separate from BNpcBase/ModelChara; no native BattleNPC instance exists in the client layout files (Codex native-audit, MEASURED, not rescanned)"
++ },
++ "completion": {
++  "status": "CANDIDATE",
++  "finalDeathBinding": null,
++  "deathToClearLink": "OPEN: no local source ties an actor death to the duty clear (no ContentDirector script). Do not register",
++  "questStep": {
++   "quest": 66055,
++   "clearSequence": [
++    2
++   ],
++   "objectives": [
++    {
++     "seq": 2,
++     "result": 5010000,
++     "territories": [
++      1047
++     ],
++     "acceptsClear": true
++    },
++    {
++     "seq": 3,
++     "result": 5020000,
++     "territories": [
++      130
++     ],
++     "acceptsClear": false
++    }
++   ],
++   "note": "quest 66055 seq 2 -> SEQ_03",
++   "tier": "MEASURED (result-contracts/58.json from the Codex clear sequence)"
++  },
++  "holdReason": "death -> clear trigger OPEN",
++  "registrable": false
++ },
++ "presentationFlow": {
++  "winBgm": 18,
++  "bgmOverride": 155,
++  "winBgmTier": "MEASURED (InstanceContent sheet, docs/dungeon-audio.md)",
++  "clearBanner": {
++   "icon": 120022,
++   "tex": "ui/icon/120000/tc/120022_hr1.tex",
++   "note": "docs/presentation-requirements.md; which banner row/duration this duty uses is OPEN"
++  },
++  "cutsceneRow": 252,
++  "cutsceneTier": "INFERRED (entry vs clear unknown)",
++  "chest": {
++   "layoutMarkers": 2,
++   "tier": "client_layout markers only; loot table/distribution OPEN (see cfc-58.json coffers)"
++  },
++  "exit": {
++   "eobjBase": 2000139,
++   "tcName": "退出點",
++   "observed": [],
++   "tier": "observation_cluster where present; empty = OPEN"
++  },
++  "remaining": "stay-in-instance after the final hit, exit prompt (LogMessage 1538/2018/9590, Addon 3792/2545) and return-reward are not built here; need a live session"
++ },
++ "open": [
++  "death -> duty clear trigger (all)",
++  "ilvl requirements not read",
++  "entrance PopRange/arrival position unknown-to-measure (cfc-58.json entrance tier INFERRED)"
++ ]
++}
+diff --git a/data/original-client/duties/e27-1/6.json b/data/original-client/duties/e27-1/6.json
+new file mode 100644
+index 0000000..1915f6e
+--- /dev/null
++++ b/data/original-client/duties/e27-1/6.json
+@@ -0,0 +1,126 @@
++{
++ "schemaVersion": 1,
++ "tool": "e27-duty-1/2026-12-12",
++ "cfc": 6,
++ "status": "candidate-data; default-off; registered=false; engineering only; nothing verified in the client; BNpcName text verbatim from the installed TC sheet",
++ "registered": false,
++ "duty": {
++  "tcName": "名門府邸靜語莊園",
++  "dutyClass": "dungeon",
++  "territoryType": 1040,
++  "instanceContentRow": 6,
++  "partySize": 4,
++  "parties": 1,
++  "rolesPerPartySheet": {
++   "tank": 1,
++   "healer": 1,
++   "melee": 1,
++   "ranged": 1
++  },
++  "rolesNote": "sheet value; order tank/healer/melee/ranged INFERRED",
++  "partySizeTier": "MEASURED (InstanceContent/ContentFinderCondition sheet value copied from cfc-6.json)",
++  "levelRequired": 28,
++  "levelSync": 31,
++  "timeLimitMin": 90,
++  "allowUndersized": true,
++  "levelTier": "MEASURED (cfc-6.json client_sheet; levelSync column meaning INFERRED)",
++  "ilvlRequired": null,
++  "ilvlSync": null,
++  "ilvlTier": "OPEN (not read in cfc-6.json; not rescanned)"
++ },
++ "entryRequirements": {
++  "msqQuest": {
++   "id": 66337,
++   "tcName": "達爾坦庫爾家的悲劇",
++   "param": "INSTANCEDUNGEON0",
++   "order": 141
++  },
++  "cfcUnlockQuest": null,
++  "note": "quest INSTANCEDUNGEON0 parameter names this duty (parameter meaning INFERRED); CFC.UnlockQuest is empty. Entry gate for the local server: quest accepted + level >= levelRequired; AI companions are recruited for the missing party members (project amendment 2026-12-06)",
++  "tier": "INFERRED"
++ },
++ "finalBoss": {
++  "bnpcName": 422,
++  "displayName": "阿芒迪娜女士",
++  "nameVerdict": "confirmed",
++  "nameTier": "MEASURED value; column meaning INFERRED",
++  "nameBasis": "InstanceContent row 6 Column38 = 422 and the BNpcName 422 text; also BNpcName 2917 has the identical text (only 422 is observed/placed in 1040)",
++  "bnpcBase": 14504,
++  "bnpcBaseTier": "INFERRED",
++  "bnpcBaseBasis": "observed in 1040 (16 observation rows); legacy Sapphire 3.3 base 255 uses the same ModelChara 18, a renumbered id; legacy ids must not be used for death credit",
++  "bnpcBaseCandidates": null,
++  "legacyBases": [
++   255
++  ],
++  "helperBasesRejectedForDeathCredit": [],
++  "placement": {
++   "instanceId": 3632938,
++   "layer": "LVD_BNPC_BossBattle",
++   "file": "data/original-client/spawns/encounters/1040.json",
++   "group": "1040.ambient.422.255",
++   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++  },
++  "placementNote": "placement evidence is kept separate from BNpcBase/ModelChara; no native BattleNPC instance exists in the client layout files (Codex native-audit, MEASURED, not rescanned)"
++ },
++ "completion": {
++  "status": "BOUND-CANDIDATE",
++  "finalDeathBinding": null,
++  "deathToClearLink": "OPEN: no local source ties an actor death to the duty clear (no ContentDirector script). Do not register",
++  "questStep": {
++   "quest": 66337,
++   "clearSequence": [
++    2
++   ],
++   "objectives": [
++    {
++     "seq": 2,
++     "result": 5010000,
++     "territories": [
++      1040
++     ],
++     "acceptsClear": true
++    },
++    {
++     "seq": 3,
++     "result": 5020000,
++     "territories": [
++      148
++     ],
++     "acceptsClear": false
++    }
++   ],
++   "note": "quest 66337 seq 2 -> SEQ_03; journal says 擊敗阿芒迪娜夫人 (journal string differs from the BNpcName text; the display uses the sheet)",
++   "tier": "MEASURED (result-contracts/6.json from the Codex clear sequence)"
++  },
++  "holdReason": "death -> clear trigger OPEN",
++  "registrable": false
++ },
++ "presentationFlow": {
++  "winBgm": 18,
++  "bgmOverride": 0,
++  "winBgmTier": "MEASURED (InstanceContent sheet, docs/dungeon-audio.md)",
++  "clearBanner": {
++   "icon": 120022,
++   "tex": "ui/icon/120000/tc/120022_hr1.tex",
++   "note": "docs/presentation-requirements.md; which banner row/duration this duty uses is OPEN"
++  },
++  "cutsceneRow": 18,
++  "cutsceneTier": "INFERRED (entry vs clear unknown)",
++  "chest": {
++   "layoutMarkers": 10,
++   "tier": "client_layout markers only; loot table/distribution OPEN (see cfc-6.json coffers)"
++  },
++  "exit": {
++   "eobjBase": 2000139,
++   "tcName": "退出點",
++   "observed": [],
++   "tier": "observation_cluster where present; empty = OPEN"
++  },
++  "remaining": "stay-in-instance after the final hit, exit prompt (LogMessage 1538/2018/9590, Addon 3792/2545) and return-reward are not built here; need a live session"
++ },
++ "open": [
++  "death -> duty clear trigger (all)",
++  "ilvl requirements not read",
++  "entrance PopRange/arrival position unknown-to-measure (cfc-6.json entrance tier INFERRED)"
++ ]
++}
+diff --git a/data/original-client/duties/e27-1/8.json b/data/original-client/duties/e27-1/8.json
+new file mode 100644
+index 0000000..b994c7d
+--- /dev/null
++++ b/data/original-client/duties/e27-1/8.json
+@@ -0,0 +1,142 @@
++{
++ "schemaVersion": 1,
++ "tool": "e27-duty-1/2026-12-12",
++ "cfc": 8,
++ "status": "candidate-data; default-off; registered=false; engineering only; nothing verified in the client; BNpcName text verbatim from the installed TC sheet",
++ "registered": false,
++ "duty": {
++  "tcName": "休養勝地布雷福洛克斯野營地",
++  "dutyClass": "dungeon",
++  "territoryType": 1041,
++  "instanceContentRow": 8,
++  "partySize": 4,
++  "parties": 1,
++  "rolesPerPartySheet": {
++   "tank": 1,
++   "healer": 1,
++   "melee": 1,
++   "ranged": 1
++  },
++  "rolesNote": "sheet value; order tank/healer/melee/ranged INFERRED",
++  "partySizeTier": "MEASURED (InstanceContent/ContentFinderCondition sheet value copied from cfc-8.json)",
++  "levelRequired": 32,
++  "levelSync": 34,
++  "timeLimitMin": 90,
++  "allowUndersized": true,
++  "levelTier": "MEASURED (cfc-8.json client_sheet; levelSync column meaning INFERRED)",
++  "ilvlRequired": null,
++  "ilvlSync": null,
++  "ilvlTier": "OPEN (not read in cfc-8.json; not rescanned)"
++ },
++ "entryRequirements": {
++  "msqQuest": {
++   "id": 66368,
++   "tcName": "布雷福洛克斯的乳酪",
++   "param": "INSTANCEDUNGEON0",
++   "order": 152
++  },
++  "cfcUnlockQuest": null,
++  "note": "quest INSTANCEDUNGEON0 parameter names this duty (parameter meaning INFERRED); CFC.UnlockQuest is empty. Entry gate for the local server: quest accepted + level >= levelRequired; AI companions are recruited for the missing party members (project amendment 2026-12-06)",
++  "tier": "INFERRED"
++ },
++ "finalBoss": {
++  "bnpcName": 1279,
++  "displayName": "阿傑特",
++  "nameVerdict": "confirmed",
++  "nameTier": "MEASURED value; column meaning INFERRED",
++  "nameBasis": "InstanceContent row 8 Column38 = 1279, unique BNpcName text",
++  "bnpcBase": null,
++  "bnpcBaseTier": "OPEN",
++  "bnpcBaseBasis": "three same-model (ModelChara 230) 1279 bodies: 428 and 429 (rank 2), 989 (rank 0) in legacy layout; observed 429 x10, 989 x2, 14533 x9; 14533 is the 7.3-era renumbered rank 2 candidate (community BossMod module D074Aiatar, reference only); 9020 is a helper",
++  "bnpcBaseCandidates": [
++   428,
++   429,
++   989,
++   14533
++  ],
++  "legacyBases": [
++   428,
++   429,
++   989
++  ],
++  "helperBasesRejectedForDeathCredit": [
++   9020
++  ],
++  "placement": {
++   "instanceId": null,
++   "candidates": [
++    3977791,
++    3977798,
++    3992822
++   ],
++   "file": "data/original-client/spawns/encounters/1041.json",
++   "tier": "legacy_layout_candidate, three placements, none selected"
++  },
++  "placementNote": "placement evidence is kept separate from BNpcBase/ModelChara; no native BattleNPC instance exists in the client layout files (Codex native-audit, MEASURED, not rescanned)"
++ },
++ "completion": {
++  "status": "OPEN",
++  "finalDeathBinding": null,
++  "deathToClearLink": "OPEN: no local source ties an actor death to the duty clear (no ContentDirector script). Do not register",
++  "questStep": {
++   "quest": 66368,
++   "clearSequence": [
++    3
++   ],
++   "objectives": [
++    {
++     "seq": 3,
++     "result": 5010000,
++     "territories": [
++      1041
++     ],
++     "acceptsClear": true
++    }
++   ],
++   "note": "quest 66368 seq 3 -> SEQ_04",
++   "tier": "MEASURED (result-contracts/8.json from the Codex clear sequence)"
++  },
++  "holdReason": "three same-name legacy final instances and more than one observed rank 2 base; which body is terminal is OPEN",
++  "registrable": false
++ },
++ "presentationFlow": {
++  "winBgm": 18,
++  "bgmOverride": 0,
++  "winBgmTier": "MEASURED (InstanceContent sheet, docs/dungeon-audio.md)",
++  "clearBanner": {
++   "icon": 120022,
++   "tex": "ui/icon/120000/tc/120022_hr1.tex",
++   "note": "docs/presentation-requirements.md; which banner row/duration this duty uses is OPEN"
++  },
++  "cutsceneRow": 183,
++  "cutsceneTier": "INFERRED (entry vs clear unknown)",
++  "chest": {
++   "layoutMarkers": 11,
++   "tier": "client_layout markers only; loot table/distribution OPEN (see cfc-8.json coffers)"
++  },
++  "exit": {
++   "eobjBase": 2000139,
++   "tcName": "退出點",
++   "observed": [
++    {
++     "eobjBase": 2000139,
++     "tcName": "退出點",
++     "position": [
++      -11.874,
++      35.5,
++      -235.032
++     ],
++     "tier": "observation_cluster"
++    }
++   ],
++   "tier": "observation_cluster where present; empty = OPEN"
++  },
++  "remaining": "stay-in-instance after the final hit, exit prompt (LogMessage 1538/2018/9590, Addon 3792/2545) and return-reward are not built here; need a live session"
++ },
++ "open": [
++  "death -> duty clear trigger (all)",
++  "three same-name legacy final instances and more than one observed rank 2 base; which body is terminal is OPEN",
++  "ilvl requirements not read",
++  "entrance PopRange/arrival position unknown-to-measure (cfc-8.json entrance tier INFERRED)"
++ ]
++}
+diff --git a/tests/E27Duty1/test_duty_bosses.py b/tests/E27Duty1/test_duty_bosses.py
+new file mode 100644
+index 0000000..c4e3401
+--- /dev/null
++++ b/tests/E27Duty1/test_duty_bosses.py
+@@ -0,0 +1,66 @@
++"""Offline tests for data/original-client/duties/e27-1 (run: python -I -B -X utf8 tests/E27Duty1/test_duty_bosses.py)."""
++import copy
++import json
++import shutil
++import sys
++import tempfile
++import unittest
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[2]
++sys.path.insert(0, str(ROOT / "tools" / "e27"))
++import check_duty_bosses as checker  # noqa: E402
++
++FILES = ROOT / "data/original-client/duties/e27-1"
++
++
++class DutyBosses(unittest.TestCase):
++    def test_current_data_passes(self):
++        checked, issues = checker.check(ROOT, checker.TABLES)
++        self.assertEqual(issues, [])
++        self.assertEqual(sorted(c["route"] for c in checked), sorted(f"cfc-{n}" for n in (6, 8, 57, 11, 58, 15)))
++
++    def test_all_default_off(self):
++        for path in FILES.glob("*.json"):
++            d = json.loads(path.read_text("utf-8"))
++            self.assertFalse(d["registered"])
++            self.assertFalse(d["completion"]["registrable"])
++            self.assertIsNone(d["completion"]["finalDeathBinding"])
++
++    def test_open_holds(self):
++        by = {json.loads(p.read_text("utf-8"))["cfc"]: json.loads(p.read_text("utf-8")) for p in FILES.glob("*.json")}
++        self.assertEqual(by[8]["completion"]["status"], "OPEN")
++        self.assertIsNone(by[8]["finalBoss"]["bnpcBase"])
++        self.assertEqual(by[15]["completion"]["status"], "OPEN")
++
++    def negative(self, mutate):
++        tmp = Path(tempfile.mkdtemp())
++        try:
++            for sub in ("duties/e27-1", "duties/result-contracts"):
++                shutil.copytree(ROOT / "data/original-client" / sub, tmp / "data/original-client" / sub)
++            (tmp / "data/original-client/spawns/encounters").mkdir(parents=True)
++            for n in (1040, 1041, 1042, 1043, 1046, 1047):
++                shutil.copy(ROOT / f"data/original-client/spawns/encounters/{n}.json", tmp / f"data/original-client/spawns/encounters/{n}.json")
++            target = tmp / "data/original-client/duties/e27-1/6.json"
++            d = json.loads(target.read_text("utf-8"))
++            mutate(d)
++            target.write_text(json.dumps(d, ensure_ascii=False), "utf-8")
++            return checker.check(tmp, checker.TABLES)[1]
++        finally:
++            shutil.rmtree(tmp, ignore_errors=True)
++
++    def test_wrong_display_name_rejected(self):
++        issues = self.negative(lambda d: d["finalBoss"].update(displayName="阿芒迪娜夫人"))
++        self.assertTrue(any(i["field"] == "displayName" for i in issues))
++
++    def test_helper_base_rejected(self):
++        issues = self.negative(lambda d: d["finalBoss"].update(bnpcBase=434))
++        self.assertTrue(any(i["field"] == "bnpcBase" for i in issues))
++
++    def test_registered_rejected(self):
++        issues = self.negative(lambda d: d.update(registered=True))
++        self.assertTrue(any(i["field"] == "registered" for i in issues))
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/tools/e27/check_duty_bosses.py b/tools/e27/check_duty_bosses.py
+new file mode 100644
+index 0000000..debbb5a
+--- /dev/null
++++ b/tools/e27/check_duty_bosses.py
+@@ -0,0 +1,89 @@
++"""Check data/original-client/duties/e27-1/*.json against the installed TC sheets (names verbatim, same rule as
++tools/job_audit/check_enemy_names.py: displayed name must equal BNpcName Column0 of the bound row).
++
++Read-only. Usage: python tools/e27/check_duty_bosses.py [--tables DIR] [--root DIR]
++Exit code 1 on any issue.
++"""
++import argparse
++import json
++import sys
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[2]
++sys.path.insert(0, str(ROOT / "tools" / "job_audit"))
++from local_excel import read_sheet  # noqa: E402
++
++TABLES = Path("D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd")
++HELPER_MODEL = 480  # ModelChara 480 helper actors (duty-bosses.md section 2.3, MEASURED)
++
++
++def check(root, tables):
++    names = read_sheet(tables, "BNpcName", source_columns={0})
++    bases = read_sheet(tables, "BNpcBase")
++    texts = None
++    issues, checked = [], []
++    for path in sorted((root / "data/original-client/duties/e27-1").glob("*.json")):
++        d = json.loads(path.read_text("utf-8"))
++        cfc = d["cfc"]
++        where = f"cfc-{cfc}"
++        boss = d["finalBoss"]
++        native = names.rows.get(boss["bnpcName"], {}).get("Column0")
++        if not native or native != boss["displayName"]:
++            issues.append(dict(route=where, field="displayName", bnpcName=boss["bnpcName"], expected=native))
++        checked.append(dict(route=where, bnpcName=boss["bnpcName"], display=boss["displayName"]))
++        if d.get("registered") is not False or d["completion"].get("registrable") is not False:
++            issues.append(dict(route=where, field="registered", expected="false until a live session proves the clear trigger"))
++        if d["completion"].get("finalDeathBinding") is not None:
++            issues.append(dict(route=where, field="finalDeathBinding", expected=None))
++        base = boss.get("bnpcBase")
++        if base is not None:
++            row = bases.rows.get(base)
++            if row is None:
++                issues.append(dict(route=where, field="bnpcBase", missing=base))
++            else:
++                if row["Column3"] == HELPER_MODEL:
++                    issues.append(dict(route=where, field="bnpcBase", helperModel=base))
++                if row["Column10"] != 2:
++                    issues.append(dict(route=where, field="bnpcBase rank", base=base, rank=row["Column10"], expected=2))
++        for helper in boss["helperBasesRejectedForDeathCredit"]:
++            if helper == base or helper in (boss.get("bnpcBaseCandidates") or []):
++                issues.append(dict(route=where, field="helper listed as boss", base=helper))
++            if helper not in bases.rows:
++                issues.append(dict(route=where, field="helper base", missing=helper))
++        for candidate in boss.get("bnpcBaseCandidates") or []:
++            if candidate not in bases.rows:
++                issues.append(dict(route=where, field="bnpcBaseCandidates", missing=candidate))
++        # placement instance ids must exist in the repo encounter file (placement evidence kept apart from the base)
++        place = boss["placement"]
++        enc = root / place["file"]
++        text = enc.read_text("utf-8") if enc.exists() else None
++        if text is None:
++            issues.append(dict(route=where, field="placement.file", missing=place["file"]))
++        else:
++            for iid in ([place["instanceId"]] if place.get("instanceId") else place.get("candidates", [])):
++                if str(iid) not in text:
++                    issues.append(dict(route=where, field="placement instance", missing=iid))
++        # internal consistency with the Codex contract
++        contract = root / f"data/original-client/duties/result-contracts/{cfc}.json"
++        if contract.exists():
++            c = json.loads(contract.read_text("utf-8"))
++            q = d["completion"]["questStep"]
++            if q["quest"] != c["quest"] or q["clearSequence"] != c["clearSequence"] or d["duty"]["partySize"] != c["partySize"]:
++                issues.append(dict(route=where, field="result-contract mismatch"))
++        if d["completion"]["status"] == "BOUND-CANDIDATE" and (base is None or boss["nameVerdict"] != "confirmed"):
++            issues.append(dict(route=where, field="status", expected="BOUND-CANDIDATE needs a confirmed name and one base"))
++    return checked, issues
++
++
++def main():
++    parser = argparse.ArgumentParser()
++    parser.add_argument("--tables", type=Path, default=TABLES)
++    parser.add_argument("--root", type=Path, default=ROOT)
++    args = parser.parse_args()
++    checked, issues = check(args.root, args.tables)
++    print(json.dumps(dict(checked=len(checked), issues=issues), ensure_ascii=False, indent=1))
++    return 1 if issues else 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())

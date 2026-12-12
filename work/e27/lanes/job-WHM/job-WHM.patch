@@ -1,0 +1,3963 @@
+diff --git a/tools/e27-job-WHM/build_whm_quests.py b/tools/e27-job-WHM/build_whm_quests.py
+new file mode 100644
+--- /dev/null
++++ b/tools/e27-job-WHM/build_whm_quests.py
+@@ -0,0 +1,178 @@
++#!/usr/bin/env python3
++"""E27 lane job-WHM: derive per-quest inventory files for the WHM (白魔道士) job quest chain Lv30-50 from the
++existing local data (DATA ONLY; nothing here was run in the client or server).
++
++usage (repo root as cwd): python -I -B -X utf8 tools/e27-job-WHM/build_whm_quests.py [OUT_ROOT]
++Reads data/original-client/quests/{class-CNJ-WHM,definitions-e25d,coverage-arr-e25d,kill-bindings-e25d}.json,
++data/original-client/quest-battles/<id>.json, data/original-client/progression/CNJ.json.
++Writes OUT_ROOT/data/original-client/quests/e27-job-WHM/<questId>.json + register.json + inventory.json (default OUT_ROOT = cwd).
++Output is deterministic; check_whm_quests.py re-derives and compares.
++"""
++import json, os, sys
++
++Q = 'data/original-client/quests/'
++AUTHORED = [65977, 66615, 66616, 66617, 66618, 66619, 66620]   # WHM job-quest chain Lv30-50 (66615 = CNJ->WHM unlock quest)
++INVENTORY_ONLY = {                                              # listed in inventory.json / STATUS.md, no definition file
++    65629: 'CNJ class chain Lv20 (lane class-CNJ-WHM; prerequisite of 65976)',
++    65976: 'CNJ class chain Lv25 (lane class-CNJ-WHM; prerequisite of 65977)',
++    66049: 'MSQ 青葉的思考 Lv20 (MSQ lane; second prerequisite of 66615)',
++    66660: 'relic 復甦的上古武器（酒神杖） Lv50 (relic chain; also needs 66241 and instance-entry)',
++    67255: '不淨之物 Lv50 (follows 66620, also needs 65964; story follow-up, not part of the job chain itself)',
++}
++SERVED = {'guild-join', 'scene-zone-move', 'hand-over', 'cutscene'}   # mirrors ClientQuests.FrontServedCapabilities (checker parses the source)
++
++EXTRA = {
++    66049: ['its prerequisites 66219/66220/66221 are data-ready:cutscene but reach 66216-66218 (前行之路, quest-battle) - coverage-arr-e25d reachableNewCharacter false'],
++    66660: ['needs 66241 (傳說中的武器工匠) and instance-entry/eobj-interact/hand-over; scene map order-dp only (coverage)'],
++    67255: ['also needs 65964 (希望的燈火, cutscene, listed-held) and event-enemies kill (BNpcBase 4683 -> 披甲戰士 4080, Garland T3 INFERRED); coverage: kill K2 OPEN, order-dp only'],
++    65977: ['prerequisites 65629 (CNJ Lv20, event-enemies) and 65976 (CNJ Lv25, quest-battle 56) are not front-served',
++            'kill name 污濁的土元精 (BNpcName 134) is Garland T3 INFERRED (IC-E25D-KILL-1), not a TC-sheet placement binding',
++            'quest battle 17 (territory 235): enemies/allies are REFERENCE tier; win/lose is 改編',
++            'reward action 135 中療傷 is client-gated; the packet that sets the quest-completed flag is UNKNOWN (progression CNJ clientGates.questGatedNote)'],
++    66615: ['prerequisite 66049 青葉的思考 (cutscene only) is itself unreachable: its prerequisites 66219/66220/66221 need 66216-66218 (quest-battle) per coverage-arr-e25d',
++            'quest battle 75 (territory 319) is not served; scene mapping order-dp only',
++            'grants the WHM job (jobQuest.unlocksJob WHM) and 白魔道士之證 (otherReward 15, soul crystal item 4547): the job-change rule belongs to the integrator (src/Reimagined.Runs/ClassAdvance.cs is untracked at HEAD) - OPEN',
++            'issuer 1000692 @133 differs from receiver 1006751 @153 (turn-in in another territory)'],
++    66616: ['kill 慍怒元精 (BNpcBase 1937 -> BNpcName 2043) is Garland T3 INFERRED',
++            'todo text carries an unresolved 〔…〕 BNpcName macro', 'event-enemies is not served'],
++    66617: ['seq 2 enemy group has BNpcBase 1938 (no name binding) and 1939 (-> 2045, Garland T3 INFERRED): 1938 stays unnamed (OPEN)',
++            'scene mapping order-dp only (coverage)'],
++    66618: ['eobj-interact (墓碑 x3 with emote 祈禱) is not served; the deliver-item step mixes with it; scenes mapped by order alone (order-dp)',
++            'todo texts carry unresolved 〔…〕 macros'],
++    66619: ['kill 紅腹盜墓蜂兵 (BNpcBase 1940/1941/1942 -> BNpcName 2046/2047/2048) is Garland T3 INFERRED',
++            'event-enemies is not served; scene mapping order-dp only'],
++    66620: ['quest battle 76 (territory 320, levelSync 50) is not served; eobj-interact for the first step is not served',
++            'action 140 天賜祝福 is client-gated (flag packet UNKNOWN); reward 白宗裝備箱（品級90） is an item row, box contents not inventoried'],
++}
++
++
++def load(p):
++    with open(p, encoding='utf8') as f:
++        return json.load(f)
++
++
++def dump(path, obj):
++    with open(path, 'w', encoding='utf8', newline='\n') as f:
++        json.dump(obj, f, ensure_ascii=False, indent=1)
++        f.write('\n')
++
++
++def derive():
++    """Return {file name: object} for all outputs."""
++    cls = {q['questId']: q for q in load(Q + 'class-CNJ-WHM.json')['quests']}
++    defs = {q['questId']: q for q in load(Q + 'definitions-e25d.json')['quests']}
++    cov = {q['questId']: q for q in load(Q + 'coverage-arr-e25d.json')['quests']}
++    kb = load(Q + 'kill-bindings-e25d.json')['bindings']
++    gated = {g['unlockLink']: g for g in load('data/original-client/progression/CNJ.json')['clientGates']['questGated']}
++    inv, files = [], {}
++    for qid in AUTHORED + list(INVENTORY_ONLY):
++        c, cv, d = cls.get(qid), cov[qid], defs.get(qid)
++        if c is None:   # msq quest: minimal row from definitions-e25d (not in the class file)
++            r = d['requirements']
++            inv.append({'questId': qid, 'name': d['name'], 'level': d['level'], 'chainRole': 'external', 'inventoryOnlyReason': INVENTORY_ONLY[qid],
++                        'requirements': {'previous': [{'id': i} for i in r['previous']], 'previousJoin': r['previousJoin']},
++                        'issuer': {'id': d['issuer']['enpcBaseId'], 'name': d['issuer']['name'], 'territoryId': d['issuer']['territoryId']},
++                        'receiver': {'id': d['receiver']['enpcBaseId'], 'name': d['receiver']['name'], 'territoryId': d['receiver']['territoryId']},
++                        'steps': [{'type': s['type']} for s in d['steps']], 'questBattles': [], 'rewards': {'action': None, 'otherReward': None},
++                        'capabilities': cv['capabilities'], 'laneBlockers': list(cv['blockedBy']) + EXTRA.get(qid, [])})
++            continue
++        rw = c['rewards']
++        qbs = []
++        for qb in c['questBattles']:
++            f = load('data/original-client/quest-battles/%d.json' % qb['questBattleId'])
++            qbs.append({
++                'questBattleId': qb['questBattleId'], 'territoryIds': f['territory']['territoryTypeIds'],
++                'levelSync': f['sheet']['levelSync'], 'timeLimitSheet': f['sheet']['timeLimit'], 'label': 'client-sheet',
++                'entry': {'scenes': f['entry']['scenes'], 'actorId': f['entry']['actor']['id'], 'actorName': f['entry']['actor']['name'],
++                          'confidence': f['entry']['confidence'], 'basis': f['entry']['basis']},
++                'alliesReference': [[a['param'], a['nameCandidate']['displayNameTC'], a['nameCandidate']['bnpcNameId']] for a in f['allies']['layout'] if a.get('nameCandidate')],
++                'enemiesReference': [[e['param'], e['nameCandidate']['displayNameTC'], e['nameCandidate']['bnpcNameId'], e.get('wave')] for e in f['enemies']['layout'] if e.get('nameCandidate')],
++                'referenceTier': 'REFERENCE only (SapphireServer legacy layout, BNpcName read by id from the TC sheet); not placement evidence',
++                'winLose': '改編 (adapted; no source)',
++            })
++        steps = []
++        for s in c['steps']:
++            steps.append({
++                'seq': s['seq'], 'type': s['type'],
++                'actors': [{'role': a.get('role'), 'id': a.get('id'), 'name': a.get('name'), 'territoryId': a.get('territoryId')} for a in s.get('actors', [])],
++                'todos': [{'text': t['text'], 'textHasBNpcNameMacro': t.get('textHasBNpcNameMacro'), 'qty': t.get('qty'),
++                           'areaLevelRows': t.get('areaLevelRows')} for t in s.get('todos', [])],
++                'killBindings': [{k: b[k] for k in ('bnpcBaseId', 'layoutLevelRow', 'bnpcNameId', 'name', 'territories', 'tier', 'label')}
++                                 for b in kb if b['questId'] == qid and b['seq'] == s['seq']],
++                'journalText': (s.get('journalText') or {}).get('text'),
++                'journalMapping': (s.get('journalText') or {}).get('mappingLabel'),
++            })
++        blockers = list(cv.get('blockedBy') or [])
++        blockers += ['capability %s is not in FrontServedCapabilities' % cap for cap in cv['capabilities'] if cap not in SERVED]
++        blockers += EXTRA.get(qid, [])
++        rec = {
++            'schema': 'e27-job-whm-quest/1',
++            'enabled': False, 'registered': False, 'live': False,
++            'status': 'DATA ONLY. Derived from local sheets and decoded scripts; nothing here was run in the client or the server.',
++            'questId': qid, 'name': c['name'], 'nativeId': c['nativeId'], 'level': c['level'], 'genre': c['genre'],
++            'journalCategory': c['journalCategory'], 'placeName': c['placeName'],
++            'chainRole': 'WHM job-quest chain Lv30-50' if qid in AUTHORED else 'external prerequisite or out-of-chain',
++            'requirements': {
++                'classJobRequiredId': c['requirements']['classJobRequiredId'], 'classJobCategory': c['requirements']['classJobCategory'],
++                'previous': [{'id': p['id'], 'name': p['name']} for p in c['requirements']['previousQuests']],
++                'previousJoin': c['requirements']['previousQuestJoin'], 'label': 'client-sheet'},
++            'issuer': {k: c['issuer'].get(k) for k in ('id', 'name', 'title', 'territoryId', 'territoryName', 'levelId', 'position')} if c['issuer'] else None,
++            'receiver': {k: c['receiver'].get(k) for k in ('id', 'name', 'title', 'territoryId', 'territoryName', 'levelId', 'position')} if c['receiver'] else None,
++            'actorLabel': 'client-sheet',
++            'steps': steps,
++            'rewards': {
++                'gil': rw['gil'], 'expFactor': rw['expFactor'], 'expAmount': None,
++                'expAmountNote': 'only ExpFactor is a sheet value; the amount needs ParamGrow (OPEN)',
++                'items': [{'itemId': i['itemId'], 'name': i['name'], 'count': i['count']} for i in rw['items']],
++                'optionalItems': [{'itemId': i['itemId'], 'name': i['name'], 'count': i['count']} for i in rw['optionalItems']],
++                'action': rw['action'], 'otherReward': rw['otherReward'], 'unlocks': rw['unlocks'], 'label': 'client-sheet'},
++            'unlockParams': c['unlockParams'],
++            'jobQuest': [j for j in c['jobQuest'] if j['abbr'] == 'WHM'],
++            'progressionGate': gated.get(qid),
++            'questBattles': qbs,
++            'capabilities': cv['capabilities'],
++            'coverageStatus': cv['status'], 'coverageBlockedBy': cv['blockedBy'],
++            'definitionRef': {'file': Q + 'definitions-e25d.json', 'questId': qid, 'present': d is not None,
++                              'gates': d.get('gates') if d else None,
++                              'sceneMapFile': (Q + d['sceneMapFile']) if d and d.get('sceneMapFile') else None},
++            'completeness': c['completeness'],
++            'laneBlockers': list(dict.fromkeys(blockers)),
++            'registerEligible': False,
++        }
++        if qid in INVENTORY_ONLY:
++            rec['inventoryOnlyReason'] = INVENTORY_ONLY[qid]
++        else:
++            files['%d.json' % qid] = rec
++        inv.append(rec)
++    auth = [r for r in inv if r['questId'] in AUTHORED]
++    files['register.json'] = {
++        'schema': 'e27-lane-register/1', 'lane': 'job-WHM', 'enabled': False,
++        'note': 'quest ids whose every capability is in FrontServedCapabilities, whose prerequisites are reachable the same way and that have no lane blocker. '
++                'Empty means: nothing is safe to register.',
++        'quests': [r['questId'] for r in auth if set(r['capabilities']) <= SERVED and not r['laneBlockers']],
++        'held': {str(r['questId']): r['laneBlockers'] for r in auth},
++    }
++    files['inventory.json'] = {'schema': 'e27-job-whm-inventory/1', 'quests': [{
++        'questId': r['questId'], 'name': r['name'], 'level': r['level'], 'authored': r['questId'] in AUTHORED,
++        'previous': [p['id'] for p in r['requirements']['previous']], 'previousJoin': r['requirements']['previousJoin'],
++        'issuer': r['issuer'] and [r['issuer']['id'], r['issuer']['name'], r['issuer']['territoryId']],
++        'receiver': r['receiver'] and [r['receiver']['id'], r['receiver']['name'], r['receiver']['territoryId']],
++        'stepTypes': [s['type'] for s in r['steps']] + (['quest-battle:' + ','.join(str(b['questBattleId']) for b in r['questBattles'])] if r['questBattles'] else []),
++        'actionGranted': r['rewards']['action'], 'otherReward': r['rewards']['otherReward'],
++        'capabilities': r['capabilities'], 'laneBlockerCount': len(r['laneBlockers']),
++        'inventoryOnlyReason': r.get('inventoryOnlyReason')} for r in inv]}
++    return files
++
++
++def main():
++    out = sys.argv[1] if len(sys.argv) > 1 else '.'
++    od = os.path.join(out, Q, 'e27-job-WHM')
++    os.makedirs(od, exist_ok=True)
++    files = derive()
++    for name, obj in files.items():
++        dump(os.path.join(od, name), obj)
++    print('wrote', len(files), 'files to', od, '| register quests:', files['register.json']['quests'])
++
++
++if __name__ == '__main__':
++    main()
+diff --git a/tools/e27-job-WHM/check_whm_quests.py b/tools/e27-job-WHM/check_whm_quests.py
+new file mode 100644
+--- /dev/null
++++ b/tools/e27-job-WHM/check_whm_quests.py
+@@ -0,0 +1,105 @@
++#!/usr/bin/env python3
++"""Checker for lane job-WHM (engineering check of DATA ONLY files; says nothing about client behaviour).
++
++usage (repo root as cwd): python -I -B -X utf8 tools/e27-job-WHM/check_whm_quests.py [OUT_ROOT]
++OUT_ROOT = directory holding data/original-client/quests/e27-job-WHM (default cwd). Sources are always read from cwd.
++Exit 0 = all checks pass.
++"""
++import importlib.util, json, os, re, sys
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++Q = 'data/original-client/quests/'
++fails = []
++
++
++def check(cond, msg):
++    if not cond:
++        fails.append(msg)
++
++
++def load(p):
++    with open(p, encoding='utf8') as f:
++        return json.load(f)
++
++
++def main():
++    out = sys.argv[1] if len(sys.argv) > 1 else '.'
++    od = os.path.join(out, Q, 'e27-job-WHM')
++    spec = importlib.util.spec_from_file_location('build_whm_quests', os.path.join(HERE, 'build_whm_quests.py'))
++    b = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(b)
++
++    # 1. served set parsed from the source, not hard-coded
++    src = open('src/Reimagined.Runs/ClientQuests.cs', encoding='utf8').read()
++    m = re.search(r'FrontServedCapabilities\s*=\s*new HashSet<string>[^{]*\{([^}]*)\}', src)
++    check(m is not None, 'cannot parse FrontServedCapabilities from ClientQuests.cs')
++    served = set(re.findall(r'"([^"]+)"', m.group(1))) if m else set()
++    check(served == b.SERVED, 'builder SERVED %s != ClientQuests.cs %s (regenerate: served set changed)' % (sorted(b.SERVED), sorted(served)))
++
++    # 2. files are inert and match the sources
++    cls = {q['questId']: q for q in load(Q + 'class-CNJ-WHM.json')['quests']}
++    gated = {g['unlockLink']: g for g in load('data/original-client/progression/CNJ.json')['clientGates']['questGated']}
++    want_action = {65977: (135, '中療傷'), 66615: (136, '神速詠唱'), 66616: (137, '再生'), 66617: (131, '大療傷'), 66619: (139, '神聖'), 66620: (140, '天賜祝福')}
++    for qid in b.AUTHORED:
++        p = os.path.join(od, '%d.json' % qid)
++        check(os.path.exists(p), 'missing %s' % p)
++        if not os.path.exists(p):
++            continue
++        r = load(p)
++        c = cls[qid]
++        check(r['schema'] == 'e27-job-whm-quest/1', '%d schema' % qid)
++        check(r['enabled'] is False and r['registered'] is False and r['live'] is False, '%d not inert' % qid)
++        check(r['questId'] == qid and r['name'] == c['name'] and r['level'] == c['level'], '%d id/name/level differ from class-CNJ-WHM.json' % qid)
++        check([p_['id'] for p_ in r['requirements']['previous']] == [p_['id'] for p_ in c['requirements']['previousQuests']], '%d prerequisites differ' % qid)
++        check(r['requirements']['previousJoin'] == c['requirements']['previousQuestJoin'], '%d previousJoin differs' % qid)
++        check(r['requirements']['classJobRequiredId'] in (6, 24), '%d classJobRequiredId %s not CNJ/WHM' % (qid, r['requirements']['classJobRequiredId']))
++        act = r['rewards']['action']
++        if qid in want_action:
++            check(act is not None and (act['id'], act['name']) == want_action[qid], '%d reward action %s != %s' % (qid, act, want_action[qid]))
++            check(qid in gated and gated[qid]['actionId'] == want_action[qid][0], '%d progression questGated link missing or different' % qid)
++            check(r['progressionGate'] is not None and r['progressionGate']['actionId'] == want_action[qid][0], '%d progressionGate not carried' % qid)
++        else:
++            check(act is None, '%d unexpected reward action %s' % (qid, act))
++        check(r['registerEligible'] is False, '%d registerEligible' % qid)
++        check(len(r['laneBlockers']) > 0, '%d has no blocker listed yet is not registered' % qid)
++        # labels: no kill binding may claim sheet-level evidence
++        for s in r['steps']:
++            for k in s['killBindings']:
++                check(k['label'] != 'client-sheet', '%d seq %s kill binding claims client-sheet' % (qid, s['seq']))
++        for qb in r['questBattles']:
++            check('REFERENCE' in qb['referenceTier'], '%d quest battle %s lost REFERENCE tier' % (qid, qb['questBattleId']))
++            check(os.path.exists('data/original-client/quest-battles/%d.json' % qb['questBattleId']), '%d quest-battle file missing' % qid)
++    check(b.AUTHORED == sorted(b.AUTHORED), 'AUTHORED not ascending')
++    # job unlock quest
++    j = load(os.path.join(od, '66615.json'))
++    check(any(x['unlocksJob'] == 'WHM' for x in j['jobQuest']), '66615 does not unlock WHM in jobQuest')
++    check(j['rewards']['otherReward'] and j['rewards']['otherReward']['id'] == 15, '66615 otherReward != 白魔道士之證 (15)')
++
++    # 3. register is a subset of the served-only quests
++    reg = load(os.path.join(od, 'register.json'))
++    check(reg['enabled'] is False, 'register enabled')
++    for qid in reg['quests']:
++        r = load(os.path.join(od, '%d.json' % qid))
++        check(set(r['capabilities']) <= served, 'register %d has capability outside the served set' % qid)
++        check(not r['laneBlockers'], 'register %d has lane blockers' % qid)
++        check(all(p['id'] in reg['quests'] for p in r['requirements']['previous']) or r['requirements']['previousJoin'] == 'any',
++              'register %d prerequisite not registered' % qid)
++    check(set(map(int, reg['held'])) | set(reg['quests']) >= set(b.AUTHORED), 'register does not account for every authored quest')
++
++    # 4. staleness: re-derive and compare byte-for-byte semantics
++    for name, obj in b.derive().items():
++        p = os.path.join(od, name)
++        check(os.path.exists(p) and load(p) == obj, '%s differs from a fresh derive (stale or edited)' % name)
++
++    print('quests checked: %d, register quests: %s, served: %s' % (len(b.AUTHORED), reg['quests'], sorted(served)))
++    if fails:
++        print('FAIL (%d):' % len(fails))
++        for f in fails:
++            print(' -', f)
++        return 1
++    print('PASS')
++    return 0
++
++
++if __name__ == '__main__':
++    sys.exit(main())
+diff --git a/data/original-client/quests/e27-job-WHM/65977.json b/data/original-client/quests/e27-job-WHM/65977.json
+new file mode 100644
+--- /dev/null
++++ b/data/original-client/quests/e27-job-WHM/65977.json
+@@ -0,0 +1,646 @@
++{
++ "schema": "e27-job-whm-quest/1",
++ "enabled": false,
++ "registered": false,
++ "live": false,
++ "status": "DATA ONLY. Derived from local sheets and decoded scripts; nothing here was run in the client or the server.",
++ "questId": 65977,
++ "name": "領悟自然",
++ "nativeId": "ClsCnj006_00441",
++ "level": 30,
++ "genre": "幻術士任務",
++ "journalCategory": "魔法導師職業任務",
++ "placeName": "格里達尼亞",
++ "chainRole": "WHM job-quest chain Lv30-50",
++ "requirements": {
++  "classJobRequiredId": 6,
++  "classJobCategory": {
++   "id": 7,
++   "name": "幻術士"
++  },
++  "previous": [
++   {
++    "id": 65976,
++    "name": "心為森所惑"
++   }
++  ],
++  "previousJoin": "all",
++  "label": "client-sheet"
++ },
++ "issuer": {
++  "id": 1000692,
++  "name": "艾・斯密・雅恩",
++  "title": "行會會長",
++  "territoryId": 133,
++  "territoryName": "格里達尼亞舊街",
++  "levelId": 1170796,
++  "position": [
++   -258.808,
++   -5.773,
++   -27.237
++  ]
++ },
++ "receiver": {
++  "id": 1000692,
++  "name": "艾・斯密・雅恩",
++  "title": "行會會長",
++  "territoryId": 133,
++  "territoryName": "格里達尼亞舊街",
++  "levelId": 1170796,
++  "position": [
++   -258.808,
++   -5.773,
++   -27.237
++  ]
++ },
++ "actorLabel": "client-sheet",
++ "steps": [
++  {
++   "seq": 0,
++   "type": "accept",
++   "actors": [
++    {
++     "role": "issuer",
++     "id": 1000692,
++     "name": "艾・斯密・雅恩",
++     "territoryId": 133
++    }
++   ],
++   "todos": [],
++   "killBindings": [],
++   "journalText": "幻術士行會的艾・斯密・雅恩，希望冒險者調查黑衣森林中產生的異變。",
++   "journalMapping": "INFERRED"
++  },
++  {
++   "seq": 1,
++   "type": "kill",
++   "actors": [
++    {
++     "role": "area-target",
++     "id": 2000899,
++     "name": "土之濁",
++     "territoryId": null
++    },
++    {
++     "role": "enemy",
++     "id": 294,
++     "name": null,
++     "territoryId": null
++    },
++    {
++     "role": "present",
++     "id": 1002965,
++     "name": "希爾菲",
++     "territoryId": null
++    }
++   ],
++   "todos": [
++    {
++     "text": "調查南部林區的污濁",
++     "textHasBNpcNameMacro": false,
++     "qty": 1,
++     "areaLevelRows": [
++      {
++       "levelId": 3885145,
++       "territoryId": 153,
++       "position": [
++        43.498,
++        -3.487,
++        3.028
++       ],
++       "radius": 204.0,
++       "levelType": 51,
++       "object": 0
++      }
++     ]
++    }
++   ],
++   "killBindings": [
++    {
++     "bnpcBaseId": 294,
++     "layoutLevelRow": 3876178,
++     "bnpcNameId": 134,
++     "name": "污濁的土元精",
++     "territories": [
++      153
++     ],
++     "tier": "T3 community (Garland sole BNpcBase pairing; hold-out {'agree': 145, 'no sole pairing': 162}), INFERRED",
++     "label": "INFERRED"
++    }
++   ],
++   "journalText": "接受了艾・斯密・雅恩的委託，與希爾菲一起前往查明污濁出現的原因。調查南部林區石場水車的周邊，淨化污濁。",
++   "journalMapping": "INFERRED"
++  },
++  {
++   "seq": 2,
++   "type": "talk",
++   "actors": [
++    {
++     "role": "target",
++     "id": 1002965,
++     "name": "希爾菲",
++     "territoryId": 153
++    }
++   ],
++   "todos": [
++    {
++     "text": "和希爾菲對話",
++     "textHasBNpcNameMacro": false,
++     "qty": 1,
++     "areaLevelRows": [
++      {
++       "levelId": 3796485,
++       "territoryId": 153,
++       "position": [
++        49.453,
++        6.578,
++        -3.262
++       ],
++       "radius": 1.0,
++       "levelType": 8,
++       "object": 1002965
++      }
++     ]
++    }
++   ],
++   "killBindings": [],
++   "journalText": "發現了土之濁，並將其淨化了。向希爾菲詢問森林的狀態。",
++   "journalMapping": "INFERRED"
++  },
++  {
++   "seq": 3,
++   "type": "kill",
++   "actors": [
++    {
++     "role": "area-target",
++     "id": 2000901,
++     "name": "土之濁",
++     "territoryId": null
++    },
++    {
++     "role": "enemy",
++     "id": 294,
++     "name": null,
++     "territoryId": null
++    },
++    {
++     "role": "present",
++     "id": 1002966,
++     "name": "希爾菲",
++     "territoryId": null
++    }
++   ],
++   "todos": [
++    {
++     "text": "調查污濁",
++     "textHasBNpcNameMacro": false,
++     "qty": 1,
++     "areaLevelRows": [
++      {
++       "levelId": 3885147,
++       "territoryId": 153,
++       "position": [
++        114.188,
++        9.188,
++        -135.595
++       ],
++       "radius": 204.0,
++       "levelType": 51,
++       "object": 0
++      }
++     ]
++    }
++   ],
++   "killBindings": [
++    {
++     "bnpcBaseId": 294,
++     "layoutLevelRow": 3876178,
++     "bnpcNameId": 134,
++     "name": "污濁的土元精",
++     "territories": [
++      153
++     ],
++     "tier": "T3 community (Garland sole BNpcBase pairing; hold-out {'agree': 145, 'no sole pairing': 162}), INFERRED",
++     "label": "INFERRED"
++    }
++   ],
++   "journalText": "希爾菲說其他地方還存在污濁。根據她所說的地點，找出、調查污濁。",
++   "journalMapping": "INFERRED"
++  },
++  {
++   "seq": 4,
++   "type": "talk",
++   "actors": [
++    {
++     "role": "target",
++     "id": 1002966,
++     "name": "希爾菲",
++     "territoryId": 153
++    }
++   ],
++   "todos": [
++    {
++     "text": "和希爾菲對話",
++     "textHasBNpcNameMacro": false,
++     "qty": 1,
++     "areaLevelRows": [
++      {
++       "levelId": 3796488,
++       "territoryId": 153,
++       "position": [
++        124.216,
++        17.549,
++        -129.894
++       ],
++       "radius": 1.0,
++       "levelType": 8,
++       "object": 1002966
++      }
++     ]
++    }
++   ],
++   "killBindings": [],
++   "journalText": "再次發現了土之濁，並將其淨化了。向希爾菲詢問森林的狀態。",
++   "journalMapping": "INFERRED"
++  },
++  {
++   "seq": 5,
++   "type": "kill",
++   "actors": [
++    {
++     "role": "area-target",
++     "id": 2000906,
++     "name": "土之濁",
++     "territoryId": null
++    },
++    {
++     "role": "enemy",
++     "id": 294,
++     "name": null,
++     "territoryId": null
++    },
++    {
++     "role": "present",
++     "id": 1002967,
++     "name": "希爾菲",
++     "territoryId": null
++    }
++   ],
++   "todos": [
++    {
++     "text": "調查污濁",
++     "textHasBNpcNameMacro": false,
++     "qty": 1,
++     "areaLevelRows": [
++      {
++       "levelId": 3885148,
++       "territoryId": 153,
++       "position": [
++        279.879,
++        6.241,
++        -110.664
++       ],
++       "radius": 204.0,
++       "levelType": 51,
++       "object": 0
++      }
++     ]
++    }
++   ],
++   "killBindings": [
++    {
++     "bnpcBaseId": 294,
++     "layoutLevelRow": 3876178,
++     "bnpcNameId": 134,
++     "name": "污濁的土元精",
++     "territories": [
++      153
++     ],
++     "tier": "T3 community (Garland sole BNpcBase pairing; hold-out {'agree': 145, 'no sole pairing': 162}), INFERRED",
++     "label": "INFERRED"
++    }
++   ],
++   "journalText": "希爾菲說依然能感覺到污濁的存在。根據她所說的地點，繼續找出、調查污濁。",
++   "journalMapping": "INFERRED"
++  },
++  {
++   "seq": 6,
++   "type": "talk",
++   "actors": [
++    {
++     "role": "target",
++     "id": 1002967,
++     "name": "希爾菲",
++     "territoryId": 153
++    }
++   ],
++   "todos": [
++    {
++     "text": "和希爾菲對話",
++     "textHasBNpcNameMacro": false,
++     "qty": 1,
++     "areaLevelRows": [
++      {
++       "levelId": 3796491,
++       "territoryId": 153,
++       "position": [
++        293.294,
++        16.159,
++        -112.688
++       ],
++       "radius": 1.0,
++       "levelType": 8,
++       "object": 1002967
++      }
++     ]
++    }
++   ],
++   "killBindings": [],
++   "journalText": "再次發現了土之濁，並將其淨化了。應該清除了所有的污濁了。去和希爾菲談談。",
++   "journalMapping": "INFERRED"
++  },
++  {
++   "seq": 7,
++   "type": "talk",
++   "actors": [
++    {
++     "role": "target",
++     "id": 1002968,
++     "name": "希爾菲",
++     "territoryId": 153
++    },
++    {
++     "role": "present",
++     "id": 2001839,
++     "name": null,
++     "territoryId": null
++    }
++   ],
++   "todos": [
++    {
++     "text": "和希爾菲對話",
++     "textHasBNpcNameMacro": false,
++     "qty": 1,
++     "areaLevelRows": [
++      {
++       "levelId": 3799202,
++       "territoryId": 153,
++       "position": [
++        332.166,
++        4.356,
++        -85.644
++       ],
++       "radius": 1.0,
++       "levelType": 8,
++       "object": 1002968
++      }
++     ]
++    }
++   ],
++   "killBindings": [],
++   "journalText": "希爾菲說感覺到了更強大的污濁之息，隨後便走進了森林的深處。趕快追上她。",
++   "journalMapping": "INFERRED"
++  },
++  {
++   "seq": null,
++   "type": "quest-battle",
++   "actors": [],
++   "todos": [],
++   "killBindings": [],
++   "journalText": null,
++   "journalMapping": null
++  },
++  {
++   "seq": 255,
++   "type": "report",
++   "actors": [
++    {
++     "role": "target",
++     "id": 1000692,
++     "name": "艾・斯密・雅恩",
++     "territoryId": 133
++    }
++   ],
++   "todos": [
++    {
++     "text": "向幻術士行會的艾・斯密・雅恩報告",
++     "textHasBNpcNameMacro": false,
++     "qty": 1,
++     "areaLevelRows": [
++      {
++       "levelId": 1170796,
++       "territoryId": 133,
++       "position": [
++        -258.808,
++        -5.773,
++        -27.237
++       ],
++       "radius": 1.0,
++       "levelType": 8,
++       "object": 1000692
++      }
++     ]
++    }
++   ],
++   "killBindings": [],
++   "journalText": "打倒了出現於污濁中的病邪之眼。回到幻術士行會，向艾・斯密・雅恩報告。",
++   "journalMapping": "INFERRED"
++  }
++ ],
++ "rewards": {
++  "gil": 0,
++  "expFactor": 400,
++  "expAmount": null,
++  "expAmountNote": "only ExpFactor is a sheet value; the amount needs ParamGrow (OPEN)",
++  "items": [
++   {
++    "itemId": 2015,
++    "name": "胡桃木牧杖",
++    "count": 1
++   }
++  ],
++  "optionalItems": [
++   {
++    "itemId": 27669,
++    "name": "棉絨外袍",
++    "count": 1
++   },
++   {
++    "itemId": 27671,
++    "name": "改良型棉絨馬褲",
++    "count": 1
++   },
++   {
++    "itemId": 27670,
++    "name": "棉絨手套",
++    "count": 1
++   },
++   {
++    "itemId": 27672,
++    "name": "巨蟾蜍革長靴",
++    "count": 1
++   },
++   {
++    "itemId": 5825,
++    "name": "亞拉戈銀幣",
++    "count": 3
++   }
++  ],
++  "action": {
++   "id": 135,
++   "name": "中療傷"
++  },
++  "otherReward": null,
++  "unlocks": [
++   {
++    "kind": "action",
++    "name": "中療傷",
++    "basis": "local-sheet Quest reward column"
++   }
++  ],
++  "label": "client-sheet"
++ },
++ "unlockParams": [],
++ "jobQuest": [
++  {
++   "abbr": "WHM",
++   "phase": "class",
++   "order": 9,
++   "unlockActions": [
++    {
++     "id": 135,
++     "name": "中療傷",
++     "classJob": "CNJ",
++     "level": 30,
++     "isPlayerAction": true
++    }
++   ],
++   "unlockTraits": [],
++   "unlocksJob": null,
++   "soulCrystal": null,
++   "jobCertificate": null,
++   "label": "client-sheet"
++  }
++ ],
++ "progressionGate": {
++  "actionId": 135,
++  "name": "中療傷",
++  "level": 30,
++  "unlockLink": 65977
++ },
++ "questBattles": [
++  {
++   "questBattleId": 17,
++   "territoryIds": [
++    235
++   ],
++   "levelSync": 34,
++   "timeLimitSheet": 30,
++   "label": "client-sheet",
++   "entry": {
++    "scenes": [
++     25,
++     26
++    ],
++    "actorId": 1002968,
++    "actorName": "希爾菲",
++    "confidence": "join",
++    "basis": [
++     "weak:battle-prompt-last-sequence",
++     "join:speaker-name"
++    ]
++   },
++   "alliesReference": [
++    [
++     "INIT_P_POP_SYLPHIE",
++     "清香風 希爾菲",
++     628
++    ]
++   ],
++   "enemiesReference": [
++    [
++     "INIT_POP_BOSS",
++     "病邪之眼",
++     596,
++     "boss"
++    ],
++    [
++     "INIT_POP_YODOMI_01",
++     "土之濁",
++     1424,
++     "group-Y"
++    ],
++    [
++     "INIT_POP_YODOMI_02",
++     "土之濁",
++     1424,
++     "group-Y"
++    ],
++    [
++     "INIT_POP_IMP_01",
++     "骯髒小頑童",
++     1930,
++     "group-I"
++    ],
++    [
++     "INIT_POP_IMP_02",
++     "骯髒小頑童",
++     1930,
++     "group-I"
++    ]
++   ],
++   "referenceTier": "REFERENCE only (SapphireServer legacy layout, BNpcName read by id from the TC sheet); not placement evidence",
++   "winLose": "改編 (adapted; no source)"
++  }
++ ],
++ "capabilities": [
++  "event-enemies",
++  "quest-battle"
++ ],
++ "coverageStatus": "data-ready:event-enemies+quest-battle",
++ "coverageBlockedBy": [],
++ "definitionRef": {
++  "file": "data/original-client/quests/definitions-e25d.json",
++  "questId": 65977,
++  "present": true,
++  "gates": [],
++  "sceneMapFile": "data/original-client/quests/scenes/65977.json"
++ },
++ "completeness": {
++  "stepsTyped": true,
++  "actorsBound": false,
++  "killTargetsBound": true,
++  "questBattleEntryPlaced": false,
++  "questBattleEntryByScene": false,
++  "sceneSharedBetweenSteps": [
++   8,
++   9,
++   16,
++   17,
++   24,
++   25
++  ],
++  "sceneDispatch": "incomplete",
++  "unassignedContentScenes": [],
++  "stepListComplete": false,
++  "clientEvidenceComplete": false,
++  "battleBehaviourComplete": false,
++  "definition": "stepListComplete = every step typed, issuer/targets have a Level-sheet position, every kill target has a BNpcName (ConditionType 1) or layout Level row (ConditionType 3), every QuestBattle entry is placed in a step, no scene is mapped by two steps, and scene dispatch is structure or speaker-join. clientEvidenceComplete additionally requires dispatch == structure and every quest-battle entry placed by the scene map (not by uniqueness). battleBehaviourComplete is never true: enemy skill schedules are not in any source.",
++  "missing": [
++   "scene dispatch is incomplete: the client scripts do not state which scene the server plays for which interaction",
++   "scene(s) [8, 9, 16, 17, 24, 25] are mapped by more than one step: which step plays them is ambiguous",
++   "an issuer/target actor has no Level-sheet position",
++   "quest battle: enemy skill schedule, waves, win/lose and timer are not in any source",
++   "kill steps: when the server credits a kill (counter increments) has no source; thresholds come from ToDoQty and Lua GetTodoArgs"
++  ]
++ },
++ "laneBlockers": [
++  "capability event-enemies is not in FrontServedCapabilities",
++  "capability quest-battle is not in FrontServedCapabilities",
++  "prerequisites 65629 (CNJ Lv20, event-enemies) and 65976 (CNJ Lv25, quest-battle 56) are not front-served",
++  "kill name 污濁的土元精 (BNpcName 134) is Garland T3 INFERRED (IC-E25D-KILL-1), not a TC-sheet placement binding",
++  "quest battle 17 (territory 235): enemies/allies are REFERENCE tier; win/lose is 改編",
++  "reward action 135 中療傷 is client-gated; the packet that sets the quest-completed flag is UNKNOWN (progression CNJ clientGates.questGatedNote)"
++ ],
++ "registerEligible": false
++}
+diff --git a/data/original-client/quests/e27-job-WHM/66615.json b/data/original-client/quests/e27-job-WHM/66615.json
+new file mode 100644
+--- /dev/null
++++ b/data/original-client/quests/e27-job-WHM/66615.json
+@@ -0,0 +1,456 @@
++{
++ "schema": "e27-job-whm-quest/1",
++ "enabled": false,
++ "registered": false,
++ "live": false,
++ "status": "DATA ONLY. Derived from local sheets and decoded scripts; nothing here was run in the client or the server.",
++ "questId": 66615,
++ "name": "偉人的後繼者",
++ "nativeId": "JobWhm300_01079",
++ "level": 30,
++ "genre": "白魔道士任務",
++ "journalCategory": "魔法導師特職任務",
++ "placeName": "格里達尼亞",
++ "chainRole": "WHM job-quest chain Lv30-50",
++ "requirements": {
++  "classJobRequiredId": 6,
++  "classJobCategory": {
++   "id": 7,
++   "name": "幻術士"
++  },
++  "previous": [
++   {
++    "id": 65977,
++    "name": "領悟自然"
++   },
++   {
++    "id": 66049,
++    "name": "青葉的思考"
++   }
++  ],
++  "previousJoin": "all",
++  "label": "client-sheet"
++ },
++ "issuer": {
++  "id": 1000692,
++  "name": "艾・斯密・雅恩",
++  "title": "行會會長",
++  "territoryId": 133,
++  "territoryName": "格里達尼亞舊街",
++  "levelId": 1170796,
++  "position": [
++   -258.808,
++   -5.773,
++   -27.237
++  ]
++ },
++ "receiver": {
++  "id": 1006751,
++  "name": "拉雅・奧・神納",
++  "title": null,
++  "territoryId": 153,
++  "territoryName": "黑衣森林南部林區",
++  "levelId": 4254719,
++  "position": [
++   -139.452,
++   8.72,
++   281.697
++  ]
++ },
++ "actorLabel": "client-sheet",
++ "steps": [
++  {
++   "seq": 0,
++   "type": "accept",
++   "actors": [
++    {
++     "role": "issuer",
++     "id": 1000692,
++     "name": "艾・斯密・雅恩",
++     "territoryId": 133
++    }
++   ],
++   "todos": [],
++   "killBindings": [],
++   "journalText": "幻術士行會的艾・斯密・雅恩，有事情想要委託給冒險者。",
++   "journalMapping": "INFERRED"
++  },
++  {
++   "seq": 1,
++   "type": "talk",
++   "actors": [
++    {
++     "role": "target",
++     "id": 1007850,
++     "name": "拉雅・奧・神納",
++     "territoryId": 148
++    },
++    {
++     "role": "present",
++     "id": 2002391,
++     "name": null,
++     "territoryId": null
++    },
++    {
++     "role": "present",
++     "id": 1007851,
++     "name": "阿・盧恩・神納",
++     "territoryId": null
++    }
++   ],
++   "todos": [
++    {
++     "text": "和常影區的拉雅・奧・神納對話",
++     "textHasBNpcNameMacro": false,
++     "qty": 0,
++     "areaLevelRows": [
++      {
++       "levelId": 4306509,
++       "territoryId": 148,
++       "position": [
++        -271.84,
++        19.676,
++        97.456
++       ],
++       "radius": 1.0,
++       "levelType": 8,
++       "object": 1007850
++      }
++     ]
++    }
++   ],
++   "killBindings": [],
++   "journalText": "接受了艾・斯密・雅恩的委託。前往中央林區的常影區，和拉雅・奧・神納對話。",
++   "journalMapping": "INFERRED"
++  },
++  {
++   "seq": null,
++   "type": "quest-battle",
++   "actors": [],
++   "todos": [],
++   "killBindings": [],
++   "journalText": null,
++   "journalMapping": null
++  },
++  {
++   "seq": 255,
++   "type": "report",
++   "actors": [
++    {
++     "role": "target",
++     "id": 1006751,
++     "name": "拉雅・奧・神納",
++     "territoryId": 153
++    }
++   ],
++   "todos": [
++    {
++     "text": "向恬靜路營地的拉雅・奧・神納報告",
++     "textHasBNpcNameMacro": false,
++     "qty": 0,
++     "areaLevelRows": [
++      {
++       "levelId": 4254719,
++       "territoryId": 153,
++       "position": [
++        -139.452,
++        8.72,
++        281.697
++       ],
++       "radius": 1.0,
++       "levelType": 8,
++       "object": 1006751
++      }
++     ]
++    }
++   ],
++   "killBindings": [],
++   "journalText": "和拉雅・奧・神納進行了交談。前往南部林區的恬靜路營地，向拉雅・奧・神納報告。",
++   "journalMapping": "INFERRED"
++  }
++ ],
++ "rewards": {
++  "gil": 0,
++  "expFactor": 400,
++  "expAmount": null,
++  "expAmountNote": "only ExpFactor is a sheet value; the amount needs ParamGrow (OPEN)",
++  "items": [],
++  "optionalItems": [],
++  "action": {
++   "id": 136,
++   "name": "神速詠唱"
++  },
++  "otherReward": {
++   "id": 15,
++   "name": "白魔道士之證"
++  },
++  "unlocks": [
++   {
++    "kind": "action",
++    "name": "神速詠唱",
++    "basis": "local-sheet Quest reward column"
++   },
++   {
++    "kind": "otherReward",
++    "name": "白魔道士之證",
++    "basis": "local-sheet Quest reward column"
++   }
++  ],
++  "label": "client-sheet"
++ },
++ "unlockParams": [
++  {
++   "instruction": "UNLOCK_IMAGE_CLASS",
++   "value": 59
++  },
++  {
++   "instruction": "HOW_TO_CLASS_CHANGE",
++   "value": 10
++  },
++  {
++   "instruction": "HOW_TO_JOB",
++   "value": 94
++  },
++  {
++   "instruction": "UNLOCK_IMAGE_JOBCHANGE",
++   "value": 1207
++  }
++ ],
++ "jobQuest": [
++  {
++   "abbr": "WHM",
++   "phase": "job",
++   "order": 10,
++   "unlockActions": [
++    {
++     "id": 136,
++     "name": "神速詠唱",
++     "classJob": "WHM",
++     "level": 30,
++     "isPlayerAction": true
++    }
++   ],
++   "unlockTraits": [],
++   "unlocksJob": "WHM",
++   "soulCrystal": {
++    "itemId": 4547,
++    "name": "白魔道士之證",
++    "basis": "ClassJob soul crystal id (data/jobs/generated/index.json) for the job this quest unlocks; the Quest row grants it through otherReward (QuestRewardOther), not through Reward[]"
++   },
++   "jobCertificate": {
++    "id": 15,
++    "name": "白魔道士之證"
++   },
++   "label": "client-sheet"
++  }
++ ],
++ "progressionGate": {
++  "actionId": 136,
++  "name": "神速詠唱",
++  "level": 30,
++  "unlockLink": 66615
++ },
++ "questBattles": [
++  {
++   "questBattleId": 75,
++   "territoryIds": [
++    319
++   ],
++   "levelSync": 34,
++   "timeLimitSheet": 30,
++   "label": "client-sheet",
++   "entry": {
++    "scenes": [
++     2
++    ],
++    "actorId": 1007850,
++    "actorName": "拉雅・奧・神納",
++    "confidence": "order-dp",
++    "basis": [
++     "weak:battle-prompt-last-sequence"
++    ]
++   },
++   "alliesReference": [
++    [
++     "INIT_P_POP_RAYAO_01",
++     "拉雅・奧・神納",
++     1422
++    ],
++    [
++     "INIT_P_POP_ARUN_01",
++     "阿・盧恩・神納",
++     1423
++    ]
++   ],
++   "enemiesReference": [
++    [
++     "INIT_POP_1_BOSS_TRANT_01",
++     "禍蛛蠍",
++     11,
++     "boss"
++    ],
++    [
++     "INIT_POP_1_RPT_01",
++     "森疾龍",
++     130,
++     1
++    ],
++    [
++     "INIT_POP_1_RPT_02",
++     "森疾龍",
++     130,
++     1
++    ],
++    [
++     "INIT_POP_1_RPT_03",
++     "森疾龍",
++     130,
++     1
++    ],
++    [
++     "INIT_POP_1_FLY_01",
++     "飛蠅雲",
++     201,
++     1
++    ],
++    [
++     "INIT_POP_1_FLY_02",
++     "飛蠅雲",
++     201,
++     1
++    ],
++    [
++     "INIT_POP_1_FLY_03",
++     "飛蠅雲",
++     201,
++     1
++    ],
++    [
++     "INIT_POP_1_FLY_04",
++     "飛蠅雲",
++     201,
++     1
++    ],
++    [
++     "INIT_POP_2_SLUG_01",
++     "森林兔蝓",
++     40,
++     2
++    ],
++    [
++     "INIT_POP_2_SLUG_02",
++     "森林兔蝓",
++     40,
++     2
++    ],
++    [
++     "INIT_POP_2_FLY_01",
++     "飛蠅雲",
++     201,
++     2
++    ],
++    [
++     "INIT_POP_2_FLY_02",
++     "飛蠅雲",
++     201,
++     2
++    ],
++    [
++     "INIT_POP_2_RPT_01",
++     "森疾龍",
++     130,
++     2
++    ],
++    [
++     "INIT_POP_2_SLUG_03",
++     "森林兔蝓",
++     40,
++     2
++    ],
++    [
++     "INIT_POP_3_WATER_ERMNT_01",
++     "水元精",
++     56,
++     3
++    ],
++    [
++     "INIT_POP_3_WATER_ERMNT_02",
++     "水元精",
++     56,
++     3
++    ],
++    [
++     "INIT_POP_3_FLY_01",
++     "飛蠅雲",
++     201,
++     3
++    ],
++    [
++     "INIT_POP_3_FLY_02",
++     "飛蠅雲",
++     201,
++     3
++    ],
++    [
++     "INIT_POP_3_RPT_01",
++     "森疾龍",
++     130,
++     3
++    ],
++    [
++     "INIT_POP_3_WATER_ERMNT_03",
++     "水元精",
++     56,
++     3
++    ]
++   ],
++   "referenceTier": "REFERENCE only (SapphireServer legacy layout, BNpcName read by id from the TC sheet); not placement evidence",
++   "winLose": "改編 (adapted; no source)"
++  }
++ ],
++ "capabilities": [
++  "quest-battle",
++  "scene-zone-move"
++ ],
++ "coverageStatus": "blocked",
++ "coverageBlockedBy": [
++  "scene-map: order-dp only"
++ ],
++ "definitionRef": {
++  "file": "data/original-client/quests/definitions-e25d.json",
++  "questId": 66615,
++  "present": true,
++  "gates": [
++   "quest battle 75: entry only at order-dp (owner check)",
++   "steps [1] are mapped by order alone (order-dp): measure in the client first"
++  ],
++  "sceneMapFile": "data/original-client/quests/scenes/66615.json"
++ },
++ "completeness": {
++  "stepsTyped": true,
++  "actorsBound": true,
++  "killTargetsBound": true,
++  "questBattleEntryPlaced": false,
++  "questBattleEntryByScene": false,
++  "sceneSharedBetweenSteps": [],
++  "sceneDispatch": "inferred",
++  "unassignedContentScenes": [],
++  "stepListComplete": false,
++  "clientEvidenceComplete": false,
++  "battleBehaviourComplete": false,
++  "definition": "stepListComplete = every step typed, issuer/targets have a Level-sheet position, every kill target has a BNpcName (ConditionType 1) or layout Level row (ConditionType 3), every QuestBattle entry is placed in a step, no scene is mapped by two steps, and scene dispatch is structure or speaker-join. clientEvidenceComplete additionally requires dispatch == structure and every quest-battle entry placed by the scene map (not by uniqueness). battleBehaviourComplete is never true: enemy skill schedules are not in any source.",
++  "missing": [
++   "scene dispatch is inferred: the client scripts do not state which scene the server plays for which interaction",
++   "quest battle: enemy skill schedule, waves, win/lose and timer are not in any source"
++  ]
++ },
++ "laneBlockers": [
++  "scene-map: order-dp only",
++  "capability quest-battle is not in FrontServedCapabilities",
++  "prerequisite 66049 青葉的思考 (cutscene only) is itself unreachable: its prerequisites 66219/66220/66221 need 66216-66218 (quest-battle) per coverage-arr-e25d",
++  "quest battle 75 (territory 319) is not served; scene mapping order-dp only",
++  "grants the WHM job (jobQuest.unlocksJob WHM) and 白魔道士之證 (otherReward 15, soul crystal item 4547): the job-change rule belongs to the integrator (src/Reimagined.Runs/ClassAdvance.cs is untracked at HEAD) - OPEN",
++  "issuer 1000692 @133 differs from receiver 1006751 @153 (turn-in in another territory)"
++ ],
++ "registerEligible": false
++}
+diff --git a/data/original-client/quests/e27-job-WHM/66616.json b/data/original-client/quests/e27-job-WHM/66616.json
+new file mode 100644
+--- /dev/null
++++ b/data/original-client/quests/e27-job-WHM/66616.json
+@@ -0,0 +1,277 @@
++{
++ "schema": "e27-job-whm-quest/1",
++ "enabled": false,
++ "registered": false,
++ "live": false,
++ "status": "DATA ONLY. Derived from local sheets and decoded scripts; nothing here was run in the client or the server.",
++ "questId": 66616,
++ "name": "森林的哀嘆",
++ "nativeId": "JobWhm350_01080",
++ "level": 35,
++ "genre": "白魔道士任務",
++ "journalCategory": "魔法導師特職任務",
++ "placeName": "黑衣森林南部林區",
++ "chainRole": "WHM job-quest chain Lv30-50",
++ "requirements": {
++  "classJobRequiredId": 24,
++  "classJobCategory": {
++   "id": 25,
++   "name": "白魔道士"
++  },
++  "previous": [
++   {
++    "id": 66615,
++    "name": "偉人的後繼者"
++   }
++  ],
++  "previousJoin": "all",
++  "label": "client-sheet"
++ },
++ "issuer": {
++  "id": 1006751,
++  "name": "拉雅・奧・神納",
++  "title": null,
++  "territoryId": 153,
++  "territoryName": "黑衣森林南部林區",
++  "levelId": 4254719,
++  "position": [
++   -139.452,
++   8.72,
++   281.697
++  ]
++ },
++ "receiver": {
++  "id": 1006751,
++  "name": "拉雅・奧・神納",
++  "title": null,
++  "territoryId": 153,
++  "territoryName": "黑衣森林南部林區",
++  "levelId": 4254719,
++  "position": [
++   -139.452,
++   8.72,
++   281.697
++  ]
++ },
++ "actorLabel": "client-sheet",
++ "steps": [
++  {
++   "seq": 0,
++   "type": "accept",
++   "actors": [
++    {
++     "role": "issuer",
++     "id": 1006751,
++     "name": "拉雅・奧・神納",
++     "territoryId": 153
++    }
++   ],
++   "todos": [],
++   "killBindings": [],
++   "journalText": "恬靜路營地的拉雅・奧・神納，想讓冒險者完成一件工作。",
++   "journalMapping": "INFERRED"
++  },
++  {
++   "seq": 1,
++   "type": "kill",
++   "actors": [
++    {
++     "role": "enemy-group",
++     "id": 5000000,
++     "name": null,
++     "territoryId": null
++    },
++    {
++     "role": "area-target",
++     "id": 2002392,
++     "name": "指定地點",
++     "territoryId": null
++    },
++    {
++     "role": "enemy",
++     "id": 1937,
++     "name": null,
++     "territoryId": null
++    },
++    {
++     "role": "enemy",
++     "id": 1937,
++     "name": null,
++     "territoryId": null
++    },
++    {
++     "role": "enemy",
++     "id": 1937,
++     "name": null,
++     "territoryId": null
++    },
++    {
++     "role": "present",
++     "id": 2002393,
++     "name": null,
++     "territoryId": null
++    }
++   ],
++   "todos": [
++    {
++     "text": "在酸模避風港的〔…〕平息聖靈",
++     "textHasBNpcNameMacro": true,
++     "qty": 0,
++     "areaLevelRows": [
++      {
++       "levelId": 4306575,
++       "territoryId": 148,
++       "position": [
++        -412.49,
++        54.881,
++        -146.609
++       ],
++       "radius": 202.0,
++       "levelType": 51,
++       "object": 0
++      }
++     ]
++    }
++   ],
++   "killBindings": [
++    {
++     "bnpcBaseId": 1937,
++     "layoutLevelRow": 4306588,
++     "bnpcNameId": 2043,
++     "name": "慍怒元精",
++     "territories": [
++      148
++     ],
++     "tier": "T3 community (Garland sole BNpcBase pairing; hold-out {'agree': 145, 'no sole pairing': 162}), INFERRED",
++     "label": "INFERRED"
++    }
++   ],
++   "journalText": "接受了拉雅・奧・神納的委託。前往中央林區的酸模避風港，在〔…〕平息憤怒的聖靈。",
++   "journalMapping": "INFERRED"
++  },
++  {
++   "seq": 255,
++   "type": "report",
++   "actors": [
++    {
++     "role": "target",
++     "id": 1006751,
++     "name": "拉雅・奧・神納",
++     "territoryId": 153
++    }
++   ],
++   "todos": [
++    {
++     "text": "向恬靜路營地的拉雅・奧・神納報告",
++     "textHasBNpcNameMacro": false,
++     "qty": 0,
++     "areaLevelRows": [
++      {
++       "levelId": 4254719,
++       "territoryId": 153,
++       "position": [
++        -139.452,
++        8.72,
++        281.697
++       ],
++       "radius": 1.0,
++       "levelType": 8,
++       "object": 1006751
++      }
++     ]
++    }
++   ],
++   "killBindings": [],
++   "journalText": "平息了酸模避風港中陷於憤怒的樹。前往南部林區的恬靜路營地，向拉雅・奧・神納報告。",
++   "journalMapping": "INFERRED"
++  }
++ ],
++ "rewards": {
++  "gil": 0,
++  "expFactor": 400,
++  "expAmount": null,
++  "expAmountNote": "only ExpFactor is a sheet value; the amount needs ParamGrow (OPEN)",
++  "items": [],
++  "optionalItems": [],
++  "action": {
++   "id": 137,
++   "name": "再生"
++  },
++  "otherReward": null,
++  "unlocks": [
++   {
++    "kind": "action",
++    "name": "再生",
++    "basis": "local-sheet Quest reward column"
++   }
++  ],
++  "label": "client-sheet"
++ },
++ "unlockParams": [],
++ "jobQuest": [
++  {
++   "abbr": "WHM",
++   "phase": "job",
++   "order": 11,
++   "unlockActions": [
++    {
++     "id": 137,
++     "name": "再生",
++     "classJob": "WHM",
++     "level": 35,
++     "isPlayerAction": true
++    }
++   ],
++   "unlockTraits": [],
++   "unlocksJob": null,
++   "soulCrystal": null,
++   "jobCertificate": null,
++   "label": "client-sheet"
++  }
++ ],
++ "progressionGate": {
++  "actionId": 137,
++  "name": "再生",
++  "level": 35,
++  "unlockLink": 66616
++ },
++ "questBattles": [],
++ "capabilities": [
++  "event-enemies"
++ ],
++ "coverageStatus": "data-ready:event-enemies",
++ "coverageBlockedBy": [],
++ "definitionRef": {
++  "file": "data/original-client/quests/definitions-e25d.json",
++  "questId": 66616,
++  "present": true,
++  "gates": [],
++  "sceneMapFile": "data/original-client/quests/scenes/66616.json"
++ },
++ "completeness": {
++  "stepsTyped": true,
++  "actorsBound": false,
++  "killTargetsBound": true,
++  "questBattleEntryPlaced": true,
++  "questBattleEntryByScene": true,
++  "sceneSharedBetweenSteps": [],
++  "sceneDispatch": "incomplete",
++  "unassignedContentScenes": [],
++  "stepListComplete": false,
++  "clientEvidenceComplete": false,
++  "battleBehaviourComplete": false,
++  "definition": "stepListComplete = every step typed, issuer/targets have a Level-sheet position, every kill target has a BNpcName (ConditionType 1) or layout Level row (ConditionType 3), every QuestBattle entry is placed in a step, no scene is mapped by two steps, and scene dispatch is structure or speaker-join. clientEvidenceComplete additionally requires dispatch == structure and every quest-battle entry placed by the scene map (not by uniqueness). battleBehaviourComplete is never true: enemy skill schedules are not in any source.",
++  "missing": [
++   "scene dispatch is incomplete: the client scripts do not state which scene the server plays for which interaction",
++   "an issuer/target actor has no Level-sheet position",
++   "kill steps: when the server credits a kill (counter increments) has no source; thresholds come from ToDoQty and Lua GetTodoArgs"
++  ]
++ },
++ "laneBlockers": [
++  "capability event-enemies is not in FrontServedCapabilities",
++  "kill 慍怒元精 (BNpcBase 1937 -> BNpcName 2043) is Garland T3 INFERRED",
++  "todo text carries an unresolved 〔…〕 BNpcName macro",
++  "event-enemies is not served"
++ ],
++ "registerEligible": false
++}
+diff --git a/data/original-client/quests/e27-job-WHM/66617.json b/data/original-client/quests/e27-job-WHM/66617.json
+new file mode 100644
+--- /dev/null
++++ b/data/original-client/quests/e27-job-WHM/66617.json
+@@ -0,0 +1,344 @@
++{
++ "schema": "e27-job-whm-quest/1",
++ "enabled": false,
++ "registered": false,
++ "live": false,
++ "status": "DATA ONLY. Derived from local sheets and decoded scripts; nothing here was run in the client or the server.",
++ "questId": 66617,
++ "name": "角尊的榮譽",
++ "nativeId": "JobWhm400_01081",
++ "level": 40,
++ "genre": "白魔道士任務",
++ "journalCategory": "魔法導師特職任務",
++ "placeName": "黑衣森林南部林區",
++ "chainRole": "WHM job-quest chain Lv30-50",
++ "requirements": {
++  "classJobRequiredId": 24,
++  "classJobCategory": {
++   "id": 25,
++   "name": "白魔道士"
++  },
++  "previous": [
++   {
++    "id": 66616,
++    "name": "森林的哀嘆"
++   }
++  ],
++  "previousJoin": "all",
++  "label": "client-sheet"
++ },
++ "issuer": {
++  "id": 1006751,
++  "name": "拉雅・奧・神納",
++  "title": null,
++  "territoryId": 153,
++  "territoryName": "黑衣森林南部林區",
++  "levelId": 4254719,
++  "position": [
++   -139.452,
++   8.72,
++   281.697
++  ]
++ },
++ "receiver": {
++  "id": 1006751,
++  "name": "拉雅・奧・神納",
++  "title": null,
++  "territoryId": 153,
++  "territoryName": "黑衣森林南部林區",
++  "levelId": 4254719,
++  "position": [
++   -139.452,
++   8.72,
++   281.697
++  ]
++ },
++ "actorLabel": "client-sheet",
++ "steps": [
++  {
++   "seq": 0,
++   "type": "accept",
++   "actors": [
++    {
++     "role": "issuer",
++     "id": 1006751,
++     "name": "拉雅・奧・神納",
++     "territoryId": 153
++    }
++   ],
++   "todos": [],
++   "killBindings": [],
++   "journalText": "恬靜路營地的拉雅・奧・神納，有事情想要委託給冒險者。",
++   "journalMapping": "INFERRED"
++  },
++  {
++   "seq": 1,
++   "type": "talk",
++   "actors": [
++    {
++     "role": "target",
++     "id": 1007852,
++     "name": "阿・盧恩・神納",
++     "territoryId": 152
++    },
++    {
++     "role": "present",
++     "id": 2002394,
++     "name": "指定地點",
++     "territoryId": null
++    },
++    {
++     "role": "present",
++     "id": 2002395,
++     "name": null,
++     "territoryId": null
++    }
++   ],
++   "todos": [
++    {
++     "text": "和荊棘森的阿・盧恩・神納對話",
++     "textHasBNpcNameMacro": false,
++     "qty": 0,
++     "areaLevelRows": [
++      {
++       "levelId": 4306618,
++       "territoryId": 152,
++       "position": [
++        -272.384,
++        12.928,
++        -46.261
++       ],
++       "radius": 1.0,
++       "levelType": 8,
++       "object": 1007852
++      }
++     ]
++    }
++   ],
++   "killBindings": [],
++   "journalText": "接受了拉雅・奧・神納的委託。前往東部林區的荊棘森，和阿・盧恩・神納對話。",
++   "journalMapping": "INFERRED"
++  },
++  {
++   "seq": 2,
++   "type": "kill",
++   "actors": [
++    {
++     "role": "enemy-group",
++     "id": 5000000,
++     "name": null,
++     "territoryId": null
++    },
++    {
++     "role": "target",
++     "id": 2002394,
++     "name": "指定地點",
++     "territoryId": 152
++    },
++    {
++     "role": "enemy",
++     "id": 1938,
++     "name": null,
++     "territoryId": null
++    },
++    {
++     "role": "enemy",
++     "id": 1938,
++     "name": null,
++     "territoryId": null
++    },
++    {
++     "role": "enemy",
++     "id": 1939,
++     "name": null,
++     "territoryId": null
++    },
++    {
++     "role": "enemy",
++     "id": 1939,
++     "name": null,
++     "territoryId": null
++    },
++    {
++     "role": "present",
++     "id": 2002395,
++     "name": null,
++     "territoryId": null
++    },
++    {
++     "role": "present",
++     "id": 1007852,
++     "name": "阿・盧恩・神納",
++     "territoryId": null
++    }
++   ],
++   "todos": [
++    {
++     "text": "在〔…〕平息聖靈",
++     "textHasBNpcNameMacro": true,
++     "qty": 0,
++     "areaLevelRows": [
++      {
++       "levelId": 4306624,
++       "territoryId": 152,
++       "position": [
++        -271.534,
++        13.758,
++        -51.774
++       ],
++       "radius": 0.992,
++       "levelType": 45,
++       "object": 2002394
++      }
++     ]
++    }
++   ],
++   "killBindings": [
++    {
++     "bnpcBaseId": 1939,
++     "layoutLevelRow": 4306640,
++     "bnpcNameId": 2045,
++     "name": "慍怒元精",
++     "territories": [
++      152
++     ],
++     "tier": "T3 community (Garland sole BNpcBase pairing; hold-out {'agree': 145, 'no sole pairing': 162}), INFERRED",
++     "label": "INFERRED"
++    }
++   ],
++   "journalText": "和阿・盧恩・神納進行了交談。前往東部林區的荊棘森，在〔…〕和樹中的聖靈進行共鳴。",
++   "journalMapping": "INFERRED"
++  },
++  {
++   "seq": 255,
++   "type": "report",
++   "actors": [
++    {
++     "role": "target",
++     "id": 1006751,
++     "name": "拉雅・奧・神納",
++     "territoryId": 153
++    }
++   ],
++   "todos": [
++    {
++     "text": "和恬靜路營地的拉雅・奧・神納對話",
++     "textHasBNpcNameMacro": false,
++     "qty": 0,
++     "areaLevelRows": [
++      {
++       "levelId": 4254719,
++       "territoryId": 153,
++       "position": [
++        -139.452,
++        8.72,
++        281.697
++       ],
++       "radius": 1.0,
++       "levelType": 8,
++       "object": 1006751
++      }
++     ]
++    }
++   ],
++   "killBindings": [],
++   "journalText": "平息了荊棘森的樹。前往南部林區的恬靜路營地，向拉雅・奧・神納報告。",
++   "journalMapping": "INFERRED"
++  }
++ ],
++ "rewards": {
++  "gil": 0,
++  "expFactor": 400,
++  "expAmount": null,
++  "expAmountNote": "only ExpFactor is a sheet value; the amount needs ParamGrow (OPEN)",
++  "items": [],
++  "optionalItems": [],
++  "action": {
++   "id": 131,
++   "name": "大療傷"
++  },
++  "otherReward": null,
++  "unlocks": [
++   {
++    "kind": "action",
++    "name": "大療傷",
++    "basis": "local-sheet Quest reward column"
++   }
++  ],
++  "label": "client-sheet"
++ },
++ "unlockParams": [],
++ "jobQuest": [
++  {
++   "abbr": "WHM",
++   "phase": "job",
++   "order": 12,
++   "unlockActions": [
++    {
++     "id": 131,
++     "name": "大療傷",
++     "classJob": "WHM",
++     "level": 40,
++     "isPlayerAction": true
++    }
++   ],
++   "unlockTraits": [],
++   "unlocksJob": null,
++   "soulCrystal": null,
++   "jobCertificate": null,
++   "label": "client-sheet"
++  }
++ ],
++ "progressionGate": {
++  "actionId": 131,
++  "name": "大療傷",
++  "level": 40,
++  "unlockLink": 66617
++ },
++ "questBattles": [],
++ "capabilities": [
++  "event-enemies"
++ ],
++ "coverageStatus": "blocked",
++ "coverageBlockedBy": [
++  "kill: BNpcBase without BNpcName",
++  "scene-map: order-dp only"
++ ],
++ "definitionRef": {
++  "file": "data/original-client/quests/definitions-e25d.json",
++  "questId": 66617,
++  "present": true,
++  "gates": [
++   "steps [1] are mapped by order alone (order-dp): measure in the client first",
++   "kill target BNpcBase 1938 has no BNpcName",
++   "kill target BNpcBase 1938 has no BNpcName"
++  ],
++  "sceneMapFile": "data/original-client/quests/scenes/66617.json"
++ },
++ "completeness": {
++  "stepsTyped": true,
++  "actorsBound": true,
++  "killTargetsBound": true,
++  "questBattleEntryPlaced": true,
++  "questBattleEntryByScene": true,
++  "sceneSharedBetweenSteps": [],
++  "sceneDispatch": "inferred",
++  "unassignedContentScenes": [],
++  "stepListComplete": false,
++  "clientEvidenceComplete": false,
++  "battleBehaviourComplete": false,
++  "definition": "stepListComplete = every step typed, issuer/targets have a Level-sheet position, every kill target has a BNpcName (ConditionType 1) or layout Level row (ConditionType 3), every QuestBattle entry is placed in a step, no scene is mapped by two steps, and scene dispatch is structure or speaker-join. clientEvidenceComplete additionally requires dispatch == structure and every quest-battle entry placed by the scene map (not by uniqueness). battleBehaviourComplete is never true: enemy skill schedules are not in any source.",
++  "missing": [
++   "scene dispatch is inferred: the client scripts do not state which scene the server plays for which interaction",
++   "kill steps: when the server credits a kill (counter increments) has no source; thresholds come from ToDoQty and Lua GetTodoArgs"
++  ]
++ },
++ "laneBlockers": [
++  "kill: BNpcBase without BNpcName",
++  "scene-map: order-dp only",
++  "capability event-enemies is not in FrontServedCapabilities",
++  "seq 2 enemy group has BNpcBase 1938 (no name binding) and 1939 (-> 2045, Garland T3 INFERRED): 1938 stays unnamed (OPEN)",
++  "scene mapping order-dp only (coverage)"
++ ],
++ "registerEligible": false
++}
+diff --git a/data/original-client/quests/e27-job-WHM/66618.json b/data/original-client/quests/e27-job-WHM/66618.json
+new file mode 100644
+--- /dev/null
++++ b/data/original-client/quests/e27-job-WHM/66618.json
+@@ -0,0 +1,469 @@
++{
++ "schema": "e27-job-whm-quest/1",
++ "enabled": false,
++ "registered": false,
++ "live": false,
++ "status": "DATA ONLY. Derived from local sheets and decoded scripts; nothing here was run in the client or the server.",
++ "questId": 66618,
++ "name": "偉人的足跡",
++ "nativeId": "JobWhm450_01082",
++ "level": 45,
++ "genre": "白魔道士任務",
++ "journalCategory": "魔法導師特職任務",
++ "placeName": "黑衣森林南部林區",
++ "chainRole": "WHM job-quest chain Lv30-50",
++ "requirements": {
++  "classJobRequiredId": 24,
++  "classJobCategory": {
++   "id": 25,
++   "name": "白魔道士"
++  },
++  "previous": [
++   {
++    "id": 66617,
++    "name": "角尊的榮譽"
++   }
++  ],
++  "previousJoin": "all",
++  "label": "client-sheet"
++ },
++ "issuer": {
++  "id": 1006751,
++  "name": "拉雅・奧・神納",
++  "title": null,
++  "territoryId": 153,
++  "territoryName": "黑衣森林南部林區",
++  "levelId": 4254719,
++  "position": [
++   -139.452,
++   8.72,
++   281.697
++  ]
++ },
++ "receiver": {
++  "id": 1006751,
++  "name": "拉雅・奧・神納",
++  "title": null,
++  "territoryId": 153,
++  "territoryName": "黑衣森林南部林區",
++  "levelId": 4254719,
++  "position": [
++   -139.452,
++   8.72,
++   281.697
++  ]
++ },
++ "actorLabel": "client-sheet",
++ "steps": [
++  {
++   "seq": 0,
++   "type": "accept",
++   "actors": [
++    {
++     "role": "issuer",
++     "id": 1006751,
++     "name": "拉雅・奧・神納",
++     "territoryId": 153
++    }
++   ],
++   "todos": [],
++   "killBindings": [],
++   "journalText": "恬靜路營地的拉雅・奧・神納，有事情想要告訴冒險者。",
++   "journalMapping": "INFERRED"
++  },
++  {
++   "seq": 1,
++   "type": "interact-eobj",
++   "actors": [
++    {
++     "role": "present",
++     "id": 2002396,
++     "name": "達觀的墓碑",
++     "territoryId": 138
++    },
++    {
++     "role": "target",
++     "id": 2002396,
++     "name": "達觀的墓碑",
++     "territoryId": 138
++    },
++    {
++     "role": "present",
++     "id": 2002397,
++     "name": "探求的墓碑",
++     "territoryId": 156
++    },
++    {
++     "role": "target",
++     "id": 2002397,
++     "name": "探求的墓碑",
++     "territoryId": 156
++    },
++    {
++     "role": "present",
++     "id": 2002398,
++     "name": "流轉的墓碑",
++     "territoryId": 147
++    },
++    {
++     "role": "target",
++     "id": 2002398,
++     "name": "流轉的墓碑",
++     "territoryId": 147
++    }
++   ],
++   "todos": [
++    {
++     "text": "對海蛇巢穴的〔…〕使用情感動作「祈禱」 並獲取鎮撫裝束",
++     "textHasBNpcNameMacro": true,
++     "qty": 0,
++     "areaLevelRows": [
++      {
++       "levelId": 4306685,
++       "territoryId": 138,
++       "position": [
++        -347.335,
++        -36.227,
++        -249.625
++       ],
++       "radius": 0.992,
++       "levelType": 45,
++       "object": 2002396
++      }
++     ]
++    },
++    {
++     "text": "對糾纏濕地林的〔…〕使用情感動作「祈禱」 並獲取鎮撫裝束",
++     "textHasBNpcNameMacro": true,
++     "qty": 0,
++     "areaLevelRows": [
++      {
++       "levelId": 4306703,
++       "territoryId": 156,
++       "position": [
++        -339.441,
++        -15.049,
++        -403.217
++       ],
++       "radius": 1.0,
++       "levelType": 45,
++       "object": 2002397
++      }
++     ]
++    },
++    {
++     "text": "對勞班緩衝地的〔…〕使用情感動作「祈禱」 並獲取鎮撫裝束",
++     "textHasBNpcNameMacro": true,
++     "qty": 0,
++     "areaLevelRows": [
++      {
++       "levelId": 4306727,
++       "territoryId": 147,
++       "position": [
++        -253.447,
++        60.705,
++        -43.897
++       ],
++       "radius": 1.0,
++       "levelType": 45,
++       "object": 2002398
++      }
++     ]
++    }
++   ],
++   "killBindings": [],
++   "journalText": "接受了拉雅・奧・神納的委託。前往西拉諾西亞的海蛇巢穴附近，對〔…〕使用情感動作「祈禱」，並獲取鎮撫裝束。前往摩杜納的糾纏濕地林附近，對〔…〕使用情感動作「祈禱」，並獲取鎮撫裝束。前往北薩納蘭的勞班緩衝地附近，對〔…〕使用情感動作「祈禱」，並獲取鎮撫裝束。",
++   "journalMapping": "INFERRED"
++  },
++  {
++   "seq": 2,
++   "type": "talk",
++   "actors": [
++    {
++     "role": "target",
++     "id": 1006751,
++     "name": "拉雅・奧・神納",
++     "territoryId": 153
++    }
++   ],
++   "todos": [
++    {
++     "text": "和恬靜路營地的拉雅・奧・神納對話",
++     "textHasBNpcNameMacro": false,
++     "qty": 0,
++     "areaLevelRows": [
++      {
++       "levelId": 4254719,
++       "territoryId": 153,
++       "position": [
++        -139.452,
++        8.72,
++        281.697
++       ],
++       "radius": 1.0,
++       "levelType": 8,
++       "object": 1006751
++      }
++     ]
++    }
++   ],
++   "killBindings": [],
++   "journalText": "對〔…〕使用了情感動作「祈禱」，並獲得了鎮撫裝束。對〔…〕使用了情感動作「祈禱」，並獲得了鎮撫裝束。對〔…〕使用了情感動作「祈禱」，並獲得了鎮撫裝束。前往南部林區的恬靜路營地，和拉雅・奧・神納對話。",
++   "journalMapping": "INFERRED"
++  },
++  {
++   "seq": 3,
++   "type": "interact-eobj",
++   "actors": [
++    {
++     "role": "target",
++     "id": 2002399,
++     "name": "啟程的墓碑",
++     "territoryId": 154
++    },
++    {
++     "role": "present",
++     "id": 2002401,
++     "name": null,
++     "territoryId": null
++    },
++    {
++     "role": "present",
++     "id": 2002402,
++     "name": null,
++     "territoryId": null
++    }
++   ],
++   "todos": [
++    {
++     "text": "調查榮耀溪的〔…〕",
++     "textHasBNpcNameMacro": true,
++     "qty": 0,
++     "areaLevelRows": [
++      {
++       "levelId": 4306754,
++       "territoryId": 154,
++       "position": [
++        107.86,
++        7.715,
++        -45.129
++       ],
++       "radius": 1.0,
++       "levelType": 45,
++       "object": 2002399
++      }
++     ]
++    }
++   ],
++   "killBindings": [],
++   "journalText": "和拉雅・奧・神納進行了交談。前往北部林區的榮耀溪附近，調查〔…〕。",
++   "journalMapping": "INFERRED"
++  },
++  {
++   "seq": 4,
++   "type": "deliver-item",
++   "actors": [
++    {
++     "role": "target",
++     "id": 1006751,
++     "name": "拉雅・奧・神納",
++     "territoryId": 153
++    },
++    {
++     "role": "present",
++     "id": 2002402,
++     "name": null,
++     "territoryId": null
++    },
++    {
++     "role": "present",
++     "id": 2002401,
++     "name": null,
++     "territoryId": null
++    }
++   ],
++   "todos": [
++    {
++     "text": "將〔…〕交給恬靜路營地的拉雅・奧・神納",
++     "textHasBNpcNameMacro": true,
++     "qty": 0,
++     "areaLevelRows": [
++      {
++       "levelId": 4254719,
++       "territoryId": 153,
++       "position": [
++        -139.452,
++        8.72,
++        281.697
++       ],
++       "radius": 1.0,
++       "levelType": 8,
++       "object": 1006751
++      }
++     ]
++    }
++   ],
++   "killBindings": [],
++   "journalText": "調查了〔…〕。前往南部林區的恬靜路營地，將〔…〕交給拉雅・奧・神納。",
++   "journalMapping": "INFERRED"
++  },
++  {
++   "seq": 5,
++   "type": "interact-eobj",
++   "actors": [
++    {
++     "role": "present",
++     "id": 2002400,
++     "name": "終局的墓碑",
++     "territoryId": 180
++    },
++    {
++     "role": "target",
++     "id": 2002400,
++     "name": "終局的墓碑",
++     "territoryId": 180
++    }
++   ],
++   "todos": [
++    {
++     "text": "對地靈軍試掘地的〔…〕使用情感動作「祈禱」 並獲取鎮撫裝束",
++     "textHasBNpcNameMacro": true,
++     "qty": 0,
++     "areaLevelRows": [
++      {
++       "levelId": 4306793,
++       "territoryId": 180,
++       "position": [
++        117.334,
++        75.42,
++        -246.535
++       ],
++       "radius": 1.0,
++       "levelType": 45,
++       "object": 2002400
++      }
++     ]
++    }
++   ],
++   "killBindings": [],
++   "journalText": "將〔…〕交給了拉雅・奧・神納。前往拉諾西亞外地的地靈軍試掘地附近，對〔…〕使用情感動作「祈禱」，並獲取鎮撫裝束。",
++   "journalMapping": "INFERRED"
++  },
++  {
++   "seq": 255,
++   "type": "report",
++   "actors": [
++    {
++     "role": "target",
++     "id": 1006751,
++     "name": "拉雅・奧・神納",
++     "territoryId": 153
++    }
++   ],
++   "todos": [
++    {
++     "text": "向恬靜路營地的拉雅・奧・神納報告",
++     "textHasBNpcNameMacro": false,
++     "qty": 0,
++     "areaLevelRows": [
++      {
++       "levelId": 4254719,
++       "territoryId": 153,
++       "position": [
++        -139.452,
++        8.72,
++        281.697
++       ],
++       "radius": 1.0,
++       "levelType": 8,
++       "object": 1006751
++      }
++     ]
++    }
++   ],
++   "killBindings": [],
++   "journalText": "對〔…〕使用了情感動作「祈禱」，並獲得了鎮撫裝束。前往南部林區的恬靜路營地，向拉雅・奧・神納報告。",
++   "journalMapping": "INFERRED"
++  }
++ ],
++ "rewards": {
++  "gil": 0,
++  "expFactor": 200,
++  "expAmount": null,
++  "expAmountNote": "only ExpFactor is a sheet value; the amount needs ParamGrow (OPEN)",
++  "items": [],
++  "optionalItems": [],
++  "action": null,
++  "otherReward": null,
++  "unlocks": [],
++  "label": "client-sheet"
++ },
++ "unlockParams": [],
++ "jobQuest": [
++  {
++   "abbr": "WHM",
++   "phase": "job",
++   "order": 13,
++   "unlockActions": [],
++   "unlockTraits": [],
++   "unlocksJob": null,
++   "soulCrystal": null,
++   "jobCertificate": null,
++   "label": "client-sheet"
++  }
++ ],
++ "progressionGate": null,
++ "questBattles": [],
++ "capabilities": [
++  "eobj-interact",
++  "hand-over"
++ ],
++ "coverageStatus": "blocked",
++ "coverageBlockedBy": [
++  "scene-map: order-dp only"
++ ],
++ "definitionRef": {
++  "file": "data/original-client/quests/definitions-e25d.json",
++  "questId": 66618,
++  "present": true,
++  "gates": [
++   "steps [1, 3, 5] are mapped by order alone (order-dp): measure in the client first"
++  ],
++  "sceneMapFile": "data/original-client/quests/scenes/66618.json"
++ },
++ "completeness": {
++  "stepsTyped": true,
++  "actorsBound": true,
++  "killTargetsBound": true,
++  "questBattleEntryPlaced": true,
++  "questBattleEntryByScene": true,
++  "sceneSharedBetweenSteps": [
++   8,
++   15
++  ],
++  "sceneDispatch": "incomplete",
++  "unassignedContentScenes": [
++   2,
++   4,
++   6,
++   9,
++   14,
++   20
++  ],
++  "stepListComplete": false,
++  "clientEvidenceComplete": false,
++  "battleBehaviourComplete": null,
++  "definition": "stepListComplete = every step typed, issuer/targets have a Level-sheet position, every kill target has a BNpcName (ConditionType 1) or layout Level row (ConditionType 3), every QuestBattle entry is placed in a step, no scene is mapped by two steps, and scene dispatch is structure or speaker-join. clientEvidenceComplete additionally requires dispatch == structure and every quest-battle entry placed by the scene map (not by uniqueness). battleBehaviourComplete is never true: enemy skill schedules are not in any source.",
++  "missing": [
++   "scene dispatch is incomplete: the client scripts do not state which scene the server plays for which interaction",
++   "scene(s) [8, 15] are mapped by more than one step: which step plays them is ambiguous"
++  ]
++ },
++ "laneBlockers": [
++  "scene-map: order-dp only",
++  "capability eobj-interact is not in FrontServedCapabilities",
++  "eobj-interact (墓碑 x3 with emote 祈禱) is not served; the deliver-item step mixes with it; scenes mapped by order alone (order-dp)",
++  "todo texts carry unresolved 〔…〕 macros"
++ ],
++ "registerEligible": false
++}
+diff --git a/data/original-client/quests/e27-job-WHM/66619.json b/data/original-client/quests/e27-job-WHM/66619.json
+new file mode 100644
+--- /dev/null
++++ b/data/original-client/quests/e27-job-WHM/66619.json
+@@ -0,0 +1,381 @@
++{
++ "schema": "e27-job-whm-quest/1",
++ "enabled": false,
++ "registered": false,
++ "live": false,
++ "status": "DATA ONLY. Derived from local sheets and decoded scripts; nothing here was run in the client or the server.",
++ "questId": 66619,
++ "name": "惡徒的報應",
++ "nativeId": "JobWhm451_01083",
++ "level": 45,
++ "genre": "白魔道士任務",
++ "journalCategory": "魔法導師特職任務",
++ "placeName": "黑衣森林南部林區",
++ "chainRole": "WHM job-quest chain Lv30-50",
++ "requirements": {
++  "classJobRequiredId": 24,
++  "classJobCategory": {
++   "id": 25,
++   "name": "白魔道士"
++  },
++  "previous": [
++   {
++    "id": 66618,
++    "name": "偉人的足跡"
++   }
++  ],
++  "previousJoin": "all",
++  "label": "client-sheet"
++ },
++ "issuer": {
++  "id": 1006751,
++  "name": "拉雅・奧・神納",
++  "title": null,
++  "territoryId": 153,
++  "territoryName": "黑衣森林南部林區",
++  "levelId": 4254719,
++  "position": [
++   -139.452,
++   8.72,
++   281.697
++  ]
++ },
++ "receiver": {
++  "id": 1006751,
++  "name": "拉雅・奧・神納",
++  "title": null,
++  "territoryId": 153,
++  "territoryName": "黑衣森林南部林區",
++  "levelId": 4254719,
++  "position": [
++   -139.452,
++   8.72,
++   281.697
++  ]
++ },
++ "actorLabel": "client-sheet",
++ "steps": [
++  {
++   "seq": 0,
++   "type": "accept",
++   "actors": [
++    {
++     "role": "issuer",
++     "id": 1006751,
++     "name": "拉雅・奧・神納",
++     "territoryId": 153
++    }
++   ],
++   "todos": [],
++   "killBindings": [],
++   "journalText": "恬靜路營地的拉雅・奧・神納，想讓冒險者完成一件工作。",
++   "journalMapping": "INFERRED"
++  },
++  {
++   "seq": 1,
++   "type": "talk",
++   "actors": [
++    {
++     "role": "target",
++     "id": 1007861,
++     "name": "庫普恰・咕啪",
++     "territoryId": 153
++    }
++   ],
++   "todos": [
++    {
++     "text": "和庫普恰・咕啪對話",
++     "textHasBNpcNameMacro": false,
++     "qty": 0,
++     "areaLevelRows": [
++      {
++       "levelId": 4307833,
++       "territoryId": 153,
++       "position": [
++        -138.57,
++        8.632,
++        281.232
++       ],
++       "radius": 1.0,
++       "levelType": 8,
++       "object": 1007861
++      }
++     ]
++    }
++   ],
++   "killBindings": [],
++   "journalText": "接受了拉雅・奧・神納的委託。在南部林區的恬靜路營地，和庫普恰・咕啪對話。",
++   "journalMapping": "INFERRED"
++  },
++  {
++   "seq": 2,
++   "type": "talk",
++   "actors": [
++    {
++     "role": "target",
++     "id": 1007853,
++     "name": "普庫諾・珀奇",
++     "territoryId": 153
++    }
++   ],
++   "todos": [
++    {
++     "text": "和普庫諾・珀奇對話",
++     "textHasBNpcNameMacro": false,
++     "qty": 0,
++     "areaLevelRows": [
++      {
++       "levelId": 4306920,
++       "territoryId": 153,
++       "position": [
++        53.73,
++        8.87,
++        -111.23
++       ],
++       "radius": 1.0,
++       "levelType": 8,
++       "object": 1007853
++      }
++     ]
++    }
++   ],
++   "killBindings": [],
++   "journalText": "和庫普恰・咕啪進行了交談。前往南部林區的紅腹蜂巢，和普庫諾・珀奇對話。",
++   "journalMapping": "INFERRED"
++  },
++  {
++   "seq": 3,
++   "type": "kill",
++   "actors": [
++    {
++     "role": "enemy-group",
++     "id": 5000000,
++     "name": null,
++     "territoryId": null
++    },
++    {
++     "role": "area-target",
++     "id": 2002403,
++     "name": "裝滿贓物的貨車",
++     "territoryId": null
++    },
++    {
++     "role": "enemy",
++     "id": 1940,
++     "name": null,
++     "territoryId": null
++    },
++    {
++     "role": "enemy",
++     "id": 1941,
++     "name": null,
++     "territoryId": null
++    },
++    {
++     "role": "enemy",
++     "id": 1942,
++     "name": null,
++     "territoryId": null
++    },
++    {
++     "role": "present",
++     "id": 2002407,
++     "name": null,
++     "territoryId": null
++    },
++    {
++     "role": "present",
++     "id": 1007853,
++     "name": "普庫諾・珀奇",
++     "territoryId": null
++    }
++   ],
++   "todos": [
++    {
++     "text": "調查〔…〕",
++     "textHasBNpcNameMacro": true,
++     "qty": 0,
++     "areaLevelRows": [
++      {
++       "levelId": 4307281,
++       "territoryId": 153,
++       "position": [
++        147.144,
++        9.147,
++        -126.983
++       ],
++       "radius": 202.0,
++       "levelType": 51,
++       "object": 0
++      }
++     ]
++    }
++   ],
++   "killBindings": [
++    {
++     "bnpcBaseId": 1940,
++     "layoutLevelRow": 4307109,
++     "bnpcNameId": 2046,
++     "name": "紅腹盜墓蜂兵",
++     "territories": [
++      153
++     ],
++     "tier": "T3 community (Garland sole BNpcBase pairing; hold-out {'agree': 145, 'no sole pairing': 162}), INFERRED",
++     "label": "INFERRED"
++    },
++    {
++     "bnpcBaseId": 1941,
++     "layoutLevelRow": 4307272,
++     "bnpcNameId": 2047,
++     "name": "紅腹盜墓蜂兵",
++     "territories": [
++      153
++     ],
++     "tier": "T3 community (Garland sole BNpcBase pairing; hold-out {'agree': 145, 'no sole pairing': 162}), INFERRED",
++     "label": "INFERRED"
++    },
++    {
++     "bnpcBaseId": 1942,
++     "layoutLevelRow": 4307273,
++     "bnpcNameId": 2048,
++     "name": "紅腹盜墓蜂兵",
++     "territories": [
++      153
++     ],
++     "tier": "T3 community (Garland sole BNpcBase pairing; hold-out {'agree': 145, 'no sole pairing': 162}), INFERRED",
++     "label": "INFERRED"
++    }
++   ],
++   "journalText": "和普庫諾・珀奇行了交談。在南部林區的紅腹蜂巢，調查〔…〕。",
++   "journalMapping": "INFERRED"
++  },
++  {
++   "seq": 255,
++   "type": "report",
++   "actors": [
++    {
++     "role": "target",
++     "id": 1006751,
++     "name": "拉雅・奧・神納",
++     "territoryId": 153
++    }
++   ],
++   "todos": [
++    {
++     "text": "將〔…〕交給拉雅・奧・神納",
++     "textHasBNpcNameMacro": true,
++     "qty": 0,
++     "areaLevelRows": [
++      {
++       "levelId": 4254719,
++       "territoryId": 153,
++       "position": [
++        -139.452,
++        8.72,
++        281.697
++       ],
++       "radius": 1.0,
++       "levelType": 8,
++       "object": 1006751
++      }
++     ]
++    }
++   ],
++   "killBindings": [],
++   "journalText": "調查了〔…〕。前往南部林區的恬靜路營地，將〔…〕交給拉雅・奧・神納。",
++   "journalMapping": "INFERRED"
++  }
++ ],
++ "rewards": {
++  "gil": 0,
++  "expFactor": 200,
++  "expAmount": null,
++  "expAmountNote": "only ExpFactor is a sheet value; the amount needs ParamGrow (OPEN)",
++  "items": [],
++  "optionalItems": [],
++  "action": {
++   "id": 139,
++   "name": "神聖"
++  },
++  "otherReward": null,
++  "unlocks": [
++   {
++    "kind": "action",
++    "name": "神聖",
++    "basis": "local-sheet Quest reward column"
++   }
++  ],
++  "label": "client-sheet"
++ },
++ "unlockParams": [],
++ "jobQuest": [
++  {
++   "abbr": "WHM",
++   "phase": "job",
++   "order": 14,
++   "unlockActions": [
++    {
++     "id": 139,
++     "name": "神聖",
++     "classJob": "WHM",
++     "level": 45,
++     "isPlayerAction": true
++    }
++   ],
++   "unlockTraits": [],
++   "unlocksJob": null,
++   "soulCrystal": null,
++   "jobCertificate": null,
++   "label": "client-sheet"
++  }
++ ],
++ "progressionGate": {
++  "actionId": 139,
++  "name": "神聖",
++  "level": 45,
++  "unlockLink": 66619
++ },
++ "questBattles": [],
++ "capabilities": [
++  "event-enemies"
++ ],
++ "coverageStatus": "blocked",
++ "coverageBlockedBy": [
++  "scene-map: order-dp only"
++ ],
++ "definitionRef": {
++  "file": "data/original-client/quests/definitions-e25d.json",
++  "questId": 66619,
++  "present": true,
++  "gates": [
++   "steps [1, 2] are mapped by order alone (order-dp): measure in the client first"
++  ],
++  "sceneMapFile": "data/original-client/quests/scenes/66619.json"
++ },
++ "completeness": {
++  "stepsTyped": true,
++  "actorsBound": false,
++  "killTargetsBound": true,
++  "questBattleEntryPlaced": true,
++  "questBattleEntryByScene": true,
++  "sceneSharedBetweenSteps": [],
++  "sceneDispatch": "inferred",
++  "unassignedContentScenes": [],
++  "stepListComplete": false,
++  "clientEvidenceComplete": false,
++  "battleBehaviourComplete": false,
++  "definition": "stepListComplete = every step typed, issuer/targets have a Level-sheet position, every kill target has a BNpcName (ConditionType 1) or layout Level row (ConditionType 3), every QuestBattle entry is placed in a step, no scene is mapped by two steps, and scene dispatch is structure or speaker-join. clientEvidenceComplete additionally requires dispatch == structure and every quest-battle entry placed by the scene map (not by uniqueness). battleBehaviourComplete is never true: enemy skill schedules are not in any source.",
++  "missing": [
++   "scene dispatch is inferred: the client scripts do not state which scene the server plays for which interaction",
++   "an issuer/target actor has no Level-sheet position",
++   "kill steps: when the server credits a kill (counter increments) has no source; thresholds come from ToDoQty and Lua GetTodoArgs"
++  ]
++ },
++ "laneBlockers": [
++  "scene-map: order-dp only",
++  "capability event-enemies is not in FrontServedCapabilities",
++  "kill 紅腹盜墓蜂兵 (BNpcBase 1940/1941/1942 -> BNpcName 2046/2047/2048) is Garland T3 INFERRED",
++  "event-enemies is not served; scene mapping order-dp only"
++ ],
++ "registerEligible": false
++}
+diff --git a/data/original-client/quests/e27-job-WHM/66620.json b/data/original-client/quests/e27-job-WHM/66620.json
+new file mode 100644
+--- /dev/null
++++ b/data/original-client/quests/e27-job-WHM/66620.json
+@@ -0,0 +1,522 @@
++{
++ "schema": "e27-job-whm-quest/1",
++ "enabled": false,
++ "registered": false,
++ "live": false,
++ "status": "DATA ONLY. Derived from local sheets and decoded scripts; nothing here was run in the client or the server.",
++ "questId": 66620,
++ "name": "鎮撫的儀式",
++ "nativeId": "JobWhm500_01084",
++ "level": 50,
++ "genre": "白魔道士任務",
++ "journalCategory": "魔法導師特職任務",
++ "placeName": "黑衣森林南部林區",
++ "chainRole": "WHM job-quest chain Lv30-50",
++ "requirements": {
++  "classJobRequiredId": 24,
++  "classJobCategory": {
++   "id": 25,
++   "name": "白魔道士"
++  },
++  "previous": [
++   {
++    "id": 66619,
++    "name": "惡徒的報應"
++   }
++  ],
++  "previousJoin": "all",
++  "label": "client-sheet"
++ },
++ "issuer": {
++  "id": 1006751,
++  "name": "拉雅・奧・神納",
++  "title": null,
++  "territoryId": 153,
++  "territoryName": "黑衣森林南部林區",
++  "levelId": 4254719,
++  "position": [
++   -139.452,
++   8.72,
++   281.697
++  ]
++ },
++ "receiver": {
++  "id": 1006751,
++  "name": "拉雅・奧・神納",
++  "title": null,
++  "territoryId": 153,
++  "territoryName": "黑衣森林南部林區",
++  "levelId": 4254719,
++  "position": [
++   -139.452,
++   8.72,
++   281.697
++  ]
++ },
++ "actorLabel": "client-sheet",
++ "steps": [
++  {
++   "seq": 0,
++   "type": "accept",
++   "actors": [
++    {
++     "role": "issuer",
++     "id": 1006751,
++     "name": "拉雅・奧・神納",
++     "territoryId": 153
++    }
++   ],
++   "todos": [],
++   "killBindings": [],
++   "journalText": "恬靜路營地的拉雅・奧・神納，有事情想要告訴冒險者。",
++   "journalMapping": "INFERRED"
++  },
++  {
++   "seq": 1,
++   "type": "interact-eobj",
++   "actors": [
++    {
++     "role": "target",
++     "id": 2002408,
++     "name": "指定地點",
++     "territoryId": 148
++    },
++    {
++     "role": "present",
++     "id": 1007854,
++     "name": "拉雅・奧・神納",
++     "territoryId": null
++    },
++    {
++     "role": "present",
++     "id": 1007855,
++     "name": "阿・盧恩・神納",
++     "territoryId": null
++    },
++    {
++     "role": "present",
++     "id": 2002526,
++     "name": null,
++     "territoryId": null
++    }
++   ],
++   "todos": [
++    {
++     "text": "在常影區的〔…〕平息長老樹",
++     "textHasBNpcNameMacro": true,
++     "qty": 0,
++     "areaLevelRows": [
++      {
++       "levelId": 4307312,
++       "territoryId": 148,
++       "position": [
++        -316.27,
++        21.22,
++        179.73
++       ],
++       "radius": 1.0,
++       "levelType": 45,
++       "object": 2002408
++      }
++     ]
++    }
++   ],
++   "killBindings": [],
++   "journalText": "接受了拉雅・奧・神納的委託。前往中央林區的常影區，在〔…〕平息長老樹。",
++   "journalMapping": "INFERRED"
++  },
++  {
++   "seq": null,
++   "type": "quest-battle",
++   "actors": [],
++   "todos": [],
++   "killBindings": [],
++   "journalText": null,
++   "journalMapping": null
++  },
++  {
++   "seq": 255,
++   "type": "report",
++   "actors": [
++    {
++     "role": "target",
++     "id": 1006751,
++     "name": "拉雅・奧・神納",
++     "territoryId": 153
++    }
++   ],
++   "todos": [
++    {
++     "text": "向恬靜路營地的拉雅・奧・神納報告",
++     "textHasBNpcNameMacro": false,
++     "qty": 0,
++     "areaLevelRows": [
++      {
++       "levelId": 4254719,
++       "territoryId": 153,
++       "position": [
++        -139.452,
++        8.72,
++        281.697
++       ],
++       "radius": 1.0,
++       "levelType": 8,
++       "object": 1006751
++      }
++     ]
++    }
++   ],
++   "killBindings": [],
++   "journalText": "在〔…〕平息了長老樹。前往南部林區的恬靜路營地，向拉雅・奧・神納報告。",
++   "journalMapping": "INFERRED"
++  }
++ ],
++ "rewards": {
++  "gil": 0,
++  "expFactor": 400,
++  "expAmount": null,
++  "expAmountNote": "only ExpFactor is a sheet value; the amount needs ParamGrow (OPEN)",
++  "items": [
++   {
++    "itemId": 3225,
++    "name": "白癒長袍",
++    "count": 1
++   },
++   {
++    "itemId": 20648,
++    "name": "白宗裝備箱（品級90）",
++    "count": 1
++   }
++  ],
++  "optionalItems": [],
++  "action": {
++   "id": 140,
++   "name": "天賜祝福"
++  },
++  "otherReward": null,
++  "unlocks": [
++   {
++    "kind": "action",
++    "name": "天賜祝福",
++    "basis": "local-sheet Quest reward column"
++   }
++  ],
++  "label": "client-sheet"
++ },
++ "unlockParams": [],
++ "jobQuest": [
++  {
++   "abbr": "WHM",
++   "phase": "job",
++   "order": 15,
++   "unlockActions": [
++    {
++     "id": 140,
++     "name": "天賜祝福",
++     "classJob": "WHM",
++     "level": 50,
++     "isPlayerAction": true
++    }
++   ],
++   "unlockTraits": [],
++   "unlocksJob": null,
++   "soulCrystal": null,
++   "jobCertificate": null,
++   "label": "client-sheet"
++  }
++ ],
++ "progressionGate": {
++  "actionId": 140,
++  "name": "天賜祝福",
++  "level": 50,
++  "unlockLink": 66620
++ },
++ "questBattles": [
++  {
++   "questBattleId": 76,
++   "territoryIds": [
++    320
++   ],
++   "levelSync": 50,
++   "timeLimitSheet": 30,
++   "label": "client-sheet",
++   "entry": {
++    "scenes": [
++     3
++    ],
++    "actorId": 2002408,
++    "actorName": "指定地點",
++    "confidence": "order-exact",
++    "basis": [
++     "weak:battle-prompt-last-sequence"
++    ]
++   },
++   "alliesReference": [
++    [
++     "INIT_P_POP_ATOWA_01",
++     "阿・拓瓦的幻影",
++     1452
++    ],
++    [
++     "INIT_P_POP_RAYAO_01",
++     "拉雅・奧・神納",
++     1422
++    ],
++    [
++     "INIT_P_POP_ARUN_01",
++     "阿・盧恩・神納",
++     1423
++    ],
++    [
++     "INIT_P_POP_MOTHER_TREE_01",
++     "長老樹",
++     1450
++    ]
++   ],
++   "enemiesReference": [
++    [
++     "INIT_POP_1_TRENT_01",
++     "古代橡樹妖",
++     1927,
++     1
++    ],
++    [
++     "INIT_POP_1_TRENT_02",
++     "古代橡樹妖",
++     1927,
++     1
++    ],
++    [
++     "INIT_POP_1_TRENT_03",
++     "古代橡樹妖",
++     1927,
++     1
++    ],
++    [
++     "INIT_POP_1_CRAB_02",
++     "硬殼蟹",
++     1929,
++     1
++    ],
++    [
++     "INIT_POP_1_CRAB_01",
++     "硬殼蟹",
++     1929,
++     1
++    ],
++    [
++     "INIT_POP_1_CRAB_03",
++     "硬殼蟹",
++     1929,
++     1
++    ],
++    [
++     "INIT_POP_2_TRENT_01",
++     "古代橡樹妖",
++     1927,
++     2
++    ],
++    [
++     "INIT_POP_2_TRENT_02",
++     "古代橡樹妖",
++     1927,
++     2
++    ],
++    [
++     "INIT_POP_2_TRENT_03",
++     "古代橡樹妖",
++     1927,
++     2
++    ],
++    [
++     "INIT_POP_2_OTYU_02",
++     "扼蔓食腐獸",
++     213,
++     2
++    ],
++    [
++     "INIT_POP_2_OTYU_01",
++     "扼蔓食腐獸",
++     213,
++     2
++    ],
++    [
++     "INIT_POP_2_OTYU_03",
++     "扼蔓食腐獸",
++     213,
++     2
++    ],
++    [
++     "INIT_POP_3_TREE_ANGER_01",
++     "光靈",
++     1451,
++     3
++    ],
++    [
++     "INIT_POP_3_TREE_ANGER_02",
++     "光靈",
++     1451,
++     3
++    ],
++    [
++     "INIT_POP_3_TREE_ANGER_03",
++     "光靈",
++     1451,
++     3
++    ],
++    [
++     "INIT_POP_3_TREE_ANGER_04",
++     "光靈",
++     1451,
++     3
++    ],
++    [
++     "INIT_POP_3_TREE_ANGER_05",
++     "光靈",
++     1451,
++     3
++    ],
++    [
++     "INIT_POP_3_TREE_ANGER_06",
++     "光靈",
++     1451,
++     3
++    ],
++    [
++     "INIT_POP_3_TREE_ANGER_07",
++     "光靈",
++     1451,
++     3
++    ],
++    [
++     "INIT_POP_3_TREE_ANGER_08",
++     "光靈",
++     1451,
++     3
++    ],
++    [
++     "INIT_POP_3_TREE_ANGER_09",
++     "光靈",
++     1451,
++     3
++    ],
++    [
++     "INIT_POP_3_TREE_ANGER_10",
++     "光靈",
++     1451,
++     3
++    ],
++    [
++     "INIT_POP_3_TREE_ANGER_11",
++     "光靈",
++     1451,
++     3
++    ],
++    [
++     "INIT_POP_3_TREE_ANGER_12",
++     "光靈",
++     1451,
++     3
++    ],
++    [
++     "INIT_POP_3_TREE_ANGER_13",
++     "光靈",
++     1451,
++     3
++    ],
++    [
++     "INIT_POP_3_TREE_ANGER_14",
++     "光靈",
++     1451,
++     3
++    ],
++    [
++     "INIT_POP_3_TREE_ANGER_15",
++     "光靈",
++     1451,
++     3
++    ],
++    [
++     "INIT_POP_3_TREE_ANGER_16",
++     "光靈",
++     1451,
++     3
++    ],
++    [
++     "INIT_POP_3_TREE_ANGER_17",
++     "光靈",
++     1451,
++     3
++    ],
++    [
++     "INIT_POP_3_TRENT_01",
++     "古代橡樹妖",
++     1927,
++     3
++    ],
++    [
++     "INIT_POP_3_TRENT_02",
++     "古代橡樹妖",
++     1927,
++     3
++    ],
++    [
++     "INIT_POP_3_TRENT_03",
++     "古代橡樹妖",
++     1927,
++     3
++    ],
++    [
++     "INIT_POP_KEEP_TARGETING",
++     "",
++     0,
++     "group-K"
++    ]
++   ],
++   "referenceTier": "REFERENCE only (SapphireServer legacy layout, BNpcName read by id from the TC sheet); not placement evidence",
++   "winLose": "改編 (adapted; no source)"
++  }
++ ],
++ "capabilities": [
++  "eobj-interact",
++  "quest-battle",
++  "scene-zone-move"
++ ],
++ "coverageStatus": "listed-held:eobj-interact+quest-battle",
++ "coverageBlockedBy": [],
++ "definitionRef": {
++  "file": "data/original-client/quests/definitions-e25d.json",
++  "questId": 66620,
++  "present": true,
++  "gates": [],
++  "sceneMapFile": "data/original-client/quests/scenes/66620.json"
++ },
++ "completeness": {
++  "stepsTyped": true,
++  "actorsBound": true,
++  "killTargetsBound": true,
++  "questBattleEntryPlaced": false,
++  "questBattleEntryByScene": false,
++  "sceneSharedBetweenSteps": [],
++  "sceneDispatch": "inferred",
++  "unassignedContentScenes": [
++   4,
++   5
++  ],
++  "stepListComplete": false,
++  "clientEvidenceComplete": false,
++  "battleBehaviourComplete": false,
++  "definition": "stepListComplete = every step typed, issuer/targets have a Level-sheet position, every kill target has a BNpcName (ConditionType 1) or layout Level row (ConditionType 3), every QuestBattle entry is placed in a step, no scene is mapped by two steps, and scene dispatch is structure or speaker-join. clientEvidenceComplete additionally requires dispatch == structure and every quest-battle entry placed by the scene map (not by uniqueness). battleBehaviourComplete is never true: enemy skill schedules are not in any source.",
++  "missing": [
++   "scene dispatch is inferred: the client scripts do not state which scene the server plays for which interaction",
++   "quest battle: enemy skill schedule, waves, win/lose and timer are not in any source"
++  ]
++ },
++ "laneBlockers": [
++  "capability eobj-interact is not in FrontServedCapabilities",
++  "capability quest-battle is not in FrontServedCapabilities",
++  "quest battle 76 (territory 320, levelSync 50) is not served; eobj-interact for the first step is not served",
++  "action 140 天賜祝福 is client-gated (flag packet UNKNOWN); reward 白宗裝備箱（品級90） is an item row, box contents not inventoried"
++ ],
++ "registerEligible": false
++}
+diff --git a/data/original-client/quests/e27-job-WHM/inventory.json b/data/original-client/quests/e27-job-WHM/inventory.json
+new file mode 100644
+--- /dev/null
++++ b/data/original-client/quests/e27-job-WHM/inventory.json
+@@ -0,0 +1,474 @@
++{
++ "schema": "e27-job-whm-inventory/1",
++ "quests": [
++  {
++   "questId": 65977,
++   "name": "領悟自然",
++   "level": 30,
++   "authored": true,
++   "previous": [
++    65976
++   ],
++   "previousJoin": "all",
++   "issuer": [
++    1000692,
++    "艾・斯密・雅恩",
++    133
++   ],
++   "receiver": [
++    1000692,
++    "艾・斯密・雅恩",
++    133
++   ],
++   "stepTypes": [
++    "accept",
++    "kill",
++    "talk",
++    "kill",
++    "talk",
++    "kill",
++    "talk",
++    "talk",
++    "quest-battle",
++    "report",
++    "quest-battle:17"
++   ],
++   "actionGranted": {
++    "id": 135,
++    "name": "中療傷"
++   },
++   "otherReward": null,
++   "capabilities": [
++    "event-enemies",
++    "quest-battle"
++   ],
++   "laneBlockerCount": 6,
++   "inventoryOnlyReason": null
++  },
++  {
++   "questId": 66615,
++   "name": "偉人的後繼者",
++   "level": 30,
++   "authored": true,
++   "previous": [
++    65977,
++    66049
++   ],
++   "previousJoin": "all",
++   "issuer": [
++    1000692,
++    "艾・斯密・雅恩",
++    133
++   ],
++   "receiver": [
++    1006751,
++    "拉雅・奧・神納",
++    153
++   ],
++   "stepTypes": [
++    "accept",
++    "talk",
++    "quest-battle",
++    "report",
++    "quest-battle:75"
++   ],
++   "actionGranted": {
++    "id": 136,
++    "name": "神速詠唱"
++   },
++   "otherReward": {
++    "id": 15,
++    "name": "白魔道士之證"
++   },
++   "capabilities": [
++    "quest-battle",
++    "scene-zone-move"
++   ],
++   "laneBlockerCount": 6,
++   "inventoryOnlyReason": null
++  },
++  {
++   "questId": 66616,
++   "name": "森林的哀嘆",
++   "level": 35,
++   "authored": true,
++   "previous": [
++    66615
++   ],
++   "previousJoin": "all",
++   "issuer": [
++    1006751,
++    "拉雅・奧・神納",
++    153
++   ],
++   "receiver": [
++    1006751,
++    "拉雅・奧・神納",
++    153
++   ],
++   "stepTypes": [
++    "accept",
++    "kill",
++    "report"
++   ],
++   "actionGranted": {
++    "id": 137,
++    "name": "再生"
++   },
++   "otherReward": null,
++   "capabilities": [
++    "event-enemies"
++   ],
++   "laneBlockerCount": 4,
++   "inventoryOnlyReason": null
++  },
++  {
++   "questId": 66617,
++   "name": "角尊的榮譽",
++   "level": 40,
++   "authored": true,
++   "previous": [
++    66616
++   ],
++   "previousJoin": "all",
++   "issuer": [
++    1006751,
++    "拉雅・奧・神納",
++    153
++   ],
++   "receiver": [
++    1006751,
++    "拉雅・奧・神納",
++    153
++   ],
++   "stepTypes": [
++    "accept",
++    "talk",
++    "kill",
++    "report"
++   ],
++   "actionGranted": {
++    "id": 131,
++    "name": "大療傷"
++   },
++   "otherReward": null,
++   "capabilities": [
++    "event-enemies"
++   ],
++   "laneBlockerCount": 5,
++   "inventoryOnlyReason": null
++  },
++  {
++   "questId": 66618,
++   "name": "偉人的足跡",
++   "level": 45,
++   "authored": true,
++   "previous": [
++    66617
++   ],
++   "previousJoin": "all",
++   "issuer": [
++    1006751,
++    "拉雅・奧・神納",
++    153
++   ],
++   "receiver": [
++    1006751,
++    "拉雅・奧・神納",
++    153
++   ],
++   "stepTypes": [
++    "accept",
++    "interact-eobj",
++    "talk",
++    "interact-eobj",
++    "deliver-item",
++    "interact-eobj",
++    "report"
++   ],
++   "actionGranted": null,
++   "otherReward": null,
++   "capabilities": [
++    "eobj-interact",
++    "hand-over"
++   ],
++   "laneBlockerCount": 4,
++   "inventoryOnlyReason": null
++  },
++  {
++   "questId": 66619,
++   "name": "惡徒的報應",
++   "level": 45,
++   "authored": true,
++   "previous": [
++    66618
++   ],
++   "previousJoin": "all",
++   "issuer": [
++    1006751,
++    "拉雅・奧・神納",
++    153
++   ],
++   "receiver": [
++    1006751,
++    "拉雅・奧・神納",
++    153
++   ],
++   "stepTypes": [
++    "accept",
++    "talk",
++    "talk",
++    "kill",
++    "report"
++   ],
++   "actionGranted": {
++    "id": 139,
++    "name": "神聖"
++   },
++   "otherReward": null,
++   "capabilities": [
++    "event-enemies"
++   ],
++   "laneBlockerCount": 4,
++   "inventoryOnlyReason": null
++  },
++  {
++   "questId": 66620,
++   "name": "鎮撫的儀式",
++   "level": 50,
++   "authored": true,
++   "previous": [
++    66619
++   ],
++   "previousJoin": "all",
++   "issuer": [
++    1006751,
++    "拉雅・奧・神納",
++    153
++   ],
++   "receiver": [
++    1006751,
++    "拉雅・奧・神納",
++    153
++   ],
++   "stepTypes": [
++    "accept",
++    "interact-eobj",
++    "quest-battle",
++    "report",
++    "quest-battle:76"
++   ],
++   "actionGranted": {
++    "id": 140,
++    "name": "天賜祝福"
++   },
++   "otherReward": null,
++   "capabilities": [
++    "eobj-interact",
++    "quest-battle",
++    "scene-zone-move"
++   ],
++   "laneBlockerCount": 4,
++   "inventoryOnlyReason": null
++  },
++  {
++   "questId": 65629,
++   "name": "希爾菲的試煉",
++   "level": 20,
++   "authored": false,
++   "previous": [
++    65628
++   ],
++   "previousJoin": "all",
++   "issuer": [
++    1000692,
++    "艾・斯密・雅恩",
++    133
++   ],
++   "receiver": [
++    1000692,
++    "艾・斯密・雅恩",
++    133
++   ],
++   "stepTypes": [
++    "accept",
++    "kill",
++    "talk",
++    "kill",
++    "talk",
++    "kill",
++    "talk",
++    "report"
++   ],
++   "actionGranted": null,
++   "otherReward": null,
++   "capabilities": [
++    "event-enemies"
++   ],
++   "laneBlockerCount": 1,
++   "inventoryOnlyReason": "CNJ class chain Lv20 (lane class-CNJ-WHM; prerequisite of 65976)"
++  },
++  {
++   "questId": 65976,
++   "name": "心為森所惑",
++   "level": 25,
++   "authored": false,
++   "previous": [
++    65629
++   ],
++   "previousJoin": "all",
++   "issuer": [
++    1000692,
++    "艾・斯密・雅恩",
++    133
++   ],
++   "receiver": [
++    1000692,
++    "艾・斯密・雅恩",
++    133
++   ],
++   "stepTypes": [
++    "accept",
++    "talk",
++    "talk",
++    "talk",
++    "talk",
++    "quest-battle",
++    "report",
++    "quest-battle:56"
++   ],
++   "actionGranted": null,
++   "otherReward": null,
++   "capabilities": [
++    "quest-battle"
++   ],
++   "laneBlockerCount": 1,
++   "inventoryOnlyReason": "CNJ class chain Lv25 (lane class-CNJ-WHM; prerequisite of 65977)"
++  },
++  {
++   "questId": 66049,
++   "name": "青葉的思考",
++   "level": 20,
++   "authored": false,
++   "previous": [
++    66219,
++    66220,
++    66221
++   ],
++   "previousJoin": "any",
++   "issuer": [
++    1005128,
++    "敏菲利亞",
++    212
++   ],
++   "receiver": [
++    1000168,
++    "沃爾賽勒",
++    132
++   ],
++   "stepTypes": [
++    "accept",
++    "report"
++   ],
++   "actionGranted": null,
++   "otherReward": null,
++   "capabilities": [
++    "cutscene"
++   ],
++   "laneBlockerCount": 1,
++   "inventoryOnlyReason": "MSQ 青葉的思考 Lv20 (MSQ lane; second prerequisite of 66615)"
++  },
++  {
++   "questId": 66660,
++   "name": "復甦的上古武器（酒神杖）",
++   "level": 50,
++   "authored": false,
++   "previous": [
++    66620,
++    66241
++   ],
++   "previousJoin": "all",
++   "issuer": [
++    1003075,
++    "蓋羅爾特",
++    154
++   ],
++   "receiver": [
++    1003075,
++    "蓋羅爾特",
++    154
++   ],
++   "stepTypes": [
++    "accept",
++    "interact-eobj",
++    "deliver-item",
++    "deliver-item",
++    "instance-entry",
++    "deliver-item",
++    "talk",
++    "instance-entry",
++    "deliver-item",
++    "deliver-item",
++    "kill",
++    "talk",
++    "instance-entry",
++    "talk",
++    "deliver-item",
++    "instance-entry",
++    "instance-entry",
++    "instance-entry",
++    "deliver-item",
++    "report"
++   ],
++   "actionGranted": null,
++   "otherReward": null,
++   "capabilities": [
++    "eobj-interact",
++    "hand-over",
++    "instance-duty"
++   ],
++   "laneBlockerCount": 4,
++   "inventoryOnlyReason": "relic 復甦的上古武器（酒神杖） Lv50 (relic chain; also needs 66241 and instance-entry)"
++  },
++  {
++   "questId": 67255,
++   "name": "不淨之物",
++   "level": 50,
++   "authored": false,
++   "previous": [
++    66620,
++    65964
++   ],
++   "previousJoin": "all",
++   "issuer": [
++    1006751,
++    "拉雅・奧・神納",
++    153
++   ],
++   "receiver": [
++    1013609,
++    "艾希娃",
++    154
++   ],
++   "stepTypes": [
++    "accept",
++    "talk",
++    "talk",
++    "kill",
++    "deliver-item",
++    "talk",
++    "talk",
++    "report"
++   ],
++   "actionGranted": null,
++   "otherReward": null,
++   "capabilities": [
++    "cutscene",
++    "event-enemies",
++    "hand-over"
++   ],
++   "laneBlockerCount": 4,
++   "inventoryOnlyReason": "不淨之物 Lv50 (follows 66620, also needs 65964; story follow-up, not part of the job chain itself)"
++  }
++ ]
++}
+diff --git a/data/original-client/quests/e27-job-WHM/register.json b/data/original-client/quests/e27-job-WHM/register.json
+new file mode 100644
+--- /dev/null
++++ b/data/original-client/quests/e27-job-WHM/register.json
+@@ -0,0 +1,56 @@
++{
++ "schema": "e27-lane-register/1",
++ "lane": "job-WHM",
++ "enabled": false,
++ "note": "quest ids whose every capability is in FrontServedCapabilities, whose prerequisites are reachable the same way and that have no lane blocker. Empty means: nothing is safe to register.",
++ "quests": [],
++ "held": {
++  "65977": [
++   "capability event-enemies is not in FrontServedCapabilities",
++   "capability quest-battle is not in FrontServedCapabilities",
++   "prerequisites 65629 (CNJ Lv20, event-enemies) and 65976 (CNJ Lv25, quest-battle 56) are not front-served",
++   "kill name 污濁的土元精 (BNpcName 134) is Garland T3 INFERRED (IC-E25D-KILL-1), not a TC-sheet placement binding",
++   "quest battle 17 (territory 235): enemies/allies are REFERENCE tier; win/lose is 改編",
++   "reward action 135 中療傷 is client-gated; the packet that sets the quest-completed flag is UNKNOWN (progression CNJ clientGates.questGatedNote)"
++  ],
++  "66615": [
++   "scene-map: order-dp only",
++   "capability quest-battle is not in FrontServedCapabilities",
++   "prerequisite 66049 青葉的思考 (cutscene only) is itself unreachable: its prerequisites 66219/66220/66221 need 66216-66218 (quest-battle) per coverage-arr-e25d",
++   "quest battle 75 (territory 319) is not served; scene mapping order-dp only",
++   "grants the WHM job (jobQuest.unlocksJob WHM) and 白魔道士之證 (otherReward 15, soul crystal item 4547): the job-change rule belongs to the integrator (src/Reimagined.Runs/ClassAdvance.cs is untracked at HEAD) - OPEN",
++   "issuer 1000692 @133 differs from receiver 1006751 @153 (turn-in in another territory)"
++  ],
++  "66616": [
++   "capability event-enemies is not in FrontServedCapabilities",
++   "kill 慍怒元精 (BNpcBase 1937 -> BNpcName 2043) is Garland T3 INFERRED",
++   "todo text carries an unresolved 〔…〕 BNpcName macro",
++   "event-enemies is not served"
++  ],
++  "66617": [
++   "kill: BNpcBase without BNpcName",
++   "scene-map: order-dp only",
++   "capability event-enemies is not in FrontServedCapabilities",
++   "seq 2 enemy group has BNpcBase 1938 (no name binding) and 1939 (-> 2045, Garland T3 INFERRED): 1938 stays unnamed (OPEN)",
++   "scene mapping order-dp only (coverage)"
++  ],
++  "66618": [
++   "scene-map: order-dp only",
++   "capability eobj-interact is not in FrontServedCapabilities",
++   "eobj-interact (墓碑 x3 with emote 祈禱) is not served; the deliver-item step mixes with it; scenes mapped by order alone (order-dp)",
++   "todo texts carry unresolved 〔…〕 macros"
++  ],
++  "66619": [
++   "scene-map: order-dp only",
++   "capability event-enemies is not in FrontServedCapabilities",
++   "kill 紅腹盜墓蜂兵 (BNpcBase 1940/1941/1942 -> BNpcName 2046/2047/2048) is Garland T3 INFERRED",
++   "event-enemies is not served; scene mapping order-dp only"
++  ],
++  "66620": [
++   "capability eobj-interact is not in FrontServedCapabilities",
++   "capability quest-battle is not in FrontServedCapabilities",
++   "quest battle 76 (territory 320, levelSync 50) is not served; eobj-interact for the first step is not served",
++   "action 140 天賜祝福 is client-gated (flag packet UNKNOWN); reward 白宗裝備箱（品級90） is an item row, box contents not inventoried"
++  ]
++ }
++}
