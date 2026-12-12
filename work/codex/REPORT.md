@@ -587,3 +587,5 @@ CFC 656、676 依本機文字定位候選。47 場缺唯一對應，實機勝利
 [品質修補與對照](expansion-handoff/duty-reward-quality/STATUS.md)　修正前版漏驗的品質。68005、68068、68080、70284 共 13 個高品質選項在舊入口落成普通品質，新提案 1,513 項檢查含重開、滿倉與拒絕，未動現有角色。
 
 [交談後的五個收件者](expansion-handoff/contact-receivers/STATUS.md)　4 件可接合成驗證，2 件須跨區，3 件由同一位置接下一站。69985 無第 255 段接受與提示，維持 OPEN。
+
+[三場首次進入前的實體](expansion-handoff/contact-duty-intro/STATUS.md)　8 個原生物件與 9 個任務階段交叉核對。68025 的場景 4 所示 20004 是另一場，排除。

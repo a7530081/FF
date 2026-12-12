@@ -110,3 +110,4 @@
 |十組雙場的兩種條件|已交離線驗證，實機 OPEN|[雙場入場及死亡的共同驗證](expansion-handoff/duty-paired-evidence/STATUS.md)|
 |副本選擇獎勵品質|已交離線驗證，實機 OPEN|[品質修補與對照](expansion-handoff/duty-reward-quality/STATUS.md)|
 |角色及下一站|已交提案，實機 OPEN|[交談後的五個收件者](expansion-handoff/contact-receivers/STATUS.md)|
+|67152、68025、68719|已交提案，實機 OPEN|[三場首次進入前的實體](expansion-handoff/contact-duty-intro/STATUS.md)|
