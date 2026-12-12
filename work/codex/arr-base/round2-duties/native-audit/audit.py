@@ -71,6 +71,18 @@ for c,d in docs.items():
         if match and boss and int(match[1])==c and (int(match[2]),int(boss[1],16)) in pair:
             hints.append(dict(file=module.relative_to(reference).as_posix(),nameId=int(match[2]),base=int(boss[1],16)))
     rows.append(dict(journalSource=journal_source,communityModuleMatches=sorted(hints,key=lambda x:x['file']),cfc=c,territory=terr,instanceContent=ic,title=title,nativeFields=ics[ic],defeatTexts=targets,comparedTerms=sorted(terms),matchedActors=matches,nativeLevelActors=lvl,layouts=layout))
+# Distinguish Leviathan's explicitly named tail from its identically described body candidates.
+trial = next(r for r in rows if r["cfc"] == 72)
+observed = {a["bnpcBase"]: a for a in docs[72]["observedOnlyNames"]}
+ids = {2663, 2694, 2695, 2696, 2765}
+native = read("BNpcBase", range(26), ids)
+assert native[2663] == native[2695] and len(native[2663]) == 26
+assert observed[2694]["bnpcNameId"] == 2551 and names[2551][0] == "利維坦的尾巴"
+trial["leviathanForms"] = {
+    "identicalNativeBaseRows": [2663, 2695], "comparedColumns": 26,
+    "forms": [dict(base=b, nameId=observed[b]["bnpcNameId"], name=names[observed[b]["bnpcNameId"]][0],
+                   model=native[b][5], rank=native[b][3], observations=observed[b]["rows"]) for b in sorted(ids)]
+}
 (out/'rows.json').write_text(json.dumps(dict(nativeHeaders=headers,rows=rows),ensure_ascii=False,indent=2)+'\n',encoding='utf8')
 for r in rows:
     print(r['cfc'],r['defeatTexts'],len(r['nativeLevelActors']),sum(len(l['actors']) for l in r['layouts']),[(m['nameId'],m['base'],m['source']) for m in r['matchedActors']])
