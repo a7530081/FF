@@ -1587,3 +1587,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [68098 交付與戰鬥](expansion-handoff/job-trade-battle/STATUS.md)　24 條戰鬥返區 1100 項檢查，餘 7 段。實際背包與場景 OPEN。
 
 [68099 廣場情報](expansion-handoff/job-planner-interview/STATUS.md)　六種順序 324 項檢查，餘 6 段。實機 OPEN。
+
+[69609 總部到達](expansion-handoff/job-headquarters-entry/STATUS.md)　三個候選 96 項檢查，餘 5 段。場景派發 OPEN。

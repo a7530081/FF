@@ -1,0 +1,27 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    public sealed record GateConsent(string Owner,string Actor,int Attempt,string Token,int Quest,int Npc,
+        int Zone,int Place,int Scene,bool Dispatched,bool Accepted,bool Cancelled);
+    public sealed record GateArrival(GateConsent Consent,string Token,int Attempt,int Slot,int Listener,
+        int Zone,int Marker,bool Player,bool Arrived,bool FlagBefore,int Before,int After,bool Completed);
+    public int ObserveGateArrival(Operation op,GateArrival e,Func<string,GateArrival?>? host,bool enabled=false)
+    {
+        if(!enabled || host is null || e.Consent is not {} a || a.Owner!=op.OwnerId || a.Actor!=op.CharacterId ||
+           string.IsNullOrWhiteSpace(a.Token) || a.Token==op.Id || e.Token!=op.Id || a.Attempt<=0 || a.Attempt!=e.Attempt ||
+           (a.Quest,a.Npc,a.Zone,a.Place)!=(69609,1036632,131,8777001) || a.Scene is not (4 or 10 or 12) ||
+           !a.Dispatched || !a.Accepted || a.Cancelled || !e.Player || !e.Arrived || !e.Completed || e.FlagBefore ||
+           (e.Slot,e.Listener,e.Zone,e.Marker,e.Before,e.After)!=(5,5020000,971,8792120,0,1))return -1;
+        return store.Mutate(op,new{kind="job-gate-arrival",e},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var log=LogOf(c);
+            if(log.Completed.Contains(a.Quest) || !log.Active.TryGetValue(a.Quest,out var p) ||
+               p.Seq!=3 || p.Counters.GetValueOrDefault("UI8AH")!=0 || p.PendingJobWin!=null ||
+               QRules().Catalog.Find(a.Quest) is not {} q || q.Step(3)?.Type!="unresolved" ||
+               q.NextSeq(3)!=255 || host(op.Id)!=e)return -1;
+            QuestRules.Advance(q,p);
+            return p.Seq;
+        });
+    }
+}
