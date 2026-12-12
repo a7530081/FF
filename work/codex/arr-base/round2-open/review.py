@@ -123,6 +123,17 @@ def main():
             step=f"從當前階段對照 NPC {s.get('actors',[])}／物件 {s.get('objects',[])} 觸發，記錄拒絕或完成條件、目標實例與下一階段。"
         evidence.update(missingEvidence=need,observe=step)
         q['round2']=evidence
+    ready = json.loads((OUT/"ready-evidence.json").read_bytes())["quests"]
+    by_id = {q["id"]: q for q in quests}
+    for row in ready:
+        q = by_id[row["id"]]
+        caps = ", ".join(row["waitsForFront"])
+        q["reason"] = f"已在生成器的 data-ready 佇列，等待前端能力 {caps}；未安裝至 playable。"
+        q["round2"]["readyEvidence"] = {"file":"round2-open/ready-evidence.json","id":row["id"]}
+        if row.get("rulesReplay"):
+            q["reason"] += " 正式 QuestRules 已離線走到回報階段 255。"
+            q["round2"]["missingEvidence"] = "原版前端能否在正確階段建立事件敵人並只接受該實例的完成事件。"
+            q["round2"]["observe"] = f"逐一核對階段 {row['rulesReplay']['k1']} 的實例身分、消失事件、重複死亡拒絕與回報。"
     assert sum('round2' in q for q in quests)==351
     write(ARR/'quest-status.json',quests)
     first=['## 第一場實機建議走的 20 項','','先用利姆薩線，以下為第一批可準備的 20 個互動。遇到未實裝前置即記錄阻點；試播結果與自然互動紀錄分開。','']
