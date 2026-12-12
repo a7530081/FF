@@ -1,0 +1,75 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    public sealed record Omega69996Step(int Stage,SceneActor Actor,int[] Scenes,SceneActor[] Bound,int[] Made,int[] Movies);
+    public sealed record Omega69996Route(int Id,Omega69996Step[] Steps);
+    private static Omega69996Route? Omega69996Path(int n)=>n switch {
+        __ROWS__
+        _=>null
+    };
+    public sealed record Omega69996Stamp(RouteKey Key,int Stage,string Event,long Instance,SceneActor Actor);
+    public sealed record Omega69996Side(Omega69996Stamp Stamp,int Scene,bool? Active,bool? Dispatched,bool? Cancelled,
+        int[] Lines,bool? Answer,int? Sound,bool? Used);
+    public sealed record Omega69996Observation(RouteKey Key,int Stage,SceneActor Actor,bool? Active,bool? Success,bool? Cancelled,
+        int[] Scenes,int[] Args,int? AL,bool? Flag,int? AfterAL,bool? Used,Omega69996Stamp? Stamp,int? Snipe,string? Result,
+        int? Answer,bool? Reward,bool? Completed);
+    private Func<RouteKey,int,Omega69996Observation?>? omega69996Host;
+    private Func<RouteKey,int,Omega69996Stamp?>? omega69996Current;
+    private Func<RouteKey,int,bool?>? omega69996History;
+    public void AttachOmega69996(Func<RouteKey,int,Omega69996Observation?> source,
+        Func<RouteKey,int,Omega69996Stamp?> current,Func<RouteKey,int,bool?> history){
+        omega69996Host=source;omega69996Current=current;omega69996History=history;
+    }
+    private bool Omega69996Matches(Operation op,RouteKey k,int stage,SceneActor actor,Omega69996Stamp? ticket)=>
+        ticket is {Instance:>0} && !string.IsNullOrWhiteSpace(ticket.Event) && ticket.Key==k &&
+        ticket.Actor==actor && ticket.Stage==stage && ticket.Event==op.Id && omega69996Current?.Invoke(k,stage)==ticket;
+    // Side observations only. No mutation, teleport, credit, mandatory sequence or inferred destination.
+    public bool Omega69996SideSeen(Operation op,RouteKey k,int stage,Omega69996Side? side,bool enabled=false){
+        if(!enabled || k==null || k.Quest!=69996 || !SameRoute(op,k,stage) ||
+            side is not {Active:true,Dispatched:true,Cancelled:false,Lines:not null} || stage is not (3 or 255))return false;
+        SceneActor actor=stage==3?new(1040343,8961162,960,10):new(2012796,9064391,960,20);
+        if(!Omega69996Matches(op,k,stage,actor,side.Stamp))return false;
+        return store.Read(state=>{
+            if(Own(state,op).ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
+                !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage)return false;
+            if(stage==255)return side is {Scene:26,Answer:true,Sound:329,Used:true,Lines.Length:0};
+            int[] expected=log.Completed.Contains(68692)?[65,66,67]:[70,71];
+            return side is {Scene:14,Answer:null,Sound:null,Used:null} && side.Lines.SequenceEqual(expected);
+        });
+    }
+    public QuestOutcome Omega69996Visit(Operation op,RouteKey k,int stage,SceneVisit? v,bool enabled=false){
+        if(!enabled || k==null || Omega69996Path(k.Quest) is not {} path || !SameRoute(op,k,stage) ||
+           v==null || v.SeqZero!=0 || path.Steps.SingleOrDefault(x=>x.Stage==stage && x.Actor==v.Target) is not {} s ||
+           !SeenAt(v,k,s.Actor,new(s.Scenes.Last(),s.Bound,s.Made,s.Movies)) ||
+           omega69996Host?.Invoke(k,stage) is not {Active:true,Success:true,Cancelled:false,Scenes:not null,Args:not null} r ||
+           r.Stage!=stage || r.Key!=k || r.Actor!=s.Actor || !r.Scenes.SequenceEqual(s.Scenes) ||
+           (stage==255 ? r is not {Answer:>=1 and <=3,AL:null,Flag:null,AfterAL:null,Reward:true,Completed:true} :
+              r is not {AL:0,Flag:false,Reward:null,Completed:null,Answer:null} || r.AfterAL!=(stage==0?(int?)null:1)) ||
+           (stage!=2 && r.Args.Length!=0) || r.Used!=(stage is 2 or 4?true:(bool?)null) ||
+           (stage==4 ? r is not {Snipe:52,Result:"SNIPE_RESULT_SUCCESS"} || !Omega69996Matches(op,k,stage,s.Actor,r.Stamp) :
+              r is not {Snipe:null,Result:null,Stamp:null}) ||
+           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all",Level:90} q || !q.Previous.SequenceEqual([69995]) ||
+           q.Rewards.Gil!=1260 || q.Rewards.ExpFactor!=20 || q.Rewards.Items.Any() || q.Rewards.OptionalItems.Any())
+            return Refuse("talk",k?.Quest??0,"unconfirmed-omega");
+        if(stage==0)return QuestAccept(op,k.Quest,s.Actor.Npc);
+        if(stage==255)return QuestComplete(op,k.Quest,s.Actor.Npc,-1);
+        return store.Mutate(op,new {kind="omega69996",op.CharacterId,k,stage,v,r},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
+               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage ||
+               q.Step(stage) is not {} st || q.NextSeq(stage)!=path.Steps.First(x=>x.Stage>stage).Stage ||
+               st.Type!=(stage is 2 or 4?"interact-eobj":"talk") || st.Kills.Any() || st.QuestBattleId!=0)
+                return Refuse("talk",k.Quest,"wrong-sequence");
+            if(stage==2 && (omega69996History?.Invoke(k,30071) is not bool content ||
+                !r.Args.SequenceEqual(new[]{content?1:0,log.Completed.Contains(68567)?1:0,log.Completed.Contains(68464)?1:0})))
+                return Refuse("interact",k.Quest,"wrong-film-args");
+            if(stage==4 && !Omega69996Matches(op,k,stage,s.Actor,r.Stamp))
+                return Refuse("interact",k.Quest,"stale-event");
+            var (ok,reason,entry)=stage is 2 or 4?QRules().Interact(log,q,s.Actor.Npc,s.Actor.Level):QRules().Talk(log,q,s.Actor.Npc);
+            string verb=stage is 2 or 4?"interact":"talk";
+            return ok?new QuestOutcome(verb,k.Quest,true,null,entry,false,false,null,[],entry!.Slot)
+                :Refuse(verb,k.Quest,reason??"refused");
+        });
+    }
+}
