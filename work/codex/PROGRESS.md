@@ -163,3 +163,4 @@
 |蒼天 67768 至 67769|已交離線重播，實機 OPEN|[星海的呼喚重播](hw-base/67768-service/STATUS.md)|
 |五版 62 件剩餘量|已交離線重播，實機 OPEN|[十八件合併重播](expansion-handoff/eighteen-journeys/STATUS.md)|
 |737 站證據盤點|已交靜態核對，實機 OPEN|[五版剩餘量](expansion-handoff/remaining-coverage/STATUS.md)|
+|蒼天 67781 交件及 67782 接取|已交靜態核對，實機 OPEN|[詩的終章返區](hw-base/67781-report/STATUS.md)|

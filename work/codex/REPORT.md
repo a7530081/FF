@@ -693,3 +693,5 @@ CFC 656、676 依本機文字定位候選。47 場缺唯一對應，實機勝利
 [十八件合併重播](expansion-handoff/eighteen-journeys/STATUS.md)　合併 45 份修補與 25 組重播，29,349 項檢查。18 件條件式整段、33 件僅末段、11 件缺證。與實機分計。
 
 [五版剩餘量](expansion-handoff/remaining-coverage/STATUS.md)　快照 9424bb3 有 62 件副本任務。其餘 675 站僅 67159 找到接取至領獎的整段重播，另 674 件待分類。
+
+[詩的終章返區](hw-base/67781-report/STATUS.md)　返區判定查 418，兩段過場背景用 569。修正檢查中階段與角色的指令位置混用，兩回呼重跑通過。
