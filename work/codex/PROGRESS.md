@@ -2,7 +2,7 @@
 
 依據 handbook 5ddf4a1。[本輪 R10 來源、14 份修補的重播與實機優先順序](reference/r10-task25-replay/STATUS.md)・[5,239 筆相容重播](expansion-handoff/stable-books/STATUS.md)・[前次 R10 索引](reference/task25.md)。
 
-[任務 26 範圍 A 交接](HANDOVER.md)　第二波提案已交，未整合。
+[任務 26 範圍 A 交接](HANDOVER.md)　第二波與[第三波](takeover2/wave3/STATUS.md)提案已交，未整合。
 
 **下一項**　接續 67124 交件與回執，67131 動作逐點綁定、67137 第 3、4 段對話。五版副本主線維持 46 件條件式整段、5 件末段、11 件缺證。其餘 675 站有 319 件核到條件式領獎、17 件待補證、339 件已分類待重播。所有提案預設關閉，原版實機另驗。
 
