@@ -410,3 +410,5 @@ R10 的 303 個風脈條件與台服表逐筆相符；五版 30 區使用 302 �
 全六版 4,382 個任務有三組獨立 EXP 樣本，13,146 筆與正式表及分支重播相符。857 個零因子任務沒有樣本，動態狀態僅開放已驗組合，經驗未入帳。[全冊經驗](expansion-handoff/full-named-experience/STATUS.md)。
 
 5,239 個任務透過同一停用入口預覽固定與可選物品。9,341 組固定顯示、4,018 個可選槽、15,717 個無效選擇均通過；14 處資料矛盾分列 OPEN。[全冊預覽](expansion-handoff/full-named-rewards/STATUS.md)。
+
+只新增接取規則類別的提案。兩名合成角色的 10,104 次未核准接取均被拒絕，轉給原宿主的交件與重送只付款一次。接線另交 Claude。[測具、187 筆白名單與四行規格](expansion-handoff/full-catalog-admission/STATUS.md)。
