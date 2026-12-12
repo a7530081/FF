@@ -1,6 +1,6 @@
 # 任務 25 進度
 
-依據 handbook 5ddf4a1。[全版本 5,239 個具名任務的單指令重播](expansion-handoff/full-named-catalog/STATUS.md)。參考來源見 [R10 核對摘要](reference/task25.md)。下一項：將全部補冊的顯示與勾選按任務及索引合併驗收，列出仍待宿主提供的動態輸入。70058 的階段 6 已確認辨識 InstanceContent 5061，仍待同場觀察入口到返場。Claude Code 可同步驗 ARR 58、61、830 首次入場及尾王勝利事件。所有交付均為預設關閉提案，原版實機另驗。
+依據 handbook 5ddf4a1。[全版本 5,239 個具名任務的單指令重播](expansion-handoff/full-named-catalog/STATUS.md)。參考來源見 [R10 核對摘要](reference/task25.md)。下一項：核對蒼天 38 個只有接取與回報兩站的候選。先查 67279「紅葉傳情」能否用同一角色經正式接取走到回報。70058 的階段 6 已確認辨識 InstanceContent 5061，仍待同場觀察入口到返場。Claude Code 可同步驗 ARR 58、61、830 首次入場及尾王勝利事件。所有交付均為預設關閉提案，原版實機另驗。
 
 |項目|狀態|下一步或交付依據|
 |---|---|---|
