@@ -1,0 +1,1230 @@
+diff --git a/tools/expansion-proposals/sb-native-system/rule.py b/tools/expansion-proposals/sb-native-system/rule.py
+new file mode 100644
+--- /dev/null
++++ b/tools/expansion-proposals/sb-native-system/rule.py
+@@ -0,0 +1,17 @@
++"""Receive one already-confirmed spearfishing catch and record its native notebook entry once."""
++def record_catch(catalog, caught, *, enabled=False, territory, point_base, fish_row, confirmed, shadow_visible):
++    if not enabled or not confirmed:
++        return None
++    matches=[p for p in catalog['points'] if p['zone']==territory and p['pointBase']==point_base]
++    if len(matches)!=1:
++        return None
++    point=matches[0]
++    if point['shadow'] and not shadow_visible:
++        return None
++    species=[f for f in point['fish'] if f['fishRow']==fish_row]
++    if len(species)!=1:
++        return None
++    entry=(point['notebook'],fish_row)
++    if entry in caught:
++        return None
++    return caught|{entry},species[0]['item']
+diff --git a/tools/expansion-proposals/sb-native-system/native.json b/tools/expansion-proposals/sb-native-system/native.json
+new file mode 100644
+--- /dev/null
++++ b/tools/expansion-proposals/sb-native-system/native.json
+@@ -0,0 +1,1203 @@
++{
++ "points": [
++  {
++   "notebook": 0,
++   "zone": 613,
++   "level": 65,
++   "pointBase": 464,
++   "shadow": false,
++   "fish": [
++    {
++     "fishRow": 20000,
++     "item": 20144,
++     "name": "旋螺"
++    },
++    {
++     "fishRow": 20001,
++     "item": 20145,
++     "name": "黑箱魨"
++    },
++    {
++     "fishRow": 20010,
++     "item": 20154,
++     "name": "高腳蟹"
++    },
++    {
++     "fishRow": 20018,
++     "item": 20162,
++     "name": "燭光魚"
++    },
++    {
++     "fishRow": 20019,
++     "item": 20163,
++     "name": "絲鰺"
++    },
++    {
++     "fishRow": 20027,
++     "item": 20171,
++     "name": "食死魚"
++    }
++   ]
++  },
++  {
++   "notebook": 1,
++   "zone": 613,
++   "level": 65,
++   "pointBase": 465,
++   "shadow": false,
++   "fish": [
++    {
++     "fishRow": 20000,
++     "item": 20144,
++     "name": "旋螺"
++    },
++    {
++     "fishRow": 20002,
++     "item": 20146,
++     "name": "飛魟"
++    },
++    {
++     "fishRow": 20011,
++     "item": 20155,
++     "name": "海天狗"
++    },
++    {
++     "fishRow": 20020,
++     "item": 20164,
++     "name": "狆鰻"
++    },
++    {
++     "fishRow": 20028,
++     "item": 20172,
++     "name": "浪人鰺"
++    },
++    {
++     "fishRow": 20035,
++     "item": 20179,
++     "name": "白烏賊"
++    }
++   ]
++  },
++  {
++   "notebook": 2,
++   "zone": 613,
++   "level": 65,
++   "pointBase": 466,
++   "shadow": false,
++   "fish": [
++    {
++     "fishRow": 20003,
++     "item": 20147,
++     "name": "王魚"
++    },
++    {
++     "fishRow": 20011,
++     "item": 20155,
++     "name": "海天狗"
++    },
++    {
++     "fishRow": 20012,
++     "item": 20156,
++     "name": "黑頭巾"
++    },
++    {
++     "fishRow": 20021,
++     "item": 20165,
++     "name": "海參"
++    },
++    {
++     "fishRow": 20029,
++     "item": 20173,
++     "name": "褐石斑魚"
++    },
++    {
++     "fishRow": 20036,
++     "item": 20180,
++     "name": "類鰺"
++    }
++   ]
++  },
++  {
++   "notebook": 3,
++   "zone": 613,
++   "level": 65,
++   "pointBase": 467,
++   "shadow": false,
++   "fish": [
++    {
++     "fishRow": 20003,
++     "item": 20147,
++     "name": "王魚"
++    },
++    {
++     "fishRow": 20001,
++     "item": 20145,
++     "name": "黑箱魨"
++    },
++    {
++     "fishRow": 20013,
++     "item": 20157,
++     "name": "虎斑鯊"
++    },
++    {
++     "fishRow": 20022,
++     "item": 20166,
++     "name": "鞍帶石斑魚"
++    },
++    {
++     "fishRow": 20030,
++     "item": 20174,
++     "name": "蠑螺"
++    },
++    {
++     "fishRow": 20037,
++     "item": 20181,
++     "name": "楚蟹"
++    }
++   ]
++  },
++  {
++   "notebook": 4,
++   "zone": 613,
++   "level": 65,
++   "pointBase": 468,
++   "shadow": false,
++   "fish": [
++    {
++     "fishRow": 20004,
++     "item": 20148,
++     "name": "雪花蛇鱔"
++    },
++    {
++     "fishRow": 20014,
++     "item": 20158,
++     "name": "骨螺"
++    },
++    {
++     "fishRow": 20012,
++     "item": 20156,
++     "name": "黑頭巾"
++    },
++    {
++     "fishRow": 20023,
++     "item": 20167,
++     "name": "毒鮋"
++    },
++    {
++     "fishRow": 20031,
++     "item": 20175,
++     "name": "紅玉海星"
++    },
++    {
++     "fishRow": 20038,
++     "item": 20182,
++     "name": "紅眼鱸"
++    }
++   ]
++  },
++  {
++   "notebook": 5,
++   "zone": 613,
++   "level": 70,
++   "pointBase": 472,
++   "shadow": false,
++   "fish": [
++    {
++     "fishRow": 20042,
++     "item": 20186,
++     "name": "紅衣"
++    },
++    {
++     "fishRow": 20054,
++     "item": 20198,
++     "name": "磯燈籠"
++    },
++    {
++     "fishRow": 20055,
++     "item": 20199,
++     "name": "黃尾鰤"
++    },
++    {
++     "fishRow": 20065,
++     "item": 20209,
++     "name": "刺足龍蝦"
++    },
++    {
++     "fishRow": 20073,
++     "item": 20217,
++     "name": "圓翅燕魚"
++    },
++    {
++     "fishRow": 20082,
++     "item": 20226,
++     "name": "條石鯛"
++    },
++    {
++     "fishRow": 20097,
++     "item": 21179,
++     "name": "一文字"
++    }
++   ]
++  },
++  {
++   "notebook": 6,
++   "zone": 614,
++   "level": 65,
++   "pointBase": 469,
++   "shadow": false,
++   "fish": [
++    {
++     "fishRow": 20005,
++     "item": 20149,
++     "name": "跳鰕虎"
++    },
++    {
++     "fishRow": 20006,
++     "item": 20150,
++     "name": "光鱗魚"
++    },
++    {
++     "fishRow": 20015,
++     "item": 20159,
++     "name": "漁魚"
++    },
++    {
++     "fishRow": 20032,
++     "item": 20176,
++     "name": "藻屑蟹"
++    },
++    {
++     "fishRow": 20039,
++     "item": 20183,
++     "name": "斜方鱊"
++    },
++    {
++     "fishRow": 20040,
++     "item": 20184,
++     "name": "半壽魚"
++    }
++   ]
++  },
++  {
++   "notebook": 7,
++   "zone": 614,
++   "level": 65,
++   "pointBase": 470,
++   "shadow": false,
++   "fish": [
++    {
++     "fishRow": 20007,
++     "item": 20151,
++     "name": "星點東方魨"
++    },
++    {
++     "fishRow": 20008,
++     "item": 20152,
++     "name": "花鰻鱺"
++    },
++    {
++     "fishRow": 20016,
++     "item": 20160,
++     "name": "奧薩德螺"
++    },
++    {
++     "fishRow": 20024,
++     "item": 20168,
++     "name": "赤備"
++    },
++    {
++     "fishRow": 20025,
++     "item": 20169,
++     "name": "黑鰱"
++    },
++    {
++     "fishRow": 20033,
++     "item": 20177,
++     "name": "泥仙人"
++    }
++   ]
++  },
++  {
++   "notebook": 8,
++   "zone": 614,
++   "level": 65,
++   "pointBase": 471,
++   "shadow": false,
++   "fish": [
++    {
++     "fishRow": 20009,
++     "item": 20153,
++     "name": "寄居蟲"
++    },
++    {
++     "fishRow": 20007,
++     "item": 20151,
++     "name": "星點東方魨"
++    },
++    {
++     "fishRow": 20017,
++     "item": 20161,
++     "name": "無鬚魚"
++    },
++    {
++     "fishRow": 20026,
++     "item": 20170,
++     "name": "古錢貝"
++    },
++    {
++     "fishRow": 20041,
++     "item": 20185,
++     "name": "蛇頭魚"
++    },
++    {
++     "fishRow": 20034,
++     "item": 20178,
++     "name": "修仙空棘魚"
++    }
++   ]
++  },
++  {
++   "notebook": 9,
++   "zone": 614,
++   "level": 70,
++   "pointBase": 473,
++   "shadow": false,
++   "fish": [
++    {
++     "fishRow": 20043,
++     "item": 20187,
++     "name": "斑節蝦"
++    },
++    {
++     "fishRow": 20044,
++     "item": 20188,
++     "name": "天狗團扇"
++    },
++    {
++     "fishRow": 20056,
++     "item": 20200,
++     "name": "櫻鮭"
++    },
++    {
++     "fishRow": 20067,
++     "item": 20211,
++     "name": "多瑪金魚"
++    },
++    {
++     "fishRow": 20074,
++     "item": 20218,
++     "name": "河鯛"
++    },
++    {
++     "fishRow": 20084,
++     "item": 20228,
++     "name": "魚龍"
++    }
++   ]
++  },
++  {
++   "notebook": 10,
++   "zone": 614,
++   "level": 70,
++   "pointBase": 474,
++   "shadow": false,
++   "fish": [
++    {
++     "fishRow": 20045,
++     "item": 20189,
++     "name": "星輪螺"
++    },
++    {
++     "fishRow": 20046,
++     "item": 20190,
++     "name": "青魚"
++    },
++    {
++     "fishRow": 20057,
++     "item": 20201,
++     "name": "溫泉花蟹"
++    },
++    {
++     "fishRow": 20068,
++     "item": 20212,
++     "name": "逆龍"
++    },
++    {
++     "fishRow": 20075,
++     "item": 20219,
++     "name": "繩魚"
++    },
++    {
++     "fishRow": 20085,
++     "item": 20229,
++     "name": "八角魚"
++    }
++   ]
++  },
++  {
++   "notebook": 11,
++   "zone": 622,
++   "level": 70,
++   "pointBase": 475,
++   "shadow": false,
++   "fish": [
++    {
++     "fishRow": 20047,
++     "item": 20191,
++     "name": "菜蛙"
++    },
++    {
++     "fishRow": 20048,
++     "item": 20192,
++     "name": "斬馬魚"
++    },
++    {
++     "fishRow": 20058,
++     "item": 20202,
++     "name": "朵塔兒鮈"
++    },
++    {
++     "fishRow": 20069,
++     "item": 20213,
++     "name": "太陽神使者"
++    },
++    {
++     "fishRow": 20077,
++     "item": 20221,
++     "name": "月神使者"
++    },
++    {
++     "fishRow": 20087,
++     "item": 20231,
++     "name": "焰魚"
++    }
++   ]
++  },
++  {
++   "notebook": 12,
++   "zone": 622,
++   "level": 70,
++   "pointBase": 476,
++   "shadow": false,
++   "fish": [
++    {
++     "fishRow": 20049,
++     "item": 20193,
++     "name": "紅鰭"
++    },
++    {
++     "fishRow": 20059,
++     "item": 20203,
++     "name": "河蜆"
++    },
++    {
++     "fishRow": 20060,
++     "item": 20204,
++     "name": "草鯊"
++    },
++    {
++     "fishRow": 20069,
++     "item": 20213,
++     "name": "太陽神使者"
++    },
++    {
++     "fishRow": 20088,
++     "item": 20232,
++     "name": "不忠蛇"
++    },
++    {
++     "fishRow": 20078,
++     "item": 20222,
++     "name": "瞪親刺魚"
++    }
++   ]
++  },
++  {
++   "notebook": 13,
++   "zone": 621,
++   "level": 70,
++   "pointBase": 477,
++   "shadow": false,
++   "fish": [
++    {
++     "fishRow": 20050,
++     "item": 20194,
++     "name": "月輪"
++    },
++    {
++     "fishRow": 20051,
++     "item": 20195,
++     "name": "白骨舌魚"
++    },
++    {
++     "fishRow": 20061,
++     "item": 20205,
++     "name": "颱風蝦"
++    },
++    {
++     "fishRow": 20070,
++     "item": 20214,
++     "name": "鹽螺"
++    },
++    {
++     "fishRow": 20079,
++     "item": 20223,
++     "name": "阿巴拉提亞皮皮拉魚"
++    },
++    {
++     "fishRow": 20091,
++     "item": 20235,
++     "name": "泛洪金槍魚"
++    }
++   ]
++  },
++  {
++   "notebook": 14,
++   "zone": 621,
++   "level": 70,
++   "pointBase": 478,
++   "shadow": false,
++   "fish": [
++    {
++     "fishRow": 20052,
++     "item": 20196,
++     "name": "鹽鯊"
++    },
++    {
++     "fishRow": 20051,
++     "item": 20195,
++     "name": "白骨舌魚"
++    },
++    {
++     "fishRow": 20062,
++     "item": 20206,
++     "name": "岩牡蠣"
++    },
++    {
++     "fishRow": 20071,
++     "item": 20215,
++     "name": "白鱘"
++    },
++    {
++     "fishRow": 20080,
++     "item": 20224,
++     "name": "白鋼泥鰍"
++    },
++    {
++     "fishRow": 20092,
++     "item": 20236,
++     "name": "傭兵蟹"
++    }
++   ]
++  },
++  {
++   "notebook": 15,
++   "zone": 621,
++   "level": 70,
++   "pointBase": 479,
++   "shadow": false,
++   "fish": [
++    {
++     "fishRow": 20053,
++     "item": 20197,
++     "name": "皇家披風"
++    },
++    {
++     "fishRow": 20063,
++     "item": 20207,
++     "name": "鹽湖膽"
++    },
++    {
++     "fishRow": 20064,
++     "item": 20208,
++     "name": "木工蟹"
++    },
++    {
++     "fishRow": 20072,
++     "item": 20216,
++     "name": "巨型稅官"
++    },
++    {
++     "fishRow": 20081,
++     "item": 20225,
++     "name": "象牙鰨"
++    },
++    {
++     "fishRow": 20093,
++     "item": 20237,
++     "name": "不死魚"
++    }
++   ]
++  },
++  {
++   "notebook": 28,
++   "zone": 613,
++   "level": 70,
++   "pointBase": 480,
++   "shadow": true,
++   "fish": [
++    {
++     "fishRow": 20030,
++     "item": 20174,
++     "name": "蠑螺"
++    },
++    {
++     "fishRow": 20035,
++     "item": 20179,
++     "name": "白烏賊"
++    },
++    {
++     "fishRow": 20065,
++     "item": 20209,
++     "name": "刺足龍蝦"
++    },
++    {
++     "fishRow": 20073,
++     "item": 20217,
++     "name": "圓翅燕魚"
++    },
++    {
++     "fishRow": 20066,
++     "item": 20210,
++     "name": "箕作鯊"
++    },
++    {
++     "fishRow": 20083,
++     "item": 20227,
++     "name": "千牙龍"
++    },
++    {
++     "fishRow": 20096,
++     "item": 20528,
++     "name": "龍之孫"
++    }
++   ]
++  },
++  {
++   "notebook": 29,
++   "zone": 613,
++   "level": 70,
++   "pointBase": 530,
++   "shadow": true,
++   "fish": [
++    {
++     "fishRow": 20021,
++     "item": 20165,
++     "name": "海參"
++    },
++    {
++     "fishRow": 20030,
++     "item": 20174,
++     "name": "蠑螺"
++    },
++    {
++     "fishRow": 20027,
++     "item": 20171,
++     "name": "食死魚"
++    },
++    {
++     "fishRow": 20065,
++     "item": 20209,
++     "name": "刺足龍蝦"
++    },
++    {
++     "fishRow": 20082,
++     "item": 20226,
++     "name": "條石鯛"
++    },
++    {
++     "fishRow": 20098,
++     "item": 21180,
++     "name": "滑溜獅子魚"
++    }
++   ]
++  },
++  {
++   "notebook": 30,
++   "zone": 614,
++   "level": 70,
++   "pointBase": 481,
++   "shadow": true,
++   "fish": [
++    {
++     "fishRow": 20067,
++     "item": 20211,
++     "name": "多瑪金魚"
++    },
++    {
++     "fishRow": 20068,
++     "item": 20212,
++     "name": "逆龍"
++    },
++    {
++     "fishRow": 20075,
++     "item": 20219,
++     "name": "繩魚"
++    },
++    {
++     "fishRow": 20084,
++     "item": 20228,
++     "name": "魚龍"
++    },
++    {
++     "fishRow": 20076,
++     "item": 20220,
++     "name": "飛天魚"
++    },
++    {
++     "fishRow": 20086,
++     "item": 20230,
++     "name": "方士魚"
++    }
++   ]
++  },
++  {
++   "notebook": 31,
++   "zone": 622,
++   "level": 70,
++   "pointBase": 482,
++   "shadow": true,
++   "fish": [
++    {
++     "fishRow": 20077,
++     "item": 20221,
++     "name": "月神使者"
++    },
++    {
++     "fishRow": 20078,
++     "item": 20222,
++     "name": "瞪親刺魚"
++    },
++    {
++     "fishRow": 20088,
++     "item": 20232,
++     "name": "不忠蛇"
++    },
++    {
++     "fishRow": 20087,
++     "item": 20231,
++     "name": "焰魚"
++    },
++    {
++     "fishRow": 20089,
++     "item": 20233,
++     "name": "永恆眼"
++    },
++    {
++     "fishRow": 20090,
++     "item": 20234,
++     "name": "名馬魂"
++    }
++   ]
++  },
++  {
++   "notebook": 32,
++   "zone": 621,
++   "level": 70,
++   "pointBase": 483,
++   "shadow": true,
++   "fish": [
++    {
++     "fishRow": 20070,
++     "item": 20214,
++     "name": "鹽螺"
++    },
++    {
++     "fishRow": 20080,
++     "item": 20224,
++     "name": "白鋼泥鰍"
++    },
++    {
++     "fishRow": 20079,
++     "item": 20223,
++     "name": "阿巴拉提亞皮皮拉魚"
++    },
++    {
++     "fishRow": 20081,
++     "item": 20225,
++     "name": "象牙鰨"
++    },
++    {
++     "fishRow": 20094,
++     "item": 20238,
++     "name": "絲綢翻車魚"
++    },
++    {
++     "fishRow": 20095,
++     "item": 20239,
++     "name": "滄龍"
++    }
++   ]
++  },
++  {
++   "notebook": 37,
++   "zone": 613,
++   "level": 85,
++   "pointBase": 890,
++   "shadow": false,
++   "fish": [
++    {
++     "fishRow": 20171,
++     "item": 36548,
++     "name": "玉牡蠣"
++    },
++    {
++     "fishRow": 20172,
++     "item": 36549,
++     "name": "鬼鬚"
++    },
++    {
++     "fishRow": 20173,
++     "item": 36550,
++     "name": "自凝島鯉魚"
++    },
++    {
++     "fishRow": 20174,
++     "item": 36551,
++     "name": "紅星蟹"
++    },
++    {
++     "fishRow": 20175,
++     "item": 36552,
++     "name": "食骸魚"
++    },
++    {
++     "fishRow": 20176,
++     "item": 36553,
++     "name": "虎皮鯊"
++    }
++   ]
++  },
++  {
++   "notebook": 38,
++   "zone": 613,
++   "level": 85,
++   "pointBase": 891,
++   "shadow": false,
++   "fish": [
++    {
++     "fishRow": 20177,
++     "item": 36554,
++     "name": "魴魚"
++    },
++    {
++     "fishRow": 20178,
++     "item": 36555,
++     "name": "白海參"
++    },
++    {
++     "fishRow": 20179,
++     "item": 36556,
++     "name": "紅玉鱈"
++    },
++    {
++     "fishRow": 20180,
++     "item": 36557,
++     "name": "冠魚"
++    },
++    {
++     "fishRow": 20181,
++     "item": 36558,
++     "name": "漁村豪雄"
++    },
++    {
++     "fishRow": 20182,
++     "item": 36559,
++     "name": "大青鯊"
++    }
++   ]
++  },
++  {
++   "notebook": 39,
++   "zone": 613,
++   "level": 85,
++   "pointBase": 892,
++   "shadow": false,
++   "fish": [
++    {
++     "fishRow": 20183,
++     "item": 36560,
++     "name": "鏡仙衛"
++    },
++    {
++     "fishRow": 20184,
++     "item": 36561,
++     "name": "布袋魚"
++    },
++    {
++     "fishRow": 20185,
++     "item": 36562,
++     "name": "獄之小蓋"
++    },
++    {
++     "fishRow": 20186,
++     "item": 36563,
++     "name": "蒲扇魨"
++    },
++    {
++     "fishRow": 20187,
++     "item": 36564,
++     "name": "鮁魚"
++    },
++    {
++     "fishRow": 20188,
++     "item": 36565,
++     "name": "黃背若梅鯛"
++    },
++    {
++     "fishRow": 20225,
++     "item": 36568,
++     "name": "奧薩德隆頭魚"
++    }
++   ]
++  },
++  {
++   "notebook": 43,
++   "zone": 613,
++   "level": 90,
++   "pointBase": 896,
++   "shadow": false,
++   "fish": [
++    {
++     "fishRow": 20207,
++     "item": 36566,
++     "name": "石頭蟹"
++    },
++    {
++     "fishRow": 20208,
++     "item": 36567,
++     "name": "帶紋蛙魚"
++    },
++    {
++     "fishRow": 20209,
++     "item": 36571,
++     "name": "菱鯛"
++    },
++    {
++     "fishRow": 20210,
++     "item": 36569,
++     "name": "鯔魚"
++    },
++    {
++     "fishRow": 20211,
++     "item": 36570,
++     "name": "仙人座"
++    },
++    {
++     "fishRow": 20212,
++     "item": 36581,
++     "name": "螺旋魚"
++    },
++    {
++     "fishRow": 20229,
++     "item": 36580,
++     "name": "鎧鯊"
++    }
++   ]
++  },
++  {
++   "notebook": 44,
++   "zone": 613,
++   "level": 90,
++   "pointBase": 897,
++   "shadow": false,
++   "fish": [
++    {
++     "fishRow": 20213,
++     "item": 36572,
++     "name": "條紋蝦魚"
++    },
++    {
++     "fishRow": 20214,
++     "item": 36575,
++     "name": "夜叉魚"
++    },
++    {
++     "fishRow": 20215,
++     "item": 36574,
++     "name": "大鮃"
++    },
++    {
++     "fishRow": 20216,
++     "item": 36577,
++     "name": "奧薩德圓鰭魚"
++    },
++    {
++     "fishRow": 20217,
++     "item": 36576,
++     "name": "鋸鯊"
++    },
++    {
++     "fishRow": 20218,
++     "item": 36579,
++     "name": "藍鰭鰺"
++    }
++   ]
++  },
++  {
++   "notebook": 45,
++   "zone": 621,
++   "level": 90,
++   "pointBase": 898,
++   "shadow": false,
++   "fish": [
++    {
++     "fishRow": 20219,
++     "item": 36582,
++     "name": "蘇打魨"
++    },
++    {
++     "fishRow": 20220,
++     "item": 36583,
++     "name": "鑽石刀魚"
++    },
++    {
++     "fishRow": 20221,
++     "item": 36584,
++     "name": "王妃的珠扇"
++    },
++    {
++     "fishRow": 20222,
++     "item": 36585,
++     "name": "白豹鰻"
++    },
++    {
++     "fishRow": 20223,
++     "item": 36586,
++     "name": "鹽魷魚"
++    },
++    {
++     "fishRow": 20224,
++     "item": 36587,
++     "name": "白金錘頭鯊"
++    }
++   ]
++  },
++  {
++   "notebook": 46,
++   "zone": 613,
++   "level": 85,
++   "pointBase": 899,
++   "shadow": true,
++   "fish": [
++    {
++     "fishRow": 20174,
++     "item": 36551,
++     "name": "紅星蟹"
++    },
++    {
++     "fishRow": 20178,
++     "item": 36555,
++     "name": "白海參"
++    },
++    {
++     "fishRow": 20180,
++     "item": 36557,
++     "name": "冠魚"
++    },
++    {
++     "fishRow": 20182,
++     "item": 36559,
++     "name": "大青鯊"
++    },
++    {
++     "fishRow": 20226,
++     "item": 36578,
++     "name": "將軍盔"
++    },
++    {
++     "fishRow": 20227,
++     "item": 36573,
++     "name": "海龍鰻"
++    }
++   ]
++  },
++  {
++   "notebook": 48,
++   "zone": 621,
++   "level": 85,
++   "pointBase": 903,
++   "shadow": false,
++   "fish": [
++    {
++     "fishRow": 20050,
++     "item": 20194,
++     "name": "月輪"
++    },
++    {
++     "fishRow": 20064,
++     "item": 20208,
++     "name": "木工蟹"
++    },
++    {
++     "fishRow": 20053,
++     "item": 20197,
++     "name": "皇家披風"
++    },
++    {
++     "fishRow": 20231,
++     "item": 36659,
++     "name": "墨烏賊"
++    }
++   ]
++  },
++  {
++   "notebook": 49,
++   "zone": 613,
++   "level": 85,
++   "pointBase": 904,
++   "shadow": false,
++   "fish": [
++    {
++     "fishRow": 20177,
++     "item": 36554,
++     "name": "魴魚"
++    },
++    {
++     "fishRow": 20179,
++     "item": 36556,
++     "name": "紅玉鱈"
++    },
++    {
++     "fishRow": 20187,
++     "item": 36564,
++     "name": "鮁魚"
++    },
++    {
++     "fishRow": 20232,
++     "item": 36661,
++     "name": "極光貝"
++    }
++   ]
++  },
++  {
++   "notebook": 53,
++   "zone": 613,
++   "level": 85,
++   "pointBase": 942,
++   "shadow": false,
++   "fish": [
++    {
++     "fishRow": 20171,
++     "item": 36548,
++     "name": "玉牡蠣"
++    },
++    {
++     "fishRow": 20179,
++     "item": 36556,
++     "name": "紅玉鱈"
++    },
++    {
++     "fishRow": 20187,
++     "item": 36564,
++     "name": "鮁魚"
++    },
++    {
++     "fishRow": 20241,
++     "item": 41060,
++     "name": "星環貝"
++    }
++   ]
++  }
++ ]
++}

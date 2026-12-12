@@ -67,3 +67,4 @@
 |2.3 npc|已交預設關閉提案|[資料、驗收與待驗](systems/solo-round3/npc/README.md)|
 |2.3 mail|已交預設關閉提案|[資料、驗收與待驗](systems/solo-round3/mail/README.md)|
 |2.3 market|已交預設關閉提案|[資料、驗收與待驗](systems/solo-round3/market/README.md)|
+|3 sb 新系統補充|已交分項提案|[原生資料及流程重播](sb-base/system-round2/README.md)|
