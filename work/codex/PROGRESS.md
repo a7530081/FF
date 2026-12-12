@@ -201,3 +201,4 @@
 |漆黑 69179 與 69180|已交靜態核對，實機 OPEN|[熄滅最後的光](shb-base/69179-intro/STATUS.md)|
 |漆黑 69314 至 69315|已交離線重播，實機 OPEN|[起始與終結之光重播](shb-base/69314-service/STATUS.md)|
 |漆黑 69305 至 69306|已交離線重播，實機 OPEN|[潛入更深處重播](shb-base/69305-service/STATUS.md)|
+|漆黑 69179 第 5 段|已交靜態核對，實機 OPEN|[第二場末項缺證](shb-base/69179-boundary/STATUS.md)|
