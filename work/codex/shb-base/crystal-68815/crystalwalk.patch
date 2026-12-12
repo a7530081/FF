@@ -1,0 +1,108 @@
+diff --git a/src/Reimagined.Runs/EventCrystalWalk.cs b/src/Reimagined.Runs/EventCrystalWalk.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/EventCrystalWalk.cs
+@@ -0,0 +1,103 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    private bool crystalwalkEnabled;
++    public void AttachCrystalWalk(bool enabled=false)=>crystalwalkEnabled=enabled;
++    private bool CrystalWalkManaged(int id)=>crystalwalkEnabled && id is 68815 or 68816 or 68817 or 68818;
++    public sealed record CrystalWalkRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
++    private static readonly CrystalWalkRow[] CrystalWalkRows=[
++        new(68815,1,0,1,1029791,7928696,7928696,0,0,156),
++        new(68815,2,1,1,1029792,7928416,7928416,1,0,842),
++        new(68815,3,13,15,5020000,0,9967865,0,0,877),
++        new(68815,4,18,10,5000000,7931870,7931875,1,0,877),
++        new(68815,5,24,15,5020000,0,9964315,0,0,819),
++        new(68815,255,30,1,1028924,7919035,7919035,0,32,819),
++        new(68816,1,1,1,133,0,8011324,1,0,819),
++        new(68816,2,4,1,1027232,7788925,7788925,0,0,819),
++        new(68816,2,5,1,1027226,7788917,7788917,2,0,819),
++        new(68816,2,6,1,1027224,7789110,7789110,0,0,819),
++        new(68816,255,9,1,1028925,7919037,7919037,0,15,819),
++        new(68817,1,1,1,1030533,8049587,8049587,1,0,819),
++        new(68817,2,3,1,1028925,7919037,7919037,1,0,819),
++        new(68817,3,6,1,1028926,7919038,7919038,1,0,819),
++        new(68817,4,9,1,1028927,7919039,7919039,1,0,819),
++        new(68817,5,13,1,1030610,7970130,7970130,1,0,819),
++        new(68817,255,16,1,1028923,7919070,7919070,0,20,844),
++        new(68818,1,0,1,1027246,7789184,7789184,0,0,819),
++        new(68818,2,1,1,1029806,7928870,7928870,1,0,819),
++        new(68818,3,3,15,5020000,0,8037111,0,0,814),
++        new(68818,255,5,1,1029807,7928993,7928993,0,8,814),
++    ];
++    public sealed record CrystalTrade(int A,int B,int C);
++    public sealed record CrystalReceipt(RouteKey Key,string Event,CrystalWalkRow Row,int Area,int Count,bool? Prior,
++        bool? Confirmed,bool? Cancelled,int? Movie=null,int? Question=null,bool? Warp=null,int? Menu=null,
++        int? Second=null,int? Item=null,bool? Attuned=null,bool? Dispatched=null,
++        CrystalTrade? Trade=null,int? Choice=null);
++    public QuestOutcome VisitCrystalWalk(Operation op,CrystalReceipt e,Func<RouteKey,CrystalReceipt?>? current,bool enabled=false)
++    {
++        var k=e.Key;var x=e.Row;
++        QuestOutcome No()=>Refuse("crystalwalk",k.Quest,"missing-proof");
++        bool claim=x.Stage==255;
++        bool clues=x.Id==68816 && x.Stage==2;
++        bool attune=x.Id==68816 && x.Stage==1;
++        bool delivery=x.Id==68818 && x.Stage==1;
++        bool menu=x.Stage==1 || clues && x.Actor==1027224;
++        bool dispatch=x.Stage==1 && x.Id is 68815 or 68818;
++        int? movie=(x.Id,x.Stage) switch{
++            (68815,3)=>1943,(68815,4)=>1956,(68815,5)=>1957,
++            (68817,1)=>1958,(68817,3)=>1959,(68817,5)=>1960,(68817,255)=>1961,
++            (68818,3)=>1962,_=>null};
++        if(!enabled || !CrystalWalkManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
++           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
++           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
++           e.Area!=x.Territory || x.Id!=k.Quest || !CrystalWalkRows.Contains(x) ||
++           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
++           e.Movie!=movie || (movie==1943?e.Second!=1954:e.Second!=null) ||
++           (delivery?e.Question is not (1 or 2):e.Question!=null) ||
++           (menu?e.Menu is not (1 or 2):e.Menu!=null) ||
++           (dispatch?e.Dispatched!=true:e.Dispatched!=null) ||
++           (attune?e.Attuned!=true:e.Attuned!=null) ||
++           (clues?e.Item!=2002527+x.Slot-4:delivery?e.Item!=2002699:e.Item!=null) ||
++           (claim && x.Id==68816?e.Trade!=new CrystalTrade(2002527,2002528,2002529):e.Trade!=null) ||
++           (x.Kind==15?e.Warp!=true:e.Warp!=null))return No();
++        return store.Mutate(op,new{kind="crystalwalk",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
++               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
++            var seen=p.Credited??[];
++            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
++            if(claim){
++                if(e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
++                if(x.Id==68816 && new[]{"UI8BH","UI8BL","UI8CH"}.Any(key=>p.Counters.GetValueOrDefault(key)!=1))return No();
++                return PayCrystalWalk(c,k.Quest,x.Actor,e.Choice!.Value,true);
++            }
++            if(e.Count!=seen.Count(i=>i>0))return No();
++            if(x.Kind==1 && !attune && !step.TargetNpcs.Contains(x.Actor))return No();
++            if(clues){
++                string[] flags=["UI8BL","UI8AL","UI8BH"];
++                string[] bag=["UI8CH","UI8CL","UI8DH"];
++                int[] actors=[1027232,1027226,1027224];
++                for(int i=0;i<3;i++){
++                    int required=seen.Contains(actors[i])?1:0;
++                    if(p.Counters.GetValueOrDefault(flags[i])!=required ||
++                       p.Counters.GetValueOrDefault(bag[i])!=required)return No();
++                }
++                int j=x.Slot-4;
++                if(!seen.Add(x.Actor))return No();
++                p.Counters[flags[j]]=p.Counters[bag[j]]=1;
++                if(e.Count==2){
++                    QuestRules.Advance(q,p);
++                    p.Credited=[-k.Attempt];
++                    p.Counters["UI8BH"]=p.Counters["UI8BL"]=p.Counters["UI8CH"]=1;
++                }else p.Credited=seen;
++            }else{
++                QuestRules.Advance(q,p);
++                p.Credited=[-k.Attempt];
++            }
++            return new QuestOutcome("crystalwalk",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++    }
++}

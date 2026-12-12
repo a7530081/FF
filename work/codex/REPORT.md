@@ -1351,3 +1351,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [重複交談與三人會談](sb-base/council-68718/STATUS.md)　6,800 項檢查含 5,252 次預期拒絕，52 次領獎含 0 次 HQ，8 次檔案操作重試。實機 OPEN。
 
 [紅蓮末 31 站合驗](sb-base/last-coverage/STATUS.md)　307 份合編。28,472 項檢查含 21,544 次預期拒絕，287 次領獎含 92 次 HQ，3 次檔案操作重試。六站與實機 OPEN。
+
+[漆黑首四站](shb-base/crystal-68815/STATUS.md)　3,756 項檢查含 2,808 次預期拒絕，48 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。
