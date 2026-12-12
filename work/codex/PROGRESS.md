@@ -1,6 +1,6 @@
 # 任務 25 進度
 
-依據 handbook 5ddf4a1。[全版本 5,239 個具名任務的單指令重播](expansion-handoff/full-named-catalog/STATUS.md)。參考來源見 [R10 核對摘要](reference/task25.md)。下一項：[67747 的 0→1→2 互動重播](hw-base/relic-scene-route/STATUS.md)已通過，[67748](hw-base/relic-first-step/STATUS.md) 已用模擬對話驗至 255，[26 個兩站候選](hw-base/two-step-scenes/STATUS.md)有 4 個已驗服務結算，下一步補 5 個副本解鎖與天書奇談。[9 個兩站事件物品交件](hw-base/two-step-trades/STATUS.md)已驗收據防護，67279 等仍缺原生取得與核銷證據。[70058 的離場與返場](arr-post/ultima-evidence/STATUS.md)已分離 1053 手動退出與 5061 的戰鬥結果，後者仍待同場確認。Claude Code 可同步驗 ARR 58、61、830 首次入場及尾王勝利事件。所有交付均為預設關閉提案，原版實機另驗。
+依據 handbook 5ddf4a1。[全版本 5,239 個具名任務的單指令重播](expansion-handoff/full-named-catalog/STATUS.md)。參考來源見 [R10 核對摘要](reference/task25.md)。下一項：[67747 的 0→1→2 互動重播](hw-base/relic-scene-route/STATUS.md)已通過，[67748](hw-base/relic-first-step/STATUS.md) 已用模擬對話驗至 255，[六版兩站盤點](expansion-handoff/two-step-scope/STATUS.md)另列出 69428 與新生 8 個數量為零的候選。[26 個兩站候選](hw-base/two-step-scenes/STATUS.md)有 4 個已驗服務結算，下一步補 5 個副本解鎖與天書奇談。[9 個兩站事件物品交件](hw-base/two-step-trades/STATUS.md)已驗收據防護，67279 等仍缺原生取得與核銷證據。[70058 的離場與返場](arr-post/ultima-evidence/STATUS.md)已分離 1053 手動退出與 5061 的戰鬥結果，後者仍待同場確認。Claude Code 可同步驗 ARR 58、61、830 首次入場及尾王勝利事件。所有交付均為預設關閉提案，原版實機另驗。
 
 |項目|狀態|下一步或交付依據|
 |---|---|---|
