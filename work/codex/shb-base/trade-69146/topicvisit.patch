@@ -1,0 +1,82 @@
+diff --git a/src/Reimagined.Runs/EventTopicVisit.cs b/src/Reimagined.Runs/EventTopicVisit.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/EventTopicVisit.cs
+@@ -0,0 +1,77 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    private bool topicvisitEnabled;
++    public void AttachTopicVisit(bool enabled=false)=>topicvisitEnabled=enabled;
++    private bool TopicVisitManaged(int id)=>topicvisitEnabled && id is 69146 or 69147;
++    public sealed record TopicVisitRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
++    private static readonly TopicVisitRow[] TopicVisitRows=[
++        new(69146,1,2,1,1030438,7963868,8030715,0,0,815),
++        new(69146,2,3,1,1027917,7810896,7934562,0,0,815),
++        new(69146,2,4,1,1027918,7810897,7934562,0,0,815),
++        new(69146,2,5,1,1027919,0,7934562,0,0,815),
++        new(69146,255,10,1,1029617,7934555,7934555,0,16,815),
++        new(69147,1,3,1,1030947,7989596,7989596,1,0,815),
++        new(69147,2,7,1,1029620,7934573,7934573,1,0,815),
++        new(69147,3,10,1,2009904,7934580,7934578,1,0,815),
++        new(69147,3,11,1,2009905,7934581,7934583,2,0,815),
++        new(69147,3,12,1,2009906,7934582,7934578,3,0,815),
++        new(69147,4,16,1,1029622,7934575,7934575,1,0,815),
++        new(69147,5,19,1,1029623,7934586,7934587,1,0,815),
++        new(69147,255,21,1,1029624,7934589,7934589,0,27,815),
++    ];
++    public sealed record TopicReceipt(RouteKey Key,string Event,TopicVisitRow Row,int Area,int Count,bool? Prior,
++        bool? Confirmed,bool? Cancelled,int? Menu=null,int? Item=null,int? Qty=null,
++        bool? Dispatch=null,bool? Located=null,int? Rope=null,int? Rail=null,int? Ship=null,
++        int? Enemy=null,int? Position=null,bool? Owner=null,bool? Defeated=null,int? Choice=null);
++    public QuestOutcome VisitTopicVisit(Operation op,TopicReceipt e,Func<RouteKey,TopicReceipt?>? current,bool enabled=false)
++    {
++        var k=e.Key;var x=e.Row;
++        QuestOutcome No()=>Refuse("topicvisit",k.Quest,"missing-proof");
++        bool claim=x.Stage==255;
++        bool topic=x.Id==69146 && x.Stage==2, collect=x.Stage==3, trade=x.Id==69146 && claim;
++        int? expected=x.Actor switch {1027917=>2002558,1027918=>2002556,1027919=>2002557,_=>null};
++        if(!enabled || !TopicVisitManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
++           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
++           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
++           e.Area!=x.Territory || x.Id!=k.Quest || !TopicVisitRows.Contains(x) ||
++           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
++           (x.Id==69146 && x.Stage==1?e.Dispatch!=true:e.Dispatch!=null) ||
++           (x.Level==0?e.Located!=true:e.Located!=null) ||
++           (trade?e.Menu!=3 || e.Rope!=1 || e.Rail!=1 || e.Ship!=1:e.Menu!=null || e.Rope!=null || e.Rail!=null || e.Ship!=null) ||
++           (x.Stage==5?e.Enemy!=10882 || e.Position!=8005228 || e.Owner!=true || e.Defeated!=true:
++                e.Enemy!=null || e.Position!=null || e.Owner!=null || e.Defeated!=null) ||
++           (topic?e.Item!=expected || e.Qty!=1:e.Item!=null || e.Qty!=null))return No();
++        return store.Mutate(op,new{kind="topicvisit",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
++               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
++            var seen=p.Credited??[];
++            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
++            string[] flags=["UI8BH","UI8BL","UI8CH"];
++            if(trade && flags.Any(key=>p.Counters.GetValueOrDefault(key)!=1))return No();
++            if(claim){
++                if(e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
++                return PayTopicVisit(c,k.Quest,x.Actor,e.Choice!.Value,true);
++            }
++            if(!(x.Actor>=2000000?step.TargetEobjs:step.TargetNpcs).Contains(x.Actor))return No();
++            if(topic || collect){
++                if(e.Count!=seen.Count(i=>i>0) || e.Count!=p.Counters.GetValueOrDefault("UI8AL") || !seen.Add(x.Actor))return No();
++                if(topic)p.Counters[flags[e.Item!.Value-2002556]]=1;
++                p.Counters["UI8AL"]=e.Count+1;
++                if(e.Count<2){
++                    seen.Add(-k.Attempt);
++                    p.Credited=seen;
++                    return new QuestOutcome("topicvisit",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++                }
++            }else if(e.Count!=0)return No();
++            QuestRules.Advance(q,p);
++            p.Credited=[-k.Attempt];
++            if(topic)foreach(var key in flags)p.Counters[key]=1;
++            return new QuestOutcome("topicvisit",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++    }
++}
