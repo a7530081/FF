@@ -1,0 +1,19 @@
+diff --git a/src/Reimagined.Runs/RunService.Quests.cs b/src/Reimagined.Runs/RunService.Quests.cs
+--- a/src/Reimagined.Runs/RunService.Quests.cs
++++ b/src/Reimagined.Runs/RunService.Quests.cs
+@@ -82,2 +82,3 @@
+         var rules = QRules();
++        if (BranchManaged(questId)) return Refuse("talk",questId,"branch-proof-required");
+         if (rules.Catalog.Find(questId) is not { } q) return Refuse("talk", questId, "unknown-quest");
+@@ -94,2 +95,3 @@
+         var rules = QRules();
++        if (BranchManaged(questId)) return Refuse("interact",questId,"branch-proof-required");
+         if (rules.Catalog.Find(questId) is not { } q) return Refuse("interact", questId, "unknown-quest");
+@@ -108,2 +110,3 @@
+         var rules = QRules();
++        if (BranchManaged(questId)) return Refuse("event-enemy-kill",questId,"branch-proof-required");
+         if (rules.Catalog.Find(questId) is not { } q) return Refuse("event-enemy-kill", questId, "unknown-quest");
+@@ -184,2 +187,3 @@
+         var rules = QRules();
++        if (BranchManaged(questId)) return Refuse("complete",questId,"branch-proof-required");
+         if (rules.Catalog.Find(questId) is not { } q) return Refuse("complete", questId, "unknown-quest");

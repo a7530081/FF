@@ -1,0 +1,97 @@
+diff --git a/src/Reimagined.Runs/EventBranch.cs b/src/Reimagined.Runs/EventBranch.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/EventBranch.cs
+@@ -0,0 +1,92 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    private bool branchContacts;
++    public void AttachBranchContacts(bool enabled=false)=>branchContacts=enabled;
++    private bool BranchManaged(int id)=>branchContacts && id is 67155 or 67157 or 67158;
++    public sealed record BranchVisit(RouteKey Key,string Event,int Stage,int Area,int Actor,int Level,int Slot,
++        int Before,bool? Prior,bool? Confirmed,bool? Cancelled,int? Scene=null,int? Choice=null,
++        bool? Yes=null,int? Movie=null,int? Item=null,int? After=null,int? Action=null);
++    public QuestOutcome VisitBranch(Operation op,BranchVisit e,Func<RouteKey,BranchVisit?>? current,bool enabled=false)
++    {
++        var k=e.Key;
++        QuestOutcome No()=>Refuse("branch",k.Quest,"missing-proof");
++        if(!enabled || !BranchManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
++           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
++           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
++           e.Area!=(k.Quest==67155 && e.Stage<=3?133:400))return No();
++        return store.Mutate(op,new{kind="branch-visit",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++               p.Seq!=e.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
++               q.Step(e.Stage) is not {} step || current?.Invoke(k)!=e)return No();
++            var seen=p.Credited??[];
++            if((p.Seq!=1 || seen.Count>0) && !seen.Contains(-k.Attempt))return No();
++            var target=(e.Actor,e.Level,e.Slot);
++            var fields=(e.Scene,e.Choice,e.Yes,e.Movie,e.Item,e.After,e.Action);
++            void Advance(){
++                QuestRules.Advance(q,p);
++                seen=[-k.Attempt];
++            }
++            if(p.Seq==255){
++                if(e.Prior!=null || e.Yes!=null || e.Movie!=null || e.Action!=null)return No();
++                if(k.Quest==67158 && e.Scene==17){
++                    if(target!=(1012083,5814718,12) || e.Item!=2001583 || e.Before!=1 || e.After!=0 ||
++                       e.Choice!=null || p.Counters.GetValueOrDefault("UI8BH")!=1 || !seen.SetEquals([-k.Attempt]))return No();
++                    p.Counters["UI8BH"]=0;seen.Add(0);
++                }else{
++                    var (npc,level,slot,scene)=k.Quest switch{
++                        67155=>(1012077,5814707,11,15),67157=>(1012080,5814710,8,10),_=>(1012083,5814718,12,18)};
++                    if(target!=(npc,level,slot) || e.Scene!=scene || e.Before!=0 || e.Item!=null || e.After!=null ||
++                       e.Choice is not int pick || (k.Quest==67158?!seen.SetEquals([-k.Attempt,0]):!seen.SetEquals([-k.Attempt])))return No();
++                    return PayBranch(c,k.Quest,npc,pick,true);
++                }
++            }else if(k.Quest==67155){
++                var point=p.Seq switch{1=>(1012846,5858242,0),2=>(1000460,3854439,2),
++                    3=>(1012846,5858242,5),4=>(1012667,5858228,8),_=>(0,0,-1)};
++                if(target!=point || !step.TargetNpcs.Contains(e.Actor) || e.Before!=0 || e.Prior!=false ||
++                   p.Counters.GetValueOrDefault("UI8AL")!=0 || e.Choice!=null || e.Item!=null ||
++                   e.After!=null || e.Action!=null)return No();
++                if(p.Seq==2){
++                    if(e.Scene==4 && e.Yes==true && e.Movie==null && seen.SetEquals([-k.Attempt]))seen.Add(4);
++                    else if(e.Scene==5 && e.Yes==null && e.Movie==821 && seen.SetEquals([-k.Attempt,4]))Advance();
++                    else return No();
++                }else{
++                    if(e.Scene!=null || e.Yes!=null || e.Movie!=null)return No();
++                    Advance();
++                }
++            }else if(k.Quest==67157){
++                if(p.Seq!=1 || fields!=default((int?,int?,bool?,int?,int?,int?,int?)) || e.Before!=p.Counters.GetValueOrDefault("UI8AL"))return No();
++                if(e.Slot==0){
++                    if(target!=(5000000,5864420,0) || e.Prior!=false || e.Before!=0 || seen.Count!=0)return No();
++                    seen.Add(-k.Attempt);
++                }else{
++                    if(target is not ((4483,5864425,1) or (4483,5864426,2) or (5053,5937954,3)) ||
++                       e.Prior!=null || !seen.Contains(-k.Attempt) || seen.Count!=1+e.Before ||
++                       !seen.Add(e.Level))return No();
++                    if(e.Before==2)Advance();else p.Counters["UI8AL"]=e.Before+1;
++                }
++            }else if(p.Seq==1){
++                if(fields!=default((int?,int?,bool?,int?,int?,int?,int?)) || target is not ((1015174,5939787,1) or (1012079,5814709,2) or (1012081,5814711,3)) ||
++                   !step.TargetNpcs.Contains(e.Actor) || e.Before!=seen.Count(x=>x>0) ||
++                   p.Counters.GetValueOrDefault("UI8AH")!=e.Before ||
++                   (e.Slot==1?e.Prior!=false || p.Counters.GetValueOrDefault("UI8BL")!=0:e.Prior!=null) ||
++                   !seen.Add(e.Actor))return No();
++                seen.Add(-k.Attempt);
++                if(e.Slot==1)p.Counters["UI8BL"]=1;
++                if(e.Before==2)Advance();else p.Counters["UI8AH"]=e.Before+1;
++            }else{
++                if(e.Before!=0 || e.Prior!=false || p.Counters.GetValueOrDefault("UI8AL")!=0)return No();
++                if(p.Seq==2 && target==(1012083,5814718,5) && fields==default((int?,int?,bool?,int?,int?,int?,int?)))Advance();
++                else if(p.Seq==3 && target==(2005456,5858373,8) && step.TargetEobjs.Contains(e.Actor) &&
++                        e is {Scene:null,Choice:null,Yes:null,Movie:null,Item:2001583,After:1,Action:1}){
++                    Advance();p.Counters["UI8BH"]=1;
++                }else return No();
++            }
++            p.Credited=seen;
++            return new QuestOutcome("branch",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++    }
++}
