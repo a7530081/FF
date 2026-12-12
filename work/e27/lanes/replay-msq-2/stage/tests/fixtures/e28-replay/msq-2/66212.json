@@ -1,0 +1,142 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-2",
+ "questId": 66212,
+ "name": "森都的工作",
+ "level": 15,
+ "order": 79,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": true,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   65781
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 15
+ },
+ "issuer": {
+  "npcId": 1000972,
+  "name": "巴德龍",
+  "territoryId": 128,
+  "position": [
+   20.298,
+   40.2,
+   -6.102
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1000100,
+  "name": "繆恩",
+  "territoryId": 132,
+  "position": [
+   23.85,
+   -8.0,
+   115.923
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "巴德龍好像有新的工作想要交給冒險者。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1000972,
+     "name": "巴德龍",
+     "scenes": [
+      0
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "格里達尼亞的冒險者行會正在招募冒險者。巴德龍對成功探查了沙斯塔夏溶洞的冒險者很有信心，便委託給了冒險者。和格里達尼亞魔女咖啡館的繆恩對話。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和格里達尼亞魔女咖啡館的繆恩對話",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1000100,
+     "name": "繆恩",
+     "scenes": [
+      1
+     ],
+     "headScene": 1,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "talk"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 239,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [
+   {
+    "itemId": 4552,
+    "name": "高級治療劑",
+    "count": 3
+   },
+   {
+    "itemId": 4555,
+    "name": "乙太藥",
+    "count": 3
+   }
+  ],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [],
+ "gates": [],
+ "open": [],
+ "ops": [
+  "talk",
+  "talk-issuer"
+ ],
+ "status": "steps-listed"
+}

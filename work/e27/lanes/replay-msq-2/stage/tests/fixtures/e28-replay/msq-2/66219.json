@@ -1,0 +1,135 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-2",
+ "questId": 66219,
+ "name": "森林的意志給我指引",
+ "level": 20,
+ "order": 97,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": true,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   66216
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 20
+ },
+ "issuer": {
+  "npcId": 1002394,
+  "name": "雙蛇黨人事負責人",
+  "territoryId": 132,
+  "position": [
+   -69.523,
+   -0.501,
+   -9.976
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1005012,
+  "name": "拂曉血盟成員",
+  "territoryId": 212,
+  "position": [
+   22.519,
+   1.0,
+   -2.004
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "雙蛇黨的人事負責人，想為冒險者舉行入黨儀式。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1002394,
+     "name": "雙蛇黨人事負責人",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": true,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "宣誓為了格里達尼亞而奮鬥，成功加入了雙蛇黨。敏菲利亞在找冒險者。回到烏爾達哈黃昏灣的砂之家，和敏菲利亞對話。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和砂之家的敏菲利亞對話",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1005012,
+     "name": "拂曉血盟成員",
+     "scenes": [
+      3,
+      4
+     ],
+     "headScene": 3,
+     "completesStep": true,
+     "hasCutscene": true,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "talk"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 1025,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [
+  "cutscene"
+ ],
+ "gates": [],
+ "open": [],
+ "ops": [
+  "talk",
+  "talk-issuer"
+ ],
+ "status": "steps-listed"
+}

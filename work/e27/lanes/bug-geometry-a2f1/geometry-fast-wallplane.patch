@@ -1,0 +1,111 @@
+diff --git a/tests/Reimagined.Geometry.Checks/FastMode.cs b/tests/Reimagined.Geometry.Checks/FastMode.cs
+new file mode 100644
+index 0000000..5e1ce09
+--- /dev/null
++++ b/tests/Reimagined.Geometry.Checks/FastMode.cs
+@@ -0,0 +1,67 @@
++using System.Numerics;
++using System.Text.Json.Nodes;
++using Reimagined.Geometry;
++
++/// <summary>
++/// Run-time knobs of the real-data geometry checks (new file; hooked from RealData.Run, see work/e27/lanes/bug-geometry-a2f1/HOOKS.md).
++///   default (fast)   1. flood from all starts, capped at 250,000 nodes. Towns and dungeons fit, so the result is identical to the full flood.
++///                    2. if that was truncated (large fields; the full flood hit its 3,000,000 cap on a2f1 too), flood again only from the
++///                       start nearest to each exit centre, bounded to (distance to the farthest exit + 40 m, at least 60 m) around those
++///                       starts, capped at 1,000,000 nodes. Route, NPC, wall and mount-timing checks are unchanged.
++///   FFXIV_GEOMETRY_FULL=1   the original behaviour: flood up to 3,000,000 nodes from all starts (3.5-4 min per large pack).
++///   FFXIV_GEOMETRY_FLOOD_NODES=n / FFXIV_GEOMETRY_FLOOD_MARGIN=m   phase-1 cap and phase-2 margin.
++/// </summary>
++static class FastMode
++{
++    public static bool Full => Environment.GetEnvironmentVariable("FFXIV_GEOMETRY_FULL") is "1" or "true";
++    public static int NodeCap => int.TryParse(Environment.GetEnvironmentVariable("FFXIV_GEOMETRY_FLOOD_NODES"), out var n) && n > 0 ? n : 250_000;
++
++    /// <summary>The three starts nearest to each exit centre (what the route checks need) and the flood radius around them.</summary>
++    public static (List<Vector3> Starts, float Radius) Select(IReadOnlyList<Vector3> starts, JsonArray exits)
++    {
++        var margin = float.TryParse(Environment.GetEnvironmentVariable("FFXIV_GEOMETRY_FLOOD_MARGIN"), out var m) ? m : 40f;
++        var picked = new SortedSet<int>(); var r = 0f;
++        foreach (var e in exits)
++        {
++            var mat = e!["matrix"]!.AsArray(); // row-major 4x4, translation in M41/M43
++            var cx = mat[12]!.GetValue<float>(); var cz = mat[14]!.GetValue<float>();
++            var near = Enumerable.Range(0, starts.Count)
++                .Select(i => (i, d: MathF.Sqrt((starts[i].X - cx) * (starts[i].X - cx) + (starts[i].Z - cz) * (starts[i].Z - cz))))
++                .OrderBy(t => t.d).ThenBy(t => t.i).Take(3).ToList();
++            foreach (var (i, _) in near) picked.Add(i);
++            r = MathF.Max(r, near[0].d); // radius from the nearest start only: a far third start just adds its own neighbourhood
++        }
++        return (picked.Select(i => starts[i]).ToList(), MathF.Max(60f, r + margin));
++    }
++
++    /// <summary>Drop-in for the Flood call in RealData.Run.</summary>
++    public static PcbDerivedWalkGraph Flood(CharacterMover mover, IReadOnlyList<Vector3> starts, out int[] startNodes, JsonObject input)
++    {
++        if (Full || starts.Count == 0) return PcbDerivedWalkGraph.Flood(mover, starts, out startNodes, validateSteps: []);
++        var g = PcbDerivedWalkGraph.Flood(mover, starts, out startNodes, maxNodes: NodeCap, validateSteps: []);
++        var exits = input["exits"]!.AsArray();
++        if (!g.Truncated || exits.Count == 0) { Console.WriteLine($"   fast flood: phase 1 {(g.Truncated ? "truncated, no exits to route" : "complete")} ({g.NodeCount} nodes)"); return g; }
++        var (sel, radius) = Select(starts, exits);
++        Console.WriteLine($"   fast flood: phase 1 truncated at {NodeCap}; phase 2 from {sel.Count} of {starts.Count} starts (3 nearest to each exit), radius {radius:F0} m (FFXIV_GEOMETRY_FULL=1 for the full flood)");
++        return PcbDerivedWalkGraph.Flood(mover, sel, out startNodes, maxNodes: 1_000_000, maxRadius: radius, validateSteps: []);
++    }
++}
++
++/// <summary>Wall-sample crossing measure anchored where the probe actually meets the face (new file; HOOKS.md hook 2).</summary>
++static class WallPlane
++{
++    /// <summary>
++    /// Horizontal distances (positive = on the standing side) of the start and end feet from the vertical plane through the point
++    /// where the probe ray (waist height, along the wall normal) meets the face. The earlier check measured from a vertical
++    /// plane through the triangle centre. For a face that leans (|normal.Y| up to 0.15; a2f1_v1_wall1.pcb tri 960058 has 0.14)
++    /// and is sampled far below its centre (6 m), that plane is 0.87 m off the face at the body, so a body correctly stopped at
++    /// the face (0.40 m clear, mover blocked, sight blocked) was scored as crossed. Vertical faces give the same values as before.
++    /// </summary>
++    public static (float Before, float After) Sides(CollisionWorld world, Vector3 feet, Vector3 end, Vector3 nrm, float side, Vector3 centre)
++    {
++        var waist = feet + new Vector3(0, 1.0f, 0); var far = waist - nrm * side * 2.4f;
++        var anchor = world.Raycast(waist, far, out var f, out _, 0) ? waist + (far - waist) * f : centre;
++        var up = new Vector3(0, 1.0f, 0);
++        return (Vector3.Dot(feet + up - anchor, nrm) * side, Vector3.Dot(end + up - anchor, nrm) * side);
++    }
++}
+diff --git a/tests/Reimagined.Geometry.Checks/FastModeChecks.cs b/tests/Reimagined.Geometry.Checks/FastModeChecks.cs
+new file mode 100644
+index 0000000..8c630db
+--- /dev/null
++++ b/tests/Reimagined.Geometry.Checks/FastModeChecks.cs
+@@ -0,0 +1,32 @@
++using System.Numerics;
++using System.Text.Json.Nodes;
++using Reimagined.Geometry;
++
++/// <summary>Synthetic checks of FastMode / WallPlane (new file; hooked after Synthetic.Run, see HOOKS.md hook 3).</summary>
++static class FastModeChecks
++{
++    public static void Run(Action<bool, string, string> check)
++    {
++        // WallPlane.Sides on a vertical face (z=0, 10 m x 5 m) equals the centre-plane distance; on a face leaning 8 degrees
++        // away at the top, sampled 5 m below the centre, waist-height distance of a body 0.4 m from the face at its feet is 0.4 + lean (centre plane: 1.10 = 0.56 too far).
++        foreach (var lean in new[] { 0f, MathF.Tan(8f * MathF.PI / 180f) })
++        {
++            // quad x 0..20, y 0..20, z = y * lean (face tilts toward +z going up); stand side z < face
++            var bld = new List<float>(); var mat = new List<ulong>();
++            void Tri(Vector3 p0, Vector3 p1, Vector3 p2) { foreach (var q in new[] { p0, p1, p2 }) { bld.Add(q.X); bld.Add(q.Y); bld.Add(q.Z); } mat.Add(0x7004); }
++            Vector3 V(float x, float y) => new(x, y, y * lean);
++            Tri(V(0, 0), V(0, 20), V(20, 20)); Tri(V(0, 0), V(20, 20), V(20, 0));
++            var w = new CollisionWorld(new CollisionPack(bld.ToArray(), mat.ToArray(), new uint[mat.Count], [new CollisionSource(CollisionSourceKind.Tile, "synthetic")]));
++            var centre = V(10, 10); var feet = new Vector3(10, 5, 5 * lean - 0.4f);
++            var (before, after) = WallPlane.Sides(w, feet, feet + new Vector3(0, 0, 0.3f), new Vector3(0, 0, 1), -1f, centre);
++            // nrm = +z, side = -1: the standing side is -z and the probe goes along +z
++            check(MathF.Abs(before - (0.4f + lean)) < 0.02f && MathF.Abs(after - (0.1f + lean)) < 0.02f, $"wall sample distances are measured from the face at the probe (lean {lean:F2})", $"before {before:F3} after {after:F3}; centre-plane before {Vector3.Dot(feet - centre, new Vector3(0, 0, 1)) * -1f:F3}");
++        }
++        var starts = new List<Vector3> { new(0, 0, 0), new(500, 0, 0), new(0, 0, 900) };
++        JsonObject Exit(float x, float z) => new() { ["matrix"] = new JsonArray(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, 0, z, 1) };
++        var (sel, r) = FastMode.Select(starts, new JsonArray(Exit(30, 40), Exit(520, 10)));
++        check(sel.Count == 3 && sel.Contains(starts[0]) && sel.Contains(starts[1]) && sel.Contains(starts[2]) && MathF.Abs(r - 90f) < 1e-3f, "fast flood phase 2 picks the three nearest starts per exit and nearest-start distance + margin as radius", $"{sel.Count} starts, radius {r:F1}");
++        var (_, rmin) = FastMode.Select(starts, new JsonArray(Exit(3, 4)));
++        check(rmin == 60f, "fast flood radius never below 60 m", $"{rmin}");
++    }
++}

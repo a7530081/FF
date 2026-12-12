@@ -1,0 +1,159 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-2",
+ "questId": 66210,
+ "name": "海都的工作",
+ "level": 14,
+ "order": 77,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": true,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   66043,
+   66082
+  ],
+  "join": "any",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 14
+ },
+ "issuer": {
+  "npcId": 1001821,
+  "name": "巴薩羅繆",
+  "territoryId": 131,
+  "position": [
+   -24.123,
+   38.001,
+   85.313
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1000972,
+  "name": "巴德龍",
+  "territoryId": 128,
+  "position": [
+   20.298,
+   40.2,
+   -6.102
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "御道的巴薩羅繆正在尋找有實力的冒險者。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1001821,
+     "name": "巴薩羅繆",
+     "scenes": [
+      0
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "利姆薩・羅敏薩的巴德龍正在尋找有實力的冒險者。和利姆薩・羅敏薩沉溺海豚亭的巴德龍打聲招呼。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和利姆薩・羅敏薩沉溺海豚亭的巴德龍對話",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1000972,
+     "name": "巴德龍",
+     "scenes": [
+      1
+     ],
+     "headScene": 1,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "talk"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 286,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [
+   {
+    "itemId": 4570,
+    "name": "鳳凰尾巴",
+    "count": 3
+   }
+  ],
+  "optionalItems": [
+   {
+    "itemId": 3026,
+    "name": "青銅胸甲",
+    "count": 1
+   },
+   {
+    "itemId": 3022,
+    "name": "棉布襯衫",
+    "count": 1
+   },
+   {
+    "itemId": 3024,
+    "name": "棉布僧袍",
+    "count": 1
+   },
+   {
+    "itemId": 5824,
+    "name": "亞拉戈銅幣",
+    "count": 4
+   }
+  ],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [],
+ "gates": [],
+ "open": [],
+ "ops": [
+  "talk",
+  "talk-issuer"
+ ],
+ "status": "steps-listed"
+}

@@ -1,0 +1,39 @@
+import sys, pathlib
+root = pathlib.Path(sys.argv[1])
+prog = root / 'tests/Reimagined.Runs.Checks/Program.cs'
+t = prog.read_text(encoding='utf-8')
+anchor = 'var project = FindProject();\n'
+assert t.count(anchor) == 1
+harness = anchor + '''if (Environment.GetEnvironmentVariable("CRASH_REPEAT") is { Length: > 0 } repeatText)
+{
+    var repeatFailed = 0; var repeatDetails = new List<object>();
+    for (var r = 0; r < int.Parse(repeatText); r++)
+    {
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        PersistenceChecks.Run(project, (name, action) =>
+        {
+            if (!name.StartsWith("deferred_writer_survives", StringComparison.Ordinal) && !name.StartsWith("load_restores", StringComparison.Ordinal)) return;
+            sw.Restart();
+            try { action(); Console.WriteLine($"ITER {r} PASS {name} {sw.ElapsedMilliseconds}ms {(name.StartsWith("deferred_writer") ? JsonSerializer.Serialize(repeatDetails[^1]) : "")}"); }
+            catch (Exception e) { repeatFailed++; Console.WriteLine($"ITER {r} FAIL {name} {sw.ElapsedMilliseconds}ms {e.Message} | {e.StackTrace?.Split('\\n').FirstOrDefault(l => l.Contains("PersistenceChecks.cs") && !l.Contains("True("))?.Trim()}"); }
+        }, repeatDetails);
+    }
+    Console.WriteLine($"TOTAL failed={repeatFailed}");
+    return repeatFailed == 0 ? 0 : 1;
+}
+'''
+prog.write_text(t.replace(anchor, harness), encoding='utf-8')
+pc = root / 'tests/Reimagined.Runs.Checks/PersistenceChecks.cs'
+t = pc.read_text(encoding='utf-8')
+listing = 'string.Join(",", System.IO.Directory.GetFiles(directory).Select(f => Path.GetFileName(f).Length > 40 ? "*" + Path.GetExtension(f) + "(" + new FileInfo(f).Length + ")" : Path.GetFileName(f) + "(" + new FileInfo(f).Length + ")"))'
+a1 = '                    True(lastDurable == 0);\n'
+assert t.count(a1) == 1
+t = t.replace(a1, '                    if (lastDurable != 0) Console.WriteLine($"MISSING round={round} lastDurable={lastDurable} files=" + ' + listing + ');\n' + a1)
+a2 = '                True(survived >= lastDurable);\n'
+assert t.count(a2) == 1
+t = t.replace(a2, '                if (survived < lastDurable) Console.WriteLine($"SHORT round={round} survived={survived} lastDurable={lastDurable} files=" + ' + listing + ');\n' + a2)
+a3 = '                    killsBetweenReplaceRenames++;\n'
+if a3 in t:
+    t = t.replace(a3, a3 + '                    Console.WriteLine($"WINDOW round={round} lastDurable={lastDurable} files=" + ' + listing + ');\n')
+pc.write_text(t, encoding='utf-8')
+print('instrumented', root, 'window-log' if a3 in t else 'no-window-branch')

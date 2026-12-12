@@ -1,0 +1,251 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-2",
+ "questId": 66345,
+ "name": "泰蛋討伐勇武傳",
+ "level": 30,
+ "order": 143,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": false,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   66052
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 30
+ },
+ "issuer": {
+  "npcId": 1006264,
+  "name": "特拉哈圖姆",
+  "territoryId": 135,
+  "position": [
+   710.914,
+   66.027,
+   -277.649
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1006264,
+  "name": "特拉哈圖姆",
+  "territoryId": 135,
+  "position": [
+   710.914,
+   66.027,
+   -277.649
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "風車管理人小屋的特拉哈圖姆想要講述自己在海雄旅團時的英勇事蹟。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1006264,
+     "name": "特拉哈圖姆",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "kill",
+   "journalText": "特拉哈圖姆聲稱想要從自己這裡得到討伐泰蛋……泰坦的情報的話，就要先去打倒〔…〕。調查〔…〕，打倒隨之出現的全部〔…〕和〔…〕。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "調查〔…〕 討伐全部的〔…〕",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "interact-eobj",
+     "eobjId": 2002033,
+     "name": "老鼠的巢穴",
+     "scenes": [
+      3
+     ],
+     "headScene": 3,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": 135,
+      "position": [
+       671.199,
+       64.408,
+       -205.249
+      ],
+      "radius": 0.992,
+      "evidence": "client-sheet"
+     },
+     "n": 0
+    },
+    {
+     "op": "kill",
+     "bnpcNameId": 417,
+     "name": "碼頭溝鼠",
+     "bnpcBaseId": 2239,
+     "nameEvidence": "pack-reference",
+     "listedCount": 4,
+     "todoQty": null,
+     "eventEnemyPlacement": {
+      "levelId": 4291274,
+      "territoryId": 135,
+      "mapId": 16,
+      "position": [
+       669.903,
+       64.367,
+       -204.152
+      ],
+      "yaw": 1.5693,
+      "radius": 6.0,
+      "levelType": 9,
+      "object": 2239,
+      "eventId": 0
+     },
+     "spawnTerritories": [
+      134,
+      135
+     ],
+     "completesStep": false,
+     "n": 1
+    },
+    {
+     "op": "kill",
+     "bnpcNameId": 678,
+     "name": "溝鼠王",
+     "bnpcBaseId": 2240,
+     "nameEvidence": "pack-reference",
+     "listedCount": 1,
+     "todoQty": null,
+     "eventEnemyPlacement": {
+      "levelId": 4291285,
+      "territoryId": 135,
+      "mapId": 16,
+      "position": [
+       670.664,
+       64.23,
+       -203.368
+      ],
+      "yaw": 2.8872,
+      "radius": 6.0,
+      "levelType": 9,
+      "object": 2240,
+      "eventId": 0
+     },
+     "spawnTerritories": [
+      135
+     ],
+     "completesStep": false,
+     "n": 2
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "打倒了全部的〔…〕和〔…〕。向灰艦風車群管理人小屋的特拉哈圖姆報告。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "向特拉哈圖姆報告",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006264,
+     "name": "特拉哈圖姆",
+     "scenes": [
+      4
+     ],
+     "headScene": 4,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 1,
+   "op": "kill"
+  },
+  {
+   "seq": 1,
+   "n": 2,
+   "op": "kill"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "talk"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 1346,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [
+   {
+    "itemId": 5789,
+    "name": "天空藍染劑",
+    "count": 3
+   }
+  ],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [
+  "event-enemies"
+ ],
+ "gates": [],
+ "open": [],
+ "ops": [
+  "interact-eobj",
+  "kill",
+  "talk",
+  "talk-issuer"
+ ],
+ "status": "steps-listed"
+}

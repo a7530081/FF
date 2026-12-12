@@ -1,0 +1,173 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-2",
+ "questId": 66299,
+ "name": "阿拉米格解放軍",
+ "level": 26,
+ "order": 126,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": true,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   66298
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 26
+ },
+ "issuer": {
+  "npcId": 1006688,
+  "name": "敏菲利亞",
+  "territoryId": 212,
+  "position": [
+   39.315,
+   1.215,
+   0.823
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1006219,
+  "name": "阿爾布蕾達",
+  "territoryId": 153,
+  "position": [
+   193.542,
+   7.855,
+   -25.835
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "敏菲利亞想為冒險者介紹一個人。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1006688,
+     "name": "敏菲利亞",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "journalText": "敏菲利亞將來自阿拉米格的同伴介紹給了冒險者。和砂之家倉庫的哈里伯特交談。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和哈里伯特對話",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1007418,
+     "name": "哈里伯特",
+     "scenes": [
+      2
+     ],
+     "headScene": 2,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "哈里伯特認識能夠協助冒險者的阿拉米格人。和黑衣森林南部林區石場水車的阿爾布蕾達交談。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "和石場水車的阿爾布蕾達對話",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006219,
+     "name": "阿爾布蕾達",
+     "scenes": [
+      3
+     ],
+     "headScene": 3,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "talk"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 0,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [
+   {
+    "itemId": 31331,
+    "name": "武器箱（24～26級）",
+    "count": 1
+   }
+  ],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [],
+ "gates": [],
+ "open": [],
+ "ops": [
+  "talk",
+  "talk-issuer"
+ ],
+ "status": "steps-listed"
+}

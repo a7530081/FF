@@ -1,0 +1,194 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-2",
+ "questId": 65808,
+ "name": "生命、魔晶石，萬物的答案",
+ "level": 19,
+ "order": 91,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": true,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   66110
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 19
+ },
+ "issuer": {
+  "npcId": 1005116,
+  "name": "敏菲利亞",
+  "territoryId": 212,
+  "position": [
+   39.315,
+   1.215,
+   0.823
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1005116,
+  "name": "敏菲利亞",
+  "territoryId": 212,
+  "position": [
+   39.315,
+   1.215,
+   0.823
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "敏菲利亞想要將某位人物介紹給冒險者。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1005116,
+     "name": "敏菲利亞",
+     "scenes": [
+      0
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "deliver-item",
+   "journalText": "敏菲利亞向冒險者介紹了哥布林族的學者繆塔米克斯。繆塔米克斯擁有高超的武器防具強化技術，並考慮要將此技術推廣給冒險者。將敏菲利亞的短劍交給狼煙丘的繆塔米克斯。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "將敏菲利亞的短劍交給狼煙丘的繆塔米克斯",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "handover",
+     "npcId": 1001425,
+     "name": "繆塔米克斯",
+     "scenes": [
+      1
+     ],
+     "headScene": 1,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "items": [
+      {
+       "eventItemId": 2000461,
+       "name": "敏菲利亞的短劍",
+       "define": "ITEM0"
+      }
+     ],
+     "n": 0
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "向繆塔米克斯學習了魔晶石的鑲嵌。作為能工巧匠不斷累積經驗的話，總有一天自己也可以完成魔晶石的鑲嵌。將鑲有魔晶石的短劍交給砂之家的敏菲利亞。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "將鑲有魔晶石的短劍交給砂之家的敏菲利亞",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "handover",
+     "npcId": 1005116,
+     "name": "敏菲利亞",
+     "scenes": [
+      3,
+      4
+     ],
+     "headScene": 3,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "items": [
+      {
+       "eventItemId": 2000461,
+       "name": "敏菲利亞的短劍",
+       "define": "ITEM0"
+      },
+      {
+       "eventItemId": 2000462,
+       "name": "鑲有魔晶石的短劍",
+       "define": "ITEM1"
+      }
+     ],
+     "n": 0
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 0,
+   "op": "handover"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "handover"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 215,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [
+   {
+    "itemId": 31329,
+    "name": "武器箱（18～21級）",
+    "count": 1
+   }
+  ],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [
+  "hand-over"
+ ],
+ "gates": [],
+ "open": [],
+ "ops": [
+  "handover",
+  "talk-issuer"
+ ],
+ "status": "steps-listed"
+}

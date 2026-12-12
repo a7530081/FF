@@ -1,0 +1,293 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-2",
+ "questId": 66314,
+ "name": "威爾雷德的邀請",
+ "level": 27,
+ "order": 132,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": false,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   66313
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 27
+ },
+ "issuer": {
+  "npcId": 1006226,
+  "name": "雷姆菲恩",
+  "territoryId": 146,
+  "position": [
+   -225.953,
+   26.139,
+   -355.041
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1006215,
+  "name": "古恩德巴爾德",
+  "territoryId": 146,
+  "position": [
+   -227.317,
+   26.168,
+   -352.97
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "小阿拉米格的雷姆菲恩，有口信要轉告給冒險者。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1006226,
+     "name": "雷姆菲恩",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "kill",
+   "journalText": "口信是一個名叫威爾雷德的阿拉米格年輕人發來的。和等在北邊岩石地的威爾雷德交談。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和威爾雷德對話",
+     "qty": 2
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006228,
+     "name": "威爾雷德",
+     "scenes": [
+      2
+     ],
+     "headScene": 2,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    },
+    {
+     "op": "kill",
+     "bnpcNameId": 1984,
+     "name": "阿拉米格的年輕人",
+     "bnpcBaseId": 2257,
+     "nameEvidence": "pack-reference",
+     "listedCount": 1,
+     "todoQty": 2,
+     "eventEnemyPlacement": {
+      "levelId": 4279871,
+      "territoryId": 146,
+      "mapId": 23,
+      "position": [
+       -187.714,
+       18.789,
+       -553.975
+      ],
+      "yaw": -2.2077,
+      "radius": 6.0,
+      "levelType": 9,
+      "object": 2257,
+      "eventId": 0
+     },
+     "spawnTerritories": [
+      146
+     ],
+     "completesStep": false,
+     "n": 1
+    },
+    {
+     "op": "kill",
+     "bnpcNameId": 1984,
+     "name": "阿拉米格的年輕人",
+     "bnpcBaseId": 2258,
+     "nameEvidence": "pack-reference",
+     "listedCount": 1,
+     "todoQty": 2,
+     "eventEnemyPlacement": {
+      "levelId": 4279874,
+      "territoryId": 146,
+      "mapId": 23,
+      "position": [
+       -195.718,
+       18.918,
+       -550.314
+      ],
+      "yaw": 2.5704,
+      "radius": 6.0,
+      "levelType": 9,
+      "object": 2258,
+      "eventId": 0
+     },
+     "spawnTerritories": [
+      146
+     ],
+     "completesStep": false,
+     "n": 2
+    }
+   ],
+   "seqAfter": 2,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 2,
+   "type": "talk",
+   "journalText": "威爾雷德的邀請實為襲擊冒險者的圈套。和煽動他們的威爾雷德交談。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "再次和威爾雷德對話",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006228,
+     "name": "威爾雷德",
+     "scenes": [
+      3
+     ],
+     "headScene": 3,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "威爾雷德留下「作戰」一詞後便逃走了。向小阿拉米格的古恩德巴爾德報告。",
+   "todos": [
+    {
+     "index": 2,
+     "text": "向古恩德巴爾德報告",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006215,
+     "name": "古恩德巴爾德",
+     "scenes": [
+      4
+     ],
+     "headScene": 4,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 1,
+   "op": "kill"
+  },
+  {
+   "seq": 1,
+   "n": 2,
+   "op": "kill"
+  },
+  {
+   "seq": 2,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "talk"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 0,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [
+   {
+    "itemId": 3068,
+    "name": "黑鐵重甲",
+    "count": 1
+   },
+   {
+    "itemId": 3090,
+    "name": "棉絨僧袍",
+    "count": 1
+   },
+   {
+    "itemId": 3066,
+    "name": "棉絨襯衫",
+    "count": 1
+   },
+   {
+    "itemId": 5825,
+    "name": "亞拉戈銀幣",
+    "count": 1
+   }
+  ],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [
+  "event-enemies"
+ ],
+ "gates": [
+  "kill: event enemies + talk target (K2): kill requirement OPEN"
+ ],
+ "open": [
+  "kill: event enemies + talk target (K2): kill requirement OPEN"
+ ],
+ "ops": [
+  "kill",
+  "talk",
+  "talk-issuer"
+ ],
+ "status": "steps-listed"
+}

@@ -1,0 +1,57 @@
+diff --git a/src/Reimagined.Runs/SaveStore.cs b/src/Reimagined.Runs/SaveStore.cs
+index 15ce44b..7b21df6 100644
+--- a/src/Reimagined.Runs/SaveStore.cs
++++ b/src/Reimagined.Runs/SaveStore.cs
+@@ -422,14 +422,21 @@ internal sealed class SaveStore : IDisposable
+     /// (durability is acknowledged only after the replace returns), so <c>.previous</c> holds everything acknowledged.
+     /// Before this, the next load saw no save and started an empty state. Only that exact signature (no save, a
+     /// <c>.previous</c>, and a temporary file of this save) is restored; a save that was deliberately removed together with
+-    /// its temporary files stays absent. Called under the lock file (per call or for the authority's lifetime).
++    /// its temporary files stays absent. Called under the lock file (per call or for the authority's lifetime), so no other
++    /// writer of this save can be inside its own replace while this runs.
+     /// </summary>
+     private void RecoverInterruptedReplace()
+     {
+         if (File.Exists(path)) return;
++        var folder = Path.GetDirectoryName(path)!;
++        var name = Path.GetFileName(path);
++        // A restore copy left by a process killed during an earlier restore, before its move (after the move it no longer
++        // exists, so a leftover only occurs while the save is still absent). Never loaded.
++        foreach (var leftover in Directory.EnumerateFiles(folder, name + ".*.restore").ToArray()) File.Delete(leftover);
+         var previous = path + ".previous";
+         if (!File.Exists(previous)) return;
+-        if (!Directory.EnumerateFiles(Path.GetDirectoryName(path)!, Path.GetFileName(path) + ".*.tmp").Any()) return;
++        var unacknowledged = Directory.EnumerateFiles(folder, name + ".*.tmp").ToArray();
++        if (unacknowledged.Length == 0) return;
+         var restoring = path + "." + Guid.NewGuid().ToString("N") + ".restore";
+         try
+         {
+@@ -446,6 +453,9 @@ internal sealed class SaveStore : IDisposable
+         {
+             if (File.Exists(restoring)) File.Delete(restoring);
+         }
++        // The interrupted write was never acknowledged; once the save is back its temporary file is only a stale signature
++        // (a write-through reader would otherwise leave it, and a later deliberate removal of the save would be undone).
++        foreach (var stale in unacknowledged) File.Delete(stale);
+         Console.Error.WriteLine($"[save-store] {path} was missing after an interrupted replace; restored from {Path.GetFileName(previous)}.");
+     }
+ 
+diff --git a/tests/Reimagined.Runs.Checks/PersistenceChecks.cs b/tests/Reimagined.Runs.Checks/PersistenceChecks.cs
+index 9664c63..daf69f7 100644
+--- a/tests/Reimagined.Runs.Checks/PersistenceChecks.cs
++++ b/tests/Reimagined.Runs.Checks/PersistenceChecks.cs
+@@ -149,6 +149,14 @@ static class PersistenceChecks
+             var reader = new RunService(catalog, path);
+             Equal(3L, reader.GetCharacter(Owner, Character).Run!.EarnedCareerExperience);
+             True(File.Exists(path) && File.Exists(previous));
++            Equal(0, System.IO.Directory.GetFiles(directory, "*.tmp").Length);
++            // A kill during a restore (before its move) leaves a .restore copy: the next load restores again and removes it.
++            Interrupt();
++            File.WriteAllText(path + "." + Guid.NewGuid().ToString("N") + ".restore", "partial restore copy; never loaded");
++            using (var authority = new RunService(catalog, path, saveMode: SaveMode.Deferred))
++                Equal(3L, authority.GetCharacter(Owner, Character).Run!.EarnedCareerExperience);
++            Equal(0, System.IO.Directory.GetFiles(directory, "*.restore").Length);
++            Equal(0, System.IO.Directory.GetFiles(directory, "*.tmp").Length);
+             // A save removed without a temporary file of its own is not resurrected from .previous.
+             foreach (var stale in System.IO.Directory.GetFiles(directory, "*.tmp")) File.Delete(stale);
+             File.Delete(path);

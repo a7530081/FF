@@ -1,0 +1,205 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-2",
+ "questId": 69395,
+ "name": "巴斯卡隆的規矩",
+ "level": 22,
+ "order": 110,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": true,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   66261
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 22
+ },
+ "issuer": {
+  "npcId": 1000590,
+  "name": "巴斯卡隆",
+  "territoryId": 153,
+  "position": [
+   -165.911,
+   9.869,
+   -81.315
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1000590,
+  "name": "巴斯卡隆",
+  "territoryId": 153,
+  "position": [
+   -165.911,
+   9.869,
+   -81.315
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "巴斯卡隆酒家的巴斯卡隆，想要交給冒險者一份工作。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1000590,
+     "name": "巴斯卡隆",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "journalText": "巴斯卡隆希望冒險者能制止胡鬧的顧客。對巴斯卡隆酒家的中原之民醉漢使用〔…〕。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "對中原之民醉漢使用〔…〕",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1002934,
+     "name": "中原之民醉漢",
+     "scenes": [
+      2,
+      3
+     ],
+     "headScene": 2,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "repeatHeadScenes": [
+      3
+     ],
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1002935,
+     "name": "黑影之民常客",
+     "scenes": [
+      4
+     ],
+     "headScene": 4,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "胡鬧的醉漢走了。向巴斯卡隆報告。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "向巴斯卡隆報告",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1000590,
+     "name": "巴斯卡隆",
+     "scenes": [
+      5
+     ],
+     "headScene": 5,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1002935,
+     "name": "黑影之民常客",
+     "scenes": [
+      6
+     ],
+     "headScene": 6,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "talk"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 1109,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [
+   {
+    "itemId": 4772,
+    "name": "雞蛋",
+    "count": 1
+   }
+  ],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [],
+ "gates": [],
+ "open": [],
+ "ops": [
+  "talk",
+  "talk-issuer"
+ ],
+ "status": "steps-listed"
+}

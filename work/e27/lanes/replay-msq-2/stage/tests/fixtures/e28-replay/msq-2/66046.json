@@ -1,0 +1,186 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-2",
+ "questId": 66046,
+ "name": "前往枯骨營地",
+ "level": 17,
+ "order": 84,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": true,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   66045
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 17
+ },
+ "issuer": {
+  "npcId": 1003783,
+  "name": "敏菲利亞",
+  "territoryId": 212,
+  "position": [
+   39.315,
+   1.215,
+   0.823
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1003929,
+  "name": "伊桑巴德",
+  "territoryId": 145,
+  "position": [
+   -378.653,
+   -55.772,
+   106.798
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "拂曉血盟的敏菲利亞，殷切希望能夠得到冒險者的協助。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1003783,
+     "name": "敏菲利亞",
+     "scenes": [
+      0
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "journalText": "向敏菲利亞傳遞了暗號，同意協助拂曉血盟。拂曉血盟是由像〔…〕和敏菲利亞這樣的能力者，以及為守護艾奧傑亞而進行活動的賢人們構成的。〔…〕接受了敏菲利亞的委託，和一位名叫桑克瑞德的賢人一起對發生的2起事件展開調查。首先，和桑克瑞德對話。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和桑克瑞德對話",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1005015,
+     "name": "桑克瑞德",
+     "scenes": [
+      1
+     ],
+     "headScene": 1,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1005119,
+     "name": "桑克瑞德",
+     "scenes": [
+      2
+     ],
+     "headScene": 2,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "據推斷，搶奪水晶事件和誘拐貧民事件都與蜥蜴人族有關。桑克瑞德推測，這2起事件的起因是相同的。誘拐貧民事件在枯骨營地經常發生。和枯骨營地的伊桑巴德對話。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "和枯骨營地的伊桑巴德對話",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1003929,
+     "name": "伊桑巴德",
+     "scenes": [
+      3
+     ],
+     "headScene": 3,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "talk"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 203,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [
+   {
+    "itemId": 7621,
+    "name": "驅幻晶",
+    "count": 1
+   }
+  ],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [],
+ "gates": [],
+ "open": [],
+ "ops": [
+  "talk",
+  "talk-issuer"
+ ],
+ "status": "steps-listed"
+}

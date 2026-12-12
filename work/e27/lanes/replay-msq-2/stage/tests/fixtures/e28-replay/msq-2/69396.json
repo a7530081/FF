@@ -1,0 +1,331 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-2",
+ "questId": 69396,
+ "name": "永不忘懷",
+ "level": 23,
+ "order": 111,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": true,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   69395
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 23
+ },
+ "issuer": {
+  "npcId": 1000590,
+  "name": "巴斯卡隆",
+  "territoryId": 153,
+  "position": [
+   -165.911,
+   9.869,
+   -81.315
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1006193,
+  "name": "特特盧恩",
+  "territoryId": 139,
+  "position": [
+   -334.035,
+   -0.801,
+   148.943
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "巴斯卡隆酒家的巴斯卡隆，想委託冒險者替他跑一趟。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1000590,
+     "name": "巴斯卡隆",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "journalText": "曾在酒家工作的特特盧恩遺落了東西。為了找到特特盧恩的去向，去問問利姆薩・羅敏薩國際商店街的貝恩興。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和西國際商店街的貝恩興對話",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1003272,
+     "name": "貝恩興",
+     "scenes": [
+      2
+     ],
+     "headScene": 2,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    }
+   ],
+   "seqAfter": 2,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 2,
+   "type": "deliver-item",
+   "journalText": "括括盧恩似乎知道特特盧恩的去向。將〔…〕交給國際商店街的括括盧恩。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "將〔…〕交給括括盧恩",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "handover",
+     "npcId": 1001208,
+     "name": "括括盧恩",
+     "scenes": [
+      3,
+      4
+     ],
+     "headScene": 3,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "items": [
+      {
+       "eventItemId": 2003007,
+       "name": "新鮮的雞蛋",
+       "define": "ITEM1"
+      },
+      {
+       "eventItemId": 2003008,
+       "name": "紅石耳飾",
+       "define": "ITEM0"
+      }
+     ],
+     "n": 0
+    }
+   ],
+   "seqAfter": 3,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 3,
+   "type": "talk",
+   "journalText": "終於知道特特盧恩的去向了。和利姆薩・羅敏薩碼頭的維恩伯格談談，向他請教前往拉諾西亞高地的方法。",
+   "todos": [
+    {
+     "index": 2,
+     "text": "和利姆薩・羅敏薩碼頭的維恩伯格對話",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1007721,
+     "name": "威恩伯格",
+     "scenes": [
+      5
+     ],
+     "headScene": 5,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    }
+   ],
+   "seqAfter": 4,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 4,
+   "type": "talk",
+   "journalText": "和維恩伯格進行了交談，得知了前往拉諾西亞高地的方法。和小麥酒港的阿爾德福特談談，向他請教前往特特盧恩所在地的詳細方法。",
+   "todos": [
+    {
+     "index": 3,
+     "text": "和小麥酒港的阿爾德福特對話",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1003393,
+     "name": "阿爾德福特",
+     "scenes": [
+      6
+     ],
+     "headScene": 6,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1007721,
+     "name": "威恩伯格",
+     "scenes": [
+      7
+     ],
+     "headScene": 7,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "和阿爾德福特進行了交談，得知了前往梅梅盧恩交易商店的方法。特特盧恩就在那裡。將〔…〕交給梅梅盧恩交易商店的特特盧恩。",
+   "todos": [
+    {
+     "index": 4,
+     "text": "將〔…〕交給梅梅盧恩交易商店的特特盧恩",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "handover",
+     "npcId": 1006193,
+     "name": "特特盧恩",
+     "scenes": [
+      8,
+      9
+     ],
+     "headScene": 8,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "items": [
+      {
+       "eventItemId": 2003008,
+       "name": "紅石耳飾",
+       "define": "ITEM0"
+      }
+     ],
+     "n": 0
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 2,
+   "n": 0,
+   "op": "handover"
+  },
+  {
+   "seq": 3,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 4,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "handover"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 0,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [
+   {
+    "itemId": 27653,
+    "name": "黑鐵頭甲",
+    "count": 1
+   },
+   {
+    "itemId": 2725,
+    "name": "加固角盔",
+    "count": 1
+   },
+   {
+    "itemId": 2719,
+    "name": "棉布圓錐帽",
+    "count": 1
+   },
+   {
+    "itemId": 5825,
+    "name": "亞拉戈銀幣",
+    "count": 1
+   }
+  ],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [
+  "hand-over"
+ ],
+ "gates": [],
+ "open": [],
+ "ops": [
+  "handover",
+  "talk",
+  "talk-issuer"
+ ],
+ "status": "steps-listed"
+}

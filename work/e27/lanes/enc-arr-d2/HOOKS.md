@@ -1,0 +1,3 @@
+# HOOKS (enc-arr-d2)
+None required. Nothing reads data/original-client/encounters/e28-arr-d2/ (checked: ClientDuties.cs reads only duties/index.json and the cfc files it names; FieldWorld.OriginalSpawns reads spawns/encounters/<t>.json and <t>.hp.json; MonsterSkillTable reads only data/original-client/monster-skills.json).
+Switch: every file has registered:false, enabled:false. To consume (integrator's choice, not done here): in the code that builds a duty boss kit, look up `encounters/e28-arr-d2/enc-<cfc>.json` -> bosses[order].abilities (same field names as monster-skills.json actions: actionId, name, castSeconds, recastSeconds, shape, radius, angle, width, origin, isAuto) and flip registered/enabled only after a live check.

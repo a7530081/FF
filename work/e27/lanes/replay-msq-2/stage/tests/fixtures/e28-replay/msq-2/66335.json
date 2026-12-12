@@ -1,0 +1,235 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-2",
+ "questId": 66335,
+ "name": "推理的熱情",
+ "level": 28,
+ "order": 139,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": false,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   66322,
+   66323
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 28
+ },
+ "issuer": {
+  "npcId": 1006240,
+  "name": "梅德羅德",
+  "territoryId": 154,
+  "position": [
+   14.392,
+   -44.866,
+   262.683
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1002780,
+  "name": "艾塞爾梅爾",
+  "territoryId": 154,
+  "position": [
+   -89.799,
+   -45.335,
+   195.88
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "秋瓜浮村的開山工梅德羅德關於怪異事件有些想法。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1006240,
+     "name": "梅德羅德",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "kill",
+   "journalText": "眼球怪也有在秋瓜浮村西部石場出現過的可能性。在那裡或許還有未被發現的屍體。前去尋找事件的痕跡。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "在秋瓜浮村西邊調查怪物的痕跡",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1007541,
+     "name": "淒慘的屍體",
+     "scenes": [
+      2
+     ],
+     "headScene": 2,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    },
+    {
+     "op": "interact-eobj",
+     "eobjId": 2002462,
+     "name": "淒慘的屍體",
+     "scenes": [
+      3
+     ],
+     "headScene": 3,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 1
+    },
+    {
+     "op": "kill",
+     "bnpcNameId": 207,
+     "name": "浮游之眼",
+     "bnpcBaseId": 182,
+     "nameEvidence": "pack-reference",
+     "listedCount": 1,
+     "todoQty": null,
+     "eventEnemyPlacement": {
+      "levelId": 4299601,
+      "territoryId": 154,
+      "mapId": 7,
+      "position": [
+       -302.16,
+       -49.999,
+       330.56
+      ],
+      "yaw": -0.5891,
+      "radius": 6.0,
+      "levelType": 9,
+      "object": 182,
+      "eventId": 0
+     },
+     "spawnTerritories": [
+      148,
+      154
+     ],
+     "completesStep": false,
+     "n": 2
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "找到了〔…〕。將〔…〕交給秋瓜浮村的艾塞爾梅爾牙曹長。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "將〔…〕交給艾塞爾梅爾",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "handover",
+     "npcId": 1002780,
+     "name": "艾塞爾梅爾",
+     "scenes": [
+      7,
+      8
+     ],
+     "headScene": 7,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "items": [
+      {
+       "eventItemId": 2000861,
+       "name": "淒慘的屍體",
+       "define": "ITEM0"
+      }
+     ],
+     "n": 0
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 2,
+   "op": "kill"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "handover"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 2297,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [
+  "event-enemies"
+ ],
+ "gates": [
+  "kill: event enemies + talk target (K2): kill requirement OPEN"
+ ],
+ "open": [
+  "kill: event enemies + talk target (K2): kill requirement OPEN"
+ ],
+ "ops": [
+  "handover",
+  "interact-eobj",
+  "kill",
+  "talk",
+  "talk-issuer"
+ ],
+ "status": "steps-listed"
+}

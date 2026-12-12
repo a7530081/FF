@@ -1,0 +1,242 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-2",
+ "questId": 66292,
+ "name": "佯動的狼煙",
+ "level": 25,
+ "order": 122,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": false,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   66284
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 25
+ },
+ "issuer": {
+  "npcId": 1006196,
+  "name": "希希巴魯",
+  "territoryId": 145,
+  "position": [
+   -63.951,
+   -20.296,
+   -5.112
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1006196,
+  "name": "希希巴魯",
+  "territoryId": 145,
+  "position": [
+   -63.951,
+   -20.296,
+   -5.112
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "跨天橋的商人希希巴魯，想起了有關面具男的關鍵線索。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1006196,
+     "name": "希希巴魯",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "kill",
+   "journalText": "有一個像是面具男的人，在使用烽火與蠻族進行連繫。在跨天橋東北方的〔…〕處使用〔…〕，引出敵人。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "在〔…〕使用〔…〕",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "interact-eobj",
+     "eobjId": 2001965,
+     "name": "指定地點",
+     "scenes": [
+      2,
+      3
+     ],
+     "headScene": 2,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": 145,
+      "position": [
+       313.479,
+       23.193,
+       -253.566
+      ],
+      "radius": 1.0,
+      "evidence": "client-sheet"
+     },
+     "repeatHeadScenes": [
+      3
+     ],
+     "n": 0
+    },
+    {
+     "op": "kill",
+     "bnpcNameId": 1997,
+     "name": "骸旅團兵卒",
+     "bnpcBaseId": 363,
+     "nameEvidence": "pack-reference",
+     "listedCount": 1,
+     "todoQty": null,
+     "eventEnemyPlacement": {
+      "levelId": 4279981,
+      "territoryId": 145,
+      "mapId": 22,
+      "position": [
+       321.976,
+       17.233,
+       -249.201
+      ],
+      "yaw": -2.0656,
+      "radius": 6.0,
+      "levelType": 9,
+      "object": 363,
+      "eventId": 0
+     },
+     "spawnTerritories": [
+      145
+     ],
+     "completesStep": false,
+     "n": 1
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "成功討伐〔…〕後，獲得了〔…〕。將其交給跨天橋的商人希希巴魯。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "將〔…〕交給希希巴魯",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "handover",
+     "npcId": 1006196,
+     "name": "希希巴魯",
+     "scenes": [
+      4,
+      5
+     ],
+     "headScene": 4,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "items": [
+      {
+       "eventItemId": 2000935,
+       "name": "拉爾戈護身符",
+       "define": "ITEM1"
+      }
+     ],
+     "n": 0
+    },
+    {
+     "op": "interact-eobj",
+     "eobjId": 2001965,
+     "name": "指定地點",
+     "scenes": [
+      7
+     ],
+     "headScene": 7,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 1
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 1,
+   "op": "kill"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "handover"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 1516,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [
+  "event-enemies"
+ ],
+ "gates": [],
+ "open": [],
+ "ops": [
+  "handover",
+  "interact-eobj",
+  "kill",
+  "talk-issuer"
+ ],
+ "status": "steps-listed"
+}

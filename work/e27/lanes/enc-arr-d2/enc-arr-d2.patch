@@ -1,0 +1,5942 @@
+diff --git a/data/original-client/encounters/e28-arr-d2/enc-1.json b/data/original-client/encounters/e28-arr-d2/enc-1.json
+new file mode 100644
+index 0000000..4ca4981
+--- /dev/null
++++ b/data/original-client/encounters/e28-arr-d2/enc-1.json
+@@ -0,0 +1,1040 @@
++{
++ "schemaVersion": 1,
++ "tool": "enc-arr-d2/2026-12-12.1",
++ "cfc": 1,
++ "territoryType": 1039,
++ "bg": "f1r1",
++ "registered": false,
++ "enabled": false,
++ "status": "candidate-data; engineering only; nothing seen in the client; inert (nothing reads this folder)",
++ "placementSource": "data/original-client/spawns/encounters/1039.json (schema original-client-spawns-arr/2026-12-06.1)",
++ "bosses": [
++  {
++   "order": 1,
++   "key": "coeurl1",
++   "role": "boss",
++   "bnpcName": 442,
++   "tcName": "豹尾花",
++   "nameSource": "tc_sheet:BNpcName column 0 (MEASURED-static)",
++   "creditBases": [
++    270
++   ],
++   "creditBasesTier": "INFERRED",
++   "creditBaseSheet": {
++    "modelChara": 34,
++    "rank": 6
++   },
++   "rejectedForDeathCredit": [],
++   "placement": {
++    "file": "data/original-client/spawns/encounters/1039.json",
++    "group": "1039.ambient.442.270",
++    "layers": [
++     "LVD_BNPC_boss_01"
++    ],
++    "count": 2,
++    "instanceIds": [
++     3642541,
++     3642543
++    ],
++    "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++   },
++   "hp": {
++    "value": null,
++    "label": "OPEN",
++    "note": "no HP observation for this territory/name in the pack (hp tables cover field maps only) and no Kawari planmap drop-in for f1r1/f1d2/w1r1/s1fa; never derived. Server falls back to its level-scaled boss HP (implementation_choice, not set here)."
++   },
++   "abilities": [],
++   "supersededAbilities": [],
++   "adds": [],
++   "timeline": {
++    "mode": "fallback",
++    "label": "改編 fallback",
++    "rule": "auto-attack (id 870/872 row if listed, else generic) + every listed non-auto ability on its sheet recast, floor 10 s between skills (implementation_choice, mirrors MonsterSkillTable.MinimumSkillRecast)",
++    "order": "OPEN: no local timeline; BossMod modules carry components only (state order is not runtime order)"
++   },
++   "note": "first of two 豹尾花 fights; the layout has one boss-layer group of 2 points (2 fights), which point belongs to which fight is OPEN",
++   "thresholdNote": "OPEN: Graffias add/tail thresholds conflict (docs/totorak-reference.md: 70/40 vs 80/50 vs 50%). web-sourced, to verify (consolegameswiki): 50% HP, 4 Comesmite adds, tail targetable, tail break = Vulnerability Up 60 s.",
++   "abilityNote": "OPEN: no local action evidence for 442 (not in mob-action-join, no BossMod module). web-sourced, to verify (consolegameswiki Toto-Rak): Acid Mist poisons nearby players. No Action id; fight uses auto-attack only (改編 fallback)."
++  },
++  {
++   "order": 2,
++   "key": "coeurl2",
++   "role": "boss",
++   "bnpcName": 442,
++   "tcName": "豹尾花",
++   "nameSource": "tc_sheet:BNpcName column 0 (MEASURED-static)",
++   "creditBases": [
++    270
++   ],
++   "creditBasesTier": "INFERRED",
++   "creditBaseSheet": {
++    "modelChara": 34,
++    "rank": 6
++   },
++   "rejectedForDeathCredit": [],
++   "placement": {
++    "file": "data/original-client/spawns/encounters/1039.json",
++    "group": "1039.ambient.442.270",
++    "layers": [
++     "LVD_BNPC_boss_01"
++    ],
++    "count": 2,
++    "instanceIds": [
++     3642541,
++     3642543
++    ],
++    "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++   },
++   "hp": {
++    "value": null,
++    "label": "OPEN",
++    "note": "no HP observation for this territory/name in the pack (hp tables cover field maps only) and no Kawari planmap drop-in for f1r1/f1d2/w1r1/s1fa; never derived. Server falls back to its level-scaled boss HP (implementation_choice, not set here)."
++   },
++   "abilities": [],
++   "supersededAbilities": [],
++   "adds": [
++    {
++     "bnpcName": 441,
++     "tcName": "守衛鞭",
++     "base": 271,
++     "baseSheet": {
++      "modelChara": 35,
++      "rank": 0
++     },
++     "mayRaiseBossDown": false,
++     "placement": {
++      "file": "data/original-client/spawns/encounters/1039.json",
++      "group": "1039.ambient.441.271",
++      "layers": [
++       "LVD_BNPC_boss_01"
++      ],
++      "count": 1,
++      "instanceIds": [
++       3656529
++      ],
++      "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++     },
++     "trigger": "web-sourced, to verify: second 豹尾花 fight summons two 守衛鞭"
++    }
++   ],
++   "timeline": {
++    "mode": "fallback",
++    "label": "改編 fallback",
++    "rule": "auto-attack (id 870/872 row if listed, else generic) + every listed non-auto ability on its sheet recast, floor 10 s between skills (implementation_choice, mirrors MonsterSkillTable.MinimumSkillRecast)",
++    "order": "OPEN: no local timeline; BossMod modules carry components only (state order is not runtime order)"
++   },
++   "note": "second 豹尾花 fight",
++   "thresholdNote": "OPEN: Graffias add/tail thresholds conflict (docs/totorak-reference.md: 70/40 vs 80/50 vs 50%). web-sourced, to verify (consolegameswiki): 50% HP, 4 Comesmite adds, tail targetable, tail break = Vulnerability Up 60 s.",
++   "abilityNote": "OPEN: no local action evidence for 442 (not in mob-action-join, no BossMod module). web-sourced, to verify (consolegameswiki Toto-Rak): Acid Mist poisons nearby players. No Action id; fight uses auto-attack only (改編 fallback)."
++  },
++  {
++   "order": 3,
++   "key": "graffias",
++   "role": "final",
++   "bnpcName": 444,
++   "tcName": "霸星蛛蠍",
++   "nameSource": "tc_sheet:BNpcName column 0 (MEASURED-static)",
++   "creditBases": [
++    259
++   ],
++   "creditBasesTier": "INFERRED",
++   "creditBaseSheet": {
++    "modelChara": 23,
++    "rank": 2
++   },
++   "rejectedForDeathCredit": [],
++   "placement": {
++    "file": "data/original-client/spawns/encounters/1039.json",
++    "group": "1039.ambient.444.259",
++    "layers": [
++     "LVD_BNPC_boss_01"
++    ],
++    "count": 1,
++    "instanceIds": [
++     3446839
++    ],
++    "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++   },
++   "hp": {
++    "value": null,
++    "label": "OPEN",
++    "note": "no HP observation for this territory/name in the pack (hp tables cover field maps only) and no Kawari planmap drop-in for f1r1/f1d2/w1r1/s1fa; never derived. Server falls back to its level-scaled boss HP (implementation_choice, not set here)."
++   },
++   "abilities": [
++    {
++     "actionId": 697,
++     "name": "震撼領域",
++     "sourceSymbol": "RealmShaker",
++     "caster": "Boss",
++     "castSeconds": 0.0,
++     "recastSeconds": 20.0,
++     "castType": 5,
++     "rangeRaw": 0,
++     "effectRange": 6,
++     "xAxisModifier": 0,
++     "omenPath": null,
++     "isAuto": false,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D05Totorak/D053Graffias.cs:15 RealmShaker (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "circle",
++     "radius": 6.0,
++     "origin": "self",
++     "hitboxAdd": true
++    },
++    {
++     "actionId": 698,
++     "name": "黏網",
++     "sourceSymbol": "StickyWeb",
++     "caster": "Boss",
++     "castSeconds": 1.5,
++     "recastSeconds": 0.0,
++     "castType": 1,
++     "rangeRaw": 30,
++     "effectRange": 0,
++     "xAxisModifier": 0,
++     "omenPath": null,
++     "isAuto": false,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D05Totorak/D053Graffias.cs:17 StickyWeb (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "single",
++     "radius": 30.0,
++     "origin": "target"
++    },
++    {
++     "actionId": 701,
++     "name": "蛛網幕",
++     "sourceSymbol": "Silkscreen",
++     "caster": "Boss",
++     "castSeconds": 2.5,
++     "recastSeconds": 30.0,
++     "castType": 4,
++     "rangeRaw": 0,
++     "effectRange": 15,
++     "xAxisModifier": 4,
++     "omenPath": "general02f",
++     "isAuto": false,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D05Totorak/D053Graffias.cs:16 Silkscreen (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "line",
++     "radius": 15.0,
++     "width": 4.0,
++     "origin": "self"
++    },
++    {
++     "actionId": 702,
++     "name": "致命尾刺",
++     "sourceSymbol": "DeadlyThrust",
++     "caster": "Boss",
++     "castSeconds": 2.0,
++     "recastSeconds": 20.0,
++     "castType": 2,
++     "rangeRaw": 0,
++     "effectRange": 60,
++     "xAxisModifier": 0,
++     "omenPath": null,
++     "isAuto": false,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D05Totorak/D053Graffias.cs:20 DeadlyThrust (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "circle",
++     "radius": 60.0,
++     "origin": "self"
++    },
++    {
++     "actionId": 704,
++     "name": "毒尾脫皮",
++     "sourceSymbol": "TailMolt",
++     "caster": "Boss",
++     "castSeconds": 0.0,
++     "recastSeconds": 0.0,
++     "castType": 1,
++     "rangeRaw": 0,
++     "effectRange": 0,
++     "xAxisModifier": 0,
++     "omenPath": null,
++     "isAuto": false,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D05Totorak/D053Graffias.cs:19 TailMolt (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "single",
++     "radius": 3.0,
++     "origin": "target"
++    },
++    {
++     "actionId": 730,
++     "name": "毒液飛散",
++     "sourceSymbol": "PodBurst",
++     "caster": "FleshyPod",
++     "castSeconds": 3.0,
++     "recastSeconds": 0.0,
++     "castType": 5,
++     "rangeRaw": 0,
++     "effectRange": 6,
++     "xAxisModifier": 0,
++     "omenPath": "general_1bf",
++     "isAuto": false,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D05Totorak/D053Graffias.cs:18 PodBurst (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "circle",
++     "radius": 6.0,
++     "origin": "self",
++     "hitboxAdd": true
++    },
++    {
++     "actionId": 870,
++     "name": "攻擊",
++     "sourceSymbol": "AutoAttack",
++     "caster": "Boss",
++     "castSeconds": 0.0,
++     "recastSeconds": 0.0,
++     "castType": 1,
++     "rangeRaw": 3,
++     "effectRange": 0,
++     "xAxisModifier": 0,
++     "omenPath": null,
++     "isAuto": true,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D05Totorak/D053Graffias.cs:14 AutoAttack (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "single",
++     "radius": 3.0,
++     "origin": "target"
++    }
++   ],
++   "supersededAbilities": [],
++   "adds": [
++    {
++     "bnpcName": 443,
++     "tcName": "伴星蛛蠍",
++     "base": 260,
++     "baseSheet": {
++      "modelChara": 22,
++      "rank": 0
++     },
++     "mayRaiseBossDown": false,
++     "placement": {
++      "file": "data/original-client/spawns/encounters/1039.json",
++      "group": "1039.ambient.443.260",
++      "layers": [
++       "LVD_BNPC_boss_01"
++      ],
++      "count": 1,
++      "instanceIds": [
++       3862492
++      ],
++      "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++     },
++     "trigger": "OPEN: trigger/threshold not evidenced locally"
++    },
++    {
++     "bnpcName": 440,
++     "tcName": "霸星蛛蠍的毒尾",
++     "base": 266,
++     "baseSheet": {
++      "modelChara": 482,
++      "rank": 2
++     },
++     "mayRaiseBossDown": false,
++     "placement": {
++      "file": "data/original-client/spawns/encounters/1039.json",
++      "observedClusters": [
++       {
++        "groupKey": "obs:1039:440:266",
++        "centroids": [
++         [
++          212.9887,
++          -39.3644,
++          -142.7315
++         ],
++         [
++          229.6508,
++          -39.2259,
++          -144.5034
++         ],
++         [
++          226.9822,
++          -39.2918,
++          -157.3515
++         ]
++        ],
++        "tier": "observation_cluster"
++       }
++      ]
++     },
++     "trigger": "OPEN: trigger/threshold not evidenced locally"
++    },
++    {
++     "bnpcName": 437,
++     "tcName": "小食腐獸苞",
++     "base": 572,
++     "baseSheet": {
++      "modelChara": 486,
++      "rank": 0
++     },
++     "mayRaiseBossDown": false,
++     "placement": {
++      "file": "data/original-client/spawns/encounters/1039.json",
++      "group": "1039.ambient.437.572",
++      "layers": [
++       "LVD_BNPC_boss_01"
++      ],
++      "count": 14,
++      "instanceIds": [
++       3656521,
++       3853665,
++       3853667,
++       3853673,
++       3853675,
++       3853678,
++       3853684,
++       3853686,
++       3853694,
++       3853697,
++       3853698,
++       3853699,
++       3853700,
++       3925378
++      ],
++      "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++     },
++     "trigger": "OPEN: trigger/threshold not evidenced locally"
++    }
++   ],
++   "timeline": {
++    "mode": "fallback",
++    "label": "改編 fallback",
++    "rule": "auto-attack (id 870/872 row if listed, else generic) + every listed non-auto ability on its sheet recast, floor 10 s between skills (implementation_choice, mirrors MonsterSkillTable.MinimumSkillRecast)",
++    "order": "OPEN: no local timeline; BossMod modules carry components only (state order is not runtime order)"
++   },
++   "note": null,
++   "thresholdNote": "OPEN: Graffias add/tail thresholds conflict (docs/totorak-reference.md: 70/40 vs 80/50 vs 50%). web-sourced, to verify (consolegameswiki): 50% HP, 4 Comesmite adds, tail targetable, tail break = Vulnerability Up 60 s."
++  }
++ ],
++ "trash": [
++  {
++   "group": "1039.ambient.438.1357",
++   "bnpcName": 438,
++   "tcName": "囚人笑菌",
++   "bnpcBase": 1357,
++   "baseSheet": null,
++   "level": [
++    24,
++    24
++   ],
++   "count": 4,
++   "layers": [
++    "LVD_BNPC_02"
++   ],
++   "instanceIds": [
++    3908842,
++    3910755,
++    3910801,
++    3921258
++   ],
++   "monsterSkillsRow": false,
++   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++  },
++  {
++   "group": "1039.ambient.154.1359",
++   "bnpcName": 154,
++   "tcName": "姆恩・圖伊紅花苗",
++   "bnpcBase": 1359,
++   "baseSheet": null,
++   "level": [
++    24,
++    24
++   ],
++   "count": 4,
++   "layers": [
++    "LVD_BNPC_01",
++    "LVD_BNPC_02"
++   ],
++   "instanceIds": [
++    1513570,
++    1513584,
++    1513689,
++    3908734
++   ],
++   "monsterSkillsRow": false,
++   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++  },
++  {
++   "group": "1039.ambient.441.1355",
++   "bnpcName": 441,
++   "tcName": "守衛鞭",
++   "bnpcBase": 1355,
++   "baseSheet": null,
++   "level": [
++    24,
++    24
++   ],
++   "count": 8,
++   "layers": [
++    "LVD_BNPC_02"
++   ],
++   "instanceIds": [
++    3641660,
++    3641683,
++    3641690,
++    3641691,
++    3641692,
++    3641701,
++    3641702,
++    3641706
++   ],
++   "monsterSkillsRow": false,
++   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++  },
++  {
++   "group": "1039.ambient.157.1361",
++   "bnpcName": 157,
++   "tcName": "小蛛蠍",
++   "bnpcBase": 1361,
++   "baseSheet": null,
++   "level": [
++    24,
++    24
++   ],
++   "count": 15,
++   "layers": [
++    "LVD_BNPC_01",
++    "LVD_BNPC_02",
++    "LVD_BNPC_03"
++   ],
++   "instanceIds": [
++    1513624,
++    1513625,
++    1513629,
++    1513630,
++    1513631,
++    3642507,
++    3642508,
++    3642509,
++    3642517,
++    3642518,
++    3642519,
++    3642524,
++    3642525,
++    3642527,
++    3908202
++   ],
++   "monsterSkillsRow": false,
++   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++  },
++  {
++   "group": "1039.ambient.92.102",
++   "bnpcName": 92,
++   "tcName": "心火蛛蠍",
++   "bnpcBase": 102,
++   "baseSheet": null,
++   "level": [
++    24,
++    24
++   ],
++   "count": 1,
++   "layers": [
++    "LVD_BNPC_boss_01"
++   ],
++   "instanceIds": [
++    1513724
++   ],
++   "monsterSkillsRow": false,
++   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++  },
++  {
++   "group": "1039.ambient.151.1353",
++   "bnpcName": 151,
++   "tcName": "污染血虱",
++   "bnpcBase": 1353,
++   "baseSheet": null,
++   "level": [
++    24,
++    24
++   ],
++   "count": 8,
++   "layers": [
++    "LVD_BNPC_01"
++   ],
++   "instanceIds": [
++    1513707,
++    1513708,
++    1513709,
++    1513711,
++    3910781,
++    3910782,
++    3910784,
++    3910785
++   ],
++   "monsterSkillsRow": false,
++   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++  },
++  {
++   "group": "1039.ambient.158.1356",
++   "bnpcName": 158,
++   "tcName": "獄門布丁",
++   "bnpcBase": 1356,
++   "baseSheet": null,
++   "level": [
++    24,
++    24
++   ],
++   "count": 4,
++   "layers": [
++    "LVD_BNPC_02"
++   ],
++   "instanceIds": [
++    1513563,
++    3909167,
++    3909168,
++    3910749
++   ],
++   "monsterSkillsRow": false,
++   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++  },
++  {
++   "group": "1039.ambient.153.1354",
++   "bnpcName": 153,
++   "tcName": "獄門翼蜥",
++   "bnpcBase": 1354,
++   "baseSheet": null,
++   "level": [
++    24,
++    24
++   ],
++   "count": 11,
++   "layers": [
++    "LVD_BNPC_01",
++    "LVD_BNPC_02"
++   ],
++   "instanceIds": [
++    1513273,
++    1513274,
++    1513276,
++    1513280,
++    1513281,
++    1513288,
++    1513293,
++    3908742,
++    3908753,
++    3910779,
++    3910780
++   ],
++   "monsterSkillsRow": false,
++   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++  },
++  {
++   "group": "1039.ambient.155.1360",
++   "bnpcName": 155,
++   "tcName": "蛛蠍陷阱草",
++   "bnpcBase": 1360,
++   "baseSheet": null,
++   "level": [
++    24,
++    24
++   ],
++   "count": 3,
++   "layers": [
++    "LVD_BNPC_02",
++    "LVD_BNPC_03"
++   ],
++   "instanceIds": [
++    1513285,
++    1513702,
++    3910790
++   ],
++   "monsterSkillsRow": false,
++   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++  },
++  {
++   "group": "1039.ambient.117.1358",
++   "bnpcName": 117,
++   "tcName": "雷元精",
++   "bnpcBase": 1358,
++   "baseSheet": null,
++   "level": [
++    24,
++    24
++   ],
++   "count": 3,
++   "layers": [
++    "LVD_BNPC_03"
++   ],
++   "instanceIds": [
++    1513616,
++    1513617,
++    1513620
++   ],
++   "monsterSkillsRow": true,
++   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++  }
++ ],
++ "winCondition": {
++  "clear": "boss-down of every creditBases entry of the bosses with role final (here: 霸星蛛蠍)",
++  "midBosses": [
++   "豹尾花",
++   "豹尾花"
++  ],
++  "deathToClearTrigger": "OPEN (no local source; see blk-duty-bosses / duty-1..3)",
++  "registered": false
++ },
++ "loot": {
++  "bossCoffers": [
++   {
++    "fightIndex": 0,
++    "bossNamesEn": [
++     "Coeurl O' Nine Tails"
++    ],
++    "items": [
++     {
++      "itemId": 2749,
++      "itemNameTc": "獄卒開面盔",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 2747,
++      "itemNameTc": "夜鷹面罩",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 2748,
++      "itemNameTc": "酷刑單片眼鏡",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 3585,
++      "itemNameTc": "獄卒連指手鎧",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 3584,
++      "itemNameTc": "劫道護手",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31448,
++      "itemNameTc": "苦行者半手套",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     }
++    ]
++   },
++   {
++    "fightIndex": 1,
++    "bossNamesEn": [
++     "Coeurl O' Nine Tails"
++    ],
++    "items": [
++     {
++      "itemId": 3093,
++      "itemNameTc": "永暗",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 3094,
++      "itemNameTc": "劫道棉甲",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 3095,
++      "itemNameTc": "苦行者短袍",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31442,
++      "itemNameTc": "獄卒軟甲褲",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31445,
++      "itemNameTc": "劫道馬褲",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 3364,
++      "itemNameTc": "苦行者緊身褲",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     }
++    ]
++   },
++   {
++    "fightIndex": 2,
++    "bossNamesEn": [
++     "Graffias"
++    ],
++    "items": [
++     {
++      "itemId": 1768,
++      "itemNameTc": "榆王牙",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 1835,
++      "itemNameTc": "赤潮",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 1696,
++      "itemNameTc": "咆哮之爪",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 9195,
++      "itemNameTc": "蠍尾針",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 1907,
++      "itemNameTc": "夜梟之弓",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 2117,
++      "itemNameTc": "金羊長杖",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 2159,
++      "itemNameTc": "學生用黃銅之書",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 2013,
++      "itemNameTc": "假面太陽",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 2245,
++      "itemNameTc": "淺海皮盾",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31443,
++      "itemNameTc": "獄卒護腿",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31446,
++      "itemNameTc": "劫道護腿",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 3824,
++      "itemNameTc": "酷刑官鴨嘴靴",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 38470,
++      "itemNameTc": "霜咬劍術士武具（24級）",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 38652,
++      "itemNameTc": "管弦樂琴樂譜：千聲悲鳴",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     }
++    ]
++   }
++  ],
++  "mapCoffers": [
++   {
++    "treasureIndex": 0,
++    "mapXY": [
++     "10.3",
++     "13.3"
++    ],
++    "items": [
++     {
++      "itemId": 31443,
++      "itemNameTc": "獄卒護腿",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31446,
++      "itemNameTc": "劫道護腿",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 3824,
++      "itemNameTc": "酷刑官鴨嘴靴",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 7035,
++      "itemNameTc": "千獄幼苗",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     }
++    ]
++   },
++   {
++    "treasureIndex": 1,
++    "mapXY": [
++     "12.2",
++     "12.4"
++    ],
++    "items": [
++     {
++      "itemId": 2749,
++      "itemNameTc": "獄卒開面盔",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 2747,
++      "itemNameTc": "夜鷹面罩",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 2748,
++      "itemNameTc": "酷刑單片眼鏡",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 3585,
++      "itemNameTc": "獄卒連指手鎧",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 3584,
++      "itemNameTc": "劫道護手",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31448,
++      "itemNameTc": "苦行者半手套",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     }
++    ]
++   },
++   {
++    "treasureIndex": 2,
++    "mapXY": [
++     "11.4",
++     "10.3"
++    ],
++    "items": [
++     {
++      "itemId": 3093,
++      "itemNameTc": "永暗",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 3094,
++      "itemNameTc": "劫道棉甲",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 3095,
++      "itemNameTc": "苦行者短袍",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31442,
++      "itemNameTc": "獄卒軟甲褲",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31445,
++      "itemNameTc": "劫道馬褲",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 3364,
++      "itemNameTc": "苦行者緊身褲",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     }
++    ]
++   },
++   {
++    "treasureIndex": 3,
++    "mapXY": [
++     "12.3",
++     "9.2"
++    ],
++    "items": [
++     {
++      "itemId": 1768,
++      "itemNameTc": "榆王牙",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 1835,
++      "itemNameTc": "赤潮",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 1696,
++      "itemNameTc": "咆哮之爪",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 9195,
++      "itemNameTc": "蠍尾針",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 1907,
++      "itemNameTc": "夜梟之弓",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 2117,
++      "itemNameTc": "金羊長杖",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 2159,
++      "itemNameTc": "學生用黃銅之書",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 2013,
++      "itemNameTc": "假面太陽",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 38470,
++      "itemNameTc": "霜咬劍術士武具（24級）",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     }
++    ]
++   }
++  ],
++  "bossCofferNote": "fightIndex order vs boss order is INFERRED (Garland fight order); the item pools are community data, not TC-verified; per-item probability OPEN",
++  "rewardParameters": {
++   "finalBossExp": 18230,
++   "bossExp": [
++    8100,
++    14180,
++    0,
++    0,
++    0
++   ],
++   "clearExp": 40500,
++   "clearGil": 550,
++   "label": "pack row of the TC InstanceContent sheet (MEASURED-static value, column meaning INFERRED)"
++  }
++ },
++ "open": [
++  "arrival PopRange",
++  "HP of every boss (no source)",
++  "death-to-clear trigger and clear banner",
++  "chest distribution and returned reward",
++  "which boss-layer point belongs to which fight"
++ ]
++}
+diff --git a/data/original-client/encounters/e28-arr-d2/enc-12.json b/data/original-client/encounters/e28-arr-d2/enc-12.json
+new file mode 100644
+index 0000000..6ac3e54
+--- /dev/null
++++ b/data/original-client/encounters/e28-arr-d2/enc-12.json
+@@ -0,0 +1,2113 @@
++{
++ "schemaVersion": 1,
++ "tool": "enc-arr-d2/2026-12-12.1",
++ "cfc": 12,
++ "territoryType": 1303,
++ "bg": "w1r1",
++ "registered": false,
++ "enabled": false,
++ "status": "candidate-data; engineering only; nothing seen in the client; inert (nothing reads this folder)",
++ "placementSource": "data/original-client/spawns/encounters/1303.json (schema original-client-spawns-arr/2026-12-06.1)",
++ "bosses": [
++  {
++   "order": 1,
++   "key": "princess",
++   "role": "boss",
++   "bnpcName": 1585,
++   "tcName": "靈蟻禁軍公主",
++   "nameSource": "tc_sheet:BNpcName column 0 (MEASURED-static)",
++   "creditBases": [
++    18683
++   ],
++   "creditBasesTier": "INFERRED",
++   "creditBaseSheet": {
++    "modelChara": 195,
++    "rank": 6
++   },
++   "rejectedForDeathCredit": [
++    {
++     "base": 9020,
++     "sheet": {
++      "modelChara": 480,
++      "rank": 0
++     }
++    },
++    {
++     "base": 1606,
++     "sheet": {
++      "modelChara": 195,
++      "rank": 6
++     }
++    }
++   ],
++   "placement": {
++    "file": "data/original-client/spawns/encounters/1303.json",
++    "group": "1303.ambient.1585.1606",
++    "layers": [
++     "LVD_bnpc_04"
++    ],
++    "count": 1,
++    "instanceIds": [
++     4272307
++    ],
++    "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3",
++    "observedClusters": [
++     {
++      "groupKey": "obs:1303:1585:9020",
++      "centroids": [
++       [
++        -17.8817,
++        -9.5876,
++        206.3217
++       ]
++      ],
++      "tier": "observation_cluster"
++     },
++     {
++      "groupKey": "obs:1303:1585:18683",
++      "centroids": [
++       [
++        -21.9846,
++        -10.062,
++        201.0069
++       ]
++      ],
++      "tier": "observation_cluster"
++     }
++    ]
++   },
++   "hp": {
++    "value": null,
++    "label": "OPEN",
++    "note": "no HP observation for this territory/name in the pack (hp tables cover field maps only) and no Kawari planmap drop-in for f1r1/f1d2/w1r1/s1fa; never derived. Server falls back to its level-scaled boss HP (implementation_choice, not set here)."
++   },
++   "abilities": [
++    {
++     "actionId": 870,
++     "name": "攻擊",
++     "sourceSymbol": "AutoAttack",
++     "caster": "MyrmidonPrincess",
++     "castSeconds": 0.0,
++     "recastSeconds": 0.0,
++     "castType": 1,
++     "rangeRaw": 3,
++     "effectRange": 0,
++     "xAxisModifier": 0,
++     "omenPath": null,
++     "isAuto": true,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D09CuttersCry/D091MyrmidonPrincess.cs:14 AutoAttack (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "single",
++     "radius": 3.0,
++     "origin": "target"
++    },
++    {
++     "actionId": 44226,
++     "name": "中巨岩",
++     "sourceSymbol": "StoneIIVisual",
++     "caster": "MyrmidonPrincess",
++     "castSeconds": 2.3,
++     "recastSeconds": 0.0,
++     "castType": 1,
++     "rangeRaw": 0,
++     "effectRange": 0,
++     "xAxisModifier": 0,
++     "omenPath": null,
++     "isAuto": false,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D09CuttersCry/D091MyrmidonPrincess.cs:16 StoneIIVisual (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "single",
++     "radius": 3.0,
++     "origin": "target"
++    },
++    {
++     "actionId": 44227,
++     "name": "中巨岩",
++     "sourceSymbol": "StoneII",
++     "caster": "Helper",
++     "castSeconds": 3.0,
++     "recastSeconds": 0.0,
++     "castType": 2,
++     "rangeRaw": 100,
++     "effectRange": 5,
++     "xAxisModifier": 0,
++     "omenPath": "general_1bf",
++     "isAuto": false,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D09CuttersCry/D091MyrmidonPrincess.cs:17 StoneII (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "circle",
++     "radius": 5.0,
++     "origin": "target"
++    },
++    {
++     "actionId": 44228,
++     "name": "沉默",
++     "sourceSymbol": "Silence",
++     "caster": "MyrmidonPrincess",
++     "castSeconds": 5.0,
++     "recastSeconds": 0.0,
++     "castType": 1,
++     "rangeRaw": 100,
++     "effectRange": 0,
++     "xAxisModifier": 0,
++     "omenPath": null,
++     "isAuto": false,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D09CuttersCry/D091MyrmidonPrincess.cs:18 Silence (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "single",
++     "radius": 100.0,
++     "origin": "target"
++    },
++    {
++     "actionId": 44229,
++     "name": "顎咬",
++     "sourceSymbol": "MandibleBite",
++     "caster": "MyrmidonPrincess",
++     "castSeconds": 2.5,
++     "recastSeconds": 0.0,
++     "castType": 3,
++     "rangeRaw": 0,
++     "effectRange": 6,
++     "xAxisModifier": 0,
++     "omenPath": "gl_fan090_1bf",
++     "isAuto": false,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D09CuttersCry/D091MyrmidonPrincess.cs:19 MandibleBite (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "cone",
++     "radius": 6.0,
++     "angle": 90.0,
++     "angleSource": "omen path",
++     "origin": "self"
++    },
++    {
++     "actionId": 44230,
++     "name": "護衛",
++     "sourceSymbol": "Protection",
++     "caster": "MyrmidonMarshal",
++     "castSeconds": 0.0,
++     "recastSeconds": 0.0,
++     "castType": 1,
++     "rangeRaw": 100,
++     "effectRange": 40,
++     "xAxisModifier": 0,
++     "omenPath": null,
++     "isAuto": false,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D09CuttersCry/D091MyrmidonPrincess.cs:21 Protection (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "single",
++     "radius": 100.0,
++     "origin": "target"
++    },
++    {
++     "actionId": 44231,
++     "name": "捕獵鉗",
++     "sourceSymbol": "TrapJaws",
++     "caster": "MyrmidonSoldier",
++     "castSeconds": 0.0,
++     "recastSeconds": 6.0,
++     "castType": 1,
++     "rangeRaw": 3,
++     "effectRange": 0,
++     "xAxisModifier": 0,
++     "omenPath": null,
++     "isAuto": false,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D09CuttersCry/D091MyrmidonPrincess.cs:20 TrapJaws (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "single",
++     "radius": 3.0,
++     "origin": "target"
++    }
++   ],
++   "supersededAbilities": [],
++   "adds": [
++    {
++     "bnpcName": 1586,
++     "tcName": "靈蟻禁軍元帥",
++     "base": 18684,
++     "baseSheet": {
++      "modelChara": 194,
++      "rank": 0
++     },
++     "mayRaiseBossDown": false,
++     "placement": {
++      "file": "data/original-client/spawns/encounters/1303.json",
++      "group": "1303.ambient.1586.1607",
++      "layers": [
++       "LVD_bnpc_04"
++      ],
++      "count": 1,
++      "instanceIds": [
++       4272313
++      ],
++      "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3",
++      "observedClusters": [
++       {
++        "groupKey": "obs:1303:1586:18684",
++        "centroids": [
++         [
++          -20.0454,
++          -9.8315,
++          191.8896
++         ],
++         [
++          -31.7476,
++          -11.1026,
++          202.5609
++         ]
++        ],
++        "tier": "observation_cluster"
++       }
++      ]
++     },
++     "trigger": "OPEN: trigger/threshold not evidenced locally"
++    },
++    {
++     "bnpcName": 1587,
++     "tcName": "靈蟻禁軍護衛",
++     "base": 18685,
++     "baseSheet": {
++      "modelChara": 193,
++      "rank": 0
++     },
++     "mayRaiseBossDown": false,
++     "placement": {
++      "file": "data/original-client/spawns/encounters/1303.json",
++      "group": "1303.ambient.1587.1608",
++      "layers": [
++       "LVD_bnpc_04"
++      ],
++      "count": 1,
++      "instanceIds": [
++       4272314
++      ],
++      "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3",
++      "observedClusters": [
++       {
++        "groupKey": "obs:1303:1587:18685",
++        "centroids": [
++         [
++          -32.0954,
++          -9.9669,
++          200.7147
++         ],
++         [
++          -15.3323,
++          -9.6226,
++          197.1705
++         ]
++        ],
++        "tier": "observation_cluster"
++       }
++      ]
++     },
++     "trigger": "OPEN: trigger/threshold not evidenced locally"
++    },
++    {
++     "bnpcName": 1588,
++     "tcName": "靈蟻禁軍士兵",
++     "base": 18686,
++     "baseSheet": {
++      "modelChara": 192,
++      "rank": 0
++     },
++     "mayRaiseBossDown": false,
++     "placement": {
++      "file": "data/original-client/spawns/encounters/1303.json",
++      "group": "1303.ambient.1588.1609",
++      "layers": [
++       "LVD_bnpc_04"
++      ],
++      "count": 1,
++      "instanceIds": [
++       4272315
++      ],
++      "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3",
++      "observedClusters": [
++       {
++        "groupKey": "obs:1303:1588:18686",
++        "centroids": [
++         [
++          -22.5187,
++          -9.566,
++          210.6924
++         ],
++         [
++          -31.8751,
++          -9.8728,
++          192.5162
++         ],
++         [
++          -7.2733,
++          -7.6768,
++          202.4761
++         ]
++        ],
++        "tier": "observation_cluster"
++       }
++      ]
++     },
++     "trigger": "OPEN: trigger/threshold not evidenced locally"
++    }
++   ],
++   "timeline": {
++    "mode": "fallback",
++    "label": "改編 fallback",
++    "rule": "auto-attack (id 870/872 row if listed, else generic) + every listed non-auto ability on its sheet recast, floor 10 s between skills (implementation_choice, mirrors MonsterSkillTable.MinimumSkillRecast)",
++    "order": "OPEN: no local timeline; BossMod modules carry components only (state order is not runtime order)"
++   },
++   "note": null,
++   "addSchedule": {
++    "label": "web-sourced, to verify",
++    "sequence": [
++     "4x 靈蟻禁軍士兵",
++     "1x 靈蟻禁軍護衛",
++     "1x 靈蟻禁軍元帥",
++     "later: 2x 士兵 or 1x 護衛"
++    ],
++    "trigger": "timer (not HP)",
++    "interval": "OPEN"
++   }
++  },
++  {
++   "order": 2,
++   "key": "worm",
++   "role": "boss",
++   "bnpcName": 1589,
++   "tcName": "巨型地道蠕蟲",
++   "nameSource": "tc_sheet:BNpcName column 0 (MEASURED-static)",
++   "creditBases": [
++    18687
++   ],
++   "creditBasesTier": "INFERRED",
++   "creditBaseSheet": {
++    "modelChara": 240,
++    "rank": 6
++   },
++   "rejectedForDeathCredit": [
++    {
++     "base": 9020,
++     "sheet": {
++      "modelChara": 480,
++      "rank": 0
++     }
++    },
++    {
++     "base": 1334,
++     "sheet": {
++      "modelChara": 240,
++      "rank": 6
++     }
++    },
++    {
++     "base": 1610,
++     "sheet": {
++      "modelChara": 480,
++      "rank": 0
++     }
++    },
++    {
++     "base": 1611,
++     "sheet": {
++      "modelChara": 480,
++      "rank": 0
++     }
++    }
++   ],
++   "placement": {
++    "file": "data/original-client/spawns/encounters/1303.json",
++    "group": "1303.ambient.1589.1334",
++    "layers": [
++     "LVD_bnpc_04"
++    ],
++    "count": 1,
++    "instanceIds": [
++     4090078
++    ],
++    "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3",
++    "observedClusters": [
++     {
++      "groupKey": "obs:1303:1589:9020",
++      "centroids": [
++       [
++        -147.3232,
++        -4.7996,
++        153.9059
++       ],
++       [
++        -136.0613,
++        -4.5078,
++        162.9084
++       ]
++      ],
++      "tier": "observation_cluster"
++     },
++     {
++      "groupKey": "obs:1303:1589:18687",
++      "centroids": [
++       [
++        -152.5172,
++        -4.4244,
++        149.682
++       ],
++       [
++        -148.3816,
++        -4.4781,
++        165.2426
++       ],
++       [
++        -126.2325,
++        -3.9078,
++        158.0968
++       ],
++       [
++        -136.3314,
++        -3.7774,
++        139.5792
++       ]
++      ],
++      "tier": "observation_cluster"
++     }
++    ]
++   },
++   "hp": {
++    "value": null,
++    "label": "OPEN",
++    "note": "no HP observation for this territory/name in the pack (hp tables cover field maps only) and no Kawari planmap drop-in for f1r1/f1d2/w1r1/s1fa; never derived. Server falls back to its level-scaled boss HP (implementation_choice, not set here)."
++   },
++   "abilities": [
++    {
++     "actionId": 870,
++     "name": "攻擊",
++     "sourceSymbol": "AutoAttack",
++     "caster": "GiantTunnelWorm",
++     "castSeconds": 0.0,
++     "recastSeconds": 0.0,
++     "castType": 1,
++     "rangeRaw": 3,
++     "effectRange": 0,
++     "xAxisModifier": 0,
++     "omenPath": null,
++     "isAuto": true,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D09CuttersCry/D092GiantTunnelWorm.cs:11 AutoAttack (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "single",
++     "radius": 3.0,
++     "origin": "target"
++    },
++    {
++     "actionId": 44232,
++     "name": "沙柱",
++     "sourceSymbol": "SandPillar",
++     "caster": "Helper",
++     "castSeconds": 0.0,
++     "recastSeconds": 0.0,
++     "castType": 2,
++     "rangeRaw": 0,
++     "effectRange": 4,
++     "xAxisModifier": 0,
++     "omenPath": null,
++     "isAuto": false,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D09CuttersCry/D092GiantTunnelWorm.cs:15 SandPillar (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "circle",
++     "radius": 4.0,
++     "origin": "self"
++    },
++    {
++     "actionId": 44233,
++     "name": "大地崩裂",
++     "sourceSymbol": "Earthbreak",
++     "caster": "GiantTunnelWorm",
++     "castSeconds": 0.0,
++     "recastSeconds": 0.0,
++     "castType": 2,
++     "rangeRaw": 0,
++     "effectRange": 10,
++     "xAxisModifier": 0,
++     "omenPath": null,
++     "isAuto": false,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D09CuttersCry/D092GiantTunnelWorm.cs:16 Earthbreak (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "circle",
++     "radius": 10.0,
++     "origin": "self"
++    },
++    {
++     "actionId": 44234,
++     "name": "大流沙",
++     "sourceSymbol": "BottomlessDesert",
++     "caster": "Helper",
++     "castSeconds": 0.0,
++     "recastSeconds": 0.0,
++     "castType": 2,
++     "rangeRaw": 0,
++     "effectRange": 65,
++     "xAxisModifier": 0,
++     "omenPath": null,
++     "isAuto": false,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D09CuttersCry/D092GiantTunnelWorm.cs:17 BottomlessDesert (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "circle",
++     "radius": 65.0,
++     "origin": "self"
++    },
++    {
++     "actionId": 44235,
++     "name": "沙暴",
++     "sourceSymbol": "Sandstorm",
++     "caster": "GiantTunnelWorm",
++     "castSeconds": 0.0,
++     "recastSeconds": 0.0,
++     "castType": 1,
++     "rangeRaw": 100,
++     "effectRange": 0,
++     "xAxisModifier": 0,
++     "omenPath": null,
++     "isAuto": false,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D09CuttersCry/D092GiantTunnelWorm.cs:13 Sandstorm (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "single",
++     "radius": 100.0,
++     "origin": "target"
++    },
++    {
++     "actionId": 44236,
++     "name": "沙塵旋風",
++     "sourceSymbol": "SandCyclone",
++     "caster": "GiantTunnelWorm",
++     "castSeconds": 0.0,
++     "recastSeconds": 0.0,
++     "castType": 1,
++     "rangeRaw": 100,
++     "effectRange": 0,
++     "xAxisModifier": 0,
++     "omenPath": null,
++     "isAuto": false,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D09CuttersCry/D092GiantTunnelWorm.cs:14 SandCyclone (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "single",
++     "radius": 100.0,
++     "origin": "target"
++    }
++   ],
++   "supersededAbilities": [],
++   "adds": [],
++   "timeline": {
++    "mode": "fallback",
++    "label": "改編 fallback",
++    "rule": "auto-attack (id 870/872 row if listed, else generic) + every listed non-auto ability on its sheet recast, floor 10 s between skills (implementation_choice, mirrors MonsterSkillTable.MinimumSkillRecast)",
++    "order": "OPEN: no local timeline; BossMod modules carry components only (state order is not runtime order)"
++   },
++   "note": null
++  },
++  {
++   "order": 3,
++   "key": "chimera",
++   "role": "final",
++   "bnpcName": 1590,
++   "tcName": "奇美拉",
++   "nameSource": "tc_sheet:BNpcName column 0 (MEASURED-static)",
++   "creditBases": [
++    18688
++   ],
++   "creditBasesTier": "INFERRED",
++   "creditBaseSheet": {
++    "modelChara": 197,
++    "rank": 2
++   },
++   "rejectedForDeathCredit": [
++    {
++     "base": 9020,
++     "sheet": {
++      "modelChara": 480,
++      "rank": 0
++     }
++    },
++    {
++     "base": 1612,
++     "sheet": {
++      "modelChara": 197,
++      "rank": 2
++     }
++    }
++   ],
++   "placement": {
++    "file": "data/original-client/spawns/encounters/1303.json",
++    "group": "1303.ambient.1590.1612",
++    "layers": [
++     "LVD_bnpc_04"
++    ],
++    "count": 1,
++    "instanceIds": [
++     4090098
++    ],
++    "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3",
++    "observedClusters": [
++     {
++      "groupKey": "obs:1303:1590:9020",
++      "centroids": [
++       [
++        -180.9132,
++        -4.9,
++        -210.6361
++       ]
++      ],
++      "tier": "observation_cluster"
++     },
++     {
++      "groupKey": "obs:1303:1590:18688",
++      "centroids": [
++       [
++        -182.7239,
++        -4.6809,
++        -214.3316
++       ],
++       [
++        -179.4516,
++        -4.6743,
++        -200.694
++       ],
++       [
++        -179.0029,
++        0.1014,
++        -237.2997
++       ]
++      ],
++      "tier": "observation_cluster"
++     }
++    ]
++   },
++   "hp": {
++    "value": null,
++    "label": "OPEN",
++    "note": "no HP observation for this territory/name in the pack (hp tables cover field maps only) and no Kawari planmap drop-in for f1r1/f1d2/w1r1/s1fa; never derived. Server falls back to its level-scaled boss HP (implementation_choice, not set here)."
++   },
++   "abilities": [
++    {
++     "actionId": 870,
++     "name": "攻擊",
++     "sourceSymbol": "AutoAttack",
++     "caster": "Chimera",
++     "castSeconds": 0.0,
++     "recastSeconds": 0.0,
++     "castType": 1,
++     "rangeRaw": 3,
++     "effectRange": 0,
++     "xAxisModifier": 0,
++     "omenPath": null,
++     "isAuto": true,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D09CuttersCry/D093Chimera.cs:12 AutoAttack (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "single",
++     "radius": 3.0,
++     "origin": "target"
++    },
++    {
++     "actionId": 44237,
++     "name": "冰凍咆哮",
++     "sourceSymbol": "TheRamsVoice",
++     "caster": "Chimera",
++     "castSeconds": 3.0,
++     "recastSeconds": 0.0,
++     "castType": 5,
++     "rangeRaw": 0,
++     "effectRange": 6,
++     "xAxisModifier": 0,
++     "omenPath": null,
++     "isAuto": false,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D09CuttersCry/D093Chimera.cs:17 TheRamsVoice (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "circle",
++     "radius": 6.0,
++     "origin": "self",
++     "hitboxAdd": true
++    },
++    {
++     "actionId": 44238,
++     "name": "雷電咆哮",
++     "sourceSymbol": "TheDragonsVoice",
++     "caster": "Chimera",
++     "castSeconds": 4.5,
++     "recastSeconds": 0.0,
++     "castType": 10,
++     "rangeRaw": 0,
++     "effectRange": 30,
++     "xAxisModifier": 0,
++     "omenPath": null,
++     "isAuto": false,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D09CuttersCry/D093Chimera.cs:18 TheDragonsVoice (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "donut",
++     "radius": 30.0,
++     "origin": "self",
++     "note": "inner radius not in the sheet row; OPEN"
++    },
++    {
++     "actionId": 44239,
++     "name": "嘈雜的噪音",
++     "sourceSymbol": "Cacophony",
++     "caster": "Chimera",
++     "castSeconds": 5.0,
++     "recastSeconds": 0.0,
++     "castType": 1,
++     "rangeRaw": 0,
++     "effectRange": 0,
++     "xAxisModifier": 0,
++     "omenPath": null,
++     "isAuto": false,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D09CuttersCry/D093Chimera.cs:19 Cacophony (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "single",
++     "radius": 3.0,
++     "origin": "target"
++    },
++    {
++     "actionId": 44240,
++     "name": "無序的和聲",
++     "sourceSymbol": "ChaoticChorus",
++     "caster": "Cacophony",
++     "castSeconds": 0.0,
++     "recastSeconds": 0.0,
++     "castType": 2,
++     "rangeRaw": 0,
++     "effectRange": 6,
++     "xAxisModifier": 0,
++     "omenPath": null,
++     "isAuto": false,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D09CuttersCry/D093Chimera.cs:20 ChaoticChorus (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "circle",
++     "radius": 6.0,
++     "origin": "self"
++    },
++    {
++     "actionId": 44241,
++     "name": "烈焰吐息",
++     "sourceSymbol": "TheLionsBreath",
++     "caster": "Chimera",
++     "castSeconds": 0.0,
++     "recastSeconds": 0.0,
++     "castType": 3,
++     "rangeRaw": 0,
++     "effectRange": 6,
++     "xAxisModifier": 0,
++     "omenPath": null,
++     "isAuto": false,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D09CuttersCry/D093Chimera.cs:14 TheLionsBreath (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "cone",
++     "radius": 6.0,
++     "angle": 90.0,
++     "angleSource": "default 90 (INFERRED)",
++     "origin": "self"
++    },
++    {
++     "actionId": 44242,
++     "name": "冰寒吐息",
++     "sourceSymbol": "TheRamsBreath",
++     "caster": "Chimera",
++     "castSeconds": 2.0,
++     "recastSeconds": 0.0,
++     "castType": 3,
++     "rangeRaw": 0,
++     "effectRange": 6,
++     "xAxisModifier": 0,
++     "omenPath": "gl_fan120_1bf",
++     "isAuto": false,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D09CuttersCry/D093Chimera.cs:16 TheRamsBreath (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "cone",
++     "radius": 6.0,
++     "angle": 120.0,
++     "angleSource": "omen path",
++     "origin": "self"
++    },
++    {
++     "actionId": 44243,
++     "name": "雷鳴吐息",
++     "sourceSymbol": "TheDragonsBreath",
++     "caster": "Chimera",
++     "castSeconds": 2.0,
++     "recastSeconds": 0.0,
++     "castType": 3,
++     "rangeRaw": 0,
++     "effectRange": 6,
++     "xAxisModifier": 0,
++     "omenPath": "gl_fan120_1bf",
++     "isAuto": false,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D09CuttersCry/D093Chimera.cs:15 TheDragonsBreath (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "cone",
++     "radius": 6.0,
++     "angle": 120.0,
++     "angleSource": "omen path",
++     "origin": "self"
++    },
++    {
++     "actionId": 44244,
++     "name": "百雷",
++     "sourceSymbol": "LightningStormVisual",
++     "caster": "Chimera",
++     "castSeconds": 3.0,
++     "recastSeconds": 0.0,
++     "castType": 1,
++     "rangeRaw": 0,
++     "effectRange": 0,
++     "xAxisModifier": 0,
++     "omenPath": null,
++     "isAuto": false,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D09CuttersCry/D093Chimera.cs:21 LightningStormVisual (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "single",
++     "radius": 3.0,
++     "origin": "target"
++    },
++    {
++     "actionId": 44245,
++     "name": "百雷",
++     "sourceSymbol": "LightningStorm",
++     "caster": "Helper",
++     "castSeconds": 3.0,
++     "recastSeconds": 0.0,
++     "castType": 2,
++     "rangeRaw": 100,
++     "effectRange": 5,
++     "xAxisModifier": 0,
++     "omenPath": "general_1bf",
++     "isAuto": false,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D09CuttersCry/D093Chimera.cs:22 LightningStorm (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "circle",
++     "radius": 5.0,
++     "origin": "target"
++    }
++   ],
++   "supersededAbilities": [],
++   "adds": [
++    {
++     "bnpcName": 1848,
++     "tcName": "嘈雜的噪音",
++     "base": 18689,
++     "baseSheet": {
++      "modelChara": 389,
++      "rank": 0
++     },
++     "mayRaiseBossDown": false,
++     "placement": {
++      "file": "data/original-client/spawns/encounters/1303.json",
++      "group": "1303.ambient.1848.1613",
++      "layers": [
++       "LVD_bnpc_04"
++      ],
++      "count": 1,
++      "instanceIds": [
++       4272333
++      ],
++      "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3",
++      "observedClusters": [
++       {
++        "groupKey": "obs:1303:1848:18689",
++        "centroids": [
++         [
++          -186.972,
++          -4.6152,
++          -209.1314
++         ],
++         [
++          -173.1574,
++          -4.4761,
++          -201.6736
++         ],
++         [
++          -169.6641,
++          -4.3985,
++          -215.272
++         ]
++        ],
++        "tier": "observation_cluster"
++       }
++      ]
++     },
++     "trigger": "OPEN: trigger/threshold not evidenced locally"
++    }
++   ],
++   "timeline": {
++    "mode": "fallback",
++    "label": "改編 fallback",
++    "rule": "auto-attack (id 870/872 row if listed, else generic) + every listed non-auto ability on its sheet recast, floor 10 s between skills (implementation_choice, mirrors MonsterSkillTable.MinimumSkillRecast)",
++    "order": "OPEN: no local timeline; BossMod modules carry components only (state order is not runtime order)"
++   },
++   "note": null
++  }
++ ],
++ "trash": [
++  {
++   "group": "1303.ambient.1594.1622",
++   "bnpcName": 1594,
++   "tcName": "仙人掌怪逃兵",
++   "bnpcBase": 1622,
++   "baseSheet": null,
++   "level": [
++    38,
++    38
++   ],
++   "count": 5,
++   "layers": [
++    "LVD_bnpc_02"
++   ],
++   "instanceIds": [
++    4270202,
++    4270205,
++    4270220,
++    4270259,
++    4270261
++   ],
++   "monsterSkillsRow": false,
++   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++  },
++  {
++   "group": "1303.ambient.1600.1625",
++   "bnpcName": 1600,
++   "tcName": "哭號魔石精",
++   "bnpcBase": 1625,
++   "baseSheet": null,
++   "level": [
++    38,
++    38
++   ],
++   "count": 3,
++   "layers": [
++    "LVD_bnpc_03"
++   ],
++   "instanceIds": [
++    4271582,
++    4271597,
++    4271598
++   ],
++   "monsterSkillsRow": false,
++   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++  },
++  {
++   "group": "1303.ambient.1848.1613",
++   "bnpcName": 1848,
++   "tcName": "嘈雜的噪音",
++   "bnpcBase": 1613,
++   "baseSheet": null,
++   "level": [
++    38,
++    38
++   ],
++   "count": 1,
++   "layers": [
++    "LVD_bnpc_04"
++   ],
++   "instanceIds": [
++    4272333
++   ],
++   "monsterSkillsRow": false,
++   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++  },
++  {
++   "group": "1303.ambient.1805.1565",
++   "bnpcName": 1805,
++   "tcName": "地道蠕蟲",
++   "bnpcBase": 1565,
++   "baseSheet": null,
++   "level": [
++    38,
++    38
++   ],
++   "count": 4,
++   "layers": [
++    "LVD_bnpc_04",
++    "LVD_bnpc_05"
++   ],
++   "instanceIds": [
++    4272317,
++    4301643,
++    4313479,
++    4313486
++   ],
++   "monsterSkillsRow": false,
++   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++  },
++  {
++   "group": "1303.ambient.1805.1629",
++   "bnpcName": 1805,
++   "tcName": "地道蠕蟲",
++   "bnpcBase": 1629,
++   "baseSheet": null,
++   "level": [
++    38,
++    38
++   ],
++   "count": 5,
++   "layers": [
++    "LVD_bnpc_05"
++   ],
++   "instanceIds": [
++    4301642,
++    4313489,
++    4313491,
++    4313494,
++    4313498
++   ],
++   "monsterSkillsRow": false,
++   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++  },
++  {
++   "group": "1303.ambient.1805.1630",
++   "bnpcName": 1805,
++   "tcName": "地道蠕蟲",
++   "bnpcBase": 1630,
++   "baseSheet": null,
++   "level": [
++    38,
++    38
++   ],
++   "count": 14,
++   "layers": [
++    "LVD_bnpc_05"
++   ],
++   "instanceIds": [
++    4317182,
++    4317184,
++    4317185,
++    4317190,
++    4317194,
++    4317195,
++    4317196,
++    4317197,
++    4317199,
++    4317201,
++    4317202,
++    4317223,
++    4317224,
++    4317231
++   ],
++   "monsterSkillsRow": false,
++   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++  },
++  {
++   "group": "1303.ambient.1595.1621",
++   "bnpcName": 1595,
++   "tcName": "峽谷禿鷹",
++   "bnpcBase": 1621,
++   "baseSheet": null,
++   "level": [
++    38,
++    38
++   ],
++   "count": 3,
++   "layers": [
++    "LVD_bnpc_02"
++   ],
++   "instanceIds": [
++    4270233,
++    4270243,
++    4328818
++   ],
++   "monsterSkillsRow": false,
++   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++  },
++  {
++   "group": "1303.ambient.1799.1618",
++   "bnpcName": 1799,
++   "tcName": "榴霰彈怪",
++   "bnpcBase": 1618,
++   "baseSheet": null,
++   "level": [
++    38,
++    38
++   ],
++   "count": 3,
++   "layers": [
++    "LVD_bnpc_01"
++   ],
++   "instanceIds": [
++    4270080,
++    4270112,
++    4270114
++   ],
++   "monsterSkillsRow": false,
++   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++  },
++  {
++   "group": "1303.ambient.1596.1619",
++   "bnpcName": 1596,
++   "tcName": "沙暴",
++   "bnpcBase": 1619,
++   "baseSheet": null,
++   "level": [
++    38,
++    38
++   ],
++   "count": 6,
++   "layers": [
++    "LVD_bnpc_02"
++   ],
++   "instanceIds": [
++    4270147,
++    4270148,
++    4270149,
++    4270247,
++    4270248,
++    4270249
++   ],
++   "monsterSkillsRow": false,
++   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++  },
++  {
++   "group": "1303.ambient.1597.1620",
++   "bnpcName": 1597,
++   "tcName": "沙殼蟹",
++   "bnpcBase": 1620,
++   "baseSheet": null,
++   "level": [
++    38,
++    38
++   ],
++   "count": 8,
++   "layers": [
++    "LVD_bnpc_02"
++   ],
++   "instanceIds": [
++    4270155,
++    4270156,
++    4270157,
++    4270231,
++    4270232,
++    4270241,
++    4270242,
++    4328819
++   ],
++   "monsterSkillsRow": false,
++   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++  },
++  {
++   "group": "1303.ambient.1592.1615",
++   "bnpcName": 1592,
++   "tcName": "沙漠蝙蝠",
++   "bnpcBase": 1615,
++   "baseSheet": null,
++   "level": [
++    38,
++    38
++   ],
++   "count": 3,
++   "layers": [
++    "LVD_bnpc_01"
++   ],
++   "instanceIds": [
++    4270024,
++    4270030,
++    4272586
++   ],
++   "monsterSkillsRow": false,
++   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++  },
++  {
++   "group": "1303.ambient.1593.1617",
++   "bnpcName": 1593,
++   "tcName": "流沙石蜥蜴",
++   "bnpcBase": 1617,
++   "baseSheet": null,
++   "level": [
++    38,
++    38
++   ],
++   "count": 2,
++   "layers": [
++    "LVD_bnpc_01"
++   ],
++   "instanceIds": [
++    4270054,
++    4270110
++   ],
++   "monsterSkillsRow": false,
++   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++  },
++  {
++   "group": "1303.ambient.1599.1623",
++   "bnpcName": 1599,
++   "tcName": "滑沙",
++   "bnpcBase": 1623,
++   "baseSheet": null,
++   "level": [
++    38,
++    38
++   ],
++   "count": 8,
++   "layers": [
++    "LVD_bnpc_03"
++   ],
++   "instanceIds": [
++    4271523,
++    4271525,
++    4271565,
++    4271566,
++    4271646,
++    4271648,
++    4272302,
++    4272303
++   ],
++   "monsterSkillsRow": false,
++   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++  },
++  {
++   "group": "1303.ambient.1601.1626",
++   "bnpcName": 1601,
++   "tcName": "長石魔像",
++   "bnpcBase": 1626,
++   "baseSheet": null,
++   "level": [
++    38,
++    38
++   ],
++   "count": 3,
++   "layers": [
++    "LVD_bnpc_03"
++   ],
++   "instanceIds": [
++    4271535,
++    4271580,
++    4271596
++   ],
++   "monsterSkillsRow": false,
++   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++  },
++  {
++   "group": "1303.ambient.1586.1607",
++   "bnpcName": 1586,
++   "tcName": "靈蟻禁軍元帥",
++   "bnpcBase": 1607,
++   "baseSheet": null,
++   "level": [
++    38,
++    38
++   ],
++   "count": 1,
++   "layers": [
++    "LVD_bnpc_04"
++   ],
++   "instanceIds": [
++    4272313
++   ],
++   "monsterSkillsRow": false,
++   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++  },
++  {
++   "group": "1303.ambient.1588.1609",
++   "bnpcName": 1588,
++   "tcName": "靈蟻禁軍士兵",
++   "bnpcBase": 1609,
++   "baseSheet": null,
++   "level": [
++    38,
++    38
++   ],
++   "count": 1,
++   "layers": [
++    "LVD_bnpc_04"
++   ],
++   "instanceIds": [
++    4272315
++   ],
++   "monsterSkillsRow": false,
++   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++  },
++  {
++   "group": "1303.ambient.1591.1616",
++   "bnpcName": 1591,
++   "tcName": "靈蟻禁軍警衛",
++   "bnpcBase": 1616,
++   "baseSheet": null,
++   "level": [
++    38,
++    38
++   ],
++   "count": 18,
++   "layers": [
++    "LVD_bnpc_01"
++   ],
++   "instanceIds": [
++    4270026,
++    4270028,
++    4270040,
++    4270041,
++    4270042,
++    4270043,
++    4270055,
++    4270056,
++    4270064,
++    4270065,
++    4270067,
++    4270070,
++    4270071,
++    4270081,
++    4270083,
++    4270138,
++    4270139,
++    4270140
++   ],
++   "monsterSkillsRow": false,
++   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++  },
++  {
++   "group": "1303.ambient.1587.1608",
++   "bnpcName": 1587,
++   "tcName": "靈蟻禁軍護衛",
++   "bnpcBase": 1608,
++   "baseSheet": null,
++   "level": [
++    38,
++    38
++   ],
++   "count": 1,
++   "layers": [
++    "LVD_bnpc_04"
++   ],
++   "instanceIds": [
++    4272314
++   ],
++   "monsterSkillsRow": false,
++   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++  },
++  {
++   "group": "1303.ambient.1598.1624",
++   "bnpcName": 1598,
++   "tcName": "黑電氣石精",
++   "bnpcBase": 1624,
++   "baseSheet": null,
++   "level": [
++    38,
++    38
++   ],
++   "count": 3,
++   "layers": [
++    "LVD_bnpc_03"
++   ],
++   "instanceIds": [
++    4271564,
++    4271649,
++    4272304
++   ],
++   "monsterSkillsRow": false,
++   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++  }
++ ],
++ "winCondition": {
++  "clear": "boss-down of every creditBases entry of the bosses with role final (here: 奇美拉)",
++  "midBosses": [
++   "靈蟻禁軍公主",
++   "巨型地道蠕蟲"
++  ],
++  "deathToClearTrigger": "OPEN (no local source; see blk-duty-bosses / duty-1..3)",
++  "registered": false
++ },
++ "loot": {
++  "bossCoffers": [
++   {
++    "fightIndex": 0,
++    "bossNamesEn": [
++     "Myrmidon Princess"
++    ],
++    "items": [
++     {
++      "itemId": 2783,
++      "itemNameTc": "征服者頭盔",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 2782,
++      "itemNameTc": "偷獵者狩獵帽",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 2781,
++      "itemNameTc": "占卜帽",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 3136,
++      "itemNameTc": "先知僧袍",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31498,
++      "itemNameTc": "征服者臂甲",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 3618,
++      "itemNameTc": "獵戶弓術手套",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31501,
++      "itemNameTc": "占卜半指手套",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4240,
++      "itemNameTc": "乙太金綠柱石耳墜",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4234,
++      "itemNameTc": "乙太石榴石耳墜",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4242,
++      "itemNameTc": "乙太紫水晶耳墜",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4236,
++      "itemNameTc": "乙太透綠柱石耳墜",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4246,
++      "itemNameTc": "乙太白珍珠耳墜",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4238,
++      "itemNameTc": "乙太橄欖石耳墜",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4244,
++      "itemNameTc": "乙太海藍石耳墜",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4346,
++      "itemNameTc": "乙太金綠柱石項環",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4340,
++      "itemNameTc": "乙太石榴石項環",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4348,
++      "itemNameTc": "乙太紫水晶項環",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4342,
++      "itemNameTc": "乙太透綠柱石項環",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4352,
++      "itemNameTc": "乙太白珍珠項環",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4344,
++      "itemNameTc": "乙太橄欖石項環",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4350,
++      "itemNameTc": "乙太海藍石項環",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4338,
++      "itemNameTc": "乙太狼牙項鍊",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     }
++    ]
++   },
++   {
++    "fightIndex": 1,
++    "bossNamesEn": [
++     "Giant Tunnel Worm"
++    ],
++    "items": [
++     {
++      "itemId": 3135,
++      "itemNameTc": "柯柯盧恩暗甲鎧",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 3134,
++      "itemNameTc": "偷獵者束腰獵衣",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 3133,
++      "itemNameTc": "忠臣外袍",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 3401,
++      "itemNameTc": "聖騎士軟甲褲",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31500,
++      "itemNameTc": "偷獵者腿套",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31502,
++      "itemNameTc": "占卜束膝褲",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4148,
++      "itemNameTc": "乙太紅珊瑚腕環",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4140,
++      "itemNameTc": "乙太金綠柱石手鐲",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4134,
++      "itemNameTc": "乙太石榴石手鐲",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4142,
++      "itemNameTc": "乙太紫水晶手鐲",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4136,
++      "itemNameTc": "乙太透綠柱石手鐲",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4146,
++      "itemNameTc": "乙太白珍珠手鐲",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4138,
++      "itemNameTc": "乙太橄欖石手鐲",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4144,
++      "itemNameTc": "乙太海藍石手鐲",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4131,
++      "itemNameTc": "乙太野豬革手環",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4475,
++      "itemNameTc": "乙太金綠柱石戒指",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4469,
++      "itemNameTc": "乙太石榴石戒指",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4477,
++      "itemNameTc": "乙太紫水晶戒指",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4471,
++      "itemNameTc": "乙太透綠柱石戒指",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4481,
++      "itemNameTc": "乙太白珍珠戒指",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4473,
++      "itemNameTc": "乙太橄欖石戒指",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4479,
++      "itemNameTc": "乙太海藍石戒指",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4466,
++      "itemNameTc": "乙太秘銀戒指",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     }
++    ]
++   },
++   {
++    "fightIndex": 2,
++    "bossNamesEn": [
++     "Chimera"
++    ],
++    "items": [
++     {
++      "itemId": 31507,
++      "itemNameTc": "哭鳴長刃斧",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31511,
++      "itemNameTc": "哭鳴大劍",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31508,
++      "itemNameTc": "哭鳴戰戟",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31506,
++      "itemNameTc": "哭鳴虎爪",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31510,
++      "itemNameTc": "哭鳴匕首",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31509,
++      "itemNameTc": "哭鳴複合弓",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31512,
++      "itemNameTc": "哭鳴步槍",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31514,
++      "itemNameTc": "哭鳴長杖",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31515,
++      "itemNameTc": "哭鳴魔導書",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31513,
++      "itemNameTc": "哭鳴根杖",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31516,
++      "itemNameTc": "哭鳴天球儀",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31499,
++      "itemNameTc": "征服者高筒靴",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 3846,
++      "itemNameTc": "工程師護腿",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31503,
++      "itemNameTc": "占卜狩獵靴",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 38474,
++      "itemNameTc": "哭鳴騎士武具（38級）",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31673,
++      "itemNameTc": "管弦樂琴樂譜：憎惡",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     }
++    ]
++   }
++  ],
++  "mapCoffers": [
++   {
++    "treasureIndex": -1,
++    "mapXY": [
++     null,
++     null
++    ],
++    "items": [
++     {
++      "itemId": 9796,
++      "itemNameTc": "九宮幻卡：奇美拉",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     }
++    ]
++   },
++   {
++    "treasureIndex": 0,
++    "mapXY": [
++     "16.0",
++     "9.9"
++    ],
++    "items": [
++     {
++      "itemId": 3136,
++      "itemNameTc": "先知僧袍",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31499,
++      "itemNameTc": "征服者高筒靴",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 3846,
++      "itemNameTc": "工程師護腿",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31503,
++      "itemNameTc": "占卜狩獵靴",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4240,
++      "itemNameTc": "乙太金綠柱石耳墜",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4234,
++      "itemNameTc": "乙太石榴石耳墜",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4242,
++      "itemNameTc": "乙太紫水晶耳墜",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4236,
++      "itemNameTc": "乙太透綠柱石耳墜",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4246,
++      "itemNameTc": "乙太白珍珠耳墜",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4238,
++      "itemNameTc": "乙太橄欖石耳墜",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4244,
++      "itemNameTc": "乙太海藍石耳墜",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4346,
++      "itemNameTc": "乙太金綠柱石項環",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4340,
++      "itemNameTc": "乙太石榴石項環",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4348,
++      "itemNameTc": "乙太紫水晶項環",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4342,
++      "itemNameTc": "乙太透綠柱石項環",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4352,
++      "itemNameTc": "乙太白珍珠項環",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4344,
++      "itemNameTc": "乙太橄欖石項環",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4350,
++      "itemNameTc": "乙太海藍石項環",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4338,
++      "itemNameTc": "乙太狼牙項鍊",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     }
++    ]
++   },
++   {
++    "treasureIndex": 1,
++    "mapXY": [
++     "16.7",
++     "7.2"
++    ],
++    "items": [
++     {
++      "itemId": 2783,
++      "itemNameTc": "征服者頭盔",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 2782,
++      "itemNameTc": "偷獵者狩獵帽",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 2781,
++      "itemNameTc": "占卜帽",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31498,
++      "itemNameTc": "征服者臂甲",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 3618,
++      "itemNameTc": "獵戶弓術手套",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31501,
++      "itemNameTc": "占卜半指手套",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     }
++    ]
++   },
++   {
++    "treasureIndex": 2,
++    "mapXY": [
++     "8.8",
++     "6.8"
++    ],
++    "items": [
++     {
++      "itemId": 3135,
++      "itemNameTc": "柯柯盧恩暗甲鎧",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 3134,
++      "itemNameTc": "偷獵者束腰獵衣",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 3133,
++      "itemNameTc": "忠臣外袍",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 3401,
++      "itemNameTc": "聖騎士軟甲褲",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31500,
++      "itemNameTc": "偷獵者腿套",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31502,
++      "itemNameTc": "占卜束膝褲",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     }
++    ]
++   },
++   {
++    "treasureIndex": 3,
++    "mapXY": [
++     "6.5",
++     "9.7"
++    ],
++    "items": [
++     {
++      "itemId": 31507,
++      "itemNameTc": "哭鳴長刃斧",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31511,
++      "itemNameTc": "哭鳴大劍",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31508,
++      "itemNameTc": "哭鳴戰戟",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31506,
++      "itemNameTc": "哭鳴虎爪",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31510,
++      "itemNameTc": "哭鳴匕首",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31509,
++      "itemNameTc": "哭鳴複合弓",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31512,
++      "itemNameTc": "哭鳴步槍",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31514,
++      "itemNameTc": "哭鳴長杖",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31515,
++      "itemNameTc": "哭鳴魔導書",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31513,
++      "itemNameTc": "哭鳴根杖",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31516,
++      "itemNameTc": "哭鳴天球儀",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 38474,
++      "itemNameTc": "哭鳴騎士武具（38級）",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     }
++    ]
++   }
++  ],
++  "bossCofferNote": "fightIndex order vs boss order is INFERRED (Garland fight order); the item pools are community data, not TC-verified; per-item probability OPEN",
++  "rewardParameters": {
++   "finalBossExp": 37850,
++   "bossExp": [
++    16820,
++    29440,
++    0,
++    0,
++    0
++   ],
++   "clearExp": 84100,
++   "clearGil": 1500,
++   "label": "pack row of the TC InstanceContent sheet (MEASURED-static value, column meaning INFERRED)"
++  }
++ },
++ "open": [
++  "arrival PopRange",
++  "HP of every boss (no source)",
++  "death-to-clear trigger and clear banner",
++  "chest distribution and returned reward",
++  "which boss-layer point belongs to which fight"
++ ],
++ "versionFinding": {
++  "rule": "7.3 Cutter's Cry uses the BossmodReborn ids (Action rows 44226-44245 exist in the TC sheet; AkuTrack saw bases 18683-18689). The old module ids and Sapphire bases are superseded.",
++  "legacy": "legacy pre-7.3 module (bossmod_original, ids 529/531/1101.. and Sapphire 3.3 bases 1334/1612/1606): superseded, kept only as a record",
++  "legacyBasesInSpawnFile": [
++   1334,
++   1610,
++   1611,
++   1612,
++   1606,
++   1607,
++   1608,
++   1609
++  ],
++  "web": "consolegameswiki Cutter's Cry: boss page marked outdated as of 7.3; Princess adds spawn on a timer (4 Soldiers, then 1 Guard, then 1 Marshal) -- web-sourced, to verify"
++ }
++}
+diff --git a/data/original-client/encounters/e28-arr-d2/enc-57.json b/data/original-client/encounters/e28-arr-d2/enc-57.json
+new file mode 100644
+index 0000000..68b0b4c
+--- /dev/null
++++ b/data/original-client/encounters/e28-arr-d2/enc-57.json
+@@ -0,0 +1,983 @@
++{
++ "schemaVersion": 1,
++ "tool": "enc-arr-d2/2026-12-12.1",
++ "cfc": 57,
++ "territoryType": 1046,
++ "bg": "s1fa",
++ "registered": false,
++ "enabled": false,
++ "status": "candidate-data; engineering only; nothing seen in the client; inert (nothing reads this folder)",
++ "placementSource": "data/original-client/spawns/encounters/1046.json (schema original-client-spawns-arr/2026-12-06.1)",
++ "bosses": [
++  {
++   "order": 1,
++   "key": "titan",
++   "role": "final",
++   "bnpcName": 1801,
++   "tcName": "泰坦",
++   "nameSource": "tc_sheet:BNpcName column 0 (MEASURED-static)",
++   "creditBases": [
++    246
++   ],
++   "creditBasesTier": "INFERRED",
++   "creditBaseSheet": {
++    "modelChara": 306,
++    "rank": 2
++   },
++   "rejectedForDeathCredit": [
++    {
++     "base": 434,
++     "sheet": {
++      "modelChara": 480,
++      "rank": 0
++     }
++    }
++   ],
++   "placement": {
++    "file": "data/original-client/spawns/encounters/1046.json",
++    "group": "1046.ambient.1801.246",
++    "layers": [
++     "LVD_BNPC_01"
++    ],
++    "count": 1,
++    "instanceIds": [
++     4039257
++    ],
++    "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++   },
++   "hp": {
++    "value": null,
++    "label": "OPEN",
++    "note": "no HP observation for this territory/name in the pack (hp tables cover field maps only) and no Kawari planmap drop-in for f1r1/f1d2/w1r1/s1fa; never derived. Server falls back to its level-scaled boss HP (implementation_choice, not set here)."
++   },
++   "abilities": [
++    {
++     "actionId": 641,
++     "name": "岩石破壞者",
++     "sourceSymbol": "RockBuster",
++     "caster": "Boss",
++     "castSeconds": 0.0,
++     "recastSeconds": 0.0,
++     "castType": 3,
++     "rangeRaw": 0,
++     "effectRange": 6,
++     "xAxisModifier": 0,
++     "omenPath": null,
++     "isAuto": false,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Trial/T02TitanN/T02TitanN.cs:15 RockBuster (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "cone",
++     "radius": 6.0,
++     "angle": 90.0,
++     "angleSource": "default 90 (INFERRED)",
++     "origin": "self"
++    },
++    {
++     "actionId": 642,
++     "name": "激震",
++     "sourceSymbol": "Tumult",
++     "caster": "Boss",
++     "castSeconds": 0.0,
++     "recastSeconds": 0.0,
++     "castType": 2,
++     "rangeRaw": 0,
++     "effectRange": 100,
++     "xAxisModifier": 0,
++     "omenPath": null,
++     "isAuto": false,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Trial/T02TitanN/T02TitanN.cs:14 Tumult (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "circle",
++     "radius": 100.0,
++     "origin": "self"
++    },
++    {
++     "actionId": 644,
++     "name": "大地重壓",
++     "sourceSymbol": "WeightOfTheLand",
++     "caster": "Boss",
++     "castSeconds": 3.0,
++     "recastSeconds": 0.0,
++     "castType": 1,
++     "rangeRaw": 100,
++     "effectRange": 0,
++     "xAxisModifier": 0,
++     "omenPath": null,
++     "isAuto": false,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Trial/T02TitanN/T02TitanN.cs:21 WeightOfTheLand (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "single",
++     "radius": 100.0,
++     "origin": "target"
++    },
++    {
++     "actionId": 645,
++     "name": "花崗岩牢獄",
++     "sourceSymbol": "RockThrow",
++     "caster": "Boss",
++     "castSeconds": 0.0,
++     "recastSeconds": 0.0,
++     "castType": 1,
++     "rangeRaw": 100,
++     "effectRange": 0,
++     "xAxisModifier": 0,
++     "omenPath": null,
++     "isAuto": false,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Trial/T02TitanN/T02TitanN.cs:18 RockThrow (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "single",
++     "radius": 100.0,
++     "origin": "target"
++    },
++    {
++     "actionId": 650,
++     "name": "地裂",
++     "sourceSymbol": "Landslide",
++     "caster": "Boss",
++     "castSeconds": 3.0,
++     "recastSeconds": 0.0,
++     "castType": 4,
++     "rangeRaw": 0,
++     "effectRange": 35,
++     "xAxisModifier": 6,
++     "omenPath": "m0098sp07cx0t",
++     "isAuto": false,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Trial/T02TitanN/T02TitanN.cs:17 Landslide (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "line",
++     "radius": 35.0,
++     "width": 6.0,
++     "origin": "self"
++    },
++    {
++     "actionId": 651,
++     "name": "大地撞擊",
++     "sourceSymbol": "Geocrush",
++     "caster": "Boss",
++     "castSeconds": 4.5,
++     "recastSeconds": 0.0,
++     "castType": 2,
++     "rangeRaw": 0,
++     "effectRange": 27,
++     "xAxisModifier": 0,
++     "omenPath": "gl_shipimpact1f",
++     "isAuto": false,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Trial/T02TitanN/T02TitanN.cs:16 Geocrush (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "circle",
++     "radius": 27.0,
++     "origin": "self"
++    },
++    {
++     "actionId": 652,
++     "name": "大地之怒",
++     "sourceSymbol": "EarthenFury",
++     "caster": "Boss",
++     "castSeconds": 0.0,
++     "recastSeconds": 0.0,
++     "castType": 2,
++     "rangeRaw": 0,
++     "effectRange": 100,
++     "xAxisModifier": 0,
++     "omenPath": null,
++     "isAuto": false,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Trial/T02TitanN/T02TitanN.cs:20 EarthenFury (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "circle",
++     "radius": 100.0,
++     "origin": "self"
++    },
++    {
++     "actionId": 872,
++     "name": "攻擊",
++     "sourceSymbol": "AutoAttack",
++     "caster": "Boss",
++     "castSeconds": 0.0,
++     "recastSeconds": 0.0,
++     "castType": 1,
++     "rangeRaw": 3,
++     "effectRange": 0,
++     "xAxisModifier": 0,
++     "omenPath": null,
++     "isAuto": true,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Trial/T02TitanN/T02TitanN.cs:13 AutoAttack (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "single",
++     "radius": 3.0,
++     "origin": "target"
++    },
++    {
++     "actionId": 973,
++     "name": "大地重壓",
++     "sourceSymbol": "WeightOfTheLandAOE",
++     "caster": "Helper",
++     "castSeconds": 3.5,
++     "recastSeconds": 0.0,
++     "castType": 2,
++     "rangeRaw": 100,
++     "effectRange": 6,
++     "xAxisModifier": 0,
++     "omenPath": "m0098sp04cx0t",
++     "isAuto": false,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Trial/T02TitanN/T02TitanN.cs:22 WeightOfTheLandAOE (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "circle",
++     "radius": 6.0,
++     "origin": "target"
++    },
++    {
++     "actionId": 28799,
++     "name": "花崗岩墳墓",
++     "sourceSymbol": "GraniteSepulchre",
++     "caster": "GraniteGaol",
++     "castSeconds": 15.0,
++     "recastSeconds": 0.0,
++     "castType": 6,
++     "rangeRaw": 0,
++     "effectRange": 0,
++     "xAxisModifier": 0,
++     "omenPath": null,
++     "isAuto": false,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Trial/T02TitanN/T02TitanN.cs:19 GraniteSepulchre (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "arena-wide",
++     "radius": 0.0,
++     "origin": "self",
++     "note": "CastType 6 special / unavoidable (INFERRED meaning)"
++    }
++   ],
++   "supersededAbilities": [],
++   "adds": [
++    {
++     "bnpcName": 1802,
++     "tcName": "泰坦的核心",
++     "base": 1507,
++     "baseSheet": {
++      "modelChara": 484,
++      "rank": 2
++     },
++     "mayRaiseBossDown": false,
++     "placement": {
++      "file": "data/original-client/spawns/encounters/1046.json",
++      "observedClusters": [
++       {
++        "groupKey": "obs:1046:1802:1507",
++        "centroids": [
++         [
++          -0.106,
++          -0.0001,
++          -1.7181
++         ]
++        ],
++        "tier": "observation_cluster"
++       }
++      ]
++     },
++     "trigger": "OPEN: trigger/threshold not evidenced locally"
++    },
++    {
++     "bnpcName": 1804,
++     "tcName": "花崗石牢",
++     "base": 1444,
++     "baseSheet": {
++      "modelChara": 249,
++      "rank": 0
++     },
++     "mayRaiseBossDown": false,
++     "placement": {
++      "file": "data/original-client/spawns/encounters/1046.json",
++      "group": "1046.ambient.1804.1444",
++      "layers": [
++       "LVD_BNPC_01"
++      ],
++      "count": 1,
++      "instanceIds": [
++       4249552
++      ],
++      "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++     },
++     "trigger": "OPEN: trigger/threshold not evidenced locally"
++    }
++   ],
++   "timeline": {
++    "mode": "phased",
++    "label": "INFERRED: cactbot titan-nm.txt (global edition, UNVERIFIED for 7.3); anchors are sync clocks, not combat time; each phase is entered on its anchor cast",
++    "phases": [
++     {
++      "phase": "phase1",
++      "anchorClockSeconds": 0,
++      "anchorMeaning": "combat start",
++      "events": [
++       {
++        "offsetSeconds": 5,
++        "label": "Rock Buster",
++        "actionId": 641,
++        "cactbotLine": 10,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 7,
++        "label": "Tumult",
++        "actionId": 642,
++        "cactbotLine": 11,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 16.1,
++        "label": "Tumult",
++        "actionId": 642,
++        "cactbotLine": 12,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 19.2,
++        "label": "Rock Buster",
++        "actionId": 641,
++        "cactbotLine": 13,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 25.2,
++        "label": "Tumult",
++        "actionId": 642,
++        "cactbotLine": 14,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 32.3,
++        "label": "Rock Buster",
++        "actionId": 641,
++        "cactbotLine": 16,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 34.3,
++        "label": "Tumult",
++        "actionId": 642,
++        "cactbotLine": 17,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 43.4,
++        "label": "Tumult",
++        "actionId": 642,
++        "cactbotLine": 18,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 46.5,
++        "label": "Rock Buster",
++        "actionId": 641,
++        "cactbotLine": 19,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 52.5,
++        "label": "Tumult",
++        "actionId": 642,
++        "cactbotLine": 20,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 59.6,
++        "label": "Rock Buster",
++        "actionId": 641,
++        "cactbotLine": 22,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 61.6,
++        "label": "Tumult",
++        "actionId": 642,
++        "cactbotLine": 23,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 70.7,
++        "label": "Tumult",
++        "actionId": 642,
++        "cactbotLine": 24,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 73.8,
++        "label": "Rock Buster",
++        "actionId": 641,
++        "cactbotLine": 25,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 79.8,
++        "label": "Tumult",
++        "actionId": 642,
++        "cactbotLine": 26,
++        "times": 1
++       }
++      ],
++      "loop": {
++       "fromOffsetSeconds": 52.5,
++       "toOffsetSeconds": 25.2,
++       "label": "cactbot jump: repeat the block between the two offsets"
++      }
++     },
++     {
++      "phase": "phase2",
++      "anchorClockSeconds": 200,
++      "anchorMeaning": "Geocrush cast start (StartsUsing 28B)",
++      "events": [
++       {
++        "offsetSeconds": 3,
++        "label": "Geocrush",
++        "actionId": 651,
++        "cactbotLine": 30,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 11.6,
++        "label": "Landslide",
++        "actionId": 650,
++        "cactbotLine": 32,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 17.8,
++        "label": "Rock Buster",
++        "actionId": 641,
++        "cactbotLine": 33,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 21.8,
++        "label": "Tumult",
++        "actionId": 642,
++        "cactbotLine": 34,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 29.1,
++        "label": "Landslide",
++        "actionId": 650,
++        "cactbotLine": 35,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 35.3,
++        "label": "Rock Buster",
++        "actionId": 641,
++        "cactbotLine": 36,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 39.3,
++        "label": "Tumult",
++        "actionId": 642,
++        "cactbotLine": 37,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 46.6,
++        "label": "Landslide",
++        "actionId": 650,
++        "cactbotLine": 39,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 52.8,
++        "label": "Rock Buster",
++        "actionId": 641,
++        "cactbotLine": 40,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 56.8,
++        "label": "Tumult",
++        "actionId": 642,
++        "cactbotLine": 41,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 64.1,
++        "label": "Landslide",
++        "actionId": 650,
++        "cactbotLine": 42,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 70.2,
++        "label": "Rock Buster",
++        "actionId": 641,
++        "cactbotLine": 43,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 74.2,
++        "label": "Tumult",
++        "actionId": 642,
++        "cactbotLine": 44,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 81.6,
++        "label": "Landslide",
++        "actionId": 650,
++        "cactbotLine": 47,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 87.8,
++        "label": "Rock Buster",
++        "actionId": 641,
++        "cactbotLine": 48,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 91.8,
++        "label": "Tumult",
++        "actionId": 642,
++        "cactbotLine": 49,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 99.1,
++        "label": "Landslide",
++        "actionId": 650,
++        "cactbotLine": 50,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 105.2,
++        "label": "Rock Buster",
++        "actionId": 641,
++        "cactbotLine": 51,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 109.2,
++        "label": "Tumult",
++        "actionId": 642,
++        "cactbotLine": 52,
++        "times": 1
++       }
++      ],
++      "loop": {
++       "fromOffsetSeconds": 74.2,
++       "toOffsetSeconds": 39.3,
++       "label": "cactbot jump: repeat the block between the two offsets"
++      }
++     },
++     {
++      "phase": "phase3",
++      "anchorClockSeconds": 400,
++      "anchorMeaning": "Geocrush cast start (StartsUsing 28B)",
++      "events": [
++       {
++        "offsetSeconds": 3,
++        "label": "Geocrush",
++        "actionId": 651,
++        "cactbotLine": 56,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 13.6,
++        "label": "Rock Throw",
++        "actionId": 645,
++        "cactbotLine": 57,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 21.5,
++        "label": "Landslide",
++        "actionId": 650,
++        "cactbotLine": 58,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 27.6,
++        "label": "Rock Buster",
++        "actionId": 641,
++        "cactbotLine": 59,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 31.6,
++        "label": "Tumult",
++        "actionId": 642,
++        "cactbotLine": 60,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 35.1,
++        "label": "Rock Throw",
++        "actionId": 645,
++        "cactbotLine": 61,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 42.9,
++        "label": "Landslide",
++        "actionId": 650,
++        "cactbotLine": 62,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 49.1,
++        "label": "Rock Buster",
++        "actionId": 641,
++        "cactbotLine": 63,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 53.1,
++        "label": "Tumult",
++        "actionId": 642,
++        "cactbotLine": 64,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 64.6,
++        "label": "Landslide",
++        "actionId": 650,
++        "cactbotLine": 65,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 73.6,
++        "label": "Enrage",
++        "actionId": null,
++        "cactbotLine": 66,
++        "times": 1
++       }
++      ],
++      "loop": null
++     },
++     {
++      "phase": "phase4",
++      "anchorClockSeconds": 600,
++      "anchorMeaning": "Earthen Fury cast start (StartsUsing 28C)",
++      "events": [
++       {
++        "offsetSeconds": 1.1,
++        "label": "Earthen Fury",
++        "actionId": 652,
++        "cactbotLine": 70,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 14.1,
++        "label": "Landslide",
++        "actionId": 650,
++        "cactbotLine": 72,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 20.2,
++        "label": "Rock Buster",
++        "actionId": 641,
++        "cactbotLine": 73,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 24.2,
++        "label": "Weight Of The Land",
++        "actionId": 644,
++        "cactbotLine": 74,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 30.3,
++        "label": "Tumult x2",
++        "actionId": 642,
++        "cactbotLine": 75,
++        "times": 2
++       },
++       {
++        "offsetSeconds": 36.5,
++        "label": "Rock Throw",
++        "actionId": 645,
++        "cactbotLine": 76,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 43.6,
++        "label": "Landslide",
++        "actionId": 650,
++        "cactbotLine": 77,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 49.7,
++        "label": "Rock Buster",
++        "actionId": 641,
++        "cactbotLine": 78,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 53.7,
++        "label": "Weight Of The Land",
++        "actionId": 644,
++        "cactbotLine": 79,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 59.8,
++        "label": "Tumult x2",
++        "actionId": 642,
++        "cactbotLine": 80,
++        "times": 2
++       },
++       {
++        "offsetSeconds": 67,
++        "label": "Rock Throw",
++        "actionId": 645,
++        "cactbotLine": 81,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 74.1,
++        "label": "Landslide",
++        "actionId": 650,
++        "cactbotLine": 83,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 80.2,
++        "label": "Rock Buster",
++        "actionId": 641,
++        "cactbotLine": 84,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 84.2,
++        "label": "Weight Of The Land",
++        "actionId": 644,
++        "cactbotLine": 85,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 90.3,
++        "label": "Tumult x2",
++        "actionId": 642,
++        "cactbotLine": 86,
++        "times": 2
++       },
++       {
++        "offsetSeconds": 96.5,
++        "label": "Rock Throw",
++        "actionId": 645,
++        "cactbotLine": 87,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 103.6,
++        "label": "Landslide",
++        "actionId": 650,
++        "cactbotLine": 88,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 109.7,
++        "label": "Rock Buster",
++        "actionId": 641,
++        "cactbotLine": 89,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 113.7,
++        "label": "Weight Of The Land",
++        "actionId": 644,
++        "cactbotLine": 90,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 119.8,
++        "label": "Tumult x2",
++        "actionId": 642,
++        "cactbotLine": 91,
++        "times": 2
++       },
++       {
++        "offsetSeconds": 127,
++        "label": "Rock Throw",
++        "actionId": 645,
++        "cactbotLine": 92,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 134.1,
++        "label": "Landslide",
++        "actionId": 650,
++        "cactbotLine": 94,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 140.2,
++        "label": "Rock Buster",
++        "actionId": 641,
++        "cactbotLine": 95,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 144.2,
++        "label": "Weight Of The Land",
++        "actionId": 644,
++        "cactbotLine": 96,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 150.3,
++        "label": "Tumult x2",
++        "actionId": 642,
++        "cactbotLine": 97,
++        "times": 2
++       },
++       {
++        "offsetSeconds": 156.5,
++        "label": "Rock Throw",
++        "actionId": 645,
++        "cactbotLine": 98,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 163.6,
++        "label": "Landslide",
++        "actionId": 650,
++        "cactbotLine": 99,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 169.7,
++        "label": "Rock Buster",
++        "actionId": 641,
++        "cactbotLine": 100,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 173.7,
++        "label": "Weight Of The Land",
++        "actionId": 644,
++        "cactbotLine": 101,
++        "times": 1
++       },
++       {
++        "offsetSeconds": 179.8,
++        "label": "Tumult x2",
++        "actionId": 642,
++        "cactbotLine": 102,
++        "times": 2
++       },
++       {
++        "offsetSeconds": 187,
++        "label": "Rock Throw",
++        "actionId": 645,
++        "cactbotLine": 103,
++        "times": 1
++       }
++      ],
++      "loop": {
++       "fromOffsetSeconds": 127,
++       "toOffsetSeconds": 67,
++       "label": "cactbot jump: repeat the block between the two offsets"
++      }
++     }
++    ],
++    "phaseTriggers": {
++     "phase2": "web-sourced, to verify: about 80% HP (consolegameswiki The Navel)",
++     "phase3": "web-sourced, to verify: about 50% HP; heart (泰坦的核心) phase, kill it before the enrage",
++     "phase4": "after the heart dies (Earthen Fury cast)"
++    },
++    "enrage": {
++     "offsetSeconds": 73.6,
++     "fromPhase": "phase3",
++     "label": "INFERRED cactbot label \"Enrage\" 473.6 minus anchor 400"
++    }
++   },
++   "note": null
++  }
++ ],
++ "trash": [
++  {
++   "group": "1046.ambient.1804.1444",
++   "bnpcName": 1804,
++   "tcName": "花崗石牢",
++   "bnpcBase": 1444,
++   "baseSheet": {
++    "modelChara": 249,
++    "rank": 0
++   },
++   "level": [
++    34,
++    34
++   ],
++   "count": 1,
++   "layers": [
++    "LVD_BNPC_01"
++   ],
++   "instanceIds": [
++    4249552
++   ],
++   "monsterSkillsRow": false,
++   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++  }
++ ],
++ "winCondition": {
++  "clear": "boss-down of every creditBases entry of the bosses with role final (here: 泰坦)",
++  "midBosses": [],
++  "deathToClearTrigger": "OPEN (no local source; see blk-duty-bosses / duty-1..3)",
++  "registered": false
++ },
++ "loot": {
++  "bossCoffers": [],
++  "mapCoffers": [],
++  "bossCofferNote": "fightIndex order vs boss order is INFERRED (Garland fight order); the item pools are community data, not TC-verified; per-item probability OPEN",
++  "rewardParameters": {
++   "finalBossExp": 366,
++   "bossExp": [
++    0,
++    0,
++    0,
++    0,
++    0
++   ],
++   "clearExp": 0,
++   "clearGil": 0,
++   "label": "pack row of the TC InstanceContent sheet (MEASURED-static value, column meaning INFERRED)"
++  }
++ },
++ "open": [
++  "arrival PopRange",
++  "HP of every boss (no source)",
++  "death-to-clear trigger and clear banner",
++  "chest distribution and returned reward",
++  "which boss-layer point belongs to which fight"
++ ]
++}
+diff --git a/data/original-client/encounters/e28-arr-d2/enc-6.json b/data/original-client/encounters/e28-arr-d2/enc-6.json
+new file mode 100644
+index 0000000..225d84e
+--- /dev/null
++++ b/data/original-client/encounters/e28-arr-d2/enc-6.json
+@@ -0,0 +1,1622 @@
++{
++ "schemaVersion": 1,
++ "tool": "enc-arr-d2/2026-12-12.1",
++ "cfc": 6,
++ "territoryType": 1040,
++ "bg": "f1d2",
++ "registered": false,
++ "enabled": false,
++ "status": "candidate-data; engineering only; nothing seen in the client; inert (nothing reads this folder)",
++ "placementSource": "data/original-client/spawns/encounters/1040.json (schema original-client-spawns-arr/2026-12-06.1)",
++ "bosses": [
++  {
++   "order": 1,
++   "key": "claviger",
++   "role": "boss",
++   "bnpcName": 423,
++   "tcName": "隨從女工",
++   "nameSource": "tc_sheet:BNpcName column 0 (MEASURED-static)",
++   "creditBases": [
++    272
++   ],
++   "creditBasesTier": "INFERRED",
++   "creditBaseSheet": {
++    "modelChara": 18,
++    "rank": 6
++   },
++   "rejectedForDeathCredit": [],
++   "placement": {
++    "file": "data/original-client/spawns/encounters/1040.json",
++    "group": "1040.ambient.423.272",
++    "layers": [
++     "LVD_BNPC_01"
++    ],
++    "count": 1,
++    "instanceIds": [
++     3633770
++    ],
++    "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++   },
++   "hp": {
++    "value": null,
++    "label": "OPEN",
++    "note": "no HP observation for this territory/name in the pack (hp tables cover field maps only) and no Kawari planmap drop-in for f1r1/f1d2/w1r1/s1fa; never derived. Server falls back to its level-scaled boss HP (implementation_choice, not set here)."
++   },
++   "abilities": [
++    {
++     "actionId": 489,
++     "name": "甜鋼",
++     "sourceSymbol": "SweetSteel",
++     "caster": "Boss",
++     "castSeconds": 0.0,
++     "recastSeconds": 6.0,
++     "castType": 3,
++     "rangeRaw": 0,
++     "effectRange": 6,
++     "xAxisModifier": 0,
++     "omenPath": null,
++     "isAuto": false,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D06Haukke/D061ManorClaviger.cs:11 SweetSteel (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "cone",
++     "radius": 6.0,
++     "angle": 90.0,
++     "angleSource": "default 90 (INFERRED)",
++     "origin": "self"
++    },
++    {
++     "actionId": 705,
++     "name": "暗黑霧",
++     "sourceSymbol": "DarkMist",
++     "caster": "Boss",
++     "castSeconds": 4.0,
++     "recastSeconds": 40.0,
++     "castType": 5,
++     "rangeRaw": 0,
++     "effectRange": 8,
++     "xAxisModifier": 0,
++     "omenPath": "general_1bf",
++     "isAuto": false,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D06Haukke/D061ManorClaviger.cs:13 DarkMist (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "circle",
++     "radius": 8.0,
++     "origin": "self",
++     "hitboxAdd": true
++    },
++    {
++     "actionId": 855,
++     "name": "虛空・中火焰",
++     "sourceSymbol": "VoidFire2",
++     "caster": "Boss",
++     "castSeconds": 3.0,
++     "recastSeconds": 15.0,
++     "castType": 2,
++     "rangeRaw": 25,
++     "effectRange": 5,
++     "xAxisModifier": 0,
++     "omenPath": "general_1bf",
++     "isAuto": false,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D06Haukke/D061ManorClaviger.cs:12 VoidFire2 (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "circle",
++     "radius": 5.0,
++     "origin": "target"
++    },
++    {
++     "actionId": 870,
++     "name": "攻擊",
++     "sourceSymbol": "AutoAttack",
++     "caster": "Boss",
++     "castSeconds": 0.0,
++     "recastSeconds": 0.0,
++     "castType": 1,
++     "rangeRaw": 3,
++     "effectRange": 0,
++     "xAxisModifier": 0,
++     "omenPath": null,
++     "isAuto": true,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D06Haukke/D061ManorClaviger.cs:10 AutoAttack (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "single",
++     "radius": 3.0,
++     "origin": "target"
++    }
++   ],
++   "supersededAbilities": [],
++   "adds": [],
++   "timeline": {
++    "mode": "fallback",
++    "label": "改編 fallback",
++    "rule": "auto-attack (id 870/872 row if listed, else generic) + every listed non-auto ability on its sheet recast, floor 10 s between skills (implementation_choice, mirrors MonsterSkillTable.MinimumSkillRecast)",
++    "order": "OPEN: no local timeline; BossMod modules carry components only (state order is not runtime order)"
++   },
++   "note": null
++  },
++  {
++   "order": 2,
++   "key": "steward",
++   "role": "boss",
++   "bnpcName": 427,
++   "tcName": "莊園的總管",
++   "nameSource": "tc_sheet:BNpcName column 0 (MEASURED-static)",
++   "creditBases": [
++    274
++   ],
++   "creditBasesTier": "INFERRED",
++   "creditBaseSheet": {
++    "modelChara": 17,
++    "rank": 6
++   },
++   "rejectedForDeathCredit": [],
++   "placement": {
++    "file": "data/original-client/spawns/encounters/1040.json",
++    "group": "1040.ambient.427.274",
++    "layers": [
++     "LVD_BNPC_01"
++    ],
++    "count": 1,
++    "instanceIds": [
++     3633633
++    ],
++    "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++   },
++   "hp": {
++    "value": null,
++    "label": "OPEN",
++    "note": "no HP observation for this territory/name in the pack (hp tables cover field maps only) and no Kawari planmap drop-in for f1r1/f1d2/w1r1/s1fa; never derived. Server falls back to its level-scaled boss HP (implementation_choice, not set here)."
++   },
++   "abilities": [
++    {
++     "actionId": 341,
++     "name": "地獄揮",
++     "sourceSymbol": "HellSlash",
++     "caster": "Boss",
++     "castSeconds": 0.0,
++     "recastSeconds": 6.0,
++     "castType": 1,
++     "rangeRaw": 3,
++     "effectRange": 0,
++     "xAxisModifier": 0,
++     "omenPath": null,
++     "isAuto": false,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D06Haukke/D062ManorSteward.cs:16 HellSlash (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "single",
++     "radius": 3.0,
++     "origin": "target"
++    },
++    {
++     "actionId": 859,
++     "name": "冰棘屏障",
++     "sourceSymbol": "IceSpikes",
++     "caster": "Boss",
++     "castSeconds": 3.0,
++     "recastSeconds": 30.0,
++     "castType": 1,
++     "rangeRaw": 3,
++     "effectRange": 0,
++     "xAxisModifier": 0,
++     "omenPath": null,
++     "isAuto": false,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D06Haukke/D062ManorSteward.cs:20 IceSpikes (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "single",
++     "radius": 3.0,
++     "origin": "target"
++    },
++    {
++     "actionId": 860,
++     "name": "吸魂",
++     "sourceSymbol": "SoulDrain",
++     "caster": "Boss",
++     "castSeconds": 4.0,
++     "recastSeconds": 25.0,
++     "castType": 5,
++     "rangeRaw": 0,
++     "effectRange": 8,
++     "xAxisModifier": 0,
++     "omenPath": "general_1bf",
++     "isAuto": false,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D06Haukke/D062ManorSteward.cs:17 SoulDrain (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "circle",
++     "radius": 8.0,
++     "origin": "self",
++     "hitboxAdd": true
++    },
++    {
++     "actionId": 870,
++     "name": "攻擊",
++     "sourceSymbol": "AutoAttack",
++     "caster": "Boss",
++     "castSeconds": 0.0,
++     "recastSeconds": 0.0,
++     "castType": 1,
++     "rangeRaw": 3,
++     "effectRange": 0,
++     "xAxisModifier": 0,
++     "omenPath": null,
++     "isAuto": true,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D06Haukke/D062ManorSteward.cs:15 AutoAttack (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "single",
++     "radius": 3.0,
++     "origin": "target"
++    },
++    {
++     "actionId": 967,
++     "name": "暴雪",
++     "sourceSymbol": "Blizzard",
++     "caster": "Boss",
++     "castSeconds": 1.0,
++     "recastSeconds": 3.0,
++     "castType": 1,
++     "rangeRaw": 25,
++     "effectRange": 0,
++     "xAxisModifier": 0,
++     "omenPath": null,
++     "isAuto": false,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D06Haukke/D062ManorSteward.cs:21 Blizzard (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "single",
++     "radius": 25.0,
++     "origin": "target"
++    }
++   ],
++   "supersededAbilities": [],
++   "adds": [
++    {
++     "bnpcName": 426,
++     "tcName": "莊園的小丑",
++     "base": 273,
++     "baseSheet": {
++      "modelChara": 64,
++      "rank": 6
++     },
++     "mayRaiseBossDown": false,
++     "placement": {
++      "file": "data/original-client/spawns/encounters/1040.json",
++      "group": "1040.ambient.426.273",
++      "layers": [
++       "LVD_BNPC_01"
++      ],
++      "count": 1,
++      "instanceIds": [
++       3633631
++      ],
++      "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++     },
++     "trigger": "OPEN: trigger/threshold not evidenced locally"
++    }
++   ],
++   "timeline": {
++    "mode": "fallback",
++    "label": "改編 fallback",
++    "rule": "auto-attack (id 870/872 row if listed, else generic) + every listed non-auto ability on its sheet recast, floor 10 s between skills (implementation_choice, mirrors MonsterSkillTable.MinimumSkillRecast)",
++    "order": "OPEN: no local timeline; BossMod modules carry components only (state order is not runtime order)"
++   },
++   "note": null
++  },
++  {
++   "order": 3,
++   "key": "amandine",
++   "role": "final",
++   "bnpcName": 422,
++   "tcName": "阿芒迪娜女士",
++   "nameSource": "tc_sheet:BNpcName column 0 (MEASURED-static)",
++   "creditBases": [
++    14504
++   ],
++   "creditBasesTier": "INFERRED",
++   "creditBaseSheet": {
++    "modelChara": 18,
++    "rank": 2
++   },
++   "rejectedForDeathCredit": [
++    {
++     "base": 255,
++     "sheet": {
++      "modelChara": 18,
++      "rank": 2
++     }
++    }
++   ],
++   "placement": {
++    "file": "data/original-client/spawns/encounters/1040.json",
++    "observedClusters": [
++     {
++      "groupKey": "obs:1040:422:14504",
++      "centroids": [
++       [
++        -9.5078,
++        17.0,
++        2.0577
++       ],
++       [
++        -0.5036,
++        16.9999,
++        -14.0231
++       ],
++       [
++        -0.5036,
++        17.0,
++        21.9882
++       ]
++      ],
++      "tier": "observation_cluster"
++     }
++    ]
++   },
++   "hp": {
++    "value": null,
++    "label": "OPEN",
++    "note": "no HP observation for this territory/name in the pack (hp tables cover field maps only) and no Kawari planmap drop-in for f1r1/f1d2/w1r1/s1fa; never derived. Server falls back to its level-scaled boss HP (implementation_choice, not set here)."
++   },
++   "abilities": [
++    {
++     "actionId": 870,
++     "name": "攻擊",
++     "sourceSymbol": "AutoAttackAdd",
++     "caster": "Handmaiden",
++     "castSeconds": 0.0,
++     "recastSeconds": 0.0,
++     "castType": 1,
++     "rangeRaw": 3,
++     "effectRange": 0,
++     "xAxisModifier": 0,
++     "omenPath": null,
++     "isAuto": true,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D06Haukke/D063LadyAmandine.cs:23 AutoAttackAdd (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "single",
++     "radius": 3.0,
++     "origin": "target"
++    },
++    {
++     "actionId": 28640,
++     "name": "召喚妖異",
++     "sourceSymbol": "VoidCall",
++     "caster": "Boss",
++     "castSeconds": 4.0,
++     "recastSeconds": 0.0,
++     "castType": 1,
++     "rangeRaw": 0,
++     "effectRange": 0,
++     "xAxisModifier": 0,
++     "omenPath": null,
++     "isAuto": false,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D06Haukke/D063LadyAmandine.cs:15 VoidCall (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "single",
++     "radius": 3.0,
++     "origin": "target"
++    },
++    {
++     "actionId": 28641,
++     "name": "石膚",
++     "sourceSymbol": "Stoneskin",
++     "caster": "Handmaiden",
++     "castSeconds": 5.0,
++     "recastSeconds": 0.0,
++     "castType": 1,
++     "rangeRaw": 100,
++     "effectRange": 0,
++     "xAxisModifier": 0,
++     "omenPath": null,
++     "isAuto": false,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D06Haukke/D063LadyAmandine.cs:25 Stoneskin (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "single",
++     "radius": 100.0,
++     "origin": "target"
++    },
++    {
++     "actionId": 28642,
++     "name": "劇毒觸擊",
++     "sourceSymbol": "ColdCaress",
++     "caster": "Handmaiden",
++     "castSeconds": 0.0,
++     "recastSeconds": 0.0,
++     "castType": 1,
++     "rangeRaw": 3,
++     "effectRange": 0,
++     "xAxisModifier": 0,
++     "omenPath": null,
++     "isAuto": false,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D06Haukke/D063LadyAmandine.cs:24 ColdCaress (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "single",
++     "radius": 3.0,
++     "origin": "target"
++    },
++    {
++     "actionId": 28643,
++     "name": "欺瞞霧",
++     "sourceSymbol": "BeguilingMistAOE",
++     "caster": "Boss",
++     "castSeconds": 0.0,
++     "recastSeconds": 0.0,
++     "castType": 2,
++     "rangeRaw": 0,
++     "effectRange": 100,
++     "xAxisModifier": 0,
++     "omenPath": null,
++     "isAuto": false,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D06Haukke/D063LadyAmandine.cs:18 BeguilingMistAOE (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "circle",
++     "radius": 100.0,
++     "origin": "self"
++    },
++    {
++     "actionId": 28644,
++     "name": "",
++     "sourceSymbol": "Teleport",
++     "caster": "Boss",
++     "castSeconds": 0.0,
++     "recastSeconds": 0.0,
++     "castType": 1,
++     "rangeRaw": 100,
++     "effectRange": 0,
++     "xAxisModifier": 0,
++     "omenPath": null,
++     "isAuto": false,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D06Haukke/D063LadyAmandine.cs:14 Teleport (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "single",
++     "radius": 100.0,
++     "origin": "target",
++     "nameNote": "TC sheet name is empty; BossMod symbol kept as sourceSymbol only"
++    },
++    {
++     "actionId": 28645,
++     "name": "虛空大雷電",
++     "sourceSymbol": "VoidThunder3",
++     "caster": "Boss",
++     "castSeconds": 5.0,
++     "recastSeconds": 0.0,
++     "castType": 1,
++     "rangeRaw": 100,
++     "effectRange": 0,
++     "xAxisModifier": 0,
++     "omenPath": null,
++     "isAuto": false,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D06Haukke/D063LadyAmandine.cs:19 VoidThunder3 (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "single",
++     "radius": 100.0,
++     "origin": "target"
++    },
++    {
++     "actionId": 28646,
++     "name": "暗黑霧",
++     "sourceSymbol": "DarkMist",
++     "caster": "Boss",
++     "castSeconds": 4.0,
++     "recastSeconds": 0.0,
++     "castType": 2,
++     "rangeRaw": 0,
++     "effectRange": 9,
++     "xAxisModifier": 0,
++     "omenPath": "general_1bf",
++     "isAuto": false,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D06Haukke/D063LadyAmandine.cs:16 DarkMist (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "circle",
++     "radius": 9.0,
++     "origin": "self"
++    },
++    {
++     "actionId": 28647,
++     "name": "",
++     "sourceSymbol": "AutoAttackBoss",
++     "caster": "Boss",
++     "castSeconds": 0.0,
++     "recastSeconds": 0.0,
++     "castType": 1,
++     "rangeRaw": 5,
++     "effectRange": 0,
++     "xAxisModifier": 0,
++     "omenPath": null,
++     "isAuto": true,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D06Haukke/D063LadyAmandine.cs:12 AutoAttackBoss (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "single",
++     "radius": 5.0,
++     "origin": "target",
++     "nameNote": "TC sheet name is empty; BossMod symbol kept as sourceSymbol only"
++    },
++    {
++     "actionId": 28648,
++     "name": "石化眼",
++     "sourceSymbol": "PetrifyingEye",
++     "caster": "Sentry",
++     "castSeconds": 5.0,
++     "recastSeconds": 0.0,
++     "castType": 2,
++     "rangeRaw": 0,
++     "effectRange": 55,
++     "xAxisModifier": 0,
++     "omenPath": "general_1bf",
++     "isAuto": false,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D06Haukke/D063LadyAmandine.cs:21 PetrifyingEye (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "circle",
++     "radius": 55.0,
++     "origin": "self"
++    },
++    {
++     "actionId": 28649,
++     "name": "欺瞞霧",
++     "sourceSymbol": "BeguilingMist",
++     "caster": "Boss",
++     "castSeconds": 3.9,
++     "recastSeconds": 0.0,
++     "castType": 1,
++     "rangeRaw": 0,
++     "effectRange": 0,
++     "xAxisModifier": 0,
++     "omenPath": null,
++     "isAuto": false,
++     "evidence": {
++      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
++      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D06Haukke/D063LadyAmandine.cs:17 BeguilingMist (commit 30dea8fa25)",
++      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
++     },
++     "shape": "single",
++     "radius": 3.0,
++     "origin": "target"
++    }
++   ],
++   "supersededAbilities": [],
++   "adds": [
++    {
++     "bnpcName": 428,
++     "tcName": "莊園的守衛",
++     "base": 14505,
++     "baseSheet": {
++      "modelChara": 167,
++      "rank": 0
++     },
++     "mayRaiseBossDown": false,
++     "placement": {
++      "file": "data/original-client/spawns/encounters/1040.json",
++      "observedClusters": [
++       {
++        "groupKey": "obs:1040:428:14505",
++        "centroids": [
++         [
++          -9.7509,
++          17.0,
++          4.5
++         ],
++         [
++          -4.5,
++          17.0,
++          -14.0
++         ],
++         [
++          -4.5,
++          17.0,
++          22.0
++         ]
++        ],
++        "tier": "observation_cluster"
++       }
++      ]
++     },
++     "trigger": "OPEN: trigger/threshold not evidenced locally"
++    },
++    {
++     "bnpcName": 424,
++     "tcName": "隨從女僕",
++     "base": 14506,
++     "baseSheet": {
++      "modelChara": 18,
++      "rank": 0
++     },
++     "mayRaiseBossDown": false,
++     "placement": {
++      "file": "data/original-client/spawns/encounters/1040.json",
++      "observedClusters": [
++       {
++        "groupKey": "obs:1040:424:14506",
++        "centroids": [
++         [
++          -4.7275,
++          17.0,
++          2.4796
++         ]
++        ],
++        "tier": "observation_cluster"
++       }
++      ]
++     },
++     "trigger": "OPEN: trigger/threshold not evidenced locally"
++    }
++   ],
++   "timeline": {
++    "mode": "fallback",
++    "label": "改編 fallback",
++    "rule": "auto-attack (id 870/872 row if listed, else generic) + every listed non-auto ability on its sheet recast, floor 10 s between skills (implementation_choice, mirrors MonsterSkillTable.MinimumSkillRecast)",
++    "order": "OPEN: no local timeline; BossMod modules carry components only (state order is not runtime order)"
++   },
++   "note": null
++  }
++ ],
++ "trash": [
++  {
++   "group": "1040.ambient.625.1368",
++   "bnpcName": 625,
++   "tcName": "傭人提燈",
++   "bnpcBase": 1368,
++   "baseSheet": null,
++   "level": [
++    28,
++    28
++   ],
++   "count": 4,
++   "layers": [
++    "LVD_BNPC_05"
++   ],
++   "instanceIds": [
++    3847990,
++    3910744,
++    3910745,
++    3910746
++   ],
++   "monsterSkillsRow": false,
++   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++  },
++  {
++   "group": "1040.ambient.432.1364",
++   "bnpcName": 432,
++   "tcName": "地毯污蝓",
++   "bnpcBase": 1364,
++   "baseSheet": null,
++   "level": [
++    28,
++    28
++   ],
++   "count": 4,
++   "layers": [
++    "LVD_BNPC_02"
++   ],
++   "instanceIds": [
++    3829880,
++    3829881,
++    3830312,
++    3915162
++   ],
++   "monsterSkillsRow": false,
++   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++  },
++  {
++   "group": "1040.ambient.425.257",
++   "bnpcName": 425,
++   "tcName": "夫人手提燈",
++   "bnpcBase": 257,
++   "baseSheet": null,
++   "level": [
++    28,
++    28
++   ],
++   "count": 16,
++   "layers": [
++    "LVD_BNPC_BossBattle"
++   ],
++   "instanceIds": [
++    3632946,
++    3632947,
++    3632949,
++    3765532,
++    3765535,
++    3765536,
++    3765537,
++    3765538,
++    3765547,
++    3765548,
++    3765549,
++    3765550,
++    3765551,
++    3765552,
++    3765553,
++    3765554
++   ],
++   "monsterSkillsRow": false,
++   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++  },
++  {
++   "group": "1040.ambient.435.1367",
++   "bnpcName": 435,
++   "tcName": "屍蠅",
++   "bnpcBase": 1367,
++   "baseSheet": null,
++   "level": [
++    28,
++    28
++   ],
++   "count": 6,
++   "layers": [
++    "LVD_BNPC_04"
++   ],
++   "instanceIds": [
++    3847703,
++    3847705,
++    3847803,
++    3847806,
++    3847808,
++    3847818
++   ],
++   "monsterSkillsRow": false,
++   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++  },
++  {
++   "group": "1040.ambient.148.434",
++   "bnpcName": 148,
++   "tcName": "怪異的燈火",
++   "bnpcBase": 434,
++   "baseSheet": {
++    "modelChara": 480,
++    "rank": 0
++   },
++   "level": [
++    28,
++    28
++   ],
++   "count": 4,
++   "layers": [
++    "LVD_BNPC_BossBattle"
++   ],
++   "instanceIds": [
++    3759943,
++    3759975,
++    3759978,
++    3760036
++   ],
++   "monsterSkillsRow": false,
++   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++  },
++  {
++   "group": "1040.ambient.431.1363",
++   "bnpcName": 431,
++   "tcName": "攻擊獵犬",
++   "bnpcBase": 1363,
++   "baseSheet": null,
++   "level": [
++    28,
++    28
++   ],
++   "count": 3,
++   "layers": [
++    "LVD_BNPC_05"
++   ],
++   "instanceIds": [
++    3847946,
++    3847947,
++    3910747
++   ],
++   "monsterSkillsRow": false,
++   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++  },
++  {
++   "group": "1040.ambient.433.1365",
++   "bnpcName": 433,
++   "tcName": "沙發霉菌",
++   "bnpcBase": 1365,
++   "baseSheet": null,
++   "level": [
++    28,
++    28
++   ],
++   "count": 6,
++   "layers": [
++    "LVD_BNPC_03"
++   ],
++   "instanceIds": [
++    3829865,
++    3910739,
++    3910740,
++    3910741,
++    3910742,
++    3910743
++   ],
++   "monsterSkillsRow": false,
++   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++  },
++  {
++   "group": "1040.ambient.434.1366",
++   "bnpcName": 434,
++   "tcName": "莊園的傭人",
++   "bnpcBase": 1366,
++   "baseSheet": null,
++   "level": [
++    28,
++    28
++   ],
++   "count": 12,
++   "layers": [
++    "LVD_BNPC_04"
++   ],
++   "instanceIds": [
++    3847709,
++    3847712,
++    3847719,
++    3847732,
++    3847733,
++    3847743,
++    3847744,
++    3847757,
++    3847758,
++    3847759,
++    3847762,
++    3847765
++   ],
++   "monsterSkillsRow": false,
++   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++  },
++  {
++   "group": "1040.ambient.633.276",
++   "bnpcName": 633,
++   "tcName": "莊園的女僕",
++   "bnpcBase": 276,
++   "baseSheet": null,
++   "level": [
++    28,
++    28
++   ],
++   "count": 9,
++   "layers": [
++    "LVD_BNPC_00"
++   ],
++   "instanceIds": [
++    4090802,
++    4090855,
++    4090987,
++    4091011,
++    4091013,
++    4091042,
++    4091061,
++    4091159,
++    4091293
++   ],
++   "monsterSkillsRow": false,
++   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++  },
++  {
++   "group": "1040.ambient.428.275",
++   "bnpcName": 428,
++   "tcName": "莊園的守衛",
++   "bnpcBase": 275,
++   "baseSheet": null,
++   "level": [
++    28,
++    28
++   ],
++   "count": 1,
++   "layers": [
++    "LVD_BNPC_01"
++   ],
++   "instanceIds": [
++    3633689
++   ],
++   "monsterSkillsRow": false,
++   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++  },
++  {
++   "group": "1040.ambient.426.273",
++   "bnpcName": 426,
++   "tcName": "莊園的小丑",
++   "bnpcBase": 273,
++   "baseSheet": {
++    "modelChara": 64,
++    "rank": 6
++   },
++   "level": [
++    28,
++    28
++   ],
++   "count": 1,
++   "layers": [
++    "LVD_BNPC_01"
++   ],
++   "instanceIds": [
++    3633631
++   ],
++   "monsterSkillsRow": false,
++   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++  },
++  {
++   "group": "1040.ambient.430.268",
++   "bnpcName": 430,
++   "tcName": "閣樓蝙蝠",
++   "bnpcBase": 268,
++   "baseSheet": null,
++   "level": [
++    28,
++    28
++   ],
++   "count": 3,
++   "layers": [
++    "LVD_BNPC_BossBattle"
++   ],
++   "instanceIds": [
++    3632941,
++    3632942,
++    3632943
++   ],
++   "monsterSkillsRow": false,
++   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++  },
++  {
++   "group": "1040.ambient.430.1362",
++   "bnpcName": 430,
++   "tcName": "閣樓蝙蝠",
++   "bnpcBase": 1362,
++   "baseSheet": null,
++   "level": [
++    28,
++    28
++   ],
++   "count": 10,
++   "layers": [
++    "LVD_BNPC_02",
++    "LVD_BNPC_03",
++    "LVD_BNPC_04"
++   ],
++   "instanceIds": [
++    3830293,
++    3830301,
++    3830302,
++    3830727,
++    3847698,
++    3847742,
++    3847746,
++    3910736,
++    3910738,
++    3915161
++   ],
++   "monsterSkillsRow": false,
++   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
++  }
++ ],
++ "winCondition": {
++  "clear": "boss-down of every creditBases entry of the bosses with role final (here: 阿芒迪娜女士)",
++  "midBosses": [
++   "隨從女工",
++   "莊園的總管"
++  ],
++  "deathToClearTrigger": "OPEN (no local source; see blk-duty-bosses / duty-1..3)",
++  "registered": false
++ },
++ "loot": {
++  "bossCoffers": [
++   {
++    "fightIndex": 0,
++    "bossNamesEn": [
++     "Manor Claviger"
++    ],
++    "items": [
++     {
++      "itemId": 2255,
++      "itemNameTc": "蠻勇方盾",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31450,
++      "itemNameTc": "莊園頭盔",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31456,
++      "itemNameTc": "莊園頭巾",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31462,
++      "itemNameTc": "莊園貝雷帽",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31452,
++      "itemNameTc": "莊園鱗指套",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31458,
++      "itemNameTc": "莊園纏手帶",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31464,
++      "itemNameTc": "莊園半指手套",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4327,
++      "itemNameTc": "乙太榍石項環",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4321,
++      "itemNameTc": "乙太日長石項環",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4329,
++      "itemNameTc": "乙太螢石項環",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4323,
++      "itemNameTc": "乙太賽黃晶項環",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4325,
++      "itemNameTc": "乙太孔雀石項環",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4331,
++      "itemNameTc": "乙太天青石項環",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4122,
++      "itemNameTc": "乙太獸骨腕環",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4116,
++      "itemNameTc": "乙太榍石手鐲",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4110,
++      "itemNameTc": "乙太日長石手鐲",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4118,
++      "itemNameTc": "乙太螢石手鐲",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4112,
++      "itemNameTc": "乙太賽黃晶手鐲",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4114,
++      "itemNameTc": "乙太孔雀石手鐲",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4120,
++      "itemNameTc": "乙太天青石手鐲",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     }
++    ]
++   },
++   {
++    "fightIndex": 1,
++    "bossNamesEn": [
++     "Manor Jester",
++     "Manor Steward"
++    ],
++    "items": [
++     {
++      "itemId": 31451,
++      "itemNameTc": "莊園鱗鎧",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31457,
++      "itemNameTc": "莊園襯衫",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31463,
++      "itemNameTc": "莊園短袍",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31453,
++      "itemNameTc": "莊園馬褲",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31459,
++      "itemNameTc": "莊園束膝褲",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31465,
++      "itemNameTc": "莊園褲襪",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4227,
++      "itemNameTc": "乙太白銀耳夾",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4221,
++      "itemNameTc": "乙太榍石耳墜",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4215,
++      "itemNameTc": "乙太日長石耳墜",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4223,
++      "itemNameTc": "乙太螢石耳墜",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4217,
++      "itemNameTc": "乙太賽黃晶耳墜",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4219,
++      "itemNameTc": "乙太孔雀石耳墜",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4225,
++      "itemNameTc": "乙太天青石耳墜",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4449,
++      "itemNameTc": "乙太榍石戒指",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4443,
++      "itemNameTc": "乙太日長石戒指",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4451,
++      "itemNameTc": "乙太螢石戒指",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4445,
++      "itemNameTc": "乙太賽黃晶戒指",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4447,
++      "itemNameTc": "乙太孔雀石戒指",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4453,
++      "itemNameTc": "乙太天青石戒指",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4455,
++      "itemNameTc": "乙太獸角戒指",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     }
++    ]
++   },
++   {
++    "fightIndex": 2,
++    "bossNamesEn": [
++     "Lady Amandine"
++    ],
++    "items": [
++     {
++      "itemId": 1775,
++      "itemNameTc": "焦黑戰斧",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 1844,
++      "itemNameTc": "破浪",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 1705,
++      "itemNameTc": "不破指虎",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 9198,
++      "itemNameTc": "偷心",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 1914,
++      "itemNameTc": "奸詐尤奇爾",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 2120,
++      "itemNameTc": "十指長杖",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 2165,
++      "itemNameTc": "學生用鞣革魔導書",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 2020,
++      "itemNameTc": "達蘭朵爾之心",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31454,
++      "itemNameTc": "莊園鱗脛甲",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31460,
++      "itemNameTc": "莊園涼鞋",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31466,
++      "itemNameTc": "莊園皮靴",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 38471,
++      "itemNameTc": "判官劍術士武具（28級）",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 30253,
++      "itemNameTc": "管弦樂琴樂譜：少女的哀歌",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     }
++    ]
++   }
++  ],
++  "mapCoffers": [
++   {
++    "treasureIndex": -1,
++    "mapXY": [
++     null,
++     null
++    ],
++    "items": [
++     {
++      "itemId": 9795,
++      "itemNameTc": "九宮幻卡：魅魔",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     }
++    ]
++   },
++   {
++    "treasureIndex": 0,
++    "mapXY": [
++     "11.0",
++     "13.3"
++    ],
++    "items": [
++     {
++      "itemId": 7038,
++      "itemNameTc": "莊園蠟",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     }
++    ]
++   },
++   {
++    "treasureIndex": 1,
++    "mapXY": [
++     "9.9",
++     "10.2"
++    ],
++    "items": [
++     {
++      "itemId": 2255,
++      "itemNameTc": "蠻勇方盾",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31454,
++      "itemNameTc": "莊園鱗脛甲",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31460,
++      "itemNameTc": "莊園涼鞋",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31466,
++      "itemNameTc": "莊園皮靴",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4327,
++      "itemNameTc": "乙太榍石項環",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4321,
++      "itemNameTc": "乙太日長石項環",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4329,
++      "itemNameTc": "乙太螢石項環",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4323,
++      "itemNameTc": "乙太賽黃晶項環",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4325,
++      "itemNameTc": "乙太孔雀石項環",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4331,
++      "itemNameTc": "乙太天青石項環",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4122,
++      "itemNameTc": "乙太獸骨腕環",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4116,
++      "itemNameTc": "乙太榍石手鐲",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4110,
++      "itemNameTc": "乙太日長石手鐲",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4118,
++      "itemNameTc": "乙太螢石手鐲",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4112,
++      "itemNameTc": "乙太賽黃晶手鐲",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4114,
++      "itemNameTc": "乙太孔雀石手鐲",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 4120,
++      "itemNameTc": "乙太天青石手鐲",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     }
++    ]
++   },
++   {
++    "treasureIndex": 2,
++    "mapXY": [
++     "10.3",
++     "10.1"
++    ],
++    "items": [
++     {
++      "itemId": 31450,
++      "itemNameTc": "莊園頭盔",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31456,
++      "itemNameTc": "莊園頭巾",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31462,
++      "itemNameTc": "莊園貝雷帽",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31452,
++      "itemNameTc": "莊園鱗指套",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31458,
++      "itemNameTc": "莊園纏手帶",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31464,
++      "itemNameTc": "莊園半指手套",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     }
++    ]
++   },
++   {
++    "treasureIndex": 3,
++    "mapXY": [
++     "12.1",
++     "11.9"
++    ],
++    "items": [
++     {
++      "itemId": 31451,
++      "itemNameTc": "莊園鱗鎧",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31457,
++      "itemNameTc": "莊園襯衫",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31463,
++      "itemNameTc": "莊園短袍",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31453,
++      "itemNameTc": "莊園馬褲",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31459,
++      "itemNameTc": "莊園束膝褲",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 31465,
++      "itemNameTc": "莊園褲襪",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     }
++    ]
++   },
++   {
++    "treasureIndex": 4,
++    "mapXY": [
++     "11.2",
++     "13.3"
++    ],
++    "items": [
++     {
++      "itemId": 1775,
++      "itemNameTc": "焦黑戰斧",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 1844,
++      "itemNameTc": "破浪",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 1705,
++      "itemNameTc": "不破指虎",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 9198,
++      "itemNameTc": "偷心",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 1914,
++      "itemNameTc": "奸詐尤奇爾",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 2120,
++      "itemNameTc": "十指長杖",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 2165,
++      "itemNameTc": "學生用鞣革魔導書",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 2020,
++      "itemNameTc": "達蘭朵爾之心",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     },
++     {
++      "itemId": 38471,
++      "itemNameTc": "判官劍術士武具（28級）",
++      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
++     }
++    ]
++   }
++  ],
++  "bossCofferNote": "fightIndex order vs boss order is INFERRED (Garland fight order); the item pools are community data, not TC-verified; per-item probability OPEN",
++  "rewardParameters": {
++   "finalBossExp": 21960,
++   "bossExp": [
++    9760,
++    17080,
++    0,
++    0,
++    0
++   ],
++   "clearExp": 48800,
++   "clearGil": 700,
++   "label": "pack row of the TC InstanceContent sheet (MEASURED-static value, column meaning INFERRED)"
++  }
++ },
++ "open": [
++  "arrival PopRange",
++  "HP of every boss (no source)",
++  "death-to-clear trigger and clear banner",
++  "chest distribution and returned reward",
++  "which boss-layer point belongs to which fight",
++  "the Haukke boss 2 pair (小丑 must die first, web-sourced) and Amandine sentry/handmaiden order (web-sourced)"
++ ]
++}
+diff --git a/data/original-client/encounters/e28-arr-d2/index.json b/data/original-client/encounters/e28-arr-d2/index.json
+new file mode 100644
+index 0000000..c252cfc
+--- /dev/null
++++ b/data/original-client/encounters/e28-arr-d2/index.json
+@@ -0,0 +1,12 @@
++{
++ "schemaVersion": 1,
++ "tool": "enc-arr-d2/2026-12-12.1",
++ "registered": false,
++ "enabled": false,
++ "files": [
++  "enc-1.json",
++  "enc-6.json",
++  "enc-12.json",
++  "enc-57.json"
++ ]
++}
+diff --git a/tests/E28EncArrD2/test_enc_arr_d2.py b/tests/E28EncArrD2/test_enc_arr_d2.py
+new file mode 100644
+index 0000000..636dba5
+--- /dev/null
++++ b/tests/E28EncArrD2/test_enc_arr_d2.py
+@@ -0,0 +1,20 @@
++import os, subprocess, sys, unittest
++from pathlib import Path
++ROOT = Path(__file__).resolve().parents[2]
++CHK = ROOT / 'tools/e28/check_enc_arr_d2.py'
++
++
++def run(*args):
++    return subprocess.run([sys.executable, '-I', '-B', '-X', 'utf8', str(CHK), *args], capture_output=True, text=True, encoding='utf8')
++
++
++class EncArrD2(unittest.TestCase):
++    def test_clean(self):
++        r = run('--root', str(ROOT)); self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
++
++    def test_negative_controls(self):
++        r = run('--root', str(ROOT), '--selftest'); self.assertEqual(r.returncode, 0, r.stdout + r.stderr); self.assertNotIn('MISSED', r.stdout)
++
++
++if __name__ == '__main__':
++    unittest.main()
+diff --git a/tools/e28/check_enc_arr_d2.py b/tools/e28/check_enc_arr_d2.py
+new file mode 100644
+index 0000000..ff55129
+--- /dev/null
++++ b/tools/e28/check_enc_arr_d2.py
+@@ -0,0 +1,110 @@
++"""Checker for data/original-client/encounters/e28-arr-d2/ (lane enc-arr-d2).
++Re-reads the TC sheets: BNpcName column 0 == tcName, Action Name/Cast100ms/CastType/EffectRange == data, BNpcBase ModelChara(Column3)/Rank(Column10),
++instance ids exist in spawns/encounters/<t>.json, inert flags, helper (ModelChara 480) never credited, Titan timeline monotone, ids listed.
++Usage: python -I -B -X utf8 tools/e28/check_enc_arr_d2.py [--root DIR] [--selftest]"""
++import argparse, copy, json, os, sys
++from pathlib import Path
++
++HERE = Path(__file__).resolve().parents[2]
++sys.path.insert(0, str(HERE / 'tools/job_audit'))
++from local_excel import read_sheet
++TABLES = Path(os.environ.get('E27_EXD', 'D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd'))
++SCHEMA = HERE / 'tools/job_audit/schemas'
++FILES = {1: 1039, 6: 1040, 12: 1303, 57: 1046}
++
++
++def check(root, data=None):
++    issues = []
++    d0 = Path(root) / 'data/original-client/encounters/e28-arr-d2'
++    docs = data if data is not None else {c: json.load(open(d0 / ('enc-%d.json' % c), encoding='utf8')) for c in FILES}
++    idx = json.load(open(d0 / 'index.json', encoding='utf8')) if data is None else {'registered': False, 'enabled': False}
++    if idx.get('registered') or idx.get('enabled'): issues.append('index is not inert')
++    ids_n, ids_a, ids_b = set(), set(), set()
++    for d in docs.values():
++        for b in d['bosses']:
++            ids_n.add(b['bnpcName']); ids_b |= set(b['creditBases']) | {r['base'] for r in b['rejectedForDeathCredit']}
++            for x in b['abilities'] + b['supersededAbilities']: ids_a.add(x['actionId'])
++            for x in b['adds']: ids_n.add(x['bnpcName']); ids_b.add(x['base'])
++        for t in d['trash']: ids_n.add(t['bnpcName']); ids_b.add(t['bnpcBase'])
++    names = read_sheet(TABLES, 'BNpcName', source_columns={0}).rows
++    acts = read_sheet(TABLES, 'Action', SCHEMA, row_ids=ids_a).rows
++    bases = read_sheet(TABLES, 'BNpcBase', row_ids=ids_b).rows
++
++    def nm(n, text, where):
++        if names.get(n, {}).get('Column0') != text: issues.append('%s: name %s text %r != sheet %r' % (where, n, text, names.get(n, {}).get('Column0')))
++
++    for cfc, d in docs.items():
++        w = 'cfc %d' % cfc
++        if d.get('registered') or d.get('enabled'): issues.append(w + ': not inert')
++        if d['winCondition'].get('registered'): issues.append(w + ': winCondition registered')
++        enc = json.load(open(Path(root) / ('data/original-client/spawns/encounters/%d.json' % FILES[cfc]), encoding='utf8')) if (Path(root) / ('data/original-client/spawns/encounters/%d.json' % FILES[cfc])).exists() else None
++        inst = {p['instanceId'] for g in enc['ambient'] for p in g['points']} if enc else None
++        groups = {g['groupKey'] for g in enc['ambient']} if enc else None
++        if not any(b['role'] == 'final' for b in d['bosses']): issues.append(w + ': no final boss')
++        for b in d['bosses']:
++            ww = w + ' ' + str(b['tcName'])
++            nm(b['bnpcName'], b['tcName'], ww)
++            for cb in b['creditBases']:
++                r = bases.get(cb)
++                if not r: issues.append('%s: credit base %s has no sheet row' % (ww, cb))
++                elif r.get('Column3') == 480: issues.append('%s: credit base %s is a ModelChara 480 helper' % (ww, cb))
++            for r in b['rejectedForDeathCredit']:
++                if r['base'] in b['creditBases']: issues.append('%s: base %s both credited and rejected' % (ww, r['base']))
++            for x in b['adds']:
++                nm(x['bnpcName'], x['tcName'], ww + ' add')
++                if x.get('mayRaiseBossDown'): issues.append(ww + ': add may raise boss-down')
++            if b['hp']['value'] is not None and b['hp']['label'] == 'OPEN': issues.append(ww + ': hp has a value but is labelled OPEN')
++            for a in b['abilities'] + b['supersededAbilities']:
++                r = acts.get(a['actionId'])
++                if r is None: issues.append('%s: action %s has no sheet row' % (ww, a['actionId'])); continue
++                if (r.get('Name') or '') != (a['name'] or ''): issues.append('%s: action %s name %r != sheet %r' % (ww, a['actionId'], a['name'], r.get('Name')))
++                if round((r.get('Cast100ms') or 0) / 10, 1) != a['castSeconds']: issues.append('%s: action %s cast differs from sheet' % (ww, a['actionId']))
++                if r.get('CastType') != a['castType'] or r.get('EffectRange') != a['effectRange']: issues.append('%s: action %s castType/effectRange differ from sheet' % (ww, a['actionId']))
++            pl = b['placement']
++            if inst is not None:
++                for i in pl.get('instanceIds', []):
++                    if i not in inst: issues.append('%s: instance id %s not in the placement file' % (ww, i))
++                if pl.get('group') and pl['group'] not in groups: issues.append('%s: group %s not in the placement file' % (ww, pl['group']))
++            tl = b['timeline']
++            if tl['mode'] == 'phased':
++                listed = {a['actionId'] for a in b['abilities']}
++                for ph in tl['phases']:
++                    last = -1
++                    for e in ph['events']:
++                        if e['offsetSeconds'] < last: issues.append('%s: %s offsets not monotone' % (ww, ph['phase']))
++                        last = e['offsetSeconds']
++                        if e['actionId'] is not None and e['actionId'] not in listed: issues.append('%s: timeline action %s not in the ability list' % (ww, e['actionId']))
++                    if ph['loop'] and ph['loop']['toOffsetSeconds'] >= ph['loop']['fromOffsetSeconds']: issues.append('%s: bad loop' % ww)
++            elif tl['mode'] != 'fallback' or tl['label'] != '改編 fallback': issues.append(ww + ': timeline mode must be phased or labelled 改編 fallback')
++        for t in d['trash']:
++            nm(t['bnpcName'], t['tcName'], w + ' trash')
++            if inst is not None:
++                for i in t['instanceIds']:
++                    if i not in inst: issues.append('%s: trash instance %s missing' % (w, i))
++    return issues, docs
++
++
++def selftest(root):
++    base_issues, docs = check(root)
++    if base_issues: print('baseline not clean:', base_issues[:3]); return 1
++    cases = []
++    def mut(label, fn):
++        d = copy.deepcopy(docs); fn(d); iss, _ = check(root, d); cases.append((label, bool(iss)))
++    mut('wrong boss name', lambda d: d[6]['bosses'][2].__setitem__('tcName', '阿芒迪娜'))
++    mut('helper credited', lambda d: d[57]['bosses'][0]['creditBases'].append(434))
++    mut('registered', lambda d: d[1].__setitem__('registered', True))
++    mut('wrong cast', lambda d: d[12]['bosses'][2]['abilities'][1].__setitem__('castSeconds', 9.9))
++    mut('bad instance id', lambda d: d[6]['trash'][0]['instanceIds'].append(1))
++    mut('timeline action not listed', lambda d: d[57]['bosses'][0]['timeline']['phases'][0]['events'][0].__setitem__('actionId', 999999))
++    mut('add raises boss-down', lambda d: d[6]['bosses'][2]['adds'][0].__setitem__('mayRaiseBossDown', True))
++    for l, ok in cases: print(('detected: ' if ok else 'MISSED: ') + l)
++    return 0 if all(ok for _, ok in cases) else 1
++
++
++if __name__ == '__main__':
++    ap = argparse.ArgumentParser(); ap.add_argument('--root', default=str(HERE)); ap.add_argument('--selftest', action='store_true'); a = ap.parse_args()
++    if a.selftest: sys.exit(selftest(a.root))
++    iss, docs = check(a.root)
++    print('%d encounters, %d bosses, %d trash groups, %d issues' % (len(docs), sum(len(d['bosses']) for d in docs.values()), sum(len(d['trash']) for d in docs.values()), len(iss)))
++    for i in iss[:40]: print(' -', i)
++    sys.exit(1 if iss else 0)

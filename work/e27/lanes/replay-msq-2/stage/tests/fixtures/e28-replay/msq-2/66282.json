@@ -1,0 +1,219 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-2",
+ "questId": 66282,
+ "name": "從森林歸來",
+ "level": 24,
+ "order": 119,
+ "patch": "2.0",
+ "definitionSource": "overlay:ov-m/66282.json",
+ "playableListed": false,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   66280
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 24
+ },
+ "issuer": {
+  "npcId": 1000168,
+  "name": "沃爾賽勒",
+  "territoryId": 132,
+  "position": [
+   -75.481,
+   -0.501,
+   -5.07
+  ],
+  "placement": "client-sheet (TC Level row 1141151 Type 8 Object 1000168; ENpcResident 1000168 name) [e27 blk-msq-missing, MEASURED]"
+ },
+ "receiver": {
+  "npcId": 1006688,
+  "name": "敏菲利亞",
+  "territoryId": 212,
+  "position": [
+   39.315,
+   1.215,
+   0.823
+  ],
+  "placement": "client-sheet (TC Level row 4259223 Type 8 Object 1006688; ENpcResident 1006688 name) [e27 blk-msq-missing, MEASURED]"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "雙蛇黨的沃爾賽勒大牙佐，還有事情想要告訴冒險者。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1000168,
+     "name": "沃爾賽勒",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "journalText": "在沃爾賽勒向冒險者道謝時，接到了敏菲利亞的聯絡。返回砂之家，與塔塔露對話。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和砂之家的塔塔露對話",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1003785,
+     "name": "塔塔露",
+     "scenes": [
+      2
+     ],
+     "headScene": 2,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "e27-inferred",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    }
+   ],
+   "seqAfter": 2,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 2,
+   "type": "enter-area",
+   "journalText": "受到了塔塔露的慰勞。深入砂之家，向敏菲利亞報告。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "進入砂之家",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "enter-territory",
+     "name": null,
+     "scenes": [
+      3
+     ],
+     "headScene": 3,
+     "completesStep": true,
+     "hasCutscene": true,
+     "sceneBinding": "e27-inferred",
+     "sceneLabel": "INFERRED",
+     "territoryId": 212,
+     "n": 0
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "在進行交談時，諾拉克希亞出現了。他似乎是來幫助拂曉血盟的。向砂之家的敏菲利亞報告。",
+   "todos": [
+    {
+     "index": 2,
+     "text": "和砂之家的敏菲利亞對話",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006688,
+     "name": "敏菲利亞",
+     "scenes": [
+      4
+     ],
+     "headScene": 4,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "e27-inferred",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 2,
+   "n": 0,
+   "op": "enter-territory"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "talk"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 1201,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [
+   {
+    "itemId": 30362,
+    "name": "黃昏灣傳送網使用券",
+    "count": 33
+   }
+  ],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet (TC Quest row 66282: gil Column1389; item Column1392 = 30362, count Column1418 = 33)"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [
+  "cutscene",
+  "eobj-interact"
+ ],
+ "gates": [],
+ "open": [
+  "e27: seq 2: the client script has no IsAcceptEvent hook; the territory-entry trigger and scene 3 rest on the listener row (5020000, actorSpawnSeq 2) and the reference only",
+  "e27: seq 1: 塔塔露 1003785 has a single TC Level row 3985698 in territory 140 (西薩納蘭), while the ToDo reads 和砂之家的塔塔露對話",
+  "e27: no capability token here is in the served set {cutscene, guild-join, hand-over, scene-zone-move}: ['eobj-interact']"
+ ],
+ "overlayEvidence": {
+  "e27": "closed"
+ },
+ "ops": [
+  "enter-territory",
+  "talk",
+  "talk-issuer"
+ ],
+ "status": "steps-listed"
+}

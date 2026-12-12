@@ -1,0 +1,401 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-2",
+ "questId": 69398,
+ "name": "浮出水面的犯人",
+ "level": 23,
+ "order": 115,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": false,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   66274
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 23
+ },
+ "issuer": {
+  "npcId": 1000590,
+  "name": "巴斯卡隆",
+  "territoryId": 153,
+  "position": [
+   -165.911,
+   9.869,
+   -81.315
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1000590,
+  "name": "巴斯卡隆",
+  "territoryId": 153,
+  "position": [
+   -165.911,
+   9.869,
+   -81.315
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "巴斯卡隆酒家的巴斯卡隆，有事想要委託給冒險者。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1000590,
+     "name": "巴斯卡隆",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "journalText": "突然變得手頭寬裕的勞倫修斯十分可疑。前往南邊的森林，和勞倫修斯談談。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和勞倫修斯對話",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006199,
+     "name": "勞倫修斯",
+     "scenes": [
+      2
+     ],
+     "headScene": 2,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    }
+   ],
+   "seqAfter": 2,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 2,
+   "type": "kill",
+   "journalText": "勞倫修斯走開了。追上去，再次和他對話。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "再和勞倫修斯對話",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006201,
+     "name": "勞倫修斯",
+     "scenes": [
+      3
+     ],
+     "headScene": 3,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    },
+    {
+     "op": "interact-eobj",
+     "eobjId": 2001954,
+     "name": null,
+     "scenes": [
+      4
+     ],
+     "headScene": 4,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 1
+    },
+    {
+     "op": "kill",
+     "bnpcNameId": 59,
+     "name": "第三大隊騎士",
+     "bnpcBaseId": 62,
+     "nameEvidence": "pack-reference",
+     "listedCount": 1,
+     "todoQty": 1,
+     "eventEnemyPlacement": {
+      "levelId": 4293402,
+      "territoryId": 153,
+      "mapId": 6,
+      "position": [
+       -69.358,
+       3.838,
+       -34.245
+      ],
+      "yaw": 0.331,
+      "radius": 6.0,
+      "levelType": 9,
+      "object": 62,
+      "eventId": 0
+     },
+     "spawnTerritories": [
+      147,
+      152,
+      153
+     ],
+     "completesStep": false,
+     "n": 2
+    }
+   ],
+   "seqAfter": 3,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 3,
+   "type": "talk",
+   "journalText": "打倒了勞倫修斯叫來的帝國兵。勞倫修斯搞不好與帝國軍有關聯，再次和勞倫修斯對話。",
+   "todos": [
+    {
+     "index": 2,
+     "text": "再一次和勞倫修斯對話",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006201,
+     "name": "勞倫修斯",
+     "scenes": [
+      6,
+      8
+     ],
+     "headScene": 6,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "startsQuestBattle": {
+      "define": "QUESTBATTLE0",
+      "questBattleId": 13,
+      "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"
+     },
+     "n": 0
+    },
+    {
+     "op": "interact-eobj",
+     "eobjId": 2001954,
+     "name": null,
+     "scenes": [
+      7
+     ],
+     "headScene": 7,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 1
+    }
+   ],
+   "seqAfter": 4,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 4,
+   "type": "talk",
+   "journalText": "勞倫修斯又走開了。追上去，再次和他對話。",
+   "todos": [
+    {
+     "index": 3,
+     "text": "繼續和勞倫修斯對話",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "interact-eobj",
+     "eobjId": 2002271,
+     "name": null,
+     "scenes": [
+      9
+     ],
+     "headScene": 9,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 0
+    },
+    {
+     "op": "interact-eobj",
+     "eobjId": 2001954,
+     "name": null,
+     "scenes": [
+      10
+     ],
+     "headScene": 10,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 1
+    },
+    {
+     "op": "quest-battle",
+     "questBattleId": 13,
+     "completesStep": false,
+     "label": "INFERRED (placementCandidate afterSeq 4; not verified)",
+     "n": 2
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "再次打倒了勞倫修斯叫來的帝國兵。勞倫修斯深刻認識到自己不該向帝國軍兜售情報與食物，前去雙蛇黨自首了。返回巴斯卡隆酒家，向巴斯卡隆報告。",
+   "todos": [
+    {
+     "index": 4,
+     "text": "向巴斯卡隆報告",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1000590,
+     "name": "巴斯卡隆",
+     "scenes": [
+      11
+     ],
+     "headScene": 11,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 2,
+   "n": 2,
+   "op": "kill"
+  },
+  {
+   "seq": 3,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 4,
+   "n": 2,
+   "op": "quest-battle"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "talk"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 238,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [
+  13
+ ],
+ "duties": [],
+ "capabilities": [
+  "event-enemies",
+  "quest-battle",
+  "scene-zone-move"
+ ],
+ "gates": [
+  "quest battle 13: entry only at order-dp (owner check)",
+  "steps [4] have no scene mapping",
+  "steps [3] are mapped by order alone (order-dp): measure in the client first",
+  "kill: event enemies + talk target (K2): kill requirement OPEN"
+ ],
+ "open": [
+  "quest battle 13: entry only at order-dp (owner check)",
+  "steps [4] have no scene mapping",
+  "steps [3] are mapped by order alone (order-dp): measure in the client first",
+  "kill: event enemies + talk target (K2): kill requirement OPEN"
+ ],
+ "ops": [
+  "interact-eobj",
+  "kill",
+  "quest-battle",
+  "talk",
+  "talk-issuer"
+ ],
+ "status": "steps-listed"
+}

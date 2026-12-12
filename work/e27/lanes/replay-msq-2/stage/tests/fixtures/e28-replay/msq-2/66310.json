@@ -1,0 +1,291 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-2",
+ "questId": 66310,
+ "name": "獸角製藥帶來的緣份",
+ "level": 27,
+ "order": 128,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": true,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   66301
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 27
+ },
+ "issuer": {
+  "npcId": 1000332,
+  "name": "梅弗里德",
+  "territoryId": 153,
+  "position": [
+   207.782,
+   6.088,
+   -39.536
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1006680,
+  "name": "法拉蒙德",
+  "territoryId": 153,
+  "position": [
+   209.308,
+   6.104,
+   -39.911
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "石場水車的梅弗里德，有一件事想要拜託冒險者。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1000332,
+     "name": "梅弗里德",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "kill",
+   "journalText": "梅弗里德為了救部下的命，需要得到藥品。從〔…〕身上獲得4個〔…〕。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "從〔…〕身上獲取〔…〕",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "kill",
+     "bnpcNameId": 4,
+     "name": "雄羚羊",
+     "bnpcBaseId": 4,
+     "nameEvidence": "INFERRED",
+     "listedCount": 1,
+     "todoQty": null,
+     "eventEnemyPlacement": null,
+     "spawnTerritories": [
+      153
+     ],
+     "completesStep": false,
+     "n": 0
+    }
+   ],
+   "seqAfter": 2,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 2,
+   "type": "deliver-item",
+   "journalText": "獲得了〔…〕。向石場水車的梅弗里德報告。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "將〔…〕交給梅弗里德",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "handover",
+     "npcId": 1000332,
+     "name": "梅弗里德",
+     "scenes": [
+      2,
+      3
+     ],
+     "headScene": 2,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "items": [
+      {
+       "eventItemId": 2000612,
+       "name": "羚羊的大角",
+       "define": "ITEM0"
+      }
+     ],
+     "n": 0
+    }
+   ],
+   "seqAfter": 3,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 3,
+   "type": "deliver-item",
+   "journalText": "依現狀來看，梅弗里德無法調配藥劑。將〔…〕交給巴斯卡隆酒家的巴斯卡隆。",
+   "todos": [
+    {
+     "index": 2,
+     "text": "將〔…〕交給巴斯卡隆",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "handover",
+     "npcId": 1000590,
+     "name": "巴斯卡隆",
+     "scenes": [
+      4,
+      5
+     ],
+     "headScene": 4,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "items": [
+      {
+       "eventItemId": 2000612,
+       "name": "羚羊的大角",
+       "define": "ITEM0"
+      }
+     ],
+     "n": 0
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "承蒙巴斯卡隆的好意，成功拿到了藥劑。將〔…〕交給石場水車中梅弗里德的部下法拉蒙德。",
+   "todos": [
+    {
+     "index": 3,
+     "text": "將〔…〕交給法拉蒙德",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "handover",
+     "npcId": 1006680,
+     "name": "法拉蒙德",
+     "scenes": [
+      6,
+      7
+     ],
+     "headScene": 6,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "items": [
+      {
+       "eventItemId": 2000612,
+       "name": "羚羊的大角",
+       "define": "ITEM0"
+      },
+      {
+       "eventItemId": 2000613,
+       "name": "去膿藥膏",
+       "define": "ITEM1"
+      }
+     ],
+     "n": 0
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 0,
+   "op": "kill"
+  },
+  {
+   "seq": 2,
+   "n": 0,
+   "op": "handover"
+  },
+  {
+   "seq": 3,
+   "n": 0,
+   "op": "handover"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "handover"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 0,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [
+   {
+    "itemId": 3579,
+    "name": "黑鐵重手鎧",
+    "count": 1
+   },
+   {
+    "itemId": 3581,
+    "name": "山羊革手箍",
+    "count": 1
+   },
+   {
+    "itemId": 3576,
+    "name": "山羊革半指護手",
+    "count": 1
+   },
+   {
+    "itemId": 5825,
+    "name": "亞拉戈銀幣",
+    "count": 1
+   }
+  ],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [
+  "hand-over"
+ ],
+ "gates": [],
+ "open": [],
+ "ops": [
+  "handover",
+  "kill",
+  "talk-issuer"
+ ],
+ "status": "steps-listed"
+}

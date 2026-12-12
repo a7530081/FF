@@ -1,0 +1,210 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-2",
+ "questId": 66322,
+ "name": "眼中的災禍之光",
+ "level": 28,
+ "order": 138,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": false,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   69400
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 28
+ },
+ "issuer": {
+  "npcId": 1006242,
+  "name": "伊沃洛",
+  "territoryId": 154,
+  "position": [
+   16.41,
+   -44.866,
+   264.572
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1006242,
+  "name": "伊沃洛",
+  "territoryId": 154,
+  "position": [
+   16.41,
+   -44.866,
+   264.572
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "秋瓜浮村的開山工伊沃洛有事情想要對冒險者坦白。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1006242,
+     "name": "伊沃洛",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "kill",
+   "journalText": "開山工伊沃洛好像目擊到了眼球怪。在西部石場裡的〔…〕附近進行調查，打倒隨之出現的魔物。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "調查指定地點並討伐魔物",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "interact-eobj",
+     "eobjId": 2001982,
+     "name": "指定地點",
+     "scenes": [
+      3
+     ],
+     "headScene": 3,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": 154,
+      "position": [
+       -260.087,
+       -56.362,
+       307.612
+      ],
+      "radius": 1.0,
+      "evidence": "client-sheet"
+     },
+     "n": 0
+    },
+    {
+     "op": "kill",
+     "bnpcNameId": 1985,
+     "name": "加重禍蛛蠍",
+     "bnpcBaseId": 1899,
+     "nameEvidence": "pack-reference",
+     "listedCount": 1,
+     "todoQty": null,
+     "eventEnemyPlacement": {
+      "levelId": 4285321,
+      "territoryId": 154,
+      "mapId": 7,
+      "position": [
+       -264.121,
+       -54.659,
+       316.463
+      ],
+      "yaw": 2.8398,
+      "radius": 6.0,
+      "levelType": 9,
+      "object": 1899,
+      "eventId": 0
+     },
+     "spawnTerritories": [
+      154
+     ],
+     "completesStep": false,
+     "n": 1
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "出現了〔…〕，但是眼球怪並沒有出現。向秋瓜浮村的伊沃洛報告。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "向伊沃洛報告",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006242,
+     "name": "伊沃洛",
+     "scenes": [
+      4
+     ],
+     "headScene": 4,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 1,
+   "op": "kill"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "talk"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 1320,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [
+  "event-enemies"
+ ],
+ "gates": [],
+ "open": [],
+ "ops": [
+  "interact-eobj",
+  "kill",
+  "talk",
+  "talk-issuer"
+ ],
+ "status": "steps-listed"
+}

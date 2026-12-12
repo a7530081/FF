@@ -1,0 +1,6 @@
+#!/bin/sh
+# usage: run.sh <tree> <log> <iterations>   (cwd = scratch tree, so FindProject resolves to scratch)
+S=/c/Users/a7530081/AppData/Local/Temp/claude/s/190163945200/scratchpad/bdw-e27
+DLL=$(cygpath -w $S/art-$1/bin/Reimagined.Runs.Checks/release/Reimagined.Runs.Checks.dll)
+cd $S/$1 && CRASH_REPEAT=$3 timeout 3000 /d/Download/remake/work/engine_route/dotnet/dotnet.exe "$DLL" > $S/$2 2>&1
+echo "exit $?" >> $S/$2

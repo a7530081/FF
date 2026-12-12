@@ -1,0 +1,293 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-2",
+ "questId": 66050,
+ "name": "千獄深處的響聲",
+ "level": 24,
+ "order": 116,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": false,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   69398
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 24
+ },
+ "issuer": {
+  "npcId": 1000590,
+  "name": "巴斯卡隆",
+  "territoryId": 153,
+  "position": [
+   -165.911,
+   9.869,
+   -81.315
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1000590,
+  "name": "巴斯卡隆",
+  "territoryId": 153,
+  "position": [
+   -165.911,
+   9.869,
+   -81.315
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "巴斯卡隆酒家的巴斯卡隆掌握到有關風精靈族長的有力情報。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1000590,
+     "name": "巴斯卡隆",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "journalText": "風精靈族長逃進了托托・拉克千獄。前往托托・拉克千獄，救出風精靈族長弗里克希奧。在進入之前，需要先和入口處的布盧瓦西朗對話。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和布盧瓦西朗對話",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1000393,
+     "name": "布盧瓦西朗",
+     "scenes": [
+      2
+     ],
+     "headScene": 2,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    }
+   ],
+   "seqAfter": 2,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 2,
+   "type": "instance-entry",
+   "journalText": "進入托托・拉克千獄，救逃走到這裡的風精靈族長弗里克希奧。\n\n※調查進入點選擇「和NPC同伴進入」，或選擇設定選單裡的「劇情輔助器」，可以和NPC同伴一起進入副本。\n※和玩家一起進入時請透過任務搜尋器參加。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "突破托托・拉克千獄",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1000393,
+     "name": "布盧瓦西朗",
+     "scenes": [
+      3
+     ],
+     "headScene": 3,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    },
+    {
+     "op": "duty",
+     "cfcId": 1,
+     "name": "監獄廢墟托托・拉克千獄",
+     "territoryId": 1039,
+     "levelRequired": 24,
+     "completesStep": true,
+     "label": "INFERRED (instance row of the quest; step-to-duty pairing by type)",
+     "n": 1
+    }
+   ],
+   "seqAfter": 3,
+   "dutyClearCfcId": 1
+  },
+  {
+   "seq": 3,
+   "type": "instance-entry",
+   "journalText": "在托托・拉克千獄的最深處，打倒了拉哈布雷亞安排的魔物，救出了風精靈族長弗里克希奧。弗里克希奧說在風精靈暫留地等著冒險者。",
+   "todos": [
+    {
+     "index": 2,
+     "text": "向巴斯卡隆報告",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "range-listener",
+     "npcId": 5020000,
+     "name": null,
+     "scenes": [
+      4
+     ],
+     "headScene": 4,
+     "completesStep": false,
+     "hasCutscene": true,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    },
+    {
+     "op": "duty",
+     "cfcId": 1,
+     "name": "監獄廢墟托托・拉克千獄",
+     "territoryId": 1039,
+     "levelRequired": 24,
+     "completesStep": true,
+     "label": "INFERRED (instance row of the quest; step-to-duty pairing by type)",
+     "n": 1
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": 0
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "先回到巴斯卡隆酒家向巴斯卡隆報告。",
+   "todos": [
+    {
+     "index": 3,
+     "text": "向巴斯卡隆報告",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1000590,
+     "name": "巴斯卡隆",
+     "scenes": [
+      5
+     ],
+     "headScene": 5,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 2,
+   "n": 1,
+   "op": "duty"
+  },
+  {
+   "seq": 3,
+   "n": 1,
+   "op": "duty"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "talk"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 3032,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [
+   {
+    "itemId": 3057,
+    "name": "黑鐵鱗鎧",
+    "count": 1
+   },
+   {
+    "itemId": 3060,
+    "name": "棉布束腰獵衣",
+    "count": 1
+   },
+   {
+    "itemId": 3062,
+    "name": "棉布長袍",
+    "count": 1
+   },
+   {
+    "itemId": 5825,
+    "name": "亞拉戈銀幣",
+    "count": 1
+   }
+  ],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [
+  {
+   "cfcId": 1,
+   "name": "監獄廢墟托托・拉克千獄",
+   "territoryId": 1039,
+   "levelRequired": 24
+  }
+ ],
+ "capabilities": [
+  "instance-duty"
+ ],
+ "gates": [
+  "steps [1] are mapped by order alone (order-dp): measure in the client first"
+ ],
+ "open": [
+  "steps [1] are mapped by order alone (order-dp): measure in the client first"
+ ],
+ "ops": [
+  "duty",
+  "range-listener",
+  "talk",
+  "talk-issuer"
+ ],
+ "status": "steps-listed"
+}
