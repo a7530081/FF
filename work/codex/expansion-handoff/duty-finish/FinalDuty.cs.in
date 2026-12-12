@@ -1,0 +1,66 @@
+namespace Reimagined.Runs;
+
+// Consume only host-owned registrations, results and confirmed scenes. No registration or generic fallback.
+public static class FinalDuty
+{
+    public sealed record Ticket(string Owner,long Attempt,int Quest,int Stage,long Instance,int Cfc,int Content,int Zone);
+    public sealed record Observation(Ticket Registered,Ticket Entered,Ticket Result,int Slot,bool? Dispatched,bool? Won,
+        string Family,bool? Flag1);
+    public sealed record TurnIn(string Owner,long Attempt,int Quest,int Stage,int Slot,int Npc,int Territory,int Level,
+        int Scene,bool? Dispatched,bool? RewardAccepted,bool? Completed,int? SeqZero);
+
+    public static bool Eligible(string owner,long attempt,long instance,QuestDef quest,QuestProgress p,Observation e,
+                                bool enabled=false)
+    {
+        if (!enabled || string.IsNullOrWhiteSpace(owner) || attempt<=0 || instance<=0 ||
+            e.Won is not true || e.Dispatched is not true || e.Flag1 is not false ||
+            e.Family!="DIRECTOR_RESULT_ID_INSTANCE_CONTENT" || p.Counters.Count>0 || p.Credited!=null ||
+            quest.NextSeq(p.Seq)!=255 || quest.Step(p.Seq)?.Type!="unresolved" || quest.Step(255)?.Type!="report")
+            return false;
+        var (cfc,ic,zone,slot)=(quest.Id,p.Seq) switch
+        {
+            (67881,8)=>(60,20005,293,36),
+            (69179,5)=>(666,20064,846,26),
+            _=>(0,0,0,0)
+        };
+        if (cfc==0 || !quest.InstanceCfcIds.Contains(cfc) || slot!=e.Slot) return false;
+        var ticket=new Ticket(owner,attempt,quest.Id,p.Seq,instance,cfc,ic,zone);
+        return e.Registered==ticket && e.Entered==ticket && e.Result==ticket;
+    }
+
+    // Verify the host's observed event before invoking standard QuestComplete. A matching NPC alone is insufficient.
+    public static bool Confirmed(string owner,long attempt,int quest,int stage,TurnIn e,bool enabled=false)
+    {
+        if (!enabled || attempt<=0 || string.IsNullOrWhiteSpace(owner) || stage!=255 || e.SeqZero is not (>=0 and <255))
+            return false;
+        return quest switch
+        {
+            67881=>e==new TurnIn(owner,attempt,quest,stage,40,1017744,180,6433133,49,true,true,true,e.SeqZero),
+            69179=>e==new TurnIn(owner,attempt,quest,stage,28,1030303,880,7955854,30,true,true,true,e.SeqZero),
+            _=>false
+        };
+    }
+}
+
+public sealed partial class RunService
+{
+    public QuestOutcome FinalDutyReward(Operation op,int id,long attempt,FinalDuty.TurnIn e,bool enabled=false) =>
+        FinalDuty.Confirmed(op.CharacterId,attempt,id,255,e,enabled)
+            ? QuestComplete(op,id,e.Npc,-1)
+            : Refuse("complete",id,"unconfirmed-final-scene");
+
+    public QuestOutcome FinalDutyObserved(Operation op,int id,long attempt,long instance,FinalDuty.Observation observation,
+                                          bool enabled=false) =>
+        store.Mutate(op,new {kind="final-duty",op.CharacterId,id,attempt,instance,observation,enabled},state=>
+        {
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            if (!enabled) return Refuse("talk",id,"off");
+            if (QRules().Catalog.Find(id) is not { } q || c.ClientQuests is not { } log ||
+                log.Completed.Contains(id) || !log.Active.TryGetValue(id,out var p)) return Refuse("talk",id,"not-active");
+            if (!FinalDuty.Eligible(op.CharacterId,attempt,instance,q,p,observation,true))
+                return Refuse("talk",id,"unverified");
+            p.Seq=255;
+            return new QuestOutcome("talk",id,true,null,QuestRules.View(id,p),false,false,null,[],p.Slot);
+        });
+}
