@@ -1015,3 +1015,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [68830 職業分支](shb-base/68830-branch/STATUS.md)　5,759 項檢查，3,847 次拒絕，16 次合成結算，測試檔替換重試兩次。
 
 [70467 補表](dt-base/70467-bindings/STATUS.md)　QuestDefineClient 補表八筆與 Level、場景、監聽槽相符。原提案仍關閉。
+
+[68017 數量修正](sb-base/68017-amount/STATUS.md)　15,541 項檢查，9,909 次拒絕，32 次合成結算，未重試。替代 68017-pirate，不新增任務數。
