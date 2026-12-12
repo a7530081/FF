@@ -1,0 +1,23 @@
+namespace Reimagined.Runs;
+
+public static class NativeSoloRegistration
+{
+    // Call with the host's current ClassJob and level. Party construction also authenticates the definition.
+    public static List<DutySlot>? Plan(int cfc, ReadOnlySpan<byte> reviewedDefinition,
+        int classJob, int level, bool enabled = false)
+    {
+        if (!enabled) return null;
+        (int category, int minimum) = cfc switch
+        {
+// LIMITS
+            _ => (0, 0)
+        };
+        if (category == 0 || level < minimum) return null;
+        string? role = (category, classJob) switch
+        {
+// ROLES
+            _ => null
+        };
+        return role is null ? null : NativeSoloDutyParty.Plan(cfc, reviewedDefinition, role, true);
+    }
+}
