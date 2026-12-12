@@ -1,0 +1,127 @@
+diff --git a/src/Reimagined.Runs/DragonChapters.cs b/src/Reimagined.Runs/DragonChapters.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/DragonChapters.cs
+@@ -0,0 +1,122 @@
++using S=Reimagined.Runs.StoryDuty;
++using P=Reimagined.Runs.PhysicalDuty;
++using T=Reimagined.Runs.DutyTurnIn;
++namespace Reimagined.Runs;
++
++public sealed partial class RunService
++{
++    public sealed partial class WalkPlan
++    {
++        internal static WalkPlan Trial {get;}=new(67780,67779,67781,
++            new(new(1016819,6273681,398,null),new(1,[new(1016810,6211059,398,0)],[],[]),[],[],null,false,true,null),
++            [
++                new(new(1016811,6211065,400,1),new(3,[new(1016822,6275933,400,2)],
++                    [1013802,1013802,1013802,1013802,1013802],[]),[],[],null,false,true,null),
++                new(new(2006956,6211393,400,3),new(5,[],[],[1174]),[],[],null,false,true,null),
++                new(new(1016813,6211082,400,7),new(9,[new(1017011,6276424,400,8)],[],[]),[],[],null,false,true,null),
++                new(new(1016812,6211069,400,9),new(11,[],[],[]),[],[],null,false,true,
++                    new(11,"LogMessageContentOpen",44,402))
++            ],17,[1175],new(new(1017011,6276424,400,18),new(21,[],[],[]),[],[],null,false,false,null),
++            new(new(1016813,6211082,400,null),new(1,[],[],[]),[],[],null,false,true,null));
++
++        internal static WalkPlan Song {get;}=new(67781,67780,67782,
++            new(new(1016813,6211082,400,null),new(1,[],[],[]),[],[],null,false,true,null),
++            [new(new(1016813,6211082,400,2),new(3,[],[],[1199,1177,1178,1200,1201]),[],[],null,false,true,
++                 new(4,"LogMessageContentOpen",20039,404))],
++            28,[1179,1180],new(new(1016589,6197371,418,48),new(50,[],[],[]),[],[],null,false,false,null),
++            new(new(1016589,6197371,418,null),new(1,[],[],[]),[],[],null,false,false,null));
++    }
++
++    public QuestOutcome TakeDragonChapter(Operation op,RouteKey k,WalkOffer? o,bool enabled=false)
++    {
++        if(!enabled || k==null || k.Quest is not (67780 or 67781))return Refuse("accept",k?.Quest??0,"wrong-chapter");
++        return BeginWalk(op,WalkPlan.Trial,k,o,true);
++    }
++
++    public sealed record TrialChoice(RouteKey Key,int Stage,int Scene,int? Movie,int? Answer,bool? Confirmed);
++    public QuestOutcome TrialEvent(Operation op,RouteKey k,int stage,WalkVisit? e,TrialChoice? choice,
++                                  bool? interacted,bool enabled=false)
++    {
++        if(!enabled || !SameRoute(op,k,stage) || !WalkPlan.Trial.Step(k,stage,e) ||
++           (stage==2?interacted!=true:interacted!=null))return Refuse("talk",k?.Quest??0,"missing-stage");
++        if(stage>=3)
++            return choice==null ? AdvanceWalk(op,WalkPlan.Trial,k,stage,e,true) : Refuse("talk",67780,"unexpected-menu");
++        if(choice is not {Confirmed:true,Answer:>=0 and <3} || choice.Key!=k || choice.Stage!=stage ||
++           choice.Scene!=e!.Visit.Cast.Scene || choice.Movie!=(stage==1?(int?)null:1174))
++            return Refuse("talk",67780,"menu-not-confirmed");
++        return store.Mutate(op,new {kind="trial-menu",op.CharacterId,k,stage,e,choice},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var rules=QRules();
++            var id=k.Quest;
++            string label=stage==1?"talk":"interact";
++            if(rules.Catalog.Find(id) is not { } q || c.ClientQuests is not { } log || log.Completed.Contains(id) ||
++               !log.Active.TryGetValue(id,out var p) || p.Seq!=stage || p.Counters.Count!=0 || p.Credited!=null ||
++               q.Step(stage) is not {Qty:<=1,Kills.Count:0} st || st.Type!=(stage==1?"talk":"interact-eobj") ||
++               q.NextSeq(stage)!=stage+1 || q.Step(stage+1) is not {Qty:<=1,Kills.Count:0})
++                return Refuse(label,id,"unexpected-step");
++            var (ok,why,entry)=stage==1?rules.Talk(log,q,1016811):rules.Interact(log,q,2006956,6211393,0);
++            return ok?new QuestOutcome(label,id,true,null,entry,false,false,null,[],entry!.Slot)
++                     :Refuse(label,id,why??"failed");
++        });
++    }
++
++    public sealed record SongArrival(RouteKey Key,int Stage,int Slot,int Kind,int Source,int Territory,
++        int Bit,bool? PriorFlag,bool? Dispatched,int? SeqZero);
++    public QuestOutcome ArriveForSong(Operation op,RouteKey k,WalkVisit? e,SongArrival? area,bool enabled=false)
++    {
++        if(!enabled || !SameRoute(op,k,1) || !WalkPlan.Song.Step(k,1,e) ||
++           area!=new SongArrival(k,
++               1,1,1,5020000,569,1,false,true,0))return Refuse("talk",k?.Quest??0,"unconfirmed-arrival");
++        return store.Mutate(op,new {kind="song-area",op.CharacterId,k,e,area},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var id=k.Quest;
++            if(QRules().Catalog.Find(id) is not { } q || c.ClientQuests is not { } log || log.Completed.Contains(id) ||
++               !log.Active.TryGetValue(id,out var p) || p.Seq!=1 || p.Counters.Count!=0 || p.Credited!=null ||
++               q.Step(1) is not {Type:"unresolved",Qty:<=1,Kills.Count:0} || q.NextSeq(1)!=2 ||
++               q.Step(2) is not {Type:"unresolved",Qty:<=1,Kills.Count:0})
++                return Refuse("talk",id,"unexpected-step");
++            p.Seq=2;
++            return new QuestOutcome("talk",id,true,null,QuestRules.View(id,p),false,false,null,[],p.Slot);
++        });
++    }
++
++    private static WalkPlan DragonPlan(RouteKey k)=>k?.Quest==67780?WalkPlan.Trial:WalkPlan.Song;
++    public S.Ack DragonChapterWon(Operation op,RouteKey k,P.Entry entry,P.Display prompt,S.Result verdict,bool enabled=false)=>
++        WalkWon(op,DragonPlan(k),k,entry,prompt,verdict,null,enabled);
++
++    public sealed record CutArgument(RouteKey Key,int Quest,bool? Completed,int? Argument);
++    public S.Ack DragonChapterBack(Operation op,RouteKey k,DirectBack b,CutArgument? arg,bool enabled=false)
++    {
++        if(!enabled || k==null || (k.Quest==67780 ?
++           arg is not {Quest:66608,Completed:not null} || arg.Key!=k || arg.Argument!=(arg.Completed==true?1:0)
++           : arg!=null))return S.Refused("missing-argument");
++        return WalkBack(op,DragonPlan(k),k,b,true);
++    }
++
++    public sealed record TrialEnd(SceneVisit Talk,int Scene,int Movie,bool? Played);
++    public QuestOutcome DragonChapterPay(Operation op,RouteKey k,DirectBack b,string receipt,WalkVisit? v,
++                                         T.Proof? proof,TrialEnd? end,bool enabled=false)
++    {
++        if(!enabled || k==null || (k.Quest==67780 ?
++            end is not {Scene:20,Movie:1176,Played:true,Talk.SeqZero:0} ||
++            !SeenAt(end.Talk,k,new(1017011,6276424,400,18),
++                new(19,[new(1016813,6211082,400,19)],[1013802,1012904,1013802,1013802],[]))
++            : end!=null))return Refuse("complete",k?.Quest??0,"missing-report-scenes");
++        return FinishWalk(op,DragonPlan(k),k,b,receipt,v,proof,null,true);
++    }
++
++    public QuestOutcome TakeAfterSong(Operation op,RouteKey k,OpeningVisit? e,bool? qualified,bool enabled=false)
++    {
++        if(!enabled || !SameRoute(op,k,0) || k.Quest!=67782 || qualified!=true ||
++           e is not {AL:null,Flag:null,OfferScene:0,Offered:true,Accepted:true,Prompt:null,Visit.SeqZero:null} ||
++           !SeenAt(e.Visit,k,new(1016589,6197371,418,null),new(1,[],[],[])) ||
++           QRules().Catalog.Find(k.Quest) is not {IssuerNpc:1016589,IssuerTerritory:418} q ||
++           !q.Previous.SequenceEqual([67781]) || q.NextSeq(0)!=1)
++            return Refuse("accept",k?.Quest??0,"missing-next-offer");
++        return QuestAccept(op,67782,1016589);
++    }
++}
