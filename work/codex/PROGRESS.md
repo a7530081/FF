@@ -133,3 +133,4 @@
 |漆黑 69190 第 11 段|已交提案，實機 OPEN|[漆黑反叛者](shb-base/69190-contact/STATUS.md)|
 |五版 21 份修補與逐站表|已交離線驗證，實機 OPEN|[62 件主線任務的合併結果](expansion-handoff/journey-batch/STATUS.md)|
 |漆黑 68848 收件人|已交提案，實機 OPEN|[封印之匙的同名實體](shb-base/68848-receiver/STATUS.md)|
+|五版 737 件結束派送|已交提案，實機 OPEN|[七件結束回呼](expansion-handoff/final-dispatch/STATUS.md)|
