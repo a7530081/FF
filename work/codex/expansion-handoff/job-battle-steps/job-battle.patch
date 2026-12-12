@@ -1,0 +1,514 @@
+diff --git a/proposals/job-battle-steps/rule.py b/proposals/job-battle-steps/rule.py
+new file mode 100644
+--- /dev/null
++++ b/proposals/job-battle-steps/rule.py
+@@ -0,0 +1,40 @@
++"""Host-side read-only battle decisions. The caller owns the scene, session and progress."""
++from copy import deepcopy
++
++def protect(definitions, bindings, *, enabled=False):
++    if enabled is not True:
++        return definitions
++    projected = deepcopy(definitions)
++    guarded = set()
++    for quest in projected["quests"]:
++        q = quest["questId"]
++        if q not in bindings:
++            continue
++        binding = bindings[q]
++        step, = [s for s in quest["steps"] if s["seq"] == binding["sequence"]]
++        actors = [x["enpcBaseId"] for x in step["targetEnpc"]]
++        if step["type"] not in (binding["originalType"], "job-battle-entry") or actors != binding["targets"]:
++            raise ValueError("review changed job battle stage")
++        step["type"] = "job-battle-entry"
++        guarded.add(q)
++    if guarded != bindings.keys():
++        raise ValueError("incomplete source definitions")
++    return projected
++
++def entry(bindings, quest, sequence, scene, answer, *, enabled=False):
++    """Call only after the host has selected the native event scene for this character."""
++    b = bindings.get(quest)
++    if enabled is not True or b is None or (sequence,scene)!=(b["sequence"],b["scene"]) or answer is not True:
++        return None
++    return (quest, sequence, b["family"], b["content"])
++
++def recognize(bindings, quest, sequence, active_instance, event_instance, family, first_arg, *, enabled=False):
++    """The host binds both instance keys to this character. Returns no progression decision."""
++    b = bindings.get(quest)
++    if enabled is not True or b is None or (sequence,family)!=(b["sequence"],b["family"]):
++        return False
++    if not isinstance(active_instance,tuple) or len(active_instance)!=5 or active_instance != event_instance:
++        return False
++    if active_instance[:4] != (quest,sequence,family,b["content"]) or not isinstance(active_instance[4],str) or not active_instance[4]:
++        return False
++    return family=="DIRECTOR_RESULT_ID_QUEST_BATTLE_1" or (type(first_arg) is int and first_arg==b["content"])
+diff --git a/proposals/job-battle-steps/bindings.json b/proposals/job-battle-steps/bindings.json
+new file mode 100644
+--- /dev/null
++++ b/proposals/job-battle-steps/bindings.json
+@@ -0,0 +1,464 @@
++{
++ "67233": {
++  "sequence": 1,
++  "family": "DIRECTOR_RESULT_ID_QUEST_BATTLE_1",
++  "content": 127,
++  "scene": 5,
++  "originalType": "talk",
++  "targets": [
++   1014742
++  ]
++ },
++ "67236": {
++  "sequence": 4,
++  "family": "DIRECTOR_RESULT_ID_QUEST_BATTLE_1",
++  "content": 128,
++  "scene": 20,
++  "originalType": "talk",
++  "targets": [
++   1014760
++  ]
++ },
++ "67238": {
++  "sequence": 4,
++  "family": "DIRECTOR_RESULT_ID_QUEST_BATTLE_1",
++  "content": 117,
++  "scene": 15,
++  "originalType": "talk",
++  "targets": [
++   1014772
++  ]
++ },
++ "67240": {
++  "sequence": 2,
++  "family": "DIRECTOR_RESULT_ID_QUEST_BATTLE_1",
++  "content": 129,
++  "scene": 7,
++  "originalType": "unresolved",
++  "targets": [
++   1014784
++  ]
++ },
++ "67243": {
++  "sequence": 4,
++  "family": "DIRECTOR_RESULT_ID_QUEST_BATTLE_1",
++  "content": 118,
++  "scene": 14,
++  "originalType": "talk",
++  "targets": [
++   1014811
++  ]
++ },
++ "67248": {
++  "sequence": 3,
++  "family": "DIRECTOR_RESULT_ID_QUEST_BATTLE_1",
++  "content": 130,
++  "scene": 13,
++  "originalType": "talk",
++  "targets": [
++   1014841
++  ]
++ },
++ "68443": {
++  "sequence": 2,
++  "family": "DIRECTOR_RESULT_ID_QUEST_BATTLE_1",
++  "content": 172,
++  "scene": 13,
++  "originalType": "talk",
++  "targets": [
++   1022163
++  ]
++ },
++ "68445": {
++  "sequence": 2,
++  "family": "DIRECTOR_RESULT_ID_QUEST_BATTLE_1",
++  "content": 173,
++  "scene": 8,
++  "originalType": "talk",
++  "targets": [
++   1012251
++  ]
++ },
++ "67590": {
++  "sequence": 4,
++  "family": "DIRECTOR_RESULT_ID_QUEST_BATTLE_1",
++  "content": 145,
++  "scene": 11,
++  "originalType": "unresolved",
++  "targets": [
++   1014883
++  ]
++ },
++ "67592": {
++  "sequence": 5,
++  "family": "DIRECTOR_RESULT_ID_QUEST_BATTLE_1",
++  "content": 136,
++  "scene": 12,
++  "originalType": "talk",
++  "targets": [
++   1014896
++  ]
++ },
++ "67593": {
++  "sequence": 2,
++  "family": "DIRECTOR_RESULT_ID_QUEST_BATTLE_1",
++  "content": 137,
++  "scene": 4,
++  "originalType": "talk",
++  "targets": [
++   1014899
++  ]
++ },
++ "67594": {
++  "sequence": 5,
++  "family": "DIRECTOR_RESULT_ID_QUEST_BATTLE_1",
++  "content": 146,
++  "scene": 15,
++  "originalType": "talk",
++  "targets": [
++   1014907
++  ]
++ },
++ "67597": {
++  "sequence": 2,
++  "family": "DIRECTOR_RESULT_ID_QUEST_BATTLE_1",
++  "content": 138,
++  "scene": 6,
++  "originalType": "talk",
++  "targets": [
++   1015039
++  ]
++ },
++ "67599": {
++  "sequence": 5,
++  "family": "DIRECTOR_RESULT_ID_QUEST_BATTLE_1",
++  "content": 147,
++  "scene": 35,
++  "originalType": "talk",
++  "targets": [
++   1015049
++  ]
++ },
++ "67600": {
++  "sequence": 2,
++  "family": "DIRECTOR_RESULT_ID_QUEST_BATTLE_1",
++  "content": 139,
++  "scene": 4,
++  "originalType": "unresolved",
++  "targets": [
++   1015052
++  ]
++ },
++ "68453": {
++  "sequence": 5,
++  "family": "DIRECTOR_RESULT_ID_INSTANCE_CONTENT",
++  "content": 5019,
++  "scene": 20,
++  "originalType": "unresolved",
++  "targets": [
++   1022897
++  ]
++ },
++ "68455": {
++  "sequence": 5,
++  "family": "DIRECTOR_RESULT_ID_INSTANCE_CONTENT",
++  "content": 5020,
++  "scene": 26,
++  "originalType": "talk",
++  "targets": [
++   1023073
++  ]
++ },
++ "67549": {
++  "sequence": 1,
++  "family": "DIRECTOR_RESULT_ID_QUEST_BATTLE_1",
++  "content": 143,
++  "scene": 5,
++  "originalType": "talk",
++  "targets": [
++   1014981
++  ]
++ },
++ "67552": {
++  "sequence": 5,
++  "family": "DIRECTOR_RESULT_ID_QUEST_BATTLE_1",
++  "content": 144,
++  "scene": 22,
++  "originalType": "unresolved",
++  "targets": []
++ },
++ "67553": {
++  "sequence": 3,
++  "family": "DIRECTOR_RESULT_ID_QUEST_BATTLE_1",
++  "content": 120,
++  "scene": 7,
++  "originalType": "talk",
++  "targets": [
++   1014949
++  ]
++ },
++ "67555": {
++  "sequence": 2,
++  "family": "DIRECTOR_RESULT_ID_QUEST_BATTLE_1",
++  "content": 119,
++  "scene": 4,
++  "originalType": "talk",
++  "targets": [
++   1014957
++  ]
++ },
++ "67559": {
++  "sequence": 4,
++  "family": "DIRECTOR_RESULT_ID_QUEST_BATTLE_1",
++  "content": 121,
++  "scene": 22,
++  "originalType": "unresolved",
++  "targets": [
++   1015095
++  ]
++ },
++ "67561": {
++  "sequence": 3,
++  "family": "DIRECTOR_RESULT_ID_QUEST_BATTLE_1",
++  "content": 141,
++  "scene": 11,
++  "originalType": "unresolved",
++  "targets": [
++   1015114
++  ]
++ },
++ "67947": {
++  "sequence": 4,
++  "family": "DIRECTOR_RESULT_ID_QUEST_BATTLE_1",
++  "content": 154,
++  "scene": 21,
++  "originalType": "talk",
++  "targets": [
++   1021261
++  ]
++ },
++ "67949": {
++  "sequence": 3,
++  "family": "DIRECTOR_RESULT_ID_QUEST_BATTLE_1",
++  "content": 156,
++  "scene": 14,
++  "originalType": "unresolved",
++  "targets": []
++ },
++ "68096": {
++  "sequence": 1,
++  "family": "DIRECTOR_RESULT_ID_QUEST_BATTLE_1",
++  "content": 157,
++  "scene": 2,
++  "originalType": "talk",
++  "targets": [
++   1023637
++  ]
++ },
++ "68098": {
++  "sequence": 5,
++  "family": "DIRECTOR_RESULT_ID_INSTANCE_CONTENT",
++  "content": 5009,
++  "scene": 23,
++  "originalType": "unresolved",
++  "targets": [
++   1021866
++  ]
++ },
++ "68101": {
++  "sequence": 3,
++  "family": "DIRECTOR_RESULT_ID_INSTANCE_CONTENT",
++  "content": 5010,
++  "scene": 6,
++  "originalType": "unresolved",
++  "targets": [
++   1021894
++  ]
++ },
++ "68104": {
++  "sequence": 6,
++  "family": "DIRECTOR_RESULT_ID_INSTANCE_CONTENT",
++  "content": 5011,
++  "scene": 17,
++  "originalType": "unresolved",
++  "targets": [
++   1022201
++  ]
++ },
++ "68106": {
++  "sequence": 3,
++  "family": "DIRECTOR_RESULT_ID_INSTANCE_CONTENT",
++  "content": 5012,
++  "scene": 12,
++  "originalType": "unresolved",
++  "targets": [
++   1022215
++  ]
++ },
++ "68113": {
++  "sequence": 2,
++  "family": "DIRECTOR_RESULT_ID_QUEST_BATTLE_1",
++  "content": 161,
++  "scene": 4,
++  "originalType": "talk",
++  "targets": [
++   1021440
++  ]
++ },
++ "68116": {
++  "sequence": 4,
++  "family": "DIRECTOR_RESULT_ID_QUEST_BATTLE_1",
++  "content": 164,
++  "scene": 8,
++  "originalType": "unresolved",
++  "targets": [
++   1021469
++  ]
++ },
++ "68118": {
++  "sequence": 6,
++  "family": "DIRECTOR_RESULT_ID_QUEST_BATTLE_1",
++  "content": 165,
++  "scene": 29,
++  "originalType": "unresolved",
++  "targets": []
++ },
++ "68121": {
++  "sequence": 3,
++  "family": "DIRECTOR_RESULT_ID_QUEST_BATTLE_1",
++  "content": 166,
++  "scene": 7,
++  "originalType": "talk",
++  "targets": [
++   1021783
++  ]
++ },
++ "68123": {
++  "sequence": 4,
++  "family": "DIRECTOR_RESULT_ID_INSTANCE_CONTENT",
++  "content": 5007,
++  "scene": 10,
++  "originalType": "unresolved",
++  "targets": [
++   1021801
++  ]
++ },
++ "68798": {
++  "sequence": 5,
++  "family": "DIRECTOR_RESULT_ID_QUEST_BATTLE_1",
++  "content": 193,
++  "scene": 23,
++  "originalType": "talk",
++  "targets": [
++   1029089
++  ]
++ },
++ "68802": {
++  "sequence": 2,
++  "family": "DIRECTOR_RESULT_ID_QUEST_BATTLE_1",
++  "content": 194,
++  "scene": 3,
++  "originalType": "talk",
++  "targets": [
++   1029121
++  ]
++ },
++ "68786": {
++  "sequence": 2,
++  "family": "DIRECTOR_RESULT_ID_QUEST_BATTLE_1",
++  "content": 188,
++  "scene": 8,
++  "originalType": "talk",
++  "targets": [
++   1028736
++  ]
++ },
++ "68790": {
++  "sequence": 2,
++  "family": "DIRECTOR_RESULT_ID_QUEST_BATTLE_1",
++  "content": 189,
++  "scene": 6,
++  "originalType": "unresolved",
++  "targets": [
++   1028782
++  ]
++ },
++ "69604": {
++  "sequence": 6,
++  "family": "DIRECTOR_RESULT_ID_INSTANCE_CONTENT",
++  "content": 5052,
++  "scene": 10,
++  "originalType": "unresolved",
++  "targets": [
++   1039248
++  ]
++ },
++ "69608": {
++  "sequence": 1,
++  "family": "DIRECTOR_RESULT_ID_INSTANCE_CONTENT",
++  "content": 5056,
++  "scene": 3,
++  "originalType": "talk",
++  "targets": [
++   1039288
++  ]
++ },
++ "69610": {
++  "sequence": 2,
++  "family": "DIRECTOR_RESULT_ID_INSTANCE_CONTENT",
++  "content": 5053,
++  "scene": 4,
++  "originalType": "talk",
++  "targets": [
++   1036637
++  ]
++ },
++ "69614": {
++  "sequence": 1,
++  "family": "DIRECTOR_RESULT_ID_INSTANCE_CONTENT",
++  "content": 5055,
++  "scene": 3,
++  "originalType": "unresolved",
++  "targets": []
++ },
++ "70385": {
++  "sequence": 4,
++  "family": "DIRECTOR_RESULT_ID_INSTANCE_CONTENT",
++  "content": 5072,
++  "scene": 13,
++  "originalType": "talk",
++  "targets": [
++   1046344
++  ]
++ },
++ "70389": {
++  "sequence": 2,
++  "family": "DIRECTOR_RESULT_ID_INSTANCE_CONTENT",
++  "content": 5079,
++  "scene": 4,
++  "originalType": "talk",
++  "targets": [
++   1046388
++  ]
++ },
++ "70391": {
++  "sequence": 2,
++  "family": "DIRECTOR_RESULT_ID_INSTANCE_CONTENT",
++  "content": 5077,
++  "scene": 3,
++  "originalType": "talk",
++  "targets": [
++   1049796
++  ]
++ },
++ "70395": {
++  "sequence": 2,
++  "family": "DIRECTOR_RESULT_ID_INSTANCE_CONTENT",
++  "content": 5074,
++  "scene": 4,
++  "originalType": "unresolved",
++  "targets": [
++   1049807
++  ]
++ }
++}
