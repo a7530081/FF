@@ -420,3 +420,4 @@
 |五版服務 183 份與蒼天六路|合編與合成通過，實機 OPEN|[六路合驗](expansion-handoff/snow-coverage/STATUS.md)|
 |26 第四波 side-north|靜態通過，實機 OPEN|[side-north](takeover2/side-north/STATUS.md)|
 |26 第四波 fate-1|靜態通過，實機 OPEN|[fate-1](takeover2/fate-1/STATUS.md)|
+|26 第四波 leve|靜態通過，實機 OPEN|[leve](takeover2/leve/STATUS.md)|

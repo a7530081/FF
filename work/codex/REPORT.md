@@ -1213,3 +1213,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [side-north](takeover2/side-north/STATUS.md)　21 筆候選，14 筆缺前置，純資料版不自動登記。
 
 [fate-1](takeover2/fate-1/STATUS.md)　207 筆事件有 139 個核到可歸屬點位，未提供可玩判定。
+
+[leve](takeover2/leve/STATUS.md)　576 欄位檢查，避免依賴未追蹤的理符產物。
