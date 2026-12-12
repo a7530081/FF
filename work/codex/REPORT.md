@@ -1287,3 +1287,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [山麓地交件](hw-base/foothill-trades/STATUS.md)　718 項檢查，含四種選項、六種三人順序。
 
 [十個位置](hw-base/ten-placements/STATUS.md)　906 項檢查，兩段模擬事件可重播。缺 2006423 精確位置，不發獎。
+
+[十二站合驗](expansion-handoff/foothill-coverage/STATUS.md)　229 份合編，七包結果與單獨執行一致。

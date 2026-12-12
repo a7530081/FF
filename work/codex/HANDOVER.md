@@ -2,7 +2,11 @@
 
 **範圍 A。** Claude Code 是主程式、測試與實機的寫入者。Codex 只交 work/codex 提案，這批整合數為零。任務 25 接續點見 [PROGRESS](PROGRESS.md)。
 
-## MEASURED　接回任務 25
+## MEASURED　蒼天十二站合驗
+
+範圍 A 不變，第一波摘要尚未見到。以 3d7296c5 [合驗七包](expansion-handoff/foothill-coverage/STATUS.md)，229 份合編、10,305 項離線檢查，十一件有條件式領獎紀錄，67151 缺 2006423 交件位置。未整合。接下來是 67155、67157、67158。待決策和三城實機優先順序不變。[蒼天現場清單](expansion-handoff/foothill-coverage/live-batch.md) 供後續使用。
+
+## MEASURED　接回任務 25（歷史紀錄）
 
 範圍 A 持續。到 ef3918ba，[五版戰鬥](expansion-handoff/battle-coverage/STATUS.md) 214 份合編、45 筆相符，未整合。最後的 qualify.patch 解決同名遮蔽。實機仍看下方三城清單。第一波摘要尚未見到。[蒼天六站](hw-base/early-evidence/STATUS.md) 只核到七段資料，下一項先驗兩個共用標記的不同到達段。待決策不變。
 
