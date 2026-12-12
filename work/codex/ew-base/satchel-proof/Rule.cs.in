@@ -1,0 +1,59 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    private bool satchelproofEnabled;
+    public void AttachSatchelProof(bool enabled=false)=>satchelproofEnabled=enabled;
+    private bool SatchelProofManaged(int id)=>satchelproofEnabled && id is 70281 or 70282 or 70289;
+    public sealed record SatchelProofRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
+    private static readonly SatchelProofRow[] SatchelProofRows=[
+__ROWS__
+    ];
+    public sealed record SatchelProofReceipt(RouteKey Key,string Event,SatchelProofRow Row,int Area,int Count,bool? Prior,
+        bool? Confirmed,bool? Cancelled,bool? StageComplete=null,int? Source=null,int? Range=null,bool? Effect=null,int? Scene=null,int? Menu=null,string? Film=null,int? Choice=null);
+    public QuestOutcome VisitSatchelProof(Operation op,SatchelProofReceipt e,Func<RouteKey,SatchelProofReceipt?>? current,bool enabled=false)
+    {
+        var k=e.Key;var x=e.Row;
+        QuestOutcome No()=>Refuse("satchelproof",k.Quest,"missing-proof");
+        bool claim=x.Stage==255;
+        string? film=claim?x.Id switch {70281=>"3160",70282=>"3161,3162,3163",_=>"3185,3186"}:null;
+        int? src=(x.Id,x.Stage) switch {(70281,1)=>819,(70282,1)=>820,(70282,5)=>817,(70282,255)=>815,(70289,5)=>962,(70289,255)=>987,_=>null};
+        bool chase=x.Id==70281 && (x.Stage==4 || (x.Stage==3 && e.Count==2));
+        if(e.Source!=src || (chase?e.Range is not (9930665 or 9930668) || e.Effect!=true:e.Range!=null || e.Effect!=null))return No();
+        if(claim && x.Id!=70282){
+            if(e.Scene!=(x.Id==70281?3:1) || e.Menu is not (1 or 2))return No();
+        }else if(e.Menu!=null || e.Scene!=null)return No();
+        if(!enabled || !SatchelProofManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
+           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
+           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
+           e.Area!=x.Territory || x.Id!=k.Quest || !SatchelProofRows.Contains(x) ||
+           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
+           e.Film!=film || e.StageComplete==null)return No();
+        return store.Mutate(op,new{kind="satchelproof",e},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var log=LogOf(c);
+            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
+               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
+               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
+            var seen=p.Credited??[];
+            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
+            if(claim){
+                if(e.StageComplete!=true || e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
+                return PaySatchelProof(c,k.Quest,x.Actor,e.Choice!.Value,true);
+            }
+            var group=SatchelProofRows.Where(v=>v.Id==x.Id && v.Stage==x.Stage).ToArray();
+            if(e.Count!=seen.Count(i=>i>0) || seen.Contains(x.Slot+1))return No();
+            bool done=e.Count+1==group.Length;
+            if(done!=e.StageComplete)return No();
+            if(!done){
+                seen.Add(-k.Attempt);seen.Add(x.Slot+1);p.Credited=seen;
+                p.Counters["UI8AL"]=e.Count+1;
+                return new QuestOutcome("satchelproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+            }
+            QuestRules.Advance(q,p);
+            p.Credited=[-k.Attempt];
+
+            return new QuestOutcome("satchelproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+        });
+    }
+}
