@@ -1,0 +1,60 @@
+namespace Reimagined.Runs;
+
+// Pure preflight. The caller owns the ordered, persisted evidence and any payment.
+public static class ClassAdvance
+{
+    public sealed record Goal(int Seq,string Kind,int[] Targets,int Count,int Action,int[] Items,bool Distinct);
+    public sealed record Rule(int Id,string Job,int Level,int[] Prior,bool Any,int Sibling,Goal[] Goals,int[] Battles,
+        int[] EntryScenes,int ChoiceCount,int Skill,int[] SystemRewards);
+    public sealed record Evidence(long Attempt,int Quest,int Seq,string Kind,long Receipt,int Target,int Action,
+        int[] Items,bool Success,bool Cancelled,bool ContextConfirmed,bool Entered=false,bool Won=false,bool Returned=false);
+    public sealed record Result(bool Ready,string Reason,int Next,int Skill,int[] SystemRewards);
+    public static Rule? Find(int id,bool enabled=false)=>!enabled?null:id switch {
+{{ROWS}}
+        _=>null
+    };
+    public static Result Evaluate(int quest,string job,int level,IReadOnlySet<int> done,long attempt,
+        IReadOnlyList<Evidence> history,int choice=-1,bool enabled=false)
+    {
+        Result Deny(string why,int next=-1)=>new(false,why,next,0,[]);
+        if(Find(quest,enabled) is not {} q || q.Job!=job || level<q.Level || attempt<=0 || done.Contains(quest) ||
+           q.Sibling!=0 && done.Contains(q.Sibling) ||
+           !(q.Any?q.Prior.Any(done.Contains):q.Prior.All(done.Contains)))return Deny("ineligible");
+        var seen=new HashSet<long>();
+        int i=0;
+        bool Valid(Evidence e)=>e.Attempt==attempt && e.Quest==quest && e.Success && !e.Cancelled &&
+            e.ContextConfirmed && e.Receipt>0 && seen.Add(e.Receipt);
+        // Same-sequence hunt counters are independent. Only canonicalize a contiguous run.
+        var ordered=history.ToArray();
+        for(int start=0;start<ordered.Length;){
+            int end=start+1;
+            while(end<ordered.Length && ordered[end].Seq==ordered[start].Seq)end++;
+            if(end-start>1)
+                Array.Sort(ordered,start,end-start,Comparer<Evidence>.Create((a,b)=>string.CompareOrdinal(a.Kind,b.Kind)));
+            start=end;
+        }
+        foreach(var g in q.Goals.OrderBy(x=>x.Seq).ThenBy(x=>x.Kind,StringComparer.Ordinal)){
+            if(g.Seq==255){
+                foreach(int battle in q.Battles){
+                    if(i==history.Count)return Deny("battle-required",255);
+                    var win=ordered[i++];
+                    if(!Valid(win) || win.Seq!=-1 || win.Kind!="battle" || win.Target!=battle ||
+                       !q.EntryScenes.Contains(win.Action) || win.Items is not {Length:0} ||
+                       !(win.Entered && win.Won && win.Returned))return Deny("unconfirmed-battle",255);
+                }
+            }
+            var unique=new HashSet<int>();
+            if(g.Count<=0 || g.Targets.Length==0)return Deny("open",g.Seq);
+            for(int j=0;j<g.Count;j++){
+                if(i==history.Count)return Deny("pending",g.Seq);
+                var e=ordered[i++];
+                if(!Valid(e) || e.Seq!=g.Seq || e.Kind!=g.Kind || !g.Targets.Contains(e.Target) ||
+                   e.Action!=g.Action || e.Items==null || !e.Items.Order().SequenceEqual(g.Items.Order()) ||
+                   (g.Distinct && !unique.Add(e.Target)))return Deny("wrong-evidence",g.Seq);
+            }
+        }
+        if(i!=history.Count)return Deny("surplus");
+        if(q.ChoiceCount==0?choice!=-1:choice<0 || choice>=q.ChoiceCount)return Deny("choice");
+        return new(true,"ready",255,q.Skill,q.SystemRewards);
+    }
+}
