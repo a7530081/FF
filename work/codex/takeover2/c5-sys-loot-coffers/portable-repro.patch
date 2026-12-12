@@ -1,0 +1,39 @@
+diff --git a/work/e27/proposals/c5-sys-loot-coffers/portable-repro.json b/work/e27/proposals/c5-sys-loot-coffers/portable-repro.json
+new file mode 100644
+--- /dev/null
++++ b/work/e27/proposals/c5-sys-loot-coffers/portable-repro.json
+@@ -0,0 +1,34 @@
++{
++  "enabled": false,
++  "registered": false,
++  "live": false,
++  "base": "d1e77a40147c99d3c08e0142769363cd788e078f",
++  "changes": [
++    {
++      "file": "work/e27/lanes/c5-sys-loot-coffers/STATUS.md",
++      "originalSha256LF": "14bb04411c76fb9f9d045d56ba331e505e095d8b6704f9bd266af62c7ff5d89e",
++      "resultSha256LF": "0a27bb23306aa1a4bcafd61cf488af6376a17516293c8c6acd17135ad9796b02",
++      "replaceLinesOneBased": {
++        "102": "2. Scratch `<scratchpad>/loot-repro`: `dotnet build/run --artifacts-path <scratch>/art` (DOTNET_CLI_HOME, NUGET_PACKAGES and MSBuildEnableWorkloadResolver as required). This gave case A/B on the unchanged host."
++      }
++    },
++    {
++      "file": "work/e27/lanes/c5-sys-loot-coffers/repro-coffer-consume/Program.cs",
++      "originalSha256LF": "b709cf92ec25c8fded169b82318d4b31e9baeba583d3f1b0fb8767d4b2bcf7ad",
++      "resultSha256LF": "155bb02676aaf9786e39f71751c1674a7544db4471cc71742190fe49783e8ed1",
++      "replaceLinesOneBased": {
++        "5": "var project = Path.GetFullPath(args.Length == 1 ? args[0] : Environment.GetEnvironmentVariable(\"E27_COFFER_ROOT\") ?? throw new ArgumentException(\"Supply the repository root as a single argument or set E27_COFFER_ROOT.\"));"
++      }
++    },
++    {
++      "file": "work/e27/lanes/c5-sys-loot-coffers/repro-coffer-consume/repro.csproj",
++      "originalSha256LF": "b0069169790908e1d54dc2b0cadaecb9573b2c86a30105be4c7471c47b0e9492",
++      "resultSha256LF": "83dc28aca9f5271644339f2120409ecdd732bd1dfc4cd0db9c3ceb73c76c5279",
++      "replaceLinesOneBased": {
++        "3": "  <PropertyGroup>\n    <E27CofferRoot Condition=\"'$(E27_COFFER_ROOT)' != ''\">$(E27_COFFER_ROOT)</E27CofferRoot>\n    <E27CofferRoot Condition=\"'$(E27CofferRoot)' == ''\">$(MSBuildThisFileDirectory)../../../../..</E27CofferRoot>\n  </PropertyGroup>\n  <ItemGroup><ProjectReference Include=\"$(E27CofferRoot)/src/Reimagined.Runs/Reimagined.Runs.csproj\" /></ItemGroup>",
++        "4": "  <ItemGroup><Compile Include=\"$(E27CofferRoot)/src/Reimagined.OriginalFront/DutyHost.cs\" /><Compile Include=\"$(E27CofferRoot)/src/Reimagined.OriginalFront/InventoryHost.cs\" /></ItemGroup>"
++      }
++    }
++  ],
++  "policy": "LF UTF-8. Verify original hash, replace whole original lines simultaneously, verify result hash."
++}

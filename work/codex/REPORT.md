@@ -1229,3 +1229,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [c5-sys-market](takeover2/c5-sys-market/STATUS.md)　僅核對替代決策，使用 adapt-market，未接線。
 
 [E27 六路複驗](expansion-handoff/snow-e27/STATUS.md)　183 份合編、1,900 項離線檢查，與前輪一致。
+
+[c5-sys-loot-coffers](takeover2/c5-sys-loot-coffers/STATUS.md)　7 池 48 筆、31 種物品吻合。只交匿名變更清單，尚未替換。
