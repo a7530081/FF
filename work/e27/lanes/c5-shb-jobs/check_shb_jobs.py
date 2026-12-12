@@ -48,6 +48,9 @@ def run(root, data, exd, fails):
     quest = {i: {col[c]: v for c, v in r.items() if c in col} for i, r in sheets.read(exd, 'Quest', want=set(col)).items()}
     enpc = sheets.read(exd, 'ENpcResident', want={'Column0'})
     qbs = sheets.read(exd, 'QuestBattle', want={'Column0'})
+    sys.path.insert(0, str(root / 'tools' / 'job_audit'))
+    from local_excel import read_sheet
+    act = read_sheet(exd, 'Action', root / 'tools' / 'job_audit' / 'schemas').rows
     assert not sheets.MISSING_PAGES
 
     # served capabilities and ClassJobIds from the host source (the same lines the builder read)
@@ -114,6 +117,23 @@ def run(root, data, exd, fails):
                 bad(t + 'quest battle %s sheetRow differs from the QuestBattle sheet' % qb['questBattleId'])
             if row is None and not any('has NO row in the QuestBattle sheet' in b and str(qb['questBattleId']) in b for b in d['e27']['blockers']):
                 bad(t + 'quest battle %s without a sheet row must be a labelled blocker' % qb['questBattleId'])
+        text_all = ' '.join(x['text'] for st in d['steps'] for x in st['todos'])
+        for u in d['actionUse']:
+            if u['actionName'] not in text_all or not u['actionIds'] or any(act.get(i, {}).get('Name') != u['actionName'] for i in u['actionIds']):
+                bad(t + 'actionUse %r is not backed by the ToDo text and the Action sheet' % u['actionName'])
+        if bool(d['actionUse']) != ('use-action' in d['capabilities']):
+            bad(t + 'use-action capability disagrees with actionUse')
+        for c in d['e27']['codexClues']:
+            ok = None
+            if c['source'] == 'job-objectives':
+                ok = act.get(c['actionId'], {}).get('Name') == c['actionName'] and c['actionName'] in text_all
+            elif c['source'] == 'job-battle-steps':
+                row = qbs.get(c['questBattleId'])
+                ok = bool(row) and row['Column0'] == qid and any(q['questBattleId'] == c['questBattleId'] for q in d['questBattles'])
+            elif c['source'] == 'job-item-steps':
+                ok = all(tg['name'] and enpc.get(tg['id'], {}).get('Column0') == tg['name'] for tg in c['targets'])
+            if ok is not None and c['verifiedLocally'] != ok:
+                bad(t + 'codex clue %s seq %s verifiedLocally=%s but re-derived %s' % (c['source'], c['seq'], c['verifiedLocally'], ok))
         # capabilities
         caps = set(d['capabilities'])
         closed = sorted(caps - served)
@@ -158,6 +178,10 @@ def run(root, data, exd, fails):
         d = load(data / ('%d.json' % qid))
         if d['e27']['closedCapabilities'] or d['questBattles'] or d['instanceContent']:
             bad('register lists %d which needs a closed capability' % qid)
+    fixable = {'job-not-modelled', 'role-category-open', 'scene-dispatch-inferred', 'scene-dispatch-open', 'prerequisite-in-lane', 'prerequisite-unreachable'}
+    kinds_by = {qid: set(load(data / ('%d.json' % qid))['e27']['blockerKinds']) for qid in files}
+    if sorted(reg['needsChange']) != sorted(q for q in files if kinds_by[q] and kinds_by[q] <= fixable) or sorted(reg['held']) != sorted(q for q in files if not kinds_by[q] <= fixable):
+        bad('register needsChange/held differ from the blocker kinds')
     nr = {x['id'] for x in reg['notRegistered']}
     if nr != files - set(reg['register']):
         bad('notRegistered ids differ from files minus register')
@@ -220,6 +244,14 @@ def selftest(root, data, exd):
         q['questBattles'] = []
         _dump(d / ('%d.json' % q['questId']), q)
 
+    def m_use(d):
+        for p_ in sorted(x for x in d.glob('*.json') if x.stem.isdigit()):
+            q = load(p_)
+            if q['actionUse']:
+                q['actionUse'][0]['actionName'] = '不存在的技能'
+                _dump(p_, q)
+                return
+
     def m_prev(d):
         q = _first(d)
         q['requirements']['previous'] = [1]
@@ -234,7 +266,7 @@ def selftest(root, data, exd):
         _dump(d / ('%d.json' % q['questId']), q)
 
     cases = [('rename a quest', m_name), ('register a blocked quest', m_reg), ('invent a BNpcName binding', m_bound), ('flip registered flag', m_flag),
-             ('hide a closed capability', m_caps), ('change previous quest', m_prev), ('extra quest file', m_extra), ('rename issuer', m_npc)]
+             ('hide a closed capability', m_caps), ('change previous quest', m_prev), ('forge an action-use', m_use), ('extra quest file', m_extra), ('rename issuer', m_npc)]
     ok = True
     for label, fn in cases:
         tmp = Path(tempfile.mkdtemp(prefix='c5shbjobs-'))

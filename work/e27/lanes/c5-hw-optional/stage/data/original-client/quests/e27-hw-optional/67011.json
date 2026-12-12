@@ -314,7 +314,7 @@
    "type": "unresolved",
    "kinds": [
     "area",
-    "special"
+    "content-result"
    ],
    "targetEnpc": [],
    "targetEobj": [],
@@ -378,12 +378,13 @@
   "evidence": "client-sheet"
  },
  "instances": [],
+ "dutyClearRequirements": [],
  "questBattles": [],
  "itemsUsed": [],
  "cutscenes": [],
  "capabilities": [
-  "eobj-interact",
-  "instance-duty"
+  "content-result",
+  "eobj-interact"
  ],
  "sceneMapFile": null,
  "sceneSchema": 2,
@@ -502,12 +503,22 @@
  "gates": [
   "OPEN: no front scene plan (data/original-client/quests/scenes/67011.json) and no client evidence"
  ],
+ "territoriesTouched": [
+  156,
+  198,
+  397,
+  401,
+  418,
+  419,
+  433
+ ],
  "e27hwo": {
   "lane": "c5-hw-optional",
   "decision": "先留",
   "sceneOnlyBlocked": false,
   "registrable": false,
   "blockerKinds": [
+   "content-result-open",
    "scene-dispatch-open",
    "territory-not-served",
    "unresolved-step",
@@ -515,12 +526,13 @@
   ],
   "blockers": [
    "territory without NPC data in data/original-client/npcs: 397 庫爾札斯西部高地, 401 阿巴拉提亞雲海, 419 伊修加爾德上層, 433 福爾唐伯爵府",
-   "closed capability: eobj-interact (object / area step is not served (no EObj or area-marker dispatch in the front)), instance-duty (duty entry / result machinery has no file for this duty)",
+   "closed capability: content-result (content / battle result pseudo listener without a duty param: no served result path, meaning OPEN), eobj-interact (object / area step is not served (no EObj or area-marker dispatch in the front))",
    "steps with no typed rule (area / special / mixed targets): [5, 6, 7]",
    "scene-map.json complete=false (steps without scene: ['艾蕾茲', '贊特海爾']; 8 unassigned scenes)"
   ],
   "territories": [
    156,
+   198,
    397,
    401,
    418,
@@ -528,8 +540,8 @@
    433
   ],
   "closedCapabilities": [
-   "eobj-interact",
-   "instance-duty"
+   "content-result",
+   "eobj-interact"
   ],
   "unservedTerritories": [
    397,

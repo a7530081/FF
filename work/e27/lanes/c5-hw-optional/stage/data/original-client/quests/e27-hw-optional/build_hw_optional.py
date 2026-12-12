@@ -29,10 +29,13 @@ TAKE_GENRES = [0, 18, 19, 20, 74, 77, 81, 87, 93, 96, 98, 99, 101, 110, 111, 114
 # Genres left to an owning lane (systems that own the quests): beast tribes (c5-sys-beast-tribes: 49-54), levequest unlock 67642 (c5-sys-leves).
 OWNED_ELSEWHERE_GENRES = {49: 'c5-sys-beast-tribes', 50: 'c5-sys-beast-tribes', 51: 'c5-sys-beast-tribes', 52: 'c5-sys-beast-tribes', 53: 'c5-sys-beast-tribes', 54: 'c5-sys-beast-tribes'}
 OWNED_ELSEWHERE_IDS = {67642: 'c5-sys-leves'}
-ZONE_SIDE_GENRES = [113, 115, 116, 117, 118, 119, 120, 121]   # zone side quests: counted, not defined
+ZONE_SIDE_GENRES = [113, 115, 116, 117, 118, 119, 120, 121]   # zone side quests: defined only when the quest carries an unlock signal (zone_hit), the rest are counted
+AETHER_CURRENT_UNLOCK = '風脈泉'   # otherReward name (Quest reward column); these quests belong to the aether-current lane (c5-hw-currents)
 CATEGORY = {   # INFERRED label from the JournalGenre name (sheet) - a grouping aid only
     0: 'feature-unlock / job intro / misc', 18: 'raid-chain: alexander', 19: 'raid-chain: primal / extreme', 20: 'raid-chain: alliance (shadow of mhach)',
     74: 'ally quests', 77: 'story side chain', 81: 'story side chain', 87: 'relic weapon chain', 93: 'story side chain', 96: 'story side chain',
+    113: 'zone side quest with unlock signal', 115: 'zone side quest with unlock signal', 116: 'zone side quest with unlock signal', 117: 'zone side quest with unlock signal',
+    118: 'zone side quest with unlock signal', 119: 'zone side quest with unlock signal', 120: 'zone side quest with unlock signal', 121: 'zone side quest with unlock signal',
     98: 'ishgard restoration: story', 99: 'ishgard restoration: side', 101: 'duty unlock chain', 110: 'duty unlock', 111: 'duty unlock', 114: 'feature-unlock / crafting & gathering / misc',
 }
 CAP_CLOSED_REASON = {
@@ -41,6 +44,7 @@ CAP_CLOSED_REASON = {
     'quest-battle': 'quest battle is not served for these ids',
     'instance-duty': 'duty entry / result machinery has no file for this duty',
     'emote': 'emote objective is not served',
+    'content-result': 'content / battle result pseudo listener without a duty param: no served result path, meaning OPEN',
 }
 GLYPHS = ''
 
@@ -55,6 +59,33 @@ def dump(obj, p):
     with open(p, 'w', encoding='utf-8', newline='\n') as f:
         json.dump(obj, f, ensure_ascii=False, indent=1)
         f.write('\n')
+
+
+def story(root, qid):
+    return jload(os.path.join(root, 'data', 'story', 'quests', 'quests', '%d.json' % qid))
+
+
+def zone_signal(p):
+    """The unlock / system signals of a quest projection (MEASURED fields of data/story/quests/quests/<id>.json). Aether-current only quests return ['aether-current']."""
+    rw, sig = p['rewards'], []
+    if rw['instanceContentUnlock']:
+        sig.append('duty-unlock')
+    if any(x.get('instruction', '').startswith('INSTANCEDUNGEON') for x in p['content']['instanceContent']):
+        sig.append('instance-param')
+    if p['unlockParams']:
+        sig.append('unlock-param')
+    other = rw.get('otherReward')
+    if other and other.get('name') != AETHER_CURRENT_UNLOCK:
+        sig.append('other-reward')
+    for k in ('systemReward', 'emote', 'action', 'currency', 'gcTypeReward', 'generalActions'):
+        if rw.get(k):
+            sig.append(k)
+    for u in rw['unlocks']:
+        if u.get('kind') not in ('otherReward', 'instance'):
+            sig.append('unlock:%s' % u.get('kind'))
+    if not sig and other and other.get('name') == AETHER_CURRENT_UNLOCK:
+        return ['aether-current']
+    return sorted(set(sig))
 
 
 def served_capabilities(root):
@@ -118,9 +149,19 @@ class Ctx:
 
     def source_ids(self):
         """Quest ids of the slice, re-derived from the sheet: Expansion=1, named, no ScenarioTree row, JournalGenre in TAKE_GENRES."""
-        ids = [i for i, q in self.quest.items() if q.get('Expansion') == 1 and q.get('Name') and i not in self.tree and q.get('JournalGenre') in TAKE_GENRES
-               and i not in OWNED_ELSEWHERE_IDS]
-        return sorted(ids, key=lambda i: (TAKE_GENRES.index(self.quest[i]['JournalGenre']), self.quest[i]['SortKey'] if 'SortKey' in self.quest[i] else 0, i))
+        ids = []
+        for i, q in self.quest.items():
+            if q.get('Expansion') != 1 or not q.get('Name') or i in self.tree or i in OWNED_ELSEWHERE_IDS:
+                continue
+            g = q.get('JournalGenre')
+            if g in TAKE_GENRES or (g in ZONE_SIDE_GENRES and zone_signal(story(self.root, i)) not in ([], ['aether-current'])):
+                ids.append(i)
+        order = lambda g: TAKE_GENRES.index(g) if g in TAKE_GENRES else 100 + g
+        return sorted(ids, key=lambda i: (order(self.quest[i]['JournalGenre']), i))
+
+    def aether_current_ids(self):
+        return sorted(i for i, q in self.quest.items() if q.get('Expansion') == 1 and q.get('Name') and i not in self.tree and q.get('JournalGenre') in ZONE_SIDE_GENRES
+                      and zone_signal(story(self.root, i)) == ['aether-current'])
 
     def counts_elsewhere(self):
         out = {}
@@ -130,7 +171,8 @@ class Ctx:
                 if g in OWNED_ELSEWHERE_GENRES or i in OWNED_ELSEWHERE_IDS:
                     out.setdefault('owned:%s' % (OWNED_ELSEWHERE_IDS.get(i) or OWNED_ELSEWHERE_GENRES[g]), []).append(i)
                 elif g in ZONE_SIDE_GENRES:
-                    out.setdefault('zone-side-not-defined', []).append(i)
+                    sg = zone_signal(story(self.root, i))
+                    out.setdefault('zone-side-aether-current-only (owner c5-hw-currents)' if sg == ['aether-current'] else 'zone-side-defined-here' if sg else 'zone-side-no-signal-not-defined', []).append(i)
                 elif g not in TAKE_GENRES and not (154 <= (g or 0) <= 195):
                     out.setdefault('other-genre', []).append(i)
         return {k: len(v) for k, v in sorted(out.items())}
@@ -181,8 +223,12 @@ def build_quest(c, qid, terrs):
                 kinds.add('area')
             if any(k == 'ENpcResident' and rl == 'target' for k, rl in roles):
                 kinds.add('talk')
-            if any(k == 'special' for k, rl in roles):
-                kinds.add('special')
+            if ('special', 'enemy-group') in roles:
+                kinds.add('kill')
+                kills.append(dict(bnpcBaseId=None, layoutInstanceId=None, bnpcNameId=None, group=True,
+                                  evidence='OPEN: enemy group pseudo listener (ENEMY# layout instances); BNpcName not bound, no placement evidence'))
+            if ('special', 'content-result') in roles:
+                kinds.add('content-result')
             if t['standingBy']:
                 kinds.add('standby')
             for d in t['levelDetails']:
@@ -231,14 +277,17 @@ def build_quest(c, qid, terrs):
     caps = set()
     if 'kill' in kinds_flat:
         caps.add('event-enemies')
-    if 'interact-eobj' in kinds_flat or 'area' in kinds_flat or 'special' in kinds_flat:
+    if 'interact-eobj' in kinds_flat or 'area' in kinds_flat:
         caps.add('eobj-interact')
     if any('情感動作' in t['text'] for s in stl for t in s['todos']):
         caps.add('emote')
     if p['content']['questBattles']:
         caps.add('quest-battle')
-    if 'special' in kinds_flat:
-        caps.add('instance-duty')   # an instance-entry step; an INSTANCEDUNGEON param without one is an unlock reference (gap-unlock-1 rule)
+    entries = [i for i in p['content']['instanceContent'] if i.get('instruction', '').startswith('INSTANCEDUNGEON')]
+    if 'content-result' in kinds_flat and entries:
+        caps.add('instance-duty')   # a content-result step with an INSTANCEDUNGEON param = an instance entry; a param without a step is an unlock reference (gap-unlock-1 rule)
+    elif 'content-result' in kinds_flat:
+        caps.add('content-result')  # a content / battle result pseudo listener with no duty param: not served, meaning OPEN
     if p['cutscenes']:
         caps.add('cutscene')
     if 'trade' in sk:
@@ -257,10 +306,12 @@ def build_quest(c, qid, terrs):
         effects.append(dict(kind='general-action', detail=g, label='MEASURED (Quest reward column)'))
     for u in p['unlockParams']:
         effects.append(dict(kind='unlock-param', detail=u, label='MEASURED (QuestParams instruction); meaning OPEN'))
-    if p['content']['instanceContent'] and 'special' not in kinds_flat:
-        for ic in p['content']['instanceContent']:
-            effects.append(dict(kind='duty-unlock', detail=dict(cfcId=ic['cfcId'], name=ic['name'], territoryId=ic['territoryId'], instruction=ic['instruction']),
-                                label='INFERRED (INSTANCEDUNGEON param without an instance-entry step; same rule as gap-unlock-1)'))
+    sheet_unlock = (rw['instanceContentUnlock'] or {}).get('cfcId')
+    if 'instance-duty' not in caps:
+        for ic in entries:
+            if ic['cfcId'] != sheet_unlock:
+                effects.append(dict(kind='duty-unlock', detail=dict(cfcId=ic['cfcId'], name=ic['name'], territoryId=ic['territoryId'], instruction=ic['instruction']),
+                                    label='INFERRED (INSTANCEDUNGEON param without an instance-entry step; same rule as gap-unlock-1)'))
     prev = [x['id'] for x in req['previousQuests']]
     prev_status = []
     for pid in prev:
@@ -276,7 +327,9 @@ def build_quest(c, qid, terrs):
         issuer=issuer, receiver=receiver, steps=stl,
         rewards=dict(gil=rw['gil'], expFactor=rw['expFactor'], expAmount=None, items=rw['items'], optionalItems=rw['optionalItems'], systemRewards=rw['systemReward'], evidence='client-sheet'),
         instances=[dict(cfcId=i['cfcId'], instanceContentId=i['instanceContentId'], name=i['name'], territoryId=i['territoryId'], levelRequired=i['levelRequired'], evidence='client-sheet')
-                   for i in p['content']['instanceContent']],
+                   for i in entries],
+        dutyClearRequirements=[dict(cfcId=i['cfcId'], instanceContentId=i['instanceContentId'], name=i['name'], evidence='Quest.InstanceContent[] (sheet column via data/story projection); meaning INFERRED as a required cleared duty (gap-unlock-1)')
+                               for i in p['content']['instanceContent'] if i.get('instruction') == 'Quest.InstanceContent'],
         questBattles=[dict(q) for q in p['content']['questBattles']],
         itemsUsed=[dict(instruction=i['instruction'], eventItemId=i['eventItemId'], name=i['name']) for i in p['itemsUsed']],
         cutscenes=[dict(instruction=x['instruction'], cutsceneId=x['cutsceneId']) for x in p['cutscenes']],
@@ -289,7 +342,22 @@ def build_quest(c, qid, terrs):
         pendingEffects=effects,
         gates=['OPEN: no front scene plan (data/original-client/quests/scenes/%d.json) and no client evidence' % qid],
     )
+    d['territoriesTouched'] = sorted(t for t in terrs if qid in terrs[t])
     return d, p
+
+
+MODELLED_COMBAT_TOKENS = {'所有職業', '戰鬥精英', '魔法導師'}
+
+
+def class_gap(c, d):
+    """INFERRED from the ClassJobCategory name (sheet text): the category must contain a job that QuestCatalog.ClassJobIds models. Crafter / gatherer
+    categories (能工巧匠, 大地使者) match none of the 19 modelled combat jobs (WAVE2 summary 0.3: no crafter / gatherer model)."""
+    name = d['requirements']['categoryName'] or ''
+    toks = set(re.split(r'[\s（）()]+|和|除設限特職', name)) - {''}
+    combat_job_names = {'騎士', '武僧', '戰士', '龍騎士', '吟遊詩人', '白魔道士', '黑魔道士', '召喚士', '學者', '忍者', '劍術師', '格鬥家', '斧術士', '槍術師', '弓箭手', '幻術師', '咒術師', '秘術師', '雙劍士'}
+    if toks & (MODELLED_COMBAT_TOKENS | combat_job_names):
+        return None
+    return 'ClassJobCategory %r (%d) holds no job modelled in QuestCatalog.ClassJobIds (INFERRED from the category name)' % (name, d['requirements']['categoryId'])
 
 
 def job_gap(c, d):
@@ -305,7 +373,7 @@ def job_gap(c, d):
 def classify(c, d, TERR):
     caps = set(d['capabilities'])
     closed = sorted(caps - c.served)
-    terr = sorted({pl['territoryId'] for s in d['steps'] for t in s['targetEnpc'] + s['targetEobj'] for pl in t['placements'] if pl.get('territoryId')} |
+    terr = sorted(set(d['territoriesTouched']) | {pl['territoryId'] for s in d['steps'] for t in s['targetEnpc'] + s['targetEobj'] for pl in t['placements'] if pl.get('territoryId')} |
                   {x['territoryId'] for x in (d['issuer'], d['receiver']) if x['territoryId']} | ({i['territoryId'] for i in d['instances'] if i['territoryId']} if 'instance-duty' in caps else set()))
     unserved = [t for t in terr if not TERR[t]['npcData']]
     kinds, blockers = [], []
@@ -363,6 +431,15 @@ def classify(c, d, TERR):
         if dup:
             kinds.append('scene-shared')
             blockers.append('several ToDo steps share the same scene list (which scene plays at which step is not determined): %s' % [(list(k), v) for k, v in dup.items()])
+    cg = class_gap(c, d)
+    if cg:
+        kinds.append('class-not-modelled')
+        blockers.append(cg)
+    if d['dutyClearRequirements']:
+        kinds.append('duty-clear-gate')
+        blockers.append('requires cleared duty %s (Quest.InstanceContent[]); the cleared-duty set is a duty-lane result' % [(x['cfcId'], x['name']) for x in d['dutyClearRequirements']])
+    if 'content-result' in caps:
+        kinds.append('content-result-open')
     jobs = job_gap(c, d)
     if jobs:
         kinds.append('job-not-modelled')
@@ -372,7 +449,7 @@ def classify(c, d, TERR):
     scene_only = bool(blockers) and set(kinds) <= {'scene-dispatch-open', 'scene-dispatch-inferred', 'scene-unassigned', 'scene-shared'}
     if registrable:
         decision = '接'
-    elif not closed and not d['questBattles'] and not {'non-npc-endpoint', 'unresolved-step', 'job-not-modelled', 'enemy-name-unbound', 'npc-placement-missing', 'reward-unexpanded'} & set(kinds):
+    elif not closed and not d['questBattles'] and not {'non-npc-endpoint', 'unresolved-step', 'job-not-modelled', 'enemy-name-unbound', 'npc-placement-missing', 'reward-unexpanded', 'class-not-modelled', 'duty-clear-gate', 'content-result-open'} & set(kinds):
         decision = '要改'
     else:
         decision = '先留'
@@ -421,7 +498,7 @@ def main():
         codexClue=dict(source='work/codex/hw-base/routes/side.json', rowsInClue=len(clue), rowsTakenHere=len(set(ids) & clue), idsHereNotInClue=sorted(set(ids) - clue),
                        clueGenreNotTaken=dict(sorted(
                            {g: sum(1 for i in clue if c.quest[i]['JournalGenre'] == g) for g in {c.quest[i]['JournalGenre'] for i in clue} - set(TAKE_GENRES)}.items()))),
-        notDefinedElsewhere=c.counts_elsewhere(),
+        notDefinedElsewhere=c.counts_elsewhere(), aetherCurrentOnlyIds=dict(owner='c5-hw-currents', ids=c.aether_current_ids()),
     )
     dump(reg, os.path.join(a.out, 'register.json'))
     dump(dict(schema='e27-hw-optional-inventory/1', lane=LANE, head=a.head, ids=ids,

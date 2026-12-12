@@ -5,16 +5,17 @@ root = sys.argv[1]
 
 
 def sub(path, anchor, line, before=False):
-    s = open(path, encoding='utf-8').read()
+    s = open(path, encoding='utf-8', newline='').read()   # keep the file's own line endings
+    eol = '\r\n' if '\r\n' in s else '\n'
     assert s.count(anchor) == 1, (path, anchor, s.count(anchor))
     i = s.index(anchor)
     ls = s.rfind('\n', 0, i) + 1
     ind = s[ls:i]
     if before:
-        s = s[:ls] + ind + line + '\n' + s[ls:]
+        s = s[:ls] + ind + line + eol + s[ls:]
     else:
         le = s.index('\n', i) + 1
-        s = s[:le] + ind + line + '\n' + s[le:]
+        s = s[:le] + ind + line + eol + s[le:]
     open(path, 'w', encoding='utf-8', newline='').write(s)
 
 

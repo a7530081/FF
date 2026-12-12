@@ -1,7 +1,7 @@
 {
  "schema": "e27-hw-optional-register/1",
  "lane": "c5-hw-optional",
- "head": "7f38cdb8",
+ "head": "70f05aac",
  "enabled": false,
  "live": false,
  "note": "Inert data. Nothing reads data/original-client/quests/e27-hw-optional. register[] = quests that pass rules (a)-(d) of build_hw_optional.py; every other quest is in notRegistered with exact blockers.",
@@ -29,10 +29,10 @@
   111,
   114
  ],
- "count": 131,
+ "count": 144,
  "decisions": {
-  "先留": 95,
-  "要改": 36
+  "先留": 109,
+  "要改": 35
  },
  "register": [],
  "candidatesSceneOnly": [
@@ -55,36 +55,6 @@
    "needsTestGrant": [
     67093
    ]
-  },
-  {
-   "questId": 67633,
-   "name": "生命、精選，另一個答案",
-   "blockerKinds": [
-    "scene-unassigned"
-   ],
-   "needsTestGrant": [
-    67118
-   ]
-  },
-  {
-   "questId": 67739,
-   "name": "英雄敘事詩：蒼天之章",
-   "blockerKinds": [
-    "scene-unassigned"
-   ],
-   "needsTestGrant": [
-    67205
-   ]
-  },
-  {
-   "questId": 67825,
-   "name": "英雄敘事詩：雲廊之章",
-   "blockerKinds": [
-    "scene-unassigned"
-   ],
-   "needsTestGrant": [
-    67783
-   ]
   }
  ],
  "notRegistered": [
@@ -93,6 +63,7 @@
    "name": "飽含祝福的護符",
    "decision": "先留",
    "blockerKinds": [
+    "class-not-modelled",
     "npc-name-empty",
     "npc-placement-missing",
     "scene-dispatch-open"
@@ -100,7 +71,8 @@
    "blockers": [
     "issuer ENpcResident 1034221 has an empty name in the sheet (name stays OPEN)",
     "NPC target without a Level row placement in the Quest sheet projection: [(0, ''), (255, '塔花')]",
-    "scene-map.json complete=false (steps without scene: []; 1 unassigned scenes)"
+    "scene-map.json complete=false (steps without scene: []; 1 unassigned scenes)",
+    "ClassJobCategory '大地使者' (32) holds no job modelled in QuestCatalog.ClassJobIds (INFERRED from the category name)"
    ]
   },
   {
@@ -166,7 +138,7 @@
     "unserved-capability"
    ],
    "blockers": [
-    "territory without NPC data in data/original-client/npcs: 398 德拉瓦尼亞山麓地",
+    "territory without NPC data in data/original-client/npcs: 397 庫爾札斯西部高地, 398 德拉瓦尼亞山麓地",
     "closed capability: eobj-interact (object / area step is not served (no EObj or area-marker dispatch in the front)), event-enemies (enemy kill step is not served; BNpcName has no placement evidence in the quest layer)",
     "issuer ENpcResident 1034221 has an empty name in the sheet (name stays OPEN)",
     "NPC target without a Level row placement in the Quest sheet projection: [(0, '')]",
@@ -359,7 +331,7 @@
     "unserved-capability"
    ],
    "blockers": [
-    "territory without NPC data in data/original-client/npcs: 399 德拉瓦尼亞河谷地, 445 戈耳狄俄斯之擔",
+    "territory without NPC data in data/original-client/npcs: 399 德拉瓦尼亞河谷地, 445 戈耳狄俄斯之擔, 505 亞歷山大機神城",
     "closed capability: eobj-interact (object / area step is not served (no EObj or area-marker dispatch in the front)), instance-duty (duty entry / result machinery has no file for this duty)",
     "instance content 115 亞歷山大機神城 啟動之章4",
     "steps with no typed rule (area / special / mixed targets): [1, 2]",
@@ -444,7 +416,7 @@
     "unserved-capability"
    ],
    "blockers": [
-    "territory without NPC data in data/original-client/npcs: 399 德拉瓦尼亞河谷地, 523 彌達斯之擔",
+    "territory without NPC data in data/original-client/npcs: 399 德拉瓦尼亞河谷地, 523 彌達斯之擔, 553 亞歷山大機神城",
     "closed capability: eobj-interact (object / area step is not served (no EObj or area-marker dispatch in the front)), instance-duty (duty entry / result machinery has no file for this duty)",
     "instance content 139 亞歷山大機神城 律動之章4",
     "steps with no typed rule (area / special / mixed targets): [1, 2, 255]",
@@ -533,7 +505,7 @@
     "unserved-capability"
    ],
    "blockers": [
-    "territory without NPC data in data/original-client/npcs: 399 德拉瓦尼亞河谷地, 583 亞歷山大之魂",
+    "territory without NPC data in data/original-client/npcs: 399 德拉瓦尼亞河谷地, 583 亞歷山大之魂, 588 亞歷山大之心",
     "closed capability: eobj-interact (object / area step is not served (no EObj or area-marker dispatch in the front)), instance-duty (duty entry / result machinery has no file for this duty)",
     "instance content 189 亞歷山大機神城 天動之章4",
     "steps with no typed rule (area / special / mixed targets): [1, 2, 3, 4]",
@@ -648,7 +620,7 @@
     "territory-not-served"
    ],
    "blockers": [
-    "territory without NPC data in data/original-client/npcs: 402 魔大陸阿濟茲拉",
+    "territory without NPC data in data/original-client/npcs: 402 魔大陸阿濟茲拉, 524 抑制絕境S1T7",
     "scene-map.json noUnassignedContent=false: scenes [2, 4] are not assigned to any step (a content scene with no known trigger)"
    ]
   },
@@ -657,14 +629,15 @@
    "name": "賭上行星的命運",
    "decision": "先留",
    "blockerKinds": [
+    "content-result-open",
     "scene-dispatch-open",
     "territory-not-served",
     "unresolved-step",
     "unserved-capability"
    ],
    "blockers": [
-    "territory without NPC data in data/original-client/npcs: 402 魔大陸阿濟茲拉",
-    "closed capability: eobj-interact (object / area step is not served (no EObj or area-marker dispatch in the front)), instance-duty (duty entry / result machinery has no file for this duty), quest-battle (quest battle is not served for these ids)",
+    "territory without NPC data in data/original-client/npcs: 402 魔大陸阿濟茲拉, 560 魔科學研究所",
+    "closed capability: content-result (content / battle result pseudo listener without a duty param: no served result path, meaning OPEN), eobj-interact (object / area step is not served (no EObj or area-marker dispatch in the front)), quest-battle (quest battle is not served for these ids)",
     "quest battle {\"instruction\": \"QUESTBATTLE0\", \"questBattleId\": 5002, \"territoryIds\": [], \"territoryNames\": [], \"note\": \"no QuestBattle sheet row with this id\"}",
     "steps with no typed rule (area / special / mixed targets): [2, 3]",
     "scene-map.json complete=false (steps without scene: ['魔科學研究所的終端']; 2 unassigned scenes)"
@@ -697,7 +670,7 @@
     "territory-not-served"
    ],
    "blockers": [
-    "territory without NPC data in data/original-client/npcs: 402 魔大陸阿濟茲拉",
+    "territory without NPC data in data/original-client/npcs: 402 魔大陸阿濟茲拉, 577 抑制絕境P1T6",
     "scene-map.json noUnassignedContent=false: scenes [2, 4] are not assigned to any step (a content scene with no known trigger)"
    ]
   },
@@ -729,7 +702,7 @@
     "territory-not-served"
    ],
    "blockers": [
-    "territory without NPC data in data/original-client/npcs: 402 魔大陸阿濟茲拉",
+    "territory without NPC data in data/original-client/npcs: 402 魔大陸阿濟茲拉, 576 抑制絕境P1T6, 638 抑制絕境Z1T9",
     "scene-map.json noUnassignedContent=false: scenes [2, 4] are not assigned to any step (a content scene with no known trigger)"
    ]
   },
@@ -813,7 +786,7 @@
     "territory-not-served"
    ],
    "blockers": [
-    "territory without NPC data in data/original-client/npcs: 567 帕洛克繫留基地, 568 利奧法德的房間",
+    "territory without NPC data in data/original-client/npcs: 401 阿巴拉提亞雲海, 567 帕洛克繫留基地, 568 利奧法德的房間",
     "scene-map.json noUnassignedContent=false: scenes [2, 3, 6, 8, 9] are not assigned to any step (a content scene with no known trigger)"
    ]
   },
@@ -844,7 +817,7 @@
     "territory-not-served"
    ],
    "blockers": [
-    "territory without NPC data in data/original-client/npcs: 567 帕洛克繫留基地, 568 利奧法德的房間",
+    "territory without NPC data in data/original-client/npcs: 401 阿巴拉提亞雲海, 567 帕洛克繫留基地, 568 利奧法德的房間",
     "scene-map.json complete=false (steps without scene: ['斯塔西亞']; 12 unassigned scenes)"
    ]
   },
@@ -914,7 +887,7 @@
     "unserved-capability"
    ],
    "blockers": [
-    "territory without NPC data in data/original-client/npcs: 401 阿巴拉提亞雲海",
+    "territory without NPC data in data/original-client/npcs: 401 阿巴拉提亞雲海, 402 魔大陸阿濟茲拉",
     "closed capability: eobj-interact (object / area step is not served (no EObj or area-marker dispatch in the front))",
     "steps with no typed rule (area / special / mixed targets): [1, 2, 3, 4]",
     "scene-map.json complete=false (steps without scene: ['指定地點']; 0 unassigned scenes)"
@@ -925,6 +898,7 @@
    "name": "追憶之旅",
    "decision": "先留",
    "blockerKinds": [
+    "content-result-open",
     "scene-dispatch-open",
     "territory-not-served",
     "unresolved-step",
@@ -932,7 +906,7 @@
    ],
    "blockers": [
     "territory without NPC data in data/original-client/npcs: 397 庫爾札斯西部高地, 401 阿巴拉提亞雲海, 419 伊修加爾德上層, 433 福爾唐伯爵府",
-    "closed capability: eobj-interact (object / area step is not served (no EObj or area-marker dispatch in the front)), instance-duty (duty entry / result machinery has no file for this duty)",
+    "closed capability: content-result (content / battle result pseudo listener without a duty param: no served result path, meaning OPEN), eobj-interact (object / area step is not served (no EObj or area-marker dispatch in the front))",
     "steps with no typed rule (area / special / mixed targets): [5, 6, 7]",
     "scene-map.json complete=false (steps without scene: ['艾蕾茲', '贊特海爾']; 8 unassigned scenes)"
    ]
@@ -1035,7 +1009,7 @@
    ],
    "blockers": [
     "territory without NPC data in data/original-client/npcs: 397 庫爾札斯西部高地",
-    "closed capability: eobj-interact (object / area step is not served (no EObj or area-marker dispatch in the front)), event-enemies (enemy kill step is not served; BNpcName has no placement evidence in the quest layer), instance-duty (duty entry / result machinery has no file for this duty)",
+    "closed capability: eobj-interact (object / area step is not served (no EObj or area-marker dispatch in the front)), event-enemies (enemy kill step is not served; BNpcName has no placement evidence in the quest layer)",
     "steps with no typed rule (area / special / mixed targets): [1, 3, 4]",
     "scene-map.json complete=false (steps without scene: ['殭屍紳士', '希爾迪布蘭德？', '希爾迪布蘭德']; 2 unassigned scenes)"
    ]
@@ -1275,7 +1249,7 @@
    ],
    "blockers": [
     "territory without NPC data in data/original-client/npcs: 478 田園郡, 1112 憶罪宮, 1245 日影地修練所, 1303 樵鳴洞",
-    "closed capability: eobj-interact (object / area step is not served (no EObj or area-marker dispatch in the front)), instance-duty (duty entry / result machinery has no file for this duty)",
+    "closed capability: instance-duty (duty entry / result machinery has no file for this duty)",
     "instance content 171 天龍宮殿憶罪宮",
     "instance content 7 魔獸領域日影地修練所",
     "instance content 12 流沙迷宮樵鳴洞",
@@ -1295,7 +1269,7 @@
    ],
    "blockers": [
     "territory without NPC data in data/original-client/npcs: 478 田園郡, 1112 憶罪宮",
-    "closed capability: eobj-interact (object / area step is not served (no EObj or area-marker dispatch in the front)), instance-duty (duty entry / result machinery has no file for this duty)",
+    "closed capability: instance-duty (duty entry / result machinery has no file for this duty)",
     "instance content 171 天龍宮殿憶罪宮",
     "steps with no typed rule (area / special / mixed targets): [1]",
     "scene-map.json noUnassignedContent=false: scenes [2, 3] are not assigned to any step (a content scene with no known trigger)"
@@ -1405,7 +1379,7 @@
     "unserved-capability"
    ],
    "blockers": [
-    "territory without NPC data in data/original-client/npcs: 419 伊修加爾德上層",
+    "territory without NPC data in data/original-client/npcs: 419 伊修加爾德上層, 427 聖恩達利姆神學院",
     "closed capability: eobj-interact (object / area step is not served (no EObj or area-marker dispatch in the front))",
     "steps with no typed rule (area / special / mixed targets): [1]",
     "scene dispatch only inferred-order in scene-map.json",
@@ -1492,7 +1466,7 @@
     "unserved-capability"
    ],
    "blockers": [
-    "territory without NPC data in data/original-client/npcs: 419 伊修加爾德上層, 427 聖恩達利姆神學院",
+    "territory without NPC data in data/original-client/npcs: 397 庫爾札斯西部高地, 419 伊修加爾德上層, 427 聖恩達利姆神學院",
     "closed capability: eobj-interact (object / area step is not served (no EObj or area-marker dispatch in the front))",
     "steps with no typed rule (area / special / mixed targets): [1, 3]",
     "scene-map.json complete=false (steps without scene: ['嚴厲的神學生', '天真無邪的神學生', '讓謝蒂', '布萊西的友人', '阿爾雄巴丹']; 28 unassigned scenes)"
@@ -1543,7 +1517,7 @@
    ],
    "blockers": [
     "territory without NPC data in data/original-client/npcs: 419 伊修加爾德上層",
-    "closed capability: eobj-interact (object / area step is not served (no EObj or area-marker dispatch in the front)), event-enemies (enemy kill step is not served; BNpcName has no placement evidence in the quest layer), instance-duty (duty entry / result machinery has no file for this duty)",
+    "closed capability: eobj-interact (object / area step is not served (no EObj or area-marker dispatch in the front)), event-enemies (enemy kill step is not served; BNpcName has no placement evidence in the quest layer)",
     "steps with no typed rule (area / special / mixed targets): [1, 4, 5]",
     "scene dispatch only inferred-order in scene-map.json",
     "scene-map.json noUnassignedContent=false: scenes [11] are not assigned to any step (a content scene with no known trigger)",
@@ -1555,6 +1529,7 @@
    "name": "弱者的叛亂",
    "decision": "先留",
    "blockerKinds": [
+    "content-result-open",
     "scene-dispatch-open",
     "territory-not-served",
     "unresolved-step",
@@ -1562,7 +1537,7 @@
    ],
    "blockers": [
     "territory without NPC data in data/original-client/npcs: 419 伊修加爾德上層, 427 聖恩達利姆神學院",
-    "closed capability: emote (emote objective is not served), eobj-interact (object / area step is not served (no EObj or area-marker dispatch in the front)), instance-duty (duty entry / result machinery has no file for this duty)",
+    "closed capability: content-result (content / battle result pseudo listener without a duty param: no served result path, meaning OPEN), emote (emote objective is not served), eobj-interact (object / area step is not served (no EObj or area-marker dispatch in the front))",
     "steps with no typed rule (area / special / mixed targets): [1]",
     "scene-map.json complete=false (steps without scene: ['嚴厲的神學生', '天真無邪的神學生']; 28 unassigned scenes)"
    ]
@@ -1875,7 +1850,7 @@
     "unserved-capability"
    ],
    "blockers": [
-    "territory without NPC data in data/original-client/npcs: 886 蒼天街",
+    "territory without NPC data in data/original-client/npcs: 419 伊修加爾德上層, 886 蒼天街",
     "closed capability: eobj-interact (object / area step is not served (no EObj or area-marker dispatch in the front))",
     "steps with no typed rule (area / special / mixed targets): [1]",
     "scene-map.json complete=false (steps without scene: ['老練的冒險者', '認真的冒險者']; 9 unassigned scenes)"
@@ -2133,38 +2108,44 @@
   {
    "questId": 67632,
    "name": "專家之路",
-   "decision": "要改",
+   "decision": "先留",
    "blockerKinds": [
+    "class-not-modelled",
     "scene-unassigned",
     "territory-not-served"
    ],
    "blockers": [
     "territory without NPC data in data/original-client/npcs: 419 伊修加爾德上層",
-    "scene-map.json noUnassignedContent=false: scenes [2, 4] are not assigned to any step (a content scene with no known trigger)"
+    "scene-map.json noUnassignedContent=false: scenes [2, 4] are not assigned to any step (a content scene with no known trigger)",
+    "ClassJobCategory '能工巧匠' (33) holds no job modelled in QuestCatalog.ClassJobIds (INFERRED from the category name)"
    ]
   },
   {
    "questId": 67633,
    "name": "生命、精選，另一個答案",
-   "decision": "要改",
+   "decision": "先留",
    "blockerKinds": [
+    "class-not-modelled",
     "scene-unassigned"
    ],
    "blockers": [
-    "scene-map.json noUnassignedContent=false: scenes [2, 4] are not assigned to any step (a content scene with no known trigger)"
+    "scene-map.json noUnassignedContent=false: scenes [2, 4] are not assigned to any step (a content scene with no known trigger)",
+    "ClassJobCategory '大地使者' (32) holds no job modelled in QuestCatalog.ClassJobIds (INFERRED from the category name)"
    ]
   },
   {
    "questId": 67634,
    "name": "打開新世界的大門",
-   "decision": "要改",
+   "decision": "先留",
    "blockerKinds": [
+    "class-not-modelled",
     "scene-unassigned",
     "territory-not-served"
    ],
    "blockers": [
     "territory without NPC data in data/original-client/npcs: 478 田園郡",
-    "scene-map.json noUnassignedContent=false: scenes [2, 4] are not assigned to any step (a content scene with no known trigger)"
+    "scene-map.json noUnassignedContent=false: scenes [2, 4] are not assigned to any step (a content scene with no known trigger)",
+    "ClassJobCategory '能工巧匠 大地使者' (35) holds no job modelled in QuestCatalog.ClassJobIds (INFERRED from the category name)"
    ]
   },
   {
@@ -2185,9 +2166,11 @@
    "name": "英雄敘事詩：蒼天之章",
    "decision": "要改",
    "blockerKinds": [
-    "scene-unassigned"
+    "scene-unassigned",
+    "territory-not-served"
    ],
    "blockers": [
+    "territory without NPC data in data/original-client/npcs: 448 奇點反應堆",
     "scene-map.json noUnassignedContent=false: scenes [3] are not assigned to any step (a content scene with no known trigger)"
    ]
   },
@@ -2226,9 +2209,11 @@
    "name": "英雄敘事詩：雲廊之章",
    "decision": "要改",
    "blockerKinds": [
-    "scene-unassigned"
+    "scene-unassigned",
+    "territory-not-served"
    ],
    "blockers": [
+    "territory without NPC data in data/original-client/npcs: 566 雲廊",
     "scene-map.json noUnassignedContent=false: scenes [3] are not assigned to any step (a content scene with no known trigger)"
    ]
   },
@@ -2243,6 +2228,218 @@
    "blockers": [
     "territory without NPC data in data/original-client/npcs: 399 德拉瓦尼亞河谷地",
     "scene-map.json noUnassignedContent=false: scenes [3] are not assigned to any step (a content scene with no known trigger)"
+   ]
+  },
+  {
+   "questId": 67647,
+   "name": "冰雪廢堡暮衛塔",
+   "decision": "先留",
+   "blockerKinds": [
+    "scene-unassigned",
+    "territory-not-served",
+    "unresolved-step",
+    "unserved-capability"
+   ],
+   "blockers": [
+    "territory without NPC data in data/original-client/npcs: 397 庫爾札斯西部高地, 434 暮衛塔",
+    "closed capability: eobj-interact (object / area step is not served (no EObj or area-marker dispatch in the front)), instance-duty (duty entry / result machinery has no file for this duty)",
+    "instance content 36 冰雪廢堡暮衛塔",
+    "steps with no typed rule (area / special / mixed targets): [2]",
+    "scene-map.json noUnassignedContent=false: scenes [3, 4, 6] are not assigned to any step (a content scene with no known trigger)"
+   ]
+  },
+  {
+   "questId": 67631,
+   "name": "一流工匠的新工作",
+   "decision": "先留",
+   "blockerKinds": [
+    "class-not-modelled",
+    "scene-unassigned"
+   ],
+   "blockers": [
+    "scene-map.json noUnassignedContent=false: scenes [2, 4] are not assigned to any step (a content scene with no known trigger)",
+    "ClassJobCategory '能工巧匠 大地使者' (35) holds no job modelled in QuestCatalog.ClassJobIds (INFERRED from the category name)"
+   ]
+  },
+  {
+   "questId": 67649,
+   "name": "博物戰艦無限回廊",
+   "decision": "先留",
+   "blockerKinds": [
+    "scene-dispatch-inferred",
+    "scene-unassigned",
+    "territory-not-served",
+    "unresolved-step",
+    "unserved-capability"
+   ],
+   "blockers": [
+    "territory without NPC data in data/original-client/npcs: 402 魔大陸阿濟茲拉, 419 伊修加爾德上層, 430 無限回廊",
+    "closed capability: eobj-interact (object / area step is not served (no EObj or area-marker dispatch in the front)), instance-duty (duty entry / result machinery has no file for this duty)",
+    "instance content 35 博物戰艦無限回廊",
+    "steps with no typed rule (area / special / mixed targets): [2, 3]",
+    "scene dispatch only inferred-order in scene-map.json",
+    "scene-map.json noUnassignedContent=false: scenes [5] are not assigned to any step (a content scene with no known trigger)"
+   ]
+  },
+  {
+   "questId": 67655,
+   "name": "伊修加爾德的初級狩獵任務",
+   "decision": "先留",
+   "blockerKinds": [
+    "non-npc-endpoint",
+    "scene-dispatch-open",
+    "unresolved-step",
+    "unserved-capability"
+   ],
+   "blockers": [
+    "closed capability: eobj-interact (object / area step is not served (no EObj or area-marker dispatch in the front))",
+    "issuer / receiver is not an ENpcResident: [('receiver', 'EObj', '兵團告示板')]",
+    "steps with no typed rule (area / special / mixed targets): [255]",
+    "scene-map.json complete=false (steps without scene: ['阿爾多蘭']; 4 unassigned scenes)"
+   ]
+  },
+  {
+   "questId": 67658,
+   "name": "伊修加爾德的危險標的怪物",
+   "decision": "先留",
+   "blockerKinds": [
+    "non-npc-endpoint",
+    "scene-unassigned",
+    "unresolved-step",
+    "unserved-capability"
+   ],
+   "blockers": [
+    "closed capability: eobj-interact (object / area step is not served (no EObj or area-marker dispatch in the front))",
+    "issuer / receiver is not an ENpcResident: [('receiver', 'EObj', '兵團告示板')]",
+    "steps with no typed rule (area / special / mixed targets): [255]",
+    "scene-map.json noUnassignedContent=false: scenes [4] are not assigned to any step (a content scene with no known trigger)"
+   ]
+  },
+  {
+   "questId": 69708,
+   "name": "開放的穹頂皓天",
+   "decision": "先留",
+   "blockerKinds": [
+    "content-result-open",
+    "scene-dispatch-inferred",
+    "scene-unassigned",
+    "territory-not-served",
+    "unresolved-step",
+    "unserved-capability"
+   ],
+   "blockers": [
+    "territory without NPC data in data/original-client/npcs: 979 穹頂皓天",
+    "closed capability: content-result (content / battle result pseudo listener without a duty param: no served result path, meaning OPEN), eobj-interact (object / area step is not served (no EObj or area-marker dispatch in the front))",
+    "steps with no typed rule (area / special / mixed targets): [2]",
+    "scene dispatch only inferred-order in scene-map.json",
+    "scene-map.json noUnassignedContent=false: scenes [3, 4, 5, 7] are not assigned to any step (a content scene with no known trigger)"
+   ]
+  },
+  {
+   "questId": 67648,
+   "name": "空中神域不獲島",
+   "decision": "先留",
+   "blockerKinds": [
+    "scene-unassigned",
+    "territory-not-served",
+    "unresolved-step",
+    "unserved-capability"
+   ],
+   "blockers": [
+    "territory without NPC data in data/original-client/npcs: 401 阿巴拉提亞雲海, 420 不獲島",
+    "closed capability: eobj-interact (object / area step is not served (no EObj or area-marker dispatch in the front)), instance-duty (duty entry / result machinery has no file for this duty)",
+    "instance content 33 空中神域不獲島",
+    "steps with no typed rule (area / special / mixed targets): [2]",
+    "scene-map.json noUnassignedContent=false: scenes [3, 4, 6] are not assigned to any step (a content scene with no known trigger)"
+   ]
+  },
+  {
+   "questId": 67738,
+   "name": "草木庭園聖茉夏娜植物園",
+   "decision": "先留",
+   "blockerKinds": [
+    "scene-shared",
+    "scene-unassigned",
+    "territory-not-served",
+    "unresolved-step",
+    "unserved-capability"
+   ],
+   "blockers": [
+    "territory without NPC data in data/original-client/npcs: 399 德拉瓦尼亞河谷地, 478 田園郡, 511 聖茉夏娜植物園",
+    "closed capability: eobj-interact (object / area step is not served (no EObj or area-marker dispatch in the front)), instance-duty (duty entry / result machinery has no file for this duty)",
+    "instance content 41 草木庭園聖茉夏娜植物園",
+    "steps with no typed rule (area / special / mixed targets): [2]",
+    "scene-map.json noUnassignedContent=false: scenes [7] are not assigned to any step (a content scene with no known trigger)",
+    "several ToDo steps share the same scene list (which scene plays at which step is not determined): [([2, 3, 4, 5], [0, 2])]"
+   ]
+  },
+  {
+   "questId": 67087,
+   "name": "熙洛・阿里亞珀的老主顧",
+   "decision": "先留",
+   "blockerKinds": [
+    "class-not-modelled",
+    "territory-not-served"
+   ],
+   "blockers": [
+    "territory without NPC data in data/original-client/npcs: 478 田園郡",
+    "ClassJobCategory '能工巧匠 大地使者' (35) holds no job modelled in QuestCatalog.ClassJobIds (INFERRED from the category name)"
+   ]
+  },
+  {
+   "questId": 67654,
+   "name": "一二三，木頭人",
+   "decision": "要改",
+   "blockerKinds": [
+    "scene-unassigned",
+    "territory-not-served"
+   ],
+   "blockers": [
+    "territory without NPC data in data/original-client/npcs: 399 德拉瓦尼亞河谷地, 478 田園郡",
+    "scene-map.json noUnassignedContent=false: scenes [2] are not assigned to any step (a content scene with no known trigger)"
+   ]
+  },
+  {
+   "questId": 67922,
+   "name": "秘本寶庫迦巴勒幻想圖書館",
+   "decision": "先留",
+   "blockerKinds": [
+    "territory-not-served",
+    "unresolved-step",
+    "unserved-capability"
+   ],
+   "blockers": [
+    "territory without NPC data in data/original-client/npcs: 399 德拉瓦尼亞河谷地, 478 田園郡, 578 迦巴勒幻想圖書館",
+    "closed capability: eobj-interact (object / area step is not served (no EObj or area-marker dispatch in the front)), instance-duty (duty entry / result machinery has no file for this duty)",
+    "instance content 196 秘本寶庫迦巴勒幻想圖書館",
+    "steps with no typed rule (area / special / mixed targets): [2]"
+   ]
+  },
+  {
+   "questId": 67928,
+   "name": "天書奇談",
+   "decision": "要改",
+   "blockerKinds": [
+    "territory-not-served"
+   ],
+   "blockers": [
+    "territory without NPC data in data/original-client/npcs: 478 田園郡"
+   ]
+  },
+  {
+   "questId": 67938,
+   "name": "天山深境索姆阿爾靈峰",
+   "decision": "先留",
+   "blockerKinds": [
+    "territory-not-served",
+    "unresolved-step",
+    "unserved-capability"
+   ],
+   "blockers": [
+    "territory without NPC data in data/original-client/npcs: 398 德拉瓦尼亞山麓地, 400 德拉瓦尼亞雲海, 478 田園郡, 617 索姆阿爾靈峰",
+    "closed capability: eobj-interact (object / area step is not served (no EObj or area-marker dispatch in the front)), instance-duty (duty entry / result machinery has no file for this duty)",
+    "instance content 221 天山深境索姆阿爾靈峰",
+    "steps with no typed rule (area / special / mixed targets): [2]"
    ]
   }
  ],
@@ -2431,6 +2628,7 @@
     67011,
     67012,
     67014,
+    67631,
     67632,
     67633,
     67634,
@@ -2631,6 +2829,7 @@
    "quests": [
     67011,
     67012,
+    67647,
     67653,
     67691,
     67743,
@@ -2659,7 +2858,8 @@
     67907,
     67908,
     67918,
-    67919
+    67919,
+    67938
    ]
   },
   {
@@ -2677,6 +2877,8 @@
     67629,
     67630,
     67644,
+    67654,
+    67738,
     67785,
     67786,
     67787,
@@ -2689,7 +2891,8 @@
     67874,
     67875,
     67876,
-    67906
+    67906,
+    67922
    ]
   },
   {
@@ -2705,7 +2908,8 @@
     67014,
     67908,
     67918,
-    67919
+    67919,
+    67938
    ]
   },
   {
@@ -2719,6 +2923,7 @@
    "quests": [
     67011,
     67014,
+    67648,
     67651,
     67740,
     67741,
@@ -2740,6 +2945,7 @@
    "authorityServed": null,
    "quests": [
     67015,
+    67649,
     67747,
     67748,
     67749,
@@ -2773,7 +2979,10 @@
    "quests": [
     67011,
     67014,
+    67631,
     67645,
+    67655,
+    67658,
     67688,
     67689,
     67691,
@@ -2789,7 +2998,8 @@
     69261,
     69263,
     69376,
-    69496
+    69496,
+    69708
    ]
   },
   {
@@ -2805,6 +3015,7 @@
     67405,
     67632,
     67646,
+    67649,
     67650,
     67659,
     67688,
@@ -2832,6 +3043,18 @@
    ]
   },
   {
+   "id": 420,
+   "bg": "a2d2",
+   "bgPath": "ex1/03_abr_a2/dun/a2d2/level/a2d2",
+   "placeNameId": 2130,
+   "placeName": "不獲島",
+   "npcData": false,
+   "authorityServed": null,
+   "quests": [
+    67648
+   ]
+  },
+  {
    "id": 427,
    "bg": "r2e1",
    "bgPath": "ex1/01_roc_r2/evt/r2e1/level/r2e1",
@@ -2850,6 +3073,18 @@
     67897,
     67898,
     67899
+   ]
+  },
+  {
+   "id": 430,
+   "bg": "a2d3",
+   "bgPath": "ex1/03_abr_a2/dun/a2d3/level/a2d3",
+   "placeNameId": 2148,
+   "placeName": "無限回廊",
+   "npcData": false,
+   "authorityServed": null,
+   "quests": [
+    67649
    ]
   },
   {
@@ -2885,6 +3120,7 @@
    "npcData": false,
    "authorityServed": null,
    "quests": [
+    67647,
     67749
    ]
   },
@@ -3008,8 +3244,11 @@
     67014,
     67015,
     67016,
+    67087,
     67626,
     67634,
+    67654,
+    67738,
     67747,
     67864,
     67870,
@@ -3021,7 +3260,10 @@
     67916,
     67917,
     67918,
+    67922,
+    67928,
     67934,
+    67938,
     67939
    ]
   },
@@ -3071,6 +3313,18 @@
    "authorityServed": null,
    "quests": [
     67737
+   ]
+  },
+  {
+   "id": 511,
+   "bg": "d2d4",
+   "bgPath": "ex1/02_dra_d2/dun/d2d4/level/d2d4",
+   "placeNameId": 2034,
+   "placeName": "聖茉夏娜植物園",
+   "npcData": false,
+   "authorityServed": null,
+   "quests": [
+    67738
    ]
   },
   {
@@ -3285,6 +3539,7 @@
    "npcData": false,
    "authorityServed": null,
    "quests": [
+    67922,
     67932
    ]
   },
@@ -3357,7 +3612,8 @@
    "npcData": false,
    "authorityServed": null,
    "quests": [
-    67932
+    67932,
+    67938
    ]
   },
   {
@@ -3434,6 +3690,18 @@
     69541,
     69542,
     69578
+   ]
+  },
+  {
+   "id": 979,
+   "bg": "r1h1",
+   "bgPath": "ffxiv/roc_r1/hou/r1h1/level/r1h1",
+   "placeNameId": 4139,
+   "placeName": "穹頂皓天",
+   "npcData": false,
+   "authorityServed": null,
+   "quests": [
+    69708
    ]
   },
   {
@@ -3549,7 +3817,7 @@
  "codexClue": {
   "source": "work/codex/hw-base/routes/side.json",
   "rowsInClue": 516,
-  "rowsTakenHere": 131,
+  "rowsTakenHere": 144,
   "idsHereNotInClue": [],
   "clueGenreNotTaken": {
    "49": 8,
@@ -3571,6 +3839,32 @@
  "notDefinedElsewhere": {
   "owned:c5-sys-beast-tribes": 102,
   "owned:c5-sys-leves": 1,
-  "zone-side-not-defined": 282
+  "zone-side-aether-current-only (owner c5-hw-currents)": 19,
+  "zone-side-defined-here": 13,
+  "zone-side-no-signal-not-defined": 250
+ },
+ "aetherCurrentOnlyIds": {
+  "owner": "c5-hw-currents",
+  "ids": [
+   67280,
+   67284,
+   67295,
+   67296,
+   67307,
+   67326,
+   67333,
+   67338,
+   67355,
+   67359,
+   67364,
+   67371,
+   67410,
+   67445,
+   67446,
+   67472,
+   67481,
+   67499,
+   67502
+  ]
  }
 }

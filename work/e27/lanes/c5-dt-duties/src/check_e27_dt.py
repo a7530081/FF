@@ -33,12 +33,18 @@ def sheets():
             "txt": read_sheet(TABLES, "InstanceContentTextData").rows}
 
 
-def derive_clear(qid, terr):
+def derive_clear(qid, terr, full=False):
     q = json.loads((REPO / "data/story/msq/quests" / ("%d.json" % qid)).read_text(encoding="utf8"))
     out = []
-    for t in q["objectives"]["todos"]:
+    todos = q["objectives"]["todos"]
+    for i, t in enumerate(todos):
         if 5010000 in {x["id"] for x in t["targets"]} and terr in {d["territoryId"] for d in t["levelDetails"]}:
-            out.append((qid, t["completesSeq"]))
+            if full:
+                seqrow = [x for x in q["objectives"]["sequences"] if x["seq"] == t["completesSeq"]]
+                ok = bool(seqrow) and any(l["id"] == 5010000 and l["todoIndex"] == t["index"] for l in seqrow[0]["listeners"])
+                out.append((qid, t["completesSeq"], todos[i + 1]["completesSeq"] if i + 1 < len(todos) else None, ok))
+            else:
+                out.append((qid, t["completesSeq"]))
     return out, q["name"]
 
 
@@ -109,6 +115,12 @@ def check(docs, reg, sh):
         got = [(s["quest"], s["completesSeq"]) for s in c["clearSequence"]]
         if not got or got != want:
             bad.append("%s: clearSequence %r != data/story %r" % (tag, got, want))
+        full = []
+        for q in d["entry"]["msqQuests"]:
+            full += derive_clear(q["id"], d["territoryType"], full=True)[0]
+        gotf = [(s["quest"], s["acceptedAtSeq"], s["advancesToSeq"], True) for s in c["clearSequence"]]
+        if gotf != full:
+            bad.append("%s: acceptedAtSeq/advancesToSeq or listener sequence differ from data/story %r" % (tag, full))
         if [list(x) for x in got] != listed.get(fn, {}).get("clearSequence"):
             bad.append(tag + ": register clearSequence differs")
         b = d["boss"]
@@ -187,10 +199,11 @@ def replay(doc, events, quest_seq):
             continue
         cleared = True
         for s in doc["completion"]["clearSequence"]:
-            # a step advances only from the stage immediately before it (linear sequence: INFERRED from the todo order)
-            if seq.get(s["quest"]) == s["completesSeq"] - 1:
-                seq[s["quest"]] = s["completesSeq"]
-                credited.append((s["quest"], s["completesSeq"]))
+            # accepted only while the quest is AT the listener's sequence (objectives.sequences; DutyQuestResults.cs
+            # accepts when progress.Seq is in clearSequence); it moves the quest to the next todo's sequence
+            if seq.get(s["quest"]) == s["acceptedAtSeq"]:
+                seq[s["quest"]] = s["advancesToSeq"]
+                credited.append((s["quest"], s["acceptedAtSeq"]))
     return seq, credited
 
 
@@ -200,6 +213,8 @@ def selftest(docs, reg, sh):
         ("registered", lambda d: d["registration"].__setitem__("registered", True)),
         ("binding", lambda d: d["completion"].__setitem__("finalDeathBinding", {"x": 1})),
         ("seq", lambda d: d["completion"]["clearSequence"][0].__setitem__("completesSeq", 99)),
+        ("accept-seq", lambda d: d["completion"]["clearSequence"][0].__setitem__("acceptedAtSeq", d["completion"]["clearSequence"][0]["acceptedAtSeq"] - 1)),
+        ("advance-seq", lambda d: d["completion"]["clearSequence"][0].__setitem__("advancesToSeq", 99)),
         ("party", lambda d: d["party"].__setitem__("total", 3)),
         ("helper-as-final", lambda d: d["boss"]["midBosses"].append(copy.deepcopy(d["boss"]["finalBody"]))),
         ("rule", lambda d: d["boss"]["deathCreditRule"].__setitem__("requireBaseId", 434)),

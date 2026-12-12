@@ -106,6 +106,9 @@ def hand_over_shape_ok(d):
 
 
 # ------------------------------------------------------------ per quest
+if STG.exists():   # lane-owned stage: rebuild from scratch so a quest that became crossLane leaves no stale file
+    for f in list(STG.glob("*.json")) + list((STG / "scenes").glob("*.json")):
+        f.unlink()
 STG.mkdir(parents=True, exist_ok=True)
 (STG / "scenes").mkdir(exist_ok=True)
 reg, cond, closed, crossl = [], [], [], []

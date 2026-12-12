@@ -2,7 +2,7 @@ diff --git a/src/Reimagined.Runs/ClientMail.cs b/src/Reimagined.Runs/ClientMail.
 new file mode 100644
 --- /dev/null
 +++ b/src/Reimagined.Runs/ClientMail.cs
-@@ -0,0 +1,194 @@
+@@ -0,0 +1,197 @@
 +namespace Reimagined.Runs;
 +
 +/// <summary>
@@ -154,31 +154,34 @@ new file mode 100644
 +    }
 +
 +    /// <summary>Take attachments of one letter (id) or of every letter (id 0, Addon 430 領取全部), oldest first, one attachment at a time
-+    /// (partial). Taking also marks the letter read. Unique items already owned stay (678); a full bag stops the items (1473), gil still goes.</summary>
++    /// (partial; like the store Claim every attachment is tried, so a later one that still stacks is taken). Taking also marks the letter read.
++    /// Unique items already owned stay (678 per item); items that do not fit stay (1473 once: bag-full / stack-full); any other refusal (and a
++    /// gil-cap) stays with 370 once. Gil does not need a bag slot (Addon 1856).</summary>
 +    public static (List<MailTaken> Taken, long Gil, List<MailLog> Logs, string? Reason) Take(InventoryRules rules, ClientInventory inv, ClientMailState st, long id)
 +    {
 +        var letters = id == 0 ? st.Letters.OrderBy(l => l.Id).ToList() : st.Letters.Where(l => l.Id == id).ToList();
 +        var logs = new List<MailLog>(); var taken = new List<MailTaken>(); long gil = 0;
 +        if (letters.Count == 0) return (taken, 0, [new(id == 0 ? LogCannotOperate : LogCannotView, [])], id == 0 ? "mailbox-empty" : "no-letter");
-+        var bagFull = false;
++        var noRoom = false; var other = false; var unique = false;
 +        foreach (var l in letters)
 +        {
 +            if (l.HasItemsLeft || l.HasGilLeft) l.Read = true;
 +            foreach (var a in l.Items.Where(a => !a.Taken))
 +            {
-+                if (bagFull) break;
 +                var r = rules.Add(inv, a.ItemId, a.Quantity, a.Hq);
 +                if (r.Accepted) { a.Taken = true; taken.Add(new(l.Id, a.ItemId, a.Quantity, a.Hq)); logs.Add(new(LogTookItem, [a.ItemId, a.Quantity])); continue; }
-+                if (r.Reason == "unique-already-owned") { logs.Add(new(LogUniqueOwned, [])); continue; }
-+                bagFull = true; logs.Add(new(LogBagFull, []));
++                if (r.Reason == "unique-already-owned") { unique = true; logs.Add(new(LogUniqueOwned, [])); continue; }
++                if (r.Reason is "bag-full" or "stack-full") { if (!noRoom) logs.Add(new(LogBagFull, [])); noRoom = true; continue; }
++                if (!other) logs.Add(new(LogCannotOperate, [])); other = true;
 +            }
 +            if (l.HasGilLeft)
 +            {
 +                var g = rules.ChangeGil(inv, l.Gil);
 +                if (g.Accepted) { l.GilTaken = true; gil += l.Gil; logs.Add(new(LogTookGil, [(int)Math.Min(l.Gil, int.MaxValue)])); }
++                else { if (!other) logs.Add(new(LogCannotOperate, [])); other = true; }
 +            }
 +        }
-+        var reason = taken.Count == 0 && gil == 0 ? (bagFull ? "bag-full" : logs.Any(x => x.Row == LogUniqueOwned) ? "unique-already-owned" : "nothing-to-take") : null;
++        var reason = taken.Count == 0 && gil == 0 ? (noRoom ? "bag-full" : unique ? "unique-already-owned" : other ? "refused" : "nothing-to-take") : null;
 +        return (taken, gil, logs, reason);
 +    }
 +
@@ -201,7 +204,7 @@ diff --git a/src/Reimagined.Runs/RunService.Mail.cs b/src/Reimagined.Runs/RunSer
 new file mode 100644
 --- /dev/null
 +++ b/src/Reimagined.Runs/RunService.Mail.cs
-@@ -0,0 +1,113 @@
+@@ -0,0 +1,114 @@
 +namespace Reimagined.Runs;
 +
 +/// <summary>
@@ -234,7 +237,8 @@ new file mode 100644
 +    }
 +
 +    /// <summary>Store mailbox (ClientStoreState.Mailbox, E21) into undelivered reward letters (sender = Addon 1808 header). They wait for the
-+    /// Addon 1810 request as in the original (Addon 1811). Called by mail-sync when the host enables it; the store list is emptied.</summary>
++    /// Addon 1810 request as in the original (Addon 1811). Called by the request when the host enables it; the store list is emptied.
++    /// Known limit: once an item sits in a letter, ClientStore.cs "already-owned" no longer sees it (it checks the bag and the store list only).</summary>
 +    private static List<MailLog> AbsorbStoreMail(Career career, ClientMailState st, long now)
 +    {
 +        var sm = career.ClientStore?.Mailbox;
@@ -319,7 +323,7 @@ diff --git a/src/Reimagined.OriginalFront/MailHost.cs b/src/Reimagined.OriginalF
 new file mode 100644
 --- /dev/null
 +++ b/src/Reimagined.OriginalFront/MailHost.cs
-@@ -0,0 +1,101 @@
+@@ -0,0 +1,105 @@
 +using System.Text.Json.Nodes;
 +using Reimagined.Runs;
 +
@@ -366,9 +370,11 @@ new file mode 100644
 +        letters = letters ? runs.MailLetters(op("mail-list")).Select(Letter).ToArray() : null
 +    };
 +
++    /// <summary>A refused sync (a passive client 351 request) prints nothing; other refusals print LogMessage 370.</summary>
 +    private static object Refused(long ctx, string name, string reason) => new
 +    {
-+        type = "mail-result", ctx, op = name, accepted = false, reason, logs = new[] { new { row = MailRules.LogCannotOperate, @params = Array.Empty<int>() } },
++        type = "mail-result", ctx, op = name, accepted = false, reason,
++        logs = new[] { new { row = MailRules.LogCannotOperate, @params = Array.Empty<int>() } }.Take(name == "sync" ? 0 : 1).ToArray(),
 +        changed = Array.Empty<object>(), taken = Array.Empty<object>(), gil = 0L, status = (object?)null, letters = (object?)null
 +    };
 +
@@ -381,7 +387,9 @@ new file mode 100644
 +        {
 +            switch (name)
 +            {
-+                case "sync": return Result(ctx, name, runs.MailSync(op("mail-sync"), absorbStore, Now()), letters: true);
++                // sync never absorbs the store list: an item still in the store list blocks a second purchase (ClientStore.cs "already-owned"),
++                // so it moves only on the 1810 request, which (with take) puts it straight into the bag
++                case "sync": return Result(ctx, name, runs.MailSync(op("mail-sync"), false, Now()), letters: true);
 +                case "request":
 +                {
 +                    var r = runs.MailRequest(op("mail-request"), absorbStore, (bool?)m["take"] ?? false, Now());
@@ -443,7 +451,7 @@ diff --git a/tests/Reimagined.AdaptMail.Checks/Program.cs b/tests/Reimagined.Ada
 new file mode 100644
 --- /dev/null
 +++ b/tests/Reimagined.AdaptMail.Checks/Program.cs
-@@ -0,0 +1,219 @@
+@@ -0,0 +1,234 @@
 +// Engineering checks for the 莫古利信箱 adaptation (改編, lane adapt-mail): ClientMail.cs, RunService.Mail.cs, MailHost.cs.
 +// Offline replay: replay.jsonl (deliveries and mail-op messages with expected results) runs through MailHost on a fresh save, then targeted checks
 +// (capacity, split, unique, bag full, persistence, store mailbox absorption). Reads the project's data files read-only; saves go under
@@ -634,12 +642,27 @@ new file mode 100644
 +    True(buy.Accepted && buy.Mailed, "mailed purchase: " + buy.Reason);
 +    var host = new MailHost(s, Op, _ => { }, absorbStore: true, clock: () => 5);
 +    var sync = J(host.Handle(new JsonObject { ["type"] = "mail-op", ["op"] = "sync" }));
-+    Eq(1, sync.GetProperty("status").GetProperty("pending").GetInt32(), "pending after absorb");
-+    Eq(0, s.StoreSync(Op()).Mailbox.Count, "store list emptied");
-+    var pend = s.MailPending(Op()).Single();
-+    Eq("store", pend.Source); Eq(1808, pend.SenderRef!.Row); Eq("", pend.SenderName); Eq(0, pend.Body.Count, "no invented body");
++    Eq(0, sync.GetProperty("status").GetProperty("pending").GetInt32(), "sync does not absorb");
++    Eq(1, s.StoreSync(Op()).Mailbox.Count, "store list kept until the request (keeps the store's already-owned check)");
 +    var req = J(host.Handle(new JsonObject { ["type"] = "mail-op", ["op"] = "request", ["take"] = true }));
 +    True(req.GetProperty("accepted").GetBoolean(), "request"); Eq(p.ItemId, req.GetProperty("taken")[0].GetProperty("item").GetInt32());
++    Eq(0, s.StoreSync(Op()).Mailbox.Count, "store list emptied by the request");
++    var l = s.MailLetters(Op()).Single();
++    Eq("store", l.Source); Eq(1808, l.SenderRef!.Row); Eq("", l.SenderName); Eq(0, l.Body.Count, "no invented body"); True(!l.HasItemsLeft, "taken");
++});
++
++Check("take_continues_after_a_full_bag_for_items_that_stack", () =>
++{
++    using var s = Fresh("stack");
++    var fillers = cat.Rows.Values.Where(r => !r.IsEquipment && !r.Unique && r.Stack > 1 && r.Id > 19 && r.Id != 5106 && r.Id != StoreCatalog.Currency).Select(r => r.Id).Take(400).ToList();
++    foreach (var id in fillers) { if (BagFree(s) == 0) break; s.GrantItem(Op(), id, 1); }
++    Eq(0, BagFree(s), "bag filled");
++    var stackable = s.GetInventorySnapshot(Op()).Slots.First(x => x.Container is >= 0 and <= 3 && x.ItemId != 0).ItemId;
++    s.MailDeliver(Op(), D("st/1", MailCategory.Reward, [(5106, 1, false)]), 1);          // needs a free slot
++    s.MailDeliver(Op(), D("st/2", MailCategory.Reward, [(stackable, 1, false)]), 1);     // stacks onto an existing slot
++    var t = s.MailTake(Op(), 0);
++    Eq(1, t.Taken.Count, "the stacking item is taken"); Eq(stackable, t.Taken[0].ItemId);
++    Eq(1, t.Logs.Count(x => x.Row == MailRules.LogBagFull), "1473 once");
 +});
 +
 +Check("companion_coffer_overflow_letter_has_header_and_duty_subject_only", () =>
@@ -689,7 +712,7 @@ diff --git a/work/original-client-run/adapt_mail.py b/work/original-client-run/a
 new file mode 100644
 --- /dev/null
 +++ b/work/original-client-run/adapt_mail.py
-@@ -0,0 +1,184 @@
+@@ -0,0 +1,185 @@
 +"""莫古利信箱 (Moogle mail) adapted for the single-player route (lane adapt-mail, 改編). Front half: client packets and chat lines -> rules
 +`mail-op` messages; rules `mail-result` -> client packets (inventory 835 for changed slots + SystemLogMessage rows). New file; every use is behind
 +switches read at call time (default off):
@@ -848,7 +871,8 @@ new file mode 100644
 +
 +
 +def on_client_packet(front, op, payload):
-+    """Bridge hook body (HOOKS.md B2): True when the client packet was consumed by the mail lane."""
++    """Bridge hook body (HOOKS.md B2): True when the client packet was consumed by the mail lane. 351 (identification INFERRED, no reply
++    possible) is only observed: a sync goes to the rules and the packet continues to the other handlers (returns False)."""
 +    if getattr(front, 'link', None) is None:
 +        return False
 +    mm = on_client(op, payload)
@@ -856,7 +880,7 @@ new file mode 100644
 +        return False
 +    front.L('MAIL client %d -> %s' % (op, mm['op']))
 +    front.link.send(**mm)
-+    return True
++    return mm['op'] != 'sync'
 +
 +
 +# ---------------------------------------------------------------- REF builders (not sent while the TC opcodes are OPEN)
@@ -878,7 +902,7 @@ diff --git a/work/original-client-run/test_adapt_mail.py b/work/original-client-
 new file mode 100644
 --- /dev/null
 +++ b/work/original-client-run/test_adapt_mail.py
-@@ -0,0 +1,173 @@
+@@ -0,0 +1,174 @@
 +"""Offline replay test of adapt_mail.py (lane adapt-mail, 改編). fixtures/adapt-mail-replay.json is the mail-result stream the rules produced for
 +tests/Reimagined.AdaptMail.Checks/replay.jsonl (REIMAGINED_MAIL_DUMP); each result is replayed into client steps here. Engineering only: no
 +client, no sockets. Run: work/original-client-study/venv/Scripts/python.exe -I -B -X utf8 work/original-client-run/test_adapt_mail.py"""
@@ -1030,7 +1054,8 @@ new file mode 100644
 +        self.assertTrue(am.on_chat(f, 'mail bogus'))
 +        self.assertFalse(am.on_chat(f, 'store mail'))
 +        self.assertTrue(am.on_client_packet(f, am.C_REWARD_DELIVERY, b'\0' * 8))
-+        self.assertEqual([m['op'] for m in f.msgs], ['take', 'request'])
++        self.assertFalse(am.on_client_packet(f, am.C_MAIL_LIST_REQUEST, b'\0' * 8), '351 is observed, not consumed')
++        self.assertEqual([m['op'] for m in f.msgs], ['take', 'request', 'sync'])
 +        with open(FIXTURE, encoding='utf-8') as fh:
 +            take = next(e['result'] for e in json.load(fh) if e['step'].startswith('take moves item and gil'))
 +        steps = am.on_result(f, take)

@@ -94,7 +94,7 @@
    "type": "unresolved",
    "kinds": [
     "area",
-    "special"
+    "content-result"
    ],
    "targetEnpc": [],
    "targetEobj": [],
@@ -232,13 +232,14 @@
   "evidence": "client-sheet"
  },
  "instances": [],
+ "dutyClearRequirements": [],
  "questBattles": [],
  "itemsUsed": [],
  "cutscenes": [],
  "capabilities": [
+  "content-result",
   "emote",
-  "eobj-interact",
-  "instance-duty"
+  "eobj-interact"
  ],
  "sceneMapFile": null,
  "sceneSchema": 2,
@@ -313,12 +314,17 @@
  "gates": [
   "OPEN: no front scene plan (data/original-client/quests/scenes/67897.json) and no client evidence"
  ],
+ "territoriesTouched": [
+  419,
+  427
+ ],
  "e27hwo": {
   "lane": "c5-hw-optional",
   "decision": "先留",
   "sceneOnlyBlocked": false,
   "registrable": false,
   "blockerKinds": [
+   "content-result-open",
    "scene-dispatch-open",
    "territory-not-served",
    "unresolved-step",
@@ -326,7 +332,7 @@
   ],
   "blockers": [
    "territory without NPC data in data/original-client/npcs: 419 伊修加爾德上層, 427 聖恩達利姆神學院",
-   "closed capability: emote (emote objective is not served), eobj-interact (object / area step is not served (no EObj or area-marker dispatch in the front)), instance-duty (duty entry / result machinery has no file for this duty)",
+   "closed capability: content-result (content / battle result pseudo listener without a duty param: no served result path, meaning OPEN), emote (emote objective is not served), eobj-interact (object / area step is not served (no EObj or area-marker dispatch in the front))",
    "steps with no typed rule (area / special / mixed targets): [1]",
    "scene-map.json complete=false (steps without scene: ['嚴厲的神學生', '天真無邪的神學生']; 28 unassigned scenes)"
   ],
@@ -335,9 +341,9 @@
    427
   ],
   "closedCapabilities": [
+   "content-result",
    "emote",
-   "eobj-interact",
-   "instance-duty"
+   "eobj-interact"
   ],
   "unservedTerritories": [
    419,

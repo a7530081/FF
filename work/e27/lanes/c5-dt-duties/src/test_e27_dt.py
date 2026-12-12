@@ -48,7 +48,7 @@ class E27Dt(unittest.TestCase):
         for fn, d in self.docs.items():
             r = d["boss"]["deathCreditRule"]
             t = d["territoryType"]
-            start = {s["quest"]: s["completesSeq"] - 1 for s in d["completion"]["clearSequence"]}
+            start = {s["quest"]: s["acceptedAtSeq"] for s in d["completion"]["clearSequence"]}
             b = d["boss"]
             ev = [("death", t, x["bnpcNameId"], x["bnpcBase"]) for x in b["midBosses"] + b["helperBodiesWithBossNames"] + b["otherRank2Bodies"]]
             ev.append(("death", t, r["requireNameId"], HELPER_BASE))            # same name on the shared helper base
@@ -56,10 +56,13 @@ class E27Dt(unittest.TestCase):
             seq, cr = C.replay(d, ev, start)
             self.assertEqual(cr, [], fn)
             seq, cr = C.replay(d, ev + [("death", t, r["requireNameId"], r["requireBaseId"])] * 2, start)
-            self.assertEqual(cr, [(s["quest"], s["completesSeq"]) for s in d["completion"]["clearSequence"]], fn)
+            self.assertEqual(cr, [(s["quest"], s["acceptedAtSeq"]) for s in d["completion"]["clearSequence"]], fn)
+            self.assertEqual(seq, {s["quest"]: s["advancesToSeq"] for s in d["completion"]["clearSequence"]}, fn)
             seq, cr = C.replay(d, [("leave", t, 0, 0), ("death", t, r["requireNameId"], r["requireBaseId"])], start)
             self.assertEqual(cr, [], fn)
             seq, cr = C.replay(d, [("death", t, r["requireNameId"], r["requireBaseId"])], {q: v - 1 for q, v in start.items()})
+            self.assertEqual(cr, [], fn)
+            seq, cr = C.replay(d, [("death", t, r["requireNameId"], r["requireBaseId"])], {q: v + 1 for q, v in start.items()})
             self.assertEqual(cr, [], fn)
 
     def _pair(self, first, second, q, s1, s2):
@@ -67,16 +70,20 @@ class E27Dt(unittest.TestCase):
         ra, rb = a["boss"]["deathCreditRule"], b["boss"]["deathCreditRule"]
         self.assertEqual([(x["quest"], x["completesSeq"]) for x in a["completion"]["clearSequence"]], [(q, s1)])
         self.assertEqual([(x["quest"], x["completesSeq"]) for x in b["completion"]["clearSequence"]], [(q, s2)])
-        # waiting for the second duty: a first-duty boss death changes nothing
-        seq, cr = C.replay(a, [("death", a["territoryType"], ra["requireNameId"], ra["requireBaseId"])], {q: s2 - 1})
+        # waiting for the second duty (quest at s2): a first-duty boss death changes nothing
+        seq, cr = C.replay(a, [("death", a["territoryType"], ra["requireNameId"], ra["requireBaseId"])], {q: s2})
         self.assertEqual(cr, [])
-        seq, cr = C.replay(b, [("death", b["territoryType"], rb["requireNameId"], rb["requireBaseId"])], {q: s2 - 1})
-        self.assertEqual(cr, [(q, s2)])
+        seq, cr = C.replay(b, [("death", b["territoryType"], rb["requireNameId"], rb["requireBaseId"])], {q: s2})
+        self.assertEqual((cr, seq[q]), ([(q, s2)], s2 + 1))
         # the second-duty boss never advances the first-duty step
-        seq, cr = C.replay(b, [("death", b["territoryType"], rb["requireNameId"], rb["requireBaseId"])], {q: s1 - 1})
+        seq, cr = C.replay(b, [("death", b["territoryType"], rb["requireNameId"], rb["requireBaseId"])], {q: s1})
         self.assertEqual(cr, [])
-        seq, cr = C.replay(a, [("death", a["territoryType"], ra["requireNameId"], ra["requireBaseId"])], {q: s1 - 1})
-        self.assertEqual(cr, [(q, s1)])
+        seq, cr = C.replay(a, [("death", a["territoryType"], ra["requireNameId"], ra["requireBaseId"])], {q: s1})
+        self.assertEqual((cr, seq[q]), ([(q, s1)], s1 + 1))
+        # in between (s1 + 1 = post-result step 5020000) neither boss credits
+        for d_, r_ in ((a, ra), (b, rb)):
+            seq, cr = C.replay(d_, [("death", d_["territoryType"], r_["requireNameId"], r_["requireBaseId"])], {q: s1 + 1})
+            self.assertEqual(cr, [])
 
     def test_two_duties_one_quest_70840(self):
         # 70840 names CFC 1027 (INSTANCEDUNGEON0, seq 2) and CFC 1030 (INSTANCEDUNGEON1, seq 4)
@@ -91,10 +98,17 @@ class E27Dt(unittest.TestCase):
         for fn, q, s, held in (("cfc-827.json", 70495, 2, 984), ("cfc-825.json", 70481, 2, 995)):
             d = self.docs[fn]
             r = d["boss"]["deathCreditRule"]
-            seq, cr = C.replay(d, [("death", d["territoryType"], r["requireNameId"], r["requireBaseId"])], {q: 3})
+            seq, cr = C.replay(d, [("death", d["territoryType"], r["requireNameId"], r["requireBaseId"])], {q: 4})
             self.assertEqual(cr, [])
             h = next(x for x in self.reg["heldOrOpen"] if x["cfc"] == held)
             self.assertEqual([tuple(x) for x in h["clearSequence"]], [(q, 4)])
+
+    def test_listener_sequence_is_accept_stage(self):
+        # 70427: the 5010000 listener of todo 0 sits in sequence 1; the clear is accepted at seq 1 and moves the quest to 2
+        s = self.docs["cfc-824.json"]["completion"]["clearSequence"][0]
+        self.assertEqual((s["quest"], s["acceptedAtSeq"], s["advancesToSeq"]), (70427, 1, 2))
+        seq, cr = C.replay(self.docs["cfc-824.json"], [("death", 1193, 12705, 16735)], {70427: 0})
+        self.assertEqual(cr, [])
 
     def test_names_verbatim(self):
         self.assertEqual(self.docs["cfc-1061.json"]["boss"]["displayName"], "永恆黑暗 ")

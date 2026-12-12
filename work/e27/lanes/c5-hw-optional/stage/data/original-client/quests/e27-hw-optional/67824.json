@@ -167,7 +167,7 @@
    "type": "unresolved",
    "kinds": [
     "area",
-    "special"
+    "content-result"
    ],
    "targetEnpc": [],
    "targetEobj": [],
@@ -268,6 +268,7 @@
   "evidence": "client-sheet"
  },
  "instances": [],
+ "dutyClearRequirements": [],
  "questBattles": [
   {
    "instruction": "QUESTBATTLE0",
@@ -285,9 +286,9 @@
   }
  ],
  "capabilities": [
+  "content-result",
   "cutscene",
   "eobj-interact",
-  "instance-duty",
   "quest-battle"
  ],
  "sceneMapFile": null,
@@ -366,35 +367,43 @@
  "gates": [
   "OPEN: no front scene plan (data/original-client/quests/scenes/67824.json) and no client evidence"
  ],
+ "territoriesTouched": [
+  351,
+  402,
+  560
+ ],
  "e27hwo": {
   "lane": "c5-hw-optional",
   "decision": "先留",
   "sceneOnlyBlocked": false,
   "registrable": false,
   "blockerKinds": [
+   "content-result-open",
    "scene-dispatch-open",
    "territory-not-served",
    "unresolved-step",
    "unserved-capability"
   ],
   "blockers": [
-   "territory without NPC data in data/original-client/npcs: 402 魔大陸阿濟茲拉",
-   "closed capability: eobj-interact (object / area step is not served (no EObj or area-marker dispatch in the front)), instance-duty (duty entry / result machinery has no file for this duty), quest-battle (quest battle is not served for these ids)",
+   "territory without NPC data in data/original-client/npcs: 402 魔大陸阿濟茲拉, 560 魔科學研究所",
+   "closed capability: content-result (content / battle result pseudo listener without a duty param: no served result path, meaning OPEN), eobj-interact (object / area step is not served (no EObj or area-marker dispatch in the front)), quest-battle (quest battle is not served for these ids)",
    "quest battle {\"instruction\": \"QUESTBATTLE0\", \"questBattleId\": 5002, \"territoryIds\": [], \"territoryNames\": [], \"note\": \"no QuestBattle sheet row with this id\"}",
    "steps with no typed rule (area / special / mixed targets): [2, 3]",
    "scene-map.json complete=false (steps without scene: ['魔科學研究所的終端']; 2 unassigned scenes)"
   ],
   "territories": [
    351,
-   402
+   402,
+   560
   ],
   "closedCapabilities": [
+   "content-result",
    "eobj-interact",
-   "instance-duty",
    "quest-battle"
   ],
   "unservedTerritories": [
-   402
+   402,
+   560
   ],
   "needsTestGrant": [
    67766

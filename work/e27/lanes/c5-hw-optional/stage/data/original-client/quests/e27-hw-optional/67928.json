@@ -1,0 +1,220 @@
+{
+ "schema": "e27-hw-optional-definition/1",
+ "questId": 67928,
+ "name": "天書奇談",
+ "nativeId": "HeaVny815_02392",
+ "level": 60,
+ "genre": "支線任務：田園郡",
+ "genreId": 120,
+ "category": "zone side quest with unlock signal",
+ "groups": [
+  "optional:heavensward",
+  "genre:120"
+ ],
+ "requirements": {
+  "categoryName": "戰鬥精英 魔法導師",
+  "categoryId": 34,
+  "startClassJobId": null,
+  "previous": [],
+  "previousJoin": "all",
+  "questLock": [],
+  "grandCompany": null,
+  "grandCompanyRank": null,
+  "evidence": "client-sheet"
+ },
+ "previousStatus": [],
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1018317,
+  "name": "溫柔的冒險者",
+  "territoryId": 478,
+  "levelRow": 6531866,
+  "position": [
+   44.184,
+   206.995,
+   -9.699
+  ],
+  "exactInstance": false,
+  "evidence": "client-sheet (Quest.IssuerStart/IssuerLocation/TargetEnd -> Level)"
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1017653,
+  "name": "庫洛・阿里亞珀",
+  "territoryId": 478,
+  "levelRow": 6526530,
+  "position": [
+   -17.96,
+   211.444,
+   -1.48
+  ],
+  "exactInstance": false,
+  "evidence": "client-sheet (Quest.IssuerStart/IssuerLocation/TargetEnd -> Level)"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "kinds": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1018317,
+     "name": "溫柔的冒險者",
+     "placements": [
+      {
+       "territoryId": 478,
+       "levelRow": 6531866,
+       "position": [
+        44.184,
+        206.995,
+        -9.699
+       ],
+       "exactInstance": false
+      }
+     ]
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "todos": [],
+   "interactions": [],
+   "scenes": [],
+   "journalText": "溫柔的冒險者有事情想要拜託冒險者。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "kinds": [
+    "talk"
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1017653,
+     "name": "庫洛・阿里亞珀",
+     "placements": [
+      {
+       "territoryId": 478,
+       "levelRow": 6526530,
+       "position": [
+        -17.96,
+        211.444,
+        -1.48
+       ],
+       "exactInstance": false
+      }
+     ]
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "todos": [
+    {
+     "index": 0,
+     "text": "和庫洛・阿里亞珀對話",
+     "qty": 1
+    }
+   ],
+   "interactions": [],
+   "scenes": [],
+   "journalText": null
+  }
+ ],
+ "rewards": {
+  "gil": 103,
+  "expFactor": 0,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "instances": [],
+ "dutyClearRequirements": [],
+ "questBattles": [],
+ "itemsUsed": [],
+ "cutscenes": [],
+ "capabilities": [],
+ "sceneMapFile": null,
+ "sceneSchema": 2,
+ "enabled": false,
+ "clientEvidenceComplete": false,
+ "sceneDispatch": {
+  "complete": true,
+  "basis": "structure",
+  "acceptScenes": [
+   0,
+   1
+  ],
+  "turnInScene": 2,
+  "unassignedScenes": [],
+  "noUnassignedContent": true,
+  "steps": [],
+  "source": "data/story/quests/scene-map.json (client-lua-static; the dispatch itself is server logic and is not in the client)"
+ },
+ "scriptKinds": {
+  "screen_image": [
+   2
+  ],
+  "spawn": [
+   2
+  ],
+  "system_talk": [
+   2
+  ]
+ },
+ "pendingEffects": [
+  {
+   "kind": "unlock-param",
+   "detail": {
+    "kind": "otherReward",
+    "name": "天書奇談",
+    "basis": "local-sheet Quest reward column"
+   },
+   "label": "INFERRED (instruction name only)"
+  },
+  {
+   "kind": "otherReward",
+   "detail": {
+    "id": 7,
+    "name": "天書奇談"
+   },
+   "label": "MEASURED (Quest reward column)"
+  },
+  {
+   "kind": "unlock-param",
+   "detail": {
+    "instruction": "SCREENIMAGE0",
+    "value": 455
+   },
+   "label": "MEASURED (QuestParams instruction); meaning OPEN"
+  }
+ ],
+ "gates": [
+  "OPEN: no front scene plan (data/original-client/quests/scenes/67928.json) and no client evidence"
+ ],
+ "territoriesTouched": [
+  478
+ ],
+ "e27hwo": {
+  "lane": "c5-hw-optional",
+  "decision": "要改",
+  "sceneOnlyBlocked": false,
+  "registrable": false,
+  "blockerKinds": [
+   "territory-not-served"
+  ],
+  "blockers": [
+   "territory without NPC data in data/original-client/npcs: 478 田園郡"
+  ],
+  "territories": [
+   478
+  ],
+  "closedCapabilities": [],
+  "unservedTerritories": [
+   478
+  ],
+  "needsTestGrant": [],
+  "frontScenePlan": false,
+  "sourceRule": "Codex hw-base/optional-quests list (clue) re-derived from the Quest sheet; rules = lane x-hw-3"
+ }
+}

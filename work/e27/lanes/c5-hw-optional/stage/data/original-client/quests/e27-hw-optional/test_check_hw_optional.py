@@ -132,6 +132,26 @@ def main():
     def m_hand(d):
         o = rd(d / ('%d.json' % ids[9])); o['nativeId'] = 'X'; wr(d / ('%d.json' % ids[9]), o)
     case('hand edit is caught by the rebuild', m_hand, 'rebuild differs')
+    def m_class(d):
+        o = rd(d / '67633.json'); o['e27hwo']['blockerKinds'].remove('class-not-modelled'); wr(d / '67633.json', o)
+    case('class gate dropped from a crafter quest', m_class, '67633: recorded blockers / decision differ')
+
+    def m_cat(d):
+        o = rd(d / '67633.json'); o['requirements']['categoryId'] = 142; o['requirements']['categoryName'] = '戰鬥精英和魔法導師（除設限特職）'; wr(d / '67633.json', o)
+    case('class category rewritten', m_cat, '67633: category')
+
+    def m_eff(d):
+        o = rd(d / '67817.json'); o['pendingEffects'] = [e for e in o['pendingEffects'] if e['kind'] != 'duty-unlock']; wr(d / '67817.json', o)
+    case('duty-unlock effect removed', m_eff, '67817: Quest.InstanceContentUnlock')
+
+    def m_zone(d):
+        os.remove(d / '67928.json')
+    case('zone unlock-signal quest removed', m_zone, 'scope: file ids differ')
+
+    def m_terr(d):
+        o = rd(d / '69262.json'); o['territoriesTouched'] = [t for t in o['territoriesTouched'] if t != 886]; wr(d / '69262.json', o)
+    case('touched territory list edited by hand', m_terr, 'rebuild differs from the shipped file 69262.json')
+
     print('%d cases passed: %s' % (len(done), '; '.join(done)))
 
 

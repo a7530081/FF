@@ -39,8 +39,11 @@ BM_SOURCE = "BossMod %s NameID %d / base %d"
 
 # Hand decision per duty; every id/name/base is re-read from the sheets by the builder and the checker.
 # final=(nameId, baseId) is bound only when >=2 independent local sources name it AND exactly one non-helper rank-2 base
-# with that name is observed in the territory AND no other same-name body with its own model is seen more often
-# (same rule as c5-hw-duties / c5-sb-duties; the last clause is stricter than SB 247, see 984).
+# with that name is observed in the territory AND every other same-name non-helper body wears a ModelChara that is also worn
+# by an unrelated BNpcName (shared part/placeholder model: 2751, 526).  Measured: 984's 16833/16834/16836 (MC 4157/4156/4145)
+# are worn only by 永恆女王, so 984 is held; 1061's 18757 (MC 526, also on blank-name 108) and 832's 16761/16762 (MC 2751)
+# do not block.  826's 16825 shares MC 3952 with the final body itself (2 rows) and is listed as never-credit.
+# (Same rule as c5-hw-duties / c5-sb-duties plus the model clause, which is stricter than SB 247.)
 PART = "ModelChara 2751 is shared by unrelated part names (右翼, 左翼, 腿部, 牢固的魔法障壁) in other territories: a part/placeholder body"
 SPEC = {
     826: dict(state="registered-inert", verdict="corroborated", final=(12711, 16741),
@@ -126,7 +129,11 @@ OBJ_PREFIX = ("打倒", "突破", "到達", "殲滅", "清除", "攻略")
 
 
 # planmap LGB JSON (read-only asset pack index; the 14 files Codex cites, re-checked: the builder asserts each "source" equals
-# bg/<TerritoryType Column1 dir>/planmap.lgb). Every Bnpc layer in them has 0 BattleNpc instances.
+# bg/<TerritoryType Column1 dir>/planmap.lgb). The pack's LGB export carries no BattleNPC instance type at all (types seen in
+# 3000 pack LGB files: BG, Light, SharedGroup, EventNPC, MapRange, EventObject, EventRange, ...), so the absence of boss
+# placements here is not evidence of anything; placement stays OPEN.
+LGB_TYPES = {"EventNPC", "EventObject", "EventRange", "MapRange", "SharedGroup", "PopRange", "ClientPath", "Treasure",
+             "CollisionBox", "LineVFX"}
 PACK = Path("D:/Download/nj4h96/scenes/lgb/ex5")
 PLANMAP = {1242: "020501/64bef42d_0_0000709a5f00.json", 1266: "020501/b35c7475_0_000095d4dc00.json",
            1292: "020501/f0c3e2bb_0_00009604b800.json", 1270: "020501/4b65cc7b_1_00005ef2fd80.json",
@@ -139,14 +146,14 @@ EXIT_EOBJ = 2000139  # EObjName 退出點
 ANCHOR_MAX = 30.0
 
 
-def arena_anchor(tt_row, terr, sample_pos):
+def arena_anchor(tt_row, terr, sample_pos, enpc_name):
     """Native layout evidence for the final arena: nearest 退出點 EObj, nearest Treasure and the LVD_FaithLayout ENpc group
     (same reading as c5-sb-duties). status arena-anchor-only only when the exit lies within ANCHOR_MAX of the boss sample."""
     rel = PLANMAP[terr]
     doc = json.load(open(PACK / rel, encoding="utf8"))
     want = "bg/" + tt_row["Column1"].rsplit("/", 1)[0] + "/planmap.lgb"
     assert doc["source"] == want, (terr, doc["source"], want)
-    exits, faith, chests, bnpc = [], [], [], 0
+    exits, faith, chests, bosslayer, types = [], [], [], [], set()
     for g in doc["groups"]:
         for l in g["layers"]:
             for i in l["instances"]:
@@ -156,9 +163,10 @@ def arena_anchor(tt_row, terr, sample_pos):
                     faith.append((i["baseId"], i["id"], i["pos"]))
                 if i.get("type") == "Treasure":
                     chests.append((l["name"], i["id"], i["pos"]))
-                if i.get("type") == "BattleNPC":
-                    bnpc += 1
-    assert bnpc == 0, (terr, bnpc)
+                types.add(i.get("type"))
+                if "bnpc" in l["name"].lower():
+                    bosslayer.append((l["name"], i.get("type"), i.get("baseId"), i["id"], i["pos"]))
+    assert types <= LGB_TYPES, (terr, types - LGB_TYPES)
     dist = lambda p: round(sum((a - b) ** 2 for a, b in zip(p, sample_pos)) ** 0.5, 2)
     ex = min(exits, key=lambda e: dist(e[2])) if exits else None
     ch = min(chests, key=lambda e: dist(e[2])) if chests else None
@@ -166,7 +174,12 @@ def arena_anchor(tt_row, terr, sample_pos):
     near = bool(ex) and dist(ex[2]) < ANCHOR_MAX
     return {"status": "arena-anchor-only" if near else "OPEN",
             "reason": None if near else "no 退出點 EObj within %.0f of the boss sample" % ANCHOR_MAX,
-            "source": "nj4h96:scenes/lgb/ex5/" + rel, "lgbSource": doc["source"], "battleNpcInstances": bnpc,
+            "source": "nj4h96:scenes/lgb/ex5/" + rel, "lgbSource": doc["source"], "instanceTypes": sorted(types),
+            "bnpcLayerObjects": [{"layer": ln, "type": ty, "baseId": b, "enpcName": enpc_name(b) if ty == "EventNPC" else None,
+                                  "instanceId": i, "position": [round(x, 3) for x in p], "distanceToBossSample": dist(p)}
+                                 for ln, ty, b, i, p in bosslayer],
+            "bnpcLayerNote": "objects found in layers whose name contains 'Bnpc' (MEASURED); unnamed ENpc actors, role INFERRED as "
+                             "boss-fight event actors; they are not BattleNpc spawns",
             "nearestExitEObj": {"instanceId": ex[1], "eobjBase": EXIT_EOBJ, "layer": ex[0], "position": [round(x, 3) for x in ex[2]],
                                 "distanceToBossSample": dist(ex[2])} if ex else None,
             "nearestTreasure": {"instanceId": ch[1], "layer": ch[0], "position": [round(x, 3) for x in ch[2]],
@@ -259,9 +272,15 @@ def main():
             tl = {d["territoryId"] for d in t["levelDetails"]}
             if 5010000 in ids and terr in tl:
                 lv = [d["levelId"] for d in t["levelDetails"] if d["territoryId"] == terr]
+                seqrow = [x for x in q["objectives"]["sequences"] if x["seq"] == t["completesSeq"]]
+                assert seqrow and any(l["id"] == 5010000 and l["todoIndex"] == t["index"] for l in seqrow[0]["listeners"]), (q["id"], t["index"])
+                nxt = todos[i + 1]["completesSeq"] if i + 1 < len(todos) else None
                 res.append({"quest": q["id"], "questName": q["name"], "todoIndex": t["index"], "completesSeq": t["completesSeq"],
+                            "acceptedAtSeq": t["completesSeq"], "advancesToSeq": nxt,
                             "listener": 5010000, "levelRow": lv[0], "territory": terr, "text": t["text"],
-                            "tier": "MEASURED (data/story/msq/quests todo; listener 5010000 in the duty territory)"})
+                            "tier": "MEASURED (data/story/msq/quests todo + objectives.sequences: the 5010000 listener of this todo sits in "
+                                    "sequence completesSeq, so the clear is accepted while the quest is AT that seq and moves it to the next "
+                                    "todo's seq; same reading as DutyQuestResults.cs, which accepts when progress.Seq is in clearSequence)"})
                 if i + 1 < len(todos) and 5020000 in {x["id"] for x in todos[i + 1]["targets"]}:
                     n = todos[i + 1]
                     post.append({"quest": q["id"], "todoIndex": n["index"], "completesSeq": n["completesSeq"], "listener": 5020000,
@@ -333,11 +352,13 @@ def main():
                 "deathCreditRule": {"requireNameId": fin[0] if fin else None,
                                     "requireBaseId": fin[1] if fin else None,
                                     "never": "helper bases (ModelChara 480, e.g. shared base 9020), mid bosses, other bodies, name-only matches"},
-                "placement": {"status": "OPEN", "reason": "no native BattleNpc anchor for the boss: the duty planmap LGBs in the asset pack "
-                              "(nj4h96:scenes/lgb/ex5/020501|020502, the files Codex cites) have LVD_Bnpc layers with 0 instances and only "
-                              "EventNPC/EObj/MapRange objects; data/original-client/spawns/encounters has no file for this territory; "
-                              "the type-51 Level rows are result markers, not spawns; AkuTrack gives a sample arena position only"},
-                "arenaAnchor": arena_anchor(tt.rows[terr], terr, sample[(terr,) + tuple(fin if fin else sp["held"][0])]["position"]),
+                "placement": {"status": "OPEN", "reason": "no native BattleNpc anchor for the boss: the duty planmap LGB in the asset pack "
+                              "(arenaAnchor.source) has no BattleNPC-type instance (the pack export carries none anywhere; its Bnpc layers "
+                              "hold at most unnamed EventNPC actors, see arenaAnchor.bnpcLayerObjects); data/original-client/spawns/encounters "
+                              "has no file for this territory; the type-51 Level rows are result markers, not spawns; AkuTrack gives a "
+                              "sample arena position only"},
+                "arenaAnchor": arena_anchor(tt.rows[terr], terr, sample[(terr,) + tuple(fin if fin else sp["held"][0])]["position"],
+                                            lambda b: enpc.rows.get(b, {}).get("Column0")),
                 "bossmodReference": [{"moduleClass": m, "nameID": n, "recordNameId": rn, "recordBase": rb} for m, n, rn, rb in bm],
                 "bossmodNote": sp.get("bmNote"),
                 "lodestoneBosses": [{"section": s, "en": e} for s, e in lode],
@@ -361,7 +382,8 @@ def main():
             "levelSyncTier": "MEASURED (ContentFinderCondition via catalogue/duties.json); itemLevelSync 0 = no item-level sync column value",
             "allowUndersized": c["allowUndersized"], "timeLimitMin": row["Column44"],
             "entry": {"msqQuests": qinfo, "cfcUnlockQuest": c["unlockQuest"], "questsUnlockingViaReward": c["questsUnlockingViaReward"],
-                      "note": "CFC.UnlockQuest empty and no quest reward unlocks it; Duty Finder unlock rule OPEN"},
+                      "note": ("CFC.UnlockQuest empty and no quest reward unlocks it (catalogue); Duty Finder unlock rule OPEN"
+                               if not c["unlockQuest"] and not c["questsUnlockingViaReward"] else "unlock fields present; behaviour OPEN")},
             "registration": {"state": sp["state"], "enabled": False, "registered": False,
                              "note": "inert until an integrator adds it to duties/index.json; held/open = no single final body"},
             "objectiveText": {"rows": objtext, "tier": "MEASURED: first contiguous run of rows inside InstanceContent Column39..Column40 "

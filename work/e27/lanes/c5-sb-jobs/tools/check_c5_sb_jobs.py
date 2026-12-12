@@ -13,6 +13,7 @@ import re
 import sys
 from pathlib import Path
 
+CRAFT = {'CRP', 'BSM', 'ARM', 'GSM', 'LTW', 'WVR', 'ALC', 'CUL', 'MIN', 'BTN', 'FSH'}
 ap = argparse.ArgumentParser()
 ap.add_argument('--root', default=str(Path(__file__).resolve().parents[4]))
 ap.add_argument('--data', default=None)
@@ -28,7 +29,6 @@ from local_excel import read_sheet  # noqa: E402
 
 EXD = C.EXD
 SCH = ROOT / 'tools' / 'job_audit' / 'schemas'
-CRAFT = {'CRP', 'BSM', 'ARM', 'GSM', 'LTW', 'WVR', 'ALC', 'CUL', 'MIN', 'BTN', 'FSH'}
 
 
 def jl(p):
@@ -37,22 +37,33 @@ def jl(p):
 
 
 # ---- shared references (re-read, never trusted from the lane files) ---------------------------------------------------------------------
-IDS = {}
+ALL = {}
 for p in sorted((ROOT / 'data/story/jobquests').glob('*.json')):
     if p.name == 'index.json':
         continue
     for q in jl(p)['chain']:
         if jl(ROOT / 'data/story/quests/quests' / ('%d.json' % q['id']))['expansion']['id'] == 2:
-            IDS.setdefault(q['id'], p.stem)
+            ALL.setdefault(q['id'], p.stem)
+LIMITED = {'BLU'}
+IDS = {q: j for q, j in ALL.items() if j not in CRAFT and j not in LIMITED}      # the quests that get a definition file
 qsheet = C.rd('Quest', want={'Name', 'ClassJobLevel[0]', 'PreviousQuest[0]', 'PreviousQuest[1]', 'PreviousQuest[2]', 'Expansion'})
 enpc = C.rd('ENpcResident', want={'Singular'})
 cs = open(ROOT / 'src/Reimagined.Runs/ClientQuests.cs', encoding='utf-8-sig').read()
+CLASSJOB_IDS = set(re.findall(r'\["([A-Z]{3})"\] = \d+', re.search(r'ClassJobIds = new Dictionary<string, int>(.*?)\};', cs, re.S).group(1)))
+CATEGORY_JOBS = {m.group(1): re.findall(r'"([A-Z]{3})"', m.group(2)) for m in re.finditer(r'\["([^"]+)"\] = \[([^\]]*)\]', re.search(r'CategoryJobs = new Dictionary<string, string\[\]>.*?\{(.*?)\};', cs, re.S).group(1))}
+MAX_LEVEL = int(re.search(r'^MAX_LEVEL = (\d+)', open(ROOT / 'work/e25d/tools/build_playable_e25d.py', encoding='utf-8').read(), re.M).group(1))
+STRUCTURAL = {'capability', 'territory', 'quest-battle-data', 'data-open', 'duty-data', 'kill-binding', 'job-not-modelled', 'category-unrestricted', 'job-grant-not-modelled', 'untyped-step', 'npc-placement'}
 SERVED = set(re.findall(r'"([a-z-]+)"', re.search(r'FrontServedCapabilities\s*=\s*new HashSet<string>\([^)]*\)\s*\{([^}]*)\}', cs).group(1)))
 served_terr = {int(Path(f).stem) for f in glob.glob(str(ROOT / 'data/original-client/npcs/*.json')) if Path(f).stem.isdigit()}
 playable = {q['questId'] for q in jl(ROOT / 'data/original-client/quests/playable.json')['quests']}
 A = read_sheet(EXD, 'Action', SCH).rows
 TR = read_sheet(EXD, 'Trait', SCH).rows
 gen_index = {j['abbr']: j for j in jl(ROOT / 'data/jobs/generated/index.json')['jobs']}
+CATALOG_IDS = {}
+for _f in jl(ROOT / 'data/jobs/catalog-manifest.json')['files']:
+    for _a in jl(ROOT / 'data/jobs' / _f).get('abilities', []):
+        for _j in _a.get('jobIds', []):
+            CATALOG_IDS.setdefault(_j, set()).update(_a.get('sourceActionIds') or [])
 
 
 def load_all():
@@ -110,6 +121,28 @@ def check_quests(defs, reg, inv):
             bad('%d: shadows a playable.json entry' % q)
         if d['e27']['decision'] == '接' and d['e27']['blockers']:
             bad('%d: decision 接 with blockers' % q)
+        kinds = {b['kind'] for b in d['e27']['blockers']}
+        if set(d['e27']['blockerKinds']) != kinds:
+            bad('%d: blockerKinds differ from blockers' % q)
+        if (d['job'] not in CLASSJOB_IDS) != ('job-not-modelled' in kinds):
+            bad('%d: job-not-modelled blocker disagrees with ClassJobIds' % q)
+        cat = d['requirements']['categoryName']
+        if (d['job'] not in CATEGORY_JOBS.get(cat, [])) != ('category-unrestricted' in kinds):
+            bad('%d: category-unrestricted blocker disagrees with CategoryJobs' % q)
+        grant = bool(d['rewards'].get('unlockParams')) and any(u['instruction'] in ('HOW_TO_JOB', 'UNLOCK_IMAGE_JOBCHANGE', 'UNLOCK_IMAGE_CLASS', 'HOW_TO_CLASS_CHANGE') for u in d['rewards']['unlockParams']) and any(i['name'].endswith('之證') for i in d['rewards']['items'])
+        if grant != ('job-grant-not-modelled' in kinds):
+            bad('%d: job-grant blocker disagrees with the reward' % q)
+        if bool(d['rewards'].get('action')) != ('quest-gated-action' in kinds):
+            bad('%d: quest-gated-action blocker disagrees with the reward action' % q)
+        if (d['level'] > MAX_LEVEL) != ('level-above-list-cap' in kinds):
+            bad('%d: level-above-list-cap blocker' % q)
+        dec = d['e27']['decision']
+        if dec == '要改' and (kinds & STRUCTURAL):
+            bad('%d: decision 要改 with structural blockers %s' % (q, sorted(kinds & STRUCTURAL)))
+        if dec == '先留' and not (kinds & STRUCTURAL):
+            bad('%d: decision 先留 without a structural blocker' % q)
+        if 'nearest' in d['e27']['decisionReason'] and (kinds & STRUCTURAL or grant):
+            bad('%d: claims nearest-to-registrable with job/structural blockers' % q)
         prev = d['requirements']['previous']
         if prev and any(p not in playable for p in prev) and not any(b['kind'] == 'prerequisite' for b in d['e27']['blockers']) and d['requirements']['previousJoin'] != 'any':
             bad('%d: prerequisite not in playable.json but no prerequisite blocker' % q)
@@ -122,14 +155,18 @@ def check_quests(defs, reg, inv):
         d = defs[q]
         if set(d['capabilities']) - SERVED or d['questBattles'] or d['instances']:
             bad('%d registered with a closed capability' % q)
+    if sorted(x['questId'] for x in reg['heldNoDefinition']) != sorted(set(ALL) - set(IDS)):
+        bad('heldNoDefinition does not partition the crafter/gatherer + BLU quests')
+    if any(x['job'] not in CRAFT and x['job'] not in LIMITED for x in reg['heldNoDefinition']):
+        bad('heldNoDefinition holds a combat job quest')
     if {x['questId'] for x in reg['notRegistered']} != set(defs) - set(reg['quests']):
         bad('register.notRegistered does not cover the rest')
     if set(reg['served']['capabilities']) != SERVED:
         bad('register served capabilities differ from ClientQuests.cs')
     sc = reg['scope']
-    if sc['total'] != len(IDS) or sc['combatJobs'] + sc['crafterGatherer'] + sc['limited'] != sc['total']:
+    if sc['total'] != len(ALL) or sc['combatJobs'] != len(IDS) or sc['combatJobs'] + sc['crafterGatherer'] + sc['limited'] != sc['total']:
         bad('scope counts inconsistent')
-    if sc['crafterGatherer'] != sum(1 for q in IDS if IDS[q] in CRAFT):
+    if sc['crafterGatherer'] != sum(1 for q in ALL if ALL[q] in CRAFT):
         bad('crafterGatherer count')
     return errs
 
@@ -165,7 +202,7 @@ def check_abilities(tabs):
             ok = (r['Name'] == a['name'] and r['ClassJobLevel'] == a['level'] and abs(r['Cast100ms'] / 10 - a['castSeconds']) < 1e-6 and abs(r['Recast100ms'] / 10 - a['recastSeconds']) < 1e-6
                   and r['PrimaryCostType'] == a['cost']['type'] and r['PrimaryCostValue'] == a['cost']['value'] and r['Range'] == a['rangeMeters'] and r['CooldownGroup'] == a['cooldownGroup']
                   and not r['IsPvP'] and lo <= r['ClassJobLevel'] <= hi
-                  and ((r['IsPlayerAction'] and (r['ClassJob'] in (g['id'], pid) or r['IsRoleAction'])) or (not r['IsPlayerAction'] and a['questGrantedFollowUp'] and IDS.get(r['UnlockLink']) == ab)))
+                  and ((r['IsPlayerAction'] and (r['ClassJob'] in (g['id'], pid) or r['IsRoleAction'])) or (not r['IsPlayerAction'] and a['questGrantedFollowUp'] and ALL.get(r['UnlockLink']) == ab)))
             if not ok:
                 bad('%s %d %s: differs from the Action sheet row' % (ab, a['actionId'], a['name']))
             if a['cost']['type'] == 3 and a['cost']['mp'] != a['cost']['value'] * 100:
@@ -176,8 +213,12 @@ def check_abilities(tabs):
                 qq = qsheet.get(q)
                 if q not in IDS or not qq:
                     bad('%s %d: reward quest %d is not an Expansion-2 job quest' % (ab, a['actionId'], q))
-            if a['combat']['implemented'] != (a['combat']['status'] == 'implemented'):
+            if a['combat']['implemented'] != (a['combat']['status'] == 'implemented') or a['combat']['implemented'] != (a['combat']['inCatalog'] or a['combat']['inKitLevelBindings']):
                 bad('%s %d: implemented/status disagree' % (ab, a['actionId']))
+            if a['combat']['inCatalog'] != (a['actionId'] in CATALOG_IDS.get(ab, set()) or a['actionId'] in CATALOG_IDS.get(g['parentAbbr'] or '', set())):
+                bad('%s %d: inCatalog differs from the catalog manifest join' % (ab, a['actionId']))
+            if a['startKit'] != (a['level'] < g['startingLevel']):
+                bad('%s %d: startKit label' % (ab, a['actionId']))
         for aid, r in A.items():
             if r['ClassJob'] in (g['id'], pid) and lo <= r['ClassJobLevel'] <= hi and r['IsPlayerAction'] and not r['IsPvP'] and aid not in listed:
                 bad('%s: sheet row %d %s missing from the table' % (ab, aid, r['Name']))
@@ -221,6 +262,10 @@ if args.negative and not errs:
     d2 = copy.deepcopy(defs); d2[68095]['e27']['blockers'] = []; r2 = copy.deepcopy(reg); cases.append(('blockers dropped without register change', check_quests(d2, r2, inv)))
     d2 = copy.deepcopy(defs); q0 = next(q for q in d2 if d2[q]['capabilities'] and set(d2[q]['capabilities']) - SERVED); d2[q0]['e27']['blockers'] = [b for b in d2[q0]['e27']['blockers'] if b['kind'] != 'capability']
     cases.append(('closed capability blocker removed', check_quests(d2, reg, inv)))
+    d2 = copy.deepcopy(defs); d2[68095]['e27']['blockers'] = [b for b in d2[68095]['e27']['blockers'] if b['kind'] != 'job-grant-not-modelled']; d2[68095]['e27']['blockerKinds'] = sorted({b['kind'] for b in d2[68095]['e27']['blockers']}); cases.append(('job-grant blocker removed', check_quests(d2, reg, inv)))
+    d2 = copy.deepcopy(defs); d2[68095]['e27']['decision'] = '要改'; d2[68095]['e27']['decisionReason'] = 'nearest to registrable'; cases.append(('job-gated quest claimed nearest', check_quests(d2, reg, inv)))
+    d2 = copy.deepcopy(defs); d2[68111]['e27']['blockers'] = [b for b in d2[68111]['e27']['blockers'] if b['kind'] != 'quest-gated-action']; d2[68111]['e27']['blockerKinds'] = sorted({b['kind'] for b in d2[68111]['e27']['blockers']}); cases.append(('quest-gated-action blocker removed', check_quests(d2, reg, inv)))
+    t3 = copy.deepcopy(tabs); t3['BLM']['actions'][0]['combat']['inCatalog'] = False; cases.append(('implemented flag tampered', check_abilities(t3)))
     d2 = copy.deepcopy(defs); d2[68095]['steps'][0]['targets'][0]['name'] = 'x'; cases.append(('NPC name tampered', check_quests(d2, reg, inv)))
     t2 = copy.deepcopy(tabs); t2['PLD']['actions'].pop(); cases.append(('ability row dropped', check_abilities(t2)))
     t2 = copy.deepcopy(tabs); t2['BLM']['actions'][0]['recastSeconds'] += 1; cases.append(('recast tampered', check_abilities(t2)))

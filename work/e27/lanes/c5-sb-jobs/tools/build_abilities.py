@@ -16,10 +16,11 @@ DST = OUT / 'data' / 'original-client' / 'e27-sb-abilities'
 sys.path.insert(0, str(ROOT / 'tools' / 'job_audit'))
 from local_excel import read_sheet  # noqa: E402
 
-EXD = Path('D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd')
+import os  # noqa: E402
+EXD = Path(os.environ.get('FFXIV_TC_EXD') or (ROOT.parent / 'FINAL FANTASY XIV TC' / '素材提取' / 'named_tables' / 'exd'))   # same install the other lanes read; override with FFXIV_TC_EXD
 SCH = ROOT / 'tools' / 'job_audit' / 'schemas'
 LO, HI = 61, 70                       # Stormblood level range (4.0 raised the cap 60 -> 70)
-NEW_IN_SB = {'SAM': 50, 'RDM': 50}    # jobs introduced in Stormblood: their whole 50..70 range is Stormblood
+NEW_IN_SB = {'SAM': 1, 'RDM': 1}      # jobs introduced in Stormblood: the whole sheet range 1..70 is listed (rows below the job's starting level 50 are labelled startKit, as lane c5-hw-jobs does for MCH/DRK/AST)
 JOBS = ['PLD', 'WAR', 'DRK', 'MNK', 'DRG', 'NIN', 'SAM', 'BRD', 'MCH', 'BLM', 'SMN', 'RDM', 'WHM', 'SCH', 'AST']
 EXCLUDED = {'BLU': 'limited job: spells come from the Blue Magic spellbook, not from levels (isLimitedJob in data/jobs/generated/index.json)',
             'GNB': 'introduced in Shadowbringers (startingLevel 60 in ClassJob): its 61-70 abilities belong to the Shadowbringers lane',
@@ -64,9 +65,18 @@ for p in sorted((ROOT / 'data/story/jobquests').glob('*.json')):
                 reward_of.setdefault(a['id'], []).append(q['id'])
 
 
+MANIFEST = load(ROOT / 'data/jobs/catalog-manifest.json')['files']
+CATALOG = {}      # (job abbr) -> {source action id: catalog ability id}   ('Implemented' = present in the combat catalog)
+for _f in MANIFEST:
+    for _a in load(ROOT / 'data/jobs' / _f).get('abilities', []):
+        for _j in _a.get('jobIds', []):
+            for _i in _a.get('sourceActionIds') or []:
+                CATALOG.setdefault(_j, {}).setdefault(_i, _a['id'])
+
+
 def curated(abbr, parent):
     """(dispositions by actionId, kit levelBinding action ids) from the job's and its base class's curated files."""
-    disp, bound, files = {}, set(), []
+    disp, bound, files = {}, {}, []
     for ab in filter(None, [parent, abbr]):
         fp = ROOT / 'data/jobs/curated' / ('%s.json' % ab.lower())
         kp = ROOT / 'data/jobs/curated' / ('%s.kit.json' % ab.lower())
@@ -79,7 +89,7 @@ def curated(abbr, parent):
             kit = load(kp)
             for b in kit.get('levelBindings', []):
                 if 'actionId' in b:
-                    bound.add(b['actionId'])
+                    bound[b['actionId']] = b.get('abilityId')
     return disp, bound, files
 
 
@@ -128,7 +138,9 @@ for abbr in JOBS:
             problems.append((abbr, a['id'], chk))
         listed.add(a['id'])
         d = disp.get(a['id'])
-        m = re.search(r'(?<!not )[Ii]mplemented as ([\w.]+)', d['reason']) if d else None
+        cat_id = (CATALOG.get(abbr, {}).get(a['id']) or (CATALOG.get(parent, {}).get(a['id']) if parent else None))
+        kit_id = bound.get(a['id']) if a['id'] in bound else None
+        impl = cat_id or kit_id
         ct, cv = r['PrimaryCostType'], r['PrimaryCostValue']
         uq = s['unlockQuest']
         rows.append(dict(
@@ -138,10 +150,10 @@ for abbr in JOBS:
             potency=potency_of(a, lv),
             unlock=dict(unlockLink=r['UnlockLink'] or None, quest=(dict(id=uq['id'], name=uq['name']) if uq else None),
                         rewardOfQuestInThisLane=sorted(reward_of.get(a['id'], [])), questIsStormbloodJobQuest=bool(uq and uq['id'] in quest_exp2)),
-            combat=dict(curatedDisposition=(d['disposition'] if d else None), implementedAs=(m.group(1) if m else None),
-                        inKitLevelBindings=a['id'] in bound, implemented=bool(m) or a['id'] in bound,
-                        status=('implemented' if (m or a['id'] in bound) else ('not-implemented (curated reason says so)' if d and 'not implemented' in d['reason'] else ('not-applicable (curated)' if d and d['disposition'] == 'not-applicable' else 'no curated entry'))),
-                        curatedReason=(d['reason'][:160] if d else None)),
+            startKit=lv < j['startingLevel'],
+            combat=dict(implemented=bool(impl), implementedAs=impl, inCatalog=bool(cat_id), inKitLevelBindings=a['id'] in bound,
+                        status='implemented' if impl else 'not in catalog or kit levelBindings',
+                        curatedDisposition=(d['disposition'] if d else None), curatedReason=(d['reason'][:160] if d else None)),
             sheetCheck=chk))
     # reverse check: every player Action row of this job (or base class) at the level range is listed
     for aid, r in A.items():
@@ -164,7 +176,7 @@ for abbr in JOBS:
                basis='TC Action and Trait sheets (installed build 2026.11.05.0000.0000 = 7.3). The sheet carries the CURRENT unlock level and values; the 4.0 level a skill was first gained at, and its 4.0 potency, are NOT in local data (OPEN).',
                evidence=dict(sheetRead='tools/job_audit/local_excel.read_sheet Action/Trait, full-sheet cross-check of name, level, cast, recast, owner, IsPlayerAction, IsPvP and the reverse completeness scan',
                              generatedFrom='data/jobs/generated/%s/actions.json (for the parsed potency text and unlock-quest link)' % abbr.lower(), curatedFiles=cfiles,
-                             implementedMeaning='combat.implemented = a curated disposition whose reason says "Implemented as <id>" or the id is in a curated kit levelBindings entry; this is configuration, not a run of src/Reimagined.Combat (INFERRED)'),
+                             implementedMeaning='combat.implemented = the action id is a sourceActionIds entry of a catalog ability of this job (or its base class) in a data/jobs/catalog-manifest.json file, or an actionId in a data/jobs/curated/<job>.kit.json levelBindings entry (same join as tools/job_audit/check_kit_action_sheet.py). This is data presence, not a measured rule or a played result (INFERRED)'),
                actions=rows, traits=traits,
                counts=dict(actions=len(rows), implemented=sum(1 for x in rows if x['combat']['implemented']), traits=len(traits), roleActions=sum(1 for x in rows if x['roleAction']),
                            questGated=sum(1 for x in rows if x['unlock']['unlockLink'])))

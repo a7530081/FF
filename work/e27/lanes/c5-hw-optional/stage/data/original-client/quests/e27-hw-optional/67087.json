@@ -1,0 +1,222 @@
+{
+ "schema": "e27-hw-optional-definition/1",
+ "questId": 67087,
+ "name": "熙洛・阿里亞珀的老主顧",
+ "nativeId": "SubCts600_01551",
+ "level": 60,
+ "genre": "支線任務：田園郡",
+ "genreId": 120,
+ "category": "zone side quest with unlock signal",
+ "groups": [
+  "optional:heavensward",
+  "genre:120"
+ ],
+ "requirements": {
+  "categoryName": "能工巧匠 大地使者",
+  "categoryId": 35,
+  "startClassJobId": null,
+  "previous": [
+   67634
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "grandCompany": null,
+  "grandCompanyRank": null,
+  "evidence": "client-sheet"
+ },
+ "previousStatus": [
+  {
+   "id": 67634,
+   "name": "打開新世界的大門",
+   "status": "this-lane"
+  }
+ ],
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1012299,
+  "name": "蓋姆隆娜",
+  "territoryId": 478,
+  "levelRow": 5881194,
+  "position": [
+   -16.561,
+   206.448,
+   42.995
+  ],
+  "exactInstance": false,
+  "evidence": "client-sheet (Quest.IssuerStart/IssuerLocation/TargetEnd -> Level)"
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1019615,
+  "name": "熙洛・阿里亞珀",
+  "territoryId": 478,
+  "levelRow": 6679133,
+  "position": [
+   -71.742,
+   206.5,
+   32.664
+  ],
+  "exactInstance": false,
+  "evidence": "client-sheet (Quest.IssuerStart/IssuerLocation/TargetEnd -> Level)"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "kinds": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1012299,
+     "name": "蓋姆隆娜",
+     "placements": [
+      {
+       "territoryId": 478,
+       "levelRow": 5881194,
+       "position": [
+        -16.561,
+        206.448,
+        42.995
+       ],
+       "exactInstance": false
+      }
+     ]
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "todos": [],
+   "interactions": [],
+   "scenes": [],
+   "journalText": "田園郡的蓋姆隆娜正在沉思。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "kinds": [
+    "talk"
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1019615,
+     "name": "熙洛・阿里亞珀",
+     "placements": [
+      {
+       "territoryId": 478,
+       "levelRow": 6679133,
+       "position": [
+        -71.742,
+        206.5,
+        32.664
+       ],
+       "exactInstance": false
+      }
+     ]
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "todos": [
+    {
+     "index": 0,
+     "text": "和崖畔亭的熙洛・阿里亞珀對話",
+     "qty": 1
+    }
+   ],
+   "interactions": [],
+   "scenes": [],
+   "journalText": null
+  }
+ ],
+ "rewards": {
+  "gil": 518,
+  "expFactor": 0,
+  "expAmount": null,
+  "items": [
+   {
+    "itemId": 4721,
+    "name": "五海雜燴湯",
+    "count": 3,
+    "stain": 0
+   },
+   {
+    "itemId": 4688,
+    "name": "陷阱草沙拉",
+    "count": 3,
+    "stain": 0
+   }
+  ],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "instances": [],
+ "dutyClearRequirements": [],
+ "questBattles": [],
+ "itemsUsed": [],
+ "cutscenes": [],
+ "capabilities": [],
+ "sceneMapFile": null,
+ "sceneSchema": 2,
+ "enabled": false,
+ "clientEvidenceComplete": false,
+ "sceneDispatch": {
+  "complete": true,
+  "basis": "structure",
+  "acceptScenes": [
+   0,
+   1
+  ],
+  "turnInScene": 2,
+  "unassignedScenes": [],
+  "noUnassignedContent": true,
+  "steps": [],
+  "source": "data/story/quests/scene-map.json (client-lua-static; the dispatch itself is server logic and is not in the client)"
+ },
+ "scriptKinds": {
+  "screen_image": [
+   2
+  ]
+ },
+ "pendingEffects": [
+  {
+   "kind": "unlock-param",
+   "detail": {
+    "instruction": "SCREENIMAGE0",
+    "value": 550
+   },
+   "label": "MEASURED (QuestParams instruction); meaning OPEN"
+  }
+ ],
+ "gates": [
+  "OPEN: no front scene plan (data/original-client/quests/scenes/67087.json) and no client evidence"
+ ],
+ "territoriesTouched": [
+  478
+ ],
+ "e27hwo": {
+  "lane": "c5-hw-optional",
+  "decision": "先留",
+  "sceneOnlyBlocked": false,
+  "registrable": false,
+  "blockerKinds": [
+   "class-not-modelled",
+   "territory-not-served"
+  ],
+  "blockers": [
+   "territory without NPC data in data/original-client/npcs: 478 田園郡",
+   "ClassJobCategory '能工巧匠 大地使者' (35) holds no job modelled in QuestCatalog.ClassJobIds (INFERRED from the category name)"
+  ],
+  "territories": [
+   478
+  ],
+  "closedCapabilities": [],
+  "unservedTerritories": [
+   478
+  ],
+  "needsTestGrant": [
+   67634
+  ],
+  "frontScenePlan": false,
+  "sourceRule": "Codex hw-base/optional-quests list (clue) re-derived from the Quest sheet; rules = lane x-hw-3"
+ }
+}

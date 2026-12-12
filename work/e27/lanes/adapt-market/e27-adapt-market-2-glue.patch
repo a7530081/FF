@@ -1,0 +1,449 @@
+diff --git a/src/Reimagined.OriginalFront/E27AdaptMarketHost.cs b/src/Reimagined.OriginalFront/E27AdaptMarketHost.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..7353c2a25a820748e3b7a190221842f18731c0d2
+--- /dev/null
++++ b/src/Reimagined.OriginalFront/E27AdaptMarketHost.cs
+@@ -0,0 +1,114 @@
++using System.Text.Json.Nodes;
++using Reimagined.Runs;
++
++namespace Reimagined.OriginalFront;
++
++/// <summary>
++/// E27 adapt-market (改編, work/e27/lanes/adapt-market). Rules-side adapter between the Python front (e27_adapt_market_flow.py) and
++/// RunService.E27AdaptMarket.cs. JSON-line contract (HOOKS.md):
++///
++///   front -> rules {"type":"market-op","ctx":n,"op":"board","item":id}                         -> market-result (board + history)
++///   front -> rules {"type":"market-op","ctx":n,"op":"buy","item":id,"listing":"<u64>"}
++///   front -> rules {"type":"market-op","ctx":n,"op":"list","c":container,"s":slot,"qty":q,"unit":gil,"retainer":0}
++///   front -> rules {"type":"market-op","ctx":n,"op":"withdraw"|"reprice","listing":"<u64>"[,"unit":gil]}
++///   front -> rules {"type":"market-op","ctx":n,"op":"collect"} / {"op":"status"} (status = board of item 0: own listings and retainer gil)
++///   rules -> front {"type":"market-result","ctx","op","accepted","reason","log","logParams","changed":[slot objects],"gil","retainerGil",
++///                   "own":[...],"board":[...],"history":[...],"sold":[...],"lines":[text for the front log]}
++///
++/// log = the TC LogMessage row for the outcome (MEASURED texts, row list in DESIGN.md); logParams order is INFERRED. Listing ids travel
++/// as strings (u64). Switches (read here, default off): OF_E27_MARKET (attach), OF_E27_MARKET_VIRTUAL_RETAINER (改編: one virtual
++/// retainer so selling can be tried before the retainer system exists). ENGINEERING CHECK ONLY: never run against the client.
++/// </summary>
++public sealed class E27AdaptMarketHost(RunService runs, Func<string, Operation> op, Action<string> say, Func<long>? clock = null)
++{
++    private readonly Func<long> now = clock ?? (() => DateTimeOffset.UtcNow.ToUnixTimeSeconds());
++
++    /// <summary>Program.cs HOOK: attach when OF_E27_MARKET=1 and the data file exists; null otherwise.</summary>
++    public static E27AdaptMarketHost? Attach(RunService runs, string project, Func<string, Operation> op, Action<string> say)
++    {
++        if (Environment.GetEnvironmentVariable("OF_E27_MARKET") != "1") return null;
++        var path = Path.Combine(project, "data/original-client/e27-adapt-market/market-items.json");
++        if (!File.Exists(path)) { say("market: market-items.json missing"); return null; }
++        runs.AttachE27Market(E27MarketCatalog.Load(path));
++        if (Environment.GetEnvironmentVariable("OF_E27_MARKET_VIRTUAL_RETAINER") == "1") runs.E27MarketRetainers = 1;
++        Console.WriteLine($"MARKET attached (OF_E27_MARKET=1): {runs.E27MarketCatalogue!.Count} marketable rows, retainers {runs.E27MarketRetainers}; code only, never run live");
++        return new E27AdaptMarketHost(runs, op, say);
++    }
++
++    public static object Disabled(JsonObject m) => new
++    {
++        type = "market-result", ctx = (long?)m["ctx"] ?? 0, op = (string?)m["op"] ?? "", accepted = false, reason = "market-disabled", log = 0
++    };
++
++    /// <summary>LogMessage rows (TC sheet, MEASURED text) for outcomes. 0 = no row (the front log only).</summary>
++    public static int LogRow(string op, string? reason, bool accepted, int qty) => (op, reason) switch
++    {
++        ("buy", null) when accepted => qty > 1 ? 734 : 735,        // 從市場購買了「」×… / 從市場購買了「」。
++        ("buy", "not-enough-gil") => 392,                           // 無法在市場中購買物品，Gil不足。
++        ("buy", "bag-full") => 388,                                 // …背包已滿。
++        ("buy", "unique") => 389,                                   // …背包中已有同樣的珍稀道具。
++        ("buy", "own-listing") => 468,                              // 無法購買自己的僱員所出售的道具。
++        ("buy", "listing-gone" or "listing-expired") => 387,        // 無法在市場中購買物品，請稍後再試。
++        ("buy", _) => 386,                                          // 無法在市場中購買物品。
++        ("list", null) when accepted => 398,                        // 開始在市場出售物品。
++        ("list", "retainer-missing") => 491,                        // 要在市場出售物品請先對僱員進行登記。
++        ("list", "retainer-full") => 4526,                          // 出售管理僱員出售的道具數量已達上限…
++        ("list", "not-marketable") => 742,                          // 無法在市場出售該道具。
++        ("list", _) => 490,                                         // 無法在市場出售物品。
++        ("withdraw", null) when accepted => 399,                    // 停止在市場出售物品。
++        ("withdraw", _) => 495,                                     // 無法停止在市場出售物品。
++        ("reprice", _) when !accepted => 490,                       // no own row for a bad price (4582 is "not marketable")
++        ("board", "not-marketable") => 4249,                        // 無法在市場買賣該道具。
++        _ => 0,
++    };
++
++    private string Name(int item) => runs.FindItem(item)?.Name ?? ("#" + item);
++
++    private static object Slot(SlotChange c) => new { c = c.Container, s = c.Slot, item = c.ItemId, qty = c.Quantity, hq = c.Hq, cond = c.Condition, primary = c.Primary };
++    private static object L(E27MarketListing l) => new { id = l.Id.ToString(), item = l.Item, hq = l.Hq, qty = l.Qty, unit = l.Unit, seller = l.Seller, own = l.Own };
++    private static object H(E27MarketSale s) => new { item = s.Item, hq = s.Hq, qty = s.Qty, unit = s.Unit, time = s.Time, buyer = s.Buyer, kind = s.Kind };
++
++    public object Handle(JsonObject m)
++    {
++        var ctx = (long?)m["ctx"] ?? 0;
++        var name = (string?)m["op"] ?? "";
++        var t = now();
++        static ulong Id(JsonNode? n) => ulong.TryParse(n?.ToString(), out var v) ? v : 0;
++        try
++        {
++            var o = name switch
++            {
++                "board" => runs.E27MarketBoard(op("market-board"), (int?)m["item"] ?? 0, t),
++                "status" => runs.E27MarketBoard(op("market-status"), 0, t),
++                "buy" => runs.E27MarketBuy(op("market-buy"), (int?)m["item"] ?? 0, Id(m["listing"]), t),
++                "list" => runs.E27MarketList(op("market-list"), (int?)m["c"] ?? -1, (int?)m["s"] ?? -1, (int?)m["qty"] ?? 0, (int?)m["unit"] ?? 0, (int?)m["retainer"] ?? 0, t),
++                "withdraw" => runs.E27MarketWithdraw(op("market-withdraw"), Id(m["listing"]), t),
++                "reprice" => runs.E27MarketReprice(op("market-reprice"), Id(m["listing"]), (int?)m["unit"] ?? 0, t),
++                "collect" => runs.E27MarketCollect(op("market-collect"), t),
++                _ => null,
++            };
++            if (o is null) return new { type = "market-result", ctx, op = name, accepted = false, reason = "unknown-op", log = 0 };
++            var first = o.Board.FirstOrDefault();
++            var qty = name == "buy" && o.Accepted && first is not null ? first.Qty : 0;
++            var log = LogRow(name == "status" ? "board" : name, o.Reason, o.Accepted, qty);
++            int[] logParams = name == "buy" && o.Accepted && first is not null ? (qty > 1 ? [first.Item, qty] : [first.Item]) : [];
++            var lines = new List<string>();
++            foreach (var s in o.Sold) lines.Add($"market: sold {Name(s.Item)}{(s.Hq ? " HQ" : "")} x{s.Qty} at {s.Unit} gil (paid to the retainer, seller tax {runs.E27MarketSettings.SellerTaxPercent}%)");
++            if (name == "board" && o.Accepted)
++                foreach (var l in o.Board.Take(10)) lines.Add($"market: {l.Id} {Name(l.Item)}{(l.Hq ? " HQ" : "")} x{l.Qty} {l.Unit} gil {(l.Own ? "(own)" : l.Seller)}");
++            if (!o.Accepted) lines.Add($"market {name} refused: {o.Reason}");
++            return new
++            {
++                type = "market-result", ctx, op = name, accepted = o.Accepted, reason = o.Reason, log, logParams,
++                changed = o.Changed.Select(Slot).ToArray(), gil = o.Gil, retainerGil = o.RetainerGil,
++                own = o.OwnListings.Select(L).ToArray(), board = o.Board.Select(L).ToArray(), history = o.History.Select(H).ToArray(),
++                sold = o.Sold.Select(H).ToArray(), lines,
++            };
++        }
++        catch (RuleException e)
++        {
++            say("market: " + name + " failed: " + e.Code);
++            return new { type = "market-result", ctx, op = name, accepted = false, reason = e.Code, log = 0 };
++        }
++    }
++}
+diff --git a/src/Reimagined.Runs/RunService.E27AdaptMarket.cs b/src/Reimagined.Runs/RunService.E27AdaptMarket.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..b9574bf46659f6ab0968a2c388a4a76e5934956f
+--- /dev/null
++++ b/src/Reimagined.Runs/RunService.E27AdaptMarket.cs
+@@ -0,0 +1,142 @@
++namespace Reimagined.Runs;
++
++/// <summary>
++/// E27 adapt-market (改編, work/e27/lanes/adapt-market): receipted operations of the NPC-simulated market board. New file of patch 2; it
++/// needs the State.cs HOOK (Career.E27Market). Gil, bag and market state change in ONE store.Mutate: every step works on copies and the
++/// career is only written when all steps were accepted, so a refusal changes nothing. Callers pass unix seconds (the host clock), which
++/// are part of the receipt payload, so a replayed operation gives the same answer.
++/// </summary>
++public sealed partial class RunService
++{
++    private E27MarketCatalog? e27Market;
++    private E27MarketConfig e27MarketConfig = new();
++
++    /// <summary>Attach market-items.json (host start-up, OF_E27_MARKET=1). Needs AttachItems first.</summary>
++    public void AttachE27Market(E27MarketCatalog catalogue, E27MarketConfig? config = null) { e27Market = catalogue; e27MarketConfig = config ?? new(); }
++    public E27MarketCatalog? E27MarketCatalogue => e27Market;
++    public E27MarketConfig E27MarketSettings => e27MarketConfig;
++
++    /// <summary>Hired retainers. 0 until a retainer roster exists (browse and buy only). The host sets 1 for OF_E27_MARKET_VIRTUAL_RETAINER=1 (改編).</summary>
++    public int E27MarketRetainers { get; set; }
++
++    private static E27MarketState MarketOf(Career c) => c.E27Market ??= new E27MarketState();
++
++    private E27MarketOutcome MarketNo(string op, string reason, Career career, E27MarketState st) =>
++        new(op, false, reason, [], career.Gil, st.RetainerGil, OwnListings(st), [], [], []);
++
++    private static List<E27MarketListing> OwnListings(E27MarketState st) =>
++        st.Listings.Select(l => new E27MarketListing(l.Id, l.Item, l.Hq, l.Qty, l.Unit, "", true, l.CreatedTick * E27Market.TickSeconds)).ToList();
++
++    /// <summary>The board of one item (simulated listings not yet bought + own listings) and its history. Resolves pending sales first.</summary>
++    public E27MarketOutcome E27MarketBoard(Operation operation, int item, long now) => store.Mutate(operation,
++        new { kind = "e27-market-board", operation.CharacterId, item, now }, state =>
++        {
++            var career = Own(state, operation);
++            var cat = e27Market ?? throw Error("market-unavailable");
++            var st = MarketOf(career).Copy();
++            var sold = E27Market.Resolve(st, cat, e27MarketConfig, now);
++            career.E27Market = st;
++            if (cat.Find(item) is not { } f) return MarketNo("board", "not-marketable", career, st) with { Sold = sold };
++            return new E27MarketOutcome("board", true, null, [], career.Gil, st.RetainerGil, OwnListings(st),
++                E27Market.Board(f, now, st, e27MarketConfig, cat.SellerLabel), E27Market.History(f, now, st, e27MarketConfig), sold);
++        });
++
++    public E27MarketOutcome E27MarketBuy(Operation operation, int item, ulong listingId, long now) => store.Mutate(operation,
++        new { kind = "e27-market-buy", operation.CharacterId, item, listingId, now }, state =>
++        {
++            var career = Own(state, operation);
++            RequireOutsideRunOrField(state, career);
++            var cat = e27Market ?? throw Error("market-unavailable");
++            var rules = ItemRules();
++            var inv = InventoryOf(career, rules, []).Clone();
++            var st = MarketOf(career).Copy();
++            if (rules.Items.Find(item) is null) return MarketNo("buy", "unknown-item", career, st);
++            var r = E27Market.Buy(st, cat, e27MarketConfig, item, listingId, inv.Gil, now);
++            if (!r.Accepted) return MarketNo("buy", r.Reason ?? "refused", career, st);
++            var a = rules.Add(inv, r.ItemIn, r.QtyIn, r.HqIn);
++            if (!a.Accepted) return MarketNo("buy", a.Reason?.Contains("unique") == true ? "unique" : "bag-full", career, st);
++            var g = rules.ChangeGil(inv, r.GilDelta);
++            if (!g.Accepted) return MarketNo("buy", "not-enough-gil", career, st);
++            career.ClientInventory = inv; career.Gil = inv.Gil; career.E27Market = st;
++            return new E27MarketOutcome("buy", true, null, Merge(a.Changed, g.Changed), career.Gil, st.RetainerGil, OwnListings(st), [r.Listing!], [], r.Sales);
++        });
++
++    /// <summary>List qty of the stack in (container, slot) at unit gil through retainer `retainer`.</summary>
++    public E27MarketOutcome E27MarketList(Operation operation, int container, int slot, int qty, int unit, int retainer, long now) => store.Mutate(operation,
++        new { kind = "e27-market-list", operation.CharacterId, container, slot, qty, unit, retainer, now }, state =>
++        {
++            var career = Own(state, operation);
++            RequireOutsideRunOrField(state, career);
++            var cat = e27Market ?? throw Error("market-unavailable");
++            var rules = ItemRules();
++            var inv = InventoryOf(career, rules, []).Clone();
++            var st = MarketOf(career).Copy();
++            if (E27MarketRetainers <= 0) return MarketNo("list", "retainer-missing", career, st);
++            if (!InvContainers.IsBag(container) || slot < 0 || slot >= InvContainers.Capacity(container)) return MarketNo("list", "bad-container", career, st);
++            if (inv.Get(container, slot) is not { } stack) return MarketNo("list", "empty-slot", career, st);
++            if (rules.Items.Find(stack.ItemId) is { Untradable: true }) return MarketNo("list", "not-marketable", career, st);
++            if (qty < 1 || qty > stack.Quantity) return MarketNo("list", "bad-quantity", career, st);
++            var r = E27Market.List(st, cat, e27MarketConfig, E27MarketRetainers, retainer, stack.ItemId, stack.Hq, qty, stack.Condition, unit, now);
++            if (!r.Accepted) return MarketNo("list", r.Reason ?? "refused", career, st);
++            var left = stack.Copy(); left.Quantity -= qty;
++            inv.Set(container, slot, left.Quantity > 0 ? left : null);
++            var after = inv.Get(container, slot);
++            career.ClientInventory = inv; career.E27Market = st;
++            return new E27MarketOutcome("list", true, null, [new SlotChange(container, slot, after?.ItemId ?? 0, after?.Quantity ?? 0, after?.Hq ?? false, after?.Condition ?? 0, true)],
++                career.Gil, st.RetainerGil, OwnListings(st), [r.Listing!], [], []);
++        });
++
++    public E27MarketOutcome E27MarketWithdraw(Operation operation, ulong listingId, long now) => store.Mutate(operation,
++        new { kind = "e27-market-withdraw", operation.CharacterId, listingId, now }, state =>
++        {
++            var career = Own(state, operation);
++            RequireOutsideRunOrField(state, career);
++            var cat = e27Market ?? throw Error("market-unavailable");
++            var rules = ItemRules();
++            var inv = InventoryOf(career, rules, []).Clone();
++            var st = MarketOf(career).Copy();
++            var r = E27Market.Withdraw(st, cat, e27MarketConfig, listingId, now);
++            if (!r.Accepted) return MarketNo("withdraw", r.Reason ?? "refused", career, st);
++            var a = rules.Add(inv, r.ItemIn, r.QtyIn, r.HqIn);   // IC: the stack comes back with full condition (InventoryRules.Add has no condition)
++            if (!a.Accepted) return MarketNo("withdraw", "bag-full", career, st);
++            career.ClientInventory = inv; career.E27Market = st;
++            return new E27MarketOutcome("withdraw", true, null, a.Changed, career.Gil, st.RetainerGil, OwnListings(st), [r.Listing!], [], []);
++        });
++
++    public E27MarketOutcome E27MarketReprice(Operation operation, ulong listingId, int unit, long now) => store.Mutate(operation,
++        new { kind = "e27-market-reprice", operation.CharacterId, listingId, unit, now }, state =>
++        {
++            var career = Own(state, operation);
++            var cat = e27Market ?? throw Error("market-unavailable");
++            var st = MarketOf(career).Copy();
++            var r = E27Market.Reprice(st, cat, e27MarketConfig, listingId, unit, now);
++            if (!r.Accepted) return MarketNo("reprice", r.Reason ?? "refused", career, st);
++            career.E27Market = st;
++            return new E27MarketOutcome("reprice", true, null, [], career.Gil, st.RetainerGil, OwnListings(st), [r.Listing!], [], []);
++        });
++
++    /// <summary>Sales are paid to the retainer (RetainerGil); collect moves them to the player (the bell's gil withdrawal, INFERRED).</summary>
++    public E27MarketOutcome E27MarketCollect(Operation operation, long now) => store.Mutate(operation,
++        new { kind = "e27-market-collect", operation.CharacterId, now }, state =>
++        {
++            var career = Own(state, operation);
++            var cat = e27Market ?? throw Error("market-unavailable");
++            var rules = ItemRules();
++            var inv = InventoryOf(career, rules, []).Clone();
++            var st = MarketOf(career).Copy();
++            var sold = E27Market.Resolve(st, cat, e27MarketConfig, now);
++            var r = E27Market.Collect(st, cat, e27MarketConfig, inv.Gil, now);
++            if (!r.Accepted) { career.E27Market = st; return MarketNo("collect", r.Reason ?? "refused", career, st) with { Sold = sold }; }
++            var g = rules.ChangeGil(inv, r.GilDelta);
++            if (!g.Accepted) return MarketNo("collect", "gil-full", career, MarketOf(career));
++            career.ClientInventory = inv; career.Gil = inv.Gil; career.E27Market = st;
++            return new E27MarketOutcome("collect", true, null, g.Changed, career.Gil, st.RetainerGil, OwnListings(st), [], [], sold);
++        });
++
++    private static List<SlotChange> Merge(params List<SlotChange>[] lists) =>
++        lists.SelectMany(l => l).GroupBy(c => (c.Container, c.Slot)).Select(x => x.Last()).ToList();
++}
++
++/// <summary>Answer of every market operation. Board/History are filled by "board"; Sold = the player's sales resolved by this call.</summary>
++public sealed record E27MarketOutcome(string Op, bool Accepted, string? Reason, List<SlotChange> Changed, long Gil, long RetainerGil,
++    List<E27MarketListing> OwnListings, List<E27MarketListing> Board, List<E27MarketSale> History, List<E27MarketSale> Sold);
+diff --git a/tests/Reimagined.E27AdaptMarket.Glue.Checks/Program.cs b/tests/Reimagined.E27AdaptMarket.Glue.Checks/Program.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..5439f39919beb743f7439b3f0fdfffee0329de6b
+--- /dev/null
++++ b/tests/Reimagined.E27AdaptMarket.Glue.Checks/Program.cs
+@@ -0,0 +1,157 @@
++// E27 adapt-market glue checks (patch 2: needs the State.cs HOOK). RunService.E27AdaptMarket.cs + E27AdaptMarketHost.cs over a real save.
++// Reads the project's data (read-only); writes saves only under E27_MARKET_TMP, which must contain "adapt-market".
++// ENGINEERING CHECKS ONLY: nothing here was run in the original client.
++using System.Text.Json;
++using System.Text.Json.Nodes;
++using Reimagined.OriginalFront;
++using Reimagined.Runs;
++
++var project = Environment.GetEnvironmentVariable("E27_MARKET_ROOT") ?? FindUp("docs/MASTER-SPEC-V3.1.md");
++var marketPath = Path.Combine(Environment.GetEnvironmentVariable("E27_MARKET_DATA_ROOT") ?? project, "data/original-client/e27-adapt-market/market-items.json");
++var tmpRoot = Environment.GetEnvironmentVariable("E27_MARKET_TMP") ?? Path.Combine(Path.GetTempPath(), "adapt-market-glue");
++if (!tmpRoot.Replace('\\', '/').Contains("adapt-market")) { Console.WriteLine("refusing to write outside adapt-market*: " + tmpRoot); return 2; }
++Directory.CreateDirectory(tmpRoot);
++var cat = ItemCatalog.Load(Path.Combine(project, "data/original-client/items/items.json"));
++var starters = StarterData.Load(project);
++var market = E27MarketCatalog.Load(marketPath);
++const long T0 = 1_796_000_000;
++var failed = 0; var total = 0;
++void Check(string name, Action body)
++{
++    total++;
++    try { body(); Console.WriteLine("PASS " + name); }
++    catch (Exception e) { failed++; Console.WriteLine("FAIL " + name + ": " + e.Message); }
++}
++void True(bool c, string what) { if (!c) throw new Exception("expected true: " + what); }
++void Eq<T>(T expected, T actual, string what) { if (!EqualityComparer<T>.Default.Equals(expected, actual)) throw new Exception($"{what}: expected {expected} got {actual}"); }
++
++var seq = 0;
++Operation Op() => new("op-" + ++seq, "owner", "character");
++string FreshSave(string tag) { var d = Path.Combine(tmpRoot, tag + "-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(d); return Path.Combine(d, "careers.json"); }
++RunService Open(string save, int retainers)
++{
++    var s = new RunService(JobData.LoadManifest(Path.Combine(project, "data/jobs")), save);
++    s.AttachItems(cat, starters, null);
++    s.AttachE27Market(market);
++    s.E27MarketRetainers = retainers;
++    return s;
++}
++RunService Fresh(string tag, long gil, int retainers, out string save)
++{
++    save = FreshSave(tag);
++    var s = Open(save, retainers);
++    s.CreateCharacter(Op(), "THM"); s.GetInventorySnapshot(Op());
++    if (gil > 0) True(s.ChangeGil(Op(), gil).Result.Accepted, "gil grant");
++    return s;
++}
++int BagCount(RunService s, int item) => s.GetInventorySnapshot(Op()).Slots.Where(x => x.Container is >= 0 and <= 3 && x.ItemId == item).Sum(x => x.Quantity);
++long GilOf(RunService s) => s.GetInventorySnapshot(Op()).Gil;
++const int Ingot = 5057;   // 黑鐵錠 (TC Item 5057, in items.json and market-items.json)
++long DayWithBoard(RunService s, int item)
++{
++    for (var k = 0; k < 20; k++)
++    {
++        var at = T0 + k * E27Market.DaySeconds;
++        if (s.E27MarketBoard(Op(), item, at).Board.Any(l => !l.Own)) return at;
++    }
++    throw new Exception("no listings in 20 days");
++}
++
++Check("market_rows_known_to_the_bag_rules", () =>
++{
++    var known = market.Items.Count(f => cat.Find(f.Id) is not null);
++    Console.WriteLine($"  {known} of {market.Count} marketable rows are in items.json (the rest are refused as unknown-item)");
++    True(known > 0, "some rows");
++});
++
++Check("buy_moves_gil_and_items_in_one_receipted_operation", () =>
++{
++    var s = Fresh("buy", 1_000_000, 0, out _);
++    var at = DayWithBoard(s, Ingot);
++    var l = s.E27MarketBoard(Op(), Ingot, at).Board.First(x => !x.Own);
++    var gil0 = GilOf(s); var bag0 = BagCount(s, Ingot);
++    var op = Op();
++    var r = s.E27MarketBuy(op, Ingot, l.Id, at);
++    True(r.Accepted, "buy " + r.Reason);
++    Eq(gil0 - (long)l.Unit * l.Qty, GilOf(s), "gil");
++    Eq(bag0 + l.Qty, BagCount(s, Ingot), "bag");
++    var replay = s.E27MarketBuy(op, Ingot, l.Id, at);
++    Eq(JsonSerializer.Serialize(r), JsonSerializer.Serialize(replay), "receipt replay");
++    Eq(gil0 - (long)l.Unit * l.Qty, GilOf(s), "no double charge");
++    Eq("listing-gone", s.E27MarketBuy(Op(), Ingot, l.Id, at).Reason, "second buy");
++});
++
++Check("refusals_change_nothing", () =>
++{
++    var s = Fresh("poor", 0, 0, out _);
++    var at = DayWithBoard(s, Ingot);
++    var l = s.E27MarketBoard(Op(), Ingot, at).Board.First(x => !x.Own);
++    var gil0 = GilOf(s); var bag0 = BagCount(s, Ingot);
++    if (gil0 < (long)l.Unit * l.Qty) Eq("not-enough-gil", s.E27MarketBuy(Op(), Ingot, l.Id, at).Reason, "poor");
++    Eq(gil0, GilOf(s), "gil"); Eq(bag0, BagCount(s, Ingot), "bag");
++    Eq("retainer-missing", s.E27MarketList(Op(), 0, 0, 1, 10, 0, at).Reason, "no retainer: browse and buy only");
++});
++
++Check("list_sell_collect_and_withdraw_with_a_virtual_retainer_survive_reload", () =>
++{
++    var s = Fresh("sell", 1_000_000, 1, out var save);
++    var at = DayWithBoard(s, Ingot);
++    var l = s.E27MarketBoard(Op(), Ingot, at).Board.First(x => !x.Own);
++    True(s.E27MarketBuy(Op(), Ingot, l.Id, at).Accepted, "buy");
++    var slot = s.GetInventorySnapshot(Op()).Slots.First(x => x.Container is >= 0 and <= 3 && x.ItemId == Ingot);
++    var bid = E27Market.Band(market.Find(Ingot)!, slot.Hq).BidCeiling;
++    var list = s.E27MarketList(Op(), slot.Container, slot.Slot, 1, Math.Max(1, bid / 3), 0, at);
++    True(list.Accepted, "list " + list.Reason);
++    Eq(1, list.OwnListings.Count, "own listing");
++    // reload from disk: the listing persists
++    var s2 = Open(save, 1);
++    Eq(1, s2.E27MarketBoard(Op(), Ingot, at).OwnListings.Count, "after reload");
++    long when = at;
++    for (var w = 1; w <= 300 && s2.E27MarketBoard(Op(), 0, at + w * E27Market.TickSeconds).OwnListings.Count > 0; w++) when = at + (w + 1) * E27Market.TickSeconds;
++    var gil0 = GilOf(s2);
++    var c = s2.E27MarketCollect(Op(), when);
++    True(c.Accepted, "collect " + c.Reason);
++    var unit = Math.Max(1, bid / 3);
++    Eq(gil0 + unit - unit * 5L / 100, GilOf(s2), "proceeds after 5% seller tax");
++    // withdraw path
++    var slot2 = s2.GetInventorySnapshot(Op()).Slots.First(x => x.Container is >= 0 and <= 3 && x.ItemId == Ingot);
++    var bag0 = BagCount(s2, Ingot);
++    var l2 = s2.E27MarketList(Op(), slot2.Container, slot2.Slot, 1, 999_999, 0, when);
++    True(l2.Accepted, "list 2");
++    Eq(bag0 - 1, BagCount(s2, Ingot), "escrowed");
++    var w2 = s2.E27MarketWithdraw(Op(), l2.Board[0].Id, when);
++    True(w2.Accepted, "withdraw " + w2.Reason);
++    Eq(bag0, BagCount(s2, Ingot), "returned");
++});
++
++Check("host_json_contract_and_log_rows", () =>
++{
++    var s = Fresh("host", 1_000_000, 0, out _);
++    var n = 0;
++    var host = new E27AdaptMarketHost(s, w => new Operation("host-" + w + "-" + ++n, "owner", "character"), _ => { }, () => DayWithBoard(s, Ingot));
++    var board = JsonNode.Parse(JsonSerializer.Serialize(host.Handle(Msg($"{{\"type\":\"market-op\",\"ctx\":7,\"op\":\"board\",\"item\":{Ingot}}}"))))!;
++    Eq(true, (bool)board["accepted"]!, "board accepted");
++    Eq(7L, board["ctx"]!.GetValue<long>(), "ctx");
++    var first = board["board"]!.AsArray()[0]!;
++    Eq("僱員", (string)first["seller"]!, "seller label");
++    var buy = JsonNode.Parse(JsonSerializer.Serialize(host.Handle(Msg($"{{\"type\":\"market-op\",\"ctx\":8,\"op\":\"buy\",\"item\":{Ingot},\"listing\":\"{(string)first["id"]!}\"}}"))))!;
++    Eq(true, (bool)buy["accepted"]!, "buy accepted");
++    Eq((int)first["qty"]! > 1 ? 734 : 735, (int)buy["log"]!, "LogMessage row");
++    True(buy["changed"]!.AsArray().Count >= 2, "bag slot and gil slot changed");
++    var list = JsonNode.Parse(JsonSerializer.Serialize(host.Handle(Msg("{\"type\":\"market-op\",\"ctx\":9,\"op\":\"list\",\"c\":0,\"s\":0,\"qty\":1,\"unit\":10}"))))!;
++    Eq(491, (int)list["log"]!, "retainer missing -> LogMessage 491");
++    var bad = JsonNode.Parse(JsonSerializer.Serialize(host.Handle(Msg("{\"type\":\"market-op\",\"op\":\"nope\"}"))))!;
++    Eq("unknown-op", (string)bad["reason"]!, "unknown op");
++});
++
++Console.WriteLine($"{total} checks, {failed} failed");
++return failed == 0 ? 0 : 1;
++
++static JsonObject Msg(string json) => JsonNode.Parse(json)!.AsObject();   // the Link parses JSON lines, so do the checks
++
++static string FindUp(string rel)
++{
++    for (var d = new DirectoryInfo(AppContext.BaseDirectory); d is not null; d = d.Parent)
++        if (File.Exists(Path.Combine(d.FullName, rel))) return d.FullName;
++    throw new FileNotFoundException(rel);
++}
+diff --git a/tests/Reimagined.E27AdaptMarket.Glue.Checks/Reimagined.E27AdaptMarket.Glue.Checks.csproj b/tests/Reimagined.E27AdaptMarket.Glue.Checks/Reimagined.E27AdaptMarket.Glue.Checks.csproj
+new file mode 100644
+index 0000000000000000000000000000000000000000..eb9c640ddf2d81ade01dbb0e43fd5e711a866c99
+--- /dev/null
++++ b/tests/Reimagined.E27AdaptMarket.Glue.Checks/Reimagined.E27AdaptMarket.Glue.Checks.csproj
+@@ -0,0 +1,12 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup>
++    <OutputType>Exe</OutputType>
++    <TargetFramework>net8.0</TargetFramework>
++    <ImplicitUsings>enable</ImplicitUsings>
++    <Nullable>enable</Nullable>
++    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
++  </PropertyGroup>
++  <ItemGroup><ProjectReference Include="../../src/Reimagined.Runs/Reimagined.Runs.csproj" /></ItemGroup>
++  <!-- the market host adapter is compiled in (it only needs Runs), so its JSON messages are the ones checked -->
++  <ItemGroup><Compile Include="../../src/Reimagined.OriginalFront/E27AdaptMarketHost.cs" /></ItemGroup>
++</Project>

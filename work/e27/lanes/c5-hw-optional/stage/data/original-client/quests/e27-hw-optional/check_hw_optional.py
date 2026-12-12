@@ -73,12 +73,24 @@ def check(repo, defs, exd):
     item_ids, cfc_ids, ev_ids = set(), set(), set()
     for d in D.values():
         item_ids |= {i['itemId'] for k in ('items', 'optionalItems') for i in d['rewards'][k] if 'itemId' in i}
-        cfc_ids |= {i['cfcId'] for i in d['instances']}
+        cfc_ids |= {i['cfcId'] for i in d['instances']} | {i['cfcId'] for i in d['dutyClearRequirements']} | {e['detail']['cfcId'] for e in d['pendingEffects'] if e['kind'] == 'duty-unlock'}
         ev_ids |= {i['eventItemId'] for i in d['itemsUsed']}
     items = S.read(Path(exd), 'Item', None, rows=item_ids, want={'Column9'})
     cfc = S.read(Path(exd), 'ContentFinderCondition', None, rows=cfc_ids, want={'Column43'})
     evi = S.read(Path(exd), 'EventItem', None, rows=ev_ids, want={'Column0'})
     genre = c.genre
+    TERR = {t: c.terr_row(t) for t in {t for d in D.values() for t in d['territoriesTouched']} | {pl['territoryId'] for d in D.values() for s in d['steps'] for t in s['targetEnpc'] + s['targetEobj'] for pl in t['placements'] if pl.get('territoryId')} |
+            {x['territoryId'] for d in D.values() for x in (d['issuer'], d['receiver']) if x['territoryId']} | {i['territoryId'] for d in D.values() for i in d['instances'] if i['territoryId']}}
+    cats = {d['requirements']['categoryId'] for d in D.values()}
+    S_cat = S.read(Path(exd), 'ClassJobCategory', None, rows=cats, want={'Column0'})
+    qyml = repo / 'state' / 'test-work' / 'story-schemas' / '04c6c0831280e8ece7442cbd10b13e6715f9cd24.Quest.yml'
+    icyml = repo / 'state' / 'test-work' / 'story-schemas' / 'InstanceContent.yml'
+    qy, ic_rows = {}, {}
+    if qyml.is_file() and icyml.is_file():
+        qy = S.read(Path(exd), 'Quest', qyml, rows=set(D))
+        ic_rows = S.read(Path(exd), 'InstanceContent', icyml, rows={r_.get('InstanceContentUnlock') for r_ in qy.values() if r_.get('InstanceContentUnlock')})
+    else:
+        print('NOTE: state/test-work/story-schemas yml not present: ClassJobCategory0 / InstanceContent[] / InstanceContentUnlock re-read skipped')
     for q, d in sorted(D.items()):
         r = quest.get(q)
         if not r:
@@ -153,11 +165,32 @@ def check(repo, defs, exd):
         for i in d['instances']:
             if i['name'] != (cfc.get(i['cfcId']) or {}).get('Column43'):
                 E('%d: duty %r != ContentFinderCondition %r' % (q, i['name'], (cfc.get(i['cfcId']) or {}).get('Column43')))
+        for x in d['dutyClearRequirements']:
+            if x['name'] != (cfc.get(x['cfcId']) or {}).get('Column43'):
+                E('%d: duty clear requirement %r != ContentFinderCondition %r' % (q, x['name'], (cfc.get(x['cfcId']) or {}).get('Column43')))
+        for ef in d['pendingEffects']:
+            if ef['kind'] == 'duty-unlock' and ef['detail']['name'] != (cfc.get(ef['detail']['cfcId']) or {}).get('Column43'):
+                E('%d: duty-unlock effect %r != ContentFinderCondition %r' % (q, ef['detail'], (cfc.get(ef['detail']['cfcId']) or {}).get('Column43')))
         for i in d['itemsUsed']:
             if i['name'] != (evi.get(i['eventItemId']) or {}).get('Column0'):
                 E('%d: event item %r != EventItem %r' % (q, i, (evi.get(i['eventItemId']) or {}).get('Column0')))
-        # rule consistency
+        # rule consistency: the recorded decision and blockers equal what the builder derives from the file itself
         e = d['e27hwo']
+        info = b.classify(c, d, TERR)
+        if info['blockerKinds'] != e['blockerKinds'] or info['blockers'] != e['blockers'] or info['decision'] != e['decision'] or info['closedCapabilities'] != e['closedCapabilities']:
+            E('%d: recorded blockers / decision differ from the re-derived ones (%s vs %s)' % (q, e['blockerKinds'], info['blockerKinds']))
+        if qy:
+            row = qy.get(q) or {}
+            if row.get('ClassJobCategory0') != d['requirements']['categoryId'] or d['requirements']['categoryName'] != (S_cat.get(row.get('ClassJobCategory0')) or {}).get('Column0'):
+                E('%d: category %r/%r != Quest.ClassJobCategory0 %r -> %r' % (q, d['requirements']['categoryId'], d['requirements']['categoryName'], row.get('ClassJobCategory0'),
+                                                                          (S_cat.get(row.get('ClassJobCategory0')) or {}).get('Column0')))
+            clear = [row['InstanceContent[%d]' % j] for j in range(3) if row.get('InstanceContent[%d]' % j)]
+            if clear != [x['instanceContentId'] for x in d['dutyClearRequirements']]:
+                E('%d: dutyClearRequirements %r != Quest.InstanceContent[] %r' % (q, [x['instanceContentId'] for x in d['dutyClearRequirements']], clear))
+            icu = row.get('InstanceContentUnlock')
+            sheet_eff = [x for x in d['pendingEffects'] if x['kind'] == 'duty-unlock' and x['label'].startswith('MEASURED')]
+            if bool(icu) != bool(sheet_eff) or (icu and ic_rows.get(icu, {}).get('ContentFinderCondition') != sheet_eff[0]['detail']['cfcId']):
+                E('%d: Quest.InstanceContentUnlock %r != recorded duty-unlock effect %r' % (q, icu, sheet_eff))
         if e['registrable'] and (e['blockers'] or e['closedCapabilities'] or d['questBattles'] or 'instance-duty' in d['capabilities'] or any(s['kills'] for s in d['steps'])):
             E('%d: registrable but has blockers / closed capabilities / duties / kills' % q)
         if not e['registrable'] and not e['blockers']:

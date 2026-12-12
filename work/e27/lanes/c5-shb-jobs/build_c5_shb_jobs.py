@@ -67,6 +67,10 @@ ACT = read_sheet(EXD, 'Action', SCH).rows
 TRAIT = read_sheet(EXD, 'Trait', SCH).rows
 ACAT = read_sheet(EXD, 'ActionCategory', SCH).rows
 ABBR2ID = {r['Column1']: i for i, r in CJ.items() if r['Column1']}
+PLAYER_ACTION_NAMES = {}
+for _i, _a in ACT.items():
+    if _a['Name'] and _a['IsPlayerAction'] and len(_a['Name']) >= 2:
+        PLAYER_ACTION_NAMES.setdefault(_a['Name'], set()).add(_i)
 
 SERVED_INDEX = load(os.path.join(ROOT, 'data', 'territories', 'served-index.json'))['territories']
 BYID = {v['territoryId']: dict(bg=k, **v) for k, v in SERVED_INDEX.items()}
@@ -262,6 +266,20 @@ for ab, c in SEL:
         caps.add('quest-battle')
     if r['instanceContent']:
         caps.add('instance-duty')
+    texts = [(s_['seq'], t['index'], t['text']) for s_ in stl for t in s_['todos']]
+    uses = []
+    for seq_, ti_, tx_ in texts:
+        i_ = tx_.find('使用')
+        if i_ >= 0:
+            rest = tx_[i_ + 2:].lstrip('「『')
+            hit = sorted({n_ for n_ in PLAYER_ACTION_NAMES if rest.startswith(n_)}, key=len, reverse=True)[:1]
+            if hit:
+                uses.append(dict(seq=seq_, todoIndex=ti_, text=tx_, actionName=hit[0], actionIds=sorted(PLAYER_ACTION_NAMES[hit[0]])))
+    if uses:
+        caps.add('use-action')      # INFERRED from the ToDo text: "...使用<action name>" with a player Action row of that exact name
+    if any('聊天頻道' in tx_ for _, _, tx_ in texts):
+        caps.add('chat-phrase')     # INFERRED from the ToDo text (type a phrase in a chat channel)
+    r['actionUse'] = uses
     if r['cutscenes']:
         caps.add('cutscene')
     if 'trade' in sk:
@@ -343,6 +361,47 @@ for r in inv:
     own = {'unserved-capability', 'territory-not-served', 'placement-not-exact', 'scene-dispatch-open', 'enemy-name-open', 'limited-job', 'job-not-modelled', 'role-category-open'}
     r['conditional'] = (not r['registrable']) and not (set(r['blockerKinds']) & own) and not r['questBattles'] and not r['instanceContent']
 
+# Codex clues (work/codex/expansion-handoff/*): cross-checked, never a value source. A clue is kept only with its local verification result.
+CODEX = os.path.join(ROOT, 'work', 'codex', 'expansion-handoff')
+
+
+def codex(name, key):
+    p = os.path.join(CODEX, name, 'evidence.json')
+    return load(p) if os.path.isfile(p) else None
+
+
+_ob, _it, _bt, _em = codex('job-objectives', 0), codex('job-item-steps', 0), codex('job-battle-steps', 0), codex('job-emote-locations', 0)
+for r in inv:
+    cl = []
+    qid = r['id']
+    texts = ' '.join(t['text'] for s_ in r['steps'] for t in s_['todos'])
+    for x in (_ob or []):
+        if x['quest'] == qid:
+            cl.append(dict(source='job-objectives', kind='action-target', seq=x['sequence'], actionId=x['action'], actionName=x['actionName'],
+                           localActionName=ACT.get(x['action'], {}).get('Name'), nameInToDoText=x['actionName'] in texts,
+                           verifiedLocally=ACT.get(x['action'], {}).get('Name') == x['actionName'] and x['actionName'] in texts))
+    for x in (_it or {}).get('stages', []):
+        if x['quest'] == qid:
+            used = {i['eventItemId'] for i in r['itemsUsed']}
+            tg = [dict(id=n['target'], codexSymbol=n['symbol'], name=(enpc.get(n['target']) or {}).get('Column0'), items=n['items']) for n in x['nodes']]
+            cl.append(dict(source='job-item-steps', kind='item-' + x['mode'], seq=x['seq'], todo=x['todo'], targets=tg,
+                           itemsInQuestScript=all(it_[0] in used for n in x['nodes'] for it_ in n['items']),
+                           verifiedLocally=all(t_['name'] for t_ in tg) and all(it_[0] in used for n in x['nodes'] for it_ in n['items'])))
+    for x in (_bt or {}).get('stages', []):
+        if x['quest'] == qid:
+            mine_qb = [q for q in r['questBattles'] if q['questBattleId'] == x['content']]
+            cl.append(dict(source='job-battle-steps', kind='quest-battle-step', seq=x['sequence'], codexScene=x['scene'], questBattleId=x['content'],
+                           targets=[dict(id=t_, name=(enpc.get(t_) or {}).get('Column0')) for t_ in x['targets']],
+                           verifiedLocally=bool(mine_qb) and mine_qb[0]['sheetRow'] is not None and mine_qb[0]['sheetRow']['linkedQuest'] == qid))
+    for k_ in ('eligible', 'open'):
+        for x in (_em or {}).get(k_, []):
+            if x['quest'] == qid:
+                eobjs = {t_['id'] for s_ in r['steps'] for t_ in s_['targets'] if t_['kind'] == 'EObj'}
+                cl.append(dict(source='job-emote-locations', kind='eobj-listener-' + k_, seq=x['seq'], text=x['text'], eobjIds=[n['target'] for n in x['nodes']],
+                               eobjInQuestTargets=[n['target'] in eobjs for n in x['nodes']], note='the Codex file name says emote; the listener rows are EObj look-around / wait areas'))
+    r['codexClues'] = cl
+
+FIXABLE = {'job-not-modelled', 'role-category-open', 'scene-dispatch-inferred', 'scene-dispatch-open', 'prerequisite-in-lane', 'prerequisite-unreachable'}
 head = git('rev-parse', 'HEAD')
 for r in inv:
     d = dict(schema='e27-shb-jobs-definition/1', registered=False, enabled=False,
@@ -354,7 +413,7 @@ for r in inv:
              questBattles=r['questBattles'], instanceContent=r['instanceContent'], kills=r['kills'], enemyLayouts=r['enemyLayouts'], cutscenes=r['cutscenes'],
              itemsUsed=r['itemsUsed'], eventActionParams=r['eventActionParams'], scriptKinds=r['scriptKinds'], rewards=r['rewards'], unlocks=r['unlocks'],
              unlockParams=r['unlockParams'], sceneMap=r['sceneMap'], runnableMirror=r['runnableMirror'],
-             e27=dict(closedCapabilities=r['closedCapabilities'], blockers=r['blockers'], blockerKinds=r['blockerKinds'], conditional=r['conditional'],
+             actionUse=r['actionUse'], e27=dict(codexClues=r['codexClues'], closedCapabilities=r['closedCapabilities'], blockers=r['blockers'], blockerKinds=r['blockerKinds'], conditional=r['conditional'],
                       evidence='MEASURED: names, levels, previous quests re-read from the Quest sheet by the builder; steps/targets/placements/rewards from data/story projections of '
                                'the client scripts; capabilities INFERRED from those projections (same rule as lane x-hw-3); scene dispatch OPEN where complete=false',
                       sources=['data/story/jobquests/%s.json' % r['job'], 'data/story/quests/quests/%d.json' % r['id'], 'data/story/scenes/%d.json' % r['id']]))
@@ -369,6 +428,8 @@ reg = dict(
     register=[r['id'] for r in registered],
     capabilityClean=[dict(id=r['id'], job=r['job'], name=r['name'], blockerKinds=r['blockerKinds']) for r in inv if not r['closedCapabilities'] and not r['questBattles'] and not r['instanceContent']],
     conditional=[dict(id=r['id'], job=r['job'], name=r['name'], blockerKinds=r['blockerKinds']) for r in inv if r['conditional']],
+    needsChange=[r['id'] for r in inv if not r['registrable'] and set(r['blockerKinds']) <= FIXABLE],
+    held=[r['id'] for r in inv if not r['registrable'] and not set(r['blockerKinds']) <= FIXABLE],
     notRegistered=[dict(id=r['id'], job=r['job'], name=r['name'], level=r['level'], blockerKinds=r['blockerKinds'], blockers=r['blockers']) for r in inv if not r['registrable']],
     prerequisitesOutsideLane=sorted(outside.values(), key=lambda o: o['id']),
     territories=[dict(TERR[t], quests=sorted(terrs[t])) for t in sorted(terrs)],
@@ -383,6 +444,30 @@ NEWJOBS = {'GNB', 'DNC'}     # introduced in this expansion: the whole kit is ne
 cat_gcd = {i: r['Column0'] for i, r in ACAT.items()}
 COST_NOTE = ('Action.PrimaryCostType/Value raw. Type 3 = MP: MP = value x 100 (tools/job_audit/check_kit_action_sheet.py header, client cost function MEASURED there); '
              'every other type is kept as the raw id (not decoded here).')
+
+
+KIT_ALL, SPEC_ALL = {}, {}
+for _f in sorted(glob.glob(os.path.join(ROOT, 'data', 'jobs', 'curated', '*.kit.json'))):
+    _ab = os.path.basename(_f).split('.')[0].upper()
+    for _b in load(_f).get('levelBindings', []):
+        if isinstance(_b.get('actionId'), int):
+            KIT_ALL.setdefault(_b['actionId'], set()).add(_ab)
+for _f in sorted(glob.glob(os.path.join(ROOT, 'data', 'jobs', 'spec-rotations', '*.json'))):
+    _ab = os.path.basename(_f).split('.')[0].upper()
+    _ids = set()
+
+    def _walk(o):
+        if isinstance(o, dict):
+            if isinstance(o.get('action'), int):
+                _ids.add(o['action'])
+            for v in o.values():
+                _walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                _walk(v)
+    _walk(load(_f))
+    for _i in _ids:
+        SPEC_ALL.setdefault(_i, set()).add(_ab)
 
 
 def bindings(abbr):
@@ -437,7 +522,8 @@ for ab in JOBS:
         pb = potency_of(g, a['ClassJobLevel'])
         uq = a['UnlockLink'] or None
         # engine status, data driven: binding in the curated kit, or referenced by a spec-rotation, or only a disposition row
-        status = 'implemented' if (aid in kit or aid in spec) else ('disposition-only' if aid in disp else 'none')
+        others = sorted((KIT_ALL.get(aid, set()) | SPEC_ALL.get(aid, set())) - {ab})
+        status = 'implemented' if (aid in kit or aid in spec) else ('shared-binding' if others else ('disposition-only' if aid in disp else 'none'))
         return dict(
             level=a['ClassJobLevel'], actionId=aid, name=a['Name'], isPlayerAction=bool(a['IsPlayerAction']), sheetClassJob=a['ClassJob'],
             category=dict(id=a['ActionCategory'], name=cat_gcd.get(a['ActionCategory'])),
@@ -447,7 +533,7 @@ for ab in JOBS:
             rangeRaw=a['Range'], effectRangeRaw=a['EffectRange'], comboFrom=a['ActionCombo'] or None, unlockQuest=uq,
             unlockQuestName=(quest[uq]['Name'] if uq in quest else None), unlockQuestInShbSet=uq in shb_quest_by_id,
             potencyBrackets=pb, icon=a['Icon'],
-            combat=dict(status=status, kitBinding=aid in kit, specRotation=aid in spec, curatedDisposition=disp.get(aid), inRotationData=aid in rot))
+            combat=dict(status=status, kitBinding=aid in kit, specRotation=aid in spec, boundByOtherJobs=others, curatedDisposition=disp.get(aid), inRotationData=aid in rot))
 
     seen = set()
     for aid, a in sorted(ACT.items()):
@@ -477,10 +563,10 @@ for ab in JOBS:
                engineJob=dict(curatedKit=os.path.isfile(os.path.join(ROOT, 'data', 'jobs', 'curated', ab.lower() + '.kit.json')),
                               specRotations=os.path.isfile(os.path.join(ROOT, 'data', 'jobs', 'spec-rotations', ab.lower() + '.json'))),
                potencyLabel='potencyBrackets: parsed from the TC 7.3 tooltip text in data/jobs/generated (not a sheet column); empty values = the tooltip has no plain potency',
-               actions=rows, relatedActions=related, relatedNote='Action.IsPlayerAction=false rows (transform, follow-up, replacement) that data/jobs/generated attaches to this job and whose sheet level is in range; ClassJob column is 0 or -1 for them', traits=trs)
+               actions=rows, relatedActions=related, relatedNote='rows that data/jobs/generated attaches to this job, whose sheet level is in range and whose Action.ClassJob is 0 (transform / follow-up / replacement rows, IsPlayerAction false) or -1 (shared role-type actions such as 鐵壁 or 內丹); see sheetClassJob per row', traits=trs)
     dump(doc, os.path.join(ADST, '%s.json' % ab))
     abil_index.append(dict(abbr=ab, id=jid, name=CJ[jid]['Column0'], actions=len(rows), relatedActions=len(related), traits=len(trs), implemented=sum(1 for x in rows if x['combat']['status'] == 'implemented'),
-                           dispositionOnly=sum(1 for x in rows if x['combat']['status'] == 'disposition-only'), none=sum(1 for x in rows if x['combat']['status'] == 'none'),
+                           sharedBinding=sum(1 for x in rows if x['combat']['status'] == 'shared-binding'), dispositionOnly=sum(1 for x in rows if x['combat']['status'] == 'disposition-only'), none=sum(1 for x in rows if x['combat']['status'] == 'none'),
                            curatedKit=doc['engineJob']['curatedKit'], specRotations=doc['engineJob']['specRotations']))
     for x in rows:
         pt = ''

@@ -2,7 +2,7 @@ diff --git a/data/original-client/duties/e27-dt/cfc-1008.json b/data/original-cl
 new file mode 100644
 --- /dev/null
 +++ b/data/original-client/duties/e27-dt/cfc-1008.json
-@@ -0,0 +1,407 @@
+@@ -0,0 +1,1084 @@
 +{
 + "schemaVersion": 1,
 + "lane": "c5-dt-duties",
@@ -88,7 +88,7 @@ new file mode 100644
 +  ],
 +  "cfcUnlockQuest": null,
 +  "questsUnlockingViaReward": [],
-+  "note": "CFC.UnlockQuest empty and no quest reward unlocks it; Duty Finder unlock rule OPEN"
++  "note": "CFC.UnlockQuest empty and no quest reward unlocks it (catalogue); Duty Finder unlock rule OPEN"
 + },
 + "registration": {
 +  "state": "registered-inert",
@@ -226,14 +226,689 @@ new file mode 100644
 +  },
 +  "placement": {
 +   "status": "OPEN",
-+   "reason": "no native BattleNpc anchor for the boss: the duty planmap LGBs in the asset pack (nj4h96:scenes/lgb/ex5/020501|020502, the files Codex cites) have LVD_Bnpc layers with 0 instances and only EventNPC/EObj/MapRange objects; data/original-client/spawns/encounters has no file for this territory; the type-51 Level rows are result markers, not spawns; AkuTrack gives a sample arena position only"
++   "reason": "no native BattleNpc anchor for the boss: the duty planmap LGB in the asset pack (arenaAnchor.source) has no BattleNPC-type instance (the pack export carries none anywhere; its Bnpc layers hold at most unnamed EventNPC actors, see arenaAnchor.bnpcLayerObjects); data/original-client/spawns/encounters has no file for this territory; the type-51 Level rows are result markers, not spawns; AkuTrack gives a sample arena position only"
 +  },
 +  "arenaAnchor": {
 +   "status": "arena-anchor-only",
 +   "reason": null,
 +   "source": "nj4h96:scenes/lgb/ex5/020501/64bef42d_0_0000709a5f00.json",
 +   "lgbSource": "bg/ex5/01_xkt_x6/dun/x6d6/level/planmap.lgb",
-+   "battleNpcInstances": 0,
++   "instanceTypes": [
++    "ClientPath",
++    "EventNPC",
++    "EventObject",
++    "EventRange",
++    "MapRange",
++    "PopRange",
++    "SharedGroup",
++    "Treasure"
++   ],
++   "bnpcLayerObjects": [
++    {
++     "layer": "LVD_bnpc_perform_01",
++     "type": "EventRange",
++     "baseId": null,
++     "enpcName": null,
++     "instanceId": 10879274,
++     "position": [
++      1.946,
++      -12.594,
++      578.01
++     ],
++     "distanceToBossSample": 1300.59
++    },
++    {
++     "layer": "LVD_bnpc_perform_01",
++     "type": "EventRange",
++     "baseId": null,
++     "enpcName": null,
++     "instanceId": 10879275,
++     "position": [
++      -1.74,
++      -8.997,
++      539.914
++     ],
++     "distanceToBossSample": 1262.89
++    },
++    {
++     "layer": "LVD_bnpc_perform_01",
++     "type": "EventRange",
++     "baseId": null,
++     "enpcName": null,
++     "instanceId": 10879276,
++     "position": [
++      -20.697,
++      -8.276,
++      503.344
++     ],
++     "distanceToBossSample": 1227.15
++    },
++    {
++     "layer": "LVD_bnpc_perform_01",
++     "type": "EventRange",
++     "baseId": null,
++     "enpcName": null,
++     "instanceId": 10879277,
++     "position": [
++      -26.543,
++      -6.684,
++      458.067
++     ],
++     "distanceToBossSample": 1182.41
++    },
++    {
++     "layer": "LVD_bnpc_perform_01",
++     "type": "EventRange",
++     "baseId": null,
++     "enpcName": null,
++     "instanceId": 10879278,
++     "position": [
++      32.25,
++      -4.988,
++      375.561
++     ],
++     "distanceToBossSample": 1098.7
++    },
++    {
++     "layer": "LVD_bnpc_perform_01",
++     "type": "EventRange",
++     "baseId": null,
++     "enpcName": null,
++     "instanceId": 10879279,
++     "position": [
++      66.364,
++      -4.037,
++      356.232
++     ],
++     "distanceToBossSample": 1079.98
++    },
++    {
++     "layer": "LVD_bnpc_perform_01",
++     "type": "EventRange",
++     "baseId": null,
++     "enpcName": null,
++     "instanceId": 10879280,
++     "position": [
++      74.375,
++      -2.171,
++      316.112
++     ],
++     "distanceToBossSample": 1040.44
++    },
++    {
++     "layer": "LVD_bnpc_perform_01",
++     "type": "EventRange",
++     "baseId": null,
++     "enpcName": null,
++     "instanceId": 11089170,
++     "position": [
++      2.246,
++      -11.65,
++      558.556
++     ],
++     "distanceToBossSample": 1281.22
++    },
++    {
++     "layer": "LVD_bnpc_perform_01",
++     "type": "EventRange",
++     "baseId": null,
++     "enpcName": null,
++     "instanceId": 11089200,
++     "position": [
++      74.308,
++      -2.675,
++      333.805
++     ],
++     "distanceToBossSample": 1058.01
++    },
++    {
++     "layer": "LVD_bnpc_perform_01",
++     "type": "EventRange",
++     "baseId": null,
++     "enpcName": null,
++     "instanceId": 11104066,
++     "position": [
++      -21.188,
++      -6.981,
++      433.058
++     ],
++     "distanceToBossSample": 1157.21
++    },
++    {
++     "layer": "LVD_bnpc_perform_01",
++     "type": "EventRange",
++     "baseId": null,
++     "enpcName": null,
++     "instanceId": 11134796,
++     "position": [
++      -25.189,
++      -5.366,
++      480.446
++     ],
++     "distanceToBossSample": 1204.73
++    },
++    {
++     "layer": "LVD_bnpc_perform_01",
++     "type": "EventRange",
++     "baseId": null,
++     "enpcName": null,
++     "instanceId": 11134797,
++     "position": [
++      9.409,
++      -4.833,
++      382.84
++     ],
++     "distanceToBossSample": 1106.24
++    },
++    {
++     "layer": "LVD_bnpc_perform_01",
++     "type": "EventRange",
++     "baseId": null,
++     "enpcName": null,
++     "instanceId": 11134800,
++     "position": [
++      45.82,
++      -4.387,
++      369.799
++     ],
++     "distanceToBossSample": 1093.06
++    },
++    {
++     "layer": "LVD_bnpc_perform_02",
++     "type": "EventRange",
++     "baseId": null,
++     "enpcName": null,
++     "instanceId": 10879523,
++     "position": [
++      74.62,
++      3.63,
++      237.398
++     ],
++     "distanceToBossSample": 962.62
++    },
++    {
++     "layer": "LVD_bnpc_perform_02",
++     "type": "EventRange",
++     "baseId": null,
++     "enpcName": null,
++     "instanceId": 10879524,
++     "position": [
++      94.691,
++      13.9,
++      203.499
++     ],
++     "distanceToBossSample": 931.07
++    },
++    {
++     "layer": "LVD_bnpc_perform_02",
++     "type": "EventRange",
++     "baseId": null,
++     "enpcName": null,
++     "instanceId": 10879525,
++     "position": [
++      95.724,
++      13.938,
++      173.234
++     ],
++     "distanceToBossSample": 901.14
++    },
++    {
++     "layer": "LVD_bnpc_perform_02",
++     "type": "EventRange",
++     "baseId": null,
++     "enpcName": null,
++     "instanceId": 10880051,
++     "position": [
++      72.937,
++      12.04,
++      146.116
++     ],
++     "distanceToBossSample": 872.73
++    },
++    {
++     "layer": "LVD_bnpc_perform_02",
++     "type": "EventRange",
++     "baseId": null,
++     "enpcName": null,
++     "instanceId": 10880061,
++     "position": [
++      51.796,
++      12.04,
++      127.466
++     ],
++     "distanceToBossSample": 853.52
++    },
++    {
++     "layer": "LVD_bnpc_perform_02",
++     "type": "EventRange",
++     "baseId": null,
++     "enpcName": null,
++     "instanceId": 10880062,
++     "position": [
++      53.425,
++      12.04,
++      82.68
++     ],
++     "distanceToBossSample": 809.11
++    },
++    {
++     "layer": "LVD_bnpc_perform_02",
++     "type": "EventRange",
++     "baseId": null,
++     "enpcName": null,
++     "instanceId": 10880069,
++     "position": [
++      80.401,
++      12.04,
++      50.989
++     ],
++     "distanceToBossSample": 778.82
++    },
++    {
++     "layer": "LVD_bnpc_perform_02",
++     "type": "EventRange",
++     "baseId": null,
++     "enpcName": null,
++     "instanceId": 10880075,
++     "position": [
++      95.938,
++      12.04,
++      52.681
++     ],
++     "distanceToBossSample": 781.58
++    },
++    {
++     "layer": "LVD_bnpc_perform_02",
++     "type": "EventRange",
++     "baseId": null,
++     "enpcName": null,
++     "instanceId": 10880077,
++     "position": [
++      116.772,
++      12.04,
++      51.117
++     ],
++     "distanceToBossSample": 781.96
++    },
++    {
++     "layer": "LVD_bnpc_perform_02",
++     "type": "EventRange",
++     "baseId": null,
++     "enpcName": null,
++     "instanceId": 10880079,
++     "position": [
++      117.677,
++      12.039,
++      -32.398
++     ],
++     "distanceToBossSample": 699.85
++    },
++    {
++     "layer": "LVD_bnpc_perform_02",
++     "type": "EventObject",
++     "baseId": 2014396,
++     "enpcName": null,
++     "instanceId": 10884428,
++     "position": [
++      91.865,
++      12.92,
++      137.469
++     ],
++     "distanceToBossSample": 865.31
++    },
++    {
++     "layer": "LVD_bnpc_perform_02",
++     "type": "EventObject",
++     "baseId": 2014397,
++     "enpcName": null,
++     "instanceId": 10884429,
++     "position": [
++      64.495,
++      12.05,
++      116.113
++     ],
++     "distanceToBossSample": 842.62
++    },
++    {
++     "layer": "LVD_bnpc_perform_02",
++     "type": "EventObject",
++     "baseId": 2014398,
++     "enpcName": null,
++     "instanceId": 10884430,
++     "position": [
++      121.61,
++      12.05,
++      49.843
++     ],
++     "distanceToBossSample": 781.23
++    },
++    {
++     "layer": "LVD_bnpc_perform_02",
++     "type": "EventObject",
++     "baseId": 2014399,
++     "enpcName": null,
++     "instanceId": 10884431,
++     "position": [
++      111.698,
++      12.05,
++      -12.32
++     ],
++     "distanceToBossSample": 718.91
++    },
++    {
++     "layer": "LVD_bnpc_perform_02",
++     "type": "EventRange",
++     "baseId": null,
++     "enpcName": null,
++     "instanceId": 10884454,
++     "position": [
++      117.573,
++      12.04,
++      25.068
++     ],
++     "distanceToBossSample": 756.37
++    },
++    {
++     "layer": "LVD_bnpc_perform_02",
++     "type": "EventRange",
++     "baseId": null,
++     "enpcName": null,
++     "instanceId": 10964388,
++     "position": [
++      57.532,
++      23.474,
++      78.951
++     ],
++     "distanceToBossSample": 807.02
++    },
++    {
++     "layer": "LVD_bnpc_perform_02",
++     "type": "EventRange",
++     "baseId": null,
++     "enpcName": null,
++     "instanceId": 11089235,
++     "position": [
++      79.108,
++      11.382,
++      216.385
++     ],
++     "distanceToBossSample": 942.71
++    },
++    {
++     "layer": "LVD_bnpc_perform_02",
++     "type": "EventRange",
++     "baseId": null,
++     "enpcName": null,
++     "instanceId": 11107612,
++     "position": [
++      56.17,
++      12.098,
++      94.829
++     ],
++     "distanceToBossSample": 821.24
++    },
++    {
++     "layer": "LVD_bnpc_perform_02",
++     "type": "EventRange",
++     "baseId": null,
++     "enpcName": null,
++     "instanceId": 11109174,
++     "position": [
++      56.126,
++      12.04,
++      86.479
++     ],
++     "distanceToBossSample": 812.95
++    },
++    {
++     "layer": "LVD_bnpc_perform_02",
++     "type": "EventRange",
++     "baseId": null,
++     "enpcName": null,
++     "instanceId": 11109198,
++     "position": [
++      117.873,
++      12.04,
++      30.804
++     ],
++     "distanceToBossSample": 762.06
++    },
++    {
++     "layer": "LVD_bnpc_perform_02",
++     "type": "EventRange",
++     "baseId": null,
++     "enpcName": null,
++     "instanceId": 11109409,
++     "position": [
++      116.647,
++      14.973,
++      -23.988
++     ],
++     "distanceToBossSample": 708.41
++    },
++    {
++     "layer": "LVD_bnpc_perform_02",
++     "type": "EventRange",
++     "baseId": null,
++     "enpcName": null,
++     "instanceId": 11122371,
++     "position": [
++      86.927,
++      18.244,
++      142.555
++     ],
++     "distanceToBossSample": 870.67
++    },
++    {
++     "layer": "LVD_bnpc_perform_02",
++     "type": "EventRange",
++     "baseId": null,
++     "enpcName": null,
++     "instanceId": 11122418,
++     "position": [
++      51.885,
++      12.04,
++      50.39
++     ],
++     "distanceToBossSample": 777.05
++    },
++    {
++     "layer": "LVD_bnpc_perform_02",
++     "type": "EventRange",
++     "baseId": null,
++     "enpcName": null,
++     "instanceId": 11134817,
++     "position": [
++      55.23,
++      12.881,
++      70.072
++     ],
++     "distanceToBossSample": 796.76
++    },
++    {
++     "layer": "LVD_bnpc_perform_02",
++     "type": "EventRange",
++     "baseId": null,
++     "enpcName": null,
++     "instanceId": 11135871,
++     "position": [
++      117.873,
++      13.063,
++      1.654
++     ],
++     "distanceToBossSample": 733.49
++    },
++    {
++     "layer": "LVD_bnpc_perform_03",
++     "type": "EventRange",
++     "baseId": null,
++     "enpcName": null,
++     "instanceId": 10880094,
++     "position": [
++      115.048,
++      12.039,
++      -97.412
++     ],
++     "distanceToBossSample": 635.75
++    },
++    {
++     "layer": "LVD_bnpc_perform_03",
++     "type": "EventRange",
++     "baseId": null,
++     "enpcName": null,
++     "instanceId": 10880095,
++     "position": [
++      115.348,
++      16.602,
++      -167.799
++     ],
++     "distanceToBossSample": 567.86
++    },
++    {
++     "layer": "LVD_bnpc_perform_03",
++     "type": "EventRange",
++     "baseId": null,
++     "enpcName": null,
++     "instanceId": 10880097,
++     "position": [
++      100.717,
++      11.119,
++      -259.68
++     ],
++     "distanceToBossSample": 475.55
++    },
++    {
++     "layer": "LVD_bnpc_perform_03",
++     "type": "EventRange",
++     "baseId": null,
++     "enpcName": null,
++     "instanceId": 10880099,
++     "position": [
++      121.029,
++      13.515,
++      -302.036
++     ],
++     "distanceToBossSample": 438.81
++    },
++    {
++     "layer": "LVD_bnpc_perform_03",
++     "type": "EventRange",
++     "baseId": null,
++     "enpcName": null,
++     "instanceId": 10880100,
++     "position": [
++      118.439,
++      -5.745,
++      -374.803
++     ],
++     "distanceToBossSample": 364.75
++    },
++    {
++     "layer": "LVD_bnpc_perform_03",
++     "type": "EventRange",
++     "baseId": null,
++     "enpcName": null,
++     "instanceId": 10880101,
++     "position": [
++      96.625,
++      -9.428,
++      -429.373
++     ],
++     "distanceToBossSample": 307.48
++    },
++    {
++     "layer": "LVD_bnpc_perform_03",
++     "type": "EventRange",
++     "baseId": null,
++     "enpcName": null,
++     "instanceId": 10881233,
++     "position": [
++      115.348,
++      16.128,
++      -140.613
++     ],
++     "distanceToBossSample": 594.25
++    },
++    {
++     "layer": "LVD_bnpc_perform_03",
++     "type": "SharedGroup",
++     "baseId": null,
++     "enpcName": null,
++     "instanceId": 10917554,
++     "position": [
++      123.906,
++      4.946,
++      -495.674
++     ],
++     "distanceToBossSample": 258.89
++    },
++    {
++     "layer": "LVD_bnpc_perform_03",
++     "type": "SharedGroup",
++     "baseId": null,
++     "enpcName": null,
++     "instanceId": 10917739,
++     "position": [
++      91.97,
++      -28.697,
++      -479.257
++     ],
++     "distanceToBossSample": 254.6
++    },
++    {
++     "layer": "LVD_bnpc_perform_03",
++     "type": "EventRange",
++     "baseId": null,
++     "enpcName": null,
++     "instanceId": 10937456,
++     "position": [
++      115.366,
++      11.994,
++      -113.028
++     ],
++     "distanceToBossSample": 620.49
++    },
++    {
++     "layer": "LVD_bnpc_perform_03",
++     "type": "EventRange",
++     "baseId": null,
++     "enpcName": null,
++     "instanceId": 11089688,
++     "position": [
++      114.784,
++      13.401,
++      -193.838
++     ],
++     "distanceToBossSample": 541.88
++    },
++    {
++     "layer": "LVD_bnpc_perform_03",
++     "type": "EventRange",
++     "baseId": null,
++     "enpcName": null,
++     "instanceId": 11107643,
++     "position": [
++      115.244,
++      12.908,
++      -120.092
++     ],
++     "distanceToBossSample": 613.72
++    },
++    {
++     "layer": "LVD_bnpc_perform_03",
++     "type": "EventRange",
++     "baseId": null,
++     "enpcName": null,
++     "instanceId": 11135874,
++     "position": [
++      113.485,
++      8.803,
++      -284.448
++     ],
++     "distanceToBossSample": 453.18
++    }
++   ],
++   "bnpcLayerNote": "objects found in layers whose name contains 'Bnpc' (MEASURED); unnamed ENpc actors, role INFERRED as boss-fight event actors; they are not BattleNpc spawns",
 +   "nearestExitEObj": {
 +    "instanceId": 10878675,
 +    "eobjBase": 2000139,
@@ -363,11 +1038,13 @@ new file mode 100644
 +    "questName": "古魯加的冒險",
 +    "todoIndex": 3,
 +    "completesSeq": 4,
++    "acceptedAtSeq": 4,
++    "advancesToSeq": 5,
 +    "listener": 5010000,
 +    "levelRow": 11041012,
 +    "territory": 1242,
 +    "text": "突破廢棄據點玉韋亞瓦塔實驗站",
-+    "tier": "MEASURED (data/story/msq/quests todo; listener 5010000 in the duty territory)"
++    "tier": "MEASURED (data/story/msq/quests todo + objectives.sequences: the 5010000 listener of this todo sits in sequence completesSeq, so the clear is accepted while the quest is AT that seq and moves it to the next todo's seq; same reading as DutyQuestResults.cs, which accepts when progress.Seq is in clearSequence)"
 +   }
 +  ],
 +  "postResult": [
@@ -414,7 +1091,7 @@ diff --git a/data/original-client/duties/e27-dt/cfc-1027.json b/data/original-cl
 new file mode 100644
 --- /dev/null
 +++ b/data/original-client/duties/e27-dt/cfc-1027.json
-@@ -0,0 +1,387 @@
+@@ -0,0 +1,401 @@
 +{
 + "schemaVersion": 1,
 + "lane": "c5-dt-duties",
@@ -490,7 +1167,7 @@ new file mode 100644
 +  ],
 +  "cfcUnlockQuest": null,
 +  "questsUnlockingViaReward": [],
-+  "note": "CFC.UnlockQuest empty and no quest reward unlocks it; Duty Finder unlock rule OPEN"
++  "note": "CFC.UnlockQuest empty and no quest reward unlocks it (catalogue); Duty Finder unlock rule OPEN"
 + },
 + "registration": {
 +  "state": "registered-inert",
@@ -628,14 +1305,26 @@ new file mode 100644
 +  },
 +  "placement": {
 +   "status": "OPEN",
-+   "reason": "no native BattleNpc anchor for the boss: the duty planmap LGBs in the asset pack (nj4h96:scenes/lgb/ex5/020501|020502, the files Codex cites) have LVD_Bnpc layers with 0 instances and only EventNPC/EObj/MapRange objects; data/original-client/spawns/encounters has no file for this territory; the type-51 Level rows are result markers, not spawns; AkuTrack gives a sample arena position only"
++   "reason": "no native BattleNpc anchor for the boss: the duty planmap LGB in the asset pack (arenaAnchor.source) has no BattleNPC-type instance (the pack export carries none anywhere; its Bnpc layers hold at most unnamed EventNPC actors, see arenaAnchor.bnpcLayerObjects); data/original-client/spawns/encounters has no file for this territory; the type-51 Level rows are result markers, not spawns; AkuTrack gives a sample arena position only"
 +  },
 +  "arenaAnchor": {
 +   "status": "arena-anchor-only",
 +   "reason": null,
 +   "source": "nj4h96:scenes/lgb/ex5/020501/b35c7475_0_000095d4dc00.json",
 +   "lgbSource": "bg/ex5/01_xkt_x6/dun/x6d7/level/planmap.lgb",
-+   "battleNpcInstances": 0,
++   "instanceTypes": [
++    "ClientPath",
++    "CollisionBox",
++    "EventNPC",
++    "EventObject",
++    "EventRange",
++    "MapRange",
++    "PopRange",
++    "SharedGroup",
++    "Treasure"
++   ],
++   "bnpcLayerObjects": [],
++   "bnpcLayerNote": "objects found in layers whose name contains 'Bnpc' (MEASURED); unnamed ENpc actors, role INFERRED as boss-fight event actors; they are not BattleNpc spawns",
 +   "nearestExitEObj": {
 +    "instanceId": 11398529,
 +    "eobjBase": 2000139,
@@ -755,11 +1444,13 @@ new file mode 100644
 +    "questName": "前往塔底",
 +    "todoIndex": 1,
 +    "completesSeq": 2,
++    "acceptedAtSeq": 2,
++    "advancesToSeq": 3,
 +    "listener": 5010000,
 +    "levelRow": 11556865,
 +    "territory": 1266,
 +    "text": "突破王城遺跡永護塔底",
-+    "tier": "MEASURED (data/story/msq/quests todo; listener 5010000 in the duty territory)"
++    "tier": "MEASURED (data/story/msq/quests todo + objectives.sequences: the 5010000 listener of this todo sits in sequence completesSeq, so the clear is accepted while the quest is AT that seq and moves it to the next todo's seq; same reading as DutyQuestResults.cs, which accepts when progress.Seq is in clearSequence)"
 +   }
 +  ],
 +  "postResult": [
@@ -806,7 +1497,7 @@ diff --git a/data/original-client/duties/e27-dt/cfc-1028.json b/data/original-cl
 new file mode 100644
 --- /dev/null
 +++ b/data/original-client/duties/e27-dt/cfc-1028.json
-@@ -0,0 +1,480 @@
+@@ -0,0 +1,495 @@
 +{
 + "schemaVersion": 1,
 + "lane": "c5-dt-duties",
@@ -902,7 +1593,7 @@ new file mode 100644
 +  ],
 +  "cfcUnlockQuest": null,
 +  "questsUnlockingViaReward": [],
-+  "note": "CFC.UnlockQuest empty and no quest reward unlocks it; Duty Finder unlock rule OPEN"
++  "note": "CFC.UnlockQuest empty and no quest reward unlocks it (catalogue); Duty Finder unlock rule OPEN"
 + },
 + "registration": {
 +  "state": "registered-inert",
@@ -1059,14 +1750,27 @@ new file mode 100644
 +  },
 +  "placement": {
 +   "status": "OPEN",
-+   "reason": "no native BattleNpc anchor for the boss: the duty planmap LGBs in the asset pack (nj4h96:scenes/lgb/ex5/020501|020502, the files Codex cites) have LVD_Bnpc layers with 0 instances and only EventNPC/EObj/MapRange objects; data/original-client/spawns/encounters has no file for this territory; the type-51 Level rows are result markers, not spawns; AkuTrack gives a sample arena position only"
++   "reason": "no native BattleNpc anchor for the boss: the duty planmap LGB in the asset pack (arenaAnchor.source) has no BattleNPC-type instance (the pack export carries none anywhere; its Bnpc layers hold at most unnamed EventNPC actors, see arenaAnchor.bnpcLayerObjects); data/original-client/spawns/encounters has no file for this territory; the type-51 Level rows are result markers, not spawns; AkuTrack gives a sample arena position only"
 +  },
 +  "arenaAnchor": {
 +   "status": "arena-anchor-only",
 +   "reason": null,
 +   "source": "nj4h96:scenes/lgb/ex5/020501/f0c3e2bb_0_00009604b800.json",
 +   "lgbSource": "bg/ex5/01_xkt_x6/dun/x6d8/level/planmap.lgb",
-+   "battleNpcInstances": 0,
++   "instanceTypes": [
++    "ClientPath",
++    "CollisionBox",
++    "EventNPC",
++    "EventObject",
++    "EventRange",
++    "LineVFX",
++    "MapRange",
++    "PopRange",
++    "SharedGroup",
++    "Treasure"
++   ],
++   "bnpcLayerObjects": [],
++   "bnpcLayerNote": "objects found in layers whose name contains 'Bnpc' (MEASURED); unnamed ENpc actors, role INFERRED as boss-fight event actors; they are not BattleNpc spawns",
 +   "nearestExitEObj": {
 +    "instanceId": 11805716,
 +    "eobjBase": 2000139,
@@ -1240,11 +1944,13 @@ new file mode 100644
 +    "questName": "約定之刻",
 +    "todoIndex": 1,
 +    "completesSeq": 2,
++    "acceptedAtSeq": 2,
++    "advancesToSeq": 3,
 +    "listener": 5010000,
 +    "levelRow": 11860920,
 +    "territory": 1292,
 +    "text": "突破永久幽界中央終端",
-+    "tier": "MEASURED (data/story/msq/quests todo; listener 5010000 in the duty territory)"
++    "tier": "MEASURED (data/story/msq/quests todo + objectives.sequences: the 5010000 listener of this todo sits in sequence completesSeq, so the clear is accepted while the quest is AT that seq and moves it to the next todo's seq; same reading as DutyQuestResults.cs, which accepts when progress.Seq is in clearSequence)"
 +   }
 +  ],
 +  "postResult": [
@@ -1291,7 +1997,7 @@ diff --git a/data/original-client/duties/e27-dt/cfc-1030.json b/data/original-cl
 new file mode 100644
 --- /dev/null
 +++ b/data/original-client/duties/e27-dt/cfc-1030.json
-@@ -0,0 +1,235 @@
+@@ -0,0 +1,274 @@
 +{
 + "schemaVersion": 1,
 + "lane": "c5-dt-duties",
@@ -1345,7 +2051,7 @@ new file mode 100644
 +  ],
 +  "cfcUnlockQuest": null,
 +  "questsUnlockingViaReward": [],
-+  "note": "CFC.UnlockQuest empty and no quest reward unlocks it; Duty Finder unlock rule OPEN"
++  "note": "CFC.UnlockQuest empty and no quest reward unlocks it (catalogue); Duty Finder unlock rule OPEN"
 + },
 + "registration": {
 +  "state": "registered-inert",
@@ -1417,14 +2123,51 @@ new file mode 100644
 +  },
 +  "placement": {
 +   "status": "OPEN",
-+   "reason": "no native BattleNpc anchor for the boss: the duty planmap LGBs in the asset pack (nj4h96:scenes/lgb/ex5/020501|020502, the files Codex cites) have LVD_Bnpc layers with 0 instances and only EventNPC/EObj/MapRange objects; data/original-client/spawns/encounters has no file for this territory; the type-51 Level rows are result markers, not spawns; AkuTrack gives a sample arena position only"
++   "reason": "no native BattleNpc anchor for the boss: the duty planmap LGB in the asset pack (arenaAnchor.source) has no BattleNPC-type instance (the pack export carries none anywhere; its Bnpc layers hold at most unnamed EventNPC actors, see arenaAnchor.bnpcLayerObjects); data/original-client/spawns/encounters has no file for this territory; the type-51 Level rows are result markers, not spawns; AkuTrack gives a sample arena position only"
 +  },
 +  "arenaAnchor": {
 +   "status": "arena-anchor-only",
 +   "reason": null,
 +   "source": "nj4h96:scenes/lgb/ex5/020501/4b65cc7b_1_00005ef2fd80.json",
 +   "lgbSource": "bg/ex5/01_xkt_x6/fld/x6fd/level/planmap.lgb",
-+   "battleNpcInstances": 0,
++   "instanceTypes": [
++    "CollisionBox",
++    "EventNPC",
++    "EventObject",
++    "EventRange",
++    "MapRange",
++    "SharedGroup",
++    "Treasure"
++   ],
++   "bnpcLayerObjects": [
++    {
++     "layer": "boss_n_bnpc",
++     "type": "EventNPC",
++     "baseId": 1054075,
++     "enpcName": "",
++     "instanceId": 11767265,
++     "position": [
++      100.0,
++      0.0,
++      110.0
++     ],
++     "distanceToBossSample": 20.0
++    },
++    {
++     "layer": "boss_n_bnpc",
++     "type": "EventNPC",
++     "baseId": 1054076,
++     "enpcName": "",
++     "instanceId": 11772182,
++     "position": [
++      100.0,
++      0.0,
++      100.0
++     ],
++     "distanceToBossSample": 10.0
++    }
++   ],
++   "bnpcLayerNote": "objects found in layers whose name contains 'Bnpc' (MEASURED); unnamed ENpc actors, role INFERRED as boss-fight event actors; they are not BattleNpc spawns",
 +   "nearestExitEObj": {
 +    "instanceId": 11753045,
 +    "eobjBase": 2000139,
@@ -1480,11 +2223,13 @@ new file mode 100644
 +    "questName": "前往塔底",
 +    "todoIndex": 3,
 +    "completesSeq": 4,
++    "acceptedAtSeq": 4,
++    "advancesToSeq": 5,
 +    "listener": 5010000,
 +    "levelRow": 11556953,
 +    "territory": 1270,
 +    "text": "討伐澤蓮尼亞",
-+    "tier": "MEASURED (data/story/msq/quests todo; listener 5010000 in the duty territory)"
++    "tier": "MEASURED (data/story/msq/quests todo + objectives.sequences: the 5010000 listener of this todo sits in sequence completesSeq, so the clear is accepted while the quest is AT that seq and moves it to the next todo's seq; same reading as DutyQuestResults.cs, which accepts when progress.Seq is in clearSequence)"
 +   }
 +  ],
 +  "postResult": [
@@ -1531,7 +2276,7 @@ diff --git a/data/original-client/duties/e27-dt/cfc-1061.json b/data/original-cl
 new file mode 100644
 --- /dev/null
 +++ b/data/original-client/duties/e27-dt/cfc-1061.json
-@@ -0,0 +1,305 @@
+@@ -0,0 +1,318 @@
 +{
 + "schemaVersion": 1,
 + "lane": "c5-dt-duties",
@@ -1627,7 +2372,7 @@ new file mode 100644
 +  ],
 +  "cfcUnlockQuest": null,
 +  "questsUnlockingViaReward": [],
-+  "note": "CFC.UnlockQuest empty and no quest reward unlocks it; Duty Finder unlock rule OPEN"
++  "note": "CFC.UnlockQuest empty and no quest reward unlocks it (catalogue); Duty Finder unlock rule OPEN"
 + },
 + "registration": {
 +  "state": "registered-inert",
@@ -1721,14 +2466,25 @@ new file mode 100644
 +  },
 +  "placement": {
 +   "status": "OPEN",
-+   "reason": "no native BattleNpc anchor for the boss: the duty planmap LGBs in the asset pack (nj4h96:scenes/lgb/ex5/020501|020502, the files Codex cites) have LVD_Bnpc layers with 0 instances and only EventNPC/EObj/MapRange objects; data/original-client/spawns/encounters has no file for this territory; the type-51 Level rows are result markers, not spawns; AkuTrack gives a sample arena position only"
++   "reason": "no native BattleNpc anchor for the boss: the duty planmap LGB in the asset pack (arenaAnchor.source) has no BattleNPC-type instance (the pack export carries none anywhere; its Bnpc layers hold at most unnamed EventNPC actors, see arenaAnchor.bnpcLayerObjects); data/original-client/spawns/encounters has no file for this territory; the type-51 Level rows are result markers, not spawns; AkuTrack gives a sample arena position only"
 +  },
 +  "arenaAnchor": {
 +   "status": "arena-anchor-only",
 +   "reason": null,
 +   "source": "nj4h96:scenes/lgb/ex5/020501/9c874c23_0_000095edc580.json",
 +   "lgbSource": "bg/ex5/01_xkt_x6/fld/x6fe/level/planmap.lgb",
-+   "battleNpcInstances": 0,
++   "instanceTypes": [
++    "ClientPath",
++    "CollisionBox",
++    "EventNPC",
++    "EventObject",
++    "EventRange",
++    "MapRange",
++    "SharedGroup",
++    "Treasure"
++   ],
++   "bnpcLayerObjects": [],
++   "bnpcLayerNote": "objects found in layers whose name contains 'Bnpc' (MEASURED); unnamed ENpc actors, role INFERRED as boss-fight event actors; they are not BattleNpc spawns",
 +   "nearestExitEObj": {
 +    "instanceId": 11862798,
 +    "eobjBase": 2000139,
@@ -1790,11 +2546,13 @@ new file mode 100644
 +    "questName": "約定之刻",
 +    "todoIndex": 3,
 +    "completesSeq": 4,
++    "acceptedAtSeq": 4,
++    "advancesToSeq": 5,
 +    "listener": 5010000,
 +    "levelRow": 11860918,
 +    "territory": 1295,
 +    "text": "討伐永恆黑暗",
-+    "tier": "MEASURED (data/story/msq/quests todo; listener 5010000 in the duty territory)"
++    "tier": "MEASURED (data/story/msq/quests todo + objectives.sequences: the 5010000 listener of this todo sits in sequence completesSeq, so the clear is accepted while the quest is AT that seq and moves it to the next todo's seq; same reading as DutyQuestResults.cs, which accepts when progress.Seq is in clearSequence)"
 +   }
 +  ],
 +  "postResult": [
@@ -1841,7 +2599,7 @@ diff --git a/data/original-client/duties/e27-dt/cfc-824.json b/data/original-cli
 new file mode 100644
 --- /dev/null
 +++ b/data/original-client/duties/e27-dt/cfc-824.json
-@@ -0,0 +1,393 @@
+@@ -0,0 +1,421 @@
 +{
 + "schemaVersion": 1,
 + "lane": "c5-dt-duties",
@@ -1917,7 +2675,7 @@ new file mode 100644
 +  ],
 +  "cfcUnlockQuest": null,
 +  "questsUnlockingViaReward": [],
-+  "note": "CFC.UnlockQuest empty and no quest reward unlocks it; Duty Finder unlock rule OPEN"
++  "note": "CFC.UnlockQuest empty and no quest reward unlocks it (catalogue); Duty Finder unlock rule OPEN"
 + },
 + "registration": {
 +  "state": "registered-inert",
@@ -2055,14 +2813,40 @@ new file mode 100644
 +  },
 +  "placement": {
 +   "status": "OPEN",
-+   "reason": "no native BattleNpc anchor for the boss: the duty planmap LGBs in the asset pack (nj4h96:scenes/lgb/ex5/020501|020502, the files Codex cites) have LVD_Bnpc layers with 0 instances and only EventNPC/EObj/MapRange objects; data/original-client/spawns/encounters has no file for this territory; the type-51 Level rows are result markers, not spawns; AkuTrack gives a sample arena position only"
++   "reason": "no native BattleNpc anchor for the boss: the duty planmap LGB in the asset pack (arenaAnchor.source) has no BattleNPC-type instance (the pack export carries none anywhere; its Bnpc layers hold at most unnamed EventNPC actors, see arenaAnchor.bnpcLayerObjects); data/original-client/spawns/encounters has no file for this territory; the type-51 Level rows are result markers, not spawns; AkuTrack gives a sample arena position only"
 +  },
 +  "arenaAnchor": {
 +   "status": "arena-anchor-only",
 +   "reason": null,
 +   "source": "nj4h96:scenes/lgb/ex5/020502/44d8eac1_0_000020e73700.json",
 +   "lgbSource": "bg/ex5/02_ykt_y6/dun/y6d2/level/planmap.lgb",
-+   "battleNpcInstances": 0,
++   "instanceTypes": [
++    "ClientPath",
++    "CollisionBox",
++    "EventNPC",
++    "EventObject",
++    "EventRange",
++    "MapRange",
++    "PopRange",
++    "SharedGroup",
++    "Treasure"
++   ],
++   "bnpcLayerObjects": [
++    {
++     "layer": "LVD_Boss3_Bnpc",
++     "type": "EventNPC",
++     "baseId": 1048237,
++     "enpcName": "",
++     "instanceId": 10589886,
++     "position": [
++      -54.0,
++      378.0,
++      -205.0
++     ],
++     "distanceToBossSample": 0.0
++    }
++   ],
++   "bnpcLayerNote": "objects found in layers whose name contains 'Bnpc' (MEASURED); unnamed ENpc actors, role INFERRED as boss-fight event actors; they are not BattleNpc spawns",
 +   "nearestExitEObj": {
 +    "instanceId": 10148643,
 +    "eobjBase": 2000139,
@@ -2188,11 +2972,13 @@ new file mode 100644
 +    "questName": "祭司長固伏魯",
 +    "todoIndex": 0,
 +    "completesSeq": 1,
++    "acceptedAtSeq": 1,
++    "advancesToSeq": 2,
 +    "listener": 5010000,
 +    "levelRow": 10332460,
 +    "territory": 1193,
 +    "text": "突破通天絕壁沃克佐莫山",
-+    "tier": "MEASURED (data/story/msq/quests todo; listener 5010000 in the duty territory)"
++    "tier": "MEASURED (data/story/msq/quests todo + objectives.sequences: the 5010000 listener of this todo sits in sequence completesSeq, so the clear is accepted while the quest is AT that seq and moves it to the next todo's seq; same reading as DutyQuestResults.cs, which accepts when progress.Seq is in clearSequence)"
 +   }
 +  ],
 +  "postResult": [
@@ -2239,7 +3025,7 @@ diff --git a/data/original-client/duties/e27-dt/cfc-825.json b/data/original-cli
 new file mode 100644
 --- /dev/null
 +++ b/data/original-client/duties/e27-dt/cfc-825.json
-@@ -0,0 +1,423 @@
+@@ -0,0 +1,438 @@
 +{
 + "schemaVersion": 1,
 + "lane": "c5-dt-duties",
@@ -2320,7 +3106,7 @@ new file mode 100644
 +  ],
 +  "cfcUnlockQuest": null,
 +  "questsUnlockingViaReward": [],
-+  "note": "CFC.UnlockQuest empty and no quest reward unlocks it; Duty Finder unlock rule OPEN"
++  "note": "CFC.UnlockQuest empty and no quest reward unlocks it (catalogue); Duty Finder unlock rule OPEN"
 + },
 + "registration": {
 +  "state": "registered-inert",
@@ -2462,14 +3248,27 @@ new file mode 100644
 +  },
 +  "placement": {
 +   "status": "OPEN",
-+   "reason": "no native BattleNpc anchor for the boss: the duty planmap LGBs in the asset pack (nj4h96:scenes/lgb/ex5/020501|020502, the files Codex cites) have LVD_Bnpc layers with 0 instances and only EventNPC/EObj/MapRange objects; data/original-client/spawns/encounters has no file for this territory; the type-51 Level rows are result markers, not spawns; AkuTrack gives a sample arena position only"
++   "reason": "no native BattleNpc anchor for the boss: the duty planmap LGB in the asset pack (arenaAnchor.source) has no BattleNPC-type instance (the pack export carries none anywhere; its Bnpc layers hold at most unnamed EventNPC actors, see arenaAnchor.bnpcLayerObjects); data/original-client/spawns/encounters has no file for this territory; the type-51 Level rows are result markers, not spawns; AkuTrack gives a sample arena position only"
 +  },
 +  "arenaAnchor": {
 +   "status": "arena-anchor-only",
 +   "reason": null,
 +   "source": "nj4h96:scenes/lgb/ex5/020501/8dd6f9cf_0_00000db2d300.json",
 +   "lgbSource": "bg/ex5/01_xkt_x6/dun/x6d2/level/planmap.lgb",
-+   "battleNpcInstances": 0,
++   "instanceTypes": [
++    "ClientPath",
++    "CollisionBox",
++    "EventNPC",
++    "EventObject",
++    "EventRange",
++    "LineVFX",
++    "MapRange",
++    "PopRange",
++    "SharedGroup",
++    "Treasure"
++   ],
++   "bnpcLayerObjects": [],
++   "bnpcLayerNote": "objects found in layers whose name contains 'Bnpc' (MEASURED); unnamed ENpc actors, role INFERRED as boss-fight event actors; they are not BattleNpc spawns",
 +   "nearestExitEObj": {
 +    "instanceId": 10359567,
 +    "eobjBase": 2000139,
@@ -2616,11 +3415,13 @@ new file mode 100644
 +    "questName": "奇蹟之子",
 +    "todoIndex": 1,
 +    "completesSeq": 2,
++    "acceptedAtSeq": 2,
++    "advancesToSeq": 3,
 +    "listener": 5010000,
 +    "levelRow": 10494567,
 +    "territory": 1208,
 +    "text": "突破魂魄工廠創生設施",
-+    "tier": "MEASURED (data/story/msq/quests todo; listener 5010000 in the duty territory)"
++    "tier": "MEASURED (data/story/msq/quests todo + objectives.sequences: the 5010000 listener of this todo sits in sequence completesSeq, so the clear is accepted while the quest is AT that seq and moves it to the next todo's seq; same reading as DutyQuestResults.cs, which accepts when progress.Seq is in clearSequence)"
 +   }
 +  ],
 +  "postResult": [
@@ -2667,7 +3468,7 @@ diff --git a/data/original-client/duties/e27-dt/cfc-826.json b/data/original-cli
 new file mode 100644
 --- /dev/null
 +++ b/data/original-client/duties/e27-dt/cfc-826.json
-@@ -0,0 +1,404 @@
+@@ -0,0 +1,418 @@
 +{
 + "schemaVersion": 1,
 + "lane": "c5-dt-duties",
@@ -2743,7 +3544,7 @@ new file mode 100644
 +  ],
 +  "cfcUnlockQuest": null,
 +  "questsUnlockingViaReward": [],
-+  "note": "CFC.UnlockQuest empty and no quest reward unlocks it; Duty Finder unlock rule OPEN"
++  "note": "CFC.UnlockQuest empty and no quest reward unlocks it (catalogue); Duty Finder unlock rule OPEN"
 + },
 + "registration": {
 +  "state": "registered-inert",
@@ -2892,14 +3693,26 @@ new file mode 100644
 +  },
 +  "placement": {
 +   "status": "OPEN",
-+   "reason": "no native BattleNpc anchor for the boss: the duty planmap LGBs in the asset pack (nj4h96:scenes/lgb/ex5/020501|020502, the files Codex cites) have LVD_Bnpc layers with 0 instances and only EventNPC/EObj/MapRange objects; data/original-client/spawns/encounters has no file for this territory; the type-51 Level rows are result markers, not spawns; AkuTrack gives a sample arena position only"
++   "reason": "no native BattleNpc anchor for the boss: the duty planmap LGB in the asset pack (arenaAnchor.source) has no BattleNPC-type instance (the pack export carries none anywhere; its Bnpc layers hold at most unnamed EventNPC actors, see arenaAnchor.bnpcLayerObjects); data/original-client/spawns/encounters has no file for this territory; the type-51 Level rows are result markers, not spawns; AkuTrack gives a sample arena position only"
 +  },
 +  "arenaAnchor": {
 +   "status": "arena-anchor-only",
 +   "reason": null,
 +   "source": "nj4h96:scenes/lgb/ex5/020502/e78e6c68_0_0000162d0600.json",
 +   "lgbSource": "bg/ex5/02_ykt_y6/dun/y6d1/level/planmap.lgb",
-+   "battleNpcInstances": 0,
++   "instanceTypes": [
++    "ClientPath",
++    "CollisionBox",
++    "EventNPC",
++    "EventObject",
++    "EventRange",
++    "MapRange",
++    "PopRange",
++    "SharedGroup",
++    "Treasure"
++   ],
++   "bnpcLayerObjects": [],
++   "bnpcLayerNote": "objects found in layers whose name contains 'Bnpc' (MEASURED); unnamed ENpc actors, role INFERRED as boss-fight event actors; they are not BattleNpc spawns",
 +   "nearestExitEObj": {
 +    "instanceId": 10386729,
 +    "eobjBase": 2000139,
@@ -3025,11 +3838,13 @@ new file mode 100644
 +    "questName": "為了圖拉爾的人民",
 +    "todoIndex": 2,
 +    "completesSeq": 3,
++    "acceptedAtSeq": 3,
++    "advancesToSeq": 4,
 +    "listener": 5010000,
 +    "levelRow": 10507177,
 +    "territory": 1167,
 +    "text": "突破叢林激流生息河岸",
-+    "tier": "MEASURED (data/story/msq/quests todo; listener 5010000 in the duty territory)"
++    "tier": "MEASURED (data/story/msq/quests todo + objectives.sequences: the 5010000 listener of this todo sits in sequence completesSeq, so the clear is accepted while the quest is AT that seq and moves it to the next todo's seq; same reading as DutyQuestResults.cs, which accepts when progress.Seq is in clearSequence)"
 +   }
 +  ],
 +  "postResult": [
@@ -3076,7 +3891,7 @@ diff --git a/data/original-client/duties/e27-dt/cfc-827.json b/data/original-cli
 new file mode 100644
 --- /dev/null
 +++ b/data/original-client/duties/e27-dt/cfc-827.json
-@@ -0,0 +1,393 @@
+@@ -0,0 +1,406 @@
 +{
 + "schemaVersion": 1,
 + "lane": "c5-dt-duties",
@@ -3152,7 +3967,7 @@ new file mode 100644
 +  ],
 +  "cfcUnlockQuest": null,
 +  "questsUnlockingViaReward": [],
-+  "note": "CFC.UnlockQuest empty and no quest reward unlocks it; Duty Finder unlock rule OPEN"
++  "note": "CFC.UnlockQuest empty and no quest reward unlocks it (catalogue); Duty Finder unlock rule OPEN"
 + },
 + "registration": {
 +  "state": "registered-inert",
@@ -3290,14 +4105,25 @@ new file mode 100644
 +  },
 +  "placement": {
 +   "status": "OPEN",
-+   "reason": "no native BattleNpc anchor for the boss: the duty planmap LGBs in the asset pack (nj4h96:scenes/lgb/ex5/020501|020502, the files Codex cites) have LVD_Bnpc layers with 0 instances and only EventNPC/EObj/MapRange objects; data/original-client/spawns/encounters has no file for this territory; the type-51 Level rows are result markers, not spawns; AkuTrack gives a sample arena position only"
++   "reason": "no native BattleNpc anchor for the boss: the duty planmap LGB in the asset pack (arenaAnchor.source) has no BattleNPC-type instance (the pack export carries none anywhere; its Bnpc layers hold at most unnamed EventNPC actors, see arenaAnchor.bnpcLayerObjects); data/original-client/spawns/encounters has no file for this territory; the type-51 Level rows are result markers, not spawns; AkuTrack gives a sample arena position only"
 +  },
 +  "arenaAnchor": {
 +   "status": "arena-anchor-only",
 +   "reason": null,
 +   "source": "nj4h96:scenes/lgb/ex5/020501/5a347997_0_00001673ef00.json",
 +   "lgbSource": "bg/ex5/01_xkt_x6/dun/x6d3/level/planmap.lgb",
-+   "battleNpcInstances": 0,
++   "instanceTypes": [
++    "CollisionBox",
++    "EventNPC",
++    "EventObject",
++    "EventRange",
++    "MapRange",
++    "PopRange",
++    "SharedGroup",
++    "Treasure"
++   ],
++   "bnpcLayerObjects": [],
++   "bnpcLayerNote": "objects found in layers whose name contains 'Bnpc' (MEASURED); unnamed ENpc actors, role INFERRED as boss-fight event actors; they are not BattleNpc spawns",
 +   "nearestExitEObj": {
 +    "instanceId": 10362100,
 +    "eobjBase": 2000139,
@@ -3423,11 +4249,13 @@ new file mode 100644
 +    "questName": "黃金遺產",
 +    "todoIndex": 1,
 +    "completesSeq": 2,
++    "acceptedAtSeq": 2,
++    "advancesToSeq": 3,
 +    "listener": 5010000,
 +    "levelRow": 10407038,
 +    "territory": 1199,
 +    "text": "攻略記憶幻想亞歷山德里亞",
-+    "tier": "MEASURED (data/story/msq/quests todo; listener 5010000 in the duty territory)"
++    "tier": "MEASURED (data/story/msq/quests todo + objectives.sequences: the 5010000 listener of this todo sits in sequence completesSeq, so the clear is accepted while the quest is AT that seq and moves it to the next todo's seq; same reading as DutyQuestResults.cs, which accepts when progress.Seq is in clearSequence)"
 +   }
 +  ],
 +  "postResult": [
@@ -3474,7 +4302,7 @@ diff --git a/data/original-client/duties/e27-dt/cfc-829.json b/data/original-cli
 new file mode 100644
 --- /dev/null
 +++ b/data/original-client/duties/e27-dt/cfc-829.json
-@@ -0,0 +1,354 @@
+@@ -0,0 +1,368 @@
 +{
 + "schemaVersion": 1,
 + "lane": "c5-dt-duties",
@@ -3555,7 +4383,7 @@ new file mode 100644
 +  ],
 +  "cfcUnlockQuest": null,
 +  "questsUnlockingViaReward": [],
-+  "note": "CFC.UnlockQuest empty and no quest reward unlocks it; Duty Finder unlock rule OPEN"
++  "note": "CFC.UnlockQuest empty and no quest reward unlocks it (catalogue); Duty Finder unlock rule OPEN"
 + },
 + "registration": {
 +  "state": "registered-inert",
@@ -3693,14 +4521,26 @@ new file mode 100644
 +  },
 +  "placement": {
 +   "status": "OPEN",
-+   "reason": "no native BattleNpc anchor for the boss: the duty planmap LGBs in the asset pack (nj4h96:scenes/lgb/ex5/020501|020502, the files Codex cites) have LVD_Bnpc layers with 0 instances and only EventNPC/EObj/MapRange objects; data/original-client/spawns/encounters has no file for this territory; the type-51 Level rows are result markers, not spawns; AkuTrack gives a sample arena position only"
++   "reason": "no native BattleNpc anchor for the boss: the duty planmap LGB in the asset pack (arenaAnchor.source) has no BattleNPC-type instance (the pack export carries none anywhere; its Bnpc layers hold at most unnamed EventNPC actors, see arenaAnchor.bnpcLayerObjects); data/original-client/spawns/encounters has no file for this territory; the type-51 Level rows are result markers, not spawns; AkuTrack gives a sample arena position only"
 +  },
 +  "arenaAnchor": {
 +   "status": "arena-anchor-only",
 +   "reason": null,
 +   "source": "nj4h96:scenes/lgb/ex5/020502/933a6a99_0_0000320f5480.json",
 +   "lgbSource": "bg/ex5/02_ykt_y6/dun/y6d3/level/planmap.lgb",
-+   "battleNpcInstances": 0,
++   "instanceTypes": [
++    "ClientPath",
++    "CollisionBox",
++    "EventNPC",
++    "EventObject",
++    "EventRange",
++    "MapRange",
++    "PopRange",
++    "SharedGroup",
++    "Treasure"
++   ],
++   "bnpcLayerObjects": [],
++   "bnpcLayerNote": "objects found in layers whose name contains 'Bnpc' (MEASURED); unnamed ENpc actors, role INFERRED as boss-fight event actors; they are not BattleNpc spawns",
 +   "nearestExitEObj": {
 +    "instanceId": 10359150,
 +    "eobjBase": 2000139,
@@ -3782,11 +4622,13 @@ new file mode 100644
 +    "questName": "通往黃金鄉的道路",
 +    "todoIndex": 4,
 +    "completesSeq": 5,
++    "acceptedAtSeq": 5,
++    "advancesToSeq": 6,
 +    "listener": 5010000,
 +    "levelRow": 10321573,
 +    "territory": 1194,
 +    "text": "突破神聖禁地深空天坑",
-+    "tier": "MEASURED (data/story/msq/quests todo; listener 5010000 in the duty territory)"
++    "tier": "MEASURED (data/story/msq/quests todo + objectives.sequences: the 5010000 listener of this todo sits in sequence completesSeq, so the clear is accepted while the quest is AT that seq and moves it to the next todo's seq; same reading as DutyQuestResults.cs, which accepts when progress.Seq is in clearSequence)"
 +   }
 +  ],
 +  "postResult": [
@@ -3833,7 +4675,7 @@ diff --git a/data/original-client/duties/e27-dt/cfc-832.json b/data/original-cli
 new file mode 100644
 --- /dev/null
 +++ b/data/original-client/duties/e27-dt/cfc-832.json
-@@ -0,0 +1,366 @@
+@@ -0,0 +1,377 @@
 +{
 + "schemaVersion": 1,
 + "lane": "c5-dt-duties",
@@ -3929,7 +4771,7 @@ new file mode 100644
 +  ],
 +  "cfcUnlockQuest": null,
 +  "questsUnlockingViaReward": [],
-+  "note": "CFC.UnlockQuest empty and no quest reward unlocks it; Duty Finder unlock rule OPEN"
++  "note": "CFC.UnlockQuest empty and no quest reward unlocks it (catalogue); Duty Finder unlock rule OPEN"
 + },
 + "registration": {
 +  "state": "registered-inert",
@@ -4022,14 +4864,23 @@ new file mode 100644
 +  },
 +  "placement": {
 +   "status": "OPEN",
-+   "reason": "no native BattleNpc anchor for the boss: the duty planmap LGBs in the asset pack (nj4h96:scenes/lgb/ex5/020501|020502, the files Codex cites) have LVD_Bnpc layers with 0 instances and only EventNPC/EObj/MapRange objects; data/original-client/spawns/encounters has no file for this territory; the type-51 Level rows are result markers, not spawns; AkuTrack gives a sample arena position only"
++   "reason": "no native BattleNpc anchor for the boss: the duty planmap LGB in the asset pack (arenaAnchor.source) has no BattleNPC-type instance (the pack export carries none anywhere; its Bnpc layers hold at most unnamed EventNPC actors, see arenaAnchor.bnpcLayerObjects); data/original-client/spawns/encounters has no file for this territory; the type-51 Level rows are result markers, not spawns; AkuTrack gives a sample arena position only"
 +  },
 +  "arenaAnchor": {
 +   "status": "arena-anchor-only",
 +   "reason": null,
 +   "source": "nj4h96:scenes/lgb/ex5/020502/bce152cf_1_000019f55280.json",
 +   "lgbSource": "bg/ex5/02_ykt_y6/fld/y6fa/level/planmap.lgb",
-+   "battleNpcInstances": 0,
++   "instanceTypes": [
++    "EventNPC",
++    "EventObject",
++    "EventRange",
++    "MapRange",
++    "SharedGroup",
++    "Treasure"
++   ],
++   "bnpcLayerObjects": [],
++   "bnpcLayerNote": "objects found in layers whose name contains 'Bnpc' (MEASURED); unnamed ENpc actors, role INFERRED as boss-fight event actors; they are not BattleNpc spawns",
 +   "nearestExitEObj": {
 +    "instanceId": 10394282,
 +    "eobjBase": 2000139,
@@ -4153,11 +5004,13 @@ new file mode 100644
 +    "questName": "最強威爪",
 +    "todoIndex": 3,
 +    "completesSeq": 4,
++    "acceptedAtSeq": 4,
++    "advancesToSeq": 5,
 +    "listener": 5010000,
 +    "levelRow": 10513036,
 +    "territory": 1195,
 +    "text": "打倒艷翼蛇鳥",
-+    "tier": "MEASURED (data/story/msq/quests todo; listener 5010000 in the duty territory)"
++    "tier": "MEASURED (data/story/msq/quests todo + objectives.sequences: the 5010000 listener of this todo sits in sequence completesSeq, so the clear is accepted while the quest is AT that seq and moves it to the next todo's seq; same reading as DutyQuestResults.cs, which accepts when progress.Seq is in clearSequence)"
 +   }
 +  ],
 +  "postResult": [
@@ -4204,7 +5057,7 @@ diff --git a/data/original-client/duties/e27-dt/check_e27_dt.py b/data/original-
 new file mode 100644
 --- /dev/null
 +++ b/data/original-client/duties/e27-dt/check_e27_dt.py
-@@ -0,0 +1,243 @@
+@@ -0,0 +1,258 @@
 +"""Checker for data/original-client/duties/e27-dt (lane c5-dt-duties, Dawntrail 黃金遺產 MSQ duties and trials).
 +
 +Default-off data: the checker fails if any file is registered/enabled or carries a finalDeathBinding.
@@ -4240,12 +5093,18 @@ new file mode 100644
 +            "txt": read_sheet(TABLES, "InstanceContentTextData").rows}
 +
 +
-+def derive_clear(qid, terr):
++def derive_clear(qid, terr, full=False):
 +    q = json.loads((REPO / "data/story/msq/quests" / ("%d.json" % qid)).read_text(encoding="utf8"))
 +    out = []
-+    for t in q["objectives"]["todos"]:
++    todos = q["objectives"]["todos"]
++    for i, t in enumerate(todos):
 +        if 5010000 in {x["id"] for x in t["targets"]} and terr in {d["territoryId"] for d in t["levelDetails"]}:
-+            out.append((qid, t["completesSeq"]))
++            if full:
++                seqrow = [x for x in q["objectives"]["sequences"] if x["seq"] == t["completesSeq"]]
++                ok = bool(seqrow) and any(l["id"] == 5010000 and l["todoIndex"] == t["index"] for l in seqrow[0]["listeners"])
++                out.append((qid, t["completesSeq"], todos[i + 1]["completesSeq"] if i + 1 < len(todos) else None, ok))
++            else:
++                out.append((qid, t["completesSeq"]))
 +    return out, q["name"]
 +
 +
@@ -4316,6 +5175,12 @@ new file mode 100644
 +        got = [(s["quest"], s["completesSeq"]) for s in c["clearSequence"]]
 +        if not got or got != want:
 +            bad.append("%s: clearSequence %r != data/story %r" % (tag, got, want))
++        full = []
++        for q in d["entry"]["msqQuests"]:
++            full += derive_clear(q["id"], d["territoryType"], full=True)[0]
++        gotf = [(s["quest"], s["acceptedAtSeq"], s["advancesToSeq"], True) for s in c["clearSequence"]]
++        if gotf != full:
++            bad.append("%s: acceptedAtSeq/advancesToSeq or listener sequence differ from data/story %r" % (tag, full))
 +        if [list(x) for x in got] != listed.get(fn, {}).get("clearSequence"):
 +            bad.append(tag + ": register clearSequence differs")
 +        b = d["boss"]
@@ -4394,10 +5259,11 @@ new file mode 100644
 +            continue
 +        cleared = True
 +        for s in doc["completion"]["clearSequence"]:
-+            # a step advances only from the stage immediately before it (linear sequence: INFERRED from the todo order)
-+            if seq.get(s["quest"]) == s["completesSeq"] - 1:
-+                seq[s["quest"]] = s["completesSeq"]
-+                credited.append((s["quest"], s["completesSeq"]))
++            # accepted only while the quest is AT the listener's sequence (objectives.sequences; DutyQuestResults.cs
++            # accepts when progress.Seq is in clearSequence); it moves the quest to the next todo's sequence
++            if seq.get(s["quest"]) == s["acceptedAtSeq"]:
++                seq[s["quest"]] = s["advancesToSeq"]
++                credited.append((s["quest"], s["acceptedAtSeq"]))
 +    return seq, credited
 +
 +
@@ -4407,6 +5273,8 @@ new file mode 100644
 +        ("registered", lambda d: d["registration"].__setitem__("registered", True)),
 +        ("binding", lambda d: d["completion"].__setitem__("finalDeathBinding", {"x": 1})),
 +        ("seq", lambda d: d["completion"]["clearSequence"][0].__setitem__("completesSeq", 99)),
++        ("accept-seq", lambda d: d["completion"]["clearSequence"][0].__setitem__("acceptedAtSeq", d["completion"]["clearSequence"][0]["acceptedAtSeq"] - 1)),
++        ("advance-seq", lambda d: d["completion"]["clearSequence"][0].__setitem__("advancesToSeq", 99)),
 +        ("party", lambda d: d["party"].__setitem__("total", 3)),
 +        ("helper-as-final", lambda d: d["boss"]["midBosses"].append(copy.deepcopy(d["boss"]["finalBody"]))),
 +        ("rule", lambda d: d["boss"]["deathCreditRule"].__setitem__("requireBaseId", 434)),
@@ -4452,7 +5320,7 @@ diff --git a/data/original-client/duties/e27-dt/register.json b/data/original-cl
 new file mode 100644
 --- /dev/null
 +++ b/data/original-client/duties/e27-dt/register.json
-@@ -0,0 +1,723 @@
+@@ -0,0 +1,752 @@
 +{
 + "schemaVersion": 1,
 + "lane": "c5-dt-duties",
@@ -4750,7 +5618,19 @@ new file mode 100644
 +    "reason": null,
 +    "source": "nj4h96:scenes/lgb/ex5/020501/2e807f66_0_000007910780.json",
 +    "lgbSource": "bg/ex5/01_xkt_x6/dun/x6d1/level/planmap.lgb",
-+    "battleNpcInstances": 0,
++    "instanceTypes": [
++     "ClientPath",
++     "CollisionBox",
++     "EventNPC",
++     "EventObject",
++     "EventRange",
++     "MapRange",
++     "PopRange",
++     "SharedGroup",
++     "Treasure"
++    ],
++    "bnpcLayerObjects": [],
++    "bnpcLayerNote": "objects found in layers whose name contains 'Bnpc' (MEASURED); unnamed ENpc actors, role INFERRED as boss-fight event actors; they are not BattleNpc spawns",
 +    "nearestExitEObj": {
 +     "instanceId": 10408309,
 +     "eobjBase": 2000139,
@@ -4883,7 +5763,17 @@ new file mode 100644
 +    "reason": null,
 +    "source": "nj4h96:scenes/lgb/ex5/020501/75ef41c1_1_00001e9d8880.json",
 +    "lgbSource": "bg/ex5/01_xkt_x6/fld/x6fa/level/planmap.lgb",
-+    "battleNpcInstances": 0,
++    "instanceTypes": [
++     "CollisionBox",
++     "EventNPC",
++     "EventObject",
++     "EventRange",
++     "MapRange",
++     "SharedGroup",
++     "Treasure"
++    ],
++    "bnpcLayerObjects": [],
++    "bnpcLayerNote": "objects found in layers whose name contains 'Bnpc' (MEASURED); unnamed ENpc actors, role INFERRED as boss-fight event actors; they are not BattleNpc spawns",
 +    "nearestExitEObj": {
 +     "instanceId": 10479772,
 +     "eobjBase": 2000139,
@@ -5072,7 +5962,14 @@ new file mode 100644
 +    "reason": null,
 +    "source": "nj4h96:scenes/lgb/ex5/020501/d6b9c768_1_000027b7f780.json",
 +    "lgbSource": "bg/ex5/01_xkt_x6/fld/x6fb/level/planmap.lgb",
-+    "battleNpcInstances": 0,
++    "instanceTypes": [
++     "EventNPC",
++     "EventObject",
++     "MapRange",
++     "SharedGroup"
++    ],
++    "bnpcLayerObjects": [],
++    "bnpcLayerNote": "objects found in layers whose name contains 'Bnpc' (MEASURED); unnamed ENpc actors, role INFERRED as boss-fight event actors; they are not BattleNpc spawns",
 +    "nearestExitEObj": {
 +     "instanceId": 10404488,
 +     "eobjBase": 2000139,
@@ -5180,7 +6077,7 @@ diff --git a/data/original-client/duties/e27-dt/test_e27_dt.py b/data/original-c
 new file mode 100644
 --- /dev/null
 +++ b/data/original-client/duties/e27-dt/test_e27_dt.py
-@@ -0,0 +1,112 @@
+@@ -0,0 +1,126 @@
 +"""Tests for data/original-client/duties/e27-dt (lane c5-dt-duties). Offline: no game, no server.
 +Run: python -I -B -X utf8 test_e27_dt.py
 +"""
@@ -5231,7 +6128,7 @@ new file mode 100644
 +        for fn, d in self.docs.items():
 +            r = d["boss"]["deathCreditRule"]
 +            t = d["territoryType"]
-+            start = {s["quest"]: s["completesSeq"] - 1 for s in d["completion"]["clearSequence"]}
++            start = {s["quest"]: s["acceptedAtSeq"] for s in d["completion"]["clearSequence"]}
 +            b = d["boss"]
 +            ev = [("death", t, x["bnpcNameId"], x["bnpcBase"]) for x in b["midBosses"] + b["helperBodiesWithBossNames"] + b["otherRank2Bodies"]]
 +            ev.append(("death", t, r["requireNameId"], HELPER_BASE))            # same name on the shared helper base
@@ -5239,10 +6136,13 @@ new file mode 100644
 +            seq, cr = C.replay(d, ev, start)
 +            self.assertEqual(cr, [], fn)
 +            seq, cr = C.replay(d, ev + [("death", t, r["requireNameId"], r["requireBaseId"])] * 2, start)
-+            self.assertEqual(cr, [(s["quest"], s["completesSeq"]) for s in d["completion"]["clearSequence"]], fn)
++            self.assertEqual(cr, [(s["quest"], s["acceptedAtSeq"]) for s in d["completion"]["clearSequence"]], fn)
++            self.assertEqual(seq, {s["quest"]: s["advancesToSeq"] for s in d["completion"]["clearSequence"]}, fn)
 +            seq, cr = C.replay(d, [("leave", t, 0, 0), ("death", t, r["requireNameId"], r["requireBaseId"])], start)
 +            self.assertEqual(cr, [], fn)
 +            seq, cr = C.replay(d, [("death", t, r["requireNameId"], r["requireBaseId"])], {q: v - 1 for q, v in start.items()})
++            self.assertEqual(cr, [], fn)
++            seq, cr = C.replay(d, [("death", t, r["requireNameId"], r["requireBaseId"])], {q: v + 1 for q, v in start.items()})
 +            self.assertEqual(cr, [], fn)
 +
 +    def _pair(self, first, second, q, s1, s2):
@@ -5250,16 +6150,20 @@ new file mode 100644
 +        ra, rb = a["boss"]["deathCreditRule"], b["boss"]["deathCreditRule"]
 +        self.assertEqual([(x["quest"], x["completesSeq"]) for x in a["completion"]["clearSequence"]], [(q, s1)])
 +        self.assertEqual([(x["quest"], x["completesSeq"]) for x in b["completion"]["clearSequence"]], [(q, s2)])
-+        # waiting for the second duty: a first-duty boss death changes nothing
-+        seq, cr = C.replay(a, [("death", a["territoryType"], ra["requireNameId"], ra["requireBaseId"])], {q: s2 - 1})
++        # waiting for the second duty (quest at s2): a first-duty boss death changes nothing
++        seq, cr = C.replay(a, [("death", a["territoryType"], ra["requireNameId"], ra["requireBaseId"])], {q: s2})
 +        self.assertEqual(cr, [])
-+        seq, cr = C.replay(b, [("death", b["territoryType"], rb["requireNameId"], rb["requireBaseId"])], {q: s2 - 1})
-+        self.assertEqual(cr, [(q, s2)])
++        seq, cr = C.replay(b, [("death", b["territoryType"], rb["requireNameId"], rb["requireBaseId"])], {q: s2})
++        self.assertEqual((cr, seq[q]), ([(q, s2)], s2 + 1))
 +        # the second-duty boss never advances the first-duty step
-+        seq, cr = C.replay(b, [("death", b["territoryType"], rb["requireNameId"], rb["requireBaseId"])], {q: s1 - 1})
++        seq, cr = C.replay(b, [("death", b["territoryType"], rb["requireNameId"], rb["requireBaseId"])], {q: s1})
 +        self.assertEqual(cr, [])
-+        seq, cr = C.replay(a, [("death", a["territoryType"], ra["requireNameId"], ra["requireBaseId"])], {q: s1 - 1})
-+        self.assertEqual(cr, [(q, s1)])
++        seq, cr = C.replay(a, [("death", a["territoryType"], ra["requireNameId"], ra["requireBaseId"])], {q: s1})
++        self.assertEqual((cr, seq[q]), ([(q, s1)], s1 + 1))
++        # in between (s1 + 1 = post-result step 5020000) neither boss credits
++        for d_, r_ in ((a, ra), (b, rb)):
++            seq, cr = C.replay(d_, [("death", d_["territoryType"], r_["requireNameId"], r_["requireBaseId"])], {q: s1 + 1})
++            self.assertEqual(cr, [])
 +
 +    def test_two_duties_one_quest_70840(self):
 +        # 70840 names CFC 1027 (INSTANCEDUNGEON0, seq 2) and CFC 1030 (INSTANCEDUNGEON1, seq 4)
@@ -5274,10 +6178,17 @@ new file mode 100644
 +        for fn, q, s, held in (("cfc-827.json", 70495, 2, 984), ("cfc-825.json", 70481, 2, 995)):
 +            d = self.docs[fn]
 +            r = d["boss"]["deathCreditRule"]
-+            seq, cr = C.replay(d, [("death", d["territoryType"], r["requireNameId"], r["requireBaseId"])], {q: 3})
++            seq, cr = C.replay(d, [("death", d["territoryType"], r["requireNameId"], r["requireBaseId"])], {q: 4})
 +            self.assertEqual(cr, [])
 +            h = next(x for x in self.reg["heldOrOpen"] if x["cfc"] == held)
 +            self.assertEqual([tuple(x) for x in h["clearSequence"]], [(q, 4)])
++
++    def test_listener_sequence_is_accept_stage(self):
++        # 70427: the 5010000 listener of todo 0 sits in sequence 1; the clear is accepted at seq 1 and moves the quest to 2
++        s = self.docs["cfc-824.json"]["completion"]["clearSequence"][0]
++        self.assertEqual((s["quest"], s["acceptedAtSeq"], s["advancesToSeq"]), (70427, 1, 2))
++        seq, cr = C.replay(self.docs["cfc-824.json"], [("death", 1193, 12705, 16735)], {70427: 0})
++        self.assertEqual(cr, [])
 +
 +    def test_names_verbatim(self):
 +        self.assertEqual(self.docs["cfc-1061.json"]["boss"]["displayName"], "永恆黑暗 ")

@@ -45,6 +45,18 @@ def spec_actions(p):
     return out
 
 
+def all_bindings(root):
+    kit_all, spec_all = {}, {}
+    for f in sorted((root / 'data' / 'jobs' / 'curated').glob('*.kit.json')):
+        for b in load(f).get('levelBindings', []):
+            if isinstance(b.get('actionId'), int):
+                kit_all.setdefault(b['actionId'], set()).add(f.name.split('.')[0].upper())
+    for f in sorted((root / 'data' / 'jobs' / 'spec-rotations').glob('*.json')):
+        for i in spec_actions(f):
+            spec_all.setdefault(i, set()).add(f.stem.upper())
+    return kit_all, spec_all
+
+
 def run(root, data, exd, fails):
     def bad(msg):
         fails.append(msg)
@@ -65,6 +77,7 @@ def run(root, data, exd, fails):
     quest = {i: {col[c]: v for c, v in r.items() if c in col} for i, r in sheets.read(exd, 'Quest', want=set(col)).items()}
     abbr2id = {r['Column1']: i for i, r in CJ.items() if r['Column1']}
     index = load(data / 'index.json')
+    kit_all, spec_all = all_bindings(root)
     files = sorted(p.stem for p in data.glob('*.json') if p.stem != 'index')
     if files != sorted(j['abbr'] for j in index['jobs']):
         bad('job files %s differ from index.json %s' % (files, [j['abbr'] for j in index['jobs']]))
@@ -94,6 +107,10 @@ def run(root, data, exd, fails):
         disp = {x['actionId']: x['disposition'] for x in load(dp).get('dispositions', [])} if dp.is_file() else {}
         if d['engineJob']['curatedKit'] != kitp.is_file() or d['engineJob']['specRotations'] != (root / 'data' / 'jobs' / 'spec-rotations' / (ab.lower() + '.json')).is_file():
             bad(t + 'engineJob flags differ from the files')
+        want_rel = {i for i in gen if i not in got and i in ACT and ACT[i]['Name'] and lo <= ACT[i]['ClassJobLevel'] <= hi and ACT[i]['ClassJob'] in (0, -1, jid)}
+        got_rel = {x['actionId'] for x in d['relatedActions']}
+        if got_rel != want_rel:
+            bad(t + 'relatedActions set differs: missing %s extra %s' % (sorted(want_rel - got_rel), sorted(got_rel - want_rel)))
         for x in d['actions'] + d['relatedActions']:
             a = ACT.get(x['actionId'])
             u = '%s%d %s: ' % (t, x['actionId'], x['name'])
@@ -121,8 +138,11 @@ def run(root, data, exd, fails):
             brk = [dict(fromLevel=b['fromLevel'], toLevel=b['toLevel'], values=b.get('values') or {}) for b in (g or {}).get('parsed', {}).get('levelBrackets', [])]
             if x['potencyBrackets'] != brk:
                 bad(u + 'potency brackets differ from data/jobs/generated')
-            st = 'implemented' if (x['actionId'] in kit or x['actionId'] in spec) else ('disposition-only' if x['actionId'] in disp else 'none')
+            others = sorted((kit_all.get(x['actionId'], set()) | spec_all.get(x['actionId'], set())) - {ab})
+            st = 'implemented' if (x['actionId'] in kit or x['actionId'] in spec) else ('shared-binding' if others else ('disposition-only' if x['actionId'] in disp else 'none'))
             c = x['combat']
+            if c['boundByOtherJobs'] != others:
+                bad(u + 'boundByOtherJobs differs from the other jobs kit/spec files')
             if c['status'] != st or c['kitBinding'] != (x['actionId'] in kit) or c['specRotation'] != (x['actionId'] in spec) or c['curatedDisposition'] != disp.get(x['actionId']):
                 bad(u + 'combat status %s differs from the engine data (%s)' % (c['status'], st))
             if c['status'] == 'implemented' and not (kitp.is_file() or spec):
@@ -138,8 +158,8 @@ def run(root, data, exd, fails):
         ij = next(j for j in index['jobs'] if j['abbr'] == ab)
         if (ij['actions'], ij['relatedActions'], ij['traits']) != (len(d['actions']), len(d['relatedActions']), len(d['traits'])):
             bad(t + 'index counts differ')
-        st_counts = [sum(1 for x in d['actions'] if x['combat']['status'] == s) for s in ('implemented', 'disposition-only', 'none')]
-        if [ij['implemented'], ij['dispositionOnly'], ij['none']] != st_counts:
+        st_counts = [sum(1 for x in d['actions'] if x['combat']['status'] == s) for s in ('implemented', 'shared-binding', 'disposition-only', 'none')]
+        if [ij['implemented'], ij['sharedBinding'], ij['dispositionOnly'], ij['none']] != st_counts:
             bad(t + 'index engine counts differ')
     for a in ('CRP', 'GSM'):   # sanity: the sheet abbreviation lookup is the real one
         if a not in abbr2id:
@@ -158,6 +178,7 @@ def selftest(root, data, exd):
         ('rename an action', lambda d: edit(d, 'GNB', lambda o: o['actions'][0].__setitem__('name', o['actions'][0]['name'] + 'X'))),
         ('change a level', lambda d: edit(d, 'WHM', lambda o: o['actions'][0].__setitem__('level', 99))),
         ('change recast', lambda d: edit(d, 'DNC', lambda o: o['actions'][3].__setitem__('recastSeconds', 99.5))),
+        ('drop a related row', lambda d: edit(d, 'GNB', lambda o: o['relatedActions'].pop())),
         ('drop an action', lambda d: edit(d, 'PLD', lambda o: o['actions'].pop())),
         ('claim implemented', lambda d: edit(d, 'GNB', lambda o: o['actions'][0]['combat'].__setitem__('status', 'implemented'))),
         ('change a cost', lambda d: edit(d, 'MCH', lambda o: o['actions'][0]['primaryCost'].__setitem__('value', 12345))),

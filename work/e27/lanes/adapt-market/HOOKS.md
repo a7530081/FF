@@ -1,0 +1,63 @@
+# adapt-market HOOKS (for the integrator)
+
+Apply in this order, from the repo root:
+
+1. `git apply work/e27/lanes/adapt-market/e27-adapt-market-1-core.patch`
+   - New files only. The patch builds and runs with no hook.
+   - It adds a file under `src/Reimagined.Runs`, which default globbing compiles. That file is pure and nothing calls it.
+2. Apply hook H1 below, then `git apply work/e27/lanes/adapt-market/e27-adapt-market-2-glue.patch`.
+   - Patch 2 does not compile without H1: `RunService.E27AdaptMarket.cs` uses `Career.E27Market`.
+3. Apply hooks H2 to H7. Every hook is one line, and all of them are inert unless `OF_E27_MARKET=1`.
+
+## Rules (.NET)
+
+**H1** `src/Reimagined.Runs/State.cs`: insert directly after the line `    public ClientStoreState? ClientStore { get; set; }`:
+```
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public E27MarketState? E27Market { get; set; }   // E27 adapt-market (改編): NPC-simulated market board state. Null until first used.
+```
+
+**H2** `src/Reimagined.OriginalFront/Program.cs`: insert after the line `    private StoreHost? storeHost; ...`:
+```
+    private E27AdaptMarketHost? marketHost;   // E27 adapt-market (改編): NPC-simulated market board, only with OF_E27_MARKET=1
+```
+
+**H3** `src/Reimagined.OriginalFront/Program.cs`: insert before the line `        if (Environment.GetEnvironmentVariable("OF_CLASS_CHANGE") != "0") inventory.ClassChange = ChangeClassByWeapon;   // E21 scope E`. This is after the store attach block, so AttachItems has already run.
+```
+        marketHost = E27AdaptMarketHost.Attach(runs, project, Op, Say);   // E27 adapt-market (改編): null unless OF_E27_MARKET=1
+```
+
+**H4** `src/Reimagined.OriginalFront/Program.cs`: insert before the first line `            case "inv-sync":`:
+```
+            case "market-op": Emit(marketHost is not null ? marketHost.Handle(m) : E27AdaptMarketHost.Disabled(m)); break;
+```
+
+## Front (Python, `work/original-client-run/bridge_front.py`)
+
+**H5** Insert before the line `try:   # store lane (work/lane-store-impl): 水晶商城 ...`:
+```
+mkf = __import__('e27_adapt_market_flow') if os.environ.get('OF_E27_MARKET') == '1' else None   # E27 adapt-market (改編): NPC-simulated market board, default off
+```
+
+**H6** In the chat handler, insert before the line `                if stf is not None and self._store_on() and text.split()[:1] == ['store']:`:
+```
+                if mkf is not None and text.split()[:1] == ['market']: m_ = mkf.parse_chat(ch[1], self.inv_alloc.next()); (self.link.send(**m_) if m_ else self.L('MARKET usage: ' + mkf.USAGE)); return   # E27 adapt-market
+```
+
+**H7** Insert before the line `    def r_store_result(self, m):`. Rules messages are dispatched by `r_<type>`, so this method receives `market-result`:
+```
+    def r_market_result(self, m): (m.get('accepted') and self.inv_mirror is not None and m.get('changed') and self.inv_mirror.apply(m['changed'], None)); self._store_send(mkf.result_steps(m, log=self.L) if mkf is not None else [], 'market-result %s' % m.get('op'))   # E27 adapt-market
+```
+
+## Suite runner (optional)
+
+- **H8** `work/e14/run-suites.sh`: add `OF_E27_MARKET OF_E27_MARKET_VIRTUAL_RETAINER` to the list of unset switches.
+- `test_e27_adapt_market_flow.py` is picked up by the existing `test_*.py` loop and is pure.
+- The two new .NET check projects are not in the runner. Run them by hand (STATUS.md, "What I ran").
+
+## Checked in scratch
+
+All hooks above were applied to a scratch copy of the working tree, with patch 1 and patch 2 applied:
+
+- `dotnet build src/Reimagined.OriginalFront`: 0 errors, 0 warnings.
+- `bridge_front.py` with H5 to H7 passes `py_compile`.
+- Without H1, patch 2 fails with CS1061, as expected.

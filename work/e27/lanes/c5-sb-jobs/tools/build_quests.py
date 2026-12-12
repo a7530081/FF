@@ -60,10 +60,12 @@ for p in sorted((ROOT / 'data/story/jobquests').glob('*.json')):
         if r['expansion']['id'] == 2:
             meta[q['id']] = dict(job=p.stem, chainIndex=k, chainLength=len(d['chain']), phase=q.get('phase'), kind=q.get('kind'))
             chain_of.setdefault(q['id'], set()).add(p.stem)
-IDS = sorted(meta, key=lambda i: (meta[i]['job'], meta[i]['chainIndex']))
-story = {i: jl(ROOT / 'data/story/quests/quests' / ('%d.json' % i)) for i in IDS}
+ALL_IDS = sorted(meta, key=lambda i: (meta[i]['job'], meta[i]['chainIndex']))
+HELD_NO_DEF = [i for i in ALL_IDS if meta[i]['job'] in CRAFT_GATHER or meta[i]['job'] in LIMITED]   # no definition file: no producer model / limited job (lane c5-sys-blue-mage)
+IDS = [i for i in ALL_IDS if i not in set(HELD_NO_DEF)]
+story = {i: jl(ROOT / 'data/story/quests/quests' / ('%d.json' % i)) for i in ALL_IDS}
 # a quest may sit in two chains (e.g. a shared prerequisite): keep the first and record the others
-for i in IDS:
+for i in ALL_IDS:
     meta[i]['alsoInChains'] = sorted(chain_of[i] - {meta[i]['job']})
 
 qsheet = C.rd('Quest', want={'Name', 'ClassJobLevel[0]', 'JournalGenre', 'PreviousQuest[0]', 'PreviousQuest[1]', 'PreviousQuest[2]', 'Expansion'})
@@ -71,7 +73,7 @@ enpc = C.rd('ENpcResident', want={'Singular'})
 tt = C.rd('TerritoryType', want={'Name', 'Bg', 'PlaceName', 'TerritoryIntendedUse', 'QuestBattle', 'ContentFinderCondition'})
 pn = C.rd('PlaceName', schema=False, want={'Column0'})
 qbs = C.rd('QuestBattle')
-for i in IDS:                     # MEASURED sheet checks: the projection agrees with the installed Quest sheet
+for i in ALL_IDS:                  # MEASURED sheet checks: the projection agrees with the installed Quest sheet
     s, r = qsheet[i], story[i]
     assert s['Expansion'] == 2 and s['Name'] == r['name'] and s['ClassJobLevel[0]'] == r['requirements']['classJobLevel'], i
     assert [p for p in (s['PreviousQuest[0]'], s['PreviousQuest[1]'], s['PreviousQuest[2]']) if p] == [x['id'] for x in r['requirements']['previousQuests']], i
@@ -88,6 +90,10 @@ for f in glob.glob(str(ROOT / 'data/original-client/npcs/*.json')):
     d = jl(f)
     for n in d['npcs']:
         npc_base_terr[n['enpcBaseId']].add(d['territory'])
+CLASSJOB_IDS = set(re.findall(r'\["([A-Z]{3})"\] = \d+', re.search(r'ClassJobIds = new Dictionary<string, int>(.*?)\};', cs, re.S).group(1)))
+CATEGORY_JOBS = {m.group(1): re.findall(r'"([A-Z]{3})"', m.group(2)) for m in re.finditer(r'\["([^"]+)"\] = \[([^\]]*)\]', re.search(r'CategoryJobs = new Dictionary<string, string\[\]>.*?\{(.*?)\};', cs, re.S).group(1))}
+MAX_LEVEL = int(re.search(r'^MAX_LEVEL = (\d+)', open(ROOT / 'work/e25d/tools/build_playable_e25d.py', encoding='utf-8').read(), re.M).group(1))
+JOB_PARAMS = {'HOW_TO_JOB', 'UNLOCK_IMAGE_JOBCHANGE', 'UNLOCK_IMAGE_CLASS', 'HOW_TO_CLASS_CHANGE'}
 qb_files = {int(Path(f).stem) for f in glob.glob(str(ROOT / 'data/original-client/quest-battles/*.json')) if Path(f).stem.isdigit()}
 cfc_files = {int(Path(f).stem.split('-')[1]) for f in glob.glob(str(ROOT / 'data/original-client/duties/cfc-*.json'))}
 qexp_levels = len(jl(ROOT / 'data/original-client/quests/quest-exp.json')['scaledQuestXp'])
@@ -102,6 +108,16 @@ _cp = ROOT / 'work/codex/sb-base/quest-status.json'
 CLUE = {a['id']: a for a in jl(_cp)} if _cp.is_file() else {}
 _cs2 = ROOT / 'work/codex/expansion-handoff/job-quests/scope.json'
 CODEX_JOBQ = {a['quest'] for a in jl(_cs2)} if _cs2.is_file() else set()
+
+# ownership scan: does any other lane patch (work/e27/lanes/*) carry a definition file for one of these ids?
+OWNERSHIP = dict(method='diff --git headers of work/e27/lanes/*/*.patch and */*/*.patch (this lane excluded) naming <id>.json for an Expansion-2 job quest id', scanned=0, idsOwnedElsewhere={})
+for f in sorted(glob.glob(str(ROOT / 'work/e27/lanes/*/*.patch')) + glob.glob(str(ROOT / 'work/e27/lanes/*/*/*.patch'))):
+    if 'c5-sb-jobs' in f:
+        continue
+    OWNERSHIP['scanned'] += 1
+    for mm in re.finditer(r'^diff --git a/(\S+?/(\d{5})\.json) ', open(f, encoding='utf-8', errors='replace').read(), re.M):
+        if int(mm.group(2)) in set(ALL_IDS):
+            OWNERSHIP['idsOwnedElsewhere'].setdefault(int(mm.group(2)), []).append(Path(f).relative_to(ROOT / 'work/e27/lanes').as_posix())
 
 # ---- 3. records and scene maps from the repo generators (in memory) ----------------------------------------------------------------------
 ctx = B.load_ctx()
@@ -253,6 +269,19 @@ for q in IDS:
         blockers.append({'kind': 'scene-map', 'detail': 'steps %s mapped by order alone (order-dp)' % rd_['stepsWithOrderDpOnly']})
     if q not in scene_maps:
         blockers.append({'kind': 'scene-map-file', 'detail': 'no data/original-client/quests/scenes/%d.json' % q})
+    cat = r['requirements']['classJobCategory']['name']
+    if m['job'] not in CLASSJOB_IDS:
+        blockers.append({'kind': 'job-not-modelled', 'detail': '%s is not in QuestCatalog.ClassJobIds (src/Reimagined.Runs/ClientQuests.cs, ids stop at NIN 30)' % m['job']})
+    if m['job'] not in CATEGORY_JOBS.get(cat, []):
+        blockers.append({'kind': 'category-unrestricted', 'detail': 'ClassJobCategory %s: CategoryJobs has %s, so QuestRules.AcceptBlock (ClientQuests.cs:358) does not restrict this quest to %s (Codex job-quests README: 150 native wrong-job refusals missing in the host)' % (cat, 'no entry' if cat not in CATEGORY_JOBS else str(CATEGORY_JOBS[cat]), m['job'])})
+    jp = sorted({u['instruction'] for u in (st.get('unlockParams') or []) if u['instruction'] in JOB_PARAMS})
+    crystal = [i['name'] for i in st['rewards']['items'] if i['name'].endswith('之證')]
+    if jp and crystal:
+        blockers.append({'kind': 'job-grant-not-modelled', 'detail': 'quest grants the job: soul crystal %s and unlock params %s; no server code handles a Quest reward job grant or job change (MEASURED: grep -i otherReward over src, work/original-client-run/*.py finds none; ClassJobUnlock is only used for guild-join, ClientQuests.cs:50 and RunService.Quests.cs:244-258)' % (crystal, jp)})
+    if st['rewards'].get('action'):
+        blockers.append({'kind': 'quest-gated-action', 'detail': 'reward action %s (%d): the client refuses a quest-gated action until a client-side quest-completed flag is set; the packet that sets it is UNKNOWN (data/original-client/progression/MRD.json:1430 questGatedNote)' % (st['rewards']['action']['name'], st['rewards']['action']['id'])})
+    if lvl > MAX_LEVEL:
+        blockers.append({'kind': 'level-above-list-cap', 'detail': 'Lv%d > MAX_LEVEL = %d of the playable list builder (work/e25d/tools/build_playable_e25d.py:80)' % (lvl, MAX_LEVEL)})
     prev = [p['id'] for p in st['requirements']['previousQuests']]
     pj = st['requirements']['previousQuestJoinMeaning']
     pstat = []
@@ -261,20 +290,19 @@ for q in IDS:
                           status=('in playable.json' if p in playable else ('in this lane (inert)' if p in meta else 'closed: no served definition')), isMsq=next((x['isMsq'] for x in st['requirements']['previousQuests'] if x['id'] == p), None)))
     if not reach(prev, pj):
         blockers.append({'kind': 'prerequisite', 'detail': 'previous quests not in playable.json (%s): %s' % (pj, ', '.join('%d %s' % (x['id'], x['status']) for x in pstat if x['status'] != 'in playable.json'))})
-    if m['job'] in LIMITED:
-        blockers.append({'kind': 'limited-job', 'detail': 'BLU (青魔道士) is a limited job: Codex notes the native Quest.Expansion of BLU rows must not be read as its release patch; held, owner decision'})
     # job-specific facts
     rw = st['rewards']
     unlock = dict(action=rw.get('action'), otherReward=rw.get('otherReward'), systemReward=rw.get('systemReward'), unlocks=rw.get('unlocks'), unlockParams=st.get('unlockParams'))
     kinds = sorted({b['kind'] for b in blockers})
     clue = CLUE.get(q)
     clue_codex = dict(status=clue.get('status'), abilities=clue.get('abilities'), duties=clue.get('duties'), basis='work/codex/sb-base/quest-status.json (clue only, never a value source)') if clue else None
-    decision = '先留'
-    reason = 'blockers: ' + ', '.join(kinds)
+    structural = {'capability', 'territory', 'quest-battle-data', 'data-open', 'duty-data', 'kill-binding', 'job-not-modelled', 'category-unrestricted', 'job-grant-not-modelled', 'untyped-step', 'npc-placement'}
     if not blockers:
         decision, reason = '接', 'no blocker'
-    elif set(kinds) <= {'scene-map', 'scene-map-file'}:
-        reason = 'nearest to registrable: only the scene dispatch is missing (needs one live scene-order measurement)'
+    elif not (set(kinds) & structural):
+        decision, reason = '要改', 'only data authoring / measurement remains: ' + ', '.join(kinds) + ' (scene dispatch, level cap, exp rows, prerequisites; the quest is unreachable today because its predecessors are not served)'
+    else:
+        decision, reason = '先留', 'structural blockers: ' + ', '.join(sorted(set(kinds) & structural))
     # serve-only candidate: no closed capability, no battle/duty, no field kill, no untyped step (territory/scene/prereq gates stay in blockers)
     cand = (not unserved_caps and not r['questBattles'] and not r.get('instances') and not has_field_kill and not any(s['type'] == 'unknown' for s in r['steps'] if s.get('seq') is not None))
     ent = dict(
@@ -301,11 +329,14 @@ for q in IDS:
     nr = dict(questId=q, name=r['name'], job=m['job'], decision=decision, decisionReason=reason, blockerKinds=kinds, blockers=blockers, definitionFile='%d.json' % q)
     not_registered.append(nr)
     if cand:
-        served_only.append(dict(questId=q, name=r['name'], job=m['job'], blockerKinds=kinds, blockers=blockers))
+        served_only.append(dict(questId=q, name=r['name'], job=m['job'], decision=decision, blockerKinds=kinds))
     dump(ent, DST / ('%d.json' % q))
 
 # registerable now: no blockers at all (expected: none)
 registrable = [q for q in IDS if not defs[q]['e27']['blockers']]
+held_no_def = [dict(questId=q, name=story[q]['name'], job=meta[q]['job'], level=story[q]['requirements']['classJobLevel'], previous=[x['id'] for x in story[q]['requirements']['previousQuests']],
+                    decision='先留', reason=('crafter/gatherer: none of the 11 jobs is in ClassJobIds or CategoryJobs, so any combat job could accept; no producer model, no inventory-item or HQ hand-over, no gathering (doh-* lanes and WAVE2-SUMMARY section 0 item 3)'
+                                            if meta[q]['job'] in CRAFT_GATHER else 'BLU limited job: pending in the project (quest-lock-interim, sibling lane c5-sys-blue-mage); the native Quest.Expansion of BLU rows is not its release version (Codex says the same)')) for q in HELD_NO_DEF]
 terr_rows = []
 for t in sorted(terr_use):
     row = tt[t]
@@ -313,16 +344,20 @@ for t in sorted(terr_use):
                       'uses': sorted(terr_use[t]['uses']), 'quests': sorted(terr_use[t]['quests']), 'evidence': 'client-sheet TerritoryType row %d' % t})
 head = git('rev-parse', '--short', 'HEAD')
 by_job = collections.OrderedDict()
-for q in IDS:
+for q in ALL_IDS:
     by_job.setdefault(meta[q]['job'], []).append(q)
 cnt = collections.Counter(k for x in not_registered for k in x['blockerKinds'])
 reg = dict(
     schema='e27-c5-sb-jobs-register/1', lane=LANE, head=head, registered=False, enabled=False, live=False,
     status='DATA ONLY; nothing here was run in the client or the server',
     installedBuild='2026.11.05.0000.0000 (TC 7.3, sheets under D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd)',
-    scope=dict(rule='every Expansion-2 quest (Quest.Expansion 2, TC 紅蓮解放者) in the data/story/jobquests/<JOB>.json chains', total=len(IDS), byJob={k: v for k, v in by_job.items()},
-               combatJobs=sum(len(v) for k, v in by_job.items() if k not in CRAFT_GATHER and k not in LIMITED), crafterGatherer=sum(len(v) for k, v in by_job.items() if k in CRAFT_GATHER),
-               limited=sum(len(v) for k, v in by_job.items() if k in LIMITED)),
+    scope=dict(rule='every Expansion-2 quest (Quest.Expansion 2, TC 紅蓮解放者) in the data/story/jobquests/<JOB>.json chains', total=len(ALL_IDS), byJob={k: v for k, v in by_job.items()},
+               combatJobs=len(IDS), crafterGatherer=sum(len(v) for k, v in by_job.items() if k in CRAFT_GATHER), limited=sum(len(v) for k, v in by_job.items() if k in LIMITED), definitionFiles=len(IDS)),
+    decisions=dict(collections.Counter(defs[q]['e27']['decision'] for q in IDS), **{'先留 (held, no definition file)': len(held_no_def)}),
+    heldNoDefinition=held_no_def,
+    codexComparison=dict(codexIds=sorted(CODEX_JOBQ & set(ALL_IDS)), count=len(CODEX_JOBQ & set(ALL_IDS)), chosen='this lane (Quest sheet + data/story + repo generators + gate checks)',
+                         why='Codex job-quests scope.json/proposals/new-job-definitions.json covers only the MCH/DRK/AST/SAM/RDM/BLU rows (45 of the 150) and registers nothing; it has no scene map, no served-capability or territory gate, and none of the other 105 quests. Do not merge it for these ids as well: two inventories would disagree.'),
+    siblingLanes=dict(checked=['c5-hw-jobs (Expansion 1, same conventions)', 'c5-shb-jobs', 'c5-sys-blue-mage (BLU)', 'c5-sb-duties', 'c5-sb-optional', 'x-sb-1..4 (main story)', 'job-* ARR lanes', 'doh-* ARR lanes'], ownershipScan=OWNERSHIP),
     served=dict(territories=served_terr, capabilities=served_caps, capabilitiesSource='src/Reimagined.Runs/ClientQuests.cs FrontServedCapabilities == work/original-client-run/event_flow.py SUPPORTED_CAPABILITIES'),
     quests=registrable, blockerCounts=dict(sorted(cnt.items())), servedCapabilityOnly=served_only, notRegistered=not_registered,
     territories=terr_rows,
