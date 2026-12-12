@@ -1607,3 +1607,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [兩段用物與 12 筆配置](expansion-handoff/job-layout-gaps/STATUS.md)　8 個物件及 12 筆 Level 交叉核對，完成條件 OPEN。
 
 [47 段重載](expansion-handoff/job-credit-resume/STATUS.md)　20 動作、27 物品，110 個收據，未接主程式。
+
+[七條戰後回報](expansion-handoff/job-win-report/STATUS.md)　更正 68121，已有交付依據，場景派發仍 OPEN。七條合成路線至回報。

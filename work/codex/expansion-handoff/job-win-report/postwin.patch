@@ -1,0 +1,33 @@
+diff --git a/src/Reimagined.Runs/JobPostWinTrade.cs b/src/Reimagined.Runs/JobPostWinTrade.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/JobPostWinTrade.cs
+@@ -0,0 +1,28 @@
++namespace Reimagined.Runs;
++
++public sealed partial class RunService
++{
++    public sealed record PostWinTrade(string Owner,string Actor,string Token,int Attempt,int Quest,int Stage,
++        int Slot,int Npc,int Zone,int Placement,int Scene,int Item,int Before,int After,
++        bool Offered,bool Dispatched,bool Committed,bool Cancelled);
++
++    public int ObservePostWinTrade(Operation op,PostWinTrade e,Func<string,string,int,PostWinTrade?>? current,bool enabled=false)
++    {
++        if(!enabled || current is null || e.Owner!=op.OwnerId || e.Actor!=op.CharacterId || e.Token!=op.Id ||
++            e.Attempt<=0 || !e.Offered || !e.Dispatched || !e.Committed || e.Cancelled ||
++            (e.Quest,e.Stage,e.Slot,e.Npc,e.Zone,e.Placement,e.Scene,e.Item,e.Before,e.After)
++              !=(68121,4,8,1021783,399,6872725,11,2002194,1,0))return -1;
++        return store.Mutate(op,new{kind="job-postwin-trade",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(e.Quest) || !log.Active.TryGetValue(e.Quest,out var p) ||
++                p.Seq!=e.Stage || p.PendingJobPickup!=null || p.PendingJobWin!=null ||
++                QRules().Catalog.Find(e.Quest) is not {} q || q.Step(3)?.Type!="job-battle-entry" ||
++                q.Step(4)?.Type!="unresolved" || q.NextSeq(4)!=255 || q.Step(255)?.Type!="report" ||
++                current(e.Owner,e.Actor,e.Quest)!=e)return -1;
++            QuestRules.Advance(q,p);
++            return p.Seq;
++        });
++    }
++}
