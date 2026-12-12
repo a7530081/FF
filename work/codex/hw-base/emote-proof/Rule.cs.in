@@ -1,0 +1,10 @@
+#nullable enable
+namespace Reimagined.Runs;
+public static class QuestLinkEvidence
+{
+    // The caller supplies both ledgers from the same character and transaction.
+    // This is a candidate derived entitlement, never a write to the store.
+    public static int? Derive(ClientQuestLog? log,SortedSet<int>? paid,bool enabled=false) =>
+        enabled && log!=null && !log.Active.ContainsKey(__QUEST__) &&
+        log.Completed.Contains(__QUEST__) && paid?.Contains(__QUEST__)==true ? __LINK__ : null;
+}

@@ -1,0 +1,15 @@
+diff --git a/src/Reimagined.Runs/QuestLinkEvidence.cs b/src/Reimagined.Runs/QuestLinkEvidence.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/QuestLinkEvidence.cs
+@@ -0,0 +1,10 @@
++#nullable enable
++namespace Reimagined.Runs;
++public static class QuestLinkEvidence
++{
++    // The caller supplies both ledgers from the same character and transaction.
++    // This is a candidate derived entitlement, never a write to the store.
++    public static int? Derive(ClientQuestLog? log,SortedSet<int>? paid,bool enabled=false) =>
++        enabled && log!=null && !log.Active.ContainsKey(67775) &&
++        log.Completed.Contains(67775) && paid?.Contains(67775)==true ? 306 : null;
++}
