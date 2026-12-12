@@ -937,3 +937,5 @@ CFC 656、676 依本機文字定位候選。47 場缺唯一對應，實機勝利
 [移動段核對](expansion-handoff/arrival-coverage/STATUS.md)　18 段有單一同區標記且無其他已知歧義，29 段尚有其他條件。
 
 [蒼天後段抵達](hw-base/arrival-late/STATUS.md)　474 項檢查、287 次拒絕，兩條合成路徑各結算一次。
+
+[紅蓮抵達](sb-base/arrival-routes/STATUS.md)　21,265 項檢查、11,851 次拒絕，76 組合成路徑各結算一次。
