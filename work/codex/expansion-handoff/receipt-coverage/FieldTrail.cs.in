@@ -1,0 +1,73 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    // The producer tags individual records at capture time. The authoritative
+    // ledger is separate and indexed by operation before the service is called.
+    public sealed record FieldStamp(RouteKey Key,int Stage,SceneActor Trigger,string Op,long Event);
+    public sealed record FieldPart(FieldStamp Stamp,int Index,string Digest);
+    public sealed record FieldTrail(FieldStamp Stamp,FieldPart[] Parts,int? Item=null,int? Quantity=null,
+        int? Before=null,int? After=null,bool? Committed=null,int? Held=null,int? BH=null,string? Branch=null);
+    private Func<string,FieldTrail?>? fieldLedger;
+    private Func<string,FieldTrail?>? fieldTrace;
+    public void AttachFieldTrail(Func<string,FieldTrail?> ledger,Func<string,FieldTrail?> captured)
+    {
+        fieldLedger=ledger;
+        fieldTrace=captured;
+    }
+    public static string FieldDigest(object value)=>Convert.ToHexString(
+        System.Security.Cryptography.SHA256.HashData(System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(value,value.GetType())));
+    public static bool FieldTrailMatches(FieldStamp expected,FieldTrail? authority,FieldTrail? observed,
+        object[] facts,long? transaction,int? item,int? quantity)
+    {
+        if(expected is not {Event:>0,Key:not null,Trigger:not null} || string.IsNullOrWhiteSpace(expected.Op) ||
+           authority is not {Parts:not null} || observed is not {Parts:not null} ||
+           authority.Stamp!=expected || observed.Stamp!=expected || facts is not {Length:>0} ||
+           facts.Length!=authority.Parts.Length || facts.Length!=observed.Parts.Length ||
+           transaction!=null && transaction!=expected.Event)return false;
+        for(int i=0;i<facts.Length;i++){
+            if(facts[i]==null || authority.Parts[i] is not {} part || part.Stamp!=expected || part.Index!=i ||
+               observed.Parts[i]!=part || part.Digest!=FieldDigest(facts[i]))return false;
+        }
+        if((authority with {Parts=observed.Parts}) != observed || observed.Item!=item)return false;
+        int? required=(expected.Key.Quest,expected.Stage) switch {
+            (69212,4)=>2002905,(69308,3)=>2003002,(69544,255)=>2003056,_=>null
+        };
+        if(required!=item)return false;
+        if(item==2003002){
+            if(observed.Held is not (>=0 and <=15) || observed.BH!=observed.Held || observed.Before!=observed.Held ||
+               observed.Branch!=(observed.Held>=8?"win":observed.Held==7?"draw":"loss"))return false;
+        }else if(observed is not {Held:null,BH:null,Branch:null})return false;
+        if(item==null)return observed is {Quantity:null,Before:null,After:null,Committed:null};
+        return observed is {Quantity:>0,Before:>=0,After:>=0,Committed:true} &&
+            (quantity==null || quantity==observed.Quantity) && observed.Before-observed.After==observed.Quantity;
+    }
+    private bool FieldCurrent(Operation op,RouteKey k,int stage,SceneActor actor,object trace)
+    {
+        object[] facts;
+        long? tx=null;
+        int? item=null,quantity=null;
+        switch(k.Quest,stage,trace){
+            case (69212,3,MineObservation {Site:{} site}):
+                facts=site.Enemy is {} e ? [site,e] : [site];break;
+            case (69212,4,MineObservation {Trade:{} trade}):
+                facts=[trade];item=2002905;quantity=3;break;
+            case (69308,2,Fang69308RouteObservation {Defeated:{} kills} f):
+                facts=[f,..kills];break;
+            case (69308,3,Fang69308RouteObservation traded):
+                facts=[traded];item=2003002;break;
+            case (69544,3,Storm69544Observation {Combat:{Results:{} results} combat}):
+                facts=[combat,..results];break;
+            case (69544,4,Storm69544Observation {Pickup:{} pickup}):
+                facts=[pickup];break;
+            case (69544,255,Storm69544Observation {Trade:{Before:{} before,After:{} after} t}):
+                facts=[t,before,after];tx=t.Transaction;item=2003056;quantity=1;break;
+            default:return (k.Quest,stage) is not ((69212,3 or 4) or (69308,2 or 3) or (69544,3 or 4 or 255));
+        }
+        if(string.IsNullOrWhiteSpace(op.Id) || fieldLedger?.Invoke(op.Id) is not {Stamp:{} stamp} authority)return false;
+        if(trace is Storm69544Observation {Trade:{Before:{} pre,After:{} post}} &&
+           (pre.Count!=authority.Before || post.Count!=authority.After))return false;
+        if(trace is MineObservation {Trade:{} exchange} &&
+           (exchange.BeforeBH!=authority.Before || exchange.Remaining!=authority.After))return false;
+        return FieldTrailMatches(new(k,stage,actor,op.Id,stamp.Event),authority,fieldTrace?.Invoke(op.Id),facts,tx,item,quantity);
+    }
+}

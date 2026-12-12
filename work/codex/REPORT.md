@@ -1059,3 +1059,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [69172 問答](shb-base/69172-score/STATUS.md)　243 組答案對應 183 條不同首終點，97 條達標、86 條取消。另驗 91 個重問位置。任務進度 OPEN。
 
 [68829 筆記](shb-base/68829-choice/STATUS.md)　第 2 答不取消，另兩答取消。2002717 的使用目標為 5010000。商品取得與道具扣除 OPEN。
+
+[五版明細合驗](expansion-handoff/receipt-coverage/STATUS.md)　50 份修補合驗，40 套、61 條定義符合，2419 次跨路線拒絕。累計 298 件條件式領獎。
