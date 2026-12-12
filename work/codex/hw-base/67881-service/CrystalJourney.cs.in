@@ -1,0 +1,151 @@
+using S=Reimagined.Runs.StoryDuty;
+using P=Reimagined.Runs.PhysicalDuty;
+using T=Reimagined.Runs.DutyTurnIn;
+namespace Reimagined.Runs;
+
+public sealed partial class RunService
+{
+    public sealed partial class WalkPlan
+    {
+        // The two offers share no actor with each other. No return scene is registered on this route.
+        internal static WalkPlan Crystals {get;}=new(67881,67880,67882,
+            new(new(1016815,6433079,180,null),new(1,[new(1017736,6433069,180,0),new(1017737,6433070,180,1)],[],[]),
+                [],[],null,false,true,null),
+            [
+                new(new(1017865,6433683,180,2),new(4,[],[],[]),[],[],null,false,true,null),
+                new(new(2007415,6433678,180,8),new(11,[new(1017865,6433683,180,11),new(1017866,6433684,180,9),
+                    new(1017867,6433685,180,10)],[],[]),[],[],null,false,true,null),
+                new(new(2007416,6433679,180,14),new(18,[],[1011887,1017687,1017689,1011887],[]),
+                    [2007461],[2007416],null,false,true,null),
+                new(new(2007459,6481000,180,22),new(29,[],[1017689,1017687,1011887,1011887],[]),[],[],null,false,true,null),
+                new(new(1018112,6481756,180,28),new(36,[],[],[]),[],[],null,false,true,null),
+                new(new(1017739,6433088,180,31),new(40,[],[],[]),[],[],null,false,true,null),
+                new(new(1017741,6433126,180,33),new(43,[],[],[]),[],[],null,false,true,null)
+            ],-1,[],new(new(1017744,6433133,180,40),new(49,[],[1017687,1017689,1011887],[]),[],[],null,false,false,null),
+            new(new(1017744,6433133,180,null),new(1,[],[],[]),[],[],null,false,true,null));
+    }
+
+    public QuestOutcome TakeCrystalChapter(Operation op,RouteKey k,WalkOffer? o,bool enabled=false)=>
+        BeginWalk(op,WalkPlan.Crystals,k,o,enabled);
+
+    // All observations below come from the host. No item grant, debit or scene is initiated here.
+    public sealed record CrystalBalance(int Item,int? BeforeBH,int? AfterBH,bool? Confirmed);
+    public sealed record CrystalExchange(int Npc,int Item,int Quantity,bool? EventMode,int? Result,bool? Debited);
+    public sealed record CrystalVisit(int Stage,WalkVisit Main,SceneVisit? Extra,bool? InteractionSucceeded,
+        int? PriorObject,bool? PriorSelectable,CrystalBalance? Balance,CrystalExchange? Trade);
+    public sealed record CrystalReceipt(string Id,CrystalVisit Event,string? PriorId);
+
+    private static bool CrystalObserved(RouteKey key,CrystalVisit? e)
+    {
+        if(e==null || !WalkPlan.Crystals.Step(key,e.Stage,e.Main))return false;
+        bool second(Appearance cast)=>e.Extra is {SeqZero:0} && SeenAt(e.Extra,key,e.Main.Visit.Target,cast);
+        if(e.Stage is 2 or 3 or 4 ? e.InteractionSucceeded!=true : e.InteractionSucceeded!=null)return false;
+        if(e.Stage is 3 or 4 ? e.PriorObject!=(e.Stage==3?2007415:2007416) || e.PriorSelectable!=false
+                             : e.PriorObject!=null || e.PriorSelectable!=null)return false;
+        if(e.Stage is >=2 and <=5)
+        {
+            // Conservative sample path only. The native getter reads BH but does not prove these deltas.
+            var b=e.Stage switch {2=>0,3=>1,_=>2};
+            var a=e.Stage switch {2=>1,5=>0,_=>2};
+            if(e.Balance!=new CrystalBalance(2002012,b,a,true))return false;
+        }
+        else if(e.Balance!=null)return false;
+        if(e.Stage==5 ? e.Trade!=new CrystalExchange(1018112,2002012,2,true,1,true) : e.Trade!=null)return false;
+        return e.Stage switch
+        {
+            4=>second(new(28,[],[],[])),
+            5=>second(new(37,[new(1018111,6481755,180,29),new(1018113,6481757,180,30)],[],[])),
+            6=>second(new(41,[],[],[1258])),
+            _=>e.Extra==null
+        };
+    }
+
+    private static object CrystalRequest(Operation op,RouteKey k,CrystalVisit e,string? prior)=>
+        new {kind="crystal-event",op.CharacterId,k,e,prior};
+
+    // Recheck a committed, successful event for the previous stage, including the exact attempt.
+    private bool CrystalPrior(SaveState state,Operation op,RouteKey k,int stage,CrystalReceipt? r)
+    {
+        if(stage==1)return r==null;
+        if(r?.Event==null || r.Event.Stage!=stage-1 || !CrystalObserved(k,r.Event))return false;
+        var row=AfterContactRecord<QuestOutcome>(state,op,r.Id,CrystalRequest(op,k,r.Event,r.PriorId));
+        return row is {Accepted:true,Cleared:false,Reward:null,QuestId:67881,Entry.Quest:67881} && row.Entry.Seq==stage;
+    }
+
+    public QuestOutcome CrystalEvent(Operation op,RouteKey k,CrystalVisit? e,CrystalReceipt? previous,bool enabled=false)
+    {
+        if(!enabled || e==null || !SameRoute(op,k,e.Stage) || !CrystalObserved(k,e))
+            return Refuse("talk",k?.Quest??0,"missing-observed-event");
+        int stage=e.Stage;
+        var target=e.Main.Visit.Target;
+        string label=stage is 2 or 3 or 4?"interact":stage==5?"trade":"talk";
+        return store.Mutate(op,CrystalRequest(op,k,e,previous?.Id),state=>
+        {
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var rules=QRules();
+            var id=k.Quest;
+            if(!CrystalPrior(state,op,k,stage,previous) || rules.Catalog.Find(id) is not { } q ||
+               c.ClientQuests is not { } log || log.Completed.Contains(id) || !log.Active.TryGetValue(id,out var p) ||
+               p.Seq!=stage || p.Counters.Count!=0 || p.Credited!=null || q.NextSeq(stage)!=stage+1 ||
+               q.Step(stage+1) is not {Qty:<=1,Kills.Count:0} ||
+               q.Step(stage) is not {Qty:<=1,TodoCounter:null,Kills.Count:0,EmoteIds.Count:0,ActionIds.Count:0,
+                                     QuestBattleId:0,DutyClearCfcId:null} st)
+                return Refuse(label,id,"missing-prior-or-step");
+            if(stage==5)
+            {
+                if(st.Type!="unresolved" || !st.TargetNpcs.SequenceEqual([1018112]) || q.Step(6)?.Type!="talk")
+                    return Refuse(label,id,"unexpected-trade");
+                p.Seq=6;
+                return new QuestOutcome(label,id,true,null,QuestRules.View(id,p),false,false,null,[],p.Slot);
+            }
+            bool touch=stage is 2 or 3 or 4;
+            if(touch ? st.Type!="interact-eobj" || !st.TargetEobjPlacements.Contains((target.Npc,target.Level))
+                     : st.Type!="talk")return Refuse(label,id,"wrong-objective");
+            var (ok,why,entry)=touch?rules.Interact(log,q,target.Npc,target.Level,0):rules.Talk(log,q,target.Npc);
+            return ok?new QuestOutcome(label,id,true,null,entry,false,false,null,[],entry!.Slot)
+                     :Refuse(label,id,why??"failed-event");
+        });
+    }
+
+    public sealed record CrystalBattle(P.Entry Admission,S.Result Result,string ConversationId);
+    private bool CrystalMatch(Operation op,RouteKey k,int stage,CrystalBattle? battle)=>
+        battle is {Admission.Registered:{Stage:8} t} && k?.Quest==67881 && SameRoute(op,k,stage,t) &&
+        P.SameVictory(t.Session,8,battle.Admission,battle.Result,true);
+
+    private static object CrystalVictoryRequest(Operation op,RouteKey k,CrystalBattle battle)=>
+        new {kind="crystal-duty",op.CharacterId,k,battle};
+
+    public S.Ack CrystalWon(Operation op,RouteKey k,CrystalBattle? battle,CrystalReceipt? last,bool enabled=false)
+    {
+        if(!enabled || !CrystalMatch(op,k,8,battle) || last==null || battle!.ConversationId!=last.Id)
+            return S.Refused("missing-entry-or-victory");
+        return store.Mutate(op,CrystalVictoryRequest(op,k,battle),state=>
+        {
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            if(!CrystalPrior(state,op,k,8,last) || QRules().Catalog.Find(k.Quest) is not { } q ||
+               c.ClientQuests is not { } log || log.Completed.Contains(k.Quest) ||
+               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=8)
+                return S.Refused("missing-final-conversation");
+            return S.Victory(op,q,p,battle.Admission.Registered.Session,battle.Result,true);
+        });
+    }
+
+    public QuestOutcome CrystalPay(Operation op,RouteKey k,CrystalBattle? battle,string victoryId,WalkVisit? v,
+                                   T.Proof? proof,bool enabled=false)
+    {
+        if(!enabled || !CrystalMatch(op,k,255,battle) || proof==null || proof.Last!=battle!.Admission.Registered ||
+           !WalkPlan.Crystals.Report(k,v,proof,null) || !T.Allows(op,proof.Last.Session,QRules().Catalog.Find(k.Quest)!,proof,true))
+            return Refuse("complete",k?.Quest??0,"missing-report");
+        return store.Mutate(op,new {kind="crystal-pay",op.CharacterId,k,battle,victoryId,v,proof},state=>
+        {
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var won=AfterContactRecord<S.Ack>(state,op,victoryId,CrystalVictoryRequest(op,k,battle));
+            if(won is not {Accepted:true,Checkpoint:null,Entry:{Quest:67881,Seq:255}})
+                return Refuse("complete",k.Quest,"missing-committed-victory");
+            return PayObservedDuty(c,k.Quest,proof.Npc,proof.Choice);
+        });
+    }
+}
