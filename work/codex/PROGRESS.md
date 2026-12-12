@@ -1,6 +1,8 @@
 # 任務 25 進度
 
-依據 handbook 5ddf4a1。[全版本 5,239 個具名任務的相容重播](expansion-handoff/stable-books/STATUS.md)。參考來源見 [R10 核對摘要](reference/task25.md)。下一項：[67747 的 0→1→2 互動重播](hw-base/relic-scene-route/STATUS.md)已通過，[67748](hw-base/relic-first-step/STATUS.md) 已用模擬對話驗至 255，[六版兩站盤點](expansion-handoff/two-step-scope/STATUS.md)另列出 69428 與新生 8 個數量為零的候選。[26 個兩站候選](hw-base/two-step-scenes/STATUS.md)已有 4 個一般結算與 [6 個附加效果的離線條件](hw-base/quest-unlocks/STATUS.md)，[67087、69428 的職業資格](expansion-handoff/class-job-identity/STATUS.md)已核實，正式 JobData 缺職業 8–18，[66543 等 8 筆的零數量任務](arr-post/two-step-zero/STATUS.md)已驗，[跨區標點](expansion-handoff/quest-link-markers/STATUS.md)覆蓋 809 個任務，[砂之家 4 個門](arr-post/waking-sands-doors/STATUS.md)已對回 71 個步驟，[66711 五人對話](arr-post/five-sages/STATUS.md)已重現首人即推進的問題，[5 個三人對話](arr-post/three-talks/STATUS.md)亦重現相同情形，66614 場景仍 OPEN。[9 個兩站事件物品交件](hw-base/two-step-trades/STATUS.md)已驗收據防護，[另 3 個交易與選單](hw-base/ordinary-trades/STATUS.md)已核對實際材料數及缺件，67279 等仍缺原生取得與核銷證據。[70058 的離場與返場](arr-post/ultima-evidence/STATUS.md)已分離 1053 手動退出與 5061 的戰鬥結果，後者仍待同場確認。Claude Code 可同步驗 ARR 58、61、830 首次入場及尾王勝利事件。所有交付均為預設關閉提案，原版實機另驗。
+依據 handbook 5ddf4a1。[本輪 R10 來源、14 份修補的重播與實機優先順序](reference/r10-task25-replay/STATUS.md)・[5,239 筆相容重播](expansion-handoff/stable-books/STATUS.md)・[前次 R10 索引](reference/task25.md)。
+
+**下一項**　查 66614 階段 3 的三個監聽者與場景 16–18，缺乏獨立依據時維持 OPEN。續查跨版本多目標對話有無首人誤推進。所有交付均預設關閉，原版實機另驗。Claude Code 可優先驗 66711、66245、66433 的首人對話，以及 58、61、830 第一次進入的落點。
 
 |項目|狀態|下一步或交付依據|
 |---|---|---|
@@ -76,3 +78,7 @@
 |十二條新職鏈|153 筆定義可載入，未註冊|[逐職業、階段與接取測試](expansion-handoff/job-quests/README.md)、[職業資格重播](expansion-handoff/job-eligibility/README.md)、[818 個新增職業門檻整合重播](expansion-handoff/story-eligibility-combined/README.md)、[六個載入失敗的補充定義](expansion-handoff/arr-kill-load/README.md)、[1,179 個任務的固定經驗](expansion-handoff/quest-experience/README.md)、[1,258 個任務的物品獎勵整本比對](expansion-handoff/reward-catalog/README.md)、[20 個指定動作階段](expansion-handoff/job-objectives/README.md)、[47 個戰鬥入口](expansion-handoff/job-battle-steps/STATUS.md)|
 |曉月無人島採集|採材到製作已重播，逐點生成待核對|[採集列、工具與材料流轉](ew-base/system-round3/README.md)|
 |目標顯示|1,249 個任務的 5,480 個勾選分支與顯示參數已核對|[逐任務指令與適用限制](expansion-handoff/objective-display/README.md)、[R10 三組情境對照](expansion-handoff/r10-roundcheck/objective-counters/README.md)、[兩個顯示參數](expansion-handoff/objective-args/README.md)、[正式任務紀錄](expansion-handoff/objective-work/README.md)、[旗標、組合計數與物品數](expansion-handoff/objective-items/README.md)、[九個行會入門任務](expansion-handoff/objective-guilds/README.md)|
+|新生對話|已交提案，66614 選場 OPEN|[五人進度](arr-post/five-sages/STATUS.md)、[三人進度](arr-post/three-talks/STATUS.md)、[8 個零數量任務](arr-post/two-step-zero/STATUS.md)|
+|任務標點與移動|已交比對器，真實抵達 OPEN|[809 個任務](expansion-handoff/quest-link-markers/STATUS.md)、[砂之家 4 扇門](arr-post/waking-sands-doors/STATUS.md)、[70058 返場](arr-post/ultima-evidence/STATUS.md)|
+|六版兩站任務|494 筆分組，服務與實機範圍分列|[跨版索引](expansion-handoff/two-step-scope/STATUS.md)、[職業條件](expansion-handoff/class-job-identity/STATUS.md)、[蒼天 26 筆](hw-base/two-step-scenes/STATUS.md)、[6 筆額外效果](hw-base/quest-unlocks/STATUS.md)|
+|蒼天交易與聖靈武器|已交規則，原生取得與核銷 OPEN|[67747](hw-base/relic-scene-route/STATUS.md)、[67748](hw-base/relic-first-step/STATUS.md)、[9 個事件物品](hw-base/two-step-trades/STATUS.md)、[3 組交易及選單](hw-base/ordinary-trades/STATUS.md)|
