@@ -119,3 +119,4 @@
 |73 場的實體入場|已交提案，實機 OPEN|[入場與選單核對](expansion-handoff/duty-physical-entry/STATUS.md)|
 |私人住宅庭院雇員|已交提案，實機 OPEN|[庭院雇員與證書](systems/housing/round25-staff/STATUS.md)|
 |陸行鳥廣場追加挑戰|已交提案，實機 OPEN|[兩台機台追加挑戰](systems/gold-saucer/round25-challenge/STATUS.md)|
+|跨版本交件容量|已交提案，實機 OPEN|[背包容量預演](expansion-handoff/quest-item-plan/STATUS.md)|

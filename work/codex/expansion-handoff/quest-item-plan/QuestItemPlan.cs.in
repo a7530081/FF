@@ -1,0 +1,97 @@
+using System.Text.Json;
+namespace Reimagined.Runs;
+
+/// <summary>Unregistered capacity query. A fit does not authorize a claim, or transfer any inventory.</summary>
+public static class QuestItemPlan
+{
+    public sealed record Result(bool Fits, string? Reason, IReadOnlyList<SlotChange> Preview);
+    private sealed record Line(int Item, int Count, bool Hq, bool CanHq, int Stain, ItemRow? CapacityRow=null);
+    private sealed record Plan(int Receiver, Line[] Fixed, Line[] Choice);
+    private static readonly Dictionary<int,Plan> Known = new()
+    {
+{{ROWS}}
+    };
+
+    // QuestCatalog retains only id and quantity. Compare the host's matching raw definition as well.
+    private static bool Matches(Line[] entries, IReadOnlyList<QuestRewardItemDef> book, JsonElement raw,
+                                bool optional)
+    {
+        if (raw.ValueKind != JsonValueKind.Array || entries.Length != raw.GetArrayLength() || entries.Length != book.Count)
+            return false;
+        for (int i=0;i<entries.Length;i++)
+        {
+            var a=entries[i];
+            var r=raw[i];
+            if (a.Item<=19 || a.Count<=0 || a.Stain!=0 || a.Item!=book[i].ItemId || a.Count!=book[i].Count ||
+                (a.Hq && !a.CanHq) || (!optional && a.CanHq) ||
+                r.GetProperty("itemId").GetInt32()!=a.Item || r.GetProperty("count").GetInt32()!=a.Count)
+                return false;
+            if (r.TryGetProperty("stain",out var dye) ? dye.GetInt32()!=0 : !optional) return false;
+            if (optional)
+            {
+                if (r.GetProperty("hq").GetBoolean()!=a.Hq) return false;
+            }
+            else if (r.TryGetProperty("hq",out _)) return false;
+        }
+        return true;
+    }
+
+    private static bool Bound(Plan p, QuestDef q, JsonElement raw)
+    {
+        try
+        {
+            if (raw.GetProperty("questId").GetInt32()!=q.Id ||
+                raw.GetProperty("receiver").GetProperty("enpcBaseId").GetInt32()!=p.Receiver) return false;
+            var rw=raw.GetProperty("rewards");
+            return Matches(p.Fixed,q.Rewards.Items,rw.GetProperty("items"),false) &&
+                   Matches(p.Choice,q.Rewards.OptionalItems,rw.GetProperty("optionalItems"),true);
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or KeyNotFoundException or FormatException)
+        { return false; }
+    }
+
+    // Inputs are host-owned in-memory snapshots for the same character. There is no receipt or commit path.
+    public static Result Preview(InventoryRules items, ClientInventory source, QuestRules quests, ClientQuestLog log,
+        IReadOnlyCollection<int> rewarded, JsonElement definition, int id, int npc, int choice, bool enabled=false, bool capacitySupplement=false)
+    {
+        static Result No(string why) => new(false,why,Array.Empty<SlotChange>());
+        if (!enabled) return No("disabled");
+        if (!Known.TryGetValue(id,out var p)) return No("unverified-or-no-items");
+        if (items is null || source is null || quests is null || log is null || rewarded is null ||
+            quests.Catalog.Find(id) is not { } q || q.Id!=id || npc<=0 || npc!=p.Receiver || q.ReceiverNpc!=npc ||
+            log.Completed.Contains(id) || rewarded.Contains(id) ||
+            !log.Active.TryGetValue(id,out var progress) || progress.Seq!=255 ||
+            quests.CompleteBlock(log,q,npc) is not null)
+            return No("not-pending");
+        if (p.Choice.Length==0 ? choice!=-1 : choice<0 || choice>=p.Choice.Length)
+            return No("choice");
+        if (!Bound(p,q,definition)) return No("definition-mismatch");
+
+        var copy=source.Clone();
+        var diff=new Dictionary<(int Container,int Slot),SlotChange>();
+        foreach (var a in p.Fixed.Concat(choice<0 ? Array.Empty<Line>() : new[]{p.Choice[choice]}))
+        {
+            var rules=items;
+            var item=items.Items.Find(a.Item);
+            if (item is null)
+            {
+                // Never expose an augmented catalog. It exists for this capacity check only.
+                if (!capacitySupplement || a.CapacityRow is not { } local || local.Id!=a.Item) return No("missing-item");
+                item=local;
+                rules=new InventoryRules(new ItemCatalog(items.Items.Rows.Values.Append(local),
+                    new Dictionary<int,string[]>(),items.Items.StartingWeapons));
+            }
+            if (item.Stack<=0 || (item.Unique && a.Count>1) || item.CanHq!=a.CanHq)
+                return No("incompatible-item");
+            long Quantity() => copy.All().Where(x=>x.Stack.ItemId==a.Item && x.Stack.Hq==a.Hq)
+                                        .Sum(x=>(long)x.Stack.Quantity);
+            long before=Quantity();
+            var result=rules.Add(copy,a.Item,a.Count,a.Hq);
+            if (!result.Accepted) return No(result.Reason ?? "capacity");
+            if (copy.Gil!=source.Gil || Quantity()-before!=a.Count || result.Changed.Count==0 ||
+                result.Changed.Any(s=>s.ItemId!=a.Item || s.Hq!=a.Hq)) return No("unexpected-change");
+            foreach (var s in result.Changed) diff[(s.Container,s.Slot)]=s;
+        }
+        return new(true,null,Array.AsReadOnly(diff.Values.OrderBy(s=>s.Container).ThenBy(s=>s.Slot).ToArray()));
+    }
+}

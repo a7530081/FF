@@ -1,0 +1,450 @@
+diff --git a/src/Reimagined.Runs/QuestItemPlan.cs b/src/Reimagined.Runs/QuestItemPlan.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/QuestItemPlan.cs
+@@ -0,0 +1,445 @@
++using System.Text.Json;
++namespace Reimagined.Runs;
++
++/// <summary>Unregistered capacity query. A fit does not authorize a claim, or transfer any inventory.</summary>
++public static class QuestItemPlan
++{
++    public sealed record Result(bool Fits, string? Reason, IReadOnlyList<SlotChange> Preview);
++    private sealed record Line(int Item, int Count, bool Hq, bool CanHq, int Stain, ItemRow? CapacityRow=null);
++    private sealed record Plan(int Receiver, Line[] Fixed, Line[] Choice);
++    private static readonly Dictionary<int,Plan> Known = new()
++    {
++        [67117]=new(1012323,[],[new(10670,1,true,true,0),new(10712,1,true,true,0),new(10754,1,true,true,0),new(10838,1,true,true,0),new(5825,5,false,false,0)]),
++        [67118]=new(1013036,[],[new(10796,1,true,true,0),new(10880,1,true,true,0),new(10922,1,true,true,0),new(5825,5,false,false,0)]),
++        [67120]=new(1011236,[],[new(10677,1,true,true,0),new(10719,1,true,true,0),new(10761,1,true,true,0),new(10845,1,true,true,0),new(5825,5,false,false,0)]),
++        [67121]=new(1011241,[],[new(10803,1,true,true,0),new(10887,1,true,true,0),new(10929,1,true,true,0),new(5825,5,false,false,0)]),
++        [67122]=new(1011231,[],[new(10684,1,true,true,0),new(10726,1,true,true,0),new(10768,1,true,true,0),new(10852,1,true,true,0),new(5825,5,false,false,0)]),
++        [67123]=new(1012340,[],[new(10810,1,true,true,0),new(10894,1,true,true,0),new(10936,1,true,true,0),new(5825,5,false,false,0)]),
++        [67125]=new(1012328,[],[new(5632,1,false,false,0),new(5672,1,false,false,0),new(5722,1,false,false,0)]),
++        [67127]=new(1011952,[],[new(10698,1,true,true,0),new(10740,1,true,true,0),new(10782,1,true,true,0),new(10866,1,true,true,0),new(5825,5,false,false,0)]),
++        [67128]=new(1012060,[],[new(10824,1,true,true,0),new(10908,1,true,true,0),new(10950,1,true,true,0),new(5825,5,false,false,0)]),
++        [67129]=new(1012060,[],[new(10705,1,true,true,0),new(10747,1,true,true,0),new(10789,1,true,true,0),new(10873,1,true,true,0),new(5825,5,false,false,0)]),
++        [67130]=new(1012364,[],[new(10831,1,true,true,0),new(10915,1,true,true,0),new(10957,1,true,true,0),new(5825,5,false,false,0)]),
++        [67132]=new(1012329,[],[new(5677,1,false,false,0),new(5682,1,false,false,0),new(5717,1,false,false,0)]),
++        [67133]=new(1012381,[new(12075,1,false,false,0)],[]),
++        [67137]=new(1013038,[],[new(10982,1,true,true,0),new(11006,1,true,true,0),new(11030,1,true,true,0),new(11054,1,true,true,0),new(11078,1,true,true,0)]),
++        [67140]=new(1012592,[new(10074,1,false,false,0)],[]),
++        [67141]=new(1012601,[],[new(5677,1,false,false,0),new(5672,1,false,false,0),new(5667,1,false,false,0)]),
++        [67145]=new(1011916,[],[new(10678,1,true,true,0),new(10720,1,true,true,0),new(10762,1,true,true,0),new(10846,1,true,true,0),new(5825,5,false,false,0)]),
++        [67146]=new(2005489,[],[new(10804,1,true,true,0),new(10888,1,true,true,0),new(10930,1,true,true,0),new(5825,5,false,false,0)]),
++        [67147]=new(1012625,[],[new(10699,1,true,true,0),new(10741,1,true,true,0),new(10783,1,true,true,0),new(10867,1,true,true,0),new(5825,5,false,false,0)]),
++        [67148]=new(1012629,[],[new(10825,1,true,true,0),new(10909,1,true,true,0),new(10951,1,true,true,0),new(5825,5,false,false,0)]),
++        [67149]=new(1011928,[],[new(10983,1,true,true,0),new(11007,1,true,true,0),new(11031,1,true,true,0),new(11055,1,true,true,0),new(11079,1,true,true,0)]),
++        [67155]=new(1012077,[],[new(10588,1,true,true,0),new(10600,1,true,true,0),new(10624,1,true,true,0),new(20392,1,true,true,0),new(5632,1,false,false,0)]),
++        [67156]=new(1012078,[],[new(10606,1,true,true,0),new(10594,1,true,true,0),new(10618,1,true,true,0),new(10666,1,true,true,0),new(5722,1,false,false,0)]),
++        [67157]=new(1012080,[],[new(10612,1,true,true,0),new(10630,1,true,true,0),new(10642,1,true,true,0),new(10648,1,true,true,0),new(5677,1,false,false,0)]),
++        [67158]=new(1012083,[],[new(10636,1,true,true,0),new(10654,1,true,true,0),new(10660,1,true,true,0),new(20393,1,true,true,0),new(5672,1,false,false,0)]),
++        [67161]=new(1013202,[],[new(10679,1,true,true,0),new(10721,1,true,true,0),new(10763,1,true,true,0),new(10847,1,true,true,0),new(5825,5,false,false,0)]),
++        [67162]=new(1012757,[],[new(10805,1,true,true,0),new(10889,1,true,true,0),new(10931,1,true,true,0),new(5825,5,false,false,0)]),
++        [67163]=new(1012694,[],[new(10700,1,true,true,0),new(10742,1,true,true,0),new(10784,1,true,true,0),new(10868,1,true,true,0),new(5825,5,false,false,0)]),
++        [67164]=new(1012698,[],[new(10826,1,true,true,0),new(10910,1,true,true,0),new(10952,1,true,true,0),new(5825,5,false,false,0)]),
++        [67170]=new(1012746,[new(12073,1,false,false,0)],[]),
++        [67172]=new(1012750,[],[new(10806,1,true,true,0),new(10890,1,true,true,0),new(10932,1,true,true,0),new(5825,5,false,false,0)]),
++        [67173]=new(1012753,[],[new(10701,1,true,true,0),new(10743,1,true,true,0),new(10785,1,true,true,0),new(10869,1,true,true,0),new(5825,5,false,false,0)]),
++        [67174]=new(1013332,[],[new(10827,1,true,true,0),new(10911,1,true,true,0),new(10953,1,true,true,0),new(5825,5,false,false,0)]),
++        [67184]=new(1012195,[new(12048,1,false,false,0)],[]),
++        [67191]=new(1012097,[],[new(10590,1,true,true,0),new(10602,1,true,true,0),new(10626,1,true,true,0),new(20396,1,true,true,0),new(5632,1,false,false,0)]),
++        [67192]=new(1012097,[],[new(10608,1,true,true,0),new(10596,1,true,true,0),new(10620,1,true,true,0),new(10668,1,true,true,0),new(5682,1,false,false,0)]),
++        [67193]=new(1012097,[],[new(10614,1,true,true,0),new(10632,1,true,true,0),new(10644,1,true,true,0),new(10650,1,true,true,0),new(5667,1,false,false,0)]),
++        [67194]=new(1012421,[],[new(10638,1,true,true,0),new(10656,1,true,true,0),new(10662,1,true,true,0),new(20397,1,true,true,0),new(5717,1,false,false,0)]),
++        [67200]=new(1014675,[],[new(5632,1,false,false,0),new(5677,1,false,false,0),new(5672,1,false,false,0),new(5667,1,false,false,0)]),
++        [67201]=new(1012802,[],[new(5682,1,false,false,0),new(5717,1,false,false,0),new(5722,1,false,false,0)]),
++        [67202]=new(2006364,[],[new(5677,1,false,false,0),new(5672,1,false,false,0),new(5667,1,false,false,0)]),
++        [67529]=new(1011192,[],[new(10680,1,true,true,0),new(10722,1,true,true,0),new(10764,1,true,true,0),new(10848,1,true,true,0),new(5825,5,false,false,0)]),
++        [67692]=new(1015978,[],[new(12844,1,false,true,0),new(12848,1,false,true,0),new(12852,1,false,true,0),new(12857,1,false,true,0)]),
++        [67698]=new(1016008,[],[new(20608,1,false,false,0),new(20609,1,false,false,0),new(5825,7,false,false,0)]),
++        [67699]=new(1016050,[new(13118,1,false,false,0),new(13774,1,false,false,0)],[new(20610,1,false,false,0),new(20611,1,false,false,0),new(20612,1,false,false,0),new(5825,7,false,false,0)]),
++        [67767]=new(1016535,[],[new(13742,1,false,true,0),new(13743,1,false,true,0)]),
++        [67768]=new(1016560,[new(14101,1,false,false,0)],[]),
++        [67771]=new(1016566,[],[new(13637,1,false,true,0),new(13638,1,false,true,0)]),
++        [67773]=new(1016579,[],[new(14388,1,false,false,0, new ItemRow(14388,"改良型獄炎劍",2,1,[0],[],38,60,240,1,4300079305,0,3,1,true,true,false)),new(14390,1,false,false,0, new ItemRow(14390,"改良型獄炎斧",3,13,[0],[1],44,60,240,1,4298899857,0,3,1,true,true,false)),new(14394,1,false,false,0, new ItemRow(14394,"改良型獄炎大劍",87,13,[0],[1],98,60,240,1,4295099869,0,3,1,true,true,false)),new(20418,1,false,false,0, new ItemRow(20418,"改良型獄炎刀",96,13,[0],[1],111,60,240,1,4295428249,4295428299,3,1,true,true,false)),new(5825,4,false,false,0)]),
++        [67774]=new(1016583,[],[new(14389,1,false,false,0, new ItemRow(14389,"改良型獄炎爪",1,13,[0],[1],41,60,240,1,4295033158,4295033208,3,1,true,true,false)),new(14391,1,false,false,0, new ItemRow(14391,"改良型天風槍",5,13,[0],[1],47,60,240,1,4298179061,0,3,1,true,true,false)),new(14393,1,false,false,0, new ItemRow(14393,"改良型洪潮波刃",84,13,[0],[1],93,60,240,1,4298245897,4298245947,3,1,true,true,false)),new(14401,1,false,false,0, new ItemRow(14401,"改良型獄炎盾",11,2,[1],[],38,60,240,1,4298178661,0,3,1,true,true,false)),new(5825,4,false,false,0)]),
++        [67775]=new(1016588,[],[new(14392,1,false,false,0, new ItemRow(14392,"改良型洪潮弓",4,13,[0],[1],50,60,240,1,4297720409,4297654970,3,1,true,true,false)),new(14395,1,false,false,0, new ItemRow(14395,"改良型洪潮火槍",88,13,[0],[1],96,60,240,1,4295100375,4295034931,3,1,true,true,false)),new(14397,1,false,false,0, new ItemRow(14397,"改良型暴冰法杖",7,13,[0],[1],55,60,240,1,4297786345,0,3,1,true,true,false)),new(14398,1,false,false,0, new ItemRow(14398,"改良型暴冰魔導書",10,13,[0],[1],69,60,240,1,4297524901,0,3,1,true,true,false)),new(5825,4,false,false,0)]),
++        [67776]=new(1016590,[],[new(14396,1,false,false,0, new ItemRow(14396,"改良型暴冰牧杖",9,13,[0],[1],53,60,240,1,4298244897,0,3,1,true,true,false)),new(14399,1,false,false,0, new ItemRow(14399,"改良型暴冰魔導典",98,13,[0],[1],29,60,240,1,8592492197,0,3,1,true,true,false)),new(14400,1,false,false,0, new ItemRow(14400,"改良型暴冰量天儀",89,13,[0],[1],99,60,240,1,4297787445,270583007383,3,1,true,true,false)),new(20419,1,false,false,0, new ItemRow(20419,"改良型暴冰刺劍",97,13,[0],[1],112,60,240,1,4296018173,4295756079,3,1,true,true,false)),new(5825,4,false,false,0)]),
++        [67777]=new(1013227,[],[new(20601,1,false,false,0),new(20602,1,false,false,0),new(20603,1,false,false,0),new(20605,1,false,false,0),new(5826,3,false,false,0)]),
++        [67778]=new(1016818,[],[new(20604,1,false,false,0),new(20606,1,false,false,0),new(20607,1,false,false,0),new(5826,3,false,false,0)]),
++        [67779]=new(1011935,[],[new(14136,1,false,true,0),new(14137,1,false,true,0),new(14138,1,false,true,0),new(14135,1,false,true,0),new(14134,1,false,true,0)]),
++        [67780]=new(1017011,[],[new(13637,5,false,true,0),new(13638,5,false,true,0)]),
++        [67783]=new(1012857,[new(15444,1,false,false,0),new(15830,1,false,false,0),new(15854,1,false,false,0)],[]),
++        [67877]=new(1017721,[],[new(16709,1,false,true,0),new(16712,1,false,true,0),new(16711,1,false,true,0),new(5825,1,false,false,0)]),
++        [67878]=new(1017724,[new(16818,1,false,false,0)],[]),
++        [67884]=new(1017762,[],[new(16710,1,false,true,0),new(16714,1,false,true,0),new(16713,1,false,true,0),new(5825,1,false,false,0)]),
++        [67886]=new(1017776,[new(16927,1,false,false,0)],[]),
++        [67889]=new(1018020,[],[new(16709,1,false,true,0),new(16712,1,false,true,0),new(16711,1,false,true,0),new(5825,1,false,false,0)]),
++        [67890]=new(1018026,[new(17635,1,false,false,0)],[]),
++        [67891]=new(1018033,[new(17631,1,false,false,0)],[]),
++        [67892]=new(1012395,[new(17629,1,false,false,0)],[]),
++        [67893]=new(1018041,[new(17491,1,false,false,0),new(17492,1,false,false,0),new(17493,1,false,false,0),new(17494,1,false,false,0)],[]),
++        [67894]=new(1018046,[new(17627,1,false,false,0),new(17628,1,false,false,0)],[]),
++        [67985]=new(1020347,[],[new(18049,1,true,true,0),new(18055,1,true,true,0),new(18061,1,true,true,0),new(18073,1,true,true,0),new(5678,3,false,false,0)]),
++        [67986]=new(1020333,[],[new(18067,1,true,true,0),new(18079,1,true,true,0),new(18085,1,true,true,0),new(5673,3,false,false,0)]),
++        [67987]=new(1020351,[],[new(18050,1,true,true,0),new(18056,1,true,true,0),new(18062,1,true,true,0),new(18074,1,true,true,0),new(5668,3,false,false,0)]),
++        [67988]=new(1020304,[],[new(18068,1,true,true,0),new(18080,1,true,true,0),new(18086,1,true,true,0),new(5718,3,false,false,0)]),
++        [67989]=new(1020361,[],[new(18033,1,true,true,0),new(18035,1,true,true,0),new(18039,1,true,true,0),new(18046,1,true,true,0),new(5723,3,false,false,0)]),
++        [67990]=new(1020337,[],[new(18034,1,true,true,0),new(18036,1,true,true,0),new(18038,1,true,true,0),new(18048,1,true,true,0),new(5723,3,false,false,0)]),
++        [67992]=new(1020374,[],[new(18053,1,true,true,0),new(18059,1,true,true,0),new(18065,1,true,true,0),new(18077,1,true,true,0),new(5633,3,false,false,0)]),
++        [67993]=new(1020379,[],[new(18071,1,true,true,0),new(18083,1,true,true,0),new(18089,1,true,true,0),new(5668,3,false,false,0)]),
++        [67995]=new(1020387,[],[new(18037,1,true,true,0),new(18040,1,true,true,0),new(18042,1,true,true,0),new(18043,1,true,true,0),new(5683,3,false,false,0)]),
++        [67996]=new(1020338,[],[new(18041,1,true,true,0),new(18044,1,true,true,0),new(18045,1,true,true,0),new(18047,1,true,true,0),new(5683,3,false,false,0)]),
++        [67997]=new(1020390,[],[new(18091,1,true,true,0),new(18092,1,true,true,0),new(18093,1,true,true,0),new(5673,3,false,false,0)]),
++        [67998]=new(1020526,[],[new(18094,1,true,true,0),new(18095,1,true,true,0),new(5678,3,false,false,0)]),
++        [68002]=new(1020525,[new(5668,3,false,false,0)],[]),
++        [68003]=new(1020434,[new(5718,3,false,false,0)],[]),
++        [68004]=new(1020436,[],[new(18052,1,true,true,0),new(18058,1,true,true,0),new(18064,1,true,true,0),new(18076,1,true,true,0),new(5633,3,false,false,0)]),
++        [68005]=new(1020454,[],[new(18070,1,true,true,0),new(18082,1,true,true,0),new(18088,1,true,true,0),new(5668,3,false,false,0)]),
++        [68007]=new(1020462,[],[new(18101,1,true,true,0),new(18102,1,true,true,0),new(18103,1,true,true,0),new(5678,3,false,false,0)]),
++        [68008]=new(1020465,[],[new(18104,1,true,true,0),new(18105,1,true,true,0),new(5673,3,false,false,0)]),
++        [68009]=new(1020472,[new(20306,1,false,false,0)],[]),
++        [68010]=new(1020476,[],[new(18051,1,true,true,0),new(18057,1,true,true,0),new(18063,1,true,true,0),new(18075,1,true,true,0),new(5673,3,false,false,0)]),
++        [68011]=new(1020483,[],[new(18069,1,true,true,0),new(18081,1,true,true,0),new(18087,1,true,true,0),new(5678,3,false,false,0)]),
++        [68014]=new(1023650,[],[new(18209,1,true,true,0),new(18215,1,true,true,0),new(18221,1,true,true,0),new(18233,1,true,true,0),new(5633,3,false,false,0)]),
++        [68015]=new(1019930,[],[new(18227,1,true,true,0),new(18239,1,true,true,0),new(18245,1,true,true,0),new(5668,3,false,false,0)]),
++        [68016]=new(1019939,[],[new(18207,1,true,true,0),new(18213,1,true,true,0),new(18219,1,true,true,0),new(18231,1,true,true,0),new(5673,3,false,false,0)]),
++        [68018]=new(1019956,[],[new(18206,1,true,true,0),new(18212,1,true,true,0),new(18218,1,true,true,0),new(18230,1,true,true,0),new(5668,3,false,false,0)]),
++        [68019]=new(1019958,[],[new(18224,1,true,true,0),new(18236,1,true,true,0),new(18242,1,true,true,0),new(5718,3,false,false,0)]),
++        [68020]=new(1019970,[],[new(27361,1,true,true,0),new(27362,1,true,true,0),new(5673,3,false,false,0)]),
++        [68021]=new(1019971,[],[new(18190,1,true,true,0),new(18192,1,true,true,0),new(18194,1,true,true,0),new(18204,1,true,true,0),new(5723,3,false,false,0)]),
++        [68022]=new(1019978,[],[new(18193,1,true,true,0),new(18196,1,true,true,0),new(18198,1,true,true,0),new(18199,1,true,true,0),new(5683,3,false,false,0)]),
++        [68023]=new(1019961,[],[new(18197,1,true,true,0),new(18200,1,true,true,0),new(18201,1,true,true,0),new(18203,1,true,true,0),new(5683,3,false,false,0)]),
++        [68024]=new(1019985,[],[new(18189,1,true,true,0),new(18191,1,true,true,0),new(18195,1,true,true,0),new(18202,1,true,true,0),new(5723,3,false,false,0)]),
++        [68025]=new(1019988,[],[new(18208,1,true,true,0),new(18214,1,true,true,0),new(18220,1,true,true,0),new(18232,1,true,true,0),new(5633,3,false,false,0)]),
++        [68026]=new(1019989,[],[new(18226,1,true,true,0),new(18238,1,true,true,0),new(18244,1,true,true,0),new(5668,3,false,false,0)]),
++        [68028]=new(1020007,[],[new(18205,1,true,true,0),new(18211,1,true,true,0),new(18217,1,true,true,0),new(18229,1,true,true,0),new(5678,3,false,false,0)]),
++        [68030]=new(1020020,[],[new(18363,1,true,true,0),new(18369,1,true,true,0),new(18375,1,true,true,0),new(18387,1,true,true,0),new(5673,3,false,false,0)]),
++        [68031]=new(1020283,[],[new(18381,1,true,true,0),new(18393,1,true,true,0),new(18399,1,true,true,0),new(5678,3,false,false,0)]),
++        [68033]=new(1023787,[],[new(18364,1,true,true,0),new(18370,1,true,true,0),new(18376,1,true,true,0),new(18388,1,true,true,0),new(5633,3,false,false,0)]),
++        [68034]=new(1020057,[new(5668,3,false,false,0)],[]),
++        [68036]=new(1020281,[],[new(27365,1,true,true,0),new(27366,1,true,true,0),new(5678,3,false,false,0)]),
++        [68037]=new(1020281,[],[new(18365,1,true,true,0),new(18371,1,true,true,0),new(18377,1,true,true,0),new(18389,1,true,true,0),new(5633,3,false,false,0)]),
++        [68038]=new(1020543,[],[new(18383,1,true,true,0),new(18395,1,true,true,0),new(18401,1,true,true,0),new(5668,3,false,false,0)]),
++        [68039]=new(1020501,[],[new(18349,1,true,true,0),new(18352,1,true,true,0),new(18354,1,true,true,0),new(18355,1,true,true,0),new(5683,3,false,false,0)]),
++        [68040]=new(1020501,[],[new(18353,1,true,true,0),new(18356,1,true,true,0),new(18357,1,true,true,0),new(18359,1,true,true,0),new(5683,3,false,false,0)]),
++        [68041]=new(1020544,[],[new(18345,1,true,true,0),new(18347,1,true,true,0),new(18351,1,true,true,0),new(18358,1,true,true,0),new(5723,3,false,false,0)]),
++        [68042]=new(1020679,[],[new(18346,1,true,true,0),new(18348,1,true,true,0),new(18350,1,true,true,0),new(18360,1,true,true,0),new(5723,3,false,false,0)]),
++        [68043]=new(1020682,[new(20555,1,false,false,0)],[new(18362,1,true,true,0),new(18368,1,true,true,0),new(18374,1,true,true,0),new(18386,1,true,true,0),new(5668,3,false,false,0)]),
++        [68044]=new(1019417,[],[new(18380,1,true,true,0),new(18392,1,true,true,0),new(18398,1,true,true,0),new(5718,3,false,false,0)]),
++        [68046]=new(1019417,[],[new(18519,1,true,true,0),new(18525,1,true,true,0),new(18531,1,true,true,0),new(18543,1,true,true,0),new(5673,3,false,false,0)]),
++        [68047]=new(1021625,[],[new(18537,1,true,true,0),new(18549,1,true,true,0),new(18555,1,true,true,0),new(5678,3,false,false,0)]),
++        [68048]=new(1021615,[],[new(18521,1,true,true,0),new(18527,1,true,true,0),new(18533,1,true,true,0),new(18545,1,true,true,0),new(5633,3,false,false,0)]),
++        [68049]=new(1021628,[],[new(18539,1,true,true,0),new(18551,1,true,true,0),new(18557,1,true,true,0),new(5668,3,false,false,0)]),
++        [68050]=new(1020539,[],[new(18517,1,true,true,0),new(18523,1,true,true,0),new(18529,1,true,true,0),new(18541,1,true,true,0),new(5678,3,false,false,0)]),
++        [68051]=new(1020540,[],[new(18535,1,true,true,0),new(18547,1,true,true,0),new(18553,1,true,true,0),new(5673,3,false,false,0)]),
++        [68052]=new(1020539,[new(20307,1,false,false,0)],[]),
++        [68053]=new(1021646,[new(20639,1,false,false,0)],[]),
++        [68056]=new(1020520,[new(20001,3,false,false,0)],[new(27369,1,true,true,0),new(27370,1,true,true,0),new(5668,3,false,false,0)]),
++        [68057]=new(1020232,[],[new(18509,1,true,true,0),new(18512,1,true,true,0),new(18513,1,true,true,0),new(18515,1,true,true,0),new(5683,3,false,false,0)]),
++        [68058]=new(1020239,[],[new(18502,1,true,true,0),new(18504,1,true,true,0),new(18506,1,true,true,0),new(18516,1,true,true,0),new(5723,3,false,false,0)]),
++        [68059]=new(1020519,[],[new(18505,1,true,true,0),new(18508,1,true,true,0),new(18510,1,true,true,0),new(18511,1,true,true,0),new(5683,3,false,false,0)]),
++        [68061]=new(1020265,[],[new(18520,1,true,true,0),new(18526,1,true,true,0),new(18532,1,true,true,0),new(18544,1,true,true,0),new(5633,3,false,false,0)]),
++        [68062]=new(1020441,[],[new(18538,1,true,true,0),new(18550,1,true,true,0),new(18556,1,true,true,0),new(5668,3,false,false,0)]),
++        [68063]=new(1020354,[],[new(18574,1,true,true,0),new(18575,1,true,true,0),new(18576,1,true,true,0),new(5678,3,false,false,0)]),
++        [68064]=new(1020567,[],[new(18577,1,true,true,0),new(18578,1,true,true,0),new(5673,3,false,false,0)]),
++        [68066]=new(1020578,[],[new(18518,1,true,true,0),new(18524,1,true,true,0),new(18530,1,true,true,0),new(18542,1,true,true,0),new(5668,3,false,false,0)]),
++        [68067]=new(1020827,[],[new(18536,1,true,true,0),new(18548,1,true,true,0),new(18554,1,true,true,0),new(5718,3,false,false,0)]),
++        [68068]=new(1020592,[],[new(18559,1,true,true,0),new(18560,1,true,true,0),new(18561,1,true,true,0),new(5673,3,false,false,0)]),
++        [68071]=new(1020630,[],[new(18674,1,true,true,0),new(18680,1,true,true,0),new(18686,1,true,true,0),new(18698,1,true,true,0),new(5668,3,false,false,0)]),
++        [68072]=new(1020608,[],[new(18692,1,true,true,0),new(18704,1,true,true,0),new(18710,1,true,true,0),new(5718,3,false,false,0)]),
++        [68075]=new(1020631,[],[new(27373,1,true,true,0),new(27374,1,true,true,0),new(5633,3,false,false,0)]),
++        [68076]=new(1020633,[],[new(18661,1,true,true,0),new(18664,1,true,true,0),new(18666,1,true,true,0),new(18667,1,true,true,0),new(5683,3,false,false,0)]),
++        [68077]=new(1020629,[],[new(18657,1,true,true,0),new(18659,1,true,true,0),new(18663,1,true,true,0),new(18670,1,true,true,0),new(5723,3,false,false,0)]),
++        [68078]=new(1022344,[],[new(18665,1,true,true,0),new(18668,1,true,true,0),new(18669,1,true,true,0),new(18671,1,true,true,0),new(5683,3,false,false,0)]),
++        [68079]=new(1020645,[],[new(18658,1,true,true,0),new(18660,1,true,true,0),new(18662,1,true,true,0),new(18672,1,true,true,0),new(5723,3,false,false,0)]),
++        [68080]=new(1020647,[],[new(18676,1,true,true,0),new(18682,1,true,true,0),new(18688,1,true,true,0),new(18700,1,true,true,0),new(5633,3,false,false,0)]),
++        [68081]=new(1020656,[],[new(18694,1,true,true,0),new(18706,1,true,true,0),new(18712,1,true,true,0),new(5668,3,false,false,0)]),
++        [68082]=new(1020660,[],[new(18677,1,true,true,0),new(18683,1,true,true,0),new(18689,1,true,true,0),new(18701,1,true,true,0),new(5633,3,false,false,0)]),
++        [68083]=new(1020665,[],[new(18695,1,true,true,0),new(18707,1,true,true,0),new(18713,1,true,true,0),new(5668,3,false,false,0)]),
++        [68084]=new(1021704,[],[new(18673,1,true,true,0),new(18679,1,true,true,0),new(18685,1,true,true,0),new(18697,1,true,true,0),new(5678,3,false,false,0)]),
++        [68085]=new(1021710,[],[new(18691,1,true,true,0),new(18703,1,true,true,0),new(18709,1,true,true,0),new(5673,3,false,false,0)]),
++        [68086]=new(1021717,[new(20568,1,false,false,0)],[new(18675,1,true,true,0),new(18681,1,true,true,0),new(18687,1,true,true,0),new(18699,1,true,true,0),new(5673,3,false,false,0)]),
++        [68087]=new(1021698,[],[new(18693,1,true,true,0),new(18705,1,true,true,0),new(18711,1,true,true,0),new(5678,3,false,false,0)]),
++        [68166]=new(1020079,[new(5718,3,false,false,0)],[]),
++        [68470]=new(1020011,[],[new(18223,1,true,true,0),new(18235,1,true,true,0),new(18241,1,true,true,0),new(5673,3,false,false,0)]),
++        [68471]=new(1020055,[],[new(18382,1,true,true,0),new(18394,1,true,true,0),new(18400,1,true,true,0),new(5668,3,false,false,0)]),
++        [68483]=new(1020232,[],[new(18501,1,true,true,0),new(18503,1,true,true,0),new(18507,1,true,true,0),new(18514,1,true,true,0),new(5723,3,false,false,0)]),
++        [68499]=new(1024103,[],[new(26886,1,false,false,0),new(26887,1,false,false,0),new(26888,1,false,false,0),new(26889,1,false,false,0),new(26890,1,false,false,0)]),
++        [68501]=new(1024112,[new(21317,1,false,false,0)],[]),
++        [68503]=new(1024102,[],[new(19827,1,false,true,0),new(19807,1,false,true,0),new(19813,1,false,true,0),new(5825,2,false,false,0)]),
++        [68505]=new(1024045,[],[new(19821,1,false,true,0),new(19812,1,false,true,0),new(19815,1,false,true,0),new(5825,2,false,false,0)]),
++        [68507]=new(1024057,[new(21278,1,false,false,0),new(26891,1,false,false,0)],[]),
++        [68508]=new(1019468,[new(21066,1,false,false,0)],[]),
++        [68559]=new(1019061,[new(9738,1,false,false,0)],[]),
++        [68562]=new(1024971,[],[new(22435,1,false,true,0),new(22432,1,false,true,0),new(22445,1,false,true,0),new(5825,2,false,false,0)]),
++        [68565]=new(1020622,[new(22469,1,false,false,0)],[new(26879,1,false,false,0),new(26880,1,false,false,0),new(26881,1,false,false,0)]),
++        [68606]=new(1025555,[],[new(26883,1,false,false,0),new(26882,1,false,false,0),new(26884,1,false,false,0),new(26885,1,false,false,0)]),
++        [68607]=new(2009475,[],[new(22435,1,false,true,0),new(23186,1,false,true,0),new(23188,1,false,true,0),new(22445,1,false,true,0),new(5825,2,false,false,0)]),
++        [68609]=new(1024999,[],[new(22447,2,false,true,0),new(22448,2,false,true,0),new(22449,2,false,true,0),new(22450,2,false,true,0),new(22451,2,false,true,0)]),
++        [68679]=new(1025597,[],[new(24276,1,false,true,0),new(24278,1,false,true,0),new(24277,1,false,true,0),new(24275,1,false,true,0),new(5825,2,false,false,0)]),
++        [68682]=new(1020539,[],[new(24274,1,false,true,0),new(24279,1,false,true,0),new(24280,1,false,true,0),new(5825,2,false,false,0)]),
++        [68716]=new(1026784,[],[new(24276,1,false,true,0),new(24278,1,false,true,0),new(24277,1,false,true,0),new(24275,1,false,true,0),new(5825,2,false,false,0)]),
++        [68718]=new(1026823,[],[new(24274,1,false,true,0),new(24279,1,false,true,0),new(24280,1,false,true,0),new(5825,2,false,false,0)]),
++        [68721]=new(1026990,[new(27969,1,false,false,0)],[]),
++        [68815]=new(1028924,[new(27903,1,false,false,0),new(26824,1,false,false,0)],[]),
++        [68816]=new(1028925,[new(26826,1,false,false,0)],[]),
++        [68817]=new(1028923,[new(26828,1,false,false,0)],[]),
++        [68823]=new(1029833,[new(26829,1,false,false,0)],[]),
++        [68829]=new(1028976,[new(26827,1,false,false,0)],[]),
++        [68832]=new(1029001,[new(26825,1,false,false,0)],[]),
++        [68839]=new(1027246,[new(26836,1,false,false,0)],[]),
++        [68840]=new(1028947,[new(26835,1,false,false,0)],[]),
++        [68841]=new(1028956,[new(26740,1,false,false,0),new(26741,1,false,false,0),new(26742,1,false,false,0),new(26743,1,false,false,0)],[]),
++        [68842]=new(1028970,[new(26837,1,false,false,0)],[]),
++        [68843]=new(1027654,[new(26839,1,false,false,0)],[]),
++        [68845]=new(1027656,[new(26838,1,false,false,0)],[]),
++        [68847]=new(1030535,[],[new(27853,2,false,true,0),new(27854,2,false,true,0),new(27855,2,false,true,0),new(27856,2,false,true,0),new(27994,3,false,false,0)]),
++        [68851]=new(1029573,[new(26845,1,false,false,0)],[]),
++        [68852]=new(1027672,[new(7569,3,false,false,0)],[]),
++        [68857]=new(1030610,[new(27295,1,false,false,0)],[]),
++        [68858]=new(1029167,[new(26847,1,false,false,0)],[]),
++        [68860]=new(1029190,[new(26850,1,false,false,0)],[]),
++        [68864]=new(1029194,[new(26849,1,false,false,0)],[]),
++        [68866]=new(1029221,[new(26851,1,false,false,0)],[]),
++        [68868]=new(1029223,[new(26846,1,false,false,0)],[]),
++        [68870]=new(1029231,[new(26848,1,false,false,0)],[]),
++        [68874]=new(1029249,[],[new(5784,3,false,false,0),new(5785,3,false,false,0),new(5773,3,false,false,0),new(27994,2,false,false,0)]),
++        [68878]=new(1030610,[],[new(27860,2,false,true,0),new(27861,2,false,true,0),new(27862,2,false,true,0),new(27863,2,false,true,0),new(27994,3,false,false,0)]),
++        [69145]=new(1029614,[new(26858,1,false,false,0)],[]),
++        [69147]=new(1029624,[new(26859,1,false,false,0)],[]),
++        [69149]=new(1029643,[new(26861,1,false,false,0)],[]),
++        [69151]=new(1029755,[new(26857,1,false,false,0)],[]),
++        [69153]=new(1029759,[],[new(5740,3,false,false,0),new(5736,3,false,false,0),new(5741,3,false,false,0),new(27994,2,false,false,0)]),
++        [69166]=new(1030171,[],[new(27866,2,false,true,0),new(27867,2,false,true,0),new(27868,2,false,true,0),new(27869,2,false,true,0),new(27994,3,false,false,0)]),
++        [69171]=new(1030216,[new(26868,1,false,false,0)],[]),
++        [69172]=new(1027462,[new(26870,1,false,false,0)],[]),
++        [69173]=new(1027296,[new(26872,1,false,false,0)],[]),
++        [69177]=new(1030253,[],[new(5795,3,false,false,0),new(5799,3,false,false,0),new(5804,3,false,false,0),new(27994,2,false,false,0)]),
++        [69187]=new(1030344,[new(25187,2,false,false,0)],[new(25197,3,false,false,0),new(25198,3,false,false,0),new(25190,3,false,false,0),new(25186,3,false,false,0)]),
++        [69188]=new(1030554,[new(25189,2,false,false,0)],[new(25197,3,false,false,0),new(25198,3,false,false,0),new(25190,3,false,false,0),new(25186,3,false,false,0)]),
++        [69189]=new(1030558,[new(25188,2,false,false,0)],[new(25197,3,false,false,0),new(25198,3,false,false,0),new(25190,3,false,false,0),new(25186,3,false,false,0)]),
++        [69190]=new(1031257,[new(23992,1,false,false,0),new(27904,1,false,false,0)],[]),
++        [69209]=new(1032121,[new(35716,1,false,false,0)],[new(27879,2,false,true,0),new(27880,2,false,true,0),new(27881,2,false,true,0),new(27882,2,false,true,0),new(27994,2,false,false,0)]),
++        [69211]=new(1031732,[],[new(27891,2,false,true,0),new(27883,2,false,true,0),new(27884,2,false,true,0),new(27994,2,false,false,0)]),
++        [69213]=new(1031739,[],[new(27887,2,false,true,0),new(27885,2,false,true,0),new(27886,2,false,true,0),new(27994,2,false,false,0)]),
++        [69215]=new(1031760,[],[new(27892,2,false,true,0),new(27888,2,false,true,0),new(27889,2,false,true,0),new(27890,2,false,true,0),new(27994,2,false,false,0)]),
++        [69217]=new(1031781,[new(28886,1,false,false,0)],[]),
++        [69298]=new(1032121,[],[new(27891,2,false,true,0),new(27883,2,false,true,0),new(27884,2,false,true,0),new(27994,2,false,false,0)]),
++        [69300]=new(1032503,[],[new(27887,2,false,true,0),new(27885,2,false,true,0),new(27886,2,false,true,0),new(27994,2,false,false,0)]),
++        [69302]=new(1032515,[],[new(27892,2,false,true,0),new(27888,2,false,true,0),new(27889,2,false,true,0),new(27890,2,false,true,0),new(27994,2,false,false,0)]),
++        [69303]=new(1027757,[],[new(35724,1,false,false,0),new(35725,1,false,false,0),new(35726,1,false,false,0),new(35727,1,false,false,0),new(35728,1,false,false,0)]),
++        [69304]=new(1032554,[],[new(26728,1,false,false,0),new(26729,1,false,false,0),new(26730,1,false,false,0)]),
++        [69308]=new(1033811,[],[new(29503,2,false,true,0),new(29498,2,false,true,0),new(29500,2,false,true,0),new(27994,2,false,false,0)]),
++        [69309]=new(1033817,[],[new(35717,1,false,false,0),new(35718,1,false,false,0),new(35719,1,false,false,0),new(5825,7,false,false,0)]),
++        [69310]=new(1033822,[],[new(35720,1,false,false,0),new(35721,1,false,false,0),new(35722,1,false,false,0),new(35723,1,false,false,0),new(5825,7,false,false,0)]),
++        [69312]=new(1033829,[],[new(29506,2,false,true,0),new(29501,2,false,true,0),new(29502,2,false,true,0),new(29504,2,false,true,0),new(27994,2,false,false,0)]),
++        [69316]=new(1033872,[],[new(29505,2,false,true,0),new(29497,2,false,true,0),new(29499,2,false,true,0),new(27994,2,false,false,0)]),
++        [69317]=new(1033884,[new(30868,1,false,false,0)],[]),
++        [69544]=new(1035350,[],[new(29497,3,true,true,0),new(29504,3,true,true,0),new(29506,3,true,true,0),new(5825,2,false,false,0)]),
++        [69546]=new(1035366,[],[new(29500,3,true,true,0),new(29499,3,true,true,0),new(29502,3,true,true,0),new(5825,2,false,false,0)]),
++        [69548]=new(1035386,[],[new(29503,3,true,true,0),new(29498,3,true,true,0),new(29505,3,true,true,0),new(29501,3,true,true,0),new(5825,2,false,false,0)]),
++        [69550]=new(1002694,[],[new(26728,1,false,false,0),new(26729,1,false,false,0),new(26730,1,false,false,0)]),
++        [69595]=new(1036344,[],[new(31898,3,true,true,0),new(31899,3,true,true,0),new(31905,3,true,true,0),new(5825,2,false,false,0)]),
++        [69597]=new(1036352,[],[new(31901,3,true,true,0),new(31903,3,true,true,0),new(31906,3,true,true,0),new(5825,2,false,false,0)]),
++        [69598]=new(1036376,[],[new(26728,1,false,false,0),new(26729,1,false,false,0),new(26730,1,false,false,0)]),
++        [69893]=new(1038578,[new(35666,1,false,false,0)],[]),
++        [69894]=new(1038586,[new(35668,1,false,false,0)],[]),
++        [69895]=new(1038679,[new(35671,1,false,false,0)],[]),
++        [69899]=new(1038718,[new(35667,1,false,false,0)],[]),
++        [69905]=new(1038608,[new(35669,1,false,false,0)],[]),
++        [69916]=new(1038780,[new(35676,1,false,false,0)],[]),
++        [69917]=new(1038796,[new(35678,1,false,false,0)],[]),
++        [69918]=new(1038817,[new(35851,1,false,false,0)],[]),
++        [69921]=new(1038856,[new(35680,1,false,false,0)],[]),
++        [69923]=new(1039883,[new(35681,1,false,false,0)],[]),
++        [69926]=new(1039906,[new(35679,1,false,false,0)],[]),
++        [69929]=new(1039931,[new(35677,1,false,false,0)],[]),
++        [69935]=new(1038876,[new(35686,1,false,false,0)],[]),
++        [69937]=new(1038903,[new(35688,1,false,false,0)],[]),
++        [69939]=new(1038927,[new(35690,1,false,false,0)],[]),
++        [69941]=new(1038935,[new(35691,1,false,false,0)],[]),
++        [69942]=new(1038944,[new(35689,1,false,false,0)],[]),
++        [69944]=new(1038588,[new(35687,1,false,false,0)],[]),
++        [69945]=new(1038992,[],[new(5765,2,false,false,0),new(5766,2,false,false,0),new(5770,2,false,false,0),new(5825,1,false,false,0)]),
++        [69955]=new(1039992,[new(35696,1,false,false,0)],[]),
++        [69957]=new(1039998,[new(35852,1,false,false,0),new(36160,1,false,false,0),new(36161,1,false,false,0)],[]),
++        [69959]=new(1040027,[new(35698,1,false,false,0)],[]),
++        [69961]=new(1040069,[new(35700,1,false,false,0)],[]),
++        [69962]=new(1040084,[new(35701,1,false,false,0)],[]),
++        [69964]=new(1040100,[new(35699,1,false,false,0)],[]),
++        [69967]=new(1040128,[new(35697,1,false,false,0)],[]),
++        [69975]=new(1039675,[new(35706,1,false,false,0)],[]),
++        [69977]=new(1039740,[new(35708,1,false,false,0)],[]),
++        [69979]=new(1040397,[new(35710,1,false,false,0)],[]),
++        [69981]=new(1040436,[new(35711,1,false,false,0)],[]),
++        [69982]=new(1040447,[new(35709,1,false,false,0)],[]),
++        [69984]=new(1040478,[new(35707,1,false,false,0)],[]),
++        [69989]=new(1039769,[],[new(5810,2,false,false,0),new(5812,2,false,false,0),new(5813,2,false,false,0),new(5825,1,false,false,0)]),
++        [70000]=new(1041189,[new(36002,1,false,false,0),new(35989,1,false,false,0),new(36370,1,false,false,0),new(36371,1,false,false,0)],[]),
++        [70062]=new(1039570,[new(37078,1,false,false,0),new(37079,1,false,false,0),new(37080,1,false,false,0),new(37081,1,false,false,0),new(37082,1,false,false,0)],[]),
++        [70063]=new(1039578,[new(44274,1,false,false,0)],[]),
++        [70064]=new(1039585,[],[new(36059,3,false,true,0),new(36063,3,false,true,0),new(36064,3,false,true,0),new(5825,2,false,false,0)]),
++        [70067]=new(1039607,[],[new(36059,3,false,true,0),new(36065,3,false,true,0),new(36066,3,false,true,0),new(5825,2,false,false,0)]),
++        [70069]=new(1039624,[],[new(33917,1,false,false,0),new(33921,1,false,false,0),new(33928,1,false,false,0),new(33929,1,false,false,0)]),
++        [70070]=new(2012837,[],[new(44282,1,false,false,0),new(44283,1,false,false,0),new(44284,1,false,false,0),new(44285,1,false,false,0),new(44286,1,false,false,0)]),
++        [70071]=new(1039645,[],[new(33918,1,false,false,0),new(33919,1,false,false,0),new(33920,1,false,false,0)]),
++        [70129]=new(1043800,[],[new(36075,3,false,true,0),new(36068,3,false,true,0),new(36071,3,false,true,0),new(36073,3,false,true,0),new(5825,2,false,false,0)]),
++        [70132]=new(1043836,[],[new(33917,1,false,false,0),new(33921,1,false,false,0),new(33928,1,false,false,0),new(33929,1,false,false,0)]),
++        [70134]=new(1043847,[],[new(33918,1,false,false,0),new(33919,1,false,false,0),new(33920,1,false,false,0)]),
++        [70136]=new(1039645,[],[new(36076,3,false,true,0),new(36069,3,false,true,0),new(36072,3,false,true,0),new(36074,3,false,true,0),new(5825,2,false,false,0)]),
++        [70208]=new(1044250,[],[new(38269,2,true,true,0),new(38261,2,true,true,0),new(38265,2,true,true,0),new(38267,2,true,true,0),new(5825,3,false,false,0)]),
++        [70209]=new(1044259,[],[new(33917,1,false,false,0),new(33921,1,false,false,0),new(33928,1,false,false,0),new(33929,1,false,false,0)]),
++        [70210]=new(1044270,[],[new(44275,1,false,false,0),new(44276,1,false,false,0),new(44277,1,false,false,0)]),
++        [70211]=new(1044284,[],[new(44278,1,false,false,0),new(44279,1,false,false,0),new(44280,1,false,false,0),new(44281,1,false,false,0)]),
++        [70212]=new(1037646,[],[new(38270,2,true,true,0),new(38262,2,true,true,0),new(38268,2,true,true,0),new(38266,2,true,true,0),new(5825,3,false,false,0)]),
++        [70213]=new(1044291,[],[new(33918,1,false,false,0),new(33919,1,false,false,0),new(33920,1,false,false,0)]),
++        [70271]=new(1043847,[],[new(38269,2,true,true,0),new(38261,2,true,true,0),new(38265,2,true,true,0),new(38267,2,true,true,0),new(5825,3,false,false,0)]),
++        [70272]=new(1045420,[],[new(33917,1,false,false,0),new(33921,1,false,false,0),new(33928,1,false,false,0),new(33929,1,false,false,0)]),
++        [70275]=new(1045452,[],[new(38270,2,true,true,0),new(38262,2,true,true,0),new(38268,2,true,true,0),new(38266,2,true,true,0),new(5825,3,false,false,0)]),
++        [70278]=new(1045757,[],[new(33918,1,false,false,0),new(33919,1,false,false,0),new(33920,1,false,false,0)]),
++        [70279]=new(1039645,[new(40701,1,false,false,0)],[]),
++        [70280]=new(1045628,[],[new(39869,2,true,true,0),new(39870,2,true,true,0),new(39877,2,true,true,0),new(5825,3,false,false,0)]),
++        [70281]=new(1045631,[],[new(33917,1,false,false,0),new(33921,1,false,false,0),new(33928,1,false,false,0),new(33929,1,false,false,0)]),
++        [70282]=new(1045648,[],[new(38076,1,false,false,0, new ItemRow(38076,"改良型月使禦敵戒指",43,12,[11, 12],[],59,90,630,1,65682,0,3,1,false,true,false)),new(38077,1,false,false,0, new ItemRow(38077,"改良型月使強攻戒指",43,12,[11, 12],[],84,90,630,1,65682,0,3,1,false,true,false)),new(38078,1,false,false,0, new ItemRow(38078,"改良型月使精準戒指",43,12,[11, 12],[],105,90,630,1,65682,0,3,1,false,true,false)),new(38079,1,false,false,0, new ItemRow(38079,"改良型月使治癒戒指",43,12,[11, 12],[],64,90,630,1,65682,0,3,1,false,true,false)),new(38080,1,false,false,0, new ItemRow(38080,"改良型月使詠咒戒指",43,12,[11, 12],[],63,90,630,1,65682,0,3,1,false,true,false))]),
++        [70283]=new(1045658,[],[new(33918,1,false,false,0),new(33919,1,false,false,0),new(33920,1,false,false,0)]),
++        [70284]=new(1045671,[],[new(39872,2,true,true,0),new(39873,2,true,true,0),new(39874,2,true,true,0),new(5825,3,false,false,0)]),
++        [70288]=new(1045699,[],[new(39871,2,true,true,0),new(39875,2,true,true,0),new(39876,2,true,true,0),new(39878,2,true,true,0),new(5825,3,false,false,0)]),
++        [70289]=new(1038588,[new(41469,1,false,false,0)],[]),
++        [70397]=new(1046508,[new(43476,1,false,false,0)],[]),
++        [70399]=new(1046517,[new(43478,1,false,false,0)],[]),
++        [70403]=new(1046723,[new(43481,1,false,false,0)],[]),
++        [70405]=new(1046744,[],[new(5754,2,false,false,0),new(5781,2,false,false,0),new(5785,2,false,false,0),new(27994,1,false,false,0)]),
++        [70409]=new(1046994,[new(43479,1,false,false,0)],[]),
++        [70412]=new(1046808,[],[new(5788,2,false,false,0),new(5797,2,false,false,0),new(5779,2,false,false,0),new(27994,1,false,false,0)]),
++        [70416]=new(1046613,[new(43486,1,false,false,0)],[]),
++        [70417]=new(1051455,[new(43488,1,false,false,0)],[]),
++        [70418]=new(1046619,[new(43490,1,false,false,0)],[]),
++        [70419]=new(1046628,[new(43491,1,false,false,0)],[]),
++        [70420]=new(1046877,[new(43489,1,false,false,0)],[]),
++        [70421]=new(1046878,[new(43487,1,false,false,0)],[]),
++        [70425]=new(1047504,[],[new(44094,2,false,true,0),new(44082,2,false,true,0),new(44083,2,false,true,0),new(44084,2,false,true,0),new(27994,1,false,false,0)]),
++        [70427]=new(1046864,[],[new(5793,2,false,false,0),new(5808,2,false,false,0),new(5742,2,false,false,0),new(27994,1,false,false,0)]),
++        [70433]=new(1047520,[new(43496,1,false,false,0)],[]),
++        [70434]=new(1047544,[new(43498,1,false,false,0)],[]),
++        [70435]=new(1047763,[new(43500,1,false,false,0)],[]),
++        [70436]=new(1047558,[new(44112,1,false,false,0)],[]),
++        [70437]=new(1047569,[new(43501,1,false,false,0)],[]),
++        [70438]=new(1047572,[new(43499,1,false,false,0)],[]),
++        [70439]=new(1047587,[new(43497,1,false,false,0)],[]),
++        [70443]=new(1047622,[],[new(5739,2,false,false,0),new(5790,2,false,false,0),new(5812,2,false,false,0),new(27994,1,false,false,0)]),
++        [70447]=new(1047742,[new(44324,1,false,false,0)],[]),
++        [70450]=new(1046967,[],[new(44086,2,false,true,0),new(44102,2,false,true,0),new(44089,2,false,true,0),new(44100,2,false,true,0),new(27994,1,false,false,0)]),
++        [70454]=new(1046996,[new(43506,1,false,false,0)],[]),
++        [70455]=new(1047002,[new(43508,1,false,false,0)],[]),
++        [70456]=new(1047034,[new(43510,1,false,false,0)],[]),
++        [70458]=new(1047062,[new(43511,1,false,false,0)],[]),
++        [70471]=new(1048075,[new(43516,1,false,false,0)],[]),
++        [70472]=new(1048080,[new(43518,1,false,false,0)],[]),
++        [70473]=new(1048094,[new(43520,1,false,false,0)],[]),
++        [70474]=new(1048103,[new(43519,1,false,false,0)],[]),
++        [70475]=new(1048173,[new(43521,1,false,false,0)],[]),
++        [70476]=new(1048113,[new(43517,1,false,false,0)],[]),
++        [70477]=new(1048120,[],[new(5762,2,false,false,0),new(5765,2,false,false,0),new(5768,2,false,false,0),new(27994,1,false,false,0)]),
++        [70478]=new(1048124,[],[new(44092,2,false,true,0),new(44097,2,false,true,0),new(44095,2,false,true,0),new(44076,2,false,true,0),new(27994,1,false,false,0)]),
++        [70481]=new(1048158,[],[new(44104,2,false,true,0),new(44098,2,false,true,0),new(44087,2,false,true,0),new(44090,2,false,true,0),new(44096,2,false,true,0)]),
++        [70487]=new(1047898,[],[new(5762,2,false,false,0),new(5765,2,false,false,0),new(5768,2,false,false,0),new(27994,1,false,false,0)]),
++        [70489]=new(1047929,[new(41758,2,false,false,0)],[]),
++        [70490]=new(1047947,[],[new(41769,3,false,false,0),new(41757,3,false,false,0),new(41761,3,false,false,0)]),
++        [70491]=new(1047966,[new(41760,2,false,false,0)],[]),
++        [70492]=new(1047986,[],[new(41769,3,false,false,0),new(41757,3,false,false,0),new(41761,3,false,false,0)]),
++        [70495]=new(1048022,[new(43592,1,false,false,0),new(44325,1,false,false,0)],[]),
++        [70780]=new(1052185,[],[new(44076,2,false,true,0),new(44095,2,false,true,0),new(44097,2,false,true,0),new(27994,1,false,false,0)]),
++        [70782]=new(1052213,[],[new(41757,1,false,false,0),new(41761,1,false,false,0),new(41768,1,false,false,0),new(41769,1,false,false,0)]),
++        [70784]=new(1051013,[],[new(44102,2,false,true,0),new(44092,2,false,true,0),new(44100,2,false,true,0),new(27994,1,false,false,0)]),
++        [70786]=new(1052267,[],[new(41758,1,false,false,0),new(41759,1,false,false,0),new(41760,1,false,false,0)]),
++        [70835]=new(1054140,[],[new(44104,2,false,true,0),new(44098,2,false,true,0),new(44087,2,false,true,0),new(44090,2,false,true,0),new(27994,1,false,false,0)]),
++        [70837]=new(1053844,[],[new(41757,1,false,false,0),new(41761,1,false,false,0),new(41768,1,false,false,0),new(41769,1,false,false,0)]),
++        [70839]=new(1053864,[],[new(44104,2,false,true,0),new(44098,2,false,true,0),new(44087,2,false,true,0),new(44090,2,false,true,0),new(27994,1,false,false,0)]),
++        [70842]=new(1054150,[],[new(41758,1,false,false,0),new(41759,1,false,false,0),new(41760,1,false,false,0)]),
++        [70900]=new(1054514,[],[new(44104,2,false,true,0),new(44098,2,false,true,0),new(44087,2,false,true,0),new(44090,2,false,true,0),new(27994,1,false,false,0)]),
++        [70902]=new(1054545,[],[new(41757,1,false,false,0),new(41761,1,false,false,0),new(41768,1,false,false,0),new(41769,1,false,false,0)]),
++        [70904]=new(1054916,[],[new(44104,2,false,true,0),new(44098,2,false,true,0),new(44087,2,false,true,0),new(44090,2,false,true,0),new(27994,1,false,false,0)]),
++        [70906]=new(1054569,[],[new(41758,1,false,false,0),new(41759,1,false,false,0),new(41760,1,false,false,0)]),
++        [70909]=new(1054628,[new(46148,1,false,false,0)],[]),
++    };
++
++    // QuestCatalog retains only id and quantity. Compare the host's matching raw definition as well.
++    private static bool Matches(Line[] entries, IReadOnlyList<QuestRewardItemDef> book, JsonElement raw,
++                                bool optional)
++    {
++        if (raw.ValueKind != JsonValueKind.Array || entries.Length != raw.GetArrayLength() || entries.Length != book.Count)
++            return false;
++        for (int i=0;i<entries.Length;i++)
++        {
++            var a=entries[i];
++            var r=raw[i];
++            if (a.Item<=19 || a.Count<=0 || a.Stain!=0 || a.Item!=book[i].ItemId || a.Count!=book[i].Count ||
++                (a.Hq && !a.CanHq) || (!optional && a.CanHq) ||
++                r.GetProperty("itemId").GetInt32()!=a.Item || r.GetProperty("count").GetInt32()!=a.Count)
++                return false;
++            if (r.TryGetProperty("stain",out var dye) ? dye.GetInt32()!=0 : !optional) return false;
++            if (optional)
++            {
++                if (r.GetProperty("hq").GetBoolean()!=a.Hq) return false;
++            }
++            else if (r.TryGetProperty("hq",out _)) return false;
++        }
++        return true;
++    }
++
++    private static bool Bound(Plan p, QuestDef q, JsonElement raw)
++    {
++        try
++        {
++            if (raw.GetProperty("questId").GetInt32()!=q.Id ||
++                raw.GetProperty("receiver").GetProperty("enpcBaseId").GetInt32()!=p.Receiver) return false;
++            var rw=raw.GetProperty("rewards");
++            return Matches(p.Fixed,q.Rewards.Items,rw.GetProperty("items"),false) &&
++                   Matches(p.Choice,q.Rewards.OptionalItems,rw.GetProperty("optionalItems"),true);
++        }
++        catch (Exception ex) when (ex is InvalidOperationException or KeyNotFoundException or FormatException)
++        { return false; }
++    }
++
++    // Inputs are host-owned in-memory snapshots for the same character. There is no receipt or commit path.
++    public static Result Preview(InventoryRules items, ClientInventory source, QuestRules quests, ClientQuestLog log,
++        IReadOnlyCollection<int> rewarded, JsonElement definition, int id, int npc, int choice, bool enabled=false, bool capacitySupplement=false)
++    {
++        static Result No(string why) => new(false,why,Array.Empty<SlotChange>());
++        if (!enabled) return No("disabled");
++        if (!Known.TryGetValue(id,out var p)) return No("unverified-or-no-items");
++        if (items is null || source is null || quests is null || log is null || rewarded is null ||
++            quests.Catalog.Find(id) is not { } q || q.Id!=id || npc<=0 || npc!=p.Receiver || q.ReceiverNpc!=npc ||
++            log.Completed.Contains(id) || rewarded.Contains(id) ||
++            !log.Active.TryGetValue(id,out var progress) || progress.Seq!=255 ||
++            quests.CompleteBlock(log,q,npc) is not null)
++            return No("not-pending");
++        if (p.Choice.Length==0 ? choice!=-1 : choice<0 || choice>=p.Choice.Length)
++            return No("choice");
++        if (!Bound(p,q,definition)) return No("definition-mismatch");
++
++        var copy=source.Clone();
++        var diff=new Dictionary<(int Container,int Slot),SlotChange>();
++        foreach (var a in p.Fixed.Concat(choice<0 ? Array.Empty<Line>() : new[]{p.Choice[choice]}))
++        {
++            var rules=items;
++            var item=items.Items.Find(a.Item);
++            if (item is null)
++            {
++                // Never expose an augmented catalog. It exists for this capacity check only.
++                if (!capacitySupplement || a.CapacityRow is not { } local || local.Id!=a.Item) return No("missing-item");
++                item=local;
++                rules=new InventoryRules(new ItemCatalog(items.Items.Rows.Values.Append(local),
++                    new Dictionary<int,string[]>(),items.Items.StartingWeapons));
++            }
++            if (item.Stack<=0 || (item.Unique && a.Count>1) || item.CanHq!=a.CanHq)
++                return No("incompatible-item");
++            long Quantity() => copy.All().Where(x=>x.Stack.ItemId==a.Item && x.Stack.Hq==a.Hq)
++                                        .Sum(x=>(long)x.Stack.Quantity);
++            long before=Quantity();
++            var result=rules.Add(copy,a.Item,a.Count,a.Hq);
++            if (!result.Accepted) return No(result.Reason ?? "capacity");
++            if (copy.Gil!=source.Gil || Quantity()-before!=a.Count || result.Changed.Count==0 ||
++                result.Changed.Any(s=>s.ItemId!=a.Item || s.Hq!=a.Hq)) return No("unexpected-change");
++            foreach (var s in result.Changed) diff[(s.Container,s.Slot)]=s;
++        }
++        return new(true,null,Array.AsReadOnly(diff.Values.OrderBy(s=>s.Container).ThenBy(s=>s.Slot).ToArray()));
++    }
++}
