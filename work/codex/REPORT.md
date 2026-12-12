@@ -1129,3 +1129,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [doh-FSH](takeover2/doh-FSH/STATUS.md)　13 件靜態核對，保留原工作樹狀態，場景仍待重驗。
 
 [open-aetheryte](takeover2/open-aetheryte/STATUS.md)　純資料替代，缺原複查。
+
+[open-chocobo](takeover2/open-chocobo/STATUS.md)　純資料替代，九筆驛站僅七筆有實例，未呼叫建置器。

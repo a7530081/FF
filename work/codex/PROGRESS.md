@@ -379,3 +379,4 @@
 |26 第二波 doh-BTN|靜態通過，實機 OPEN|[doh-BTN](takeover2/doh-BTN/STATUS.md)|
 |26 第二波 doh-FSH|靜態通過，實機 OPEN|[doh-FSH](takeover2/doh-FSH/STATUS.md)|
 |26 第二波 open-aetheryte|靜態通過，實機 OPEN|[open-aetheryte](takeover2/open-aetheryte/STATUS.md)|
+|26 第二波 open-chocobo|靜態通過，實機 OPEN|[open-chocobo](takeover2/open-chocobo/STATUS.md)|
