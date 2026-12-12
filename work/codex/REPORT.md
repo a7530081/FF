@@ -1295,3 +1295,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [連續範圍及雙目標](hw-base/forest-ranges/STATUS.md)　5,532 項檢查，108 段事件，六種雙目標交錯順序，兩次測試檔替換重試。
 
 [搜尋與抵達](hw-base/travel-contacts/STATUS.md)　2,121 項檢查，90 段、39 次領獎。搜尋位置、區域來源、表情及指定頻道另待實機。
+
+[查看與等待](hw-base/cave-trades/STATUS.md)　3,066 項檢查，156 段、42 次領獎。實際物品數量與扣量 OPEN。
