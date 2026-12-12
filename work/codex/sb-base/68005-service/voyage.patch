@@ -1,0 +1,141 @@
+diff --git a/src/Reimagined.Runs/VoyageJourney.cs b/src/Reimagined.Runs/VoyageJourney.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/VoyageJourney.cs
+@@ -0,0 +1,136 @@
++using S=Reimagined.Runs.StoryDuty;
++using P=Reimagined.Runs.PhysicalDuty;
++using T=Reimagined.Runs.DutyTurnIn;
++namespace Reimagined.Runs;
++
++public sealed partial class RunService
++{
++    // Observations from the host only. No event selection, travel, admission, or choice defaults.
++    public QuestOutcome TakeVoyage(Operation op,RouteKey k,OpeningVisit? e,bool? eligible,bool enabled=false)
++    {
++        if(!enabled || k?.Quest!=68005 || !SameRoute(op,k,0) || eligible is not true ||
++           e is not {AL:null,Flag:null,OfferScene:0,Offered:true,Accepted:true,Prompt:null,Visit.SeqZero:null} ||
++           !SeenAt(e.Visit,k,new(1020436,6847898,156,null),new(1,[],[],[])) ||
++           QRules().Catalog.Find(k.Quest) is not {IssuerNpc:1020436,IssuerTerritory:156} q ||
++           !q.Previous.SequenceEqual([68004]) || q.NextSeq(0)!=1)
++            return Refuse("accept",k?.Quest??0,"unconfirmed-offer");
++        return QuestAccept(op,k.Quest,1020436);
++    }
++
++    public QuestOutcome VoyageContact(Operation op,RouteKey k,int stage,WalkVisit? visit,
++                                       SceneVisit? movie,bool? confirmed,bool enabled=false)
++    {
++        if(!enabled || k?.Quest!=68005 || stage is not (1 or 3) || !SameRoute(op,k,stage) ||
++           confirmed is not true || visit is not {Visit.SeqZero:null,Markers:[],Hidden:[],AL:0,Flag:false,
++                                                  Action:null,ActionSucceeded:null,Yes:null})
++            return Refuse("talk",k?.Quest??0,"unconfirmed-dispatch");
++        var target=stage==1?new SceneActor(1020439,6844570,129,0):new SceneActor(1020447,6848073,680,11);
++        bool seen=stage==1
++            ? visit.Prompt==null && SeenAt(visit.Visit,k,target,new(2,[],[],[])) &&
++              movie is {SeqZero:null} && SeenAt(movie,k,target,new(7,[],[],[1398,1399]))
++            : movie==null && visit.Prompt==new P.Open(13,"LogMessageContentOpen",52,491) &&
++              SeenAt(visit.Visit,k,target,new(13,[],[1011887,1019541,1018509,1019542],[]));
++        if(!seen)return Refuse("talk",k.Quest,"wrong-scene");
++        return store.Mutate(op,new {kind="voyage-contact",op.CharacterId,k,stage,visit,movie},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var rules=QRules();
++            int id=k.Quest;
++            if(rules.Catalog.Find(id) is not { } q || c.ClientQuests is not { } log || log.Completed.Contains(id) ||
++               !log.Active.TryGetValue(id,out var p) || p.Seq!=stage || p.Counters.Count!=0 || p.Credited!=null ||
++               q.Step(stage) is not {Type:"talk",Qty:<=1,Kills.Count:0} || q.NextSeq(stage)!=stage+1 ||
++               q.Step(stage+1) is not {Type:"unresolved",Qty:<=1,Kills.Count:0})
++                return Refuse("talk",id,"unexpected-step");
++            var (ok,why,entry)=rules.Talk(log,q,target.Npc);
++            return ok?new QuestOutcome("talk",id,true,null,entry,false,false,null,[],entry!.Slot):Refuse("talk",id,why??"failed");
++        });
++    }
++
++    // Independent time-ordered observations on the same host attempt. The choice alone cannot mutate progress.
++    public sealed record VoyageBoard(SceneVisit Visit,int Stage,long Serial,bool? DefaultNo,bool? Yes);
++    public sealed record VoyageLand(RouteKey Key,int Stage,long Serial,long BoardSerial,int Slot,int Kind,int Source,
++        int Territory,int Bit,bool? PriorFlag,bool? Dispatched,bool? Arrived);
++    public QuestOutcome VoyageArrival(Operation op,RouteKey k,VoyageBoard? board,VoyageLand? land,bool enabled=false)
++    {
++        if(!enabled || k?.Quest!=68005 || !SameRoute(op,k,2) ||
++           board is not {Stage:2,Serial:>0,DefaultNo:true,Yes:true,Visit.SeqZero:null} ||
++           !SeenAt(board.Visit,k,new(1020442,6844573,129,6),new(8,[],[],[])) ||
++           land is not {Stage:2,Slot:5,Kind:1,Source:5020000,Territory:680,Bit:1,
++                        PriorFlag:false,Dispatched:true,Arrived:true} ||
++           land.Key!=k || land.BoardSerial!=board.Serial || land.Serial<=board.Serial)
++            return Refuse("talk",k?.Quest??0,"missing-boarding-or-arrival");
++        return store.Mutate(op,new {kind="voyage-land",op.CharacterId,k,board,land},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            int id=k.Quest;
++            if(QRules().Catalog.Find(id) is not { } q || c.ClientQuests is not { } log || log.Completed.Contains(id) ||
++               !log.Active.TryGetValue(id,out var p) || p.Seq!=2 || p.Counters.Count!=0 || p.Credited!=null ||
++               q.Step(2) is not {Type:"unresolved",Qty:<=1,Kills.Count:0} || q.NextSeq(2)!=3 ||
++               q.Step(3) is not {Type:"talk",Qty:<=1,Kills.Count:0})
++                return Refuse("talk",id,"unexpected-step");
++            p.Seq=3;
++            return new QuestOutcome("talk",id,true,null,QuestRules.View(id,p),false,false,null,[],p.Slot);
++        });
++    }
++
++    public S.Ack VoyageWon(Operation op,RouteKey k,P.Entry? entry,P.Display? display,S.Result? verdict,bool enabled=false)
++    {
++        if(!enabled || k?.Quest!=68005 || entry?.Registered is not {Stage:4,Cfc:238,Content:52,Zone:1142} t ||
++           !SameRoute(op,k,4,t) || !P.SameVictory(t.Session,4,entry,verdict,true) ||
++           P.MatchesDisplay(t.Session,4,display,true) is not true)
++            return S.Refused("unconfirmed-victory");
++        return StoryDutyWon(op,t.Session,verdict,true);
++    }
++
++    private static bool VoyageReturned(DirectBack? back)=>
++        back is {Victory:{ArriveAt:5,Evidence.Registered:{Stage:4,Cfc:238,Content:52,Zone:1142} t},
++                 Arrival:{Stage:5,SeqZero:null} a,BeforeScene:26,Movies:[1400,1401],MovieEnded:true} &&
++        a==new S.Arrival(t.Session,5,25,1,5020000,628,1,false,true,null);
++
++    public S.Ack VoyageBack(Operation op,RouteKey k,DirectBack? back,bool enabled=false)
++    {
++        if(!enabled || k?.Quest!=68005 || !VoyageReturned(back) ||
++           !SameRoute(op,k,5,back!.Victory.Evidence.Registered,back.Victory))
++            return S.Refused("unconfirmed-return");
++        return StoryDutyReturned(op,back.Arrival.Session,back.Victory,back.Arrival,true);
++    }
++
++    public QuestOutcome GiveVoyage(Operation op,RouteKey k,DirectBack? back,string id,SceneVisit? report,
++                                   T.Proof? p,bool enabled=false)
++    {
++        if(!enabled || k?.Quest!=68005 || string.IsNullOrWhiteSpace(id) || !VoyageReturned(back) ||
++           p is not {SeqZero:null,Choice:>=0 and <4} || p.Last!=back!.Victory.Evidence.Registered ||
++           !SameRoute(op,k,255,p.Last,back.Victory,id) || report is not {SeqZero:null} ||
++           !SeenAt(report,k,new(1020454,6848152,628,28),new(29,[],[],[])) ||
++           !T.Allows(op,back.Arrival.Session,QRules().Catalog.Find(k.Quest)!,p,true))
++            return Refuse("complete",k?.Quest??0,"unconfirmed-reward");
++        var active=back.Arrival.Session;
++        var arrival=back.Arrival;
++        var checkpoint=back.Victory;
++        return store.Mutate(op,new {kind="voyage-report",op.CharacterId,active,id,arrival,checkpoint,p,report},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(!CommittedArrival(state,op,active,id,checkpoint,arrival,255))
++                return Refuse("complete",k.Quest,"unknown-arrival");
++            return PayObservedDuty(c,k.Quest,p.Npc,p.Choice);
++        });
++    }
++
++    public QuestOutcome TakeAfterVoyage(Operation op,RouteKey k,OpeningVisit? offer,SceneVisit? cast,
++                                        bool? eligible,bool enabled=false)
++    {
++        var issuer=new SceneActor(1020450,6848147,628,null);
++        if(!enabled || k?.Quest!=68006 || !SameRoute(op,k,0) || eligible is not true ||
++           offer is not {Visit.SeqZero:0,AL:0,Flag:false,OfferScene:0,Offered:true,Accepted:true,Prompt:null} ||
++           cast is not {SeqZero:0} || !SeenAt(cast,k,issuer,new(1,[new(1020453,6848151,628,2),
++               new(1020451,6848150,628,0),new(1020452,6880137,628,1),new(1020454,6848152,628,3),
++               new(1021740,6880112,628,4)],[],[])) || !SeenAt(offer.Visit,k,issuer,new(2,[],[],[1402])) ||
++           QRules().Catalog.Find(k.Quest) is not {IssuerNpc:1020450,IssuerTerritory:628} q ||
++           !q.Previous.SequenceEqual([68005]) || q.NextSeq(0)!=1)
++            return Refuse("accept",k?.Quest??0,"unconfirmed-next");
++        return QuestAccept(op,k.Quest,issuer.Npc);
++    }
++}
