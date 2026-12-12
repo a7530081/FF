@@ -1,0 +1,128 @@
+namespace Reimagined.Runs;
+
+// Trusted host inputs only. The host owns session lifetime, first admission, the real victory
+// verdict and the durable receipt. No network dispatch, travel or payment is performed here.
+public static class StoryDuty
+{
+    public sealed record Active(string Owner,string Actor,int Quest,long Attempt,long Instance);
+    public sealed record Ticket(Active Session,int Stage,int Cfc,int Content,int Zone);
+    public sealed record Result(Ticket Registered,Ticket Entered,Ticket Reported,string Family,
+        int Listener,bool? Dispatched,bool? Won,bool? PriorFlag);
+    public sealed record Arrival(Active Session,int Stage,int Slot,int Kind,int Source,int Territory,
+        int Bit,bool? PriorFlag,bool? Dispatched,int? SeqZero);
+    public sealed record Win(string ReceiptId,Result Evidence,int ArriveAt);
+    public sealed record Ack(bool Accepted,string? Reason,QuestEntry? Entry,Win? Checkpoint);
+
+    private sealed record Rule(int Cfc,int Content,int Zone,int Slot,int? ReturnTerritory,int? ReturnSlot,
+        bool NeedsZero,int After,string AfterType);
+    private static readonly Dictionary<(int Quest,int Stage),Rule> ByStage=new()
+    {
+{{ROWS}}
+    };
+
+    private static bool Session(Operation op,Active a,QuestDef q) =>
+        !string.IsNullOrWhiteSpace(op.OwnerId) && !string.IsNullOrWhiteSpace(op.CharacterId) &&
+        a.Owner==op.OwnerId && a.Actor==op.CharacterId && a.Quest==q.Id && a.Attempt>0 && a.Instance>0;
+    private static bool Gate(QuestDef q,int stage) =>
+        q.Step(stage) is {Type:"unresolved",Qty:<=1,TodoCounter:null,Kills.Count:0,
+            EmoteIds.Count:0,ActionIds.Count:0,QuestBattleId:0,DutyClearCfcId:null};
+    private static bool Matches(QuestDef q,Active a,Result e,int stage,Rule rule)
+    {
+        if(e.Dispatched is not true || e.Won is not true || e.PriorFlag is not false ||
+           e.Family!="DIRECTOR_RESULT_ID_INSTANCE_CONTENT" || e.Listener!=rule.Slot ||
+           !q.InstanceCfcIds.Contains(rule.Cfc) || !Gate(q,stage)) return false;
+        var ticket=new Ticket(a,stage,rule.Cfc,rule.Content,rule.Zone);
+        if(e.Registered!=ticket || e.Entered!=ticket || e.Reported!=ticket) return false;
+        int previous=stage;
+        if(rule.ReturnTerritory!=null)
+        {
+            if(q.NextSeq(stage)!=stage+1 || !Gate(q,stage+1)) return false;
+            previous=stage+1;
+        }
+        // The next step in this projection must not require initializing any objective counters.
+        return q.NextSeq(previous)==rule.After &&
+            q.Step(rule.After) is {Qty:<=1,Kills.Count:0} next && next.Type==rule.AfterType;
+    }
+    private static bool Untouched(QuestProgress p) => p.Counters.Count==0 && p.Credited is null;
+    public static Ack Refused(string why)=>new(false,why,null,null);
+
+    public static Ack Victory(Operation op,QuestDef q,QuestProgress p,Active a,Result? e,bool enabled=false)
+    {
+        if(!enabled) return Refused("off");
+        if(!Session(op,a,q) || string.IsNullOrWhiteSpace(op.Id) || !Untouched(p) || e is null ||
+           !ByStage.TryGetValue((q.Id,p.Seq),out var rule) || !Matches(q,a,e,p.Seq,rule))
+            return Refused("unverified-result");
+        p.Seq=rule.ReturnTerritory is null ? rule.After : p.Seq+1;
+        return new(true,null,QuestRules.View(q.Id,p),rule.ReturnTerritory is null ? null : new Win(op.Id,e,p.Seq));
+    }
+
+    public static Ack Return(Operation op,QuestDef q,QuestProgress p,Active a,Win? win,Arrival? e,bool enabled=false)
+    {
+        if(!enabled) return Refused("off");
+        if(!Session(op,a,q) || !Untouched(p) || win?.Evidence is null || e is null ||
+           string.IsNullOrWhiteSpace(win.ReceiptId) || win.ReceiptId==op.Id || win.ArriveAt!=p.Seq ||
+           !ByStage.TryGetValue((q.Id,p.Seq-1),out var rule) || rule.ReturnTerritory==null ||
+           !Matches(q,a,win.Evidence,p.Seq-1,rule)) return Refused("unverified-checkpoint");
+        if(e.Session!=a || e.Stage!=p.Seq || e.Slot!=rule.ReturnSlot || e.Kind!=1 ||
+           e.Source!=5020000 || e.Territory!=rule.ReturnTerritory || e.Bit!=1 ||
+           e.PriorFlag is not false || e.Dispatched is not true ||
+           (rule.NeedsZero && (e.SeqZero is not (>=0 and <=255) || e.SeqZero==p.Seq)))
+            return Refused("unverified-arrival");
+        p.Seq=rule.After;
+        return new(true,null,QuestRules.View(q.Id,p),null);
+    }
+}
+
+public sealed partial class RunService
+{
+    // Optional read-only host ledger, populated only from a committed victory response.
+    // A recent SaveStore receipt takes precedence. Never take this delegate from a client.
+    private Func<StoryDuty.Active,string,StoryDuty.Win?>? archivedStoryDuty;
+    public void AttachStoryDutyArchive(Func<StoryDuty.Active,string,StoryDuty.Win?> lookup) =>
+        archivedStoryDuty=lookup ?? throw new ArgumentNullException(nameof(lookup));
+
+    private bool VerifiedStoryCheckpoint(SaveState state,StoryDuty.Active active,StoryDuty.Win? proof)
+    {
+        if(proof is null || string.IsNullOrWhiteSpace(proof.ReceiptId) || proof.ReceiptId.Length>128 ||
+           proof.ReceiptId.Contains('\0')) return false;
+        if(!state.Receipts.TryGetValue(active.Owner+"\0"+proof.ReceiptId,out var stored))
+            return archivedStoryDuty?.Invoke(active,proof.ReceiptId)==proof;
+        if(stored.CharacterId!=active.Actor || stored.ResultJson is null) return false;
+        try
+        {
+            var prior=System.Text.Json.JsonSerializer.Deserialize<StoryDuty.Ack>(stored.ResultJson,Json.Options);
+            return prior is { Accepted:true, Entry:not null } && prior.Entry.Quest==active.Quest &&
+                   prior.Entry.Seq==proof.ArriveAt && prior.Checkpoint==proof;
+        }
+        catch(System.Text.Json.JsonException) { return false; }
+    }
+
+    public StoryDuty.Ack StoryDutyWon(Operation op,StoryDuty.Active active,StoryDuty.Result? result,bool enabled=false) =>
+        StoreDuty(op,active,result,null,null,false,enabled);
+    public StoryDuty.Ack StoryDutyReturned(Operation op,StoryDuty.Active active,StoryDuty.Win? checkpoint,
+                                          StoryDuty.Arrival? arrival,bool enabled=false) =>
+        StoreDuty(op,active,null,checkpoint,arrival,true,enabled);
+
+    private StoryDuty.Ack StoreDuty(Operation op,StoryDuty.Active active,StoryDuty.Result? result,
+        StoryDuty.Win? checkpoint,StoryDuty.Arrival? arrival,bool returning,bool enabled)
+    {
+        if(!enabled) return StoryDuty.Refused("off");
+        if(string.IsNullOrWhiteSpace(op.Id) || op.Id.Contains('\0') || op.OwnerId is null || op.OwnerId.Contains('\0'))
+            return StoryDuty.Refused("invalid-operation");
+        if(active is null || active.Owner!=op.OwnerId || active.Actor!=op.CharacterId)
+            return StoryDuty.Refused("wrong-session");
+        return store.Mutate(op,new {kind="story-duty",op.CharacterId,active,result,checkpoint,arrival,returning},state=>
+        {
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            if(QRules().Catalog.Find(active.Quest) is not { } q || c.ClientQuests is not { } log ||
+               log.Completed.Contains(q.Id) || !log.Active.TryGetValue(q.Id,out var p))
+                return StoryDuty.Refused("not-active");
+            if(returning && !VerifiedStoryCheckpoint(state,active,checkpoint))
+                return StoryDuty.Refused("missing-committed-result");
+            return returning
+                ? StoryDuty.Return(op,q,p,active,checkpoint,arrival,true)
+                : StoryDuty.Victory(op,q,p,active,result,true);
+        });
+    }
+}
