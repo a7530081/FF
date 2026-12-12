@@ -1,0 +1,66 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    private bool gestureproofEnabled;
+    public void AttachGestureProof(bool enabled=false)=>gestureproofEnabled=enabled;
+    private bool GestureProofManaged(int id)=>gestureproofEnabled && id is 69959 or 69960 or 69961;
+    public sealed record GestureProofRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
+    private static readonly GestureProofRow[] GestureProofRows=[
+__ROWS__
+    ];
+    public sealed record GestureProofReceipt(RouteKey Key,string Event,GestureProofRow Row,int Area,int Count,bool? Prior,
+        bool? Confirmed,bool? Cancelled,bool? StageComplete=null,int? Item=null,int? Qty=null,bool? Escort=null,int? Emote=null,string? Channel=null,string? Digest=null,int? A=null,int? B=null,int? C=null,int? D=null,int? Film=null,int? Choice=null);
+    public QuestOutcome VisitGestureProof(Operation op,GestureProofReceipt e,Func<RouteKey,GestureProofReceipt?>? current,bool enabled=false)
+    {
+        var k=e.Key;var x=e.Row;
+        QuestOutcome No()=>Refuse("gestureproof",k.Quest,"missing-proof");
+        bool claim=x.Stage==255;
+        int? film=claim?2670+x.Id-69959:null;
+        int? item=x.Kind==8?2003234:null;
+        string? digest=x.Kind==23?(x.Stage==4?"__FOUR__":"__FIVE__"):null;
+        if(e.Digest!=digest || e.Channel!=(x.Kind==23?"say":null) ||
+           (x.Kind==2?e.Emote!=16:e.Emote!=null) ||
+           (x.Id==69959 && x.Stage>=5?e.Escort!=true:e.Escort!=null))return No();
+        if(!claim){
+            if(e.A!=null || e.B!=null || e.C!=null || e.D!=null)return No();
+        }else if(x.Id==69959){
+            if(e.A is not (>=1 and <=3) || e.B is not (>=1 and <=3) ||
+               e.C is not (>=1 and <=5) || e.D is not (1 or 2))return No();
+        }else if(e.A is not (1 or 2) || e.C!=null || e.D!=null ||
+                 (x.Id==69961?e.B is not (1 or 2):e.B!=null))return No();
+        if(!enabled || !GestureProofManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
+           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
+           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
+           e.Area!=x.Territory || x.Id!=k.Quest || !GestureProofRows.Contains(x) ||
+           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
+           e.Item!=item || (item.HasValue?e.Qty!=1:e.Qty!=null) ||
+           e.Film!=film || e.StageComplete==null)return No();
+        return store.Mutate(op,new{kind="gestureproof",e},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var log=LogOf(c);
+            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
+               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
+               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
+            var seen=p.Credited??[];
+            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
+            if(claim){
+                if(e.StageComplete!=true || e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
+                return PayGestureProof(c,k.Quest,x.Actor,e.Choice!.Value,true);
+            }
+            var group=GestureProofRows.Where(v=>v.Id==x.Id && v.Stage==x.Stage).ToArray();
+            if(e.Count!=seen.Count(i=>i>0) || seen.Contains(x.Slot+1))return No();
+            bool done=e.Count+1==group.Length;
+            if(done!=e.StageComplete)return No();
+            if(!done){
+                seen.Add(-k.Attempt);seen.Add(x.Slot+1);p.Credited=seen;
+                p.Counters["UI8AL"]=e.Count+1;
+                return new QuestOutcome("gestureproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+            }
+            QuestRules.Advance(q,p);
+            p.Credited=[-k.Attempt];
+
+            return new QuestOutcome("gestureproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+        });
+    }
+}
