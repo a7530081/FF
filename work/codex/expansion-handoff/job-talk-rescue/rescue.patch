@@ -1,0 +1,15 @@
+diff --git a/src/Reimagined.Runs/JobObjectEvents.cs b/src/Reimagined.Runs/JobObjectEvents.cs
+--- a/src/Reimagined.Runs/JobObjectEvents.cs
++++ b/src/Reimagined.Runs/JobObjectEvents.cs
+@@ -64,2 +64,4 @@
+             QuestRules.Advance(q,p);
++            if(rescueEnabled && e.Quest==68119 && e.Stage==2 && p.Seq==3)
++                p.PendingRescue=new(op.OwnerId,op.CharacterId,e.Attempt,e.Encounter,e.Quest,4,op.Id);
+             return p.Seq;
+diff --git a/src/Reimagined.Runs/JobRescue.cs b/src/Reimagined.Runs/JobRescue.cs
+--- a/src/Reimagined.Runs/JobRescue.cs
++++ b/src/Reimagined.Runs/JobRescue.cs
+@@ -12,2 +12,3 @@
+         (68100,6,23,1021888,397,6880061),
++        (68119,4,8,1021775,399,6872617),
+         (68103,3,14,1022191,613,6902019),

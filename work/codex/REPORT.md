@@ -1589,3 +1589,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [68099 廣場情報](expansion-handoff/job-planner-interview/STATUS.md)　六種順序 324 項檢查，餘 6 段。實機 OPEN。
 
 [69609 總部到達](expansion-handoff/job-headquarters-entry/STATUS.md)　三個候選 96 項檢查，餘 5 段。場景派發 OPEN。
+
+[68119 隔段救助](expansion-handoff/job-talk-rescue/STATUS.md)　11 路 284 項檢查，餘 4 段。正式派發 OPEN。
