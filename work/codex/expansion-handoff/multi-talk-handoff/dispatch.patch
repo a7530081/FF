@@ -1,0 +1,88 @@
+diff --git a/src/Reimagined.Runs/GroupDialogue.cs b/src/Reimagined.Runs/GroupDialogue.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/GroupDialogue.cs
+@@ -0,0 +1,83 @@
++namespace Reimagined.Runs;
++
++// Supplements the earlier opt-in proposals. Never register multiple handlers for the same stage.
++public static class GroupDialogue
++{
++    public sealed record Evidence(CheckedConversation.Receipt Talk,bool InMainArea=false,int CompletedCutscene=0);
++
++    public static bool Covers(int id,int seq) => (id,seq) is
++        (65855,2 or 7) or (66245 or 66433 or 66711 or 67189 or 67248 or 69928,1)
++        or (66614,3) or (66638 or 67198 or 67698 or 68064 or 68816,2) or (67159,1 or 2)
++        or (68087 or 69987,4) or (68089,6);
++
++    // Only direct primary-category matches are covered by the proposal. Unknown roles stay unverified.
++    public static bool DirectRole(int id,int job) => id switch
++    {
++        65855 => job==3,
++        66614 => job==25,
++        66638 => job==28,
++        67248 => job==31,
++        66245 or 66433 => job is >=1 and <=42 and not 36,
++        66711 or 67159 or 67189 or 67198 or 67698 or 68064 or 68087 or 68089 or 68816 or 69928 or 69987 =>
++            job is >=1 and <=7 or >=19 and <=35 or >=37 and <=42,
++        _ => false
++    };
++
++    public static string? Credit(QuestDef q, QuestProgress p, string actor, long revision, Evidence evidence,
++                                 bool enabled=false)
++    {
++        if (!enabled) return "off";
++        var e=evidence.Talk;
++        if (string.IsNullOrWhiteSpace(actor) || revision<0 || e==null || e.BoundLevels==null ||
++            e.CreatedBases==null || e.Quest!=q.Id || !Covers(q.Id,p.Seq) ||
++            p.Seq!=e.Sequence || !e.Successful) return "wrong-event";
++        if (!DirectRole(q.Id,p.AcceptJob)) return "unverified-role";
++        if (q.Id is 67189 or 68816) return "item-observation-required";
++        if (q.Id==69987) return "effect-observation-required";
++        if (q.Id==66614) return "scene-open";
++
++        bool movie=q.Id==67159 && p.Seq==2;
++        if (movie)
++        {
++            if (e.Before!=null || evidence.CompletedCutscene!=823) return "wrong-movie";
++        }
++        else if (evidence.CompletedCutscene!=0 ||
++                 !TalkPredicate.First(actor,revision,q.Id,p,e.Npc,e.Before,enabled))
++            return "first-contact-required";
++        if (q.Id is 67198 or 67248 or 67698 or 68064 or 68087 or 68089 or 69928)
++            return CheckedConversation.Credit(q,p,actor,revision,e,enabled);
++
++        if (e.CreatedBases.Length!=0) return "wrong-cast";
++        if (q.Id==67159)
++        {
++            if (e.BoundLevels.Length!=(e.Scene==5?2:0)) return "wrong-count";
++            return MogDialogues.Credit(q,p,new(q.Id,p.Seq,e.Npc,e.Instance,e.Territory,e.Scene,true,
++                evidence.CompletedCutscene,e.BoundLevels.ElementAtOrDefault(0),e.BoundLevels.ElementAtOrDefault(1)),enabled);
++        }
++        if (e.BoundLevels.Length!=0) return "wrong-cast";
++        if (q.Id==66711)
++            return FiveSages.Apply(q,p,new(q.Id,e.Territory,e.Instance,e.Npc,e.Scene,true,evidence.InMainArea),enabled);
++        if (q.Id==65855 && p.Seq==2)
++            return TwoTalks.Credit(q,p,new(q.Id,p.Seq,e.Npc,e.Instance,e.Territory,e.Scene,true),enabled);
++        return ThreeTalks.Credit(q,p,new(q.Id,e.Npc,e.Instance,e.Territory,e.Scene,true),enabled);
++    }
++}
++
++public sealed partial class RunService
++{
++    // A blocked or rejected response is terminal for the interaction, including the four OPEN cases.
++    public QuestOutcome GroupDialogueConfirmed(Operation op,long revision,GroupDialogue.Evidence e,bool enabled=false) =>
++        store.Mutate(op,new {kind="group-dialogue",op.CharacterId,revision,e,enabled},state=>
++        {
++            var owner=Own(state,op);
++            RequireOutsideRunOrField(state,owner);
++            int id=e.Talk?.Quest ?? 0;
++            if (!enabled) return Refuse("talk",id,"off");
++            if (QRules().Catalog.Find(id) is not { } q) return Refuse("talk",id,"unknown-quest");
++            if (owner.ClientQuests is not { } log || log.Completed.Contains(id) || !log.Active.TryGetValue(id,out var p))
++                return Refuse("talk",id,"not-active");
++            var why=GroupDialogue.Credit(q,p,op.CharacterId,revision,e,enabled);
++            return why!=null ? Refuse("talk",id,why)
++                : new QuestOutcome("talk",q.Id,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++}

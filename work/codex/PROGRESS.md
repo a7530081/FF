@@ -2,7 +2,7 @@
 
 依據 handbook 5ddf4a1。[本輪 R10 來源、14 份修補的重播與實機優先順序](reference/r10-task25-replay/STATUS.md)・[5,239 筆相容重播](expansion-handoff/stable-books/STATUS.md)・[前次 R10 索引](reference/task25.md)。
 
-**下一項**　把對話前的原生位元預檢接回新生與 67159，追 68089 的前段。[其他七組](expansion-handoff/multi-talk-rules/STATUS.md) 已驗 74 種順序。[56 個目標的位元檢查](expansion-handoff/multi-talk-flags/STATUS.md) 已補，接入時需先核對。[69987](ew-base/effect-talk/STATUS.md) 需核對兩個效果及兩個位元。[67189、68816 的物品](expansion-handoff/multi-talk-items/STATUS.md) 與對話進度不可共用收據。[36 人原生實例](hw-base/multi-talk-placements/STATUS.md) 包括 67248 的四個搜尋標點，已逐人核對。[67159 五人交談](hw-base/mog-dialogues/STATUS.md) 已重播至交件，原版選場待驗。R10 已對到 [65855 的四個調查物件及另一個提示候選](arr-post/65855-objects/STATUS.md)，但第 3 至 6 階段的成功條件仍 OPEN。[65855 第 2 階段與第 7 階段共存](arr-post/two-talks/STATUS.md) 已驗。[12 個新發現的階段](expansion-handoff/multi-talk-audit/STATUS.md) 共 36 人已核對[本機計數與選場缺口](expansion-handoff/multi-talk-evidence/STATUS.md)。[66614 的選場衝突](arr-post/scene-dispatch-audit/STATUS.md)已確認，待實機。所有交付均預設關閉，原版實機另驗。Claude Code 可優先驗 66711、66245、66433 的首人對話，以及 58、61、830 第一次進入的落點。
+**下一項**　銜接 68089 第 1 至 5 階段的副本結果與區域條件，再驗第 6 階段的四人對話。多人對話的 [10 份修補合併交接](expansion-handoff/multi-talk-handoff/STATUS.md) 已驗 14 組，4 組保留拒絕。所有交付均預設關閉，原版實機另驗。
 
 |項目|狀態|下一步或交付依據|
 |---|---|---|
@@ -82,3 +82,5 @@
 |任務標點與移動|已交比對器，真實抵達 OPEN|[809 個任務](expansion-handoff/quest-link-markers/STATUS.md)、[砂之家 4 扇門](arr-post/waking-sands-doors/STATUS.md)、[70058 返場](arr-post/ultima-evidence/STATUS.md)|
 |六版兩站任務|494 筆分組，服務與實機範圍分列|[跨版索引](expansion-handoff/two-step-scope/STATUS.md)、[職業條件](expansion-handoff/class-job-identity/STATUS.md)、[蒼天 26 筆](hw-base/two-step-scenes/STATUS.md)、[6 筆額外效果](hw-base/quest-unlocks/STATUS.md)|
 |蒼天交易與聖靈武器|已交規則，原生取得與核銷 OPEN|[67747](hw-base/relic-scene-route/STATUS.md)、[67748](hw-base/relic-first-step/STATUS.md)、[9 個事件物品](hw-base/two-step-trades/STATUS.md)、[3 組交易及選單](hw-base/ordinary-trades/STATUS.md)|
+|多人交談合併|14 組合成重播，4 組待證|[交接及實機順序](expansion-handoff/multi-talk-handoff/STATUS.md)、[56 人旗標](expansion-handoff/multi-talk-flags/STATUS.md)、[36 人實例](hw-base/multi-talk-placements/STATUS.md)、[67159](hw-base/mog-dialogues/STATUS.md)、[七組補充](expansion-handoff/multi-talk-rules/STATUS.md)、[物品](expansion-handoff/multi-talk-items/STATUS.md)、[效果](ew-base/effect-talk/STATUS.md)|
+|新生階段補充|仍有選場及生成缺口|[65855 第 2 階段](arr-post/two-talks/STATUS.md)、[中段物件](arr-post/65855-objects/STATUS.md)、[66614 選場衝突](arr-post/scene-dispatch-audit/STATUS.md)、[六版掃描](expansion-handoff/multi-talk-audit/STATUS.md)、[原始計數](expansion-handoff/multi-talk-evidence/STATUS.md)|
