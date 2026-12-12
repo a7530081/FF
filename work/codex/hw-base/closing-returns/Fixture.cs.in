@@ -1,0 +1,11 @@
+namespace Reimagined.Runs;
+// Replay bridge for synthetic records only. Not part of the proposal.
+public sealed partial class RunService
+{
+    public int TestWin(Operation op,BattleTransition.Event w) =>
+        store.Mutate(op,new{kind="probe-win",op.CharacterId,w},state=>
+            BattleTransition.Apply(QRules(),LogOf(Own(state,op)),w.Key,w,_=>w,true)?.Seq ?? -1);
+    public int TestBack(Operation op,ClosingReturn.Ledger l) =>
+        store.Mutate(op,new{kind="probe-return",op.CharacterId,l},state=>
+            ClosingReturn.Apply(QRules(),LogOf(Own(state,op)),l.Current.Key,l.Current,_=>l,true)?.Seq ?? -1);
+}

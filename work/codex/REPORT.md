@@ -1245,3 +1245,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [表情資格](hw-base/emote-proof/STATUS.md)　原表對出表情 122、解鎖 306。25 項離線檢查，測試標記完成不放行。
 
 [67699 派送](hw-base/67699-dispatch/STATUS.md)　兩個回呼只證明條件。3、7、24 皆為說話者線索，待同場派送。
+
+[蒼天末段返程](hw-base/closing-returns/STATUS.md)　88 項檢查，67885 條件式交件，67894 第 2 段缺先後。五版增量見 quest-status.json。
