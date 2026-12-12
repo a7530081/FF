@@ -1361,3 +1361,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [信封與擦拭任務](shb-base/sand-68827/STATUS.md)　884 項檢查含 672 次預期拒絕，8 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。
 
 [圖書與阿馬羅](shb-base/library-68838/STATUS.md)　1,808 項檢查含 1,352 次預期拒絕，24 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。
+
+[捕獲與掉落](shb-base/capture-68847/STATUS.md)　1,611 項檢查含 1,185 次預期拒絕，27 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。

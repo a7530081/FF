@@ -1,0 +1,75 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    private bool capturerouteEnabled;
+    public void AttachCaptureRoute(bool enabled=false)=>capturerouteEnabled=enabled;
+    private bool CaptureRouteManaged(int id)=>capturerouteEnabled && id is 68847 or 68850 or 68851;
+    public sealed record CaptureRouteRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
+    private static readonly CaptureRouteRow[] CaptureRouteRows=[
+__ROWS__
+    ];
+    public sealed record CaptureReceipt(RouteKey Key,string Event,CaptureRouteRow Row,int Area,int Count,bool? Prior,
+        bool? Confirmed,bool? Cancelled,int? Menu=null,int? Tool=null,bool? Alive=null,bool? Weakened=null,
+        bool? Caught=null,int? Item=null,int? Qty=null,long? Drop=null,bool? Dispatched=null,
+        int? Film1=null,int? Film2=null,int? Film3=null,int? Choice=null);
+    public QuestOutcome VisitCaptureRoute(Operation op,CaptureReceipt e,Func<RouteKey,CaptureReceipt?>? current,bool enabled=false)
+    {
+        var k=e.Key;var x=e.Row;
+        QuestOutcome No()=>Refuse("captureroute",k.Quest,"missing-proof");
+        bool claim=x.Stage==255;
+        bool catchAttempt=x.Kind==8,drop=x.Kind==9,trade=x.Id==68847 && x.Stage==2;
+        bool clues=x.Id==68851 && x.Stage==1;
+        bool menu=catchAttempt || x.Id==68850 && claim;
+        if(!enabled || !CaptureRouteManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
+           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
+           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
+           e.Area!=x.Territory || x.Id!=k.Quest || !CaptureRouteRows.Contains(x) ||
+           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
+           (menu?e.Menu is not (1 or 2 or 3):e.Menu!=null) ||
+           (catchAttempt?e.Tool!=2002572 || e.Alive!=true || e.Weakened!=true || e.Caught!=true:
+                e.Tool!=null || e.Alive!=null || e.Weakened!=null || e.Caught!=null) ||
+           (catchAttempt || trade?e.Item!=2002573 || e.Qty!=1:
+             drop?e.Item!=2002537 || e.Qty is not (1 or 2):
+             x.Id==68850 && claim?e.Item!=2002537 || e.Qty!=2:e.Item!=null || e.Qty!=null) ||
+           (trade?e.Film1!=1990 || e.Film2!=1991 || e.Film3!=1992:e.Film1!=null || e.Film2!=null || e.Film3!=null) ||
+           (drop?e.Drop is null or <=0:e.Drop!=null) ||
+           (x.Id==68851 && x.Stage==2?e.Dispatched!=true:e.Dispatched!=null))return No();
+        return store.Mutate(op,new{kind="captureroute",e},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var log=LogOf(c);
+            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
+               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
+               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
+            var seen=p.Credited??[];
+            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
+            int held=p.Counters.GetValueOrDefault("UI8BH");
+            if(trade && held!=1 || x.Id==68850 && claim && held!=2)return No();
+            if(claim){
+                if(e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
+                return PayCaptureRoute(c,k.Quest,x.Actor,e.Choice!.Value,true);
+            }
+            if(x.Kind==1 && !(x.Actor>=2000000?step.TargetEobjs:step.TargetNpcs).Contains(x.Actor))return No();
+            int after=0;
+            if(drop){
+                if(e.Count!=held || held+e.Qty!.Value>2 || !seen.Add(e.Drop!.Value))return No();
+                after=held+e.Qty.Value;
+                p.Counters["UI8BH"]=after;
+            }else if(clues){
+                string[] flags=["UI8BL","UI8AL","UI8BH"];
+                if(e.Count!=p.Counters.GetValueOrDefault("UI8AH") || seen.Count(i=>i>0)!=e.Count ||
+                   p.Counters.GetValueOrDefault(flags[x.Slot])!=0 || !seen.Add(x.Actor))return No();
+                after=e.Count+1;
+                p.Counters[flags[x.Slot]]=1;p.Counters["UI8AH"]=after;
+            }else if(e.Count!=0)return No();
+            if(drop && after<2 || clues && after<3){
+                seen.Add(-k.Attempt);p.Credited=seen;
+            }else{
+                QuestRules.Advance(q,p);
+                p.Credited=[-k.Attempt];
+                if(catchAttempt || drop)p.Counters["UI8BH"]=drop?2:1;
+            }
+            return new QuestOutcome("captureroute",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+        });
+    }
+}
