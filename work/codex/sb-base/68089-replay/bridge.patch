@@ -1,0 +1,79 @@
+diff --git a/src/Reimagined.Runs/TwoDutyRoute.cs b/src/Reimagined.Runs/TwoDutyRoute.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/TwoDutyRoute.cs
+@@ -0,0 +1,74 @@
++namespace Reimagined.Runs;
++
++// Host-provided observations. Do not accept from the game connection or infer completion from an exit.
++public static class TwoDutyRoute
++{
++    public const int Quest=68089;
++    public sealed record Ticket(string Owner,int Quest,int Seq,long Attempt,long Instance,int Cfc,int Territory);
++    public sealed record Win(Ticket Registered,Ticket Entered,Ticket Result,int InstanceContent,bool Won);
++    public sealed record Evidence(string Owner,int Quest,int Seq,long Attempt,bool? Flag1,int Source,
++        int Territory,int Kind=0,Win? Duty=null,bool ObservedArea=false,int Level=0,int Scene=-1,
++        bool SceneConfirmed=false,int? PriorCounter=null);
++
++    public static bool Endpoint(int seq,int npc,int zone,int instance,int scene,bool confirmed,bool enabled=false)
++        => enabled && confirmed && (seq,npc,zone,instance,scene) is
++           (0,1021724,621,6870716,0) or (255,1021728,635,6870806,57);
++
++    public static string? Credit(QuestDef q,QuestProgress p,string owner,long activeAttempt,Evidence e,bool enabled=false)
++    {
++        if (!enabled) return "off";
++        if (q.Id!=Quest || e.Quest!=Quest || e.Seq!=p.Seq || string.IsNullOrWhiteSpace(owner) ||
++            owner!=e.Owner || activeAttempt<=0 || e.Attempt!=activeAttempt || e.Flag1 is not false ||
++            !GroupDialogue.DirectRole(q.Id,p.AcceptJob)) return "stale-or-ineligible";
++        if (p.Credited!=null || p.Counters.Count!=0) return "unresolved-progress";
++        int next=e.Seq==7?255:e.Seq+1;
++        if (q.NextSeq(p.Seq)!=next || q.Step(p.Seq) is not { } step) return "wrong-definition";
++        if (p.Seq is 1 or 3)
++        {
++            var (cfc,content,zone)=p.Seq==1?(247,56,1146):(239,20045,679);
++            // Keep the original unresolved type. Generic DutyCleared must not complete these on a CFC alone.
++            if (step.Type!="unresolved" || !q.InstanceCfcIds.Contains(cfc) ||
++                e.Duty is not { Won:true, Registered:{Instance:>0} } win ||
++                win.InstanceContent!=content) return "no-trusted-victory";
++            var expected=new Ticket(owner,Quest,p.Seq,activeAttempt,win.Registered.Instance,cfc,zone);
++            if (win.Registered!=expected || win.Entered!=expected || win.Result!=expected ||
++                e!=new Evidence(owner,Quest,p.Seq,activeAttempt,false,5010000,zone,Duty:win))
++                return "different-duty";
++        }
++        else if (p.Seq is 2 or 4)
++        {
++            int territory=p.Seq==2?727:621;
++            if (step.Type!="unresolved" ||
++                e!=new Evidence(owner,Quest,p.Seq,activeAttempt,false,5020000,territory,Kind:1,ObservedArea:true))
++                return "not-arrived";
++        }
++        else if (p.Seq is 5 or 7)
++        {
++            if (step.Type!="talk" || !step.TargetNpcs.SequenceEqual([1020356]) ||
++                e!=new Evidence(owner,Quest,p.Seq,activeAttempt,false,1020356,621,Level:6870785,
++                    Scene:p.Seq==5?16:45,SceneConfirmed:true,PriorCounter:0)) return "wrong-lyse";
++        }
++        else return "other-stage";
++        p.Seq=next;
++        return null;
++    }
++}
++
++public sealed partial class RunService
++{
++    // Called outside the run on a trusted result, territory observation, or verified scene completion.
++    public QuestOutcome TwoDutyStage(Operation op,long activeAttempt,TwoDutyRoute.Evidence e,bool enabled=false) =>
++        store.Mutate(op,new {kind="two-duty-stage",op.CharacterId,activeAttempt,e,enabled},state=>
++        {
++            var owner=Own(state,op);
++            RequireOutsideRunOrField(state,owner);
++            const int id=TwoDutyRoute.Quest;
++            if (!enabled) return Refuse("talk",id,"off");
++            if (QRules().Catalog.Find(id) is not { } q) return Refuse("talk",id,"unknown-quest");
++            if (owner.ClientQuests is not { } log || log.Completed.Contains(id) || !log.Active.TryGetValue(id,out var p))
++                return Refuse("talk",id,"not-active");
++            var why=TwoDutyRoute.Credit(q,p,op.CharacterId,activeAttempt,e,enabled);
++            return why!=null ? Refuse("talk",id,why)
++                : new QuestOutcome("talk",id,true,null,QuestRules.View(id,p),false,false,null,[],p.Slot);
++        });
++}
