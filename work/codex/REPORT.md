@@ -1243,3 +1243,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [五筆背包補列](expansion-handoff/reward-row-replay/STATUS.md)　本機 21 項候選共 567 項檢查，含重開重領、滿包、唯一與非唯一。
 
 [表情資格](hw-base/emote-proof/STATUS.md)　原表對出表情 122、解鎖 306。25 項離線檢查，測試標記完成不放行。
+
+[67699 派送](hw-base/67699-dispatch/STATUS.md)　兩個回呼只證明條件。3、7、24 皆為說話者線索，待同場派送。
