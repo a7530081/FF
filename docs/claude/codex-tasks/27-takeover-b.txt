@@ -31,6 +31,7 @@
    - 照 INTEGRATION-MANIFEST.md 的組別順序，先處理「共用規則與必做掛鉤」一節。
    - 清單寫於 c8bd0532，之後 HEAD 動過。每一步套用前在現在的 HEAD 重跑 git apply --check，用磁碟上的 integration-manifest.json 取每一步的參數（exclude 與 include）。不過的那一步跳過並記錄，不手動合併。
    - 清單列出「套上就會改變現有行為、沒有開關」的幾步（runs-flake 01、rotation-LNC、rotation-PGL、rotation-ACN 0002 與 0003），各自單獨提交，提交前後各跑一次對應的檢查。
+   - 修補檔的換行：GitHub 上沒有 .gitattributes，修補檔在儲存庫裡是 LF。在這台電腦原本的資料夾裡 183 步都過；但在 Windows 上重新取出的副本（新的 clone、worktree，或檔案被 git 重新寫出）裡，修補檔會被轉成 CRLF，其中 rotation-ACN-0003-manifest-line.patch 與 sys-gold-saucer 的 gold-saucer-final.patch 會套不上（12 月 13 日在 Linux 以 core.autocrlf=true 的副本驗過：183 步過 181 步）。整合前先在根目錄新增 .gitattributes，內容兩行「*.patch -text」與「*.patch.txt -text」，單獨提交；加了之後同樣的副本 183 步全過。不要為了這件事重新正規化其他檔案。
    - 不要從 definitions-e25d 重新產生 playable.json，那會洗掉手動合入的條目。合入後重跑各線的 --merged 檢查。
    - 每一組合入後跑 tools/suite 的 fast 級，每個里程碑跑 full 級（docs/claude/handover-2026-12-12.md 第 3 節；已知的基準失敗與間歇失敗在 3.2，以你當場跑的基準為準）。跑 full 級時不要有別的寫入者，也不要開遊戲。
 4. 6A 與 6B 的線：有 READY 或 FINAL 的排進整合清單的對應組別；沒有的在 work/codex/takeover3/<線名>/ 重做或補完，不改原本的線資料夾。
