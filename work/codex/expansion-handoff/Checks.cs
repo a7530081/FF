@@ -182,7 +182,7 @@ if(overlap.Length>0)
     Check(collisionThrows,"flat duplicate did not fail");
 }
 File.WriteAllText("replay/results.json",JsonSerializer.Serialize(new {
-    postRegistrationProbe, prerequisiteChecks, boundary, versions=summary, combinedQuests=merged.Quests.Count, shippedQuests=playable.Quests.Count,
+    ultima=UltimaStages.Run(), postRegistrationProbe, prerequisiteChecks, boundary, versions=summary, combinedQuests=merged.Quests.Count, shippedQuests=playable.Quests.Count,
     shippedDuties=shipped.Duties.Count, uniqueDuties=definitions.Keys.Select(k=>k.Item2).Distinct().Count(),
     reusedCfc=overlap.ToDictionary(g=>g.Key,g=>g.Select(x=>new {x.Tag,x.Rule.Quest,x.Rule.Zone,x.Rule.Steps})),
     overlapShipped=definitions.Keys.Where(k=>shipped.Duties.ContainsKey(k.Item2)).Select(k=>new{tag=k.Item1,cfc=k.Item2}),

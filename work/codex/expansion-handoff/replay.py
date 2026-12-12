@@ -127,6 +127,28 @@ def main():
         assert len(merged)==len({r['questId'] for r in merged})==737
         write(stage/'merged.json',dict(quests=merged,aliases={}))
         write(stage/'versions.json',versions)
+        ultima = stage / "ultima"
+        (ultima / "contracts").mkdir(parents=True)
+        original = read(data / "quests/definitions-e25d.json")["quests"]
+        write(ultima / "quest.json", {"quests": [q for q in original if q["questId"] == 70058], "aliases": {}})
+        folder = CODEX / "arr-base/round2-duties"
+        patches = [folder / f"cfc-{n}/cfc-{n}.patch" for n in (16, 830)]
+        patches.append(CODEX / "arr-post/duty-867/cfc-867.patch")
+        index = []
+        for n, patch in zip((16, 830, 867), patches):
+            git(repo, "apply", "--check", "--index", "--ignore-space-change", patch)
+            git(repo, "apply", "--index", "--ignore-space-change", patch)
+            if n == 867:
+                doc = read(repo / "work/codex/arr-post/duty-867/proposal/cfc-867.json")
+            else:
+                doc = read(data / f"duties/cfc-{n}.json")
+                shutil.copyfile(data / f"duties/result-contracts/{n}.json", ultima / f"contracts/{n}.json")
+            if isinstance(doc.get("entrance"), dict) and doc["entrance"].get("marker") is None:
+                doc["entrance"].pop("marker", None)
+            write(ultima / f"{n}.json", doc)
+            index.append({"file": f"{n}.json"})
+        write(ultima / "index.json", {"duties": index})
+        shutil.copyfile(CODEX / "arr-post/three-instances/UltimaStages.cs", stage / "UltimaStages.cs")
         arrProbes=[]
         for cfc in sorted(reused):
             folder=CODEX/f'arr-base/round2-duties/cfc-{cfc}'
