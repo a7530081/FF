@@ -108,3 +108,4 @@
 |圓月到月下芳華|已交提案，實機 OPEN|[68610 完整離線路線](sb-base/68610-service/STATUS.md)|
 |62 個任務與 73 場對照|已交離線驗證，實機 OPEN|[五版主線副本合併驗證](expansion-handoff/duty-batch/STATUS.md)|
 |十組雙場的兩種條件|已交離線驗證，實機 OPEN|[雙場入場及死亡的共同驗證](expansion-handoff/duty-paired-evidence/STATUS.md)|
+|副本選擇獎勵品質|已交離線驗證，實機 OPEN|[品質修補與對照](expansion-handoff/duty-reward-quality/STATUS.md)|

@@ -1,0 +1,21 @@
+namespace Reimagined.Runs;
+
+// Disposable inventory capacity controls, never shipped with the patch.
+public sealed partial class RunService
+{
+    public void NoSpace(Operation op,int item) =>
+        store.Mutate(op,new {kind="fixture-full",op.CharacterId,item},state=>
+        {
+            var c=Own(state,op);
+            var rules=ItemRules();
+            var row=rules.Items.Find(item)!;
+            var inv=InventoryOf(c,rules,new List<string>());
+            var bags=InvContainers.Bags.ToList();
+            if(row.Slots.Count>0)bags.Add(InvContainers.ArmouryForSlot(row.Slots[0]));
+            foreach(var b in bags)
+                for(int s=0;s<InvContainers.Capacity(b);s++)
+                    if(inv.Get(b,s)==null)inv.Set(b,s,new ItemStack{ItemId=item,Quantity=row.Stack,Hq=false});
+            c.ClientInventory=inv;
+            return true;
+        });
+}
