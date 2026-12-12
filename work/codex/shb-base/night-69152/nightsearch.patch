@@ -1,0 +1,68 @@
+diff --git a/src/Reimagined.Runs/EventNightSearch.cs b/src/Reimagined.Runs/EventNightSearch.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/EventNightSearch.cs
+@@ -0,0 +1,63 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    private bool nightsearchEnabled;
++    public void AttachNightSearch(bool enabled=false)=>nightsearchEnabled=enabled;
++    private bool NightSearchManaged(int id)=>nightsearchEnabled && id is 69152 or 69156;
++    public sealed record NightSearchRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
++    private static readonly NightSearchRow[] NightSearchRows=[
++        new(69152,1,4,1,1029756,7935025,7935025,1,0,815),
++        new(69152,2,6,1,1029757,7937274,7935080,1,0,815),
++        new(69152,3,12,1,1029758,7935071,7935071,1,0,815),
++        new(69152,4,18,1,2009913,7935088,7935092,1,0,815),
++        new(69152,5,27,1,1029758,7935071,7935071,1,0,815),
++        new(69152,255,33,1,1029757,7937274,7937274,0,40,815),
++        new(69156,1,0,1,2009921,7931508,7931508,1,0,815),
++        new(69156,2,2,1,1029777,7931510,7931536,0,0,815),
++        new(69156,255,3,1,1029778,7931537,8051506,0,7,815),
++    ];
++    public sealed record NightReceipt(RouteKey Key,string Event,NightSearchRow Row,int Area,int Count,bool? Prior,
++        bool? Confirmed,bool? Cancelled,int? Menu=null,int? Second=null,
++        int? Action=null,int? Film=null,int? Film2=null,int? Item=null,int? Qty=null,
++        int? Status=null,bool? Found=null,bool? Dispatch=null,int? TradeScene=null,int? Choice=null);
++    public QuestOutcome VisitNightSearch(Operation op,NightReceipt e,Func<RouteKey,NightReceipt?>? current,bool enabled=false)
++    {
++        var k=e.Key;var x=e.Row;
++        QuestOutcome No()=>Refuse("nightsearch",k.Quest,"missing-proof");
++        bool claim=x.Stage==255;
++        bool search=x.Stage==4,show=x.Stage==5,trade=x.Id==69152 && claim;
++        bool intro=x.Id==69156 && x.Stage==1,choice=x.Id==69156 && x.Stage==2;
++        if(!enabled || !NightSearchManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
++           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
++           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
++           e.Area!=x.Territory || x.Id!=k.Quest || !NightSearchRows.Contains(x) ||
++           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
++           (search?e.Status!=1152 || e.Found!=true:e.Status!=null || e.Found!=null) ||
++           (search || show || trade?e.Item!=2002561 || e.Qty!=1:e.Item!=null || e.Qty!=null) ||
++           (show?e.TradeScene!=32:trade?e.TradeScene!=39:e.TradeScene!=null) ||
++           (intro?e.Film!=2031 || e.Film2!=2032:e.Film2!=null || (x.Id==69156 && claim?e.Film!=2033:e.Film!=null)) ||
++           (intro?e.Action!=50:choice?e.Action!=35:search?e.Action!=21:e.Action!=null) ||
++           (choice || show?e.Menu is not (1 or 2):e.Menu!=null) ||
++           (choice?e.Dispatch!=true || e.Second is not (1 or 2):e.Dispatch!=null || e.Second!=null))return No();
++        return store.Mutate(op,new{kind="nightsearch",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
++               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
++            var seen=p.Credited??[];
++            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
++            if((show || trade) && p.Counters.GetValueOrDefault("UI8BH")!=1)return No();
++            if(claim){
++                if(e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
++                return PayNightSearch(c,k.Quest,x.Actor,e.Choice!.Value,true);
++            }
++            if(e.Count!=0 || !search && !(x.Actor>=2000000?step.TargetEobjs:step.TargetNpcs).Contains(x.Actor))return No();
++            QuestRules.Advance(q,p);
++            p.Credited=[-k.Attempt];
++            if(show || search)p.Counters["UI8BH"]=1;
++            return new QuestOutcome("nightsearch",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++    }
++}
