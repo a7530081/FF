@@ -1,0 +1,460 @@
+diff --git a/src/Reimagined.Runs/ClientTravel.cs b/src/Reimagined.Runs/ClientTravel.cs
+--- a/src/Reimagined.Runs/ClientTravel.cs
++++ b/src/Reimagined.Runs/ClientTravel.cs
+@@ -13,7 +13,7 @@
+ public sealed record TravelTerritory(int Id, string Name, bool MountAllowed, bool Pillion, bool ReturnAllowed, int AetherCurrentSet);
+ 
+ /// <summary>Loaded travel data (no state).</summary>
+-public sealed class TravelCatalog
++public sealed partial class TravelCatalog
+ {
+     public const string FeeRule = "teleport-fee-v1: clamp(100 + round(0.25 x TerritoryTypeTelepo distance), 100, 999) gil (implementation_choice; the client formula is untraced)";
+     public const int NoFlightQuest = 65536;      // MountFlyingCondition sentinel (client-sheet value; meaning 'none' is INFERRED)
+diff --git a/src/Reimagined.Runs/CurrentFlight.cs b/src/Reimagined.Runs/CurrentFlight.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/CurrentFlight.cs
+@@ -0,0 +1,106 @@
++using System.Security.Cryptography;
++using System.Text;
++using System.Text.Json;
++
++namespace Reimagined.Runs;
++
++public sealed record CurrentContact(string Character,int Territory,int EObj,int Level,bool InDuty,bool InRange);
++public sealed record CurrentProgress(int Attuned,int Required)
++{
++    public bool Complete => Required>0 && Attuned==Required;
++}
++
++public sealed class CurrentFlight
++{
++    private sealed record Current(int Id,int Quest,int EObj,int Level);
++    private readonly Dictionary<int,Current[]> requirements=[];
++    private readonly bool enabled;
++
++    // The area seal is derived from independent native sheets. The working catalogue
++    // remains the existing config/travel/flight.json used by the field implementation.
++    public CurrentFlight(string config,string seals,TravelCatalog travel,bool enabled=false)
++    {
++        this.enabled=enabled;
++        if(!enabled)return;
++        using var checks=JsonDocument.Parse(File.ReadAllBytes(seals));
++        using var doc=JsonDocument.Parse(File.ReadAllBytes(config));
++        var groups=doc.RootElement.GetProperty("groups").EnumerateArray().ToDictionary(g=>g.GetProperty("id").GetInt32());
++        var areasToCheck=checks.RootElement.EnumerateArray().ToArray();
++        if(areasToCheck.Length!=30 || !Enumerable.Range(1,5).All(v=>areasToCheck.Count(a=>a.GetProperty("exVersion").GetInt32()==v)==6))
++            throw new InvalidDataException("incomplete expansion field coverage");
++        foreach(var entry in areasToCheck)
++        {
++            int zone=entry.GetProperty("zone").GetInt32(),id=entry.GetProperty("group").GetInt32();
++            if(requirements.ContainsKey(zone))throw new InvalidDataException("duplicate native territory");
++            if(!travel.Territories.TryGetValue(zone,out var t) || !t.MountAllowed || t.AetherCurrentSet!=id ||
++                !groups.TryGetValue(id,out var g))throw new InvalidDataException($"wrong travel group for {zone}");
++            var areas=g.GetProperty("territories").EnumerateArray().ToArray();
++            if(areas.Length!=1 || areas[0].GetProperty("id").GetInt32()!=zone ||
++                areas[0].GetProperty("exVersion").GetInt32()!=entry.GetProperty("exVersion").GetInt32())
++                throw new InvalidDataException("incorrect scope");
++            int Column(JsonElement row,string name)=>row.TryGetProperty(name,out var n)?n.GetInt32():0;
++            var rows=g.GetProperty("currents").EnumerateArray().Select(r=>new Current(Column(r,"id"),Column(r,"questId"),Column(r,"eObjId"),Column(r,"levelId")))
++                .OrderBy(r=>r.Id).ToArray();
++            string normalized=string.Join("\n",rows.Select(r=>FormattableString.Invariant($"{r.Id},{r.Quest},{r.EObj},{r.Level}")));
++            string hash=Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(normalized)));
++            if(rows.Length==0 || !hash.Equals(entry.GetProperty("sha256").GetString(),StringComparison.OrdinalIgnoreCase))
++                throw new InvalidDataException($"native current membership mismatch {zone}");
++            requirements.Add(zone,rows);
++        }
++    }
++
++    // Caller serializes on the authoritative character and obtains the interaction
++    // target, coordinates/range and instance state from its own game state.
++    public bool Attune(Career career,CurrentContact contact)
++    {
++        if(!enabled || string.IsNullOrEmpty(contact.Character) || contact.Character!=career.CharacterId ||
++            contact.InDuty || !contact.InRange || contact.EObj<=0 || contact.Level<=0 ||
++            !requirements.TryGetValue(contact.Territory,out var rows)) return false;
++        var match=Array.Find(rows,r=>r.Quest==0 && r.EObj==contact.EObj && r.Level==contact.Level);
++        return match!=null && career.AttunedAetherCurrentIds.Add(match.Id);
++    }
++
++    public CurrentProgress? Progress(Career career,int zone)
++    {
++        if(!enabled || !requirements.TryGetValue(zone,out var rows))return null;
++        var quests=career.ClientQuests?.Completed;
++        int done=rows.Count(r=>r.Quest>0 ? quests?.Contains(r.Quest)==true : career.AttunedAetherCurrentIds.Contains(r.Id));
++        return new CurrentProgress(done,rows.Length);
++    }
++
++    // null delegates non-scope territories or a disabled proposal to normal host routing.
++    // The host still applies mount and movement requirements; this checks only zone access.
++    public bool? AreaAllowsFlight(Career career,int zone,bool inDuty)
++    {
++        var progress=Progress(career,zone);
++        return progress is null ? null : !inDuty && progress.Complete;
++    }
++
++    public bool GrantZone(Career career,int zone,bool inDuty)
++    {
++        if(AreaAllowsFlight(career,zone,inDuty)!=true) return false;
++        return (career.ClientTravel??=new ClientTravelState()).FlightZones.Add(zone);
++    }
++}
++
++public sealed partial class TravelCatalog
++{
++    // The shipped territory list lacks these expansion fields. Only this opt-in copy
++    // gets native territory metadata; existing travel catalogue instances are immutable.
++    public TravelCatalog WithNativeCurrentTerritories(string seals,bool enabled=false)
++    {
++        if(!enabled)return this;
++        var territoryRows=Territories.ToDictionary(p=>p.Key,p=>p.Value);
++        using var doc=JsonDocument.Parse(File.ReadAllBytes(seals));
++        foreach(var r in doc.RootElement.EnumerateArray())
++        {
++            var row=new TravelTerritory(r.GetProperty("zone").GetInt32(),r.GetProperty("name").GetString()!,
++                r.GetProperty("mount").GetBoolean(),r.GetProperty("pillion").GetBoolean(),r.GetProperty("canReturn").GetBoolean(),
++                r.GetProperty("group").GetInt32());
++            if(territoryRows.TryGetValue(row.Id,out var existing) && existing!=row)
++                throw new InvalidDataException($"conflicting current area {row.Id}");
++            territoryRows[row.Id]=row;
++        }
++        return new TravelCatalog{Aetherytes=Aetherytes,ZoneLines=ZoneLines,Mounts=Mounts,Territories=territoryRows,Telepo=Telepo,Flight=Flight};
++    }
++}
+diff --git a/data/original-client/proposals/flight-currents/seals.json b/data/original-client/proposals/flight-currents/seals.json
+new file mode 100644
+--- /dev/null
++++ b/data/original-client/proposals/flight-currents/seals.json
+@@ -0,0 +1,332 @@
++[
++ {
++  "zone": 397,
++  "group": 1,
++  "exVersion": 1,
++  "sha256": "45ae9f9eaa04369e4a778b46a941f5fd17cf3c9a00bfde92377a24635d54d7df",
++  "name": "庫爾札斯西部高地",
++  "mount": true,
++  "pillion": true,
++  "canReturn": true,
++  "intendedUse": 1
++ },
++ {
++  "zone": 398,
++  "group": 2,
++  "exVersion": 1,
++  "sha256": "1d5ae93f88bf19fddb03a31b5de47bd90d640210e0a40ceeb637fb24608ce439",
++  "name": "德拉瓦尼亞山麓地",
++  "mount": true,
++  "pillion": true,
++  "canReturn": true,
++  "intendedUse": 1
++ },
++ {
++  "zone": 399,
++  "group": 3,
++  "exVersion": 1,
++  "sha256": "20da6b144de078c576eb1abc3231e891be9b6432b40013383b29ae83583cd48d",
++  "name": "德拉瓦尼亞河谷地",
++  "mount": true,
++  "pillion": true,
++  "canReturn": true,
++  "intendedUse": 1
++ },
++ {
++  "zone": 400,
++  "group": 4,
++  "exVersion": 1,
++  "sha256": "3763fdb003aaa17209413da92be317ed6696077d1d1d069871e0779d5b37402d",
++  "name": "德拉瓦尼亞雲海",
++  "mount": true,
++  "pillion": true,
++  "canReturn": true,
++  "intendedUse": 1
++ },
++ {
++  "zone": 401,
++  "group": 5,
++  "exVersion": 1,
++  "sha256": "7d291badd0d6339f8c01a73dc80a12db31edf1ab5c41f23dc8f6b601d0eb1ad7",
++  "name": "阿巴拉提亞雲海",
++  "mount": true,
++  "pillion": true,
++  "canReturn": true,
++  "intendedUse": 1
++ },
++ {
++  "zone": 402,
++  "group": 6,
++  "exVersion": 1,
++  "sha256": "86cef8ca936acd20fee9bfab69893fdd4785e9628a208a343aa718d1d775660d",
++  "name": "魔大陸阿濟茲拉",
++  "mount": true,
++  "pillion": true,
++  "canReturn": true,
++  "intendedUse": 1
++ },
++ {
++  "zone": 612,
++  "group": 7,
++  "exVersion": 2,
++  "sha256": "b242df3c5e66d075bcb3ea7e93a003a248e20372bb3d12e6b14b6780d2c6e717",
++  "name": "基拉巴尼亞邊區",
++  "mount": true,
++  "pillion": true,
++  "canReturn": true,
++  "intendedUse": 1
++ },
++ {
++  "zone": 613,
++  "group": 8,
++  "exVersion": 2,
++  "sha256": "db5c7b5a05a5e46b47872222cbddf96450951f6a7557b34f689b68754bffba25",
++  "name": "紅玉海",
++  "mount": true,
++  "pillion": true,
++  "canReturn": true,
++  "intendedUse": 1
++ },
++ {
++  "zone": 620,
++  "group": 9,
++  "exVersion": 2,
++  "sha256": "acd4e2718a697cc9bca486c464897994c774e203382567ad289029d6eb715d18",
++  "name": "基拉巴尼亞山區",
++  "mount": true,
++  "pillion": true,
++  "canReturn": true,
++  "intendedUse": 1
++ },
++ {
++  "zone": 614,
++  "group": 10,
++  "exVersion": 2,
++  "sha256": "5115c19aa0a62813e55692c1ec1b066065e3391033b54e260d4ea1c9fcd4892d",
++  "name": "延夏",
++  "mount": true,
++  "pillion": true,
++  "canReturn": true,
++  "intendedUse": 1
++ },
++ {
++  "zone": 621,
++  "group": 11,
++  "exVersion": 2,
++  "sha256": "d83d9d0edb7c0b23457c6a93cabb548ea9a46098ff6d4888bc11fe406bb983c9",
++  "name": "基拉巴尼亞湖區",
++  "mount": true,
++  "pillion": true,
++  "canReturn": true,
++  "intendedUse": 1
++ },
++ {
++  "zone": 622,
++  "group": 12,
++  "exVersion": 2,
++  "sha256": "941e4da2573a65929fa00c1cb3c606f2bf294a146812c9a7cfeeb49f5f2b3cd6",
++  "name": "太陽神草原",
++  "mount": true,
++  "pillion": true,
++  "canReturn": true,
++  "intendedUse": 1
++ },
++ {
++  "zone": 813,
++  "group": 13,
++  "exVersion": 3,
++  "sha256": "e818ca8691c33ab3a38152819adc05dbda8f6374272f83ab31f8ae0267e58b73",
++  "name": "雷克蘭德",
++  "mount": true,
++  "pillion": true,
++  "canReturn": true,
++  "intendedUse": 1
++ },
++ {
++  "zone": 815,
++  "group": 14,
++  "exVersion": 3,
++  "sha256": "55055979a3d483613934c5f936c011f707c8c49ca2bb48b41c91b22b64116659",
++  "name": "安穆・艾蘭",
++  "mount": true,
++  "pillion": true,
++  "canReturn": true,
++  "intendedUse": 1
++ },
++ {
++  "zone": 816,
++  "group": 15,
++  "exVersion": 3,
++  "sha256": "163001a56a41e886a68d5e844da956e8e68f98e7facab10ced3b482d04c01c62",
++  "name": "伊爾美格",
++  "mount": true,
++  "pillion": true,
++  "canReturn": true,
++  "intendedUse": 1
++ },
++ {
++  "zone": 814,
++  "group": 16,
++  "exVersion": 3,
++  "sha256": "e878c3ff1cc25fd940ca794aa017fcbf7abeb71ec0c09b05283c539d688d7630",
++  "name": "珂露西亞島",
++  "mount": true,
++  "pillion": true,
++  "canReturn": true,
++  "intendedUse": 1
++ },
++ {
++  "zone": 817,
++  "group": 17,
++  "exVersion": 3,
++  "sha256": "3d626a09b16702bdfb9ccad079766c42a63bdb12c9d9581211ff9873f2ce51db",
++  "name": "拉凱提卡大森林",
++  "mount": true,
++  "pillion": true,
++  "canReturn": true,
++  "intendedUse": 1
++ },
++ {
++  "zone": 818,
++  "group": 18,
++  "exVersion": 3,
++  "sha256": "50419fe887d34a4cc898d4b74f20a33e056391b1dc1989a9ba66042659a25a8c",
++  "name": "黑風海",
++  "mount": true,
++  "pillion": true,
++  "canReturn": true,
++  "intendedUse": 1
++ },
++ {
++  "zone": 956,
++  "group": 20,
++  "exVersion": 4,
++  "sha256": "4602fbe1991929b4d45fac736fe2b039a125adde721ed6e3693ed452f3cd5afe",
++  "name": "迷津",
++  "mount": true,
++  "pillion": true,
++  "canReturn": true,
++  "intendedUse": 1
++ },
++ {
++  "zone": 957,
++  "group": 21,
++  "exVersion": 4,
++  "sha256": "ca11de18029277e79d5b76049431e348d93baf27756e90464f381c30d93cd744",
++  "name": "薩維奈島",
++  "mount": true,
++  "pillion": true,
++  "canReturn": true,
++  "intendedUse": 1
++ },
++ {
++  "zone": 958,
++  "group": 22,
++  "exVersion": 4,
++  "sha256": "d212cc683b51dda678bd8787a8aa76d459ad8693583bcf5d55cf5536c6f8898c",
++  "name": "加雷馬",
++  "mount": true,
++  "pillion": true,
++  "canReturn": true,
++  "intendedUse": 1
++ },
++ {
++  "zone": 959,
++  "group": 23,
++  "exVersion": 4,
++  "sha256": "af90a1b122250840412ca99fd20b0147ad7471226f52084c55cb3e81d49af372",
++  "name": "嘆息海",
++  "mount": true,
++  "pillion": true,
++  "canReturn": true,
++  "intendedUse": 1
++ },
++ {
++  "zone": 961,
++  "group": 24,
++  "exVersion": 4,
++  "sha256": "546f39478bfdbd9f9c6fabedc36505ed3b716b3740aa5b6c55130b35697fec5f",
++  "name": "厄爾庇斯",
++  "mount": true,
++  "pillion": true,
++  "canReturn": true,
++  "intendedUse": 1
++ },
++ {
++  "zone": 960,
++  "group": 25,
++  "exVersion": 4,
++  "sha256": "ed11cb218a23d5cd1f3f430242b8ab5afc59c911c330e6c9d6072e10e7ecc4a1",
++  "name": "天外天垓",
++  "mount": true,
++  "pillion": true,
++  "canReturn": true,
++  "intendedUse": 1
++ },
++ {
++  "zone": 1187,
++  "group": 26,
++  "exVersion": 5,
++  "sha256": "fa0dcff13faaef00aae611ddb2c61249b805a73f82f999c313710b7b5cdfbe2b",
++  "name": "奧闊帕恰山",
++  "mount": true,
++  "pillion": true,
++  "canReturn": true,
++  "intendedUse": 1
++ },
++ {
++  "zone": 1188,
++  "group": 27,
++  "exVersion": 5,
++  "sha256": "a53100d04673c3e72e5cef85ff5c9731a42aa74815c47e70001a480d344a54d7",
++  "name": "克扎瑪烏卡濕地",
++  "mount": true,
++  "pillion": true,
++  "canReturn": true,
++  "intendedUse": 1
++ },
++ {
++  "zone": 1189,
++  "group": 28,
++  "exVersion": 5,
++  "sha256": "92deb2bf4a8f3e8fadd8fbd4e183e13862818879651b8f57e752b4f73c2e403b",
++  "name": "亞克特爾樹海",
++  "mount": true,
++  "pillion": true,
++  "canReturn": true,
++  "intendedUse": 1
++ },
++ {
++  "zone": 1190,
++  "group": 29,
++  "exVersion": 5,
++  "sha256": "7e3e9023e96b868e398da6a0d2795ff32a3f0431e71887b7229ae834be63af04",
++  "name": "夏勞尼荒野",
++  "mount": true,
++  "pillion": true,
++  "canReturn": true,
++  "intendedUse": 1
++ },
++ {
++  "zone": 1191,
++  "group": 30,
++  "exVersion": 5,
++  "sha256": "737424ec89affd970bd0d3c80e63ed30c87038492885add295fbe0ac4136b5ec",
++  "name": "遺產之地",
++  "mount": true,
++  "pillion": true,
++  "canReturn": true,
++  "intendedUse": 1
++ },
++ {
++  "zone": 1192,
++  "group": 31,
++  "exVersion": 5,
++  "sha256": "61c0cf8b5c7fdda6d73b7219899b9df7662dbeab52a47cbc6629a62b079fff3c",
++  "name": "憶想之地",
++  "mount": true,
++  "pillion": true,
++  "canReturn": true,
++  "intendedUse": 1
++ }
++]
