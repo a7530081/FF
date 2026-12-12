@@ -2,7 +2,7 @@ diff --git a/mahjong.py b/mahjong.py
 new file mode 100644
 --- /dev/null
 +++ b/mahjong.py
-@@ -0,0 +1,39 @@
+@@ -0,0 +1,43 @@
 +"""Closed 14-tile shapes only. Internal tile indexes deliberately are not client protocol ids."""
 +from functools import lru_cache
 +from collections import Counter
@@ -42,3 +42,7 @@ new file mode 100644
 +    if len(uninterrupted_first_discards)==4 and len(set(uninterrupted_first_discards))==1 and uninterrupted_first_discards[0] in range(27,31):
 +        return "four-identical-first-winds"
 +    return None
++
++def solo_table(quest_completed,eobj,accept):
++    if not quest_completed or not accept:return None
++    return {2009669:0,2009707:1,2009708:2}.get(eobj)

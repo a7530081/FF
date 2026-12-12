@@ -261,3 +261,4 @@ Quests 55/55、Python 67/67、61/61、12/12，四組戰鬥樣本同 09。清單 
 25 金碟 minions：已對本機資料重播並交付，正式接線與實機待驗。詳見 systems/gold-saucer/activities/minions/。
 25 金碟 fashion：已對本機資料重播並交付，正式接線與實機待驗。詳見 systems/gold-saucer/activities/fashion/。
 25 金碟 mahjong：已對本機資料重播並交付，正式接線與實機待驗。詳見 systems/gold-saucer/activities/mahjong/。
+25 金碟：多瑪三個原生單人入口、九名對手與解鎖任務已連回原始腳本。六包重播通過，完整對局結算及正式客戶端仍 OPEN。

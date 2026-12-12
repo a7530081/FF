@@ -1,6 +1,6 @@
 # 任務 25 進度
 
-依據 handbook 5ddf4a1。下一項：2.2 房屋與金碟。之後完成蒼天並按優先分數穿插八個系統。所有交付均為預設關閉提案，原版實機另驗。
+依據 handbook 5ddf4a1。下一項：紅蓮逐項交付；蒼天後的八個優先系統已交離線提案。所有交付均為預設關閉提案，原版實機另驗。
 
 |項目|狀態|下一步或交付依據|
 |---|---|---|
@@ -10,7 +10,7 @@
 |1.4 三城實機清單|已交|[三城開場與逐步開關](arr-base/live-batch.md)|
 |2.1 八包交接|已交|[八包依存、接線與驗收](systems/handoff/apply-order.md)|
 |2.2 房屋|已交提案，正式售價與服務條件 OPEN|[兩層重播、300 筆土地與 115 筆僱用子列](systems/housing/estate-services/README.md)|
-|2.2 金碟|進行中|[幻卡與彩券已交](systems/gold-saucer/cards-tickets/README.md)；續補機台、定時活動與競技|
+|2.2 金碟|已交分項提案，完整結算 OPEN|[各子遊戲對照](systems/gold-saucer/activities/STATUS.md)、[幻卡與兩種票券](systems/gold-saucer/cards-tickets/README.md)|
 |2.3 其餘系統|未開始|依優先分數，每資料片後交八包；多人改編待決|
 |3 蒼天 1 靜態路線|已交|[138 站及 14 場內容的原生對照](hw-base/roadmap.md)|
 |3 蒼天 2 正式定義載入|已交提案|138 個主線含後續 44 個已用正式載入器驗證；能力關閉，見 hw-base/02-post-definitions/|
