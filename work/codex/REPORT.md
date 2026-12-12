@@ -1573,3 +1573,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [單次張望與等待](expansion-handoff/job-single-look/STATUS.md)　五路 183 項檢查，餘 34 段。68757 閱讀物品數量 OPEN。
 
 [取得、交付與出示物品](expansion-handoff/job-item-counts/STATUS.md)　兩路七段共 230 項檢查，新增兩段條件規則，餘 32 段。70393 第 4 段 OPEN。
+
+[單一監聽列 14 段](expansion-handoff/job-listener-contacts/STATUS.md)　17 段中 14 段有條件提案，366 項檢查，餘 18 段。救助、同行及自然派發 OPEN。

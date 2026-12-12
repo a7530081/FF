@@ -1,0 +1,46 @@
+diff --git a/src/Reimagined.Runs/JobListenerContacts.cs b/src/Reimagined.Runs/JobListenerContacts.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/JobListenerContacts.cs
+@@ -0,0 +1,41 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public sealed record ListenerContact(string Owner,string Actor,string Token,int Attempt,int Quest,int Stage,
++        int Todo,int Slot,int Npc,int Zone,int Place,int Before,int After,bool Near,bool Dispatched,
++        bool Successful,bool Cancelled,bool Pending);
++    private static readonly (int Q,int Stage,int Todo,int Slot,int Npc,int Zone,int Place)[] ListenerContacts=[
++        (67591,1,0,0,1014891,146,5922948),
++        (67592,1,0,0,1014894,145,5922959),
++        (67594,4,3,8,1014906,155,5922994),
++        (67595,2,1,5,1015030,155,5930865),
++        (67948,3,2,5,1021274,614,6841990),
++        (68099,6,5,21,1021877,154,6879068),
++        (68100,3,2,9,1022094,418,6894105),
++        (68105,1,0,0,1022204,614,6903686),
++        (68115,1,0,0,1021458,138,6865749),
++        (68116,2,1,2,1021467,138,6866002),
++        (68454,2,1,5,1022902,612,6949486),
++        (69526,4,3,11,1035103,628,8504996),
++        (69528,2,1,1,1035108,628,8505011),
++        (70312,6,5,19,1045714,418,9925538),
++    ];
++    public int ObserveListenerContact(Operation op,ListenerContact e,Func<string,string,string,ListenerContact?>? host,bool enabled=false)
++    {
++        if(!enabled || host is null || e.Owner!=op.OwnerId || e.Actor!=op.CharacterId || e.Token!=op.Id ||
++           e.Attempt<=0 || !e.Near || !e.Dispatched || !e.Successful || e.Cancelled || e.Pending ||
++           e.Before!=0 || e.After!=1 ||
++           !ListenerContacts.Contains((e.Quest,e.Stage,e.Todo,e.Slot,e.Npc,e.Zone,e.Place)))return -1;
++        return store.Mutate(op,new{kind="job-listener-contact",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(e.Quest) || !log.Active.TryGetValue(e.Quest,out var p) ||
++               p.Seq!=e.Stage || QRules().Catalog.Find(e.Quest) is not {} q ||
++               q.Step(p.Seq)?.Type!="unresolved" || p.Counters.GetValueOrDefault("UI8AL")!=0 ||
++               p.Credited is {Count:>0} || host(e.Owner,e.Actor,e.Token)!=e)return -1;
++            QuestRules.Advance(q,p);
++            return p.Seq;
++        });
++    }
++}

@@ -4,7 +4,7 @@
 
 [任務 26 範圍 A 交接](HANDOVER.md)　第二波[漁師覆核](takeover2/doh-fsh-proof/STATUS.md)與[第三波](takeover2/wave3/STATUS.md)及[第四、五波](takeover2/waves45/STATUS.md)提案已交，未整合。
 
-**下一項**　接續十二條職業鏈 32 個缺規則階段，先核對 67591、67592、67594、67595 的缺段與待辦計數。五版副本主線維持 46 件條件式整段、5 件末段、11 件缺證。其餘 675 站有 652 件核到條件式領獎（含 15 站固定獎勵品質 OPEN）、23 件待補證、0 件已分類待重播。所有提案預設關閉，原版實機另驗。
+**下一項**　接續十二條職業鏈 18 個缺規則階段，先核對 70385 第 6 至 8 段同行條件。五版副本主線維持 46 件條件式整段、5 件末段、11 件缺證。其餘 675 站有 652 件核到條件式領獎（含 15 站固定獎勵品質 OPEN）、23 件待補證、0 件已分類待重播。所有提案預設關閉，原版實機另驗。
 
 |項目|狀態|下一步或交付依據|
 |---|---|---|
@@ -598,3 +598,4 @@
 |25 職業鏈連續張望|合成通過，實機 OPEN|[連續張望四段](expansion-handoff/job-lookout/STATUS.md)|
 |25 職業鏈單次互動|合成通過，實機 OPEN|[單次張望與等待](expansion-handoff/job-single-look/STATUS.md)|
 |25 職業鏈物品數量|合成通過，實機 OPEN|[取得、交付與出示物品](expansion-handoff/job-item-counts/STATUS.md)|
+|25 職業鏈缺段複查|合成通過，實機 OPEN|[單一監聽列 14 段](expansion-handoff/job-listener-contacts/STATUS.md)|
