@@ -2,6 +2,12 @@
 
 **範圍 A。** Claude Code 是主程式、測試與實機的寫入者。Codex 只交 work/codex 提案，這批整合數為零。任務 25 接續點見 [PROGRESS](PROGRESS.md)。
 
+## 2026-12-13　範圍 A 進度至 b745f1c3
+
+[第二波索引](takeover2/wave2/STATUS.md) 的 10 份新增提案已通過當時的試套檢查。商店涉及既有路徑，維持 HOLD。Codex 未整合，主程式仍由 Claude Code 負責。
+
+[漆黑覆核](shb-base/route-coverage/STATUS.md) 的 137 站條件式領獎中，77 站引用早期獨立測試，60 站引用末批測試。未在單一副本重播全程，實機 OPEN。五版非副本站 506／675 有條件式領獎紀錄，25 待補證，144 待重播。任務 25 接續曉月 69894、69896、69897。下次實機由 Claude 依 [E28 清單](../e28/live-checklist.md) 核對，八人單人改編仍待決定。
+
 ## 交接補記　b7304c6e
 
 [飛行門檻核對](takeover2/flight-identity/STATUS.md) 已從三城現行路線核實 70058。原表第 2 列保留 66060。Claude 在 [交接文件](../../docs/claude/handover-2026-12-12.md) 記下五項決定，涵蓋解鎖待生效、片尾、NPC 郵件與市場、製作採集釣魚手動，以及範圍至 7.3。以下舊待決項目以該記錄為準，未替主線套用。
