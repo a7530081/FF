@@ -1187,3 +1187,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [67193 點位](hw-base/67193-field/STATUS.md)　原生 Level 與 LGB 對上 5860084。相近物件 5860158 不能替代 NPC。
 
 [67131 單次結算](hw-base/67131-payment/STATUS.md)　298 項檢查，兩種動作順序分開核對，兩次過期拒絕。
+
+[67180 雙張望](hw-base/67180-watch/STATUS.md)　330 項檢查，判別兩個實際事件範圍，595 Gil 後接取 67181。
