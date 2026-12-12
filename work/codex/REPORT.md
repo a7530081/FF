@@ -1139,3 +1139,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [cities](takeover2/cities/STATUS.md)　補 65856 prompt 拒絕、兩端交付與 S1、S2 探測條件。
 
 [xrev-markers](takeover2/xrev-markers/STATUS.md)　僅省略 25 個無值 marker，74 份合驗通過。未推定座標。
+
+[wave2](takeover2/wave2/STATUS.md)　核對 55 個判定與 11 份提案，十份新增檔共 80 個目的路徑，擱置商店另列。
