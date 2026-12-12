@@ -1,0 +1,93 @@
+diff --git a/src/Reimagined.Runs/EventPlain.cs b/src/Reimagined.Runs/EventPlain.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/EventPlain.cs
+@@ -0,0 +1,88 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    private bool plainEnabled;
++    public void AttachPlain(bool enabled=false)=>plainEnabled=enabled;
++    private bool PlainManaged(int id)=>plainEnabled && id is 68166 or 68036 or 68037 or 68038;
++    public sealed record PlainRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Area);
++    private static readonly PlainRow[] PlainRows=[
++        new(68166,1,4,1,1020073,6790061,6790061,1,0,613),
++        new(68166,2,9,15,5020000,0,6958309,0,0,622),
++        new(68166,3,12,1,1020076,6790077,6790077,1,0,622),
++        new(68166,255,15,1,1020079,6790083,6790083,0,17,622),
++        new(68036,1,2,1,1019355,6665361,6872776,0,0,622),
++        new(68036,1,3,1,1019353,6665085,6872776,0,0,622),
++        new(68036,1,4,1,1019349,6665075,6872778,0,0,622),
++        new(68036,2,8,1,1020275,6850158,6850158,1,0,622),
++        new(68036,3,17,23,1020281,6829581,6872780,1,0,622),
++        new(68036,3,19,23,1019360,6666273,6872780,2,0,622),
++        new(68036,3,21,23,1019376,6930396,6872780,3,0,622),
++        new(68036,255,24,1,1020281,6829581,6829581,0,32,622),
++        new(68037,1,0,9,6626,0,6872783,0,0,622),
++        new(68037,255,1,1,1020281,6829581,6829581,0,4,622),
++        new(68038,1,3,1,1020279,6798911,6877414,0,0,622),
++        new(68038,255,4,1,1020543,6872893,6872893,0,6,622),
++    ];
++    public sealed record PlainVisit(RouteKey Key,string Event,PlainRow Row,int Area,int Count,bool? Prior,
++        bool? Confirmed,bool? Cancelled,int? Zero=null,int? Item=null,int? After=null,int? KillReceipt=null,
++        bool? Dropped=null,bool? Matched=null,bool? Dispatched=null,int? Movie=null,int? Choice=null);
++    public QuestOutcome VisitPlain(Operation op,PlainVisit e,Func<RouteKey,PlainVisit?>? current,bool enabled=false,
++        string? channel=null,string? words=null)
++    {
++        var k=e.Key;var x=e.Row;
++        QuestOutcome No()=>Refuse("plain",k.Quest,"unconfirmed-objective");
++        bool trade=x.Id==68037 && x.Stage==255 && x.Scene==2;
++        bool claim=x.Stage==255 && !trade;
++        if(!enabled || !PlainManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
++           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
++           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
++           e.Area!=x.Area || x.Id!=k.Quest || !PlainRows.Contains(trade?x with {Scene=4}:x) ||
++           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
++           (x.Id==68038 && x.Stage==1?e.Dispatched!=true:e.Dispatched!=null))return No();
++        int? movie=claim?x.Id switch{68166=>1435,68037=>1436,68038=>1437,_=>(int?)null}:null;
++        if(e.Movie!=movie)return No();
++        if(x.Kind==15){
++            var d=new TerritoryDispatch.Witness(k.Owner,k.Quest,x.Stage,k.Attempt,x.Slot,e.Zero,true,x.Actor,1,e.Area,null,null);
++            if(TerritoryDispatch.Query(k.Owner,k.Quest,x.Stage,k.Attempt,d,true)!=true)return No();
++        }else if(e.Zero!=null)return No();
++        if(x.Kind==23){
++            if(channel!="say" || words!="你是模兒族的嗎" || e.Matched!=true || x.Actor!=1020281)return No();
++        }else if(channel!=null || words!=null || e.Matched!=null)return No();
++        if(x.Kind==9){
++            if(e.KillReceipt is not >0 || e.Dropped!=true || e.Item!=2002204 || e.After!=e.Count+1)return No();
++        }else if(e.KillReceipt!=null || e.Dropped!=null ||
++                 (trade?e.Item!=2002204 || e.After!=0:e.Item!=null || e.After!=null))return No();
++        return store.Mutate(op,new{kind="plain",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
++               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
++            var seen=p.Credited??[];
++            if((p.Seq!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
++            if(trade){
++                if(!seen.SetEquals([-k.Attempt]) || p.Counters.GetValueOrDefault("UI8BH")!=2 || e.Count!=2)return No();
++                p.Counters["UI8BH"]=0;seen.Add(0);
++            }else if(claim){
++                if(e.Count!=0 || !(x.Id==68037?seen.SetEquals([-k.Attempt,0]):seen.SetEquals([-k.Attempt])))return No();
++                return PayPlain(c,k.Quest,x.Actor,e.Choice!.Value,true);
++            }else{
++                if(x.Kind is 1 or 23 && !step.TargetNpcs.Contains(x.Actor))return No();
++                string field=x.Kind==9?"UI8BH":"UI8AL";
++                int need=x.Kind==9?2:x.Id==68036 && x.Stage==1?3:1;
++                if(e.Count!=p.Counters.GetValueOrDefault(field) || e.Count!=seen.Count(i=>i>0) ||
++                   !seen.Add(e.KillReceipt??x.Actor))return No();
++                seen.Add(-k.Attempt);
++                if(e.Count+1<need){
++                    p.Credited=seen;p.Counters[field]=e.Count+1;
++                }else{
++                    QuestRules.Advance(q,p);
++                    p.Credited=[-k.Attempt];
++                    if(x.Kind==9)p.Counters["UI8BH"]=2;
++                }
++            }
++            return new QuestOutcome("plain",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++    }
++}
