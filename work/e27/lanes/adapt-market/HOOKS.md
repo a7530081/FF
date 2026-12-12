@@ -5,15 +5,23 @@ Apply in this order, from the repo root:
 1. `git apply work/e27/lanes/adapt-market/e27-adapt-market-1-core.patch`
    - New files only. The patch builds and runs with no hook.
    - It adds a file under `src/Reimagined.Runs`, which default globbing compiles. That file is pure and nothing calls it.
-2. Apply hook H1 below, then `git apply work/e27/lanes/adapt-market/e27-adapt-market-2-glue.patch`.
-   - Patch 2 does not compile without H1: `RunService.E27AdaptMarket.cs` uses `Career.E27Market`.
-3. Apply hooks H2 to H7. Every hook is one line, and all of them are inert unless `OF_E27_MARKET=1`.
+2. `git apply work/e27/lanes/adapt-market/e27-adapt-market-2-glue.patch`.
+   - Also safe with no hook. Its two source files are wrapped in `#if E27_ADAPT_MARKET` and compile to nothing until H1b/H1c define the constant (verified: OriginalFront builds with 0 errors and 0 warnings with both patches and no hooks).
+   - The glue check project defines the constant itself, so it builds only after H1.
+3. Apply H1a to H1c together. Then apply H2 to H7.
+   - Every hook is one line.
+   - The feature stays inert unless `OF_E27_MARKET=1`.
 
 ## Rules (.NET)
 
-**H1** `src/Reimagined.Runs/State.cs`: insert directly after the line `    public ClientStoreState? ClientStore { get; set; }`:
+**H1a** `src/Reimagined.Runs/State.cs`: insert directly after the line `    public ClientStoreState? ClientStore { get; set; }`:
 ```
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public E27MarketState? E27Market { get; set; }   // E27 adapt-market (改編): NPC-simulated market board state. Null until first used.
+```
+
+**H1b** `src/Reimagined.Runs/Reimagined.Runs.csproj`, and **H1c** `src/Reimagined.OriginalFront/Reimagined.OriginalFront.csproj`. In each file, insert after the first line `    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>`:
+```
+    <DefineConstants>$(DefineConstants);E27_ADAPT_MARKET</DefineConstants>   <!-- E27 adapt-market (改編) -->
 ```
 
 **H2** `src/Reimagined.OriginalFront/Program.cs`: insert after the line `    private StoreHost? storeHost; ...`:
@@ -56,8 +64,9 @@ mkf = __import__('e27_adapt_market_flow') if os.environ.get('OF_E27_MARKET') == 
 
 ## Checked in scratch
 
-All hooks above were applied to a scratch copy of the working tree, with patch 1 and patch 2 applied:
+All hooks above were applied to a scratch copy of the working tree (2026-12-12) on top of both patches:
 
 - `dotnet build src/Reimagined.OriginalFront`: 0 errors, 0 warnings.
 - `bridge_front.py` with H5 to H7 passes `py_compile`.
-- Without H1, patch 2 fails with CS1061, as expected.
+
+Without any hook, the same build after both patches also gives 0 errors and 0 warnings.

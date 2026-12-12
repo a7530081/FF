@@ -15,16 +15,18 @@ All deliverables are in `work/e27/lanes/adapt-market/`.
 - `src/Reimagined.Runs/E27AdaptMarket.cs`: pure rules.
   - Contents: catalogue loader, pricing bands, the deterministic generator (FNV-1a seed plus SplitMix64), board, history, buy/list/withdraw/reprice/collect, simulated buyers, and the `E27MarketState` persistence class.
   - It has no clock, no I/O beyond the loader, and no inventory access.
-- `tests/Reimagined.E27AdaptMarket.Checks/`: offline replay, 12 checks.
+- `tests/Reimagined.E27AdaptMarket.Checks/`: offline replay, 13 checks.
 - `work/original-client-run/e27_adapt_market_flow.py`: front chat parser and result-to-packet steps, using the existing 835 and SystemLogMessage builders.
 - `work/original-client-run/test_e27_adapt_market_flow.py`: 16 checks.
 
-**`e27-adapt-market-2-glue.patch`** (4 new files; needs hook H1; `git apply --check`: OK):
+**`e27-adapt-market-2-glue.patch`** (4 new files; `git apply --check`: OK). Both source files are under `#if E27_ADAPT_MARKET`, so the patch is also inert without hooks. Hooks H1a to H1c turn it on.
+
+Commit a071209f already holds an earlier draft of this folder. The two patch files above are the revised versions: status op, the damaged-gear refusal, `#if` guards, the live shops.json check, and the prune / last-tick fixes.
 - `src/Reimagined.Runs/RunService.E27AdaptMarket.cs`: receipted operations. Each one changes gil, bag and market state together in a single `store.Mutate`.
 - `src/Reimagined.OriginalFront/E27AdaptMarketHost.cs`: the `market-op` / `market-result` JSON contract and the LogMessage row mapping.
-- `tests/Reimagined.E27AdaptMarket.Glue.Checks/`: 5 checks against a real save, including reload and receipt replay.
+- `tests/Reimagined.E27AdaptMarket.Glue.Checks/`: 5 checks against a real save, including reload, receipt replay and the status op.
 
-**Docs:** `DESIGN.md` (Traditional Chinese, decisions first, 改編 marked), `HOOKS.md` (8 one-line hooks), this file.
+**Docs:** `DESIGN.md` (Traditional Chinese, decisions first, 改編 marked), `HOOKS.md` (10 one-line hooks: H1a–c, H2–H8), this file.
 
 ## Switches (all default off)
 
@@ -44,7 +46,7 @@ All deliverables are in `work/e27/lanes/adapt-market/`.
   - `cmndefretainerbell_00544.json`: OpenMarketFromPlayer and OpenMarketFromRetainer.
 - **Tax text.** HowToPage_0_tc.exd: 「賣出道具時，成交價格的5%會作為稅金上繳。」. Addon purchase dialog strings in order: 數量 / 單價 / 個 / 合計 / 間接稅（%）/ 確定.
 - **Addon labels.** 532 「僱員」, 548 「市場」, 1956 「僱員名」, 1977 「市場中最近的交易履歷」.
-- **LogMessage rows.** 384–399, 420, 462–468, 490–499, 734/735, 742, 745/748, 4249, 4526, 4578, 5756. Texts are quoted in DESIGN.md §6.
+- **LogMessage rows.** 384–399, 420, 462–468, 490–499, 734/735, 742, 745/748, 746, 4249, 4526, 4578, 5756. Texts are quoted in DESIGN.md §6.
 - **Server opcodes.** See the packet table below.
 - **Vendor sell price.** `RunService.ShopSell` pays PriceLow for NQ and HQ (src/Reimagined.Runs/RunService.Quests.cs:316, 335).
 - **Eorzea time formula.** work/original-client-run/weather_front.py:10-20.
@@ -73,7 +75,10 @@ All deliverables are in `work/e27/lanes/adapt-market/`.
 - Buyer names in the history (left empty).
 - Crafting arbitrage. There is no recipe data; daily demand caps it.
 - The EObj placements of the market boards.
-- 1,977 marketable rows are not in items.json, so buying them is refused as unknown-item.
+- 1,977 marketable rows are not in items.json. The board lists them, but buying them is always refused as unknown-item.
+- Crystals (container 2001) cannot be listed: listing reads bag slots only (containers 0–3).
+- HQ bids can exceed the NQ gil-shop price. This is no loop today, because gil shops add NQ only (RunService.Quests.cs:305). It becomes one to check when crafting can turn NQ inputs into HQ.
+- History shows 20 rows: the player's own entries first, then up to 20 simulated rows.
 
 ## Market-board packets
 
@@ -118,23 +123,24 @@ Inventory: operation kinds 0x170..0x194 are the "retainer, market, gearset, armo
 All runs used scratch `C:/Users/a7530081/AppData/Local/Temp/claude/s/190163945200/scratchpad/mkt`, the venv Python with `-I -B -X utf8`, and dotnet through work/engine_route with a private `--artifacts-path`.
 
 - **Builder.** Wrote the data file. In a clean copy, after `git apply` of patch 1: `--check` → `market-items rebuild == committed: True`.
-- **Clean copy, patch 1 only, no hooks.**
-  - `dotnet build src/Reimagined.OriginalFront`: 0 errors.
-  - Core checks: `12 checks, 0 failed`. They cover:
+- **Clean copy, both patches, no hooks.**
+  - `dotnet build src/Reimagined.OriginalFront`: 0 errors, 0 warnings.
+  - Core checks: `13 checks, 0 failed`. They cover:
     - every row's band invariants;
+    - the NQ bid against all 14,237 priced lines of the live shops.json;
     - 5,446,621 generated listings over 60 days inside their bands;
-    - 341,124 adversarial cycles (tax 0), none profitable, best −1 gil;
+    - 331,256 adversarial cycles (tax 0), none profitable, best −1 gil;
     - reroll and demand caps;
     - 5% seller tax;
     - no-retainer browse and buy;
     - JSON round trip and replay;
-    - limits;
+    - limits, including damaged gear (746);
     - catch-up.
   - Python: `16 checks, 0 failed`.
-- **Same copy, after H1 and patch 2.**
-  - Without H1, the build fails with CS1061, as expected.
-  - With H1 to H4: OriginalFront builds with 0 errors.
-  - Glue checks: `5 checks, 0 failed`. They cover buy with receipt replay, refusals changing nothing, list → reload → sell → collect, withdraw, and the host JSON with LogMessage rows. The glue run read the repo's data read-only; saves went to scratch.
+- **Same copy, after H1a to H4.**
+  - OriginalFront builds with 0 errors and 0 warnings.
+  - Core checks: `13 checks, 0 failed`.
+  - Glue checks: `5 checks, 0 failed`. They cover buy with receipt replay, refusals changing nothing, list → reload → sell → collect, withdraw, and the host JSON with LogMessage rows and the status op. The glue run read the repo's data read-only; saves went to scratch.
   - bridge_front.py with H5 to H7: `py_compile` OK.
 - **Repo.** `git apply --check` of both patches: OK.
 - **Not run:** the suite runner, the game, any listener, any install or download.

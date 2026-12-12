@@ -16470,10 +16470,10 @@ index 0000000000000000000000000000000000000000..360154eda666516f4d23cfa5eb14dbe3
 +}
 diff --git a/src/Reimagined.Runs/E27AdaptMarket.cs b/src/Reimagined.Runs/E27AdaptMarket.cs
 new file mode 100644
-index 0000000000000000000000000000000000000000..e0e9d2d6d29c204aa5546bacc67b2d304464958e
+index 0000000000000000000000000000000000000000..53affd7c348ebb61d4c92a6efe1aae73ae1a6179
 --- /dev/null
 +++ b/src/Reimagined.Runs/E27AdaptMarket.cs
-@@ -0,0 +1,356 @@
+@@ -0,0 +1,358 @@
 +using System.Text;
 +using System.Text.Json;
 +
@@ -16672,7 +16672,8 @@ index 0000000000000000000000000000000000000000..e0e9d2d6d29c204aa5546bacc67b2d30
 +        if (nq.Listed)
 +        {
 +            var today = Day(now);
-+            for (long d = today - 1; d >= today - 30 && res.Count < count + 8; d--)
++            var sims = 0;
++            for (long d = today - 1; d >= today - 30 && sims < count; d--)
 +            {
 +                var r = new Rng(Seed(cfg.WorldSeed, "hist", f.Id, d));
 +                var k = r.Next(4);
@@ -16682,7 +16683,7 @@ index 0000000000000000000000000000000000000000..e0e9d2d6d29c204aa5546bacc67b2d30
 +                    var b = isHq ? hq : nq;
 +                    var u = r.NextDouble();
 +                    var unit = b.AskFloor + (int)Math.Floor((b.AskCeil - b.AskFloor) * 0.5 * u);
-+                    res.Add(new E27MarketSale(f.Id, isHq, PickQty(r, f.Stack), unit, d * DaySeconds + r.Next((int)DaySeconds), "", "sim"));
++                    res.Add(new E27MarketSale(f.Id, isHq, PickQty(r, f.Stack), unit, d * DaySeconds + r.Next((int)DaySeconds), "", "sim")); sims++;
 +                }
 +            }
 +        }
@@ -16720,7 +16721,6 @@ index 0000000000000000000000000000000000000000..e0e9d2d6d29c204aa5546bacc67b2d30
 +        if (cat.Find(item) is not { } f) return E27MarketResult.No("not-marketable");
 +        var day = Day(now);
 +        Resolve(st, cat, cfg, now);
-+        Prune(st, day);
 +        if (st.Listings.Any(l => l.Id == listingId)) return E27MarketResult.No("own-listing");
 +        var l = Board(f, now, st, cfg, cat.SellerLabel).FirstOrDefault(x => x.Id == listingId && !x.Own);
 +        if (l is null) return E27MarketResult.No((listingId >> 32) != (ulong)(uint)day ? "listing-expired" : "listing-gone");
@@ -16743,6 +16743,7 @@ index 0000000000000000000000000000000000000000..e0e9d2d6d29c204aa5546bacc67b2d30
 +        if (retainer < 0 || retainer >= retainers) return E27MarketResult.No("bad-retainer");
 +        if (cat.Find(item) is not { } f) return E27MarketResult.No("not-marketable");
 +        if (hq && !f.CanHq) return E27MarketResult.No("bad-quality");
++        if (condition < 30000) return E27MarketResult.No("damaged");   // MEASURED LogMessage 746 耐久度低於100%的物品無法出售。
 +        if (qty < 1 || qty > f.Stack) return E27MarketResult.No("bad-quantity");
 +        if (unit < 1 || unit > cfg.MaxUnitPrice) return E27MarketResult.No("bad-price");
 +        if ((long)unit * qty > InvContainers.MaxGil) return E27MarketResult.No("bad-price");
@@ -16795,7 +16796,7 @@ index 0000000000000000000000000000000000000000..e0e9d2d6d29c204aa5546bacc67b2d30
 +    {
 +        var sold = new List<E27MarketSale>();
 +        var tNow = Tick(now);
-+        if (st.LastTick < 0 || st.Listings.Count == 0) { st.LastTick = Math.Max(st.LastTick, tNow); return sold; }
++        if (st.LastTick < 0 || st.Listings.Count == 0 || tNow <= st.LastTick) { st.LastTick = Math.Max(st.LastTick, tNow); Prune(st, Day(now)); return sold; }
 +        var from = Math.Max(st.LastTick + 1, tNow - cfg.MaxCatchUpTicks + 1);
 +        for (var t = from; t <= tNow; t++)
 +        {
@@ -16826,16 +16827,17 @@ index 0000000000000000000000000000000000000000..e0e9d2d6d29c204aa5546bacc67b2d30
 +                }
 +            }
 +        }
-+        st.LastTick = tNow;
++        st.LastTick = Math.Max(st.LastTick, tNow);
++        Prune(st, Day(now));   // after the catch-up loop: the days it replayed keep their demand bookkeeping until done
 +        return sold;
 +    }
 +}
 diff --git a/tests/Reimagined.E27AdaptMarket.Checks/Program.cs b/tests/Reimagined.E27AdaptMarket.Checks/Program.cs
 new file mode 100644
-index 0000000000000000000000000000000000000000..247374f959f0c9c5acbde8818f5b190d3b91f0b1
+index 0000000000000000000000000000000000000000..b985ae00f7bf3de7747ad6cb5af734dee92b42a5
 --- /dev/null
 +++ b/tests/Reimagined.E27AdaptMarket.Checks/Program.cs
-@@ -0,0 +1,275 @@
+@@ -0,0 +1,297 @@
 +// E27 adapt-market offline replay checks (work/e27/lanes/adapt-market). Pure rules only: reads market-items.json, writes nothing.
 +// ENGINEERING CHECKS ONLY: nothing here was run in the original client.
 +using System.Text.Json;
@@ -16900,6 +16902,27 @@ index 0000000000000000000000000000000000000000..247374f959f0c9c5acbde8818f5b190d
 +            if (f.VendorMin >= 0 && f.VendorMin <= f.PriceLow) Count("vendor-loop-outside-market");
 +        }
 +    Console.WriteLine("  " + string.Join(", ", counts.Select(kv => kv.Key + "=" + kv.Value)));
++});
++
++// The vendor bound must hold against the CURRENT shops.json, not only the snapshot taken into market-items.json: a later shops rebuild
++// that adds a cheaper gil-shop line would otherwise open a buy-from-vendor / sell-to-simulator loop silently.
++Check("nq_bid_below_every_priced_gil_shop_line_of_the_live_shops_json", () =>
++{
++    var shops = Path.Combine(project, "data/original-client/items/shops.json");
++    True(File.Exists(shops), "shops.json present: " + shops);
++    using var doc = JsonDocument.Parse(File.ReadAllBytes(shops));
++    var lines = 0;
++    foreach (var s in doc.RootElement.GetProperty("shops").EnumerateArray())
++        foreach (var it in s.GetProperty("items").EnumerateArray())
++        {
++            if (!it.TryGetProperty("price", out var p) || p.ValueKind != JsonValueKind.Number) continue;
++            if (cat.Find(it.GetProperty("item").GetInt32()) is not { } f) continue;
++            var b = E27Market.Band(f, false);
++            if (!b.Listed) continue;
++            True(b.BidCeiling < p.GetInt32(), $"item {f.Id}: NQ bid {b.BidCeiling} < gil shop {s.GetProperty("shop").GetInt32()} price {p.GetInt32()}");
++            lines++;
++        }
++    Console.WriteLine($"  {lines} priced gil-shop lines checked");
 +});
 +
 +Check("every_generated_ask_and_history_row_stays_in_band_over_60_days", () =>
@@ -17078,6 +17101,7 @@ index 0000000000000000000000000000000000000000..247374f959f0c9c5acbde8818f5b190d
 +    Eq("bad-retainer", E27Market.List(st, cat, cfg, 1, 1, f.Id, false, 1, 30000, 10, T0).Reason, "retainer index");
 +    Eq("bad-quantity", E27Market.List(st, cat, cfg, 2, 1, f.Id, false, f.Stack + 1, 30000, 10, T0).Reason, "over stack");
 +    Eq("bad-price", E27Market.List(st, cat, cfg, 2, 1, f.Id, false, 1, 30000, 0, T0).Reason, "zero price");
++    Eq("damaged", E27Market.List(st, cat, cfg, 2, 1, f.Id, false, 1, 29999, 10, T0).Reason, "condition below 100% (LogMessage 746)");
 +    var noHq = cat.Items.First(x => !x.CanHq);
 +    Eq("bad-quality", E27Market.List(st, cat, cfg, 2, 1, noHq.Id, true, 1, 30000, 10, T0).Reason, "HQ of a no-HQ item");
 +    Eq("own-listing", E27Market.Buy(st, cat, cfg, f.Id, st.Listings[0].Id, 10_000_000, T0).Reason, "own listing");
@@ -17377,10 +17401,10 @@ index 0000000000000000000000000000000000000000..4810b99468efd7650437cd8551e6d5cb
 +    return out
 diff --git a/work/original-client-run/test_e27_adapt_market_flow.py b/work/original-client-run/test_e27_adapt_market_flow.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..0a8d85c74e533ccf0724629e10f336fa3eb46abf
+index 0000000000000000000000000000000000000000..bd1a21f22b58af4a0351b012ceb41ca22719e62e
 --- /dev/null
 +++ b/work/original-client-run/test_e27_adapt_market_flow.py
-@@ -0,0 +1,48 @@
+@@ -0,0 +1,49 @@
 +"""Offline checks for e27_adapt_market_flow.py (E27 adapt-market, 改編). No sockets, no game; pure parsing and packet building."""
 +import os
 +import sys
@@ -17419,7 +17443,8 @@ index 0000000000000000000000000000000000000000..0a8d85c74e533ccf0724629e10f336fa
 +                                      dict(c=2000, s=0, item=1, qty=900, hq=False, cond=0, primary=True)],
 +                             lines=['market: bought']), log=lines.append)
 +names = [s.name for s in steps]
-+check('accepted buy -> slot updates then one log line', names[-1] == 'SystemLogMessage' and names.count('UpdateInventorySlot') >= 1)
++check('accepted buy -> both slot updates (bag and gil 2000) then one log line',
++      names == ['UpdateInventorySlot', 'UpdateInventorySlot', 'SystemLogMessage'] and 2000 in ip.KNOWN_CONTAINERS)
 +op, payload = ip.system_log_message(735, [5057])
 +check('log row 735 built by the shared builder', steps[-1].opcode == op and steps[-1].payload == payload)
 +check('rules lines go to the front log', 'market: bought' in lines)

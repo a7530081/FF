@@ -1,9 +1,10 @@
 diff --git a/src/Reimagined.OriginalFront/E27AdaptMarketHost.cs b/src/Reimagined.OriginalFront/E27AdaptMarketHost.cs
 new file mode 100644
-index 0000000000000000000000000000000000000000..7353c2a25a820748e3b7a190221842f18731c0d2
+index 0000000000000000000000000000000000000000..ed9f8a1b666b975bd108d14b28baf9fe2aec0696
 --- /dev/null
 +++ b/src/Reimagined.OriginalFront/E27AdaptMarketHost.cs
-@@ -0,0 +1,114 @@
+@@ -0,0 +1,118 @@
++#if E27_ADAPT_MARKET   // defined by HOOKS.md H1 (csproj DefineConstants); without it this file compiles to nothing
 +using System.Text.Json.Nodes;
 +using Reimagined.Runs;
 +
@@ -60,6 +61,7 @@ index 0000000000000000000000000000000000000000..7353c2a25a820748e3b7a190221842f1
 +        ("list", "retainer-missing") => 491,                        // 要在市場出售物品請先對僱員進行登記。
 +        ("list", "retainer-full") => 4526,                          // 出售管理僱員出售的道具數量已達上限…
 +        ("list", "not-marketable") => 742,                          // 無法在市場出售該道具。
++        ("list", "damaged") => 746,                                 // 耐久度低於100%的物品無法出售。
 +        ("list", _) => 490,                                         // 無法在市場出售物品。
 +        ("withdraw", null) when accepted => 399,                    // 停止在市場出售物品。
 +        ("withdraw", _) => 495,                                     // 無法停止在市場出售物品。
@@ -85,7 +87,7 @@ index 0000000000000000000000000000000000000000..7353c2a25a820748e3b7a190221842f1
 +            var o = name switch
 +            {
 +                "board" => runs.E27MarketBoard(op("market-board"), (int?)m["item"] ?? 0, t),
-+                "status" => runs.E27MarketBoard(op("market-status"), 0, t),
++                "status" => runs.E27MarketStatus(op("market-status"), t),
 +                "buy" => runs.E27MarketBuy(op("market-buy"), (int?)m["item"] ?? 0, Id(m["listing"]), t),
 +                "list" => runs.E27MarketList(op("market-list"), (int?)m["c"] ?? -1, (int?)m["s"] ?? -1, (int?)m["qty"] ?? 0, (int?)m["unit"] ?? 0, (int?)m["retainer"] ?? 0, t),
 +                "withdraw" => runs.E27MarketWithdraw(op("market-withdraw"), Id(m["listing"]), t),
@@ -96,10 +98,11 @@ index 0000000000000000000000000000000000000000..7353c2a25a820748e3b7a190221842f1
 +            if (o is null) return new { type = "market-result", ctx, op = name, accepted = false, reason = "unknown-op", log = 0 };
 +            var first = o.Board.FirstOrDefault();
 +            var qty = name == "buy" && o.Accepted && first is not null ? first.Qty : 0;
-+            var log = LogRow(name == "status" ? "board" : name, o.Reason, o.Accepted, qty);
++            var log = LogRow(name, o.Reason, o.Accepted, qty);
 +            int[] logParams = name == "buy" && o.Accepted && first is not null ? (qty > 1 ? [first.Item, qty] : [first.Item]) : [];
 +            var lines = new List<string>();
 +            foreach (var s in o.Sold) lines.Add($"market: sold {Name(s.Item)}{(s.Hq ? " HQ" : "")} x{s.Qty} at {s.Unit} gil (paid to the retainer, seller tax {runs.E27MarketSettings.SellerTaxPercent}%)");
++            if (name == "status") lines.Add($"market: {o.OwnListings.Count} own listings, retainer gil {o.RetainerGil}, retainers {runs.E27MarketRetainers}");
 +            if (name == "board" && o.Accepted)
 +                foreach (var l in o.Board.Take(10)) lines.Add($"market: {l.Id} {Name(l.Item)}{(l.Hq ? " HQ" : "")} x{l.Qty} {l.Unit} gil {(l.Own ? "(own)" : l.Seller)}");
 +            if (!o.Accepted) lines.Add($"market {name} refused: {o.Reason}");
@@ -118,12 +121,14 @@ index 0000000000000000000000000000000000000000..7353c2a25a820748e3b7a190221842f1
 +        }
 +    }
 +}
++#endif
 diff --git a/src/Reimagined.Runs/RunService.E27AdaptMarket.cs b/src/Reimagined.Runs/RunService.E27AdaptMarket.cs
 new file mode 100644
-index 0000000000000000000000000000000000000000..b9574bf46659f6ab0968a2c388a4a76e5934956f
+index 0000000000000000000000000000000000000000..c8802dafa39e7086233854a6b3c445811b9070ce
 --- /dev/null
 +++ b/src/Reimagined.Runs/RunService.E27AdaptMarket.cs
-@@ -0,0 +1,142 @@
+@@ -0,0 +1,158 @@
++#if E27_ADAPT_MARKET   // defined by HOOKS.md H1 (csproj DefineConstants); without it this file compiles to nothing
 +namespace Reimagined.Runs;
 +
 +/// <summary>
@@ -202,7 +207,9 @@ index 0000000000000000000000000000000000000000..b9574bf46659f6ab0968a2c388a4a76e
 +            if (inv.Get(container, slot) is not { } stack) return MarketNo("list", "empty-slot", career, st);
 +            if (rules.Items.Find(stack.ItemId) is { Untradable: true }) return MarketNo("list", "not-marketable", career, st);
 +            if (qty < 1 || qty > stack.Quantity) return MarketNo("list", "bad-quantity", career, st);
-+            var r = E27Market.List(st, cat, e27MarketConfig, E27MarketRetainers, retainer, stack.ItemId, stack.Hq, qty, stack.Condition, unit, now);
++            // condition only matters for gear (materials carry the ItemStack default); damaged gear is refused (LogMessage 746)
++            var condition = rules.Items.Find(stack.ItemId) is { IsEquipment: true } ? stack.Condition : 30000;
++            var r = E27Market.List(st, cat, e27MarketConfig, E27MarketRetainers, retainer, stack.ItemId, stack.Hq, qty, condition, unit, now);
 +            if (!r.Accepted) return MarketNo("list", r.Reason ?? "refused", career, st);
 +            var left = stack.Copy(); left.Quantity -= qty;
 +            inv.Set(container, slot, left.Quantity > 0 ? left : null);
@@ -241,6 +248,18 @@ index 0000000000000000000000000000000000000000..b9574bf46659f6ab0968a2c388a4a76e
 +            return new E27MarketOutcome("reprice", true, null, [], career.Gil, st.RetainerGil, OwnListings(st), [r.Listing!], [], []);
 +        });
 +
++    /// <summary>Own listings, retainer gil and the sales resolved up to now (chat `market status`).</summary>
++    public E27MarketOutcome E27MarketStatus(Operation operation, long now) => store.Mutate(operation,
++        new { kind = "e27-market-status", operation.CharacterId, now }, state =>
++        {
++            var career = Own(state, operation);
++            var cat = e27Market ?? throw Error("market-unavailable");
++            var st = MarketOf(career).Copy();
++            var sold = E27Market.Resolve(st, cat, e27MarketConfig, now);
++            career.E27Market = st;
++            return new E27MarketOutcome("status", true, null, [], career.Gil, st.RetainerGil, OwnListings(st), [], [], sold);
++        });
++
 +    /// <summary>Sales are paid to the retainer (RetainerGil); collect moves them to the player (the bell's gil withdrawal, INFERRED).</summary>
 +    public E27MarketOutcome E27MarketCollect(Operation operation, long now) => store.Mutate(operation,
 +        new { kind = "e27-market-collect", operation.CharacterId, now }, state =>
@@ -266,12 +285,13 @@ index 0000000000000000000000000000000000000000..b9574bf46659f6ab0968a2c388a4a76e
 +/// <summary>Answer of every market operation. Board/History are filled by "board"; Sold = the player's sales resolved by this call.</summary>
 +public sealed record E27MarketOutcome(string Op, bool Accepted, string? Reason, List<SlotChange> Changed, long Gil, long RetainerGil,
 +    List<E27MarketListing> OwnListings, List<E27MarketListing> Board, List<E27MarketSale> History, List<E27MarketSale> Sold);
++#endif
 diff --git a/tests/Reimagined.E27AdaptMarket.Glue.Checks/Program.cs b/tests/Reimagined.E27AdaptMarket.Glue.Checks/Program.cs
 new file mode 100644
-index 0000000000000000000000000000000000000000..5439f39919beb743f7439b3f0fdfffee0329de6b
+index 0000000000000000000000000000000000000000..2da0e9c32a71b77506cd70b60aee2906451f8aa9
 --- /dev/null
 +++ b/tests/Reimagined.E27AdaptMarket.Glue.Checks/Program.cs
-@@ -0,0 +1,157 @@
+@@ -0,0 +1,160 @@
 +// E27 adapt-market glue checks (patch 2: needs the State.cs HOOK). RunService.E27AdaptMarket.cs + E27AdaptMarketHost.cs over a real save.
 +// Reads the project's data (read-only); writes saves only under E27_MARKET_TMP, which must contain "adapt-market".
 +// ENGINEERING CHECKS ONLY: nothing here was run in the original client.
@@ -414,6 +434,9 @@ index 0000000000000000000000000000000000000000..5439f39919beb743f7439b3f0fdfffee
 +    True(buy["changed"]!.AsArray().Count >= 2, "bag slot and gil slot changed");
 +    var list = JsonNode.Parse(JsonSerializer.Serialize(host.Handle(Msg("{\"type\":\"market-op\",\"ctx\":9,\"op\":\"list\",\"c\":0,\"s\":0,\"qty\":1,\"unit\":10}"))))!;
 +    Eq(491, (int)list["log"]!, "retainer missing -> LogMessage 491");
++    var status = JsonNode.Parse(JsonSerializer.Serialize(host.Handle(Msg("{\"type\":\"market-op\",\"ctx\":10,\"op\":\"status\"}"))))!;
++    Eq(true, (bool)status["accepted"]!, "status accepted");
++    Eq(0, (int)status["log"]!, "status prints no LogMessage");
 +    var bad = JsonNode.Parse(JsonSerializer.Serialize(host.Handle(Msg("{\"type\":\"market-op\",\"op\":\"nope\"}"))))!;
 +    Eq("unknown-op", (string)bad["reason"]!, "unknown op");
 +});
@@ -431,10 +454,10 @@ index 0000000000000000000000000000000000000000..5439f39919beb743f7439b3f0fdfffee
 +}
 diff --git a/tests/Reimagined.E27AdaptMarket.Glue.Checks/Reimagined.E27AdaptMarket.Glue.Checks.csproj b/tests/Reimagined.E27AdaptMarket.Glue.Checks/Reimagined.E27AdaptMarket.Glue.Checks.csproj
 new file mode 100644
-index 0000000000000000000000000000000000000000..eb9c640ddf2d81ade01dbb0e43fd5e711a866c99
+index 0000000000000000000000000000000000000000..c8893200bb713e3b96bf39e8b9e0b6932e336a64
 --- /dev/null
 +++ b/tests/Reimagined.E27AdaptMarket.Glue.Checks/Reimagined.E27AdaptMarket.Glue.Checks.csproj
-@@ -0,0 +1,12 @@
+@@ -0,0 +1,14 @@
 +<Project Sdk="Microsoft.NET.Sdk">
 +  <PropertyGroup>
 +    <OutputType>Exe</OutputType>
@@ -442,6 +465,8 @@ index 0000000000000000000000000000000000000000..eb9c640ddf2d81ade01dbb0e43fd5e71
 +    <ImplicitUsings>enable</ImplicitUsings>
 +    <Nullable>enable</Nullable>
 +    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
++    <!-- builds only after HOOKS.md H1 (Runs must define E27_ADAPT_MARKET too) -->
++    <DefineConstants>$(DefineConstants);E27_ADAPT_MARKET</DefineConstants>
 +  </PropertyGroup>
 +  <ItemGroup><ProjectReference Include="../../src/Reimagined.Runs/Reimagined.Runs.csproj" /></ItemGroup>
 +  <!-- the market host adapter is compiled in (it only needs Runs), so its JSON messages are the ones checked -->
