@@ -1555,3 +1555,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [職業戰鬥勝利與返區 21 站](expansion-handoff/job-battle-return/STATUS.md)　21 站跨重開核對勝利和返區，945 項檢查。餘 71 站缺規則。
 
 [NPC 與附帶物件 9 站](expansion-handoff/job-mixed-contact/STATUS.md)　9 站共 866 項檢查，不以附帶物件替代角色。餘 62 站缺規則。
+
+[職業任務擊倒後救助 8 站](expansion-handoff/job-rescue/STATUS.md)　八站跨重開連續重播 192 項，含 112 組無效條件拒絕。餘 54 站。

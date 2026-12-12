@@ -1,0 +1,38 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    public sealed record RescueLink(string Owner,string Character,int Attempt,long Encounter,int Quest,int Stage,string Operation);
+    public sealed record Rescue(RescueLink Link,string Token,int Slot,int Npc,int Zone,int Placement,
+        bool Active,bool Dispatched,bool Helped,bool Cancelled,int Counter,bool Flag);
+    private bool rescueEnabled;
+    public void AttachJobRescue(bool enabled=false)=>rescueEnabled=enabled;
+
+    private static readonly HashSet<(int Quest,int Stage,int Slot,int Npc,int Zone,int Placement)> RescueTargets=[
+{{ROWS}}
+    ];
+    private void RememberRescue(QuestProgress p,Operation op,int attempt,long encounter,int quest)
+    {
+        if(rescueEnabled && RescueTargets.Any(x=>x.Quest==quest && x.Stage==p.Seq))
+            p.PendingRescue=new(op.OwnerId,op.CharacterId,attempt,encounter,quest,p.Seq,op.Id);
+    }
+    public int ObserveRescue(Operation op,Rescue e,Func<string,string,int,Rescue?>? current)
+    {
+        var l=e.Link;
+        if(!rescueEnabled || current is null || l is null || e.Token!=op.Id || l.Operation==op.Id ||
+           l.Owner!=op.OwnerId || l.Character!=op.CharacterId || !e.Active || !e.Dispatched ||
+           !e.Helped || e.Cancelled || e.Counter!=0 || e.Flag ||
+           !RescueTargets.Contains((l.Quest,l.Stage,e.Slot,e.Npc,e.Zone,e.Placement)))return -1;
+        return store.Mutate(op,new{kind="job-rescue",e},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var log=LogOf(c);
+            if(log.Completed.Contains(l.Quest) || !log.Active.TryGetValue(l.Quest,out var p) ||
+               p.Seq!=l.Stage || p.PendingRescue!=l || p.Counters.GetValueOrDefault("UI8AL")!=0 ||
+               QRules().Catalog.Find(l.Quest) is not {} q || q.Step(l.Stage)?.Type!="unresolved" ||
+               current(l.Owner,l.Character,l.Quest)!=e)return -1;
+            QuestRules.Advance(q,p);
+            p.PendingRescue=null;
+            return p.Seq;
+        });
+    }
+}
