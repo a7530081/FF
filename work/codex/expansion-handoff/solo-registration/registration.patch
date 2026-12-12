@@ -1,0 +1,28 @@
+diff --git a/ranked_solo_session.py b/ranked_solo_session.py
+new file mode 100644
+--- /dev/null
++++ b/ranked_solo_session.py
+@@ -0,0 +1,23 @@
++"""Host-side opt-in adapter for the solo session observer."""
++from solo_session import SoloSessions
++
++
++class RankedSoloSessions(SoloSessions):
++    def __init__(self, current_plan, *, enabled=False, **options):
++        super().__init__(enabled=enabled, **options)
++        self._current_plan = current_plan
++
++    def arrival(self, character, source_id, cfc, zone, instance):
++        # The host serializes these calls with job/level changes. It resolves current_plan
++        # against its own character state, reviewed definition and NativeSoloRegistration.
++        session = self.current(character, source_id)
++        if not self.enabled or not session or session.phase != "awaiting-arrival":
++            return False
++        if (cfc, zone) != (session.route["cfc"], session.route["zone"]):
++            return False
++        if type(instance) is not int or instance <= 0:
++            return False
++        if self._current_plan(character, cfc) is not True:
++            self.close(character, source_id)
++            return False
++        return super().arrival(character, source_id, cfc, zone, instance)
