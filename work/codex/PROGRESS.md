@@ -93,3 +93,4 @@
 |金碟四種機台|已交提案，實機 OPEN|[八個機台擺位與場次結算](systems/gold-saucer/round25-event/STATUS.md)|
 |26 場勝利核對|已交提案，實機 OPEN|[末項與死亡紀錄](expansion-handoff/duty-evidence/STATUS.md)|
 |副本交件靜態證據|已交提案，實機 OPEN|[49 筆交件對照](expansion-handoff/duty-receivers/STATUS.md)|
+|領獎風脈|已交提案，實機 OPEN|[交件與風脈對照](expansion-handoff/duty-aether/STATUS.md)|

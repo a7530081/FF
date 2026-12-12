@@ -553,3 +553,5 @@ CFC 656、676 依本機文字定位候選。47 場缺唯一對應，實機勝利
 [末項與死亡紀錄](expansion-handoff/duty-evidence/STATUS.md)　同一個體出現、死亡、目標完整及獨立勝利均匹配才推進。2,165 項離線檢查，26 場合成返區、47 場拒絕。生成與實機勝利 OPEN。
 
 [49 筆交件對照](expansion-handoff/duty-receivers/STATUS.md)　42 筆有直接標點、雙回呼與領獎場景候選。6 筆無結束回呼、1 筆僅範圍標點，待實機確認。
+
+[交件與風脈對照](expansion-handoff/duty-aether/STATUS.md)　49 件中 11 件有風脈，9 件可進合成重播，5 件收件區與風脈區不同。另 2 件仍無可採用的交件證據。
