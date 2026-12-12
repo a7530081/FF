@@ -1,0 +1,26 @@
+namespace Reimagined.Runs;
+
+public static class JobLocationGate
+{
+    private sealed record Target(int Territory,int Placement,int Action,int Limit,int Bit);
+    private static readonly IReadOnlyDictionary<(int Quest,int Seq,int Object),Target> Targets =
+        new Dictionary<(int,int,int),Target> {
+ROWS
+        };
+
+    // The original GetQuestBitFlag8 is supplied by the host for this character's active quest.
+    // Returns permission to attempt an interaction only. No mutation or transition.
+    public static bool Allows(QuestCatalog catalog, Career actor, string character, int quest, int sequence,
+        int territory, int instance, int objectId, int placement, int emote,
+        Func<string,int,int,int,bool?> nativeBit, bool enabled=false)
+    {
+        if (!enabled || string.IsNullOrWhiteSpace(character) || actor.CharacterId!=character || instance<=0 ||
+            actor.ClientQuests is not {} log || log.Completed.Contains(quest) || !log.Active.TryGetValue(quest,out var p) ||
+            p.Seq!=sequence || !Targets.TryGetValue((quest,sequence,objectId),out var t) ||
+            (territory,placement,emote)!=(t.Territory,t.Placement,t.Action)) return false;
+        var step=catalog.Find(quest)?.Step(sequence);
+        if (step?.Type!="unresolved" || !step.TargetEobjPlacements.Contains((objectId,placement))) return false;
+        int al=p.Counters.GetValueOrDefault("UI8AL");
+        return al>=0 && al<t.Limit && nativeBit(character,quest,sequence,t.Bit)==false;
+    }
+}

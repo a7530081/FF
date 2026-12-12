@@ -376,3 +376,5 @@ R10 的 303 個風脈條件與台服表逐筆相符；五版 30 區使用 302 �
 47 個新職戰鬥階段有可核對的入口及結果家族，其中 19 個來自未解階段。正式 Talk 重播發現另外 28 處可提前進階，套提案後為 0；實機勝敗仍 OPEN。見 expansion-handoff/job-battle-steps/STATUS.md。
 
 新職道具層重播 153 個任務。30 段中 28 段可在宿主確認效果後完成，2 段只有使用條件。見 [交付](expansion-handoff/job-item-steps/STATUS.md)。
+
+新職指定地點重播 17 段、21 個擺位與 294 個反例，確認 68454/9 默哀 140；都是互動條件。見 [證據與 OPEN](expansion-handoff/job-emote-locations/STATUS.md)。
