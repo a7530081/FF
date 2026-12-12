@@ -9,13 +9,17 @@ class EstateService:
     storage: dict = field(default_factory=dict)
     attendants: dict = field(default_factory=dict)
 
-    def purchase(self, actor, plot, quote, purse, catalogue, eligible):
+    def purchase(self, actor, plot, quote, purse, catalogue, eligible, available):
         if not self.enabled or not actor or not eligible or plot in self.estates:
             raise ValueError("purchase unavailable")
-        if plot not in catalogue or type(quote) is not int or quote <= 0 or purse.get(actor,0) < quote:
+        if (not isinstance(plot,tuple) or len(plot)!=3 or plot not in available
+                or plot[1:] not in catalogue):
+            raise ValueError("unknown ward or occupied parcel")
+        if type(quote) is not int or quote <= 0 or purse.get(actor,0) < quote:
             raise ValueError("invalid quote or balance")
         estate = Estate(actor,plot)
         purse[actor] -= quote
+        available.remove(plot)
         self.estates[plot] = estate
         return estate
 

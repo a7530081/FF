@@ -18,12 +18,14 @@ with tempfile.TemporaryDirectory(dir=HERE) as tmp:
     sys.path.insert(0,tmp)
     from estate_services import EstateService
     svc=EstateService()
-    actor="fixture";plot=next(iter(plots));price=plots[plot]["initialPrice"]
+    actor="fixture";parcel=next(iter(plots));plot=(1,*parcel);other_ward=(2,*parcel);available={plot,other_ward};price=plots[parcel]["initialPrice"]
     purse={actor:price}
-    buy=lambda:svc.purchase(actor,plot,price,purse,plots,True)
+    buy=lambda:svc.purchase(actor,plot,price,purse,plots,True,available)
     reject(buy);svc.enabled=True
-    reject(lambda:svc.purchase(actor,plot,price+1,purse,plots,True))
-    estate=buy();reject(buy);assert purse[actor]==0
+    reject(lambda:svc.purchase(actor,plot,price+1,purse,plots,True,available))
+    estate=buy();reject(buy);assert purse[actor]==0 and available=={other_ward}
+    purse["other"]=price
+    assert svc.purchase("other",other_ward,price,purse,plots,True,available).owner=="other" and not available
     estate.travel(actor,"yard")
     sample=json.loads((HERE.parent/"sample.json").read_bytes())
     item=sample["HousingYardObject"]["first"][0]["item"]
