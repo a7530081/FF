@@ -394,3 +394,4 @@
 |三場任務戰鬥返程|合成通過，實機 OPEN|[三戰四次到區](hw-base/battle-returns/STATUS.md)|
 |26 第三波 gap-unlock-2|靜態核對，實機 OPEN|[gap-unlock-2](takeover2/gap-unlock-2/STATUS.md)|
 |26 第三波 gap-data-3|靜態核對，實機 OPEN|[gap-data-3](takeover2/gap-data-3/STATUS.md)|
+|26 第三波 missing-34|靜態核對，實機 OPEN|[missing-34](takeover2/missing-34/STATUS.md)|

@@ -1159,3 +1159,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [gap-unlock-2](takeover2/gap-unlock-2/STATUS.md)　20 件來源核對，四份定義明列停用，六份資料試套通過。
 
 [gap-data-3](takeover2/gap-data-3/STATUS.md)　六筆名稱補正，43 筆原生空名保留。QB42 第 4、5 段衝突隔離。
+
+[missing-34](takeover2/missing-34/STATUS.md)　核 521 筆最新分類、34 份場景、27 處提示，確認 70127 為 InstanceContent 5063。
