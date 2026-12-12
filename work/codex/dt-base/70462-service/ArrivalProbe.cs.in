@@ -1,0 +1,36 @@
+    using(var svc=OpenWalk())
+    {
+        var e=Visit(k,x.Steps[0]);
+        No(svc.AdvanceWalk(Op(),plan,k,1,e,true));
+        gate=new(k,1,null,null,null);
+        No(svc.AdvanceWalk(Op(),plan,k,1,e));
+        foreach(var bad in Bad(e))No(svc.AdvanceWalk(Op(),plan,k,1,bad,true));
+        foreach(int i in new[]{16,30})
+            No(svc.AdvanceWalk(Op(),plan,k,1,e with {Visit=e.Visit with {Cast=new(i,[],[],[])}},true));
+        var op=Op();
+        var ack=svc.AdvanceWalk(op,plan,k,1,e,true);
+        Check(ack.Accepted && ack.Entry?.Seq==2,"confirm "+ack.Reason);
+        Check(svc.AdvanceWalk(op,plan,k,1,e,true).Accepted,"retry");
+        No(svc.AdvanceWalk(Op(),plan,k,1,e,true));
+        visited.Add(2);
+    }
+    using(var svc=OpenWalk())
+    {
+        var e=Visit(k,x.Steps[1]);
+        var good=new R.VanguardArrival(k,2,13,1,5020000,1219,1,false,true,true,0);
+        No(svc.EnterVanguard(Op(),k,e,good,true));
+        gate=new(k,2,null,null,null);
+        No(svc.EnterVanguard(Op(),k,e,good));
+        No(svc.EnterVanguard(Op(),k,e,null,true));
+        foreach(var bad in Bad(e))No(svc.EnterVanguard(Op(),k,bad,good,true));
+        foreach(var wrong in new[]{good with {Key=follow},good with {Stage=3},good with {Kind=8},
+            good with {Slot=29},good with {Source=2013816},good with {Area=1191},good with {Bit=2},
+            good with {PriorFlag=true},good with {PlayerArrived=false},good with {Dispatched=null},good with {SeqZero=null}})
+            No(svc.EnterVanguard(Op(),k,e,wrong,true));
+        var op=Op();
+        var step=svc.EnterVanguard(op,k,e,good,true);
+        Check(step.Accepted && step.Entry?.Seq==3,"vanguard arrival "+step.Reason);
+        Check(svc.EnterVanguard(op,k,e,good,true).Accepted,"retry");
+        No(svc.EnterVanguard(Op(),k,e,good,true));
+        visited.Add(3);
+    }
