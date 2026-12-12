@@ -1553,3 +1553,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [職業鏈事件範圍 18 站](expansion-handoff/job-range-events/STATUS.md)　44 個敵人位置，55 種順序，3,025 項檢查。餘 92 站缺規則。
 
 [職業戰鬥勝利與返區 21 站](expansion-handoff/job-battle-return/STATUS.md)　21 站跨重開核對勝利和返區，945 項檢查。餘 71 站缺規則。
+
+[NPC 與附帶物件 9 站](expansion-handoff/job-mixed-contact/STATUS.md)　9 站共 866 項檢查，不以附帶物件替代角色。餘 62 站缺規則。

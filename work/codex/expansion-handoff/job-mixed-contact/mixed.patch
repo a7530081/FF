@@ -1,0 +1,54 @@
+diff --git a/src/Reimagined.Runs/JobMixedContact.cs b/src/Reimagined.Runs/JobMixedContact.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/JobMixedContact.cs
+@@ -0,0 +1,49 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public sealed record JobMixedContact(string Owner,string Character,int Attempt,string Token,long Encounter,
++        int Quest,int Stage,int Slot,int Npc,int Zone,int Placement,int Marker,int Range,bool Active,bool FlagBefore,
++        bool InteractionSucceeded,bool Dispatched,bool Cancelled,bool Confirmed,JobEnemyReceipt[] Kills);
++    private static (int Placement,int Base)[]? MixedTargets(JobMixedContact e) =>
++        (e.Quest,e.Stage,e.Slot,e.Npc,e.Zone,e.Placement,e.Marker,e.Range) switch {
++        (67593,5,12,1014901,135,5922982,5923256,0) => [],
++        (67946,2,5,1021222,155,6841510,6841513,6841514) => [(6841515,7235),(6841516,7235)],
++        (68118,4,7,1021489,156,6866387,6866449,6866442) => [(7005882,7223),(7005884,7223)],
++        (68118,5,12,1021490,156,6866395,6866455,6866453) => [(7005889,7224),(7005890,7224),(7005891,7224)],
++        (68444,3,11,1022173,155,6895139,6895157,0) => [(7009197,7487),(7009198,7487)],
++        (68454,4,10,1022905,612,6949489,6949507,6949492) => [(6949493,7491),(6949494,7491)],
++        (68760,7,23,1028377,621,7877637,7877637,0) => [],
++        (68801,3,9,1029109,155,7956048,7956048,0) => [],
++        (70386,7,37,1046362,153,10207938,10207974,0) => [],
++            _=>null
++        };
++    public int ObserveJobMixedContact(Operation op,JobMixedContact e,Func<string,string,int,JobMixedContact?>? current,bool enabled=false)
++    {
++        if(!enabled || current is null || op.OwnerId!=e.Owner || op.CharacterId!=e.Character ||
++            op.Id!=e.Token || e.Attempt<=0 || e.Encounter<=0 || !e.Active || e.FlagBefore ||
++            !e.InteractionSucceeded || !e.Dispatched || e.Cancelled || !e.Confirmed || e.Kills is null)return -1;
++        e=e with {Kills=e.Kills.ToArray()};
++        var targets=MixedTargets(e);
++        if(targets is null || targets.Length!=e.Kills.Length)return -1;
++        var seen=new HashSet<long>();
++        var places=new HashSet<int>();
++        for(int i=0;i<targets.Length;i++){
++            var r=e.Kills[i];
++            if(r is null || r.Encounter!=e.Encounter || r.Spawn<=0 || r.Spawn!=r.Death ||
++                !seen.Add(r.Spawn) || !places.Add(r.Placement) || !targets.Contains((r.Placement,r.Base)) ||
++                !r.Appeared || !r.Defeated || !r.Attributed || r.Before!=i || r.After!=i+1)return -1;
++        }
++        return store.Mutate(op,new{kind="job-mixed-contact",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(e.Quest) || !log.Active.TryGetValue(e.Quest,out var p) ||
++                p.Seq!=e.Stage || p.Credited is {Count:>0} || p.Counters.GetValueOrDefault("UI8AL")!=0 ||
++                QRules().Catalog.Find(e.Quest) is not {} q || q.Step(e.Stage)?.Type!="unresolved" ||
++                current(op.OwnerId,op.CharacterId,e.Quest) is not {} host || host.Kills is null ||
++                (host with {Kills=e.Kills})!=e || !host.Kills.SequenceEqual(e.Kills))return -1;
++            QuestRules.Advance(q,p);
++            return p.Seq;
++        });
++    }
++}
