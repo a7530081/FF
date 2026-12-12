@@ -1,0 +1,70 @@
+diff --git a/src/Reimagined.Runs/MeetingHWJourney.cs b/src/Reimagined.Runs/MeetingHWJourney.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/MeetingHWJourney.cs
+@@ -0,0 +1,65 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public sealed record MeetingHWStep(int Stage,string Kind,SceneActor Actor,int[] Scenes,SceneActor[] Bound,
++        int[] Made,int[] Movies,bool Has,int Menu,bool Gate);
++    public sealed record MeetingHWPath(int Id,int Level,int Factor,int[] Prior,int Gil,MeetingHWStep[] Steps);
++    private static MeetingHWPath? MeetingHW(int n)=>n switch {
++        67181=>new(67181,57,400,[67180],564,[new(0,"accept",new(1013089,5858838,401,null),[0,1],[],[],[],true,0,false),new(1,"unresolved",new(1013093,5858869,401,2),[4],[],[],[],true,0,false),new(2,"talk",new(1013090,5859260,401,4),[6],[],[],[865],true,0,false),new(255,"report",new(1013095,5859272,401,7),[10],[],[],[866],true,0,false)]),
++        67693=>new(67693,60,20,[67692],1066,[new(0,"accept",new(1015979,6080492,418,null),[0,1],[new(1015978,6080405,418,0)],[],[],true,0,false),new(1,"unresolved",new(1015980,6080546,398,1),[3],[new(1015981,6080545,398,2)],[],[],true,0,false),new(2,"talk",new(1011935,5810995,398,3),[5],[],[1011887,1015889,1015889],[],false,0,false),new(255,"report",new(1015983,6080633,398,4),[6],[new(1015982,6080634,398,5)],[],[],true,0,false)]),
++        67697=>new(67697,60,20,[67696],974,[new(0,"accept",new(1016000,6081181,398,null),[0,1],[new(1016001,6081180,398,0),new(1016002,6081178,398,1),new(1016003,6081179,398,2)],[],[],true,0,false),new(1,"talk",new(1011935,5810995,398,3),[5,6],[],[1011887,1011889,1015842,1011889],[1053],false,0,false),new(2,"unresolved",new(1012401,5859947,418,4),[7],[new(1012402,5859948,418,5),new(1016007,6082269,418,6)],[],[],true,0,false),new(255,"report",new(1016008,6080790,418,13),[16],[new(1016009,6080791,418,14),new(1012163,5838636,418,18)],[1011887,1011889,1015842],[],true,0,false)]),
++        _=>null
++    };
++    public sealed record MeetingHWObservation(RouteKey Key,int Stage,SceneActor Actor,bool? Eligible,bool? Success,
++        bool? Cancelled,bool? Arrived,int[] Scenes,int[] Films,int? Counter,bool? Confirmed,bool? Flag,int? Answer,int? Choice,
++        bool? Completed,bool? Reward,long EventId);
++    // Separate host confirmation is mandatory, including stages absent from IsAcceptEvent.
++    public sealed record MeetingHWReceipt(RouteKey Key,int Stage,SceneActor Actor,long EventId,
++        int Scene,int? Answer,bool? Dispatched,bool? Fresh,bool? Cancelled,int? AfterAL,bool? Synced);
++    private Func<RouteKey,int,MeetingHWReceipt?>? meetingHWReceipts;
++    public void AttachMeetingHWReceipt(Func<RouteKey,int,MeetingHWReceipt?> source)=>meetingHWReceipts=source;
++    private Func<RouteKey,int,MeetingHWObservation?>? meetingHWHost;
++    public void AttachMeetingHW(Func<RouteKey,int,MeetingHWObservation?> source)=>meetingHWHost=source;
++    public QuestOutcome MeetingHWVisit(Operation op,RouteKey k,int stage,SceneVisit? v,int? answer=null,int? choice=null,bool enabled=false)
++    {
++        if(!enabled || k==null || MeetingHW(k.Quest) is not { } path || !SameRoute(op,k,stage) ||
++           v==null || path.Steps.SingleOrDefault(s=>s.Stage==stage && s.Actor==v.Target) is not { } s || v.SeqZero!=(path.Steps[0].Has?0:(int?)null) ||
++           !SeenAt(v,k,s.Actor,new(s.Scenes[^1],s.Bound,s.Made,s.Movies)) ||
++           meetingHWHost?.Invoke(k,stage) is not {Eligible:true,Success:true,Cancelled:false,Arrived:true,
++             Scenes:not null,Films:not null} r ||
++           r.Key!=k || r.Stage!=stage || r.Actor!=s.Actor || !r.Scenes.SequenceEqual(s.Scenes) ||
++           !r.Films.SequenceEqual(s.Movies) ||
++           (stage!=255 && s.Has ? r.Flag!=false || r.Counter!=0 : r is not {Counter:null,Flag:null}) ||
++           r.Confirmed!=(s.Gate?true:(bool?)null) ||
++           r.Answer!=answer || (s.Menu==0?answer!=null:answer==null || answer<1 || answer>s.Menu) ||
++           r.Choice!=choice || (stage==255 ? r is not {Reward:true,Completed:true} || choice!=-1
++             : r is not {Reward:null,Completed:null,Choice:null}) ||
++           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all"} q ||
++           q.Rewards.ExpFactor!=path.Factor || q.Level!=path.Level || !q.Previous.SequenceEqual(path.Prior) ||
++           q.Rewards.Gil!=path.Gil || q.Rewards.Items.Count!=0 || q.Rewards.OptionalItems.Count!=0)
++            return Refuse("talk",k?.Quest??0,"unconfirmed-meeting-hw");
++        if(r.EventId<=0 || meetingHWReceipts?.Invoke(k,stage) is not {Dispatched:true,Fresh:true,Cancelled:false} proof ||
++           proof.Key!=k || proof.Stage!=stage || proof.Actor!=s.Actor || proof.EventId!=r.EventId ||
++           proof.Scene!=s.Scenes[^1] || proof.Answer!=answer ||
++           (stage is 0 or 255 ? proof is not {AfterAL:null,Synced:null} : proof is not {AfterAL:1,Synced:true}))
++            return Refuse("talk",k.Quest,"missing-meeting-receipt");
++        if(stage==0)return QuestAccept(op,k.Quest,s.Actor.Npc);
++        if(stage==255)return QuestComplete(op,k.Quest,s.Actor.Npc,choice!.Value);
++        return store.Mutate(op,new {kind="meeting-hw-talk",op.CharacterId,k,stage,v,r.Counter,proof},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
++               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage ||
++               p.Counters.Count!=0 || p.Credited!=null ||
++               q.Step(stage) is not {QuestBattleId:0,Kills.Count:0,TargetEobjs.Count:0} st ||
++               st.Type!=s.Kind || st.Type is not ("talk" or "unresolved") || !st.TargetNpcs.SequenceEqual([s.Actor.Npc]) ||
++               q.NextSeq(stage)!=path.Steps.First(x=>x.Stage>stage).Stage)
++                return Refuse("talk",k.Quest,"wrong-sequence");
++            var local=s.Kind=="talk"?q:q with {Steps=q.Steps.Select(x=>x.Seq==stage?
++                x with {Type="talk",Qty=1,TodoCounter="UI8AL"}:x).ToArray()};
++            var (ok,reason,entry)=QRules().Talk(log,local,s.Actor.Npc);
++            return ok?new QuestOutcome("talk",k.Quest,true,null,entry,false,false,null,[],entry!.Slot)
++                :Refuse("talk",k.Quest,reason??"refused");
++        });
++    }
++}
