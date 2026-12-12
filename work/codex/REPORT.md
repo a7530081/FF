@@ -987,3 +987,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [曉月三件搜尋與遭遇](ew-base/encounter-routes/STATUS.md)　3,879 項檢查，2,423 次拒絕，涵蓋七個選單選項的 12 次合成結算。
 
 [70208 四處調查](ew-base/70208-four-sites/STATUS.md)　7,763 項檢查，4,683 次拒絕，四種輪換順序乘五個選獎共 20 次合成結算。
+
+[69929 瀕死道具](ew-base/69929-field-item/STATUS.md)　2,367 項檢查，1,503 次拒絕，四種輪換順序各結算一次。
