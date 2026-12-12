@@ -1,0 +1,32 @@
+namespace Reimagined.Runs;
+
+public sealed partial class RunService
+{
+    public sealed record MarkerVisit(string Actor,string EventId,int Marker,bool? Arrived,bool? Cancelled,
+        TerritoryDispatch.Witness Dispatch);
+
+    // The trusted host supplies its current observation, including the actual SEQ_0 value.
+    public int SharedMarker(Operation op,MarkerVisit? visit,
+        Func<string,string,int,MarkerVisit?>? current,bool enabled=false)
+    {
+        if(!enabled || visit is not {Arrived:true,Cancelled:false,Marker:5912488,
+            Dispatch:{Territory:433,Bit:null,PriorFlag:null} d} ||
+            string.IsNullOrWhiteSpace(op.Id) || string.IsNullOrWhiteSpace(op.CharacterId) ||
+            op.Id!=visit.EventId || op.CharacterId!=visit.Actor || op.OwnerId!=d.Owner ||
+            d.Quest is not (67138 or 67140))return -1;
+        var (stage,next) = d.Quest==67138 ? (2,255):(1,2);
+        if(TerritoryDispatch.Query(op.OwnerId,d.Quest,stage,d.Attempt,d,true)!=true)return -1;
+        return store.Mutate(op,new {kind="shared-marker",visit},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var log=LogOf(c);
+            if(log.Completed.Contains(d.Quest) || !log.Active.TryGetValue(d.Quest,out var p) ||
+               p.Seq!=stage || QRules().Catalog.Find(d.Quest) is not {} q ||
+               q.NextSeq(stage)!=next || q.Step(stage) is not {Type:"unresolved"} s ||
+               s.TargetNpcs.Any() || s.TargetEobjs.Any() ||
+               current?.Invoke(op.OwnerId,op.CharacterId,d.Quest)!=visit)return -1;
+            QuestRules.Advance(q,p);
+            return (int)p.Seq;
+        });
+    }
+}
