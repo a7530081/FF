@@ -1249,3 +1249,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [蒼天末段返程](hw-base/closing-returns/STATUS.md)　88 項檢查，67885 條件式交件，67894 第 2 段缺先後。五版增量見 quest-status.json。
 
 [紅蓮五戰](sb-base/battle-replay/STATUS.md)　五筆各自接取，16 個分支，511 項檢查。未驗證跨次嘗試回執。
+
+[紅蓮五戰回執](sb-base/battle-receipts/STATUS.md)　677 項檢查，16 次合成結算，5 次過期拒付。新增五件條件式領獎。
