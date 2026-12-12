@@ -23,4 +23,4 @@ scope.json 依 ScenarioTree 序號列出 80 筆，逐列保留完整前置、joi
 
 ## 重跑
 
-在此目錄執行 py -3 -B -X utf8 audit.py。腳本檢查台服 Quest.exh 雜湊、具名欄位、缺頁、Scope 與反向圖，逐筆對照專案前置和 join。只寫本目錄的 scope.json。此次為靜態核對，未啟動主機或用戶端。
+在此目錄執行 py -3 -B -X utf8 audit.py。腳本檢查台服 Quest.exh 雜湊、具名欄位、缺頁、Scope 與反向圖，逐筆對照專案前置和 join。只寫本目錄的 scope.json。此次為靜態核對，未啟動主機或用戶端。逐筆載入發現的六個拒載任務均在第 10c 層有對應紀錄。十組「任務、階段、Level」全部沒有 exactPoints；原生 BNpcBase 與區域可核對，但還缺同一生成實例到敵名的對應。scope.json 的 rejectedNameSlots 逐列提供定位。外部前置 70058「超越幻想，究極武器」也未進入預設可玩清單，任務戰鬥 5061 的入口只依順序推定，第 6 段沒有場景映射。

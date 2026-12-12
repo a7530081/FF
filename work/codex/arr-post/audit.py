@@ -60,5 +60,20 @@ metrics={"scenarioPost":len(post),"in521":len(post&arr.keys()),"inDefinitions":l
          "inDefaultQuestCatalog":len(post&loaded.keys()),"missingFromDefault":sorted(post-loaded.keys()),
          "missingDefinitions":sorted(post-definition.keys()),"status":dict(Counter(r["proposalStatus"] for r in rows)),
          "outsidePrevious":external,"fanOut":branch,"merges":merge,"toHW":{"quest":67116,"previous":parents(67116)}}
+rejected = read(ROOT/"work/codex/expansion-handoff/verification.json")["postRegistrationProbe"]["rawRejected"]
+legacy = read(ROOT/"work/codex/arr-base/10-kill-binding/legacy-name-sync/audit.json")["rows"]
+source = {(row["quest"], row["seq"], row["level"]): row for row in legacy}
+unresolved = []
+for key in sorted(map(int, rejected)):
+    slots = {(s["seq"], k["eventEnemy"]["levelRow"]) for s in definition[key]["steps"]
+             for k in s.get("kills", []) if k.get("bnpcNameId") is None}
+    assert slots
+    for seq, level in sorted(slots):
+        entry = source[key, seq, level]
+        assert entry["decision"] == "no-exact-instance" and not entry["exactPoints"]
+        unresolved.append(dict(quest=key, seq=seq, level=level, base=entry["base"], territories=entry["territories"]))
+assert external == [70058] and 70058 not in loaded
+metrics["rejectedNameSlots"] = unresolved
+metrics["externalStart"] = dict(id=70058, name=arr[70058]["name"], reason=arr[70058]["reason"])
 dump("scope.json",dict(summary=metrics,quests=rows))
 print(json.dumps(metrics, ensure_ascii=False))
