@@ -385,3 +385,4 @@
 |26 第二波 cities|靜態通過，實機 OPEN|[cities](takeover2/cities/STATUS.md)|
 |26 第二波 xrev-markers|靜態通過，實機 OPEN|[xrev-markers](takeover2/xrev-markers/STATUS.md)|
 |26 第二波 wave2|靜態核對，實機 OPEN|[wave2](takeover2/wave2/STATUS.md)|
+|26 第二波 quest-66241|靜態通過，實機 OPEN|[quest-66241](takeover2/quest-66241/STATUS.md)|

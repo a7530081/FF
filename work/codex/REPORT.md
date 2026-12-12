@@ -1141,3 +1141,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [xrev-markers](takeover2/xrev-markers/STATUS.md)　僅省略 25 個無值 marker，74 份合驗通過。未推定座標。
 
 [wave2](takeover2/wave2/STATUS.md)　核對 55 個判定與 11 份提案，十份新增檔共 80 個目的路徑，擱置商店另列。
+
+[quest-66241](takeover2/quest-66241/STATUS.md)　比對 1525 欄與十條後續，資料提案未登記，物品時序與取消重試 OPEN。
