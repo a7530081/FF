@@ -1,6 +1,18 @@
 # R10 對任務 25 有用的資料
 
-R10 中最能節省時間的是帶任務 ID、來源列號與可重現輸入的資料檔。[1,258 筆整合目錄與單指令重播](../expansion-handoff/combined-quest-catalog/README.md) 已可供 Claude Code 檢查。以下路徑以 FFXIV_TW73_R10_2026-12-10 為根目錄。核對時只讀資料，以本機台服原生表、任務腳本或正式服務的離線重播決定可採用範圍。
+六個版本的任務、顯示用獎勵、住宅提示和地圖事件都有可回查的 R10 資料。已用台服本機表、原始任務腳本和正式載入器逐層重核。所有路徑以 `FFXIV_TW73_R10_2026-12-10` 為根目錄。
+
+| 優先使用的 R10 相對路徑 | 這輪得到的結果 | 證據所及 |
+|---|---|---|
+| `modules/quest_execution/data/quest_runtime_catalog.jsonl.gz`、`native_fixed_reward_cases.jsonl.gz`、`reward_support_tables.json`（後兩個同目錄） | 5,239 個具名任務對上五類固定獎勵，4,018 個可選槽通過正例。[統一預覽與異常槽](../expansion-handoff/full-named-rewards/STATUS.md) | 14 個槽有空欄或矛盾。94 個任務依職業選子列，30 個莫古利族任務依友好度顯示 1–3 枚。可重播同一角色狀態下的顯示，實際發放及扣料 OPEN。 |
+| `modules/quest_execution/data/native_exp_cases.jsonl.gz` | 4,382 個任務有 13,146 個基礎經驗樣本，逐筆覆核台服資料與運算分支。[經驗規則](../expansion-handoff/full-named-experience/STATUS.md) | 857 個零因子任務沒有樣本。動態等級及部族聲望只採已核的組合。 |
+| `modules/quest_execution/data/quest_progress_execution.jsonl.gz` | 65 個任務、78 個階段的地圖判斷能對回本機腳本。62 個階段在 R10 路線沒有步驟。70058 第 4523 行保留監聽列，第 3、5 段均指 1053 但有不同標點，第 7 段指 212。[原生指令、列號與擺位](../expansion-handoff/territory-callbacks/STATUS.md) | 此處只證實回呼何時受理。70058 的 6→7→255 及領獎仍缺原版同角色、同場次紀錄。 |
+| `legacy/r6/catalog/data/rows/housingfurniture.jsonl.gz` | 189 個室內傢俱有特殊撤除及取回提示。例如第 366 行的水族箱對回 HousingFurniture 196973、Item 15775、提示 6／13。[住宅警示](../systems/housing/removal-warnings/STATUS.md) | 已驗 378 種操作對應；正式內容物及背包交易待測。 |
+| `legacy/r6/catalog/data/rows/chocoboraceitem_tc.jsonl.gz`、同目錄的 `chocoboraceability_tc.jsonl.gz` | 治療劑的 10% 與三階能力的 50%、65%、80% 對回原生值。[離線正反例](../systems/gold-saucer/r10-racing/STATUS.md) | 個別加成與道具疊用的取整、溢補和入帳時機 OPEN。 |
+
+**交給 Claude Code 的入口。** [全版具名目錄與重跑方式](../expansion-handoff/full-named-catalog/STATUS.md) 已在同一個正式載入器通過 5,239 個唯一 ID。使用台服 Quest 查母集合，保留原有 187 份定義和 16 組別名。3,828 個補冊任務預設停用，其中 9,017 個未驗中間階段拒絕普通互動。黃金 359 個補冊的首次開放小版本無法從原生資料片欄判定。
+
+## 先前 1,258 個任務與系統的核對
 
 | R10 相對路徑 | 已在本機核對的用途 | 缺口 |
 |---|---|---|
