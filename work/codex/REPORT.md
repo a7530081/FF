@@ -603,3 +603,5 @@ CFC 656、676 依本機文字定位候選。47 場缺唯一對應，實機勝利
 [入場與選單核對](expansion-handoff/duty-physical-entry/STATUS.md)　8,018 項合成檢查，75 條可定位、1 條未定位拒絕。跨場替換與同入口不同選項都拒絕，提示不授予勝利。
 
 [庭院雇員與證書](systems/housing/round25-staff/STATUS.md)　45 款成屋、六種姿勢、替換與使用後撤離不退證共 2,370 項隔離檢查。小中大上限各 1、2、3 人，公會宅、派遣限制及重登仍 OPEN。
+
+[兩台機台追加挑戰](systems/gold-saucer/round25-challenge/STATUS.md)　礦脈探索與孤樹無援的四個擺位及三段難度共 12 組。156 次重載重試未重複收付。正式費用、分數倍率、計時與扣次規則 OPEN。
