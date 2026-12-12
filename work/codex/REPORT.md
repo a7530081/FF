@@ -771,3 +771,5 @@ CFC 656、676 依本機文字定位候選。47 場缺唯一對應，實機勝利
 [潛入更深處重播](shb-base/69305-service/STATUS.md)　171 項檢查含 156 次拒絕，六項目標、返 918、結算、回到 814 另接。返程反向綁定與同名個體仍缺證。
 
 [第二場末項缺證](shb-base/69179-boundary/STATUS.md)　第二場 CFC 666 缺 ContentTodo，四個同名個體無法唯一配對。保留既有拒絕，不退回只看勝利訊號。
+
+[34 件共用副本](expansion-handoff/thirty-four-journeys/STATUS.md)　同一份 102f934 副本套用 61 份提案。40 組共 38,896 項檢查通過，前 34 組與上次摘要一致。

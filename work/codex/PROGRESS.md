@@ -2,7 +2,7 @@
 
 依據 handbook 5ddf4a1。[本輪 R10 來源、14 份修補的重播與實機優先順序](reference/r10-task25-replay/STATUS.md)・[5,239 筆相容重播](expansion-handoff/stable-books/STATUS.md)・[前次 R10 索引](reference/task25.md)。
 
-**下一項**　合併 34 件重播，續做漆黑 69547、69598。五版 62 件副本主線有 34 件條件式離線整段，17 件只驗末段、11 件缺證。其餘 675 站另計。所有提案預設關閉，原版實機另驗。
+**下一項**　續做漆黑 69547、69598，核對 69210。五版 62 件副本主線有 34 件條件式離線整段，17 件只驗末段、11 件缺證。其餘 675 站另計。所有提案預設關閉，原版實機另驗。
 
 |項目|狀態|下一步或交付依據|
 |---|---|---|
@@ -202,3 +202,4 @@
 |漆黑 69314 至 69315|已交離線重播，實機 OPEN|[起始與終結之光重播](shb-base/69314-service/STATUS.md)|
 |漆黑 69305 至 69306|已交離線重播，實機 OPEN|[潛入更深處重播](shb-base/69305-service/STATUS.md)|
 |漆黑 69179 第 5 段|已交靜態核對，實機 OPEN|[第二場末項缺證](shb-base/69179-boundary/STATUS.md)|
+|五版 34 件副本主線|已交離線重播，實機 OPEN|[34 件共用副本](expansion-handoff/thirty-four-journeys/STATUS.md)|
