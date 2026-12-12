@@ -367,3 +367,4 @@
 |五版到區與戰鬥合驗|已交離線合驗，實機 OPEN|[到區與戰鬥合驗](expansion-handoff/arrival-coverage/STATUS.md)|
 |68089 兩入口停用回執|離線通過，實機 OPEN|[停用保護](sb-base/68089-off-guard/STATUS.md)|
 |曉月兩組物件與黃金共存|離線通過，實機 OPEN|[曉月物件相容](ew-base/lunar-compat/STATUS.md)|
+|67185 與 69945 共存|離線通過，實機 OPEN|[天空路線相容](ew-base/sky-compat/STATUS.md)|

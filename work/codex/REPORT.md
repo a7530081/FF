@@ -1105,3 +1105,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [停用保護](sb-base/68089-off-guard/STATUS.md)　合成重播 291 項檢查，含 20 次停用呼叫，保留操作編號供啟用後重用。
 
 [曉月物件相容](ew-base/lunar-compat/STATUS.md)　兩組 32960 項檢查及 137 次合成領獎符合原基準。Windows 1175 共重試五次，未解決根因。
+
+[天空路線相容](ew-base/sky-compat/STATUS.md)　相同 11 層各自重播合計 1032 項檢查，兩組結果完整符合原基準。
