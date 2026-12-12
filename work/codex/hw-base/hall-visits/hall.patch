@@ -1,0 +1,98 @@
+diff --git a/src/Reimagined.Runs/EventHall.cs b/src/Reimagined.Runs/EventHall.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/EventHall.cs
+@@ -0,0 +1,93 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    private bool hallContacts;
++    public void AttachHallContacts(bool enabled=false)=>hallContacts=enabled;
++    private sealed record HallRow(int Id,int Stage,int Npc,int Level,int Area,int Slot,int Marker,
++        int Origin,int Bit,int Action,int Scene);
++    private static readonly HallRow[] HallRows=[
++        new(67767,1,1016531,6184279,129,1,0,0,1,0,0),
++        new(67767,2,1010388,6203497,156,6,0,0,1,0,0),
++        new(67767,3,1016541,6184246,351,11,0,0,0,0,0),
++        new(67767,3,1016538,6184226,351,12,0,0,0,0,0),
++        new(67767,3,1016542,6184247,351,13,0,0,0,0,0),
++        new(67767,3,1016543,6184248,351,14,0,0,0,0,0),
++        new(67767,3,1016540,6184228,351,15,0,0,0,0,0),
++        new(67767,255,1016535,6184223,351,26,0,0,0,0,34),
++        new(67773,1,1016069,6185623,397,4,0,0,1,0,0),
++        new(67773,2,1016581,6184826,397,10,6185577,397,1,0,0),
++        new(67773,255,1016579,6184804,397,15,0,0,0,0,17),
++        new(67774,1,1011223,5820725,418,3,0,0,0,0,5),
++        new(67774,1,1013183,5861241,428,2,0,0,1,0,0),
++        new(67774,2,1016583,6185296,418,7,0,0,1,0,9),
++        new(67774,3,1013167,5860710,418,11,0,0,1,0,0),
++        new(67774,4,1012251,5860637,418,16,0,0,1,0,18),
++        new(67774,5,1016585,6184953,419,21,6186701,419,1,0,0),
++        new(67774,6,1011223,5820725,418,27,0,0,1,0,30),
++        new(67774,6,1011223,5820725,418,27,0,0,1,0,31),
++        new(67774,255,1016583,6185296,418,34,0,0,0,0,38),
++    ];
++    private bool HallManaged(int id)=>hallContacts && HallRows.Any(r=>r.Id==id);
++    public sealed record HallProof(RouteKey Key,string Token,int Stage,int Npc,int Level,int Area,int Slot,
++        int Marker,int Origin,int Bit,int Action,int Scene,int Before,bool? Prior,bool? Confirmed,bool? Cancelled,
++        int? Choice=null,int? Menu=null,bool? Yes=null,int? Destination=null,int? Movie=null,
++        int? Item=null,int? Held=null,int? After=null,bool? TradeOk=null);
++    public QuestOutcome HallContact(Operation op,HallProof e,Func<RouteKey,HallProof?>? current,
++        bool enabled=false)
++    {
++        var k=e.Key;
++        QuestOutcome No()=>Refuse("hall",k.Quest,"unconfirmed-contact");
++        if(!enabled || !HallManaged(k.Quest) || k.Attempt<=0 || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
++           string.IsNullOrWhiteSpace(k.Owner) || string.IsNullOrWhiteSpace(k.Actor) ||
++           string.IsNullOrWhiteSpace(op.Id) || e.Token!=op.Id || e.Confirmed!=true || e.Cancelled!=false)return No();
++        var group=HallRows.Where(r=>r.Id==k.Quest && r.Stage==e.Stage).ToArray();
++        if(!group.Contains(new(k.Quest,e.Stage,e.Npc,e.Level,e.Area,e.Slot,e.Marker,e.Origin,e.Bit,e.Action,e.Scene)) ||
++           (e.Bit==0 ? e.Prior!=null : e.Prior!=false) )return No();
++        bool gate=e.Scene is 5 or 30 && k.Quest==67774;
++        if(gate?e.Yes!=true || e.Destination!=428:e.Yes!=null || e.Destination!=null)return No();
++        if(e.Scene==31?e.Movie!=1149:e.Movie!=null)return No();
++        if(e.Scene==9?e.Menu is not (>=1 and <=3):e.Menu!=null)return No();
++        if(e.Scene==18?e is not {Item:2001945,Held:1,After:0,TradeOk:true}:
++           e.Item!=null || e.Held!=null || e.After!=null || e.TradeOk!=null)return No();
++        return store.Mutate(op,new{kind="hall-contact",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++               p.Seq!=e.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
++               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
++            var seen=p.Credited??[];
++            if((e.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
++            if(e.Stage==255){
++                if(e.Choice is not int choice || e.Before!=0 || !seen.SetEquals([-k.Attempt]))return No();
++                return PayHall(c,k.Quest,e.Npc,choice,true);
++            }
++            if(k.Quest==67774 && e.Stage is 1 or 6){
++                if(e.Choice!=null || e.Before!=0)return No();
++                if(gate){
++                    if(seen.Any(x=>x>0))return No();
++                    seen.Add(-k.Attempt);seen.Add(e.Scene);p.Credited=seen;
++                }else{
++                    if(!seen.SetEquals([-k.Attempt,e.Stage==1?5:30]))return No();
++                    QuestRules.Advance(q,p);
++                    p.Credited=[-k.Attempt];
++                }
++                return new QuestOutcome("hall",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++            }
++            string counter=group.Length>1?"UI8AH":"UI8AL";
++            if(e.Choice!=null || step.Type is not ("talk" or "unresolved") ||
++               !step.TargetNpcs.ToHashSet().SetEquals(group.Where(x=>x.Npc!=5020000).Select(x=>x.Npc)) ||
++               p.Counters.GetValueOrDefault(counter)!=e.Before || e.Before!=seen.Count(x=>x>0) ||
++               seen.Any(x=>x!=-k.Attempt && !group.Any(g=>g.Npc==x)) || !seen.Add(e.Npc))return No();
++            seen.Add(-k.Attempt);
++            if(e.Before+1==group.Length){
++                QuestRules.Advance(q,p);
++                p.Credited=[-k.Attempt];
++            }else{
++                p.Credited=seen;
++                p.Counters[counter]=e.Before+1;
++            }
++            return new QuestOutcome("hall",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++    }
++}

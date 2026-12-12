@@ -1,0 +1,19 @@
+diff --git a/src/Reimagined.Runs/RunService.Quests.cs b/src/Reimagined.Runs/RunService.Quests.cs
+--- a/src/Reimagined.Runs/RunService.Quests.cs
++++ b/src/Reimagined.Runs/RunService.Quests.cs
+@@ -83,2 +83,3 @@
+         if (CaveManaged(questId)) return Refuse("talk",questId,"cave-proof-required");
++        if (HallManaged(questId)) return Refuse("talk",questId,"hall-proof-required");
+         if (rules.Catalog.Find(questId) is not { } q) return Refuse("talk", questId, "unknown-quest");
+@@ -96,2 +97,3 @@
+         if (CaveManaged(questId)) return Refuse("interact",questId,"cave-proof-required");
++        if (HallManaged(questId)) return Refuse("interact",questId,"hall-proof-required");
+         if (rules.Catalog.Find(questId) is not { } q) return Refuse("interact", questId, "unknown-quest");
+@@ -111,2 +113,3 @@
+         if (CaveManaged(questId)) return Refuse("event-enemy-kill",questId,"cave-proof-required");
++        if (HallManaged(questId)) return Refuse("event-enemy-kill",questId,"hall-proof-required");
+         if (rules.Catalog.Find(questId) is not { } q) return Refuse("event-enemy-kill", questId, "unknown-quest");
+@@ -188,2 +191,3 @@
+         if (CaveManaged(questId)) return Refuse("complete",questId,"cave-proof-required");
++        if (HallManaged(questId)) return Refuse("complete",questId,"hall-proof-required");
+         if (rules.Catalog.Find(questId) is not { } q) return Refuse("complete", questId, "unknown-quest");
