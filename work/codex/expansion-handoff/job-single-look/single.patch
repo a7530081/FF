@@ -1,0 +1,31 @@
+diff --git a/src/Reimagined.Runs/JobLookout.cs b/src/Reimagined.Runs/JobLookout.cs
+--- a/src/Reimagined.Runs/JobLookout.cs
++++ b/src/Reimagined.Runs/JobLookout.cs
+@@ -9,6 +9,9 @@
+         (68101,2,1,1,2008328,418,6879402),
+         (70311,3,2,3,2013282,148,9925220),
+         (70311,4,3,4,2013255,148,9925222),
++        (68801,6,5,33,2010302,155,7956071),
++        (69604,2,1,1,2011759,478,8907274),
++        (70389,1,0,0,2014381,132,10842088),
+     ];
+     public int ObserveJobLook(Operation op,JobLook e,Func<string,string,string,JobLook?>? host,bool enabled=false)
+     {
+@@ -16,7 +19,7 @@
+            e.Attempt<=0 || !e.Near || !e.Dispatched || !e.Success || e.Cancelled ||
+            e.Before!=0 || e.After!=1)return -1;
+         var pair=LookTargets.Where(x=>x.Q==e.Quest).OrderBy(x=>x.Stage).ToArray();
+-        if(pair.Length!=2 || !pair.Any(x=>(x.Stage,x.Todo,x.Slot,x.Obj,x.Zone,x.Place)==
++        if(pair.Length is <1 or >2 || !pair.Any(x=>(x.Stage,x.Todo,x.Slot,x.Obj,x.Zone,x.Place)==
+             (e.Stage,e.Todo,e.Slot,e.ObjectId,e.Zone,e.Place)) || host(e.Owner,e.Actor,e.Token)!=e)return -1;
+         bool first=e.Stage==pair[0].Stage;
+         long receipt=((long)e.Attempt<<32)|(uint)pair[0].Obj;
+@@ -29,7 +32,7 @@
+                q.Step(e.Stage)?.Type!="unresolved" || p.Counters.GetValueOrDefault("UI8AL")!=0)return -1;
+             if(first ? p.Credited is {Count:>0} : p.Credited is not {Count:1} || !p.Credited.Contains(receipt))return -1;
+             QuestRules.Advance(q,p);
+-            if(first)p.Credited=[receipt];
++            if(first && pair.Length==2)p.Credited=[receipt];
+             return p.Seq;
+         });
+     }

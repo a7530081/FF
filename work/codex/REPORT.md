@@ -1569,3 +1569,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [兩段指定發話](expansion-handoff/job-say/STATUS.md)　四路 112 項檢查，餘 41 段。實機範圍與回傳鍵數值 OPEN。
 
 [連續張望四段](expansion-handoff/job-lookout/STATUS.md)　兩路 106 項檢查，餘 37 段。未驗動作派發。
+
+[單次張望與等待](expansion-handoff/job-single-look/STATUS.md)　五路 183 項檢查，餘 34 段。68757 閱讀物品數量 OPEN。
