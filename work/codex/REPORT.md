@@ -973,3 +973,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [月面跨區與幻影](ew-base/69932-transfer/STATUS.md)　1,956 項檢查、1,242 次拒絕，三個擊倒實例六種順序各結算一次。
 
 [蒼天三組遭遇](hw-base/encounter-routes/STATUS.md)　15,234 項檢查，9,282 次拒絕，48 次合成結算。三件各跑六種排列，涵蓋所有選獎。
+
+[紅蓮四件遭遇](sb-base/encounter-routes/STATUS.md)　11,999 項檢查，7,099 次拒絕，55 次合成結算。含 18 種選獎，未啟用。
