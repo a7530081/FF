@@ -1,0 +1,139 @@
+diff --git a/personal_purchase.py b/personal_purchase.py
+new file mode 100644
+--- /dev/null
++++ b/personal_purchase.py
+@@ -0,0 +1,128 @@
++"""Optional host adapter for personal housing. It never computes a sale price."""
++from dataclasses import dataclass
++from functools import lru_cache
++import json
++from pathlib import Path
++
++from estate_lottery import Standing
++
++
++@dataclass(frozen=True)
++class Character:
++    actor: str
++    levels: tuple
++    company: int
++    rank: int
++    completed: frozenset
++
++
++@dataclass(frozen=True)
++class Offer:
++    actor: str
++    plot: tuple
++    territory: int
++    placard: int
++    price: int
++    round_id: int | None
++    approved: bool
++
++
++@lru_cache(maxsize=1)
++def _catalogue():
++    data=json.loads(Path(__file__).with_name("personal_plots.json").read_bytes())
++    return {(group,slot):(zone,board,size,prereq) for group,slot,zone,board,size,prereq in data}
++
++
++def qualified(actor,character,*,enabled=False):
++    """Only the level and current Grand Company requirements common to both purchases."""
++    if enabled is not True or type(character) is not Character or type(actor) is not str or not actor.strip():
++        return None
++    if type(character.actor) is not str or character.actor!=actor:
++        return None
++    if (type(character.levels) is not tuple or type(character.rank) is not int or
++            type(character.company) is not int or character.company not in (1,2,3) or
++            not 1<=character.rank<=19):
++        return None
++    jobs={}
++    for item in character.levels:
++        if type(item) is not tuple or len(item)!=2:
++            return None
++        job,level=item
++        if (type(job) is not int or not 1<=job<=42 or job in jobs or
++                type(level) is not int or not 0<=level<=100):
++            return None
++        jobs[job]=level
++    if not jobs:
++        return None
++    return character.rank>=9 and max(jobs.values())>=50
++
++
++def private_room(actor,character,fee,balance,*,room_authorized=False,enabled=False):
++    """Host confirms the guild house, membership, available room, and current offer separately."""
++    if room_authorized is not True or type(fee) is not int or fee<=0 or type(balance) is not int or balance<0:
++        return None
++    decision=qualified(actor,character,enabled=enabled)
++    return decision if decision is not True else balance>=fee
++
++
++def _valid_plot(plot):
++    return type(plot) is tuple and len(plot)==3 and all(type(n) is int for n in plot) and plot[0]>0
++
++
++class PersonalSales:
++    """All arguments are authoritative snapshots. Call only under the host's transaction."""
++    def __init__(self,world,*,enabled=False):
++        self.world=world
++        self.enabled=enabled
++
++    def _check(self,actor,person,offer,round_id):
++        if qualified(actor,person,enabled=self.enabled) is not True:
++            raise ValueError("level, rank, or identity")
++        if (type(offer) is not Offer or type(offer.actor) is not str or offer.actor!=actor or
++            offer.approved is not True or not _valid_plot(offer.plot) or type(offer.territory) is not int or
++            type(offer.placard) is not int or type(offer.price) is not int or offer.price<=0 or
++            type(offer.round_id) is not type(round_id) or offer.round_id!=round_id):
++            raise ValueError("unverified offer")
++        entry=_catalogue().get(offer.plot[1:])
++        if not entry or (offer.territory,offer.placard,self.world.store.kinds.get(offer.plot))!=entry[:3]:
++            raise ValueError("placard or land size")
++        if (type(person.completed) is not frozenset or any(type(q) is not int or q<=0 for q in person.completed) or
++            (entry[3] and entry[3] not in person.completed)):
++            raise ValueError("district quest")
++        if round_id is not None:
++            sale=self.world.lottery.rounds.get(round_id)
++            if (not sale or not _valid_plot(sale.plot) or sale.plot!=offer.plot or sale.price!=offer.price or
++                sale.use not in ("personal","either")):
++                raise ValueError("round mismatch")
++
++    def _funds(self,actor,offer):
++        balance=self.world.lottery.purse.get(actor)
++        if type(balance) is not int or balance<offer.price:
++            raise ValueError("insufficient balance")
++
++    def enter(self,actor,person,offer,ticket,now):
++        with self.world.lottery.lock:
++            rid=getattr(offer,"round_id",None)
++            if type(rid) is not int or rid<=0 or type(now) is not int:
++                raise ValueError("round required")
++            self._check(actor,person,offer,rid)
++            self._funds(actor,offer)
++            return self.world.enter(rid,offer.plot,actor,"personal",Standing(True),ticket,now)
++
++    def claim(self,actor,person,offer,now):
++        with self.world.lottery.lock:
++            rid=getattr(offer,"round_id",None)
++            if type(rid) is not int or rid<=0 or type(now) is not int:
++                raise ValueError("round required")
++            self._check(actor,person,offer,rid)
++            pending=self.world.lottery.pending.get(actor)
++            bid=self.world.lottery.bids.get(pending)
++            if bid is None or bid.tenure!="personal" or bid.actor!=actor or pending[0]!=rid:
++                raise ValueError("personal bid required")
++            return self.world.claim(rid,offer.plot,actor,Standing(True),now)
++
++    def direct(self,actor,person,offer):
++        with self.world.lottery.lock:
++            self._check(actor,person,offer,None)
++            self._funds(actor,offer)
++            return self.world.direct(actor,offer.plot,offer.price,True,_catalogue())
+diff --git a/personal_plots.json b/personal_plots.json
+new file mode 100644
+--- /dev/null
++++ b/personal_plots.json
+@@ -0,0 +1,1 @@
++[[0,0,339,4387476,"medium",null],[0,1,339,4387537,"large",null],[0,2,339,4387737,"small",null],[0,3,339,4387740,"medium",null],[0,4,339,4387745,"large",null],[0,5,339,4387746,"medium",null],[0,6,339,4387748,"medium",null],[0,7,339,4387751,"small",null],[0,8,339,4387752,"small",null],[0,9,339,4387754,"small",null],[0,10,339,4387757,"small",null],[0,11,339,4387759,"small",null],[0,12,339,4387760,"small",null],[0,13,339,4387761,"medium",null],[0,14,339,4387762,"large",null],[0,15,339,4387770,"small",null],[0,16,339,4387771,"small",null],[0,17,339,4387773,"small",null],[0,18,339,4387784,"small",null],[0,19,339,4387787,"small",null],[0,20,339,4387788,"small",null],[0,21,339,4387789,"small",null],[0,22,339,4387790,"small",null],[0,23,339,4387792,"small",null],[0,24,339,4387794,"small",null],[0,25,339,4387796,"small",null],[0,26,339,4387801,"small",null],[0,27,339,4387803,"small",null],[0,28,339,4387805,"medium",null],[0,29,339,4387807,"medium",null],[0,30,339,5347351,"medium",null],[0,31,339,5347352,"large",null],[0,32,339,5347353,"small",null],[0,33,339,5347354,"medium",null],[0,34,339,5347355,"large",null],[0,35,339,5347356,"medium",null],[0,36,339,5347357,"medium",null],[0,37,339,5347358,"small",null],[0,38,339,5347359,"small",null],[0,39,339,5347360,"small",null],[0,40,339,5347361,"small",null],[0,41,339,5347362,"small",null],[0,42,339,5347363,"small",null],[0,43,339,5347364,"medium",null],[0,44,339,5347365,"large",null],[0,45,339,5347366,"small",null],[0,46,339,5347367,"small",null],[0,47,339,5347368,"small",null],[0,48,339,5347369,"small",null],[0,49,339,5347370,"small",null],[0,50,339,5347371,"small",null],[0,51,339,5347372,"small",null],[0,52,339,5347373,"small",null],[0,53,339,5347374,"small",null],[0,54,339,5347375,"small",null],[0,55,339,5347376,"small",null],[0,56,339,5347377,"small",null],[0,57,339,5347378,"small",null],[0,58,339,5347379,"medium",null],[0,59,339,5347380,"medium",null],[1,0,340,4522070,"medium",null],[1,1,340,4522071,"small",null],[1,2,340,4522072,"large",null],[1,3,340,4522073,"small",null],[1,4,340,4522074,"medium",null],[1,5,340,4522075,"large",null],[1,6,340,4522076,"small",null],[1,7,340,4522078,"small",null],[1,8,340,4522079,"small",null],[1,9,340,4522080,"small",null],[1,10,340,4522081,"medium",null],[1,11,340,4522082,"small",null],[1,12,340,4522083,"small",null],[1,13,340,4522084,"small",null],[1,14,340,4522085,"small",null],[1,15,340,4522086,"medium",null],[1,16,340,4522087,"small",null],[1,17,340,4522088,"small",null],[1,18,340,4522089,"small",null],[1,19,340,4522090,"small",null],[1,20,340,4522091,"medium",null],[1,21,340,4522092,"small",null],[1,22,340,4522093,"small",null],[1,23,340,4522094,"small",null],[1,24,340,4522095,"small",null],[1,25,340,4522096,"small",null],[1,26,340,4522097,"medium",null],[1,27,340,4522098,"large",null],[1,28,340,4522099,"small",null],[1,29,340,4522100,"medium",null],[1,30,340,5364146,"medium",null],[1,31,340,5364147,"small",null],[1,32,340,5364148,"large",null],[1,33,340,5364149,"small",null],[1,34,340,5364150,"medium",null],[1,35,340,5364151,"large",null],[1,36,340,5364152,"small",null],[1,37,340,5364153,"small",null],[1,38,340,5364154,"small",null],[1,39,340,5364155,"small",null],[1,40,340,5364156,"medium",null],[1,41,340,5364157,"small",null],[1,42,340,5364158,"small",null],[1,43,340,5364159,"small",null],[1,44,340,5364160,"small",null],[1,45,340,5364161,"medium",null],[1,46,340,5364162,"small",null],[1,47,340,5364163,"small",null],[1,48,340,5364164,"small",null],[1,49,340,5364165,"small",null],[1,50,340,5364166,"medium",null],[1,51,340,5364167,"small",null],[1,52,340,5364168,"small",null],[1,53,340,5364169,"small",null],[1,54,340,5364170,"small",null],[1,55,340,5364171,"small",null],[1,56,340,5364172,"medium",null],[1,57,340,5364173,"large",null],[1,58,340,5364174,"small",null],[1,59,340,5364175,"medium",null],[2,0,341,4406161,"small",null],[2,1,341,4508709,"small",null],[2,2,341,4508710,"small",null],[2,3,341,4508711,"medium",null],[2,4,341,4508712,"large",null],[2,5,341,4508713,"medium",null],[2,6,341,4508714,"small",null],[2,7,341,4508715,"medium",null],[2,8,341,4508716,"small",null],[2,9,341,4508717,"small",null],[2,10,341,4508718,"medium",null],[2,11,341,4508719,"medium",null],[2,12,341,4508720,"large",null],[2,13,341,4508721,"small",null],[2,14,341,4508722,"small",null],[2,15,341,4508723,"small",null],[2,16,341,4508724,"small",null],[2,17,341,4508725,"small",null],[2,18,341,4508726,"medium",null],[2,19,341,4508727,"small",null],[2,20,341,4508728,"small",null],[2,21,341,4508729,"small",null],[2,22,341,4508730,"small",null],[2,23,341,4508731,"small",null],[2,24,341,4508732,"medium",null],[2,25,341,4508733,"small",null],[2,26,341,4508734,"small",null],[2,27,341,4508735,"small",null],[2,28,341,4508736,"small",null],[2,29,341,4508737,"large",null],[2,30,341,5361515,"small",null],[2,31,341,5361516,"small",null],[2,32,341,5361517,"small",null],[2,33,341,5361518,"medium",null],[2,34,341,5361519,"large",null],[2,35,341,5361520,"medium",null],[2,36,341,5361521,"small",null],[2,37,341,5361522,"medium",null],[2,38,341,5361523,"small",null],[2,39,341,5361524,"small",null],[2,40,341,5361525,"medium",null],[2,41,341,5361526,"medium",null],[2,42,341,5361527,"large",null],[2,43,341,5361528,"small",null],[2,44,341,5361529,"small",null],[2,45,341,5361530,"small",null],[2,46,341,5361531,"small",null],[2,47,341,5361532,"small",null],[2,48,341,5361533,"medium",null],[2,49,341,5361534,"small",null],[2,50,341,5361535,"small",null],[2,51,341,5361536,"small",null],[2,52,341,5361537,"small",null],[2,53,341,5361538,"small",null],[2,54,341,5361539,"medium",null],[2,55,341,5361540,"small",null],[2,56,341,5361541,"small",null],[2,57,341,5361542,"small",null],[2,58,341,5361543,"small",null],[2,59,341,5361544,"large",null],[3,0,641,6791259,"medium",68005],[3,1,641,6791260,"small",68005],[3,2,641,6791261,"small",68005],[3,3,641,6791262,"small",68005],[3,4,641,6791263,"small",68005],[3,5,641,6791264,"small",68005],[3,6,641,6791265,"large",68005],[3,7,641,6791266,"medium",68005],[3,8,641,6791267,"small",68005],[3,9,641,6791268,"small",68005],[3,10,641,6791269,"small",68005],[3,11,641,6791270,"small",68005],[3,12,641,6791271,"medium",68005],[3,13,641,6791272,"small",68005],[3,14,641,6791273,"medium",68005],[3,15,641,6791274,"large",68005],[3,16,641,6791275,"small",68005],[3,17,641,6791276,"small",68005],[3,18,641,6791277,"medium",68005],[3,19,641,6791278,"small",68005],[3,20,641,6791279,"small",68005],[3,21,641,6791280,"small",68005],[3,22,641,6791281,"small",68005],[3,23,641,6791282,"medium",68005],[3,24,641,6791283,"small",68005],[3,25,641,6791284,"small",68005],[3,26,641,6791285,"small",68005],[3,27,641,6791286,"medium",68005],[3,28,641,6791287,"small",68005],[3,29,641,6791288,"large",68005],[3,30,641,6791292,"medium",68005],[3,31,641,6791293,"small",68005],[3,32,641,6791294,"small",68005],[3,33,641,6791295,"small",68005],[3,34,641,6791296,"small",68005],[3,35,641,6791297,"small",68005],[3,36,641,6791298,"large",68005],[3,37,641,6791299,"medium",68005],[3,38,641,6791300,"small",68005],[3,39,641,6791301,"small",68005],[3,40,641,6791302,"small",68005],[3,41,641,6791303,"small",68005],[3,42,641,6791304,"medium",68005],[3,43,641,6791305,"small",68005],[3,44,641,6791306,"medium",68005],[3,45,641,6791307,"large",68005],[3,46,641,6791308,"small",68005],[3,47,641,6791309,"small",68005],[3,48,641,6791310,"medium",68005],[3,49,641,6791311,"small",68005],[3,50,641,6791312,"small",68005],[3,51,641,6791313,"small",68005],[3,52,641,6791314,"small",68005],[3,53,641,6791315,"medium",68005],[3,54,641,6791316,"small",68005],[3,55,641,6791317,"small",68005],[3,56,641,6791318,"small",68005],[3,57,641,6791319,"medium",68005],[3,58,641,6791320,"small",68005],[3,59,641,6791321,"large",68005],[4,0,979,8713015,"small",67783],[4,1,979,8713016,"medium",67783],[4,2,979,8713017,"small",67783],[4,3,979,8713018,"small",67783],[4,4,979,8713019,"small",67783],[4,5,979,8713020,"small",67783],[4,6,979,8713021,"medium",67783],[4,7,979,8713022,"medium",67783],[4,8,979,8713023,"small",67783],[4,9,979,8713024,"small",67783],[4,10,979,8713025,"small",67783],[4,11,979,8713026,"large",67783],[4,12,979,8713027,"small",67783],[4,13,979,8713028,"small",67783],[4,14,979,8713029,"small",67783],[4,15,979,8713030,"small",67783],[4,16,979,8713031,"medium",67783],[4,17,979,8713032,"medium",67783],[4,18,979,8713033,"small",67783],[4,19,979,8713034,"small",67783],[4,20,979,8713035,"medium",67783],[4,21,979,8713036,"large",67783],[4,22,979,8713037,"small",67783],[4,23,979,8713038,"small",67783],[4,24,979,8713039,"small",67783],[4,25,979,8713040,"medium",67783],[4,26,979,8713041,"small",67783],[4,27,979,8713042,"small",67783],[4,28,979,8713043,"small",67783],[4,29,979,8713044,"large",67783],[4,30,979,8713045,"small",67783],[4,31,979,8713046,"medium",67783],[4,32,979,8713047,"small",67783],[4,33,979,8713048,"small",67783],[4,34,979,8713049,"small",67783],[4,35,979,8713050,"small",67783],[4,36,979,8713051,"medium",67783],[4,37,979,8713052,"medium",67783],[4,38,979,8713053,"small",67783],[4,39,979,8713054,"small",67783],[4,40,979,8713055,"small",67783],[4,41,979,8713056,"large",67783],[4,42,979,8713057,"small",67783],[4,43,979,8713058,"small",67783],[4,44,979,8713059,"small",67783],[4,45,979,8713060,"small",67783],[4,46,979,8713061,"medium",67783],[4,47,979,8713062,"medium",67783],[4,48,979,8713063,"small",67783],[4,49,979,8713064,"small",67783],[4,50,979,8713065,"medium",67783],[4,51,979,8713066,"large",67783],[4,52,979,8713067,"small",67783],[4,53,979,8713068,"small",67783],[4,54,979,8713069,"small",67783],[4,55,979,8713070,"medium",67783],[4,56,979,8713071,"small",67783],[4,57,979,8713072,"small",67783],[4,58,979,8713073,"small",67783],[4,59,979,8713074,"large",67783]]
