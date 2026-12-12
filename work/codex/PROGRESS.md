@@ -187,3 +187,4 @@
 |2.0 A2、A5、A9–A11、B1、B2|已交條件觀察，進場 OPEN|[任務戰鬥與提示](live-support/battles/STATUS.md)|
 |2.0 A3、A4、A8、A12、A13、B4|已交預設關閉修補，時機 OPEN|[物件與計數](live-support/objectives/STATUS.md)|
 |2.0 B5–B7|隔離提案已驗，放棄與能力待決|[試驗載入與能力](live-support/catalog/STATUS.md)|
+|2.0 實機 30 站|已交實機清單，30 站待驗|[三城入門後各十站](live-support/cities/STATUS.md)|
