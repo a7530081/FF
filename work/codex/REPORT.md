@@ -1409,3 +1409,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [曉月與黃金 144 站資料核對](ew-base/source-audit/STATUS.md)　56 站有標記，163 筆單一候選未回填，12 筆查無定位。69991 類型衝突，70282 五項缺本地物品列。
 
 [70282 五選項對照](ew-base/reward-audit/STATUS.md)　本地原始表與五項定義一致，預設關閉。缺裝備完整列與入袋證據。
+
+[曉月前置與移動範圍](ew-base/arrival-proof/STATUS.md)　5,592 項檢查含 4,428 次預期拒絕，38 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。

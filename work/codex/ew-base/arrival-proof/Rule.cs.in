@@ -1,0 +1,46 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    private bool portevidenceEnabled;
+    public void AttachPortEvidence(bool enabled=false)=>portevidenceEnabled=enabled;
+    private bool PortEvidenceManaged(int id)=>portevidenceEnabled && id is 69894 or 69896 or 69897;
+    public sealed record PortEvidenceRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
+    private static readonly PortEvidenceRow[] PortEvidenceRows=[
+__ROWS__
+    ];
+    public sealed record PortEvidenceReceipt(RouteKey Key,string Event,PortEvidenceRow Row,int Area,int Count,bool? Prior,
+        bool? Confirmed,bool? Cancelled,bool? StageComplete=null,int? Source=null,bool? Arrived=null,int? Film=null,int? Choice=null);
+    public QuestOutcome VisitPortEvidence(Operation op,PortEvidenceReceipt e,Func<RouteKey,PortEvidenceReceipt?>? current,bool enabled=false)
+    {
+        var k=e.Key;var x=e.Row;
+        QuestOutcome No()=>Refuse("portevidence",k.Quest,"missing-proof");
+        bool claim=x.Stage==255;
+        bool travel=x.Kind==15 || (x.Id==69894 && claim);
+        int? film=claim?x.Id switch {69894=>2596,69896=>2597,_=>2598}:null;
+        if(!enabled || !PortEvidenceManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
+           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
+           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
+           e.Area!=x.Territory || x.Id!=k.Quest || !PortEvidenceRows.Contains(x) ||
+           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
+           (travel?e.Source!=962 || e.Arrived!=true:e.Source!=null || e.Arrived!=null) ||
+           e.Film!=film || e.StageComplete!=true || e.Count!=0)return No();
+        return store.Mutate(op,new{kind="portevidence",e},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var log=LogOf(c);
+            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
+               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
+               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
+            var seen=p.Credited??[];
+            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
+            if(claim){
+                if(e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
+                return PayPortEvidence(c,k.Quest,x.Actor,e.Choice!.Value,true);
+            }
+            QuestRules.Advance(q,p);
+            p.Credited=[-k.Attempt];
+
+            return new QuestOutcome("portevidence",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+        });
+    }
+}
