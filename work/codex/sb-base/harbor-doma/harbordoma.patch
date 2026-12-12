@@ -1,0 +1,99 @@
+diff --git a/src/Reimagined.Runs/HarborDomaJourney.cs b/src/Reimagined.Runs/HarborDomaJourney.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/HarborDomaJourney.cs
+@@ -0,0 +1,94 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public sealed record HarborDomaStep(int Stage,string Kind,SceneActor Actor,int[] Scenes,SceneActor[] Bound,
++        int[] Made,int[] Movies,bool Arrival,bool Menu);
++    public sealed record HarborDomaOption(int Id,int Count,bool Hq);
++    public sealed record HarborDomaPath(int Id,int Level,int Prior,int Gil,HarborDomaOption[] Options,HarborDomaStep[] Steps);
++    private static HarborDomaPath? HarborDoma(int n)=>n switch {
++        68006=>new(68006,61,68005,688,[],[new(0,"accept",new(1020450,6848147,628,null),[0,1,2],[new(1020453,6848151,628,2),new(1020451,6848150,628,0),new(1020452,6880137,628,1),new(1020454,6848152,628,3),new(1021740,6880112,628,4)],[],[1402],false,false),new(1,"talk",new(1020455,6842848,628,6),[9],[new(1020456,6842855,628,7),new(1020457,6842856,628,8),new(1020458,6842857,628,9),new(1020459,6842858,628,10)],[],[],false,false),new(255,"report",new(1020460,6842874,628,12),[15],[new(1022347,6905627,628,13),new(1022348,6905628,628,14),new(1022349,6905629,628,15),new(1022350,6905630,628,16)],[],[],false,false)]),
++        68061=>new(68061,67,68060,1424,[new(18520,1,true),new(18526,1,true),new(18532,1,true),new(18544,1,true),new(5633,3,false)],[new(0,"accept",new(1020248,6851122,614,null),[0,1],[new(1020250,6851124,614,1),new(1020249,6851123,614,0),new(1019976,6851258,614,5),new(1020253,6851127,614,4),new(1020252,6851126,614,3),new(1020251,6851125,614,2)],[],[],false,false),new(1,"talk",new(1020255,6851265,614,6),[8],[],[],[],false,true),new(2,"unresolved",new(5020000,6992862,682,15),[17],[],[],[1458],true,false),new(3,"talk",new(1020258,6851275,614,18),[20],[new(1020260,6851278,614,20),new(1020259,6851276,614,19),new(1020262,6851283,614,22),new(1020261,6851281,614,21)],[1018975,1018976],[],false,false),new(4,"talk",new(1020263,6851284,614,30),[32],[],[],[],false,true),new(255,"report",new(1020265,6851413,628,43),[45],[],[],[],false,false)]),
++        _=>null
++    };
++    public sealed record HarborDomaObservation(RouteKey Key,int Stage,SceneActor Actor,bool? Eligible,bool? Success,
++        bool? Cancelled,bool? Arrived,int[] Scenes,int[] Films,int? AL,bool? Flag,int? Answer,int? Choice,
++        bool? Completed,bool? Reward);
++    private Func<RouteKey,int,HarborDomaObservation?>? harbordomaHost;
++    public void AttachHarborDoma(Func<RouteKey,int,HarborDomaObservation?> source)=>harbordomaHost=source;
++    public QuestOutcome HarborDomaVisit(Operation op,RouteKey k,int stage,SceneVisit? v,int? answer=null,int? choice=null,bool enabled=false)
++    {
++        if(!enabled || k==null || HarborDoma(k.Quest) is not { } path || !SameRoute(op,k,stage) ||
++           path.Steps.SingleOrDefault(s=>s.Stage==stage) is not { } s ||
++           v==null || v.SeqZero!=0 ||
++           !SeenAt(v,k,s.Actor,new(s.Scenes[^1],s.Bound,s.Made,s.Movies)) ||
++           harbordomaHost?.Invoke(k,stage) is not {Eligible:true,Success:true,Cancelled:false,Arrived:true,
++             Scenes:not null,Films:not null} r ||
++           r.Key!=k || r.Stage!=stage || r.Actor!=s.Actor || !r.Scenes.SequenceEqual(s.Scenes) ||
++           !r.Films.SequenceEqual(s.Movies) ||
++           (!s.Arrival && stage!=255 ? r is not {AL:0,Flag:false} : r is not {AL:null,Flag:null}) ||
++           r.Answer!=answer || (s.Menu?answer!=1:answer!=null) ||
++           r.Choice!=choice || (stage==255 ? r is not {Reward:true,Completed:true} || choice==null ||
++              (path.Options.Length==0?choice!=-1:choice<0 || choice>=path.Options.Length)
++             : r is not {Reward:null,Completed:null,Choice:null}) ||
++           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all",Rewards:{ExpFactor:400,Items.Count:0}} q ||
++           q.Level!=path.Level || !q.Previous.SequenceEqual([path.Prior]) || q.Rewards.Gil!=path.Gil ||
++           !q.Rewards.OptionalItems.SequenceEqual(path.Options.Select(x=>new QuestRewardItemDef(x.Id,x.Count))) ||
++           path.Options.Any(x=>ItemRules().Items.Find(x.Id)==null))
++            return Refuse("talk",k?.Quest??0,"unconfirmed-harbordoma");
++        if(stage==0)return QuestAccept(op,k.Quest,s.Actor.Npc);
++        if(stage==255)return HarborDomaPay(op,k,v,path,s.Actor,choice!.Value);
++        if(s.Kind=="talk")return QuestTalk(op,k.Quest,s.Actor.Npc);
++        if(s.Kind!="unresolved" || !s.Arrival)
++            return Refuse("talk",k.Quest,"unexpected-stage");
++        return store.Mutate(op,new {kind="harbordoma-transition",op.CharacterId,k,stage,v,r},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            int next=path.Steps[Array.IndexOf(path.Steps,s)+1].Stage;
++            if(c.ClientQuests is not { } log || log.Completed.Contains(k.Quest) ||
++               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage || p.Counters.Count!=0 || p.Credited!=null ||
++               q.Step(stage) is not {Type:"unresolved",QuestBattleId:0,Qty:<=1,Kills.Count:0} step ||
++               q.NextSeq(stage)!=next)
++                return Refuse("talk",k.Quest,"stale-harbordoma");
++            p.Seq=next;
++            return new QuestOutcome("talk",k.Quest,true,null,QuestRules.View(k.Quest,p),false,false,null,[],p.Slot);
++        });
++    }
++    private QuestOutcome HarborDomaPay(Operation op,RouteKey k,SceneVisit v,HarborDomaPath p,SceneActor receiver,int choice)
++    {
++        if(p.Options.Length==0)return QuestComplete(op,p.Id,receiver.Npc,-1);
++        return store.Mutate(op,new {kind="harbordoma-payment",op.CharacterId,k,v,choice},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var rules=QRules();
++            if(rules.Catalog.Find(p.Id) is not { } q || c.ClientQuests is not { } log ||
++               log.Completed.Contains(p.Id) || c.RewardedQuestIds.Contains(p.Id) ||
++               !log.Active.TryGetValue(p.Id,out var progress) || progress.Seq!=255 ||
++               rules.CompleteBlock(log,q,receiver.Npc)!=null)
++                return Refuse("complete",p.Id,"no-pending-report");
++            var pick=p.Options[choice];
++            var items=ItemRules();
++            if(items.Items.Find(pick.Id) is not { } item || pick.Hq && !item.CanHq)
++                return Refuse("complete",p.Id,"quality-unknown");
++            var notes=new List<string>();
++            var inv=InventoryOf(c,items,notes).Clone();
++            var credit=items.ChangeGil(inv,p.Gil);
++            if(!credit.Accepted)return Refuse("complete",p.Id,"gil-limit");
++            var add=items.Add(inv,pick.Id,pick.Count,pick.Hq);
++            if(!add.Accepted || !add.Changed.Any(s=>s.ItemId==pick.Id && s.Hq==pick.Hq) ||
++               add.Changed.Any(s=>s.ItemId==pick.Id && s.Hq!=pick.Hq))
++                return Refuse("complete",p.Id,"reward-failed");
++            var lvl=Level(c,c.SelectedJobId);
++            var needed=CareerExperienceToNext(lvl);
++            long exp=rules.Catalog.QuestExp is { } table && Environment.GetEnvironmentVariable("OF_QUEST_EXP_V0")!="1"
++                ?table.Career(q.Rewards.ExpFactor,q.Level,lvl,needed):needed*q.Rewards.ExpFactor/1000;
++            if(exp>0)AddExperienceToTrack(c,catalog.ProgressionTrack(c.SelectedJobId),exp);
++            c.ClientInventory=inv;c.Gil=inv.Gil;
++            c.RewardedQuestIds.Add(p.Id);
++            log.Active.Remove(p.Id);log.Completed.Add(p.Id);
++            var changed=credit.Changed.Concat(add.Changed).GroupBy(s=>(s.Container,s.Slot)).Select(g=>g.Last()).ToList();
++            var reward=new QuestRewardOutcome(exp,p.Gil,[new QuestRewardItemDef(pick.Id,pick.Count)],changed,c.Gil,notes);
++            return new QuestOutcome("complete",p.Id,true,null,null,true,true,reward,[],progress.Slot);
++        });
++    }
++}
