@@ -219,3 +219,4 @@
 |曉月 69945 至 69946|已交離線重播，實機 OPEN|[燃燒的天空重播](ew-base/69945-service/STATUS.md)|
 |曉月 70133 至 70134|已交離線重播，實機 OPEN|[風的領域重播](ew-base/70133-service/STATUS.md)|
 |曉月 69913 至 69914|已交離線重播，實機 OPEN|[拂曉出征重播](ew-base/69913-service/STATUS.md)|
+|2.0 實機支援交接入口|已複核 24 項與資料基準，實機 OPEN|[最新版](live-support/README.md)|
