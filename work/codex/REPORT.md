@@ -1265,3 +1265,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [漆黑後段回執](shb-base/dusk-receipts/STATUS.md)　326 項檢查，4 件條件式領獎。69311 的到區回執和戰鬥回執分開驗證。
 
 [68721 返程段複驗](sb-base/tail-receipts/STATUS.md)　把錯查第 4 段的斷言改成核對第 2、3 段。201 項檢查，原先拒付結果不變。
+
+[曉月七戰](ew-base/moon-receipts/STATUS.md)　842 項檢查，14 個領獎分支，含 4 次 HQ。7 件過期拒付。

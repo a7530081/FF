@@ -1,0 +1,99 @@
+diff --git a/src/Reimagined.Runs/MoonReceipts.cs b/src/Reimagined.Runs/MoonReceipts.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/MoonReceipts.cs
+@@ -0,0 +1,94 @@
++#nullable enable
++using System.Text.Json;
++using System.Security.Cryptography;
++using System.Text;
++using W=Reimagined.Runs.BattleTransition.Event;
++using L=Reimagined.Runs.MoonReturn.Ledger;
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    private static bool MoonActor(Operation op,RouteKey k)=>op.OwnerId==k.Owner && op.CharacterId==k.Actor &&
++        k.Attempt>0 && !string.IsNullOrWhiteSpace(op.Id);
++    private static object MoonWinPayload(W win)=>new {kind="moon-observed-win",win};
++    private static object MoonBackPayload(L ledger)=>new {kind="moon-observed-return",ledger};
++    private static bool MoonSaved(SaveState state,RouteKey k,string id,object payload,int expected)
++    {
++        if(!state.Receipts.TryGetValue(k.Owner+"\0"+id,out var rec) || rec.CharacterId!=k.Actor ||
++           rec.ResultJson is not {} data || expected<=0)return false;
++        var text=JsonSerializer.Serialize(payload,Json.Options);
++        if(Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text)))!=rec.PayloadHash)return false;
++        try{return JsonSerializer.Deserialize<int>(data,Json.Options)==expected;}
++        catch(JsonException){return false;}
++    }
++    // Host-only. The callback must resolve authoritative evidence inside the same transaction.
++    public int MoonWin(Operation op,W w,Func<RouteKey,W?> authority,bool enabled=false)
++    {
++        if(!enabled || !MoonActor(op,w.Key) || op.Id!=w.Result ||
++            MoonReturn.Find(w.Key.Quest,w.Stage+1)==null)return -1;
++        return store.Mutate(op,MoonWinPayload(w),state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            return BattleTransition.Apply(QRules(),LogOf(c),w.Key,w,authority,true)?.Seq ?? -1;
++        });
++    }
++    public int MoonBack(Operation op,L l,Func<RouteKey,L?> authority,bool enabled=false)
++    {
++        var v=l.Current;
++        if(!enabled || !MoonActor(op,v.Key) || op.Id!=v.EventId || op.Id==v.ResultId)return -1;
++        return store.Mutate(op,MoonBackPayload(l),state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(authority(v.Key)!=l || !MoonSaved(state,v.Key,v.ResultId,MoonWinPayload(l.Victory),v.Stage))return -1;
++            return MoonReturn.Apply(QRules(),LogOf(c),v.Key,v,_=>l,true)?.Seq ?? -1;
++        });
++    }
++    // Only host-confirmed contacts at the destination may extend the return chain.
++    public sealed record MoonContact(L Return,int Stage,int Area,int Npc,int Placement,string Id,string Prior,
++        bool? Dispatched,bool? Finished,bool? Cancelled,bool? StageConfirmed);
++    private static object MoonContactPayload(MoonContact t)=>new{kind="moon-contact",t};
++    private static bool MoonMatch(int id,MoonContact t)=>(id,t.Stage,t.Area,t.Npc,t.Placement) is
++        (69919,3,958,1038826,8949686) or (69919,4,958,1038836,8949706) or
++        (69919,5,958,1038835,8949705) or (69919,6,958,1038828,8949689) or
++        (70288,3,962,1045696,9943123) or (70288,4,962,1037077,8859759);
++    public int MoonVisit(Operation op,MoonContact t,MoonContact? previous,Func<RouteKey,MoonContact?> host,bool enabled=false)
++    {
++        var v=t.Return.Current;
++        var k=v.Key;
++        if(!enabled || !MoonActor(op,k) || t.Id!=op.Id || t.Id==t.Prior || t.Dispatched!=true ||
++            t.Finished!=true || t.Cancelled!=false || t.StageConfirmed!=true || !MoonMatch(k.Quest,t))return -1;
++        return store.Mutate(op,MoonContactPayload(t),state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(host(k)!=t || !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=t.Stage ||
++                QRules().Catalog.Find(k.Quest) is not {} q || q.Step(t.Stage) is not {Type:"talk"} step ||
++                !step.TargetNpcs.Contains(t.Npc))return -1;
++            if(t.Stage==3){
++                if(previous!=null || t.Prior!=v.EventId || !MoonSaved(state,k,t.Prior,MoonBackPayload(t.Return),3))return -1;
++            }else if(previous==null || previous.Return!=t.Return || previous.Id!=t.Prior ||
++                previous.Stage+1!=t.Stage || !MoonSaved(state,k,t.Prior,MoonContactPayload(previous),t.Stage))return -1;
++            return QRules().Talk(log,q,t.Npc).Entry?.Seq ?? -1;
++        });
++    }
++    public sealed record MoonClaim(L Return,int Npc,int Choice,string ClaimId,bool? Confirmed,bool? Cancelled,MoonContact? Last=null);
++    public QuestOutcome MoonClaimReward(Operation op,MoonClaim claim,Func<RouteKey,MoonClaim?> authority,bool enabled=false)
++    {
++        var l=claim.Return;
++        var v=l.Current;
++        int id=v.Key.Quest;
++        QuestOutcome No()=>Refuse("complete",id,"moon-proof");
++        if(!enabled || !MoonActor(op,v.Key) || claim.ClaimId!=op.Id || op.Id==v.EventId ||
++            op.Id==v.ResultId || claim.Confirmed!=true || claim.Cancelled!=false ||
++            MoonReturn.Find(id,v.Stage)==null)return No();
++        return store.Mutate(op,new{kind="moon-claim",claim},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(authority(v.Key)!=claim)return No();
++            if(id is 69919 or 70288){
++                if(claim.Last is not {} last || last.Return!=l || last.Stage!=(id==69919?6:4) ||
++                    !MoonSaved(state,v.Key,last.Id,MoonContactPayload(last),255))return No();
++            }else if(claim.Last!=null || !MoonSaved(state,v.Key,v.EventId,MoonBackPayload(l),255))return No();
++            return PayMoon(c,id,claim.Npc,claim.Choice,true);
++        });
++    }
++}
