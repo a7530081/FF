@@ -1619,3 +1619,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [47 條戰後共用副本](expansion-handoff/job-battle-sweep/STATUS.md)　37 份修補、47 條不重複路線，合成回報通過。
 
 [14 段物品轉段](expansion-handoff/job-item-progress/STATUS.md)　27 段中 13 段有原提案，14 段新增，5 條從指定段到回報。
+
+[27 段物品共用副本](expansion-handoff/job-items-sweep/STATUS.md)　38 次成功事件去重後 27 段，5 組測試共 1742 項斷言，含戰鬥回歸。
