@@ -1117,3 +1117,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [sys-teleport](takeover2/sys-teleport/STATUS.md)　補城內傳送的有向配對，302 組跨區、9 個節點缺抵達點。實機前維持關閉。
 
 [sys-shops](takeover2/sys-shops/STATUS.md)　僅交雙路徑測試入口，依未提交 runner，比對兩份雜湊。排除 QuestHost 鉤子。
+
+[open-hunting-log](takeover2/open-hunting-log/STATUS.md)　過濾 208 空名，666 次引用無斷鏈，六個負例通過。
