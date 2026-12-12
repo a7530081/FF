@@ -370,3 +370,4 @@
 |67185 與 69945 共存|離線通過，實機 OPEN|[天空路線相容](ew-base/sky-compat/STATUS.md)|
 |E27 五版 172 份修補合編|合編通過，實機 OPEN|[五版服務合驗](expansion-handoff/e27-service-order/STATUS.md)|
 |五版 74 份副本修補|隔離試套通過，實機 OPEN|[副本攜帶版](expansion-handoff/portable-duties/STATUS.md)|
+|26 第二波 sys-housing|靜態核對，實機 OPEN|[sys-housing](takeover2/sys-housing/STATUS.md)|

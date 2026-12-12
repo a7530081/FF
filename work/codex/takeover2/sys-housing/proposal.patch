@@ -1,0 +1,179 @@
+diff --git a/tools/systems_pack/housing/ENTRY-SPEC.md b/tools/systems_pack/housing/ENTRY-SPEC.md
+new file mode 100644
+--- /dev/null
++++ b/tools/systems_pack/housing/ENTRY-SPEC.md
+@@ -0,0 +1,31 @@
++# Housing entry spec (rules side) - default off, not queued
++
++Labels: MEASURED (file:line / sheet row), INFERRED, OPEN.
++
++## Source pack
++work/codex/systems/housing (Codex, static only): rules.patch, spec.md, live-checklist.md, out/catalog.json
++(HousingFurniture 1,609 non-zero rows, HousingYardObject 351; MEASURED-static per Codex spec.md, not re-measured here).
++Layers: estate-services, lottery, combined-estate, storage-evidence, round25-prices/transition/staff, removal-warnings, staff-shops.
++Only the base layer is reproduced here; layered rules need their own lanes after the preconditions below.
++
++## Hooks the host/front would need (none exist; MEASURED by work/e26/plan/systems-wiring.md pack 1: no caller, no persistence, no wire)
++1. Territory: housing-area zones 339/340/341/641/979 loaded as playable territories (OPEN, systems-wiring.md:21).
++2. Scene scripts warp_warphousingenterhouse / warp_warphousingexithouse (data/story/scenes/system, line 1): front must recognise the accept event and answer; region handoff, plot marker, bounds, furniture cap and success reply are OPEN (Codex spec.md).
++3. Host service `HousingHost.Claim/Travel/Place/Retrieve` (name INFERRED/proposed) wrapping Estate: caller identity, vacant plot set, inventory and geometry predicate come from trusted server state, never from packet fields.
++4. Persistence: Estate (owner, plot, location, furnishings token -> area,item,xyz+heading) written in the same transaction as the inventory change (INFERRED, Codex spec.md).
++5. Inventory: place decrements, retrieve increments, via the existing inventory path (docs/original-client-inventory-packets.md).
++
++## Packets (what our docs know)
++- docs/original-client-inventory-packets.md:246: opcodes 0x170..0x194 cover "retainer, market, gearset, armoury and housing code paths", not named, outside Stage 1 (MEASURED text). No housing packet is decoded.
++- docs/original-client-travel-packets.md:72: 203/207/210/211 "friend estate / other", not needed for minimum travel (MEASURED text).
++- Request/reply opcodes, offsets, widths, timing for enter/place/retrieve: OPEN. No front patch is proposed.
++
++## Switch
++OF_HOUSING=1 (default unset = every Estate method raises PermissionError). Proposed name from systems-wiring.md:22.
++
++## Tests
++tools/systems_pack/housing/test_housing_rules.py (synthetic fixtures): default-off, claim, yard<->inside path, place/retrieve conservation, wrong owner/area/duplicate token/NaN/bounds rejection.
++
++## Live-session questions (cannot be answered from code)
++Per Codex live-checklist.md: real plot ID for a character; each request/reply when entering area/house/exiting; whether a single-player estate waits on lottery/visitor/FC permission fields (could hang); placement of table/yard item in legal area; retrieve then re-enter.
++Single-player note: lottery, bidding, FC and visitor rules are out of scope (private single-player project).
+diff --git a/tools/systems_pack/housing/housing_rules.py b/tools/systems_pack/housing/housing_rules.py
+new file mode 100644
+--- /dev/null
++++ b/tools/systems_pack/housing/housing_rules.py
+@@ -0,0 +1,62 @@
++"""Housing rules (single owner). Default-off: every entry point refuses unless OF_HOUSING=1.
++
++Identity, inventory and geometry are supplied by the trusted host, never by the client.
++Derived from work/codex/systems/housing/rules.patch (Codex pack, static evidence only).
++Not registered anywhere; no caller exists in the front or the .NET host yet.
++"""
++import os
++from dataclasses import dataclass, field
++from math import isfinite
++
++SWITCH = "OF_HOUSING"
++_EXITS = {"outside": {"yard"}, "yard": {"outside", "inside"}, "inside": {"yard"}}
++
++
++def enabled(env=None):
++    return (os.environ if env is None else env).get(SWITCH) == "1"
++
++
++def _gate(env):
++    if not enabled(env):
++        raise PermissionError(SWITCH + " is off")
++
++
++@dataclass
++class Estate:
++    owner: str
++    plot: tuple
++    location: str = "outside"
++    furnishings: dict = field(default_factory=dict)
++
++    @classmethod
++    def claim(cls, actor, plot, vacant, env=None):
++        _gate(env)
++        if not actor or plot not in vacant:
++            raise ValueError("Unavailable plot or owner")
++        vacant.remove(plot)
++        return cls(actor, plot)
++
++    def travel(self, actor, destination, env=None):
++        _gate(env)
++        if actor != self.owner or destination not in _EXITS[self.location]:
++            raise ValueError("Invalid transition")
++        self.location = destination
++
++    def place(self, actor, token, item, position, inventory, catalog, allowed, env=None):
++        _gate(env)
++        if actor != self.owner or self.location not in {"inside", "yard"}:
++            raise ValueError("Outside owner placement area")
++        if item not in catalog[self.location] or token in self.furnishings or inventory.get(item, 0) < 1:
++            raise ValueError("Unavailable furniture")
++        if len(position) != 4 or not all(isfinite(n) for n in position) or not allowed(self.plot, self.location, position):
++            raise ValueError("Invalid placement")
++        self.furnishings[token] = (self.location, item, tuple(position))
++        inventory[item] -= 1
++
++    def retrieve(self, actor, token, inventory, env=None):
++        _gate(env)
++        area, item, _ = self.furnishings[token]
++        if actor != self.owner or area != self.location:
++            raise ValueError("Inaccessible furniture")
++        inventory[item] = inventory.get(item, 0) + 1
++        del self.furnishings[token]
+diff --git a/tools/systems_pack/housing/register.json b/tools/systems_pack/housing/register.json
+new file mode 100644
+--- /dev/null
++++ b/tools/systems_pack/housing/register.json
+@@ -0,0 +1,17 @@
++{
++  "lane": "sys-housing",
++  "system": "housing",
++  "switch": "OF_HOUSING",
++  "default": "off",
++  "queued_for_integration": false,
++  "requires_first": [
++    "client-verified housing-area territory load (OPEN)",
++    "persistence slot for owned plots (Career/SaveStore) and one save transaction with inventory",
++    "front opcode/packet evidence for warp enter/exit house and furniture place/retrieve (OPEN)",
++    "trusted host supplying vacant plots, actor identity, inventory and placement geometry check"
++  ],
++  "modules": ["tools/systems_pack/housing/housing_rules.py"],
++  "tests": ["tools/systems_pack/housing/test_housing_rules.py"],
++  "spec": "tools/systems_pack/housing/ENTRY-SPEC.md",
++  "shared_lists_touched": []
++}
+diff --git a/tools/systems_pack/housing/test_housing_rules.py b/tools/systems_pack/housing/test_housing_rules.py
+new file mode 100644
+--- /dev/null
++++ b/tools/systems_pack/housing/test_housing_rules.py
+@@ -0,0 +1,49 @@
++"""Synthetic-catalog checks. Run: python -I -B -X utf8 tools/systems_pack/housing/test_housing_rules.py
++No game, no server, no save. Item ids below are fixtures, not claims about the sheets."""
++import os, sys
++sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
++import housing_rules as h
++
++ON = {"OF_HOUSING": "1"}
++CAT = {"inside": {6601}, "yard": {6686}}
++
++
++def rej(f, exc=(ValueError, KeyError)):
++    try:
++        f()
++    except exc:
++        return
++    raise AssertionError("accepted")
++
++
++def main():
++    plot = (0, "slot")
++    vac = {plot}
++    rej(lambda: h.Estate.claim("o", plot, vac, {}), PermissionError)      # default off
++    assert vac == {plot}
++    e = h.Estate.claim("o", plot, vac, ON)
++    assert not vac
++    rej(lambda: h.Estate.claim("x", plot, vac, ON))
++    rej(lambda: e.travel("o", "inside", ON))                              # must pass yard
++    rej(lambda: e.travel("g", "yard", ON))
++    for area, item in (("yard", 6686), ("inside", 6601)):
++        e.travel("o", area, ON)
++        inv = {item: 1}
++        a = ("o", "t", item, (1, 2, 3, 0), inv, CAT)
++        rej(lambda: e.place(*a, lambda *_: False, ON))
++        assert inv[item] == 1 and not e.furnishings
++        rej(lambda: e.place("o", "t", item, (1, 2, float("nan"), 0), inv, CAT, lambda *_: True, ON))
++        e.place(*a, lambda *_: True, ON)
++        assert inv[item] == 0
++        rej(lambda: e.place(*a, lambda *_: True, ON))
++        rej(lambda: e.retrieve("g", "t", inv, ON))
++        e.retrieve("o", "t", inv, ON)
++        assert inv[item] == 1 and not e.furnishings
++        rej(lambda: e.retrieve("o", "t", inv, ON))
++    e.travel("o", "yard", ON)
++    rej(lambda: e.place("o", "t", 6601, (0, 0, 0, 0), {6601: 1}, CAT, lambda *_: True, ON))  # indoor item in yard
++    rej(lambda: e.travel("o", "outside", {}), PermissionError)
++    print("PASS housing_rules (default-off, claim, travel, place/retrieve conservation, rejections)")
++
++
++main()
