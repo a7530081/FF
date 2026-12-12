@@ -227,3 +227,8 @@ Quests 55/55、Python 67/67、61/61、12/12，四組戰鬥樣本同 09。清單 
 21 採集：普通採集點、產物、拒絕與領取去重規則 14/14；機率與刷新 OPEN；實機驗收見 systems/gathering/live-checklist.md。
 
 23 E 蒼天：820 個具名任務、138 主線（首發 94）、14 場必要副本與討伐、六區風脈。可連續遊玩 0 站，第一站缺定義與場景分派。詳見 hw-base/roadmap.md。
+
+24 A：c7c326c 的 15 層從開場區提交後重播，目標檔全數相符；Duty 11/11、Quests 56/56。詳見 arr-base/round2-alignment/verified.json。
+24 B：17 場均有獨立資料修補與結算契約；17/17 通過階段、錯區與重送重播。尾王死亡到權威勝利事件尚待驗證，17 場未註冊。見 arr-base/round2-duties/result-rule/README.md。
+24 C：351 個 OPEN 中有 19 個轉等實機，現為 332 OPEN、189 等實機。440 個優先互動有三條角色路線，正式前置可達時才成立；首場建議 20 項見 arr-base/live-batch.md。
+24 D：12 至 14 的三份規則以單列 enabled 控制，預設關閉。規則已在獨立副本重播，正式事件接線與試開前提見 arr-base/round2-trials/README.md。
