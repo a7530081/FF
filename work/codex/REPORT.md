@@ -462,3 +462,5 @@ MEASURED-static。兩份 LVB 與 12 個 LGB 的圖層參照重核後，58、61 �
 42 個具名職業中，19 個能走正式 JobData。67087 與 69428 的 84 組資格測試拒絕 62 組，22 組符合原生分類但缺正式職業。舊接取 ID 0 未改寫。[18,578 項核對與職業交接](expansion-handoff/class-job-identity/STATUS.md)。
 
 新生 8 個兩站任務保持目標量 0，隔離正式服務已驗一次給獎。66543 回報須先有場景 3 的肯定選擇及合成到達證明。實際跨區及 66583 的門 OPEN。[零數量目標與轉場](arr-post/two-step-zero/STATUS.md)。
+
+六版有 809 個任務具標點，2,085 條首尾跨區的查詢涵蓋其中 767 個任務。已驗 2,554 組查詢及 10,216 個反例。66543 可辨識神勇隊隊員，實際跳轉仍 OPEN。[路線及查詢](expansion-handoff/quest-link-markers/STATUS.md)。
