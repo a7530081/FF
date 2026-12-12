@@ -12,3 +12,4 @@
 |2／2|多瑪方城戰|[多瑪](mahjong/README.md) 單人桌、三種牌形與兩種流局，[三張桌從發牌到自摸或荒牌](mahjong/solo-hand/README.md) 已重播，鳴牌、計分與半莊仍 OPEN|
 
 金碟指南 CmnGscEstablishmentGuidance_00241 的原生 Lua SHA 為 ca4fafe56b5ccfb9cd129e05e22ebb72f746e622db96630f44bd8c97beab474e。場景開頭 PC16–18 使用 VARARG／SETLIST 收取上游資料，第 36–38 條教學的分鐘參數尚無已驗的固定值。彩券與九宮幻卡另由同目錄上層交付。
+空軍裝甲駕駛員另核對 CFC 640、641、642 的排程與靶群，三條路線共九場重播。[逐場證據](gates/airforce/README.md)

@@ -36,7 +36,7 @@
 |3|金碟・萌寵之王|[驗收](gold-saucer/activities/minions/README.md)，[rules.patch](gold-saucer/activities/minions/rules.patch)|
 |2|金碟・時尚品鑑|[驗收](gold-saucer/activities/fashion/README.md)，[rules.patch](gold-saucer/activities/fashion/rules.patch)|
 |2|理髮、改名與自訂 NPC 對話|[驗收](solo-round3/npc/README.md)，[npc.patch](solo-round3/npc/npc.patch)|
-|2|金碟・空軍裝甲駕駛員|[驗收](gold-saucer/activities/gates/README.md)，[rules.patch](gold-saucer/activities/gates/rules.patch)|
+|2|金碟・空軍裝甲駕駛員|[驗收](gold-saucer/activities/gates/airforce/README.md)，[rules.patch](gold-saucer/activities/gates/rules.patch)、[airforce.patch](gold-saucer/activities/gates/airforce/airforce.patch)|
 |2|金碟・怪物投籃|[驗收](gold-saucer/activities/arcade/README.md)，[rules.patch](gold-saucer/activities/arcade/rules.patch)|
 |2|金碟・孤樹無援|[驗收](gold-saucer/activities/arcade/README.md)，[rules.patch](gold-saucer/activities/arcade/rules.patch)|
 |2|金碟・從天而降的送貨人|[驗收](gold-saucer/activities/gates/README.md)，[rules.patch](gold-saucer/activities/gates/rules.patch)|

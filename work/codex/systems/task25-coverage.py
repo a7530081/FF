@@ -46,6 +46,9 @@ def main():
             patches.append(HERE / 'housing/combined-estate/combined.patch')
         if slug == 'jumbo':
             patches.append(directory / 'weekly-claims/counter.patch')
+        if slug == 'airforce':
+            patches.append(directory / 'airforce/airforce.patch')
+            guide = directory / 'airforce/README.md'
         assert guide.is_file() and patches and all(p.is_file() for p in patches), (slug, directory)
         rows.append((s["priority"],s["system"].replace("金蝶","金碟"),slug,guide.relative_to(HERE).as_posix(),
                      [p.relative_to(HERE).as_posix() for p in patches]))

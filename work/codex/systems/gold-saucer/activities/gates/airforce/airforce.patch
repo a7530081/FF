@@ -1,0 +1,9681 @@
+diff --git a/airforce.py b/airforce.py
+new file mode 100644
+--- /dev/null
++++ b/airforce.py
+@@ -0,0 +1,34 @@
++"""Replay route announcements and host-confirmed destructions against native route references."""
++from gates import shooting
++
++
++class AirForceReplay:
++    def __init__(self, catalog, cfc, *, enabled=False):
++        if not enabled or str(cfc) not in catalog["routes"]:
++            raise ValueError("route unavailable")
++        self.route = catalog["routes"][str(cfc)]
++        self.steps = self.route["steps"]
++        self.targets = {int(key): row["type"] for key, row in catalog["targets"].items()}
++        self.scores = {int(key): row["score"] for key, row in catalog["types"].items()}
++        self.cursor = 0
++        self.bonus = False
++        self.destroyed = set()
++
++    def advance(self, sequence, destroyed=()):
++        if type(sequence) is not int or sequence != self.cursor or sequence >= len(self.steps):
++            raise ValueError("invalid replay position")
++        step = self.steps[sequence]
++        events = tuple(destroyed)
++        if any(type(key) is not int for key in events) or set(events) - set(step.get("candidates", [])):
++            raise ValueError("destruction requires a scheduled candidate at this replay position")
++        if step.get("text") in (100, 101):
++            self.bonus = step["text"] == 100
++        self.destroyed.update(events)
++        self.cursor += 1
++
++    def result(self):
++        if self.cursor != len(self.steps) or self.bonus:
++            raise ValueError("route incomplete")
++        return {"cfc": self.route["cfc"], "destroyed": len(self.destroyed),
++                "baseScore": shooting(self.destroyed, self.targets, self.scores),
++                "liveScore": None, "mgp": None}
+diff --git a/airforce-courses.json b/airforce-courses.json
+new file mode 100644
+--- /dev/null
++++ b/airforce-courses.json
+@@ -0,0 +1,9637 @@
++{
++ "types": {
++  "1": {
++   "eobj": 2009676,
++   "score": 300
++  },
++  "2": {
++   "eobj": 2009677,
++   "score": 100
++  },
++  "3": {
++   "eobj": 2009678,
++   "score": 50
++  },
++  "4": {
++   "eobj": 2009679,
++   "score": -20
++  }
++ },
++ "targets": {
++  "1": {
++   "type": 3,
++   "layout": 7808376,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    18.276,
++    14.885,
++    40.996
++   ]
++  },
++  "2": {
++   "type": 3,
++   "layout": 7808378,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    24.501,
++    14.908,
++    35.814
++   ]
++  },
++  "3": {
++   "type": 3,
++   "layout": 7808379,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    51.535,
++    15.135,
++    26.545
++   ]
++  },
++  "4": {
++   "type": 3,
++   "layout": 7808380,
++   "layer": "LVD_course_02",
++   "layoutType": 40,
++   "origin": [
++    52.669,
++    14.476,
++    33.119
++   ]
++  },
++  "5": {
++   "type": 2,
++   "layout": 7808381,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    52.784,
++    15.961,
++    31.724
++   ]
++  },
++  "6": {
++   "type": 3,
++   "layout": 7810614,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    55.527,
++    13.387,
++    58.504
++   ]
++  },
++  "7": {
++   "type": 3,
++   "layout": 7810615,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    60.02,
++    13.718,
++    54.252
++   ]
++  },
++  "8": {
++   "type": 3,
++   "layout": 7810616,
++   "layer": "LVD_course_02",
++   "layoutType": 40,
++   "origin": [
++    55.432,
++    15.661,
++    57.517
++   ]
++  },
++  "9": {
++   "type": 2,
++   "layout": 7810617,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    83.149,
++    4.033,
++    29.752
++   ]
++  },
++  "10": {
++   "type": 3,
++   "layout": 7810618,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    85.365,
++    5.278,
++    34.387
++   ]
++  },
++  "11": {
++   "type": 4,
++   "layout": 7810620,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    87.931,
++    5.139,
++    30.777
++   ]
++  },
++  "12": {
++   "type": 2,
++   "layout": 7810621,
++   "layer": "LVD_course_02",
++   "layoutType": 40,
++   "origin": [
++    88.736,
++    4.798,
++    32.513
++   ]
++  },
++  "13": {
++   "type": 3,
++   "layout": 7810622,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    90.064,
++    2.16,
++    2.831
++   ]
++  },
++  "14": {
++   "type": 3,
++   "layout": 7810724,
++   "layer": "LVD_course_02",
++   "layoutType": 40,
++   "origin": [
++    88.445,
++    5.029,
++    29.791
++   ]
++  },
++  "15": {
++   "type": 2,
++   "layout": 7810727,
++   "layer": "LVD_course_02",
++   "layoutType": 40,
++   "origin": [
++    90.627,
++    7.178,
++    20.926
++   ]
++  },
++  "16": {
++   "type": 3,
++   "layout": 7810768,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    93.42,
++    6.929,
++    -19.62
++   ]
++  },
++  "17": {
++   "type": 3,
++   "layout": 7810769,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    88.386,
++    1.934,
++    -19.62
++   ]
++  },
++  "18": {
++   "type": 3,
++   "layout": 7810771,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    88.175,
++    6.528,
++    -19.62
++   ]
++  },
++  "19": {
++   "type": 3,
++   "layout": 7810772,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    93.165,
++    1.606,
++    -19.832
++   ]
++  },
++  "20": {
++   "type": 2,
++   "layout": 7810773,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    87.685,
++    5.788,
++    -36.697
++   ]
++  },
++  "21": {
++   "type": 2,
++   "layout": 7810774,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    91.492,
++    2.995,
++    -36.851
++   ]
++  },
++  "22": {
++   "type": 2,
++   "layout": 7810775,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    92.081,
++    7.568,
++    -43.086
++   ]
++  },
++  "23": {
++   "type": 2,
++   "layout": 7810776,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    95.088,
++    5.615,
++    -37.353
++   ]
++  },
++  "24": {
++   "type": 3,
++   "layout": 7810777,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    85.068,
++    9.604,
++    -42.629
++   ]
++  },
++  "25": {
++   "type": 3,
++   "layout": 7810778,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    93.628,
++    9.674,
++    -32.005
++   ]
++  },
++  "26": {
++   "type": 3,
++   "layout": 7810780,
++   "layer": "LVD_course_02",
++   "layoutType": 40,
++   "origin": [
++    87.539,
++    8.799,
++    -44.096
++   ]
++  },
++  "27": {
++   "type": 3,
++   "layout": 7810781,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    97.609,
++    9.097,
++    -37.17
++   ]
++  },
++  "28": {
++   "type": 2,
++   "layout": 7810782,
++   "layer": "LVD_course_02",
++   "layoutType": 40,
++   "origin": [
++    101.548,
++    4.834,
++    -48.354
++   ]
++  },
++  "29": {
++   "type": 2,
++   "layout": 7810783,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    98.364,
++    -1.413,
++    -54.409
++   ]
++  },
++  "30": {
++   "type": 2,
++   "layout": 7810787,
++   "layer": "LVD_course_02",
++   "layoutType": 40,
++   "origin": [
++    84.261,
++    -1.792,
++    -55.008
++   ]
++  },
++  "31": {
++   "type": 2,
++   "layout": 7810788,
++   "layer": "LVD_course_02",
++   "layoutType": 40,
++   "origin": [
++    86.874,
++    3.455,
++    -47.294
++   ]
++  },
++  "32": {
++   "type": 3,
++   "layout": 7810789,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    83.349,
++    9.21,
++    -37.102
++   ]
++  },
++  "33": {
++   "type": 3,
++   "layout": 7810816,
++   "layer": "LVD_course_02",
++   "layoutType": 40,
++   "origin": [
++    89.416,
++    3.319,
++    -47.933
++   ]
++  },
++  "34": {
++   "type": 3,
++   "layout": 7810817,
++   "layer": "LVD_course_02",
++   "layoutType": 40,
++   "origin": [
++    81.051,
++    9.777,
++    -44.477
++   ]
++  },
++  "35": {
++   "type": 3,
++   "layout": 7810818,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    96.213,
++    9.337,
++    -43.204
++   ]
++  },
++  "36": {
++   "type": 2,
++   "layout": 7810819,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    56.339,
++    3.917,
++    -43.487
++   ]
++  },
++  "37": {
++   "type": 2,
++   "layout": 7810820,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    53.794,
++    11.228,
++    -44.531
++   ]
++  },
++  "38": {
++   "type": 2,
++   "layout": 7810822,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    59.408,
++    6.618,
++    -34.714
++   ]
++  },
++  "39": {
++   "type": 2,
++   "layout": 7810823,
++   "layer": "LVD_course_02",
++   "layoutType": 40,
++   "origin": [
++    60.195,
++    9.657,
++    -34.276
++   ]
++  },
++  "40": {
++   "type": 2,
++   "layout": 7810862,
++   "layer": "LVD_course_02",
++   "layoutType": 40,
++   "origin": [
++    53.693,
++    7.803,
++    -43.841
++   ]
++  },
++  "41": {
++   "type": 3,
++   "layout": 7810864,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    41.552,
++    5.944,
++    -11.104
++   ]
++  },
++  "42": {
++   "type": 3,
++   "layout": 7810873,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    48.489,
++    7.262,
++    -12.963
++   ]
++  },
++  "43": {
++   "type": 3,
++   "layout": 7810874,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    54.665,
++    1.86,
++    -14.52
++   ]
++  },
++  "44": {
++   "type": 3,
++   "layout": 7810875,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    45.261,
++    0.016,
++    -9.127
++   ]
++  },
++  "45": {
++   "type": 3,
++   "layout": 7810876,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    51.974,
++    0.351,
++    -11.252
++   ]
++  },
++  "46": {
++   "type": 3,
++   "layout": 7810877,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    40.229,
++    2.932,
++    -7.171
++   ]
++  },
++  "47": {
++   "type": 3,
++   "layout": 7810878,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    11.142,
++    2.611,
++    -9.979
++   ]
++  },
++  "48": {
++   "type": 3,
++   "layout": 7810879,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    15.578,
++    4.301,
++    -6.503
++   ]
++  },
++  "49": {
++   "type": 3,
++   "layout": 7810880,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    12.84,
++    5.996,
++    -1.426
++   ]
++  },
++  "50": {
++   "type": 2,
++   "layout": 7810881,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    17.881,
++    3.921,
++    -3.39
++   ]
++  },
++  "51": {
++   "type": 3,
++   "layout": 7826361,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    25.646,
++    16.218,
++    -43.469
++   ]
++  },
++  "52": {
++   "type": 3,
++   "layout": 7826362,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    22.825,
++    16.665,
++    -40.253
++   ]
++  },
++  "53": {
++   "type": 3,
++   "layout": 7826363,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    27.124,
++    15.527,
++    -46.217
++   ]
++  },
++  "54": {
++   "type": 3,
++   "layout": 7826364,
++   "layer": "LVD_course_02",
++   "layoutType": 40,
++   "origin": [
++    25.473,
++    16.547,
++    -54.982
++   ]
++  },
++  "55": {
++   "type": 3,
++   "layout": 7826365,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    28.252,
++    16.416,
++    -58.718
++   ]
++  },
++  "56": {
++   "type": 3,
++   "layout": 7826366,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    22.301,
++    17.291,
++    -48.191
++   ]
++  },
++  "57": {
++   "type": 3,
++   "layout": 7826367,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    25.752,
++    16.11,
++    -52.621
++   ]
++  },
++  "58": {
++   "type": 3,
++   "layout": 7826368,
++   "layer": "LVD_course_02",
++   "layoutType": 40,
++   "origin": [
++    26.451,
++    18.808,
++    -59.519
++   ]
++  },
++  "59": {
++   "type": 3,
++   "layout": 7826369,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    24.349,
++    17.184,
++    -54.579
++   ]
++  },
++  "60": {
++   "type": 3,
++   "layout": 7826370,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    24.393,
++    23.309,
++    -45.958
++   ]
++  },
++  "61": {
++   "type": 3,
++   "layout": 7826371,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    26.374,
++    23.47,
++    -51.735
++   ]
++  },
++  "62": {
++   "type": 3,
++   "layout": 7826372,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    21.84,
++    24.036,
++    -55.768
++   ]
++  },
++  "63": {
++   "type": 3,
++   "layout": 7826373,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    28.116,
++    21.185,
++    -54.858
++   ]
++  },
++  "64": {
++   "type": 3,
++   "layout": 7826374,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    20.841,
++    21.401,
++    -61.213
++   ]
++  },
++  "65": {
++   "type": 3,
++   "layout": 7826375,
++   "layer": "LVD_course_02",
++   "layoutType": 40,
++   "origin": [
++    18.245,
++    21.181,
++    -58.843
++   ]
++  },
++  "66": {
++   "type": 3,
++   "layout": 7826376,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    22.288,
++    21.021,
++    -43.418
++   ]
++  },
++  "67": {
++   "type": 3,
++   "layout": 7826377,
++   "layer": "LVD_course_02",
++   "layoutType": 40,
++   "origin": [
++    22.312,
++    19.251,
++    -42.696
++   ]
++  },
++  "68": {
++   "type": 3,
++   "layout": 7826378,
++   "layer": "LVD_course_02",
++   "layoutType": 40,
++   "origin": [
++    23.169,
++    18.332,
++    -47.421
++   ]
++  },
++  "69": {
++   "type": 3,
++   "layout": 7826379,
++   "layer": "LVD_course_02",
++   "layoutType": 40,
++   "origin": [
++    15.996,
++    23.358,
++    -44.23
++   ]
++  },
++  "70": {
++   "type": 3,
++   "layout": 7826380,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    18.192,
++    23.312,
++    -42.237
++   ]
++  },
++  "71": {
++   "type": 2,
++   "layout": 7845511,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    26.334,
++    17.946,
++    -57.251
++   ]
++  },
++  "72": {
++   "type": 2,
++   "layout": 7845512,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    15.219,
++    17.946,
++    -40.709
++   ]
++  },
++  "73": {
++   "type": 2,
++   "layout": 7845513,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    26.908,
++    17.946,
++    -61.916
++   ]
++  },
++  "74": {
++   "type": 4,
++   "layout": 7845514,
++   "layer": "LVD_course_02",
++   "layoutType": 40,
++   "origin": [
++    18.789,
++    20.265,
++    -54.943
++   ]
++  },
++  "75": {
++   "type": 2,
++   "layout": 7845515,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    13.699,
++    18.055,
++    -53.044
++   ]
++  },
++  "76": {
++   "type": 2,
++   "layout": 7845516,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    19.307,
++    18.055,
++    -63.966
++   ]
++  },
++  "77": {
++   "type": 2,
++   "layout": 7845517,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    16.303,
++    21.725,
++    -58.489
++   ]
++  },
++  "78": {
++   "type": 3,
++   "layout": 7845518,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    13.757,
++    20.068,
++    -48.72
++   ]
++  },
++  "79": {
++   "type": 3,
++   "layout": 7845519,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    16.869,
++    21.071,
++    -55.642
++   ]
++  },
++  "80": {
++   "type": 3,
++   "layout": 7845520,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    15.402,
++    18.812,
++    -44.569
++   ]
++  },
++  "81": {
++   "type": 3,
++   "layout": 7845521,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    11.254,
++    20.345,
++    -41.988
++   ]
++  },
++  "82": {
++   "type": 3,
++   "layout": 7845522,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    12.108,
++    20.345,
++    -45.597
++   ]
++  },
++  "83": {
++   "type": 3,
++   "layout": 7845523,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    26.248,
++    20.506,
++    -41.918
++   ]
++  },
++  "84": {
++   "type": 2,
++   "layout": 7845524,
++   "layer": "LVD_course_02",
++   "layoutType": 40,
++   "origin": [
++    25.922,
++    20.367,
++    -38.155
++   ]
++  },
++  "85": {
++   "type": 2,
++   "layout": 7845525,
++   "layer": "LVD_course_02",
++   "layoutType": 40,
++   "origin": [
++    25.866,
++    20.367,
++    -43.757
++   ]
++  },
++  "86": {
++   "type": 2,
++   "layout": 7845526,
++   "layer": "LVD_course_02",
++   "layoutType": 40,
++   "origin": [
++    18.574,
++    20.605,
++    -43.757
++   ]
++  },
++  "87": {
++   "type": 2,
++   "layout": 7845527,
++   "layer": "LVD_course_02",
++   "layoutType": 40,
++   "origin": [
++    18.631,
++    22.216,
++    -38.362
++   ]
++  },
++  "88": {
++   "type": 2,
++   "layout": 7845528,
++   "layer": "LVD_course_02",
++   "layoutType": 40,
++   "origin": [
++    18.605,
++    20.605,
++    -40.745
++   ]
++  },
++  "89": {
++   "type": 2,
++   "layout": 7845529,
++   "layer": "LVD_course_02",
++   "layoutType": 40,
++   "origin": [
++    18.631,
++    20.714,
++    -66.003
++   ]
++  },
++  "90": {
++   "type": 4,
++   "layout": 7845530,
++   "layer": "LVD_course_02",
++   "layoutType": 40,
++   "origin": [
++    18.605,
++    20.714,
++    -68.593
++   ]
++  },
++  "91": {
++   "type": 3,
++   "layout": 7845542,
++   "layer": "LVD_course_02",
++   "layoutType": 40,
++   "origin": [
++    87.729,
++    5.315,
++    -61.618
++   ]
++  },
++  "92": {
++   "type": 3,
++   "layout": 7845543,
++   "layer": "LVD_course_02",
++   "layoutType": 40,
++   "origin": [
++    91.344,
++    11.135,
++    -61.618
++   ]
++  },
++  "93": {
++   "type": 3,
++   "layout": 7845544,
++   "layer": "LVD_course_02",
++   "layoutType": 40,
++   "origin": [
++    93.773,
++    7.39,
++    -61.618
++   ]
++  },
++  "94": {
++   "type": 3,
++   "layout": 7845545,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    95.954,
++    4.394,
++    -61.618
++   ]
++  },
++  "95": {
++   "type": 3,
++   "layout": 7845546,
++   "layer": "LVD_course_02",
++   "layoutType": 40,
++   "origin": [
++    101.532,
++    4.772,
++    -61.618
++   ]
++  },
++  "96": {
++   "type": 3,
++   "layout": 7845547,
++   "layer": "LVD_course_02",
++   "layoutType": 40,
++   "origin": [
++    104.701,
++    4.772,
++    -58.771
++   ]
++  },
++  "97": {
++   "type": 3,
++   "layout": 7845548,
++   "layer": "LVD_course_02",
++   "layoutType": 40,
++   "origin": [
++    86.089,
++    8.903,
++    -58.649
++   ]
++  },
++  "98": {
++   "type": 3,
++   "layout": 7845549,
++   "layer": "LVD_course_02",
++   "layoutType": 40,
++   "origin": [
++    80.05,
++    8.903,
++    -58.589
++   ]
++  },
++  "99": {
++   "type": 1,
++   "layout": 7845550,
++   "layer": "LVD_course_02",
++   "layoutType": 40,
++   "origin": [
++    82.305,
++    6.279,
++    -58.559
++   ]
++  },
++  "100": {
++   "type": 3,
++   "layout": 7845552,
++   "layer": "LVD_course_02",
++   "layoutType": 40,
++   "origin": [
++    58.431,
++    2.317,
++    -2.771
++   ]
++  },
++  "101": {
++   "type": 3,
++   "layout": 7845553,
++   "layer": "LVD_course_02",
++   "layoutType": 40,
++   "origin": [
++    55.401,
++    4.771,
++    6.818
++   ]
++  },
++  "102": {
++   "type": 3,
++   "layout": 7845554,
++   "layer": "LVD_course_02",
++   "layoutType": 40,
++   "origin": [
++    47.785,
++    4.766,
++    -2.969
++   ]
++  },
++  "103": {
++   "type": 3,
++   "layout": 7845555,
++   "layer": "LVD_course_02",
++   "layoutType": 40,
++   "origin": [
++    59.909,
++    7.861,
++    -5.578
++   ]
++  },
++  "104": {
++   "type": 3,
++   "layout": 7845556,
++   "layer": "LVD_course_02",
++   "layoutType": 40,
++   "origin": [
++    54.028,
++    0.28,
++    -4.11
++   ]
++  },
++  "105": {
++   "type": 2,
++   "layout": 7845557,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    46.322,
++    1.047,
++    -2.854
++   ]
++  },
++  "106": {
++   "type": 2,
++   "layout": 7845558,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    51.669,
++    4.973,
++    -4.293
++   ]
++  },
++  "107": {
++   "type": 2,
++   "layout": 7845559,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    56.561,
++    3.829,
++    -6.16
++   ]
++  },
++  "108": {
++   "type": 2,
++   "layout": 7845560,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    48.12,
++    5.324,
++    -0.15
++   ]
++  },
++  "109": {
++   "type": 2,
++   "layout": 7845561,
++   "layer": "LVD_course_02_02",
++   "layoutType": 40,
++   "origin": [
++    8.081,
++    6.202,
++    -10.205
++   ]
++  },
++  "110": {
++   "type": 2,
++   "layout": 7845562,
++   "layer": "LVD_course_02",
++   "layoutType": 40,
++   "origin": [
++    19.525,
++    5.874,
++    -6.572
++   ]
++  },
++  "111": {
++   "type": 2,
++   "layout": 7845465,
++   "layer": "LVD_course_02_02",
++   "layoutType": 65,
++   "origin": [
++    93.656,
++    1.837,
++    -0.808
++   ]
++  },
++  "112": {
++   "type": 4,
++   "layout": 7845466,
++   "layer": "LVD_course_02_02",
++   "layoutType": 65,
++   "origin": [
++    96.258,
++    4.867,
++    -34.037
++   ]
++  },
++  "113": {
++   "type": 4,
++   "layout": 7845467,
++   "layer": "LVD_course_02_02",
++   "layoutType": 65,
++   "origin": [
++    92.421,
++    8.38,
++    -39.614
++   ]
++  },
++  "114": {
++   "type": 1,
++   "layout": 7845468,
++   "layer": "LVD_course_02",
++   "layoutType": 65,
++   "origin": [
++    84.703,
++    7.083,
++    -51.518
++   ]
++  },
++  "115": {
++   "type": 1,
++   "layout": 7845469,
++   "layer": "LVD_course_02_02",
++   "layoutType": 65,
++   "origin": [
++    62.92,
++    4.85,
++    -45.846
++   ]
++  },
++  "116": {
++   "type": 1,
++   "layout": 7845470,
++   "layer": "LVD_course_02_02",
++   "layoutType": 65,
++   "origin": [
++    52.738,
++    6.03,
++    -33.966
++   ]
++  },
++  "117": {
++   "type": 4,
++   "layout": 7845471,
++   "layer": "LVD_course_02_02",
++   "layoutType": 65,
++   "origin": [
++    46.784,
++    1.482,
++    -13.652
++   ]
++  },
++  "118": {
++   "type": 4,
++   "layout": 7845472,
++   "layer": "LVD_course_02_02",
++   "layoutType": 65,
++   "origin": [
++    49.674,
++    4.971,
++    -8.859
++   ]
++  },
++  "119": {
++   "type": 4,
++   "layout": 7845473,
++   "layer": "LVD_course_02_02",
++   "layoutType": 65,
++   "origin": [
++    13.389,
++    4.922,
++    -6.063
++   ]
++  },
++  "120": {
++   "type": 1,
++   "layout": 7845474,
++   "layer": "LVD_course_02_02",
++   "layoutType": 65,
++   "origin": [
++    15.764,
++    6.531,
++    -16.059
++   ]
++  },
++  "121": {
++   "type": 1,
++   "layout": 7845531,
++   "layer": "LVD_course_02_02",
++   "layoutType": 65,
++   "origin": [
++    22.521,
++    17.627,
++    -55.6
++   ]
++  },
++  "122": {
++   "type": 1,
++   "layout": 7845532,
++   "layer": "LVD_course_02_02",
++   "layoutType": 65,
++   "origin": [
++    21.925,
++    19.296,
++    -62.91
++   ]
++  },
++  "123": {
++   "type": 1,
++   "layout": 7845533,
++   "layer": "LVD_course_02_02",
++   "layoutType": 65,
++   "origin": [
++    24.268,
++    21.502,
++    -63.692
++   ]
++  },
++  "124": {
++   "type": 1,
++   "layout": 7845534,
++   "layer": "LVD_course_02",
++   "layoutType": 65,
++   "origin": [
++    23.136,
++    18.585,
++    -56.816
++   ]
++  },
++  "125": {
++   "type": 1,
++   "layout": 7845535,
++   "layer": "LVD_course_02",
++   "layoutType": 65,
++   "origin": [
++    21.697,
++    16.989,
++    -52.357
++   ]
++  },
++  "126": {
++   "type": 4,
++   "layout": 7845536,
++   "layer": "LVD_course_02_02",
++   "layoutType": 65,
++   "origin": [
++    22.162,
++    20.104,
++    -54.516
++   ]
++  },
++  "127": {
++   "type": 4,
++   "layout": 7845537,
++   "layer": "LVD_course_02_02",
++   "layoutType": 65,
++   "origin": [
++    19.057,
++    22.54,
++    -37.984
++   ]
++  },
++  "128": {
++   "type": 4,
++   "layout": 7845538,
++   "layer": "LVD_course_02_02",
++   "layoutType": 65,
++   "origin": [
++    28.776,
++    19.577,
++    -38.469
++   ]
++  },
++  "129": {
++   "type": 4,
++   "layout": 7845539,
++   "layer": "LVD_course_02_02",
++   "layoutType": 65,
++   "origin": [
++    17.43,
++    18.003,
++    -55.94
++   ]
++  },
++  "130": {
++   "type": 4,
++   "layout": 7845540,
++   "layer": "LVD_course_02_02",
++   "layoutType": 65,
++   "origin": [
++    15.633,
++    22.764,
++    -51.629
++   ]
++  },
++  "131": {
++   "type": 4,
++   "layout": 7887542,
++   "layer": "LVD_course_02_02",
++   "layoutType": 65,
++   "origin": [
++    55.4,
++    7.053,
++    -32.72
++   ]
++  },
++  "132": {
++   "type": 4,
++   "layout": 7887543,
++   "layer": "LVD_course_02_02",
++   "layoutType": 65,
++   "origin": [
++    64.27,
++    5.927,
++    -46.882
++   ]
++  },
++  "133": {
++   "type": 4,
++   "layout": 7887545,
++   "layer": "LVD_course_02_02",
++   "layoutType": 65,
++   "origin": [
++    17.808,
++    5.221,
++    -7.263
++   ]
++  },
++  "134": {
++   "type": 4,
++   "layout": 7887547,
++   "layer": "LVD_course_02_02",
++   "layoutType": 65,
++   "origin": [
++    31.983,
++    19.715,
++    -55.701
++   ]
++  },
++  "1000": {
++   "type": 3,
++   "layout": 7849213,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    9.397,
++    8.247,
++    -82.972
++   ]
++  },
++  "1001": {
++   "type": 3,
++   "layout": 7849214,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    8.278,
++    9.476,
++    -88.267
++   ]
++  },
++  "1002": {
++   "type": 3,
++   "layout": 7849215,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    29.064,
++    6.026,
++    -88.848
++   ]
++  },
++  "1003": {
++   "type": 3,
++   "layout": 7849216,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    29.931,
++    4.859,
++    -82.36
++   ]
++  },
++  "1004": {
++   "type": 2,
++   "layout": 7849217,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    29.558,
++    6.241,
++    -84.028
++   ]
++  },
++  "1005": {
++   "type": 3,
++   "layout": 7849218,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    66.925,
++    -1.25,
++    -39.552
++   ]
++  },
++  "1006": {
++   "type": 3,
++   "layout": 7849219,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    76.238,
++    -1.18,
++    -44.02
++   ]
++  },
++  "1007": {
++   "type": 3,
++   "layout": 7849220,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    68.37,
++    1.901,
++    -37.289
++   ]
++  },
++  "1008": {
++   "type": 3,
++   "layout": 7849221,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    74.232,
++    4.306,
++    -30.827
++   ]
++  },
++  "1009": {
++   "type": 3,
++   "layout": 7849222,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    79.627,
++    5.135,
++    -38.032
++   ]
++  },
++  "1010": {
++   "type": 3,
++   "layout": 7849223,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    61.324,
++    6.089,
++    -44.673
++   ]
++  },
++  "1011": {
++   "type": 3,
++   "layout": 7849224,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    59.011,
++    7.637,
++    -43.121
++   ]
++  },
++  "1012": {
++   "type": 3,
++   "layout": 7849225,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    59.011,
++    4.035,
++    -43.121
++   ]
++  },
++  "1013": {
++   "type": 3,
++   "layout": 7849226,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    63.69,
++    2.517,
++    -46.08
++   ]
++  },
++  "1014": {
++   "type": 3,
++   "layout": 7849227,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    61.324,
++    2.487,
++    -44.673
++   ]
++  },
++  "1015": {
++   "type": 4,
++   "layout": 7849228,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    77.189,
++    4.515,
++    -29.825
++   ]
++  },
++  "1016": {
++   "type": 3,
++   "layout": 7849229,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    74.571,
++    2.519,
++    -41.708
++   ]
++  },
++  "1017": {
++   "type": 3,
++   "layout": 7849230,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    73.861,
++    3.542,
++    -49.878
++   ]
++  },
++  "1018": {
++   "type": 3,
++   "layout": 7849231,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    73.861,
++    8.345,
++    -49.878
++   ]
++  },
++  "1019": {
++   "type": 3,
++   "layout": 7849232,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    71.495,
++    8.315,
++    -48.472
++   ]
++  },
++  "1020": {
++   "type": 3,
++   "layout": 7849233,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    69.182,
++    9.863,
++    -46.919
++   ]
++  },
++  "1021": {
++   "type": 3,
++   "layout": 7849234,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    78.275,
++    3.498,
++    -36.314
++   ]
++  },
++  "1022": {
++   "type": 3,
++   "layout": 7849235,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    76.753,
++    5.061,
++    -33.991
++   ]
++  },
++  "1023": {
++   "type": 3,
++   "layout": 7849236,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    79.931,
++    3.51,
++    -38.512
++   ]
++  },
++  "1024": {
++   "type": 3,
++   "layout": 7849237,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    78.091,
++    8.313,
++    -30.986
++   ]
++  },
++  "1025": {
++   "type": 3,
++   "layout": 7849238,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    76.434,
++    8.3,
++    -28.788
++   ]
++  },
++  "1026": {
++   "type": 3,
++   "layout": 7849239,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    74.912,
++    9.863,
++    -26.465
++   ]
++  },
++  "1027": {
++   "type": 3,
++   "layout": 7849240,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    37.49,
++    17.606,
++    -20.329
++   ]
++  },
++  "1028": {
++   "type": 3,
++   "layout": 7849241,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    41.324,
++    21.776,
++    -22.387
++   ]
++  },
++  "1029": {
++   "type": 3,
++   "layout": 7849242,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    45.393,
++    21.355,
++    -26.036
++   ]
++  },
++  "1030": {
++   "type": 3,
++   "layout": 7849243,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    47.827,
++    17.376,
++    -28.127
++   ]
++  },
++  "1031": {
++   "type": 2,
++   "layout": 7849244,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    29.971,
++    21.428,
++    -29.216
++   ]
++  },
++  "1032": {
++   "type": 2,
++   "layout": 7849245,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    31.575,
++    17.875,
++    -32.981
++   ]
++  },
++  "1033": {
++   "type": 2,
++   "layout": 7849246,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    40.836,
++    18.32,
++    -30.823
++   ]
++  },
++  "1034": {
++   "type": 2,
++   "layout": 7849247,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    43.346,
++    21.486,
++    -32.897
++   ]
++  },
++  "1035": {
++   "type": 3,
++   "layout": 7849248,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    60.69,
++    21.437,
++    2.41
++   ]
++  },
++  "1036": {
++   "type": 3,
++   "layout": 7849249,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    62.127,
++    22.693,
++    -13.9
++   ]
++  },
++  "1037": {
++   "type": 2,
++   "layout": 7849250,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    62.55,
++    22.205,
++    -21.407
++   ]
++  },
++  "1038": {
++   "type": 2,
++   "layout": 7849251,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    63.524,
++    21.429,
++    -17.195
++   ]
++  },
++  "1039": {
++   "type": 2,
++   "layout": 7849252,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    45.996,
++    15.797,
++    -13.591
++   ]
++  },
++  "1040": {
++   "type": 2,
++   "layout": 7849253,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    45.996,
++    18.905,
++    -13.591
++   ]
++  },
++  "1041": {
++   "type": 2,
++   "layout": 7849254,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    45.022,
++    19.681,
++    -17.802
++   ]
++  },
++  "1042": {
++   "type": 2,
++   "layout": 7849255,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    44.6,
++    20.169,
++    -10.296
++   ]
++  },
++  "1043": {
++   "type": 2,
++   "layout": 7849256,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    45.023,
++    16.574,
++    -17.802
++   ]
++  },
++  "1044": {
++   "type": 2,
++   "layout": 7849257,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    44.6,
++    17.061,
++    -10.296
++   ]
++  },
++  "1045": {
++   "type": 1,
++   "layout": 7849258,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    49.101,
++    21.108,
++    -26.705
++   ]
++  },
++  "1046": {
++   "type": 1,
++   "layout": 7849259,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    52.058,
++    19.844,
++    -28.721
++   ]
++  },
++  "1047": {
++   "type": 4,
++   "layout": 7849260,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    53.517,
++    20.621,
++    -32.79
++   ]
++  },
++  "1048": {
++   "type": 4,
++   "layout": 7849261,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    49.101,
++    24.216,
++    -26.705
++   ]
++  },
++  "1049": {
++   "type": 4,
++   "layout": 7849262,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    53.517,
++    23.729,
++    -32.79
++   ]
++  },
++  "1050": {
++   "type": 3,
++   "layout": 7849263,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    31.015,
++    22.079,
++    -40.967
++   ]
++  },
++  "1051": {
++   "type": 3,
++   "layout": 7849264,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    37.681,
++    21.594,
++    -35.32
++   ]
++  },
++  "1052": {
++   "type": 3,
++   "layout": 7849265,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    26.125,
++    20.002,
++    -35.474
++   ]
++  },
++  "1053": {
++   "type": 3,
++   "layout": 7849266,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    27.919,
++    22.971,
++    -38.823
++   ]
++  },
++  "1054": {
++   "type": 3,
++   "layout": 7849267,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    25.856,
++    18.259,
++    -44.761
++   ]
++  },
++  "1055": {
++   "type": 3,
++   "layout": 7849268,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    23.061,
++    21.093,
++    -39.325
++   ]
++  },
++  "1056": {
++   "type": 3,
++   "layout": 7849269,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    32.357,
++    14.869,
++    -34.468
++   ]
++  },
++  "1057": {
++   "type": 3,
++   "layout": 7849270,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    94.138,
++    19.817,
++    -54.932
++   ]
++  },
++  "1058": {
++   "type": 3,
++   "layout": 7849271,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    93.264,
++    25.634,
++    -58.573
++   ]
++  },
++  "1059": {
++   "type": 3,
++   "layout": 7849272,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    93.965,
++    25.461,
++    -49.739
++   ]
++  },
++  "1060": {
++   "type": 3,
++   "layout": 7849273,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    94.426,
++    21.036,
++    -45.392
++   ]
++  },
++  "1061": {
++   "type": 3,
++   "layout": 7849274,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    98.938,
++    20.283,
++    -48.267
++   ]
++  },
++  "1062": {
++   "type": 3,
++   "layout": 7849275,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    98.726,
++    18.597,
++    -52.061
++   ]
++  },
++  "1063": {
++   "type": 3,
++   "layout": 7849276,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    98.133,
++    18.127,
++    -58.901
++   ]
++  },
++  "1064": {
++   "type": 3,
++   "layout": 7849277,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    98.079,
++    21.664,
++    -55.692
++   ]
++  },
++  "1065": {
++   "type": 2,
++   "layout": 7849278,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    103.685,
++    21.929,
++    -58.805
++   ]
++  },
++  "1066": {
++   "type": 3,
++   "layout": 7849279,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    101.975,
++    21.992,
++    -50.656
++   ]
++  },
++  "1067": {
++   "type": 2,
++   "layout": 7849280,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    53.682,
++    3.383,
++    -18.115
++   ]
++  },
++  "1068": {
++   "type": 2,
++   "layout": 7849281,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    77.087,
++    1.569,
++    -21.991
++   ]
++  },
++  "1069": {
++   "type": 2,
++   "layout": 7849282,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    75.214,
++    2.832,
++    -12.436
++   ]
++  },
++  "1070": {
++   "type": 3,
++   "layout": 7849283,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    46.258,
++    3.321,
++    -15.192
++   ]
++  },
++  "1071": {
++   "type": 3,
++   "layout": 7849284,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    39.803,
++    4.484,
++    -22.186
++   ]
++  },
++  "1072": {
++   "type": 2,
++   "layout": 7849285,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    75.899,
++    4.676,
++    -15.949
++   ]
++  },
++  "1073": {
++   "type": 2,
++   "layout": 7849286,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    75.899,
++    1.569,
++    -15.949
++   ]
++  },
++  "1074": {
++   "type": 2,
++   "layout": 7849287,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    75.214,
++    5.94,
++    -12.436
++   ]
++  },
++  "1075": {
++   "type": 2,
++   "layout": 7849288,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    67.182,
++    8.655,
++    -25.587
++   ]
++  },
++  "1076": {
++   "type": 2,
++   "layout": 7849289,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    67.868,
++    4.283,
++    -29.1
++   ]
++  },
++  "1077": {
++   "type": 1,
++   "layout": 7849290,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    68.37,
++    8.655,
++    -31.629
++   ]
++  },
++  "1078": {
++   "type": 1,
++   "layout": 7849291,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    67.868,
++    7.391,
++    -29.1
++   ]
++  },
++  "1079": {
++   "type": 3,
++   "layout": 7849292,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    17.449,
++    5.173,
++    -7.485
++   ]
++  },
++  "1080": {
++   "type": 1,
++   "layout": 7849293,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    69.055,
++    7.391,
++    -35.142
++   ]
++  },
++  "1081": {
++   "type": 1,
++   "layout": 7849294,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    67.182,
++    5.547,
++    -25.587
++   ]
++  },
++  "1082": {
++   "type": 2,
++   "layout": 7849295,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    44.402,
++    0.783,
++    -23.838
++   ]
++  },
++  "1083": {
++   "type": 2,
++   "layout": 7849296,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    68.037,
++    9.638,
++    -21.877
++   ]
++  },
++  "1084": {
++   "type": 2,
++   "layout": 7849297,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    66.163,
++    10.902,
++    -12.322
++   ]
++  },
++  "1085": {
++   "type": 2,
++   "layout": 7849298,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    66.163,
++    14.009,
++    -12.322
++   ]
++  },
++  "1086": {
++   "type": 2,
++   "layout": 7849299,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    68.037,
++    12.746,
++    -21.877
++   ]
++  },
++  "1087": {
++   "type": 2,
++   "layout": 7849300,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    67.351,
++    10.902,
++    -18.365
++   ]
++  },
++  "1088": {
++   "type": 2,
++   "layout": 7849301,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    66.849,
++    12.746,
++    -15.835
++   ]
++  },
++  "1089": {
++   "type": 2,
++   "layout": 7849302,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    67.351,
++    14.009,
++    -18.365
++   ]
++  },
++  "1090": {
++   "type": 2,
++   "layout": 7849303,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    66.849,
++    9.638,
++    -15.835
++   ]
++  },
++  "1091": {
++   "type": 2,
++   "layout": 7849304,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    49.107,
++    3.529,
++    -17.245
++   ]
++  },
++  "1092": {
++   "type": 2,
++   "layout": 7849305,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    46.328,
++    7.182,
++    -25.626
++   ]
++  },
++  "1093": {
++   "type": 2,
++   "layout": 7849306,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    45.245,
++    2.81,
++    -29.037
++   ]
++  },
++  "1094": {
++   "type": 2,
++   "layout": 7849307,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    49.107,
++    6.637,
++    -17.245
++   ]
++  },
++  "1095": {
++   "type": 2,
++   "layout": 7849308,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    46.328,
++    4.074,
++    -25.626
++   ]
++  },
++  "1096": {
++   "type": 2,
++   "layout": 7849309,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    45.245,
++    5.918,
++    -29.037
++   ]
++  },
++  "1097": {
++   "type": 3,
++   "layout": 7849310,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    50.19,
++    7.901,
++    -13.833
++   ]
++  },
++  "1098": {
++   "type": 3,
++   "layout": 7849311,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    50.19,
++    4.793,
++    -13.833
++   ]
++  },
++  "1099": {
++   "type": 3,
++   "layout": 7849312,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    36.888,
++    1.645,
++    -20.92
++   ]
++  },
++  "1100": {
++   "type": 3,
++   "layout": 7849313,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    37.191,
++    3.826,
++    -14.815
++   ]
++  },
++  "1101": {
++   "type": 3,
++   "layout": 7849314,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    22.558,
++    3.67,
++    -15.177
++   ]
++  },
++  "1102": {
++   "type": 3,
++   "layout": 7849315,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    24.201,
++    1.25,
++    -8.384
++   ]
++  },
++  "1103": {
++   "type": 2,
++   "layout": 7849211,
++   "layer": "LVD_course_00_02",
++   "layoutType": 65,
++   "origin": [
++    74.916,
++    0.243,
++    -33.921
++   ]
++  },
++  "1104": {
++   "type": 2,
++   "layout": 7849316,
++   "layer": "LVD_course_00_02",
++   "layoutType": 65,
++   "origin": [
++    79.754,
++    1.033,
++    -36.47
++   ]
++  },
++  "1105": {
++   "type": 4,
++   "layout": 7849317,
++   "layer": "LVD_course_00_02",
++   "layoutType": 65,
++   "origin": [
++    68.562,
++    5.161,
++    -32.885
++   ]
++  },
++  "1106": {
++   "type": 2,
++   "layout": 7849318,
++   "layer": "LVD_course_00_02",
++   "layoutType": 65,
++   "origin": [
++    79.429,
++    1.586,
++    -32.804
++   ]
++  },
++  "1107": {
++   "type": 2,
++   "layout": 7849319,
++   "layer": "LVD_course_00_02",
++   "layoutType": 65,
++   "origin": [
++    74.58,
++    1.859,
++    -29.077
++   ]
++  },
++  "1108": {
++   "type": 4,
++   "layout": 7849320,
++   "layer": "LVD_course_00_02",
++   "layoutType": 65,
++   "origin": [
++    32.473,
++    20.631,
++    -29.689
++   ]
++  },
++  "1109": {
++   "type": 4,
++   "layout": 7849321,
++   "layer": "LVD_course_00_02",
++   "layoutType": 65,
++   "origin": [
++    27.239,
++    20.736,
++    -32.442
++   ]
++  },
++  "1110": {
++   "type": 3,
++   "layout": 7849322,
++   "layer": "LVD_course_00_02",
++   "layoutType": 65,
++   "origin": [
++    15.297,
++    22.309,
++    -37.311
++   ]
++  },
++  "1111": {
++   "type": 4,
++   "layout": 7849323,
++   "layer": "LVD_course_00_02",
++   "layoutType": 65,
++   "origin": [
++    20.389,
++    18.117,
++    -44.293
++   ]
++  },
++  "1112": {
++   "type": 3,
++   "layout": 7849324,
++   "layer": "LVD_course_00_02",
++   "layoutType": 65,
++   "origin": [
++    24.831,
++    21.653,
++    -52.285
++   ]
++  },
++  "1113": {
++   "type": 2,
++   "layout": 7849325,
++   "layer": "LVD_course_00_02",
++   "layoutType": 65,
++   "origin": [
++    23.233,
++    22.664,
++    -62.34
++   ]
++  },
++  "1114": {
++   "type": 1,
++   "layout": 7849326,
++   "layer": "LVD_course_00_02",
++   "layoutType": 65,
++   "origin": [
++    16.101,
++    17.724,
++    -53.14
++   ]
++  },
++  "1115": {
++   "type": 4,
++   "layout": 7849327,
++   "layer": "LVD_course_00_02",
++   "layoutType": 65,
++   "origin": [
++    20.38,
++    19.126,
++    -54.633
++   ]
++  },
++  "1116": {
++   "type": 4,
++   "layout": 7849328,
++   "layer": "LVD_course_00",
++   "layoutType": 65,
++   "origin": [
++    39.237,
++    19.54,
++    -22.444
++   ]
++  },
++  "1117": {
++   "type": 4,
++   "layout": 7849329,
++   "layer": "LVD_course_00_02",
++   "layoutType": 65,
++   "origin": [
++    96.198,
++    25.349,
++    -46.058
++   ]
++  },
++  "1118": {
++   "type": 4,
++   "layout": 7849330,
++   "layer": "LVD_course_00_02",
++   "layoutType": 65,
++   "origin": [
++    90.614,
++    25.349,
++    -60.458
++   ]
++  },
++  "1119": {
++   "type": 2,
++   "layout": 7849331,
++   "layer": "LVD_course_00",
++   "layoutType": 65,
++   "origin": [
++    71.398,
++    4.601,
++    -24.718
++   ]
++  },
++  "1120": {
++   "type": 2,
++   "layout": 7849332,
++   "layer": "LVD_course_00",
++   "layoutType": 65,
++   "origin": [
++    70.642,
++    4.601,
++    -18.888
++   ]
++  },
++  "1121": {
++   "type": 1,
++   "layout": 7849333,
++   "layer": "LVD_course_00",
++   "layoutType": 65,
++   "origin": [
++    60.997,
++    4.601,
++    -19.644
++   ]
++  },
++  "1122": {
++   "type": 2,
++   "layout": 7849334,
++   "layer": "LVD_course_00_02",
++   "layoutType": 65,
++   "origin": [
++    42.002,
++    4.426,
++    -27.376
++   ]
++  },
++  "1123": {
++   "type": 4,
++   "layout": 7849335,
++   "layer": "LVD_course_00_02",
++   "layoutType": 65,
++   "origin": [
++    50.391,
++    4.582,
++    -13.835
++   ]
++  },
++  "1124": {
++   "type": 1,
++   "layout": 7849336,
++   "layer": "LVD_course_00",
++   "layoutType": 65,
++   "origin": [
++    55.887,
++    0.754,
++    -26.805
++   ]
++  },
++  "1125": {
++   "type": 1,
++   "layout": 7849337,
++   "layer": "LVD_course_00_02",
++   "layoutType": 65,
++   "origin": [
++    19.203,
++    5.018,
++    -15.528
++   ]
++  },
++  "1126": {
++   "type": 4,
++   "layout": 7849338,
++   "layer": "LVD_course_00_02",
++   "layoutType": 65,
++   "origin": [
++    21.126,
++    4.254,
++    -8.256
++   ]
++  },
++  "1127": {
++   "type": 4,
++   "layout": 7849339,
++   "layer": "LVD_course_00",
++   "layoutType": 65,
++   "origin": [
++    15.865,
++    6.372,
++    -10.454
++   ]
++  },
++  "1128": {
++   "type": 3,
++   "layout": 7849100,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    113.378,
++    15.244,
++    -24.435
++   ]
++  },
++  "1129": {
++   "type": 3,
++   "layout": 7849101,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    110.284,
++    19.46,
++    -24.94
++   ]
++  },
++  "1130": {
++   "type": 3,
++   "layout": 7849102,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    112.554,
++    16.214,
++    -21.076
++   ]
++  },
++  "1131": {
++   "type": 3,
++   "layout": 7849103,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    119.727,
++    16.372,
++    -13.606
++   ]
++  },
++  "1132": {
++   "type": 2,
++   "layout": 7849104,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    107.347,
++    17.929,
++    -12.857
++   ]
++  },
++  "1133": {
++   "type": 4,
++   "layout": 7849105,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    104.168,
++    16.369,
++    -13.915
++   ]
++  },
++  "1134": {
++   "type": 3,
++   "layout": 7849106,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    104.049,
++    18.263,
++    -4.711
++   ]
++  },
++  "1135": {
++   "type": 2,
++   "layout": 7849107,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    108.324,
++    23.298,
++    -4.004
++   ]
++  },
++  "1136": {
++   "type": 3,
++   "layout": 7849108,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    103.453,
++    18.13,
++    -9.747
++   ]
++  },
++  "1137": {
++   "type": 3,
++   "layout": 7849109,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    112.382,
++    23.69,
++    -18.324
++   ]
++  },
++  "1138": {
++   "type": 4,
++   "layout": 7849110,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    117.694,
++    22.351,
++    -24.886
++   ]
++  },
++  "1139": {
++   "type": 3,
++   "layout": 7849111,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    102.589,
++    21.339,
++    -7.634
++   ]
++  },
++  "1140": {
++   "type": 3,
++   "layout": 7849112,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    109.681,
++    19.659,
++    -20.319
++   ]
++  },
++  "1141": {
++   "type": 3,
++   "layout": 7849113,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    111.242,
++    18.018,
++    -28.284
++   ]
++  },
++  "1142": {
++   "type": 3,
++   "layout": 7849114,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    109.442,
++    19.659,
++    -28.819
++   ]
++  },
++  "1143": {
++   "type": 3,
++   "layout": 7849115,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    114.495,
++    23.195,
++    -27.625
++   ]
++  },
++  "1144": {
++   "type": 3,
++   "layout": 7849116,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    108.67,
++    23.195,
++    -17.502
++   ]
++  },
++  "1145": {
++   "type": 3,
++   "layout": 7849117,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    109.397,
++    23.195,
++    -13.641
++   ]
++  },
++  "1146": {
++   "type": 3,
++   "layout": 7849118,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    116.467,
++    23.781,
++    -21.447
++   ]
++  },
++  "1147": {
++   "type": 2,
++   "layout": 7849119,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    112.751,
++    23.195,
++    -29.845
++   ]
++  },
++  "1148": {
++   "type": 2,
++   "layout": 7849120,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    110.285,
++    23.195,
++    -17.798
++   ]
++  },
++  "1149": {
++   "type": 2,
++   "layout": 7849121,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    115.77,
++    20.079,
++    -21.272
++   ]
++  },
++  "1150": {
++   "type": 3,
++   "layout": 7849122,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    116.303,
++    20.665,
++    -18.567
++   ]
++  },
++  "1151": {
++   "type": 3,
++   "layout": 7849123,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    121.167,
++    20.079,
++    -27.039
++   ]
++  },
++  "1152": {
++   "type": 3,
++   "layout": 7849124,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    111.07,
++    19.781,
++    -16.117
++   ]
++  },
++  "1153": {
++   "type": 3,
++   "layout": 7849125,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    112.351,
++    20.079,
++    -9.036
++   ]
++  },
++  "1154": {
++   "type": 3,
++   "layout": 7849126,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    117.203,
++    20.665,
++    -27.78
++   ]
++  },
++  "1155": {
++   "type": 3,
++   "layout": 7849127,
++   "layer": "LVD_course_00_02",
++   "layoutType": 40,
++   "origin": [
++    122.115,
++    19.172,
++    -17.365
++   ]
++  },
++  "1156": {
++   "type": 2,
++   "layout": 7849128,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    120.212,
++    19.172,
++    -25.377
++   ]
++  },
++  "1157": {
++   "type": 2,
++   "layout": 7849129,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    119.169,
++    18.586,
++    -20.185
++   ]
++  },
++  "1158": {
++   "type": 1,
++   "layout": 7849130,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    105.287,
++    23.195,
++    -9.462
++   ]
++  },
++  "1159": {
++   "type": 1,
++   "layout": 7849131,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    107.05,
++    23.195,
++    -11.353
++   ]
++  },
++  "1160": {
++   "type": 1,
++   "layout": 7849132,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    103.439,
++    23.195,
++    -7.48
++   ]
++  },
++  "1161": {
++   "type": 1,
++   "layout": 7849133,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    113.071,
++    22.665,
++    -7.476
++   ]
++  },
++  "1162": {
++   "type": 1,
++   "layout": 7849134,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    107.397,
++    20.079,
++    -16.356
++   ]
++  },
++  "1163": {
++   "type": 1,
++   "layout": 7849135,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    111.26,
++    20.665,
++    -9.933
++   ]
++  },
++  "1164": {
++   "type": 1,
++   "layout": 7849136,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    114.557,
++    20.079,
++    -13.387
++   ]
++  },
++  "1165": {
++   "type": 1,
++   "layout": 7849137,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    105.374,
++    20.665,
++    -1.503
++   ]
++  },
++  "1166": {
++   "type": 1,
++   "layout": 7849138,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    116.919,
++    20.079,
++    -11.883
++   ]
++  },
++  "1167": {
++   "type": 1,
++   "layout": 7849139,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    109.721,
++    18.586,
++    -3.651
++   ]
++  },
++  "1168": {
++   "type": 4,
++   "layout": 7849140,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    111.484,
++    18.586,
++    -5.542
++   ]
++  },
++  "1169": {
++   "type": 4,
++   "layout": 7849141,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    107.873,
++    18.586,
++    -1.669
++   ]
++  },
++  "1170": {
++   "type": 4,
++   "layout": 7849142,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    112.076,
++    19.168,
++    -21.925
++   ]
++  },
++  "1171": {
++   "type": 4,
++   "layout": 7849143,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    112.957,
++    19.168,
++    -24.999
++   ]
++  },
++  "1172": {
++   "type": 4,
++   "layout": 7849144,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    111.468,
++    19.168,
++    -20.016
++   ]
++  },
++  "1173": {
++   "type": 4,
++   "layout": 7849145,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    113.465,
++    19.168,
++    -27.533
++   ]
++  },
++  "1174": {
++   "type": 4,
++   "layout": 7849146,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    115.009,
++    18.872,
++    -30.195
++   ]
++  },
++  "1175": {
++   "type": 4,
++   "layout": 7849147,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    112.957,
++    19.168,
++    -24.999
++   ]
++  },
++  "1176": {
++   "type": 4,
++   "layout": 7849148,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    105.549,
++    16.367,
++    -4.377
++   ]
++  },
++  "1177": {
++   "type": 4,
++   "layout": 7849149,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    107.397,
++    16.367,
++    -6.36
++   ]
++  },
++  "1178": {
++   "type": 2,
++   "layout": 7849150,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    99.026,
++    16.367,
++    -4.127
++   ]
++  },
++  "1179": {
++   "type": 2,
++   "layout": 7849151,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    109.16,
++    16.367,
++    -8.25
++   ]
++  },
++  "1180": {
++   "type": 2,
++   "layout": 7849152,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    112.058,
++    16.367,
++    -13.838
++   ]
++  },
++  "1181": {
++   "type": 2,
++   "layout": 7849153,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    107.397,
++    16.367,
++    -6.36
++   ]
++  },
++  "1182": {
++   "type": 2,
++   "layout": 7849154,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    114.62,
++    32.617,
++    -9.184
++   ]
++  },
++  "1183": {
++   "type": 2,
++   "layout": 7849155,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    103.499,
++    32.617,
++    -2.952
++   ]
++  },
++  "1184": {
++   "type": 2,
++   "layout": 7849156,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    112.596,
++    32.617,
++    -11.357
++   ]
++  },
++  "1185": {
++   "type": 2,
++   "layout": 7849157,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    109.16,
++    14.138,
++    -8.25
++   ]
++  },
++  "1186": {
++   "type": 2,
++   "layout": 7849158,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    105.549,
++    14.138,
++    -4.377
++   ]
++  },
++  "1187": {
++   "type": 2,
++   "layout": 7849159,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    107.397,
++    14.138,
++    -6.36
++   ]
++  },
++  "1188": {
++   "type": 1,
++   "layout": 7849160,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    107.05,
++    18.939,
++    -11.352
++   ]
++  },
++  "1189": {
++   "type": 1,
++   "layout": 7849161,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    103.439,
++    18.939,
++    -7.479
++   ]
++  },
++  "1190": {
++   "type": 1,
++   "layout": 7849162,
++   "layer": "LVD_course_00",
++   "layoutType": 40,
++   "origin": [
++    105.287,
++    18.939,
++    -9.462
++   ]
++  },
++  "1191": {
++   "type": 1,
++   "layout": 7849340,
++   "layer": "LVD_course_00_02",
++   "layoutType": 65,
++   "origin": [
++    120.776,
++    20.696,
++    -25.027
++   ]
++  },
++  "1192": {
++   "type": 4,
++   "layout": 7849341,
++   "layer": "LVD_course_00_02",
++   "layoutType": 65,
++   "origin": [
++    120.026,
++    17.917,
++    -28.683
++   ]
++  },
++  "1193": {
++   "type": 1,
++   "layout": 7849342,
++   "layer": "LVD_course_00_02",
++   "layoutType": 65,
++   "origin": [
++    124.168,
++    19.072,
++    -29.053
++   ]
++  },
++  "1194": {
++   "type": 4,
++   "layout": 7849343,
++   "layer": "LVD_course_00_02",
++   "layoutType": 65,
++   "origin": [
++    115.566,
++    19.072,
++    -24.123
++   ]
++  },
++  "1195": {
++   "type": 4,
++   "layout": 7849344,
++   "layer": "LVD_course_00_02",
++   "layoutType": 65,
++   "origin": [
++    106.408,
++    19.702,
++    -5.701
++   ]
++  },
++  "1196": {
++   "type": 4,
++   "layout": 7849345,
++   "layer": "LVD_course_00_02",
++   "layoutType": 65,
++   "origin": [
++    112.029,
++    19.763,
++    -13.713
++   ]
++  },
++  "1197": {
++   "type": 1,
++   "layout": 7849346,
++   "layer": "LVD_course_00_02",
++   "layoutType": 65,
++   "origin": [
++    113.0,
++    19.072,
++    -6.621
++   ]
++  },
++  "2000": {
++   "type": 3,
++   "layout": 7848826,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    -18.845,
++    12.17,
++    -36.624
++   ]
++  },
++  "2001": {
++   "type": 3,
++   "layout": 7848827,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    -22.798,
++    14.25,
++    -36.78
++   ]
++  },
++  "2002": {
++   "type": 3,
++   "layout": 7848828,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    -20.091,
++    16.271,
++    -40.189
++   ]
++  },
++  "2003": {
++   "type": 3,
++   "layout": 7848829,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    -14.839,
++    13.725,
++    -36.58
++   ]
++  },
++  "2004": {
++   "type": 3,
++   "layout": 7848831,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    -55.143,
++    15.79,
++    -50.248
++   ]
++  },
++  "2005": {
++   "type": 3,
++   "layout": 7848832,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    -52.998,
++    15.328,
++    -48.83
++   ]
++  },
++  "2006": {
++   "type": 3,
++   "layout": 7848833,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    -50.353,
++    15.869,
++    -45.958
++   ]
++  },
++  "2007": {
++   "type": 3,
++   "layout": 7848834,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    -50.963,
++    15.23,
++    -56.377
++   ]
++  },
++  "2008": {
++   "type": 2,
++   "layout": 7848835,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    -51.981,
++    14.918,
++    -53.485
++   ]
++  },
++  "2009": {
++   "type": 2,
++   "layout": 7848836,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    -51.232,
++    12.383,
++    -48.993
++   ]
++  },
++  "2010": {
++   "type": 3,
++   "layout": 7848837,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    -7.948,
++    16.372,
++    -72.752
++   ]
++  },
++  "2011": {
++   "type": 3,
++   "layout": 7848838,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    -10.371,
++    15.765,
++    -79.079
++   ]
++  },
++  "2012": {
++   "type": 3,
++   "layout": 7848839,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    -8.285,
++    16.545,
++    -75.671
++   ]
++  },
++  "2013": {
++   "type": 3,
++   "layout": 7848840,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    -33.595,
++    13.381,
++    -79.204
++   ]
++  },
++  "2014": {
++   "type": 3,
++   "layout": 7848841,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    -36.998,
++    18.43,
++    -77.015
++   ]
++  },
++  "2015": {
++   "type": 3,
++   "layout": 7848842,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    -39.319,
++    15.26,
++    -78.428
++   ]
++  },
++  "2016": {
++   "type": 3,
++   "layout": 7848843,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    12.959,
++    7.947,
++    -82.624
++   ]
++  },
++  "2017": {
++   "type": 3,
++   "layout": 7848845,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    14.224,
++    7.047,
++    -88.319
++   ]
++  },
++  "2018": {
++   "type": 3,
++   "layout": 7848846,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    16.388,
++    7.862,
++    -83.701
++   ]
++  },
++  "2019": {
++   "type": 3,
++   "layout": 7848847,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    9.662,
++    9.702,
++    -87.108
++   ]
++  },
++  "2020": {
++   "type": 2,
++   "layout": 7848848,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    39.999,
++    4.544,
++    -85.761
++   ]
++  },
++  "2021": {
++   "type": 2,
++   "layout": 7848850,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    35.174,
++    4.613,
++    -87.687
++   ]
++  },
++  "2022": {
++   "type": 3,
++   "layout": 7848851,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    69.587,
++    -0.627,
++    -46.798
++   ]
++  },
++  "2023": {
++   "type": 3,
++   "layout": 7848852,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    63.824,
++    -0.565,
++    -43.082
++   ]
++  },
++  "2024": {
++   "type": 3,
++   "layout": 7848853,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    61.768,
++    2.677,
++    -47.743
++   ]
++  },
++  "2025": {
++   "type": 3,
++   "layout": 7848854,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    67.068,
++    2.68,
++    -51.126
++   ]
++  },
++  "2026": {
++   "type": 3,
++   "layout": 7848855,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    60.69,
++    2.913,
++    -57.527
++   ]
++  },
++  "2027": {
++   "type": 3,
++   "layout": 7848856,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    53.859,
++    8.156,
++    -54.668
++   ]
++  },
++  "2028": {
++   "type": 3,
++   "layout": 7848857,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    53.859,
++    4.953,
++    -54.668
++   ]
++  },
++  "2029": {
++   "type": 3,
++   "layout": 7848858,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    73.244,
++    1.011,
++    -40.84
++   ]
++  },
++  "2030": {
++   "type": 3,
++   "layout": 7848859,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    65.51,
++    0.498,
++    -39.496
++   ]
++  },
++  "2031": {
++   "type": 3,
++   "layout": 7848860,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    75.951,
++    3.125,
++    -42.83
++   ]
++  },
++  "2032": {
++   "type": 3,
++   "layout": 7848861,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    75.821,
++    1.741,
++    -49.073
++   ]
++  },
++  "2033": {
++   "type": 3,
++   "layout": 7848862,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    72.568,
++    9.965,
++    -34.168
++   ]
++  },
++  "2034": {
++   "type": 3,
++   "layout": 7848863,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    77.033,
++    8.726,
++    -36.662
++   ]
++  },
++  "2035": {
++   "type": 3,
++   "layout": 7848864,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    68.303,
++    6.518,
++    -30.039
++   ]
++  },
++  "2036": {
++   "type": 3,
++   "layout": 7848865,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    70.35,
++    11.811,
++    -30.588
++   ]
++  },
++  "2037": {
++   "type": 3,
++   "layout": 7848866,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    60.873,
++    5.765,
++    -60.708
++   ]
++  },
++  "2038": {
++   "type": 3,
++   "layout": 7848867,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    56.826,
++    4.959,
++    -55.825
++   ]
++  },
++  "2039": {
++   "type": 3,
++   "layout": 7848868,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    62.997,
++    1.501,
++    -58.051
++   ]
++  },
++  "2040": {
++   "type": 3,
++   "layout": 7848869,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    65.685,
++    14.119,
++    -30.574
++   ]
++  },
++  "2041": {
++   "type": 3,
++   "layout": 7848870,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    72.16,
++    14.448,
++    -34.482
++   ]
++  },
++  "2042": {
++   "type": 3,
++   "layout": 7848871,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    74.314,
++    1.361,
++    -30.875
++   ]
++  },
++  "2043": {
++   "type": 3,
++   "layout": 7848872,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    80.428,
++    2.717,
++    -42.247
++   ]
++  },
++  "2044": {
++   "type": 2,
++   "layout": 7848873,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    76.205,
++    2.754,
++    -34.318
++   ]
++  },
++  "2045": {
++   "type": 2,
++   "layout": 7848874,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    80.903,
++    3.984,
++    -38.465
++   ]
++  },
++  "2046": {
++   "type": 4,
++   "layout": 7848875,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    76.042,
++    4.489,
++    -39.054
++   ]
++  },
++  "2047": {
++   "type": 2,
++   "layout": 7848876,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    84.184,
++    9.407,
++    -38.615
++   ]
++  },
++  "2048": {
++   "type": 1,
++   "layout": 7848877,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    80.174,
++    11.763,
++    -38.073
++   ]
++  },
++  "2049": {
++   "type": 4,
++   "layout": 7848878,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    62.847,
++    14.119,
++    -30.574
++   ]
++  },
++  "2050": {
++   "type": 4,
++   "layout": 7848879,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    66.062,
++    16.872,
++    -32.229
++   ]
++  },
++  "2051": {
++   "type": 3,
++   "layout": 7848989,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    50.389,
++    1.719,
++    -19.045
++   ]
++  },
++  "2052": {
++   "type": 3,
++   "layout": 7848990,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    43.814,
++    1.12,
++    -11.884
++   ]
++  },
++  "2053": {
++   "type": 3,
++   "layout": 7848991,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    41.775,
++    3.886,
++    -14.212
++   ]
++  },
++  "2054": {
++   "type": 3,
++   "layout": 7848992,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    52.711,
++    -0.254,
++    -16.869
++   ]
++  },
++  "2055": {
++   "type": 3,
++   "layout": 7848993,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    54.796,
++    6.391,
++    -14.203
++   ]
++  },
++  "2056": {
++   "type": 3,
++   "layout": 7848994,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    53.136,
++    -0.567,
++    -21.365
++   ]
++  },
++  "2057": {
++   "type": 3,
++   "layout": 7848995,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    48.243,
++    1.156,
++    -12.515
++   ]
++  },
++  "2058": {
++   "type": 3,
++   "layout": 7848996,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    49.896,
++    3.416,
++    -15.456
++   ]
++  },
++  "2059": {
++   "type": 3,
++   "layout": 7848997,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    58.684,
++    1.75,
++    -15.812
++   ]
++  },
++  "2060": {
++   "type": 3,
++   "layout": 7848998,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    50.854,
++    3.964,
++    -10.062
++   ]
++  },
++  "2061": {
++   "type": 3,
++   "layout": 7848999,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    46.598,
++    -0.617,
++    -8.756
++   ]
++  },
++  "2062": {
++   "type": 3,
++   "layout": 7849000,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    68.124,
++    5.167,
++    -42.637
++   ]
++  },
++  "2063": {
++   "type": 3,
++   "layout": 7849001,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    61.629,
++    6.707,
++    -35.187
++   ]
++  },
++  "2064": {
++   "type": 3,
++   "layout": 7849002,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    66.166,
++    5.667,
++    -40.377
++   ]
++  },
++  "2065": {
++   "type": 2,
++   "layout": 7849003,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    61.305,
++    3.442,
++    -46.072
++   ]
++  },
++  "2066": {
++   "type": 2,
++   "layout": 7849004,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    55.63,
++    4.175,
++    -39.63
++   ]
++  },
++  "2067": {
++   "type": 4,
++   "layout": 7849005,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    54.594,
++    2.233,
++    -11.034
++   ]
++  },
++  "2068": {
++   "type": 4,
++   "layout": 7849009,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    55.653,
++    2.914,
++    -18.668
++   ]
++  },
++  "2069": {
++   "type": 4,
++   "layout": 7849010,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    44.456,
++    2.361,
++    -16.871
++   ]
++  },
++  "2070": {
++   "type": 2,
++   "layout": 7849011,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    10.729,
++    6.998,
++    -10.816
++   ]
++  },
++  "2071": {
++   "type": 2,
++   "layout": 7849012,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    16.588,
++    5.502,
++    -3.211
++   ]
++  },
++  "2072": {
++   "type": 2,
++   "layout": 7849013,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    28.654,
++    4.508,
++    -11.984
++   ]
++  },
++  "2073": {
++   "type": 3,
++   "layout": 7849014,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    47.148,
++    4.725,
++    -8.698
++   ]
++  },
++  "2074": {
++   "type": 1,
++   "layout": 7849015,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    28.807,
++    7.947,
++    -12.11
++   ]
++  },
++  "2075": {
++   "type": 1,
++   "layout": 7849016,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    20.518,
++    2.535,
++    -6.589
++   ]
++  },
++  "2076": {
++   "type": 1,
++   "layout": 7849017,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    20.671,
++    5.974,
++    -6.715
++   ]
++  },
++  "2077": {
++   "type": 4,
++   "layout": 7849018,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    21.714,
++    3.7,
++    -4.718
++   ]
++  },
++  "2078": {
++   "type": 4,
++   "layout": 7849019,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    18.171,
++    7.748,
++    -12.212
++   ]
++  },
++  "2079": {
++   "type": 4,
++   "layout": 7849020,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    17.078,
++    1.552,
++    -13.221
++   ]
++  },
++  "2080": {
++   "type": 4,
++   "layout": 7849021,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    17.231,
++    4.99,
++    -13.346
++   ]
++  },
++  "2081": {
++   "type": 4,
++   "layout": 7849022,
++   "layer": "LVD_course_03_02",
++   "layoutType": 65,
++   "origin": [
++    28.675,
++    20.752,
++    -48.609
++   ]
++  },
++  "2082": {
++   "type": 2,
++   "layout": 7849023,
++   "layer": "LVD_course_03",
++   "layoutType": 65,
++   "origin": [
++    -11.328,
++    16.753,
++    -68.195
++   ]
++  },
++  "2083": {
++   "type": 4,
++   "layout": 7849024,
++   "layer": "LVD_course_03_02",
++   "layoutType": 65,
++   "origin": [
++    34.118,
++    3.954,
++    -80.9
++   ]
++  },
++  "2084": {
++   "type": 4,
++   "layout": 7849025,
++   "layer": "LVD_course_03_02",
++   "layoutType": 65,
++   "origin": [
++    19.135,
++    6.733,
++    -84.261
++   ]
++  },
++  "2085": {
++   "type": 4,
++   "layout": 7849026,
++   "layer": "LVD_course_03_02",
++   "layoutType": 65,
++   "origin": [
++    31.652,
++    5.86,
++    -90.277
++   ]
++  },
++  "2086": {
++   "type": 2,
++   "layout": 7849027,
++   "layer": "LVD_course_03",
++   "layoutType": 65,
++   "origin": [
++    66.486,
++    5.777,
++    -58.168
++   ]
++  },
++  "2087": {
++   "type": 4,
++   "layout": 7849028,
++   "layer": "LVD_course_03_02",
++   "layoutType": 65,
++   "origin": [
++    71.524,
++    4.574,
++    -42.571
++   ]
++  },
++  "2088": {
++   "type": 4,
++   "layout": 7849033,
++   "layer": "LVD_course_03_02",
++   "layoutType": 65,
++   "origin": [
++    67.854,
++    9.42,
++    -30.938
++   ]
++  },
++  "2089": {
++   "type": 4,
++   "layout": 7849034,
++   "layer": "LVD_course_03_02",
++   "layoutType": 65,
++   "origin": [
++    69.47,
++    -0.049,
++    -35.228
++   ]
++  },
++  "2090": {
++   "type": 1,
++   "layout": 7849035,
++   "layer": "LVD_course_03_02",
++   "layoutType": 65,
++   "origin": [
++    79.582,
++    4.604,
++    -31.34
++   ]
++  },
++  "2091": {
++   "type": 2,
++   "layout": 7849036,
++   "layer": "LVD_course_03_02",
++   "layoutType": 65,
++   "origin": [
++    83.135,
++    6.419,
++    -37.821
++   ]
++  },
++  "2092": {
++   "type": 2,
++   "layout": 7849037,
++   "layer": "LVD_course_03_02",
++   "layoutType": 65,
++   "origin": [
++    19.966,
++    2.014,
++    -9.074
++   ]
++  },
++  "2093": {
++   "type": 1,
++   "layout": 7849044,
++   "layer": "LVD_course_03_02",
++   "layoutType": 65,
++   "origin": [
++    20.174,
++    3.419,
++    0.092
++   ]
++  },
++  "2094": {
++   "type": 4,
++   "layout": 7849045,
++   "layer": "LVD_course_03_02",
++   "layoutType": 65,
++   "origin": [
++    18.338,
++    4.592,
++    -7.17
++   ]
++  },
++  "2095": {
++   "type": 3,
++   "layout": 7848888,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    25.867,
++    16.88,
++    -39.238
++   ]
++  },
++  "2096": {
++   "type": 3,
++   "layout": 7848889,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    28.11,
++    21.66,
++    -62.028
++   ]
++  },
++  "2097": {
++   "type": 3,
++   "layout": 7848890,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    26.673,
++    16.88,
++    -46.955
++   ]
++  },
++  "2098": {
++   "type": 3,
++   "layout": 7848891,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    32.341,
++    15.755,
++    -54.422
++   ]
++  },
++  "2099": {
++   "type": 3,
++   "layout": 7848892,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    31.736,
++    16.693,
++    -61.22
++   ]
++  },
++  "2100": {
++   "type": 3,
++   "layout": 7848893,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    25.407,
++    16.693,
++    -50.661
++   ]
++  },
++  "2101": {
++   "type": 3,
++   "layout": 7848894,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    22.571,
++    16.984,
++    -54.559
++   ]
++  },
++  "2102": {
++   "type": 3,
++   "layout": 7848895,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    34.384,
++    17.527,
++    -56.496
++   ]
++  },
++  "2103": {
++   "type": 3,
++   "layout": 7848896,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    27.877,
++    20.047,
++    -59.252
++   ]
++  },
++  "2104": {
++   "type": 3,
++   "layout": 7848897,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    24.572,
++    21.118,
++    -57.638
++   ]
++  },
++  "2105": {
++   "type": 4,
++   "layout": 7848898,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    26.979,
++    15.203,
++    -54.948
++   ]
++  },
++  "2106": {
++   "type": 3,
++   "layout": 7848899,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    26.232,
++    23.121,
++    -57.946
++   ]
++  },
++  "2107": {
++   "type": 2,
++   "layout": 7848900,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    21.573,
++    19.964,
++    -44.148
++   ]
++  },
++  "2108": {
++   "type": 2,
++   "layout": 7848901,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    23.864,
++    17.048,
++    -41.774
++   ]
++  },
++  "2109": {
++   "type": 4,
++   "layout": 7848902,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    26.902,
++    15.772,
++    -43.678
++   ]
++  },
++  "2110": {
++   "type": 2,
++   "layout": 7848903,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    21.683,
++    23.5,
++    -39.024
++   ]
++  },
++  "2111": {
++   "type": 3,
++   "layout": 7848904,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    25.312,
++    23.5,
++    -45.42
++   ]
++  },
++  "2112": {
++   "type": 3,
++   "layout": 7848905,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    25.613,
++    23.5,
++    -42.726
++   ]
++  },
++  "2113": {
++   "type": 3,
++   "layout": 7848906,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    21.629,
++    23.5,
++    -42.726
++   ]
++  },
++  "2114": {
++   "type": 3,
++   "layout": 7848907,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    21.916,
++    23.5,
++    -40.157
++   ]
++  },
++  "2115": {
++   "type": 3,
++   "layout": 7848908,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    20.771,
++    23.5,
++    -48.635
++   ]
++  },
++  "2116": {
++   "type": 3,
++   "layout": 7848910,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    17.162,
++    20.384,
++    -46.559
++   ]
++  },
++  "2117": {
++   "type": 3,
++   "layout": 7848911,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    17.488,
++    23.274,
++    -42.35
++   ]
++  },
++  "2118": {
++   "type": 3,
++   "layout": 7848912,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    17.917,
++    20.075,
++    -38.342
++   ]
++  },
++  "2119": {
++   "type": 4,
++   "layout": 7848914,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    19.51,
++    20.303,
++    -52.636
++   ]
++  },
++  "2120": {
++   "type": 2,
++   "layout": 7848915,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    16.934,
++    16.582,
++    -50.078
++   ]
++  },
++  "2121": {
++   "type": 2,
++   "layout": 7848916,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    17.875,
++    20.384,
++    -42.726
++   ]
++  },
++  "2122": {
++   "type": 2,
++   "layout": 7848917,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    13.372,
++    24.095,
++    -44.421
++   ]
++  },
++  "2123": {
++   "type": 3,
++   "layout": 7848918,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    13.368,
++    18.891,
++    -40.157
++   ]
++  },
++  "2124": {
++   "type": 3,
++   "layout": 7848919,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    12.722,
++    18.891,
++    -49.627
++   ]
++  },
++  "2125": {
++   "type": 3,
++   "layout": 7848953,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    29.922,
++    22.569,
++    -51.8
++   ]
++  },
++  "2126": {
++   "type": 3,
++   "layout": 7848954,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    19.087,
++    16.811,
++    -52.703
++   ]
++  },
++  "2127": {
++   "type": 3,
++   "layout": 7848955,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    19.478,
++    18.449,
++    -58.669
++   ]
++  },
++  "2128": {
++   "type": 3,
++   "layout": 7848956,
++   "layer": "LVD_course_03_02",
++   "layoutType": 40,
++   "origin": [
++    16.358,
++    20.384,
++    -56.535
++   ]
++  },
++  "2129": {
++   "type": 2,
++   "layout": 7848957,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    21.009,
++    20.384,
++    -62.173
++   ]
++  },
++  "2130": {
++   "type": 2,
++   "layout": 7848958,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    19.906,
++    20.384,
++    -59.836
++   ]
++  },
++  "2131": {
++   "type": 1,
++   "layout": 7848959,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    19.906,
++    20.384,
++    -59.836
++   ]
++  },
++  "2132": {
++   "type": 1,
++   "layout": 7848960,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    22.166,
++    20.384,
++    -64.625
++   ]
++  },
++  "2133": {
++   "type": 1,
++   "layout": 7848961,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    21.009,
++    20.384,
++    -62.173
++   ]
++  },
++  "2134": {
++   "type": 1,
++   "layout": 7848962,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    17.971,
++    18.891,
++    -64.046
++   ]
++  },
++  "2135": {
++   "type": 1,
++   "layout": 7848963,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    16.868,
++    18.891,
++    -61.708
++   ]
++  },
++  "2136": {
++   "type": 1,
++   "layout": 7848964,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    19.128,
++    18.891,
++    -66.497
++   ]
++  },
++  "2137": {
++   "type": 1,
++   "layout": 7848965,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    21.088,
++    19.473,
++    -45.42
++   ]
++  },
++  "2138": {
++   "type": 1,
++   "layout": 7848966,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    21.389,
++    19.473,
++    -42.726
++   ]
++  },
++  "2139": {
++   "type": 1,
++   "layout": 7848967,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    21.088,
++    19.473,
++    -45.42
++   ]
++  },
++  "2140": {
++   "type": 1,
++   "layout": 7848968,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    21.676,
++    19.473,
++    -40.157
++   ]
++  },
++  "2141": {
++   "type": 1,
++   "layout": 7848971,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    22.166,
++    16.672,
++    -64.625
++   ]
++  },
++  "2142": {
++   "type": 1,
++   "layout": 7848972,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    21.009,
++    16.672,
++    -62.173
++   ]
++  },
++  "2143": {
++   "type": 1,
++   "layout": 7848973,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    22.166,
++    16.672,
++    -64.625
++   ]
++  },
++  "2144": {
++   "type": 1,
++   "layout": 7848974,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    19.906,
++    16.672,
++    -59.836
++   ]
++  },
++  "2145": {
++   "type": 1,
++   "layout": 7848975,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    19.906,
++    16.672,
++    -59.836
++   ]
++  },
++  "2146": {
++   "type": 1,
++   "layout": 7848976,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    21.009,
++    16.672,
++    -62.173
++   ]
++  },
++  "2147": {
++   "type": 1,
++   "layout": 7848977,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    21.009,
++    24.213,
++    -62.173
++   ]
++  },
++  "2148": {
++   "type": 4,
++   "layout": 7848978,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    22.166,
++    24.213,
++    -64.625
++   ]
++  },
++  "2149": {
++   "type": 4,
++   "layout": 7848979,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    19.906,
++    24.213,
++    -59.836
++   ]
++  },
++  "2150": {
++   "type": 4,
++   "layout": 7848980,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    19.906,
++    14.443,
++    -59.836
++   ]
++  },
++  "2151": {
++   "type": 4,
++   "layout": 7848981,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    22.166,
++    14.443,
++    -64.625
++   ]
++  },
++  "2152": {
++   "type": 4,
++   "layout": 7848982,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    21.009,
++    14.443,
++    -62.173
++   ]
++  },
++  "2153": {
++   "type": 4,
++   "layout": 7848984,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    22.86,
++    19.244,
++    -57.523
++   ]
++  },
++  "2154": {
++   "type": 4,
++   "layout": 7848985,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    25.121,
++    19.244,
++    -62.312
++   ]
++  },
++  "2155": {
++   "type": 4,
++   "layout": 7848986,
++   "layer": "LVD_course_03",
++   "layoutType": 40,
++   "origin": [
++    23.963,
++    19.244,
++    -59.861
++   ]
++  },
++  "2156": {
++   "type": 4,
++   "layout": 7849038,
++   "layer": "LVD_course_03_02",
++   "layoutType": 65,
++   "origin": [
++    28.868,
++    20.752,
++    -54.018
++   ]
++  },
++  "2157": {
++   "type": 1,
++   "layout": 7849039,
++   "layer": "LVD_course_03_02",
++   "layoutType": 65,
++   "origin": [
++    25.707,
++    22.979,
++    -63.208
++   ]
++  },
++  "2158": {
++   "type": 1,
++   "layout": 7849040,
++   "layer": "LVD_course_03_02",
++   "layoutType": 65,
++   "origin": [
++    13.614,
++    20.752,
++    -56.295
++   ]
++  },
++  "2159": {
++   "type": 4,
++   "layout": 7849041,
++   "layer": "LVD_course_03_02",
++   "layoutType": 65,
++   "origin": [
++    23.596,
++    19.487,
++    -43.858
++   ]
++  },
++  "2160": {
++   "type": 2,
++   "layout": 7849042,
++   "layer": "LVD_course_03_02",
++   "layoutType": 65,
++   "origin": [
++    19.42,
++    22.979,
++    -40.316
++   ]
++  },
++  "2161": {
++   "type": 1,
++   "layout": 7849043,
++   "layer": "LVD_course_03_02",
++   "layoutType": 65,
++   "origin": [
++    14.826,
++    23.971,
++    -53.768
++   ]
++  }
++ },
++ "routes": {
++  "640": {
++   "cfc": 640,
++   "zone": 832,
++   "instance": 62000,
++   "route": 1,
++   "limitMinutes": 60,
++   "gfateScript": 2883639,
++   "startText": 1,
++   "groups": [
++    11,
++    12,
++    15,
++    13,
++    14
++   ],
++   "steps": [
++    {
++     "routeSubrow": 0,
++     "command": [
++      7,
++      0,
++      0,
++      0,
++      0
++     ]
++    },
++    {
++     "routeSubrow": 1,
++     "command": [
++      1,
++      7854777,
++      60,
++      20,
++      0
++     ],
++     "layout": {
++      "id": 7854777,
++      "layer": "LVD_course_00_02",
++      "origin": [
++       -20.1,
++       9.0,
++       -65.22
++      ],
++      "type": 65
++     }
++    },
++    {
++     "routeSubrow": 2,
++     "command": [
++      3,
++      11,
++      0,
++      0,
++      0
++     ]
++    },
++    {
++     "routeSubrow": 2,
++     "group": 11,
++     "subrow": 0,
++     "command": [
++      1,
++      0,
++      0,
++      0,
++      1000,
++      1001,
++      0,
++      0
++     ],
++     "candidates": [
++      1000,
++      1001
++     ]
++    },
++    {
++     "routeSubrow": 2,
++     "group": 11,
++     "subrow": 1,
++     "command": [
++      3,
++      30,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 2,
++     "group": 11,
++     "subrow": 2,
++     "command": [
++      1,
++      0,
++      0,
++      0,
++      1002,
++      1004,
++      0,
++      0
++     ],
++     "candidates": [
++      1002,
++      1004
++     ]
++    },
++    {
++     "routeSubrow": 3,
++     "command": [
++      1,
++      7841042,
++      60,
++      20,
++      0
++     ],
++     "layout": {
++      "id": 7841042,
++      "layer": "LVD_course_00_02",
++      "origin": [
++       -17.5,
++       9.0,
++       -67.6
++      ],
++      "type": 65
++     }
++    },
++    {
++     "routeSubrow": 4,
++     "command": [
++      1,
++      7841043,
++      50,
++      10,
++      0
++     ],
++     "layout": {
++      "id": 7841043,
++      "layer": "LVD_course_00_02",
++      "origin": [
++       24.0,
++       4.0,
++       -86.6
++      ],
++      "type": 65
++     }
++    },
++    {
++     "routeSubrow": 5,
++     "command": [
++      3,
++      12,
++      0,
++      0,
++      0
++     ]
++    },
++    {
++     "routeSubrow": 5,
++     "group": 12,
++     "subrow": 0,
++     "command": [
++      2,
++      2,
++      0,
++      0,
++      1005,
++      1006,
++      1007,
++      0
++     ],
++     "candidates": [
++      1005,
++      1006,
++      1007
++     ]
++    },
++    {
++     "routeSubrow": 5,
++     "group": 12,
++     "subrow": 1,
++     "command": [
++      2,
++      1,
++      0,
++      0,
++      1103,
++      1104,
++      0,
++      0
++     ],
++     "candidates": [
++      1103,
++      1104
++     ]
++    },
++    {
++     "routeSubrow": 5,
++     "group": 12,
++     "subrow": 2,
++     "command": [
++      3,
++      10,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 5,
++     "group": 12,
++     "subrow": 3,
++     "command": [
++      1,
++      0,
++      0,
++      0,
++      1008,
++      1009,
++      0,
++      0
++     ],
++     "candidates": [
++      1008,
++      1009
++     ]
++    },
++    {
++     "routeSubrow": 5,
++     "group": 12,
++     "subrow": 4,
++     "command": [
++      1,
++      0,
++      0,
++      0,
++      1105,
++      0,
++      0,
++      0
++     ],
++     "candidates": [
++      1105
++     ]
++    },
++    {
++     "routeSubrow": 5,
++     "group": 12,
++     "subrow": 5,
++     "command": [
++      3,
++      10,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 5,
++     "group": 12,
++     "subrow": 6,
++     "command": [
++      2,
++      1,
++      0,
++      0,
++      1106,
++      1107,
++      0,
++      0
++     ],
++     "candidates": [
++      1106,
++      1107
++     ]
++    },
++    {
++     "routeSubrow": 6,
++     "command": [
++      1,
++      7841044,
++      40,
++      10,
++      0
++     ],
++     "layout": {
++      "id": 7841044,
++      "layer": "LVD_course_00_02",
++      "origin": [
++       54.0,
++       -3.5,
++       -70.6
++      ],
++      "type": 65
++     }
++    },
++    {
++     "routeSubrow": 7,
++     "command": [
++      1,
++      7841045,
++      60,
++      10,
++      0
++     ],
++     "layout": {
++      "id": 7841045,
++      "layer": "LVD_course_00_02",
++      "origin": [
++       83.0,
++       13.0,
++       -32.1
++      ],
++      "type": 65
++     }
++    },
++    {
++     "routeSubrow": 8,
++     "command": [
++      7,
++      2,
++      0,
++      0,
++      0
++     ]
++    },
++    {
++     "routeSubrow": 9,
++     "command": [
++      4,
++      100,
++      1016306,
++      0,
++      0
++     ],
++     "text": 100
++    },
++    {
++     "routeSubrow": 10,
++     "command": [
++      3,
++      15,
++      0,
++      0,
++      0
++     ]
++    },
++    {
++     "routeSubrow": 10,
++     "group": 15,
++     "subrow": 0,
++     "command": [
++      3,
++      30,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 10,
++     "group": 15,
++     "subrow": 1,
++     "command": [
++      1,
++      0,
++      0,
++      1,
++      1128,
++      1129,
++      1130,
++      1131
++     ],
++     "candidates": [
++      1128,
++      1129,
++      1130,
++      1131
++     ]
++    },
++    {
++     "routeSubrow": 10,
++     "group": 15,
++     "subrow": 2,
++     "command": [
++      3,
++      20,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 10,
++     "group": 15,
++     "subrow": 3,
++     "command": [
++      1,
++      0,
++      0,
++      1,
++      1132,
++      1134,
++      1135,
++      1145
++     ],
++     "candidates": [
++      1132,
++      1134,
++      1135,
++      1145
++     ]
++    },
++    {
++     "routeSubrow": 10,
++     "group": 15,
++     "subrow": 4,
++     "command": [
++      1,
++      0,
++      0,
++      0,
++      1138,
++      1133,
++      0,
++      0
++     ],
++     "candidates": [
++      1138,
++      1133
++     ]
++    },
++    {
++     "routeSubrow": 10,
++     "group": 15,
++     "subrow": 5,
++     "command": [
++      3,
++      20,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 10,
++     "group": 15,
++     "subrow": 6,
++     "command": [
++      1,
++      0,
++      0,
++      1,
++      1139,
++      1136,
++      1137,
++      1152
++     ],
++     "candidates": [
++      1139,
++      1136,
++      1137,
++      1152
++     ]
++    },
++    {
++     "routeSubrow": 10,
++     "group": 15,
++     "subrow": 7,
++     "command": [
++      3,
++      30,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 10,
++     "group": 15,
++     "subrow": 8,
++     "command": [
++      1,
++      0,
++      0,
++      1,
++      1140,
++      1141,
++      1143,
++      1144
++     ],
++     "candidates": [
++      1140,
++      1141,
++      1143,
++      1144
++     ]
++    },
++    {
++     "routeSubrow": 10,
++     "group": 15,
++     "subrow": 9,
++     "command": [
++      1,
++      0,
++      0,
++      0,
++      1196,
++      1194,
++      0,
++      0
++     ],
++     "candidates": [
++      1196,
++      1194
++     ]
++    },
++    {
++     "routeSubrow": 10,
++     "group": 15,
++     "subrow": 10,
++     "command": [
++      3,
++      10,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 10,
++     "group": 15,
++     "subrow": 11,
++     "command": [
++      1,
++      0,
++      0,
++      1,
++      1146,
++      1197,
++      1150,
++      1151
++     ],
++     "candidates": [
++      1146,
++      1197,
++      1150,
++      1151
++     ]
++    },
++    {
++     "routeSubrow": 10,
++     "group": 15,
++     "subrow": 12,
++     "command": [
++      3,
++      30,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 10,
++     "group": 15,
++     "subrow": 13,
++     "command": [
++      1,
++      0,
++      0,
++      0,
++      1192,
++      0,
++      0,
++      0
++     ],
++     "candidates": [
++      1192
++     ]
++    },
++    {
++     "routeSubrow": 10,
++     "group": 15,
++     "subrow": 14,
++     "command": [
++      3,
++      10,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 10,
++     "group": 15,
++     "subrow": 15,
++     "command": [
++      1,
++      0,
++      0,
++      0,
++      1195,
++      0,
++      0,
++      0
++     ],
++     "candidates": [
++      1195
++     ]
++    },
++    {
++     "routeSubrow": 10,
++     "group": 15,
++     "subrow": 16,
++     "command": [
++      3,
++      20,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 10,
++     "group": 15,
++     "subrow": 17,
++     "command": [
++      1,
++      0,
++      0,
++      1,
++      1153,
++      1193,
++      1149,
++      1191
++     ],
++     "candidates": [
++      1153,
++      1193,
++      1149,
++      1191
++     ]
++    },
++    {
++     "routeSubrow": 10,
++     "group": 15,
++     "subrow": 18,
++     "command": [
++      3,
++      30,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 10,
++     "group": 15,
++     "subrow": 19,
++     "command": [
++      1,
++      0,
++      0,
++      1,
++      1148,
++      1154,
++      1155,
++      1147
++     ],
++     "candidates": [
++      1148,
++      1154,
++      1155,
++      1147
++     ]
++    },
++    {
++     "routeSubrow": 10,
++     "group": 15,
++     "subrow": 20,
++     "command": [
++      4,
++      1,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 11,
++     "command": [
++      2,
++      7854779,
++      300,
++      15,
++      0
++     ],
++     "layout": {
++      "id": 7854779,
++      "layer": "LVD_course_00_02",
++      "origin": [
++       87.852,
++       15.1,
++       -29.317
++      ],
++      "type": 40
++     }
++    },
++    {
++     "routeSubrow": 12,
++     "command": [
++      6,
++      15,
++      0,
++      0,
++      0
++     ]
++    },
++    {
++     "routeSubrow": 13,
++     "command": [
++      2,
++      7854779,
++      20,
++      0,
++      0
++     ],
++     "layout": {
++      "id": 7854779,
++      "layer": "LVD_course_00_02",
++      "origin": [
++       87.852,
++       15.1,
++       -29.317
++      ],
++      "type": 40
++     }
++    },
++    {
++     "routeSubrow": 14,
++     "command": [
++      7,
++      3,
++      0,
++      0,
++      0
++     ]
++    },
++    {
++     "routeSubrow": 15,
++     "command": [
++      4,
++      101,
++      1016306,
++      0,
++      0
++     ],
++     "text": 101
++    },
++    {
++     "routeSubrow": 16,
++     "command": [
++      7,
++      1,
++      0,
++      0,
++      0
++     ]
++    },
++    {
++     "routeSubrow": 17,
++     "command": [
++      1,
++      7841046,
++      60,
++      10,
++      0
++     ],
++     "layout": {
++      "id": 7841046,
++      "layer": "LVD_course_00_02",
++      "origin": [
++       87.9,
++       15.2,
++       -29.3
++      ],
++      "type": 65
++     }
++    },
++    {
++     "routeSubrow": 18,
++     "command": [
++      1,
++      7841047,
++      50,
++      30,
++      0
++     ],
++     "layout": {
++      "id": 7841047,
++      "layer": "LVD_course_00_02",
++      "origin": [
++       102.6,
++       18.5,
++       -6.1
++      ],
++      "type": 65
++     }
++    },
++    {
++     "routeSubrow": 19,
++     "command": [
++      3,
++      13,
++      0,
++      0,
++      0
++     ]
++    },
++    {
++     "routeSubrow": 19,
++     "group": 13,
++     "subrow": 0,
++     "command": [
++      2,
++      2,
++      0,
++      0,
++      1027,
++      1028,
++      1029,
++      1030
++     ],
++     "candidates": [
++      1027,
++      1028,
++      1029,
++      1030
++     ]
++    },
++    {
++     "routeSubrow": 19,
++     "group": 13,
++     "subrow": 1,
++     "command": [
++      3,
++      10,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 19,
++     "group": 13,
++     "subrow": 2,
++     "command": [
++      2,
++      2,
++      0,
++      0,
++      1031,
++      1032,
++      1033,
++      1034
++     ],
++     "candidates": [
++      1031,
++      1032,
++      1033,
++      1034
++     ]
++    },
++    {
++     "routeSubrow": 19,
++     "group": 13,
++     "subrow": 3,
++     "command": [
++      1,
++      0,
++      0,
++      0,
++      1050,
++      1051,
++      1108,
++      0
++     ],
++     "candidates": [
++      1050,
++      1051,
++      1108
++     ]
++    },
++    {
++     "routeSubrow": 19,
++     "group": 13,
++     "subrow": 4,
++     "command": [
++      3,
++      10,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 19,
++     "group": 13,
++     "subrow": 5,
++     "command": [
++      1,
++      0,
++      0,
++      0,
++      1109,
++      0,
++      0,
++      0
++     ],
++     "candidates": [
++      1109
++     ]
++    },
++    {
++     "routeSubrow": 19,
++     "group": 13,
++     "subrow": 6,
++     "command": [
++      3,
++      10,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 19,
++     "group": 13,
++     "subrow": 7,
++     "command": [
++      1,
++      0,
++      0,
++      0,
++      1111,
++      1113,
++      0,
++      0
++     ],
++     "candidates": [
++      1111,
++      1113
++     ]
++    },
++    {
++     "routeSubrow": 19,
++     "group": 13,
++     "subrow": 8,
++     "command": [
++      1,
++      0,
++      0,
++      0,
++      1110,
++      0,
++      0,
++      0
++     ],
++     "candidates": [
++      1110
++     ]
++    },
++    {
++     "routeSubrow": 19,
++     "group": 13,
++     "subrow": 9,
++     "command": [
++      1,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 19,
++     "group": 13,
++     "subrow": 10,
++     "command": [
++      1,
++      0,
++      0,
++      0,
++      1114,
++      1115,
++      0,
++      0
++     ],
++     "candidates": [
++      1114,
++      1115
++     ]
++    },
++    {
++     "routeSubrow": 20,
++     "command": [
++      1,
++      7841048,
++      50,
++      30,
++      0
++     ],
++     "layout": {
++      "id": 7841048,
++      "layer": "LVD_course_00_02",
++      "origin": [
++       73.6,
++       18.5,
++       -2.9
++      ],
++      "type": 65
++     }
++    },
++    {
++     "routeSubrow": 21,
++     "command": [
++      1,
++      7841049,
++      50,
++      30,
++      0
++     ],
++     "layout": {
++      "id": 7841049,
++      "layer": "LVD_course_00_02",
++      "origin": [
++       39.3,
++       17.5,
++       -27.4
++      ],
++      "type": 65
++     }
++    },
++    {
++     "routeSubrow": 22,
++     "command": [
++      3,
++      14,
++      0,
++      0,
++      0
++     ]
++    },
++    {
++     "routeSubrow": 22,
++     "group": 14,
++     "subrow": 0,
++     "command": [
++      2,
++      2,
++      0,
++      0,
++      1057,
++      1058,
++      1059,
++      1060
++     ],
++     "candidates": [
++      1057,
++      1058,
++      1059,
++      1060
++     ]
++    },
++    {
++     "routeSubrow": 22,
++     "group": 14,
++     "subrow": 1,
++     "command": [
++      3,
++      10,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 22,
++     "group": 14,
++     "subrow": 2,
++     "command": [
++      2,
++      2,
++      0,
++      0,
++      1061,
++      1062,
++      1063,
++      1064
++     ],
++     "candidates": [
++      1061,
++      1062,
++      1063,
++      1064
++     ]
++    },
++    {
++     "routeSubrow": 22,
++     "group": 14,
++     "subrow": 3,
++     "command": [
++      1,
++      0,
++      0,
++      0,
++      1065,
++      1066,
++      1117,
++      1118
++     ],
++     "candidates": [
++      1065,
++      1066,
++      1117,
++      1118
++     ]
++    },
++    {
++     "routeSubrow": 22,
++     "group": 14,
++     "subrow": 4,
++     "command": [
++      3,
++      150,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 22,
++     "group": 14,
++     "subrow": 5,
++     "command": [
++      1,
++      0,
++      0,
++      0,
++      1067,
++      1122,
++      1082,
++      0
++     ],
++     "candidates": [
++      1067,
++      1122,
++      1082
++     ]
++    },
++    {
++     "routeSubrow": 22,
++     "group": 14,
++     "subrow": 6,
++     "command": [
++      3,
++      30,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 22,
++     "group": 14,
++     "subrow": 7,
++     "command": [
++      1,
++      0,
++      0,
++      0,
++      1123,
++      1070,
++      1071,
++      0
++     ],
++     "candidates": [
++      1123,
++      1070,
++      1071
++     ]
++    },
++    {
++     "routeSubrow": 22,
++     "group": 14,
++     "subrow": 8,
++     "command": [
++      3,
++      30,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 22,
++     "group": 14,
++     "subrow": 9,
++     "command": [
++      1,
++      0,
++      0,
++      0,
++      1079,
++      1125,
++      1126,
++      0
++     ],
++     "candidates": [
++      1079,
++      1125,
++      1126
++     ]
++    },
++    {
++     "routeSubrow": 23,
++     "command": [
++      1,
++      7841050,
++      70,
++      40,
++      0
++     ],
++     "layout": {
++      "id": 7841050,
++      "layer": "LVD_course_00_02",
++      "origin": [
++       45.8,
++       18.35,
++       -44.0
++      ],
++      "type": 65
++     }
++    },
++    {
++     "routeSubrow": 24,
++     "command": [
++      1,
++      7841051,
++      50,
++      30,
++      0
++     ],
++     "layout": {
++      "id": 7841051,
++      "layer": "LVD_course_00_02",
++      "origin": [
++       96.1,
++       18.5,
++       -49.5
++      ],
++      "type": 65
++     }
++    },
++    {
++     "routeSubrow": 25,
++     "command": [
++      1,
++      7841054,
++      50,
++      30,
++      0
++     ],
++     "layout": {
++      "id": 7841054,
++      "layer": "LVD_course_00_02",
++      "origin": [
++       95.15,
++       -0.8,
++       -25.86
++      ],
++      "type": 65
++     }
++    },
++    {
++     "routeSubrow": 26,
++     "command": [
++      1,
++      7841067,
++      50,
++      30,
++      0
++     ],
++     "layout": {
++      "id": 7841067,
++      "layer": "LVD_course_00_02",
++      "origin": [
++       45.8,
++       -2.0,
++       -19.7
++      ],
++      "type": 65
++     }
++    },
++    {
++     "routeSubrow": 27,
++     "command": [
++      1,
++      7841068,
++      10,
++      5,
++      0
++     ],
++     "layout": {
++      "id": 7841068,
++      "layer": "LVD_course_00_02",
++      "origin": [
++       7.8,
++       3.4,
++       -3.7
++      ],
++      "type": 65
++     }
++    }
++   ]
++  },
++  "641": {
++   "cfc": 641,
++   "zone": 832,
++   "instance": 62001,
++   "route": 2,
++   "limitMinutes": 60,
++   "gfateScript": 2883640,
++   "startText": 1,
++   "groups": [
++    1,
++    2,
++    3,
++    5,
++    4
++   ],
++   "steps": [
++    {
++     "routeSubrow": 0,
++     "command": [
++      7,
++      0,
++      0,
++      0,
++      0
++     ]
++    },
++    {
++     "routeSubrow": 1,
++     "command": [
++      1,
++      7854776,
++      30,
++      10,
++      0
++     ],
++     "layout": {
++      "id": 7854776,
++      "layer": "LVD_course_02_02",
++      "origin": [
++       3.0,
++       5.0,
++       7.0
++      ],
++      "type": 65
++     }
++    },
++    {
++     "routeSubrow": 2,
++     "command": [
++      3,
++      1,
++      0,
++      0,
++      0
++     ]
++    },
++    {
++     "routeSubrow": 2,
++     "group": 1,
++     "subrow": 0,
++     "command": [
++      1,
++      0,
++      0,
++      0,
++      1,
++      2,
++      0,
++      0
++     ],
++     "candidates": [
++      1,
++      2
++     ]
++    },
++    {
++     "routeSubrow": 2,
++     "group": 1,
++     "subrow": 1,
++     "command": [
++      3,
++      80,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 2,
++     "group": 1,
++     "subrow": 2,
++     "command": [
++      1,
++      0,
++      0,
++      0,
++      3,
++      5,
++      0,
++      0
++     ],
++     "candidates": [
++      3,
++      5
++     ]
++    },
++    {
++     "routeSubrow": 3,
++     "command": [
++      1,
++      7826160,
++      50,
++      10,
++      0
++     ],
++     "layout": {
++      "id": 7826160,
++      "layer": "LVD_course_02_02",
++      "origin": [
++       6.0,
++       6.0,
++       12.0
++      ],
++      "type": 65
++     }
++    },
++    {
++     "routeSubrow": 4,
++     "command": [
++      1,
++      7826163,
++      30,
++      10,
++      0
++     ],
++     "layout": {
++      "id": 7826163,
++      "layer": "LVD_course_02_02",
++      "origin": [
++       22.5,
++       14.0,
++       38.5
++      ],
++      "type": 65
++     }
++    },
++    {
++     "routeSubrow": 5,
++     "command": [
++      3,
++      2,
++      0,
++      0,
++      0
++     ]
++    },
++    {
++     "routeSubrow": 5,
++     "group": 2,
++     "subrow": 0,
++     "command": [
++      1,
++      0,
++      0,
++      0,
++      6,
++      7,
++      0,
++      0
++     ],
++     "candidates": [
++      6,
++      7
++     ]
++    },
++    {
++     "routeSubrow": 5,
++     "group": 2,
++     "subrow": 1,
++     "command": [
++      3,
++      60,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 5,
++     "group": 2,
++     "subrow": 2,
++     "command": [
++      1,
++      0,
++      0,
++      0,
++      10,
++      11,
++      9,
++      0
++     ],
++     "candidates": [
++      10,
++      11,
++      9
++     ]
++    },
++    {
++     "routeSubrow": 5,
++     "group": 2,
++     "subrow": 3,
++     "command": [
++      3,
++      30,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 5,
++     "group": 2,
++     "subrow": 4,
++     "command": [
++      1,
++      0,
++      0,
++      0,
++      111,
++      13,
++      0,
++      0
++     ],
++     "candidates": [
++      111,
++      13
++     ]
++    },
++    {
++     "routeSubrow": 6,
++     "command": [
++      1,
++      7826166,
++      40,
++      10,
++      0
++     ],
++     "layout": {
++      "id": 7826166,
++      "layer": "LVD_course_02_02",
++      "origin": [
++       41.5,
++       14.0,
++       36.5
++      ],
++      "type": 65
++     }
++    },
++    {
++     "routeSubrow": 7,
++     "command": [
++      1,
++      7826170,
++      60,
++      10,
++      0
++     ],
++     "layout": {
++      "id": 7826170,
++      "layer": "LVD_course_02_02",
++      "origin": [
++       46.5,
++       13.8,
++       42.0
++      ],
++      "type": 65
++     }
++    },
++    {
++     "routeSubrow": 8,
++     "command": [
++      1,
++      7826176,
++      60,
++      10,
++      0
++     ],
++     "layout": {
++      "id": 7826176,
++      "layer": "LVD_course_02_02",
++      "origin": [
++       76.0,
++       5.3,
++       42.5
++      ],
++      "type": 65
++     }
++    },
++    {
++     "routeSubrow": 9,
++     "command": [
++      3,
++      3,
++      0,
++      0,
++      0
++     ]
++    },
++    {
++     "routeSubrow": 9,
++     "group": 3,
++     "subrow": 0,
++     "command": [
++      2,
++      2,
++      0,
++      0,
++      16,
++      17,
++      18,
++      19
++     ],
++     "candidates": [
++      16,
++      17,
++      18,
++      19
++     ]
++    },
++    {
++     "routeSubrow": 9,
++     "group": 3,
++     "subrow": 1,
++     "command": [
++      3,
++      10,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 9,
++     "group": 3,
++     "subrow": 2,
++     "command": [
++      1,
++      0,
++      0,
++      0,
++      112,
++      0,
++      0,
++      0
++     ],
++     "candidates": [
++      112
++     ]
++    },
++    {
++     "routeSubrow": 9,
++     "group": 3,
++     "subrow": 3,
++     "command": [
++      1,
++      0,
++      0,
++      0,
++      32,
++      113,
++      0,
++      0
++     ],
++     "candidates": [
++      32,
++      113
++     ]
++    },
++    {
++     "routeSubrow": 9,
++     "group": 3,
++     "subrow": 4,
++     "command": [
++      3,
++      10,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 9,
++     "group": 3,
++     "subrow": 5,
++     "command": [
++      2,
++      1,
++      0,
++      0,
++      20,
++      21,
++      22,
++      23
++     ],
++     "candidates": [
++      20,
++      21,
++      22,
++      23
++     ]
++    },
++    {
++     "routeSubrow": 9,
++     "group": 3,
++     "subrow": 6,
++     "command": [
++      1,
++      0,
++      0,
++      0,
++      24,
++      25,
++      0,
++      0
++     ],
++     "candidates": [
++      24,
++      25
++     ]
++    },
++    {
++     "routeSubrow": 9,
++     "group": 3,
++     "subrow": 7,
++     "command": [
++      3,
++      80,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 9,
++     "group": 3,
++     "subrow": 8,
++     "command": [
++      1,
++      0,
++      0,
++      0,
++      131,
++      132,
++      0,
++      0
++     ],
++     "candidates": [
++      131,
++      132
++     ]
++    },
++    {
++     "routeSubrow": 9,
++     "group": 3,
++     "subrow": 9,
++     "command": [
++      2,
++      1,
++      0,
++      0,
++      36,
++      37,
++      38,
++      0
++     ],
++     "candidates": [
++      36,
++      37,
++      38
++     ]
++    },
++    {
++     "routeSubrow": 9,
++     "group": 3,
++     "subrow": 10,
++     "command": [
++      3,
++      10,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 9,
++     "group": 3,
++     "subrow": 11,
++     "command": [
++      2,
++      1,
++      0,
++      0,
++      115,
++      116,
++      0,
++      0
++     ],
++     "candidates": [
++      115,
++      116
++     ]
++    },
++    {
++     "routeSubrow": 10,
++     "command": [
++      1,
++      7826184,
++      40,
++      10,
++      0
++     ],
++     "layout": {
++      "id": 7826184,
++      "layer": "LVD_course_02_02",
++      "origin": [
++       91.0,
++       1.3,
++       14.5
++      ],
++      "type": 65
++     }
++    },
++    {
++     "routeSubrow": 11,
++     "command": [
++      1,
++      7826196,
++      50,
++      30,
++      0
++     ],
++     "layout": {
++      "id": 7826196,
++      "layer": "LVD_course_02_02",
++      "origin": [
++       90.65,
++       1.7,
++       -23.5
++      ],
++      "type": 65
++     }
++    },
++    {
++     "routeSubrow": 12,
++     "command": [
++      7,
++      2,
++      0,
++      0,
++      0
++     ]
++    },
++    {
++     "routeSubrow": 13,
++     "command": [
++      4,
++      100,
++      1016306,
++      0,
++      0
++     ],
++     "text": 100
++    },
++    {
++     "routeSubrow": 14,
++     "command": [
++      3,
++      5,
++      0,
++      0,
++      0
++     ]
++    },
++    {
++     "routeSubrow": 14,
++     "group": 5,
++     "subrow": 0,
++     "command": [
++      3,
++      30,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 14,
++     "group": 5,
++     "subrow": 1,
++     "command": [
++      1,
++      0,
++      0,
++      1,
++      51,
++      53,
++      0,
++      0
++     ],
++     "candidates": [
++      51,
++      53
++     ]
++    },
++    {
++     "routeSubrow": 14,
++     "group": 5,
++     "subrow": 2,
++     "command": [
++      3,
++      10,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 14,
++     "group": 5,
++     "subrow": 3,
++     "command": [
++      1,
++      0,
++      0,
++      1,
++      59,
++      57,
++      63,
++      0
++     ],
++     "candidates": [
++      59,
++      57,
++      63
++     ]
++    },
++    {
++     "routeSubrow": 14,
++     "group": 5,
++     "subrow": 4,
++     "command": [
++      3,
++      30,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 14,
++     "group": 5,
++     "subrow": 5,
++     "command": [
++      1,
++      0,
++      0,
++      1,
++      52,
++      56,
++      78,
++      0
++     ],
++     "candidates": [
++      52,
++      56,
++      78
++     ]
++    },
++    {
++     "routeSubrow": 14,
++     "group": 5,
++     "subrow": 6,
++     "command": [
++      3,
++      30,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 14,
++     "group": 5,
++     "subrow": 7,
++     "command": [
++      1,
++      0,
++      0,
++      1,
++      62,
++      64,
++      70,
++      79
++     ],
++     "candidates": [
++      62,
++      64,
++      70,
++      79
++     ]
++    },
++    {
++     "routeSubrow": 14,
++     "group": 5,
++     "subrow": 8,
++     "command": [
++      3,
++      20,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 14,
++     "group": 5,
++     "subrow": 9,
++     "command": [
++      1,
++      0,
++      0,
++      1,
++      121,
++      80,
++      0,
++      0
++     ],
++     "candidates": [
++      121,
++      80
++     ]
++    },
++    {
++     "routeSubrow": 14,
++     "group": 5,
++     "subrow": 10,
++     "command": [
++      1,
++      0,
++      0,
++      0,
++      126,
++      127,
++      0,
++      0
++     ],
++     "candidates": [
++      126,
++      127
++     ]
++    },
++    {
++     "routeSubrow": 14,
++     "group": 5,
++     "subrow": 11,
++     "command": [
++      3,
++      10,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 14,
++     "group": 5,
++     "subrow": 12,
++     "command": [
++      1,
++      0,
++      0,
++      1,
++      55,
++      61,
++      66,
++      81
++     ],
++     "candidates": [
++      55,
++      61,
++      66,
++      81
++     ]
++    },
++    {
++     "routeSubrow": 14,
++     "group": 5,
++     "subrow": 13,
++     "command": [
++      1,
++      0,
++      0,
++      0,
++      128,
++      129,
++      0,
++      0
++     ],
++     "candidates": [
++      128,
++      129
++     ]
++    },
++    {
++     "routeSubrow": 14,
++     "group": 5,
++     "subrow": 14,
++     "command": [
++      3,
++      30,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 14,
++     "group": 5,
++     "subrow": 15,
++     "command": [
++      1,
++      0,
++      0,
++      1,
++      71,
++      72,
++      82,
++      0
++     ],
++     "candidates": [
++      71,
++      72,
++      82
++     ]
++    },
++    {
++     "routeSubrow": 14,
++     "group": 5,
++     "subrow": 16,
++     "command": [
++      3,
++      20,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 14,
++     "group": 5,
++     "subrow": 17,
++     "command": [
++      1,
++      0,
++      0,
++      1,
++      60,
++      73,
++      0,
++      0
++     ],
++     "candidates": [
++      60,
++      73
++     ]
++    },
++    {
++     "routeSubrow": 14,
++     "group": 5,
++     "subrow": 18,
++     "command": [
++      3,
++      20,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 14,
++     "group": 5,
++     "subrow": 19,
++     "command": [
++      1,
++      0,
++      0,
++      1,
++      77,
++      123,
++      83,
++      0
++     ],
++     "candidates": [
++      77,
++      123,
++      83
++     ]
++    },
++    {
++     "routeSubrow": 14,
++     "group": 5,
++     "subrow": 20,
++     "command": [
++      1,
++      0,
++      0,
++      0,
++      130,
++      134,
++      0,
++      0
++     ],
++     "candidates": [
++      130,
++      134
++     ]
++    },
++    {
++     "routeSubrow": 14,
++     "group": 5,
++     "subrow": 21,
++     "command": [
++      3,
++      20,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 14,
++     "group": 5,
++     "subrow": 22,
++     "command": [
++      1,
++      0,
++      0,
++      1,
++      122,
++      75,
++      76,
++      0
++     ],
++     "candidates": [
++      122,
++      75,
++      76
++     ]
++    },
++    {
++     "routeSubrow": 14,
++     "group": 5,
++     "subrow": 23,
++     "command": [
++      4,
++      1,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 15,
++     "command": [
++      2,
++      7826204,
++      300,
++      5,
++      0
++     ],
++     "layout": {
++      "id": 7826204,
++      "layer": "LVD_course_02_02",
++      "origin": [
++       51.35,
++       13.7,
++       -41.2
++      ],
++      "type": 40
++     }
++    },
++    {
++     "routeSubrow": 16,
++     "command": [
++      6,
++      5,
++      0,
++      0,
++      0
++     ]
++    },
++    {
++     "routeSubrow": 17,
++     "command": [
++      2,
++      7826204,
++      20,
++      0,
++      0
++     ],
++     "layout": {
++      "id": 7826204,
++      "layer": "LVD_course_02_02",
++      "origin": [
++       51.35,
++       13.7,
++       -41.2
++      ],
++      "type": 40
++     }
++    },
++    {
++     "routeSubrow": 18,
++     "command": [
++      7,
++      3,
++      0,
++      0,
++      0
++     ]
++    },
++    {
++     "routeSubrow": 19,
++     "command": [
++      4,
++      101,
++      1016306,
++      0,
++      0
++     ],
++     "text": 101
++    },
++    {
++     "routeSubrow": 20,
++     "command": [
++      7,
++      1,
++      0,
++      0,
++      0
++     ]
++    },
++    {
++     "routeSubrow": 21,
++     "command": [
++      1,
++      7826205,
++      60,
++      10,
++      0
++     ],
++     "layout": {
++      "id": 7826205,
++      "layer": "LVD_course_02_02",
++      "origin": [
++       51.35,
++       13.7,
++       -41.2
++      ],
++      "type": 65
++     }
++    },
++    {
++     "routeSubrow": 22,
++     "command": [
++      1,
++      7826206,
++      60,
++      10,
++      0
++     ],
++     "layout": {
++      "id": 7826206,
++      "layer": "LVD_course_02_02",
++      "origin": [
++       24.35,
++       17.9,
++       -50.7
++      ],
++      "type": 65
++     }
++    },
++    {
++     "routeSubrow": 23,
++     "command": [
++      3,
++      4,
++      0,
++      0,
++      0
++     ]
++    },
++    {
++     "routeSubrow": 23,
++     "group": 4,
++     "subrow": 0,
++     "command": [
++      1,
++      0,
++      0,
++      0,
++      41,
++      42,
++      43,
++      0
++     ],
++     "candidates": [
++      41,
++      42,
++      43
++     ]
++    },
++    {
++     "routeSubrow": 23,
++     "group": 4,
++     "subrow": 1,
++     "command": [
++      3,
++      10,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 23,
++     "group": 4,
++     "subrow": 2,
++     "command": [
++      2,
++      2,
++      0,
++      0,
++      44,
++      45,
++      46,
++      0
++     ],
++     "candidates": [
++      44,
++      45,
++      46
++     ]
++    },
++    {
++     "routeSubrow": 23,
++     "group": 4,
++     "subrow": 3,
++     "command": [
++      2,
++      2,
++      0,
++      0,
++      105,
++      106,
++      107,
++      108
++     ],
++     "candidates": [
++      105,
++      106,
++      107,
++      108
++     ]
++    },
++    {
++     "routeSubrow": 23,
++     "group": 4,
++     "subrow": 4,
++     "command": [
++      3,
++      10,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 23,
++     "group": 4,
++     "subrow": 5,
++     "command": [
++      1,
++      0,
++      0,
++      0,
++      117,
++      118,
++      0,
++      0
++     ],
++     "candidates": [
++      117,
++      118
++     ]
++    },
++    {
++     "routeSubrow": 23,
++     "group": 4,
++     "subrow": 6,
++     "command": [
++      3,
++      60,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 23,
++     "group": 4,
++     "subrow": 7,
++     "command": [
++      1,
++      0,
++      0,
++      0,
++      119,
++      120,
++      133,
++      109
++     ],
++     "candidates": [
++      119,
++      120,
++      133,
++      109
++     ]
++    },
++    {
++     "routeSubrow": 23,
++     "group": 4,
++     "subrow": 8,
++     "command": [
++      3,
++      10,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 23,
++     "group": 4,
++     "subrow": 9,
++     "command": [
++      1,
++      0,
++      0,
++      0,
++      47,
++      48,
++      49,
++      50
++     ],
++     "candidates": [
++      47,
++      48,
++      49,
++      50
++     ]
++    },
++    {
++     "routeSubrow": 24,
++     "command": [
++      1,
++      7826207,
++      40,
++      10,
++      0
++     ],
++     "layout": {
++      "id": 7826207,
++      "layer": "LVD_course_02_02",
++      "origin": [
++       35.35,
++       -0.1,
++       -54.2
++      ],
++      "type": 65
++     }
++    },
++    {
++     "routeSubrow": 25,
++     "command": [
++      1,
++      7826208,
++      10,
++      5,
++      0
++     ],
++     "layout": {
++      "id": 7826208,
++      "layer": "LVD_course_02_02",
++      "origin": [
++       7.9,
++       4.7,
++       -3.95
++      ],
++      "type": 65
++     }
++    }
++   ]
++  },
++  "642": {
++   "cfc": 642,
++   "zone": 832,
++   "instance": 62002,
++   "route": 3,
++   "limitMinutes": 60,
++   "gfateScript": 2883641,
++   "startText": 1,
++   "groups": [
++    21,
++    22,
++    23,
++    25,
++    24
++   ],
++   "steps": [
++    {
++     "routeSubrow": 0,
++     "command": [
++      7,
++      0,
++      0,
++      0,
++      0
++     ]
++    },
++    {
++     "routeSubrow": 1,
++     "command": [
++      1,
++      7854780,
++      30,
++      10,
++      0
++     ],
++     "layout": {
++      "id": 7854780,
++      "layer": "LVD_course_03_02",
++      "origin": [
++       -5.0,
++       10.5,
++       -9.9
++      ],
++      "type": 65
++     }
++    },
++    {
++     "routeSubrow": 2,
++     "command": [
++      3,
++      21,
++      0,
++      0,
++      0
++     ]
++    },
++    {
++     "routeSubrow": 2,
++     "group": 21,
++     "subrow": 0,
++     "command": [
++      2,
++      2,
++      0,
++      0,
++      2000,
++      2001,
++      2002,
++      2003
++     ],
++     "candidates": [
++      2000,
++      2001,
++      2002,
++      2003
++     ]
++    },
++    {
++     "routeSubrow": 2,
++     "group": 21,
++     "subrow": 1,
++     "command": [
++      3,
++      50,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 2,
++     "group": 21,
++     "subrow": 2,
++     "command": [
++      1,
++      0,
++      0,
++      0,
++      2004,
++      2008,
++      0,
++      0
++     ],
++     "candidates": [
++      2004,
++      2008
++     ]
++    },
++    {
++     "routeSubrow": 3,
++     "command": [
++      1,
++      7841094,
++      50,
++      10,
++      0
++     ],
++     "layout": {
++      "id": 7841094,
++      "layer": "LVD_course_03_02",
++      "origin": [
++       -6.8,
++       10.5,
++       -13.25
++      ],
++      "type": 65
++     }
++    },
++    {
++     "routeSubrow": 4,
++     "command": [
++      1,
++      7841107,
++      50,
++      10,
++      0
++     ],
++     "layout": {
++      "id": 7841107,
++      "layer": "LVD_course_03_02",
++      "origin": [
++       -14.5,
++       11.0,
++       -28.8
++      ],
++      "type": 65
++     }
++    },
++    {
++     "routeSubrow": 5,
++     "command": [
++      1,
++      7841122,
++      50,
++      10,
++      0
++     ],
++     "layout": {
++      "id": 7841122,
++      "layer": "LVD_course_03_02",
++      "origin": [
++       -49.35,
++       13.25,
++       -50.2
++      ],
++      "type": 65
++     }
++    },
++    {
++     "routeSubrow": 6,
++     "command": [
++      3,
++      22,
++      0,
++      0,
++      0
++     ]
++    },
++    {
++     "routeSubrow": 6,
++     "group": 22,
++     "subrow": 0,
++     "command": [
++      1,
++      0,
++      0,
++      0,
++      2010,
++      2011,
++      0,
++      0
++     ],
++     "candidates": [
++      2010,
++      2011
++     ]
++    },
++    {
++     "routeSubrow": 6,
++     "group": 22,
++     "subrow": 1,
++     "command": [
++      3,
++      30,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 6,
++     "group": 22,
++     "subrow": 2,
++     "command": [
++      1,
++      0,
++      0,
++      0,
++      2016,
++      2017,
++      0,
++      0
++     ],
++     "candidates": [
++      2016,
++      2017
++     ]
++    },
++    {
++     "routeSubrow": 6,
++     "group": 22,
++     "subrow": 3,
++     "command": [
++      3,
++      40,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 6,
++     "group": 22,
++     "subrow": 4,
++     "command": [
++      2,
++      1,
++      0,
++      0,
++      2083,
++      2084,
++      2085,
++      0
++     ],
++     "candidates": [
++      2083,
++      2084,
++      2085
++     ]
++    },
++    {
++     "routeSubrow": 6,
++     "group": 22,
++     "subrow": 5,
++     "command": [
++      1,
++      0,
++      0,
++      0,
++      2020,
++      2021,
++      0,
++      0
++     ],
++     "candidates": [
++      2020,
++      2021
++     ]
++    },
++    {
++     "routeSubrow": 7,
++     "command": [
++      1,
++      7841131,
++      30,
++      10,
++      0
++     ],
++     "layout": {
++      "id": 7841131,
++      "layer": "LVD_course_03_02",
++      "origin": [
++       -41.7,
++       12.8,
++       -70.16
++      ],
++      "type": 65
++     }
++    },
++    {
++     "routeSubrow": 8,
++     "command": [
++      1,
++      7841138,
++      40,
++      10,
++      0
++     ],
++     "layout": {
++      "id": 7841138,
++      "layer": "LVD_course_03_02",
++      "origin": [
++       -34.0,
++       13.48,
++       -71.46
++      ],
++      "type": 65
++     }
++    },
++    {
++     "routeSubrow": 9,
++     "command": [
++      3,
++      23,
++      0,
++      0,
++      0
++     ]
++    },
++    {
++     "routeSubrow": 9,
++     "group": 23,
++     "subrow": 0,
++     "command": [
++      1,
++      0,
++      0,
++      0,
++      2022,
++      2023,
++      0,
++      0
++     ],
++     "candidates": [
++      2022,
++      2023
++     ]
++    },
++    {
++     "routeSubrow": 9,
++     "group": 23,
++     "subrow": 1,
++     "command": [
++      3,
++      10,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 9,
++     "group": 23,
++     "subrow": 2,
++     "command": [
++      1,
++      0,
++      0,
++      0,
++      2029,
++      2030,
++      0,
++      0
++     ],
++     "candidates": [
++      2029,
++      2030
++     ]
++    },
++    {
++     "routeSubrow": 9,
++     "group": 23,
++     "subrow": 3,
++     "command": [
++      3,
++      20,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 9,
++     "group": 23,
++     "subrow": 4,
++     "command": [
++      1,
++      0,
++      0,
++      0,
++      2042,
++      2044,
++      2089,
++      0
++     ],
++     "candidates": [
++      2042,
++      2044,
++      2089
++     ]
++    },
++    {
++     "routeSubrow": 9,
++     "group": 23,
++     "subrow": 5,
++     "command": [
++      3,
++      10,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 9,
++     "group": 23,
++     "subrow": 6,
++     "command": [
++      1,
++      0,
++      0,
++      0,
++      2087,
++      2088,
++      0,
++      0
++     ],
++     "candidates": [
++      2087,
++      2088
++     ]
++    },
++    {
++     "routeSubrow": 9,
++     "group": 23,
++     "subrow": 7,
++     "command": [
++      3,
++      30,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 9,
++     "group": 23,
++     "subrow": 8,
++     "command": [
++      1,
++      0,
++      0,
++      0,
++      2090,
++      2046,
++      0,
++      0
++     ],
++     "candidates": [
++      2090,
++      2046
++     ]
++    },
++    {
++     "routeSubrow": 9,
++     "group": 23,
++     "subrow": 9,
++     "command": [
++      1,
++      0,
++      0,
++      0,
++      2091,
++      0,
++      0,
++      0
++     ],
++     "candidates": [
++      2091
++     ]
++    },
++    {
++     "routeSubrow": 10,
++     "command": [
++      1,
++      7841146,
++      30,
++      10,
++      0
++     ],
++     "layout": {
++      "id": 7841146,
++      "layer": "LVD_course_03_02",
++      "origin": [
++       49.2,
++       -3.4,
++       -73.6
++      ],
++      "type": 65
++     }
++    },
++    {
++     "routeSubrow": 11,
++     "command": [
++      1,
++      7841147,
++      50,
++      30,
++      0
++     ],
++     "layout": {
++      "id": 7841147,
++      "layer": "LVD_course_03_02",
++      "origin": [
++       65.4,
++       4.6,
++       -38.6
++      ],
++      "type": 65
++     }
++    },
++    {
++     "routeSubrow": 12,
++     "command": [
++      7,
++      2,
++      0,
++      0,
++      0
++     ]
++    },
++    {
++     "routeSubrow": 13,
++     "command": [
++      4,
++      100,
++      1016306,
++      0,
++      0
++     ],
++     "text": 100
++    },
++    {
++     "routeSubrow": 14,
++     "command": [
++      3,
++      25,
++      0,
++      0,
++      0
++     ]
++    },
++    {
++     "routeSubrow": 14,
++     "group": 25,
++     "subrow": 0,
++     "command": [
++      3,
++      30,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 14,
++     "group": 25,
++     "subrow": 1,
++     "command": [
++      1,
++      0,
++      0,
++      1,
++      2095,
++      2096,
++      2097,
++      2098
++     ],
++     "candidates": [
++      2095,
++      2096,
++      2097,
++      2098
++     ]
++    },
++    {
++     "routeSubrow": 14,
++     "group": 25,
++     "subrow": 2,
++     "command": [
++      3,
++      20,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 14,
++     "group": 25,
++     "subrow": 3,
++     "command": [
++      1,
++      0,
++      0,
++      1,
++      2099,
++      2100,
++      2101,
++      2102
++     ],
++     "candidates": [
++      2099,
++      2100,
++      2101,
++      2102
++     ]
++    },
++    {
++     "routeSubrow": 14,
++     "group": 25,
++     "subrow": 4,
++     "command": [
++      3,
++      20,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 14,
++     "group": 25,
++     "subrow": 5,
++     "command": [
++      1,
++      0,
++      0,
++      1,
++      2115,
++      2116,
++      2117,
++      2118
++     ],
++     "candidates": [
++      2115,
++      2116,
++      2117,
++      2118
++     ]
++    },
++    {
++     "routeSubrow": 14,
++     "group": 25,
++     "subrow": 6,
++     "command": [
++      3,
++      20,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 14,
++     "group": 25,
++     "subrow": 7,
++     "command": [
++      1,
++      0,
++      0,
++      1,
++      2160,
++      2120,
++      2123,
++      2124
++     ],
++     "candidates": [
++      2160,
++      2120,
++      2123,
++      2124
++     ]
++    },
++    {
++     "routeSubrow": 14,
++     "group": 25,
++     "subrow": 8,
++     "command": [
++      3,
++      20,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 14,
++     "group": 25,
++     "subrow": 9,
++     "command": [
++      1,
++      0,
++      0,
++      1,
++      2103,
++      2104,
++      2125,
++      2127
++     ],
++     "candidates": [
++      2103,
++      2104,
++      2125,
++      2127
++     ]
++    },
++    {
++     "routeSubrow": 14,
++     "group": 25,
++     "subrow": 10,
++     "command": [
++      1,
++      0,
++      0,
++      0,
++      2156,
++      2119,
++      0,
++      0
++     ],
++     "candidates": [
++      2156,
++      2119
++     ]
++    },
++    {
++     "routeSubrow": 14,
++     "group": 25,
++     "subrow": 11,
++     "command": [
++      3,
++      20,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 14,
++     "group": 25,
++     "subrow": 12,
++     "command": [
++      1,
++      0,
++      0,
++      1,
++      2126,
++      2157,
++      2122,
++      0
++     ],
++     "candidates": [
++      2126,
++      2157,
++      2122
++     ]
++    },
++    {
++     "routeSubrow": 14,
++     "group": 25,
++     "subrow": 13,
++     "command": [
++      3,
++      20,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 14,
++     "group": 25,
++     "subrow": 14,
++     "command": [
++      1,
++      0,
++      0,
++      0,
++      2159,
++      2109,
++      0,
++      0
++     ],
++     "candidates": [
++      2159,
++      2109
++     ]
++    },
++    {
++     "routeSubrow": 14,
++     "group": 25,
++     "subrow": 15,
++     "command": [
++      3,
++      20,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 14,
++     "group": 25,
++     "subrow": 16,
++     "command": [
++      1,
++      0,
++      0,
++      1,
++      2110,
++      2128,
++      2161,
++      0
++     ],
++     "candidates": [
++      2110,
++      2128,
++      2161
++     ]
++    },
++    {
++     "routeSubrow": 14,
++     "group": 25,
++     "subrow": 17,
++     "command": [
++      1,
++      0,
++      0,
++      0,
++      2105,
++      2081,
++      0,
++      0
++     ],
++     "candidates": [
++      2105,
++      2081
++     ]
++    },
++    {
++     "routeSubrow": 14,
++     "group": 25,
++     "subrow": 18,
++     "command": [
++      3,
++      30,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 14,
++     "group": 25,
++     "subrow": 19,
++     "command": [
++      1,
++      0,
++      0,
++      1,
++      2107,
++      2108,
++      2158,
++      0
++     ],
++     "candidates": [
++      2107,
++      2108,
++      2158
++     ]
++    },
++    {
++     "routeSubrow": 14,
++     "group": 25,
++     "subrow": 20,
++     "command": [
++      4,
++      1,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 15,
++     "command": [
++      2,
++      7841155,
++      300,
++      25,
++      0
++     ],
++     "layout": {
++      "id": 7841155,
++      "layer": "LVD_course_03_02",
++      "origin": [
++       52.4,
++       15.1,
++       -42.5
++      ],
++      "type": 40
++     }
++    },
++    {
++     "routeSubrow": 16,
++     "command": [
++      6,
++      25,
++      0,
++      0,
++      0
++     ]
++    },
++    {
++     "routeSubrow": 17,
++     "command": [
++      2,
++      7841155,
++      20,
++      0,
++      0
++     ],
++     "layout": {
++      "id": 7841155,
++      "layer": "LVD_course_03_02",
++      "origin": [
++       52.4,
++       15.1,
++       -42.5
++      ],
++      "type": 40
++     }
++    },
++    {
++     "routeSubrow": 18,
++     "command": [
++      7,
++      3,
++      0,
++      0,
++      0
++     ]
++    },
++    {
++     "routeSubrow": 19,
++     "command": [
++      4,
++      101,
++      1016306,
++      0,
++      0
++     ],
++     "text": 101
++    },
++    {
++     "routeSubrow": 20,
++     "command": [
++      7,
++      1,
++      0,
++      0,
++      0
++     ]
++    },
++    {
++     "routeSubrow": 21,
++     "command": [
++      1,
++      7841148,
++      60,
++      10,
++      0
++     ],
++     "layout": {
++      "id": 7841148,
++      "layer": "LVD_course_03_02",
++      "origin": [
++       52.4,
++       15.1,
++       -42.5
++      ],
++      "type": 65
++     }
++    },
++    {
++     "routeSubrow": 22,
++     "command": [
++      1,
++      7841149,
++      60,
++      10,
++      0
++     ],
++     "layout": {
++      "id": 7841149,
++      "layer": "LVD_course_03_02",
++      "origin": [
++       25.7,
++       15.4,
++       -53.1
++      ],
++      "type": 65
++     }
++    },
++    {
++     "routeSubrow": 23,
++     "command": [
++      3,
++      24,
++      0,
++      0,
++      0
++     ]
++    },
++    {
++     "routeSubrow": 23,
++     "group": 24,
++     "subrow": 0,
++     "command": [
++      2,
++      2,
++      0,
++      0,
++      2051,
++      2052,
++      2053,
++      2054
++     ],
++     "candidates": [
++      2051,
++      2052,
++      2053,
++      2054
++     ]
++    },
++    {
++     "routeSubrow": 23,
++     "group": 24,
++     "subrow": 1,
++     "command": [
++      3,
++      10,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 23,
++     "group": 24,
++     "subrow": 2,
++     "command": [
++      2,
++      2,
++      0,
++      0,
++      2055,
++      2056,
++      2057,
++      2058
++     ],
++     "candidates": [
++      2055,
++      2056,
++      2057,
++      2058
++     ]
++    },
++    {
++     "routeSubrow": 23,
++     "group": 24,
++     "subrow": 3,
++     "command": [
++      3,
++      10,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 23,
++     "group": 24,
++     "subrow": 4,
++     "command": [
++      1,
++      0,
++      0,
++      0,
++      2059,
++      2060,
++      2061,
++      2072
++     ],
++     "candidates": [
++      2059,
++      2060,
++      2061,
++      2072
++     ]
++    },
++    {
++     "routeSubrow": 23,
++     "group": 24,
++     "subrow": 5,
++     "command": [
++      3,
++      10,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 23,
++     "group": 24,
++     "subrow": 6,
++     "command": [
++      1,
++      0,
++      0,
++      0,
++      2067,
++      2068,
++      2073,
++      2069
++     ],
++     "candidates": [
++      2067,
++      2068,
++      2073,
++      2069
++     ]
++    },
++    {
++     "routeSubrow": 23,
++     "group": 24,
++     "subrow": 7,
++     "command": [
++      3,
++      70,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 23,
++     "group": 24,
++     "subrow": 8,
++     "command": [
++      1,
++      0,
++      0,
++      0,
++      2070,
++      2071,
++      2092,
++      0
++     ],
++     "candidates": [
++      2070,
++      2071,
++      2092
++     ]
++    },
++    {
++     "routeSubrow": 23,
++     "group": 24,
++     "subrow": 9,
++     "command": [
++      3,
++      10,
++      0,
++      0,
++      0,
++      0,
++      0,
++      0
++     ],
++     "candidates": []
++    },
++    {
++     "routeSubrow": 23,
++     "group": 24,
++     "subrow": 10,
++     "command": [
++      1,
++      0,
++      0,
++      0,
++      2093,
++      2094,
++      0,
++      0
++     ],
++     "candidates": [
++      2093,
++      2094
++     ]
++    },
++    {
++     "routeSubrow": 24,
++     "command": [
++      1,
++      7841150,
++      40,
++      10,
++      0
++     ],
++     "layout": {
++      "id": 7841150,
++      "layer": "LVD_course_03_02",
++      "origin": [
++       39.0,
++       -1.9,
++       -58.1
++      ],
++      "type": 65
++     }
++    },
++    {
++     "routeSubrow": 25,
++     "command": [
++      1,
++      7841151,
++      40,
++      10,
++      0
++     ],
++     "layout": {
++      "id": 7841151,
++      "layer": "LVD_course_03_02",
++      "origin": [
++       45.8,
++       -0.6,
++       -23.1
++      ],
++      "type": 65
++     }
++    },
++    {
++     "routeSubrow": 26,
++     "command": [
++      1,
++      7841152,
++      10,
++      5,
++      0
++     ],
++     "layout": {
++      "id": 7841152,
++      "layer": "LVD_course_03_02",
++      "origin": [
++       7.8,
++       4.7,
++       -3.4
++      ],
++      "type": 65
++     }
++    }
++   ]
++  }
++ }
++}
