@@ -181,3 +181,4 @@
 |紅蓮 68080 至 68081|已交離線重播，實機 OPEN|[三組擊殺與兩次交件](sb-base/68080-service/STATUS.md)|
 |漆黑 68836 與 68837|已交靜態核對，實機 OPEN|[靈光衛雙前置](shb-base/68836-intro/STATUS.md)|
 |2.0 實機支援|進行中|[24 項查核與三城清單](live-support/STATUS.md)|
+|2.0 A1、A16|已交預設關閉修補，實機 OPEN|[編號與物件位置](live-support/targets/STATUS.md)|
