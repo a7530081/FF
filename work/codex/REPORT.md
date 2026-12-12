@@ -275,3 +275,4 @@ Quests 55/55、Python 67/67、61/61、12/12，四組戰鬥樣本同 09。清單 
 25 系統 retainers：逐項重播及實機缺口見 systems/solo-round2/retainers/。未部署。
 25 系統 emotes：逐項重播及實機缺口見 systems/solo-round2/emotes/。未部署。
 25 系統 collection：逐項重播及實機缺口見 systems/solo-round2/collection/。未部署。
+25 系統 treasure：逐項重播及實機缺口見 systems/solo-round2/treasure/。未部署。

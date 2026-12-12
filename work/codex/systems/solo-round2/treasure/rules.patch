@@ -1,0 +1,26 @@
+diff --git a/treasure.py b/treasure.py
+new file mode 100644
+--- /dev/null
++++ b/treasure.py
+@@ -0,0 +1,21 @@
++class MapHunt:
++    def __init__(self,enabled=False):
++        self.enabled=enabled;self.current=None;self.phase="none"
++    def decipher(self,rank,sub,rank_rows,spots,bag):
++        if not self.enabled:raise PermissionError("disabled")
++        if self.current is not None or (rank,sub) not in spots:raise ValueError("another map or invalid spot")
++        r=rank_rows[rank];item=r["ItemName"]
++        if bag.get(item,0)<1 or r["KeyItemName"]<=0:raise ValueError("no map")
++        bag[item]-=1
++        self.current=(spots[rank,sub]["Location"],r["KeyItemName"])
++        self.phase="map"
++        return self.current[1]
++    def dig(self,confirmed_level):
++        if self.current is None or self.phase!="map" or self.current[0]!=confirmed_level:return False
++        self.phase="chest";return True
++    def open(self):
++        if self.phase!="chest":return False
++        self.phase="encounter";return True
++    def claim(self,won,capacity_ok):
++        if self.phase!="encounter" or not won or not capacity_ok:return False
++        self.current=None;self.phase="none";return True

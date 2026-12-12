@@ -60,3 +60,4 @@
 |2.3 retainers|已交預設關閉提案|[資料、驗收與待驗](systems/solo-round2/retainers/README.md)|
 |2.3 emotes|已交預設關閉提案|[資料、驗收與待驗](systems/solo-round2/emotes/README.md)|
 |2.3 collection|已交預設關閉提案|[資料、驗收與待驗](systems/solo-round2/collection/README.md)|
+|2.3 treasure|已交預設關閉提案|[資料、驗收與待驗](systems/solo-round2/treasure/README.md)|
