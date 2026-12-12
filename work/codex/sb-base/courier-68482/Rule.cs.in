@@ -1,0 +1,77 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    private bool portflowEnabled;
+    public void AttachPortFlow(bool enabled=false)=>portflowEnabled=enabled;
+    private bool PortFlowManaged(int id)=>portflowEnabled && id is 68482 or 68056 or 68058;
+    public sealed record PortFlowRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
+    private static readonly PortFlowRow[] PortFlowRows=[
+__ROWS__
+    ];
+    public sealed record PortFlowVisit(RouteKey Key,string Event,PortFlowRow Row,int Area,int Count,bool? Prior,
+        bool? Confirmed,bool? Cancelled,int? Item=null,int? Received=null,int? Trade=null,int? Follow=null,
+        int? Menu=null,int? Movie=null,int? Range=null,bool? Defeated=null,int? Choice=null);
+    public QuestOutcome VisitPortFlow(Operation op,PortFlowVisit e,Func<RouteKey,PortFlowVisit?>? current,bool enabled=false)
+    {
+        var k=e.Key;var x=e.Row;
+        QuestOutcome No()=>Refuse("portflow",k.Quest,"missing-proof");
+        bool claim=x.Stage==255;
+        bool battle=x.Id==68056 && x.Stage==6;
+        var exchange=(x.Id,x.Stage) switch {
+            (68482,1)=>(2002379,2002174,3,4),
+            (68482,2)=>(2002174,2002175,13,14),
+            (68482,255)=>(2002175,0,20,21),
+            (68058,5)=>(0,2002178,0,0),
+            (68058,255)=>(2002178,0,42,43),
+            _=>(0,0,0,0)
+        };
+        if((e.Item??0,e.Received??0,e.Trade??0,e.Follow??0)!=exchange ||
+           e.Item==0 || e.Received==0 || e.Trade==0 || e.Follow==0 ||
+           (x.Id==68482 && x.Stage==1 && x.Actor!=1020222))return No();
+        if(!enabled || !PortFlowManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
+           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
+           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
+           e.Area!=x.Territory || x.Id!=k.Quest || !PortFlowRows.Contains(x) ||
+           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
+           (x.Id==68056 && x.Stage==4?e.Menu is not (1 or 2):e.Menu!=null) ||
+           (x.Id==68056 && x.Stage==7?e.Movie!=1493:e.Movie!=null) ||
+           (x.Kind==5?e.Defeated!=true:e.Defeated!=null) ||
+           (battle?e.Range!=6869459:e.Range!=null))return No();
+        return store.Mutate(op,new{kind="portflow",e},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var log=LogOf(c);
+            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
+               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
+               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
+            var seen=p.Credited??[];
+            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
+            if(p.Counters.GetValueOrDefault("UI8BH")!=(e.Item is 2002174 or 2002175 or 2002178?1:0))return No();
+            if(claim){
+                if(e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
+                return PayPortFlow(c,k.Quest,x.Actor,e.Choice!.Value,true);
+            }
+            string counter=x.Id==68058 && x.Stage==1?"UI8AH":"UI8AL";
+            if(e.Count!=seen.Count(i=>i>0) || p.Counters.GetValueOrDefault(counter)!=e.Count)return No();
+            if(x.Kind==1 && !(x.Actor>=2000000?step.TargetEobjs:step.TargetNpcs).Contains(x.Actor))return No();
+            if(x.Kind==10){
+                if(!seen.SetEquals([-k.Attempt]))return No();
+                seen.Add(0);
+            }else{
+                if(battle && !seen.Contains(0))return No();
+                if(!seen.Add(x.Level))return No();
+                seen.Add(-k.Attempt);
+                int need=battle?2:counter=="UI8AH"?3:1;
+                if(e.Count+1<need){
+                    p.Credited=seen;
+                    p.Counters[counter]=e.Count+1;
+                }else{
+                    QuestRules.Advance(q,p);
+                    p.Credited=[-k.Attempt];
+                    if(e.Received!=null)p.Counters["UI8BH"]=1;
+                }
+            }
+            return new QuestOutcome("portflow",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+        });
+    }
+}

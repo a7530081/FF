@@ -1,0 +1,104 @@
+diff --git a/src/Reimagined.Runs/EventPortFlow.cs b/src/Reimagined.Runs/EventPortFlow.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/EventPortFlow.cs
+@@ -0,0 +1,99 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    private bool portflowEnabled;
++    public void AttachPortFlow(bool enabled=false)=>portflowEnabled=enabled;
++    private bool PortFlowManaged(int id)=>portflowEnabled && id is 68482 or 68056 or 68058;
++    public sealed record PortFlowRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
++    private static readonly PortFlowRow[] PortFlowRows=[
++        new(68482,1,1,1,1020222,6843981,6843986,1,0,628),
++        new(68482,1,2,1,1020221,6843974,6843986,2,0,628),
++        new(68482,1,3,1,1020223,6843980,6843986,3,0,628),
++        new(68482,2,8,1,1023084,6973187,6973187,1,0,639),
++        new(68482,255,14,1,1020519,6843948,6843948,0,21,614),
++        new(68056,1,2,1,1020520,6843949,6843949,1,0,614),
++        new(68056,2,5,1,2007923,6843995,6844003,1,0,614),
++        new(68056,3,9,1,2007924,6843997,6844004,1,0,614),
++        new(68056,4,13,1,1020228,6843999,6843999,1,0,614),
++        new(68056,5,17,1,1020230,6844001,6844005,1,0,614),
++        new(68056,6,24,10,5000000,6869459,6844005,0,0,614),
++        new(68056,6,25,5,7561,6848182,6844005,0,0,614),
++        new(68056,6,26,5,7561,6869167,6844005,0,0,614),
++        new(68056,7,34,1,1020273,6869172,6869175,1,0,614),
++        new(68056,255,38,1,1020520,6843949,6843949,0,42,614),
++        new(68058,1,4,1,1019285,6844069,6844069,0,0,614),
++        new(68058,1,5,1,1019286,6844070,6844070,0,0,614),
++        new(68058,1,6,1,1019287,6844072,6844072,0,0,614),
++        new(68058,2,12,1,1023083,6973171,6973171,1,0,614),
++        new(68058,3,18,1,1020237,6850060,6850060,1,0,614),
++        new(68058,4,24,1,1020238,6850062,6850062,1,0,614),
++        new(68058,5,30,1,2007931,6850077,6850078,1,0,614),
++        new(68058,255,36,1,1020239,6850073,6850073,0,43,614),
++    ];
++    public sealed record PortFlowVisit(RouteKey Key,string Event,PortFlowRow Row,int Area,int Count,bool? Prior,
++        bool? Confirmed,bool? Cancelled,int? Item=null,int? Received=null,int? Trade=null,int? Follow=null,
++        int? Menu=null,int? Movie=null,int? Range=null,bool? Defeated=null,int? Choice=null);
++    public QuestOutcome VisitPortFlow(Operation op,PortFlowVisit e,Func<RouteKey,PortFlowVisit?>? current,bool enabled=false)
++    {
++        var k=e.Key;var x=e.Row;
++        QuestOutcome No()=>Refuse("portflow",k.Quest,"missing-proof");
++        bool claim=x.Stage==255;
++        bool battle=x.Id==68056 && x.Stage==6;
++        var exchange=(x.Id,x.Stage) switch {
++            (68482,1)=>(2002379,2002174,3,4),
++            (68482,2)=>(2002174,2002175,13,14),
++            (68482,255)=>(2002175,0,20,21),
++            (68058,5)=>(0,2002178,0,0),
++            (68058,255)=>(2002178,0,42,43),
++            _=>(0,0,0,0)
++        };
++        if((e.Item??0,e.Received??0,e.Trade??0,e.Follow??0)!=exchange ||
++           e.Item==0 || e.Received==0 || e.Trade==0 || e.Follow==0 ||
++           (x.Id==68482 && x.Stage==1 && x.Actor!=1020222))return No();
++        if(!enabled || !PortFlowManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
++           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
++           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
++           e.Area!=x.Territory || x.Id!=k.Quest || !PortFlowRows.Contains(x) ||
++           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
++           (x.Id==68056 && x.Stage==4?e.Menu is not (1 or 2):e.Menu!=null) ||
++           (x.Id==68056 && x.Stage==7?e.Movie!=1493:e.Movie!=null) ||
++           (x.Kind==5?e.Defeated!=true:e.Defeated!=null) ||
++           (battle?e.Range!=6869459:e.Range!=null))return No();
++        return store.Mutate(op,new{kind="portflow",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
++               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
++            var seen=p.Credited??[];
++            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
++            if(p.Counters.GetValueOrDefault("UI8BH")!=(e.Item is 2002174 or 2002175 or 2002178?1:0))return No();
++            if(claim){
++                if(e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
++                return PayPortFlow(c,k.Quest,x.Actor,e.Choice!.Value,true);
++            }
++            string counter=x.Id==68058 && x.Stage==1?"UI8AH":"UI8AL";
++            if(e.Count!=seen.Count(i=>i>0) || p.Counters.GetValueOrDefault(counter)!=e.Count)return No();
++            if(x.Kind==1 && !(x.Actor>=2000000?step.TargetEobjs:step.TargetNpcs).Contains(x.Actor))return No();
++            if(x.Kind==10){
++                if(!seen.SetEquals([-k.Attempt]))return No();
++                seen.Add(0);
++            }else{
++                if(battle && !seen.Contains(0))return No();
++                if(!seen.Add(x.Level))return No();
++                seen.Add(-k.Attempt);
++                int need=battle?2:counter=="UI8AH"?3:1;
++                if(e.Count+1<need){
++                    p.Credited=seen;
++                    p.Counters[counter]=e.Count+1;
++                }else{
++                    QuestRules.Advance(q,p);
++                    p.Credited=[-k.Attempt];
++                    if(e.Received!=null)p.Counters["UI8BH"]=1;
++                }
++            }
++            return new QuestOutcome("portflow",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++    }
++}
