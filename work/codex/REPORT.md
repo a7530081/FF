@@ -1349,3 +1349,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [張望與船身檢查](sb-base/ship-68607/STATUS.md)　1,266 項檢查含 924 次預期拒絕，18 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。
 
 [重複交談與三人會談](sb-base/council-68718/STATUS.md)　6,800 項檢查含 5,252 次預期拒絕，52 次領獎含 0 次 HQ，8 次檔案操作重試。實機 OPEN。
+
+[紅蓮末 31 站合驗](sb-base/last-coverage/STATUS.md)　307 份合編。28,472 項檢查含 21,544 次預期拒絕，287 次領獎含 92 次 HQ，3 次檔案操作重試。六站與實機 OPEN。
