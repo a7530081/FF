@@ -1,0 +1,63 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    private bool gatetrailEnabled;
+    public void AttachGateTrail(bool enabled=false)=>gatetrailEnabled=enabled;
+    private bool GateTrailManaged(int id)=>gatetrailEnabled && id is 68082 or 68084 or 68499;
+    public sealed record GateTrailRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
+    private static readonly GateTrailRow[] GateTrailRows=[
+__ROWS__
+    ];
+    public sealed record GateTrailVisit(RouteKey Key,string Event,GateTrailRow Row,int Area,int Count,bool? Prior,
+        bool? Confirmed,bool? Cancelled,int? Movie=null,int? Picture=null,int? Second=null,int? Menu=null,
+        bool? Defeated=null,int? Choice=null);
+    public QuestOutcome VisitGateTrail(Operation op,GateTrailVisit e,Func<RouteKey,GateTrailVisit?>? current,bool enabled=false)
+    {
+        var k=e.Key;var x=e.Row;
+        QuestOutcome No()=>Refuse("gatetrail",k.Quest,"missing-proof");
+        bool claim=x.Stage==255;
+        bool watch=x.Id==68082 && x.Stage==4;
+        bool group=watch || x.Id==68499 && x.Stage==1;
+        int? movie=(x.Id,x.Stage) switch { (68082,1)=>1477,(68084,3)=>1479,_=>null };
+        if(!enabled || !GateTrailManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
+           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
+           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
+           e.Area!=x.Territory || x.Id!=k.Quest || !GateTrailRows.Contains(x) ||
+           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
+           (x.Kind==5?e.Defeated!=true:e.Defeated!=null) || e.Movie!=movie ||
+           (claim && x.Id==68499?e.Menu is not (1 or 2) || e.Picture!=561 || e.Second!=562:
+             e.Menu!=null || e.Picture!=null || e.Second!=null))return No();
+        return store.Mutate(op,new{kind="gatetrail",e},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var log=LogOf(c);
+            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
+               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
+               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
+            var seen=p.Credited??[];
+            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
+            if(claim){
+                if(e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
+                return PayGateTrail(c,k.Quest,x.Actor,e.Choice!.Value,true);
+            }
+            if(e.Count!=seen.Count(i=>i>0) || p.Counters.GetValueOrDefault("UI8AL")!=e.Count)return No();
+            if(x.Kind==1 && !step.TargetNpcs.Contains(x.Actor))return No();
+            if(watch && x.Kind==1){
+                if(!seen.SetEquals([-k.Attempt]))return No();
+                seen.Add(0);
+            }else{
+                if(watch && !seen.Contains(0))return No();
+                if(!seen.Add(x.Level))return No();
+                seen.Add(-k.Attempt);
+                if(group && e.Count<2){
+                    p.Credited=seen;
+                    p.Counters["UI8AL"]=e.Count+1;
+                }else{
+                    QuestRules.Advance(q,p);
+                    p.Credited=[-k.Attempt];
+                }
+            }
+            return new QuestOutcome("gatetrail",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+        });
+    }
+}
