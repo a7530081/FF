@@ -1,0 +1,72 @@
+diff --git a/src/Reimagined.Runs/EventFourItems.cs b/src/Reimagined.Runs/EventFourItems.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/EventFourItems.cs
+@@ -0,0 +1,67 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    private bool fouritemsEnabled;
++    public void AttachFourItems(bool enabled=false)=>fouritemsEnabled=enabled;
++    private bool FourItemsManaged(int id)=>fouritemsEnabled && id is 68871;
++    public sealed record FourItemsRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
++    private static readonly FourItemsRow[] FourItemsRows=[
++        new(68871,1,1,1,1029238,7944489,7944489,1,0,817),
++        new(68871,2,3,1,1030944,7984468,7984468,1,0,817),
++        new(68871,3,6,8,2009887,7944521,7944525,1,0,817),
++        new(68871,3,8,8,2009888,7944522,7944525,2,0,817),
++        new(68871,3,10,8,2009889,7944523,7944525,3,0,817),
++        new(68871,3,12,8,2009890,7944524,7944525,4,0,817),
++        new(68871,4,15,1,1029241,7944515,7944515,1,0,817),
++        new(68871,5,17,1,1030946,7984470,7984470,1,0,817),
++        new(68871,255,25,1,1029240,7944517,7944517,0,30,817),
++    ];
++    public sealed record FourReceipt(RouteKey Key,string Event,FourItemsRow Row,int Area,int Count,bool? Prior,
++        bool? Confirmed,bool? Cancelled,int? Menu=null,bool? Agreed=null,int? Tool=null,
++        int? Item=null,int? Qty=null,int? Choice=null);
++    public QuestOutcome VisitFourItems(Operation op,FourReceipt e,Func<RouteKey,FourReceipt?>? current,bool enabled=false)
++    {
++        var k=e.Key;var x=e.Row;
++        QuestOutcome No()=>Refuse("fouritems",k.Quest,"missing-proof");
++        bool claim=x.Stage==255;
++        bool collect=x.Stage==3,trade=x.Stage==4;
++        if(!enabled || !FourItemsManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
++           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
++           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
++           e.Area!=x.Territory || x.Id!=k.Quest || !FourItemsRows.Contains(x) ||
++           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
++           (x.Stage==5?e.Menu!=4 || e.Agreed!=true:e.Menu!=null || e.Agreed!=null) ||
++           (collect?e.Tool!=2002552:e.Tool!=null) ||
++           (collect || trade?e.Item!=2002846 || e.Qty!=(trade?4:1):e.Item!=null || e.Qty!=null))return No();
++        return store.Mutate(op,new{kind="fouritems",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
++               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
++            var seen=p.Credited??[];
++            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
++            if(trade && p.Counters.GetValueOrDefault("UI8BH")!=4)return No();
++            if(claim){
++                if(e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
++                return PayFourItems(c,k.Quest,x.Actor,e.Choice!.Value,true);
++            }
++            if(!(x.Actor>=2000000?step.TargetEobjs:step.TargetNpcs).Contains(x.Actor))return No();
++            if(collect){
++                if(e.Count!=seen.Count(i=>i>0) || e.Count!=p.Counters.GetValueOrDefault("UI8AH") ||
++                   e.Count!=p.Counters.GetValueOrDefault("UI8DH") || !seen.Add(x.Actor))return No();
++                p.Counters["UI8AH"]=p.Counters["UI8DH"]=e.Count+1;
++                if(e.Count<3){
++                    p.Credited=seen;
++                    return new QuestOutcome("fouritems",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++                }
++            }else if(e.Count!=0)return No();
++            QuestRules.Advance(q,p);
++            p.Credited=[-k.Attempt];
++            if(collect)p.Counters["UI8BH"]=4;
++            if(trade)p.Counters["UI8BH"]=0;
++            return new QuestOutcome("fouritems",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++    }
++}

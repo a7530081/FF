@@ -1371,3 +1371,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [說話、搬運與交付](shb-base/forest-68861/STATUS.md)　6,576 項檢查含 5,064 次預期拒絕，72 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。
 
 [壁畫、遺跡與情報](shb-base/mural-68866/STATUS.md)　6,407 項檢查含 4,814 次預期拒絕，76 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。
+
+[四件交付與八個分支](shb-base/four-items-68871/STATUS.md)　3,624 項檢查含 2,904 次預期拒絕，24 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。
