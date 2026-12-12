@@ -1,0 +1,879 @@
+diff --git a/tests/ArrRound2/check.py b/tests/ArrRound2/check.py
+new file mode 100644
+--- /dev/null
++++ b/tests/ArrRound2/check.py
+@@ -0,0 +1,150 @@
++"""Run after applying all 25 proposals. Copy source before compiling; no package sources."""
++import hashlib, json, os, runpy, shutil, subprocess, sys, tempfile
++from pathlib import Path
++if not __debug__:raise RuntimeError("assertions required")
++HERE=Path(__file__).resolve().parent
++ROOT=HERE.parents[1]
++def read(p):return json.loads(p.read_bytes())
++def sha(p):return hashlib.sha256(p.read_bytes().replace(b'\r\n',b'\n')).hexdigest()
++def check(tree,sdk):
++    meta=read(HERE/'expected.json')
++    for name,digest in meta["files"].items():
++        assert sha(ROOT/name)==digest,name
++    for folder in ['src/Reimagined.Runs','data/original-client/duties','tools/quest-trials']:
++        shutil.copytree(ROOT/folder,tree/folder,ignore=shutil.ignore_patterns("obj","bin","__pycache__"))
++    base=tree/'data/original-client'
++    q=base/'quests'
++    q.mkdir()
++    for name in ('definitions-e25d.json','proposals/hw-300-definitions.json'):
++        p=q/name
++        p.parent.mkdir(exist_ok=True)
++        shutil.copyfile(ROOT/p.relative_to(tree),p)
++    duties=base/'duties'
++    index=read(duties/'index.json')
++    live=[r['cfc'] for r in index['duties']]
++    assert sorted(live)==meta['live']
++    for n,expected in meta['contracts'].items():
++        data=read(duties/f'cfc-{n}.json')
++        row=read(duties/f'result-contracts/{n}.json')
++        assert row==expected and row['registered'] is False and row['finalDeathBinding'] is None
++        assert int(n)==data['duty']['cfc']==row['cfc'] and row['territory']==data['duty']['territoryType']
++        assert int(n) not in live and bool(row['clearSequence'])==(int(n) not in (59,60,61))
++        if int(n) in (27,32,72,77,79,84):
++            assert data['layout']['source'].startswith("scenes/lgb/") and ".." not in data["layout"]["source"]
++    assert len(meta["contracts"])==17
++    fixture(tree)
++    checks={}
++    trials=tree/'tools/quest-trials'
++    for k,total in [('k2',2),('emote',13),('event_npc',3)]:
++        rows=read(trials/(k+'.json'))
++        assert len(rows)==total and all(r['enabled'] is False for r in rows)
++        f=runpy.run_path(str(trials/(k+'.py')))['evaluate']
++        for row in rows:cases(k,row,f)
++        checks[k]=len(rows)
++    if not meta['legacy']:
++        for n in (6,8,57):
++            row=read(trials/f'duty-candidates/{n}.json')
++            assert row['enabled'] is False and row['registered'] is False
++            assert all(x['status']=='OPEN' for x in row['candidates'])
++            if n==57:assert sorted(x['base'] for x in row['candidates'])==[246,434] and not read(duties/'cfc-57.json')['bosses']
++    cfg=tree/'offline.config'
++    cfg.write_text('<configuration><packageSources><clear/></packageSources></configuration>')
++    env={k:v for k,v in os.environ.items() if not k.startswith('OF_')}
++    env.update(DOTNET_CLI_HOME=str(tree/'cli'),NUGET_PACKAGES=str(tree/'nuget'),DOTNET_NOLOGO='1',DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1',DOTNET_CLI_TELEMETRY_OPTOUT='1')
++    def probe(name,arg):
++        sub=tree/name
++        sub.mkdir()
++        (sub/'Probe.csproj').write_text('<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType><ImplicitUsings>enable</ImplicitUsings></PropertyGroup><ItemGroup><ProjectReference Include="../src/Reimagined.Runs/Reimagined.Runs.csproj"/></ItemGroup></Project>')
++        shutil.copyfile(HERE/(name+'.cs.txt'),sub/'Program.cs')
++        def invoke(*args):
++            r=subprocess.run([sdk,*args],cwd=sub,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
++            if r.returncode:raise RuntimeError(r.stdout.decode('utf8','replace')[-1400:])
++            return r.stdout.decode('utf8','replace').splitlines()
++        invoke('restore','--configfile',cfg,'--disable-build-servers','-p:NuGetAudit=false')
++        return invoke('run','--no-restore','--disable-build-servers','-p:UseSharedCompilation=false','--',arg)
++    for name in ('replay','result-rule'):
++        lines=probe(name,tree)
++        checks[name]=sum(x.endswith('PASS') for x in lines)
++        assert checks[name]==17,lines
++    assert '94/94' in probe('definitions',q/'proposals/hw-300-definitions.json')[-1]
++    checks['definitions']=94
++    tmp=tree/'synthetic'
++    new=tmp/'data/original-client/duties'
++    shutil.copytree(duties,new)
++    for n in (6,8,11,57):index['duties'].append(dict(cfc=n,file=f'cfc-{n}.json'))
++    (new/'index.json').write_text(json.dumps(index),encoding='utf8')
++    shutil.copyfile(tree/'fixture-native.json',tmp/'selected-native.json')
++    lines=probe('bindings',tmp)
++    if meta['legacy']:assert sum('exactly once' in x for x in lines)==4
++    else:assert lines[-1]=='6/8/57 blocked, 11 synthetic once PASS'
++    checks['bindings']='legacy-only' if meta['legacy'] else lines[-1]
++    return checks
++def main():
++    sdk=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else ROOT/'work/engine_route/dotnet/dotnet.exe'
++    assert sdk.is_file()
++    (ROOT/"work/codex").mkdir(parents=True,exist_ok=True)
++    with tempfile.TemporaryDirectory(dir=ROOT/'work/codex') as tmp:
++        print(json.dumps(check(Path(tmp),sdk)))
++
++"""Project per-duty native result contracts into a private QuestCatalog input."""
++import json
++from pathlib import Path
++def fixture(root):
++    records = [json.loads(p.read_bytes()) for p in (root/"data/original-client/duties/result-contracts").glob("*.json")]
++    qids = {r["quest"] for r in records}
++    defs = json.loads((root/"data/original-client/quests/definitions-e25d.json").read_bytes())
++    selected = [q for q in defs["quests"] if q["questId"] in qids]
++    assert {q["questId"] for q in selected} == qids
++    (root/"fixture-native.json").write_text(json.dumps({"quests":selected,"aliases":{}},ensure_ascii=False),encoding="utf8")
++    for q in selected:
++        for s in q["steps"]:
++
++            matched = [r["cfc"] for r in records if r["quest"]==q["questId"] and s["seq"] in r["clearSequence"]]
++            if matched: s["type"] = "instance-entry"
++            if s["type"] != "instance-entry": continue
++            if len(matched)>1: raise ValueError("ambiguous result")
++            s["dutyClearCfcId"] = matched[0] if matched else 0
++    out=root/"fixture.json"
++    out.write_text(json.dumps({"quests":selected,"aliases":{}},ensure_ascii=False),encoding="utf8")
++
++def cases(key, r, f):
++    event={'quest':r['quest'],'seq':r['seq']}
++    if key=='k2':
++        for t in r['targets']:
++            event.update(actor=t['actor'],bits={},variables={})
++            assert f(r,event) is None
++            event['variables'][t['counter']]=t['minimum']
++            assert f(r,event) is None
++            r['enabled']=True
++            assert f(r,event) is False
++            event['variables'][t['counter']]-=1
++            assert f(r,event) is None
++            for bit in (False,True):
++                event['bits'][str(t['belowRequiresBitFalse'])]=bit
++                assert f(r,event) is (not bit)
++            assert f(r,dict(event,seq=-2)) is None
++            r['enabled']=False
++        return
++    a = r['actor'] if key=='event_npc' else r['targets'][0]
++    t = r.get('territory',140)
++    entity=dict(base=a,instance=141,kind='ENpc',territory=t,level=r.get('level',0))
++    event.update(territory=t,targetInstance=141,visibleInstances=[entity])
++    if key=='emote':
++        event['emote']=r['emotes'][0]
++    def invoke(e):
++        return f(r,e,set()) if key=='emote' else f(r,e)
++    assert invoke(event) is None
++    r['enabled']=True
++    assert invoke(event)==a
++    for changed in (dict(seq=-1),dict(quest=0),dict(territory=t+1),dict(targetInstance=142),
++                    dict(visibleInstances=[]),dict(visibleInstances=[entity,entity]),dict(visibleInstances=[dict(entity,kind='BNpc')])):
++        assert invoke(dict(event,**changed)) is None
++    if key=='emote':
++        assert invoke(dict(event,emote=0)) is None and f(r,event,{a}) is None
++    else:
++        assert invoke(dict(event,visibleInstances=[dict(entity,level=0)])) is None
++    r['enabled']=False
++
++
++
++if __name__=="__main__":main()
+diff --git a/tests/ArrRound2/expected.json b/tests/ArrRound2/expected.json
+new file mode 100644
+--- /dev/null
++++ b/tests/ArrRound2/expected.json
+@@ -0,0 +1,576 @@
++{
++  "files": {
++    "data/original-client/duties/cfc-11.json": "acf890b6f472ea8b627f01a8bf6d41d742641ab269df92bb3f82f257fe11d5b5",
++    "data/original-client/duties/cfc-15.json": "3af3ec29b242d9d9f22b49154964152d29bb95705c81e0f615da61b8e7727939",
++    "data/original-client/duties/cfc-16.json": "eb7e816da3752156050047a3f353a5e9baa645366f3708ca17397e2336451649",
++    "data/original-client/duties/cfc-27.json": "87465686a83b5adfe736dec920f1e19dcfd0b99de684cfb5a3b0338159ae3610",
++    "data/original-client/duties/cfc-32.json": "c68fdd8e40ded3d030583554f7d0848ba7f6e3816f9ca2ca0110079dcf2d356c",
++    "data/original-client/duties/cfc-57.json": "216e985ec48a1098eab351f78857d274a081ddd14e5b0c6057d88d80fedaa401",
++    "data/original-client/duties/cfc-58.json": "d8f32a17548e01a154aeab031be4756f05235ef0c8a8ab37c5e8d2f4210a8981",
++    "data/original-client/duties/cfc-59.json": "90ec4b28ad4f8f3f2e40b92f069659823d9ddf12d7adc98736fdddfbad4b9fef",
++    "data/original-client/duties/cfc-6.json": "ca807be21e7c90ad61e002c20657f91a3bbe44f177d244144fe5ed896a969448",
++    "data/original-client/duties/cfc-60.json": "8876eeb5e1a3350958a73fa7d7ae195edfbd9ffcb88c894ee38e42fce6502ac4",
++    "data/original-client/duties/cfc-61.json": "5e6d1add3d809f782e586ba41af06bc3b1b777074a1a65d9a72c82f0be532e5b",
++    "data/original-client/duties/cfc-72.json": "89088aace4e250a2059dd03fe42883077e38d7558d4405da0c5e7444903d9751",
++    "data/original-client/duties/cfc-77.json": "25e6d8c3434c1f433e973dff287e8dc6b0de6639fd81ee0417256c63a16d2e88",
++    "data/original-client/duties/cfc-79.json": "06b814b8b2492a65f295d428fa52b1656603115be186930681e757f618f75793",
++    "data/original-client/duties/cfc-8.json": "7e979d54f7ef8f1c2a8de545a1c0dfc469cafe8eda221f362b52f269066f9706",
++    "data/original-client/duties/cfc-830.json": "5f3ba0ed77f3563516e5f99b7658284dfa216cd140e317ddb2014a1103a7a233",
++    "data/original-client/duties/cfc-84.json": "141cb92d5e097f6855d444dfaef5bca01cb3725dc4b080aa15708144549e8bfa",
++    "data/original-client/duties/index.json": "4f6bb6d38fdf1659a3e1f29e87e33ea2f418027d5b721544d0d4cc0289f94ccd",
++    "data/original-client/duties/result-contracts/11.json": "a4e557a1b324cb4a7d5bdbfe6a9a3b9e23e51922e96a50826ebadd9eac03a005",
++    "data/original-client/duties/result-contracts/15.json": "055de4948a821d63cee8397c51c5470c93116eb39250fb2296d72c2c4923e3f7",
++    "data/original-client/duties/result-contracts/16.json": "b93bf40d1c726c3fd627ec0547f60ce9f76d5b3611099dcad1aedfdcb48efb2f",
++    "data/original-client/duties/result-contracts/27.json": "81bba2f36f2c5f5a86ae748c9f6dad6f9a30f71ef054c8eb6769944649e9290a",
++    "data/original-client/duties/result-contracts/32.json": "50256a23b064785932db4b94cf9697838e1de6cef9be02bc8e79e666f1a59e40",
++    "data/original-client/duties/result-contracts/57.json": "b57cc20b696c2b97f71ddebff815fc10467136712791f395bf2f27c7c71685f1",
++    "data/original-client/duties/result-contracts/58.json": "c0764a95e0fe27e34c71241adb5db139593fd0708419142f1db741e8a427b16e",
++    "data/original-client/duties/result-contracts/59.json": "54a84aa958b23b2b3bcd884ba5b6a3b99d576aa4740569e6f8e67669f1653316",
++    "data/original-client/duties/result-contracts/6.json": "6a20c347feb67f648c0efb9e09d00237cc304e610bbc1c1c22707cdd9651a8c6",
++    "data/original-client/duties/result-contracts/60.json": "cc8dd152f992475761818fcc6e822e2b22754e317537d2edcf30fa2491d4f854",
++    "data/original-client/duties/result-contracts/61.json": "73160532a4ae1ade136807330e038d01c7a8f6d387c800d51a2794f1d9498a09",
++    "data/original-client/duties/result-contracts/72.json": "96cc221c37c0af8b309209e2650dbb7dcf6c1fdce09b599038265a2813cd1089",
++    "data/original-client/duties/result-contracts/77.json": "bc3b2292663e737817d16db18ecec3b5573b55684918e8386955b6b3bfcb5fa9",
++    "data/original-client/duties/result-contracts/79.json": "bfb08ad9735d0f4cf4743c3c7e296f64435cbb19a20eb85b34dc213e1281e9cf",
++    "data/original-client/duties/result-contracts/8.json": "684cf95b04f9b9b877bcae0ec3040bb0f445d869db8c2767dad058c83d977861",
++    "data/original-client/duties/result-contracts/830.json": "47459ee74e6b98a9bc8a2fb67febf1d88f62c48b2c5a248d14ac7d53e55efa6e",
++    "data/original-client/duties/result-contracts/84.json": "6110b9c3181600bd374f5df047a64baa8b27efaa3ab3fd70ba6d0c1a5c7a7a6b",
++    "data/original-client/quests/definitions-e25d.json": "65ca8c7c8de53ab0fae90d6739b5960923ed85b1a0ef378c4a658a44cf0b4a66",
++    "data/original-client/quests/proposals/hw-300-definitions.json": "b23ac215bc4682a7f974b4fe30fd84aa686790465955fac0f55ad7b80486f300",
++    "data/original-client/spawns/encounters/1040.json": "ce971340022d3b1f912248e75f0cba7b8910f7004bb457ba274220e4790fe860",
++    "data/original-client/spawns/encounters/1041.json": "e03a695f3fd986cd7ce8ae910c72cfe8c7026e9def0811cc187a2c69a3618f79",
++    "src/Reimagined.Runs/DutyFinalBindings.cs": "f789a7443a8c0f6607ba26c275f50bdfe7b8c9e89d24f84a1563913157ae49d7",
++    "src/Reimagined.Runs/DutyQuestResults.cs": "46e741dd94e150bd51b4706562104c7f42dfa3309d06879c5559c95e89759a27",
++    "tools/quest-trials/duty-candidates/57.json": "6ae32908bccf1f14431ad9881a8f85a03d6ac644a3aede1eb9ff9ac7071bbe02",
++    "tools/quest-trials/duty-candidates/6.json": "165301aa3c8c14f0ad4df3d996c51a2da61e2bad479dc52217235bc7256ae711",
++    "tools/quest-trials/duty-candidates/8.json": "aa1992a03a63fabf4189eec46e4b27d3e15fac7dc5a930b7b1d87ab58e67cf1a",
++    "tools/quest-trials/emote.json": "066a04930215a5abb8322b670f90d471e20ffaa3f8adf692aede44ddf5b86ca8",
++    "tools/quest-trials/emote.py": "d5321208a9600cd0012c9ab5556dfd59c48b12c7c6f30b1924be9519faee11ec",
++    "tools/quest-trials/event_npc.json": "e4d36f7d4b5dd559c873c0f55a757ad444383ed84daa84a6dcfd36627e530a0d",
++    "tools/quest-trials/event_npc.py": "a8eeed57f1083ac05be66c91a7d481de8befc1b11ceca64e3d527fc8ab75c6e6",
++    "tools/quest-trials/k2.json": "414acc2051dae3b51ccc5e515564466c4e215e304f921a0e222f5bba6bc77d2b",
++    "tools/quest-trials/k2.py": "4b9f0de5c8baf47533e1334c7e6b3ee34818c0dc1af096b973c120f1d47396e3"
++  },
++  "live": [
++    1,
++    2,
++    3,
++    4,
++    56,
++    66
++  ],
++  "contracts": {
++    "11": {
++      "cfc": 11,
++      "territory": 1042,
++      "quest": 66488,
++      "sourceInstruction": "INSTANCEDUNGEON0",
++      "clearSequence": [
++        3
++      ],
++      "objectives": [
++        {
++          "seq": 3,
++          "result": 5010000,
++          "territories": [
++            1042
++          ],
++          "acceptsClear": true
++        },
++        {
++          "seq": 4,
++          "result": 5020000,
++          "territories": [
++            132
++          ],
++          "acceptsClear": false
++        }
++      ],
++      "partySize": 4,
++      "allowUndersized": true,
++      "finalDeathBinding": null,
++      "reason": "five same-name legacy final instances; final death cannot use name alone",
++      "registered": false
++    },
++    "15": {
++      "cfc": 15,
++      "territory": 1043,
++      "quest": 69409,
++      "sourceInstruction": "INSTANCEDUNGEON0",
++      "clearSequence": [
++        2
++      ],
++      "objectives": [
++        {
++          "seq": 2,
++          "result": 5010000,
++          "territories": [
++            1043
++          ],
++          "acceptsClear": true
++        }
++      ],
++      "partySize": 4,
++      "allowUndersized": true,
++      "finalDeathBinding": null,
++      "reason": "native final link empty; 1043 multi-stage duty, terminal actor/phase not proven",
++      "registered": false
++    },
++    "16": {
++      "cfc": 16,
++      "territory": 1044,
++      "quest": 70058,
++      "sourceInstruction": "INSTANCEDUNGEON0",
++      "clearSequence": [
++        2
++      ],
++      "objectives": [
++        {
++          "seq": 2,
++          "result": 5010000,
++          "territories": [
++            1044
++          ],
++          "acceptsClear": true
++        },
++        {
++          "seq": 3,
++          "result": 5020000,
++          "territories": [
++            1053
++          ],
++          "acceptsClear": false
++        },
++        {
++          "seq": 4,
++          "result": 5010000,
++          "territories": [
++            1048
++          ],
++          "acceptsClear": false
++        },
++        {
++          "seq": 5,
++          "result": 5020000,
++          "territories": [
++            1053
++          ],
++          "acceptsClear": false
++        },
++        {
++          "seq": 7,
++          "result": 5020000,
++          "territories": [
++            212
++          ],
++          "acceptsClear": false
++        }
++      ],
++      "partySize": 4,
++      "allowUndersized": true,
++      "finalDeathBinding": null,
++      "reason": "native final link empty; name repeats across 1044 stages; 830 separate duty",
++      "registered": false
++    },
++    "27": {
++      "cfc": 27,
++      "territory": 1062,
++      "quest": 65611,
++      "sourceInstruction": "INSTANCEDUNGEON0",
++      "clearSequence": [
++        4
++      ],
++      "objectives": [
++        {
++          "seq": 4,
++          "result": 5010000,
++          "territories": [
++            1062
++          ],
++          "acceptsClear": true
++        },
++        {
++          "seq": 5,
++          "result": 5020000,
++          "territories": [
++            155
++          ],
++          "acceptsClear": false
++        }
++      ],
++      "partySize": 4,
++      "allowUndersized": true,
++      "finalDeathBinding": null,
++      "reason": "no territory-specific runtime encounter; observations/layout cannot establish final and active duty actors",
++      "registered": false
++    },
++    "32": {
++      "cfc": 32,
++      "territory": 1063,
++      "quest": 65902,
++      "sourceInstruction": "INSTANCEDUNGEON0",
++      "clearSequence": [
++        3
++      ],
++      "objectives": [
++        {
++          "seq": 3,
++          "result": 5010000,
++          "territories": [
++            1063
++          ],
++          "acceptsClear": true
++        },
++        {
++          "seq": 4,
++          "result": 5020000,
++          "territories": [
++            156
++          ],
++          "acceptsClear": false
++        }
++      ],
++      "partySize": 4,
++      "allowUndersized": true,
++      "finalDeathBinding": null,
++      "reason": "no territory-specific runtime encounter; observations/layout cannot establish final and active duty actors",
++      "registered": false
++    },
++    "57": {
++      "cfc": 57,
++      "territory": 1046,
++      "quest": 66393,
++      "sourceInstruction": "INSTANCEDUNGEON0",
++      "clearSequence": [
++        2
++      ],
++      "objectives": [
++        {
++          "seq": 2,
++          "result": 5010000,
++          "territories": [
++            1046
++          ],
++          "acceptsClear": true
++        }
++      ],
++      "partySize": 4,
++      "allowUndersized": true,
++      "finalDeathBinding": null,
++      "reason": "candidate Titan name 1801 appears with two bases; native final link empty",
++      "registered": false
++    },
++    "58": {
++      "cfc": 58,
++      "territory": 1047,
++      "quest": 66055,
++      "sourceInstruction": "INSTANCEDUNGEON0",
++      "clearSequence": [
++        2
++      ],
++      "objectives": [
++        {
++          "seq": 2,
++          "result": 5010000,
++          "territories": [
++            1047
++          ],
++          "acceptsClear": true
++        },
++        {
++          "seq": 3,
++          "result": 5020000,
++          "territories": [
++            130
++          ],
++          "acceptsClear": false
++        }
++      ],
++      "partySize": 4,
++      "allowUndersized": true,
++      "finalDeathBinding": null,
++      "reason": "candidate Garuda name 1644 appears with two bases; native final link empty",
++      "registered": false
++    },
++    "59": {
++      "cfc": 59,
++      "territory": 292,
++      "quest": 65899,
++      "sourceInstruction": "Quest.InstanceContent",
++      "clearSequence": [],
++      "objectives": [],
++      "partySize": 8,
++      "allowUndersized": true,
++      "finalDeathBinding": null,
++      "reason": "no territory-specific runtime encounter; observations/layout cannot establish final and active duty actors",
++      "registered": false
++    },
++    "6": {
++      "cfc": 6,
++      "territory": 1040,
++      "quest": 66337,
++      "sourceInstruction": "INSTANCEDUNGEON0",
++      "clearSequence": [
++        2
++      ],
++      "objectives": [
++        {
++          "seq": 2,
++          "result": 5010000,
++          "territories": [
++            1040
++          ],
++          "acceptsClear": true
++        },
++        {
++          "seq": 3,
++          "result": 5020000,
++          "territories": [
++            148
++          ],
++          "acceptsClear": false
++        }
++      ],
++      "partySize": 4,
++      "allowUndersized": true,
++      "finalDeathBinding": null,
++      "reason": "native final name matches, but legacy base 255 disagrees with observed 14504",
++      "registered": false
++    },
++    "60": {
++      "cfc": 60,
++      "territory": 293,
++      "quest": 65899,
++      "sourceInstruction": "Quest.InstanceContent",
++      "clearSequence": [],
++      "objectives": [],
++      "partySize": 8,
++      "allowUndersized": true,
++      "finalDeathBinding": null,
++      "reason": "no territory-specific runtime encounter; observations/layout cannot establish final and active duty actors",
++      "registered": false
++    },
++    "61": {
++      "cfc": 61,
++      "territory": 294,
++      "quest": 65899,
++      "sourceInstruction": "Quest.InstanceContent",
++      "clearSequence": [],
++      "objectives": [],
++      "partySize": 8,
++      "allowUndersized": true,
++      "finalDeathBinding": null,
++      "reason": "no territory-specific runtime encounter; observations/layout cannot establish final and active duty actors",
++      "registered": false
++    },
++    "72": {
++      "cfc": 72,
++      "territory": 281,
++      "quest": 66897,
++      "sourceInstruction": "INSTANCEDUNGEON0",
++      "clearSequence": [
++        1
++      ],
++      "objectives": [
++        {
++          "seq": 1,
++          "result": 5010000,
++          "territories": [
++            281
++          ],
++          "acceptsClear": true
++        }
++      ],
++      "partySize": 8,
++      "allowUndersized": true,
++      "finalDeathBinding": null,
++      "reason": "no territory-specific runtime encounter; observations/layout cannot establish final and active duty actors",
++      "registered": false
++    },
++    "77": {
++      "cfc": 77,
++      "territory": 374,
++      "quest": 69421,
++      "sourceInstruction": "INSTANCEDUNGEON0",
++      "clearSequence": [
++        5
++      ],
++      "objectives": [
++        {
++          "seq": 5,
++          "result": 5010000,
++          "territories": [
++            374
++          ],
++          "acceptsClear": true
++        },
++        {
++          "seq": 6,
++          "result": 5020000,
++          "territories": [
++            152
++          ],
++          "acceptsClear": false
++        }
++      ],
++      "partySize": 8,
++      "allowUndersized": true,
++      "finalDeathBinding": null,
++      "reason": "no territory-specific runtime encounter; observations/layout cannot establish final and active duty actors",
++      "registered": false
++    },
++    "79": {
++      "cfc": 79,
++      "territory": 377,
++      "quest": 65620,
++      "sourceInstruction": "INSTANCEDUNGEON0",
++      "clearSequence": [
++        4
++      ],
++      "objectives": [
++        {
++          "seq": 4,
++          "result": 5010000,
++          "territories": [
++            377
++          ],
++          "acceptsClear": true
++        },
++        {
++          "seq": 5,
++          "result": 5020000,
++          "territories": [
++            155
++          ],
++          "acceptsClear": false
++        }
++      ],
++      "partySize": 8,
++      "allowUndersized": true,
++      "finalDeathBinding": null,
++      "reason": "no territory-specific runtime encounter; observations/layout cannot establish final and active duty actors",
++      "registered": false
++    },
++    "8": {
++      "cfc": 8,
++      "territory": 1041,
++      "quest": 66368,
++      "sourceInstruction": "INSTANCEDUNGEON0",
++      "clearSequence": [
++        3
++      ],
++      "objectives": [
++        {
++          "seq": 3,
++          "result": 5010000,
++          "territories": [
++            1041
++          ],
++          "acceptsClear": true
++        }
++      ],
++      "partySize": 4,
++      "allowUndersized": true,
++      "finalDeathBinding": null,
++      "reason": "three same-name legacy final instances, more than one observed base",
++      "registered": false
++    },
++    "830": {
++      "cfc": 830,
++      "territory": 1048,
++      "quest": 70058,
++      "sourceInstruction": "INSTANCEDUNGEON1",
++      "clearSequence": [
++        4
++      ],
++      "objectives": [
++        {
++          "seq": 2,
++          "result": 5010000,
++          "territories": [
++            1044
++          ],
++          "acceptsClear": false
++        },
++        {
++          "seq": 3,
++          "result": 5020000,
++          "territories": [
++            1053
++          ],
++          "acceptsClear": false
++        },
++        {
++          "seq": 4,
++          "result": 5010000,
++          "territories": [
++            1048
++          ],
++          "acceptsClear": true
++        },
++        {
++          "seq": 5,
++          "result": 5020000,
++          "territories": [
++            1053
++          ],
++          "acceptsClear": false
++        },
++        {
++          "seq": 7,
++          "result": 5020000,
++          "territories": [
++            212
++          ],
++          "acceptsClear": false
++        }
++      ],
++      "partySize": 4,
++      "allowUndersized": true,
++      "finalDeathBinding": null,
++      "reason": "no territory-specific runtime encounter; observations/layout cannot establish final and active duty actors",
++      "registered": false
++    },
++    "84": {
++      "cfc": 84,
++      "territory": 426,
++      "quest": 65905,
++      "sourceInstruction": "INSTANCEDUNGEON0",
++      "clearSequence": [
++        3
++      ],
++      "objectives": [
++        {
++          "seq": 2,
++          "result": 5020000,
++          "territories": [
++            351
++          ],
++          "acceptsClear": false
++        },
++        {
++          "seq": 3,
++          "result": 5010000,
++          "territories": [
++            426
++          ],
++          "acceptsClear": true
++        },
++        {
++          "seq": 4,
++          "result": 5020000,
++          "territories": [
++            351
++          ],
++          "acceptsClear": false
++        }
++      ],
++      "partySize": 8,
++      "allowUndersized": true,
++      "finalDeathBinding": null,
++      "reason": "no territory-specific runtime encounter; observations/layout cannot establish final and active duty actors",
++      "registered": false
++    }
++  },
++  "legacy": false
++}
+diff --git a/tests/ArrRound2/replay.cs.txt b/tests/ArrRound2/replay.cs.txt
+new file mode 100644
+--- /dev/null
++++ b/tests/ArrRound2/replay.cs.txt
+@@ -0,0 +1,27 @@
++using System.Text.Json;
++using Reimagined.Runs;
++
++var root = Path.GetFullPath(args[0]);
++var contracts = Directory.GetFiles(Path.Combine(root,"data/original-client/duties/result-contracts"),"*.json")
++    .Select(p => JsonDocument.Parse(File.ReadAllBytes(p)).RootElement).ToList();
++var fixture = QuestCatalog.Load(Path.Combine(root, "fixture.json"));
++var catalog = DutyCatalog.Load(Path.Combine(root,"data/original-client/duties"));
++var rules = new QuestRules(fixture);
++foreach (var r in contracts) {
++    var cfc = r.GetProperty("cfc").GetInt32();
++    var qid = r.GetProperty("quest").GetInt32();
++    if (catalog.Duties.ContainsKey(cfc)) throw new Exception("unsafe admission");
++    var quest = fixture.Find(qid) ?? throw new Exception("quest missing");
++    var wanted = r.GetProperty("clearSequence").EnumerateArray().Select(v=>v.GetInt32()).ToHashSet();
++    foreach (var step in quest.Steps) {
++        var log = new ClientQuestLog();
++        var progress = new QuestProgress { Seq = step.Seq };
++        log.Active.Add(qid,progress);
++        if (rules.DutyCleared(log,99999).Count!=0) throw new Exception("foreign clear");
++        var credited = rules.DutyCleared(log,cfc).Count==1;
++        var expected = wanted.Contains(step.Seq);
++        if (credited!=expected || progress.Seq!=(expected ? quest.NextSeq(step.Seq) : step.Seq)) throw new Exception($"{cfc}/{qid}/{step.Seq} expected {expected}");
++        if (rules.DutyCleared(log,cfc).Count!=0) throw new Exception("duplicate clear");
++    }
++    Console.WriteLine($"{cfc} Q{qid} {quest.Steps.Count} steps PASS");
++}
+diff --git a/tests/ArrRound2/result-rule.cs.txt b/tests/ArrRound2/result-rule.cs.txt
+new file mode 100644
+--- /dev/null
++++ b/tests/ArrRound2/result-rule.cs.txt
+@@ -0,0 +1,34 @@
++using System.Text.Json;
++using Reimagined.Runs;
++
++var root=Path.GetFullPath(args[0]);
++var directory=Path.Combine(root,"data/original-client/duties/result-contracts");
++var contracts=new DutyQuestResults(directory);
++var raw=QuestCatalog.Load(Path.Combine(root,"fixture-native.json"));
++foreach(var file in Directory.GetFiles(directory,"*.json"))
++{
++    using var document=JsonDocument.Parse(File.ReadAllBytes(file));
++    var row=document.RootElement;
++    int cfc=row.GetProperty("cfc").GetInt32(), territory=row.GetProperty("territory").GetInt32();
++    var quest=raw.Find(row.GetProperty("quest").GetInt32())!;
++    var expected=row.GetProperty("clearSequence").EnumerateArray().Select(s=>s.GetInt32()).ToHashSet();
++    // Synthetic boss used only to put the real DutySession into Cleared. It is never a real-world binding.
++    var def=new DutyDef(cfc,"fixture",territory,row.GetProperty("partySize").GetInt32(),1,1,10,0,
++        [new DutyBoss("final",1,"fixture")],[],null,null,0);
++    foreach(var step in quest.Steps) {
++        var log=new ClientQuestLog();
++        var progress=new QuestProgress{Seq=step.Seq};
++        log.Active.Add(quest.Id,progress);
++        var session=new DutySession(def,1,[],(1,2,3,4,5));
++        session.Enter(0);
++        if(contracts.Apply(raw,log,session,territory).Count!=0) throw new Exception("premature");
++        if(session.BossDown(1)!=null || session.Phase!=DutyPhase.Cleared) throw new Exception("fixture");
++        if(contracts.Apply(raw,log,session,territory+9999).Count!=0) throw new Exception("wrong territory");
++        bool moved=contracts.Apply(raw,log,session,territory).Count==1;
++        if(moved!=expected.Contains(step.Seq) || progress.Seq!=(moved?quest.NextSeq(step.Seq):step.Seq)) throw new Exception($"{cfc}/{step.Seq}");
++        if(contracts.Apply(raw,log,session,territory).Count!=0) throw new Exception("duplicate");
++        session.Leave();
++        if(contracts.Apply(raw,log,session,territory).Count!=0) throw new Exception("left");
++    }
++    Console.WriteLine($"{cfc} Q{quest.Id} raw stages {quest.Steps.Count} PASS");
++}
+diff --git a/tests/ArrRound2/definitions.cs.txt b/tests/ArrRound2/definitions.cs.txt
+new file mode 100644
+--- /dev/null
++++ b/tests/ArrRound2/definitions.cs.txt
+@@ -0,0 +1,21 @@
++using Reimagined.Runs;
++using System.Text.Json;
++
++var file = args.Single();
++var catalog = QuestCatalog.Load(file);
++using var data = JsonDocument.Parse(File.ReadAllBytes(file));
++var rows = data.RootElement.GetProperty("quests");
++if (rows.GetArrayLength() != 94) throw new InvalidDataException();
++int stages = 0;
++foreach (var row in rows.EnumerateArray()) {
++    int id = row.GetProperty("questId").GetInt32();
++    var q = catalog.Find(id) ?? throw new InvalidDataException($"missing {id}");
++    if (row.GetProperty("enabled").GetBoolean() || row.GetProperty("clientEvidenceComplete").GetBoolean()
++        || q.Steps.Count != row.GetProperty("steps").GetArrayLength()
++        || q.Step(0) is null || q.Step(255) is null
++        || q.Steps.Select(s => s.Seq).Distinct().Count() != q.Steps.Count
++        || !q.Previous.SequenceEqual(row.GetProperty("requirements").GetProperty("previous").EnumerateArray().Select(e => e.GetInt32())))
++        throw new InvalidDataException($"definition disagrees {id}");
++    stages += q.Steps.Count;
++}
++Console.WriteLine($"HW DEFINITIONS 94/94, {stages} steps");
+diff --git a/tests/ArrRound2/bindings.cs.txt b/tests/ArrRound2/bindings.cs.txt
+new file mode 100644
+--- /dev/null
++++ b/tests/ArrRound2/bindings.cs.txt
+@@ -0,0 +1,41 @@
++using Reimagined.Runs;
++var root=args.Single();
++var duties=DutyCatalog.Load(Path.Combine(root,"data/original-client/duties"));
++var quests=QuestCatalog.Load(Path.Combine(root,"selected-native.json"));
++var rule=new DutyQuestResults(Path.Combine(root,"data/original-client/duties/result-contracts"));
++void Check(bool ok){if(!ok)throw new InvalidDataException();}
++foreach(var (id,actor) in new[]{
++    (6,new DutyPlacedEnemy(422,14504,3632938)),(6,new DutyPlacedEnemy(422,255,3632938)),
++    (8,new DutyPlacedEnemy(1279,14533,3977791)),(8,new DutyPlacedEnemy(1279,428,3977791)),
++    (57,new DutyPlacedEnemy(1801,246,4039257)),(57,new DutyPlacedEnemy(1801,434,4145900)),
++    (11,new DutyPlacedEnemy(1680,1455,4001014))}){
++    var d=duties.Duties[id];
++    var z=d.Territory;
++    DutySession New()=>new(d,1,DutyParty.Plan(d.TotalPlayers,"tank")!,(132,1,2,3,4));
++    var s=New();
++    Check(DutyFinalBindings.TryBind(s,z,[actor],true,true)==null);
++    Check(s.Enter(0)==null);
++    Check(DutyFinalBindings.TryBind(s,z,[actor])==null);
++    Check(DutyFinalBindings.TryBind(s,z,[actor],true)==null);
++    Check(DutyFinalBindings.TryBind(s,z,[actor],false,true)==null);
++    var b=DutyFinalBindings.TryBind(s,z,[actor],true,true);
++    if(id!=11){Check(b==null);continue;}
++    var log=new ClientQuestLog();
++    log.Active.Add(66488,new QuestProgress{Seq=3});
++    Check(b!=null);
++    Check(DutyFinalBindings.TryBind(s,z,[actor,actor],true,true)==null);
++    Check(DutyFinalBindings.TryBind(s,z+1,[actor],true,true)==null);
++    Check(!b!.CreditDeath(s,s,z,actor));
++    Check(!b.CreditDeath(s,New(),z,actor,true));
++    Check(!b.CreditDeath(s,s,z+1,actor,true));
++    foreach(var bad in new[]{actor with {Name=1},actor with {Base=1},actor with {Placement=1}}){
++        Check(!b.CreditDeath(s,s,z,bad,true));
++        Check(DutyFinalBindings.TryBind(s,z,[bad],true,true)==null);
++    }
++    Check(rule.Apply(quests,log,s,z).Count==0);
++    Check(b.CreditDeath(s,s,z,actor,true));
++    Check(!b.CreditDeath(s,s,z,actor,true));
++    Check(rule.Apply(quests,log,s,z).Count==1);
++    Check(rule.Apply(quests,log,s,z).Count==0);
++}
++Console.WriteLine("6/8/57 blocked, 11 synthetic once PASS");
