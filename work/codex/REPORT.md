@@ -949,3 +949,5 @@ CFC 656、676 依本機文字定位候選。47 場缺唯一對應，實機勝利
 [五版抵達與交易](expansion-handoff/transfer-coverage/STATUS.md)　核對 18 個移動段與一件交付，另列 74 段交易線索。
 
 [蒼天交件](hw-base/trade-routes/STATUS.md)　264 項檢查、162 次拒絕，兩件各完成一次合成領獎。
+
+[紅蓮交件](sb-base/trade-routes/STATUS.md)　61,221 項檢查、34,253 次拒絕，128 組合成路徑各結算一次。

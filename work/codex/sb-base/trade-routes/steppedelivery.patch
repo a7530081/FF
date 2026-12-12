@@ -1,0 +1,136 @@
+diff --git a/src/Reimagined.Runs/SteppeDeliveryJourney.cs b/src/Reimagined.Runs/SteppeDeliveryJourney.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/SteppeDeliveryJourney.cs
+@@ -0,0 +1,131 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public sealed record SteppeDeliveryStep(int Stage,string Kind,SceneActor Actor,int[] Scenes,SceneActor[] Bound,
++        int[] Made,int[] Movies,bool Has,int Menu,bool Gate);
++    public sealed record SteppeDeliveryOption(int Id,int Count,bool Hq);
++    public sealed record SteppeDeliveryPath(int Id,int Level,int Factor,int[] Fixed,int[] Prior,int Gil,SteppeDeliveryOption[] Options,SteppeDeliveryStep[] Steps);
++    private static SteppeDeliveryPath? SteppeDelivery(int n)=>n switch {
++        68023=>new(68023,63,400,[],[68022],602,[new(18197,1,true),new(18200,1,true),new(18201,1,true),new(18203,1,true),new(5683,3,false)],[new(0,"accept",new(1019978,6830086,613,null),[0,1],[new(1019977,6830087,613,0)],[],[],true,0,false),new(1,"unresolved",new(1019178,6847923,613,1),[3,4],[new(1019962,6830024,613,4),new(1019961,6830023,613,3),new(1019960,6830021,613,2)],[1019566],[],true,0,false),new(255,"report",new(1019961,6830023,613,5),[8],[],[],[],true,0,false)]),
++        68041=>new(68041,65,400,[],[68040],994,[new(18345,1,true),new(18347,1,true),new(18351,1,true),new(18358,1,true),new(5723,3,false)],[new(0,"accept",new(1020501,6851868,622,null),[0,1],[],[],[],true,0,false),new(1,"talk",new(1019396,6826427,622,2),[4],[],[],[],true,0,false),new(2,"talk",new(1020549,6860161,622,6),[8],[],[],[],true,0,false),new(3,"interact-eobj",new(2008245,6862016,622,11),[],[],[],[],true,0,false),new(3,"interact-eobj",new(2008246,6862017,622,12),[],[],[],[],true,0,false),new(3,"interact-eobj",new(2008247,6862019,622,13),[],[],[],[],true,0,false),new(3,"interact-eobj",new(2008248,6862020,622,14),[],[],[],[],true,0,false),new(4,"unresolved",new(1020549,6860161,622,22),[28,29],[],[1021969,1021972,1021970,1021971],[],true,0,false),new(5,"talk",new(1020501,6851868,622,29),[36,37],[],[],[1439],true,0,false),new(255,"report",new(1020544,6851400,622,31),[39],[],[],[],true,0,false)]),
++        68088=>new(68088,70,20,[],[68087],2101,[],[new(0,"accept",new(1021698,6870599,621,null),[0,1],[new(1021719,6870707,621,0)],[],[],true,0,false),new(1,"unresolved",new(1021722,6870713,621,2),[4,5],[new(1021721,6870712,621,3)],[1004753,1021968],[],true,0,false),new(2,"talk",new(1022738,6925986,621,13),[16,17],[],[],[1614],true,0,true),new(3,"talk",new(1022739,6925987,621,23),[27,28],[new(1022738,6925986,621,24),new(1023617,6998812,621,25),new(1023618,6998813,621,26),new(1023619,6998814,621,27),new(1023620,6998815,621,28)],[],[1482],true,2,false),new(255,"report",new(1021724,6870716,621,36),[41],[],[],[],true,0,false)]),
++        68217=>new(68217,62,400,[],[68016],629,[],[new(0,"accept",new(1021517,6862860,613,null),[0,1],[],[],[],false,0,false),new(1,"talk",new(1021513,6861911,613,0),[2],[],[],[],true,0,false),new(2,"unresolved",new(1022959,6948422,613,2),[4,5],[],[],[],true,0,false),new(255,"report",new(1021517,6862860,613,5),[8],[],[],[],true,0,false)]),
++        _=>null
++    };
++    public sealed record SteppeDeliveryObservation(RouteKey Key,int Stage,SceneActor Actor,bool? Eligible,bool? Success,
++        bool? Cancelled,bool? Arrived,int[] Scenes,int[] Films,int? Counter,bool? Confirmed,bool? Flag,int? Answer,int? Choice,
++        bool? Completed,bool? Reward,bool? Used,int? Instance,bool? Active,int? TradeItem,int? Given,bool? Transferred,int? Held,int? Destination,int? TransferSlot,bool? Dispatched,bool? ActiveSource);
++    private Func<RouteKey,int,SteppeDeliveryObservation?>? steppedeliveryHost;
++    public void AttachSteppeDelivery(Func<RouteKey,int,SteppeDeliveryObservation?> source)=>steppedeliveryHost=source;
++    private static bool SteppeMatch(int q,int stage,SceneActor expected,SceneActor seen)
++    {
++        if(expected==seen)return true;
++        return false;
++    }
++    private static (int item,int count)? SteppeTrade(int id,int stage)=>(id,stage) switch {
++        (68023,1)=>(2002096,1),(68041,4)=>(2002203,4),(68088,1)=>(2002188,1),(68217,2)=>(2002283,1),_=>null
++    };
++    public QuestOutcome SteppeDeliveryVisit(Operation op,RouteKey k,int stage,SceneVisit? v,int? answer=null,int? choice=null,bool enabled=false)
++    {
++        if(!enabled || k==null || SteppeDelivery(k.Quest) is not { } path || !SameRoute(op,k,stage) ||
++           v==null || path.Steps.SingleOrDefault(s=>s.Stage==stage && SteppeMatch(k.Quest,stage,s.Actor,v.Target)) is not { } s || v.SeqZero!=(path.Steps[0].Has?0:(int?)null) ||
++           !SeenAt(v,k,v.Target,new(s.Scenes.LastOrDefault(-1),s.Bound,s.Made,s.Movies)) ||
++           steppedeliveryHost?.Invoke(k,stage) is not {Eligible:true,Success:true,Cancelled:false,Arrived:true,
++             Scenes:not null,Films:not null} r ||
++           r.Key!=k || r.Stage!=stage || r.Actor!=v.Target || !r.Scenes.SequenceEqual(s.Scenes) ||
++           !r.Films.SequenceEqual(s.Movies) ||
++           (stage!=255 && (s.Has || s.Kind=="interact-eobj") ? r.Flag!=false || (s.Kind=="interact-eobj"?r.Counter is null or <0:r.Counter!=0) : r is not {Counter:null,Flag:null}) ||
++           r.Confirmed!=(s.Gate?true:(bool?)null) ||
++           r.Answer!=answer || (s.Menu==0?answer!=null:answer==null || answer<1 || answer>s.Menu) ||
++           (s.Kind=="interact-eobj"?r.Used!=true || r.Instance!=s.Actor.Level || r.Active!=true:r is not {Used:null,Instance:null,Active:null}) ||
++           r is not {Destination:null,TransferSlot:null,Dispatched:null,ActiveSource:null} ||
++           (SteppeTrade(k.Quest,stage) is {} trade ?
++             r.Transferred!=true || r.TradeItem!=trade.item || r.Given!=trade.count || r.Held==null || r.Held<trade.count || r.Held>255
++             : r is not {Transferred:null,TradeItem:null,Given:null,Held:null}) ||
++           r.Choice!=choice || (stage==255 ? r is not {Reward:true,Completed:true} || choice==null ||
++              (path.Options.Length==0?choice!=-1:choice<0 || choice>=path.Options.Length)
++             : r is not {Reward:null,Completed:null,Choice:null}) ||
++           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all"} q ||
++           q.Rewards.ExpFactor!=path.Factor || !q.Rewards.Items.SequenceEqual(path.Fixed.Select(x=>new QuestRewardItemDef(x,1))) ||
++           path.Fixed.Any(x=>ItemRules().Items.Find(x)==null) || q.Level!=path.Level || !q.Previous.SequenceEqual(path.Prior) || q.Rewards.Gil!=path.Gil ||
++           !q.Rewards.OptionalItems.SequenceEqual(path.Options.Select(x=>new QuestRewardItemDef(x.Id,x.Count))) ||
++           path.Options.Any(x=>ItemRules().Items.Find(x.Id)==null))
++            return Refuse("talk",k?.Quest??0,"unconfirmed-steppedelivery");
++        if(stage==0)return QuestAccept(op,k.Quest,s.Actor.Npc);
++        if(stage==255)return SteppeDeliveryPay(op,k,v,path,s.Actor,choice!.Value);
++        return store.Mutate(op,new {kind="steppedelivery-talk",op.CharacterId,k,stage,v,r.Counter,answer,r.Destination,r.TransferSlot,r.TradeItem,r.Given},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
++               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage ||
++               q.Step(stage) is not { } st || st.Type!=s.Kind || q.NextSeq(stage)!=path.Steps.First(x=>x.Stage>stage).Stage)
++                return Refuse("talk",k.Quest,"wrong-sequence");
++            var targets=path.Steps.Where(x=>x.Stage==stage).Select(x=>x.Actor.Npc).Order().ToArray();
++            if(s.Kind=="interact-eobj"){
++                if(!st.TargetEobjs.Order().SequenceEqual(targets) || (st.Qty!=0 && st.Qty!=targets.Length) ||
++                    r.Counter!=(p.Credited?.Count??0))
++                    return Refuse("interact",k.Quest,"wrong-object-count");
++                string counter="UI8AL";
++                if(st.TodoCounter!=null && st.TodoCounter!=counter ||
++                   p.Counters.GetValueOrDefault(counter)!=(p.Credited?.Count??0))
++                    return Refuse("interact",k.Quest,"counter-conflict");
++                var projected=q with {Steps=q.Steps.Select(x=>x.Seq==stage
++                    ? x with {Qty=targets.Length,TodoCounter=counter} : x).ToArray()};
++                var response=QRules().Interact(log,projected,s.Actor.Npc,s.Actor.Level);
++                return response.Ok?new QuestOutcome("interact",k.Quest,true,null,response.Entry,false,false,null,[],response.Entry!.Slot)
++                     :Refuse("interact",k.Quest,response.Reason??"rejected");
++            }
++            if(st.Type=="unresolved"){
++                if((SteppeTrade(k.Quest,stage)==null) ||
++                   p.Credited is {Count:>0} || p.Counters.Values.Any(value=>value!=0) ||
++                   targets.Length!=1 || st.TargetEobjs.Count!=0)
++                    return Refuse("talk",k.Quest,"invalid-transfer");
++                st=st with {Type="talk",Qty=1};
++                q=q with {Steps=q.Steps.Select(x=>x.Seq==stage?st:x).ToArray()};
++            }
++            if(st.Type!="talk" || !st.TargetNpcs.Order().SequenceEqual(targets))
++                return Refuse("talk",k.Quest,"wrong-person");
++            var (ok,reason,entry)=QRules().Talk(log,q,s.Actor.Npc);
++            return ok?new QuestOutcome("talk",k.Quest,true,null,entry,false,false,null,[],entry!.Slot)
++                :Refuse("talk",k.Quest,reason??"refused");
++        });
++    }
++    private QuestOutcome SteppeDeliveryPay(Operation op,RouteKey k,SceneVisit v,SteppeDeliveryPath p,SceneActor receiver,int choice)
++    {
++        if(p.Options.Length==0)return QuestComplete(op,p.Id,receiver.Npc,-1);
++        return store.Mutate(op,new {kind="nightobject-payment",op.CharacterId,k,v,choice},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var rules=QRules();
++            if(rules.Catalog.Find(p.Id) is not { } q || c.ClientQuests is not { } log ||
++               log.Completed.Contains(p.Id) || c.RewardedQuestIds.Contains(p.Id) ||
++               !log.Active.TryGetValue(p.Id,out var progress) || progress.Seq!=255 ||
++               rules.CompleteBlock(log,q,receiver.Npc)!=null)
++                return Refuse("complete",p.Id,"no-pending-report");
++            var pick=p.Options[choice];
++            var items=ItemRules();
++            if(items.Items.Find(pick.Id) is not { } item || pick.Hq && !item.CanHq)
++                return Refuse("complete",p.Id,"quality-unknown");
++            var notes=new List<string>();
++            var inv=InventoryOf(c,items,notes).Clone();
++            var credit=items.ChangeGil(inv,p.Gil);
++            if(!credit.Accepted)return Refuse("complete",p.Id,"gil-limit");
++            var add=items.Add(inv,pick.Id,pick.Count,pick.Hq);
++            if(!add.Accepted || !add.Changed.Any(s=>s.ItemId==pick.Id && s.Hq==pick.Hq) ||
++               add.Changed.Any(s=>s.ItemId==pick.Id && s.Hq!=pick.Hq))
++                return Refuse("complete",p.Id,"reward-failed");
++            var lvl=Level(c,c.SelectedJobId);
++            var needed=CareerExperienceToNext(lvl);
++            long exp=rules.Catalog.QuestExp is { } table && Environment.GetEnvironmentVariable("OF_QUEST_EXP_V0")!="1"
++                ?table.Career(q.Rewards.ExpFactor,q.Level,lvl,needed):needed*q.Rewards.ExpFactor/1000;
++            if(exp>0)AddExperienceToTrack(c,catalog.ProgressionTrack(c.SelectedJobId),exp);
++            c.ClientInventory=inv;c.Gil=inv.Gil;
++            c.RewardedQuestIds.Add(p.Id);
++            log.Active.Remove(p.Id);log.Completed.Add(p.Id);
++            var changed=credit.Changed.Concat(add.Changed).GroupBy(s=>(s.Container,s.Slot)).Select(g=>g.Last()).ToList();
++            var reward=new QuestRewardOutcome(exp,p.Gil,[new QuestRewardItemDef(pick.Id,pick.Count)],changed,c.Gil,notes);
++            return new QuestOutcome("complete",p.Id,true,null,null,true,true,reward,[],progress.Slot);
++        });
++    }
++}
