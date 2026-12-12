@@ -154,3 +154,4 @@
 |紅蓮 68500 至 68501|已交離線重播，實機 OPEN|[廢王的黃金重播](sb-base/68500-service/STATUS.md)|
 |蒼天 67780 與 67781 入口|已交靜態核對，實機 OPEN|[聖龍的試煉](hw-base/67780-intro/STATUS.md)|
 |六十二件副本任務整合|已交離線重播，實機 OPEN|[十六件合併重播](expansion-handoff/sixteen-journeys/STATUS.md)|
+|蒼天 67878 接取|已交靜態核對，實機 OPEN|[險峻溪谷](hw-base/67878-intro/STATUS.md)|
