@@ -1,0 +1,38 @@
+diff --git a/src/Reimagined.Runs/OptionalQuestEffects.cs b/src/Reimagined.Runs/OptionalQuestEffects.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/OptionalQuestEffects.cs
+@@ -0,0 +1,33 @@
++namespace Reimagined.Runs;
++
++// A derived signal only. Never decides party requirements, client notices, weekly state or duty admission.
++public sealed record OptionalQuestEffect(int Quest, int Instance, int Cfc, int Territory, int OtherReward);
++
++public static class OptionalQuestEffects
++{
++    public static OptionalQuestEffect? FromCareer(Career career, int quest, bool enabled=false)
++    {
++        if (!enabled || career.ClientQuests is not { } log || log.Active.ContainsKey(quest)
++            || !log.Completed.Contains(quest) || !career.RewardedQuestIds.Contains(quest))
++            return null;
++        return quest switch
++        {
++            67644 => new(67644, 30025, 116, 449, 0),
++            67739 => new(67739, 20036, 91, 448, 0),
++            67790 => new(67790, 30034, 147, 529, 0),
++            67825 => new(67825, 20040, 170, 566, 0),
++            67876 => new(67876, 30043, 190, 584, 0),
++            67928 => new(67928, 0, 0, 0, 7),
++            _ => null
++        };
++    }
++
++    public static bool HasDutySignal(Career career, int quest, int instance, int cfc, int territory, bool enabled=false)
++    {
++        if (instance <= 0 || cfc <= 0 || territory <= 0) return false;
++        return FromCareer(career,quest,enabled) == new OptionalQuestEffect(quest,instance,cfc,territory,0);
++    }
++
++    public static bool HasOtherSignal(Career career, int quest, int otherReward, bool enabled=false) =>
++        otherReward > 0 && FromCareer(career,quest,enabled) == new OptionalQuestEffect(quest,0,0,0,otherReward);
++}
