@@ -1,0 +1,21 @@
+diff --git a/work/e27/lanes/c5-sys-treasure-hunt/HOOKS.md b/work/e27/lanes/c5-sys-treasure-hunt/HOOKS.md
+--- a/work/e27/lanes/c5-sys-treasure-hunt/HOOKS.md
++++ b/work/e27/lanes/c5-sys-treasure-hunt/HOOKS.md
+@@ -4,5 +4,5 @@
+ Everything below is inert unless the host and the front both run with `OF_TREASURE_HUNT=1` (default unset = off). With the switch off the
+ Bridge has no `TreasureHuntHost`, the `th-op` message has no case and the front never sends it, so the wire output is unchanged.
+-Line numbers are those seen at HEAD f353b0fe plus the uncommitted main tree of 2026-12-12; anchor on the quoted text.
++Line numbers below refer to the original 2026-12-12 working tree. Anchors rechecked against d1e77a40 and the concurrent working tree. Use the quoted text.
+
+ ## Host: src/Reimagined.OriginalFront/Program.cs (class Bridge)
+@@ -15,8 +15,8 @@
+ (line 183, inside the "quests loaded" block, so the unlock check always has a quest save), same indentation:
+
+-            if (TreasureHuntHost.SwitchOn) treasureHunt = TreasureHuntHost.Load(project, q => runs.GetQuestSnapshot(Op("th-unlock")).Completed.Contains(q));   // E27 c5-sys-treasure-hunt: inventory delegates stay unbound (decipher refused, OPEN)
++            if (TreasureHuntHost.SwitchOn) treasureHunt = TreasureHuntHost.Load(project, q => { try { return runs.GetQuestSnapshot(Op("th-unlock")).Completed.Contains(q); } catch (RuleException) { return false; } });   // E27 c5-sys-treasure-hunt: inventory delegates stay unbound (decipher refused, OPEN)
+
+ (`project` is the local `var project = a.ProjectRoot;` of line 136. `GetQuestSnapshot(Operation)` and `QuestSnapshot.Completed` are
+-RunService.Quests.cs / ClientQuests.cs:334 as of this HEAD; if the integrator prefers a cheaper completed-quest lookup, bind that instead.)
++RunService.Quests.cs / ClientQuests.cs:334 in the original working tree; if the integrator prefers a cheaper completed-quest lookup, bind that instead.)
+
+ H3. Message case, directly before `            case RoomWarpHost.MessageType when roomWarps is not null:` (line 809, inside `switch (type)`):

@@ -429,3 +429,4 @@
 |26 第五波 c5-sys-market|HOLD，實機 OPEN|[c5-sys-market](takeover2/c5-sys-market/STATUS.md)|
 |25 主線 3f535ad8 相容性|離線通過，實機 OPEN|[E27 六路複驗](expansion-handoff/snow-e27/STATUS.md)|
 |26 第五波 c5-sys-loot-coffers|靜態通過，實機 OPEN|[c5-sys-loot-coffers](takeover2/c5-sys-loot-coffers/STATUS.md)|
+|26 第五波 c5-sys-treasure-hunt|靜態通過，實機 OPEN|[c5-sys-treasure-hunt](takeover2/c5-sys-treasure-hunt/STATUS.md)|
