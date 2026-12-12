@@ -4,7 +4,7 @@
 
 |項目|狀態|下一步或交付依據|
 |---|---|---|
-|1.1 ARR 交接包|已交|[完整套用與驗證](arr-base/round2-handoff/README.md)，25 份修補一次重播|
+|1.1 ARR 交接包|已交|[完整套用與驗證](arr-base/round2-handoff/README.md)，25 份修補一次重播；[第七星曆到蒼天的 80 站](arr-post/README.md)|
 |1.2 三場入口|已交，入口 OPEN|[三場首次入場觀察](arr-base/round2-duties/entrance-audit/README.md)|
 |1.3 職業與其他|已交|[184 個 OPEN 與 19 條鏈前五站](arr-base/round3-jobs/)|
 |1.4 三城實機清單|已交|[三城開場與逐步開關](arr-base/live-batch.md)|
