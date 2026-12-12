@@ -72,6 +72,18 @@ def main():
                 if row["group"] == "main":
                     routes.append(dict(tag=tag, id=row["id"], previous=row["previous"], join=row["join"]))
         write(stage / "routes.json", routes)
+        post_ids = {row["id"] for row in read(CODEX / "arr-post/scope.json")["quests"]}
+        fixture = read(data / "quests/playable.json")
+        shipped_ids = {row["questId"] for row in fixture["quests"]}
+        additions = [row for row in read(data / "quests/definitions-e25d.json")["quests"]
+                     if row["questId"] in post_ids - shipped_ids]
+        assert len(additions) == len(post_ids - shipped_ids) == 43
+        for row in additions:
+            write(stage / f"post-{row['questId']}.json", dict(quests=[row], aliases={}))
+        fixture["quests"].extend(additions)
+        fixture["count"] = len(fixture["quests"])
+        write(stage / "post-registration-probe.json", fixture)
+        write(stage / "post-ids.json", sorted(post_ids))
         versions=[]
         merged=[]
         native={}

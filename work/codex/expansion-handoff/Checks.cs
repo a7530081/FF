@@ -40,6 +40,49 @@ foreach (var row in expectedRoute)
     prerequisiteChecks++;
 }
 Check(boundary.Count == 5, "expansion boundaries");
+var postIds = JsonSerializer.Deserialize<int[]>(File.ReadAllBytes("replay/post-ids.json"))!;
+var failed = new Dictionary<int,string>();
+foreach (var id in postIds.Where(id => playable.Find(id) is null))
+{
+    try { Check(QuestCatalog.Load($"replay/post-{id}.json").Find(id) != null, $"missing {id}"); }
+    catch (Exception error) when (error is InvalidOperationException or InvalidDataException or KeyNotFoundException)
+    {
+        failed.Add(id, error.Message);
+    }
+}
+var input = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText("replay/post-registration-probe.json"))!;
+var selected = input["quests"]!.AsArray();
+for (int i = selected.Count - 1; i >= 0; --i)
+    if (failed.ContainsKey((int)selected[i]!["questId"]!)) selected.RemoveAt(i);
+input["count"] = selected.Count;
+File.WriteAllText("replay/post-loadable.json", input.ToJsonString());
+var overlay = QuestCatalog.Load("replay/post-loadable.json");
+Check(postIds.Length == 80 && overlay.Quests.Count == playable.Quests.Count + 43 - failed.Count, "post-ARR overlay size");
+var postRules = new QuestRules(overlay);
+var postChecks = 0;
+foreach (var id in postIds.Where(id => !failed.ContainsKey(id)))
+{
+    var q = overlay.Find(id)!;
+    var log = new ClientQuestLog();
+    log.Completed.UnionWith(q.Previous);
+    Check(postRules.AcceptBlock(log, q, "PLD", 100, 1) is null, $"post-ARR all {id}");
+    postChecks++;
+    foreach (var previous in q.Previous)
+    {
+        log.Completed.Remove(previous);
+        Check(postRules.AcceptBlock(log, q, "PLD", 100, 1) == "prerequisite", $"post-ARR missing {id}/{previous}");
+        postChecks++;
+        log.Completed.Add(previous);
+    }
+}
+var postRegistrationProbe = new {
+    postChecks, registeredBefore=postIds.Count(id => playable.Find(id) != null),
+    rawRejected=failed, registeredInFixture=postIds.Length-failed.Count, reachableBefore=postIds.Count(playable.Reachable),
+    reachableInFixture=postIds.Count(overlay.Reachable),
+    externalStartReachable=overlay.Reachable(70058), lastReachable=overlay.Reachable(65964),
+    unsupported=postIds.Where(id => !failed.ContainsKey(id)).ToDictionary(id => id, id => overlay.Find(id)!.Capabilities.Except(QuestCatalog.FrontServedCapabilities).ToArray())
+                       .Where(row => row.Value.Length > 0).ToDictionary(row => row.Key, row => row.Value)
+};
 var dispatcher = new ScopedResults();
 var definitions = new Dictionary<(string,int),DutyDef>();
 var all = new List<(string Tag, Binding Rule)>();
@@ -139,7 +182,7 @@ if(overlap.Length>0)
     Check(collisionThrows,"flat duplicate did not fail");
 }
 File.WriteAllText("replay/results.json",JsonSerializer.Serialize(new {
-    prerequisiteChecks, boundary, versions=summary, combinedQuests=merged.Quests.Count, shippedQuests=playable.Quests.Count,
+    postRegistrationProbe, prerequisiteChecks, boundary, versions=summary, combinedQuests=merged.Quests.Count, shippedQuests=playable.Quests.Count,
     shippedDuties=shipped.Duties.Count, uniqueDuties=definitions.Keys.Select(k=>k.Item2).Distinct().Count(),
     reusedCfc=overlap.ToDictionary(g=>g.Key,g=>g.Select(x=>new {x.Tag,x.Rule.Quest,x.Rule.Zone,x.Rule.Steps})),
     overlapShipped=definitions.Keys.Where(k=>shipped.Duties.ContainsKey(k.Item2)).Select(k=>new{tag=k.Item1,cfc=k.Item2}),
