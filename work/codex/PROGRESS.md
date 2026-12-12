@@ -10,7 +10,7 @@
 |1.4 三城實機清單|已交|[三城開場與逐步開關](arr-base/live-batch.md)|
 |2.1 八包交接|已交，預設關閉分支已驗|[八包依存、替代修補與開關驗收](systems/handoff/apply-order.md)|
 |2.2 房屋|已交提案，正式售價與服務條件 OPEN|[300 筆土地與 115 筆僱用子列](systems/housing/estate-services/README.md)、[住宅抽選與退款](systems/housing/lottery/README.md)、[房型倉庫與搬遷權限](systems/housing/storage-evidence/README.md)|
-|2.2 金碟|已交分項提案，完整結算 OPEN|[各子遊戲對照](systems/gold-saucer/activities/STATUS.md)、[幻卡與兩種票券](systems/gold-saucer/cards-tickets/README.md)、[仙彩一週領獎](systems/gold-saucer/cards-tickets/weekly-claims/README.md)、[同類強弱](systems/gold-saucer/cards-tickets/type-rules/README.md)|
+|2.2 金碟|已交分項提案，完整結算 OPEN|[各子遊戲對照](systems/gold-saucer/activities/STATUS.md)、[幻卡與兩種票券](systems/gold-saucer/cards-tickets/README.md)、[幻卡組牌](systems/gold-saucer/cards-tickets/deck-editor/README.md)、[仙彩一週領獎](systems/gold-saucer/cards-tickets/weekly-claims/README.md)、[同類強弱](systems/gold-saucer/cards-tickets/type-rules/README.md)|
 |2.3 其餘系統|47 列皆有對應提案，部分流程 OPEN|[逐項索引](systems/task25-coverage.md)；扣除前兩批各八項，餘下 NPC、郵件、市場三項已列，後兩項改編待決|
 |3 蒼天 1 靜態路線|已交|[138 站及 14 場內容的原生對照](hw-base/roadmap.md)|
 |3 蒼天 2 正式定義載入|已交提案|138 個主線含後續 44 個已用正式載入器驗證；能力關閉，見 hw-base/02-post-definitions/|

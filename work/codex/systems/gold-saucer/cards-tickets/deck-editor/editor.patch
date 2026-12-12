@@ -1,0 +1,44 @@
+diff --git a/player_deck.py b/player_deck.py
+new file mode 100644
+--- /dev/null
++++ b/player_deck.py
+@@ -0,0 +1,39 @@
++"""Rules for an ordinary player's saved Triple Triad deck. No access to persistence."""
++from cards_tickets import SpecialMatch
++
++
++def deck_errors(slots, owned, ranks):
++    errors = []
++    if len(slots) != 5:
++        errors.append("count")
++    if any(type(card) is not int or card not in ranks or card not in owned for card in slots):
++        errors.append("uncollected")
++    if len(set(slots)) < len(slots):
++        errors.append("duplicate")
++    stars = [ranks[card] for card in slots if card in ranks]
++    if any(rank not in range(1, 6) for rank in stars):
++        raise ValueError("unverified rarity")
++    if stars.count(5) > 1 or stars.count(4) + stars.count(5) > 2:
++        errors.append("rarity")
++    return tuple(errors)
++
++
++class PlayerDeck:
++    def __init__(self, *, enabled=False):
++        self.enabled = enabled
++        self.slots = ()
++
++    def save(self, cards, owned, ranks, *, confirm_invalid=False):
++        slots = tuple(cards)
++        if not self.enabled or len(slots) > 5 or any(type(card) is not int or card <= 0 for card in slots):
++            raise ValueError("cannot save deck")
++        errors = deck_errors(slots, owned, ranks)
++        if errors and confirm_invalid is not True:
++            raise ValueError("confirmation required")
++        self.slots = slots
++        return errors
++
++    def start(self, owned, ranks, sides, approved_opponent, starter):
++        if not self.enabled or deck_errors(self.slots, owned, ranks):
++            raise ValueError("deck unavailable for play")
++        return SpecialMatch(sides, (self.slots, approved_opponent), starter, (), enabled=True)

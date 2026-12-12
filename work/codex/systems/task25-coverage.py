@@ -36,6 +36,7 @@ def main():
             patches.append(directory / 'solo-tutorial/rules.patch')
             guide = directory / 'solo-tutorial/README.md'
         if slug == 'triad':
+            patches.append(directory / 'deck-editor/editor.patch')
             patches.append(directory / 'deal-rules/deal.patch')
             patches.append(directory / 'type-rules/types.patch')
             patches.append(directory / 'rematch-combo/rules.patch')
