@@ -1421,3 +1421,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [曉月連續移動與跨段目標](ew-base/relay-proof/STATUS.md)　3,876 項檢查含 3,192 次預期拒絕，18 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。
 
 [曉月跨區和五人交付](ew-base/crossing-proof/STATUS.md)　20,254 項檢查含 16,609 次預期拒絕，122 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。
+
+[曉月四次交付與連續三站](ew-base/camp-proof/STATUS.md)　1,648 項檢查含 1,336 次預期拒絕，12 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。

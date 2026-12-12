@@ -1,0 +1,85 @@
+diff --git a/src/Reimagined.Runs/EventCampProof.cs b/src/Reimagined.Runs/EventCampProof.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/EventCampProof.cs
+@@ -0,0 +1,80 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    private bool campproofEnabled;
++    public void AttachCampProof(bool enabled=false)=>campproofEnabled=enabled;
++    private bool CampProofManaged(int id)=>campproofEnabled && id is 69921 or 69922 or 69923;
++    public sealed record CampProofRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
++    private static readonly CampProofRow[] CampProofRows=[
++        new(69921,1,5,1,1038849,8949980,8949980,0,0,958),
++        new(69921,2,11,1,1038850,8949981,8949981,0,0,958),
++        new(69921,3,17,1,1038851,8949982,8949982,0,0,958),
++        new(69921,4,23,1,1038852,8949983,8949983,0,0,958),
++        new(69921,5,29,1,1038847,8949978,8949978,0,0,958),
++        new(69921,6,35,1,1038853,8950090,8950093,0,0,958),
++        new(69921,6,36,5,14086,8950132,8950093,0,0,958),
++        new(69921,6,37,5,14085,8950133,8950093,0,0,958),
++        new(69921,7,45,10,5000000,8950094,8950093,0,0,958),
++        new(69921,255,53,1,1038856,8950105,8950105,0,60,958),
++        new(69922,1,1,1,1038857,8950150,8950150,0,0,958),
++        new(69922,2,3,1,1038858,8950153,8950282,0,0,958),
++        new(69922,3,7,1,1038862,8950173,8950173,0,0,958),
++        new(69922,4,13,1,1038863,8950239,8950239,0,0,958),
++        new(69922,5,21,1,2012083,8950247,8950289,0,0,958),
++        new(69922,6,30,1,1038865,8950257,9007312,0,0,958),
++        new(69922,255,41,1,1038867,8950275,8950275,0,47,958),
++        new(69923,1,1,1,1039864,8950636,8950636,0,0,958),
++        new(69923,2,7,1,1039870,8950643,8950643,0,0,958),
++        new(69923,3,17,1,1039878,8950652,8950652,0,0,958),
++        new(69923,4,27,1,1039880,8950656,8950656,0,0,958),
++        new(69923,5,40,10,5000000,8950724,8950660,0,0,958),
++        new(69923,255,49,1,1039883,8950733,8950733,0,53,958),
++    ];
++    public sealed record CampProofReceipt(RouteKey Key,string Event,CampProofRow Row,int Area,int Count,bool? Prior,
++        bool? Confirmed,bool? Cancelled,bool? StageComplete=null,int? Item=null,int? Qty=null,int? Menu=null,bool? Defeated=null,int? Film=null,int? Choice=null);
++    public QuestOutcome VisitCampProof(Operation op,CampProofReceipt e,Func<RouteKey,CampProofReceipt?>? current,bool enabled=false)
++    {
++        var k=e.Key;var x=e.Row;
++        QuestOutcome No()=>Refuse("campproof",k.Quest,"missing-proof");
++        bool claim=x.Stage==255;
++        int? film=claim?x.Id switch {69922=>2629,69923=>2630,_=>null}:null;
++        int? item=x.Id==69921 && x.Stage is >=2 and <=5?2003227:null;
++        if(!enabled || !CampProofManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
++           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
++           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
++           e.Area!=x.Territory || x.Id!=k.Quest || !CampProofRows.Contains(x) ||
++           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
++           e.Item!=item || (item.HasValue?e.Qty!=1:e.Qty!=null) ||
++           (claim && x.Id==69921?e.Menu is not (1 or 2):e.Menu!=null) ||
++           (x.Kind==5?e.Defeated!=true:e.Defeated!=null) ||
++           e.Film!=film || e.StageComplete==null)return No();
++        return store.Mutate(op,new{kind="campproof",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
++               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
++            var seen=p.Credited??[];
++            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
++            if(claim){
++                if(e.StageComplete!=true || e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
++                return PayCampProof(c,k.Quest,x.Actor,e.Choice!.Value,true);
++            }
++            var group=CampProofRows.Where(v=>v.Id==x.Id && v.Stage==x.Stage).ToArray();
++            if(e.Count!=seen.Count(i=>i>0) || seen.Contains(x.Slot+1))return No();
++            if(x.Kind==5 && !seen.Contains(group[0].Slot+1))return No();
++            bool done=e.Count+1==group.Length;
++            if(done!=e.StageComplete)return No();
++            if(!done){
++                seen.Add(-k.Attempt);seen.Add(x.Slot+1);p.Credited=seen;
++                if(!group.Any(v=>v.Kind==5))p.Counters["UI8AL"]=e.Count+1;
++                return new QuestOutcome("campproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++            }
++            QuestRules.Advance(q,p);
++            p.Credited=[-k.Attempt];
++
++            return new QuestOutcome("campproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++    }
++}
