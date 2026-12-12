@@ -370,3 +370,4 @@ R10 的 303 個風脈條件與台服表逐筆相符；五版 30 區使用 302 �
 1,258 個原生任務中 1,254 個可列出固定及可選獎勵，4 個因欄位矛盾保留 OPEN。已確認 441 個高品質與 338 個染色選擇槽，正式模型只存物品編號、數量。見 expansion-handoff/quest-reward-items/。
 已補 66053、66280、66282 三筆，正式 QuestCatalog.Load 一次載入 521 筆。原有 518 筆順序與所有欄位均相同，三個未證特殊步驟已驗不誤推進。見 expansion-handoff/arr-catalog-521/report.md。
 七個整檔、1,258 個任務的獎勵物品編號、數量、順序均已由正式模型比對。4 個原生欄位矛盾與品質／染色正式承載仍 OPEN。見 expansion-handoff/reward-catalog/。
+1,258 個任務已在同一個正式目錄載入。保留現行 187 筆與全部 16 個別名鍵，33 場來源的提早推進由 30 變成 0。附可在 work/codex 產出未註冊候選 JSON 的重跑指令。見 expansion-handoff/combined-quest-catalog/。
