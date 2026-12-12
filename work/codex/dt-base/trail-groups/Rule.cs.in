@@ -1,0 +1,57 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    private bool trailgroupsproofEnabled;
+    public void AttachTrailGroupsProof(bool enabled=false)=>trailgroupsproofEnabled=enabled;
+    private bool TrailGroupsProofManaged(int id)=>trailgroupsproofEnabled && id is 70452 or 70455 or 70456;
+    public sealed record TrailGroupsProofRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
+    private static readonly TrailGroupsProofRow[] TrailGroupsProofRows=[
+__ROWS__
+    ];
+    public sealed record TrailGroupsProofReceipt(RouteKey Key,string Event,TrailGroupsProofRow Row,int Area,int Count,bool? Prior,
+        bool? Confirmed,bool? Cancelled,bool? StageComplete=null,int? Source=null,bool? Phase=null,int? Answers=null,string? Film=null,int? Choice=null);
+    public QuestOutcome VisitTrailGroupsProof(Operation op,TrailGroupsProofReceipt e,Func<RouteKey,TrailGroupsProofReceipt?>? current,bool enabled=false)
+    {
+        var k=e.Key;var x=e.Row;
+        QuestOutcome No()=>Refuse("trailgroupsproof",k.Quest,"missing-proof");
+        bool claim=x.Stage==255;
+        string? film=(x.Id,x.Stage) switch {(70452,255)=>"3332",(70455,255)=>"3334,3335,3336",(70456,1)=>"3337",(70456,255)=>"3338",_=>null};
+        int? source=(x.Id,x.Stage) switch {(70455,4)=>1190,(70456,2)=>1170,_=>null};
+        bool phase=x.Id==70452 && x.Stage is >=1 and <=6 || x.Id==70456 && x.Stage==7;
+        if(e.Source!=source || (phase?e.Phase!=true:e.Phase!=null) ||
+           (claim && x.Id==70452?e.Answers is not (>=0 and <16):e.Answers!=null))return No();
+        if(!enabled || !TrailGroupsProofManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
+           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
+           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
+           e.Area!=x.Territory || x.Id!=k.Quest || !TrailGroupsProofRows.Contains(x) ||
+           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
+           e.Film!=film || e.StageComplete==null)return No();
+        return store.Mutate(op,new{kind="trailgroupsproof",e},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var log=LogOf(c);
+            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
+               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
+               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
+            var seen=p.Credited??[];
+            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
+            if(claim){
+                if(e.StageComplete!=true || e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
+                return PayTrailGroupsProof(c,k.Quest,x.Actor,e.Choice!.Value,true);
+            }
+            var group=TrailGroupsProofRows.Where(v=>v.Id==x.Id && v.Stage==x.Stage).ToArray();
+            if(e.Count!=seen.Count(i=>i>0) || seen.Contains(x.Slot+1))return No();
+            bool done=e.Count+1==group.Length;
+            if(done!=e.StageComplete)return No();
+            if(!done){
+                seen.Add(-k.Attempt);seen.Add(x.Slot+1);p.Credited=seen;
+                p.Counters["UI8AL"]=e.Count+1;
+                return new QuestOutcome("trailgroupsproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+            }
+            QuestRules.Advance(q,p);
+            p.Credited=[-k.Attempt];
+
+            return new QuestOutcome("trailgroupsproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+        });
+    }
+}
