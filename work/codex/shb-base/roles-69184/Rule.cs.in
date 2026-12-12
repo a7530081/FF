@@ -1,0 +1,60 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    private bool rolegateEnabled;
+    public void AttachRoleGate(bool enabled=false)=>rolegateEnabled=enabled;
+    private bool RoleGateManaged(int id)=>rolegateEnabled && id is 69184 or 69186;
+    public sealed record RoleGateRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
+    private static readonly RoleGateRow[] RoleGateRows=[
+__ROWS__
+    ];
+    public sealed record RoleReceipt(RouteKey Key,string Event,RoleGateRow Row,int Area,int Count,bool? Prior,
+        bool? Confirmed,bool? Cancelled,int? Menu=null,int? Gesture=null,
+        int? Action=null,bool? Dispatch=null,bool? Agreed=null,bool? Owner=null,bool? Defeated=null,long? Kill=null,int? Choice=null);
+    public QuestOutcome VisitRoleGate(Operation op,RoleReceipt e,Func<RouteKey,RoleReceipt?>? current,bool enabled=false)
+    {
+        var k=e.Key;var x=e.Row;
+        QuestOutcome No()=>Refuse("rolegate",k.Quest,"missing-proof");
+        bool claim=x.Stage==255;
+        bool role=x.Id==69186,kill=x.Kind==5;
+        if(!enabled || !RoleGateManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
+           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
+           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
+           e.Area!=x.Territory || x.Id!=k.Quest || !RoleGateRows.Contains(x) ||
+           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
+           (kill?e.Kill is null or <=0 || e.Owner!=true || e.Defeated!=true:e.Kill!=null || e.Owner!=null || e.Defeated!=null) ||
+           (x.Actor==1030514?e.Action!=35:e.Action!=null) ||
+           (role && x.Stage==1?e.Menu is not (1 or 2) || e.Dispatch!=true:
+            role && x.Stage==3?e.Menu is not (1 or 2 or 3 or 4) || e.Dispatch!=true:e.Menu!=null || e.Dispatch!=null) ||
+           (role && claim?e.Agreed!=true:e.Agreed!=null) ||
+           (x.Kind==2?e.Gesture!=30:e.Gesture!=null))return No();
+        return store.Mutate(op,new{kind="rolegate",e},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var log=LogOf(c);
+            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
+               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
+               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
+            var seen=p.Credited??[];
+            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
+            if(role && x.Stage==3 && (e.Menu<=2)!=new[]{66241,67747,68614}.Any(id=>log.Completed.Contains(id)))return No();
+            if(role && claim && !new[]{68784,68808,68814,69164}.Any(id=>log.Completed.Contains(id)))return No();
+            if(claim){
+                if(e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
+                return PayRoleGate(c,k.Quest,x.Actor,e.Choice!.Value,true);
+            }
+            if(!kill && !step.TargetNpcs.Contains(x.Actor))return No();
+            if(kill){
+                if(e.Count!=seen.Count(i=>i>0) || e.Count!=p.Counters.GetValueOrDefault("UI8AL") || !seen.Add(e.Kill!.Value))return No();
+                p.Counters["UI8AL"]=e.Count+1;
+                if(e.Count<2){
+                    p.Credited=seen;
+                    return new QuestOutcome("rolegate",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+                }
+            }else if(e.Count!=0)return No();
+            QuestRules.Advance(q,p);
+            p.Credited=[-k.Attempt];
+            return new QuestOutcome("rolegate",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+        });
+    }
+}

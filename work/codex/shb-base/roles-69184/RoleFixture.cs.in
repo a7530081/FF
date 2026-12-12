@@ -1,0 +1,14 @@
+namespace Reimagined.Runs;
+
+// Isolated replay only. No production patch includes this fixture.
+public sealed partial class RunService
+{
+    public void SeedRoleTest(Operation op,int role) =>
+        store.Mutate(op,new {kind="fixture-role-only",role},state=>{
+            var log=LogOf(Own(state,op));
+            if(role is not (68784 or 68808 or 68814 or 69164 or 66241 or 67747 or 68614) || !log.Active.ContainsKey(69186))
+                throw new InvalidOperationException();
+            log.Completed.Add(role);
+            return true;
+        });
+}
