@@ -40,7 +40,7 @@
 |3 黃金至7.3 2 正式定義載入|已交分項提案|125 站、784 個階段；正式載入器及 ARR 56/56，見 dt-base/definitions|
 |3 黃金至7.3 3 十項能力|已交分項提案|十個能力層預設關閉，逐站來源與單層重播，見 dt-base/abilities|
 |3 黃金至7.3 4 必要副本|已交分項提案|14 場候選結算與反例，未註冊，見 dt-base/duty-results|
-|3 黃金至7.3 5 新職業與系統|未開始|依資料片順序處理|
+|3 黃金至7.3 5 新職業與系統|已交分項提案|新職業起始鏈、資格及新增系統的原生證據；完整運作仍待驗，見 dt-base/jobs-systems|
 |3 黃金至7.3 6 三份交接表|未開始|依資料片順序處理|
 |2.3 成就與稱號|已交規則提案|[驗收與 OPEN](systems/solo-round1/achievement/README.md)|
 |2.3 天氣與時間|已交規則提案|[驗收與 OPEN](systems/solo-round1/weather/README.md)|

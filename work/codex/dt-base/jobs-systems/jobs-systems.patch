@@ -1,0 +1,194 @@
+diff --git a/tools/dt-jobs-systems/rules.py b/tools/dt-jobs-systems/rules.py
+new file mode 100644
+--- /dev/null
++++ b/tools/dt-jobs-systems/rules.py
+@@ -0,0 +1,9 @@
++def rules_job(rule,completed,held):
++    return (rule['job'],rule['crystal']) if (rule['enabled'] and rule['job'] not in held and rule['unlock'] in completed
++           and (not rule['previous'] or (any if rule['join']=='any' else all)(q in completed for q in rule['previous']))) else None
++
++def system_observation(rule,ev):
++    if not rule['enabled'] or not ev.get('session'):return False
++    if rule['kind']=='dive':
++        return ev.get('quest')==68020 and ev.get('howTo')==238 and ev.get('waterVolumeConfirmed') is True and ev.get('underwater') is True
++    return any(all(ev.get(key)==v for key,v in row.items()) for row in rule['keys'])
+diff --git a/tools/dt-jobs-systems/jobs.json b/tools/dt-jobs-systems/jobs.json
+new file mode 100644
+--- /dev/null
++++ b/tools/dt-jobs-systems/jobs.json
+@@ -0,0 +1,144 @@
++[
++ {
++  "enabled": false,
++  "abbr": "VPR",
++  "job": 41,
++  "name": "毒蛇劍士",
++  "startingLevel": 80,
++  "unlock": 70384,
++  "previous": [],
++  "join": "all",
++  "entryLevel": 80,
++  "crystal": 41456,
++  "observedRewardItems": [
++   41456,
++   43537,
++   41808
++  ],
++  "chain": [
++   {
++    "id": 70384,
++    "name": "自稱毒蛇劍士的男人",
++    "level": 80,
++    "previous": [],
++    "kind": "unlock"
++   },
++   {
++    "id": 70385,
++    "name": "毒蛇劍士的使命",
++    "level": 80,
++    "previous": [
++     70384
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 70386,
++    "name": "不可對野獸輕舉妄動",
++    "level": 83,
++    "previous": [
++     70385
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 70387,
++    "name": "毒蛇劍士的狩獵",
++    "level": 85,
++    "previous": [
++     70386
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 70388,
++    "name": "氣味指示之物",
++    "level": 88,
++    "previous": [
++     70387
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 70389,
++    "name": "圖拉爾威爪獵手",
++    "level": 90,
++    "previous": [
++     70388
++    ],
++    "kind": "class"
++   }
++  ]
++ },
++ {
++  "enabled": false,
++  "abbr": "PCT",
++  "job": 42,
++  "name": "繪靈法師",
++  "startingLevel": 80,
++  "unlock": 70390,
++  "previous": [],
++  "join": "all",
++  "entryLevel": 80,
++  "crystal": 41455,
++  "observedRewardItems": [
++   41455,
++   43538,
++   41809
++  ],
++  "chain": [
++   {
++    "id": 70390,
++    "name": "繪靈法師的繼承者",
++    "level": 80,
++    "previous": [],
++    "kind": "unlock"
++   },
++   {
++    "id": 70391,
++    "name": "旅行畫家的森都旅程",
++    "level": 80,
++    "previous": [
++     70390
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 70392,
++    "name": "旅行畫家的皇都旅程",
++    "level": 83,
++    "previous": [
++     70391
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 70393,
++    "name": "旅行畫家的東方旅程",
++    "level": 85,
++    "previous": [
++     70392
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 70394,
++    "name": "旅行畫家的沙都旅程",
++    "level": 88,
++    "previous": [
++     70393
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 70395,
++    "name": "旅行畫家的幻想旅程",
++    "level": 90,
++    "previous": [
++     70394
++    ],
++    "kind": "class"
++   }
++  ]
++ }
++]
+diff --git a/tools/dt-jobs-systems/systems.json b/tools/dt-jobs-systems/systems.json
+new file mode 100644
+--- /dev/null
++++ b/tools/dt-jobs-systems/systems.json
+@@ -0,0 +1,26 @@
++[
++ {
++  "enabled": false,
++  "name": "滅激鬥戰",
++  "kind": "native-keys",
++  "keys": [
++   {
++    "cfc": 1010,
++    "territory": 1241
++   }
++  ],
++  "sourceRows": 1
++ },
++ {
++  "enabled": false,
++  "name": "蜃景幻界新月島",
++  "kind": "native-keys",
++  "keys": [
++   {
++    "cfc": 1018,
++    "territory": 1252
++   }
++  ],
++  "sourceRows": 1
++ }
++]
