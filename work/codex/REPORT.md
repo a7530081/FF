@@ -1451,3 +1451,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [曉月第三段人物旗標](ew-base/contact-flags/STATUS.md)　15 人提示、8 人受旗標限制、7 人跨段出現。計分 OPEN。
 
 [曉月追蹤與計分旗標](ew-base/chase-proof/STATUS.md)　2,934 項檢查含 2,394 次預期拒絕，18 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。
+
+[曉月跨區與事件擊倒](ew-base/splitroute-proof/STATUS.md)　4,944 項檢查含 3,972 次預期拒絕，36 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。

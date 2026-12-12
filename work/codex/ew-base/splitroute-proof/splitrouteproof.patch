@@ -1,0 +1,88 @@
+diff --git a/src/Reimagined.Runs/EventSplitRouteProof.cs b/src/Reimagined.Runs/EventSplitRouteProof.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/EventSplitRouteProof.cs
+@@ -0,0 +1,83 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    private bool splitrouteproofEnabled;
++    public void AttachSplitRouteProof(bool enabled=false)=>splitrouteproofEnabled=enabled;
++    private bool SplitRouteProofManaged(int id)=>splitrouteproofEnabled && id is 69984 or 69989 or 69990;
++    public sealed record SplitRouteProofRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
++    private static readonly SplitRouteProofRow[] SplitRouteProofRows=[
++        new(69984,1,1,1,2012226,8957090,8957090,0,0,956),
++        new(69984,2,3,1,1040457,8957120,8957120,0,0,962),
++        new(69984,3,12,1,1040466,8957091,8957091,0,0,956),
++        new(69984,4,14,1,1040467,8957092,8957092,0,0,956),
++        new(69984,5,15,1,1040468,8957093,8957093,0,0,956),
++        new(69984,6,17,10,5000000,8957095,8957096,0,0,956),
++        new(69984,255,28,1,1040478,8957106,8957106,0,31,956),
++        new(69989,1,6,1,1039860,8959222,8959222,0,0,960),
++        new(69989,2,13,1,2012351,8959416,8959416,0,0,960),
++        new(69989,2,14,1,1040292,8959227,8959227,0,0,960),
++        new(69989,2,15,1,1040293,8959228,8959228,0,0,960),
++        new(69989,3,20,1,1039860,8959222,8959222,0,0,960),
++        new(69989,4,26,1,1040294,8959413,8959413,0,0,960),
++        new(69989,255,27,1,1039769,8953881,8953881,0,32,960),
++        new(69990,1,5,1,1038006,8867086,8867086,0,0,960),
++        new(69990,1,6,1,1038010,8867090,8867090,0,0,960),
++        new(69990,1,7,1,1038008,8867088,8867088,0,0,960),
++        new(69990,2,8,1,1039775,8953955,8954008,0,0,960),
++        new(69990,3,12,1,2012281,8953965,8953965,0,0,960),
++        new(69990,3,13,1,2012282,8953967,8953967,0,0,960),
++        new(69990,3,14,1,2012283,8953968,8953968,0,0,960),
++        new(69990,4,16,1,2012284,8953969,8953969,0,0,960),
++        new(69990,5,19,5,14002,8954003,8953999,0,0,960),
++        new(69990,255,23,1,1039776,8953957,8953957,0,32,960),
++    ];
++    public sealed record SplitRouteProofReceipt(RouteKey Key,string Event,SplitRouteProofRow Row,int Area,int Count,bool? Prior,
++        bool? Confirmed,bool? Cancelled,bool? StageComplete=null,int? Source=null,int? Menu=null,bool? Arrived=null,int? Earlier=null,int? Film=null,int? Choice=null,bool? Phase=null,int? Range=null,bool? Defeated=null);
++    public QuestOutcome VisitSplitRouteProof(Operation op,SplitRouteProofReceipt e,Func<RouteKey,SplitRouteProofReceipt?>? current,bool enabled=false)
++    {
++        var k=e.Key;var x=e.Row;
++        QuestOutcome No()=>Refuse("splitrouteproof",k.Quest,"missing-proof");
++        bool claim=x.Stage==255;
++        int? film=claim?x.Id switch {69984=>2700,69989=>2715,_=>null}:null;
++        int? source=(x.Id,x.Stage) switch {(69984,2)=>956,(69984,3)=>962,_=>null};
++        bool battle=x.Id==69990 && x.Stage==5;
++        if(e.Source!=source || (source.HasValue?e.Arrived!=true:e.Arrived!=null) ||
++           (claim && x.Id==69984?e.Earlier!=2699:e.Earlier!=null) ||
++           (claim && x.Id==69989?e.Menu is not (1 or 2):e.Menu!=null) ||
++           (x.Id==69984 && x.Stage==4?e.Phase!=true:e.Phase!=null) ||
++           (battle?e.Range!=8953962 || e.Defeated!=true:e.Range!=null || e.Defeated!=null))return No();
++        if(!enabled || !SplitRouteProofManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
++           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
++           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
++           e.Area!=x.Territory || x.Id!=k.Quest || !SplitRouteProofRows.Contains(x) ||
++           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
++           e.Film!=film || e.StageComplete==null)return No();
++        return store.Mutate(op,new{kind="splitrouteproof",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
++               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
++            var seen=p.Credited??[];
++            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
++            if(claim){
++                if(e.StageComplete!=true || e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
++                return PaySplitRouteProof(c,k.Quest,x.Actor,e.Choice!.Value,true);
++            }
++            var group=SplitRouteProofRows.Where(v=>v.Id==x.Id && v.Stage==x.Stage).ToArray();
++            if(e.Count!=seen.Count(i=>i>0) || seen.Contains(x.Slot+1))return No();
++            bool done=e.Count+1==group.Length;
++            if(done!=e.StageComplete)return No();
++            if(!done){
++                seen.Add(-k.Attempt);seen.Add(x.Slot+1);p.Credited=seen;
++                p.Counters["UI8AL"]=e.Count+1;
++                return new QuestOutcome("splitrouteproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++            }
++            QuestRules.Advance(q,p);
++            p.Credited=[-k.Attempt];
++
++            return new QuestOutcome("splitrouteproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++    }
++}
