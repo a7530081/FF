@@ -1,0 +1,25 @@
+    using(var svc=OpenWalk())
+    {
+        var e=Visit(k,x.Steps[0]);
+        var good=new R.TowerArrival(k,1,1,1,5020000,931,1,false,true,true,0);
+        var open=e.Visit with {Cast=new(4,[],[],[])};
+        No(svc.EnterTower(Op(),k,e,good,open,true));
+        gate=new(k,1,null,null,null);
+        No(svc.EnterTower(Op(),k,e,good,open));
+        No(svc.EnterTower(Op(),k,e,good,null,true));
+        No(svc.EnterTower(Op(),k,e,null,open,true));
+        foreach(var bad in Bad(e))No(svc.EnterTower(Op(),k,bad,good,open,true));
+        foreach(var wrong in new[]{good with {Key=follow},good with {Stage=3},good with {Kind=8},
+            good with {Slot=7},good with {Source=1033855},good with {Area=819},good with {Bit=2},
+            good with {PriorFlag=true},good with {PlayerArrived=false},good with {Dispatched=null},good with {SeqZero=null}})
+            No(svc.EnterTower(Op(),k,e,wrong,open,true));
+        foreach(var other in new[]{e.Visit,open with {Key=follow},open with {Target=new(1033855,8370818,819,2)},
+            open with {Cancelled=true},open with {Finished=null},open with {SeqZero=null}})
+            No(svc.EnterTower(Op(),k,e,good,other,true));
+        var op=Op();
+        var step=svc.EnterTower(op,k,e,good,open,true);
+        Check(step.Accepted && step.Entry?.Seq==2,"tower arrival "+step.Reason);
+        Check(svc.EnterTower(op,k,e,good,open,true).Accepted,"retry");
+        No(svc.EnterTower(Op(),k,e,good,open,true));
+        visited.Add(2);
+    }

@@ -1,0 +1,40 @@
+diff --git a/src/Reimagined.Runs/TowerArrival.cs b/src/Reimagined.Runs/TowerArrival.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/TowerArrival.cs
+@@ -0,0 +1,35 @@
++namespace Reimagined.Runs;
++
++public sealed partial class RunService
++{
++    // The host supplies the chosen text row, not the menu cursor position.
++    public QuestOutcome TakeTower(Operation op,RouteKey k,WalkOffer? e,int? menu,bool enabled=false)
++    {
++        if(!enabled || k==null || (k.Quest==69314 ? menu is not (51 or 52) : k.Quest!=69315 || menu!=null))
++            return Refuse("accept",k?.Quest??0,"missing-menu-or-off");
++        return BeginWalk(op,WalkPlan.TowerLight,k,e,true);
++    }
++
++    public sealed record TowerArrival(RouteKey Key,int Stage,int Slot,int Kind,int Source,int Area,
++        int Bit,bool? PriorFlag,bool? PlayerArrived,bool? Dispatched,int? SeqZero);
++    public QuestOutcome EnterTower(Operation op,RouteKey k,WalkVisit? e,TowerArrival? arrival,SceneVisit? opened,bool enabled=false)
++    {
++        if(!enabled || !SameRoute(op,k,1) || !WalkPlan.TowerLight.Step(k,1,e) ||
++           opened is not {SeqZero:0} || !SeenAt(opened,k,e!.Visit.Target,new(4,[],[],[])) ||
++           arrival!=new TowerArrival(k,1,1,1,5020000,931,1,false,true,true,0))
++            return Refuse("talk",k?.Quest??0,"missing-player-arrival");
++        return store.Mutate(op,new {kind="tower-arrival",op.CharacterId,k,e,arrival,opened},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(QRules().Catalog.Find(k.Quest) is not { } q || c.ClientQuests is not { } log ||
++               log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++               p.Seq!=1 || p.Counters.Count!=0 || p.Credited!=null ||
++               q.Step(1) is not {Type:"unresolved",Qty:<=1,TodoCounter:null,Kills.Count:0,QuestBattleId:0} ||
++               q.NextSeq(1)!=2 || q.Step(2) is not {Type:"unresolved",Qty:<=1,TodoCounter:null,Kills.Count:0,QuestBattleId:0})
++                return Refuse("talk",k.Quest,"unexpected-stage");
++            p.Seq=2;
++            return new QuestOutcome("talk",k.Quest,true,null,QuestRules.View(k.Quest,p),false,false,null,[],p.Slot);
++        });
++    }
++}
