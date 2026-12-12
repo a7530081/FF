@@ -490,3 +490,5 @@ R10 的六個對話階段共 98 筆場景檔案列，沒有一筆同時對上目
 [多人交談的物品條件](expansion-handoff/multi-talk-items/STATUS.md) 核對 67189 和 68816 合計五個事件物品。255 會重用計數欄，265 項反例均拒絕，實際取得和扣除時機 OPEN。
 
 [69987 最後的小憩](ew-base/effect-talk/STATUS.md) 回看原生指令，補上摘要漏掉的兩處 GetQuestBitFlag8 判斷。128 組合、9 個位置通過，選場與真實旗標寫入 OPEN。
+
+[56 個目標的原生旗標](expansion-handoff/multi-talk-flags/STATUS.md) 更正先前只驗計數的限制。提示分支全讀旗標，16 人仍可重談。R10 有值的 52 筆遮罩均符合索引，3,001 項離線檢查通過。

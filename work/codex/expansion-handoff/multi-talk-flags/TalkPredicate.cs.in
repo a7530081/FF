@@ -1,0 +1,38 @@
+namespace Reimagined.Runs;
+
+// Per-target facts must be sampled before starting a dialogue, never inferred from this rule's output.
+public static class TalkPredicate
+{
+    private sealed record Gate(string Field,int Bit,bool TestOnAccept,string? Effect);
+    public sealed record Sample(string Owner,long Revision,int Quest,int Sequence,int Npc,string Field,int Count,
+                                int Bit,bool? Value,string? Effect = null,bool? EffectResult = null);
+    public sealed record Decision(bool? Accept,bool? Announce);
+    private static readonly Dictionary<(int,int,int),Gate> Gates = new()
+    {
+{{ROWS}}
+    };
+
+    public static Decision Observe(string owner,long revision,int quest,QuestProgress p,int npc,
+                                   Sample? observed,bool enabled=false)
+    {
+        var unknown = new Decision(null,null);
+        if (!enabled || observed is not { } s || string.IsNullOrWhiteSpace(owner) || revision < 0 ||
+            (owner,revision,quest,p.Seq,npc)!=(s.Owner,s.Revision,s.Quest,s.Sequence,s.Npc) ||
+            !Gates.TryGetValue((quest,p.Seq,npc),out var g) ||
+            s.Field != g.Field || s.Count is < 0 or > 15 || s.Bit != g.Bit ||
+            s.Count != p.Counters.GetValueOrDefault(g.Field) ||
+            s.Effect != g.Effect || (g.Effect==null && s.EffectResult!=null)) return unknown;
+
+        bool? state = g.Effect!=null && s.EffectResult==null ? null :
+            s.EffectResult==false || s.Count>=1 ? false : s.Value.HasValue ? !s.Value.Value : null;
+        return new Decision(g.TestOnAccept ? state : true,state);
+    }
+
+    // Conservative filter for FIRST progress only. A repeat conversation may remain available.
+    public static bool First(string owner,long revision,int quest,QuestProgress p,int npc,Sample? sample,bool enabled=false)
+    {
+        var result = Observe(owner,revision,quest,p,npc,sample,enabled);
+        return result is { Accept:true,Announce:true } && sample is { Count:0,Value:false } &&
+               p.Credited?.Contains(npc)!=true;
+    }
+}

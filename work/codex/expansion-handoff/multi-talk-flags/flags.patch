@@ -1,0 +1,98 @@
+diff --git a/src/Reimagined.Runs/TalkPredicate.cs b/src/Reimagined.Runs/TalkPredicate.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/TalkPredicate.cs
+@@ -0,0 +1,93 @@
++namespace Reimagined.Runs;
++
++// Per-target facts must be sampled before starting a dialogue, never inferred from this rule's output.
++public static class TalkPredicate
++{
++    private sealed record Gate(string Field,int Bit,bool TestOnAccept,string? Effect);
++    public sealed record Sample(string Owner,long Revision,int Quest,int Sequence,int Npc,string Field,int Count,
++                                int Bit,bool? Value,string? Effect = null,bool? EffectResult = null);
++    public sealed record Decision(bool? Accept,bool? Announce);
++    private static readonly Dictionary<(int,int,int),Gate> Gates = new()
++    {
++        [(65855,2,1002686)] = new("UI8AL",1,true,null),
++        [(65855,2,1002713)] = new("UI8BH",2,true,null),
++        [(65855,7,1002689)] = new("UI8AL",1,true,null),
++        [(65855,7,1002714)] = new("UI8BH",2,true,null),
++        [(65855,7,1002715)] = new("UI8BL",3,true,null),
++        [(66245,1,1000615)] = new("UI8AL",1,true,null),
++        [(66245,1,1000557)] = new("UI8BH",2,true,null),
++        [(66245,1,1000553)] = new("UI8BL",3,true,null),
++        [(66433,1,1006395)] = new("UI8AL",1,true,null),
++        [(66433,1,1006396)] = new("UI8BH",2,true,null),
++        [(66433,1,1006377)] = new("UI8BL",3,true,null),
++        [(66614,3,1007871)] = new("UI8BL",1,true,null),
++        [(66614,3,1007872)] = new("UI8AL",2,true,null),
++        [(66614,3,1007873)] = new("UI8BH",3,true,null),
++        [(66638,2,1007838)] = new("UI8AL",1,true,null),
++        [(66638,2,1007846)] = new("UI8BH",2,true,null),
++        [(66638,2,1007847)] = new("UI8BL",3,true,null),
++        [(66711,1,1007533)] = new("UI8AL",1,true,null),
++        [(66711,1,1007534)] = new("UI8BH",2,true,null),
++        [(66711,1,1007531)] = new("UI8BL",3,true,null),
++        [(66711,1,1007530)] = new("UI8CH",4,true,null),
++        [(66711,1,1007478)] = new("UI8CL",5,true,null),
++        [(67159,1,1013586)] = new("UI8CL",1,true,null),
++        [(67159,1,1013587)] = new("UI8AL",2,true,null),
++        [(67159,1,1013588)] = new("UI8BH",3,true,null),
++        [(67159,1,1013589)] = new("UI8BL",4,true,null),
++        [(67159,1,1013590)] = new("UI8CH",5,true,null),
++        [(67189,1,1000691)] = new("UI8BH",1,false,null),
++        [(67189,1,1000692)] = new("UI8AL",2,false,null),
++        [(67198,2,1013167)] = new("UI8BL",1,false,null),
++        [(67198,2,1013161)] = new("UI8AL",2,false,null),
++        [(67198,2,1012251)] = new("UI8BH",3,false,null),
++        [(67248,1,1014834)] = new("UI8CH",1,true,null),
++        [(67248,1,1014835)] = new("UI8AL",2,true,null),
++        [(67248,1,1014836)] = new("UI8BH",3,true,null),
++        [(67248,1,1014837)] = new("UI8BL",4,true,null),
++        [(67698,2,1016015)] = new("UI8BL",1,false,null),
++        [(67698,2,1016018)] = new("UI8AL",2,false,null),
++        [(67698,2,1016020)] = new("UI8BH",3,true,null),
++        [(68064,2,1023298)] = new("UI8BL",1,true,null),
++        [(68064,2,1023762)] = new("UI8AL",2,true,null),
++        [(68064,2,1023763)] = new("UI8BH",3,true,null),
++        [(68087,4,1021701)] = new("UI8BL",1,false,null),
++        [(68087,4,1021702)] = new("UI8AL",2,false,null),
++        [(68087,4,1021703)] = new("UI8BH",3,false,null),
++        [(68089,6,1021704)] = new("UI8CH",1,false,null),
++        [(68089,6,1022724)] = new("UI8AL",2,false,null),
++        [(68089,6,1021726)] = new("UI8BL",4,false,null),
++        [(68089,6,1021698)] = new("UI8BH",3,false,null),
++        [(68816,2,1027232)] = new("UI8BL",1,false,null),
++        [(68816,2,1027226)] = new("UI8AL",2,true,null),
++        [(68816,2,1027224)] = new("UI8BH",3,false,null),
++        [(69928,1,1038790)] = new("UI8BH",1,true,null),
++        [(69928,1,1038791)] = new("UI8AL",2,true,null),
++        [(69987,4,1039823)] = new("UI8BH",1,true,"EFFECT0"),
++        [(69987,4,1039825)] = new("UI8AL",2,true,"EFFECT1"),
++    };
++
++    public static Decision Observe(string owner,long revision,int quest,QuestProgress p,int npc,
++                                   Sample? observed,bool enabled=false)
++    {
++        var unknown = new Decision(null,null);
++        if (!enabled || observed is not { } s || string.IsNullOrWhiteSpace(owner) || revision < 0 ||
++            (owner,revision,quest,p.Seq,npc)!=(s.Owner,s.Revision,s.Quest,s.Sequence,s.Npc) ||
++            !Gates.TryGetValue((quest,p.Seq,npc),out var g) ||
++            s.Field != g.Field || s.Count is < 0 or > 15 || s.Bit != g.Bit ||
++            s.Count != p.Counters.GetValueOrDefault(g.Field) ||
++            s.Effect != g.Effect || (g.Effect==null && s.EffectResult!=null)) return unknown;
++
++        bool? state = g.Effect!=null && s.EffectResult==null ? null :
++            s.EffectResult==false || s.Count>=1 ? false : s.Value.HasValue ? !s.Value.Value : null;
++        return new Decision(g.TestOnAccept ? state : true,state);
++    }
++
++    // Conservative filter for FIRST progress only. A repeat conversation may remain available.
++    public static bool First(string owner,long revision,int quest,QuestProgress p,int npc,Sample? sample,bool enabled=false)
++    {
++        var result = Observe(owner,revision,quest,p,npc,sample,enabled);
++        return result is { Accept:true,Announce:true } && sample is { Count:0,Value:false } &&
++               p.Credited?.Contains(npc)!=true;
++    }
++}
