@@ -259,3 +259,4 @@ Quests 55/55、Python 67/67、61/61、12/12，四組戰鬥樣本同 09。清單 
 25 金碟 gates：已對本機資料重播並交付，正式接線與實機待驗。詳見 systems/gold-saucer/activities/gates/。
 25 金碟 racing：已對本機資料重播並交付，正式接線與實機待驗。詳見 systems/gold-saucer/activities/racing/。
 25 金碟 minions：已對本機資料重播並交付，正式接線與實機待驗。詳見 systems/gold-saucer/activities/minions/。
+25 金碟 fashion：已對本機資料重播並交付，正式接線與實機待驗。詳見 systems/gold-saucer/activities/fashion/。

@@ -1,0 +1,23 @@
+diff --git a/fashion.py b/fashion.py
+new file mode 100644
+--- /dev/null
++++ b/fashion.py
+@@ -0,0 +1,18 @@
++class FashionWeek:
++    """One character in one confirmed weekly theme; the host supplies the verified judging score."""
++    def __init__(self,week):
++        self.week=week
++        self.judgments={}
++    def submit(self,week,token,score):
++        if week!=self.week or type(score) is not int or not 0<=score<=100:raise ValueError("week or score")
++        if token in self.judgments:
++            if self.judgments[token]!=score:raise ValueError("conflicting result")
++            return ()
++        if len(self.judgments)>=4:raise ValueError("weekly quota")
++        rewards=[]
++        if not self.judgments:rewards.append("participation")
++        if score>=80 and not any(s>=80 for s in self.judgments.values()):rewards.append("high-score")
++        self.judgments[token]=score
++        return tuple(rewards)
++    @property
++    def best(self):return max(self.judgments.values(),default=None)
