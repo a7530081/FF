@@ -1,0 +1,121 @@
+diff --git a/tools/quest_post_talk/post_talk.py b/tools/quest_post_talk/post_talk.py
+new file mode 100644
+--- /dev/null
++++ b/tools/quest_post_talk/post_talk.py
+@@ -0,0 +1,21 @@
++"""Offline evidence only. No scene selection, transition, or quest completion."""
++from pathlib import Path
++import json
++
++_ROWS=json.loads(Path(__file__).with_name("targets.json").read_text(encoding="utf8"))
++
++
++def accepts(quest,stage,npc,level,zone,slot,ui8al,flag1,*,enabled=False,seq_zero=None):
++    """Return the verified predicate, or None for unknown targets or missing evidence."""
++    if enabled is not True:
++        return None
++    if not all(type(n) is int for n in (quest,stage,npc,level,zone,slot,ui8al)):
++        return None
++    if not 0<=ui8al<=255 or type(flag1) is not bool:
++        return None
++    row=_ROWS.get(str(quest))
++    if not row or row[:5]!=[stage,npc,level,zone,slot]:
++        return None
++    if row[5] and (type(seq_zero) is not int or not 0<=seq_zero<=255 or seq_zero==stage):
++        return None
++    return ui8al<1 and flag1 is False
+diff --git a/tools/quest_post_talk/targets.json b/tools/quest_post_talk/targets.json
+new file mode 100644
+--- /dev/null
++++ b/tools/quest_post_talk/targets.json
+@@ -0,0 +1,90 @@
++{
++  "67152": [
++    5,
++    1012656,
++    5857267,
++    398,
++    21,
++    false
++  ],
++  "68025": [
++    4,
++    1019987,
++    6836861,
++    613,
++    4,
++    true
++  ],
++  "68089": [
++    5,
++    1020356,
++    6870785,
++    621,
++    15,
++    true
++  ],
++  "68610": [
++    5,
++    1025528,
++    7394028,
++    786,
++    16,
++    true
++  ],
++  "68719": [
++    3,
++    1026845,
++    7739239,
++    829,
++    6,
++    true
++  ],
++  "69190": [
++    11,
++    1030576,
++    7952827,
++    844,
++    34,
++    true
++  ],
++  "69313": [
++    5,
++    1033850,
++    8370893,
++    813,
++    33,
++    false
++  ],
++  "69985": [
++    6,
++    1040503,
++    8957153,
++    956,
++    42,
++    true
++  ],
++  "70284": [
++    3,
++    1045667,
++    10110405,
++    1184,
++    16,
++    true
++  ],
++  "70481": [
++    6,
++    1048183,
++    10416306,
++    1220,
++    31,
++    true
++  ],
++  "70907": [
++    6,
++    1054597,
++    11860650,
++    1192,
++    34,
++    true
++  ]
++}
