@@ -64,3 +64,4 @@
 |2.3 tribe|已交預設關閉提案|[資料、驗收與待驗](systems/solo-round2/tribe/README.md)|
 |2.3 bluemage|已交預設關閉提案|[資料、驗收與待驗](systems/solo-round2/bluemage/README.md)|
 |2.3 hunts|已交預設關閉提案|[資料、驗收與待驗](systems/solo-round2/hunts/README.md)|
+|2.3 npc|已交預設關閉提案|[資料、驗收與待驗](systems/solo-round3/npc/README.md)|
