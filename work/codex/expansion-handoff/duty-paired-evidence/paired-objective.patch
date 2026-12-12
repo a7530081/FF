@@ -1,0 +1,39 @@
+diff --git a/src/Reimagined.Runs/PairedObjective.cs b/src/Reimagined.Runs/PairedObjective.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/PairedObjective.cs
+@@ -0,0 +1,34 @@
++using S=Reimagined.Runs.StoryDuty;
++using D=Reimagined.Runs.DutyObjective;
++namespace Reimagined.Runs;
++
++// For hosts requiring both independent admission and a complete terminal objective trace.
++// No fallback. Keep the original result receipt format for PairedDutyReturned.
++public sealed partial class RunService
++{
++    public S.Ack PairedObjectiveWon(Operation op,S.Active active,D.Evidence? seen,bool enabled=false)
++    {
++        if(!enabled || pairedHost is null)return S.Refused("paired-objective-off");
++        if(active is null || op is null || op.OwnerId!=active.Owner || op.CharacterId!=active.Actor ||
++           string.IsNullOrWhiteSpace(op.OwnerId) || op.OwnerId.Contains('\0') ||
++           string.IsNullOrWhiteSpace(op.CharacterId) || op.CharacterId.Contains('\0') ||
++           string.IsNullOrWhiteSpace(op.Id) || op.Id.Length>128 || op.Id.Contains('\0') ||
++           seen?.Marks is not {Length:>=1 and <=7} || seen.Verdict is null)
++            return S.Refused("missing-paired-evidence");
++        var proof=seen with {Marks=seen.Marks.ToArray()};
++        return store.Mutate(op,new {kind="paired-objective",op.CharacterId,active,proof},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(QRules().Catalog.Find(active.Quest) is not { } q || c.ClientQuests is not { } log ||
++               log.Completed.Contains(q.Id) || !log.Active.TryGetValue(q.Id,out var p))
++                return S.Refused("not-active");
++            var host=pairedHost(op.OwnerId,op.CharacterId,q.Id);
++            if(!PairedAdmission.Authorizes(op,q,p.Seq,active,host,proof.Verdict,null,null))
++                return S.Refused("unverified-admission");
++            if(D.Consistent(active,p.Seq,proof,true) is not true)
++                return S.Refused("unverified-objective");
++            return S.Victory(op,q,p,active,proof.Verdict,true);
++        });
++    }
++}
