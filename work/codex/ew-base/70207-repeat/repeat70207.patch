@@ -1,0 +1,89 @@
+diff --git a/src/Reimagined.Runs/Repeat70207Journey.cs b/src/Reimagined.Runs/Repeat70207Journey.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/Repeat70207Journey.cs
+@@ -0,0 +1,84 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public sealed record Repeat70207Step(int Stage,SceneActor Actor,int[] Scenes,SceneActor[] Bound,int[] Made,int[] Movies,int[] Hidden);
++    public sealed record Repeat70207Route(int Id,Repeat70207Step[] Steps);
++    private static Repeat70207Route? Repeat70207Path(int n)=>n switch {
++        70207=>new(70207,[new(0,new(1044229,9552911,963,null),[0,1],[new(1044293,9552908,963,0),new(1044228,9552910,963,1),new(1044230,9552912,963,2)],[],[],[]),new(1,new(1044231,9553077,958,3),[5],[],[],[2969],[]),new(2,new(1044234,9553091,958,7),[9],[],[],[3044],[]),new(3,new(1044241,9553107,958,14),[16],[],[],[2970],[]),new(4,new(1045227,9723266,958,17),[19],[new(1045247,9723271,958,18)],[],[],[]),new(5,new(1044243,9553274,958,20),[22],[new(1044244,9553275,958,21),new(1044245,9553276,958,22)],[],[],[]),new(255,new(1044239,9553105,958,24),[26],[new(1044246,9553277,958,25),new(1044247,9553280,958,26),new(1044248,9553281,958,27)],[1036120,1036120,1045125,1038072],[],[1042808,1042809,1042733,1042734,1042735])]),
++        _=>null
++    };
++    public sealed record Repeat70207Ticket(RouteKey Key,long Session,string First,string? Second);
++    public sealed record Repeat70207Observation(RouteKey Key,int Stage,SceneActor Actor,bool? Active,bool? Success,bool? Cancelled,
++        int[] Scenes,int[] Hidden,int[] Args,int? AL,bool? Flag,int? AfterAL,Repeat70207Ticket? Ticket,bool? Reward,bool? Completed);
++    private Func<RouteKey,int,Repeat70207Observation?>? repeat70207Host;
++    private Func<RouteKey,Repeat70207Ticket?>? repeat70207Ledger;
++    public void AttachRepeat70207(Func<RouteKey,int,Repeat70207Observation?> source,Func<RouteKey,Repeat70207Ticket?> current){
++        repeat70207Host=source;repeat70207Ledger=current;
++    }
++    // The host must supply the live dialogue session independently of the incoming event.
++    private bool Repeat70207Current(Operation op,RouteKey k,int stage,Repeat70207Ticket? t)
++    {
++        if(stage is not (3 or 4 or 5))return t==null;
++        if(t is not {Session:>0} || t.Key!=k || repeat70207Ledger?.Invoke(k)!=t ||
++           string.IsNullOrWhiteSpace(t.First) || t.First.Length>128 || t.First.Contains('\0'))return false;
++        if(stage==3)return op.Id==t.First && t.Second==null;
++        if(string.IsNullOrWhiteSpace(t.Second) || t.Second.Length>128 || t.Second.Contains('\0') || t.Second==t.First)return false;
++        return stage==4?op.Id==t.Second:op.Id!=t.First && op.Id!=t.Second;
++    }
++    private static object Repeat70207Payload(Repeat70207Ticket t,int stage)=>new{
++        kind="repeat70207-dialogue",stage,t.Key,t.Session,t.First,second=stage==3?null:t.Second,
++        actor=stage==3?1044241:1045227,level=stage==3?9553107:9723266,scene=stage==3?16:19,al=1
++    };
++    private static bool Repeat70207Saved(SaveState state,Repeat70207Ticket t,int stage){
++        var id=stage==3?t.First:t.Second;
++        if(!state.Receipts.TryGetValue(t.Key.Owner+"\0"+id,out var rec) ||
++           rec.CharacterId!=t.Key.Actor || rec.ResultJson is not {} json)return false;
++        var content=System.Text.Json.JsonSerializer.Serialize(Repeat70207Payload(t,stage),Json.Options);
++        if(rec.PayloadHash!=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(content))))return false;
++        try{
++            return System.Text.Json.JsonSerializer.Deserialize<QuestOutcome>(json,Json.Options)
++                is {QuestId:70207,Op:"talk",Accepted:true,Cleared:false,Entry:{} entry} && entry.Seq==stage+1;
++        }catch(System.Text.Json.JsonException){return false;}
++    }
++    private static bool Repeat70207Prior(SaveState state,int stage,Repeat70207Ticket? t)=>
++        stage==4 ? Repeat70207Saved(state,t!,3) : stage!=5 || Repeat70207Saved(state,t!,4);
++    public QuestOutcome Repeat70207Visit(Operation op,RouteKey k,int stage,SceneVisit? v,bool enabled=false)
++    {
++        if(!enabled || k==null || Repeat70207Path(k.Quest) is not {} path || !SameRoute(op,k,stage) ||
++           v==null || v.SeqZero!=0 || path.Steps.SingleOrDefault(x=>x.Stage==stage && x.Actor==v.Target) is not {} s ||
++           !SeenAt(v,k,s.Actor,new(s.Scenes.Last(),s.Bound,s.Made,s.Movies)) ||
++           repeat70207Host?.Invoke(k,stage) is not {Active:true,Success:true,Cancelled:false,Scenes:not null,Hidden:not null,Args:not null} r ||
++           r.Stage!=stage || r.Key!=k || r.Actor!=s.Actor || !r.Scenes.SequenceEqual(s.Scenes) || !r.Hidden.SequenceEqual(s.Hidden) ||
++           (stage==255 ? r is not {AL:null,Flag:null,AfterAL:null,Reward:true,Completed:true} :
++              r is not {AL:0,Flag:false,Reward:null,Completed:null} || r.AfterAL!=(stage==0?(int?)null:1)) ||
++           !Repeat70207Current(op,k,stage,r.Ticket) ||
++           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all",Level:90} q || !q.Previous.SequenceEqual([70206]) ||
++           q.Rewards.Gil!=2772 || q.Rewards.ExpFactor!=20 || q.Rewards.Items.Any() || q.Rewards.OptionalItems.Any())
++            return Refuse("talk",k?.Quest??0,"unconfirmed-repeat");
++        if(stage is 4 or 5 && !store.Read(state=>Repeat70207Prior(state,stage,r.Ticket)))
++            return Refuse("talk",k.Quest,"missing-receipt");
++        if(stage is not (1 or 2) && r.Args.Length!=0)return Refuse("talk",k.Quest,"wrong-args");
++        if(stage==0)return QuestAccept(op,k.Quest,s.Actor.Npc);
++        if(stage==255)return QuestComplete(op,k.Quest,s.Actor.Npc,-1);
++        var payload=stage is 3 or 4?Repeat70207Payload(r.Ticket!,stage):new {kind="repeat70207",op.CharacterId,k,stage,v,r};
++        return store.Mutate(op,payload,state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
++               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage ||
++               q.Step(stage) is not {} st || q.NextSeq(stage)!=path.Steps.First(x=>x.Stage>stage).Stage ||
++               st.Type!=(stage==4?"unresolved":"talk") || !st.TargetNpcs.SequenceEqual([s.Actor.Npc]) ||
++               st.TargetEobjs.Any() || st.Kills.Any() || st.QuestBattleId!=0 ||
++               !Repeat70207Current(op,k,stage,r.Ticket) || !Repeat70207Prior(state,stage,r.Ticket))
++                return Refuse("talk",k.Quest,"wrong-sequence");
++            int flag=log.Completed.Contains(69609)?1:0;
++            int[] args=stage switch {1=>[log.Completed.Contains(70118)?1:0,flag],2=>[flag],_=>[]};
++            if(!r.Args.SequenceEqual(args))return Refuse("talk",k.Quest,"wrong-args");
++            var projected=stage==4 ? q with {Steps=q.Steps.Select(x=>x.Seq==4?
++                x with {Type="talk",Qty=1,TodoCounter="UI8AL"}:x).ToArray()} : q;
++            var (ok,reason,entry)=QRules().Talk(log,projected,s.Actor.Npc);
++            return ok?new QuestOutcome("talk",k.Quest,true,null,entry,false,false,null,[],entry!.Slot)
++                :Refuse("talk",k.Quest,reason??"refused");
++        });
++    }
++}

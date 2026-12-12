@@ -1053,3 +1053,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [黃金再次對話](dt-base/repeat-talk/STATUS.md)　1518 項檢查、838 次拒絕，含 18 次跨段檢查，四條路線結算。
 
 [69308 數量](shb-base/69308-count/STATUS.md)　核對場景 59 的勝、平、敗邊界。未確認交易扣量。
+
+[70207 再次對話](ew-base/70207-repeat/STATUS.md)　四組影片旗標、764 項檢查、652 次拒絕，含 96 次回執拒絕。
