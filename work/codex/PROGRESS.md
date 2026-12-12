@@ -536,3 +536,4 @@
 |25 曉月 69965、69966、69967|離線通過，實機 OPEN|[曉月搜尋與六組二選一](ew-base/dialogue-proof/STATUS.md)|
 |25 曉月 69969、69970、69972|離線通過，實機 OPEN|[曉月搜尋與同行採計](ew-base/haven-proof/STATUS.md)|
 |25 曉月 69976、69977、69978|離線通過，實機 OPEN|[曉月跨區與三人情報](ew-base/transit-proof/STATUS.md)|
+|25 曉月 69981 旗標|已交靜態核對，實機 OPEN|[曉月第三段人物旗標](ew-base/contact-flags/STATUS.md)|
