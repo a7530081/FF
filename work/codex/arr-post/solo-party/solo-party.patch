@@ -1,0 +1,27 @@
+diff --git a/src/Reimagined.Runs/NativeSoloDutyParty.cs b/src/Reimagined.Runs/NativeSoloDutyParty.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/NativeSoloDutyParty.cs
+@@ -0,0 +1,22 @@
++using System.Security.Cryptography;
++
++namespace Reimagined.Runs;
++
++public static class NativeSoloDutyParty
++{
++    // SHA-256 of the reviewed CFC 867 definition emitted by the native sheet audit.
++    private const string LahabreaDefinitionSha256 =
++        "31313E1861271A2C47E180459D949F38BEE3CFAD3F194B31C7A58388BE119A8D";
++
++    /// <summary>Return the player's only slot for the reviewed solo duty. Never recruit companions.</summary>
++    public static List<DutySlot>? Plan(int cfc, ReadOnlySpan<byte> definition, string playerRole, bool enabled = false)
++    {
++        if (!enabled || cfc != 867 || playerRole is not ("tank" or "healer" or "damage"))
++            return null;
++        var hash = Convert.ToHexString(SHA256.HashData(definition));
++        const string crlfDefinition = "CDF5E80C3005EDDF1FC55EB141ABD41EB84FB63B2E5C877489152F9ABF3C8A5A";
++        if (hash != LahabreaDefinitionSha256 && hash != crlfDefinition)
++            return null;
++        return [new DutySlot(0, 0, playerRole, true)];
++    }
++}

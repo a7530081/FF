@@ -331,3 +331,4 @@ Quests 55/55、Python 67/67、61/61、12/12，四組戰鬥樣本同 09。清單 
 CFC867 未註冊資料已由正式 DutyCatalog 載入。一人、等級50、60分鐘均有原生對照；DutyParty.Plan(1) 回傳 null，尾王與座標 OPEN。
 1258 筆任務中 151 個有 155 個 QUESTBATTLE 常數；33 個直接匹配 InstanceContent 結果，另 115 個有 QuestBattle 任務回指、1 個僅家族、6 個未決。33 正例與 165 反例通過。
 除 867 外，另 32 個劇情實例在正式 DutyCatalog 各別與合併載入皆通過。原生人數均為一人一隊，舊 DutyParty.Plan(1) 全部拒絕。
+CFC867 opt-in 單人編隊通過三職責測試，一名玩家、零隊友；未知、篡改資料與錯誤人數均拒絕，原四與八人規則回歸通過。
