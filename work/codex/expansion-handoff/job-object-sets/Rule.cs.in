@@ -1,0 +1,71 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    private sealed record PointSpec(int Obj,int Slot,int Zone,int Place,int Bit,int Area,(int Placement,int Base)[] Targets);
+    private sealed record SetSpec(PointSpec[] Points,int[] Items);
+    public sealed record PointVisit(int Obj,int Slot,int Zone,int Place,int Bit,int Area,int Before,int After,
+        bool Active,bool Succeeded,bool Cancelled,long Encounter,JobEnemyReceipt[] Kills,int Item,int Prior,int Balance);
+    public sealed record ObjectSet(string Owner,string Character,int Attempt,string Token,int Quest,int Stage,
+        bool Dispatched,bool Confirmed,PointVisit[] Visits);
+    private static SetSpec? PointsFor(int quest,int stage)=>(quest,stage) switch {
+{{ROWS}}
+        _=>null
+    };
+    private static bool CompleteSet(ObjectSet e,SetSpec spec)
+    {
+        if(spec.Points.Length!=e.Visits.Length)return false;
+        var mask=0;
+        var balances=new Dictionary<int,int>();
+        var seen=new HashSet<(long,long)>();
+        foreach(var v in e.Visits){
+            var p=spec.Points.SingleOrDefault(x=>x.Obj==v.Obj);
+            if(p==null || (p.Slot,p.Zone,p.Place,p.Bit,p.Area)!=(v.Slot,v.Zone,v.Place,v.Bit,v.Area)
+                || !v.Active || !v.Succeeded || v.Cancelled || v.Before!=mask)return false;
+            int flag=1<<(p.Bit-1);
+            if((flag&mask)!=0 || v.After!=(mask|flag))return false;
+            mask|=flag;
+            if(v.Kills.Length!=p.Targets.Length || (v.Kills.Length==0?v.Encounter!=0:v.Encounter<=0))return false;
+            var places=new HashSet<int>();
+            foreach(var k in v.Kills){
+                if(k is null || k.Encounter!=v.Encounter || k.Spawn<=0 || k.Death!=k.Spawn ||
+                    !k.Appeared || !k.Attributed || !k.Defeated || !seen.Add((k.Encounter,k.Spawn)) ||
+                    !p.Targets.Contains((k.Placement,k.Base)) || k.Before!=places.Count ||
+                    !places.Add(k.Placement) || k.After!=places.Count)return false;
+            }
+            if(spec.Items.Length==0){
+                if(v.Item!=0 || v.Prior!=0 || v.Balance!=0)return false;
+            }else{
+                if(!spec.Items.Contains(v.Item) || v.Prior!=balances.GetValueOrDefault(v.Item) ||
+                    v.Balance!=v.Prior+1)return false;
+                balances[v.Item]=v.Balance;
+            }
+        }
+        return balances.Count==spec.Items.Length;
+    }
+    public int ObserveObjectSet(Operation op,ObjectSet e,Func<string,string,int,ObjectSet?>? current,bool enabled=false)
+    {
+        if(!enabled || current is null || e.Owner!=op.OwnerId || e.Character!=op.CharacterId ||
+            e.Token!=op.Id || e.Attempt<=0 || !e.Dispatched || !e.Confirmed ||
+            PointsFor(e.Quest,e.Stage) is not {} spec || e.Visits is null ||
+            e.Visits.Any(x=>x?.Kills is null))return -1;
+        e=e with{Visits=e.Visits.Select(x=>x with{Kills=x.Kills.ToArray()}).ToArray()};
+        if(!CompleteSet(e,spec))return -1;
+        return store.Mutate(op,new{kind="job-object-set",e},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var log=LogOf(c);
+            if(log.Completed.Contains(e.Quest) || !log.Active.TryGetValue(e.Quest,out var p) ||
+                p.Seq!=e.Stage || p.Credited is {Count:>0} ||
+                QRules().Catalog.Find(e.Quest) is not {} q || q.Step(e.Stage)?.Type!="unresolved" ||
+                current(op.OwnerId,op.CharacterId,e.Quest) is not {} host ||
+                host.Visits is null || host.Visits.Length!=e.Visits.Length ||
+                (host with{Visits=e.Visits})!=e)return -1;
+            for(int i=0;i<e.Visits.Length;i++){
+                var x=host.Visits[i];var y=e.Visits[i];
+                if(x?.Kills is null || (x with{Kills=y.Kills})!=y || !x.Kills.SequenceEqual(y.Kills))return -1;
+            }
+            QuestRules.Advance(q,p);
+            return p.Seq;
+        });
+    }
+}

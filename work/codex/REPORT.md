@@ -1547,3 +1547,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [職業鏈交談與擊倒 10 站](expansion-handoff/job-event-groups/STATUS.md)　19 個位置、28 種排列、1,364 項檢查。17 站缺階段分支，另列同行缺口。餘 144 站。
 
 [職業單物件 27 站](expansion-handoff/job-object-events/STATUS.md)　10 站獨立互動、17 站核對 41 個敵人位置，2,919 項檢查。餘 117 站缺規則。
+
+[職業多物件 7 站](expansion-handoff/job-object-sets/STATUS.md)　82 種排列、4,048 項檢查。70387 第三個物件分支待證。餘 110 站。

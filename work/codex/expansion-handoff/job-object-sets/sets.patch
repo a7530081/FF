@@ -1,0 +1,82 @@
+diff --git a/src/Reimagined.Runs/JobObjectSets.cs b/src/Reimagined.Runs/JobObjectSets.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/JobObjectSets.cs
+@@ -0,0 +1,77 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    private sealed record PointSpec(int Obj,int Slot,int Zone,int Place,int Bit,int Area,(int Placement,int Base)[] Targets);
++    private sealed record SetSpec(PointSpec[] Points,int[] Items);
++    public sealed record PointVisit(int Obj,int Slot,int Zone,int Place,int Bit,int Area,int Before,int After,
++        bool Active,bool Succeeded,bool Cancelled,long Encounter,JobEnemyReceipt[] Kills,int Item,int Prior,int Balance);
++    public sealed record ObjectSet(string Owner,string Character,int Attempt,string Token,int Quest,int Stage,
++        bool Dispatched,bool Confirmed,PointVisit[] Visits);
++    private static SetSpec? PointsFor(int quest,int stage)=>(quest,stage) switch {
++        (67242,1) => new([new(2006269,1,156,5920894,1,5960931,[(5920915,4472),(5920916,4473)]),new(2006270,5,156,5920895,2,5960933,[(5920917,5040),(5920919,5039),(5920920,5041)]),new(2006271,10,156,5920896,3,5960936,[(5920921,201)])],[2001816]),
++        (67246,2) => new([new(2006274,2,401,5921163,1,5960938,[(5921165,4484),(5921166,4484)]),new(2006275,6,401,5921164,2,5960946,[(5921167,4617),(5921168,4617),(5937792,4617)])],[2001818]),
++        (67599,2) => new([new(2006346,3,400,5931137,1,0,[]),new(2006347,4,400,5931138,2,0,[]),new(2006348,5,400,5931139,3,0,[]),new(2006349,6,400,5931140,4,0,[])],[2001876]),
++        (68120,2) => new([new(2008291,3,620,6872640,1,0,[]),new(2008292,4,620,6872642,2,0,[]),new(2008293,5,620,6872654,3,0,[])],[2002189,2002190,2002191]),
++        (68800,5) => new([new(2010241,17,135,7955933,1,0,[(7955934,11128)]),new(2010242,19,135,7955936,2,0,[(7955937,11129),(7955938,11130)])],[]),
++        (68801,4) => new([new(2010298,15,155,7956053,1,0,[(7956054,11131)]),new(2010299,17,155,7956057,2,0,[(7956058,11132),(7956059,11133)]),new(2010300,20,155,7956062,3,0,[(7956063,11134),(7956064,11135),(7956065,11136)])],[]),
++        (70386,4) => new([new(2013569,15,153,10207765,1,0,[]),new(2013570,16,153,10207768,2,0,[]),new(2013571,17,153,10207770,3,0,[])],[]),
++        _=>null
++    };
++    private static bool CompleteSet(ObjectSet e,SetSpec spec)
++    {
++        if(spec.Points.Length!=e.Visits.Length)return false;
++        var mask=0;
++        var balances=new Dictionary<int,int>();
++        var seen=new HashSet<(long,long)>();
++        foreach(var v in e.Visits){
++            var p=spec.Points.SingleOrDefault(x=>x.Obj==v.Obj);
++            if(p==null || (p.Slot,p.Zone,p.Place,p.Bit,p.Area)!=(v.Slot,v.Zone,v.Place,v.Bit,v.Area)
++                || !v.Active || !v.Succeeded || v.Cancelled || v.Before!=mask)return false;
++            int flag=1<<(p.Bit-1);
++            if((flag&mask)!=0 || v.After!=(mask|flag))return false;
++            mask|=flag;
++            if(v.Kills.Length!=p.Targets.Length || (v.Kills.Length==0?v.Encounter!=0:v.Encounter<=0))return false;
++            var places=new HashSet<int>();
++            foreach(var k in v.Kills){
++                if(k is null || k.Encounter!=v.Encounter || k.Spawn<=0 || k.Death!=k.Spawn ||
++                    !k.Appeared || !k.Attributed || !k.Defeated || !seen.Add((k.Encounter,k.Spawn)) ||
++                    !p.Targets.Contains((k.Placement,k.Base)) || k.Before!=places.Count ||
++                    !places.Add(k.Placement) || k.After!=places.Count)return false;
++            }
++            if(spec.Items.Length==0){
++                if(v.Item!=0 || v.Prior!=0 || v.Balance!=0)return false;
++            }else{
++                if(!spec.Items.Contains(v.Item) || v.Prior!=balances.GetValueOrDefault(v.Item) ||
++                    v.Balance!=v.Prior+1)return false;
++                balances[v.Item]=v.Balance;
++            }
++        }
++        return balances.Count==spec.Items.Length;
++    }
++    public int ObserveObjectSet(Operation op,ObjectSet e,Func<string,string,int,ObjectSet?>? current,bool enabled=false)
++    {
++        if(!enabled || current is null || e.Owner!=op.OwnerId || e.Character!=op.CharacterId ||
++            e.Token!=op.Id || e.Attempt<=0 || !e.Dispatched || !e.Confirmed ||
++            PointsFor(e.Quest,e.Stage) is not {} spec || e.Visits is null ||
++            e.Visits.Any(x=>x?.Kills is null))return -1;
++        e=e with{Visits=e.Visits.Select(x=>x with{Kills=x.Kills.ToArray()}).ToArray()};
++        if(!CompleteSet(e,spec))return -1;
++        return store.Mutate(op,new{kind="job-object-set",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(e.Quest) || !log.Active.TryGetValue(e.Quest,out var p) ||
++                p.Seq!=e.Stage || p.Credited is {Count:>0} ||
++                QRules().Catalog.Find(e.Quest) is not {} q || q.Step(e.Stage)?.Type!="unresolved" ||
++                current(op.OwnerId,op.CharacterId,e.Quest) is not {} host ||
++                host.Visits is null || host.Visits.Length!=e.Visits.Length ||
++                (host with{Visits=e.Visits})!=e)return -1;
++            for(int i=0;i<e.Visits.Length;i++){
++                var x=host.Visits[i];var y=e.Visits[i];
++                if(x?.Kills is null || (x with{Kills=y.Kills})!=y || !x.Kills.SequenceEqual(y.Kills))return -1;
++            }
++            QuestRules.Advance(q,p);
++            return p.Seq;
++        });
++    }
++}

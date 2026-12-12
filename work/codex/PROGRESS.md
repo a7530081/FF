@@ -4,7 +4,7 @@
 
 [任務 26 範圍 A 交接](HANDOVER.md)　第二波與[第三波](takeover2/wave3/STATUS.md)及[第四、五波](takeover2/waves45/STATUS.md)提案已交，未整合。
 
-**下一項**　接續十二條職業鏈 117 個缺規則階段，先查 8 個多物件階段。五版副本主線維持 46 件條件式整段、5 件末段、11 件缺證。其餘 675 站有 652 件核到條件式領獎（含 15 站固定獎勵品質 OPEN）、23 件待補證、0 件已分類待重播。所有提案預設關閉，原版實機另驗。
+**下一項**　接續十二條職業鏈 110 個缺規則階段，先核對 46 個未列目標的階段。五版副本主線維持 46 件條件式整段、5 件末段、11 件缺證。其餘 675 站有 652 件核到條件式領獎（含 15 站固定獎勵品質 OPEN）、23 件待補證、0 件已分類待重播。所有提案預設關閉，原版實機另驗。
 
 |項目|狀態|下一步或交付依據|
 |---|---|---|
@@ -586,3 +586,4 @@
 |25 職業鏈搜尋|單站合成通過，實機 OPEN|[搜尋範圍與實例 14 站](expansion-handoff/job-search-contact/STATUS.md)|
 |25 職業鏈事件敵人|單站合成通過，實機 OPEN|[職業鏈交談與擊倒 10 站](expansion-handoff/job-event-groups/STATUS.md)|
 |25 職業物件單站|單站合成通過，實機 OPEN|[職業單物件 27 站](expansion-handoff/job-object-events/STATUS.md)|
+|25 職業物件整組|合成整組通過，實機 OPEN|[職業多物件 7 站](expansion-handoff/job-object-sets/STATUS.md)|
