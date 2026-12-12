@@ -45,3 +45,4 @@
 |2.3 成就與稱號|已交規則提案|[驗收與 OPEN](systems/solo-round1/achievement/README.md)|
 |2.3 天氣與時間|已交規則提案|[驗收與 OPEN](systems/solo-round1/weather/README.md)|
 |2.3 陸行鳥夥伴與運輸|已交規則提案|[驗收與 OPEN](systems/solo-round1/buddy/README.md)|
+|2.3 大國防聯軍與軍票|已交規則提案|[驗收與 OPEN](systems/solo-round1/company/README.md)|
