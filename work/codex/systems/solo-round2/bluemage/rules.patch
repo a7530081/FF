@@ -1,0 +1,24 @@
+diff --git a/bluemage.py b/bluemage.py
+new file mode 100644
+--- /dev/null
++++ b/bluemage.py
+@@ -0,0 +1,19 @@
++class BlueBook:
++    def __init__(self,enabled=False):
++        self.enabled=enabled;self.witnessed=set();self.resolved=set();self.known=set();self.active=()
++    def witness(self,spawn,enemy_name,enemy_action,approved_pairs):
++        if not self.enabled:raise PermissionError("disabled")
++        spell=approved_pairs.get((enemy_name,enemy_action))
++        if spell is None:return False
++        self.witnessed.add((spawn,spell));return True
++    def victory(self,spawn,spell,job,eligible,killed,learning_roll):
++        key=(spawn,spell)
++        if (not self.enabled or job!=36 or not eligible or not killed or key not in self.witnessed
++            or key in self.resolved or spell in self.known):return False
++        self.resolved.add(key)
++        if learning_roll:self.known.add(spell);return True
++        return False
++    def equip(self,spells):
++        if not self.enabled:raise PermissionError("disabled")
++        if len(spells)>24 or len(spells)!=len(set(spells)) or not set(spells)<=self.known:raise ValueError("invalid active book")
++        self.active=tuple(spells)

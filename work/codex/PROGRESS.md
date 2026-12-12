@@ -62,3 +62,4 @@
 |2.3 collection|已交預設關閉提案|[資料、驗收與待驗](systems/solo-round2/collection/README.md)|
 |2.3 treasure|已交預設關閉提案|[資料、驗收與待驗](systems/solo-round2/treasure/README.md)|
 |2.3 tribe|已交預設關閉提案|[資料、驗收與待驗](systems/solo-round2/tribe/README.md)|
+|2.3 bluemage|已交預設關閉提案|[資料、驗收與待驗](systems/solo-round2/bluemage/README.md)|

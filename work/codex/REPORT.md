@@ -278,3 +278,4 @@ Quests 55/55、Python 67/67、61/61、12/12，四組戰鬥樣本同 09。清單 
 25 系統 treasure：逐項重播及實機缺口見 systems/solo-round2/treasure/。未部署。
 25 系統 tribe：逐項重播及實機缺口見 systems/solo-round2/tribe/。未部署。
 25 房屋補驗：購地識別加入住宅區，核對跨區同門牌可分別購買，同一空地重送只扣款一次。
+25 系統 bluemage：逐項重播及實機缺口見 systems/solo-round2/bluemage/。未部署。
