@@ -351,7 +351,7 @@ bsrc = open(os.path.join(HERE, 'bridge_front.py'), encoding='utf-8').read()
 check('on_client_ipc hooks: the ring and the 527 arm run only behind zoneline_rescue_on(); the zonejump message to the rules is unchanged',
       "        if pos and zoneline_rescue_on():\n            self._zoneline_pos(pos)" in bsrc
       and "            if zj and zoneline_rescue_on():\n                self._zoneline_arm(zj)" in bsrc
-      and "            if zj and self.link:\n                self.link.send(type='zonejump', exitId=zj[0])" in bsrc)
+      and "            elif zj and self.link:\n                self.link.send(type='zonejump', exitId=zj[0])" in bsrc)
 check('zoneline_rescue_on: only OF_ZONELINE_RESCUE=1', [(os.environ.__setitem__('OF_ZONELINE_RESCUE', v), bf.zoneline_rescue_on())[1] for v in ('1', '0', 'yes', '')] == [True, False, False, False])
 clear()
 
@@ -501,6 +501,69 @@ os.environ['OF_OPENING_SEQ'] = 'abc'
 b = bridge(182); b._events_client(506, P506)
 check('scene40: a non-numeric OF_OPENING_SEQ uses 0 with a note (the 506 is still answered)',
       ep.decode_event_play(first(b, 'EventPlay'))['params'] == [0] and any("OF_OPENING_SEQ='abc' is not a number" in x for x in b.logs), b.logs)
+clear()
+
+# ============================================================================================== 5b. travel refusezone TEST AID
+clear()
+check('refusezone: verb is in the front dispatch tuple and an unused bridge carries no zj_ state',
+      "'openmode', 'rezone', 'refusezone')" in bsrc and not any(k.startswith('zj_') for k in bridge(130).__dict__))
+b = bridge(130)
+for bad in ('travel refusezone', 'travel refusezone maybe', 'travel refusezone silent x', 'travel refusezone refuse 0', 'travel refusezone silent 1 2'):
+    b._travel_test(bad)
+check('refusezone: bad forms log usage and set nothing', sum('refusezone usage' in x for x in b.logs) == 5 and 'zj_refuse' not in b.__dict__, b.logs)
+b._travel_test('travel refusezone silent'); b._travel_test('travel refusezone off')
+check('refusezone off clears', 'zj_refuse' not in b.__dict__ and any(x == 'TRAVEL TESTAID refusezone off' for x in b.logs), b.logs)
+b = bridge(130)
+b.command('travel refusezone silent 2', 'control')
+check('refusezone through command(): armed x2 via the front dispatch (no rules link needed)', b.__dict__.get('zj_refuse') == ('silent', 2)
+      and any(x.startswith('TRAVEL TESTAID refusezone silent x2 armed') for x in b.logs), b.logs)
+# --- silent through the real on_client_ipc path: no forward, one-shot
+os.environ['OF_ZONELINE_RESCUE'] = '1'; os.environ['OF_ZONELINE_RESCUE_S'] = '30'
+kb = kit.bridge(130)
+kb._travel_test('travel refusezone silent')
+kb.on_client_ipc(bf.C_ZONEJUMP, Z527)
+check('refusezone silent: the 527 is logged, armed, NOT forwarded to the rules; the aid is one-shot',
+      not [m for m in kb.link.msgs if m.get('type') == 'zonejump'] and kb.zj_pending[1] == EXIT and 'zj_refuse' not in kb.__dict__
+      and any('refusezone silent: 527 exit %d not forwarded' % EXIT in x for x in kb.logs), kb.logs)
+kb._zoneline_cancel('test end')
+kb.on_client_ipc(bf.C_ZONEJUMP, Z527)
+check('refusezone: the next 527 after the one-shot is forwarded normally',
+      [m for m in kb.link.msgs if m.get('type') == 'zonejump'] == [dict(type='zonejump', exitId=EXIT)], kb.link.msgs)
+kb._zoneline_cancel('test end')
+# --- silent: timer rescue
+os.environ['OF_ZONELINE_RESCUE_S'] = '0.2'
+b = bridge(130, flow=False); walk(b)
+b._travel_test('travel refusezone silent')
+b._zoneline_arm((EXIT, P_EXIT)); b._zoneline_refuse_take((EXIT, P_EXIT))     # the two calls on_client_ipc makes for a 527
+ok = wait_for(lambda: any(x.startswith('ZONELINE rescue rezone exit %d: no answer after 0.2 s' % EXIT) for x in b.logs))
+check('refusezone silent: no answer -> timer rescue rezone (PrepareZoning + InitZone), no refusal log',
+      ok and names(b).count('PrepareZoning') == 1 and not any('refused:' in x for x in b.logs), b.logs)
+# --- refuse: refusal path, not the timer
+os.environ['OF_ZONELINE_RESCUE_S'] = '30'
+b = bridge(130, flow=False); walk(b)
+b._travel_test('travel refusezone refuse')
+b._zoneline_arm((EXIT, P_EXIT)); b._zoneline_refuse_take((EXIT, P_EXIT))
+ok = wait_for(lambda: any(x.startswith('ZONELINE rescue rezone exit %d: refused: TESTAID refusezone' % EXIT) for x in b.logs))
+check('refusezone refuse: the front-fed refused zone-line result rescues at once (no 30 s wait), one reload, nothing pending',
+      ok and names(b).count('PrepareZoning') == 1 and b.__dict__.get('zj_timer') is None and b.__dict__.get('zj_pending') is None, b.logs)
+# --- count 4 + refuse: loop guard (3 rescues, then the stop line)
+b = bridge(130, flow=False); walk(b)
+b._travel_test('travel refusezone refuse 4')
+for i in range(4):
+    b._zoneline_arm((EXIT, P_EXIT)); b._zoneline_refuse_take((EXIT, P_EXIT))
+    wait_for(lambda: sum(x.startswith('ZONELINE rescue ') for x in b.logs) >= i + 1, 2.0)
+    b.zoning = False; b.in_world = True      # what after_spawn does on the client's FinishLoading
+check('refusezone refuse x4: the loop guard stops at %d rescues and logs the stop line' % bf.BridgeConn.ZONELINE_RESCUE_LIMIT,
+      names(b).count('PrepareZoning') == bf.BridgeConn.ZONELINE_RESCUE_LIMIT and sum(x.startswith('ZONELINE rescue stopped exit %d' % EXIT) for x in b.logs) == 1
+      and 'zj_refuse' not in b.__dict__, b.logs)
+b._zoneline_cancel('test end')
+# --- rescue switch off: the aid still works as the stuck-client baseline, with a warning, and nothing rescues
+clear()
+b = bridge(130, flow=False)
+b._travel_test('travel refusezone silent')
+check('refusezone with OF_ZONELINE_RESCUE unset: armed with a WARNING; the 527 is swallowed; no timer, no rescue, no reload',
+      any('WARNING rescue switch off' in x for x in b.logs) and b._zoneline_refuse_take((EXIT, P_EXIT)) and not b.__dict__.get('zj_timer')
+      and not any(x.startswith('ZONELINE rescue') for x in b.logs) and 'PrepareZoning' not in names(b), b.logs)
 clear()
 
 print('E26 ENTER CHECKS %d/%d' % (sum(R), len(R)))

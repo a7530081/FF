@@ -1,7 +1,7 @@
 # E26 合併實機清單（由擁有者操作）
 
 這份清單把 E26 各階段的實機步驟排成一次可以連著做的順序。除了標 **MEASURED-live** 的項目，其餘只有工程檢查。
-啟動一律用 `.\Play-Original.cmd`（它呼叫 Play-Original.ps1，`-State <副本資料夾>` 照樣傳過去）。PowerShell 裡先設的 `$env:OF_...` 會傳給它。`.\Play-Trial.cmd` 只等於「第 1 場的四個開關＋`OF_QUEST_SCENE_FLAGS=1`」，第二場實機用的就是它（另加 `OF_ZONELINE_RESCUE=1`）。
+啟動一律用 `.\Play-Original.cmd`（它呼叫 Play-Original.ps1，`-State <副本資料夾>` 照樣傳過去）。PowerShell 裡先設的 `$env:OF_...` 會傳給它。`.\Play-Trial.cmd` 只等於「第 1 場的四個開關＋`OF_QUEST_SCENE_FLAGS=1`」，第二場實機用的就是它（另加 `OF_ZONELINE_RESCUE=1`）。 E27 起：先設 `$env:OF_TRIAL_SCENE_FLAGS='3'` 時，它的 `OF_QUEST_SCENE_FLAGS=1` 改為 3（對話隱藏 HUD 第 3 段，見 work/e26/live/small-aids.md）；未設＝原樣。
 每一項只寫開關、做法、要看什麼、要回傳什麼；各種結果代表什麼，請看該項最後一行列出的詳細檔。
 標記：MEASURED-static＝讀本機資料得到；INFERRED＝推論；OPEN＝未知，要靠這次實機回答。
 
@@ -111,6 +111,7 @@ $env:OF_QUEST_TRIAL = '65643'; $env:OF_SCENE_PROBE = '1'
 | B 任務戰鬥詢問 | `OF_QUEST_EOBJ=1`、`OF_QUEST_BATTLE=prompt` | `/say setlevel 5`、`/say questgrant 65999`；到中拉諾西亞（134）找 **修太爾威爾恩** 接 66079「海詞石窟的潛伏者」，點「海詞石碑」 | 有沒有詢問視窗；選是、選否各自的結果與視窗文字 |
 | C 任務專屬敵人 | `OF_QUEST_TRIAL=65938,69389,65951`、`OF_QUEST_EVENT_ENEMIES=1` | 照 stations.md 第 5 節的表接任務、走到位置 | 敵人有沒有出現、名稱對不對、打倒後目標有沒有前進 |
 | D 表情 | `OF_QUEST_EMOTE=1` | 照 stations.md 第 6 節，在黑衣森林東部林區（152）對 NPC 做指定表情 | 目標有沒有前進 |
+| E 兩個物件任務一起裝（E27） | `OF_QUEST_TRIAL=65913,66003`、`OF_QUEST_EOBJ=1`（不設 `OF_QUEST_EOBJ_CARRIER`） | 先做 A 組的 65913，再到中拉諾西亞（134）找 **加肯特** 接 66003「芳香的陸上勇者」，點三個「潮濕的黑土」；啟動用 `.\Play-Trial.cmd -State <副本資料夾>` | 規則端沒有 `QUEST TRIAL: ... rejected`；每個任務第一次點物件的 `EOBJPROBE` 行（判斷是哪一種載體）；詳細：work/e26/live/eobj-install.md |
 
 要回傳：前端 `station eobj`、`STATION` 開頭的行，規則端 `quests:` 開頭的行；物件點了沒反應時，那幾秒的 `UNHANDLED`／`SCENEPROBE` 行原文。
 
@@ -205,3 +206,11 @@ $env:OF_QUEST_TRIAL = '65643'; $env:OF_SCENE_PROBE = '1'
 
 - 在開場區建的測試角色不想留就從角色列表刪除。
 - 接了試驗任務的存檔，關掉 `OF_QUEST_TRIAL` 後規則端不認得那個任務，請只用副本做。
+
+## E27 quest-battle（單人任務戰鬥副本）
+
+新開關 `OF_QUEST_BATTLE=instance`（要 `OF_DUTY=1`，建議 `OF_DUTY_WIRE=spawnid,acs-late`，測試代號 `OF_QB_WIRE=noenemies` 或 `names=candidate`）。四個任務都還沒安裝，目前實機到不了提示；步驟與限制見 work/e26/live/quest-battle.md。
+
+## E27 verify（合併全套測試）
+
+本輪五階段（codex-round2、small-aids、handover、eobj、quest-battle）合併後全套工程檢查都通過（work/e27/verify.md），開關與步驟沒有改變。建議實機順序：先重建規則端（第 0 節），再用 `.\Play-Trial.cmd` 做第 1–2 場；第 4 場 E 組用 `.\Play-Trial.cmd -State <副本資料夾>` 加 `OF_QUEST_TRIAL=65913,66003`、`OF_QUEST_EOBJ=1`（work/e26/live/eobj-install.md）；多人交付見 work/e26/live/trade-multi.md；換區拒絕與對話隱藏 HUD 見 work/e26/live/small-aids.md；任務戰鬥副本目前到不了提示（work/e26/live/quest-battle.md）。這些都還是 OPEN，請照各檔回傳記錄。

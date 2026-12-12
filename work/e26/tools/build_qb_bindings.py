@@ -1,0 +1,178 @@
+"""E27 quest-battle (OF_QUEST_BATTLE=instance, default off): build data/original-client/quest-battles/instance-bindings.json.
+
+The solo instanced quest battle (work/e26/specs/wp-quest-battle.md) needs, per battle, the battle territory, its ContentFinderCondition row,
+the time limit, the level sync and the arrival point, and for every enemy placement a BNpcName binding status (AGENTS.md naming rule). This
+generator reads them from the INSTALLED TC sheets (read-only, through work/quest-data/common.py) and from project files; nothing is typed here
+except the evidence pointers into work/e26/plan/questbattle-enemies.md.
+
+Inputs (read-only):
+  TC sheets TerritoryType, QuestBattle, ContentFinderCondition, Level, BNpcName  (D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd)
+  data/original-client/quest-battles/<id>.json       enemy layout (Level row, BNpcBase, REF name candidate), entry actor, host field
+  data/original-client/quests/definitions-e25d.json  quest steps (prompt step = the step right before the quest-battle step)
+  work/e26/plan/questbattle-enemies.md               evidence notes (only referenced by path + section; not parsed)
+
+Output: data/original-client/quest-battles/instance-bindings.json. Status of every enemy row: `bound` needs placement evidence separate from
+BNpcBase/ModelChara AND a client nameplate check; no row has either today, so every row is `candidate` (a REFERENCE-tier name candidate whose
+TC name was read here) or `open` (no candidate). The instance host refuses a battle with any non-bound enemy unless the labelled test token
+`names=candidate` (or `noenemies`) is given (OF_QB_WIRE).
+
+Labels: MEASURED-local = read here from a TC sheet or a project file; REF = reference tier (Sapphire layout via the project files);
+INFERRED = reasoning; OPEN = needs the client. Nothing here was seen in the client.
+
+Usage: work/original-client-study/venv/Scripts/python.exe -I -B work/e26/tools/build_qb_bindings.py [--check]
+"""
+import json
+import os
+import sys
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
+sys.path.insert(0, os.path.join(ROOT, 'work', 'quest-data'))
+import common as C  # noqa: E402  (sheet reader only; writes nothing)
+
+QB_DIR = os.path.join(ROOT, 'data', 'original-client', 'quest-battles')
+OUT = os.path.join(QB_DIR, 'instance-bindings.json')
+DEFS = os.path.join(ROOT, 'data', 'original-client', 'quests', 'definitions-e25d.json')
+PLAN = 'work/e26/plan/questbattle-enemies.md'
+SPEC = 'work/e26/specs/wp-quest-battle.md'
+BATTLES = (37, 18, 15, 29)        # spec order: QB37 first
+# evidence pointers (section headings of the plan file; MEASURED text hits are quoted there, not here)
+PLAN_SECTION = {37: '### QB37 - 66086', 18: '### QB18 - 65856', 15: '### QB15 - 65665', 29: '### QB29 - 66005'}
+# prompt actor candidates besides the project entry actor (spec section 3.1: Codex live-support STATUS / R10 route = clue tier)
+PROMPT_CLUES = {37: [('npc', 1003996)], 18: [('npc', 1002955)], 15: [], 29: [('npc', 1002647)]}
+
+
+def load(path):
+    with open(path, encoding='utf-8') as f:
+        return json.load(f)
+
+
+def rel(p):
+    return os.path.relpath(p, ROOT).replace('\\', '/')
+
+
+def build():
+    tt = C.rd('TerritoryType')
+    qbs = C.rd('QuestBattle')
+    cfcs = C.rd('ContentFinderCondition')
+    names = C.S.read(C.EXD, 'BNpcName', None)
+    defs = {q['questId']: q for q in load(DEFS)['quests']}
+    files = {qb: load(os.path.join(QB_DIR, '%d.json' % qb)) for qb in BATTLES}
+    terr_of = {qb: next(t for t, r in tt.items() if r.get('QuestBattle') == qb) for qb in BATTLES}
+    level_ids = set()
+    for d in files.values():
+        level_ids.update(e['levelRow'] for e in d['enemies']['layout'])
+    levels = C.S.read(C.EXD, 'Level', C.SCHEMAS['Level'])     # whole sheet: the PopRange rows of each battle territory are looked up by Territory
+    out = []
+    for qb in BATTLES:
+        d = files[qb]
+        t = terr_of[qb]
+        trow, qrow = tt[t], qbs[qb]
+        cfc = int(trow['ContentFinderCondition'])
+        crow = cfcs[cfc]
+        quest_id = int(qrow['Quest'])
+        q = defs[quest_id]
+        steps = q['steps']
+        bi = next(i for i, s in enumerate(steps) if s['type'] == 'quest-battle' and s.get('questBattleId') == qb)
+        prompt, battle = steps[bi - 1], steps[bi]
+        pops = sorted(((lid, r) for lid, r in levels.items() if r.get('Territory') == t and r.get('Type') == 40), key=lambda x: x[0])
+        if not pops:
+            raise SystemExit('QB%d: no PopRange (Level Type 40) row in territory %d' % (qb, t))
+        start_id, start = pops[0]
+        host = d['territory']['survey']
+        if host.get('bg') != trow['Bg']:
+            raise SystemExit('QB%d: host bg %r differs from TerritoryType.Bg %r' % (qb, host.get('bg'), trow['Bg']))
+        entry = d['entry']['actor']
+        actors = [dict(kind=entry['listenerKind'], id=int(entry['id']), source='%s entry.actor (%s; confidence %s)' % (
+            rel(os.path.join(QB_DIR, '%d.json' % qb)), d['entry'].get('label', ''), d['entry'].get('confidence')))]
+        for kind, aid in PROMPT_CLUES[qb]:
+            if not any(a['id'] == aid for a in actors):
+                actors.append(dict(kind=kind, id=aid, source='%s section 3.1 (Codex live-support STATUS / R10 route: clue tier)' % SPEC))
+        enemies = []
+        for e in d['enemies']['layout']:
+            lv = levels.get(int(e['levelRow']))
+            if lv is None or int(lv['Object']) != int(e.get('bnpcBaseId') or 0) or int(lv['Territory']) != t:
+                raise SystemExit('QB%d %s: Level row %s does not match the layout (Object/Territory)' % (qb, e['param'], e['levelRow']))
+            nc = e.get('nameCandidate') or {}
+            nid = int(nc.get('bnpcNameId') or 0)
+            tc_name = (names.get(nid) or {}).get('Column0') if nid else None
+            if nid and tc_name != nc.get('displayNameTC'):
+                raise SystemExit('QB%d %s: candidate BNpcName %d reads %r in TC, file says %r' % (qb, e['param'], nid, tc_name, nc.get('displayNameTC')))
+            alt = []
+            for row in qrow_params(qrow):
+                if row[0].startswith('BNPC_NAME_') and row[1] != nid:
+                    alt.append(dict(bnpcNameId=row[1], name=(names.get(row[1]) or {}).get('Column0'), source='QuestBattle sheet param %s (MEASURED-local); '
+                               'INFERRED to be the masked mage talk/name constant, not this enemy (%s top finding 1)' % (row[0], PLAN)))
+            enemies.append(dict(
+                param=e['param'], levelRow=int(e['levelRow']), bnpcBaseId=int(e.get('bnpcBaseId') or 0),
+                position=[round(float(lv['X']), 3), round(float(lv['Y']), 3), round(float(lv['Z']), 3)], yaw=round(float(lv['Yaw']), 4),
+                wave=e.get('wave'), boss=e.get('wave') == 'boss',
+                bnpcNameId=None,
+                candidate=dict(bnpcNameId=nid, name=tc_name, tier=nc.get('tier')) if nid else None,
+                alternatives=alt,
+                evidenceTier='REF candidate (Sapphire 3.3 layout matched by BNpcBase) + MEASURED-local Level row; no placement-name evidence',
+                evidencePaths=[rel(os.path.join(QB_DIR, '%d.json' % qb)), '%s "%s"' % (PLAN, PLAN_SECTION[qb])],
+                status='candidate' if nid else 'open'))
+        out.append(dict(
+            questBattleId=qb, questId=quest_id, questName=q['name'], questLevel=q['level'],
+            territoryTypeId=t, territoryName=trow['Name'], placeName=int(trow['PlaceName']), cfc=cfc,
+            cfcCheck=dict(shortCode=crow.get('ShortCode'), territoryType=int(crow['TerritoryType']), contentMemberType=int(crow['ContentMemberType']),
+                          classJobLevelSync=int(crow['ClassJobLevelSync'])),
+            hostTerritoryId=int(host['servedTerritoryId']), hostBg=trow['Bg'],
+            timeLimitMin=int(qrow['TimeLimit']), timeLimitUnit='minutes (INFERRED; bare sheet number)',
+            levelSync=int(qrow['LevelSync']), questBattleScene=int(qrow['QuestBattleScene']),
+            start=dict(levelRow=start_id, position=[round(float(start['X']), 3), round(float(start['Y']), 3), round(float(start['Z']), 3)],
+                       yaw=round(float(start['Yaw']), 4), basis='first PopRange (Level Type 40) row of the battle territory (MEASURED-local); as the '
+                       'player start: INFERRED', others=[dict(levelRow=lid, position=[round(float(r['X']), 3), round(float(r['Y']), 3), round(float(r['Z']), 3)])
+                                                         for lid, r in pops[1:]]),
+            promptSeq=int(prompt['seq']), promptStepType=prompt['type'], battleSeq=int(battle['seq']),
+            promptActors=actors,
+            promptTargets=dict(npcs=[n['enpcBaseId'] for n in prompt.get('targetEnpc', [])], eobjs=[o['eobjId'] for o in prompt.get('targetEobj', [])]),
+            enemies=enemies,
+            sources=['TC TerritoryType %d, QuestBattle %d, ContentFinderCondition %d, Level, BNpcName (MEASURED-local)' % (t, qb, cfc),
+                     rel(os.path.join(QB_DIR, '%d.json' % qb)), rel(DEFS), '%s "%s"' % (PLAN, PLAN_SECTION[qb]), SPEC]))
+    for b in out:
+        c = b['cfcCheck']
+        if c['territoryType'] != b['territoryTypeId'] or c['classJobLevelSync'] != b['levelSync'] or c['contentMemberType'] != 1:
+            raise SystemExit('QB%d: CFC cross-check failed %s' % (b['questBattleId'], c))
+    return dict(
+        schema='original-client-quest-battle-instance/1',
+        generatedBy='work/e26/tools/build_qb_bindings.py',
+        switch='OF_QUEST_BATTLE=instance (default off); test tokens OF_QB_WIRE names=candidate | noenemies',
+        statusRule='bound = placement evidence separate from BNpcBase/ModelChara AND a client nameplate check (AGENTS.md); none today. '
+                   'candidate = REF name candidate, TC name read here; open = no candidate. A battle with any non-bound enemy is refused '
+                   'without a test token.',
+        labels=dict(sheet='MEASURED-local (installed TC sheets, read-only)', candidate='REFERENCE tier', start='INFERRED', client='OPEN'),
+        battles=out)
+
+
+def qrow_params(qrow):
+    i = 0
+    while 'QuestBattleParams[%d].ScriptInstruction' % i in qrow:
+        n, v = qrow['QuestBattleParams[%d].ScriptInstruction' % i], qrow['QuestBattleParams[%d].ScriptValue' % i]
+        if n:
+            yield n, int(v)
+        i += 1
+
+
+def text(doc):
+    return json.dumps(doc, ensure_ascii=False, indent=1) + '\n'
+
+
+def main():
+    t = text(build())
+    if '--check' in sys.argv:
+        try:
+            with open(OUT, encoding='utf-8') as f:
+                same = f.read() == t
+        except OSError:
+            same = False
+        print('instance-bindings.json %s' % ('up to date' if same else 'DIFFERS'))
+        return 0 if same else 1
+    with open(OUT, 'w', encoding='utf-8', newline='\n') as f:
+        f.write(t)
+    print('wrote %s' % rel(OUT))
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

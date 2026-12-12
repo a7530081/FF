@@ -1,0 +1,41 @@
+using Reimagined.Runs;
+var root=args.Single();
+var duties=DutyCatalog.Load(Path.Combine(root,"data/original-client/duties"));
+var quests=QuestCatalog.Load(Path.Combine(root,"selected-native.json"));
+var rule=new DutyQuestResults(Path.Combine(root,"data/original-client/duties/result-contracts"));
+void Check(bool ok){if(!ok)throw new InvalidDataException();}
+foreach(var (id,actor) in new[]{
+    (6,new DutyPlacedEnemy(422,14504,3632938)),(6,new DutyPlacedEnemy(422,255,3632938)),
+    (8,new DutyPlacedEnemy(1279,14533,3977791)),(8,new DutyPlacedEnemy(1279,428,3977791)),
+    (57,new DutyPlacedEnemy(1801,246,4039257)),(57,new DutyPlacedEnemy(1801,434,4145900)),
+    (11,new DutyPlacedEnemy(1680,1455,4001014))}){
+    var d=duties.Duties[id];
+    var z=d.Territory;
+    DutySession New()=>new(d,1,DutyParty.Plan(d.TotalPlayers,"tank")!,(132,1,2,3,4));
+    var s=New();
+    Check(DutyFinalBindings.TryBind(s,z,[actor],true,true)==null);
+    Check(s.Enter(0)==null);
+    Check(DutyFinalBindings.TryBind(s,z,[actor])==null);
+    Check(DutyFinalBindings.TryBind(s,z,[actor],true)==null);
+    Check(DutyFinalBindings.TryBind(s,z,[actor],false,true)==null);
+    var b=DutyFinalBindings.TryBind(s,z,[actor],true,true);
+    if(id!=11){Check(b==null);continue;}
+    var log=new ClientQuestLog();
+    log.Active.Add(66488,new QuestProgress{Seq=3});
+    Check(b!=null);
+    Check(DutyFinalBindings.TryBind(s,z,[actor,actor],true,true)==null);
+    Check(DutyFinalBindings.TryBind(s,z+1,[actor],true,true)==null);
+    Check(!b!.CreditDeath(s,s,z,actor));
+    Check(!b.CreditDeath(s,New(),z,actor,true));
+    Check(!b.CreditDeath(s,s,z+1,actor,true));
+    foreach(var bad in new[]{actor with {Name=1},actor with {Base=1},actor with {Placement=1}}){
+        Check(!b.CreditDeath(s,s,z,bad,true));
+        Check(DutyFinalBindings.TryBind(s,z,[bad],true,true)==null);
+    }
+    Check(rule.Apply(quests,log,s,z).Count==0);
+    Check(b.CreditDeath(s,s,z,actor,true));
+    Check(!b.CreditDeath(s,s,z,actor,true));
+    Check(rule.Apply(quests,log,s,z).Count==1);
+    Check(rule.Apply(quests,log,s,z).Count==0);
+}
+Console.WriteLine("6/8/57 blocked, 11 synthetic once PASS");

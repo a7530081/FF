@@ -282,6 +282,9 @@ Check("emote_credit_names_the_npc_by_its_enpc_base_id_string", () =>
     }
 });
 
+// E27 quest-battle (OF_QUEST_BATTLE=instance): QuestBattleInstanceChecks.cs
+var (qbPassed, qbTotal) = QuestBattleInstanceChecks.Run(project, tmpRoot); total += qbTotal; failed += qbTotal - qbPassed;
+
 Console.WriteLine($"STATION TRIAL CHECKS {total - failed}/{total}");
 return failed == 0 ? 0 : 1;
 

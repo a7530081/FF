@@ -112,7 +112,7 @@ def _row(flow, qid):
     return table().get(qid)
 
 
-def _flags(row, scene):
+def _flags(row, scene, role=None):
     f = _load()[1].get('%d:%d' % (row['questId'], scene))
     if f is not None:
         return f
@@ -122,11 +122,26 @@ def _flags(row, scene):
             return int(v, 0)
         except ValueError:
             return 0
+    # E27 talk stage (OF_QUEST_SCENE_FLAGS=3 only, default off): offer / guild-talk scenes that are plain dialogue in the TC scene doc get
+    # OF_QUEST_TALK_FLAGS (default 0x800 HIDE_UI, INFERRED). Scenes of lastFadeIsFadeOut stay with OF_QUEST_INTRO_FADE_FLAGS (above, or 0).
+    t = _talk_flags(row, scene, role)
+    if t is not None:
+        return t
     return 0
 
 
+def _talk_flags(row, scene, role):
+    if os.environ.get('OF_QUEST_SCENE_FLAGS', '').strip() != '3':
+        return None                           # off: scene_flag_table is not even imported
+    try:
+        import scene_flag_table as sft
+    except ImportError:
+        return None
+    return sft.talk_flag_intro(row['questId'], scene, role, row.get('lastFadeIsFadeOut', ()))
+
+
 def _scene(row, scene, role):
-    return dict(scene=scene, flags=_flags(row, scene), params=[], role=role)
+    return dict(scene=scene, flags=_flags(row, scene, role), params=[], role=role)
 
 
 def _is_aetheryte_target(flow, s, row):

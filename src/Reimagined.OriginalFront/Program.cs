@@ -96,6 +96,7 @@ public sealed class Bridge : IDisposable
     private QuestHost? questHost;   // events lane: quest log / aetherytes / shops (RunService.Quests.cs), see work/lane-events/PATCH.md
     private InventoryHost? inventory;   // items lane: TC container/slot inventory (RunService.Items.cs), see work/lane-items/PATCH.md
     private DutyHost? dutyHost;         // E16 lane-duty merge, only with OF_DUTY=1 (default path untouched), see work/lane-duty/PATCH.md
+    private QuestBattleInstanceHost? qbInstance;   // E27 quest-battle, only with OF_QUEST_BATTLE=instance (QuestBattleInstanceHost.cs)
     private StoreHost? storeHost;       // store lane (work/lane-store-impl): 水晶商城 (改編), only with OF_STORE=1
     private TravelHost? travelHost;     // travel lane (E14 merge): teleport / zone line / mounts (RunService.Travel.cs), see work/lane-travel/PATCH.md
     // E26-opening (OF_OPENING=1, default off; read once per host instance): the opening territories 181 / 182 / 183 are served as their own maps,
@@ -182,7 +183,8 @@ public sealed class Bridge : IDisposable
             questHost = new QuestHost(runs, Op, Say, desired => fields.SetQuestSpawns(CharacterId, desired, originalClientEventEnemies: true));
             if (StationSwitches.Any)     // E26-stations
             {
-                var station = new StationTrial(StationSwitches, quests, runs, Op, Say);
+                if (StationSwitches.BattleMode == StationTrial.BattleInstance) qbInstance = QuestBattleInstanceAttach(project);     // E27 quest-battle
+                var station = new StationTrial(StationSwitches, quests, runs, Op, Say) { Instance = qbInstance };
                 questHost.StationEventEnemies = station.EventEnemies;
                 if (station.BattleMode is not null) questHost.StationBattleEnter = station.BattleEnter;
                 Console.WriteLine($"STATION TRIAL switches on: {StationSwitches.Describe()}; engineering trial, never run live (no quest battle is served: prompt = refused, aid-win = TEST AID win without a fight)");
@@ -778,6 +780,8 @@ public sealed class Bridge : IDisposable
                     Emit(questAnswer);
                     // E26-opening: the quest-result goes out first (front: UpdateQuest and the event's EventFinish), then the zone change
                     if (openingOn && type == "quest-op" && (string?)m["op"] == "accept") OpeningExitOnAccept(m, questAnswer);
+                    // E27 quest-battle: an accepted instance entry is followed by the zone-in request (after the quest-result: the prompt's EventFinish first)
+                    if (qbInstance?.TakePendingEnter() is { } qbEnter) { Emit(qbEnter); Console.WriteLine($"QB enter {JsonSerializer.Serialize(qbEnter, json)}"); }
                 }
                 // Owner 2026-12-08 original kit: a completed class quest (e.g. 65886 Scathe) or its quest EXP teaches at once
                 if (type == "quest-op" && (string?)m["op"] == "complete" && runs.OriginalKitRuns && fields.Present(CharacterId))
@@ -817,6 +821,9 @@ public sealed class Bridge : IDisposable
                 break;
             case "duty-director":     // E25 Sastasha director (front duty_sastasha.py): spawn held placements, statuses, test-aid moves
                 DutyDirectorOp(m);
+                break;
+            case "quest-battle-op" when qbInstance is not null:     // E27 quest-battle: the client's leave (CT 808) relayed by the front
+                QuestBattleLeave((string?)m["op"] ?? "", (string?)m["mode"] ?? "");
                 break;
             case "duty-sync" or "duty-op":
                 if (dutyHost is null) { Emit(new { type = "duty-result", ctx = (long?)m["ctx"] ?? 0, op = (string?)m["op"] ?? type, accepted = false, reason = "duty-disabled", action = "none" }); break; }
@@ -891,6 +898,9 @@ public sealed class Bridge : IDisposable
                 Say($"recruit {jobs}: allies join");
                 break;
             }
+            case var qc when qc.StartsWith("qb ", StringComparison.Ordinal) && qbInstance is not null:     // E27 quest-battle TEST AID (labelled)
+                QuestBattleTestAid(qc);
+                break;
             case var dc when dc.StartsWith("duty ", StringComparison.Ordinal) && dutyHost is not null:
                 DutyTestAid(dc);
                 break;
@@ -1853,6 +1863,7 @@ public sealed class Bridge : IDisposable
         }
         fields.Tick(tick);
         if (dutyHost is not null) DutyWorldTick();
+        if (qbInstance is not null) QuestBattleInstanceTick();     // E27 quest-battle (OF_QUEST_BATTLE=instance only)
         if (fields.Present(CharacterId))
         {
             var now = fields.TerritoryOf(CharacterId)!.Value;
@@ -2148,6 +2159,123 @@ public sealed class Bridge : IDisposable
                 Say("travel test aid: unknown form: " + name);
                 break;
         }
+    }
+
+    // ------------------------------------------------------------------------------------------------ E27 quest battles (OF_QUEST_BATTLE=instance, code only)
+    /// <summary>The instance host over data/original-client/quest-battles/instance-bindings.json and its ports into this host (world, duty, clock).</summary>
+    private QuestBattleInstanceHost QuestBattleInstanceAttach(string project)
+    {
+        var dir = Path.Combine(project, "data/original-client/quest-battles");
+        var all = QuestBattleInstanceHost.ParseTokens(StationSwitches.QbWire);
+        var unknown = all.Where(t => !QuestBattleInstanceHost.Tokens.Contains(t)).ToList();
+        var host = new QuestBattleInstanceHost(QuestBattleInstanceDef.Load(Path.Combine(dir, "instance-bindings.json")), quests!, runs, Op, Say,
+            all.Where(t => QuestBattleInstanceHost.Tokens.Contains(t)).ToHashSet(StringComparer.Ordinal))
+        {
+            DutyOn = () => dutyHost is not null,
+            Busy = () => dutyHost?.Active is not null || fields.InQuestBattle(CharacterId),
+            InOpening = () => IsOpeningTerritory(territory),
+            Now = () => tick / (double)CombatWorld.TicksPerSecond,
+            EnterWorld = QuestBattleWorldEnter,
+            WavesOf = id => QuestBattleInstanceHost.FileWaves(dir, id),
+            TimeLimitOverrideS = double.TryParse(Environment.GetEnvironmentVariable("OF_QB_TIME_LIMIT_S"), System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture, out var limit) && limit > 0 ? limit : 0
+        };
+        if (unknown.Count > 0) Console.WriteLine($"QB {QuestBattleInstanceHost.WireSwitch}: unknown tokens ignored: {string.Join(",", unknown)} (known: {string.Join(",", QuestBattleInstanceHost.Tokens)})");
+        Console.WriteLine($"QB attached (OF_QUEST_BATTLE=instance): {host.Describe()}; needs OF_DUTY=1; code only, never run live");
+        return host;
+    }
+
+    /// <summary>E27 quest-battle: leave the launch field (location saved there), set the battle territory's level sync and start the battle on the
+    /// field world's quest-battle machinery. No 'zone' message: the front zones the client (quest-battle-enter -> the duty entry path).</summary>
+    private (string? Refused, QuestBattleSpot Launch) QuestBattleWorldEnter(QuestBattleInstanceDef def, StoryQuestBattle story, bool companions)
+    {
+        var none = new QuestBattleSpot(territory, 0, 0, 0, 0);
+        if (!territories.FieldMaps.TryGetValue(def.HostTerritoryId, out var host)) return ("quest-battle-not-served", none);
+        if (fields.InQuestBattle(CharacterId)) return ("quest-battle-busy", none);
+        if (fields.Present(CharacterId)) fields.Leave(CharacterId, "quest-battle", tick);
+        var career = runs.GetCharacter(Owner, CharacterId).Career;
+        if (career.TownLocation is not { } launch) return ("quest-battle-no-launch", none);
+        try
+        {
+            if (!companions) LeaveParty("quest battle entered (solo, CFC ContentMemberType 1)");
+            fields.LevelSync[def.TerritoryTypeId] = def.LevelSync;
+            fields.StartQuestBattleInstance(career, story, host, launch, tick, companions);
+        }
+        catch (Exception error) when (error is RuleException or ArgumentException or InvalidOperationException or KeyNotFoundException)
+        {
+            Console.WriteLine($"QB WORLD refused {error.Message}; back at the launch point");
+            ArriveTravel(launch.TerritoryId, launch.X, launch.Y, launch.Z, launch.Facing, "quest battle refused");
+            return ("quest-battle-start-failed", none);
+        }
+        territory = def.TerritoryTypeId;
+        shown.Clear(); shownStatus.Clear(); partyKey = ""; shownGauge = NoGauge; clientReady = false;
+        eventCursor = fields.WorldOf(CharacterId).LastEventSequence;
+        Command("territory-auto", new { enabled = Auto });
+        Console.WriteLine($"QB WORLD entered {def.TerritoryTypeId} QB{def.QuestBattleId} (host field {def.HostTerritoryId}, sync {def.LevelSync}) enemies {story.Enemies.Count} " +
+            $"waves {story.Waves.Count} companions {companions} launch {launch.TerritoryId} ({launch.X:F2},{launch.Y:F2},{launch.Z:F2}) (tick {tick})");
+        return (null, new QuestBattleSpot(launch.TerritoryId, launch.X, launch.Y, launch.Z, launch.Facing));
+    }
+
+    /// <summary>Per tick: the world's result (KO, win, stalemate) or the host's time limit ends the battle (quest-battle-state + a won quest's
+    /// answers); after the world's result delay the character returns to the launch point (duty-result return, then the travel arrival).</summary>
+    private void QuestBattleInstanceTick()
+    {
+        if (qbInstance!.Current is not { } cur) return;
+        if (cur.Phase == "running")
+        {
+            var outcome = fields.QuestBattleOutcome(CharacterId);
+            if (outcome is null && qbInstance.Due() is { } due && fields.EndQuestBattle(CharacterId, due, tick)) outcome = due;
+            if (outcome is null && !fields.InQuestBattle(CharacterId)) outcome = "abandoned";      // the session is gone (left by another path)
+            if (outcome is not null) QuestBattleEnded(outcome);
+        }
+        foreach (var done in fields.TakeFinishedQuestBattles(tick))
+            if (done.CharacterId == CharacterId) { QuestBattleReturn(done.Launch, done.Outcome); return; }
+        if (qbInstance.Current is { Phase: not "running" } && !fields.InQuestBattle(CharacterId))
+        {
+            var l = qbInstance.Current.Launch;
+            QuestBattleReturn(new TownLocation(l.Territory, l.X, l.Y, l.Z, l.Rot), qbInstance.Current.Phase);
+        }
+    }
+
+    private void QuestBattleEnded(string outcome)
+    {
+        if (qbInstance!.Result(outcome) is not { } r) return;
+        Emit(r.State);
+        foreach (var o in r.Quest) Emit(QuestHost.ResultMessage(0, o));
+        Console.WriteLine($"QB result {JsonSerializer.Serialize(r.State, json)} quest answers {r.Quest.Count} (tick {tick})");
+    }
+
+    private void QuestBattleReturn(TownLocation launch, string outcome)
+    {
+        if (qbInstance!.Return() is not { } end) return;
+        Emit(end);
+        Console.WriteLine($"QB return {JsonSerializer.Serialize(end, json)}");
+        if (fields.Present(CharacterId)) fields.Leave(CharacterId, "quest-battle-" + outcome, tick, launch);
+        fields.LevelSync.Remove(fields.TerritoryOf(CharacterId) ?? -1);
+        ArriveTravel(launch.TerritoryId, launch.X, launch.Y, launch.Z, launch.Facing, "quest battle return");
+    }
+
+    /// <summary>quest-battle-op {op leave, mode abandon} (the front relays the client's CT 808 p2 0x80000000): abandoned, no quest change.</summary>
+    private void QuestBattleLeave(string op, string mode)
+    {
+        var ended = op == "leave" && qbInstance!.Current is { Phase: "running" } && fields.EndQuestBattle(CharacterId, "abandoned", tick);
+        Console.WriteLine($"QB leave op {op} mode {mode}: {(ended ? "abandoned" : "no running battle")} (tick {tick})");
+    }
+
+    /// <summary>TEST AID (labelled, never acceptance play): qb win | lose | leave | timeout | state.</summary>
+    private void QuestBattleTestAid(string cmd)
+    {
+        var w = cmd.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var sub = w.Length > 1 ? w[1] : "state";
+        var outcome = sub switch { "win" => "won", "lose" => "lost", "leave" => "abandoned", "timeout" => "timeout", _ => null };
+        if (outcome is not null)
+        {
+            var ended = qbInstance!.Current is { Phase: "running" } && fields.EndQuestBattle(CharacterId, outcome, tick);
+            Say($"qb {sub} (TEST AID): {(ended ? "battle ended " + outcome : "no running battle")}");
+            return;
+        }
+        var c = qbInstance!.Current;
+        Say(c is null ? "qb state: no quest battle" : $"qb state: QB{c.Def.QuestBattleId} quest {c.Def.QuestId} phase {c.Phase} enemies {c.Enemies} alive {fields.QuestBattleEnemiesAlive(CharacterId)}");
     }
 
     // ------------------------------------------------------------------------------------------------ duties (E16, OF_DUTY=1, code only)

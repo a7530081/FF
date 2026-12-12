@@ -69,6 +69,17 @@ NOT_LISTED = [
 ]
 
 
+# E27-eobj (WP-B B-0 / B-5.2): named install sets of trial quests that are loaded together. The exact OF_QUEST_TRIAL string and the
+# switches are derived from the pilot entries below (test_eobj_install.py checks it); S3 is a list of NOT-listed quests that wait for data.
+INSTALL_SETS = [
+    ('S1', [65913, 66003], 'now: both eobj-interact only, trial files exist (spec "65913, 66003 now")'),
+    ('S2', [65913, 66003, 65938], 'live-batch "3 quests to install": S1 + 65938 (also needs OF_QUEST_EVENT_ENEMIES=1 on both sides)'),
+]
+DEFERRED_SETS = [
+    ('S3', [65711, 69391, 65981], 'later, when data arrives (spec B-7); not pilots: installing them is refused by check_trial_install.py'),
+]
+
+
 def load(path):
     with open(path, encoding='utf-8') as f:
         return json.load(f)
@@ -82,6 +93,42 @@ def eobj_index():
         for o in d.get('eobjs', []):
             out.setdefault(o['eobjBaseId'], []).append(dict(territoryId=d['territory'], instanceId=o['instanceId'], layer=o['layer'], layerClass=o['layerClass'],
                                                             name=o.get('name'), questUses=[(u['questId'], u['seq']) for u in o['questUses']]))
+    return out
+
+
+LEVEL_ROW_EVIDENCE = 'client-sheet Level row of the definition targetEobj (not in any npcs table; yaw unknown)'
+
+
+def level_rows(quest, seq, base):
+    """E27-eobj: placements of event object `base` at step `seq` taken from the definition's targetEobj Level rows (territory, Level row =
+    layout instance id, position), for an object that is in no npcs table. Each row carries position + evidence; the yaw is not in the row."""
+    out = []
+    for st in quest.get('steps', []):
+        if st.get('seq') != seq:
+            continue
+        for e in st.get('targetEobj', []):
+            if e.get('eobjId') == base and e.get('levelRow') and e.get('territoryId') and e.get('position'):
+                out.append(dict(territoryId=e['territoryId'], instanceId=e['levelRow'], layer=None, position=list(e['position']),
+                                evidence='definitions-e25d.json targetEobj levelRow (%s)' % e.get('evidence')))
+    return out
+
+
+def install_sets(entries):
+    """installSets block: per set the exact OF_QUEST_TRIAL string and the front / host switches, derived from the pilot entries."""
+    by = {e['questId']: e for e in entries}
+    host_read = ('OF_QUEST_EVENT_ENEMIES', 'OF_QUEST_BATTLE', 'OF_QUEST_ALLOW_HANDOVER')   # read by the rules host too (StationTrial.cs / QuestHost.cs)
+    out = {}
+    for name, ids, why in INSTALL_SETS:
+        assert all(i in by and not by[i]['listed'] for i in ids), (name, ids)
+        sw = sorted({x for i in ids for x in by[i]['switches']})
+        trial = ','.join(map(str, ids))
+        out[name] = dict(quests=ids, questTrial=trial, why=why, status='installable',
+                         front=['OF_SCENES_NEW=1', 'OF_QUEST_TRIAL=' + trial] + ['%s=1' % x for x in sw],
+                         host=['OF_QUEST_TRIAL=' + trial] + ['%s=1' % x for x in sw if x in host_read],
+                         previous={str(i): by[i]['previous'] for i in ids}, levels={str(i): by[i]['level'] for i in ids})
+    for name, ids, why in DEFERRED_SETS:
+        assert all(i not in by for i in ids) and all(i in dict(NOT_LISTED) for i in ids), (name, ids)
+        out[name] = dict(quests=ids, questTrial=','.join(map(str, ids)), why=why, status='deferred: no trial file, not a pilot (notListed)')
     return out
 
 
@@ -111,11 +158,12 @@ def build():
                 if it.get('trigger') != 'interact-eobj':
                     continue
                 places = [p for p in eobjs.get(it['actorId'], []) if p['layerClass'] == 'base']
+                rows = [] if places else level_rows(defs.get(qid) or src, st['seq'], it['actorId'])
                 objs.append(dict(seq=st['seq'], eobjBaseId=it['actorId'], name=it.get('actorName'), scenes=[p['scene'] for p in it['playPlan']],
                                  confidence=it.get('confidence'), completesStep=bool(it.get('completesStep')), handsOverItems=bool(it.get('handsOverItems')),
                                  startsQuestBattle=(it.get('startsQuestBattle') or {}).get('questBattleId'),
-                                 placements=[dict(territoryId=p['territoryId'], instanceId=p['instanceId'], layer=p['layer']) for p in places],
-                                 placementEvidence='client-layout (npcs table)' if places else 'none: not in any npcs table'))
+                                 placements=[dict(territoryId=p['territoryId'], instanceId=p['instanceId'], layer=p['layer']) for p in places] + rows,
+                                 placementEvidence='client-layout (npcs table)' if places else (LEVEL_ROW_EVIDENCE if rows else 'none: not in any npcs table')))
         kills = []
         for st in src['steps']:
             for k in st.get('kills', []):
@@ -163,6 +211,7 @@ def build():
         'servedCapabilities': list(SERVED),
         'install': 'quests with listed=false are installed by the E26-testplay path: OF_QUEST_TRIAL=<ids> on both sides (trial/<id>.json), with OF_SCENES_NEW=1',
         'quests': entries,
+        'installSets': install_sets(entries),
         'notListed': [dict(questId=qid, name=(listed.get(qid) or defs[qid])['name'], inPlayable=qid in listed, why=why) for qid, why in NOT_LISTED],
     }
     files[OUT_LIST] = doc

@@ -58,6 +58,10 @@ try:
     import station_flow as stn   # noqa: E402  (E26-stations: quest event objects / battle prompt, every hook below tests stn.on(...) first)
 except ImportError:   # pragma: no cover
     stn = None
+try:
+    import trade_multi as tm   # noqa: E402  (E27-handover: multi-NPC hand-over, every hook below is a no-op unless OF_QUEST_TRADE_MULTI=1)
+except ImportError:   # pragma: no cover
+    tm = None
 
 # ---------------------------------------------------------------- constants
 INVALID = ep.INVALID_ACTOR
@@ -357,6 +361,8 @@ def scene_interaction(docs, qid, st, base=None):
         it = docs.interaction(qid, st['seq'], actor_id=b)
         if it is None or (it.get('handsOverItems') or any(sc.get('handsOverItems') for sc in it.get('scenes', []))) and not handover_allowed():
             continue
+        if stn is not None and stn.instance_prompt(qid, st, it):   # E27 quest-battle (OF_QUEST_BATTLE=instance only): the battle prompt of an instance battle
+            return it
         if st['seq'] != 0 and not it.get('completesStep'):
             continue
         # unmeasured scene kinds stay on the E15 path: a fade-out without fade-in needs a zone move whose target is not in the scene data
@@ -658,6 +664,8 @@ class EventFlow:
         self.log = log or (lambda s: None)
         if intro is not None:
             intro.install(plans, self.log)   # E26-intro (OF_QUEST_INTRO=1 only)
+        if tm is not None:
+            tm.install(self, SUPPORTED_CAPABILITIES)   # E27-handover (OF_QUEST_TRADE_MULTI=1 only)
 
     # ---- plumbing
     def _start(self, s, step):
@@ -932,6 +940,8 @@ class EventFlow:
 
     # ---- quest packets (718 / 419 / 820 / rewards)
     def _apply_quest_msg(self, msg, step):
+        if tm is not None:
+            tm.note(self, msg)   # E27-handover (OF_QUEST_TRADE_MULTI=1 only)
         e = msg.get('entry')
         if msg.get('accepted', True) is False:
             return
@@ -998,6 +1008,8 @@ class EventFlow:
             return
         act = self.mirror.active.get(qid)
         if intro is not None and intro.route(self, s, step, qid, base, act):   # E26-intro (OF_QUEST_INTRO=1 only)
+            return
+        if tm is not None and act is not None and tm.pre_route(self, s, step, qid, base, act):   # E27-handover (OF_QUEST_TRADE_MULTI=1 only)
             return
         if act is None:
             if not _available(self.plans, self.mirror, qid):
@@ -1257,6 +1269,10 @@ class EventFlow:
         terr = int(getattr(self.table, 'territory', 0) or 0)
         if k == 'EnterTerritory?' and (d.get('handler', 0) >> 16) == 0x13 and opening_enter_mode() in ('scene40', 'scene0'):
             return self._opening_enter(d, opening_enter_mode(), terr)     # E26-enter F2 (TEST switch OF_OPENING_ENTER, default off)
+        if stn is not None and k in ('ActionResult?', 'Emote?') and stn.carriers():   # E27-eobj (OF_QUEST_EOBJ_CARRIER=953|994): C3 / C4 on a quest EObj
+            r = stn.on_other(self, d)
+            if r is not None:
+                return r
         if k in ep.CLIENT_START_KINDS:
             # E14 Bug B safety net: every other client-initiated start (emote, range, territory, say...) has no route yet; never leave it unanswered
             if d.get('handler') in self.open:

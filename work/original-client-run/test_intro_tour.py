@@ -21,7 +21,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
 DATA = os.path.join(ROOT, 'data', 'original-client')
-for k in ('OF_QUEST_INTRO', 'OF_QUEST_INTRO_FADE_FLAGS', 'OF_QUEST_INTRO_TRADE_AID', 'OF_QUEST_ALLOW_HANDOVER', 'OF_SCENES_NEW', 'OF_OPENING', 'OF_QUEST_CUTSCENE_FLAGS'):
+for k in ('OF_QUEST_INTRO', 'OF_QUEST_INTRO_FADE_FLAGS', 'OF_QUEST_INTRO_TRADE_AID', 'OF_QUEST_ALLOW_HANDOVER', 'OF_SCENES_NEW', 'OF_OPENING', 'OF_QUEST_CUTSCENE_FLAGS',
+          'OF_QUEST_SCENE_FLAGS', 'OF_QUEST_TALK_FLAGS'):
     os.environ.pop(k, None)
 
 import event_flow as F            # noqa: E402
@@ -488,6 +489,50 @@ flags1 = [ep.decode_event_play(bytes.fromhex(x[3]))['flags'] for x in log + log2
 os.environ.pop('OF_QUEST_INTRO_FADE_FLAGS')
 check('scene flags are 0 (INFERRED); OF_QUEST_INTRO_FADE_FLAGS=0xC02 changes only scenes whose last fade is a FadeOut (accept scene 50, not the offer or the guild talk)',
       flags0 == [0, 0] and flags1 == [0, 0xC02, 0] and 50 in TABLE[66104]['lastFadeIsFadeOut'] and 3 not in TABLE[66104]['lastFadeIsFadeOut'], (flags0, flags1))
+
+# E27 talk stage: OF_QUEST_SCENE_FLAGS=3 gives the plain offer / guild-talk scenes OF_QUEST_TALK_FLAGS (default 0x800); fade scenes keep FADE_FLAGS
+ROLES_ALL = ('offer', 'accept', 'talk', 'trade', 'after', 'cancel', 'aetheryte', None)
+def all_flags():
+    return [IT._flags(TABLE[q], sc, role) for q in SEVEN for sc in sorted({x for v in TABLE[q]['scenes'].values() for x in (v if isinstance(v, list) else [v])})
+            for role in ROLES_ALL]
+base_all = all_flags()
+same = []
+for v in (None, '1', '2', '4'):
+    for fade in (None, '0xC02'):
+        if v is None:
+            os.environ.pop('OF_QUEST_SCENE_FLAGS', None)
+        else:
+            os.environ['OF_QUEST_SCENE_FLAGS'] = v
+        if fade:
+            os.environ['OF_QUEST_INTRO_FADE_FLAGS'] = fade
+        cur = all_flags()
+        os.environ.pop('OF_QUEST_INTRO_FADE_FLAGS', None)
+        os.environ.pop('OF_QUEST_SCENE_FLAGS', None)
+        if fade:
+            os.environ['OF_QUEST_INTRO_FADE_FLAGS'] = fade
+        ref = all_flags()
+        os.environ.pop('OF_QUEST_INTRO_FADE_FLAGS', None)
+        same.append(cur == ref)
+check('E27 talk stage off: OF_QUEST_SCENE_FLAGS unset / 1 / 2 / 4 leaves every intro scene flag (%d scene x role pairs, with and without FADE_FLAGS) unchanged' % len(base_all),
+      all(same) and not any(base_all), same)
+os.environ['OF_QUEST_SCENE_FLAGS'] = '3'
+w = World(completed=(66130,)); _, log = w.npc(66104, 'issuer'); _, log2 = w.npc(66104, 'guild')
+flags3 = [ep.decode_event_play(bytes.fromhex(x[3]))['flags'] for x in log + log2 if x[0] == 'pk' and x[1] == 'EventPlay']
+os.environ['OF_QUEST_INTRO_FADE_FLAGS'] = '0xC02'
+w = World(completed=(66130,)); _, log = w.npc(66104, 'issuer'); _, log2 = w.npc(66104, 'guild')
+flags3f = [ep.decode_event_play(bytes.fromhex(x[3]))['flags'] for x in log + log2 if x[0] == 'pk' and x[1] == 'EventPlay']
+os.environ.pop('OF_QUEST_INTRO_FADE_FLAGS')
+check('E27 OF_QUEST_SCENE_FLAGS=3: offer 0 and guild talk 3 send 0x800, accept 50 (fade) stays 0; with FADE_FLAGS=0xC02 accept 50 gets 0xC02 (compatible)',
+      flags3 == [0x800, 0, 0x800] and flags3f == [0x800, 0xC02, 0x800], (flags3, flags3f))
+on3 = {(q, sc, role): IT._flags(TABLE[q], sc, role) for q in SEVEN for role in ROLES_ALL
+       for sc in sorted({x for v in TABLE[q]['scenes'].values() for x in (v if isinstance(v, list) else [v])})}
+leak = sorted(k for k, v in on3.items() if v and (k[2] not in ('offer', 'talk') or k[1] in TABLE[k[0]]['lastFadeIsFadeOut']))
+hit = sorted({(q, sc) for (q, sc, role), v in on3.items() if v})
+check('E27 OF_QUEST_SCENE_FLAGS=3 on all seven intro quests: only offer / talk roles of non-fade scenes are flagged (trade, after, cancel, aetheryte, accept never)',
+      not leak and all(on3[(q, TABLE[q]['scenes']['offer'], 'offer')] == 0x800 for q in SEVEN), (leak, hit))
+os.environ['OF_QUEST_TALK_FLAGS'] = '0x2000'
+check('E27 OF_QUEST_TALK_FLAGS=0x2000 switches the intro talk value to HIDE_HOTBAR', IT._flags(TABLE[66104], 3, 'talk') == 0x2000)
+os.environ.pop('OF_QUEST_TALK_FLAGS'); os.environ.pop('OF_QUEST_SCENE_FLAGS')
 
 # labelled test aid for the merchant: off = a cancelled trade credits nothing (checked per city above); on = it is counted and says so
 os.environ['OF_QUEST_INTRO_TRADE_AID'] = '1'

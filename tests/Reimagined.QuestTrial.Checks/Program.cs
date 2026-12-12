@@ -4,6 +4,7 @@
 // INFERRED and is a front matter (work/original-client-run/test_quest_trial.py), the rules only see accept / talk / complete.
 using System.Security.Cryptography;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Reimagined.OriginalFront;
 using Reimagined.Runs;
 
@@ -212,8 +213,101 @@ Check("trial_files_are_under_the_trial_folder_and_the_host_adapter_never_reads_t
     True(program.Contains("new Bridge(a) { QuestTrialIds = QuestTrial.FromEnvironment() }"), "and that place is the live Bridge of Main");
 });
 
+// ---- E27-eobj (WP-B B-5.1 / B-8.3): per-file load isolation and the install sets S1 / S2 of station-trial.json
+var defsDoc = JsonNode.Parse(File.ReadAllBytes(Path.Combine(project, "data/original-client/quests/definitions-e25d.json")))!;
+System.Text.Json.Nodes.JsonObject DefTrial(int id)
+{
+    var q = defsDoc["quests"]!.AsArray().First(x => (int)x!["questId"]! == id)!.DeepClone().AsObject();
+    q["trial"] = new System.Text.Json.Nodes.JsonObject { ["status"] = "E27-eobj check fixture (temporary root only)" };
+    return q;
+}
+string FixtureRoot(string tag, params (int Id, string Json)[] files)
+{
+    var root = Dir(tag); var qdir = Path.Combine(root, QuestTrial.TrialDirectory); Directory.CreateDirectory(qdir);
+    foreach (var (id, json) in files) File.WriteAllText(Path.Combine(qdir, id + ".json"), json);
+    return root;
+}
+string RealTrial(int id) => File.ReadAllText(Path.Combine(project, QuestTrial.TrialDirectory, id + ".json"));
+var installSets = JsonNode.Parse(File.ReadAllBytes(Path.Combine(project, "data/original-client/quests/station-trial.json")))!["installSets"]!;
+int[] SetIds(string name) => QuestTrial.Parse((string?)installSets[name]!["questTrial"]).ToArray();
+
+Check("e27_isolation_a_trial_file_that_makes_the_loader_throw_is_rejected_and_the_others_still_load", () =>
+{
+    True(Throws(() => { var r = FixtureRoot("iso-alone", (66039, DefTrial(66039).ToJsonString())); var f = Path.Combine(r, "p.json");
+        var doc = JsonNode.Parse(File.ReadAllBytes(playable))!.AsObject(); doc["quests"]!.AsArray().Add(DefTrial(66039)); File.WriteAllText(f, doc.ToJsonString()); QuestCatalog.Load(f); }),
+        "precondition: playable.json + the 66039 definition row makes QuestCatalog.Load throw (the A13 / B5 class)");
+    var root = FixtureRoot("iso", (66039, DefTrial(66039).ToJsonString()), (65913, RealTrial(65913)), (66003, RealTrial(66003)));
+    var said = new List<string>(); var state = Dir("iso-state");
+    var merged = QuestTrial.Resolve(playable, root, state, [66039, 65913, 66003], said.Add);
+    True(merged != playable, "something was added");
+    var m = QuestCatalog.Load(merged);
+    True(m.Find(66039) is null && m.Find(65913) is not null && m.Find(66003) is not null, "66039 left out, 65913 and 66003 loaded");
+    Eq(plain.Quests.Count + 2, m.Quests.Count, "count");
+    True(said.Count(x => x.Contains("66039 rejected") && x.Contains("not added")) == 1, string.Join(" | ", said));
+    True(!Directory.Exists(Path.Combine(state, QuestTrial.StateFolder, "isolation-probe")), "the probe scratch folder is removed");
+});
+
+Check("e27_isolation_only_bad_files_returns_the_original_path_and_leaves_nothing_behind", () =>
+{
+    var root = FixtureRoot("iso-bad", (66039, DefTrial(66039).ToJsonString()));
+    var said = new List<string>(); var state = Dir("iso-bad-state");
+    Eq(playable, QuestTrial.Resolve(playable, root, state, [66039], said.Add), "original path");
+    True(said.Count == 1 && said[0].Contains("66039 rejected"), string.Join(" | ", said));
+    True(!Directory.EnumerateFileSystemEntries(state).Any(), "nothing written");
+});
+
+Check("e27_isolation_with_only_good_files_the_lines_and_the_merged_bytes_are_those_of_a_plain_merge", () =>
+{
+    var said = new List<string>(); var state = Dir("iso-good");
+    var merged = QuestTrial.Resolve(playable, project, state, [Trial], said.Add);
+    True(said.Count == 2 && !said.Any(x => x.Contains("rejected")), string.Join(" | ", said));
+    var expect = JsonNode.Parse(File.ReadAllBytes(playable))!.AsObject();
+    expect["quests"]!.AsArray().Add(JsonNode.Parse(File.ReadAllBytes(Path.Combine(project, QuestTrial.TrialDirectory, Trial + ".json")))!);
+    Eq(expect.ToJsonString(), File.ReadAllText(merged), "merged bytes = playable.json + the trial object");
+    True(Directory.EnumerateFileSystemEntries(Path.GetDirectoryName(merged)!).All(p => !p.EndsWith("isolation-probe")), "no probe folder left");
+});
+
+foreach (var set in new[] { "S1", "S2" })
+    Check($"e27_install_set_{set}_loads_together_and_changes_nothing_for_the_listed_quests", () =>
+    {
+        var ids = SetIds(set);
+        True(ids.Length == (set == "S1" ? 2 : 3) && ids.Contains(65913) && ids.Contains(66003) && (set == "S1" || ids.Contains(65938)), string.Join(",", ids));
+        var said = new List<string>();
+        var m = QuestCatalog.Load(QuestTrial.Resolve(playable, project, Dir("set-" + set), ids, said.Add));
+        True(!said.Any(x => x.Contains("rejected") || x.Contains("unreadable") || x.Contains("no trial file")), string.Join(" | ", said));
+        Eq(plain.Quests.Count + ids.Length, m.Quests.Count, "playable.json + the set");
+        foreach (var id in ids) True(m.Find(id) is { } q && q.Capabilities.Any(c => !QuestCatalog.FrontServedCapabilities.Contains(c)) && !m.Reachable(id), $"{id}: installed, capability still closed, not Reachable");
+        foreach (var q in plain.Quests.Values) Eq(plain.Reachable(q.Id), m.Reachable(q.Id), $"reachable {q.Id} ({set})");
+        var a = Fresh("lock-" + set + "-a", "MRD", plain); var b = Fresh("lock-" + set + "-b", "MRD", m);
+        True(a.QuestLockInterimList().Select(x => x.QuestId).SequenceEqual(b.QuestLockInterimList().Select(x => x.QuestId)), "interim skill lock list unchanged");
+    });
+
+Check("e27_s1_66003_can_be_accepted_after_the_questgrant_aid_of_its_unlisted_previous_66002", () =>
+{
+    var m = QuestCatalog.Load(QuestTrial.Resolve(playable, project, Dir("grant"), SetIds("S1"), _ => { }));
+    True(m.Find(66002) is null && plain.Find(66002) is null, "66002 is in no catalog (the aid marks an id the catalog does not know)");
+    var s = Fresh("grant-run", "MRD", m);
+    s.GrantCareerExperience(Op(), "MRD", Enumerable.Range(1, 4).Sum(RunService.CareerExperienceToNext));
+    Eq(5, s.GetQuestSnapshot(Op()).Level, "level 5");
+    True(!s.QuestAccept(Op(), 66003, 1002627).Accepted, "before the grant: refused (previous 66002 missing)");
+    True(s.QuestGrant(Op(), [66002]).Completed.Contains(66002), "questgrant keeps an id unknown to the catalog");
+    var acc = s.QuestAccept(Op(), 66003, 1002627);
+    True(acc.Accepted && acc.Entry is { Seq: 1 }, "accept 66003 from the issuer ENpc 1002627 at Lv5 after the grant: " + acc.Reason);
+});
+
+Check("e27_negative_a_quest_not_named_by_the_set_stays_unknown_to_the_host", () =>
+{
+    var m = QuestCatalog.Load(QuestTrial.Resolve(playable, project, Dir("neg"), SetIds("S1"), _ => { }));
+    True(m.Find(65915) is null && m.Find(65938) is null && m.Find(66207) is null, "65915 / 65938 / 66207 are not in the S1 catalog");
+    var s = Fresh("neg-run", "MRD", m);
+    var o = s.QuestAccept(Op(), 65915, 1000435);
+    True(!o.Accepted && o.Reason == "unknown-quest", "accept of an unlisted trial quest: " + o.Reason);
+});
+
 Console.WriteLine($"QUEST TRIAL CHECKS {total - failed}/{total}");
 return failed == 0 ? 0 : 1;
+
+static bool Throws(Action a) { try { a(); return false; } catch (Exception) { return true; } }
 
 static string FindUp(string marker)
 {

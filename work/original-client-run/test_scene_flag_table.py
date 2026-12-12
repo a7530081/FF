@@ -90,9 +90,9 @@ def step_key(step):
 
 # ============================================================================================== 1. switch parsing, no side effects
 check('import reads nothing: the table cache is empty', T._cache == {})
-check('switch parsing: unset, 0, empty, 3, text, 0x1 are off; 1 and 2 are the two modes (never raises)',
-      [T.mode({}), T.mode({T.SWITCH: '0'}), T.mode({T.SWITCH: ''}), T.mode({T.SWITCH: '3'}), T.mode({T.SWITCH: 'on'}), T.mode({T.SWITCH: '0x1'}),
-       T.mode({T.SWITCH: '1'}), T.mode({T.SWITCH: ' 2 '})] == [0, 0, 0, 0, 0, 0, 1, 2])
+check('switch parsing: unset, 0, empty, 4, text, 0x1 are off; 1, 2 and 3 (E27 talk stage) are the modes (never raises)',
+      [T.mode({}), T.mode({T.SWITCH: '0'}), T.mode({T.SWITCH: ''}), T.mode({T.SWITCH: '4'}), T.mode({T.SWITCH: 'on'}), T.mode({T.SWITCH: '0x1'}),
+       T.mode({T.SWITCH: '1'}), T.mode({T.SWITCH: ' 2 '}), T.mode({T.SWITCH: '3'})] == [0, 0, 0, 0, 0, 0, 1, 2, 3])
 
 # ============================================================================================== 2. off = module absent, byte for byte
 ALL = []        # (quest, interaction) of every interaction a SceneRun can play today (the front's own rule), plus every cutscene interaction
@@ -138,7 +138,7 @@ for gf in (None, '0xC01'):
           % (gf or 'unset', len(CUT_KEYS), want), not bad and len(CUT_KEYS) == len(CUT), bad)
 global_flag(None)
 check('off: still nothing read from the data file after the walks', T._cache == {})
-for junk in ('0', '3', 'yes'):
+for junk in ('0', '4', 'yes'):
     switch(junk)
     check('switch value %r is off: no table flags and no file read' % junk, all(T.for_interaction(q, it) is None for q, it in ALL[:40]) and T._cache == {})
 
@@ -258,6 +258,87 @@ check('the existing test_codex_cutscene.py passes with this module present (new 
 switch(2)
 line = T.describe()
 check('describe() names the switch, the mode and the applied row count', 'OF_QUEST_SCENE_FLAGS=2' in line and ('applies %d of %d' % (len(m2), len(DOC['rows']))) in line, line)
+switch(None)
+
+# ============================================================================================== 10. E27 mode 3: talk stage (HIDE_UI on plain dialogue)
+os.environ.pop(T.TALK_SWITCH, None)
+ALLDOCS = []
+for fn in sorted(os.listdir(os.path.join(DATA, 'quests', 'scenes'))):
+    if fn.endswith('.json') and fn[:-5].isdigit():
+        with open(os.path.join(DATA, 'quests', 'scenes', fn), encoding='utf-8') as f:
+            d = json.load(f)
+        for it in d.get('interactions', []):
+            ALLDOCS.append((int(d['questId']), it))
+NSCENES = len({(q, sd['scene']) for q, it in ALLDOCS for sd in it['scenes']})
+
+
+def old_for(qid, it, m):
+    """for_interaction as it was before E27 (mode 1 / 2 only), re-stated from the pre-E27 source."""
+    out = {}
+    for sd in it.get('scenes', []):
+        r = ROWS.get((qid, int(sd['scene'])))
+        if r is None or not r.get('reachable') or not isinstance(r.get('value'), int) or isinstance(r.get('value'), bool):
+            continue
+        if r.get('source') not in T.APPLIED_SOURCES:
+            continue
+        if r.get('class') == 'cutscene' or (m >= 2 and r.get('class') == 'other' and r.get('source') == 'ref-sapphire-3.3'):
+            out[int(sd['scene'])] = int(r['value'])
+    return out or None
+
+
+for m in (1, 2):
+    switch(m)
+    diff = [(q, it['sequence']) for q, it in ALLDOCS if T.for_interaction(q, it) != old_for(q, it, m)]
+    check('mode %d is unchanged by E27: for_interaction equals the pre-E27 rule on all %d interactions (%d distinct scenes of %d quest docs)'
+          % (m, len(ALLDOCS), NSCENES, len({q for q, _ in ALLDOCS})), not diff and NSCENES > 5000, diff[:5])
+switch(3)
+m3 = [r for r in DOC['rows'] if T.applies(r, 3)]
+check('mode 3 applies exactly the mode 1 rows (class cutscene); no class other row (several are reward scenes)', m3 == m1, len(m3))
+talk, cut_kept, bad, roles = [], [], [], {}
+for q, it in ALLDOCS:
+    got = T.for_interaction(q, it) or {}
+    base = old_for(q, it, 1) or {}
+    for sd in it['scenes']:
+        sc = int(sd['scene'])
+        if sc in base:
+            cut_kept.append(got.get(sc) == base[sc])
+        elif sc in got:
+            talk.append((q, sc))
+            roles[sd['role']] = roles.get(sd['role'], 0) + 1
+            if got[sc] != T.HIDE_UI or not T.talk_scene(sd):
+                bad.append((q, sc, got[sc]))
+excl = [(q, sd['scene'], sd['role']) for q, it in ALLDOCS for sd in it['scenes'] if (T.for_interaction(q, it) or {}).get(int(sd['scene'])) == T.HIDE_UI
+        and (sd['role'] in ('reward', 'item-hand-over', 'quest-battle-prompt', 'empty-handler', 'cutscene', 'system-message', 'fade-transition', 'other')
+             or sd.get('reward') or sd.get('handsOverItems') or sd.get('startsQuestBattle') or sd.get('isCutscene') or sd.get('hasFade')
+             or sd.get('fadeOutWithoutFadeIn') or sd.get('empty'))]
+print('INFO mode 3 talk rule: %d scene slots get %#x, by role %s' % (len(talk), T.HIDE_UI, dict(sorted(roles.items()))))
+check('mode 3: the mode-1 row values are kept on every row scene (%d) and every talk-rule scene (%d) carries 0x800 and passes talk_scene()' % (len(cut_kept), len(talk)),
+      all(cut_kept) and cut_kept and talk and not bad and set(roles) <= set(T.TALK_ROLES), bad[:5])
+check('mode 3 never flags a reward window, NpcTrade, quest-battle prompt, empty handler, cutscene, fade or system scene', not excl, excl[:5])
+check('mode 3 through _scene_begin: 66130 offer scene 0 -> 0x800; scene 1 (hasFade, mode-2 row 0x80C02) -> 0; cutscene scene 4 -> 0xC02; reward scene 5 -> 0',
+      [play_flags(66130, it0, 0), play_flags(66130, it0, 1), play_flags(66130, it255, 4), play_flags(66130, it255, 5)] == [0x800, 0, 0xC02, 0],
+      [play_flags(66130, it0, 0), play_flags(66130, it0, 1), play_flags(66130, it255, 4), play_flags(66130, it255, 5)])
+step = begin(66130, it0, 0)
+check('mode 3: the sceneflags note is written for the talk scene', any(n.startswith('sceneflags: quest 66130 table flags {0: \'0x800\', 2: \'0x800\'}') for n in step.notes), step.notes)
+os.environ[T.TALK_SWITCH] = '0x2000'
+check('mode 3 with OF_QUEST_TALK_FLAGS=0x2000: the talk scene sends HIDE_HOTBAR, the cutscene row is unchanged',
+      play_flags(66130, it0, 0) == 0x2000 and play_flags(66130, it255, 4) == 0xC02)
+vals = []
+for v in ('0xC02', '0x400', 'abc', '2048', ' 0x800 '):
+    os.environ[T.TALK_SWITCH] = v
+    vals.append((T.talk_value()[0], T.talk_value()[1] is None))
+check('OF_QUEST_TALK_FLAGS: only 0x800 / 0x2000 are taken; 0xC02, 0x400 (CONDITION_CUTSCENE), text fall back to 0x800 with a note',
+      vals == [(0x800, False), (0x800, False), (0x800, False), (0x800, True), (0x800, True)], vals)
+os.environ.pop(T.TALK_SWITCH, None)
+check('talk values are single exe bits of flagBits (HIDE_UI, HIDE_HOTBAR)', T.TALK_VALUES == (bits['HIDE_UI'], bits['HIDE_HOTBAR']))
+line = T.describe()
+check('describe() in mode 3 names the talk rule and its value', 'OF_QUEST_SCENE_FLAGS=3' in line and 'talk rule OF_QUEST_TALK_FLAGS=0x800' in line, line)
+check('talk_flag_intro: offer / talk roles only, fade scenes and scenes missing from the doc excluded',
+      [T.talk_flag_intro(66104, 0, 'offer', [2, 5, 8, 50]), T.talk_flag_intro(66104, 3, 'talk', [2, 5, 8, 50]), T.talk_flag_intro(66104, 50, 'accept', [2, 5, 8, 50]),
+       T.talk_flag_intro(66104, 3, 'talk', [3]), T.talk_flag_intro(66104, 4, 'trade', []), T.talk_flag_intro(66104, 77, 'talk', []),
+       T.talk_flag_intro(66104, 8, 'talk', [])] == [0x800, 0x800, None, None, None, None, None])
+switch(2)
+check('talk_flag_intro is None outside mode 3', T.talk_flag_intro(66104, 0, 'offer', []) is None)
 switch(None)
 
 print('SCENE FLAG TABLE CHECKS %d/%d' % (sum(R), len(R)))

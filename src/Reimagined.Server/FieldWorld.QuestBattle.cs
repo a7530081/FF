@@ -50,6 +50,7 @@ public sealed partial class FieldWorlds
         public required int TodoIndex;
         public required TownLocation Launch;
         public int Wave;
+        public bool Instance;      // E27 quest-battle: set only by StartQuestBattleInstance (FieldWorld.QuestBattleInstance.cs)
         public string? Outcome, OutcomeReason;
         public long EndsAt = -1, StartedAt;
         /// <summary>Stalemate guard: tick of the last health loss on either side, and the side totals seen on the previous tick.</summary>
@@ -239,6 +240,12 @@ public sealed partial class FieldWorlds
         var b = s.Battle!;
         if (b.Outcome is not null || tick < s.LoadingUntil) return;
         var def = b.Def;
+        if (b.Instance && def.Waves.Count == 0)      // E27 instance mode with no enemy (test token noenemies): only a KO ends it here, never an empty win
+        {
+            s.World.TryGetActor(s.Id, out _, out var alone, out _);
+            if (alone <= 0) Finish(s, b, "lost", tick);
+            return;
+        }
         if (b.Wave == 0) SpawnWave(s, b, def.Waves[0], tick);
         s.World.TryGetActor(s.Id, out _, out var health, out var max);
         if (health <= 0) { Finish(s, b, "lost", tick); return; }

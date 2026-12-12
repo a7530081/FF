@@ -1,0 +1,8303 @@
+{
+ "schemaVersion": 1,
+ "tool": "lane-duty/2026-12-07.1",
+ "status": "candidate-data; engineering only; nothing verified in the client; names verbatim from the installed TC sheets",
+ "duty": {
+  "cfc": 8,
+  "tcName": "休養勝地布雷福洛克斯野營地",
+  "nameSource": "client_sheet",
+  "dutyClass": "dungeon",
+  "territoryType": 1041,
+  "territoryName": "s1d2_re",
+  "bg": "s1d2",
+  "placeName": "布雷福洛克斯野營地",
+  "instanceContentRow": 8,
+  "contentMemberTypeId": 2,
+  "totalPlayers": 4,
+  "parties": 1,
+  "rolesPerPartySheet": {
+   "tank": 1,
+   "healer": 1,
+   "melee": 1,
+   "ranged": 1
+  },
+  "rolesNote": "sheet value; order tank/healer/melee/ranged INFERRED",
+  "levelRequired": 32,
+  "levelSync": 34,
+  "timeLimitMin": 90,
+  "allowUndersized": true,
+  "unlock": {
+   "msqQuest": {
+    "id": 66368,
+    "tcName": "布雷福洛克斯的乳酪",
+    "param": "INSTANCEDUNGEON0",
+    "order": 152
+   },
+   "cfcUnlockQuest": null,
+   "note": "the MSQ quest has an INSTANCEDUNGEON# parameter naming this duty (parameter meaning INFERRED); CFC.UnlockQuest is empty for this row"
+  },
+  "dawnContentRow": 206,
+  "dawnNote": "Duty Support row exists (kind INFERRED from row range); the client Duty Support window can list it"
+ },
+ "instanceContent": {
+  "readAndCrossChecked": {
+   "TimeLimitmin": 90,
+   "WinBGM": 18,
+   "BGM": 0,
+   "ContentFinderCondition": 8,
+   "InstanceContentType": 2
+  },
+  "inferredColumns": {
+   "NewPlayerBonusGil": 4200,
+   "NewPlayerBonusExp": 5300,
+   "FinalBossExp": 26960,
+   "BossExp[0]": 11980,
+   "BossExp[1]": 20970,
+   "InstanceClearExp": 59900,
+   "InstanceClearGil": 900,
+   "Cutscene": 183,
+   "LGBEventRange": 3998421,
+   "BNpcBaseBoss": 1279,
+   "ContentDirectorManagedSG": 81,
+   "Unknown6": 21
+  },
+  "inferenceNote": "pinned schema state/test-work/story-schemas/InstanceContent.yml; docs/dungeon-audio.md warns that equal column counts do not prove alignment. Only TimeLimit/WinBGM/BGM/CFC/type were cross-checked (catalogue and audio docs). 'BNpcBaseBoss' holds a BNpcName id (it equals the encounter key of the final boss: INFERRED); BossExp/Cutscene/LGBEventRange/Unknown6 are INFERRED labels.",
+  "bossNameLink": {
+   "bnpcNameId": 1279,
+   "tcName": "阿傑特",
+   "tier": "INFERRED"
+  },
+  "lgbEventRangeMatch": [
+   {
+    "instanceId": 3998421,
+    "layer": "LVD_gimmick_01",
+    "position": [
+     146.4444,
+     -1.7636,
+     64.946
+    ],
+    "scale": [
+     4,
+     3,
+     1
+    ],
+    "enabledInLayout": false,
+    "tier": "client_layout"
+   }
+  ]
+ },
+ "text": {
+  "instanceContentTextData": [
+   {
+    "id": 2400,
+    "text": "尋找野營地的居民",
+    "linkedAs": [
+     "ObjectiveStart"
+    ]
+   },
+   {
+    "id": 2401,
+    "text": "確保通向布雷福洛克斯避難地的路線安全",
+    "linkedAs": []
+   },
+   {
+    "id": 2402,
+    "text": "確保通向泥濘水源地的路線安全",
+    "linkedAs": []
+   },
+   {
+    "id": 2403,
+    "text": "到達布雷福洛克斯野營地",
+    "linkedAs": [
+     "ObjectiveEnd"
+    ]
+   }
+  ],
+  "ranges": "full id range from the lowest to the highest of the four linked ids, non-empty rows only; for trials the linked 'objective' ids are boss speech lines, not objectives",
+  "leavePromptRows": [
+   {
+    "id": 1,
+    "text": "要離開〔…〕嗎？"
+   },
+   {
+    "id": 2,
+    "text": "單獨離開"
+   },
+   {
+    "id": 3,
+    "text": "全體離開"
+   },
+   {
+    "id": 4,
+    "text": "取消"
+   },
+   {
+    "id": 5,
+    "text": "打倒〔…〕"
+   }
+  ],
+  "tier": "client_sheet"
+ },
+ "rewards": {
+  "instanceContentRewardItemRow": null,
+  "columns": "raw (item ids / counts not decoded: meaning unknown-to-measure)",
+  "exp_gil": {
+   "NewPlayerBonusGil": 4200,
+   "NewPlayerBonusExp": 5300,
+   "FinalBossExp": 26960,
+   "BossExp[0]": 11980,
+   "BossExp[1]": 20970,
+   "InstanceClearExp": 59900,
+   "InstanceClearGil": 900
+  },
+  "tier": "client_sheet values, INFERRED column meaning"
+ },
+ "audio": {
+  "bgmOverride": 0,
+  "winBgm": 18,
+  "territoryBgm": "see docs/dungeon-audio.md (TerritoryType BGM -> BGMSituation); not re-read here",
+  "tier": "client_sheet"
+ },
+ "cutscene": {
+  "cutsceneRow": 183,
+  "tier": "INFERRED",
+  "note": "InstanceContent column labelled Cutscene by the pinned schema; whether it is the entry or the clear cutscene is unknown-to-measure"
+ },
+ "directorSheets": {
+  "ContentTodo": null,
+  "ContentDirectorBattleTalk": null,
+  "ContentDirectorManagedSG": [
+   {
+    "Column0": 9068345,
+    "Column1": false,
+    "_subrow": 0
+   },
+   {
+    "Column0": 9070173,
+    "Column1": false,
+    "_subrow": 1
+   },
+   {
+    "Column0": 9070174,
+    "Column1": false,
+    "_subrow": 2
+   },
+   {
+    "Column0": 9070177,
+    "Column1": false,
+    "_subrow": 3
+   },
+   {
+    "Column0": 9070178,
+    "Column1": false,
+    "_subrow": 4
+   },
+   {
+    "Column0": 9070179,
+    "Column1": false,
+    "_subrow": 5
+   },
+   {
+    "Column0": 9070182,
+    "Column1": false,
+    "_subrow": 6
+   },
+   {
+    "Column0": 10347682,
+    "Column1": false,
+    "_subrow": 7
+   },
+   {
+    "Column0": 10347689,
+    "Column1": false,
+    "_subrow": 8
+   },
+   {
+    "Column0": 10347696,
+    "Column1": false,
+    "_subrow": 9
+   },
+   {
+    "Column0": 10347693,
+    "Column1": false,
+    "_subrow": 10
+   }
+  ],
+  "note": "read with a local subrow reader (work/lane-duty/tools/build_duties.py read_sub); raw values",
+  "tier": "client_sheet"
+ },
+ "layout": {
+  "source": "state/conversion-cache/territories/s1d2/scene/markers.json",
+  "tier": "client_layout",
+  "gap": null,
+  "popRanges": [
+   {
+    "instanceId": 4086919,
+    "layer": "LVD_gimmick_01",
+    "position": [
+     113.9612,
+     -3.0682,
+     -21.9975
+    ],
+    "rotationRad": 0.031460766,
+    "layerSets": [
+     34,
+     16777217
+    ],
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 4086920,
+    "layer": "LVD_gimmick_01",
+    "position": [
+     -12.621,
+     5.717,
+     -77.5131
+    ],
+    "rotationRad": -0.6184216,
+    "layerSets": [
+     34,
+     16777217
+    ],
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 4086922,
+    "layer": "LVD_gimmick_01",
+    "position": [
+     -113.1851,
+     -1.9444,
+     -49.2057
+    ],
+    "rotationRad": 0.01092122,
+    "layerSets": [
+     34,
+     16777217
+    ],
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 7373172,
+    "layer": "LVD_gimmick_01",
+    "position": [
+     111.4054,
+     -2.12,
+     -3.3748
+    ],
+    "rotationRad": 0.08461634,
+    "layerSets": [
+     34,
+     16777217
+    ],
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 7373174,
+    "layer": "LVD_gimmick_01",
+    "position": [
+     2.6454,
+     5.7395,
+     -72.9436
+    ],
+    "rotationRad": -0.6532462,
+    "layerSets": [
+     34,
+     16777217
+    ],
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 7373175,
+    "layer": "LVD_gimmick_01",
+    "position": [
+     -106.5902,
+     -2.3816,
+     -16.7697
+    ],
+    "rotationRad": -0.20534742,
+    "layerSets": [
+     34,
+     16777217
+    ],
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 7373182,
+    "layer": "LVD_gimmick_01",
+    "position": [
+     -58.7586,
+     34.3478,
+     -234.1276
+    ],
+    "rotationRad": 1.5193912,
+    "layerSets": [
+     34,
+     16777217
+    ],
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 6541274,
+    "layer": "LVD_zone_01",
+    "position": [
+     -26.2439,
+     35.2731,
+     -234.7147
+    ],
+    "rotationRad": 1.5707964,
+    "layerSets": [
+     5,
+     16777217
+    ],
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 11438223,
+    "layer": "LVD_zone_01",
+    "position": [
+     82.7236,
+     0.7645,
+     27.4696
+    ],
+    "rotationRad": 1.2828171,
+    "layerSets": [
+     5,
+     16777217
+    ],
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 11438224,
+    "layer": "LVD_zone_01",
+    "position": [
+     15.7852,
+     7.3469,
+     -64.9568
+    ],
+    "rotationRad": -1.308997,
+    "layerSets": [
+     5,
+     16777217
+    ],
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 11438225,
+    "layer": "LVD_zone_01",
+    "position": [
+     -115.0742,
+     -2.3816,
+     34.0899
+    ],
+    "rotationRad": 0.2617994,
+    "layerSets": [
+     5,
+     16777217
+    ],
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 11438226,
+    "layer": "LVD_zone_01",
+    "position": [
+     -61.0469,
+     33.9554,
+     -234.4393
+    ],
+    "rotationRad": 1.5707964,
+    "layerSets": [
+     5,
+     16777217
+    ],
+    "tier": "client_layout"
+   }
+  ],
+  "popRangeNote": "which PopRange is the arrival point is unknown-to-measure (InitZone PopRange field @0xc); candidates only",
+  "eventRanges": [
+   {
+    "instanceId": 3998421,
+    "layer": "LVD_gimmick_01",
+    "position": [
+     146.4444,
+     -1.7636,
+     64.946
+    ],
+    "scale": [
+     4,
+     3,
+     1
+    ],
+    "enabledInLayout": false,
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 4000419,
+    "layer": "LVD_gimmick_01",
+    "position": [
+     110.6003,
+     -1.1376,
+     62.4836
+    ],
+    "scale": [
+     3.319314,
+     4.688713,
+     8.317823
+    ],
+    "enabledInLayout": false,
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 4000429,
+    "layer": "LVD_gimmick_01",
+    "position": [
+     61.402,
+     7.2468,
+     -84.3385
+    ],
+    "scale": [
+     4,
+     3,
+     12
+    ],
+    "enabledInLayout": false,
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 4000434,
+    "layer": "LVD_gimmick_01",
+    "position": [
+     28.3831,
+     9.0354,
+     -124.7356
+    ],
+    "scale": [
+     3,
+     3,
+     7
+    ],
+    "enabledInLayout": false,
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 4000437,
+    "layer": "LVD_gimmick_01",
+    "position": [
+     43.4247,
+     7.7561,
+     -77.2133
+    ],
+    "scale": [
+     3,
+     3,
+     4
+    ],
+    "enabledInLayout": false,
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 4105944,
+    "layer": "LVD_gimmick_01",
+    "position": [
+     -66.7232,
+     35.3645,
+     -234.7295
+    ],
+    "scale": [
+     1.5,
+     3,
+     9
+    ],
+    "enabledInLayout": false,
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 4186387,
+    "layer": "LVD_gimmick_01",
+    "position": [
+     113.4788,
+     -1.0643,
+     -36.1004
+    ],
+    "scale": [
+     6,
+     3,
+     3
+    ],
+    "enabledInLayout": false,
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 4186389,
+    "layer": "LVD_gimmick_01",
+    "position": [
+     -18.1927,
+     3.8352,
+     -51.4924
+    ],
+    "scale": [
+     6,
+     3,
+     3
+    ],
+    "enabledInLayout": false,
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 10466241,
+    "layer": "LVD_EC055_Common",
+    "position": [
+     -5.6457,
+     6.7422,
+     -84.7279
+    ],
+    "scale": [
+     17.5,
+     2,
+     17.5
+    ],
+    "enabledInLayout": false,
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 9059667,
+    "layer": "LVD_Boss3_Gimmick_Remake",
+    "position": [
+     -26.4387,
+     35.0,
+     -235.9827
+    ],
+    "scale": [
+     20,
+     10,
+     20
+    ],
+    "enabledInLayout": false,
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 9394119,
+    "layer": "LVD_Faith",
+    "position": [
+     110.7027,
+     -1.168,
+     62.0142
+    ],
+    "scale": [
+     3,
+     5,
+     7.006751
+    ],
+    "enabledInLayout": false,
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 9394120,
+    "layer": "LVD_Faith",
+    "position": [
+     110.5217,
+     1.8543,
+     -49.3038
+    ],
+    "scale": [
+     6.027432,
+     5,
+     3
+    ],
+    "enabledInLayout": false,
+    "tier": "client_layout"
+   },
+   {
+    "instanceId": 9394121,
+    "layer": "LVD_Faith",
+    "position": [
+     -39.6035,
+     35.5002,
+     -235.9939
+    ],
+    "scale": [
+     3,
+     5,
+     19.60398
+    ],
+    "enabledInLayout": false,
+    "tier": "client_layout"
+   }
+  ],
+  "mapRangeCount": 36
+ },
+ "eventObjects": [
+  {
+   "instanceId": 4107923,
+   "eobjBase": 2001694,
+   "tcName": null,
+   "layer": "LVD_BNPC_02",
+   "position": [
+    -36.3848,
+    34.9151,
+    -234.5684
+   ],
+   "layerSets": [
+    1
+   ],
+   "boundInstanceId": 0,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 3999844,
+   "eobjBase": 2001461,
+   "tcName": null,
+   "layer": "LVD_gimmick_01",
+   "position": [
+    142.5672,
+    -1.2668,
+    67.8045
+   ],
+   "layerSets": [
+    34,
+    16777217
+   ],
+   "boundInstanceId": 0,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 3999853,
+   "eobjBase": 2001462,
+   "tcName": "避難地正門",
+   "layer": "LVD_gimmick_01",
+   "position": [
+    105.9206,
+    1.7457,
+    11.4455
+   ],
+   "layerSets": [
+    34,
+    16777217
+   ],
+   "boundInstanceId": 3996541,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 3999858,
+   "eobjBase": 2001463,
+   "tcName": "避難地內門",
+   "layer": "LVD_gimmick_01",
+   "position": [
+    113.3913,
+    -0.8497,
+    -33.1667
+   ],
+   "layerSets": [
+    34,
+    16777217
+   ],
+   "boundInstanceId": 3970152,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 3999862,
+   "eobjBase": 2001464,
+   "tcName": "避難地暗門",
+   "layer": "LVD_gimmick_01",
+   "position": [
+    -19.4248,
+    7.9194,
+    -71.1224
+   ],
+   "layerSets": [
+    34,
+    16777217
+   ],
+   "boundInstanceId": 3970154,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 3999869,
+   "eobjBase": 2001465,
+   "tcName": "野營地正門",
+   "layer": "LVD_gimmick_01",
+   "position": [
+    -113.6345,
+    1.3321,
+    -58.1448
+   ],
+   "layerSets": [
+    34,
+    16777217
+   ],
+   "boundInstanceId": 3970153,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 3999872,
+   "eobjBase": 2001466,
+   "tcName": "野營地內門",
+   "layer": "LVD_gimmick_01",
+   "position": [
+    -89.8314,
+    14.0425,
+    -96.6762
+   ],
+   "layerSets": [
+    34,
+    16777217
+   ],
+   "boundInstanceId": 3976772,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 4086950,
+   "eobjBase": 2001584,
+   "tcName": null,
+   "layer": "LVD_gimmick_01",
+   "position": [
+    106.8228,
+    -1.6293,
+    2.5413
+   ],
+   "layerSets": [
+    34,
+    16777217
+   ],
+   "boundInstanceId": 4086949,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 4086952,
+   "eobjBase": 2001585,
+   "tcName": null,
+   "layer": "LVD_gimmick_01",
+   "position": [
+    110.4296,
+    -1.6633,
+    3.3112
+   ],
+   "layerSets": [
+    34,
+    16777217
+   ],
+   "boundInstanceId": 0,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 4088982,
+   "eobjBase": 2001586,
+   "tcName": null,
+   "layer": "LVD_gimmick_01",
+   "position": [
+    8.0213,
+    5.9214,
+    -69.0903
+   ],
+   "layerSets": [
+    34,
+    16777217
+   ],
+   "boundInstanceId": 4088979,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 4088984,
+   "eobjBase": 2001587,
+   "tcName": null,
+   "layer": "LVD_gimmick_01",
+   "position": [
+    6.4582,
+    5.9023,
+    -67.5604
+   ],
+   "layerSets": [
+    34,
+    16777217
+   ],
+   "boundInstanceId": 0,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 4088987,
+   "eobjBase": 2001588,
+   "tcName": null,
+   "layer": "LVD_gimmick_01",
+   "position": [
+    -106.2988,
+    -2.1231,
+    -10.5852
+   ],
+   "layerSets": [
+    34,
+    16777217
+   ],
+   "boundInstanceId": 4088985,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 4088988,
+   "eobjBase": 2001589,
+   "tcName": null,
+   "layer": "LVD_gimmick_01",
+   "position": [
+    -105.1729,
+    -2.1231,
+    -10.8653
+   ],
+   "layerSets": [
+    34,
+    16777217
+   ],
+   "boundInstanceId": 0,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 4097108,
+   "eobjBase": 2000182,
+   "tcName": null,
+   "layer": "LVD_gimmick_01",
+   "position": [
+    122.4457,
+    -1.1191,
+    68.4037
+   ],
+   "layerSets": [
+    34,
+    16777217
+   ],
+   "boundInstanceId": 4097104,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 4086914,
+   "eobjBase": 2000700,
+   "tcName": "捷徑",
+   "layer": "LVD_gimmick_01",
+   "position": [
+    113.2569,
+    -1.1725,
+    59.1156
+   ],
+   "layerSets": [
+    34,
+    16777217
+   ],
+   "boundInstanceId": 0,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 10866129,
+   "eobjBase": 2002618,
+   "tcName": null,
+   "layer": "LVD_EC055_Common",
+   "position": [
+    -19.4248,
+    7.9194,
+    -71.1224
+   ],
+   "layerSets": [
+    3
+   ],
+   "boundInstanceId": 3970154,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 4088993,
+   "eobjBase": 2001590,
+   "tcName": null,
+   "layer": "LVD_Boss3_Before",
+   "position": [
+    -68.0396,
+    33.7168,
+    -232.9389
+   ],
+   "layerSets": [
+    4
+   ],
+   "boundInstanceId": 4088991,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 4088994,
+   "eobjBase": 2001591,
+   "tcName": null,
+   "layer": "LVD_Boss3_Before",
+   "position": [
+    -68.6935,
+    33.6821,
+    -234.0705
+   ],
+   "layerSets": [
+    4
+   ],
+   "boundInstanceId": 0,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 3999874,
+   "eobjBase": 2000139,
+   "tcName": "退出點",
+   "layer": "LVD_Boss3_Before",
+   "position": [
+    -8.6519,
+    35.6298,
+    -234.8211
+   ],
+   "layerSets": [
+    4
+   ],
+   "boundInstanceId": 0,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 9082998,
+   "eobjBase": 2002872,
+   "tcName": null,
+   "layer": "LVD_Boss3_Gimmick_Remake",
+   "position": [
+    -45.9262,
+    35.5,
+    -235.5648
+   ],
+   "layerSets": [
+    12
+   ],
+   "boundInstanceId": 9082999,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 9083000,
+   "eobjBase": 2002735,
+   "tcName": null,
+   "layer": "LVD_Boss3_Gimmick_Remake",
+   "position": [
+    -45.7782,
+    35.9037,
+    -236.13
+   ],
+   "layerSets": [
+    12
+   ],
+   "boundInstanceId": 0,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 9083010,
+   "eobjBase": 2000139,
+   "tcName": "退出點",
+   "layer": "LVD_Boss3_Gimmick_Remake",
+   "position": [
+    -11.8745,
+    35.5,
+    -235.0325
+   ],
+   "layerSets": [
+    12
+   ],
+   "boundInstanceId": 0,
+   "tier": "client_layout"
+  }
+ ],
+ "eventNpcs": [
+  {
+   "instanceId": 4000399,
+   "enpcBase": 1004346,
+   "layer": "LVD_ENPC_01",
+   "position": [
+    20.643,
+    7.1059,
+    27.7913
+   ],
+   "rotationRad": 1.3954792,
+   "moveAi": 0,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 9303244,
+   "enpcBase": 1043371,
+   "layer": "LVD_FaithLayout",
+   "position": [
+    -40.0407,
+    35.5,
+    -234.5667
+   ],
+   "rotationRad": 1.5034372,
+   "moveAi": 0,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 9303245,
+   "enpcBase": 1043372,
+   "layer": "LVD_FaithLayout",
+   "position": [
+    -41.9319,
+    35.5,
+    -232.8856
+   ],
+   "rotationRad": 1.5034372,
+   "moveAi": 0,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 9303246,
+   "enpcBase": 1043373,
+   "layer": "LVD_FaithLayout",
+   "position": [
+    -41.3457,
+    35.5,
+    -236.0823
+   ],
+   "rotationRad": 1.5034372,
+   "moveAi": 0,
+   "tier": "client_layout"
+  },
+  {
+   "instanceId": 9303247,
+   "enpcBase": 1043374,
+   "layer": "LVD_FaithLayout",
+   "position": [
+    -40.8029,
+    35.5,
+    -231.0073
+   ],
+   "rotationRad": 1.5034372,
+   "moveAi": 0,
+   "tier": "client_layout"
+  }
+ ],
+ "coffers": {
+  "markers": [
+   {
+    "instanceId": 4097092,
+    "layer": "LVD_treasure",
+    "position": [
+     28.3683,
+     0.0491,
+     75.9967
+    ],
+    "treasureRow": 104,
+    "baseIdField": 0,
+    "tier": "client_layout",
+    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+    "observed": "layout-only",
+    "layoutOnlyNote": "layout-only, may belong to the sibling territory (the bg is shared with other territory ids) or to an inactive layer set; no AkuTrack Treasure observation with this row in this territory"
+   },
+   {
+    "instanceId": 4002563,
+    "layer": "LVD_treasure",
+    "position": [
+     80.6962,
+     4.7285,
+     -78.5575
+    ],
+    "treasureRow": 105,
+    "baseIdField": 0,
+    "tier": "client_layout",
+    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+    "observed": "row-seen-position-differs"
+   },
+   {
+    "instanceId": 4097091,
+    "layer": "LVD_treasure",
+    "position": [
+     -52.188,
+     -0.0002,
+     131.206
+    ],
+    "treasureRow": 103,
+    "baseIdField": 0,
+    "tier": "client_layout",
+    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+    "observed": "layout-only",
+    "layoutOnlyNote": "layout-only, may belong to the sibling territory (the bg is shared with other territory ids) or to an inactive layer set; no AkuTrack Treasure observation with this row in this territory"
+   },
+   {
+    "instanceId": 4002576,
+    "layer": "LVD_treasure",
+    "position": [
+     17.0488,
+     15.7564,
+     -64.0006
+    ],
+    "treasureRow": 108,
+    "baseIdField": 0,
+    "tier": "client_layout",
+    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+    "observed": "row-seen-position-differs"
+   },
+   {
+    "instanceId": 4097089,
+    "layer": "LVD_treasure",
+    "position": [
+     -168.3488,
+     6.1002,
+     -120.5401
+    ],
+    "treasureRow": 102,
+    "baseIdField": 0,
+    "tier": "client_layout",
+    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+    "observed": "layout-only",
+    "layoutOnlyNote": "layout-only, may belong to the sibling territory (the bg is shared with other territory ids) or to an inactive layer set; no AkuTrack Treasure observation with this row in this territory"
+   },
+   {
+    "instanceId": 4002593,
+    "layer": "LVD_treasure",
+    "position": [
+     113.9837,
+     -3.1739,
+     -25.6618
+    ],
+    "treasureRow": 109,
+    "baseIdField": 0,
+    "tier": "client_layout",
+    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+    "observed": "matched"
+   },
+   {
+    "instanceId": 4002596,
+    "layer": "LVD_treasure",
+    "position": [
+     -15.1827,
+     5.7221,
+     -92.8512
+    ],
+    "treasureRow": 110,
+    "baseIdField": 0,
+    "tier": "client_layout",
+    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+    "observed": "matched"
+   },
+   {
+    "instanceId": 4002604,
+    "layer": "LVD_treasure",
+    "position": [
+     -113.2618,
+     -1.3955,
+     -51.0075
+    ],
+    "treasureRow": 111,
+    "baseIdField": 0,
+    "tier": "client_layout",
+    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+    "observed": "matched"
+   },
+   {
+    "instanceId": 4002566,
+    "layer": "LVD_treasure",
+    "position": [
+     63.1423,
+     3.2413,
+     -60.0025
+    ],
+    "treasureRow": 106,
+    "baseIdField": 0,
+    "tier": "client_layout",
+    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+    "observed": "row-seen-position-differs"
+   },
+   {
+    "instanceId": 4002572,
+    "layer": "LVD_treasure",
+    "position": [
+     40.0067,
+     8.5958,
+     -143.9833
+    ],
+    "treasureRow": 107,
+    "baseIdField": 0,
+    "tier": "client_layout",
+    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+    "observed": "row-seen-position-differs"
+   },
+   {
+    "instanceId": 4002613,
+    "layer": "LVD_treasure",
+    "position": [
+     -18.7228,
+     35.5,
+     -234.8408
+    ],
+    "treasureRow": 112,
+    "baseIdField": 0,
+    "tier": "client_layout",
+    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+    "observed": "matched"
+   }
+  ],
+  "observedLootTables": [
+   {
+    "treasureRow": 105,
+    "itemIds": [
+     4462,
+     3839,
+     4460,
+     4459,
+     3838,
+     4463,
+     3840,
+     4461,
+     9382
+    ],
+    "positions": [
+     [
+      86.503,
+      4.898,
+      -75.639
+     ],
+     [
+      52.171,
+      5.6,
+      -102.617
+     ],
+     [
+      49.302,
+      5.447,
+      -98.863
+     ],
+     [
+      44.633,
+      5.417,
+      -105.15
+     ],
+     [
+      17.868,
+      7.217,
+      -67.155
+     ],
+     [
+      90.806,
+      4.898,
+      -70.848
+     ],
+     [
+      92.027,
+      4.959,
+      -71.977
+     ],
+     [
+      85.984,
+      4.929,
+      -74.601
+     ],
+     [
+      92.485,
+      4.868,
+      -68.864
+     ],
+     [
+      95.109,
+      4.562,
+      -65.232
+     ],
+     [
+      92.363,
+      4.898,
+      -71.428
+     ],
+     [
+      90.806,
+      4.929,
+      -67.552
+     ],
+     [
+      90.928,
+      4.837,
+      -70.329
+     ],
+     [
+      89.647,
+      4.898,
+      -69.505
+     ],
+     [
+      91.936,
+      4.959,
+      -71.916
+     ],
+     [
+      86.534,
+      4.929,
+      -70.817
+     ],
+     [
+      113.298,
+      -3.189,
+      -26.108
+     ],
+     [
+      88.243,
+      4.99,
+      -74.296
+     ],
+     [
+      -6.18,
+      5.722,
+      -87.205
+     ],
+     [
+      110.765,
+      1.785,
+      -49.302
+     ],
+     [
+      89.83,
+      4.746,
+      -87.724
+     ],
+     [
+      89.616,
+      4.898,
+      -70.604
+     ],
+     [
+      91.508,
+      4.807,
+      -70.115
+     ],
+     [
+      53.88,
+      5.539,
+      -99.321
+     ],
+     [
+      108.08,
+      2.518,
+      -54.582
+     ],
+     [
+      83.543,
+      4.746,
+      -89.952
+     ],
+     [
+      57.633,
+      5.661,
+      -99.413
+     ],
+     [
+      106.676,
+      2.975,
+      -57.359
+     ],
+     [
+      85.984,
+      4.929,
+      -74.601
+     ],
+     [
+      90.227,
+      4.959,
+      -72.862
+     ],
+     [
+      55.65,
+      5.6,
+      -99.046
+     ],
+     [
+      84.123,
+      4.746,
+      -89.86
+     ],
+     [
+      87.144,
+      4.929,
+      -70.176
+     ],
+     [
+      89.189,
+      4.959,
+      -73.533
+     ],
+     [
+      84.947,
+      4.929,
+      -72.801
+     ],
+     [
+      108.781,
+      2.426,
+      -53.208
+     ],
+     [
+      93.065,
+      4.868,
+      -68.803
+     ],
+     [
+      85.405,
+      4.929,
+      -71.672
+     ],
+     [
+      113.207,
+      -3.189,
+      -25.223
+     ],
+     [
+      90.684,
+      4.837,
+      -70.054
+     ],
+     [
+      90.501,
+      4.868,
+      -70.604
+     ],
+     [
+      93.309,
+      4.868,
+      -67.491
+     ],
+     [
+      87.663,
+      4.99,
+      -73.961
+     ],
+     [
+      90.257,
+      4.898,
+      -70.817
+     ],
+     [
+      89.708,
+      4.898,
+      -69.108
+     ],
+     [
+      86.656,
+      4.959,
+      -74.205
+     ],
+     [
+      89.738,
+      4.898,
+      -70.573
+     ],
+     [
+      55.955,
+      5.631,
+      -100.267
+     ],
+     [
+      86.076,
+      4.929,
+      -74.357
+     ],
+     [
+      92.485,
+      4.898,
+      -71.305
+     ],
+     [
+      92.546,
+      4.837,
+      -66.758
+     ],
+     [
+      91.783,
+      4.807,
+      -69.81
+     ],
+     [
+      88.487,
+      4.929,
+      -70.756
+     ],
+     [
+      88.762,
+      4.959,
+      -74.113
+     ],
+     [
+      86.168,
+      4.929,
+      -74.632
+     ],
+     [
+      86.168,
+      4.929,
+      -74.54
+     ],
+     [
+      89.494,
+      4.959,
+      -71.794
+     ],
+     [
+      92.79,
+      4.837,
+      -70.42
+     ],
+     [
+      111.742,
+      1.205,
+      -46.464
+     ],
+     [
+      58.305,
+      5.692,
+      -99.352
+     ],
+     [
+      46.677,
+      5.875,
+      -87.968
+     ],
+     [
+      26.23,
+      7.126,
+      -66.3
+     ],
+     [
+      93.4,
+      4.837,
+      -70.604
+     ],
+     [
+      112.963,
+      -0.717,
+      -41.245
+     ],
+     [
+      93.492,
+      4.837,
+      -68.315
+     ],
+     [
+      85.862,
+      4.929,
+      -71.092
+     ],
+     [
+      91.6,
+      4.837,
+      -69.383
+     ],
+     [
+      85.252,
+      4.715,
+      -81.712
+     ],
+     [
+      92.485,
+      4.837,
+      -66.911
+     ],
+     [
+      113.146,
+      -1.053,
+      -40.482
+     ],
+     [
+      110.582,
+      1.877,
+      -49.638
+     ],
+     [
+      80.339,
+      4.776,
+      -90.562
+     ],
+     [
+      62.669,
+      5.783,
+      -98.863
+     ],
+     [
+      57.816,
+      5.692,
+      -99.382
+     ],
+     [
+      45.64,
+      5.478,
+      -94.041
+     ],
+     [
+      84.398,
+      4.746,
+      -92.424
+     ],
+     [
+      54.765,
+      5.57,
+      -99.779
+     ],
+     [
+      71.305,
+      5.844,
+      -99.321
+     ],
+     [
+      84.642,
+      4.715,
+      -87.846
+     ],
+     [
+      88.731,
+      4.776,
+      -83.452
+     ],
+     [
+      91.569,
+      4.837,
+      -69.261
+     ],
+     [
+      63.828,
+      5.753,
+      -100.298
+     ],
+     [
+      90.41,
+      4.929,
+      -71.214
+     ],
+     [
+      23.819,
+      7.217,
+      -67.735
+     ],
+     [
+      73.472,
+      5.875,
+      -98.741
+     ],
+     [
+      61.051,
+      5.753,
+      -99.077
+     ],
+     [
+      54.978,
+      5.6,
+      -100.023
+     ],
+     [
+      84.428,
+      4.746,
+      -86.198
+     ],
+     [
+      53.086,
+      5.6,
+      -102.19
+     ],
+     [
+      62.974,
+      5.783,
+      -98.924
+     ],
+     [
+      84.153,
+      4.746,
+      -94.926
+     ],
+     [
+      85.862,
+      4.929,
+      -72.282
+     ],
+     [
+      57.664,
+      5.875,
+      -90.013
+     ],
+     [
+      59.098,
+      5.722,
+      -99.29
+     ],
+     [
+      43.717,
+      7.034,
+      -76.371
+     ],
+     [
+      68.772,
+      5.814,
+      -97.948
+     ],
+     [
+      55.985,
+      5.631,
+      -99.962
+     ],
+     [
+      85.557,
+      4.715,
+      -85.832
+     ],
+     [
+      43.29,
+      6.821,
+      -73.961
+     ],
+     [
+      19.333,
+      15.763,
+      -62.791
+     ],
+     [
+      28.885,
+      13.107,
+      -55.345
+     ],
+     [
+      16.342,
+      7.156,
+      -66.575
+     ],
+     [
+      88.548,
+      4.929,
+      -71.244
+     ],
+     [
+      85.374,
+      4.715,
+      -88.273
+     ],
+     [
+      87.907,
+      4.99,
+      -74.083
+     ],
+     [
+      56.168,
+      5.631,
+      -99.168
+     ],
+     [
+      89.86,
+      4.898,
+      -71.031
+     ],
+     [
+      101.121,
+      4.074,
+      -62.699
+     ],
+     [
+      113.878,
+      -3.037,
+      -31.846
+     ],
+     [
+      110.948,
+      1.724,
+      -48.966
+     ],
+     [
+      113.054,
+      -0.931,
+      -40.757
+     ],
+     [
+      33.341,
+      6.882,
+      -65.568
+     ],
+     [
+      85.923,
+      4.929,
+      -73.747
+     ],
+     [
+      86.107,
+      4.929,
+      -74.479
+     ],
+     [
+      18.082,
+      7.187,
+      -67.674
+     ],
+     [
+      92.821,
+      4.868,
+      -67.582
+     ],
+     [
+      92.698,
+      4.868,
+      -67.613
+     ],
+     [
+      93.4,
+      4.837,
+      -67.277
+     ],
+     [
+      92.912,
+      4.837,
+      -67.002
+     ],
+     [
+      91.63,
+      4.837,
+      -69.474
+     ],
+     [
+      41.55,
+      5.417,
+      -96.941
+     ],
+     [
+      73.289,
+      5.966,
+      -96.666
+     ],
+     [
+      64.164,
+      5.783,
+      -98.68
+     ],
+     [
+      57.267,
+      5.631,
+      -101.457
+     ],
+     [
+      60.807,
+      5.753,
+      -97.368
+     ],
+     [
+      89.219,
+      4.929,
+      -68.559
+     ],
+     [
+      88.029,
+      4.929,
+      -70.481
+     ],
+     [
+      90.227,
+      4.929,
+      -67.46
+     ],
+     [
+      87.999,
+      4.929,
+      -70.787
+     ],
+     [
+      90.013,
+      4.959,
+      -72.557
+     ],
+     [
+      91.783,
+      4.807,
+      -66.087
+     ],
+     [
+      86.9,
+      4.959,
+      -72.923
+     ],
+     [
+      86.961,
+      4.959,
+      -73.533
+     ],
+     [
+      90.745,
+      4.959,
+      -72.007
+     ],
+     [
+      96.147,
+      4.471,
+      -63.249
+     ],
+     [
+      94.804,
+      4.685,
+      -66.789
+     ],
+     [
+      85.313,
+      4.654,
+      -77.806
+     ],
+     [
+      88.273,
+      4.929,
+      -69.261
+     ],
+     [
+      86.137,
+      4.959,
+      -73.961
+     ],
+     [
+      88.365,
+      4.959,
+      -71.733
+     ],
+     [
+      88.67,
+      4.929,
+      -70.787
+     ],
+     [
+      85.038,
+      4.715,
+      -87.327
+     ],
+     [
+      42.832,
+      6.546,
+      -63.981
+     ],
+     [
+      85.832,
+      4.929,
+      -72.496
+     ],
+     [
+      51.53,
+      5.508,
+      -99.687
+     ],
+     [
+      88.579,
+      4.898,
+      -69.719
+     ],
+     [
+      90.41,
+      4.868,
+      -69.139
+     ],
+     [
+      89.006,
+      4.929,
+      -69.23
+     ],
+     [
+      92.485,
+      4.868,
+      -68.864
+     ],
+     [
+      76.951,
+      5.325,
+      -96.758
+     ],
+     [
+      90.898,
+      4.959,
+      -72.343
+     ],
+     [
+      86.992,
+      4.959,
+      -72.587
+     ],
+     [
+      85.069,
+      4.715,
+      -86.717
+     ],
+     [
+      88.579,
+      4.898,
+      -69.81
+     ],
+     [
+      69.535,
+      5.844,
+      -97.887
+     ],
+     [
+      86.747,
+      4.959,
+      -71.946
+     ],
+     [
+      85.252,
+      4.715,
+      -80.4
+     ],
+     [
+      92.882,
+      4.837,
+      -69.108
+     ],
+     [
+      87.144,
+      4.959,
+      -71.519
+     ],
+     [
+      86.595,
+      4.959,
+      -74.083
+     ],
+     [
+      86.839,
+      4.959,
+      -73.869
+     ],
+     [
+      56.443,
+      5.631,
+      -100.877
+     ],
+     [
+      93.583,
+      4.837,
+      -67.765
+     ],
+     [
+      92.485,
+      4.807,
+      -69.963
+     ],
+     [
+      88.151,
+      4.929,
+      -71.092
+     ],
+     [
+      92.729,
+      4.868,
+      -68.498
+     ],
+     [
+      55.009,
+      5.57,
+      -98.68
+     ],
+     [
+      91.02,
+      4.898,
+      -68.559
+     ],
+     [
+      90.196,
+      4.929,
+      -67.857
+     ],
+     [
+      52.354,
+      5.508,
+      -98.802
+     ],
+     [
+      112.749,
+      -3.037,
+      -20.92
+     ],
+     [
+      89.494,
+      4.929,
+      -71.305
+     ],
+     [
+      83.482,
+      4.746,
+      -91.875
+     ],
+     [
+      63.676,
+      5.783,
+      -98.466
+     ],
+     [
+      89.647,
+      4.898,
+      -69.139
+     ],
+     [
+      59.525,
+      5.692,
+      -100.42
+     ],
+     [
+      86.839,
+      4.929,
+      -70.665
+     ],
+     [
+      92.912,
+      4.837,
+      -70.268
+     ],
+     [
+      55.924,
+      5.57,
+      -95.934
+     ],
+     [
+      92.21,
+      4.898,
+      -67.552
+     ],
+     [
+      95.72,
+      4.562,
+      -65.599
+     ],
+     [
+      87.205,
+      4.959,
+      -72.77
+     ],
+     [
+      51.102,
+      5.478,
+      -98.589
+     ],
+     [
+      47.99,
+      5.508,
+      -104.234
+     ],
+     [
+      85.313,
+      4.929,
+      -72.984
+     ],
+     [
+      88.579,
+      4.99,
+      -74.51
+     ],
+     [
+      89.555,
+      4.868,
+      -70.146
+     ],
+     [
+      89.036,
+      4.959,
+      -73.899
+     ],
+     [
+      86.381,
+      4.959,
+      -74.052
+     ],
+     [
+      88.579,
+      4.99,
+      -74.327
+     ],
+     [
+      52.476,
+      5.539,
+      -100.816
+     ],
+     [
+      87.724,
+      4.959,
+      -73.655
+     ],
+     [
+      86.717,
+      4.929,
+      -74.876
+     ],
+     [
+      84.306,
+      4.715,
+      -90.166
+     ],
+     [
+      60.319,
+      5.753,
+      -97.643
+     ],
+     [
+      55.253,
+      5.661,
+      -103.044
+     ],
+     [
+      57.572,
+      5.661,
+      -102.068
+     ],
+     [
+      85.13,
+      4.929,
+      -73.32
+     ],
+     [
+      90.44,
+      4.929,
+      -68.284
+     ],
+     [
+      91.539,
+      4.929,
+      -68.193
+     ],
+     [
+      94.255,
+      4.807,
+      -67.826
+     ],
+     [
+      90.379,
+      4.868,
+      -69.23
+     ],
+     [
+      87.755,
+      4.959,
+      -71.916
+     ],
+     [
+      89.738,
+      4.898,
+      -70.939
+     ],
+     [
+      90.654,
+      4.837,
+      -69.902
+     ],
+     [
+      54.917,
+      5.631,
+      -102.037
+     ],
+     [
+      82.414,
+      4.776,
+      -87.297
+     ],
+     [
+      92.393,
+      4.807,
+      -66.392
+     ],
+     [
+      87.877,
+      4.959,
+      -71.428
+     ],
+     [
+      90.898,
+      4.837,
+      -69.596
+     ],
+     [
+      87.663,
+      4.99,
+      -74.693
+     ],
+     [
+      57.603,
+      5.661,
+      -101.183
+     ],
+     [
+      57.938,
+      5.661,
+      -100.084
+     ],
+     [
+      56.809,
+      5.631,
+      -100.359
+     ],
+     [
+      86.351,
+      4.898,
+      -75.547
+     ],
+     [
+      91.295,
+      4.837,
+      -69.657
+     ],
+     [
+      90.867,
+      4.929,
+      -68.223
+     ],
+     [
+      90.135,
+      4.929,
+      -68.193
+     ],
+     [
+      85.13,
+      4.929,
+      -72.068
+     ],
+     [
+      91.356,
+      4.868,
+      -69.047
+     ],
+     [
+      91.752,
+      4.837,
+      -69.291
+     ],
+     [
+      89.952,
+      4.868,
+      -70.176
+     ],
+     [
+      90.562,
+      4.929,
+      -67.735
+     ],
+     [
+      92.058,
+      4.837,
+      -70.329
+     ],
+     [
+      101.152,
+      4.074,
+      -62.699
+     ],
+     [
+      105.302,
+      3.25,
+      -58.701
+     ],
+     [
+      103.38,
+      3.677,
+      -60.533
+     ],
+     [
+      101.121,
+      4.074,
+      -62.73
+     ],
+     [
+      92.79,
+      4.868,
+      -68.925
+     ],
+     [
+      82.383,
+      4.776,
+      -93.645
+     ],
+     [
+      113.237,
+      -1.236,
+      -40.086
+     ],
+     [
+      91.417,
+      4.807,
+      -69.719
+     ],
+     [
+      91.173,
+      4.837,
+      -69.719
+     ],
+     [
+      52.75,
+      5.57,
+      -101.793
+     ],
+     [
+      91.234,
+      4.929,
+      -71.305
+     ],
+     [
+      53.727,
+      5.508,
+      -98.894
+     ],
+     [
+      93.065,
+      4.837,
+      -67.094
+     ],
+     [
+      90.623,
+      4.929,
+      -68.437
+     ],
+     [
+      49.882,
+      5.447,
+      -99.382
+     ],
+     [
+      91.569,
+      4.898,
+      -67.369
+     ],
+     [
+      90.104,
+      4.868,
+      -70.451
+     ],
+     [
+      89.158,
+      4.959,
+      -73.716
+     ],
+     [
+      89.921,
+      4.868,
+      -70.298
+     ],
+     [
+      92.454,
+      4.868,
+      -68.803
+     ],
+     [
+      90.593,
+      4.959,
+      -71.946
+     ],
+     [
+      86.412,
+      4.929,
+      -70.695
+     ],
+     [
+      88.212,
+      4.929,
+      -68.742
+     ],
+     [
+      86.015,
+      4.929,
+      -74.571
+     ],
+     [
+      90.745,
+      4.929,
+      -68.162
+     ],
+     [
+      54.337,
+      5.631,
+      -102.983
+     ],
+     [
+      90.227,
+      4.898,
+      -68.925
+     ],
+     [
+      88.365,
+      4.929,
+      -71.275
+     ],
+     [
+      85.283,
+      4.929,
+      -72.557
+     ],
+     [
+      47.776,
+      5.447,
+      -101.946
+     ],
+     [
+      81.712,
+      4.776,
+      -92.607
+     ],
+     [
+      88.334,
+      4.99,
+      -74.052
+     ],
+     [
+      95.323,
+      4.532,
+      -63.92
+     ],
+     [
+      89.067,
+      4.898,
+      -69.627
+     ],
+     [
+      86.625,
+      4.929,
+      -70.726
+     ],
+     [
+      66.484,
+      5.783,
+      -97.673
+     ],
+     [
+      85.161,
+      4.929,
+      -71.794
+     ],
+     [
+      93.339,
+      4.868,
+      -68.162
+     ],
+     [
+      85.618,
+      4.929,
+      -72.374
+     ],
+     [
+      85.679,
+      4.929,
+      -74.113
+     ],
+     [
+      85.13,
+      4.99,
+      -71.244
+     ],
+     [
+      68.101,
+      5.783,
+      -97.398
+     ],
+     [
+      87.51,
+      4.99,
+      -74.632
+     ],
+     [
+      85.527,
+      4.929,
+      -74.144
+     ],
+     [
+      85.71,
+      4.929,
+      -74.327
+     ],
+     [
+      85.344,
+      4.929,
+      -71.977
+     ],
+     [
+      90.99,
+      4.868,
+      -70.634
+     ],
+     [
+      92.149,
+      4.868,
+      -69.047
+     ],
+     [
+      51.438,
+      5.508,
+      -100.115
+     ],
+     [
+      85.466,
+      4.959,
+      -71.0
+     ],
+     [
+      86.168,
+      4.929,
+      -70.298
+     ],
+     [
+      53.025,
+      5.539,
+      -100.633
+     ],
+     [
+      86.351,
+      4.929,
+      -70.787
+     ],
+     [
+      91.936,
+      4.868,
+      -67.155
+     ],
+     [
+      93.309,
+      4.868,
+      -67.582
+     ],
+     [
+      85.557,
+      4.929,
+      -74.052
+     ],
+     [
+      89.464,
+      4.959,
+      -73.014
+     ],
+     [
+      96.178,
+      4.471,
+      -63.615
+     ],
+     [
+      107.164,
+      2.792,
+      -56.382
+     ],
+     [
+      99.748,
+      4.288,
+      -64.042
+     ],
+     [
+      100.542,
+      4.166,
+      -63.249
+     ],
+     [
+      104.204,
+      3.494,
+      -59.739
+     ],
+     [
+      99.229,
+      4.318,
+      -64.53
+     ],
+     [
+      103.929,
+      3.555,
+      -60.014
+     ],
+     [
+      107.896,
+      2.579,
+      -54.978
+     ],
+     [
+      100.236,
+      4.227,
+      -63.554
+     ],
+     [
+      87.053,
+      4.959,
+      -74.754
+     ],
+     [
+      90.867,
+      4.837,
+      -70.054
+     ],
+     [
+      87.968,
+      5.02,
+      -74.54
+     ],
+     [
+      85.588,
+      4.929,
+      -70.817
+     ],
+     [
+      82.292,
+      4.776,
+      -89.586
+     ],
+     [
+      96.147,
+      4.471,
+      -63.34
+     ],
+     [
+      89.25,
+      4.837,
+      -79.728
+     ],
+     [
+      92.027,
+      4.898,
+      -71.214
+     ],
+     [
+      43.015,
+      6.516,
+      -63.676
+     ],
+     [
+      83.635,
+      4.746,
+      -88.365
+     ],
+     [
+      51.591,
+      5.57,
+      -101.61
+     ],
+     [
+      52.75,
+      5.539,
+      -100.359
+     ],
+     [
+      86.229,
+      4.959,
+      -74.327
+     ],
+     [
+      84.916,
+      4.715,
+      -90.105
+     ],
+     [
+      42.802,
+      5.875,
+      -90.593
+     ],
+     [
+      88.975,
+      4.959,
+      -73.106
+     ],
+     [
+      86.107,
+      4.929,
+      -74.571
+     ],
+     [
+      53.147,
+      5.57,
+      -101.183
+     ],
+     [
+      62.089,
+      5.753,
+      -99.382
+     ],
+     [
+      63.523,
+      5.783,
+      -98.772
+     ],
+     [
+      92.027,
+      4.868,
+      -67.002
+     ],
+     [
+      90.532,
+      4.868,
+      -69.413
+     ],
+     [
+      88.64,
+      4.929,
+      -68.864
+     ],
+     [
+      86.473,
+      4.685,
+      -80.278
+     ],
+     [
+      85.557,
+      4.929,
+      -71.672
+     ],
+     [
+      86.076,
+      4.929,
+      -74.449
+     ],
+     [
+      89.097,
+      4.959,
+      -73.35
+     ],
+     [
+      89.25,
+      4.959,
+      -73.961
+     ],
+     [
+      83.818,
+      4.746,
+      -85.771
+     ],
+     [
+      56.229,
+      5.6,
+      -101.396
+     ],
+     [
+      55.619,
+      5.6,
+      -101.213
+     ],
+     [
+      86.442,
+      4.959,
+      -72.099
+     ],
+     [
+      51.011,
+      5.478,
+      -98.497
+     ],
+     [
+      50.278,
+      5.478,
+      -100.053
+     ],
+     [
+      88.64,
+      4.929,
+      -69.261
+     ],
+     [
+      93.431,
+      4.837,
+      -67.674
+     ],
+     [
+      91.875,
+      4.898,
+      -71.153
+     ],
+     [
+      86.229,
+      4.715,
+      -86.595
+     ],
+     [
+      20.249,
+      7.217,
+      -66.178
+     ],
+     [
+      46.036,
+      5.386,
+      -96.696
+     ],
+     [
+      86.778,
+      4.959,
+      -74.357
+     ],
+     [
+      88.792,
+      4.929,
+      -71.031
+     ],
+     [
+      85.771,
+      4.929,
+      -70.665
+     ],
+     [
+      86.076,
+      4.929,
+      -74.571
+     ],
+     [
+      61.204,
+      5.753,
+      -99.046
+     ],
+     [
+      88.365,
+      4.959,
+      -73.503
+     ],
+     [
+      92.943,
+      4.746,
+      -65.965
+     ],
+     [
+      94.438,
+      4.868,
+      -70.848
+     ],
+     [
+      86.076,
+      4.929,
+      -74.205
+     ],
+     [
+      87.816,
+      4.99,
+      -74.876
+     ],
+     [
+      83.818,
+      4.746,
+      -90.135
+     ],
+     [
+      86.808,
+      4.929,
+      -69.963
+     ],
+     [
+      113.451,
+      -2.884,
+      -34.104
+     ],
+     [
+      85.984,
+      4.898,
+      -75.456
+     ],
+     [
+      82.902,
+      4.746,
+      -85.557
+     ],
+     [
+      91.997,
+      4.898,
+      -67.46
+     ],
+     [
+      83.177,
+      4.746,
+      -86.351
+     ],
+     [
+      85.984,
+      4.929,
+      -74.54
+     ],
+     [
+      86.29,
+      4.959,
+      -74.235
+     ],
+     [
+      86.442,
+      4.746,
+      -85.039
+     ],
+     [
+      85.527,
+      4.929,
+      -72.282
+     ],
+     [
+      47.41,
+      5.417,
+      -100.298
+     ],
+     [
+      61.57,
+      5.753,
+      -99.504
+     ],
+     [
+      -3.494,
+      5.722,
+      -81.773
+     ],
+     [
+      84.245,
+      4.746,
+      -88.548
+     ],
+     [
+      89.555,
+      4.929,
+      -67.735
+     ],
+     [
+      87.053,
+      4.929,
+      -70.817
+     ],
+     [
+      93.095,
+      4.837,
+      -69.078
+     ],
+     [
+      87.755,
+      4.99,
+      -74.418
+     ],
+     [
+      96.757,
+      4.593,
+      -66.85
+     ],
+     [
+      91.936,
+      4.898,
+      -67.43
+     ],
+     [
+      53.757,
+      5.6,
+      -101.762
+     ],
+     [
+      86.503,
+      4.929,
+      -74.784
+     ],
+     [
+      84.092,
+      4.746,
+      -88.731
+     ],
+     [
+      90.959,
+      4.898,
+      -68.589
+     ],
+     [
+      89.403,
+      4.929,
+      -68.559
+     ],
+     [
+      93.217,
+      4.807,
+      -69.902
+     ],
+     [
+      42.527,
+      6.973,
+      -79.85
+     ],
+     [
+      90.166,
+      4.929,
+      -67.613
+     ],
+     [
+      92.119,
+      4.898,
+      -68.101
+     ],
+     [
+      92.607,
+      4.868,
+      -67.918
+     ],
+     [
+      49.577,
+      5.508,
+      -101.885
+     ],
+     [
+      84.062,
+      4.746,
+      -92.699
+     ],
+     [
+      52.109,
+      5.6,
+      -91.752
+     ],
+     [
+      85.893,
+      4.959,
+      -73.838
+     ],
+     [
+      90.623,
+      4.837,
+      -70.268
+     ],
+     [
+      83.085,
+      4.746,
+      -97.948
+     ],
+     [
+      89.464,
+      4.898,
+      -70.939
+     ],
+     [
+      51.469,
+      5.478,
+      -98.955
+     ],
+     [
+      86.961,
+      4.715,
+      -86.839
+     ],
+     [
+      54.826,
+      5.57,
+      -100.053
+     ],
+     [
+      90.196,
+      4.868,
+      -70.512
+     ],
+     [
+      94.163,
+      4.746,
+      -67.002
+     ],
+     [
+      87.053,
+      4.959,
+      -73.716
+     ],
+     [
+      54.551,
+      5.508,
+      -95.506
+     ],
+     [
+      86.931,
+      4.685,
+      -89.86
+     ],
+     [
+      88.06,
+      4.929,
+      -69.444
+     ],
+     [
+      104.204,
+      3.494,
+      -59.739
+     ],
+     [
+      55.131,
+      5.57,
+      -98.619
+     ],
+     [
+      -0.748,
+      5.722,
+      -80.003
+     ],
+     [
+      90.257,
+      4.868,
+      -70.298
+     ],
+     [
+      93.736,
+      4.837,
+      -67.857
+     ],
+     [
+      91.691,
+      4.868,
+      -66.85
+     ],
+     [
+      92.027,
+      4.898,
+      -67.796
+     ],
+     [
+      61.845,
+      5.783,
+      -97.49
+     ],
+     [
+      80.095,
+      4.807,
+      -95.293
+     ],
+     [
+      80.217,
+      4.807,
+      -94.041
+     ],
+     [
+      83.909,
+      4.746,
+      -87.083
+     ],
+     [
+      42.344,
+      5.325,
+      -101.671
+     ],
+     [
+      56.657,
+      5.631,
+      -100.298
+     ],
+     [
+      90.379,
+      4.898,
+      -68.864
+     ],
+     [
+      86.229,
+      4.929,
+      -74.693
+     ],
+     [
+      92.729,
+      4.868,
+      -67.521
+     ],
+     [
+      51.743,
+      5.508,
+      -96.391
+     ],
+     [
+      87.877,
+      4.929,
+      -69.688
+     ],
+     [
+      39.384,
+      6.912,
+      -69.993
+     ],
+     [
+      76.005,
+      5.539,
+      -96.452
+     ],
+     [
+      61.967,
+      4.166,
+      -73.594
+     ],
+     [
+      99.229,
+      4.318,
+      -64.53
+     ],
+     [
+      53.788,
+      5.539,
+      -100.023
+     ],
+     [
+      85.222,
+      4.715,
+      -93.462
+     ],
+     [
+      39.994,
+      5.478,
+      -97.002
+     ],
+     [
+      88.426,
+      4.99,
+      -74.601
+     ],
+     [
+      91.966,
+      4.898,
+      -68.62
+     ],
+     [
+      47.898,
+      5.417,
+      -99.199
+     ],
+     [
+      -4.41,
+      5.722,
+      -82.475
+     ],
+     [
+      84.184,
+      4.746,
+      -93.767
+     ],
+     [
+      60.96,
+      5.753,
+      -98.65
+     ],
+     [
+      87.388,
+      4.99,
+      -74.693
+     ],
+     [
+      84.52,
+      4.715,
+      -90.105
+     ],
+     [
+      86.992,
+      4.959,
+      -72.831
+     ],
+     [
+      86.137,
+      4.959,
+      -71.428
+     ],
+     [
+      87.663,
+      4.959,
+      -71.641
+     ],
+     [
+      93.522,
+      4.776,
+      -66.575
+     ],
+     [
+      87.419,
+      4.99,
+      -74.022
+     ],
+     [
+      91.356,
+      4.898,
+      -67.155
+     ],
+     [
+      90.318,
+      4.898,
+      -71.061
+     ],
+     [
+      91.386,
+      4.929,
+      -67.918
+     ],
+     [
+      87.114,
+      4.929,
+      -69.749
+     ],
+     [
+      59.983,
+      5.692,
+      -100.725
+     ],
+     [
+      110.582,
+      1.877,
+      -49.668
+     ],
+     [
+      87.938,
+      4.959,
+      -72.557
+     ],
+     [
+      112.108,
+      0.687,
+      -44.907
+     ],
+     [
+      100.267,
+      4.227,
+      -63.523
+     ],
+     [
+      48.478,
+      5.447,
+      -101.091
+     ],
+     [
+      56.535,
+      5.631,
+      -100.755
+     ],
+     [
+      108.08,
+      2.518,
+      -54.582
+     ],
+     [
+      82.475,
+      4.776,
+      -93.217
+     ],
+     [
+      85.466,
+      4.929,
+      -72.007
+     ],
+     [
+      84.977,
+      4.929,
+      -73.259
+     ],
+     [
+      87.968,
+      4.99,
+      -74.388
+     ],
+     [
+      85.038,
+      4.929,
+      -71.519
+     ],
+     [
+      88.945,
+      4.959,
+      -73.991
+     ],
+     [
+      82.75,
+      4.776,
+      -90.654
+     ],
+     [
+      91.478,
+      4.898,
+      -68.711
+     ],
+     [
+      91.966,
+      4.868,
+      -68.803
+     ],
+     [
+      86.503,
+      4.929,
+      -70.909
+     ],
+     [
+      86.351,
+      4.929,
+      -70.085
+     ],
+     [
+      85.466,
+      4.929,
+      -71.824
+     ],
+     [
+      86.015,
+      4.959,
+      -72.038
+     ],
+     [
+      90.532,
+      4.898,
+      -71.092
+     ],
+     [
+      90.288,
+      4.929,
+      -68.528
+     ],
+     [
+      47.227,
+      5.386,
+      -97.337
+     ],
+     [
+      92.851,
+      4.807,
+      -69.657
+     ],
+     [
+      90.928,
+      4.929,
+      -71.702
+     ],
+     [
+      56.474,
+      5.631,
+      -100.694
+     ],
+     [
+      87.205,
+      4.959,
+      -74.052
+     ],
+     [
+      87.205,
+      4.929,
+      -70.451
+     ],
+     [
+      92.851,
+      4.868,
+      -68.315
+     ],
+     [
+      51.652,
+      5.478,
+      -97.337
+     ],
+     [
+      55.009,
+      5.539,
+      -98.222
+     ],
+     [
+      53.513,
+      5.57,
+      -101.03
+     ],
+     [
+      87.785,
+      4.959,
+      -72.892
+     ],
+     [
+      82.322,
+      4.776,
+      -85.771
+     ],
+     [
+      20.493,
+      7.187,
+      -64.805
+     ],
+     [
+      86.259,
+      4.715,
+      -81.498
+     ],
+     [
+      58.671,
+      5.692,
+      -100.725
+     ],
+     [
+      53.147,
+      5.508,
+      -97.276
+     ],
+     [
+      96.147,
+      4.501,
+      -64.714
+     ],
+     [
+      89.799,
+      4.929,
+      -68.65
+     ],
+     [
+      80.919,
+      4.776,
+      -92.332
+     ],
+     [
+      73.075,
+      5.966,
+      -97.581
+     ],
+     [
+      54.52,
+      5.539,
+      -99.168
+     ],
+     [
+      55.222,
+      5.508,
+      -95.323
+     ],
+     [
+      42.283,
+      6.729,
+      -71.458
+     ],
+     [
+      51.896,
+      5.57,
+      -102.098
+     ],
+     [
+      45.487,
+      5.6,
+      -92.271
+     ],
+     [
+      1.785,
+      5.722,
+      -77.836
+     ],
+     [
+      94.316,
+      4.807,
+      -67.582
+     ],
+     [
+      85.283,
+      4.929,
+      -73.381
+     ],
+     [
+      86.29,
+      4.929,
+      -70.604
+     ],
+     [
+      85.802,
+      4.929,
+      -74.388
+     ],
+     [
+      47.41,
+      5.905,
+      -86.839
+     ],
+     [
+      92.027,
+      4.837,
+      -69.444
+     ],
+     [
+      87.632,
+      4.99,
+      -74.815
+     ],
+     [
+      86.046,
+      4.929,
+      -74.479
+     ],
+     [
+      73.655,
+      5.905,
+      -97.521
+     ],
+     [
+      90.318,
+      4.837,
+      -70.024
+     ],
+     [
+      88.243,
+      4.898,
+      -69.535
+     ],
+     [
+      79.698,
+      4.807,
+      -92.027
+     ],
+     [
+      54.398,
+      5.57,
+      -100.755
+     ],
+     [
+      50.462,
+      5.539,
+      -101.457
+     ],
+     [
+      91.417,
+      4.868,
+      -66.697
+     ],
+     [
+      88.518,
+      4.959,
+      -71.55
+     ],
+     [
+      90.562,
+      4.898,
+      -67.124
+     ],
+     [
+      86.412,
+      4.929,
+      -74.754
+     ],
+     [
+      86.778,
+      4.959,
+      -74.235
+     ],
+     [
+      85.984,
+      4.929,
+      -74.693
+     ],
+     [
+      92.363,
+      4.868,
+      -69.017
+     ],
+     [
+      89.372,
+      4.959,
+      -72.282
+     ],
+     [
+      79.576,
+      4.837,
+      -97.215
+     ],
+     [
+      73.136,
+      5.966,
+      -97.673
+     ],
+     [
+      91.6,
+      4.868,
+      -66.606
+     ],
+     [
+      91.508,
+      4.898,
+      -67.765
+     ],
+     [
+      95.628,
+      4.532,
+      -65.354
+     ],
+     [
+      90.135,
+      4.868,
+      -69.383
+     ],
+     [
+      84.428,
+      4.746,
+      -85.954
+     ],
+     [
+      45.426,
+      5.447,
+      -94.469
+     ],
+     [
+      63.401,
+      5.814,
+      -97.368
+     ],
+     [
+      85.161,
+      4.929,
+      -71.916
+     ],
+     [
+      90.043,
+      4.898,
+      -71.122
+     ],
+     [
+      83.116,
+      4.746,
+      -92.21
+     ],
+     [
+      57.389,
+      5.661,
+      -98.863
+     ],
+     [
+      58.305,
+      5.692,
+      -100.175
+     ],
+     [
+      92.882,
+      4.807,
+      -69.505
+     ],
+     [
+      88.151,
+      4.898,
+      -70.451
+     ],
+     [
+      56.382,
+      5.631,
+      -98.741
+     ],
+     [
+      90.288,
+      4.868,
+      -70.573
+     ],
+     [
+      85.466,
+      4.929,
+      -74.052
+     ],
+     [
+      112.505,
+      -2.915,
+      -18.479
+     ],
+     [
+      86.442,
+      4.715,
+      -88.09
+     ],
+     [
+      52.811,
+      5.508,
+      -95.567
+     ],
+     [
+      86.625,
+      4.715,
+      -87.938
+     ],
+     [
+      84.947,
+      4.715,
+      -92.516
+     ],
+     [
+      43.809,
+      7.034,
+      -79.118
+     ],
+     [
+      90.074,
+      4.929,
+      -67.46
+     ],
+     [
+      91.417,
+      4.807,
+      -69.841
+     ],
+     [
+      42.374,
+      6.851,
+      -71.183
+     ],
+     [
+      89.403,
+      4.929,
+      -71.031
+     ],
+     [
+      90.043,
+      4.868,
+      -70.451
+     ],
+     [
+      86.778,
+      4.959,
+      -72.465
+     ],
+     [
+      57.267,
+      5.661,
+      -100.786
+     ],
+     [
+      89.219,
+      4.898,
+      -70.756
+     ],
+     [
+      92.302,
+      4.898,
+      -68.162
+     ],
+     [
+      87.999,
+      4.929,
+      -70.298
+     ],
+     [
+      74.205,
+      5.844,
+      -97.002
+     ],
+     [
+      58.366,
+      5.692,
+      -99.779
+     ],
+     [
+      54.093,
+      5.539,
+      -99.138
+     ],
+     [
+      44.846,
+      5.6,
+      -92.454
+     ],
+     [
+      86.351,
+      4.959,
+      -71.916
+     ],
+     [
+      85.954,
+      4.929,
+      -73.136
+     ],
+     [
+      87.388,
+      4.99,
+      -74.632
+     ],
+     [
+      94.346,
+      4.593,
+      -64.958
+     ],
+     [
+      92.088,
+      4.99,
+      -72.831
+     ],
+     [
+      82.872,
+      4.776,
+      -90.135
+     ],
+     [
+      89.799,
+      4.959,
+      -73.167
+     ],
+     [
+      57.542,
+      5.661,
+      -96.422
+     ],
+     [
+      49.851,
+      5.478,
+      -100.206
+     ],
+     [
+      92.424,
+      4.837,
+      -69.383
+     ],
+     [
+      89.555,
+      4.929,
+      -68.559
+     ],
+     [
+      91.691,
+      4.898,
+      -67.887
+     ],
+     [
+      43.229,
+      5.692,
+      -92.485
+     ],
+     [
+      86.931,
+      4.715,
+      -80.552
+     ],
+     [
+      86.564,
+      4.746,
+      -84.123
+     ],
+     [
+      86.931,
+      4.959,
+      -71.58
+     ],
+     [
+      85.771,
+      4.929,
+      -74.327
+     ],
+     [
+      88.975,
+      4.959,
+      -71.611
+     ],
+     [
+      86.686,
+      4.959,
+      -74.144
+     ],
+     [
+      103.655,
+      3.616,
+      -60.258
+     ],
+     [
+      97.826,
+      4.501,
+      -65.904
+     ],
+     [
+      90.745,
+      4.837,
+      -69.719
+     ],
+     [
+      59.251,
+      5.692,
+      -101.732
+     ],
+     [
+      85.679,
+      4.898,
+      -75.608
+     ],
+     [
+      90.928,
+      4.837,
+      -69.535
+     ],
+     [
+      84.123,
+      4.746,
+      -87.114
+     ],
+     [
+      60.99,
+      5.722,
+      -101.091
+     ],
+     [
+      63.798,
+      5.783,
+      -98.589
+     ],
+     [
+      90.99,
+      4.959,
+      -72.77
+     ],
+     [
+      106.676,
+      2.975,
+      -57.359
+     ],
+     [
+      88.853,
+      4.959,
+      -73.961
+     ],
+     [
+      85.527,
+      4.929,
+      -73.289
+     ],
+     [
+      87.205,
+      4.929,
+      -70.634
+     ],
+     [
+      73.93,
+      5.875,
+      -96.971
+     ],
+     [
+      90.898,
+      4.898,
+      -71.061
+     ],
+     [
+      85.74,
+      4.715,
+      -88.09
+     ],
+     [
+      69.352,
+      5.844,
+      -98.07
+     ],
+     [
+      88.304,
+      4.959,
+      -73.961
+     ],
+     [
+      92.027,
+      4.898,
+      -68.223
+     ],
+     [
+      83.665,
+      4.746,
+      -82.506
+     ],
+     [
+      86.107,
+      4.959,
+      -74.144
+     ],
+     [
+      87.968,
+      4.99,
+      -74.601
+     ],
+     [
+      88.09,
+      4.99,
+      -74.54
+     ],
+     [
+      51.133,
+      5.478,
+      -100.053
+     ],
+     [
+      86.778,
+      4.959,
+      -74.723
+     ],
+     [
+      61.479,
+      5.753,
+      -99.382
+     ],
+     [
+      86.168,
+      4.929,
+      -70.695
+     ],
+     [
+      86.503,
+      4.929,
+      -71.061
+     ],
+     [
+      85.893,
+      4.715,
+      -88.518
+     ],
+     [
+      -3.037,
+      5.722,
+      -79.881
+     ],
+     [
+      110.063,
+      2.151,
+      -50.706
+     ],
+     [
+      114.0,
+      -2.548,
+      -36.759
+     ],
+     [
+      103.075,
+      3.738,
+      -60.838
+     ],
+     [
+      109.148,
+      2.335,
+      -52.476
+     ],
+     [
+      83.543,
+      4.746,
+      -93.675
+     ],
+     [
+      86.29,
+      4.929,
+      -74.693
+     ],
+     [
+      87.816,
+      4.959,
+      -73.838
+     ],
+     [
+      86.32,
+      4.929,
+      -74.662
+     ],
+     [
+      86.015,
+      4.929,
+      -74.571
+     ],
+     [
+      85.069,
+      4.746,
+      -83.726
+     ],
+     [
+      58.885,
+      5.661,
+      -101.976
+     ],
+     [
+      18.326,
+      7.279,
+      -66.331
+     ],
+     [
+      81.62,
+      4.776,
+      -90.837
+     ],
+     [
+      76.829,
+      5.356,
+      -95.872
+     ],
+     [
+      114.366,
+      -2.823,
+      -35.264
+     ],
+     [
+      86.32,
+      4.959,
+      -74.357
+     ],
+     [
+      51.255,
+      5.508,
+      -100.023
+     ],
+     [
+      85.527,
+      4.929,
+      -73.472
+     ],
+     [
+      57.145,
+      5.631,
+      -100.816
+     ],
+     [
+      113.756,
+      -2.121,
+      -37.888
+     ],
+     [
+      62.242,
+      5.783,
+      -98.68
+     ],
+     [
+      84.062,
+      4.746,
+      -84.428
+     ],
+     [
+      44.449,
+      6.241,
+      -84.764
+     ],
+     [
+      83.879,
+      4.746,
+      -93.126
+     ],
+     [
+      52.109,
+      5.539,
+      -100.572
+     ],
+     [
+      53.239,
+      5.539,
+      -99.809
+     ],
+     [
+      45.609,
+      5.417,
+      -95.048
+     ],
+     [
+      64.805,
+      5.814,
+      -97.276
+     ],
+     [
+      52.903,
+      5.508,
+      -97.673
+     ],
+     [
+      58.03,
+      5.692,
+      -99.352
+     ],
+     [
+      36.515,
+      6.943,
+      -69.108
+     ],
+     [
+      84.947,
+      4.715,
+      -90.532
+     ],
+     [
+      59.22,
+      5.722,
+      -97.093
+     ],
+     [
+      90.654,
+      4.929,
+      -67.674
+     ],
+     [
+      87.51,
+      4.959,
+      -74.846
+     ],
+     [
+      90.227,
+      4.929,
+      -71.55
+     ],
+     [
+      112.169,
+      0.565,
+      -44.541
+     ],
+     [
+      87.236,
+      4.959,
+      -71.397
+     ],
+     [
+      90.867,
+      4.898,
+      -68.803
+     ],
+     [
+      89.677,
+      4.929,
+      -71.489
+     ],
+     [
+      89.189,
+      4.959,
+      -73.442
+     ],
+     [
+      85.923,
+      4.959,
+      -71.244
+     ],
+     [
+      86.168,
+      4.959,
+      -74.296
+     ],
+     [
+      18.814,
+      7.279,
+      -65.751
+     ],
+     [
+      51.865,
+      5.539,
+      -101.427
+     ],
+     [
+      74.357,
+      5.814,
+      -96.88
+     ],
+     [
+      101.976,
+      3.922,
+      -61.906
+     ],
+     [
+      86.229,
+      4.715,
+      -86.076
+     ],
+     [
+      88.518,
+      4.807,
+      -77.257
+     ],
+     [
+      54.124,
+      5.57,
+      -100.877
+     ],
+     [
+      90.898,
+      4.868,
+      -69.2
+     ],
+     [
+      62.089,
+      5.783,
+      -98.009
+     ],
+     [
+      51.56,
+      5.508,
+      -100.572
+     ],
+     [
+      90.166,
+      4.868,
+      -70.298
+     ],
+     [
+      91.813,
+      4.898,
+      -68.65
+     ],
+     [
+      84.428,
+      4.715,
+      -89.403
+     ],
+     [
+      50.309,
+      5.478,
+      -99.504
+     ],
+     [
+      97.52,
+      4.41,
+      -64.347
+     ],
+     [
+      81.498,
+      4.776,
+      -87.938
+     ],
+     [
+      101.121,
+      4.074,
+      -62.73
+     ],
+     [
+      107.744,
+      2.609,
+      -55.222
+     ],
+     [
+      92.393,
+      4.868,
+      -67.521
+     ],
+     [
+      88.151,
+      4.898,
+      -69.474
+     ],
+     [
+      88.212,
+      4.959,
+      -73.381
+     ],
+     [
+      47.074,
+      5.417,
+      -100.42
+     ],
+     [
+      92.119,
+      4.898,
+      -67.613
+     ],
+     [
+      89.403,
+      4.929,
+      -71.0
+     ],
+     [
+      98.1,
+      4.471,
+      -65.629
+     ],
+     [
+      62.76,
+      5.783,
+      -98.466
+     ],
+     [
+      87.968,
+      4.776,
+      -83.635
+     ],
+     [
+      85.374,
+      4.99,
+      -70.848
+     ],
+     [
+      48.112,
+      5.508,
+      -104.021
+     ],
+     [
+      92.607,
+      4.837,
+      -70.298
+     ],
+     [
+      53.696,
+      5.539,
+      -99.138
+     ],
+     [
+      85.496,
+      4.959,
+      -71.092
+     ],
+     [
+      87.846,
+      4.99,
+      -74.693
+     ],
+     [
+      85.954,
+      4.929,
+      -74.54
+     ],
+     [
+      89.372,
+      4.929,
+      -71.092
+     ],
+     [
+      56.413,
+      5.631,
+      -99.443
+     ],
+     [
+      20.493,
+      7.217,
+      -66.789
+     ],
+     [
+      56.901,
+      5.631,
+      -100.664
+     ],
+     [
+      92.637,
+      4.868,
+      -68.956
+     ],
+     [
+      85.435,
+      4.715,
+      -92.088
+     ],
+     [
+      113.054,
+      -0.87,
+      -40.879
+     ],
+     [
+      86.046,
+      4.929,
+      -74.418
+     ],
+     [
+      94.133,
+      4.746,
+      -67.033
+     ],
+     [
+      90.806,
+      4.929,
+      -67.521
+     ],
+     [
+      86.717,
+      4.929,
+      -70.756
+     ],
+     [
+      85.069,
+      4.929,
+      -73.503
+     ],
+     [
+      86.747,
+      4.959,
+      -74.784
+     ],
+     [
+      94.133,
+      4.715,
+      -66.728
+     ],
+     [
+      90.959,
+      4.898,
+      -68.681
+     ],
+     [
+      85.435,
+      4.929,
+      -73.991
+     ],
+     [
+      85.832,
+      4.959,
+      -71.428
+     ],
+     [
+      89.311,
+      4.898,
+      -70.604
+     ],
+     [
+      86.503,
+      4.929,
+      -74.815
+     ],
+     [
+      89.647,
+      4.898,
+      -69.322
+     ],
+     [
+      85.496,
+      4.929,
+      -72.618
+     ],
+     [
+      85.984,
+      4.929,
+      -74.571
+     ],
+     [
+      88.914,
+      4.929,
+      -70.878
+     ],
+     [
+      86.015,
+      4.929,
+      -74.266
+     ],
+     [
+      85.71,
+      4.929,
+      -74.296
+     ],
+     [
+      93.431,
+      4.746,
+      -66.331
+     ],
+     [
+      90.776,
+      4.898,
+      -67.277
+     ],
+     [
+      86.992,
+      4.929,
+      -69.993
+     ],
+     [
+      89.616,
+      4.959,
+      -73.198
+     ],
+     [
+      85.71,
+      4.929,
+      -74.357
+     ],
+     [
+      60.868,
+      5.753,
+      -98.161
+     ],
+     [
+      93.614,
+      4.837,
+      -69.902
+     ],
+     [
+      94.285,
+      4.807,
+      -68.406
+     ],
+     [
+      91.356,
+      4.898,
+      -68.681
+     ],
+     [
+      91.508,
+      4.807,
+      -70.085
+     ],
+     [
+      90.379,
+      4.959,
+      -72.526
+     ],
+     [
+      92.302,
+      4.837,
+      -66.606
+     ],
+     [
+      88.182,
+      4.959,
+      -73.259
+     ],
+     [
+      93.37,
+      4.837,
+      -68.376
+     ],
+     [
+      90.837,
+      4.837,
+      -70.146
+     ],
+     [
+      91.63,
+      4.898,
+      -68.284
+     ],
+     [
+      62.974,
+      5.783,
+      -98.558
+     ],
+     [
+      92.302,
+      4.807,
+      -70.176
+     ],
+     [
+      89.067,
+      4.929,
+      -69.139
+     ],
+     [
+      93.004,
+      4.837,
+      -69.169
+     ],
+     [
+      91.112,
+      4.898,
+      -71.0
+     ],
+     [
+      105.577,
+      3.189,
+      -58.427
+     ],
+     [
+      78.172,
+      5.142,
+      -94.835
+     ],
+     [
+      89.83,
+      4.898,
+      -69.322
+     ],
+     [
+      88.762,
+      4.959,
+      -71.611
+     ],
+     [
+      27.787,
+      14.053,
+      -56.352
+     ],
+     [
+      54.246,
+      5.6,
+      -102.19
+     ],
+     [
+      83.909,
+      4.746,
+      -88.609
+     ],
+     [
+      85.405,
+      4.929,
+      -73.655
+     ],
+     [
+      50.98,
+      5.478,
+      -99.657
+     ],
+     [
+      50.309,
+      5.478,
+      -97.032
+     ],
+     [
+      89.158,
+      4.959,
+      -73.686
+     ],
+     [
+      88.945,
+      4.959,
+      -73.167
+     ],
+     [
+      89.342,
+      4.929,
+      -71.061
+     ],
+     [
+      86.076,
+      4.685,
+      -90.013
+     ],
+     [
+      85.527,
+      4.715,
+      -93.645
+     ],
+     [
+      56.168,
+      5.6,
+      -98.314
+     ],
+     [
+      47.41,
+      5.6,
+      -107.103
+     ],
+     [
+      54.765,
+      5.631,
+      -102.129
+     ],
+     [
+      88.182,
+      4.929,
+      -69.017
+     ],
+     [
+      88.975,
+      4.959,
+      -73.533
+     ],
+     [
+      91.234,
+      4.929,
+      -71.214
+     ],
+     [
+      85.832,
+      4.929,
+      -74.632
+     ],
+     [
+      95.262,
+      4.532,
+      -63.829
+     ],
+     [
+      90.837,
+      4.929,
+      -71.763
+     ],
+     [
+      85.679,
+      4.929,
+      -74.327
+     ],
+     [
+      45.457,
+      5.386,
+      -102.617
+     ],
+     [
+      113.054,
+      -3.159,
+      -23.758
+     ],
+     [
+      47.623,
+      5.447,
+      -101.64
+     ],
+     [
+      85.344,
+      4.929,
+      -73.136
+     ],
+     [
+      54.032,
+      5.539,
+      -99.962
+     ],
+     [
+      112.444,
+      -2.884,
+      -18.113
+     ],
+     [
+      55.894,
+      5.6,
+      -97.734
+     ],
+     [
+      90.166,
+      4.868,
+      -70.39
+     ],
+     [
+      89.525,
+      4.898,
+      -70.756
+     ],
+     [
+      55.009,
+      5.57,
+      -98.65
+     ],
+     [
+      86.625,
+      4.715,
+      -91.936
+     ],
+     [
+      39.597,
+      6.821,
+      -67.796
+     ],
+     [
+      65.446,
+      5.814,
+      -97.246
+     ],
+     [
+      78.416,
+      5.112,
+      -95.14
+     ],
+     [
+      89.403,
+      4.959,
+      -73.167
+     ],
+     [
+      87.632,
+      4.99,
+      -74.662
+     ],
+     [
+      85.252,
+      4.929,
+      -73.533
+     ],
+     [
+      92.821,
+      4.746,
+      -65.995
+     ],
+     [
+      86.198,
+      4.929,
+      -74.693
+     ],
+     [
+      89.555,
+      4.959,
+      -73.442
+     ],
+     [
+      85.405,
+      4.929,
+      -73.106
+     ],
+     [
+      97.062,
+      4.562,
+      -66.606
+     ],
+     [
+      49.302,
+      5.478,
+      -100.816
+     ],
+     [
+      70.176,
+      5.844,
+      -98.68
+     ],
+     [
+      95.232,
+      4.593,
+      -65.965
+     ],
+     [
+      45.121,
+      5.325,
+      -98.772
+     ],
+     [
+      55.772,
+      5.6,
+      -99.29
+     ],
+     [
+      76.432,
+      5.447,
+      -96.758
+     ],
+     [
+      90.532,
+      4.959,
+      -72.068
+     ],
+     [
+      53.483,
+      5.539,
+      -99.29
+     ],
+     [
+      91.905,
+      4.868,
+      -69.139
+     ],
+     [
+      20.279,
+      7.217,
+      -65.69
+     ],
+     [
+      89.891,
+      4.868,
+      -69.322
+     ],
+     [
+      94.041,
+      4.837,
+      -68.132
+     ],
+     [
+      90.562,
+      4.868,
+      -69.108
+     ],
+     [
+      88.426,
+      4.99,
+      -74.144
+     ],
+     [
+      86.046,
+      4.929,
+      -74.54
+     ],
+     [
+      87.999,
+      4.99,
+      -74.662
+     ],
+     [
+      88.456,
+      4.99,
+      -74.052
+     ],
+     [
+      85.74,
+      4.959,
+      -71.55
+     ],
+     [
+      86.9,
+      4.929,
+      -70.634
+     ],
+     [
+      89.921,
+      4.868,
+      -80.064
+     ],
+     [
+      75.914,
+      5.57,
+      -96.391
+     ],
+     [
+      47.501,
+      5.905,
+      -86.778
+     ],
+     [
+      92.943,
+      4.868,
+      -68.193
+     ],
+     [
+      95.384,
+      4.532,
+      -64.042
+     ],
+     [
+      87.419,
+      4.929,
+      -70.115
+     ],
+     [
+      93.889,
+      4.746,
+      -66.606
+     ],
+     [
+      89.891,
+      4.898,
+      -68.864
+     ],
+     [
+      85.679,
+      4.929,
+      -70.787
+     ],
+     [
+      94.408,
+      4.807,
+      -68.345
+     ],
+     [
+      92.973,
+      4.715,
+      -65.66
+     ],
+     [
+      91.997,
+      4.868,
+      -68.833
+     ],
+     [
+      91.508,
+      4.898,
+      -67.247
+     ],
+     [
+      48.753,
+      5.508,
+      -103.655
+     ],
+     [
+      24.002,
+      7.187,
+      -66.545
+     ],
+     [
+      52.598,
+      5.539,
+      -100.511
+     ],
+     [
+      50.095,
+      5.6,
+      -105.18
+     ],
+     [
+      81.498,
+      4.776,
+      -93.675
+     ],
+     [
+      88.212,
+      4.959,
+      -72.465
+     ],
+     [
+      89.769,
+      4.929,
+      -68.681
+     ],
+     [
+      87.449,
+      4.959,
+      -74.784
+     ],
+     [
+      84.977,
+      4.929,
+      -72.068
+     ],
+     [
+      89.006,
+      4.959,
+      -73.93
+     ],
+     [
+      85.496,
+      4.929,
+      -73.503
+     ],
+     [
+      63.127,
+      5.814,
+      -97.612
+     ],
+     [
+      61.051,
+      5.722,
+      -100.664
+     ],
+     [
+      56.962,
+      5.661,
+      -99.474
+     ],
+     [
+      70.542,
+      5.905,
+      -97.521
+     ],
+     [
+      57.053,
+      5.631,
+      -98.772
+     ],
+     [
+      90.898,
+      4.898,
+      -71.061
+     ],
+     [
+      89.219,
+      4.898,
+      -70.054
+     ],
+     [
+      87.51,
+      4.99,
+      -74.022
+     ],
+     [
+      61.082,
+      5.753,
+      -99.84
+     ],
+     [
+      86.473,
+      4.929,
+      -70.451
+     ],
+     [
+      60.471,
+      5.722,
+      -100.786
+     ],
+     [
+      81.193,
+      4.776,
+      -93.217
+     ],
+     [
+      83.94,
+      4.746,
+      -95.018
+     ],
+     [
+      -8.347,
+      5.722,
+      -99.504
+     ],
+     [
+      -1.083,
+      5.722,
+      -78.813
+     ],
+     [
+      49.393,
+      5.661,
+      -106.432
+     ],
+     [
+      87.053,
+      4.959,
+      -73.625
+     ],
+     [
+      91.813,
+      4.807,
+      -70.298
+     ],
+     [
+      57.115,
+      5.631,
+      -101.701
+     ],
+     [
+      81.651,
+      4.776,
+      -94.804
+     ],
+     [
+      88.151,
+      4.959,
+      -72.892
+     ],
+     [
+      89.677,
+      4.959,
+      -72.496
+     ],
+     [
+      51.987,
+      5.6,
+      -103.014
+     ],
+     [
+      7.37,
+      5.692,
+      -70.878
+     ],
+     [
+      9.049,
+      6.149,
+      -67.979
+     ],
+     [
+      8.713,
+      6.027,
+      -68.65
+     ],
+     [
+      12.497,
+      6.577,
+      -68.254
+     ],
+     [
+      8.377,
+      5.783,
+      -70.451
+     ],
+     [
+      55.924,
+      5.6,
+      -98.009
+     ],
+     [
+      54.124,
+      5.57,
+      -101.305
+     ],
+     [
+      50.492,
+      5.478,
+      -98.68
+     ],
+     [
+      58.976,
+      5.722,
+      -98.009
+     ],
+     [
+      -3.372,
+      5.722,
+      -80.949
+     ],
+     [
+      83.787,
+      4.746,
+      -93.706
+     ],
+     [
+      55.863,
+      5.6,
+      -99.474
+     ],
+     [
+      2.731,
+      5.722,
+      -75.547
+     ],
+     [
+      55.65,
+      5.6,
+      -100.786
+     ],
+     [
+      64.347,
+      5.753,
+      -100.206
+     ],
+     [
+      35.752,
+      6.607,
+      -61.906
+     ],
+     [
+      21.164,
+      7.217,
+      -66.636
+     ],
+     [
+      49.363,
+      5.478,
+      -101.152
+     ],
+     [
+      38.895,
+      5.631,
+      -107.652
+     ],
+     [
+      51.041,
+      5.508,
+      -93.797
+     ],
+     [
+      -1.114,
+      5.722,
+      -84.215
+     ],
+     [
+      55.955,
+      5.631,
+      -100.206
+     ],
+     [
+      47.227,
+      5.875,
+      -87.449
+     ],
+     [
+      112.535,
+      0.015,
+      -43.076
+     ],
+     [
+      98.375,
+      4.41,
+      -65.354
+     ],
+     [
+      92.18,
+      4.868,
+      -67.247
+     ],
+     [
+      88.67,
+      4.929,
+      -70.97
+     ],
+     [
+      92.76,
+      4.868,
+      -67.796
+     ],
+     [
+      92.302,
+      4.898,
+      -68.345
+     ],
+     [
+      92.454,
+      4.868,
+      -68.376
+     ],
+     [
+      89.86,
+      4.959,
+      -72.496
+     ],
+     [
+      86.198,
+      4.929,
+      -74.723
+     ],
+     [
+      86.229,
+      4.959,
+      -71.794
+     ],
+     [
+      87.541,
+      4.99,
+      -74.601
+     ],
+     [
+      88.823,
+      4.929,
+      -69.047
+     ],
+     [
+      86.412,
+      4.929,
+      -74.815
+     ],
+     [
+      84.977,
+      4.929,
+      -73.32
+     ],
+     [
+      91.203,
+      4.898,
+      -68.62
+     ],
+     [
+      85.527,
+      4.929,
+      -74.174
+     ],
+     [
+      86.015,
+      4.929,
+      -74.51
+     ],
+     [
+      85.527,
+      4.929,
+      -73.411
+     ],
+     [
+      93.309,
+      4.746,
+      -66.117
+     ],
+     [
+      85.313,
+      4.929,
+      -72.618
+     ],
+     [
+      91.752,
+      4.868,
+      -69.108
+     ],
+     [
+      84.398,
+      4.715,
+      -90.41
+     ],
+     [
+      55.65,
+      5.6,
+      -100.175
+     ],
+     [
+      85.923,
+      4.685,
+      -90.471
+     ],
+     [
+      89.494,
+      4.959,
+      -71.916
+     ],
+     [
+      54.124,
+      5.539,
+      -99.229
+     ],
+     [
+      90.928,
+      4.898,
+      -71.153
+     ],
+     [
+      51.072,
+      5.508,
+      -100.725
+     ],
+     [
+      91.997,
+      4.868,
+      -67.277
+     ],
+     [
+      87.022,
+      4.715,
+      -90.41
+     ],
+     [
+      85.954,
+      4.929,
+      -74.571
+     ],
+     [
+      84.184,
+      4.746,
+      -91.508
+     ],
+     [
+      14.786,
+      6.973,
+      -66.911
+     ],
+     [
+      89.586,
+      4.898,
+      -71.031
+     ],
+     [
+      86.656,
+      4.929,
+      -73.442
+     ],
+     [
+      89.25,
+      4.929,
+      -71.031
+     ],
+     [
+      86.076,
+      4.929,
+      -74.54
+     ],
+     [
+      89.525,
+      4.898,
+      -69.627
+     ],
+     [
+      89.464,
+      4.929,
+      -71.122
+     ],
+     [
+      91.234,
+      4.929,
+      -68.04
+     ],
+     [
+      91.661,
+      4.898,
+      -68.528
+     ],
+     [
+      63.798,
+      5.753,
+      -99.229
+     ],
+     [
+      88.701,
+      4.959,
+      -72.801
+     ],
+     [
+      108.08,
+      2.548,
+      -54.582
+     ],
+     [
+      89.158,
+      4.898,
+      -70.359
+     ],
+     [
+      85.679,
+      4.959,
+      -71.611
+     ],
+     [
+      45.09,
+      6.088,
+      -86.412
+     ],
+     [
+      85.893,
+      4.929,
+      -74.693
+     ],
+     [
+      85.374,
+      4.929,
+      -73.747
+     ],
+     [
+      94.56,
+      4.807,
+      -68.65
+     ],
+     [
+      85.527,
+      4.959,
+      -71.428
+     ],
+     [
+      94.133,
+      4.837,
+      -68.711
+     ],
+     [
+      83.177,
+      4.746,
+      -93.858
+     ],
+     [
+      50.523,
+      5.478,
+      -96.391
+     ],
+     [
+      91.295,
+      4.868,
+      -69.139
+     ],
+     [
+      91.234,
+      4.868,
+      -69.23
+     ],
+     [
+      49.424,
+      5.447,
+      -99.687
+     ],
+     [
+      86.747,
+      4.959,
+      -74.083
+     ],
+     [
+      85.038,
+      4.929,
+      -71.977
+     ],
+     [
+      114.031,
+      -2.915,
+      -33.829
+     ],
+     [
+      93.095,
+      4.746,
+      -66.117
+     ],
+     [
+      93.156,
+      4.807,
+      -69.444
+     ],
+     [
+      64.347,
+      5.753,
+      -99.565
+     ],
+     [
+      99.535,
+      4.288,
+      -64.256
+     ],
+     [
+      94.316,
+      4.593,
+      -64.5
+     ],
+     [
+      93.889,
+      4.654,
+      -65.263
+     ],
+     [
+      87.938,
+      4.929,
+      -70.481
+     ],
+     [
+      89.982,
+      4.898,
+      -68.772
+     ],
+     [
+      91.997,
+      4.837,
+      -70.359
+     ],
+     [
+      89.891,
+      4.898,
+      -68.772
+     ],
+     [
+      57.542,
+      5.661,
+      -98.528
+     ],
+     [
+      87.48,
+      4.959,
+      -72.77
+     ],
+     [
+      86.9,
+      4.959,
+      -74.662
+     ],
+     [
+      60.502,
+      5.692,
+      -101.457
+     ],
+     [
+      84.214,
+      4.746,
+      -87.053
+     ],
+     [
+      45.304,
+      5.356,
+      -100.999
+     ],
+     [
+      64.134,
+      5.753,
+      -98.833
+     ]
+    ],
+    "tier": "observation_cluster",
+    "note": "item ids only; names not joined (no verified TC Item join done here); 9-slot table = candidate pool, not drop rates"
+   },
+   {
+    "treasureRow": 106,
+    "itemIds": [
+     3610,
+     2771,
+     2770,
+     3609,
+     3608,
+     2772
+    ],
+    "positions": [
+     [
+      18.967,
+      15.763,
+      -62.76
+     ],
+     [
+      39.628,
+      8.591,
+      -145.739
+     ],
+     [
+      19.333,
+      15.763,
+      -62.791
+     ],
+     [
+      18.997,
+      15.793,
+      -63.005
+     ],
+     [
+      39.628,
+      8.591,
+      -145.739
+     ],
+     [
+      19.333,
+      15.763,
+      -62.791
+     ],
+     [
+      65.568,
+      3.189,
+      -59.739
+     ],
+     [
+      65.568,
+      3.189,
+      -59.739
+     ],
+     [
+      19.181,
+      15.763,
+      -62.791
+     ],
+     [
+      19.089,
+      15.763,
+      -62.821
+     ]
+    ],
+    "tier": "observation_cluster",
+    "note": "item ids only; names not joined (no verified TC Item join done here); 9-slot table = candidate pool, not drop rates"
+   },
+   {
+    "treasureRow": 107,
+    "itemIds": [
+     3122,
+     3124,
+     3123,
+     3380,
+     3381,
+     3382
+    ],
+    "positions": [
+     [
+      19.272,
+      15.763,
+      -62.913
+     ],
+     [
+      19.333,
+      15.763,
+      -62.791
+     ],
+     [
+      65.568,
+      3.189,
+      -59.739
+     ],
+     [
+      19.333,
+      15.763,
+      -62.791
+     ],
+     [
+      65.568,
+      3.189,
+      -59.739
+     ],
+     [
+      39.628,
+      8.591,
+      -145.739
+     ],
+     [
+      39.628,
+      8.591,
+      -145.739
+     ]
+    ],
+    "tier": "observation_cluster",
+    "note": "item ids only; names not joined (no verified TC Item join done here); 9-slot table = candidate pool, not drop rates"
+   },
+   {
+    "treasureRow": 108,
+    "itemIds": [
+     4458,
+     4461,
+     4463,
+     9382,
+     4460,
+     4457,
+     4462,
+     4464,
+     4459
+    ],
+    "positions": [
+     [
+      19.333,
+      15.763,
+      -62.791
+     ],
+     [
+      19.333,
+      15.763,
+      -62.791
+     ],
+     [
+      39.628,
+      8.591,
+      -145.739
+     ]
+    ],
+    "tier": "observation_cluster",
+    "note": "item ids only; names not joined (no verified TC Item join done here); 9-slot table = candidate pool, not drop rates"
+   },
+   {
+    "treasureRow": 109,
+    "itemIds": [
+     31476,
+     31475,
+     31472,
+     38472,
+     31471,
+     31473,
+     31477,
+     31469,
+     31479
+    ],
+    "positions": [
+     [
+      113.97,
+      -3.189,
+      -25.681
+     ],
+     [
+      113.97,
+      -3.189,
+      -25.681
+     ],
+     [
+      113.97,
+      -3.189,
+      -25.681
+     ],
+     [
+      113.97,
+      -3.189,
+      -25.681
+     ]
+    ],
+    "tier": "observation_cluster",
+    "note": "item ids only; names not joined (no verified TC Item join done here); 9-slot table = candidate pool, not drop rates"
+   },
+   {
+    "treasureRow": 110,
+    "itemIds": [
+     2770,
+     2772,
+     3610,
+     2771,
+     3609,
+     3608
+    ],
+    "positions": [
+     [
+      -15.183,
+      5.722,
+      -92.851
+     ],
+     [
+      -15.183,
+      5.722,
+      -92.851
+     ],
+     [
+      -15.183,
+      5.722,
+      -92.851
+     ],
+     [
+      -15.183,
+      5.722,
+      -92.851
+     ]
+    ],
+    "tier": "observation_cluster",
+    "note": "item ids only; names not joined (no verified TC Item join done here); 9-slot table = candidate pool, not drop rates"
+   },
+   {
+    "treasureRow": 111,
+    "itemIds": [
+     3123,
+     3381,
+     3124,
+     3382,
+     3380,
+     3122
+    ],
+    "positions": [
+     [
+      -113.268,
+      -1.419,
+      -51.011
+     ],
+     [
+      -113.268,
+      -1.419,
+      -51.011
+     ],
+     [
+      -113.268,
+      -1.419,
+      -51.011
+     ],
+     [
+      -113.268,
+      -1.419,
+      -51.011
+     ]
+    ],
+    "tier": "observation_cluster",
+    "note": "item ids only; names not joined (no verified TC Item join done here); 9-slot table = candidate pool, not drop rates"
+   },
+   {
+    "treasureRow": 112,
+    "itemIds": [
+     3840,
+     31472,
+     31479,
+     38472,
+     31475,
+     38653,
+     31477,
+     31470,
+     31469
+    ],
+    "positions": [
+     [
+      -18.723,
+      35.477,
+      -234.852
+     ],
+     [
+      -18.723,
+      35.5,
+      -234.841
+     ],
+     [
+      -18.723,
+      35.477,
+      -234.852
+     ],
+     [
+      -18.723,
+      35.477,
+      -234.852
+     ],
+     [
+      -18.723,
+      35.477,
+      -234.852
+     ],
+     [
+      -18.723,
+      35.5,
+      -234.841
+     ]
+    ],
+    "tier": "observation_cluster",
+    "note": "item ids only; names not joined (no verified TC Item join done here); 9-slot table = candidate pool, not drop rates"
+   }
+  ],
+  "crossCheck": [
+   {
+    "instanceId": 4002563,
+    "treasureRow": 105,
+    "positionMatch": false
+   },
+   {
+    "instanceId": 4002576,
+    "treasureRow": 108,
+    "positionMatch": false
+   },
+   {
+    "instanceId": 4002593,
+    "treasureRow": 109,
+    "positionMatch": true
+   },
+   {
+    "instanceId": 4002596,
+    "treasureRow": 110,
+    "positionMatch": true
+   },
+   {
+    "instanceId": 4002604,
+    "treasureRow": 111,
+    "positionMatch": true
+   },
+   {
+    "instanceId": 4002566,
+    "treasureRow": 106,
+    "positionMatch": false
+   },
+   {
+    "instanceId": 4002572,
+    "treasureRow": 107,
+    "positionMatch": false
+   },
+   {
+    "instanceId": 4002613,
+    "treasureRow": 112,
+    "positionMatch": true
+   }
+  ]
+ },
+ "exit": {
+  "observedExitObjects": [
+   {
+    "eobjBase": 2000139,
+    "tcName": "退出點",
+    "position": [
+     -11.874,
+     35.5,
+     -235.032
+    ],
+    "tier": "observation_cluster"
+   }
+  ],
+  "layoutExitMarkers": [],
+  "note": "EObj base 2000139 is the exit object (TC name 退出點, read from EObjName). Not present in the baked markers of s1d1/f1d1/w1d1; instanced exit position: see observed rows (empty = unknown-to-measure)"
+ },
+ "rooms": [
+  {
+   "roomId": "LVD_BNPC_03",
+   "idRule": "encounter layer name (client layer name from the legacy export)",
+   "centroid": [
+    11.747,
+    16.78,
+    -125.113
+   ],
+   "bbox": [
+    [
+     -66.656,
+     -1.703,
+     -236.747
+    ],
+    [
+     110.317,
+     33.913,
+     2.589
+    ]
+   ],
+   "placeName": null,
+   "monsterGroups": [
+    "1041.ambient.1300.422",
+    "1041.ambient.1298.420",
+    "1041.ambient.1299.421"
+   ]
+  },
+  {
+   "roomId": "LVD_BNPC_02",
+   "idRule": "encounter layer name (client layer name from the legacy export)",
+   "centroid": [
+    15.526,
+    2.641,
+    -50.768
+   ],
+   "bbox": [
+    [
+     -112.3,
+     -3.185,
+     -235.27
+    ],
+    [
+     119.005,
+     35.283,
+     34.816
+    ]
+   ],
+   "placeName": null,
+   "monsterGroups": [
+    "1041.ambient.1383.1064",
+    "1041.ambient.1280.423",
+    "1041.ambient.1285.991",
+    "1041.ambient.1286.427",
+    "1041.ambient.1284.990",
+    "1041.ambient.1283.426",
+    "1041.ambient.1281.424",
+    "1041.ambient.1279.428",
+    "1041.ambient.1279.429",
+    "1041.ambient.1279.989",
+    "1041.ambient.1282.425"
+   ]
+  },
+  {
+   "roomId": "LVD_BNPC_01",
+   "idRule": "encounter layer name (client layer name from the legacy export)",
+   "centroid": [
+    -23.009,
+    4.33,
+    -35.327
+   ],
+   "bbox": [
+    [
+     -159.869,
+     -2.182,
+     -178.535
+    ],
+    [
+     108.298,
+     20.67,
+     125.292
+    ]
+   ],
+   "placeName": null,
+   "monsterGroups": [
+    "1041.ambient.1288.1042",
+    "1041.ambient.1289.1043",
+    "1041.ambient.1287.1041",
+    "1041.ambient.1291.1046",
+    "1041.ambient.1297.1051",
+    "1041.ambient.1295.1049",
+    "1041.ambient.1292.1045",
+    "1041.ambient.1294.1048",
+    "1041.ambient.1290.1044",
+    "1041.ambient.1296.1050",
+    "1041.ambient.1293.1047"
+   ]
+  }
+ ],
+ "monsterGroups": [
+  {
+   "groupKey": "1041.ambient.1300.422",
+   "placement": {
+    "bnpcNameId": 1300,
+    "tcName": "不戰自勝的布雷福洛克斯",
+    "level": [
+     20,
+     20
+    ],
+    "count": 2,
+    "layers": [
+     "LVD_BNPC_03"
+    ],
+    "points": [
+     {
+      "instanceId": 4102292,
+      "position": [
+       4.996,
+       5.768,
+       -68.458
+      ],
+      "rotationRad": -0.8745,
+      "layer": "LVD_BNPC_03",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 4107001,
+      "position": [
+       -65.795,
+       33.689,
+       -234.933
+      ],
+      "rotationRad": 1.5708,
+      "layer": "LVD_BNPC_03",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1041.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 422,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     422
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1041.ambient.1383.1064",
+   "placement": {
+    "bnpcNameId": 1383,
+    "tcName": "令人不適的水泡",
+    "level": [
+     32,
+     32
+    ],
+    "count": 1,
+    "layers": [
+     "LVD_BNPC_02"
+    ],
+    "points": [
+     {
+      "instanceId": 4107077,
+      "position": [
+       -108.938,
+       -2.123,
+       -26.876
+      ],
+      "rotationRad": -0.0,
+      "layer": "LVD_BNPC_02",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1041.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 1064,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     1064
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1041.ambient.1298.420",
+   "placement": {
+    "bnpcNameId": 1298,
+    "tcName": "哥布林尋路人",
+    "level": [
+     15,
+     15
+    ],
+    "count": 1,
+    "layers": [
+     "LVD_BNPC_03"
+    ],
+    "points": [
+     {
+      "instanceId": 4102288,
+      "position": [
+       110.317,
+       -1.703,
+       2.589
+      ],
+      "rotationRad": 0.1717,
+      "layer": "LVD_BNPC_03",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1041.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 420,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     420
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1041.ambient.1299.421",
+   "placement": {
+    "bnpcNameId": 1299,
+    "tcName": "哥布林尋路人",
+    "level": [
+     15,
+     15
+    ],
+    "count": 6,
+    "layers": [
+     "LVD_BNPC_03"
+    ],
+    "points": [
+     {
+      "instanceId": 4000410,
+      "position": [
+       65.577,
+       3.146,
+       -59.711
+      ],
+      "rotationRad": 0.1379,
+      "layer": "LVD_BNPC_03",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 4000412,
+      "position": [
+       39.656,
+       8.596,
+       -145.728
+      ],
+      "rotationRad": -1.2189,
+      "layer": "LVD_BNPC_03",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 4000414,
+      "position": [
+       19.354,
+       15.795,
+       -62.766
+      ],
+      "rotationRad": 1.569,
+      "layer": "LVD_BNPC_03",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 4106998,
+      "position": [
+       -66.656,
+       33.495,
+       -236.747
+      ],
+      "rotationRad": 1.5708,
+      "layer": "LVD_BNPC_03",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 4107000,
+      "position": [
+       -66.65,
+       33.913,
+       -233.084
+      ],
+      "rotationRad": 1.5705,
+      "layer": "LVD_BNPC_03",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 4155136,
+      "position": [
+       64.922,
+       18.324,
+       -87.181
+      ],
+      "rotationRad": -0.9076,
+      "layer": "LVD_BNPC_03",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1041.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 421,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     421
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1041.ambient.1280.423",
+   "placement": {
+    "bnpcNameId": 1280,
+    "tcName": "大黃鵜鶘",
+    "level": [
+     32,
+     32
+    ],
+    "count": 1,
+    "layers": [
+     "LVD_BNPC_02"
+    ],
+    "points": [
+     {
+      "instanceId": 3992765,
+      "position": [
+       113.552,
+       -2.835,
+       -17.77
+      ],
+      "rotationRad": -0.1487,
+      "layer": "LVD_BNPC_02",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1041.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 423,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     423
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1041.ambient.1288.1042",
+   "placement": {
+    "bnpcNameId": 1288,
+    "tcName": "接雨食腐獸",
+    "level": [
+     32,
+     32
+    ],
+    "count": 1,
+    "layers": [
+     "LVD_BNPC_01"
+    ],
+    "points": [
+     {
+      "instanceId": 3977676,
+      "position": [
+       100.99,
+       0.436,
+       22.582
+      ],
+      "rotationRad": 1.1899,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1041.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 1042,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     1042
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1041.ambient.1289.1043",
+   "placement": {
+    "bnpcNameId": 1289,
+    "tcName": "描色蜂鳥",
+    "level": [
+     32,
+     32
+    ],
+    "count": 9,
+    "layers": [
+     "LVD_BNPC_01"
+    ],
+    "points": [
+     {
+      "instanceId": 3977672,
+      "position": [
+       97.52,
+       0.288,
+       13.748
+      ],
+      "rotationRad": 1.1329,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3977673,
+      "position": [
+       108.298,
+       0.294,
+       17.258
+      ],
+      "rotationRad": -0.8585,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3992762,
+      "position": [
+       52.448,
+       1.109,
+       17.062
+      ],
+      "rotationRad": 1.1196,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3992763,
+      "position": [
+       61.445,
+       1.054,
+       16.848
+      ],
+      "rotationRad": -0.7262,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3992786,
+      "position": [
+       -73.746,
+       -0.857,
+       28.139
+      ],
+      "rotationRad": 1.4285,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3992787,
+      "position": [
+       -49.112,
+       -1.615,
+       40.973
+      ],
+      "rotationRad": 1.4285,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 4214237,
+      "position": [
+       76.918,
+       0.092,
+       52.323
+      ],
+      "rotationRad": 1.1196,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 4332702,
+      "position": [
+       -81.731,
+       -0.815,
+       79.152
+      ],
+      "rotationRad": -0.7834,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 4332703,
+      "position": [
+       -81.321,
+       -1.326,
+       67.602
+      ],
+      "rotationRad": -0.0,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1041.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 1043,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     1043
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1041.ambient.1285.991",
+   "placement": {
+    "bnpcNameId": 1285,
+    "tcName": "暴風雷蛟",
+    "level": [
+     32,
+     32
+    ],
+    "count": 1,
+    "layers": [
+     "LVD_BNPC_02"
+    ],
+    "points": [
+     {
+      "instanceId": 4102303,
+      "position": [
+       5.329,
+       5.756,
+       -67.966
+      ],
+      "rotationRad": -0.9031,
+      "layer": "LVD_BNPC_02",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1041.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 991,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     991
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1041.ambient.1287.1041",
+   "placement": {
+    "bnpcNameId": 1287,
+    "tcName": "水地嬰猴",
+    "level": [
+     32,
+     32
+    ],
+    "count": 3,
+    "layers": [
+     "LVD_BNPC_01"
+    ],
+    "points": [
+     {
+      "instanceId": 3992793,
+      "position": [
+       -55.192,
+       -0.046,
+       125.292
+      ],
+      "rotationRad": 0.883,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 4186437,
+      "position": [
+       86.06,
+       -0.952,
+       47.999
+      ],
+      "rotationRad": 0.9528,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 4186440,
+      "position": [
+       56.333,
+       1.279,
+       26.137
+      ],
+      "rotationRad": -0.0248,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1041.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 1041,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     1041
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1041.ambient.1286.427",
+   "placement": {
+    "bnpcNameId": 1286,
+    "tcName": "水棲蠑螈",
+    "level": [
+     32,
+     32
+    ],
+    "count": 1,
+    "layers": [
+     "LVD_BNPC_02"
+    ],
+    "points": [
+     {
+      "instanceId": 3997806,
+      "position": [
+       -110.222,
+       -2.123,
+       -33.576
+      ],
+      "rotationRad": 0.1958,
+      "layer": "LVD_BNPC_02",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1041.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 427,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     427
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1041.ambient.1291.1046",
+   "placement": {
+    "bnpcNameId": 1291,
+    "tcName": "泥沼雷蛟",
+    "level": [
+     32,
+     32
+    ],
+    "count": 3,
+    "layers": [
+     "LVD_BNPC_01"
+    ],
+    "points": [
+     {
+      "instanceId": 3977766,
+      "position": [
+       -106.837,
+       20.67,
+       -178.535
+      ],
+      "rotationRad": -1.072,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3977773,
+      "position": [
+       -66.568,
+       16.408,
+       -155.58
+      ],
+      "rotationRad": 0.6027,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3992769,
+      "position": [
+       87.938,
+       4.959,
+       -71.428
+      ],
+      "rotationRad": -1.4667,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1041.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 1046,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     1046
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1041.ambient.1297.1051",
+   "placement": {
+    "bnpcNameId": 1297,
+    "tcName": "深林夸爾",
+    "level": [
+     32,
+     32
+    ],
+    "count": 1,
+    "layers": [
+     "LVD_BNPC_01"
+    ],
+    "points": [
+     {
+      "instanceId": 3977776,
+      "position": [
+       -159.869,
+       6.332,
+       -124.01
+      ],
+      "rotationRad": 1.3129,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1041.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 1051,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     1051
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1041.ambient.1295.1049",
+   "placement": {
+    "bnpcNameId": 1295,
+    "tcName": "濕地陸魚",
+    "level": [
+     32,
+     32
+    ],
+    "count": 10,
+    "layers": [
+     "LVD_BNPC_01"
+    ],
+    "points": [
+     {
+      "instanceId": 3992779,
+      "position": [
+       -51.763,
+       -2.182,
+       -3.09
+      ],
+      "rotationRad": 1.5242,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3992780,
+      "position": [
+       -20.953,
+       -2.123,
+       -12.25
+      ],
+      "rotationRad": 1.3744,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3997341,
+      "position": [
+       -57.488,
+       -2.182,
+       -7.865
+      ],
+      "rotationRad": -0.0,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 4214272,
+      "position": [
+       -5.478,
+       -2.182,
+       16.556
+      ],
+      "rotationRad": 0.9219,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 4214276,
+      "position": [
+       -93.821,
+       -2.182,
+       57.41
+      ],
+      "rotationRad": 1.2605,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 4214277,
+      "position": [
+       -64.426,
+       -2.182,
+       58.595
+      ],
+      "rotationRad": 1.4195,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 4214278,
+      "position": [
+       -91.035,
+       -2.182,
+       13.468
+      ],
+      "rotationRad": 0.8944,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 4214279,
+      "position": [
+       -110.32,
+       -2.182,
+       25.453
+      ],
+      "rotationRad": 0.8685,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 4332698,
+      "position": [
+       -79.851,
+       -2.182,
+       -9.788
+      ],
+      "rotationRad": -0.0,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 4332709,
+      "position": [
+       -116.898,
+       -2.182,
+       8.203
+      ],
+      "rotationRad": -0.0,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1041.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 1049,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     1049
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1041.ambient.1284.990",
+   "placement": {
+    "bnpcNameId": 1284,
+    "tcName": "獄炎火蛟",
+    "level": [
+     32,
+     32
+    ],
+    "count": 1,
+    "layers": [
+     "LVD_BNPC_02"
+    ],
+    "points": [
+     {
+      "instanceId": 4102301,
+      "position": [
+       -9.102,
+       5.742,
+       -91.093
+      ],
+      "rotationRad": 0.5758,
+      "layer": "LVD_BNPC_02",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1041.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 990,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     990
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1041.ambient.1292.1045",
+   "placement": {
+    "bnpcNameId": 1292,
+    "tcName": "白燼火蛟",
+    "level": [
+     32,
+     32
+    ],
+    "count": 4,
+    "layers": [
+     "LVD_BNPC_01"
+    ],
+    "points": [
+     {
+      "instanceId": 3977762,
+      "position": [
+       -77.074,
+       14.512,
+       -125.274
+      ],
+      "rotationRad": -0.3377,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3977774,
+      "position": [
+       -95.263,
+       20.629,
+       -175.365
+      ],
+      "rotationRad": 0.4897,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3992803,
+      "position": [
+       -116.258,
+       12.955,
+       -134.935
+      ],
+      "rotationRad": 0.5198,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3997317,
+      "position": [
+       40.085,
+       5.569,
+       -107.683
+      ],
+      "rotationRad": -0.5272,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1041.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 1045,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     1045
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1041.ambient.1283.426",
+   "placement": {
+    "bnpcNameId": 1283,
+    "tcName": "紫背魔鳥",
+    "level": [
+     32,
+     32
+    ],
+    "count": 1,
+    "layers": [
+     "LVD_BNPC_02"
+    ],
+    "points": [
+     {
+      "instanceId": 4102276,
+      "position": [
+       107.943,
+       -3.062,
+       -25.529
+      ],
+      "rotationRad": -0.0,
+      "layer": "LVD_BNPC_02",
+      "wanderRadiusRaw": 2,
+      "respawnRaw": 120
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1041.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 426,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     426
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1041.ambient.1281.424",
+   "placement": {
+    "bnpcNameId": 1281,
+    "tcName": "藍背魔鳥",
+    "level": [
+     32,
+     32
+    ],
+    "count": 1,
+    "layers": [
+     "LVD_BNPC_02"
+    ],
+    "points": [
+     {
+      "instanceId": 4102260,
+      "position": [
+       113.537,
+       -3.185,
+       -25.684
+      ],
+      "rotationRad": -0.0,
+      "layer": "LVD_BNPC_02",
+      "wanderRadiusRaw": 2,
+      "respawnRaw": 120
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1041.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 424,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     424
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1041.ambient.1294.1048",
+   "placement": {
+    "bnpcNameId": 1294,
+    "tcName": "衝浪水蜥",
+    "level": [
+     32,
+     32
+    ],
+    "count": 7,
+    "layers": [
+     "LVD_BNPC_01"
+    ],
+    "points": [
+     {
+      "instanceId": 3997347,
+      "position": [
+       -106.279,
+       -1.633,
+       -5.081
+      ],
+      "rotationRad": -0.0,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 4214240,
+      "position": [
+       -61.707,
+       -2.182,
+       -18.011
+      ],
+      "rotationRad": 0.7178,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 4214283,
+      "position": [
+       -24.125,
+       -2.182,
+       16.922
+      ],
+      "rotationRad": -0.5308,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 4214284,
+      "position": [
+       -15.702,
+       -2.182,
+       28.733
+      ],
+      "rotationRad": 0.8653,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 4332695,
+      "position": [
+       -34.836,
+       -2.182,
+       -16.745
+      ],
+      "rotationRad": -0.0,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 4332696,
+      "position": [
+       -31.08,
+       -2.182,
+       -2.894
+      ],
+      "rotationRad": -0.7834,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 4332699,
+      "position": [
+       -76.227,
+       -2.182,
+       3.851
+      ],
+      "rotationRad": -0.7834,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1041.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 1048,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     1048
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1041.ambient.1290.1044",
+   "placement": {
+    "bnpcNameId": 1290,
+    "tcName": "逐星跳蜥",
+    "level": [
+     32,
+     32
+    ],
+    "count": 18,
+    "layers": [
+     "LVD_BNPC_01"
+    ],
+    "points": [
+     {
+      "instanceId": 3977691,
+      "position": [
+       78.213,
+       4.929,
+       -99.462
+      ],
+      "rotationRad": 1.2397,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3977692,
+      "position": [
+       80.103,
+       4.723,
+       -104.218
+      ],
+      "rotationRad": -0.3982,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3977696,
+      "position": [
+       32.425,
+       8.591,
+       -148.18
+      ],
+      "rotationRad": 1.093,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3977697,
+      "position": [
+       37.186,
+       8.596,
+       -150.469
+      ],
+      "rotationRad": 0.5646,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3977698,
+      "position": [
+       33.707,
+       8.596,
+       -143.175
+      ],
+      "rotationRad": 1.2361,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3977699,
+      "position": [
+       23.117,
+       15.952,
+       -66.331
+      ],
+      "rotationRad": -0.726,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3977700,
+      "position": [
+       22.934,
+       15.64,
+       -58.641
+      ],
+      "rotationRad": -0.7655,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3977701,
+      "position": [
+       25.742,
+       15.794,
+       -62.974
+      ],
+      "rotationRad": -1.5066,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3977704,
+      "position": [
+       61.173,
+       3.25,
+       -64.866
+      ],
+      "rotationRad": 0.4674,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3977705,
+      "position": [
+       68.711,
+       3.189,
+       -64.744
+      ],
+      "rotationRad": -0.3179,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3977761,
+      "position": [
+       -70.105,
+       14.825,
+       -124.755
+      ],
+      "rotationRad": -0.5686,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3977763,
+      "position": [
+       -81.197,
+       15.044,
+       -130.498
+      ],
+      "rotationRad": -0.6021,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3977768,
+      "position": [
+       -45.843,
+       17.989,
+       -137.55
+      ],
+      "rotationRad": -1.1445,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3977769,
+      "position": [
+       -65.924,
+       16.352,
+       -148.533
+      ],
+      "rotationRad": -0.0905,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3992800,
+      "position": [
+       -116.635,
+       16.292,
+       -147.609
+      ],
+      "rotationRad": 0.8099,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3992801,
+      "position": [
+       -105.815,
+       16.401,
+       -141.775
+      ],
+      "rotationRad": 0.5846,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3997318,
+      "position": [
+       37.949,
+       5.539,
+       -98.375
+      ],
+      "rotationRad": -0.6075,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3997319,
+      "position": [
+       46.83,
+       5.417,
+       -102.8
+      ],
+      "rotationRad": 1.4545,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1041.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 1044,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     1044
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1041.ambient.1279.428",
+   "placement": {
+    "bnpcNameId": 1279,
+    "tcName": "阿傑特",
+    "level": [
+     32,
+     32
+    ],
+    "count": 1,
+    "layers": [
+     "LVD_BNPC_02"
+    ],
+    "points": [
+     {
+      "instanceId": 3977791,
+      "position": [
+       -27.269,
+       35.283,
+       -235.27
+      ],
+      "rotationRad": -1.4439,
+      "layer": "LVD_BNPC_02",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1041.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy; base DIFFERS from observed bases [429, 989, 9020, 14533] (stale legacy base: bind by name)"
+   },
+   "model": {
+    "bnpcBase": 428,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     429,
+     989,
+     9020,
+     14533
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1041.ambient.1279.429",
+   "placement": {
+    "bnpcNameId": 1279,
+    "tcName": "阿傑特",
+    "level": [
+     32,
+     32
+    ],
+    "count": 1,
+    "layers": [
+     "LVD_BNPC_02"
+    ],
+    "points": [
+     {
+      "instanceId": 3977798,
+      "position": [
+       -112.3,
+       -2.182,
+       -43.974
+      ],
+      "rotationRad": 0.2529,
+      "layer": "LVD_BNPC_02",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1041.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 429,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     429,
+     989,
+     9020,
+     14533
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1041.ambient.1279.989",
+   "placement": {
+    "bnpcNameId": 1279,
+    "tcName": "阿傑特",
+    "level": [
+     32,
+     32
+    ],
+    "count": 1,
+    "layers": [
+     "LVD_BNPC_02"
+    ],
+    "points": [
+     {
+      "instanceId": 3992822,
+      "position": [
+       79.249,
+       0.821,
+       34.816
+      ],
+      "rotationRad": -0.136,
+      "layer": "LVD_BNPC_02",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1041.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 989,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     429,
+     989,
+     9020,
+     14533
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1041.ambient.1282.425",
+   "placement": {
+    "bnpcNameId": 1282,
+    "tcName": "青背魔鳥",
+    "level": [
+     32,
+     32
+    ],
+    "count": 1,
+    "layers": [
+     "LVD_BNPC_02"
+    ],
+    "points": [
+     {
+      "instanceId": 4102269,
+      "position": [
+       119.005,
+       -3.037,
+       -25.528
+      ],
+      "rotationRad": -0.0,
+      "layer": "LVD_BNPC_02",
+      "wanderRadiusRaw": 2,
+      "respawnRaw": 120
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1041.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 425,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     425
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1041.ambient.1296.1050",
+   "placement": {
+    "bnpcNameId": 1296,
+    "tcName": "青背魔鳥",
+    "level": [
+     32,
+     32
+    ],
+    "count": 2,
+    "layers": [
+     "LVD_BNPC_01"
+    ],
+    "points": [
+     {
+      "instanceId": 3992795,
+      "position": [
+       -58.457,
+       -0.046,
+       119.707
+      ],
+      "rotationRad": -0.8206,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3992796,
+      "position": [
+       17.227,
+       -0.046,
+       75.486
+      ],
+      "rotationRad": -1.4034,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1041.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "legacy-only, unverified for 7.3 (name never observed in this territory): not placed by the runtime builder"
+   },
+   "model": {
+    "bnpcBase": 1050,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  },
+  {
+   "groupKey": "1041.ambient.1293.1047",
+   "placement": {
+    "bnpcNameId": 1293,
+    "tcName": "龍蜥蜴",
+    "level": [
+     32,
+     32
+    ],
+    "count": 2,
+    "layers": [
+     "LVD_BNPC_01"
+    ],
+    "points": [
+     {
+      "instanceId": 3992785,
+      "position": [
+       -62.909,
+       -0.327,
+       35.667
+      ],
+      "rotationRad": 1.4285,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     },
+     {
+      "instanceId": 3997350,
+      "position": [
+       -102.037,
+       -1.389,
+       8.713
+      ],
+      "rotationRad": 0.4265,
+      "layer": "LVD_BNPC_01",
+      "wanderRadiusRaw": 6,
+      "respawnRaw": 120
+     }
+    ],
+    "evidence": {
+     "source": "encounters/1041.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+     "tier": "legacy_layout_candidate"
+    },
+    "status": "placement legacy+observed (base agrees)"
+   },
+   "model": {
+    "bnpcBase": 1047,
+    "baseTier": "legacy_layout_candidate",
+    "observedBasesForThisName": [
+     1047
+    ],
+    "modelChara": null,
+    "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+   }
+  }
+ ],
+ "observedOnlyNames": [
+  {
+   "bnpcNameId": 541,
+   "tcName": "木人",
+   "bnpcBase": 11744,
+   "rows": 6,
+   "centroid": [
+    94.277,
+    -0.687,
+    53.283
+   ],
+   "bbox": [
+    [
+     70.633,
+     -1.252,
+     41.998
+    ],
+    [
+     123.133,
+     0.676,
+     66.142
+    ]
+   ],
+   "samples": [
+    [
+     92.66,
+     -0.95,
+     50.91
+    ],
+    [
+     94.57,
+     -0.93,
+     55.31
+    ],
+    [
+     96.13,
+     -1.25,
+     52.79
+    ],
+    [
+     123.13,
+     -1.22,
+     66.14
+    ],
+    [
+     70.63,
+     0.68,
+     52.55
+    ],
+    [
+     88.54,
+     -0.45,
+     42.0
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
+  }
+ ],
+ "excludedByBuilder": [
+  {
+   "reason": "training_dummy_by_name",
+   "pairs": [
+    {
+     "bnpcBase": 11744,
+     "bnpcNameId": 541,
+     "tcName": "木人",
+     "rows": 6
+    }
+   ]
+  }
+ ],
+ "bosses": [
+  {
+   "role": "final",
+   "bnpcNameId": 1279,
+   "tcName": "阿傑特",
+   "placementGroups": [
+    "1041.ambient.1279.428",
+    "1041.ambient.1279.429",
+    "1041.ambient.1279.989"
+   ],
+   "placementBaseCandidates": [
+    428,
+    429,
+    989
+   ],
+   "observedBases": {
+    "989": 2,
+    "429": 10,
+    "9020": 16,
+    "14533": 9
+   },
+   "bossMod": null,
+   "mechanics": "none: no BossMod module and no local AI source; boss-pack candidate from layer name / pack hint only (INFERRED)"
+  }
+ ],
+ "gaps": [
+  "arrival PopRange, start/commence positions and wall/door EObj states are unknown-to-measure"
+ ],
+ "counts": {
+  "monsterGroups": 25,
+  "monsterPoints": 80,
+  "rooms": 3,
+  "eventObjects": 22,
+  "eventNpcs": 5,
+  "popRanges": 12,
+  "coffersInLayout": 11,
+  "coffersMatchedToObservation": 4,
+  "coffersLayoutOnly": 3,
+  "observedLootTables": 8,
+  "bosses": 1,
+  "bossMechanics": 0,
+  "observedOnlyNames": 1,
+  "legacyOnlyUnverifiedGroups": 1
+ },
+ "akuEventObjectBaseCounts": {
+  "2000700": {
+   "n": 4,
+   "tcName": "捷徑"
+  },
+  "2001462": {
+   "n": 4,
+   "tcName": "避難地正門"
+  },
+  "2001463": {
+   "n": 4,
+   "tcName": "避難地內門"
+  },
+  "2001461": {
+   "n": 4,
+   "tcName": null
+  },
+  "2001464": {
+   "n": 4,
+   "tcName": "避難地暗門"
+  },
+  "2001466": {
+   "n": 4,
+   "tcName": "野營地內門"
+  },
+  "2001465": {
+   "n": 4,
+   "tcName": "野營地正門"
+  },
+  "2000139": {
+   "n": 4,
+   "tcName": "退出點"
+  },
+  "2000182": {
+   "n": 3,
+   "tcName": null
+  },
+  "2001585": {
+   "n": 3,
+   "tcName": null
+  },
+  "2001584": {
+   "n": 3,
+   "tcName": null
+  },
+  "2001587": {
+   "n": 3,
+   "tcName": null
+  },
+  "2001586": {
+   "n": 3,
+   "tcName": null
+  },
+  "2001589": {
+   "n": 3,
+   "tcName": null
+  },
+  "2001588": {
+   "n": 3,
+   "tcName": null
+  },
+  "2002735": {
+   "n": 3,
+   "tcName": null
+  },
+  "2002872": {
+   "n": 3,
+   "tcName": null
+  },
+  "2011343": {
+   "n": 3,
+   "tcName": "捷徑"
+  }
+ },
+ "akuEventObjectNote": "AkuTrack EventObj rows are repeated observations (keys, firesand are item-like objects at varying positions): cross-check only, never placements",
+ "entrance": {
+  "tier": "INFERRED",
+  "marker": {
+   "kind": "IC.LGBEventRange EventRange marker",
+   "instanceId": 3998421,
+   "layer": "LVD_gimmick_01",
+   "position": [
+    146.4444,
+    -1.7636,
+    64.946
+   ],
+   "scale": [
+    4,
+    3,
+    1
+   ],
+   "enabledInLayout": false,
+   "tier": "client_layout"
+  },
+  "nearbyShortcuts": [
+   {
+    "instanceId": 4086914,
+    "tcName": "捷徑",
+    "distance": 33.7
+   }
+  ],
+  "nearestPopRange": {
+   "instanceId": 11438223,
+   "position": [
+    82.7236,
+    0.7645,
+    27.4696
+   ],
+   "distance": 73.97
+  },
+  "note": "INFERRED entrance side: not measured. Use as the arrival candidate only; the client's PopRange pick (InitZone @0xc) is unknown-to-measure (M4).",
+  "distanceToExitObject": 341.2
+ }
+}

@@ -1,0 +1,357 @@
+{
+ "schema": 1,
+ "status": "E27-handover TRIAL data (switch OF_QUEST_TRADE_MULTI=1 on both sides, default off; needs OF_QUEST_ALLOW_HANDOVER=1 and OF_SCENES_NEW=1). Engineering data: nothing was played in the client.",
+ "generatedBy": "work/e26/tools/build_trade_multi.py",
+ "token": "hand-over-multi",
+ "quests": [
+  {
+   "questId": 66207,
+   "name": "美味的慰勞品",
+   "status": "PILOT (hand-over is its only capability)",
+   "evidence": "definitions-e25d.json + scenes/66207.json (client-lua-static eventItemVars)",
+   "trial": true,
+   "items": [
+    {
+     "eventItemId": 2000463,
+     "name": "黃昏捲餅"
+    }
+   ],
+   "trades": [
+    {
+     "seq": 1,
+     "mode": "per-npc",
+     "counter": "UI8AH",
+     "need": 3,
+     "itemVar": "UI8CH",
+     "npcs": [
+      {
+       "enpc": 1004599,
+       "name": "嚴肅的銀胄團衛兵",
+       "tradeScene": 1,
+       "afterScene": 2,
+       "perTrade": 1,
+       "placed": true,
+       "confidence": "order-dp"
+      },
+      {
+       "enpc": 1004600,
+       "name": "認真的銀胄團衛兵",
+       "tradeScene": 4,
+       "afterScene": 5,
+       "perTrade": 1,
+       "placed": true,
+       "confidence": "order-dp"
+      },
+      {
+       "enpc": 1004601,
+       "name": "忠實的銀胄團衛兵",
+       "tradeScene": 7,
+       "afterScene": 8,
+       "perTrade": 1,
+       "placed": true,
+       "confidence": "order-dp"
+      }
+     ],
+     "basis": "definitions-e25d.json step 1 targetEnpc + ToDo UI8AH; scenes/66207.json item-hand-over interactions"
+    }
+   ],
+   "seeds": [
+    {
+     "seq": 1,
+     "var": "UI8CH",
+     "count": 3,
+     "basis": "INFERRED: 3 NPCs x 1; ToDo counterMax 3"
+    },
+    {
+     "seq": 255,
+     "var": "UI8CL",
+     "count": 0,
+     "basis": "client-lua-static eventItemVars; nothing left after the last trade"
+    }
+   ],
+   "scenePatch": null
+  },
+  {
+   "questId": 65856,
+   "name": "成功的兩面",
+   "status": "data row; not offered: also closed by quest-battle and not in station-trial.json (spec A-8); seq 3 has no scene (stops there)",
+   "evidence": "definitions-e25d.json + scenes/65856.json (client-lua-static eventItemVars)",
+   "trial": true,
+   "items": [
+    {
+     "eventItemId": 2000239,
+     "name": "可愛的生薑餅乾"
+    }
+   ],
+   "trades": [
+    {
+     "seq": 2,
+     "mode": "per-npc",
+     "counter": "UI8AH",
+     "need": 4,
+     "itemVar": "UI8CL",
+     "npcs": [
+      {
+       "enpc": 1002948,
+       "name": "貧窮的小孩",
+       "tradeScene": 3,
+       "afterScene": 4,
+       "perTrade": 1,
+       "placed": true,
+       "confidence": "structure"
+      },
+      {
+       "enpc": 1002949,
+       "name": "貧窮的小孩",
+       "tradeScene": 6,
+       "afterScene": 7,
+       "perTrade": 1,
+       "placed": true,
+       "confidence": "structure"
+      },
+      {
+       "enpc": 1002950,
+       "name": "貧窮的小孩",
+       "tradeScene": 9,
+       "afterScene": 10,
+       "perTrade": 1,
+       "placed": true,
+       "confidence": "structure"
+      },
+      {
+       "enpc": 1002951,
+       "name": "貧窮的小孩",
+       "tradeScene": 12,
+       "afterScene": 13,
+       "perTrade": 1,
+       "placed": true,
+       "confidence": "structure"
+      }
+     ],
+     "basis": "definitions-e25d.json step 2 targetEnpc + ToDo UI8AH; scenes/65856.json item-hand-over interactions"
+    }
+   ],
+   "seeds": [
+    {
+     "seq": 1,
+     "var": "UI8BH",
+     "count": 4,
+     "basis": "INFERRED: 4 children x 1; ToDo qty 4"
+    },
+    {
+     "seq": 2,
+     "var": "UI8CL",
+     "count": 4,
+     "basis": "INFERRED carry: the 4 cookies of seq 1 (nibble changes UI8BH -> UI8CL)"
+    }
+   ],
+   "scenePatch": null
+  },
+  {
+   "questId": 66003,
+   "name": "芳香的陸上勇者",
+   "status": "INFERRED link 5 -> 94 (msq-arr scenesSummary: scene 5 npcTrade, scene 94 questReward); scene 5 is in unusedScenes",
+   "evidence": "definitions-e25d.json + scenes/66003.json (client-lua-static eventItemVars)",
+   "trial": false,
+   "items": [
+    {
+     "eventItemId": 2000347,
+     "name": "潮濕的黑土"
+    }
+   ],
+   "trades": [
+    {
+     "seq": 255,
+     "mode": "single",
+     "counter": null,
+     "need": 1,
+     "itemVar": "UI8BH",
+     "npcs": [
+      {
+       "enpc": 1002631,
+       "name": "佛茹阿爾",
+       "tradeScene": 5,
+       "afterScene": 94,
+       "perTrade": 3,
+       "placed": true,
+       "confidence": "INFERRED"
+      }
+     ],
+     "basis": "report trade of quantity 3 (spec A-2); the reward scene's complete op ends the quest"
+    }
+   ],
+   "seeds": [
+    {
+     "seq": 255,
+     "var": "UI8BH",
+     "count": 3,
+     "basis": "INFERRED carry of the 3 collected soils (ToDo qty 3 at seq 2; nibble UI8CH -> UI8BH)"
+    }
+   ],
+   "scenePatch": [
+    {
+     "seq": 255,
+     "actorId": 1002631,
+     "playPlan": [
+      {
+       "scene": 5,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 94,
+       "playAfter": 5,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (INFERRED link, trade-multi)"
+       }
+      }
+     ],
+     "scenes": [
+      {
+       "scene": 5,
+       "role": "item-hand-over",
+       "returns": [],
+       "isCutscene": false,
+       "cutscenes": [],
+       "fadeOutWithoutFadeIn": false,
+       "hasFade": false,
+       "handsOverItems": true,
+       "startsQuestBattle": null,
+       "speakers": [],
+       "talkLines": 1,
+       "offer": false,
+       "accepted": false,
+       "reward": false,
+       "completed": false,
+       "empty": false,
+       "label": "NEW record (trade-multi scenePatch): unusedScenes role item-hand-over + msq-arr.json scenesSummary npcTrade"
+      }
+     ],
+     "tradeItems": [
+      {
+       "define": "ITEM0",
+       "eventItemId": 2000347,
+       "name": "潮濕的黑土"
+      }
+     ],
+     "basis": "INFERRED link 5 -> 94 (msq-arr scenesSummary: scene 5 npcTrade, scene 94 questReward); scene 5 is in unusedScenes"
+    }
+   ]
+  },
+  {
+   "questId": 65938,
+   "name": "土地的希望",
+   "status": "initiator OPEN (Codex A17): the scene map binds trade scene 6 to EObj 2001257 at seq 1; the NPC variant is a labelled candidate",
+   "evidence": "definitions-e25d.json + scenes/65938.json (client-lua-static eventItemVars)",
+   "trial": false,
+   "items": [
+    {
+     "eventItemId": 2000342,
+     "name": "多實玉米幼苗"
+    }
+   ],
+   "trades": [
+    {
+     "seq": 255,
+     "mode": "single",
+     "counter": null,
+     "need": 1,
+     "itemVar": "UI8BH",
+     "npcs": [
+      {
+       "enpc": 1003244,
+       "name": "利爾夫",
+       "tradeScene": 6,
+       "afterScene": 90,
+       "perTrade": 1,
+       "placed": true,
+       "confidence": "INFERRED"
+      }
+     ],
+     "basis": "report trade of quantity 1 (spec A-2); the reward scene's complete op ends the quest"
+    }
+   ],
+   "seeds": [
+    {
+     "seq": 255,
+     "var": "UI8BH",
+     "count": 1,
+     "basis": "INFERRED: the seedling picked at seq 1 (the seq-1 EObj trade stays closed)"
+    }
+   ],
+   "scenePatch": [
+    {
+     "seq": 255,
+     "actorId": 1003244,
+     "playPlan": [
+      {
+       "scene": 6,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 90,
+       "playAfter": 6,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (INFERRED link, trade-multi)"
+       }
+      }
+     ],
+     "scenes": [
+      {
+       "scene": 6,
+       "role": "item-hand-over",
+       "returns": [
+        {
+         "cond": "ret#1 == 1",
+         "args": "[{\"result\": 1}, {\"expr\": \"ret#1[1]\"}, {\"expr\": \"ret#1[2]\"}, {\"expr\": \"ret#1[3]\"}]"
+        },
+        {
+         "cond": null,
+         "args": "[]"
+        }
+       ],
+       "isCutscene": false,
+       "cutscenes": [],
+       "fadeOutWithoutFadeIn": false,
+       "hasFade": false,
+       "handsOverItems": true,
+       "startsQuestBattle": null,
+       "speakers": [
+        "LYULF"
+       ],
+       "talkLines": 1,
+       "offer": false,
+       "accepted": false,
+       "reward": false,
+       "completed": false,
+       "empty": false,
+       "label": "copied from scenes/65938.json seq 1 actor 2001257 (trade-multi scenePatch; the source interaction is unchanged)"
+      }
+     ],
+     "tradeItems": [
+      {
+       "define": "ITEM0",
+       "eventItemId": 2000342,
+       "name": "多實玉米幼苗"
+      }
+     ],
+     "basis": "initiator OPEN (Codex A17): the scene map binds trade scene 6 to EObj 2001257 at seq 1; the NPC variant is a labelled candidate"
+    }
+   ]
+  }
+ ],
+ "blocked": [
+  {
+   "questId": 66039,
+   "name": "奪回娜夏孔雀石！",
+   "why": "QuestCatalog.Load throws (kill row without BNpcName / counter); wait for Codex B5/A13 data; no row, no trial file"
+  }
+ ]
+}

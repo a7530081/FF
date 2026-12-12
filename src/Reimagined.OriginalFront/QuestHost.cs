@@ -112,6 +112,8 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         "battle-result" => runs.QuestBattleResult(op("quest-battle-result"), q, I("questBattleId"), (bool?)m["won"] ?? false),   // E25-B
                         "duty-cleared" => runs.QuestDutyCleared(op("quest-duty-cleared"), I("cfcId")),                     // E25-B instance-entry steps
                         "complete" => runs.QuestComplete(op("quest-complete"), q, npc, I("choice")),
+                        // E27-handover: a per-npc trade quest (trade-multi.json) is never served by the legacy hand-over, whatever the accept path
+                        "hand-over" when runs.TradeMultiHandles(q) && !TradeMulti.On => new QuestOutcome(name, q, false, "trade-multi-off", null, false, false, null, []),
                         // E16: opt-in like the front's offer gate (the NpcTrade answer carrier is unmeasured, M2)
                         "hand-over" when Environment.GetEnvironmentVariable("OF_QUEST_ALLOW_HANDOVER") == "1" => runs.QuestHandOver(op("quest-hand-over"), q, npc),
                         "hand-over" => new QuestOutcome(name, q, false, "hand-over-disabled", null, false, false, null, []),
@@ -163,6 +165,9 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
         return null;
     }
 
+    /// <summary>E27 quest-battle: the quest-result envelope of an outcome the host produced itself (a won instanced quest battle, ctx 0).</summary>
+    public static object ResultMessage(long ctx, QuestOutcome o) => QuestResult(ctx, o);
+
     private static object QuestResult(long ctx, QuestOutcome o)
     {
         object? reward = null;
@@ -175,6 +180,13 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                 loot = new { type = "inv-loot", source = "quest", bnpcName = 0, accepted = true, reason = (string?)null, drops, changed = r.Changed.Select(Slot).ToArray(), itemLevel = 0, gil = r.GilAfter }
             };
         }
+        if (o.TradeDone is { } done)     // E27-handover (OF_QUEST_TRADE_MULTI=1 only); otherwise the answer below is unchanged, without the key
+            return new
+            {
+                type = "quest-result", ctx, op = o.Op, questId = o.QuestId, accepted = o.Accepted, reason = o.Reason, slot = o.Slot,
+                entry = o.Entry is { } e1 ? Entry(e1) : null, cleared = o.Cleared, completeFlag = o.CompleteFlag, reward,
+                updated = o.Updated.Select(Entry).ToArray(), tradeDone = done
+            };
         return new
         {
             type = "quest-result", ctx, op = o.Op, questId = o.QuestId, accepted = o.Accepted, reason = o.Reason, slot = o.Slot,

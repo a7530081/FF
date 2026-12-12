@@ -833,6 +833,83 @@
    ]
   }
  ],
+ "installSets": {
+  "S1": {
+   "quests": [
+    65913,
+    66003
+   ],
+   "questTrial": "65913,66003",
+   "why": "now: both eobj-interact only, trial files exist (spec \"65913, 66003 now\")",
+   "status": "installable",
+   "front": [
+    "OF_SCENES_NEW=1",
+    "OF_QUEST_TRIAL=65913,66003",
+    "OF_QUEST_EOBJ=1"
+   ],
+   "host": [
+    "OF_QUEST_TRIAL=65913,66003"
+   ],
+   "previous": {
+    "65913": [
+     65912
+    ],
+    "66003": [
+     66002
+    ]
+   },
+   "levels": {
+    "65913": 10,
+    "66003": 5
+   }
+  },
+  "S2": {
+   "quests": [
+    65913,
+    66003,
+    65938
+   ],
+   "questTrial": "65913,66003,65938",
+   "why": "live-batch \"3 quests to install\": S1 + 65938 (also needs OF_QUEST_EVENT_ENEMIES=1 on both sides)",
+   "status": "installable",
+   "front": [
+    "OF_SCENES_NEW=1",
+    "OF_QUEST_TRIAL=65913,66003,65938",
+    "OF_QUEST_EOBJ=1",
+    "OF_QUEST_EVENT_ENEMIES=1"
+   ],
+   "host": [
+    "OF_QUEST_TRIAL=65913,66003,65938",
+    "OF_QUEST_EVENT_ENEMIES=1"
+   ],
+   "previous": {
+    "65913": [
+     65912
+    ],
+    "66003": [
+     66002
+    ],
+    "65938": [
+     65933
+    ]
+   },
+   "levels": {
+    "65913": 10,
+    "66003": 5,
+    "65938": 10
+   }
+  },
+  "S3": {
+   "quests": [
+    65711,
+    69391,
+    65981
+   ],
+   "questTrial": "65711,69391,65981",
+   "why": "later, when data arrives (spec B-7); not pilots: installing them is refused by check_trial_install.py",
+   "status": "deferred: no trial file, not a pilot (notListed)"
+  }
+ },
  "notListed": [
   {
    "questId": 65981,

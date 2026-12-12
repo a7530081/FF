@@ -50,6 +50,10 @@ try:   # E26-duty (duty_wire.py / duty_finder.py): every use is behind OF_DUTY_W
     import duty_wire as dwr
 except ImportError:   # pragma: no cover
     dwr = None
+try:   # E27 quest-battle (qb_front.py / qb_director.py): every hook below is inert unless OF_QUEST_BATTLE=instance and OF_DUTY=1
+    import qb_front as qbf
+except ImportError:   # pragma: no cover
+    qbf = None
 try:   # E17 flight / dive / pillion (work/lane-flight); every use is behind OF_FLIGHT (default on since E19) / OF_DIVE / OF_PILLION read at call time
     import flight_front as ffl
 except ImportError:   # pragma: no cover
@@ -90,6 +94,10 @@ try:   # E26-stations: quest event objects / battle prompt / event enemies / emo
     import station_flow as stn
 except ImportError:   # pragma: no cover
     stn = None
+try:   # E27-eobj: log-only probe of every candidate EObj click carrier (OF_SCENE_PROBE=1, default off); every use below tests eop.on() first
+    import eobj_probe as eop
+except ImportError:   # pragma: no cover
+    eop = None
 import weather_front as wf
 import duty_sastasha as dsas        # E25-A Sastasha director state machine (OF_DUTY_DIRECTOR=0 = off)         # E19 world task 1: InitZone weather + WeatherChange 233 at each 1400 s period (OF_WEATHER=0 = off)
 
@@ -729,7 +737,9 @@ class BridgeConn(e3.E3):
             self.L('ZONEJUMP %s' % (zj,))
             if zj and zoneline_rescue_on():
                 self._zoneline_arm(zj)         # E26-enter F3: rescue if no zone change follows
-            if zj and self.link:
+            if zj and self._zoneline_refuse_take(zj):
+                pass                           # E26-enter TEST AID `travel refusezone`: the rules never see this 527
+            elif zj and self.link:
                 self.link.send(type='zonejump', exitId=zj[0])
         elif op == C_CHAT:
             ch = decode_chat(p)
@@ -955,6 +965,8 @@ class BridgeConn(e3.E3):
         """Every client packet passes here; EventFlow.on_client returns None for non-event packets."""
         if spr is not None and spr.on():           # E26-testplay: log-only tap (OF_SCENE_PROBE=1), never consumes the packet
             spr.tap(self, op, p)
+        if eop is not None and eop.on():           # E27-eobj: log-only carrier probe (OF_SCENE_PROBE=1), never consumes the packet
+            eop.tap(self, op, p)
         if rwp is not None and op == rwp.C_TALK and rwp.on():      # E26-ranges: door click -> room-warp to the rules host; the answer below is unchanged
             rwp.on_client(self, op, p)
         if self.evflow is None and evf is not None and self.in_world and not self.zoning:
@@ -982,6 +994,14 @@ class BridgeConn(e3.E3):
                 qtr.before_client(self, op, p)
             if rgf is not None and op in rgf.OPS and rgf.on():     # E26-ranges: 434/364 -> rules op only; the safety-net answer below is unchanged
                 rgf.on_client(self, op, p)
+            if stn is not None and op == e3.C_TRIGGER and stn.carrier_on('select'):   # E27-eobj C7 TEST AID (OF_QUEST_EOBJ_CARRIER=select)
+                try:
+                    st = stn.on_select(self.evflow, p)
+                except Exception as e:
+                    st = None
+                    self.L('STATION select route error %r (ignored)' % (e,))
+                if st is not None:
+                    self._events_apply(st)
             try:
                 step = self.evflow.on_client(op, p)
             except Exception:
@@ -1091,7 +1111,7 @@ class BridgeConn(e3.E3):
             return self._quest_test(cmd)
         if cmd.split()[0] in ('flight', 'dive') and ffl is not None and (ffl.on('OF_FLIGHT') or ffl.on('OF_DIVE') or ffl.on('OF_PILLION')):
             return self._flight_test(cmd)
-        if cmd.split()[0] == 'travel' and len(cmd.split()) >= 2 and cmd.split()[1] in ('teleport', 'mount', 'dismount', 'seat', 'alight', 'state', 'walkto', 'aethernet', 'evpair', 'cond', 'evmenu', 'evfinish', 'evscene', 'evtalk', 'evreturn', 'setpos', 'evopen', 'openmode', 'rezone'):
+        if cmd.split()[0] == 'travel' and len(cmd.split()) >= 2 and cmd.split()[1] in ('teleport', 'mount', 'dismount', 'seat', 'alight', 'state', 'walkto', 'aethernet', 'evpair', 'cond', 'evmenu', 'evfinish', 'evscene', 'evtalk', 'evreturn', 'setpos', 'evopen', 'openmode', 'rezone', 'refusezone'):
             return self._travel_test(cmd)
         if spr is not None and spr.on() and cmd.split()[0] == 'scenetest':     # E26-testplay TEST AID (OF_SCENE_PROBE=1)
             return spr.command(self, cmd, why)
@@ -1631,11 +1651,15 @@ class BridgeConn(e3.E3):
           travel openmode <off|arg|scene40|scene0>   E26-enter TEST AID: set OF_OPENING_ENTER in this front (read at the next 506);
                                         unset = arg (arg = territory id, MEASURED-live 2026-12-12), off = the old arg-0 answer
           travel rezone                 E26-enter TEST AID: same-territory reload (PrepareZoning + InitZone + PlayerSpawn) at the current point
+          travel refusezone <silent|refuse|off> [count]   E26-enter TEST AID: the next [count] client 527 get no zone change: silent = no answer,
+                                        refuse = the front's own refused zone-line result (needs OF_ZONELINE_RESCUE=1 to be rescued)
         Other `travel ...` forms go to the rules host (TravelTestAid in Program.cs)."""
         w = cmd.split()
-        if w[1] in ('openmode', 'rezone'):
+        if w[1] in ('openmode', 'rezone', 'refusezone'):
             # E26-enter TEST AIDs (control file only, never acceptance play): need neither the travel lane nor the rules link
-            if w[1] == 'openmode':
+            if w[1] == 'refusezone':
+                self._zoneline_refuse_set(w, cmd)
+            elif w[1] == 'openmode':
                 if evf is None:
                     self.L('TRAVEL TESTAID openmode refused: event_flow is not loaded'); return
                 if len(w) != 3 or w[2] not in evf.OPENING_ENTER_MODES:
@@ -2434,6 +2458,12 @@ class BridgeConn(e3.E3):
     def r_unknown(self, m):
         self.L('RULES unhandled %s' % json.dumps(m, ensure_ascii=False)[:300])
 
+    def r_quest_battle_enter(self, m):     # E27 quest-battle: the rules send it only with OF_QUEST_BATTLE=instance (otherwise logged as before)
+        if qbf is None or not qbf.on_enter(self, m): return self.r_unknown(m)
+
+    def r_quest_battle_state(self, m):     # E27 quest-battle
+        if qbf is None or not qbf.on_state(self, m): return self.r_unknown(m)
+
     # ---- E16 duty (lane-duty merge, OF_DUTY=1). CODE ONLY, never run live. The rules host (DutyHost) owns registration, party fill, bosses,
     # coffers and the return; the front only zones the client into the instance territory. "return" needs nothing here: the host's normal
     # travel arrival sends a 'zone' message. E20: the director chain is below (_duty_zone_in .. _director_test); the duty pop window and the
@@ -2484,7 +2514,7 @@ class BridgeConn(e3.E3):
             if ddr is None or not self._duty_on():
                 return
             try:
-                st = ddr.DirectorState(int(z.get('_duty') or 0), territory=int(z['territory']),
+                st = (qbf.state_for(self, z) if qbf is not None else None) or ddr.DirectorState(int(z.get('_duty') or 0), territory=int(z['territory']),
                                        time_limit_s=int(z['_timeLimitMin']) * 60 if z.get('_timeLimitMin') is not None else None)
             except (OSError, ValueError, KeyError) as e:
                 self.L('DIRECTOR not started: %r' % e); return
@@ -2509,6 +2539,7 @@ class BridgeConn(e3.E3):
         if st is None:
             return
         with self.lock:
+            if qbf is not None and qbf.on_trigger(self, cmd, p1, p2, st): return   # E27 quest-battle (QuestBattleDirector only)
             if cmd == ddr.CT_DIRECTOR_INIT_RETURN:
                 self._dsend(st.on_init_return(p1), 'client CT 801 p1 %d' % p1)
             elif cmd == e3.TRIGGER_FINISH_ZONING:
@@ -2996,6 +3027,7 @@ class BridgeConn(e3.E3):
             return False
         if not d:
             return False
+        if qbf is not None and qbf.on_event(self, d, st): return True   # E27 quest-battle (QuestBattleDirector, intro=progress|none only)
         me = ep.game_object_id(self.player) if hasattr(ep, 'game_object_id') else self.player
         if d['kind'] == 'EnterTerritory?' and d.get('handler') == st.handler and os.environ.get('OF_DUTY_INTRO', '1') != '0':
             darg = self._duty_enter_arg()
@@ -4491,6 +4523,57 @@ class BridgeConn(e3.E3):
 
     def _zoneline_rezone(self, exit_id, p, why):
         self._rezone_here('zone-line rescue exit %d: %s' % (exit_id, why), pos=p, turn=True)
+
+    ZONELINE_REFUSE_MODES = ('silent', 'refuse', 'off')
+
+    def _zoneline_refuse_set(self, w, cmd):
+        """TEST AID `travel refusezone <silent|refuse|off> [count]` (control file only, never acceptance play)."""
+        if len(w) not in (3, 4) or w[2] not in self.ZONELINE_REFUSE_MODES:
+            self.L('TRAVEL TESTAID refusezone usage: travel refusezone <%s> [count] (got %r); unchanged %s' % (
+                '|'.join(self.ZONELINE_REFUSE_MODES), cmd, self.__dict__.get('zj_refuse')))
+            return
+        try:
+            left = int(w[3]) if len(w) == 4 else 1
+        except ValueError:
+            left = 0
+        if w[2] != 'off' and left < 1:
+            self.L('TRAVEL TESTAID refusezone usage: count must be an integer >= 1 (got %r); unchanged %s' % (cmd, self.__dict__.get('zj_refuse')))
+            return
+        with self.lock:
+            if w[2] == 'off':
+                self.__dict__.pop('zj_refuse', None)
+            else:
+                self.zj_refuse = (w[2], left)
+        if w[2] == 'off':
+            self.L('TRAVEL TESTAID refusezone off')
+            return
+        self.L('TRAVEL TESTAID refusezone %s x%d armed (OF_ZONELINE_RESCUE=%s, S=%s)%s' % (
+            w[2], left, '1' if zoneline_rescue_on() else 'off', os.environ.get('OF_ZONELINE_RESCUE_S', '3'),
+            '' if zoneline_rescue_on() else ' WARNING rescue switch off: nothing will rescue the client (baseline stuck-client check)'))
+
+    def _zoneline_refuse_take(self, zj):
+        """True = this 527 is swallowed (not forwarded to the rules). Runs after _zoneline_arm, so zj_pending/timer already exist when
+        the rescue switch is on. Creates no state, logs nothing and takes no lock unless `travel refusezone` was used."""
+        if not self.__dict__.get('zj_refuse'):
+            return False
+        with self.lock:
+            st = self.__dict__.get('zj_refuse')
+            if not st:
+                return False
+            mode, left = st
+            left -= 1
+            if left <= 0:
+                self.__dict__.pop('zj_refuse', None)
+            else:
+                self.zj_refuse = (mode, left)
+        if mode == 'refuse':
+            self.L('ZONELINE TESTAID refusezone refuse: 527 exit %d not forwarded; refusal in 0.1 s (%d left)' % (zj[0], left))
+            tm = threading.Timer(0.1, self.r_travel_result, args=(dict(type='travel-result', op='zone-line', accepted=False,
+                                                                        reason='TESTAID refusezone', ctx=None),))
+            tm.daemon = True; tm.start()
+        else:
+            self.L('ZONELINE TESTAID refusezone silent: 527 exit %d not forwarded to the rules (%d left)' % (zj[0], left))
+        return True
 
     def _rezone_here(self, reason, pos=None, turn=False):
         """Same-territory reload through the known-good zone_change path (PrepareZoning + InitZone; PlayerSpawn after the client's

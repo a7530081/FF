@@ -15,7 +15,7 @@ $env:OF_ZONELINE_RESCUE='1'
 .\Play-Trial.cmd
 ```
 
-Play-Trial.cmd 已經設好 OF_OPENING、OF_SCENES_NEW、OF_QUEST_CUTSCENE_FLAGS=0、OF_QUEST_INTRO、OF_QUEST_SCENE_FLAGS=1。
+Play-Trial.cmd 已經設好 OF_OPENING、OF_SCENES_NEW、OF_QUEST_CUTSCENE_FLAGS=0、OF_QUEST_INTRO、OF_QUEST_SCENE_FLAGS=1。（E27 起先設 `$env:OF_TRIAL_SCENE_FLAGS` 可改掉最後一項，見 work/e26/live/small-aids.md；未設＝原樣。）
 `OF_OPENING_ENTER` 不要設（當時未設＝關；E26-live2-fix 起未設＝arg，要重現基準請設 `off`）。用一個新的烏爾達哈角色。
 
 **控制指令由協調者寫進 work\original-client-run\logs\play-control.txt，擁有者不用打字。** 這些是測試輔助（TEST AID），不是正式玩法。

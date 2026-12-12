@@ -162,8 +162,13 @@ public sealed partial class RunService
         if (rules.Catalog.Find(questId) is not { } q) return Refuse("hand-over", questId, "unknown-quest");
         if(stationField!=null && questId==65939)return Refuse("hand-over",questId,"station-proof-required");
         var (ok, reason, entry) = rules.HandOver(LogOf(career), q, npc);
-        return ok ? new QuestOutcome("hand-over", questId, true, null, entry, false, false, null, [], entry!.Slot) : Refuse("hand-over", questId, reason ?? "refused");
+        var outcome = ok ? new QuestOutcome("hand-over", questId, true, null, entry, false, false, null, [], entry!.Slot) : Refuse("hand-over", questId, reason ?? "refused");
+        // E27-handover (OF_QUEST_TRADE_MULTI=1 only): the NPCs credited so far, so the front can finish a repeated talk without the trade window
+        return q.Trade is not null && TradeMulti.On ? outcome with { TradeDone = TradeMulti.Done(q, LogOf(career).Active.GetValueOrDefault(questId)) } : outcome;
     });
+
+    /// <summary>E27-handover: the quest has a per-npc trade row (trade-multi.json), so the legacy early-completing hand-over must never serve it.</summary>
+    public bool TradeMultiHandles(int questId) => questRules?.Catalog.Find(questId) is { } q && TradeMulti.Handles(q);
 
     /// <summary>
     /// Turn-in. Everything or nothing: the rewards are first applied to a copy of the inventory (gil, fixed items, the chosen optional item); if it does

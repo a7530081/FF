@@ -16,6 +16,9 @@ namespace Reimagined.OriginalFront;
 ///                                    aid-win = TEST AID (labelled, no fight): the prompt step is passed and the battle is counted as won.
 ///                                    NO quest battle is served in either mode: the zone-in / director packets are OPEN and the in-field
 ///                                    adaptation is not built (enemy names are reference-tier candidates, not bound placements).
+///   OF_QUEST_BATTLE=instance         E27 quest-battle: the solo instanced quest battle (QuestBattleInstanceHost.cs). Needs OF_DUTY=1 and the battle in
+///                                    data/original-client/quest-battles/instance-bindings.json; its enemy gate and the test tokens of OF_QB_WIRE
+///                                    (names=candidate, noenemies, seq=early, companions) are the host's. Prompt / aid-win stay byte-identical.
 ///
 /// The switches are read by Program.Main only and handed to the live Bridge (<see cref="FromEnvironment"/> reads the environment on every
 /// call and is never cached), so a self-test Bridge is not affected by the launching shell.
@@ -26,27 +29,35 @@ public sealed class StationTrial(StationTrial.Switches switches, QuestCatalog qu
     public const string EventEnemiesSwitch = "OF_QUEST_EVENT_ENEMIES";
     public const string BattleSwitch = "OF_QUEST_BATTLE";
     public const string BattlePrompt = "prompt", BattleAidWin = "aid-win";
+    public const string BattleInstance = "instance";       // E27 quest-battle
+    public const string QbWireSwitch = QuestBattleInstanceHost.WireSwitch;
     public const string NotServed = "quest-battle-entry-not-served";
 
     /// <summary>EventEnemies: K1 spawn / credit on. BattleMode: null (off), "prompt" or "aid-win".</summary>
-    public sealed record Switches(bool EventEnemies, string? BattleMode)
+    public sealed record Switches(bool EventEnemies, string? BattleMode, string QbWire = "")
     {
         public static readonly Switches Off = new(false, null);
         public bool Any => EventEnemies || BattleMode is not null;
-        public string Describe() => string.Join(", ", new[] { EventEnemies ? EventEnemiesSwitch + "=1" : null, BattleMode is null ? null : BattleSwitch + "=" + BattleMode }.Where(x => x is not null));
+        public string Describe() => string.Join(", ", new[] { EventEnemies ? EventEnemiesSwitch + "=1" : null, BattleMode is null ? null : BattleSwitch + "=" + BattleMode,
+            BattleMode == BattleInstance && QbWire.Length > 0 ? QbWireSwitch + "=" + QbWire : null }.Where(x => x is not null));
     }
 
-    public static Switches Parse(string? eventEnemies, string? battle)
+    public static Switches Parse(string? eventEnemies, string? battle, string? qbWire = null)
     {
         var mode = (battle ?? "").Trim().ToLowerInvariant();
+        if (mode == BattleInstance)      // E27 quest-battle: OF_QB_WIRE is kept in instance mode only (off and the other modes keep today's record value)
+            return new(eventEnemies == "1", mode, string.Join(",", QuestBattleInstanceHost.ParseTokens(qbWire).Order(StringComparer.Ordinal)));
         return new(eventEnemies == "1", mode is BattlePrompt or BattleAidWin ? mode : null);     // any other value (also "1") is off: the mode must be named
     }
 
     /// <summary>The switches named by the environment right now (read on every call, never cached).</summary>
-    public static Switches FromEnvironment() => Parse(Environment.GetEnvironmentVariable(EventEnemiesSwitch), Environment.GetEnvironmentVariable(BattleSwitch));
+    public static Switches FromEnvironment() => Parse(Environment.GetEnvironmentVariable(EventEnemiesSwitch), Environment.GetEnvironmentVariable(BattleSwitch),
+        Environment.GetEnvironmentVariable(QbWireSwitch));
 
     public bool EventEnemies => switches.EventEnemies;
     public string? BattleMode => switches.BattleMode;
+    /// <summary>E27 quest-battle: the instance-mode host (set by the caller in mode instance; null otherwise).</summary>
+    public QuestBattleInstanceHost? Instance { get; init; }
 
     private static QuestOutcome No(int q, string reason) => new("battle-enter", q, false, reason, null, false, false, null, []);
 
@@ -69,6 +80,8 @@ public sealed class StationTrial(StationTrial.Switches switches, QuestCatalog qu
         // the same rule as QuestRules.BattleResult: the step's battle id when it has one, else one of the quest's
         IReadOnlyList<int> known = battleStep.QuestBattleId != 0 ? [battleStep.QuestBattleId] : q.QuestBattleIds;
         if (questBattleId <= 0 || !known.Contains(questBattleId)) return No(questId, "wrong-battle");
+        if (mode == BattleInstance)      // E27 quest-battle: the instance host answers (refusals never change the quest)
+            return Instance is { } host ? host.Enter(q, entry, step, atBattle, questBattleId, npc, eobj, instance) : No(questId, "quest-battle-data-incomplete");
         if (mode == BattlePrompt)
         {
             say($"quests: quest battle {questBattleId} of quest {questId}: prompt answered Yes; entry is not served ({BattleSwitch}={BattlePrompt}), quest unchanged");

@@ -21,7 +21,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
 QDIR = os.path.join(ROOT, 'data', 'original-client', 'quests')
-SWITCHES = ('OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_CAST', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER', 'OF_QUEST_BATTLE', 'OF_QUEST_EVENT_ENEMIES', 'OF_QUEST_EMOTE')
+SWITCHES = ('OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_CAST', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER', 'OF_QUEST_EOBJ_CARRIER', 'OF_QUEST_BATTLE', 'OF_QUEST_EVENT_ENEMIES', 'OF_QUEST_EMOTE')
 # the checks set the switches themselves; a value left in the calling shell must not reach them
 for k in SWITCHES + ('OF_SCENE_PROBE', 'OF_QUEST_TRIAL', 'OF_QUEST_INTRO', 'OF_OPENING', 'OF_SCENES_NEW', 'OF_NPC_SPAWN', 'OF_NPC_EOBJ', 'OF_EVENTS', 'OF_TRAVEL',
                      'OF_QUEST_CUTSCENE_FLAGS', 'OF_QUEST_ALLOW_HANDOVER', 'OF_QUEST_RANGE', 'OF_ROOM_WARP', 'OF_QUEST_SCENE_FLAGS', 'OF_OPENING_EXIT'):

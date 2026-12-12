@@ -11,9 +11,24 @@ the environment on every call (never cached); with no switch set every function 
   OF_QUEST_BATTLE=prompt|aid-win   the quest-battle Yes/No prompt of an allow-listed quest is played; Yes sends quest-op `battle-enter`.
                              The rules host needs the same variable (StationTrial.cs): `prompt` = refused there (measurement of the window
                              only), `aid-win` = TEST AID, the battle is counted as won with NO fight. No quest battle is served.
+  OF_QUEST_BATTLE=instance   (E27 quest-battle) Yes enters the solo instanced quest battle (qb_front.py; rules QuestBattleInstanceHost.cs). The
+                             quests of data/original-client/quest-battles/instance-bindings.json count as allow-listed for the battle
+                             capability only, and their prompt is also served when an NPC plays it (event_flow.scene_interaction hook).
   OF_QUEST_EVENT_ENEMIES=1   K1 event enemies. The spawn and the credit are the rules host's (same variable there); the front only waives the
                              capability for allow-listed quests. The monsters arrive on the ordinary enemy lane (`spawn` messages).
   OF_QUEST_EMOTE=1           ClientTrigger 500 (emote) at a client-placed NPC names the NPC by its ENpcBase id for the rules (QuestHost.OnEmote).
+  OF_QUEST_EOBJ_CARRIER=<token>[,<token>...]   (E27-eobj, WP-B B-6) with OF_QUEST_EOBJ=1 only: other candidate click carriers on a quest
+                             event object are routed to the SAME handler as a Talk 766 (route_quest_eobj). Tokens (`all` = 953, 994 and
+                             handler-any; the TEST AID `select` is never part of `all` and must be named):
+                               953          C3  ActionResult start (event type 18) whose target resolves to a quest EObj
+                               994          C4  Emote start whose target resolves to a quest EObj (spec: only to rule it out)
+                               handler-any  C2  Talk 766 on a quest EObj whose handler is NOT a quest id: the session is closed and the quest of
+                                                the active step that has an interaction for the object is started by the server (EventStart)
+                               select       C7  TEST AID: ClientTrigger 3 (target select) of a quest EObj starts that quest's event from the
+                                                server (the `travel evtalk` precedent, MEASURED for NPCs in 182), so a select-only object can
+                                                still be measured
+                             C5 (EventItem), C6 (range) and C8 (nothing sent) have nothing to route. Logging of every candidate is
+                             eobj_probe.py (OF_SCENE_PROBE=1).
 
 A closed capability is waived only for the quests of data/original-client/quests/station-trial.json (generator
 work/e26/tools/build_station_trials.py), only in memory, and only when the switch of EVERY closed capability of that quest is on. The two
@@ -36,12 +51,17 @@ import threading
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LIST_PATH = os.path.join(HERE, '..', '..', 'data', 'original-client', 'quests', 'station-trial.json')
+QB_INSTANCE_PATH = os.path.join(HERE, '..', '..', 'data', 'original-client', 'quest-battles', 'instance-bindings.json')
 
 SWITCH = {'eobj': 'OF_QUEST_EOBJ', 'battle': 'OF_QUEST_BATTLE', 'event-enemies': 'OF_QUEST_EVENT_ENEMIES', 'emote': 'OF_QUEST_EMOTE'}
 CAST_SWITCH = 'OF_QUEST_EOBJ_CAST'
 SPAWN_SWITCH, SPAWN_HANDLER = 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER'
-ALL_SWITCHES = tuple(SWITCH.values()) + (CAST_SWITCH, SPAWN_SWITCH, SPAWN_HANDLER)
-BATTLE_MODES = ('prompt', 'aid-win')
+CARRIER_SWITCH = 'OF_QUEST_EOBJ_CARRIER'
+CARRIERS = ('953', '994', 'handler-any', 'select')
+CARRIERS_ALL = ('953', '994', 'handler-any')      # `all`: the real carriers only; `select` (TEST AID) is named explicitly
+ALL_SWITCHES = tuple(SWITCH.values()) + (CAST_SWITCH, SPAWN_SWITCH, SPAWN_HANDLER, CARRIER_SWITCH)
+SELECT_REPEAT_S = 3.0      # a repeated select of the same object within this time is not a new start (the client re-sends CT 3)
+BATTLE_MODES = ('prompt', 'aid-win', 'instance')
 # closed capability string (quest data) -> token above
 CAP_TOKEN = {'eobj-interact': 'eobj', 'quest-battle': 'battle', 'event-enemies': 'event-enemies', 'emote': 'emote'}
 CAP_SWITCH = {c: SWITCH[t] for c, t in CAP_TOKEN.items()}
@@ -52,6 +72,7 @@ CAST_START_PARAM = 0x4000004E
 CAST_MAX_S = 30.0
 
 _list_cache = {}
+_qb_cache = {}
 
 
 # ---------------------------------------------------------------- switches
@@ -90,12 +111,27 @@ def eobj_spawn_on():
     return on('eobj') and os.environ.get(SPAWN_SWITCH) == '1'
 
 
+def carriers():
+    """E27-eobj: the carrier tokens of OF_QUEST_EOBJ_CARRIER (comma list; `all` = CARRIERS_ALL, `select` only when named), empty unless
+    OF_QUEST_EOBJ=1 too."""
+    if not on('eobj'):
+        return frozenset()
+    words = {w.strip().lower() for w in (os.environ.get(CARRIER_SWITCH) or '').split(',') if w.strip()}
+    return frozenset(w for w in words if w in CARRIERS) | (frozenset(CARRIERS_ALL) if 'all' in words else frozenset())
+
+
+def carrier_on(token):
+    return token in carriers()
+
+
 def describe():
     parts = ['%s=%s' % (SWITCH[t], os.environ.get(SWITCH[t])) for t in SWITCH if on(t)]
     if on('eobj') and cast_setting():
         parts.append('%s=%s' % (CAST_SWITCH, os.environ.get(CAST_SWITCH)))
     if eobj_spawn_on():
         parts.append('%s=1' % SPAWN_SWITCH + (' %s=0' % SPAWN_HANDLER if os.environ.get(SPAWN_HANDLER) == '0' else ''))
+    if carriers():
+        parts.append('%s=%s' % (CARRIER_SWITCH, ','.join(sorted(carriers()))))
     return 'stations trial switches on: %s; allow-list %s; code only, never run live' % (', '.join(parts), sorted(allow_list()))
 
 
@@ -116,6 +152,40 @@ def allow_list(path=None):
         except (OSError, ValueError, KeyError, TypeError):
             return {}
     return _list_cache[key]
+
+
+def instance_quests(path=None):
+    """E27 quest-battle: {quest id: battle entry} of instance-bindings.json, only in OF_QUEST_BATTLE=instance ({} otherwise or when unreadable)."""
+    if battle_mode() != 'instance':
+        return {}
+    p = path or QB_INSTANCE_PATH
+    try:
+        key = (os.path.abspath(p), os.path.getmtime(p))
+    except OSError:
+        return {}
+    if key not in _qb_cache:
+        try:
+            with open(p, encoding='utf-8') as f:
+                doc = json.load(f)
+            _qb_cache.clear()
+            _qb_cache[key] = {int(b['questId']): b for b in doc.get('battles', [])}
+        except (OSError, ValueError, KeyError, TypeError):
+            return {}
+    return _qb_cache[key]
+
+
+def battle_quest(qid):
+    """The quest may play its quest-battle prompt: allow-listed, or (instance mode only) one of the instance battles."""
+    return qid in allow_list() or qid in instance_quests()
+
+
+def instance_prompt(qid, st, it):
+    """E27 quest-battle (event_flow.scene_interaction hook): True when interaction `it` of step `st` is the quest-battle prompt of an instance
+    battle at its prompt sequence (instance mode only). Such a prompt is served for an NPC too (the route of an event object is route_quest_eobj)."""
+    b = instance_quests().get(qid)
+    if b is None or st is None or int(st.get('seq', -1)) != int(b['promptSeq']):
+        return False
+    return any((sc.get('startsQuestBattle') or {}).get('questBattleId') == b['questBattleId'] for sc in it.get('scenes', []))
 
 
 def waived(caps, supported):
@@ -141,7 +211,10 @@ def apply(plans, supported, log=None, path=None):
     if not getattr(plans, 'scenes_new', False):
         log('STATION switches ignored: the trial routes need OF_SCENES_NEW=1 (SceneRun path); nothing waived')
         return changed
-    for qid, entry in sorted(allow_list(path).items()):
+    entries = dict(allow_list(path))
+    for qid, b in instance_quests().items():     # E27 quest-battle (instance mode only): the battle capability of the instance quests
+        entries.setdefault(qid, dict(questId=qid, listed=False, instanceBattle=b['questBattleId']))
+    for qid, entry in sorted(entries.items()):
         q = plans.quests.get(qid)
         if q is None:
             if not entry.get('listed'):
@@ -179,7 +252,9 @@ def resolve_eobj(flow, target):
     INFERRED: the low dword is the layout instance id of a client-placed object (type byte 1, as MEASURED for NPCs and aetherytes); the type
     byte is not required to be 1 here, so an unexpected type still reaches the log (entry['targetType']).
       1. the territory's placement table (npcs/<territory>.json eobjs, client-layout)
-      2. a target EObj of the CURRENT step of an active quest whose definition names that Level row (objects that are in no table)."""
+      2. a target EObj of the CURRENT step of an active quest whose definition names that Level row (objects that are in no table)
+      3. (E27-eobj) an allow-listed event-object placement of this territory that station-trial.json took from the definition's Level row
+         because no npcs table has it (build_station_trials.level_rows; none of today's pilots needs it)."""
     oid, typ = target & 0xFFFFFFFF, (target >> 32) & 0xFF
     for o in flow.table.doc.get('eobjs', []):
         if o.get('instanceId') == oid:
@@ -190,6 +265,38 @@ def resolve_eobj(flow, target):
             if e.get('levelRow') == oid:
                 return ('eobj', dict(eobjBaseId=e['eobjId'], name=e.get('name'), instanceId=oid, position=e.get('position'), questUses=[],
                                      targetType=typ, resolvedBy='quest %d seq %d targetEobj Level row' % (qid, act['seq'])))
+    got = level_row_placement(flow, oid)
+    if got is not None:
+        return ('eobj', dict(got, targetType=typ))
+    return None
+
+
+def level_row_placement(flow, oid):
+    """E27-eobj: the allow-list placement (station-trial.json) of layout instance `oid` in this territory that carries a definition Level-row
+    position (no npcs table row), as a placement-table-like entry; None otherwise."""
+    terr = int(getattr(flow.table, 'territory', 0) or 0)
+    for qid, entry in sorted(allow_list().items()):
+        for o in entry.get('eventObjects', []):
+            for p in o.get('placements', []):
+                if p.get('instanceId') == oid and p.get('territoryId') == terr and p.get('position'):
+                    return dict(eobjBaseId=o['eobjBaseId'], name=o.get('name'), instanceId=oid, position=list(p['position']), yaw=0.0, layer=p.get('layer'),
+                                questUses=[], resolvedBy='quest %d seq %d definition Level row (%s)' % (qid, o['seq'], p.get('evidence') or 'station-trial.json'))
+    return None
+
+
+def name_object(flow, target):
+    """Probe naming only (eobj_probe.py, never used for routing): resolve_eobj first; then any step of any quest in the plans whose
+    targetEobj names this Level row. Returns the entry or None."""
+    got = resolve_eobj(flow, target)
+    if got is not None:
+        return got[1]
+    oid, typ = target & 0xFFFFFFFF, (target >> 32) & 0xFF
+    for qid in sorted(flow.plans.quests):
+        for st in flow.plans.quests[qid].get('steps', []):
+            for e in st.get('targetEobj', []):
+                if e.get('levelRow') == oid:
+                    return dict(eobjBaseId=e['eobjId'], name=e.get('name'), instanceId=oid, position=e.get('position'), targetType=typ,
+                                resolvedBy='quest %d seq %s targetEobj Level row (not the current step)' % (qid, st.get('seq')))
     return None
 
 
@@ -217,6 +324,8 @@ def spawn_objects(front):
                 for p in o['placements']:
                     inst = p['instanceId']
                     row = rows.get(inst)
+                    if row is None and p.get('position') and p['territoryId'] == terr:     # E27-eobj: definition Level row (no npcs table row)
+                        row = level_row_placement(flow, inst)
                     if p['territoryId'] != terr or row is None or ('eobj', inst) in table.entity_of:
                         continue
                     if not front.free:
@@ -255,10 +364,118 @@ def pick_interaction(docs, qid, seq, base):
 
 def eobj_route(flow, kind, entry, route):
     """The route for a Talk whose target resolved to an event object. Quest handlers get the trial route; every other handler kind keeps the
-    route it had (the click is still named in the log by OF_SCENE_PROBE=1)."""
+    route it had (the click is still named in the log by OF_SCENE_PROBE=1), unless OF_QUEST_EOBJ_CARRIER has `handler-any` (C2) and an
+    active allow-listed quest has an interaction for the object at its current step."""
     if kind != 'Quest':
+        if carrier_on('handler-any'):
+            qid = quest_for_object(flow, entry.get('eobjBaseId'))
+            if qid is not None:
+                return lambda s, step: _handler_any(flow, s, step, entry, qid)
         return route
     return lambda s, step: route_quest_eobj(flow, s, step, entry)
+
+
+def quest_for_object(flow, base):
+    """E27-eobj: the active allow-listed quest whose CURRENT step has a scene-map interaction for event object `base` (lowest id), or None."""
+    if base is None or flow.scene_docs is None:
+        return None
+    for qid, act in sorted(flow.mirror.active.items()):
+        if qid in allow_list() and flow.plans.get(qid) is not None and pick_interaction(flow.scene_docs, qid, act['seq'], base) is not None:
+            return qid
+    return None
+
+
+def _server_start(flow, step, qid, target, entry, carrier, ev_type=None, arg=0):
+    """E27-eobj: start quest `qid`'s event on `target` from the server (as `travel evtalk` does) and play the object's interaction through
+    route_quest_eobj. An open session of the same handler is closed first (the start / finish pair stays matched)."""
+    import event_flow as evf
+    if qid in flow.open:
+        step.notes.append('carrier %s: open handler %#x closed first' % (carrier, qid))
+        flow._finish(flow.open[qid], step)
+    s = evf.Session('Quest', qid, target, ev_type=evf.EV_TALK if ev_type is None else ev_type, arg=arg)
+    s.ctx.update(base=None, npc=None, carrier=carrier)
+    flow._start(s, step)
+    try:
+        route_quest_eobj(flow, s, step, entry)
+    except Exception as e:   # never leave the player locked
+        step.notes.append('carrier %s flow error %r: finished' % (carrier, e))
+        if qid in flow.open:
+            flow._finish(s, step, result=0)
+    return step
+
+
+def _handler_any(flow, s, step, entry, qid):
+    step.notes.append('station eobj carrier C2 handler-any: Talk handler %#x (%s) on object %s instance %s -> quest %d (%s=handler-any, INFERRED '
+                      'mapping): the client\'s session is finished, the quest event is started by the server'
+                      % (s.handler, s.kind, entry.get('eobjBaseId'), entry.get('instanceId'), qid, CARRIER_SWITCH))
+    flow._finish(s, step)
+    _server_start(flow, step, qid, s.target, entry, 'handler-any')
+
+
+def on_other(flow, d):
+    """E27-eobj (C3 / C4), EventFlow.on_client before the safety net: a decoded 953 ActionResult / 994 Emote start whose target resolves to a
+    quest event object goes to route_quest_eobj in a session of the packet's own event type and arg (so the EventFinish echoes them). The
+    handler must be a quest id, or `handler-any` must be on and an active quest have an interaction for the object. Otherwise None and the
+    safety net answers as before."""
+    token = {'ActionResult?': '953', 'Emote?': '994'}.get(d.get('kind'))
+    if token is None or not carrier_on(token) or d.get('target') is None:
+        return None
+    import event_flow as evf
+    target, handler = d['target'], d.get('handler', 0)
+    got = flow.table.resolve_target(target) or resolve_eobj(flow, target)
+    if not got or got[0] != 'eobj':
+        return None
+    entry = dict(got[1], targetType=got[1].get('targetType', (target >> 32) & 0xFF))
+    if (handler >> 16) == 1 and flow.plans.get(handler) is not None:
+        qid = handler
+    elif carrier_on('handler-any'):
+        qid = quest_for_object(flow, entry.get('eobjBaseId'))
+    else:
+        qid = None
+    if qid is None:
+        return None
+    step = evf.Step()
+    ev_type = evf.ep.EVENT_TYPE.get(d['kind'].rstrip('?'), evf.EV_TALK)
+    step.notes.append('station eobj carrier %s (%s=%s): %s handler %#x target %#x -> quest %d, event type %d arg %d (INFERRED carrier)'
+                      % ('C3' if token == '953' else 'C4', CARRIER_SWITCH, token, d['kind'], handler, target, qid, ev_type, d.get('arg', 0)))
+    if qid != handler:      # handler-any: the client's own start is answered first (start + finish, the safety-net pair), then the quest's
+        if handler in flow.open:
+            flow._finish(flow.open[handler], step)
+        step.extend(evf.unhandled_start_step(d, flow.player_id, int(getattr(flow.table, 'territory', 0) or 0)))
+    return _server_start(flow, step, qid, target, entry, token, ev_type=ev_type if qid == handler else None, arg=d.get('arg', 0) if qid == handler else 0)
+
+
+def on_select(flow, p, now=None):
+    """E27-eobj (C7, TEST AID, token `select`): ClientTrigger 3 {u16 3, ..., +4 object id, +8 type} selecting a quest event object of the
+    current step of an active allow-listed quest starts that quest's event from the server. Nothing happens while any event is open, for an
+    object that is not a quest object, or for the same object again within SELECT_REPEAT_S. Returns a Step or None."""
+    import struct
+    import time
+    if not carrier_on('select') or len(p) < 12 or struct.unpack_from('<H', p, 0)[0] != 3:
+        return None
+    oid = struct.unpack_from('<I', p, 4)[0]
+    if oid in (0, 0xE0000000) or flow.open:
+        return None
+    got = flow.table.resolve_target(oid)
+    target = oid
+    if not got:
+        target = (1 << 32) | oid
+        got = resolve_eobj(flow, target)
+    if not got or got[0] != 'eobj':
+        return None
+    qid = quest_for_object(flow, got[1].get('eobjBaseId'))
+    if qid is None:
+        return None
+    now = time.monotonic() if now is None else now
+    last = getattr(flow, 'station_last_select', None)
+    if last is not None and last[0] == oid and now - last[1] < SELECT_REPEAT_S:
+        return None
+    flow.station_last_select = (oid, now)
+    import event_flow as evf
+    step = evf.Step()
+    step.notes.append('station eobj carrier C7 select (%s=select, TEST AID): CT 3 object %#x -> quest %d object %s; the quest event is started by '
+                      'the server, the client sent no Talk' % (CARRIER_SWITCH, oid, qid, got[1].get('eobjBaseId')))
+    return _server_start(flow, step, qid, target, dict(got[1], targetType=(target >> 32) & 0xFF), 'select')
 
 
 def route_quest_eobj(flow, s, step, entry):
@@ -293,7 +510,7 @@ def route_quest_eobj(flow, s, step, entry):
         return stop('hand-over interaction needs OF_QUEST_ALLOW_HANDOVER=1')
     if any(sc.get('fadeOutWithoutFadeIn') for sc in scenes):
         return stop('fade-out without fade-in (zone move not in the scene data, M3) is not served')
-    if prompt and not (on('battle') and qid in allow_list()):
+    if prompt and not (on('battle') and battle_quest(qid)):
         return stop('quest-battle prompt needs %s=prompt|aid-win and an allow-listed quest' % SWITCH['battle'])
     s.ctx.update(quest=qid, seq=seq, eobj=base, eobjInstance=inst, base=None)
     step.notes.append('%s: seq %d, plan %s, completesStep %s%s' % (head, seq, [p['scene'] for p in it['playPlan']], bool(it.get('completesStep')),

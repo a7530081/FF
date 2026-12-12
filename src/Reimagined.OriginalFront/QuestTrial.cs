@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using Reimagined.Runs;
 
 namespace Reimagined.OriginalFront;
 
@@ -50,11 +51,31 @@ public static class QuestTrial
     /// <summary>The playable.json path the host should load. No ids: <paramref name="playablePath"/> itself, nothing written, nothing said.
     /// Otherwise &lt;stateDir&gt;/quest-trial/playable.json = the original plus every trial quest that has a readable trial file and is not
     /// already listed (quest-exp.json is copied beside it because QuestCatalog.Load reads it from the same directory). When nothing could
-    /// be added the original path is returned.</summary>
+    /// be added the original path is returned.
+    /// E27-eobj (per-file load isolation, WP-B B-5.1): each readable trial file is first loaded by <see cref="QuestCatalog.Load"/> as
+    /// playable.json + that quest alone (a scratch file under &lt;stateDir&gt;/quest-trial/isolation-probe, deleted afterwards). A file that makes the
+    /// loader throw (a kill without counter, a null BNpcName ...) is rejected with one line and the other trial quests still load; before this a
+    /// single bad file threw inside the host's catalog load and disabled every trial quest. With only good files the merged file and the lines
+    /// said are exactly the ones of the version before.</summary>
     public static string Resolve(string playablePath, string projectRoot, string stateDir, IReadOnlyList<int> ids, Action<string> say)
     {
         if (ids.Count == 0 || !File.Exists(playablePath)) return playablePath;
-        var root = JsonNode.Parse(File.ReadAllBytes(playablePath))!.AsObject();
+        var original = File.ReadAllBytes(playablePath);
+        var root = JsonNode.Parse(original)!.AsObject();
+        var dir = Path.Combine(stateDir, StateFolder);
+        var dirExisted = Directory.Exists(dir);
+        string? probeDir = null;
+        string? LoadProblem(JsonObject quest)      // E27-eobj: null = playable.json + this quest loads
+        {
+            probeDir ??= Path.Combine(dir, "isolation-probe");
+            Directory.CreateDirectory(probeDir);
+            var probe = JsonNode.Parse(original)!.AsObject();
+            probe["quests"]!.AsArray().Add(quest.DeepClone());
+            var file = Path.Combine(probeDir, "playable.json");
+            File.WriteAllText(file, probe.ToJsonString());
+            try { QuestCatalog.Load(file); return null; }
+            catch (Exception e) when (e is not OutOfMemoryException) { return $"{e.GetType().Name}: {e.Message}"; }
+        }
         var list = root["quests"]!.AsArray();
         var listed = list.Select(q => (int)q!["questId"]!).ToHashSet();
         var added = new List<int>();
@@ -67,6 +88,11 @@ public static class QuestTrial
             {
                 var q = JsonNode.Parse(File.ReadAllBytes(file))!.AsObject();
                 if ((int)q["questId"]! != id || q["trial"] is not JsonObject) throw new InvalidDataException("not a trial quest object for this id");
+                if (LoadProblem(q) is { } problem)
+                {
+                    say($"QUEST TRIAL: {id} rejected: {problem}; not added, the other trial quests still load (E27-eobj load isolation)");
+                    continue;
+                }
                 list.Add(q.DeepClone());
                 listed.Add(id);
                 added.Add(id);
@@ -77,8 +103,12 @@ public static class QuestTrial
                 say($"QUEST TRIAL: {id} trial file unreadable ({e.GetType().Name}: {e.Message}); not added");
             }
         }
-        if (added.Count == 0) return playablePath;
-        var dir = Path.Combine(stateDir, StateFolder);
+        if (probeDir is not null && Directory.Exists(probeDir)) Directory.Delete(probeDir, recursive: true);
+        if (added.Count == 0)
+        {
+            if (!dirExisted && Directory.Exists(dir) && !Directory.EnumerateFileSystemEntries(dir).Any()) Directory.Delete(dir);
+            return playablePath;
+        }
         Directory.CreateDirectory(dir);
         var merged = Path.Combine(dir, "playable.json");
         File.WriteAllText(merged, root.ToJsonString());      // rewritten on every start, so it can never be stale against playable.json
@@ -86,6 +116,12 @@ public static class QuestTrial
         var expCopy = Path.Combine(dir, "quest-exp.json");
         if (File.Exists(exp)) File.Copy(exp, expCopy, overwrite: true);
         else if (File.Exists(expCopy)) File.Delete(expCopy);
+        try { QuestCatalog.Load(merged); }        // E27-eobj: each file loaded alone; the combination is checked once more
+        catch (Exception e) when (e is not OutOfMemoryException)
+        {
+            say($"QUEST TRIAL: the merged trial catalog does not load ({e.GetType().Name}: {e.Message}); rules load playable.json without trial quests");
+            return playablePath;
+        }
         say($"QUEST TRIAL: rules load {merged} ({list.Count} quests = playable.json + {string.Join(",", added)}); playable.json itself is unchanged");
         return merged;
     }

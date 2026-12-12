@@ -62,6 +62,10 @@ public sealed record QuestDef(int Id, string Name, int Level, string CategoryNam
     public int IssuerTerritory { get; init; }
     public int ReceiverTerritory { get; init; }
 
+    /// <summary>E27-handover: the quest's row of data/original-client/quests/trade-multi.json (null for every quest without one). Read by
+    /// QuestRules only while TradeMulti.On (OF_QUEST_TRADE_MULTI=1 and OF_QUEST_ALLOW_HANDOVER=1).</summary>
+    public TradeRow? Trade { get; init; }
+
     public QuestStepDef? Step(int seq) => Steps.FirstOrDefault(s => s.Seq == seq);
 
     /// <summary>The sequence after <paramref name="seq"/> in the sheet order (255 last); null at the end.</summary>
@@ -169,6 +173,7 @@ public sealed class QuestCatalog
         using var doc = JsonDocument.Parse(File.ReadAllBytes(playableJsonPath));
         var root = doc.RootElement;
         var defs = new List<QuestDef>();
+        var trades = TradeTable.Load(TradeTable.Discover(playableJsonPath));   // E27-handover (missing file = empty: no quest gets a row)
         foreach (var q in root.GetProperty("quests").EnumerateArray())
         {
             if(rejected!=null && StationIssue(q) is { } issue)
@@ -237,7 +242,8 @@ public sealed class QuestCatalog
                 ClassJobUnlock = req.TryGetProperty("classJobUnlock", out var cu) && cu.ValueKind == JsonValueKind.Number ? cu.GetInt32() : 0,
                 Capabilities = q.TryGetProperty("capabilities", out var cp) && cp.ValueKind == JsonValueKind.Array ? cp.EnumerateArray().Select(x => x.GetString() ?? "").ToArray() : [],
                 InstanceCfcIds = QInts("instances", "cfcId"), QuestBattleIds = QInts("questBattles", "questBattleId"),
-                IssuerTerritory = NpcTerritory(q.GetProperty("issuer")), ReceiverTerritory = NpcTerritory(q.GetProperty("receiver"))
+                IssuerTerritory = NpcTerritory(q.GetProperty("issuer")), ReceiverTerritory = NpcTerritory(q.GetProperty("receiver")),
+                Trade = trades.Find(q.GetProperty("questId").GetInt32())
             });
         }
         var alias = new Dictionary<int, HashSet<int>>();
@@ -318,7 +324,13 @@ public sealed record QuestEntry(int Slot, int Quest, int Seq, int Flags, int Acc
 public sealed record QuestEventEnemyView(int LevelRow, int BNpcNameId, string Name);
 public sealed record QuestRewardOutcome(long Exp, long Gil, List<QuestRewardItemDef> Items, List<SlotChange> Changed, long GilAfter, List<string> Notes);
 public sealed record QuestOutcome(string Op, int QuestId, bool Accepted, string? Reason, QuestEntry? Entry, bool Cleared, bool CompleteFlag,
-    QuestRewardOutcome? Reward, List<QuestEntry> Updated, int Slot = -1);
+    QuestRewardOutcome? Reward, List<QuestEntry> Updated, int Slot = -1)
+{
+    /// <summary>E27-handover: the trade NPCs credited on the current step; set only while OF_QUEST_TRADE_MULTI=1 for a quest with a trade row
+    /// (null otherwise, and then not written, so receipts and host answers keep their bytes).</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int[]? TradeDone { get; init; }
+}
 public sealed record QuestSnapshot(List<QuestEntry> Active, List<int> Completed, List<int> Attuned, int Level, string Job, int JobId);
 
 /// <summary>Pure rules over the log (no persistence): availability, accept, talk, kill credit, completion checks.</summary>
@@ -408,11 +420,12 @@ public sealed class QuestRules(QuestCatalog catalog)
         return (true, null, View(q.Id, p));
     }
 
-    private static void Advance(QuestDef q, QuestProgress p)
+    internal static void Advance(QuestDef q, QuestProgress p)
     {
         p.Seq = q.NextSeq(p.Seq) ?? 255;
         p.Credited = null;
         InitCounters(q, p);
+        if (q.Trade is not null && TradeMulti.On) TradeMulti.Seed(q, p);   // E27-handover (off: unchanged)
     }
 
     /// <summary>E25-B use-emote step (14 steps in the 2.0 records): the NPC must be a target of the step and the emote one of the step's emote ids
@@ -462,6 +475,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         var next = q.NextSeq(0) ?? 255;
         var p = new QuestProgress { Slot = log.FreeSlot(), Seq = next, AcceptJob = acceptJob };
         InitCounters(q, p);
+        if (q.Trade is not null && TradeMulti.On) TradeMulti.Seed(q, p);   // E27-handover (off: unchanged)
         log.Active[q.Id] = p;
         return (p, View(q.Id, p));
     }
@@ -539,6 +553,8 @@ public sealed class QuestRules(QuestCatalog catalog)
     public (bool Ok, string? Reason, QuestEntry? Entry) HandOver(ClientQuestLog log, QuestDef q, int npc)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
+        // E27-handover (OF_QUEST_TRADE_MULTI=1): per-NPC delivery without early completion for the quests of trade-multi.json
+        if (q.Trade is not null && TradeMulti.On) return TradeMulti.HandOverMulti(q, p, npc);
         var st = q.Step(p.Seq);
         if (st is null || st.Type is not ("deliver-item" or "report")) return (false, "not-a-hand-over-step", null);
         if (!st.TargetNpcs.Contains(npc)) return (false, "wrong-npc", null);
@@ -581,6 +597,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         var st = q.Step(p.Seq);
         if (st is null || st.Type != "report") return "not-ready";
         if (!st.TargetNpcs.Contains(npc)) return "wrong-npc";
+        if (q.Trade is not null && TradeMulti.On) return TradeMulti.CompleteBlock(q, p);   // E27-handover: a single report trade comes first
         return null;
     }
 }
