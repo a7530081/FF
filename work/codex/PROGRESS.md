@@ -170,3 +170,4 @@
 |蒼天 67881 至 67882|已交離線重播，實機 OPEN|[水晶交易重播](hw-base/67881-service/STATUS.md)|
 |蒼天 67890 至 67891|已交離線重播，實機 OPEN|[終結來臨重播](hw-base/67890-service/STATUS.md)|
 |紅蓮 68005 至 68006|已交離線重播，實機 OPEN|[乘風破浪重播](sb-base/68005-service/STATUS.md)|
+|紅蓮 68060 與 68061|已交靜態核對，實機 OPEN|[多瑪王城回呼](sb-base/68060-intro/STATUS.md)|
