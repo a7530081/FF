@@ -1,0 +1,106 @@
+diff --git a/src/Reimagined.Runs/ArrivalSignalJourney.cs b/src/Reimagined.Runs/ArrivalSignalJourney.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/ArrivalSignalJourney.cs
+@@ -0,0 +1,101 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public sealed record ArrivalSignalStep(int Stage,string Kind,SceneActor Actor,int[] Scenes,SceneActor[] Bound,
++        int[] Made,int[] Movies,bool Has);
++    public sealed record ArrivalSignalPath(int Id,int Level,int Prior,int Gil,int Source,int Marker,int Alternative,ArrivalSignalStep[] Steps);
++    private static ArrivalSignalPath? ArrivalSignal(int n)=>n switch {
++        70407=>new(70407,90,70400,1001,1185,10284568,1046542,[new(0,"accept",new(1047743,10279477,1185,null),[0,1],[new(1046539,10318198,1185,null),new(1046538,10318197,1185,null),new(1046537,10276370,1185,null),new(1046683,10318200,1185,null),new(1046540,10318199,1185,null),new(1046684,10318201,1185,null)],[],[],false),new(1,"talk",new(1046542,10261501,1185,0),[2],[new(1051017,10748391,1185,null),new(1046543,10261502,1185,1),new(1046544,10265168,1185,2),new(1046545,10265169,1185,3),new(1046547,10265171,1185,5),new(1046546,10265170,1185,4)],[1047302],[],true),new(2,"unresolved",new(5020000,0,1187,6),[8,9],[],[],[3280],true),new(255,"report",new(1046548,10265407,1187,13),[15],[new(1046550,10265408,1187,15),new(1046549,10265406,1187,14),new(1046551,10265409,1187,16)],[1050935,1047302],[],true)]),
++        70469=>new(70469,97,70468,1223,1191,10413036,1048053,[new(0,"accept",new(1047776,10412899,1171,null),[0,1],[new(1047779,10412904,1171,2),new(1047777,10412901,1171,0),new(1047778,10412903,1171,1),new(1047780,10412905,1171,3)],[],[],true),new(1,"talk",new(1048053,10412983,1191,4),[6],[new(1048034,10412993,1191,null),new(1048035,10412995,1191,null),new(1048036,10412997,1191,null)],[1032779,1032779,1036119,1036997,1047302,1045158,1051090,1051091,1051092],[],false),new(2,"unresolved",new(5020000,0,1186,5),[7,8],[],[],[3356],true),new(3,"talk",new(1048059,10413026,1186,7),[9],[],[],[],false),new(4,"unresolved",new(1048060,10413047,1186,8),[10],[],[],[],false),new(255,"report",new(1048061,10413048,1186,9),[11],[],[],[3357],false)]),
++        _=>null
++    };
++    public sealed record ArrivalSignalProof(RouteKey Key,string Op,long Event,int Stage,SceneActor Listener,
++        bool? Player,int From,int Current,int Bit,bool? BeforeFlag,int? AfterAL,bool? TransferFinished,
++        bool? Dispatched,int MovieScene,int Film,bool? SkipDisabled,bool? SkipEnabled,bool? Played,bool? Ended,
++        int Followup,bool? FollowupFinished,int[]? MovieTracePC);
++    public sealed record ArrivalSignalObservation(RouteKey Key,string Op,int Stage,SceneActor Target,bool? Active,
++        bool? Success,bool? Cancelled,int[] Scenes,int[] Films,int? BeforeAL,bool? Flag1,bool? Other70406,
++        bool? SystemTalk,bool? Reward,bool? Completed,ArrivalSignalProof? Arrival);
++    private Func<string,ArrivalSignalObservation?>? arrivalAction;
++    private Func<string,ArrivalSignalProof?>? arrivalRecord;
++    // Assigned before either producer reports. This index must not be reconstructed from their receipts.
++    private Func<RouteKey,string,long?>? arrivalEvent;
++    public void AttachArrivalSignal(Func<string,ArrivalSignalObservation?> actions,Func<string,ArrivalSignalProof?> record,
++        Func<RouteKey,string,long?> expectedEvent){
++        arrivalAction=actions;arrivalRecord=record;arrivalEvent=expectedEvent;
++    }
++    private bool ArrivalSignalMatches(ArrivalSignalObservation seen,ArrivalSignalStep s,ArrivalSignalPath path){
++        if(s.Stage!=2)return seen.Arrival==null;
++        // 5020000 encodes a territory listener. No Level row is used as the player's position.
++        // Source, pre-AL and scene chaining are conservative fixture conditions, not documented server dispatch.
++        return seen.Arrival is {Event:>0,Stage:2,Player:true,Bit:1,BeforeFlag:false,AfterAL:>=1 and <=15,
++                TransferFinished:true,Dispatched:true,SkipDisabled:true,SkipEnabled:true,Played:true,Ended:true,FollowupFinished:true} proof &&
++            proof.Key==seen.Key && proof.Op==seen.Op && proof.Listener==s.Actor &&
++            proof.Current==s.Actor.Area && proof.From==path.Source && proof.MovieScene==s.Scenes[0] &&
++            proof.Followup==s.Scenes[1] && proof.Film==s.Movies.Single() &&
++            arrivalEvent?.Invoke(seen.Key,seen.Op)==proof.Event &&
++            proof.MovieTracePC is {} order &&
++            (path.Id==70407 ? order is [0,8,12,15] : order is [0,8,12,15,22,24]) &&
++            arrivalRecord?.Invoke(seen.Op) is {MovieTracePC:{} actual} stored &&
++            actual.SequenceEqual(order) && (stored with {MovieTracePC=order})==proof;
++    }
++    public QuestOutcome ArrivalSignalVisit(Operation op,RouteKey k,int stage,SceneVisit? v,bool enabled=false){
++        if(!enabled || k==null || ArrivalSignal(k.Quest) is not {} path || !SameRoute(op,k,stage) ||
++           v==null || path.Steps.SingleOrDefault(x=>x.Stage==stage && x.Actor==v.Target) is not {} s ||
++           v.SeqZero!=(path.Steps[0].Has?0:(int?)null) ||
++           arrivalAction?.Invoke(op.Id) is not {Active:true,Success:true,Cancelled:false,Scenes:not null,Films:not null} r ||
++           r.Key!=k || r.Op!=op.Id || r.Stage!=stage || r.Target!=s.Actor ||
++           !r.Scenes.SequenceEqual(s.Scenes) || !r.Films.SequenceEqual(s.Movies) ||
++           (stage!=255 && s.Has ? r.BeforeAL!=0 || r.Flag1!=false : r is not {BeforeAL:null,Flag1:null}) ||
++           (stage==255 ? r is not {Reward:true,Completed:true} : r is not {Reward:null,Completed:null}) ||
++           (stage==0 && path.Id==70407 ? r.Other70406==null || r.SystemTalk!=(!r.Other70406) : r is not {Other70406:null,SystemTalk:null}) ||
++           !ArrivalSignalMatches(r,s,path) ||
++           QRules().Catalog.Find(path.Id) is not {PreviousJoin:"all"} q || q.Level!=path.Level ||
++           !q.Previous.SequenceEqual(new[]{path.Prior}) || q.Rewards.ExpFactor!=400 || q.Rewards.Gil!=path.Gil ||
++           q.Rewards.Items.Any() || q.Rewards.OptionalItems.Any())
++            return Refuse("talk",k?.Quest??0,"missing-arrival-evidence");
++        var expected=r.Other70406==true?s.Bound[..^1]:s.Bound;
++        if(!SeenAt(v,k,s.Actor,new(s.Scenes[^1],expected,s.Made,s.Movies)))
++            return Refuse("talk",k.Quest,"wrong-appearance");
++        if(stage==255)return QuestComplete(op,k.Quest,s.Actor.Npc,-1);
++        return store.Mutate(op,new {kind="arrival-signal",op.CharacterId,k,stage,v,r.Other70406,r.Arrival},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            var rules=QRules();
++            if(stage==0){
++                if(path.Id==70407 && log.Completed.Contains(70406)!=r.Other70406)
++                    return Refuse("accept",path.Id,"wrong-70406-history");
++                if(q.IssuerNpc!=s.Actor.Npc || IsGuildJoin(q) ||
++                    rules.Catalog.Aliases.TryGetValue(path.Id,out var siblings) &&
++                    siblings.Any(id=>log.Active.ContainsKey(id) || log.Completed.Contains(id)))
++                    return Refuse("accept",path.Id,"wrong-issuer-or-alias");
++                if(rules.AcceptBlock(log,q,c.SelectedJobId,Level(c,c.SelectedJobId),OriginalClassJobId(c)) is {} why)
++                    return Refuse("accept",path.Id,why);
++                var (accepted,entry)=rules.Accept(log,q,QuestCatalog.ClassJobIds.GetValueOrDefault(c.SelectedJobId,0));
++                return new QuestOutcome("accept",path.Id,true,null,entry,false,false,null,[],accepted.Slot);
++            }
++            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var progress) || progress.Seq!=stage ||
++               q.Step(stage) is not {} st || st.Type!=s.Kind || q.NextSeq(stage)!=path.Steps.First(x=>x.Stage>stage).Stage)
++                return Refuse("talk",k.Quest,"wrong-sequence");
++            if(stage==2){
++                // Only the explicit player territory callback can advance this arm.
++                if(st.Type!="unresolved" || !st.TargetNpcs.SequenceEqual(new[]{path.Alternative}))
++                    return Refuse("arrival",k.Quest,"wrong-target");
++                // Use the territory listener solely as a local rule key, never as a spawned actor.
++                var area=q with {Steps=q.Steps.Select(x=>x.Seq==stage ?
++                    x with {Type="enter-area",TargetEobjs=[5020000],Qty=1} : x).ToArray()};
++                var reached=rules.Interact(log,area,5020000);
++                return reached.Ok ? new QuestOutcome("arrival",k.Quest,true,null,reached.Entry,false,false,null,[],progress.Slot)
++                    :Refuse("arrival",k.Quest,reached.Reason??"arrival-rejected");
++            }
++            if(!st.TargetNpcs.SequenceEqual(new[]{s.Actor.Npc}) ||
++                (st.Type!="talk" && !(path.Id==70469 && stage==4 && st.Type=="unresolved")))
++                return Refuse("talk",k.Quest,"wrong-person");
++            var route=st.Type=="talk"?q:q with {Steps=q.Steps.Select(x=>x.Seq==stage?x with {Type="talk",Qty=1}:x).ToArray()};
++            var talk=rules.Talk(log,route,s.Actor.Npc);
++            return talk.Ok?new QuestOutcome("talk",k.Quest,true,null,talk.Entry,false,false,null,[],talk.Entry!.Slot)
++                :Refuse("talk",k.Quest,talk.Reason??"refused");
++        });
++    }
++}

@@ -2,7 +2,7 @@
 
 依據 handbook 5ddf4a1。[本輪 R10 來源、14 份修補的重播與實機優先順序](reference/r10-task25-replay/STATUS.md)・[5,239 筆相容重播](expansion-handoff/stable-books/STATUS.md)・[前次 R10 索引](reference/task25.md)。
 
-**下一項**　續驗黃金到區。五版副本主線維持 46 件條件式整段、5 件末段、11 件缺證。其餘 675 站有 317 件核到條件式領獎、17 件待補證、341 件已分類待重播。所有提案預設關閉，原版實機另驗。
+**下一項**　續驗 45 個任務戰鬥轉段。五版副本主線維持 46 件條件式整段、5 件末段、11 件缺證。其餘 675 站有 319 件核到條件式領獎、17 件待補證、339 件已分類待重播。所有提案預設關閉，原版實機另驗。
 
 |項目|狀態|下一步或交付依據|
 |---|---|---|
@@ -362,3 +362,4 @@
 |曉月 69902、69958 尋人與抵達|已交離線重播，實機 OPEN|[曉月尋人](ew-base/find-actors/STATUS.md)|
 |漆黑 69182、69178 影片與搜尋|已交離線重播，實機 OPEN|[漆黑抵達及搜尋](shb-base/arrival-talks/STATUS.md)|
 |蒼天與紅蓮五件三人詢問|已交離線重播，實機 OPEN|[三人詢問](expansion-handoff/three-inquiries/STATUS.md)|
+|黃金 70407、70469 玩家換區|已交離線重播，實機 OPEN|[黃金到區](dt-base/arrival-signals/STATUS.md)|
