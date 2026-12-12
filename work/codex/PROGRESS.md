@@ -1,6 +1,6 @@
 # 任務 25 進度
 
-依據 handbook 5ddf4a1。參考來源見 [R10 核對摘要](reference/task25.md)。下一項：核對 70058 完成後的飛行適用區，並將相同空值問題查到全部 518 筆新生定義。70058 的階段 6 已確認辨識 InstanceContent 5061，仍待同場觀察入口到返場。Claude Code 可同步驗 ARR 58、61、830 首次入場及尾王勝利事件。所有交付均為預設關閉提案，原版實機另驗。
+依據 handbook 5ddf4a1。參考來源見 [R10 核對摘要](reference/task25.md)。下一項：整份 518 筆新生定義依原生擺位修正可證的空值，未證的擊殺保留；再驗正式載入與角色資格。70058 的階段 6 已確認辨識 InstanceContent 5061，仍待同場觀察入口到返場。Claude Code 可同步驗 ARR 58、61、830 首次入場及尾王勝利事件。所有交付均為預設關閉提案，原版實機另驗。
 
 |項目|狀態|下一步或交付依據|
 |---|---|---|
@@ -16,7 +16,7 @@
 |3 蒼天 2 正式定義載入|已交提案|138 個主線含後續 44 個已用正式載入器驗證；能力關閉，見 hw-base/02-post-definitions/|
 |3 蒼天 3 十項能力|已交提案|138 站逐層核對；十份規則提案重播，沒有可信輸入的能力保留 OPEN，見 hw-base/03-abilities/|
 |3 蒼天 4 必要副本|已交提案|14 場逐場結算，14 個正例與 86 個不符階段；未註冊，見 hw-base/03-duty-results/|
-|3 蒼天 5 新職業與系統|已交部分，其他系統 OPEN|[五版 30 區風脈與玩家清單](expansion-handoff/flight-currents/README.md)、42 筆職業鏈、六區 50 個風脈；另九類內容見 hw-base/05-jobs-systems/|
+|3 蒼天 5 新職業與系統|已交部分，其他系統 OPEN|[五版 30 區風脈與玩家清單](expansion-handoff/flight-currents/README.md)、[新生 17 區](expansion-handoff/arr-flight/README.md)、42 筆職業鏈、六區 50 個風脈；另九類內容見 hw-base/05-jobs-systems/|
 |3 蒼天 6 三份交接表|已交|[27 份修補的整套驗證](hw-base/apply-order.md)，820 筆狀態，138 站實機清單|
 |3 紅蓮 1 靜態路線|已交提案|162 站、15 場內容引用及新增職業鏈，見 sb-base/routes/|
 |3 紅蓮 2 正式定義載入|已交提案|162 站、798 階段；正式載入通過，見 sb-base/definitions/|

@@ -1,0 +1,57 @@
+diff --git a/src/Reimagined.Runs/ClientTravel.cs b/src/Reimagined.Runs/ClientTravel.cs
+--- a/src/Reimagined.Runs/ClientTravel.cs
++++ b/src/Reimagined.Runs/ClientTravel.cs
+@@ -124,6 +124,7 @@
+ 
+ public sealed class FlightData
+ {
++    public bool NativeArrCurrent { get; init; }
+     public IReadOnlyDictionary<int, FlightMount> Mounts { get; init; } = new Dictionary<int, FlightMount>();
+     public IReadOnlyDictionary<int, FlightSet> Sets { get; init; } = new Dictionary<int, FlightSet>();
+     /// <summary>AetherCurrentCompFlgSet -> quest whose completion opens flight in every territory of that set (implementation_choice, E17 adaptation 改編).</summary>
+diff --git a/src/Reimagined.Runs/RunService.Travel.cs b/src/Reimagined.Runs/RunService.Travel.cs
+--- a/src/Reimagined.Runs/RunService.Travel.cs
++++ b/src/Reimagined.Runs/RunService.Travel.cs
+@@ -252,7 +252,7 @@
+         var added = FlightUnlock.Apply(cat, st, career.ClientQuests);
+         var zones = st.FlightZones.Where(t => cat.Territories.TryGetValue(t, out var tt) && tt.MountAllowed && tt.AetherCurrentSet > 0).ToList();
+         var open = FlightUnlock.Open(cat, st, career.ClientQuests, territory, inDuty);
+-        return new FlightSnapshot(territory, open, inDuty, zones, FlightUnlock.OpenSets(cat, zones), zones.Count > 0 ? FlightUnlock.FlyQuests(cat) : [], added);
++        return new FlightSnapshot(territory, open, inDuty, zones, FlightUnlock.OpenSets(cat, zones), zones.Count > 0 ? ArrCurrentFlight.ReportMountQuests(cat, career.ClientQuests) : [], added);
+     });
+ 
+     public TravelOutcome Mount(Operation operation, int mountId, TravelCtx ctx) => store.Mutate(operation, new { kind = "travel-mount", operation.CharacterId, mountId, ctx }, state =>
+diff --git a/src/Reimagined.Runs/ArrCurrentFlight.cs b/src/Reimagined.Runs/ArrCurrentFlight.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/ArrCurrentFlight.cs
+@@ -0,0 +1,29 @@
++namespace Reimagined.Runs;
++
++public static class ArrCurrentFlight
++{
++    // Independently generated from every native TerritoryType row whose set is 19.
++    private static readonly int[] Fields=[134,135,137,138,139,140,141,145,146,147,148,152,153,154,155,156,180];
++
++    public static TravelCatalog WithArrCurrent(this TravelCatalog catalog,bool enabled=false)
++    {
++        if(!enabled)return catalog;
++        var f=catalog.Flight ?? throw new InvalidDataException("flight catalogue not attached");
++        var reverse=catalog.Territories.Values.Where(t=>t.AetherCurrentSet==19).OrderBy(t=>t.Id).ToArray();
++        if(!f.Sets.TryGetValue(19,out var group) || group.Owner!=156 || !group.Currents.SequenceEqual([2818308]) ||
++            !group.Territories.Order().SequenceEqual(Fields) || !reverse.Select(t=>t.Id).SequenceEqual(Fields) ||
++            reverse.Any(t=>!t.MountAllowed))
++            throw new InvalidDataException("set 19 does not match the verified native reverse map");
++        var milestones=f.Milestones.ToDictionary(k=>k.Key,v=>v.Value);
++        milestones[19]=70058;
++        return catalog.WithFlight(new FlightData {Sets=f.Sets,Mounts=f.Mounts,Milestones=milestones,NativeArrCurrent=true});
++    }
++
++    public static List<int> ReportMountQuests(TravelCatalog catalog,ClientQuestLog? log)
++    {
++        var candidates=FlightUnlock.FlyQuests(catalog);
++        if(catalog.Flight?.NativeArrCurrent==true)
++            candidates.RemoveAll(q=>q==66060 && log?.Completed.Contains(q)!=true);
++        return candidates;
++    }
++}
