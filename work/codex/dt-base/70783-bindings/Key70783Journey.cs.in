@@ -1,0 +1,83 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    public sealed record Key70783Step(int Stage,string Kind,SceneActor Actor,int[] Scenes,SceneActor[] Bound,
+        int[] Made,int[] Movies);
+    public sealed record Key70783Path(int Id,int Level,int Prior,int Gil,Key70783Step[] Steps);
+    private static Key70783Path? Key70783(int n)=>n switch {
+        __ROWS__
+        _=>null
+    };
+    // Host reports the entry guard separately from post-scene work and event item visibility.
+    public sealed record Key70783Observation(RouteKey Key,int Stage,SceneActor Actor,bool? Eligible,bool? Success,
+        bool? Cancelled,bool? Arrived,int[] Scenes,int[] Films,int? AL,int? BL,bool? Flag1,
+        bool? Completed,bool? Reward,Key70783Work? Work);
+    public sealed record Key70783Work(int? ResultAL,int? ResultAH,int? Item,int? CH,int? BH,
+        int? ProgressScene,int? SyncScene,bool? SyncedAfterProgress);
+    private static bool Key70783Confirmed(int stage,Key70783Work? work)=>stage switch {
+        0=>work==null,
+        1=>work==new Key70783Work(1,null,null,null,null,null,null,null),
+        2=>work==new Key70783Work(null,1,2003709,1,null,20,20,true),
+        3=>work==new Key70783Work(1,null,2003709,null,1,null,null,null),
+        // No inferred consumption. Require the host to confirm the BH reading even if zero.
+        4 or 255=>work is {BH:>=0 and <=15} && work==new Key70783Work(null,null,2003709,null,work.BH,null,null,null),
+        _=>false
+    };
+    private Func<RouteKey,int,Key70783Observation?>? key70783Host;
+    public void AttachKey70783(Func<RouteKey,int,Key70783Observation?> source)=>key70783Host=source;
+    public QuestOutcome Key70783Visit(Operation op,RouteKey k,int stage,SceneVisit? v,int? choice=null,bool enabled=false)
+    {
+        if(!enabled || k==null || Key70783(k.Quest) is not { } path || !SameRoute(op,k,stage) ||
+           path.Steps.SingleOrDefault(s=>s.Stage==stage) is not { } s ||
+           v==null || v.SeqZero!=0 ||
+           !SeenAt(v,k,s.Actor,new(s.Scenes[^1],s.Bound,s.Made,s.Movies)) ||
+           key70783Host?.Invoke(k,stage) is not {Eligible:true,Success:true,Cancelled:false,Arrived:true,
+             Scenes:not null,Films:not null} r ||
+           r.Key!=k || r.Stage!=stage || r.Actor!=s.Actor || !r.Scenes.SequenceEqual(s.Scenes) ||
+           !r.Films.SequenceEqual(s.Movies) ||
+           (stage switch {
+               255=>r is not {AL:null,BL:null,Flag1:null},
+               2=>r is not {BL:0,Flag1:false},
+               _=>r is not {AL:0,BL:null,Flag1:false}
+           }) || !Key70783Confirmed(stage,r.Work) ||
+           (stage==255 ? r is not {Reward:true,Completed:true} || choice!=-1 :
+               r is not {Reward:null,Completed:null} || choice!=null) ||
+           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all"} q ||
+           q.Level!=path.Level || q.Rewards.ExpFactor!=0 || !q.Previous.SequenceEqual([path.Prior]) || q.Rewards.Gil!=path.Gil ||
+           q.Rewards.Items.Count!=0 || q.Rewards.OptionalItems.Count!=0)
+            return Refuse("talk",k?.Quest??0,"unconfirmed-key70783");
+        if(stage==0)return QuestAccept(op,k.Quest,s.Actor.Npc);
+        if(stage==255)return QuestComplete(op,k.Quest,s.Actor.Npc,choice!.Value);
+        if(s.Kind=="talk")return store.Mutate(op,new {kind="key70783-object-talk",op.CharacterId,k,stage,v,r.Work},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
+               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage ||
+               q.NextSeq(stage)!=path.Steps[Array.IndexOf(path.Steps,s)+1].Stage)
+                return Refuse("talk",k.Quest,"wrong-sequence");
+            var (ok,reason,entry)=QRules().Talk(log,q,s.Actor.Npc);
+            return ok?new QuestOutcome("talk",k.Quest,true,null,entry,false,false,null,[],entry!.Slot)
+                :Refuse("talk",k.Quest,reason??"refused");
+        });
+        return store.Mutate(op,new {kind="key70783-event",op.CharacterId,k,stage,v,r.Work},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            int next=path.Steps[Array.IndexOf(path.Steps,s)+1].Stage;
+            if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
+               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage || p.Credited!=null ||
+               q.Step(stage) is not {QuestBattleId:0,Kills.Count:0} st || st.Type!=s.Kind || q.NextSeq(stage)!=next)
+                return Refuse("interact",k.Quest,"wrong-stage");
+            if(s.Kind=="interact-eobj"){
+                var (ok,reason,entry)=QRules().Interact(log,q,s.Actor.Npc,s.Actor.Level);
+                return ok?new QuestOutcome("interact",k.Quest,true,null,entry,false,false,null,[],entry!.Slot)
+                    :Refuse("interact",k.Quest,reason??"refused");
+            }
+            if(s.Kind!="unresolved" || p.Counters.Count!=0 ||
+               !st.TargetEobjs.Contains(s.Actor.Npc))
+                return Refuse("interact",k.Quest,"unexpected-target");
+            p.Seq=next;
+            return new QuestOutcome("interact",k.Quest,true,null,QuestRules.View(k.Quest,p),false,false,null,[],p.Slot);
+        });
+    }
+
+}
