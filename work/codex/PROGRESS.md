@@ -2,7 +2,7 @@
 
 依據 handbook 5ddf4a1。[本輪 R10 來源、14 份修補的重播與實機優先順序](reference/r10-task25-replay/STATUS.md)・[5,239 筆相容重播](expansion-handoff/stable-books/STATUS.md)・[前次 R10 索引](reference/task25.md)。
 
-**下一項**　續驗曉月五件與黃金兩件移動。五版副本主線維持 46 件條件式整段、5 件末段、11 件缺證。其餘 675 站有 231 件核到條件式領獎、27 件待補證、417 件已分類待重播。所有提案預設關閉，原版實機另驗。
+**下一項**　續驗黃金 70401、70780，彙整移動與交易。五版副本主線維持 46 件條件式整段、5 件末段、11 件缺證。其餘 675 站有 236 件核到條件式領獎、27 件待補證、412 件已分類待重播。所有提案預設關閉，原版實機另驗。
 
 |項目|狀態|下一步或交付依據|
 |---|---|---|
@@ -287,3 +287,4 @@
 |蒼天 67179、67199|已交離線重播，實機 OPEN|[蒼天後段抵達](hw-base/arrival-late/STATUS.md)|
 |紅蓮三件跨區任務|已交離線重播，實機 OPEN|[紅蓮抵達](sb-base/arrival-routes/STATUS.md)|
 |漆黑兩件物件與抵達|已交離線重播，實機 OPEN|[漆黑抵達](shb-base/arrival-routes/STATUS.md)|
+|曉月五件抵達與動態選單|已交離線重播，實機 OPEN|[曉月抵達](ew-base/arrival-routes/STATUS.md)|

@@ -1,0 +1,126 @@
+diff --git a/src/Reimagined.Runs/SkyArrivalJourney.cs b/src/Reimagined.Runs/SkyArrivalJourney.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/SkyArrivalJourney.cs
+@@ -0,0 +1,121 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public sealed record SkyArrivalStep(int Stage,string Kind,SceneActor Actor,int[] Scenes,SceneActor[] Bound,
++        int[] Made,int[] Movies,bool Has,int Menu,bool Gate);
++    public sealed record SkyArrivalOption(int Id,int Count,bool Hq);
++    public sealed record SkyArrivalPath(int Id,int Level,int Factor,int[] Fixed,int[] Prior,int Gil,SkyArrivalOption[] Options,SkyArrivalStep[] Steps);
++    private static SkyArrivalPath? SkyArrival(int n)=>n switch {
++        69893=>new(69893,80,400,[35666],[69602],1135,[],[new(0,"accept",new(1036452,8669024,351,null),[0,1,2],[],[1011887,1019541,1026569,1026570,1026571,1032779,1029535,1012189],[],false,0,false),new(1,"talk",new(1038570,8927037,129,0),[3,4],[],[],[2593],true,0,false),new(2,"unresolved",new(1038570,8927037,129,10),[13],[],[],[2594,2595],true,0,false),new(255,"report",new(1038578,8927121,962,11),[15],[],[],[],true,0,false)]),
++        69917=>new(69917,82,400,[35678],[69916],868,[],[new(0,"accept",new(1038781,8948954,962,null),[0,1],[new(1038782,8948955,962,0),new(1038783,8948957,962,1)],[],[],true,0,false),new(1,"talk",new(1038784,8948982,987,2),[4],[new(1038785,8948985,987,3),new(1038786,8948988,987,4),new(1038787,8948990,987,5),new(1038788,8948991,987,6)],[1002441],[],true,0,false),new(2,"unresolved",new(1001029,4054953,129,8),[10,9],[],[1002441,1002441,1004747,1002440,1014478,1014472,1016816,1036118,1036119,1032779,1036120],[],true,3,true),new(255,"report",new(1038796,8949045,621,10),[12],[new(1038797,8949049,621,11),new(1038798,8949056,621,12),new(1038799,8949067,621,13),new(1038800,8949068,621,14),new(1038801,8949071,621,15)],[1002441,1026800,1027649],[],true,3,false)]),
++        69974=>new(69974,87,400,[],[69973],1152,[],[new(0,"accept",new(1040159,8962249,961,null),[0,1],[],[],[],false,0,false),new(1,"talk",new(1040160,8962251,961,0),[2],[],[],[],false,0,true),new(2,"unresolved",new(1040160,8962251,961,2),[3],[],[],[2684,2685,2686],true,0,false),new(255,"report",new(1040161,8962256,987,3),[6],[new(1038855,8962257,987,4)],[],[],true,0,false)]),
++        69988=>new(69988,89,400,[],[69987],1509,[],[new(0,"accept",new(1038588,8929174,962,null),[0,1],[],[],[],false,0,false),new(1,"talk",new(1039827,8959113,956,0),[2],[],[],[2710],true,0,false),new(2,"talk",new(1039847,8959190,956,20),[22],[],[],[],true,0,true),new(3,"unresolved",new(1039847,8959190,956,44),[45],[],[],[2711,2712,2713,2714],true,0,false),new(255,"report",new(1039852,8959202,960,45),[47],[],[],[],true,0,false)]),
++        70286=>new(70286,90,20,[],[70285],5000,[],[new(0,"accept",new(1045681,9932146,962,null),[0,1],[new(1045679,9932144,962,1),new(1045680,9932145,962,0),new(1045682,9932147,962,2),new(1045683,9932148,962,3)],[1042980],[],true,2,false),new(1,"talk",new(1030533,8049587,819,5),[7],[],[],[],true,0,true),new(2,"unresolved",new(1030533,8049587,819,8),[9],[],[],[3176],true,0,false),new(3,"talk",new(1045684,9932153,844,9),[11],[new(1045685,9932154,844,11),new(1045687,9932156,844,12)],[],[],true,0,false),new(4,"talk",new(1039649,9228722,963,13),[15,16],[],[],[3177],true,0,false),new(5,"talk",new(1045688,9940073,963,17),[20],[],[],[],false,0,false),new(255,"report",new(1039645,9160828,963,18),[21,22],[new(1045689,9940079,963,19)],[],[3178,3179],true,0,false)]),
++        _=>null
++    };
++    public sealed record SkyArrivalObservation(RouteKey Key,int Stage,SceneActor Actor,bool? Eligible,bool? Success,
++        bool? Cancelled,bool? Arrived,int[] Scenes,int[] Films,int? Counter,bool? Confirmed,bool? Flag,int? Answer,int? Choice,
++        bool? Completed,bool? Reward,bool? Used,int? Instance,bool? Active,int? Destination,int? TransferSlot,bool? Dispatched,bool? ActiveSource,int[]? Visible);
++    private Func<RouteKey,int,SkyArrivalObservation?>? skyarrivalHost;
++    public void AttachSkyArrival(Func<RouteKey,int,SkyArrivalObservation?> source)=>skyarrivalHost=source;
++    private static bool SkyMatch(int q,int stage,SceneActor expected,SceneActor seen)
++    {
++        if(expected==seen)return true;
++        return false;
++    }
++    private static (int area,int slot)? SkyTarget(int id,int stage)=>(id,stage) switch {
++        (69893,2)=>(962,9),(69917,2)=>(198,7),(69974,2)=>(844,1),(69988,3)=>(960,43),(70286,2)=>(844,7),_=>null
++    };
++    public QuestOutcome SkyArrivalVisit(Operation op,RouteKey k,int stage,SceneVisit? v,int? answer=null,int? choice=null,bool enabled=false)
++    {
++        if(!enabled || k==null || SkyArrival(k.Quest) is not { } path || !SameRoute(op,k,stage) ||
++           v==null || path.Steps.SingleOrDefault(s=>s.Stage==stage && SkyMatch(k.Quest,stage,s.Actor,v.Target)) is not { } s || v.SeqZero!=(path.Steps[0].Has?0:(int?)null) ||
++           !SeenAt(v,k,v.Target,new(s.Scenes.LastOrDefault(-1),s.Bound,s.Made,s.Movies)) ||
++           skyarrivalHost?.Invoke(k,stage) is not {Eligible:true,Success:true,Cancelled:false,Arrived:true,
++             Scenes:not null,Films:not null} r ||
++           r.Key!=k || r.Stage!=stage || r.Actor!=v.Target || !r.Scenes.SequenceEqual(s.Scenes) ||
++           !r.Films.SequenceEqual(s.Movies) ||
++           (stage!=255 && (s.Has || s.Kind=="interact-eobj") ? r.Flag!=false || (s.Kind=="interact-eobj"?r.Counter is null or <0:r.Counter!=0) : r is not {Counter:null,Flag:null}) ||
++           r.Confirmed!=(s.Gate?true:(bool?)null) ||
++           (path.Id==69917 && stage==255 ?
++              r.Visible==null || answer==null || !r.Visible.Contains(answer.Value) ||
++              r.Visible.Distinct().Count()!=r.Visible.Length || r.Visible.Any(a=>a<1 || a>s.Menu) : r.Visible!=null) ||
++           r.Answer!=answer || (s.Menu==0?answer!=null:answer==null || answer<1 || answer>s.Menu) ||
++           r is not {Used:null,Instance:null,Active:null} ||
++           (SkyTarget(k.Quest,stage) is {} dest ?
++                r.Destination!=dest.area || r.TransferSlot!=dest.slot || r.Dispatched!=true ||
++                r.ActiveSource!=true || r.Destination==v.Target.Area
++             : r is not {Destination:null,TransferSlot:null,Dispatched:null,ActiveSource:null}) ||
++           r.Choice!=choice || (stage==255 ? r is not {Reward:true,Completed:true} || choice==null ||
++              (path.Options.Length==0?choice!=-1:choice<0 || choice>=path.Options.Length)
++             : r is not {Reward:null,Completed:null,Choice:null}) ||
++           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all"} q ||
++           q.Rewards.ExpFactor!=path.Factor || !q.Rewards.Items.SequenceEqual(path.Fixed.Select(x=>new QuestRewardItemDef(x,1))) ||
++           path.Fixed.Any(x=>ItemRules().Items.Find(x)==null) || q.Level!=path.Level || !q.Previous.SequenceEqual(path.Prior) || q.Rewards.Gil!=path.Gil ||
++           !q.Rewards.OptionalItems.SequenceEqual(path.Options.Select(x=>new QuestRewardItemDef(x.Id,x.Count))) ||
++           path.Options.Any(x=>ItemRules().Items.Find(x.Id)==null))
++            return Refuse("talk",k?.Quest??0,"unconfirmed-skyarrival");
++        if(stage==0)return QuestAccept(op,k.Quest,s.Actor.Npc);
++        if(stage==255)return SkyArrivalPay(op,k,v,path,s.Actor,choice!.Value);
++        return store.Mutate(op,new {kind="skyarrival-talk",op.CharacterId,k,stage,v,r.Counter,answer,r.Destination,r.TransferSlot},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
++               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage ||
++               q.Step(stage) is not { } st || st.Type!=s.Kind || q.NextSeq(stage)!=path.Steps.First(x=>x.Stage>stage).Stage)
++                return Refuse("talk",k.Quest,"wrong-sequence");
++            var targets=path.Steps.Where(x=>x.Stage==stage).Select(x=>x.Actor.Npc).Order().ToArray();
++            if(st.Type=="unresolved"){
++                if((SkyTarget(k.Quest,stage)==null) ||
++                   p.Credited is {Count:>0} || p.Counters.Values.Any(value=>value!=0) ||
++                   targets.Length!=1 || st.TargetEobjs.Count!=0)
++                    return Refuse("talk",k.Quest,"invalid-transfer");
++                st=st with {Type="talk",Qty=1};
++                q=q with {Steps=q.Steps.Select(x=>x.Seq==stage?st:x).ToArray()};
++            }
++            if(st.Type!="talk" || !st.TargetNpcs.Order().SequenceEqual(targets))
++                return Refuse("talk",k.Quest,"wrong-person");
++            var (ok,reason,entry)=QRules().Talk(log,q,s.Actor.Npc);
++            return ok?new QuestOutcome("talk",k.Quest,true,null,entry,false,false,null,[],entry!.Slot)
++                :Refuse("talk",k.Quest,reason??"refused");
++        });
++    }
++    private QuestOutcome SkyArrivalPay(Operation op,RouteKey k,SceneVisit v,SkyArrivalPath p,SceneActor receiver,int choice)
++    {
++        if(p.Options.Length==0)return QuestComplete(op,p.Id,receiver.Npc,-1);
++        return store.Mutate(op,new {kind="skyarrival-payment",op.CharacterId,k,v,choice},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var rules=QRules();
++            if(rules.Catalog.Find(p.Id) is not { } q || c.ClientQuests is not { } log ||
++               log.Completed.Contains(p.Id) || c.RewardedQuestIds.Contains(p.Id) ||
++               !log.Active.TryGetValue(p.Id,out var progress) || progress.Seq!=255 ||
++               rules.CompleteBlock(log,q,receiver.Npc)!=null)
++                return Refuse("complete",p.Id,"no-pending-report");
++            var pick=p.Options[choice];
++            var items=ItemRules();
++            if(items.Items.Find(pick.Id) is not { } item || pick.Hq && !item.CanHq)
++                return Refuse("complete",p.Id,"quality-unknown");
++            var notes=new List<string>();
++            var inv=InventoryOf(c,items,notes).Clone();
++            var credit=items.ChangeGil(inv,p.Gil);
++            if(!credit.Accepted)return Refuse("complete",p.Id,"gil-limit");
++            var add=items.Add(inv,pick.Id,pick.Count,pick.Hq);
++            if(!add.Accepted || !add.Changed.Any(s=>s.ItemId==pick.Id && s.Hq==pick.Hq) ||
++               add.Changed.Any(s=>s.ItemId==pick.Id && s.Hq!=pick.Hq))
++                return Refuse("complete",p.Id,"reward-failed");
++            var lvl=Level(c,c.SelectedJobId);
++            var needed=CareerExperienceToNext(lvl);
++            long exp=rules.Catalog.QuestExp is { } table && Environment.GetEnvironmentVariable("OF_QUEST_EXP_V0")!="1"
++                ?table.Career(q.Rewards.ExpFactor,q.Level,lvl,needed):needed*q.Rewards.ExpFactor/1000;
++            if(exp>0)AddExperienceToTrack(c,catalog.ProgressionTrack(c.SelectedJobId),exp);
++            c.ClientInventory=inv;c.Gil=inv.Gil;
++            c.RewardedQuestIds.Add(p.Id);
++            log.Active.Remove(p.Id);log.Completed.Add(p.Id);
++            var changed=credit.Changed.Concat(add.Changed).GroupBy(s=>(s.Container,s.Slot)).Select(g=>g.Last()).ToList();
++            var reward=new QuestRewardOutcome(exp,p.Gil,[new QuestRewardItemDef(pick.Id,pick.Count)],changed,c.Gil,notes);
++            return new QuestOutcome("complete",p.Id,true,null,null,true,true,reward,[],progress.Slot);
++        });
++    }
++}
