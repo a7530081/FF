@@ -1,0 +1,58 @@
+diff --git a/src/Reimagined.Runs/TrailEventProof.cs b/src/Reimagined.Runs/TrailEventProof.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/TrailEventProof.cs
+@@ -0,0 +1,53 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public sealed record TrailEvent(RouteKey Key,string Token,int Area,int Stage,int Slot,int Actor,int Level,
++        int AL,bool? PriorFlag,bool? Confirmed,bool? Cancelled,bool? StageCleared);
++    public QuestOutcome Trail(Operation op,TrailEvent e,Func<RouteKey,TrailEvent?>? authority,bool enabled=false)
++    {
++        var k=e.Key;
++        QuestOutcome No()=>Refuse("trail",k.Quest,"missing-proof");
++        if(!enabled || k.Quest!=67151 || k.Attempt<=0 || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
++           string.IsNullOrWhiteSpace(k.Owner) || string.IsNullOrWhiteSpace(k.Actor) ||
++           string.IsNullOrWhiteSpace(op.Id) || op.Id!=e.Token || e.Area!=398 ||
++           e.Confirmed!=true || e.Cancelled!=false || e.Stage is <1 or >3)return No();
++        return store.Mutate(op,new{kind="trail-confirmed",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++                p.Seq!=e.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
++                q.Step(p.Seq)?.Type!=(p.Seq==2?"talk":"unresolved") ||
++                p.Counters.GetValueOrDefault("UI8AL")!=e.AL || authority?.Invoke(k)!=e)return No();
++            var seen=p.Credited??[];
++            bool first=e.Stage==1;
++            int slot=first?2:12,entry=first?5856627:5864410;
++            (int actor,int place)[] targets=first?[(4364,5864397),(4366,5864398),(4369,5864402),(4370,5864403)]
++                :[(4385,5864404),(4386,5864405),(4387,5864406),(4388,5864407),(4389,5864408),(4390,5864409)];
++            if(e.Stage==2){
++                if(!seen.SetEquals([-k.Attempt]) || e is not {Slot:11,Actor:1013192,Level:5864411,AL:0,
++                    PriorFlag:null,StageCleared:true} || q.NextSeq(2)!=3)return No();
++                QuestRules.Advance(q,p);
++            }else if(e.Slot==slot){
++                if(e.PriorFlag!=false || e.Actor!=(first?1012639:5000000) || e.Level!=entry ||
++                   e.AL!=0 || e.StageCleared!=false || (first?seen.Count!=0:!seen.SetEquals([-k.Attempt])))return No();
++                seen.Add(-k.Attempt);seen.Add(entry);
++            }else{
++                int i=e.Slot-slot-1;
++                if(e.Slot<=slot || i<0 || i>=targets.Length || e.PriorFlag!=null || targets[i]!=(e.Actor,e.Level) ||
++                   !seen.Contains(-k.Attempt) || !seen.Contains(entry) || seen.Count!=e.AL+2 ||
++                   seen.Any(v=>v!=-k.Attempt && v!=entry && !targets.Any(t=>t.place==v)) ||
++                   e.AL>=targets.Length || e.StageCleared!=(e.AL+1==targets.Length) ||
++                   (first && q.NextSeq(1)!=2) || !seen.Add(e.Level))return No();
++                p.Counters["UI8AL"]=e.AL+1;
++                if(first && e.StageCleared==true){
++                    QuestRules.Advance(q,p);
++                    seen=[-k.Attempt];
++                }
++            }
++            // No final stage projection until an authoritative placement for 2006423 exists.
++            p.Credited=seen;
++            return new QuestOutcome("trail",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++    }
++}
