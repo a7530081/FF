@@ -1,6 +1,6 @@
 # 任務 25 進度
 
-依據 handbook 5ddf4a1。[全版本 5,239 個具名任務的單指令重播](expansion-handoff/full-named-catalog/STATUS.md)。參考來源見 [R10 核對摘要](reference/task25.md)。下一項：核對 7 個特殊顯示分支與 12 個新生入口，總結補冊顯示和勾選的實際交集。70058 的階段 6 已確認辨識 InstanceContent 5061，仍待同場觀察入口到返場。Claude Code 可同步驗 ARR 58、61、830 首次入場及尾王勝利事件。所有交付均為預設關閉提案，原版實機另驗。
+依據 handbook 5ddf4a1。[全版本 5,239 個具名任務的單指令重播](expansion-handoff/full-named-catalog/STATUS.md)。參考來源見 [R10 核對摘要](reference/task25.md)。下一項：收整 7 個特殊顯示分支、12 個新生入口，逐鍵核對全部補冊的顯示與勾選交集。70058 的階段 6 已確認辨識 InstanceContent 5061，仍待同場觀察入口到返場。Claude Code 可同步驗 ARR 58、61、830 首次入場及尾王勝利事件。所有交付均為預設關閉提案，原版實機另驗。
 
 |項目|狀態|下一步或交付依據|
 |---|---|---|

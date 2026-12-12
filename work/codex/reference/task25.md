@@ -1,9 +1,12 @@
 # R10 對任務 25 有用的資料
 
-六個版本的任務、顯示用獎勵、住宅提示和地圖事件都有可回查的 R10 資料。已用台服本機表、原始任務腳本和正式載入器逐層重核。所有路徑以 `FFXIV_TW73_R10_2026-12-10` 為根目錄。
+六個版本的任務、顯示用獎勵、住宅提示和地圖事件都有可回查的 R10 資料。已用台服本機表、原始任務腳本和正式載入器逐層重核。R10 有 4,260 個任務的 28,638 個路線步驟，979 個具名任務沒有步驟。5,239 筆的伺服器進度驗證欄皆為 false，13 個有副本驗收列的場次也都記錄零次實機通關。[路線覆蓋、缺項及驗收行號](task25-route-coverage/STATUS.md)
+
+所有路徑以 `FFXIV_TW73_R10_2026-12-10` 為根目錄。
 
 | 優先使用的 R10 相對路徑 | 這輪得到的結果 | 證據所及 |
 |---|---|---|
+| `modules/quests/data/quest_script_bindings.jsonl.gz`、同目錄 `quest_callback_contracts.jsonl.gz`、`modules/quest_dispatch/data/native_custom_todo_cases.jsonl.gz` | 用本機任務腳本核實函式註冊、指令數及指令雜湊。3,828 個補冊中，3,761 個有直接勾選回呼，13,066 個原生目標可重播勾選。另有 40 個自訂顯示可對回工作值樣本。[勾選依據](../expansion-handoff/optional-objective-checks/STATUS.md)・[自訂回值](../expansion-handoff/optional-custom-objectives/STATUS.md) | 勾選與顯示只讀受信任的同角色狀態。67 個補冊任務無直接回呼及已列出的目標，繼承行為 OPEN。 |
 | `modules/quest_execution/data/quest_runtime_catalog.jsonl.gz`、`native_fixed_reward_cases.jsonl.gz`、`reward_support_tables.json`（後兩個同目錄） | 5,239 個具名任務對上五類固定獎勵，4,018 個可選槽通過正例。[統一預覽與異常槽](../expansion-handoff/full-named-rewards/STATUS.md) | 14 個槽有空欄或矛盾。94 個任務依職業選子列，30 個莫古利族任務依友好度顯示 1–3 枚。可重播同一角色狀態下的顯示，實際發放及扣料 OPEN。 |
 | `modules/quest_execution/data/native_exp_cases.jsonl.gz` | 4,382 個任務有 13,146 個基礎經驗樣本，逐筆覆核台服資料與運算分支。[經驗規則](../expansion-handoff/full-named-experience/STATUS.md) | 857 個零因子任務沒有樣本。動態等級及部族聲望只採已核的組合。 |
 | `modules/quest_execution/data/quest_progress_execution.jsonl.gz` | 65 個任務、78 個階段的地圖判斷能對回本機腳本。62 個階段在 R10 路線沒有步驟。70058 第 4523 行保留監聽列，第 3、5 段均指 1053 但有不同標點，第 7 段指 212。[原生指令、列號與擺位](../expansion-handoff/territory-callbacks/STATUS.md) | 此處只證實回呼何時受理。70058 的 6→7→255 及領獎仍缺原版同角色、同場次紀錄。 |
