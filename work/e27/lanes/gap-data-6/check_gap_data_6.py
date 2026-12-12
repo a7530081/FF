@@ -14,21 +14,21 @@ sys.path.insert(0, str(ROOT / "tools/job_audit"))
 from local_excel import read_sheet  # noqa: E402
 
 EXD = Path("D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd")
-GROUP_RE = r"no scene mapping|has no BNpcName|spawn membership|spawn group|not placed|placement"
+GROUP_RE = r"no scene mapping|no BNpcName|spawn group|not placed|placement"   # same predicate as gap-data-1/2/3/5
 SAPDIR = ROOT / "work/world-evidence-pack/v2/research_completion/rewards_scripts/sources/Sapphire/src/scripts/quest"
-SAPFILE = {66047: "mainquest/gridania/ManFst300.cpp", 66412: "subquest/thanalan_east/GaiUsb507.cpp"}
+SAPFILE = {66519: "subquest/coerthas_central/GaiUsc408.cpp"}
 AKU = ROOT / "work/world-evidence-pack/v5-objects/aku_track_observations/catalogue/battle_npc_observations.jsonl.gz"
 # (quest, BNpcBase, Level row) -> (BNpcName id, AkuTrack record ids cited)
-AKU_CLAIMS = {(65900, 363, 5589283): (3332, [1225334]), (65900, 2844, 5589286): (3333, [527951, 34311295, 30821640]),
-              (65792, 1390, 4148249): (1178, [10531, 13834172]), (65792, 1246, 3968834): (1179, [10710085, 11469033]),
-              (66882, 2853, 4620255): (2670, [828255]), (66882, 2877, 4620257): (2670, [25136700])}
+AKU_CLAIMS = {(65884, 166, 4074126): (1177, [14705873]), (65884, 1238, 4184413): (1177, [8326866]),
+              (65904, 3566, 5589315): (3118, [54194345])}
+RET = "retired variant (issuer ENpc 1034221 has no name and no Level row; ToDo asks to abandon and re-accept): never offer"
 errs, notes = [], []
 def bad(m): errs.append(m)
 def load(p): return json.load(open(p, encoding="utf8"))
 def sha(o): return hashlib.sha256(json.dumps(o, ensure_ascii=False, sort_keys=True).encode("utf8")).hexdigest()
 
 status = load(ROOT / "work/codex/arr-base/quest-status.json")
-group = sorted([e for e in status if e["status"] == "OPEN" and re.search(GROUP_RE, e["reason"], re.I)], key=lambda e: e["id"])
+group = sorted([e for e in status if e["status"] != "等實機" and re.search(GROUP_RE, e["reason"], re.I)], key=lambda e: e["id"])
 slice_ids = [e["id"] for i, e in enumerate(group) if i % 6 == 5]
 defs = {q["questId"]: q for q in load(ROOT / "data/original-client/quests/definitions-e25d.json")["quests"]}
 reg = load(HERE / "register.json")
@@ -132,7 +132,25 @@ for ent in reg["quests"]:
             for sub, nid, row, key in re.findall(r"exd quest/(\d{3})/(\w+) row (\d+) \((\w+)\)", ev["ref"]):
                 c0 = (text_rows(sub, nid).get(int(row)) or {}).get("Column0") or ""
                 if not c0.endswith("_" + key): bad(f"{q}: cited text row {nid} {row} is {c0}, not {key}")
-            if ev["label"] not in ("MEASURED", "INFERRED", "REFERENCE", "OPEN"): bad(f"{q}: bad evidence label {ev['label']}")
+            if ev["label"] not in ("MEASURED", "INFERRED", "OPEN"): bad(f"{q}: bad evidence label {ev['label']}")
+    # ---- retired variants: issuer facts
+    if RET in d["gates"]:
+        if d0["issuer"]["enpcBaseId"] != 1034221 or (enpc.get(1034221) or {}).get("Column0"): bad(f"{q}: retired gate but issuer is not the unnamed 1034221")
+        if any(x.get("Column5") == 1034221 for x in level.values()): bad(f"{q}: 1034221 has a Level row; retired-variant claim wrong")
+    # ---- one quest-battle prompt per interaction; chains after YesNo/Menu must be conditional
+    owners = {}
+    for s in d["steps"]:
+        for it in s["interactions"]:
+            plan = it["playPlan"]
+            for i, p in enumerate(plan):
+                sc = scenes.get(p["scene"])
+                if sc and any(stp["method"] == "YesNoQuestBattle" for stp in sc["steps"]):
+                    owners.setdefault(p["scene"], []).append((s["seq"], it["actorId"]))
+                if i and scenes.get(plan[i - 1]["scene"]) and any(stp["method"] in ("YesNo", "Menu", "YesNoQuestBattle") for stp in scenes[plan[i - 1]["scene"]]["steps"]) \
+                        and (p["when"] or {}).get("op") in (None, "any") and "e27" in it:
+                    bad(f"{q}: scene {p['scene']} chained after a choice scene without a condition")
+    for sc, o in owners.items():
+        if len(o) > 1: bad(f"{q}: quest-battle prompt scene {sc} claimed by {o}")
 
 if "--akutrack" in sys.argv:
     want = {i: (q, b, lv, n) for (q, b, lv), (n, ids) in AKU_CLAIMS.items() for i in ids}

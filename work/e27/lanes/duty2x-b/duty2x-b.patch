@@ -1,0 +1,2086 @@
+diff --git a/data/original-client/duties/e27-2x-b/26.json b/data/original-client/duties/e27-2x-b/26.json
+new file mode 100644
+index 0000000..bf24f14
+--- /dev/null
++++ b/data/original-client/duties/e27-2x-b/26.json
+@@ -0,0 +1,206 @@
++{
++ "schemaVersion": 1,
++ "tool": "e27-duty2x-b/2026-12-12",
++ "cfc": 26,
++ "status": "candidate-data; default-off; registered=false; engineering only; nothing verified in the client; names verbatim from the installed TC sheets",
++ "registered": false,
++ "duty": {
++  "tcName": "甦醒遺跡喀恩埋沒聖堂",
++  "dutyClass": "dungeon",
++  "contentType": 2,
++  "territoryType": 367,
++  "instanceContentRow": 26,
++  "bg": "w1d8",
++  "party": {
++   "contentMemberTypeId": 2,
++   "totalPlayers": 4,
++   "perPartyTank/Healer/Melee/Ranged": [
++    1,
++    1,
++    1,
++    1
++   ],
++   "tier": "MEASURED ContentMemberType row; role-column order INFERRED (as cfc-4.json)"
++  },
++  "levelRequired": 50,
++  "levelSync": 50,
++  "ilvlRequired": 80,
++  "ilvlSync": 0,
++  "timeLimitMin": 90,
++  "patchInferred": "2.4",
++  "patchTier": "INFERRED: no patch column in any local sheet; ilvl tier (80) + CFC row order + unlock quest chain (all behind 70058)",
++  "npcCompanions": "project rule: AI companions are recruited for the missing members when the duty is entered and leave afterwards"
++ },
++ "entryRequirements": {
++  "unlockQuest": {
++   "id": 65632,
++   "tcName": "聖堂中的陷阱",
++   "inMsq": false,
++   "category": "摩杜納支線任務",
++   "level": 50,
++   "previousQuests": [
++    70058
++   ],
++   "issuer": "修古伯特",
++   "issuerTerritory": "摩杜納",
++   "instancesParam": [
++    {
++     "instanceContentId": 26,
++     "name": "甦醒遺跡喀恩埋沒聖堂"
++    },
++    {
++     "instanceContentId": 9,
++     "name": "古代遺跡喀恩埋沒聖堂"
++    }
++   ],
++   "questBattlesParam": [],
++   "tier": "MEASURED data/story/quests-index.json (decoded quest script + Quest sheet)"
++  },
++  "questObjectiveLocation": [
++   {
++    "levelRow": 5497084,
++    "pos": [
++     115.445,
++     -3.99824,
++     -0.116652
++    ],
++    "todoSlot": 2,
++    "completeSequence": 3
++   }
++  ],
++  "locationNote": "TW_QUEST_OBJECTIVE_LOCATION rows for the unlock quest inside this territory: the todo slot / complete sequence give the quest step the clear must advance (meaning INFERRED)",
++  "cfcUnlockQuestColumn": "not read (column meaning unverified)"
++ },
++ "instanceContent": {
++  "winBgm": 18,
++  "objectiveStartText": 6500,
++  "objectiveEndText": 6507,
++  "exp": {
++   "finalBoss": 36690,
++   "clear": 135900,
++   "clearGil": 3000,
++   "tier": "INFERRED columns (as cfc-4.json)"
++  },
++  "rewardItemRow": 75,
++  "tier": "MEASURED values; column meaning INFERRED except TimeLimit/WinBGM/CFC link"
++ },
++ "nativeObjectiveTexts": [
++  {
++   "id": 6500,
++   "text": "獲得太陽石"
++  },
++  {
++   "id": 6501,
++   "text": "打倒受損的審判化身"
++  },
++  {
++   "id": 6502,
++   "text": "獲得月光石"
++  },
++  {
++   "id": 6503,
++   "text": "打倒仙人掌怪女皇"
++  },
++  {
++   "id": 6504,
++   "text": "獲得星光石"
++  },
++  {
++   "id": 6505,
++   "text": "解開魔法陷阱"
++  },
++  {
++   "id": 6506,
++   "text": "打倒審理神代言者"
++  },
++  {
++   "id": 6507,
++   "text": "轟隆隆隆隆隆隆……"
++  }
++ ],
++ "bosses": [
++  {
++   "order": 1,
++   "objectiveTextId": 6501,
++   "objectiveText": "打倒受損的審判化身",
++   "bnpcNameCandidates": [
++    {
++     "row": 3065,
++     "displayName": "受損的審判化身"
++    }
++   ],
++   "bnpcName": 3065,
++   "displayName": "受損的審判化身",
++   "nameTier": "MEASURED objective text; row binding by unique whitespace-normalised text equality = INFERRED",
++   "role": "mid",
++   "bnpcBaseCandidate": null,
++   "placement": null
++  },
++  {
++   "order": 2,
++   "objectiveTextId": 6503,
++   "objectiveText": "打倒仙人掌怪女皇",
++   "bnpcNameCandidates": [
++    {
++     "row": 3071,
++     "displayName": "仙人掌怪女皇"
++    }
++   ],
++   "bnpcName": 3071,
++   "displayName": "仙人掌怪女皇",
++   "nameTier": "MEASURED objective text; row binding by unique whitespace-normalised text equality = INFERRED",
++   "role": "mid",
++   "bnpcBaseCandidate": null,
++   "placement": null
++  },
++  {
++   "order": 3,
++   "objectiveTextId": 6506,
++   "objectiveText": "打倒審理神代言者",
++   "bnpcNameCandidates": [
++    {
++     "row": 3075,
++     "displayName": "審理神代言者"
++    }
++   ],
++   "bnpcName": 3075,
++   "displayName": "審理神代言者",
++   "nameTier": "MEASURED objective text; row binding by unique whitespace-normalised text equality = INFERRED",
++   "role": "final",
++   "bnpcBaseCandidate": null,
++   "placement": null
++  }
++ ],
++ "communityModules": [],
++ "lodestoneBossListEn": [
++  "Damaged Adjudicator",
++  "Sabotender Emperatriz",
++  "Vicegerent To The Warden"
++ ],
++ "legacyBossLayout": {
++  "rows": [],
++  "tier": "Sapphire 3.3 legacy layout (reference); base ids are not valid for 7.3 (renumbered), name column is 0",
++  "nativePlacements": "none found for BattleNPC in client layout files per Codex native-audit (not rescanned); unmeasured for this duty"
++ },
++ "completion": {
++  "status": "OPEN",
++  "finalDeathBinding": null,
++  "registrable": false,
++  "sequence": [
++   "打倒受損的審判化身",
++   "打倒仙人掌怪女皇",
++   "打倒審理神代言者"
++  ],
++  "sequenceTier": "MEASURED native objective order (InstanceContentTextData); mid-boss objective texts such as the first-mate line are also kill objectives",
++  "deathToClearLink": "OPEN: no ContentDirector script or capture ties an actor death to the clear"
++ },
++ "open": [
++  "final-boss death -> clear trigger",
++  "BNpcBase of every boss for 7.3 (no native placement)",
++  "boss placement and arena positions",
++  "entry position / PopRange",
++  "chest table and distribution",
++  "exit flow and return reward",
++  "patch number (inferred only)"
++ ]
++}
+diff --git a/data/original-client/duties/e27-2x-b/28.json b/data/original-client/duties/e27-2x-b/28.json
+new file mode 100644
+index 0000000..5b64cd5
+--- /dev/null
++++ b/data/original-client/duties/e27-2x-b/28.json
+@@ -0,0 +1,327 @@
++{
++ "schemaVersion": 1,
++ "tool": "e27-duty2x-b/2026-12-12",
++ "cfc": 28,
++ "status": "candidate-data; default-off; registered=false; engineering only; nothing verified in the client; names verbatim from the installed TC sheets",
++ "registered": false,
++ "duty": {
++  "tcName": "逆轉要害沙斯塔夏溶洞",
++  "dutyClass": "dungeon",
++  "contentType": 2,
++  "territoryType": 387,
++  "instanceContentRow": 28,
++  "bg": "s1d7",
++  "party": {
++   "contentMemberTypeId": 2,
++   "totalPlayers": 4,
++   "perPartyTank/Healer/Melee/Ranged": [
++    1,
++    1,
++    1,
++    1
++   ],
++   "tier": "MEASURED ContentMemberType row; role-column order INFERRED (as cfc-4.json)"
++  },
++  "levelRequired": 50,
++  "levelSync": 50,
++  "ilvlRequired": 80,
++  "ilvlSync": 0,
++  "timeLimitMin": 90,
++  "patchInferred": "2.4",
++  "patchTier": "INFERRED: no patch column in any local sheet; ilvl tier (80) + CFC row order + unlock quest chain (all behind 70058)",
++  "npcCompanions": "project rule: AI companions are recruited for the missing members when the duty is entered and leave afterwards"
++ },
++ "entryRequirements": {
++  "unlockQuest": {
++   "id": 65630,
++   "tcName": "禍起沙斯塔夏",
++   "inMsq": false,
++   "category": "摩杜納支線任務",
++   "level": 50,
++   "previousQuests": [
++    70058
++   ],
++   "issuer": "布魯茲恩古",
++   "issuerTerritory": "摩杜納",
++   "instancesParam": [
++    {
++     "instanceContentId": 28,
++     "name": "逆轉要害沙斯塔夏溶洞"
++    }
++   ],
++   "questBattlesParam": [],
++   "tier": "MEASURED data/story/quests-index.json (decoded quest script + Quest sheet)"
++  },
++  "questObjectiveLocation": [
++   {
++    "levelRow": 5495998,
++    "pos": [
++     -314.553,
++     5.51929,
++     319.737
++    ],
++    "todoSlot": 2,
++    "completeSequence": 3
++   }
++  ],
++  "locationNote": "TW_QUEST_OBJECTIVE_LOCATION rows for the unlock quest inside this territory: the todo slot / complete sequence give the quest step the clear must advance (meaning INFERRED)",
++  "cfcUnlockQuestColumn": "not read (column meaning unverified)"
++ },
++ "instanceContent": {
++  "winBgm": 18,
++  "objectiveStartText": 6600,
++  "objectiveEndText": 6617,
++  "exp": {
++   "finalBoss": 36690,
++   "clear": 135900,
++   "clearGil": 3000,
++   "tier": "INFERRED columns (as cfc-4.json)"
++  },
++  "rewardItemRow": 7,
++  "tier": "MEASURED values; column meaning INFERRED except TimeLimit/WinBGM/CFC link"
++ },
++ "nativeObjectiveTexts": [
++  {
++   "id": 6600,
++   "text": "打倒棘刺殼蝦"
++  },
++  {
++   "id": 6601,
++   "text": "突破落潮密道"
++  },
++  {
++   "id": 6602,
++   "text": "打倒麥迪森原船長"
++  },
++  {
++   "id": 6603,
++   "text": "打倒荷爾修緹姆大副"
++  },
++  {
++   "id": 6604,
++   "text": "打倒克拉肯"
++  },
++  {
++   "id": 6605,
++   "text": "起來！你們這群沒用的廢物！以水神利維坦的名義！給我幹掉他們！"
++  },
++  {
++   "id": 6606,
++   "text": "你們這群白癡！給我挺住！"
++  },
++  {
++   "id": 6607,
++   "text": "快幹掉他們！你們聽不懂我說的話嗎！"
++  },
++  {
++   "id": 6608,
++   "text": "難道要讓人看扁我們海盜嗎？！給我狠狠地打！"
++  },
++  {
++   "id": 6609,
++   "text": "船……船長……對不……起……"
++  },
++  {
++   "id": 6610,
++   "text": "是你！你是那個時候的冒險者！我變成這樣全都是因為你！"
++  },
++  {
++   "id": 6611,
++   "text": "小弟們，你們不想再接受水神的懲罰了吧？趕快過來把這些傢伙幹掉！"
++  },
++  {
++   "id": 6612,
++   "text": "我、我們不可能再輸一次！"
++  },
++  {
++   "id": 6613,
++   "text": "啊！疼死我了！"
++  },
++  {
++   "id": 6614,
++   "text": "不好……這下糟了……小弟們！接下來就交給你們了！"
++  },
++  {
++   "id": 6615,
++   "text": "我想起來我還有急事要辦！"
++  },
++  {
++   "id": 6616,
++   "text": "別、別過來！滾開！"
++  },
++  {
++   "id": 6617,
++   "text": "怎、怎麼可能！我居然打偏了！"
++  }
++ ],
++ "bosses": [
++  {
++   "order": 1,
++   "objectiveTextId": 6600,
++   "objectiveText": "打倒棘刺殼蝦",
++   "bnpcNameCandidates": [
++    {
++     "row": 3014,
++     "displayName": "棘刺殼蝦"
++    }
++   ],
++   "bnpcName": 3014,
++   "displayName": "棘刺殼蝦",
++   "nameTier": "MEASURED objective text; row binding by unique whitespace-normalised text equality = INFERRED",
++   "role": "mid",
++   "bnpcBaseCandidate": {
++    "base": 3258,
++    "tier": "REFERENCE candidate (BossMod); ModelChara 824 rank 6"
++   },
++   "placement": null
++  },
++  {
++   "order": 2,
++   "objectiveTextId": 6602,
++   "objectiveText": "打倒麥迪森原船長",
++   "bnpcNameCandidates": [
++    {
++     "row": 3015,
++     "displayName": "麥迪森原船長"
++    }
++   ],
++   "bnpcName": 3015,
++   "displayName": "麥迪森原船長",
++   "nameTier": "MEASURED objective text; row binding by unique whitespace-normalised text equality = INFERRED",
++   "role": "mid",
++   "bnpcBaseCandidate": {
++    "base": 3259,
++    "tier": "REFERENCE candidate (BossMod); ModelChara 845 rank 6"
++   },
++   "placement": null
++  },
++  {
++   "order": 3,
++   "objectiveTextId": 6603,
++   "objectiveText": "打倒荷爾修緹姆大副",
++   "bnpcNameCandidates": [
++    {
++     "row": 3013,
++     "displayName": "荷爾修緹姆大副"
++    }
++   ],
++   "bnpcName": 3013,
++   "displayName": "荷爾修緹姆大副",
++   "nameTier": "MEASURED objective text; row binding by unique whitespace-normalised text equality = INFERRED",
++   "role": "mid",
++   "bnpcBaseCandidate": null,
++   "placement": null
++  },
++  {
++   "order": 4,
++   "objectiveTextId": 6604,
++   "objectiveText": "打倒克拉肯",
++   "bnpcNameCandidates": [
++    {
++     "row": 2904,
++     "displayName": "克拉肯"
++    }
++   ],
++   "bnpcName": 2904,
++   "displayName": "克拉肯",
++   "nameTier": "MEASURED objective text; row binding by unique whitespace-normalised text equality = INFERRED",
++   "role": "final",
++   "bnpcBaseCandidate": null,
++   "placement": {
++    "legacyInstanceId": 4888166,
++    "legacyGroup": "LVD_BOSS_03",
++    "legacyBase": 2738,
++    "distanceToQuestObjective": 8.33,
++    "tier": "INFERRED: nearest Sapphire 3.3 boss row to the TW quest objective location (within 25 units); legacy base id not valid for 7.3; name column of the layout is 0"
++   }
++  }
++ ],
++ "communityModules": [
++  {
++   "moduleClass": "D271Karlabos",
++   "nameId": 3014,
++   "baseId": 3258,
++   "nameText": "棘刺殼蝦",
++   "baseModelChara": 824,
++   "baseRank": 6,
++   "tier": "REFERENCE (community BossMod, evidence-pack dataset bossmod_all_modules); not native"
++  },
++  {
++   "moduleClass": "D272CaptainMadison",
++   "nameId": 3015,
++   "baseId": 3259,
++   "nameText": "麥迪森原船長",
++   "baseModelChara": 845,
++   "baseRank": 6,
++   "tier": "REFERENCE (community BossMod, evidence-pack dataset bossmod_all_modules); not native"
++  }
++ ],
++ "lodestoneBossListEn": [
++  "Karlabos",
++  "Captain Madison",
++  "Kraken",
++  "Kraken's Arm",
++  "Tentacle"
++ ],
++ "legacyBossLayout": {
++  "rows": [
++   {
++    "group": "LVD_BOSS_01",
++    "instanceId": 4887906,
++    "base": 2972,
++    "name": 0,
++    "pos": [
++     165.345,
++     14.0,
++     -83.201
++    ]
++   },
++   {
++    "group": "LVD_BOSS_02",
++    "instanceId": 4888017,
++    "base": 2987,
++    "name": 0,
++    "pos": [
++     -103.579,
++     15.631,
++     135.335
++    ]
++   },
++   {
++    "group": "LVD_BOSS_03",
++    "instanceId": 4888166,
++    "base": 2738,
++    "name": 0,
++    "pos": [
++     -322.878,
++     5.577,
++     319.687
++    ]
++   }
++  ],
++  "tier": "Sapphire 3.3 legacy layout (reference); base ids are not valid for 7.3 (renumbered), name column is 0",
++  "nativePlacements": "none found for BattleNPC in client layout files per Codex native-audit (not rescanned); unmeasured for this duty"
++ },
++ "completion": {
++  "status": "OPEN",
++  "finalDeathBinding": null,
++  "registrable": false,
++  "sequence": [
++   "打倒棘刺殼蝦",
++   "打倒麥迪森原船長",
++   "打倒荷爾修緹姆大副",
++   "打倒克拉肯"
++  ],
++  "sequenceTier": "MEASURED native objective order (InstanceContentTextData); mid-boss objective texts such as the first-mate line are also kill objectives",
++  "deathToClearLink": "OPEN: no ContentDirector script or capture ties an actor death to the clear"
++ },
++ "open": [
++  "final-boss death -> clear trigger",
++  "BNpcBase of every boss for 7.3 (no native placement)",
++  "boss placement and arena positions",
++  "entry position / PopRange",
++  "chest table and distribution",
++  "exit flow and return reward",
++  "patch number (inferred only)"
++ ]
++}
+diff --git a/data/original-client/duties/e27-2x-b/29.json b/data/original-client/duties/e27-2x-b/29.json
+new file mode 100644
+index 0000000..cd836b8
+--- /dev/null
++++ b/data/original-client/duties/e27-2x-b/29.json
+@@ -0,0 +1,228 @@
++{
++ "schemaVersion": 1,
++ "tool": "e27-duty2x-b/2026-12-12",
++ "cfc": 29,
++ "status": "candidate-data; default-off; registered=false; engineering only; nothing verified in the client; names verbatim from the installed TC sheets",
++ "registered": false,
++ "duty": {
++  "tcName": "邪念妖地無限城古堡",
++  "dutyClass": "dungeon",
++  "contentType": 2,
++  "territoryType": 189,
++  "instanceContentRow": 29,
++  "bg": "f1d7",
++  "party": {
++   "contentMemberTypeId": 2,
++   "totalPlayers": 4,
++   "perPartyTank/Healer/Melee/Ranged": [
++    1,
++    1,
++    1,
++    1
++   ],
++   "tier": "MEASURED ContentMemberType row; role-column order INFERRED (as cfc-4.json)"
++  },
++  "levelRequired": 50,
++  "levelSync": 50,
++  "ilvlRequired": 90,
++  "ilvlSync": 0,
++  "timeLimitMin": 90,
++  "patchInferred": "2.5",
++  "patchTier": "INFERRED: no patch column in any local sheet; ilvl tier (90) + CFC row order + unlock quest chain (all behind 70058)",
++  "npcCompanions": "project rule: AI companions are recruited for the missing members when the duty is entered and leave afterwards"
++ },
++ "entryRequirements": {
++  "unlockQuest": {
++   "id": 65966,
++   "tcName": "古堡凶影",
++   "inMsq": false,
++   "category": "摩杜納支線任務",
++   "level": 50,
++   "previousQuests": [
++    70058
++   ],
++   "issuer": "洛莉安娜",
++   "issuerTerritory": "摩杜納",
++   "instancesParam": [
++    {
++     "instanceContentId": 29,
++     "name": "邪念妖地無限城古堡"
++    },
++    {
++     "instanceContentId": 14,
++     "name": "邪教駐地無限城古堡"
++    }
++   ],
++   "questBattlesParam": [],
++   "tier": "MEASURED data/story/quests-index.json (decoded quest script + Quest sheet)"
++  },
++  "questObjectiveLocation": [
++   {
++    "levelRow": 5590431,
++    "pos": [
++     200.076,
++     0.159093,
++     230.193
++    ],
++    "todoSlot": 2,
++    "completeSequence": 3
++   }
++  ],
++  "locationNote": "TW_QUEST_OBJECTIVE_LOCATION rows for the unlock quest inside this territory: the todo slot / complete sequence give the quest step the clear must advance (meaning INFERRED)",
++  "cfcUnlockQuestColumn": "not read (column meaning unverified)"
++ },
++ "instanceContent": {
++  "winBgm": 18,
++  "objectiveStartText": 7300,
++  "objectiveEndText": 7309,
++  "exp": {
++   "finalBoss": 39750,
++   "clear": 135900,
++   "clearGil": 3000,
++   "tier": "INFERRED columns (as cfc-4.json)"
++  },
++  "rewardItemRow": 10,
++  "tier": "MEASURED values; column meaning INFERRED except TimeLimit/WinBGM/CFC link"
++ },
++ "nativeObjectiveTexts": [
++  {
++   "id": 7300,
++   "text": "打倒安可哈格"
++  },
++  {
++   "id": 7301,
++   "text": "打倒夜魔人"
++  },
++  {
++   "id": 7302,
++   "text": "打倒弗迪亞"
++  },
++  {
++   "id": 7303,
++   "text": "哎呀哎呀，是不請自來的客人啊！機會難得，就讓你們欣賞一下小丑的獨門絕技吧！"
++  },
++  {
++   "id": 7304,
++   "text": "哎喲……好凶的客人，精彩的演出都被破壞了……不過，總有一天我會重返舞台……"
++  },
++  {
++   "id": 7305,
++   "text": "距離壓殺還有 150 秒！"
++  },
++  {
++   "id": 7306,
++   "text": "距離壓殺還有 90 秒！"
++  },
++  {
++   "id": 7307,
++   "text": "距離壓殺還有 30 秒！"
++  },
++  {
++   "id": 7308,
++   "text": "距離壓殺還有 10 秒！"
++  },
++  {
++   "id": 7309,
++   "text": "距離壓殺還有 5 秒！"
++  }
++ ],
++ "bosses": [
++  {
++   "order": 1,
++   "objectiveTextId": 7300,
++   "objectiveText": "打倒安可哈格",
++   "bnpcNameCandidates": [
++    {
++     "row": 3272,
++     "displayName": "安可哈格"
++    }
++   ],
++   "bnpcName": 3272,
++   "displayName": "安可哈格",
++   "nameTier": "MEASURED objective text; row binding by unique whitespace-normalised text equality = INFERRED",
++   "role": "mid",
++   "bnpcBaseCandidate": null,
++   "placement": null
++  },
++  {
++   "order": 2,
++   "objectiveTextId": 7301,
++   "objectiveText": "打倒夜魔人",
++   "bnpcNameCandidates": [
++    {
++     "row": 3274,
++     "displayName": "夜魔人"
++    },
++    {
++     "row": 3275,
++     "displayName": "夜魔人"
++    }
++   ],
++   "bnpcName": null,
++   "displayName": null,
++   "nameTier": "OPEN: 2 BNpcName rows share this text",
++   "role": "mid",
++   "bnpcBaseCandidate": null,
++   "placement": null
++  },
++  {
++   "order": 3,
++   "objectiveTextId": 7302,
++   "objectiveText": "打倒弗迪亞",
++   "bnpcNameCandidates": [
++    {
++     "row": 3280,
++     "displayName": "弗迪亞"
++    }
++   ],
++   "bnpcName": 3280,
++   "displayName": "弗迪亞",
++   "nameTier": "MEASURED objective text; row binding by unique whitespace-normalised text equality = INFERRED",
++   "role": "final",
++   "bnpcBaseCandidate": null,
++   "placement": null
++  }
++ ],
++ "communityModules": [
++  {
++   "moduleClass": "D312Boogyman",
++   "nameId": 3274,
++   "baseId": 3426,
++   "nameText": "夜魔人",
++   "baseModelChara": 795,
++   "baseRank": 6,
++   "tier": "REFERENCE (community BossMod, evidence-pack dataset bossmod_all_modules); not native"
++  }
++ ],
++ "lodestoneBossListEn": [
++  "Anchag",
++  "Boogyman",
++  "Ferdiad"
++ ],
++ "legacyBossLayout": {
++  "rows": [],
++  "tier": "Sapphire 3.3 legacy layout (reference); base ids are not valid for 7.3 (renumbered), name column is 0",
++  "nativePlacements": "none found for BattleNPC in client layout files per Codex native-audit (not rescanned); unmeasured for this duty"
++ },
++ "completion": {
++  "status": "OPEN",
++  "finalDeathBinding": null,
++  "registrable": false,
++  "sequence": [
++   "打倒安可哈格",
++   "打倒夜魔人",
++   "打倒弗迪亞"
++  ],
++  "sequenceTier": "MEASURED native objective order (InstanceContentTextData); mid-boss objective texts such as the first-mate line are also kill objectives",
++  "deathToClearLink": "OPEN: no ContentDirector script or capture ties an actor death to the clear"
++ },
++ "open": [
++  "final-boss death -> clear trigger",
++  "BNpcBase of every boss for 7.3 (no native placement)",
++  "boss placement and arena positions",
++  "entry position / PopRange",
++  "chest table and distribution",
++  "exit flow and return reward",
++  "patch number (inferred only)"
++ ]
++}
+diff --git a/data/original-client/duties/e27-2x-b/30.json b/data/original-client/duties/e27-2x-b/30.json
+new file mode 100644
+index 0000000..3edcc2c
+--- /dev/null
++++ b/data/original-client/duties/e27-2x-b/30.json
+@@ -0,0 +1,254 @@
++{
++ "schemaVersion": 1,
++ "tool": "e27-duty2x-b/2026-12-12",
++ "cfc": 30,
++ "status": "candidate-data; default-off; registered=false; engineering only; nothing verified in the client; names verbatim from the installed TC sheets",
++ "registered": false,
++ "duty": {
++  "tcName": "武裝聖域放浪神古神殿",
++  "dutyClass": "dungeon",
++  "contentType": 2,
++  "territoryType": 188,
++  "instanceContentRow": 30,
++  "bg": "s1d8",
++  "party": {
++   "contentMemberTypeId": 2,
++   "totalPlayers": 4,
++   "perPartyTank/Healer/Melee/Ranged": [
++    1,
++    1,
++    1,
++    1
++   ],
++   "tier": "MEASURED ContentMemberType row; role-column order INFERRED (as cfc-4.json)"
++  },
++  "levelRequired": 50,
++  "levelSync": 50,
++  "ilvlRequired": 90,
++  "ilvlSync": 0,
++  "timeLimitMin": 90,
++  "patchInferred": "2.5",
++  "patchTier": "INFERRED: no patch column in any local sheet; ilvl tier (90) + CFC row order + unlock quest chain (all behind 70058)",
++  "npcCompanions": "project rule: AI companions are recruited for the missing members when the duty is entered and leave afterwards"
++ },
++ "entryRequirements": {
++  "unlockQuest": {
++   "id": 65967,
++   "tcName": "血染古神殿",
++   "inMsq": false,
++   "category": "摩杜納支線任務",
++   "level": 50,
++   "previousQuests": [
++    70058
++   ],
++   "issuer": "布魯茲恩古",
++   "issuerTerritory": "摩杜納",
++   "instancesParam": [
++    {
++     "instanceContentId": 30,
++     "name": "武裝聖域放浪神古神殿"
++    },
++    {
++     "instanceContentId": 10,
++     "name": "神靈聖域放浪神古神殿"
++    }
++   ],
++   "questBattlesParam": [],
++   "tier": "MEASURED data/story/quests-index.json (decoded quest script + Quest sheet)"
++  },
++  "questObjectiveLocation": [
++   {
++    "levelRow": 5590702,
++    "pos": [
++     73.032,
++     6.0,
++     -435.175
++    ],
++    "todoSlot": 2,
++    "completeSequence": 3
++   }
++  ],
++  "locationNote": "TW_QUEST_OBJECTIVE_LOCATION rows for the unlock quest inside this territory: the todo slot / complete sequence give the quest step the clear must advance (meaning INFERRED)",
++  "cfcUnlockQuestColumn": "not read (column meaning unverified)"
++ },
++ "instanceContent": {
++  "winBgm": 18,
++  "objectiveStartText": 6700,
++  "objectiveEndText": 6719,
++  "exp": {
++   "finalBoss": 39750,
++   "clear": 135900,
++   "clearGil": 3000,
++   "tier": "INFERRED columns (as cfc-4.json)"
++  },
++  "rewardItemRow": 3,
++  "tier": "MEASURED values; column meaning INFERRED except TimeLimit/WinBGM/CFC link"
++ },
++ "nativeObjectiveTexts": [
++  {
++   "id": 6700,
++   "text": "救出提燈怪"
++  },
++  {
++   "id": 6701,
++   "text": "打倒折角騎士寇黑加"
++  },
++  {
++   "id": 6702,
++   "text": "突破防線"
++  },
++  {
++   "id": 6703,
++   "text": "打倒濕皮妖師佐爾加"
++  },
++  {
++   "id": 6704,
++   "text": "釋放被囚禁的提燈怪"
++  },
++  {
++   "id": 6705,
++   "text": "突破排水管理室"
++  },
++  {
++   "id": 6706,
++   "text": "打倒光鱗兄弟莫拉加加"
++  },
++  {
++   "id": 6707,
++   "text": "空枠"
++  },
++  {
++   "id": 6708,
++   "text": "冒險者、襲擊？！哨兵、在幹什、麼！"
++  },
++  {
++   "id": 6709,
++   "text": "你好大、的膽子！竟敢、挑戰我們、光鱗戰鬥、團！"
++  },
++  {
++   "id": 6710,
++   "text": "燒！燒死、你們！"
++  },
++  {
++   "id": 6711,
++   "text": "打倒了、寇黑加、對你們的、身手、致敬……"
++  },
++  {
++   "id": 6712,
++   "text": "輝鱗族、傳統妖術、見識一下、吧！"
++  },
++  {
++   "id": 6713,
++   "text": "唔……對你們、敬意……"
++  },
++  {
++   "id": 6714,
++   "text": "兄弟、我們、給他們、點顏色、看看！當然、兄弟、我們最強！"
++  },
++  {
++   "id": 6715,
++   "text": "兄弟、要使出、真本事、了！好！幹掉、他們！幹掉、他們！"
++  },
++  {
++   "id": 6716,
++   "text": "兄弟、我、要死、了？我、也一樣、兄弟……"
++  },
++  {
++   "id": 6717,
++   "text": "長槍、之火、永不熄、滅！閃開、閃開！"
++  },
++  {
++   "id": 6718,
++   "text": "兄弟、他們不、能治療、死定、了！沒錯、兄弟、死定了！"
++  },
++  {
++   "id": 6719,
++   "text": "兄弟、病痛、傳染！沒錯、兄弟、他們、會很、痛！"
++  }
++ ],
++ "bosses": [
++  {
++   "order": 1,
++   "objectiveTextId": 6701,
++   "objectiveText": "打倒折角騎士寇黑加",
++   "bnpcNameCandidates": [
++    {
++     "row": 3091,
++     "displayName": "折角騎士 寇黑加"
++    }
++   ],
++   "bnpcName": 3091,
++   "displayName": "折角騎士 寇黑加",
++   "nameTier": "MEASURED objective text; row binding by unique whitespace-normalised text equality = INFERRED",
++   "role": "mid",
++   "bnpcBaseCandidate": null,
++   "placement": null
++  },
++  {
++   "order": 2,
++   "objectiveTextId": 6703,
++   "objectiveText": "打倒濕皮妖師佐爾加",
++   "bnpcNameCandidates": [
++    {
++     "row": 3093,
++     "displayName": "濕皮妖師 佐爾加"
++    }
++   ],
++   "bnpcName": 3093,
++   "displayName": "濕皮妖師 佐爾加",
++   "nameTier": "MEASURED objective text; row binding by unique whitespace-normalised text equality = INFERRED",
++   "role": "mid",
++   "bnpcBaseCandidate": null,
++   "placement": null
++  },
++  {
++   "order": 3,
++   "objectiveTextId": 6706,
++   "objectiveText": "打倒光鱗兄弟莫拉加加",
++   "bnpcNameCandidates": [
++    {
++     "row": 3095,
++     "displayName": "光鱗兄弟 莫拉加加"
++    }
++   ],
++   "bnpcName": 3095,
++   "displayName": "光鱗兄弟 莫拉加加",
++   "nameTier": "MEASURED objective text; row binding by unique whitespace-normalised text equality = INFERRED",
++   "role": "final",
++   "bnpcBaseCandidate": null,
++   "placement": null
++  }
++ ],
++ "communityModules": [],
++ "lodestoneBossListEn": [
++  "Frumious Koheel Ja",
++  "Slithy Zolool Ja",
++  "Manxome Molaa Ja Ja"
++ ],
++ "legacyBossLayout": {
++  "rows": [],
++  "tier": "Sapphire 3.3 legacy layout (reference); base ids are not valid for 7.3 (renumbered), name column is 0",
++  "nativePlacements": "none found for BattleNPC in client layout files per Codex native-audit (not rescanned); unmeasured for this duty"
++ },
++ "completion": {
++  "status": "OPEN",
++  "finalDeathBinding": null,
++  "registrable": false,
++  "sequence": [
++   "打倒折角騎士寇黑加",
++   "打倒濕皮妖師佐爾加",
++   "打倒光鱗兄弟莫拉加加"
++  ],
++  "sequenceTier": "MEASURED native objective order (InstanceContentTextData); mid-boss objective texts such as the first-mate line are also kill objectives",
++  "deathToClearLink": "OPEN: no ContentDirector script or capture ties an actor death to the clear"
++ },
++ "open": [
++  "final-boss death -> clear trigger",
++  "BNpcBase of every boss for 7.3 (no native placement)",
++  "boss placement and arena positions",
++  "entry position / PopRange",
++  "chest table and distribution",
++  "exit flow and return reward",
++  "patch number (inferred only)"
++ ]
++}
+diff --git a/data/original-client/duties/e27-2x-b/865.json b/data/original-client/duties/e27-2x-b/865.json
+new file mode 100644
+index 0000000..d532fba
+--- /dev/null
++++ b/data/original-client/duties/e27-2x-b/865.json
+@@ -0,0 +1,171 @@
++{
++ "schemaVersion": 1,
++ "tool": "e27-duty2x-b/2026-12-12",
++ "cfc": 865,
++ "status": "candidate-data; default-off; registered=false; engineering only; nothing verified in the client",
++ "registered": false,
++ "duty": {
++  "tcName": "里塔提恩強攻戰",
++  "dutyClass": "solo-quest-battle (InstanceContent)",
++  "contentType": 7,
++  "territoryType": 1049,
++  "instanceContentRow": 5060,
++  "party": {
++   "contentMemberTypeId": 1,
++   "totalPlayers": 1,
++   "perPartyTank/Healer/Melee/Ranged": [
++    0,
++    0,
++    0,
++    0
++   ],
++   "tier": "MEASURED ContentMemberType row; role-column order INFERRED (as cfc-4.json)"
++  },
++  "levelRequired": 49,
++  "levelSync": 50,
++  "ilvlSync": 50,
++  "timeLimitMin": 60,
++  "patchInferred": "2.0 end",
++  "patchTier": "INFERRED from the MSQ chain position (lane msq2x tables)",
++  "npcCompanions": "solo duty: no recruitment of a human-style party; story allies are scripted (OPEN)"
++ },
++ "entryRequirements": {
++  "quest": {
++   "id": 70057,
++   "tcName": "賢者行軍行動",
++   "inMsq": true,
++   "category": "新生艾奧傑亞主線任務",
++   "level": 49,
++   "previousQuests": [
++    66058
++   ],
++   "issuer": "敏菲利亞",
++   "issuerTerritory": "砂之家",
++   "instancesParam": [],
++   "questBattlesParam": [
++    5060
++   ],
++   "tier": "MEASURED data/story/quests-index.json (decoded quest script + Quest sheet)"
++  },
++  "entry": "OPEN: entry only at order-dp (msq-c)"
++ },
++ "instanceContent": {
++  "nativeTexts": [
++   {
++    "id": 33400,
++    "text": "放馬過來吧！我不會讓你破壞閣下的理想！"
++   },
++   {
++    "id": 33401,
++    "text": "反逆者は、我が盾……ガンシールド「タルタロス」の前に必滅……！"
++   },
++   {
++    "id": 33402,
++    "text": "冥獄槍盾力場展開！看我把你的攻擊全部彈回去！"
++   },
++   {
++    "id": 33403,
++    "text": "你的屍體只會成為閣下征服之路上的墊腳石！"
++   },
++   {
++    "id": 33404,
++    "text": "咳……這就是屠戮蠻神泰坦的力量嗎……"
++   },
++   {
++    "id": 33405,
++    "text": "里塔提恩隊長……我們來支援你！"
++   },
++   {
++    "id": 33406,
++    "text": "你、你們為什麼回來了？！我不是命令你們撤退嗎！"
++   },
++   {
++    "id": 33407,
++    "text": "十分抱歉。不過我們已經遵從你的命令，向友軍發出了警告！"
++   },
++   {
++    "id": 33409,
++    "text": "我所屬軍團的榮光、士兵們的忠義……我決不會讓它們白白失去意義！"
++   },
++   {
++    "id": 33410,
++    "text": "為蓋烏斯大人獻上勝利！為我的部下們獻上你的首級！"
++   },
++   {
++    "id": 33414,
++    "text": "抓住你了！哪怕是以命換命，我也要滅了你！"
++   },
++   {
++    "id": 33415,
++    "text": "你已經逃不掉了！與我一起綻放出耀眼的火焰之花吧！"
++   },
++   {
++    "id": 33416,
++    "text": "不管你如何攻擊，我決不會鬆開手中的鎖鏈！"
++   },
++   {
++    "id": 33417,
++    "text": "呃……就算賠上我的性命，也要帶你一起下地獄！"
++   },
++   {
++    "id": 33418,
++    "text": "別走太快啊……我這就去找你們……！"
++   },
++   {
++    "id": 33419,
++    "text": "咳……哈、哈……難纏的傢伙！不過這次該結束了！"
++   },
++   {
++    "id": 33420,
++    "text": "打倒里塔提恩・薩斯・阿維納"
++   },
++   {
++    "id": 33421,
++    "text": "打倒里塔提恩的部下"
++   },
++   {
++    "id": 33422,
++    "text": "再次打倒里塔提恩・薩斯・阿維納"
++   },
++   {
++    "id": 33423,
++    "text": "クッ……お前だけでも退くのだ……！"
++   },
++   {
++    "id": 33424,
++    "text": "讓你看看流傳於我故鄉的秘術吧！"
++   },
++   {
++    "id": 33425,
++    "text": "有兩下子！那我也要全力以赴了！"
++   },
++   {
++    "id": 33426,
++    "text": "忘記疼痛，燃燒憤怒……將這份激情與大火焰一起迸發出來！"
++   },
++   {
++    "id": 33427,
++    "text": "唯獨你，我絕不會原諒！"
++   },
++   {
++    "id": 33429,
++    "text": "正因為如此，我們過來支援了！我們將與隊長同生共死！"
++   }
++  ],
++  "tier": "MEASURED"
++ },
++ "bosses": [],
++ "completion": {
++  "status": "OPEN",
++  "finalDeathBinding": null,
++  "registrable": false,
++  "deathToClearLink": "OPEN: win condition not in local data (no QuestBattle sheet row; InstanceContent only)"
++ },
++ "open": [
++  "enemies and BNpcName placements (no Level rows read here)",
++  "win/lose condition",
++  "entry interaction",
++  "clear sequence on the quest",
++  "allies and their scripted behaviour"
++ ]
++}
+diff --git a/data/original-client/duties/e27-2x-b/867.json b/data/original-client/duties/e27-2x-b/867.json
+new file mode 100644
+index 0000000..bebe11f
+--- /dev/null
++++ b/data/original-client/duties/e27-2x-b/867.json
+@@ -0,0 +1,136 @@
++{
++ "schemaVersion": 1,
++ "tool": "e27-duty2x-b/2026-12-12",
++ "cfc": 867,
++ "status": "candidate-data; default-off; registered=false; engineering only; nothing verified in the client",
++ "registered": false,
++ "duty": {
++  "tcName": "拉哈布雷亞討伐戰",
++  "dutyClass": "solo-quest-battle (InstanceContent)",
++  "contentType": 7,
++  "territoryType": 1052,
++  "instanceContentRow": 5061,
++  "party": {
++   "contentMemberTypeId": 1,
++   "totalPlayers": 1,
++   "perPartyTank/Healer/Melee/Ranged": [
++    0,
++    0,
++    0,
++    0
++   ],
++   "tier": "MEASURED ContentMemberType row; role-column order INFERRED (as cfc-4.json)"
++  },
++  "levelRequired": 50,
++  "levelSync": 50,
++  "ilvlSync": 60,
++  "timeLimitMin": 60,
++  "patchInferred": "2.0 end",
++  "patchTier": "INFERRED from the MSQ chain position (lane msq2x tables)",
++  "npcCompanions": "solo duty: no recruitment of a human-style party; story allies are scripted (OPEN)"
++ },
++ "entryRequirements": {
++  "quest": {
++   "id": 70058,
++   "tcName": "超越幻想，究極武器",
++   "inMsq": true,
++   "category": "新生艾奧傑亞主線任務",
++   "level": 50,
++   "previousQuests": [
++    69409
++   ],
++   "issuer": "勞班",
++   "issuerTerritory": "北薩納蘭",
++   "instancesParam": [
++    {
++     "instanceContentId": 86,
++     "name": "最終決戰天幕魔導城"
++    },
++    {
++     "instanceContentId": 20082,
++     "name": "究極武器破壞作戰"
++    }
++   ],
++   "questBattlesParam": [
++    5061
++   ],
++   "tier": "MEASURED data/story/quests-index.json (decoded quest script + Quest sheet)"
++  },
++  "entry": "OPEN: entry only at order-dp (msq-c)"
++ },
++ "instanceContent": {
++  "nativeTexts": [
++   {
++    "id": 33700,
++    "text": "為了星球、為了未來……身處拉哈布雷亞之座，我將親自與你一決勝負！"
++   },
++   {
++    "id": 33701,
++    "text": "一切都將消失！毀滅吧！光之使徒！"
++   },
++   {
++    "id": 33702,
++    "text": "請不要放棄，向光之水晶祈願吧。"
++   },
++   {
++    "id": 33703,
++    "text": "用光之力來打碎暗之力！"
++   },
++   {
++    "id": 33704,
++    "text": "可惡的海德林！居然還留有力量！"
++   },
++   {
++    "id": 33705,
++    "text": "不過就算有海德林的加護，憑你這種不完整的廢物也休想傷到我半分！"
++   },
++   {
++    "id": 33706,
++    "text": "你確實有兩下子……"
++   },
++   {
++    "id": 33707,
++    "text": "擁有光之意志之人啊，不要被矇騙……用光之力驅逐黑暗吧！"
++   },
++   {
++    "id": 33708,
++    "text": "打倒無影拉哈布雷亞"
++   },
++   {
++    "id": 33709,
++    "text": "讓你見識見識什麼才是真正的魔法！創造之火，匯聚於此！"
++   },
++   {
++    "id": 33710,
++    "text": "劫火奔走吧！為了真神，燒盡一切阻礙！"
++   },
++   {
++    "id": 33711,
++    "text": "光之使徒，我已經無法再容忍你了！出現吧……創造幻影！"
++   },
++   {
++    "id": 33712,
++    "text": "但是你真的能打倒我嗎？我所憑依的這具身體也會一起煙消雲散！"
++   },
++   {
++    "id": 33713,
++    "text": "終究不過是垂死掙扎，不值一提……"
++   }
++  ],
++  "tier": "MEASURED"
++ },
++ "bosses": [],
++ "completion": {
++  "status": "OPEN",
++  "finalDeathBinding": null,
++  "registrable": false,
++  "deathToClearLink": "OPEN: win condition not in local data (no QuestBattle sheet row; InstanceContent only)"
++ },
++ "open": [
++  "enemies and BNpcName placements (no Level rows read here)",
++  "win/lose condition",
++  "entry interaction",
++  "clear sequence on the quest",
++  "allies and their scripted behaviour"
++ ]
++}
+diff --git a/data/original-client/duties/e27-2x-b/885.json b/data/original-client/duties/e27-2x-b/885.json
+new file mode 100644
+index 0000000..dbe0b6d
+--- /dev/null
++++ b/data/original-client/duties/e27-2x-b/885.json
+@@ -0,0 +1,227 @@
++{
++ "schemaVersion": 1,
++ "tool": "e27-duty2x-b/2026-12-12",
++ "cfc": 885,
++ "status": "candidate-data; default-off; registered=false; engineering only; nothing verified in the client",
++ "registered": false,
++ "duty": {
++  "tcName": "皇都伊修加爾德保衛戰",
++  "dutyClass": "solo-quest-battle (InstanceContent)",
++  "contentType": 7,
++  "territoryType": 1068,
++  "instanceContentRow": 5063,
++  "party": {
++   "contentMemberTypeId": 1,
++   "totalPlayers": 1,
++   "perPartyTank/Healer/Melee/Ranged": [
++    0,
++    0,
++    0,
++    0
++   ],
++   "tier": "MEASURED ContentMemberType row; role-column order INFERRED (as cfc-4.json)"
++  },
++  "levelRequired": 50,
++  "levelSync": 50,
++  "ilvlSync": 110,
++  "timeLimitMin": 60,
++  "patchInferred": "2.55",
++  "patchTier": "INFERRED from the MSQ chain position (lane msq2x tables)",
++  "npcCompanions": "solo duty: no recruitment of a human-style party; story allies are scripted (OPEN)"
++ },
++ "entryRequirements": {
++  "quest": {
++   "id": 70127,
++   "tcName": "皇都伊修加爾德保衛戰",
++   "inMsq": true,
++   "category": "第七星曆主線任務",
++   "level": 50,
++   "previousQuests": [
++    65954
++   ],
++   "issuer": "馬瑟蘭",
++   "issuerTerritory": "庫爾札斯中央高地",
++   "instancesParam": [],
++   "questBattlesParam": [
++    5063
++   ],
++   "tier": "MEASURED data/story/quests-index.json (decoded quest script + Quest sheet)"
++  },
++  "entry": "OPEN: msq-c reports no aligned entry interaction for this step"
++ },
++ "instanceContent": {
++  "nativeTexts": [
++   {
++    "id": 34800,
++    "text": "保衛皇都伊修加爾德"
++   },
++   {
++    "id": 34801,
++    "text": "殲滅龍群"
++   },
++   {
++    "id": 34802,
++    "text": "迎擊維剎普巨龍"
++   },
++   {
++    "id": 34803,
++    "text": "殲滅龍群"
++   },
++   {
++    "id": 34804,
++    "text": "迎擊維剎普巨龍"
++   },
++   {
++    "id": 34805,
++    "text": "殲滅龍群"
++   },
++   {
++    "id": 34806,
++    "text": "死守最後的魔法障壁"
++   },
++   {
++    "id": 34808,
++    "text": "後退並避開攻擊"
++   },
++   {
++    "id": 34809,
++    "text": "和後方部隊會合"
++   },
++   {
++    "id": 34810,
++    "text": "在露琪亞等人的體力耗盡之前打倒維剎普巨龍"
++   },
++   {
++    "id": 34811,
++    "text": "這一戰將會決定皇都的命運！"
++   },
++   {
++    "id": 34812,
++    "text": "將你們心中的憤怒化為力量，死守雲廊、血戰到底！"
++   },
++   {
++    "id": 34813,
++    "text": "龍族的目標是魔法障壁！守住防線，一隻都不能放過去！"
++   },
++   {
++    "id": 34814,
++    "text": "傳令後衛部隊，準備砲擊支援！"
++   },
++   {
++    "id": 34815,
++    "text": "這是……不好，快躲開！所有人迴避！"
++   },
++   {
++    "id": 34816,
++    "text": "不能讓龍族破壞魔法障壁，一定要把牠們截住！"
++   },
++   {
++    "id": 34817,
++    "text": "同心協力守住我們的祖國！"
++   },
++   {
++    "id": 34818,
++    "text": "後撤！回到中段繼續防守！我們還有兩層魔法障壁！"
++   },
++   {
++    "id": 34819,
++    "text": "我們……輸了……伊修加爾德會……化為火海……"
++   },
++   {
++    "id": 34820,
++    "text": "一旦最後的魔法障壁被破壞，聖人達奈芬的首飾就會失效！我們得儘快打倒巨龍！"
++   },
++   {
++    "id": 34821,
++    "text": "就算以肉身為盾，我也要守護伊修加爾德的人民！"
++   },
++   {
++    "id": 34822,
++    "text": "來了這麼多……伊達！我們全力以赴！"
++   },
++   {
++    "id": 34823,
++    "text": "知道啦！讓我們大幹一場吧！"
++   },
++   {
++    "id": 34825,
++    "text": "我們必須擊敗牠！所有人集中攻擊巨龍！"
++   },
++   {
++    "id": 34826,
++    "text": "所有人後退！後面就是最後的防線了！"
++   },
++   {
++    "id": 34827,
++    "text": "連第二層魔法障壁都……！"
++   },
++   {
++    "id": 34828,
++    "text": "第一層魔法障壁被打破了！"
++   },
++   {
++    "id": 34829,
++    "text": "不能讓牠們突破這裡！一旦這裡失守，皇都的人民就會被戰火吞沒。"
++   },
++   {
++    "id": 34830,
++    "text": "龍騎士團，舉起武器！屠盡伊修加爾德的仇敵！"
++   },
++   {
++    "id": 34831,
++    "text": "讓牠們好好領教一下蒼天之龍騎士的厲害！"
++   },
++   {
++    "id": 34833,
++    "text": "所有人全力進攻！擊殺巨龍！"
++   },
++   {
++    "id": 34834,
++    "text": "我們的敵人並非不可戰勝！繼續集中攻擊！堅持住！"
++   },
++   {
++    "id": 34835,
++    "text": "所有人集中攻擊甲龍！"
++   },
++   {
++    "id": 34836,
++    "text": "好，一口氣幹掉牠！"
++   },
++   {
++    "id": 34837,
++    "text": "好熱……但我們不會退縮！"
++   },
++   {
++    "id": 34838,
++    "text": "我們一定要守住伊修加爾德！"
++   },
++   {
++    "id": 34840,
++    "text": "我、我恐怕快撐不住了……"
++   },
++   {
++    "id": 34841,
++    "text": "�，你先走！我去幫助那些沒來得及逃走的人！"
++   },
++   {
++    "id": 34842,
++    "text": "伊達，我們去援助那些陷入苦戰的人！�，你去支援一下後方的部隊！"
++   }
++  ],
++  "tier": "MEASURED"
++ },
++ "bosses": [],
++ "completion": {
++  "status": "OPEN",
++  "finalDeathBinding": null,
++  "registrable": false,
++  "deathToClearLink": "OPEN: win condition not in local data (no QuestBattle sheet row; InstanceContent only)"
++ },
++ "open": [
++  "enemies and BNpcName placements (no Level rows read here)",
++  "win/lose condition",
++  "entry interaction",
++  "clear sequence on the quest",
++  "allies and their scripted behaviour"
++ ]
++}
+diff --git a/data/original-client/duties/e27-2x-b/register.json b/data/original-client/duties/e27-2x-b/register.json
+new file mode 100644
+index 0000000..2342ce6
+--- /dev/null
++++ b/data/original-client/duties/e27-2x-b/register.json
+@@ -0,0 +1,86 @@
++{
++ "schemaVersion": 1,
++ "tool": "e27-duty2x-b/2026-12-12",
++ "lane": "duty2x-b",
++ "registered": false,
++ "duties": [
++  {
++   "cfc": 26,
++   "tcName": "甦醒遺跡喀恩埋沒聖堂",
++   "kind": "dungeon",
++   "file": "26.json",
++   "bossesBound": 3,
++   "bossesTotal": 3,
++   "registered": false
++  },
++  {
++   "cfc": 28,
++   "tcName": "逆轉要害沙斯塔夏溶洞",
++   "kind": "dungeon",
++   "file": "28.json",
++   "bossesBound": 4,
++   "bossesTotal": 4,
++   "registered": false
++  },
++  {
++   "cfc": 29,
++   "tcName": "邪念妖地無限城古堡",
++   "kind": "dungeon",
++   "file": "29.json",
++   "bossesBound": 2,
++   "bossesTotal": 3,
++   "registered": false
++  },
++  {
++   "cfc": 30,
++   "tcName": "武裝聖域放浪神古神殿",
++   "kind": "dungeon",
++   "file": "30.json",
++   "bossesBound": 3,
++   "bossesTotal": 3,
++   "registered": false
++  },
++  {
++   "cfc": 865,
++   "tcName": "里塔提恩強攻戰",
++   "kind": "solo-quest-battle",
++   "file": "865.json",
++   "bossesBound": 0,
++   "bossesTotal": 0,
++   "registered": false
++  },
++  {
++   "cfc": 867,
++   "tcName": "拉哈布雷亞討伐戰",
++   "kind": "solo-quest-battle",
++   "file": "867.json",
++   "bossesBound": 0,
++   "bossesTotal": 0,
++   "registered": false
++  },
++  {
++   "cfc": 885,
++   "tcName": "皇都伊修加爾德保衛戰",
++   "kind": "solo-quest-battle",
++   "file": "885.json",
++   "bossesBound": 0,
++   "bossesTotal": 0,
++   "registered": false
++  }
++ ],
++ "ownedByOtherLanes": {
++  "27": "duty-2 lane (data/original-client/duties/e27-2/cfc-27.json in its patch)",
++  "32": "duty-2 lane (cfc-32.json)",
++  "79": "duty-3",
++  "59/60/61": "duty-3",
++  "84": "duty-3",
++  "830": "duty-2",
++  "72/77": "duty-2",
++  "15": "duty-1",
++  "16": "duty-2"
++ },
++ "notTaken": {
++  "74/75 死化奇美拉/海德拉, 76 吉爾伽美什, 81, 82, 85": "8-player trials but not 2.x main story and not dungeons",
++  "QuestBattle rows (QB101 etc.)": "solo QuestBattle sheet rows, defined in data/original-client/quest-battles/*.json by other lanes"
++ }
++}
+diff --git a/tests/E27Duty2xB/test_duty2x_b.py b/tests/E27Duty2xB/test_duty2x_b.py
+new file mode 100644
+index 0000000..38ea96f
+--- /dev/null
++++ b/tests/E27Duty2xB/test_duty2x_b.py
+@@ -0,0 +1,58 @@
++import copy, json, os, shutil, sys, tempfile, unittest
++from pathlib import Path
++
++ROOT = Path(os.environ.get("REMAKE_ROOT") or Path(__file__).resolve().parents[2])
++sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/e27/duty2x_b"))
++import check_duty2x_b as chk  # noqa: E402
++
++DATA = Path(__file__).resolve().parents[2] / "data/original-client/duties/e27-2x-b"
++
++
++class Duty2xB(unittest.TestCase):
++    def mutate(self, name, fn, sheets=True):
++        tmp = Path(tempfile.mkdtemp())
++        try:
++            shutil.copytree(DATA, tmp / "d")
++            p = tmp / "d" / name
++            d = json.loads(p.read_text("utf-8"))
++            fn(d)
++            p.write_text(json.dumps(d, ensure_ascii=False), "utf-8")
++            return chk.check(tmp / "d", sheets)
++        finally:
++            shutil.rmtree(tmp, ignore_errors=True)
++
++    def test_current_data_clean_structure(self):
++        self.assertEqual(chk.check(DATA, False), [])
++
++    def test_current_data_clean_sheets(self):
++        if not chk.TABLES.exists():
++            self.skipTest("TC sheets absent")
++        self.assertEqual(chk.check(DATA, True), [])
++
++    def test_registered_true_rejected(self):
++        self.assertTrue(self.mutate("26.json", lambda d: d.update(registered=True), False))
++
++    def test_final_death_binding_rejected(self):
++        self.assertTrue(self.mutate("28.json", lambda d: d["completion"].update(finalDeathBinding={"x": 1}), False))
++
++    def test_bound_name_without_candidate_rejected(self):
++        self.assertTrue(self.mutate("30.json", lambda d: d["bosses"][0].update(bnpcName=999999), False))
++
++    def test_solo_must_not_bind_bosses(self):
++        self.assertTrue(self.mutate("885.json", lambda d: d.update(bosses=[copy.deepcopy({"order": 1})]), False))
++
++    def test_wrong_display_name_rejected_with_sheets(self):
++        if not chk.TABLES.exists():
++            self.skipTest("TC sheets absent")
++        def f(d):
++            d["bosses"][0]["displayName"] = "不存在的名字"
++        self.assertTrue(self.mutate("26.json", f, True))
++
++    def test_base_candidate_must_be_reference(self):
++        def f(d):
++            d["bosses"][0]["bnpcBaseCandidate"]["tier"] = "MEASURED"
++        self.assertTrue(self.mutate("28.json", f, False))
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/tools/e27/duty2x_b/build_duty2x_b.py b/tools/e27/duty2x_b/build_duty2x_b.py
+new file mode 100644
+index 0000000..c5c5d69
+--- /dev/null
++++ b/tools/e27/duty2x_b/build_duty2x_b.py
+@@ -0,0 +1,188 @@
++"""Build the lane duty2x-b duty files from local TC sheets (read-only).
++
++Usage (repo root):  python -I -B -X utf8 tools/e27/duty2x_b/build_duty2x_b.py OUT_DIR
++Reads only: installed TC sheets (named_tables/exd), data/story/quests-index.json,
++the local world evidence pack sqlite (mode=ro). Writes nothing outside OUT_DIR.
++Everything it writes is default-off data: registered=false, finalDeathBinding=null.
++"""
++from __future__ import annotations
++import json, re, sqlite3, sys, collections
++from pathlib import Path
++
++import os
++ROOT = Path(os.environ.get("REMAKE_ROOT") or Path(__file__).resolve().parents[3])
++sys.path.insert(0, str(ROOT / "tools" / "job_audit"))
++from local_excel import read_sheet  # noqa: E402
++
++TABLES = Path("D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd")
++EVID = ROOT / "work/world-evidence-pack/FFXIV_TW_7_3_World_Evidence/world_evidence.sqlite"
++QIDX = ROOT / "data/story/quests-index.json"
++TOOL = "e27-duty2x-b/2026-12-12"
++
++# Hard dungeons: scope = "2.4-2.5 dungeons". Patch is INFERRED (no patch column in any local sheet).
++DUNGEONS = {26: {"patchInferred": "2.4", "enName": "The Sunken Temple of Qarn (Hard)", "unlockQuest": 65632},
++            28: {"patchInferred": "2.4", "enName": "Sastasha (Hard)", "unlockQuest": 65630},
++            29: {"patchInferred": "2.5", "enName": "Amdapor Keep (Hard)", "unlockQuest": 65966},
++            30: {"patchInferred": "2.5", "enName": "The Wanderer's Palace (Hard)", "unlockQuest": 65967}}
++# Solo InstanceContent quest battles of the 2.x main story (ContentType 7, ContentMemberType 1).
++SOLO = {865: {"patchInferred": "2.0 end", "quest": 70057}, 867: {"patchInferred": "2.0 end", "quest": 70058},
++        885: {"patchInferred": "2.55", "quest": 70127}}
++# community BossMod NameID/base per duty (reference tier, read from the evidence pack at build time)
++
++
++def norm(text: str) -> str:
++    return re.sub(r"\s+", "", text)
++
++
++def build(out: Path) -> dict:
++    cfc = read_sheet(TABLES, "ContentFinderCondition", row_ids=set(DUNGEONS) | set(SOLO)).rows
++    ic = read_sheet(TABLES, "InstanceContent").rows
++    member = read_sheet(TABLES, "ContentMemberType").rows
++    names = read_sheet(TABLES, "BNpcName").rows
++    text = read_sheet(TABLES, "InstanceContentTextData").rows
++    quests = {q["id"]: q for q in json.loads(QIDX.read_text("utf-8"))["quests"]}
++    db = sqlite3.connect(f"file:{EVID.as_posix()}?mode=ro", uri=True)
++    by_text = collections.defaultdict(list)
++    for rid, row in names.items():
++        if row["Column0"]:
++            by_text[norm(row["Column0"])].append(rid)
++    bases = read_sheet(TABLES, "BNpcBase").rows
++    out.mkdir(parents=True, exist_ok=True)
++    register = {"schemaVersion": 1, "tool": TOOL, "lane": "duty2x-b", "registered": False, "duties": []}
++
++    def party(row):
++        m = member[row["Column61"]]
++        return {"contentMemberTypeId": row["Column61"], "totalPlayers": m["Column3"],
++                "perPartyTank/Healer/Melee/Ranged": [m["Column8"], m["Column9"], m["Column10"], m["Column11"]],
++                "tier": "MEASURED ContentMemberType row; role-column order INFERRED (as cfc-4.json)"}
++
++    def quest_ref(qid):
++        q = quests[qid]
++        return {"id": qid, "tcName": q["name"], "inMsq": q["inMsq"], "category": q["category"], "level": q["level"],
++                "previousQuests": q["previousQuests"], "issuer": q["issuer"]["name"], "issuerTerritory": q["issuer"]["territoryName"],
++                "instancesParam": q["instances"], "questBattlesParam": q["questBattles"],
++                "tier": "MEASURED data/story/quests-index.json (decoded quest script + Quest sheet)"}
++
++    for cid, meta in sorted(DUNGEONS.items()):
++        row, irow = cfc[cid], ic[cfc[cid]["Column54"]]
++        assert irow["Column47"] == cid, (cid, irow["Column47"])
++        terr = row["Column53"]
++        # native objective list: every non-empty text in [ObjectiveStart .. ObjectiveEnd] that starts with the kill verb
++        lo, hi = irow["Column39"], irow["Column40"]
++        lines = [(i, text[i]["Column0"]) for i in range(lo, hi + 1) if i in text and text[i]["Column0"]]
++        kills = [(i, t) for i, t in lines if re.fullmatch(r"打倒(?!了)[^、。！？…，]+", t)]
++        bosses = []
++        for order, (tid, t) in enumerate(kills):
++            shown = norm(t[2:])
++            rows = by_text.get(shown, [])
++            bosses.append({"order": order + 1, "objectiveTextId": tid, "objectiveText": t,
++                           "bnpcNameCandidates": [{"row": r, "displayName": names[r]["Column0"]} for r in rows],
++                           "bnpcName": rows[0] if len(rows) == 1 else None,
++                           "displayName": names[rows[0]]["Column0"] if len(rows) == 1 else None,
++                           "nameTier": "MEASURED objective text; row binding by unique whitespace-normalised text equality = INFERRED"
++                           if len(rows) == 1 else "OPEN: %d BNpcName rows share this text" % len(rows),
++                           "role": "final" if order == len(kills) - 1 else "mid"})
++        # community BossMod module per territory (reference only)
++        mods = []
++        for j, nm, bs in db.execute("select record_json,bnpc_name_id,bnpc_base_id from records where dataset='bossmod_all_modules' and territory_id=?", (terr,)):
++            d = json.loads(j)
++            mods.append({"moduleClass": d["module_class"], "nameId": nm, "baseId": bs,
++                         "nameText": names[nm]["Column0"] if nm in names else None,
++                         "baseModelChara": bases[bs]["Column3"] if bs in bases else None, "baseRank": bases[bs]["Column10"] if bs in bases else None,
++                         "tier": "REFERENCE (community BossMod, evidence-pack dataset bossmod_all_modules); not native"})
++        for b in bosses:
++            for m in mods:
++                if b["bnpcName"] == m["nameId"]:
++                    b["bnpcBaseCandidate"] = {"base": m["baseId"], "tier": "REFERENCE candidate (BossMod); ModelChara %s rank %s" % (m["baseModelChara"], m["baseRank"])}
++            b.setdefault("bnpcBaseCandidate", None)
++            b["placement"] = None
++        legacy = []
++        for j, bs in db.execute("select record_json,bnpc_base_id from records where dataset='sapphire_legacy_layouts' and territory_id=?", (terr,)):
++            d = json.loads(j)
++            if "BOSS" in d["group_key"].upper():
++                legacy.append({"group": d["group_key"], "instanceId": d["layout_instance_id"], "base": bs, "name": d["bnpc_name_id"],
++                               "pos": [round(d["world_x"], 3), round(d["world_y"], 3), round(d["world_z"], 3)]})
++        legacy.sort(key=lambda x: x["group"])
++        loc = []
++        for j, in db.execute("select record_json from records where dataset='stats_quest_objective_locations_tw' and territory_id=?", (terr,)):
++            d = json.loads(j)
++            if d["quest_id"] == str(meta["unlockQuest"]):
++                loc.append({"levelRow": int(d["level_row_id"]), "pos": [float(d["world_x"]), float(d["world_y"]), float(d["world_z"])],
++                            "todoSlot": int(d["todo_slot"]), "completeSequence": int(d["complete_sequence_raw"])})
++        if loc and legacy and bosses:
++            near = min(legacy, key=lambda r: sum((a - b) ** 2 for a, b in zip(r["pos"], loc[0]["pos"])) ** 0.5)
++            dist = sum((a - b) ** 2 for a, b in zip(near["pos"], loc[0]["pos"])) ** 0.5
++            if dist <= 25:
++                bosses[-1]["placement"] = {"legacyInstanceId": near["instanceId"], "legacyGroup": near["group"], "legacyBase": near["base"],
++                                           "distanceToQuestObjective": round(dist, 2),
++                                           "tier": "INFERRED: nearest Sapphire 3.3 boss row to the TW quest objective location (within 25 units); legacy base id not valid for 7.3; name column of the layout is 0"}
++        lodestone = [json.loads(j)["boss_name_en"] for j, in db.execute(
++            "select record_json from records where dataset='stats_lodestone_duty_boss_references_global' and territory_id=? order by row_number", (terr,))]
++        doc = {
++            "schemaVersion": 1, "tool": TOOL, "cfc": cid,
++            "status": "candidate-data; default-off; registered=false; engineering only; nothing verified in the client; names verbatim from the installed TC sheets",
++            "registered": False,
++            "duty": {"tcName": row["Column0"], "dutyClass": "dungeon", "contentType": row["Column70"], "territoryType": terr,
++                     "instanceContentRow": row["Column54"], "bg": row["Column43"],
++                     "party": party(row), "levelRequired": row["Column66"], "levelSync": row["Column67"],
++                     "ilvlRequired": row["Column55"], "ilvlSync": row["Column56"], "timeLimitMin": irow["Column44"],
++                     "patchInferred": meta["patchInferred"],
++                     "patchTier": "INFERRED: no patch column in any local sheet; ilvl tier (%s) + CFC row order + unlock quest chain (all behind 70058)" % row["Column55"],
++                     "npcCompanions": "project rule: AI companions are recruited for the missing members when the duty is entered and leave afterwards"},
++            "entryRequirements": {"unlockQuest": quest_ref(meta["unlockQuest"]),
++                                  "questObjectiveLocation": loc,
++                                  "locationNote": "TW_QUEST_OBJECTIVE_LOCATION rows for the unlock quest inside this territory: the todo slot / complete sequence give the quest step the clear must advance (meaning INFERRED)",
++                                  "cfcUnlockQuestColumn": "not read (column meaning unverified)"},
++            "instanceContent": {"winBgm": irow["Column46"], "objectiveStartText": lo, "objectiveEndText": hi,
++                                "exp": {"finalBoss": irow["Column2"], "clear": irow["Column9"], "clearGil": irow["Column10"], "tier": "INFERRED columns (as cfc-4.json)"},
++                                "rewardItemRow": irow["Column11"], "tier": "MEASURED values; column meaning INFERRED except TimeLimit/WinBGM/CFC link"},
++            "nativeObjectiveTexts": [{"id": i, "text": t} for i, t in lines],
++            "bosses": bosses,
++            "communityModules": mods,
++            "lodestoneBossListEn": lodestone,
++            "legacyBossLayout": {"rows": legacy, "tier": "Sapphire 3.3 legacy layout (reference); base ids are not valid for 7.3 (renumbered), name column is 0",
++                                 "nativePlacements": "none found for BattleNPC in client layout files per Codex native-audit (not rescanned); unmeasured for this duty"},
++            "completion": {"status": "OPEN", "finalDeathBinding": None, "registrable": False,
++                           "sequence": [b["objectiveText"] for b in bosses],
++                           "sequenceTier": "MEASURED native objective order (InstanceContentTextData); mid-boss objective texts such as the first-mate line are also kill objectives",
++                           "deathToClearLink": "OPEN: no ContentDirector script or capture ties an actor death to the clear"},
++            "open": ["final-boss death -> clear trigger", "BNpcBase of every boss for 7.3 (no native placement)", "boss placement and arena positions",
++                     "entry position / PopRange", "chest table and distribution", "exit flow and return reward",
++                     "patch number (inferred only)"],
++        }
++        (out / f"{cid}.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", "utf-8")
++        register["duties"].append({"cfc": cid, "tcName": row["Column0"], "kind": "dungeon", "file": f"{cid}.json",
++                                   "bossesBound": sum(1 for b in bosses if b["bnpcName"]), "bossesTotal": len(bosses), "registered": False})
++    for cid, meta in sorted(SOLO.items()):
++        row, irow = cfc[cid], ic[cfc[cid]["Column54"]]
++        assert irow["Column47"] == cid
++        q = quest_ref(meta["quest"])
++        texts = {i: text[i]["Column0"] for i in range(irow["Column39"], irow["Column40"] + 1) if i in text and text[i]["Column0"]}
++        doc = {"schemaVersion": 1, "tool": TOOL, "cfc": cid,
++               "status": "candidate-data; default-off; registered=false; engineering only; nothing verified in the client",
++               "registered": False,
++               "duty": {"tcName": row["Column0"], "dutyClass": "solo-quest-battle (InstanceContent)", "contentType": row["Column70"],
++                        "territoryType": row["Column53"], "instanceContentRow": row["Column54"], "party": party(row),
++                        "levelRequired": row["Column66"], "levelSync": row["Column67"], "ilvlSync": row["Column56"], "timeLimitMin": irow["Column44"],
++                        "patchInferred": meta["patchInferred"], "patchTier": "INFERRED from the MSQ chain position (lane msq2x tables)",
++                        "npcCompanions": "solo duty: no recruitment of a human-style party; story allies are scripted (OPEN)"},
++               "entryRequirements": {"quest": q, "entry": "OPEN: msq-c reports no aligned entry interaction for this step" if cid == 885 else "OPEN: entry only at order-dp (msq-c)"},
++               "instanceContent": {"nativeTexts": [{"id": i, "text": t} for i, t in texts.items()], "tier": "MEASURED"},
++               "bosses": [], "completion": {"status": "OPEN", "finalDeathBinding": None, "registrable": False,
++                                            "deathToClearLink": "OPEN: win condition not in local data (no QuestBattle sheet row; InstanceContent only)"},
++               "open": ["enemies and BNpcName placements (no Level rows read here)", "win/lose condition", "entry interaction", "clear sequence on the quest",
++                        "allies and their scripted behaviour"]}
++        (out / f"{cid}.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", "utf-8")
++        register["duties"].append({"cfc": cid, "tcName": row["Column0"], "kind": "solo-quest-battle", "file": f"{cid}.json", "bossesBound": 0, "bossesTotal": 0, "registered": False})
++    register["ownedByOtherLanes"] = {"27": "duty-2 lane (data/original-client/duties/e27-2/cfc-27.json in its patch)",
++                                     "32": "duty-2 lane (cfc-32.json)", "79": "duty-3", "59/60/61": "duty-3", "84": "duty-3",
++                                     "830": "duty-2", "72/77": "duty-2", "15": "duty-1", "16": "duty-2"}
++    register["notTaken"] = {"74/75 死化奇美拉/海德拉, 76 吉爾伽美什, 81, 82, 85": "8-player trials but not 2.x main story and not dungeons",
++                            "QuestBattle rows (QB101 etc.)": "solo QuestBattle sheet rows, defined in data/original-client/quest-battles/*.json by other lanes"}
++    (out / "register.json").write_text(json.dumps(register, ensure_ascii=False, indent=1) + "\n", "utf-8")
++    return register
++
++
++if __name__ == "__main__":
++    r = build(Path(sys.argv[1]))
++    print(json.dumps([(d["cfc"], d["bossesBound"], d["bossesTotal"]) for d in r["duties"]]))
+diff --git a/tools/e27/duty2x_b/check_duty2x_b.py b/tools/e27/duty2x_b/check_duty2x_b.py
+new file mode 100644
+index 0000000..834dc7a
+--- /dev/null
++++ b/tools/e27/duty2x_b/check_duty2x_b.py
+@@ -0,0 +1,139 @@
++"""Checker for data/original-client/duties/e27-2x-b (lane duty2x-b).
++
++python -I -B -X utf8 tools/e27/duty2x_b/check_duty2x_b.py [--dir DIR] [--no-sheets]
++Exit 0 = no issue. With sheets: names verbatim from the installed TC BNpcName sheet (same rule as
++tools/job_audit/check_enemy_names.py, which does not read this folder), CFC/IC facts re-read.
++Without sheets (--no-sheets or the sheet folder is absent): structure and default-off invariants only.
++"""
++from __future__ import annotations
++import argparse, json, os, re, sys
++from pathlib import Path
++
++ROOT = Path(os.environ.get("REMAKE_ROOT") or Path(__file__).resolve().parents[3])
++TABLES = Path("D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd")
++DEFAULT_DIR = Path(__file__).resolve().parents[3] / "data/original-client/duties/e27-2x-b"
++EXPECT_DUNGEONS = {26, 28, 29, 30}
++EXPECT_SOLO = {865, 867, 885}
++
++
++def norm(t: str) -> str:
++    return re.sub(r"\s+", "", t)
++
++
++def check(directory: Path, use_sheets: bool = True) -> list[str]:
++    issues: list[str] = []
++    reg_path = directory / "register.json"
++    if not reg_path.exists():
++        return ["register.json missing"]
++    reg = json.loads(reg_path.read_text("utf-8"))
++    if reg.get("registered") is not False:
++        issues.append("register.json registered must be false")
++    listed = {d["cfc"] for d in reg["duties"]}
++    if listed != EXPECT_DUNGEONS | EXPECT_SOLO:
++        issues.append(f"register duties {sorted(listed)} != expected")
++    sheets = None
++    if use_sheets and TABLES.exists():
++        sys.path.insert(0, str(ROOT / "tools" / "job_audit"))
++        from local_excel import read_sheet
++        sheets = {"cfc": read_sheet(TABLES, "ContentFinderCondition").rows, "ic": read_sheet(TABLES, "InstanceContent").rows,
++                  "mem": read_sheet(TABLES, "ContentMemberType").rows, "name": read_sheet(TABLES, "BNpcName").rows,
++                  "text": read_sheet(TABLES, "InstanceContentTextData").rows, "base": read_sheet(TABLES, "BNpcBase").rows}
++    qpath = ROOT / "data/story/quests-index.json"
++    quests = {q["id"]: q for q in json.loads(qpath.read_text("utf-8"))["quests"]} if qpath.exists() else None
++    for entry in reg["duties"]:
++        cid = entry["cfc"]
++        path = directory / entry["file"]
++        if not path.exists():
++            issues.append(f"{cid}: file missing")
++            continue
++        d = json.loads(path.read_text("utf-8"))
++        tag = f"cfc {cid}"
++        if d["cfc"] != cid:
++            issues.append(f"{tag}: cfc field {d['cfc']}")
++        if d.get("registered") is not False:
++            issues.append(f"{tag}: registered must be false")
++        comp = d["completion"]
++        if comp.get("finalDeathBinding") is not None or comp.get("registrable") is not False or comp.get("status") != "OPEN":
++            issues.append(f"{tag}: completion must stay OPEN / finalDeathBinding null / registrable false")
++        if not d.get("open"):
++            issues.append(f"{tag}: open list empty")
++        duty = d["duty"]
++        if cid in EXPECT_DUNGEONS:
++            if duty["party"]["totalPlayers"] != 4:
++                issues.append(f"{tag}: dungeon party size {duty['party']['totalPlayers']}")
++            finals = [b for b in d["bosses"] if b["role"] == "final"]
++            if len(finals) != 1 or d["bosses"][-1]["role"] != "final":
++                issues.append(f"{tag}: exactly one final boss, last in order required")
++            if [b["order"] for b in d["bosses"]] != list(range(1, len(d["bosses"]) + 1)):
++                issues.append(f"{tag}: boss order not 1..n")
++            if comp["sequence"] != [b["objectiveText"] for b in d["bosses"]]:
++                issues.append(f"{tag}: clear sequence differs from boss objective order")
++            for b in d["bosses"]:
++                if b["bnpcName"] is not None:
++                    if [c["row"] for c in b["bnpcNameCandidates"]] != [b["bnpcName"]]:
++                        issues.append(f"{tag}: bound boss {b['bnpcName']} has several candidates")
++                elif len(b["bnpcNameCandidates"]) < 2 and not b["nameTier"].startswith("OPEN"):
++                    issues.append(f"{tag}: unbound boss without ambiguity or OPEN note")
++                if b["bnpcName"] is not None and b["objectiveText"][2:].replace(" ", "") != norm(b["displayName"]):
++                    issues.append(f"{tag}: displayName vs objective text mismatch {b['displayName']}")
++                if b.get("bnpcBaseCandidate") and "REFERENCE" not in b["bnpcBaseCandidate"]["tier"]:
++                    issues.append(f"{tag}: base candidate must be labelled REFERENCE")
++            if quests is not None:
++                q = quests.get(d["entryRequirements"]["unlockQuest"]["id"])
++                if q is None:
++                    issues.append(f"{tag}: unlock quest not in quests-index")
++                else:
++                    if q["name"] != d["entryRequirements"]["unlockQuest"]["tcName"]:
++                        issues.append(f"{tag}: unlock quest name differs")
++                    if duty["instanceContentRow"] not in [i["instanceContentId"] for i in q["instances"]]:
++                        issues.append(f"{tag}: quest instances param does not name IC {duty['instanceContentRow']}")
++        else:
++            if d["bosses"]:
++                issues.append(f"{tag}: solo duty must not bind bosses (no evidence)")
++            if duty["party"]["totalPlayers"] != 1:
++                issues.append(f"{tag}: solo party size {duty['party']['totalPlayers']}")
++        if sheets:
++            row = sheets["cfc"][cid]
++            ic = sheets["ic"][row["Column54"]]
++            if duty["tcName"] != row["Column0"] or duty["territoryType"] != row["Column53"]:
++                issues.append(f"{tag}: name/territory differs from CFC sheet")
++            if ic["Column47"] != cid:
++                issues.append(f"{tag}: InstanceContent {row['Column54']} does not link back")
++            if (duty["levelRequired"], duty["levelSync"]) != (row["Column66"], row["Column67"]):
++                issues.append(f"{tag}: level differs from CFC sheet")
++            if duty.get("timeLimitMin") != ic["Column44"]:
++                issues.append(f"{tag}: time limit differs")
++            m = sheets["mem"][row["Column61"]]
++            if duty["party"]["totalPlayers"] != m["Column3"]:
++                issues.append(f"{tag}: party size differs from ContentMemberType")
++            for b in d["bosses"]:
++                if sheets["text"][b["objectiveTextId"]]["Column0"] != b["objectiveText"]:
++                    issues.append(f"{tag}: objective text id {b['objectiveTextId']} differs")
++                rows = [r for r, v in sheets["name"].items() if norm(v["Column0"]) == norm(b["objectiveText"][2:])]
++                if rows != [c["row"] for c in b["bnpcNameCandidates"]]:
++                    issues.append(f"{tag}: BNpcName candidates differ from sheet {rows}")
++                for c in b["bnpcNameCandidates"]:
++                    if sheets["name"][c["row"]]["Column0"] != c["displayName"]:
++                        issues.append(f"{tag}: displayName not verbatim for row {c['row']}")
++            for mod in d.get("communityModules", []):
++                if mod["nameId"] in sheets["name"] and sheets["name"][mod["nameId"]]["Column0"] != mod["nameText"]:
++                    issues.append(f"{tag}: module name text differs")
++                if mod["baseId"] not in sheets["base"]:
++                    issues.append(f"{tag}: module base {mod['baseId']} not in BNpcBase")
++    return issues
++
++
++def main() -> int:
++    ap = argparse.ArgumentParser()
++    ap.add_argument("--dir", default=str(DEFAULT_DIR))
++    ap.add_argument("--no-sheets", action="store_true")
++    a = ap.parse_args()
++    issues = check(Path(a.dir), not a.no_sheets)
++    print(f"checked {a.dir}: {len(issues)} issue(s)")
++    for i in issues:
++        print(" -", i)
++    return 1 if issues else 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())

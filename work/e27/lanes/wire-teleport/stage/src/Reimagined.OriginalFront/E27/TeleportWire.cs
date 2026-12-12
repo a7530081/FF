@@ -82,11 +82,14 @@ public sealed class TeleportWire
         Expect(w.SourceRefusal(35, 130) == WrongSource, "35 (territory 131) while in 130 must be refused");
         Expect(w.SourceRefusal(34, 0) is null, "unknown host territory must pass");
         Expect(w.SourceRefusal(999999, 130) is null, "unknown row is left to the rules");
-        var m = new JsonObject { ["type"] = "travel-op", ["ctx"] = 7, ["op"] = "aethernet", ["from"] = 34, ["to"] = 9 };
+        // parsed from text like the host's socket lines (a JsonObject built from C# ints would not convert to long? the same way)
+        static JsonObject P(string s) => JsonNode.Parse(s)!.AsObject();
+        var m = P("{\"type\":\"travel-op\",\"ctx\":7,\"op\":\"aethernet\",\"from\":34,\"to\":9}");
         Expect(w.Before(m, 130) is null, "Before 34->9 in 130 must continue");
         var r = w.Before(m, 141);
         Expect(r is not null && System.Text.Json.JsonSerializer.Serialize(r).Contains("\"reason\":\"wrong-source-territory\""), "Before 34->9 in 141 must refuse");
-        Expect(w.Before(new JsonObject { ["type"] = "travel-op", ["op"] = "teleport-query", ["aetheryte"] = 9 }, 141) is null, "teleport-query is not touched");
+        Expect(w.Before(P("{\"type\":\"travel-op\",\"ctx\":8,\"op\":\"teleport-query\",\"aetheryte\":9}"), 141) is null, "teleport-query is not touched");
+        Expect(w.Refused == 1, "one refusal counted");
         Expect(ReplyCode(true, 5) == 0 && ReplyCode(false, 5) == 5 && ReplyCode(false, 0) == 4 && ReplyCode(false, 3) == 4 && ReplyCode(false, 2) == 2, "ReplyCode table");
         foreach (var a in cat.Aetherytes.Values.Where(a => a.Group != 0))
             Expect(w.SourceRefusal(a.Id, a.Territory) is null, $"row {a.Id} in its own territory {a.Territory} must pass");

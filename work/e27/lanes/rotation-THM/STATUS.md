@@ -19,7 +19,7 @@ parses the conditions in place. An unparsed entry fires unconditionally (seen on
 ## Findings
 
 1. **THM Lv35-51 stall (MEASURED in the scratch harness, cause MEASURED in code and data).**
-   - Cause: `tools/job_audit/spec_rotations.py:207` gives a class its job's brackets from Lv30, and drops the job-only entries (evidence/jobs/spec-rotation-coverage.json lists the dropped `blm.ice_shift` and `blm.manafont`).
+   - Cause: `tools/job_audit/spec_rotations.py:207` gives a class its job's brackets from Lv30, and drops the job-only entries. evidence/jobs/spec-rotation-coverage.json `jobs.THM.dropped` lists e.g. BLM.L35.st action 154 and BLM.L35.ogcd action 158, "action not in catalog for THM".
    - THM does not own 大暴雪 154 or 魔泉 158: both are ClassJob 25 (data/original-client/progression/THM.json:354 and :481).
    - What is left at Lv35-44 has no ice entry and no oGCD. Lv45-51 has no Thunder (大雷電 153 was dropped).
    - Result: Fire III, Fire until MP is gone, then 暴雪 from Astral Fire, which only clears it (TC text of 142: 在處於星極火狀態時只會解除該狀態). Then there is no MP and no rule. Idle 66-69 s of 90 s (99 of 120, 279 of 300) at Lv35/38/42/45/50, with or without quests.
@@ -54,7 +54,12 @@ parses the conditions in place. An unparsed entry fires unconditionally (seen on
      | only 66609 | 36629 → 36629 | 45909 → 50103 | 45457 → 52873 | 45087 → 48832 |
 
      With 0002, BLM Lv42+ (all quests) no longer casts 魔泉 in 300 s. Damage is higher, but whether that is right is OPEN for a BLM lane.
-4. **BLM Lv40-49 AoE without 冰寒 (66611) never leaves ice (MEASURED in the harness).** The generated AoE lists for 40-49 lack the "中火焰 from Umbral Ice" entry that 35-39 and 50 have, so the job casts 中暴雪 forever (31662 dmg / 300 s at Lv42). 0001 blm.json copies those four generated brackets unchanged and inserts that one entry after 冰寒. The note records the sha256 of the generated blm.json; regenerate with `make_overlays.py` when blm.json changes.
+   - Side effect of 0002 (INFERRED from code, not measured): Fire III / Blizzard III would start through `RoleUse` (RoleRotation.cs:53) instead of `PlanElemental.Try` (ElementalRotation.cs:143-171). That path skips the E9/E10/E19 overkill guard (no hard cast on a target the party is about to kill) and the Swiftcast/Triplecast preparation while moving.
+   - The harness is solo against an inert dummy, so it cannot see this. Do not read 0002 as a pure damage gain. It needs a party measurement (live question 4).
+4. **BLM Lv40-49 AoE without 冰寒 (66611) never leaves ice (MEASURED in the harness).** The generated AoE lists for 40-49 lack the "中火焰 from Umbral Ice" entry that 35-39 and 50 have, so the job casts 中暴雪 forever (31662 dmg / 300 s at Lv42). 0001 blm.json copies those four generated brackets unchanged and inserts that one entry after 冰寒. Measured over 300 s on three targets:
+   - Without 66611: 31662 → 50442-51111 at Lv40/42/45/49.
+   - With all quests: identical to base (55536, 冰寒 x119), so there is no behaviour change when 冰寒 is owned.
+   - The overlay note records the sha256 of the generated blm.json, and the overlay check fails when blm.json changes. Rerun `make_overlays.py` then.
 5. **Already present, no change needed (MEASURED in the harness).**
    - 崩潰 156 is cast only while moving (`elemental.move.scathe`), only from Lv15, and only with 65886; without the quest it is neither owned nor cast.
    - 魔法護盾 157 is owned only with 65889. It is cast by the existing `barrier-when-low` selector (strategies/thm.json, below 40 % HP, implementation_choice threshold, not sheet).
@@ -80,12 +85,22 @@ What was run:
 
 | Setup | Result | Notes |
 |---|---|---|
-| Fresh copy + 0001 only | 6 PASS, 1 SKIP | Info line: generated loader without hook still idles 69 s |
+| Fresh copy + 0001 only | 6 PASS | `--with-0002` there FAILS the 0002 check as expected (first rule `elemental.neutral.fire3`), a negative control. Info line: the loader without the hook still idles 69 s. |
 | Fresh copy + 0001 + 0002 + 0003 | 7/7 PASS | Info line shows the hook path: 0 s idle |
 | Overlay removed | 3 FAIL | Shows the checks detect the gaps |
 | Existing `tests/Reimagined.Combat.Checks`, before and after 0002 + 0003 | 115 PASS / 1 FAIL in both, identical lists | The fail is `territory_totorak_pack_present`: state/ was not copied, by rule |
 
+Combat.Checks does not prove 0002 safe: no test there enables `SpecRotations` (grep of tests/: only `tests/Reimagined.Server.Checks/PacingChecks.cs` sets it). So 0002 and 0003 are exercised only by this lane's checks and by the unrun PacingChecks.
+
 Not run: Reimagined.Server.Checks (PacingChecks, which has E22 spec checks for THM Lv20/40), JobSim golden traces, run-suites.sh (forbidden), any client or server session. PacingChecks THM Lv40 asserts only class-usable actions; the overlay keeps that true, but it was not executed.
+
+Harness differences from the host (INFERRED from code):
+- The harness sets `QuestLockInterim = false` and does not pass `CombatCapabilities.Supports` to RunService.
+- On the host, OF_QUEST_LOCK_INTERIM defaults to on (RunService.cs:926). Today's live THM Lv15 therefore owns 崩潰 without 65886 while 65886 is not reachable, and the same holds for the other gate quests that are not playable.
+
+Intermittent movement with the overlay (2 s walk / 4 s stand, 90 s, hook build):
+- THM Lv35 and Lv50 with all quests: 0 s idle.
+- Without 65886: 19.1 s idle. That is below the 30 s spent walking and is expected: no instant spell is owned, and 雷電 needs 雲砧.
 
 Harness limits (INFERRED):
 - An inert dummy at 16 m and engine-internal damage numbers (no player stats); the damage values are only comparable with each other.
@@ -125,6 +140,12 @@ Harness limits (INFERRED):
 1. A THM Lv35+ in the original client, after the Fire phase: does the server-driven 星靈移位 (149) then 暴雪 (142) show the client's Umbral Ice gauge stage 1 and the 雲砧 status, and does the client accept Fire III (152) from Umbral Ice at ≥ 9600 MP without a refusal?
 2. Is 崩潰 (156) accepted from the server while the human walks (the spec `moving` condition reads MoveInput only; the fallback also counts ClientWalking)?
 3. With 0002: does a spec-started 大火焰 / 大暴雪 produce the same cast bar, VFX and result packets as the fallback-started cast?
+4. With 0002 in a party (AI companions): are there more cast cancellations or fizzles on targets the party kills mid-cast? 0002 bypasses the overkill guard for 152/154.
+
+## Further OPEN
+
+- THM Lv52+ still uses generated brackets under the same drop rule. This lane does not measure it (out of scope).
+- BLM's own Lv30-50 values listed under OPEN above belong to a BLM lane.
 
 ## Helper files in this folder (not part of any patch)
 

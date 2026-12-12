@@ -13,7 +13,7 @@ from pathlib import Path
 LANE = Path(__file__).resolve().parent
 ROOT = LANE.parents[3]
 OUTREL = "data/original-client/quests/e27-gap-data-6"
-STAGE = LANE / "stage" / OUTREL
+STAGE = LANE / "stage75" / OUTREL   # stage/ holds the superseded 85-entry build (kept: this lane deletes nothing)
 sys.path.insert(0, str(ROOT / "tools/job_audit"))
 from local_excel import read_sheet  # noqa: E402
 
@@ -23,12 +23,13 @@ AKU = "work/world-evidence-pack/v5-objects/aku_track_observations/catalogue/batt
 AKU_ALL = "work/world-evidence-pack/v5-objects/aku_track_observations/catalogue/all_game_object_observations.jsonl.gz"
 
 # ---------------------------------------------------------------- slice selection (reproducible)
-GROUP_RE = r"no scene mapping|has no BNpcName|spawn membership|spawn group|not placed|placement"
-COVERED_BY = {  # quest -> lane folder whose patch already adds a per-quest definition (checked by grep of '+++ b/...<id>.json')
-    66103: ["class-PGL (e27-class-PGL/66103.json)", "job-MNK (e27-job-MNK/66103.json)"],
-    66591: ["job-PLD (e27-job-PLD/66591.json)"],
-    66610: ["job-BLM (e27-job-BLM/66610.json)"],
-    66629: ["job-SMN (e27-job-SMN/66629.json)"],
+# Same predicate as sibling lanes gap-data-1/2/3/5 (75 entries). gap-data-4 adds "spawn membership" (85 entries): flagged in STATUS.
+GROUP_RE = r"no scene mapping|no BNpcName|spawn group|not placed|placement"
+COVERED_BY = {  # quest -> lane (msq-*/class-*/job-* only, per task) whose patch already adds a per-quest definition ('+++ b/.../<id>.json')
+    66613: ["job-BLM (e27-job-BLM/66613.json)"],
+}
+ALSO_IN = {  # other (non-skip) lanes whose patches also add a file for the quest; integrator must pick one
+    65798: ["gap-cap-4"], 65993: ["gap-cap-4"], 66060: ["gap-unlock-1"], 69398: ["gap-cap-4", "gap-data-4"],
 }
 
 
@@ -41,10 +42,17 @@ def load(p):
 
 
 status = load("work/codex/arr-base/quest-status.json")
-group = sorted([e for e in status if e["status"] == "OPEN" and re.search(GROUP_RE, e["reason"], re.I)], key=lambda e: e["id"])
+group = sorted([e for e in status if e["status"] != "等實機" and re.search(GROUP_RE, e["reason"], re.I)], key=lambda e: e["id"])
 slice6 = [e for i, e in enumerate(group) if i % 6 == 5]
 defs = {q["questId"]: q for q in load("data/original-client/quests/definitions-e25d.json")["quests"]}
 enpc = read_sheet(EXD, "ENpcResident", source_columns={0})
+_lv = read_sheet(EXD, "Level").rows
+LEVELROW = {}
+for _i, _r in _lv.items():
+    if _r.get("Column5") in (1006692, 1000972, 1006530):
+        assert _r["Column5"] not in LEVELROW, "receiver Level row not unique"
+        LEVELROW[_r["Column5"]] = _i
+LEVEL = {k: _lv[v] for k, v in LEVELROW.items()}
 bnn = read_sheet(EXD, "BNpcName", source_columns={0})
 
 
@@ -153,182 +161,177 @@ def q65684(d, log):
     return res
 
 
-def q65792(d, log):
-    s6 = step(d, 6)
-    k = next(x for x in s6["kills"] if x.get("bnpcBaseId") == 1390)
-    assert k["bnpcNameId"] == 1178
-    k["nameEvidence"] = (k.get("nameEvidence") or "") + " | e27 gap-data-6: AkuTrack observed base 1390 + name 1178 0.5 m and 2.0 m from Level 4148249 (records 10531, 13834172)"
-    return [{"gate": "event enemy BNpcBase 1390: name inferred, spawn membership and trigger unverified", "status": "PARTLY",
-             "datum": "name: BNpcBase 1390 at Level 4148249 -> BNpcName 1178 '疾風怒濤 法爾莫爾' (corroborated); spawn membership and trigger stay OPEN",
-             "evidence": [
-                 {"label": "MEASURED", "ref": "Level 4148249 Object 1390 territory 140 (exd Level)"},
-                 {"label": "MEASURED", "ref": "exd BNpcName 1178 = '疾風怒濤 法爾莫爾'"},
-                 {"label": "INFERRED", "ref": AKU + " records id 10531 (0.5 m) and 13834172 (2.0 m): base_id 1390 nid 1178 zone 140 (global client capture, pack-reference); base 1246 nid 1179 likewise at Level 3968834 (ids 10710085, 11469033)"},
-                 {"label": "OPEN", "ref": "which client event spawns the pair (EObj 2001408/2001409 interaction or the step start) and whether both count: not in any local source"}],
-             "live": "65792 seq 6 at 140 near (141,53,229): interact with 運輸商品 2001408/2001409 and record when 粗野的斧術士/疾風怒濤 法爾莫爾 spawn and whether the step completes after one or both die"}]
-
-
-def q65856(d, log):
+def q65798(d, log):
     nid = d["nativeId"]
-    s2, s3, s4 = step(d, 2), step(d, 3), step(d, 4)
-    put(s2, inter(65856, 1002947, "talk", [15], "order-dp", False, "scene 15 WYSTAN_000_40 is the seq 2 reminder ('把餅乾交給孩子們')"), log)
-    put(s3, inter(65856, 1002947, "talk", [16], "order-dp", True,
-                  "scene 16 WYSTAN_000_50 '孩子們已經回家去了' + BRASSSENTRY_000_57 silver vein report = journal SEQ_03 -> SEQ_04"), log)
-    drop(s4, 1002955, 15, "scene 15 is the seq 2 reminder line (WYSTAN_000_40), not the ruins meeting", log)
-    drop(s4, 1002952, 16, "scene 16 is the seq 3 report (WYSTAN_000_50..59); the guard only appears inside it via CreateCharacter ACTOR15/16", log)
-    put(s4, inter(65856, 1002955, "talk", [17], "order-dp", True, "scene 17 is the only YesNoQuestBattle (QUESTBATTLE0=18); seq 5 is the quest battle"), log)
-    return [{"gate": "steps [3] have no scene mapping", "status": "CANDIDATE",
-             "datum": "seq 3 talk 維斯坦 1002947 -> scene 16; seq 2 維斯坦 reminder -> 15; seq 4 維斯坦 1002955 -> 17 (QB 18); removed 1002955->15 and 銅刃團衛兵 1002952->16/17",
+    s3, s4 = step(d, 3), step(d, 4)
+    put(s3, inter(65798, 1004224, "talk", [27], "order-dp", False, "scene 27 GUILDMEMBER_000_33 line only; the QB prompt (scene 40) belongs to the seq 4 talk"), log, replace_head=27)
+    put(s4, inter(65798, 1004091, "talk", [40], "order-dp", True,
+                  "journal SEQ_04 -> SEQ_05: the archers attack while talking to 阿爾迪斯 at 流沙屋; scene 40 is the only YesNoQuestBattle (QB 20); IsAcceptEvent SEQ_4 lists ACTOR3 first, then ACTOR0 (scene 41 MYLLA_000_80) and EOBJECT4"), log)
+    return [{"gate": "steps [4] have no scene mapping", "status": "CANDIDATE",
+             "datum": "seq 4 talk 阿爾迪斯 1004091 (流沙屋, Level 3982744) -> scene 40 (QB 20 prompt); seq 3 負傷的劍術士 1004224 narrowed from [27,40] to [27]",
              "evidence": [
-                 {"label": "MEASURED", "ref": TX(nid, 72, "WYSTAN_000_40") + " '把「可愛的生薑餅乾」交給孩子們'"},
-                 {"label": "MEASURED", "ref": TX(nid, 73, "WYSTAN_000_50") + " '孩子們已經回家去了' and " + TX(nid, 80, "BRASSSENTRY_000_57") + " silver vein found"},
-                 {"label": "MEASURED", "ref": TX(nid, 3, "SEQ_03") + " '向金庫靈柩亭裡的維斯坦報告' and SEQ_04 '維斯坦便立刻動身前往希拉狄哈遺跡'"},
-                 {"label": "MEASURED", "ref": "data/story/scenes/65856.json scene 16 Talk WYSTAN_000_50..59/BRASSSENTRY_000_57, CreateCharacter ACTOR15/16 (1002990/1002991); scene 17 YesNoQuestBattle QUESTBATTLE0=18"},
-                 {"label": "INFERRED", "ref": "actor/sequence assignment from content; definitions-e25d lists no questBattles row for 65856 although the Lua defines QUESTBATTLE0=18 (OPEN for the integrator)"}],
-             "live": "65856 seq 3 in 金庫靈柩亭: talk to 維斯坦 1002947, expect scene 16 (guard report, then he leaves for the ruins)"}]
+                 {"label": "MEASURED", "ref": TX(nid, 4, "SEQ_04") + " '去流沙屋和阿爾迪斯對話' and " + TX(nid, 5, "SEQ_05") + " '在談話時襲來的弓術士'"},
+                 {"label": "MEASURED", "ref": TX(nid, 77, "ALDIS_000_69") + " '我在流沙屋等你' closes scene 25 (seq 3 report to 密拉)"},
+                 {"label": "MEASURED", "ref": "data/story/scenes/65798.json scene 40 YesNoQuestBattle QUESTBATTLE0=20 (only QB prompt), scene 41 MYLLA_000_80; ALDIS_000_100-121 (pre-battle talk at 流沙屋) are in no client scene"},
+                 {"label": "MEASURED", "ref": "exd ENpcResident 1004091 阿爾迪斯; Level 3982744 Object 1004091 territory 130"},
+                 {"label": "INFERRED", "ref": "actor/scene assignment from journal order and the IsAcceptEvent actor order"}],
+             "live": "65798 seq 4 in 流沙屋 (130): talk to 阿爾迪斯 1004091, expect scene 40 (QB 20 yes/no)"}]
 
 
-def q65900(d, log):
-    lv = read_sheet(EXD, "Level", row_ids={5580513}).rows[5580513]
-    d["receiver"] = {"enpcBaseId": 1010849, "name": "伊爾伯德", "territoryId": int(lv["Column8"]), "levelRow": 5580513,
-                     "position": [round(lv["Column0"], 3), round(lv["Column1"], 3), round(lv["Column2"], 3)],
-                     "evidence": "client-sheet Level row whose Object is the receiver (sole row, e27 gap-data-6) + AkuTrack corroboration"}
-    s2 = step(d, 2)
-    for base, nid_, nm, aku in ((363, 3332, "黑市商人的護衛", "record 1225334 (4.6 m)"), (2844, 3333, "黑市商人的護衛隊長", "records 527951 (0.0 m), 34311295 (0.0 m), 30821640 (1.3 m)")):
-        k = next(x for x in s2["kills"] if x.get("bnpcBaseId") == base)
-        k["bnpcNameId"], k["name"] = nid_, nm
-        k["nameEvidence"] = f"e27 gap-data-6: AkuTrack base {base} + name {nid_} at Level {k['eventEnemy']['levelRow']} ({aku}); TC BNpcName {nid_} verbatim; Garland pair {base}*10^10+{nid_} zone 44"
-        k["spawnTerritories"] = [145]
+def q65884(d, log):
     nid = d["nativeId"]
+    s4 = step(d, 4)
+    for k in s4["kills"]:
+        if k.get("bnpcBaseId") in (166, 1238):
+            rec = {166: "14705873", 1238: "8326866"}[k["bnpcBaseId"]]
+            k["bnpcNameId"], k["name"] = 1177, "蜥蜴人破壞者"
+            k["nameEvidence"] = f"e27 gap-data-6: AkuTrack base {k['bnpcBaseId']} + name 1177 observed 0.0 m from Level {k['eventEnemy']['levelRow']} (record {rec}); TC BNpcName 1177 verbatim"
+            k["spawnTerritories"] = [145]
+    return [{"gate": "kill target BNpcBase 166 / 1238 has no BNpcName", "status": "PARTLY",
+             "datum": "166 @ Level 4074126 and 1238 @ Level 4184413 -> BNpcName 1177 蜥蜴人破壞者; spawn membership and trigger stay OPEN",
+             "evidence": [
+                 {"label": "MEASURED", "ref": "exd Level 4074126 Object 166 and 4184413 Object 1238, territory 145; exd BNpcName 1177 = '蜥蜴人破壞者'"},
+                 {"label": "INFERRED", "ref": AKU + ": base 166 nid 1177 record 14705873 0.0 m from Level 4074126; base 1238 nid 1177 record 8326866 0.0 m from Level 4184413 (global capture). Base 166 is also an ambient base there (nid 245 蜥蜴人槍兵, 155 sightings; nid 259, 9)"},
+                 {"label": "INFERRED", "ref": "work/lane-mobdata/raw/mob.json Garland: 1238 pairs only with 1177 (zone 44); 166 pairs with 1177, 2155, 2300"},
+                 {"label": "MEASURED", "ref": TX(nid, 4, "SEQ_04") + " '討伐蜥蜴人族' (no BNpcName quoted verbatim)"},
+                 {"label": "OPEN", "ref": "whether the pair spawns on the 裝甲運兵車 2001511 interaction, and the kill count"}],
+             "live": "65884 seq 4 at 145 (~-354,-36,290): interact with 裝甲運兵車 2001511, read the displayed name of the spawns (expect 蜥蜴人破壞者) and whether both must die"}]
+
+
+def q65904(d, log):
+    nid = d["nativeId"]
+    s1, s2 = step(d, 1), step(d, 2)
+    drop(s2, 1010868, 16, "scene 16 is MOENBRYDA_000_010 (穆恩布瑞達 1010875, seq 1 line repeated from seq 0 scene 8)", log)
+    drop(s2, 1010869, 17, "scene 17 is spoken by YUYUHASE (the seq 2 target 尤尤哈塞 1010867), not the unnamed 1010869", log)
+    put(s1, inter(65904, 1010875, "talk", [16], "order-dp", False, "scene 16 MOENBRYDA_000_010 = seq 0 scene 8 line (order-exact there) repeated in seq 1"), log)
+    put(s2, inter(65904, 1010867, "talk", [17], "order-dp", True,
+                  "scene 17 YUYUHASE_000_050-053 (marked areas on the map, split up) = journal SEQ_03 '前往尤尤哈塞做下標記的地點'"), log)
+    for k in step(d, 3)["kills"] + step(d, 4)["kills"]:
+        if k.get("bnpcBaseId") == 3566:
+            k["bnpcNameId"], k["name"] = 3118, "第七大隊魔導先鋒"
+            k["nameEvidence"] = "e27 gap-data-6: AkuTrack base 3566 + name 3118 observed 0.8 m from Level 5589315 (record 54194345); TC BNpcName 3118 verbatim"
+            k["spawnTerritories"] = [147]
     return [
-        {"gate": "receiver has no placement", "status": "RESOLVED",
-         "datum": "receiver 伊爾伯德 1010849 -> Level 5580513, territory 145, (192.427, -27.482, 199.351)",
-         "evidence": [{"label": "MEASURED", "ref": "exd Level row 5580513: Column5 Object 1010849, Column8 territory 145, Column9 type 8 (ENpc); the only Level row with Object 1010849 (checker re-reads the whole sheet)"},
-                      {"label": "INFERRED", "ref": "work/world-evidence-pack/v5-objects/aku_track_observations/catalogue/all_game_object_observations.jsonl.gz: EventNpc 1010849 zone 145 at (192.4,-27.51,199.33) x2 (global capture, pack-reference)"},
-                      {"label": "MEASURED", "ref": TX(nid, 27, "TODO_03") + " '尋找伊爾伯德' with area Level 5581546 (radius 202) around the same spot (records.json seq 255)"}]},
-        {"gate": "kill target BNpcBase 363 / 2844 has no BNpcName", "status": "RESOLVED",
-         "datum": "363 @ Level 5589283 -> 3332 黑市商人的護衛; 2844 @ Level 5589286 -> 3333 黑市商人的護衛隊長",
-         "evidence": [{"label": "MEASURED", "ref": "exd BNpcName 3332 '黑市商人的護衛', 3333 '黑市商人的護衛隊長'; Level 5589283 Object 363 and 5589286 Object 2844, territory 145"},
-                      {"label": "INFERRED", "ref": AKU + ": base 363 nid 3332 record 1225334 4.6 m from Level 5589283; base 2844 nid 3333 records 527951/34311295 0.0 m from Level 5589286 (pack-reference, global capture)"},
-                      {"label": "INFERRED", "ref": "work/lane-mobdata/raw/mob.json Garland pairs 3630000003332 and 28440000003333 (zone 44); same step's bases 372/364 were already bound to 3332 by E25-C"},
-                      {"label": "MEASURED", "ref": TX(nid, 25, "TODO_01") + " '和被僱用的無賴對話 討伐護衛們'"}]},
-        {"gate": "kill: event enemies + talk target (K2): kill requirement OPEN", "status": "OPEN", "datum": "not a missing-data gate (count/credit policy); left as is",
-         "evidence": [{"label": "OPEN", "ref": "ToDo 255 listener rows carry no quantity; Lua counter not decoded for this step"}],
-         "live": "65900 seq 2 at 火牆 (145, ~331,-12,142): talk to 被僱用的無賴 1010847, kill the 4 spawns, note whether the sequence advances after the last kill or after a talk"}]
+        {"gate": "steps [2] have no scene mapping", "status": "CANDIDATE",
+         "datum": "seq 2 talk 尤尤哈塞 1010867 (Level 5579277) -> scene 17; dropped unnamed 1010868->16 / 1010869->17; seq 1 穆恩布瑞達 1010875 -> 16",
+         "evidence": [
+             {"label": "MEASURED", "ref": TX(nid, 76, "YUYUHASE_000_052") + " '我已經在地圖上標記了各自負責的區域' and " + TX(nid, 3, "SEQ_03") + " '前往尤尤哈塞做下標記的地點'"},
+             {"label": "MEASURED", "ref": "data/story/scenes/65904.json scene 17 YUYUHASE_000_050-053 + WalkOut; scene 16 MOENBRYDA_000_010 (same key as scene 8); IsAcceptEvent SEQ_2 lists ACTOR8=1010867 first with a done-check"},
+             {"label": "INFERRED", "ref": "assignment from content; 尤尤哈塞 has two ENpcs (1010867 seq 2, 1010876 seq 5 -> scene 33 order-exact)"}],
+         "live": "65904 seq 2 at 勞班緩衝地 (147): talk to 尤尤哈塞 1010867, expect scene 17"},
+        {"gate": "kill target BNpcBase 3566 has no BNpcName", "status": "PARTLY",
+         "datum": "3566 @ Level 5589315 (seq 3 and 4) -> BNpcName 3118 第七大隊魔導先鋒; spawn membership and trigger stay OPEN",
+         "evidence": [
+             {"label": "MEASURED", "ref": "exd Level 5589315 Object 3566 territory 147; exd BNpcName 3118 = '第七大隊魔導先鋒'"},
+             {"label": "INFERRED", "ref": AKU + ": base 3566 nid 3118 record 54194345 0.8 m from Level 5589315 (3 more sightings >100 m away, all nid 3118)"},
+             {"label": "INFERRED", "ref": "work/lane-mobdata/raw/mob.json Garland: 3566 pairs with 3118 (zone 46) and 3179 (zone 67)"},
+             {"label": "OPEN", "ref": "the Lua puts the same Level row in seq 3 and seq 4 (ENEMY1); whether one spawn counts for both steps is unknown"}],
+         "live": "65904 seq 3/4 at 147 (~-258,60,-66): read the displayed name of the ENEMY1 spawn (expect 第七大隊魔導先鋒) in each sequence"}]
 
 
-def q65992(d, log):
+def acn_klyhia(q, d, log, eobj0, eobj1):
     nid = d["nativeId"]
     s3, s4, s5 = step(d, 3), step(d, 4), step(d, 5)
-    put(s3, inter(65992, 1005199, "talk", [3], "order-dp", True, "scene 3 KLYHIA_000_020-026 briefing + WalkOut = journal SEQ_03 -> SEQ_04"), log)
-    put(s4, inter(65992, 1005200, "talk", [4], "order-dp", True, "scene 4 is the only YesNoQuestBattle (QUESTBATTLE0=50)"), log, replace_head=3)
+    put(s3, inter(q, 1005199, "talk", [3], "order-dp", True, "scene 3 KLYHIA_000_020-026 briefing + WalkOut = journal SEQ_03 -> SEQ_04"), log)
+    put(s4, inter(q, 1005200, "talk", [4], "order-dp", True, "scene 4 is the only YesNoQuestBattle (QUESTBATTLE0=50)"), log, replace_head=3)
     drop(s4, 1005202, 12, "scene 12 is 克・莉霞's seq 5 debrief (KLYHIA_000_040-047 + Menu), not an unnamed actor", log)
     drop(s4, 1005203, 21, "scene 21 is 克・莉霞's KLYHIA_000_050 idle line, not an unnamed actor", log)
-    put(s5, inter(65992, 1005201, "talk", [12], "order-dp", True, "scene 12 KLYHIA_000_040-046 debrief ('快回行會，向代理會長圖比爾蓋姆報告') = journal SEQ_05 -> SEQ_06"), log)
-    put(step(d, 255), inter(65992, 1005201, "talk", [21], "order-dp", False, "scene 21 KLYHIA_000_050 tactics musing after the debrief (KLYHIA_000_047 says she stays)"), log)
+    put(s5, inter(q, 1005201, "talk", [12], "order-dp", True, "scene 12 KLYHIA_000_040-046 debrief ('快回行會，向代理會長圖比爾蓋姆報告') = journal SEQ_05 -> SEQ_06"), log)
+    put(step(d, 255), inter(q, 1005201, "talk", [21], "order-dp", False, "scene 21 KLYHIA_000_050 tactics musing after the debrief (KLYHIA_000_047 says she stays)"), log)
     return [{"gate": "steps [3, 5] have no scene mapping", "status": "CANDIDATE",
-             "datum": "seq 3 克・莉霞 1005199 -> 3; seq 4 克・莉霞 1005200 -> 4 (QB 50); seq 5 克・莉霞 1005201 -> 12; finish 1005201 -> 21",
+             "datum": "seq 3 克・莉霞 1005199 -> 3; seq 4 克・莉霞 1005200 -> 4 (QB 50); seq 5 克・莉霞 1005201 -> 12; finish 1005201 -> 21; dropped unnamed 1005202->12, 1005203->21",
              "evidence": [
-                 {"label": "MEASURED", "ref": TX(nid, 55, "KLYHIA_000_020") + " .. row 61 KLYHIA_000_026 '目標商隊正在中拉諾西亞的岩鍋附近…先和我打聲招呼'"},
-                 {"label": "MEASURED", "ref": TX(nid, 3, "SEQ_03") + " / SEQ_04 / SEQ_05 / SEQ_06 journal chain"},
-                 {"label": "MEASURED", "ref": TX(nid, 65, "KLYHIA_000_040") + " .. row 74 KLYHIA_000_046 '快回行會，向代理會長圖比爾蓋姆報告'"},
-                 {"label": "MEASURED", "ref": "data/story/scenes/65992.json scene 3 (KLYHIA 020-026, WalkOut), scene 4 YesNoQuestBattle QUESTBATTLE0=50, scene 12 (KLYHIA 040-046 + Menu), scene 21 (KLYHIA 050)"},
-                 {"label": "INFERRED", "ref": "assignment by content; QB 50 entry scene 4 becomes actor-bound (1005200) but the entry is still unmeasured"}],
-             "live": "65992 seq 3 in 巴術士行會訓練場: talk to 克・莉霞 1005199 expect scene 3; seq 5 at 岩鍋: talk 1005201 expect scene 12 with a 2-choice menu"}]
+                 {"label": "MEASURED", "ref": TX(nid, 55, "KLYHIA_000_020") + " .. " + TX(nid, 61, "KLYHIA_000_026") + " '目標商隊正在中拉諾西亞的岩鍋附近…先和我打聲招呼'"},
+                 {"label": "MEASURED", "ref": TX(nid, 3, "SEQ_03") + " / " + TX(nid, 4, "SEQ_04") + " / " + TX(nid, 5, "SEQ_05") + " / " + TX(nid, 6, "SEQ_06") + " journal chain"},
+                 {"label": "MEASURED", "ref": TX(nid, 65, "KLYHIA_000_040") + " .. " + TX(nid, 74, "KLYHIA_000_046") + " '快回行會，向代理會長圖比爾蓋姆報告'"},
+                 {"label": "MEASURED", "ref": f"data/story/scenes/{q}.json scene 3 (KLYHIA 020-026, WalkOut), scene 4 YesNoQuestBattle QUESTBATTLE0=50, scene 12 (KLYHIA 040-046 + Menu), scene 21 (KLYHIA 050)"},
+                 {"label": "INFERRED", "ref": "assignment by content; QB 50 entry scene 4 becomes actor-bound (1005200) but the entry is still unmeasured; EObj %d/%d heads untouched" % (eobj0, eobj1)}],
+             "live": f"{q} seq 3 in 巴術士行會訓練場: talk to 克・莉霞 1005199 expect scene 3; seq 5 at 岩鍋: talk 1005201 expect scene 12 with a 2-choice menu"}]
 
 
-def q66047(d, log):
+def q65993(d, log):
+    return acn_klyhia(65993, d, log, 2002267, 2002268)
+
+
+def retired(q, d, log, rcv, succ):
     nid = d["nativeId"]
-    s1, s2, s255 = step(d, 1), step(d, 2), step(d, 255)
-    ref = SAP + "mainquest/gridania/ManFst300.cpp"
-    drop(s1, 1004884, 3, "scene 3 is FLAMEOFFICER (不滅隊軍官 1004883)", log)
-    drop(s1, 1004885, 4, "scene 4 is SERPENTOFFICER (雙蛇黨軍官 1004884)", log)
-    for a, sc in ((1004883, 3), (1004884, 4), (1004885, 5)):
-        put(s1, inter(66047, a, "talk", [sc], "reference", False, f"Sapphire ManFst300 Actor seq1 -> Scene{sc:05d}; scene speaker label matches the officer"), log)
-    for a, h in ((2001690, 5), (2001691, 6), (1004870, 7), (1004871, 9), (1004872, 10), (1004874, 11), (1006178, 30), (1004883, 31), (1004884, 32), (1004885, 34)):
-        drop(s2, a, h, "order-dp head contradicted by Sapphire ManFst300 onTalk and by the scene speakers", log)
-    put(s2, inter(66047, 2001690, "interact-eobj", [7], "reference", True, "Sapphire Eobject0 (2001690) -> Scene00007 (ManFst300.cpp line 224-229)", name="指定地點"), log)
-    put(s2, inter(66047, 2001691, "interact-eobj", [9], "reference", True, "Sapphire Eobject1 (2001691) -> Scene00009 (line 234-239)", name="指定地點"), log)
-    put(s2, inter(66047, 1001029, "talk", [10, 11], "reference", True, "Sapphire Actor5 (1001029 Zanthael) seq 2 -> Scene00010, return != 50 -> Scene00011 (lines 140-143, 386-395); scene 10 ZANTHAEL_000_130 + YesNo"), log)
-    for a, sc in ((1004883, 30), (1004884, 31), (1004885, 32)):
-        put(s2, inter(66047, a, "talk", [sc], "reference", False, f"Sapphire Actor seq2 -> Scene{sc:05d} (lines 109-134); speaker label matches"), log)
-    return [{"gate": "steps [2] have no scene mapping", "status": "RESOLVED-REFERENCE",
-             "datum": "seq 2 target 贊特海爾 1001029 -> scenes 10 -> 11 (YesNo, then cutscene); EObj 2001690 -> 7, 2001691 -> 9; officers seq1 -> 3/4/5 and seq2 -> 30/31/32 (former order-dp heads were shifted by one)",
-             "evidence": [
-                 {"label": "MEASURED", "ref": "data/story/scenes/66047.json scenes 3/4/5 Talk FLAMEOFFICER_000_900 / SERPENTOFFICER_000_901 / STORMOFFICER_000_902, scenes 30/31/32 the same three; scene 10 ZANTHAEL_000_130 + YesNo MANFST300_00511_Q1_000_1; scenes 7/9/11 the same Minfilia cutscene block"},
-                 {"label": "MEASURED", "ref": "exd ENpcResident 1004883 不滅隊軍官, 1004884 雙蛇黨軍官, 1004885 黑渦團軍官, 1001029 贊特海爾"},
-                 {"label": "REFERENCE", "ref": ref + " lines 46-75 (Actor/Eobject ids equal the client Lua defines), 109-143 (officers seq1/2, Actor5 seq2 -> Scene00010), 224-239 (Eobject0 -> 7, Eobject1 -> 9), 386-395 (10 -> 11)  [Sapphire 3.3, not TC 7.3]"},
-                 {"label": "INFERRED", "ref": "the unnamed listeners 1004870/1004871/1004872/1004874/1006178 have no scene in Sapphire; their former order-dp heads were dropped"}],
-             "live": "66047 seq 2 in 129 (海都): talk to 贊特海爾 1001029, expect scene 10 (yes/no) then 11 (cutscene)"}]
+    lv = LEVEL[rcv]
+    d["receiver"] = {"enpcBaseId": rcv, "name": enpc.rows[rcv]["Column0"], "territoryId": int(lv["Column8"]), "levelRow": LEVELROW[rcv],
+                     "position": [round(lv["Column0"], 3), round(lv["Column1"], 3), round(lv["Column2"], 3)],
+                     "evidence": "client-sheet Level row whose Object is the receiver (sole row, e27 gap-data-6)"}
+    return [
+        {"gate": "issuer has no placement", "status": "RESOLVED",
+         "datum": "no issuer placement exists: the row is a retired variant. Issuer ENpc 1034221 has an empty ENpcResident name and no Level row; the ToDo text tells the player to abandon it and re-accept from %s. Never offer it (gate kept in that form)" % succ,
+         "evidence": [{"label": "MEASURED", "ref": TX(nid, 24, "TODO_00") + " '本任務已經過調整 建議放棄本任務…重新領取'"},
+                      {"label": "MEASURED", "ref": "exd ENpcResident 1034221 Column0 empty; no exd Level row has Object 1034221 (checker reads the whole sheet)"},
+                      {"label": "INFERRED", "ref": "same finding recorded by lanes gap-data-1 (66572) and gap-data-2/gap-unlock-1 for 66060/66211"}]},
+        {"gate": "receiver has no placement", "status": "RESOLVED",
+         "datum": "receiver %s %d -> Level %d, territory %d" % (enpc.rows[rcv]["Column0"], rcv, LEVELROW[rcv], int(lv["Column8"])),
+         "evidence": [{"label": "MEASURED", "ref": "exd Level row %d: Column5 Object %d, Column8 territory %d, Column9 type 8; the only Level row with that Object" % (LEVELROW[rcv], rcv, int(lv["Column8"]))}]}]
 
 
-def q66412(d, log):
-    s1, s2, s4 = step(d, 1), step(d, 2), step(d, 4)
-    ref = SAP + "subquest/thanalan_east/GaiUsb507.cpp"
-    for a, sc in ((1006345, 4), (1006346, 6), (1006347, 8), (1006348, 10)):
-        put(s2, inter(66412, a, "talk", [sc], "reference", True, f"Sapphire Actor seq2 -> event action then Scene{sc:05d} (lines 147-190)"), log)
-    drop(s4, 1006349, 47, "Sapphire: Scene00047 belongs to Actor17 不耐煩的車夫 1006362 in seq 4", log)
-    for a, sc in ((1006349, 30), (1006344, 32), (1006350, 34), (1006351, 36)):
-        put(s4, inter(66412, a, "talk", [sc], "reference", True, f"Sapphire Actor seq4 -> event action then Scene{sc:05d} (lines 217-275)"), log)
-    put(s4, inter(66412, 1006362, "talk", [47], "reference", False, "Sapphire Actor17 seq4 -> Scene00047 (lines 199-212); scene 47 NPCB_000_031"), log)
-    return [{"gate": "steps [2, 4] have no scene mapping", "status": "RESOLVED-REFERENCE",
-             "datum": "seq 2 bodies 1006345/46/47/48 -> 4/6/8/10; seq 4 1006349 -> 30, 諾拉克希亞的遺體 1006344 -> 32, 1006350 -> 34, 1006351 -> 36; seq 4 車夫 1006362 -> 47 (was mis-bound to 1006349). Each body talk is preceded by an event action (EVENT_ACTION_PROCESS_LONG/MIDDLE/SHOR = 17/16/15 defined in the client Lua)",
-             "evidence": [
-                 {"label": "MEASURED", "ref": "data/story/scenes/66412.json defines ACTOR10-13 = 1006345-1006348, ACTOR18/19/24/25 = 1006349/1006344/1006350/1006351, EVENT_ACTION_PROCESS_* 15/16/17; IsAcceptEvent SEQ_2 / SEQ_4 lists exactly these actors with UI8AL/BH/BL/CH done-checks"},
-                 {"label": "MEASURED", "ref": "exd ENpcResident 1006344 諾拉克希亞的遺體, 1006345-1006351 拂曉血盟成員的遺體"},
-                 {"label": "REFERENCE", "ref": ref + " lines 54-83 (ids equal the client defines), 147-190 (Actor10-13 Seq2 -> Scene 4/6/8/10), 199-212 (Actor17), 217-275 (Actor18/19/24/25 Seq4 -> 30/32/34/36)  [Sapphire 3.3, not TC 7.3]"},
-                 {"label": "INFERRED", "ref": "scenes 4-10 and 30-36 hold no talk lines in the client script (empty scenes after an event action); the order of bodies in seq 2 and the counter (UI8AL to 4) are from the Lua, the per-body action length from Sapphire"}],
-             "live": "66412 seq 2 near 140 (-477,19,-370): examine one 拂曉血盟成員的遺體, record the event action and scene id (expect 4 for 1006345)"}]
+def q66060(d, log):
+    return retired(66060, d, log, 1006692, "北薩納蘭的勞班緩衝地的勞班 (same-name Quest 70058, issuer 勞班 1006657)")
 
 
-def q66882(d, log):
-    s2 = step(d, 2)
-    for k in s2["kills"]:
-        if k.get("bnpcBaseId") in (2853, 2877):
-            k["nameEvidence"] = (k.get("nameEvidence") or "") + " | e27 gap-data-6: AkuTrack base %d + name 2670 at Level %s" % (k["bnpcBaseId"], (k.get("eventEnemy") or {}).get("levelRow"))
-    return [{"gate": "event enemy BNpcBase 2853: name inferred, spawn membership and trigger unverified", "status": "PARTLY",
-             "datum": "name: 2853 @ Level 4620255 and 2877 @ Level 4620257 -> BNpcName 2670 '不明身份的掠奪者' (corroborated); spawn membership/trigger OPEN",
-             "evidence": [
-                 {"label": "MEASURED", "ref": "Level 4620255 Object 2853 and 4620257 Object 2877, territory 140 (exd Level); exd BNpcName 2670 = '不明身份的掠奪者'"},
-                 {"label": "INFERRED", "ref": AKU + ": base 2853 nid 2670 record 828255 0.0 m from Level 4620255 (+5 more <= 9.1 m); base 2877 nid 2670 record 25136700 0.0 m from Level 4620257 (+4 more <= 6.9 m)"},
-                 {"label": "INFERRED", "ref": "Garland pairs 2853/2877 -> 2670 'Unknown Ravager' zone 42 (2853 also -> 3021 'Mysterious Assailant'; AkuTrack saw only 2670 at these rows)"},
-                 {"label": "OPEN", "ref": "which interaction (指定地點 2003561 / EObj 2003562) spawns the group and how many kills count"}],
-             "live": "66882 seq 2 at 140 (~158,54,-57): approach 指定地點 2003561, record when 不明身份的掠奪者 spawn (count, BNpcBase) and when seq 3 starts"}]
+def q66211(d, log):
+    return retired(66211, d, log, 1000972, "沉溺海豚亭的巴德龍 (same-name Quest 65781, issuer 巴德龍 1000972)")
 
 
-def q70058(d, log):
-    s6 = step(d, 6)
-    put(s6, inter(70058, 1039201, "talk", [24, 25], "order-dp", True,
-                  "scene 24 is the only YesNoQuestBattle (QUESTBATTLE0=5061) with SYSTEM_100_900 level notice; scene 25 plays CUT_SCENE_CONTENT_21 after it"), log)
+def q66718(d, log):
+    return retired(66718, d, log, 1006530, "喪靈鐘的斯拉佛伯恩 (successor row not identified: OPEN)")
+
+
+def q66519(d, log):
     nid = d["nativeId"]
-    return [{"gate": "steps [6] have no scene mapping", "status": "CANDIDATE",
-             "datum": "seq 6 talk 拉哈布雷亞 1039201 (territory 1053) -> scene 24 (QB 5061 prompt) -> 25 (cutscene)",
+    s1, s2 = step(d, 1), step(d, 2)
+    put(s1, inter(66519, 1006522, "talk", [2], "reference", True,
+                  "Sapphire GaiUsc408 Actor1 (1006522 Ignace) Seq1 -> Scene00002 (lines 84-89); scene 2 IGNACE_000_010-014 = journal SEQ_02"), log)
+    put(s2, inter(66519, 1006525, "talk", [3], "order-dp", True, "scene 2 is the seq 1 talk; scene 3 is the YesNoQuestBattle (QB 62) of the seq 2 talk (Sapphire leaves Scene00003 commented out, line 98)"), log, replace_head=2)
+    put(s2, inter(66519, 1006524, "talk", [4], "reference", False, "Sapphire Actor3 (1006524 Yda) Seq2 -> Scene00004 (lines 101-105); scene 14 is played by onWithinRange EVENTRANGE0 (lines 130-134), not by this talk"), log, replace_head=4)
+    return [{"gate": "steps [1] have no scene mapping", "status": "CANDIDATE",
+             "datum": "seq 1 talk 伊尼亞思 1006522 (Level 4273905, t155) -> scene 2; seq 2 雅・修朵拉 1006525 [2,3] -> [3] (QB 62); 伊達 1006524 [4,14] -> [4]",
              "evidence": [
-                 {"label": "MEASURED", "ref": "data/story/scenes/70058.json scene 24: SystemTalk SYSTEM_100_900 + YesNoQuestBattle QUESTBATTLE0=5061 (the only QB prompt); scene 25 PlayCutScene CUT_SCENE_CONTENT_21 (2873)"},
-                 {"label": "MEASURED", "ref": TX(nid, 6, "SEQ_06") + " '無影拉哈布雷亞出現在冒險者面前。打倒無影拉哈布雷亞'; IsAcceptEvent SEQ_6 lists ACTOR5=1039201 first with a UI8AL done-check"},
-                 {"label": "MEASURED", "ref": "exd ENpcResident 1039201 拉哈布雷亞"},
-                 {"label": "INFERRED", "ref": "25 following 24 is from scene order only (24 returns nothing that selects 25)"}],
-             "live": "70058 seq 6 in territory 1053: talk to 拉哈布雷亞 1039201, expect scene 24 (QB 5061 yes/no)"}]
+                 {"label": "MEASURED", "ref": TX(nid, 53, "IGNACE_000_012") + " '…聖人旅道的洞穴，那裡可以通向白雲崖前哨' and " + TX(nid, 2, "SEQ_02") + " '聖人旅道是通往白雲崖前哨的洞穴，去那裡看看'"},
+                 {"label": "MEASURED", "ref": "data/story/scenes/66519.json scene 2 IGNACE_000_010-014; scenes 3 and 14 YesNoQuestBattle QUESTBATTLE0=62; scene 4 YDA_000_020; define EVENTRANGE0=4330077"},
+                 {"label": "INFERRED", "ref": SAP + "subquest/coerthas_central/GaiUsc408.cpp lines 42-45 (ids equal the client defines), 84-89 (Actor1 Seq1 -> Scene00002), 90-105 (Actor2 QB unimplemented, Scene00003 commented; Actor3 -> Scene00004), 130-134 (EVENTRANGE0 -> Scene00014)  [Sapphire 3.3 reference, not TC 7.3]"}],
+             "live": "66519 seq 1 at 秘石塔 (155): talk to 伊尼亞思 1006522, expect scene 2"}]
 
 
-WORK = {65624: q65624, 65684: q65684, 65792: q65792, 65856: q65856, 65900: q65900, 65992: q65992, 66047: q66047,
-        66412: q66412, 66882: q66882, 70058: q70058}
+def q69398(d, log):
+    nid = d["nativeId"]
+    s3, s4 = step(d, 3), step(d, 4)
+    put(s3, inter(69398, 1006201, "talk", [6], "order-dp", True, "scene 6 LAURENTIUS_000_034 + WalkOut = journal SEQ_04 '勞倫修斯又走開了'"), log, replace_head=6)
+    put(s4, inter(69398, 1006203, "talk", [8], "order-dp", True,
+                  "scene 8 is the only YesNoQuestBattle (QB 13); journal SEQ_05 '再次打倒了勞倫修斯叫來的帝國兵' follows the seq 4 talk; IsAcceptEvent SEQ_4 order ACTOR3, EOBJECT1 (scene 9), EOBJECT0 (scene 10)"), log)
+    return [{"gate": "steps [4] have no scene mapping", "status": "CANDIDATE",
+             "datum": "seq 4 talk 勞倫修斯 1006203 (Level 4250774, t153) -> scene 8 (QB 13 prompt); seq 3 勞倫修斯 1006201 narrowed from [6,8] to [6]",
+             "evidence": [
+                 {"label": "MEASURED", "ref": TX(nid, 61, "LAURENTIUS_000_034") + " '你不要來煩我' (scene 6, WalkOut)"},
+                 {"label": "MEASURED", "ref": TX(nid, 4, "SEQ_04") + " '勞倫修斯又走開了。追上去，再次和他對話' and " + TX(nid, 5, "SEQ_05") + " '再次打倒了勞倫修斯叫來的帝國兵'"},
+                 {"label": "MEASURED", "ref": "data/story/scenes/69398.json scene 8 YesNoQuestBattle QUESTBATTLE0=13 (only QB prompt); exd Level 4250774 Object 1006203 territory 153"},
+                 {"label": "INFERRED", "ref": "assignment by journal order and IsAcceptEvent actor order"}],
+             "live": "69398 seq 4 at 153 (~33,11,-13): talk to 勞倫修斯 1006203, expect scene 8 (QB 13 yes/no)"}]
 
 
+WORK = {65624: q65624, 65684: q65684, 65798: q65798, 65884: q65884, 65904: q65904, 65993: q65993,
+        66060: q66060, 66211: q66211, 66519: q66519, 66718: q66718, 69398: q69398}
 OD = "are mapped by order alone (order-dp): measure in the client first"
+EV = "name inferred, spawn membership and trigger unverified"
+RET = "retired variant (issuer ENpc 1034221 has no name and no Level row; ToDo asks to abandon and re-accept): never offer"
 GATES = {  # quest -> (exact definitions-e25d gates removed, gates added). Explicit so the checker can audit it.
     65624: (["steps [2] have no scene mapping"], [f"steps [2, 3] {OD}"]),
     65684: (["steps [5] have no scene mapping", f"steps [2, 4] {OD}"], [f"steps [2, 4, 5] {OD}"]),
-    65792: (["event enemy BNpcBase 1390: name inferred, spawn membership and trigger unverified"],
-            ["event enemy BNpcBase 1390: spawn membership and trigger unverified (name corroborated by AkuTrack position join)"]),
-    65856: (["steps [3] have no scene mapping", f"steps [4, 6] {OD}"], [f"steps [2, 3, 4, 6] {OD}"]),
-    65900: (["receiver has no placement", "kill target BNpcBase 363 has no BNpcName", "kill target BNpcBase 2844 has no BNpcName"], []),
-    65992: (["steps [3, 5] have no scene mapping", f"steps [4] {OD}"], [f"steps [3, 4, 5] {OD}"]),
-    66047: (["steps [2] have no scene mapping"], []),
-    66412: (["steps [2, 4] have no scene mapping"], []),
-    66882: (["event enemy BNpcBase 2853: name inferred, spawn membership and trigger unverified"],
-            ["event enemy BNpcBase 2853: spawn membership and trigger unverified (name corroborated by AkuTrack position join)"]),
-    70058: (["steps [6] have no scene mapping", f"steps [2, 3, 4, 5, 7] {OD}"], [f"steps [2, 3, 4, 5, 6, 7] {OD}"]),
+    65798: (["steps [4] have no scene mapping", f"steps [2] {OD}"], [f"steps [2, 3, 4] {OD}"]),
+    65884: (["kill target BNpcBase 166 has no BNpcName", "kill target BNpcBase 1238 has no BNpcName"],
+            [f"event enemy BNpcBase 166: {EV}", f"event enemy BNpcBase 1238: {EV}"]),
+    65904: (["steps [2] have no scene mapping", "kill target BNpcBase 3566 has no BNpcName"], [f"steps [2] {OD}", f"event enemy BNpcBase 3566: {EV}"]),
+    65993: (["steps [3, 5] have no scene mapping", f"steps [4] {OD}"], [f"steps [3, 4, 5] {OD}"]),
+    66060: (["issuer has no placement", "receiver has no placement"], [RET]),
+    66211: (["issuer has no placement", "receiver has no placement"], [RET]),
+    66519: (["steps [1] have no scene mapping", f"steps [2] {OD}"], [f"steps [1, 2] {OD}"]),
+    66718: (["issuer has no placement", "receiver has no placement"], [RET]),
+    69398: (["steps [4] have no scene mapping", f"steps [3] {OD}"], [f"steps [3, 4] {OD}"]),
 }
 
 
@@ -351,7 +354,7 @@ def main():
            "note": "Inert until merged. Nothing here was played in the client. Every quest stays CLOSED (missing front capabilities and/or remaining gates). "
                    "Integrator: for each entry, the corrected definition is quests[].file -> .definition; it replaces the definitions-e25d.json entry only after "
                    "rerunning check_gap_data_6.py; scenes/<id>.json scene maps are NOT regenerated by this lane.",
-           "selection": {"source": "work/codex/arr-base/quest-status.json", "filter": "status == OPEN and reason matches /%s/i" % GROUP_RE,
+           "selection": {"source": "work/codex/arr-base/quest-status.json", "filter": "status != 等實機 and reason matches /%s/i (same predicate as gap-data-1/2/3/5)" % GROUP_RE,
                          "sorted": "by id", "groupSize": len(group), "slice": "index % 6 == 5", "ids": ids},
            "covered": [], "quests": []}
     for e in slice6:
@@ -370,13 +373,13 @@ def main():
                "closedBecause": {"capabilities": d0["capabilities"], "remainingGates": d["gates"]},
                "gatesRemoved": GATES[q][0], "gatesAdded": GATES[q][1],
                "resolutions": res, "edits": log, "definition": d}
-        (STAGE / f"{q}.json").write_text(json.dumps(rec, ensure_ascii=False, indent=1) + "\n", encoding="utf8")
-        reg["quests"].append({"questId": q, "name": d0["name"], "file": f"{q}.json",
+        (STAGE / f"{q}.json").write_bytes((json.dumps(rec, ensure_ascii=False, indent=1) + "\n").encode("utf8"))
+        reg["quests"].append({"questId": q, "name": d0["name"], "file": f"{q}.json", "alsoIn": ALSO_IN.get(q, []),
                               "results": [{"gate": r["gate"], "status": r["status"]} for r in res],
                               "remainingGates": d["gates"], "capabilities": d0["capabilities"], "closed": True})
-    (STAGE / "register.json").write_text(json.dumps(reg, ensure_ascii=False, indent=1) + "\n", encoding="utf8")
-    chk = (LANE / "check_gap_data_6.py").read_text(encoding="utf8")
-    (STAGE / "check_gap_data_6.py").write_text(chk, encoding="utf8")
+    (STAGE / "register.json").write_bytes((json.dumps(reg, ensure_ascii=False, indent=1) + "\n").encode("utf8"))
+    (STAGE / "check_gap_data_6.py").write_bytes((LANE / "check_gap_data_6.py").read_bytes().replace(b"\r\n", b"\n"))
+
     # unified diff of NEW files only
     parts = []
     for p in sorted(STAGE.iterdir()):

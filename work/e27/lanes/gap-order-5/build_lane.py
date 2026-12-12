@@ -74,10 +74,10 @@ for e in sl:
             cs, cp = r['candStrict'].get(ev), r['candParsimony'].get(ev)
             if ev in r['pinStrict']:
                 row.update(result='PINNED', tier='strict', head=r['pinStrict'][ev], candidates=cs)
-            elif ev in r['pinParsimony']:
-                row.update(result='PINNED', tier='parsimony', head=r['pinParsimony'][ev], candidates=cs)
             else:
                 row.update(result='OPEN', why='several assignments remain', candidates=cs)
+                if ev in r['pinParsimony']:
+                    row['preferredByP2'] = r['pinParsimony'][ev]    # NOT a pin: P2 treats unused content-free handlers as free, but they may be follow-ups of the same event
             if row['result'] == 'PINNED':
                 u = next(u for u in Q.units if u['head'] == row['head'])
                 if any(x['offer'] or x['reward'] or x['battle'] for x in u['info']):
@@ -89,12 +89,14 @@ for e in sl:
         row['candidateScenes'] = {str(n_): scene_text(lua, n_) for n_ in c[:4]}
     res = dict(questId=q, name=e['name'], solver={k_: r.get(k_) for k_ in ('status', 'solutionsAll', 'solutionsStrict', 'solutionsParsimony', 'minActorOnEmpty', 'capHit')},
                rows=rows, otherGates=other)
-    allpinned = bool(rows) and all(x['result'] == 'PINNED' for x in rows)
+    pins = [x for x in rows if x['result'] == 'PINNED']
+    allpinned = bool(rows) and len(pins) == len(rows)
     res['resolved'] = allpinned
-    res['resolvedTier'] = ('strict' if all(x.get('tier') == 'strict' for x in rows) else 'parsimony') if allpinned else None
-    if allpinned:
+    res['resolvedTier'] = 'strict' if allpinned else None
+    res['pinnedRows'] = len(pins); res['totalRows'] = len(rows)
+    if pins:
         d = copy.deepcopy(defs[q]); m = copy.deepcopy(Q.map)
-        for row in rows:
+        for row in pins:
             it = m['interactions'][row['interactionIndex']]
             unit = next(u for u in Q.units if u['head'] == row['head'])
             old = it['headScene']
@@ -111,20 +113,23 @@ for e in sl:
                         di.update(headScene=it['headScene'], confidence='e27-static-pin', playPlan=it['playPlan'], hasCutscene=it['hasCutscene'],
                                   handsOverItems=it['handsOverItems'], startsQuestBattle=it['startsQuestBattle'], e27Basis=it['basis'], e27Previous=it['e27Previous'])
                         break
-        d['gates'] = [g for g in d.get('gates', []) if 'order-dp' not in g and 'order alone' not in g] + other
-        d['sceneDispatch'] = 'e27-static-pin (INFERRED; never run in the client)'
+        left = sorted({x['sequence'] for x in rows if x['result'] != 'PINNED'})
+        d['gates'] = [g for g in d.get('gates', []) if 'order-dp' not in g and 'order alone' not in g] + other \
+            + (['steps %s are mapped by order alone (order-dp): measure in the client first' % left] if left else [])
+        d['sceneDispatch'] = 'e27-static-pin (INFERRED; never run in the client)' if allpinned else 'incomplete'
         d['sceneMapFile'] = FOLDER + '/scenes/%d.json' % q
-        d['e27GapOrder5'] = dict(lane=LANE, tier=res['resolvedTier'], method='solve_order.py K1-K4' + (' + P2' if res['resolvedTier'] == 'parsimony' else ''),
-                                 evidence='INFERRED (constraints over MEASURED script facts); see register.json rows', pins=[{k_: x[k_] for k_ in ('sequence', 'define', 'actorId', 'currentHead', 'head', 'tier')} for x in rows])
-        m['readiness'] = dict(m.get('readiness') or {}, stepsWithOrderDpOnly=[], e27='all order-dp rows replaced by e27-static-pin')
+        d['e27GapOrder5'] = dict(lane=LANE, complete=allpinned, method='solve_order.py K1-K4 (strict tier)', openSequences=left,
+                                 evidence='INFERRED (constraints over MEASURED script facts); see register.json rows', pins=[{k_: x[k_] for k_ in ('sequence', 'define', 'actorId', 'currentHead', 'head', 'tier')} for x in pins])
+        m['readiness'] = dict(m.get('readiness') or {}, stepsWithOrderDpOnly=left, e27='%d of %d order-dp rows replaced by e27-static-pin' % (len(pins), len(rows)))
         for nm, obj in ((str(q) + '.json', d), ('scenes/%d.json' % q, m)):
             open(os.path.join(out_dir, nm), 'w', encoding='utf-8', newline='\n').write(json.dumps(obj, ensure_ascii=False, indent=1) + '\n')
     register['quests'].append(res)
 register['summary'] = dict(sliceSize=len(sl), covered=len(register['covered']),
-                           resolvedStrict=sum(1 for x in register['quests'] if x['resolvedTier'] == 'strict'),
-                           resolvedParsimony=sum(1 for x in register['quests'] if x['resolvedTier'] == 'parsimony'),
-                           open=sum(1 for x in register['quests'] if not x['resolved']))
+                           resolved=sum(1 for x in register['quests'] if x['resolved']),
+                           partial=sum(1 for x in register['quests'] if x['pinnedRows'] and not x['resolved']),
+                           open=sum(1 for x in register['quests'] if not x['resolved']),
+                           rowsPinned=sum(x['pinnedRows'] for x in register['quests']), rowsTotal=sum(x['totalRows'] for x in register['quests']))
 open(os.path.join(out_dir, 'register.json'), 'w', encoding='utf-8', newline='\n').write(json.dumps(register, ensure_ascii=False, indent=1) + '\n')
 print(json.dumps(register['summary']))
 for x in register['quests']:
-    print(x['questId'], x['name'], 'RESOLVED-' + x['resolvedTier'] if x['resolved'] else 'OPEN', collections.Counter(r['result'] for r in x['rows']), x['solver']['status'], x['solver']['solutionsStrict'])
+    print(x['questId'], x['name'], 'RESOLVED' if x['resolved'] else 'OPEN', collections.Counter(r['result'] for r in x['rows']), x['solver']['status'], x['solver']['solutionsStrict'])

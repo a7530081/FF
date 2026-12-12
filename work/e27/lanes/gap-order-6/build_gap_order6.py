@@ -41,6 +41,7 @@ DEFS = {x['questId']: x for x in jload(Q / 'definitions-e25d.json')['quests']}
 
 # ---- covered quests: another lane ships a definition file for the quest id
 COVER = {}
+ALSO = {}
 for p in sorted(glob.glob(str(ROOT / 'work/e27/lanes/*/*.patch'))):
     lane = p.replace('\\', '/').split('/lanes/')[1].split('/')[0]
     if lane == 'gap-order-6':
@@ -48,7 +49,11 @@ for p in sorted(glob.glob(str(ROOT / 'work/e27/lanes/*/*.patch'))):
     for ln in open(p, encoding='utf-8', errors='replace'):
         m = re.match(r'\+\+\+ b/data/original-client/quests/e27[^/]*/(\d+)\.json', ln)
         if m and int(m.group(1)) in SLICE:
-            COVER.setdefault(int(m.group(1)), set()).add(lane)
+            qid = int(m.group(1))
+            if lane.startswith('gap-') and qid != 65748:
+                ALSO.setdefault(qid, set()).add(lane)  # sibling gap lane: not in the task's skip list, rows still emitted
+            else:
+                COVER.setdefault(qid, set()).add(lane)
 
 
 # ---- helpers over the decoded script
@@ -147,15 +152,15 @@ man(65605, 1, 1006453, 10, 'INFERRED', 'text-id', [ev_key(10, 'JEANTREMONT_100_0
 man(65605, 4, 2004655, 22, 'INFERRED', 'elimination', [ev_key(22, 'HERETICLANCER00069_000_080'), ev_method(22, 'CreateCharacter'),
     ev_note('after the 020/030, 040/050, 060/070 groups only the 080+ group is left; scene 22 (121 steps, editor ids 080-085) is the only scene with those ids; scene 21 is a 1-step handler')])
 # 65884 凋零之危
-man(65884, 1, 1001710, 1, 'MEASURED', 'content-text', [ev_text(1, '打倒8隻水蜥'), ev_journal(2, '討伐8隻水蜥'), ev_key(1, 'COCOBANI_000_000'), ev_name('ENpcResident', 1001710, '可可巴尼')])
+man(65884, 1, 1001710, 1, 'MEASURED', 'content-text', [ev_text(1, '打倒8隻水蜥'), ev_journal(2, '討伐8隻水蜥'), ev_key(1, 'COCOBANI_000_10'), ev_name('ENpcResident', 1001710, '可可巴尼')])
 man(65884, 3, 1001710, 2, 'MEASURED', 'content-text', [ev_text(2, '幹得好，活著回來了呢'), ev_text(2, '乙太藥運輸箱'), ev_journal(3, '成功討伐了水蜥'), ev_journal(4, '乙太藥運輸箱'), ev_name('ENpcResident', 1001710, '可可巴尼')])
-man(65884, 4, 2001511, 3, 'CORRECTED', 'content-text', [ev_text(4, '察覺到了敵人的氣息'), ev_method(4, 'ScenarioMessage'), ev_journal(4, '調查裝甲運兵車'), ev_name('EObjName', 2001511, '裝甲運兵車'),
-    ev_note('the kill step starts by examining the 裝甲運兵車; the enemy-sensed pop message is the only content scene among the EObj handlers (the others are bare). Sapphire 3.3 reference gives scene 4 for 2001511 (REFERENCE tier).')],
-    use=4, proposed=[4])
-man(65884, 4, 2001759, 4, 'EQUIV', 'equiv-empty', [ev_bare([3, 5, 6, 7, 8, 9, 10, 13, 14, 15])], use=3, proposed=[3, 5, 6, 7, 8, 9, 10, 13, 14, 15],
-    note='the head given by the scene map (4) is the pop message that belongs to 2001511; this EObj (no name in the sheet) takes a bare handler')
+man(65884, 4, 2001511, 3, 'OPEN', 'reference-conflict', [ev_text(4, '察覺到了敵人的氣息'), ev_journal(4, '調查裝甲運兵車'), ev_name('EObjName', 2001511, '裝甲運兵車'),
+    ev_note('seq 4 has two EObj rows (2001511, 2001759) and two handlers: scene 3 (bare) and scene 4 (a one-line pop message, kill step). No script-internal rule says which EObj gets the message; the map (position) gives it to 2001759, Sapphire 3.3 (REFERENCE) to 2001511.')],
+    use=3, proposed=[3, 4], measure='quest 65884 seq 4: click 裝甲運兵車 (2001511) first; note whether the enemy-sensed pop message appears, then the second EObj 2001759')
+man(65884, 4, 2001759, 4, 'OPEN', 'reference-conflict', [ev_text(4, '察覺到了敵人的氣息'), ev_note('see 2001511: the message scene is 4 or 3 for the two EObjs; low consequence (a single chat line) but unmeasured')],
+    use=4, proposed=[3, 4], measure='quest 65884 seq 4: after 2001511, click EObj 2001759 and note whether the pop message appears')
 # 66446 洗清嫌疑
-man(66446, 1, 1006407, 2, 'INFERRED', 'key-gloss', [ev_key(2, 'FRANCEL_000_000'), ev_name('ENpcResident', 1006407, '弗朗塞爾'), ev_note('speaker key FRANCEL = 弗朗塞爾 (name translation); scene 2 is the only FRANCEL scene before scene 12')])
+man(66446, 1, 1006407, 2, 'INFERRED', 'key-gloss', [ev_key(2, 'FRANCEL_000_020'), ev_name('ENpcResident', 1006407, '弗朗塞爾'), ev_note('speaker key FRANCEL = 弗朗塞爾 (name translation); scene 2 is the only FRANCEL scene before scene 12')])
 npc = 'NPCA/NPCB/NPCC follow the ENpc id order 1006408/1006409/1006410 and the tone of the names 慌張/動搖/緊張 (INFERRED, weak individually, consistent together)'
 man(66446, 1, 1006408, 3, 'INFERRED', 'semantic-tone', [ev_text(3, '快逃啊'), ev_name('ENpcResident', 1006408, '慌張的騎兵'), ev_note(npc)])
 man(66446, 1, 1006409, 4, 'INFERRED', 'semantic-tone', [ev_text(4, '那怪物是什麼東西'), ev_name('ENpcResident', 1006409, '動搖的騎兵'), ev_note(npc)])
@@ -187,7 +192,7 @@ man(65748, 255, 1010601, 28, 'INFERRED', 'key-gloss', [ev_spk(28, ['BYAKUBU']), 
 man(65748, 255, 1010140, 29, 'EQUIV', 'equiv-body', [ev_same([25, 29]), ev_spk(29, ['TSUBAME']), ev_name('ENpcResident', 1010140, '燕')], use=29, proposed=[25, 29])
 # ---- OPEN quests: explicit corrections / measurements -----------------------------------------------------------
 # 66318 seq 3: the quest-battle prompt scene 13 is hosted by 威爾雷德 (Sapphire 3.3 gives 13; the map gives 12 which is a BERTLIANA repeat line)
-man(66318, 3, 1006230, 12, 'CORRECTED', 'reference+structure', [ev_method(13, 'YesNoQuestBattle'), ev_journal(3, '和威爾雷德對話'), ev_spk(12, ['BERTLIANA']),
+man(66318, 3, 1006230, 12, 'CORRECTED', 'reference+structure', [ev_method(13, 'YesNoQuestBattle'), ev_journal(3, '和威爾雷德談談'), ev_spk(12, ['BERTLIANA']),
     ev_note('scene 12 speaks as BERTLIANA, which cannot be 威爾雷德 (scene 2 is WILRED); scene 13 is the battle prompt of step 3 (talk to 威爾雷德, QuestBattle 58). Sapphire 3.3 reference: 13 (REFERENCE tier).')], use=13, proposed=[13])
 man(66488, 3, 1006490, 7, 'CORRECTED', 'key-gloss+reference', [ev_spk(6, ['NATHELAIN']), ev_name('ENpcResident', 1006490, '納特朗'), ev_note('scene 7 has no speaker (cutscene); scene 6 repeats the NATHELAIN line; Sapphire 3.3 reference: 6 (REFERENCE tier)')], use=6, proposed=[6])
 
@@ -223,11 +228,13 @@ def auto_verdict(q, it):
         base['reference'] = ref
     sp = [k for k in speakers(sc) if k not in SKEY_IGNORE and not re.match(r'^Q\d*$', k)]
     g = GLOSS.get(q, {})
-    foreign = [k for k in sp if k in g and aid not in g[k]]
+    first = next((x.get('speakerKey') for x in sc['steps'] if x.get('speakerKey') in sp), None)
+    foreign = [first] if first in g and aid not in g[first] else []
+    cand = []
     if foreign:
         cand = sorted(n for n, s in sc_by.items() if (lambda ks: ks and all(k in g and aid in g[k] for k in ks))([k for k in speakers(s) if k not in SKEY_IGNORE]))
         bodies = {body_hash(sc_by[n]) for n in cand}
-        base.update(label='CONTRADICTED', rule='key-gloss', use=head, proposed=cand,
+        base.update(label='CONTRADICTED' if cand else 'OPEN', rule='key-gloss', use=head, proposed=cand,
                     evidence=[ev_spk(head, speakers(sc)), ev_note('speaker key(s) %s are glossed to other actors (name translation / transliteration): this actor cannot own scene %d' % (foreign, head))],
                     measure='quest %d, seq %d: click %s (%d) and note which scene text appears; candidates by key %s%s' % (q, seq, mname, aid, cand, ' (all share one body, so any is equivalent)' if len(bodies) == 1 and cand else ''))
         return base
@@ -308,6 +315,8 @@ def build():
     for q in SLICE:
         d = DEFS[q]
         ent = {'questId': q, 'name': d['name'], 'level': d['level']}
+        if q in ALSO:
+            ent['alsoDefinedBy'] = sorted(ALSO[q])
         if q in COVER:
             ent.update(status='covered-elsewhere', coveredBy=sorted(COVER[q]))
             reg['quests'].append(ent)
@@ -325,6 +334,8 @@ def build():
                 av.update(label=mv['label'], rule=mv['rule'], use=mv['use'], evidence=mv['evidence'])
                 av['proposed'] = mv['proposed'] if mv['proposed'] is not None else ([mv['use']] if mv['use'] is not None else [it['headScene']])
                 av.pop('measure', None)
+                if mv.get('measure'):
+                    av['measure'] = mv['measure']
                 if mv.get('note'):
                     av['note'] = mv['note']
             verdicts.append(av)
@@ -384,7 +395,7 @@ def write_definition(q, d, verdicts, ent):
         s4['scenes'] = [reduced_scene(q, 15)]
         edits.append({'seq': 3, 'what': 'completing 1010607 head 15 -> 8 (see verdict); scenes [8]'})
         edits.append({'seq': 4, 'what': 'interaction 1010611 -> scene 15 created (the map has seq 4 without a scene); scenes [15]'})
-    d_open = [g for g in out.get('gates', []) if 'order-dp' not in g and 'no scene mapping' not in g]
+    d_open = [g for g in out.get('gates', []) if 'order-dp' not in g]
     out['gates'] = d_open
     out['e27'] = {'lane': 'gap-order-6', 'status': 'ORDER REASON CLEARED (engineering data, INFERRED where labelled). Nothing was run in the original client; confidence values are left as in definitions-e25d.json.',
                   'gatesAtSource': d.get('gates'), 'blockers': {'unservedCapabilities': ent['unservedCapabilities']},

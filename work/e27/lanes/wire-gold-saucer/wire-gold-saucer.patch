@@ -1,0 +1,508 @@
+diff --git a/src/Reimagined.OriginalFront/E27/GoldSaucerHost.cs b/src/Reimagined.OriginalFront/E27/GoldSaucerHost.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.OriginalFront/E27/GoldSaucerHost.cs
+@@ -0,0 +1,155 @@
++using System.Text.Json.Nodes;
++
++namespace Reimagined.OriginalFront;
++
++/// <summary>
++/// E27 wire-gold-saucer, host side (switch OF_SAUCER=1, default off; work/e27/lanes/wire-gold-saucer/HOOKS.md). 金碟遊樂園 (TC PlaceName 1484, TerritoryType 144 w1eb) entry point of the
++/// rules host. ENGINEERING MODEL ONLY: never run in the client. Message contract with the Python front (e27_gold_saucer_front.py):
++///
++///   front -> host {"type":"saucer-op","op":"triad-talk","ctx":n,"handler":h,"row":r,"target":t,"territory":z,"enpcBaseId":b|null,"npc":name|null}
++///                 -> {"type":"saucer-result","ctx":n,"op":"triad-talk","accepted":false,"reason":...,"handler":h,"row":r,...}
++///                    reasons: not-a-triad-handler (type byte != 0x23), not-a-triad-row (outside the TripleTriad sheet), row-mismatch,
++///                    unknown-npc (no TripleTriad NPC of that territory has the handler), triad-window-open (a known challenge: recorded,
++///                    but the Triple Triad window wire is not documented locally, so no match is served and the client answer stays the
++///                    existing start + finish of the front).
++///   front -> host {"type":"saucer-op","op":"mgp-sync","ctx":n} -> accepted, item 29 (金碟幣), balance, persisted=false.
++///   anything else -> accepted=false, reason unknown-op.
++///
++/// MGP credits never come from the wire: <see cref="TryApply"/> is for rules callers only (none exist yet; payout tables OPEN). Each
++/// operation id applies once (retransmit / relog safe) and an overdraft is refused. The balance is memory-only (persistence OPEN).
++/// MEASURED constants: TripleTriad sheet page TripleTriad_2293760.exd holds rows 0x230000..0x23008D (142 rows); Item row 29 = 金碟幣.
++/// </summary>
++public sealed class GoldSaucerHost
++{
++    public const string Switch = "OF_SAUCER";
++    public const string MessageType = "saucer-op";
++    public const string ResultType = "saucer-result";
++    public const int TriadType = 0x23;
++    public const long TriadFirstRow = 0x230000, TriadLastRow = 0x23008D;
++    public const int MgpItem = 29;
++
++    /// <summary>The switch as the environment has it now. Read once per host instance (Bridge field), never cached in a static.</summary>
++    public static bool SwitchOn => Environment.GetEnvironmentVariable(Switch) == "1";
++
++    private readonly Dictionary<string, long> applied = new(StringComparer.Ordinal);
++    private readonly List<(long Handler, long EnpcBaseId, long Target)> challenges = [];
++    public long Balance { get; private set; }
++    public IReadOnlyList<(long Handler, long EnpcBaseId, long Target)> Challenges => challenges;
++
++    /// <summary>Rules-side MGP change with a one-time operation id. False (balance unchanged) for an empty id or an overdraft.</summary>
++    public bool TryApply(string opId, long delta, out long balance)
++    {
++        balance = Balance;
++        if (string.IsNullOrEmpty(opId)) return false;
++        if (applied.TryGetValue(opId, out var done)) { balance = done; return true; }
++        if (Balance + delta < 0) return false;
++        Balance += delta;
++        applied[opId] = balance = Balance;
++        return true;
++    }
++
++    /// <summary>The answer when the Bridge has no host (switch off) but a saucer-op still arrived.</summary>
++    public static JsonObject Disabled(JsonObject m) => Result(m, false, "saucer-disabled");
++
++    private static JsonObject Result(JsonObject m, bool accepted, string? reason) => new()
++    {
++        ["type"] = ResultType, ["ctx"] = (long?)m["ctx"] ?? 0, ["op"] = (string?)m["op"] ?? "", ["accepted"] = accepted, ["reason"] = reason
++    };
++
++    /// <summary>One saucer-op. Refusals are results, never exceptions.</summary>
++    public JsonObject Handle(JsonObject m)
++    {
++        try
++        {
++            switch ((string?)m["op"])
++            {
++                case "triad-talk": return Talk(m);
++                case "mgp-sync":
++                {
++                    var r = Result(m, true, null);
++                    r["item"] = MgpItem; r["balance"] = Balance; r["persisted"] = false;
++                    return r;
++                }
++                default: return Result(m, false, "unknown-op");
++            }
++        }
++        catch (Exception e) when (e is InvalidOperationException or FormatException or OverflowException)
++        {
++            return Result(m, false, "bad-message");
++        }
++    }
++
++    private JsonObject Talk(JsonObject m)
++    {
++        var handler = (long?)m["handler"] ?? -1;
++        var row = (long?)m["row"] ?? -1;
++        long? baseId = (long?)m["enpcBaseId"];
++        var r = Result(m, false, null);
++        r["handler"] = handler; r["row"] = row;
++        string reason;
++        if (handler >> 16 != TriadType) reason = "not-a-triad-handler";
++        else if (handler < TriadFirstRow || handler > TriadLastRow) reason = "not-a-triad-row";
++        else if (row != (handler & 0xFFFF)) reason = "row-mismatch";
++        else if (baseId is null) reason = "unknown-npc";
++        else
++        {
++            challenges.Add((handler, baseId.Value, (long?)m["target"] ?? 0));
++            reason = "triad-window-open";
++            r["enpcBaseId"] = baseId.Value; r["npc"] = (string?)m["npc"]; r["challenges"] = challenges.Count;
++        }
++        r["reason"] = reason;
++        return r;
++    }
++}
++
++/// <summary>
++/// E27 wire-gold-saucer self-test block (engineering check only): replays work/original-client-run/e27_gold_saucer_replay.json (the same
++/// fixture the front test drives with Talk 766 payloads) through one <see cref="GoldSaucerHost"/> and compares every reply with the
++/// recorded one; then the ledger and the disabled answer. Sets and restores its own switch.
++/// </summary>
++public static class GoldSaucerChecks
++{
++    public const string Fixture = "work/original-client-run/e27_gold_saucer_replay.json";
++
++    public static void Run(string projectRoot, Action<bool, string> check)
++    {
++        var before = Environment.GetEnvironmentVariable(GoldSaucerHost.Switch);
++        try
++        {
++            Environment.SetEnvironmentVariable(GoldSaucerHost.Switch, null);
++            check(!GoldSaucerHost.SwitchOn, "E27-saucer switch: OF_SAUCER unset is off");
++            Environment.SetEnvironmentVariable(GoldSaucerHost.Switch, "1");
++            check(GoldSaucerHost.SwitchOn, "E27-saucer switch: OF_SAUCER=1 is on");
++
++            var path = Path.Combine(projectRoot, Fixture);
++            var doc = JsonNode.Parse(File.ReadAllText(path))!.AsObject();
++            var host = new GoldSaucerHost();
++            int replayed = 0, same = 0;
++            foreach (var c in doc["cases"]!.AsArray())
++            {
++                if (c!["toHost"] is not JsonObject to) continue;
++                replayed++;
++                var got = host.Handle((JsonObject)to.DeepClone());
++                var ok = JsonNode.DeepEquals(got, c["fromHost"]);
++                if (ok) same++;
++                check(ok, $"E27-saucer replay {(string?)c["name"]}: {got.ToJsonString()} == {c["fromHost"]?.ToJsonString()}");
++            }
++            check(replayed > 0 && same == replayed && host.Challenges.Count == 1 && host.Balance == 0,
++                $"E27-saucer replay: {same}/{replayed} host replies equal the fixture; {host.Challenges.Count} challenge recorded; no MGP moved");
++
++            var l = new GoldSaucerHost();
++            var a1 = l.TryApply("a", 5, out var b1);
++            var a2 = l.TryApply("a", 5, out var b2);
++            var a3 = l.TryApply("b", -6, out var b3);
++            var a4 = l.TryApply("", 1, out _);
++            var a5 = l.TryApply("c", -5, out var b5);
++            check(a1 && b1 == 5 && a2 && b2 == 5 && !a3 && b3 == 5 && !a4 && a5 && b5 == 0 && l.Balance == 0,
++                "E27-saucer ledger: one-time operation ids, overdraft and empty id refused");
++            var d = GoldSaucerHost.Disabled(new JsonObject { ["type"] = "saucer-op", ["op"] = "mgp-sync", ["ctx"] = 9L });
++            check((string?)d["reason"] == "saucer-disabled" && (bool?)d["accepted"] == false && (long?)d["ctx"] == 9,
++                "E27-saucer disabled answer: " + d.ToJsonString());
++        }
++        catch (Exception ex) { check(false, "E27-saucer self-test threw " + ex.GetType().Name + ": " + ex.Message); }
++        finally { Environment.SetEnvironmentVariable(GoldSaucerHost.Switch, before); }
++    }
++}
+diff --git a/work/original-client-run/e27_gold_saucer_front.py b/work/original-client-run/e27_gold_saucer_front.py
+new file mode 100644
+--- /dev/null
++++ b/work/original-client-run/e27_gold_saucer_front.py
+@@ -0,0 +1,133 @@
++"""E27 wire-gold-saucer, front side: 金碟遊樂園 (TC PlaceName 1484, TerritoryType 144 w1eb) entry point (switch OF_SAUCER=1, default off). ENGINEERING CHECK ONLY: nothing here was
++seen or accepted by the client.
++
++What this front does with the switch on:
++  on_client  a client Talk 766 (docs/original-client-event-packets.md section 3: 16 B {u64 target, u32 handler, u32 0}, MEASURED send site)
++             whose handler type byte is 0x23 = TripleTriad (MEASURED: TripleTriad sheet page TripleTriad_2293760.exd = rows 0x230000..0x23008d,
++             142 rows; the 35 TripleTriad handler links in data/original-client/npcs/*.json all fall in it). It sends one
++             {"type": "saucer-op", "op": "triad-talk", ...} to the rules host (src/Reimagined.OriginalFront/E27/GoldSaucerHost.cs) and one log
++             line. It never answers the client: the existing event code answers the start exactly as with the switch off (an unrouted handler
++             kind is started and finished at once, event_flow.unhandled_start_step / EventFlow.on_talk), so the player is released.
++  on_host    a {"type": "saucer-result"} from the rules host: one log line. No client packet is built, because the Triple Triad window
++             opcodes, the MGP slot in the currency container and the MGP log row are not documented locally (OPEN, see STATUS.md).
++  mgp_sync_message  the host request for the MGP (金碟幣, Item 29) balance; no caller in bridge_front yet (OPEN: display path).
++
++The NPC name and ENpcBase id come verbatim from data/original-client/npcs/<territory>.json (sheet ENpcResident via its builder).
++No import-time side effects; the switch is read on every call; the NPC files are opened on first use per territory only.
++"""
++import json
++import os
++import struct
++
++SWITCH = 'OF_SAUCER'
++C_TALK = 766                      # docs/original-client-event-packets.md section 3 (MEASURED send site 0xb718ec)
++TALK_SIZE = 16
++MESSAGE = 'saucer-op'
++RESULT = 'saucer-result'
++TRIAD_TYPE = 0x23                 # MEASURED: TripleTriad sheet row ids start at 2293760 = 0x230000 (page TripleTriad_2293760.exd)
++TRIAD_FIRST_ROW, TRIAD_LAST_ROW = 0x230000, 0x23008D   # MEASURED: 142 rows in that single page (Exh rows = 142)
++MGP_ITEM = 29                     # MEASURED: Item row 29 = 金碟幣 (docs/original-client-store.md:13)
++HERE = os.path.dirname(os.path.abspath(__file__))
++ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
++_NPCS = {}
++
++
++def on(env=None):
++    env = os.environ if env is None else env
++    return env.get(SWITCH) == '1'
++
++
++def is_triad_handler(handler):
++    return (int(handler) >> 16) == TRIAD_TYPE
++
++
++def npc_file(territory, root=None):
++    return os.path.join(root or ROOT, 'data', 'original-client', 'npcs', '%d.json' % int(territory))
++
++
++def triad_npcs(territory, root=None):
++    """handler id -> (enpcBaseId, name) for every NPC of `territory` with a TripleTriad handler link (cached per file).
++    Missing or unreadable file -> {}."""
++    path = npc_file(territory, root)
++    t = _NPCS.get(path)
++    if t is None:
++        t = {}
++        try:
++            with open(path, encoding='utf-8') as f:
++                doc = json.load(f)
++            for n in doc.get('npcs', []):
++                for h in n.get('handlers', []):
++                    if h.get('kind') == 'TripleTriad':
++                        t.setdefault(int(h['handlerId']), (int(n['enpcBaseId']), n.get('name')))
++        except (OSError, ValueError, KeyError, TypeError):
++            t = {}
++        _NPCS[path] = t
++    return t
++
++
++def decode_talk(op, payload):
++    """(target, handler) of a C2S Talk 766, or None (other opcode, short payload)."""
++    if op != C_TALK or len(payload) < TALK_SIZE - 4:
++        return None
++    target, handler = struct.unpack_from('<QI', payload, 0)
++    return target, handler
++
++
++def talk_message(ctx, territory, target, handler, root=None):
++    """The rules-host message for a TripleTriad talk, or None when the handler is not a TripleTriad handler."""
++    if not is_triad_handler(handler):
++        return None
++    base, name = triad_npcs(territory, root).get(int(handler), (None, None))
++    return {'type': MESSAGE, 'op': 'triad-talk', 'ctx': int(ctx), 'handler': int(handler), 'row': int(handler) & 0xFFFF,
++            'target': int(target), 'territory': int(territory), 'enpcBaseId': base, 'npc': name}
++
++
++def mgp_sync_message(ctx):
++    return {'type': MESSAGE, 'op': 'mgp-sync', 'ctx': int(ctx)}
++
++
++def _next_ctx(bridge):
++    n = int(bridge.__dict__.get('saucer_ctx', 0)) + 1
++    bridge.__dict__['saucer_ctx'] = n
++    return n
++
++
++def on_client(bridge, op, payload, root=None):
++    """Hook of bridge _events_client (before the event flow answers). Never raises, never answers the client. Returns the message sent
++    (for tests) or None."""
++    try:
++        if op != C_TALK or not on():
++            return None
++        if not getattr(bridge, 'in_world', False) or getattr(bridge, 'zoning', False) or getattr(bridge, 'link', None) is None:
++            return None
++        d = decode_talk(op, payload)
++        if d is None or not is_triad_handler(d[1]):
++            return None              # every NPC talk passes here: nothing logged for other handler kinds
++        territory = int(bridge.a.territory)
++        m = talk_message(_next_ctx(bridge), territory, d[0], d[1], root)
++        bridge.L('SAUCER triad talk handler %#x row %d target %#x territory %d npc %s (%s): to the rules host; the client answer is unchanged'
++                 % (m['handler'], m['row'], m['target'], territory, m['enpcBaseId'], m['npc']))
++        bridge.link.send(**m)
++        return m
++    except Exception as e:      # a hook must never break the event answer
++        try:
++            bridge.L('SAUCER talk hook error %r (ignored)' % (e,))
++        except Exception:
++            pass
++        return None
++
++
++def on_host(bridge, m):
++    """Hook of bridge on_rules for type 'saucer-result'. Log only (no client packet: window/MGP display OPEN). Returns the log line."""
++    try:
++        line = 'SAUCER host %s ctx %s: accepted=%s reason=%s %s' % (
++            m.get('op'), m.get('ctx'), m.get('accepted'), m.get('reason'),
++            ' '.join('%s=%s' % (k, m[k]) for k in ('handler', 'row', 'npc', 'challenges', 'item', 'balance', 'persisted') if k in m))
++        bridge.L(line)
++        return line
++    except Exception as e:
++        try:
++            bridge.L('SAUCER host hook error %r (ignored)' % (e,))
++        except Exception:
++            pass
++        return None
+diff --git a/work/original-client-run/e27_gold_saucer_replay.json b/work/original-client-run/e27_gold_saucer_replay.json
+new file mode 100644
+--- /dev/null
++++ b/work/original-client-run/e27_gold_saucer_replay.json
+@@ -0,0 +1,46 @@
++{
++  "schema": "e27-gold-saucer-replay/1",
++  "status": "engineering fixture; nothing here was sent to or seen in the client",
++  "sources": {
++    "talk766": "docs/original-client-event-packets.md section 3: C2S 766 Talk, 16 B {u64 target, u32 handler, u32 0} (MEASURED send site)",
++    "answer": "the client answer stays the existing EventStart 721 + EventFinish 177 (event_flow.unhandled_start_step / EventFlow.on_talk), docs section 2 and 6a",
++    "triadRows": "TripleTriad_2293760.exd: rows 0x230000..0x23008D, 142 rows (MEASURED, read-only TC named_tables)",
++    "npcs": "data/original-client/npcs/130.json (莫莫蒂 1001353 handler 0x230009) and 128.json (巴德龍 1000972 handler 0x230011)",
++    "mgp": "Item row 29 = 金碟幣 (MEASURED sheet; docs/original-client-store.md:13)",
++    "targets": "TEST values: front-allocated entity ids 0x40000010.. are arbitrary; the host does not interpret them"
++  },
++  "cases": [
++    {"name": "triad talk 莫莫蒂 (130, handler 0x230009)", "env": {"OF_SAUCER": "1"}, "territory": 130,
++     "client": {"opcode": 766, "payloadHex": "10000040000000000900230000000000"},
++     "toHost": {"type": "saucer-op", "op": "triad-talk", "ctx": 1, "handler": 2293769, "row": 9, "target": 1073741840, "territory": 130, "enpcBaseId": 1001353, "npc": "莫莫蒂"},
++     "fromHost": {"type": "saucer-result", "ctx": 1, "op": "triad-talk", "accepted": false, "reason": "triad-window-open", "handler": 2293769, "row": 9, "enpcBaseId": 1001353, "npc": "莫莫蒂", "challenges": 1}},
++    {"name": "巴德龍's triad handler 0x230011 (territory 128) clicked in 130", "env": {"OF_SAUCER": "1"}, "territory": 130,
++     "client": {"opcode": 766, "payloadHex": "11000040000000001100230000000000"},
++     "toHost": {"type": "saucer-op", "op": "triad-talk", "ctx": 2, "handler": 2293777, "row": 17, "target": 1073741841, "territory": 130, "enpcBaseId": null, "npc": null},
++     "fromHost": {"type": "saucer-result", "ctx": 2, "op": "triad-talk", "accepted": false, "reason": "unknown-npc", "handler": 2293777, "row": 17}},
++    {"name": "type 0x23 past the TripleTriad sheet (0x23008e)", "env": {"OF_SAUCER": "1"}, "territory": 130,
++     "client": {"opcode": 766, "payloadHex": "12000040000000008e00230000000000"},
++     "toHost": {"type": "saucer-op", "op": "triad-talk", "ctx": 3, "handler": 2293902, "row": 142, "target": 1073741842, "territory": 130, "enpcBaseId": null, "npc": null},
++     "fromHost": {"type": "saucer-result", "ctx": 3, "op": "triad-talk", "accepted": false, "reason": "not-a-triad-row", "handler": 2293902, "row": 142}},
++    {"name": "DefaultTalk handler 0x90001: not sent", "env": {"OF_SAUCER": "1"}, "territory": 130,
++     "client": {"opcode": 766, "payloadHex": "13000040000000000100090000000000"}, "toHost": null, "fromHost": null},
++    {"name": "switch off: not sent", "env": {}, "territory": 130,
++     "client": {"opcode": 766, "payloadHex": "10000040000000000900230000000000"}, "toHost": null, "fromHost": null},
++    {"name": "short Talk payload: not sent", "env": {"OF_SAUCER": "1"}, "territory": 130,
++     "client": {"opcode": 766, "payloadHex": "1000004000000000"}, "toHost": null, "fromHost": null},
++    {"name": "other opcode 710 (EventReturn): not sent", "env": {"OF_SAUCER": "1"}, "territory": 130,
++     "client": {"opcode": 710, "payloadHex": "09002300000000000000000000000000"}, "toHost": null, "fromHost": null},
++    {"name": "host only: row field does not match the handler", "client": null,
++     "toHost": {"type": "saucer-op", "op": "triad-talk", "ctx": 4, "handler": 2293769, "row": 10, "target": 1073741840, "territory": 130, "enpcBaseId": 1001353, "npc": "莫莫蒂"},
++     "fromHost": {"type": "saucer-result", "ctx": 4, "op": "triad-talk", "accepted": false, "reason": "row-mismatch", "handler": 2293769, "row": 10}},
++    {"name": "host only: DefaultTalk handler sent as triad-talk", "client": null,
++     "toHost": {"type": "saucer-op", "op": "triad-talk", "ctx": 5, "handler": 589825, "row": 1, "target": 1073741843, "territory": 130, "enpcBaseId": null, "npc": null},
++     "fromHost": {"type": "saucer-result", "ctx": 5, "op": "triad-talk", "accepted": false, "reason": "not-a-triad-handler", "handler": 589825, "row": 1}},
++    {"name": "mgp-sync", "client": null,
++     "toHost": {"type": "saucer-op", "op": "mgp-sync", "ctx": 6},
++     "fromHost": {"type": "saucer-result", "ctx": 6, "op": "mgp-sync", "accepted": true, "reason": null, "item": 29, "balance": 0, "persisted": false}},
++    {"name": "host only: undocumented op triad-play refused", "client": null,
++     "toHost": {"type": "saucer-op", "op": "triad-play", "ctx": 7},
++     "fromHost": {"type": "saucer-result", "ctx": 7, "op": "triad-play", "accepted": false, "reason": "unknown-op"}}
++  ]
++}
+diff --git a/work/original-client-run/e27_gold_saucer_test.py b/work/original-client-run/e27_gold_saucer_test.py
+new file mode 100644
+--- /dev/null
++++ b/work/original-client-run/e27_gold_saucer_test.py
+@@ -0,0 +1,154 @@
++"""E27 wire-gold-saucer engineering checks, front side (switch OF_SAUCER=1, default off). Offline replay: no sockets, no client, no rules
++host. Drives e27_gold_saucer_front with the C2S Talk 766 payloads of e27_gold_saucer_replay.json (layout: docs/original-client-event-packets.md
++section 3) on a fake bridge, compares every rules-host message with the fixture (the host side replays the same fixture in
++src/Reimagined.OriginalFront/E27/GoldSaucerHost.cs GoldSaucerChecks), checks that the client answer of the same packet is still the existing
++EventStart 721 + EventFinish 177 pair (event_flow.unhandled_start_step), feeds every recorded host reply to on_host, and re-reads the
++MEASURED constants from the read-only TC sheets and the NPC data. Nothing here proves client behaviour.
++
++Run: python -I -B -X utf8 e27_gold_saucer_test.py [--root <repo root>]"""
++import argparse
++import glob
++import json
++import os
++import struct
++import sys
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++sys.path.insert(0, HERE)
++
++import e27_gold_saucer_front as gsf   # noqa: E402
++
++FAILS = []
++COUNT = [0]
++
++
++def check(ok, what):
++    COUNT[0] += 1
++    if not ok:
++        FAILS.append(what)
++    print(('ok   ' if ok else 'FAIL ') + what)
++
++
++class Link:
++    def __init__(self):
++        self.sent = []
++
++    def send(self, **m):
++        self.sent.append(m)
++
++
++class Bridge:
++    def __init__(self, territory):
++        self.in_world, self.zoning, self.link, self.lines = True, False, Link(), []
++        self.a = type('A', (), {'territory': territory})()
++        self.evflow = None
++
++    def L(self, s):
++        self.lines.append(s)
++
++
++def with_env(env, fn):
++    before = os.environ.get(gsf.SWITCH)
++    try:
++        os.environ.pop(gsf.SWITCH, None)
++        os.environ.update(env)
++        return fn()
++    finally:
++        os.environ.pop(gsf.SWITCH, None)
++        if before is not None:
++            os.environ[gsf.SWITCH] = before
++
++
++def replay(root):
++    doc = json.load(open(os.path.join(HERE, 'e27_gold_saucer_replay.json'), encoding='utf-8'))
++    try:
++        import event_flow as evf
++    except Exception as e:   # pragma: no cover
++        evf = None
++        check(False, 'event_flow import failed: %r' % (e,))
++    b = Bridge(130)
++    sent_before = 0
++    for c in doc['cases']:
++        if c.get('client') is None:
++            continue
++        b.a.territory = c['territory']
++        op, payload = c['client']['opcode'], bytes.fromhex(c['client']['payloadHex'])
++        got = with_env(c.get('env', {}), lambda: gsf.on_client(b, op, payload, root=root))
++        new = b.link.sent[sent_before:]
++        sent_before = len(b.link.sent)
++        want = c['toHost']
++        check(got == want and new == ([want] if want is not None else []),
++              'front %s: sent %s' % (c['name'], json.dumps(new, ensure_ascii=False)))
++        # the client answer is the existing code's, unchanged by the switch: one start + one finish naming the clicked handler
++        if evf is not None and op == gsf.C_TALK and len(payload) >= 12:
++            d = evf.ep.decode_client(op, payload)
++            st = with_env(c.get('env', {}), lambda: evf.unhandled_start_step(d, 0x10000001, c['territory']))
++            names = [p[0] for p in st.packets]
++            opcodes = [p[1] for p in st.packets]
++            start = st.packets[0][2]
++            fin = st.packets[1][2]
++            check(names == ['EventStart', 'EventFinish'] and opcodes == [721, 177] and st.finished == [d['handler']] and
++                  struct.unpack_from('<I', start, 8)[0] == d['handler'] and struct.unpack_from('<I', fin, 0)[0] == d['handler'],
++                  'client answer %s: %s %s handler %#x (existing safety-net pair)' % (c['name'], names, opcodes, d['handler']))
++    # not in world / zoning / no link: nothing
++    for attr, val in (('in_world', False), ('zoning', True), ('link', None)):
++        z = Bridge(130)
++        setattr(z, attr, val)
++        p = bytes.fromhex(doc['cases'][0]['client']['payloadHex'])
++        check(with_env({'OF_SAUCER': '1'}, lambda: gsf.on_client(z, 766, p, root=root)) is None and (z.link is None or not z.link.sent),
++              'front: nothing sent with %s=%r' % (attr, val))
++    # every recorded host reply is logged only (no client packet is built: window and MGP display OPEN)
++    for c in doc['cases']:
++        if c.get('fromHost') is None:
++            continue
++        h = Bridge(130)
++        line = gsf.on_host(h, c['fromHost'])
++        check(line is not None and line.startswith('SAUCER host %s' % c['fromHost']['op']) and not h.link.sent and h.lines == [line],
++              'on_host %s: %s' % (c['name'], line))
++    mgp = [c for c in doc['cases'] if c['name'] == 'mgp-sync'][0]
++    check(gsf.mgp_sync_message(6) == mgp['toHost'], 'mgp_sync_message equals the fixture request')
++    check(not gsf.on({}) and not gsf.on({'OF_SAUCER': '0'}) and gsf.on({'OF_SAUCER': '1'}), 'switch parsing: only OF_SAUCER=1 is on')
++
++
++def data_checks(root):
++    t = gsf.triad_npcs(130, root)
++    check(t.get(0x230009) == (1001353, '莫莫蒂'), 'npc data: 130 handler 0x230009 -> %r' % (t.get(0x230009),))
++    hs = {}
++    for f in glob.glob(os.path.join(root, 'data', 'original-client', 'npcs', '*.json')):
++        terr = int(os.path.splitext(os.path.basename(f))[0])
++        for h in gsf.triad_npcs(terr, root):
++            hs[h] = terr
++    check(len(hs) == 35 and all(gsf.is_triad_handler(h) and gsf.TRIAD_FIRST_ROW <= h <= gsf.TRIAD_LAST_ROW for h in hs),
++          'npc data: %d TripleTriad handler links, all type 0x23 inside the sheet range' % len(hs))
++    try:
++        sys.path.insert(0, os.path.join(root, 'tools', 'store'))
++        from exdio import Exh, EXD, parse_exd, read_col
++    except Exception as e:
++        check(False, 'exdio import failed %r' % (e,)); return
++    if not EXD.exists():
++        print('SKIP sheet checks: %s not present' % EXD); return
++    h = Exh('TripleTriad')
++    rows = [r[0] for r in parse_exd((EXD / h.page_name(h.pages[0][0])).read_bytes())]
++    check(h.rows == 142 and h.pages == [(0x230000, 142)] and rows[0] == gsf.TRIAD_FIRST_ROW and rows[-1] == gsf.TRIAD_LAST_ROW
++          and len(rows) == 142 and set(hs) <= set(rows),
++          'sheet TripleTriad: %d rows %#x..%#x, page %s, every NPC handler is a row' % (len(rows), rows[0], rows[-1], h.pages))
++    it = Exh('Item')
++    name = None
++    for rid, off, size, sub, body in parse_exd((EXD / it.page_name(0)).read_bytes()):
++        if rid == gsf.MGP_ITEM:
++            name = read_col(it, body, 0)
++    check(name == '金碟幣', 'sheet Item %d name %r' % (gsf.MGP_ITEM, name))
++
++
++def main():
++    ap = argparse.ArgumentParser()
++    ap.add_argument('--root', default=gsf.ROOT)
++    a = ap.parse_args()
++    replay(a.root)
++    data_checks(a.root)
++    print('%s e27_gold_saucer %d/%d' % ('PASS' if not FAILS else 'FAIL', COUNT[0] - len(FAILS), COUNT[0]))
++    return 1 if FAILS else 0
++
++
++if __name__ == '__main__':
++    sys.exit(main())

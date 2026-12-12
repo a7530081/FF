@@ -12,13 +12,14 @@ What it validates (everything against local project data, not against the shippe
   3. EVIDENCE   every machine-checkable evidence item is re-derived from data/story/scenes/<id>.json (decoded client Lua),
                 definitions-e25d.json (journal text) or the installed TC sheets (ENpcResident / EObjName names):
                 scene-text, scene-speakers, text-key, scene-method, bare, same-body, hook, journal, define, name.
-                Labels: MEASURED needs >=1 checked non-note item; EQUIV needs bare/same-body items covering mapHead and the pool;
+                Labels: MEASURED needs >=1 checked non-note item; EQUIV needs bare/same-body items covering the used scene and the pool;
                 OPEN / CONTRADICTED / REF-AGREES need a 'measure' text.  'note' items are INFERRED prose and are not checked.
   4. DEFINITIONS every shipped <id>.json equals the definitions-e25d object except the documented keys (e27, e27Basis, gates, and the
                 step/interaction edits listed in register 'definitionEdits'); every order-dp interaction carries e27Basis whose label is
                 MEASURED / INFERRED / EQUIV; confidence values are untouched (promotion is the integrator's call).
   5. SERVABLE   register 'servable' equals the quests whose capabilities are all served by work/original-client-run/event_flow.py
                 SUPPORTED_CAPABILITIES and whose order rows are all cleared.
+Run it from the applied data folder (the definition files exist only after the patch is applied); in the lane folder it reports 'order-cleared without definition file'.
 Exit 0 = no problem.
 """
 import hashlib
@@ -174,6 +175,8 @@ def check_item(q, it, ctx):
 def main():
     global SHEETS
     SHEETS = Sheets()
+    if not SHEETS.ok:
+        print('note: sheet name checks SKIPPED (sheets or --no-sheets)')
     reg = jload(HERE / 'register.json' if (HERE / 'register.json').exists() else Q / 'e27-gap-order-6/register.json')
     folder = HERE
     # 1. slice
@@ -227,7 +230,7 @@ def main():
                 for it in v['evidence']:
                     if it['kind'] in ('bare', 'same-body'):
                         covered |= set(it['scenes'])
-                if v['mapHead'] not in covered or not pool or not pool <= covered:
+                if v['use'] not in covered or not pool or not pool <= covered:
                     err('%s: EQUIV pool not covered by bare/same-body evidence' % ctx)
             if v['label'] in ('OPEN', 'CONTRADICTED', 'REF-AGREES') and not v.get('measure'):
                 err('%s: %s without a measurement' % (ctx, v['label']))
@@ -249,6 +252,16 @@ def main():
                 continue
             d = jload(p)
             base = json.loads(json.dumps(definitions()[qid]))
+            if d.get('gates') != [g for g in definitions()[qid].get('gates', []) if 'order-dp' not in g]:
+                err('%d: gates must equal the source gates minus the order-dp gate' % qid)
+            heads = {}
+            for s in d['steps']:
+                for it in s['interactions']:
+                    if it['headScene'] is not None:
+                        heads.setdefault(it['headScene'], []).append((s['seq'], it['actorId']))
+            for n, users in heads.items():
+                if len(users) > 1 and not (is_bare(scene_of(qid, n)) or len({(u[1]) for u in users}) == 1):
+                    err('%d: non-bare head scene %s used by several interactions %s' % (qid, n, users))
             for k in ('e27', 'gates'):
                 d.pop(k, None)
                 base.pop(k, None)

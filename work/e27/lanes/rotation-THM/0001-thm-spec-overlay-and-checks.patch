@@ -1836,10 +1836,10 @@ index 0000000..d7a9c0b
 +}
 diff --git b/tests/Reimagined.ThmRotation.Checks/Checks.cs b/tests/Reimagined.ThmRotation.Checks/Checks.cs
 new file mode 100644
-index 0000000..7a290e9
+index 0000000..b695865
 --- /dev/null
 +++ b/tests/Reimagined.ThmRotation.Checks/Checks.cs
-@@ -0,0 +1,262 @@
+@@ -0,0 +1,267 @@
 +using System.Text.Json;
 +using Reimagined.Combat;
 +using Reimagined.Runs;
@@ -1908,6 +1908,11 @@ index 0000000..7a290e9
 +            var blm = catalog.Kits["BLM"].Spec!;
 +            foreach (var level in new[] { 40, 41, 42, 44, 45, 49 })
 +                Require(blm.For(level)!.Aoe.Any(e => e.Do == "thm.fire_ii" && e.When.Contains("gauge:umbralIce>=1")), $"BLM Lv{level} AoE lacks Fire II from ice");
++            // the BLM overlay is a copy of generated brackets: a regenerated blm.json must fail here until make_overlays.py is rerun
++            var note = StrategyConditions.ReadSpec(SpecOverlay.PathFor(Path.Combine(project, "data/jobs"), "blm")).Note ?? "";
++            var hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
++                File.ReadAllBytes(Path.Combine(project, "data/jobs/spec-rotations/blm.json")))).ToLowerInvariant();
++            Require(note.Contains(hash), "overlays/blm.json was made from another blm.json (rerun work/e27/lanes/rotation-THM/make_overlays.py): " + hash);
 +            var count = thm.Brackets.Count;
 +            // a second Apply (hook registered and the checks applying again) gives the same brackets; the new entries must be re-validated
 +            // (ValidateSpec parses conditions in place: an unparsed entry would fire unconditionally), so the hook goes before ValidateSpec
