@@ -354,3 +354,4 @@ R10 導向的本機 Addon 7046 可確定搬遷按搬離土地現價 15% 退還�
 R10 三組情境的 158,052 筆勾選回傳、讀值與本機原生腳本一致。本機勾選條件擴至 1,249 個任務、5,449 個目標。12,207 筆同輸入中，將未定義的 SEQ_0 假設為零會改變 8,812 筆結果；真實值 OPEN。見 expansion-handoff/r10-roundcheck/objective-counters/。
 GetTodoArgs 的 5,480 個分支已核對兩個回傳參數；31 個畫面計數欄與勾選欄不同。69,829 個顯示測例與 7,282 個跨門檻比較通過。見 expansion-handoff/objective-args/。
 正式任務紀錄的六 bytes 已逐欄核對。70058 的目標 5 讀 AH、6 讀 AL、7 固定未勾選，已遍歷 A 的 256 個值。未知 SEQ_0 僅在兩種分支都同值時可顯示結果。見 expansion-handoff/objective-work/。
+153 個新職任務原有 325 個待解階段，已核實其中 20 個階段、28 個指定動作目標。40 次重播通過，305 個階段仍待其他證據。見 expansion-handoff/job-objectives/。

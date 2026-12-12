@@ -1,0 +1,308 @@
+diff --git a/job_objective.py b/job_objective.py
+new file mode 100644
+--- /dev/null
++++ b/job_objective.py
+@@ -0,0 +1,24 @@
++"""Disabled job-quest action objective proposal. The caller supplies authoritative stage and effect events."""
++
++
++def record(stages, quest, sequence, target, used_action, flags, *, enabled=False,
++           resolved_effect=False, check_action_match=None):
++    if not enabled or resolved_effect is not True:
++        return None
++    if any(type(v) is not int for v in (quest, sequence, target, used_action)):
++        return None
++    stage=next((r for r in stages if (r["quest"],r["sequence"])==(quest,sequence)),None)
++    if stage is None or used_action<=0:
++        return None
++    branch=next((r for r in stage["targets"] if r["base"]==target),None)
++    if branch is None or branch["bit"] in flags:
++        return None
++    if stage["check"]=="CheckAction":
++        # Only the host can validate the used action against the native expected action.
++        if check_action_match != (used_action,stage["action"],True) or check_action_match[-1] is not True:
++            return None
++    elif used_action!=stage["action"]:
++        return None
++    after=frozenset(flags)|{branch["bit"]}
++    complete=all(t["bit"] in after for t in stage["targets"])
++    return after,complete
+diff --git a/job-objectives.json b/job-objectives.json
+new file mode 100644
+--- /dev/null
++++ b/job-objectives.json
+@@ -0,0 +1,274 @@
++[
++ {
++  "quest": 67236,
++  "sequence": 2,
++  "action": 2868,
++  "check": "CheckAction",
++  "targets": [
++   {
++    "base": 1014752,
++    "bit": 1
++   },
++   {
++    "base": 1014753,
++    "bit": 2
++   },
++   {
++    "base": 1014754,
++    "bit": 3
++   }
++  ]
++ },
++ {
++  "quest": 67239,
++  "sequence": 3,
++  "action": 2868,
++  "check": "CheckAction",
++  "targets": [
++   {
++    "base": 1014777,
++    "bit": 1
++   },
++   {
++    "base": 1014778,
++    "bit": 2
++   },
++   {
++    "base": 1014779,
++    "bit": 3
++   }
++  ]
++ },
++ {
++  "quest": 67243,
++  "sequence": 3,
++  "action": 2868,
++  "check": "CheckAction",
++  "targets": [
++   {
++    "base": 1014810,
++    "bit": 1
++   }
++  ]
++ },
++ {
++  "quest": 67247,
++  "sequence": 2,
++  "action": 2868,
++  "check": "CheckAction",
++  "targets": [
++   {
++    "base": 1014830,
++    "bit": 1
++   }
++  ]
++ },
++ {
++  "quest": 68451,
++  "sequence": 8,
++  "action": 3632,
++  "check": "exact",
++  "targets": [
++   {
++    "base": 2008661,
++    "bit": 1
++   }
++  ]
++ },
++ {
++  "quest": 68452,
++  "sequence": 5,
++  "action": 3632,
++  "check": "exact",
++  "targets": [
++   {
++    "base": 2008663,
++    "bit": 1
++   }
++  ]
++ },
++ {
++  "quest": 68453,
++  "sequence": 7,
++  "action": 3632,
++  "check": "exact",
++  "targets": [
++   {
++    "base": 2008665,
++    "bit": 1
++   }
++  ]
++ },
++ {
++  "quest": 68454,
++  "sequence": 8,
++  "action": 3632,
++  "check": "exact",
++  "targets": [
++   {
++    "base": 2008667,
++    "bit": 1
++   }
++  ]
++ },
++ {
++  "quest": 67557,
++  "sequence": 3,
++  "action": 3595,
++  "check": "exact",
++  "targets": [
++   {
++    "base": 1015146,
++    "bit": 1
++   }
++  ]
++ },
++ {
++  "quest": 67557,
++  "sequence": 5,
++  "action": 3595,
++  "check": "exact",
++  "targets": [
++   {
++    "base": 1015147,
++    "bit": 1
++   }
++  ]
++ },
++ {
++  "quest": 67558,
++  "sequence": 2,
++  "action": 3595,
++  "check": "exact",
++  "targets": [
++   {
++    "base": 1015169,
++    "bit": 1
++   },
++   {
++    "base": 1015170,
++    "bit": 2
++   },
++   {
++    "base": 1015171,
++    "bit": 3
++   }
++  ]
++ },
++ {
++  "quest": 67558,
++  "sequence": 4,
++  "action": 3595,
++  "check": "exact",
++  "targets": [
++   {
++    "base": 1015178,
++    "bit": 1
++   }
++  ]
++ },
++ {
++  "quest": 67559,
++  "sequence": 2,
++  "action": 3595,
++  "check": "exact",
++  "targets": [
++   {
++    "base": 1015092,
++    "bit": 1
++   },
++   {
++    "base": 1015093,
++    "bit": 2
++   },
++   {
++    "base": 1015094,
++    "bit": 3
++   }
++  ]
++ },
++ {
++  "quest": 67560,
++  "sequence": 2,
++  "action": 3595,
++  "check": "exact",
++  "targets": [
++   {
++    "base": 1015190,
++    "bit": 1
++   }
++  ]
++ },
++ {
++  "quest": 67560,
++  "sequence": 3,
++  "action": 3595,
++  "check": "exact",
++  "targets": [
++   {
++    "base": 1015191,
++    "bit": 1
++   }
++  ]
++ },
++ {
++  "quest": 67560,
++  "sequence": 4,
++  "action": 3595,
++  "check": "exact",
++  "targets": [
++   {
++    "base": 1015192,
++    "bit": 1
++   }
++  ]
++ },
++ {
++  "quest": 68758,
++  "sequence": 6,
++  "action": 3595,
++  "check": "exact",
++  "targets": [
++   {
++    "base": 1028390,
++    "bit": 1
++   }
++  ]
++ },
++ {
++  "quest": 68729,
++  "sequence": 1,
++  "action": 11385,
++  "check": "exact",
++  "targets": [
++   {
++    "base": 1026934,
++    "bit": 1
++   }
++  ]
++ },
++ {
++  "quest": 69606,
++  "sequence": 3,
++  "action": 24284,
++  "check": "exact",
++  "targets": [
++   {
++    "base": 1039276,
++    "bit": 1
++   }
++  ]
++ },
++ {
++  "quest": 69607,
++  "sequence": 3,
++  "action": 24284,
++  "check": "exact",
++  "targets": [
++   {
++    "base": 1039282,
++    "bit": 1
++   }
++  ]
++ }
++]
