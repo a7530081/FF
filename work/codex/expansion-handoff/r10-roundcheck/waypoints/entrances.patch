@@ -1,0 +1,324 @@
+diff --git a/tools/solo-entrance-observation/entrance_observation.py b/tools/solo-entrance-observation/entrance_observation.py
+new file mode 100644
+--- /dev/null
++++ b/tools/solo-entrance-observation/entrance_observation.py
+@@ -0,0 +1,15 @@
++"""Validate the observed actor and source Level only; do not launch a duty or mutate progress."""
++from pathlib import Path
++import json
++
++_ENTRIES = {row["quest"]: row for row in json.loads(Path(__file__).with_name("entrances.json").read_bytes())}
++
++def match_entrance(quest, sequence, territory, actor, level, *, enabled=False):
++    if enabled is not True or any(type(v) is not int for v in (quest, sequence, territory, actor, level)):
++        return None
++    row = _ENTRIES.get(quest)
++    if row is None or (sequence, territory, actor, level) != (
++        row["sequence"], row["territory"], row["actor"], row["level"]
++    ):
++        return None
++    return row["cfc"]
+diff --git a/tools/solo-entrance-observation/entrances.json b/tools/solo-entrance-observation/entrances.json
+new file mode 100644
+--- /dev/null
++++ b/tools/solo-entrance-observation/entrances.json
+@@ -0,0 +1,299 @@
++[
++  {
++    "quest": 67775,
++    "sequence": 2,
++    "actor": 1016587,
++    "territory": 155,
++    "level": 6185317,
++    "levelType": 8,
++    "cfc": 167
++  },
++  {
++    "quest": 67885,
++    "sequence": 2,
++    "actor": 1017764,
++    "territory": 146,
++    "level": 6433903,
++    "levelType": 8,
++    "cfc": 194
++  },
++  {
++    "quest": 67894,
++    "sequence": 1,
++    "actor": 1018044,
++    "territory": 156,
++    "level": 6493836,
++    "levelType": 8,
++    "cfc": 222
++  },
++  {
++    "quest": 68010,
++    "sequence": 4,
++    "actor": 1020475,
++    "territory": 628,
++    "level": 6843851,
++    "levelType": 8,
++    "cfc": 237
++  },
++  {
++    "quest": 68051,
++    "sequence": 3,
++    "actor": 1020539,
++    "territory": 622,
++    "level": 6851362,
++    "levelType": 8,
++    "cfc": 246
++  },
++  {
++    "quest": 68086,
++    "sequence": 4,
++    "actor": 1021716,
++    "territory": 621,
++    "level": 6870687,
++    "levelType": 8,
++    "cfc": 269
++  },
++  {
++    "quest": 68508,
++    "sequence": 3,
++    "actor": 1024066,
++    "territory": 737,
++    "level": 7081665,
++    "levelType": 8,
++    "cfc": 282
++  },
++  {
++    "quest": 68612,
++    "sequence": 1,
++    "actor": 2009467,
++    "territory": 351,
++    "level": 7344560,
++    "levelType": 45,
++    "cfc": 582
++  },
++  {
++    "quest": 68683,
++    "sequence": 4,
++    "actor": 2009591,
++    "territory": 622,
++    "level": 7587550,
++    "levelType": 45,
++    "cfc": 609
++  },
++  {
++    "quest": 68721,
++    "sequence": 1,
++    "actor": 1026845,
++    "territory": 829,
++    "level": 7739239,
++    "levelType": 8,
++    "cfc": 648
++  },
++  {
++    "quest": 68873,
++    "sequence": 1,
++    "actor": 1029243,
++    "territory": 817,
++    "level": 7927579,
++    "levelType": 8,
++    "cfc": 681
++  },
++  {
++    "quest": 69155,
++    "sequence": 2,
++    "actor": 1029771,
++    "territory": 815,
++    "level": 7935164,
++    "levelType": 8,
++    "cfc": 680
++  },
++  {
++    "quest": 69218,
++    "sequence": 2,
++    "actor": 1032081,
++    "territory": 351,
++    "level": 8147802,
++    "levelType": 8,
++    "cfc": 702
++  },
++  {
++    "quest": 69301,
++    "sequence": 2,
++    "actor": 1032509,
++    "territory": 817,
++    "level": 8259972,
++    "levelType": 8,
++    "cfc": 724
++  },
++  {
++    "quest": 69311,
++    "sequence": 3,
++    "actor": 2011085,
++    "territory": 918,
++    "level": 8370991,
++    "levelType": 45,
++    "cfc": 743
++  },
++  {
++    "quest": 69551,
++    "sequence": 2,
++    "actor": 1035401,
++    "territory": 180,
++    "level": 8545779,
++    "levelType": 8,
++    "cfc": 764
++  },
++  {
++    "quest": 69602,
++    "sequence": 2,
++    "actor": 1036441,
++    "territory": 132,
++    "level": 8664342,
++    "levelType": 8,
++    "cfc": 780
++  },
++  {
++    "quest": 69919,
++    "sequence": 1,
++    "actor": 1038825,
++    "territory": 621,
++    "level": 8949649,
++    "levelType": 8,
++    "cfc": 812
++  },
++  {
++    "quest": 69930,
++    "sequence": 1,
++    "actor": 1039932,
++    "territory": 958,
++    "level": 8951228,
++    "levelType": 8,
++    "cfc": 793
++  },
++  {
++    "quest": 69968,
++    "sequence": 2,
++    "actor": 1040129,
++    "territory": 961,
++    "level": 8962149,
++    "levelType": 8,
++    "cfc": 795
++  },
++  {
++    "quest": 69975,
++    "sequence": 1,
++    "actor": 1039668,
++    "territory": 958,
++    "level": 8954365,
++    "levelType": 8,
++    "cfc": 804
++  },
++  {
++    "quest": 70000,
++    "sequence": 5,
++    "actor": 1041179,
++    "territory": 1026,
++    "level": 8961301,
++    "levelType": 8,
++    "cfc": 798
++  },
++  {
++    "quest": 70057,
++    "sequence": 3,
++    "actor": 2002252,
++    "territory": 140,
++    "level": 4301817,
++    "levelType": 45,
++    "cfc": 865
++  },
++  {
++    "quest": 70058,
++    "sequence": 6,
++    "actor": 1039201,
++    "territory": 1053,
++    "level": 9164247,
++    "levelType": 8,
++    "cfc": 867
++  },
++  {
++    "quest": 70127,
++    "sequence": 1,
++    "actor": 1006454,
++    "territory": 155,
++    "level": 4262396,
++    "levelType": 8,
++    "cfc": 885
++  },
++  {
++    "quest": 70130,
++    "sequence": 3,
++    "actor": 1043808,
++    "territory": 1089,
++    "level": 9329965,
++    "levelType": 8,
++    "cfc": 874
++  },
++  {
++    "quest": 70209,
++    "sequence": 1,
++    "actor": 1044257,
++    "territory": 958,
++    "level": 9553372,
++    "levelType": 8,
++    "cfc": 910
++  },
++  {
++    "quest": 70288,
++    "sequence": 1,
++    "actor": 1045695,
++    "territory": 962,
++    "level": 9943122,
++    "levelType": 8,
++    "cfc": 960
++  },
++  {
++    "quest": 70419,
++    "sequence": 2,
++    "actor": 1046681,
++    "territory": 1185,
++    "level": 10270210,
++    "levelType": 8,
++    "cfc": 828
++  },
++  {
++    "quest": 70438,
++    "sequence": 1,
++    "actor": 1047570,
++    "territory": 1189,
++    "level": 10310654,
++    "levelType": 8,
++    "cfc": 983
++  },
++  {
++    "quest": 70444,
++    "sequence": 3,
++    "actor": 1047682,
++    "territory": 1189,
++    "level": 10319764,
++    "levelType": 8,
++    "cfc": 982
++  },
++  {
++    "quest": 70478,
++    "sequence": 2,
++    "actor": 1048122,
++    "territory": 1191,
++    "level": 10415384,
++    "levelType": 8,
++    "cfc": 998
++  },
++  {
++    "quest": 70785,
++    "sequence": 1,
++    "actor": 1052248,
++    "territory": 1190,
++    "level": 11041724,
++    "levelType": 8,
++    "cfc": 1009
++  }
++]
