@@ -1,0 +1,99 @@
+diff --git a/src/Reimagined.Runs/LunarObjectJourney.cs b/src/Reimagined.Runs/LunarObjectJourney.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/LunarObjectJourney.cs
+@@ -0,0 +1,94 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public sealed record LunarObjectStep(int Stage,string Kind,SceneActor Actor,int[] Scenes,SceneActor[] Bound,
++        int[] Made,int[] Movies,bool HasBranch,bool Gate,bool Menu,int Choices,SceneActor[] Team,string[] Missing);
++    public sealed record LunarObjectPath(int Id,int Level,int Factor,int Prior,int Gil,int[] Fixed,int[] Options,int[] Counts,LunarObjectStep[] Steps);
++    private static LunarObjectPath? LunarObject(int n)=>n switch {
++        70129=>new(70129,90,20,70128,1087,[],[36075,36068,36071,36073,5825],[3,3,3,3,2],[new(0,"accept",new(1042064,9328441,1089,null),[0,1],[],[1026571,1036120],[],true,false,false,0,[],[]),new(1,"unresolved",new(1042066,9328476,1089,2),[4,6,8,10],[],[],[],true,false,false,0,[new(1042066,9328476,1089,2),new(1043790,9328482,1089,3),new(1043791,9328486,1089,4),new(1043792,9328498,1089,5)],[]),new(2,"interact-eobj",new(2013042,9328505,1089,9),[15,16],[],[1026571,1036120,1043611,1043611],[],true,false,false,0,[],[]),new(3,"unresolved",new(1043796,9329906,1089,18),[24,25],[],[],[2888,2888],true,false,false,0,[],[]),new(255,"report",new(1043800,9329912,1089,22),[29],[],[],[],true,false,false,0,[],[])]),
++        70211=>new(70211,90,20,70210,1346,[],[44278,44279,44280,44281],[1,1,1,1],[new(0,"accept",new(1044271,9563514,1119,null),[0,1],[new(1044270,9563513,1119,0),new(1044272,9563573,1119,1),new(1044273,9563574,1119,2)],[],[],true,false,false,0,[],[]),new(1,"talk",new(1044274,9563578,1119,4),[6],[new(1044275,9563579,1119,5),new(1044276,9563580,1119,6),new(1044277,9563581,1119,7),new(1044278,9563582,1119,8)],[],[],true,false,false,0,[],["6/0/CreateCharacter/LOC_ACTOR_01"]),new(2,"unresolved",new(2013232,9563586,1119,11),[13,14],[],[],[],true,false,false,0,[],[]),new(3,"interact-eobj",new(2013233,9563609,1119,20),[26,27],[],[],[],true,false,false,0,[],["27/0/BindCharacter/BIND_ACTOR13"]),new(4,"interact-eobj",new(2013234,9563993,1119,30),[40,41],[],[],[],true,false,false,0,[],[]),new(5,"interact-eobj",new(2013235,9563995,1119,33),[44,45],[],[],[2979],true,false,false,0,[],[]),new(255,"report",new(1044284,9553515,958,36),[48],[new(1044285,9553516,958,37),new(1044286,9553517,958,38),new(1044287,9553518,958,39),new(1044288,9553519,958,40)],[],[],true,false,false,0,[],["48/0/CreateCharacter/LOC_ACTOR_01","48/31/BindCharacter/BIND_ACTOR12"])]),
++        _=>null
++    };
++    public sealed record LunarObjectObservation(RouteKey Key,int Stage,SceneActor Actor,bool? Eligible,bool? Success,
++        bool? Cancelled,bool? Arrived,int[] Scenes,int[] Films,int? AL,bool? Flag,bool? Yes,int? Answer,int? Choice,
++        bool? Completed,bool? Reward);
++    public sealed record ResolvedCast(RouteKey Key,int Stage,string[] Tokens,bool? Verified);
++    private Func<RouteKey,int,ResolvedCast?>? castEvidence;
++    public void AttachCastEvidence(Func<RouteKey,int,ResolvedCast?> source)=>castEvidence=source;
++    public sealed record ObjectEvent(RouteKey Key,int Stage,SceneActor Target,bool? Done,bool? Cancelled,
++        SceneActor[] People,int AL,int AH,int? Range,int[] Items);
++    private Func<RouteKey,int,ObjectEvent?>? eventSource;
++    public void AttachObjectEvent(Func<RouteKey,int,ObjectEvent?> source)=>eventSource=source;
++    private Func<RouteKey,int,LunarObjectObservation?>? lunarobjectHost;
++    public void AttachLunarObject(Func<RouteKey,int,LunarObjectObservation?> source)=>lunarobjectHost=source;
++    public QuestOutcome LunarObjectVisit(Operation op,RouteKey k,int stage,SceneVisit? v,int? answer=null,int? choice=null,bool enabled=false)
++    {
++        if(!enabled || k==null || LunarObject(k.Quest) is not { } path || !SameRoute(op,k,stage) ||
++           path.Steps.SingleOrDefault(s=>s.Stage==stage) is not { } s ||
++           v==null || v.SeqZero!=(path.Steps[0].HasBranch?0:(int?)null) ||
++           !SeenAt(v,k,s.Actor,new(s.Scenes[^1],s.Bound,s.Made,s.Movies)) ||
++           lunarobjectHost?.Invoke(k,stage) is not {Eligible:true,Success:true,Cancelled:false,Arrived:true,
++             Scenes:not null,Films:not null} r ||
++           r.Key!=k || r.Stage!=stage || r.Actor!=s.Actor || !r.Scenes.SequenceEqual(s.Scenes) ||
++           !r.Films.SequenceEqual(s.Movies) ||
++           (s.HasBranch && stage!=255 ? r is not {AL:0,Flag:false} : r is not {AL:null,Flag:null}) ||
++           r.Yes!=(s.Gate?true:(bool?)null) || r.Answer!=answer || (s.Menu?answer==null || answer<1 || answer>s.Choices:answer!=null) ||
++           r.Choice!=choice || (stage==255 ? r is not {Reward:true,Completed:true} || choice==null || (path.Options.Length==0?choice!=-1:choice<0 || choice>=path.Options.Length)
++             : r is not {Reward:null,Completed:null,Choice:null}) ||
++           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all"} q ||
++           q.Level!=path.Level || q.Rewards.ExpFactor!=path.Factor || !q.Previous.SequenceEqual([path.Prior]) || q.Rewards.Gil!=path.Gil ||
++           !q.Rewards.Items.SequenceEqual(path.Fixed.Select(x=>new QuestRewardItemDef(x,1))) ||
++           !q.Rewards.OptionalItems.SequenceEqual(path.Options.Select((x,i)=>new QuestRewardItemDef(x,path.Counts[i]))) ||
++           path.Fixed.Any(x=>ItemRules().Items.Find(x) is not {CanHq:false}))
++            return Refuse("talk",k?.Quest??0,"unconfirmed-lunarobject");
++        if(s.Missing.Length!=0 && (castEvidence?.Invoke(k,stage) is not {Tokens:not null,Verified:true} cast ||
++            cast.Key!=k || cast.Stage!=stage || !cast.Tokens.SequenceEqual(s.Missing)))
++            return Refuse("talk",k.Quest,"unresolved-actors");
++        if(stage==0)return QuestAccept(op,k.Quest,s.Actor.Npc);
++        if(stage==255)return QuestComplete(op,k.Quest,s.Actor.Npc,choice!.Value);
++        if(s.Kind=="talk")return store.Mutate(op,new {kind="lunar-object-talk",op.CharacterId,k,stage,v,answer},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
++               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage ||
++               q.NextSeq(stage)!=path.Steps[Array.IndexOf(path.Steps,s)+1].Stage)
++                return Refuse("talk",k.Quest,"wrong-sequence");
++            var (ok,reason,entry)=QRules().Talk(log,q,s.Actor.Npc);
++            return ok?new QuestOutcome("talk",k.Quest,true,null,entry,false,false,null,[],entry!.Slot)
++                :Refuse("talk",k.Quest,reason??"refused");
++        });
++        if(eventSource?.Invoke(k,stage) is not {Done:true,Cancelled:false,People:not null,Items:not null} e ||
++           e.Key!=k || e.Stage!=stage || e.Target!=s.Actor || e.People.Length!=s.Team.Length ||
++           !e.People.ToHashSet().SetEquals(s.Team) ||
++           (k.Quest==70129 && stage==3 ? (e.AL,e.AH,e.Range)!=(0,1,9329905) :
++            e.AL!=Math.Max(1,s.Team.Length) || e.AH!=0 || e.Range!=null))
++            return Refuse("interact",k.Quest,"missing-result");
++        // Host observations, not an inventory mutation. [item, count] pairs follow GetEventItems order.
++        int[] expected=(k.Quest,stage) switch {
++            (70211,2)=>[2003445,1],
++            (70211,3)=>[2003445,0,2003446,1],
++            (70211,4)=>[2003446,0],
++            _=>[]
++        };
++        if(!e.Items.SequenceEqual(expected))return Refuse("interact",k.Quest,"unconfirmed-items");
++        return store.Mutate(op,new {kind="lunar-event",op.CharacterId,k,stage,v,e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            int next=path.Steps[Array.IndexOf(path.Steps,s)+1].Stage;
++            if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
++               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage || p.Credited!=null ||
++               q.Step(stage) is not {QuestBattleId:0,Kills.Count:0} st || st.Type!=s.Kind || q.NextSeq(stage)!=next)
++                return Refuse("interact",k.Quest,"wrong-stage");
++            if(s.Kind=="interact-eobj"){
++                var (ok,reason,entry)=QRules().Interact(log,q,s.Actor.Npc,s.Actor.Level);
++                return ok?new QuestOutcome("interact",k.Quest,true,null,entry,false,false,null,[],entry!.Slot)
++                    :Refuse("interact",k.Quest,reason??"refused");
++            }
++            if(s.Kind!="unresolved" || p.Counters.Count!=0 ||
++               !(k.Quest==70211?st.TargetEobjs.Contains(s.Actor.Npc):st.TargetNpcs.Contains(s.Actor.Npc)))
++                return Refuse("interact",k.Quest,"unexpected-target");
++            p.Seq=next;
++            return new QuestOutcome("interact",k.Quest,true,null,QuestRules.View(k.Quest,p),false,false,null,[],p.Slot);
++        });
++    }
++}
