@@ -214,3 +214,4 @@
 |曉月 69945 與 69946|已交靜態核對，實機 OPEN|[燃燒的天空](ew-base/69945-intro/STATUS.md)|
 |曉月 70128 至 70129|已交離線重播，實機 OPEN|[追尋阿珠達雅的蹤跡重播](ew-base/70128-service/STATUS.md)|
 |曉月 69931 與 69932|已交靜態核對，實機 OPEN|[神之門](ew-base/69931-intro/STATUS.md)|
+|曉月 69913 與 69914|已交靜態核對，實機 OPEN|[拂曉出征](ew-base/69913-intro/STATUS.md)|
