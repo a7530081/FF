@@ -281,3 +281,4 @@ Quests 55/55、Python 67/67、61/61、12/12，四組戰鬥樣本同 09。清單 
 25 系統 bluemage：逐項重播及實機缺口見 systems/solo-round2/bluemage/。未部署。
 25 系統 hunts：逐項重播及實機缺口見 systems/solo-round2/hunts/。未部署。
 25 漆黑 靜態路線：157 站，15 個主線副本引用。
+25 漆黑 正式定義載入：157 站、862 個階段；正式載入器及 ARR 56/56。
