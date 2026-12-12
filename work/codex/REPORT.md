@@ -1035,3 +1035,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [五版巡查合驗](expansion-handoff/patrol-coverage/STATUS.md)　32 份路線與九份依賴合驗，50 條編譯後路線一致，1,582 次異路線查詢均拒絕。737 件不重複。
 
 [五站位置](expansion-handoff/active-locations/STATUS.md)　四位交件 NPC 有 Level，70908 只有圖層。實際啟用待測。
+
+[70468 品質](dt-base/70468-quality/STATUS.md)　712 項檢查、404 次拒絕。兩種回答各驗 NQ、HQ，實際品質仍 OPEN。

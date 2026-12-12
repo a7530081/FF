@@ -1,0 +1,94 @@
+diff --git a/src/Reimagined.Runs/Quality70468Journey.cs b/src/Reimagined.Runs/Quality70468Journey.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/Quality70468Journey.cs
+@@ -0,0 +1,89 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public sealed record Quality70468Step(int Stage,string Kind,SceneActor Actor,int[] Scenes,SceneActor[] Bound,
++        int[] Made,int[] Movies,bool Has,int Menu,bool Gate);
++    public sealed record Quality70468Path(int Id,int Level,int Factor,int[] Fixed,int[] Prior,int Gil,Quality70468Step[] Steps);
++    private static Quality70468Path? Quality70468(int n)=>n switch {
++        70468=>new(70468,97,400,[44089],[70467],1177,[new(0,"accept",new(1047465,10416129,1191,null),[0,1],[new(1047462,10416126,1191,2),new(1047460,10416124,1191,0),new(1047464,10416128,1191,4),new(1047463,10416127,1191,3),new(1047461,10416125,1191,1)],[],[],true,0,false),new(1,"talk",new(1047770,10412495,1191,5),[7],[new(1047773,10412500,1191,8),new(1047771,10412496,1191,6),new(1047772,10412497,1191,7),new(1047774,10412501,1191,9)],[],[],true,2,false),new(2,"talk",new(1047775,10412898,1171,10),[12],[],[],[3354],true,0,false),new(255,"report",new(1047781,10412907,1171,16),[18],[new(1047776,10412899,1171,17),new(1047779,10412904,1171,20),new(1047777,10412901,1171,18),new(1047778,10412903,1171,19),new(1047780,10412905,1171,21),new(1047782,10412910,1171,22),new(1047783,10412920,1171,23)],[],[],true,0,false)]),
++        _=>null
++    };
++    public sealed record Quality70468Observation(RouteKey Key,int Stage,SceneActor Actor,bool? Eligible,bool? Success,
++        bool? Cancelled,bool? Arrived,int[] Scenes,int[] Films,int? Counter,bool? Confirmed,bool? Flag,int? Answer,int? Choice,
++        bool? Completed,bool? Reward);
++    private Func<RouteKey,int,Quality70468Observation?>? quality70468Host;
++    public void AttachQuality70468(Func<RouteKey,int,Quality70468Observation?> source)=>quality70468Host=source;
++    public QuestOutcome Quality70468Visit(Operation op,RouteKey k,int stage,SceneVisit? v,int? answer=null,int? choice=null,bool enabled=false)
++    {
++        if(!enabled || k==null || Quality70468(k.Quest) is not { } path || !SameRoute(op,k,stage) ||
++           v==null || path.Steps.SingleOrDefault(s=>s.Stage==stage && s.Actor==v.Target) is not { } s || v.SeqZero!=(path.Steps[0].Has?0:(int?)null) ||
++           !SeenAt(v,k,s.Actor,new(s.Scenes[^1],s.Bound,s.Made,s.Movies)) ||
++           quality70468Host?.Invoke(k,stage) is not {Eligible:true,Success:true,Cancelled:false,Arrived:true,
++             Scenes:not null,Films:not null} r ||
++           r.Key!=k || r.Stage!=stage || r.Actor!=s.Actor || !r.Scenes.SequenceEqual(s.Scenes) ||
++           !r.Films.SequenceEqual(s.Movies) ||
++           (stage!=255 && s.Has ? r.Flag!=false || r.Counter!=0 : r is not {Counter:null,Flag:null}) ||
++           r.Confirmed!=(s.Gate?true:(bool?)null) ||
++           r.Answer!=answer || (s.Menu==0?answer!=null:answer==null || answer<1 || answer>s.Menu) ||
++           r.Choice!=choice || (stage==255 ? r is not {Reward:true,Completed:true} || choice!=-1
++             : r is not {Reward:null,Completed:null,Choice:null}) ||
++           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all"} q ||
++           q.Rewards.ExpFactor!=path.Factor || !q.Rewards.Items.SequenceEqual(path.Fixed.Select(x=>new QuestRewardItemDef(x,2))) ||
++           path.Fixed.Any(x=>ItemRules().Items.Find(x)==null) || q.Level!=path.Level || !q.Previous.SequenceEqual(path.Prior) || q.Rewards.Gil!=path.Gil ||
++           q.Rewards.OptionalItems.Count!=0)
++            return Refuse("talk",k?.Quest??0,"unconfirmed-quality70468");
++        if(stage==0)return QuestAccept(op,k.Quest,s.Actor.Npc);
++        if(stage==255)return Quality70468Pay(op,k,v,path,s.Actor,choice!.Value);
++        return store.Mutate(op,new {kind="quality70468-talk",op.CharacterId,k,stage,v,r.Counter,answer},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
++               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage ||
++               q.Step(stage) is not {Type:"talk"} st || q.NextSeq(stage)!=path.Steps.First(x=>x.Stage>stage).Stage ||
++               !st.TargetNpcs.Order().SequenceEqual(path.Steps.Where(x=>x.Stage==stage).Select(x=>x.Actor.Npc).Order()))
++                return Refuse("talk",k.Quest,"wrong-sequence");
++            var (ok,reason,entry)=QRules().Talk(log,q,s.Actor.Npc);
++            return ok?new QuestOutcome("talk",k.Quest,true,null,entry,false,false,null,[],entry!.Slot)
++                :Refuse("talk",k.Quest,reason??"refused");
++        });
++    }
++    public sealed record Quality70468Proof(RouteKey Key,int Item,int Count,bool? Hq);
++    private Func<RouteKey,Quality70468Proof?>? proof70468;
++    public void AttachQuality70468Proof(Func<RouteKey,Quality70468Proof?> source)=>proof70468=source;
++    private QuestOutcome Quality70468Pay(Operation op,RouteKey k,SceneVisit v,Quality70468Path p,SceneActor receiver,int choice)
++    {
++        if(proof70468?.Invoke(k) is not {Count:2,Hq:bool quality} proof || proof.Key!=k || proof.Item!=p.Fixed.Single())
++            return Refuse("complete",p.Id,"missing-fixed-quality");
++        return store.Mutate(op,new {kind="quality70468-payment",op.CharacterId,k,v,choice,quality},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var rules=QRules();
++            if(rules.Catalog.Find(p.Id) is not { } q || c.ClientQuests is not { } log ||
++               log.Completed.Contains(p.Id) || c.RewardedQuestIds.Contains(p.Id) ||
++               !log.Active.TryGetValue(p.Id,out var progress) || progress.Seq!=255 ||
++               rules.CompleteBlock(log,q,receiver.Npc)!=null)
++                return Refuse("complete",p.Id,"no-pending-report");
++            var items=ItemRules();
++            var notes=new List<string>();
++            var inv=InventoryOf(c,items,notes).Clone();
++            var credit=items.ChangeGil(inv,p.Gil);
++            if(!credit.Accepted)return Refuse("complete",p.Id,"gil-limit");
++            if(items.Items.Find(proof.Item) is not {CanHq:true})return Refuse("complete",p.Id,"wrong-item");
++            var meal=items.Add(inv,proof.Item,2,quality);
++            if(!meal.Accepted || !meal.Changed.Any(s=>s.ItemId==proof.Item && s.Hq==quality))
++                return Refuse("complete",p.Id,"fixed-failed");
++            var lvl=Level(c,c.SelectedJobId);
++            var needed=CareerExperienceToNext(lvl);
++            long exp=rules.Catalog.QuestExp is { } table && Environment.GetEnvironmentVariable("OF_QUEST_EXP_V0")!="1"
++                ?table.Career(q.Rewards.ExpFactor,q.Level,lvl,needed):needed*q.Rewards.ExpFactor/1000;
++            if(exp>0)AddExperienceToTrack(c,catalog.ProgressionTrack(c.SelectedJobId),exp);
++            c.ClientInventory=inv;c.Gil=inv.Gil;
++            c.RewardedQuestIds.Add(p.Id);
++            log.Active.Remove(p.Id);log.Completed.Add(p.Id);
++            var changed=credit.Changed.Concat(meal.Changed).GroupBy(s=>(s.Container,s.Slot)).Select(g=>g.Last()).ToList();
++            var reward=new QuestRewardOutcome(exp,p.Gil,[new QuestRewardItemDef(proof.Item,2)],changed,c.Gil,notes);
++            return new QuestOutcome("complete",p.Id,true,null,null,true,true,reward,[],progress.Slot);
++        });
++    }
++}
