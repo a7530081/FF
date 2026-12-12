@@ -37,7 +37,7 @@ def main():
     sdk=ROOT/"work/engine_route/dotnet/dotnet.exe"
     config=out/"NuGet.Config"
     config.write_text("<configuration><packageSources><clear /></packageSources></configuration>")
-    for folder,project in (("replay","Replay"),("terrain","Terrain"),("result-rule","Result")):
+    for folder,project in (("replay","Replay"),("terrain","Terrain"),("result-rule","Result"),("titan","Titan")):
         d=tree/folder
         d.mkdir()
         for file in (HERE/folder).iterdir():
