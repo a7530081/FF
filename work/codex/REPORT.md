@@ -1267,3 +1267,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [68721 返程段複驗](sb-base/tail-receipts/STATUS.md)　把錯查第 4 段的斷言改成核對第 2、3 段。201 項檢查，原先拒付結果不變。
 
 [曉月七戰](ew-base/moon-receipts/STATUS.md)　842 項檢查，14 個領獎分支，含 4 次 HQ。7 件過期拒付。
+
+[黃金五戰](dt-base/sun-receipts/STATUS.md)　五件條件式推進，九個領獎分支，五次過期拒付。70478、70785 仍需現場核對。
