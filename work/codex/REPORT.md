@@ -1161,3 +1161,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [gap-data-3](takeover2/gap-data-3/STATUS.md)　六筆名稱補正，43 筆原生空名保留。QB42 第 4、5 段衝突隔離。
 
 [missing-34](takeover2/missing-34/STATUS.md)　核 521 筆最新分類、34 份場景、27 處提示，確認 70127 為 InstanceContent 5063。
+
+[70127-return](takeover2/70127-return/STATUS.md)　核實 70127 返程區域 155 與第 1 位旗標，保留場景派送缺口。
