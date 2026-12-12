@@ -1,0 +1,112 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    public sealed record LunarProofStep(int Stage,string Kind,SceneActor Actor,int[] Scenes,SceneActor[] Bound,
+        int[] Made,int[] Movies,bool HasBranch,bool Gate,bool Menu,int Choices,SceneActor[] Team);
+    public sealed record LunarProofPath(int Id,int Level,int Factor,int Prior,int Gil,int[] Fixed,int[] Options,int[] Counts,LunarProofStep[] Steps);
+    private static LunarProofPath? LunarProof(int n)=>n switch {
+        __ROWS__
+        _=>null
+    };
+    public sealed record LunarProofObservation(RouteKey Key,int Stage,SceneActor Actor,bool? Eligible,bool? Success,
+        bool? Cancelled,bool? Arrived,int[] Scenes,int[] Films,int? AL,bool? Flag,bool? Yes,int? Answer,int? Choice,
+        bool? Completed,bool? Reward);
+    // Trusted host confirms actual arrival for this attempt, never inferred from the movie.
+    public sealed record LunarProofArrival(RouteKey Key,string Departure,int From,int To,bool? Entered,bool? Cancelled);
+    private Func<RouteKey,LunarProofArrival?>? lunarProofArrival;
+    public void AttachLunarProofArrival(Func<RouteKey,LunarProofArrival?> source)=>lunarProofArrival=source;
+    private static object LunarProofDeparture(RouteKey k)=>new{
+        kind="lunarproof-departure",k,stage=5,area=1119,target=2013235,level=9563995,movie=2979
+    };
+    private bool LunarProofArrived(RouteKey k)
+    {
+        if(lunarProofArrival?.Invoke(k) is not {From:1119,To:958,Entered:true,Cancelled:false} a ||
+            a.Key!=k || string.IsNullOrWhiteSpace(a.Departure) || a.Departure.Length>128 || a.Departure.Contains('\0'))
+            return false;
+        return store.Read(state=>{
+            if(!state.Receipts.TryGetValue(k.Owner+"\0"+a.Departure,out var rec) ||
+               rec.CharacterId!=k.Actor || rec.ResultJson is not {} json)return false;
+            var payload=System.Text.Json.JsonSerializer.Serialize(LunarProofDeparture(k),Json.Options);
+            var hash=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(payload)));
+            if(rec.PayloadHash!=hash)return false;
+            try{
+                return System.Text.Json.JsonSerializer.Deserialize<QuestOutcome>(json,Json.Options)
+                    is {QuestId:70211,Op:"interact",Accepted:true,Cleared:false,Entry:{Seq:255}};
+            }catch(System.Text.Json.JsonException){return false;}
+        });
+    }
+    public sealed record LunarProofEvent(RouteKey Key,int Stage,SceneActor Target,bool? Done,bool? Cancelled,
+        SceneActor[] People,int AL,int AH,int? Range,int[] Items);
+    private Func<RouteKey,int,LunarProofEvent?>? lunarProofEventSource;
+    public void AttachLunarProofEvent(Func<RouteKey,int,LunarProofEvent?> source)=>lunarProofEventSource=source;
+    private Func<RouteKey,int,LunarProofObservation?>? lunarproofHost;
+    public void AttachLunarProof(Func<RouteKey,int,LunarProofObservation?> source)=>lunarproofHost=source;
+    public QuestOutcome LunarProofVisit(Operation op,RouteKey k,int stage,SceneVisit? v,int? answer=null,int? choice=null,bool enabled=false)
+    {
+        if(!enabled || k==null || LunarProof(k.Quest) is not { } path || !SameRoute(op,k,stage) ||
+           path.Steps.SingleOrDefault(s=>s.Stage==stage) is not { } s ||
+           v==null || v.SeqZero!=(path.Steps[0].HasBranch?0:(int?)null) ||
+           !SeenAt(v,k,s.Actor,new(s.Scenes[^1],s.Bound,s.Made,s.Movies)) ||
+           lunarproofHost?.Invoke(k,stage) is not {Eligible:true,Success:true,Cancelled:false,Arrived:true,
+             Scenes:not null,Films:not null} r ||
+           r.Key!=k || r.Stage!=stage || r.Actor!=s.Actor || !r.Scenes.SequenceEqual(s.Scenes) ||
+           !r.Films.SequenceEqual(s.Movies) ||
+           (s.HasBranch && stage!=255 ? r is not {AL:0,Flag:false} : r is not {AL:null,Flag:null}) ||
+           r.Yes!=(s.Gate?true:(bool?)null) || r.Answer!=answer || (s.Menu?answer==null || answer<1 || answer>s.Choices:answer!=null) ||
+           r.Choice!=choice || (stage==255 ? r is not {Reward:true,Completed:true} || choice==null || (path.Options.Length==0?choice!=-1:choice<0 || choice>=path.Options.Length)
+             : r is not {Reward:null,Completed:null,Choice:null}) ||
+           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all"} q ||
+           q.Level!=path.Level || q.Rewards.ExpFactor!=path.Factor || !q.Previous.SequenceEqual([path.Prior]) || q.Rewards.Gil!=path.Gil ||
+           !q.Rewards.Items.SequenceEqual(path.Fixed.Select(x=>new QuestRewardItemDef(x,1))) ||
+           !q.Rewards.OptionalItems.SequenceEqual(path.Options.Select((x,i)=>new QuestRewardItemDef(x,path.Counts[i]))) ||
+           path.Fixed.Any(x=>ItemRules().Items.Find(x) is not {CanHq:false}))
+            return Refuse("talk",k?.Quest??0,"unconfirmed-lunarproof");
+        if(stage==255 && !LunarProofArrived(k))return Refuse("complete",k.Quest,"unconfirmed-arrival");
+        if(stage==0)return QuestAccept(op,k.Quest,s.Actor.Npc);
+        if(stage==255)return QuestComplete(op,k.Quest,s.Actor.Npc,choice!.Value);
+        if(s.Kind=="talk")return store.Mutate(op,new {kind="lunarproof-talk",op.CharacterId,k,stage,v,answer},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
+               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage ||
+               q.NextSeq(stage)!=path.Steps[Array.IndexOf(path.Steps,s)+1].Stage)
+                return Refuse("talk",k.Quest,"wrong-sequence");
+            var (ok,reason,entry)=QRules().Talk(log,q,s.Actor.Npc);
+            return ok?new QuestOutcome("talk",k.Quest,true,null,entry,false,false,null,[],entry!.Slot)
+                :Refuse("talk",k.Quest,reason??"refused");
+        });
+        if(lunarProofEventSource?.Invoke(k,stage) is not {Done:true,Cancelled:false,People:not null,Items:not null} e ||
+           e.Key!=k || e.Stage!=stage || e.Target!=s.Actor || e.People.Length!=s.Team.Length ||
+           !e.People.ToHashSet().SetEquals(s.Team) ||
+           e.AL!=1 || e.AH!=0 || e.Range!=null)
+            return Refuse("interact",k.Quest,"missing-result");
+        // Host observations, not an inventory mutation. [item, count] pairs follow GetEventItems order.
+        int[] expected=(k.Quest,stage) switch {
+            (70211,2)=>[2003445,1],
+            (70211,3)=>[2003445,0,2003446,1],
+            (70211,4)=>[2003446,0],
+            _=>[]
+        };
+        if(!e.Items.SequenceEqual(expected))return Refuse("interact",k.Quest,"unconfirmed-items");
+        var payload=stage==5?LunarProofDeparture(k):new {kind="lunarproof-event",op.CharacterId,k,stage,v,e};
+        return store.Mutate(op,payload,state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            int next=path.Steps[Array.IndexOf(path.Steps,s)+1].Stage;
+            if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
+               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage || p.Credited!=null ||
+               q.Step(stage) is not {QuestBattleId:0,Kills.Count:0} st || st.Type!=s.Kind || q.NextSeq(stage)!=next)
+                return Refuse("interact",k.Quest,"wrong-stage");
+            if(s.Kind=="interact-eobj"){
+                var (ok,reason,entry)=QRules().Interact(log,q,s.Actor.Npc,s.Actor.Level);
+                return ok?new QuestOutcome("interact",k.Quest,true,null,entry,false,false,null,[],entry!.Slot)
+                    :Refuse("interact",k.Quest,reason??"refused");
+            }
+            if(s.Kind!="unresolved" || p.Counters.Count!=0 ||
+               stage!=2 || !st.TargetEobjs.Contains(s.Actor.Npc))
+                return Refuse("interact",k.Quest,"unexpected-target");
+            p.Seq=next;
+            return new QuestOutcome("interact",k.Quest,true,null,QuestRules.View(k.Quest,p),false,false,null,[],p.Slot);
+        });
+    }
+}
