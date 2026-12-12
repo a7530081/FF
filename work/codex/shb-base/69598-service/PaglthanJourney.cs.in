@@ -1,0 +1,131 @@
+using S=Reimagined.Runs.StoryDuty;
+using P=Reimagined.Runs.PhysicalDuty;
+using E=Reimagined.Runs.DutyObjective;
+using T=Reimagined.Runs.DutyTurnIn;
+namespace Reimagined.Runs;
+
+public sealed partial class RunService
+{
+    // An offer is always an independent observation, including the second quest at the same NPC.
+    public QuestOutcome TakePaglthan(Operation op,RouteKey k,OpeningVisit? e,bool? eligible,bool enabled=false)
+    {
+        if(!enabled || k?.Quest is not (69598 or 69599) || !SameRoute(op,k,0) || eligible!=true ||
+           e is not {Visit.SeqZero:0,AL:0,Flag:false,OfferScene:0,Offered:true,Accepted:true,Prompt:null})
+            return Refuse("accept",k?.Quest??0,"unconfirmed-offer");
+        bool first=k.Quest==69598;
+        var who=first?new SceneActor(1036352,8659261,402,null):new SceneActor(1036376,8680516,130,null);
+        var cast=first?new Appearance(1,[new(1036351,8659260,402,2)],[1022448],[]):
+            new Appearance(1,[new(1036375,8680515,130,0),new(1036377,8680518,130,1),new(1036378,8680520,130,2),
+                new(1036379,8680522,130,3),new(1036380,8680528,130,4),new(1036387,8680539,130,5)],
+                [1022448,1022448,1003873],[]);
+        if(!SeenAt(e.Visit,k,who,cast) || QRules().Catalog.Find(k.Quest) is not { } q ||
+           q.IssuerTerritory!=who.Area || q.IssuerNpc!=who.Npc ||
+           !q.Previous.SequenceEqual([k.Quest-1]) || q.NextSeq(0)!=1)
+            return Refuse("accept",k.Quest,"wrong-offer");
+        return QuestAccept(op,k.Quest,who.Npc);
+    }
+
+    public sealed record PaglthanTalk(SceneVisit Visit,int Stage,int? AL,bool? Flag,P.Display? Display,string? PriorId);
+    private static bool PaglthanSeen(RouteKey k,PaglthanTalk? e)
+    {
+        if(e is not {Visit.SeqZero:0,AL:0,Flag:false,Stage:1 or 2})return false;
+        if(e.Stage==1)
+            return e.PriorId==null && e.Display==null &&
+                SeenAt(e.Visit,k,new(1036368,8667007,130,3),new(5,
+                  [new(1036371,8667010,130,4),new(1036372,8667011,130,5),new(1036369,8697979,130,6),
+                   new(1036370,8697980,130,7),new(1036373,8697981,130,8),new(1001380,2469766,130,null),
+                   new(1001381,2469767,130,null),new(1011818,5675650,130,null)],
+                  [1022448,1022448,1003873],[]));
+        return !string.IsNullOrWhiteSpace(e.PriorId) &&
+            e.Display==new P.Display(k.Owner,k.Actor,k.Attempt,69598,3,new(11,"LogMessageContentOpen",77,974),true) &&
+            SeenAt(e.Visit,k,new(1036374,8680512,130,9),new(11,[],[],[]));
+    }
+    private static object PaglthanRequest(Operation op,RouteKey k,PaglthanTalk? e)=>
+        new {kind="paglthan-talk",op.CharacterId,k,e};
+
+    public QuestOutcome PaglthanContact(Operation op,RouteKey k,PaglthanTalk? e,PaglthanTalk? first,bool enabled=false)
+    {
+        if(!enabled || k?.Quest!=69598 || e==null || !SameRoute(op,k,e.Stage) || !PaglthanSeen(k,e) ||
+           (e.Stage==1 ? first!=null : first?.Stage!=1 || !PaglthanSeen(k,first)))
+            return Refuse("talk",k?.Quest??0,"unconfirmed-paglthan-contact");
+        return store.Mutate(op,PaglthanRequest(op,k,e),state=>
+        {
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            int id=k.Quest;
+            if(e.Stage==2 && AfterContactRecord<QuestOutcome>(state,op,e.PriorId!,PaglthanRequest(op,k,first))
+                is not {Op:"talk",QuestId:69598,Accepted:true,Reward:null,Entry:{Quest:69598,Seq:2}})
+                return Refuse("talk",id,"missing-first-contact");
+            var rules=QRules();
+            if(rules.Catalog.Find(id) is not { } q || c.ClientQuests is not { } log || log.Completed.Contains(id) ||
+               !log.Active.TryGetValue(id,out var p) || p.Seq!=e.Stage || p.Counters.Count!=0 || p.Credited!=null ||
+               q.Step(e.Stage) is not {Type:"talk",Qty:<=1,Kills.Count:0} || q.NextSeq(e.Stage)!=e.Stage+1 ||
+               q.Step(e.Stage+1) is not {Qty:<=1,Kills.Count:0} st || st.Type!=(e.Stage==1?"talk":"unresolved"))
+                return Refuse("talk",id,"wrong-contact-step");
+            var (ok,why,entry)=rules.Talk(log,q,e.Visit.Target.Npc);
+            return ok?new QuestOutcome("talk",id,true,null,entry,false,false,null,[],entry!.Slot)
+                     :Refuse("talk",id,why??"failed");
+        });
+    }
+
+    // Require the physical selection and six marks, the same observed actor and a separate confirmed win.
+    public S.Ack PaglthanWon(Operation op,RouteKey k,PaglthanTalk? pilot,string id,P.Entry? entry,
+                              E.Evidence? evidence,bool enabled=false)
+    {
+        if(!enabled || k?.Quest!=69598 || pilot?.Stage!=2 || !PaglthanSeen(k,pilot) ||
+           string.IsNullOrWhiteSpace(id) || entry?.Registered is not {Stage:3,Cfc:777,Content:77,Zone:938} t ||
+           !SameRoute(op,k,3,t) || evidence?.Marks is not {Length:6} ||
+           !P.SameVictory(t.Session,3,entry,evidence.Verdict,true) ||
+           P.MatchesDisplay(t.Session,3,pilot.Display,true) is not true)
+            return S.Refused("unconfirmed-paglthan-entry");
+        var proof=evidence with {Marks=evidence.Marks.ToArray()};
+        var active=t.Session;
+        if(E.Consistent(active,3,proof,true) is not true)return S.Refused("unconfirmed-paglthan-objectives");
+        return store.Mutate(op,new {kind="paglthan-win",op.CharacterId,active,id,pilot,entry,proof},state=>
+        {
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var prior=AfterContactRecord<QuestOutcome>(state,op,id,PaglthanRequest(op,k,pilot));
+            if(prior is not {Op:"talk",QuestId:69598,Accepted:true,Reward:null,Entry:{Quest:69598,Seq:3}} ||
+               QRules().Catalog.Find(k.Quest) is not { } q || c.ClientQuests is not { } log ||
+               log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=3)
+                return S.Refused("missing-committed-pilot");
+            return S.Victory(op,q,p,active,proof.Verdict,true);
+        });
+    }
+
+    private static bool PaglthanReturned(DirectBack? back)=>
+        back is {Victory:{ArriveAt:4,Evidence.Registered:{Stage:3,Cfc:777,Content:77,Zone:938} t},
+                 Arrival:{Stage:4,SeqZero:0} a,BeforeScene:25,Movies:[2482,2483],MovieEnded:true} &&
+        a==new S.Arrival(t.Session,4,24,1,5020000,130,1,false,true,0);
+
+    public S.Ack PaglthanBack(Operation op,RouteKey k,DirectBack? back,bool enabled=false)
+    {
+        if(!enabled || k?.Quest!=69598 || !PaglthanReturned(back) ||
+           !SameRoute(op,k,4,back!.Victory.Evidence.Registered,back.Victory))
+            return S.Refused("unconfirmed-paglthan-return");
+        return StoryDutyReturned(op,back.Arrival.Session,back.Victory,back.Arrival,true);
+    }
+
+    public QuestOutcome GivePaglthan(Operation op,RouteKey k,DirectBack? back,string id,SceneVisit? report,
+                                   T.Proof? p,bool enabled=false)
+    {
+        if(!enabled || k?.Quest!=69598 || string.IsNullOrWhiteSpace(id) || !PaglthanReturned(back) ||
+           p is not {SeqZero:0,Choice:>=0 and <3} || p.Last!=back!.Victory.Evidence.Registered ||
+           !SameRoute(op,k,255,p.Last,back.Victory,id) || report is not {SeqZero:0} ||
+           !SeenAt(report,k,new(1036376,8680516,130,25),new(26,[],[],[])) ||
+           !T.Allows(op,back.Arrival.Session,QRules().Catalog.Find(k.Quest)!,p,true))
+            return Refuse("complete",k?.Quest??0,"unconfirmed-paglthan-reward");
+        var active=back.Arrival.Session;
+        var arrival=back.Arrival;
+        var checkpoint=back.Victory;
+        return store.Mutate(op,new {kind="paglthan-report",op.CharacterId,active,id,arrival,checkpoint,p,report},state=>
+        {
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            if(!CommittedArrival(state,op,active,id,checkpoint,arrival,255))
+                return Refuse("complete",k.Quest,"unknown-paglthan-arrival");
+            return PayObservedDuty(c,k.Quest,p.Npc,p.Choice);
+        });
+    }
+}
