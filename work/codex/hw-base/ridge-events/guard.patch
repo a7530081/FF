@@ -1,0 +1,11 @@
+diff --git a/src/Reimagined.Runs/RunService.Quests.cs b/src/Reimagined.Runs/RunService.Quests.cs
+--- a/src/Reimagined.Runs/RunService.Quests.cs
++++ b/src/Reimagined.Runs/RunService.Quests.cs
+@@ -82,4 +82,7 @@
+         var rules = QRules();
+         if (rules.Catalog.Find(questId) is not { } q) return Refuse("talk", questId, "unknown-quest");
++        if (questId==67145 && LogOf(career).Active.TryGetValue(questId,out var ridge) &&
++            ridge.Credited?.Any(key=>key<0)==true)
++            return Refuse("talk",questId,"pending-ridge-contact");
+         var (ok, reason, entry) = rules.Talk(LogOf(career), q, npc);
+         return ok ? new QuestOutcome("talk", questId, true, null, entry, false, false, null, [], entry!.Slot) : Refuse("talk", questId, reason ?? "refused");

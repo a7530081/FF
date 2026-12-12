@@ -1,0 +1,93 @@
+diff --git a/src/Reimagined.Runs/EventRidge.cs b/src/Reimagined.Runs/EventRidge.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/EventRidge.cs
+@@ -0,0 +1,88 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public sealed record RidgeEvent(RouteKey Key,string Token,int Area,int Stage,int Range,int Slot,
++        int Actor,int Level,int AL,bool? PriorFlag,bool? Confirmed,bool? Cancelled,
++        int? Choice=null,int? Scene=null,bool? ReportReady=null,int? Menu=null,int? Zero=null);
++
++    // Key.Attempt denotes a unique encounter for this character, including the trigger.
++    public QuestOutcome Ridge(Operation op,RidgeEvent e,Func<RouteKey,RidgeEvent?>? authority,bool enabled=false)
++    {
++        var k=e.Key;
++        QuestOutcome No()=>Refuse("ridge",k.Quest,"missing-proof");
++        if(!enabled || k.Quest is not (67145 or 67146 or 67147) || k.Attempt<=0 || op.OwnerId!=k.Owner ||
++           op.CharacterId!=k.Actor || string.IsNullOrWhiteSpace(k.Owner) || string.IsNullOrWhiteSpace(k.Actor) ||
++           e.Token!=op.Id || string.IsNullOrWhiteSpace(op.Id) || e.Area!=398 ||
++           e.Confirmed!=true || e.Cancelled!=false)return No();
++        int stage=e.Stage;
++        var (npc,level,scene)=k.Quest switch {
++            67145=>(1011916,5796581,8),67146=>(2005489,5856306,19),_=>(1012625,5856255,21)};
++        (int range,int slot,(int actor,int place)[] targets) row=(k.Quest,stage) switch {
++            (67145,1)=>(5856636,2,[]),
++            (67145,2)=>(5856636,-2,[]),
++            (67146,2)=>(5864375,7,[(4367,5864380),(4367,5864381),(4368,5864382)]),
++            (67146,3)=>(5864376,13,[(4365,5864383),(4364,5864384)]),
++            (67147,2)=>(5864385,5,[(4364,5864387),(4366,5864388),(4369,5864389),(4369,5930379)]),
++            (67147,3)=>(5864386,11,[(4364,5864390),(4366,5864391),(4369,5864392),(4369,5864393)]),
++            _=>(0,0,[])
++        };
++        var (range,slot,targets)=row;
++        bool arrival=k.Quest==67145;
++        if(range==0 || e.Range!=range || (stage!=1 && e.Zero!=null))return No();
++        return store.Mutate(op,new{kind="ridge-proof",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++                p.Seq!=stage || QRules().Catalog.Find(k.Quest) is not {} q ||
++                q.Step(stage)?.Type!=(arrival && stage==2?"talk":"unresolved") ||
++                q.NextSeq(stage)!=(stage==(arrival?2:3)?255:stage+1) ||
++                p.Counters.GetValueOrDefault("UI8AL")!=e.AL || authority?.Invoke(k)!=e)return No();
++            var seen=p.Credited??[];
++            if(e.Choice is int choice){
++                if(stage!=(arrival?2:3) || e.Slot!=-1 || e.Actor!=npc || e.Level!=level ||
++                   e.PriorFlag!=null || e.ReportReady!=true || e.Scene!=scene || e.AL!=targets.Length ||
++                   (k.Quest==67146? e.Menu is not (>=1 and <=4):e.Menu!=null) ||
++                   !seen.SetEquals(targets.Select(x=>(long)x.place).Append(-k.Attempt).Append(range)))return No();
++                var copy=new QuestProgress{Slot=p.Slot,Seq=p.Seq,Flags=p.Flags,AcceptJob=p.AcceptJob};
++                QuestRules.Advance(q,copy);
++                log.Active[k.Quest]=copy;
++                var outcome=PayRidge(c,k.Quest,npc,choice,true);
++                if(!outcome.Cleared)log.Active[k.Quest]=p;
++                return outcome;
++            }
++            if(e.Scene!=null || e.ReportReady!=null || e.Menu!=null)return No();
++            if(arrival){
++                if(e.PriorFlag!=false || e.AL!=0)return No();
++                if(stage==1){
++                    var w=new TerritoryDispatch.Witness(k.Owner,k.Quest,1,k.Attempt,e.Slot,e.Zero,e.Confirmed,e.Actor,1,e.Area,null,null);
++                    if(e.Level!=range || TerritoryDispatch.Query(k.Owner,k.Quest,1,k.Attempt,w,true)!=true)return No();
++                    QuestRules.Advance(q,p);
++                    seen=[-k.Attempt];
++                }else{
++                    if(!seen.SetEquals([-k.Attempt]) || e.Actor!=1012612 || e.Level!=5856209 || e.Slot!=3 ||
++                       !q.Step(2)!.TargetNpcs.Contains(e.Actor))return No();
++                    seen.Add(range);
++                }
++            }else if(e.Slot==slot){
++                if(e.PriorFlag!=false || e.Actor!=5000000 || e.Level!=range || e.AL!=0 ||
++                   (stage==2?seen.Count!=0:!seen.SetEquals([-k.Attempt])))return No();
++                seen.Add(-k.Attempt);seen.Add(range);
++            }else{
++                int index=e.Slot-slot-1;
++                if(e.Slot<=slot || index<0 || index>=targets.Length || e.PriorFlag!=null ||
++                   targets[index]!=(e.Actor,e.Level) || !seen.Contains(-k.Attempt) || !seen.Contains(range) ||
++                   seen.Count!=2+e.AL || e.AL>=targets.Length ||
++                   seen.Any(x=>x!=-k.Attempt && x!=range && !targets.Any(t=>t.place==x)) ||
++                   !seen.Add(e.Level))return No();
++                p.Counters["UI8AL"]=e.AL+1;
++                if(stage==2 && e.AL+1==targets.Length){
++                    QuestRules.Advance(q,p);
++                    seen=[-k.Attempt];
++                }
++            }
++            p.Credited=seen;
++            return new QuestOutcome("ridge",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++    }
++}
