@@ -1,0 +1,81 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    public sealed record MountainPassStep(int Stage,string Kind,SceneActor Actor,int[] Scenes,SceneActor[] Bound,
+        int[] Made,int[] Movies,bool HasBranch,bool Arrival,bool Gate,bool Menu,int Choices);
+    public sealed record MountainPassPath(int Id,int Level,int Factor,int Prior,int Gil,int[] Fixed,MountainPassStep[] Steps);
+    private static MountainPassPath? MountainPass(int n)=>n switch {
+        __ROWS__
+        _=>null
+    };
+    public sealed record MountainPassObservation(RouteKey Key,int Stage,SceneActor Actor,bool? Eligible,bool? Success,
+        bool? Cancelled,bool? Arrived,int[] Scenes,int[] Films,int? AL,bool? Flag,bool? Yes,int? Answer,int? Choice,
+        bool? Completed,bool? Reward,bool? Found);
+    private Func<RouteKey,int,MountainPassObservation?>? mountainpassHost;
+    public void AttachMountainPass(Func<RouteKey,int,MountainPassObservation?> source)=>mountainpassHost=source;
+    public sealed record Crossing(RouteKey Key,int Stage,int Area,bool? Returned,bool? Passed,
+        int Status,bool? ActiveThroughout,int BH,int AL);
+    private Func<RouteKey,Crossing?>? crossingHost;
+    public void AttachCrossing(Func<RouteKey,Crossing?> source)=>crossingHost=source;
+    // Null means that the native callback delegates or the observation is incomplete.
+    public static bool? PassRange(int area,int stage,int level,bool? mounted,bool? bit1,bool? bit2,bool? status,bool enabled=false)
+    {
+        if(!enabled || area!=816 || stage!=4)return null;
+        return level switch {
+            7955774 when mounted==true=>false,
+            7955793 or 7955811 or 7955815 when bit1.HasValue && bit2.HasValue=>bit1.Value && !bit2.Value,
+            7955818 or 7955819 or 7955821 when status.HasValue=>!status.Value,
+            _=>null
+        };
+    }
+    public QuestOutcome MountainPassVisit(Operation op,RouteKey k,int stage,SceneVisit? v,int? answer=null,int? choice=null,bool enabled=false)
+    {
+        if(!enabled || k==null || MountainPass(k.Quest) is not { } path || !SameRoute(op,k,stage) ||
+           path.Steps.SingleOrDefault(s=>s.Stage==stage) is not { } s ||
+           v==null || v.SeqZero!=(path.Steps[0].HasBranch?0:(int?)null) ||
+           !SeenAt(v,k,s.Actor,new(s.Scenes[^1],s.Bound,s.Made,s.Movies)) ||
+           mountainpassHost?.Invoke(k,stage) is not {Eligible:true,Success:true,Cancelled:false,Arrived:true,
+             Scenes:not null,Films:not null} r ||
+           r.Key!=k || r.Stage!=stage || r.Actor!=s.Actor || !r.Scenes.SequenceEqual(s.Scenes) ||
+           !r.Films.SequenceEqual(s.Movies) || r.Found!=(stage==4?true:(bool?)null) ||
+           (s.HasBranch && !s.Arrival && stage!=255 ? r is not {AL:0,Flag:false} : r is not {AL:null,Flag:null}) ||
+           r.Yes!=(s.Gate?true:(bool?)null) || r.Answer!=answer || (s.Menu?answer==null || answer<1 || answer>s.Choices:answer!=null) ||
+           r.Choice!=choice || (stage==255 ? r is not {Reward:true,Completed:true} || choice!=-1
+             : r is not {Reward:null,Completed:null,Choice:null}) ||
+           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all",Rewards:{OptionalItems.Count:0}} q ||
+           q.Level!=path.Level || q.Rewards.ExpFactor!=path.Factor || !q.Previous.SequenceEqual([path.Prior]) || q.Rewards.Gil!=path.Gil ||
+           !q.Rewards.Items.SequenceEqual(path.Fixed.Select(x=>new QuestRewardItemDef(x,1))) ||
+           path.Fixed.Any(x=>ItemRules().Items.Find(x) is not {CanHq:false}))
+            return Refuse("talk",k?.Quest??0,"unconfirmed-mountainpass");
+        if(stage==0)return QuestAccept(op,k.Quest,s.Actor.Npc);
+        if(stage==255)return QuestComplete(op,k.Quest,s.Actor.Npc,choice!.Value);
+        if(s.Kind=="talk")return store.Mutate(op,new {kind="dusk-talk",op.CharacterId,k,stage,v,answer},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
+               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage ||
+               q.NextSeq(stage)!=path.Steps[Array.IndexOf(path.Steps,s)+1].Stage)
+                return Refuse("talk",k.Quest,"wrong-sequence");
+            var (ok,reason,entry)=QRules().Talk(log,q,s.Actor.Npc);
+            return ok?new QuestOutcome("talk",k.Quest,true,null,entry,false,false,null,[],entry!.Slot)
+                :Refuse("talk",k.Quest,reason??"refused");
+        });
+        if(s.Kind!="unresolved" || !(s.Arrival || stage is 2 or 4))
+            return Refuse("talk",k.Quest,"unexpected-stage");
+        var passage=stage==4?crossingHost?.Invoke(k):null;
+        if(stage==4 && (passage is not {Stage:4,Area:816,Returned:true,Passed:true,Status:1151,ActiveThroughout:true,BH:1,AL:1} || passage.Key!=k))
+            return Refuse("talk",k.Quest,"unverified-passage");
+        return store.Mutate(op,new {kind="mountainpass-transition",op.CharacterId,k,stage,v,r,passage},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            int next=path.Steps[Array.IndexOf(path.Steps,s)+1].Stage;
+            if(c.ClientQuests is not { } log || log.Completed.Contains(k.Quest) ||
+               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage || p.Counters.Count!=0 || p.Credited!=null ||
+               q.Step(stage) is not {Type:"unresolved",QuestBattleId:0,Qty:<=1,Kills.Count:0} step ||
+               (!s.Arrival && !step.TargetNpcs.Contains(s.Actor.Npc)) || q.NextSeq(stage)!=next)
+                return Refuse("talk",k.Quest,"stale-mountainpass");
+            p.Seq=next;
+            return new QuestOutcome("talk",k.Quest,true,null,QuestRules.View(k.Quest,p),false,false,null,[],p.Slot);
+        });
+    }
+}
