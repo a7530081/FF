@@ -235,3 +235,4 @@ Quests 55/55、Python 67/67、61/61、12/12，四組戰鬥樣本同 09。清單 
 24 E：蒼天首發 94 份關閉的定義提案經正式載入器驗證 94/94，ARR 56/56；首發與後續共 14 場候選資料重建兩次一致。詳見 hw-base/01-definitions/ 與 hw-base/duty-candidates/。
 24 B 補驗：CFC 6 已重播現代 Base 與 66337/2→3；CFC 11、57 已驗同場尾王實例與重送拒絕。宿主僅傳名稱會認錯同名實例，正式登錄仍待 Claude Code 整合。另已逐筆核對 68 個前端門檻，35 個正式規則走到回報。
 24 B：CFC8 已在 80 個落地實例中辨認尾王 3977791；6、8、11、57 共用死亡檢查均只推進一次。58、61、830 仍分別有 3、3、49 個候選入口。見 round2-duties/final-binding 與 entrance-audit。
+25 1.2：重跑入口稽核，58、61、830 各有 3、3、49 個候選。首次入場逐場要記錄的實例與區域見 arr-base/round2-duties/entrance-audit/README.md。
