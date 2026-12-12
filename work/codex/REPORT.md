@@ -1155,3 +1155,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [67137 返程證據](hw-base/67137-return/STATUS.md)　串核 7 段、37 場景、5 個 HQ 選項。
 
 [三戰四次到區](hw-base/battle-returns/STATUS.md)　117 項合成檢查含 104 次拒絕、四次段落推進。
+
+[gap-unlock-2](takeover2/gap-unlock-2/STATUS.md)　20 件來源核對，四份定義明列停用，六份資料試套通過。

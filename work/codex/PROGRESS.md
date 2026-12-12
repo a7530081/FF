@@ -392,3 +392,4 @@
 |67131 兩處張望守衛|合成通過，實機 OPEN|[67131 張望](hw-base/67131-look/STATUS.md)|
 |67137 兩次到區|已交靜態核對，實機 OPEN|[67137 返程證據](hw-base/67137-return/STATUS.md)|
 |三場任務戰鬥返程|合成通過，實機 OPEN|[三戰四次到區](hw-base/battle-returns/STATUS.md)|
+|26 第三波 gap-unlock-2|靜態核對，實機 OPEN|[gap-unlock-2](takeover2/gap-unlock-2/STATUS.md)|
