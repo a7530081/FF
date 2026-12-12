@@ -1,0 +1,96 @@
+diff --git a/src/Reimagined.Runs/BattleTransition.cs b/src/Reimagined.Runs/BattleTransition.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/BattleTransition.cs
+@@ -0,0 +1,91 @@
++namespace Reimagined.Runs;
++
++// Optional battle-step projection only. No entry registration, teleport or payout.
++public static class BattleTransition
++{
++    public sealed record Plan(int Quest,int Stage,int Next,string Kind,int Target,int Scene,string Family,int Content,int Cfc,int Area);
++    public static Plan? Find(int id)=>id switch {
++        67124=>new(67124,1,2,"interact-eobj",2005408,3,"DIRECTOR_RESULT_ID_QUEST_BATTLE_1",111,416,479),
++        67131=>new(67131,3,4,"talk",1012366,6,"DIRECTOR_RESULT_ID_QUEST_BATTLE_1",104,395,455),
++        67137=>new(67137,1,2,"talk",1013028,8,"DIRECTOR_RESULT_ID_QUEST_BATTLE_1",106,400,460),
++        67180=>new(67180,2,255,"unresolved",0,10,"DIRECTOR_RESULT_ID_QUEST_BATTLE_1",107,401,461),
++        67193=>new(67193,1,2,"unresolved",1012416,4,"DIRECTOR_RESULT_ID_QUEST_BATTLE_1",112,422,485),
++        67203=>new(67203,3,255,"unresolved",1012827,15,"DIRECTOR_RESULT_ID_QUEST_BATTLE_1",110,399,459),
++        67699=>new(67699,1,2,"talk",1016034,6,"DIRECTOR_RESULT_ID_QUEST_BATTLE_1",150,441,513),
++        67775=>new(67775,2,3,"unresolved",1016587,13,"DIRECTOR_RESULT_ID_INSTANCE_CONTENT",5001,167,533),
++        67885=>new(67885,2,3,"solo-duty-entry",1017764,5,"DIRECTOR_RESULT_ID_INSTANCE_CONTENT",5003,194,592),
++        67894=>new(67894,1,2,"solo-duty-entry",1018044,9,"DIRECTOR_RESULT_ID_INSTANCE_CONTENT",5004,222,633),
++        67999=>new(67999,1,2,"talk",1020399,6,"DIRECTOR_RESULT_ID_QUEST_BATTLE_1",155,464,659),
++        68010=>new(68010,4,5,"solo-duty-entry",1020475,13,"DIRECTOR_RESULT_ID_INSTANCE_CONTENT",5005,237,665),
++        68034=>new(68034,2,3,"talk",1020056,7,"DIRECTOR_RESULT_ID_QUEST_BATTLE_1",163,465,685),
++        68051=>new(68051,3,4,"solo-duty-entry",1020539,38,"DIRECTOR_RESULT_ID_INSTANCE_CONTENT",5008,246,688),
++        68064=>new(68064,4,5,"talk",1020559,19,"DIRECTOR_RESULT_ID_QUEST_BATTLE_1",160,466,671),
++        68085=>new(68085,1,2,"talk",1021705,7,"DIRECTOR_RESULT_ID_QUEST_BATTLE_1",158,467,686),
++        68086=>new(68086,4,5,"solo-duty-entry",1021716,13,"DIRECTOR_RESULT_ID_INSTANCE_CONTENT",5017,269,684),
++        68508=>new(68508,3,4,"solo-duty-entry",1024066,11,"DIRECTOR_RESULT_ID_INSTANCE_CONTENT",5024,282,403),
++        68560=>new(68560,2,3,"talk",1024822,8,"DIRECTOR_RESULT_ID_QUEST_BATTLE_1",181,472,757),
++        68563=>new(68563,3,4,"talk",1024986,8,"DIRECTOR_RESULT_ID_QUEST_BATTLE_1",178,469,634),
++        68612=>new(68612,1,2,"solo-duty-entry",2009467,6,"DIRECTOR_RESULT_ID_INSTANCE_CONTENT",5025,582,769),
++        68683=>new(68683,4,5,"solo-duty-entry",2009591,14,"DIRECTOR_RESULT_ID_INSTANCE_CONTENT",5026,609,797),
++        68721=>new(68721,1,2,"solo-duty-entry",1026845,2,"DIRECTOR_RESULT_ID_INSTANCE_CONTENT",5028,648,830),
++        68841=>new(68841,4,5,"talk",1028955,31,"DIRECTOR_RESULT_ID_QUEST_BATTLE_1",185,662,861),
++        68873=>new(68873,1,2,"solo-duty-entry",1029243,3,"DIRECTOR_RESULT_ID_INSTANCE_CONTENT",5032,681,859),
++        69142=>new(69142,4,5,"talk",1029599,7,"DIRECTOR_RESULT_ID_QUEST_BATTLE_1",186,663,862),
++        69155=>new(69155,2,3,"solo-duty-entry",1029771,16,"DIRECTOR_RESULT_ID_INSTANCE_CONTENT",5031,680,860),
++        69167=>new(69167,1,2,"talk",1030179,14,"DIRECTOR_RESULT_ID_QUEST_BATTLE_1",191,664,863),
++        69218=>new(69218,2,3,"solo-duty-entry",1032081,9,"DIRECTOR_RESULT_ID_INSTANCE_CONTENT",5035,702,893),
++        69301=>new(69301,2,3,"solo-duty-entry",1032509,11,"DIRECTOR_RESULT_ID_INSTANCE_CONTENT",5038,724,914),
++        69311=>new(69311,3,4,"solo-duty-entry",2011085,9,"DIRECTOR_RESULT_ID_INSTANCE_CONTENT",5041,743,932),
++        69551=>new(69551,2,3,"solo-duty-entry",1035401,11,"DIRECTOR_RESULT_ID_INSTANCE_CONTENT",5042,764,954),
++        69602=>new(69602,2,3,"solo-duty-entry",1036441,12,"DIRECTOR_RESULT_ID_INSTANCE_CONTENT",5044,780,977),
++        69919=>new(69919,1,2,"solo-duty-entry",1038825,3,"DIRECTOR_RESULT_ID_INSTANCE_CONTENT",5051,812,1010),
++        69930=>new(69930,1,2,"solo-duty-entry",1039932,5,"DIRECTOR_RESULT_ID_INSTANCE_CONTENT",5045,793,1011),
++        69968=>new(69968,2,3,"solo-duty-entry",1040129,4,"DIRECTOR_RESULT_ID_INSTANCE_CONTENT",5046,795,1014),
++        69975=>new(69975,1,2,"solo-duty-entry",1039668,3,"DIRECTOR_RESULT_ID_INSTANCE_CONTENT",5049,804,1012),
++        70130=>new(70130,3,4,"solo-duty-entry",1043808,13,"DIRECTOR_RESULT_ID_INSTANCE_CONTENT",5062,874,1091),
++        70209=>new(70209,1,2,"solo-duty-entry",1044257,11,"DIRECTOR_RESULT_ID_INSTANCE_CONTENT",5065,910,1120),
++        70288=>new(70288,1,2,"solo-duty-entry",1045695,5,"DIRECTOR_RESULT_ID_INSTANCE_CONTENT",5067,960,1177),
++        70419=>new(70419,2,3,"solo-duty-entry",1046681,4,"DIRECTOR_RESULT_ID_INSTANCE_CONTENT",5068,828,1210),
++        70438=>new(70438,1,2,"solo-duty-entry",1047570,2,"DIRECTOR_RESULT_ID_INSTANCE_CONTENT",5070,983,1211),
++        70444=>new(70444,3,4,"solo-duty-entry",1047682,8,"DIRECTOR_RESULT_ID_INSTANCE_CONTENT",5069,982,1212),
++        70478=>new(70478,2,3,"unresolved",1048122,6,"DIRECTOR_RESULT_ID_INSTANCE_CONTENT",5075,998,1213),
++        70785=>new(70785,1,2,"solo-duty-entry",1052248,4,"DIRECTOR_RESULT_ID_INSTANCE_CONTENT",5081,1009,1244),
++        _=>null
++    };
++    public sealed record Look(int Listener,int Slot,int Area,int Range,int Emote,bool? Active,bool? Inside,int? AL,bool? Flag);
++    public sealed record Event(RunService.RouteKey Key,int Stage,int Target,int Scene,string Family,int Content,int Cfc,int Area,
++        long Instance,string Confirmation,string Result,bool? Active,bool? Dispatched,bool? Confirmed,bool? Cancelled,
++        bool? Won,bool? Completed,int? DirectorArgument,Look? Trigger);
++    // Use this projection in the ordinary interaction dispatcher before routing a battle.
++    public static QuestDef Protect(QuestDef q,bool enabled=false)
++    {
++        if(!enabled || Find(q.Id) is not {} p)return q;
++        return q with {Steps=q.Steps.Select(s=>s.Seq==p.Stage?
++            s with {Type="solo-duty-entry"}:s).ToArray()};
++    }
++    // The caller must resolve the route and current instance under the host's transaction.
++    public static QuestEntry? Apply(QuestRules rules,ClientQuestLog log,RunService.RouteKey key,
++        Event? observed,Func<RunService.RouteKey,Event?>? current,bool enabled=false)
++    {
++        if(!enabled || key==null || key.Attempt<=0 || string.IsNullOrWhiteSpace(key.Owner) ||
++            string.IsNullOrWhiteSpace(key.Actor) || Find(key.Quest) is not {} p ||
++            observed is not {Active:true,Dispatched:true,Confirmed:true,Cancelled:false,Won:true,Completed:true,Instance:>0} e ||
++            e.Key!=key || e.Stage!=p.Stage || e.Target!=p.Target || e.Scene!=p.Scene ||
++            e.Family!=p.Family || e.Content!=p.Content || e.Area!=p.Area || e.Cfc!=p.Cfc ||
++            string.IsNullOrWhiteSpace(e.Confirmation) || string.IsNullOrWhiteSpace(e.Result) || e.Confirmation==e.Result ||
++            e.DirectorArgument!=(p.Family=="DIRECTOR_RESULT_ID_INSTANCE_CONTENT"?p.Content:(int?)null) ||
++            (p.Quest==67180 ? e.Trigger is not {Listener:5010000,Slot:7,Area:401,Range:5859634,Emote:22,
++                Active:true,Inside:true,AL:0,Flag:false} : e.Trigger!=null))return null;
++        if(rules.Catalog.Find(p.Quest) is not {} q || log.Completed.Contains(p.Quest) ||
++            !log.Active.TryGetValue(p.Quest,out var progress) || progress.Seq!=p.Stage ||
++            q.NextSeq(p.Stage)!=p.Next || q.Step(p.Stage) is not {} st || st.Type!=p.Kind ||
++            !q.QuestBattleIds.SequenceEqual([p.Content]) || (st.QuestBattleId!=0 && st.QuestBattleId!=p.Content) ||
++            !st.TargetNpcs.Concat(st.TargetEobjs).SequenceEqual(p.Target==0?Array.Empty<int>():new[]{p.Target}) ||
++            current?.Invoke(key)!=e)return null;
++        // Family and exact content were checked above, then use the common in-memory step transition.
++        var local=q with {Steps=q.Steps.Select(x=>x.Seq==p.Stage?
++            x with {Type="quest-battle",QuestBattleId=p.Content}:x).ToArray()};
++        var result=rules.BattleResult(log,local,p.Content,true);
++        return result.Ok?result.Entry:null;
++    }
++}

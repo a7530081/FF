@@ -1,0 +1,47 @@
+namespace Reimagined.Runs;
+
+// Optional battle-step projection only. No entry registration, teleport or payout.
+public static class BattleTransition
+{
+    public sealed record Plan(int Quest,int Stage,int Next,string Kind,int Target,int Scene,string Family,int Content,int Cfc,int Area);
+    public static Plan? Find(int id)=>id switch {
+__ROWS__
+        _=>null
+    };
+    public sealed record Look(int Listener,int Slot,int Area,int Range,int Emote,bool? Active,bool? Inside,int? AL,bool? Flag);
+    public sealed record Event(RunService.RouteKey Key,int Stage,int Target,int Scene,string Family,int Content,int Cfc,int Area,
+        long Instance,string Confirmation,string Result,bool? Active,bool? Dispatched,bool? Confirmed,bool? Cancelled,
+        bool? Won,bool? Completed,int? DirectorArgument,Look? Trigger);
+    // Use this projection in the ordinary interaction dispatcher before routing a battle.
+    public static QuestDef Protect(QuestDef q,bool enabled=false)
+    {
+        if(!enabled || Find(q.Id) is not {} p)return q;
+        return q with {Steps=q.Steps.Select(s=>s.Seq==p.Stage?
+            s with {Type="solo-duty-entry"}:s).ToArray()};
+    }
+    // The caller must resolve the route and current instance under the host's transaction.
+    public static QuestEntry? Apply(QuestRules rules,ClientQuestLog log,RunService.RouteKey key,
+        Event? observed,Func<RunService.RouteKey,Event?>? current,bool enabled=false)
+    {
+        if(!enabled || key==null || key.Attempt<=0 || string.IsNullOrWhiteSpace(key.Owner) ||
+            string.IsNullOrWhiteSpace(key.Actor) || Find(key.Quest) is not {} p ||
+            observed is not {Active:true,Dispatched:true,Confirmed:true,Cancelled:false,Won:true,Completed:true,Instance:>0} e ||
+            e.Key!=key || e.Stage!=p.Stage || e.Target!=p.Target || e.Scene!=p.Scene ||
+            e.Family!=p.Family || e.Content!=p.Content || e.Area!=p.Area || e.Cfc!=p.Cfc ||
+            string.IsNullOrWhiteSpace(e.Confirmation) || string.IsNullOrWhiteSpace(e.Result) || e.Confirmation==e.Result ||
+            e.DirectorArgument!=(p.Family=="DIRECTOR_RESULT_ID_INSTANCE_CONTENT"?p.Content:(int?)null) ||
+            (p.Quest==67180 ? e.Trigger is not {Listener:5010000,Slot:7,Area:401,Range:5859634,Emote:22,
+                Active:true,Inside:true,AL:0,Flag:false} : e.Trigger!=null))return null;
+        if(rules.Catalog.Find(p.Quest) is not {} q || log.Completed.Contains(p.Quest) ||
+            !log.Active.TryGetValue(p.Quest,out var progress) || progress.Seq!=p.Stage ||
+            q.NextSeq(p.Stage)!=p.Next || q.Step(p.Stage) is not {} st || st.Type!=p.Kind ||
+            !q.QuestBattleIds.SequenceEqual([p.Content]) || (st.QuestBattleId!=0 && st.QuestBattleId!=p.Content) ||
+            !st.TargetNpcs.Concat(st.TargetEobjs).SequenceEqual(p.Target==0?Array.Empty<int>():new[]{p.Target}) ||
+            current?.Invoke(key)!=e)return null;
+        // Family and exact content were checked above, then use the common in-memory step transition.
+        var local=q with {Steps=q.Steps.Select(x=>x.Seq==p.Stage?
+            x with {Type="quest-battle",QuestBattleId=p.Content}:x).ToArray()};
+        var result=rules.BattleResult(log,local,p.Content,true);
+        return result.Ok?result.Entry:null;
+    }
+}
