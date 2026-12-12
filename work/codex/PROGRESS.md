@@ -141,3 +141,4 @@
 |41 件入場前置及標點|已交離線驗證，實機 OPEN|[41 件前段與下一站](expansion-handoff/remaining-intros/STATUS.md)|
 |曉月 70065 接取|已交靜態核對，實機 OPEN|[海底遺跡群](ew-base/70065-intro/STATUS.md)|
 |黃金 70427 接取|已交靜態核對，實機 OPEN|[祭司長固伏魯](dt-base/70427-intro/STATUS.md)|
+|蒼天 67153 接取與等待|已交靜態核對，實機 OPEN|[翻越靈峰](hw-base/67153-intro/STATUS.md)|
