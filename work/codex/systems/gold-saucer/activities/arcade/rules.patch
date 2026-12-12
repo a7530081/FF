@@ -1,0 +1,25 @@
+diff --git a/arcade.py b/arcade.py
+new file mode 100644
+--- /dev/null
++++ b/arcade.py
+@@ -0,0 +1,20 @@
++"""TC arcade round results. Hit classification is supplied by the measured game side."""
++def award(machine,result):
++    if machine=="怪物投籃":
++        if type(result) is not int or result < 1: raise ValueError("score")
++        return 50 if result>=5 else 30 if result>=3 else 20
++    if machine=="莫古抓球機":
++        return {"大球":10,"小球":25}[result]
++    if machine in ("強襲水晶塔","重擊伽美什"):
++        return {"打得好":10,"打得漂亮":15,"全力一擊":25}[result]
++    raise ValueError("unsupported award")
++
++def mining_attempts(difficulty):
++    return {"泰坦":4,"毛爾波爾":5,"仙人掌怪":6}[difficulty]
++
++def logging_speed(difficulty):
++    return {"泰坦":"非常快","毛爾波爾":"快","仙人掌怪":"慢"}[difficulty]
++
++def exhausted_gauge(remaining):
++    if type(remaining) is not int or remaining<0: raise ValueError("gauge")
++    return remaining==0
