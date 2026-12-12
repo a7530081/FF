@@ -1,0 +1,12 @@
+diff --git a/work/codex/hw-base/optional-quests/project.py b/work/codex/hw-base/optional-quests/project.py
+--- a/work/codex/hw-base/optional-quests/project.py
++++ b/work/codex/hw-base/optional-quests/project.py
+@@ -44,3 +44,8 @@
+ def existing():
+     catalogs=jobs.existing_catalogs()
++    # An opt-in route is not a replacement for the canonical optional definition.
++    overlay="work/codex/hw-base/relic-first-step/relic.patch"
++    if 67748 in catalogs:
++        catalogs[67748].discard(overlay)
++        if not catalogs[67748]:del catalogs[67748]
+     for row in read(WORK/"expansion-handoff/job-quests/scope.json"):
