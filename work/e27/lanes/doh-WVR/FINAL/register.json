@@ -1,0 +1,655 @@
+{
+ "schema": "e27-doh-WVR-register/1",
+ "lane": "doh-WVR",
+ "status": "INERT until an integrator merges `register` (these are playable.json-shaped entries) and copies scenes/<id>.json into data/original-client/quests/scenes/. Nothing in the repo enumerates this folder (grep in the lane STATUS).",
+ "servedCapabilities": [
+  "guild-join",
+  "scene-zone-move",
+  "hand-over",
+  "cutscene"
+ ],
+ "register": [
+  {
+   "questId": 65725,
+   "name": "如何加入裁縫師行會",
+   "nativeId": "ClsWvr001_00189",
+   "level": 1,
+   "genre": "",
+   "groups": [
+    "doh:WVR"
+   ],
+   "requirements": {
+    "categoryName": "所有職業",
+    "categoryId": 1,
+    "previous": [],
+    "previousJoin": "all",
+    "evidence": "client-sheet",
+    "classJobUnlock": 0,
+    "startClassJobId": null,
+    "classJobUnlockNote": "client-sheet Quest.ClassJobUnlock = 0 for 65725 (ROG 65637 has 29): the rules unlock no class here; the WVR class itself is CLASSJOB param 13 of 66070"
+   },
+   "issuer": {
+    "enpcBaseId": 1002283,
+    "name": "瑪隆妮",
+    "territoryId": 131,
+    "levelRow": 3643128,
+    "position": [
+     134.905,
+     7.592,
+     98.039
+    ],
+    "evidence": "client-sheet"
+   },
+   "receiver": {
+    "enpcBaseId": 1002283,
+    "name": "瑪隆妮",
+    "territoryId": 131,
+    "levelRow": 3643128,
+    "position": [
+     134.905,
+     7.592,
+     98.039
+    ],
+    "evidence": "INFERRED"
+   },
+   "steps": [
+    {
+     "seq": 0,
+     "type": "guild-join-dialogue",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1002283,
+       "name": "瑪隆妮",
+       "territoryId": 131,
+       "levelRow": 3643128,
+       "position": [
+        134.905,
+        7.592,
+        98.039
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 0,
+       "offer": false,
+       "accepted": false,
+       "reward": false,
+       "completed": false
+      }
+     ],
+     "interactions": [
+      {
+       "actorId": 1002283,
+       "actorName": "瑪隆妮",
+       "trigger": "talk-issuer",
+       "headScene": 0,
+       "confidence": "order-dp",
+       "playPlan": [
+        {
+         "scene": 0,
+         "playAfter": null,
+         "when": null
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": false,
+       "tradeItems": [],
+       "startsQuestBattle": null,
+       "completesStep": true
+      }
+     ],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": null
+    }
+   ],
+   "rewards": {
+    "gil": 0,
+    "expFactor": 0,
+    "expAmount": null,
+    "items": [],
+    "optionalItems": [],
+    "systemRewards": [],
+    "evidence": "client-sheet"
+   },
+   "sceneDispatch": "incomplete",
+   "clientEvidenceComplete": false,
+   "routeOrder": null,
+   "questBattles": [],
+   "instances": [],
+   "capabilities": [
+    "guild-join"
+   ],
+   "tier": "A",
+   "sceneMapFile": "scenes/65725.json",
+   "sceneSchema": 2,
+   "gates": [
+    "steps [0] are mapped by order alone (order-dp): measure in the client first"
+   ],
+   "e27": {
+    "status": "registrable",
+    "capabilitiesNeeded": [
+     "guild-join"
+    ],
+    "servedBy": "event_flow.SUPPORTED_CAPABILITIES / ClientQuests.FrontServedCapabilities",
+    "luaFacts": {
+     "questParams": {},
+     "trade": {
+      "getListenItems": [],
+      "getNpcTradeItemInfo": [],
+      "getNumOfItems": [],
+      "npcTrade": []
+     },
+     "scenes": [
+      {
+       "scene": 0,
+       "roles": [
+        "yesno"
+       ],
+       "talkLines": 24,
+       "returns": [
+        {
+         "cond": null,
+         "args": "[{\"select\": {\"if\": \"0 <= p1:GetClassLevel(CLASS_JOB_WEAVER)\", \"then\": {\"result\": 8}, \"else\": false}}]"
+        },
+        {
+         "cond": null,
+         "args": "[]"
+        }
+       ]
+      }
+     ]
+    },
+    "npcPresence": {},
+    "open": [
+     "no client evidence for this quest (docs/original-client-quests coverage: liveVerified null)",
+     "OPEN 65725: Quest.ClassJobUnlock 0 and job-quests.json guildJoinQuest null: the rules unlock no class; nothing but the Completed flag changes",
+     "OPEN 66070: its reward scene carries CLASSJOB 13 / UNLOCK_IMAGE_CLASS_WVR 49 / UNLOCK_RECIPE_BOOK 17 / GEARSET_UNLOCK 1905; WVR is not a ClassJobIds entry, so the server applies only gil 115, exp factor 100 and item 風化縫針 x1; what the client does on the class-change YesNo answer is unmeasured"
+    ]
+   }
+  },
+  {
+   "questId": 66070,
+   "name": "秀麗的裁縫師雷多倫特・羅斯",
+   "nativeId": "ClsWvr011_00534",
+   "level": 1,
+   "genre": "裁縫師任務",
+   "groups": [
+    "doh:WVR"
+   ],
+   "requirements": {
+    "categoryName": "所有職業",
+    "categoryId": 1,
+    "startClassJobId": null,
+    "previous": [
+     65725
+    ],
+    "previousJoin": "all",
+    "evidence": "client-sheet"
+   },
+   "issuer": {
+    "enpcBaseId": 1002283,
+    "name": "瑪隆妮",
+    "territoryId": 131,
+    "levelRow": 3643128,
+    "position": [
+     134.905,
+     7.592,
+     98.039
+    ],
+    "evidence": "client-sheet"
+   },
+   "receiver": {
+    "enpcBaseId": 1003818,
+    "name": "雷多倫特・羅斯",
+    "territoryId": 131,
+    "levelRow": 3947407,
+    "position": [
+     157.366,
+     7.767,
+     98.924
+    ],
+    "evidence": "client-sheet"
+   },
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1002283,
+       "name": "瑪隆妮",
+       "territoryId": 131,
+       "levelRow": 3643128,
+       "position": [
+        134.905,
+        7.592,
+        98.039
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 0,
+       "offer": true,
+       "accepted": true,
+       "reward": false,
+       "completed": false
+      }
+     ],
+     "interactions": [
+      {
+       "actorId": 1002283,
+       "actorName": "瑪隆妮",
+       "trigger": "talk-issuer",
+       "headScene": 0,
+       "confidence": "structure",
+       "playPlan": [
+        {
+         "scene": 0,
+         "playAfter": null,
+         "when": null
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": false,
+       "tradeItems": [],
+       "startsQuestBattle": null,
+       "completesStep": true
+      }
+     ],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "為了能夠到裁縫師行會學習，成為一名裁縫師，冒險者必須辦理對應的手續才行。接待處的瑪隆妮想要確認冒險者是否已準備好。"
+    },
+    {
+     "seq": 255,
+     "type": "report",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1003818,
+       "name": "雷多倫特・羅斯",
+       "territoryId": 131,
+       "levelRow": 3947407,
+       "position": [
+        157.366,
+        7.767,
+        98.924
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [
+      {
+       "index": 0,
+       "text": "和雷多倫特・羅斯對話",
+       "qty": 1,
+       "counter": "UI8AL",
+       "counterMax": 0
+      }
+     ],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 1,
+       "offer": false,
+       "accepted": false,
+       "reward": true,
+       "completed": true
+      }
+     ],
+     "interactions": [
+      {
+       "actorId": 1003818,
+       "actorName": "雷多倫特・羅斯",
+       "trigger": "talk",
+       "headScene": 1,
+       "confidence": "structure",
+       "playPlan": [
+        {
+         "scene": 1,
+         "playAfter": null,
+         "when": null
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": false,
+       "tradeItems": [],
+       "startsQuestBattle": null,
+       "completesStep": true
+      }
+     ],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "接待處介紹了裁縫師行會的會長，雷多倫特・羅斯。前去拜訪一下裁縫師行會的雷多倫特・羅斯。"
+    }
+   ],
+   "rewards": {
+    "gil": 115,
+    "expFactor": 100,
+    "expAmount": null,
+    "items": [
+     {
+      "itemId": 2442,
+      "name": "風化縫針",
+      "count": 1
+     }
+    ],
+    "optionalItems": [],
+    "systemRewards": [],
+    "evidence": "client-sheet"
+   },
+   "sceneDispatch": "structure",
+   "clientEvidenceComplete": false,
+   "routeOrder": null,
+   "questBattles": [],
+   "instances": [],
+   "capabilities": [],
+   "tier": "A",
+   "sceneMapFile": "scenes/66070.json",
+   "sceneSchema": 2,
+   "gates": [
+    "no client evidence: the reward scene (YesNo then QuestReward) and the class / recipe-book unlocks of CLASSJOB 13 and UNLOCK_RECIPE_BOOK 17 are unmeasured"
+   ],
+   "e27": {
+    "status": "registrable",
+    "capabilitiesNeeded": [],
+    "servedBy": "event_flow.SUPPORTED_CAPABILITIES / ClientQuests.FrontServedCapabilities",
+    "luaFacts": {
+     "questParams": {
+      "CLASSJOB": 13,
+      "ACTOR0": 1002283,
+      "ACTOR1": 1003818,
+      "UNLOCK_RECIPE_BOOK": 17,
+      "UNLOCK_IMAGE_RECIPE_BOOK": 16,
+      "UNLOCK_IMAGE_CLASS_WVR": 49,
+      "HOW_TO_CLASS_CHANGE": 10,
+      "HOW_TO_GEAR_SET": 38,
+      "UNLOCK_IMAGE_GEAR_SET": 29,
+      "LOGMESSAGE_CRAFT_NOTE_PAGE_UNLOCK": 1191,
+      "GEARSET_UNLOCK": 1905,
+      "HOW_TO_JOB": 94
+     },
+     "trade": {
+      "getListenItems": [],
+      "getNpcTradeItemInfo": [],
+      "getNumOfItems": [],
+      "npcTrade": []
+     },
+     "scenes": [
+      {
+       "scene": 0,
+       "roles": [
+        "offer",
+        "accepted"
+       ],
+       "talkLines": 7,
+       "returns": [
+        {
+         "cond": "ret#3",
+         "args": "[1]"
+        },
+        {
+         "cond": "not (ret#3)",
+         "args": "[0]"
+        },
+        {
+         "cond": null,
+         "args": "[]"
+        }
+       ]
+      },
+      {
+       "scene": 1,
+       "roles": [
+        "reward",
+        "completed",
+        "yesno"
+       ],
+       "talkLines": 9,
+       "returns": [
+        {
+         "cond": "ret#8 == true and ret#15",
+         "args": "[{\"result\": 15}, {\"expr\": \"ret#15[1]\"}]"
+        },
+        {
+         "cond": null,
+         "args": "[]"
+        }
+       ]
+      }
+     ]
+    },
+    "npcPresence": {
+     "1002283": {
+      "enpcBase": 1002283,
+      "name": "瑪隆妮",
+      "territories": [
+       131
+      ],
+      "levelRows": [
+       3643128
+      ],
+      "npcFile": [
+       {
+        "territory": 131,
+        "spawnPolicy": "standing",
+        "questIds": [],
+        "instanceId": 3643128
+       }
+      ]
+     },
+     "1003818": {
+      "enpcBase": 1003818,
+      "name": "雷多倫特・羅斯",
+      "territories": [
+       131
+      ],
+      "levelRows": [
+       3947407
+      ],
+      "npcFile": [
+       {
+        "territory": 131,
+        "spawnPolicy": "standing",
+        "questIds": [],
+        "instanceId": 3947407
+       }
+      ]
+     }
+    },
+    "open": [
+     "no client evidence for this quest (docs/original-client-quests coverage: liveVerified null)",
+     "OPEN 65725: Quest.ClassJobUnlock 0 and job-quests.json guildJoinQuest null: the rules unlock no class; nothing but the Completed flag changes",
+     "OPEN 66070: its reward scene carries CLASSJOB 13 / UNLOCK_IMAGE_CLASS_WVR 49 / UNLOCK_RECIPE_BOOK 17 / GEARSET_UNLOCK 1905; WVR is not a ClassJobIds entry, so the server applies only gil 115, exp factor 100 and item 風化縫針 x1; what the client does on the class-change YesNo answer is unmeasured"
+    ]
+   }
+  }
+ ],
+ "registerSceneFiles": {
+  "65725": "scenes/65725.json",
+  "66070": "scenes/66070.json"
+ },
+ "mergeNotes": [
+  "needsTestGrant / prerequisitesInList / order are recomputed by work/e24/quest-tools/merge_install.py; they are deliberately absent here",
+  "66070 lists 65725 as previous; 65725 has no previous"
+ ],
+ "held": [
+  {
+   "questId": 66071,
+   "name": "裁縫的起步",
+   "level": 1,
+   "capabilitiesNeeded": [
+    "hand-over-inventory-item"
+   ],
+   "blockers": [
+    "hand-over-inventory-item",
+    "craft-or-buy-path-not-wired",
+    "class-wvr-unmodelled",
+    "scene-map-not-built"
+   ]
+  },
+  {
+   "questId": 66123,
+   "name": "裁縫的要領",
+   "level": 5,
+   "capabilitiesNeeded": [
+    "hand-over-inventory-item"
+   ],
+   "blockers": [
+    "hand-over-inventory-item",
+    "craft-or-buy-path-not-wired",
+    "class-wvr-unmodelled",
+    "scene-map-not-built"
+   ]
+  },
+  {
+   "questId": 66125,
+   "name": "緊急請求",
+   "level": 10,
+   "capabilitiesNeeded": [
+    "hand-over-inventory-item"
+   ],
+   "blockers": [
+    "hand-over-inventory-item",
+    "craft-or-buy-path-not-wired",
+    "class-wvr-unmodelled",
+    "scene-map-not-built"
+   ]
+  },
+  {
+   "questId": 66126,
+   "name": "重要的大主顧",
+   "level": 15,
+   "capabilitiesNeeded": [
+    "hand-over-inventory-item"
+   ],
+   "blockers": [
+    "hand-over-inventory-item",
+    "craft-or-buy-path-not-wired",
+    "class-wvr-unmodelled",
+    "scene-map-not-built"
+   ]
+  },
+  {
+   "questId": 66127,
+   "name": "裁縫師的職責",
+   "level": 20,
+   "capabilitiesNeeded": [
+    "hand-over-inventory-item"
+   ],
+   "blockers": [
+    "hand-over-inventory-item",
+    "craft-or-buy-path-not-wired",
+    "input-sources",
+    "melded-item",
+    "class-wvr-unmodelled",
+    "scene-map-not-built"
+   ]
+  },
+  {
+   "questId": 66128,
+   "name": "獻給她的禮服",
+   "level": 25,
+   "capabilitiesNeeded": [
+    "hand-over-inventory-item"
+   ],
+   "blockers": [
+    "hand-over-inventory-item",
+    "craft-or-buy-path-not-wired",
+    "input-sources",
+    "hq-output",
+    "class-wvr-unmodelled",
+    "scene-map-not-built"
+   ]
+  },
+  {
+   "questId": 66129,
+   "name": "熱戀男兒的決心",
+   "level": 30,
+   "capabilitiesNeeded": [
+    "hand-over-inventory-item"
+   ],
+   "blockers": [
+    "hand-over-inventory-item",
+    "craft-or-buy-path-not-wired",
+    "input-sources",
+    "hq-output",
+    "class-wvr-unmodelled",
+    "scene-map-not-built"
+   ]
+  },
+  {
+   "questId": 66187,
+   "name": "戀愛門外漢",
+   "level": 35,
+   "capabilitiesNeeded": [
+    "hand-over-inventory-item"
+   ],
+   "blockers": [
+    "hand-over-inventory-item",
+    "craft-or-buy-path-not-wired",
+    "input-sources",
+    "hq-output",
+    "class-wvr-unmodelled",
+    "scene-map-not-built"
+   ]
+  },
+  {
+   "questId": 66188,
+   "name": "微妙的調查",
+   "level": 40,
+   "capabilitiesNeeded": [
+    "hand-over-inventory-item"
+   ],
+   "blockers": [
+    "hand-over-inventory-item",
+    "craft-or-buy-path-not-wired",
+    "input-sources",
+    "hq-output",
+    "class-wvr-unmodelled",
+    "scene-map-not-built"
+   ]
+  },
+  {
+   "questId": 66189,
+   "name": "服裝的極限",
+   "level": 45,
+   "capabilitiesNeeded": [
+    "hand-over-inventory-item"
+   ],
+   "blockers": [
+    "hand-over-inventory-item",
+    "craft-or-buy-path-not-wired",
+    "input-sources",
+    "hq-output",
+    "class-wvr-unmodelled",
+    "scene-map-not-built"
+   ]
+  },
+  {
+   "questId": 66190,
+   "name": "戀愛戰士的戰鬥服",
+   "level": 50,
+   "capabilitiesNeeded": [
+    "hand-over-inventory-item"
+   ],
+   "blockers": [
+    "hand-over-inventory-item",
+    "craft-or-buy-path-not-wired",
+    "input-sources",
+    "hq-output",
+    "class-wvr-unmodelled",
+    "cutscene",
+    "scene-map-not-built"
+   ]
+  }
+ ]
+}

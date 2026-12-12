@@ -1,0 +1,5814 @@
+{
+ "schema": "e27-integration-manifest/1",
+ "date": "2026-12-12",
+ "head": "c8bd0532",
+ "status": "工程整合計畫；只讀 lane 的 FINAL/READY.md 與 patch，並在主線外的 scratch 實際依序套用；沒有啟動遊戲、伺服器或用戶端，不代表任何客戶端行為。",
+ "laneFolders": 189,
+ "verdictCounts": {
+  "ready": 42,
+  "ready-data-only": 128,
+  "partial-data-only": 1,
+  "superseded": 7,
+  "not-a-lane": 1,
+  "review-only": 10
+ },
+ "groups": {
+  "1": "2.0 主線",
+  "2": "職業與職業任務（含 DoH/DoL 職業模型）",
+  "3": "任務戰鬥",
+  "4": "副本與副本解鎖",
+  "5": "自動循環",
+  "6": "2.0 支線內容與系統",
+  "7": "資料片（等級上限→蒼天→紅蓮→漆黑→曉月→黃金）"
+ },
+ "playable20AfterGroups1to3": {
+  "count": 11,
+  "quests": [
+   "65645 冒險者入門",
+   "65949 警惕海盜的目光",
+   "66284 橋上的證言",
+   "66426 艾因哈特家遇難",
+   "66058 王狼的最後通牒",
+   "69415 拂曉的使命",
+   "66993 先鋒組織",
+   "65588 抄寫師的陰影",
+   "65963 漫長的慶功會",
+   "66670 如何加入漁師行會",
+   "66643 代理漁頭希希蒲"
+  ],
+  "note": "全部是候選、未實機，沒有一條能從正常進度自然走到。分三類：(a) 照合入步驟即可、但各要 questgrant 授予前置：65949、66426、66058、69415、66993、65588、65963 共 7 條；(b) 要先做指定掛鉤：66284（共用 qty-0 多對象規則）、65645（intro-tour 掛鉤加 OF_QUEST_INTRO=1，不需 questgrant）共 2 條；(c) doh-FSH 的 2 條未量測候選（66670、66643）。65614 保留。任務戰鬥 0 條。"
+ },
+ "lanes": [
+  {
+   "lane": "runs-flake",
+   "group": 1,
+   "verdict": "ready",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/runs-flake/FINAL/01-savestore-interrupted-replace.patch",
+     "sha256": "e2038dbe148d7789cbf217dcbe03cc9afbb0d70cb9ed6ff26418425a1c11c8db"
+    },
+    {
+     "patch": "work/e27/lanes/runs-flake/FINAL/02-story-quest-spawn-kill-sampling.patch",
+     "sha256": "7bb89ab7f69bd2ed9bbdd53d73c23d40d7d9e43fde2ee8a9ef3286500e7346fd"
+    },
+    {
+     "patch": "work/e27/lanes/runs-flake/FINAL/03-combat-totorak-tick-timing.patch",
+     "sha256": "bf2fcee6aaef227a886850b54ce296db57325b056dfce11774a482b2125d1cda"
+    }
+   ],
+   "hooks": "無；01 直接改 SaveStore.cs（存檔中斷復原），02/03 只改測試。",
+   "switches": "無（01 套上即生效）",
+   "conflicts": "無；不要採用 work/codex/test-fixes/runs-timing.patch（會掩蓋存檔遺失）。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "02 從未執行過，整合後先跑 Server.Checks story；實機：是否有存檔正處於中斷狀態。",
+   "liveOnApply": true,
+   "notApply": [],
+   "order": 1,
+   "readyFile": "work/e27/lanes/runs-flake/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "replay-real-host",
+   "group": 1,
+   "verdict": "ready",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/replay-real-host/FINAL/replay-real-host.patch",
+     "sha256": "3604f6d97b1a1ca844bc51f8ea35b1d3e6f05447e7e0786e52f8e45136080a6d"
+    }
+   ],
+   "hooks": "見 FINAL/HOOKS.md；測試工具包，新檔。",
+   "switches": "REPLAY_TRANSPORT=socket 需另加開關（已圍住）",
+   "conflicts": "無",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "實機：用戶端是否接受真實主機位元組（66105 接取後換區到 130、2377075 區線）。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 2,
+   "readyFile": "work/e27/lanes/replay-real-host/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_ARC_SPEC_OVERLAY",
+    "OF_CNJ_SPEC_OVERLAY",
+    "OF_GLA_SPEC_OVERLAY",
+    "OF_MRD_CLASS_SPEC",
+    "OF_THM_SPEC_OVERLAY"
+   ]
+  },
+  {
+   "lane": "gap-data-1",
+   "group": 1,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/gap-data-1/FINAL/gap-data-1.patch",
+     "sha256": "d284833ef5fff888dbda9bb73aed394d154c3ef9b300745bf9dc600c8e09a88e"
+    }
+   ],
+   "hooks": "見 FINAL/HOOKS.md 與 register.json merge（場景表修正、擊殺綁定）。",
+   "switches": "無",
+   "conflicts": "66572 與 gap-order-3 重複：採本支線（66572 為退役版，永不提供）。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "eobj-interact／event-enemies／quest-battle／instance-duty 等未服務能力；各任務的實機量測列在 lane STATUS.md 與 FINAL/READY.md。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 3,
+   "readyFile": "work/e27/lanes/gap-data-1/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "gap-data-2",
+   "group": 1,
+   "verdict": "ready",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/gap-data-2/FINAL/gap-data-2.patch",
+     "sha256": "3716ae001ef803e7289665bf30413109ebd83916776a71f556d1f9394f7ab84c"
+    }
+   ],
+   "hooks": "見 FINAL/HOOKS.md 與 register.json merge（場景表修正、擊殺綁定）。",
+   "switches": "OF_QUEST_INTRO（只限 65645）",
+   "conflicts": "65697 與 gap-order-4 重複：採本支線並保留 gates。",
+   "playable": {
+    "count": 1,
+    "quests": [
+     "65645 冒險者入門"
+    ],
+    "condition": "套 HOOKS（intro-tour 列與 playable.json 條目）且 OF_QUEST_INTRO=1；場景號 INFERRED"
+   },
+   "stillNeeds": "eobj-interact／event-enemies／quest-battle／instance-duty 等未服務能力；各任務的實機量測列在 lane STATUS.md 與 FINAL/READY.md。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 4,
+   "readyFile": "work/e27/lanes/gap-data-2/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_QUEST_INTRO"
+   ]
+  },
+  {
+   "lane": "gap-data-3",
+   "group": 1,
+   "verdict": "ready-data-only",
+   "codex": "merged",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/gap-data-3/FINAL/gap-data-3.patch",
+     "sha256": "7aece755cb8e99c63b4cf0fb3db8a1f9f16405d0166c81f4bdb0403e7c0a8e11"
+    }
+   ],
+   "hooks": "見 FINAL/HOOKS.md 與 register.json merge（場景表修正、擊殺綁定）。",
+   "switches": "登記後交付任務需 OF_QUEST_ALLOW_HANDOVER=1",
+   "conflicts": "65665、65888 與 gap-order-4 重複：採本支線（gap-order-4 READY 同意）；65589、70127 由 gap-cap-4 FINAL 讓出。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "eobj-interact／event-enemies／quest-battle／instance-duty 等未服務能力；各任務的實機量測列在 lane STATUS.md 與 FINAL/READY.md。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 5,
+   "readyFile": "work/e27/lanes/gap-data-3/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_QUEST_ALLOW_HANDOVER"
+   ]
+  },
+  {
+   "lane": "gap-data-4",
+   "group": 1,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/gap-data-4/FINAL/gap-data-4.patch",
+     "sha256": "cc4c854301ab11ad77dbba88a227e0cfed1911b03dcbe86c43a39ea479ef7f9b"
+    }
+   ],
+   "hooks": "見 FINAL/HOOKS.md 與 register.json merge（場景表修正、擊殺綁定）。",
+   "switches": "登記後交付任務需 OF_QUEST_ALLOW_HANDOVER=1",
+   "conflicts": "66992 與 gap-order-3 重複登記：採本支線定義，gap-order-3 只作排序證據。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "eobj-interact／event-enemies／quest-battle／instance-duty 等未服務能力；各任務的實機量測列在 lane STATUS.md 與 FINAL/READY.md。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 6,
+   "readyFile": "work/e27/lanes/gap-data-4/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_QUEST_ALLOW_HANDOVER"
+   ]
+  },
+  {
+   "lane": "gap-data-5",
+   "group": 1,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/gap-data-5/FINAL/gap-data-5.patch",
+     "sha256": "5459b7e47c36659f2dab8b880efe5d77b120a4ab811eb6e0aac7cfdccd79492a"
+    }
+   ],
+   "hooks": "無程式掛鉤；資料惰性。",
+   "switches": "無",
+   "conflicts": "65682 由本支線持有（gap-cap-4 FINAL 已不帶）。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "eobj-interact／event-enemies／quest-battle／instance-duty 等未服務能力；各任務的實機量測列在 lane STATUS.md 與 FINAL/READY.md。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 7,
+   "readyFile": "work/e27/lanes/gap-data-5/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "gap-data-6",
+   "group": 1,
+   "verdict": "ready-data-only",
+   "codex": "merged",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/gap-data-6/FINAL/gap-data-6.patch",
+     "sha256": "9084d42ace4642f1001bfa6b4a52622f41ef5488d42e222f8e84a5a752bd4cfe"
+    }
+   ],
+   "hooks": "無程式掛鉤；資料惰性。",
+   "switches": "無",
+   "conflicts": "65798、65993、69398 由本支線持有（gap-cap-4 FINAL 已不帶）；66060 只留 gap-unlock-1 的退役紀錄，永不提供。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "eobj-interact／event-enemies／quest-battle／instance-duty 等未服務能力；各任務的實機量測列在 lane STATUS.md 與 FINAL/READY.md。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 8,
+   "readyFile": "work/e27/lanes/gap-data-6/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "gap-cap-1",
+   "group": 1,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/gap-cap-1/FINAL/gap-cap-1.patch",
+     "sha256": "5bdd68e7e672ba8c2e552f9b682ecb0751f5fa47d960cd68a66a9a21a8423668"
+    }
+   ],
+   "hooks": "無；登記前需能力服務。",
+   "switches": "登記後交付任務需 OF_QUEST_ALLOW_HANDOVER=1",
+   "conflicts": "65879 65915 65954 66055 66895 歸本支線（gap-cap-4 FINAL 已移除）；65915 另有 trial/65915.json（OF_QUEST_TRIAL），不要重複登記。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "eobj-interact／event-enemies／quest-battle／instance-duty 等未服務能力；12+ 個任務各列有最短實機量測。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 9,
+   "readyFile": "work/e27/lanes/gap-cap-1/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_QUEST_ALLOW_HANDOVER",
+    "OF_QUEST_TRIAL"
+   ]
+  },
+  {
+   "lane": "gap-cap-2",
+   "group": 1,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/gap-cap-2/FINAL/gap-cap-2.patch",
+     "sha256": "68183c63db2bf15efdbae9c65b4ae39025a3b8368003db51f031ebd22473ca32"
+    }
+   ],
+   "hooks": "無；登記前需能力服務。",
+   "switches": "無",
+   "conflicts": "65620 65899 66274 歸本支線（gap-cap-4 FINAL 已移除）。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "eobj-interact／event-enemies／quest-battle／instance-duty 等未服務能力；12+ 個任務各列有最短實機量測。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 10,
+   "readyFile": "work/e27/lanes/gap-cap-2/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "gap-cap-3",
+   "group": 1,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/gap-cap-3/FINAL/gap-cap-3.patch",
+     "sha256": "34ce5d816fd83a2c8dda30de47958e9517b0ff654ff7a83e191877a4d08c7eec"
+    }
+   ],
+   "hooks": "無；登記前需能力服務。",
+   "switches": "登記後交付任務需 OF_QUEST_ALLOW_HANDOVER=1",
+   "conflicts": "66346 歸本支線；65621 65659 66106 65691 69389 已在 playable/trial，不可再登記。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "eobj-interact／event-enemies／quest-battle／instance-duty 等未服務能力；12+ 個任務各列有最短實機量測。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 11,
+   "readyFile": "work/e27/lanes/gap-cap-3/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_QUEST_ALLOW_HANDOVER",
+    "OF_QUEST_TRIAL"
+   ]
+  },
+  {
+   "lane": "gap-cap-4",
+   "group": 1,
+   "verdict": "ready-data-only",
+   "codex": "merged",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/gap-cap-4/FINAL/gap-cap-4.patch",
+     "sha256": "a54a9150aeb52e326bbe87e6de2501dbd2139e68188b9347dbbaa923e6d8963c"
+    }
+   ],
+   "hooks": "無；登記前需能力服務。",
+   "switches": "無",
+   "conflicts": "只套 FINAL（lane 根目錄 patch 已被取代）；69419 定義歸本支線，gap-order-2 只提供量測列。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "eobj-interact／event-enemies／quest-battle／instance-duty 等未服務能力；12+ 個任務各列有最短實機量測。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 12,
+   "readyFile": "work/e27/lanes/gap-cap-4/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "gap-order-1",
+   "group": 1,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/gap-order-1/FINAL/gap-order-1.patch",
+     "sha256": "3129a9dbf207089012f05e520b6b89a58ca6ca3ea8d0cd271f3778a46ca5b207"
+    }
+   ],
+   "hooks": "無；排序證據與提案資料。",
+   "switches": "無",
+   "conflicts": "66236 與 side-shroud 同 id 不同結構：兩檔都併，場景對應採本支線。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "實機場景派送量測；能力未服務。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 13,
+   "readyFile": "work/e27/lanes/gap-order-1/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_QUEST_ALLOW_HANDOVER"
+   ]
+  },
+  {
+   "lane": "gap-order-2",
+   "group": 1,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/gap-order-2/FINAL/gap-order-2.patch",
+     "sha256": "a4fc999e5d3ab5cd67e1c46c906d469f89358e7ef30afa429816f82f1de308af"
+    }
+   ],
+   "hooks": "無；排序證據與提案資料。",
+   "switches": "無",
+   "conflicts": "69419 只是量測列，定義由 gap-cap-4 FINAL 提供。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "實機場景派送量測；能力未服務。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 14,
+   "readyFile": "work/e27/lanes/gap-order-2/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "gap-order-3",
+   "group": 1,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/gap-order-3/FINAL/gap-order-3.patch",
+     "sha256": "30aabea5001ff535ba6f476376ebacef83927dc97b6d59edf84570148dafd58a"
+    }
+   ],
+   "hooks": "無；排序證據與提案資料。",
+   "switches": "無",
+   "conflicts": "66992 讓給 gap-data-4；66572 讓給 gap-data-1；67255、65887 由本支線持有。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "實機場景派送量測；能力未服務。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 15,
+   "readyFile": "work/e27/lanes/gap-order-3/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "gap-order-4",
+   "group": 1,
+   "verdict": "ready-data-only",
+   "codex": "compared-not-used",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/gap-order-4/FINAL/gap-order-4.patch",
+     "sha256": "b6df5c760b7e1e7720fdc681c71cc408de2f9b514fd36264638b5ca5c9196bd9"
+    }
+   ],
+   "hooks": "無；排序證據與提案資料。注意：改動列標 order-exact 但依據是靜態推論。",
+   "switches": "無",
+   "conflicts": "65665、65888、65697 讓給 gap-data-3/2（READY 同意）。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "實機場景派送量測；能力未服務。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 16,
+   "readyFile": "work/e27/lanes/gap-order-4/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_QUEST_ALLOW_HANDOVER"
+   ]
+  },
+  {
+   "lane": "gap-order-5",
+   "group": 1,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/gap-order-5/FINAL/gap-order-5.patch",
+     "sha256": "ebffa8bf0f1cf30648f0bf07d733659397592c2d78cbaa8b1694ffbc8c70bda7"
+    }
+   ],
+   "hooks": "無；排序證據與提案資料。",
+   "switches": "無",
+   "conflicts": "15 個任務已由其他支線涵蓋。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "實機場景派送量測；能力未服務。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 17,
+   "readyFile": "work/e27/lanes/gap-order-5/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "gap-order-6",
+   "group": 1,
+   "verdict": "ready-data-only",
+   "codex": "compared-not-used",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/gap-order-6/FINAL/gap-order-6.patch",
+     "sha256": "f4351ab97525ab7a33c26bee3bdb2d94723744806430b7fdeaead8284362faba"
+    }
+   ],
+   "hooks": "無；排序證據與提案資料。",
+   "switches": "無",
+   "conflicts": "67096：open-chocobo 登記，本支線提供排序證據，side-shroud 的 67096.json 不採用。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "實機場景派送量測；能力未服務。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 18,
+   "readyFile": "work/e27/lanes/gap-order-6/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "blk-msq-missing",
+   "group": 1,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/blk-msq-missing/blk-msq-missing.patch",
+     "sha256": "38c36761a076c82ddaf00ab78dfd91a54c4fee07d9cd2bbf536fd3cd6ad94331"
+    }
+   ],
+   "hooks": "把 66280、66282、66053 三個定義載入定義消費者；8 個擊殺名檔只取 kill 欄覆蓋 definitions-e25d。必須先於 msq-b。",
+   "switches": "無",
+   "conflicts": "無路徑衝突；補上 msq-b 依賴的 66280→66282。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "66280 需 emote（EObj 目標）與事件道具給予；66282/66053 需 eobj-interact（進入區域）；上游 66050 卡 instance-duty、66393 卡 eobj-interact+instance-duty。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 19,
+   "readyFile": "work/e27/lanes/blk-msq-missing/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "msq-a",
+   "group": 1,
+   "verdict": "ready",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/msq-a/FINAL/e27a-msq-register.patch",
+     "sha256": "eac98af18123cdbbee93df8a2853f7cae50e7eb961f6b6cfbe6b4cf76164a625"
+    }
+   ],
+   "hooks": "65949 加進 playable.json（排在 65951 之後，limsa 路線）；更新 playable-blocked-e25d.json 與 scenes/index.json。",
+   "switches": "無",
+   "conflicts": "無",
+   "playable": {
+    "count": 1,
+    "quests": [
+     "65949 警惕海盜的目光"
+    ],
+    "condition": "需 questgrant 65951（前置只在 trial）"
+   },
+   "stillNeeds": "seq 2/3 場景、計數位元組 UI8AL/UI8AH、4 選 1 獎勵視窗、任務層 actor 1002463-1002465 是否出現。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 20,
+   "readyFile": "work/e27/lanes/msq-a/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "msq-b",
+   "group": 1,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/msq-b/FINAL/0001-e27-b-msq-definitions.patch",
+     "sha256": "82a60c5e41a6a930d9dd5fe39bab5d035353c4c8bb059dd312d0058335db9d7e"
+    }
+   ],
+   "hooks": "掛鉤 1（共用規則，阻擋登記）：對話步驟 qty 0 且 todos counterMax>1 時，要計滿 counterMax 個不同對象；改後重跑 66313、66379、66474、66496、66499、66155、66711。之後 66284 加進 playable.json，並以 e27-b/scenes/66284.json 取代 quests/scenes/66284.json。",
+   "switches": "OF_SCENES_NEW=1",
+   "conflicts": "無",
+   "playable": {
+    "count": 1,
+    "quests": [
+     "66284 橋上的證言"
+    ],
+    "condition": "共用規則掛鉤 1 完成後；需 questgrant 66283"
+   },
+   "stillNeeds": "三位商人場景 2/4/6、計數 0/3→3/3、重複對話場景；expAmount 公式未取得（保持 null）。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 21,
+   "readyFile": "work/e27/lanes/msq-b/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_SCENES_NEW"
+   ]
+  },
+  {
+   "lane": "msq-c",
+   "group": 1,
+   "verdict": "ready",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/msq-c/FINAL/msq-c-e27c-definitions.patch",
+     "sha256": "e721163fc41e9ab7fa10548d1777c56ac4bf7c72add7dd42078c3513e377bc0d"
+    }
+   ],
+   "hooks": "見 FINAL/HOOKS.md：加 2 個任務、取代場景表並設 sceneMapFile、build_scenes OVERRIDES、重建 scene-flags.json、更新衍生清單；65614 保留不登記。",
+   "switches": "OF_SCENES_NEW=1",
+   "conflicts": "65614 同時列在 msq2x-24-25 open[]，兩邊檢查器都會在它進 playable.json 時報錯：保留到實機量測。",
+   "playable": {
+    "count": 2,
+    "quests": [
+     "66426 艾因哈特家遇難",
+     "66058 王狼的最後通牒"
+    ],
+    "condition": "各需 questgrant 66425 / 66057",
+    "held": [
+     "65614 交織的陰謀"
+    ]
+   },
+   "stillNeeds": "66426 密碼選單答錯的回傳狀態、事件道具 2000697 來源；66058 場景 4/5 過場旗標。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 22,
+   "readyFile": "work/e27/lanes/msq-c/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_SCENES_NEW"
+   ]
+  },
+  {
+   "lane": "msq2x-21-23",
+   "group": 1,
+   "verdict": "ready",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/msq2x-21-23/FINAL/0001-e27-msq2x-21-23.patch",
+     "sha256": "da9084a0ab64fffb9cf459ae6664a6784a2ec48e79b6c461d374204dadda8944"
+    }
+   ],
+   "hooks": "69415 排在 69414 後、66993 排在 66992 後加進 playable.json；以 lane 的 scenes/66993.json 取代共用檔；更新衍生清單。",
+   "switches": "OF_SCENES_NEW=1",
+   "conflicts": "msq-c STATUS 把 69415、66993 列為 OPEN，已由本支線取代；c5-arr-post 採本支線。",
+   "playable": {
+    "count": 2,
+    "quests": [
+     "69415 拂曉的使命",
+     "66993 先鋒組織"
+    ],
+    "condition": "各需 questgrant 69414 / 66992"
+   },
+   "stillNeeds": "69415 場景 4、缺 cutscene 460 時的獎勵場景；66993 招募計數 1/5→5/5、場景 14 選單、場景 35 淡出後畫面。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 23,
+   "readyFile": "work/e27/lanes/msq2x-21-23/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_QUEST_ALLOW_HANDOVER",
+    "OF_QUEST_TRADE_MULTI",
+    "OF_SCENES_NEW"
+   ]
+  },
+  {
+   "lane": "msq2x-24-25",
+   "group": 1,
+   "verdict": "ready",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/msq2x-24-25/FINAL/0001-e27-msq2x-24-25-FINAL.patch",
+     "sha256": "8bf12d1d07805c1c950d3a1a9d308a4b75f1a4f457cee02bf6cb9db494fc5a8c"
+    }
+   ],
+   "hooks": "65588 排在 65590 前加進 playable.json；取代 scenes/65588.json；更新衍生清單。必須先於 msq2x-255。",
+   "switches": "OF_SCENES_NEW=1",
+   "conflicts": "65963 已移到 supersededBy → msq2x-255。",
+   "playable": {
+    "count": 1,
+    "quests": [
+     "65588 抄寫師的陰影"
+    ],
+    "condition": "需 questgrant 66996；下一條 65589 卡 event-enemies"
+   },
+   "stillNeeds": "seq 2 場景 6（cutscene 606）、ACTOR3 1009960 身分、場景 9 選擇獎勵視窗。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 24,
+   "readyFile": "work/e27/lanes/msq2x-24-25/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_SCENES_NEW"
+   ]
+  },
+  {
+   "lane": "msq2x-255",
+   "group": 1,
+   "verdict": "ready",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/msq2x-255/FINAL/0001-e27-msq2x-255-FINAL.patch",
+     "sha256": "eb41e2ecc1cbde1d67a932d0d6b1661575563d50ffd823a4ceafb2e8d9325722"
+    }
+   ],
+   "hooks": "65963 排在 65961 與 65964 之間；取代 scenes/65963.json；65964 needsTestGrant 改 []、prerequisitesInList 改 true；更新衍生清單。可選：以提案取代 scenes/65964.json（2.55 片尾與工作人員名單，擁有者決定）。",
+   "switches": "OF_SCENES_NEW=1",
+   "conflicts": "無",
+   "playable": {
+    "count": 1,
+    "quests": [
+     "65963 漫長的慶功會"
+    ],
+    "condition": "需 questgrant 65962（65962 仍 OPEN）"
+   },
+   "stillNeeds": "場景 2 是否緊接、場景 3 YesNo 的 No 回傳值、場景 4 的 18 段過場、場景 4/8 後的 POPRANGE 移位（未服務）。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 25,
+   "readyFile": "work/e27/lanes/msq2x-255/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_SCENES_NEW"
+   ]
+  },
+  {
+   "lane": "c5-arr-post",
+   "group": 1,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/c5-arr-post/FINAL/0001-e27-c5-arr-post.patch",
+     "sha256": "7ab2f33097c08d13a8188795bffe0185998a7121646f55aa03176bf5026caa16"
+    }
+   ],
+   "hooks": "三條 msq2x 合入後重跑 arr_post.py check --merged；其他支線登記後重建 stations.json。",
+   "switches": "無",
+   "conflicts": "69419（gap-cap-4 FINAL 與 gap-order-2）、66992（gap-data-4 與 gap-order-3）重複登記，各選一份（見上）。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "66711 已安裝但第一次對話就前進，等共用 qty-0 多對象規則（同 msq-b 掛鉤 1）；自然路線停在 69410 追星（event-enemies）。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 26,
+   "readyFile": "work/e27/lanes/c5-arr-post/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "adapt-crafting-gathering",
+   "group": 2,
+   "verdict": "ready",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/adapt-crafting-gathering/FINAL/adapt-crafting-gathering.patch",
+     "sha256": "243898bcc88acc73091747a99909499989893a0351c369686aa6eae2fc67f0fb"
+    }
+   ],
+   "hooks": "見 FINAL/HOOKS.md：A1/A2 把 ClassJobIds 8-18 與 11 個 CategoryJobs 加進規則（DoH/DoL 職業任務的前提），B1-B5 為職業解鎖、真實背包交付、製作、採集。",
+   "switches": "OF_DOH（預設關）",
+   "conflicts": "日後 c5-*-jobs 若也改 ClassJobIds 那一行，要手動合併。",
+   "playable": {
+    "count": 0,
+    "note": "本身 0；A1/A2 後 doh-MIN/WVR/GSM 各 2 個入門任務成為候選"
+   },
+   "stillNeeds": "製作封包、合成視窗證據、驗證過的 IDohValues；同場造訪洩漏已修。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 27,
+   "readyFile": "work/e27/lanes/adapt-crafting-gathering/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_DOH"
+   ]
+  },
+  {
+   "lane": "class-ACN",
+   "group": 2,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/class-ACN/FINAL/class-ACN.patch",
+     "sha256": "50a8e0d73f0a4db4d7c55011ae84f4c44c2fbc7a29edb7c13a1970fd8caeddfc"
+    }
+   ],
+   "hooks": "無程式掛鉤；資料惰性，沒有讀取者。",
+   "switches": "無",
+   "conflicts": "無",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "eobj-interact、event-enemies、quest-battle（THM 另需 emote 與多 NPC 交付）；場景派送實機量測。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 28,
+   "readyFile": "work/e27/lanes/class-ACN/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "class-ARC",
+   "group": 2,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/class-ARC/FINAL/class-ARC.patch",
+     "sha256": "27c2cfb2467e241db06e840f05d6876a9cc2b07e99eff242db5f769d98b9cc23"
+    }
+   ],
+   "hooks": "無程式掛鉤；資料惰性，沒有讀取者。",
+   "switches": "無",
+   "conflicts": "無",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "eobj-interact、event-enemies、quest-battle（THM 另需 emote 與多 NPC 交付）；場景派送實機量測。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 29,
+   "readyFile": "work/e27/lanes/class-ARC/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "class-CNJ",
+   "group": 2,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/class-CNJ/FINAL/class-CNJ.patch",
+     "sha256": "66d24b42c8b37ac5405ac63d5e7dd58c354b8ba278074eea0ab56cf1de5a3cdf"
+    }
+   ],
+   "hooks": "無程式掛鉤；資料惰性，沒有讀取者。",
+   "switches": "無",
+   "conflicts": "無",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "eobj-interact、event-enemies、quest-battle（THM 另需 emote 與多 NPC 交付）；場景派送實機量測。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 30,
+   "readyFile": "work/e27/lanes/class-CNJ/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "class-GLA",
+   "group": 2,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/class-GLA/FINAL/class-GLA.patch",
+     "sha256": "9d345f1d08fb6615ec6e0e25382cdb4b0c6b28c2b29373ce60f88b01f2799b13"
+    }
+   ],
+   "hooks": "無程式掛鉤；資料惰性，沒有讀取者。",
+   "switches": "無",
+   "conflicts": "65799-65801 由 job-PLD 持有定義",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "eobj-interact、event-enemies、quest-battle（THM 另需 emote 與多 NPC 交付）；場景派送實機量測。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 31,
+   "readyFile": "work/e27/lanes/class-GLA/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_QUEST_ALLOW_HANDOVER"
+   ]
+  },
+  {
+   "lane": "class-LNC",
+   "group": 2,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/class-LNC/FINAL/class-LNC-data.patch",
+     "sha256": "758058caacf2aa7033d3cee3bf1525b74ead12ec21fcb6171f418671f014c5b4"
+    },
+    {
+     "patch": "work/e27/lanes/class-LNC/FINAL/class-LNC-tools.patch",
+     "sha256": "730d0581e7c22020a02c5d650a9a5c925dfd7196e712b7a82bb9abaf47707d3d"
+    }
+   ],
+   "hooks": "無程式掛鉤；資料惰性，沒有讀取者。",
+   "switches": "無",
+   "conflicts": "無",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "eobj-interact、event-enemies、quest-battle（THM 另需 emote 與多 NPC 交付）；場景派送實機量測。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 32,
+   "readyFile": "work/e27/lanes/class-LNC/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "class-MRD",
+   "group": 2,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/class-MRD/FINAL/class-MRD-data.patch",
+     "sha256": "decefabab34d9ddffdd6526f0a974d2232030cea1835118286397922cdfc840a"
+    },
+    {
+     "patch": "work/e27/lanes/class-MRD/FINAL/class-MRD-tools.patch",
+     "sha256": "3d17e6af7d31e7a9a6765d0bc1ce7c5bd2907de128a667c4ea0300f243d6f412"
+    }
+   ],
+   "hooks": "無程式掛鉤；資料惰性，沒有讀取者。",
+   "switches": "無",
+   "conflicts": "無",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "eobj-interact、event-enemies、quest-battle（THM 另需 emote 與多 NPC 交付）；場景派送實機量測。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 33,
+   "readyFile": "work/e27/lanes/class-MRD/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "class-PGL",
+   "group": 2,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/class-PGL/FINAL/class-PGL-data.patch",
+     "sha256": "56d7a842b3beaca91ab86640f857f9ab2b290627d722ceab60d9791015ce8be8"
+    },
+    {
+     "patch": "work/e27/lanes/class-PGL/FINAL/class-PGL-tools.patch",
+     "sha256": "0b390aba79669397e5e30e71ea63e55757a0930bb3390aa12c00ef581f929e16"
+    }
+   ],
+   "hooks": "無程式掛鉤；資料惰性，沒有讀取者。",
+   "switches": "無",
+   "conflicts": "66098、66102、66103 與 job-MNK 重複：Lv30 以下由本支線持有",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "eobj-interact、event-enemies、quest-battle（THM 另需 emote 與多 NPC 交付）；場景派送實機量測。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 34,
+   "readyFile": "work/e27/lanes/class-PGL/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_QUEST_ALLOW_HANDOVER"
+   ]
+  },
+  {
+   "lane": "class-THM",
+   "group": 2,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/class-THM/FINAL/class-THM.patch",
+     "sha256": "80e9a69f7559077acbd8b34bfb25f9c1af64997bf2e57fece4229a4fa2acb183"
+    }
+   ],
+   "hooks": "無程式掛鉤；資料惰性，沒有讀取者。",
+   "switches": "無",
+   "conflicts": "同 id 的檔案在 gap-data-6/1、gap-order-3、gap-data-3、gap-order-4（不同路徑，皆惰性）",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "eobj-interact、event-enemies、quest-battle（THM 另需 emote 與多 NPC 交付）；場景派送實機量測。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 35,
+   "readyFile": "work/e27/lanes/class-THM/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_QUEST_ALLOW_HANDOVER",
+    "OF_QUEST_BATTLE",
+    "OF_QUEST_EMOTE",
+    "OF_QUEST_EOBJ",
+    "OF_QUEST_EVENT_ENEMIES",
+    "OF_QUEST_TRADE_MULTI"
+   ]
+  },
+  {
+   "lane": "job-BLM",
+   "group": 2,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/job-BLM/FINAL/job-BLM.patch",
+     "sha256": "a73f864ce77af84c02036c666bfae82b8af1e167fcfcf55565c47cafd44951e7"
+    }
+   ],
+   "hooks": "無程式掛鉤；資料惰性，沒有讀取者。",
+   "switches": "無",
+   "conflicts": "duty-2 FINAL 已不帶這 11 個檔（只剩 8 檔），job-BLM READY 裡的 --exclude 指示已過時，不需要。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "每個任務都卡未服務能力（多為 eobj-interact、event-enemies、quest-battle）；職業轉換顯示需實機。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 36,
+   "readyFile": "work/e27/lanes/job-BLM/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "job-BRD",
+   "group": 2,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/job-BRD/FINAL/job-BRD.patch",
+     "sha256": "99dda33584cefebaefe7b898bb017bcf36b879961590f78d953f8f0357b6e7a0"
+    }
+   ],
+   "hooks": "無程式掛鉤；資料惰性，沒有讀取者。",
+   "switches": "無",
+   "conflicts": "無",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "每個任務都卡未服務能力（多為 eobj-interact、event-enemies、quest-battle）；職業轉換顯示需實機。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 37,
+   "readyFile": "work/e27/lanes/job-BRD/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "job-DRG",
+   "group": 2,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/job-DRG/FINAL/job-DRG.patch",
+     "sha256": "cc33373e18d509cb03693d2dab8d3d6bf6557cc0b1e9375d9fa95a7e88a8175a"
+    }
+   ],
+   "hooks": "無程式掛鉤；資料惰性，沒有讀取者。",
+   "switches": "無",
+   "conflicts": "無",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "每個任務都卡未服務能力（多為 eobj-interact、event-enemies、quest-battle）；職業轉換顯示需實機。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 38,
+   "readyFile": "work/e27/lanes/job-DRG/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_QUEST_ALLOW_HANDOVER"
+   ]
+  },
+  {
+   "lane": "job-MNK",
+   "group": 2,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/job-MNK/FINAL/job-MNK.patch",
+     "sha256": "1fb05f08b333409fc3f0aff40286bbc98985a11462ae86e5503d2c45f5155f06"
+    }
+   ],
+   "hooks": "無程式掛鉤；資料惰性，沒有讀取者。",
+   "switches": "無",
+   "conflicts": "66098/66102/66103 讓給 class-PGL",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "每個任務都卡未服務能力（多為 eobj-interact、event-enemies、quest-battle）；職業轉換顯示需實機。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 39,
+   "readyFile": "work/e27/lanes/job-MNK/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "job-PLD",
+   "group": 2,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/job-PLD/FINAL/job-PLD.patch",
+     "sha256": "ef94f9f9ab40a946ed680d6c23a0730521421a22cadb4cf7ae0a77cf1215fff8"
+    }
+   ],
+   "hooks": "無程式掛鉤；資料惰性，沒有讀取者。",
+   "switches": "無",
+   "conflicts": "持有 65799-65801 定義",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "每個任務都卡未服務能力（多為 eobj-interact、event-enemies、quest-battle）；職業轉換顯示需實機。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 40,
+   "readyFile": "work/e27/lanes/job-PLD/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "job-SCH",
+   "group": 2,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/job-SCH/FINAL/job-SCH.patch",
+     "sha256": "9a86fc45188c6d5a6c1716386dbde0f5354be80e736018a95e4b802db2f01e84"
+    }
+   ],
+   "hooks": "無程式掛鉤；資料惰性，沒有讀取者。",
+   "switches": "無",
+   "conflicts": "65995-65997 與 job-SMN 重複：由 job-SMN（或 class-ACN）登記一份，本支線為紀錄",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "每個任務都卡未服務能力（多為 eobj-interact、event-enemies、quest-battle）；職業轉換顯示需實機。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 41,
+   "readyFile": "work/e27/lanes/job-SCH/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "job-SMN",
+   "group": 2,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/job-SMN/FINAL/job-SMN.patch",
+     "sha256": "70a1335cb2e7098ada94386d1bfcea2dedf544aa08b1b3ca7fbd6688c716cc15"
+    }
+   ],
+   "hooks": "無程式掛鉤；資料惰性，沒有讀取者。",
+   "switches": "無",
+   "conflicts": "持有 65995-65997",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "每個任務都卡未服務能力（多為 eobj-interact、event-enemies、quest-battle）；職業轉換顯示需實機。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 42,
+   "readyFile": "work/e27/lanes/job-SMN/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "job-WAR",
+   "group": 2,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/job-WAR/FINAL/job-WAR.patch",
+     "sha256": "50a7a930cefe84663cf22b8423f785f97e8dfacd2132e2a353fd94c84b795f15"
+    }
+   ],
+   "hooks": "無程式掛鉤；資料惰性，沒有讀取者。",
+   "switches": "無",
+   "conflicts": "無",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "每個任務都卡未服務能力（多為 eobj-interact、event-enemies、quest-battle）；職業轉換顯示需實機。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 43,
+   "readyFile": "work/e27/lanes/job-WAR/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "job-WHM",
+   "group": 2,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/job-WHM/FINAL/job-WHM.patch",
+     "sha256": "dffcdaa36e414c73e7b6297e2a181ee6cfd230e90ae71541f4279a530806a144"
+    }
+   ],
+   "hooks": "無程式掛鉤；資料惰性，沒有讀取者。",
+   "switches": "無",
+   "conflicts": "無",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "每個任務都卡未服務能力（多為 eobj-interact、event-enemies、quest-battle）；職業轉換顯示需實機。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 44,
+   "readyFile": "work/e27/lanes/job-WHM/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "doh-ALC",
+   "group": 2,
+   "verdict": "ready-data-only",
+   "codex": "merged",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/doh-ALC/FINAL/doh-ALC.patch",
+     "sha256": "d43143455072948662b3b93e0cada5f1a4901d9f34c4fb4910d5558e7ba6b9fc"
+    }
+   ],
+   "hooks": "登記入門任務前需 adapt-crafting-gathering HOOKS A1/A2（職業模型）；每個 id 只從一條支線登記。",
+   "switches": "OF_DOH（製作相關）",
+   "conflicts": "adapt-crafting-gathering stage1.json 列有相同任務資料（不同資料夾，無檔案衝突），登記時只取本支線。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "職業模型、真實背包交付（HQ／數量）、製作或採集取得物品、公會加入 YesNo 回傳與職業轉換的實機量測。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 45,
+   "readyFile": "work/e27/lanes/doh-ALC/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_DOH"
+   ]
+  },
+  {
+   "lane": "doh-ARM",
+   "group": 2,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/doh-ARM/FINAL/doh-ARM.patch",
+     "sha256": "2b901cbc3e73ebbad59d443bcaaa77e76a61d84eccab2f3bb74ccdf739bed594"
+    }
+   ],
+   "hooks": "登記入門任務前需 adapt-crafting-gathering HOOKS A1/A2（職業模型）；每個 id 只從一條支線登記。",
+   "switches": "OF_DOH（製作相關）",
+   "conflicts": "adapt-crafting-gathering stage1.json 列有相同任務資料（不同資料夾，無檔案衝突），登記時只取本支線。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "職業模型、真實背包交付（HQ／數量）、製作或採集取得物品、公會加入 YesNo 回傳與職業轉換的實機量測。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 46,
+   "readyFile": "work/e27/lanes/doh-ARM/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_DOH"
+   ]
+  },
+  {
+   "lane": "doh-BSM",
+   "group": 2,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/doh-BSM/FINAL/doh-BSM.patch",
+     "sha256": "342fa68051dd509eddca4f147a16f9acd974d030d0382494ff689ca347bceaba"
+    }
+   ],
+   "hooks": "登記入門任務前需 adapt-crafting-gathering HOOKS A1/A2（職業模型）；每個 id 只從一條支線登記。",
+   "switches": "OF_DOH（製作相關）",
+   "conflicts": "adapt-crafting-gathering stage1.json 列有相同任務資料（不同資料夾，無檔案衝突），登記時只取本支線。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "職業模型、真實背包交付（HQ／數量）、製作或採集取得物品、公會加入 YesNo 回傳與職業轉換的實機量測。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 47,
+   "readyFile": "work/e27/lanes/doh-BSM/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_DOH"
+   ]
+  },
+  {
+   "lane": "doh-BTN",
+   "group": 2,
+   "verdict": "ready-data-only",
+   "codex": "merged",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/doh-BTN/FINAL/doh-BTN.patch",
+     "sha256": "9f6c6d724ddef37625ad46ce994ad7cae0b94d64c07c919350f57c5d45775f27"
+    }
+   ],
+   "hooks": "登記入門任務前需 adapt-crafting-gathering HOOKS A1/A2（職業模型）；每個 id 只從一條支線登記。",
+   "switches": "交付任務需 OF_QUEST_ALLOW_HANDOVER=1",
+   "conflicts": "adapt-crafting-gathering stage1.json 列有相同任務資料（不同資料夾，無檔案衝突），登記時只取本支線。",
+   "playable": {
+    "count": 0,
+    "note": "11 個只用已服務能力，但需 A1 職業模型、場景表、取得道具的方法"
+   },
+   "stillNeeds": "職業模型、真實背包交付（HQ／數量）、製作或採集取得物品、公會加入 YesNo 回傳與職業轉換的實機量測。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 48,
+   "readyFile": "work/e27/lanes/doh-BTN/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_QUEST_ALLOW_HANDOVER"
+   ]
+  },
+  {
+   "lane": "doh-CRP",
+   "group": 2,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/doh-CRP/FINAL/doh-CRP.patch",
+     "sha256": "e3e59623a097dbd54fd0ddf2dbf5771e2da87c4da184ef720e478f59b554c4c5"
+    }
+   ],
+   "hooks": "登記入門任務前需 adapt-crafting-gathering HOOKS A1/A2（職業模型）；每個 id 只從一條支線登記。",
+   "switches": "交付任務需 OF_QUEST_ALLOW_HANDOVER=1",
+   "conflicts": "adapt-crafting-gathering stage1.json 列有相同任務資料（不同資料夾，無檔案衝突），登記時只取本支線。",
+   "playable": {
+    "count": 0,
+    "note": "10 個只用已服務能力，但需製作取得物品（9 個要 HQ）"
+   },
+   "stillNeeds": "職業模型、真實背包交付（HQ／數量）、製作或採集取得物品、公會加入 YesNo 回傳與職業轉換的實機量測。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 49,
+   "readyFile": "work/e27/lanes/doh-CRP/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_QUEST_ALLOW_HANDOVER"
+   ]
+  },
+  {
+   "lane": "doh-CUL",
+   "group": 2,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/doh-CUL/FINAL/doh-CUL.patch",
+     "sha256": "46e5e6c5029e62f5fb8b0c8338c2fb2067e5f97c71d4644f5b3056ffccfe9692"
+    }
+   ],
+   "hooks": "登記入門任務前需 adapt-crafting-gathering HOOKS A1/A2（職業模型）；每個 id 只從一條支線登記。",
+   "switches": "無",
+   "conflicts": "adapt-crafting-gathering stage1.json 列有相同任務資料（不同資料夾，無檔案衝突），登記時只取本支線。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "職業模型、真實背包交付（HQ／數量）、製作或採集取得物品、公會加入 YesNo 回傳與職業轉換的實機量測。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 50,
+   "readyFile": "work/e27/lanes/doh-CUL/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "doh-FSH",
+   "group": 2,
+   "verdict": "ready",
+   "codex": "merged",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/doh-FSH/FINAL/doh-FSH.patch",
+     "sha256": "1ff95b7788da22b77ab202b2299e6749f99d7ef132e99ffff07f1527d079fff0"
+    }
+   ],
+   "hooks": "READY 判 2 個候選；FSH 不在 ClassJobIds（adapt-crafting-gathering A1 會加 18），是否為登記前提要靠職業轉換實機回答；每個 id 只從一條支線登記。",
+   "switches": "交付任務需 OF_QUEST_ALLOW_HANDOVER=1",
+   "conflicts": "adapt-crafting-gathering stage1.json 列有相同任務資料（不同資料夾，無檔案衝突），登記時只取本支線。",
+   "playable": {
+    "count": 2,
+    "quests": [
+     "66670 如何加入漁師行會",
+     "66643 代理漁頭希希蒲"
+    ],
+    "condition": "候選，未量測；66670 不解鎖職業（ClassJobUnlock 0）"
+   },
+   "stillNeeds": "職業模型、真實背包交付（HQ／數量）、製作或採集取得物品、公會加入 YesNo 回傳與職業轉換的實機量測。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 51,
+   "readyFile": "work/e27/lanes/doh-FSH/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_QUEST_ALLOW_HANDOVER"
+   ]
+  },
+  {
+   "lane": "doh-GSM",
+   "group": 2,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/doh-GSM/FINAL/doh-GSM.patch",
+     "sha256": "bd89b40e6996e8bfb10017df4364d064c19e10a2c008c39377c8f2d66b513a34"
+    }
+   ],
+   "hooks": "登記入門任務前需 adapt-crafting-gathering HOOKS A1/A2（職業模型）；每個 id 只從一條支線登記。",
+   "switches": "無",
+   "conflicts": "adapt-crafting-gathering stage1.json 列有相同任務資料（不同資料夾，無檔案衝突），登記時只取本支線。",
+   "playable": {
+    "count": 0,
+    "note": "A1/A2 後 2 個候選：65723、66144"
+   },
+   "stillNeeds": "職業模型、真實背包交付（HQ／數量）、製作或採集取得物品、公會加入 YesNo 回傳與職業轉換的實機量測。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 52,
+   "readyFile": "work/e27/lanes/doh-GSM/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "doh-LTW",
+   "group": 2,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/doh-LTW/FINAL/doh-LTW.patch",
+     "sha256": "3fc82fb2fe2daa5cbe1ea73354d48de85e5721e041557c256cb4bb4404b013cf"
+    }
+   ],
+   "hooks": "登記入門任務前需 adapt-crafting-gathering HOOKS A1/A2（職業模型）；每個 id 只從一條支線登記。",
+   "switches": "交付任務需 OF_QUEST_ALLOW_HANDOVER=1",
+   "conflicts": "adapt-crafting-gathering stage1.json 列有相同任務資料（不同資料夾，無檔案衝突），登記時只取本支線。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "職業模型、真實背包交付（HQ／數量）、製作或採集取得物品、公會加入 YesNo 回傳與職業轉換的實機量測。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 53,
+   "readyFile": "work/e27/lanes/doh-LTW/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_QUEST_ALLOW_HANDOVER"
+   ]
+  },
+  {
+   "lane": "doh-MIN",
+   "group": 2,
+   "verdict": "ready",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/doh-MIN/FINAL/doh-MIN.patch",
+     "sha256": "ae30dda9d4bd58e79c4259c08f1bc8821ccd42f4bd4339e60280c0368d0852b5"
+    }
+   ],
+   "hooks": "登記入門任務前需 adapt-crafting-gathering HOOKS A1/A2（職業模型）；每個 id 只從一條支線登記。",
+   "switches": "交付任務需 OF_QUEST_ALLOW_HANDOVER=1",
+   "conflicts": "adapt-crafting-gathering stage1.json 列有相同任務資料（不同資料夾，無檔案衝突），登記時只取本支線。",
+   "playable": {
+    "count": 0,
+    "note": "A1/A2 與場景表後 2 個候選：65728、66133"
+   },
+   "stillNeeds": "職業模型、真實背包交付（HQ／數量）、製作或採集取得物品、公會加入 YesNo 回傳與職業轉換的實機量測。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 54,
+   "readyFile": "work/e27/lanes/doh-MIN/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_QUEST_ALLOW_HANDOVER"
+   ]
+  },
+  {
+   "lane": "doh-WVR",
+   "group": 2,
+   "verdict": "ready",
+   "codex": "merged",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/doh-WVR/FINAL/doh-WVR.patch",
+     "sha256": "8498c2c97441b7004dc851cc3ee965cb6cfd066cd0e2710bcdbaa54ebb6af6c3"
+    }
+   ],
+   "hooks": "登記入門任務前需 adapt-crafting-gathering HOOKS A1/A2（職業模型）；每個 id 只從一條支線登記。",
+   "switches": "無",
+   "conflicts": "adapt-crafting-gathering stage1.json 列有相同任務資料（不同資料夾，無檔案衝突），登記時只取本支線。",
+   "playable": {
+    "count": 0,
+    "note": "A1/A2 後 2 個候選：65725、66070"
+   },
+   "stillNeeds": "職業模型、真實背包交付（HQ／數量）、製作或採集取得物品、公會加入 YesNo 回傳與職業轉換的實機量測。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 55,
+   "readyFile": "work/e27/lanes/doh-WVR/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "qb-1",
+   "group": 3,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/qb-1/FINAL/qb-1.patch",
+     "sha256": "e000d59d4999bddc75b3e5cb138a5beec3ca3f25a1a4900dc6117de91aa708ba"
+    }
+   ],
+   "hooks": "要服務某場戰鬥時，把它轉成 data/original-client/quest-battles/instance-bindings.json 的一個 battles[] 條目；起點 OPEN 的不能轉。",
+   "switches": "OF_QUEST_BATTLE=instance＋OF_DUTY=1（預設關）；測試權杖 OF_QB_WIRE names=candidate",
+   "conflicts": "QB26 歸本支線（qb-2 有相同邊界副本）；QB15、QB18 已在主線且一致。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "敵人列未綁定（由 blk-qb-enemies 補）、起點 PopRange（L-2）、客戶端名牌檢查（L-5）、波次與動作。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 56,
+   "readyFile": "work/e27/lanes/qb-1/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_DUTY",
+    "OF_QB_WIRE",
+    "OF_QUEST_BATTLE"
+   ]
+  },
+  {
+   "lane": "qb-2",
+   "group": 3,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/qb-2/FINAL/qb-2.patch",
+     "sha256": "c9fa1606d90195670e4e8476d1117e465e01ce1d82b0615a4bde3e75282961ff"
+    }
+   ],
+   "hooks": "要服務某場戰鬥時，把它轉成 data/original-client/quest-battles/instance-bindings.json 的一個 battles[] 條目；起點 OPEN 的不能轉。",
+   "switches": "OF_QUEST_BATTLE=instance＋OF_DUTY=1（預設關）；測試權杖 OF_QB_WIRE names=candidate",
+   "conflicts": "QB26 歸 qb-1、QB52 歸 qb-3：轉換時跳過本支線的副本。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "敵人列未綁定（由 blk-qb-enemies 補）、起點 PopRange（L-2）、客戶端名牌檢查（L-5）、波次與動作。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 57,
+   "readyFile": "work/e27/lanes/qb-2/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_DUTY",
+    "OF_QB_WIRE",
+    "OF_QUEST_BATTLE"
+   ]
+  },
+  {
+   "lane": "qb-3",
+   "group": 3,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/qb-3/FINAL/qb-3.patch",
+     "sha256": "59c5471fc3d1d5d164bda8c3212822787cf977fc743e22a87f13401a4d6761b3"
+    }
+   ],
+   "hooks": "要服務某場戰鬥時，把它轉成 data/original-client/quest-battles/instance-bindings.json 的一個 battles[] 條目；起點 OPEN 的不能轉。",
+   "switches": "OF_QUEST_BATTLE=instance＋OF_DUTY=1（預設關）；測試權杖 OF_QB_WIRE names=candidate",
+   "conflicts": "QB52 歸本支線。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "敵人列未綁定（由 blk-qb-enemies 補）、起點 PopRange（L-2）、客戶端名牌檢查（L-5）、波次與動作。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 58,
+   "readyFile": "work/e27/lanes/qb-3/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_DUTY",
+    "OF_QB_WIRE",
+    "OF_QUEST_BATTLE"
+   ]
+  },
+  {
+   "lane": "qb-4",
+   "group": 3,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/qb-4/FINAL/qb-4.patch",
+     "sha256": "3441b4fcd3592475a0c34b5764b62a9d8beb69db4a5c402b6120df0c9aaaa165"
+    }
+   ],
+   "hooks": "要服務某場戰鬥時，把它轉成 data/original-client/quest-battles/instance-bindings.json 的一個 battles[] 條目；起點 OPEN 的不能轉。",
+   "switches": "OF_QUEST_BATTLE=instance＋OF_DUTY=1（預設關）；測試權杖 OF_QB_WIRE names=candidate",
+   "conflicts": "無重疊。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "敵人列未綁定（由 blk-qb-enemies 補）、起點 PopRange（L-2）、客戶端名牌檢查（L-5）、波次與動作。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 59,
+   "readyFile": "work/e27/lanes/qb-4/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_DUTY",
+    "OF_QB_WIRE",
+    "OF_QUEST_BATTLE"
+   ]
+  },
+  {
+   "lane": "blk-qb-enemies",
+   "group": 3,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/blk-qb-enemies/blk-qb-enemies.patch",
+     "sha256": "9df5b5dbe420fbf30e69c8bfc68ca9146afdbd2116779b689f72876d8b5b8412"
+    }
+   ],
+   "hooks": "以 (questBattleId, levelRow, param) 為鍵，把 bnpcNameId／name／matchLevel／nameplateCheck／evidenceTier／evidencePaths 疊到 build_qb_bindings.py 輸出與 qb-1..4 register；helperLike 列不計擊殺波次。",
+   "switches": "無",
+   "conflicts": "疊加在 qb-1..4 之上，不取代；敵人名稱以本支線為準。是否把資料層 bound 當成可開門，是整合者決定（否則保留 candidate）。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "QB22/57/58/90-92 未綁、QB87/88 場地、QB53 參數、全部名牌實機檢查。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 60,
+   "readyFile": "work/e27/lanes/blk-qb-enemies/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "duty-1",
+   "group": 4,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/duty-1/FINAL/duty-1.patch",
+     "sha256": "4c49d92df6460135dacc9d32725c952061249381d336176221cbde53e0469b48"
+    }
+   ],
+   "hooks": "補充已追蹤的 duties/cfc-6,8,11,15,57,58.json；bosses[] 以 blk-duty-bosses 為準，本支線提供任務與 clear seq。",
+   "switches": "無",
+   "conflicts": "blk-duty-bosses STATUS 指出本支線把 IC 列 57/58 誤當 CFC（應為 20002/20003）；boss 以 blk-duty-bosses 為準。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "instance-duty 能力；每個副本一筆實機死亡記錄（BNpcName、BNpcBase、spawn id）與任務階段變化；寶箱、退出與返回獎勵。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 61,
+   "readyFile": "work/e27/lanes/duty-1/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "duty-2",
+   "group": 4,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/duty-2/FINAL/duty-2.patch",
+     "sha256": "480b815c43f0e99ce4fe5c94a8ebccb446bbf1739e349519d8852499bc50f732"
+    }
+   ],
+   "hooks": "補充已追蹤的 duties/cfc-16,27,32,72,77,830.json；bosses[] 以 blk-duty-bosses 為準，本支線提供任務與 clear seq。",
+   "switches": "無",
+   "conflicts": "duty2x-b 依賴本支線的 e27-2/cfc-27.json 路徑；FINAL 不含 job-BLM 檔。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "instance-duty 能力；每個副本一筆實機死亡記錄（BNpcName、BNpcBase、spawn id）與任務階段變化；寶箱、退出與返回獎勵。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 62,
+   "readyFile": "work/e27/lanes/duty-2/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "duty-3",
+   "group": 4,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/duty-3/FINAL/duty-3.patch",
+     "sha256": "83ac477017e3a3d25d9b60d2dbc2390aac467326329648afd31235a81cc65bb0"
+    }
+   ],
+   "hooks": "補充已追蹤的 duties/cfc-59,60,61,79,84.json；bosses[] 以 blk-duty-bosses 為準，本支線提供任務與 clear seq。",
+   "switches": "無",
+   "conflicts": "CFC 60→67881（c5-hw-duties）與 CFC 59→68025（c5-sb-duties）會和 2.0 結果撞鍵，DutyQuestResults 須改成 (cfc, quest) 為鍵。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "instance-duty 能力；每個副本一筆實機死亡記錄（BNpcName、BNpcBase、spawn id）與任務階段變化；寶箱、退出與返回獎勵。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 63,
+   "readyFile": "work/e27/lanes/duty-3/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "duty2x-a",
+   "group": 4,
+   "verdict": "ready-data-only",
+   "codex": "merged",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/duty2x-a/FINAL/duty2x-a.patch",
+     "sha256": "72f827116fcbb9a3206a52975e767913e3c77414f4b6654537c1cfd966220d18"
+    }
+   ],
+   "hooks": "新副本需要 cfc-<n>.json 與 duties/index.json 條目，DutyHost 才能進入；本支線只提供 boss 與資料。",
+   "switches": "無",
+   "conflicts": "gap-unlock-1/2 期待 cfc-<n>.json 帶 unlock.msqQuest，本支線不提供。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "instance-duty／8 人討伐戰與 AI 隊友招募、死亡→通關觸發的實機記錄、7.3 BNpcBase 與擺放。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 64,
+   "readyFile": "work/e27/lanes/duty2x-a/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "duty2x-b",
+   "group": 4,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/duty2x-b/FINAL/duty2x-b.patch",
+     "sha256": "ed18e152a2c47fdaed5c50ad76cb13af180444b0dc0908960f990d99804ff0b2"
+    }
+   ],
+   "hooks": "新副本需要 cfc-<n>.json 與 duties/index.json 條目，DutyHost 才能進入；本支線只提供 boss 與資料。",
+   "switches": "無",
+   "conflicts": "需先套 duty-2（cfc-27 路徑）。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "instance-duty／8 人討伐戰與 AI 隊友招募、死亡→通關觸發的實機記錄、7.3 BNpcBase 與擺放。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 65,
+   "readyFile": "work/e27/lanes/duty2x-b/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "duty2x-c",
+   "group": 4,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/duty2x-c/FINAL/duty2x-c.patch",
+     "sha256": "ac81ee3d644f53b0579a47dd8ec1cad37362ad72581ab5c18c0710f419109235"
+    }
+   ],
+   "hooks": "新副本需要 cfc-<n>.json 與 duties/index.json 條目，DutyHost 才能進入；本支線只提供 boss 與資料。",
+   "switches": "無",
+   "conflicts": "無。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "instance-duty／8 人討伐戰與 AI 隊友招募、死亡→通關觸發的實機記錄、7.3 BNpcBase 與擺放。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 66,
+   "readyFile": "work/e27/lanes/duty2x-c/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "blk-duty-bosses",
+   "group": 4,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/blk-duty-bosses/blk-duty-bosses.patch",
+     "sha256": "5e0f3da25366c1b13f46864ad92e201482cfcd0e54804ceb5da768d874a8bc9e"
+    }
+   ],
+   "hooks": "每個副本手動把 boss-<cfc>.json 的 role／bnpcNameId／tcName 依序抄進 cfc-N.json bosses[]，並更新 counts.bosses 與 duties/index.json；只有 creditBases 能觸發 boss-down。",
+   "switches": "無",
+   "conflicts": "與 duty-1/2/3 同 14 個 CFC：bosses[] 採本支線（較新，含順序與排除列）；duty-1/2/3 留任務與 clear seq。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "每個副本最終 actor 死亡時的名稱、base、spawn id 與通關橫幅（先做 830、72、59）；助手同名問題。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 67,
+   "readyFile": "work/e27/lanes/blk-duty-bosses/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "blk-exp-route",
+   "group": 4,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/blk-exp-route/FINAL/blk-exp-route.patch",
+     "sha256": "e61774b017dd9b701c97dc1291b8e7fd0009c5380b5111e32437c2f045561399"
+    }
+   ],
+   "hooks": "最小且照原版的修正：在 duties/clear-exp.json 補 CFC 11／13／5 的 InstanceClearExp（94,200／99,600／114,700），並讓 CFC 13、5 與解鎖任務 66515、66550 可玩。",
+   "switches": "無",
+   "conflicts": "無",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "原版每隻怪 EXP、FATE 與理符 EXP 仍 OPEN；目前只靠任務 EXP 到 Lv42。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 68,
+   "readyFile": "work/e27/lanes/blk-exp-route/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "gap-unlock-1",
+   "group": 4,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/gap-unlock-1/FINAL/gap-unlock-1.patch",
+     "sha256": "e1e37b6940790cfca1521ef1ffca8450374443d6a84b11a6d655660e55a3ad8f"
+    }
+   ],
+   "hooks": "登記 5 個候選要擁有者決定；副本解鎖效果（掛鉤 1）目前沒有消費者。",
+   "switches": "無",
+   "conflicts": "66060 只留本支線的退役紀錄，永不提供；66237 由 open-chocobo 持有。",
+   "playable": {
+    "count": 0,
+    "note": "擁有者同意登記後 5 個（66300、66550、66233、66744、66752），但完成也不解鎖副本"
+   },
+   "stillNeeds": "副本解鎖效果消費者、回報場景封包與解鎖圖像。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 69,
+   "readyFile": "work/e27/lanes/gap-unlock-1/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "gap-unlock-2",
+   "group": 4,
+   "verdict": "ready-data-only",
+   "codex": "compared-not-used",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/gap-unlock-2/FINAL/gap-unlock-2.patch",
+     "sha256": "6685087bf93c596b0d7ead5748b6e67a22460fc105919bf74136c179a89f34f0"
+    }
+   ],
+   "hooks": "同 gap-unlock-1：登記要擁有者決定。",
+   "switches": "無",
+   "conflicts": "66925 與 side-shroud 重複：採本支線。",
+   "playable": {
+    "count": 0,
+    "note": "擁有者同意後 2 個可服務（66406、66515），另 4 個需 70058 授予"
+   },
+   "stillNeeds": "副本解鎖效果（S1）、Content Finder 出現與否的實機量測。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 70,
+   "readyFile": "work/e27/lanes/gap-unlock-2/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "c5-sys-loot-coffers",
+   "group": 4,
+   "verdict": "ready",
+   "codex": "docs-only",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/c5-sys-loot-coffers/FINAL/c5-sys-loot-coffers.patch",
+     "sha256": "36cf43b4bf8a781eabd0cf8d22059e4780173ee1f40f85ce383cc9622b769629"
+    }
+   ],
+   "hooks": "見 FINAL/HOOKS.md：H1-H3＋F1。",
+   "switches": "OF_E27_LOOT_COFFERS（預設關）",
+   "conflicts": "無",
+   "playable": {
+    "count": 0,
+    "note": "修正既有行為：滿包時天然要害沙斯塔夏溶洞通關寶箱不再被消耗（31423 不再遺失）"
+   },
+   "stillNeeds": "滿包點寶箱、騰出格子後再點的實機量測。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 71,
+   "readyFile": "work/e27/lanes/c5-sys-loot-coffers/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_E27_LOOT_COFFERS"
+   ]
+  },
+  {
+   "lane": "c5-sys-weather-time",
+   "group": 4,
+   "verdict": "ready",
+   "codex": "merged",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/c5-sys-weather-time/FINAL/c5-sys-weather-time-0002.patch",
+     "sha256": "5a4a682e9db76bba7dcb951ced6beac718a75694b667f69802c5e7e8725d259e"
+    }
+   ],
+   "hooks": "見 FINAL/HOOKS.md。",
+   "switches": "OF_E27_WEATHER_DUTY（預設關）",
+   "conflicts": "無",
+   "playable": {
+    "count": 0,
+    "note": "單一 WeatherRate 的副本進場天氣改用表值（793 列，212 列與目前固定晴朗不同）"
+   },
+   "stillNeeds": "實機：副本 InitZone 天氣位元組是否被用戶端採用。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 72,
+   "readyFile": "work/e27/lanes/c5-sys-weather-time/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_E27_WEATHER_DUTY"
+   ]
+  },
+  {
+   "lane": "rotation-MRD",
+   "group": 5,
+   "verdict": "ready",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/rotation-MRD/FINAL/0001-mrd-war-class-spec-lv1-50.patch",
+     "sha256": "90db5e2a6cd1258f57cecec69f047139a8a6e11f38a4391da620c7b0a189804d"
+    }
+   ],
+   "hooks": "JobData.cs 掛鉤改用合併版（見 rotation-ARC）；本支線 FINAL/0002 不單獨套。",
+   "switches": "OF_MRD_CLASS_SPEC=1（預設關）",
+   "conflicts": "無",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "Lv4-5 單體連擊、Lv10-25 兩目標超壓斧等實機量測。",
+   "liveOnApply": false,
+   "notApply": [
+    "work/e27/lanes/rotation-MRD/FINAL/0002-jobdata-class-spec-hook-switch.patch（併入合併掛鉤）"
+   ],
+   "order": 73,
+   "readyFile": "work/e27/lanes/rotation-MRD/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_MRD_CLASS_SPEC",
+    "OF_SPEC_ROTATION"
+   ]
+  },
+  {
+   "lane": "rotation-GLA",
+   "group": 5,
+   "verdict": "ready",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/rotation-GLA/FINAL/0001-gla-pld-spec-overlay.patch",
+     "sha256": "1eb87973df7e9696cd3ce133d01baea574b16b9972ec71f0f60975471e184140"
+    }
+   ],
+   "hooks": "JobData.cs 掛鉤改用合併版。",
+   "switches": "OF_GLA_SPEC_OVERLAY=1（預設關）",
+   "conflicts": "無",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "日全蝕兩目標、戰逃反應時機等實機量測。",
+   "liveOnApply": false,
+   "notApply": [
+    "work/e27/lanes/rotation-GLA/FINAL/0002-optional-loader-hook.patch（併入合併掛鉤）"
+   ],
+   "order": 74,
+   "readyFile": "work/e27/lanes/rotation-GLA/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_GLA_SPEC_OVERLAY"
+   ]
+  },
+  {
+   "lane": "rotation-ARC",
+   "group": 5,
+   "verdict": "ready",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/rotation-ARC/FINAL/01-arc-brd-spec-overlay.patch",
+     "sha256": "7884205cbac746508ea4999b62362097ff3b91823365bfe8d0484dc1cc1f71a7"
+    }
+   ],
+   "hooks": "JobData.cs 合併掛鉤在 rotation-THM 0001 之後套（四個開關都保留）。BRD overlay 要等 H3（BRD 改走 spec 路徑）才會生效。",
+   "switches": "OF_ARC_SPEC_OVERLAY=1（預設關）",
+   "conflicts": "無",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "風蝕箭節奏等實機量測；H2/H3 工程決定。",
+   "liveOnApply": false,
+   "notApply": [
+    "work/e27/lanes/rotation-ARC/FINAL/02-ACTIVATE-jobdata-hook.patch（併入合併掛鉤）"
+   ],
+   "order": 75,
+   "readyFile": "work/e27/lanes/rotation-ARC/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_ARC_SPEC_OVERLAY",
+    "OF_SPEC_ROTATION",
+    "OF_THM_SPEC_OVERLAY"
+   ]
+  },
+  {
+   "lane": "rotation-THM",
+   "group": 5,
+   "verdict": "ready",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/rotation-THM/FINAL/0001-thm-spec-overlay-and-checks.patch",
+     "sha256": "a8ab1ea06d6a210caf9b05b64159d3a1e9217a0c95920de22cc34a38be42b835"
+    },
+    {
+     "patch": "work/e27/lanes/rotation-ARC/FINAL/OPTIONAL-merged-jobdata-hooks-MRD-GLA-ARC-THM.patch.txt",
+     "sha256": "09177c785283e9d9ec944a91670fc1ba69abd2c8137d715281dd0035025c4d4e",
+     "note": "JobData.cs 合併掛鉤（MRD/GLA/ARC/THM 四行，各自預設關）；取代四條支線各自的 JobData.cs 掛鉤"
+    }
+   ],
+   "hooks": "0001 加 0003（以合併掛鉤取代）；0002 保留不套。",
+   "switches": "OF_THM_SPEC_OVERLAY=1（預設關，且 OF_SPEC_ROTATION 不為 0）",
+   "conflicts": "無",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "開關打開時跑 Server.Checks PacingChecks；THM Lv35-51 不再空轉、BLM 冰火轉換的實機量測。",
+   "liveOnApply": false,
+   "notApply": [
+    "work/e27/lanes/rotation-THM/FINAL/0003-jobdata-overlay-hook-OF_THM_SPEC_OVERLAY.patch（併入合併掛鉤）",
+    "work/e27/lanes/rotation-THM/FINAL/HELD-0002-spec-target-for-element-transitions.patch.txt（保留：改變 BLM 傷害，未做隊伍量測）"
+   ],
+   "order": 76,
+   "readyFile": "work/e27/lanes/rotation-THM/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_GLA_SPEC_OVERLAY",
+    "OF_MRD_CLASS_SPEC",
+    "OF_SPEC_ROTATION",
+    "OF_THM_SPEC_OVERLAY",
+    "OF_THM_SPEC_OVERLAY_"
+   ]
+  },
+  {
+   "lane": "rotation-CNJ",
+   "group": 5,
+   "verdict": "ready",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/rotation-CNJ/FINAL/0001-cnj-whm-spec-overlay-and-checks.patch",
+     "sha256": "014ec5e6d23c2c97d5c7aab4d4e141f5722990aef4bff26c4c40f98abf868275"
+    },
+    {
+     "patch": "work/e27/lanes/rotation-CNJ/FINAL/0002-optional-originalfront-hook.patch",
+     "sha256": "9b1bfa9f7df8b6328b98cbbf9c731072dfcd782ebdb4d8514e9f728e1286c0cb"
+    }
+   ],
+   "hooks": "0002 是 OriginalFront/Program.cs 一行掛鉤（預設關）。",
+   "switches": "OF_CNJ_SPEC_OVERLAY=1（預設關）",
+   "conflicts": "Program.cs 另一處只有 wire-gathering 的 hooks-reference（不套），無衝突。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "136 個效果的客戶端接受度、DoT 時機。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 77,
+   "readyFile": "work/e27/lanes/rotation-CNJ/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_CNJ_SPEC_OVERLAY",
+    "OF_SPEC_ROTATION"
+   ]
+  },
+  {
+   "lane": "rotation-LNC",
+   "group": 5,
+   "verdict": "ready",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/rotation-LNC/FINAL/01-lnc-life-surge-data.patch",
+     "sha256": "d06b746e9dc4536e8c159e208a423c5f66c51d8fe385ee08ac42934a9046eb77"
+    },
+    {
+     "patch": "work/e27/lanes/rotation-LNC/FINAL/02-lnc-rotation-checks.patch",
+     "sha256": "add39e50690f7fc44ffd3a847bb2b300d58c03536e20aecc64bad2db227ca171"
+    }
+   ],
+   "hooks": "無；資料改動套上即生效，回退 patch 才關。",
+   "switches": "無（套上即生效）",
+   "conflicts": "無",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "龍劍後顯示的狀態 116 或 2175、oGCD 穿插是否被接受。",
+   "liveOnApply": true,
+   "notApply": [],
+   "order": 78,
+   "readyFile": "work/e27/lanes/rotation-LNC/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_SPEC_ROTATION"
+   ]
+  },
+  {
+   "lane": "rotation-PGL",
+   "group": 5,
+   "verdict": "ready",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/rotation-PGL/FINAL/02-pgl-mnk-gauges-engine.patch",
+     "sha256": "921f557a99f26561400bac8010453886103d4422ac5a87885533aa196a821c97"
+    }
+   ],
+   "hooks": "02 自帶 Casting.cs×2、Kit.cs、RoleRotation.cs、GameplayKeys.cs 一行掛鉤；若拒絕引擎掛鉤改套 01（兩者不可疊）。",
+   "switches": "無（套上即生效）",
+   "conflicts": "無",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "前端 gauge_wire.py 沒有 MNK 表；疾風迅雷 GCD、鬥氣顯示實機量測。",
+   "liveOnApply": true,
+   "notApply": [
+    "work/e27/lanes/rotation-PGL/FINAL/01-pgl-mnk-data.patch（02 的子集，只在拒絕引擎掛鉤時改用）"
+   ],
+   "order": 79,
+   "readyFile": "work/e27/lanes/rotation-PGL/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_SPEC_ROTATION"
+   ]
+  },
+  {
+   "lane": "rotation-ACN",
+   "group": 5,
+   "verdict": "ready",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/rotation-ACN/FINAL/rotation-ACN-0001-new-files.patch",
+     "sha256": "06db861f9b71d2c4b7a11166e7c6e1c0bbf7568807152384f2ded4d2fd37ea50"
+    },
+    {
+     "patch": "work/e27/lanes/rotation-ACN/FINAL/rotation-ACN-0002-activation-class-files.patch",
+     "sha256": "4fdb0b519cb1a08ad631b8734ce67f6c7df752df06629b8e560a94a57da643c5"
+    },
+    {
+     "patch": "work/e27/lanes/rotation-ACN/FINAL/rotation-ACN-0003-manifest-line.patch",
+     "sha256": "131349e88fa453dc0e13f355c490f2541bc395ed939f37fce35d60f65d14492f"
+    }
+   ],
+   "hooks": "0001 惰性；0002/0003 改現有職業檔與 catalog-manifest，套上即生效。",
+   "switches": "無（0002/0003 套上即生效）",
+   "conflicts": "無",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "召喚與寶石形態效果（Action 25798 等）的客戶端接受度。",
+   "liveOnApply": true,
+   "notApply": [],
+   "order": 80,
+   "readyFile": "work/e27/lanes/rotation-ACN/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_QUEST_LOCK_INTERIM",
+    "OF_SPEC_ROTATION"
+   ]
+  },
+  {
+   "lane": "blk-territories-arr",
+   "group": 6,
+   "verdict": "partial-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/blk-territories-arr/blk-territories-arr.patch",
+     "sha256": "d0e48245942956a977995cf651fcc4d3a500da9224f1d9e8ac7a7bec9cff431a",
+     "exclude": [
+      "data/original-client/npcs/144.json"
+     ]
+    },
+    {
+     "patch": "work/e27/lanes/blk-npcs-sb/blk-npcs-sb.patch",
+     "sha256": "eef1c932c6adc0e8a9812cb63c331bfd5948de58fdc0facb95f6ea6f6a8e8a31",
+     "include": [
+      "data/original-client/npcs/144.json"
+     ],
+     "note": "只取 144 金碟遊樂園：blk-npcs-sb 版有 138 NPC（含本支線 14 個 instanceId）、73 EObj，且帶 handlers；本支線 14 列 handlers 為空，但 levelRow／layer 與 2 列位置和 sb 版不同，不是乾淨超集"
+    }
+   ],
+   "hooks": "合入後主線要重跑 tools/server/build_served_index.py；144/250/340/341/388 要烘焙 pack 才能服務。siblings patch（40 檔）可選，不在套用清單。",
+   "switches": "無",
+   "conflicts": "npcs/144.json 與 blk-npcs-sb 重複：本清單建議採 blk-npcs-sb（內容較完整，帶 handlers/appearance），本支線的 144 排除；兩版 levelRow 與 layer 不同，要以本支線檢查器 --applied 重跑確認（屬本清單建議，非 lane 指定）。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "served-index 重建；部分為 stub。",
+   "liveOnApply": false,
+   "notApply": [
+    "work/e27/lanes/blk-territories-arr/blk-territories-arr-siblings.patch（可選，沒有任務依賴）"
+   ],
+   "order": 81,
+   "readyFile": "work/e27/lanes/blk-territories-arr/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "side-lanoscea",
+   "group": 6,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/side-lanoscea/FINAL/side-lanoscea.patch",
+     "sha256": "940508305704ba8ac579a731ec678c3b4973f4ec806f0ef2d3f4ec84b3a398dc"
+    }
+   ],
+   "hooks": "見 FINAL/HOOKS.md／register.json；把可登記的任務加進 playable.json。",
+   "switches": "交付任務需 OF_QUEST_ALLOW_HANDOVER=1",
+   "conflicts": "66747 解鎖 c5-sys-treasure-hunt（先套本支線）。blk-exp-route 的 questId 是誤報。",
+   "playable": {
+    "count": 19,
+    "condition": "39 個已登記中 19 個依前置可達；全部未實機"
+   },
+   "stillNeeds": "場景順序實機（G1）、事件道具與 NpcTrade（G3）、擊殺計數綁定（G2）。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 82,
+   "readyFile": "work/e27/lanes/side-lanoscea/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_QUEST_ALLOW_HANDOVER"
+   ]
+  },
+  {
+   "lane": "side-north",
+   "group": 6,
+   "verdict": "ready-data-only",
+   "codex": "adopted",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/side-north/FINAL/side-north.patch",
+     "sha256": "99b5b5c10158206ebee68b74d8dc9020e43da88315aa06128711ea446d6ee417"
+    }
+   ],
+   "hooks": "見 FINAL/HOOKS.md／register.json；把可登記的任務加進 playable.json。",
+   "switches": "交付任務需 OF_QUEST_ALLOW_HANDOVER=1",
+   "conflicts": "66957 由 open-glamour 持有獎勵，保留到其授予掛鉤落地。",
+   "playable": {
+    "count": 5,
+    "condition": "19 個合入中 5 個可達；66846、66957 因獎勵消費者未服務而保留；全部未實機"
+   },
+   "stillNeeds": "場景順序實機（G1）、事件道具與 NpcTrade（G3）、擊殺計數綁定（G2）。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 83,
+   "readyFile": "work/e27/lanes/side-north/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_QUEST_ALLOW_HANDOVER",
+    "OF_SCENES_NEW"
+   ]
+  },
+  {
+   "lane": "side-shroud",
+   "group": 6,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/side-shroud/FINAL/side-shroud.patch",
+     "sha256": "bf0f5d0682bdde135e8fd7c1947006d0e21237d85381aaea84a4b835918fcc50"
+    }
+   ],
+   "hooks": "見 FINAL/HOOKS.md／register.json；把可登記的任務加進 playable.json。",
+   "switches": "交付任務需 OF_QUEST_ALLOW_HANDOVER=1",
+   "conflicts": "66236（gap-order-1）、67096（gap-order-6/open-chocobo）、66925（gap-unlock-2）不採本支線版本。",
+   "playable": {
+    "count": 15,
+    "condition": "registerNow:false，整合者要逐一登記；15 個前置都已服務；全部未實機"
+   },
+   "stillNeeds": "場景順序實機（G1）、事件道具與 NpcTrade（G3）、擊殺計數綁定（G2）。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 84,
+   "readyFile": "work/e27/lanes/side-shroud/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "side-thanalan",
+   "group": 6,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/side-thanalan/FINAL/side-thanalan.patch",
+     "sha256": "13919bf097485bc68a6ee375256f4de9f45b218067e0213beda27ce9664b210a"
+    }
+   ],
+   "hooks": "見 FINAL/HOOKS.md／register.json；把可登記的任務加進 playable.json。",
+   "switches": "交付任務需 OF_QUEST_ALLOW_HANDOVER=1",
+   "conflicts": "66241 另有 Codex takeover2/quest-66241，採本支線；66235 由 open-dye 使用（本支線保留）。",
+   "playable": {
+    "count": 26,
+    "condition": "40 個已登記中 26 個依前置可達；全部未實機"
+   },
+   "stillNeeds": "場景順序實機（G1）、事件道具與 NpcTrade（G3）、擊殺計數綁定（G2）。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 85,
+   "readyFile": "work/e27/lanes/side-thanalan/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "leve",
+   "group": 6,
+   "verdict": "ready-data-only",
+   "codex": "merged",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/leve/FINAL/leve.patch",
+     "sha256": "c52c2242bc0723f1be8e7afc8140bdf2bb558e080f5d81b124cb9aae5f77d058"
+    }
+   ],
+   "hooks": "無程式掛鉤；資料或規則庫，預設不被呼叫。",
+   "switches": "OF_E27_LEVES",
+   "conflicts": "open-levequest 是解鎖任務與發布人的唯一來源。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "理符戰鬥與發布人資料；leve-0001 有一行測試要注意（見 open-levequest）。（實機量測見 FINAL/READY.md；本項不新增可玩任務）",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 86,
+   "readyFile": "work/e27/lanes/leve/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_E27_LEVES"
+   ]
+  },
+  {
+   "lane": "open-levequest",
+   "group": 6,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/open-levequest/FINAL/open-levequest-final.patch",
+     "sha256": "18017c6c33d61e7550e7c85cc4c1074ba6cbe5a5d0f5022d2aae5f59ef2e6cd8"
+    }
+   ],
+   "hooks": "無程式掛鉤；資料或規則庫，預設不被呼叫。",
+   "switches": "無",
+   "conflicts": "無",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "16 個解鎖任務、53 位發布人、88 個 Lv1-15 戰鬥理符的唯一來源。（實機量測見 FINAL/READY.md；本項不新增可玩任務）",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 87,
+   "readyFile": "work/e27/lanes/open-levequest/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "c5-sys-leves",
+   "group": 6,
+   "verdict": "ready",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/c5-sys-leves/FINAL/c5-sys-leves-0001.patch",
+     "sha256": "8c0dd6222bda0baa0f7d2b03580a850735fbea70a77a7a61388bbb390b73ca2b"
+    }
+   ],
+   "hooks": "見 FINAL/HOOKS.md。",
+   "switches": "OF_E27_LEVES",
+   "conflicts": "open-levequest 是解鎖任務與發布人的唯一來源。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "理符日誌規則（C#）；需 GuildLeve 視窗封包與 director 0x8001。（實機量測見 FINAL/READY.md；本項不新增可玩任務）",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 88,
+   "readyFile": "work/e27/lanes/c5-sys-leves/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_E27_LEVES"
+   ]
+  },
+  {
+   "lane": "fate-1",
+   "group": 6,
+   "verdict": "ready-data-only",
+   "codex": "compared-not-used",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/fate-1/FINAL/fate-1.patch",
+     "sha256": "485a29b5f0f23a6f354220e756bab9a4ed4b8be98d8525d32905901f50639b1d"
+    }
+   ],
+   "hooks": "無程式掛鉤；資料或規則庫，預設不被呼叫。",
+   "switches": "OF_E27_FATE1",
+   "conflicts": "與 c5-sys-fates 共 80 個 FATE id，名稱一致；位置與怪物取本支線。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "207 個 FATE 的位置與怪物；規則在 c5-sys-fates。（實機量測見 FINAL/READY.md；本項不新增可玩任務）",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 89,
+   "readyFile": "work/e27/lanes/fate-1/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_E27_FATE1"
+   ]
+  },
+  {
+   "lane": "fate-2",
+   "group": 6,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/fate-2/FINAL/fate-2.patch",
+     "sha256": "164066d58dd37ae08586dd8c4940d436205be9b641e36fb0d3439bb0b7b1796a"
+    }
+   ],
+   "hooks": "無程式掛鉤；資料或規則庫，預設不被呼叫。",
+   "switches": "OF_E27_FATE2",
+   "conflicts": "與 c5-sys-fates 共 71 個 FATE id；fate-1 與本支線 id 不重疊。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "182 列；與 fate-1 不重疊。（實機量測見 FINAL/READY.md；本項不新增可玩任務）",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 90,
+   "readyFile": "work/e27/lanes/fate-2/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_E27_FATE2"
+   ]
+  },
+  {
+   "lane": "c5-sys-fates",
+   "group": 6,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/c5-sys-fates/FINAL/c5-sys-fates-0001.patch",
+     "sha256": "747789ffc28364a715132e3d6fa1556e384ed60203f5025e2dc6e2d0b7f8e158"
+    }
+   ],
+   "hooks": "見 FINAL/HOOKS.md。",
+   "switches": "OF_E27_FATES",
+   "conflicts": "無",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "FATE 唯一規則主機；需 FATE 封包。（實機量測見 FINAL/READY.md；本項不新增可玩任務）",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 91,
+   "readyFile": "work/e27/lanes/c5-sys-fates/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_E27_FATES"
+   ]
+  },
+  {
+   "lane": "open-aetheryte",
+   "group": 6,
+   "verdict": "ready-data-only",
+   "codex": "merged",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/open-aetheryte/FINAL/open-aetheryte-FINAL.patch",
+     "sha256": "28cb02e357ba3101c462a1837cde10b75c735e03daf5dfd892ac31f7db573a4c"
+    }
+   ],
+   "hooks": "無程式掛鉤；資料或規則庫，預設不被呼叫。",
+   "switches": "無",
+   "conflicts": "無",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "以太之光資料。（實機量測見 FINAL/READY.md；本項不新增可玩任務）",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 92,
+   "readyFile": "work/e27/lanes/open-aetheryte/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "wire-teleport",
+   "group": 6,
+   "verdict": "ready",
+   "codex": "merged",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/wire-teleport/FINAL/wire-teleport-0001.patch",
+     "sha256": "78e7014a03e37d9717d860651a598a4415e70fbcb3f2acf44ded13798587ccd2"
+    }
+   ],
+   "hooks": "見 FINAL/HOOKS.md。",
+   "switches": "OF_E27_TELEPORT／OF_AETHERNET_VALIDATE_SOURCE",
+   "conflicts": "取代 sys-teleport（互斥）。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "取代 sys-teleport；開關要等 ctx.Territory 實機量測後再開。（實機量測見 FINAL/READY.md；本項不新增可玩任務）",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 93,
+   "readyFile": "work/e27/lanes/wire-teleport/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_AETHERNET_VALIDATE_SOURCE",
+    "OF_E27_TELEPORT"
+   ]
+  },
+  {
+   "lane": "open-chocobo",
+   "group": 6,
+   "verdict": "ready-data-only",
+   "codex": "merged",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/open-chocobo/FINAL/open-chocobo-FINAL.patch",
+     "sha256": "7dcdf9f438cad844975686d951e63db9310a7140537c46793dc73c3616ec65bb"
+    }
+   ],
+   "hooks": "無程式掛鉤；資料或規則庫，預設不被呼叫。",
+   "switches": "無",
+   "conflicts": "無",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "陸行鳥任務（66236-66238、67096 登記者）。（實機量測見 FINAL/READY.md；本項不新增可玩任務）",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 94,
+   "readyFile": "work/e27/lanes/open-chocobo/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "c5-sys-chocobo-companion",
+   "group": 6,
+   "verdict": "ready",
+   "codex": "merged",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/c5-sys-chocobo-companion/FINAL/c5-sys-chocobo-companion-FINAL.patch",
+     "sha256": "df48882b50a99698e54278a971a089e3b35a4317d2d892a053429bcd558f667b"
+    }
+   ],
+   "hooks": "見 FINAL/HOOKS.md。",
+   "switches": "OF_E27_CHOCOBO_COMPANION",
+   "conflicts": "無",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "採 Codex HOOKS 的 H3 try/catch；召喚一律拒絕直到 spawn 封包量到。用 FINAL/apply_hooks.py。（實機量測見 FINAL/READY.md；本項不新增可玩任務）",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 95,
+   "readyFile": "work/e27/lanes/c5-sys-chocobo-companion/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_CLASS_CHANGE",
+    "OF_E27_CHOCOBO_COMPANION"
+   ]
+  },
+  {
+   "lane": "open-dye",
+   "group": 6,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/open-dye/FINAL/open-dye.patch",
+     "sha256": "8cbb884b4cdc66af4991b74cc315029b1545783e0ff405671d187b7017d5ac62"
+    }
+   ],
+   "hooks": "無程式掛鉤；資料或規則庫，預設不被呼叫。",
+   "switches": "無",
+   "conflicts": "無",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "染色表；c5-sys-glamour 讀它。（實機量測見 FINAL/READY.md；本項不新增可玩任務）",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 96,
+   "readyFile": "work/e27/lanes/open-dye/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "open-glamour",
+   "group": 6,
+   "verdict": "ready-data-only",
+   "codex": "compared-not-used",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/open-glamour/FINAL/open-glamour.patch",
+     "sha256": "4aec5411362576e822ba4aefa1ebaafafe0b5ef48bb55a5930ba9da60f31234c"
+    }
+   ],
+   "hooks": "無程式掛鉤；資料或規則庫，預設不被呼叫。",
+   "switches": "無",
+   "conflicts": "side-north 的 66957 等本支線授予掛鉤。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "幻化資料；c5-sys-glamour 讀它（先套）。（實機量測見 FINAL/READY.md；本項不新增可玩任務）",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 97,
+   "readyFile": "work/e27/lanes/open-glamour/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "c5-sys-glamour",
+   "group": 6,
+   "verdict": "ready",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/c5-sys-glamour/FINAL/c5-sys-glamour-0001.patch",
+     "sha256": "fa336edfd2045a78870ad429b978c2c80f6412e67192f0181a8f51f54bafec07"
+    }
+   ],
+   "hooks": "見 FINAL/HOOKS.md。",
+   "switches": "OF_E27_GLAMOUR",
+   "conflicts": "無",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "需投影台 EObj 2009439 擺放與持久化欄位。（實機量測見 FINAL/READY.md；本項不新增可玩任務）",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 98,
+   "readyFile": "work/e27/lanes/c5-sys-glamour/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_E27_GLAMOUR"
+   ]
+  },
+  {
+   "lane": "open-grand-company",
+   "group": 6,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/open-grand-company/FINAL/open-grand-company.patch",
+     "sha256": "4a9407a6b5db93845f7e36e15ce03c66a9b25ff7728c4564a9bf54c41619b495"
+    }
+   ],
+   "hooks": "無程式掛鉤；資料或規則庫，預設不被呼叫。",
+   "switches": "無",
+   "conflicts": "必須先於 c5-sys-grand-company。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "唯一 GC 規則；必須先於 c5-sys-grand-company。（實機量測見 FINAL/READY.md；本項不新增可玩任務）",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 99,
+   "readyFile": "work/e27/lanes/open-grand-company/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_GC"
+   ]
+  },
+  {
+   "lane": "c5-sys-grand-company",
+   "group": 6,
+   "verdict": "ready",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/c5-sys-grand-company/FINAL/c5-sys-grand-company-0001.patch",
+     "sha256": "200996e5d9232ef229fa1b31f9100bcc6484692cdb28340dcc52c304b31c698b"
+    }
+   ],
+   "hooks": "見 FINAL/HOOKS.md。",
+   "switches": "OF_E27_GC",
+   "conflicts": "無",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "event_flow.py 兩個前端掛鉤（F1/F2，檔案為 CRLF）。（實機量測見 FINAL/READY.md；本項不新增可玩任務）",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 100,
+   "readyFile": "work/e27/lanes/c5-sys-grand-company/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_E27_GC",
+    "OF_E27_GC_SEAL_SLOTS"
+   ]
+  },
+  {
+   "lane": "open-guildhest",
+   "group": 6,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/open-guildhest/FINAL/open-guildhest.patch",
+     "sha256": "8e780fccfd41387248d447959173ff413c9133ba1e8309092c49a61f592eadbc"
+    }
+   ],
+   "hooks": "無程式掛鉤；資料或規則庫，預設不被呼叫。",
+   "switches": "無",
+   "conflicts": "無",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "14 個行會令（CFC 42-55）與 3 個解鎖任務；整合 open-levequest 與 side 後重跑檢查器。（實機量測見 FINAL/READY.md；本項不新增可玩任務）",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 101,
+   "readyFile": "work/e27/lanes/open-guildhest/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "open-hunting-log",
+   "group": 6,
+   "verdict": "ready-data-only",
+   "codex": "adopted",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/open-hunting-log/FINAL/open-hunting-log-final.patch",
+     "sha256": "be845f5d5b08f7a82521e76d94db461d6ecdf5ee49ae5cff3bb21962d03f4b1f"
+    }
+   ],
+   "hooks": "無程式掛鉤；資料或規則庫，預設不被呼叫。",
+   "switches": "無",
+   "conflicts": "採 Codex 0002，不可再套 0001（同路徑）。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "採 Codex 0002 完整取代 0001（兩者加同路徑，絕不同時套）。（實機量測見 FINAL/READY.md；本項不新增可玩任務）",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 102,
+   "readyFile": "work/e27/lanes/open-hunting-log/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "c5-sys-hunts",
+   "group": 6,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/c5-sys-hunts/FINAL/c5-sys-hunts-0001.patch",
+     "sha256": "93d382fb5f27944c70b34d815ba7ef7bf72dc45b6d1654a789bf842927b84241"
+    }
+   ],
+   "hooks": "見 FINAL/HOOKS.md。",
+   "switches": "OF_E27_HUNTS",
+   "conflicts": "無",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "討伐令。（實機量測見 FINAL/READY.md；本項不新增可玩任務）",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 103,
+   "readyFile": "work/e27/lanes/c5-sys-hunts/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_E27_HUNTS"
+   ]
+  },
+  {
+   "lane": "open-materia",
+   "group": 6,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/open-materia/FINAL/open-materia-final.patch",
+     "sha256": "f54dd0b4337b757ba23120964ee5c10bbc5259f6143ed8f7bdce43436f45835b"
+    }
+   ],
+   "hooks": "無程式掛鉤；資料或規則庫，預設不被呼叫。",
+   "switches": "無",
+   "conflicts": "無",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "魔晶石解鎖；需 GeneralAction 授予。（實機量測見 FINAL/READY.md；本項不新增可玩任務）",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 104,
+   "readyFile": "work/e27/lanes/open-materia/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_QUEST_ALLOW_HANDOVER"
+   ]
+  },
+  {
+   "lane": "wire-repair-materia",
+   "group": 6,
+   "verdict": "ready",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/wire-repair-materia/FINAL/wire-repair-materia-FINAL.patch",
+     "sha256": "21b3d2dcce37667cfb40d8fe1cb27d66826fabaefdc795610b797c23d55b2d06"
+    }
+   ],
+   "hooks": "見 FINAL/HOOKS.md。",
+   "switches": "OF_REPAIR",
+   "conflicts": "取代 sys-repair。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "取代 sys-repair；64 個修理 NPC 只辨識。（實機量測見 FINAL/READY.md；本項不新增可玩任務）",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 105,
+   "readyFile": "work/e27/lanes/wire-repair-materia/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_REPAIR",
+    "OF_SCENE_PROBE"
+   ]
+  },
+  {
+   "lane": "open-retainer",
+   "group": 6,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/open-retainer/FINAL/open-retainer-final.patch",
+     "sha256": "04353b6a7378a8353b536bbc5b39a8af84283237c9bb06ad742a20be30485093"
+    }
+   ],
+   "hooks": "無程式掛鉤；資料或規則庫，預設不被呼叫。",
+   "switches": "無",
+   "conflicts": "無",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "雇員解鎖任務與櫃台；c5-sys-retainers 互補。（實機量測見 FINAL/READY.md；本項不新增可玩任務）",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 106,
+   "readyFile": "work/e27/lanes/open-retainer/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_QUEST_EVENT_ENEMIES"
+   ]
+  },
+  {
+   "lane": "c5-sys-retainers",
+   "group": 6,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/c5-sys-retainers/FINAL/c5-sys-retainers-0001.patch",
+     "sha256": "522d1ab428128d2b410d1ac732850208b82be561159a0845f062424f1d01c8b4"
+    }
+   ],
+   "hooks": "見 FINAL/HOOKS.md。",
+   "switches": "OF_E27_RETAINERS",
+   "conflicts": "無",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "1104 列雇員探險目錄。（實機量測見 FINAL/READY.md；本項不新增可玩任務）",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 107,
+   "readyFile": "work/e27/lanes/c5-sys-retainers/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_E27_RETAINERS"
+   ]
+  },
+  {
+   "lane": "c5-sys-treasure-hunt",
+   "group": 6,
+   "verdict": "ready",
+   "codex": "docs-only",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/c5-sys-treasure-hunt/FINAL/c5-sys-treasure-hunt.patch",
+     "sha256": "52ebb430bf4cee40a674f7c8b7d9160add2c13d9452001ba04e83106fd08fa12"
+    }
+   ],
+   "hooks": "見 FINAL/HOOKS.md。",
+   "switches": "OF_TREASURE_HUNT",
+   "conflicts": "需 side-lanoscea 的 66747 先合入。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "寶物地圖；66747 來自 side-lanoscea（先套）。（實機量測見 FINAL/READY.md；本項不新增可玩任務）",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 108,
+   "readyFile": "work/e27/lanes/c5-sys-treasure-hunt/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_TREASURE_HUNT"
+   ]
+  },
+  {
+   "lane": "c5-sys-achievements",
+   "group": 6,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/c5-sys-achievements/FINAL/c5-sys-achievements-FINAL.patch",
+     "sha256": "b02779276319ffd33f4e469fb38afce91eeccebf9e9a1b1752dcadfee67fc41c"
+    }
+   ],
+   "hooks": "見 FINAL/HOOKS.md。",
+   "switches": "無",
+   "conflicts": "無",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "708 條成就規則已備，但沒有成就封包與事件來源。（實機量測見 FINAL/READY.md；本項不新增可玩任務）",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 109,
+   "readyFile": "work/e27/lanes/c5-sys-achievements/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "c5-sys-beast-tribes",
+   "group": 6,
+   "verdict": "ready",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/c5-sys-beast-tribes/FINAL/c5-sys-beast-tribes-FINAL.patch",
+     "sha256": "fa25133d82d09bea23f2860076a88ee2255946a427367da2b92d8678c4f3d7b2"
+    }
+   ],
+   "hooks": "見 FINAL/HOOKS.md。",
+   "switches": "OF_TRIBE",
+   "conflicts": "無",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "用 FINAL/apply_hooks.py；沒有蠻族任務在 playable.json，掛鉤不會觸發。（實機量測見 FINAL/READY.md；本項不新增可玩任務）",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 110,
+   "readyFile": "work/e27/lanes/c5-sys-beast-tribes/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_TRIBE",
+    "OF_TRIBE_PER_TRIBE_DAILY",
+    "OF_TRIBE_RESET_UTC_HOUR"
+   ]
+  },
+  {
+   "lane": "c5-sys-collections",
+   "group": 6,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/c5-sys-collections/FINAL/c5-sys-collections.patch",
+     "sha256": "1bc970d1ea7ab450446213ecfed8fc44f66bf5ba19295e2cf39cc4be75e2f800"
+    }
+   ],
+   "hooks": "見 FINAL/HOOKS.md。",
+   "switches": "OF_COLLECTIONS",
+   "conflicts": "無",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "探索筆記 340 條等實機封包。（實機量測見 FINAL/READY.md；本項不新增可玩任務）",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 111,
+   "readyFile": "work/e27/lanes/c5-sys-collections/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_COLLECTIONS",
+    "OF_STORE"
+   ]
+  },
+  {
+   "lane": "c5-sys-emotes",
+   "group": 6,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/c5-sys-emotes/FINAL/c5-sys-emotes-0001.patch",
+     "sha256": "78cf7f95c56257237785171ff2fcb50ee7cb8922f3cefd955b227e50d90b02e0"
+    }
+   ],
+   "hooks": "見 FINAL/HOOKS.md。",
+   "switches": "OF_E27_EMOTES",
+   "conflicts": "無",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "只交叉核對既有 E26 情感動作路徑。（實機量測見 FINAL/READY.md；本項不新增可玩任務）",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 112,
+   "readyFile": "work/e27/lanes/c5-sys-emotes/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_E27_EMOTES",
+    "OF_QUEST_EMOTE"
+   ]
+  },
+  {
+   "lane": "c5-sys-npc",
+   "group": 6,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/c5-sys-npc/FINAL/c5-sys-npc.patch",
+     "sha256": "0702409647c000495dc096bfdeb79aa5e81dff6184ff5fa1f1aa7a93ecebbebc"
+    }
+   ],
+   "hooks": "見 FINAL/HOOKS.md。",
+   "switches": "無",
+   "conflicts": "無",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "美容師、改名、CustomTalk；美容費用沒有本機來源。（實機量測見 FINAL/READY.md；本項不新增可玩任務）",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 113,
+   "readyFile": "work/e27/lanes/c5-sys-npc/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "c5-sys-fishing",
+   "group": 6,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/c5-sys-fishing/FINAL/c5-sys-fishing.patch",
+     "sha256": "4824c804149ffe99938b6b7a72e0951416e4c033624e2c1745a5dd28179fd072"
+    }
+   ],
+   "hooks": "無程式掛鉤；資料或規則庫，預設不被呼叫。",
+   "switches": "無",
+   "conflicts": "無",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "釣場資料；釣魚在範圍內，等封包（擁有者已決定照原版）。（實機量測見 FINAL/READY.md；本項不新增可玩任務）",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 114,
+   "readyFile": "work/e27/lanes/c5-sys-fishing/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "sys-gathering",
+   "group": 6,
+   "verdict": "ready",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/sys-gathering/FINAL/gathering-default-off.patch",
+     "sha256": "69eae234bc286526e769189bd38f0b2783a349991047fe282ab321afa717c896"
+    }
+   ],
+   "hooks": "無程式掛鉤；資料或規則庫，預設不被呼叫。",
+   "switches": "OF_GATHER",
+   "conflicts": "無",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "wire-gathering 的編譯前提（先套）。（實機量測見 FINAL/READY.md；本項不新增可玩任務）",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 115,
+   "readyFile": "work/e27/lanes/sys-gathering/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_GATHER"
+   ]
+  },
+  {
+   "lane": "wire-gathering",
+   "group": 6,
+   "verdict": "ready",
+   "codex": "adopted",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/wire-gathering/FINAL/wire-gathering.patch",
+     "sha256": "e79731fccadf401fa36910ea2ad775b3512a94c2de6f4659b208bb3467e67edb"
+    }
+   ],
+   "hooks": "見 FINAL/HOOKS.md。",
+   "switches": "OF_GATHER 等",
+   "conflicts": "依賴 sys-gathering；採集規則擁有者要在 sys-gathering 與 adapt-crafting-gathering 之間選一。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "採 Codex patch；hooks-reference.patch 只作參考，掛鉤照 HOOKS.md 依錨點手動插入。採集規則擁有者（sys-gathering 或 adapt-crafting-gathering DohStage1Rules）由整合者選一。（實機量測見 FINAL/READY.md；本項不新增可玩任務）",
+   "liveOnApply": false,
+   "notApply": [
+    "work/e27/lanes/wire-gathering/FINAL/hooks-reference.patch（參考，不套）"
+   ],
+   "order": 116,
+   "readyFile": "work/e27/lanes/wire-gathering/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_DOH",
+    "OF_GATHER",
+    "OF_GATHER_HANDLER_TYPE",
+    "OF_GATHER_SCENE",
+    "OF_GATHER_SELECT_MAP",
+    "OF_SCENE_PROBE"
+   ]
+  },
+  {
+   "lane": "wire-crafting",
+   "group": 6,
+   "verdict": "ready",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/wire-crafting/FINAL/wire-crafting.patch",
+     "sha256": "5eae22921cadafc13f7c2ddc93f561e7a0095a0ea316ea10e7e61ee6f5a5cfc7"
+    }
+   ],
+   "hooks": "見 FINAL/HOOKS.md。",
+   "switches": "OF_CRAFT",
+   "conflicts": "Program.cs 錨點與 wire-gathering 相同。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "Program.cs 錨點與 wire-gathering 相同，依錨點插入不要疊 diff；規則由 adapt-crafting-gathering 提供。（實機量測見 FINAL/READY.md；本項不新增可玩任務）",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 117,
+   "readyFile": "work/e27/lanes/wire-crafting/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_CRAFT",
+    "OF_CRAFT_LOG_LINES",
+    "OF_DOH"
+   ]
+  },
+  {
+   "lane": "sys-gold-saucer",
+   "group": 6,
+   "verdict": "ready",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/sys-gold-saucer/FINAL/gold-saucer-final.patch",
+     "sha256": "3806953e5e76e28c46e2625e24bb87e94c0d765f2f6d7bfe4b8b6b6c55f8f996"
+    }
+   ],
+   "hooks": "無程式掛鉤；資料或規則庫，預設不被呼叫。",
+   "switches": "OF_SAUCER",
+   "conflicts": "無",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "幻卡等；帳本只在記憶體。（實機量測見 FINAL/READY.md；本項不新增可玩任務）",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 118,
+   "readyFile": "work/e27/lanes/sys-gold-saucer/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_SAUCER"
+   ]
+  },
+  {
+   "lane": "wire-gold-saucer",
+   "group": 6,
+   "verdict": "ready",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/wire-gold-saucer/FINAL/wire-gold-saucer-FINAL.patch",
+     "sha256": "33a45c0c6a2fc2bffb313449f7cf1b2d662e8f4fac0812296c1a441c9f10767d"
+    }
+   ],
+   "hooks": "見 FINAL/HOOKS.md。",
+   "switches": "OF_SAUCER",
+   "conflicts": "無",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "與 sys-gold-saucer 互補。（實機量測見 FINAL/READY.md；本項不新增可玩任務）",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 119,
+   "readyFile": "work/e27/lanes/wire-gold-saucer/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_SAUCER"
+   ]
+  },
+  {
+   "lane": "sys-housing",
+   "group": 6,
+   "verdict": "ready",
+   "codex": "adopted",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/sys-housing/FINAL/housing-final.patch",
+     "sha256": "2121f63658f4130c101470b7669393ae92322d79e5aaa73ce800e5e23f3ce83c"
+    }
+   ],
+   "hooks": "無程式掛鉤；資料或規則庫，預設不被呼叫。",
+   "switches": "OF_HOUSING",
+   "conflicts": "無",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "採 Codex proposal（與修正版逐位元相同）。（實機量測見 FINAL/READY.md；本項不新增可玩任務）",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 120,
+   "readyFile": "work/e27/lanes/sys-housing/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_HOUSING"
+   ]
+  },
+  {
+   "lane": "wire-housing",
+   "group": 6,
+   "verdict": "ready",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/wire-housing/FINAL/wire-housing-FINAL.patch",
+     "sha256": "b0bef8fa3659e364325ab2685299c2b264a13f0fee443edf5fd8c0148970796c"
+    }
+   ],
+   "hooks": "見 FINAL/HOOKS.md。",
+   "switches": "OF_HOUSING",
+   "conflicts": "無",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "只接受雷雷納斯→海霧村一條，且 339 尚未服務。（實機量測見 FINAL/READY.md；本項不新增可玩任務）",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 121,
+   "readyFile": "work/e27/lanes/wire-housing/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_HOUSING"
+   ]
+  },
+  {
+   "lane": "wire-mounts-minions",
+   "group": 6,
+   "verdict": "ready",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/wire-mounts-minions/FINAL/wire-mounts-minions-FINAL.patch",
+     "sha256": "367353ba8d397c4fe0ff07957731ffca0d47978a2d6f3fbc6d5e2ab07396acc1"
+    }
+   ],
+   "hooks": "見 FINAL/HOOKS.md。",
+   "switches": "OF_E27_MOUNTS_MINIONS",
+   "conflicts": "取代 sys-mounts；不要再套 Codex mounts.patch。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "取代 sys-mounts；不要再套 Codex mounts.patch。（實機量測見 FINAL/READY.md；本項不新增可玩任務）",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 122,
+   "readyFile": "work/e27/lanes/wire-mounts-minions/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_E27_MOUNTS_MINIONS",
+    "OF_STORE"
+   ]
+  },
+  {
+   "lane": "wire-shops",
+   "group": 6,
+   "verdict": "ready",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/wire-shops/FINAL/wire-shops.patch",
+     "sha256": "9d176282fa6f356f956987807b7002571227ffe27d23b69b80558ccea7ef9e16"
+    }
+   ],
+   "hooks": "見 FINAL/HOOKS.md。",
+   "switches": "OF_SHOP_BUYBACK_VALIDATE",
+   "conflicts": "取代 sys-shops（互斥）。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "取代 sys-shops。（實機量測見 FINAL/READY.md；本項不新增可玩任務）",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 123,
+   "readyFile": "work/e27/lanes/wire-shops/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_E27_SHOPS_PROBE",
+    "OF_E27_SHOPS_PROBE_LOG",
+    "OF_SHOP_BUYBACK_VALIDATE"
+   ]
+  },
+  {
+   "lane": "adapt-mail",
+   "group": 6,
+   "verdict": "ready",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/adapt-mail/FINAL/adapt-mail.patch",
+     "sha256": "43cfb553ce224ad4c54a90f8b7f1e9e28077e27a8870df70d771e5f54c5ac0a0"
+    }
+   ],
+   "hooks": "見 FINAL/HOOKS.md。",
+   "switches": "OF_ADAPT_MAIL 等",
+   "conflicts": "取代 c5-sys-mail。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "擁有者決定的 NPC 模擬郵件（改編）；用 FINAL/apply_hooks_host.py、apply_hooks_bridge.py；與 adapt-market 一起建置過。（實機量測見 FINAL/READY.md；本項不新增可玩任務）",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 124,
+   "readyFile": "work/e27/lanes/adapt-mail/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_ADAPT_MAIL",
+    "OF_ADAPT_MAIL_352",
+    "OF_ADAPT_MAIL_COMPANION",
+    "OF_ADAPT_MAIL_STATUS_REF",
+    "OF_ADAPT_MAIL_STORE",
+    "OF_DUTY",
+    "OF_STORE",
+    "OF_STORE_MAIL"
+   ]
+  },
+  {
+   "lane": "adapt-market",
+   "group": 6,
+   "verdict": "ready",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/adapt-market/FINAL/e27-adapt-market-1-core.patch",
+     "sha256": "015637aa9b0e8a862390a61490854f118a22059c4496c9072d168b9512418741"
+    },
+    {
+     "patch": "work/e27/lanes/adapt-market/FINAL/e27-adapt-market-2-glue.patch",
+     "sha256": "42949b693b228ba0d6f3ce323eb68ab5d9e932a3c9565bc9819e645b2eddb9fa"
+    }
+   ],
+   "hooks": "見 FINAL/HOOKS.md。",
+   "switches": "OF_E27_MARKET（預設關）",
+   "conflicts": "取代 c5-sys-market。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "擁有者決定的 NPC 模擬市場（改編）；兩個 patch 依序套，再用 FINAL/apply_hooks.py；LogMessage 398/399 的 Town 參數留空。（實機量測見 FINAL/READY.md；本項不新增可玩任務）",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 125,
+   "readyFile": "work/e27/lanes/adapt-market/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_E27_MARKET",
+    "OF_E27_MARKET_VIRTUAL_RETAINER"
+   ]
+  },
+  {
+   "lane": "blk-level-cap",
+   "group": 7,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/blk-level-cap/blk-level-cap.patch",
+     "sha256": "63511addd735d0b3e2b9b214efeae9d2e070906ea160cc6854856bee8f1152f8"
+    }
+   ],
+   "hooks": "HOOKS.md A1-A8：依階段提高 MAX_LEVEL，各階段 EXP、能力值、技能資料都到位後才提高。quest-exp-1-100.json 可直接替換（1-60 列與現檔相同）。",
+   "switches": "無",
+   "conflicts": "c5-sb-optional 的 quest-exp-61-70.json 與本支線 61-70 列逐值相同：採本支線（涵蓋 1-100），c5-sb-optional 那份保持惰性。RPR/SGE 起始組 21 列不屬任何支線、VPR/PCT 11 列重複（HOOKS C，整合者指派）。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "45 個中間等級的 MAIN、LevelHP、K 沒有來源；Lv50 以上裝備與怪物 HP。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 126,
+   "readyFile": "work/e27/lanes/blk-level-cap/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "blk-npcs-hw",
+   "group": 7,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/blk-npcs-hw/0001-e27-blk-npcs-hw.patch",
+     "sha256": "b45b64bbd70e8f7547d545d28a52132ef6e52a02e62c9ec30df72ee86ffe4739"
+    }
+   ],
+   "hooks": "合入後重跑 tools/server/build_served_index.py；地圖要轉換 scene 才會出現在 served-index。",
+   "switches": "無",
+   "conflicts": "399 與 blk-npcs-sb 重複：採本支線（多 6 個 EObj）。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "解除 x-* 的「地圖沒有 NPC 資料」阻擋；仍需場景派送、能力、地圖服務。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 127,
+   "readyFile": "work/e27/lanes/blk-npcs-hw/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "blk-npcs-sb",
+   "group": 7,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/blk-npcs-sb/blk-npcs-sb.patch",
+     "sha256": "eef1c932c6adc0e8a9812cb63c331bfd5948de58fdc0facb95f6ea6f6a8e8a31",
+     "exclude": [
+      "data/original-client/npcs/144.json",
+      "data/original-client/npcs/399.json",
+      "data/original-client/npcs/621.json"
+     ]
+    }
+   ],
+   "hooks": "合入後重跑 tools/server/build_served_index.py；地圖要轉換 scene 才會出現在 served-index。",
+   "switches": "無",
+   "conflicts": "144 已在第 6 組先取用；399 讓給 blk-npcs-hw；621 讓給 blk-npcs-ew（以 instanceId 比對，ew 為 sb 與 shb 的超集）；612、635、737 採本支線（紅蓮自己的地圖；612 與 shb 互有對方沒有的列，635 與 ew 各有 5 個 NPC 不同，737 的 ew 版少 29 個 EObj）——612/635 不是乾淨超集，屬本清單建議，需在 scratch 以三條檢查器重跑確認。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "解除 x-* 的「地圖沒有 NPC 資料」阻擋；仍需場景派送、能力、地圖服務。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 128,
+   "readyFile": "work/e27/lanes/blk-npcs-sb/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "blk-npcs-shb",
+   "group": 7,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/blk-npcs-shb/blk-npcs-shb-no-overlap.patch",
+     "sha256": "89214a265bc65b2b5a13254a4e82108dad38c98d21df84941158700f678d2af0",
+     "exclude": [
+      "data/original-client/npcs/612.json"
+     ]
+    }
+   ],
+   "hooks": "合入後重跑 tools/server/build_served_index.py；地圖要轉換 scene 才會出現在 served-index。",
+   "switches": "無",
+   "conflicts": "採 lane 自己指定的 no-overlap 版（621、813、815、817、819、820、844 讓給 blk-npcs-ew，ew 為超集）；612 另讓給 blk-npcs-sb（本清單建議，shb 版多 2 個 EObj 要人工併入或記為待查）。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "解除 x-* 的「地圖沒有 NPC 資料」阻擋；仍需場景派送、能力、地圖服務。",
+   "liveOnApply": false,
+   "notApply": [
+    "work/e27/lanes/blk-npcs-shb/blk-npcs-shb.patch（完整版，與 blk-npcs-ew 重疊）"
+   ],
+   "order": 129,
+   "readyFile": "work/e27/lanes/blk-npcs-shb/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "blk-npcs-ew",
+   "group": 7,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/blk-npcs-ew/blk-npcs-ew.patch",
+     "sha256": "c774e07f9464fb18094f67e0440bd8995683582dd80a09acc951d8a30e362edf",
+     "exclude": [
+      "data/original-client/npcs/635.json",
+      "data/original-client/npcs/737.json"
+     ]
+    }
+   ],
+   "hooks": "合入後重跑 tools/server/build_served_index.py；地圖要轉換 scene 才會出現在 served-index。",
+   "switches": "無",
+   "conflicts": "635、737 讓給 blk-npcs-sb（本清單建議）；962、987 採本支線（曉月自己的地圖，dt 版把 7 個 EObj 改列為 levelOnlyEobjs）。work/lane-world-data/out 的 level-only 檔不採用。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "解除 x-* 的「地圖沒有 NPC 資料」阻擋；仍需場景派送、能力、地圖服務。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 130,
+   "readyFile": "work/e27/lanes/blk-npcs-ew/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "blk-npcs-dt",
+   "group": 7,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/blk-npcs-dt/blk-npcs-dt.patch",
+     "sha256": "4de6cf19736945555e73eb46472d182f4db0267a1d92da2a6dcc2fef87e50d20",
+     "exclude": [
+      "data/original-client/npcs/962.json",
+      "data/original-client/npcs/987.json"
+     ]
+    }
+   ],
+   "hooks": "合入後重跑 tools/server/build_served_index.py；地圖要轉換 scene 才會出現在 served-index。",
+   "switches": "無",
+   "conflicts": "962、987 讓給 blk-npcs-ew（本清單建議）。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "解除 x-* 的「地圖沒有 NPC 資料」阻擋；仍需場景派送、能力、地圖服務。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 131,
+   "readyFile": "work/e27/lanes/blk-npcs-dt/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "x-hw-1",
+   "group": 7,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/x-hw-1/FINAL/x-hw-1.patch",
+     "sha256": "b101fbed90a74282229e5b75819b51d14f838ac569dec3456da9e642f98da49c"
+    }
+   ],
+   "hooks": "把可玩定義加進 playable.json、複製場景表，然後跑 check --merged。",
+   "switches": "無",
+   "conflicts": "副本／任務戰鬥定義以同資料片 c5-*-duties、c5-*-jobs 為準（互補，不重複）。",
+   "playable": {
+    "count": 1,
+    "quests": [
+     "67136 尋找勞班"
+    ],
+    "condition": "需 Lv51 與 67135 完成；level 上限 50"
+   },
+   "stillNeeds": "蒼天地圖 NPC 資料與服務、等級上限、場景派送、eobj-interact／event-enemies／quest-battle／instance-duty 等未服務能力。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 132,
+   "readyFile": "work/e27/lanes/x-hw-1/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_QUEST_TEST_AID",
+    "OF_SCENES_NEW"
+   ]
+  },
+  {
+   "lane": "x-hw-2",
+   "group": 7,
+   "verdict": "ready-data-only",
+   "codex": "merged",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/x-hw-2/FINAL/x-hw-2.patch",
+     "sha256": "e3c04aefeb95673ccf15d1428c48dc84e88003e68675ea7cbd1909ba716a28e7"
+    }
+   ],
+   "hooks": "把可玩定義加進 playable.json、複製場景表，然後跑 check --merged。",
+   "switches": "無",
+   "conflicts": "副本／任務戰鬥定義以同資料片 c5-*-duties、c5-*-jobs 為準（互補，不重複）。",
+   "playable": {
+    "count": 1,
+    "quests": [
+     "67531 令人懷念的香氣"
+    ],
+    "condition": "場景派送 INFERRED"
+   },
+   "stillNeeds": "蒼天地圖 NPC 資料與服務、等級上限、場景派送、eobj-interact／event-enemies／quest-battle／instance-duty 等未服務能力。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 133,
+   "readyFile": "work/e27/lanes/x-hw-2/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_QUEST_ALLOW_HANDOVER",
+    "OF_SCENES_NEW"
+   ]
+  },
+  {
+   "lane": "x-hw-3",
+   "group": 7,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/x-hw-3/FINAL/x-hw-3.patch",
+     "sha256": "b0e77902f9172b99e3cf58af81cc87ef5bd3996a1d69893d5ee290966b4c6f50"
+    }
+   ],
+   "hooks": "阻擋解除後逐一把定義加進 playable.json 並複製場景表；目前不登記。",
+   "switches": "無",
+   "conflicts": "副本／任務戰鬥定義以同資料片 c5-*-duties、c5-*-jobs 為準（互補，不重複）。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "蒼天地圖 NPC 資料與服務、等級上限、場景派送、eobj-interact／event-enemies／quest-battle／instance-duty 等未服務能力。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 134,
+   "readyFile": "work/e27/lanes/x-hw-3/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "x-hw-4",
+   "group": 7,
+   "verdict": "ready",
+   "codex": "compared-not-used",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/x-hw-4/FINAL/0001-e27-x-hw-4.patch",
+     "sha256": "407121be331724a9c97ed306309b9927a966bfefb5493706ff7696f38dbf2e8b"
+    }
+   ],
+   "hooks": "把可玩定義加進 playable.json、複製場景表，然後跑 check --merged。",
+   "switches": "無",
+   "conflicts": "副本／任務戰鬥定義以同資料片 c5-*-duties、c5-*-jobs 為準（互補，不重複）。",
+   "playable": {
+    "count": 2,
+    "quests": [
+     "67886 靈魂繼承者",
+     "67891 路易索瓦的得意門生"
+    ],
+    "condition": "Lv60；前置未服務，需授予"
+   },
+   "stillNeeds": "蒼天地圖 NPC 資料與服務、等級上限、場景派送、eobj-interact／event-enemies／quest-battle／instance-duty 等未服務能力。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 135,
+   "readyFile": "work/e27/lanes/x-hw-4/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_SCENES_NEW"
+   ]
+  },
+  {
+   "lane": "c5-hw-jobs",
+   "group": 7,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/c5-hw-jobs/FINAL/c5-hw-jobs.patch",
+     "sha256": "1c98151cd2be87ace60c53a85395435bcdabbf3e250c36b4a999261e7f95cbfb"
+    }
+   ],
+   "hooks": "無；資料惰性。",
+   "switches": "無",
+   "conflicts": "67645、67646、67659 由本支線持有（WAVE5 第 31 項說法錯誤）；不要再併 Codex proposals/new-job-definitions.json。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "職業模型（ClassJobIds 止於 NIN 30）、等級上限 >50、前置任務服務",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 136,
+   "readyFile": "work/e27/lanes/c5-hw-jobs/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "c5-hw-duties",
+   "group": 7,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/c5-hw-duties/FINAL/c5-hw-duties.patch",
+     "sha256": "cf64f2b3aa3f05c53e878cf51b60df5368c61ac2590473e13963ffa3a0f7af6d"
+    }
+   ],
+   "hooks": "無；資料惰性。",
+   "switches": "無",
+   "conflicts": "DutyQuestResults 要改成 (cfc, quest) 為鍵；replay() 早一階段已修正。不要套 Codex *-base/duty-results。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "instance-duty 能力、每個副本的實機死亡記錄與任務階段變化",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 137,
+   "readyFile": "work/e27/lanes/c5-hw-duties/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "c5-hw-currents",
+   "group": 7,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/c5-hw-currents/FINAL/c5-hw-currents.patch",
+     "sha256": "d82373bfbfe866dc3ef5f458f16ffda0644cc51b8785dcde336a4bc9dde6f59f"
+    }
+   ],
+   "hooks": "見 FINAL/HOOKS.md。",
+   "switches": "無",
+   "conflicts": "本支線 H1 只改 ARR 區域里程碑，坐騎門檻保留 66060；與 ew/shb/dt 的 70058 提案不同，要擁有者決定。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "地圖服務、風脈泉 EObj 互動與封包、飛行門檻決定",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 138,
+   "readyFile": "work/e27/lanes/c5-hw-currents/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "c5-hw-optional",
+   "group": 7,
+   "verdict": "ready-data-only",
+   "codex": "merged",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/c5-hw-optional/FINAL/c5-hw-optional.patch",
+     "sha256": "1adebcc6de15a684960717b2eef69ebeaac6bf6069caecb0712e3c9aa40358e9"
+    }
+   ],
+   "hooks": "無；資料惰性。",
+   "switches": "無",
+   "conflicts": "採 Codex replacement 並改兩處；不要套 lane 根目錄 patch 或 Codex replacement.patch 原檔。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "地圖 NPC 資料、場景表、能力",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 139,
+   "readyFile": "work/e27/lanes/c5-hw-optional/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "x-sb-1",
+   "group": 7,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/x-sb-1/FINAL/x-sb-1.patch",
+     "sha256": "60832667cc895f271771b0b80ccafcc23b90ad2f281e9c9a068baeb94cae3544"
+    }
+   ],
+   "hooks": "阻擋解除後逐一把定義加進 playable.json 並複製場景表；目前不登記。",
+   "switches": "無",
+   "conflicts": "副本／任務戰鬥定義以同資料片 c5-*-duties、c5-*-jobs 為準（互補，不重複）。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "紅蓮地圖 NPC 資料與服務、等級上限、場景派送、eobj-interact／event-enemies／quest-battle／instance-duty 等未服務能力。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 140,
+   "readyFile": "work/e27/lanes/x-sb-1/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_SCENES_NEW"
+   ]
+  },
+  {
+   "lane": "x-sb-2",
+   "group": 7,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/x-sb-2/FINAL/x-sb-2-e27-definitions.patch",
+     "sha256": "0caddd86afc105fbdd4dd0c736b66d189d488f6468b2724fa4d7f1a851542cd3"
+    }
+   ],
+   "hooks": "阻擋解除後逐一把定義加進 playable.json 並複製場景表；目前不登記。",
+   "switches": "無",
+   "conflicts": "副本／任務戰鬥定義以同資料片 c5-*-duties、c5-*-jobs 為準（互補，不重複）。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "紅蓮地圖 NPC 資料與服務、等級上限、場景派送、eobj-interact／event-enemies／quest-battle／instance-duty 等未服務能力。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 141,
+   "readyFile": "work/e27/lanes/x-sb-2/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "x-sb-3",
+   "group": 7,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/x-sb-3/FINAL/x-sb-3.patch",
+     "sha256": "6f3d04326f27acd59fcab6e949a7962092bae877c8e0b1d1aa2a9881ed0592f6"
+    }
+   ],
+   "hooks": "阻擋解除後逐一把定義加進 playable.json 並複製場景表；目前不登記。",
+   "switches": "無",
+   "conflicts": "副本／任務戰鬥定義以同資料片 c5-*-duties、c5-*-jobs 為準（互補，不重複）。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "紅蓮地圖 NPC 資料與服務、等級上限、場景派送、eobj-interact／event-enemies／quest-battle／instance-duty 等未服務能力。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 142,
+   "readyFile": "work/e27/lanes/x-sb-3/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "x-sb-4",
+   "group": 7,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/x-sb-4/FINAL/0001-e27-x-sb-4.patch",
+     "sha256": "5ece436377561adfa8c94dc423241390239cbbf97c534fdd1569163869f64deb"
+    }
+   ],
+   "hooks": "阻擋解除後逐一把定義加進 playable.json 並複製場景表；目前不登記。",
+   "switches": "無",
+   "conflicts": "副本／任務戰鬥定義以同資料片 c5-*-duties、c5-*-jobs 為準（互補，不重複）。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "紅蓮地圖 NPC 資料與服務、等級上限、場景派送、eobj-interact／event-enemies／quest-battle／instance-duty 等未服務能力。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 143,
+   "readyFile": "work/e27/lanes/x-sb-4/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "c5-sb-jobs",
+   "group": 7,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/c5-sb-jobs/FINAL/c5-sb-jobs.patch",
+     "sha256": "185732bbb8aa8783990993006d7168f5d8fb73e7bb46302505fda349e485965a"
+    }
+   ],
+   "hooks": "無；資料惰性。",
+   "switches": "無",
+   "conflicts": "無",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "職業模型（ClassJobIds 止於 NIN 30）、等級上限 >50、前置任務服務",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 144,
+   "readyFile": "work/e27/lanes/c5-sb-jobs/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "c5-sb-duties",
+   "group": 7,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/c5-sb-duties/FINAL/c5-sb-duties.patch",
+     "sha256": "7634414da771deeeb4e356fa69dcdcf421b97693e70a22efe577a85a7cb473cb"
+    }
+   ],
+   "hooks": "無；資料惰性。",
+   "switches": "無",
+   "conflicts": "DutyQuestResults 要改成 (cfc, quest) 為鍵；replay() 早一階段已修正。不要套 Codex *-base/duty-results。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "instance-duty 能力、每個副本的實機死亡記錄與任務階段變化",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 145,
+   "readyFile": "work/e27/lanes/c5-sb-duties/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "c5-sb-currents",
+   "group": 7,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/c5-sb-currents/FINAL/c5-sb-currents.patch",
+     "sha256": "b890ba8cda6c1d39b1ee0d5d0df41072ee30c83da5ffd725b35d23b1ada81c52"
+    }
+   ],
+   "hooks": "見 FINAL/HOOKS.md。",
+   "switches": "無",
+   "conflicts": "飛行坐騎門檻：本支線提案以 70058 滿足 MountFlyingCondition（sheet 66060 已退役）",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "地圖服務、風脈泉 EObj 互動與封包、飛行門檻決定",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 146,
+   "readyFile": "work/e27/lanes/c5-sb-currents/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "c5-sb-optional",
+   "group": 7,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/c5-sb-optional/FINAL/c5-sb-optional.patch",
+     "sha256": "fb5355bd63104c13143b1adc3e18632dcb63233ab4b6495b1195808b8495f123"
+    }
+   ],
+   "hooks": "無；資料惰性。",
+   "switches": "無",
+   "conflicts": "quest-exp-61-70.json 與 blk-level-cap 重複且逐值相同：採 blk-level-cap。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "地圖 NPC 資料、場景表、能力",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 147,
+   "readyFile": "work/e27/lanes/c5-sb-optional/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "c5-sys-blue-mage",
+   "group": 7,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/c5-sys-blue-mage/FINAL/c5-sys-blue-mage-FINAL.patch",
+     "sha256": "713f273898fa5d1e0cab272d83044c729ac0e1bd83e99742f9fb8f2686238fe7"
+    }
+   ],
+   "hooks": "見 FINAL/HOOKS.md。",
+   "switches": "OF_E27_BLUE_MAGE",
+   "conflicts": "124 個青魔法目錄，0 個敵人對技能配對，沒有 BLU 職業模型。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "藍魔職業模型與敵人技能配對",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 148,
+   "readyFile": "work/e27/lanes/c5-sys-blue-mage/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_E27_BLUE_MAGE"
+   ]
+  },
+  {
+   "lane": "x-shb-1",
+   "group": 7,
+   "verdict": "ready-data-only",
+   "codex": "docs-only",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/x-shb-1/FINAL/0001-e27-x-shb-1.patch",
+     "sha256": "4229c58d76a9f9f17738afcf842b7da0919299f95aa8a6e0cd680e2e8b8b1625"
+    }
+   ],
+   "hooks": "阻擋解除後逐一把定義加進 playable.json 並複製場景表；目前不登記。",
+   "switches": "無",
+   "conflicts": "副本／任務戰鬥定義以同資料片 c5-*-duties、c5-*-jobs 為準（互補，不重複）。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "漆黑地圖 NPC 資料與服務、等級上限、場景派送、eobj-interact／event-enemies／quest-battle／instance-duty 等未服務能力。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 149,
+   "readyFile": "work/e27/lanes/x-shb-1/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "x-shb-2",
+   "group": 7,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/x-shb-2/FINAL/0001-e27-x-shb-2.patch",
+     "sha256": "60b6d800df51a8d4451f2f804176e769a1a221e138803040975f2f9be5470bf3"
+    }
+   ],
+   "hooks": "阻擋解除後逐一把定義加進 playable.json 並複製場景表；目前不登記。",
+   "switches": "無",
+   "conflicts": "副本／任務戰鬥定義以同資料片 c5-*-duties、c5-*-jobs 為準（互補，不重複）。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "漆黑地圖 NPC 資料與服務、等級上限、場景派送、eobj-interact／event-enemies／quest-battle／instance-duty 等未服務能力。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 150,
+   "readyFile": "work/e27/lanes/x-shb-2/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "x-shb-3",
+   "group": 7,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/x-shb-3/FINAL/0001-e27-x-shb-3.patch",
+     "sha256": "fcc309b79d5ac923b2ed028460871ae2a581787c1018fcc0f6591fa840f59a68"
+    }
+   ],
+   "hooks": "阻擋解除後逐一把定義加進 playable.json 並複製場景表；目前不登記。",
+   "switches": "無",
+   "conflicts": "副本／任務戰鬥定義以同資料片 c5-*-duties、c5-*-jobs 為準（互補，不重複）。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "漆黑地圖 NPC 資料與服務、等級上限、場景派送、eobj-interact／event-enemies／quest-battle／instance-duty 等未服務能力。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 151,
+   "readyFile": "work/e27/lanes/x-shb-3/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "x-shb-4",
+   "group": 7,
+   "verdict": "ready-data-only",
+   "codex": "docs-only",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/x-shb-4/FINAL/0001-e27-x-shb-4.patch",
+     "sha256": "8e1cd681e31f2e66b3029fc928123d0eea3df6ea88f36952f5e632e611b1ed01"
+    }
+   ],
+   "hooks": "把可玩定義加進 playable.json、複製場景表，然後跑 check --merged。",
+   "switches": "無",
+   "conflicts": "副本／任務戰鬥定義以同資料片 c5-*-duties、c5-*-jobs 為準（互補，不重複）。",
+   "playable": {
+    "count": 3,
+    "quests": [
+     "69546 找回你的心",
+     "69549 代理首領希卡爾多",
+     "69550 子彈穿透激浪"
+    ],
+    "condition": "只靠測試授予（69545／69548 阻擋）"
+   },
+   "stillNeeds": "漆黑地圖 NPC 資料與服務、等級上限、場景派送、eobj-interact／event-enemies／quest-battle／instance-duty 等未服務能力。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 152,
+   "readyFile": "work/e27/lanes/x-shb-4/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "c5-shb-jobs",
+   "group": 7,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/c5-shb-jobs/FINAL/c5-shb-jobs-final.patch",
+     "sha256": "58aa98d77d6a27ce809aecd3b9c2451506eafd0891891fac596b61076d70e831"
+    }
+   ],
+   "hooks": "無；資料惰性。",
+   "switches": "無",
+   "conflicts": "59 個職業與職能任務由 c5-shb-jobs 持有；optional 已刪 7 個重複草稿。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "職業模型（ClassJobIds 止於 NIN 30）、等級上限 >50、前置任務服務",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 153,
+   "readyFile": "work/e27/lanes/c5-shb-jobs/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "c5-shb-duties",
+   "group": 7,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/c5-shb-duties/FINAL/c5-shb-duties-final.patch",
+     "sha256": "7a3f1be4d21be60be8eaee14345c8980cfcd022d5512745aad342ad25ad23dde"
+    }
+   ],
+   "hooks": "見 FINAL/HOOKS.md。",
+   "switches": "無",
+   "conflicts": "DutyQuestResults 要改成 (cfc, quest) 為鍵；replay() 早一階段已修正。不要套 Codex *-base/duty-results。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "instance-duty 能力、每個副本的實機死亡記錄與任務階段變化",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 154,
+   "readyFile": "work/e27/lanes/c5-shb-duties/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "c5-shb-currents",
+   "group": 7,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/c5-shb-currents/FINAL/c5-shb-currents-final.patch",
+     "sha256": "7ed0a5527deed801e83bde324920554c81f3897e16c2f9487c63de0cfe83ce17"
+    }
+   ],
+   "hooks": "無；資料惰性。",
+   "switches": "無",
+   "conflicts": "飛行坐騎門檻：本支線提案以 70058 滿足 MountFlyingCondition（sheet 66060 已退役）",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "地圖服務、風脈泉 EObj 互動與封包、飛行門檻決定",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 155,
+   "readyFile": "work/e27/lanes/c5-shb-currents/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "c5-shb-optional",
+   "group": 7,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/c5-shb-optional/FINAL/c5-shb-optional-final.patch",
+     "sha256": "87bcfd4e9801e2b021c76d7f4c41e9cfe7a7ff9709dfae25be30ec7262baacfa"
+    }
+   ],
+   "hooks": "無；資料惰性。",
+   "switches": "無",
+   "conflicts": "59 個職業與職能任務由 c5-shb-jobs 持有；optional 已刪 7 個重複草稿。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "地圖 NPC 資料、場景表、能力",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 156,
+   "readyFile": "work/e27/lanes/c5-shb-optional/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "x-ew-1",
+   "group": 7,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/x-ew-1/FINAL/x-ew-1.patch",
+     "sha256": "653afaa20fcb36110bcc8ecc8ff1384c612a4727b21c09d9c457b88efde1a903"
+    }
+   ],
+   "hooks": "阻擋解除後逐一把定義加進 playable.json 並複製場景表；目前不登記。",
+   "switches": "無",
+   "conflicts": "副本／任務戰鬥定義以同資料片 c5-*-duties、c5-*-jobs 為準（互補，不重複）。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "曉月地圖 NPC 資料與服務、等級上限、場景派送、eobj-interact／event-enemies／quest-battle／instance-duty 等未服務能力。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 157,
+   "readyFile": "work/e27/lanes/x-ew-1/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "x-ew-2",
+   "group": 7,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/x-ew-2/FINAL/x-ew-2.patch",
+     "sha256": "e0a118ec8c8d64f5649fb91b6420870f5fdc8989c7120d6a96f61c23ae08f271"
+    }
+   ],
+   "hooks": "阻擋解除後逐一把定義加進 playable.json 並複製場景表；目前不登記。",
+   "switches": "無",
+   "conflicts": "副本／任務戰鬥定義以同資料片 c5-*-duties、c5-*-jobs 為準（互補，不重複）。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "曉月地圖 NPC 資料與服務、等級上限、場景派送、eobj-interact／event-enemies／quest-battle／instance-duty 等未服務能力。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 158,
+   "readyFile": "work/e27/lanes/x-ew-2/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "x-ew-3",
+   "group": 7,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/x-ew-3/FINAL/x-ew-3.patch",
+     "sha256": "69bdd9ae7280050c5c02e6aab5004b2f7b91776f77c1ae50e0795d4eb4da755f"
+    }
+   ],
+   "hooks": "阻擋解除後逐一把定義加進 playable.json 並複製場景表；目前不登記。",
+   "switches": "無",
+   "conflicts": "副本／任務戰鬥定義以同資料片 c5-*-duties、c5-*-jobs 為準（互補，不重複）。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "曉月地圖 NPC 資料與服務、等級上限、場景派送、eobj-interact／event-enemies／quest-battle／instance-duty 等未服務能力。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 159,
+   "readyFile": "work/e27/lanes/x-ew-3/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "x-ew-4",
+   "group": 7,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/x-ew-4/FINAL/x-ew-4.patch",
+     "sha256": "9395ec7f8bb7ec2e2a993c0ab64cc3b7182bf7a0f426ea39bf2e7e8ee2306576"
+    }
+   ],
+   "hooks": "阻擋解除後逐一把定義加進 playable.json 並複製場景表；目前不登記。",
+   "switches": "無",
+   "conflicts": "副本／任務戰鬥定義以同資料片 c5-*-duties、c5-*-jobs 為準（互補，不重複）。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "曉月地圖 NPC 資料與服務、等級上限、場景派送、eobj-interact／event-enemies／quest-battle／instance-duty 等未服務能力。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 160,
+   "readyFile": "work/e27/lanes/x-ew-4/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "c5-ew-jobs",
+   "group": 7,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/c5-ew-jobs/FINAL/c5-ew-jobs.patch",
+     "sha256": "2395f45129c06ac27c6386e06656c9c8b75b3c548db860f7885c750209fab21c"
+    }
+   ],
+   "hooks": "無；資料惰性。",
+   "switches": "無",
+   "conflicts": "34 個職能任務只由 c5-ew-jobs 持有（optional 已移除）。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "職業模型（ClassJobIds 止於 NIN 30）、等級上限 >50、前置任務服務",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 161,
+   "readyFile": "work/e27/lanes/c5-ew-jobs/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "c5-ew-duties",
+   "group": 7,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/c5-ew-duties/FINAL/c5-ew-duties.patch",
+     "sha256": "76a706d6b82d1b00e5071e198fe7910e7f85651a5bb3a826ce49e46e2227f96c"
+    }
+   ],
+   "hooks": "無；資料惰性。",
+   "switches": "無",
+   "conflicts": "DutyQuestResults 要改成 (cfc, quest) 為鍵；replay() 早一階段已修正。不要套 Codex *-base/duty-results。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "instance-duty 能力、每個副本的實機死亡記錄與任務階段變化",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 162,
+   "readyFile": "work/e27/lanes/c5-ew-duties/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "c5-ew-currents",
+   "group": 7,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/c5-ew-currents/FINAL/c5-ew-currents.patch",
+     "sha256": "4842bb3beede64ed592875fd1a276b7332183dd347c4a9ca8239ae321dd3cf27"
+    }
+   ],
+   "hooks": "無；資料惰性。",
+   "switches": "無",
+   "conflicts": "飛行坐騎門檻：本支線提案以 70058 滿足 MountFlyingCondition（sheet 66060 已退役）；舊 c5-ew-currents-0001.patch 已被取代",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "地圖服務、風脈泉 EObj 互動與封包、飛行門檻決定",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 163,
+   "readyFile": "work/e27/lanes/c5-ew-currents/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "c5-ew-optional",
+   "group": 7,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/c5-ew-optional/FINAL/c5-ew-optional.patch",
+     "sha256": "c8133cdfa2248599e3d627810ae0d29421fb68ba4c043d7c3322d8c5eb465c9e"
+    }
+   ],
+   "hooks": "無；資料惰性。",
+   "switches": "無",
+   "conflicts": "34 個職能任務只由 c5-ew-jobs 持有（optional 已移除）。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "地圖 NPC 資料、場景表、能力",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 164,
+   "readyFile": "work/e27/lanes/c5-ew-optional/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "x-dt-1",
+   "group": 7,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/x-dt-1/FINAL/0001-e27-x-dt-1.patch",
+     "sha256": "9c0f375923a677e8872028d46719ac48b52032f66eb53a930fc992b684884e8e"
+    }
+   ],
+   "hooks": "阻擋解除後逐一把定義加進 playable.json 並複製場景表；目前不登記。",
+   "switches": "無",
+   "conflicts": "副本／任務戰鬥定義以同資料片 c5-*-duties、c5-*-jobs 為準（互補，不重複）。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "黃金地圖 NPC 資料與服務、等級上限、場景派送、eobj-interact／event-enemies／quest-battle／instance-duty 等未服務能力。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 165,
+   "readyFile": "work/e27/lanes/x-dt-1/FINAL/READY.md",
+   "switchesMentionedInReady": [
+    "OF_QUEST_TRADE_MULTI"
+   ]
+  },
+  {
+   "lane": "x-dt-2",
+   "group": 7,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/x-dt-2/FINAL/x-dt-2-e27-definitions.patch",
+     "sha256": "d06b2ec863f339f517fa1ce02058697c207b8fe21ba8a3a578d9699ea1137b80"
+    }
+   ],
+   "hooks": "阻擋解除後逐一把定義加進 playable.json 並複製場景表；目前不登記。",
+   "switches": "無",
+   "conflicts": "副本／任務戰鬥定義以同資料片 c5-*-duties、c5-*-jobs 為準（互補，不重複）。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "黃金地圖 NPC 資料與服務、等級上限、場景派送、eobj-interact／event-enemies／quest-battle／instance-duty 等未服務能力。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 166,
+   "readyFile": "work/e27/lanes/x-dt-2/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "x-dt-3",
+   "group": 7,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/x-dt-3/FINAL/x-dt-3.patch",
+     "sha256": "25121da824b31e7da50647b0313259c975499cdb08f87f387de3a738bb058bc8"
+    }
+   ],
+   "hooks": "阻擋解除後逐一把定義加進 playable.json 並複製場景表；目前不登記。",
+   "switches": "無",
+   "conflicts": "副本／任務戰鬥定義以同資料片 c5-*-duties、c5-*-jobs 為準（互補，不重複）。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "黃金地圖 NPC 資料與服務、等級上限、場景派送、eobj-interact／event-enemies／quest-battle／instance-duty 等未服務能力。",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 167,
+   "readyFile": "work/e27/lanes/x-dt-3/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "c5-dt-jobs",
+   "group": 7,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/c5-dt-jobs/FINAL/c5-dt-jobs.patch",
+     "sha256": "e4ecd6446ea381d2c134bd58630a053c7920ccc713db47748d102aa2c6f17fe1"
+    }
+   ],
+   "hooks": "無；資料惰性。",
+   "switches": "無",
+   "conflicts": "47 個 id 由 c5-dt-jobs 持有，optional 只留目錄。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "職業模型（ClassJobIds 止於 NIN 30）、等級上限 >50、前置任務服務",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 168,
+   "readyFile": "work/e27/lanes/c5-dt-jobs/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "c5-dt-duties",
+   "group": 7,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/c5-dt-duties/FINAL/c5-dt-duties.patch",
+     "sha256": "2141d5ec56fc4ef39b08510447c9eb304ccb6ba294748cfd595286957e9043c8"
+    }
+   ],
+   "hooks": "無；資料惰性。",
+   "switches": "無",
+   "conflicts": "DutyQuestResults 要改成 (cfc, quest) 為鍵；replay() 早一階段已修正。不要套 Codex *-base/duty-results。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "instance-duty 能力、每個副本的實機死亡記錄與任務階段變化",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 169,
+   "readyFile": "work/e27/lanes/c5-dt-duties/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "c5-dt-currents",
+   "group": 7,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/c5-dt-currents/FINAL/c5-dt-currents.patch",
+     "sha256": "5303416b1a6b3ac648c66a49b57710d5d4ecda269b9a53c415c6ddbca34c518c"
+    }
+   ],
+   "hooks": "無；資料惰性。",
+   "switches": "無",
+   "conflicts": "飛行坐騎門檻：本支線提案以 70058 滿足 MountFlyingCondition（sheet 66060 已退役）",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "地圖服務、風脈泉 EObj 互動與封包、飛行門檻決定",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 170,
+   "readyFile": "work/e27/lanes/c5-dt-currents/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "c5-dt-optional",
+   "group": 7,
+   "verdict": "ready-data-only",
+   "codex": "none",
+   "apply": [
+    {
+     "patch": "work/e27/lanes/c5-dt-optional/FINAL/c5-dt-optional.patch",
+     "sha256": "81fbdb046325852428098b4b57777919d79701d4f00d8ffb15eca9400538fc67"
+    }
+   ],
+   "hooks": "無；資料惰性。",
+   "switches": "無",
+   "conflicts": "47 個 id 由 c5-dt-jobs 持有，optional 只留目錄。",
+   "playable": {
+    "count": 0
+   },
+   "stillNeeds": "地圖 NPC 資料、場景表、能力",
+   "liveOnApply": false,
+   "notApply": [],
+   "order": 171,
+   "readyFile": "work/e27/lanes/c5-dt-optional/FINAL/READY.md",
+   "switchesMentionedInReady": []
+  },
+  {
+   "lane": "c5-sys-mail",
+   "group": null,
+   "verdict": "superseded",
+   "supersededBy": "adapt-mail",
+   "note": "只有 STATUS.md；其 ClientStore.cs Mailbox 引用給 adapt-mail 用。",
+   "apply": [],
+   "codex": "none"
+  },
+  {
+   "lane": "c5-sys-market",
+   "group": null,
+   "verdict": "superseded",
+   "supersededBy": "adapt-market",
+   "note": "只有 STATUS/REVIEW，沒有 patch。",
+   "apply": [],
+   "codex": "takeover2 有資料夾，lane 已被 adapt-market 取代"
+  },
+  {
+   "lane": "live-checklist",
+   "group": null,
+   "verdict": "not-a-lane",
+   "supersededBy": null,
+   "note": "下一場實機清單（擁有者操作），實機量測以此為準。",
+   "apply": [],
+   "codex": "none"
+  },
+  {
+   "lane": "sys-crafting",
+   "group": null,
+   "verdict": "superseded",
+   "supersededBy": "adapt-crafting-gathering",
+   "note": "FINAL 刻意沒有 patch；lane 根目錄 crafting.patch 不要套（一次完成製作，和原版逐步製作相反）。",
+   "apply": [],
+   "codex": "none"
+  },
+  {
+   "lane": "sys-mounts",
+   "group": null,
+   "verdict": "superseded",
+   "supersededBy": "wire-mounts-minions",
+   "note": "不套 sys-mounts-final.patch。",
+   "apply": [],
+   "codex": "none"
+  },
+  {
+   "lane": "sys-repair",
+   "group": null,
+   "verdict": "superseded",
+   "supersededBy": "wire-repair-materia",
+   "note": "不套 sys-repair-final.patch。",
+   "apply": [],
+   "codex": "none"
+  },
+  {
+   "lane": "sys-shops",
+   "group": null,
+   "verdict": "superseded",
+   "supersededBy": "wire-shops",
+   "note": "兩條互斥；0002 只是掛鉤參考。",
+   "apply": [],
+   "codex": "takeover2 只改 run-suites.sh，未用"
+  },
+  {
+   "lane": "sys-teleport",
+   "group": null,
+   "verdict": "superseded",
+   "supersededBy": "wire-teleport",
+   "note": "兩條互斥；ref-default-off-teleport.patch 是參考。",
+   "apply": [],
+   "codex": "takeover2 source-pairs.json，未用"
+  },
+  {
+   "lane": "xrev-曉月-a",
+   "group": null,
+   "verdict": "review-only",
+   "supersededBy": null,
+   "note": "只有 REVIEW-FOR-CODEX.md（審查 Codex 資料片交付），沒有 patch。",
+   "apply": [],
+   "codex": "none"
+  },
+  {
+   "lane": "xrev-曉月-b",
+   "group": null,
+   "verdict": "review-only",
+   "supersededBy": null,
+   "note": "只有 REVIEW-FOR-CODEX.md（審查 Codex 資料片交付），沒有 patch。",
+   "apply": [],
+   "codex": "none"
+  },
+  {
+   "lane": "xrev-漆黑-a",
+   "group": null,
+   "verdict": "review-only",
+   "supersededBy": null,
+   "note": "只有 REVIEW-FOR-CODEX.md（審查 Codex 資料片交付），沒有 patch。",
+   "apply": [],
+   "codex": "none"
+  },
+  {
+   "lane": "xrev-漆黑-b",
+   "group": null,
+   "verdict": "review-only",
+   "supersededBy": null,
+   "note": "只有 REVIEW-FOR-CODEX.md（審查 Codex 資料片交付），沒有 patch。",
+   "apply": [],
+   "codex": "none"
+  },
+  {
+   "lane": "xrev-紅蓮-a",
+   "group": null,
+   "verdict": "review-only",
+   "supersededBy": null,
+   "note": "只有 REVIEW-FOR-CODEX.md（審查 Codex 資料片交付），沒有 patch。",
+   "apply": [],
+   "codex": "none"
+  },
+  {
+   "lane": "xrev-紅蓮-b",
+   "group": null,
+   "verdict": "review-only",
+   "supersededBy": null,
+   "note": "只有 REVIEW-FOR-CODEX.md（審查 Codex 資料片交付），沒有 patch。",
+   "apply": [],
+   "codex": "none"
+  },
+  {
+   "lane": "xrev-蒼天-a",
+   "group": null,
+   "verdict": "review-only",
+   "supersededBy": null,
+   "note": "只有 REVIEW-FOR-CODEX.md（審查 Codex 資料片交付），沒有 patch。",
+   "apply": [],
+   "codex": "none"
+  },
+  {
+   "lane": "xrev-蒼天-b",
+   "group": null,
+   "verdict": "review-only",
+   "supersededBy": null,
+   "note": "只有 REVIEW-FOR-CODEX.md（審查 Codex 資料片交付），沒有 patch。",
+   "apply": [],
+   "codex": "none"
+  },
+  {
+   "lane": "xrev-黃金-a",
+   "group": null,
+   "verdict": "review-only",
+   "supersededBy": null,
+   "note": "只有 REVIEW-FOR-CODEX.md（審查 Codex 資料片交付），沒有 patch。",
+   "apply": [],
+   "codex": "none"
+  },
+  {
+   "lane": "xrev-黃金-b",
+   "group": null,
+   "verdict": "review-only",
+   "supersededBy": null,
+   "note": "只有 REVIEW-FOR-CODEX.md（審查 Codex 資料片交付），沒有 patch。",
+   "apply": [],
+   "codex": "none"
+  }
+ ],
+ "applySteps": [
+  {
+   "step": 1,
+   "lane": "runs-flake",
+   "patch": "work/e27/lanes/runs-flake/FINAL/01-savestore-interrupted-replace.patch",
+   "sha256": "e2038dbe148d7789cbf217dcbe03cc9afbb0d70cb9ed6ff26418425a1c11c8db"
+  },
+  {
+   "step": 2,
+   "lane": "runs-flake",
+   "patch": "work/e27/lanes/runs-flake/FINAL/02-story-quest-spawn-kill-sampling.patch",
+   "sha256": "7bb89ab7f69bd2ed9bbdd53d73c23d40d7d9e43fde2ee8a9ef3286500e7346fd"
+  },
+  {
+   "step": 3,
+   "lane": "runs-flake",
+   "patch": "work/e27/lanes/runs-flake/FINAL/03-combat-totorak-tick-timing.patch",
+   "sha256": "bf2fcee6aaef227a886850b54ce296db57325b056dfce11774a482b2125d1cda"
+  },
+  {
+   "step": 4,
+   "lane": "replay-real-host",
+   "patch": "work/e27/lanes/replay-real-host/FINAL/replay-real-host.patch",
+   "sha256": "3604f6d97b1a1ca844bc51f8ea35b1d3e6f05447e7e0786e52f8e45136080a6d"
+  },
+  {
+   "step": 5,
+   "lane": "gap-data-1",
+   "patch": "work/e27/lanes/gap-data-1/FINAL/gap-data-1.patch",
+   "sha256": "d284833ef5fff888dbda9bb73aed394d154c3ef9b300745bf9dc600c8e09a88e"
+  },
+  {
+   "step": 6,
+   "lane": "gap-data-2",
+   "patch": "work/e27/lanes/gap-data-2/FINAL/gap-data-2.patch",
+   "sha256": "3716ae001ef803e7289665bf30413109ebd83916776a71f556d1f9394f7ab84c"
+  },
+  {
+   "step": 7,
+   "lane": "gap-data-3",
+   "patch": "work/e27/lanes/gap-data-3/FINAL/gap-data-3.patch",
+   "sha256": "7aece755cb8e99c63b4cf0fb3db8a1f9f16405d0166c81f4bdb0403e7c0a8e11"
+  },
+  {
+   "step": 8,
+   "lane": "gap-data-4",
+   "patch": "work/e27/lanes/gap-data-4/FINAL/gap-data-4.patch",
+   "sha256": "cc4c854301ab11ad77dbba88a227e0cfed1911b03dcbe86c43a39ea479ef7f9b"
+  },
+  {
+   "step": 9,
+   "lane": "gap-data-5",
+   "patch": "work/e27/lanes/gap-data-5/FINAL/gap-data-5.patch",
+   "sha256": "5459b7e47c36659f2dab8b880efe5d77b120a4ab811eb6e0aac7cfdccd79492a"
+  },
+  {
+   "step": 10,
+   "lane": "gap-data-6",
+   "patch": "work/e27/lanes/gap-data-6/FINAL/gap-data-6.patch",
+   "sha256": "9084d42ace4642f1001bfa6b4a52622f41ef5488d42e222f8e84a5a752bd4cfe"
+  },
+  {
+   "step": 11,
+   "lane": "gap-cap-1",
+   "patch": "work/e27/lanes/gap-cap-1/FINAL/gap-cap-1.patch",
+   "sha256": "5bdd68e7e672ba8c2e552f9b682ecb0751f5fa47d960cd68a66a9a21a8423668"
+  },
+  {
+   "step": 12,
+   "lane": "gap-cap-2",
+   "patch": "work/e27/lanes/gap-cap-2/FINAL/gap-cap-2.patch",
+   "sha256": "68183c63db2bf15efdbae9c65b4ae39025a3b8368003db51f031ebd22473ca32"
+  },
+  {
+   "step": 13,
+   "lane": "gap-cap-3",
+   "patch": "work/e27/lanes/gap-cap-3/FINAL/gap-cap-3.patch",
+   "sha256": "34ce5d816fd83a2c8dda30de47958e9517b0ff654ff7a83e191877a4d08c7eec"
+  },
+  {
+   "step": 14,
+   "lane": "gap-cap-4",
+   "patch": "work/e27/lanes/gap-cap-4/FINAL/gap-cap-4.patch",
+   "sha256": "a54a9150aeb52e326bbe87e6de2501dbd2139e68188b9347dbbaa923e6d8963c"
+  },
+  {
+   "step": 15,
+   "lane": "gap-order-1",
+   "patch": "work/e27/lanes/gap-order-1/FINAL/gap-order-1.patch",
+   "sha256": "3129a9dbf207089012f05e520b6b89a58ca6ca3ea8d0cd271f3778a46ca5b207"
+  },
+  {
+   "step": 16,
+   "lane": "gap-order-2",
+   "patch": "work/e27/lanes/gap-order-2/FINAL/gap-order-2.patch",
+   "sha256": "a4fc999e5d3ab5cd67e1c46c906d469f89358e7ef30afa429816f82f1de308af"
+  },
+  {
+   "step": 17,
+   "lane": "gap-order-3",
+   "patch": "work/e27/lanes/gap-order-3/FINAL/gap-order-3.patch",
+   "sha256": "30aabea5001ff535ba6f476376ebacef83927dc97b6d59edf84570148dafd58a"
+  },
+  {
+   "step": 18,
+   "lane": "gap-order-4",
+   "patch": "work/e27/lanes/gap-order-4/FINAL/gap-order-4.patch",
+   "sha256": "b6df5c760b7e1e7720fdc681c71cc408de2f9b514fd36264638b5ca5c9196bd9"
+  },
+  {
+   "step": 19,
+   "lane": "gap-order-5",
+   "patch": "work/e27/lanes/gap-order-5/FINAL/gap-order-5.patch",
+   "sha256": "ebffa8bf0f1cf30648f0bf07d733659397592c2d78cbaa8b1694ffbc8c70bda7"
+  },
+  {
+   "step": 20,
+   "lane": "gap-order-6",
+   "patch": "work/e27/lanes/gap-order-6/FINAL/gap-order-6.patch",
+   "sha256": "f4351ab97525ab7a33c26bee3bdb2d94723744806430b7fdeaead8284362faba"
+  },
+  {
+   "step": 21,
+   "lane": "blk-msq-missing",
+   "patch": "work/e27/lanes/blk-msq-missing/blk-msq-missing.patch",
+   "sha256": "38c36761a076c82ddaf00ab78dfd91a54c4fee07d9cd2bbf536fd3cd6ad94331"
+  },
+  {
+   "step": 22,
+   "lane": "msq-a",
+   "patch": "work/e27/lanes/msq-a/FINAL/e27a-msq-register.patch",
+   "sha256": "eac98af18123cdbbee93df8a2853f7cae50e7eb961f6b6cfbe6b4cf76164a625"
+  },
+  {
+   "step": 23,
+   "lane": "msq-b",
+   "patch": "work/e27/lanes/msq-b/FINAL/0001-e27-b-msq-definitions.patch",
+   "sha256": "82a60c5e41a6a930d9dd5fe39bab5d035353c4c8bb059dd312d0058335db9d7e"
+  },
+  {
+   "step": 24,
+   "lane": "msq-c",
+   "patch": "work/e27/lanes/msq-c/FINAL/msq-c-e27c-definitions.patch",
+   "sha256": "e721163fc41e9ab7fa10548d1777c56ac4bf7c72add7dd42078c3513e377bc0d"
+  },
+  {
+   "step": 25,
+   "lane": "msq2x-21-23",
+   "patch": "work/e27/lanes/msq2x-21-23/FINAL/0001-e27-msq2x-21-23.patch",
+   "sha256": "da9084a0ab64fffb9cf459ae6664a6784a2ec48e79b6c461d374204dadda8944"
+  },
+  {
+   "step": 26,
+   "lane": "msq2x-24-25",
+   "patch": "work/e27/lanes/msq2x-24-25/FINAL/0001-e27-msq2x-24-25-FINAL.patch",
+   "sha256": "8bf12d1d07805c1c950d3a1a9d308a4b75f1a4f457cee02bf6cb9db494fc5a8c"
+  },
+  {
+   "step": 27,
+   "lane": "msq2x-255",
+   "patch": "work/e27/lanes/msq2x-255/FINAL/0001-e27-msq2x-255-FINAL.patch",
+   "sha256": "eb41e2ecc1cbde1d67a932d0d6b1661575563d50ffd823a4ceafb2e8d9325722"
+  },
+  {
+   "step": 28,
+   "lane": "c5-arr-post",
+   "patch": "work/e27/lanes/c5-arr-post/FINAL/0001-e27-c5-arr-post.patch",
+   "sha256": "7ab2f33097c08d13a8188795bffe0185998a7121646f55aa03176bf5026caa16"
+  },
+  {
+   "step": 29,
+   "lane": "adapt-crafting-gathering",
+   "patch": "work/e27/lanes/adapt-crafting-gathering/FINAL/adapt-crafting-gathering.patch",
+   "sha256": "243898bcc88acc73091747a99909499989893a0351c369686aa6eae2fc67f0fb"
+  },
+  {
+   "step": 30,
+   "lane": "class-ACN",
+   "patch": "work/e27/lanes/class-ACN/FINAL/class-ACN.patch",
+   "sha256": "50a8e0d73f0a4db4d7c55011ae84f4c44c2fbc7a29edb7c13a1970fd8caeddfc"
+  },
+  {
+   "step": 31,
+   "lane": "class-ARC",
+   "patch": "work/e27/lanes/class-ARC/FINAL/class-ARC.patch",
+   "sha256": "27c2cfb2467e241db06e840f05d6876a9cc2b07e99eff242db5f769d98b9cc23"
+  },
+  {
+   "step": 32,
+   "lane": "class-CNJ",
+   "patch": "work/e27/lanes/class-CNJ/FINAL/class-CNJ.patch",
+   "sha256": "66d24b42c8b37ac5405ac63d5e7dd58c354b8ba278074eea0ab56cf1de5a3cdf"
+  },
+  {
+   "step": 33,
+   "lane": "class-GLA",
+   "patch": "work/e27/lanes/class-GLA/FINAL/class-GLA.patch",
+   "sha256": "9d345f1d08fb6615ec6e0e25382cdb4b0c6b28c2b29373ce60f88b01f2799b13"
+  },
+  {
+   "step": 34,
+   "lane": "class-LNC",
+   "patch": "work/e27/lanes/class-LNC/FINAL/class-LNC-data.patch",
+   "sha256": "758058caacf2aa7033d3cee3bf1525b74ead12ec21fcb6171f418671f014c5b4"
+  },
+  {
+   "step": 35,
+   "lane": "class-LNC",
+   "patch": "work/e27/lanes/class-LNC/FINAL/class-LNC-tools.patch",
+   "sha256": "730d0581e7c22020a02c5d650a9a5c925dfd7196e712b7a82bb9abaf47707d3d"
+  },
+  {
+   "step": 36,
+   "lane": "class-MRD",
+   "patch": "work/e27/lanes/class-MRD/FINAL/class-MRD-data.patch",
+   "sha256": "decefabab34d9ddffdd6526f0a974d2232030cea1835118286397922cdfc840a"
+  },
+  {
+   "step": 37,
+   "lane": "class-MRD",
+   "patch": "work/e27/lanes/class-MRD/FINAL/class-MRD-tools.patch",
+   "sha256": "3d17e6af7d31e7a9a6765d0bc1ce7c5bd2907de128a667c4ea0300f243d6f412"
+  },
+  {
+   "step": 38,
+   "lane": "class-PGL",
+   "patch": "work/e27/lanes/class-PGL/FINAL/class-PGL-data.patch",
+   "sha256": "56d7a842b3beaca91ab86640f857f9ab2b290627d722ceab60d9791015ce8be8"
+  },
+  {
+   "step": 39,
+   "lane": "class-PGL",
+   "patch": "work/e27/lanes/class-PGL/FINAL/class-PGL-tools.patch",
+   "sha256": "0b390aba79669397e5e30e71ea63e55757a0930bb3390aa12c00ef581f929e16"
+  },
+  {
+   "step": 40,
+   "lane": "class-THM",
+   "patch": "work/e27/lanes/class-THM/FINAL/class-THM.patch",
+   "sha256": "80e9a69f7559077acbd8b34bfb25f9c1af64997bf2e57fece4229a4fa2acb183"
+  },
+  {
+   "step": 41,
+   "lane": "job-BLM",
+   "patch": "work/e27/lanes/job-BLM/FINAL/job-BLM.patch",
+   "sha256": "a73f864ce77af84c02036c666bfae82b8af1e167fcfcf55565c47cafd44951e7"
+  },
+  {
+   "step": 42,
+   "lane": "job-BRD",
+   "patch": "work/e27/lanes/job-BRD/FINAL/job-BRD.patch",
+   "sha256": "99dda33584cefebaefe7b898bb017bcf36b879961590f78d953f8f0357b6e7a0"
+  },
+  {
+   "step": 43,
+   "lane": "job-DRG",
+   "patch": "work/e27/lanes/job-DRG/FINAL/job-DRG.patch",
+   "sha256": "cc33373e18d509cb03693d2dab8d3d6bf6557cc0b1e9375d9fa95a7e88a8175a"
+  },
+  {
+   "step": 44,
+   "lane": "job-MNK",
+   "patch": "work/e27/lanes/job-MNK/FINAL/job-MNK.patch",
+   "sha256": "1fb05f08b333409fc3f0aff40286bbc98985a11462ae86e5503d2c45f5155f06"
+  },
+  {
+   "step": 45,
+   "lane": "job-PLD",
+   "patch": "work/e27/lanes/job-PLD/FINAL/job-PLD.patch",
+   "sha256": "ef94f9f9ab40a946ed680d6c23a0730521421a22cadb4cf7ae0a77cf1215fff8"
+  },
+  {
+   "step": 46,
+   "lane": "job-SCH",
+   "patch": "work/e27/lanes/job-SCH/FINAL/job-SCH.patch",
+   "sha256": "9a86fc45188c6d5a6c1716386dbde0f5354be80e736018a95e4b802db2f01e84"
+  },
+  {
+   "step": 47,
+   "lane": "job-SMN",
+   "patch": "work/e27/lanes/job-SMN/FINAL/job-SMN.patch",
+   "sha256": "70a1335cb2e7098ada94386d1bfcea2dedf544aa08b1b3ca7fbd6688c716cc15"
+  },
+  {
+   "step": 48,
+   "lane": "job-WAR",
+   "patch": "work/e27/lanes/job-WAR/FINAL/job-WAR.patch",
+   "sha256": "50a7a930cefe84663cf22b8423f785f97e8dfacd2132e2a353fd94c84b795f15"
+  },
+  {
+   "step": 49,
+   "lane": "job-WHM",
+   "patch": "work/e27/lanes/job-WHM/FINAL/job-WHM.patch",
+   "sha256": "dffcdaa36e414c73e7b6297e2a181ee6cfd230e90ae71541f4279a530806a144"
+  },
+  {
+   "step": 50,
+   "lane": "doh-ALC",
+   "patch": "work/e27/lanes/doh-ALC/FINAL/doh-ALC.patch",
+   "sha256": "d43143455072948662b3b93e0cada5f1a4901d9f34c4fb4910d5558e7ba6b9fc"
+  },
+  {
+   "step": 51,
+   "lane": "doh-ARM",
+   "patch": "work/e27/lanes/doh-ARM/FINAL/doh-ARM.patch",
+   "sha256": "2b901cbc3e73ebbad59d443bcaaa77e76a61d84eccab2f3bb74ccdf739bed594"
+  },
+  {
+   "step": 52,
+   "lane": "doh-BSM",
+   "patch": "work/e27/lanes/doh-BSM/FINAL/doh-BSM.patch",
+   "sha256": "342fa68051dd509eddca4f147a16f9acd974d030d0382494ff689ca347bceaba"
+  },
+  {
+   "step": 53,
+   "lane": "doh-BTN",
+   "patch": "work/e27/lanes/doh-BTN/FINAL/doh-BTN.patch",
+   "sha256": "9f6c6d724ddef37625ad46ce994ad7cae0b94d64c07c919350f57c5d45775f27"
+  },
+  {
+   "step": 54,
+   "lane": "doh-CRP",
+   "patch": "work/e27/lanes/doh-CRP/FINAL/doh-CRP.patch",
+   "sha256": "e3e59623a097dbd54fd0ddf2dbf5771e2da87c4da184ef720e478f59b554c4c5"
+  },
+  {
+   "step": 55,
+   "lane": "doh-CUL",
+   "patch": "work/e27/lanes/doh-CUL/FINAL/doh-CUL.patch",
+   "sha256": "46e5e6c5029e62f5fb8b0c8338c2fb2067e5f97c71d4644f5b3056ffccfe9692"
+  },
+  {
+   "step": 56,
+   "lane": "doh-FSH",
+   "patch": "work/e27/lanes/doh-FSH/FINAL/doh-FSH.patch",
+   "sha256": "1ff95b7788da22b77ab202b2299e6749f99d7ef132e99ffff07f1527d079fff0"
+  },
+  {
+   "step": 57,
+   "lane": "doh-GSM",
+   "patch": "work/e27/lanes/doh-GSM/FINAL/doh-GSM.patch",
+   "sha256": "bd89b40e6996e8bfb10017df4364d064c19e10a2c008c39377c8f2d66b513a34"
+  },
+  {
+   "step": 58,
+   "lane": "doh-LTW",
+   "patch": "work/e27/lanes/doh-LTW/FINAL/doh-LTW.patch",
+   "sha256": "3fc82fb2fe2daa5cbe1ea73354d48de85e5721e041557c256cb4bb4404b013cf"
+  },
+  {
+   "step": 59,
+   "lane": "doh-MIN",
+   "patch": "work/e27/lanes/doh-MIN/FINAL/doh-MIN.patch",
+   "sha256": "ae30dda9d4bd58e79c4259c08f1bc8821ccd42f4bd4339e60280c0368d0852b5"
+  },
+  {
+   "step": 60,
+   "lane": "doh-WVR",
+   "patch": "work/e27/lanes/doh-WVR/FINAL/doh-WVR.patch",
+   "sha256": "8498c2c97441b7004dc851cc3ee965cb6cfd066cd0e2710bcdbaa54ebb6af6c3"
+  },
+  {
+   "step": 61,
+   "lane": "qb-1",
+   "patch": "work/e27/lanes/qb-1/FINAL/qb-1.patch",
+   "sha256": "e000d59d4999bddc75b3e5cb138a5beec3ca3f25a1a4900dc6117de91aa708ba"
+  },
+  {
+   "step": 62,
+   "lane": "qb-2",
+   "patch": "work/e27/lanes/qb-2/FINAL/qb-2.patch",
+   "sha256": "c9fa1606d90195670e4e8476d1117e465e01ce1d82b0615a4bde3e75282961ff"
+  },
+  {
+   "step": 63,
+   "lane": "qb-3",
+   "patch": "work/e27/lanes/qb-3/FINAL/qb-3.patch",
+   "sha256": "59c5471fc3d1d5d164bda8c3212822787cf977fc743e22a87f13401a4d6761b3"
+  },
+  {
+   "step": 64,
+   "lane": "qb-4",
+   "patch": "work/e27/lanes/qb-4/FINAL/qb-4.patch",
+   "sha256": "3441b4fcd3592475a0c34b5764b62a9d8beb69db4a5c402b6120df0c9aaaa165"
+  },
+  {
+   "step": 65,
+   "lane": "blk-qb-enemies",
+   "patch": "work/e27/lanes/blk-qb-enemies/blk-qb-enemies.patch",
+   "sha256": "9df5b5dbe420fbf30e69c8bfc68ca9146afdbd2116779b689f72876d8b5b8412"
+  },
+  {
+   "step": 66,
+   "lane": "duty-1",
+   "patch": "work/e27/lanes/duty-1/FINAL/duty-1.patch",
+   "sha256": "4c49d92df6460135dacc9d32725c952061249381d336176221cbde53e0469b48"
+  },
+  {
+   "step": 67,
+   "lane": "duty-2",
+   "patch": "work/e27/lanes/duty-2/FINAL/duty-2.patch",
+   "sha256": "480b815c43f0e99ce4fe5c94a8ebccb446bbf1739e349519d8852499bc50f732"
+  },
+  {
+   "step": 68,
+   "lane": "duty-3",
+   "patch": "work/e27/lanes/duty-3/FINAL/duty-3.patch",
+   "sha256": "83ac477017e3a3d25d9b60d2dbc2390aac467326329648afd31235a81cc65bb0"
+  },
+  {
+   "step": 69,
+   "lane": "duty2x-a",
+   "patch": "work/e27/lanes/duty2x-a/FINAL/duty2x-a.patch",
+   "sha256": "72f827116fcbb9a3206a52975e767913e3c77414f4b6654537c1cfd966220d18"
+  },
+  {
+   "step": 70,
+   "lane": "duty2x-b",
+   "patch": "work/e27/lanes/duty2x-b/FINAL/duty2x-b.patch",
+   "sha256": "ed18e152a2c47fdaed5c50ad76cb13af180444b0dc0908960f990d99804ff0b2"
+  },
+  {
+   "step": 71,
+   "lane": "duty2x-c",
+   "patch": "work/e27/lanes/duty2x-c/FINAL/duty2x-c.patch",
+   "sha256": "ac81ee3d644f53b0579a47dd8ec1cad37362ad72581ab5c18c0710f419109235"
+  },
+  {
+   "step": 72,
+   "lane": "blk-duty-bosses",
+   "patch": "work/e27/lanes/blk-duty-bosses/blk-duty-bosses.patch",
+   "sha256": "5e0f3da25366c1b13f46864ad92e201482cfcd0e54804ceb5da768d874a8bc9e"
+  },
+  {
+   "step": 73,
+   "lane": "blk-exp-route",
+   "patch": "work/e27/lanes/blk-exp-route/FINAL/blk-exp-route.patch",
+   "sha256": "e61774b017dd9b701c97dc1291b8e7fd0009c5380b5111e32437c2f045561399"
+  },
+  {
+   "step": 74,
+   "lane": "gap-unlock-1",
+   "patch": "work/e27/lanes/gap-unlock-1/FINAL/gap-unlock-1.patch",
+   "sha256": "e1e37b6940790cfca1521ef1ffca8450374443d6a84b11a6d655660e55a3ad8f"
+  },
+  {
+   "step": 75,
+   "lane": "gap-unlock-2",
+   "patch": "work/e27/lanes/gap-unlock-2/FINAL/gap-unlock-2.patch",
+   "sha256": "6685087bf93c596b0d7ead5748b6e67a22460fc105919bf74136c179a89f34f0"
+  },
+  {
+   "step": 76,
+   "lane": "c5-sys-loot-coffers",
+   "patch": "work/e27/lanes/c5-sys-loot-coffers/FINAL/c5-sys-loot-coffers.patch",
+   "sha256": "36cf43b4bf8a781eabd0cf8d22059e4780173ee1f40f85ce383cc9622b769629"
+  },
+  {
+   "step": 77,
+   "lane": "c5-sys-weather-time",
+   "patch": "work/e27/lanes/c5-sys-weather-time/FINAL/c5-sys-weather-time-0002.patch",
+   "sha256": "5a4a682e9db76bba7dcb951ced6beac718a75694b667f69802c5e7e8725d259e"
+  },
+  {
+   "step": 78,
+   "lane": "rotation-MRD",
+   "patch": "work/e27/lanes/rotation-MRD/FINAL/0001-mrd-war-class-spec-lv1-50.patch",
+   "sha256": "90db5e2a6cd1258f57cecec69f047139a8a6e11f38a4391da620c7b0a189804d"
+  },
+  {
+   "step": 79,
+   "lane": "rotation-GLA",
+   "patch": "work/e27/lanes/rotation-GLA/FINAL/0001-gla-pld-spec-overlay.patch",
+   "sha256": "1eb87973df7e9696cd3ce133d01baea574b16b9972ec71f0f60975471e184140"
+  },
+  {
+   "step": 80,
+   "lane": "rotation-ARC",
+   "patch": "work/e27/lanes/rotation-ARC/FINAL/01-arc-brd-spec-overlay.patch",
+   "sha256": "7884205cbac746508ea4999b62362097ff3b91823365bfe8d0484dc1cc1f71a7"
+  },
+  {
+   "step": 81,
+   "lane": "rotation-THM",
+   "patch": "work/e27/lanes/rotation-THM/FINAL/0001-thm-spec-overlay-and-checks.patch",
+   "sha256": "a8ab1ea06d6a210caf9b05b64159d3a1e9217a0c95920de22cc34a38be42b835"
+  },
+  {
+   "step": 82,
+   "lane": "rotation-THM",
+   "patch": "work/e27/lanes/rotation-ARC/FINAL/OPTIONAL-merged-jobdata-hooks-MRD-GLA-ARC-THM.patch.txt",
+   "sha256": "09177c785283e9d9ec944a91670fc1ba69abd2c8137d715281dd0035025c4d4e",
+   "note": "JobData.cs 合併掛鉤（MRD/GLA/ARC/THM 四行，各自預設關）；取代四條支線各自的 JobData.cs 掛鉤"
+  },
+  {
+   "step": 83,
+   "lane": "rotation-CNJ",
+   "patch": "work/e27/lanes/rotation-CNJ/FINAL/0001-cnj-whm-spec-overlay-and-checks.patch",
+   "sha256": "014ec5e6d23c2c97d5c7aab4d4e141f5722990aef4bff26c4c40f98abf868275"
+  },
+  {
+   "step": 84,
+   "lane": "rotation-CNJ",
+   "patch": "work/e27/lanes/rotation-CNJ/FINAL/0002-optional-originalfront-hook.patch",
+   "sha256": "9b1bfa9f7df8b6328b98cbbf9c731072dfcd782ebdb4d8514e9f728e1286c0cb"
+  },
+  {
+   "step": 85,
+   "lane": "rotation-LNC",
+   "patch": "work/e27/lanes/rotation-LNC/FINAL/01-lnc-life-surge-data.patch",
+   "sha256": "d06b746e9dc4536e8c159e208a423c5f66c51d8fe385ee08ac42934a9046eb77"
+  },
+  {
+   "step": 86,
+   "lane": "rotation-LNC",
+   "patch": "work/e27/lanes/rotation-LNC/FINAL/02-lnc-rotation-checks.patch",
+   "sha256": "add39e50690f7fc44ffd3a847bb2b300d58c03536e20aecc64bad2db227ca171"
+  },
+  {
+   "step": 87,
+   "lane": "rotation-PGL",
+   "patch": "work/e27/lanes/rotation-PGL/FINAL/02-pgl-mnk-gauges-engine.patch",
+   "sha256": "921f557a99f26561400bac8010453886103d4422ac5a87885533aa196a821c97"
+  },
+  {
+   "step": 88,
+   "lane": "rotation-ACN",
+   "patch": "work/e27/lanes/rotation-ACN/FINAL/rotation-ACN-0001-new-files.patch",
+   "sha256": "06db861f9b71d2c4b7a11166e7c6e1c0bbf7568807152384f2ded4d2fd37ea50"
+  },
+  {
+   "step": 89,
+   "lane": "rotation-ACN",
+   "patch": "work/e27/lanes/rotation-ACN/FINAL/rotation-ACN-0002-activation-class-files.patch",
+   "sha256": "4fdb0b519cb1a08ad631b8734ce67f6c7df752df06629b8e560a94a57da643c5"
+  },
+  {
+   "step": 90,
+   "lane": "rotation-ACN",
+   "patch": "work/e27/lanes/rotation-ACN/FINAL/rotation-ACN-0003-manifest-line.patch",
+   "sha256": "131349e88fa453dc0e13f355c490f2541bc395ed939f37fce35d60f65d14492f"
+  },
+  {
+   "step": 91,
+   "lane": "blk-territories-arr",
+   "patch": "work/e27/lanes/blk-territories-arr/blk-territories-arr.patch",
+   "sha256": "d0e48245942956a977995cf651fcc4d3a500da9224f1d9e8ac7a7bec9cff431a",
+   "exclude": [
+    "data/original-client/npcs/144.json"
+   ]
+  },
+  {
+   "step": 92,
+   "lane": "blk-territories-arr",
+   "patch": "work/e27/lanes/blk-npcs-sb/blk-npcs-sb.patch",
+   "sha256": "eef1c932c6adc0e8a9812cb63c331bfd5948de58fdc0facb95f6ea6f6a8e8a31",
+   "include": [
+    "data/original-client/npcs/144.json"
+   ],
+   "note": "只取 144 金碟遊樂園：blk-npcs-sb 版有 138 NPC（含本支線 14 個 instanceId）、73 EObj，且帶 handlers；本支線 14 列 handlers 為空，但 levelRow／layer 與 2 列位置和 sb 版不同，不是乾淨超集"
+  },
+  {
+   "step": 93,
+   "lane": "side-lanoscea",
+   "patch": "work/e27/lanes/side-lanoscea/FINAL/side-lanoscea.patch",
+   "sha256": "940508305704ba8ac579a731ec678c3b4973f4ec806f0ef2d3f4ec84b3a398dc"
+  },
+  {
+   "step": 94,
+   "lane": "side-north",
+   "patch": "work/e27/lanes/side-north/FINAL/side-north.patch",
+   "sha256": "99b5b5c10158206ebee68b74d8dc9020e43da88315aa06128711ea446d6ee417"
+  },
+  {
+   "step": 95,
+   "lane": "side-shroud",
+   "patch": "work/e27/lanes/side-shroud/FINAL/side-shroud.patch",
+   "sha256": "bf0f5d0682bdde135e8fd7c1947006d0e21237d85381aaea84a4b835918fcc50"
+  },
+  {
+   "step": 96,
+   "lane": "side-thanalan",
+   "patch": "work/e27/lanes/side-thanalan/FINAL/side-thanalan.patch",
+   "sha256": "13919bf097485bc68a6ee375256f4de9f45b218067e0213beda27ce9664b210a"
+  },
+  {
+   "step": 97,
+   "lane": "leve",
+   "patch": "work/e27/lanes/leve/FINAL/leve.patch",
+   "sha256": "c52c2242bc0723f1be8e7afc8140bdf2bb558e080f5d81b124cb9aae5f77d058"
+  },
+  {
+   "step": 98,
+   "lane": "open-levequest",
+   "patch": "work/e27/lanes/open-levequest/FINAL/open-levequest-final.patch",
+   "sha256": "18017c6c33d61e7550e7c85cc4c1074ba6cbe5a5d0f5022d2aae5f59ef2e6cd8"
+  },
+  {
+   "step": 99,
+   "lane": "c5-sys-leves",
+   "patch": "work/e27/lanes/c5-sys-leves/FINAL/c5-sys-leves-0001.patch",
+   "sha256": "8c0dd6222bda0baa0f7d2b03580a850735fbea70a77a7a61388bbb390b73ca2b"
+  },
+  {
+   "step": 100,
+   "lane": "fate-1",
+   "patch": "work/e27/lanes/fate-1/FINAL/fate-1.patch",
+   "sha256": "485a29b5f0f23a6f354220e756bab9a4ed4b8be98d8525d32905901f50639b1d"
+  },
+  {
+   "step": 101,
+   "lane": "fate-2",
+   "patch": "work/e27/lanes/fate-2/FINAL/fate-2.patch",
+   "sha256": "164066d58dd37ae08586dd8c4940d436205be9b641e36fb0d3439bb0b7b1796a"
+  },
+  {
+   "step": 102,
+   "lane": "c5-sys-fates",
+   "patch": "work/e27/lanes/c5-sys-fates/FINAL/c5-sys-fates-0001.patch",
+   "sha256": "747789ffc28364a715132e3d6fa1556e384ed60203f5025e2dc6e2d0b7f8e158"
+  },
+  {
+   "step": 103,
+   "lane": "open-aetheryte",
+   "patch": "work/e27/lanes/open-aetheryte/FINAL/open-aetheryte-FINAL.patch",
+   "sha256": "28cb02e357ba3101c462a1837cde10b75c735e03daf5dfd892ac31f7db573a4c"
+  },
+  {
+   "step": 104,
+   "lane": "wire-teleport",
+   "patch": "work/e27/lanes/wire-teleport/FINAL/wire-teleport-0001.patch",
+   "sha256": "78e7014a03e37d9717d860651a598a4415e70fbcb3f2acf44ded13798587ccd2"
+  },
+  {
+   "step": 105,
+   "lane": "open-chocobo",
+   "patch": "work/e27/lanes/open-chocobo/FINAL/open-chocobo-FINAL.patch",
+   "sha256": "7dcdf9f438cad844975686d951e63db9310a7140537c46793dc73c3616ec65bb"
+  },
+  {
+   "step": 106,
+   "lane": "c5-sys-chocobo-companion",
+   "patch": "work/e27/lanes/c5-sys-chocobo-companion/FINAL/c5-sys-chocobo-companion-FINAL.patch",
+   "sha256": "df48882b50a99698e54278a971a089e3b35a4317d2d892a053429bcd558f667b"
+  },
+  {
+   "step": 107,
+   "lane": "open-dye",
+   "patch": "work/e27/lanes/open-dye/FINAL/open-dye.patch",
+   "sha256": "8cbb884b4cdc66af4991b74cc315029b1545783e0ff405671d187b7017d5ac62"
+  },
+  {
+   "step": 108,
+   "lane": "open-glamour",
+   "patch": "work/e27/lanes/open-glamour/FINAL/open-glamour.patch",
+   "sha256": "4aec5411362576e822ba4aefa1ebaafafe0b5ef48bb55a5930ba9da60f31234c"
+  },
+  {
+   "step": 109,
+   "lane": "c5-sys-glamour",
+   "patch": "work/e27/lanes/c5-sys-glamour/FINAL/c5-sys-glamour-0001.patch",
+   "sha256": "fa336edfd2045a78870ad429b978c2c80f6412e67192f0181a8f51f54bafec07"
+  },
+  {
+   "step": 110,
+   "lane": "open-grand-company",
+   "patch": "work/e27/lanes/open-grand-company/FINAL/open-grand-company.patch",
+   "sha256": "4a9407a6b5db93845f7e36e15ce03c66a9b25ff7728c4564a9bf54c41619b495"
+  },
+  {
+   "step": 111,
+   "lane": "c5-sys-grand-company",
+   "patch": "work/e27/lanes/c5-sys-grand-company/FINAL/c5-sys-grand-company-0001.patch",
+   "sha256": "200996e5d9232ef229fa1b31f9100bcc6484692cdb28340dcc52c304b31c698b"
+  },
+  {
+   "step": 112,
+   "lane": "open-guildhest",
+   "patch": "work/e27/lanes/open-guildhest/FINAL/open-guildhest.patch",
+   "sha256": "8e780fccfd41387248d447959173ff413c9133ba1e8309092c49a61f592eadbc"
+  },
+  {
+   "step": 113,
+   "lane": "open-hunting-log",
+   "patch": "work/e27/lanes/open-hunting-log/FINAL/open-hunting-log-final.patch",
+   "sha256": "be845f5d5b08f7a82521e76d94db461d6ecdf5ee49ae5cff3bb21962d03f4b1f"
+  },
+  {
+   "step": 114,
+   "lane": "c5-sys-hunts",
+   "patch": "work/e27/lanes/c5-sys-hunts/FINAL/c5-sys-hunts-0001.patch",
+   "sha256": "93d382fb5f27944c70b34d815ba7ef7bf72dc45b6d1654a789bf842927b84241"
+  },
+  {
+   "step": 115,
+   "lane": "open-materia",
+   "patch": "work/e27/lanes/open-materia/FINAL/open-materia-final.patch",
+   "sha256": "f54dd0b4337b757ba23120964ee5c10bbc5259f6143ed8f7bdce43436f45835b"
+  },
+  {
+   "step": 116,
+   "lane": "wire-repair-materia",
+   "patch": "work/e27/lanes/wire-repair-materia/FINAL/wire-repair-materia-FINAL.patch",
+   "sha256": "21b3d2dcce37667cfb40d8fe1cb27d66826fabaefdc795610b797c23d55b2d06"
+  },
+  {
+   "step": 117,
+   "lane": "open-retainer",
+   "patch": "work/e27/lanes/open-retainer/FINAL/open-retainer-final.patch",
+   "sha256": "04353b6a7378a8353b536bbc5b39a8af84283237c9bb06ad742a20be30485093"
+  },
+  {
+   "step": 118,
+   "lane": "c5-sys-retainers",
+   "patch": "work/e27/lanes/c5-sys-retainers/FINAL/c5-sys-retainers-0001.patch",
+   "sha256": "522d1ab428128d2b410d1ac732850208b82be561159a0845f062424f1d01c8b4"
+  },
+  {
+   "step": 119,
+   "lane": "c5-sys-treasure-hunt",
+   "patch": "work/e27/lanes/c5-sys-treasure-hunt/FINAL/c5-sys-treasure-hunt.patch",
+   "sha256": "52ebb430bf4cee40a674f7c8b7d9160add2c13d9452001ba04e83106fd08fa12"
+  },
+  {
+   "step": 120,
+   "lane": "c5-sys-achievements",
+   "patch": "work/e27/lanes/c5-sys-achievements/FINAL/c5-sys-achievements-FINAL.patch",
+   "sha256": "b02779276319ffd33f4e469fb38afce91eeccebf9e9a1b1752dcadfee67fc41c"
+  },
+  {
+   "step": 121,
+   "lane": "c5-sys-beast-tribes",
+   "patch": "work/e27/lanes/c5-sys-beast-tribes/FINAL/c5-sys-beast-tribes-FINAL.patch",
+   "sha256": "fa25133d82d09bea23f2860076a88ee2255946a427367da2b92d8678c4f3d7b2"
+  },
+  {
+   "step": 122,
+   "lane": "c5-sys-collections",
+   "patch": "work/e27/lanes/c5-sys-collections/FINAL/c5-sys-collections.patch",
+   "sha256": "1bc970d1ea7ab450446213ecfed8fc44f66bf5ba19295e2cf39cc4be75e2f800"
+  },
+  {
+   "step": 123,
+   "lane": "c5-sys-emotes",
+   "patch": "work/e27/lanes/c5-sys-emotes/FINAL/c5-sys-emotes-0001.patch",
+   "sha256": "78cf7f95c56257237785171ff2fcb50ee7cb8922f3cefd955b227e50d90b02e0"
+  },
+  {
+   "step": 124,
+   "lane": "c5-sys-npc",
+   "patch": "work/e27/lanes/c5-sys-npc/FINAL/c5-sys-npc.patch",
+   "sha256": "0702409647c000495dc096bfdeb79aa5e81dff6184ff5fa1f1aa7a93ecebbebc"
+  },
+  {
+   "step": 125,
+   "lane": "c5-sys-fishing",
+   "patch": "work/e27/lanes/c5-sys-fishing/FINAL/c5-sys-fishing.patch",
+   "sha256": "4824c804149ffe99938b6b7a72e0951416e4c033624e2c1745a5dd28179fd072"
+  },
+  {
+   "step": 126,
+   "lane": "sys-gathering",
+   "patch": "work/e27/lanes/sys-gathering/FINAL/gathering-default-off.patch",
+   "sha256": "69eae234bc286526e769189bd38f0b2783a349991047fe282ab321afa717c896"
+  },
+  {
+   "step": 127,
+   "lane": "wire-gathering",
+   "patch": "work/e27/lanes/wire-gathering/FINAL/wire-gathering.patch",
+   "sha256": "e79731fccadf401fa36910ea2ad775b3512a94c2de6f4659b208bb3467e67edb"
+  },
+  {
+   "step": 128,
+   "lane": "wire-crafting",
+   "patch": "work/e27/lanes/wire-crafting/FINAL/wire-crafting.patch",
+   "sha256": "5eae22921cadafc13f7c2ddc93f561e7a0095a0ea316ea10e7e61ee6f5a5cfc7"
+  },
+  {
+   "step": 129,
+   "lane": "sys-gold-saucer",
+   "patch": "work/e27/lanes/sys-gold-saucer/FINAL/gold-saucer-final.patch",
+   "sha256": "3806953e5e76e28c46e2625e24bb87e94c0d765f2f6d7bfe4b8b6b6c55f8f996"
+  },
+  {
+   "step": 130,
+   "lane": "wire-gold-saucer",
+   "patch": "work/e27/lanes/wire-gold-saucer/FINAL/wire-gold-saucer-FINAL.patch",
+   "sha256": "33a45c0c6a2fc2bffb313449f7cf1b2d662e8f4fac0812296c1a441c9f10767d"
+  },
+  {
+   "step": 131,
+   "lane": "sys-housing",
+   "patch": "work/e27/lanes/sys-housing/FINAL/housing-final.patch",
+   "sha256": "2121f63658f4130c101470b7669393ae92322d79e5aaa73ce800e5e23f3ce83c"
+  },
+  {
+   "step": 132,
+   "lane": "wire-housing",
+   "patch": "work/e27/lanes/wire-housing/FINAL/wire-housing-FINAL.patch",
+   "sha256": "b0bef8fa3659e364325ab2685299c2b264a13f0fee443edf5fd8c0148970796c"
+  },
+  {
+   "step": 133,
+   "lane": "wire-mounts-minions",
+   "patch": "work/e27/lanes/wire-mounts-minions/FINAL/wire-mounts-minions-FINAL.patch",
+   "sha256": "367353ba8d397c4fe0ff07957731ffca0d47978a2d6f3fbc6d5e2ab07396acc1"
+  },
+  {
+   "step": 134,
+   "lane": "wire-shops",
+   "patch": "work/e27/lanes/wire-shops/FINAL/wire-shops.patch",
+   "sha256": "9d176282fa6f356f956987807b7002571227ffe27d23b69b80558ccea7ef9e16"
+  },
+  {
+   "step": 135,
+   "lane": "adapt-mail",
+   "patch": "work/e27/lanes/adapt-mail/FINAL/adapt-mail.patch",
+   "sha256": "43cfb553ce224ad4c54a90f8b7f1e9e28077e27a8870df70d771e5f54c5ac0a0"
+  },
+  {
+   "step": 136,
+   "lane": "adapt-market",
+   "patch": "work/e27/lanes/adapt-market/FINAL/e27-adapt-market-1-core.patch",
+   "sha256": "015637aa9b0e8a862390a61490854f118a22059c4496c9072d168b9512418741"
+  },
+  {
+   "step": 137,
+   "lane": "adapt-market",
+   "patch": "work/e27/lanes/adapt-market/FINAL/e27-adapt-market-2-glue.patch",
+   "sha256": "42949b693b228ba0d6f3ce323eb68ab5d9e932a3c9565bc9819e645b2eddb9fa"
+  },
+  {
+   "step": 138,
+   "lane": "blk-level-cap",
+   "patch": "work/e27/lanes/blk-level-cap/blk-level-cap.patch",
+   "sha256": "63511addd735d0b3e2b9b214efeae9d2e070906ea160cc6854856bee8f1152f8"
+  },
+  {
+   "step": 139,
+   "lane": "blk-npcs-hw",
+   "patch": "work/e27/lanes/blk-npcs-hw/0001-e27-blk-npcs-hw.patch",
+   "sha256": "b45b64bbd70e8f7547d545d28a52132ef6e52a02e62c9ec30df72ee86ffe4739"
+  },
+  {
+   "step": 140,
+   "lane": "blk-npcs-sb",
+   "patch": "work/e27/lanes/blk-npcs-sb/blk-npcs-sb.patch",
+   "sha256": "eef1c932c6adc0e8a9812cb63c331bfd5948de58fdc0facb95f6ea6f6a8e8a31",
+   "exclude": [
+    "data/original-client/npcs/144.json",
+    "data/original-client/npcs/399.json",
+    "data/original-client/npcs/621.json"
+   ]
+  },
+  {
+   "step": 141,
+   "lane": "blk-npcs-shb",
+   "patch": "work/e27/lanes/blk-npcs-shb/blk-npcs-shb-no-overlap.patch",
+   "sha256": "89214a265bc65b2b5a13254a4e82108dad38c98d21df84941158700f678d2af0",
+   "exclude": [
+    "data/original-client/npcs/612.json"
+   ]
+  },
+  {
+   "step": 142,
+   "lane": "blk-npcs-ew",
+   "patch": "work/e27/lanes/blk-npcs-ew/blk-npcs-ew.patch",
+   "sha256": "c774e07f9464fb18094f67e0440bd8995683582dd80a09acc951d8a30e362edf",
+   "exclude": [
+    "data/original-client/npcs/635.json",
+    "data/original-client/npcs/737.json"
+   ]
+  },
+  {
+   "step": 143,
+   "lane": "blk-npcs-dt",
+   "patch": "work/e27/lanes/blk-npcs-dt/blk-npcs-dt.patch",
+   "sha256": "4de6cf19736945555e73eb46472d182f4db0267a1d92da2a6dcc2fef87e50d20",
+   "exclude": [
+    "data/original-client/npcs/962.json",
+    "data/original-client/npcs/987.json"
+   ]
+  },
+  {
+   "step": 144,
+   "lane": "x-hw-1",
+   "patch": "work/e27/lanes/x-hw-1/FINAL/x-hw-1.patch",
+   "sha256": "b101fbed90a74282229e5b75819b51d14f838ac569dec3456da9e642f98da49c"
+  },
+  {
+   "step": 145,
+   "lane": "x-hw-2",
+   "patch": "work/e27/lanes/x-hw-2/FINAL/x-hw-2.patch",
+   "sha256": "e3c04aefeb95673ccf15d1428c48dc84e88003e68675ea7cbd1909ba716a28e7"
+  },
+  {
+   "step": 146,
+   "lane": "x-hw-3",
+   "patch": "work/e27/lanes/x-hw-3/FINAL/x-hw-3.patch",
+   "sha256": "b0e77902f9172b99e3cf58af81cc87ef5bd3996a1d69893d5ee290966b4c6f50"
+  },
+  {
+   "step": 147,
+   "lane": "x-hw-4",
+   "patch": "work/e27/lanes/x-hw-4/FINAL/0001-e27-x-hw-4.patch",
+   "sha256": "407121be331724a9c97ed306309b9927a966bfefb5493706ff7696f38dbf2e8b"
+  },
+  {
+   "step": 148,
+   "lane": "c5-hw-jobs",
+   "patch": "work/e27/lanes/c5-hw-jobs/FINAL/c5-hw-jobs.patch",
+   "sha256": "1c98151cd2be87ace60c53a85395435bcdabbf3e250c36b4a999261e7f95cbfb"
+  },
+  {
+   "step": 149,
+   "lane": "c5-hw-duties",
+   "patch": "work/e27/lanes/c5-hw-duties/FINAL/c5-hw-duties.patch",
+   "sha256": "cf64f2b3aa3f05c53e878cf51b60df5368c61ac2590473e13963ffa3a0f7af6d"
+  },
+  {
+   "step": 150,
+   "lane": "c5-hw-currents",
+   "patch": "work/e27/lanes/c5-hw-currents/FINAL/c5-hw-currents.patch",
+   "sha256": "d82373bfbfe866dc3ef5f458f16ffda0644cc51b8785dcde336a4bc9dde6f59f"
+  },
+  {
+   "step": 151,
+   "lane": "c5-hw-optional",
+   "patch": "work/e27/lanes/c5-hw-optional/FINAL/c5-hw-optional.patch",
+   "sha256": "1adebcc6de15a684960717b2eef69ebeaac6bf6069caecb0712e3c9aa40358e9"
+  },
+  {
+   "step": 152,
+   "lane": "x-sb-1",
+   "patch": "work/e27/lanes/x-sb-1/FINAL/x-sb-1.patch",
+   "sha256": "60832667cc895f271771b0b80ccafcc23b90ad2f281e9c9a068baeb94cae3544"
+  },
+  {
+   "step": 153,
+   "lane": "x-sb-2",
+   "patch": "work/e27/lanes/x-sb-2/FINAL/x-sb-2-e27-definitions.patch",
+   "sha256": "0caddd86afc105fbdd4dd0c736b66d189d488f6468b2724fa4d7f1a851542cd3"
+  },
+  {
+   "step": 154,
+   "lane": "x-sb-3",
+   "patch": "work/e27/lanes/x-sb-3/FINAL/x-sb-3.patch",
+   "sha256": "6f3d04326f27acd59fcab6e949a7962092bae877c8e0b1d1aa2a9881ed0592f6"
+  },
+  {
+   "step": 155,
+   "lane": "x-sb-4",
+   "patch": "work/e27/lanes/x-sb-4/FINAL/0001-e27-x-sb-4.patch",
+   "sha256": "5ece436377561adfa8c94dc423241390239cbbf97c534fdd1569163869f64deb"
+  },
+  {
+   "step": 156,
+   "lane": "c5-sb-jobs",
+   "patch": "work/e27/lanes/c5-sb-jobs/FINAL/c5-sb-jobs.patch",
+   "sha256": "185732bbb8aa8783990993006d7168f5d8fb73e7bb46302505fda349e485965a"
+  },
+  {
+   "step": 157,
+   "lane": "c5-sb-duties",
+   "patch": "work/e27/lanes/c5-sb-duties/FINAL/c5-sb-duties.patch",
+   "sha256": "7634414da771deeeb4e356fa69dcdcf421b97693e70a22efe577a85a7cb473cb"
+  },
+  {
+   "step": 158,
+   "lane": "c5-sb-currents",
+   "patch": "work/e27/lanes/c5-sb-currents/FINAL/c5-sb-currents.patch",
+   "sha256": "b890ba8cda6c1d39b1ee0d5d0df41072ee30c83da5ffd725b35d23b1ada81c52"
+  },
+  {
+   "step": 159,
+   "lane": "c5-sb-optional",
+   "patch": "work/e27/lanes/c5-sb-optional/FINAL/c5-sb-optional.patch",
+   "sha256": "fb5355bd63104c13143b1adc3e18632dcb63233ab4b6495b1195808b8495f123"
+  },
+  {
+   "step": 160,
+   "lane": "c5-sys-blue-mage",
+   "patch": "work/e27/lanes/c5-sys-blue-mage/FINAL/c5-sys-blue-mage-FINAL.patch",
+   "sha256": "713f273898fa5d1e0cab272d83044c729ac0e1bd83e99742f9fb8f2686238fe7"
+  },
+  {
+   "step": 161,
+   "lane": "x-shb-1",
+   "patch": "work/e27/lanes/x-shb-1/FINAL/0001-e27-x-shb-1.patch",
+   "sha256": "4229c58d76a9f9f17738afcf842b7da0919299f95aa8a6e0cd680e2e8b8b1625"
+  },
+  {
+   "step": 162,
+   "lane": "x-shb-2",
+   "patch": "work/e27/lanes/x-shb-2/FINAL/0001-e27-x-shb-2.patch",
+   "sha256": "60b6d800df51a8d4451f2f804176e769a1a221e138803040975f2f9be5470bf3"
+  },
+  {
+   "step": 163,
+   "lane": "x-shb-3",
+   "patch": "work/e27/lanes/x-shb-3/FINAL/0001-e27-x-shb-3.patch",
+   "sha256": "fcc309b79d5ac923b2ed028460871ae2a581787c1018fcc0f6591fa840f59a68"
+  },
+  {
+   "step": 164,
+   "lane": "x-shb-4",
+   "patch": "work/e27/lanes/x-shb-4/FINAL/0001-e27-x-shb-4.patch",
+   "sha256": "8e1cd681e31f2e66b3029fc928123d0eea3df6ea88f36952f5e632e611b1ed01"
+  },
+  {
+   "step": 165,
+   "lane": "c5-shb-jobs",
+   "patch": "work/e27/lanes/c5-shb-jobs/FINAL/c5-shb-jobs-final.patch",
+   "sha256": "58aa98d77d6a27ce809aecd3b9c2451506eafd0891891fac596b61076d70e831"
+  },
+  {
+   "step": 166,
+   "lane": "c5-shb-duties",
+   "patch": "work/e27/lanes/c5-shb-duties/FINAL/c5-shb-duties-final.patch",
+   "sha256": "7a3f1be4d21be60be8eaee14345c8980cfcd022d5512745aad342ad25ad23dde"
+  },
+  {
+   "step": 167,
+   "lane": "c5-shb-currents",
+   "patch": "work/e27/lanes/c5-shb-currents/FINAL/c5-shb-currents-final.patch",
+   "sha256": "7ed0a5527deed801e83bde324920554c81f3897e16c2f9487c63de0cfe83ce17"
+  },
+  {
+   "step": 168,
+   "lane": "c5-shb-optional",
+   "patch": "work/e27/lanes/c5-shb-optional/FINAL/c5-shb-optional-final.patch",
+   "sha256": "87bcfd4e9801e2b021c76d7f4c41e9cfe7a7ff9709dfae25be30ec7262baacfa"
+  },
+  {
+   "step": 169,
+   "lane": "x-ew-1",
+   "patch": "work/e27/lanes/x-ew-1/FINAL/x-ew-1.patch",
+   "sha256": "653afaa20fcb36110bcc8ecc8ff1384c612a4727b21c09d9c457b88efde1a903"
+  },
+  {
+   "step": 170,
+   "lane": "x-ew-2",
+   "patch": "work/e27/lanes/x-ew-2/FINAL/x-ew-2.patch",
+   "sha256": "e0a118ec8c8d64f5649fb91b6420870f5fdc8989c7120d6a96f61c23ae08f271"
+  },
+  {
+   "step": 171,
+   "lane": "x-ew-3",
+   "patch": "work/e27/lanes/x-ew-3/FINAL/x-ew-3.patch",
+   "sha256": "69bdd9ae7280050c5c02e6aab5004b2f7b91776f77c1ae50e0795d4eb4da755f"
+  },
+  {
+   "step": 172,
+   "lane": "x-ew-4",
+   "patch": "work/e27/lanes/x-ew-4/FINAL/x-ew-4.patch",
+   "sha256": "9395ec7f8bb7ec2e2a993c0ab64cc3b7182bf7a0f426ea39bf2e7e8ee2306576"
+  },
+  {
+   "step": 173,
+   "lane": "c5-ew-jobs",
+   "patch": "work/e27/lanes/c5-ew-jobs/FINAL/c5-ew-jobs.patch",
+   "sha256": "2395f45129c06ac27c6386e06656c9c8b75b3c548db860f7885c750209fab21c"
+  },
+  {
+   "step": 174,
+   "lane": "c5-ew-duties",
+   "patch": "work/e27/lanes/c5-ew-duties/FINAL/c5-ew-duties.patch",
+   "sha256": "76a706d6b82d1b00e5071e198fe7910e7f85651a5bb3a826ce49e46e2227f96c"
+  },
+  {
+   "step": 175,
+   "lane": "c5-ew-currents",
+   "patch": "work/e27/lanes/c5-ew-currents/FINAL/c5-ew-currents.patch",
+   "sha256": "4842bb3beede64ed592875fd1a276b7332183dd347c4a9ca8239ae321dd3cf27"
+  },
+  {
+   "step": 176,
+   "lane": "c5-ew-optional",
+   "patch": "work/e27/lanes/c5-ew-optional/FINAL/c5-ew-optional.patch",
+   "sha256": "c8133cdfa2248599e3d627810ae0d29421fb68ba4c043d7c3322d8c5eb465c9e"
+  },
+  {
+   "step": 177,
+   "lane": "x-dt-1",
+   "patch": "work/e27/lanes/x-dt-1/FINAL/0001-e27-x-dt-1.patch",
+   "sha256": "9c0f375923a677e8872028d46719ac48b52032f66eb53a930fc992b684884e8e"
+  },
+  {
+   "step": 178,
+   "lane": "x-dt-2",
+   "patch": "work/e27/lanes/x-dt-2/FINAL/x-dt-2-e27-definitions.patch",
+   "sha256": "d06b2ec863f339f517fa1ce02058697c207b8fe21ba8a3a578d9699ea1137b80"
+  },
+  {
+   "step": 179,
+   "lane": "x-dt-3",
+   "patch": "work/e27/lanes/x-dt-3/FINAL/x-dt-3.patch",
+   "sha256": "25121da824b31e7da50647b0313259c975499cdb08f87f387de3a738bb058bc8"
+  },
+  {
+   "step": 180,
+   "lane": "c5-dt-jobs",
+   "patch": "work/e27/lanes/c5-dt-jobs/FINAL/c5-dt-jobs.patch",
+   "sha256": "e4ecd6446ea381d2c134bd58630a053c7920ccc713db47748d102aa2c6f17fe1"
+  },
+  {
+   "step": 181,
+   "lane": "c5-dt-duties",
+   "patch": "work/e27/lanes/c5-dt-duties/FINAL/c5-dt-duties.patch",
+   "sha256": "2141d5ec56fc4ef39b08510447c9eb304ccb6ba294748cfd595286957e9043c8"
+  },
+  {
+   "step": 182,
+   "lane": "c5-dt-currents",
+   "patch": "work/e27/lanes/c5-dt-currents/FINAL/c5-dt-currents.patch",
+   "sha256": "5303416b1a6b3ac648c66a49b57710d5d4ecda269b9a53c415c6ddbca34c518c"
+  },
+  {
+   "step": 183,
+   "lane": "c5-dt-optional",
+   "patch": "work/e27/lanes/c5-dt-optional/FINAL/c5-dt-optional.patch",
+   "sha256": "81fbdb046325852428098b4b57777919d79701d4f00d8ffb15eca9400538fc67"
+  }
+ ],
+ "applyProof": {
+  "method": "主線外 scratch 空 git repo；29 個會被修改的檔先以 git show HEAD:<path> 放入；依 applySteps 順序逐一 git apply（含 exclude/include）",
+  "result": "core.autocrlf=true（與主線相同）：183/183 步成功，0 失敗；14 個重複 NPC 檔在合併樹裡逐一和指定勝出版本逐位元相同。主線上以每步的實際參數（含 exclude/include）跑 git apply --check：HEAD c8bd0532 時 183/183 通過（91405f07→c8bd0532 只動 work/codex 與 work/e28）。core.autocrlf=false：rotation-LNC 01、rotation-PGL 02、rotation-ACN 0002/0003 共 4 步失敗，因為 data/jobs 那幾個檔在 index 裡是 CRLF、patch 是 LF；主線請維持 autocrlf=true 或先正規化。",
+  "notRun": "各 lane 檢查器、.NET 建置、run-suites.sh、遊戲與伺服器都沒有在合併後的樹上跑；被排除的 NPC 檔會讓原 lane 的檢查器回報缺檔或差異，要重跑確認。",
+  "head": "c8bd0532"
+ }
+}

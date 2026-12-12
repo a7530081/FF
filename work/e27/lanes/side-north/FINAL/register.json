@@ -1,0 +1,6389 @@
+{
+ "schema": "e27-side-north-register/1",
+ "lane": "side-north",
+ "registered": false,
+ "enabled": false,
+ "note": "inert data; nothing reads this folder. Integration = merge `register` into data/original-client/quests/playable.json (work/e24/quest-tools/merge_install.py recomputes order/needsTestGrant/prerequisitesInList) and copy scenes/*.json to data/original-client/quests/scenes/. hand-over quests also need OF_QUEST_ALLOW_HANDOVER=1 on the front.",
+ "servedCapabilities": [
+  "cutscene",
+  "guild-join",
+  "hand-over",
+  "scene-zone-move"
+ ],
+ "register": [
+  {
+   "questId": 66431,
+   "name": "伊修加爾德的榮譽",
+   "nativeId": "GaiUsb613_00895",
+   "level": 36,
+   "genre": "支線任務：庫爾札斯",
+   "groups": [
+    "side:north"
+   ],
+   "requirements": {
+    "categoryName": "所有職業",
+    "categoryId": 1,
+    "startClassJobId": null,
+    "previous": [
+     66430
+    ],
+    "previousJoin": "all",
+    "evidence": "client-sheet"
+   },
+   "issuer": {
+    "enpcBaseId": 1006386,
+    "name": "斯特凡諾",
+    "territoryId": 155,
+    "levelRow": 4263100,
+    "position": [
+     139.482,
+     285.065,
+     176.807
+    ],
+    "evidence": "client-sheet"
+   },
+   "receiver": {
+    "enpcBaseId": 1006392,
+    "name": "泰奧巴蘭",
+    "territoryId": 155,
+    "levelRow": 4262360,
+    "position": [
+     184.228,
+     319.084,
+     -238.307
+    ],
+    "evidence": "client-sheet"
+   },
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1006386,
+       "name": "斯特凡諾",
+       "territoryId": 155,
+       "levelRow": 4263100,
+       "position": [
+        139.482,
+        285.065,
+        176.807
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 0,
+       "offer": true,
+       "accepted": false,
+       "reward": false,
+       "completed": false
+      },
+      {
+       "scene": 1,
+       "offer": false,
+       "accepted": true,
+       "reward": false,
+       "completed": false
+      }
+     ],
+     "interactions": [
+      {
+       "actorId": 1006386,
+       "actorName": "斯特凡諾",
+       "trigger": "talk-issuer",
+       "headScene": 0,
+       "confidence": "structure",
+       "playPlan": [
+        {
+         "scene": 0,
+         "playAfter": null,
+         "when": null
+        },
+        {
+         "scene": 1,
+         "playAfter": 0,
+         "when": {
+          "returnIndex": 0,
+          "op": "==",
+          "value": 1,
+          "meaning": "offer accepted"
+         }
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": false,
+       "tradeItems": [],
+       "startsQuestBattle": null,
+       "completesStep": true
+      }
+     ],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "天火堡壘群的斯特凡諾好像有件非冒險者不可的事情相求。"
+    },
+    {
+     "seq": 255,
+     "type": "report",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1006392,
+       "name": "泰奧巴蘭",
+       "territoryId": 155,
+       "levelRow": 4262360,
+       "position": [
+        184.228,
+        319.084,
+        -238.307
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [
+      {
+       "index": 0,
+       "text": "將〔…〕交給泰奧巴蘭",
+       "qty": 0,
+       "counter": "UI8AL",
+       "counterMax": 0
+      }
+     ],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 2,
+       "offer": false,
+       "accepted": false,
+       "reward": false,
+       "completed": false
+      },
+      {
+       "scene": 3,
+       "offer": false,
+       "accepted": false,
+       "reward": true,
+       "completed": true
+      }
+     ],
+     "interactions": [
+      {
+       "actorId": 1006392,
+       "actorName": "泰奧巴蘭",
+       "trigger": "talk",
+       "headScene": 2,
+       "confidence": "structure",
+       "playPlan": [
+        {
+         "scene": 2,
+         "playAfter": null,
+         "when": null
+        },
+        {
+         "scene": 3,
+         "playAfter": 2,
+         "when": {
+          "returnIndex": 0,
+          "op": "==",
+          "value": 1,
+          "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+         }
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": true,
+       "tradeItems": [
+        {
+         "define": "ITEM0",
+         "eventItemId": 2000867,
+         "name": "銀色的指環"
+        },
+        {
+         "define": "ITEM0",
+         "eventItemId": 2000867,
+         "name": "銀色的指環"
+        }
+       ],
+       "startsQuestBattle": null,
+       "completesStep": true
+      }
+     ],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "斯特凡諾委託冒險者將噩耗傳達給新兵的家人。將〔…〕交給巨龍首營地的新兵之父泰奧巴蘭。"
+    }
+   ],
+   "rewards": {
+    "gil": 1544,
+    "expFactor": 100,
+    "expAmount": null,
+    "items": [],
+    "optionalItems": [],
+    "systemRewards": [],
+    "evidence": "client-sheet",
+    "originalExp": 4275,
+    "originalExpNote": "floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with quest-exp.json (TC ParamGrow columns 6/14, MEASURED); formula shape INFERRED (community datamining), same rule as RunService.Quests.cs original-front-quest-exp-v1",
+    "sheetRewards": {
+     "gil": 1544,
+     "expFactor": 100,
+     "items": [],
+     "optionalItems": [],
+     "currency": null,
+     "emote": null,
+     "action": null,
+     "generalActions": [],
+     "systemReward": [],
+     "otherReward": null,
+     "instanceContentUnlock": null,
+     "gcTypeReward": null,
+     "expAmount": null,
+     "unlocks": []
+    }
+   },
+   "sceneDispatch": "structure",
+   "clientEvidenceComplete": true,
+   "routeOrder": null,
+   "questBattles": [],
+   "instances": [],
+   "capabilities": [],
+   "tier": "A",
+   "sceneMapFile": "scenes/66431.json",
+   "sceneSchema": 2
+  },
+  {
+   "questId": 66435,
+   "name": "美麗的銀色皮毛",
+   "nativeId": "GaiUsb704_00899",
+   "level": 37,
+   "genre": "支線任務：庫爾札斯",
+   "groups": [
+    "side:north"
+   ],
+   "requirements": {
+    "categoryName": "所有職業",
+    "categoryId": 1,
+    "startClassJobId": null,
+    "previous": [
+     66426
+    ],
+    "previousJoin": "all",
+    "evidence": "client-sheet"
+   },
+   "issuer": {
+    "enpcBaseId": 1006400,
+    "name": "科朗蒂奧",
+    "territoryId": 155,
+    "levelRow": 4262367,
+    "position": [
+     263.832,
+     303.1,
+     -195.777
+    ],
+    "evidence": "client-sheet"
+   },
+   "receiver": {
+    "enpcBaseId": 1006400,
+    "name": "科朗蒂奧",
+    "territoryId": 155,
+    "levelRow": 4262367,
+    "position": [
+     263.832,
+     303.1,
+     -195.777
+    ],
+    "evidence": "client-sheet"
+   },
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1006400,
+       "name": "科朗蒂奧",
+       "territoryId": 155,
+       "levelRow": 4262367,
+       "position": [
+        263.832,
+        303.1,
+        -195.777
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 0,
+       "offer": true,
+       "accepted": false,
+       "reward": false,
+       "completed": false
+      },
+      {
+       "scene": 1,
+       "offer": false,
+       "accepted": true,
+       "reward": false,
+       "completed": false
+      }
+     ],
+     "interactions": [
+      {
+       "actorId": 1006400,
+       "actorName": "科朗蒂奧",
+       "trigger": "talk-issuer",
+       "headScene": 0,
+       "confidence": "structure",
+       "playPlan": [
+        {
+         "scene": 0,
+         "playAfter": null,
+         "when": null
+        },
+        {
+         "scene": 1,
+         "playAfter": 0,
+         "when": {
+          "returnIndex": 0,
+          "op": "==",
+          "value": 1,
+          "meaning": "offer accepted"
+         }
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": false,
+       "tradeItems": [],
+       "startsQuestBattle": null,
+       "completesStep": true
+      }
+     ],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "巨龍首營地的科朗蒂奧有工作想要委託給冒險者。"
+    },
+    {
+     "seq": 1,
+     "type": "kill",
+     "targetEnpc": [],
+     "todos": [
+      {
+       "index": 0,
+       "text": "從〔…〕身上得到〔…〕",
+       "qty": 0,
+       "counter": "UI8BH",
+       "counterMax": 4
+      }
+     ],
+     "kills": [
+      {
+       "bnpcNameId": 659,
+       "name": "雪地白狼幼獸",
+       "qty": 4,
+       "qtySource": "script counter max (Lua GetTodoArgs)",
+       "todoIndex": 0,
+       "counter": "UI8BH",
+       "bnpcBaseId": 731,
+       "nameEvidence": "INFERRED",
+       "spawnTerritories": [
+        155
+       ]
+      }
+     ],
+     "scenes": [],
+     "interactions": [],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "科朗蒂奧出錢對〔…〕發起懸賞。討伐〔…〕，獲取4份〔…〕。"
+    },
+    {
+     "seq": 255,
+     "type": "report",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1006400,
+       "name": "科朗蒂奧",
+       "territoryId": 155,
+       "levelRow": 4262367,
+       "position": [
+        263.832,
+        303.1,
+        -195.777
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [
+      {
+       "index": 1,
+       "text": "向巨龍首營地的科朗蒂奧報告",
+       "qty": 0,
+       "counter": "UI8AL",
+       "counterMax": 0
+      }
+     ],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 2,
+       "offer": false,
+       "accepted": false,
+       "reward": false,
+       "completed": false
+      },
+      {
+       "scene": 3,
+       "offer": false,
+       "accepted": false,
+       "reward": true,
+       "completed": true
+      }
+     ],
+     "interactions": [
+      {
+       "actorId": 1006400,
+       "actorName": "科朗蒂奧",
+       "trigger": "talk",
+       "headScene": 2,
+       "confidence": "structure",
+       "playPlan": [
+        {
+         "scene": 2,
+         "playAfter": null,
+         "when": null
+        },
+        {
+         "scene": 3,
+         "playAfter": 2,
+         "when": {
+          "returnIndex": 0,
+          "op": "==",
+          "value": 1,
+          "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+         }
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": true,
+       "tradeItems": [
+        {
+         "define": "ITEM0",
+         "eventItemId": 2000703,
+         "name": "雪地白狼的粗皮"
+        }
+       ],
+       "startsQuestBattle": null,
+       "completesStep": true
+      }
+     ],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "獲得了〔…〕。將其交給巨龍首營地的科朗蒂奧。"
+    }
+   ],
+   "rewards": {
+    "gil": 1861,
+    "expFactor": 100,
+    "expAmount": null,
+    "items": [],
+    "optionalItems": [],
+    "systemRewards": [],
+    "evidence": "client-sheet",
+    "originalExp": 4370,
+    "originalExpNote": "floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with quest-exp.json (TC ParamGrow columns 6/14, MEASURED); formula shape INFERRED (community datamining), same rule as RunService.Quests.cs original-front-quest-exp-v1",
+    "sheetRewards": {
+     "gil": 1861,
+     "expFactor": 100,
+     "items": [],
+     "optionalItems": [],
+     "currency": null,
+     "emote": null,
+     "action": null,
+     "generalActions": [],
+     "systemReward": [],
+     "otherReward": null,
+     "instanceContentUnlock": null,
+     "gcTypeReward": null,
+     "expAmount": null,
+     "unlocks": []
+    }
+   },
+   "sceneDispatch": "structure",
+   "clientEvidenceComplete": true,
+   "routeOrder": null,
+   "questBattles": [],
+   "instances": [],
+   "capabilities": [],
+   "tier": "A",
+   "sceneMapFile": "scenes/66435.json",
+   "sceneSchema": 2
+  },
+  {
+   "questId": 66436,
+   "name": "迷惑的燈火",
+   "nativeId": "GaiUsb705_00900",
+   "level": 37,
+   "genre": "支線任務：庫爾札斯",
+   "groups": [
+    "side:north"
+   ],
+   "requirements": {
+    "categoryName": "所有職業",
+    "categoryId": 1,
+    "startClassJobId": null,
+    "previous": [
+     66435
+    ],
+    "previousJoin": "all",
+    "evidence": "client-sheet"
+   },
+   "issuer": {
+    "enpcBaseId": 1006400,
+    "name": "科朗蒂奧",
+    "territoryId": 155,
+    "levelRow": 4262367,
+    "position": [
+     263.832,
+     303.1,
+     -195.777
+    ],
+    "evidence": "client-sheet"
+   },
+   "receiver": {
+    "enpcBaseId": 1006400,
+    "name": "科朗蒂奧",
+    "territoryId": 155,
+    "levelRow": 4262367,
+    "position": [
+     263.832,
+     303.1,
+     -195.777
+    ],
+    "evidence": "client-sheet"
+   },
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1006400,
+       "name": "科朗蒂奧",
+       "territoryId": 155,
+       "levelRow": 4262367,
+       "position": [
+        263.832,
+        303.1,
+        -195.777
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 0,
+       "offer": true,
+       "accepted": false,
+       "reward": false,
+       "completed": false
+      },
+      {
+       "scene": 1,
+       "offer": false,
+       "accepted": true,
+       "reward": false,
+       "completed": false
+      }
+     ],
+     "interactions": [
+      {
+       "actorId": 1006400,
+       "actorName": "科朗蒂奧",
+       "trigger": "talk-issuer",
+       "headScene": 0,
+       "confidence": "structure",
+       "playPlan": [
+        {
+         "scene": 0,
+         "playAfter": null,
+         "when": null
+        },
+        {
+         "scene": 1,
+         "playAfter": 0,
+         "when": {
+          "returnIndex": 0,
+          "op": "==",
+          "value": 1,
+          "meaning": "offer accepted"
+         }
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": false,
+       "tradeItems": [],
+       "startsQuestBattle": null,
+       "completesStep": true
+      }
+     ],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "巨龍首營地的科朗蒂奧想要委託冒險者去討伐魔物。"
+    },
+    {
+     "seq": 1,
+     "type": "kill",
+     "targetEnpc": [],
+     "todos": [
+      {
+       "index": 0,
+       "text": "討伐〔…〕",
+       "qty": 4,
+       "counter": "UI8AL",
+       "counterMax": 4
+      }
+     ],
+     "kills": [
+      {
+       "bnpcNameId": 2918,
+       "name": "微火",
+       "qty": 4,
+       "qtySource": "sheet ToDoQty",
+       "todoIndex": 0,
+       "counter": "UI8AL",
+       "bnpcBaseId": 45,
+       "nameEvidence": "INFERRED",
+       "spawnTerritories": [
+        155
+       ]
+      }
+     ],
+     "scenes": [],
+     "interactions": [],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "巨龍首營地的搜索隊因為〔…〕而遇難，造成了很大的損害。討伐4隻〔…〕。"
+    },
+    {
+     "seq": 255,
+     "type": "report",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1006400,
+       "name": "科朗蒂奧",
+       "territoryId": 155,
+       "levelRow": 4262367,
+       "position": [
+        263.832,
+        303.1,
+        -195.777
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [
+      {
+       "index": 1,
+       "text": "向巨龍首營地的科朗蒂奧報告",
+       "qty": 1,
+       "counter": "UI8AL",
+       "counterMax": 0
+      }
+     ],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 2,
+       "offer": false,
+       "accepted": false,
+       "reward": true,
+       "completed": true
+      }
+     ],
+     "interactions": [
+      {
+       "actorId": 1006400,
+       "actorName": "科朗蒂奧",
+       "trigger": "talk",
+       "headScene": 2,
+       "confidence": "structure",
+       "playPlan": [
+        {
+         "scene": 2,
+         "playAfter": null,
+         "when": null
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": false,
+       "tradeItems": [],
+       "startsQuestBattle": null,
+       "completesStep": true
+      }
+     ],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "成功討伐了〔…〕。向巨龍首營地的科朗蒂奧報告。"
+    }
+   ],
+   "rewards": {
+    "gil": 1861,
+    "expFactor": 100,
+    "expAmount": null,
+    "items": [],
+    "optionalItems": [],
+    "systemRewards": [],
+    "evidence": "client-sheet",
+    "originalExp": 4370,
+    "originalExpNote": "floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with quest-exp.json (TC ParamGrow columns 6/14, MEASURED); formula shape INFERRED (community datamining), same rule as RunService.Quests.cs original-front-quest-exp-v1",
+    "sheetRewards": {
+     "gil": 1861,
+     "expFactor": 100,
+     "items": [],
+     "optionalItems": [],
+     "currency": null,
+     "emote": null,
+     "action": null,
+     "generalActions": [],
+     "systemReward": [],
+     "otherReward": null,
+     "instanceContentUnlock": null,
+     "gcTypeReward": null,
+     "expAmount": null,
+     "unlocks": []
+    }
+   },
+   "sceneDispatch": "structure",
+   "clientEvidenceComplete": true,
+   "routeOrder": null,
+   "questBattles": [],
+   "instances": [],
+   "capabilities": [],
+   "tier": "A",
+   "sceneMapFile": "scenes/66436.json",
+   "sceneSchema": 2
+  },
+  {
+   "questId": 66441,
+   "name": "神勇隊白羊師團",
+   "nativeId": "GaiUsb710_00905",
+   "level": 37,
+   "genre": "支線任務：庫爾札斯",
+   "groups": [
+    "side:north"
+   ],
+   "requirements": {
+    "categoryName": "所有職業",
+    "categoryId": 1,
+    "startClassJobId": null,
+    "previous": [
+     66440
+    ],
+    "previousJoin": "all",
+    "evidence": "client-sheet"
+   },
+   "issuer": {
+    "enpcBaseId": 1006403,
+    "name": "貝爾蒙特",
+    "territoryId": 155,
+    "levelRow": 4262375,
+    "position": [
+     252.026,
+     312.0,
+     -261.721
+    ],
+    "evidence": "client-sheet"
+   },
+   "receiver": {
+    "enpcBaseId": 1006404,
+    "name": "伊索多雷爾",
+    "territoryId": 154,
+    "levelRow": 4256995,
+    "position": [
+     -32.749,
+     -40.705,
+     179.25
+    ],
+    "evidence": "client-sheet"
+   },
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1006403,
+       "name": "貝爾蒙特",
+       "territoryId": 155,
+       "levelRow": 4262375,
+       "position": [
+        252.026,
+        312.0,
+        -261.721
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 0,
+       "offer": true,
+       "accepted": false,
+       "reward": false,
+       "completed": false
+      },
+      {
+       "scene": 1,
+       "offer": false,
+       "accepted": true,
+       "reward": false,
+       "completed": false
+      }
+     ],
+     "interactions": [
+      {
+       "actorId": 1006403,
+       "actorName": "貝爾蒙特",
+       "trigger": "talk-issuer",
+       "headScene": 0,
+       "confidence": "structure",
+       "playPlan": [
+        {
+         "scene": 0,
+         "playAfter": null,
+         "when": null
+        },
+        {
+         "scene": 1,
+         "playAfter": 0,
+         "when": {
+          "returnIndex": 0,
+          "op": "==",
+          "value": 1,
+          "meaning": "offer accepted"
+         }
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": false,
+       "tradeItems": [],
+       "startsQuestBattle": null,
+       "completesStep": true
+      }
+     ],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "巨龍首營地的傭兵貝爾蒙特有件工作很懇切地想要委託給冒險者。"
+    },
+    {
+     "seq": 255,
+     "type": "report",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1006404,
+       "name": "伊索多雷爾",
+       "territoryId": 154,
+       "levelRow": 4256995,
+       "position": [
+        -32.749,
+        -40.705,
+        179.25
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [
+      {
+       "index": 0,
+       "text": "將〔…〕交給秋瓜浮村浮栓亭的伊索多雷爾",
+       "qty": 0,
+       "counter": "UI8AL",
+       "counterMax": 0
+      }
+     ],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 2,
+       "offer": false,
+       "accepted": false,
+       "reward": false,
+       "completed": false
+      },
+      {
+       "scene": 3,
+       "offer": false,
+       "accepted": false,
+       "reward": true,
+       "completed": true
+      }
+     ],
+     "interactions": [
+      {
+       "actorId": 1006404,
+       "actorName": "伊索多雷爾",
+       "trigger": "talk",
+       "headScene": 2,
+       "confidence": "structure",
+       "playPlan": [
+        {
+         "scene": 2,
+         "playAfter": null,
+         "when": null
+        },
+        {
+         "scene": 3,
+         "playAfter": 2,
+         "when": {
+          "returnIndex": 0,
+          "op": "==",
+          "value": 1,
+          "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+         }
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": true,
+       "tradeItems": [
+        {
+         "define": "ITEM0",
+         "eventItemId": 2000708,
+         "name": "給伊索多雷爾的信"
+        },
+        {
+         "define": "ITEM0",
+         "eventItemId": 2000708,
+         "name": "給伊索多雷爾的信"
+        }
+       ],
+       "startsQuestBattle": null,
+       "completesStep": true
+      }
+     ],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "貝爾蒙特為了和鳥人族對抗，想要聯絡自己過去的戰友。前往黑衣森林北部林區的秋瓜浮村，將〔…〕交給浮栓亭的伊索多雷爾。"
+    }
+   ],
+   "rewards": {
+    "gil": 1478,
+    "expFactor": 100,
+    "expAmount": null,
+    "items": [],
+    "optionalItems": [],
+    "systemRewards": [],
+    "evidence": "client-sheet",
+    "originalExp": 4370,
+    "originalExpNote": "floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with quest-exp.json (TC ParamGrow columns 6/14, MEASURED); formula shape INFERRED (community datamining), same rule as RunService.Quests.cs original-front-quest-exp-v1",
+    "sheetRewards": {
+     "gil": 1478,
+     "expFactor": 100,
+     "items": [],
+     "optionalItems": [],
+     "currency": null,
+     "emote": null,
+     "action": null,
+     "generalActions": [],
+     "systemReward": [],
+     "otherReward": null,
+     "instanceContentUnlock": null,
+     "gcTypeReward": null,
+     "expAmount": null,
+     "unlocks": []
+    }
+   },
+   "sceneDispatch": "structure",
+   "clientEvidenceComplete": true,
+   "routeOrder": null,
+   "questBattles": [],
+   "instances": [],
+   "capabilities": [],
+   "tier": "A",
+   "sceneMapFile": "scenes/66441.json",
+   "sceneSchema": 2
+  },
+  {
+   "questId": 66449,
+   "name": "永遠的羈絆",
+   "nativeId": "GaiUsb804_00913",
+   "level": 38,
+   "genre": "支線任務：庫爾札斯",
+   "groups": [
+    "side:north"
+   ],
+   "requirements": {
+    "categoryName": "所有職業",
+    "categoryId": 1,
+    "startClassJobId": null,
+    "previous": [
+     66448
+    ],
+    "previousJoin": "all",
+    "evidence": "client-sheet"
+   },
+   "issuer": {
+    "enpcBaseId": 1006427,
+    "name": "奧雷勒",
+    "territoryId": 155,
+    "levelRow": 4303593,
+    "position": [
+     281.072,
+     319.084,
+     -235.787
+    ],
+    "evidence": "client-sheet"
+   },
+   "receiver": {
+    "enpcBaseId": 1006429,
+    "name": "梅德吉絲提爾",
+    "territoryId": 155,
+    "levelRow": 4261408,
+    "position": [
+     196.105,
+     303.1,
+     -285.073
+    ],
+    "evidence": "client-sheet"
+   },
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1006427,
+       "name": "奧雷勒",
+       "territoryId": 155,
+       "levelRow": 4303593,
+       "position": [
+        281.072,
+        319.084,
+        -235.787
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 0,
+       "offer": true,
+       "accepted": false,
+       "reward": false,
+       "completed": false
+      },
+      {
+       "scene": 1,
+       "offer": false,
+       "accepted": true,
+       "reward": false,
+       "completed": false
+      }
+     ],
+     "interactions": [
+      {
+       "actorId": 1006427,
+       "actorName": "奧雷勒",
+       "trigger": "talk-issuer",
+       "headScene": 0,
+       "confidence": "structure",
+       "playPlan": [
+        {
+         "scene": 0,
+         "playAfter": null,
+         "when": null
+        },
+        {
+         "scene": 1,
+         "playAfter": 0,
+         "when": {
+          "returnIndex": 0,
+          "op": "==",
+          "value": 1,
+          "meaning": "offer accepted"
+         }
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": false,
+       "tradeItems": [],
+       "startsQuestBattle": null,
+       "completesStep": true
+      }
+     ],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "巨龍首營地的奧雷勒想要對奧爾什方致謝。"
+    },
+    {
+     "seq": 1,
+     "type": "talk",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1006428,
+       "name": "伊曼紐爾",
+       "territoryId": 155,
+       "levelRow": 4261399,
+       "position": [
+        245.434,
+        302.0,
+        -253.816
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [
+      {
+       "index": 0,
+       "text": "和伊曼紐爾對話",
+       "qty": 0,
+       "counter": "UI8AL",
+       "counterMax": 0
+      }
+     ],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 2,
+       "offer": false,
+       "accepted": false,
+       "reward": false,
+       "completed": false
+      }
+     ],
+     "interactions": [
+      {
+       "actorId": 1006428,
+       "actorName": "伊曼紐爾",
+       "trigger": "talk",
+       "headScene": 2,
+       "confidence": "order-exact",
+       "playPlan": [
+        {
+         "scene": 2,
+         "playAfter": null,
+         "when": null
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": false,
+       "tradeItems": [],
+       "startsQuestBattle": null,
+       "completesStep": true
+      }
+     ],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "奧雷勒想要送酒給奧爾什方。和巨龍首營地的伊曼紐爾打個招呼並拿到酒。"
+    },
+    {
+     "seq": 255,
+     "type": "report",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1006429,
+       "name": "梅德吉絲提爾",
+       "territoryId": 155,
+       "levelRow": 4261408,
+       "position": [
+        196.105,
+        303.1,
+        -285.073
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [
+      {
+       "index": 1,
+       "text": "將〔…〕交給梅德吉絲提爾",
+       "qty": 0,
+       "counter": "UI8AL",
+       "counterMax": 0
+      }
+     ],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 3,
+       "offer": false,
+       "accepted": false,
+       "reward": false,
+       "completed": false
+      },
+      {
+       "scene": 4,
+       "offer": false,
+       "accepted": false,
+       "reward": true,
+       "completed": true
+      }
+     ],
+     "interactions": [
+      {
+       "actorId": 1006429,
+       "actorName": "梅德吉絲提爾",
+       "trigger": "talk",
+       "headScene": 3,
+       "confidence": "structure",
+       "playPlan": [
+        {
+         "scene": 3,
+         "playAfter": null,
+         "when": null
+        },
+        {
+         "scene": 4,
+         "playAfter": 3,
+         "when": {
+          "returnIndex": 0,
+          "op": "==",
+          "value": 1,
+          "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+         }
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": true,
+       "tradeItems": [
+        {
+         "define": "ITEM0",
+         "eventItemId": 2000716,
+         "name": "聖達奈芬酒"
+        }
+       ],
+       "startsQuestBattle": null,
+       "completesStep": true
+      }
+     ],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "拿到了酒。前往巨龍首營地廚房，將〔…〕交給奧爾什方的部下梅德吉絲提爾。"
+    }
+   ],
+   "rewards": {
+    "gil": 1597,
+    "expFactor": 100,
+    "expAmount": null,
+    "items": [],
+    "optionalItems": [],
+    "systemRewards": [],
+    "evidence": "client-sheet",
+    "originalExp": 4700,
+    "originalExpNote": "floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with quest-exp.json (TC ParamGrow columns 6/14, MEASURED); formula shape INFERRED (community datamining), same rule as RunService.Quests.cs original-front-quest-exp-v1",
+    "sheetRewards": {
+     "gil": 1597,
+     "expFactor": 100,
+     "items": [],
+     "optionalItems": [],
+     "currency": null,
+     "emote": null,
+     "action": null,
+     "generalActions": [],
+     "systemReward": [],
+     "otherReward": null,
+     "instanceContentUnlock": null,
+     "gcTypeReward": null,
+     "expAmount": null,
+     "unlocks": []
+    }
+   },
+   "sceneDispatch": "inferred",
+   "clientEvidenceComplete": false,
+   "routeOrder": null,
+   "questBattles": [],
+   "instances": [],
+   "capabilities": [],
+   "tier": "A",
+   "sceneMapFile": "scenes/66449.json",
+   "sceneSchema": 2
+  },
+  {
+   "questId": 66454,
+   "name": "空腹的對龍弩砲",
+   "nativeId": "GaiUsb809_00918",
+   "level": 38,
+   "genre": "支線任務：庫爾札斯",
+   "groups": [
+    "side:north"
+   ],
+   "requirements": {
+    "categoryName": "所有職業",
+    "categoryId": 1,
+    "startClassJobId": null,
+    "previous": [],
+    "previousJoin": "all",
+    "evidence": "client-sheet"
+   },
+   "issuer": {
+    "enpcBaseId": 1006436,
+    "name": "艾德溫",
+    "territoryId": 155,
+    "levelRow": 4262380,
+    "position": [
+     265.125,
+     313.766,
+     -252.219
+    ],
+    "evidence": "client-sheet"
+   },
+   "receiver": {
+    "enpcBaseId": 1001679,
+    "name": "辛特戈特",
+    "territoryId": 131,
+    "levelRow": 3862196,
+    "position": [
+     140.49,
+     3.952,
+     -59.77
+    ],
+    "evidence": "client-sheet"
+   },
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1006436,
+       "name": "艾德溫",
+       "territoryId": 155,
+       "levelRow": 4262380,
+       "position": [
+        265.125,
+        313.766,
+        -252.219
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 0,
+       "offer": true,
+       "accepted": false,
+       "reward": false,
+       "completed": false
+      },
+      {
+       "scene": 1,
+       "offer": false,
+       "accepted": true,
+       "reward": false,
+       "completed": false
+      }
+     ],
+     "interactions": [
+      {
+       "actorId": 1006436,
+       "actorName": "艾德溫",
+       "trigger": "talk-issuer",
+       "headScene": 0,
+       "confidence": "structure",
+       "playPlan": [
+        {
+         "scene": 0,
+         "playAfter": null,
+         "when": null
+        },
+        {
+         "scene": 1,
+         "playAfter": 0,
+         "when": {
+          "returnIndex": 0,
+          "op": "==",
+          "value": 1,
+          "meaning": "offer accepted"
+         }
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": false,
+       "tradeItems": [],
+       "startsQuestBattle": null,
+       "completesStep": true
+      }
+     ],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "巨龍首營地的商人艾德溫非常苦惱。"
+    },
+    {
+     "seq": 255,
+     "type": "report",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1001679,
+       "name": "辛特戈特",
+       "territoryId": 131,
+       "levelRow": 3862196,
+       "position": [
+        140.49,
+        3.952,
+        -59.77
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [
+      {
+       "index": 0,
+       "text": "對烏爾達哈的辛特戈特做「質疑」的情感動作",
+       "qty": 0,
+       "counter": "UI8AL",
+       "counterMax": 0
+      }
+     ],
+     "kills": [],
+     "scenes": [],
+     "interactions": [
+      {
+       "actorId": 1001679,
+       "actorName": "辛特戈特",
+       "trigger": "talk",
+       "headScene": 3,
+       "confidence": "structure",
+       "playPlan": [
+        {
+         "scene": 3,
+         "playAfter": null,
+         "when": null
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": false,
+       "tradeItems": [],
+       "startsQuestBattle": null,
+       "completesStep": true
+      },
+      {
+       "actorId": 1001679,
+       "actorName": "辛特戈特",
+       "trigger": "talk",
+       "headScene": 4,
+       "confidence": "join",
+       "playPlan": [
+        {
+         "scene": 4,
+         "playAfter": null,
+         "when": null
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": false,
+       "tradeItems": [],
+       "startsQuestBattle": null,
+       "completesStep": true
+      }
+     ],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "艾德溫向烏爾達哈的商人訂購的青磷水遲遲未能到貨，他對此非常困擾。前往烏爾達哈，對藍玉大街國際市場的商人辛特戈特做情感動作「質疑」。"
+    }
+   ],
+   "rewards": {
+    "gil": 0,
+    "expFactor": 100,
+    "expAmount": null,
+    "items": [],
+    "optionalItems": [
+     {
+      "itemId": 3405,
+      "name": "野豬革馬褲",
+      "count": 1
+     },
+     {
+      "itemId": 3402,
+      "name": "野豬革三角褲",
+      "count": 1
+     },
+     {
+      "itemId": 5825,
+      "name": "亞拉戈銀幣",
+      "count": 6
+     }
+    ],
+    "systemRewards": [],
+    "evidence": "client-sheet",
+    "originalExp": 4700,
+    "originalExpNote": "floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with quest-exp.json (TC ParamGrow columns 6/14, MEASURED); formula shape INFERRED (community datamining), same rule as RunService.Quests.cs original-front-quest-exp-v1",
+    "sheetRewards": {
+     "gil": 0,
+     "expFactor": 100,
+     "items": [],
+     "optionalItems": [
+      {
+       "itemId": 3405,
+       "name": "野豬革馬褲",
+       "count": 1,
+       "hq": false
+      },
+      {
+       "itemId": 3402,
+       "name": "野豬革三角褲",
+       "count": 1,
+       "hq": false
+      },
+      {
+       "itemId": 5825,
+       "name": "亞拉戈銀幣",
+       "count": 6,
+       "hq": false
+      }
+     ],
+     "currency": null,
+     "emote": null,
+     "action": null,
+     "generalActions": [],
+     "systemReward": [],
+     "otherReward": null,
+     "instanceContentUnlock": null,
+     "gcTypeReward": null,
+     "expAmount": null,
+     "unlocks": []
+    }
+   },
+   "sceneDispatch": "structure",
+   "clientEvidenceComplete": true,
+   "routeOrder": null,
+   "questBattles": [],
+   "instances": [],
+   "capabilities": [],
+   "tier": "A",
+   "sceneMapFile": "scenes/66454.json",
+   "sceneSchema": 2
+  },
+  {
+   "questId": 66465,
+   "name": "古板的神殿騎士",
+   "nativeId": "GaiUsb906_00929",
+   "level": 39,
+   "genre": "支線任務：庫爾札斯",
+   "groups": [
+    "side:north"
+   ],
+   "requirements": {
+    "categoryName": "所有職業",
+    "categoryId": 1,
+    "startClassJobId": null,
+    "previous": [
+     66460
+    ],
+    "previousJoin": "all",
+    "evidence": "client-sheet"
+   },
+   "issuer": {
+    "enpcBaseId": 1006453,
+    "name": "讓特雷蒙",
+    "territoryId": 155,
+    "levelRow": 4262386,
+    "position": [
+     -448.447,
+     210.986,
+     -274.891
+    ],
+    "evidence": "client-sheet"
+   },
+   "receiver": {
+    "enpcBaseId": 1006454,
+    "name": "馬瑟蘭",
+    "territoryId": 155,
+    "levelRow": 4262396,
+    "position": [
+     -168.823,
+     304.154,
+     -328.642
+    ],
+    "evidence": "client-sheet"
+   },
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1006453,
+       "name": "讓特雷蒙",
+       "territoryId": 155,
+       "levelRow": 4262386,
+       "position": [
+        -448.447,
+        210.986,
+        -274.891
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 0,
+       "offer": true,
+       "accepted": false,
+       "reward": false,
+       "completed": false
+      },
+      {
+       "scene": 1,
+       "offer": false,
+       "accepted": true,
+       "reward": false,
+       "completed": false
+      }
+     ],
+     "interactions": [
+      {
+       "actorId": 1006453,
+       "actorName": "讓特雷蒙",
+       "trigger": "talk-issuer",
+       "headScene": 0,
+       "confidence": "structure",
+       "playPlan": [
+        {
+         "scene": 0,
+         "playAfter": null,
+         "when": null
+        },
+        {
+         "scene": 1,
+         "playAfter": 0,
+         "when": {
+          "returnIndex": 0,
+          "op": "==",
+          "value": 1,
+          "meaning": "offer accepted"
+         }
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": false,
+       "tradeItems": [],
+       "startsQuestBattle": null,
+       "completesStep": true
+      }
+     ],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "白雲崖前哨的讓特雷蒙想要請求增援。"
+    },
+    {
+     "seq": 255,
+     "type": "report",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1006454,
+       "name": "馬瑟蘭",
+       "territoryId": 155,
+       "levelRow": 4262396,
+       "position": [
+        -168.823,
+        304.154,
+        -328.642
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [
+      {
+       "index": 0,
+       "text": "和馬瑟蘭對話",
+       "qty": 0,
+       "counter": "UI8AL",
+       "counterMax": 0
+      }
+     ],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 2,
+       "offer": false,
+       "accepted": false,
+       "reward": true,
+       "completed": true
+      }
+     ],
+     "interactions": [
+      {
+       "actorId": 1006454,
+       "actorName": "馬瑟蘭",
+       "trigger": "talk",
+       "headScene": 2,
+       "confidence": "structure",
+       "playPlan": [
+        {
+         "scene": 2,
+         "playAfter": null,
+         "when": null
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": false,
+       "tradeItems": [],
+       "startsQuestBattle": null,
+       "completesStep": true
+      }
+     ],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "白雲崖前哨的騎兵和住民都在和龍族的戰鬥中疲憊不堪。向大審門的神殿騎士馬瑟蘭請求增援。"
+    }
+   ],
+   "rewards": {
+    "gil": 0,
+    "expFactor": 100,
+    "expAmount": null,
+    "items": [],
+    "optionalItems": [
+     {
+      "itemId": 4239,
+      "name": "金綠柱石耳墜",
+      "count": 1
+     },
+     {
+      "itemId": 4233,
+      "name": "石榴石耳墜",
+      "count": 1
+     },
+     {
+      "itemId": 4243,
+      "name": "海藍石耳墜",
+      "count": 1
+     },
+     {
+      "itemId": 5826,
+      "name": "亞拉戈金幣",
+      "count": 1
+     }
+    ],
+    "systemRewards": [],
+    "evidence": "client-sheet",
+    "originalExp": 5040,
+    "originalExpNote": "floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with quest-exp.json (TC ParamGrow columns 6/14, MEASURED); formula shape INFERRED (community datamining), same rule as RunService.Quests.cs original-front-quest-exp-v1",
+    "sheetRewards": {
+     "gil": 0,
+     "expFactor": 100,
+     "items": [],
+     "optionalItems": [
+      {
+       "itemId": 4239,
+       "name": "金綠柱石耳墜",
+       "count": 1,
+       "hq": false
+      },
+      {
+       "itemId": 4233,
+       "name": "石榴石耳墜",
+       "count": 1,
+       "hq": false
+      },
+      {
+       "itemId": 4243,
+       "name": "海藍石耳墜",
+       "count": 1,
+       "hq": false
+      },
+      {
+       "itemId": 5826,
+       "name": "亞拉戈金幣",
+       "count": 1,
+       "hq": false
+      }
+     ],
+     "currency": null,
+     "emote": null,
+     "action": null,
+     "generalActions": [],
+     "systemReward": [],
+     "otherReward": null,
+     "instanceContentUnlock": null,
+     "gcTypeReward": null,
+     "expAmount": null,
+     "unlocks": []
+    }
+   },
+   "sceneDispatch": "structure",
+   "clientEvidenceComplete": true,
+   "routeOrder": null,
+   "questBattles": [],
+   "instances": [],
+   "capabilities": [],
+   "tier": "A",
+   "sceneMapFile": "scenes/66465.json",
+   "sceneSchema": 2
+  },
+  {
+   "questId": 66466,
+   "name": "雪中除魔",
+   "nativeId": "GaiUsb907_00930",
+   "level": 39,
+   "genre": "支線任務：庫爾札斯",
+   "groups": [
+    "side:north"
+   ],
+   "requirements": {
+    "categoryName": "所有職業",
+    "categoryId": 1,
+    "startClassJobId": null,
+    "previous": [
+     66464
+    ],
+    "previousJoin": "all",
+    "evidence": "client-sheet"
+   },
+   "issuer": {
+    "enpcBaseId": 1006455,
+    "name": "洛阿娜",
+    "territoryId": 155,
+    "levelRow": 4262398,
+    "position": [
+     -137.987,
+     304.154,
+     -288.235
+    ],
+    "evidence": "client-sheet"
+   },
+   "receiver": {
+    "enpcBaseId": 1006455,
+    "name": "洛阿娜",
+    "territoryId": 155,
+    "levelRow": 4262398,
+    "position": [
+     -137.987,
+     304.154,
+     -288.235
+    ],
+    "evidence": "client-sheet"
+   },
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1006455,
+       "name": "洛阿娜",
+       "territoryId": 155,
+       "levelRow": 4262398,
+       "position": [
+        -137.987,
+        304.154,
+        -288.235
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 0,
+       "offer": true,
+       "accepted": false,
+       "reward": false,
+       "completed": false
+      },
+      {
+       "scene": 1,
+       "offer": false,
+       "accepted": true,
+       "reward": false,
+       "completed": false
+      }
+     ],
+     "interactions": [
+      {
+       "actorId": 1006455,
+       "actorName": "洛阿娜",
+       "trigger": "talk-issuer",
+       "headScene": 0,
+       "confidence": "structure",
+       "playPlan": [
+        {
+         "scene": 0,
+         "playAfter": null,
+         "when": null
+        },
+        {
+         "scene": 1,
+         "playAfter": 0,
+         "when": {
+          "returnIndex": 0,
+          "op": "==",
+          "value": 1,
+          "meaning": "offer accepted"
+         }
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": false,
+       "tradeItems": [],
+       "startsQuestBattle": null,
+       "completesStep": true
+      }
+     ],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "大審門的神殿騎士洛阿娜想要驅逐害鳥。"
+    },
+    {
+     "seq": 1,
+     "type": "kill",
+     "targetEnpc": [],
+     "todos": [
+      {
+       "index": 0,
+       "text": "討伐〔…〕",
+       "qty": 0,
+       "counter": "UI8AL",
+       "counterMax": 5
+      }
+     ],
+     "kills": [
+      {
+       "bnpcNameId": 1183,
+       "name": "短尾雕",
+       "qty": 5,
+       "qtySource": "script counter max (Lua GetTodoArgs)",
+       "todoIndex": 0,
+       "counter": "UI8AL",
+       "bnpcBaseId": 403,
+       "nameEvidence": "INFERRED",
+       "spawnTerritories": [
+        155
+       ]
+      }
+     ],
+     "scenes": [],
+     "interactions": [],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "接受了驅逐棲息在大審門附近的魔物的委託。討伐5隻〔…〕。"
+    },
+    {
+     "seq": 255,
+     "type": "report",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1006455,
+       "name": "洛阿娜",
+       "territoryId": 155,
+       "levelRow": 4262398,
+       "position": [
+        -137.987,
+        304.154,
+        -288.235
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [
+      {
+       "index": 1,
+       "text": "向洛阿娜報告",
+       "qty": 0,
+       "counter": "UI8AL",
+       "counterMax": 0
+      }
+     ],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 2,
+       "offer": false,
+       "accepted": false,
+       "reward": true,
+       "completed": true
+      }
+     ],
+     "interactions": [
+      {
+       "actorId": 1006455,
+       "actorName": "洛阿娜",
+       "trigger": "talk",
+       "headScene": 2,
+       "confidence": "structure",
+       "playPlan": [
+        {
+         "scene": 2,
+         "playAfter": null,
+         "when": null
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": false,
+       "tradeItems": [],
+       "startsQuestBattle": null,
+       "completesStep": true
+      }
+     ],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "成功討伐了〔…〕。向大審門的神殿騎士洛阿娜報告。"
+    }
+   ],
+   "rewards": {
+    "gil": 1927,
+    "expFactor": 100,
+    "expAmount": null,
+    "items": [],
+    "optionalItems": [
+     {
+      "itemId": 4476,
+      "name": "紫水晶戒指",
+      "count": 1
+     },
+     {
+      "itemId": 4472,
+      "name": "橄欖石戒指",
+      "count": 1
+     },
+     {
+      "itemId": 4470,
+      "name": "透綠柱石戒指",
+      "count": 1
+     },
+     {
+      "itemId": 5826,
+      "name": "亞拉戈金幣",
+      "count": 1
+     }
+    ],
+    "systemRewards": [],
+    "evidence": "client-sheet",
+    "originalExp": 5040,
+    "originalExpNote": "floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with quest-exp.json (TC ParamGrow columns 6/14, MEASURED); formula shape INFERRED (community datamining), same rule as RunService.Quests.cs original-front-quest-exp-v1",
+    "sheetRewards": {
+     "gil": 1927,
+     "expFactor": 100,
+     "items": [],
+     "optionalItems": [
+      {
+       "itemId": 4476,
+       "name": "紫水晶戒指",
+       "count": 1,
+       "hq": false
+      },
+      {
+       "itemId": 4472,
+       "name": "橄欖石戒指",
+       "count": 1,
+       "hq": false
+      },
+      {
+       "itemId": 4470,
+       "name": "透綠柱石戒指",
+       "count": 1,
+       "hq": false
+      },
+      {
+       "itemId": 5826,
+       "name": "亞拉戈金幣",
+       "count": 1,
+       "hq": false
+      }
+     ],
+     "currency": null,
+     "emote": null,
+     "action": null,
+     "generalActions": [],
+     "systemReward": [],
+     "otherReward": null,
+     "instanceContentUnlock": null,
+     "gcTypeReward": null,
+     "expAmount": null,
+     "unlocks": []
+    }
+   },
+   "sceneDispatch": "structure",
+   "clientEvidenceComplete": true,
+   "routeOrder": null,
+   "questBattles": [],
+   "instances": [],
+   "capabilities": [],
+   "tier": "A",
+   "sceneMapFile": "scenes/66466.json",
+   "sceneSchema": 2
+  },
+  {
+   "questId": 66468,
+   "name": "聖戰一瞥",
+   "nativeId": "GaiUsb909_00932",
+   "level": 39,
+   "genre": "支線任務：庫爾札斯",
+   "groups": [
+    "side:north"
+   ],
+   "requirements": {
+    "categoryName": "所有職業",
+    "categoryId": 1,
+    "startClassJobId": null,
+    "previous": [
+     66467
+    ],
+    "previousJoin": "all",
+    "evidence": "client-sheet"
+   },
+   "issuer": {
+    "enpcBaseId": 1006456,
+    "name": "肖諾萊",
+    "territoryId": 155,
+    "levelRow": 4262399,
+    "position": [
+     -128.132,
+     304.154,
+     -298.024
+    ],
+    "evidence": "client-sheet"
+   },
+   "receiver": {
+    "enpcBaseId": 1006456,
+    "name": "肖諾萊",
+    "territoryId": 155,
+    "levelRow": 4262399,
+    "position": [
+     -128.132,
+     304.154,
+     -298.024
+    ],
+    "evidence": "client-sheet"
+   },
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1006456,
+       "name": "肖諾萊",
+       "territoryId": 155,
+       "levelRow": 4262399,
+       "position": [
+        -128.132,
+        304.154,
+        -298.024
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 0,
+       "offer": true,
+       "accepted": false,
+       "reward": false,
+       "completed": false
+      },
+      {
+       "scene": 1,
+       "offer": false,
+       "accepted": true,
+       "reward": false,
+       "completed": false
+      }
+     ],
+     "interactions": [
+      {
+       "actorId": 1006456,
+       "actorName": "肖諾萊",
+       "trigger": "talk-issuer",
+       "headScene": 0,
+       "confidence": "structure",
+       "playPlan": [
+        {
+         "scene": 0,
+         "playAfter": null,
+         "when": null
+        },
+        {
+         "scene": 1,
+         "playAfter": 0,
+         "when": {
+          "returnIndex": 0,
+          "op": "==",
+          "value": 1,
+          "meaning": "offer accepted"
+         }
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": false,
+       "tradeItems": [],
+       "startsQuestBattle": null,
+       "completesStep": true
+      }
+     ],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "大審門的神殿騎士肖諾萊還有一份工作想要委託給冒險者。"
+    },
+    {
+     "seq": 1,
+     "type": "kill",
+     "targetEnpc": [],
+     "todos": [
+      {
+       "index": 0,
+       "text": "從〔…〕身上得到〔…〕",
+       "qty": 0,
+       "counter": "UI8BH",
+       "counterMax": 4
+      }
+     ],
+     "kills": [
+      {
+       "bnpcNameId": 2156,
+       "name": "毛絲栗鼠",
+       "qty": 4,
+       "qtySource": "script counter max (Lua GetTodoArgs)",
+       "todoIndex": 0,
+       "counter": "UI8BH",
+       "bnpcBaseId": 143,
+       "nameEvidence": "INFERRED",
+       "spawnTerritories": [
+        155
+       ]
+      }
+     ],
+     "scenes": [],
+     "interactions": [],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "接受了籌備素材的委託。打倒4隻〔…〕，獲取〔…〕。"
+    },
+    {
+     "seq": 255,
+     "type": "report",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1006456,
+       "name": "肖諾萊",
+       "territoryId": 155,
+       "levelRow": 4262399,
+       "position": [
+        -128.132,
+        304.154,
+        -298.024
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [
+      {
+       "index": 1,
+       "text": "將〔…〕交給肖諾萊",
+       "qty": 0,
+       "counter": "UI8AL",
+       "counterMax": 0
+      }
+     ],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 2,
+       "offer": false,
+       "accepted": false,
+       "reward": false,
+       "completed": false
+      },
+      {
+       "scene": 3,
+       "offer": false,
+       "accepted": false,
+       "reward": true,
+       "completed": true
+      }
+     ],
+     "interactions": [
+      {
+       "actorId": 1006456,
+       "actorName": "肖諾萊",
+       "trigger": "talk",
+       "headScene": 2,
+       "confidence": "structure",
+       "playPlan": [
+        {
+         "scene": 2,
+         "playAfter": null,
+         "when": null
+        },
+        {
+         "scene": 3,
+         "playAfter": 2,
+         "when": {
+          "returnIndex": 0,
+          "op": "==",
+          "value": 1,
+          "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+         }
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": true,
+       "tradeItems": [
+        {
+         "define": "ITEM0",
+         "eventItemId": 2000728,
+         "name": "毛絲栗鼠的獸脂"
+        }
+       ],
+       "startsQuestBattle": null,
+       "completesStep": true
+      }
+     ],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "順利地獲得了〔…〕。將其交給大審門的神殿騎士肖諾萊。"
+    }
+   ],
+   "rewards": {
+    "gil": 0,
+    "expFactor": 100,
+    "expAmount": null,
+    "items": [],
+    "optionalItems": [
+     {
+      "itemId": 4241,
+      "name": "紫水晶耳墜",
+      "count": 1
+     },
+     {
+      "itemId": 4235,
+      "name": "透綠柱石耳墜",
+      "count": 1
+     },
+     {
+      "itemId": 4237,
+      "name": "橄欖石耳墜",
+      "count": 1
+     },
+     {
+      "itemId": 5826,
+      "name": "亞拉戈金幣",
+      "count": 1
+     }
+    ],
+    "systemRewards": [],
+    "evidence": "client-sheet",
+    "originalExp": 5040,
+    "originalExpNote": "floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with quest-exp.json (TC ParamGrow columns 6/14, MEASURED); formula shape INFERRED (community datamining), same rule as RunService.Quests.cs original-front-quest-exp-v1",
+    "sheetRewards": {
+     "gil": 0,
+     "expFactor": 100,
+     "items": [],
+     "optionalItems": [
+      {
+       "itemId": 4241,
+       "name": "紫水晶耳墜",
+       "count": 1,
+       "hq": false
+      },
+      {
+       "itemId": 4235,
+       "name": "透綠柱石耳墜",
+       "count": 1,
+       "hq": false
+      },
+      {
+       "itemId": 4237,
+       "name": "橄欖石耳墜",
+       "count": 1,
+       "hq": false
+      },
+      {
+       "itemId": 5826,
+       "name": "亞拉戈金幣",
+       "count": 1,
+       "hq": false
+      }
+     ],
+     "currency": null,
+     "emote": null,
+     "action": null,
+     "generalActions": [],
+     "systemReward": [],
+     "otherReward": null,
+     "instanceContentUnlock": null,
+     "gcTypeReward": null,
+     "expAmount": null,
+     "unlocks": []
+    }
+   },
+   "sceneDispatch": "structure",
+   "clientEvidenceComplete": true,
+   "routeOrder": null,
+   "questBattles": [],
+   "instances": [],
+   "capabilities": [],
+   "tier": "A",
+   "sceneMapFile": "scenes/66468.json",
+   "sceneSchema": 2
+  },
+  {
+   "questId": 66470,
+   "name": "獄中的異端",
+   "nativeId": "GaiUsb911_00934",
+   "level": 39,
+   "genre": "支線任務：庫爾札斯",
+   "groups": [
+    "side:north"
+   ],
+   "requirements": {
+    "categoryName": "所有職業",
+    "categoryId": 1,
+    "startClassJobId": null,
+    "previous": [
+     66460
+    ],
+    "previousJoin": "all",
+    "evidence": "client-sheet"
+   },
+   "issuer": {
+    "enpcBaseId": 1006458,
+    "name": "博伊爾",
+    "territoryId": 155,
+    "levelRow": 4262423,
+    "position": [
+     -461.143,
+     207.104,
+     -290.944
+    ],
+    "evidence": "client-sheet"
+   },
+   "receiver": {
+    "enpcBaseId": 1006459,
+    "name": "費爾蒂艾",
+    "territoryId": 155,
+    "levelRow": 4262434,
+    "position": [
+     -458.51,
+     211.444,
+     -287.085
+    ],
+    "evidence": "client-sheet"
+   },
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1006458,
+       "name": "博伊爾",
+       "territoryId": 155,
+       "levelRow": 4262423,
+       "position": [
+        -461.143,
+        207.104,
+        -290.944
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 0,
+       "offer": true,
+       "accepted": false,
+       "reward": false,
+       "completed": false
+      },
+      {
+       "scene": 1,
+       "offer": false,
+       "accepted": true,
+       "reward": false,
+       "completed": false
+      }
+     ],
+     "interactions": [
+      {
+       "actorId": 1006458,
+       "actorName": "博伊爾",
+       "trigger": "talk-issuer",
+       "headScene": 0,
+       "confidence": "structure",
+       "playPlan": [
+        {
+         "scene": 0,
+         "playAfter": null,
+         "when": null
+        },
+        {
+         "scene": 1,
+         "playAfter": 0,
+         "when": {
+          "returnIndex": 0,
+          "op": "==",
+          "value": 1,
+          "meaning": "offer accepted"
+         }
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": false,
+       "tradeItems": [],
+       "startsQuestBattle": null,
+       "completesStep": true
+      }
+     ],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "白雲崖前哨的異端者博伊爾想要向龍族祈禱。"
+    },
+    {
+     "seq": 1,
+     "type": "talk",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1006459,
+       "name": "費爾蒂艾",
+       "territoryId": 155,
+       "levelRow": 4262434,
+       "position": [
+        -458.51,
+        211.444,
+        -287.085
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [
+      {
+       "index": 0,
+       "text": "和費爾蒂艾對話",
+       "qty": 0,
+       "counter": "UI8AL",
+       "counterMax": 0
+      }
+     ],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 2,
+       "offer": false,
+       "accepted": false,
+       "reward": false,
+       "completed": false
+      }
+     ],
+     "interactions": [
+      {
+       "actorId": 1006459,
+       "actorName": "費爾蒂艾",
+       "trigger": "talk",
+       "headScene": 2,
+       "confidence": "join",
+       "playPlan": [
+        {
+         "scene": 2,
+         "playAfter": null,
+         "when": null
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": false,
+       "tradeItems": [],
+       "startsQuestBattle": null,
+       "completesStep": true
+      }
+     ],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "博伊爾想要能獻給龍族的供品。和獄卒費爾蒂艾談談。"
+    },
+    {
+     "seq": 2,
+     "type": "deliver-item",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1006458,
+       "name": "博伊爾",
+       "territoryId": 155,
+       "levelRow": 4262423,
+       "position": [
+        -461.143,
+        207.104,
+        -290.944
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [
+      {
+       "index": 1,
+       "text": "將〔…〕交給博伊爾",
+       "qty": 0,
+       "counter": "UI8AL",
+       "counterMax": 0
+      }
+     ],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 3,
+       "offer": false,
+       "accepted": false,
+       "reward": false,
+       "completed": false
+      },
+      {
+       "scene": 4,
+       "offer": false,
+       "accepted": false,
+       "reward": false,
+       "completed": false
+      }
+     ],
+     "interactions": [
+      {
+       "actorId": 1006458,
+       "actorName": "博伊爾",
+       "trigger": "talk",
+       "headScene": 3,
+       "confidence": "structure",
+       "playPlan": [
+        {
+         "scene": 3,
+         "playAfter": null,
+         "when": null
+        },
+        {
+         "scene": 4,
+         "playAfter": 3,
+         "when": {
+          "returnIndex": 0,
+          "op": "==",
+          "value": 1,
+          "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+         }
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": true,
+       "tradeItems": [
+        {
+         "define": "ITEM0",
+         "eventItemId": 2000730,
+         "name": "老鼠的屍體"
+        }
+       ],
+       "startsQuestBattle": null,
+       "completesStep": true
+      }
+     ],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "從費爾蒂艾那裡得到了〔…〕，將其交給異端者博伊爾。"
+    },
+    {
+     "seq": 255,
+     "type": "report",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1006459,
+       "name": "費爾蒂艾",
+       "territoryId": 155,
+       "levelRow": 4262434,
+       "position": [
+        -458.51,
+        211.444,
+        -287.085
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [
+      {
+       "index": 2,
+       "text": "向費爾蒂艾報告",
+       "qty": 0,
+       "counter": "UI8AL",
+       "counterMax": 0
+      }
+     ],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 5,
+       "offer": false,
+       "accepted": false,
+       "reward": true,
+       "completed": true
+      }
+     ],
+     "interactions": [
+      {
+       "actorId": 1006459,
+       "actorName": "費爾蒂艾",
+       "trigger": "talk",
+       "headScene": 5,
+       "confidence": "structure",
+       "playPlan": [
+        {
+         "scene": 5,
+         "playAfter": null,
+         "when": null
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": false,
+       "tradeItems": [],
+       "startsQuestBattle": null,
+       "completesStep": true
+      }
+     ],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "博伊爾收下了冒險者帶來的〔…〕，非常歡喜地拿去獻祭給龍族。向費爾蒂艾報告。"
+    }
+   ],
+   "rewards": {
+    "gil": 1624,
+    "expFactor": 100,
+    "expAmount": null,
+    "items": [],
+    "optionalItems": [],
+    "systemRewards": [],
+    "evidence": "client-sheet",
+    "originalExp": 5040,
+    "originalExpNote": "floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with quest-exp.json (TC ParamGrow columns 6/14, MEASURED); formula shape INFERRED (community datamining), same rule as RunService.Quests.cs original-front-quest-exp-v1",
+    "sheetRewards": {
+     "gil": 1624,
+     "expFactor": 100,
+     "items": [],
+     "optionalItems": [],
+     "currency": null,
+     "emote": null,
+     "action": null,
+     "generalActions": [],
+     "systemReward": [],
+     "otherReward": null,
+     "instanceContentUnlock": null,
+     "gcTypeReward": null,
+     "expAmount": null,
+     "unlocks": []
+    }
+   },
+   "sceneDispatch": "inferred",
+   "clientEvidenceComplete": false,
+   "routeOrder": null,
+   "questBattles": [],
+   "instances": [],
+   "capabilities": [
+    "hand-over"
+   ],
+   "tier": "C",
+   "sceneMapFile": "scenes/66470.json",
+   "sceneSchema": 2
+  },
+  {
+   "questId": 66482,
+   "name": "威嚴冰山",
+   "nativeId": "GaiUsc009_00946",
+   "level": 40,
+   "genre": "支線任務：庫爾札斯",
+   "groups": [
+    "side:north"
+   ],
+   "requirements": {
+    "categoryName": "所有職業",
+    "categoryId": 1,
+    "startClassJobId": null,
+    "previous": [
+     66477
+    ],
+    "previousJoin": "all",
+    "evidence": "client-sheet"
+   },
+   "issuer": {
+    "enpcBaseId": 1006479,
+    "name": "福爾瑟馬爾",
+    "territoryId": 155,
+    "levelRow": 4262483,
+    "position": [
+     -457.145,
+     218.036,
+     -295.094
+    ],
+    "evidence": "client-sheet"
+   },
+   "receiver": {
+    "enpcBaseId": 1006480,
+    "name": "奧爾蒂里克",
+    "territoryId": 155,
+    "levelRow": 4263517,
+    "position": [
+     -763.863,
+     222.974,
+     55.73
+    ],
+    "evidence": "client-sheet"
+   },
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1006479,
+       "name": "福爾瑟馬爾",
+       "territoryId": 155,
+       "levelRow": 4262483,
+       "position": [
+        -457.145,
+        218.036,
+        -295.094
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 0,
+       "offer": true,
+       "accepted": false,
+       "reward": false,
+       "completed": false
+      },
+      {
+       "scene": 1,
+       "offer": false,
+       "accepted": true,
+       "reward": false,
+       "completed": false
+      }
+     ],
+     "interactions": [
+      {
+       "actorId": 1006479,
+       "actorName": "福爾瑟馬爾",
+       "trigger": "talk-issuer",
+       "headScene": 0,
+       "confidence": "structure",
+       "playPlan": [
+        {
+         "scene": 0,
+         "playAfter": null,
+         "when": null
+        },
+        {
+         "scene": 1,
+         "playAfter": 0,
+         "when": {
+          "returnIndex": 0,
+          "op": "==",
+          "value": 1,
+          "meaning": "offer accepted"
+         }
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": false,
+       "tradeItems": [],
+       "startsQuestBattle": null,
+       "completesStep": true
+      }
+     ],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "白雲崖前哨的福爾瑟馬爾，看起來很憤怒的樣子。"
+    },
+    {
+     "seq": 255,
+     "type": "report",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1006480,
+       "name": "奧爾蒂里克",
+       "territoryId": 155,
+       "levelRow": 4263517,
+       "position": [
+        -763.863,
+        222.974,
+        55.73
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [
+      {
+       "index": 0,
+       "text": "和奧爾蒂里克對話",
+       "qty": 0,
+       "counter": "UI8AL",
+       "counterMax": 0
+      }
+     ],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 2,
+       "offer": false,
+       "accepted": false,
+       "reward": true,
+       "completed": true
+      }
+     ],
+     "interactions": [
+      {
+       "actorId": 1006480,
+       "actorName": "奧爾蒂里克",
+       "trigger": "talk",
+       "headScene": 2,
+       "confidence": "structure",
+       "playPlan": [
+        {
+         "scene": 2,
+         "playAfter": null,
+         "when": null
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": false,
+       "tradeItems": [],
+       "startsQuestBattle": null,
+       "completesStep": true
+      }
+     ],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "對披雪大冰壁展開調查時，負責護衛的傭兵逃跑了。前往披雪大冰壁的營地，與調查隊長奧爾蒂里克交談。"
+    }
+   ],
+   "rewards": {
+    "gil": 1549,
+    "expFactor": 100,
+    "expAmount": null,
+    "items": [],
+    "optionalItems": [],
+    "systemRewards": [],
+    "evidence": "client-sheet",
+    "originalExp": 5390,
+    "originalExpNote": "floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with quest-exp.json (TC ParamGrow columns 6/14, MEASURED); formula shape INFERRED (community datamining), same rule as RunService.Quests.cs original-front-quest-exp-v1",
+    "sheetRewards": {
+     "gil": 1549,
+     "expFactor": 100,
+     "items": [],
+     "optionalItems": [],
+     "currency": null,
+     "emote": null,
+     "action": null,
+     "generalActions": [],
+     "systemReward": [],
+     "otherReward": null,
+     "instanceContentUnlock": null,
+     "gcTypeReward": null,
+     "expAmount": null,
+     "unlocks": []
+    }
+   },
+   "sceneDispatch": "structure",
+   "clientEvidenceComplete": true,
+   "routeOrder": null,
+   "questBattles": [],
+   "instances": [],
+   "capabilities": [],
+   "tier": "A",
+   "sceneMapFile": "scenes/66482.json",
+   "sceneSchema": 2
+  },
+  {
+   "questId": 66483,
+   "name": "禁止妨礙調查",
+   "nativeId": "GaiUsc010_00947",
+   "level": 40,
+   "genre": "支線任務：庫爾札斯",
+   "groups": [
+    "side:north"
+   ],
+   "requirements": {
+    "categoryName": "所有職業",
+    "categoryId": 1,
+    "startClassJobId": null,
+    "previous": [
+     66482
+    ],
+    "previousJoin": "all",
+    "evidence": "client-sheet"
+   },
+   "issuer": {
+    "enpcBaseId": 1006480,
+    "name": "奧爾蒂里克",
+    "territoryId": 155,
+    "levelRow": 4263517,
+    "position": [
+     -763.863,
+     222.974,
+     55.73
+    ],
+    "evidence": "client-sheet"
+   },
+   "receiver": {
+    "enpcBaseId": 1006480,
+    "name": "奧爾蒂里克",
+    "territoryId": 155,
+    "levelRow": 4263517,
+    "position": [
+     -763.863,
+     222.974,
+     55.73
+    ],
+    "evidence": "client-sheet"
+   },
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1006480,
+       "name": "奧爾蒂里克",
+       "territoryId": 155,
+       "levelRow": 4263517,
+       "position": [
+        -763.863,
+        222.974,
+        55.73
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 0,
+       "offer": true,
+       "accepted": false,
+       "reward": false,
+       "completed": false
+      },
+      {
+       "scene": 1,
+       "offer": false,
+       "accepted": true,
+       "reward": false,
+       "completed": false
+      }
+     ],
+     "interactions": [
+      {
+       "actorId": 1006480,
+       "actorName": "奧爾蒂里克",
+       "trigger": "talk-issuer",
+       "headScene": 0,
+       "confidence": "structure",
+       "playPlan": [
+        {
+         "scene": 0,
+         "playAfter": null,
+         "when": null
+        },
+        {
+         "scene": 1,
+         "playAfter": 0,
+         "when": {
+          "returnIndex": 0,
+          "op": "==",
+          "value": 1,
+          "meaning": "offer accepted"
+         }
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": false,
+       "tradeItems": [],
+       "startsQuestBattle": null,
+       "completesStep": true
+      }
+     ],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "披雪大冰壁的奧爾蒂里克，立刻有工作想要委託給冒險者。"
+    },
+    {
+     "seq": 1,
+     "type": "kill",
+     "targetEnpc": [],
+     "todos": [
+      {
+       "index": 0,
+       "text": "討伐〔…〕",
+       "qty": 0,
+       "counter": "UI8AL",
+       "counterMax": 3
+      }
+     ],
+     "kills": [
+      {
+       "bnpcNameId": 790,
+       "name": "駿雕",
+       "qty": 3,
+       "qtySource": "script counter max (Lua GetTodoArgs)",
+       "todoIndex": 0,
+       "counter": "UI8AL",
+       "bnpcBaseId": 644,
+       "nameEvidence": "INFERRED",
+       "spawnTerritories": [
+        155
+       ]
+      }
+     ],
+     "scenes": [],
+     "interactions": [],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "打倒3隻妨礙調查的〔…〕。"
+    },
+    {
+     "seq": 255,
+     "type": "report",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1006480,
+       "name": "奧爾蒂里克",
+       "territoryId": 155,
+       "levelRow": 4263517,
+       "position": [
+        -763.863,
+        222.974,
+        55.73
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [
+      {
+       "index": 1,
+       "text": "向奧爾蒂里克報告",
+       "qty": 0,
+       "counter": "UI8AL",
+       "counterMax": 0
+      }
+     ],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 3,
+       "offer": false,
+       "accepted": false,
+       "reward": true,
+       "completed": true
+      }
+     ],
+     "interactions": [
+      {
+       "actorId": 1006480,
+       "actorName": "奧爾蒂里克",
+       "trigger": "talk",
+       "headScene": 3,
+       "confidence": "structure",
+       "playPlan": [
+        {
+         "scene": 3,
+         "playAfter": null,
+         "when": null
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": false,
+       "tradeItems": [],
+       "startsQuestBattle": null,
+       "completesStep": true
+      }
+     ],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "打倒了〔…〕。向披雪大冰壁的奧爾蒂里克報告。"
+    }
+   ],
+   "rewards": {
+    "gil": 1549,
+    "expFactor": 100,
+    "expAmount": null,
+    "items": [],
+    "optionalItems": [],
+    "systemRewards": [],
+    "evidence": "client-sheet",
+    "originalExp": 5390,
+    "originalExpNote": "floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with quest-exp.json (TC ParamGrow columns 6/14, MEASURED); formula shape INFERRED (community datamining), same rule as RunService.Quests.cs original-front-quest-exp-v1",
+    "sheetRewards": {
+     "gil": 1549,
+     "expFactor": 100,
+     "items": [],
+     "optionalItems": [],
+     "currency": null,
+     "emote": null,
+     "action": null,
+     "generalActions": [],
+     "systemReward": [],
+     "otherReward": null,
+     "instanceContentUnlock": null,
+     "gcTypeReward": null,
+     "expAmount": null,
+     "unlocks": []
+    }
+   },
+   "sceneDispatch": "structure",
+   "clientEvidenceComplete": true,
+   "routeOrder": null,
+   "questBattles": [],
+   "instances": [],
+   "capabilities": [],
+   "tier": "A",
+   "sceneMapFile": "scenes/66483.json",
+   "sceneSchema": 2
+  },
+  {
+   "questId": 66526,
+   "name": "聖寇伊納克財團",
+   "nativeId": "GaiUsc502_00990",
+   "level": 45,
+   "genre": "支線任務：摩杜納",
+   "groups": [
+    "side:north"
+   ],
+   "requirements": {
+    "categoryName": "所有職業",
+    "categoryId": 1,
+    "startClassJobId": null,
+    "previous": [],
+    "previousJoin": "all",
+    "evidence": "client-sheet"
+   },
+   "issuer": {
+    "enpcBaseId": 1006677,
+    "name": "卡卡梅西",
+    "territoryId": 156,
+    "levelRow": 4272316,
+    "position": [
+     29.896,
+     21.253,
+     -644.496
+    ],
+    "evidence": "client-sheet"
+   },
+   "receiver": {
+    "enpcBaseId": 1006545,
+    "name": "納吉爾・都吉爾",
+    "territoryId": 156,
+    "levelRow": 4272589,
+    "position": [
+     446.798,
+     -4.808,
+     -464.63
+    ],
+    "evidence": "client-sheet"
+   },
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1006677,
+       "name": "卡卡梅西",
+       "territoryId": 156,
+       "levelRow": 4272316,
+       "position": [
+        29.896,
+        21.253,
+        -644.496
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 0,
+       "offer": true,
+       "accepted": false,
+       "reward": false,
+       "completed": false
+      },
+      {
+       "scene": 1,
+       "offer": false,
+       "accepted": true,
+       "reward": false,
+       "completed": false
+      }
+     ],
+     "interactions": [
+      {
+       "actorId": 1006677,
+       "actorName": "卡卡梅西",
+       "trigger": "talk-issuer",
+       "headScene": 0,
+       "confidence": "structure",
+       "playPlan": [
+        {
+         "scene": 0,
+         "playAfter": null,
+         "when": null
+        },
+        {
+         "scene": 1,
+         "playAfter": 0,
+         "when": {
+          "returnIndex": 0,
+          "op": "==",
+          "value": 1,
+          "meaning": "offer accepted"
+         }
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": false,
+       "tradeItems": [],
+       "startsQuestBattle": null,
+       "completesStep": true
+      }
+     ],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "喪靈鐘的卡卡梅西，想要為冒險者介紹工作。"
+    },
+    {
+     "seq": 255,
+     "type": "report",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1006545,
+       "name": "納吉爾・都吉爾",
+       "territoryId": 156,
+       "levelRow": 4272589,
+       "position": [
+        446.798,
+        -4.808,
+        -464.63
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [
+      {
+       "index": 0,
+       "text": "和納吉爾・都吉爾對話",
+       "qty": 0,
+       "counter": "UI8AL",
+       "counterMax": 0
+      }
+     ],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 2,
+       "offer": false,
+       "accepted": false,
+       "reward": true,
+       "completed": true
+      }
+     ],
+     "interactions": [
+      {
+       "actorId": 1006545,
+       "actorName": "納吉爾・都吉爾",
+       "trigger": "talk",
+       "headScene": 2,
+       "confidence": "structure",
+       "playPlan": [
+        {
+         "scene": 2,
+         "playAfter": null,
+         "when": null
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": false,
+       "tradeItems": [],
+       "startsQuestBattle": null,
+       "completesStep": true
+      }
+     ],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "聖寇伊納克財團正在喪靈鐘的東邊修建營地。與聖寇伊納克調查地的納吉爾・都吉爾交談。"
+    }
+   ],
+   "rewards": {
+    "gil": 1668,
+    "expFactor": 100,
+    "expAmount": null,
+    "items": [],
+    "optionalItems": [],
+    "systemRewards": [],
+    "evidence": "client-sheet",
+    "originalExp": 5940,
+    "originalExpNote": "floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with quest-exp.json (TC ParamGrow columns 6/14, MEASURED); formula shape INFERRED (community datamining), same rule as RunService.Quests.cs original-front-quest-exp-v1",
+    "sheetRewards": {
+     "gil": 1668,
+     "expFactor": 100,
+     "items": [],
+     "optionalItems": [],
+     "currency": null,
+     "emote": null,
+     "action": null,
+     "generalActions": [],
+     "systemReward": [],
+     "otherReward": null,
+     "instanceContentUnlock": null,
+     "gcTypeReward": null,
+     "expAmount": null,
+     "unlocks": []
+    }
+   },
+   "sceneDispatch": "structure",
+   "clientEvidenceComplete": true,
+   "routeOrder": null,
+   "questBattles": [],
+   "instances": [],
+   "capabilities": [],
+   "tier": "A",
+   "sceneMapFile": "scenes/66526.json",
+   "sceneSchema": 2
+  },
+  {
+   "questId": 66528,
+   "name": "可恨的駿鷹",
+   "nativeId": "GaiUsc504_00992",
+   "level": 45,
+   "genre": "支線任務：摩杜納",
+   "groups": [
+    "side:north"
+   ],
+   "requirements": {
+    "categoryName": "所有職業",
+    "categoryId": 1,
+    "startClassJobId": null,
+    "previous": [],
+    "previousJoin": "all",
+    "evidence": "client-sheet"
+   },
+   "issuer": {
+    "enpcBaseId": 1006725,
+    "name": "拉姆布魯斯",
+    "territoryId": 156,
+    "levelRow": 4272588,
+    "position": [
+     446.835,
+     -5.306,
+     -465.704
+    ],
+    "evidence": "client-sheet"
+   },
+   "receiver": {
+    "enpcBaseId": 1006725,
+    "name": "拉姆布魯斯",
+    "territoryId": 156,
+    "levelRow": 4272588,
+    "position": [
+     446.835,
+     -5.306,
+     -465.704
+    ],
+    "evidence": "client-sheet"
+   },
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1006725,
+       "name": "拉姆布魯斯",
+       "territoryId": 156,
+       "levelRow": 4272588,
+       "position": [
+        446.835,
+        -5.306,
+        -465.704
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 0,
+       "offer": true,
+       "accepted": false,
+       "reward": false,
+       "completed": false
+      },
+      {
+       "scene": 1,
+       "offer": false,
+       "accepted": true,
+       "reward": false,
+       "completed": false
+      }
+     ],
+     "interactions": [
+      {
+       "actorId": 1006725,
+       "actorName": "拉姆布魯斯",
+       "trigger": "talk-issuer",
+       "headScene": 0,
+       "confidence": "structure",
+       "playPlan": [
+        {
+         "scene": 0,
+         "playAfter": null,
+         "when": null
+        },
+        {
+         "scene": 1,
+         "playAfter": 0,
+         "when": {
+          "returnIndex": 0,
+          "op": "==",
+          "value": 1,
+          "meaning": "offer accepted"
+         }
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": false,
+       "tradeItems": [],
+       "startsQuestBattle": null,
+       "completesStep": true
+      }
+     ],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "聖寇伊納克調查地的拉姆布魯斯，正為魔物頻繁出沒而感到萬分煩惱。"
+    },
+    {
+     "seq": 1,
+     "type": "kill",
+     "targetEnpc": [],
+     "todos": [
+      {
+       "index": 0,
+       "text": "討伐〔…〕",
+       "qty": 0,
+       "counter": "UI8AL",
+       "counterMax": 3
+      }
+     ],
+     "kills": [
+      {
+       "bnpcNameId": 789,
+       "name": "駿鷹",
+       "qty": 3,
+       "qtySource": "script counter max (Lua GetTodoArgs)",
+       "todoIndex": 0,
+       "counter": "UI8AL",
+       "bnpcBaseId": 645,
+       "nameEvidence": "INFERRED",
+       "spawnTerritories": [
+        156
+       ]
+      }
+     ],
+     "scenes": [],
+     "interactions": [],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "調查員經常會在北方的水晶地區遭到〔…〕的襲擊。討伐3隻〔…〕。"
+    },
+    {
+     "seq": 255,
+     "type": "report",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1006725,
+       "name": "拉姆布魯斯",
+       "territoryId": 156,
+       "levelRow": 4272588,
+       "position": [
+        446.835,
+        -5.306,
+        -465.704
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [
+      {
+       "index": 1,
+       "text": "向拉姆布魯斯報告",
+       "qty": 0,
+       "counter": "UI8AL",
+       "counterMax": 0
+      }
+     ],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 2,
+       "offer": false,
+       "accepted": false,
+       "reward": true,
+       "completed": true
+      }
+     ],
+     "interactions": [
+      {
+       "actorId": 1006725,
+       "actorName": "拉姆布魯斯",
+       "trigger": "talk",
+       "headScene": 2,
+       "confidence": "structure",
+       "playPlan": [
+        {
+         "scene": 2,
+         "playAfter": null,
+         "when": null
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": false,
+       "tradeItems": [],
+       "startsQuestBattle": null,
+       "completesStep": true
+      }
+     ],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "成功討伐了〔…〕。向聖寇伊納克調查地的拉姆布魯斯報告。"
+    }
+   ],
+   "rewards": {
+    "gil": 2121,
+    "expFactor": 100,
+    "expAmount": null,
+    "items": [],
+    "optionalItems": [],
+    "systemRewards": [],
+    "evidence": "client-sheet",
+    "originalExp": 5940,
+    "originalExpNote": "floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with quest-exp.json (TC ParamGrow columns 6/14, MEASURED); formula shape INFERRED (community datamining), same rule as RunService.Quests.cs original-front-quest-exp-v1",
+    "sheetRewards": {
+     "gil": 2121,
+     "expFactor": 100,
+     "items": [],
+     "optionalItems": [],
+     "currency": null,
+     "emote": null,
+     "action": null,
+     "generalActions": [],
+     "systemReward": [],
+     "otherReward": null,
+     "instanceContentUnlock": null,
+     "gcTypeReward": null,
+     "expAmount": null,
+     "unlocks": []
+    }
+   },
+   "sceneDispatch": "structure",
+   "clientEvidenceComplete": true,
+   "routeOrder": null,
+   "questBattles": [],
+   "instances": [],
+   "capabilities": [],
+   "tier": "A",
+   "sceneMapFile": "scenes/66528.json",
+   "sceneSchema": 2
+  },
+  {
+   "questId": 66532,
+   "name": "注意腳下",
+   "nativeId": "GaiUsc508_00996",
+   "level": 45,
+   "genre": "支線任務：摩杜納",
+   "groups": [
+    "side:north"
+   ],
+   "requirements": {
+    "categoryName": "所有職業",
+    "categoryId": 1,
+    "startClassJobId": null,
+    "previous": [
+     66527
+    ],
+    "previousJoin": "all",
+    "evidence": "client-sheet"
+   },
+   "issuer": {
+    "enpcBaseId": 1006545,
+    "name": "納吉爾・都吉爾",
+    "territoryId": 156,
+    "levelRow": 4272589,
+    "position": [
+     446.798,
+     -4.808,
+     -464.63
+    ],
+    "evidence": "client-sheet"
+   },
+   "receiver": {
+    "enpcBaseId": 1006677,
+    "name": "卡卡梅西",
+    "territoryId": 156,
+    "levelRow": 4272316,
+    "position": [
+     29.896,
+     21.253,
+     -644.496
+    ],
+    "evidence": "client-sheet"
+   },
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1006545,
+       "name": "納吉爾・都吉爾",
+       "territoryId": 156,
+       "levelRow": 4272589,
+       "position": [
+        446.798,
+        -4.808,
+        -464.63
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 0,
+       "offer": true,
+       "accepted": false,
+       "reward": false,
+       "completed": false
+      },
+      {
+       "scene": 1,
+       "offer": false,
+       "accepted": true,
+       "reward": false,
+       "completed": false
+      }
+     ],
+     "interactions": [
+      {
+       "actorId": 1006545,
+       "actorName": "納吉爾・都吉爾",
+       "trigger": "talk-issuer",
+       "headScene": 0,
+       "confidence": "structure",
+       "playPlan": [
+        {
+         "scene": 0,
+         "playAfter": null,
+         "when": null
+        },
+        {
+         "scene": 1,
+         "playAfter": 0,
+         "when": {
+          "returnIndex": 0,
+          "op": "==",
+          "value": 1,
+          "meaning": "offer accepted"
+         }
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": false,
+       "tradeItems": [],
+       "startsQuestBattle": null,
+       "completesStep": true
+      }
+     ],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "聖寇伊納克調查地的納吉爾・都吉爾，想要請冒險者出手相助。"
+    },
+    {
+     "seq": 1,
+     "type": "deliver-item",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1006726,
+       "name": "擔心的調查員",
+       "territoryId": 156,
+       "levelRow": 4272565,
+       "position": [
+        271.046,
+        -19.955,
+        -387.411
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [
+      {
+       "index": 0,
+       "text": "將〔…〕交給擔心的調查員",
+       "qty": 0,
+       "counter": "UI8AL",
+       "counterMax": 0
+      }
+     ],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 2,
+       "offer": false,
+       "accepted": false,
+       "reward": false,
+       "completed": false
+      },
+      {
+       "scene": 3,
+       "offer": false,
+       "accepted": false,
+       "reward": false,
+       "completed": false
+      }
+     ],
+     "interactions": [
+      {
+       "actorId": 1006726,
+       "actorName": "擔心的調查員",
+       "trigger": "talk",
+       "headScene": 2,
+       "confidence": "structure",
+       "playPlan": [
+        {
+         "scene": 2,
+         "playAfter": null,
+         "when": null
+        },
+        {
+         "scene": 3,
+         "playAfter": 2,
+         "when": {
+          "returnIndex": 0,
+          "op": "==",
+          "value": 1,
+          "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+         }
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": true,
+       "tradeItems": [
+        {
+         "define": "ITEM0",
+         "eventItemId": 2000854,
+         "name": "強韌的粗草繩"
+        }
+       ],
+       "startsQuestBattle": null,
+       "completesStep": true
+      }
+     ],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "有一位調查員在湖邊調查時，不慎掉落水中。前往聖寇伊納克調查地的西邊，將〔…〕交給擔心的調查員。"
+    },
+    {
+     "seq": 255,
+     "type": "report",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1006677,
+       "name": "卡卡梅西",
+       "territoryId": 156,
+       "levelRow": 4272316,
+       "position": [
+        29.896,
+        21.253,
+        -644.496
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [
+      {
+       "index": 1,
+       "text": "和卡卡梅西對話",
+       "qty": 0,
+       "counter": "UI8AL",
+       "counterMax": 0
+      }
+     ],
+     "kills": [],
+     "scenes": [],
+     "interactions": [
+      {
+       "actorId": 1006677,
+       "actorName": "卡卡梅西",
+       "trigger": "talk",
+       "headScene": 4,
+       "confidence": "structure",
+       "playPlan": [
+        {
+         "scene": 4,
+         "playAfter": null,
+         "when": null
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": false,
+       "tradeItems": [],
+       "startsQuestBattle": null,
+       "completesStep": true
+      },
+      {
+       "actorId": 1006726,
+       "actorName": "擔心的調查員",
+       "trigger": "talk",
+       "headScene": 5,
+       "confidence": "order-exact",
+       "playPlan": [
+        {
+         "scene": 5,
+         "playAfter": null,
+         "when": null
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": false,
+       "tradeItems": [],
+       "startsQuestBattle": null,
+       "completesStep": false
+      }
+     ],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "將〔…〕交給了擔心的調查員。前往喪靈鐘請求卡卡梅西將藥品送來調查地。"
+    }
+   ],
+   "rewards": {
+    "gil": 1782,
+    "expFactor": 100,
+    "expAmount": null,
+    "items": [],
+    "optionalItems": [],
+    "systemRewards": [],
+    "evidence": "client-sheet",
+    "originalExp": 5940,
+    "originalExpNote": "floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with quest-exp.json (TC ParamGrow columns 6/14, MEASURED); formula shape INFERRED (community datamining), same rule as RunService.Quests.cs original-front-quest-exp-v1",
+    "sheetRewards": {
+     "gil": 1782,
+     "expFactor": 100,
+     "items": [],
+     "optionalItems": [],
+     "currency": null,
+     "emote": null,
+     "action": null,
+     "generalActions": [],
+     "systemReward": [],
+     "otherReward": null,
+     "instanceContentUnlock": null,
+     "gcTypeReward": null,
+     "expAmount": null,
+     "unlocks": []
+    }
+   },
+   "sceneDispatch": "inferred",
+   "clientEvidenceComplete": false,
+   "routeOrder": null,
+   "questBattles": [],
+   "instances": [],
+   "capabilities": [
+    "hand-over"
+   ],
+   "tier": "C",
+   "sceneMapFile": "scenes/66532.json",
+   "sceneSchema": 2
+  },
+  {
+   "questId": 66534,
+   "name": "男人的夢想",
+   "nativeId": "GaiUsc510_00998",
+   "level": 45,
+   "genre": "支線任務：摩杜納",
+   "groups": [
+    "side:north"
+   ],
+   "requirements": {
+    "categoryName": "所有職業",
+    "categoryId": 1,
+    "startClassJobId": null,
+    "previous": [
+     66525
+    ],
+    "previousJoin": "all",
+    "evidence": "client-sheet"
+   },
+   "issuer": {
+    "enpcBaseId": 1006544,
+    "name": "古奧爾蓋姆",
+    "territoryId": 156,
+    "levelRow": 4264519,
+    "position": [
+     24.101,
+     29.0,
+     -750.027
+    ],
+    "evidence": "client-sheet"
+   },
+   "receiver": {
+    "enpcBaseId": 1006544,
+    "name": "古奧爾蓋姆",
+    "territoryId": 156,
+    "levelRow": 4264519,
+    "position": [
+     24.101,
+     29.0,
+     -750.027
+    ],
+    "evidence": "client-sheet"
+   },
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1006544,
+       "name": "古奧爾蓋姆",
+       "territoryId": 156,
+       "levelRow": 4264519,
+       "position": [
+        24.101,
+        29.0,
+        -750.027
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 0,
+       "offer": true,
+       "accepted": false,
+       "reward": false,
+       "completed": false
+      },
+      {
+       "scene": 1,
+       "offer": false,
+       "accepted": true,
+       "reward": false,
+       "completed": false
+      }
+     ],
+     "interactions": [
+      {
+       "actorId": 1006544,
+       "actorName": "古奧爾蓋姆",
+       "trigger": "talk-issuer",
+       "headScene": 0,
+       "confidence": "structure",
+       "playPlan": [
+        {
+         "scene": 0,
+         "playAfter": null,
+         "when": null
+        },
+        {
+         "scene": 1,
+         "playAfter": 0,
+         "when": {
+          "returnIndex": 0,
+          "op": "==",
+          "value": 1,
+          "meaning": "offer accepted"
+         }
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": false,
+       "tradeItems": [],
+       "startsQuestBattle": null,
+       "completesStep": true
+      }
+     ],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "喪靈鐘的冒險者古奧爾蓋姆想要發一筆橫財。"
+    },
+    {
+     "seq": 1,
+     "type": "kill",
+     "targetEnpc": [],
+     "todos": [
+      {
+       "index": 0,
+       "text": "從〔…〕身上得到〔…〕",
+       "qty": 0,
+       "counter": "UI8BH",
+       "counterMax": 5
+      }
+     ],
+     "kills": [
+      {
+       "bnpcNameId": 645,
+       "name": "泥沼蠑螈",
+       "qty": 5,
+       "qtySource": "script counter max (Lua GetTodoArgs)",
+       "todoIndex": 0,
+       "counter": "UI8BH",
+       "bnpcBaseId": 139,
+       "nameEvidence": "INFERRED",
+       "spawnTerritories": [
+        155,
+        156
+       ]
+      }
+     ],
+     "scenes": [],
+     "interactions": [],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "〔…〕能夠作為夢幻之藥賣出高價。前往喪靈鐘西邊的迷霧濕原，從〔…〕身上得到5份〔…〕。"
+    },
+    {
+     "seq": 255,
+     "type": "report",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1006544,
+       "name": "古奧爾蓋姆",
+       "territoryId": 156,
+       "levelRow": 4264519,
+       "position": [
+        24.101,
+        29.0,
+        -750.027
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [
+      {
+       "index": 1,
+       "text": "將〔…〕交給古奧爾蓋姆",
+       "qty": 0,
+       "counter": "UI8AL",
+       "counterMax": 0
+      }
+     ],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 3,
+       "offer": false,
+       "accepted": false,
+       "reward": false,
+       "completed": false
+      },
+      {
+       "scene": 4,
+       "offer": false,
+       "accepted": false,
+       "reward": true,
+       "completed": true
+      }
+     ],
+     "interactions": [
+      {
+       "actorId": 1006544,
+       "actorName": "古奧爾蓋姆",
+       "trigger": "talk",
+       "headScene": 3,
+       "confidence": "structure",
+       "playPlan": [
+        {
+         "scene": 3,
+         "playAfter": null,
+         "when": null
+        },
+        {
+         "scene": 4,
+         "playAfter": 3,
+         "when": {
+          "returnIndex": 0,
+          "op": "==",
+          "value": 1,
+          "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+         }
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": true,
+       "tradeItems": [
+        {
+         "define": "ITEM0",
+         "eventItemId": 2000763,
+         "name": "泥沼蠑螈肝"
+        }
+       ],
+       "startsQuestBattle": null,
+       "completesStep": true
+      }
+     ],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "獲得了〔…〕。將其交給喪靈鐘的古奧爾蓋姆。"
+    }
+   ],
+   "rewards": {
+    "gil": 1782,
+    "expFactor": 100,
+    "expAmount": null,
+    "items": [],
+    "optionalItems": [],
+    "systemRewards": [],
+    "evidence": "client-sheet",
+    "originalExp": 5940,
+    "originalExpNote": "floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with quest-exp.json (TC ParamGrow columns 6/14, MEASURED); formula shape INFERRED (community datamining), same rule as RunService.Quests.cs original-front-quest-exp-v1",
+    "sheetRewards": {
+     "gil": 1782,
+     "expFactor": 100,
+     "items": [],
+     "optionalItems": [],
+     "currency": null,
+     "emote": null,
+     "action": null,
+     "generalActions": [],
+     "systemReward": [],
+     "otherReward": null,
+     "instanceContentUnlock": null,
+     "gcTypeReward": null,
+     "expAmount": null,
+     "unlocks": []
+    }
+   },
+   "sceneDispatch": "structure",
+   "clientEvidenceComplete": true,
+   "routeOrder": null,
+   "questBattles": [],
+   "instances": [],
+   "capabilities": [],
+   "tier": "A",
+   "sceneMapFile": "scenes/66534.json",
+   "sceneSchema": 2
+  },
+  {
+   "questId": 66739,
+   "name": "諾亞的調查記錄",
+   "nativeId": "GaiUsd205_01203",
+   "level": 50,
+   "genre": "水晶塔",
+   "groups": [
+    "side:north"
+   ],
+   "requirements": {
+    "categoryName": "戰鬥精英 魔法導師",
+    "categoryId": 34,
+    "startClassJobId": null,
+    "previous": [
+     66738
+    ],
+    "previousJoin": "all",
+    "evidence": "client-sheet"
+   },
+   "issuer": {
+    "enpcBaseId": 1007763,
+    "name": "古・拉哈・提亞",
+    "territoryId": 156,
+    "levelRow": 4499272,
+    "position": [
+     447.459,
+     -5.348,
+     -467.768
+    ],
+    "evidence": "client-sheet"
+   },
+   "receiver": {
+    "enpcBaseId": 1006725,
+    "name": "拉姆布魯斯",
+    "territoryId": 156,
+    "levelRow": 4272588,
+    "position": [
+     446.835,
+     -5.306,
+     -465.704
+    ],
+    "evidence": "client-sheet"
+   },
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1007763,
+       "name": "古・拉哈・提亞",
+       "territoryId": 156,
+       "levelRow": 4499272,
+       "position": [
+        447.459,
+        -5.348,
+        -467.768
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 0,
+       "offer": true,
+       "accepted": false,
+       "reward": false,
+       "completed": false
+      },
+      {
+       "scene": 1,
+       "offer": false,
+       "accepted": true,
+       "reward": false,
+       "completed": false
+      }
+     ],
+     "interactions": [
+      {
+       "actorId": 1007763,
+       "actorName": "古・拉哈・提亞",
+       "trigger": "talk-issuer",
+       "headScene": 0,
+       "confidence": "structure",
+       "playPlan": [
+        {
+         "scene": 0,
+         "playAfter": null,
+         "when": null
+        },
+        {
+         "scene": 1,
+         "playAfter": 0,
+         "when": {
+          "returnIndex": 0,
+          "op": "==",
+          "value": 1,
+          "meaning": "offer accepted"
+         }
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": false,
+       "tradeItems": [],
+       "startsQuestBattle": null,
+       "completesStep": true
+      }
+     ],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "古・拉哈・提亞準備召開諾亞的作戰會議。"
+    },
+    {
+     "seq": 255,
+     "type": "report",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1006725,
+       "name": "拉姆布魯斯",
+       "territoryId": 156,
+       "levelRow": 4272588,
+       "position": [
+        446.835,
+        -5.306,
+        -465.704
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [
+      {
+       "index": 0,
+       "text": "和拉姆布魯斯對話",
+       "qty": 0,
+       "counter": "UI8AL",
+       "counterMax": 0
+      }
+     ],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 2,
+       "offer": false,
+       "accepted": false,
+       "reward": true,
+       "completed": true
+      }
+     ],
+     "interactions": [
+      {
+       "actorId": 1006725,
+       "actorName": "拉姆布魯斯",
+       "trigger": "talk",
+       "headScene": 2,
+       "confidence": "structure",
+       "playPlan": [
+        {
+         "scene": 2,
+         "playAfter": null,
+         "when": null
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": false,
+       "tradeItems": [],
+       "startsQuestBattle": null,
+       "completesStep": true
+      }
+     ],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "根據對古代人迷宮的調查結果，諾亞決定要召開作戰會議。將隊伍已經歸來的情況向聖寇伊納克調查地的拉姆布魯斯匯報。"
+    }
+   ],
+   "rewards": {
+    "gil": 0,
+    "expFactor": 0,
+    "expAmount": null,
+    "items": [],
+    "optionalItems": [
+     {
+      "itemId": 5682,
+      "name": "剛柔魔晶石肆型",
+      "count": 1
+     },
+     {
+      "itemId": 5717,
+      "name": "戰技魔晶石肆型",
+      "count": 1
+     },
+     {
+      "itemId": 5722,
+      "name": "詠唱魔晶石肆型",
+      "count": 1
+     },
+     {
+      "itemId": 5825,
+      "name": "亞拉戈銀幣",
+      "count": 1
+     }
+    ],
+    "systemRewards": [],
+    "evidence": "client-sheet",
+    "originalExp": 0,
+    "originalExpNote": "floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with quest-exp.json (TC ParamGrow columns 6/14, MEASURED); formula shape INFERRED (community datamining), same rule as RunService.Quests.cs original-front-quest-exp-v1",
+    "sheetRewards": {
+     "gil": 0,
+     "expFactor": 0,
+     "items": [],
+     "optionalItems": [
+      {
+       "itemId": 5682,
+       "name": "剛柔魔晶石肆型",
+       "count": 1,
+       "hq": false
+      },
+      {
+       "itemId": 5717,
+       "name": "戰技魔晶石肆型",
+       "count": 1,
+       "hq": false
+      },
+      {
+       "itemId": 5722,
+       "name": "詠唱魔晶石肆型",
+       "count": 1,
+       "hq": false
+      },
+      {
+       "itemId": 5825,
+       "name": "亞拉戈銀幣",
+       "count": 1,
+       "hq": false
+      }
+     ],
+     "currency": null,
+     "emote": null,
+     "action": null,
+     "generalActions": [],
+     "systemReward": [],
+     "otherReward": null,
+     "instanceContentUnlock": null,
+     "gcTypeReward": null,
+     "expAmount": null,
+     "unlocks": []
+    }
+   },
+   "sceneDispatch": "structure",
+   "clientEvidenceComplete": true,
+   "routeOrder": null,
+   "questBattles": [],
+   "instances": [],
+   "capabilities": [],
+   "tier": "A",
+   "sceneMapFile": "scenes/66739.json",
+   "sceneSchema": 2
+  },
+  {
+   "questId": 66846,
+   "name": "冬日的活動",
+   "nativeId": "GaiUsb614_01310",
+   "level": 36,
+   "genre": "支線任務：庫爾札斯",
+   "groups": [
+    "side:north"
+   ],
+   "requirements": {
+    "categoryName": "所有職業",
+    "categoryId": 1,
+    "startClassJobId": null,
+    "previous": [],
+    "previousJoin": "all",
+    "evidence": "client-sheet"
+   },
+   "issuer": {
+    "enpcBaseId": 1006381,
+    "name": "馬考林",
+    "territoryId": 155,
+    "levelRow": 4260922,
+    "position": [
+     173.004,
+     222.0,
+     314.353
+    ],
+    "evidence": "client-sheet"
+   },
+   "receiver": {
+    "enpcBaseId": 1006385,
+    "name": "迪維庫魯瓦",
+    "territoryId": 155,
+    "levelRow": 4262326,
+    "position": [
+     241.505,
+     222.259,
+     325.466
+    ],
+    "evidence": "client-sheet"
+   },
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1006381,
+       "name": "馬考林",
+       "territoryId": 155,
+       "levelRow": 4260922,
+       "position": [
+        173.004,
+        222.0,
+        314.353
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 0,
+       "offer": true,
+       "accepted": false,
+       "reward": false,
+       "completed": false
+      },
+      {
+       "scene": 1,
+       "offer": false,
+       "accepted": true,
+       "reward": false,
+       "completed": false
+      }
+     ],
+     "interactions": [
+      {
+       "actorId": 1006381,
+       "actorName": "馬考林",
+       "trigger": "talk-issuer",
+       "headScene": 0,
+       "confidence": "structure",
+       "playPlan": [
+        {
+         "scene": 0,
+         "playAfter": null,
+         "when": null
+        },
+        {
+         "scene": 1,
+         "playAfter": 0,
+         "when": {
+          "returnIndex": 0,
+          "op": "==",
+          "value": 1,
+          "meaning": "offer accepted"
+         }
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": false,
+       "tradeItems": [],
+       "startsQuestBattle": null,
+       "completesStep": true
+      }
+     ],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "鳥欄管理員馬考林有事想要告訴冒險者。"
+    },
+    {
+     "seq": 255,
+     "type": "report",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1006385,
+       "name": "迪維庫魯瓦",
+       "territoryId": 155,
+       "levelRow": 4262326,
+       "position": [
+        241.505,
+        222.259,
+        325.466
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [
+      {
+       "index": 0,
+       "text": "和迪維庫魯瓦對話",
+       "qty": 0,
+       "counter": "UI8AL",
+       "counterMax": 0
+      }
+     ],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 2,
+       "offer": false,
+       "accepted": false,
+       "reward": true,
+       "completed": true
+      }
+     ],
+     "interactions": [
+      {
+       "actorId": 1006385,
+       "actorName": "迪維庫魯瓦",
+       "trigger": "talk",
+       "headScene": 2,
+       "confidence": "structure",
+       "playPlan": [
+        {
+         "scene": 2,
+         "playAfter": null,
+         "when": null
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": false,
+       "tradeItems": [],
+       "startsQuestBattle": null,
+       "completesStep": true
+      }
+     ],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "馬考林在附近看到了酒保商人投雪球的樣子。和阿德內爾占星台的酒保商人迪維庫魯瓦談談。"
+    }
+   ],
+   "rewards": {
+    "gil": 0,
+    "expFactor": 75,
+    "expAmount": null,
+    "items": [],
+    "optionalItems": [],
+    "systemRewards": [],
+    "evidence": "client-sheet",
+    "originalExp": 3206,
+    "originalExpNote": "floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with quest-exp.json (TC ParamGrow columns 6/14, MEASURED); formula shape INFERRED (community datamining), same rule as RunService.Quests.cs original-front-quest-exp-v1",
+    "sheetRewards": {
+     "gil": 0,
+     "expFactor": 75,
+     "items": [],
+     "optionalItems": [],
+     "currency": null,
+     "emote": {
+      "id": 85,
+      "name": "投擲"
+     },
+     "action": null,
+     "generalActions": [],
+     "systemReward": [],
+     "otherReward": null,
+     "instanceContentUnlock": null,
+     "gcTypeReward": null,
+     "expAmount": null,
+     "unlocks": [
+      {
+       "kind": "emote",
+       "name": "投擲",
+       "basis": "local-sheet Quest reward column"
+      }
+     ]
+    }
+   },
+   "sceneDispatch": "structure",
+   "clientEvidenceComplete": true,
+   "routeOrder": null,
+   "questBattles": [],
+   "instances": [],
+   "capabilities": [],
+   "tier": "A",
+   "sceneMapFile": "scenes/66846.json",
+   "sceneSchema": 2
+  },
+  {
+   "questId": 66957,
+   "name": "身著幻影的男人",
+   "nativeId": "SubCts806_01421",
+   "level": 15,
+   "genre": "支線任務：摩杜納",
+   "groups": [
+    "side:north"
+   ],
+   "requirements": {
+    "categoryName": "所有職業",
+    "categoryId": 1,
+    "startClassJobId": null,
+    "previous": [],
+    "previousJoin": "all",
+    "evidence": "client-sheet"
+   },
+   "issuer": {
+    "enpcBaseId": 1006969,
+    "name": "維斯卡德",
+    "territoryId": 156,
+    "levelRow": 4615596,
+    "position": [
+     35.786,
+     29.0,
+     -736.751
+    ],
+    "evidence": "client-sheet"
+   },
+   "receiver": {
+    "enpcBaseId": 1006969,
+    "name": "維斯卡德",
+    "territoryId": 156,
+    "levelRow": 4615596,
+    "position": [
+     35.786,
+     29.0,
+     -736.751
+    ],
+    "evidence": "client-sheet"
+   },
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1006969,
+       "name": "維斯卡德",
+       "territoryId": 156,
+       "levelRow": 4615596,
+       "position": [
+        35.786,
+        29.0,
+        -736.751
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 0,
+       "offer": true,
+       "accepted": false,
+       "reward": false,
+       "completed": false
+      },
+      {
+       "scene": 1,
+       "offer": false,
+       "accepted": true,
+       "reward": false,
+       "completed": false
+      }
+     ],
+     "interactions": [
+      {
+       "actorId": 1006969,
+       "actorName": "維斯卡德",
+       "trigger": "talk-issuer",
+       "headScene": 0,
+       "confidence": "structure",
+       "playPlan": [
+        {
+         "scene": 0,
+         "playAfter": null,
+         "when": null
+        },
+        {
+         "scene": 1,
+         "playAfter": 0,
+         "when": {
+          "returnIndex": 0,
+          "op": "==",
+          "value": 1,
+          "meaning": "offer accepted"
+         }
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": false,
+       "tradeItems": [],
+       "startsQuestBattle": null,
+       "completesStep": true
+      }
+     ],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "喪靈鐘的維斯卡德有事想要告訴冒險者。"
+    },
+    {
+     "seq": 1,
+     "type": "deliver-item",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1001304,
+       "name": "羅薇娜",
+       "territoryId": 156,
+       "levelRow": 4374262,
+       "position": [
+        25.589,
+        28.977,
+        -825.376
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [
+      {
+       "index": 0,
+       "text": "將〔…〕交給羅薇娜",
+       "qty": 1,
+       "counter": "UI8AL",
+       "counterMax": 0
+      }
+     ],
+     "kills": [],
+     "scenes": [],
+     "interactions": [
+      {
+       "actorId": 1001304,
+       "actorName": "羅薇娜",
+       "trigger": "talk",
+       "headScene": 2,
+       "confidence": "order-exact",
+       "playPlan": [
+        {
+         "scene": 2,
+         "playAfter": null,
+         "when": null
+        },
+        {
+         "scene": 3,
+         "playAfter": 2,
+         "when": {
+          "returnIndex": 0,
+          "op": "==",
+          "value": 1,
+          "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+         }
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": true,
+       "tradeItems": [
+        {
+         "define": "ITEM0",
+         "eventItemId": 2001238,
+         "name": "維斯卡德的皮袋"
+        }
+       ],
+       "startsQuestBattle": null,
+       "completesStep": true
+      },
+      {
+       "actorId": 1006969,
+       "actorName": "維斯卡德",
+       "trigger": "talk",
+       "headScene": 4,
+       "confidence": "join",
+       "playPlan": [
+        {
+         "scene": 4,
+         "playAfter": null,
+         "when": null
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": false,
+       "tradeItems": [],
+       "startsQuestBattle": null,
+       "completesStep": false
+      }
+     ],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "如果完成維斯卡德的委託，他就會傳授獲得華麗外表的秘訣。將〔…〕交給喪靈鐘的羅薇娜。"
+    },
+    {
+     "seq": 255,
+     "type": "report",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1006969,
+       "name": "維斯卡德",
+       "territoryId": 156,
+       "levelRow": 4615596,
+       "position": [
+        35.786,
+        29.0,
+        -736.751
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [
+      {
+       "index": 1,
+       "text": "和維斯卡德對話",
+       "qty": 1,
+       "counter": "UI8AL",
+       "counterMax": 0
+      }
+     ],
+     "kills": [],
+     "scenes": [],
+     "interactions": [
+      {
+       "actorId": 1006969,
+       "actorName": "維斯卡德",
+       "trigger": "talk",
+       "headScene": 5,
+       "confidence": "structure",
+       "playPlan": [
+        {
+         "scene": 5,
+         "playAfter": null,
+         "when": null
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": false,
+       "tradeItems": [],
+       "startsQuestBattle": null,
+       "completesStep": true
+      },
+      {
+       "actorId": 1001304,
+       "actorName": "羅薇娜",
+       "trigger": "talk",
+       "headScene": 6,
+       "confidence": "order-exact",
+       "playPlan": [
+        {
+         "scene": 6,
+         "playAfter": null,
+         "when": null
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": false,
+       "tradeItems": [],
+       "startsQuestBattle": null,
+       "completesStep": false
+      }
+     ],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "將〔…〕交給了羅薇娜。向喪靈鐘的維斯卡德報告。"
+    }
+   ],
+   "rewards": {
+    "gil": 0,
+    "expFactor": 0,
+    "expAmount": null,
+    "items": [
+     {
+      "itemId": 21800,
+      "name": "幻象棱晶",
+      "count": 12
+     },
+     {
+      "itemId": 13258,
+      "name": "綠色貝雷帽",
+      "count": 1
+     }
+    ],
+    "optionalItems": [],
+    "systemRewards": [],
+    "evidence": "client-sheet",
+    "originalExp": 0,
+    "originalExpNote": "floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with quest-exp.json (TC ParamGrow columns 6/14, MEASURED); formula shape INFERRED (community datamining), same rule as RunService.Quests.cs original-front-quest-exp-v1",
+    "sheetRewards": {
+     "gil": 0,
+     "expFactor": 0,
+     "items": [
+      {
+       "itemId": 21800,
+       "name": "幻象棱晶",
+       "count": 12,
+       "stain": 0
+      },
+      {
+       "itemId": 13258,
+       "name": "綠色貝雷帽",
+       "count": 1,
+       "stain": 0
+      }
+     ],
+     "optionalItems": [],
+     "currency": null,
+     "emote": null,
+     "action": null,
+     "generalActions": [
+      {
+       "id": 22,
+       "name": "武具投影"
+      },
+      {
+       "id": 25,
+       "name": "投影範本"
+      }
+     ],
+     "systemReward": [],
+     "otherReward": null,
+     "instanceContentUnlock": null,
+     "gcTypeReward": null,
+     "expAmount": null,
+     "unlocks": [
+      {
+       "kind": "system",
+       "instruction": "UNLOCK_PATTERN_MAKING",
+       "value": 172,
+       "basis": "local-sheet QuestParams instruction name (meaning from the name only)"
+      }
+     ]
+    }
+   },
+   "sceneDispatch": "inferred",
+   "clientEvidenceComplete": false,
+   "routeOrder": null,
+   "questBattles": [],
+   "instances": [],
+   "capabilities": [
+    "hand-over"
+   ],
+   "tier": "C",
+   "sceneMapFile": "scenes/66957.json",
+   "sceneSchema": 2
+  },
+  {
+   "questId": 67017,
+   "name": "神出鬼沒的郵務士",
+   "nativeId": "SubPst000_01481",
+   "level": 50,
+   "genre": "郵差莫古利",
+   "groups": [
+    "side:north"
+   ],
+   "requirements": {
+    "categoryName": "戰鬥精英 魔法導師",
+    "categoryId": 34,
+    "startClassJobId": null,
+    "previous": [
+     70058
+    ],
+    "previousJoin": "all",
+    "evidence": "client-sheet"
+   },
+   "issuer": {
+    "enpcBaseId": 1006550,
+    "name": "克林托塔",
+    "territoryId": 156,
+    "levelRow": 4272594,
+    "position": [
+     449.361,
+     -12.432,
+     -387.541
+    ],
+    "evidence": "client-sheet"
+   },
+   "receiver": {
+    "enpcBaseId": 1003596,
+    "name": "利斯弗洛",
+    "territoryId": 129,
+    "levelRow": 4143340,
+    "position": [
+     -41.409,
+     20.0,
+     -5.655
+    ],
+    "evidence": "client-sheet"
+   },
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1006550,
+       "name": "克林托塔",
+       "territoryId": 156,
+       "levelRow": 4272594,
+       "position": [
+        449.361,
+        -12.432,
+        -387.541
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 0,
+       "offer": true,
+       "accepted": false,
+       "reward": false,
+       "completed": false
+      },
+      {
+       "scene": 1,
+       "offer": false,
+       "accepted": true,
+       "reward": false,
+       "completed": false
+      }
+     ],
+     "interactions": [
+      {
+       "actorId": 1006550,
+       "actorName": "克林托塔",
+       "trigger": "talk-issuer",
+       "headScene": 0,
+       "confidence": "structure",
+       "playPlan": [
+        {
+         "scene": 0,
+         "playAfter": null,
+         "when": null
+        },
+        {
+         "scene": 1,
+         "playAfter": 0,
+         "when": {
+          "returnIndex": 0,
+          "op": "==",
+          "value": 1,
+          "meaning": "offer accepted"
+         }
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": false,
+       "tradeItems": [],
+       "startsQuestBattle": null,
+       "completesStep": true
+      }
+     ],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "聖寇伊納克調查地的克林托塔想託付給冒險者某樣東西。"
+    },
+    {
+     "seq": 255,
+     "type": "report",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1003596,
+       "name": "利斯弗洛",
+       "territoryId": 129,
+       "levelRow": 4143340,
+       "position": [
+        -41.409,
+        20.0,
+        -5.655
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [
+      {
+       "index": 0,
+       "text": "將信交給利姆薩・羅敏薩的利斯弗洛",
+       "qty": 1,
+       "counter": "UI8AL",
+       "counterMax": 0
+      }
+     ],
+     "kills": [],
+     "scenes": [],
+     "interactions": [
+      {
+       "actorId": 1003596,
+       "actorName": "利斯弗洛",
+       "trigger": "talk",
+       "headScene": 2,
+       "confidence": "structure",
+       "playPlan": [
+        {
+         "scene": 2,
+         "playAfter": null,
+         "when": null
+        },
+        {
+         "scene": 3,
+         "playAfter": 2,
+         "when": {
+          "returnIndex": 0,
+          "op": "==",
+          "value": 1,
+          "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+         }
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": true,
+       "tradeItems": [
+        {
+         "define": "ITEM0",
+         "eventItemId": 2001320,
+         "name": "給利斯弗洛的信"
+        },
+        {
+         "define": "ITEM0",
+         "eventItemId": 2001320,
+         "name": "給利斯弗洛的信"
+        }
+       ],
+       "startsQuestBattle": null,
+       "completesStep": true
+      },
+      {
+       "actorId": 1006550,
+       "actorName": "克林托塔",
+       "trigger": "talk",
+       "headScene": 4,
+       "confidence": "order-exact",
+       "playPlan": [
+        {
+         "scene": 4,
+         "playAfter": null,
+         "when": null
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": false,
+       "tradeItems": [],
+       "startsQuestBattle": null,
+       "completesStep": false
+      }
+     ],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "克林托塔告訴冒險者，應該送給她哥哥的信被誤送到了她手裡。前往利姆薩・羅敏薩的工事大廳附近，將信轉交給利斯弗洛。"
+    }
+   ],
+   "rewards": {
+    "gil": 658,
+    "expFactor": 0,
+    "expAmount": null,
+    "items": [],
+    "optionalItems": [],
+    "systemRewards": [],
+    "evidence": "client-sheet",
+    "originalExp": 0,
+    "originalExpNote": "floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with quest-exp.json (TC ParamGrow columns 6/14, MEASURED); formula shape INFERRED (community datamining), same rule as RunService.Quests.cs original-front-quest-exp-v1",
+    "sheetRewards": {
+     "gil": 658,
+     "expFactor": 0,
+     "items": [],
+     "optionalItems": [],
+     "currency": null,
+     "emote": null,
+     "action": null,
+     "generalActions": [],
+     "systemReward": [],
+     "otherReward": null,
+     "instanceContentUnlock": null,
+     "gcTypeReward": null,
+     "expAmount": null,
+     "unlocks": []
+    }
+   },
+   "sceneDispatch": "structure",
+   "clientEvidenceComplete": true,
+   "routeOrder": null,
+   "questBattles": [],
+   "instances": [],
+   "capabilities": [
+    "scene-zone-move"
+   ],
+   "tier": "B",
+   "sceneMapFile": "scenes/67017.json",
+   "sceneSchema": 2
+  },
+  {
+   "questId": 67094,
+   "name": "虹彩戰裝",
+   "nativeId": "SubCts819_01558",
+   "level": 1,
+   "genre": "支線任務：摩杜納",
+   "groups": [
+    "side:north"
+   ],
+   "requirements": {
+    "categoryName": "所有職業",
+    "categoryId": 1,
+    "startClassJobId": null,
+    "previous": [
+     66235
+    ],
+    "previousJoin": "all",
+    "evidence": "client-sheet"
+   },
+   "issuer": {
+    "enpcBaseId": 1006950,
+    "name": "阿莉絲",
+    "territoryId": 156,
+    "levelRow": 4506687,
+    "position": [
+     14.776,
+     21.253,
+     -640.695
+    ],
+    "evidence": "client-sheet"
+   },
+   "receiver": {
+    "enpcBaseId": 1006988,
+    "name": "艾吉恩奧爾夫",
+    "territoryId": 156,
+    "levelRow": 4880816,
+    "position": [
+     41.337,
+     28.946,
+     -795.438
+    ],
+    "evidence": "client-sheet"
+   },
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1006950,
+       "name": "阿莉絲",
+       "territoryId": 156,
+       "levelRow": 4506687,
+       "position": [
+        14.776,
+        21.253,
+        -640.695
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [],
+     "kills": [],
+     "scenes": [
+      {
+       "scene": 0,
+       "offer": true,
+       "accepted": false,
+       "reward": false,
+       "completed": false
+      },
+      {
+       "scene": 1,
+       "offer": false,
+       "accepted": true,
+       "reward": false,
+       "completed": false
+      }
+     ],
+     "interactions": [
+      {
+       "actorId": 1006950,
+       "actorName": "阿莉絲",
+       "trigger": "talk-issuer",
+       "headScene": 0,
+       "confidence": "structure",
+       "playPlan": [
+        {
+         "scene": 0,
+         "playAfter": null,
+         "when": null
+        },
+        {
+         "scene": 1,
+         "playAfter": 0,
+         "when": {
+          "returnIndex": 0,
+          "op": "==",
+          "value": 1,
+          "meaning": "offer accepted"
+         }
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": false,
+       "tradeItems": [],
+       "startsQuestBattle": null,
+       "completesStep": true
+      }
+     ],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "喪靈鐘的阿莉絲有事情想要委託給冒險者。"
+    },
+    {
+     "seq": 255,
+     "type": "report",
+     "targetEnpc": [
+      {
+       "enpcBaseId": 1006988,
+       "name": "艾吉恩奧爾夫",
+       "territoryId": 156,
+       "levelRow": 4880816,
+       "position": [
+        41.337,
+        28.946,
+        -795.438
+       ],
+       "evidence": "client-sheet"
+      }
+     ],
+     "todos": [
+      {
+       "index": 0,
+       "text": "和艾吉恩奧爾夫對話",
+       "qty": 1,
+       "counter": "UI8AL",
+       "counterMax": 0
+      }
+     ],
+     "kills": [],
+     "scenes": [],
+     "interactions": [
+      {
+       "actorId": 1006988,
+       "actorName": "艾吉恩奧爾夫",
+       "trigger": "talk",
+       "headScene": 2,
+       "confidence": "structure",
+       "playPlan": [
+        {
+         "scene": 2,
+         "playAfter": null,
+         "when": null
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": false,
+       "tradeItems": [],
+       "startsQuestBattle": null,
+       "completesStep": true
+      },
+      {
+       "actorId": 1006950,
+       "actorName": "阿莉絲",
+       "trigger": "talk",
+       "headScene": 3,
+       "confidence": "order-exact",
+       "playPlan": [
+        {
+         "scene": 3,
+         "playAfter": null,
+         "when": null
+        }
+       ],
+       "hasCutscene": false,
+       "handsOverItems": false,
+       "tradeItems": [],
+       "startsQuestBattle": null,
+       "completesStep": false
+      }
+     ],
+     "targetEobj": [],
+     "areaRows": [],
+     "journalText": "第七天堂的常客艾吉恩奧爾夫是個武器工匠，他好像有什麼煩惱。阿莉絲希望冒險者能夠幫助他。和喪靈鐘鑽石工坊的艾吉恩奧爾夫對話。"
+    }
+   ],
+   "rewards": {
+    "gil": 433,
+    "expFactor": 0,
+    "expAmount": null,
+    "items": [],
+    "optionalItems": [
+     {
+      "itemId": 5741,
+      "name": "珊瑚粉染劑",
+      "count": 3
+     },
+     {
+      "itemId": 5782,
+      "name": "金龜綠染劑",
+      "count": 3
+     },
+     {
+      "itemId": 5792,
+      "name": "羅海藍染劑",
+      "count": 3
+     }
+    ],
+    "systemRewards": [],
+    "evidence": "client-sheet",
+    "originalExp": 0,
+    "originalExpNote": "floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with quest-exp.json (TC ParamGrow columns 6/14, MEASURED); formula shape INFERRED (community datamining), same rule as RunService.Quests.cs original-front-quest-exp-v1",
+    "sheetRewards": {
+     "gil": 433,
+     "expFactor": 0,
+     "items": [],
+     "optionalItems": [
+      {
+       "itemId": 5741,
+       "name": "珊瑚粉染劑",
+       "count": 3,
+       "hq": false
+      },
+      {
+       "itemId": 5782,
+       "name": "金龜綠染劑",
+       "count": 3,
+       "hq": false
+      },
+      {
+       "itemId": 5792,
+       "name": "羅海藍染劑",
+       "count": 3,
+       "hq": false
+      }
+     ],
+     "currency": null,
+     "emote": null,
+     "action": null,
+     "generalActions": [],
+     "systemReward": [],
+     "otherReward": null,
+     "instanceContentUnlock": null,
+     "gcTypeReward": null,
+     "expAmount": null,
+     "unlocks": []
+    }
+   },
+   "sceneDispatch": "structure",
+   "clientEvidenceComplete": true,
+   "routeOrder": null,
+   "questBattles": [],
+   "instances": [],
+   "capabilities": [],
+   "tier": "A",
+   "sceneMapFile": "scenes/67094.json",
+   "sceneSchema": 2
+  }
+ ],
+ "registerSceneFiles": [
+  "scenes/66431.json",
+  "scenes/66435.json",
+  "scenes/66436.json",
+  "scenes/66441.json",
+  "scenes/66449.json",
+  "scenes/66454.json",
+  "scenes/66465.json",
+  "scenes/66466.json",
+  "scenes/66468.json",
+  "scenes/66470.json",
+  "scenes/66482.json",
+  "scenes/66483.json",
+  "scenes/66526.json",
+  "scenes/66528.json",
+  "scenes/66532.json",
+  "scenes/66534.json",
+  "scenes/66739.json",
+  "scenes/66846.json",
+  "scenes/66957.json",
+  "scenes/67017.json",
+  "scenes/67094.json"
+ ],
+ "held": [
+  {
+   "questId": 65552,
+   "name": "阿德內爾占星台理符開放",
+   "level": 35,
+   "hub": "阿德內爾占星台",
+   "blockers": [
+    "unknown-step-type",
+    "gate",
+    "scene-unmapped",
+    "gate"
+   ],
+   "file": "65552.json"
+  },
+  {
+   "questId": 65553,
+   "name": "白雲崖前哨理符開放",
+   "level": 40,
+   "hub": "白雲崖前哨",
+   "blockers": [
+    "scene-unmapped"
+   ],
+   "file": "65553.json"
+  },
+  {
+   "questId": 65554,
+   "name": "聖寇伊納克調查地理符開放",
+   "level": 45,
+   "hub": "聖寇伊納克調查地",
+   "blockers": [
+    "scene-unmapped"
+   ],
+   "file": "65554.json"
+  },
+  {
+   "questId": 65700,
+   "name": "魔導機械之友",
+   "level": 50,
+   "hub": "第七天堂",
+   "blockers": [
+    "scene-unmapped",
+    "capability-eobj-interact"
+   ],
+   "file": "65700.json"
+  },
+  {
+   "questId": 65968,
+   "name": "天降祥瑞",
+   "level": 1,
+   "hub": "第七天堂",
+   "blockers": [
+    "npc-placement"
+   ],
+   "file": "65968.json"
+  },
+  {
+   "questId": 66030,
+   "name": "暗之世界",
+   "level": 50,
+   "hub": "聖寇伊納克調查地",
+   "blockers": [
+    "instance-duty",
+    "instance-duty"
+   ],
+   "file": "66030.json"
+  },
+  {
+   "questId": 66031,
+   "name": "希望之光",
+   "level": 50,
+   "hub": "聖寇伊納克調查地",
+   "blockers": [
+    "capability-eobj-interact"
+   ],
+   "file": "66031.json"
+  },
+  {
+   "questId": 66424,
+   "name": "雪中的闖入者",
+   "level": 36,
+   "hub": "阿德內爾占星台",
+   "blockers": [
+    "scene-unmapped",
+    "capability-emote",
+    "capability-eobj-interact"
+   ],
+   "file": "66424.json"
+  },
+  {
+   "questId": 66427,
+   "name": "雪原中潛伏的恐怖",
+   "level": 36,
+   "hub": "阿德內爾占星台",
+   "blockers": [
+    "kill-unbound",
+    "kill-counter"
+   ],
+   "file": "66427.json"
+  },
+  {
+   "questId": 66428,
+   "name": "天火加薪",
+   "level": 36,
+   "hub": "天火堡壘群",
+   "blockers": [
+    "scene-unmapped",
+    "capability-eobj-interact"
+   ],
+   "file": "66428.json"
+  },
+  {
+   "questId": 66429,
+   "name": "黑羊不語",
+   "level": 36,
+   "hub": "天火堡壘群",
+   "blockers": [
+    "capability-hand-over-multi"
+   ],
+   "file": "66429.json"
+  },
+  {
+   "questId": 66430,
+   "name": "少壯騎士的悲劇",
+   "level": 36,
+   "hub": "天火堡壘群",
+   "blockers": [
+    "kill-unbound",
+    "kill-counter"
+   ],
+   "file": "66430.json"
+  },
+  {
+   "questId": 66434,
+   "name": "父親的牽掛",
+   "level": 37,
+   "hub": "女巫崖",
+   "blockers": [
+    "scene-unmapped",
+    "scene-order-dp",
+    "capability-eobj-interact"
+   ],
+   "file": "66434.json"
+  },
+  {
+   "questId": 66437,
+   "name": "塞巴斯蒂安大作戰",
+   "level": 38,
+   "hub": "巨龍首營地",
+   "blockers": [
+    "scene-unmapped",
+    "scene-order-dp",
+    "kill-unbound",
+    "kill-counter",
+    "capability-eobj-interact"
+   ],
+   "file": "66437.json"
+  },
+  {
+   "questId": 66438,
+   "name": "喧囂的晚風",
+   "level": 37,
+   "hub": "巨龍首營地",
+   "blockers": [
+    "scene-unmapped",
+    "capability-eobj-interact"
+   ],
+   "file": "66438.json"
+  },
+  {
+   "questId": 66439,
+   "name": "庫爾札斯的蠻神情況",
+   "level": 37,
+   "hub": "巨龍首營地",
+   "blockers": [
+    "kill-unbound",
+    "kill-counter",
+    "kill-unbound",
+    "kill-counter"
+   ],
+   "file": "66439.json"
+  },
+  {
+   "questId": 66440,
+   "name": "暗中活躍的鳥人族",
+   "level": 37,
+   "hub": "巨龍首營地",
+   "blockers": [
+    "kill-unbound",
+    "kill-counter",
+    "kill-unbound",
+    "kill-counter"
+   ],
+   "file": "66440.json"
+  },
+  {
+   "questId": 66450,
+   "name": "女巫崖底",
+   "level": 38,
+   "hub": "女巫崖",
+   "blockers": [
+    "kill-unbound",
+    "kill-counter"
+   ],
+   "file": "66450.json"
+  },
+  {
+   "questId": 66451,
+   "name": "魔胃中的弔唁",
+   "level": 37,
+   "hub": "巨龍首營地",
+   "blockers": [
+    "kill-unbound",
+    "kill-counter"
+   ],
+   "file": "66451.json"
+  },
+  {
+   "questId": 66452,
+   "name": "異端的禁書",
+   "level": 38,
+   "hub": "巨龍首營地",
+   "blockers": [
+    "kill-unbound",
+    "kill-counter"
+   ],
+   "file": "66452.json"
+  },
+  {
+   "questId": 66464,
+   "name": "異端者的末路",
+   "level": 39,
+   "hub": "白雲崖前哨",
+   "blockers": [
+    "scene-order-dp",
+    "capability-eobj-interact"
+   ],
+   "file": "66464.json"
+  },
+  {
+   "questId": 66467,
+   "name": "大審門的殘光",
+   "level": 39,
+   "hub": "大審門",
+   "blockers": [
+    "scene-unmapped",
+    "capability-eobj-interact"
+   ],
+   "file": "66467.json"
+  },
+  {
+   "questId": 66469,
+   "name": "跳蜥跋扈",
+   "level": 39,
+   "hub": "白雲崖前哨",
+   "blockers": [
+    "kill-unbound",
+    "kill-counter",
+    "kill-counter"
+   ],
+   "file": "66469.json"
+  },
+  {
+   "questId": 66471,
+   "name": "相戀之人",
+   "level": 39,
+   "hub": "白雲崖前哨",
+   "blockers": [
+    "scene-unmapped",
+    "scene-order-dp",
+    "capability-eobj-interact"
+   ],
+   "file": "66471.json"
+  },
+  {
+   "questId": 66472,
+   "name": "鼠害",
+   "level": 39,
+   "hub": "白雲崖前哨",
+   "blockers": [
+    "kill-unbound",
+    "kill-counter",
+    "kill-unbound"
+   ],
+   "file": "66472.json"
+  },
+  {
+   "questId": 66478,
+   "name": "沉默的吊鐘",
+   "level": 40,
+   "hub": "白雲崖前哨",
+   "blockers": [
+    "scene-order-dp",
+    "capability-eobj-interact"
+   ],
+   "file": "66478.json"
+  },
+  {
+   "questId": 66479,
+   "name": "尋找自我的醫師",
+   "level": 40,
+   "hub": "白雲崖前哨",
+   "blockers": [
+    "scene-unmapped",
+    "scene-order-dp",
+    "kill-unbound",
+    "kill-counter",
+    "kill-counter"
+   ],
+   "file": "66479.json"
+  },
+  {
+   "questId": 66480,
+   "name": "越獄",
+   "level": 40,
+   "hub": "白雲崖前哨",
+   "blockers": [
+    "scene-unmapped"
+   ],
+   "file": "66480.json"
+  },
+  {
+   "questId": 66481,
+   "name": "屠龍的證明",
+   "level": 40,
+   "hub": "白雲崖前哨",
+   "blockers": [
+    "scene-unmapped",
+    "capability-eobj-interact"
+   ],
+   "file": "66481.json"
+  },
+  {
+   "questId": 66484,
+   "name": "冰封的記憶",
+   "level": 40,
+   "hub": "披雪大冰壁",
+   "blockers": [
+    "scene-unmapped",
+    "scene-order-dp",
+    "capability-eobj-interact"
+   ],
+   "file": "66484.json"
+  },
+  {
+   "questId": 66485,
+   "name": "冰冷的阻礙",
+   "level": 40,
+   "hub": "披雪大冰壁",
+   "blockers": [
+    "kill-unbound",
+    "kill-counter"
+   ],
+   "file": "66485.json"
+  },
+  {
+   "questId": 66486,
+   "name": "令人戰慄的大魔獸",
+   "level": 40,
+   "hub": "白雲崖前哨",
+   "blockers": [
+    "scene-unmapped"
+   ],
+   "file": "66486.json"
+  },
+  {
+   "questId": 66487,
+   "name": "崖壁救援",
+   "level": 40,
+   "hub": "白雲崖前哨",
+   "blockers": [
+    "scene-order-dp",
+    "capability-eobj-interact"
+   ],
+   "file": "66487.json"
+  },
+  {
+   "questId": 66521,
+   "name": "秘石塔的監視任務",
+   "level": 44,
+   "hub": "秘石塔",
+   "blockers": [
+    "kill-unbound",
+    "kill-counter",
+    "kill-unbound",
+    "kill-unbound",
+    "kill-unbound"
+   ],
+   "file": "66521.json"
+  },
+  {
+   "questId": 66523,
+   "name": "結晶樹",
+   "level": 45,
+   "hub": "第七天堂",
+   "blockers": [
+    "scene-order-dp",
+    "kill-unbound",
+    "kill-counter",
+    "capability-eobj-interact"
+   ],
+   "file": "66523.json"
+  },
+  {
+   "questId": 66524,
+   "name": "水晶塔之謎",
+   "level": 44,
+   "hub": "第七天堂",
+   "blockers": [
+    "kill-unbound",
+    "kill-counter"
+   ],
+   "file": "66524.json"
+  },
+  {
+   "questId": 66525,
+   "name": "亡者之鐘",
+   "level": 45,
+   "hub": "羅薇娜會館",
+   "blockers": [
+    "scene-unmapped",
+    "capability-eobj-interact"
+   ],
+   "file": "66525.json"
+  },
+  {
+   "questId": 66527,
+   "name": "思念的傳遞者",
+   "level": 45,
+   "hub": "聖寇伊納克調查地",
+   "blockers": [
+    "capability-hand-over-multi"
+   ],
+   "file": "66527.json"
+  },
+  {
+   "questId": 66529,
+   "name": "巨人族迫近",
+   "level": 45,
+   "hub": "聖寇伊納克調查地",
+   "blockers": [
+    "kill-unbound",
+    "kill-counter"
+   ],
+   "file": "66529.json"
+  },
+  {
+   "questId": 66530,
+   "name": "衛月與食人魔",
+   "level": 45,
+   "hub": "聖寇伊納克調查地",
+   "blockers": [
+    "kill-unbound",
+    "kill-counter"
+   ],
+   "file": "66530.json"
+  },
+  {
+   "questId": 66531,
+   "name": "巨人的聖地",
+   "level": 45,
+   "hub": "聖寇伊納克調查地",
+   "blockers": [
+    "kill-unbound",
+    "kill-counter",
+    "capability-hand-over-multi"
+   ],
+   "file": "66531.json"
+  },
+  {
+   "questId": 66533,
+   "name": "大家都愛卡蘿特",
+   "level": 44,
+   "hub": "第七天堂",
+   "blockers": [
+    "kill-unbound",
+    "kill-counter"
+   ],
+   "file": "66533.json"
+  },
+  {
+   "questId": 66535,
+   "name": "出土奇物",
+   "level": 45,
+   "hub": "第七天堂",
+   "blockers": [
+    "scene-unmapped",
+    "capability-eobj-interact"
+   ],
+   "file": "66535.json"
+  },
+  {
+   "questId": 66536,
+   "name": "陶瓷合金之心",
+   "level": 45,
+   "hub": "羅薇娜會館",
+   "blockers": [
+    "scene-unmapped",
+    "capability-eobj-interact"
+   ],
+   "file": "66536.json"
+  },
+  {
+   "questId": 66736,
+   "name": "靈砂與未來的創造者",
+   "level": 50,
+   "hub": "聖寇伊納克調查地",
+   "blockers": [
+    "scene-unmapped",
+    "scene-order-dp",
+    "capability-eobj-interact",
+    "capability-hand-over-multi"
+   ],
+   "file": "66736.json"
+  },
+  {
+   "questId": 66737,
+   "name": "靈砂與過去的記錄者",
+   "level": 50,
+   "hub": "聖寇伊納克調查地",
+   "blockers": [
+    "scene-unmapped",
+    "scene-order-dp",
+    "kill-unbound",
+    "kill-counter",
+    "kill-unbound",
+    "kill-unbound",
+    "kill-counter",
+    "capability-eobj-interact"
+   ],
+   "file": "66737.json"
+  },
+  {
+   "questId": 66738,
+   "name": "古代人迷宮",
+   "level": 50,
+   "hub": "聖寇伊納克調查地",
+   "blockers": [
+    "instance-duty",
+    "instance-duty",
+    "scene-order-dp",
+    "capability-eobj-interact"
+   ],
+   "file": "66738.json"
+  },
+  {
+   "questId": 66844,
+   "name": "英雄敘事詩：幻想之章",
+   "level": 50,
+   "hub": "第七天堂",
+   "blockers": [
+    "instance-duty",
+    "instance-duty",
+    "scene-unmapped"
+   ],
+   "file": "66844.json"
+  },
+  {
+   "questId": 66845,
+   "name": "登峰造極的蠻神",
+   "level": 50,
+   "hub": "羅薇娜會館",
+   "blockers": [
+    "instance-duty",
+    "instance-duty",
+    "scene-unmapped"
+   ],
+   "file": "66845.json"
+  },
+  {
+   "questId": 66847,
+   "name": "投雪球的門道",
+   "level": 36,
+   "hub": "阿德內爾占星台",
+   "blockers": [
+    "capability-emote"
+   ],
+   "file": "66847.json"
+  },
+  {
+   "questId": 66958,
+   "name": "出售幻影的男人",
+   "level": 15,
+   "hub": "羅薇娜會館",
+   "blockers": [
+    "class-category-unmodelled"
+   ],
+   "file": "66958.json"
+  },
+  {
+   "questId": 66959,
+   "name": "一流的工具",
+   "level": 50,
+   "hub": "羅薇娜會館",
+   "blockers": [
+    "class-category-unmodelled"
+   ],
+   "file": "66959.json"
+  },
+  {
+   "questId": 67010,
+   "name": "希爾科斯塔",
+   "level": 50,
+   "hub": "聖寇伊納克調查地",
+   "blockers": [
+    "instance-duty",
+    "instance-duty",
+    "scene-order-dp"
+   ],
+   "file": "67010.json"
+  },
+  {
+   "questId": 67095,
+   "name": "英雄敘事詩：大迷宮之章",
+   "level": 50,
+   "hub": "第七天堂",
+   "blockers": [
+    "instance-duty"
+   ],
+   "file": "67095.json"
+  },
+  {
+   "questId": 67245,
+   "name": "古代亞拉戈文明的遺產",
+   "level": 50,
+   "hub": "第七天堂",
+   "blockers": [
+    "scene-order-dp",
+    "kill-unbound",
+    "kill-counter",
+    "kill-unbound",
+    "kill-unbound",
+    "kill-unbound",
+    "capability-hand-over-multi"
+   ],
+   "file": "67245.json"
+  }
+ ],
+ "overlaps": [
+  {
+   "questId": 65630,
+   "name": "禍起沙斯塔夏",
+   "ownerLane": "gap-unlock-1",
+   "evidence": "e27-gap-unlock-1/65630.json, held"
+  },
+  {
+   "questId": 65632,
+   "name": "聖堂中的陷阱",
+   "ownerLane": "gap-unlock-2",
+   "evidence": "register.json held (no file)"
+  },
+  {
+   "questId": 65893,
+   "name": "滴水之恩",
+   "ownerLane": "gap-unlock-1",
+   "evidence": "e27-gap-unlock-1/65893.json, held"
+  },
+  {
+   "questId": 65894,
+   "name": "挑戰未知的工匠",
+   "ownerLane": "gap-unlock-2",
+   "evidence": "register.json held (no file)"
+  },
+  {
+   "questId": 65896,
+   "name": "慈母手中物",
+   "ownerLane": "gap-unlock-2",
+   "evidence": "register.json held (no file)"
+  },
+  {
+   "questId": 65966,
+   "name": "古堡凶影",
+   "ownerLane": "gap-unlock-1",
+   "evidence": "e27-gap-unlock-1/65966.json, held"
+  },
+  {
+   "questId": 65967,
+   "name": "血染古神殿",
+   "ownerLane": "gap-unlock-2",
+   "evidence": "register.json held (no file)"
+  },
+  {
+   "questId": 66515,
+   "name": "調查澤梅爾要塞",
+   "ownerLane": "gap-unlock-2",
+   "evidence": "e27-gap-unlock-2/66515.json, held"
+  },
+  {
+   "questId": 66677,
+   "name": "神秘地圖",
+   "ownerLane": "gap-unlock-1",
+   "evidence": "e27-gap-unlock-1/66677.json, held"
+  },
+  {
+   "questId": 66751,
+   "name": "食人莊園",
+   "ownerLane": "gap-data-2",
+   "evidence": "e27-gap-data-2/66751.json (also gap-data-3 register, gap-unlock-2 covered)"
+  },
+  {
+   "questId": 66752,
+   "name": "逝於銅鈴銅山",
+   "ownerLane": "gap-unlock-1",
+   "evidence": "e27-gap-unlock-1/66752.json, register"
+  },
+  {
+   "questId": 66946,
+   "name": "挑戰日影地修練所",
+   "ownerLane": "gap-unlock-1",
+   "evidence": "e27-gap-unlock-1/66946.json, held"
+  },
+  {
+   "questId": 66947,
+   "name": "再次陷入困境的盟友",
+   "ownerLane": "gap-unlock-2",
+   "evidence": "e27-gap-unlock-2/66947.json, held"
+  },
+  {
+   "questId": 67061,
+   "name": "夙願得償",
+   "ownerLane": "gap-unlock-2",
+   "evidence": "register.json held (no file)"
+  },
+  {
+   "questId": 67062,
+   "name": "霧過天晴破艦島",
+   "ownerLane": "gap-unlock-1",
+   "evidence": "e27-gap-unlock-1/67062.json, held"
+  }
+ ],
+ "counts": {
+  "inventory": 91,
+  "defined": 76,
+  "registrable": 21,
+  "held": 55,
+  "overlapOtherLane": 15
+ }
+}

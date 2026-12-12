@@ -1,0 +1,6 @@
+// scratch-only: args[0] = project root (scratch tree), args[1] = empty save dir in scratch
+int n = 0, fails = 0;
+void Check(bool ok, string what) { n++; if (!ok) fails++; Console.WriteLine((ok ? "PASS " : "FAIL ") + what); }
+Reimagined.OriginalFront.E27.GatheringWireChecks.Run(args[0], args[1], Check);
+Console.WriteLine($"E27-GATHER CHECKS {n - fails}/{n}");
+return fails == 0 ? 0 : 1;

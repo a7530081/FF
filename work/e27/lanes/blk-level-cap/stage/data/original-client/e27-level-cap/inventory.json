@@ -1,0 +1,469 @@
+{
+ "schema": "e27-level-cap-inventory/1",
+ "lane": "blk-level-cap",
+ "summary": "src/Reimagined.Combat has no literal level-50 cap; its caps are implicit (data tables that stop at 50 and clamp, and kits/strategies that exist only for the 19 ARR classes and jobs). The rules career cap is already 100 (RunService). The literal 50s are in OriginalFront (4 clamps), PlayerStatPipeline (slope), level_packets.py and build_playable_e25d.py.",
+ "code": [
+  {
+   "file": "src/Reimagined.OriginalFront/Program.cs",
+   "pattern": "var lvl = Math\\.Clamp\\(career\\.Progress\\.TryGetValue\\(job, out var jp\\) \\? jp\\.Level : 1, 1, 50\\);",
+   "kind": "code",
+   "note": "player stat level clamped to 50 (PlayerStats packet / stat pipeline)",
+   "lines": [
+    2957
+   ]
+  },
+  {
+   "file": "src/Reimagined.OriginalFront/Program.cs",
+   "pattern": "lvl = Math\\.Clamp\\(fieldRun\\.PermanentLevelAtEntry, 1, 50\\);",
+   "kind": "code",
+   "note": "field actor stat level clamped to 50",
+   "lines": [
+    2959
+   ]
+  },
+  {
+   "file": "src/Reimagined.OriginalFront/Program.cs",
+   "pattern": "^\\s*lvl = Math\\.Clamp\\(lvl, 1, 50\\);",
+   "kind": "code",
+   "note": "companion stat level clamped to 50",
+   "lines": [
+    3039
+   ]
+  },
+  {
+   "file": "src/Reimagined.OriginalFront/Program.cs",
+   "pattern": "var job = run\\.JobId; var lvl = Math\\.Clamp\\(run\\.PermanentLevelAtEntry, 1, 50\\);",
+   "kind": "code",
+   "note": "food VIT HP level clamped to 50",
+   "lines": [
+    3064
+   ]
+  },
+  {
+   "file": "src/Reimagined.Server/PlayerStatPipeline.cs",
+   "pattern": "var slope = tanks\\.Contains\\(job\\) && level >= 50 \\? 56\\.0 : 75\\.0;",
+   "kind": "code",
+   "note": "fATK slope: 56/75 are the Lv50 values only; the T3 reference changes both from Lv60 (91/114 ... 190/237, level-mods.json)",
+   "lines": [
+    196
+   ]
+  },
+  {
+   "file": "src/Reimagined.Server/PlayerStatPipeline.cs",
+   "pattern": "highest listed level &lt;= the asked level \\(1, 5, 10 \\.\\.\\. 50\\)",
+   "kind": "code",
+   "note": "recommended gear sets only to Lv50 (items/starter-and-progression.json levels)",
+   "lines": [
+    222
+   ]
+  },
+  {
+   "file": "src/Reimagined.Server/PlayerStatPipeline.cs",
+   "pattern": "level <= kr\\.Length \\? kr\\[level - 1\\] : 0",
+   "kind": "code",
+   "note": "reference damage per potency k: 50-entry arrays in level-health.json; above 50 the scale falls back to 1",
+   "lines": [
+    67,
+    207
+   ]
+  },
+  {
+   "file": "src/Reimagined.Runs/ClientQuests.cs",
+   "pattern": "ExpToNext\\[Math\\.Clamp\\(playerLevel, 1, ExpToNext\\.Length\\) - 1\\]",
+   "kind": "code",
+   "note": "quest EXP clamps to the 60 rows of quest-exp.json",
+   "lines": [
+    275
+   ]
+  },
+  {
+   "file": "src/Reimagined.Runs/RunService.cs",
+   "pattern": "qx\\.ExpToNext\\[Math\\.Clamp\\(lvl, 1, qx\\.ExpToNext\\.Length\\) - 1\\]",
+   "kind": "code",
+   "note": "instance EXP conversion clamps to the 60 rows of quest-exp.json",
+   "lines": [
+    237
+   ]
+  },
+  {
+   "file": "src/Reimagined.Runs/RunService.cs",
+   "pattern": "while \\(progress\\.Level < 100 && progress\\.Experience >= CareerExperienceToNext\\(progress\\.Level\\)\\)",
+   "kind": "code-ok",
+   "note": "the rules career cap is already 100 (project curve 100 x level); not a cap-50 site",
+   "lines": [
+    842
+   ]
+  },
+  {
+   "file": "src/Reimagined.Combat/MonsterLevelScale.cs",
+   "pattern": "g\\[Math\\.Clamp\\(level, 1, g\\.Length\\) - 1\\]",
+   "kind": "code",
+   "note": "player damage growth g(L) clamps to the 50 rows of monster-hp-v3.json maxHpByLevel",
+   "lines": [
+    14
+   ]
+  },
+  {
+   "file": "src/Reimagined.Server/FieldMonsterHp.cs",
+   "pattern": "health\\[Math\\.Clamp\\(level, 1, health\\.Length\\) - 1\\]",
+   "kind": "code-ok",
+   "note": "field monster HP reads monster-hp-v2.json (100 rows: levels51to100 present); v3 (50 rows) is the one in use by g(L): check which file the host loads",
+   "lines": [
+    27
+   ]
+  },
+  {
+   "file": "src/Reimagined.Combat/JobResources.cs",
+   "pattern": "actor\\.PermanentLevel >= 35 \\? 3 : actor\\.PermanentLevel >= 20 \\? 2 : 1",
+   "kind": "code-ok",
+   "note": "BLM element maximum fallback (20/35, Trait 458/459); only used when the kit has no elementalMaximumByLevel",
+   "lines": [
+    19
+   ]
+  },
+  {
+   "file": "work/original-client-run/level_packets.py",
+   "pattern": "def add_exp\\(level, exp, gained, max_level=50\\):",
+   "kind": "code",
+   "note": "front EXP bar cap 50",
+   "lines": [
+    75
+   ]
+  },
+  {
+   "file": "work/original-client-run/level_packets.py",
+   "pattern": "def thm_actions_by_level\\(max_level=50, include_role=True\\):",
+   "kind": "code",
+   "note": "THM hotbar/actions to 50",
+   "lines": [
+    193
+   ]
+  },
+  {
+   "file": "work/original-client-run/level_packets.py",
+   "pattern": "def actions_by_level\\(abbr, max_level=50, include_role=True\\):",
+   "kind": "code",
+   "note": "per-job actions to 50",
+   "lines": [
+    216
+   ]
+  },
+  {
+   "file": "work/original-client-run/level_packets.py",
+   "pattern": "for lv in range\\(1, 51\\):",
+   "kind": "generator",
+   "note": "thm-progression.json levels generated 1..50 only (MAIN from Sapphire 1..50)",
+   "lines": [
+    248
+   ]
+  },
+  {
+   "file": "work/original-client-run/level_packets.py",
+   "pattern": "if not \\(1 <= r\\['ClassJobLevel'\\] <= 50\\)",
+   "kind": "generator",
+   "note": "thm-progression actions 1..50",
+   "lines": [
+    275
+   ]
+  },
+  {
+   "file": "work/e25d/tools/build_playable_e25d.py",
+   "pattern": "^MAX_LEVEL = 50$",
+   "kind": "generator",
+   "note": "playable quest list cap (c5-*-jobs blocker level-above-list-cap)",
+   "lines": [
+    80
+   ]
+  }
+ ],
+ "data": [
+  {
+   "file": "data/original-client/level-health.json",
+   "pointer": "levelHp",
+   "kind": "len",
+   "value": 50
+  },
+  {
+   "file": "data/original-client/level-health.json",
+   "pointer": "levelMain",
+   "kind": "len",
+   "value": 50
+  },
+  {
+   "file": "data/original-client/level-health.json",
+   "pointer": "levelSub",
+   "kind": "len",
+   "value": 50
+  },
+  {
+   "file": "data/original-client/level-health.json",
+   "pointer": "hpPerVit/tank",
+   "kind": "len",
+   "value": 50
+  },
+  {
+   "file": "data/original-client/level-health.json",
+   "pointer": "originalDamagePerPotency/k/BLM",
+   "kind": "len",
+   "value": 50
+  },
+  {
+   "file": "data/original-client/level-health.json",
+   "pointer": "originalDamagePerPotency/weaponDamage/BLM",
+   "kind": "len",
+   "value": 50
+  },
+  {
+   "file": "data/original-client/level-health.json",
+   "pointer": "maxHp",
+   "kind": "keys",
+   "value": 19
+  },
+  {
+   "file": "data/original-client/monster-hp-v3.json",
+   "pointer": "maxHpByLevel",
+   "kind": "len",
+   "value": 50
+  },
+  {
+   "file": "data/original-client/monster-hp-v2.json",
+   "pointer": "maxHpByLevel",
+   "kind": "len",
+   "value": 100
+  },
+  {
+   "file": "data/original-client/quests/quest-exp.json",
+   "pointer": "expToNext",
+   "kind": "len",
+   "value": 60
+  },
+  {
+   "file": "data/original-client/thm-progression.json",
+   "pointer": "levelRange",
+   "kind": "value",
+   "value": [
+    1,
+    50
+   ]
+  },
+  {
+   "file": "data/original-client/thm-progression.json",
+   "pointer": "levels",
+   "kind": "len",
+   "value": 50
+  },
+  {
+   "file": "data/original-client/thm-progression.json",
+   "pointer": "classJobs",
+   "kind": "keys",
+   "value": 19
+  },
+  {
+   "file": "data/original-client/trait-damage.json",
+   "pointer": "jobs",
+   "kind": "keys",
+   "value": 7
+  },
+  {
+   "file": "data/original-client/items/starter-and-progression.json",
+   "pointer": "levels",
+   "kind": "value",
+   "value": [
+    1,
+    5,
+    10,
+    15,
+    20,
+    25,
+    30,
+    35,
+    40,
+    45,
+    50
+   ]
+  }
+ ],
+ "coverage": {
+  "curated kits": {
+   "files": 19,
+   "jobs": [
+    "ACN",
+    "ARC",
+    "BLM",
+    "BRD",
+    "CNJ",
+    "DRG",
+    "GLA",
+    "LNC",
+    "MNK",
+    "MRD",
+    "NIN",
+    "PGL",
+    "PLD",
+    "ROG",
+    "SCH",
+    "SMN",
+    "THM",
+    "WAR",
+    "WHM"
+   ]
+  },
+  "strategies": {
+   "files": 19,
+   "jobs": [
+    "ACN",
+    "ARC",
+    "BLM",
+    "BRD",
+    "CNJ",
+    "DRG",
+    "GLA",
+    "LNC",
+    "MNK",
+    "MRD",
+    "NIN",
+    "PGL",
+    "PLD",
+    "ROG",
+    "SCH",
+    "SMN",
+    "THM",
+    "WAR",
+    "WHM"
+   ],
+   "maxToLevel": {
+    "ACN": 100,
+    "ARC": 100,
+    "BLM": 100,
+    "BRD": 100,
+    "CNJ": 100,
+    "DRG": 100,
+    "GLA": 100,
+    "LNC": 100,
+    "MNK": 100,
+    "MRD": 100,
+    "NIN": 100,
+    "PGL": 100,
+    "PLD": 100,
+    "ROG": 100,
+    "SCH": 100,
+    "SMN": 100,
+    "THM": 100,
+    "WAR": 100,
+    "WHM": 100
+   }
+  },
+  "spec-rotations": {
+   "files": 19,
+   "jobs": [
+    "ACN",
+    "ARC",
+    "BLM",
+    "BRD",
+    "CNJ",
+    "DRG",
+    "GLA",
+    "LNC",
+    "MNK",
+    "MRD",
+    "NIN",
+    "PGL",
+    "PLD",
+    "ROG",
+    "SCH",
+    "SMN",
+    "THM",
+    "WAR",
+    "WHM"
+   ],
+   "maxToLevel": {
+    "ACN": 100,
+    "ARC": 100,
+    "BLM": 100,
+    "BRD": 100,
+    "CNJ": 100,
+    "DRG": 100,
+    "GLA": 100,
+    "LNC": 100,
+    "MNK": 100,
+    "MRD": 100,
+    "NIN": 100,
+    "PGL": 100,
+    "PLD": 100,
+    "ROG": 100,
+    "SCH": 100,
+    "SMN": 100,
+    "THM": 100,
+    "WAR": 100,
+    "WHM": 100
+   }
+  },
+  "progression": {
+   "files": 10,
+   "jobs": [
+    "ACN",
+    "ARC",
+    "CNJ",
+    "GLA",
+    "LATER-JOBS",
+    "LNC",
+    "MRD",
+    "PGL",
+    "ROG",
+    "THM"
+   ],
+   "levelRange": {
+    "ACN": [
+     1,
+     50
+    ],
+    "ARC": [
+     1,
+     50
+    ],
+    "CNJ": [
+     1,
+     50
+    ],
+    "GLA": [
+     1,
+     50
+    ],
+    "later-jobs": null,
+    "LNC": [
+     1,
+     50
+    ],
+    "MRD": [
+     1,
+     50
+    ],
+    "PGL": [
+     1,
+     50
+    ],
+    "ROG": [
+     1,
+     50
+    ],
+    "THM": [
+     1,
+     50
+    ]
+   }
+  },
+  "jobsWithoutCuratedKit": [
+   "AST",
+   "DNC",
+   "DRK",
+   "GNB",
+   "MCH",
+   "PCT",
+   "RDM",
+   "RPR",
+   "SAM",
+   "SGE",
+   "VPR"
+  ]
+ }
+}

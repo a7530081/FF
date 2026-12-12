@@ -1,0 +1,14 @@
+{
+  "system": "mounts",
+  "queued_for_integration": false,
+  "default_off": true,
+  "switches": ["OF_MOUNTS", "OF_WATER_RELEASE_PARTY_MOUNTS"],
+  "files": ["tools/systems_pack/mounts/mount_rules.py", "tools/systems_pack/mounts/test_mount_rules.py", "tools/systems_pack/mounts/ENTRY-SPEC.md"],
+  "requires_first": [
+    "work/codex/systems/handoff/default-off/teleport.patch (same RunService.Travel.cs / Travel.Checks files; apply order teleport -> mounts)",
+    "work/codex/systems/handoff/default-off/mounts.patch (Water overload with releasePartyMounts)",
+    "TravelHost.cs:121 passes the flag from OF_WATER_RELEASE_PARTY_MOUNTS",
+    "client check of ACS 915 / AC 930 / Mount 814 on a live session (docs/original-client-travel-packets.md section 5)"
+  ],
+  "tests": ["python -I -B -X utf8 tools/systems_pack/mounts/test_mount_rules.py"]
+}

@@ -1,0 +1,593 @@
+{
+ "schema": "e27-lane-register/1",
+ "lane": "gap-unlock-2",
+ "enabled": false,
+ "selection": {
+  "rule": "work/codex/arr-base/quest-status.json reason contains \"not an MSQ or class/job quest\"; sorted by questId; index % 2 == 1 (INFERRED: the file has no group field)",
+  "ids": [
+   65632,
+   65894,
+   65896,
+   65967,
+   66211,
+   66236,
+   66238,
+   66406,
+   66515,
+   66572,
+   66665,
+   66667,
+   66669,
+   66672,
+   66718,
+   66751,
+   66925,
+   66947,
+   67061,
+   67096
+  ]
+ },
+ "switch": "none: data only; nothing reads data/original-client/quests/e27-gap-unlock-2/",
+ "servedCapabilitiesAtBuild": [
+  "cutscene",
+  "guild-join",
+  "hand-over",
+  "scene-zone-move"
+ ],
+ "register": [],
+ "registerNote": "No quest is registered for play. The four candidates need no capability beyond the served ones but still lack a consumer for their unlock effect and (66925, 66947) a reachable prerequisite 70058.",
+ "candidates": [
+  {
+   "questId": 66406,
+   "name": "古神殿的陰影",
+   "level": 47,
+   "definition": "66406.json",
+   "requiresCapabilities": [],
+   "previous": [],
+   "previousInPlayable": [],
+   "unlocks": {
+    "cfc": 10,
+    "name": "神靈聖域放浪神古神殿"
+   },
+   "status": "CANDIDATE",
+   "open": [
+    {
+     "code": "unlock-consumer",
+     "label": "OPEN",
+     "detail": "the pending instance-content-unlock has no reader (ClientDuties.cs:34 reads unlock.msqQuest only)"
+    }
+   ]
+  },
+  {
+   "questId": 66515,
+   "name": "調查澤梅爾要塞",
+   "level": 41,
+   "definition": "66515.json",
+   "requiresCapabilities": [],
+   "previous": [],
+   "previousInPlayable": [],
+   "unlocks": {
+    "cfc": 13,
+    "name": "山中戰線澤梅爾要塞"
+   },
+   "status": "CANDIDATE",
+   "open": [
+    {
+     "code": "unlock-consumer",
+     "label": "OPEN",
+     "detail": "the pending instance-content-unlock has no reader (ClientDuties.cs:34 reads unlock.msqQuest only)"
+    }
+   ]
+  },
+  {
+   "questId": 66925,
+   "name": "腐朽魔都",
+   "level": 50,
+   "definition": "66925.json",
+   "requiresCapabilities": [],
+   "previous": [
+    70058
+   ],
+   "previousInPlayable": [
+    false
+   ],
+   "unlocks": {
+    "cfc": 22,
+    "name": "腐壞遺跡無限城市街古跡"
+   },
+   "status": "CANDIDATE",
+   "open": [
+    {
+     "code": "unlock-consumer",
+     "label": "OPEN",
+     "detail": "the pending instance-content-unlock has no reader (ClientDuties.cs:34 reads unlock.msqQuest only)"
+    },
+    {
+     "code": "prerequisite",
+     "label": "OPEN",
+     "detail": "previous quest [70058] is in definitions-e25d but not in playable.json"
+    },
+    {
+     "code": "scene-map",
+     "label": "OPEN",
+     "detail": "sceneDispatch speaker-join / join confidence: the report step has two interactions (scene 3 completes, scene 4 does not); measure which scene the client plays"
+    }
+   ]
+  },
+  {
+   "questId": 66947,
+   "name": "再次陷入困境的盟友",
+   "level": 50,
+   "definition": "66947.json",
+   "requiresCapabilities": [],
+   "previous": [
+    70058
+   ],
+   "previousInPlayable": [
+    false
+   ],
+   "unlocks": {
+    "cfc": 20,
+    "name": "紛爭要地布雷福洛克斯野營地"
+   },
+   "status": "CANDIDATE",
+   "open": [
+    {
+     "code": "unlock-consumer",
+     "label": "OPEN",
+     "detail": "the pending instance-content-unlock has no reader (ClientDuties.cs:34 reads unlock.msqQuest only)"
+    },
+    {
+     "code": "prerequisite",
+     "label": "OPEN",
+     "detail": "previous quest [70058] is in definitions-e25d but not in playable.json"
+    },
+    {
+     "code": "scene-map",
+     "label": "OPEN",
+     "detail": "sceneDispatch speaker-join / join confidence: the report step has two interactions (scene 3 completes, scene 4 does not); measure which scene the client plays"
+    }
+   ]
+  }
+ ],
+ "held": [
+  {
+   "questId": 65632,
+   "name": "聖堂中的陷阱",
+   "class": "instance-entry (hard Kan'n sanctuary)",
+   "requiresCapabilities": [
+    "instance-duty"
+   ],
+   "previous": [
+    70058
+   ],
+   "duties": {
+    "INSTANCEDUNGEON0": "甦醒遺跡喀恩埋沒聖堂"
+   },
+   "questSheetInstanceContent": [
+    "古代遺跡喀恩埋沒聖堂"
+   ],
+   "needs": [
+    "instance-duty: quest-driven duty entry for CFC 26 (steps seq 3 and 4 are both instance-entry with the same journal text; whether two clears or one is OPEN)",
+    "prerequisite 70058 (final 2.0 MSQ quest) is not in playable.json"
+   ],
+   "unlockEvidence": "scene 5 (talk 比比姆, seq 2) plays ScreenImage 252 + LogMessage 3702 with no condition (MEASURED-static script); text of 3702 = the Content Finder gained new content (MEASURED sheet). CFC 26 has UnlockQuest 0 and the quest has no InstanceContentUnlock: the unlock of CFC 26 by this scene is INFERRED from the message",
+   "open": [
+    {
+     "code": "duty-conflict",
+     "label": "OPEN",
+     "detail": "Quest.InstanceContent[0] = 9 (古代遺跡喀恩埋沒聖堂, normal) but script INSTANCEDUNGEON0 = 26 (甦醒遺跡喀恩埋沒聖堂) and the journal text names 甦醒遺跡: which duty credits the step is not decided by any local source"
+    }
+   ],
+   "shortestMeasurement": [
+    "with 70058 done and the quest at seq 2: talk to 比比姆 (territory 146) and watch whether the client plays ScreenImage 252 and shows LogMessage 3702, then open the Content Finder and look for 甦醒遺跡喀恩埋沒聖堂; then clear it and record the packet that advances seq 3 -> 4 -> 255"
+   ]
+  },
+  {
+   "questId": 65967,
+   "name": "血染古神殿",
+   "class": "instance-entry (hard 放浪神古神殿)",
+   "requiresCapabilities": [
+    "instance-duty"
+   ],
+   "previous": [
+    70058
+   ],
+   "duties": {
+    "INSTANCEDUNGEON0": "武裝聖域放浪神古神殿"
+   },
+   "questSheetInstanceContent": [
+    "神靈聖域放浪神古神殿"
+   ],
+   "needs": [
+    "instance-duty: quest-driven duty entry for CFC 30 (武裝聖域放浪神古神殿)",
+    "prerequisite 70058 not in playable.json",
+    "the sibling unlock quest 66406 (CFC 10) is a candidate of this lane"
+   ],
+   "unlockEvidence": "scene 5 (seq 2 talk with 阿巴濟・恰巴濟) plays ScreenImage 265 + LogMessage 3702-class message (define LOG_MESSAGE_ADD_NEW_CONTENT_TO_CF has no value in the decoded script: the message row is OPEN); CFC 30 UnlockQuest 0",
+   "open": [
+    {
+     "code": "duty-conflict",
+     "label": "OPEN",
+     "detail": "Quest.InstanceContent[0] = 10 (神靈聖域放浪神古神殿) vs script INSTANCEDUNGEON0 = 30 (武裝聖域放浪神古神殿)"
+    },
+    {
+     "code": "log-message-row",
+     "label": "OPEN",
+     "detail": "LOG_MESSAGE_ADD_NEW_CONTENT_TO_CF is a define without a value in the decoded script"
+    }
+   ],
+   "shortestMeasurement": [
+    "at seq 2 talk to the scene-5 actor and record the LogMessage row the client shows; enter CFC 30 from the Content Finder and note whether the quest step is credited"
+   ]
+  },
+  {
+   "questId": 67061,
+   "name": "夙願得償",
+   "class": "instance-entry (hard 激戰城塞石衛塔)",
+   "requiresCapabilities": [
+    "instance-duty"
+   ],
+   "previous": [
+    70058
+   ],
+   "duties": {
+    "INSTANCEDUNGEON0": "激戰城塞石衛塔"
+   },
+   "questSheetInstanceContent": [],
+   "needs": [
+    "instance-duty: quest-driven entry for CFC 25 激戰城塞石衛塔",
+    "prerequisite 70058 not in playable.json"
+   ],
+   "unlockEvidence": "scene 4 plays ScreenImage 224 + LogMessage 3702 (no condition); CFC 25 UnlockQuest 0, no InstanceContentUnlock (INFERRED unlock by message)",
+   "open": [],
+   "shortestMeasurement": [
+    "at seq 2 (talk 納特朗) watch ScreenImage 224 / LogMessage 3702, then check the Content Finder for CFC 25"
+   ]
+  },
+  {
+   "questId": 66665,
+   "name": "來自北方的協助請求（雙蛇黨）",
+   "class": "instance-entry (Grand Company, 雙蛇黨)",
+   "requiresCapabilities": [
+    "instance-duty"
+   ],
+   "previous": [],
+   "duties": {
+    "INSTANCEDUNGEON0": "山中戰線澤梅爾要塞"
+   },
+   "grandCompany": 2,
+   "needs": [
+    "grand-company membership + rank 7 gate (see open-grand-company lane: gc-table.json gcGatedQuests, rank quests 66664/5/6)",
+    "instance-duty entry for CFC 13 (unlocked by 66515, a candidate of this lane)",
+    "Quest.CurrencyRewardCount 1265 (MEASURED; the currency item is INFERRED to be the company seal, item 21) has no grant path"
+   ],
+   "open": [
+    {
+     "code": "gc-state",
+     "label": "OPEN",
+     "detail": "no Grand Company membership/rank state exists (open-grand-company STATUS gap 1)"
+    }
+   ],
+   "shortestMeasurement": [
+    "as a rank 7 member of the matching company, accept at the officer, talk to 奧菲麗 (territory 155) and enter CFC 13; record the duty-entry packet and the seal grant on report"
+   ]
+  },
+  {
+   "questId": 66667,
+   "name": "黃金谷掃蕩作戰（黑渦團）",
+   "class": "instance-entry (Grand Company, 黑渦團)",
+   "requiresCapabilities": [
+    "instance-duty"
+   ],
+   "previous": [
+    66664
+   ],
+   "duties": {
+    "INSTANCEDUNGEON0": "毒霧洞窟黃金谷"
+   },
+   "grandCompany": 1,
+   "needs": [
+    "grand-company membership + rank 8 gate (open-grand-company lane)",
+    "instance-duty entry for CFC 5 毒霧洞窟黃金谷",
+    "Quest.CurrencyRewardCount 1366 (MEASURED; currency item INFERRED = company seal, item 20) has no grant path"
+   ],
+   "open": [
+    {
+     "code": "gc-state",
+     "label": "OPEN",
+     "detail": "no Grand Company state"
+    }
+   ],
+   "shortestMeasurement": [
+    "as rank 8 黑渦團: accept, talk to 威廉姆斯 (155), enter CFC 5, report; record the entry packet and seal grant"
+   ]
+  },
+  {
+   "questId": 66669,
+   "name": "黃金谷掃蕩作戰（不滅隊）",
+   "class": "instance-entry (Grand Company, 不滅隊)",
+   "requiresCapabilities": [
+    "instance-duty"
+   ],
+   "previous": [
+    66666
+   ],
+   "duties": {
+    "INSTANCEDUNGEON0": "毒霧洞窟黃金谷"
+   },
+   "grandCompany": 3,
+   "needs": [
+    "grand-company membership + rank 8 gate (open-grand-company lane)",
+    "instance-duty entry for CFC 5 毒霧洞窟黃金谷",
+    "Quest.CurrencyRewardCount 1366 (MEASURED; currency item INFERRED = company seal, item 22)"
+   ],
+   "open": [
+    {
+     "code": "gc-state",
+     "label": "OPEN",
+     "detail": "no Grand Company state"
+    }
+   ],
+   "shortestMeasurement": [
+    "as rank 8 不滅隊: same as 66667 with the 不滅隊 officer 斯威夫特"
+   ]
+  },
+  {
+   "questId": 65894,
+   "name": "挑戰未知的工匠",
+   "class": "relic chain (黃道武器, Zodiac)",
+   "requiresCapabilities": [
+    "instance-duty",
+    "hand-over-multi"
+   ],
+   "previous": [
+    65892
+   ],
+   "duties": {
+    "INSTANCEDUNGEON0": "毒霧洞窟黃金谷",
+    "INSTANCEDUNGEON1": "惡靈府邸靜語莊園",
+    "INSTANCEDUNGEON2": "腐壞遺跡無限城市街古跡",
+    "INSTANCEDUNGEON3": "逆轉要害沙斯塔夏溶洞"
+   },
+   "items": {
+    "tradeItems": {
+     "9542": "亞拉戈樹脂",
+     "9512": "高質的研缽",
+     "9513": "高質的缽杵",
+     "9539": "大炎獸核心",
+     "9540": "靈峰泉水"
+    },
+    "eventItems": {
+     "2001532": "黃輝石",
+     "2001533": "虛無魔布",
+     "2001534": "無限城紙片",
+     "2001535": "蒼茫玉"
+    },
+    "label": "MEASURED (Quest.QuestParams RITEMn / ITEMn rows, Item and EventItem sheets, names verbatim)"
+   },
+   "needs": [
+    "instance-duty for 4 duties, each yielding a quest event item (ITEM0..3)",
+    "multi-item NpcTrade hand-over (steps 1, 3, 5, 6 deliver several items; trade-multi.json is the existing route)",
+    "relic chain 65892.. (黃道武器 start quest) not in playable.json",
+    "reward item 9507 (Quest.Reward[0]) a relic stage"
+   ],
+   "open": [
+    {
+     "code": "duty-item-drop",
+     "label": "OPEN",
+     "detail": "how an event item is granted on duty clear (ITEMn <-> INSTANCEDUNGEONn pairing is by index in the script: MEASURED-static; the grant packet is OPEN)"
+    }
+   ],
+   "shortestMeasurement": [
+    "hand the first set to 蓋丁・斯塔 (156), enter CFC 5 and record how ITEM0 is granted at the final boss/chest"
+   ]
+  },
+  {
+   "questId": 65896,
+   "name": "慈母手中物",
+   "class": "relic chain (黃道武器, Zodiac)",
+   "requiresCapabilities": [
+    "instance-duty",
+    "hand-over-multi"
+   ],
+   "previous": [
+    65892,
+    66676
+   ],
+   "duties": {
+    "INSTANCEDUNGEON0": "邪教駐地無限城古堡",
+    "INSTANCEDUNGEON1": "領航明燈天狼星燈塔",
+    "INSTANCEDUNGEON2": "慘劇靈殿塔姆・塔拉墓園",
+    "INSTANCEDUNGEON3": "激戰城塞石衛塔"
+   },
+   "items": {
+    "tradeItems": {
+     "9539": "大炎獸核心",
+     "9540": "靈峰泉水",
+     "9544": "黃銅壺",
+     "9516": "秘製鰻魚派",
+     "9517": "高質的古布料"
+    },
+    "eventItems": {
+     "2001540": "古城的秘寶",
+     "2001541": "燈塔的秘寶",
+     "2001542": "墓園的秘寶",
+     "2001543": "城塞的秘寶"
+    },
+    "label": "MEASURED (Quest.QuestParams RITEMn / ITEMn rows, Item and EventItem sheets, names verbatim)"
+   },
+   "needs": [
+    "instance-duty for 4 duties (14, 17, 24, 25) with event items",
+    "multi-item hand-over",
+    "prerequisites 65892 and 66676 not in playable.json",
+    "reward item 9509 (Quest.Reward[0])"
+   ],
+   "open": [
+    {
+     "code": "duty-item-drop",
+     "label": "OPEN",
+     "detail": "as 65894"
+    }
+   ],
+   "shortestMeasurement": [
+    "as 65894 with 布蘭格維茵 (156) and 艾爾德瓦因 (138)"
+   ]
+  }
+ ],
+ "retired": [
+  {
+   "questId": 66211,
+   "name": "挑戰沙斯塔夏之人",
+   "class": "retired-variant",
+   "issuerStart": 1034221,
+   "issuerName": "",
+   "issuerLocation": 0,
+   "successors": {
+    "sameNameRows": [
+     65781
+    ],
+    "questLockOfThis": [
+     65781
+    ],
+    "rowsLockingThis": [],
+    "sameNameRowsDetail": [
+     {
+      "questId": 65781,
+      "issuerStart": 1000972,
+      "issuerLocation": 1673081,
+      "previous": 66209
+     }
+    ]
+   },
+   "successor": 65781,
+   "successorLabel": "INFERRED (same Name row; QuestLock link)",
+   "decision": "no definition, no placement: the issuer ENpc has an empty name and no Level row, the ToDo text tells the player to abandon the quest and re-accept at the new giver (MEASURED text in definitions-e25d journalText)"
+  },
+  {
+   "questId": 66672,
+   "name": "南方堡死戰",
+   "class": "retired-variant",
+   "issuerStart": 1034221,
+   "issuerName": "",
+   "issuerLocation": 0,
+   "successors": {
+    "sameNameRows": [
+     69409
+    ],
+    "questLockOfThis": [],
+    "rowsLockingThis": [],
+    "sameNameRowsDetail": [
+     {
+      "questId": 69409,
+      "issuerStart": 1006646,
+      "issuerLocation": 4269938,
+      "previous": 69408
+     }
+    ]
+   },
+   "successor": 69409,
+   "successorLabel": "INFERRED (same Name row, same chain position)",
+   "decision": "no definition, no placement: the issuer ENpc has an empty name and no Level row, the ToDo text tells the player to abandon the quest and re-accept at the new giver (MEASURED text in definitions-e25d journalText)"
+  },
+  {
+   "questId": 66718,
+   "name": "埋沒聖堂的尋石之旅",
+   "class": "retired-variant",
+   "issuerStart": 1034221,
+   "issuerName": "",
+   "issuerLocation": 0,
+   "successors": {
+    "sameNameRows": [],
+    "questLockOfThis": [],
+    "rowsLockingThis": [],
+    "sameNameRowsDetail": []
+   },
+   "successor": null,
+   "successorLabel": "OPEN: no same-name row and no QuestLock link; the retired chain 66716/66718/66720/66721 has same-name successors 69412 (前往喪靈鐘), 67097 (斯拉佛伯恩的煩惱), 67098 (冒險者行會的委託) but none for 66718",
+   "decision": "no definition, no placement: the issuer ENpc has an empty name and no Level row, the ToDo text tells the player to abandon the quest and re-accept at the new giver (MEASURED text in definitions-e25d journalText)"
+  }
+ ],
+ "covered": [
+  {
+   "questId": 66236,
+   "name": "我的專屬陸行鳥（雙蛇黨）",
+   "by": [
+    "open-chocobo (register.json blockedQuests, unlock-quests.json)",
+    "gap-order-1 (held definition, order-dp pinned)"
+   ]
+  },
+  {
+   "questId": 66238,
+   "name": "我的專屬陸行鳥（不滅隊）",
+   "by": [
+    "open-chocobo (register.json blockedQuests)",
+    "gap-order-3 (register.json)"
+   ]
+  },
+  {
+   "questId": 67096,
+   "name": "培育陸行鳥的秘訣",
+   "by": [
+    "open-chocobo (register.json blockedQuests, unlock-quests.json)"
+   ]
+  },
+  {
+   "questId": 66572,
+   "name": "賢者行軍行動",
+   "by": [
+    "gap-data-1 (66572.json, status superseded by 70057)"
+   ]
+  },
+  {
+   "questId": 66751,
+   "name": "食人莊園",
+   "by": [
+    "gap-data-2 (66751.json, receiver EObj 2003023 Level 4515177 resolved)"
+   ]
+  }
+ ],
+ "systemSpec": [
+  {
+   "id": "S1",
+   "item": "side-quest duty unlock",
+   "detail": "Quest.InstanceContentUnlock (MEASURED) names the duty a plain talk quest unlocks: 66406 -> CFC 10, 66515 -> CFC 13, 66751 -> CFC 19 (gap-data-2), 66947 -> CFC 20, 66925 -> CFC 22. ClientDuties.cs:34 reads only duty.unlock.msqQuest.id and DutyHost.Unlocked (DutyHost.cs:66-69) tests one quest id in QuestsSeen. Needed: an additional unlock quest list per duty (any-of), filled from these rows.",
+   "label": "MEASURED + spec"
+  },
+  {
+   "id": "S2",
+   "item": "duty files",
+   "detail": "data/original-client/duties has no cfc-5/9/10/13/14/19/20/22/25/26/28/30 (cfc-4 and 15 exist). Without a duty file the catalog cannot list the unlocked duty.",
+   "label": "MEASURED"
+  },
+  {
+   "id": "S3",
+   "item": "Content Finder itself",
+   "detail": "66406 and 66515 unlock the Content Finder when IsContentFinderUnlocked() == false (ScreenImage 91 + SystemTalk text, MEASURED-static). Where the client stores the unlocked flag is OPEN (docs/original-client-play.md 4264); PlayerSetup currently sends unlock links 1 and 4 only.",
+   "label": "MEASURED-static + OPEN"
+  },
+  {
+   "id": "S4",
+   "item": "unlock notification",
+   "detail": "ScreenImage rows 88 / 83 (UNLOCK_IMAGE_DUNGEON) and LogMessage 3702 are played by the quest scene itself when the front answers the reward scene; no server packet is known to be required (OPEN, not measured).",
+   "label": "MEASURED-static + OPEN"
+  },
+  {
+   "id": "S5",
+   "item": "retired variants",
+   "detail": "never offer 66211, 66672, 66718 (issuer ENpc 1034221 has no name or placement); 66572 likewise (gap-data-1).",
+   "label": "MEASURED"
+  },
+  {
+   "id": "S6",
+   "item": "duty-entry quests",
+   "detail": "65632 / 65967 / 67061 need the quest-driven duty entry and the clear credit (CFC 26 / 30 / 25), plus prerequisite 70058. The scene-5/4 ScreenImage + LogMessage at the middle talk step announces the Content Finder entry; the stored unlock is INFERRED.",
+   "label": "MEASURED-static + INFERRED"
+  }
+ ],
+ "merge": [
+  "1. For each candidate whose previous quests are served: append e27-gap-unlock-2/<id>.json to playable.json (drop the e27gu2 block if the loader rejects unknown keys).",
+  "2. Wire S1 before relying on the unlock: until then completing the quest unlocks nothing.",
+  "3. Rerun check_gap_unlock_2.py (it re-derives everything from the sheets)."
+ ]
+}

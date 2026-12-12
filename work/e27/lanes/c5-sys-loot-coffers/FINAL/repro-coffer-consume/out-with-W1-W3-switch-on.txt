@@ -1,0 +1,28 @@
+CASE A: full bag + full main-hand armoury, open the coffer of the clear (index -1 like op 383), free space, open again
+  fill bags 1479 x140: 
+  armoury main-hand filled with 100 x50
+  extra 1479 -> bag-full ; extra 100 -> bag-full
+  duty: duty: registered 4 天然要害沙斯塔夏溶洞 (4 players); queue pops at once (implementation_choice)
+  clear: {"type":"duty-result","ctx":3,"op":"event","accepted":true,"reason":null,"action":"award","cfc":4,"instance":1,"territory":1036,"state":"cleared","firstClear":true,"gil":400,"exp":0,"coffers":7}
+  grant 31423 key 4-1-0 -> False bag-full msg={"type":"inv-loot","source":"coffer","bnpcName":0,"accepted":false,"reason":"bag-full","drops":[{"item":31423,"qty":1}],"changed":[],"itemLevel":1,"gil":400}
+  duty: duty: coffer refused: bag-full
+  first coffer: {"type":"duty-result","ctx":4,"op":"coffer","accepted":false,"reason":"bag-full","action":"award","cfc":4,"instance":1,"territory":1036,"state":"cleared","items":[{"item":31423,"qty":1}]}
+  discard bag 0/0 -> True 
+  grant 31423 key 4-1-0 -> True  msg={"type":"inv-loot","source":"coffer","bnpcName":0,"accepted":true,"reason":null,"drops":[{"item":31423,"qty":1}],"changed":[{"c":0,"s":0,"item":31423,"qty":1,"hq":false,"cond":30000,"primary":true}],"itemLevel":1,"gil":400}
+  retry (index -1): {"type":"duty-result","ctx":5,"op":"coffer","accepted":true,"reason":null,"action":"award","cfc":4,"instance":1,"territory":1036,"state":"cleared","items":[{"item":31423,"qty":1}]}
+  duty: duty: coffer refused: already-opened
+  retry (index 0):  {"type":"duty-result","ctx":6,"op":"coffer","accepted":false,"reason":"already-opened","action":"none","cfc":4,"instance":1,"territory":1036,"state":"cleared"}
+  31423 owned count after: 1
+CASE B: second Sastasha run while owning 31423 (first id of pool row 93, Item.IsUnique col 21 = true)
+  duty: duty: registered 4 天然要害沙斯塔夏溶洞 (4 players); queue pops at once (implementation_choice)
+  clear: {"type":"duty-result","ctx":3,"op":"event","accepted":true,"reason":null,"action":"award","cfc":4,"instance":1,"territory":1036,"state":"cleared","firstClear":true,"gil":400,"exp":0,"coffers":7}
+  grant 31423 key 4-1-0 -> True  msg={"type":"inv-loot","source":"coffer","bnpcName":0,"accepted":true,"reason":null,"drops":[{"item":31423,"qty":1}],"changed":[{"c":3500,"s":0,"item":31423,"qty":1,"hq":false,"cond":30000,"primary":true}],"itemLevel":1,"gil":400}
+  run1 coffer: {"type":"duty-result","ctx":4,"op":"coffer","accepted":true,"reason":null,"action":"award","cfc":4,"instance":1,"territory":1036,"state":"cleared","items":[{"item":31423,"qty":1}]}
+  duty: duty: registered 4 天然要害沙斯塔夏溶洞 (4 players); queue pops at once (implementation_choice)
+  clear: {"type":"duty-result","ctx":3,"op":"event","accepted":true,"reason":null,"action":"award","cfc":4,"instance":2,"territory":1036,"state":"cleared","firstClear":false,"gil":0,"exp":0,"coffers":7}
+  grant 31423 key 4-2-0 -> False unique-already-owned msg={"type":"inv-loot","source":"coffer","bnpcName":0,"accepted":false,"reason":"unique-already-owned","drops":[{"item":31423,"qty":1}],"changed":[],"itemLevel":1,"gil":400}
+  duty: duty: coffer refused: unique-already-owned
+  run2 coffer: {"type":"duty-result","ctx":4,"op":"coffer","accepted":false,"reason":"unique-already-owned","action":"award","cfc":4,"instance":2,"territory":1036,"state":"cleared","items":[{"item":31423,"qty":1}]}
+  grant 2683 key 4-2-1 -> True  msg={"type":"inv-loot","source":"coffer","bnpcName":0,"accepted":true,"reason":null,"drops":[{"item":2683,"qty":1}],"changed":[{"c":3201,"s":0,"item":2683,"qty":1,"hq":false,"cond":30000,"primary":true}],"itemLevel":1,"gil":400}
+  run2 retry: {"type":"duty-result","ctx":5,"op":"coffer","accepted":true,"reason":null,"action":"award","cfc":4,"instance":2,"territory":1036,"state":"cleared","items":[{"item":2683,"qty":1}]}
+  31423 owned count: 1

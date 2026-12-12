@@ -1,0 +1,13 @@
+{
+ "lane": "c5-sys-achievements",
+ "status": "DEFAULT OFF; inert until the integrator wires a caller (HOOKS.md). Nothing in src/ or the front reads these files.",
+ "provides": [
+  {"id": "achievement-table", "path": "data/original-client/e27-sys-achievements/achievements.json", "kind": "static-data",
+   "content": "Achievement 3824 rows joined to Category/Kind/Title; 708 rows carry an armed rule (counter 8, classjob-level 262, quest-complete 361, quest-any 10, all-achievements 66, duty-clear 1)",
+   "builder": "data/original-client/e27-sys-achievements/build_achievements.py"},
+  {"id": "achievement-rules", "path": "work/original-client-run/e27_achievements_rules.py", "kind": "python-rules", "switch": "AchievementBook(enabled=False)",
+   "checker": "work/original-client-run/e27_achievements_check.py"}
+ ],
+ "requiresCapabilities": ["client achievement packets (none documented: OPEN)", "per-character persistence of AchievementBook.to_json()", "event feeds: kill, quest-complete, classjob-level, duty-clear"],
+ "sharedListsTouched": []
+}

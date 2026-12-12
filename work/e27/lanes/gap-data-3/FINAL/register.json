@@ -1,0 +1,248 @@
+{
+ "schema": "e27-gap-data-3-register/1",
+ "lane": "gap-data-3",
+ "enabled": false,
+ "note": "INERT: nothing reads this file. register[] is empty: every quest stays closed until the live checks pass. blocked[] lists the corrected definitions with their remaining open items.",
+ "selection": {
+  "source": "work/codex/arr-base/quest-status.json",
+  "rule": "status == OPEN and reason matches /have no scene mapping|has no BNpcName|has no placement|is not in the placement files|not placed/; sorted by id; index % 6 == 2",
+  "groupSize": 75,
+  "groupIds": [
+   65583,
+   65588,
+   65589,
+   65610,
+   65613,
+   65624,
+   65628,
+   65645,
+   65665,
+   65680,
+   65682,
+   65684,
+   65690,
+   65697,
+   65748,
+   65751,
+   65768,
+   65798,
+   65800,
+   65801,
+   65854,
+   65855,
+   65856,
+   65884,
+   65885,
+   65887,
+   65888,
+   65889,
+   65900,
+   65904,
+   65950,
+   65959,
+   65975,
+   65991,
+   65992,
+   65993,
+   65994,
+   66005,
+   66039,
+   66047,
+   66057,
+   66060,
+   66086,
+   66098,
+   66102,
+   66103,
+   66196,
+   66211,
+   66218,
+   66260,
+   66391,
+   66412,
+   66448,
+   66519,
+   66572,
+   66585,
+   66587,
+   66601,
+   66611,
+   66613,
+   66614,
+   66617,
+   66627,
+   66629,
+   66672,
+   66718,
+   66726,
+   66751,
+   66894,
+   66992,
+   66995,
+   69398,
+   69407,
+   70058,
+   70127
+  ],
+  "slice": [
+   65589,
+   65665,
+   65748,
+   65854,
+   65888,
+   65975,
+   66039,
+   66102,
+   66391,
+   66587,
+   66627,
+   66894,
+   70127
+  ]
+ },
+ "covered": [
+  {
+   "questId": 65854,
+   "by": "work/e27/lanes/class-MRD/01-data-e27-class-MRD.patch -> e27-class-MRD/65854.json; work/e27/lanes/job-WAR/job-WAR.patch -> e27-job-WAR/65854.json"
+  },
+  {
+   "questId": 65975,
+   "by": "work/e27/lanes/class-LNC/02-class-lnc-data.patch -> e27-class-LNC/65975.json"
+  },
+  {
+   "questId": 66102,
+   "by": "work/e27/lanes/class-PGL/class-pgl-data.patch -> e27-class-PGL/66102.json; work/e27/lanes/job-MNK/job-MNK.patch -> e27-job-MNK/66102.json"
+  },
+  {
+   "questId": 66587,
+   "by": "work/e27/lanes/job-WAR/job-WAR.patch -> e27-job-WAR/66587.json"
+  },
+  {
+   "questId": 66627,
+   "by": "work/e27/lanes/job-SMN/job-SMN-0001-quest-inventory.patch -> e27-job-SMN/66627.json"
+  }
+ ],
+ "register": [],
+ "blocked": [
+  {
+   "questId": 65589,
+   "name": "第四分隊的危機",
+   "level": 50,
+   "file": "e27-gap-data-3/65589.json",
+   "result": "partly resolved",
+   "capabilities": [
+    "event-enemies"
+   ],
+   "open": [
+    "seq 3/4 event-enemy spawn and counting (K2), capability event-enemies (not this lane)"
+   ],
+   "liveCheck": "quest 65589 seq 2: talk to 阿麗亞娜 (1009962, Level 5045511, 糾纏濕地林) and confirm scene 4 plays and seq -> 3; seq 4: read the nameplate of the enemy spawned at Level row 5045957 (expected 第六大隊魔導先鋒)"
+  },
+  {
+   "questId": 65665,
+   "name": "牢獄之影",
+   "level": 9,
+   "file": "e27-gap-data-3/65665.json",
+   "result": "resolved (INFERRED)",
+   "capabilities": [
+    "quest-battle"
+   ],
+   "open": [
+    "event action played before each rescue scene (EVENT_ACTION_SEARCH=1 vs EVENT_ACTION_=26)",
+    "quest battle seq 4 (capability quest-battle)"
+   ],
+   "liveCheck": "quest 65665 seq 2: talk to 膽怯的鬼哭隊隊員 (1000512, Level 1475678) and 剛毅的幻術士 (1000515): confirm scenes 4 and 13 play with the KIKOKUA / CONJURERA lines and UI8AL rises by 1 each; note the cast bar action id"
+  },
+  {
+   "questId": 65748,
+   "name": "月與影",
+   "level": 30,
+   "file": "e27-gap-data-3/65748.json",
+   "result": "resolved (INFERRED)",
+   "capabilities": [
+    "cutscene"
+   ],
+   "open": [],
+   "liveCheck": "quest 65748 seq 3: talk to 佩利姆・哈烏利姆 (1010607, Level 5327240) and confirm scene 8 (PERIMUHAURIMU + NINJA00212 lines) plays; seq 4: talk to 1010611 (Level 5327272, territory 139) and confirm cutscene jobnin30010 plays and seq -> 5"
+  },
+  {
+   "questId": 65888,
+   "name": "射向深淵的光",
+   "level": 25,
+   "file": "e27-gap-data-3/65888.json",
+   "result": "resolved (INFERRED)",
+   "capabilities": [
+    "hand-over",
+    "quest-battle"
+   ],
+   "open": [
+    "EObj 2001757 has no Level row and no EObjName text (placement OPEN; scene 20 is an empty handler)",
+    "quest battle 42 (capability quest-battle)",
+    "data/original-client/quest-battles/index.json records the QB 42 entry as seq 4 / 可可比格 / scene 15; this definition disagrees (seq 5 / 可可布奇 at 札爾神祠); the integrator decides"
+   ],
+   "liveCheck": "quest 65888 seq 4: hand the papers to 可可比格 and confirm the step ends after scene 14 without a battle prompt; seq 5: talk to 可可布奇 (1002310, Level 4009278, territory 145) and confirm the yes/no battle prompt for QB 42"
+  },
+  {
+   "questId": 66039,
+   "name": "奪回娜夏孔雀石！",
+   "level": 10,
+   "file": "e27-gap-data-3/66039.json",
+   "result": "resolved (INFERRED)",
+   "capabilities": [
+    "event-enemies"
+   ],
+   "open": [
+    "eobj-triggered spawn of the three ENEMY rows and the UI8AH count of 2 (capability eobj-interact / event-enemies, not this lane)"
+   ],
+   "liveCheck": "quest 66039 seq 1: interact with 礦石所在地 2001368 and read the nameplate of the spawned enemy (expected 棱柱礦爬蟲; the journal writes 稜柱)"
+  },
+  {
+   "questId": 66391,
+   "name": "永遠的海雄旅團",
+   "level": 33,
+   "file": "e27-gap-data-3/66391.json",
+   "result": "resolved (INFERRED)",
+   "capabilities": [
+    "cutscene",
+    "eobj-interact",
+    "event-npc"
+   ],
+   "open": [
+    "seq 3 per-hero flags (Sapphire UI8BH/BL/CH/CL) and the UI8AH todo count are reference only"
+   ],
+   "liveCheck": "quest 66391 seq 3: talk to 朗德內爾 (1006317) first and confirm scene 53 (「膽量」 line) plays, then again and confirm 54; seq 2: interact with 三大美味 2002598 and confirm 「吃光了」 (scene 27)"
+  },
+  {
+   "questId": 66894,
+   "name": "逝於海中的生命",
+   "level": 50,
+   "file": "e27-gap-data-3/66894.json",
+   "result": "open",
+   "capabilities": [
+    "event-enemies"
+   ],
+   "open": [
+    "seq 3 corpse scenes: 12/13 or 12-13/14-15 (all empty handlers); headScene left null with sceneCandidates",
+    "event action before the corpse scenes (EVENT_ACTION_PROCESS_MIDDLE=16 / _LONG=17)"
+   ],
+   "liveCheck": "quest 66894 seq 3: with our server sending scene 12 for 士兵的遺體 1008684 (Level 4628578) and 13 for 1008685 (Level 4628579), confirm the client plays each without error (empty handlers), UI8AL reaches 2 and seq -> 255; the official numbering itself cannot be observed on a local server"
+  },
+  {
+   "questId": 70127,
+   "name": "皇都伊修加爾德保衛戰",
+   "level": 50,
+   "file": "e27-gap-data-3/70127.json",
+   "result": "resolved (INFERRED)",
+   "capabilities": [
+    "cutscene",
+    "quest-battle"
+   ],
+   "open": [
+    "QuestBattle row 5063 is not in the local QuestBattle sheet; battle content (enemies 0 in quest-battles/index.json) OPEN",
+    "capability quest-battle",
+    "seq 2 -> 3 trigger: quest-battle result or the territory-enter scene 9"
+   ],
+   "liveCheck": "quest 70127 seq 1: talk to 馬瑟蘭 (1006454) and confirm the yes/no battle prompt (scene 2), then whether cutscene bosdra00010 (scene 3) plays before or after the zone move to 1068"
+  }
+ ]
+}

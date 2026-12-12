@@ -1,0 +1,105 @@
+--- a/work/quest-data/common.py
++++ b/pipeline/common.py
+@@ -4,0 +5 @@
++# E27 lane side-north: vendored copy of work/quest-data/common.py (repo working tree); only the marked lines differ (see PIPELINE-DIFF.txt). Paths come from E27SN_REPO / E27SN_OUT.
+@@ -7,0 +9 @@
++import os
+@@ -11 +13 @@
+-PROJECT = Path(__file__).resolve().parents[2]
++PROJECT = Path(os.environ.get("E27SN_REPO") or Path(__file__).resolve().parents[5])
+@@ -15 +17 @@
+-EXD = Path("D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd")
++EXD = Path(os.environ.get("E27SN_TC") or "D:/Download/FINAL FANTASY XIV TC") / "素材提取/named_tables/exd"
+--- a/work/quest-data/lua_hooks.py
++++ b/pipeline/lua_hooks.py
+@@ -6,0 +7 @@
++# E27 lane side-north: vendored copy of work/quest-data/lua_hooks.py (repo working tree); only the marked lines differ (see PIPELINE-DIFF.txt). Paths come from E27SN_REPO / E27SN_OUT.
+--- a/work/quest-data/scope.py
++++ b/pipeline/scope.py
+@@ -1,0 +2 @@
++# E27 lane side-north: vendored copy of work/quest-data/scope.py (repo working tree); only the marked lines differ (see PIPELINE-DIFF.txt). Paths come from E27SN_REPO / E27SN_OUT.
+--- a/work/quest-data/build_quest_steps.py
++++ b/pipeline/build_quest_steps.py
+@@ -10,0 +11 @@
++# E27 lane side-north: vendored copy of work/quest-data/build_quest_steps.py (repo working tree); only the marked lines differ (see PIPELINE-DIFF.txt). Paths come from E27SN_REPO / E27SN_OUT.
+--- a/work/lane-scenes/sapphire_ref.py
++++ b/pipeline/sapphire_ref.py
+@@ -4 +4,2 @@
+-import json, re, collections
++# E27 lane side-north: vendored copy of work/lane-scenes/sapphire_ref.py (repo working tree); only the marked lines differ (see PIPELINE-DIFF.txt). Paths come from E27SN_REPO / E27SN_OUT.
++import json, os, re, collections
+@@ -6 +7 @@
+-NORM = Path("D:/Download/remake/work/world-evidence-pack/v2/research_completion/rewards_scripts/normalized")
++NORM = Path(os.environ.get("E27SN_REPO") or Path(__file__).resolve().parents[5]) / "work/world-evidence-pack/v2/research_completion/rewards_scripts/normalized"
+--- a/work/lane-scenes/scene_mapper.py
++++ b/pipeline/scene_mapper.py
+@@ -29 +29,2 @@
+-import json, re, sys, collections, glob
++# E27 lane side-north: vendored copy of work/lane-scenes/scene_mapper.py (repo working tree); only the marked lines differ (see PIPELINE-DIFF.txt). Paths come from E27SN_REPO / E27SN_OUT.
++import json, os, re, sys, collections, glob
+@@ -32,2 +33,2 @@
+-ROOT = Path("D:/Download/remake")
+-sys.path.insert(0, str(ROOT / "work" / "lane-scenes"))
++ROOT = Path(os.environ.get("E27SN_REPO") or Path(__file__).resolve().parents[5])
++sys.path.insert(0, str(Path(__file__).resolve().parent))
+@@ -36 +37 @@
+-RECORDS = ROOT / "work/quest-data/cache/records.json"
++RECORDS = Path(os.environ["E27SN_OUT"]) / "records.json"
+--- a/work/lane-scenes/build_scenes.py
++++ b/pipeline/build_scenes.py
+@@ -3 +3,2 @@
+-import json, sys, collections, re
++# E27 lane side-north: vendored copy of work/lane-scenes/build_scenes.py (repo working tree); only the marked lines differ (see PIPELINE-DIFF.txt). Paths come from E27SN_REPO / E27SN_OUT.
++import json, os, sys, collections, re
+@@ -11,2 +12,2 @@
+-OUT = HERE / "changed/data/original-client/quests/scenes"
+-RES = HERE / "results"
++OUT = Path(os.environ["E27SN_OUT"]) / "scenes"
++RES = Path(os.environ["E27SN_OUT"]) / "res"
+@@ -152 +153 @@
+-PLAYABLE_PATH = HERE.parents[1] / "data/original-client/quests/playable.json"
++PLAYABLE_PATH = Path(os.environ.get("E27SN_REPO") or Path(__file__).resolve().parents[5]) / "data/original-client/quests/playable.json"
+--- a/work/e24/quest-tools/build_playable_general.py
++++ b/pipeline/build_playable_general.py
+@@ -31 +31,2 @@
+-import json, sys, re, collections
++# E27 lane side-north: vendored copy of work/e24/quest-tools/build_playable_general.py (repo working tree); only the marked lines differ (see PIPELINE-DIFF.txt). Paths come from E27SN_REPO / E27SN_OUT.
++import json, os, sys, re, collections
+@@ -35,2 +36,3 @@
+-ROOT = HERE.parents[2]
+-OUT = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else HERE / "out"
++ROOT = Path(os.environ.get("E27SN_REPO") or Path(__file__).resolve().parents[5])
++OUTROOT = Path(os.environ["E27SN_OUT"])
++OUT = OUTROOT / "pg"
+@@ -38,2 +40,2 @@
+-(HERE / "results").mkdir(exist_ok=True)  # E24: results/ under work/e24/quest-tools
+-SC = ROOT / "data/original-client/quests/scenes"
++(OUT / "results").mkdir(exist_ok=True)
++SC = OUTROOT / "scenes"
+@@ -44,2 +46,2 @@
+-records = json.load(open(ROOT / "work/quest-data/cache/records.json", encoding="utf8"))
+-index = {q["questId"]: q for q in json.load(open(ROOT / "data/original-client/quests/index-quests.json", encoding="utf8"))["quests"]}
++records = json.load(open(OUTROOT / "records.json", encoding="utf8"))
++index = {int(k): {"sceneDispatch": v["completeness"]["sceneDispatch"], "clientEvidenceComplete": v["completeness"]["clientEvidenceComplete"]} for k, v in records.items()}
+@@ -83 +85 @@
+-    if not any(g.startswith(("msq:", "class:")) for g in groups):
++    if not any(g.startswith(("msq:", "class:", "side:")) for g in groups):
+@@ -190 +192 @@
+-            kills=[dict(bnpcNameId=k["bnpcNameId"], name=k["bnpcName"], qty=kqty(st, k), qtySource=("sheet ToDoQty" if k.get("toDoQty") else "script counter max (Lua GetTodoArgs)"), todoIndex=k["todoIndex"],
++            kills=[dict(bnpcNameId=k.get("bnpcNameId"), name=k.get("bnpcName"), qty=kqty(st, k), qtySource=("sheet ToDoQty" if k.get("toDoQty") else "script counter max (Lua GetTodoArgs)"), todoIndex=k["todoIndex"],
+@@ -192 +194 @@
+-                        bnpcBaseId=k["bnpcBaseId"], nameEvidence=k.get("bnpcNameLabel"), spawnTerritories=sorted(spawn_terr.get(k["bnpcNameId"], [])))
++                        bnpcBaseId=k.get("bnpcBaseId"), nameEvidence=k.get("bnpcNameLabel"), spawnTerritories=sorted(spawn_terr.get(k.get("bnpcNameId"), [])))
+@@ -232,0 +235 @@
++allplans, allcaps, allwhy = {}, {}, {}   # side-north: plan() of every typed record, with its gate reasons
+@@ -238,0 +242,3 @@
++        _w, _c = evaluate(qid, r, sd)
++        allplans[qid] = plan(qid, r, sd, _c); allcaps[qid] = sorted(_c); allwhy[qid] = _w + ["steps not typed (a step type is unknown)"]
++        blocked.append(dict(questId=qid, name=r["name"], level=r["level"], reasons=allwhy[qid], capabilities=sorted(_c), groups=[]))
+@@ -240,0 +247 @@
++    allplans[qid] = plan(qid, r, sd, caps); allcaps[qid] = sorted(caps); allwhy[qid] = why
+@@ -309,0 +317 @@
++json.dump(dict(plans={str(k): v for k, v in allplans.items()}, caps={str(k): v for k, v in allcaps.items()}, why={str(k): v for k, v in allwhy.items()}), open(OUT / "allplans.json", "w", encoding="utf8"), ensure_ascii=False, indent=1)
+@@ -322 +330 @@
+-json.dump(summary, open(HERE / "results/playable-before-after.json", "w", encoding="utf8"), ensure_ascii=False, indent=1)
++json.dump(summary, open(OUT / "results/playable-before-after.json", "w", encoding="utf8"), ensure_ascii=False, indent=1)

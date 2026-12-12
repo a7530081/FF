@@ -1,0 +1,16 @@
+using System.Text.Json;
+using Reimagined.Runs;
+// Scratch-only driver: runs only territory_totorak_four_player_tick_stays_well_under_two_ms. args: <catalog project> <pack project, read only> <iterations>
+var catalog = JobData.LoadManifest(Path.Combine(args[0], "data/jobs"));
+var n = int.Parse(args[2]); var fails = 0;
+for (var i = 0; i < n; i++)
+{
+    TerritoryChecks.Measurements.Clear();
+    TerritoryChecks.Register(catalog, args[1], (name, act) =>
+    {
+        if (name != "territory_totorak_four_player_tick_stays_well_under_two_ms") return;
+        try { act(); Console.WriteLine($"ITER {i} PASS"); } catch (Exception e) { fails++; Console.WriteLine($"ITER {i} FAIL {e.Message}"); }
+    });
+    foreach (var (k, v) in TerritoryChecks.Measurements) if (k.Contains("tick", StringComparison.OrdinalIgnoreCase)) Console.WriteLine($"  {k}: {JsonSerializer.Serialize(v)}");
+}
+Console.WriteLine($"fails {fails}/{n}");
