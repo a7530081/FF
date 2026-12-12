@@ -1,0 +1,88 @@
+diff --git a/src/Reimagined.Runs/EventWatch.cs b/src/Reimagined.Runs/EventWatch.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/EventWatch.cs
+@@ -0,0 +1,83 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    private bool watchEnabled;
++    public void AttachWatch(bool enabled=false)=>watchEnabled=enabled;
++    private bool WatchManaged(int id)=>watchEnabled && id is 68031 or 68032;
++    public sealed record WatchRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene);
++    private static readonly WatchRow[] WatchRows=[
++        new(68031,1,1,1,2007838,6790724,6790724,1,0),
++        new(68031,2,4,1,1020022,6782257,6782257,0,0),
++        new(68031,3,5,1,1020024,6782259,6782259,1,0),
++        new(68031,4,8,1,1020282,6941236,6941236,1,12),
++        new(68031,5,11,1,2007835,6941238,6941556,1,17),
++        new(68031,6,18,1,1020025,6782260,6782260,1,0),
++        new(68031,7,27,1,2007915,6941250,6941557,1,35),
++        new(68031,8,31,1,1020025,6782260,6782260,1,0),
++        new(68031,255,34,1,1020283,6941289,6941289,0,43),
++        new(68032,1,2,1,2007839,6790758,6945418,1,0),
++        new(68032,2,5,1,1020042,6782433,6782433,1,0),
++        new(68032,3,11,1,1020043,6782434,6782434,1,0),
++        new(68032,3,12,1,1020044,6782435,6782435,2,0),
++        new(68032,3,13,1,1020045,6782436,6782436,3,0),
++        new(68032,4,17,1,1020042,6782433,6782433,1,0),
++        new(68032,5,23,2,1020040,6782276,6782276,1,0),
++        new(68032,5,25,2,1020041,6782277,6782277,2,0),
++        new(68032,6,31,1,1020042,6782433,6782433,1,0),
++        new(68032,255,34,1,1020029,6782265,6782265,0,50),
++    ];
++    public sealed record WatchVisit(RouteKey Key,string Event,WatchRow Row,int Area,bool? Prior,
++        bool? Confirmed,bool? Cancelled,int Count=0,int? Item=null,int? ResultId=null,bool? Success=null,
++        int? Emote=null,bool? Dispatched=null,int? Movie=null,int? Choice=null);
++    public QuestOutcome VisitWatch(Operation op,WatchVisit e,Func<RouteKey,WatchVisit?>? current,bool enabled=false)
++    {
++        var k=e.Key;var x=e.Row;
++        QuestOutcome No()=>Refuse("watch",k.Quest,"missing-proof");
++        bool first=x.Id==68031,claim=x.Stage==255,salute=x.Kind==2;
++        if(!enabled || !WatchManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
++           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
++           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
++           e.Area!=614 || x.Id!=k.Quest || !WatchRows.Contains(x) ||
++           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
++           (first && x.Stage==2?e.Dispatched!=true:e.Dispatched!=null) ||
++           (first && x.Stage>=2?e.Item!=2002068:e.Item!=null) ||
++           (salute?e.Emote!=59:e.Emote!=null) || (claim?e.Movie!=(first?1426:1427):e.Movie!=null))return No();
++        int? result=x.Scene switch{12=>8,17=>9,35=>10,_=>null};
++        if(e.ResultId!=result || (result!=null?e.Success!=true:e.Success!=null))return No();
++        return store.Mutate(op,new{kind="watch",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
++               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
++            var seen=p.Credited??[];
++            if(x.Stage==1?seen.Count!=0:!seen.Contains(-k.Attempt))return No();
++            if(e.Count!=seen.Count(i=>i>0) || p.Counters.GetValueOrDefault("UI8AH")!=e.Count)return No();
++            if(first && x.Stage>=3 && p.Counters.GetValueOrDefault("UI8BH")!=1)return No();
++            if(claim){
++                if(!seen.SetEquals([-k.Attempt]))return No();
++                return PayWatch(c,k.Quest,x.Actor,e.Choice!.Value,true);
++            }
++            if(x.Actor>=2000000?!step.TargetEobjs.Contains(x.Actor):!step.TargetNpcs.Contains(x.Actor))return No();
++            if(salute){
++                int[] slots=[2,3,4,6,7];
++                for(int i=0;i<slots.Length;i++)
++                    if(c.ClientInventory?.Get(InvContainers.Equipped,slots[i])?.ItemId!=20596+i)return No();
++            }
++            string field=(x.Id,x.Stage,x.Bit) switch{
++                (68032,3,1)=>"UI8BL",(68032,3,3) or (68032,5,1)=>"UI8BH",_=>"UI8AL"};
++            if(p.Counters.GetValueOrDefault(field)!=0 || !seen.Add(x.Actor))return No();
++            seen.Add(-k.Attempt);
++            p.Counters[field]=1;
++            if(salute || (x.Id==68032 && x.Stage==3))p.Counters["UI8AH"]=e.Count+1;
++            if(salute && e.Count==0)p.Credited=seen;
++            else{
++                QuestRules.Advance(q,p);
++                p.Credited=[-k.Attempt];
++                if(first && p.Seq>=3)p.Counters["UI8BH"]=1;
++            }
++            return new QuestOutcome("watch",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++    }
++}
