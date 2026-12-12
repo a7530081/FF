@@ -135,3 +135,4 @@
 |漆黑 68848 收件人|已交提案，實機 OPEN|[封印之匙的同名實體](shb-base/68848-receiver/STATUS.md)|
 |五版 737 件結束派送|已交提案，實機 OPEN|[七件結束回呼](expansion-handoff/final-dispatch/STATUS.md)|
 |68089 接取至 68498|已交提案，實機 OPEN|[紅蓮解放者雙場串接](sb-base/68089-combined/STATUS.md)|
+|68848 與 68849 的接取|已交提案，實機 OPEN|[封印之匙的兩扇門](shb-base/68848-intro/STATUS.md)|
