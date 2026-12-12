@@ -1,0 +1,45 @@
+diff --git a/tools/quest-proposals/group_counters.py b/tools/quest-proposals/group_counters.py
+new file mode 100644
+--- /dev/null
++++ b/tools/quest-proposals/group_counters.py
+@@ -0,0 +1,40 @@
++"""Return a new disabled catalog for isolated checks. The plan input is a reviewed offline artifact."""
++import copy
++
++
++def project(catalog,groups,*,enabled=False):
++    if enabled is not True:
++        return catalog
++    rules={int(k):v for k,v in groups.items()}
++    if set(rules)!={67198,67248,67698,68064,68087,68089,69928} or catalog.get("registered") is True:
++        raise ValueError("disabled seven-group book required")
++    result=dict(catalog,quests=[])
++    seen=set()
++    for original in catalog["quests"]:
++        k=original["questId"]
++        if k not in rules:
++            result["quests"].append(original)
++            continue
++        if original.get("enabled") or k in seen:
++            raise ValueError("duplicate or live candidate")
++        seen.add(k)
++        q=copy.deepcopy(original)
++        g=rules[k]
++        s,=[s for s in q["steps"] if s["seq"]==g["seq"]]
++        if s["type"]!="talk" or len(g["people"])!=len(s["todos"]) or len(s["targetEnpc"])!=len(g["people"]):
++            raise ValueError("stage changed")
++        for who in g["people"]:
++            t,=[t for t in s["todos"] if t["index"]==who["todo"]]
++            target,=[n for n in s["targetEnpc"] if n["enpcBaseId"]==who["npc"]]
++            if t["qty"]!=1 or t.get("counter") not in (None,who["counter"]):
++                raise ValueError("quantity or counter changed")
++            t["counter"]=who["counter"]
++            if k==67248 and target.get("levelRow") is None and target.get("territoryId") is None:
++                # Preserve the independent Type 51 search region in the original ToDo.
++                target.update(levelRow=who["level"],territoryId=who["territory"],evidence="Level and native LGB")
++            if (target["levelRow"],target["territoryId"])!=(who["level"],who["territory"]):
++                raise ValueError("placement changed")
++        result["quests"].append(q)
++    if seen!=set(rules):
++        raise ValueError("missing quest")
++    return result

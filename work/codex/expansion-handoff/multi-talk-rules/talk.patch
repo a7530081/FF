@@ -1,0 +1,90 @@
+diff --git a/src/Reimagined.Runs/CheckedConversation.cs b/src/Reimagined.Runs/CheckedConversation.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/CheckedConversation.cs
+@@ -0,0 +1,85 @@
++namespace Reimagined.Runs;
++
++public static class CheckedConversation
++{
++    public sealed record Receipt(int Quest,int Sequence,int Npc,int Instance,int Territory,int Scene,
++        bool Successful,int[] BoundLevels,int[] CreatedBases,TalkPredicate.Sample? Before);
++    private sealed record Row(IndependentContacts.Contact Contact,int[] Bound,int[] Created);
++    private sealed record Plan(int Sequence,int Next,Row[] People);
++    private static readonly Dictionary<int,Plan> Plans = new()
++    {
++        [67198] = new(2,3,[
++            new(new(1013167,5860710,418,17,"UI8BL"),[],[]),
++            new(new(1013161,5860551,418,19,"UI8AL"),[],[]),
++            new(new(1012251,5860637,418,21,"UI8BH"),[],[]),
++        ]),
++        [67248] = new(1,2,[
++            new(new(1014834,5918719,418,2,"UI8CH"),[],[]),
++            new(new(1014835,5918720,418,3,"UI8AL"),[],[]),
++            new(new(1014836,5918721,418,4,"UI8BH"),[],[]),
++            new(new(1014837,5918722,418,5,"UI8BL"),[],[]),
++        ]),
++        [67698] = new(2,3,[
++            new(new(1016015,6081064,419,20,"UI8BL"),[],[]),
++            new(new(1016018,6081067,419,22,"UI8AL"),[],[]),
++            new(new(1016020,6081069,419,24,"UI8BH"),[],[1015848, 1015858, 1015848]),
++        ]),
++        [68064] = new(2,3,[
++            new(new(1023298,6958436,635,14,"UI8BL"),[],[]),
++            new(new(1023762,7021073,635,15,"UI8AL"),[],[]),
++            new(new(1023763,7021072,635,16,"UI8BH"),[],[]),
++        ]),
++        [68087] = new(4,255,[
++            new(new(1021701,6870603,621,27,"UI8BL"),[],[]),
++            new(new(1021702,6870604,621,37,"UI8AL"),[],[]),
++            new(new(1021703,6870610,621,39,"UI8BH"),[],[]),
++        ]),
++        [68089] = new(6,7,[
++            new(new(1021704,6870611,621,28,"UI8CH"),[6870672],[]),
++            new(new(1022724,6925935,621,39,"UI8AL"),[],[]),
++            new(new(1021698,6870599,621,41,"UI8BH"),[7031300],[]),
++            new(new(1021726,6870737,621,43,"UI8BL"),[6870738, 6925951],[]),
++        ]),
++        [69928] = new(1,2,[
++            new(new(1038790,9038518,958,3,"UI8BH"),[],[]),
++            new(new(1038791,9038519,958,4,"UI8AL"),[],[]),
++        ]),
++    };
++
++    public static string? Credit(QuestDef q,QuestProgress p,string currentCharacter,long revision,Receipt e,
++        bool enabled=false)
++    {
++        if (!enabled) return "off";
++        if (!Plans.TryGetValue(q.Id,out var plan) || q.Id!=e.Quest || plan.Sequence!=p.Seq ||
++            e.Sequence!=p.Seq || !e.Successful) return "wrong-stage";
++        if (q.Id==67248 ? p.AcceptJob!=31 :
++            p.AcceptJob is not (>=1 and <=7 or >=19 and <=35 or >=37 and <=42)) return "unverified-job";
++        var row=plan.People.SingleOrDefault(x=>x.Contact.Npc==e.Npc);
++        if (row==null || row.Contact.Level!=e.Instance || row.Contact.Territory!=e.Territory ||
++            row.Contact.Scene!=e.Scene || e.BoundLevels==null || !row.Bound.SequenceEqual(e.BoundLevels) ||
++            e.CreatedBases==null || !row.Created.SequenceEqual(e.CreatedBases)) return "wrong-scene";
++        if (!TalkPredicate.First(currentCharacter,revision,q.Id,p,e.Npc,e.Before,enabled))
++            return "no-first-contact";
++        var group=new IndependentContacts.Plan(q.Id,p.Seq,plan.Next,plan.People.Select(x=>x.Contact).ToArray());
++        return IndependentContacts.Credit(q,p,group,row.Contact,enabled);
++    }
++}
++
++public sealed partial class RunService
++{
++    // The host supplies its own current interaction revision and pre-interaction observation.
++    public QuestOutcome CheckedConversationConfirmed(Operation op,long revision,
++        CheckedConversation.Receipt e,bool enabled=false) =>
++        store.Mutate(op,new {kind="checked-conversation",op.CharacterId,revision,e,enabled},state=>
++        {
++            var owner=Own(state,op);
++            RequireOutsideRunOrField(state,owner);
++            if (!enabled) return Refuse("talk",e.Quest,"off");
++            if (QRules().Catalog.Find(e.Quest) is not { } q) return Refuse("talk",e.Quest,"unknown-quest");
++            if (owner.ClientQuests is not { } log || log.Completed.Contains(q.Id) ||
++                !log.Active.TryGetValue(q.Id,out var p)) return Refuse("talk",q.Id,"not-active");
++            var reason=CheckedConversation.Credit(q,p,op.CharacterId,revision,e,enabled);
++            return reason!=null ? Refuse("talk",q.Id,reason)
++                : new QuestOutcome("talk",q.Id,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++}

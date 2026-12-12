@@ -1,0 +1,50 @@
+namespace Reimagined.Runs;
+
+public static class CheckedConversation
+{
+    public sealed record Receipt(int Quest,int Sequence,int Npc,int Instance,int Territory,int Scene,
+        bool Successful,int[] BoundLevels,int[] CreatedBases,TalkPredicate.Sample? Before);
+    private sealed record Row(IndependentContacts.Contact Contact,int[] Bound,int[] Created);
+    private sealed record Plan(int Sequence,int Next,Row[] People);
+    private static readonly Dictionary<int,Plan> Plans = new()
+    {
+{{ROWS}}
+    };
+
+    public static string? Credit(QuestDef q,QuestProgress p,string currentCharacter,long revision,Receipt e,
+        bool enabled=false)
+    {
+        if (!enabled) return "off";
+        if (!Plans.TryGetValue(q.Id,out var plan) || q.Id!=e.Quest || plan.Sequence!=p.Seq ||
+            e.Sequence!=p.Seq || !e.Successful) return "wrong-stage";
+        if (q.Id==67248 ? p.AcceptJob!=31 :
+            p.AcceptJob is not (>=1 and <=7 or >=19 and <=35 or >=37 and <=42)) return "unverified-job";
+        var row=plan.People.SingleOrDefault(x=>x.Contact.Npc==e.Npc);
+        if (row==null || row.Contact.Level!=e.Instance || row.Contact.Territory!=e.Territory ||
+            row.Contact.Scene!=e.Scene || e.BoundLevels==null || !row.Bound.SequenceEqual(e.BoundLevels) ||
+            e.CreatedBases==null || !row.Created.SequenceEqual(e.CreatedBases)) return "wrong-scene";
+        if (!TalkPredicate.First(currentCharacter,revision,q.Id,p,e.Npc,e.Before,enabled))
+            return "no-first-contact";
+        var group=new IndependentContacts.Plan(q.Id,p.Seq,plan.Next,plan.People.Select(x=>x.Contact).ToArray());
+        return IndependentContacts.Credit(q,p,group,row.Contact,enabled);
+    }
+}
+
+public sealed partial class RunService
+{
+    // The host supplies its own current interaction revision and pre-interaction observation.
+    public QuestOutcome CheckedConversationConfirmed(Operation op,long revision,
+        CheckedConversation.Receipt e,bool enabled=false) =>
+        store.Mutate(op,new {kind="checked-conversation",op.CharacterId,revision,e,enabled},state=>
+        {
+            var owner=Own(state,op);
+            RequireOutsideRunOrField(state,owner);
+            if (!enabled) return Refuse("talk",e.Quest,"off");
+            if (QRules().Catalog.Find(e.Quest) is not { } q) return Refuse("talk",e.Quest,"unknown-quest");
+            if (owner.ClientQuests is not { } log || log.Completed.Contains(q.Id) ||
+                !log.Active.TryGetValue(q.Id,out var p)) return Refuse("talk",q.Id,"not-active");
+            var reason=CheckedConversation.Credit(q,p,op.CharacterId,revision,e,enabled);
+            return reason!=null ? Refuse("talk",q.Id,reason)
+                : new QuestOutcome("talk",q.Id,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+        });
+}

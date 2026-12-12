@@ -492,3 +492,5 @@ R10 的六個對話階段共 98 筆場景檔案列，沒有一筆同時對上目
 [69987 最後的小憩](ew-base/effect-talk/STATUS.md) 回看原生指令，補上摘要漏掉的兩處 GetQuestBitFlag8 判斷。128 組合、9 個位置通過，選場與真實旗標寫入 OPEN。
 
 [56 個目標的原生旗標](expansion-handoff/multi-talk-flags/STATUS.md) 更正先前只驗計數的限制。提示分支全讀旗標，16 人仍可重談。R10 有值的 52 筆遮罩均符合索引，3,001 項離線檢查通過。
+
+[七組對話規則](expansion-handoff/multi-talk-rules/STATUS.md) 合併 22 人擺位、職業與旗標。74 種順序、7,110 項規則檢查通過。五組可由正式服務接取至目標段，另兩組限指定階段。
