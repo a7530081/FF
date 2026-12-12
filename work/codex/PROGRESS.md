@@ -152,3 +152,4 @@
 |蒼天 67768 跨區對話|已交靜態核對，實機 OPEN|[星海的呼喚](hw-base/67768-intro/STATUS.md)|
 |蒼天 67196 至 67197|已交離線重播，實機 OPEN|[禁書庫論文重播](hw-base/67196-service/STATUS.md)|
 |紅蓮 68500 至 68501|已交離線重播，實機 OPEN|[廢王的黃金重播](sb-base/68500-service/STATUS.md)|
+|蒼天 67780 與 67781 入口|已交靜態核對，實機 OPEN|[聖龍的試煉](hw-base/67780-intro/STATUS.md)|
