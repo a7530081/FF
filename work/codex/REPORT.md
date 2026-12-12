@@ -979,3 +979,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [漆黑兩處採集與遭遇](shb-base/encounter-routes/STATUS.md)　2,252 項檢查，1,468 次拒絕，8 次合成結算。
 
 [68834 三處張望](shb-base/68834-watch/STATUS.md)　833 項檢查，527 次拒絕，兩種看護人交談順序各結算一次。
+
+[68845 任務道具](shb-base/68845-event-item/STATUS.md)　2,026 項檢查，1,306 次拒絕，兩處順序乘四組候選槽共八次合成結算。

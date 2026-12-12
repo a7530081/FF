@@ -1,0 +1,254 @@
+{
+ "base": "50bcd0d",
+ "live": false,
+ "registered": false,
+ "synthetic": true,
+ "plans": [
+  {
+   "Id": 68845,
+   "Level": 72,
+   "Factor": 400,
+   "Fixed": [
+    26838
+   ],
+   "Prior": [
+    68842
+   ],
+   "Gil": 691,
+   "Options": [],
+   "Steps": [
+    {
+     "Stage": 0,
+     "Kind": "accept",
+     "Actor": {
+      "Npc": 1027656,
+      "Level": 7803869,
+      "Area": 816,
+      "Slot": null
+     },
+     "Scenes": [
+      0,
+      1
+     ],
+     "Bound": [],
+     "Made": [],
+     "Movies": [],
+     "Has": false,
+     "Menu": 0,
+     "Gate": false,
+     "Calls": [
+      [
+       0,
+       3,
+       "QuestOffer"
+      ],
+      [
+       1,
+       69,
+       "QuestAccepted"
+      ]
+     ],
+     "Slots": []
+    },
+    {
+     "Stage": 1,
+     "Kind": "unresolved",
+     "Actor": {
+      "Npc": 2009824,
+      "Level": 7947865,
+      "Area": 816,
+      "Slot": 0
+     },
+     "Scenes": [],
+     "Bound": [],
+     "Made": [],
+     "Movies": [],
+     "Has": true,
+     "Menu": 0,
+     "Gate": false,
+     "Calls": [],
+     "Slots": [
+      0
+     ]
+    },
+    {
+     "Stage": 2,
+     "Kind": "interact-eobj",
+     "Actor": {
+      "Npc": 2009825,
+      "Level": 7947867,
+      "Area": 816,
+      "Slot": null
+     },
+     "Scenes": [
+      9
+     ],
+     "Bound": [],
+     "Made": [],
+     "Movies": [],
+     "Has": true,
+     "Menu": 0,
+     "Gate": false,
+     "Calls": [],
+     "Slots": [
+      4,
+      5
+     ]
+    },
+    {
+     "Stage": 2,
+     "Kind": "interact-eobj",
+     "Actor": {
+      "Npc": 2009826,
+      "Level": 7947873,
+      "Area": 816,
+      "Slot": null
+     },
+     "Scenes": [
+      11
+     ],
+     "Bound": [],
+     "Made": [],
+     "Movies": [],
+     "Has": true,
+     "Menu": 0,
+     "Gate": false,
+     "Calls": [],
+     "Slots": [
+      6,
+      7
+     ]
+    },
+    {
+     "Stage": 255,
+     "Kind": "report",
+     "Actor": {
+      "Npc": 1027656,
+      "Level": 7803869,
+      "Area": 816,
+      "Slot": 9
+     },
+     "Scenes": [
+      14
+     ],
+     "Bound": [],
+     "Made": [],
+     "Movies": [],
+     "Has": false,
+     "Menu": 0,
+     "Gate": false,
+     "Calls": [
+      [
+       14,
+       36,
+       "QuestReward"
+      ],
+      [
+       14,
+       42,
+       "QuestCompleted"
+      ]
+     ],
+     "Slots": [
+      9
+     ]
+    }
+   ],
+   "Line": 3310,
+   "Sha": "f8953af2d55d0218513d37c3bfae1db5e1ac20a33e72dc9832820b6d2909a6ac"
+  }
+ ],
+ "placements": {
+  "68845": {
+   "objects": {
+    "EOBJECT0": {
+     "id": 2009824,
+     "slots": [
+      [
+       0,
+       1
+      ]
+     ],
+     "callbacks": [
+      "IsAcceptEvent",
+      "IsAnnounce"
+     ]
+    },
+    "EOBJECT1": {
+     "id": 2009825,
+     "slots": [
+      [
+       4,
+       2
+      ],
+      [
+       5,
+       2
+      ]
+     ],
+     "callbacks": [
+      "IsAcceptEvent",
+      "IsAnnounce",
+      "IsEventItemUsable"
+     ]
+    },
+    "EOBJECT2": {
+     "id": 2009826,
+     "slots": [
+      [
+       6,
+       2
+      ],
+      [
+       7,
+       2
+      ]
+     ],
+     "callbacks": [
+      "IsAcceptEvent",
+      "IsAnnounce",
+      "IsEventItemUsable"
+     ]
+    }
+   },
+   "completionChecks": [],
+   "conditions": {
+    "item": 2002536,
+    "listenersOnly": [
+     7984034,
+     7984035
+    ]
+   }
+  }
+ },
+ "open": [
+  "active-slot",
+  "event-item-consumption",
+  "enemy-relevance",
+  "object-use",
+  "movie-branches",
+  "dispatch",
+  "counter-timing",
+  "active-placements",
+  "actual-choice",
+  "live"
+ ],
+ "patches": [
+  "expansion-handoff/duty-service/duty-service.patch",
+  "expansion-handoff/duty-talk-service/contact.patch",
+  "expansion-handoff/territory-dispatch/dispatch.patch",
+  "expansion-handoff/duty-turn-in/turn-in.patch",
+  "ew-base/70284-service/lunar.patch",
+  "expansion-handoff/duty-reward-quality/quality.patch",
+  "expansion-handoff/duty-evidence/objective-win.patch",
+  "expansion-handoff/duty-physical-entry/physical.patch",
+  "expansion-handoff/direct-start/direct.patch",
+  "shb-base/68845-event-item/douseroute.patch"
+ ],
+ "result": {
+  "checks": 2026,
+  "denied": 1306,
+  "paid": 8,
+  "routes": 1
+ }
+}
