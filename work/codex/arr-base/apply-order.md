@@ -64,3 +64,5 @@ B8 是逐任務核對，jobs-other/audit.py 驗證 223 個非主線任務的前�
 * round2-trials/event_npc.patch
 
 round2-duties/result-rule/result-rule.patch — 未套用。候選結算規則限可信的當場完成結果，與任務步序及副本資料一起重播；正式來源與離場仍待驗。
+round2-duties/final-binding/final-binding.patch — 未套用。先套 11、57 場次資料及 result-rule，再以 final-binding/verify.py 驗證。宿主需從同一場的死亡物件取得身分；只收到名稱時維持關閉。
+round2-duties/cfc-6/modern-binding/modern-binding.patch — 未套用。先套 CFC 6 候選層，再核對校正後的場內實例與結算來源。
