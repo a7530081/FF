@@ -1,0 +1,58 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    public sealed record ChangeProof(RouteKey Key,int Stage,bool? Allowed,bool? Confirmed,
+        bool? Ended,bool? Aborted,int[] Scenes,int[] Bound,int[] Created,int[] Films,
+        int? Answer,bool? MenuCancel,int? Branch);
+    private Func<RouteKey,ChangeProof?>? changeProof;
+    public void AttachChangeProof(Func<RouteKey,ChangeProof?> read)=>changeProof=read;
+    private bool ChangeSeen(RouteKey k,int stage,int[] scenes,int[] bound,int[] made,int[] films,int? answer)
+    {
+        if(changeProof?.Invoke(k) is not {Allowed:true,Confirmed:true,Ended:true,Aborted:false,
+            Scenes:not null,Bound:not null,Created:not null,Films:not null} p || p.Key!=k || p.Stage!=stage ||
+            !p.Scenes.SequenceEqual(scenes) || !p.Bound.SequenceEqual(bound) ||
+            !p.Created.SequenceEqual(made) || !p.Films.SequenceEqual(films))return false;
+        if(stage!=255 || k.Quest!=67177)
+            return answer==null && p is {Answer:null,MenuCancel:null,Branch:null};
+        if(p.Answer!=answer)return false;
+        // The menu cancel selector follows branch three, unlike an aborted event.
+        return p.MenuCancel switch {
+            true=>answer==null && p.Branch==3,
+            false=>answer is >=0 and <=3 && p.Branch==(answer==0?3:answer),
+            _=>false
+        };
+    }
+
+    public QuestOutcome TakeChange(Operation op,RouteKey k,SceneVisit? v,int? al,bool? bit,bool enabled=false)
+    {
+        bool first=k?.Quest==67177;
+        SceneActor giver=first?new(1013227,5865011,419,null):new(1013384,5877112,418,null);
+        SceneActor companion=first?new(1012580,5852706,419,0):new(1013076,5877111,418,0);
+        if(!enabled || k is not {Quest:67177 or 67178} || !SameRoute(op,k,0) ||
+           v?.SeqZero!=0 || al!=0 || bit!=false ||
+           !SeenAt(v,k,giver,new(1,[companion],[],[])) ||
+           !ChangeSeen(k,0,[0,1],first?[5852706]:[5877111,5877111],[],[],null) ||
+           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all",Level:57} q ||
+           q.IssuerNpc!=giver.Npc || q.IssuerTerritory!=giver.Area ||
+           !q.Previous.SequenceEqual([k.Quest-1]) || q.NextSeq(0)!=255)
+            return Refuse("accept",k?.Quest??0,"unconfirmed-change");
+        return QuestAccept(op,k.Quest,giver.Npc);
+    }
+
+    public QuestOutcome PayChange(Operation op,RouteKey k,SceneVisit? v,int? answer,
+        bool? accepted,bool? completed,bool enabled=false)
+    {
+        bool first=k?.Quest==67177;
+        SceneActor npc=first?new(1013183,5861241,428,1):new(1013261,5895763,418,2);
+        if(!enabled || k is not {Quest:67177 or 67178} || !SameRoute(op,k,255) || v?.SeqZero!=0 ||
+           accepted!=true || completed!=true ||
+           !SeenAt(v,k,npc,new(first?5:4,[],[],first?[]:[863])) ||
+           !ChangeSeen(k,255,first?[3,4,5]:[4],[],first?[1011887,1012111,1008193]:[],
+              first?[858,859,861,862]:[863],answer) ||
+           QRules().Catalog.Find(k.Quest) is not {Rewards:{ExpFactor:400,Items.Count:0,OptionalItems.Count:0}} q ||
+           q.ReceiverNpc!=npc.Npc || q.ReceiverTerritory!=npc.Area || q.Rewards.Gil!=(first?752:470) ||
+           q.Step(255)?.Type!="report")
+            return Refuse("complete",k?.Quest??0,"unconfirmed-change");
+        return QuestComplete(op,k.Quest,npc.Npc,-1);
+    }
+}
