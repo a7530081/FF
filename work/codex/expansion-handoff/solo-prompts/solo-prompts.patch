@@ -1,0 +1,232 @@
+diff --git a/solo_prompts.py b/solo_prompts.py
+new file mode 100644
+--- /dev/null
++++ b/solo_prompts.py
+@@ -0,0 +1,10 @@
++"""Static prompt intent for an already authorized active scene. This issues no admission ticket."""
++
++
++def prompt_branch(rows, quest, scene, content, answer, *, enabled=False):
++    if not enabled or type(answer) is not bool or any(type(v) is not int for v in (quest, scene, content)):
++        raise ValueError("unavailable prompt")
++    for row in rows:
++        if (quest, scene, content) == (row["quest"], row["scene"], row["content"]):
++            return row["yes"] if answer else row["no"]
++    raise ValueError("prompt identity does not match")
+diff --git a/solo_prompts.json b/solo_prompts.json
+new file mode 100644
+--- /dev/null
++++ b/solo_prompts.json
+@@ -0,0 +1,212 @@
++[
++ {
++  "quest": 67775,
++  "scene": 13,
++  "content": 5001,
++  "yes": "continue-confirmed-branch",
++  "no": "cancel-scene"
++ },
++ {
++  "quest": 67885,
++  "scene": 5,
++  "content": 5003,
++  "yes": "continue-confirmed-branch",
++  "no": "cancel-scene"
++ },
++ {
++  "quest": 67894,
++  "scene": 9,
++  "content": 5004,
++  "yes": "continue-confirmed-branch",
++  "no": "cancel-scene"
++ },
++ {
++  "quest": 68010,
++  "scene": 13,
++  "content": 5005,
++  "yes": "continue-confirmed-branch",
++  "no": "cancel-scene"
++ },
++ {
++  "quest": 68051,
++  "scene": 38,
++  "content": 5008,
++  "yes": "continue-confirmed-branch",
++  "no": "cancel-scene"
++ },
++ {
++  "quest": 68086,
++  "scene": 13,
++  "content": 5017,
++  "yes": "continue-confirmed-branch",
++  "no": "cancel-scene"
++ },
++ {
++  "quest": 68508,
++  "scene": 11,
++  "content": 5024,
++  "yes": "continue-confirmed-branch",
++  "no": "return-false"
++ },
++ {
++  "quest": 68612,
++  "scene": 6,
++  "content": 5025,
++  "yes": "continue-confirmed-branch",
++  "no": "return-false"
++ },
++ {
++  "quest": 68683,
++  "scene": 14,
++  "content": 5026,
++  "yes": "continue-confirmed-branch",
++  "no": "cancel-scene"
++ },
++ {
++  "quest": 68721,
++  "scene": 2,
++  "content": 5028,
++  "yes": "continue-confirmed-branch",
++  "no": "cancel-scene"
++ },
++ {
++  "quest": 68873,
++  "scene": 3,
++  "content": 5032,
++  "yes": "continue-confirmed-branch",
++  "no": "return-false"
++ },
++ {
++  "quest": 69155,
++  "scene": 16,
++  "content": 5031,
++  "yes": "continue-confirmed-branch",
++  "no": "cancel-scene"
++ },
++ {
++  "quest": 69218,
++  "scene": 9,
++  "content": 5035,
++  "yes": "continue-confirmed-branch",
++  "no": "return-false"
++ },
++ {
++  "quest": 69301,
++  "scene": 11,
++  "content": 5038,
++  "yes": "continue-confirmed-branch",
++  "no": "cancel-scene"
++ },
++ {
++  "quest": 69311,
++  "scene": 9,
++  "content": 5041,
++  "yes": "continue-confirmed-branch",
++  "no": "cancel-scene"
++ },
++ {
++  "quest": 69551,
++  "scene": 11,
++  "content": 5042,
++  "yes": "continue-confirmed-branch",
++  "no": "cancel-scene"
++ },
++ {
++  "quest": 69602,
++  "scene": 12,
++  "content": 5044,
++  "yes": "continue-confirmed-branch",
++  "no": "cancel-scene"
++ },
++ {
++  "quest": 69919,
++  "scene": 3,
++  "content": 5051,
++  "yes": "continue-confirmed-branch",
++  "no": "cancel-scene"
++ },
++ {
++  "quest": 69930,
++  "scene": 5,
++  "content": 5045,
++  "yes": "continue-confirmed-branch",
++  "no": "return-false"
++ },
++ {
++  "quest": 69968,
++  "scene": 4,
++  "content": 5046,
++  "yes": "continue-confirmed-branch",
++  "no": "return-false"
++ },
++ {
++  "quest": 69975,
++  "scene": 3,
++  "content": 5049,
++  "yes": "continue-confirmed-branch",
++  "no": "cancel-scene"
++ },
++ {
++  "quest": 70000,
++  "scene": 16,
++  "content": 5047,
++  "yes": "continue-confirmed-branch",
++  "no": "cancel-scene"
++ },
++ {
++  "quest": 70130,
++  "scene": 13,
++  "content": 5062,
++  "yes": "continue-confirmed-branch",
++  "no": "cancel-scene"
++ },
++ {
++  "quest": 70209,
++  "scene": 11,
++  "content": 5065,
++  "yes": "continue-confirmed-branch",
++  "no": "cancel-scene"
++ },
++ {
++  "quest": 70288,
++  "scene": 5,
++  "content": 5067,
++  "yes": "continue-confirmed-branch",
++  "no": "cancel-scene"
++ },
++ {
++  "quest": 70419,
++  "scene": 4,
++  "content": 5068,
++  "yes": "continue-confirmed-branch",
++  "no": "cancel-scene"
++ },
++ {
++  "quest": 70438,
++  "scene": 2,
++  "content": 5070,
++  "yes": "continue-confirmed-branch",
++  "no": "cancel-scene"
++ },
++ {
++  "quest": 70444,
++  "scene": 8,
++  "content": 5069,
++  "yes": "continue-confirmed-branch",
++  "no": "cancel-scene"
++ },
++ {
++  "quest": 70478,
++  "scene": 6,
++  "content": 5075,
++  "yes": "continue-confirmed-branch",
++  "no": "cancel-scene"
++ },
++ {
++  "quest": 70785,
++  "scene": 4,
++  "content": 5081,
++  "yes": "continue-confirmed-branch",
++  "no": "cancel-scene"
++ }
++]
