@@ -1,0 +1,98 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    public sealed record HospitalityStep(int Stage,string Kind,SceneActor Actor,int[] Scenes,SceneActor[] Bound,
+        int[] Made,int[] Movies,bool Menu);
+    public sealed record HospitalityOption(int Id,int Count,bool Hq);
+    public sealed record HospitalityPath(int Id,int Level,int Prior,int Gil,HospitalityOption[] Options,HospitalityStep[] Steps);
+    private static HospitalityPath? Hospitality(int n)=>n switch {
+        __ROWS__
+        _=>null
+    };
+    public sealed record HospitalityObservation(RouteKey Key,int Stage,SceneActor Actor,bool? Eligible,bool? Success,
+        bool? Cancelled,bool? Arrived,int[] Scenes,int[] Films,int? AL,bool? Flag,int? Answer,int? Choice,
+        bool? Completed,bool? Reward);
+    private Func<RouteKey,int,HospitalityObservation?>? hospitalityHost;
+    public void AttachHospitality(Func<RouteKey,int,HospitalityObservation?> source)=>hospitalityHost=source;
+    public QuestOutcome HospitalityVisit(Operation op,RouteKey k,int stage,SceneVisit? v,int? answer=null,int? choice=null,bool enabled=false)
+    {
+        if(!enabled || k==null || Hospitality(k.Quest) is not { } path || !SameRoute(op,k,stage) ||
+           path.Steps.SingleOrDefault(s=>s.Stage==stage) is not { } s ||
+           v==null || v.SeqZero!=0 ||
+           !SeenAt(v,k,s.Actor,new(s.Scenes[^1],s.Bound,s.Made,s.Movies)) ||
+           hospitalityHost?.Invoke(k,stage) is not {Eligible:true,Success:true,Cancelled:false,Arrived:true,
+             Scenes:not null,Films:not null} r ||
+           r.Key!=k || r.Stage!=stage || r.Actor!=s.Actor || !r.Scenes.SequenceEqual(s.Scenes) ||
+           !r.Films.SequenceEqual(s.Movies) ||
+           (stage!=255 ? r is not {AL:0,Flag:false} : r is not {AL:null,Flag:null}) ||
+           r.Answer!=answer || (s.Menu?answer is not (1 or 2 or 3):answer!=null) ||
+           r.Choice!=choice || (stage==255 ? r is not {Reward:true,Completed:true} || choice==null ||
+              (path.Options.Length==0?choice!=-1:choice<0 || choice>=path.Options.Length)
+             : r is not {Reward:null,Completed:null,Choice:null}) ||
+           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all",Rewards:{ExpFactor:400,Items.Count:1}} q ||
+           q.Rewards.Items[0]!=new QuestRewardItemDef(19817,1) || q.Level!=path.Level || !q.Previous.SequenceEqual([path.Prior]) || q.Rewards.Gil!=path.Gil ||
+           !q.Rewards.OptionalItems.SequenceEqual(path.Options.Select(x=>new QuestRewardItemDef(x.Id,x.Count))) ||
+           path.Options.Any(x=>ItemRules().Items.Find(x.Id)==null))
+            return Refuse("talk",k?.Quest??0,"unconfirmed-hospitality");
+        if(stage==0)return QuestAccept(op,k.Quest,s.Actor.Npc);
+        if(stage==255)return HospitalityPay(op,k,v,path,s.Actor,choice!.Value);
+        if(s.Kind!="talk")return Refuse("talk",k.Quest,"wrong-kind");
+        return store.Mutate(op,new {kind="hospitality-talk",op.CharacterId,k,stage,v,answer},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
+               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage ||
+               q.NextSeq(stage)!=path.Steps[Array.IndexOf(path.Steps,s)+1].Stage)
+                return Refuse("talk",k.Quest,"stale-hospitality");
+            var (ok,reason,entry)=QRules().Talk(log,q,s.Actor.Npc);
+            return ok?new QuestOutcome("talk",k.Quest,true,null,entry,false,false,null,[],entry!.Slot)
+                :Refuse("talk",k.Quest,reason??"refused");
+        });
+    }
+    public sealed record HospitalityProof(RouteKey Key,int Item,int Count,bool? Hq);
+    private Func<RouteKey,HospitalityProof?>? fixedProof;
+    public void AttachHospitalityProof(Func<RouteKey,HospitalityProof?> source)=>fixedProof=source;
+    private QuestOutcome HospitalityPay(Operation op,RouteKey k,SceneVisit v,HospitalityPath p,SceneActor receiver,int choice)
+    {
+        if(fixedProof?.Invoke(k) is not {Item:19817,Count:1,Hq:bool quality} proof || proof.Key!=k)
+            return Refuse("complete",p.Id,"missing-fixed-quality");
+        return store.Mutate(op,new {kind="hospitality-payment",op.CharacterId,k,v,choice,quality},state=>
+        {
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var rules=QRules();
+            if(rules.Catalog.Find(p.Id) is not { } q || c.ClientQuests is not { } log ||
+               log.Completed.Contains(p.Id) || c.RewardedQuestIds.Contains(p.Id) ||
+               !log.Active.TryGetValue(p.Id,out var progress) || progress.Seq!=255 ||
+               rules.CompleteBlock(log,q,receiver.Npc)!=null)
+                return Refuse("complete",p.Id,"no-pending-report");
+            var pick=p.Options[choice];
+            var items=ItemRules();
+            if(items.Items.Find(pick.Id) is not { } item || pick.Hq && !item.CanHq)
+                return Refuse("complete",p.Id,"quality-unknown");
+            var notes=new List<string>();
+            var inv=InventoryOf(c,items,notes).Clone();
+            var credit=items.ChangeGil(inv,p.Gil);
+            if(!credit.Accepted)return Refuse("complete",p.Id,"gil-limit");
+            if(items.Items.Find(19817) is not {CanHq:true})return Refuse("complete",p.Id,"wrong-item");
+            var meal=items.Add(inv,19817,1,quality);
+            if(!meal.Accepted || !meal.Changed.Any(s=>s.ItemId==19817 && s.Hq==quality))
+                return Refuse("complete",p.Id,"fixed-failed");
+            var add=items.Add(inv,pick.Id,pick.Count,pick.Hq);
+            if(!add.Accepted || !add.Changed.Any(s=>s.ItemId==pick.Id && s.Hq==pick.Hq) ||
+               add.Changed.Any(s=>s.ItemId==pick.Id && s.Hq!=pick.Hq))
+                return Refuse("complete",p.Id,"reward-failed");
+            var lvl=Level(c,c.SelectedJobId);
+            var needed=CareerExperienceToNext(lvl);
+            long exp=rules.Catalog.QuestExp is { } table && Environment.GetEnvironmentVariable("OF_QUEST_EXP_V0")!="1"
+                ?table.Career(q.Rewards.ExpFactor,q.Level,lvl,needed):needed*q.Rewards.ExpFactor/1000;
+            if(exp>0)AddExperienceToTrack(c,catalog.ProgressionTrack(c.SelectedJobId),exp);
+            c.ClientInventory=inv;c.Gil=inv.Gil;
+            c.RewardedQuestIds.Add(p.Id);
+            log.Active.Remove(p.Id);log.Completed.Add(p.Id);
+            var changed=credit.Changed.Concat(meal.Changed).Concat(add.Changed).GroupBy(s=>(s.Container,s.Slot)).Select(g=>g.Last()).ToList();
+            var reward=new QuestRewardOutcome(exp,p.Gil,[new QuestRewardItemDef(19817,1),new QuestRewardItemDef(pick.Id,pick.Count)],changed,c.Gil,notes);
+            return new QuestOutcome("complete",p.Id,true,null,null,true,true,reward,[],progress.Slot);
+        });
+    }
+}
