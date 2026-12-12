@@ -377,3 +377,4 @@
 |26 第二波 doh-WVR|靜態通過，實機 OPEN|[doh-WVR](takeover2/doh-WVR/STATUS.md)|
 |26 第二波 doh-ALC|靜態通過，實機 OPEN|[doh-ALC](takeover2/doh-ALC/STATUS.md)|
 |26 第二波 doh-BTN|靜態通過，實機 OPEN|[doh-BTN](takeover2/doh-BTN/STATUS.md)|
+|26 第二波 doh-FSH|靜態通過，實機 OPEN|[doh-FSH](takeover2/doh-FSH/STATUS.md)|
