@@ -1,0 +1,39 @@
+diff --git a/src/Reimagined.Runs/JobEscortInfo.cs b/src/Reimagined.Runs/JobEscortInfo.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/JobEscortInfo.cs
+@@ -0,0 +1,34 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public sealed record EscortInfo(string Owner,string Actor,string Token,int Attempt,int Quest,int Stage,int Slot,
++        int Npc,int Place,int Marker,int Zone,int Companion,int Effect,bool Following,bool Qualified,bool LayerActive,
++        bool Near,bool Dispatched,bool Success,bool Cancelled,int Before,int After,bool FlagBefore,bool FlagAfter);
++    private static readonly (int Q,int Stage,int Slot,int Npc,int Place,int Marker)[] EscortInfoTargets=[
++        (70385,6,16,1046345,10208150,10208150),
++        (70385,7,17,1004332,4191868,10208290),
++        (70385,8,19,1001288,2360570,10208291),
++    ];
++    public int ObserveEscortInfo(Operation op,EscortInfo e,Func<string,string,string,EscortInfo?>? host,bool enabled=false)
++    {
++        if(!enabled || host is null || op.OwnerId!=e.Owner || op.CharacterId!=e.Actor || op.Id!=e.Token ||
++           e.Attempt<=0 || e.Zone!=130 || e.Companion!=1046345 || e.Effect<=0 || !e.Following ||
++           !e.Qualified || !e.LayerActive || !e.Near || !e.Dispatched || !e.Success || e.Cancelled ||
++           e.Before!=0 || e.After!=1 || e.FlagBefore || e.FlagAfter!=(e.Stage!=6) ||
++           !EscortInfoTargets.Contains((e.Quest,e.Stage,e.Slot,e.Npc,e.Place,e.Marker)))return -1;
++        long receipt=-(((long)e.Attempt<<32)|(uint)e.Effect);
++        return store.Mutate(op,new{kind="escort-info",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(e.Quest) || !log.Active.TryGetValue(e.Quest,out var p) ||
++               p.Seq!=e.Stage || QRules().Catalog.Find(e.Quest) is not {} q ||
++               q.Step(p.Seq)?.Type!="unresolved" || p.Counters.GetValueOrDefault("UI8AL")!=0 ||
++               host(e.Owner,e.Actor,e.Token)!=e)return -1;
++            if(e.Stage==6 ? p.Credited is {Count:>0} : p.Credited is not {Count:1} || !p.Credited.Contains(receipt))return -1;
++            QuestRules.Advance(q,p);
++            if(e.Stage<8)p.Credited=[receipt];
++            return p.Seq;
++        });
++    }
++}
