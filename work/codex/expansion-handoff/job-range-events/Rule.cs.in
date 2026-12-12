@@ -1,0 +1,42 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    public sealed record JobRangeEvent(string Owner,string Character,int Attempt,string Token,long Encounter,
+        int Quest,int Stage,int Slot,int Listener,int Zone,int Placement,int Marker,int HighCounter,bool Active,bool FlagBefore,
+        bool Entered,bool Dispatched,bool Cancelled,bool Confirmed,JobEnemyReceipt[] Kills);
+    private static (int Placement,int Base)[]? RangeTargets(JobRangeEvent e) =>
+        (e.Quest,e.Stage,e.Slot,e.Listener,e.Zone,e.Placement,e.Marker) switch {
+{{ROWS}}
+            _=>null
+        };
+    public int ObserveJobRangeEvent(Operation op,JobRangeEvent e,Func<string,string,int,JobRangeEvent?>? current,bool enabled=false)
+    {
+        if(!enabled || current is null || op.OwnerId!=e.Owner || op.CharacterId!=e.Character ||
+            op.Id!=e.Token || e.Attempt<=0 || e.Encounter<=0 || !e.Active || e.FlagBefore ||
+            !e.Entered || !e.Dispatched || e.Cancelled || !e.Confirmed || e.Kills is null)return -1;
+        e=e with {Kills=e.Kills.ToArray()};
+        var targets=RangeTargets(e);
+        if(targets is null || targets.Length==0 || e.HighCounter!=0 || targets.Length!=e.Kills.Length)return -1;
+        var seen=new HashSet<long>();
+        var places=new HashSet<int>();
+        for(int i=0;i<targets.Length;i++){
+            var r=e.Kills[i];
+            if(r is null || r.Encounter!=e.Encounter || r.Spawn<=0 || r.Spawn!=r.Death ||
+                !seen.Add(r.Spawn) || !places.Add(r.Placement) || !targets.Contains((r.Placement,r.Base)) ||
+                !r.Appeared || !r.Defeated || !r.Attributed || r.Before!=i || r.After!=i+1)return -1;
+        }
+        return store.Mutate(op,new{kind="job-range-event",e},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var log=LogOf(c);
+            if(log.Completed.Contains(e.Quest) || !log.Active.TryGetValue(e.Quest,out var p) ||
+                p.Seq!=e.Stage || p.Credited is {Count:>0} || p.Counters.GetValueOrDefault("UI8AL")!=0 ||
+                (e.Quest==70394 && p.Counters.GetValueOrDefault("UI8BH")!=0) ||
+                QRules().Catalog.Find(e.Quest) is not {} q || q.Step(e.Stage)?.Type!="unresolved" ||
+                current(op.OwnerId,op.CharacterId,e.Quest) is not {} host || host.Kills is null ||
+                (host with {Kills=e.Kills})!=e || !host.Kills.SequenceEqual(e.Kills))return -1;
+            QuestRules.Advance(q,p);
+            return p.Seq;
+        });
+    }
+}

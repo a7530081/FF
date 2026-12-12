@@ -1,0 +1,64 @@
+diff --git a/src/Reimagined.Runs/JobRangeEvents.cs b/src/Reimagined.Runs/JobRangeEvents.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/JobRangeEvents.cs
+@@ -0,0 +1,59 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public sealed record JobRangeEvent(string Owner,string Character,int Attempt,string Token,long Encounter,
++        int Quest,int Stage,int Slot,int Listener,int Zone,int Placement,int Marker,int HighCounter,bool Active,bool FlagBefore,
++        bool Entered,bool Dispatched,bool Cancelled,bool Confirmed,JobEnemyReceipt[] Kills);
++    private static (int Placement,int Base)[]? RangeTargets(JobRangeEvent e) =>
++        (e.Quest,e.Stage,e.Slot,e.Listener,e.Zone,e.Placement,e.Marker) switch {
++        (67557,4,16,5000000,397,5938833,5939030) => [(5938837,4619),(5938838,4360),(5938839,4360)],
++        (68097,5,23,5000000,141,6876883,6886312) => [(6876908,7237),(6876910,7237),(6876911,7237)],
++        (68099,4,10,5000000,154,6879044,6879065) => [(6879057,7492),(6879059,7493),(6879060,7493)],
++        (68100,5,12,5000000,397,6880072,6880073) => [(6880079,7237),(6880080,7494),(6880081,7494)],
++        (68102,2,2,5000000,140,6901959,6902016) => [(6902017,7495),(6902018,7495)],
++        (68103,2,2,5000000,613,6902032,6904426) => [(6902027,7496),(6902029,7496),(6902030,7496)],
++        (68442,4,16,5000000,397,6895045,6895512) => [(6895041,7486),(6895042,7486),(6895043,7486)],
++        (68732,3,5,5000000,140,7736136,7736140) => [(7736137,9838),(7736139,9839)],
++        (68787,6,23,5000000,141,7883896,7883904) => [(7883902,10850),(7883903,10849)],
++        (68788,4,13,5000000,153,7884219,7884227) => [(7903755,10851)],
++        (68789,4,20,5000000,155,7886030,7886031) => [(7903757,10852),(7903758,10852)],
++        (68797,2,2,5000000,152,7953099,7956374) => [(7953134,11125)],
++        (68799,4,13,5000000,145,7955206,7956376) => [(7955209,11126),(7955210,11127)],
++        (69605,3,3,5000000,141,8911768,8911832) => [(8911813,14031)],
++        (69607,2,4,5000000,399,8916156,8916551) => [(8916545,14030)],
++        (69607,4,14,5000000,399,8916541,8916552) => [(8916546,14029),(8916547,14029)],
++        (69613,4,9,5000000,141,8791436,8791463) => [(8791446,14027)],
++        (70394,3,5,5000000,141,10394593,10394592) => [(10406147,17632),(10406148,17633),(10406149,17634),(10406521,17632),(10406522,17633),(10406523,17637),(10406525,17638),(10406526,17639),(10406769,17640)],
++            _=>null
++        };
++    public int ObserveJobRangeEvent(Operation op,JobRangeEvent e,Func<string,string,int,JobRangeEvent?>? current,bool enabled=false)
++    {
++        if(!enabled || current is null || op.OwnerId!=e.Owner || op.CharacterId!=e.Character ||
++            op.Id!=e.Token || e.Attempt<=0 || e.Encounter<=0 || !e.Active || e.FlagBefore ||
++            !e.Entered || !e.Dispatched || e.Cancelled || !e.Confirmed || e.Kills is null)return -1;
++        e=e with {Kills=e.Kills.ToArray()};
++        var targets=RangeTargets(e);
++        if(targets is null || targets.Length==0 || e.HighCounter!=0 || targets.Length!=e.Kills.Length)return -1;
++        var seen=new HashSet<long>();
++        var places=new HashSet<int>();
++        for(int i=0;i<targets.Length;i++){
++            var r=e.Kills[i];
++            if(r is null || r.Encounter!=e.Encounter || r.Spawn<=0 || r.Spawn!=r.Death ||
++                !seen.Add(r.Spawn) || !places.Add(r.Placement) || !targets.Contains((r.Placement,r.Base)) ||
++                !r.Appeared || !r.Defeated || !r.Attributed || r.Before!=i || r.After!=i+1)return -1;
++        }
++        return store.Mutate(op,new{kind="job-range-event",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(e.Quest) || !log.Active.TryGetValue(e.Quest,out var p) ||
++                p.Seq!=e.Stage || p.Credited is {Count:>0} || p.Counters.GetValueOrDefault("UI8AL")!=0 ||
++                (e.Quest==70394 && p.Counters.GetValueOrDefault("UI8BH")!=0) ||
++                QRules().Catalog.Find(e.Quest) is not {} q || q.Step(e.Stage)?.Type!="unresolved" ||
++                current(op.OwnerId,op.CharacterId,e.Quest) is not {} host || host.Kills is null ||
++                (host with {Kills=e.Kills})!=e || !host.Kills.SequenceEqual(e.Kills))return -1;
++            QuestRules.Advance(q,p);
++            return p.Seq;
++        });
++    }
++}
