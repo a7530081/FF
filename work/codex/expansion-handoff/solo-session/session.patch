@@ -1,0 +1,389 @@
+diff --git a/solo_session.py b/solo_session.py
+new file mode 100644
+--- /dev/null
++++ b/solo_session.py
+@@ -0,0 +1,113 @@
++"""Serialized, host-only observation rule. One manager per host lifetime; no client command entry points."""
++from dataclasses import dataclass
++from pathlib import Path
++from time import monotonic
++import json
++from director_families import accepts_instance
++from entrance_observation import match_entrance
++from solo_prompt import PROMPTS, decide
++from solo_prompts import prompt_branch
++
++BASE = Path(__file__).parent
++DIRECTORS = json.loads((BASE/"director_families.json").read_bytes())
++LATER = json.loads((BASE/"solo_prompts.json").read_bytes())
++ROUTES = {r["quest"]: r for r in json.loads((BASE/"session_routes.json").read_bytes())}
++
++@dataclass
++class Observation:
++    source_id: int
++    route: dict
++    class_level: int
++    deadline: float
++    phase: str = "source"
++    instance: int = 0
++
++class SoloSessions:
++    def __init__(self, *, enabled=False, clock=monotonic):
++        self.enabled = enabled is True
++        self.clock = clock
++        self.sessions = {}
++        self.high_water = {}
++        self.used_instances = set()
++
++    def current(self, character, source_id):
++        if type(character) is not int or type(source_id) is not int:
++            return None
++        s = self.sessions.get(character)
++        if s and self.clock() >= s.deadline:
++            del self.sessions[character]
++            return None
++        return s if s and s.source_id == source_id else None
++
++    def source(self, character, source_id, quest, sequence, territory, actor, level, class_level, *, ttl):
++        """source_id is a strictly increasing host event ID per character; ttl is host policy."""
++        if not self.enabled or not all(type(i) is int and i > 0 for i in (character,source_id,ttl)):
++            return False
++        if type(class_level) is not int or class_level < 0:
++            return False
++        if self.current(character, self.high_water.get(character)) or source_id <= self.high_water.get(character,0):
++            return False
++        r = ROUTES.get(quest)
++        if not r or sequence != r["sequence"] or match_entrance(quest,sequence,territory,actor,level,enabled=True) != r["cfc"]:
++            return False
++        self.high_water[character] = source_id
++        self.sessions[character] = Observation(source_id,r,class_level,self.clock()+ttl)
++        return True
++
++    def scene(self, character, source_id, quest, scene, content):
++        """Only after the host naturally observes this active scene for this source interaction."""
++        s = self.current(character,source_id)
++        if not s or s.phase!="source" or (quest,scene,content)!=(s.route["quest"],s.route["scene"],s.route["content"]):
++            return False
++        if quest in PROMPTS and decide(quest,scene,content,s.class_level,enabled=True)!=(("YesNoQuestBattle",content,True),):
++            del self.sessions[character]
++            return False
++        s.phase="prompt"
++        return True
++
++    def answer(self, character, source_id, answer):
++        s=self.current(character,source_id)
++        if not s or s.phase!="prompt" or type(answer) is not bool:
++            return False
++        r=s.route
++        args=(r["quest"],r["scene"],r["content"])
++        if r["quest"] in PROMPTS:
++            action=decide(*args,s.class_level,answer,enabled=True)
++        else:
++            action=prompt_branch(LATER,*args,answer,enabled=True)
++        if answer:
++            s.phase="awaiting-arrival"
++        else:
++            del self.sessions[character]
++        return action
++
++    def arrival(self, character, source_id, cfc, zone, instance):
++        """Requires a trusted host encounter entry, never an answer or a location request."""
++        s=self.current(character,source_id)
++        if not s or s.phase!="awaiting-arrival" or (cfc,zone)!=(s.route["cfc"],s.route["zone"]):
++            return False
++        if type(instance) is not int or instance<=0 or (zone,instance) in self.used_instances:
++            return False
++        self.used_instances.add((zone,instance))
++        s.instance=instance
++        s.phase="entered"
++        return True
++
++    def result(self, character, source_id, quest, sequence, cfc, zone, instance, director, content):
++        s=self.current(character,source_id)
++        if not s or s.phase!="entered":
++            return False
++        r=s.route
++        if (quest,sequence,cfc,zone,instance,content)!=(r["quest"],r["sequence"],r["cfc"],r["zone"],s.instance,r["content"]):
++            return False
++        if not accepts_instance(DIRECTORS,quest,sequence,director,content,enabled=True):
++            return False
++        del self.sessions[character]
++        return True  # Recognition only: no quest, position, reward or persistence update.
++
++    def close(self, character, source_id):
++        """Host cancellation, departure or disconnect invalidates this attempt immediately."""
++        if not self.current(character,source_id):
++            return False
++        del self.sessions[character]
++        return True
+diff --git a/session_routes.json b/session_routes.json
+new file mode 100644
+--- /dev/null
++++ b/session_routes.json
+@@ -0,0 +1,266 @@
++[
++ {
++  "quest": 67775,
++  "sequence": 2,
++  "content": 5001,
++  "cfc": 167,
++  "scene": 13,
++  "zone": 533
++ },
++ {
++  "quest": 67885,
++  "sequence": 2,
++  "content": 5003,
++  "cfc": 194,
++  "scene": 5,
++  "zone": 592
++ },
++ {
++  "quest": 67894,
++  "sequence": 1,
++  "content": 5004,
++  "cfc": 222,
++  "scene": 9,
++  "zone": 633
++ },
++ {
++  "quest": 68010,
++  "sequence": 4,
++  "content": 5005,
++  "cfc": 237,
++  "scene": 13,
++  "zone": 665
++ },
++ {
++  "quest": 68051,
++  "sequence": 3,
++  "content": 5008,
++  "cfc": 246,
++  "scene": 38,
++  "zone": 688
++ },
++ {
++  "quest": 68086,
++  "sequence": 4,
++  "content": 5017,
++  "cfc": 269,
++  "scene": 13,
++  "zone": 684
++ },
++ {
++  "quest": 68508,
++  "sequence": 3,
++  "content": 5024,
++  "cfc": 282,
++  "scene": 11,
++  "zone": 403
++ },
++ {
++  "quest": 68612,
++  "sequence": 1,
++  "content": 5025,
++  "cfc": 582,
++  "scene": 6,
++  "zone": 769
++ },
++ {
++  "quest": 68683,
++  "sequence": 4,
++  "content": 5026,
++  "cfc": 609,
++  "scene": 14,
++  "zone": 797
++ },
++ {
++  "quest": 68721,
++  "sequence": 1,
++  "content": 5028,
++  "cfc": 648,
++  "scene": 2,
++  "zone": 830
++ },
++ {
++  "quest": 68873,
++  "sequence": 1,
++  "content": 5032,
++  "cfc": 681,
++  "scene": 3,
++  "zone": 859
++ },
++ {
++  "quest": 69155,
++  "sequence": 2,
++  "content": 5031,
++  "cfc": 680,
++  "scene": 16,
++  "zone": 860
++ },
++ {
++  "quest": 69218,
++  "sequence": 2,
++  "content": 5035,
++  "cfc": 702,
++  "scene": 9,
++  "zone": 893
++ },
++ {
++  "quest": 69301,
++  "sequence": 2,
++  "content": 5038,
++  "cfc": 724,
++  "scene": 11,
++  "zone": 914
++ },
++ {
++  "quest": 69311,
++  "sequence": 3,
++  "content": 5041,
++  "cfc": 743,
++  "scene": 9,
++  "zone": 932
++ },
++ {
++  "quest": 69551,
++  "sequence": 2,
++  "content": 5042,
++  "cfc": 764,
++  "scene": 11,
++  "zone": 954
++ },
++ {
++  "quest": 69602,
++  "sequence": 2,
++  "content": 5044,
++  "cfc": 780,
++  "scene": 12,
++  "zone": 977
++ },
++ {
++  "quest": 69919,
++  "sequence": 1,
++  "content": 5051,
++  "cfc": 812,
++  "scene": 3,
++  "zone": 1010
++ },
++ {
++  "quest": 69930,
++  "sequence": 1,
++  "content": 5045,
++  "cfc": 793,
++  "scene": 5,
++  "zone": 1011
++ },
++ {
++  "quest": 69968,
++  "sequence": 2,
++  "content": 5046,
++  "cfc": 795,
++  "scene": 4,
++  "zone": 1014
++ },
++ {
++  "quest": 69975,
++  "sequence": 1,
++  "content": 5049,
++  "cfc": 804,
++  "scene": 3,
++  "zone": 1012
++ },
++ {
++  "quest": 70000,
++  "sequence": 5,
++  "content": 5047,
++  "cfc": 798,
++  "scene": 16,
++  "zone": 1013
++ },
++ {
++  "quest": 70057,
++  "sequence": 3,
++  "content": 5060,
++  "cfc": 865,
++  "scene": 7,
++  "zone": 1049
++ },
++ {
++  "quest": 70058,
++  "sequence": 6,
++  "content": 5061,
++  "cfc": 867,
++  "scene": 24,
++  "zone": 1052
++ },
++ {
++  "quest": 70127,
++  "sequence": 1,
++  "content": 5063,
++  "cfc": 885,
++  "scene": 2,
++  "zone": 1068
++ },
++ {
++  "quest": 70130,
++  "sequence": 3,
++  "content": 5062,
++  "cfc": 874,
++  "scene": 13,
++  "zone": 1091
++ },
++ {
++  "quest": 70209,
++  "sequence": 1,
++  "content": 5065,
++  "cfc": 910,
++  "scene": 11,
++  "zone": 1120
++ },
++ {
++  "quest": 70288,
++  "sequence": 1,
++  "content": 5067,
++  "cfc": 960,
++  "scene": 5,
++  "zone": 1177
++ },
++ {
++  "quest": 70419,
++  "sequence": 2,
++  "content": 5068,
++  "cfc": 828,
++  "scene": 4,
++  "zone": 1210
++ },
++ {
++  "quest": 70438,
++  "sequence": 1,
++  "content": 5070,
++  "cfc": 983,
++  "scene": 2,
++  "zone": 1211
++ },
++ {
++  "quest": 70444,
++  "sequence": 3,
++  "content": 5069,
++  "cfc": 982,
++  "scene": 8,
++  "zone": 1212
++ },
++ {
++  "quest": 70478,
++  "sequence": 2,
++  "content": 5075,
++  "cfc": 998,
++  "scene": 6,
++  "zone": 1213
++ },
++ {
++  "quest": 70785,
++  "sequence": 1,
++  "content": 5081,
++  "cfc": 1009,
++  "scene": 4,
++  "zone": 1244
++ }
++]
