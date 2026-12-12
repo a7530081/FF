@@ -1,0 +1,51 @@
+diff --git a/src/Reimagined.Runs/JobHerbs.cs b/src/Reimagined.Runs/JobHerbs.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/JobHerbs.cs
+@@ -0,0 +1,46 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public sealed record HerbSearch(string Owner,string Actor,string Token,int Attempt,int Quest,int Stage,
++        int Zone,int Slot,int ObjectId,int Place,int Marker,int Bit,int Mask,int After,int Count,int Item,
++        int BeforeQty,int AfterQty,bool Active,bool Success,bool Cancelled,long Encounter,JobEnemyReceipt? Enemy);
++    private static readonly (int Obj,int Slot,int Place,int Marker,int Bit)[] HerbTargets=[
++        (2013573,25,10208572,10208585,1),
++        (2013574,26,10208573,10208589,2),
++        (2013575,27,10208574,10208589,3),
++    ];
++    public int ObserveHerbSearch(Operation op,HerbSearch e,Func<string,HerbSearch?>? host,bool enabled=false)
++    {
++        if(!enabled || host is null || e.Owner!=op.OwnerId || e.Actor!=op.CharacterId || e.Token!=op.Id ||
++           e.Attempt<=0 || e.Quest!=70387 || e.Stage!=6 || e.Zone!=612 || !e.Active || !e.Success || e.Cancelled ||
++           e.Item!=2003478 || e.BeforeQty<0 || e.BeforeQty>=255 || e.AfterQty!=e.BeforeQty+1 ||
++           !HerbTargets.Contains((e.ObjectId,e.Slot,e.Place,e.Marker,e.Bit)))return -1;
++        if(e.Bit==3){
++            if(e.Encounter<=0 || e.Enemy is not {Placement:10208575,Base:17641,Appeared:true,Defeated:true,Attributed:true} k ||
++               k.Encounter!=e.Encounter || k.Spawn<=0 || k.Death!=k.Spawn || k.Before!=0 || k.After!=1)return -1;
++        }else if(e.Enemy!=null || e.Encounter!=0)return -1;
++        return store.Mutate(op,new{kind="herb-search",e},state=>{
++            var c=Own(state,op);RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(e.Quest) || !log.Active.TryGetValue(e.Quest,out var p) ||
++               p.Seq!=6 || QRules().Catalog.Find(e.Quest) is not {} q || q.Step(6)?.Type!="unresolved" ||
++               host(op.Id)!=e)return -1;
++            var seen=p.Credited??new SortedSet<long>();
++            long Key(int id)=>((long)e.Attempt<<32)|(uint)id;
++            int mask=HerbTargets.Where(t=>seen.Contains(Key(t.Obj))).Sum(t=>1<<(t.Bit-1));
++            if(seen.Count!=System.Numerics.BitOperations.PopCount((uint)mask) || seen.Contains(Key(e.ObjectId)) ||
++               mask!=e.Mask || e.After!=(mask|(1<<(e.Bit-1))) || e.Count!=seen.Count ||
++               p.Counters.GetValueOrDefault("UI8AH")!=e.Count || p.Counters.GetValueOrDefault("UI8CH")!=e.BeforeQty ||
++               p.Counters.GetValueOrDefault("UI8BH")!=(mask&1) || p.Counters.GetValueOrDefault("UI8AL")!=((mask>>1)&1))return -1;
++            if(e.After==7){
++                QuestRules.Advance(q,p);
++                p.Counters["UI8BH"]=e.AfterQty;
++            }else{
++                seen.Add(Key(e.ObjectId));p.Credited=seen;
++                p.Counters["UI8AH"]=seen.Count;p.Counters["UI8CH"]=e.AfterQty;
++                p.Counters["UI8BH"]=e.After&1;p.Counters["UI8AL"]=(e.After>>1)&1;
++            }
++            return p.Seq;
++        });
++    }
++}
