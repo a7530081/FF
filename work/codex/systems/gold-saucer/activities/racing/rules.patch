@@ -1,0 +1,21 @@
+diff --git a/racing.py b/racing.py
+new file mode 100644
+--- /dev/null
++++ b/racing.py
+@@ -0,0 +1,16 @@
++def registration(active_bird, rank_id, track, rating, balance, races, ranks):
++    """Normal ranked races only; tutorial, open class and challenges are different queues."""
++    if not active_bird or not 2<=rank_id<=14 or (rank_id,track) not in races:raise ValueError("race")
++    lo,hi,_text,fee=ranks[rank_id]
++    if not lo<=rating<=hi:raise ValueError("rating")
++    if balance<fee:raise ValueError("entry fee")
++    return balance-fee
++
++def retirement_eligible_for_breeding(level):
++    return level>=40
++
++def record_finish(order,competitor,entrants):
++    if len(entrants)!=8 or len(set(entrants))!=8 or not set(order)<=set(entrants) or competitor not in entrants:
++        raise ValueError("roster")
++    if competitor not in order:order.append(competitor)
++    return order.index(competitor)+1
