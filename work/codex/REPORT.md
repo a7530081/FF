@@ -1567,3 +1567,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [宣傳邀請與照顧三段](expansion-handoff/job-callback-contacts/STATUS.md)　12 路線 702 項檢查，餘 43 段。未驗實際互動效果。
 
 [兩段指定發話](expansion-handoff/job-say/STATUS.md)　四路 112 項檢查，餘 41 段。實機範圍與回傳鍵數值 OPEN。
+
+[連續張望四段](expansion-handoff/job-lookout/STATUS.md)　兩路 106 項檢查，餘 37 段。未驗動作派發。
