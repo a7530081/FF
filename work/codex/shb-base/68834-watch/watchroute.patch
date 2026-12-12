@@ -1,0 +1,99 @@
+diff --git a/src/Reimagined.Runs/WatchRouteJourney.cs b/src/Reimagined.Runs/WatchRouteJourney.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/WatchRouteJourney.cs
+@@ -0,0 +1,94 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public sealed record WatchEnemy(int Level,int Base,int Slot);
++    public sealed record WatchGroup(int Bit,string Field,int Limit,WatchEnemy[] Enemies);
++    public sealed record WatchRouteStep(int Stage,string Kind,SceneActor Actor,int[] Scenes,SceneActor[] Bound,
++        int[] Made,int[] Movies,bool Has,int Menu,bool Gate,WatchGroup? Group);
++    public sealed record WatchRouteOption(int Id,int Count,bool Hq);
++    public sealed record WatchRoutePath(int Id,int Level,int Factor,int[] Fixed,int[] Prior,int Gil,WatchRouteOption[] Options,WatchRouteStep[] Steps);
++    private static WatchRoutePath? WatchRoute(int n)=>n switch {
++        68834=>new(68834,70,400,[],[68833],1189,[],[new(0,"accept",new(1029001,7926006,815,null),[0,1,2],[new(1029176,7929636,815,0)],[],[1973],true,0,false,null),new(1,"talk",new(1029008,7926089,815,1),[4],[new(1029009,7926104,815,2)],[],[],true,0,false,null),new(2,"interact-eobj",new(2009858,7926118,815,7),[11],[],[],[],true,0,false,null),new(3,"unresolved",new(2009859,7926127,815,12),[17],[],[],[],true,0,false,new(1,"AL",1,[new(7926435,10877,13)])),new(4,"interact-eobj",new(2009860,7926128,815,17),[24],[],[],[1974],true,0,false,null),new(5,"talk",new(1029010,7926107,815,21),[28],[],[],[],true,0,false,null),new(6,"talk",new(1027906,7810866,815,27),[35],[],[],[],true,0,false,null),new(6,"talk",new(1027911,7810871,815,28),[37],[],[],[],true,0,false,null),new(255,"report",new(1029012,7926112,815,34),[44],[],[],[],true,0,false,null)]),
++        _=>null
++    };
++    public sealed record WatchRouteObservation(RouteKey Key,int Stage,SceneActor Actor,bool? Eligible,bool? Success,
++        bool? Cancelled,bool? Arrived,int[] Scenes,int[] Films,int? Counter,bool? Confirmed,bool? Flag,int? Answer,int? Choice,
++        bool? Completed,bool? Reward,bool? Used,int? Instance,bool? Active,bool? ConfirmedGroup,int? Bit,string? Field,int? FinalCount,WatchEnemy[]? Defeated,bool? AllDead,int? Range,bool? RangeSeen,string? Condition);
++    private Func<RouteKey,int,WatchRouteObservation?>? watchrouteHost;
++    public void AttachWatchRoute(Func<RouteKey,int,WatchRouteObservation?> source)=>watchrouteHost=source;
++    private static bool WatchMatch(int q,int stage,SceneActor expected,SceneActor seen)
++    {
++        if(expected==seen)return true;
++        return false;
++    }
++    private static bool GroupMatches(WatchGroup? g,WatchRouteObservation r)
++    {
++        if(g==null)return r is {ConfirmedGroup:null,Bit:null,Field:null,FinalCount:null,Defeated:null,AllDead:null};
++        return r.ConfirmedGroup==true && r.Bit==g.Bit && r.Field==g.Field && r.FinalCount==g.Limit &&
++            r.AllDead==(g.Enemies.Length>0?true:(bool?)null) && r.Defeated is {} a && a.All(x=>x!=null) &&
++            a.OrderBy(x=>x.Level).SequenceEqual(g.Enemies.OrderBy(x=>x.Level));
++    }
++    public QuestOutcome WatchRouteVisit(Operation op,RouteKey k,int stage,SceneVisit? v,int? answer=null,int? choice=null,bool enabled=false)
++    {
++        if(!enabled || k==null || WatchRoute(k.Quest) is not { } path || !SameRoute(op,k,stage) ||
++           v==null || path.Steps.SingleOrDefault(s=>s.Stage==stage && WatchMatch(k.Quest,stage,s.Actor,v.Target)) is not { } s || v.SeqZero!=(path.Steps[0].Has?0:(int?)null) ||
++           !SeenAt(v,k,v.Target,new(s.Scenes.LastOrDefault(-1),s.Bound,s.Made,s.Movies)) ||
++           watchrouteHost?.Invoke(k,stage) is not {Eligible:true,Success:true,Cancelled:false,Arrived:true,
++             Scenes:not null,Films:not null} r ||
++           r.Key!=k || r.Stage!=stage || r.Actor!=v.Target || !r.Scenes.SequenceEqual(s.Scenes) ||
++           !r.Films.SequenceEqual(s.Movies) ||
++           (stage!=255 && (s.Has || (s.Group!=null || s.Kind=="interact-eobj")) ? r.Flag!=false || (stage==6?r.Counter is null or <0:r.Counter!=0) : r is not {Counter:null,Flag:null}) ||
++           r.Confirmed!=(s.Gate?true:(bool?)null) ||
++           !GroupMatches(s.Group,r) ||
++           (stage==5 ? r is not {Range:8053308,RangeSeen:true,Condition:"EVENT_STATE_MOUNT_LIGHT"}
++               : r is not {Range:null,RangeSeen:null,Condition:null}) ||
++           r.Answer!=answer || (s.Menu==0?answer!=null:answer==null || answer<1 || answer>s.Menu) ||
++           ((s.Group!=null || s.Kind=="interact-eobj") ? r.Used!=true || r.Instance!=s.Actor.Level || r.Active!=true : r is not {Used:null,Instance:null,Active:null}) ||
++           r.Choice!=choice || (stage==255 ? r is not {Reward:true,Completed:true} || choice==null ||
++              (path.Options.Length==0?choice!=-1:choice<0 || choice>=path.Options.Length)
++             : r is not {Reward:null,Completed:null,Choice:null}) ||
++           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all"} q ||
++           q.Rewards.ExpFactor!=path.Factor || !q.Rewards.Items.SequenceEqual(path.Fixed.Select(x=>new QuestRewardItemDef(x,1))) ||
++           path.Fixed.Any(x=>ItemRules().Items.Find(x)==null) || q.Level!=path.Level || !q.Previous.SequenceEqual(path.Prior) || q.Rewards.Gil!=path.Gil ||
++           !q.Rewards.OptionalItems.SequenceEqual(path.Options.Select(x=>new QuestRewardItemDef(x.Id,x.Count))) ||
++           path.Options.Any(x=>ItemRules().Items.Find(x.Id)==null))
++            return Refuse("talk",k?.Quest??0,"unconfirmed-watchroute");
++        if(stage==0)return QuestAccept(op,k.Quest,s.Actor.Npc);
++        if(stage==255)return QuestComplete(op,k.Quest,s.Actor.Npc,-1);
++        return store.Mutate(op,new {kind="watchroute-talk",op.CharacterId,k,stage,v,r.Counter,answer,r.Bit,r.FinalCount},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
++               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage ||
++               q.Step(stage) is not { } st || st.Type!=s.Kind || q.NextSeq(stage)!=path.Steps.First(x=>x.Stage>stage).Stage)
++                return Refuse("talk",k.Quest,"wrong-sequence");
++            var targets=path.Steps.Where(x=>x.Stage==stage).Select(x=>x.Actor.Npc).Order().ToArray();
++            if((s.Group!=null || s.Kind=="interact-eobj")){
++                if((st.Type=="unresolved")!=(s.Group!=null) || !st.TargetEobjs.Order().SequenceEqual(targets) || (st.Qty!=0 && st.Qty!=1) ||
++                    r.Counter!=(p.Credited?.Count??0))
++                    return Refuse("interact",k.Quest,"wrong-object-count");
++                string counter=targets.Length>1?"UI8AH":"UI8AL";
++                if(st.TodoCounter!=null && st.TodoCounter!=counter ||
++                   p.Counters.GetValueOrDefault(counter)!=(p.Credited?.Count??0))
++                    return Refuse("interact",k.Quest,"counter-conflict");
++                var projected=q with {Steps=q.Steps.Select(x=>x.Seq==stage
++                    ? x with {Type="interact-eobj",Qty=targets.Length,TodoCounter=counter} : x).ToArray()};
++                var response=QRules().Interact(log,projected,s.Actor.Npc,s.Actor.Level);
++                return response.Ok?new QuestOutcome("interact",k.Quest,true,null,response.Entry,false,false,null,[],response.Entry!.Slot)
++                     :Refuse("interact",k.Quest,response.Reason??"rejected");
++            }
++            if(st.Type!="talk" || !st.TargetNpcs.Order().SequenceEqual(targets))
++                return Refuse("talk",k.Quest,"wrong-person");
++            var local=q;
++            if(stage==6){
++                if(st.Qty is not (0 or 2) || st.TodoCounter is not (null or "UI8AL") ||
++                   r.Counter!=(p.Credited?.Count??0) || p.Counters.GetValueOrDefault("UI8AL")!=r.Counter)
++                    return Refuse("talk",k.Quest,"wrong-caregiver-count");
++                local=q with { Steps=q.Steps.Select(x=>x.Seq==6 ? x with {Qty=2,TodoCounter="UI8AL"}:x).ToArray() };
++            }
++            var (ok,reason,entry)=QRules().Talk(log,local,s.Actor.Npc);
++            return ok?new QuestOutcome("talk",k.Quest,true,null,entry,false,false,null,[],entry!.Slot)
++                :Refuse("talk",k.Quest,reason??"refused");
++        });
++    }
++}

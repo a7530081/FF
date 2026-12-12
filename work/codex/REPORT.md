@@ -977,3 +977,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [紅蓮四件遭遇](sb-base/encounter-routes/STATUS.md)　11,999 項檢查，7,099 次拒絕，55 次合成結算。含 18 種選獎，未啟用。
 
 [漆黑兩處採集與遭遇](shb-base/encounter-routes/STATUS.md)　2,252 項檢查，1,468 次拒絕，8 次合成結算。
+
+[68834 三處張望](shb-base/68834-watch/STATUS.md)　833 項檢查，527 次拒絕，兩種看護人交談順序各結算一次。
