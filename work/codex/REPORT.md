@@ -1033,3 +1033,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [70909 補證](dt-base/70909-bindings/STATUS.md)　726 項檢查，453 次拒絕，三個選項各通過一次。
 
 [五版巡查合驗](expansion-handoff/patrol-coverage/STATUS.md)　32 份路線與九份依賴合驗，50 條編譯後路線一致，1,582 次異路線查詢均拒絕。737 件不重複。
+
+[五站位置](expansion-handoff/active-locations/STATUS.md)　四位交件 NPC 有 Level，70908 只有圖層。實際啟用待測。

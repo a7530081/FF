@@ -331,3 +331,4 @@
 |70783 戶外物件進度與演員綁定|已交離線重播，實機 OPEN|[70783 補證](dt-base/70783-bindings/STATUS.md)|
 |70909 場景 15 角色順序|已交離線重播，實機 OPEN|[70909 補證](dt-base/70909-bindings/STATUS.md)|
 |五版巡查與補表合驗|已交獨立副本合驗，實機 OPEN|[五版巡查合驗](expansion-handoff/patrol-coverage/STATUS.md)|
+|五件任務的原生圖層|已交靜態核對，實機 OPEN|[五站位置](expansion-handoff/active-locations/STATUS.md)|
