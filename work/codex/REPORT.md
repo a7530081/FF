@@ -237,3 +237,4 @@ Quests 55/55、Python 67/67、61/61、12/12，四組戰鬥樣本同 09。清單 
 24 B：CFC8 已在 80 個落地實例中辨認尾王 3977791；6、8、11、57 共用死亡檢查均只推進一次。58、61、830 仍分別有 3、3、49 個候選入口。見 round2-duties/final-binding 與 entrance-audit。
 25 1.2：重跑入口稽核，58、61、830 各有 3、3、49 個候選。首次入場逐場要記錄的實例與區域見 arr-base/round2-duties/entrance-audit/README.md。
 25 1.3：144 個職業與 40 個其他 OPEN 逐項核對。19 條職業鏈各五站；66060 發放者兩資料來源相異。詳見 arr-base/round3-jobs/。
+25 1.1：25 份提案在同一獨立副本依序套用，重播 17 場、四組尾王、三種能力與 94 站。Duty 11/11、Quests 56/56；詳見 arr-base/round2-handoff/。
