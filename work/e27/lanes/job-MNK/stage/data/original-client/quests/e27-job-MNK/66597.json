@@ -1,0 +1,757 @@
+{
+ "schema": "e27-job-MNK-quest/1",
+ "status": "HELD (inert: not in playable.json, not registered)",
+ "questId": 66597,
+ "name": "亡國的雷鳴",
+ "nameLabel": "client-sheet (class-PGL-MNK.json, verbatim)",
+ "level": 30,
+ "lanePart": "job-unlock (unlocks MNK)",
+ "inventory": {
+  "nativeId": "JobMnk300_01061",
+  "genre": "武僧任務",
+  "placeName": "烏爾達哈",
+  "previous": [
+   {
+    "id": 66103,
+    "name": "拳聖"
+   },
+   {
+    "id": 66049,
+    "name": "青葉的思考"
+   }
+  ],
+  "previousJoin": "all",
+  "classJobCategory": {
+   "id": 3,
+   "name": "格鬥士"
+  },
+  "classJobRequiredId": 2,
+  "issuer": {
+   "id": 1001286,
+   "kind": "ENpcResident",
+   "name": "伽伽魯納",
+   "territoryId": 130,
+   "position": [
+    -88.967,
+    2.55,
+    -51.145
+   ]
+  },
+  "receiver": {
+   "id": 1006749,
+   "kind": "ENpcResident",
+   "name": "艾里克",
+   "territoryId": 131,
+   "position": [
+    -30.453,
+    13.6,
+    95.27
+   ]
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "actors": [
+     {
+      "id": 1001286,
+      "kind": "ENpcResident",
+      "name": "伽伽魯納",
+      "territoryId": 130,
+      "position": [
+       -88.967,
+       2.55,
+       -51.145
+      ],
+      "role": "issuer"
+     }
+    ],
+    "todo": []
+   },
+   {
+    "seq": 1,
+    "type": "talk",
+    "actors": [
+     {
+      "id": 1006749,
+      "kind": "ENpcResident",
+      "name": "艾里克",
+      "territoryId": 131,
+      "position": [
+       -30.453,
+       13.6,
+       95.27
+      ],
+      "role": "target"
+     }
+    ],
+    "todo": [
+     "和金工師行會的艾里克對話"
+    ]
+   },
+   {
+    "seq": 2,
+    "type": "interact-eobj",
+    "actors": [
+     {
+      "id": 2002439,
+      "kind": "EObj",
+      "name": "指定地點",
+      "role": "area-target"
+     }
+    ],
+    "todo": [
+     "在希拉狄哈遺跡的〔…〕上設定〔…〕"
+    ]
+   },
+   {
+    "seq": 3,
+    "type": "interact-eobj",
+    "actors": [
+     {
+      "id": 2002440,
+      "kind": "EObj",
+      "name": "乙太測量儀",
+      "role": "area-target"
+     }
+    ],
+    "todo": [
+     "回收〔…〕"
+    ]
+   },
+   {
+    "seq": null,
+    "type": "quest-battle",
+    "actors": [],
+    "todo": []
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "actors": [
+     {
+      "id": 1006749,
+      "kind": "ENpcResident",
+      "name": "艾里克",
+      "territoryId": 131,
+      "position": [
+       -30.453,
+       13.6,
+       95.27
+      ],
+      "role": "target"
+     }
+    ],
+    "todo": [
+     "將〔…〕交給金工師行會的艾里克"
+    ]
+   }
+  ],
+  "questBattles": [
+   {
+    "questBattleId": 70,
+    "territoryIds": [
+     314
+    ],
+    "entryScenes": {
+     "scenes": [
+      5
+     ],
+     "label": "client-lua-static"
+    }
+   }
+  ],
+  "instances": [],
+  "cutscenes": [],
+  "rewards": {
+   "gil": 0,
+   "expFactor": 400,
+   "items": [],
+   "optionalItems": [],
+   "action": {
+    "id": 70,
+    "name": "地烈勁"
+   },
+   "otherReward": {
+    "id": 11,
+    "name": "武僧之證"
+   },
+   "unlocks": [
+    {
+     "kind": "action",
+     "name": "地烈勁",
+     "basis": "local-sheet Quest reward column"
+    },
+    {
+     "kind": "otherReward",
+     "name": "武僧之證",
+     "basis": "local-sheet Quest reward column"
+    }
+   ],
+   "label": "client-sheet"
+  },
+  "jobQuest": [
+   {
+    "abbr": "MNK",
+    "phase": "job",
+    "order": 10,
+    "unlockActions": [
+     {
+      "id": 70,
+      "name": "地烈勁",
+      "classJob": "MNK",
+      "level": 30,
+      "isPlayerAction": true
+     }
+    ],
+    "unlockTraits": [],
+    "unlocksJob": "MNK",
+    "soulCrystal": {
+     "itemId": 4543,
+     "name": "武僧之證",
+     "basis": "ClassJob soul crystal id (data/jobs/generated/index.json) for the job this quest unlocks; the Quest row grants it through otherReward (QuestRewardOther), not through Reward[]"
+    },
+    "jobCertificate": {
+     "id": 11,
+     "name": "武僧之證"
+    },
+    "label": "client-sheet"
+   }
+  ],
+  "evidence": "MEASURED client-sheet rows via data/original-client/quests/class-PGL-MNK.json; story cross-read data/story/jobquests/MNK.json"
+ },
+ "blockers": {
+  "capabilities": [
+   "eobj-interact",
+   "quest-battle",
+   "scene-zone-move"
+  ],
+  "capabilitiesNotServedByFront": [
+   "eobj-interact",
+   "quest-battle"
+  ],
+  "needs": {
+   "eobj-interact": "front routing of EObj EventStart plus the rules Interact path (E24 builder comment: rules only; front arrival rule OPEN)",
+   "quest-battle": "quest-battle director on the original route (E24 builder comment: not built; spec work/e26/specs/wp-quest-battle.md; battle schedule/waves/win-lose/timer not in any source)"
+  },
+  "definitionGates": [
+   "quest battle 70: entry only at order-dp (owner check)",
+   "steps [2, 3] are mapped by order alone (order-dp): measure in the client first"
+  ],
+  "coverageStatus": "blocked",
+  "coverageBlockedBy": [
+   "scene-map: order-dp only"
+  ],
+  "classFileCompleteness": {
+   "sceneDispatch": "incomplete",
+   "unassignedContentScenes": [
+    10
+   ],
+   "stepListComplete": false,
+   "clientEvidenceComplete": false,
+   "battleBehaviourComplete": false,
+   "questBattleEntryPlaced": false
+  },
+  "storyRunnable": {
+   "ok": true,
+   "category": "runnable",
+   "reason": null,
+   "basis": "python mirror of StoryBook.Compile blocking rules (not the server's output)"
+  },
+  "label": "MEASURED (coverage-arr-e25d.json, definitions-e25d.json gates, data/story/jobquests/MNK.json runnable; the story value is a python mirror, not server output)"
+ },
+ "definition": {
+  "questId": 66597,
+  "name": "亡國的雷鳴",
+  "nativeId": "JobMnk300_01061",
+  "level": 30,
+  "genre": "武僧任務",
+  "groups": [
+   "class:PGL-MNK"
+  ],
+  "requirements": {
+   "categoryName": "格鬥士",
+   "categoryId": 3,
+   "startClassJobId": null,
+   "previous": [
+    66103,
+    66049
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1001286,
+   "name": "伽伽魯納",
+   "territoryId": 130,
+   "levelRow": 2360563,
+   "position": [
+    -88.967,
+    2.55,
+    -51.145
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1006749,
+   "name": "艾里克",
+   "territoryId": 131,
+   "levelRow": 4254631,
+   "position": [
+    -30.453,
+    13.6,
+    95.27
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1001286,
+      "name": "伽伽魯納",
+      "territoryId": 130,
+      "levelRow": 2360563,
+      "position": [
+       -88.967,
+       2.55,
+       -51.145
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1001286,
+      "actorName": "伽伽魯納",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "格鬥士行會的接待員伽伽魯納有事想要委託給冒險者。"
+   },
+   {
+    "seq": 1,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1006749,
+      "name": "艾里克",
+      "territoryId": 131,
+      "levelRow": 4254631,
+      "position": [
+       -30.453,
+       13.6,
+       95.27
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 0,
+      "text": "和金工師行會的艾里克對話",
+      "qty": 0,
+      "counter": null,
+      "counterMax": null
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 2,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1006749,
+      "actorName": "艾里克",
+      "trigger": "talk",
+      "headScene": 2,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "接受了護衛艾奧傑亞戰史研究家的委託。和護衛對象、金工師行會的艾里克談談。"
+   },
+   {
+    "seq": 2,
+    "type": "interact-eobj",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 1,
+      "text": "在希拉狄哈遺跡的〔…〕上設定〔…〕",
+      "qty": 0,
+      "counter": null,
+      "counterMax": null
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 2002439,
+      "actorName": "指定地點",
+      "trigger": "interact-eobj",
+      "headScene": 4,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 4,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 5,
+        "playAfter": 4,
+        "when": {
+         "returnIndex": null,
+         "op": "any",
+         "value": null,
+         "meaning": "after the previous scene returns"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": {
+       "define": "QUESTBATTLE0",
+       "questBattleId": 70,
+       "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"
+      },
+      "completesStep": true
+     },
+     {
+      "actorId": 2002439,
+      "actorName": "指定地點",
+      "trigger": "interact-eobj",
+      "headScene": 7,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 7,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2002439,
+      "name": "指定地點",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2002439,
+      "name": "指定地點",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [
+     {
+      "todoIndex": 1,
+      "rows": [
+       {
+        "levelId": 4308118,
+        "territoryId": 141,
+        "position": [
+         -233.186,
+         -38.219,
+         123.81
+        ],
+        "radius": 202.0,
+        "levelType": 51,
+        "object": 0
+       }
+      ]
+     }
+    ],
+    "journalText": "陪同艾里克進行實地考察。在中薩納蘭希拉狄哈遺跡的〔…〕上設定〔…〕。"
+   },
+   {
+    "seq": 3,
+    "type": "interact-eobj",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 2,
+      "text": "回收〔…〕",
+      "qty": 0,
+      "counter": null,
+      "counterMax": null
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 10,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 2002440,
+      "actorName": "乙太測量儀",
+      "trigger": "interact-eobj",
+      "headScene": 10,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 10,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2002440,
+      "name": "乙太測量儀",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [
+     {
+      "todoIndex": 2,
+      "rows": [
+       {
+        "levelId": 4308118,
+        "territoryId": 141,
+        "position": [
+         -233.186,
+         -38.219,
+         123.81
+        ],
+        "radius": 202.0,
+        "levelType": 51,
+        "object": 0
+       }
+      ]
+     }
+    ],
+    "journalText": "受古戰場上流動的強力乙太的影響，冒險者的脈輪打開了。師兄維達蓋爾特看到這一幕，給了冒險者〔…〕。和打開的脈輪完全共鳴的話，就能學會武僧的技能。回收〔…〕。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1006749,
+      "name": "艾里克",
+      "territoryId": 131,
+      "levelRow": 4254631,
+      "position": [
+       -30.453,
+       13.6,
+       95.27
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 3,
+      "text": "將〔…〕交給金工師行會的艾里克",
+      "qty": 0,
+      "counter": null,
+      "counterMax": null
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 8,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 9,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1006749,
+      "actorName": "艾里克",
+      "trigger": "talk",
+      "headScene": 8,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 8,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 9,
+        "playAfter": 8,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": true,
+      "tradeItems": [
+       {
+        "define": "ITEM1",
+        "eventItemId": 2000816,
+        "name": "武僧之證"
+       },
+       {
+        "define": "ITEM2",
+        "eventItemId": 2001061,
+        "name": "乙太測量儀"
+       }
+      ],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "回收了〔…〕。交給金工師行會的艾里克。"
+   }
+  ],
+  "rewards": {
+   "gil": 0,
+   "expFactor": 400,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": "incomplete",
+  "clientEvidenceComplete": false,
+  "routeOrder": null,
+  "questBattles": [
+   {
+    "questBattleId": 70,
+    "placementCandidate": {
+     "afterSeq": 3,
+     "label": "INFERRED",
+     "basis": "last non-report sequence; quest battles in these quests are launched from a YesNoQuestBattle scene reached before the report; not verified"
+    },
+    "evidence": {
+     "type": "client-sheet",
+     "placement": "unknown"
+    }
+   }
+  ],
+  "instances": [],
+  "capabilities": [
+   "eobj-interact",
+   "quest-battle",
+   "scene-zone-move"
+  ],
+  "tier": "D",
+  "sceneMapFile": "scenes/66597.json",
+  "sceneSchema": 2,
+  "gates": [
+   "quest battle 70: entry only at order-dp (owner check)",
+   "steps [2, 3] are mapped by order alone (order-dp): measure in the client first"
+  ]
+ },
+ "definitionSha256": "1eb16b3892104358e330f7ef89094df90d22fcfc42647acde694fc95762108c8",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json (quest 66597, verbatim)"
+}

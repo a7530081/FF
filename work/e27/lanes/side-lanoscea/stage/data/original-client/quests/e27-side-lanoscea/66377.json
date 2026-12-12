@@ -1,0 +1,304 @@
+{
+ "questId": 66377,
+ "name": "搗亂者必須懲罰",
+ "nativeId": "GaiUsb210_00841",
+ "level": 32,
+ "genre": "支線任務：拉諾西亞",
+ "groups": [
+  "side:side"
+ ],
+ "requirements": {
+  "categoryName": "所有職業",
+  "categoryId": 1,
+  "startClassJobId": null,
+  "previous": [
+   66368
+  ],
+  "previousJoin": "all",
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1006307,
+  "name": "艾特加爾",
+  "territoryId": 137,
+  "levelRow": 4258199,
+  "position": [
+   -24.418,
+   71.754,
+   -36.794
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1006307,
+  "name": "艾特加爾",
+  "territoryId": 137,
+  "levelRow": 4258199,
+  "position": [
+   -24.418,
+   71.754,
+   -36.794
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1006307,
+     "name": "艾特加爾",
+     "territoryId": 137,
+     "levelRow": 4258199,
+     "position": [
+      -24.418,
+      71.754,
+      -36.794
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 1,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1006307,
+     "actorName": "艾特加爾",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "葡萄酒港的艾特加爾，想要委託冒險者討伐魔物。"
+  },
+  {
+   "seq": 1,
+   "type": "kill",
+   "targetEnpc": [],
+   "todos": [
+    {
+     "index": 0,
+     "text": "討伐〔…〕",
+     "qty": 0,
+     "counter": "UI8AL",
+     "counterMax": 4
+    }
+   ],
+   "kills": [
+    {
+     "bnpcNameId": 411,
+     "name": "草速龍",
+     "qty": 4,
+     "qtySource": "script counter max (Lua GetTodoArgs)",
+     "todoIndex": 0,
+     "counter": "UI8AL",
+     "bnpcBaseId": 2,
+     "nameEvidence": "INFERRED",
+     "spawnTerritories": [
+      137
+     ]
+    }
+   ],
+   "scenes": [],
+   "interactions": [],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "艾特加爾希望冒險者去消滅在葡萄酒港附近大肆破壞的〔…〕。討伐4隻〔…〕。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1006307,
+     "name": "艾特加爾",
+     "territoryId": 137,
+     "levelRow": 4258199,
+     "position": [
+      -24.418,
+      71.754,
+      -36.794
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 1,
+     "text": "向艾特加爾報告",
+     "qty": 0,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 2,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "completed": true
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1006307,
+     "actorName": "艾特加爾",
+     "trigger": "talk",
+     "headScene": 2,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "成功討伐了〔…〕。向葡萄酒港的艾特加爾報告。"
+  }
+ ],
+ "rewards": {
+  "gil": 0,
+  "expFactor": 100,
+  "expAmount": 3485,
+  "items": [],
+  "optionalItems": [
+   {
+    "itemId": 3377,
+    "name": "巨蟾蜍革馬褲",
+    "count": 1
+   },
+   {
+    "itemId": 5825,
+    "name": "亞拉戈銀幣",
+    "count": 3
+   }
+  ],
+  "systemRewards": [],
+  "evidence": "client-sheet",
+  "expAmountLabel": "INFERRED: floor(ExpFactor*ScaledQuestXP(Lq)*QuestExpModifier(Lq)/100), tables data/original-client/quests/quest-exp.json (community formula shape over TC ParamGrow columns), Lq=ClassJobLevel[0]=32"
+ },
+ "sceneDispatch": "structure",
+ "clientEvidenceComplete": true,
+ "routeOrder": null,
+ "questBattles": [],
+ "instances": [],
+ "capabilities": [],
+ "tier": "A",
+ "sceneMapFile": "e27-side-lanoscea/scenes/66377.json",
+ "sceneSchema": 2,
+ "gates": [],
+ "e27SideLanoscea": {
+  "schema": "e27-side-lanoscea-definition/1",
+  "lane": "side-lanoscea",
+  "kind": "side",
+  "hub": {
+   "territoryId": 137,
+   "territoryName": "東拉諾西亞",
+   "placeName": "東拉諾西亞",
+   "label": "MEASURED: issuer territory = Level sheet row of the issuer ENpc (data/story/quests-index.json); placeName = Quest.PlaceName, verbatim"
+  },
+  "status": "register",
+  "blockers": [],
+  "previous": [
+   {
+    "questId": 66368,
+    "name": "布雷福洛克斯的乳酪",
+    "where": "defined-e25d-not-playable"
+   }
+  ],
+  "previousJoin": "all",
+  "rewardsSheet": {
+   "gil": 0,
+   "expFactor": 100,
+   "expFactorLabel": "MEASURED client-sheet Quest.ExpFactor",
+   "expOriginal": 3485,
+   "expOriginalLabel": "INFERRED: floor(ExpFactor*ScaledQuestXP(Lq)*QuestExpModifier(Lq)/100), tables data/original-client/quests/quest-exp.json (community formula shape over TC ParamGrow columns), Lq=ClassJobLevel[0]=32",
+   "items": [],
+   "optionalItems": [
+    {
+     "itemId": 3377,
+     "name": "巨蟾蜍革馬褲",
+     "count": 1,
+     "stain": 0,
+     "label": "client-sheet",
+     "choice": true
+    },
+    {
+     "itemId": 5825,
+     "name": "亞拉戈銀幣",
+     "count": 3,
+     "stain": 0,
+     "label": "client-sheet",
+     "choice": true
+    }
+   ],
+   "itemRewardType": 1,
+   "label": "MEASURED client-sheet Quest GilReward / Reward[n] / ItemCountReward[n] / OptionalItemReward[n]; item names via Item sheet"
+  },
+  "sheetColumnsNonZero": {
+   "ItemRewardType": 1
+  },
+  "classJobCategory": {
+   "id": 1,
+   "name": "所有職業"
+  },
+  "sceneMapLabel": "INFERRED: lane-scenes mapper (validated on MSQ/class only) run on this quest; no client observation",
+  "inventoryRow": {
+   "genre": "支線任務：拉諾西亞",
+   "section": "支線任務",
+   "category": "拉諾西亞支線任務"
+  }
+ }
+}

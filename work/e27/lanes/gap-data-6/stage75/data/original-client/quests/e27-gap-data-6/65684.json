@@ -1,0 +1,1177 @@
+{
+ "schema": "e27-gap-data-6-quest/1",
+ "questId": 65684,
+ "name": "不動搖的決意",
+ "nativeId": "ClsRog250_00148",
+ "kind": "class",
+ "statusReason": "steps [5] have no scene mapping；steps [2, 4] are mapped by order alone (order-dp): measure in the client first；kill target BNpcBase 2864 has no BNpcName；kill target BNpcBase 2865 has no BNpcName；kill target BNpcBase 2866 has no BNpcName",
+ "baseDefinition": "data/original-client/quests/definitions-e25d.json",
+ "baseDefinitionSha256": "feb61a118783ae4fce0de945f3ff8b80a29251a14687d1f62846959058b06410",
+ "closed": true,
+ "closedBecause": {
+  "capabilities": [
+   "event-enemies",
+   "hand-over",
+   "quest-battle"
+  ],
+  "remainingGates": [
+   "kill target BNpcBase 2864 has no BNpcName",
+   "kill target BNpcBase 2865 has no BNpcName",
+   "kill target BNpcBase 2866 has no BNpcName",
+   "steps [2, 4, 5] are mapped by order alone (order-dp): measure in the client first"
+  ]
+ },
+ "gatesRemoved": [
+  "steps [5] have no scene mapping",
+  "steps [2, 4] are mapped by order alone (order-dp): measure in the client first"
+ ],
+ "gatesAdded": [
+  "steps [2, 4, 5] are mapped by order alone (order-dp): measure in the client first"
+ ],
+ "resolutions": [
+  {
+   "gate": "steps [5] have no scene mapping",
+   "status": "CANDIDATE",
+   "datum": "seq 5 talk 維・凱碧 1010251 -> scene 40 (QB 94 prompt); seq 4 賈可 1009943 playPlan narrowed from [39,40] to [39]",
+   "evidence": [
+    {
+     "label": "MEASURED",
+     "ref": "exd quest/001/ClsRog250_00148 row 91 (VKEBBE_000_075): seq 4 talk ends with '準備好了的話就告訴我' (scene 38)"
+    },
+    {
+     "label": "MEASURED",
+     "ref": "exd quest/001/ClsRog250_00148 row 92 (VKEBBE_000_080): '我來向你說明作戰計畫' then YesNoQuestBattle (scene 40)"
+    },
+    {
+     "label": "MEASURED",
+     "ref": "exd quest/001/ClsRog250_00148 row 5 (SEQ_05): journal '再次和太陽海岸的維・凱碧談談，奪回銀之淚'"
+    },
+    {
+     "label": "MEASURED",
+     "ref": "data/story/scenes/65684.json scene 40: YesNoQuestBattle QUESTBATTLE0=94 (only QB prompt in the script)"
+    },
+    {
+     "label": "INFERRED",
+     "ref": "assignment by text order and journal; VKEBBE speaker has no data join to 維・凱碧 (name agreement only)"
+    }
+   ],
+   "live": "65684 seq 5 at 太陽海岸: talk to 維・凱碧 1010251, expect scene 40 with the QB 94 yes/no"
+  },
+  {
+   "gate": "kill target BNpcBase 2864/2865/2866 has no BNpcName",
+   "status": "OPEN",
+   "datum": "no BNpcName bound. Candidates for all three bases (Garland pairs): 3185 地靈看門人 (Garland zone 31), 2686 法外地靈 and 3020 地靈伏兵 (zone 350)",
+   "evidence": [
+    {
+     "label": "MEASURED",
+     "ref": "Level 5110359/5110360/5110361 Object 2864/2865/2866, territory 135 (exd Level Column5/Column8)"
+    },
+    {
+     "label": "MEASURED",
+     "ref": "exd quest/001/ClsRog250_00148 row 24 (TODO_00) '在廢棄小屋討伐黑市商人的護衛'; exd quest/001/ClsRog250_00148 row 1 (SEQ_01) mentions 地靈族護衛 (kobolds): no BNpcName text is quoted verbatim"
+    },
+    {
+     "label": "INFERRED",
+     "ref": "work/lane-mobdata/raw/mob.json (Garland, T3 community): bases 2864-2866 pair with 2686/3020/3185; 3185 is the only pair whose Garland zone (31) is the step's zone; zone agreement is corroboration only (IC-E25D-KILL-1)"
+    },
+    {
+     "label": "OPEN",
+     "ref": "work/world-evidence-pack/v5-objects/aku_track_observations/catalogue/battle_npc_observations.jsonl.gz: no observation of base 2864/2865/2866 anywhere (only ambient kobolds 751/752/754 near the Level rows)"
+    }
+   ],
+   "live": "65684 seq 1 at 廢棄小屋 (territory 135, about 522,96,-454): when the three guards spawn, read their displayed name (expect one of 地靈看門人 / 法外地靈 / 地靈伏兵) and the BNpcName id in the spawn packet"
+  }
+ ],
+ "edits": [
+  {
+   "seq": 4,
+   "removed": {
+    "actorId": 1009943,
+    "headScene": 39
+   },
+   "why": "replaced by e27 mapping (head 39 -> 39)"
+  },
+  {
+   "seq": 4,
+   "added": {
+    "actorId": 1009943,
+    "headScene": 39,
+    "scenes": [
+     39
+    ],
+    "confidence": "join"
+   }
+  },
+  {
+   "seq": 5,
+   "added": {
+    "actorId": 1010251,
+    "headScene": 40,
+    "scenes": [
+     40
+    ],
+    "confidence": "order-dp"
+   }
+  }
+ ],
+ "definition": {
+  "questId": 65684,
+  "name": "不動搖的決意",
+  "nativeId": "ClsRog250_00148",
+  "level": 25,
+  "genre": "雙劍士任務",
+  "groups": [
+   "class:ROG-NIN"
+  ],
+  "requirements": {
+   "categoryName": "雙劍士",
+   "categoryId": 91,
+   "startClassJobId": null,
+   "previous": [
+    65682
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1009943,
+   "name": "賈可",
+   "territoryId": 129,
+   "levelRow": 5013506,
+   "position": [
+    -153.367,
+    -129.44,
+    265.908
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1009943,
+   "name": "賈可",
+   "territoryId": 129,
+   "levelRow": 5013506,
+   "position": [
+    -153.367,
+    -129.44,
+    265.908
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1009943,
+      "name": "賈可",
+      "territoryId": 129,
+      "levelRow": 5013506,
+      "position": [
+       -153.367,
+       -129.44,
+       265.908
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 2,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1009943,
+      "actorName": "賈可",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": null,
+         "op": "any",
+         "value": null,
+         "meaning": "after the previous scene returns"
+        }
+       },
+       {
+        "scene": 2,
+        "playAfter": 1,
+        "when": {
+         "returnIndex": null,
+         "op": "any",
+         "value": null,
+         "meaning": "after the previous scene returns"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "雙劍士行會的賈可想要告訴冒險者關於秘寶的情報。"
+   },
+   {
+    "seq": 1,
+    "type": "kill",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 0,
+      "text": "在廢棄小屋討伐黑市商人的護衛",
+      "qty": 3,
+      "counter": "UI8AL",
+      "counterMax": 3
+     }
+    ],
+    "kills": [
+     {
+      "bnpcNameId": null,
+      "name": null,
+      "qty": 0,
+      "qtySource": "script counter max (Lua GetTodoArgs)",
+      "todoIndex": 255,
+      "counter": null,
+      "eventEnemy": {
+       "levelRow": 5110359,
+       "placement": {
+        "levelId": 5110359,
+        "territoryId": 135,
+        "mapId": 16,
+        "position": [
+         522.787,
+         95.641,
+         -453.782
+        ],
+        "yaw": -1.1791,
+        "radius": 6.0,
+        "levelType": 9,
+        "object": 2864,
+        "eventId": 0
+       },
+       "evidence": "client-sheet listener (ToDo 255) + Level row"
+      },
+      "bnpcBaseId": 2864,
+      "nameEvidence": "unknown",
+      "spawnTerritories": []
+     },
+     {
+      "bnpcNameId": null,
+      "name": null,
+      "qty": 0,
+      "qtySource": "script counter max (Lua GetTodoArgs)",
+      "todoIndex": 255,
+      "counter": null,
+      "eventEnemy": {
+       "levelRow": 5110360,
+       "placement": {
+        "levelId": 5110360,
+        "territoryId": 135,
+        "mapId": 16,
+        "position": [
+         519.358,
+         95.346,
+         -438.892
+        ],
+        "yaw": -2.166,
+        "radius": 6.0,
+        "levelType": 9,
+        "object": 2865,
+        "eventId": 0
+       },
+       "evidence": "client-sheet listener (ToDo 255) + Level row"
+      },
+      "bnpcBaseId": 2865,
+      "nameEvidence": "unknown",
+      "spawnTerritories": []
+     },
+     {
+      "bnpcNameId": null,
+      "name": null,
+      "qty": 0,
+      "qtySource": "script counter max (Lua GetTodoArgs)",
+      "todoIndex": 255,
+      "counter": null,
+      "eventEnemy": {
+       "levelRow": 5110361,
+       "placement": {
+        "levelId": 5110361,
+        "territoryId": 135,
+        "mapId": 16,
+        "position": [
+         512.842,
+         95.965,
+         -463.306
+        ],
+        "yaw": 0.0255,
+        "radius": 6.0,
+        "levelType": 9,
+        "object": 2866,
+        "eventId": 0
+       },
+       "evidence": "client-sheet listener (ToDo 255) + Level row"
+      },
+      "bnpcBaseId": 2866,
+      "nameEvidence": "unknown",
+      "spawnTerritories": []
+     }
+    ],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 2004911,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 3,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 3,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1010255,
+      "actorName": null,
+      "trigger": "talk",
+      "headScene": 9,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 9,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2004914,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 10,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 10,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2004915,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 17,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 17,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2004911,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2004914,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2004915,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [],
+    "journalText": "賈可告訴冒險者，剩下的秘寶在斷罪黨激進派的手裡。前往拉諾西亞低地的廢棄小屋，尋找黑市商人，獲取關於斷罪黨激進派的情報。如果途中有地靈族護衛搗亂的話，就將其討伐。"
+   },
+   {
+    "seq": 2,
+    "type": "deliver-item",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1010252,
+      "name": "黑市商人",
+      "territoryId": 135,
+      "levelRow": 5109558,
+      "position": [
+       508.247,
+       95.958,
+       -449.799
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "將〔…〕交給黑市商人",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1010252,
+      "actorName": "黑市商人",
+      "trigger": "talk",
+      "headScene": 18,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 18,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 19,
+        "playAfter": 18,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": true,
+      "tradeItems": [
+       {
+        "define": "ITEM0",
+        "eventItemId": 2001510,
+        "name": "裝硬幣的皮袋"
+       }
+      ],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1010253,
+      "actorName": null,
+      "trigger": "talk",
+      "headScene": 23,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 23,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2004914,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 26,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 26,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2004915,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 27,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 27,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2004914,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2004915,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [],
+    "journalText": "討伐了護衛。將〔…〕交給廢棄小屋裡的黑市商人。"
+   },
+   {
+    "seq": 3,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1009943,
+      "name": "賈可",
+      "territoryId": 129,
+      "levelRow": 5013506,
+      "position": [
+       -153.367,
+       -129.44,
+       265.908
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 2,
+      "text": "和雙劍士行會的賈可對話",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1009943,
+      "actorName": "賈可",
+      "trigger": "talk",
+      "headScene": 28,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 28,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1010198,
+      "actorName": "維・凱碧",
+      "trigger": "talk",
+      "headScene": 29,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 29,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1010252,
+      "actorName": "黑市商人",
+      "trigger": "talk",
+      "headScene": 30,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 30,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2004914,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 36,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 36,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2004915,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 37,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 37,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2004914,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2004915,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [],
+    "journalText": "將〔…〕交給了黑市商人，獲得了情報。向雙劍士行會的賈可報告。"
+   },
+   {
+    "seq": 4,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1010251,
+      "name": "維・凱碧",
+      "territoryId": 137,
+      "levelRow": 5109470,
+      "position": [
+       450.849,
+       16.182,
+       406.701
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 3,
+      "text": "和太陽海岸的維・凱碧對話",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1010251,
+      "actorName": "維・凱碧",
+      "trigger": "talk",
+      "headScene": 38,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 38,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1009943,
+      "actorName": "賈可",
+      "trigger": "talk",
+      "headScene": 39,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 39,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false,
+      "e27": {
+       "lane": "gap-data-6",
+       "basis": "scene 39 = JACKE_000_070 only; scene 40 is spoken by VKEBBE (seq 5)",
+       "sceneTextKeys": [
+        "TEXT_CLSROG250_00148_JACKE_000_070"
+       ]
+      }
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "向賈可報告完畢，決定前往洽談現場。前往東拉諾西亞的太陽海岸，和先行的維・凱碧談談。"
+   },
+   {
+    "seq": 5,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1010251,
+      "name": "維・凱碧",
+      "territoryId": 137,
+      "levelRow": 5109470,
+      "position": [
+       450.849,
+       16.182,
+       406.701
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 4,
+      "text": "再次和維・凱碧對話 奪回銀之淚",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 2004912,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 42,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 42,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1009943,
+      "actorName": "賈可",
+      "trigger": "talk",
+      "headScene": 43,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 43,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1010251,
+      "actorName": "維・凱碧",
+      "trigger": "talk",
+      "headScene": 40,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 40,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": {
+       "define": "QUESTBATTLE0",
+       "questBattleId": 94,
+       "label": "client-lua-static (YesNoQuestBattle define in this scene)"
+      },
+      "completesStep": true,
+      "e27": {
+       "lane": "gap-data-6",
+       "basis": "scene 40 VKEBBE_000_080-082 ('準備好了嗎') + YesNoQuestBattle QB 94 matches journal SEQ_05 '再次和維・凱碧談談，奪回銀之淚'",
+       "sceneTextKeys": [
+        "TEXT_CLSROG250_00148_VKEBBE_000_080",
+        "TEXT_CLSROG250_00148_VKEBBE_000_081",
+        "TEXT_CLSROG250_00148_VKEBBE_000_082"
+       ]
+      }
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2004912,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [],
+    "journalText": "和維・凱碧進行了交談，傾聽了她的想法。再次和太陽海岸的維・凱碧談談，奪回銀之淚。"
+   },
+   {
+    "seq": 6,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1010250,
+      "name": "賈可",
+      "territoryId": 137,
+      "levelRow": 5109474,
+      "position": [
+       448.493,
+       16.156,
+       408.793
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 5,
+      "text": "和太陽海岸的賈可對話",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1010250,
+      "actorName": "賈可",
+      "trigger": "talk",
+      "headScene": 44,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 44,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1010251,
+      "actorName": "維・凱碧",
+      "trigger": "talk",
+      "headScene": 45,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 45,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1009943,
+      "actorName": "賈可",
+      "trigger": "talk",
+      "headScene": 46,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 46,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "和賈可會合完畢，為了奪回銀之淚，前往洽談現場。最終銀之淚落入了趕來的米莉拉拉手裡。和太陽海岸的賈可談談。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1009943,
+      "name": "賈可",
+      "territoryId": 129,
+      "levelRow": 5013506,
+      "position": [
+       -153.367,
+       -129.44,
+       265.908
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 6,
+      "text": "和雙劍士行會的賈可對話",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 47,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1009943,
+      "actorName": "賈可",
+      "trigger": "talk",
+      "headScene": 47,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 47,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "和賈可進行了交談。他和前來的米莉拉拉都表達了彼此對勝利的執著。回到雙劍士行會，和賈可談談。"
+   }
+  ],
+  "rewards": {
+   "gil": 0,
+   "expFactor": 400,
+   "expAmount": null,
+   "items": [
+    {
+     "itemId": 8663,
+     "name": "黑鐵輔劍",
+     "count": 1
+    }
+   ],
+   "optionalItems": [
+    {
+     "itemId": 3066,
+     "name": "棉絨襯衫",
+     "count": 1
+    },
+    {
+     "itemId": 3576,
+     "name": "山羊革半指護手",
+     "count": 1
+    },
+    {
+     "itemId": 3349,
+     "name": "棉絨垮褲",
+     "count": 1
+    },
+    {
+     "itemId": 27638,
+     "name": "改良型棉絨頭巾",
+     "count": 1
+    },
+    {
+     "itemId": 5825,
+     "name": "亞拉戈銀幣",
+     "count": 2
+    }
+   ],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": "incomplete",
+  "clientEvidenceComplete": false,
+  "routeOrder": null,
+  "questBattles": [
+   {
+    "questBattleId": 94,
+    "placementCandidate": {
+     "afterSeq": 6,
+     "label": "INFERRED",
+     "basis": "last non-report sequence; quest battles in these quests are launched from a YesNoQuestBattle scene reached before the report; not verified"
+    },
+    "evidence": {
+     "type": "client-sheet",
+     "placement": "unknown"
+    }
+   }
+  ],
+  "instances": [],
+  "capabilities": [
+   "event-enemies",
+   "hand-over",
+   "quest-battle"
+  ],
+  "tier": "D",
+  "sceneMapFile": "scenes/65684.json",
+  "sceneSchema": 2,
+  "gates": [
+   "kill target BNpcBase 2864 has no BNpcName",
+   "kill target BNpcBase 2865 has no BNpcName",
+   "kill target BNpcBase 2866 has no BNpcName",
+   "steps [2, 4, 5] are mapped by order alone (order-dp): measure in the client first"
+  ]
+ }
+}

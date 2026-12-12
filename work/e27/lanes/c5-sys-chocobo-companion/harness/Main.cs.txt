@@ -1,0 +1,28 @@
+// Scratch-only harness entry (copy to <scratch>/harness/Main.cs). Args: <tree root>
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Reimagined.OriginalFront.E27;
+
+var root = args[0];
+var rules = ChocoboCompanion.Load(Path.Combine(root, ChocoboCompanion.RelativeData));
+var fail = ChocoboCompanion.SelfCheck(rules);
+Environment.SetEnvironmentVariable(ChocoboCompanion.Switch, null);
+if (ChocoboCompanion.Attach(root) is not null) fail.Add("Attach must be null with the switch unset");
+Environment.SetEnvironmentVariable(ChocoboCompanion.Switch, "1");
+if (ChocoboCompanion.Attach(root, Console.WriteLine) is null) fail.Add("Attach must work with the switch set");
+if (ChocoboCompanion.Attach(Path.Combine(root, "no-such-dir")) is not null) fail.Add("Attach must be null without the data file");
+var fx = JsonNode.Parse(File.ReadAllText(Path.Combine(root, "data/original-client/e27-sys-chocobo-companion/replay-item-use.json")))!;
+var msg = fx["message"]!.AsObject();
+foreach (var c in fx["hostCases"]!.AsArray())
+{
+    var host = new ChocoboCompanion(rules);
+    var done = c!["completed"]!.AsArray().Select(x => (int)x!).ToArray();
+    var res = JsonSerializer.SerializeToNode(host.ItemUse(JsonNode.Parse(msg.ToJsonString())!.AsObject(), () => done, (bool)c["inDuty"]!, (bool)c["recruited"]!, 50))!;
+    var ok = (bool)res["accepted"]! == false && (string)res["reason"]! == (string)c["reason"]! && (string)res["e27Chocobo"]!["decision"]! == (string)c["decision"]!
+        && Math.Abs((double)res["e27Chocobo"]!["wouldSeconds"]! - (double)c["wouldSeconds"]!) < 1e-9 && (long)res["seq"]! == (long)msg["seq"]! && host.Until == 0;
+    Console.WriteLine($"{(ok ? "ok  " : "FAIL")} case '{(string)c["name"]!}' -> {res.ToJsonString()}");
+    if (!ok) fail.Add("host case " + (string)c["name"]!);
+}
+foreach (var f in fail) Console.WriteLine("FAIL " + f);
+Console.WriteLine(fail.Count == 0 ? "PASS ChocoboCompanion.SelfCheck + fixture host cases" : $"FAILED {fail.Count}");
+return fail.Count == 0 ? 0 : 1;

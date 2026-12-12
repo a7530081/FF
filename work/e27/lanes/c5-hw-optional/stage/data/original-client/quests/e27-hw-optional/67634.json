@@ -1,0 +1,228 @@
+{
+ "schema": "e27-hw-optional-definition/1",
+ "questId": 67634,
+ "name": "打開新世界的大門",
+ "nativeId": "HeaVny804_02098",
+ "level": 60,
+ "genre": "支線任務：摩杜納",
+ "genreId": 114,
+ "category": "feature-unlock / crafting & gathering / misc",
+ "groups": [
+  "optional:heavensward",
+  "genre:114"
+ ],
+ "requirements": {
+  "categoryName": "能工巧匠 大地使者",
+  "categoryId": 35,
+  "startClassJobId": null,
+  "previous": [
+   67118,
+   67631
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "grandCompany": null,
+  "grandCompanyRank": null,
+  "evidence": "client-sheet"
+ },
+ "previousStatus": [
+  {
+   "id": 67118,
+   "name": "雲霧繚繞",
+   "status": "hw-main-scenario"
+  },
+  {
+   "id": 67631,
+   "name": "一流工匠的新工作",
+   "status": "other-unlisted"
+  }
+ ],
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1013395,
+  "name": "利迪爾隆娜",
+  "territoryId": 156,
+  "levelRow": 5909667,
+  "position": [
+   45.632,
+   31.18,
+   -732.891
+  ],
+  "exactInstance": true,
+  "evidence": "client-sheet (Quest.IssuerStart/IssuerLocation/TargetEnd -> Level)"
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1012299,
+  "name": "蓋姆隆娜",
+  "territoryId": 478,
+  "levelRow": 5881194,
+  "position": [
+   -16.561,
+   206.448,
+   42.995
+  ],
+  "exactInstance": false,
+  "evidence": "client-sheet (Quest.IssuerStart/IssuerLocation/TargetEnd -> Level)"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "kinds": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1013395,
+     "name": "利迪爾隆娜",
+     "placements": [
+      {
+       "territoryId": 156,
+       "levelRow": 5909667,
+       "position": [
+        45.632,
+        31.18,
+        -732.891
+       ],
+       "exactInstance": true
+      }
+     ]
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "todos": [],
+   "interactions": [],
+   "scenes": [],
+   "journalText": "喪靈鐘的利迪爾隆娜想要向冒險者這個優秀的工匠介紹新的工作地點。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "kinds": [
+    "talk"
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1012299,
+     "name": "蓋姆隆娜",
+     "placements": [
+      {
+       "territoryId": 478,
+       "levelRow": 5881194,
+       "position": [
+        -16.561,
+        206.448,
+        42.995
+       ],
+       "exactInstance": false
+      }
+     ]
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "todos": [
+    {
+     "index": 0,
+     "text": "將〔…〕交給田園郡的蓋姆隆娜",
+     "qty": 1
+    }
+   ],
+   "interactions": [],
+   "scenes": [],
+   "journalText": null
+  }
+ ],
+ "rewards": {
+  "gil": 550,
+  "expFactor": 0,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "instances": [],
+ "questBattles": [],
+ "itemsUsed": [
+  {
+   "instruction": "ITEM0",
+   "eventItemId": 2001787,
+   "name": "給蓋姆隆娜的介紹信"
+  }
+ ],
+ "cutscenes": [],
+ "capabilities": [
+  "hand-over"
+ ],
+ "sceneMapFile": null,
+ "sceneSchema": 2,
+ "enabled": false,
+ "clientEvidenceComplete": false,
+ "sceneDispatch": {
+  "complete": true,
+  "basis": "structure",
+  "acceptScenes": [
+   0,
+   1
+  ],
+  "turnInScene": 3,
+  "unassignedScenes": [
+   2,
+   4
+  ],
+  "noUnassignedContent": false,
+  "steps": [],
+  "source": "data/story/quests/scene-map.json (client-lua-static; the dispatch itself is server logic and is not in the client)"
+ },
+ "scriptKinds": {
+  "system_talk": [
+   3
+  ],
+  "trade": [
+   2,
+   3
+  ]
+ },
+ "pendingEffects": [
+  {
+   "kind": "unlock-param",
+   "detail": {
+    "instruction": "SCREENIMAGE0",
+    "value": 322
+   },
+   "label": "MEASURED (QuestParams instruction); meaning OPEN"
+  }
+ ],
+ "gates": [
+  "OPEN: no front scene plan (data/original-client/quests/scenes/67634.json) and no client evidence"
+ ],
+ "e27hwo": {
+  "lane": "c5-hw-optional",
+  "decision": "要改",
+  "sceneOnlyBlocked": false,
+  "registrable": false,
+  "blockerKinds": [
+   "scene-unassigned",
+   "territory-not-served"
+  ],
+  "blockers": [
+   "territory without NPC data in data/original-client/npcs: 478 田園郡",
+   "scene-map.json noUnassignedContent=false: scenes [2, 4] are not assigned to any step (a content scene with no known trigger)"
+  ],
+  "territories": [
+   156,
+   478
+  ],
+  "closedCapabilities": [],
+  "unservedTerritories": [
+   478
+  ],
+  "needsTestGrant": [
+   67118,
+   67631
+  ],
+  "frontScenePlan": false,
+  "sourceRule": "Codex hw-base/optional-quests list (clue) re-derived from the Quest sheet; rules = lane x-hw-3"
+ }
+}

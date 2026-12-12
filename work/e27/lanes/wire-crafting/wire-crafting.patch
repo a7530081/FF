@@ -1,0 +1,646 @@
+diff --git a/src/Reimagined.OriginalFront/E27/CraftingWire.cs b/src/Reimagined.OriginalFront/E27/CraftingWire.cs
+new file mode 100644
+index 0000000..8fbd003
+--- /dev/null
++++ b/src/Reimagined.OriginalFront/E27/CraftingWire.cs
+@@ -0,0 +1,127 @@
++using System.Text.Json.Nodes;
++using Reimagined.Runs;
++
++namespace Reimagined.OriginalFront.E27;
++
++/// <summary>
++/// E27 wire-crafting (製作), host entry point. Lane folder work/e27/lanes/wire-crafting (HOOKS.md, STATUS.md). Default off: the Bridge only
++/// builds this host when the host process has OF_CRAFT=1 (the same switch name as the sys-crafting rules pack); otherwise every craft message
++/// is answered by <see cref="Disabled"/>. The switch is never read from client data.
++///
++///   front -> rules  {"type":"craft-sync"}                                       -> {"type":"craft-state", enabled, attached, attempt, recipeId, phase}
++///   front -> rules  {"type":"craft-op","ctx","op":"start","recipeId"}           -> {"type":"craft-result","ctx","op","accepted","reason","attempt","recipeId","phase","item","qty","hq","changed":[]}
++///   front -> rules  {"type":"craft-op","ctx","op":"complete|cancel","attempt"}  -> same craft-result shape; complete carries the changed slots
++///
++/// The front sends craft-op only from a labelled TEST AID control-file command (e27_crafting_flow.py). No client crafting packet is decoded in
++/// our docs (Synthesis window, craft actions, CraftingLog 109 layout: OPEN), so "complete" is a host-simulated normal-quality completion and
++/// never a client success claim. Job, level, materials and the result come from the server-side port only; any client field such as
++/// "success", "item", "qty", "craftType" or "level" is ignored.
++///
++/// The rules are reached through <see cref="ICraftingWirePort"/>. At HEAD no RunService method can take several materials and grant the result
++/// in one SaveStore mutation, so the port stays unbound (null) and an enabled host answers "crafting-rules-not-attached". Binding it needs
++/// the sys-crafting CraftingRules moved into src/Reimagined.Runs plus one RunService partial and a persisted attempt (HOOKS.md part B).
++/// Attempt state lives in this host only (lost on restart: persistence OPEN). Slot objects use the inventory host's {c, s, item, qty, hq, cond, primary}.
++/// </summary>
++public interface ICraftingWirePort
++{
++    /// <summary>Validates recipe, current job/level and materials against the server's own state; changes nothing.</summary>
++    CraftingWireBegin Begin(Operation operation, int recipeId);
++    /// <summary>All or nothing: re-checks recipe, job, level and materials, then takes the materials and grants the result in one mutation.
++    /// The same attemptKey twice never credits twice. The host has already checked that the operation is the character that started it.</summary>
++    CraftingWireSettle Settle(Operation operation, int recipeId, string attemptKey);
++    /// <summary>Ends a working attempt. Whether the original consumes anything on cancel is OPEN; null = cancelled.</summary>
++    string? Cancel(Operation operation, int recipeId, string attemptKey);
++}
++
++public sealed record CraftingWireBegin(string? Reason, int Item, int Quantity);
++public sealed record CraftingWireSettle(string? Reason, int Item, int Quantity, bool Hq, IReadOnlyList<SlotChange> Changed);
++
++public sealed class CraftingWireHost(bool enabled, ICraftingWirePort? port, Func<string, Operation> op, Action<string> say)
++{
++    public const string Switch = "OF_CRAFT";
++    private readonly string session = Guid.NewGuid().ToString("N")[..12];   // attempt keys never repeat across host restarts
++    private int nextAttempt;
++    private int attempt, recipe, item, qty;
++    private string phase = "idle";
++    private string owner = "", character = "";   // the attempt belongs to the character that started it (one Bridge serves careers in turn)
++
++    public bool Enabled => enabled;
++    public bool Attached => port is not null;
++    public string AttemptKey(int id) => $"craft/{session}/{id}";
++
++    private static object Slot(SlotChange c) => new { c = c.Container, s = c.Slot, item = c.ItemId, qty = c.Quantity, hq = c.Hq, cond = c.Condition, primary = c.Primary };
++
++    /// <summary>The answer when no host is attached (switch off): a refusal, so the front never waits.</summary>
++    public static object Disabled(JsonObject m)
++    {
++        long ctx = 0; var name = "";
++        try { ctx = (long?)m["ctx"] ?? 0; name = (string?)m["op"] ?? ""; } catch (Exception) { }
++        return (string?)m["type"] == "craft-sync"
++            ? new { type = "craft-state", enabled = false, attached = false, attempt = 0, recipeId = 0, phase = "idle", error = "crafting-disabled" }
++            : Result(ctx, name, false, "crafting-disabled", 0, 0, "idle", 0, 0, false, []);
++    }
++
++    private static object Result(long ctx, string name, bool accepted, string? reason, int attempt, int recipeId, string phase, int item, int qty, bool hq,
++        IReadOnlyList<SlotChange> changed) => new
++    {
++        type = "craft-result", ctx, op = name, accepted, reason, attempt, recipeId, phase, item, qty, hq, changed = changed.Select(Slot).ToArray()
++    };
++
++    private object State() => new { type = "craft-state", enabled, attached = Attached, attempt = phase == "working" ? attempt : 0, recipeId = phase == "working" ? recipe : 0, phase };
++
++    /// <summary>craft-sync / craft-op. Returns null for any other type. Never throws.</summary>
++    public object? Handle(JsonObject m)
++    {
++        var type = (string?)m["type"];
++        if (type is not ("craft-sync" or "craft-op")) return null;
++        if (!enabled) return Disabled(m);
++        if (type == "craft-sync") return State();
++        long ctx = 0; var name = "";
++        try
++        {
++            ctx = (long?)m["ctx"] ?? 0; name = (string?)m["op"] ?? "";
++            int I(string k) => (int?)m[k] ?? 0;
++            object Refuse(string reason, int id = 0, int rid = 0)
++            {
++                say($"crafting: {name} refused: {reason}");
++                return Result(ctx, name, false, reason, id, rid, phase, 0, 0, false, []);
++            }
++            if (name is not ("start" or "complete" or "cancel")) return Refuse("unknown-op");
++            if (port is null) return Refuse("crafting-rules-not-attached");
++            if (name == "start")
++            {
++                var rid = I("recipeId");
++                if (rid <= 0) return Refuse("unknown-recipe", 0, rid);
++                if (phase == "working") return Refuse("attempt-in-progress", attempt, recipe);
++                var bop = op("craft-begin");
++                var b = port.Begin(bop, rid);
++                if (b.Reason is not null) return Refuse(b.Reason, 0, rid);
++                attempt = ++nextAttempt; recipe = rid; item = b.Item; qty = b.Quantity; phase = "working"; owner = bop.OwnerId; character = bop.CharacterId;
++                say($"crafting: attempt {attempt} started recipe {rid}");
++                return Result(ctx, name, true, null, attempt, rid, phase, item, qty, false, []);
++            }
++            var id = I("attempt");
++            var cop = op(name == "cancel" ? "craft-cancel" : "craft-settle");
++            if (id <= 0 || id != attempt || cop.OwnerId != owner || cop.CharacterId != character) return Refuse("unknown-attempt", id);
++            if (phase != "working") return Refuse("not-working", id, recipe);
++            if (name == "cancel")
++            {
++                if (port.Cancel(cop, recipe, AttemptKey(id)) is { } why) return Refuse(why, id, recipe);
++                phase = "cancelled";
++                say($"crafting: attempt {id} cancelled");
++                return Result(ctx, name, true, null, id, recipe, phase, item, qty, false, []);
++            }
++            var s = port.Settle(cop, recipe, AttemptKey(id));
++            if (s.Reason is not null) return Refuse(s.Reason, id, recipe);     // the attempt stays working: nothing changed (port contract)
++            phase = "completed";
++            say($"crafting: attempt {id} completed recipe {recipe}: {s.Item} x{s.Quantity}{(s.Hq ? " HQ" : "")}");
++            return Result(ctx, name, true, null, id, recipe, phase, s.Item, s.Quantity, s.Hq, s.Changed);
++        }
++        catch (Exception e)    // rules exception or a bad field type: always an answer
++        {
++            var code = e is RuleException r ? r.Code : "internal-error";
++            say($"crafting: {name} failed: {code}");
++            return Result(ctx, name, false, code, 0, 0, phase, 0, 0, false, []);
++        }
++    }
++}
+diff --git a/src/Reimagined.OriginalFront/E27/CraftingWireChecks.cs b/src/Reimagined.OriginalFront/E27/CraftingWireChecks.cs
+new file mode 100644
+index 0000000..a177d15
+--- /dev/null
++++ b/src/Reimagined.OriginalFront/E27/CraftingWireChecks.cs
+@@ -0,0 +1,125 @@
++using System.Text.Json;
++using System.Text.Json.Nodes;
++using Reimagined.Runs;
++
++namespace Reimagined.OriginalFront.E27;
++
++/// <summary>
++/// E27 wire-crafting engineering checks for <see cref="CraftingWireHost"/> (never run in the client). The rules port is a STUB recorded here
++/// (sys-crafting recipes.sample.json row 1: 銅礦 5106 x2, 錫礦 5107 x1, 火之碎晶 2 x1 -> 青銅錠 5056 x1), so these checks prove the
++/// message contract, the switch and the attempt ownership only, not crafting rules. Depends on Reimagined.Runs and System.Text.Json only;
++/// the Bridge self-test calls <see cref="Run"/> (HOOKS.md A4). Reads no environment variable.
++/// </summary>
++public static class CraftingWireChecks
++{
++    public const int Recipe = 1, Result = 5056, Copper = 5106, Tin = 5107, FireShard = 2;
++
++    /// <summary>Records every call; Settle is idempotent per attempt key like the real port must be.</summary>
++    public sealed class StubPort : ICraftingWirePort
++    {
++        public readonly List<string> Calls = [];
++        public string? BeginReason, SettleReason, CancelReason;
++        public bool Throw;
++        private readonly HashSet<string> settled = new(StringComparer.Ordinal);
++        public CraftingWireBegin Begin(Operation operation, int recipeId)
++        {
++            Calls.Add($"begin {recipeId}");
++            if (Throw) throw new RuleException("stub-rule", "stub");
++            return recipeId != Recipe ? new("unknown-recipe", 0, 0) : new(BeginReason, Result, 1);
++        }
++        public CraftingWireSettle Settle(Operation operation, int recipeId, string attemptKey)
++        {
++            Calls.Add($"settle {recipeId} {attemptKey}");
++            if (SettleReason is { } r) return new(r, 0, 0, false, []);
++            if (!settled.Add(attemptKey)) return new("already-settled", 0, 0, false, []);
++            return new(null, Result, 1, false,
++            [
++                new SlotChange(0, 0, 0, 0, false, 0, false), new SlotChange(0, 1, 0, 0, false, 0, false),   // copper and tin stacks used up (empty = item 0)
++                new SlotChange(InvContainers.Crystals, FireShard - 2, 0, 0, false, 0, false), new SlotChange(0, 2, Result, 1, false, 30000, true)
++            ]);
++        }
++        public string? Cancel(Operation operation, int recipeId, string attemptKey) { Calls.Add($"cancel {recipeId}"); return CancelReason; }
++    }
++
++    public static void Run(Action<bool, string> check)
++    {
++        var log = new List<string>();
++        var n = 0;
++        var who = "character";
++        Operation Op(string what) => new($"chk-{what}-{++n}", "owner", who);
++        JsonObject Send(CraftingWireHost h, JsonObject m) => JsonNode.Parse(JsonSerializer.Serialize(h.Handle(m)))!.AsObject();
++        JsonObject Msg(string op, long ctx, int recipeId = 0, int attempt = 0) => new() { ["type"] = "craft-op", ["ctx"] = ctx, ["op"] = op, ["recipeId"] = recipeId, ["attempt"] = attempt };
++        bool Ok(JsonObject r) => (bool)r["accepted"]!;
++        string? Why(JsonObject r) => (string?)r["reason"];
++
++        // switch off: every craft message is refused and the port is never called
++        var offPort = new StubPort();
++        var off = new CraftingWireHost(false, offPort, Op, log.Add);
++        var o1 = Send(off, Msg("start", 1, Recipe));
++        var o2 = Send(off, new JsonObject { ["type"] = "craft-sync" });
++        check(!Ok(o1) && Why(o1) == "crafting-disabled" && (string?)o1["type"] == "craft-result" && (long)o1["ctx"]! == 1
++            && (string?)o2["type"] == "craft-state" && (bool)o2["enabled"]! == false && offPort.Calls.Count == 0,
++            "E27 wire-crafting off: start and sync are refused (crafting-disabled) and the port is never called: " + o1.ToJsonString());
++        var d = JsonNode.Parse(JsonSerializer.Serialize(CraftingWireHost.Disabled(Msg("complete", 9, 0, 3))))!.AsObject();
++        check(Why(d) == "crafting-disabled" && (string?)d["op"] == "complete" && (long)d["ctx"]! == 9, "E27 wire-crafting Disabled() echoes ctx/op: " + d.ToJsonString());
++        check(off.Handle(new JsonObject { ["type"] = "inv-sync" }) is null, "E27 wire-crafting: a non-craft message type is not answered (null)");
++
++        // switch on, port unbound (the HEAD state of HOOKS.md part A)
++        var bare = new CraftingWireHost(true, null, Op, log.Add);
++        var b1 = Send(bare, Msg("start", 2, Recipe));
++        var b2 = Send(bare, new JsonObject { ["type"] = "craft-sync" });
++        check(!Ok(b1) && Why(b1) == "crafting-rules-not-attached" && (bool)b2["attached"]! == false && (bool)b2["enabled"]!,
++            "E27 wire-crafting on without a port: refusal crafting-rules-not-attached: " + b1.ToJsonString());
++
++        // switch on, stub port
++        var port = new StubPort();
++        var host = new CraftingWireHost(true, port, Op, log.Add);
++        check(Why(Send(host, Msg("start", 3, 999999))) == "unknown-recipe", "E27 wire-crafting: an unknown recipe is the port's refusal");
++        check(Why(Send(host, Msg("start", 4, 0))) == "unknown-recipe" && port.Calls.Count == 1, "E27 wire-crafting: recipe 0 is refused before the port");
++        check(Why(Send(host, Msg("brew", 5, Recipe))) == "unknown-op", "E27 wire-crafting: unknown op");
++        check(Why(Send(host, Msg("complete", 6, 0, 1))) == "unknown-attempt" && !port.Calls.Any(c => c.StartsWith("settle")), "E27 wire-crafting: complete before start");
++        port.BeginReason = "materials";
++        var m1 = Send(host, Msg("start", 7, Recipe));
++        check(!Ok(m1) && Why(m1) == "materials" && (int)m1["attempt"]! == 0, "E27 wire-crafting: a port refusal (materials) starts no attempt");
++        port.BeginReason = null;
++        var s1 = Send(host, Msg("start", 8, Recipe));
++        var id = (int)s1["attempt"]!;
++        check(Ok(s1) && id == 1 && (string?)s1["phase"] == "working" && (int)s1["item"]! == Result && (int)s1["qty"]! == 1 && ((JsonArray)s1["changed"]!).Count == 0,
++            "E27 wire-crafting: start gives a server-owned attempt 1, working, result item from the port, no slot change: " + s1.ToJsonString());
++        var sync = Send(host, new JsonObject { ["type"] = "craft-sync" });
++        check((int)sync["attempt"]! == id && (int)sync["recipeId"]! == Recipe && (string?)sync["phase"] == "working", "E27 wire-crafting: craft-sync reports the working attempt: " + sync.ToJsonString());
++        check(Why(Send(host, Msg("start", 9, Recipe))) == "attempt-in-progress", "E27 wire-crafting: one working attempt at a time");
++        check(Why(Send(host, Msg("complete", 10, 0, id + 7))) == "unknown-attempt", "E27 wire-crafting: a foreign attempt id is refused");
++        port.SettleReason = "bag-full";
++        var f1 = Send(host, Msg("complete", 11, 0, id));
++        check(!Ok(f1) && Why(f1) == "bag-full" && (string?)f1["phase"] == "working", "E27 wire-crafting: a settle refusal keeps the attempt working: " + f1.ToJsonString());
++        port.SettleReason = null;
++        var forged = Msg("complete", 12, 0, id); forged["success"] = true; forged["item"] = 1; forged["qty"] = 999; forged["craftType"] = 7; forged["level"] = 90;
++        var c1 = Send(host, forged);
++        var ch = (JsonArray)c1["changed"]!;
++        check(Ok(c1) && (int)c1["item"]! == Result && (int)c1["qty"]! == 1 && ch.Count == 4 && (int)ch[3]!["item"]! == Result && (bool)ch[3]!["primary"]!
++            && (int)ch[0]!["item"]! == 0 && (int)ch[0]!["qty"]! == 0 && (int)ch[2]!["c"]! == InvContainers.Crystals && (string?)c1["phase"] == "completed",
++            "E27 wire-crafting: complete settles through the port only; client fields success/item/qty/craftType/level are ignored: " + c1.ToJsonString());
++        var settles = port.Calls.Count(c => c.StartsWith("settle"));
++        var r1 = Send(host, Msg("complete", 13, 0, id));
++        check(!Ok(r1) && Why(r1) == "not-working" && port.Calls.Count(c => c.StartsWith("settle")) == settles, "E27 wire-crafting: a repeated complete never reaches the port again");
++        var s2 = Send(host, Msg("start", 14, Recipe));
++        var id2 = (int)s2["attempt"]!;
++        var k1 = Send(host, Msg("cancel", 15, 0, id2));
++        check(Ok(s2) && id2 == 2 && Ok(k1) && (string?)k1["phase"] == "cancelled" && ((JsonArray)k1["changed"]!).Count == 0
++            && Why(Send(host, Msg("complete", 16, 0, id2))) == "not-working", "E27 wire-crafting: cancel ends the attempt; it cannot be completed afterwards");
++        check(host.AttemptKey(1) != new CraftingWireHost(true, port, Op, log.Add).AttemptKey(1), "E27 wire-crafting: attempt keys differ between host instances (restart cannot reuse a settled key)");
++        var s3 = Send(host, Msg("start", 18, Recipe)); var id3 = (int)s3["attempt"]!; var settlesBefore = port.Calls.Count(c => c.StartsWith("settle"));
++        who = "another-career";
++        var x1 = Send(host, Msg("complete", 19, 0, id3)); var x2 = Send(host, Msg("cancel", 20, 0, id3));
++        who = "character";
++        check(Ok(s3) && Why(x1) == "unknown-attempt" && Why(x2) == "unknown-attempt" && port.Calls.Count(c => c.StartsWith("settle")) == settlesBefore
++            && Ok(Send(host, Msg("cancel", 21, 0, id3))), "E27 wire-crafting: an attempt belongs to the character that started it (another career cannot complete or cancel it)");
++        port.Throw = true;
++        var e1 = Send(host, Msg("start", 17, Recipe));
++        check(!Ok(e1) && Why(e1) == "stub-rule", "E27 wire-crafting: a rules exception becomes a refusal with its code");
++        port.Throw = false;
++        var bad = new JsonObject { ["type"] = "craft-op", ["ctx"] = "x", ["op"] = "start" };
++        check(!Ok(Send(host, bad)) && Why(Send(host, bad)) == "internal-error", "E27 wire-crafting: a bad field type is an answer, not a crash");
++    }
++}
+diff --git a/work/original-client-run/e27_crafting_flow.py b/work/original-client-run/e27_crafting_flow.py
+new file mode 100644
+index 0000000..7b99636
+--- /dev/null
++++ b/work/original-client-run/e27_crafting_flow.py
+@@ -0,0 +1,171 @@
++"""E27 wire-crafting (製作), front entry point. Lane folder work/e27/lanes/wire-crafting (HOOKS.md, STATUS.md).
++
++Default off: every entry point first tests on() (env OF_CRAFT=1, read at call time). Off = the bridge behaves exactly as without this module:
++on_command() returns False (the command falls through unchanged), on_result()/on_state() hand the message to the bridge's r_unknown.
++
++What exists (engineering only, never run against the client):
++  - Trigger: a labelled TEST AID control-file command 'craft start <recipeId>' | 'craft complete' | 'craft cancel' | 'craft sync'
++    (bridge.command). No client crafting request is decoded in docs/original-client-*-packets.md (Synthesis window, craft actions,
++    CraftingLog 109 layout: OPEN), and chat 674 was never seen in a log (docs/original-client-features.md:29), so the control file is the
++    only trigger this module offers.
++  - Output for an accepted 'complete': one UpdateInventorySlot 835 per changed slot (docs/original-client-inventory-packets.md 4.5, applied at
++    once, MEASURED handler 0xa833f0) through inventory_flow.reply_to_server_change, the same path the E13 server-side test aid uses. No 836
++    ack: the client did not request the change.
++  - Optional chat lines (second switch OF_CRAFT_LOG_LINES=1, default off, like OF_COFFER_LOOT_LINE): SystemLogMessage 488/598 with the
++    LogMessage rows below. Row text is MEASURED (LogMessage_0_tc.exd Column0); that the original server sends these rows for synthesis, and
++    the parameter order (item = IntegerParameter(1), count = IntegerParameter(2), by analogy with rows 750/751), are INFERRED.
++
++The rules host (src/Reimagined.OriginalFront/E27/CraftingWire.cs) owns the attempt id; the front never sends success, item or quantity.
++"""
++import os
++
++import inventory_flow as flow
++import inventory_packets as ip
++
++SWITCH = 'OF_CRAFT'
++LOG_SWITCH = 'OF_CRAFT_LOG_LINES'
++
++# LogMessage rows (TC LogMessage_0_tc.exd Column0, text MEASURED; use for synthesis INFERRED). Subject = player param.
++LOG_START = 1150          # 「<you>開始製作「<item>」。」
++LOG_START_QTY = 1151      # 「<you>開始製作「<item>」×<n>。」
++LOG_SUCCESS = 1156        # 「<you>製作「<item>」成功！」
++LOG_SUCCESS_QTY = 1157    # 「<you>製作「<item>」×<n>成功！」
++LOG_FAILED = 1160         # 「<you>製作失敗了……」 (no failure path exists: progress/durability rules are OPEN)
++LOG_CANCELLED = 1161      # 「<you>中止了製作作業。」
++LOG_BAG_FULL = 1134       # 「<you>的背包已滿，無法進行製作作業。」
++LOG_MATERIALS = 1144      # 「素材不足，無法進行製作作業。」 (1145 crystals / 1146 both: the rules do not tell them apart yet)
++REFUSAL_ROW = {'bag-full': LOG_BAG_FULL, 'materials': LOG_MATERIALS}
++
++
++def on():
++    return os.environ.get(SWITCH) == '1'
++
++
++def log_lines_on():
++    return on() and os.environ.get(LOG_SWITCH) == '1'
++
++
++class CraftState:
++    """Front-side view of the host's attempt (the host is authoritative). ctx values are front-owned, one per craft-op."""
++
++    def __init__(self):
++        self.attempt = 0
++        self.recipe = 0
++        self.phase = 'idle'
++        self.ctx = 0
++        self.pending = {}
++
++    def next_ctx(self):
++        self.ctx += 1
++        return self.ctx
++
++
++def state(bridge):
++    st = bridge.__dict__.get('e27_craft')
++    if st is None:
++        st = bridge.__dict__['e27_craft'] = CraftState()
++    return st
++
++
++def parse_command(cmd):
++    """'craft start <recipeId>' / 'craft complete' / 'craft cancel' / 'craft sync' -> dict, else None."""
++    w = (cmd or '').split()
++    if w[:1] != ['craft'] or len(w) < 2:
++        return None
++    if w[1] == 'start' and len(w) == 3 and w[2].isdigit() and int(w[2]) > 0:
++        return {'op': 'start', 'recipeId': int(w[2])}
++    if w[1] in ('complete', 'cancel', 'sync') and len(w) == 2:
++        return {'op': w[1]}
++    return None
++
++
++def request(st, parsed):
++    """The JSON message for the rules host. complete/cancel name the host's attempt id; nothing else is claimed."""
++    if parsed['op'] == 'sync':
++        return {'type': 'craft-sync'}
++    ctx = st.next_ctx()
++    msg = {'type': 'craft-op', 'ctx': ctx, 'op': parsed['op']}
++    if parsed['op'] == 'start':
++        msg['recipeId'] = parsed['recipeId']
++    else:
++        msg['attempt'] = st.attempt
++    st.pending[ctx] = parsed['op']
++    return msg
++
++
++def on_command(bridge, cmd):
++    """Hook in bridge.command(): True = handled (TEST AID). Off, or not a craft command: False and nothing happens."""
++    if not on() or (cmd or '').split()[:1] != ['craft']:
++        return False
++    parsed = parse_command(cmd)
++    if parsed is None:
++        bridge.L("CRAFT TESTAID usage: craft start <recipeId> | craft complete | craft cancel | craft sync")
++        return True
++    if getattr(bridge, 'link', None) is None:
++        bridge.L('CRAFT TESTAID %s: no rules link' % cmd)
++        return True
++    msg = request(state(bridge), parsed)
++    bridge.link.send(**msg)
++    bridge.L('CRAFT TESTAID -> %s' % (msg,))
++    return True
++
++
++def _log_line(row, params):
++    op, payload = ip.system_log_message(row, params)
++    return ('SystemLogMessage', op, payload)
++
++
++def packets_for_result(m, log=None, log_lines=None):
++    """[(name, opcode, payload)] for one craft-result. Accepted complete: 835 per changed slot (+ success line when log_lines).
++    Accepted start/cancel and refusals: no slot change; only the optional chat line."""
++    if log_lines is None:
++        log_lines = log_lines_on()
++    out = []
++    op = m.get('op')
++    item, qty = int(m.get('item') or 0), int(m.get('qty') or 0)
++    wire_item = item + (flow.HQ_OFFSET if m.get('hq') else 0)
++    if m.get('accepted'):
++        if op == 'complete':
++            out.extend(flow.reply_to_server_change({'accepted': True, 'changed': m.get('changed', [])}, log=log))
++            if log_lines and item:
++                out.append(_log_line(LOG_SUCCESS, [wire_item]) if qty == 1 else _log_line(LOG_SUCCESS_QTY, [wire_item, qty]))
++        elif op == 'start' and log_lines and item:
++            out.append(_log_line(LOG_START, [item]) if qty <= 1 else _log_line(LOG_START_QTY, [item, qty]))
++        elif op == 'cancel' and log_lines:
++            out.append(_log_line(LOG_CANCELLED, []))
++    elif log_lines and m.get('reason') in REFUSAL_ROW:
++        out.append(_log_line(REFUSAL_ROW[m['reason']], []))
++    return out
++
++
++def on_result(bridge, m):
++    """bridge.r_craft_result. Off: the message is logged as unhandled, exactly as before the hook."""
++    if not on():
++        return bridge.r_unknown(m)
++    st = state(bridge)
++    asked = st.pending.pop(m.get('ctx'), None)
++    if asked is None:
++        bridge.L('CRAFT result for an unknown ctx %s ignored' % m.get('ctx'))
++        return None
++    if m.get('accepted'):
++        st.phase = m.get('phase', st.phase)
++        if asked == 'start':
++            st.attempt, st.recipe = int(m.get('attempt') or 0), int(m.get('recipeId') or 0)
++        mirror = getattr(bridge, 'inv_mirror', None)
++        if asked == 'complete' and mirror is not None:
++            mirror.apply(m.get('changed', []), None)
++    seq = packets_for_result(m, bridge.L)
++    if seq:
++        bridge._inv_send(seq)
++    bridge.L('CRAFT %s %s -> %s' % (asked, 'accepted' if m.get('accepted') else 'refused: %s' % m.get('reason'), [n for n, _, _ in seq]))
++    return seq
++
++
++def on_state(bridge, m):
++    """bridge.r_craft_state (answer to 'craft sync')."""
++    if not on():
++        return bridge.r_unknown(m)
++    st = state(bridge)
++    st.attempt, st.recipe, st.phase = int(m.get('attempt') or 0), int(m.get('recipeId') or 0), m.get('phase', 'idle')
++    bridge.L('CRAFT state %s' % (m,))
++    return None
+diff --git a/work/original-client-run/e27_crafting_replay.py b/work/original-client-run/e27_crafting_replay.py
+new file mode 100644
+index 0000000..e75f237
+--- /dev/null
++++ b/work/original-client-run/e27_crafting_replay.py
+@@ -0,0 +1,199 @@
++"""E27 wire-crafting offline replay (engineering check only; no socket, no client, no rules host process).
++Run: python -I -B -X utf8 e27_crafting_replay.py [TC exd dir]   (exit 0 = all passed; the exd dir defaults to the repo's sibling TC export). Not named test_*.py, so the suite glob does not pick it up until the
++integrator renames it (HOOKS.md).
++
++It drives the front entry points of e27_crafting_flow.py with the control-file TEST AID commands, answers them with HOST_ANSWERS (JSON lines
++recorded from src/Reimagined.OriginalFront/E27/CraftingWire.cs with the CraftingWireChecks.StubPort rules stub, 2026-12-12, scratch build),
++and decodes the packets it sends with struct at the offsets documented in docs/original-client-inventory-packets.md (835 = ItemInfo layout,
++2.1 table and 4.5; SystemLogMessage 488 +0 handler, +4 LogMessage row, +8 count, +0xc params). The stub is not crafting rules: material use,
++result and slot choice are stub values. Nothing here proves client behaviour.
++"""
++import json
++import os
++import struct
++import sys
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++sys.path.insert(0, HERE)
++ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
++for k in ('OF_CRAFT', 'OF_CRAFT_LOG_LINES'):
++    os.environ.pop(k, None)
++
++import e27_crafting_flow as C      # noqa: E402
++import inventory_flow as flow      # noqa: E402
++
++HOST_ANSWERS = {
++    "off-start": '{"type":"craft-result","ctx":1,"op":"start","accepted":false,"reason":"crafting-disabled","attempt":0,"recipeId":0,"phase":"idle","item":0,"qty":0,"hq":false,"changed":[]}',
++    "refuse-materials": '{"type":"craft-result","ctx":1,"op":"start","accepted":false,"reason":"materials","attempt":0,"recipeId":1,"phase":"idle","item":0,"qty":0,"hq":false,"changed":[]}',
++    "start": '{"type":"craft-result","ctx":2,"op":"start","accepted":true,"reason":null,"attempt":1,"recipeId":1,"phase":"working","item":5056,"qty":1,"hq":false,"changed":[]}',
++    "refuse-bag-full": '{"type":"craft-result","ctx":3,"op":"complete","accepted":false,"reason":"bag-full","attempt":1,"recipeId":1,"phase":"working","item":0,"qty":0,"hq":false,"changed":[]}',
++    "complete": '{"type":"craft-result","ctx":4,"op":"complete","accepted":true,"reason":null,"attempt":1,"recipeId":1,"phase":"completed","item":5056,"qty":1,"hq":false,"changed":[{"c":0,"s":0,"item":0,"qty":0,"hq":false,"cond":0,"primary":false},{"c":0,"s":1,"item":0,"qty":0,"hq":false,"cond":0,"primary":false},{"c":2001,"s":0,"item":0,"qty":0,"hq":false,"cond":0,"primary":false},{"c":0,"s":2,"item":5056,"qty":1,"hq":false,"cond":30000,"primary":true}]}',
++    "start2": '{"type":"craft-result","ctx":5,"op":"start","accepted":true,"reason":null,"attempt":2,"recipeId":1,"phase":"working","item":5056,"qty":1,"hq":false,"changed":[]}',
++    "cancel": '{"type":"craft-result","ctx":6,"op":"cancel","accepted":true,"reason":null,"attempt":2,"recipeId":1,"phase":"cancelled","item":5056,"qty":1,"hq":false,"changed":[]}',
++    "sync": '{"type":"craft-state","enabled":true,"attached":true,"attempt":0,"recipeId":0,"phase":"cancelled"}',
++}
++A = {k: json.loads(v) for k, v in HOST_ANSWERS.items()}
++# login inventory of the replay (synthetic): the stub recipe's inputs in bag 0 slots 0/1 and the shard in 2001 slot 0
++LOGIN = {'gil': 0, 'itemLevel': 0, 'slots': [dict(c=0, s=0, item=5106, qty=2, hq=False, cond=0), dict(c=0, s=1, item=5107, qty=1, hq=False, cond=0),
++                                           dict(c=2001, s=0, item=2, qty=1, hq=False, cond=0)]}
++
++PASSED = []
++
++
++def check(ok, what):
++    if not ok:
++        raise SystemExit('FAIL ' + what)
++    PASSED.append(what)
++    print('PASS ' + what)
++
++
++class Link:
++    def __init__(self):
++        self.sent = []
++
++    def send(self, **m):
++        self.sent.append(m)
++
++
++class FakeBridge:
++    """The bridge members the hooks touch: L, link, inv_mirror, _inv_send, r_unknown (same names as bridge_front.Bridge)."""
++
++    def __init__(self):
++        self.lines, self.packets, self.unknown = [], [], []
++        self.link = Link()
++        self.inv_mirror = flow.InventoryMirror(LOGIN)
++
++    def L(self, s):
++        self.lines.append(s)
++
++    def _inv_send(self, seq):
++        self.packets.extend(seq)
++
++    def r_unknown(self, m):
++        self.unknown.append(m)
++        self.L('RULES unhandled %s' % json.dumps(m)[:300])
++
++    # E13/E19 command fall-through stand-in: what bridge.command does after the hook returned False
++    def command(self, cmd, why):
++        if C.on_command(self, cmd):
++            return 'craft'
++        return 'fallthrough'
++
++
++def decode_835(p):
++    assert len(p) == 64, len(p)
++    container, slot, qty, item = struct.unpack_from('<HHII', p, 8)
++    crafter, flags = struct.unpack_from('<QB', p, 0x18)
++    cond, = struct.unpack_from('<H', p, 0x22)
++    return dict(c=container, s=slot, qty=qty, item=item, crafter=crafter, flags=flags, cond=cond)
++
++
++def decode_log(p):
++    handler, row, count = struct.unpack_from('<IIB', p, 0)
++    return dict(handler=handler, row=row, params=list(struct.unpack_from('<%dI' % count, p, 0xc)))
++
++
++def by_kind(packets):
++    return [(n, op) for n, op, _ in packets]
++
++
++def main():
++    # ---- switch off (default): nothing is sent, nothing is handled
++    b = FakeBridge()
++    check(not C.on() and b.command('craft start 1', 'control') == 'fallthrough' and b.link.sent == [] and b.lines == [],
++          'off: the control command falls through untouched and nothing goes to the rules')
++    check(C.on_result(b, A['complete']) is None and b.unknown == [A['complete']] and b.packets == [] and 'e27_craft' not in b.__dict__,
++          'off: a craft-result is logged as unhandled (r_unknown) and no packet is sent')
++    check(C.on_state(b, A['sync']) is None and len(b.unknown) == 2, 'off: craft-state goes to r_unknown')
++    os.environ['OF_CRAFT_LOG_LINES'] = '1'
++    check(not C.log_lines_on(), 'off: the log-line switch alone does nothing')
++    os.environ.pop('OF_CRAFT_LOG_LINES')
++
++    # ---- switch on, log lines off
++    os.environ['OF_CRAFT'] = '1'
++    b = FakeBridge()
++    check(b.command('craft', 'control') == 'craft' and b.link.sent == [] and 'usage' in b.lines[-1], 'on: a bad craft command prints the usage and sends nothing')
++    check(b.command('craft start x', 'control') == 'craft' and b.link.sent == [], 'on: a non-numeric recipe is not sent')
++    check(b.command('shop bbfake 1 1 1', 'control') == 'fallthrough' and b.link.sent == [], 'on: other commands still fall through')
++    b.command('craft start 1', 'control')
++    m = b.link.sent[-1]
++    check(m == {'type': 'craft-op', 'ctx': 1, 'op': 'start', 'recipeId': 1}, 'on: craft start sends craft-op start with a front ctx and the recipe only: %s' % m)
++    C.on_result(b, A['refuse-materials'])
++    check(b.packets == [] and C.state(b).attempt == 0 and 'refused: materials' in b.lines[-1], 'on: a refused start sends no packet (log lines off)')
++    b.command('craft start 1', 'control')
++    C.on_result(b, A['start'])
++    st = C.state(b)
++    check(st.attempt == 1 and st.recipe == 1 and st.phase == 'working' and b.packets == [], 'on: an accepted start records the host attempt 1; no packet')
++    b.command('craft complete', 'control')
++    m = b.link.sent[-1]
++    check(m == {'type': 'craft-op', 'ctx': 3, 'op': 'complete', 'attempt': 1}, 'on: complete names the host attempt only (no success/item/qty): %s' % m)
++    C.on_result(b, A['refuse-bag-full'])
++    check(b.packets == [] and st.phase == 'working', 'on: a refused complete keeps the attempt and sends nothing')
++    b.command('craft complete', 'control')
++    seq = C.on_result(b, A['complete'])
++    check(by_kind(seq) == [('UpdateInventorySlot', 835)] * 4 and b.packets == seq, 'on: accepted complete = one 835 per changed slot, nothing else: %s' % by_kind(seq))
++    got = [decode_835(p) for _, _, p in seq]
++    check([(g['c'], g['s'], g['item'], g['qty']) for g in got] == [(0, 0, 0, 0), (0, 1, 0, 0), (2001, 0, 0, 0), (0, 2, 5056, 1)]
++          and got[3]['cond'] == 30000 and all(g['flags'] == 0 and g['crafter'] == 0 for g in got),
++          'on: 835 bytes decode to the host slots (+8 container, +0xa slot, +0xc qty, +0x10 item, +0x22 condition): %s' % got)
++    check(b.inv_mirror.slots.get((0, 2), {}).get('item') == 5056 and (0, 0) not in b.inv_mirror.slots and (2001, 0) not in b.inv_mirror.slots,
++          "on: the front's inventory mirror follows the settled slots")
++    check(st.phase == 'completed', 'on: the attempt is completed')
++    b.command('craft start 1', 'control')
++    C.on_result(b, A['start2'])
++    b.command('craft cancel', 'control')
++    check(b.link.sent[-1] == {'type': 'craft-op', 'ctx': 6, 'op': 'cancel', 'attempt': 2}, 'on: cancel names attempt 2')
++    n = len(b.packets)
++    C.on_result(b, A['cancel'])
++    check(len(b.packets) == n and st.phase == 'cancelled', 'on: cancel sends no slot packet (log lines off)')
++    b.command('craft sync', 'control')
++    check(b.link.sent[-1] == {'type': 'craft-sync'}, 'on: craft sync sends craft-sync')
++    C.on_state(b, A['sync'])
++    check(st.attempt == 0 and st.phase == 'cancelled', 'on: craft-state replaces the front view')
++    check(C.on_result(b, A['complete']) is None and 'unknown ctx' in b.lines[-1] and len(b.packets) == n, 'on: a result for an unknown or repeated ctx is ignored')
++    nolink = FakeBridge(); nolink.link = None
++    check(nolink.command('craft start 1', 'control') == 'craft' and 'no rules link' in nolink.lines[-1], 'on: no rules link = log only')
++
++    # ---- switch on + log lines (candidate rows, INFERRED use)
++    os.environ['OF_CRAFT_LOG_LINES'] = '1'
++
++    def logs(seq):
++        return [decode_log(p) for name, op, p in seq if name == 'SystemLogMessage']
++
++    s = C.packets_for_result(A['start'])
++    check(by_kind(s) == [('SystemLogMessage', 488)] and logs(s) == [dict(handler=0, row=1150, params=[5056])], 'log lines: start = 488 row 1150 [item]: %s' % logs(s))
++    s = C.packets_for_result(A['complete'])
++    check(by_kind(s)[:4] == [('UpdateInventorySlot', 835)] * 4 and logs(s) == [dict(handler=0, row=1156, params=[5056])], 'log lines: complete = 4 x 835 then row 1156 [item]')
++    s = C.packets_for_result(A['cancel'])
++    check(logs(s) == [dict(handler=0, row=1161, params=[])], 'log lines: cancel = row 1161')
++    check(logs(C.packets_for_result(A['refuse-materials'])) == [dict(handler=0, row=1144, params=[])]
++          and logs(C.packets_for_result(A['refuse-bag-full'])) == [dict(handler=0, row=1134, params=[])], 'log lines: refusals materials / bag-full = rows 1144 / 1134')
++    check(C.packets_for_result(A['off-start']) == [], 'log lines: a refusal without a row (crafting-disabled) sends nothing')
++    hq = dict(A['complete'], hq=True, qty=2, changed=[dict(c=0, s=2, item=5056, qty=2, hq=True, cond=30000, primary=True)])   # synthetic variant
++    s = C.packets_for_result(hq)
++    g = decode_835(s[0][2])
++    check(g['item'] == 5056 + 1000000 and g['flags'] == 1 and logs(s) == [dict(handler=0, row=1157, params=[5056 + 1000000, 2])],
++          'log lines: an HQ x2 result (synthetic) = wire item +1,000,000, flag 1, row 1157 [item, n]')
++    os.environ.pop('OF_CRAFT_LOG_LINES')
++    os.environ.pop('OF_CRAFT')
++
++    # ---- local data: names verbatim (items.json) and LogMessage row text (TC sheet, when the read-only export is present)
++    items = {r['id']: r['name'] for r in json.load(open(os.path.join(ROOT, 'data', 'original-client', 'items', 'items.json'), encoding='utf-8'))['rows']
++             if r['id'] in (2, 5056, 5106, 5107)}
++    check(items == {2: '火之碎晶', 5056: '青銅錠', 5106: '銅礦', 5107: '錫礦'}, 'data: the stub items exist with these TC names: %s' % items)
++    exd = sys.argv[1] if len(sys.argv) > 1 else os.path.normpath(os.path.join(ROOT, '..', 'FINAL FANTASY XIV TC', '素材提取', 'named_tables', 'exd'))
++    if os.path.isfile(os.path.join(exd, 'LogMessage.exh')):
++        sys.path.insert(0, os.path.join(ROOT, 'tools', 'job_audit'))
++        from pathlib import Path
++        from local_excel import read_sheet
++        rows = read_sheet(Path(exd), 'LogMessage', row_ids={1134, 1144, 1150, 1151, 1156, 1157, 1161}).rows
++        want = {1134: '的背包已滿，無法進行製作作業。', 1144: '素材不足，無法進行製作作業。', 1150: '開始製作「」。', 1151: '開始製作「」×',
++                1156: '製作「」成功！', 1157: '製作「」×', 1161: '中止了製作作業。'}
++        check(all(want[r] in rows[r]['Column0'] for r in want), 'data: LogMessage rows 1134/1144/1150/1151/1156/1157/1161 carry the crafting texts')
++    else:
++        print('SKIP data: LogMessage sheet not present at %s' % exd)
++    print('E27 CRAFTING REPLAY %d/%d' % (len(PASSED), len(PASSED)))
++
++
++if __name__ == '__main__':
++    main()

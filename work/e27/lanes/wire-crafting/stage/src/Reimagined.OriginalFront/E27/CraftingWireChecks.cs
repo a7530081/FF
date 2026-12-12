@@ -45,7 +45,8 @@ public static class CraftingWireChecks
     {
         var log = new List<string>();
         var n = 0;
-        Operation Op(string what) => new($"chk-{what}-{++n}", "owner", "character");
+        var who = "character";
+        Operation Op(string what) => new($"chk-{what}-{++n}", "owner", who);
         JsonObject Send(CraftingWireHost h, JsonObject m) => JsonNode.Parse(JsonSerializer.Serialize(h.Handle(m)))!.AsObject();
         JsonObject Msg(string op, long ctx, int recipeId = 0, int attempt = 0) => new() { ["type"] = "craft-op", ["ctx"] = ctx, ["op"] = op, ["recipeId"] = recipeId, ["attempt"] = attempt };
         bool Ok(JsonObject r) => (bool)r["accepted"]!;
@@ -108,6 +109,12 @@ public static class CraftingWireChecks
         check(Ok(s2) && id2 == 2 && Ok(k1) && (string?)k1["phase"] == "cancelled" && ((JsonArray)k1["changed"]!).Count == 0
             && Why(Send(host, Msg("complete", 16, 0, id2))) == "not-working", "E27 wire-crafting: cancel ends the attempt; it cannot be completed afterwards");
         check(host.AttemptKey(1) != new CraftingWireHost(true, port, Op, log.Add).AttemptKey(1), "E27 wire-crafting: attempt keys differ between host instances (restart cannot reuse a settled key)");
+        var s3 = Send(host, Msg("start", 18, Recipe)); var id3 = (int)s3["attempt"]!; var settlesBefore = port.Calls.Count(c => c.StartsWith("settle"));
+        who = "another-career";
+        var x1 = Send(host, Msg("complete", 19, 0, id3)); var x2 = Send(host, Msg("cancel", 20, 0, id3));
+        who = "character";
+        check(Ok(s3) && Why(x1) == "unknown-attempt" && Why(x2) == "unknown-attempt" && port.Calls.Count(c => c.StartsWith("settle")) == settlesBefore
+            && Ok(Send(host, Msg("cancel", 21, 0, id3))), "E27 wire-crafting: an attempt belongs to the character that started it (another career cannot complete or cancel it)");
         port.Throw = true;
         var e1 = Send(host, Msg("start", 17, Recipe));
         check(!Ok(e1) && Why(e1) == "stub-rule", "E27 wire-crafting: a rules exception becomes a refusal with its code");

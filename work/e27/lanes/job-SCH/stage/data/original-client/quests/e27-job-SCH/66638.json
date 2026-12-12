@@ -1,0 +1,641 @@
+{
+ "schema": "e27-job-SCH-quest/1",
+ "lane": "job-SCH",
+ "enabled": false,
+ "registered": false,
+ "live": false,
+ "note": "Disabled proposal. definition = definitions-e25d.json entry copied verbatim (plan() shape, e25c-quest-definitions/1). Never load as an offer list.",
+ "evidence": {
+  "definition": "data/original-client/quests/definitions-e25d.json",
+  "class": "data/original-client/quests/class-ACN-SMN-SCH.json",
+  "coverage": "data/original-client/quests/coverage-arr-e25d.json",
+  "scenes": "data/original-client/quests/scenes/66638.json",
+  "labels": "client-sheet / client-lua-static as carried by the sources; nothing was run in the client"
+ },
+ "inventory": {
+  "questId": 66638,
+  "nativeId": "JobSch500_01102",
+  "name": "新時代的學者",
+  "level": 50,
+  "journalCategory": "魔法導師特職任務",
+  "role": "sch-job",
+  "classCategory": "學者",
+  "previous": [
+   66637
+  ],
+  "previousNames": [
+   "軍事學治療法"
+  ],
+  "previousJoin": "all",
+  "issuer": {
+   "id": 1006757,
+   "name": "阿爾卡・佐爾卡",
+   "territoryId": 128
+  },
+  "receiver": {
+   "id": 1007849,
+   "name": "斯里托・卡里托",
+   "territoryId": 139
+  },
+  "stepTypes": [
+   "accept",
+   "talk",
+   "talk",
+   "quest-battle",
+   "report"
+  ],
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "todo": [],
+    "npcs": [
+     "阿爾卡・佐爾卡"
+    ]
+   },
+   {
+    "seq": 1,
+    "type": "talk",
+    "todo": [
+     "和放浪神古神殿的阿爾卡・佐爾卡對話"
+    ],
+    "npcs": [
+     "阿爾卡・佐爾卡",
+     "奇怪的提燈怪"
+    ]
+   },
+   {
+    "seq": 2,
+    "type": "talk",
+    "todo": [
+     "和阿爾卡・佐爾卡對話",
+     "和老練的斧術士對話",
+     "和氣盛的斧術士對話"
+    ],
+    "npcs": [
+     "阿爾卡・佐爾卡",
+     "老練的斧術士",
+     "氣盛的斧術士",
+     "斯里托・卡里托"
+    ]
+   },
+   {
+    "seq": null,
+    "type": "quest-battle",
+    "todo": [],
+    "npcs": []
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "todo": [
+     "向斯里托・卡里托報告"
+    ],
+    "npcs": [
+     "斯里托・卡里托"
+    ]
+   }
+  ],
+  "questBattles": [
+   {
+    "id": 85,
+    "territoryIds": [
+     329
+    ]
+   }
+  ],
+  "instances": [],
+  "rewards": {
+   "gil": 0,
+   "expFactor": 400,
+   "items": [
+    {
+     "id": 3228,
+     "name": "學士外衣",
+     "count": 1
+    },
+    {
+     "id": 20651,
+     "name": "學苑裝備箱（品級90）",
+     "count": 1
+    }
+   ],
+   "optionalItems": [],
+   "action": {
+    "id": 188,
+    "name": "野戰治療陣"
+   },
+   "systemRewards": [],
+   "label": "client-sheet (Quest reward columns)"
+  },
+  "unlockParams": [],
+  "capabilities": [
+   "quest-battle",
+   "scene-zone-move"
+  ],
+  "unservedCapabilities": [
+   "quest-battle"
+  ],
+  "coverageStatus": "blocked",
+  "coverageBlockedBy": [
+   "scene-map: order-dp only"
+  ],
+  "definitionGates": [
+   "quest battle 85: entry only at order-dp (owner check)",
+   "steps [1] are mapped by order alone (order-dp): measure in the client first"
+  ],
+  "sceneReadiness": {
+   "stepsWithoutMapping": [],
+   "stepsWithOrderDpOnly": [
+    1
+   ],
+   "mappedForPlay": false,
+   "mappedButUnconfirmed": true
+  },
+  "inPlayableJson": false,
+  "frontServed": false,
+  "liveVerified": null,
+  "blockers": [
+   "quest battle 85 (territory 329); quest-battle not served; scenes/66638.json step 1 order-dp only; receiver 斯里托・卡里托 1007849 in territory 139"
+  ]
+ },
+ "definition": {
+  "questId": 66638,
+  "name": "新時代的學者",
+  "nativeId": "JobSch500_01102",
+  "level": 50,
+  "genre": "學者任務",
+  "groups": [
+   "class:ACN-SMN-SCH"
+  ],
+  "requirements": {
+   "categoryName": "學者",
+   "categoryId": 29,
+   "startClassJobId": null,
+   "previous": [
+    66637
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1006757,
+   "name": "阿爾卡・佐爾卡",
+   "territoryId": 128,
+   "levelRow": 4254781,
+   "position": [
+    -4.45,
+    44.999,
+    -250.558
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1007849,
+   "name": "斯里托・卡里托",
+   "territoryId": 139,
+   "levelRow": 4306148,
+   "position": [
+    231.811,
+    5.17,
+    61.16
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1006757,
+      "name": "阿爾卡・佐爾卡",
+      "territoryId": 128,
+      "levelRow": 4254781,
+      "position": [
+       -4.45,
+       44.999,
+       -250.558
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1006757,
+      "actorName": "阿爾卡・佐爾卡",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "斧術士行會的阿爾卡・佐爾卡有件事想要委託給冒險者。"
+   },
+   {
+    "seq": 1,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1007838,
+      "name": "阿爾卡・佐爾卡",
+      "territoryId": 139,
+      "levelRow": 4305914,
+      "position": [
+       256.375,
+       -3.222,
+       58.095
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 0,
+      "text": "和放浪神古神殿的阿爾卡・佐爾卡對話",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1007838,
+      "actorName": "阿爾卡・佐爾卡",
+      "trigger": "talk",
+      "headScene": 2,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": {
+       "define": "QUESTBATTLE0",
+       "questBattleId": 85,
+       "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"
+      },
+      "completesStep": true
+     },
+     {
+      "actorId": 1007848,
+      "actorName": "奇怪的提燈怪",
+      "trigger": "talk",
+      "headScene": 3,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 3,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2002386,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 7,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 7,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2002386,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [],
+    "journalText": "接受了阿爾卡・佐爾卡的委託。前往拉諾西亞高地的放浪神古神殿，和阿爾卡・佐爾卡對話。"
+   },
+   {
+    "seq": 2,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1007838,
+      "name": "阿爾卡・佐爾卡",
+      "territoryId": 139,
+      "levelRow": 4305914,
+      "position": [
+       256.375,
+       -3.222,
+       58.095
+      ],
+      "evidence": "client-sheet"
+     },
+     {
+      "enpcBaseId": 1007846,
+      "name": "老練的斧術士",
+      "territoryId": 139,
+      "levelRow": 4306145,
+      "position": [
+       262.819,
+       -2.853,
+       63.217
+      ],
+      "evidence": "client-sheet"
+     },
+     {
+      "enpcBaseId": 1007847,
+      "name": "氣盛的斧術士",
+      "territoryId": 139,
+      "levelRow": 4306146,
+      "position": [
+       257.992,
+       -3.403,
+       49.084
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "和阿爾卡・佐爾卡對話",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     },
+     {
+      "index": 2,
+      "text": "和老練的斧術士對話",
+      "qty": 0,
+      "counter": "UI8BH",
+      "counterMax": 0
+     },
+     {
+      "index": 3,
+      "text": "和氣盛的斧術士對話",
+      "qty": 0,
+      "counter": "UI8BL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1007838,
+      "actorName": "阿爾卡・佐爾卡",
+      "trigger": "talk",
+      "headScene": 8,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 8,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1007846,
+      "actorName": "老練的斧術士",
+      "trigger": "talk",
+      "headScene": 9,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 9,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1007847,
+      "actorName": "氣盛的斧術士",
+      "trigger": "talk",
+      "headScene": 10,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 10,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1007849,
+      "actorName": "斯里托・卡里托",
+      "trigger": "talk",
+      "headScene": 11,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 11,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "和阿爾卡・佐爾卡進行了交談。在拉諾西亞高地的放浪神古神殿，和阿爾卡・佐爾卡、老練的斧術士、氣盛的斧術士對話。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1007849,
+      "name": "斯里托・卡里托",
+      "territoryId": 139,
+      "levelRow": 4306148,
+      "position": [
+       231.811,
+       5.17,
+       61.16
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 4,
+      "text": "向斯里托・卡里托報告",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 12,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1007849,
+      "actorName": "斯里托・卡里托",
+      "trigger": "talk",
+      "headScene": 12,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 12,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "和阿爾卡・佐爾卡、老練的斧術士、氣盛的斧術士進行了交談。向拉諾西亞高地放浪神古神殿的斯里托・卡里托報告。"
+   }
+  ],
+  "rewards": {
+   "gil": 0,
+   "expFactor": 400,
+   "expAmount": null,
+   "items": [
+    {
+     "itemId": 3228,
+     "name": "學士外衣",
+     "count": 1
+    },
+    {
+     "itemId": 20651,
+     "name": "學苑裝備箱（品級90）",
+     "count": 1
+    }
+   ],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": "incomplete",
+  "clientEvidenceComplete": false,
+  "routeOrder": null,
+  "questBattles": [
+   {
+    "questBattleId": 85,
+    "placementCandidate": {
+     "afterSeq": 2,
+     "label": "INFERRED",
+     "basis": "last non-report sequence; quest battles in these quests are launched from a YesNoQuestBattle scene reached before the report; not verified"
+    },
+    "evidence": {
+     "type": "client-sheet",
+     "placement": "unknown"
+    }
+   }
+  ],
+  "instances": [],
+  "capabilities": [
+   "quest-battle",
+   "scene-zone-move"
+  ],
+  "tier": "D",
+  "sceneMapFile": "scenes/66638.json",
+  "sceneSchema": 2,
+  "gates": [
+   "quest battle 85: entry only at order-dp (owner check)",
+   "steps [1] are mapped by order alone (order-dp): measure in the client first"
+  ]
+ }
+}

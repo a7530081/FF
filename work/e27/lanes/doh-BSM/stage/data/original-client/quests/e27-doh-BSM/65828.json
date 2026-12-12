@@ -1,0 +1,296 @@
+{
+ "questId": 65828,
+ "name": "鍛鐵與煉人",
+ "nativeId": "ClsBsm021_00292",
+ "level": 1,
+ "genre": "鍛造師任務",
+ "groups": [
+  "class:BSM"
+ ],
+ "requirements": {
+  "categoryName": "鍛造師",
+  "categoryId": 10,
+  "startClassJobId": null,
+  "previous": [
+   65827
+  ],
+  "previousJoin": "all",
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1000997,
+  "name": "布瑞賽爾",
+  "territoryId": 128,
+  "levelRow": 1673112,
+  "position": [
+   -31.266,
+   44.48,
+   185.534
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1000997,
+  "name": "布瑞賽爾",
+  "territoryId": 128,
+  "levelRow": 1673112,
+  "position": [
+   -31.266,
+   44.48,
+   185.534
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1000997,
+     "name": "布瑞賽爾",
+     "territoryId": 128,
+     "levelRow": 1673112,
+     "position": [
+      -31.266,
+      44.48,
+      185.534
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": true,
+     "accepted": true,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1000997,
+     "actorName": "布瑞賽爾",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "得到了認可的冒險者加入了鍛造師行會。裝備上已獲得的風化橫頭錘，去和布瑞賽爾談談。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1000997,
+     "name": "布瑞賽爾",
+     "territoryId": 128,
+     "levelRow": 1673112,
+     "position": [
+      -31.266,
+      44.48,
+      185.534
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "text": "將〔…〕交給布瑞賽爾",
+     "qty": 1,
+     "counter": null,
+     "counterMax": null
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 2,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "completed": true
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1000997,
+     "actorName": "布瑞賽爾",
+     "trigger": "talk",
+     "headScene": 1,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 1,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 2,
+       "playAfter": 1,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": true,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "立刻開始使用錘子，製作出〔…〕。製作材料銅礦和錫礦，可以從鍛造師行會的斯密德海穆爾手中購買到。製作出1個〔…〕，交給鍛造師行會的布瑞賽爾。"
+  }
+ ],
+ "rewards": {
+  "gil": 0,
+  "expFactor": 300,
+  "expAmount": null,
+  "items": [
+   {
+    "itemId": 5106,
+    "name": "銅礦",
+    "count": 30
+   },
+   {
+    "itemId": 2961,
+    "name": "草布無領襯衫",
+    "count": 1
+   }
+  ],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "sceneDispatch": "structure",
+ "clientEvidenceComplete": false,
+ "routeOrder": null,
+ "questBattles": [],
+ "instances": [],
+ "capabilities": [
+  "hand-over"
+ ],
+ "tier": "C",
+ "sceneMapFile": "scenes/65828.json",
+ "sceneSchema": 2,
+ "gates": [],
+ "e27": {
+  "lane": "doh-BSM",
+  "enabled": false,
+  "registered": false,
+  "live": false,
+  "status": "inert data: nothing in the repo loads data/original-client/quests/e27-doh-BSM; nothing was run in the client or the server",
+  "classJob": {
+   "id": 9,
+   "abbr": "BSM",
+   "nameTc": "鍛造師",
+   "note": "the task label 鍛鐵匠 is not the TC name; ClassJob row 9 = 鍛造師 (MEASURED)"
+  },
+  "requiredCapabilities": [
+   "hand-over"
+  ],
+  "itemRequirements": [
+   {
+    "seq": 255,
+    "enpcBaseId": 1000997,
+    "npcName": "布瑞賽爾",
+    "slots": [
+     {
+      "slot": 1,
+      "define": "RITEM0",
+      "itemId": 5056,
+      "name": "青銅錠",
+      "count": 1,
+      "hqRequired": false,
+      "materiaArgs": [
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    ],
+    "totals": [
+     {
+      "itemId": 5056,
+      "name": "青銅錠",
+      "count": 1
+     }
+    ],
+    "filters": {
+     "RITEM0": {
+      "filter": "NUM_OF_ITEMS_FILTER_NQ_OR_HQ",
+      "tail": []
+     }
+    },
+    "form": "GetNpcTradeItemInfo",
+    "label": "MEASURED client Lua data/story/scenes/65828.json (GetNpcTradeItemInfo / NpcTrade / GetNumOfItems); the filter names are verbatim, their meaning is INFERRED (NQ_OR_HQ / NQ_AND_HQ: either quality, FILTER_HQ: HQ only)"
+   }
+  ],
+  "requiredItemRecipes": [
+   5056
+  ],
+  "corrections": [],
+  "tradeItemsAdjustments": [],
+  "blockers": [],
+  "commonBlockers": [
+   "no-doh-job-model",
+   "hand-over-takes-nothing",
+   "npctrade-carrier-m2"
+  ],
+  "sceneMap": {
+   "file": "scenes/65828.json",
+   "readiness": {
+    "stepsWithoutMapping": [],
+    "stepsWithOrderDpOnly": [],
+    "mappedForPlay": true,
+    "mappedButUnconfirmed": false
+   },
+   "label": "scene map = work/lane-scenes build_one output (client-lua-static + sheet slots, alignment INFERRED); order-dp steps are never counted as playable"
+  },
+  "questLuaTradeScenes": [
+   {
+    "seq": 255,
+    "enpcBaseId": 1000997,
+    "headScene": 1,
+    "confidence": "structure"
+   }
+  ],
+  "open": [
+   "EXP: only ExpFactor 300 is a sheet value; the EXP amount is OPEN"
+  ]
+ }
+}

@@ -1,0 +1,17 @@
+PASS [data] per-level original grants: every MRD/WAR action of progression/MRD.json byLevel is in the Lv kit, none early, quest gates hold :: 1291 (job, level, action) pairs; 6 quest gates
+PASS [data] class spec validates, keeps every bracket above Lv50 unchanged and changes only the documented Lv1-50 lists :: changed brackets: 
+PASS [1-15] MRD Lv3 single target: 重劈 only :: mrd.heavy_swing,mrd.heavy_swing,mrd.heavy_swing,mrd.heavy_swing,mrd.heavy_swing,mrd.heavy_swing
+FAIL [1-15] MRD Lv5 alone (solo list dropped): 重劈 -> 凶殘裂 combo, not 重劈 only :: Lv5 solo: mrd.heavy_swing,mrd.heavy_swing,mrd.heavy_swing,mrd.heavy_swing,mrd.heavy_swing,mrd.heavy_swing,mrd.heavy_swing,mrd.heavy_swing
+PASS [1-15] MRD Lv8 狂暴 is woven at once, 狂暴 never takes a GCD slot :: st:heavy_swing ogcd:berserk st:maim st:heavy_swing st:maim st:heavy_swing st:maim st:heavy_swing
+FAIL [1-15] MRD Lv12 two enemies: 超壓斧 (2 x 110 > combo average 200); one enemy: no 超壓斧 :: Lv12 pair: st:heavy_swing ogcd:berserk st:maim st:heavy_swing st:maim st:heavy_swing st:maim
+PASS [1-15] MRD Lv15 飛斧 only with quest 65852 斧刃之聲 :: gated
+PASS [16-30] MRD Lv28 single target: 重劈 -> 凶殘裂 -> 暴風斬 :: mrd.heavy_swing,mrd.maim,war.storm_path,mrd.heavy_swing,mrd.maim,war.storm_path
+PASS [16-30] MRD Lv28 two enemies keep the combo (2 x 110 < 260); three enemies: 超壓斧 :: two mrd.heavy_swing,mrd.maim,war.storm_path / three mrd.overpower,mrd.overpower,mrd.overpower
+FAIL [16-30] MRD Lv28 three enemies joining after 凶殘裂: 暴風斬 (380) finishes the combo before 超壓斧 (330) :: Lv28 join: mrd.heavy_swing,mrd.maim,mrd.overpower,mrd.overpower,mrd.overpower,mrd.overpower
+PASS [16-30] Lv30 MRD/WAR 戰慄 only with quest 65855; WAR Lv30 rotation equals MRD Lv30 :: mrd.heavy_swing,mrd.maim,war.storm_path,mrd.heavy_swing,mrd.maim,war.storm_path
+PASS [31-50] WAR Lv38 原初之魂 only with quest 66586, spent from gauge (never by MRD) :: with 2 原初之魂 in 60 s
+FAIL [31-50] WAR Lv42 two enemies: 超壓斧 -> 秘銀暴風 with quest 66587; without it the pair keeps the combo :: WAR Lv42 pair with 66587: mrd.heavy_swing,mrd.maim,war.storm_path,mrd.heavy_swing,mrd.maim,war.storm_path
+FAIL [31-50] WAR Lv46 gauge from the single-target chain, three enemies join: 鋼鐵旋風 with quest 66589, none without :: WAR Lv46 with 66589: aoe:overpower aoe:mythril_tempest aoe:overpower aoe:mythril_tempest aoe:overpower aoe:mythril_tempest aoe:overpower aoe:mythril_tempest
+PASS [31-50] Lv50 暴風碎 keeps 戰場風暴 (MRD and WAR); WAR 戰嚎 only with quest 66590 :: MRD mrd.heavy_swing,mrd.maim,mrd.storm_eye,mrd.heavy_swing,mrd.maim,war.storm_path,mrd.heavy_swing / WAR 戰嚎 by gauge.infuriate
+PASS [31-50] WAR Lv50 two enemies keep the 戰場風暴 chain (275 < 286); MRD Lv45 two enemies too :: mrd.heavy_swing,mrd.maim,mrd.storm_eye,war.inner_beast
+rotation-MRD checks: 11/16 passed

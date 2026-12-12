@@ -1,0 +1,7 @@
+// Scratch-only offline replay of LeveJournal.SelfCheck against the shipped leve-journal.json (argv[0]).
+using Reimagined.OriginalFront.E27;
+var cat = LeveJournal.Catalog.Load(args[0]);
+var bad = LeveJournal.SelfCheck(cat);
+foreach (var b in bad) Console.WriteLine("FAIL " + b);
+Console.WriteLine($"LeveJournal.SelfCheck: {(bad.Count == 0 ? "OK" : bad.Count + " failed")}, rows {cat.Rows.Count}, cap {cat.AcceptedCap}, switch default {(LeveJournal.SwitchOn() ? "ON" : "off")}");
+return bad.Count == 0 ? 0 : 1;

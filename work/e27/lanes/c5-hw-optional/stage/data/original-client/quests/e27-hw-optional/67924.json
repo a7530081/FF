@@ -1,0 +1,212 @@
+{
+ "schema": "e27-hw-optional-definition/1",
+ "questId": 67924,
+ "name": "安息吧死者",
+ "nativeId": "SubCts712_02388",
+ "level": 60,
+ "genre": "死者宮殿",
+ "genreId": 101,
+ "category": "duty unlock chain",
+ "groups": [
+  "optional:heavensward",
+  "genre:101"
+ ],
+ "requirements": {
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "categoryId": 142,
+  "startClassJobId": null,
+  "previous": [
+   67093
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "grandCompany": null,
+  "grandCompanyRank": null,
+  "evidence": "client-sheet"
+ },
+ "previousStatus": [
+  {
+   "id": 67093,
+   "name": "安息吧朋友",
+   "status": "this-lane"
+  }
+ ],
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1017324,
+  "name": "鬼哭隊調查隊員",
+  "territoryId": 153,
+  "levelRow": 6487984,
+  "position": [
+   176.462,
+   7.767,
+   -47.541
+  ],
+  "exactInstance": true,
+  "evidence": "client-sheet (Quest.IssuerStart/IssuerLocation/TargetEnd -> Level)"
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1017325,
+  "name": "調查隊員",
+  "territoryId": 153,
+  "levelRow": 6487986,
+  "position": [
+   -195.651,
+   6.897,
+   24.999
+  ],
+  "exactInstance": true,
+  "evidence": "client-sheet (Quest.IssuerStart/IssuerLocation/TargetEnd -> Level)"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "kinds": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1017324,
+     "name": "鬼哭隊調查隊員",
+     "placements": [
+      {
+       "territoryId": 153,
+       "levelRow": 6487984,
+       "position": [
+        176.462,
+        7.767,
+        -47.541
+       ],
+       "exactInstance": true
+      }
+     ]
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "todos": [],
+   "interactions": [],
+   "scenes": [],
+   "journalText": "石場水車的鬼哭隊調查隊員有東西想讓冒險者確認。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "kinds": [
+    "talk"
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1017325,
+     "name": "調查隊員",
+     "placements": [
+      {
+       "territoryId": 153,
+       "levelRow": 6487986,
+       "position": [
+        -195.651,
+        6.897,
+        24.999
+       ],
+       "exactInstance": true
+      }
+     ]
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "todos": [
+    {
+     "index": 0,
+     "text": "和調查隊員對話",
+     "qty": 1
+    }
+   ],
+   "interactions": [],
+   "scenes": [],
+   "journalText": null
+  }
+ ],
+ "rewards": {
+  "gil": 648,
+  "expFactor": 0,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "instances": [],
+ "questBattles": [],
+ "itemsUsed": [],
+ "cutscenes": [
+  {
+   "instruction": "CUT_SCENE_N_0",
+   "cutsceneId": 1346
+  },
+  {
+   "instruction": "CUT_SCENE_N_1",
+   "cutsceneId": 1347
+  }
+ ],
+ "capabilities": [
+  "cutscene"
+ ],
+ "sceneMapFile": null,
+ "sceneSchema": 2,
+ "enabled": false,
+ "clientEvidenceComplete": false,
+ "sceneDispatch": {
+  "complete": true,
+  "basis": "structure",
+  "acceptScenes": [
+   0,
+   1
+  ],
+  "turnInScene": 3,
+  "unassignedScenes": [
+   2,
+   4
+  ],
+  "noUnassignedContent": false,
+  "steps": [],
+  "source": "data/story/quests/scene-map.json (client-lua-static; the dispatch itself is server logic and is not in the client)"
+ },
+ "scriptKinds": {
+  "cutscene": [
+   2
+  ],
+  "menu": [
+   3
+  ],
+  "spawn": [
+   3
+  ]
+ },
+ "pendingEffects": [],
+ "gates": [
+  "OPEN: no front scene plan (data/original-client/quests/scenes/67924.json) and no client evidence"
+ ],
+ "e27hwo": {
+  "lane": "c5-hw-optional",
+  "decision": "要改",
+  "sceneOnlyBlocked": true,
+  "registrable": false,
+  "blockerKinds": [
+   "scene-unassigned"
+  ],
+  "blockers": [
+   "scene-map.json noUnassignedContent=false: scenes [2, 4] are not assigned to any step (a content scene with no known trigger)"
+  ],
+  "territories": [
+   153
+  ],
+  "closedCapabilities": [],
+  "unservedTerritories": [],
+  "needsTestGrant": [
+   67093
+  ],
+  "frontScenePlan": false,
+  "sourceRule": "Codex hw-base/optional-quests list (clue) re-derived from the Quest sheet; rules = lane x-hw-3"
+ }
+}

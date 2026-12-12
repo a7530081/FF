@@ -1,0 +1,130 @@
+{
+ "valueMismatches": [],
+ "coverageGaps": [
+  {
+   "gap": "no ARM recipe is in the Codex sample (recipes 1-3 are all CraftType 1 = BSM)",
+   "evidence": "MEASURED crafting/out/recipes.json"
+  },
+  {
+   "gap": "CraftingRules.Start takes craftType from the caller; the pack has no ClassJob->CraftType mapping (ARM ClassJob 10 -> CraftType 2 is INFERRED by name prefix and order)",
+   "evidence": "MEASURED crafting.patch CraftingRules.cs Start(...int craftType...)"
+  },
+  {
+   "gap": "CompleteNormal grants a normal-quality item only (TakeMaterials skips HQ stacks; result is added NQ); quests [65815, 65816, 65817, 65818, 65819, 65820] require an HQ deliverable (NUM_OF_ITEMS_FILTER_HQ / trade hq=true)",
+   "evidence": "MEASURED crafting.patch + quest Lua"
+  },
+  {
+   "gap": "quest 65814/65820 additionally require melded materia (Lua trailing args); the pack has no materia/meld state (repair pack 7 covers sockets only offline)",
+   "evidence": "MEASURED Lua args, meaning INFERRED"
+  },
+  {
+   "gap": "the quest hand-over reads inventory Items with filter + quantity; QuestTradeMulti serves event items only (QuestTradeMulti.cs:10)",
+   "evidence": "MEASURED"
+  },
+  {
+   "gap": "gathering sample = 3 points (採伐 x2, 採掘 x1); 1 of 16 gatherable quest materials appear in them",
+   "evidence": "MEASURED"
+  }
+ ],
+ "checked": [
+  "crafting sample recipes [1, 2, 3] re-read: 3",
+  "gathering sample points [30012, 30013, 32843] re-read: 3"
+ ],
+ "armRecipes": {
+  "total": 1473,
+  "codexSimple": 914,
+  "extractorInvariantViolations": [],
+  "gateBreakdown": {
+   "RequiredQuality": 16,
+   "RequiredCraftsmanship": 335,
+   "RequiredControl": 344,
+   "Quest": 9,
+   "ItemRequired": 50,
+   "StatusRequired": 39,
+   "SecretRecipeBook": 371,
+   "IsSpecializationRequired": 8,
+   "IsExpert": 50,
+   "MaxAdjustableJobLevel": 60
+  }
+ },
+ "questRecipes": {
+  "count": 14,
+  "codexSimple": [
+   170,
+   173,
+   176,
+   195,
+   198,
+   200,
+   225,
+   233,
+   261,
+   271,
+   275,
+   283,
+   295,
+   1235
+  ],
+  "notSimple": []
+ },
+ "gatheringCoverage": {
+  "itemsNeeded": [
+   5106,
+   5107,
+   5110,
+   5111,
+   5114,
+   5115,
+   5116,
+   5343,
+   5380,
+   5385,
+   5390,
+   5491,
+   5518,
+   5524,
+   5525,
+   5528
+  ],
+  "inCodexSamples": [
+   5380
+  ],
+  "uncovered": [
+   5106,
+   5107,
+   5110,
+   5111,
+   5114,
+   5115,
+   5116,
+   5343,
+   5385,
+   5390,
+   5491,
+   5518,
+   5524,
+   5525,
+   5528
+  ]
+ },
+ "crystalItems": {
+  "2": "火之碎晶",
+  "3": "冰之碎晶",
+  "4": "風之碎晶",
+  "5": "土之碎晶",
+  "6": "雷之碎晶",
+  "7": "水之碎晶",
+  "8": "火之水晶",
+  "9": "冰之水晶",
+  "10": "風之水晶",
+  "11": "土之水晶",
+  "12": "雷之水晶",
+  "13": "水之水晶",
+  "14": "火之晶簇",
+  "15": "冰之晶簇",
+  "16": "風之晶簇",
+  "17": "土之晶簇",
+  "18": "雷之晶簇",
+  "19": "水之晶簇"
+ }
+}

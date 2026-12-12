@@ -1,0 +1,200 @@
+{
+ "schema": "e27-hw-optional-definition/1",
+ "questId": 67643,
+ "name": "蒼天下的風景",
+ "nativeId": "HeaVny807_02107",
+ "level": 52,
+ "genre": "",
+ "genreId": 0,
+ "category": "feature-unlock / job intro / misc",
+ "groups": [
+  "optional:heavensward",
+  "genre:0"
+ ],
+ "requirements": {
+  "categoryName": "所有職業",
+  "categoryId": 1,
+  "startClassJobId": null,
+  "previous": [
+   67145,
+   65698
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "grandCompany": null,
+  "grandCompanyRank": null,
+  "evidence": "client-sheet"
+ },
+ "previousStatus": [
+  {
+   "id": 67145,
+   "name": "融冰之旅",
+   "status": "hw-main-scenario"
+  },
+  {
+   "id": 65698,
+   "name": "被遺忘的探索筆記",
+   "status": "other-unlisted"
+  }
+ ],
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1013715,
+  "name": "凱斯特・艾恩哈特",
+  "territoryId": 398,
+  "levelRow": 5908522,
+  "position": [
+   503.386,
+   -48.99,
+   33.097
+  ],
+  "exactInstance": false,
+  "evidence": "client-sheet (Quest.IssuerStart/IssuerLocation/TargetEnd -> Level)"
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1013715,
+  "name": "凱斯特・艾恩哈特",
+  "territoryId": null,
+  "levelRow": null,
+  "position": null,
+  "exactInstance": false,
+  "evidence": "client-sheet (Quest.IssuerStart/IssuerLocation/TargetEnd -> Level)"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "kinds": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1013715,
+     "name": "凱斯特・艾恩哈特",
+     "placements": [
+      {
+       "territoryId": 398,
+       "levelRow": 5908522,
+       "position": [
+        503.386,
+        -48.99,
+        33.097
+       ],
+       "exactInstance": false
+      }
+     ]
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "todos": [],
+   "interactions": [],
+   "scenes": [],
+   "journalText": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "kinds": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1013715,
+     "name": "凱斯特・艾恩哈特",
+     "placements": [
+      {
+       "territoryId": null,
+       "levelRow": null,
+       "position": null,
+       "exactInstance": false
+      }
+     ]
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "todos": [],
+   "interactions": [],
+   "scenes": [],
+   "journalText": null
+  }
+ ],
+ "rewards": {
+  "gil": 0,
+  "expFactor": 0,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "instances": [],
+ "questBattles": [],
+ "itemsUsed": [],
+ "cutscenes": [],
+ "capabilities": [],
+ "sceneMapFile": null,
+ "sceneSchema": 2,
+ "enabled": false,
+ "clientEvidenceComplete": false,
+ "sceneDispatch": {
+  "complete": false,
+  "basis": null,
+  "acceptScenes": null,
+  "turnInScene": null,
+  "unassignedScenes": [
+   0
+  ],
+  "noUnassignedContent": false,
+  "steps": [],
+  "source": "data/story/quests/scene-map.json (client-lua-static; the dispatch itself is server logic and is not in the client)"
+ },
+ "scriptKinds": {
+  "screen_image": [
+   0
+  ],
+  "system_talk": [
+   0
+  ]
+ },
+ "pendingEffects": [
+  {
+   "kind": "unlock-param",
+   "detail": {
+    "instruction": "SCREENIMAGE0",
+    "value": 334
+   },
+   "label": "MEASURED (QuestParams instruction); meaning OPEN"
+  }
+ ],
+ "gates": [
+  "OPEN: no front scene plan (data/original-client/quests/scenes/67643.json) and no client evidence"
+ ],
+ "e27hwo": {
+  "lane": "c5-hw-optional",
+  "decision": "先留",
+  "sceneOnlyBlocked": false,
+  "registrable": false,
+  "blockerKinds": [
+   "npc-placement-missing",
+   "scene-dispatch-open",
+   "territory-not-served"
+  ],
+  "blockers": [
+   "territory without NPC data in data/original-client/npcs: 398 德拉瓦尼亞山麓地",
+   "NPC target without a Level row placement in the Quest sheet projection: [(255, '凱斯特・艾恩哈特')]",
+   "scene-map.json complete=false (steps without scene: []; 1 unassigned scenes)"
+  ],
+  "territories": [
+   398
+  ],
+  "closedCapabilities": [],
+  "unservedTerritories": [
+   398
+  ],
+  "needsTestGrant": [
+   67145,
+   65698
+  ],
+  "frontScenePlan": false,
+  "sourceRule": "Codex hw-base/optional-quests list (clue) re-derived from the Quest sheet; rules = lane x-hw-3"
+ }
+}

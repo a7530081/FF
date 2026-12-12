@@ -1,0 +1,44 @@
+== real-host replay over stdio (C:/Users/a7530081/AppData/Local/Temp/claude/s/190163945200/scratchpad/rrh/artifacts/bin/Reimagined.ReplayHost/release/Reimagined.ReplayHost.dll); host project root D:\Download\remake; front modules from D:/Download/remake/work/original-client-run
+   engineering only: this tree's front + this tree's rules host vs the bytes logged live; never client behaviour
+PASS R0.1 [MEASURED-log rules.log:1] host QUEST switches: the four live values set, every other token "-"
+PASS R0.2 [MEASURED-log rules.log:2-4] OPENING lines serve 182, 183 and 181 as their own maps
+PASS R0.3 [MEASURED-log rules.log:8] INTRO line lists 65621,65644,65659,65660,66104,66105,66106
+INFO R0.4 hello in an EMPTY state dir (plan s3 OPEN): entered {'territory': 130, 'characterId': 'local-tester', 'jobId': 'THM', 'level': 1}
+PASS R1.1 [MEASURED-log rules.log:22-23] a new PGL career with openingTerritory 182 enters 182 at (40.21,4.00,-151.39) facing -1.659
+PASS R1.2 [INFERRED, plan s8 OPEN] the quest-state of the brand-new career: nothing active, nothing completed, nothing attuned
+PASS R1.3 [MEASURED-log log3:1890-1891] 506: no rules message; EventStart 0300001000000000030013000f000000 + EventFinish arg 182
+PASS R2.1 [MEASURED-log log3:2104-2175; real host] decline: no accept op is sent and after quest-sync 66130 is neither active nor completed
+PASS R3.1 [MEASURED-log log3:2535; FIRST check where the bytes come from Runs] real accept(66130) -> UpdateQuest 000000005202ff0002..., QuestTracker, EventPlay scene 1
+PASS R3.2 [MEASURED-log log3:2559, 2571] scene 1 -> EventPlay scene 2; scene 2 -> EventFinish 52020100010100..., no further rules op
+PASS R3.3 [MEASURED-log log3:3047-3051] report Talk on 1003988: EventPlay scene 4 with flags 0xC02 (front table, OF_QUEST_SCENE_FLAGS=1)
+PASS R3.4 [MEASURED-log log3:3238-3242; real host] complete(66130): UpdateQuest zero, QuestCompleteFlag 5202010100000000, UpdateInventorySlot, QuestTracker, EventFinish
+INFO R12 DRIFT 3.4: test_live_replay.py 3.4 (Python model, no quest reward) still expects ops(o5) == [('complete', 66130)] and names(o5) == ['UpdateQuest', 'QuestCompleteFlag', 'QuestTracker', 'EventFinish']; the live log and the real host send ['UpdateQuest', 'QuestCompleteFlag', 'UpdateInventorySlot', 'QuestTracker', 'EventFinish']
+INFO R3.4 reward of the real complete answer: 133
+PASS R3.5 [MEASURED-log rules.log:30 "Lv1->2 exp 0->33"] the host sends level: oldLevel 1, level 2, exp 33 and the quest-state says level 2, 66130 completed
+INFO R3.6 level message shape (plan s8 OPEN): [{'type': 'level', 'jobId': 'PGL', 'level': 2, 'oldLevel': 1, 'exp': 33, 'expToNext': 200, 'gained': 0, 'rule': 'career-xp: RunService.CareerExperienceToNext (project); per kill original-front-exp-v3 (monster level, level gap, food EXP bonus) on dataset spawns, else 40 (FieldMonsterRules.CareerExperience)'}]
+PASS R4.1 [MEASURED-log log3:3743-3745] real accept(66105): seq 1, acceptJob 2 -> UpdateQuest 00000000390201000200..., QuestTracker, EventFinish
+PASS R4.2 [MEASURED-log rules.log:32-33] the accept batch carries exactly one zone, to 130 at (21.54,7.00,-80.79), after the quest-result
+PASS R5.1 [MEASURED-log log3:5572-5579; real host] the aetheryte attunes first: aetheryte-result accepted, newlyAttuned, id 9; then scene 1
+PASS R5.2 [MEASURED-log log3:5683-5688; real host] intro-todo aetheryte 9 -> UpdateQuest ...0001, vars [0,1,16]
+PASS R5.3 [MEASURED-log log3:6482-6487; real host] intro-todo guild 1001286 -> UpdateQuest ...0101, vars [1,1,16]
+PASS R6.1 [MEASURED-log rules.log:46-47] zonejump 2377064 in 130: travel-result accepted, zone 131 at (100.439,4,-103.41) rot 0.7527
+INFO R6 path exit 2377064 variant a: zone->[131] via travel-result travel=[(True, None, 1)] logs=-
+PASS R7.1 [MEASURED-log log3:10154-10199; real host] NpcTrade [1] -> scene 5; its return -> intro-todo merchant 1003908, UpdateQuest 000000003902ff0002..., host seq 255
+INFO R8 path exit 2376287 (131->141) variant a: zone->[141] via pos/exit-box or town exit travel=- logs=-
+INFO R8 path exit 2372279 (141->131) variant a: zone->[131] via pos/exit-box or town exit travel=- logs=-
+PENDING R8.2 aethernet return to 130 (-144.305,-3.155,-163.06) (rules.log:58-59) :: the aethernet from/to shard ids of the live menu return are not hard-coded (event_flow step.travel shape is known: op aethernet, from, to)
+PENDING R9 66105 report at 1001353 in 130 (log3:12875, Lv3 log3:12923, rules.log:62) :: client payloads not hard-coded yet
+INFO R6 path exit 2377075 (130->140) variant a (zonejump only): zone->[140] via pos/exit-box or town exit travel=- logs=-
+INFO R6 path exit 2369965 (140->130) variant a: zone->[130] via pos/exit-box or town exit travel=- logs=-
+INFO R6 exit 2377075 variant b: after pos at the 527 point + 120 ticks: zone->[140] via pos/exit-box or town exit travel=- logs=-
+INFO R6 exit 2377075 variant b: the 527 that follows: zone->- via refused travel=[(False, 'unknown-exit', 0)] logs=['zonejump 2377075: not an exit of 140']
+PASS R10 [INFERRED synthetic; TravelHost.cs:96-100] zonejump 2377075 inside 182 is refused: travel-result accepted false, reason opening-territory, code 4, no zone
+PASS R10 [INFERRED synthetic; TravelHost.cs:96-100] zonejump 2377064 inside 182 is refused: travel-result accepted false, reason opening-territory, code 4, no zone
+PASS R11.1 [INFERRED synthetic count 0 (710); real host] NpcTrade without the item: no merchant op, no UpdateQuest, host keeps 66105 at seq 1
+PASS R11.2 [INFERRED; real host] after the empty return the merchant credits on [1] exactly as R7 (host seq 255)
+PASS R11.1 [INFERRED synthetic [0,0,0] (486); real host] NpcTrade without the item: no merchant op, no UpdateQuest, host keeps 66105 at seq 1
+PASS R11.2 [INFERRED; real host] after the empty return the merchant credits on [1] exactly as R7 (host seq 255)
+INFO R12: drift is checked against the LOGGED prefixes above (R3-R7, R11), not by re-running the Python model; a FAIL there with the model passing in test_live_replay.py means the model has drifted from Runs
+PASS R13 [harness] the host printed no HANDLE ERROR during the replay
+KEPT replay state C:\Users\a7530081\AppData\Local\Temp\of-replay-psd1invl
+REAL HOST REPLAY 26/26  PENDING 2: R8.2, R9

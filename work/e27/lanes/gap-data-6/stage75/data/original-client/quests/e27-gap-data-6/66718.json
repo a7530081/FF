@@ -1,0 +1,396 @@
+{
+ "schema": "e27-gap-data-6-quest/1",
+ "questId": 66718,
+ "name": "埋沒聖堂的尋石之旅",
+ "nativeId": "GaiUse108_01182",
+ "kind": "other",
+ "statusReason": "not an MSQ or class/job quest (groups ['unlock:dungeon-unlock'])；issuer has no placement；receiver has no placement",
+ "baseDefinition": "data/original-client/quests/definitions-e25d.json",
+ "baseDefinitionSha256": "d34896bacf27d30f79ba8a405e847f6cf318e0add29fa702f655a1e3ee82e512",
+ "closed": true,
+ "closedBecause": {
+  "capabilities": [
+   "instance-duty"
+  ],
+  "remainingGates": [
+   "not an MSQ or class/job quest (groups ['unlock:dungeon-unlock'])",
+   "retired variant (issuer ENpc 1034221 has no name and no Level row; ToDo asks to abandon and re-accept): never offer"
+  ]
+ },
+ "gatesRemoved": [
+  "issuer has no placement",
+  "receiver has no placement"
+ ],
+ "gatesAdded": [
+  "retired variant (issuer ENpc 1034221 has no name and no Level row; ToDo asks to abandon and re-accept): never offer"
+ ],
+ "resolutions": [
+  {
+   "gate": "issuer has no placement",
+   "status": "RESOLVED",
+   "datum": "no issuer placement exists: the row is a retired variant. Issuer ENpc 1034221 has an empty ENpcResident name and no Level row; the ToDo text tells the player to abandon it and re-accept from 喪靈鐘的斯拉佛伯恩. Never offer it (gate kept in that form)",
+   "evidence": [
+    {
+     "label": "MEASURED",
+     "ref": "exd quest/011/GaiUse108_01182 row 24 (TODO_00) '本任務已經過調整 建議放棄本任務…重新領取'"
+    },
+    {
+     "label": "MEASURED",
+     "ref": "exd ENpcResident 1034221 Column0 empty; no exd Level row has Object 1034221 (checker reads the whole sheet)"
+    },
+    {
+     "label": "MEASURED",
+     "ref": "exd Quest: no other row is named 埋沒聖堂的尋石之旅: the successor is not identified (OPEN)"
+    }
+   ]
+  },
+  {
+   "gate": "receiver has no placement",
+   "status": "RESOLVED",
+   "datum": "receiver 斯拉佛伯恩 1006530 -> Level 4264514, territory 156",
+   "evidence": [
+    {
+     "label": "MEASURED",
+     "ref": "exd Level row 4264514: Column5 Object 1006530, Column8 territory 156, Column9 type 8; the only Level row with that Object"
+    }
+   ]
+  }
+ ],
+ "edits": [],
+ "definition": {
+  "questId": 66718,
+  "name": "埋沒聖堂的尋石之旅",
+  "nativeId": "GaiUse108_01182",
+  "level": 50,
+  "genre": "",
+  "groups": [
+   "unlock:dungeon-unlock"
+  ],
+  "requirements": {
+   "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+   "categoryId": 142,
+   "startClassJobId": null,
+   "previous": [
+    66716
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1034221,
+   "name": "",
+   "territoryId": null,
+   "levelRow": null,
+   "position": null,
+   "evidence": "unknown"
+  },
+  "receiver": {
+   "enpcBaseId": 1006530,
+   "name": "斯拉佛伯恩",
+   "territoryId": 156,
+   "levelRow": 4264514,
+   "position": [
+    21.927,
+    20.747,
+    -682.063
+   ],
+   "evidence": "client-sheet Level row whose Object is the receiver (sole row, e27 gap-data-6)"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1034221,
+      "name": "",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "evidence": "unknown"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1034221,
+      "actorName": "",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "喪靈鐘的斯拉佛伯恩有事想要委託冒險者。"
+   },
+   {
+    "seq": 1,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1006220,
+      "name": "比比姆",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "evidence": "INFERRED"
+     }
+    ],
+    "todos": [
+     {
+      "index": 0,
+      "text": "〔…〕本任務已經過調整 建議放棄本任務\n前往喪靈鐘找斯拉佛伯恩重新領取",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1006220,
+      "actorName": "比比姆",
+      "trigger": "talk",
+      "headScene": 2,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1006530,
+      "actorName": "斯拉佛伯恩",
+      "trigger": "talk",
+      "headScene": 3,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 3,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "〔…〕本任務已經過調整。建議放棄本任務，前往喪靈鐘找斯拉佛伯恩重新領取。\n\n※接下來的主線任務可以在主線導覽中進行確認。在設定選單的系統中可以找到角色設定，打開角色設定後，在介面設定的介面選項中可以顯示或隱藏主線導覽。"
+   },
+   {
+    "seq": 2,
+    "type": "instance-entry",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 1,
+      "text": "〔…〕本任務已經過調整 建議放棄本任務\n前往喪靈鐘找斯拉佛伯恩重新領取",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 4,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1006530,
+      "actorName": "斯拉佛伯恩",
+      "trigger": "talk",
+      "headScene": 4,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 4,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "和比比姆進行了交談。突破南薩納蘭的「古代遺跡喀恩埋沒聖堂」，獲取〔…〕。\n\n※可以透過任務搜尋器參加。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1006530,
+      "name": "斯拉佛伯恩",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "evidence": "INFERRED"
+     }
+    ],
+    "todos": [
+     {
+      "index": 2,
+      "text": "〔…〕本任務已經過調整 建議放棄本任務\n前往喪靈鐘找斯拉佛伯恩重新領取",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 5,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 6,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1006530,
+      "actorName": "斯拉佛伯恩",
+      "trigger": "talk",
+      "headScene": 5,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 5,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 6,
+        "playAfter": 5,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": true,
+      "tradeItems": [
+       {
+        "define": "ITEM0",
+        "eventItemId": 2001078,
+        "name": "喀恩封魔石"
+       }
+      ],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "成功獲得了〔…〕。將〔…〕交給喪靈鐘的斯拉佛伯恩。"
+   }
+  ],
+  "rewards": {
+   "gil": 0,
+   "expFactor": 0,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": "inferred",
+  "clientEvidenceComplete": false,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [
+   {
+    "cfcId": 9,
+    "name": "古代遺跡喀恩埋沒聖堂",
+    "territoryId": 1267,
+    "levelRequired": 35,
+    "evidence": "client-sheet"
+   }
+  ],
+  "capabilities": [
+   "instance-duty"
+  ],
+  "tier": "A",
+  "sceneMapFile": "scenes/66718.json",
+  "sceneSchema": 2,
+  "gates": [
+   "not an MSQ or class/job quest (groups ['unlock:dungeon-unlock'])",
+   "retired variant (issuer ENpc 1034221 has no name and no Level row; ToDo asks to abandon and re-accept): never offer"
+  ]
+ }
+}

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Scratch-only harness (copy to <scratch>/harness/Harness.csproj with LANE set). Compiles BeastTribeHost.cs alone and runs
+       BeastTribeChecks over the lane stage (stage/ holds data/... and work/original-client-run/... at their repo paths). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(LANE)/stage/src/Reimagined.OriginalFront/E27/BeastTribeHost.cs" />
+  </ItemGroup>
+</Project>

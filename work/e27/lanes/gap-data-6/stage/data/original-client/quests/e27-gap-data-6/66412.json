@@ -1,0 +1,1025 @@
+{
+ "schema": "e27-gap-data-6-quest/1",
+ "questId": 66412,
+ "name": "寂靜的葬送",
+ "nativeId": "GaiUsb507_00876",
+ "kind": "main",
+ "statusReason": "steps [2, 4] have no scene mapping；steps [1] are mapped by order alone (order-dp): measure in the client first",
+ "baseDefinition": "data/original-client/quests/definitions-e25d.json",
+ "baseDefinitionSha256": "45d90aafed8c772eaf13183b807e535f89202b1a02bf825894a15562fd8c3f2d",
+ "closed": true,
+ "closedBecause": {
+  "capabilities": [
+   "hand-over"
+  ],
+  "remainingGates": [
+   "steps [1] are mapped by order alone (order-dp): measure in the client first"
+  ]
+ },
+ "gatesRemoved": [
+  "steps [2, 4] have no scene mapping"
+ ],
+ "gatesAdded": [],
+ "resolutions": [
+  {
+   "gate": "steps [2, 4] have no scene mapping",
+   "status": "RESOLVED-REFERENCE",
+   "datum": "seq 2 bodies 1006345/46/47/48 -> 4/6/8/10; seq 4 1006349 -> 30, 諾拉克希亞的遺體 1006344 -> 32, 1006350 -> 34, 1006351 -> 36; seq 4 車夫 1006362 -> 47 (was mis-bound to 1006349). Each body talk is preceded by an event action (EVENT_ACTION_PROCESS_LONG/MIDDLE/SHOR = 17/16/15 defined in the client Lua)",
+   "evidence": [
+    {
+     "label": "MEASURED",
+     "ref": "data/story/scenes/66412.json defines ACTOR10-13 = 1006345-1006348, ACTOR18/19/24/25 = 1006349/1006344/1006350/1006351, EVENT_ACTION_PROCESS_* 15/16/17; IsAcceptEvent SEQ_2 / SEQ_4 lists exactly these actors with UI8AL/BH/BL/CH done-checks"
+    },
+    {
+     "label": "MEASURED",
+     "ref": "exd ENpcResident 1006344 諾拉克希亞的遺體, 1006345-1006351 拂曉血盟成員的遺體"
+    },
+    {
+     "label": "REFERENCE",
+     "ref": "work/world-evidence-pack/v2/research_completion/rewards_scripts/sources/Sapphire/src/scripts/quest/subquest/thanalan_east/GaiUsb507.cpp lines 54-83 (ids equal the client defines), 147-190 (Actor10-13 Seq2 -> Scene 4/6/8/10), 199-212 (Actor17), 217-275 (Actor18/19/24/25 Seq4 -> 30/32/34/36)  [Sapphire 3.3, not TC 7.3]"
+    },
+    {
+     "label": "INFERRED",
+     "ref": "scenes 4-10 and 30-36 hold no talk lines in the client script (empty scenes after an event action); the order of bodies in seq 2 and the counter (UI8AL to 4) are from the Lua, the per-body action length from Sapphire"
+    }
+   ],
+   "live": "66412 seq 2 near 140 (-477,19,-370): examine one 拂曉血盟成員的遺體, record the event action and scene id (expect 4 for 1006345)"
+  }
+ ],
+ "edits": [
+  {
+   "seq": 2,
+   "added": {
+    "actorId": 1006345,
+    "headScene": 4,
+    "scenes": [
+     4
+    ],
+    "confidence": "reference"
+   }
+  },
+  {
+   "seq": 2,
+   "added": {
+    "actorId": 1006346,
+    "headScene": 6,
+    "scenes": [
+     6
+    ],
+    "confidence": "reference"
+   }
+  },
+  {
+   "seq": 2,
+   "added": {
+    "actorId": 1006347,
+    "headScene": 8,
+    "scenes": [
+     8
+    ],
+    "confidence": "reference"
+   }
+  },
+  {
+   "seq": 2,
+   "added": {
+    "actorId": 1006348,
+    "headScene": 10,
+    "scenes": [
+     10
+    ],
+    "confidence": "reference"
+   }
+  },
+  {
+   "seq": 4,
+   "removed": {
+    "actorId": 1006349,
+    "headScene": 47
+   },
+   "why": "Sapphire: Scene00047 belongs to Actor17 不耐煩的車夫 1006362 in seq 4"
+  },
+  {
+   "seq": 4,
+   "added": {
+    "actorId": 1006349,
+    "headScene": 30,
+    "scenes": [
+     30
+    ],
+    "confidence": "reference"
+   }
+  },
+  {
+   "seq": 4,
+   "added": {
+    "actorId": 1006344,
+    "headScene": 32,
+    "scenes": [
+     32
+    ],
+    "confidence": "reference"
+   }
+  },
+  {
+   "seq": 4,
+   "added": {
+    "actorId": 1006350,
+    "headScene": 34,
+    "scenes": [
+     34
+    ],
+    "confidence": "reference"
+   }
+  },
+  {
+   "seq": 4,
+   "added": {
+    "actorId": 1006351,
+    "headScene": 36,
+    "scenes": [
+     36
+    ],
+    "confidence": "reference"
+   }
+  },
+  {
+   "seq": 4,
+   "added": {
+    "actorId": 1006362,
+    "headScene": 47,
+    "scenes": [
+     47
+    ],
+    "confidence": "reference"
+   }
+  }
+ ],
+ "definition": {
+  "questId": 66412,
+  "name": "寂靜的葬送",
+  "nativeId": "GaiUsb507_00876",
+  "level": 35,
+  "genre": "新生艾奧傑亞",
+  "groups": [
+   "msq:uldah",
+   "msq:gridania",
+   "msq:limsa"
+  ],
+  "requirements": {
+   "categoryName": "所有（除設限特職）",
+   "categoryId": 130,
+   "startClassJobId": null,
+   "previous": [
+    69403
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1003958,
+   "name": "艾莉內德",
+   "territoryId": 145,
+   "levelRow": 4100772,
+   "position": [
+    -497.674,
+    -19.632,
+    39.995
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1003958,
+   "name": "艾莉內德",
+   "territoryId": 145,
+   "levelRow": 4100772,
+   "position": [
+    -497.674,
+    -19.632,
+    39.995
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1003958,
+      "name": "艾莉內德",
+      "territoryId": 145,
+      "levelRow": 4100772,
+      "position": [
+       -497.674,
+       -19.632,
+       39.995
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1003958,
+      "actorName": "艾莉內德",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "聖阿達瑪・蘭達瑪教會的艾莉內德，正在尋找可以幫忙處理某件事的人。"
+   },
+   {
+    "seq": 1,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1006361,
+      "name": "黃昏灣的商人",
+      "territoryId": 140,
+      "levelRow": 4265610,
+      "position": [
+       -495.964,
+       19.028,
+       -371.725
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 0,
+      "text": "和黃昏灣的商人對話",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 2,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1006361,
+      "actorName": "黃昏灣的商人",
+      "trigger": "talk",
+      "headScene": 2,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "從艾莉內德處接受了幫忙運送無人認領的遺體的委託。前往黃昏灣，在砂之家前方和黃昏灣的商人交談。"
+   },
+   {
+    "seq": 2,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1006345,
+      "name": "拂曉血盟成員的遺體",
+      "territoryId": 140,
+      "levelRow": 4313439,
+      "position": [
+       -477.338,
+       19.028,
+       -370.323
+      ],
+      "evidence": "client-sheet"
+     },
+     {
+      "enpcBaseId": 1006346,
+      "name": "拂曉血盟成員的遺體",
+      "territoryId": 140,
+      "levelRow": 4313440,
+      "position": [
+       -475.965,
+       19.028,
+       -370.628
+      ],
+      "evidence": "client-sheet"
+     },
+     {
+      "enpcBaseId": 1006347,
+      "name": "拂曉血盟成員的遺體",
+      "territoryId": 140,
+      "levelRow": 4313441,
+      "position": [
+       -474.622,
+       19.028,
+       -371.177
+      ],
+      "evidence": "client-sheet"
+     },
+     {
+      "enpcBaseId": 1006348,
+      "name": "拂曉血盟成員的遺體",
+      "territoryId": 140,
+      "levelRow": 4313442,
+      "position": [
+       -473.981,
+       19.028,
+       -370.811
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "收集遺體",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 4
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 26,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1006362,
+      "actorName": "不耐煩的車夫",
+      "trigger": "talk",
+      "headScene": 26,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 26,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1006345,
+      "actorName": "拂曉血盟成員的遺體",
+      "trigger": "talk",
+      "headScene": 4,
+      "confidence": "reference",
+      "playPlan": [
+       {
+        "scene": 4,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true,
+      "e27": {
+       "lane": "gap-data-6",
+       "basis": "Sapphire Actor seq2 -> event action then Scene00004 (lines 147-190)",
+       "sceneTextKeys": []
+      }
+     },
+     {
+      "actorId": 1006346,
+      "actorName": "拂曉血盟成員的遺體",
+      "trigger": "talk",
+      "headScene": 6,
+      "confidence": "reference",
+      "playPlan": [
+       {
+        "scene": 6,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true,
+      "e27": {
+       "lane": "gap-data-6",
+       "basis": "Sapphire Actor seq2 -> event action then Scene00006 (lines 147-190)",
+       "sceneTextKeys": []
+      }
+     },
+     {
+      "actorId": 1006347,
+      "actorName": "拂曉血盟成員的遺體",
+      "trigger": "talk",
+      "headScene": 8,
+      "confidence": "reference",
+      "playPlan": [
+       {
+        "scene": 8,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true,
+      "e27": {
+       "lane": "gap-data-6",
+       "basis": "Sapphire Actor seq2 -> event action then Scene00008 (lines 147-190)",
+       "sceneTextKeys": []
+      }
+     },
+     {
+      "actorId": 1006348,
+      "actorName": "拂曉血盟成員的遺體",
+      "trigger": "talk",
+      "headScene": 10,
+      "confidence": "reference",
+      "playPlan": [
+       {
+        "scene": 10,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true,
+      "e27": {
+       "lane": "gap-data-6",
+       "basis": "Sapphire Actor seq2 -> event action then Scene00010 (lines 147-190)",
+       "sceneTextKeys": []
+      }
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "遺留在砂之家的遺體，多半無法查明身份。動手搬運遺體。"
+   },
+   {
+    "seq": 3,
+    "type": "deliver-item",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1006362,
+      "name": "不耐煩的車夫",
+      "territoryId": 140,
+      "levelRow": 4265609,
+      "position": [
+       -395.879,
+       23.0,
+       -353.656
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 2,
+      "text": "將遺體交給不耐煩的車夫",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 27,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 28,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1006362,
+      "actorName": "不耐煩的車夫",
+      "trigger": "talk",
+      "headScene": 27,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 27,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 28,
+        "playAfter": 27,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": true,
+      "tradeItems": [
+       {
+        "define": "ITEM0",
+        "eventItemId": 2000685,
+        "name": "拂曉血盟成員的遺體"
+       },
+       {
+        "define": "ITEM1",
+        "eventItemId": 2001067,
+        "name": "拂曉血盟成員的遺體"
+       },
+       {
+        "define": "ITEM2",
+        "eventItemId": 2000686,
+        "name": "諾拉克希亞的遺體"
+       }
+      ],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "遺體收集完畢。將其交給黃昏灣入口處不耐煩的車夫。"
+   },
+   {
+    "seq": 4,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1006349,
+      "name": "拂曉血盟成員的遺體",
+      "territoryId": 140,
+      "levelRow": 4313448,
+      "position": [
+       -477.643,
+       19.028,
+       -372.246
+      ],
+      "evidence": "client-sheet"
+     },
+     {
+      "enpcBaseId": 1006344,
+      "name": "諾拉克希亞的遺體",
+      "territoryId": 140,
+      "levelRow": 4313436,
+      "position": [
+       -474.561,
+       18.119,
+       -372.554
+      ],
+      "evidence": "client-sheet"
+     },
+     {
+      "enpcBaseId": 1006350,
+      "name": "拂曉血盟成員的遺體",
+      "territoryId": 140,
+      "levelRow": 4313450,
+      "position": [
+       -476.544,
+       19.028,
+       -372.886
+      ],
+      "evidence": "client-sheet"
+     },
+     {
+      "enpcBaseId": 1006351,
+      "name": "拂曉血盟成員的遺體",
+      "territoryId": 140,
+      "levelRow": 4313453,
+      "position": [
+       -475.792,
+       18.967,
+       -372.641
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 3,
+      "text": "收集遺體",
+      "qty": 0,
+      "counter": "UI8AH",
+      "counterMax": 4
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 47,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1006349,
+      "actorName": "拂曉血盟成員的遺體",
+      "trigger": "talk",
+      "headScene": 30,
+      "confidence": "reference",
+      "playPlan": [
+       {
+        "scene": 30,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true,
+      "e27": {
+       "lane": "gap-data-6",
+       "basis": "Sapphire Actor seq4 -> event action then Scene00030 (lines 217-275)",
+       "sceneTextKeys": []
+      }
+     },
+     {
+      "actorId": 1006344,
+      "actorName": "諾拉克希亞的遺體",
+      "trigger": "talk",
+      "headScene": 32,
+      "confidence": "reference",
+      "playPlan": [
+       {
+        "scene": 32,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true,
+      "e27": {
+       "lane": "gap-data-6",
+       "basis": "Sapphire Actor seq4 -> event action then Scene00032 (lines 217-275)",
+       "sceneTextKeys": []
+      }
+     },
+     {
+      "actorId": 1006350,
+      "actorName": "拂曉血盟成員的遺體",
+      "trigger": "talk",
+      "headScene": 34,
+      "confidence": "reference",
+      "playPlan": [
+       {
+        "scene": 34,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true,
+      "e27": {
+       "lane": "gap-data-6",
+       "basis": "Sapphire Actor seq4 -> event action then Scene00034 (lines 217-275)",
+       "sceneTextKeys": []
+      }
+     },
+     {
+      "actorId": 1006351,
+      "actorName": "拂曉血盟成員的遺體",
+      "trigger": "talk",
+      "headScene": 36,
+      "confidence": "reference",
+      "playPlan": [
+       {
+        "scene": 36,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true,
+      "e27": {
+       "lane": "gap-data-6",
+       "basis": "Sapphire Actor seq4 -> event action then Scene00036 (lines 217-275)",
+       "sceneTextKeys": []
+      }
+     },
+     {
+      "actorId": 1006362,
+      "actorName": "不耐煩的車夫",
+      "trigger": "talk",
+      "headScene": 47,
+      "confidence": "reference",
+      "playPlan": [
+       {
+        "scene": 47,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false,
+      "e27": {
+       "lane": "gap-data-6",
+       "basis": "Sapphire Actor17 seq4 -> Scene00047 (lines 199-212); scene 47 NPCB_000_031",
+       "sceneTextKeys": [
+        "TEXT_GAIUSB507_00876_NPCB_000_031"
+       ]
+      }
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "順利將遺體交給了車夫。繼續搬運其他遺體。"
+   },
+   {
+    "seq": 5,
+    "type": "deliver-item",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1006362,
+      "name": "不耐煩的車夫",
+      "territoryId": 140,
+      "levelRow": 4265609,
+      "position": [
+       -395.879,
+       23.0,
+       -353.656
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 4,
+      "text": "將遺體交給不耐煩的車夫",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 52,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 53,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1006362,
+      "actorName": "不耐煩的車夫",
+      "trigger": "talk",
+      "headScene": 52,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 52,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 53,
+        "playAfter": 52,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": true,
+      "tradeItems": [
+       {
+        "define": "ITEM0",
+        "eventItemId": 2000685,
+        "name": "拂曉血盟成員的遺體"
+       },
+       {
+        "define": "ITEM1",
+        "eventItemId": 2001067,
+        "name": "拂曉血盟成員的遺體"
+       },
+       {
+        "define": "ITEM2",
+        "eventItemId": 2000686,
+        "name": "諾拉克希亞的遺體"
+       }
+      ],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "遺體收集完畢。將其交給黃昏灣入口處不耐煩的車夫。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1003958,
+      "name": "艾莉內德",
+      "territoryId": 145,
+      "levelRow": 4100772,
+      "position": [
+       -497.674,
+       -19.632,
+       39.995
+      ],
+      "evidence": "client-sheet"
+     },
+     {
+      "enpcBaseId": 1003958,
+      "name": "艾莉內德",
+      "territoryId": 145,
+      "levelRow": 4100772,
+      "position": [
+       -497.674,
+       -19.632,
+       39.995
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 5,
+      "text": "向聖阿達瑪・蘭達瑪教會的艾莉內德報告",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1003958,
+      "actorName": "艾莉內德",
+      "trigger": "talk",
+      "headScene": 61,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 61,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1006362,
+      "actorName": "不耐煩的車夫",
+      "trigger": "talk",
+      "headScene": 73,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 73,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "順利將遺體交給了車夫。在砂之家受到襲擊時犧牲的同伴們，也會被運到墓地去吧……向聖阿達瑪・蘭達瑪教會的艾莉內德報告。"
+   }
+  ],
+  "rewards": {
+   "gil": 1791,
+   "expFactor": 400,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": "incomplete",
+  "clientEvidenceComplete": false,
+  "routeOrder": 114,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [
+   "hand-over"
+  ],
+  "tier": "C",
+  "sceneMapFile": "scenes/66412.json",
+  "sceneSchema": 2,
+  "gates": [
+   "steps [1] are mapped by order alone (order-dp): measure in the client first"
+  ]
+ }
+}

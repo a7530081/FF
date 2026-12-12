@@ -1,0 +1,242 @@
+{
+ "schema": "e27-gap-data-4/register/1",
+ "lane": "gap-data-4",
+ "note": "Engineering data only; nothing here was observed in the client. Labels: MEASURED (sheet / decoded client script), INFERRED, OPEN.",
+ "selection": {
+  "source": "work/codex/arr-base/quest-status.json",
+  "statusOpen": true,
+  "reasonRegex": "have no scene mapping|has no BNpcName|spawn membership|has no placement|not placed|not in the placement files",
+  "sortedBy": "id",
+  "slice": "index % 6 == 3",
+  "groupSize": 85,
+  "slice_ids": [
+   65610,
+   65680,
+   65751,
+   65854,
+   65888,
+   65975,
+   66005,
+   66098,
+   66260,
+   66585,
+   66605,
+   66617,
+   66726,
+   69398
+  ],
+  "widerReading": {
+   "reasonRegex": "have no scene mapping|has no BNpcName|spawn membership|has no placement|not placed|not in the placement files|kill requirement OPEN",
+   "groupSize": 100,
+   "slice_ids": [
+    65610,
+    65680,
+    65751,
+    65854,
+    65888,
+    65975,
+    66002,
+    66086,
+    66196,
+    66335,
+    66519,
+    66601,
+    66611,
+    66630,
+    66882,
+    67255,
+    70127
+   ],
+   "note": "K2 \"kill requirement OPEN\" is a rules gap (work/codex/arr-base/12-kill-k2/spec.md), not missing data; not used."
+  }
+ },
+ "quests": [
+  {
+   "questId": 65680,
+   "name": "沉默的悲鳴",
+   "file": "e27-gap-data-4/65680.json",
+   "datum": [
+    "steps [4] have no scene mapping"
+   ],
+   "label": "INFERRED",
+   "changes": 2,
+   "stillClosed": true,
+   "remainingGates": [],
+   "capabilities": [
+    "eobj-interact",
+    "quest-battle",
+    "scene-zone-move"
+   ]
+  },
+  {
+   "questId": 65751,
+   "name": "朧與鴉",
+   "file": "e27-gap-data-4/65751.json",
+   "datum": [
+    "steps [5] have no scene mapping",
+    "quest battle 97: entry only at order-dp (owner check)"
+   ],
+   "label": "INFERRED",
+   "changes": 2,
+   "stillClosed": true,
+   "remainingGates": [
+    "steps [1, 3] are mapped by order alone (order-dp): measure in the client first"
+   ],
+   "capabilities": [
+    "eobj-interact",
+    "quest-battle"
+   ]
+  },
+  {
+   "questId": 65888,
+   "name": "射向深淵的光",
+   "file": "e27-gap-data-4/65888.json",
+   "datum": [
+    "steps [5] have no scene mapping"
+   ],
+   "label": "INFERRED",
+   "changes": 3,
+   "stillClosed": true,
+   "remainingGates": [
+    "steps [2] are mapped by order alone (order-dp): measure in the client first"
+   ],
+   "capabilities": [
+    "hand-over",
+    "quest-battle"
+   ]
+  },
+  {
+   "questId": 66005,
+   "name": "背叛的代價",
+   "file": "e27-gap-data-4/66005.json",
+   "datum": [
+    "steps [4] have no scene mapping",
+    "quest battle 29: entry only at order-dp (owner check)"
+   ],
+   "label": "INFERRED",
+   "changes": 11,
+   "stillClosed": true,
+   "remainingGates": [
+    "steps [1, 2, 5] are mapped by order alone (order-dp): measure in the client first"
+   ],
+   "capabilities": [
+    "quest-battle"
+   ]
+  },
+  {
+   "questId": 66260,
+   "name": "克拉克希奧的決心",
+   "file": "e27-gap-data-4/66260.json",
+   "datum": [
+    "steps [3] have no scene mapping"
+   ],
+   "label": "INFERRED",
+   "changes": 8,
+   "stillClosed": true,
+   "remainingGates": [],
+   "capabilities": [
+    "quest-battle",
+    "scene-zone-move"
+   ]
+  },
+  {
+   "questId": 66726,
+   "name": "大逆不道",
+   "file": "e27-gap-data-4/66726.json",
+   "datum": [
+    "steps [5] have no scene mapping"
+   ],
+   "label": "INFERRED",
+   "changes": 5,
+   "stillClosed": true,
+   "remainingGates": [
+    "steps [1, 6] are mapped by order alone (order-dp): measure in the client first",
+    "kill: event enemies + talk target (K2): kill requirement OPEN"
+   ],
+   "capabilities": [
+    "eobj-interact",
+    "event-enemies",
+    "instance-duty"
+   ]
+  },
+  {
+   "questId": 69398,
+   "name": "浮出水面的犯人",
+   "file": "e27-gap-data-4/69398.json",
+   "datum": [
+    "steps [4] have no scene mapping",
+    "quest battle 13: entry only at order-dp (owner check)",
+    "steps [3] are mapped by order alone (order-dp): measure in the client first"
+   ],
+   "label": "INFERRED",
+   "changes": 2,
+   "stillClosed": true,
+   "remainingGates": [
+    "kill: event enemies + talk target (K2): kill requirement OPEN"
+   ],
+   "capabilities": [
+    "event-enemies",
+    "quest-battle",
+    "scene-zone-move"
+   ]
+  }
+ ],
+ "open": [
+  {
+   "questId": 65610,
+   "name": "剿滅特別行動隊",
+   "datum": "BNpcName of event enemies BNpcBase 724 / 725 / 726 (seq 1, Level rows 5034793/5034803, 5034795/5034804, 5034794; territory 155)",
+   "status": "OPEN",
+   "evidence": "no local sheet links Level/BNpcBase to BNpcName; candidates (work/codex/kill-binding/candidates.json at 186bee62, Garland T3 = INFERRED) in PlaceName 63 庫爾札斯中央高地 = TerritoryType 155 PlaceName: 1989 神秘的襲擊者 (724/725/726), 3182 憎恨異端者 (724/725/726), 5214 像是旅行商人的男子 (724), 5215 像是護衛的男子 (725); zone-67 (摩杜納) ambient pairs 650/651/652 are layout reuse.",
+   "candidates": {
+    "724": [
+     1989,
+     3182,
+     5214
+    ],
+    "725": [
+     1989,
+     3182,
+     5215
+    ],
+    "726": [
+     1989,
+     3182
+    ]
+   },
+   "live": "accept 65610, reach seq 1 at 巨石丘 (territory 155 near [-376, 230, 302]); target each spawned enemy and read the nameplate; record BNpcBase from the spawn packet."
+  }
+ ],
+ "covered": [
+  {
+   "questId": 65854,
+   "name": "突破阻隔",
+   "by": "class-MRD (01-data-e27-class-MRD.patch e27-class-MRD/65854.json)"
+  },
+  {
+   "questId": 65975,
+   "name": "勇氣的證明",
+   "by": "class-LNC (02-class-lnc-data.patch e27-class-LNC/65975.json), job-DRG"
+  },
+  {
+   "questId": 66098,
+   "name": "點燃鬥魂",
+   "by": "class-PGL (class-pgl-data.patch), job-MNK (stage e27-job-MNK/66098.json)"
+  },
+  {
+   "questId": 66585,
+   "name": "責任與使命",
+   "by": "job-WAR (job-WAR.patch)"
+  },
+  {
+   "questId": 66605,
+   "name": "無法抹消的爪痕",
+   "by": "job-DRG (stage e27-job-DRG/66605.json)"
+  },
+  {
+   "questId": 66617,
+   "name": "角尊的榮譽",
+   "by": "job-WHM (job-WHM.patch)"
+  }
+ ]
+}

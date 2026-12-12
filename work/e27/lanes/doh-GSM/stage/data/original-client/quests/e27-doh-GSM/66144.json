@@ -1,0 +1,235 @@
+{
+ "schema": "e27-doh-GSM-quest/1",
+ "lane": "doh-GSM",
+ "status": "INERT closed definition: nothing reads this folder; not registered; no client behaviour claimed",
+ "questId": 66144,
+ "nativeId": "ClsGld011_00608",
+ "name": "金工少女賽倫蒂碧提",
+ "level": 1,
+ "journal": {
+  "genre": "金工師任務",
+  "category": "能工巧匠職業任務"
+ },
+ "classJob": {
+  "id": 11,
+  "abbr": "GSM",
+  "name": "金工師",
+  "evidence": "MEASURED ClassJob sheet row 11 (TC name 金工師; the lane brief's 雕金匠 is not the installed TC name)"
+ },
+ "requirements": {
+  "previous": [
+   65723
+  ],
+  "previousJoin": "all",
+  "classJobRequired": null,
+  "classJobCategory": {
+   "id": 1,
+   "name": "所有職業"
+  },
+  "evidence": "MEASURED data/story/quests/quests/66144.json (local Quest sheet)"
+ },
+ "issuer": {
+  "id": 1002280,
+  "name": "傑麥姆",
+  "title": "行會接待員",
+  "placement": {
+   "levelId": 3643124,
+   "territoryId": 131,
+   "territoryName": "烏爾達哈來生回廊",
+   "mapId": 14,
+   "position": [
+    -35.355,
+    13.596,
+    97.246
+   ],
+   "radius": 1.0,
+   "levelType": 8,
+   "object": 1002280,
+   "sceneMarker": {
+    "scene": "w1t2",
+    "kind": "eventNpcs",
+    "instanceId": 3643124,
+    "distanceToLevel": 0.0
+   }
+  }
+ },
+ "target": {
+  "id": 1004093,
+  "name": "賽倫蒂碧提",
+  "title": "行會會長",
+  "placement": {
+   "levelId": 3985683,
+   "territoryId": 131,
+   "territoryName": "烏爾達哈來生回廊",
+   "mapId": 14,
+   "position": [
+    -25.159,
+    12.2,
+    110.812
+   ],
+   "radius": 1.0,
+   "levelType": 8,
+   "object": 1004093,
+   "sceneMarker": {
+    "scene": "w1t2",
+    "kind": "eventNpcs",
+    "instanceId": 3985683,
+    "distanceToLevel": 0.0
+   }
+  }
+ },
+ "todos": [
+  {
+   "index": 0,
+   "text": "和賽倫蒂碧提對話",
+   "qty": 1,
+   "completesSeq": 255
+  }
+ ],
+ "sequences": [
+  {
+   "seq": 255,
+   "listeners": [
+    {
+     "id": 1004093,
+     "name": "賽倫蒂碧提",
+     "kind": "ENpcResident",
+     "todoIndex": 0
+    }
+   ]
+  }
+ ],
+ "journalText": [
+  {
+   "key": "SEQ_00",
+   "text": "為了能夠到金工師行會學習，成為一名金工師，冒險者必須辦理對應的手續才行。接待處的傑麥姆想要確認冒險者是否已做好心理準備。"
+  },
+  {
+   "key": "SEQ_01",
+   "text": "接待處介紹了金工師行會的會長，賽倫蒂碧提。前去拜訪一下金工師行會的賽倫蒂碧提。"
+  },
+  {
+   "key": "SEQ_02",
+   "text": "冒險者得到了賽倫蒂碧提的認可，加入了金工師行會。裝備上從賽倫蒂碧提那裡獲得的〔…〕，並再次和她對話。"
+  }
+ ],
+ "requiredItems": [],
+ "requiredItemCountText": null,
+ "eventItems": [],
+ "reward": {
+  "gil": 115,
+  "expFactor": 100,
+  "items": [
+   {
+    "itemId": 2391,
+    "name": "風化金工錘",
+    "count": 1
+   }
+  ],
+  "optionalItems": [],
+  "unlocks": [
+   {
+    "kind": "system",
+    "instruction": "UNLOCK_RECIPE_BOOK",
+    "value": 17,
+    "basis": "local-sheet QuestParams instruction name (meaning from the name only)"
+   }
+  ],
+  "actionOrTrait": {
+   "actions": [],
+   "traits": [],
+   "job": null,
+   "soulCrystal": null,
+   "jobCertificate": null
+  },
+  "expAmount": null,
+  "evidence": "MEASURED Quest sheet reward columns (expAmount needs ParamGrow, not mapped)"
+ },
+ "sceneLua": [
+  {
+   "scene": 0,
+   "handler": "OnScene00000",
+   "hasOffer": true,
+   "hasAccepted": true,
+   "hasNpcTrade": false,
+   "tradeItemSource": null,
+   "hasReward": false,
+   "hasComplete": false,
+   "hasYesNo": false,
+   "cameraOps": 0,
+   "talkLines": 4,
+   "speakers": [
+    "JEMIME"
+   ],
+   "returns": [
+    {
+     "cond": "ret#3",
+     "args": "[1]"
+    },
+    {
+     "cond": "not (ret#3)",
+     "args": "[0]"
+    },
+    {
+     "cond": null,
+     "args": "[]"
+    }
+   ]
+  },
+  {
+   "scene": 1,
+   "handler": "OnScene00001",
+   "hasOffer": false,
+   "hasAccepted": false,
+   "hasNpcTrade": false,
+   "tradeItemSource": null,
+   "hasReward": true,
+   "hasComplete": true,
+   "hasYesNo": true,
+   "cameraOps": 0,
+   "talkLines": 12,
+   "speakers": [
+    "A1",
+    "SERENDIPITY",
+    "SYSTEM"
+   ],
+   "returns": [
+    {
+     "cond": "ret#7 == true and ret#19",
+     "args": "[{\"result\": 19}, {\"expr\": \"ret#19[1]\"}]"
+    },
+    {
+     "cond": null,
+     "args": "[]"
+    }
+   ]
+  }
+ ],
+ "capabilities": {
+  "needed": [],
+  "servedByFront": [],
+  "unserved": [],
+  "frontServed": [
+   "cutscene",
+   "guild-join",
+   "hand-over",
+   "scene-zone-move"
+  ],
+  "handOverSwitch": "OF_QUEST_ALLOW_HANDOVER=1 (+ OF_QUEST_TRADE_MULTI for multi-NPC)"
+ },
+ "rawMaterialLeaves": [],
+ "blockers": [
+  {
+   "kind": "no-typed-record",
+   "detail": "same as 65723: not in records.json/playable.json/scenes; prerequisite 65723 not reachable on the front",
+   "evidence": "MEASURED"
+  },
+  {
+   "kind": "system-rewards",
+   "detail": "QuestParams UNLOCK_RECIPE_BOOK 17, UNLOCK_IMAGE_RECIPE_BOOK 16, UNLOCK_IMAGE_CLASS_GLD 48, HOW_TO_CLASS_CHANGE 10, HOW_TO_GEAR_SET 38, UNLOCK_IMAGE_GEAR_SET 29, HOW_TO_JOB 94, LOGMESSAGE_CRAFT_NOTE_PAGE_UNLOCK 1193, GEARSET_UNLOCK 1905: meaning from names only; no server effect modelled",
+   "evidence": "MEASURED params; effect OPEN"
+  }
+ ],
+ "servable": false,
+ "labels": "MEASURED = local sheet row / project data file; INFERRED = reading of text; OPEN = unknown"
+}

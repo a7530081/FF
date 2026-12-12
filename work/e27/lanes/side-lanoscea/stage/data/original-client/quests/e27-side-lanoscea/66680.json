@@ -1,0 +1,270 @@
+{
+ "questId": 66680,
+ "name": "黑渦團新兵很氣餒",
+ "nativeId": "SubSea153_01144",
+ "level": 15,
+ "genre": "支線任務：拉諾西亞",
+ "groups": [
+  "side:side"
+ ],
+ "requirements": {
+  "categoryName": "所有職業",
+  "categoryId": 1,
+  "startClassJobId": null,
+  "previous": [
+   66679
+  ],
+  "previousJoin": "all",
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1003359,
+  "name": "絲・萘若",
+  "territoryId": 138,
+  "levelRow": 4146717,
+  "position": [
+   263.691,
+   -4.196,
+   202.167
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1006614,
+  "name": "法爾克布瑞達",
+  "territoryId": 138,
+  "levelRow": 4266613,
+  "position": [
+   65.902,
+   -3.125,
+   61.447
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1003359,
+     "name": "絲・萘若",
+     "territoryId": 138,
+     "levelRow": 4146717,
+     "position": [
+      263.691,
+      -4.196,
+      202.167
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 1,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1003359,
+     "actorName": "絲・萘若",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "小麥酒港的絲・萘若又有事想要拜託冒險者。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1006614,
+     "name": "法爾克布瑞達",
+     "territoryId": 138,
+     "levelRow": 4266613,
+     "position": [
+      65.902,
+      -3.125,
+      61.447
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "text": "將〔…〕交給法爾克布瑞達",
+     "qty": 0,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 2,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 3,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "completed": true
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1006614,
+     "actorName": "法爾克布瑞達",
+     "trigger": "talk",
+     "headScene": 2,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 3,
+       "playAfter": 2,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": true,
+     "tradeItems": [
+      {
+       "define": "ITEM0",
+       "eventItemId": 2000967,
+       "name": "小麥酒港定期報告書"
+      },
+      {
+       "define": "ITEM0",
+       "eventItemId": 2000967,
+       "name": "小麥酒港定期報告書"
+      }
+     ],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "接受了絲・萘若的委託。將〔…〕交給骷髏谷營地的法爾克布瑞達。"
+  }
+ ],
+ "rewards": {
+  "gil": 200,
+  "expFactor": 100,
+  "expAmount": 1440,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet",
+  "expAmountLabel": "INFERRED: floor(ExpFactor*ScaledQuestXP(Lq)*QuestExpModifier(Lq)/100), tables data/original-client/quests/quest-exp.json (community formula shape over TC ParamGrow columns), Lq=ClassJobLevel[0]=15"
+ },
+ "sceneDispatch": "structure",
+ "clientEvidenceComplete": true,
+ "routeOrder": null,
+ "questBattles": [],
+ "instances": [],
+ "capabilities": [],
+ "tier": "A",
+ "sceneMapFile": "e27-side-lanoscea/scenes/66680.json",
+ "sceneSchema": 2,
+ "gates": [],
+ "e27SideLanoscea": {
+  "schema": "e27-side-lanoscea-definition/1",
+  "lane": "side-lanoscea",
+  "kind": "side",
+  "hub": {
+   "territoryId": 138,
+   "territoryName": "西拉諾西亞",
+   "placeName": "西拉諾西亞",
+   "label": "MEASURED: issuer territory = Level sheet row of the issuer ENpc (data/story/quests-index.json); placeName = Quest.PlaceName, verbatim"
+  },
+  "status": "register",
+  "blockers": [],
+  "previous": [
+   {
+    "questId": 66679,
+    "name": "黑渦團新兵很焦躁",
+    "where": "this-lane"
+   }
+  ],
+  "previousJoin": "all",
+  "rewardsSheet": {
+   "gil": 200,
+   "expFactor": 100,
+   "expFactorLabel": "MEASURED client-sheet Quest.ExpFactor",
+   "expOriginal": 1440,
+   "expOriginalLabel": "INFERRED: floor(ExpFactor*ScaledQuestXP(Lq)*QuestExpModifier(Lq)/100), tables data/original-client/quests/quest-exp.json (community formula shape over TC ParamGrow columns), Lq=ClassJobLevel[0]=15",
+   "items": [],
+   "optionalItems": [],
+   "itemRewardType": 1,
+   "label": "MEASURED client-sheet Quest GilReward / Reward[n] / ItemCountReward[n] / OptionalItemReward[n]; item names via Item sheet"
+  },
+  "sheetColumnsNonZero": {
+   "ItemRewardType": 1
+  },
+  "classJobCategory": {
+   "id": 1,
+   "name": "所有職業"
+  },
+  "sceneMapLabel": "INFERRED: lane-scenes mapper (validated on MSQ/class only) run on this quest; no client observation",
+  "inventoryRow": {
+   "genre": "支線任務：拉諾西亞",
+   "section": "支線任務",
+   "category": "拉諾西亞支線任務"
+  }
+ }
+}

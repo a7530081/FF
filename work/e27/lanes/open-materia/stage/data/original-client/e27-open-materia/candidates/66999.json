@@ -1,0 +1,239 @@
+{
+ "enabled": false,
+ "registered": false,
+ "live": false,
+ "why": "closed: the reward scene calls LearningAction(general action) / ScreenImage / HowTo which no server code answers; no front or catalog reads this folder",
+ "definition": {
+  "questId": 66999,
+  "name": "情感凝聚之力",
+  "nativeId": "SubCts814_01463",
+  "level": 19,
+  "genre": "新生艾奧傑亞",
+  "groups": [],
+  "requirements": {
+   "categoryName": "所有職業",
+   "categoryId": 1,
+   "startClassJobId": null,
+   "previous": [
+    65808
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1001428,
+   "name": "酷酷薩姆",
+   "territoryId": 141,
+   "levelRow": 2465085,
+   "position": [
+    116.808,
+    30.909,
+    -359.615
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1001425,
+   "name": "繆塔米克斯",
+   "territoryId": 141,
+   "levelRow": 2465082,
+   "position": [
+    115.156,
+    31.9,
+    -392.182
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1001428,
+      "name": "酷酷薩姆",
+      "territoryId": 141,
+      "levelRow": 2465085,
+      "position": [
+       116.808,
+       30.909,
+       -359.615
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1001428,
+      "actorName": "酷酷薩姆",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": null
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1001425,
+      "name": "繆塔米克斯",
+      "territoryId": 141,
+      "levelRow": 2465082,
+      "position": [
+       115.156,
+       31.9,
+       -392.182
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 0,
+      "text": "和繆塔米克斯對話",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1001425,
+      "actorName": "繆塔米克斯",
+      "trigger": "talk",
+      "headScene": 2,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": null
+   }
+  ],
+  "rewards": {
+   "gil": 227,
+   "expFactor": 50,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": "inferred",
+  "clientEvidenceComplete": false,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [],
+  "tier": "C",
+  "sceneMapFile": "scenes/66999.json",
+  "sceneSchema": 2,
+  "gates": []
+ },
+ "sceneMap": {
+  "schema": "original-client-quest-scenes/1",
+  "questId": 66999,
+  "nativeId": "SubCts814_01463",
+  "name": "情感凝聚之力",
+  "level": 19,
+  "label": "INFERRED: scene numbers read from data/story/scenes (decoded client Lua, scene id == handler OnScene0000n); NOT produced by scene_mapper.py",
+  "scenes": [
+   {
+    "scene": 0,
+    "role": "offer",
+    "returns": [
+     {
+      "cond": "ret#1",
+      "args": "[1]"
+     },
+     {
+      "cond": "not (ret#1)",
+      "args": "[0]"
+     },
+     {
+      "cond": null,
+      "args": "[]"
+     }
+    ],
+    "offer": true,
+    "accepted": false,
+    "reward": false,
+    "completed": false
+   },
+   {
+    "scene": 1,
+    "role": "talk",
+    "returns": [
+     {
+      "cond": null,
+      "args": "[]"
+     }
+    ],
+    "offer": false,
+    "accepted": true,
+    "reward": false,
+    "completed": false
+   },
+   {
+    "scene": 2,
+    "role": "reward",
+    "returns": [
+     {
+      "cond": null,
+      "args": "[{\"result\": 9}, {\"expr\": \"ret#9[1]\"}]"
+     },
+     {
+      "cond": null,
+      "args": "[]"
+     }
+    ],
+    "offer": false,
+    "accepted": false,
+    "reward": true,
+    "completed": true
+   }
+  ]
+ }
+}

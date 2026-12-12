@@ -1,0 +1,8 @@
+// Scratch-only harness entry (copy to <scratch>/harness/Main.cs). Args: <project root with the patch's files>
+using Reimagined.OriginalFront.E27;
+int checks = 0, fails = 0;
+void Check(bool ok, string what) { checks++; if (!ok) fails++; Console.WriteLine((ok ? "PASS " : "FAIL ") + what); }
+BeastTribeChecks.Run(args[0], Check);
+Check(Environment.GetEnvironmentVariable(BeastTribeHost.Switch) is null, "E27-tribe switch restored");
+Console.WriteLine($"SELFTEST {checks - fails}/{checks}");
+return fails == 0 ? 0 : 1;

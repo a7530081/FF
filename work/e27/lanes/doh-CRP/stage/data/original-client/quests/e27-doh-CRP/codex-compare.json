@@ -1,0 +1,108 @@
+{
+ "schema": 1,
+ "lane": "e27-doh-CRP",
+ "headers": {
+  "ClassJob": "6d82cd84439269d6dda8fcef31c4fd631c5d45f8f0e8ba61007c8616c6933820",
+  "GatheringItem": "ccab8ac12c0184868b2ccd1a43a037d0880dc2abe52da1314f86b395e3e37d6d",
+  "GatheringPointBase": "d2f18c4bb87055cbd786d31d581adc840b800eca835f05deb584cfe79009a641",
+  "GatheringPoint": "5fd20781baec8bcb8ef0dc3648ff87fb2d97798b88039fd7d1ea8b626a86ac3e",
+  "GatheringType": "06a73450a27c5ad713f786d06807971c4460dc59d106d9ab385b1710233d7c82",
+  "PlaceName": "6814b0a42111a0ae18dd4832ae25baadd7e5975708e3310af9b44b584ee5a37c",
+  "CraftType": "c47bf72f7d177bf4ff6514780b7690291d65af93dd4d7004090296a0c65b341b",
+  "RecipeLevelTable": "b88efc78b60372f5c517ab8014d44b32e2dc67c282a447be6b1550f68409e505",
+  "Recipe": "cf7e556be35e3f21b881a90a6d1d6a7df07e999b8430a7c2f7796233b2ffe252",
+  "Item": "8e1c5cf4115d7a4762c65463d21ef6ab282d631639cfe89f6e9fc20e891b623b"
+ },
+ "rows": [
+  {
+   "id": "C1-recipe-sample",
+   "status": "OK",
+   "label": "MEASURED",
+   "detail": "Codex out/recipes.json rows [1, 2, 3] re-read from Recipe/RecipeLevelTable: all equal"
+  },
+  {
+   "id": "C2-gathering-sample",
+   "status": "OK",
+   "label": "MEASURED",
+   "detail": "Codex out/points.json rows [30012, 30013, 32843] re-read from GatheringPoint/Base/Item: all equal"
+  },
+  {
+   "id": "C3-no-crp-coverage",
+   "status": "GAP",
+   "label": "MEASURED",
+   "detail": "Codex recipe sample craftTypes [1] (CraftType names ['鍛造']); CraftType 0 (木工, the carpenter) has no sample row; gathering sample point types [0, 2]"
+  },
+  {
+   "id": "C4-crafttype-classjob",
+   "status": "OK",
+   "label": "INFERRED",
+   "detail": "CraftType row c <-> ClassJob 8+c by name prefix: {0: '木工師', 1: '鍛造師', 2: '甲冑師', 3: '金工師', 4: '皮革師', 5: '裁縫師', 6: '鍊金術師', 7: '烹調師'} (the sheets hold no explicit link; Codex README only says craftType is not a ClassJob id)"
+  },
+  {
+   "id": "C5-default-craftType-0",
+   "status": "HAZARD",
+   "label": "INFERRED",
+   "detail": "CraftingRules.Start compares r.CraftType != craftType and CraftType 0 is the carpenter: a caller that leaves craftType at its default 0 passes the class check for every CRP recipe (code reading of crafting.patch, patch contains the comparison: True)"
+  },
+  {
+   "id": "C6-required-recipes-simple",
+   "status": "OK",
+   "label": "MEASURED",
+   "detail": "15 quest-required items; CRP recipes that fail the Codex 'simple' gate: []; CRP recipe totals {'total': 1493, 'codexSimple': 940, 'canHq': 982}"
+  },
+  {
+   "id": "C7-required-items-without-crp-recipe",
+   "status": "OK",
+   "label": "MEASURED",
+   "detail": "required items with no CraftType 0 recipe: []"
+  },
+  {
+   "id": "C8-hq",
+   "status": "MISMATCH",
+   "label": "MEASURED",
+   "detail": "CompleteNormal/TakeMaterials are NQ-only (TakeMaterials also skips HQ stacks), but the client Lua requires HQ for 9 items: [(1862, '鈷鐵戰戟'), (1917, '橡木長弓'), (1925, '橡木複合弓'), (1937, '紫杉長弓'), (1942, '蟹甲戰弓'), (2015, '胡桃木牧杖'), (2039, '翡翠手杖'), (5371, '胡桃木材'), (5376, '紫檀木材')]"
+  },
+  {
+   "id": "C9-canhq",
+   "status": "OK",
+   "label": "MEASURED",
+   "detail": "HQ-required items whose CRP recipe has CanHq false: []"
+  },
+  {
+   "id": "C10-crystal-container",
+   "status": "OK",
+   "label": "INFERRED",
+   "detail": "crystal ingredient ids used by the required CRP recipes: [3, 4] (Codex maps item 2..19 to container Crystals slot item-2; the container layout was not re-measured here)"
+  },
+  {
+   "id": "C11-cross-class-ingredients",
+   "status": "GAP",
+   "label": "MEASURED",
+   "detail": "ingredients craftable only by other crafting classes (not expanded further): [(4856, '丁香油'), (5057, '黑鐵錠'), (5058, '白鋼錠'), (5059, '鈷鐵錠'), (5064, '白銀錠'), (5091, '青銅鉚釘'), (5196, '翡翠硬玉'), (5276, '硬革'), (5282, '野豬革'), (5333, '草線'), (5336, '亞麻線'), (5471, '植物成長劑2型'), (5503, '黏膠'), (5505, '鬼膠')]"
+  },
+  {
+   "id": "C12-ingredients-without-source",
+   "status": "GAP",
+   "label": "OPEN",
+   "detail": "ingredients with neither Recipe nor GatheringItem row in the local sheets (drop/vendor/fishing unresolved): [(5319, '柔韌的筋腱'), (5322, '盜龍筋腱'), (5436, '山羊角'), (5456, '綠陸蟹甲殼'), (5462, '紅珊瑚'), (5494, '六識之血')]"
+  },
+  {
+   "id": "C13-gathering-special-nodes",
+   "status": "HAZARD",
+   "label": "MEASURED",
+   "detail": "raw ingredient items gathered by 採伐: [3, 4, 5352, 5380, 5383, 5388, 5393, 5402, 5405]; node rows 232 of which 101 carry a bonus or subcategory and GatheringRules.Open would refuse them (special-node-unverified)"
+  },
+  {
+   "id": "C14-gather-class",
+   "status": "GAP",
+   "label": "INFERRED",
+   "detail": "Open(toolType) compares GatheringPointBase.GatheringType ({0: '採掘', 1: '碎石', 2: '採伐', 3: '割草', 4: '●銛', 5: '●銛'}); the gathering class that uses type 採伐 is not in the sheets read (INFERRED: Botanist), so CRP quests depend on a second class or a vendor"
+  }
+ ],
+ "legend": {
+  "OK": "equal / consistent",
+  "MISMATCH": "differs from the local sheets or the quests",
+  "GAP": "no coverage for this class",
+  "HAZARD": "code reading: can go wrong at integration"
+ }
+}

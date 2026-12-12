@@ -1,0 +1,79 @@
+{
+ "questId": 69502,
+ "name": "食人鯊與紅蓮祭",
+ "nativeId": "FesSum601_03966",
+ "level": 30,
+ "genre": "紅蓮祭",
+ "steps": [],
+ "capabilities": [],
+ "gates": [],
+ "e27SideLanoscea": {
+  "schema": "e27-side-lanoscea-definition/1",
+  "lane": "side-lanoscea",
+  "kind": "seasonal-event",
+  "hub": {
+   "territoryId": 128,
+   "territoryName": "利姆薩・羅敏薩上層甲板",
+   "placeName": "利姆薩・羅敏薩",
+   "label": "MEASURED: issuer territory = Level sheet row of the issuer ENpc (data/story/quests-index.json); placeName = Quest.PlaceName, verbatim"
+  },
+  "status": "closed",
+  "blockers": [
+   {
+    "code": "STEPS-NOT-TYPED",
+    "text": "the step builder did not type every step (records completeness.stepsTyped false); the generator emits no definition",
+    "label": "MEASURED (pipeline)"
+   },
+   {
+    "code": "FESTIVAL",
+    "text": "Quest.Festival=106 (begin None end 1): event window system is not served",
+    "label": "MEASURED client-sheet"
+   },
+   {
+    "code": "REWARD-UNSERVED",
+    "text": "reward columns without a consumer in the rules (QuestRewardDef = gil, expFactor, items, optionalItems): ['EmoteReward']",
+    "label": "MEASURED client-sheet; consumer absence MEASURED ClientQuests.cs:45"
+   },
+   {
+    "code": "KIND-SYSTEM",
+    "text": "kind seasonal-event (genre 紅蓮祭) belongs to a system the route does not serve",
+    "label": "INFERRED"
+   }
+  ],
+  "previous": [],
+  "previousJoin": "all",
+  "rewardsSheet": {
+   "gil": 0,
+   "expFactor": 100,
+   "expFactorLabel": "MEASURED client-sheet Quest.ExpFactor",
+   "expOriginal": 3120,
+   "expOriginalLabel": "INFERRED: floor(ExpFactor*ScaledQuestXP(Lq)*QuestExpModifier(Lq)/100), tables data/original-client/quests/quest-exp.json (community formula shape over TC ParamGrow columns), Lq=ClassJobLevel[0]=30",
+   "items": [],
+   "optionalItems": [],
+   "itemRewardType": 1,
+   "label": "MEASURED client-sheet Quest GilReward / Reward[n] / ItemCountReward[n] / OptionalItemReward[n]; item names via Item sheet"
+  },
+  "sheetColumnsNonZero": {
+   "Festival": 106,
+   "FestivalEnd": 1,
+   "EmoteReward": 212,
+   "ItemRewardType": 1
+  },
+  "classJobCategory": {
+   "id": 1,
+   "name": "所有職業"
+  },
+  "sceneMapLabel": "INFERRED: lane-scenes mapper (validated on MSQ/class only) run on this quest; no client observation",
+  "inventoryRow": {
+   "genre": "紅蓮祭",
+   "section": "其他",
+   "category": "季節活動"
+  }
+ },
+ "rewards": {
+  "gil": 0,
+  "expFactor": 100,
+  "expAmount": 3120,
+  "expAmountLabel": "INFERRED: floor(ExpFactor*ScaledQuestXP(Lq)*QuestExpModifier(Lq)/100), tables data/original-client/quests/quest-exp.json (community formula shape over TC ParamGrow columns), Lq=ClassJobLevel[0]=30"
+ }
+}

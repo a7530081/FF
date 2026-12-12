@@ -1,0 +1,27 @@
+{
+  "lane": "wire-mounts-minions",
+  "system": "mounts-minions (坐騎與寵物)",
+  "base": "70e562f3",
+  "queued_for_integration": false,
+  "default_off": true,
+  "switch": "OF_E27_MOUNTS_MINIONS",
+  "patch": "work/e27/lanes/wire-mounts-minions/wire-mounts-minions.patch",
+  "new_files": [
+    "src/Reimagined.OriginalFront/E27/E27MountsMinionsHost.cs",
+    "src/Reimagined.OriginalFront/E27/E27MountsMinionsChecks.cs",
+    "work/original-client-run/e27_mounts_minions_front.py",
+    "work/original-client-run/e27_mounts_minions_replay_test.py",
+    "work/original-client-run/e27_mounts_minions_hook_test.py"
+  ],
+  "hooks": "work/e27/lanes/wire-mounts-minions/HOOKS.md (H1, H2 in Program.cs; F1, F2 in bridge_front.py)",
+  "quests_or_duties_defined": [],
+  "overlaps": [
+    "work/e27/lanes/sys-mounts (rules helpers tools/systems_pack/mounts, no caller; not used or duplicated here)",
+    "work/codex/systems/handoff/default-off/mounts.patch (shared-file Water overload; alternative, not required by this lane)"
+  ],
+  "tests": [
+    "work/original-client-run/e27_mounts_minions_replay_test.py",
+    "work/original-client-run/e27_mounts_minions_hook_test.py",
+    "E27MountsMinionsChecks.Run via work/e27/lanes/wire-mounts-minions/harness or the Bridge self-test (H2)"
+  ]
+}

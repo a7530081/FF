@@ -90,9 +90,12 @@ EDITS = {
         add_gates=[GP + 'seq 3 completion: which wait-EObj 2004861 / 2004860 scene ends seq 3 is not determined; measure in the client first',
                    GP + 'quest battle 91: entry INFERRED at seq 5 actor 1010218 scene 19; measure in the client first'],
         set=[
+            T(3, 2004861, [12, 13], 'SEQ_3/EOBJECT0', [dict(scene=12, empty=True), dict(scene=13)],
+              'EObj unit 12/13 (the generator split it: 12 to the EObj, 13 to 斯瓦爾辛特).', trigger='interact-eobj'),
             T(3, 1010199, [14], 'SEQ_3/ACTOR4', [dict(scene=14, speaker='SWARSYNT', text=['TEXT_CLSROG150_00144_SWARSYNT_000_080'])],
               '斯瓦爾辛特 line SWARSYNT_000_080; the generator gave 13 (the EOBJECT0 wait cutscene) to him and 14 to the unnamed 1010301.'),
             T(3, 1010301, [15], 'SEQ_3/ACTOR5', [dict(scene=15, empty=True)], 'unnamed ACTOR5: empty handler 15 by tiling.'),
+            T(3, 2004860, [16, 17], 'SEQ_3/EOBJECT1', [dict(scene=16, empty=True)], 'EObj unit 16/17 (the generator gave only 17).', trigger='interact-eobj'),
             T(4, 1010218, [18], 'implicit', [dict(scene=18, speaker='JACKE', text=['TEXT_CLSROG150_00144_JACKE_000_110', 'TEXT_CLSROG150_00144_JACKE_000_113'])],
               'journal SEQ_04 "前往西拉諾西亞的小麥酒港與賈可會合"; scene 18 JACKE_000_110 "你來了啊……" .. 113 "你趁現在去準備一下吧" lead into 19 "準備好了？"; SEQ_4 has no IsAcceptEvent branch (single target).',
               completes=True),
@@ -113,6 +116,9 @@ EDITS = {
     66047: dict(
         replace_gates={'steps [2] have no scene mapping': NOSCENE % '[2]'},
         set=[
+            T(1, 1004883, [3], 'SEQ_1/ACTOR2', [dict(scene=3, speaker='FLAMEOFFICER')], '不滅隊軍官 FLAMEOFFICER_000_900 (missing in e25d seq 1).'),
+            T(1, 1004884, [4], 'SEQ_1/ACTOR3', [dict(scene=4, speaker='SERPENTOFFICER')], '雙蛇黨軍官 SERPENTOFFICER_000_901 (e25d had 3, the FLAMEOFFICER line).'),
+            T(1, 1004885, [5], 'SEQ_1/ACTOR4', [dict(scene=5, speaker='STORMOFFICER')], '黑渦團軍官 STORMOFFICER_000_902 (e25d had 4).'),
             T(2, 2001690, [6, 7], 'SEQ_2/EOBJECT0', [dict(scene=6, empty=True), dict(scene=7, speaker='MINFILIA', cutscene=True)],
               'EObj pair 6/7: speech cutscene 7 (NCUT3/4) then the conditional MINFILIA call when every ToDo is checked.', completes=True, trigger='interact-eobj'),
             T(2, 2001691, [8, 9], 'SEQ_2/EOBJECT1', [dict(scene=8, empty=True), dict(scene=9, speaker='MINFILIA', cutscene=True)],
@@ -203,9 +209,8 @@ def build(repo, out):
     assert set(sl) == owned | set(COVERED), (sl, sorted(owned | set(COVERED)))
     dst = Path(out) / REL
     dst.mkdir(parents=True, exist_ok=True)
-    for old in dst.glob('*.json'):
-        if old.name != 'register.json' and int(old.stem) not in owned:
-            old.unlink()
+    stale = [o.name for o in dst.glob('*.json') if o.name != 'register.json' and int(o.stem) not in owned]
+    assert not stale, ('build into a fresh --out folder; stale files', stale)
     reg = dict(schema='e27-gap-data-4/register/2', lane='gap-data-4',
                note='Engineering data only; nothing here was observed in the client. Labels: MEASURED (sheet / decoded client script), INFERRED, OPEN.',
                selection=dict(source='work/codex/arr-base/quest-status.json', statusNot='等實機', reasonRegex=GROUP_RE, flags='IGNORECASE', sortedBy='id',
@@ -238,9 +243,13 @@ def build(repo, out):
                 changes.append(dict(seq=e['seq'], actorId=e['actor'], op='add',
                                     after=dict(headScene=new['headScene'], scenes=e['scenes'], startsQuestBattle=e['qb'], completesStep=e['completes'])))
                 (step['interactions'].insert(0, new) if e['completes'] else step['interactions'].append(new))
-            if step['scenes'] and e['seq'] not in (0, 255):
-                changes.append(dict(seq=e['seq'], op='step-scenes', before=[s['scene'] for s in step['scenes']], after=[]))
-                step['scenes'] = []
+        for step in q['steps']:
+            if not step['scenes'] or step['seq'] in (0, 255) or not any('e27Basis' in i for i in step['interactions']):
+                continue
+            new_sc = [p['scene'] for i in step['interactions'] if i['completesStep'] for p in i['playPlan']]
+            if new_sc != [s['scene'] for s in step['scenes']]:
+                changes.append(dict(seq=step['seq'], op='step-scenes', before=[s['scene'] for s in step['scenes']], after=new_sc))
+                step['scenes'] = [dict(scene=s, offer=False, accepted=False, reward=False, completed=False) for s in new_sc]
         if qid in KILLS:
             step = next(s for s in q['steps'] if s['seq'] == ed['seq'])
             lv = S.read(EXD, 'Level', repo / 'tools/engine_route/town_schemas/Level.yml', rows=set(ed['levels']))

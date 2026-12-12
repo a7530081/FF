@@ -1,0 +1,426 @@
+{
+ "schema": "e27-gap-data-6-quest/1",
+ "questId": 66060,
+ "name": "超越幻想，究極武器",
+ "nativeId": "ManFst503_00524",
+ "kind": "other",
+ "statusReason": "not an MSQ or class/job quest (groups ['unlock:dungeon-unlock'])；issuer has no placement；receiver has no placement",
+ "baseDefinition": "data/original-client/quests/definitions-e25d.json",
+ "baseDefinitionSha256": "b72a61a7b7033d52bbce7927eca27fb0990fd9188cd960c05414b86555170b12",
+ "closed": true,
+ "closedBecause": {
+  "capabilities": [
+   "instance-duty",
+   "scene-zone-move"
+  ],
+  "remainingGates": [
+   "not an MSQ or class/job quest (groups ['unlock:dungeon-unlock'])",
+   "retired variant (issuer ENpc 1034221 has no name and no Level row; ToDo asks to abandon and re-accept): never offer"
+  ]
+ },
+ "gatesRemoved": [
+  "issuer has no placement",
+  "receiver has no placement"
+ ],
+ "gatesAdded": [
+  "retired variant (issuer ENpc 1034221 has no name and no Level row; ToDo asks to abandon and re-accept): never offer"
+ ],
+ "resolutions": [
+  {
+   "gate": "issuer has no placement",
+   "status": "RESOLVED",
+   "datum": "no issuer placement exists: the row is a retired variant. Issuer ENpc 1034221 has an empty ENpcResident name and no Level row; the ToDo text tells the player to abandon it and re-accept from 北薩納蘭的勞班緩衝地的勞班. Never offer it (gate kept in that form)",
+   "evidence": [
+    {
+     "label": "MEASURED",
+     "ref": "exd quest/005/ManFst503_00524 row 24 (TODO_00) '本任務已經過調整 建議放棄本任務…重新領取'"
+    },
+    {
+     "label": "MEASURED",
+     "ref": "exd ENpcResident 1034221 Column0 empty; no exd Level row has Object 1034221 (checker reads the whole sheet)"
+    },
+    {
+     "label": "MEASURED",
+     "ref": "exd Quest: rows 66060 and 70058 share the name 超越幻想，究極武器; definitions-e25d 70058 issuer 勞班 1006657 (successor)"
+    }
+   ]
+  },
+  {
+   "gate": "receiver has no placement",
+   "status": "RESOLVED",
+   "datum": "receiver 敏菲利亞 1006692 -> Level 4259227, territory 212",
+   "evidence": [
+    {
+     "label": "MEASURED",
+     "ref": "exd Level row 4259227: Column5 Object 1006692, Column8 territory 212, Column9 type 8; the only Level row with that Object"
+    }
+   ]
+  }
+ ],
+ "edits": [],
+ "definition": {
+  "questId": 66060,
+  "name": "超越幻想，究極武器",
+  "nativeId": "ManFst503_00524",
+  "level": 50,
+  "genre": "",
+  "groups": [
+   "unlock:dungeon-unlock"
+  ],
+  "requirements": {
+   "categoryName": "所有（除設限特職）",
+   "categoryId": 130,
+   "startClassJobId": null,
+   "previous": [
+    69409
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1034221,
+   "name": "",
+   "territoryId": null,
+   "levelRow": null,
+   "position": null,
+   "evidence": "unknown"
+  },
+  "receiver": {
+   "enpcBaseId": 1006692,
+   "name": "敏菲利亞",
+   "territoryId": 212,
+   "levelRow": 4259227,
+   "position": [
+    39.292,
+    1.205,
+    0.809
+   ],
+   "evidence": "client-sheet Level row whose Object is the receiver (sole row, e27 gap-data-6)"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1034221,
+      "name": "",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "evidence": "unknown"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1006657,
+      "actorName": "勞班",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "勞班想要讓冒險者前往工坊。"
+   },
+   {
+    "seq": 1,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1006668,
+      "name": "希德",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "evidence": "INFERRED"
+     }
+    ],
+    "todos": [
+     {
+      "index": 0,
+      "text": "〔…〕本任務已經過調整 建議放棄本任務\n前往北薩納蘭的勞班緩衝地找勞班重新領取",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1006668,
+      "actorName": "希德",
+      "trigger": "talk",
+      "headScene": 2,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 2002544,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 6,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 6,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2002544,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [],
+    "journalText": "〔…〕本任務已經過調整。建議放棄本任務，前往北薩納蘭的勞班緩衝地找勞班重新領取。\n\n※接下來的主線任務可以在主線導覽中進行確認。在設定選單的系統中可以找到角色設定，打開角色設定後，在介面設定的介面選項中可以顯示或隱藏主線導覽。"
+   },
+   {
+    "seq": 2,
+    "type": "instance-entry",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 1,
+      "text": "〔…〕本任務已經過調整 建議放棄本任務\n前往北薩納蘭的勞班緩衝地找勞班重新領取",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1006668,
+      "actorName": "希德",
+      "trigger": "talk",
+      "headScene": 7,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 7,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2002544,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 12,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 12,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": true,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2002544,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [],
+    "journalText": "潛入到了要塞中。突破天幕魔導城。\n\n※可以透過任務搜尋器參加。"
+   },
+   {
+    "seq": 3,
+    "type": "instance-entry",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 2,
+      "text": "〔…〕本任務已經過調整 建議放棄本任務\n前往北薩納蘭的勞班緩衝地找勞班重新領取",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "因為冒險者的出色表現，加雷馬帝國軍的軍團長蓋烏斯的野心被擊潰了，艾奧傑亞暫時恢復了和平。在第七星曆這充滿新希望的時代，艾奧傑亞的人民踏出了堅實的一步。但同時，出現新蠻神的報告也給此刻的喜悅蒙上了一層陰影。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1006692,
+      "name": "敏菲利亞",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "evidence": "INFERRED"
+     }
+    ],
+    "todos": [
+     {
+      "index": 3,
+      "text": "〔…〕本任務已經過調整 建議放棄本任務\n前往北薩納蘭的勞班緩衝地找勞班重新領取",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 13,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1006692,
+      "actorName": "敏菲利亞",
+      "trigger": "talk",
+      "headScene": 13,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 13,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "和砂之家的敏菲利亞談談。"
+   }
+  ],
+  "rewards": {
+   "gil": 0,
+   "expFactor": 0,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": "speaker-join",
+  "clientEvidenceComplete": false,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [
+   {
+    "cfcId": 16,
+    "name": "最終決戰天幕魔導城",
+    "territoryId": 1044,
+    "levelRequired": 50,
+    "evidence": "client-sheet"
+   }
+  ],
+  "capabilities": [
+   "instance-duty",
+   "scene-zone-move"
+  ],
+  "tier": "B",
+  "sceneMapFile": "scenes/66060.json",
+  "sceneSchema": 2,
+  "gates": [
+   "not an MSQ or class/job quest (groups ['unlock:dungeon-unlock'])",
+   "retired variant (issuer ENpc 1034221 has no name and no Level row; ToDo asks to abandon and re-accept): never offer"
+  ]
+ }
+}

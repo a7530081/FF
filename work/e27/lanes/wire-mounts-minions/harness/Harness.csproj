@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <!-- Root = a tree with the lane patch applied (default: the repo this folder sits in). Build from a scratch copy: -p:Root=<tree>/ and a private artifacts path. -->
+  <PropertyGroup><Root Condition="'$(Root)' == ''">$(MSBuildThisFileDirectory)../../../../../</Root></PropertyGroup>
+  <ItemGroup><ProjectReference Include="$(Root)src/Reimagined.Runs/Reimagined.Runs.csproj" /></ItemGroup>
+  <ItemGroup>
+    <Compile Include="$(Root)src/Reimagined.OriginalFront/TravelHost.cs" />
+    <Compile Include="$(Root)src/Reimagined.OriginalFront/E27/E27MountsMinions*.cs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,582 @@
+{
+ "schema": "e27-gap-data-6-quest/1",
+ "questId": 65624,
+ "name": "大鬥將的末路",
+ "nativeId": "GaiUse418_00088",
+ "kind": "main",
+ "statusReason": "steps [2] have no scene mapping",
+ "baseDefinition": "data/original-client/quests/definitions-e25d.json",
+ "baseDefinitionSha256": "ab975ff1ef40cee40d6d2f9ab2a43cbeaf8f4a3bb866939b292e68d510aae665",
+ "closed": true,
+ "closedBecause": {
+  "capabilities": [
+   "cutscene",
+   "quest-battle",
+   "scene-zone-move"
+  ],
+  "remainingGates": [
+   "steps [2, 3] are mapped by order alone (order-dp): measure in the client first"
+  ]
+ },
+ "gatesRemoved": [
+  "steps [2] have no scene mapping"
+ ],
+ "gatesAdded": [
+  "steps [2, 3] are mapped by order alone (order-dp): measure in the client first"
+ ],
+ "resolutions": [
+  {
+   "gate": "steps [2] have no scene mapping",
+   "status": "CANDIDATE",
+   "datum": "seq 2 talk 伊爾伯德 1010533 (藍霧營地, Level 5110417) -> scene 5; seq 3 伊爾伯德 1010046 -> scene 6 (QB 101) instead of the former speaker-join 5->6",
+   "evidence": [
+    {
+     "label": "MEASURED",
+     "ref": "exd quest/000/GaiUse418_00088 row 57 (ILBERD_000_040): text says the Camp Bluefog soldiers saw 艾莉娜 go north"
+    },
+    {
+     "label": "MEASURED",
+     "ref": "exd quest/000/GaiUse418_00088 row 3 (SEQ_03): journal after seq 2 = she went north, meet 伊爾伯德 at 青磷精煉所"
+    },
+    {
+     "label": "MEASURED",
+     "ref": "data/story/scenes/65624.json scene 5 (Talk ILBERD_000_040..043 + WalkOut/Transparency); scene 6 YesNoQuestBattle QUESTBATTLE0=101"
+    },
+    {
+     "label": "MEASURED",
+     "ref": "quest listener 1010533 spawns at seq 2, 1010046 at seq 3 (work/quest-data/cache/records.json 65624 listenerParamsRaw index 3/4)"
+    },
+    {
+     "label": "MEASURED",
+     "ref": "D:/Download/nj4h96/scripts_readable/game_script/quest/000/gaiuse418_00088.txt IsAcceptEvent (lines 220-357) has no SEQ_2 branch (same as other single-talk steps, e.g. 65856 seq 1/3), so it gives no scene for seq 2"
+    },
+    {
+     "label": "INFERRED",
+     "ref": "scene-to-actor assignment by dialogue/journal content; the two 伊爾伯德 ENpcs share one speaker label, so the earlier speaker-join could not separate them"
+    }
+   ],
+   "live": "65624 seq 2 at 藍霧營地: talk to 伊爾伯德 1010533 and record the scene id the client plays (expect 5 = 'ILBERD_000_040'); then seq 3 at 青磷精煉所 1010046: expect scene 6 (QB 101 prompt)"
+  }
+ ],
+ "edits": [
+  {
+   "seq": 2,
+   "added": {
+    "actorId": 1010533,
+    "headScene": 5,
+    "scenes": [
+     5
+    ],
+    "confidence": "order-dp"
+   }
+  },
+  {
+   "seq": 3,
+   "removed": {
+    "actorId": 1010046,
+    "headScene": 5
+   },
+   "why": "replaced by e27 mapping (head 5 -> 6)"
+  },
+  {
+   "seq": 3,
+   "added": {
+    "actorId": 1010046,
+    "headScene": 6,
+    "scenes": [
+     6
+    ],
+    "confidence": "order-dp"
+   }
+  }
+ ],
+ "definition": {
+  "questId": 65624,
+  "name": "大鬥將的末路",
+  "nativeId": "GaiUse418_00088",
+  "level": 50,
+  "genre": "第七星曆",
+  "groups": [
+   "msq:uldah",
+   "msq:gridania",
+   "msq:limsa"
+  ],
+  "requirements": {
+   "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+   "categoryId": 142,
+   "startClassJobId": null,
+   "previous": [
+    65623
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1008969,
+   "name": "敏菲利亞",
+   "territoryId": 351,
+   "levelRow": 4725177,
+   "position": [
+    0.992,
+    -1.996,
+    -45.701
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1010063,
+   "name": "阿爾菲諾",
+   "territoryId": 147,
+   "levelRow": 5041822,
+   "position": [
+    -207.556,
+    71.613,
+    -132.501
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1008969,
+      "name": "敏菲利亞",
+      "territoryId": 351,
+      "levelRow": 4725177,
+      "position": [
+       0.992,
+       -1.996,
+       -45.701
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1008969,
+      "actorName": "敏菲利亞",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "石之家的敏菲利亞很在意屋外的動靜。"
+   },
+   {
+    "seq": 1,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1010045,
+      "name": "阿爾菲諾",
+      "territoryId": 351,
+      "levelRow": 5041832,
+      "position": [
+       -1.997,
+       0.0,
+       -7.116
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 0,
+      "text": "和阿爾菲諾對話",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1010045,
+      "actorName": "阿爾菲諾",
+      "trigger": "talk",
+      "headScene": 2,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1008969,
+      "actorName": "敏菲利亞",
+      "trigger": "talk",
+      "headScene": 3,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 3,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "敏菲利亞很在意屋外嘈雜的聲音。和石之家的阿爾菲諾談談。"
+   },
+   {
+    "seq": 2,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1010533,
+      "name": "伊爾伯德",
+      "territoryId": 147,
+      "levelRow": 5110417,
+      "position": [
+       47.301,
+       4.0,
+       453.974
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "和藍霧營地的伊爾伯德對話",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1010533,
+      "actorName": "伊爾伯德",
+      "trigger": "talk",
+      "headScene": 5,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 5,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true,
+      "e27": {
+       "lane": "gap-data-6",
+       "basis": "scene 5 dialogue (ILBERD_000_040-043: Bluefog soldiers saw her go north; WalkOut) is the hand-off that journal SEQ_03 summarises",
+       "sceneTextKeys": [
+        "TEXT_GAIUSE418_00088_ILBERD_000_040",
+        "TEXT_GAIUSE418_00088_ILBERD_000_041",
+        "TEXT_GAIUSE418_00088_ILBERD_000_042",
+        "TEXT_GAIUSE418_00088_ILBERD_000_043"
+       ]
+      }
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "和阿爾菲諾進行了交談，得知被不滅隊逮捕的艾莉娜・羅阿耶逃跑了。前往北薩納蘭的藍霧營地，和伊爾伯德會合，追捕艾莉娜・羅阿耶。"
+   },
+   {
+    "seq": 3,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1010046,
+      "name": "伊爾伯德",
+      "territoryId": 147,
+      "levelRow": 5041818,
+      "position": [
+       -140.095,
+       58.325,
+       -82.053
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 2,
+      "text": "和青磷精煉所附近的伊爾伯德對話 追蹤艾莉娜・羅阿耶",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 2004662,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 7,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 7,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1010061,
+      "actorName": null,
+      "trigger": "talk",
+      "headScene": 8,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 8,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1010046,
+      "actorName": "伊爾伯德",
+      "trigger": "talk",
+      "headScene": 6,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 6,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": {
+       "define": "QUESTBATTLE0",
+       "questBattleId": 101,
+       "label": "client-lua-static (YesNoQuestBattle define in this scene)"
+      },
+      "completesStep": true,
+      "e27": {
+       "lane": "gap-data-6",
+       "basis": "scene 6 is the only YesNoQuestBattle scene (QB 101); seq 3 is the only step before the quest battle",
+       "sceneTextKeys": []
+      }
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2004662,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [],
+    "journalText": "艾莉娜・羅阿耶欲逃往加雷馬帝國軍的據點，因此定是去了北邊。前往北薩納蘭的青磷精煉所，和伊爾伯德會合，追捕艾莉娜・羅阿耶。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1010063,
+      "name": "阿爾菲諾",
+      "territoryId": 147,
+      "levelRow": 5041822,
+      "position": [
+       -207.556,
+       71.613,
+       -132.501
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 3,
+      "text": "和阿爾菲諾對話",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1010063,
+      "actorName": "阿爾菲諾",
+      "trigger": "talk",
+      "headScene": 11,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 11,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 12,
+        "playAfter": 11,
+        "when": {
+         "returnIndex": null,
+         "op": "any",
+         "value": null,
+         "meaning": "after the previous scene returns"
+        }
+       }
+      ],
+      "hasCutscene": true,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1010534,
+      "actorName": "伊爾伯德",
+      "trigger": "talk",
+      "headScene": 13,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 13,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "雖然不能避免與加雷馬帝國軍一戰，但成功捕獲住了艾莉娜・羅阿耶。向勞班緩衝地的阿爾菲諾報告。"
+   }
+  ],
+  "rewards": {
+   "gil": 2000,
+   "expFactor": 20,
+   "expAmount": null,
+   "items": [
+    {
+     "itemId": 31701,
+     "name": "武器箱（品級110）",
+     "count": 1
+    }
+   ],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": "speaker-join",
+  "clientEvidenceComplete": false,
+  "routeOrder": 222,
+  "questBattles": [
+   {
+    "questBattleId": 101,
+    "placementCandidate": {
+     "afterSeq": 3,
+     "label": "INFERRED",
+     "basis": "last non-report sequence; quest battles in these quests are launched from a YesNoQuestBattle scene reached before the report; not verified"
+    },
+    "evidence": {
+     "type": "client-sheet",
+     "placement": "unknown"
+    }
+   }
+  ],
+  "instances": [],
+  "capabilities": [
+   "cutscene",
+   "quest-battle",
+   "scene-zone-move"
+  ],
+  "tier": "D",
+  "sceneMapFile": "scenes/65624.json",
+  "sceneSchema": 2,
+  "gates": [
+   "steps [2, 3] are mapped by order alone (order-dp): measure in the client first"
+  ]
+ }
+}

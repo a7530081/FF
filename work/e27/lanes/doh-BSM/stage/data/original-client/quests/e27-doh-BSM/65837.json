@@ -1,0 +1,606 @@
+{
+ "questId": 65837,
+ "name": "送給美女劍士的禮物",
+ "nativeId": "ClsBsm451_00301",
+ "level": 45,
+ "genre": "鍛造師任務",
+ "groups": [
+  "class:BSM"
+ ],
+ "requirements": {
+  "categoryName": "鍛造師",
+  "categoryId": 10,
+  "startClassJobId": null,
+  "previous": [
+   65836
+  ],
+  "previousJoin": "all",
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1000997,
+  "name": "布瑞賽爾",
+  "territoryId": 128,
+  "levelRow": 1673112,
+  "position": [
+   -31.266,
+   44.48,
+   185.534
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1001539,
+  "name": "繆麗爾",
+  "territoryId": 129,
+  "levelRow": 4165404,
+  "position": [
+   -300.404,
+   21.347,
+   193.205
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1000997,
+     "name": "布瑞賽爾",
+     "territoryId": 128,
+     "levelRow": 1673112,
+     "position": [
+      -31.266,
+      44.48,
+      185.534
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": true,
+     "accepted": true,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1000997,
+     "actorName": "布瑞賽爾",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "鍛造師行會的布瑞賽爾十分感謝冒險者。"
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1001005,
+     "name": "費茲阿爾",
+     "territoryId": 128,
+     "levelRow": 2367976,
+     "position": [
+      -52.354,
+      42.496,
+      211.597
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "text": "和費茲阿爾對話",
+     "qty": 1,
+     "counter": null,
+     "counterMax": null
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 2,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1001005,
+     "actorName": "費茲阿爾",
+     "trigger": "talk",
+     "headScene": 2,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "接受了布瑞賽爾的委託。和利姆薩・羅敏薩鍛造師行會的費茲阿爾談談。"
+  },
+  {
+   "seq": 2,
+   "type": "deliver-item",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1001005,
+     "name": "費茲阿爾",
+     "territoryId": 128,
+     "levelRow": 2367976,
+     "position": [
+      -52.354,
+      42.496,
+      211.597
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 1,
+     "text": "讓費茲阿爾查看委託品",
+     "qty": 1,
+     "counter": null,
+     "counterMax": null
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 3,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 4,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1001005,
+     "actorName": "費茲阿爾",
+     "trigger": "talk",
+     "headScene": 3,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 3,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 4,
+       "playAfter": 3,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": true,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [
+    {
+     "todoIndex": 1,
+     "rows": [
+      {
+       "levelId": 2367976,
+       "territoryId": 128,
+       "position": [
+        -52.354,
+        42.496,
+        211.597
+       ],
+       "radius": 1.0,
+       "levelType": 8,
+       "object": 1001005
+      }
+     ]
+    }
+   ],
+   "journalText": "和費茲阿爾進行了交談。籌備〔…〕、〔…〕和〔…〕各1件，讓費茲阿爾查看。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1001539,
+     "name": "繆麗爾",
+     "territoryId": 129,
+     "levelRow": 4165404,
+     "position": [
+      -300.404,
+      21.347,
+      193.205
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 2,
+     "text": "將委託品交給阿斯塔利西亞號的繆麗爾",
+     "qty": 0,
+     "counter": null,
+     "counterMax": null
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 5,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 6,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "completed": true
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1001539,
+     "actorName": "繆麗爾",
+     "trigger": "talk",
+     "headScene": 5,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 5,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 6,
+       "playAfter": 5,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": true,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "讓費茲阿爾查看了〔…〕、〔…〕和〔…〕。將〔…〕、〔…〕和〔…〕交給利姆薩・羅敏薩阿斯塔利西亞號的繆麗爾。"
+  }
+ ],
+ "rewards": {
+  "gil": 0,
+  "expFactor": 3300,
+  "expAmount": null,
+  "items": [
+   {
+    "itemId": 2351,
+    "name": "鈷鐵橫頭錘",
+    "count": 1
+   }
+  ],
+  "optionalItems": [
+   {
+    "itemId": 2854,
+    "name": "呢絨獵鹿帽",
+    "count": 1
+   },
+   {
+    "itemId": 3187,
+    "name": "呢絨圍裙裝",
+    "count": 1
+   },
+   {
+    "itemId": 3668,
+    "name": "盜龍革耐熱手套",
+    "count": 1
+   },
+   {
+    "itemId": 5825,
+    "name": "亞拉戈銀幣",
+    "count": 8
+   }
+  ],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "sceneDispatch": "speaker-join",
+ "clientEvidenceComplete": false,
+ "routeOrder": null,
+ "questBattles": [],
+ "instances": [],
+ "capabilities": [
+  "hand-over"
+ ],
+ "tier": "C",
+ "sceneMapFile": "scenes/65837.json",
+ "sceneSchema": 2,
+ "gates": [],
+ "e27": {
+  "lane": "doh-BSM",
+  "enabled": false,
+  "registered": false,
+  "live": false,
+  "status": "inert data: nothing in the repo loads data/original-client/quests/e27-doh-BSM; nothing was run in the client or the server",
+  "classJob": {
+   "id": 9,
+   "abbr": "BSM",
+   "nameTc": "鍛造師",
+   "note": "the task label 鍛鐵匠 is not the TC name; ClassJob row 9 = 鍛造師 (MEASURED)"
+  },
+  "requiredCapabilities": [
+   "hand-over"
+  ],
+  "itemRequirements": [
+   {
+    "seq": 2,
+    "enpcBaseId": 1001005,
+    "npcName": "費茲阿爾",
+    "slots": [
+     {
+      "slot": 1,
+      "define": "RITEM0",
+      "itemId": 1723,
+      "name": "鈷鐵指虎",
+      "count": 1,
+      "hqRequired": true,
+      "materiaArgs": [
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "slot": 2,
+      "define": "RITEM1",
+      "itemId": 1796,
+      "name": "海盜巨斧",
+      "count": 1,
+      "hqRequired": true,
+      "materiaArgs": [
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "slot": 3,
+      "define": "RITEM2",
+      "itemId": 1659,
+      "name": "鈷鐵賽施爾長刀",
+      "count": 1,
+      "hqRequired": true,
+      "materiaArgs": [
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    ],
+    "totals": [
+     {
+      "itemId": 1723,
+      "name": "鈷鐵指虎",
+      "count": 1
+     },
+     {
+      "itemId": 1796,
+      "name": "海盜巨斧",
+      "count": 1
+     },
+     {
+      "itemId": 1659,
+      "name": "鈷鐵賽施爾長刀",
+      "count": 1
+     }
+    ],
+    "filters": {
+     "RITEM0": {
+      "filter": "NUM_OF_ITEMS_FILTER_HQ",
+      "tail": []
+     }
+    },
+    "form": "GetNpcTradeItemInfo",
+    "label": "MEASURED client Lua data/story/scenes/65837.json (GetNpcTradeItemInfo / NpcTrade / GetNumOfItems); the filter names are verbatim, their meaning is INFERRED (NQ_OR_HQ / NQ_AND_HQ: either quality, FILTER_HQ: HQ only)"
+   },
+   {
+    "seq": 255,
+    "enpcBaseId": 1001539,
+    "npcName": "繆麗爾",
+    "slots": [
+     {
+      "slot": 1,
+      "define": "RITEM0",
+      "itemId": 1723,
+      "name": "鈷鐵指虎",
+      "count": 1,
+      "hqRequired": true,
+      "materiaArgs": [
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "slot": 2,
+      "define": "RITEM1",
+      "itemId": 1796,
+      "name": "海盜巨斧",
+      "count": 1,
+      "hqRequired": true,
+      "materiaArgs": [
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "slot": 3,
+      "define": "RITEM2",
+      "itemId": 1659,
+      "name": "鈷鐵賽施爾長刀",
+      "count": 1,
+      "hqRequired": true,
+      "materiaArgs": [
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    ],
+    "totals": [
+     {
+      "itemId": 1723,
+      "name": "鈷鐵指虎",
+      "count": 1
+     },
+     {
+      "itemId": 1796,
+      "name": "海盜巨斧",
+      "count": 1
+     },
+     {
+      "itemId": 1659,
+      "name": "鈷鐵賽施爾長刀",
+      "count": 1
+     }
+    ],
+    "filters": {
+     "RITEM0": {
+      "filter": "NUM_OF_ITEMS_FILTER_HQ",
+      "tail": []
+     }
+    },
+    "form": "GetNpcTradeItemInfo",
+    "label": "MEASURED client Lua data/story/scenes/65837.json (GetNpcTradeItemInfo / NpcTrade / GetNumOfItems); the filter names are verbatim, their meaning is INFERRED (NQ_OR_HQ / NQ_AND_HQ: either quality, FILTER_HQ: HQ only)"
+   }
+  ],
+  "requiredItemRecipes": [
+   1659,
+   1723,
+   1796
+  ],
+  "corrections": [
+   {
+    "seq": 2,
+    "field": "type",
+    "from": "investigate",
+    "to": "deliver-item",
+    "why": "the quest Lua hands items over to ENpc 1001005 at SEQ_2 (GetNpcTradeItemInfo + NpcTrade, scene 3); no EObj is involved (targetEobj is empty)",
+    "label": "MEASURED data/story/scenes/65837.json hooks + scene map"
+   }
+  ],
+  "tradeItemsAdjustments": [],
+  "blockers": [],
+  "commonBlockers": [
+   "no-doh-job-model",
+   "hand-over-takes-nothing",
+   "npctrade-carrier-m2"
+  ],
+  "sceneMap": {
+   "file": "scenes/65837.json",
+   "readiness": {
+    "stepsWithoutMapping": [],
+    "stepsWithOrderDpOnly": [],
+    "mappedForPlay": true,
+    "mappedButUnconfirmed": false
+   },
+   "label": "scene map = work/lane-scenes build_one output (client-lua-static + sheet slots, alignment INFERRED); order-dp steps are never counted as playable"
+  },
+  "questLuaTradeScenes": [
+   {
+    "seq": 2,
+    "enpcBaseId": 1001005,
+    "headScene": 3,
+    "confidence": "join"
+   },
+   {
+    "seq": 255,
+    "enpcBaseId": 1001539,
+    "headScene": 5,
+    "confidence": "structure"
+   }
+  ],
+  "open": [
+   "reward choice: 4 optionalItems (choose one in the client's reward window); no capability for the window exists in the rules or the front",
+   "whether the first hand-over (seq 2, the NPC only 'looks at' the items per the journal) consumes the items or returns them; the Lua shows the same NpcTrade for both NPCs",
+   "HQ items: the rules' crafting pack yields NQ only and no HQ chance is measured, so no local path produces the required HQ item",
+   "EXP: only ExpFactor 3300 is a sheet value; the EXP amount is OPEN"
+  ]
+ }
+}

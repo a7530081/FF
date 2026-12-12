@@ -61,6 +61,21 @@ start = sum(sizes[:SLICE_NO - 1])
 SLICE = src[start:start + sizes[SLICE_NO - 1]]
 POS = {q: start + k + 1 for k, q in enumerate(SLICE)}   # 1-based position in the 162-quest order
 PREV_SLICE_LAST = src[start - 1]
+# order checks (MEASURED on the sheets): the (orderKey, id) order never puts a quest before one of its own previous quests, and the set equals the
+# projection's inMsq set of Expansion 2 (data/story/quests/quests/*.json)
+_pos = {q: k for k, q in enumerate(src)}
+for q in src:
+    for j in range(3):
+        pq = quest[q]['PreviousQuest.%d' % j]
+        if pq and pq in _pos:
+            assert _pos[pq] < _pos[q], (q, pq)
+_ext = sorted({quest[q]['PreviousQuest.%d' % j] for q in src for j in range(3) if quest[q]['PreviousQuest.%d' % j] and quest[q]['PreviousQuest.%d' % j] not in _pos})
+_proj = set()
+for _f in Path(ROOT, 'data', 'story', 'quests', 'quests').glob('*.json'):
+    _d = load(_f)
+    if _d['expansion']['id'] == 2 and _d.get('inMsq'):
+        _proj.add(_d['id'])
+assert _proj == set(src), (len(_proj), len(src))
 
 SM = load(os.path.join(ROOT, 'data', 'story', 'msq', 'scene-map.json'))['quests']
 SERVED_INDEX = load(os.path.join(ROOT, 'data', 'territories', 'served-index.json'))['territories']
@@ -70,8 +85,10 @@ for k, v in SERVED_INDEX.items():
 _cs = open(os.path.join(ROOT, 'src', 'Reimagined.Runs', 'ClientQuests.cs'), encoding='utf-8-sig').read()
 SERVED = set(re.findall(r'"([^"]+)"', next(l for l in _cs.splitlines() if ' FrontServedCapabilities = ' in l)))
 assert SERVED == {'guild-join', 'scene-zone-move', 'hand-over', 'cutscene'}, SERVED
-_cp = os.path.join(ROOT, 'work', 'codex', 'sb-base', 'abilities', 'quests.json')
+_cp = os.path.join(ROOT, 'work', 'codex', 'sb-base', 'quest-status.json')
 CLUE = {a['id']: a for a in load(_cp)} if os.path.isfile(_cp) else {}
+_cm = os.path.join(ROOT, 'work', 'codex', 'sb-base', 'routes', 'main.json')
+CODEX_ORDER = [a['id'] for a in load(_cm)] if os.path.isfile(_cm) else None
 
 _np = {}
 
@@ -185,7 +202,7 @@ for qid in SLICE:
                          unassignedScenes=m['unassignedScenes'],
                          steps=[dict(todoIndex=s['todoIndex'], kind=s['kind'], id=s['id'], name=s['name'], scenes=s['scenes'], basis=s['basis']) for s in m['steps']])
     c = CLUE.get(qid)
-    r['clueCandidateClass'] = c['candidate'] if c else None
+    r['clueCodex'] = dict(status=c['status'], abilities=c['abilities'], duties=c['duties']) if c else None
     caps = set()
     if 'kill' in kinds_flat:
         caps.add('event-enemies')
@@ -202,6 +219,7 @@ for qid in SLICE:
     if 'trade' in sk:
         caps.add('hand-over')
     r['capabilities'] = sorted(caps)
+    r['eobjBasis'] = None if 'eobj-interact' not in caps else ('eobj-target' if 'interact-eobj' in kinds_flat else 'area-only')   # area-only = PopRange (Level type 51) arrival target, no EObj
     r['closedCapabilities'] = sorted(caps - SERVED)
     inv.append(r)
 
@@ -234,7 +252,7 @@ for r in inv:
     r['registrable'] = not blockers
 
 # ---- 3. candidate definition drafts: only-served-capability quests (served territories, no QB/duty, closed caps none) ---------------------------
-cands = [r for r in inv if not r['unservedTerritories'] and not r['closedCapabilities'] and not r['questBattles'] and not r['instanceContent']]
+cands = [r for r in inv if not r['closedCapabilities'] and not r['questBattles'] and not r['instanceContent']]   # served capabilities only; territory/scene blockers stay in e27.blockers
 registered = [r for r in inv if r['registrable']]
 
 
@@ -270,6 +288,8 @@ reg = dict(
                order='Quest rows with Expansion=2 and JournalGenre 6 (紅蓮解放者) or 7 (解放戰爭戰後) that have a ScenarioTree row, sorted by (ScenarioTree.Column6, row id)'),
     servedCapabilities=sorted(SERVED),
     quests=[r['id'] for r in registered],
+    orderCheck=dict(total=N, previousBeforeQuest=True, externalPrerequisites=_ext, equalsCodexMainJson=(CODEX_ORDER == src) if CODEX_ORDER else None),
+    onlyAreaBlocked=[r['id'] for r in inv if r['closedCapabilities'] == ['eobj-interact'] and r['eobjBasis'] == 'area-only' and not r['questBattles'] and not r['instanceContent']],
     draftsOnly=[r['id'] for r in cands],
     onlyTerritoryBlocked=[dict(id=r['id'], name=r['name'], territories=r['unservedTerritories']) for r in inv if r['blockerKinds'] == ['territory-not-served']],
     notRegistered=[dict(id=r['id'], name=r['name'], blockerKinds=r['blockerKinds'], blockers=r['blockers']) for r in inv if not r['registrable']],

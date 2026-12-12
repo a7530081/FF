@@ -21,6 +21,7 @@ AKU = ROOT / "work/world-evidence-pack/v5-objects/aku_track_observations/catalog
 # (quest, BNpcBase, Level row) -> (BNpcName id, AkuTrack record ids cited)
 AKU_CLAIMS = {(65884, 166, 4074126): (1177, [14705873]), (65884, 1238, 4184413): (1177, [8326866]),
               (65904, 3566, 5589315): (3118, [54194345])}
+RETIRED = {66060: ("勞班緩衝地找勞班", (70058, 1006657)), 66211: ("沉溺海豚亭找巴德龍", (65781, 1000972)), 66718: ("喪靈鐘找斯拉佛伯恩", None)}
 RET = "retired variant (issuer ENpc 1034221 has no name and no Level row; ToDo asks to abandon and re-accept): never offer"
 errs, notes = [], []
 def bad(m): errs.append(m)
@@ -47,6 +48,7 @@ enpc = read_sheet(EXD, "ENpcResident", source_columns={0}).rows
 bnn = read_sheet(EXD, "BNpcName", source_columns={0}).rows
 level = read_sheet(EXD, "Level").rows            # Column0-2 position, Column5 Object, Column8 territory, Column9 type
 bnb_ids = set(read_sheet(EXD, "BNpcBase").rows)
+quest_sheet = read_sheet(EXD, "Quest", source_columns={0}).rows
 qtext = {}
 def text_rows(sub, nid):
     k = (sub, nid)
@@ -137,6 +139,14 @@ for ent in reg["quests"]:
     if RET in d["gates"]:
         if d0["issuer"]["enpcBaseId"] != 1034221 or (enpc.get(1034221) or {}).get("Column0"): bad(f"{q}: retired gate but issuer is not the unnamed 1034221")
         if any(x.get("Column5") == 1034221 for x in level.values()): bad(f"{q}: 1034221 has a Level row; retired-variant claim wrong")
+        frag, succ = RETIRED[q]
+        nid = d0["nativeId"]
+        t = text_rows(nid.split("_")[1][:3], nid).get(24) or {}
+        if t.get("Column0", "").split("_")[-2:] != ["TODO", "00"] or "本任務已經過調整" not in t.get("Column1", "") or frag not in t.get("Column1", ""):
+            bad(f"{q}: TODO_00 row 24 does not carry the retired notice / {frag}")
+        qs = [i for i, r in quest_sheet.items() if r.get("Column0") == quest_sheet[q]["Column0"] and i != q]
+        if qs != ([succ[0]] if succ else []): bad(f"{q}: same-name Quest rows {qs} != {succ}")
+        if succ and (defs.get(succ[0]) or {}).get("issuer", {}).get("enpcBaseId") != succ[1]: bad(f"{q}: successor issuer mismatch")
     # ---- one quest-battle prompt per interaction; chains after YesNo/Menu must be conditional
     owners = {}
     for s in d["steps"]:

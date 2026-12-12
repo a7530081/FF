@@ -1,0 +1,267 @@
+{
+ "schema": 1,
+ "lane": "e27-doh-CRP",
+ "questId": 65675,
+ "name": "蘊藏著力量",
+ "nativeId": "ClsWdk001_00139",
+ "level": 5,
+ "genre": "木工師任務",
+ "classLabel": {
+  "abbr": "CRP",
+  "classJobId": 8,
+  "sheetName": "木工師",
+  "note": "TC 7.3 ClassJob row 8 is named 木工師; the lane request said 刻木匠, which is not the sheet name. 'class:CRP' is this lane's own label (scope.py has no crafting family)."
+ },
+ "requirements": {
+  "previous": [
+   65741
+  ],
+  "previousJoin": "all",
+  "categoryName": "木工師",
+  "categoryId": 9,
+  "classJobLevel": 5,
+  "evidence": "MEASURED data/story/quests (client-sheet)"
+ },
+ "issuer": {
+  "id": 1000153,
+  "name": "貝亞坦",
+  "territoryId": 132
+ },
+ "receiver": {
+  "id": 1000153,
+  "name": "貝亞坦"
+ },
+ "npcs": [
+  {
+   "id": 1000153,
+   "name": "貝亞坦",
+   "placedTerritories": [
+    132
+   ],
+   "placed": true
+  }
+ ],
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "id": 1000153,
+     "name": "貝亞坦"
+    }
+   ],
+   "todos": [],
+   "trade": []
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "id": 1000153,
+     "name": "貝亞坦"
+    }
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "text": "將〔…〕交給貝亞坦",
+     "qty": 1
+    }
+   ],
+   "trade": [
+    {
+     "scriptSeq": "SEQ_FINISH",
+     "sheetSeq": 255,
+     "actorId": 1000153,
+     "actorBasis": "MEASURED hooks.GetListenItems condition p2 == ACTORk",
+     "actorDefine": "ACTOR0",
+     "items": [
+      {
+       "itemId": 2219,
+       "name": "楓木方盾",
+       "hqRequired": false,
+       "hqEvidence": "MEASURED client-lua-static data/story/scenes/65675.json hooks.GetListenItems arg 2",
+       "quantityNeeded": 3,
+       "quantityEvidence": "MEASURED hooks.GetTodoArgs max (filter ['NQ_AND_HQ'])",
+       "extraRaw": [],
+       "extraMeaning": null
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "itemRequirements": [
+  {
+   "seq": 255,
+   "actorId": 1000153,
+   "itemId": 2219,
+   "name": "楓木方盾",
+   "quantity": 3,
+   "hqRequired": false,
+   "hqEvidence": "MEASURED client-lua-static data/story/scenes/65675.json hooks.GetListenItems arg 2",
+   "quantityEvidence": "MEASURED hooks.GetTodoArgs max (filter ['NQ_AND_HQ'])",
+   "extraRaw": [],
+   "extraMeaning": null,
+   "recipes": [
+    {
+     "recipe": 1014,
+     "craftType": 0,
+     "craftName": "木工",
+     "classLevel": 5,
+     "amountResult": 1,
+     "canHq": true,
+     "ingredients": [
+      {
+       "item": 5361,
+       "name": "楓木木材",
+       "qty": 1
+      },
+      {
+       "item": 5091,
+       "name": "青銅鉚釘",
+       "qty": 2
+      },
+      {
+       "item": 4,
+       "name": "風之碎晶",
+       "qty": 1
+      },
+      {
+       "item": 3,
+       "name": "冰之碎晶",
+       "qty": 1
+      }
+     ],
+     "gateFields": {},
+     "codexSimple": true
+    }
+   ],
+   "gather": [],
+   "availabilityInLocalSheets": "craftable (木工)"
+  }
+ ],
+ "sceneDispatch": {
+  "f1Measured": [],
+  "candidatesInferred": [
+   {
+    "seq": 0,
+    "actor": 1000153,
+    "kind": "offer",
+    "stepType": null,
+    "head": 0,
+    "scenes": [
+     0,
+     1
+    ],
+    "confidence": "structure",
+    "basis": [
+     "structure:offer",
+     "join:speaker-name"
+    ]
+   },
+   {
+    "seq": 255,
+    "actor": 1000153,
+    "kind": "npc",
+    "stepType": "report",
+    "head": 2,
+    "scenes": [
+     2,
+     3
+    ],
+    "confidence": "structure",
+    "basis": [
+     "structure:reward",
+     "join:speaker-name"
+    ]
+   }
+  ],
+  "note": "f1Measured wins where present; candidatesInferred = work/lane-scenes scene_mapper.map_quest run in scratch on records built by work/quest-data build_record (not re-derived by the checker)"
+ },
+ "rewards": {
+  "gil": 194,
+  "expFactor": 410,
+  "items": [
+   {
+    "itemId": 2328,
+    "name": "業餘羊角錘",
+    "count": 1,
+    "stain": 0
+   }
+  ],
+  "optionalItems": [
+   {
+    "itemId": 2652,
+    "name": "草布頭巾",
+    "count": 1,
+    "hq": false
+   },
+   {
+    "itemId": 3309,
+    "name": "草布褲襪",
+    "count": 1,
+    "hq": false
+   },
+   {
+    "itemId": 3763,
+    "name": "楓木木鞋",
+    "count": 1,
+    "hq": false
+   },
+   {
+    "itemId": 5823,
+    "name": "亞拉戈錫幣",
+    "count": 3,
+    "hq": false
+   }
+  ],
+  "action": null,
+  "systemUnlocks": [],
+  "evidence": "MEASURED data/story quest rewards / questParams"
+ },
+ "capabilitiesNeeded": [
+  "hand-over"
+ ],
+ "blockers": [
+  {
+   "code": "class-model-no-crp",
+   "label": "MEASURED",
+   "detail": "ClientQuests.ClassJobIds has no CRP and CategoryJobs has no 木工師 (an unknown category does not restrict): AcceptBlock would admit any job",
+   "evidence": "src/Reimagined.Runs/ClientQuests.cs ClassJobIds / CategoryJobs / AcceptBlock"
+  },
+  {
+   "code": "prerequisite-chain-closed",
+   "label": "MEASURED",
+   "detail": "65720 (guild join) is not reachable: no CRP row in guild-join-results.json, not in playable.json",
+   "evidence": "data/original-client/quests/guild-join-results.json classes ['ACN', 'ARC', 'CNJ', 'GLA', 'LNC', 'MRD', 'PGL', 'ROG', 'THM']"
+  },
+  {
+   "code": "hand-over-no-inventory",
+   "label": "MEASURED",
+   "detail": "QuestRules/ClientQuests.HandOver advances on the NPC only: no item id, quantity or HQ check and nothing is removed (its comment: items are EventItems); these quests hand over real crafted Item rows",
+   "evidence": "ClientQuests.cs HandOver"
+  },
+  {
+   "code": "no-item-source",
+   "label": "MEASURED",
+   "detail": "the player cannot hold the required crafted item: no crafting or gathering flow is served (CraftingRules/GatheringRules are unmerged Codex proposals, default-off, no front entry)",
+   "evidence": "work/codex/systems/handoff/apply-order.md rows 6 and 8 (no front wiring); src has no CraftingRules.cs"
+  }
+ ],
+ "registrable": false,
+ "registrableWhy": [
+  "class-model-no-crp",
+  "prerequisite-chain-closed",
+  "hand-over-no-inventory",
+  "no-item-source"
+ ],
+ "sources": [
+  "data/story/quests/quests/65675.json",
+  "data/story/scenes/65675.json",
+  "data/story/jobquests/CRP.json",
+  "TC sheets Item/Recipe/Gathering*/ClassJob"
+ ]
+}

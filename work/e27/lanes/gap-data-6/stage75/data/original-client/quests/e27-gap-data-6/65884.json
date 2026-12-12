@@ -1,0 +1,795 @@
+{
+ "schema": "e27-gap-data-6-quest/1",
+ "questId": 65884,
+ "name": "凋零之危",
+ "nativeId": "ClsThm100_00348",
+ "kind": "class",
+ "statusReason": "steps [1, 3, 5] are mapped by order alone (order-dp): measure in the client first；kill target BNpcBase 166 has no BNpcName；kill target BNpcBase 1238 has no BNpcName",
+ "baseDefinition": "data/original-client/quests/definitions-e25d.json",
+ "baseDefinitionSha256": "da0335a6b386b9216da26372dd54864b3e1443c9bd21c1dce9761f674d3732ea",
+ "closed": true,
+ "closedBecause": {
+  "capabilities": [
+   "eobj-interact",
+   "event-enemies",
+   "hand-over"
+  ],
+  "remainingGates": [
+   "steps [1, 3, 5] are mapped by order alone (order-dp): measure in the client first",
+   "event enemy BNpcBase 166: name inferred, spawn membership and trigger unverified",
+   "event enemy BNpcBase 1238: name inferred, spawn membership and trigger unverified"
+  ]
+ },
+ "gatesRemoved": [
+  "kill target BNpcBase 166 has no BNpcName",
+  "kill target BNpcBase 1238 has no BNpcName"
+ ],
+ "gatesAdded": [
+  "event enemy BNpcBase 166: name inferred, spawn membership and trigger unverified",
+  "event enemy BNpcBase 1238: name inferred, spawn membership and trigger unverified"
+ ],
+ "resolutions": [
+  {
+   "gate": "kill target BNpcBase 166 / 1238 has no BNpcName",
+   "status": "PARTLY",
+   "datum": "166 @ Level 4074126 and 1238 @ Level 4184413 -> BNpcName 1177 蜥蜴人破壞者; spawn membership and trigger stay OPEN",
+   "evidence": [
+    {
+     "label": "MEASURED",
+     "ref": "exd Level 4074126 Object 166 and 4184413 Object 1238, territory 145; exd BNpcName 1177 = '蜥蜴人破壞者'"
+    },
+    {
+     "label": "INFERRED",
+     "ref": "work/world-evidence-pack/v5-objects/aku_track_observations/catalogue/battle_npc_observations.jsonl.gz: base 166 nid 1177 record 14705873 0.0 m from Level 4074126; base 1238 nid 1177 record 8326866 0.0 m from Level 4184413 (global capture). Base 166 is also an ambient base there (nid 245 蜥蜴人槍兵, 155 sightings; nid 259, 9)"
+    },
+    {
+     "label": "INFERRED",
+     "ref": "work/lane-mobdata/raw/mob.json Garland: 1238 pairs only with 1177 (zone 44); 166 pairs with 1177, 2155, 2300"
+    },
+    {
+     "label": "MEASURED",
+     "ref": "exd quest/003/ClsThm100_00348 row 4 (SEQ_04) '討伐蜥蜴人族' (no BNpcName quoted verbatim)"
+    },
+    {
+     "label": "OPEN",
+     "ref": "whether the pair spawns on the 裝甲運兵車 2001511 interaction, and the kill count"
+    }
+   ],
+   "live": "65884 seq 4 at 145 (~-354,-36,290): interact with 裝甲運兵車 2001511, read the displayed name of the spawns (expect 蜥蜴人破壞者) and whether both must die"
+  }
+ ],
+ "edits": [],
+ "definition": {
+  "questId": 65884,
+  "name": "凋零之危",
+  "nativeId": "ClsThm100_00348",
+  "level": 10,
+  "genre": "咒術士任務",
+  "groups": [
+   "class:THM-BLM"
+  ],
+  "requirements": {
+   "categoryName": "咒術士",
+   "categoryId": 8,
+   "startClassJobId": null,
+   "previous": [
+    65881,
+    65883
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1001708,
+   "name": "可可布奇",
+   "territoryId": 130,
+   "levelRow": 3994611,
+   "position": [
+    -250.347,
+    18.0,
+    80.904
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1001708,
+   "name": "可可布奇",
+   "territoryId": 130,
+   "levelRow": 3994611,
+   "position": [
+    -250.347,
+    18.0,
+    80.904
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1001708,
+      "name": "可可布奇",
+      "territoryId": 130,
+      "levelRow": 3994611,
+      "position": [
+       -250.347,
+       18.0,
+       80.904
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1001708,
+      "actorName": "可可布奇",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "咒術士行會會長可可布奇，想指導冒險者學習下一章節的《咒術的深淵》。"
+   },
+   {
+    "seq": 1,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1001710,
+      "name": "可可巴尼",
+      "territoryId": 130,
+      "levelRow": 3996617,
+      "position": [
+       -240.251,
+       18.8,
+       86.917
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 0,
+      "text": "和可可巴尼對話",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1001710,
+      "actorName": "可可巴尼",
+      "trigger": "talk",
+      "headScene": 1,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 1,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "向咒術士行會會長可可比格討教，學習咒術的深淵之「凋零之危」。"
+   },
+   {
+    "seq": 2,
+    "type": "kill",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 1,
+      "text": "討伐水蜥",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 8
+     }
+    ],
+    "kills": [
+     {
+      "bnpcNameId": 289,
+      "name": "水蜥",
+      "qty": 1,
+      "qtySource": "sheet ToDoQty",
+      "todoIndex": 1,
+      "counter": "UI8AL",
+      "bnpcBaseId": 160,
+      "nameEvidence": "INFERRED",
+      "spawnTerritories": [
+       141
+      ]
+     }
+    ],
+    "scenes": [],
+    "interactions": [],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "留心極性的變化，前往黑塵討伐8隻水蜥。"
+   },
+   {
+    "seq": 3,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1001710,
+      "name": "可可巴尼",
+      "territoryId": 130,
+      "levelRow": 3996617,
+      "position": [
+       -240.251,
+       18.8,
+       86.917
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 2,
+      "text": "和可可巴尼對話",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 2,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1001710,
+      "actorName": "可可巴尼",
+      "trigger": "talk",
+      "headScene": 2,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "成功討伐了水蜥。向咒術士行會的可可巴尼報告。"
+   },
+   {
+    "seq": 4,
+    "type": "kill",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 3,
+      "text": "調查裝甲運兵車 從蜥蜴人族身上得到蜥蜴人的鮮血",
+      "qty": 5,
+      "counter": "UI8AH",
+      "counterMax": 0
+     }
+    ],
+    "kills": [
+     {
+      "bnpcNameId": 1177,
+      "name": "蜥蜴人破壞者",
+      "qty": 0,
+      "qtySource": "script counter max (Lua GetTodoArgs)",
+      "todoIndex": 255,
+      "counter": null,
+      "eventEnemy": {
+       "levelRow": 4074126,
+       "placement": {
+        "levelId": 4074126,
+        "territoryId": 145,
+        "mapId": 22,
+        "position": [
+         -354.357,
+         -35.885,
+         289.591
+        ],
+        "yaw": -1.5912,
+        "radius": 6.0,
+        "levelType": 9,
+        "object": 166,
+        "eventId": 0
+       },
+       "evidence": "client-sheet listener (ToDo 255) + Level row"
+      },
+      "bnpcBaseId": 166,
+      "nameEvidence": "e27 gap-data-6: AkuTrack base 166 + name 1177 observed 0.0 m from Level 4074126 (record 14705873); TC BNpcName 1177 verbatim",
+      "spawnTerritories": [
+       145
+      ]
+     },
+     {
+      "bnpcNameId": 1177,
+      "name": "蜥蜴人破壞者",
+      "qty": 0,
+      "qtySource": "script counter max (Lua GetTodoArgs)",
+      "todoIndex": 255,
+      "counter": null,
+      "eventEnemy": {
+       "levelRow": 4184413,
+       "placement": {
+        "levelId": 4184413,
+        "territoryId": 145,
+        "mapId": 22,
+        "position": [
+         -351.208,
+         -35.731,
+         293.091
+        ],
+        "yaw": -2.0023,
+        "radius": 6.0,
+        "levelType": 9,
+        "object": 1238,
+        "eventId": 0
+       },
+       "evidence": "client-sheet listener (ToDo 255) + Level row"
+      },
+      "bnpcBaseId": 1238,
+      "nameEvidence": "e27 gap-data-6: AkuTrack base 1238 + name 1177 observed 0.0 m from Level 4184413 (record 8326866); TC BNpcName 1177 verbatim",
+      "spawnTerritories": [
+       145
+      ]
+     }
+    ],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 2001511,
+      "actorName": "裝甲運兵車",
+      "trigger": "interact-eobj",
+      "headScene": 3,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 3,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2001759,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 4,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 4,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2001511,
+      "name": "裝甲運兵車",
+      "territoryId": 145,
+      "levelRow": 4074125,
+      "position": [
+       -366.277,
+       -34.983,
+       293.58
+      ],
+      "radius": 1.0,
+      "evidence": "client-sheet"
+     },
+     {
+      "eobjId": 2001759,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [],
+    "journalText": "聽說蜥蜴人族奪走了乙太藥運輸箱。首先前往枯骨的南邊，調查裝甲運兵車，並討伐蜥蜴人族，獲取蜥蜴人的鮮血。"
+   },
+   {
+    "seq": 5,
+    "type": "interact-eobj",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 4,
+      "text": "調查裝甲運兵車 獲取乙太藥運輸箱",
+      "qty": 1,
+      "counter": "UI8AH",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 2001498,
+      "actorName": "裝甲運兵車",
+      "trigger": "interact-eobj",
+      "headScene": 5,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 5,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 2001759,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 10,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 10,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2001498,
+      "name": "裝甲運兵車",
+      "territoryId": 145,
+      "levelRow": 4074124,
+      "position": [
+       -366.277,
+       -34.983,
+       293.58
+      ],
+      "radius": 1.0,
+      "evidence": "client-sheet"
+     },
+     {
+      "eobjId": 2001759,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [
+     {
+      "todoIndex": 4,
+      "rows": [
+       {
+        "levelId": 4074124,
+        "territoryId": 145,
+        "position": [
+         -366.277,
+         -34.983,
+         293.58
+        ],
+        "radius": 1.0,
+        "levelType": 45,
+        "object": 2001498
+       }
+      ]
+     }
+    ],
+    "journalText": "調查裝甲運兵車，獲取乙太藥運輸箱。"
+   },
+   {
+    "seq": 6,
+    "type": "deliver-item",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1001710,
+      "name": "可可巴尼",
+      "territoryId": 130,
+      "levelRow": 3996617,
+      "position": [
+       -240.251,
+       18.8,
+       86.917
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 5,
+      "text": "將乙太藥運輸箱和蜥蜴人的鮮血交給咒術士行會的可可巴尼",
+      "qty": 1,
+      "counter": "UI8AH",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1001710,
+      "actorName": "可可巴尼",
+      "trigger": "talk",
+      "headScene": 11,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 11,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 12,
+        "playAfter": 11,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": true,
+      "tradeItems": [
+       {
+        "define": "ITEM0",
+        "eventItemId": 2000417,
+        "name": "蜥蜴人的鮮血"
+       },
+       {
+        "define": "ITEM1",
+        "eventItemId": 2000416,
+        "name": "乙太藥運輸箱"
+       }
+      ],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 2001759,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 15,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 15,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2001759,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [],
+    "journalText": "獲得了乙太藥運輸箱。向咒術士行會的可可巴尼報告。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1001708,
+      "name": "可可布奇",
+      "territoryId": 130,
+      "levelRow": 3994611,
+      "position": [
+       -250.347,
+       18.0,
+       80.904
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 6,
+      "text": "和可可布奇對話",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 16,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1001708,
+      "actorName": "可可布奇",
+      "trigger": "talk",
+      "headScene": 16,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 16,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "去和可可布奇談談。"
+   }
+  ],
+  "rewards": {
+   "gil": 0,
+   "expFactor": 400,
+   "expAmount": null,
+   "items": [
+    {
+     "itemId": 2057,
+     "name": "紅銅咒杖",
+     "count": 1
+    }
+   ],
+   "optionalItems": [
+    {
+     "itemId": 3015,
+     "name": "業餘厚袍",
+     "count": 1
+    },
+    {
+     "itemId": 2661,
+     "name": "業餘兜帽",
+     "count": 1
+    },
+    {
+     "itemId": 3538,
+     "name": "草布禮服手套",
+     "count": 1
+    },
+    {
+     "itemId": 3769,
+     "name": "業餘鴨嘴靴",
+     "count": 1
+    },
+    {
+     "itemId": 5824,
+     "name": "亞拉戈銅幣",
+     "count": 2
+    }
+   ],
+   "systemRewards": [
+    {
+     "questRewardOtherId": 6,
+     "name": "妖怪大辭典",
+     "icon": 26995,
+     "label": "client-sheet"
+    }
+   ],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": "incomplete",
+  "clientEvidenceComplete": false,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [
+   "eobj-interact",
+   "event-enemies",
+   "hand-over"
+  ],
+  "tier": "C",
+  "sceneMapFile": "scenes/65884.json",
+  "sceneSchema": 2,
+  "gates": [
+   "steps [1, 3, 5] are mapped by order alone (order-dp): measure in the client first",
+   "event enemy BNpcBase 166: name inferred, spawn membership and trigger unverified",
+   "event enemy BNpcBase 1238: name inferred, spawn membership and trigger unverified"
+  ]
+ }
+}

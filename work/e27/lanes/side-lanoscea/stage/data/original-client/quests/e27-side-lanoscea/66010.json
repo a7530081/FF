@@ -1,0 +1,225 @@
+{
+ "questId": 66010,
+ "name": "以拳交心",
+ "nativeId": "SubSea062_00474",
+ "level": 5,
+ "genre": "支線任務：拉諾西亞",
+ "groups": [
+  "side:side"
+ ],
+ "requirements": {
+  "categoryName": "所有職業",
+  "categoryId": 1,
+  "startClassJobId": null,
+  "previous": [
+   66002
+  ],
+  "previousJoin": "all",
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1002634,
+  "name": "康瑪爾",
+  "territoryId": 134,
+  "levelRow": 3925189,
+  "position": [
+   173.449,
+   96.108,
+   -218.519
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1002632,
+  "name": "威達洛夫",
+  "territoryId": 134,
+  "levelRow": 3908955,
+  "position": [
+   2.518,
+   57.755,
+   -292.805
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1002634,
+     "name": "康瑪爾",
+     "territoryId": 134,
+     "levelRow": 3925189,
+     "position": [
+      173.449,
+      96.108,
+      -218.519
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": true,
+     "accepted": true,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1002634,
+     "actorName": "康瑪爾",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "盛夏農莊的康瑪爾需要找人去送高級治療劑。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1002632,
+     "name": "威達洛夫",
+     "territoryId": 134,
+     "levelRow": 3908955,
+     "position": [
+      2.518,
+      57.755,
+      -292.805
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "text": "將〔…〕交給威達洛夫",
+     "qty": 1,
+     "counter": null,
+     "counterMax": null
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 100,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "completed": true
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1002632,
+     "actorName": "威達洛夫",
+     "trigger": "talk",
+     "headScene": 100,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 100,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "開墾者小倉聚集著當過海盜的農夫，經常有人在這裡打架鬥毆。因此，醫治傷病所必須的常備藥被用光了。將〔…〕交給在開墾者小倉的威達洛夫。"
+  }
+ ],
+ "rewards": {
+  "gil": 128,
+  "expFactor": 50,
+  "expAmount": 175,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet",
+  "expAmountLabel": "INFERRED: floor(ExpFactor*ScaledQuestXP(Lq)*QuestExpModifier(Lq)/100), tables data/original-client/quests/quest-exp.json (community formula shape over TC ParamGrow columns), Lq=ClassJobLevel[0]=5"
+ },
+ "sceneDispatch": "structure",
+ "clientEvidenceComplete": true,
+ "routeOrder": null,
+ "questBattles": [],
+ "instances": [],
+ "capabilities": [],
+ "tier": "A",
+ "sceneMapFile": "e27-side-lanoscea/scenes/66010.json",
+ "sceneSchema": 2,
+ "gates": [],
+ "e27SideLanoscea": {
+  "schema": "e27-side-lanoscea-definition/1",
+  "lane": "side-lanoscea",
+  "kind": "side",
+  "hub": {
+   "territoryId": 134,
+   "territoryName": "中拉諾西亞",
+   "placeName": "中拉諾西亞",
+   "label": "MEASURED: issuer territory = Level sheet row of the issuer ENpc (data/story/quests-index.json); placeName = Quest.PlaceName, verbatim"
+  },
+  "status": "register",
+  "blockers": [],
+  "previous": [
+   {
+    "questId": 66002,
+    "name": "倒賣的疑惑",
+    "where": "defined-e25d-not-playable"
+   }
+  ],
+  "previousJoin": "all",
+  "rewardsSheet": {
+   "gil": 128,
+   "expFactor": 50,
+   "expFactorLabel": "MEASURED client-sheet Quest.ExpFactor",
+   "expOriginal": 175,
+   "expOriginalLabel": "INFERRED: floor(ExpFactor*ScaledQuestXP(Lq)*QuestExpModifier(Lq)/100), tables data/original-client/quests/quest-exp.json (community formula shape over TC ParamGrow columns), Lq=ClassJobLevel[0]=5",
+   "items": [],
+   "optionalItems": [],
+   "itemRewardType": 1,
+   "label": "MEASURED client-sheet Quest GilReward / Reward[n] / ItemCountReward[n] / OptionalItemReward[n]; item names via Item sheet"
+  },
+  "sheetColumnsNonZero": {
+   "ItemRewardType": 1
+  },
+  "classJobCategory": {
+   "id": 1,
+   "name": "所有職業"
+  },
+  "sceneMapLabel": "INFERRED: lane-scenes mapper (validated on MSQ/class only) run on this quest; no client observation",
+  "inventoryRow": {
+   "genre": "支線任務：拉諾西亞",
+   "section": "支線任務",
+   "category": "拉諾西亞支線任務"
+  }
+ }
+}

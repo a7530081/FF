@@ -1,0 +1,18 @@
+{
+ "schema": "e27-register/1",
+ "lane": "c5-hw-currents",
+ "status": "inert: no code reads these files until the integrator wires them (see HOOKS.md; every hook is default-off)",
+ "data": [
+  {"path": "data/original-client/e27-hw-currents/hw-currents.json", "use": "Heavensward (ExVersion 1) aether-current table per AetherCurrentCompFlgSet 1-6 (territories 397-402): 30 quest currents (quest id, TC name, Quest.Expansion, journal genre, ownership) and 20 field currents (EObj 風脈泉 + Level row + world XYZ); plus the ARR set-19 facts (zone-gate quest 70058 vs mount-gate quest 66060)"}
+ ],
+ "checks": [
+  {"cmd": "REPO_ROOT=. python -I -B -X utf8 data/original-client/e27-hw-currents/check_hw_currents.py", "expect": "OK 106 checks"}
+ ],
+ "sharedListsNotEdited": ["data/original-client/travel/flight.json", "data/original-client/travel/flight-e17.json", "data/original-client/travel/territories.json", "src/Reimagined.Runs/ClientTravel.cs", "work/original-client-run/flight_front.py"],
+ "hooks": "data/original-client/e27-hw-currents/HOOKS.md",
+ "notRegistered": [
+  {"item": "HW flight milestones (sets 1-6)", "reason": "territories 397-402 are not in travel/territories.json and have no npcs/spawns files; the zones are not served, so no unlock can be exercised"},
+  {"item": "field-current attune handler", "reason": "no EObj interaction capability for 風脈泉 exists; client behaviour of the interaction is unmeasured"},
+  {"item": "20 side-quest currents", "reason": "no lane or data file defines those 20 quests; they are decoded scripts only (data/story/quests/quests/<id>.json)"}
+ ]
+}

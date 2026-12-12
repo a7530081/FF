@@ -1,0 +1,1827 @@
+{
+ "schema": "e27-open-chocobo/unlock-quests/1",
+ "enabled": false,
+ "quests": [
+  {
+   "questId": 66236,
+   "name": "我的專屬陸行鳥（雙蛇黨）",
+   "nativeId": "SubFst120_00700",
+   "level": 20,
+   "label": "MEASURED (TC Quest sheet)",
+   "grandCompany": 2,
+   "grandCompanyRank": null,
+   "mountRequired": false,
+   "previousQuests": [],
+   "previousQuestJoin": 1,
+   "questLock": [
+    66237,
+    66238
+   ],
+   "questLockJoin": 2,
+   "issuer": {
+    "enpc": 1000168,
+    "name": "沃爾賽勒",
+    "levelRow": 1141151,
+    "territory": 132,
+    "position": [
+     -75.481,
+     -0.501,
+     -5.07
+    ],
+    "type": 8,
+    "object": 1000168
+   },
+   "target": {
+    "enpc": 1000136,
+    "name": "辛格爾"
+   },
+   "placeName": "格里達尼亞",
+   "rewardItems": [
+    {
+     "itemId": 6001,
+     "name": "陸行鳥笛"
+    }
+   ],
+   "systemRewardOther": [
+    17
+   ],
+   "expFactor": 100,
+   "scriptInstructions": [
+    {
+     "instruction": "ACTOR0",
+     "arg": 1000168
+    },
+    {
+     "instruction": "ACTOR1",
+     "arg": 1000136
+    },
+    {
+     "instruction": "RITEM0",
+     "arg": 6018
+    },
+    {
+     "instruction": "ACTOR2",
+     "arg": 1006001
+    },
+    {
+     "instruction": "NCUT0",
+     "arg": 237
+    },
+    {
+     "instruction": "HOW_TO_CHOCOBO",
+     "arg": 85
+    }
+   ],
+   "todo": [
+    {
+     "index": 0,
+     "completeSeq": 1,
+     "locationRow": 1141052,
+     "location": {
+      "levelRow": 1141052,
+      "territory": 132,
+      "position": [
+       32.322,
+       -0.05,
+       70.316
+      ],
+      "type": 8,
+      "object": 1000136
+     }
+    },
+    {
+     "index": 1,
+     "completeSeq": 2,
+     "locationRow": 4165417,
+     "location": {
+      "levelRow": 4165417,
+      "territory": 132,
+      "position": [
+       35.4,
+       -0.899,
+       67.559
+      ],
+      "type": 8,
+      "object": 1006001
+     }
+    },
+    {
+     "index": 2,
+     "completeSeq": 255,
+     "locationRow": 1141052,
+     "location": {
+      "levelRow": 1141052,
+      "territory": 132,
+      "position": [
+       32.322,
+       -0.05,
+       70.316
+      ],
+      "type": 8,
+      "object": 1000136
+     }
+    }
+   ],
+   "texts": {
+    "TEXT_SUBFST120_00700_SEQ_00": "沃爾賽勒大牙佐想要教給冒險者如何獲得專屬陸行鳥。",
+    "TEXT_SUBFST120_00700_SEQ_01": "用軍票和補給負責人交換〔…〕，再交給陸行鳥廄的辛格爾就能獲得專屬陸行鳥了。努力收集軍票。",
+    "TEXT_SUBFST120_00700_SEQ_02": "辛格爾牽來了專屬陸行鳥。給陸行鳥取個好聽的名字。",
+    "TEXT_SUBFST120_00700_SEQ_03": "給陸行鳥取了〔…〕這個名字。和辛格爾談談。",
+    "TEXT_SUBFST120_00700_SEQ_04": "和辛格爾進行了交談，成功辦完了手續，領取了陸行鳥。今後的旅途將有〔…〕為伴。",
+    "TEXT_SUBFST120_00700_TODO_00": "將〔…〕交給辛格爾",
+    "TEXT_SUBFST120_00700_TODO_01": "給陸行鳥取名字",
+    "TEXT_SUBFST120_00700_TODO_02": "和辛格爾對話"
+   },
+   "inRepo": {
+    "definitions-e25d": true,
+    "playable.json": false,
+    "blockedReasons": [
+     "not an MSQ or class/job quest (groups ['unlock:mounts'])",
+     "grand company requirement",
+     "steps [2] are mapped by order alone (order-dp): measure in the client first"
+    ],
+    "capabilities": [
+     "hand-over"
+    ]
+   },
+   "handOverItem": {
+    "itemId": 6018,
+    "name": "雙蛇黨陸行鳥券",
+    "label": "MEASURED (Quest script RITEM0 -> Item); step text SEQ_01 (66236-38) says it is exchanged for 軍票 at the supply officer then handed to the stable NPC"
+   },
+   "cutsceneNCUT0": 237,
+   "sceneMap": {
+    "label": "DERIVED (scenes/66236.json, alignment INFERRED)",
+    "readiness": {
+     "stepsWithoutMapping": [],
+     "stepsWithOrderDpOnly": [
+      2
+     ],
+     "mappedForPlay": false,
+     "mappedButUnconfirmed": true
+    },
+    "unusedScenes": [
+     {
+      "scene": 2,
+      "role": "cutscene"
+     }
+    ],
+    "interactions": [
+     {
+      "seq": 0,
+      "actor": 1000168,
+      "name": "沃爾賽勒",
+      "confidence": "structure",
+      "scenes": [
+       {
+        "scene": 0,
+        "role": "offer",
+        "talkLines": 4
+       }
+      ],
+      "tradeItems": []
+     },
+     {
+      "seq": 1,
+      "actor": 1000136,
+      "name": "辛格爾",
+      "confidence": "structure",
+      "scenes": [
+       {
+        "scene": 1,
+        "role": "item-hand-over",
+        "talkLines": 2
+       }
+      ],
+      "tradeItems": [
+       {
+        "define": "ITEM0",
+        "eventItemId": null,
+        "name": null
+       }
+      ]
+     },
+     {
+      "seq": 1,
+      "actor": 1000168,
+      "name": "沃爾賽勒",
+      "confidence": "order-dp",
+      "scenes": [
+       {
+        "scene": 3,
+        "role": "talk",
+        "talkLines": 1
+       }
+      ],
+      "tradeItems": []
+     },
+     {
+      "seq": 2,
+      "actor": 1006001,
+      "name": "陸行鳥",
+      "confidence": "order-dp",
+      "scenes": [
+       {
+        "scene": 4,
+        "role": "talk",
+        "talkLines": 2
+       }
+      ],
+      "tradeItems": []
+     },
+     {
+      "seq": 2,
+      "actor": 1000136,
+      "name": "辛格爾",
+      "confidence": "order-dp",
+      "scenes": [
+       {
+        "scene": 5,
+        "role": "talk",
+        "talkLines": 1
+       }
+      ],
+      "tradeItems": []
+     },
+     {
+      "seq": 255,
+      "actor": 1000136,
+      "name": "辛格爾",
+      "confidence": "structure",
+      "scenes": [
+       {
+        "scene": 6,
+        "role": "reward",
+        "talkLines": 5
+       }
+      ],
+      "tradeItems": []
+     }
+    ]
+   }
+  },
+  {
+   "questId": 66237,
+   "name": "我的專屬陸行鳥（黑渦團）",
+   "nativeId": "SubSea910_00701",
+   "level": 20,
+   "label": "MEASURED (TC Quest sheet)",
+   "grandCompany": 1,
+   "grandCompanyRank": null,
+   "mountRequired": false,
+   "previousQuests": [],
+   "previousQuestJoin": 1,
+   "questLock": [
+    66236,
+    66238
+   ],
+   "questLockJoin": 2,
+   "issuer": {
+    "enpc": 1003281,
+    "name": "爾・阿夏",
+    "levelRow": 4101423,
+    "territory": 128,
+    "position": [
+     97.52,
+     40.238,
+     81.132
+    ],
+    "type": 8,
+    "object": 1003281
+   },
+   "target": {
+    "enpc": 1001027,
+    "name": "弗雷蓋姆"
+   },
+   "placeName": "利姆薩・羅敏薩",
+   "rewardItems": [
+    {
+     "itemId": 6001,
+     "name": "陸行鳥笛"
+    }
+   ],
+   "systemRewardOther": [
+    17
+   ],
+   "expFactor": 100,
+   "scriptInstructions": [
+    {
+     "instruction": "ACTOR0",
+     "arg": 1003281
+    },
+    {
+     "instruction": "ACTOR1",
+     "arg": 1001027
+    },
+    {
+     "instruction": "RITEM0",
+     "arg": 6017
+    },
+    {
+     "instruction": "ACTOR2",
+     "arg": 1006002
+    },
+    {
+     "instruction": "NCUT0",
+     "arg": 239
+    },
+    {
+     "instruction": "HOW_TO_CHOCOBO",
+     "arg": 85
+    }
+   ],
+   "todo": [
+    {
+     "index": 0,
+     "completeSeq": 1,
+     "locationRow": 4054927,
+     "location": {
+      "levelRow": 4054927,
+      "territory": 129,
+      "position": [
+       45.823,
+       19.974,
+       -8.098
+      ],
+      "type": 8,
+      "object": 1001027
+     }
+    },
+    {
+     "index": 1,
+     "completeSeq": 2,
+     "locationRow": 4165581,
+     "location": {
+      "levelRow": 4165581,
+      "territory": 129,
+      "position": [
+       49.594,
+       20.0,
+       -5.705
+      ],
+      "type": 8,
+      "object": 1006002
+     }
+    },
+    {
+     "index": 2,
+     "completeSeq": 255,
+     "locationRow": 4054927,
+     "location": {
+      "levelRow": 4054927,
+      "territory": 129,
+      "position": [
+       45.823,
+       19.974,
+       -8.098
+      ],
+      "type": 8,
+      "object": 1001027
+     }
+    }
+   ],
+   "texts": {
+    "TEXT_SUBSEA910_00701_SEQ_00": "爾・阿夏・里奇大甲佐想要教給冒險者如何獲得專屬陸行鳥。",
+    "TEXT_SUBSEA910_00701_SEQ_01": "用軍票和補給負責人交換〔…〕，再交給陸行鳥廄的弗雷蓋姆就能獲得專屬陸行鳥了。努力收集軍票。",
+    "TEXT_SUBSEA910_00701_SEQ_02": "弗雷蓋姆牽來了專屬陸行鳥。給陸行鳥取個好聽的名字。",
+    "TEXT_SUBSEA910_00701_SEQ_03": "給陸行鳥取了〔…〕這個名字。和弗雷蓋姆談談。",
+    "TEXT_SUBSEA910_00701_SEQ_04": "和弗雷蓋姆進行了交談，成功辦完了手續，領取了陸行鳥。今後的旅途將有〔…〕為伴。",
+    "TEXT_SUBSEA910_00701_TODO_00": "將〔…〕交給弗雷蓋姆",
+    "TEXT_SUBSEA910_00701_TODO_01": "給陸行鳥取名字",
+    "TEXT_SUBSEA910_00701_TODO_02": "和弗雷蓋姆對話"
+   },
+   "inRepo": {
+    "definitions-e25d": true,
+    "playable.json": false,
+    "blockedReasons": [
+     "not an MSQ or class/job quest (groups ['unlock:mounts'])",
+     "grand company requirement",
+     "steps [2] are mapped by order alone (order-dp): measure in the client first"
+    ],
+    "capabilities": [
+     "hand-over"
+    ]
+   },
+   "handOverItem": {
+    "itemId": 6017,
+    "name": "黑渦團陸行鳥券",
+    "label": "MEASURED (Quest script RITEM0 -> Item); step text SEQ_01 (66236-38) says it is exchanged for 軍票 at the supply officer then handed to the stable NPC"
+   },
+   "cutsceneNCUT0": 239,
+   "sceneMap": {
+    "label": "DERIVED (scenes/66237.json, alignment INFERRED)",
+    "readiness": {
+     "stepsWithoutMapping": [],
+     "stepsWithOrderDpOnly": [
+      2
+     ],
+     "mappedForPlay": false,
+     "mappedButUnconfirmed": true
+    },
+    "unusedScenes": [
+     {
+      "scene": 2,
+      "role": "cutscene"
+     }
+    ],
+    "interactions": [
+     {
+      "seq": 0,
+      "actor": 1003281,
+      "name": "爾・阿夏",
+      "confidence": "structure",
+      "scenes": [
+       {
+        "scene": 0,
+        "role": "offer",
+        "talkLines": 4
+       }
+      ],
+      "tradeItems": []
+     },
+     {
+      "seq": 1,
+      "actor": 1001027,
+      "name": "弗雷蓋姆",
+      "confidence": "structure",
+      "scenes": [
+       {
+        "scene": 1,
+        "role": "item-hand-over",
+        "talkLines": 2
+       }
+      ],
+      "tradeItems": [
+       {
+        "define": "ITEM0",
+        "eventItemId": null,
+        "name": null
+       }
+      ]
+     },
+     {
+      "seq": 1,
+      "actor": 1003281,
+      "name": "爾・阿夏",
+      "confidence": "order-dp",
+      "scenes": [
+       {
+        "scene": 3,
+        "role": "talk",
+        "talkLines": 1
+       }
+      ],
+      "tradeItems": []
+     },
+     {
+      "seq": 2,
+      "actor": 1006002,
+      "name": "陸行鳥",
+      "confidence": "order-dp",
+      "scenes": [
+       {
+        "scene": 4,
+        "role": "talk",
+        "talkLines": 2
+       }
+      ],
+      "tradeItems": []
+     },
+     {
+      "seq": 2,
+      "actor": 1001027,
+      "name": "弗雷蓋姆",
+      "confidence": "order-dp",
+      "scenes": [
+       {
+        "scene": 5,
+        "role": "talk",
+        "talkLines": 1
+       }
+      ],
+      "tradeItems": []
+     },
+     {
+      "seq": 255,
+      "actor": 1001027,
+      "name": "弗雷蓋姆",
+      "confidence": "structure",
+      "scenes": [
+       {
+        "scene": 6,
+        "role": "reward",
+        "talkLines": 5
+       }
+      ],
+      "tradeItems": []
+     }
+    ]
+   }
+  },
+  {
+   "questId": 66238,
+   "name": "我的專屬陸行鳥（不滅隊）",
+   "nativeId": "SubWil160_00702",
+   "level": 20,
+   "label": "MEASURED (TC Quest sheet)",
+   "grandCompany": 3,
+   "grandCompanyRank": null,
+   "mountRequired": false,
+   "previousQuests": [],
+   "previousQuestJoin": 1,
+   "questLock": [
+    66236,
+    66237
+   ],
+   "questLockJoin": 2,
+   "issuer": {
+    "enpc": 1004576,
+    "name": "斯威夫特",
+    "levelRow": 4101490,
+    "territory": 130,
+    "position": [
+     -141.637,
+     4.1,
+     -114.663
+    ],
+    "type": 8,
+    "object": 1004576
+   },
+   "target": {
+    "enpc": 1001978,
+    "name": "米米古恩"
+   },
+   "placeName": "烏爾達哈",
+   "rewardItems": [
+    {
+     "itemId": 6001,
+     "name": "陸行鳥笛"
+    }
+   ],
+   "systemRewardOther": [
+    17
+   ],
+   "expFactor": 100,
+   "scriptInstructions": [
+    {
+     "instruction": "ACTOR0",
+     "arg": 1004576
+    },
+    {
+     "instruction": "ACTOR1",
+     "arg": 1001978
+    },
+    {
+     "instruction": "RITEM0",
+     "arg": 6019
+    },
+    {
+     "instruction": "ACTOR2",
+     "arg": 1006003
+    },
+    {
+     "instruction": "NCUT0",
+     "arg": 238
+    },
+    {
+     "instruction": "HOW_TO_CHOCOBO",
+     "arg": 85
+    }
+   ],
+   "todo": [
+    {
+     "index": 0,
+     "completeSeq": 1,
+     "locationRow": 3643138,
+     "location": {
+      "levelRow": 3643138,
+      "territory": 130,
+      "position": [
+       55.36,
+       4.124,
+       -143.899
+      ],
+      "type": 8,
+      "object": 1001978
+     }
+    },
+    {
+     "index": 1,
+     "completeSeq": 2,
+     "locationRow": 4165549,
+     "location": {
+      "levelRow": 4165549,
+      "territory": 130,
+      "position": [
+       51.647,
+       3.981,
+       -142.202
+      ],
+      "type": 8,
+      "object": 1006003
+     }
+    },
+    {
+     "index": 2,
+     "completeSeq": 255,
+     "locationRow": 3643138,
+     "location": {
+      "levelRow": 3643138,
+      "territory": 130,
+      "position": [
+       55.36,
+       4.124,
+       -143.899
+      ],
+      "type": 8,
+      "object": 1001978
+     }
+    }
+   ],
+   "texts": {
+    "TEXT_SUBWIL160_00702_SEQ_00": "斯威夫特大鬥佐想要教給冒險者如何獲得專屬陸行鳥。",
+    "TEXT_SUBWIL160_00702_SEQ_01": "用軍票和補給負責人交換〔…〕，再交給陸行鳥廄的米米古恩就能獲得專屬陸行鳥了。努力收集軍票。",
+    "TEXT_SUBWIL160_00702_SEQ_02": "米米古恩牽來了專屬陸行鳥。給陸行鳥取個好聽的名字。",
+    "TEXT_SUBWIL160_00702_SEQ_03": "給陸行鳥取了〔…〕這個名字。和米米古恩談談。",
+    "TEXT_SUBWIL160_00702_SEQ_04": "和米米古恩進行了交談，成功辦完了手續，領取了陸行鳥。今後的旅途將有〔…〕為伴。",
+    "TEXT_SUBWIL160_00702_TODO_00": "將〔…〕交給米米古恩",
+    "TEXT_SUBWIL160_00702_TODO_01": "給陸行鳥取名字",
+    "TEXT_SUBWIL160_00702_TODO_02": "和米米古恩對話"
+   },
+   "inRepo": {
+    "definitions-e25d": true,
+    "playable.json": false,
+    "blockedReasons": [
+     "not an MSQ or class/job quest (groups ['unlock:mounts'])",
+     "grand company requirement",
+     "steps [2] are mapped by order alone (order-dp): measure in the client first"
+    ],
+    "capabilities": [
+     "hand-over"
+    ]
+   },
+   "handOverItem": {
+    "itemId": 6019,
+    "name": "不滅隊陸行鳥券",
+    "label": "MEASURED (Quest script RITEM0 -> Item); step text SEQ_01 (66236-38) says it is exchanged for 軍票 at the supply officer then handed to the stable NPC"
+   },
+   "cutsceneNCUT0": 238,
+   "sceneMap": {
+    "label": "DERIVED (scenes/66238.json, alignment INFERRED)",
+    "readiness": {
+     "stepsWithoutMapping": [],
+     "stepsWithOrderDpOnly": [
+      2
+     ],
+     "mappedForPlay": false,
+     "mappedButUnconfirmed": true
+    },
+    "unusedScenes": [
+     {
+      "scene": 2,
+      "role": "cutscene"
+     }
+    ],
+    "interactions": [
+     {
+      "seq": 0,
+      "actor": 1004576,
+      "name": "斯威夫特",
+      "confidence": "structure",
+      "scenes": [
+       {
+        "scene": 0,
+        "role": "offer",
+        "talkLines": 4
+       }
+      ],
+      "tradeItems": []
+     },
+     {
+      "seq": 1,
+      "actor": 1001978,
+      "name": "米米古恩",
+      "confidence": "structure",
+      "scenes": [
+       {
+        "scene": 1,
+        "role": "item-hand-over",
+        "talkLines": 2
+       }
+      ],
+      "tradeItems": [
+       {
+        "define": "ITEM0",
+        "eventItemId": null,
+        "name": null
+       }
+      ]
+     },
+     {
+      "seq": 1,
+      "actor": 1004576,
+      "name": "斯威夫特",
+      "confidence": "order-dp",
+      "scenes": [
+       {
+        "scene": 3,
+        "role": "talk",
+        "talkLines": 1
+       }
+      ],
+      "tradeItems": []
+     },
+     {
+      "seq": 2,
+      "actor": 1006003,
+      "name": "陸行鳥",
+      "confidence": "order-dp",
+      "scenes": [
+       {
+        "scene": 4,
+        "role": "talk",
+        "talkLines": 2
+       }
+      ],
+      "tradeItems": []
+     },
+     {
+      "seq": 2,
+      "actor": 1001978,
+      "name": "米米古恩",
+      "confidence": "join",
+      "scenes": [
+       {
+        "scene": 5,
+        "role": "talk",
+        "talkLines": 1
+       }
+      ],
+      "tradeItems": []
+     },
+     {
+      "seq": 255,
+      "actor": 1001978,
+      "name": "米米古恩",
+      "confidence": "structure",
+      "scenes": [
+       {
+        "scene": 6,
+        "role": "reward",
+        "talkLines": 5
+       }
+      ],
+      "tradeItems": []
+     }
+    ]
+   }
+  },
+  {
+   "questId": 66698,
+   "name": "可靠的搭檔",
+   "nativeId": "SubFst911_01162",
+   "level": 30,
+   "label": "MEASURED (TC Quest sheet)",
+   "grandCompany": null,
+   "grandCompanyRank": null,
+   "mountRequired": true,
+   "previousQuests": [
+    66236,
+    66237,
+    66238
+   ],
+   "previousQuestJoin": 2,
+   "questLock": [],
+   "questLockJoin": 2,
+   "issuer": {
+    "enpc": 1002754,
+    "name": "多塞特",
+    "levelRow": 3656481,
+    "territory": 153,
+    "position": [
+     -219.226,
+     20.89,
+     338.43
+    ],
+    "type": 8,
+    "object": 1002754
+   },
+   "target": {
+    "enpc": 1000471,
+    "name": "呂凱洛"
+   },
+   "placeName": "黑衣森林南部林區",
+   "rewardItems": [],
+   "systemRewardOther": [],
+   "expFactor": 100,
+   "scriptInstructions": [
+    {
+     "instruction": "ACTOR0",
+     "arg": 1002754
+    },
+    {
+     "instruction": "ACTOR1",
+     "arg": 1000471
+    },
+    {
+     "instruction": "EOBJECT0",
+     "arg": 2001467
+    },
+    {
+     "instruction": "EVENT_ACTION_PROCESS_MIDDLE",
+     "arg": 16
+    },
+    {
+     "instruction": "ITEM0",
+     "arg": 2000085
+    },
+    {
+     "instruction": "RITEM0",
+     "arg": 4868
+    },
+    {
+     "instruction": "REWARD0",
+     "arg": 18
+    },
+    {
+     "instruction": "ENEMY0",
+     "arg": 178
+    },
+    {
+     "instruction": "SCREENIMAGE0",
+     "arg": 92
+    },
+    {
+     "instruction": "HOWTO_BUDDY_SUMMON",
+     "arg": 96
+    },
+    {
+     "instruction": "HOWTO_BUDDY_BAG_UNLOCK",
+     "arg": 252
+    }
+   ],
+   "todo": [
+    {
+     "index": 0,
+     "completeSeq": 1,
+     "locationRow": 1145877,
+     "location": {
+      "levelRow": 1145877,
+      "territory": 148,
+      "position": [
+       -60.461,
+       0.2,
+       6.332
+      ],
+      "type": 8,
+      "object": 1000471
+     }
+    },
+    {
+     "index": 1,
+     "completeSeq": 2,
+     "locationRow": 4331376,
+     "location": {
+      "levelRow": 4331376,
+      "territory": 148,
+      "position": [
+       -50.861,
+       -1.522,
+       -38.054
+      ],
+      "type": 51,
+      "object": null
+     }
+    },
+    {
+     "index": 2,
+     "completeSeq": 3,
+     "locationRow": 1145877,
+     "location": {
+      "levelRow": 1145877,
+      "territory": 148,
+      "position": [
+       -60.461,
+       0.2,
+       6.332
+      ],
+      "type": 8,
+      "object": 1000471
+     }
+    },
+    {
+     "index": 3,
+     "completeSeq": 4,
+     "locationRow": 4331372,
+     "location": {
+      "levelRow": 4331372,
+      "territory": 148,
+      "position": [
+       -268.08,
+       56.368,
+       -67.874
+      ],
+      "type": 51,
+      "object": null
+     }
+    },
+    {
+     "index": 4,
+     "completeSeq": 255,
+     "locationRow": 1145877,
+     "location": {
+      "levelRow": 1145877,
+      "territory": 148,
+      "position": [
+       -60.461,
+       0.2,
+       6.332
+      ],
+      "type": 8,
+      "object": 1000471
+     }
+    }
+   ],
+   "texts": {
+    "TEXT_SUBFST911_01162_SEQ_00": "恬靜路營地的多塞特有話要對冒險者說。",
+    "TEXT_SUBFST911_01162_SEQ_01": "接受了多塞特的委託。和中央林區彎枝牧場的呂凱洛對話。",
+    "TEXT_SUBFST911_01162_SEQ_02": "和呂凱洛進行了交談。從中央林區彎枝牧場的基沙爾野菜那裡得到新鮮的基沙爾野菜。",
+    "TEXT_SUBFST911_01162_SEQ_03": "獲得了新鮮的基沙爾野菜。將它交給中央林區彎枝牧場的呂凱洛。",
+    "TEXT_SUBFST911_01162_SEQ_04": "將新鮮的基沙爾野菜交給了呂凱洛。和搭檔陸行鳥一起去中央林區的酸模避風港，討伐3隻護巢席茲。",
+    "TEXT_SUBFST911_01162_SEQ_05": "成功討伐了護巢席茲。向中央林區彎枝牧場的呂凱洛報告。",
+    "TEXT_SUBFST911_01162_SEQ_06": "向呂凱洛報告完畢。呂凱洛希望冒險者能在搭檔的協助下摸索到屬於自己的戰術。",
+    "TEXT_SUBFST911_01162_TODO_00": "和彎枝牧場的呂凱洛對話",
+    "TEXT_SUBFST911_01162_TODO_01": "獲取新鮮的基沙爾野菜",
+    "TEXT_SUBFST911_01162_TODO_02": "將新鮮的基沙爾野菜交給呂凱洛",
+    "TEXT_SUBFST911_01162_TODO_03": "和搭檔陸行鳥討伐護巢席茲",
+    "TEXT_SUBFST911_01162_TODO_04": "向呂凱洛報告"
+   },
+   "inRepo": {
+    "definitions-e25d": false,
+    "playable.json": false,
+    "blockedReasons": null,
+    "capabilities": null
+   },
+   "handOverItem": {
+    "itemId": 4868,
+    "name": "基沙爾野菜",
+    "label": "MEASURED (Quest script RITEM0 -> Item)"
+   },
+   "enemy0": {
+    "scriptConstant": 178,
+    "listenerIndex": 3,
+    "conditionValue": 221,
+    "bnpcName": "護巢席茲",
+    "counterMax": 5,
+    "label": "MEASURED (QuestListenerParams ConditionValue -> BNpcName; the journal text names the same enemy); placement of the enemies (BNpcBase/Level row) is OPEN"
+   }
+  },
+  {
+   "questId": 67096,
+   "name": "培育陸行鳥的秘訣",
+   "nativeId": "SubCts821_01560",
+   "level": 30,
+   "label": "MEASURED (TC Quest sheet)",
+   "grandCompany": null,
+   "grandCompanyRank": null,
+   "mountRequired": false,
+   "previousQuests": [
+    66698
+   ],
+   "previousQuestJoin": 1,
+   "questLock": [],
+   "questLockJoin": 2,
+   "issuer": {
+    "enpc": 1000471,
+    "name": "呂凱洛",
+    "levelRow": 1145877,
+    "territory": 148,
+    "position": [
+     -60.461,
+     0.2,
+     6.332
+    ],
+    "type": 8,
+    "object": 1000471
+   },
+   "target": {
+    "enpc": 1000471,
+    "name": "呂凱洛"
+   },
+   "placeName": "黑衣森林中央林區",
+   "rewardItems": [
+    {
+     "itemId": 8165,
+     "name": "克拉卡蘿蔔"
+    }
+   ],
+   "systemRewardOther": [],
+   "expFactor": 50,
+   "scriptInstructions": [
+    {
+     "instruction": "ACTOR0",
+     "arg": 1000471
+    },
+    {
+     "instruction": "EVENT_ACTION_SEARCH",
+     "arg": 1
+    },
+    {
+     "instruction": "EOBJECT0",
+     "arg": 2004432
+    },
+    {
+     "instruction": "EVENT_ACTION_SEARCH_SHORT",
+     "arg": 2
+    },
+    {
+     "instruction": "ITEM0",
+     "arg": 2001360
+    },
+    {
+     "instruction": "EOBJECT1",
+     "arg": 2004433
+    },
+    {
+     "instruction": "EOBJECT2",
+     "arg": 2004434
+    },
+    {
+     "instruction": "EOBJECT3",
+     "arg": 2004435
+    },
+    {
+     "instruction": "EOBJECT4",
+     "arg": 2004436
+    },
+    {
+     "instruction": "ACTOR1",
+     "arg": 1009569
+    },
+    {
+     "instruction": "ACTOR2",
+     "arg": 1000473
+    },
+    {
+     "instruction": "ITEM1",
+     "arg": 2001359
+    },
+    {
+     "instruction": "ACTOR3",
+     "arg": 1000470
+    },
+    {
+     "instruction": "ACTION_FLAP_SING",
+     "arg": 948
+    },
+    {
+     "instruction": "ACTION_JUMP",
+     "arg": 966
+    },
+    {
+     "instruction": "ACTION_ATTACK",
+     "arg": 1050
+    },
+    {
+     "instruction": "SE_CHOCOBO",
+     "arg": 48
+    },
+    {
+     "instruction": "UNLOCK_FARMING_CHOCOBO",
+     "arg": 219
+    },
+    {
+     "instruction": "HOWTO_FARMING_CHOCOBO",
+     "arg": 184
+    }
+   ],
+   "todo": [
+    {
+     "index": 0,
+     "completeSeq": 1,
+     "locationRow": 4880324,
+     "location": {
+      "levelRow": 4880324,
+      "territory": 148,
+      "position": [
+       -56.497,
+       -9.204,
+       4.967
+      ],
+      "type": 51,
+      "object": null
+     }
+    },
+    {
+     "index": 1,
+     "completeSeq": 2,
+     "locationRow": 1145877,
+     "location": {
+      "levelRow": 1145877,
+      "territory": 148,
+      "position": [
+       -60.461,
+       0.2,
+       6.332
+      ],
+      "type": 8,
+      "object": 1000471
+     }
+    },
+    {
+     "index": 2,
+     "completeSeq": 3,
+     "locationRow": 1146375,
+     "location": {
+      "levelRow": 1146375,
+      "territory": 148,
+      "position": [
+       -44.144,
+       0.85,
+       -32.857
+      ],
+      "type": 8,
+      "object": 1000473
+     }
+    },
+    {
+     "index": 3,
+     "completeSeq": 4,
+     "locationRow": 1145877,
+     "location": {
+      "levelRow": 1145877,
+      "territory": 148,
+      "position": [
+       -60.461,
+       0.2,
+       6.332
+      ],
+      "type": 8,
+      "object": 1000471
+     }
+    },
+    {
+     "index": 4,
+     "completeSeq": 5,
+     "locationRow": 1145876,
+     "location": {
+      "levelRow": 1145876,
+      "territory": 148,
+      "position": [
+       -58.982,
+       -0.011,
+       26.415
+      ],
+      "type": 8,
+      "object": 1000470
+     }
+    },
+    {
+     "index": 5,
+     "completeSeq": 6,
+     "locationRow": 4880284,
+     "location": {
+      "levelRow": 4880284,
+      "territory": 148,
+      "position": [
+       -56.089,
+       -0.02,
+       28.56
+      ],
+      "type": 8,
+      "object": 1009569
+     }
+    },
+    {
+     "index": 6,
+     "completeSeq": 7,
+     "locationRow": 1145876,
+     "location": {
+      "levelRow": 1145876,
+      "territory": 148,
+      "position": [
+       -58.982,
+       -0.011,
+       26.415
+      ],
+      "type": 8,
+      "object": 1000470
+     }
+    },
+    {
+     "index": 7,
+     "completeSeq": 255,
+     "locationRow": 1145877,
+     "location": {
+      "levelRow": 1145877,
+      "territory": 148,
+      "position": [
+       -60.461,
+       0.2,
+       6.332
+      ],
+      "type": 8,
+      "object": 1000471
+     }
+    }
+   ],
+   "texts": {
+    "TEXT_SUBCTS821_01560_SEQ_00": "彎枝牧場的飼養員呂凱洛有事要告訴冒險者。",
+    "TEXT_SUBCTS821_01560_SEQ_01": "呂凱洛要告訴冒險者飼養專屬陸行鳥的秘訣。打掃鳥房是基礎中的基礎。首先在彎枝牧場的鳥房附近，撿起5堆〔…〕。",
+    "TEXT_SUBCTS821_01560_SEQ_02": "撿完了鳥房附近的〔…〕。向彎枝牧場的呂凱洛報告。",
+    "TEXT_SUBCTS821_01560_SEQ_03": "向呂凱洛報告完畢。接下來和彎枝牧場的瑪爾戈對話，向她要些專屬陸行鳥的飼料。",
+    "TEXT_SUBCTS821_01560_SEQ_04": "和瑪爾戈進行了交談，獲得了〔…〕。讓彎枝牧場的呂凱洛查看〔…〕。",
+    "TEXT_SUBCTS821_01560_SEQ_05": "讓呂凱洛查看了蔬菜。接下來，和彎枝牧場的凱夏談談陸行鳥的訓練方法。",
+    "TEXT_SUBCTS821_01560_SEQ_06": "和凱夏進行了交談。訓練彎枝牧場的小蕾亞。",
+    "TEXT_SUBCTS821_01560_SEQ_07": "訓練了小蕾亞。向彎枝牧場的凱夏報告。",
+    "TEXT_SUBCTS821_01560_SEQ_08": "向凱夏報告完畢。已經學習到了所有飼養專屬陸行鳥的秘訣。向彎枝牧場的呂凱洛報告。",
+    "TEXT_SUBCTS821_01560_SEQ_09": "向呂凱洛報告完畢。可以在房屋中設定鳥房，寄養專屬陸行鳥了。精心飼養專屬陸行鳥，讓它成為冒險旅途中強力的夥伴。",
+    "TEXT_SUBCTS821_01560_SEQ_10": "無",
+    "TEXT_SUBCTS821_01560_SEQ_11": "無",
+    "TEXT_SUBCTS821_01560_SEQ_12": "無",
+    "TEXT_SUBCTS821_01560_SEQ_13": "無",
+    "TEXT_SUBCTS821_01560_SEQ_14": "無",
+    "TEXT_SUBCTS821_01560_SEQ_15": "無",
+    "TEXT_SUBCTS821_01560_SEQ_16": "無",
+    "TEXT_SUBCTS821_01560_SEQ_17": "無",
+    "TEXT_SUBCTS821_01560_SEQ_18": "無",
+    "TEXT_SUBCTS821_01560_SEQ_19": "無",
+    "TEXT_SUBCTS821_01560_SEQ_20": "無",
+    "TEXT_SUBCTS821_01560_SEQ_21": "無",
+    "TEXT_SUBCTS821_01560_SEQ_22": "無",
+    "TEXT_SUBCTS821_01560_SEQ_23": "無",
+    "TEXT_SUBCTS821_01560_TODO_00": "撿起〔…〕",
+    "TEXT_SUBCTS821_01560_TODO_01": "和呂凱洛對話",
+    "TEXT_SUBCTS821_01560_TODO_02": "和瑪爾戈對話 獲取飼料",
+    "TEXT_SUBCTS821_01560_TODO_03": "讓呂凱洛查看〔…〕",
+    "TEXT_SUBCTS821_01560_TODO_04": "和凱夏對話",
+    "TEXT_SUBCTS821_01560_TODO_05": "訓練小蕾亞",
+    "TEXT_SUBCTS821_01560_TODO_06": "向凱夏報告",
+    "TEXT_SUBCTS821_01560_TODO_07": "向呂凱洛報告",
+    "TEXT_SUBCTS821_01560_TODO_08": "無",
+    "TEXT_SUBCTS821_01560_TODO_09": "無",
+    "TEXT_SUBCTS821_01560_TODO_10": "無",
+    "TEXT_SUBCTS821_01560_TODO_11": "無",
+    "TEXT_SUBCTS821_01560_TODO_12": "無",
+    "TEXT_SUBCTS821_01560_TODO_13": "無",
+    "TEXT_SUBCTS821_01560_TODO_14": "無",
+    "TEXT_SUBCTS821_01560_TODO_15": "無",
+    "TEXT_SUBCTS821_01560_TODO_16": "無",
+    "TEXT_SUBCTS821_01560_TODO_17": "無",
+    "TEXT_SUBCTS821_01560_TODO_18": "無",
+    "TEXT_SUBCTS821_01560_TODO_19": "無",
+    "TEXT_SUBCTS821_01560_TODO_20": "無",
+    "TEXT_SUBCTS821_01560_TODO_21": "無",
+    "TEXT_SUBCTS821_01560_TODO_22": "無",
+    "TEXT_SUBCTS821_01560_TODO_23": "無"
+   },
+   "inRepo": {
+    "definitions-e25d": true,
+    "playable.json": false,
+    "blockedReasons": [
+     "not an MSQ or class/job quest (groups ['unlock:mounts'])",
+     "steps [1] are mapped by order alone (order-dp): measure in the client first"
+    ],
+    "capabilities": [
+     "eobj-interact"
+    ]
+   },
+   "sceneMap": {
+    "label": "DERIVED (scenes/67096.json, alignment INFERRED)",
+    "readiness": {
+     "stepsWithoutMapping": [],
+     "stepsWithOrderDpOnly": [
+      1
+     ],
+     "mappedForPlay": false,
+     "mappedButUnconfirmed": true
+    },
+    "unusedScenes": [
+     {
+      "scene": 4,
+      "role": "empty-handler"
+     },
+     {
+      "scene": 5,
+      "role": "empty-handler"
+     },
+     {
+      "scene": 6,
+      "role": "empty-handler"
+     },
+     {
+      "scene": 7,
+      "role": "empty-handler"
+     },
+     {
+      "scene": 8,
+      "role": "empty-handler"
+     }
+    ],
+    "interactions": [
+     {
+      "seq": 0,
+      "actor": 1000471,
+      "name": "呂凱洛",
+      "confidence": "structure",
+      "scenes": [
+       {
+        "scene": 0,
+        "role": "offer",
+        "talkLines": 0
+       },
+       {
+        "scene": 1,
+        "role": "accepted",
+        "talkLines": 6
+       }
+      ],
+      "tradeItems": []
+     },
+     {
+      "seq": 1,
+      "actor": 2004432,
+      "name": "野菜渣",
+      "confidence": "order-dp",
+      "scenes": [
+       {
+        "scene": 2,
+        "role": "empty-handler",
+        "talkLines": 0
+       }
+      ],
+      "tradeItems": []
+     },
+     {
+      "seq": 1,
+      "actor": 2004433,
+      "name": "野菜渣",
+      "confidence": "order-dp",
+      "scenes": [
+       {
+        "scene": 3,
+        "role": "empty-handler",
+        "talkLines": 0
+       }
+      ],
+      "tradeItems": []
+     },
+     {
+      "seq": 1,
+      "actor": 2004434,
+      "name": "野菜渣",
+      "confidence": "order-dp",
+      "scenes": [
+       {
+        "scene": 9,
+        "role": "empty-handler",
+        "talkLines": 0
+       }
+      ],
+      "tradeItems": []
+     },
+     {
+      "seq": 1,
+      "actor": 2004435,
+      "name": "野菜渣",
+      "confidence": "order-dp",
+      "scenes": [
+       {
+        "scene": 10,
+        "role": "empty-handler",
+        "talkLines": 0
+       }
+      ],
+      "tradeItems": []
+     },
+     {
+      "seq": 1,
+      "actor": 2004436,
+      "name": "野菜渣",
+      "confidence": "order-dp",
+      "scenes": [
+       {
+        "scene": 11,
+        "role": "empty-handler",
+        "talkLines": 0
+       }
+      ],
+      "tradeItems": []
+     },
+     {
+      "seq": 1,
+      "actor": 1000471,
+      "name": "呂凱洛",
+      "confidence": "join",
+      "scenes": [
+       {
+        "scene": 12,
+        "role": "talk",
+        "talkLines": 1
+       }
+      ],
+      "tradeItems": []
+     },
+     {
+      "seq": 1,
+      "actor": 1009569,
+      "name": "小蕾亞",
+      "confidence": "order-exact",
+      "scenes": [
+       {
+        "scene": 13,
+        "role": "system-message",
+        "talkLines": 1
+       }
+      ],
+      "tradeItems": []
+     },
+     {
+      "seq": 2,
+      "actor": 1000471,
+      "name": "呂凱洛",
+      "confidence": "join",
+      "scenes": [
+       {
+        "scene": 14,
+        "role": "item-hand-over",
+        "talkLines": 1
+       },
+       {
+        "scene": 15,
+        "role": "talk",
+        "talkLines": 4
+       }
+      ],
+      "tradeItems": [
+       {
+        "define": "ITEM0",
+        "eventItemId": 2001360,
+        "name": "野菜渣"
+       }
+      ]
+     },
+     {
+      "seq": 2,
+      "actor": 1009569,
+      "name": "小蕾亞",
+      "confidence": "order-exact",
+      "scenes": [
+       {
+        "scene": 16,
+        "role": "system-message",
+        "talkLines": 1
+       }
+      ],
+      "tradeItems": []
+     },
+     {
+      "seq": 3,
+      "actor": 1000473,
+      "name": "瑪爾戈",
+      "confidence": "order-exact",
+      "scenes": [
+       {
+        "scene": 17,
+        "role": "talk",
+        "talkLines": 10
+       }
+      ],
+      "tradeItems": []
+     },
+     {
+      "seq": 3,
+      "actor": 1000471,
+      "name": "呂凱洛",
+      "confidence": "join",
+      "scenes": [
+       {
+        "scene": 18,
+        "role": "talk",
+        "talkLines": 1
+       }
+      ],
+      "tradeItems": []
+     },
+     {
+      "seq": 3,
+      "actor": 1009569,
+      "name": "小蕾亞",
+      "confidence": "order-exact",
+      "scenes": [
+       {
+        "scene": 19,
+        "role": "system-message",
+        "talkLines": 1
+       }
+      ],
+      "tradeItems": []
+     },
+     {
+      "seq": 4,
+      "actor": 1000471,
+      "name": "呂凱洛",
+      "confidence": "join",
+      "scenes": [
+       {
+        "scene": 20,
+        "role": "item-hand-over",
+        "talkLines": 1
+       },
+       {
+        "scene": 21,
+        "role": "talk",
+        "talkLines": 3
+       }
+      ],
+      "tradeItems": [
+       {
+        "define": "ITEM1",
+        "eventItemId": 2001359,
+        "name": "新鮮的克拉卡蘿蔔"
+       }
+      ]
+     },
+     {
+      "seq": 4,
+      "actor": 1000473,
+      "name": "瑪爾戈",
+      "confidence": "order-exact",
+      "scenes": [
+       {
+        "scene": 22,
+        "role": "talk",
+        "talkLines": 1
+       }
+      ],
+      "tradeItems": []
+     },
+     {
+      "seq": 4,
+      "actor": 1009569,
+      "name": "小蕾亞",
+      "confidence": "order-exact",
+      "scenes": [
+       {
+        "scene": 23,
+        "role": "system-message",
+        "talkLines": 1
+       }
+      ],
+      "tradeItems": []
+     },
+     {
+      "seq": 5,
+      "actor": 1000470,
+      "name": "凱夏",
+      "confidence": "join",
+      "scenes": [
+       {
+        "scene": 24,
+        "role": "talk",
+        "talkLines": 4
+       }
+      ],
+      "tradeItems": []
+     },
+     {
+      "seq": 5,
+      "actor": 1000471,
+      "name": "呂凱洛",
+      "confidence": "join",
+      "scenes": [
+       {
+        "scene": 25,
+        "role": "talk",
+        "talkLines": 1
+       }
+      ],
+      "tradeItems": []
+     },
+     {
+      "seq": 5,
+      "actor": 1009569,
+      "name": "小蕾亞",
+      "confidence": "order-exact",
+      "scenes": [
+       {
+        "scene": 26,
+        "role": "system-message",
+        "talkLines": 1
+       }
+      ],
+      "tradeItems": []
+     },
+     {
+      "seq": 6,
+      "actor": 1009569,
+      "name": "小蕾亞",
+      "confidence": "order-exact",
+      "scenes": [
+       {
+        "scene": 27,
+        "role": "system-message",
+        "talkLines": 1
+       }
+      ],
+      "tradeItems": []
+     },
+     {
+      "seq": 6,
+      "actor": 1000470,
+      "name": "凱夏",
+      "confidence": "join",
+      "scenes": [
+       {
+        "scene": 28,
+        "role": "talk",
+        "talkLines": 1
+       }
+      ],
+      "tradeItems": []
+     },
+     {
+      "seq": 6,
+      "actor": 1000471,
+      "name": "呂凱洛",
+      "confidence": "join",
+      "scenes": [
+       {
+        "scene": 29,
+        "role": "talk",
+        "talkLines": 1
+       }
+      ],
+      "tradeItems": []
+     },
+     {
+      "seq": 7,
+      "actor": 1000470,
+      "name": "凱夏",
+      "confidence": "join",
+      "scenes": [
+       {
+        "scene": 30,
+        "role": "talk",
+        "talkLines": 4
+       }
+      ],
+      "tradeItems": []
+     },
+     {
+      "seq": 7,
+      "actor": 1000471,
+      "name": "呂凱洛",
+      "confidence": "join",
+      "scenes": [
+       {
+        "scene": 31,
+        "role": "talk",
+        "talkLines": 1
+       }
+      ],
+      "tradeItems": []
+     },
+     {
+      "seq": 7,
+      "actor": 1009569,
+      "name": "小蕾亞",
+      "confidence": "order-exact",
+      "scenes": [
+       {
+        "scene": 32,
+        "role": "system-message",
+        "talkLines": 1
+       }
+      ],
+      "tradeItems": []
+     },
+     {
+      "seq": 255,
+      "actor": 1000471,
+      "name": "呂凱洛",
+      "confidence": "structure",
+      "scenes": [
+       {
+        "scene": 33,
+        "role": "reward",
+        "talkLines": 2
+       }
+      ],
+      "tradeItems": []
+     },
+     {
+      "seq": 255,
+      "actor": 1000470,
+      "name": "凱夏",
+      "confidence": "join",
+      "scenes": [
+       {
+        "scene": 34,
+        "role": "talk",
+        "talkLines": 1
+       }
+      ],
+      "tradeItems": []
+     },
+     {
+      "seq": 255,
+      "actor": 1009569,
+      "name": "小蕾亞",
+      "confidence": "order-exact",
+      "scenes": [
+       {
+        "scene": 35,
+        "role": "system-message",
+        "talkLines": 1
+       }
+      ],
+      "tradeItems": []
+     }
+    ]
+   }
+  }
+ ],
+ "questChocoboActors": [
+  {
+   "questId": 66236,
+   "seq": 2,
+   "enpcBaseId": 1006001,
+   "name": "陸行鳥",
+   "territoryId": 132,
+   "levelRow": 4165417,
+   "position": [
+    35.4,
+    -0.899,
+    67.559
+   ],
+   "evidence": "client-sheet",
+   "label": "MEASURED (Quest ToDoLocation -> Level -> ENpcResident 陸行鳥)"
+  },
+  {
+   "questId": 66237,
+   "seq": 2,
+   "enpcBaseId": 1006002,
+   "name": "陸行鳥",
+   "territoryId": 129,
+   "levelRow": 4165581,
+   "position": [
+    49.594,
+    20.0,
+    -5.705
+   ],
+   "evidence": "client-sheet",
+   "label": "MEASURED (Quest ToDoLocation -> Level -> ENpcResident 陸行鳥)"
+  },
+  {
+   "questId": 66238,
+   "seq": 2,
+   "enpcBaseId": 1006003,
+   "name": "陸行鳥",
+   "territoryId": 130,
+   "levelRow": 4165549,
+   "position": [
+    51.647,
+    3.981,
+    -142.202
+   ],
+   "evidence": "client-sheet",
+   "label": "MEASURED (Quest ToDoLocation -> Level -> ENpcResident 陸行鳥)"
+  }
+ ],
+ "gcEnlistment": {
+  "66219": {
+   "name": "森林的意志給我指引",
+   "gc": "雙蛇黨",
+   "grandCompanyId": 2,
+   "inPlayable": true,
+   "label": "GC id MEASURED on 66236-38 (Quest.GrandCompany 2/1/3); the enlistment quest -> GC pairing is INFERRED from the issuer title 雙蛇黨/黑渦團/不滅隊人事負責人"
+  },
+  "66220": {
+   "name": "直至大海吞噬一切",
+   "gc": "黑渦團",
+   "grandCompanyId": 1,
+   "inPlayable": true,
+   "label": "GC id MEASURED on 66236-38 (Quest.GrandCompany 2/1/3); the enlistment quest -> GC pairing is INFERRED from the issuer title 雙蛇黨/黑渦團/不滅隊人事負責人"
+  },
+  "66221": {
+   "name": "為了財富為了國家",
+   "gc": "不滅隊",
+   "grandCompanyId": 3,
+   "inPlayable": true,
+   "label": "GC id MEASURED on 66236-38 (Quest.GrandCompany 2/1/3); the enlistment quest -> GC pairing is INFERRED from the issuer title 雙蛇黨/黑渦團/不滅隊人事負責人"
+  }
+ },
+ "grandCompanySheet": {
+  "0": "平民",
+  "1": "黑渦團",
+  "2": "雙蛇黨",
+  "3": "不滅隊"
+ },
+ "sealItems": {
+  "20": "黑渦團軍票",
+  "21": "雙蛇黨軍票",
+  "22": "不滅隊軍票"
+ },
+ "note": "inert data; nothing registers or serves these quests"
+}

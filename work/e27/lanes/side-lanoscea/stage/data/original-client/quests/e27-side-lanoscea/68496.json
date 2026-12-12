@@ -1,0 +1,922 @@
+{
+ "questId": 68496,
+ "name": "寶物與紅蓮祭",
+ "nativeId": "FesSum305_02960",
+ "level": 30,
+ "genre": "紅蓮祭",
+ "groups": [
+  "side:seasonal-event"
+ ],
+ "requirements": {
+  "categoryName": "所有職業",
+  "categoryId": 1,
+  "startClassJobId": null,
+  "previous": [
+   68492
+  ],
+  "previousJoin": "all",
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1023788,
+  "name": "荷爾瑪伽",
+  "territoryId": 137,
+  "levelRow": 7021587,
+  "position": [
+   765.813,
+   11.032,
+   478.935
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1023788,
+  "name": "荷爾瑪伽",
+  "territoryId": 137,
+  "levelRow": 7021587,
+  "position": [
+   765.813,
+   11.032,
+   478.935
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1023788,
+     "name": "荷爾瑪伽",
+     "territoryId": 137,
+     "levelRow": 7021587,
+     "position": [
+      765.813,
+      11.032,
+      478.935
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 1,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1023788,
+     "actorName": "荷爾瑪伽",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "※本任務是特定期間內的任務。\n\n紅蓮祭執行委員長荷爾瑪伽想要知道冒險者前來搭話的意圖。"
+  },
+  {
+   "seq": 1,
+   "type": "deliver-item",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1023788,
+     "name": "荷爾瑪伽",
+     "territoryId": 137,
+     "levelRow": 7021587,
+     "position": [
+      765.813,
+      11.032,
+      478.935
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "text": "將〔…〕交給紅蓮祭執行委員長荷爾瑪伽",
+     "qty": 1,
+     "counter": null,
+     "counterMax": null
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 2,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 3,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1023788,
+     "actorName": "荷爾瑪伽",
+     "trigger": "talk",
+     "headScene": 2,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 3,
+       "playAfter": 2,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": true,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "※本任務只有在季節活動開放期間才能接受和進行。\n　季節活動結束後無法進行，敬請注意。\n　詳情請參閱官方網站。\n\n荷爾瑪伽承諾在冒險者收集到7枚〔…〕後，再向冒險者說明寶物和傳言是怎麼回事。向永夏島紅蓮祭執行委員長荷爾瑪伽繳交〔…〕。"
+  },
+  {
+   "seq": 2,
+   "type": "wait-at-location",
+   "targetEnpc": [],
+   "todos": [
+    {
+     "index": 1,
+     "text": "在〔…〕等待",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 2009021,
+     "actorName": "指定地點",
+     "trigger": "interact-eobj",
+     "headScene": 5,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 5,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1023788,
+     "actorName": "荷爾瑪伽",
+     "trigger": "talk",
+     "headScene": 6,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 6,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [
+    {
+     "eobjId": 2009021,
+     "name": "指定地點",
+     "territoryId": 137,
+     "levelRow": 7021634,
+     "position": [
+      689.877,
+      14.68,
+      660.009
+     ],
+     "radius": 1.0,
+     "evidence": "client-sheet"
+    }
+   ],
+   "areaRows": [
+    {
+     "todoIndex": 1,
+     "rows": [
+      {
+       "levelId": 7021634,
+       "territoryId": 137,
+       "position": [
+        689.877,
+        14.68,
+        660.009
+       ],
+       "radius": 1.0,
+       "levelType": 45,
+       "object": 2009021
+      }
+     ]
+    }
+   ],
+   "journalText": "向荷爾瑪伽繳交了7枚〔…〕。為了了解詳情，到永夏島附近的〔…〕等待。"
+  },
+  {
+   "seq": 3,
+   "type": "interact-eobj",
+   "targetEnpc": [],
+   "todos": [
+    {
+     "index": 2,
+     "text": "調查〔…〕",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 2009023,
+     "actorName": "指定地點",
+     "trigger": "interact-eobj",
+     "headScene": 8,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 8,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 2009024,
+     "actorName": null,
+     "trigger": "interact-eobj",
+     "headScene": 9,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 9,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1023788,
+     "actorName": "荷爾瑪伽",
+     "trigger": "talk",
+     "headScene": 11,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 11,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1023931,
+     "actorName": null,
+     "trigger": "talk",
+     "headScene": 19,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 19,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1023932,
+     "actorName": null,
+     "trigger": "talk",
+     "headScene": 20,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 20,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [
+    {
+     "eobjId": 2009023,
+     "name": "指定地點",
+     "territoryId": null,
+     "levelRow": null,
+     "position": null,
+     "radius": null,
+     "evidence": "unknown"
+    },
+    {
+     "eobjId": 2009024,
+     "name": null,
+     "territoryId": null,
+     "levelRow": null,
+     "position": null,
+     "radius": null,
+     "evidence": "unknown"
+    }
+   ],
+   "areaRows": [
+    {
+     "todoIndex": 2,
+     "rows": [
+      {
+       "levelId": 7021637,
+       "territoryId": 137,
+       "position": [
+        709.356,
+        19.579,
+        295.296
+       ],
+       "radius": 3.0,
+       "levelType": 51,
+       "object": 0
+      }
+     ]
+    }
+   ],
+   "journalText": "向荷爾瑪伽瞭解了詳情。有傳言說格格魯玖有一筆藏起來了的寶藏，他正在找這個傳言的出處。荷爾瑪伽已經掌握了幾個格格魯玖多次前往的特定地點，他委託冒險者調查其中的一個地點。調查永夏島附近的〔…〕。"
+  },
+  {
+   "seq": 4,
+   "type": "interact-eobj",
+   "targetEnpc": [],
+   "todos": [
+    {
+     "index": 3,
+     "text": "前往〔…〕 用望遠鏡確認格格魯玖看到了什麼",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 2009026,
+     "actorName": "指定地點",
+     "trigger": "interact-eobj",
+     "headScene": 21,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 21,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    },
+    {
+     "actorId": 1023788,
+     "actorName": "荷爾瑪伽",
+     "trigger": "talk",
+     "headScene": 22,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 22,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [
+    {
+     "eobjId": 2009026,
+     "name": "指定地點",
+     "territoryId": 137,
+     "levelRow": 7021960,
+     "position": [
+      710.459,
+      9.987,
+      296.154
+     ],
+     "radius": 1.0,
+     "evidence": "client-sheet"
+    }
+   ],
+   "areaRows": [
+    {
+     "todoIndex": 3,
+     "rows": [
+      {
+       "levelId": 7021960,
+       "territoryId": 137,
+       "position": [
+        710.459,
+        9.987,
+        296.154
+       ],
+       "radius": 1.0,
+       "levelType": 45,
+       "object": 2009026
+      }
+     ]
+    }
+   ],
+   "journalText": "發現了〔…〕。需要查明格格魯玖用望遠鏡觀察了什麼。前往永夏島附近的〔…〕，用望遠鏡確認格格魯玖看到了什麼。"
+  },
+  {
+   "seq": 5,
+   "type": "deliver-item",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1023788,
+     "name": "荷爾瑪伽",
+     "territoryId": 137,
+     "levelRow": 7021587,
+     "position": [
+      765.813,
+      11.032,
+      478.935
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 4,
+     "text": "將〔…〕交給紅蓮祭執行委員長荷爾瑪伽",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 30,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 31,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1023788,
+     "actorName": "荷爾瑪伽",
+     "trigger": "talk",
+     "headScene": 30,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 30,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 31,
+       "playAfter": 30,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": true,
+     "tradeItems": [
+      {
+       "define": "ITEM0",
+       "eventItemId": 2002396,
+       "name": "格格魯玖的望遠鏡"
+      }
+     ],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "確認了格格魯玖看到的東西。看來，這裡是偷窺前來遊玩的客人的最佳地點……把〔…〕交給永夏島的紅蓮祭執行委員長荷爾瑪伽。"
+  },
+  {
+   "seq": 6,
+   "type": "interact-eobj",
+   "targetEnpc": [],
+   "todos": [
+    {
+     "index": 5,
+     "text": "在〔…〕查看",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 2009022,
+     "actorName": "指定地點",
+     "trigger": "interact-eobj",
+     "headScene": 40,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 40,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1023788,
+     "actorName": "荷爾瑪伽",
+     "trigger": "talk",
+     "headScene": 41,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 41,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [
+    {
+     "eobjId": 2009022,
+     "name": "指定地點",
+     "territoryId": null,
+     "levelRow": null,
+     "position": null,
+     "radius": null,
+     "evidence": "unknown"
+    }
+   ],
+   "areaRows": [
+    {
+     "todoIndex": 5,
+     "rows": [
+      {
+       "levelId": 7021640,
+       "territoryId": 137,
+       "position": [
+        751.836,
+        35.634,
+        219.537
+       ],
+       "radius": 3.0,
+       "levelType": 51,
+       "object": 0
+      }
+     ]
+    }
+   ],
+   "journalText": "把〔…〕交給了荷爾瑪伽。他打算直接質問格格魯玖。在永夏島附近的〔…〕查看四周，尋找格格魯玖。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1023788,
+     "name": "荷爾瑪伽",
+     "territoryId": 137,
+     "levelRow": 7021587,
+     "position": [
+      765.813,
+      11.032,
+      478.935
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 6,
+     "text": "和紅蓮祭執行委員長荷爾瑪伽對話",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 49,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "completed": true
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1023788,
+     "actorName": "荷爾瑪伽",
+     "trigger": "talk",
+     "headScene": 49,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 49,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "發現了偷窺遊客的格格魯玖和吉麗麗，並與他們進行了交談。看樣子，有關寶物的傳言是為了攬客而編造的謊言。和永夏島的紅蓮祭執行委員長荷爾瑪伽交談。"
+  }
+ ],
+ "rewards": {
+  "gil": 494,
+  "expFactor": 100,
+  "expAmount": 3120,
+  "items": [
+   {
+    "itemId": 20564,
+    "name": "紅蓮祭上衣",
+    "count": 1
+   },
+   {
+    "itemId": 20565,
+    "name": "紅蓮祭小袴",
+    "count": 1
+   },
+   {
+    "itemId": 20566,
+    "name": "紅蓮祭草履",
+    "count": 1
+   }
+  ],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet",
+  "expAmountLabel": "INFERRED: floor(ExpFactor*ScaledQuestXP(Lq)*QuestExpModifier(Lq)/100), tables data/original-client/quests/quest-exp.json (community formula shape over TC ParamGrow columns), Lq=ClassJobLevel[0]=30"
+ },
+ "sceneDispatch": "incomplete",
+ "clientEvidenceComplete": false,
+ "routeOrder": null,
+ "questBattles": [],
+ "instances": [],
+ "capabilities": [
+  "eobj-interact",
+  "hand-over"
+ ],
+ "tier": "C",
+ "sceneMapFile": "scenes/68496.json",
+ "sceneSchema": 2,
+ "gates": [
+  "steps [3, 6] have no scene mapping",
+  "steps [4] are mapped by order alone (order-dp): measure in the client first",
+  "issuer ENpc 1023788 (荷爾瑪伽) is not in the placement files (territory 137)",
+  "receiver ENpc 1023788 (荷爾瑪伽) is not in the placement files (territory 137)",
+  "deliver-item target 1023788 not placed",
+  "deliver-item target 1023788 not placed"
+ ],
+ "e27SideLanoscea": {
+  "schema": "e27-side-lanoscea-definition/1",
+  "lane": "side-lanoscea",
+  "kind": "seasonal-event",
+  "hub": {
+   "territoryId": 137,
+   "territoryName": "東拉諾西亞",
+   "placeName": "東拉諾西亞",
+   "label": "MEASURED: issuer territory = Level sheet row of the issuer ENpc (data/story/quests-index.json); placeName = Quest.PlaceName, verbatim"
+  },
+  "status": "closed",
+  "blockers": [
+   {
+    "code": "SCENE-MAP",
+    "text": "steps [3, 6] have no scene mapping",
+    "label": "MEASURED (e25d gate over this lane's records)"
+   },
+   {
+    "code": "SCENE-ORDER-DP",
+    "text": "steps [4] are mapped by order alone (order-dp): measure in the client first",
+    "label": "MEASURED (e25d gate over this lane's records)"
+   },
+   {
+    "code": "PLACEMENT",
+    "text": "issuer ENpc 1023788 (荷爾瑪伽) is not in the placement files (territory 137)",
+    "label": "MEASURED (e25d gate over this lane's records)"
+   },
+   {
+    "code": "PLACEMENT",
+    "text": "receiver ENpc 1023788 (荷爾瑪伽) is not in the placement files (territory 137)",
+    "label": "MEASURED (e25d gate over this lane's records)"
+   },
+   {
+    "code": "PLACEMENT",
+    "text": "deliver-item target 1023788 not placed",
+    "label": "MEASURED (e25d gate over this lane's records)"
+   },
+   {
+    "code": "PLACEMENT",
+    "text": "deliver-item target 1023788 not placed",
+    "label": "MEASURED (e25d gate over this lane's records)"
+   },
+   {
+    "code": "CAP-UNSERVED",
+    "text": "capability eobj-interact is not in FrontServedCapabilities",
+    "label": "MEASURED ClientQuests.cs"
+   },
+   {
+    "code": "FESTIVAL",
+    "text": "Quest.Festival=53 (begin None end 1): event window system is not served",
+    "label": "MEASURED client-sheet"
+   },
+   {
+    "code": "KIND-SYSTEM",
+    "text": "kind seasonal-event (genre 紅蓮祭) belongs to a system the route does not serve",
+    "label": "INFERRED"
+   }
+  ],
+  "previous": [
+   {
+    "questId": 68492,
+    "name": "永夏島與紅蓮祭",
+    "where": "this-lane"
+   }
+  ],
+  "previousJoin": "all",
+  "rewardsSheet": {
+   "gil": 494,
+   "expFactor": 100,
+   "expFactorLabel": "MEASURED client-sheet Quest.ExpFactor",
+   "expOriginal": 3120,
+   "expOriginalLabel": "INFERRED: floor(ExpFactor*ScaledQuestXP(Lq)*QuestExpModifier(Lq)/100), tables data/original-client/quests/quest-exp.json (community formula shape over TC ParamGrow columns), Lq=ClassJobLevel[0]=30",
+   "items": [
+    {
+     "itemId": 20564,
+     "name": "紅蓮祭上衣",
+     "count": 1,
+     "stain": 0,
+     "label": "client-sheet"
+    },
+    {
+     "itemId": 20565,
+     "name": "紅蓮祭小袴",
+     "count": 1,
+     "stain": 0,
+     "label": "client-sheet"
+    },
+    {
+     "itemId": 20566,
+     "name": "紅蓮祭草履",
+     "count": 1,
+     "stain": 0,
+     "label": "client-sheet"
+    }
+   ],
+   "optionalItems": [],
+   "itemRewardType": 1,
+   "label": "MEASURED client-sheet Quest GilReward / Reward[n] / ItemCountReward[n] / OptionalItemReward[n]; item names via Item sheet"
+  },
+  "sheetColumnsNonZero": {
+   "Festival": 53,
+   "FestivalEnd": 1,
+   "ItemRewardType": 1
+  },
+  "classJobCategory": {
+   "id": 1,
+   "name": "所有職業"
+  },
+  "sceneMapLabel": "INFERRED: lane-scenes mapper (validated on MSQ/class only) run on this quest; no client observation",
+  "inventoryRow": {
+   "genre": "紅蓮祭",
+   "section": "其他",
+   "category": "季節活動"
+  }
+ }
+}

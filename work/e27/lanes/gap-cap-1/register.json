@@ -1,0 +1,1061 @@
+{
+ "schema": "e27-lane-register/1",
+ "lane": "gap-cap-1",
+ "alreadyListed": [
+  {
+   "questId": 65644,
+   "name": "冒險者入門",
+   "level": 1,
+   "tokens": [
+    "attune"
+   ],
+   "inPlayable": true,
+   "note": "already in playable.json (closed by the attune token); no second definition written. seq-1 interactions of the generated map are order-dp (see work/e26/specs/adventurer-intro.md section on 65644/66104)."
+  },
+  {
+   "questId": 66104,
+   "name": "冒險者入門",
+   "level": 1,
+   "tokens": [
+    "attune"
+   ],
+   "inPlayable": true,
+   "note": "already in playable.json (closed by the attune token); no second definition written. seq-1 interactions of the generated map are order-dp (see work/e26/specs/adventurer-intro.md section on 65644/66104)."
+  }
+ ],
+ "switch": "none: data only; nothing reads data/original-client/quests/e27-gap-cap-1/",
+ "servedCapabilitiesAtBuild": {
+  "host": [
+   "cutscene",
+   "guild-join",
+   "hand-over",
+   "scene-zone-move"
+  ],
+  "front": [
+   "cutscene",
+   "guild-join",
+   "hand-over",
+   "scene-zone-move"
+  ]
+ },
+ "register": [],
+ "registerNote": "No quest is registered for play: every quest needs at least one closed token. `held` lists them with the tokens; the integrator appends a quest to playable.json only after every token in closedTokens is served on both sides.",
+ "held": [
+  {
+   "questId": 65618,
+   "name": "賢人穆恩布瑞達",
+   "level": 50,
+   "definition": "65618.json",
+   "status": "CLOSED",
+   "requiresCapabilities": [
+    "eobj-interact"
+   ],
+   "closedTokens": [
+    "eobj-interact"
+   ],
+   "requiresSwitches": {
+    "eobj-interact": "OF_QUEST_EOBJ"
+   },
+   "previous": [
+    69423
+   ],
+   "previousJoin": "all",
+   "previousInPlayable": [
+    true
+   ],
+   "open": [
+    {
+     "code": "order-dp",
+     "label": "OPEN",
+     "detail": "1 interaction(s) mapped by script order alone",
+     "items": [
+      {
+       "seq": 1,
+       "actorId": 2004661,
+       "actorName": "指定地點",
+       "trigger": "interact-eobj",
+       "scene": 3,
+       "speakerKeys": []
+      }
+     ]
+    }
+   ],
+   "shortestMeasurement": [
+    "seq 1 wait-at-location (敏菲利亞說，能夠使披雪大冰壁深處乙太之光重新啟動的人物將要來到喪靈鐘。在喪靈鐘北邊的〔…〕等待，迎接新夥伴。): walk to EObj 2004661 指定地點 Level row 5035253 and use / enter it; record the EventStart (handler, target id, event type) the client sends, whether a read-bar appears, and which scene must answer (candidate scenes in the interactions list)"
+   ]
+  },
+  {
+   "questId": 65770,
+   "name": "師與徒",
+   "level": 50,
+   "definition": "65770.json",
+   "status": "CLOSED",
+   "requiresCapabilities": [
+    "eobj-interact",
+    "quest-battle",
+    "scene-zone-move"
+   ],
+   "closedTokens": [
+    "eobj-interact",
+    "quest-battle"
+   ],
+   "requiresSwitches": {
+    "eobj-interact": "OF_QUEST_EOBJ",
+    "quest-battle": "OF_QUEST_BATTLE",
+    "scene-zone-move": "served now"
+   },
+   "previous": [
+    65769
+   ],
+   "previousJoin": "all",
+   "previousInPlayable": [
+    false
+   ],
+   "open": [],
+   "shortestMeasurement": [
+    "seq 4: talk to 扎爾梅爾 1002515; record the YesNoQuestBattle prompt scene, the answer return value and the packets that start QuestBattle 100",
+    "seq 5 wait-at-location (據扎爾梅爾說，黎明時會有一艘小型船入港。在崖上可以俯瞰守炬碼頭，前往〔…〕等待。靜候目標登場。): walk to EObj 2004935 指定地點 Level row 5327302 and use / enter it; record the EventStart (handler, target id, event type) the client sends, whether a read-bar appears, and which scene must answer (candidate scenes in the interactions list)"
+   ]
+  },
+  {
+   "questId": 65879,
+   "name": "凶猛火神伊弗利特",
+   "level": 20,
+   "definition": "65879.json",
+   "status": "CLOSED",
+   "requiresCapabilities": [
+    "cutscene",
+    "eobj-interact",
+    "instance-duty",
+    "quest-battle",
+    "scene-zone-move"
+   ],
+   "closedTokens": [
+    "eobj-interact",
+    "instance-duty",
+    "quest-battle"
+   ],
+   "requiresSwitches": {
+    "cutscene": "served now",
+    "eobj-interact": "OF_QUEST_EOBJ",
+    "instance-duty": "OF_DUTY=1 (ClientDuties/DutyHost; quest-driven duty entry is not wired)",
+    "quest-battle": "OF_QUEST_BATTLE",
+    "scene-zone-move": "served now"
+   },
+   "previous": [
+    65808
+   ],
+   "previousJoin": "all",
+   "previousInPlayable": [
+    true
+   ],
+   "open": [
+    {
+     "code": "order-dp",
+     "label": "OPEN",
+     "detail": "10 interaction(s) mapped by script order alone",
+     "items": [
+      {
+       "seq": 1,
+       "actorId": 1005161,
+       "actorName": null,
+       "trigger": "talk",
+       "scene": 2,
+       "speakerKeys": [
+        "FLAMESGT"
+       ]
+      },
+      {
+       "seq": 2,
+       "actorId": 2001592,
+       "actorName": "指定地點",
+       "trigger": "interact-eobj",
+       "scene": 3,
+       "speakerKeys": []
+      },
+      {
+       "seq": 3,
+       "actorId": 1005141,
+       "actorName": null,
+       "trigger": "talk",
+       "scene": 9,
+       "speakerKeys": [
+        "FLAMESGT"
+       ]
+      },
+      {
+       "seq": 3,
+       "actorId": 1005142,
+       "actorName": null,
+       "trigger": "talk",
+       "scene": 14,
+       "speakerKeys": [
+        "FLAMESGT"
+       ]
+      },
+      {
+       "seq": 3,
+       "actorId": 1005143,
+       "actorName": null,
+       "trigger": "talk",
+       "scene": 15,
+       "speakerKeys": [
+        "FLAMEPRIVATE2"
+       ]
+      },
+      {
+       "seq": 3,
+       "actorId": 1005144,
+       "actorName": null,
+       "trigger": "talk",
+       "scene": 17,
+       "speakerKeys": [
+        "FLAMEPRIVATE"
+       ]
+      },
+      {
+       "seq": 3,
+       "actorId": 1005145,
+       "actorName": null,
+       "trigger": "talk",
+       "scene": 18,
+       "speakerKeys": [
+        "AMALJA"
+       ]
+      },
+      {
+       "seq": 4,
+       "actorId": 1004605,
+       "actorName": "被囚禁的不滅隊一等鬥兵",
+       "trigger": "talk",
+       "scene": 27,
+       "speakerKeys": [
+        "FLAMEPRIVATE2"
+       ]
+      },
+      {
+       "seq": 4,
+       "actorId": 1004606,
+       "actorName": "不滅隊二等鬥兵",
+       "trigger": "talk",
+       "scene": 29,
+       "speakerKeys": [
+        "FLAMEPRIVATE"
+       ]
+      },
+      {
+       "seq": 4,
+       "actorId": 1004608,
+       "actorName": "被囚禁的不滅隊二等鬥兵",
+       "trigger": "talk",
+       "scene": 30,
+       "speakerKeys": [
+        "AMALJA"
+       ]
+      }
+     ]
+    }
+   ],
+   "shortestMeasurement": [
+    "seq 1: talk to 不滅隊鬥軍曹 1004584; record the YesNoQuestBattle prompt scene, the answer return value and the packets that start QuestBattle 45",
+    "seq 1: talk to None 1005161; record the YesNoQuestBattle prompt scene, the answer return value and the packets that start QuestBattle 45",
+    "seq 2 wait-at-location (向不滅隊傳達了想要參加作戰的意願。想必這將會是一場激烈的戰鬥。做好萬全準備，在消逝王都等待。): walk to EObj 2001592 指定地點 Level row 4092602 and use / enter it; record the EventStart (handler, target id, event type) the client sends, whether a read-bar appears, and which scene must answer (candidate scenes in the interactions list)"
+   ]
+  },
+  {
+   "questId": 65915,
+   "name": "潛入牧場的黑影",
+   "level": 10,
+   "definition": "65915.json",
+   "status": "CLOSED",
+   "requiresCapabilities": [
+    "eobj-interact",
+    "hand-over"
+   ],
+   "closedTokens": [
+    "eobj-interact"
+   ],
+   "requiresSwitches": {
+    "eobj-interact": "OF_QUEST_EOBJ",
+    "hand-over": "OF_QUEST_ALLOW_HANDOVER (served set already lists hand-over, the switch gates the offer)"
+   },
+   "previous": [
+    65913
+   ],
+   "previousJoin": "all",
+   "previousInPlayable": [
+    false
+   ],
+   "open": [
+    {
+     "code": "order-dp",
+     "label": "OPEN",
+     "detail": "1 interaction(s) mapped by script order alone",
+     "items": [
+      {
+       "seq": 255,
+       "actorId": 2000688,
+       "actorName": "篝火的殘跡",
+       "trigger": "interact-eobj",
+       "scene": 97,
+       "speakerKeys": []
+      }
+     ]
+    },
+    {
+     "code": "scene-map-vs-define",
+     "label": "OPEN",
+     "detail": "the generated interaction scene differs from the SEQ_ define scene of the decoded script for 2 binding(s); definitions and scenes/<id>.json were left unchanged, the define scene is the better-evidenced candidate (MEASURED-static define; which scene the client plays is not measured)",
+     "items": [
+      {
+       "define": "SEQ_3_ACTOR1",
+       "seq": 255,
+       "targetId": 1000748,
+       "targetName": "洛茲琳",
+       "scene": 5,
+       "definitionHeadScenes": [
+        94
+       ]
+      },
+      {
+       "define": "SEQ_3_EOBJECT0",
+       "seq": 255,
+       "targetId": 2000688,
+       "targetName": "篝火的殘跡",
+       "scene": 6,
+       "definitionHeadScenes": [
+        97
+       ]
+      }
+     ]
+    }
+   ],
+   "shortestMeasurement": [
+    "seq 2 interact-eobj (洛茲琳說她也看到希歐多爾所說的可疑人影了。去洛茲琳發現可疑人影的地方進行調查。): walk to EObj 2000689 陌生的皮袋, EObj 2000688 篝火的殘跡 and use / enter it; record the EventStart (handler, target id, event type) the client sends, whether a read-bar appears, and which scene must answer (candidate scenes in the interactions list)"
+   ]
+  },
+  {
+   "questId": 65954,
+   "name": "交錯的思緒",
+   "level": 50,
+   "definition": "65954.json",
+   "status": "CLOSED",
+   "requiresCapabilities": [
+    "eobj-interact",
+    "event-enemies"
+   ],
+   "closedTokens": [
+    "eobj-interact",
+    "event-enemies"
+   ],
+   "requiresSwitches": {
+    "eobj-interact": "OF_QUEST_EOBJ",
+    "event-enemies": "OF_QUEST_EVENT_ENEMIES"
+   },
+   "previous": [
+    65927
+   ],
+   "previousJoin": "all",
+   "previousInPlayable": [
+    true
+   ],
+   "open": [
+    {
+     "code": "order-dp",
+     "label": "OPEN",
+     "detail": "2 interaction(s) mapped by script order alone",
+     "items": [
+      {
+       "seq": 4,
+       "actorId": 2005062,
+       "actorName": null,
+       "trigger": "interact-eobj",
+       "scene": 10,
+       "speakerKeys": []
+      },
+      {
+       "seq": 5,
+       "actorId": 2005061,
+       "actorName": null,
+       "trigger": "interact-eobj",
+       "scene": 28,
+       "speakerKeys": []
+      }
+     ]
+    },
+    {
+     "code": "kill-count",
+     "label": "OPEN",
+     "detail": "qty 0 (script counter max, Lua GetTodoArgs) for seq 4 突擊雙足飛龍, seq 4 蜻蜓飛蜥, seq 5 丘崗龍鳥, seq 5 部落之首; the kill count / respawn rule of the event enemy group is not measured"
+    },
+    {
+     "code": "enemy-name",
+     "label": "INFERRED",
+     "detail": "BNpcBase -> BNpcName binding is not a client-sheet row (pack/legacy/Garland evidence); the displayed name equals the TC BNpcName sheet row (checked), the placement-to-name link is inferred",
+     "items": [
+      {
+       "seq": 4,
+       "bnpcBaseId": 3659,
+       "bnpcNameId": 3339,
+       "name": "突擊雙足飛龍",
+       "nameEvidence": "Garland knows only BNpcName 3339 for BNpcBase 3659 (Garland mob 36590000003339 (T3, Assault Wyvern, zone 63); E25-C binding quest 65954 seq 4); corroborated: Garland zone [63] = step territory PlaceName"
+      },
+      {
+       "seq": 4,
+       "bnpcBaseId": 387,
+       "bnpcNameId": 637,
+       "name": "蜻蜓飛蜥",
+       "nameEvidence": "legacy layout spawn group 155.ambient.637.387 (data/original-client/spawns/155.json, tier legacy_layout_candidate)"
+      },
+      {
+       "seq": 5,
+       "bnpcBaseId": 3658,
+       "bnpcNameId": 3337,
+       "name": "部落之首",
+       "nameEvidence": "Garland knows only BNpcName 3337 for BNpcBase 3658 (Garland mob 36580000003337 (T3, Horde Commander, zone 63); E25-C binding quest 65954 seq 5); corroborated: Garland zone [63] = step territory PlaceName"
+      },
+      {
+       "seq": 5,
+       "bnpcBaseId": 398,
+       "bnpcNameId": 1849,
+       "name": "丘崗龍鳥",
+       "nameEvidence": "legacy layout spawn group 155.ambient.1849.398 (data/original-client/spawns/155.json, tier legacy_layout_candidate)"
+      }
+     ]
+    }
+   ],
+   "shortestMeasurement": [
+    "seq 4 kill (據馬瑟蘭所說，龍族的小規模部隊已空降至庫爾札斯中央高地，水晶義勇隊及義勇兵與其展開了戰鬥。先前往庫爾札斯中央高地的白雲崖，殲滅龍族部隊。): walk to EObj 2005062 (unnamed) and use / enter it; record the EventStart (handler, target id, event type) the client sends, whether a read-bar appears, and which scene must answer (candidate scenes in the interactions list)",
+    "seq 4 kill (據馬瑟蘭所說，龍族的小規模部隊已空降至庫爾札斯中央高地，水晶義勇隊及義勇兵與其展開了戰鬥。先前往庫爾札斯中央高地的白雲崖，殲滅龍族部隊。): after the stage change watch whether the client creates the event enemy actors of the Level rows [5607264, 5607269] and what it sends when one dies (per-instance credit, counter UI8..)",
+    "seq 5 kill (在白雲崖殲滅了龍族部隊。接下來前往庫爾札斯中央高地的神意之地，殲滅龍族部隊。): walk to EObj 2005061 (unnamed) and use / enter it; record the EventStart (handler, target id, event type) the client sends, whether a read-bar appears, and which scene must answer (candidate scenes in the interactions list)",
+    "seq 5 kill (在白雲崖殲滅了龍族部隊。接下來前往庫爾札斯中央高地的神意之地，殲滅龍族部隊。): after the stage change watch whether the client creates the event enemy actors of the Level rows [5607212, 5607217] and what it sends when one dies (per-instance credit, counter UI8..)"
+   ]
+  },
+  {
+   "questId": 66055,
+   "name": "暴虐風神迦樓羅",
+   "level": 44,
+   "definition": "66055.json",
+   "status": "CLOSED",
+   "requiresCapabilities": [
+    "instance-duty"
+   ],
+   "closedTokens": [
+    "instance-duty"
+   ],
+   "requiresSwitches": {
+    "instance-duty": "OF_DUTY=1 (ClientDuties/DutyHost; quest-driven duty entry is not wired)"
+   },
+   "previous": [
+    66511
+   ],
+   "previousJoin": "all",
+   "previousInPlayable": [
+    true
+   ],
+   "open": [],
+   "shortestMeasurement": [
+    "seq 2 instance-entry (和阿爾菲諾進行了交談。做好準備，和蠻神迦樓羅決一死戰！): record how the client enters the duty (content-result / duty-entry 5020000 or NPC scene) and what it sends on clear, for CFC 58 迦樓羅討伐戰",
+    "seq 3 instance-entry (成功打倒了迦樓羅。): record how the client enters the duty (content-result / duty-entry 5020000 or NPC scene) and what it sends on clear, for CFC 58 迦樓羅討伐戰"
+   ]
+  },
+  {
+   "questId": 66255,
+   "name": "陌生人",
+   "level": 21,
+   "definition": "66255.json",
+   "status": "CLOSED",
+   "requiresCapabilities": [
+    "eobj-interact",
+    "event-enemies",
+    "hand-over"
+   ],
+   "closedTokens": [
+    "eobj-interact",
+    "event-enemies"
+   ],
+   "requiresSwitches": {
+    "eobj-interact": "OF_QUEST_EOBJ",
+    "event-enemies": "OF_QUEST_EVENT_ENEMIES",
+    "hand-over": "OF_QUEST_ALLOW_HANDOVER (served set already lists hand-over, the switch gates the offer)"
+   },
+   "previous": [
+    69394
+   ],
+   "previousJoin": "all",
+   "previousInPlayable": [
+    false
+   ],
+   "open": [
+    {
+     "code": "order-dp",
+     "label": "OPEN",
+     "detail": "3 interaction(s) mapped by script order alone",
+     "items": [
+      {
+       "seq": 3,
+       "actorId": 2001918,
+       "actorName": "可疑的木箱",
+       "trigger": "interact-eobj",
+       "scene": 7,
+       "speakerKeys": [
+        "POP_MESSAGE"
+       ]
+      },
+      {
+       "seq": 3,
+       "actorId": 2002280,
+       "actorName": null,
+       "trigger": "interact-eobj",
+       "scene": 8,
+       "speakerKeys": [
+        "ACCESS_MESSAGE"
+       ]
+      },
+      {
+       "seq": 255,
+       "actorId": 2001918,
+       "actorName": "可疑的木箱",
+       "trigger": "interact-eobj",
+       "scene": 15,
+       "speakerKeys": []
+      }
+     ]
+    },
+    {
+     "code": "kill-count",
+     "label": "OPEN",
+     "detail": "qty 0 (script counter max, Lua GetTodoArgs) for seq 3 第三大隊拳鬥士, seq 3 第三大隊旗手, seq 3 第三大隊繩鬥士, seq 3 第三大隊騎士; the kill count / respawn rule of the event enemy group is not measured"
+    },
+    {
+     "code": "enemy-name",
+     "label": "INFERRED",
+     "detail": "BNpcBase -> BNpcName binding is not a client-sheet row (pack/legacy/Garland evidence); the displayed name equals the TC BNpcName sheet row (checked), the placement-to-name link is inferred",
+     "items": [
+      {
+       "seq": 3,
+       "bnpcBaseId": 1895,
+       "bnpcNameId": 58,
+       "name": "第三大隊繩鬥士",
+       "nameEvidence": "pack-reference"
+      },
+      {
+       "seq": 3,
+       "bnpcBaseId": 1896,
+       "bnpcNameId": 59,
+       "name": "第三大隊騎士",
+       "nameEvidence": "pack-reference"
+      },
+      {
+       "seq": 3,
+       "bnpcBaseId": 1897,
+       "bnpcNameId": 60,
+       "name": "第三大隊拳鬥士",
+       "nameEvidence": "pack-reference"
+      },
+      {
+       "seq": 3,
+       "bnpcBaseId": 1898,
+       "bnpcNameId": 61,
+       "name": "第三大隊旗手",
+       "nameEvidence": "pack-reference"
+      }
+     ]
+    }
+   ],
+   "shortestMeasurement": [
+    "seq 3 kill (前往科姆希奧在地圖上做了標記的地方，調查是否有帝國的蹤跡。): walk to EObj 2001918 可疑的木箱, EObj 2002280 (unnamed) and use / enter it; record the EventStart (handler, target id, event type) the client sends, whether a read-bar appears, and which scene must answer (candidate scenes in the interactions list)",
+    "seq 3 kill (前往科姆希奧在地圖上做了標記的地方，調查是否有帝國的蹤跡。): after the stage change watch whether the client creates the event enemy actors of the Level rows [4278151, 4278153, 4278162, 4278167] and what it sends when one dies (per-instance credit, counter UI8..)",
+    "seq 255: hand over 補給品清單 to 科姆希奧 1000580; record the NpcTrade scene return values (ret#n) and the scene that follows"
+   ]
+  },
+  {
+   "questId": 66336,
+   "name": "白百合的秘密",
+   "level": 28,
+   "definition": "66336.json",
+   "status": "CLOSED",
+   "requiresCapabilities": [
+    "eobj-interact",
+    "hand-over"
+   ],
+   "closedTokens": [
+    "eobj-interact"
+   ],
+   "requiresSwitches": {
+    "eobj-interact": "OF_QUEST_EOBJ",
+    "hand-over": "OF_QUEST_ALLOW_HANDOVER (served set already lists hand-over, the switch gates the offer)"
+   },
+   "previous": [
+    66335
+   ],
+   "previousJoin": "all",
+   "previousInPlayable": [
+    false
+   ],
+   "open": [
+    {
+     "code": "token-generator-only",
+     "label": "OPEN",
+     "detail": "token eobj-interact comes only from the generator capabilities field; no step of the definition shows an EObj / event enemy / quest battle that needs it (step types: ['accept', 'investigate', 'report']). It stays as a closed gate until a live check shows what the step really needs"
+    }
+   ],
+   "shortestMeasurement": [
+    "seq 1: hand over 白百合紐扣 to 繆恩 1000100; record the NpcTrade scene return values (ret#n) and the scene that follows",
+    "seq 2: hand over 白百合紐扣 to 伯娜迪特 1000146; record the NpcTrade scene return values (ret#n) and the scene that follows",
+    "seq 3: hand over 白百合紐扣 to 賽因古蕾德 1000248; record the NpcTrade scene return values (ret#n) and the scene that follows",
+    "seq 255: hand over 白百合紐扣 to 于爾桑代爾 1006263; record the NpcTrade scene return values (ret#n) and the scene that follows"
+   ]
+  },
+  {
+   "questId": 66368,
+   "name": "布雷福洛克斯的乳酪",
+   "level": 32,
+   "definition": "66368.json",
+   "status": "CLOSED",
+   "requiresCapabilities": [
+    "hand-over",
+    "instance-duty"
+   ],
+   "closedTokens": [
+    "instance-duty"
+   ],
+   "requiresSwitches": {
+    "hand-over": "OF_QUEST_ALLOW_HANDOVER (served set already lists hand-over, the switch gates the offer)",
+    "instance-duty": "OF_DUTY=1 (ClientDuties/DutyHost; quest-driven duty entry is not wired)"
+   },
+   "previous": [
+    66367
+   ],
+   "previousJoin": "all",
+   "previousInPlayable": [
+    true
+   ],
+   "open": [],
+   "shortestMeasurement": [
+    "seq 3 instance-entry (布雷福洛克斯在準備最後的美味時，巨大的魔物襲擊了野營地。突破布雷福洛克斯野營地。): record how the client enters the duty (content-result / duty-entry 5020000 or NPC scene) and what it sends on clear, for CFC 8 休養勝地布雷福洛克斯野營地",
+    "seq 255: hand over 哥布林乳酪 to 維斯凱特 1006266; record the NpcTrade scene return values (ret#n) and the scene that follows"
+   ]
+  },
+  {
+   "questId": 66537,
+   "name": "帝國頻道阻塞干擾",
+   "level": 45,
+   "definition": "66537.json",
+   "status": "CLOSED",
+   "requiresCapabilities": [
+    "eobj-interact",
+    "event-enemies",
+    "hand-over"
+   ],
+   "closedTokens": [
+    "eobj-interact",
+    "event-enemies"
+   ],
+   "requiresSwitches": {
+    "eobj-interact": "OF_QUEST_EOBJ",
+    "event-enemies": "OF_QUEST_EVENT_ENEMIES",
+    "hand-over": "OF_QUEST_ALLOW_HANDOVER (served set already lists hand-over, the switch gates the offer)"
+   },
+   "previous": [
+    66522
+   ],
+   "previousJoin": "all",
+   "previousInPlayable": [
+    false
+   ],
+   "open": [
+    {
+     "code": "order-dp",
+     "label": "OPEN",
+     "detail": "10 interaction(s) mapped by script order alone",
+     "items": [
+      {
+       "seq": 1,
+       "actorId": 2002231,
+       "actorName": "調查地點",
+       "trigger": "interact-eobj",
+       "scene": 2,
+       "speakerKeys": []
+      },
+      {
+       "seq": 1,
+       "actorId": 2002231,
+       "actorName": "調查地點",
+       "trigger": "interact-eobj",
+       "scene": 3,
+       "speakerKeys": []
+      },
+      {
+       "seq": 1,
+       "actorId": 2002233,
+       "actorName": "調查地點",
+       "trigger": "interact-eobj",
+       "scene": 4,
+       "speakerKeys": []
+      },
+      {
+       "seq": 1,
+       "actorId": 2002233,
+       "actorName": "調查地點",
+       "trigger": "interact-eobj",
+       "scene": 5,
+       "speakerKeys": []
+      },
+      {
+       "seq": 1,
+       "actorId": 2002230,
+       "actorName": "調查地點",
+       "trigger": "interact-eobj",
+       "scene": 6,
+       "speakerKeys": []
+      },
+      {
+       "seq": 1,
+       "actorId": 2002230,
+       "actorName": "調查地點",
+       "trigger": "interact-eobj",
+       "scene": 7,
+       "speakerKeys": [
+        "POP_MESSAGE_000"
+       ]
+      },
+      {
+       "seq": 1,
+       "actorId": 2002232,
+       "actorName": "調查地點",
+       "trigger": "interact-eobj",
+       "scene": 8,
+       "speakerKeys": []
+      },
+      {
+       "seq": 1,
+       "actorId": 2002232,
+       "actorName": "調查地點",
+       "trigger": "interact-eobj",
+       "scene": 9,
+       "speakerKeys": [
+        "POP_MESSAGE_000"
+       ]
+      },
+      {
+       "seq": 1,
+       "actorId": 2002234,
+       "actorName": "調查地點",
+       "trigger": "interact-eobj",
+       "scene": 10,
+       "speakerKeys": []
+      },
+      {
+       "seq": 1,
+       "actorId": 2002234,
+       "actorName": "調查地點",
+       "trigger": "interact-eobj",
+       "scene": 11,
+       "speakerKeys": []
+      }
+     ]
+    },
+    {
+     "code": "kill-count",
+     "label": "OPEN",
+     "detail": "qty 0 (script counter max, Lua GetTodoArgs) for seq 1 離子電; the kill count / respawn rule of the event enemy group is not measured"
+    },
+    {
+     "code": "enemy-name",
+     "label": "INFERRED",
+     "detail": "BNpcBase -> BNpcName binding is not a client-sheet row (pack/legacy/Garland evidence); the displayed name equals the TC BNpcName sheet row (checked), the placement-to-name link is inferred",
+     "items": [
+      {
+       "seq": 1,
+       "bnpcBaseId": 46,
+       "bnpcNameId": 46,
+       "name": "離子電",
+       "nameEvidence": "pack-reference"
+      }
+     ]
+    }
+   ],
+   "shortestMeasurement": [
+    "seq 1 kill (希德為了防患於未然，準備干擾帝國軍的通訊。前往希德在地圖上標記的地點，對〔…〕使用〔…〕。): walk to EObj 2002231 調查地點 Level row 4300104, EObj 2002231 調查地點 Level row 4300104, EObj 2002233 調查地點 Level row 4300106, EObj 2002233 調查地點 Level row 4300106, EObj 2002230 調查地點 Level row 4300103, EObj 2002230 調查地點 Level row 4300103, EObj 2002232 調查地點 Level row 4300105, EObj 2002232 調查地點 Level row 4300105, EObj 2002234 調查地點 Level row 4300107, EObj 2002234 調查地點 Level row 4300107 and use / enter it; record the EventStart (handler, target id, event type) the client sends, whether a read-bar appears, and which scene must answer (candidate scenes in the interactions list)",
+    "seq 1 kill (希德為了防患於未然，準備干擾帝國軍的通訊。前往希德在地圖上標記的地點，對〔…〕使用〔…〕。): after the stage change watch whether the client creates the event enemy actors of the Level rows [4300120] and what it sends when one dies (per-instance credit, counter UI8..)",
+    "seq 255: hand over 雷波測量儀 to 希德 1006535; record the NpcTrade scene return values (ret#n) and the scene that follows"
+   ]
+  },
+  {
+   "questId": 66895,
+   "name": "超越之力與不滅之人",
+   "level": 50,
+   "definition": "66895.json",
+   "status": "CLOSED",
+   "requiresCapabilities": [
+    "eobj-interact",
+    "event-enemies"
+   ],
+   "closedTokens": [
+    "eobj-interact",
+    "event-enemies"
+   ],
+   "requiresSwitches": {
+    "eobj-interact": "OF_QUEST_EOBJ",
+    "event-enemies": "OF_QUEST_EVENT_ENEMIES"
+   },
+   "previous": [
+    66894
+   ],
+   "previousJoin": "all",
+   "previousInPlayable": [
+    false
+   ],
+   "open": [
+    {
+     "code": "order-dp",
+     "label": "OPEN",
+     "detail": "10 interaction(s) mapped by script order alone",
+     "items": [
+      {
+       "seq": 1,
+       "actorId": 2003591,
+       "actorName": null,
+       "trigger": "interact-eobj",
+       "scene": 2,
+       "speakerKeys": [
+        "POP_MESSAGE"
+       ]
+      },
+      {
+       "seq": 1,
+       "actorId": 2003592,
+       "actorName": null,
+       "trigger": "interact-eobj",
+       "scene": 5,
+       "speakerKeys": [
+        "POP_MESSAGE"
+       ]
+      },
+      {
+       "seq": 1,
+       "actorId": 1008699,
+       "actorName": null,
+       "trigger": "talk",
+       "scene": 10,
+       "speakerKeys": [
+        "KOKKAGUNNSOU01359"
+       ]
+      },
+      {
+       "seq": 2,
+       "actorId": 2003593,
+       "actorName": null,
+       "trigger": "interact-eobj",
+       "scene": 15,
+       "speakerKeys": [
+        "POP_MESSAGE"
+       ]
+      },
+      {
+       "seq": 2,
+       "actorId": 2003594,
+       "actorName": null,
+       "trigger": "interact-eobj",
+       "scene": 20,
+       "speakerKeys": [
+        "POP_MESSAGE"
+       ]
+      },
+      {
+       "seq": 2,
+       "actorId": 1008698,
+       "actorName": "黑渦團甲軍曹",
+       "trigger": "talk",
+       "scene": 27,
+       "speakerKeys": [
+        "KOKKAGUNNSOU01359"
+       ]
+      },
+      {
+       "seq": 3,
+       "actorId": 2003595,
+       "actorName": null,
+       "trigger": "interact-eobj",
+       "scene": 32,
+       "speakerKeys": [
+        "POP_MESSAGE"
+       ]
+      },
+      {
+       "seq": 3,
+       "actorId": 1008698,
+       "actorName": "黑渦團甲軍曹",
+       "trigger": "talk",
+       "scene": 37,
+       "speakerKeys": [
+        "KOKKAGUNNSOU01359"
+       ]
+      },
+      {
+       "seq": 4,
+       "actorId": 1008698,
+       "actorName": "黑渦團甲軍曹",
+       "trigger": "talk",
+       "scene": 44,
+       "speakerKeys": []
+      },
+      {
+       "seq": 4,
+       "actorId": 1008699,
+       "actorName": null,
+       "trigger": "talk",
+       "scene": 45,
+       "speakerKeys": [
+        "KOKKAGUNNSOU01359"
+       ]
+      }
+     ]
+    },
+    {
+     "code": "kill-count",
+     "label": "OPEN",
+     "detail": "qty 0 (script counter max, Lua GetTodoArgs) for seq 1 礁爪護衛, seq 1 礁鱗護衛, seq 2 礁棘護衛, seq 2 礁爪護衛, seq 2 礁鱗護衛, seq 2 礁齒護衛, seq 3 海蛇阻礙者, seq 3 礁棘護衛, seq 3 礁齒護衛; the kill count / respawn rule of the event enemy group is not measured"
+    },
+    {
+     "code": "enemy-name",
+     "label": "INFERRED",
+     "detail": "BNpcBase -> BNpcName binding is not a client-sheet row (pack/legacy/Garland evidence); the displayed name equals the TC BNpcName sheet row (checked), the placement-to-name link is inferred",
+     "items": [
+      {
+       "seq": 1,
+       "bnpcBaseId": 2890,
+       "bnpcNameId": 2678,
+       "name": "礁鱗護衛",
+       "nameEvidence": "pack-reference"
+      },
+      {
+       "seq": 1,
+       "bnpcBaseId": 2891,
+       "bnpcNameId": 2679,
+       "name": "礁爪護衛",
+       "nameEvidence": "pack-reference"
+      },
+      {
+       "seq": 2,
+       "bnpcBaseId": 2892,
+       "bnpcNameId": 2680,
+       "name": "礁棘護衛",
+       "nameEvidence": "pack-reference"
+      },
+      {
+       "seq": 2,
+       "bnpcBaseId": 2893,
+       "bnpcNameId": 2678,
+       "name": "礁鱗護衛",
+       "nameEvidence": "pack-reference"
+      },
+      {
+       "seq": 2,
+       "bnpcBaseId": 2894,
+       "bnpcNameId": 2679,
+       "name": "礁爪護衛",
+       "nameEvidence": "pack-reference"
+      },
+      {
+       "seq": 2,
+       "bnpcBaseId": 2895,
+       "bnpcNameId": 2681,
+       "name": "礁齒護衛",
+       "nameEvidence": "pack-reference"
+      },
+      {
+       "seq": 3,
+       "bnpcBaseId": 2896,
+       "bnpcNameId": 2680,
+       "name": "礁棘護衛",
+       "nameEvidence": "pack-reference"
+      },
+      {
+       "seq": 3,
+       "bnpcBaseId": 2897,
+       "bnpcNameId": 2681,
+       "name": "礁齒護衛",
+       "nameEvidence": "pack-reference"
+      },
+      {
+       "seq": 3,
+       "bnpcBaseId": 2898,
+       "bnpcNameId": 2682,
+       "name": "海蛇阻礙者",
+       "nameEvidence": "pack-reference"
+      }
+     ]
+    }
+   ],
+   "shortestMeasurement": [
+    "seq 1 kill (阻止魚人族召喚蠻神利維坦的作戰已經開始了。召喚儀式在薩普沙產卵地最深處的蠻風乙太之光進行。為了阻止其召喚，向蠻風乙太之光前進。): walk to EObj 2003591 (unnamed), EObj 2003592 (unnamed) and use / enter it; record the EventStart (handler, target id, event type) the client sends, whether a read-bar appears, and which scene must answer (candidate scenes in the interactions list)",
+    "seq 1 kill (阻止魚人族召喚蠻神利維坦的作戰已經開始了。召喚儀式在薩普沙產卵地最深處的蠻風乙太之光進行。為了阻止其召喚，向蠻風乙太之光前進。): after the stage change watch whether the client creates the event enemy actors of the Level rows [4628675, 4628676] and what it sends when one dies (per-instance credit, counter UI8..)",
+    "seq 2 kill (討伐了前來襲擊的魚人族士兵，突破了通往蠻風乙太之光的關口。繼續向薩普沙產卵地的蠻風乙太之光前進，並突破下一個關口。): walk to EObj 2003593 (unnamed), EObj 2003594 (unnamed) and use / enter it; record the EventStart (handler, target id, event type) the client sends, whether a read-bar appears, and which scene must answer (candidate scenes in the interactions list)",
+    "seq 2 kill (討伐了前來襲擊的魚人族士兵，突破了通往蠻風乙太之光的關口。繼續向薩普沙產卵地的蠻風乙太之光前進，並突破下一個關口。): after the stage change watch whether the client creates the event enemy actors of the Level rows [4628680, 4628681, 4628682, 4628683] and what it sends when one dies (per-instance credit, counter UI8..)",
+    "seq 3 kill (討伐了前來襲擊的魚人族士兵，突破了通往蠻風乙太之光的第二道關口。繼續向薩普沙產卵地的蠻風乙太之光前進，並突破最後的關口。): walk to EObj 2003595 (unnamed) and use / enter it; record the EventStart (handler, target id, event type) the client sends, whether a read-bar appears, and which scene must answer (candidate scenes in the interactions list)",
+    "seq 3 kill (討伐了前來襲擊的魚人族士兵，突破了通往蠻風乙太之光的第二道關口。繼續向薩普沙產卵地的蠻風乙太之光前進，並突破最後的關口。): after the stage change watch whether the client creates the event enemy actors of the Level rows [4628692, 4628693, 4628694] and what it sends when one dies (per-instance credit, counter UI8..)"
+   ]
+  },
+  {
+   "questId": 69406,
+   "name": "最後的偏屬性水晶",
+   "level": 43,
+   "definition": "69406.json",
+   "status": "CLOSED",
+   "requiresCapabilities": [
+    "eobj-interact",
+    "event-enemies",
+    "hand-over"
+   ],
+   "closedTokens": [
+    "eobj-interact",
+    "event-enemies"
+   ],
+   "requiresSwitches": {
+    "eobj-interact": "OF_QUEST_EOBJ",
+    "event-enemies": "OF_QUEST_EVENT_ENEMIES",
+    "hand-over": "OF_QUEST_ALLOW_HANDOVER (served set already lists hand-over, the switch gates the offer)"
+   },
+   "previous": [
+    66503
+   ],
+   "previousJoin": "all",
+   "previousInPlayable": [
+    false
+   ],
+   "open": [
+    {
+     "code": "kill-count",
+     "label": "OPEN",
+     "detail": "qty 0 (script counter max, Lua GetTodoArgs) for seq 2 水晶守護者; the kill count / respawn rule of the event enemy group is not measured"
+    },
+    {
+     "code": "enemy-name",
+     "label": "INFERRED",
+     "detail": "BNpcBase -> BNpcName binding is not a client-sheet row (pack/legacy/Garland evidence); the displayed name equals the TC BNpcName sheet row (checked), the placement-to-name link is inferred",
+     "items": [
+      {
+       "seq": 2,
+       "bnpcBaseId": 1894,
+       "bnpcNameId": 1982,
+       "name": "水晶守護者",
+       "nameEvidence": "pack-reference"
+      }
+     ]
+    }
+   ],
+   "shortestMeasurement": [
+    "seq 2 kill (從赫丁那裡聽說了關於擁有偏屬性水晶的魔石精——格吉的事情。在中央林區中魔石精巢穴的〔…〕使用〔…〕，並從出現的〔…〕身上獲取〔…〕。): walk to EObj 2002195 指定地點 Level row 4300667, EObj 2002195 指定地點 Level row 4300667 and use / enter it; record the EventStart (handler, target id, event type) the client sends, whether a read-bar appears, and which scene must answer (candidate scenes in the interactions list)",
+    "seq 2 kill (從赫丁那裡聽說了關於擁有偏屬性水晶的魔石精——格吉的事情。在中央林區中魔石精巢穴的〔…〕使用〔…〕，並從出現的〔…〕身上獲取〔…〕。): after the stage change watch whether the client creates the event enemy actors of the Level rows [4300668] and what it sends when one dies (per-instance credit, counter UI8..)",
+    "seq 255: hand over 偏屬性水晶 to 赫丁 1006710; record the NpcTrade scene return values (ret#n) and the scene that follows"
+   ]
+  }
+ ],
+ "merge": [
+  "1. Per quest, when all of closedTokens are served: append e27-gap-cap-1/<id>.json to playable.json quests (drop the e27gc1 block if the loader rejects unknown keys; the front reads capabilities, sceneMapFile, nativeId).",
+  "2. Each quest keeps sceneMapFile scenes/<id>.json (unchanged); order-dp items in register held[].open are still unmeasured.",
+  "3. Rerun check_gap_cap_1.py (with --merged after the merge)."
+ ]
+}

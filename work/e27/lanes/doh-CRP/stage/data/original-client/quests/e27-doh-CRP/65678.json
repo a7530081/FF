@@ -1,0 +1,302 @@
+{
+ "schema": 1,
+ "lane": "e27-doh-CRP",
+ "questId": 65678,
+ "name": "磐石般的意志",
+ "nativeId": "ClsWdk004_00142",
+ "level": 20,
+ "genre": "木工師任務",
+ "classLabel": {
+  "abbr": "CRP",
+  "classJobId": 8,
+  "sheetName": "木工師",
+  "note": "TC 7.3 ClassJob row 8 is named 木工師; the lane request said 刻木匠, which is not the sheet name. 'class:CRP' is this lane's own label (scope.py has no crafting family)."
+ },
+ "requirements": {
+  "previous": [
+   65677
+  ],
+  "previousJoin": "all",
+  "categoryName": "木工師",
+  "categoryId": 9,
+  "classJobLevel": 20,
+  "evidence": "MEASURED data/story/quests (client-sheet)"
+ },
+ "issuer": {
+  "id": 1000153,
+  "name": "貝亞坦",
+  "territoryId": 132
+ },
+ "receiver": {
+  "id": 1000153,
+  "name": "貝亞坦"
+ },
+ "npcs": [
+  {
+   "id": 1000153,
+   "name": "貝亞坦",
+   "placedTerritories": [
+    132
+   ],
+   "placed": true
+  }
+ ],
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "id": 1000153,
+     "name": "貝亞坦"
+    }
+   ],
+   "todos": [],
+   "trade": []
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "id": 1000153,
+     "name": "貝亞坦"
+    }
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "text": "將鑲有魔晶石的〔…〕交給貝亞坦",
+     "qty": 1
+    }
+   ],
+   "trade": [
+    {
+     "scriptSeq": "SEQ_FINISH",
+     "sheetSeq": 255,
+     "actorId": 1000153,
+     "actorBasis": "MEASURED hooks.GetListenItems condition p2 == ACTORk",
+     "actorDefine": "ACTOR0",
+     "items": [
+      {
+       "itemId": 1827,
+       "name": "黑鐵騎槍",
+       "hqRequired": false,
+       "hqEvidence": "MEASURED client-lua-static data/story/scenes/65678.json hooks.GetListenItems arg 2",
+       "quantityNeeded": 1,
+       "quantityEvidence": "MEASURED hooks.GetTodoArgs max (filter ['NQ_AND_HQ'])",
+       "extraRaw": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+       ],
+       "extraMeaning": "OPEN (11 trailing numbers of the listen group)"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "itemRequirements": [
+  {
+   "seq": 255,
+   "actorId": 1000153,
+   "itemId": 1827,
+   "name": "黑鐵騎槍",
+   "quantity": 1,
+   "hqRequired": false,
+   "hqEvidence": "MEASURED client-lua-static data/story/scenes/65678.json hooks.GetListenItems arg 2",
+   "quantityEvidence": "MEASURED hooks.GetTodoArgs max (filter ['NQ_AND_HQ'])",
+   "extraRaw": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+   ],
+   "extraMeaning": "OPEN (11 trailing numbers of the listen group)",
+   "recipes": [
+    {
+     "recipe": 1046,
+     "craftType": 0,
+     "craftName": "木工",
+     "classLevel": 20,
+     "amountResult": 1,
+     "canHq": true,
+     "ingredients": [
+      {
+       "item": 5367,
+       "name": "榆木木材",
+       "qty": 1
+      },
+      {
+       "item": 5057,
+       "name": "黑鐵錠",
+       "qty": 2
+      },
+      {
+       "item": 5276,
+       "name": "硬革",
+       "qty": 1
+      },
+      {
+       "item": 4,
+       "name": "風之碎晶",
+       "qty": 1
+      },
+      {
+       "item": 3,
+       "name": "冰之碎晶",
+       "qty": 1
+      }
+     ],
+     "gateFields": {},
+     "codexSimple": true
+    }
+   ],
+   "gather": [],
+   "availabilityInLocalSheets": "craftable (木工)"
+  }
+ ],
+ "sceneDispatch": {
+  "f1Measured": [],
+  "candidatesInferred": [
+   {
+    "seq": 0,
+    "actor": 1000153,
+    "kind": "offer",
+    "stepType": null,
+    "head": 0,
+    "scenes": [
+     0
+    ],
+    "confidence": "structure",
+    "basis": [
+     "structure:offer",
+     "join:speaker-name"
+    ]
+   },
+   {
+    "seq": 255,
+    "actor": 1000153,
+    "kind": "npc",
+    "stepType": "report",
+    "head": 2,
+    "scenes": [
+     2,
+     3
+    ],
+    "confidence": "structure",
+    "basis": [
+     "structure:reward",
+     "join:speaker-name"
+    ]
+   }
+  ],
+  "note": "f1Measured wins where present; candidatesInferred = work/lane-scenes scene_mapper.map_quest run in scratch on records built by work/quest-data build_record (not re-derived by the checker)"
+ },
+ "rewards": {
+  "gil": 470,
+  "expFactor": 1400,
+  "items": [
+   {
+    "itemId": 2318,
+    "name": "新來者手鋸",
+    "count": 1,
+    "stain": 0
+   }
+  ],
+  "optionalItems": [
+   {
+    "itemId": 2714,
+    "name": "新來者頭甲",
+    "count": 1,
+    "hq": false
+   },
+   {
+    "itemId": 3562,
+    "name": "新來者手套",
+    "count": 1,
+    "hq": false
+   },
+   {
+    "itemId": 3336,
+    "name": "棉布巧匠馬褲",
+    "count": 1,
+    "hq": false
+   },
+   {
+    "itemId": 5824,
+    "name": "亞拉戈銅幣",
+    "count": 4,
+    "hq": false
+   }
+  ],
+  "action": null,
+  "systemUnlocks": [],
+  "evidence": "MEASURED data/story quest rewards / questParams"
+ },
+ "capabilitiesNeeded": [
+  "hand-over"
+ ],
+ "blockers": [
+  {
+   "code": "class-model-no-crp",
+   "label": "MEASURED",
+   "detail": "ClientQuests.ClassJobIds has no CRP and CategoryJobs has no 木工師 (an unknown category does not restrict): AcceptBlock would admit any job",
+   "evidence": "src/Reimagined.Runs/ClientQuests.cs ClassJobIds / CategoryJobs / AcceptBlock"
+  },
+  {
+   "code": "prerequisite-chain-closed",
+   "label": "MEASURED",
+   "detail": "65720 (guild join) is not reachable: no CRP row in guild-join-results.json, not in playable.json",
+   "evidence": "data/original-client/quests/guild-join-results.json classes ['ACN', 'ARC', 'CNJ', 'GLA', 'LNC', 'MRD', 'PGL', 'ROG', 'THM']"
+  },
+  {
+   "code": "hand-over-no-inventory",
+   "label": "MEASURED",
+   "detail": "QuestRules/ClientQuests.HandOver advances on the NPC only: no item id, quantity or HQ check and nothing is removed (its comment: items are EventItems); these quests hand over real crafted Item rows",
+   "evidence": "ClientQuests.cs HandOver"
+  },
+  {
+   "code": "no-item-source",
+   "label": "MEASURED",
+   "detail": "the player cannot hold the required crafted item: no crafting or gathering flow is served (CraftingRules/GatheringRules are unmerged Codex proposals, default-off, no front entry)",
+   "evidence": "work/codex/systems/handoff/apply-order.md rows 6 and 8 (no front wiring); src has no CraftingRules.cs"
+  },
+  {
+   "code": "extra-trade-condition-open",
+   "label": "OPEN",
+   "detail": "listen group carries trailing numbers [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]] (quest text mentions materia): meaning unknown",
+   "evidence": "hooks.GetListenItems 13-wide group"
+  }
+ ],
+ "registrable": false,
+ "registrableWhy": [
+  "class-model-no-crp",
+  "prerequisite-chain-closed",
+  "hand-over-no-inventory",
+  "no-item-source",
+  "extra-trade-condition-open"
+ ],
+ "sources": [
+  "data/story/quests/quests/65678.json",
+  "data/story/scenes/65678.json",
+  "data/story/jobquests/CRP.json",
+  "TC sheets Item/Recipe/Gathering*/ClassJob"
+ ]
+}

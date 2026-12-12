@@ -1,0 +1,127 @@
+diff --git a/data/original-client/e27-sys-npc/evidence.json b/data/original-client/e27-sys-npc/evidence.json
+new file mode 100644
+index 0000000..a2cab69
+--- /dev/null
++++ b/data/original-client/e27-sys-npc/evidence.json
+@@ -0,0 +1,14 @@
++{
++"schema": "e27-sys-npc-evidence-v1",
++"label": "MEASURED by reading TC sheets with tools/job_audit/local_excel.read_sheet (unnamed columns); everything under open is OPEN",
++"addon": [
++ {"row": 2888, "text": "更改名稱"},
++ {"row": 2980, "text": "更改名稱"},
++ {"row": 3480, "text": "更改名稱"},
++ {"row": 8451, "text": "客房內追加了「美容師傳喚鈴」。可以直接召喚出美容師了！"}
++],
++"hairMakeType": {"rows": 32, "columns": 1112, "note": "MEASURED counts; columns look like CharaMakeCustomize row ids (INFERRED), schema names not applied"},
++"lobbyRows": [{"row": 83, "text": "為減緩登入壓力，暫時簡化角色情報顯示。如需編輯角色外貌或改名，可透過右鍵選單選擇「取得角色情報」。"}],
++"switch": {"default": "off"},
++"open": ["barber fee (no local sheet)", "hair allowed-set mapping from HairMakeType columns", "rename entry (no sheet row names the eligibility)", "packet for barber / rename (charamake doc row 12: action 3/5/6/7/14/15/21 -> Nack, client reaction unverified)", "inn room bell / barber event (docs/original-client-play.md gap 3)"]
++}
+diff --git a/work/original-client-run/e27_npc_check.py b/work/original-client-run/e27_npc_check.py
+new file mode 100644
+index 0000000..0167c8a
+--- /dev/null
++++ b/work/original-client-run/e27_npc_check.py
+@@ -0,0 +1,43 @@
++# Offline check for e27_npc_service. Nothing is started; reads one data file. Run: python -I -B -X utf8 <this file>
++import json, os, sys
++HERE = os.path.dirname(os.path.abspath(__file__))
++sys.path.insert(0, HERE)
++import e27_npc_service as m
++import chara_lobby as cl
++
++def reject(f):
++    try: f()
++    except ValueError: return
++    raise AssertionError('expected ValueError')
++
++ev = json.load(open(os.path.join(HERE, '..', '..', 'data', 'original-client', 'e27-sys-npc', 'evidence.json'), encoding='utf-8'))
++assert [r['row'] for r in ev['addon']] == [2888, 2980, 3480, 8451] and ev['hairMakeType']['rows'] == 32
++assert ev['switch'] == {'default': 'off'} and ev['open']
++# documented lobby fallback stays the authority until the owner measures a rename packet (charamake doc row 12)
++assert cl.NACK_NAME_TAKEN == (0x0BDB, 13004)
++
++taken = {'tester glad'}
++x = m.Service(name_problem=cl.name_problem, name_taken=lambda n: n.casefold() in taken)
++chars = {'a': {'hair': 7, 'rename': 'Aera Glad'}}; gil = {'a': 10}
++ok = lambda b, a: a in (7, 8)
++reject(lambda: x.preview('a', 'off', 'hair', 7, 8, ok, 10))            # switch off
++x.enabled = True
++reject(lambda: x.preview('a', 't', 'hair', 7, 8, ok, None))            # fee unknown -> refused
++reject(lambda: x.preview('a', 't', 'hair', 7, 9, ok, 10))              # value not allowed
++reject(lambda: x.preview('a', 't', 'hair', 7, 7, ok, 10))              # no change
++reject(lambda: x.preview('a', 't', 'hair', 7, 8, None, 10))            # no verified allowed-test
++x.preview('a', 'cancel', 'hair', 7, 8, ok, 10)
++reject(lambda: x.preview('a', 'other', 'hair', 7, 8, ok, 10))          # one pending per actor
++assert x.finish('a', 'cancel', False, chars, gil) and chars['a']['hair'] == 7 and gil['a'] == 10
++x.preview('a', 'c1', 'hair', 7, 8, ok, 10)
++assert not x.finish('a', 'wrong', True, chars, gil) and 'a' in x.pending
++assert x.finish('a', 'c1', True, chars, gil) and chars['a']['hair'] == 8 and gil['a'] == 0
++assert not x.finish('a', 'c1', True, chars, gil)                        # replay
++reject(lambda: x.preview('a', 'c1', 'hair', 8, 7, ok, 0))              # used token
++x.preview('a', 'poor', 'hair', 8, 7, ok, 5)
++assert not x.finish('a', 'poor', True, chars, gil) and chars['a']['hair'] == 8 and x.abort('a') and not x.abort('a')
++reject(lambda: x.preview('a', 'n1', 'rename', 'Aera Glad', 'Tester Glad', None, 0))   # taken (case-insensitive)
++reject(lambda: x.preview('a', 'n3', 'rename', 'Aera Glad', 'A' * 14 + ' ' + 'B' * 15 + 'C', None, 0))  # too long
++x.preview('a', 'n4', 'rename', 'Aera Glad', 'Mira Glad', None, 0)
++assert x.finish('a', 'n4', True, chars, gil) and chars['a']['rename'] == 'Mira Glad'
++print('e27_npc_check: PASS')
+diff --git a/work/original-client-run/e27_npc_service.py b/work/original-client-run/e27_npc_service.py
+new file mode 100644
+index 0000000..eec8228
+--- /dev/null
++++ b/work/original-client-run/e27_npc_service.py
+@@ -0,0 +1,52 @@
++# E27 c5-sys-npc: barber (hair) and rename as a two-step preview/confirm transaction. DEFAULT OFF, no caller, no wire.
++# Derived from Codex proposal work/codex/systems/solo-round3/npc/npc.py (same two-step idea), changed so that:
++#  - nothing is accepted unless fee and the allowed-value test come from a verified source (both OPEN, see STATUS.md);
++#  - a rename uses the project's one name rule (chara_lobby.name_problem / name_taken) instead of a caller lambda;
++#  - a pending request can be aborted (client disconnect), and a finished token is never usable again.
++# Single player: one actor, no multi-human handling.
++from copy import deepcopy
++
++KINDS = ('hair', 'rename')
++
++
++class Service:
++    def __init__(self, enabled=False, name_problem=None, name_taken=None):
++        self.enabled = enabled
++        self.name_problem = name_problem    # chara_lobby.name_problem
++        self.name_taken = name_taken        # chara_lobby.name_taken (casefold unique)
++        self.pending = {}
++        self.used = set()
++
++    def preview(self, actor, token, kind, before, after, allowed, fee):
++        """fee: int gil >= 0 from a verified source (OPEN: no local sheet gives the barber price).
++        allowed(before, after) -> bool from verified data (hair: HairMakeType/CharaMakeCustomize rows; OPEN mapping)."""
++        if not self.enabled or kind not in KINDS or type(fee) is not int or fee < 0:
++            raise ValueError('service unavailable')
++        if not actor or not token or token in self.used or actor in self.pending or before == after:
++            raise ValueError('invalid change')
++        if kind == 'rename':
++            if not isinstance(after, str) or not self.name_problem or not self.name_taken:
++                raise ValueError('invalid change')
++            if self.name_problem(after) or (after.casefold() != str(before).casefold() and self.name_taken(after)):
++                raise ValueError('invalid change')
++        elif not allowed or not allowed(before, after):
++            raise ValueError('invalid change')
++        self.pending[actor] = (token, kind, deepcopy(before), deepcopy(after), fee)
++
++    def abort(self, actor):
++        """Drop an unfinished request (disconnect). The token stays unused."""
++        return self.pending.pop(actor, None) is not None
++
++    def finish(self, actor, token, confirm, characters, purses):
++        request = self.pending.get(actor)
++        if not self.enabled or not request or token != request[0]:
++            return False
++        _, kind, before, after, fee = request
++        if confirm:
++            if characters[actor].get(kind) != before or purses.get(actor, 0) < fee:
++                return False        # request stays pending; caller may confirm again or abort
++            characters[actor][kind] = after
++            purses[actor] -= fee
++        self.used.add(token)
++        del self.pending[actor]
++        return True

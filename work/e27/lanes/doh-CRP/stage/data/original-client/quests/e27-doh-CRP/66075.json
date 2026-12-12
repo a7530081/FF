@@ -1,0 +1,556 @@
+{
+ "schema": 1,
+ "lane": "e27-doh-CRP",
+ "questId": 66075,
+ "name": "青出於藍，進取不斷",
+ "nativeId": "ClsWdk010_00539",
+ "level": 50,
+ "genre": "木工師任務",
+ "classLabel": {
+  "abbr": "CRP",
+  "classJobId": 8,
+  "sheetName": "木工師",
+  "note": "TC 7.3 ClassJob row 8 is named 木工師; the lane request said 刻木匠, which is not the sheet name. 'class:CRP' is this lane's own label (scope.py has no crafting family)."
+ },
+ "requirements": {
+  "previous": [
+   66074
+  ],
+  "previousJoin": "all",
+  "categoryName": "木工師",
+  "categoryId": 9,
+  "classJobLevel": 50,
+  "evidence": "MEASURED data/story/quests (client-sheet)"
+ },
+ "issuer": {
+  "id": 1000153,
+  "name": "貝亞坦",
+  "territoryId": 132
+ },
+ "receiver": {
+  "id": 1000153,
+  "name": "貝亞坦"
+ },
+ "npcs": [
+  {
+   "id": 1000153,
+   "name": "貝亞坦",
+   "placedTerritories": [
+    132
+   ],
+   "placed": true
+  },
+  {
+   "id": 1000162,
+   "name": "尼科利奧",
+   "placedTerritories": [
+    132
+   ],
+   "placed": true
+  },
+  {
+   "id": 1003072,
+   "name": "蓋伊爾哈德",
+   "placedTerritories": [
+    154
+   ],
+   "placed": true
+  },
+  {
+   "id": 1003073,
+   "name": "蓋伊爾哈德",
+   "placedTerritories": [
+    154
+   ],
+   "placed": true
+  },
+  {
+   "id": 1003074,
+   "name": "",
+   "placedTerritories": [],
+   "placed": false
+  }
+ ],
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "id": 1000153,
+     "name": "貝亞坦"
+    }
+   ],
+   "todos": [],
+   "trade": []
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "targetEnpc": [
+    {
+     "id": 1000162,
+     "name": "尼科利奧"
+    }
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "text": "和尼科利奧對話",
+     "qty": 0
+    }
+   ],
+   "trade": []
+  },
+  {
+   "seq": 2,
+   "type": "show-item",
+   "targetEnpc": [
+    {
+     "id": 1000153,
+     "name": "貝亞坦"
+    }
+   ],
+   "todos": [
+    {
+     "index": 1,
+     "text": "讓貝亞坦查看〔…〕",
+     "qty": 0
+    }
+   ],
+   "trade": [
+    {
+     "scriptSeq": "SEQ_2",
+     "sheetSeq": 2,
+     "actorId": 1000153,
+     "actorBasis": "MEASURED hooks.GetListenItems condition p2 == ACTORk",
+     "actorDefine": "ACTOR0",
+     "items": [
+      {
+       "itemId": 5376,
+       "name": "紫檀木材",
+       "hqRequired": true,
+       "hqEvidence": "MEASURED client-lua-static data/story/scenes/66075.json hooks.GetListenItems arg 2",
+       "quantityNeeded": 1,
+       "quantityEvidence": "MEASURED hooks.GetTodoArgs max (filter ['HQ'])",
+       "extraRaw": [],
+       "extraMeaning": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seq": 3,
+   "type": "deliver-item",
+   "targetEnpc": [
+    {
+     "id": 1003072,
+     "name": "蓋伊爾哈德"
+    }
+   ],
+   "todos": [
+    {
+     "index": 2,
+     "text": "將鑲嵌了〔…〕的〔…〕交給北部林區的蓋伊爾哈德",
+     "qty": 0
+    }
+   ],
+   "trade": [
+    {
+     "scriptSeq": "SEQ_3",
+     "sheetSeq": 3,
+     "actorId": 1003072,
+     "actorBasis": "MEASURED hooks.GetListenItems condition p2 == ACTORk",
+     "actorDefine": "ACTOR2",
+     "items": [
+      {
+       "itemId": 1942,
+       "name": "蟹甲戰弓",
+       "hqRequired": true,
+       "hqEvidence": "MEASURED client-lua-static data/story/scenes/66075.json hooks.GetListenItems arg 2",
+       "quantityNeeded": null,
+       "quantityEvidence": "OPEN (no GetTodoArgs item count at this sequence)",
+       "extraRaw": [
+        15,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+       ],
+       "extraMeaning": "OPEN (11 trailing numbers of the listen group)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "id": 1000153,
+     "name": "貝亞坦"
+    },
+    {
+     "id": 1003073,
+     "name": "蓋伊爾哈德"
+    },
+    {
+     "id": 1003074,
+     "name": ""
+    }
+   ],
+   "todos": [
+    {
+     "index": 3,
+     "text": "向木工師行會的貝亞坦報告",
+     "qty": 0
+    }
+   ],
+   "trade": []
+  }
+ ],
+ "itemRequirements": [
+  {
+   "seq": 2,
+   "actorId": 1000153,
+   "itemId": 5376,
+   "name": "紫檀木材",
+   "quantity": 1,
+   "hqRequired": true,
+   "hqEvidence": "MEASURED client-lua-static data/story/scenes/66075.json hooks.GetListenItems arg 2",
+   "quantityEvidence": "MEASURED hooks.GetTodoArgs max (filter ['HQ'])",
+   "extraRaw": [],
+   "extraMeaning": null,
+   "recipes": [
+    {
+     "recipe": 1092,
+     "craftType": 0,
+     "craftName": "木工",
+     "classLevel": 45,
+     "amountResult": 1,
+     "canHq": true,
+     "ingredients": [
+      {
+       "item": 5393,
+       "name": "紫檀原木",
+       "qty": 3
+      },
+      {
+       "item": 4,
+       "name": "風之碎晶",
+       "qty": 6
+      }
+     ],
+     "gateFields": {},
+     "codexSimple": true
+    }
+   ],
+   "gather": [],
+   "availabilityInLocalSheets": "craftable (木工)"
+  },
+  {
+   "seq": 3,
+   "actorId": 1003072,
+   "itemId": 1942,
+   "name": "蟹甲戰弓",
+   "quantity": null,
+   "hqRequired": true,
+   "hqEvidence": "MEASURED client-lua-static data/story/scenes/66075.json hooks.GetListenItems arg 2",
+   "quantityEvidence": "OPEN (no GetTodoArgs item count at this sequence)",
+   "extraRaw": [
+    15,
+    2,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+   ],
+   "extraMeaning": "OPEN (11 trailing numbers of the listen group)",
+   "recipes": [
+    {
+     "recipe": 1099,
+     "craftType": 0,
+     "craftName": "木工",
+     "classLevel": 49,
+     "amountResult": 1,
+     "canHq": true,
+     "ingredients": [
+      {
+       "item": 1925,
+       "name": "橡木複合弓",
+       "qty": 1
+      },
+      {
+       "item": 5436,
+       "name": "山羊角",
+       "qty": 1
+      },
+      {
+       "item": 5456,
+       "name": "綠陸蟹甲殼",
+       "qty": 1
+      },
+      {
+       "item": 5462,
+       "name": "紅珊瑚",
+       "qty": 1
+      },
+      {
+       "item": 4,
+       "name": "風之碎晶",
+       "qty": 6
+      },
+      {
+       "item": 3,
+       "name": "冰之碎晶",
+       "qty": 6
+      }
+     ],
+     "gateFields": {},
+     "codexSimple": true
+    }
+   ],
+   "gather": [],
+   "availabilityInLocalSheets": "craftable (木工)"
+  }
+ ],
+ "sceneDispatch": {
+  "f1Measured": [],
+  "candidatesInferred": [
+   {
+    "seq": 0,
+    "actor": 1000153,
+    "kind": "offer",
+    "stepType": null,
+    "head": 0,
+    "scenes": [
+     0,
+     1
+    ],
+    "confidence": "structure",
+    "basis": [
+     "structure:offer",
+     "join:speaker-name"
+    ]
+   },
+   {
+    "seq": 1,
+    "actor": 1000162,
+    "kind": "npc",
+    "stepType": "talk",
+    "head": 2,
+    "scenes": [
+     2
+    ],
+    "confidence": "order-exact",
+    "basis": []
+   },
+   {
+    "seq": 2,
+    "actor": 1000153,
+    "kind": "npc",
+    "stepType": "investigate",
+    "head": 3,
+    "scenes": [
+     3,
+     4
+    ],
+    "confidence": "join",
+    "basis": [
+     "join:speaker-name"
+    ]
+   },
+   {
+    "seq": 3,
+    "actor": 1003072,
+    "kind": "npc",
+    "stepType": "deliver-item",
+    "head": 5,
+    "scenes": [
+     5
+    ],
+    "confidence": "structure",
+    "basis": [
+     "structure:trade"
+    ]
+   },
+   {
+    "seq": 255,
+    "actor": 1003073,
+    "kind": "npc",
+    "stepType": "report",
+    "head": 6,
+    "scenes": [
+     6
+    ],
+    "confidence": "order-exact",
+    "basis": []
+   },
+   {
+    "seq": 255,
+    "actor": 1000153,
+    "kind": "npc",
+    "stepType": "report",
+    "head": 7,
+    "scenes": [
+     7
+    ],
+    "confidence": "structure",
+    "basis": [
+     "structure:reward",
+     "join:speaker-name"
+    ]
+   },
+   {
+    "seq": 255,
+    "actor": 1003074,
+    "kind": "npc",
+    "stepType": "report",
+    "head": 8,
+    "scenes": [
+     8
+    ],
+    "confidence": "order-exact",
+    "basis": []
+   }
+  ],
+  "note": "f1Measured wins where present; candidatesInferred = work/lane-scenes scene_mapper.map_quest run in scratch on records built by work/quest-data build_record (not re-derived by the checker)"
+ },
+ "rewards": {
+  "gil": 0,
+  "expFactor": 1800,
+  "items": [
+   {
+    "itemId": 2327,
+    "name": "烏利庫梅手鋸",
+    "count": 1,
+    "stain": 0
+   }
+  ],
+  "optionalItems": [
+   {
+    "itemId": 2920,
+    "name": "木匠頭巾帽",
+    "count": 1,
+    "hq": false
+   },
+   {
+    "itemId": 3706,
+    "name": "木匠手套",
+    "count": 1,
+    "hq": false
+   },
+   {
+    "itemId": 3927,
+    "name": "木匠工作靴",
+    "count": 1,
+    "hq": false
+   },
+   {
+    "itemId": 5826,
+    "name": "亞拉戈金幣",
+    "count": 3,
+    "hq": false
+   }
+  ],
+  "action": null,
+  "systemUnlocks": [],
+  "evidence": "MEASURED data/story quest rewards / questParams"
+ },
+ "capabilitiesNeeded": [
+  "cutscene",
+  "hand-over"
+ ],
+ "blockers": [
+  {
+   "code": "class-model-no-crp",
+   "label": "MEASURED",
+   "detail": "ClientQuests.ClassJobIds has no CRP and CategoryJobs has no 木工師 (an unknown category does not restrict): AcceptBlock would admit any job",
+   "evidence": "src/Reimagined.Runs/ClientQuests.cs ClassJobIds / CategoryJobs / AcceptBlock"
+  },
+  {
+   "code": "prerequisite-chain-closed",
+   "label": "MEASURED",
+   "detail": "65720 (guild join) is not reachable: no CRP row in guild-join-results.json, not in playable.json",
+   "evidence": "data/original-client/quests/guild-join-results.json classes ['ACN', 'ARC', 'CNJ', 'GLA', 'LNC', 'MRD', 'PGL', 'ROG', 'THM']"
+  },
+  {
+   "code": "hand-over-no-inventory",
+   "label": "MEASURED",
+   "detail": "QuestRules/ClientQuests.HandOver advances on the NPC only: no item id, quantity or HQ check and nothing is removed (its comment: items are EventItems); these quests hand over real crafted Item rows",
+   "evidence": "ClientQuests.cs HandOver"
+  },
+  {
+   "code": "no-item-source",
+   "label": "MEASURED",
+   "detail": "the player cannot hold the required crafted item: no crafting or gathering flow is served (CraftingRules/GatheringRules are unmerged Codex proposals, default-off, no front entry)",
+   "evidence": "work/codex/systems/handoff/apply-order.md rows 6 and 8 (no front wiring); src has no CraftingRules.cs"
+  },
+  {
+   "code": "hq-required",
+   "label": "MEASURED",
+   "detail": "client Lua listens for HQ: 紫檀木材(5376), 蟹甲戰弓(1942); Codex CraftingRules grants normal quality only",
+   "evidence": "hooks.GetListenItems arg 2 = true; crafting.patch CompleteNormal"
+  },
+  {
+   "code": "extra-trade-condition-open",
+   "label": "OPEN",
+   "detail": "listen group carries trailing numbers [[15, 2, 0, 0, 0, 0, 0, 0, 0, 0, 1]] (quest text mentions materia): meaning unknown",
+   "evidence": "hooks.GetListenItems 13-wide group"
+  },
+  {
+   "code": "show-item-typed-investigate",
+   "label": "INFERRED",
+   "detail": "step(s) [2] are 'Let X look at <item>' (ENpc listener with GetListenItems); the e25 generator types such a step 'investigate' (capability eobj-interact, unserved) although the target is an ENpc",
+   "evidence": "todo text 查看 + GetListenItems at that sequence; build_playable_e25d.py EOBJ_TYPES"
+  },
+  {
+   "code": "npc-unplaced",
+   "label": "MEASURED",
+   "detail": [
+    [
+     1003074,
+     ""
+    ]
+   ],
+   "evidence": "data/original-client/npcs/*.json, npc-placements-e25[cd].json"
+  },
+  {
+   "code": "cutscene-actor",
+   "label": "OPEN",
+   "detail": "cutscene id from NCUT_EVENT_001; entry order unmeasured",
+   "evidence": "questParams"
+  }
+ ],
+ "registrable": false,
+ "registrableWhy": [
+  "class-model-no-crp",
+  "prerequisite-chain-closed",
+  "hand-over-no-inventory",
+  "no-item-source",
+  "hq-required",
+  "extra-trade-condition-open",
+  "show-item-typed-investigate",
+  "npc-unplaced",
+  "cutscene-actor"
+ ],
+ "sources": [
+  "data/story/quests/quests/66075.json",
+  "data/story/scenes/66075.json",
+  "data/story/jobquests/CRP.json",
+  "TC sheets Item/Recipe/Gathering*/ClassJob"
+ ]
+}

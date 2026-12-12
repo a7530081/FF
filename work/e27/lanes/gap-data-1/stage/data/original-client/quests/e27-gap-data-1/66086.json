@@ -1,0 +1,443 @@
+{
+ "questId": 66086,
+ "name": "大霸王樹下",
+ "nativeId": "ManWil005_00550",
+ "level": 4,
+ "genre": "新生艾奧傑亞",
+ "groups": [
+  "msq:uldah"
+ ],
+ "requirements": {
+  "categoryName": "所有（除設限特職）",
+  "categoryId": 130,
+  "startClassJobId": null,
+  "previous": [
+   66207
+  ],
+  "previousJoin": "all",
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1003995,
+  "name": "帕帕夏恩",
+  "territoryId": 141,
+  "levelRow": 3970164,
+  "position": [
+   75.338,
+   2.138,
+   316.362
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1003995,
+  "name": "帕帕夏恩",
+  "territoryId": 141,
+  "levelRow": 3970164,
+  "position": [
+   75.338,
+   2.138,
+   316.362
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1003995,
+     "name": "帕帕夏恩",
+     "territoryId": 141,
+     "levelRow": 3970164,
+     "position": [
+      75.338,
+      2.138,
+      316.362
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 1,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1003995,
+     "actorName": "帕帕夏恩",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "烏爾達哈調車庫的帕帕夏恩，有急事想要委託給冒險者。"
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1003996,
+     "name": "穿袍子的少女",
+     "territoryId": 141,
+     "levelRow": 3970361,
+     "position": [
+      202.663,
+      14.105,
+      536.91
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "text": "尋找莉莉菈",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 2,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 2001853,
+     "actorName": null,
+     "trigger": "interact-eobj",
+     "headScene": 3,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 3,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false,
+     "e27": {
+      "label": "INFERRED",
+      "basis": "listener order"
+     }
+    },
+    {
+     "actorId": 1003996,
+     "actorName": "穿袍子的少女",
+     "trigger": "talk",
+     "headScene": 2,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": {
+      "define": "QUESTBATTLE0",
+      "questBattleId": 37,
+      "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"
+     },
+     "completesStep": true,
+     "e27": {
+      "label": "INFERRED",
+      "basis": "speaker display name '(-穿袍子的少女-)' in scene 2 = ENpcResident 1003996 name; listener 0 of sequence 1; ToDo 0 location = its Level row"
+     }
+    }
+   ],
+   "targetEobj": [
+    {
+     "eobjId": 2001853,
+     "name": null,
+     "territoryId": null,
+     "levelRow": null,
+     "position": null,
+     "radius": null,
+     "evidence": "unknown"
+    }
+   ],
+   "areaRows": [],
+   "journalText": "帕帕夏恩稍不留神，某家的千金小姐莉莉菈就不知去向了。前往位於烏爾達哈調車庫東南方向的大霸王樹，尋找莉莉菈。"
+  },
+  {
+   "seq": 2,
+   "type": "quest-battle",
+   "targetEnpc": [],
+   "todos": [
+    {
+     "index": 1,
+     "text": "和帕帕夏恩對話",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "順利找到了莉莉菈。",
+   "questBattleId": 37
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1003995,
+     "name": "帕帕夏恩",
+     "territoryId": 141,
+     "levelRow": 3970164,
+     "position": [
+      75.338,
+      2.138,
+      316.362
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 2,
+     "text": "和帕帕夏恩對話",
+     "qty": 0,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 1003995,
+     "actorName": "帕帕夏恩",
+     "trigger": "talk",
+     "headScene": 6,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 6,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    },
+    {
+     "actorId": 1003997,
+     "actorName": null,
+     "trigger": "talk",
+     "headScene": 5,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 5,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": true,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "在一名裝備有古怪器械的男子的協助下，成功討伐了襲擊莉莉菈的妖異……但這之後看到的景象又是怎麼回事？回到烏爾達哈調車庫，向帕帕夏恩報告。"
+  }
+ ],
+ "rewards": {
+  "gil": 132,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "sceneDispatch": "inferred",
+ "clientEvidenceComplete": false,
+ "routeOrder": 6,
+ "questBattles": [
+  {
+   "questBattleId": 37,
+   "placementCandidate": {
+    "afterSeq": 1,
+    "label": "INFERRED",
+    "basis": "YesNoQuestBattle in scene 2 (listener 0, sequence 1)"
+   },
+   "evidence": {
+    "type": "client-lua-static",
+    "placement": "sequence 1 scene 2"
+   }
+  }
+ ],
+ "instances": [],
+ "capabilities": [
+  "cutscene",
+  "quest-battle"
+ ],
+ "tier": "D",
+ "sceneMapFile": "scenes/66086.json",
+ "sceneSchema": 2,
+ "gates": [],
+ "e27": {
+  "lane": "gap-data-1",
+  "reasonGroup": "MISSING DATA",
+  "sourceDefinition": "data/original-client/quests/definitions-e25d.json questId 66086",
+  "codexReason": "steps [1] have no scene mapping",
+  "resolved": [
+   {
+    "id": "scene-1-1003996",
+    "kind": "scene-mapping",
+    "seq": 1,
+    "listenerIndex": 0,
+    "actorId": 1003996,
+    "actorName": "穿袍子的少女",
+    "headScene": 2,
+    "scenes": [
+     2
+    ],
+    "questBattleId": 37,
+    "speakerDisplay": "穿袍子的少女",
+    "todoIndex": 0,
+    "todoLevelRow": 3970361,
+    "label": "INFERRED",
+    "evidence": [
+     {
+      "label": "MEASURED",
+      "source": "TC Quest sheet (tools/story/_msq_schema.py + state/test-work/story-schemas/04c6c083...Quest.yml) Quest 66086 QuestListenerParams[0]: Listener 1003996, sequence 1; [1]: EObj 2001853; [2]: 5020000 (sequence 2)"
+     },
+     {
+      "label": "MEASURED",
+      "source": "TC Quest sheet (tools/story/_msq_schema.py + state/test-work/story-schemas/04c6c083...Quest.yml) Quest 66086 TodoParams[0]: sequence 1, qty 1, ToDoLocation 3970361 = Level row of ENpc 1003996 (territory 141)"
+     },
+     {
+      "label": "MEASURED",
+      "source": "data/story/scenes/66086.json scene 2: talk speaker 莉莉菈 shown as '(-穿袍子的少女-)', then YesNoQuestBattle(QUESTBATTLE0 = 37)"
+     },
+     {
+      "label": "MEASURED",
+      "source": "TC ENpcResident 1003996 = 穿袍子的少女"
+     },
+     {
+      "label": "INFERRED",
+      "source": "the step completes through the QB37 prompt; whether the sequence moves to 2 on accepting the prompt or on entering the battle is OPEN"
+     }
+    ]
+   }
+  ],
+  "corrections": [
+   {
+    "step": 1,
+    "field": "interactions[actorId=2001853]",
+    "before": {
+     "headScene": 2,
+     "startsQuestBattle": 37,
+     "confidence": "structure"
+    },
+    "after": {
+     "headScene": 3,
+     "startsQuestBattle": null,
+     "confidence": "order-dp",
+     "completesStep": false
+    },
+    "label": "INFERRED",
+    "source": "scene 2 belongs to listener 0 (ENpc 1003996); listener 1 (EObj 2001853) takes the next scene, 3, an empty handler"
+   },
+   {
+    "step": null,
+    "field": "questBattles",
+    "before": [],
+    "after": [
+     37
+    ],
+    "label": "MEASURED",
+    "source": "data/story/scenes/66086.json defines.QUESTBATTLE0 = 37; e25d list was empty"
+   }
+  ],
+  "remainingGates": [],
+  "open": [
+   "whether sequence 1 ends on accepting the QB37 prompt or on entering QB37 is OPEN",
+   "EObj 2001853 (listener 1) -> scene 3 is order-only"
+  ],
+  "liveCheck": {
+   "quest": 66086,
+   "step": 1,
+   "watch": "talk to 穿袍子的少女 at Level 3970361; confirm scene 2 plays and the QB37 prompt appears; read the sequence before and after the prompt"
+  },
+  "missingCapabilities": [
+   "quest-battle"
+  ],
+  "frontServedCapabilities": [
+   "cutscene",
+   "guild-join",
+   "hand-over",
+   "scene-zone-move"
+  ],
+  "status": "held",
+  "registrable": false
+ }
+}

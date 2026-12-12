@@ -75,6 +75,7 @@ for f in glob.glob(str(ROOT / "data/original-client/npcs/*.json")):
         npc_base_terr[n["enpcBaseId"]].add(d["territory"])
 qb_files = {int(Path(f).stem) for f in glob.glob(str(ROOT / "data/original-client/quest-battles/*.json")) if Path(f).stem.isdigit()}
 cfc_files = {int(Path(f).stem.split("-")[1]) for f in glob.glob(str(ROOT / "data/original-client/duties/cfc-*.json"))}
+qexp_levels = len(jl(ROOT / "data/original-client/quests/quest-exp.json")["scaledQuestXp"])
 scene_maps = {int(Path(f).stem) for f in glob.glob(str(ROOT / "data/original-client/quests/scenes/*.json")) if Path(f).stem.isdigit()}
 
 # ------------------------------------------------------------------ records + scene maps (repo generators, read-only)
@@ -101,6 +102,53 @@ def actor(a):
     return o
 
 
+def npc_ref(a):
+    return dict(enpcBaseId=a["id"], name=a.get("name"), territoryId=a.get("territoryId"), levelRow=a.get("levelId"), position=a.get("position"), evidence=a.get("placementLabel"))
+
+
+def tier(caps):
+    return "D" if "quest-battle" in caps else "C" if "hand-over" in caps else "B" if caps & {"cutscene", "scene-zone-move"} else "A"
+
+
+def plan(qid, r, sd, caps):
+    """Port of work/e25d/tools/build_playable_e25d.py plan() (playable-entry shape) for kill-free, battle-free quests.
+    Differences: sceneDispatch/clientEvidenceComplete/routeOrder are null (index-quests.json and chain.json are ARR-only);
+    groups = msq:stormblood (no ARR city route)."""
+    steps = []
+    for st in r["steps"]:
+        if st.get("seq") is None:
+            continue
+        its = [m for m in sd["interactions"] if m["sequence"] == st["seq"] and m["actor"]["listenerKind"] in ("offer", "npc", "eobj", "duty")]
+        flat = []
+        if len(its) == 1 or st["seq"] in (0,):
+            for m in its[:1]:
+                flat = [dict(scene=x["scene"], offer=x["offer"], accepted=x["accepted"], reward=x["reward"], completed=x["completed"]) for x in m["scenes"]]
+        steps.append(dict(
+            seq=st["seq"], type=st["type"],
+            targetEnpc=[npc_ref(a) for a in st.get("actors", []) if a.get("role") in ("issuer", "target", "area-target") and a.get("kind") == "ENpcResident"],
+            todos=[dict(index=t["todoIndex"], text=t["text"], qty=t["qty"], counter=(t.get("luaCounter") or {}).get("var"), counterMax=(t.get("luaCounter") or {}).get("max")) for t in st.get("todos", [])],
+            kills=[], scenes=flat,
+            interactions=[dict(actorId=m["actor"]["id"], actorName=m["actor"]["name"], trigger=m["trigger"], headScene=m["headScene"],
+                               confidence=m["confidence"], playPlan=m["playPlan"], hasCutscene=m["hasCutscene"], handsOverItems=m["handsOverItems"],
+                               tradeItems=m["tradeItems"], startsQuestBattle=m["startsQuestBattle"], completesStep=m["completesStep"]) for m in its],
+            targetEobj=[dict(eobjId=a["id"], name=a.get("name"), territoryId=a.get("territoryId"), levelRow=a.get("levelId"), position=a.get("position"),
+                             radius=a.get("radius"), evidence=a.get("placementLabel")) for a in st.get("actors", []) if a.get("kind") == "EObj"],
+            areaRows=[], journalText=(st.get("journalText") or {}).get("text")))
+    req = dict(categoryName=r["requirements"]["classJobCategory"]["name"], categoryId=r["requirements"]["classJobCategory"]["id"],
+               startClassJobId=(r["requirements"].get("startClassVariant") or {}).get("classJobId"),
+               previous=[p["id"] for p in r["requirements"]["previousQuests"] if p and p.get("id")],
+               previousJoin=r["requirements"]["previousQuestJoin"], evidence="client-sheet")
+    return dict(
+        questId=qid, name=r["name"], nativeId=r["nativeId"], level=r["level"], genre=r["genre"], groups=["msq:stormblood"],
+        requirements=req, issuer=npc_ref(r["issuer"]), receiver=npc_ref(r["receiver"]), steps=steps,
+        rewards=dict(gil=r["rewards"]["gil"], expFactor=r["rewards"]["expFactor"], expAmount=None,
+                     items=[dict(itemId=i["itemId"], name=i["name"], count=i["count"]) for i in r["rewards"]["items"]],
+                     optionalItems=[dict(itemId=i["itemId"], name=i["name"], count=i["count"]) for i in r["rewards"]["optionalItems"]],
+                     systemRewards=r["rewards"]["systemRewards"], evidence="client-sheet"),
+        sceneDispatch=None, clientEvidenceComplete=None, routeOrder=None, questBattles=[], instances=[],
+        capabilities=sorted(caps), tier=tier(caps), sceneMapFile="scenes/%d.json" % qid, sceneSchema=2)
+
+
 terr_use = collections.defaultdict(lambda: {"quests": set(), "uses": set()})
 inventory = []
 not_registered = []
@@ -116,6 +164,7 @@ for pos, q in enumerate(slice_ids, 1):
         if r.get(role):
             addt(r[role].get("territoryId"), role)
     steps, caps, blockers = [], set(), []
+    has_field_kill = False
     for s in r["steps"]:
         if s.get("seq") is None:
             continue
@@ -153,7 +202,10 @@ for pos, q in enumerate(slice_ids, 1):
         if s["type"] == "quest-battle":
             caps.add("quest-battle")
         if s["type"] == "kill" or s.get("kill"):
-            caps.add("event-enemies" if any(k.get("todoIndex") == 255 for k in s.get("kill") or []) else "kill")
+            if any(k.get("todoIndex") == 255 for k in s.get("kill") or []):
+                caps.add("event-enemies")
+            else:
+                has_field_kill = True
     for tp in st_rec["content"]["territoryParams"]:
         addt(tp["territoryId"], "territory-param " + tp["instruction"])
     qbl = []
@@ -182,8 +234,8 @@ for pos, q in enumerate(slice_ids, 1):
                 caps.add("cutscene")
             if m["needsFadeOrZoneMove"]:
                 caps.add("scene-zone-move")
-    unserved_caps = sorted(caps - set(served_caps) - {"kill"})
-    if "kill" in caps:
+    unserved_caps = sorted(caps - set(served_caps))
+    if has_field_kill:
         blockers.append({"kind": "kill-binding", "detail": "kill target BNpcName/spawn group not bound for this slice (ids are BNpcBase or Level objects; displayed names OPEN)"})
     for c in unserved_caps:
         blockers.append({"kind": "capability", "detail": c})
@@ -199,15 +251,26 @@ for pos, q in enumerate(slice_ids, 1):
                 t = a.get("territoryId")
                 if t in served_terr and t not in npc_base_terr.get(a["id"], set()):
                     blockers.append({"kind": "npc-placement", "detail": "ENpc %d %s not in npcs/%d.json" % (a["id"], a.get("name"), t)})
+    if r["level"] > qexp_levels:
+        blockers.append({"kind": "quest-exp-table", "detail": "Lv%d is above data/original-client/quests/quest-exp.json levels 1..%d; QuestExpTable.Original clamps the level (src/Reimagined.Runs/ClientQuests.cs:271), so the reward EXP would be the Lv%d value" % (r["level"], qexp_levels, qexp_levels)})
     rd_ = sd["readiness"]
     if rd_["stepsWithoutMapping"]:
         blockers.append({"kind": "scene-map", "detail": "steps %s have no completing scene mapping (scene_mapper run in scratch)" % rd_["stepsWithoutMapping"]})
     if rd_["stepsWithOrderDpOnly"]:
         blockers.append({"kind": "scene-map", "detail": "steps %s mapped by order alone (order-dp)" % rd_["stepsWithOrderDpOnly"]})
-    if q not in scene_maps:
+    draft = (not unserved_caps and not has_field_kill and rd_["mappedForPlay"] and not r["questBattles"] and not r.get("instances")
+             and not any(s["type"] == "unknown" for s in r["steps"] if s.get("seq") is not None))
+    if draft:
+        entry = plan(q, r, sd, caps)
+        entry["e27"] = {"lane": LANE, "status": "DRAFT, NOT REGISTERED (territory blocker)", "registered": False,
+                        "gatesAtSource": [b for b in blockers], "needsTestGrant": [p for p in prev[q] if p in msq],
+                        "prerequisitesInList": False, "station": pos,
+                        "sceneMapBasis": "work/lane-scenes/build_scenes.build_one run in scratch on the work/quest-data record (alignment INFERRED)"}
+        (OUT / "scenes").mkdir(exist_ok=True)
+        json.dump(entry, open(OUT / ("%d.json" % q), "w", encoding="utf-8", newline="\n"), ensure_ascii=False, indent=1)
+        json.dump(sd, open(OUT / "scenes" / ("%d.json" % q), "w", encoding="utf-8", newline="\n"), ensure_ascii=False, indent=1)
+    elif q not in scene_maps:
         blockers.append({"kind": "scene-map-file", "detail": "no data/original-client/quests/scenes/%d.json" % q})
-    if r["level"] > 50:
-        blockers.append({"kind": "level", "detail": "Lv%d; every installed playable quest is <=50 and the e25d builder gates MAX_LEVEL=50 (rules-side level gate for 60+ unmeasured)" % r["level"]})
     pv = prev[q]
     inventory.append({
         "station": pos, "questId": q, "name": r["name"], "sheetName": qsheet[q]["Name"], "nativeId": r["nativeId"], "level": r["level"],
@@ -220,7 +283,8 @@ for pos, q in enumerate(slice_ids, 1):
         "evidence": {"order": "client-sheet Quest JournalGenre/PreviousQuest + data/story ScenarioTree orderKey", "steps": "work/quest-data generator (client-sheet + client-lua-static + INFERRED typing)",
                      "sceneMap": "work/lane-scenes scene_mapper (INFERRED alignment), run in scratch only"}})
     kinds = sorted({b["kind"] for b in blockers})
-    not_registered.append({"questId": q, "name": r["name"], "station": pos, "blockerKinds": kinds, "blockers": blockers})
+    not_registered.append({"questId": q, "name": r["name"], "station": pos, "blockerKinds": kinds, "blockers": blockers,
+                           **({"definitionFile": "%d.json" % q, "sceneMapFile": "scenes/%d.json" % q} if draft else {})})
 
 # ------------------------------------------------------------------ territories
 terr_rows = []
@@ -250,7 +314,7 @@ proposal = {
              "measured": "HIGIRI -> 緋桐 (R3 reward-scene join in 67011 and 67135, data/story/scenes)",
              "inferred": "HOMEI -> 寶明, HOZAN -> 寶山 (romanisation only; no local data join; 69417 uses the different key HOUZAN for 寶山)",
              "open": ["which of 6/7 (8/9, 10/11) is the counting talk and which the repeat", "the mapper's order-dp result (寶明->9, 寶山->10, 緋桐->11) contradicts the speaker keys"]},
-    "alsoNeeds": ["test grant of 68003 (68003 is blocked by territory 612)", "Lv61 accept on the rules side (unmeasured)", "a scene map file scenes/68004.json"]}
+    "alsoNeeds": ["test grant of 68003 (68003 is blocked by territory 612)", "quest-exp.json rows for Lv61 (table stops at 60)", "a scene map file scenes/68004.json"]}
 
 head = {"schema": "e27-lane-register/1", "lane": LANE, "status": "DATA ONLY; nothing here was run in the client or the server",
         "installedBuild": "2026.11.05.0000.0000 (TC 7.3, sheets under D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd)"}

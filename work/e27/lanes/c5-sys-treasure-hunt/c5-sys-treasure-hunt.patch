@@ -1,0 +1,1347 @@
+diff --git a/src/Reimagined.OriginalFront/E27/TreasureHuntHost.cs b/src/Reimagined.OriginalFront/E27/TreasureHuntHost.cs
+new file mode 100644
+index 0000000..6eb9a25
+--- /dev/null
++++ b/src/Reimagined.OriginalFront/E27/TreasureHuntHost.cs
+@@ -0,0 +1,219 @@
++using System.Text.Json.Nodes;
++
++namespace Reimagined.OriginalFront;
++
++/// <summary>
++/// E27 c5-sys-treasure-hunt, host side (switch OF_TREASURE_HUNT=1, default off; work/e27/lanes/c5-sys-treasure-hunt/HOOKS.md).
++/// 尋寶 with 陳舊的地圖G1 only (TreasureHuntRank row 1). ENGINEERING MODEL ONLY: never run in the client. Data:
++/// data/original-client/e27-sys-treasure-hunt/treasure-g1.json (built from the read-only TC sheets, see that file's sources).
++///
++/// Message contract with the Python front (work/original-client-run/e27_treasure_hunt_front.py):
++///   front -> host {"type":"th-op","op":"dig","ctx":n,"territory":t,"x":..,"y":..,"z":..,"inDuty":b}
++///                 -> {"type":"th-result","ctx":n,"op":"dig","accepted":..,"reason":..,"log":row|null,"logParams":[..]}
++///                    reasons: not-unlocked (quest 66747 浪漫的寶藏獵人 not complete; no log row is known), no-map (3760),
++///                    already-found (3761 [0]), not-here (3751 [0]), found (3759 [0]; accepted; chest = "open": the chest spawn,
++///                    its enemies, time limit and contents are not documented locally, so nothing more happens and the map stays held).
++///   rules caller -> host {"op":"decipher","ctx":n,"item":6688,"inDuty":b}: no wire caller (the 解讀 packet is OPEN).
++///                    reasons: not-unlocked, in-duty (3788), already-held (3767 [keyItem]), no-map (3758), inventory-unbound,
++///                    deciphered (3750 [mapItem, keyItem]; accepted; one spot of TreasureSpot row 1 is assigned).
++///   rules caller -> host {"op":"abandon","ctx":n}: HowToPage 1421 (discard the 寶物地圖); no log row known.
++///   anything -> {"op":"state"}: current map/spot/phase. Unknown op -> unknown-op. Refusals are results, never exceptions.
++///
++/// Dig rule: same territory and 3D distance to the assigned Level point &lt;= dig radius (GeneralAction 20 description "半徑30米",
++/// MEASURED text; 3D vs horizontal distance INFERRED, owner decision). HowToPage 1431: a correct position always finds the chest.
++/// State is memory-only (persisted=false). Item possession/consumption is delegated to the caller; unbound -> decipher refused.
++/// </summary>
++public sealed class TreasureHuntHost
++{
++    public const string Switch = "OF_TREASURE_HUNT";
++    public const string MessageType = "th-op";
++    public const string ResultType = "th-result";
++    public const string DataFile = "data/original-client/e27-sys-treasure-hunt/treasure-g1.json";
++
++    public sealed record Spot(int Sub, long Level, int Territory, double X, double Y, double Z);
++
++    public static bool SwitchOn => Environment.GetEnvironmentVariable(Switch) == "1";
++
++    private readonly Func<int, bool> questComplete;
++    private readonly Func<int, int>? heldCount;
++    private readonly Func<int, bool>? consumeOne;
++    private readonly Func<int, int> pick;
++
++    public int MapItem { get; }
++    public int KeyItem { get; }
++    public int UnlockQuest { get; }
++    public double Radius { get; }
++    public IReadOnlyList<Spot> Spots { get; }
++    public Spot? Current { get; private set; }
++    public string Phase { get; private set; } = "none";   // none | map | found
++
++    /// <param name="data">treasure-g1.json</param>
++    /// <param name="questComplete">quest id -> completed (rules save); required.</param>
++    /// <param name="heldCount">item id -> count in the bags; null = inventory unbound (decipher refused).</param>
++    /// <param name="consumeOne">removes one item; false = refused (nothing changes). Null = unbound.</param>
++    /// <param name="pick">n -> index in [0, n) for the spot draw; null = Random.Shared (uniform; INFERRED, owner decision).</param>
++    public TreasureHuntHost(JsonObject data, Func<int, bool> questComplete, Func<int, int>? heldCount = null, Func<int, bool>? consumeOne = null,
++        Func<int, int>? pick = null)
++    {
++        this.questComplete = questComplete;
++        this.heldCount = heldCount;
++        this.consumeOne = consumeOne;
++        this.pick = pick ?? (n => Random.Shared.Next(n));
++        var rank = data["rank"]!.AsObject();
++        MapItem = (int)rank["mapItem"]!;
++        KeyItem = (int)rank["keyItem"]!;
++        UnlockQuest = (int)data["unlock"]!["quest"]!;
++        Radius = (double)data["actions"]!["dig"]!["radiusMetres"]!;
++        Spots = data["spots"]!.AsArray().Select(s => new Spot((int)s!["sub"]!, (long)s["level"]!, (int)s["territory"]!,
++            (double)s["x"]!, (double)s["y"]!, (double)s["z"]!)).ToList();
++        if (Spots.Count == 0 || Radius <= 0) throw new InvalidOperationException("treasure data has no spots or no radius");
++    }
++
++    public static TreasureHuntHost Load(string projectRoot, Func<int, bool> questComplete, Func<int, int>? heldCount = null,
++        Func<int, bool>? consumeOne = null, Func<int, int>? pick = null) =>
++        new(JsonNode.Parse(File.ReadAllText(Path.Combine(projectRoot, DataFile)))!.AsObject(), questComplete, heldCount, consumeOne, pick);
++
++    public static JsonObject Disabled(JsonObject m) => Result(m, false, "treasure-hunt-disabled", null);
++
++    private static JsonObject Result(JsonObject m, bool accepted, string? reason, int? log, params long[] logParams)
++    {
++        var p = new JsonArray();
++        foreach (var v in logParams) p.Add(v);
++        return new JsonObject
++        {
++            ["type"] = ResultType, ["ctx"] = (long?)m["ctx"] ?? 0, ["op"] = (string?)m["op"] ?? "", ["accepted"] = accepted, ["reason"] = reason,
++            ["log"] = log, ["logParams"] = p
++        };
++    }
++
++    private JsonObject WithState(JsonObject r)
++    {
++        r["phase"] = Phase;
++        r["spot"] = Current is { } s ? new JsonObject { ["sub"] = s.Sub, ["level"] = s.Level, ["territory"] = s.Territory } : null;
++        r["persisted"] = false;
++        return r;
++    }
++
++    public JsonObject Handle(JsonObject m)
++    {
++        try
++        {
++            return (string?)m["op"] switch
++            {
++                "dig" => WithState(Dig(m)),
++                "decipher" => WithState(Decipher(m)),
++                "abandon" => WithState(Abandon(m)),
++                "state" => WithState(Result(m, true, null, null)),
++                _ => Result(m, false, "unknown-op", null)
++            };
++        }
++        catch (Exception e) when (e is InvalidOperationException or FormatException or OverflowException or NullReferenceException)
++        {
++            return Result(m, false, "bad-message", null);
++        }
++    }
++
++    /// <summary>A number from the message, whether it was parsed from JSON or built in-process (long / int / double values).</summary>
++    private static double Num(JsonNode? n) =>
++        n is null ? throw new FormatException("missing number") : double.Parse(n.ToJsonString(), System.Globalization.CultureInfo.InvariantCulture);
++
++    private JsonObject Dig(JsonObject m)
++    {
++        if (!questComplete(UnlockQuest)) return Result(m, false, "not-unlocked", null);
++        if (Current is null) return Result(m, false, "no-map", 3760);
++        if (Phase == "found") return Result(m, false, "already-found", 3761, 0);
++        var t = (int)Num(m["territory"]);
++        double dx = Num(m["x"]) - Current.X, dy = Num(m["y"]) - Current.Y, dz = Num(m["z"]) - Current.Z;
++        var d = Math.Sqrt(dx * dx + dy * dy + dz * dz);
++        if (t != Current.Territory || d > Radius)
++        {
++            var miss = Result(m, false, "not-here", 3751, 0);
++            if (t == Current.Territory) miss["distance"] = Math.Round(d, 2);
++            return miss;
++        }
++        Phase = "found";
++        var r = Result(m, true, "found", 3759, 0);
++        r["distance"] = Math.Round(d, 2);
++        r["chest"] = "open";   // chest spawn / enemies / time limit / contents: OPEN (STATUS.md)
++        return r;
++    }
++
++    private JsonObject Decipher(JsonObject m)
++    {
++        if (!questComplete(UnlockQuest)) return Result(m, false, "not-unlocked", null);
++        if ((bool?)m["inDuty"] == true) return Result(m, false, "in-duty", 3788);
++        if (Current is not null) return Result(m, false, "already-held", 3767, KeyItem);
++        var item = m["item"] is null ? MapItem : (int)Num(m["item"]);
++        if (heldCount is null || consumeOne is null) return Result(m, false, "inventory-unbound", null);
++        if (item != MapItem || heldCount(item) < 1) return Result(m, false, "no-map", 3758);
++        if (!consumeOne(item)) return Result(m, false, "no-map", 3758);
++        var i = pick(Spots.Count);
++        if (i < 0 || i >= Spots.Count) throw new InvalidOperationException("spot draw out of range");
++        Current = Spots[i];
++        Phase = "map";
++        var r = Result(m, true, "deciphered", 3750, MapItem, KeyItem);
++        r["keyItem"] = KeyItem;
++        return r;
++    }
++
++    private JsonObject Abandon(JsonObject m)
++    {
++        if (Current is null) return Result(m, false, "no-map", null);
++        Current = null; Phase = "none";
++        return Result(m, true, "abandoned", null);
++    }
++}
++
++/// <summary>
++/// E27 c5-sys-treasure-hunt self-test block (engineering check only): replays work/original-client-run/e27_treasure_hunt_replay.json
++/// (the fixture the front test drives with ActionRequest 473 payloads) through one host with fixed delegates and compares every reply.
++/// Sets and restores its own switch.
++/// </summary>
++public static class TreasureHuntChecks
++{
++    public const string Fixture = "work/original-client-run/e27_treasure_hunt_replay.json";
++
++    public static void Run(string projectRoot, Action<bool, string> check)
++    {
++        var before = Environment.GetEnvironmentVariable(TreasureHuntHost.Switch);
++        try
++        {
++            Environment.SetEnvironmentVariable(TreasureHuntHost.Switch, null);
++            check(!TreasureHuntHost.SwitchOn, "E27-treasure switch: OF_TREASURE_HUNT unset is off");
++            Environment.SetEnvironmentVariable(TreasureHuntHost.Switch, "1");
++            check(TreasureHuntHost.SwitchOn, "E27-treasure switch: OF_TREASURE_HUNT=1 is on");
++
++            var doc = JsonNode.Parse(File.ReadAllText(Path.Combine(projectRoot, Fixture)))!.AsObject();
++            var setup = doc["hostSetup"]!.AsObject();
++            var completed = setup["completedQuests"]!.AsArray().Select(x => (int)x!).ToHashSet();
++            var bag = new Dictionary<int, int>();
++            foreach (var kv in setup["bag"]!.AsObject()) bag[int.Parse(kv.Key)] = (int)kv.Value!;
++            var draws = new Queue<int>(setup["spotDraws"]!.AsArray().Select(x => (int)x!));
++            var host = TreasureHuntHost.Load(projectRoot, q => completed.Contains(q), i => bag.GetValueOrDefault(i),
++                i => { if (bag.GetValueOrDefault(i) < 1) return false; bag[i]--; return true; }, _ => draws.Dequeue());
++            check(host.Spots.Count == 45 && host.Radius == 30 && host.MapItem == 6688 && host.KeyItem == 2001087 && host.UnlockQuest == 66747,
++                $"E27-treasure data: {host.Spots.Count} spots, radius {host.Radius}, map {host.MapItem} -> key {host.KeyItem}, unlock quest {host.UnlockQuest}");
++            int replayed = 0, same = 0;
++            foreach (var c in doc["cases"]!.AsArray())
++            {
++                if (c!["toHost"] is not JsonObject to) continue;
++                if (c["setQuests"] is JsonArray sq) { completed.Clear(); foreach (var x in sq) completed.Add((int)x!); }
++                replayed++;
++                var got = host.Handle((JsonObject)to.DeepClone());
++                var ok = JsonNode.DeepEquals(got, c["fromHost"]);
++                if (ok) same++;
++                check(ok, $"E27-treasure replay {(string?)c["name"]}: {got.ToJsonString()} == {c["fromHost"]?.ToJsonString()}");
++            }
++            check(replayed > 0 && same == replayed && bag.GetValueOrDefault(6688) == (int)setup["bagAfter"]!["6688"]!,
++                $"E27-treasure replay: {same}/{replayed} host replies equal the fixture; 陳舊的地圖G1 left {bag.GetValueOrDefault(6688)}");
++            var unbound = TreasureHuntHost.Load(projectRoot, _ => true);
++            var u = unbound.Handle(new JsonObject { ["op"] = "decipher", ["ctx"] = 1L, ["item"] = 6688L });
++            check((string?)u["reason"] == "inventory-unbound" && unbound.Current is null, "E27-treasure unbound inventory refuses decipher: " + u.ToJsonString());
++            var d = TreasureHuntHost.Disabled(new JsonObject { ["type"] = "th-op", ["op"] = "dig", ["ctx"] = 9L });
++            check((string?)d["reason"] == "treasure-hunt-disabled" && (bool?)d["accepted"] == false && (long?)d["ctx"] == 9,
++                "E27-treasure disabled answer: " + d.ToJsonString());
++        }
++        catch (Exception ex) { check(false, "E27-treasure self-test threw " + ex.GetType().Name + ": " + ex.Message); }
++        finally { Environment.SetEnvironmentVariable(TreasureHuntHost.Switch, before); }
++    }
++}
+diff --git a/work/original-client-run/e27_treasure_hunt_front.py b/work/original-client-run/e27_treasure_hunt_front.py
+new file mode 100644
+index 0000000..64a32e3
+--- /dev/null
++++ b/work/original-client-run/e27_treasure_hunt_front.py
+@@ -0,0 +1,118 @@
++"""E27 c5-sys-treasure-hunt, front side: 尋寶 (挖掘) with 陳舊的地圖G1 (switch OF_TREASURE_HUNT=1, default off). ENGINEERING CHECK ONLY:
++nothing here was seen or accepted by the client.
++
++What this front does with the switch on (observe-only; the existing action path still answers the 473 exactly as with the switch off):
++  on_client  a client ActionRequest 473 (docs/original-client-travel-packets.md table: u8 exec @0, u8 type @1, u32 id @4, ...; MEASURED
++             builder 0xa709c0) that is 挖掘: type 1 id 1695 (Action row) or type 5 id 20 (GeneralAction row). Which of the two the TC client
++             sends is OPEN (same question as Sprint, travel doc item 5), so both are accepted. It sends one
++             {"type": "th-op", "op": "dig", ...} with the bridge's territory and position to the rules host
++             (src/Reimagined.OriginalFront/E27/TreasureHuntHost.cs) and logs one line. 解讀 (type 1 id 1694 / type 5 id 19) is only
++             logged: the map selection the client sends with it is not documented (OPEN), so no rules message is built.
++  on_host    a {"type": "th-result"}: one log line, plus SystemLogMessage 488 (docs/original-client-inventory-packets.md 2.1 / summary 6:
++             handler 0, LogMessage row, u8 count, u32 params; MEASURED layout, on-screen result INFERRED) when the host names a LogMessage
++             row. No chest, enemy, map marker or inventory packet is built (OPEN, see work/e27/lanes/c5-sys-treasure-hunt/STATUS.md).
++No import-time side effects; the switch is read on every call.
++"""
++import os
++import struct
++
++SWITCH = 'OF_TREASURE_HUNT'
++C_ACTION_REQUEST = 473            # docs/original-client-travel-packets.md (MEASURED 0xa709c0)
++ACTION_TYPE_ACTION, ACTION_TYPE_GENERAL = 1, 5   # travel_packets.py ACTION_TYPE_* (type 5 for GeneralAction rows is INFERRED there too)
++DIG = {(ACTION_TYPE_ACTION, 1695), (ACTION_TYPE_GENERAL, 20)}        # Action 1695 / GeneralAction 20 挖掘 (MEASURED sheets)
++DECIPHER = {(ACTION_TYPE_ACTION, 1694), (ACTION_TYPE_GENERAL, 19)}   # Action 1694 / GeneralAction 19 解讀 (MEASURED sheets)
++MESSAGE = 'th-op'
++RESULT = 'th-result'
++OP_LOG_2 = 488                    # SystemLogMessage, 24 B, up to 2 params (inventory doc 2.1)
++
++
++def on(env=None):
++    env = os.environ if env is None else env
++    return env.get(SWITCH) == '1'
++
++
++def decode_action_request(op, payload):
++    """{'type','id','seq','target'} of a C2S 473, or None (other opcode / short payload). Same layout as travel_packets.decode_action_request."""
++    if op != C_ACTION_REQUEST or len(payload) < 0x18:
++        return None
++    _ex, typ, aid, seq = struct.unpack_from('<BBxxIH', payload, 0)
++    tgt, = struct.unpack_from('<Q', payload, 0x10)
++    return {'type': typ, 'id': aid, 'seq': seq, 'target': tgt}
++
++
++def classify(d):
++    """'dig', 'decipher' or None."""
++    if d is None:
++        return None
++    k = (d['type'], d['id'])
++    return 'dig' if k in DIG else 'decipher' if k in DECIPHER else None
++
++
++def dig_message(ctx, territory, pos, in_duty=False):
++    x, y, z = (float(v) for v in pos)
++    return {'type': MESSAGE, 'op': 'dig', 'ctx': int(ctx), 'territory': int(territory), 'x': round(x, 4), 'y': round(y, 4), 'z': round(z, 4),
++            'inDuty': bool(in_duty)}
++
++
++def system_log(row, params=()):
++    """(opcode, payload) of SystemLogMessage 488 (<= 2 params): +0 handler 0, +4 row, +8 u8 count, +0xc u32 params; 24 B."""
++    params = list(params)
++    if len(params) > 2:
++        raise ValueError('488 holds at most 2 params')
++    b = bytearray(24)
++    struct.pack_into('<IIB', b, 0, 0, int(row), len(params))
++    for i, p in enumerate(params):
++        struct.pack_into('<I', b, 0xc + 4 * i, int(p) & 0xFFFFFFFF)
++    return OP_LOG_2, bytes(b)
++
++
++def _next_ctx(bridge):
++    n = int(bridge.__dict__.get('th_ctx', 0)) + 1
++    bridge.__dict__['th_ctx'] = n
++    return n
++
++
++def on_client(bridge, op, payload):
++    """Hook at the top of bridge on_action. Never raises, never answers the client, never consumes the 473. Returns the message sent (tests)."""
++    try:
++        if op != C_ACTION_REQUEST or not on():
++            return None
++        kind = classify(decode_action_request(op, payload))
++        if kind is None:
++            return None
++        if kind == 'decipher':
++            bridge.L('TREASURE client 473 解讀 seen; map selection wire OPEN, nothing sent to the rules host')
++            return None
++        if getattr(bridge, 'link', None) is None or getattr(bridge, 'pos', None) is None:
++            return None
++        territory = int(bridge.a.territory)
++        m = dig_message(_next_ctx(bridge), territory, bridge.pos, getattr(bridge, 'in_duty_zone', False))
++        bridge.L('TREASURE client 473 挖掘 territory %d pos (%.1f, %.1f, %.1f): to the rules host; the action answer is unchanged'
++                 % (territory, m['x'], m['y'], m['z']))
++        bridge.link.send(**m)
++        return m
++    except Exception as e:      # a hook must never break the action path
++        try:
++            bridge.L('TREASURE action hook error %r (ignored)' % (e,))
++        except Exception:
++            pass
++        return None
++
++
++def on_host(bridge, m):
++    """Hook of bridge on_rules for type 'th-result'. Logs, and sends 488 when the host names a LogMessage row. Returns (line, packet|None)."""
++    try:
++        pkt = None
++        if m.get('log') is not None:
++            pkt = system_log(m['log'], m.get('logParams') or ())
++            bridge.c.ipc('SystemLogMessage', pkt[1], opcode=pkt[0])
++        line = 'TREASURE host %s ctx %s: accepted=%s reason=%s log=%s %s phase=%s spot=%s' % (
++            m.get('op'), m.get('ctx'), m.get('accepted'), m.get('reason'), m.get('log'), m.get('logParams'), m.get('phase'), m.get('spot'))
++        bridge.L(line)
++        return line, pkt
++    except Exception as e:
++        try:
++            bridge.L('TREASURE host hook error %r (ignored)' % (e,))
++        except Exception:
++            pass
++        return None, None
+diff --git a/work/original-client-run/e27_treasure_hunt_replay.json b/work/original-client-run/e27_treasure_hunt_replay.json
+new file mode 100644
+index 0000000..cf32677
+--- /dev/null
++++ b/work/original-client-run/e27_treasure_hunt_replay.json
+@@ -0,0 +1,28 @@
++{
++  "schema": "e27-treasure-hunt-replay/1",
++  "status": "engineering fixture; nothing here was sent to or seen in the client",
++  "sources": {"actionRequest473": "docs/original-client-travel-packets.md table row 473 (MEASURED builder 0xa709c0); type 1 = Action, type 5 = GeneralAction (type 5 INFERRED, travel doc item 5)", "systemLog488": "docs/original-client-inventory-packets.md 2.1 and summary 6 (MEASURED layout; on-screen text INFERRED)", "data": "data/original-client/e27-sys-treasure-hunt/treasure-g1.json (TC sheets; see its sources block)", "logParams": "LogMessage 3751/3759/3761 hold If(IntegerParameter(1) == 0) 寶箱 else 傳送魔紋 (bytes in treasure-g1.json textHex; macro reading INFERRED) -> param 0; 3750 = Item(IntegerParameter(1)), EventItem(IntegerParameter(2))", "positions": "TEST values; spot (1,0) = Level 4512071 (364.934, 6.7462, 60.0566) territory 148", "targets": "TEST value 0xE0000000 (no target)"},
++  "hostSetup": {"completedQuests": [], "bag": {"6688": 2}, "spotDraws": [0, 44], "bagAfter": {"6688": 0}},
++  "cases": [
++    {"name": "dig before quest 66747 浪漫的寶藏獵人 is complete", "env": {"OF_TREASURE_HUNT": "1"}, "setQuests": [], "client": {"opcode": 473, "payloadHex": "010100009f0600000100000000000000000000e0000000000000000000000000"}, "bridge": {"territory": 148, "pos": [364.934, 6.7462, 60.0566], "inDuty": false}, "toHost": {"type": "th-op", "op": "dig", "ctx": 1, "territory": 148, "x": 364.934, "y": 6.7462, "z": 60.0566, "inDuty": false}, "fromHost": {"type": "th-result", "ctx": 1, "op": "dig", "accepted": false, "reason": "not-unlocked", "log": null, "logParams": [], "phase": "none", "spot": null, "persisted": false}, "clientOut": null},
++    {"name": "dig with no 寶物地圖 (LogMessage 3760)", "env": {"OF_TREASURE_HUNT": "1"}, "setQuests": [66747], "client": {"opcode": 473, "payloadHex": "010100009f0600000200000000000000000000e0000000000000000000000000"}, "bridge": {"territory": 148, "pos": [364.934, 6.7462, 60.0566], "inDuty": false}, "toHost": {"type": "th-op", "op": "dig", "ctx": 2, "territory": 148, "x": 364.934, "y": 6.7462, "z": 60.0566, "inDuty": false}, "fromHost": {"type": "th-result", "ctx": 2, "op": "dig", "accepted": false, "reason": "no-map", "log": 3760, "logParams": [], "phase": "none", "spot": null, "persisted": false}, "clientOut": "00000000b00e000000000000000000000000000000000000"},
++    {"name": "rules decipher inside a duty (3788)", "env": {"OF_TREASURE_HUNT": "1"}, "client": null, "bridge": null, "toHost": {"op": "decipher", "ctx": 3, "item": 6688, "inDuty": true}, "fromHost": {"type": "th-result", "ctx": 3, "op": "decipher", "accepted": false, "reason": "in-duty", "log": 3788, "logParams": [], "phase": "none", "spot": null, "persisted": false}, "clientOut": "00000000cc0e000000000000000000000000000000000000"},
++    {"name": "rules decipher 陳舊的地圖G1 -> 寶物地圖G1, spot draw 0 (3750)", "env": {"OF_TREASURE_HUNT": "1"}, "client": null, "bridge": null, "toHost": {"op": "decipher", "ctx": 4, "item": 6688, "inDuty": false}, "fromHost": {"type": "th-result", "ctx": 4, "op": "decipher", "accepted": true, "reason": "deciphered", "log": 3750, "logParams": [6688, 2001087], "keyItem": 2001087, "phase": "map", "spot": {"sub": 0, "level": 4512071, "territory": 148}, "persisted": false}, "clientOut": "00000000a60e000002000000201a0000bf881e0000000000"},
++    {"name": "second decipher while holding one (3767, HowToPage 1421)", "env": {"OF_TREASURE_HUNT": "1"}, "client": null, "bridge": null, "toHost": {"op": "decipher", "ctx": 5, "item": 6688}, "fromHost": {"type": "th-result", "ctx": 5, "op": "decipher", "accepted": false, "reason": "already-held", "log": 3767, "logParams": [2001087], "phase": "map", "spot": {"sub": 0, "level": 4512071, "territory": 148}, "persisted": false}, "clientOut": "00000000b70e000001000000bf881e000000000000000000"},
++    {"name": "dig in territory 152 via GeneralAction 20 (3751)", "env": {"OF_TREASURE_HUNT": "1"}, "client": {"opcode": 473, "payloadHex": "01050000140000000300000000000000000000e0000000000000000000000000"}, "bridge": {"territory": 152, "pos": [364.934, 6.7462, 60.0566], "inDuty": false}, "toHost": {"type": "th-op", "op": "dig", "ctx": 6, "territory": 152, "x": 364.934, "y": 6.7462, "z": 60.0566, "inDuty": false}, "fromHost": {"type": "th-result", "ctx": 6, "op": "dig", "accepted": false, "reason": "not-here", "log": 3751, "logParams": [0], "phase": "map", "spot": {"sub": 0, "level": 4512071, "territory": 148}, "persisted": false}, "clientOut": "00000000a70e000001000000000000000000000000000000"},
++    {"name": "dig 40 m away in 148 (3751)", "env": {"OF_TREASURE_HUNT": "1"}, "client": {"opcode": 473, "payloadHex": "010100009f0600000400000000000000000000e0000000000000000000000000"}, "bridge": {"territory": 148, "pos": [404.934, 6.7462, 60.0566], "inDuty": false}, "toHost": {"type": "th-op", "op": "dig", "ctx": 7, "territory": 148, "x": 404.934, "y": 6.7462, "z": 60.0566, "inDuty": false}, "fromHost": {"type": "th-result", "ctx": 7, "op": "dig", "accepted": false, "reason": "not-here", "log": 3751, "logParams": [0], "distance": 40, "phase": "map", "spot": {"sub": 0, "level": 4512071, "territory": 148}, "persisted": false}, "clientOut": "00000000a70e000001000000000000000000000000000000"},
++    {"name": "dig 20 m away in 148: found (3759, HowToPage 1431)", "env": {"OF_TREASURE_HUNT": "1"}, "client": {"opcode": 473, "payloadHex": "010100009f0600000500000000000000000000e0000000000000000000000000"}, "bridge": {"territory": 148, "pos": [376.934, 6.7462, 76.0566], "inDuty": false}, "toHost": {"type": "th-op", "op": "dig", "ctx": 8, "territory": 148, "x": 376.934, "y": 6.7462, "z": 76.0566, "inDuty": false}, "fromHost": {"type": "th-result", "ctx": 8, "op": "dig", "accepted": true, "reason": "found", "log": 3759, "logParams": [0], "distance": 20, "chest": "open", "phase": "found", "spot": {"sub": 0, "level": 4512071, "territory": 148}, "persisted": false}, "clientOut": "00000000af0e000001000000000000000000000000000000"},
++    {"name": "dig again after the find (3761)", "env": {"OF_TREASURE_HUNT": "1"}, "client": {"opcode": 473, "payloadHex": "010100009f0600000600000000000000000000e0000000000000000000000000"}, "bridge": {"territory": 148, "pos": [364.934, 6.7462, 60.0566], "inDuty": false}, "toHost": {"type": "th-op", "op": "dig", "ctx": 9, "territory": 148, "x": 364.934, "y": 6.7462, "z": 60.0566, "inDuty": false}, "fromHost": {"type": "th-result", "ctx": 9, "op": "dig", "accepted": false, "reason": "already-found", "log": 3761, "logParams": [0], "phase": "found", "spot": {"sub": 0, "level": 4512071, "territory": 148}, "persisted": false}, "clientOut": "00000000b10e000001000000000000000000000000000000"},
++    {"name": "rules abandon the 寶物地圖 (HowToPage 1421)", "env": {"OF_TREASURE_HUNT": "1"}, "client": null, "bridge": null, "toHost": {"op": "abandon", "ctx": 10}, "fromHost": {"type": "th-result", "ctx": 10, "op": "abandon", "accepted": true, "reason": "abandoned", "log": null, "logParams": [], "phase": "none", "spot": null, "persisted": false}, "clientOut": null},
++    {"name": "dig after abandon (3760)", "env": {"OF_TREASURE_HUNT": "1"}, "client": {"opcode": 473, "payloadHex": "010100009f0600000700000000000000000000e0000000000000000000000000"}, "bridge": {"territory": 148, "pos": [364.934, 6.7462, 60.0566], "inDuty": false}, "toHost": {"type": "th-op", "op": "dig", "ctx": 11, "territory": 148, "x": 364.934, "y": 6.7462, "z": 60.0566, "inDuty": false}, "fromHost": {"type": "th-result", "ctx": 11, "op": "dig", "accepted": false, "reason": "no-map", "log": 3760, "logParams": [], "phase": "none", "spot": null, "persisted": false}, "clientOut": "00000000b00e000000000000000000000000000000000000"},
++    {"name": "rules decipher the last map, spot draw 44 (territory 155)", "env": {"OF_TREASURE_HUNT": "1"}, "client": null, "bridge": null, "toHost": {"op": "decipher", "ctx": 12, "item": 6688}, "fromHost": {"type": "th-result", "ctx": 12, "op": "decipher", "accepted": true, "reason": "deciphered", "log": 3750, "logParams": [6688, 2001087], "keyItem": 2001087, "phase": "map", "spot": {"sub": 44, "level": 4520586, "territory": 155}, "persisted": false}, "clientOut": "00000000a60e000002000000201a0000bf881e0000000000"},
++    {"name": "rules abandon again", "env": {"OF_TREASURE_HUNT": "1"}, "client": null, "bridge": null, "toHost": {"op": "abandon", "ctx": 13}, "fromHost": {"type": "th-result", "ctx": 13, "op": "abandon", "accepted": true, "reason": "abandoned", "log": null, "logParams": [], "phase": "none", "spot": null, "persisted": false}, "clientOut": null},
++    {"name": "rules decipher with an empty bag (3758)", "env": {"OF_TREASURE_HUNT": "1"}, "client": null, "bridge": null, "toHost": {"op": "decipher", "ctx": 14, "item": 6688}, "fromHost": {"type": "th-result", "ctx": 14, "op": "decipher", "accepted": false, "reason": "no-map", "log": 3758, "logParams": [], "phase": "none", "spot": null, "persisted": false}, "clientOut": "00000000ae0e000000000000000000000000000000000000"},
++    {"name": "rules decipher of another item id (3758)", "env": {"OF_TREASURE_HUNT": "1"}, "client": null, "bridge": null, "toHost": {"op": "decipher", "ctx": 15, "item": 6689}, "fromHost": {"type": "th-result", "ctx": 15, "op": "decipher", "accepted": false, "reason": "no-map", "log": 3758, "logParams": [], "phase": "none", "spot": null, "persisted": false}, "clientOut": "00000000ae0e000000000000000000000000000000000000"},
++    {"name": "state", "env": {"OF_TREASURE_HUNT": "1"}, "client": null, "bridge": null, "toHost": {"op": "state", "ctx": 16}, "fromHost": {"type": "th-result", "ctx": 16, "op": "state", "accepted": true, "reason": null, "log": null, "logParams": [], "phase": "none", "spot": null, "persisted": false}, "clientOut": null},
++    {"name": "unknown op", "env": {"OF_TREASURE_HUNT": "1"}, "client": null, "bridge": null, "toHost": {"op": "portal", "ctx": 17}, "fromHost": {"type": "th-result", "ctx": 17, "op": "portal", "accepted": false, "reason": "unknown-op", "log": null, "logParams": []}, "clientOut": null},
++    {"name": "client 解讀 473 type 1 id 1694: logged, not sent", "env": {"OF_TREASURE_HUNT": "1"}, "client": {"opcode": 473, "payloadHex": "010100009e0600000800000000000000000000e0000000000000000000000000"}, "bridge": {"territory": 148, "pos": [364.934, 6.7462, 60.0566], "inDuty": false}, "toHost": null, "fromHost": null, "clientOut": null},
++    {"name": "Sprint 473 type 1 id 3: not ours", "env": {"OF_TREASURE_HUNT": "1"}, "client": {"opcode": 473, "payloadHex": "01010000030000000900000000000000000000e0000000000000000000000000"}, "bridge": {"territory": 148, "pos": [364.934, 6.7462, 60.0566], "inDuty": false}, "toHost": null, "fromHost": null, "clientOut": null},
++    {"name": "switch off: dig not sent", "env": {}, "client": {"opcode": 473, "payloadHex": "010100009f0600000a00000000000000000000e0000000000000000000000000"}, "bridge": {"territory": 148, "pos": [364.934, 6.7462, 60.0566], "inDuty": false}, "toHost": null, "fromHost": null, "clientOut": null}
++  ]
++}
+diff --git a/work/original-client-run/e27_treasure_hunt_test.py b/work/original-client-run/e27_treasure_hunt_test.py
+new file mode 100644
+index 0000000..5b2f93b
+--- /dev/null
++++ b/work/original-client-run/e27_treasure_hunt_test.py
+@@ -0,0 +1,99 @@
++"""E27 c5-sys-treasure-hunt offline replay test (front side). Drives e27_treasure_hunt_front with the 473 payloads of
++e27_treasure_hunt_replay.json and compares the rules messages and the 488 packets with the fixture; cross-checks the encoders against
++the existing travel_packets / inventory_packets ones. No socket, no client, no save. Run: python -B e27_treasure_hunt_test.py"""
++import json
++import os
++import sys
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++sys.path.insert(0, HERE)
++import e27_treasure_hunt_front as thf  # noqa: E402
++
++N = [0, 0]
++
++
++def check(ok, what):
++    N[0] += 1
++    if ok:
++        N[1] += 1
++    print(('PASS ' if ok else 'FAIL ') + what)
++
++
++class Link:
++    def __init__(self):
++        self.sent = []
++
++    def send(self, **m):
++        self.sent.append(m)
++
++
++class Ipc:
++    def __init__(self):
++        self.out = []
++
++    def ipc(self, name, payload, opcode=None):
++        self.out.append((name, opcode, payload))
++
++
++class A:
++    territory = 0
++
++
++class FakeBridge:
++    def __init__(self, territory, pos, in_duty=False):
++        self.a = A(); self.a.territory = territory
++        self.pos = tuple(pos); self.in_duty_zone = in_duty
++        self.link = Link(); self.c = Ipc(); self.lines = []
++
++    def L(self, s):
++        self.lines.append(s)
++
++
++def main():
++    with open(os.path.join(HERE, 'e27_treasure_hunt_replay.json'), encoding='utf-8') as f:
++        doc = json.load(f)
++    saved = os.environ.get(thf.SWITCH)
++    ctx = {'th_ctx': 0}
++    try:
++        for c in doc['cases']:
++            os.environ.pop(thf.SWITCH, None)
++            os.environ.update(c['env'])
++            if c.get('client'):
++                b = FakeBridge(c['bridge']['territory'], c['bridge']['pos'], c['bridge'].get('inDuty', False))
++                exp = c['toHost']
++                # the front allocates ctx itself: give it the fixture's ctx - 1 so the ids line up with the host-only cases in between
++                b.__dict__['th_ctx'] = (exp['ctx'] - 1) if exp else ctx['th_ctx']
++                got = thf.on_client(b, c['client']['opcode'], bytes.fromhex(c['client']['payloadHex']))
++                check(got == exp and (b.link.sent == ([exp] if exp else [])) and not b.c.out,
++                      '%s: toHost %s' % (c['name'], got))
++            if c.get('fromHost'):
++                b = FakeBridge(0, (0, 0, 0))
++                line, pkt = thf.on_host(b, c['fromHost'])
++                hexout = pkt[1].hex() if pkt else None
++                check(line is not None and hexout == c['clientOut'] and len(b.c.out) == (1 if pkt else 0),
++                      '%s: clientOut %s' % (c['name'], hexout))
++        # encoders agree with the existing, documented ones
++        import travel_packets as tpk
++        import inventory_packets as ip
++        for c in doc['cases']:
++            if c.get('client'):
++                p = bytes.fromhex(c['client']['payloadHex'])
++                t = tpk.decode_action_request(p); mine = thf.decode_action_request(473, p)
++                check(all(t[k] == mine[k] for k in ('type', 'id', 'seq', 'target')), 'decode 473 == travel_packets for %s' % c['name'])
++        for row, params in ((3750, [6688, 2001087]), (3751, [0]), (3760, [])):
++            check(thf.system_log(row, params) == ip.system_log_message(row, params), '488 row %d %s == inventory_packets.system_log_message' % (row, params))
++        os.environ.pop(thf.SWITCH, None)
++        b = FakeBridge(148, (0, 0, 0)); b.link = None
++        os.environ[thf.SWITCH] = '1'
++        check(thf.on_client(b, 473, b'\x01\x01\x00\x00' + bytes(28)) is None, 'no rules link: nothing sent, no exception')
++        check(thf.on_client(FakeBridge(148, (0, 0, 0)), 473, b'\x01') is None, 'short 473 ignored')
++    finally:
++        os.environ.pop(thf.SWITCH, None)
++        if saved is not None:
++            os.environ[thf.SWITCH] = saved
++    print('%s e27_treasure_hunt %d/%d' % ('PASS' if N[0] == N[1] else 'FAIL', N[1], N[0]))
++    return 0 if N[0] == N[1] else 1
++
++
++if __name__ == '__main__':
++    sys.exit(main())
+diff --git a/work/original-client-run/e27_treasure_hunt_check_data.py b/work/original-client-run/e27_treasure_hunt_check_data.py
+new file mode 100644
+index 0000000..e854e24
+--- /dev/null
++++ b/work/original-client-run/e27_treasure_hunt_check_data.py
+@@ -0,0 +1,89 @@
++"""E27 c5-sys-treasure-hunt data check: re-reads data/original-client/e27-sys-treasure-hunt/treasure-g1.json against the read-only TC
++named_tables (tools/store/exdio.py). Verifies the page hashes, names (verbatim), the 45 TreasureSpot row 1 Level points, the dig radius
++text and the LogMessage bytes. Prints SKIP (exit 0) when the TC export is not present. Run: python -B e27_treasure_hunt_check_data.py"""
++import hashlib
++import json
++import os
++import struct
++import sys
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
++DATA = os.path.join(ROOT, 'data', 'original-client', 'e27-sys-treasure-hunt', 'treasure-g1.json')
++N = [0, 0]
++
++
++def check(ok, what):
++    N[0] += 1
++    if ok:
++        N[1] += 1
++    print(('PASS ' if ok else 'FAIL ') + what)
++
++
++def main():
++    sys.path.insert(0, os.path.join(ROOT, 'tools', 'store'))
++    from exdio import EXD, Exh, load_page, read_col
++    if not os.path.isdir(EXD):
++        print('SKIP e27_treasure_hunt_check_data: TC export %s not present' % EXD)
++        return 0
++    with open(DATA, encoding='utf-8') as f:
++        d = json.load(f)
++
++    def row(sheet, key, cols):
++        h = Exh(sheet)
++        for page, cnt in h.pages:
++            if page <= key < page + cnt:
++                for k, _, _, n, body in load_page(sheet, page)[3]:
++                    if k == key:
++                        if h.variant == 2:
++                            return [[read_col(h, body, c, j) for c in cols] for j in range(n)], h, body
++                        return [read_col(h, body, c) for c in cols], h, body
++        return None, h, None
++
++    for sheet, pages in d['sources'].items():
++        for p in pages:
++            fp = os.path.join(EXD, p['page'])
++            with open(fp, 'rb') as f:
++                check(hashlib.sha256(f.read()).hexdigest() == p['sha256'], 'source page %s unchanged' % p['page'])
++    r = d['rank']
++    # physical columns (index, type, offset) as the builder checked them against the R10 schema
++    v, _, _ = row("TreasureHuntRank", 1, [2, 3, 5])   # ItemName i32@4, KeyItemName i32@8, MaxPartySize u8@19
++    check(v == [r['mapItem'], r['keyItem'], r['maxPartySize']], 'TreasureHuntRank 1 = map %s key %s party %s' % tuple(v))
++    v, h, _ = row('Item', r['mapItem'], [9])
++    check(h.cols[9][0] == 0 and v[0] == r['mapItemName'], 'Item %d name %s' % (r['mapItem'], v[0]))
++    v, h, _ = row('EventItem', r['keyItem'], [0])
++    check(h.cols[0][0] == 0 and v[0] == r['keyItemName'], 'EventItem %d name %s' % (r['keyItem'], v[0]))
++    u = d['unlock']
++    v, h, _ = row('Quest', u['quest'], [0])
++    check(v[0] == u['questName'], 'Quest %d name %s' % (u['quest'], v[0]))
++    v, h, _ = row('GeneralAction', 20, [0, 1])
++    check(v[0] == d['actions']['dig']['name'] and ('半徑%d米' % d['actions']['dig']['radiusMetres']) in v[1],
++          'GeneralAction 20 %s description holds 半徑%d米' % (v[0], d['actions']['dig']['radiusMetres']))
++    spots, h, _ = row('TreasureSpot', 1, [0])
++    locs = [s[0] for s in spots]
++    check(locs == [s['level'] for s in d['spots']] and len(locs) == 45, 'TreasureSpot 1: %d subrows, Level ids in order' % len(locs))
++    bad = 0
++    for s in d['spots']:
++        # Level physical columns: X/Y/Z = 0/1/2 (f32 @0/@4/@8), Territory = 9 (u16 @30), as the builder checked against the schema
++        lv, lh, _ = row('Level', s['level'], [0, 1, 2, 9])
++        if lv is None or lh.cols[9] != (5, 30) or lh.cols[0] != (9, 0):
++            bad += 1; continue
++        if [round(x, 4) for x in lv[:3]] != [s['x'], s['y'], s['z']] or lv[3] != s['territory']:
++            bad += 1
++    check(bad == 0, 'Level xyz and territory of all %d spots match (%d mismatches)' % (len(d['spots']), bad))
++    lh = Exh('LogMessage')
++    so_col = lh.cols[5][1]   # Text = column 5 (string @0), schema-checked by the builder
++    bad = []
++    for k, m in d['logMessages'].items():
++        _, _, body = row('LogMessage', int(k), [])
++        so = struct.unpack_from('>I', body, so_col)[0]
++        raw = body[lh.dsz + so: body.index(b'\0', lh.dsz + so)]
++        if raw.hex() != m['textHex']:
++            bad.append(k)
++    check(not bad, 'LogMessage bytes of %d rows match %s' % (len(d['logMessages']), bad))
++    print('%s e27_treasure_hunt_check_data %d/%d' % ('PASS' if N[0] == N[1] else 'FAIL', N[1], N[0]))
++    return 0 if N[0] == N[1] else 1
++
++
++if __name__ == '__main__':
++    sys.exit(main())
+diff --git a/data/original-client/e27-sys-treasure-hunt/treasure-g1.json b/data/original-client/e27-sys-treasure-hunt/treasure-g1.json
+new file mode 100644
+index 0000000..5c30746
+--- /dev/null
++++ b/data/original-client/e27-sys-treasure-hunt/treasure-g1.json
+@@ -0,0 +1,758 @@
++{
++ "schema": "e27-sys-treasure-hunt/1",
++ "status": "default-off data (OF_TREASURE_HUNT); engineering data only, nothing here was seen in the client",
++ "generator": "work/e27/lanes/c5-sys-treasure-hunt/build_treasure_data.py",
++ "rank": {
++  "row": 1,
++  "icon": 60356,
++  "mapItem": 6688,
++  "mapItemName": "陳舊的地圖G1",
++  "mapItemDescription": "裝在瓶子裡的陳舊地圖。 / 可以透過「解讀」來破譯上面的具體內容。 / 推薦等級：40級",
++  "mapItemStackSize": 1,
++  "mapItemIsUnique": true,
++  "keyItem": 2001087,
++  "keyItemName": "寶物地圖G1",
++  "instanceMap": 0,
++  "maxPartySize": 1,
++  "treasureHuntTexture": 0,
++  "note": "TreasureHuntRank rows 0 and 1 are identical; TreasureSpot row 0 has one empty subrow (Location 0), row 1 has the spots"
++ },
++ "unlock": {
++  "quest": 66747,
++  "questName": "浪漫的寶藏獵人",
++  "questId": "SubCts802_01211",
++  "generalActionReward": [
++   19,
++   20
++  ]
++ },
++ "actions": {
++  "decipher": {
++   "generalAction": 19,
++   "name": "解讀",
++   "description": "解讀陳舊的地圖。",
++   "action": 1694,
++   "cast100ms": 20,
++   "recast100ms": 0,
++   "unlockLink": 25
++  },
++  "dig": {
++   "generalAction": 20,
++   "name": "挖掘",
++   "description": "探索周圍環境以確認地圖上記載的寶物是否存在。 / <><>範圍：<><>半徑30米",
++   "action": 1695,
++   "cast100ms": 0,
++   "recast100ms": 100,
++   "cooldownGroup": 67,
++   "canUseWhileMounted": true,
++   "unlockLink": 25,
++   "radiusMetres": 30
++  }
++ },
++ "howTo": {
++  "1411": "「陳舊的地圖」可以使用<><>「解讀」<><>指令來進行解讀。 /  / 另外，採集完「陳舊的地圖」後， / 一段時間內無法再次採集。 /  / 再次採集「陳舊的地圖」的時間 / 可以在<><>「任務情報」<><>裡確認。",
++  "1420": "共通技能<><>「解讀」<><>可以用來分析<><>「陳舊的地圖」<><>的具體內容。 /  / 解讀清楚之後，<><>「陳舊的地圖」<><>會變成任務道具<><>「寶物地圖」<><>，並且會標記出埋藏有寶物的地點。",
++  "1421": "寶物地圖一次只能持有一張。 /  / 要解讀其他「陳舊的地圖」時必須要先尋找到手中已有的「寶物地圖」所記載的寶物，或者將「寶物地圖」丟棄掉。",
++  "1431": "到達推定地點之後使用共通技能<><>「挖掘」<><>可以嘗試尋找是否埋藏著寶物。 /  / 如果位置推定正確則一定會挖到寶箱。"
++ },
++ "logMessages": {
++  "3750": {
++   "text": "「<>」解讀成功。 / 獲得了任務道具「<>」！",
++   "textHex": "e3808c02280aff054974656de8020103e3808de8a7a3e8ae80e68890e58a9fe3808202100103e78db2e5be97e4ba86e4bbbbe58b99e98193e585b7e3808c02280fff0a4576656e744974656de8030103e3808defbc81"
++  },
++  "3751": {
++   "text": "附近好像沒有<>……",
++   "textHex": "e99984e8bf91e5a5bde5838fe6b292e69c8902081be4e80201ff07e5afb6e7aeb1ff0de582b3e98081e9ad94e7b48b03e280a6e280a6"
++  },
++  "3752": {
++   "text": "限制時間已過，<>消失了……",
++   "textHex": "e99990e588b6e69982e99693e5b7b2e9818eefbc8c020930e802ff07e5afb6e7aeb1ff0de582b3e98081e9ad94e7b48bff16e5afb6e7aeb1e5928ce582b3e98081e9ad94e7b48b03e6b688e5a4b1e4ba86e280a6e280a6"
++  },
++  "3753": {
++   "text": "沒有持有寶物地圖，寶箱消失了……",
++   "textHex": "e6b292e69c89e68c81e69c89e5afb6e789a9e59cb0e59c96efbc8ce5afb6e7aeb1e6b688e5a4b1e4ba86e280a6e280a6"
++  },
++  "3754": {
++   "text": "寶箱被嚴密地封鎖著。",
++   "textHex": "e5afb6e7aeb1e8a2abe59ab4e5af86e59cb0e5b081e98e96e89197e38082"
++  },
++  "3755": {
++   "text": "成功打開了寶箱的鎖！",
++   "textHex": "e68890e58a9fe68993e9968be4ba86e5afb6e7aeb1e79a84e98e96efbc81"
++  },
++  "3758": {
++   "text": "手中沒有能夠解讀的地圖。",
++   "textHex": "e6898be4b8ade6b292e69c89e883bde5a4a0e8a7a3e8ae80e79a84e59cb0e59c96e38082"
++  },
++  "3759": {
++   "text": "發現<>！",
++   "textHex": "e799bce78fbe020824e4e80201ff10e99ab1e8978fe79a84e5afb6e7aeb1ff0de582b3e98081e9ad94e7b48b03efbc81"
++  },
++  "3760": {
++   "text": "手中沒有能夠挖掘的地圖。",
++   "textHex": "e6898be4b8ade6b292e69c89e883bde5a4a0e68c96e68e98e79a84e59cb0e59c96e38082"
++  },
++  "3761": {
++   "text": "已經找到<>了。",
++   "textHex": "e5b7b2e7b693e689bee588b002081be4e80201ff07e5afb6e7aeb1ff0de582b3e98081e9ad94e7b48b03e4ba86e38082"
++  },
++  "3767": {
++   "text": "已經解讀出「<>」了，無法解讀其他古地圖。",
++   "textHex": "e5b7b2e7b693e8a7a3e8ae80e587bae3808c02280fff0a4576656e744974656de8020103e3808de4ba86efbc8ce784a1e6b395e8a7a3e8ae80e585b6e4bb96e58fa4e59cb0e59c96e38082"
++  },
++  "3788": {
++   "text": "無法解讀，目前處於任務中。",
++   "textHex": "e784a1e6b395e8a7a3e8ae80efbc8ce79baee5898de89995e696bce4bbbbe58b99e4b8ade38082"
++  }
++ },
++ "spots": [
++  {
++   "rank": 1,
++   "sub": 0,
++   "level": 4512071,
++   "territory": 148,
++   "map": 4,
++   "levelType": 40,
++   "x": 364.934,
++   "y": 6.7462,
++   "z": 60.0566,
++   "mapOffsetX": 0.0,
++   "mapOffsetY": 0.0
++  },
++  {
++   "rank": 1,
++   "sub": 1,
++   "level": 4520393,
++   "territory": 148,
++   "map": 4,
++   "levelType": 40,
++   "x": -105.506,
++   "y": 6.1314,
++   "z": -161.929,
++   "mapOffsetX": 0.0,
++   "mapOffsetY": 0.0
++  },
++  {
++   "rank": 1,
++   "sub": 2,
++   "level": 4520394,
++   "territory": 148,
++   "map": 4,
++   "levelType": 40,
++   "x": 63.1538,
++   "y": -23.5674,
++   "z": 272.073,
++   "mapOffsetX": 0.0,
++   "mapOffsetY": 0.0
++  },
++  {
++   "rank": 1,
++   "sub": 3,
++   "level": 4512095,
++   "territory": 152,
++   "map": 5,
++   "levelType": 40,
++   "x": -408.017,
++   "y": 0.3151,
++   "z": 87.4662,
++   "mapOffsetX": 0.0,
++   "mapOffsetY": 0.0
++  },
++  {
++   "rank": 1,
++   "sub": 4,
++   "level": 4520424,
++   "territory": 152,
++   "map": 5,
++   "levelType": 40,
++   "x": -315.02,
++   "y": 18.015,
++   "z": 384.054,
++   "mapOffsetX": 0.0,
++   "mapOffsetY": 0.0
++  },
++  {
++   "rank": 1,
++   "sub": 5,
++   "level": 4520426,
++   "territory": 152,
++   "map": 5,
++   "levelType": 40,
++   "x": 57.8906,
++   "y": 1.9795,
++   "z": 182.674,
++   "mapOffsetX": 0.0,
++   "mapOffsetY": 0.0
++  },
++  {
++   "rank": 1,
++   "sub": 6,
++   "level": 4512105,
++   "territory": 153,
++   "map": 6,
++   "levelType": 40,
++   "x": -209.145,
++   "y": 8.8392,
++   "z": 8.1775,
++   "mapOffsetX": 0.0,
++   "mapOffsetY": 0.0
++  },
++  {
++   "rank": 1,
++   "sub": 7,
++   "level": 4520449,
++   "territory": 153,
++   "map": 6,
++   "levelType": 40,
++   "x": -308.58,
++   "y": 0.1701,
++   "z": 405.546,
++   "mapOffsetX": 0.0,
++   "mapOffsetY": 0.0
++  },
++  {
++   "rank": 1,
++   "sub": 8,
++   "level": 4520451,
++   "territory": 153,
++   "map": 6,
++   "levelType": 40,
++   "x": 307.057,
++   "y": 10.8318,
++   "z": -191.707,
++   "mapOffsetX": 0.0,
++   "mapOffsetY": 0.0
++  },
++  {
++   "rank": 1,
++   "sub": 9,
++   "level": 4512117,
++   "territory": 154,
++   "map": 7,
++   "levelType": 40,
++   "x": 246.609,
++   "y": -7.3055,
++   "z": -3.19,
++   "mapOffsetX": 0.0,
++   "mapOffsetY": 0.0
++  },
++  {
++   "rank": 1,
++   "sub": 10,
++   "level": 4520460,
++   "territory": 154,
++   "map": 7,
++   "levelType": 40,
++   "x": 290.621,
++   "y": -25.5615,
++   "z": 166.391,
++   "mapOffsetX": 0.0,
++   "mapOffsetY": 0.0
++  },
++  {
++   "rank": 1,
++   "sub": 11,
++   "level": 4520462,
++   "territory": 154,
++   "map": 7,
++   "levelType": 40,
++   "x": -59.166,
++   "y": -47.319,
++   "z": 335.308,
++   "mapOffsetX": 0.0,
++   "mapOffsetY": 0.0
++  },
++  {
++   "rank": 1,
++   "sub": 12,
++   "level": 4512320,
++   "territory": 134,
++   "map": 15,
++   "levelType": 40,
++   "x": 55.807,
++   "y": 66.0787,
++   "z": -293.423,
++   "mapOffsetX": 0.0,
++   "mapOffsetY": 0.0
++  },
++  {
++   "rank": 1,
++   "sub": 13,
++   "level": 4520494,
++   "territory": 134,
++   "map": 15,
++   "levelType": 40,
++   "x": 138.935,
++   "y": 62.4758,
++   "z": 303.391,
++   "mapOffsetX": 0.0,
++   "mapOffsetY": 0.0
++  },
++  {
++   "rank": 1,
++   "sub": 14,
++   "level": 4520504,
++   "territory": 134,
++   "map": 15,
++   "levelType": 40,
++   "x": 49.6777,
++   "y": 53.3,
++   "z": -119.06,
++   "mapOffsetX": 0.0,
++   "mapOffsetY": 0.0
++  },
++  {
++   "rank": 1,
++   "sub": 15,
++   "level": 4517195,
++   "territory": 135,
++   "map": 16,
++   "levelType": 40,
++   "x": 62.6732,
++   "y": 54.253,
++   "z": 180.864,
++   "mapOffsetX": 0.0,
++   "mapOffsetY": 0.0
++  },
++  {
++   "rank": 1,
++   "sub": 16,
++   "level": 4520505,
++   "territory": 135,
++   "map": 16,
++   "levelType": 40,
++   "x": 448.652,
++   "y": 57.2935,
++   "z": -6.4468,
++   "mapOffsetX": 0.0,
++   "mapOffsetY": 0.0
++  },
++  {
++   "rank": 1,
++   "sub": 17,
++   "level": 4520506,
++   "territory": 135,
++   "map": 16,
++   "levelType": 40,
++   "x": -72.3428,
++   "y": 51.5504,
++   "z": 542.036,
++   "mapOffsetX": 0.0,
++   "mapOffsetY": 0.0
++  },
++  {
++   "rank": 1,
++   "sub": 18,
++   "level": 4512323,
++   "territory": 137,
++   "map": 17,
++   "levelType": 40,
++   "x": 269.083,
++   "y": 43.1796,
++   "z": 524.073,
++   "mapOffsetX": 0.0,
++   "mapOffsetY": 0.0
++  },
++  {
++   "rank": 1,
++   "sub": 19,
++   "level": 4520517,
++   "territory": 137,
++   "map": 17,
++   "levelType": 40,
++   "x": 52.8726,
++   "y": 57.2123,
++   "z": 105.626,
++   "mapOffsetX": 0.0,
++   "mapOffsetY": 0.0
++  },
++  {
++   "rank": 1,
++   "sub": 20,
++   "level": 4520518,
++   "territory": 137,
++   "map": 17,
++   "levelType": 40,
++   "x": -199.386,
++   "y": 48.7056,
++   "z": 590.497,
++   "mapOffsetX": 0.0,
++   "mapOffsetY": 0.0
++  },
++  {
++   "rank": 1,
++   "sub": 21,
++   "level": 4512324,
++   "territory": 138,
++   "map": 18,
++   "levelType": 40,
++   "x": 638.56,
++   "y": 40.3041,
++   "z": 333.233,
++   "mapOffsetX": 0.0,
++   "mapOffsetY": 0.0
++  },
++  {
++   "rank": 1,
++   "sub": 22,
++   "level": 4520525,
++   "territory": 138,
++   "map": 18,
++   "levelType": 40,
++   "x": 159.819,
++   "y": -11.9404,
++   "z": 106.249,
++   "mapOffsetX": 0.0,
++   "mapOffsetY": 0.0
++  },
++  {
++   "rank": 1,
++   "sub": 23,
++   "level": 4520526,
++   "territory": 138,
++   "map": 18,
++   "levelType": 40,
++   "x": 451.34,
++   "y": 5.2966,
++   "z": 277.006,
++   "mapOffsetX": 0.0,
++   "mapOffsetY": 0.0
++  },
++  {
++   "rank": 1,
++   "sub": 24,
++   "level": 4512325,
++   "territory": 139,
++   "map": 19,
++   "levelType": 40,
++   "x": 688.531,
++   "y": -0.9926,
++   "z": 163.217,
++   "mapOffsetX": 0.0,
++   "mapOffsetY": 0.0
++  },
++  {
++   "rank": 1,
++   "sub": 25,
++   "level": 4520535,
++   "territory": 139,
++   "map": 19,
++   "levelType": 40,
++   "x": -350.379,
++   "y": -0.8243,
++   "z": 143.891,
++   "mapOffsetX": 0.0,
++   "mapOffsetY": 0.0
++  },
++  {
++   "rank": 1,
++   "sub": 26,
++   "level": 4520540,
++   "territory": 139,
++   "map": 19,
++   "levelType": 40,
++   "x": 414.888,
++   "y": -1.4329,
++   "z": 184.304,
++   "mapOffsetX": 0.0,
++   "mapOffsetY": 0.0
++  },
++  {
++   "rank": 1,
++   "sub": 27,
++   "level": 4512326,
++   "territory": 180,
++   "map": 30,
++   "levelType": 40,
++   "x": -361.894,
++   "y": 52.0276,
++   "z": -264.042,
++   "mapOffsetX": 0.0,
++   "mapOffsetY": 0.0
++  },
++  {
++   "rank": 1,
++   "sub": 28,
++   "level": 4520566,
++   "territory": 180,
++   "map": 30,
++   "levelType": 40,
++   "x": -64.0125,
++   "y": 63.8216,
++   "z": -280.704,
++   "mapOffsetX": 0.0,
++   "mapOffsetY": 0.0
++  },
++  {
++   "rank": 1,
++   "sub": 29,
++   "level": 4520567,
++   "territory": 180,
++   "map": 30,
++   "levelType": 40,
++   "x": -52.9031,
++   "y": 63.7635,
++   "z": -219.639,
++   "mapOffsetX": 0.0,
++   "mapOffsetY": 0.0
++  },
++  {
++   "rank": 1,
++   "sub": 30,
++   "level": 4512327,
++   "territory": 140,
++   "map": 20,
++   "levelType": 40,
++   "x": 91.55,
++   "y": 16.5844,
++   "z": 129.485,
++   "mapOffsetX": 0.0,
++   "mapOffsetY": 0.0
++  },
++  {
++   "rank": 1,
++   "sub": 31,
++   "level": 4520608,
++   "territory": 140,
++   "map": 20,
++   "levelType": 40,
++   "x": 140.352,
++   "y": 57.2015,
++   "z": 270.127,
++   "mapOffsetX": 0.0,
++   "mapOffsetY": 0.0
++  },
++  {
++   "rank": 1,
++   "sub": 32,
++   "level": 4520609,
++   "territory": 140,
++   "map": 20,
++   "levelType": 40,
++   "x": -250.317,
++   "y": 15.8229,
++   "z": -338.87,
++   "mapOffsetX": 0.0,
++   "mapOffsetY": 0.0
++  },
++  {
++   "rank": 1,
++   "sub": 33,
++   "level": 4512328,
++   "territory": 141,
++   "map": 21,
++   "levelType": 40,
++   "x": 141.407,
++   "y": 4.5644,
++   "z": 639.668,
++   "mapOffsetX": 0.0,
++   "mapOffsetY": 0.0
++  },
++  {
++   "rank": 1,
++   "sub": 34,
++   "level": 4520619,
++   "territory": 141,
++   "map": 21,
++   "levelType": 40,
++   "x": 191.67,
++   "y": 4.3937,
++   "z": -171.487,
++   "mapOffsetX": 0.0,
++   "mapOffsetY": 0.0
++  },
++  {
++   "rank": 1,
++   "sub": 35,
++   "level": 4520618,
++   "territory": 141,
++   "map": 21,
++   "levelType": 40,
++   "x": -199.26,
++   "y": 24.8136,
++   "z": -124.013,
++   "mapOffsetX": 0.0,
++   "mapOffsetY": 0.0
++  },
++  {
++   "rank": 1,
++   "sub": 36,
++   "level": 4512329,
++   "territory": 145,
++   "map": 22,
++   "levelType": 40,
++   "x": 261.33,
++   "y": 7.7598,
++   "z": -119.245,
++   "mapOffsetX": 0.0,
++   "mapOffsetY": 0.0
++  },
++  {
++   "rank": 1,
++   "sub": 37,
++   "level": 4520628,
++   "territory": 145,
++   "map": 22,
++   "levelType": 40,
++   "x": 127.007,
++   "y": 10.7836,
++   "z": -147.529,
++   "mapOffsetX": 0.0,
++   "mapOffsetY": 0.0
++  },
++  {
++   "rank": 1,
++   "sub": 38,
++   "level": 4520629,
++   "territory": 145,
++   "map": 22,
++   "levelType": 40,
++   "x": -331.017,
++   "y": -19.2263,
++   "z": -110.556,
++   "mapOffsetX": 0.0,
++   "mapOffsetY": 0.0
++  },
++  {
++   "rank": 1,
++   "sub": 39,
++   "level": 4515973,
++   "territory": 146,
++   "map": 23,
++   "levelType": 40,
++   "x": 56.5806,
++   "y": 9.9631,
++   "z": -417.987,
++   "mapOffsetX": 0.0,
++   "mapOffsetY": 0.0
++  },
++  {
++   "rank": 1,
++   "sub": 40,
++   "level": 4520638,
++   "territory": 146,
++   "map": 23,
++   "levelType": 40,
++   "x": -176.007,
++   "y": 7.5534,
++   "z": 416.237,
++   "mapOffsetX": 0.0,
++   "mapOffsetY": 0.0
++  },
++  {
++   "rank": 1,
++   "sub": 41,
++   "level": 4520639,
++   "territory": 146,
++   "map": 23,
++   "levelType": 40,
++   "x": -343.255,
++   "y": 12.6414,
++   "z": -276.047,
++   "mapOffsetX": 0.0,
++   "mapOffsetY": 0.0
++  },
++  {
++   "rank": 1,
++   "sub": 42,
++   "level": 4512332,
++   "territory": 155,
++   "map": 53,
++   "levelType": 40,
++   "x": 327.26,
++   "y": 257.967,
++   "z": 117.762,
++   "mapOffsetX": 0.0,
++   "mapOffsetY": 0.0
++  },
++  {
++   "rank": 1,
++   "sub": 43,
++   "level": 4520585,
++   "territory": 155,
++   "map": 53,
++   "levelType": 40,
++   "x": 155.287,
++   "y": 227.363,
++   "z": 289.091,
++   "mapOffsetX": 0.0,
++   "mapOffsetY": 0.0
++  },
++  {
++   "rank": 1,
++   "sub": 44,
++   "level": 4520586,
++   "territory": 155,
++   "map": 53,
++   "levelType": 40,
++   "x": 111.416,
++   "y": 292.578,
++   "z": -76.1487,
++   "mapOffsetX": 0.0,
++   "mapOffsetY": 0.0
++  }
++ ],
++ "sources": {
++  "Action": [
++   {
++    "page": "Action_0_tc.exd",
++    "sha256": "4d797f79c8011cb63fc9bb0e8cb894e5929f18096bd863a5ae3665c93df98dcf"
++   }
++  ],
++  "EventItem": [
++   {
++    "page": "EventItem_2000000_tc.exd",
++    "sha256": "eb1bb72ab51897b8253b0eefd9a867478b8a20bd5222b319ed5685a30746debb"
++   }
++  ],
++  "GeneralAction": [
++   {
++    "page": "GeneralAction_0_tc.exd",
++    "sha256": "56df76b23351c538bf1547e10d3ebbc435b619e4368989265b984a716a574aa7"
++   }
++  ],
++  "HowToPage": [
++   {
++    "page": "HowToPage_0_tc.exd",
++    "sha256": "8e9efb2b356803ff8dad722a9cb6f56be3ba0fa2589861a06b56f6d5547d5670"
++   }
++  ],
++  "Item": [
++   {
++    "page": "Item_6500_tc.exd",
++    "sha256": "a809ffc0d3ad61da4050f0a0fc44df6f8c588deda55fa50816003a5d13199b37"
++   }
++  ],
++  "Level": [
++   {
++    "page": "Level_1034660.exd",
++    "sha256": "a72ed22d32780f879e5c49fccf2d0ee896be55660902dc6a543221493cd09362"
++   }
++  ],
++  "LogMessage": [
++   {
++    "page": "LogMessage_0_tc.exd",
++    "sha256": "4d6992c7f5d050289f6527c86fec02617a890a45c354989f845f07982f58d0c4"
++   }
++  ],
++  "Quest": [
++   {
++    "page": "Quest_65536_tc.exd",
++    "sha256": "e2deefb3a6e7bfb1b2a406e940c7264d77993344f42b11bc66573bbc6529faad"
++   }
++  ],
++  "TreasureHuntRank": [
++   {
++    "page": "TreasureHuntRank_0.exd",
++    "sha256": "12077fce60daf8acd413185a8db9380d79d0b3a74d2b5e2f719575f855b34b45"
++   }
++  ],
++  "TreasureSpot": [
++   {
++    "page": "TreasureSpot_0.exd",
++    "sha256": "aea4980dd8cce8f5264676347839e3132261d8ce9aec9c49fe56efe9c129b1f1"
++   }
++  ]
++ },
++ "schemaSource": "FFXIV_TW73_R10_2026-12-10/legacy/r6/catalog/schema/*.json (column names; community schema, physical type/offset re-checked against EXH)"
++}

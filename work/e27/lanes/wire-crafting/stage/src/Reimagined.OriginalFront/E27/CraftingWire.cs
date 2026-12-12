@@ -26,7 +26,8 @@ public interface ICraftingWirePort
 {
     /// <summary>Validates recipe, current job/level and materials against the server's own state; changes nothing.</summary>
     CraftingWireBegin Begin(Operation operation, int recipeId);
-    /// <summary>All or nothing: takes the materials and grants the result in one mutation. The same attemptKey twice never credits twice.</summary>
+    /// <summary>All or nothing: re-checks recipe, job, level and materials, then takes the materials and grants the result in one mutation.
+    /// The same attemptKey twice never credits twice. The host has already checked that the operation is the character that started it.</summary>
     CraftingWireSettle Settle(Operation operation, int recipeId, string attemptKey);
     /// <summary>Ends a working attempt. Whether the original consumes anything on cancel is OPEN; null = cancelled.</summary>
     string? Cancel(Operation operation, int recipeId, string attemptKey);
@@ -42,6 +43,7 @@ public sealed class CraftingWireHost(bool enabled, ICraftingWirePort? port, Func
     private int nextAttempt;
     private int attempt, recipe, item, qty;
     private string phase = "idle";
+    private string owner = "", character = "";   // the attempt belongs to the character that started it (one Bridge serves careers in turn)
 
     public bool Enabled => enabled;
     public bool Attached => port is not null;
@@ -91,23 +93,25 @@ public sealed class CraftingWireHost(bool enabled, ICraftingWirePort? port, Func
                 var rid = I("recipeId");
                 if (rid <= 0) return Refuse("unknown-recipe", 0, rid);
                 if (phase == "working") return Refuse("attempt-in-progress", attempt, recipe);
-                var b = port.Begin(op("craft-begin"), rid);
+                var bop = op("craft-begin");
+                var b = port.Begin(bop, rid);
                 if (b.Reason is not null) return Refuse(b.Reason, 0, rid);
-                attempt = ++nextAttempt; recipe = rid; item = b.Item; qty = b.Quantity; phase = "working";
+                attempt = ++nextAttempt; recipe = rid; item = b.Item; qty = b.Quantity; phase = "working"; owner = bop.OwnerId; character = bop.CharacterId;
                 say($"crafting: attempt {attempt} started recipe {rid}");
                 return Result(ctx, name, true, null, attempt, rid, phase, item, qty, false, []);
             }
             var id = I("attempt");
-            if (id <= 0 || id != attempt) return Refuse("unknown-attempt", id);
+            var cop = op(name == "cancel" ? "craft-cancel" : "craft-settle");
+            if (id <= 0 || id != attempt || cop.OwnerId != owner || cop.CharacterId != character) return Refuse("unknown-attempt", id);
             if (phase != "working") return Refuse("not-working", id, recipe);
             if (name == "cancel")
             {
-                if (port.Cancel(op("craft-cancel"), recipe, AttemptKey(id)) is { } why) return Refuse(why, id, recipe);
+                if (port.Cancel(cop, recipe, AttemptKey(id)) is { } why) return Refuse(why, id, recipe);
                 phase = "cancelled";
                 say($"crafting: attempt {id} cancelled");
                 return Result(ctx, name, true, null, id, recipe, phase, item, qty, false, []);
             }
-            var s = port.Settle(op("craft-settle"), recipe, AttemptKey(id));
+            var s = port.Settle(cop, recipe, AttemptKey(id));
             if (s.Reason is not null) return Refuse(s.Reason, id, recipe);     // the attempt stays working: nothing changed (port contract)
             phase = "completed";
             say($"crafting: attempt {id} completed recipe {recipe}: {s.Item} x{s.Quantity}{(s.Hq ? " HQ" : "")}");

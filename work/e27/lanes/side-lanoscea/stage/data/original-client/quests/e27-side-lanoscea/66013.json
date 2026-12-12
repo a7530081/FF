@@ -1,0 +1,337 @@
+{
+ "questId": 66013,
+ "name": "麥粉小偷",
+ "nativeId": "SubSea065_00477",
+ "level": 4,
+ "genre": "支線任務：拉諾西亞",
+ "groups": [
+  "side:side"
+ ],
+ "requirements": {
+  "categoryName": "所有職業",
+  "categoryId": 1,
+  "startClassJobId": null,
+  "previous": [
+   66012
+  ],
+  "previousJoin": "all",
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1002652,
+  "name": "維茲阿雷恩",
+  "territoryId": 135,
+  "levelRow": 3977317,
+  "position": [
+   704.859,
+   67.317,
+   -308.454
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1002591,
+  "name": "斯卡恩瑪爾",
+  "territoryId": 135,
+  "levelRow": 3882871,
+  "position": [
+   567.831,
+   84.881,
+   -99.596
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1002652,
+     "name": "維茲阿雷恩",
+     "territoryId": 135,
+     "levelRow": 3977317,
+     "position": [
+      704.859,
+      67.317,
+      -308.454
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": true,
+     "accepted": true,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1002652,
+     "actorName": "維茲阿雷恩",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "灰艦風車群的維茲阿雷恩想要冒險者來幫忙。"
+  },
+  {
+   "seq": 1,
+   "type": "kill",
+   "targetEnpc": [],
+   "todos": [
+    {
+     "index": 0,
+     "text": "打倒嬰猴 獲取小麥粉袋",
+     "qty": 3,
+     "counter": "UI8AL",
+     "counterMax": 4
+    }
+   ],
+   "kills": [
+    {
+     "bnpcNameId": 408,
+     "name": "嬰猴",
+     "qty": 3,
+     "qtySource": "sheet ToDoQty",
+     "todoIndex": 0,
+     "counter": "UI8AL",
+     "bnpcBaseId": 5,
+     "nameEvidence": "INFERRED",
+     "spawnTerritories": [
+      135
+     ]
+    }
+   ],
+   "scenes": [],
+   "interactions": [],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "據風車總管理員維茲阿雷恩所說，用灰艦風車群的風車磨出的小麥粉被魔物奪走了。打倒灰艦風車群周邊的嬰猴，奪回4個小麥粉袋。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1002591,
+     "name": "斯卡恩瑪爾",
+     "territoryId": 135,
+     "levelRow": 3882871,
+     "position": [
+      567.831,
+      84.881,
+      -99.596
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 1,
+     "text": "將小麥粉袋交給斯卡恩瑪爾",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 2,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "completed": true
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1002591,
+     "actorName": "斯卡恩瑪爾",
+     "trigger": "talk",
+     "headScene": 1,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 1,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 2,
+       "playAfter": 1,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": true,
+     "tradeItems": [
+      {
+       "define": "ITEM0",
+       "eventItemId": 2000429,
+       "name": "小麥粉袋"
+      }
+     ],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "成功地奪回了小麥粉袋。將小麥粉袋交給赤血雄雞農場的斯卡恩瑪爾。"
+  }
+ ],
+ "rewards": {
+  "gil": 0,
+  "expFactor": 100,
+  "expAmount": 260,
+  "items": [
+   {
+    "itemId": 4716,
+    "name": "羊奶麥粥",
+    "count": 5
+   }
+  ],
+  "optionalItems": [
+   {
+    "itemId": 2654,
+    "name": "硬革盔帽",
+    "count": 1
+   },
+   {
+    "itemId": 4555,
+    "name": "乙太藥",
+    "count": 10
+   },
+   {
+    "itemId": 5824,
+    "name": "亞拉戈銅幣",
+    "count": 1
+   }
+  ],
+  "systemRewards": [],
+  "evidence": "client-sheet",
+  "expAmountLabel": "INFERRED: floor(ExpFactor*ScaledQuestXP(Lq)*QuestExpModifier(Lq)/100), tables data/original-client/quests/quest-exp.json (community formula shape over TC ParamGrow columns), Lq=ClassJobLevel[0]=4"
+ },
+ "sceneDispatch": "structure",
+ "clientEvidenceComplete": true,
+ "routeOrder": null,
+ "questBattles": [],
+ "instances": [],
+ "capabilities": [],
+ "tier": "A",
+ "sceneMapFile": "e27-side-lanoscea/scenes/66013.json",
+ "sceneSchema": 2,
+ "gates": [],
+ "e27SideLanoscea": {
+  "schema": "e27-side-lanoscea-definition/1",
+  "lane": "side-lanoscea",
+  "kind": "side",
+  "hub": {
+   "territoryId": 135,
+   "territoryName": "拉諾西亞低地",
+   "placeName": "拉諾西亞低地",
+   "label": "MEASURED: issuer territory = Level sheet row of the issuer ENpc (data/story/quests-index.json); placeName = Quest.PlaceName, verbatim"
+  },
+  "status": "register",
+  "blockers": [],
+  "previous": [
+   {
+    "questId": 66012,
+    "name": "軟呼呼的羊毛",
+    "where": "this-lane"
+   }
+  ],
+  "previousJoin": "all",
+  "rewardsSheet": {
+   "gil": 0,
+   "expFactor": 100,
+   "expFactorLabel": "MEASURED client-sheet Quest.ExpFactor",
+   "expOriginal": 260,
+   "expOriginalLabel": "INFERRED: floor(ExpFactor*ScaledQuestXP(Lq)*QuestExpModifier(Lq)/100), tables data/original-client/quests/quest-exp.json (community formula shape over TC ParamGrow columns), Lq=ClassJobLevel[0]=4",
+   "items": [
+    {
+     "itemId": 4716,
+     "name": "羊奶麥粥",
+     "count": 5,
+     "stain": 0,
+     "label": "client-sheet"
+    }
+   ],
+   "optionalItems": [
+    {
+     "itemId": 2654,
+     "name": "硬革盔帽",
+     "count": 1,
+     "stain": 0,
+     "label": "client-sheet",
+     "choice": true
+    },
+    {
+     "itemId": 4555,
+     "name": "乙太藥",
+     "count": 10,
+     "stain": 0,
+     "label": "client-sheet",
+     "choice": true
+    },
+    {
+     "itemId": 5824,
+     "name": "亞拉戈銅幣",
+     "count": 1,
+     "stain": 0,
+     "label": "client-sheet",
+     "choice": true
+    }
+   ],
+   "itemRewardType": 1,
+   "label": "MEASURED client-sheet Quest GilReward / Reward[n] / ItemCountReward[n] / OptionalItemReward[n]; item names via Item sheet"
+  },
+  "sheetColumnsNonZero": {
+   "ItemRewardType": 1
+  },
+  "classJobCategory": {
+   "id": 1,
+   "name": "所有職業"
+  },
+  "sceneMapLabel": "INFERRED: lane-scenes mapper (validated on MSQ/class only) run on this quest; no client observation",
+  "inventoryRow": {
+   "genre": "支線任務：拉諾西亞",
+   "section": "支線任務",
+   "category": "拉諾西亞支線任務"
+  }
+ }
+}

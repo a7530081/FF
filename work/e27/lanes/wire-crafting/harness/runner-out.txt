@@ -1,0 +1,30 @@
+PASS E27 wire-crafting off: start and sync are refused (crafting-disabled) and the port is never called: {"type":"craft-result","ctx":1,"op":"start","accepted":false,"reason":"crafting-disabled","attempt":0,"recipeId":0,"phase":"idle","item":0,"qty":0,"hq":false,"changed":[]}
+PASS E27 wire-crafting Disabled() echoes ctx/op: {"type":"craft-result","ctx":9,"op":"complete","accepted":false,"reason":"crafting-disabled","attempt":0,"recipeId":0,"phase":"idle","item":0,"qty":0,"hq":false,"changed":[]}
+PASS E27 wire-crafting: a non-craft message type is not answered (null)
+PASS E27 wire-crafting on without a port: refusal crafting-rules-not-attached: {"type":"craft-result","ctx":2,"op":"start","accepted":false,"reason":"crafting-rules-not-attached","attempt":0,"recipeId":0,"phase":"idle","item":0,"qty":0,"hq":false,"changed":[]}
+PASS E27 wire-crafting: an unknown recipe is the port's refusal
+PASS E27 wire-crafting: recipe 0 is refused before the port
+PASS E27 wire-crafting: unknown op
+PASS E27 wire-crafting: complete before start
+PASS E27 wire-crafting: a port refusal (materials) starts no attempt
+PASS E27 wire-crafting: start gives a server-owned attempt 1, working, result item from the port, no slot change: {"type":"craft-result","ctx":8,"op":"start","accepted":true,"reason":null,"attempt":1,"recipeId":1,"phase":"working","item":5056,"qty":1,"hq":false,"changed":[]}
+PASS E27 wire-crafting: craft-sync reports the working attempt: {"type":"craft-state","enabled":true,"attached":true,"attempt":1,"recipeId":1,"phase":"working"}
+PASS E27 wire-crafting: one working attempt at a time
+PASS E27 wire-crafting: a foreign attempt id is refused
+PASS E27 wire-crafting: a settle refusal keeps the attempt working: {"type":"craft-result","ctx":11,"op":"complete","accepted":false,"reason":"bag-full","attempt":1,"recipeId":1,"phase":"working","item":0,"qty":0,"hq":false,"changed":[]}
+PASS E27 wire-crafting: complete settles through the port only; client fields success/item/qty/craftType/level are ignored: {"type":"craft-result","ctx":12,"op":"complete","accepted":true,"reason":null,"attempt":1,"recipeId":1,"phase":"completed","item":5056,"qty":1,"hq":false,"changed":[{"c":0,"s":0,"item":0,"qty":0,"hq":false,"cond":0,"primary":false},{"c":0,"s":1,"item":0,"qty":0,"hq":false,"cond":0,"primary":false},{"c":2001,"s":0,"item":0,"qty":0,"hq":false,"cond":0,"primary":false},{"c":0,"s":2,"item":5056,"qty":1,"hq":false,"cond":30000,"primary":true}]}
+PASS E27 wire-crafting: a repeated complete never reaches the port again
+PASS E27 wire-crafting: cancel ends the attempt; it cannot be completed afterwards
+PASS E27 wire-crafting: attempt keys differ between host instances (restart cannot reuse a settled key)
+PASS E27 wire-crafting: an attempt belongs to the character that started it (another career cannot complete or cancel it)
+PASS E27 wire-crafting: a rules exception becomes a refusal with its code
+PASS E27 wire-crafting: a bad field type is an answer, not a crash
+CRAFTING WIRE CHECKS 21/21
+FIXTURE off-start {"type":"craft-result","ctx":1,"op":"start","accepted":false,"reason":"crafting-disabled","attempt":0,"recipeId":0,"phase":"idle","item":0,"qty":0,"hq":false,"changed":[]}
+FIXTURE refuse-materials {"type":"craft-result","ctx":1,"op":"start","accepted":false,"reason":"materials","attempt":0,"recipeId":1,"phase":"idle","item":0,"qty":0,"hq":false,"changed":[]}
+FIXTURE start {"type":"craft-result","ctx":2,"op":"start","accepted":true,"reason":null,"attempt":1,"recipeId":1,"phase":"working","item":5056,"qty":1,"hq":false,"changed":[]}
+FIXTURE refuse-bag-full {"type":"craft-result","ctx":3,"op":"complete","accepted":false,"reason":"bag-full","attempt":1,"recipeId":1,"phase":"working","item":0,"qty":0,"hq":false,"changed":[]}
+FIXTURE complete {"type":"craft-result","ctx":4,"op":"complete","accepted":true,"reason":null,"attempt":1,"recipeId":1,"phase":"completed","item":5056,"qty":1,"hq":false,"changed":[{"c":0,"s":0,"item":0,"qty":0,"hq":false,"cond":0,"primary":false},{"c":0,"s":1,"item":0,"qty":0,"hq":false,"cond":0,"primary":false},{"c":2001,"s":0,"item":0,"qty":0,"hq":false,"cond":0,"primary":false},{"c":0,"s":2,"item":5056,"qty":1,"hq":false,"cond":30000,"primary":true}]}
+FIXTURE start2 {"type":"craft-result","ctx":5,"op":"start","accepted":true,"reason":null,"attempt":2,"recipeId":1,"phase":"working","item":5056,"qty":1,"hq":false,"changed":[]}
+FIXTURE cancel {"type":"craft-result","ctx":6,"op":"cancel","accepted":true,"reason":null,"attempt":2,"recipeId":1,"phase":"cancelled","item":5056,"qty":1,"hq":false,"changed":[]}
+FIXTURE sync {"type":"craft-state","enabled":true,"attached":true,"attempt":0,"recipeId":0,"phase":"cancelled"}

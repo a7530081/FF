@@ -1,0 +1,1546 @@
+diff --git a/data/original-client/e27-sb-currents/build_sb_currents.py b/data/original-client/e27-sb-currents/build_sb_currents.py
+new file mode 100644
+--- /dev/null
++++ b/data/original-client/e27-sb-currents/build_sb_currents.py
+@@ -0,0 +1,127 @@
++"""E27 lane c5-sb-currents data builder (read-only on repo and sheets; writes only into --out). Python -I -B -X utf8.
++Output: sb-currents.json = Stormblood (TerritoryType.ExVersion 2) AetherCurrent table from the local TC sheets plus quest facts from data/story.
++No volatile repo state (served territories, defined quests) is written; check_sb_currents.py only prints that."""
++import argparse, hashlib, json, os, sys
++from collections import defaultdict
++from pathlib import Path
++
++def _root():
++    if os.environ.get('REPO_ROOT'):
++        return Path(os.environ['REPO_ROOT']).resolve()
++    for p in Path(__file__).resolve().parents:
++        if (p / 'tools' / 'store' / 'exdio.py').exists():
++            return p
++    raise SystemExit('repo root not found; set REPO_ROOT')
++
++
++ROOT = _root()
++sys.path.insert(0, str(ROOT / 'tools' / 'store'))
++from exdio import EXD, Exh, load_page, read_col  # noqa: E402
++
++BIT_BASE = 0x2B0000  # row 2818048 = bit 0 of PlayerSetup +0x99F (work/lane-flight/flight_packets.py PS_AETHER_CURRENTS; MEASURED-STATIC, exe)
++HEADERS = ('TerritoryType', 'AetherCurrentCompFlgSet', 'AetherCurrent', 'EObj', 'EObjName', 'Level', 'Quest', 'PlaceName', 'TerritoryIntendedUse')
++
++
++def scan(name, cols):
++    h = Exh(name)
++    for start, _ in h.pages:
++        for key, _, _, _, body in load_page(name, start)[3]:
++            yield key, [read_col(h, body, i) for i in cols]
++
++
++def derive(root=ROOT):
++    tt = dict(scan('TerritoryType', [29, 32, 5, 17, 9]))
++    sets = dict(scan('AetherCurrentCompFlgSet', list(range(16))))
++    cur = dict(scan('AetherCurrent', [0]))
++    place = dict(scan('PlaceName', [0]))
++    quest = dict(scan('Quest', [0]))
++    use = dict(scan('TerritoryIntendedUse', [8, 11]))
++    ename = dict(scan('EObjName', [0]))
++    eobj = {k: v[0] for k, v in scan('EObj', [9])}
++    in_set = {c for v in sets.values() for c in v[1:] if c}
++    zones = []
++    sb_zone = {}
++    for group, (zone, *slots) in sorted(sets.items()):
++        if any(slots) and tt[zone][0] == 2:
++            sb_zone[zone] = group
++    by_data = defaultdict(list)
++    for o, d in eobj.items():
++        if d in cur:
++            by_data[d].append(o)
++    cand = {o for v in by_data.values() for o in v}
++    lv = defaultdict(list)
++    for lid, (z, t, o, x, y, zz) in scan('Level', [9, 5, 6, 0, 1, 2]):
++        if o in cand and z in sb_zone:
++            lv[(z, o)].append((lid, t, [x, y, zz]))
++    for zone, group in sb_zone.items():
++        ver, back, pl, mount, iu = tt[zone]
++        assert back == group and sets[group][0] == zone
++        items = []
++        for i, c in enumerate(sets[group][1:]):
++            if not c:
++                continue
++            q = cur[c][0]
++            r = {'slot': i, 'current': c, 'bit': c - BIT_BASE}
++            if q:
++                r.update(kind='quest', quest=q, questName=quest[q][0])
++            else:
++                assert len(by_data[c]) == 1, c
++                o = by_data[c][0]
++                assert len(lv[(zone, o)]) == 1, (c, o)
++                lid, t, pt = lv[(zone, o)][0]
++                assert t == 45
++                r.update(kind='field', eobj=o, eobjName=ename[o][0], level=lid, levelType=t, position=pt)
++            items.append(r)
++        pillion, ret = use[iu]
++        zones.append({'zone': zone, 'group': group, 'name': place[pl][0], 'placeName': pl, 'mountAllowed': bool(mount), 'intendedUse': iu,
++                      'pillion': bool(pillion), 'canReturn': bool(ret), 'currents': items})
++    # rows the sets do not list: NOT counted (an integrator must not spawn extra 風脈泉 from Level data)
++    used = {c['current'] for z in zones for c in z['currents']}
++    lo, hi = BIT_BASE, BIT_BASE + 448
++    orphan_rows = sorted(c for c in cur if lo <= c < hi and c not in in_set)
++    sbl = [{'eobj': o, 'data': eobj[o], 'zone': z, 'level': r[0]} for (z, o), rs in lv.items() for r in rs if eobj[o] not in used]
++    nc = {'aetherCurrentRowsInNoSetAnyExpansion': len(orphan_rows), 'sbZoneLevelRowsForEObjWhoseDataIsNotASBSetCurrent': sorted(sbl, key=lambda r: (r['zone'], r['level']))}
++    heads = {s: hashlib.sha256((EXD / (s + '.exh')).read_bytes()).hexdigest() for s in HEADERS}
++    return zones, heads, nc
++
++
++def story(qid, root=ROOT):
++    p = Path(root) / 'data/story/quests/quests' / ('%d.json' % qid)
++    return json.loads(p.read_text(encoding='utf8')) if p.exists() else None
++
++
++def facts(c, root=ROOT):
++    s = story(c['quest'], root)
++    if s is None:
++        return None
++    return {'name': s['name'], 'expansionId': s['expansion']['id'], 'genreId': s['journal']['genreId'], 'genre': s['journal']['genre'],
++            'inScenarioTree': bool(s['scenarioTree']), 'level': s['requirements']['classJobLevel'],
++            'previous': [p['id'] for p in s['requirements']['previousQuests']], 'previousJoin': s['requirements']['previousQuestJoinMeaning'],
++            'issuer': s['issuer'].get('name'), 'issuerTerritory': (s['issuer'].get('placement') or {}).get('territoryId')}
++
++
++def build(root=ROOT):
++    zones, heads, nc = derive(root)
++    for z in zones:
++        for c in z['currents']:
++            if c['kind'] == 'quest':
++                c['story'] = facts(c, root)
++    return {'schema': 'e27-sb-currents/1', 'status': 'DATA ONLY - inert; nothing reads it until the integrator wires it',
++            'rule': 'sheets only (MEASURED). Whether flight opens from all-currents, a milestone quest or an InitZone flag is OPEN; see STATUS.md',
++            'bitBase': BIT_BASE, 'sheetHeaders': heads, 'zones': zones, 'notCounted': nc}
++
++
++def main():
++    ap = argparse.ArgumentParser()
++    ap.add_argument('--out', required=True)
++    a = ap.parse_args()
++    out = Path(a.out)
++    out.mkdir(parents=True, exist_ok=True)
++    d = build()
++    (out / 'sb-currents.json').write_bytes((json.dumps(d, ensure_ascii=False, indent=1) + '\n').encode('utf8'))
++    print('zones', len(d['zones']), 'quest', sum(c['kind'] == 'quest' for z in d['zones'] for c in z['currents']), 'field', sum(c['kind'] == 'field' for z in d['zones'] for c in z['currents']))
++    print(json.dumps(d['notCounted'], ensure_ascii=False)[:600])
++
++
++if __name__ == '__main__':
++    main()
+diff --git a/data/original-client/e27-sb-currents/check_sb_currents.py b/data/original-client/e27-sb-currents/check_sb_currents.py
+new file mode 100644
+--- /dev/null
++++ b/data/original-client/e27-sb-currents/check_sb_currents.py
+@@ -0,0 +1,234 @@
++"""E27 lane c5-sb-currents checker. Read-only. Usage: REPO_ROOT=. python -I -B -X utf8 data/original-client/e27-sb-currents/check_sb_currents.py [--root R] [--dir D] [--selftest]
++--dir = folder holding sb-currents.json (default: this file's folder).  Exit 0 = no failures.  Needs the TC sheets (read-only) for the SHEETS part;
++without them only the structural / cross-copy parts run (printed as SKIP)."""
++import copy, hashlib, json, os, struct, sys
++from pathlib import Path
++
++HERE = Path(__file__).resolve().parent
++ROOT = Path(os.environ.get('REPO_ROOT') or HERE.parents[2])
++DIR = HERE
++args = sys.argv[1:]
++if '--root' in args:
++    ROOT = Path(args[args.index('--root') + 1])
++if '--dir' in args:
++    DIR = Path(args[args.index('--dir') + 1])
++ROOT = ROOT.resolve()
++BIT_BASE = 0x2B0000
++EXD = ROOT.parent / 'FINAL FANTASY XIV TC' / '素材提取' / 'named_tables' / 'exd'
++TOL = 0.001
++
++
++def J(p):
++    return json.loads(Path(p).read_text(encoding='utf8'))
++
++
++# ---- rule model (pure data; reference only, nothing in src/ reads it). INFERRED from the sheet structure: one set per zone, one bit per AetherCurrent row.
++def opens(zone, completed_quests, attuned):
++    """Flight-eligible zone (before the mount/duty gates) = every current of the zone's set is done: quest slots by completed quest id, field slots by attuned current id."""
++    for c in zone['currents']:
++        if c['kind'] == 'quest':
++            if c['quest'] not in completed_quests:
++                return False
++        elif c['current'] not in attuned:
++            return False
++    return True
++
++
++def check(data, ctx, fails, info):
++    def chk(ok, msg):
++        if not ok:
++            fails.append(msg)
++
++    zs = data['zones']
++    allc = [c for z in zs for c in z['currents']]
++    chk(data['schema'] == 'e27-sb-currents/1', 'schema')
++    chk([z['zone'] for z in zs] == [612, 613, 620, 614, 621, 622], 'zone order/ids %s' % [z['zone'] for z in zs])
++    chk([z['group'] for z in zs] == [7, 8, 9, 10, 11, 12], 'group ids')
++    chk(len(allc) == 54 and sum(c['kind'] == 'quest' for c in allc) == 30 and sum(c['kind'] == 'field' for c in allc) == 24, 'counts 54/30/24: %d' % len(allc))
++    ids = [c['current'] for c in allc]
++    chk(len(set(ids)) == 54 and all(c['bit'] == c['current'] - BIT_BASE and 0 <= c['bit'] < 448 for c in allc), 'bit == row-0x2B0000 within 0..447, unique')
++    for z in zs:
++        k = [c['kind'] for c in z['currents']]
++        chk(k.count('quest') == 5 and k.count('field') == 4, 'zone %d 5 quest + 4 field' % z['zone'])
++        chk(z['mountAllowed'] and z['intendedUse'] == 1, 'zone %d mount/intendedUse' % z['zone'])
++        chk(len({c['slot'] for c in z['currents']}) == len(z['currents']) and all(0 <= c['slot'] < 15 for c in z['currents']), 'zone %d slots' % z['zone'])
++    chk(all(c['eobjName'] == '風脈泉' and c['levelType'] == 45 for c in allc if c['kind'] == 'field'), 'field eobjName/levelType')
++    qs = [c['quest'] for c in allc if c['kind'] == 'quest']
++    chk(len(set(qs)) == 30, 'quest ids unique')
++    msq = [c['quest'] for c in allc if c['kind'] == 'quest' and c['story'] and c['story']['inScenarioTree'] and c['story']['genreId'] in (6, 7)]
++    chk(len(msq) == 6 and sum(1 for z in zs for c in z['currents'] if c['kind'] == 'quest' and c['story'] and c['story']['inScenarioTree']) == 6, 'exactly 6 MSQ quest currents (one per zone), got %d' % len(msq))
++    for c in allc:
++        if c['kind'] == 'quest':
++            s = c['story']
++            chk(s is not None and s['name'] == c['questName'] and s['expansionId'] == 2, 'quest %d story name/expansion' % c['quest'])
++    # rule model tests
++    for z in zs:
++        done = {c['quest'] for c in z['currents'] if c['kind'] == 'quest'}
++        att = {c['current'] for c in z['currents'] if c['kind'] == 'field'}
++        chk(opens(z, done, att), 'opens(all) %d' % z['zone'])
++        for c in z['currents']:
++            d2, a2 = set(done), set(att)
++            (d2.discard(c['quest']) if c['kind'] == 'quest' else a2.discard(c['current']))
++            chk(not opens(z, d2, a2), 'opens(all but %d) must be false' % c['current'])
++        other = [c for y in zs if y is not z for c in y['currents']]
++        chk(not opens(z, {c['quest'] for c in other if c['kind'] == 'quest'}, {c['current'] for c in other if c['kind'] == 'field'}), 'other zones cannot open %d' % z['zone'])
++    # cross-copy equality (n/54)
++    n = 0
++    cfg = ctx.get('config')
++    if cfg is not None:
++        by = {g['id']: g for g in cfg['groups']}
++        for z in zs:
++            g = by.get(z['group'])
++            chk(g is not None and g['territories'] == [{'id': z['zone'], 'name': z['name'], 'exVersion': 2}], 'config/travel/flight.json group %d territory' % z['group'])
++            if g is None:
++                continue
++            m = {c['id']: c for c in g['currents']}
++            chk(set(m) == {c['current'] for c in z['currents']}, 'config group %d current ids' % z['group'])
++            for c in z['currents']:
++                o = m.get(c['current'])
++                if o is None:
++                    continue
++                if c['kind'] == 'quest':
++                    ok = o.get('questId') == c['quest'] and o.get('questName') == c['questName']
++                else:
++                    ok = o.get('eObjId') == c['eobj'] and o.get('levelId') == c['level'] and all(abs(a - b) < TOL for a, b in zip(o['position'], c['position']))
++                chk(ok, 'config current %d differs' % c['current'])
++                n += ok
++        info.append('cross-copy config/travel/flight.json: %d/54 currents equal' % n)
++    e17 = ctx.get('e17')
++    if e17 is not None:
++        m = 0
++        for z in zs:
++            s = e17['sets'].get(str(z['group']))
++            ok = s is not None and s['owner'] == z['zone'] and s['territories'] == [z['zone']] and s['currents'] == [c['current'] for c in sorted(z['currents'], key=lambda c: c['slot'])]
++            chk(ok, 'flight-e17.json set %d differs' % z['group'])
++            m += ok
++        chk(not any(str(g) in e17.get('milestones', {}) for g in range(7, 13)), 'flight-e17.json already has a milestone for sets 7-12 (this lane proposes none)')
++        info.append('cross-copy flight-e17.json: %d/6 sets equal; milestones for 7-12: %s' % (m, [g for g in range(7, 13) if str(g) in e17.get('milestones', {})]))
++    nat = ctx.get('codex')
++    if nat is not None:
++        cz = {z['zone']: z for z in nat['zones'] if z['exVersion'] == 2}
++        k = 0
++        for z in zs:
++            o = cz.get(z['zone'])
++            ok = o is not None and [(c['slot'], c['current'], c.get('quest', 0)) for c in o['currents']] == [(c['slot'], c['current'], c.get('quest', 0)) for c in z['currents']]
++            ok = ok and all(a.get('eobj', 0) == b.get('eobj', 0) and a.get('level', 0) == b.get('level', 0) and all(abs(p - q) < TOL for p, q in zip(a.get('position', [0, 0, 0]), b.get('position', [0, 0, 0]))) for a, b in zip(o['currents'], z['currents'])) if o else False
++            chk(ok, 'codex native.json zone %d differs' % z['zone'])
++            k += ok
++        info.append('cross-copy codex flight-currents/native.json (proposal data, re-derived here, not trusted): %d/6 zones equal' % k)
++
++
++def sheets_part(data, fails, info):
++    sys.path.insert(0, str(ROOT / 'tools' / 'store'))
++    from exdio import Exh, load_page, read_col  # noqa
++
++    def chk(ok, msg):
++        if not ok:
++            fails.append(msg)
++
++    def scan(name, cols):
++        h = Exh(name, EXD)
++        for st, _ in h.pages:
++            for key, _, _, _, body in load_page(name, st, root=EXD)[3]:
++                yield key, [read_col(h, body, i) for i in cols]
++    for s, hx in data['sheetHeaders'].items():
++        chk(hashlib.sha256((EXD / (s + '.exh')).read_bytes()).hexdigest() == hx, 'sheet header changed: ' + s)
++    # column proofs
++    lay = J(ROOT / 'tools/story/tc-layout.json')['sheets']
++    lh = Exh('Level', EXD)
++    for col, field in ((0, 'X'), (1, 'Y'), (2, 'Z'), (5, 'Type'), (6, 'Object'), (9, 'Territory')):
++        chk(list(lh.cols[col]) == lay['Level']['fields'][field], 'Level col %d is not %s per tc-layout' % (col, field))
++    th = Exh('TerritoryType', EXD)
++    chk(list(th.cols[5]) == lay['TerritoryType']['fields']['PlaceName'], 'TerritoryType col5 PlaceName')
++    terr = J(ROOT / 'data/original-client/travel/territories.json')['territories']
++    tt = {k: v for k, v in scan('TerritoryType', [17, 9])}
++    use = dict(scan('TerritoryIntendedUse', [8, 11]))
++    bad = [t['territory'] for t in terr if t['territory'] in tt and (tt[t['territory']][0] != t['mountAllowed'] or tt[t['territory']][1] != t['intendedUse'] or (use[t['intendedUse']][0], use[t['intendedUse']][1]) != (t['enableRidePillion'], t['enableReturn']))]
++    chk(not bad and len(terr) == 369, 'TerritoryType Mount/IntendedUse or IntendedUse [8,11] disagree with travel/territories.json (369): %s' % bad[:5])
++    # independent re-derivation of the table
++    sets = dict(scan('AetherCurrentCompFlgSet', list(range(16))))
++    cur = dict(scan('AetherCurrent', [0]))
++    quest = dict(scan('Quest', [0]))
++    place = dict(scan('PlaceName', [0]))
++    ename = dict(scan('EObjName', [0]))
++    eobj = {k: v[0] for k, v in scan('EObj', [9])}
++    ttf = dict(scan('TerritoryType', [29, 32, 5]))
++    sb = {z for z, (ver, back, pl) in ttf.items() if ver == 2 and back}
++    chk(sb == {z['zone'] for z in data['zones']}, 'TerritoryType rows with ExVersion 2 and a set differ from the data zones: %s' % sorted(sb))
++    for g, (zone, *sl) in sets.items():
++        if zone in sb:
++            chk(ttf[zone][1] == g, 'back-reference %d' % zone)
++    chk(all(sets[z['group']][0] == z['zone'] and ttf[z['zone']][1] == z['group'] for z in data['zones']), 'set<->territory round trip')
++    lv = {}
++    for lid, (z, t, o, x, y, zz) in scan('Level', [9, 5, 6, 0, 1, 2]):
++        lv.setdefault((z, o), []).append((lid, t, [x, y, zz]))
++    for z in data['zones']:
++        chk(place[ttf[z['zone']][2]][0] == z['name'], 'PlaceName %d' % z['zone'])
++        chk([(c['slot'], c['current']) for c in z['currents']] == [(i, c) for i, c in enumerate(sets[z['group']][1:]) if c], 'slot list %d' % z['zone'])
++        for c in z['currents']:
++            q = cur[c['current']][0]
++            if c['kind'] == 'quest':
++                chk(q == c['quest'] and quest[q][0] == c['questName'], 'quest current %d' % c['current'])
++            else:
++                chk(q == 0 and eobj[c['eobj']] == c['current'] and ename[c['eobj']][0] == '風脈泉', 'field eobj %d Data/name' % c['eobj'])
++                chk(sum(1 for d in eobj.values() if d == c['current']) == 1, 'EObj.Data %d unique' % c['current'])
++                rows = lv.get((z['zone'], c['eobj']), [])
++                chk(len(rows) == 1 and rows[0][0] == c['level'] and rows[0][1] == 45 and all(abs(a - b) < 1e-9 for a, b in zip(rows[0][2], c['position'])), 'Level row %d' % c['level'])
++    info.append('SHEETS: header hashes, column proofs, 369 territory flag cross-check, re-derivation: done')
++
++
++def main():
++    fails, info = [], []
++    data = J(DIR / 'sb-currents.json')
++    ctx = {}
++    for key, rel in (('config', 'config/travel/flight.json'), ('e17', 'data/original-client/travel/flight-e17.json'), ('codex', 'work/codex/expansion-handoff/flight-currents/native.json')):
++        p = ROOT / rel
++        if p.exists():
++            ctx[key] = J(p)
++        else:
++            info.append('SKIP cross-copy %s (missing)' % rel)
++    check(data, ctx, fails, info)
++    if EXD.exists():
++        sheets_part(data, fails, info)
++    else:
++        info.append('SKIP sheets part (%s missing)' % EXD)
++    # volatile repo state: printed only
++    cat = {t['territory'] for t in J(ROOT / 'data/original-client/travel/territories.json')['territories']}
++    for z in data['zones']:
++        info.append('INFO zone %d %s: travel catalog %s, npcs file %s, spawns file %s' % (z['zone'], z['name'], z['zone'] in cat, (ROOT / ('data/original-client/npcs/%d.json' % z['zone'])).exists(), (ROOT / ('data/original-client/spawns/%d.json' % z['zone'])).exists()))
++    if '--selftest' in args:
++        base = copy.deepcopy(data)
++        muts = {
++            'bit': lambda d: d['zones'][0]['currents'][0].__setitem__('bit', 3),
++            'quest id': lambda d: d['zones'][1]['currents'][0].__setitem__('quest', 1),
++            'name': lambda d: d['zones'][2]['currents'][1].__setitem__('questName', 'x'),
++            'position': lambda d: d['zones'][3]['currents'][-1]['position'].__setitem__(0, 0.0),
++            'eobj name': lambda d: d['zones'][4]['currents'][-1].__setitem__('eobjName', 'x'),
++            'drop current': lambda d: d['zones'][5]['currents'].pop(),
++            'level row': lambda d: d['zones'][0]['currents'][-1].__setitem__('level', 1),
++        }
++        ok = True
++        for k, f in muts.items():
++            d = copy.deepcopy(base)
++            f(d)
++            f2, i2 = [], []
++            try:
++                check(d, ctx, f2, i2)
++                if EXD.exists():
++                    sheets_part(d, f2, i2)
++            except Exception as e:  # a crash also counts as detected
++                f2.append('exception %r' % e)
++            print('mutation %-12s -> %s' % (k, 'DETECTED' if f2 else 'MISSED'))
++            ok &= bool(f2)
++        if not ok:
++            fails.append('selftest: a mutation was not detected')
++    for i in info:
++        print(i)
++    for f in fails:
++        print('FAIL', f)
++    print('OK' if not fails else 'FAILED %d' % len(fails))
++    return 1 if fails else 0
++
++
++if __name__ == '__main__':
++    sys.exit(main())
+diff --git a/data/original-client/e27-sb-currents/HOOKS.md b/data/original-client/e27-sb-currents/HOOKS.md
+new file mode 100644
+--- /dev/null
++++ b/data/original-client/e27-sb-currents/HOOKS.md
+@@ -0,0 +1,19 @@
++# e27-sb-currents hooks (all OPTIONAL, default-off; nothing here is applied by the patch)
++
++Data file: `data/original-client/e27-sb-currents/sb-currents.json` (NEW). Nobody reads it until a hook below is added.
++
++## H1 (data, existing shared file; needs an owner decision, see STATUS.md D1)
++`data/original-client/travel/territories.json` (369 ARR rows): add rows for 612 613 614 620 621 622 (TerritoryType ExVersion 2, mount allowed, IntendedUse 1)
++and give them npcs/spawns files. Until then `TravelCatalog` has no territory for these zones, `FlightUnlock.Field()` is false and flight can never open there,
++whatever the aether-current data says. Do not add a `milestones."7".."12"` entry to `flight-e17.json`: no sheet-linked single quest exists for those sets.
++
++## H2 (code, rules; needs H1 and a persisted per-character attuned-current set)
++`FlightUnlock.MilestoneZones` (src/Reimagined.Runs/ClientTravel.cs) has only whole-set quest milestones. Per-zone rule for sets 7-12 =
++"every current of the set done": quest slots = quest id in the character's completed set, field slots = current id in the attuned set.
++Reference model (pure data, tested): `opens()` in `check_sb_currents.py`. The C# version is the Codex proposal `CurrentFlight.cs` (left as 先留; one rule only).
++
++## H3 (front, only after H1/H2; every hook default-off)
++`flight_front.py` / PlayerSetup (MEASURED-STATIC from the exe, work/lane-flight/flight_packets.py): current bitmap at +0x99F (56 B), bit index = AetherCurrent row - 0x2B0000
++(`bit` field of every current in sb-currents.json). Comp-flag set s (7..12): s<=8 -> byte +0xA2 bit (s-1) (sets 7, 8); s>=9 -> +0x99C byte (s-9)>>3 bit (s-9)&7 (sets 9-12).
++Per-current attune notice: ACS 164 via `acs_aether_current(row, set, zone_complete, can_fly_now)`; the ScreenImage value is OPEN.
++Whether the client reads these bits for the six zones (and whether it also needs InitZone flag 0x10) is the OPEN item U-F1 in docs/original-client-play.md.
+diff --git a/data/original-client/e27-sb-currents/register.json b/data/original-client/e27-sb-currents/register.json
+new file mode 100644
+--- /dev/null
++++ b/data/original-client/e27-sb-currents/register.json
+@@ -0,0 +1,26 @@
++{
++ "schema": "e27-register/1",
++ "lane": "c5-sb-currents",
++ "status": "inert: no code reads these files until the integrator wires them (see HOOKS.md; every hook is default-off)",
++ "data": [
++  {"path": "data/original-client/e27-sb-currents/sb-currents.json", "use": "Stormblood (TerritoryType.ExVersion 2) aether-current table per AetherCurrentCompFlgSet 7-12 (territories 612 613 620 614 621 622): 30 quest currents (quest id, TC name, level, prerequisites, issuer territory, MSQ flag) and 24 field currents (EObj 風脈泉 + Level row + world XYZ), the PlayerSetup bit index of every current, and a notCounted block (sheet rows the six sets do not list)"}
++ ],
++ "checks": [
++  {"cmd": "REPO_ROOT=. python -I -B -X utf8 data/original-client/e27-sb-currents/check_sb_currents.py --selftest", "expect": "last line OK; config/travel/flight.json 54/54, flight-e17.json 6/6 sets, 7/7 mutations DETECTED"}
++ ],
++ "rule": {
++  "chosen": "per-current completion: a zone's flight gate is open when all 9 currents of its set are done (5 quest currents by completed quest id, 4 field currents by attuned current id). Reference model: opens() in check_sb_currents.py. Label INFERRED (from the sheet structure: one set per zone, one bit per AetherCurrent row); the client/server behaviour is unmeasured.",
++  "notChosen": [
++   "E17 FlightUnlock whole-set quest milestone (flight-e17.json milestones): needs one quest per set; none of sets 7-12 has a sheet-linked one, so any pick would be an invented value. No milestone is proposed.",
++   "work/codex/expansion-handoff/flight-currents/CurrentFlight.cs: same per-current idea as above, but its patch edits the existing src/Reimagined.Runs/ClientTravel.cs and its README says the lenient FlightZones path bypasses it. Kept as proposal (先留); this lane ships data only, so there is exactly one rule description (the one above)."
++  ]
++ },
++ "sharedListsNotEdited": ["config/travel/flight.json", "data/original-client/travel/flight.json", "data/original-client/travel/flight-e17.json", "data/original-client/travel/territories.json", "src/Reimagined.Runs/ClientTravel.cs", "work/original-client-run/flight_front.py"],
++ "hooks": "data/original-client/e27-sb-currents/HOOKS.md",
++ "notRegistered": [
++  {"item": "SB flight milestones (sets 7-12)", "reason": "territories 612 613 614 620 621 622 are not in travel/territories.json (369 ARR rows) and have no npcs/spawns files; the zones are not served, so no unlock can be exercised"},
++  {"item": "field-current attune handler (24 風脈泉)", "reason": "no EObj interaction capability for 風脈泉 exists (capability token eobj-interact is closed); the event id the client sends on interaction is OPEN"},
++  {"item": "6 MSQ quest currents: 68026 68035 (x-sb-2), 68052 68069 68082 68089 (x-sb-3)", "reason": "owned by the x-sb lanes, all OPEN there (territory not served); this lane does not define quests"},
++  {"item": "24 side-quest currents", "reason": "no lane file lists these side quests (only decoded scripts data/story/quests/quests/<id>.json); unowned gap"}
++ ]
++}
+diff --git a/data/original-client/e27-sb-currents/sb-currents.json b/data/original-client/e27-sb-currents/sb-currents.json
+new file mode 100644
+--- /dev/null
++++ b/data/original-client/e27-sb-currents/sb-currents.json
+@@ -0,0 +1,1115 @@
++{
++ "schema": "e27-sb-currents/1",
++ "status": "DATA ONLY - inert; nothing reads it until the integrator wires it",
++ "rule": "sheets only (MEASURED). Whether flight opens from all-currents, a milestone quest or an InitZone flag is OPEN; see STATUS.md",
++ "bitBase": 2818048,
++ "sheetHeaders": {
++  "TerritoryType": "374b7abf80c4fb479e08358b64d551583eec51f0d7f31da5914460f16c20921f",
++  "AetherCurrentCompFlgSet": "112d6099867c8a241104233b648bb9f8f8b10ccae23b1ba0ca130ba002081bdd",
++  "AetherCurrent": "528ae5528751d6aa895657d426d44d595f9d83c75de76e565f18ba9cab45848c",
++  "EObj": "295f89feaf4394d56872f3066f643b6bf3161203081784543c0c3467d30e42cd",
++  "EObjName": "eb96945ff9f2e05ea3cca4219dae18ac568efa9f74f8b0d0e44c0523b5006f20",
++  "Level": "3692c2d3be3a4f41ace6d76a1e46ae42e887ba094ee9192b443a2537c06dbff8",
++  "Quest": "bda1e52b1ef2d0cd85f49da645a9cb5e0fc9fd6dfab1e625b7f8db41d7d74923",
++  "PlaceName": "6814b0a42111a0ae18dd4832ae25baadd7e5975708e3310af9b44b584ee5a37c",
++  "TerritoryIntendedUse": "c14709ce3932197fbf9e6085fc413d73175bf30c6a8b9a6e6f1328936c006839"
++ },
++ "zones": [
++  {
++   "zone": 612,
++   "group": 7,
++   "name": "基拉巴尼亞邊區",
++   "placeName": 2406,
++   "mountAllowed": true,
++   "intendedUse": 1,
++   "pillion": true,
++   "canReturn": true,
++   "currents": [
++    {
++     "slot": 0,
++     "current": 2818128,
++     "bit": 80,
++     "kind": "quest",
++     "quest": 68069,
++     "questName": "溫暖的款待",
++     "story": {
++      "name": "溫暖的款待",
++      "expansionId": 2,
++      "genreId": 6,
++      "genre": "紅蓮解放者",
++      "inScenarioTree": true,
++      "level": 67,
++      "previous": [
++       68068
++      ],
++      "previousJoin": "all",
++      "issuer": "伐折羅",
++      "issuerTerritory": 612
++     }
++    },
++    {
++     "slot": 1,
++     "current": 2818129,
++     "bit": 81,
++     "kind": "quest",
++     "quest": 68175,
++     "questName": "暴走的魔導兵器",
++     "story": {
++      "name": "暴走的魔導兵器",
++      "expansionId": 2,
++      "genreId": 123,
++      "genre": "支線任務：基拉巴尼亞邊區",
++      "inScenarioTree": false,
++      "level": 60,
++      "previous": [
++       67988
++      ],
++      "previousJoin": "all",
++      "issuer": "魯茲奇厄茲",
++      "issuerTerritory": 612
++     }
++    },
++    {
++     "slot": 2,
++     "current": 2818130,
++     "bit": 82,
++     "kind": "quest",
++     "quest": 68197,
++     "questName": "隱蔽的真相",
++     "story": {
++      "name": "隱蔽的真相",
++      "expansionId": 2,
++      "genreId": 123,
++      "genre": "支線任務：基拉巴尼亞邊區",
++      "inScenarioTree": false,
++      "level": 61,
++      "previous": [
++       68002
++      ],
++      "previousJoin": "all",
++      "issuer": "斯威斯里克",
++      "issuerTerritory": 612
++     }
++    },
++    {
++     "slot": 3,
++     "current": 2818131,
++     "bit": 83,
++     "kind": "quest",
++     "quest": 68352,
++     "questName": "領地交涉人",
++     "story": {
++      "name": "領地交涉人",
++      "expansionId": 2,
++      "genreId": 123,
++      "genre": "支線任務：基拉巴尼亞邊區",
++      "inScenarioTree": false,
++      "level": 67,
++      "previous": [
++       68067
++      ],
++      "previousJoin": "all",
++      "issuer": "婆羅皤提",
++      "issuerTerritory": 612
++     }
++    },
++    {
++     "slot": 4,
++     "current": 2818132,
++     "bit": 84,
++     "kind": "quest",
++     "quest": 68357,
++     "questName": "謝謝你，帝國軍",
++     "story": {
++      "name": "謝謝你，帝國軍",
++      "expansionId": 2,
++      "genreId": 123,
++      "genre": "支線任務：基拉巴尼亞邊區",
++      "inScenarioTree": false,
++      "level": 67,
++      "previous": [
++       68066
++      ],
++      "previousJoin": "all",
++      "issuer": "梅・基恩姬",
++      "issuerTerritory": 612
++     }
++    },
++    {
++     "slot": 5,
++     "current": 2818133,
++     "bit": 85,
++     "kind": "field",
++     "eobj": 2007965,
++     "eobjName": "風脈泉",
++     "level": 6846360,
++     "levelType": 45,
++     "position": [
++      -487.2659912109375,
++      76.72599792480469,
++      -249.56100463867188
++     ]
++    },
++    {
++     "slot": 7,
++     "current": 2818135,
++     "bit": 87,
++     "kind": "field",
++     "eobj": 2007967,
++     "eobjName": "風脈泉",
++     "level": 6846363,
++     "levelType": 45,
++     "position": [
++      155.8419952392578,
++      53.35150146484375,
++      -499.4309997558594
++     ]
++    },
++    {
++     "slot": 11,
++     "current": 2818139,
++     "bit": 91,
++     "kind": "field",
++     "eobj": 2007971,
++     "eobjName": "風脈泉",
++     "level": 6846368,
++     "levelType": 45,
++     "position": [
++      322.59100341796875,
++      88.98320007324219,
++      10.513400077819824
++     ]
++    },
++    {
++     "slot": 12,
++     "current": 2818140,
++     "bit": 92,
++     "kind": "field",
++     "eobj": 2007972,
++     "eobjName": "風脈泉",
++     "level": 6846369,
++     "levelType": 45,
++     "position": [
++      743.0330200195312,
++      181.0070037841797,
++      -214.052001953125
++     ]
++    }
++   ]
++  },
++  {
++   "zone": 613,
++   "group": 8,
++   "name": "紅玉海",
++   "placeName": 2409,
++   "mountAllowed": true,
++   "intendedUse": 1,
++   "pillion": true,
++   "canReturn": true,
++   "currents": [
++    {
++     "slot": 0,
++     "current": 2818173,
++     "bit": 125,
++     "kind": "quest",
++     "quest": 68026,
++     "questName": "片刻的風平浪靜",
++     "story": {
++      "name": "片刻的風平浪靜",
++      "expansionId": 2,
++      "genreId": 6,
++      "genre": "紅蓮解放者",
++      "inScenarioTree": true,
++      "level": 63,
++      "previous": [
++       68025
++      ],
++      "previousJoin": "all",
++      "issuer": "莉瑟",
++      "issuerTerritory": 613
++     }
++    },
++    {
++     "slot": 1,
++     "current": 2818174,
++     "bit": 126,
++     "kind": "quest",
++     "quest": 68209,
++     "questName": "暗中聯絡",
++     "story": {
++      "name": "暗中聯絡",
++      "expansionId": 2,
++      "genreId": 127,
++      "genre": "支線任務：紅玉海",
++      "inScenarioTree": false,
++      "level": 62,
++      "previous": [
++       68014
++      ],
++      "previousJoin": "all",
++      "issuer": "湧水",
++      "issuerTerritory": 613
++     }
++    },
++    {
++     "slot": 2,
++     "current": 2818175,
++     "bit": 127,
++     "kind": "quest",
++     "quest": 68223,
++     "questName": "走出絕境",
++     "story": {
++      "name": "走出絕境",
++      "expansionId": 2,
++      "genreId": 127,
++      "genre": "支線任務：紅玉海",
++      "inScenarioTree": false,
++      "level": 62,
++      "previous": [
++       68017
++      ],
++      "previousJoin": "all",
++      "issuer": "半作",
++      "issuerTerritory": 613
++     }
++    },
++    {
++     "slot": 3,
++     "current": 2818176,
++     "bit": 128,
++     "kind": "quest",
++     "quest": 68229,
++     "questName": "飛身向劍！",
++     "story": {
++      "name": "飛身向劍！",
++      "expansionId": 2,
++      "genreId": 127,
++      "genre": "支線任務：紅玉海",
++      "inScenarioTree": false,
++      "level": 62,
++      "previous": [
++       68019
++      ],
++      "previousJoin": "all",
++      "issuer": "纖瘦的甲人族",
++      "issuerTerritory": 613
++     }
++    },
++    {
++     "slot": 4,
++     "current": 2818177,
++     "bit": 129,
++     "kind": "quest",
++     "quest": 68168,
++     "questName": "紫水宮的異變",
++     "story": {
++      "name": "紫水宮的異變",
++      "expansionId": 2,
++      "genreId": 127,
++      "genre": "支線任務：紅玉海",
++      "inScenarioTree": false,
++      "level": 63,
++      "previous": [
++       68021
++      ],
++      "previousJoin": "all",
++      "issuer": "紅",
++      "issuerTerritory": 613
++     }
++    },
++    {
++     "slot": 5,
++     "current": 2818178,
++     "bit": 130,
++     "kind": "field",
++     "eobj": 2007995,
++     "eobjName": "風脈泉",
++     "level": 6846668,
++     "levelType": 45,
++     "position": [
++      423.56201171875,
++      15.8326997756958,
++      801.5650024414062
++     ]
++    },
++    {
++     "slot": 9,
++     "current": 2818182,
++     "bit": 134,
++     "kind": "field",
++     "eobj": 2007999,
++     "eobjName": "風脈泉",
++     "level": 6846673,
++     "levelType": 45,
++     "position": [
++      21.286300659179688,
++      24.011199951171875,
++      -623.6209716796875
++     ]
++    },
++    {
++     "slot": 12,
++     "current": 2818185,
++     "bit": 137,
++     "kind": "field",
++     "eobj": 2008002,
++     "eobjName": "風脈泉",
++     "level": 6846676,
++     "levelType": 45,
++     "position": [
++      694.7689819335938,
++      1.9127800464630127,
++      -53.46419906616211
++     ]
++    },
++    {
++     "slot": 14,
++     "current": 2818187,
++     "bit": 139,
++     "kind": "field",
++     "eobj": 2008004,
++     "eobjName": "風脈泉",
++     "level": 6846678,
++     "levelType": 45,
++     "position": [
++      -805.781005859375,
++      36.57979965209961,
++      235.21499633789062
++     ]
++    }
++   ]
++  },
++  {
++   "zone": 620,
++   "group": 9,
++   "name": "基拉巴尼亞山區",
++   "placeName": 2407,
++   "mountAllowed": true,
++   "intendedUse": 1,
++   "pillion": true,
++   "canReturn": true,
++   "currents": [
++    {
++     "slot": 0,
++     "current": 2818143,
++     "bit": 95,
++     "kind": "quest",
++     "quest": 68082,
++     "questName": "自由或是死亡",
++     "story": {
++      "name": "自由或是死亡",
++      "expansionId": 2,
++      "genreId": 6,
++      "genre": "紅蓮解放者",
++      "inScenarioTree": true,
++      "level": 69,
++      "previous": [
++       68081
++      ],
++      "previousJoin": "all",
++      "issuer": "勞班",
++      "issuerTerritory": 620
++     }
++    },
++    {
++     "slot": 1,
++     "current": 2818144,
++     "bit": 96,
++     "kind": "quest",
++     "quest": 68191,
++     "questName": "奪回採石場",
++     "story": {
++      "name": "奪回採石場",
++      "expansionId": 2,
++      "genreId": 124,
++      "genre": "支線任務：基拉巴尼亞山區",
++      "inScenarioTree": false,
++      "level": 61,
++      "previous": [
++       68000
++      ],
++      "previousJoin": "all",
++      "issuer": "拉加恩弗里德",
++      "issuerTerritory": 620
++     }
++    },
++    {
++     "slot": 2,
++     "current": 2818145,
++     "bit": 97,
++     "kind": "quest",
++     "quest": 68378,
++     "questName": "阿拉基利的恩人",
++     "story": {
++      "name": "阿拉基利的恩人",
++      "expansionId": 2,
++      "genreId": 124,
++      "genre": "支線任務：基拉巴尼亞山區",
++      "inScenarioTree": false,
++      "level": 68,
++      "previous": [
++       68077
++      ],
++      "previousJoin": "all",
++      "issuer": "布雷森・布魯克",
++      "issuerTerritory": 620
++     }
++    },
++    {
++     "slot": 3,
++     "current": 2818146,
++     "bit": 98,
++     "kind": "quest",
++     "quest": 68387,
++     "questName": "為了填飽肚子",
++     "story": {
++      "name": "為了填飽肚子",
++      "expansionId": 2,
++      "genreId": 124,
++      "genre": "支線任務：基拉巴尼亞山區",
++      "inScenarioTree": false,
++      "level": 68,
++      "previous": [
++       68079
++      ],
++      "previousJoin": "all",
++      "issuer": "高大的送貨員",
++      "issuerTerritory": 620
++     }
++    },
++    {
++     "slot": 4,
++     "current": 2818147,
++     "bit": 99,
++     "kind": "quest",
++     "quest": 68396,
++     "questName": "寒爐村的年輕人",
++     "story": {
++      "name": "寒爐村的年輕人",
++      "expansionId": 2,
++      "genreId": 124,
++      "genre": "支線任務：基拉巴尼亞山區",
++      "inScenarioTree": false,
++      "level": 69,
++      "previous": [
++       68081
++      ],
++      "previousJoin": "all",
++      "issuer": "撒加爾",
++      "issuerTerritory": 620
++     }
++    },
++    {
++     "slot": 6,
++     "current": 2818149,
++     "bit": 101,
++     "kind": "field",
++     "eobj": 2007976,
++     "eobjName": "風脈泉",
++     "level": 6846527,
++     "levelType": 45,
++     "position": [
++      202.87399291992188,
++      133.9250030517578,
++      -753.1190185546875
++     ]
++    },
++    {
++     "slot": 8,
++     "current": 2818151,
++     "bit": 103,
++     "kind": "field",
++     "eobj": 2007978,
++     "eobjName": "風脈泉",
++     "level": 6846531,
++     "levelType": 45,
++     "position": [
++      -271.22900390625,
++      157.94200134277344,
++      -280.23199462890625
++     ]
++    },
++    {
++     "slot": 11,
++     "current": 2818154,
++     "bit": 106,
++     "kind": "field",
++     "eobj": 2007981,
++     "eobjName": "風脈泉",
++     "level": 6846540,
++     "levelType": 45,
++     "position": [
++      -485.21099853515625,
++      304.468994140625,
++      247.41400146484375
++     ]
++    },
++    {
++     "slot": 14,
++     "current": 2818157,
++     "bit": 109,
++     "kind": "field",
++     "eobj": 2007984,
++     "eobjName": "風脈泉",
++     "level": 6846545,
++     "levelType": 45,
++     "position": [
++      146.6269989013672,
++      303.7569885253906,
++      460.8210144042969
++     ]
++    }
++   ]
++  },
++  {
++   "zone": 614,
++   "group": 10,
++   "name": "延夏",
++   "placeName": 2410,
++   "mountAllowed": true,
++   "intendedUse": 1,
++   "pillion": true,
++   "canReturn": true,
++   "currents": [
++    {
++     "slot": 0,
++     "current": 2818188,
++     "bit": 140,
++     "kind": "quest",
++     "quest": 68035,
++     "questName": "邁出的一步",
++     "story": {
++      "name": "邁出的一步",
++      "expansionId": 2,
++      "genreId": 6,
++      "genre": "紅蓮解放者",
++      "inScenarioTree": true,
++      "level": 64,
++      "previous": [
++       68034
++      ],
++      "previousJoin": "all",
++      "issuer": "一畝",
++      "issuerTerritory": 614
++     }
++    },
++    {
++     "slot": 1,
++     "current": 2818189,
++     "bit": 141,
++     "kind": "quest",
++     "quest": 68260,
++     "questName": "臭有所用",
++     "story": {
++      "name": "臭有所用",
++      "expansionId": 2,
++      "genreId": 128,
++      "genre": "支線任務：延夏",
++      "inScenarioTree": false,
++      "level": 64,
++      "previous": [
++       68029
++      ],
++      "previousJoin": "all",
++      "issuer": "深田",
++      "issuerTerritory": 614
++     }
++    },
++    {
++     "slot": 2,
++     "current": 2818190,
++     "bit": 142,
++     "kind": "quest",
++     "quest": 68264,
++     "questName": "飛吧，家麻雀",
++     "story": {
++      "name": "飛吧，家麻雀",
++      "expansionId": 2,
++      "genreId": 128,
++      "genre": "支線任務：延夏",
++      "inScenarioTree": false,
++      "level": 64,
++      "previous": [
++       68029
++      ],
++      "previousJoin": "all",
++      "issuer": "穗波",
++      "issuerTerritory": 614
++     }
++    },
++    {
++     "slot": 3,
++     "current": 2818191,
++     "bit": 143,
++     "kind": "quest",
++     "quest": 68266,
++     "questName": "棲息地遷徙",
++     "story": {
++      "name": "棲息地遷徙",
++      "expansionId": 2,
++      "genreId": 128,
++      "genre": "支線任務：延夏",
++      "inScenarioTree": false,
++      "level": 64,
++      "previous": [
++       68030
++      ],
++      "previousJoin": "all",
++      "issuer": "小萩",
++      "issuerTerritory": 614
++     }
++    },
++    {
++     "slot": 4,
++     "current": 2818192,
++     "bit": 144,
++     "kind": "quest",
++     "quest": 68269,
++     "questName": "尊嚴不再",
++     "story": {
++      "name": "尊嚴不再",
++      "expansionId": 2,
++      "genreId": 128,
++      "genre": "支線任務：延夏",
++      "inScenarioTree": false,
++      "level": 64,
++      "previous": [
++       68030
++      ],
++      "previousJoin": "all",
++      "issuer": "棱線",
++      "issuerTerritory": 614
++     }
++    },
++    {
++     "slot": 7,
++     "current": 2818195,
++     "bit": 147,
++     "kind": "field",
++     "eobj": 2008007,
++     "eobjName": "風脈泉",
++     "level": 6846695,
++     "levelType": 45,
++     "position": [
++      497.3070068359375,
++      16.36199951171875,
++      402.48699951171875
++     ]
++    },
++    {
++     "slot": 8,
++     "current": 2818196,
++     "bit": 148,
++     "kind": "field",
++     "eobj": 2008008,
++     "eobjName": "風脈泉",
++     "level": 6846697,
++     "levelType": 45,
++     "position": [
++      163.58299255371094,
++      144.63499450683594,
++      -11.909899711608887
++     ]
++    },
++    {
++     "slot": 11,
++     "current": 2818199,
++     "bit": 151,
++     "kind": "field",
++     "eobj": 2008011,
++     "eobjName": "風脈泉",
++     "level": 6846700,
++     "levelType": 45,
++     "position": [
++      457.510986328125,
++      32.382999420166016,
++      822.4149780273438
++     ]
++    },
++    {
++     "slot": 13,
++     "current": 2818201,
++     "bit": 153,
++     "kind": "field",
++     "eobj": 2008013,
++     "eobjName": "風脈泉",
++     "level": 6846702,
++     "levelType": 45,
++     "position": [
++      -97.41909790039062,
++      13.279399871826172,
++      563.7230224609375
++     ]
++    }
++   ]
++  },
++  {
++   "zone": 621,
++   "group": 11,
++   "name": "基拉巴尼亞湖區",
++   "placeName": 2408,
++   "mountAllowed": true,
++   "intendedUse": 1,
++   "pillion": true,
++   "canReturn": true,
++   "currents": [
++    {
++     "slot": 0,
++     "current": 2818158,
++     "bit": 110,
++     "kind": "quest",
++     "quest": 68089,
++     "questName": "紅蓮解放者",
++     "story": {
++      "name": "紅蓮解放者",
++      "expansionId": 2,
++      "genreId": 6,
++      "genre": "紅蓮解放者",
++      "inScenarioTree": true,
++      "level": 70,
++      "previous": [
++       68088
++      ],
++      "previousJoin": "all",
++      "issuer": "皮平",
++      "issuerTerritory": 621
++     }
++    },
++    {
++     "slot": 1,
++     "current": 2818159,
++     "bit": 111,
++     "kind": "quest",
++     "quest": 68413,
++     "questName": "預想之外的敵人",
++     "story": {
++      "name": "預想之外的敵人",
++      "expansionId": 2,
++      "genreId": 125,
++      "genre": "支線任務：基拉巴尼亞湖區",
++      "inScenarioTree": false,
++      "level": 69,
++      "previous": [
++       68084
++      ],
++      "previousJoin": "all",
++      "issuer": "穆尼弗里德",
++      "issuerTerritory": 621
++     }
++    },
++    {
++     "slot": 2,
++     "current": 2818160,
++     "bit": 112,
++     "kind": "quest",
++     "quest": 68416,
++     "questName": "悼念彷徨的死靈",
++     "story": {
++      "name": "悼念彷徨的死靈",
++      "expansionId": 2,
++      "genreId": 125,
++      "genre": "支線任務：基拉巴尼亞湖區",
++      "inScenarioTree": false,
++      "level": 69,
++      "previous": [
++       68084
++      ],
++      "previousJoin": "all",
++      "issuer": "貝莎",
++      "issuerTerritory": 621
++     }
++    },
++    {
++     "slot": 3,
++     "current": 2818161,
++     "bit": 113,
++     "kind": "quest",
++     "quest": 68417,
++     "questName": "帝國兵與秘密的地圖",
++     "story": {
++      "name": "帝國兵與秘密的地圖",
++      "expansionId": 2,
++      "genreId": 125,
++      "genre": "支線任務：基拉巴尼亞湖區",
++      "inScenarioTree": false,
++      "level": 69,
++      "previous": [
++       68087
++      ],
++      "previousJoin": "all",
++      "issuer": "多蘿西中鬥士",
++      "issuerTerritory": 621
++     }
++    },
++    {
++     "slot": 4,
++     "current": 2818162,
++     "bit": 114,
++     "kind": "quest",
++     "quest": 68419,
++     "questName": "魔物的使用方法",
++     "story": {
++      "name": "魔物的使用方法",
++      "expansionId": 2,
++      "genreId": 125,
++      "genre": "支線任務：基拉巴尼亞湖區",
++      "inScenarioTree": false,
++      "level": 69,
++      "previous": [
++       68087
++      ],
++      "previousJoin": "all",
++      "issuer": "嘉・茲拉・提亞",
++      "issuerTerritory": 621
++     }
++    },
++    {
++     "slot": 7,
++     "current": 2818165,
++     "bit": 117,
++     "kind": "field",
++     "eobj": 2007987,
++     "eobjName": "風脈泉",
++     "level": 6846572,
++     "levelType": 45,
++     "position": [
++      -380.1910095214844,
++      10.060600280761719,
++      16.91950035095215
++     ]
++    },
++    {
++     "slot": 12,
++     "current": 2818170,
++     "bit": 122,
++     "kind": "field",
++     "eobj": 2007992,
++     "eobjName": "風脈泉",
++     "level": 6846577,
++     "levelType": 45,
++     "position": [
++      109.6050033569336,
++      42.00510025024414,
++      788.6320190429688
++     ]
++    },
++    {
++     "slot": 13,
++     "current": 2818171,
++     "bit": 123,
++     "kind": "field",
++     "eobj": 2007993,
++     "eobjName": "風脈泉",
++     "level": 6846578,
++     "levelType": 45,
++     "position": [
++      261.53399658203125,
++      78.4000015258789,
++      69.9625015258789
++     ]
++    },
++    {
++     "slot": 14,
++     "current": 2818172,
++     "bit": 124,
++     "kind": "field",
++     "eobj": 2007994,
++     "eobjName": "風脈泉",
++     "level": 6846579,
++     "levelType": 45,
++     "position": [
++      683.406005859375,
++      70.0,
++      521.1719970703125
++     ]
++    }
++   ]
++  },
++  {
++   "zone": 622,
++   "group": 12,
++   "name": "太陽神草原",
++   "placeName": 2411,
++   "mountAllowed": true,
++   "intendedUse": 1,
++   "pillion": true,
++   "canReturn": true,
++   "currents": [
++    {
++     "slot": 0,
++     "current": 2818203,
++     "bit": 155,
++     "kind": "quest",
++     "quest": 68052,
++     "questName": "響徹草原的歡呼聲",
++     "story": {
++      "name": "響徹草原的歡呼聲",
++      "expansionId": 2,
++      "genreId": 6,
++      "genre": "紅蓮解放者",
++      "inScenarioTree": true,
++      "level": 66,
++      "previous": [
++       68051
++      ],
++      "previousJoin": "all",
++      "issuer": "飛燕",
++      "issuerTerritory": 622
++     }
++    },
++    {
++     "slot": 1,
++     "current": 2818204,
++     "bit": 156,
++     "kind": "quest",
++     "quest": 68296,
++     "questName": "緘默之民",
++     "story": {
++      "name": "緘默之民",
++      "expansionId": 2,
++      "genreId": 129,
++      "genre": "支線任務：太陽神草原",
++      "inScenarioTree": false,
++      "level": 65,
++      "previous": [
++       68037
++      ],
++      "previousJoin": "all",
++      "issuer": "塔馬查克",
++      "issuerTerritory": 622
++     }
++    },
++    {
++     "slot": 2,
++     "current": 2818205,
++     "bit": 157,
++     "kind": "quest",
++     "quest": 68307,
++     "questName": "捕獲膽小的羊",
++     "story": {
++      "name": "捕獲膽小的羊",
++      "expansionId": 2,
++      "genreId": 129,
++      "genre": "支線任務：太陽神草原",
++      "inScenarioTree": false,
++      "level": 65,
++      "previous": [
++       68041
++      ],
++      "previousJoin": "all",
++      "issuer": "速可該",
++      "issuerTerritory": 622
++     }
++    },
++    {
++     "slot": 3,
++     "current": 2818206,
++     "bit": 158,
++     "kind": "quest",
++     "quest": 68318,
++     "questName": "默默無聞四十載",
++     "story": {
++      "name": "默默無聞四十載",
++      "expansionId": 2,
++      "genreId": 129,
++      "genre": "支線任務：太陽神草原",
++      "inScenarioTree": false,
++      "level": 66,
++      "previous": [
++       68046
++      ],
++      "previousJoin": "all",
++      "issuer": "也速根",
++      "issuerTerritory": 622
++     }
++    },
++    {
++     "slot": 4,
++     "current": 2818207,
++     "bit": 159,
++     "kind": "quest",
++     "quest": 68327,
++     "questName": "馬兀赤的煩惱",
++     "story": {
++      "name": "馬兀赤的煩惱",
++      "expansionId": 2,
++      "genreId": 129,
++      "genre": "支線任務：太陽神草原",
++      "inScenarioTree": false,
++      "level": 66,
++      "previous": [
++       68048
++      ],
++      "previousJoin": "all",
++      "issuer": "馬兀赤",
++      "issuerTerritory": 622
++     }
++    },
++    {
++     "slot": 5,
++     "current": 2818208,
++     "bit": 160,
++     "kind": "field",
++     "eobj": 2008015,
++     "eobjName": "風脈泉",
++     "level": 6846728,
++     "levelType": 45,
++     "position": [
++      570.2769775390625,
++      -19.507999420166016,
++      438.17498779296875
++     ]
++    },
++    {
++     "slot": 7,
++     "current": 2818210,
++     "bit": 162,
++     "kind": "field",
++     "eobj": 2008017,
++     "eobjName": "風脈泉",
++     "level": 6846730,
++     "levelType": 45,
++     "position": [
++      232.0050048828125,
++      93.39189910888672,
++      -515.7940063476562
++     ]
++    },
++    {
++     "slot": 9,
++     "current": 2818212,
++     "bit": 164,
++     "kind": "field",
++     "eobj": 2008019,
++     "eobjName": "風脈泉",
++     "level": 6846732,
++     "levelType": 45,
++     "position": [
++      105.60800170898438,
++      116.04299926757812,
++      -49.698699951171875
++     ]
++    },
++    {
++     "slot": 12,
++     "current": 2818215,
++     "bit": 167,
++     "kind": "field",
++     "eobj": 2008022,
++     "eobjName": "風脈泉",
++     "level": 6846735,
++     "levelType": 45,
++     "position": [
++      -693.8300170898438,
++      7.263199806213379,
++      658.8989868164062
++     ]
++    }
++   ]
++  }
++ ],
++ "notCounted": {
++  "aetherCurrentRowsInNoSetAnyExpansion": 145,
++  "sbZoneLevelRowsForEObjWhoseDataIsNotASBSetCurrent": []
++ }
++}

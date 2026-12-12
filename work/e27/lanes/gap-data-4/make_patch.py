@@ -1,11 +1,11 @@
-"""Write a new-files-only unified diff of stage/<REL>/* (lane-local helper; no git writes)."""
+"""Write a new-files-only unified diff of stage2/<REL>/* (lane-local helper; no git writes)."""
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REL = 'data/original-client/quests/e27-gap-data-4'
 out = []
-for p in sorted((HERE / 'stage' / REL).iterdir()):
+for p in sorted((HERE / 'stage2' / REL).iterdir()):
     if not p.is_file():
         continue
     raw = p.read_bytes()

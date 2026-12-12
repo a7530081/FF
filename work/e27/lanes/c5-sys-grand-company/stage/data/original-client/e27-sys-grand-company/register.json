@@ -1,0 +1,19 @@
+{
+  "lane": "c5-sys-grand-company",
+  "schema": "e27-register/1",
+  "defaultEnabled": false,
+  "switch": "OF_E27_GC=1 (front, read per call in e27_grand_company_wire.on()); OF_E27_GC_SEAL_SLOTS=s1,s2,s3 (GC 1,2,3) only for the live seal-slot measurement",
+  "rulesDir": "data/original-client/e27-open-grand-company",
+  "dependsOn": ["work/e27/lanes/open-grand-company/open-grand-company-0001.patch (the single GC rule set: gc_rules.py, gc-table.json)"],
+  "provides": [
+    {"kind": "data", "path": "data/original-client/e27-sys-grand-company/gc-shop.json", "what": "GCScripShopItem 911 subrows over 36 GCScripShopCategory rows: item id + verbatim name, seal cost, required rank, company; GCShop 1441792-1441795 -> GrandCompany; seal items 20/21/22"},
+    {"kind": "code", "path": "data/original-client/e27-sys-grand-company/build_gc_shop.py", "what": "regenerates gc-shop.json from the installed sheets (read-only)"},
+    {"kind": "code", "path": "work/original-client-run/e27_grand_company_wire.py", "what": "front adapter: enlist hook via gc_rules, seal exchange check, 835 seal packet (inert while the slot is OPEN)"},
+    {"kind": "test", "path": "work/original-client-run/test_e27_grand_company_wire.py", "what": "offline replay, 28 checks"}
+  ],
+  "ownerDecisions": {
+    "promotionBasis": "REFERENCE (web guides): GrandCompanyRank Column1 of the rank being LEFT (rank 1 -> 2 costs 2000). gc_rules keeps the basis a required argument; integrator passes 'current' only after the owner accepts.",
+    "sealSlots": "unset for all three companies (no packet) until measured live; candidates 1/2/3 are a guess to test, not a reference"
+  },
+  "doesNotEdit": ["playable.json", "FrontServedCapabilities", "any src/ file", "any existing front file (hooks in HOOKS.md)"]
+}

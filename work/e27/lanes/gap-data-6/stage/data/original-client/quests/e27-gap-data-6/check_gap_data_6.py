@@ -1,0 +1,156 @@
+"""Checker for data/original-client/quests/e27-gap-data-6 (lane gap-data-6). Engineering checks only; nothing is run in client or server.
+
+Run from the repo root:  work/original-client-study/venv/Scripts/python.exe -I -B -X utf8 data/original-client/quests/e27-gap-data-6/check_gap_data_6.py
+Options: --root <repo root>   --akutrack (also re-read the AkuTrack observation catalogue, ~1 min)   --allow-drift (definitions-e25d changed: report only)
+Validates every entry against local sources: quest-status.json slice, definitions-e25d.json (sha), data/story/scenes/<id>.json (scenes, text keys,
+YesNoQuestBattle, actor defines), TC exd sheets ENpcResident / BNpcName / BNpcBase / Level / quest text, Sapphire 3.3 reference scripts.
+"""
+import gzip, hashlib, json, math, re, sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = Path(sys.argv[sys.argv.index("--root") + 1]).resolve() if "--root" in sys.argv else HERE.parents[3]
+sys.path.insert(0, str(ROOT / "tools/job_audit"))
+from local_excel import read_sheet  # noqa: E402
+
+EXD = Path("D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd")
+GROUP_RE = r"no scene mapping|has no BNpcName|spawn membership|spawn group|not placed|placement"
+SAPDIR = ROOT / "work/world-evidence-pack/v2/research_completion/rewards_scripts/sources/Sapphire/src/scripts/quest"
+SAPFILE = {66047: "mainquest/gridania/ManFst300.cpp", 66412: "subquest/thanalan_east/GaiUsb507.cpp"}
+AKU = ROOT / "work/world-evidence-pack/v5-objects/aku_track_observations/catalogue/battle_npc_observations.jsonl.gz"
+# (quest, BNpcBase, Level row) -> (BNpcName id, AkuTrack record ids cited)
+AKU_CLAIMS = {(65900, 363, 5589283): (3332, [1225334]), (65900, 2844, 5589286): (3333, [527951, 34311295, 30821640]),
+              (65792, 1390, 4148249): (1178, [10531, 13834172]), (65792, 1246, 3968834): (1179, [10710085, 11469033]),
+              (66882, 2853, 4620255): (2670, [828255]), (66882, 2877, 4620257): (2670, [25136700])}
+errs, notes = [], []
+def bad(m): errs.append(m)
+def load(p): return json.load(open(p, encoding="utf8"))
+def sha(o): return hashlib.sha256(json.dumps(o, ensure_ascii=False, sort_keys=True).encode("utf8")).hexdigest()
+
+status = load(ROOT / "work/codex/arr-base/quest-status.json")
+group = sorted([e for e in status if e["status"] == "OPEN" and re.search(GROUP_RE, e["reason"], re.I)], key=lambda e: e["id"])
+slice_ids = [e["id"] for i, e in enumerate(group) if i % 6 == 5]
+defs = {q["questId"]: q for q in load(ROOT / "data/original-client/quests/definitions-e25d.json")["quests"]}
+reg = load(HERE / "register.json")
+if reg["selection"]["ids"] != slice_ids: bad(f"slice changed: register {reg['selection']['ids']} vs now {slice_ids}")
+done = [c["questId"] for c in reg["covered"]] + [x["questId"] for x in reg["quests"]]
+if sorted(done) != sorted(slice_ids): bad("covered + quests must partition the slice")
+lanes = ROOT / "work/e27/lanes"
+for c in reg["covered"]:
+    hit = False
+    for lane in [x.split(" ")[0] for x in c["coveredBy"]]:
+        for p in (lanes / lane).glob("*.patch") if (lanes / lane).exists() else []:
+            if re.search(r"^\+\+\+ b/\S*/%d\.json$" % c["questId"], p.read_text(encoding="utf8", errors="replace"), re.M): hit = True
+    if lanes.exists() and not hit: bad(f"covered {c['questId']}: no per-quest definition found in {c['coveredBy']}")
+
+enpc = read_sheet(EXD, "ENpcResident", source_columns={0}).rows
+bnn = read_sheet(EXD, "BNpcName", source_columns={0}).rows
+level = read_sheet(EXD, "Level").rows            # Column0-2 position, Column5 Object, Column8 territory, Column9 type
+bnb_ids = set(read_sheet(EXD, "BNpcBase").rows)
+qtext = {}
+def text_rows(sub, nid):
+    k = (sub, nid)
+    if k not in qtext: qtext[k] = read_sheet(EXD, f"quest/{sub}/{nid}").rows
+    return qtext[k]
+
+def ints_by(d):
+    return {(s["seq"], i["actorId"], i["headScene"]): i for s in d["steps"] for i in s["interactions"]}
+
+for ent in reg["quests"]:
+    q = ent["questId"]; f = load(HERE / ent["file"]); d0 = defs[q]; d = f["definition"]
+    if f["questId"] != q or f["name"] != d0["name"] or d["name"] != d0["name"]: bad(f"{q}: id/name not verbatim from definitions-e25d")
+    if f["baseDefinitionSha256"] != sha(d0):
+        (notes if "--allow-drift" in sys.argv else errs).append(f"{q}: definitions-e25d entry changed since this lane was built (regenerate)")
+    rm, add = f["gatesRemoved"], f["gatesAdded"]
+    for g in rm:
+        if g not in d0["gates"]: bad(f"{q}: removed gate not in base: {g}")
+    exp = []
+    for g in [g for g in d0["gates"] if g not in rm] + add:
+        if g not in exp: exp.append(g)
+    if d["gates"] != exp or f["closedBecause"]["remainingGates"] != exp or ent["remainingGates"] != exp: bad(f"{q}: gate bookkeeping differs")
+    if not f["closed"] or not ent["closed"]: bad(f"{q}: must stay closed")
+    if not (exp or d0["capabilities"]): bad(f"{q}: nothing left closing it; it should not be in this lane")
+    st = load(ROOT / f"data/story/scenes/{q}.json")
+    scenes = {s["scene"]: s for s in st["scenes"]}
+    dvals = {v.get("value") for k, v in st["defines"].items() if re.match(r"(ACTOR|EOBJECT)\d+$", k)}
+    qb0 = (st["defines"].get("QUESTBATTLE0") or {}).get("value")
+    # ---- edits log against base and result
+    b, a = ints_by(d0), ints_by(d)
+    for e in f["edits"]:
+        if "removed" in e:
+            k = (e["seq"], e["removed"]["actorId"], e["removed"]["headScene"])
+            if k not in b: bad(f"{q}: removed interaction {k} not in base")
+        else:
+            k = (e["seq"], e["added"]["actorId"], e["added"]["headScene"])
+            if k not in a: bad(f"{q}: added interaction {k} missing in definition")
+    for k, it in a.items():
+        if "e27" not in it:
+            if k not in b or b[k] != it: bad(f"{q}: interaction {k} changed without an e27 record")
+            continue
+        seq, actor, head = k
+        if actor not in dvals: bad(f"{q}: actor {actor} not an ACTOR/EOBJECT define of the client script")
+        if actor < 2000000 and it["actorName"] != (enpc.get(actor) or {}).get("Column0"): bad(f"{q}: actor {actor} name not verbatim ENpcResident")
+        plan = [p["scene"] for p in it["playPlan"]]
+        if plan[0] != head or any(s not in scenes for s in plan): bad(f"{q}: scene(s) {plan} not in data/story/scenes/{q}.json")
+        keys = [x["define"] for s in plan for stp in scenes[s]["steps"] for x in (stp.get("args") or []) if isinstance(x, dict) and str(x.get("define", "")).startswith("TEXT_")]
+        if keys != it["e27"]["sceneTextKeys"]: bad(f"{q}: text keys of {plan} differ")
+        yn = any(stp["method"] == "YesNoQuestBattle" for s in plan for stp in scenes[s]["steps"])
+        sq = it["startsQuestBattle"]
+        if yn != bool(sq) or (sq and sq["questBattleId"] != qb0): bad(f"{q}: startsQuestBattle of {k} inconsistent with YesNoQuestBattle/QUESTBATTLE0")
+        if it["confidence"] == "reference":
+            src = (SAPDIR / SAPFILE[q]).read_text(encoding="utf8", errors="replace").splitlines()
+            name = None
+            for ln in src:
+                m = re.search(r"auto (\w+) = (\d+);", ln) or re.search(r"QuestEobject (\w+) = \{ (\d+),", ln)
+                if m and int(m.group(2)) == actor: name = m.group(1)
+            if not name: bad(f"{q}: Sapphire has no constant for {actor}"); continue
+            want = "Scene%05d" % head
+            ok = False
+            for i, ln in enumerate(src):
+                if re.search(r"case %s(\.id)?:" % name, ln):
+                    if any(want in x for x in src[i:i + 16]): ok = True
+            if not ok: bad(f"{q}: Sapphire case {name} does not reach {want}")
+    # ---- kills / receiver
+    for s0, s in zip(d0["steps"], d["steps"]):
+        for k0, k in zip(s0["kills"], s["kills"]):
+            if k0 == k: continue
+            if k["bnpcBaseId"] not in bnb_ids: bad(f"{q}: BNpcBase {k['bnpcBaseId']} not in sheet")
+            if k["name"] != (bnn.get(k["bnpcNameId"]) or {}).get("Column0"): bad(f"{q}: BNpcName {k['bnpcNameId']} text not verbatim")
+            lv = level.get(k["eventEnemy"]["levelRow"])
+            if not lv or lv["Column5"] != k["bnpcBaseId"]: bad(f"{q}: Level row of BNpcBase {k['bnpcBaseId']} differs")
+            if (q, k["bnpcBaseId"], k["eventEnemy"]["levelRow"]) not in AKU_CLAIMS: bad(f"{q}: kill change without AkuTrack claim")
+    if d["receiver"] != d0["receiver"]:
+        r = d["receiver"]; lv = level.get(r["levelRow"])
+        if not lv or lv["Column5"] != r["enpcBaseId"] or lv["Column8"] != r["territoryId"] or lv["Column9"] != 8: bad(f"{q}: receiver Level row mismatch")
+        elif max(abs(lv[f"Column{i}"] - r["position"][i]) for i in range(3)) > 0.002: bad(f"{q}: receiver position mismatch")
+        others = [i for i, x in level.items() if x.get("Column5") == r["enpcBaseId"] and i != r["levelRow"]]
+        if others: bad(f"{q}: receiver Level row not unique {others}")
+        if r["name"] != (enpc.get(r["enpcBaseId"]) or {}).get("Column0"): bad(f"{q}: receiver name not verbatim")
+    # ---- cited quest-text rows
+    for res in f["resolutions"]:
+        for ev in res["evidence"]:
+            for sub, nid, row, key in re.findall(r"exd quest/(\d{3})/(\w+) row (\d+) \((\w+)\)", ev["ref"]):
+                c0 = (text_rows(sub, nid).get(int(row)) or {}).get("Column0") or ""
+                if not c0.endswith("_" + key): bad(f"{q}: cited text row {nid} {row} is {c0}, not {key}")
+            if ev["label"] not in ("MEASURED", "INFERRED", "REFERENCE", "OPEN"): bad(f"{q}: bad evidence label {ev['label']}")
+
+if "--akutrack" in sys.argv:
+    want = {i: (q, b, lv, n) for (q, b, lv), (n, ids) in AKU_CLAIMS.items() for i in ids}
+    seen = set()
+    with gzip.open(AKU, "rt", encoding="utf8") as fh:
+        for line in fh:
+            o = json.loads(line)
+            if o["id"] in want:
+                q, b, lv, n = want[o["id"]]; L = level[lv]
+                dist = math.dist((o["x"], o["y"], o["z"]), (L["Column0"], L["Column1"], L["Column2"]))
+                if int(o["base_id"]) != b or o["nid"] != n or o["zone_id"] != L["Column8"] or dist > 5.0: bad(f"AkuTrack record {o['id']} does not support {q}/{b}->{n} (d={dist:.1f})")
+                seen.add(o["id"])
+    if seen != set(want): bad(f"AkuTrack records missing: {sorted(set(want) - seen)}")
+else:
+    notes.append("AkuTrack claims not re-read (pass --akutrack)")
+
+print("slice:", slice_ids, "| covered:", [c["questId"] for c in reg["covered"]], "| files:", len(reg["quests"]), "| all closed")
+for n in notes: print("NOTE", n)
+for e in errs: print("FAIL", e)
+print("RESULT", "FAIL %d" % len(errs) if errs else "PASS")
+sys.exit(1 if errs else 0)

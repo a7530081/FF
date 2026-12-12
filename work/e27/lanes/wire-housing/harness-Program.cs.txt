@@ -1,0 +1,16 @@
+using System.Text.Json.Nodes;
+int pass = 0, fail = 0;
+Reimagined.OriginalFront.E27.HousingChecks.Run((ok, name) => { if (ok) pass++; else fail++; Console.WriteLine((ok ? "PASS " : "FAIL ") + name); });
+// replay: lines produced by the Python front check (one JSON per line in args[0]) must be among the C# case lines
+if (args.Length > 0)
+{
+    var cases = Reimagined.OriginalFront.E27.HousingChecks.Cases().Select(c => JsonNode.Parse(c.Item2)!.ToJsonString()).ToHashSet();
+    foreach (var l in File.ReadAllLines(args[0]).Where(l => l.Trim().Length > 0))
+    {
+        var ok = cases.Contains(JsonNode.Parse(l)!.ToJsonString());
+        if (ok) pass++; else fail++;
+        Console.WriteLine((ok ? "PASS " : "FAIL ") + "replay line from the Python front is a C# case: " + l);
+    }
+}
+Console.WriteLine($"housing checks {pass} pass {fail} fail");
+return fail == 0 ? 0 : 1;

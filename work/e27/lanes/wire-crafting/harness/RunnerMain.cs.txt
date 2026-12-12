@@ -1,0 +1,26 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Reimagined.Runs;
+using Reimagined.OriginalFront.E27;
+
+int checks = 0, fails = 0;
+void Check(bool ok, string what) { checks++; if (!ok) fails++; Console.WriteLine((ok ? "PASS " : "FAIL ") + what); }
+CraftingWireChecks.Run(Check);
+Console.WriteLine($"CRAFTING WIRE CHECKS {checks - fails}/{checks}");
+// fixture for the Python replay: the host's answers to the front's own requests (stub port), one JSON line each
+var n = 0;
+Operation Op(string w) => new($"fx-{w}-{++n}", "owner", "character");
+var port = new CraftingWireChecks.StubPort();
+var host = new CraftingWireHost(true, port, Op, _ => { });
+var off = new CraftingWireHost(false, port, Op, _ => { });
+void Out(string tag, object? o) => Console.WriteLine("FIXTURE " + tag + " " + JsonSerializer.Serialize(o));
+JsonObject M(string op, long ctx, int r = 0, int a = 0) => new() { ["type"] = "craft-op", ["ctx"] = ctx, ["op"] = op, ["recipeId"] = r, ["attempt"] = a };
+Out("off-start", off.Handle(M("start", 1, 1)));
+port.BeginReason = "materials"; Out("refuse-materials", host.Handle(M("start", 1, 1))); port.BeginReason = null;
+Out("start", host.Handle(M("start", 2, 1)));
+port.SettleReason = "bag-full"; Out("refuse-bag-full", host.Handle(M("complete", 3, 0, 1))); port.SettleReason = null;
+Out("complete", host.Handle(M("complete", 4, 0, 1)));
+Out("start2", host.Handle(M("start", 5, 1)));
+Out("cancel", host.Handle(M("cancel", 6, 0, 2)));
+Out("sync", host.Handle(new JsonObject { ["type"] = "craft-sync" }));
+return fails == 0 ? 0 : 1;

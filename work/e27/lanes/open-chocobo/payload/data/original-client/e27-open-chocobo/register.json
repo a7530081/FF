@@ -1,0 +1,19 @@
+{
+ "schema": "e27-open-chocobo/register/1",
+ "enabled": false,
+ "lane": "open-chocobo",
+ "note": "Inert. The integrator may merge these entries; nothing here changes playable.json, QuestCatalog.FrontServedCapabilities or any switch.",
+ "dataFiles": [
+  {"path": "data/original-client/e27-open-chocobo/unlock-quests.json", "kind": "quest-evidence", "use": "gap data for 66236-66238, 66698, 67096; no step is playable"},
+  {"path": "data/original-client/e27-open-chocobo/porters.json", "kind": "chocobo-porter-routes", "use": "stand/route/fare table for a future ChocoboTaxiStand handler"},
+  {"path": "data/original-client/e27-open-chocobo/buddy-sheets.json", "kind": "buddy-sheets", "use": "raw TC Buddy* sheets for a future chocobo companion"}
+ ],
+ "tools": ["tools/e27_open_chocobo/build.py", "tools/e27_open_chocobo/check.py", "tools/e27_open_chocobo/gate.py"],
+ "blockedQuests": [
+  {"questId": 66236, "needs": ["grand-company-membership", "GCShop 6018 purchase (GCShopItem sheet absent locally)", "hand-over with RITEM item 6018", "chocobo naming scene (client UI, packet OPEN)", "order-dp scenes 3/4/5 measured in client"]},
+  {"questId": 66237, "needs": ["same as 66236 with item 6017, stable NPC 弗雷蓋姆 (129)"]},
+  {"questId": 66238, "needs": ["same as 66236 with item 6019, stable NPC 米米古恩 (130)"]},
+  {"questId": 66698, "needs": ["quest definition (not in the 521-quest set)", "eobj-interact", "buddy summon packets (class 253/264, OPEN)", "companion kill step (BNpcName 221 placements OPEN)"]},
+  {"questId": 67096, "needs": ["eobj-interact capability", "66698 completed"]}
+ ]
+}

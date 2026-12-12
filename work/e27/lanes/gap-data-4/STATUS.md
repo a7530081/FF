@@ -1,134 +1,112 @@
-# E27 lane gap-data-4: missing data, slice 4 of 6
+# E27 patch lane gap-data-4: MISSING DATA, slice 4 of 6
 
-These are engineering data only. Nothing here was played or observed in the original client. No game, server or listener was started. Git was used read-only. Evidence labels:
+Engineering data only. Nothing here was observed in the client, and no quest is opened. No game, server or listener was started. Git was used read-only.
 
-- MEASURED: a local sheet row, a decoded client script, or command output.
-- INFERRED: a mapping derived from MEASURED facts.
-- OPEN: not determined.
+Labels:
+- **MEASURED**: sheet row, decoded client script, or file:line.
+- **INFERRED**: derived from MEASURED facts.
+- **OPEN**: not determined.
 
-## Selection
+## Deliverables (all in this folder)
 
-- Source: `work/codex/arr-base/quest-status.json`, 521 entries.
-- Filter: `status == OPEN` and the reason matches `have no scene mapping|has no BNpcName|spawn membership|has no placement|not placed|not in the placement files`. This is the task's four named kinds: no scene mapping; kill target without BNpcName or spawn group; recipient without placement; missing EObj placement.
-- Result: 85 entries, sorted by id. Slice = index % 6 == 3, which gives 14 quests.
-- K2 `kill requirement OPEN` was not counted. It is a rules gap (work/codex/arr-base/12-kill-k2/spec.md), not missing data.
-  - The wider reading would give 100 entries and the slice [65610, 65680, 65751, 65854, 65888, 65975, 66002, 66086, 66196, 66335, 66519, 66601, 66611, 66630, 66882, 67255, 70127].
-  - It is recorded in register.json `selection.widerReading` so the integrator can see which ids differ.
-- Covered by other lanes (they already contain a definition file):
-  - 65854: class-MRD
-  - 65975: class-LNC, job-DRG
-  - 66098: class-PGL, job-MNK
-  - 66585: job-WAR
-  - 66605: job-DRG
-  - 66617: job-WHM
-  - The checker rechecks this against work/e27/lanes.
+- **`gap-data-4.patch`**: a new-files-only unified diff (8 files) under `data/original-client/quests/e27-gap-data-4/`.
+  - `65680.json 65751.json 65991.json 66047.json 66412.json 66992.json`: each is the full definitions-e25d record with the lane corrections, plus a provenance block `e27-gap-data-4` (gatesBefore, gatesReplaced, gatesAdded, changes, tiling, stillClosed).
+  - `check_gap_data_4.py`: the checker.
+  - `register.json`: the integrator merge list (selection, quests, open, covered, crossLane, tiling).
+- **`build_gap_data_4.py`**: the lane-local builder. Every edit and its basis are written here.
+- **`make_patch.py`**: writes the patch from `stage2/`.
+- **`test_mutations.py`**: 18 negative mutations.
+- **`stage2/`**: the current staged tree.
+- **`stage/` is SUPERSEDED.** It is the first build, made with a different slice predicate, and the commit f353b0fe carries its old patch. It is kept only because this lane deletes nothing. Do not merge it.
 
-## Result per quest
+## Selection (MEASURED, work/codex/arr-base/quest-status.json)
 
-"Datum" means the missing item named by the gate. Every quest stays **closed**: its capabilities include ones the front does not serve. FrontServedCapabilities = guild-join, scene-zone-move, hand-over, cutscene (ClientQuests.cs:105, MEASURED).
+The predicate is the same as gap-data-1/2/5, so the six slices partition one list. An entry is in the group when:
+- `status != 等實機`, and
+- the reason matches `/no scene mapping|no BNpcName|not placed|spawn group|placement|without/i`.
 
-| quest | gate (missing datum) | found | label | still closed by |
+That gives 75 entries. Sorted by id, the entries with index % 6 == 3 are 12 quests: 65610 65680 65751 65855 65889 65991 66047 66103 66412 66601 66629 66992.
+
+My first build used an 85-entry predicate. Like gap-data-6, it also counted `spawn membership`. The quests it selected are owned by other lanes; see "Cross-lane clues".
+
+## Per-quest results
+
+| Quest | Missing datum | Result | Label | Gates now |
 |---|---|---|---|---|
-| 65610 剿滅特別行動隊 | BNpcName for event-enemy BNpcBase 724/725/726 (seq 1) | candidates only | OPEN | eobj-interact, event-enemies, order-dp seq 2 |
-| 65680 沉默的悲鳴 | seq 4 has no scene | 賈可 1010218 -> scene 18; seq 5 -> 19 only (QB 91) | INFERRED | eobj-interact, quest-battle |
-| 65751 朧與鴉 | seq 5 has no scene; QB 97 entry order-dp | 朧 1010618 -> scene 23 = QB 97 entry; 燕 seq 4 -> 20 without QB | INFERRED | eobj-interact, quest-battle, order-dp seq 1/3 |
-| 65888 射向深淵的光 | seq 5 has no scene | 可可布奇 1002310 -> scene 15 = QB 42 entry; 可可比格 seq 4 -> [13, 14] | INFERRED | quest-battle, order-dp seq 2 |
-| 66005 背叛的代價 | seq 4 has no scene; QB 29 entry order-dp | 索扎伊・拉扎伊 1002647 seq 4 -> 19 = QB 29 entry; seq 3 and seq 4 talks remapped by speaker | INFERRED | quest-battle, order-dp seq 1/2/5 |
-| 66260 克拉克希奧的決心 | seq 3 has no scene | 克拉克希奧 1002998 -> scene 4 = QB 57 entry; offer chain [0, 90]; EObj 5/7/9 | INFERRED | quest-battle |
-| 66726 大逆不道 | seq 5 has no scene | 咕波洛・叩普 1008277 seq 5 -> 20; seq 6 repeat -> 26 | INFERRED | eobj-interact, event-enemies, instance-duty, K2, order-dp seq 1/6 |
-| 69398 浮出水面的犯人 | seq 4 has no scene; QB 13 entry order-dp | 勞倫修斯 1006203 seq 4 -> 8 = QB 13 entry; seq 3 1006201 -> 6 without QB | INFERRED | event-enemies, quest-battle, K2 |
-| 65854, 65975, 66098, 66585, 66605, 66617 | - | covered (see above) | - | - |
+| 65680 沉默的悲鳴 | seq 4 had no scene | seq 4 賈可 1010218 → 18: JACKE_000_110..113 "你來了啊…" and journal SEQ_04; SEQ_4 has no IsAcceptEvent branch (single target). seq 5 1010218 → 19 only, with YesNoQuestBattle QB 91. seq 3 re-tiled: EObj 2004861 → 12/13, 斯瓦爾辛特 1010199 → 14 (SWARSYNT_000_080), 1010301 → 15, EObj 2004860 → 16/17 | INFERRED (tiling of 24 scenes) | 3: the no-scene gate is restated, a gate says seq-3 completion is undetermined, and a gate says QB 91 entry must be measured |
+| 65751 朧與鴉 | seq 5 had no scene | seq 5 朧 1010618 → 23 (YesNoQuestBattle QB 97, SEQ_5/ACTOR3). 燕 seq 4 → 20 only; the generator attached prompt 23 to 燕 by proximity | INFERRED (tiling of 33 scenes; OBORO and TSUBAME speakers agree) | 3: the no-scene gate and the QB-97 gate are restated; order-dp [1, 3] is kept |
+| 65991 創造現實的魔紋 | kill BNpcBase 39 had no BNpcName | 962 海岸蛞蝓. Candidates (kill-binding candidates.json @186bee62, Garland T3): 39 樹生蛞蝓 z34, 188 腐生蛞蝓 z54, 962 海岸蛞蝓 z30, 4046 德拉瓦尼亞蛞蝓 z2000. TerritoryType 134 PlaceName = 30 中拉諾西亞 (MEASURED). e25d 65938 binds base 39 in territory 134 to 962 (pack-reference). The second kill entry pointed at Level 4260926 again; it now points at 4260927 (Lua ENEMY3; Level Object 39, T134; MEASURED) | name INFERRED; Level rows MEASURED | 2: the name gate is restated (check the nameplate); order-dp [4] is kept |
+| 66047 英雄之卵 | seq 2 had no scene | seq 2: EObj 2001690 → 6/7 and 2001691 → 8/9 (speech cutscenes); 贊特海爾 1001029 → 10/11 (ZANTHAEL_000_130 + YesNo 作戰指揮室, then cutscene 11); unnamed ACTOR6-9 and ACTOR23 → empty 12-15 and 29; officers → 30/31/32. seq 1: 不滅隊軍官 → 3 (was missing), 雙蛇黨軍官 → 4, 黑渦團軍官 → 5 (FLAME, SERPENT and STORM speakers) | INFERRED (tiling of 38 scenes) | 1: the no-scene gate is restated |
+| 66412 寂靜的葬送 | seq 2 and seq 4 had no scene | Corpses at seq 2: 1006345-48 → 11/13/15/17. Corpses at seq 4: 1006349 → 36, 1006344 → 38, 1006350 → 48, 1006351 → 50. Each corpse has a 2-scene unit; the head is the first scene and both scenes are empty. 不耐煩的車夫 at seq 4 → 47 (NPCB). Tiling anchors: 26/47/73 NPCB, 27/52 NpcTrade, 61 ELUNED reward | INFERRED (tiling of 74 scenes) | 2: the no-scene gate is restated; order-dp [1] is kept. Its only capability (hand-over) is served, so only the gates keep it closed |
+| 66992 絕不倒下 | seq 2 had no scene | seq 2 赫利・博爾達 1009282 → 4 (HOARYBOULDER_000_070 + YesNoQuestBattle QB 89; IsAcceptDirectorResult accepts only at SEQ_2). seq 1 敏菲利亞 → 3 only (MINFILIA_100_030) | INFERRED (tiling of 28 scenes) | 3: the no-scene gate is restated, a QB 89 entry gate is added, and order-dp [1] is kept |
+| 65610 剿滅特別行動隊 | BNpcName of event enemies 724/725/726 | **OPEN**, no definition file. Candidates in PlaceName 63 庫爾札斯中央高地 (= TerritoryType 155): 1989 神秘的襲擊者, 3182 憎恨異端者, 5214 像是旅行商人的男子 (724), 5215 像是護衛的男子 (725). No local sheet links these names to the enemies | OPEN | unchanged |
+| 65855, 65889, 66103, 66601, 66629 | covered | Definitions exist in other lanes: class-MRD and job-WAR (65855), job-BLM (65889), class-PGL and job-MNK (66103), job-MNK (66601), job-SMN (66629) | covered | — |
 
-Totals: 7 of 8 owned quests have their datum resolved (INFERRED), 1 is OPEN (65610), and 6 are covered by other lanes. **0 quests opened.**
+Totals:
+- 6 data resolved, all INFERRED.
+- 1 OPEN.
+- 5 covered.
+- 0 opened.
 
-## Evidence
+Every quest stays closed. Each one either needs a capability the front does not serve (eobj-interact, quest-battle, event-enemies) or keeps a non-empty gate list. No measurement gate was dropped. Each "no scene mapping" gate was restated as `e27 gap-data-4: … INFERRED …; measure in the client first`.
 
-All MEASURED facts come from data/story/scenes/<id>.json, the decoded client Lua (IsAcceptEvent / IsAcceptDirectorResult, scene steps, QUESTBATTLE0 define). Text is from the TC quest text sheets read through tools/story/_msq_schema.py (named_tables exd quest/NNN/<native>), which is the same text as nj4h96/tables/quest.
+The checker requires the gates to equal the e25d gates with the logged replacements, plus prefixed additions. The list must be non-empty.
 
-The method is the event order of IsAcceptEvent true branches: an NPC takes 1 scene, an EObj takes 2. A sequence with a single target has no branch and takes 1 scene. Each mapping is anchored on the speaker key of the Talk text define and the line content.
+## Tiling method (INFERRED)
 
-**Systematic generator error found.** In 6 quests the generator (`weak:battle-prompt-by-proximity`) chained the YesNoQuestBattle prompt onto the previous sequence's actor. That left the real entry actor unmapped, which is what produced "steps [n] have no scene mapping".
+The tiling assigns scenes to the IsAcceptEvent true branches in script order:
+- An NPC branch gets one handler.
+- A guarded EObj or collect target gets two handlers.
+- A seq without a branch is a single implicit target.
 
-Per quest:
+The units must cover every decoded scene exactly once, in ascending order. Speaker keys and text keys are the anchors.
 
-- **65680.**
-  - SEQ_04 journal: "前往…小麥酒港與賈可會合".
-  - Scene 18 JACKE_000_110 "你來了啊……" through 113 "你趁現在去準備一下吧". Scene 19 JACKE_000_120 "準備好了？" plus YesNoQuestBattle, QUESTBATTLE0 = 91.
-  - SEQ_4 has no IsAcceptEvent branch (single target).
-  - All 24 scenes are used exactly once.
-- **65751.**
-  - The order fits all 33 scenes. Speakers: OBORO in 5/9/15/19/29/31; TSUBAME in 2/6/10/16/20/24/30/32.
-  - SEQ_5 ACTOR3 (朧 at 愚者瀑布) is scene 23, YesNoQuestBattle, QB 97.
-  - Journal SEQ_06: "遭到了鴉的襲擊".
-- **65888.**
-  - Scene 15 COCOBUKI_000_93 "那麼開始挑戰「咒術的深淵：隱藏篇章」吧" plus YesNoQuestBattle, QB 42.
-  - SEQ_5: ACTOR6-9 -> 16-19 (COCOBYGO / COCOBANI / COCOBEZI / COCOBOHA); EOBJECT0 -> 20/21.
-- **66005.**
-  - Scene 19 SOZAIRARZAI_000_30 "快去救救他！" plus YesNoQuestBattle, QB 29.
-  - Scene 11 EYRIMHUS_000_25 ends seq 3. Journal SEQ_04: "據…艾利姆斯所言，現在還有同伴留在裡面".
-  - Remapped:
-    - seq 2 1002650 -> 9 (was 11)
-    - seq 3 1002644 -> 13
-    - seq 3 1002648 -> 14 (was [17, 19])
-    - seq 3 1002647 -> 17
-    - seq 4 1002648 -> 20
-    - seq 4 1002644 -> 23
-  - Removed: seq 3 1002649 and 1002650. Their generator scenes have other speakers, and their own scenes are OPEN.
-- **66260.**
-  - Scene 90 = KOMUXIO_000_000 plus QuestAccepted, so it belongs to the offer chain, not to EObj 2000983.
-  - The order 0/90, 2, 3, 4 (QB 57), 5/6, 7/8, 9/10, 11 is exact.
-  - QB 57 belongs to the quest (quest-battles/57.json).
-- **66726.**
-  - Scene 20 KUPLOKOPP_000_030/031 "你把手放在<28>上咕波！" is the seq-6 ToDo "將手放在<28>上". Scene 26 repeats 031.
-  - Removed: generator order-dp EObj 2003057 at seq 7 (scene 20) and seq 8 (scene 26). Their own scenes are OPEN; the pattern suggests the empty scenes 30 and 33.
-- **69398.**
-  - IsAcceptDirectorResult accepts the QUEST_BATTLE_1 result only at SEQ_4.
-  - The order is exact for scenes 2-11. Scene 8 = YesNoQuestBattle, QB 13.
-- **65610 (OPEN).**
-  - No local sheet links Level, BNpcBase and BNpcName.
-  - TerritoryType 155 has PlaceName 63 = 庫爾札斯中央高地 (MEASURED).
-  - Garland T3 candidates in that zone (INFERRED, work/codex/kill-binding/candidates.json at 186bee62): 1989 神秘的襲擊者, 3182 憎恨異端者 (all three bases), 5214 像是旅行商人的男子 (724), 5215 像是護衛的男子 (725).
-  - The 650/651/652 pairs are 摩杜納 (PlaceName 67) layout reuse.
-  - This is not unique, so no name is bound.
+The checker recomputes this from `data/story/scenes/<id>.json` with `work/e25c/tools/ev_order.py`. It verifies:
+- that the units cover every scene;
+- that the branch order equals the script;
+- that every lane interaction plays only scenes inside its own unit.
 
-Remaining INFERRED observations, not applied:
+This is static evidence only. Which handler of a 2-scene unit plays first was not measured.
 
-- 65680 seq 3: the generator gives 斯瓦爾辛特 1010199 scene 13, a cutscene, and the unnamed 1010301 scene 14, which carries SWARSYNT_000_080. The order suggests 13 = EOBJECT0 wait cutscene, 14 = 斯瓦爾辛特, 15 = 1010301.
-- 65888 seq 2: the scholar keys AKUMAA/B/C have no name join.
+## Cross-lane clues (no files; owned by other lanes)
 
-## Patch
+These are findings from my first build, which used the 85-entry predicate. They are in `register.json` under `crossLane`:
+- 65888 (gap-data-3): seq 5 可可布奇 → scene 15, QB 42.
+- 66005 (gap-data-2): seq 4 索扎伊・拉扎伊 → 19, QB 29.
+- 66260 (gap-data-2): seq 3 克拉克希奧 → 4, QB 57. Scene 90 is the accept scene.
+- 66726 (gap-data-1): seq 5 咕波洛・叩普 → 20.
+- 69398 (gap-data-6): seq 4 勞倫修斯 → 8, QB 13.
 
-`gap-data-4.patch` adds 9 NEW files under `data/original-client/quests/e27-gap-data-4/` and modifies nothing:
+## Merge notes
 
-- 7 per-quest definitions. Each is the definitions-e25d record with:
-  - its lane interactions (`confidence: order-exact`, `e27Basis` with label INFERRED, the IsAcceptEvent branch, basis and checker expectations);
-  - the gates updated;
-  - `questBattles[].e27Entry`;
-  - a provenance block `e27-gap-data-4` (before/after per change, gates before/dropped, still-closed reason).
-- `register.json`: selection (regex, slice, wider reading), quests, open, covered.
-- `check_gap_data_4.py`: the checker. Its coverage is listed in its docstring.
+- This lane does not replace the `scenes/<id>.json` scene maps. SceneDocs reads only those files, so the integrator must apply the same interaction changes there.
+- Do not add any of these quests to playable.json.
 
-**Merge notes.**
-- Nothing in src/ or the front reads this folder, so it is inert.
-- To use it: replace the quest's record in playable or definitions with the file, **and** apply the same interaction changes to `data/original-client/quests/scenes/<id>.json`. SceneDocs reads only the scene map, and this lane does not ship scene-map copies.
-- Regenerating from definitions-e25d drops these changes.
-- Do not merge any of these as playable until quest-battle (and the other listed capabilities) are served.
+## Commands run (HEAD f353b0fe)
 
-## What I ran
+```
+P=work/original-client-study/venv/Scripts/python.exe -I -B -X utf8
+$P work/e27/lanes/gap-data-4/build_gap_data_4.py --repo-root D:/Download/remake --out D:/Download/remake/work/e27/lanes/gap-data-4/stage2
+$P .../stage2/data/original-client/quests/e27-gap-data-4/check_gap_data_4.py --defs <that folder> --repo-root D:/Download/remake   -> 0 error(s)
+$P work/e27/lanes/gap-data-4/make_patch.py                                  -> 8 files
+(scratch, outside repo) git init + git apply gap-data-4.patch; checker on the applied copy -> 0 error(s)
+$P work/e27/lanes/gap-data-4/test_mutations.py <applied folder> <scratch>  -> 18/18 PASS
+git apply --check -v work/e27/lanes/gap-data-4/gap-data-4.patch (repo root) -> exit 0
+```
 
-All commands used the repo read-only; scratch was C:/Users/a7530081/AppData/Local/Temp/claude/s/190163945200/scratchpad/gd4.
+Read-only sources:
+- definitions-e25d.json
+- data/story/scenes/*.json
+- quest text sheets, Quest, ENpcResident, EObjName, BNpcName, Level, TerritoryType and PlaceName (named_tables/exd)
+- `git show 186bee62:work/codex/kill-binding/candidates.json` (clue only)
+- src/Reimagined.Runs/ClientQuests.cs (FrontServedCapabilities)
 
-1. Read-only analysis of quest-status.json, definitions-e25d.json, scenes/<id>.json, data/story/scenes/<id>.json, the quest text sheets, quest-battles/<id>.json, and the kill-binding candidates (git show 186bee62).
-2. `python -I -B -X utf8 work/e27/lanes/gap-data-4/build_gap_data_4.py --repo-root D:/Download/remake --out work/e27/lanes/gap-data-4/stage`
-3. `python ... make_patch.py`, then `git apply --check -v work/e27/lanes/gap-data-4/gap-data-4.patch` from the repo root: 9 files, exit 0, HEAD 5525a4fe (MEASURED).
-4. `git apply` into an empty scratch repo, then `check_gap_data_4.py --defs <scratch copy> --repo-root D:/Download/remake`: 0 errors (MEASURED).
-5. `test_mutations.py <scratch copy> <scratch>/mut`: 13 negative mutations, each caught (MEASURED). They cover head scene, actor name, QB id, branch, gates, quest name, an unlogged e25d change, QB expectation, speaker, selection, a 65610 candidate, opening a quest, and a scene conflict.
+## Shortest live measurements
 
-Not run: the game, any server, run-suites.sh, the .NET rules, tools/job_audit/check_enemy_names.py (no enemy name was bound).
-
-## Shortest live measurements (OPEN)
-
-1. **65610 seq 1 (BNpcName).** Accept 65610 and go to 巨石丘 (territory 155, near [-376, 230, 302]). Target each of the 5 spawned enemies and read the nameplate (1989 神秘的襲擊者 / 3182 憎恨異端者 / 5214 / 5215). Record BNpcBase/BNpcName from the spawn packet.
-2. **QB entries (all INFERRED).** For one quest, e.g. 69398 seq 4: talk to 勞倫修斯 1006203. Watch whether the client plays scene 8 with the YesNoQuestBattle prompt for QB 13, and whether the seq-3 talk to 1006201 (scene 6) plays no prompt. The same check applies to 65751 seq 5 (scene 23), 65888 seq 5 (15), 66005 seq 4 (19), 66260 seq 3 (4) and 65680 seq 5 (19).
-3. **66260 accept.** After the offer (scene 0), check that scene 90 (QuestAccepted) is the accept scene.
-4. **66005 seq 3** unnamed 1002649 / 1002650, and **66726 seq 7/8** EObj 2003057: which scene the client requests when they are interacted with.
+1. **65610**: accept the quest and reach seq 1 at 巨石丘 (T155, near [-376, 230, 302]). Target each spawned enemy and read its nameplate. Log the BNpcBase from the spawn packet.
+2. **65680**: at seq 3, use EObj 2004861 and talk to 斯瓦爾辛特. Watch which handler (12, 13 or 14) the client requests and when the seq advances. At seq 4, talk to 賈可 at 小麥酒港 and confirm handler 18. At seq 5, confirm that handler 19 shows the QB 91 prompt.
+3. **65751**: at seq 5, talk to 朧 at 愚者瀑布 and confirm handler 23 with the QB 97 prompt.
+4. **66992**: at seq 2, talk to 赫利・博爾達 east of 喪靈鐘 and confirm handler 4 with the QB 89 prompt.
+5. **66047**: at seq 2, talk to 贊特海爾 and confirm handlers 10 → 11. Use EObj 2001690 and 2001691 and confirm 6 → 7 and 8 → 9.
+6. **66412**: at seq 2 or seq 4, use one corpse and note which handler of its unit (for example 11 or 12) is requested.
+7. **65991**: at seq 3 (T134 near [1, 24.5, 195]), read the slug nameplate. The expected name is 海岸蛞蝓.

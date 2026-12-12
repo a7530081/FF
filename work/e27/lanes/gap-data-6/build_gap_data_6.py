@@ -253,7 +253,7 @@ def q65993(d, log):
     return acn_klyhia(65993, d, log, 2002267, 2002268)
 
 
-def retired(q, d, log, rcv, succ):
+def retired(q, d, log, rcv, succ, succ_ref):
     nid = d["nativeId"]
     lv = LEVEL[rcv]
     d["receiver"] = {"enpcBaseId": rcv, "name": enpc.rows[rcv]["Column0"], "territoryId": int(lv["Column8"]), "levelRow": LEVELROW[rcv],
@@ -264,22 +264,22 @@ def retired(q, d, log, rcv, succ):
          "datum": "no issuer placement exists: the row is a retired variant. Issuer ENpc 1034221 has an empty ENpcResident name and no Level row; the ToDo text tells the player to abandon it and re-accept from %s. Never offer it (gate kept in that form)" % succ,
          "evidence": [{"label": "MEASURED", "ref": TX(nid, 24, "TODO_00") + " '本任務已經過調整 建議放棄本任務…重新領取'"},
                       {"label": "MEASURED", "ref": "exd ENpcResident 1034221 Column0 empty; no exd Level row has Object 1034221 (checker reads the whole sheet)"},
-                      {"label": "INFERRED", "ref": "same finding recorded by lanes gap-data-1 (66572) and gap-data-2/gap-unlock-1 for 66060/66211"}]},
+                      {"label": "MEASURED", "ref": "exd Quest: " + succ_ref}]},
         {"gate": "receiver has no placement", "status": "RESOLVED",
          "datum": "receiver %s %d -> Level %d, territory %d" % (enpc.rows[rcv]["Column0"], rcv, LEVELROW[rcv], int(lv["Column8"])),
          "evidence": [{"label": "MEASURED", "ref": "exd Level row %d: Column5 Object %d, Column8 territory %d, Column9 type 8; the only Level row with that Object" % (LEVELROW[rcv], rcv, int(lv["Column8"]))}]}]
 
 
 def q66060(d, log):
-    return retired(66060, d, log, 1006692, "北薩納蘭的勞班緩衝地的勞班 (same-name Quest 70058, issuer 勞班 1006657)")
+    return retired(66060, d, log, 1006692, "北薩納蘭的勞班緩衝地的勞班", "rows 66060 and 70058 share the name 超越幻想，究極武器; definitions-e25d 70058 issuer 勞班 1006657 (successor)")
 
 
 def q66211(d, log):
-    return retired(66211, d, log, 1000972, "沉溺海豚亭的巴德龍 (same-name Quest 65781, issuer 巴德龍 1000972)")
+    return retired(66211, d, log, 1000972, "沉溺海豚亭的巴德龍", "rows 65781 and 66211 share the name 挑戰沙斯塔夏之人; definitions-e25d 65781 issuer 巴德龍 1000972 (successor)")
 
 
 def q66718(d, log):
-    return retired(66718, d, log, 1006530, "喪靈鐘的斯拉佛伯恩 (successor row not identified: OPEN)")
+    return retired(66718, d, log, 1006530, "喪靈鐘的斯拉佛伯恩", "no other row is named 埋沒聖堂的尋石之旅: the successor is not identified (OPEN)")
 
 
 def q66519(d, log):
@@ -295,7 +295,7 @@ def q66519(d, log):
                  {"label": "MEASURED", "ref": TX(nid, 53, "IGNACE_000_012") + " '…聖人旅道的洞穴，那裡可以通向白雲崖前哨' and " + TX(nid, 2, "SEQ_02") + " '聖人旅道是通往白雲崖前哨的洞穴，去那裡看看'"},
                  {"label": "MEASURED", "ref": "data/story/scenes/66519.json scene 2 IGNACE_000_010-014; scenes 3 and 14 YesNoQuestBattle QUESTBATTLE0=62; scene 4 YDA_000_020; define EVENTRANGE0=4330077"},
                  {"label": "INFERRED", "ref": SAP + "subquest/coerthas_central/GaiUsc408.cpp lines 42-45 (ids equal the client defines), 84-89 (Actor1 Seq1 -> Scene00002), 90-105 (Actor2 QB unimplemented, Scene00003 commented; Actor3 -> Scene00004), 130-134 (EVENTRANGE0 -> Scene00014)  [Sapphire 3.3 reference, not TC 7.3]"}],
-             "live": "66519 seq 1 at 秘石塔 (155): talk to 伊尼亞思 1006522, expect scene 2"}]
+             "live": "66519 seq 1 at 秘石塔 (155): talk to 伊尼亞思 1006522, expect scene 2; seq 2: note whether the QB 62 prompt comes from talking to 雅・修朵拉 1006525 (scene 3) or from entering range 4330077 (scene 14)"}]
 
 
 def q69398(d, log):
@@ -318,6 +318,7 @@ WORK = {65624: q65624, 65684: q65684, 65798: q65798, 65884: q65884, 65904: q6590
         66060: q66060, 66211: q66211, 66519: q66519, 66718: q66718, 69398: q69398}
 OD = "are mapped by order alone (order-dp): measure in the client first"
 EV = "name inferred, spawn membership and trigger unverified"
+S14 = "EVENTRANGE0 4330077 -> scene 14 (second QB 62 prompt): range trigger not represented, OPEN"
 RET = "retired variant (issuer ENpc 1034221 has no name and no Level row; ToDo asks to abandon and re-accept): never offer"
 GATES = {  # quest -> (exact definitions-e25d gates removed, gates added). Explicit so the checker can audit it.
     65624: (["steps [2] have no scene mapping"], [f"steps [2, 3] {OD}"]),
@@ -329,7 +330,7 @@ GATES = {  # quest -> (exact definitions-e25d gates removed, gates added). Expli
     65993: (["steps [3, 5] have no scene mapping", f"steps [4] {OD}"], [f"steps [3, 4, 5] {OD}"]),
     66060: (["issuer has no placement", "receiver has no placement"], [RET]),
     66211: (["issuer has no placement", "receiver has no placement"], [RET]),
-    66519: (["steps [1] have no scene mapping", f"steps [2] {OD}"], [f"steps [1, 2] {OD}"]),
+    66519: (["steps [1] have no scene mapping", f"steps [2] {OD}"], [f"steps [1, 2] {OD}", S14]),
     66718: (["issuer has no placement", "receiver has no placement"], [RET]),
     69398: (["steps [4] have no scene mapping", f"steps [3] {OD}"], [f"steps [3, 4] {OD}"]),
 }

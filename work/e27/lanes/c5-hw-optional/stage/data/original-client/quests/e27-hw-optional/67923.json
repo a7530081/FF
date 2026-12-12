@@ -1,0 +1,189 @@
+{
+ "schema": "e27-hw-optional-definition/1",
+ "questId": 67923,
+ "name": "深淵地宮",
+ "nativeId": "SubCts711_02387",
+ "level": 17,
+ "genre": "",
+ "genreId": 0,
+ "category": "feature-unlock / job intro / misc",
+ "groups": [
+  "optional:heavensward",
+  "genre:0"
+ ],
+ "requirements": {
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "categoryId": 142,
+  "startClassJobId": null,
+  "previous": [
+   67092
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "grandCompany": null,
+  "grandCompanyRank": null,
+  "evidence": "client-sheet"
+ },
+ "previousStatus": [
+  {
+   "id": 67092,
+   "name": "奇異地宮",
+   "status": "other-unlisted"
+  }
+ ],
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1017323,
+  "name": "鬼哭隊調查隊長",
+  "territoryId": 153,
+  "levelRow": 6286408,
+  "position": [
+   187.551,
+   7.208,
+   -39.252
+  ],
+  "exactInstance": true,
+  "evidence": "client-sheet (Quest.IssuerStart/IssuerLocation/TargetEnd -> Level)"
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1017323,
+  "name": "鬼哭隊調查隊長",
+  "territoryId": null,
+  "levelRow": null,
+  "position": null,
+  "exactInstance": false,
+  "evidence": "client-sheet (Quest.IssuerStart/IssuerLocation/TargetEnd -> Level)"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "kinds": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1017323,
+     "name": "鬼哭隊調查隊長",
+     "placements": [
+      {
+       "territoryId": 153,
+       "levelRow": 6286408,
+       "position": [
+        187.551,
+        7.208,
+        -39.252
+       ],
+       "exactInstance": true
+      }
+     ]
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "todos": [],
+   "interactions": [],
+   "scenes": [],
+   "journalText": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "kinds": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1017323,
+     "name": "鬼哭隊調查隊長",
+     "placements": [
+      {
+       "territoryId": null,
+       "levelRow": null,
+       "position": null,
+       "exactInstance": false
+      }
+     ]
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "todos": [],
+   "interactions": [],
+   "scenes": [],
+   "journalText": null
+  }
+ ],
+ "rewards": {
+  "gil": 0,
+  "expFactor": 0,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "instances": [],
+ "questBattles": [],
+ "itemsUsed": [],
+ "cutscenes": [],
+ "capabilities": [],
+ "sceneMapFile": null,
+ "sceneSchema": 2,
+ "enabled": false,
+ "clientEvidenceComplete": false,
+ "sceneDispatch": {
+  "complete": false,
+  "basis": null,
+  "acceptScenes": null,
+  "turnInScene": null,
+  "unassignedScenes": [
+   0
+  ],
+  "noUnassignedContent": false,
+  "steps": [],
+  "source": "data/story/quests/scene-map.json (client-lua-static; the dispatch itself is server logic and is not in the client)"
+ },
+ "scriptKinds": {
+  "screen_image": [
+   0
+  ],
+  "system_talk": [
+   0
+  ]
+ },
+ "pendingEffects": [
+  {
+   "kind": "unlock-param",
+   "detail": {
+    "instruction": "SCREENIMAGE0",
+    "value": 450
+   },
+   "label": "MEASURED (QuestParams instruction); meaning OPEN"
+  }
+ ],
+ "gates": [
+  "OPEN: no front scene plan (data/original-client/quests/scenes/67923.json) and no client evidence"
+ ],
+ "e27hwo": {
+  "lane": "c5-hw-optional",
+  "decision": "先留",
+  "sceneOnlyBlocked": false,
+  "registrable": false,
+  "blockerKinds": [
+   "npc-placement-missing",
+   "scene-dispatch-open"
+  ],
+  "blockers": [
+   "NPC target without a Level row placement in the Quest sheet projection: [(255, '鬼哭隊調查隊長')]",
+   "scene-map.json complete=false (steps without scene: []; 1 unassigned scenes)"
+  ],
+  "territories": [
+   153
+  ],
+  "closedCapabilities": [],
+  "unservedTerritories": [],
+  "needsTestGrant": [
+   67092
+  ],
+  "frontScenePlan": false,
+  "sourceRule": "Codex hw-base/optional-quests list (clue) re-derived from the Quest sheet; rules = lane x-hw-3"
+ }
+}

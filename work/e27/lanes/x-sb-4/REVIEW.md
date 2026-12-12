@@ -1,0 +1,3 @@
+# Review x-sb-4
+Verdict: integrate. Patch applies (git apply --check OK, 21 new files); new files only in the lane data folder plus tools/original-client/quests/e27_x_sb_4/. All files registered:false/enabled:false; no absolute user paths, no network or process code in the patch (subprocess only in build_xsb4.py, git read). 18 names spot-checked against the TC Quest, ENpcResident and PlaceName sheets: all found. The checker re-derives names from the sheets, and test_check.py uses asserts plus 21 mutation tests. STATUS.md is honest: 0 registered, nothing live.
+Note: the position-123 split conflict with x-sb-1 (ceil split vs divmod) needs an integrator decision for 68498.

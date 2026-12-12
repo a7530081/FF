@@ -1,0 +1,115 @@
+{
+ "schema": "e27-doh-BSM-codex-compare/1",
+ "status": "DATA ONLY; engineering comparison, nothing was run in the client or the server",
+ "packs": {
+  "order": "work/codex/systems/handoff/apply-order.md rows 6 (crafting) and 8 (gathering)",
+  "craftingSample": "crafting/out/recipes.json",
+  "gatheringSample": "gathering/out/points.json"
+ },
+ "counts": {
+  "ok": 7,
+  "mismatch": 1,
+  "gap": 2,
+  "open": 4
+ },
+ "checks": [
+  {
+   "id": "crafting-sample",
+   "topic": "crafting",
+   "status": "ok",
+   "detail": "out/recipes.json rows DO regenerate byte-for-byte equal from the local sheets (recipes [1, 2, 3]; all craftType [1])",
+   "label": "MEASURED Recipe/RecipeLevelTable/CraftType/Item sheets"
+  },
+  {
+   "id": "classjob-crafttype",
+   "topic": "crafting",
+   "status": "ok",
+   "detail": "ClassJob rows 8-15 ['CRP', 'BSM', 'ARM', 'GSM', 'LTW', 'WVR', 'ALC', 'CUL']: DohDolJobIndex equals CraftType row (BSM 9 -> index 1 -> CraftType 1 = 鍛造). The pack leaves this mapping to the host (spec: 'craftType 不能當 ClassJob ID'); BSM needs ClassJob 9 -> craftType 1 in the host call",
+   "label": "MEASURED ClassJob.DohDolJobIndex, CraftType sheet"
+  },
+  {
+   "id": "crystal-slot",
+   "topic": "crafting",
+   "status": "ok",
+   "detail": "Item rows 2-19 are all crystals (火之碎晶 ... 水之晶簇); the rule's slot = item-2 on InvContainers.Crystals matches 18 crystal ids; Item 1 is Gil (rule rejects Item<=1)",
+   "label": "MEASURED Item sheet; slot mapping is the pack's code (CraftingRules.TakeMaterials)"
+  },
+  {
+   "id": "bsm-starting-weapon",
+   "topic": "crafting",
+   "status": "ok",
+   "detail": "ClassJob 9 ItemStartingWeapon = 0 (none): the first hammer (風化橫頭錘 2340) is the reward of quest 65827, not a class grant",
+   "label": "MEASURED ClassJob sheet + data/story/jobquests/BSM.json order 0 reward"
+  },
+  {
+   "id": "quest-recipes-simple",
+   "topic": "crafting",
+   "status": "ok",
+   "detail": "the 14 BSM (CraftType 1) recipes of the 14 quest items [38, 158, 168, 157, 39, 127, 159, 11, 52, 1186, 100, 1, 87, 5] have no gate column set, so the pack's 'simple' rule accepts them; gated: []. IsSecondary is true for 11 of them and is not in the pack's gate list: its meaning is OPEN",
+   "label": "MEASURED Recipe sheet"
+  },
+  {
+   "id": "hq-required",
+   "topic": "crafting",
+   "status": "mismatch",
+   "detail": "quests [65833, 65834, 65835, 65836, 65837, 65838] ask for HQ items (Lua FILTER_HQ / slot field 3 = true) but CraftingRules.CompleteNormal settles only NQ (inventory.Add without Hq) and TakeMaterials refuses HQ inputs; the pack's own text says quality, HQ chance and CP are unconfirmed. With the pack as is, the HQ-required quests cannot be satisfied through crafting",
+   "label": "MEASURED client Lua (data/story/scenes/<id>.json hooks); pack code work/codex/systems/crafting/crafting.patch"
+  },
+  {
+   "id": "materia-meld",
+   "topic": "crafting",
+   "status": "gap",
+   "detail": "quests [65832, 65838] ask for a hammer with melded materia (GetNumOfItems tail ends in 1; 65838 also passes 16,2); ItemStack has Item/Quantity/Hq/Condition only, so no materia can be represented: needs a materia-slot model (INFERRED meaning of 16,2: Materia row 16 grade 2 or BaseParam 16; OPEN)",
+   "label": "MEASURED Lua args; MEASURED src/Reimagined.Runs/ClientInventory.cs:35-43"
+  },
+  {
+   "id": "quantities",
+   "topic": "crafting",
+   "status": "ok",
+   "detail": "multi-piece requests ({65829: [(2341, 3)], 65830: [(5091, 12)]}) need several settled crafts: each CraftAttempt yields AmountResult once, so 65829 = 3 crafts of recipe 11 and 65830 = 12 crafts of recipe 5 (65830 count from NpcTrade(...,RITEM0,12,false); 65829 from three GetNpcTradeItemInfo slots)",
+   "label": "MEASURED client Lua"
+  },
+  {
+   "id": "reward-as-ingredient",
+   "topic": "crafting",
+   "status": "open",
+   "detail": "65835 rewards 白鋼鳥嘴錘 (2349) which is an ingredient of recipe 1186 (革柄白鋼鳥嘴錘 2350, the HQ item of 65836): the reward must be an NQ bag stack for TakeMaterials (bag-only, NQ-only) to use it; the reward grant path (quest reward items) and its stack quality are not shown in the pack",
+   "label": "MEASURED Recipe 1186 + jobquests BSM.json; pack code"
+  },
+  {
+   "id": "gathering-sample",
+   "topic": "gathering",
+   "status": "ok",
+   "detail": "out/points.json rows DO regenerate equal from the local sheets (points [30012, 30013, 32843]; types ['採伐', '採掘'])",
+   "label": "MEASURED GatheringPoint/Base/Item/Type sheets"
+  },
+  {
+   "id": "gathering-coverage",
+   "topic": "gathering",
+   "status": "gap",
+   "detail": "the three sample points carry none of the BSM quest-chain materials that are gatherable (['亞麻', '土之碎晶', '明礬', '梣木原木', '榆木原木', '橡木原木', '櫻貝', '水之碎晶', '火之碎晶', '炸彈的灰', '石蜥蜴的蛋', '紅木原木', '紫檀枝', '胡桃原木', '草棉', '莫柯草', '鈷鐵礦', '銅礦', '錫礦', '鐵礦', '陸行鳥之羽', '雷之碎晶']): e.g. 銅礦 5106 = GatheringItem row 75 -> bases 153/154 (Lv5) -> 10 point rows, 錫礦 5107 -> bases 155/156, 鐵礦 5111 -> base 158. The pack's rules are generic over GatheringPoint rows, but no BSM material was extracted or exercised",
+   "label": "MEASURED sheets; pack sample"
+  },
+  {
+   "id": "gathering-territory-1",
+   "topic": "gathering",
+   "status": "open",
+   "detail": "copper/tin ore base rows list GatheringPoint.TerritoryType 1 beside real zones [1, 140, 141] (INFERRED: a placeholder row; the pack requires the host to supply the real instance territory, so this is only a data caveat for any extractor that trusts the row)",
+   "label": "MEASURED GatheringPoint sheet; INFERRED meaning"
+  },
+  {
+   "id": "gathering-tool-class",
+   "topic": "gathering",
+   "status": "open",
+   "detail": "BSM materials are gathered by MIN/BTN (GatheringType 0-3: {0: '採掘', 1: '碎石', 2: '採伐', 3: '割草'}); the pack takes the tool category from the host and has no class model, so the BSM quest chain does not exercise gathering rules itself; shards also appear as GatheringItem rows (e.g. 火之碎晶 row 1 in types 3)",
+   "label": "MEASURED GatheringType sheet"
+  },
+  {
+   "id": "material-sources",
+   "topic": "crafting",
+   "status": "open",
+   "detail": "every non-crystal item of the quest recipe trees by first local source (vendor rows in shops.json / GatheringItem rows / community mob drops / recipe only / none): vendor: 36 (青銅騎兵劍, 鈷鐵賽施爾長刀, 青銅刺柄雙刃斧, 白鋼長刃斧, 海盜巨斧, 青銅橫頭錘, 黑鐵橫頭錘, 白鋼鳥嘴錘, 革柄白鋼鳥嘴錘, 黑鐵陸行鳥手斧, 青銅錠, 黑鐵錠, 白鋼錠, 青銅鉚釘, 銅礦, 錫礦, 鐵礦, 硬革, 不光滑的粗皮, 草布, 棉布, 棉絨, 草線, 棉線, 莫柯草, 草棉, 楓木木材, 梣木木材, 榆木木材, 胡桃木材, 橡木木材, 楓木原木, 梣木原木, 牡羊角, 山羊角, 炸彈的灰); gatherable: 11 (鈷鐵礦, 石蜥蜴的蛋, 亞麻, 陸行鳥之羽, 榆木原木, 胡桃原木, 橡木原木, 紅木原木, 紫檀枝, 櫻貝, 明礬); drop-only: 2 (疣豬的粗皮, 蛛網); craft-only: 9 (鈷鐵翼劍(鍛造), 鈷鐵指虎(鍛造), 鈷鐵錠(甲冑/鍛造), 蛋殼磨刀石(金工), 野豬革(皮革), 露線(裁縫), 紅木木材(木工), 亞麻油(鍊金), 鬼膠(鍊金)). Crystals ['火之碎晶', '冰之碎晶', '風之碎晶', '土之碎晶', '雷之碎晶', '水之碎晶'] have no vendor row and come from gathering rows (and mob drops, community data); their actual supply for a crafter is OPEN. 銅礦/錫礦 from 斯密德海穆爾 (enpc 1000996, territory 128) is the quest text's own claim and shops.json agrees",
+   "label": "MEASURED sheets; shops.json = TC sheet data not client-verified; loot.json = community data"
+  }
+ ]
+}

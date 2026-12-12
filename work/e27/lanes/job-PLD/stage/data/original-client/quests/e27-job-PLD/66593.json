@@ -1,0 +1,662 @@
+{
+ "schema": "e27-job-PLD-quest/1",
+ "status": "HELD (inert: not in playable.json, not registered)",
+ "questId": 66593,
+ "name": "失望、憤怒、責任",
+ "nameLabel": "client-sheet (class-GLA-PLD.json, verbatim)",
+ "level": 40,
+ "lanePart": "job-chain",
+ "inventory": {
+  "nativeId": "JobPld400_01057",
+  "genre": "騎士任務",
+  "placeName": "烏爾達哈",
+  "previous": [
+   {
+    "id": 66592,
+    "name": "敬仰的背影"
+   }
+  ],
+  "previousJoin": "all",
+  "classJobCategory": {
+   "id": 20,
+   "name": "騎士"
+  },
+  "classJobRequiredId": 19,
+  "issuer": {
+   "id": 1006747,
+   "kind": "ENpcResident",
+   "name": "杰林斯",
+   "territoryId": 131,
+   "position": [
+    -20.824,
+    29.984,
+    -2.396
+   ]
+  },
+  "receiver": {
+   "id": 1006747,
+   "kind": "ENpcResident",
+   "name": "杰林斯",
+   "territoryId": 131,
+   "position": [
+    -20.824,
+    29.984,
+    -2.396
+   ]
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "actors": [
+     {
+      "id": 1006747,
+      "kind": "ENpcResident",
+      "name": "杰林斯",
+      "territoryId": 131,
+      "position": [
+       -20.824,
+       29.984,
+       -2.396
+      ],
+      "role": "issuer"
+     }
+    ],
+    "todo": []
+   },
+   {
+    "seq": 1,
+    "type": "kill",
+    "actors": [
+     {
+      "id": 2002347,
+      "kind": "EObj",
+      "name": "篝火鐵籠",
+      "territoryId": 145,
+      "position": [
+       175.83,
+       -10.427,
+       84.947
+      ],
+      "role": "target"
+     },
+     {
+      "id": 383,
+      "kind": "BNpcBase",
+      "name": null,
+      "role": "enemy"
+     },
+     {
+      "id": 383,
+      "kind": "BNpcBase",
+      "name": null,
+      "role": "enemy"
+     },
+     {
+      "id": 383,
+      "kind": "BNpcBase",
+      "name": null,
+      "role": "enemy"
+     },
+     {
+      "id": 383,
+      "kind": "BNpcBase",
+      "name": null,
+      "role": "enemy"
+     },
+     {
+      "id": 383,
+      "kind": "BNpcBase",
+      "name": null,
+      "role": "enemy"
+     }
+    ],
+    "todo": [
+     "點燃宇格拉姆河的〔…〕 討伐怪魚"
+    ]
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "actors": [
+     {
+      "id": 1006747,
+      "kind": "ENpcResident",
+      "name": "杰林斯",
+      "territoryId": 131,
+      "position": [
+       -20.824,
+       29.984,
+       -2.396
+      ],
+      "role": "target"
+     }
+    ],
+    "todo": [
+     "向御道的杰林斯報告"
+    ]
+   }
+  ],
+  "questBattles": [],
+  "instances": [],
+  "cutscenes": [],
+  "rewards": {
+   "gil": 0,
+   "expFactor": 400,
+   "items": [],
+   "optionalItems": [],
+   "action": {
+    "id": 16457,
+    "name": "日珥斬"
+   },
+   "otherReward": null,
+   "unlocks": [
+    {
+     "kind": "action",
+     "name": "日珥斬",
+     "basis": "local-sheet Quest reward column"
+    }
+   ],
+   "label": "client-sheet"
+  },
+  "jobQuest": [
+   {
+    "abbr": "PLD",
+    "phase": "job",
+    "order": 12,
+    "unlockActions": [
+     {
+      "id": 16457,
+      "name": "日珥斬",
+      "classJob": "PLD",
+      "level": 40,
+      "isPlayerAction": true
+     }
+    ],
+    "unlockTraits": [],
+    "unlocksJob": null,
+    "soulCrystal": null,
+    "jobCertificate": null,
+    "label": "client-sheet"
+   }
+  ],
+  "evidence": "MEASURED client-sheet rows via data/original-client/quests/class-GLA-PLD.json; story cross-read data/story/jobquests/PLD.json"
+ },
+ "blockers": {
+  "capabilities": [
+   "event-enemies"
+  ],
+  "capabilitiesNotServedByFront": [
+   "event-enemies"
+  ],
+  "needs": {
+   "event-enemies": "front/rules event-enemy spawn and kill credit (kill requirement OPEN for K2 'event enemies + talk target')"
+  },
+  "definitionGates": [
+   "event enemy BNpcBase 383: name inferred, spawn membership and trigger unverified",
+   "event enemy BNpcBase 383: name inferred, spawn membership and trigger unverified",
+   "event enemy BNpcBase 383: name inferred, spawn membership and trigger unverified",
+   "event enemy BNpcBase 383: name inferred, spawn membership and trigger unverified",
+   "event enemy BNpcBase 383: name inferred, spawn membership and trigger unverified"
+  ],
+  "coverageStatus": "blocked",
+  "coverageBlockedBy": [
+   "kill: BNpcBase without BNpcName"
+  ],
+  "classFileCompleteness": {
+   "sceneDispatch": "incomplete",
+   "unassignedContentScenes": [],
+   "stepListComplete": false,
+   "clientEvidenceComplete": false,
+   "battleBehaviourComplete": false,
+   "questBattleEntryPlaced": true
+  },
+  "storyRunnable": {
+   "ok": true,
+   "category": "runnable",
+   "reason": null,
+   "basis": "python mirror of StoryBook.Compile blocking rules (not the server's output)"
+  },
+  "label": "MEASURED (coverage-arr-e25d.json, definitions-e25d.json gates, data/story/jobquests/PLD.json runnable; the story value is a python mirror, not server output)"
+ },
+ "definition": {
+  "questId": 66593,
+  "name": "失望、憤怒、責任",
+  "nativeId": "JobPld400_01057",
+  "level": 40,
+  "genre": "騎士任務",
+  "groups": [
+   "class:GLA-PLD"
+  ],
+  "requirements": {
+   "categoryName": "騎士",
+   "categoryId": 20,
+   "startClassJobId": null,
+   "previous": [
+    66592
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1006747,
+   "name": "杰林斯",
+   "territoryId": 131,
+   "levelRow": 4253800,
+   "position": [
+    -20.824,
+    29.984,
+    -2.396
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1006747,
+   "name": "杰林斯",
+   "territoryId": 131,
+   "levelRow": 4253800,
+   "position": [
+    -20.824,
+    29.984,
+    -2.396
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1006747,
+      "name": "杰林斯",
+      "territoryId": 131,
+      "levelRow": 4253800,
+      "position": [
+       -20.824,
+       29.984,
+       -2.396
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1006747,
+      "actorName": "杰林斯",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "近衛兵團銀胄團的總長杰林斯，想要傳授給冒險者新的戰技。"
+   },
+   {
+    "seq": 1,
+    "type": "kill",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 0,
+      "text": "點燃宇格拉姆河的〔…〕 討伐怪魚",
+      "qty": 0,
+      "counter": "UI8AH",
+      "counterMax": 0
+     }
+    ],
+    "kills": [
+     {
+      "bnpcNameId": 2021,
+      "name": "鱗齒陸魚",
+      "qty": 0,
+      "qtySource": "script counter max (Lua GetTodoArgs)",
+      "todoIndex": 255,
+      "counter": null,
+      "eventEnemy": {
+       "levelRow": 4302963,
+       "placement": {
+        "levelId": 4302963,
+        "territoryId": 145,
+        "mapId": 22,
+        "position": [
+         163.131,
+         -10.758,
+         91.091
+        ],
+        "yaw": 1.7457,
+        "radius": 6.0,
+        "levelType": 9,
+        "object": 383,
+        "eventId": 0
+       },
+       "evidence": "client-sheet listener (ToDo 255) + Level row"
+      },
+      "bnpcBaseId": 383,
+      "nameEvidence": "Quest same-stage Level rows [4302963, 4302966, 4302970, 4302971, 4302973]; legacyQuest instance/base and Garland pairing agree on BNpcName 2021",
+      "spawnTerritories": []
+     },
+     {
+      "bnpcNameId": 2021,
+      "name": "鱗齒陸魚",
+      "qty": 0,
+      "qtySource": "script counter max (Lua GetTodoArgs)",
+      "todoIndex": 255,
+      "counter": null,
+      "eventEnemy": {
+       "levelRow": 4302963,
+       "placement": {
+        "levelId": 4302963,
+        "territoryId": 145,
+        "mapId": 22,
+        "position": [
+         163.131,
+         -10.758,
+         91.091
+        ],
+        "yaw": 1.7457,
+        "radius": 6.0,
+        "levelType": 9,
+        "object": 383,
+        "eventId": 0
+       },
+       "evidence": "client-sheet listener (ToDo 255) + Level row"
+      },
+      "bnpcBaseId": 383,
+      "nameEvidence": "Quest same-stage Level rows [4302963, 4302966, 4302970, 4302971, 4302973]; legacyQuest instance/base and Garland pairing agree on BNpcName 2021",
+      "spawnTerritories": []
+     },
+     {
+      "bnpcNameId": 2021,
+      "name": "鱗齒陸魚",
+      "qty": 0,
+      "qtySource": "script counter max (Lua GetTodoArgs)",
+      "todoIndex": 255,
+      "counter": null,
+      "eventEnemy": {
+       "levelRow": 4302963,
+       "placement": {
+        "levelId": 4302963,
+        "territoryId": 145,
+        "mapId": 22,
+        "position": [
+         163.131,
+         -10.758,
+         91.091
+        ],
+        "yaw": 1.7457,
+        "radius": 6.0,
+        "levelType": 9,
+        "object": 383,
+        "eventId": 0
+       },
+       "evidence": "client-sheet listener (ToDo 255) + Level row"
+      },
+      "bnpcBaseId": 383,
+      "nameEvidence": "Quest same-stage Level rows [4302963, 4302966, 4302970, 4302971, 4302973]; legacyQuest instance/base and Garland pairing agree on BNpcName 2021",
+      "spawnTerritories": []
+     },
+     {
+      "bnpcNameId": 2021,
+      "name": "鱗齒陸魚",
+      "qty": 0,
+      "qtySource": "script counter max (Lua GetTodoArgs)",
+      "todoIndex": 255,
+      "counter": null,
+      "eventEnemy": {
+       "levelRow": 4302963,
+       "placement": {
+        "levelId": 4302963,
+        "territoryId": 145,
+        "mapId": 22,
+        "position": [
+         163.131,
+         -10.758,
+         91.091
+        ],
+        "yaw": 1.7457,
+        "radius": 6.0,
+        "levelType": 9,
+        "object": 383,
+        "eventId": 0
+       },
+       "evidence": "client-sheet listener (ToDo 255) + Level row"
+      },
+      "bnpcBaseId": 383,
+      "nameEvidence": "Quest same-stage Level rows [4302963, 4302966, 4302970, 4302971, 4302973]; legacyQuest instance/base and Garland pairing agree on BNpcName 2021",
+      "spawnTerritories": []
+     },
+     {
+      "bnpcNameId": 2021,
+      "name": "鱗齒陸魚",
+      "qty": 0,
+      "qtySource": "script counter max (Lua GetTodoArgs)",
+      "todoIndex": 255,
+      "counter": null,
+      "eventEnemy": {
+       "levelRow": 4302963,
+       "placement": {
+        "levelId": 4302963,
+        "territoryId": 145,
+        "mapId": 22,
+        "position": [
+         163.131,
+         -10.758,
+         91.091
+        ],
+        "yaw": 1.7457,
+        "radius": 6.0,
+        "levelType": 9,
+        "object": 383,
+        "eventId": 0
+       },
+       "evidence": "client-sheet listener (ToDo 255) + Level row"
+      },
+      "bnpcBaseId": 383,
+      "nameEvidence": "Quest same-stage Level rows [4302963, 4302966, 4302970, 4302971, 4302973]; legacyQuest instance/base and Garland pairing agree on BNpcName 2021",
+      "spawnTerritories": []
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 3,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 2002347,
+      "actorName": "篝火鐵籠",
+      "trigger": "interact-eobj",
+      "headScene": 3,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 3,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2002347,
+      "name": "篝火鐵籠",
+      "territoryId": 145,
+      "levelRow": 4302938,
+      "position": [
+       175.83,
+       -10.427,
+       84.947
+      ],
+      "radius": 0.992,
+      "evidence": "client-sheet"
+     }
+    ],
+    "areaRows": [],
+    "journalText": "從杰林斯那裡習得了戰技。去東薩納蘭的宇格拉姆河，點燃〔…〕，討伐隨之出現的怪魚。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1006747,
+      "name": "杰林斯",
+      "territoryId": 131,
+      "levelRow": 4253800,
+      "position": [
+       -20.824,
+       29.984,
+       -2.396
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "向御道的杰林斯報告",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1006747,
+      "actorName": "杰林斯",
+      "trigger": "talk",
+      "headScene": 4,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 4,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 2002347,
+      "actorName": "篝火鐵籠",
+      "trigger": "interact-eobj",
+      "headScene": 5,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 5,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2002347,
+      "name": "篝火鐵籠",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [],
+    "journalText": "成功討伐了怪魚。向烏爾達哈御道的杰林斯報告。"
+   }
+  ],
+  "rewards": {
+   "gil": 0,
+   "expFactor": 400,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": "incomplete",
+  "clientEvidenceComplete": false,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [
+   "event-enemies"
+  ],
+  "tier": "A",
+  "sceneMapFile": "scenes/66593.json",
+  "sceneSchema": 2,
+  "gates": [
+   "event enemy BNpcBase 383: name inferred, spawn membership and trigger unverified",
+   "event enemy BNpcBase 383: name inferred, spawn membership and trigger unverified",
+   "event enemy BNpcBase 383: name inferred, spawn membership and trigger unverified",
+   "event enemy BNpcBase 383: name inferred, spawn membership and trigger unverified",
+   "event enemy BNpcBase 383: name inferred, spawn membership and trigger unverified"
+  ]
+ },
+ "definitionSha256": "004a121889b53f2558a27038a79a8383c05935c71176c9e9e162b154f291c331",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json (quest 66593, verbatim)"
+}

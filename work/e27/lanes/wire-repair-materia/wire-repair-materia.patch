@@ -1,0 +1,597 @@
+diff --git a/src/Reimagined.OriginalFront/E27/RepairMateriaChecks.cs b/src/Reimagined.OriginalFront/E27/RepairMateriaChecks.cs
+new file mode 100644
+index 0000000..a1fa8a0
+--- /dev/null
++++ b/src/Reimagined.OriginalFront/E27/RepairMateriaChecks.cs
+@@ -0,0 +1,124 @@
++using System.Text.Json;
++using System.Text.Json.Nodes;
++
++namespace Reimagined.OriginalFront.E27;
++
++/// <summary>
++/// E27 wire-repair-materia offline checks of <see cref="RepairMateriaHost"/> with an in-memory writer. All item ids, fees and gil are FAKE
++/// shape values (not game data). Run() returns the failures (empty = pass). The accepted answer is compared with <see cref="Golden"/>, the same
++/// text the Python replay test (work/original-client-run/e27_repair_materia_test.py) feeds to the front.
++/// </summary>
++public static class RepairMateriaChecks
++{
++    public const string Golden = "{\"type\":\"e27-repair-result\",\"ctx\":268435458,\"key\":\"k1\",\"mode\":\"npc\",\"accepted\":true,\"reason\":null," +
++        "\"changed\":[{\"c\":1000,\"s\":0,\"item\":999001,\"qty\":1,\"hq\":false,\"cond\":30000,\"primary\":false}," +
++        "{\"c\":2000,\"s\":0,\"item\":1,\"qty\":450,\"hq\":false,\"cond\":30000,\"primary\":false}],\"equippedChanged\":false,\"gil\":450}";
++
++    private sealed class Store
++    {
++        public readonly Dictionary<(int, int), RepairSlot> Slots = new();
++        public long Gil;
++        public int Commits;
++        public RepairView View() => new(Slots.Values.ToList(), Gil);
++        public RepairCommitResult Write(RepairCommit c)
++        {
++            Commits++;
++            foreach (var r in c.Repaired)
++                if (!Slots.TryGetValue((r.Container, r.Slot), out var cur) || cur.ItemId != r.ItemId) return new(false, "stale", [], Gil);
++            if (c.GilCost > Gil) return new(false, "no-gil", [], Gil);
++            Gil -= c.GilCost;
++            var changed = new List<RepairSlot>();
++            foreach (var r in c.Repaired) { Slots[(r.Container, r.Slot)] = r; changed.Add(r); }
++            changed.Add(new RepairSlot(RepairMateriaHost.GilContainer, 0, RepairMateriaHost.GilItem, (int)Gil, false, RepairMateriaHost.ConditionFull));
++            return new(true, null, changed, Gil);
++        }
++    }
++
++    private static Store Fresh()
++    {
++        var s = new Store { Gil = 500 };
++        s.Slots[(1000, 0)] = new RepairSlot(1000, 0, 999001, 1, false, 12000);
++        s.Slots[(1000, 3)] = new RepairSlot(1000, 3, 999002, 1, false, 30000);
++        s.Slots[(2001, 0)] = new RepairSlot(2001, 0, 999003, 5, false, 30000);
++        return s;
++    }
++
++    private static JsonObject Msg(string json) => JsonNode.Parse(json)!.AsObject();
++    private static string J(object? o) => JsonSerializer.Serialize(o);
++    private static string? Reason(object? o) => o is null ? "<null>" : (string?)JsonNode.Parse(J(o))!["reason"];
++
++    public static List<string> Run()
++    {
++        var fail = new List<string>();
++        void Check(bool ok, string what) { if (!ok) fail.Add(what); }
++        var log = new List<string>();
++        const string npc = "{\"type\":\"e27-repair-npc\",\"handler\":720915,\"target\":4294967297}";
++        const string req = "{\"type\":\"e27-repair\",\"ctx\":268435458,\"key\":\"k1\",\"mode\":\"npc\",\"targets\":[{\"c\":1000,\"s\":0,\"item\":999001}]}";
++
++        Check(!RepairMateriaHost.On(_ => null) && !RepairMateriaHost.On(_ => "true") && RepairMateriaHost.On(_ => "1"), "switch default off, literal 1 only");
++        Check(RepairMateriaHost.RepairNpcHandler == (0x0B << 16 | 19), "720915 = CustomTalk type 0x0B row 19");
++
++        // defaults: no NPC talked, no quote, no writer -> refused, nothing written
++        var s = Fresh();
++        var h = new RepairMateriaHost(s.View, log.Add);
++        Check(Reason(h.Handle(Msg(req))) == "no-repair-npc", "repair before any repair-NPC talk refused");
++        h = new RepairMateriaHost(s.View, log.Add);
++        Check(h.Handle(Msg("{\"type\":\"e27-repair-npc\",\"handler\":2031627,\"target\":1}")) is null && h.NpcTarget is null, "non-repair handler ignored");
++        Check(h.Handle(Msg(npc)) is null && h.NpcTarget == 4294967297, "repair NPC talk recorded");
++        Check(Reason(h.Handle(Msg(req))) == "fee-open", "no verified quote -> fee-open");
++        h = new RepairMateriaHost(s.View, log.Add) { NpcQuote = _ => 50 };
++        h.Handle(Msg(npc));
++        Check(Reason(h.Handle(Msg(req))) == "commit-open", "no writer -> commit-open");
++        Check(s.Gil == 500 && s.Slots[(1000, 0)].Condition == 12000 && s.Commits == 0, "refusals change nothing");
++
++        // every refusal reason with a writer attached
++        string R(string body, Action<RepairMateriaHost>? setup = null)
++        {
++            var st = Fresh();
++            var hh = new RepairMateriaHost(st.View, log.Add) { NpcQuote = _ => 50, Commit = st.Write };
++            setup?.Invoke(hh);
++            hh.Handle(Msg(npc));
++            var r = Reason(hh.Handle(Msg(body)));
++            if (st.Commits != 0 || st.Gil != 500) fail.Add("refusal wrote state: " + body);
++            return r ?? "";
++        }
++        const string p = "{\"type\":\"e27-repair\",\"ctx\":1,\"key\":\"x\",";
++        Check(R(p + "\"mode\":\"self\",\"targets\":[{\"c\":1000,\"s\":0}]}") == "self-repair-open", "self repair open");
++        Check(R(p + "\"mode\":\"npc\",\"targets\":[{\"c\":1000,\"s\":3,\"item\":999002}]}") == "not-needed", "full condition -> not-needed");
++        Check(R(p + "\"mode\":\"npc\",\"targets\":[{\"c\":1000,\"s\":0,\"item\":5}]}") == "item-mismatch", "item identity re-checked");
++        Check(R(p + "\"mode\":\"npc\",\"targets\":[{\"c\":1000,\"s\":7}]}") == "item-mismatch", "empty slot refused");
++        Check(R(p + "\"mode\":\"npc\",\"targets\":[{\"c\":2001,\"s\":0}]}") == "container-not-repairable", "crystals not repairable");
++        Check(R(p + "\"mode\":\"npc\",\"targets\":[]}") == "no-target", "no target");
++        Check(R(p + "\"mode\":\"npc\",\"targets\":[{\"c\":1000,\"s\":0},{\"c\":1000,\"s\":0}]}") == "duplicate-target", "duplicate target");
++        Check(R(p + "\"mode\":\"npc\",\"targets\":[{\"c\":1000,\"s\":0}]}", hh => hh.NpcQuote = _ => 501) == "no-gil", "fee above gil -> no-gil");
++        Check(R(p + "\"mode\":\"npc\",\"targets\":[{\"c\":1000,\"s\":0}]}", hh => hh.NpcQuote = _ => null) == "fee-open", "null quote -> fee-open");
++        Check(R("{\"type\":\"e27-meld\",\"ctx\":1,\"key\":\"m\"}") == "materia-open", "meld always refused");
++
++        // accepted NPC repair, then a resend of the same key (refused already-applied: no stale absolute values are resent)
++        s = Fresh();
++        h = new RepairMateriaHost(s.View, log.Add) { NpcQuote = _ => 50, Commit = s.Write };
++        h.Handle(Msg(npc));
++        var a = J(h.Handle(Msg(req)));
++        Check(a == Golden, "accepted answer equals Golden: " + a);
++        Check(s.Gil == 450 && s.Slots[(1000, 0)].Condition == 30000 && s.Commits == 1, "one commit, gil charged once");
++        Check(Reason(h.Handle(Msg(req))) == "already-applied" && s.Commits == 1 && s.Gil == 450, "resend: refused already-applied, not applied twice");
++
++        // a refused key may succeed later (refusals are not cached); key-less requests are refused
++        s = Fresh();
++        h = new RepairMateriaHost(s.View, log.Add) { NpcQuote = _ => 50, Commit = s.Write };
++        Check(Reason(h.Handle(Msg(req))) == "no-repair-npc", "refused before the NPC talk");
++        h.Handle(Msg(npc));
++        Check(J(h.Handle(Msg(req))) == Golden && s.Commits == 1, "same key succeeds once the condition changed");
++        Check(Reason(h.Handle(Msg("{\"type\":\"e27-repair\",\"mode\":\"npc\",\"targets\":[{\"c\":1000,\"s\":0}]}"))) == "no-request-key", "no key and no ctx refused");
++
++        // a throwing view or writer is a refusal, never an exception out of Handle
++        s = Fresh();
++        h = new RepairMateriaHost(() => throw new InvalidOperationException("view"), log.Add) { NpcQuote = _ => 50, Commit = s.Write };
++        h.Handle(Msg(npc));
++        Check(Reason(h.Handle(Msg(req))) == "view-failed" && s.Commits == 0, "view exception -> view-failed");
++        h = new RepairMateriaHost(s.View, log.Add) { NpcQuote = _ => 50, Commit = _ => throw new InvalidOperationException("commit") };
++        h.Handle(Msg(npc));
++        Check(Reason(h.Handle(Msg(req))) == "commit-failed" && s.Gil == 500, "commit exception -> commit-failed");
++        return fail;
++    }
++}
+diff --git a/src/Reimagined.OriginalFront/E27/RepairMateriaHost.cs b/src/Reimagined.OriginalFront/E27/RepairMateriaHost.cs
+new file mode 100644
+index 0000000..611e81b
+--- /dev/null
++++ b/src/Reimagined.OriginalFront/E27/RepairMateriaHost.cs
+@@ -0,0 +1,134 @@
++using System.Text.Json.Nodes;
++
++namespace Reimagined.OriginalFront.E27;
++
++// E27 lane wire-repair-materia: rules-side entry of 修理 (repair) and 魔晶石 (materia) for the Python front.
++// Default off: OF_REPAIR=1 (literal) enables; with the switch unset Program.cs never constructs this class and nothing calls it.
++// Evidence and open items: work/e27/lanes/wire-repair-materia/STATUS.md. Engineering code only, never run against the client.
++//
++// Messages (JSON lines, same transport as InventoryHost):
++//   front -> rules {"type":"e27-repair-npc","handler":720915,"target":<u64>}   a Talk 766 to a repair CustomTalk NPC (observe only)
++//   front -> rules {"type":"e27-repair","ctx":..,"key":"..","mode":"npc|self","targets":[{"c":1000,"s":0,"item":..}]}
++//   front -> rules {"type":"e27-meld","ctx":..,"key":"..", ...}                                          always refused (materia-open)
++//   rules -> front {"type":"e27-repair-result","ctx","key","mode","accepted","reason","changed":[{c,s,item,qty,hq,cond,primary}],
++//                   "equippedChanged":false,"gil"}   the shape inventory_flow.reply_to_server_change already reads
++//
++// The wire request that carries "repair this item" / "meld this materia" is OPEN (not in docs/original-client-*-packets.md), so no
++// front decoder exists yet; the entry points are complete so that one measured decoder is the only missing piece on the front.
++
++/// <summary>One container slot as the host sees it (Condition 30000 = 100 %, ClientInventory.cs ItemStack).</summary>
++public sealed record RepairSlot(int Container, int Slot, int ItemId, int Quantity, bool Hq, int Condition);
++
++/// <summary>The inventory view a request is checked against.</summary>
++public sealed record RepairView(IReadOnlyList<RepairSlot> Slots, long Gil);
++
++/// <summary>What must be written atomically: each slot's new condition and the gil charge. The writer must re-check the slots itself.</summary>
++public sealed record RepairCommit(string RequestKey, string Mode, IReadOnlyList<RepairSlot> Repaired, long GilCost);
++
++/// <summary>The writer's answer: the slots as written (gil slot 2000/0 included when gil changed) and the gil after the write.</summary>
++public sealed record RepairCommitResult(bool Accepted, string? Reason, IReadOnlyList<RepairSlot> Changed, long Gil);
++
++public sealed class RepairMateriaHost(Func<RepairView> view, Action<string> say)
++{
++    public const string Switch = "OF_REPAIR";
++    public const string NpcMessage = "e27-repair-npc", RepairMessage = "e27-repair", MeldMessage = "e27-meld", ResultMessage = "e27-repair-result";
++    public const int ConditionFull = 30000;       // ItemInfo +0x22, 30000 = 100 % (docs/original-client-inventory-packets.md 2.1)
++    public const int GilContainer = 2000, GilItem = 1, EquippedContainer = 1000;
++    /// <summary>CustomTalk 720915 "CmnDefNpcRepair_00019" (handler type 0x0B, row 19): the handler of every repair NPC in data/original-client/npcs.</summary>
++    public const int RepairNpcHandler = 720915;
++
++    public static bool On(Func<string, string?> env) => env(Switch) == "1";
++    public static bool SwitchOn => On(Environment.GetEnvironmentVariable);
++
++    /// <summary>NPC fee per item id. OPEN: ItemRepairPrice (101 rows, one u16) has no measured index, so the default is no quote (refused).</summary>
++    public Func<int, long?>? NpcQuote { get; set; }
++
++    /// <summary>The atomic writer. OPEN: RunService has no public method that sets ItemStack.Condition; null = every repair is refused.</summary>
++    public Func<RepairCommit, RepairCommitResult>? Commit { get; set; }
++
++    // Keys of ACCEPTED requests only (refusals have no side effect, so the same key may succeed later). Never reset: lives as long as this
++    // host object (one rules process); zone change, character switch or a reconnect do not clear it (STATUS.md).
++    private readonly HashSet<string> applied = new(StringComparer.Ordinal);
++    private long? npcTarget;
++
++    /// <summary>Last repair NPC the client talked to (target u64), or null. INFERRED gate of this lane (LogMessage 1399 exists; when the
++    /// client itself enforces proximity is unmeasured). Never reset, like the ledger.</summary>
++    public long? NpcTarget => npcTarget;
++
++    /// <summary>One message from the front. Returns the answer to emit, or null when the message needs no answer.</summary>
++    public object? Handle(JsonObject m)
++    {
++        var type = (string?)m["type"] ?? "";
++        var ctx = (long?)m["ctx"] ?? 0;
++        if (type == NpcMessage)
++        {
++            if (((int?)m["handler"] ?? 0) != RepairNpcHandler) { say("repair: npc message with a non-repair handler ignored"); return null; }
++            npcTarget = (long?)m["target"] ?? 0;
++            say($"repair: client talked to a repair NPC (target {npcTarget:x}); the CustomTalk scene answer is OPEN");
++            return null;
++        }
++        var key = (string?)m["key"] ?? (ctx != 0 ? $"ctx:{ctx}" : "");
++        var mode = (string?)m["mode"] ?? (type == MeldMessage ? "meld" : "");
++        if (key.Length == 0) return Refuse(ctx, key, mode, "no-request-key");
++        if (applied.Contains(key)) return Refuse(ctx, key, mode, "already-applied");   // a resend: nothing applied twice, no stale values resent
++        var (answer, accepted) = type switch
++        {
++            RepairMessage => Repair(ctx, key, mode, m["targets"] as JsonArray),
++            MeldMessage => (Refuse(ctx, key, mode, "materia-open"), false),
++            _ => (Refuse(ctx, key, mode, "unknown-message"), false)
++        };
++        if (accepted) applied.Add(key);
++        return answer;
++    }
++
++    private (object, bool) Repair(long ctx, string key, string mode, JsonArray? targets)
++    {
++        (object, bool) No(string reason) => (Refuse(ctx, key, mode, reason), false);
++        if (mode == "self") return No("self-repair-open");     // level gate, gain and material rule unmeasured
++        if (mode != "npc") return No("unknown-mode");
++        if (npcTarget is null) return No("no-repair-npc");    // LogMessage 1399 這裡無法進行修理。 (row only, no wire)
++        if (targets is null || targets.Count == 0) return No("no-target");
++        RepairView v;
++        try { v = view(); }                                    // the hooked view is RunService.GetInventorySnapshot, a store.Mutate that may throw
++        catch (Exception e) { say("repair: view failed: " + e.Message); return No("view-failed"); }
++        var plan = new List<RepairSlot>();
++        long fee = 0;
++        foreach (var t in targets)
++        {
++            if (t is not JsonObject o) return No("bad-target");
++            int c = (int?)o["c"] ?? -1, s = (int?)o["s"] ?? -1, item = (int?)o["item"] ?? 0;
++            if (plan.Any(p => p.Container == c && p.Slot == s)) return No("duplicate-target");
++            var slot = v.Slots.FirstOrDefault(x => x.Container == c && x.Slot == s);
++            if (slot is null || slot.ItemId == 0 || (item != 0 && slot.ItemId != item)) return No("item-mismatch");
++            if (!Repairable(c)) return No("container-not-repairable");
++            if (slot.Condition >= ConditionFull) return No("not-needed");           // LogMessage 1394
++            if (NpcQuote?.Invoke(slot.ItemId) is not { } q || q < 0) return No("fee-open");
++            fee += q;
++            plan.Add(slot with { Condition = ConditionFull });
++        }
++        if (fee > v.Gil) return No("no-gil");                                     // LogMessage 1387
++        if (Commit is null) return No("commit-open");
++        RepairCommitResult r;
++        try { r = Commit(new RepairCommit(key, mode, plan, fee)); }
++        catch (Exception e) { say("repair: commit failed: " + e.Message); return No("commit-failed"); }
++        if (!r.Accepted) return No(r.Reason ?? "commit-refused");
++        say($"repair: {plan.Count} item(s) repaired for {fee} gil");
++        return (Result(ctx, key, mode, true, null, r.Changed, r.Gil), true);
++    }
++
++    /// <summary>Bags, equipped and armoury hold gear (ClientInventory.cs InvContainers); gil and crystals do not.</summary>
++    public static bool Repairable(int c) => c is >= 0 and <= 3 or EquippedContainer or 3500 or (>= 3200 and <= 3209) or 3300;
++
++    private object Refuse(long ctx, string key, string mode, string reason)
++    {
++        say($"repair: {mode} request {key} refused: {reason}");
++        return Result(ctx, key, mode, false, reason, [], null);
++    }
++
++    private static object Result(long ctx, string key, string mode, bool accepted, string? reason, IReadOnlyList<RepairSlot> changed, long? gil) => new
++    {
++        type = ResultMessage, ctx, key, mode, accepted, reason,
++        changed = changed.Select(c => new { c = c.Container, s = c.Slot, item = c.ItemId, qty = c.Quantity, hq = c.Hq, cond = c.Condition, primary = false }).ToArray(),
++        equippedChanged = false, gil
++    };
++}
+diff --git a/src/Reimagined.OriginalFront/E27/RepairMateriaRunsAdapter.cs b/src/Reimagined.OriginalFront/E27/RepairMateriaRunsAdapter.cs
+new file mode 100644
+index 0000000..2a5abc6
+--- /dev/null
++++ b/src/Reimagined.OriginalFront/E27/RepairMateriaRunsAdapter.cs
+@@ -0,0 +1,14 @@
++using Reimagined.Runs;
++
++namespace Reimagined.OriginalFront.E27;
++
++/// <summary>
++/// E27 wire-repair-materia: read-only view of RunService's inventory for <see cref="RepairMateriaHost"/>. It only converts the public
++/// <see cref="InventorySnapshot"/> (SlotChange carries Condition, ClientInventory.cs). There is deliberately no writer here: RunService has no
++/// public method that sets ItemStack.Condition, and composing ChangeGil with anything else would not be atomic (STATUS.md, blocker B1).
++/// </summary>
++public static class RepairMateriaRunsAdapter
++{
++    public static RepairView View(InventorySnapshot snap) =>
++        new(snap.Slots.Select(s => new RepairSlot(s.Container, s.Slot, s.ItemId, s.Quantity, s.Hq, s.Condition)).ToList(), snap.Gil);
++}
+diff --git a/work/original-client-run/e27_repair_materia_front.py b/work/original-client-run/e27_repair_materia_front.py
+new file mode 100644
+index 0000000..f501cd7
+--- /dev/null
++++ b/work/original-client-run/e27_repair_materia_front.py
+@@ -0,0 +1,124 @@
++"""E27 lane wire-repair-materia: front side of 修理 (repair) and 魔晶石 (materia). Default off: OF_REPAIR=1 (literal) enables.
++
++Nothing imports this module until the integrator adds the hooks of work/e27/lanes/wire-repair-materia/HOOKS.md; with the switch unset
++every entry returns without sending anything. Rules side: src/Reimagined.OriginalFront/E27/RepairMateriaHost.cs (same message names).
++Engineering code only: none of this was run against the client. Evidence labels and open items: the lane STATUS.md.
++
++What is wired, and only with documented packets:
++  * Talk 766 {u64 target, u32 handler, u32 0} (docs/original-client-event-packets.md 0.4, MEASURED) to a repair NPC (CustomTalk handler
++    720915 "CmnDefNpcRepair_00019", data/original-client/npcs/*.json) is reported to the rules host as `e27-repair-npc`. OBSERVE ONLY: the
++    talk is never answered here (CustomTalk is in event_flow.SCENE_UNSAFE_KINDS; the scene that opens the repair window is OPEN).
++  * The host's `e27-repair-result` becomes 835 UpdateInventorySlot per changed slot (condition at +0x22, gil slot 2000/0) through the
++    existing inventory_flow.reply_to_server_change (docs/original-client-inventory-packets.md 2.1) and updates the front's InventoryMirror.
++What is NOT wired (OPEN): the client packet that asks for "repair this / repair all / self repair / meld / extract". REQUEST_DECODERS is
++empty on purpose; register one decoder per measured packet (see `register_decoder`). No LogMessage line is sent (param encoding of
++1385/1387/1394 unmeasured).
++"""
++import os
++import struct
++import sys
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++if HERE not in sys.path:
++    sys.path.insert(0, HERE)
++
++SWITCH = 'OF_REPAIR'
++C_TALK = 766
++MSG_NPC, MSG_REPAIR, MSG_MELD, MSG_RESULT = 'e27-repair-npc', 'e27-repair', 'e27-meld', 'e27-repair-result'
++CUSTOM_TALK_TYPE = 0x0B          # event_packets.HANDLER_TYPE['CustomTalk']
++# MEASURED: handler ids and labels as in data/original-client/npcs/*.json (client-sheet CustomTalk names; 64 placements use 720915)
++REPAIR_HANDLERS = {720915: 'CmnDefNpcRepair_00019'}
++MATERIA_HANDLERS = {721253: 'CmnDefMateriaMeld_00357', 721070: 'CmnDefMateriaSlot_00174', 721071: 'CmnDefMateriaSlotTalk_00175',
++                    720980: 'RegWilMaterialize_00084', 720981: 'RegWilMateriaCatalysts_00085', 721172: 'RegWilReduce_00276'}
++# opcode -> fn(payload) -> rules message dict or None. EMPTY: no repair/materia request packet is documented locally (OPEN).
++REQUEST_DECODERS = {}
++
++
++def on(env=None):
++    env = os.environ if env is None else env
++    return env.get(SWITCH) == '1'
++
++
++def classify(handler):
++    """'repair' | 'materia' | None for an event handler id."""
++    handler = int(handler)
++    if handler in REPAIR_HANDLERS:
++        return 'repair'
++    if handler in MATERIA_HANDLERS:
++        return 'materia'
++    return None
++
++
++def decode_talk(payload):
++    """Talk 766: +0 target u64, +8 handler u32 (MEASURED layout, same as event_packets.decode_client)."""
++    if len(payload) < 12:
++        return None
++    target, handler = struct.unpack_from('<QI', payload, 0)
++    return {'target': target, 'handler': handler}
++
++
++def npc_message(op, payload, env=None):
++    """The rules message for a client packet at a repair NPC, or None. Materia NPC talks give None (nothing to tell the host yet)."""
++    if op != C_TALK or not on(env):
++        return None
++    d = decode_talk(payload)
++    if d is None or classify(d['handler']) != 'repair':
++        return None
++    return {'type': MSG_NPC, 'handler': int(d['handler']), 'target': int(d['target'])}
++
++
++def register_decoder(opcode, fn, table=None):
++    """Integrator entry after a live capture: fn(payload) -> {'type': 'e27-repair'|'e27-meld', 'ctx', 'key', 'mode', 'targets'} or None."""
++    (REQUEST_DECODERS if table is None else table)[int(opcode)] = fn
++
++
++def request_message(op, payload, env=None, table=None):
++    """A client repair/materia request as a rules message, or None (always None until a decoder is registered)."""
++    if not on(env):
++        return None
++    fn = (REQUEST_DECODERS if table is None else table).get(int(op))
++    if fn is None:
++        return None
++    m = fn(payload)
++    if not m or m.get('type') not in (MSG_REPAIR, MSG_MELD):
++        return None
++    if 'key' not in m and int(m.get('ctx', 0) or 0):
++        m['key'] = 'ctx:%d' % int(m['ctx'])          # no key and no ctx: sent as is, the host refuses it (no-request-key)
++    return m
++
++
++def packets_for_result(m, log=None):
++    """Packets for an `e27-repair-result`: accepted -> 835 per changed slot (inventory_flow.reply_to_server_change); refused -> []."""
++    import inventory_flow as flow
++    if m.get('type') != MSG_RESULT:
++        return []
++    return flow.reply_to_server_change(dict(m, equippedChanged=False), log=log)
++
++
++def on_client(bridge, op, payload):
++    """Hook of bridge _events_client (observe only). Never raises, never answers the client, never consumes the packet."""
++    try:
++        if not on() or getattr(bridge, 'link', None) is None:
++            return
++        m = npc_message(op, payload) or request_message(op, payload)
++        if m is not None:
++            bridge.L('REPAIR %s -> rules %s' % (op, m))
++            bridge.link.send(**m)
++    except Exception as e:          # a hook must never break the event answer
++        try:
++            bridge.L('REPAIR hook error %r (ignored)' % (e,))
++        except Exception:
++            pass
++
++
++def on_rules(bridge, m):
++    """Hook for the rules message `e27-repair-result` (bridge r_e27_repair_result). True when handled."""
++    if not on() or m.get('type') != MSG_RESULT:
++        return False
++    if m.get('accepted') and getattr(bridge, 'inv_mirror', None) is not None:
++        bridge.inv_mirror.apply(m.get('changed', []))
++    seq = packets_for_result(m, bridge.L)
++    bridge._inv_send(seq)
++    bridge.L('REPAIR result %s %s -> %s' % (m.get('key'), 'accepted' if m.get('accepted') else 'refused: %s' % m.get('reason'),
++                                            [n for n, _, _ in seq]))
++    return True
+diff --git a/work/original-client-run/e27_repair_materia_test.py b/work/original-client-run/e27_repair_materia_test.py
+new file mode 100644
+index 0000000..d3caf9d
+--- /dev/null
++++ b/work/original-client-run/e27_repair_materia_test.py
+@@ -0,0 +1,171 @@
++"""Offline replay test of the E27 wire-repair-materia front (e27_repair_materia_front.py). No socket, no client, no server.
++
++Drives the entry points with packets that docs/original-client-event-packets.md (Talk 766) and docs/original-client-inventory-packets.md
++(355 InventoryModify, 119 ClientTrigger, 835 UpdateInventorySlot) describe. Item ids, fees and gil are FAKE shape values. The host answer is
++GOLDEN, the exact text RepairMateriaChecks.Golden (src/Reimagined.OriginalFront/E27/RepairMateriaChecks.cs) asserts the C# host produces.
++Run: python -I -B -X utf8 e27_repair_materia_test.py  (named e27_* so the test_*.py suite glob does not pick it up before registration)
++"""
++import glob
++import json
++import os
++import struct
++import sys
++import unittest
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++if HERE not in sys.path:
++    sys.path.insert(0, HERE)
++import e27_repair_materia_front as F  # noqa: E402
++import inventory_packets as ip  # noqa: E402
++
++ON, OFF = {'OF_REPAIR': '1'}, {}
++GOLDEN = ('{"type":"e27-repair-result","ctx":268435458,"key":"k1","mode":"npc","accepted":true,"reason":null,'
++          '"changed":[{"c":1000,"s":0,"item":999001,"qty":1,"hq":false,"cond":30000,"primary":false},'
++          '{"c":2000,"s":0,"item":1,"qty":450,"hq":false,"cond":30000,"primary":false}],"equippedChanged":false,"gil":450}')
++REFUSED = {'type': 'e27-repair-result', 'ctx': 1, 'key': 'x', 'mode': 'npc', 'accepted': False, 'reason': 'fee-open',
++           'changed': [], 'equippedChanged': False, 'gil': None}
++CS_CHECKS = os.path.normpath(os.path.join(HERE, '..', '..', 'src', 'Reimagined.OriginalFront', 'E27', 'RepairMateriaChecks.cs'))
++NPCS = os.path.normpath(os.path.join(HERE, '..', '..', 'data', 'original-client', 'npcs'))
++
++
++def talk(target, handler):
++    return struct.pack('<QII', target, handler, 0)          # 766, 16 B
++
++
++def modify(ctx, kind, sc, ss, item):
++    return struct.pack('<IIIIHHIIIIHHII', ctx, kind, 0, sc, ss, 0, 1, item, 0, 9999, 0xFFFF, 0, 0, 0)
++
++
++class Bridge:
++    def __init__(self):
++        self.sent, self.ipc, self.logs = [], [], []
++        self.link = self
++        self.inv_mirror = None
++
++    def send(self, **m):
++        self.sent.append(m)
++
++    def L(self, t):
++        self.logs.append(t)
++
++    def _inv_send(self, seq):
++        self.ipc.extend(seq)
++
++
++class T(unittest.TestCase):
++    def setUp(self):
++        self.env = dict(os.environ)
++
++    def tearDown(self):
++        os.environ.clear()
++        os.environ.update(self.env)
++
++    def test_switch_default_off(self):
++        os.environ.pop('OF_REPAIR', None)
++        self.assertFalse(F.on())
++        self.assertFalse(F.on({'OF_REPAIR': 'true'}))
++        b = Bridge()
++        F.on_client(b, 766, talk(0x1_0000_0001, 720915))
++        self.assertEqual(b.sent, [])
++        self.assertFalse(F.on_rules(b, json.loads(GOLDEN)))
++        self.assertEqual(b.ipc, [])
++        self.assertIsNone(F.npc_message(766, talk(1, 720915), OFF))
++
++    def test_handler_ids(self):
++        self.assertEqual(720915, (F.CUSTOM_TALK_TYPE << 16) | 19)
++        for h in list(F.REPAIR_HANDLERS) + list(F.MATERIA_HANDLERS):
++            self.assertEqual(h >> 16, F.CUSTOM_TALK_TYPE)
++        self.assertEqual(F.classify(0x1F000B), None)       # SwitchTalk (雅雅凱, event_packets) is no repair NPC
++
++    def test_handlers_match_npc_data(self):
++        files = [f for f in glob.glob(os.path.join(NPCS, '*.json')) if not f.endswith('index.json')]
++        if not files:
++            self.skipTest('data/original-client/npcs not present next to this tree')
++        found = {}
++        for f in files:
++            with open(f, encoding='utf-8') as fh:
++                text = fh.read()
++            for h, label in list(F.REPAIR_HANDLERS.items()) + list(F.MATERIA_HANDLERS.items()):
++                if '"handlerId":%d,"evidence":"client-sheet","label":"%s"' % (h, label) in text:
++                    found[h] = found.get(h, 0) + 1
++            self.assertNotIn('NpcRepair', text.replace('CmnDefNpcRepair_00019', ''), f)   # no other repair handler
++        self.assertEqual(set(found), set(F.REPAIR_HANDLERS) | set(F.MATERIA_HANDLERS))
++
++    def test_talk_is_observe_only(self):
++        os.environ['OF_REPAIR'] = '1'
++        b = Bridge()
++        F.on_client(b, 766, talk(0x1_0000_0001, 720915))
++        self.assertEqual(b.sent, [{'type': 'e27-repair-npc', 'handler': 720915, 'target': 0x1_0000_0001}])
++        self.assertEqual(b.ipc, [])                        # never answers the client
++        F.on_client(b, 766, talk(5, 721253))               # materia NPC: nothing for the host yet
++        F.on_client(b, 766, talk(5, 0x1F000B))
++        F.on_client(b, 766, b'\x00' * 4)                   # short payload: ignored, no exception
++        self.assertEqual(len(b.sent), 1)
++
++    def test_requests_stay_open(self):
++        os.environ['OF_REPAIR'] = '1'
++        for kind in (0x170, 0x171, 0x16b):
++            self.assertIsNone(F.request_message(355, modify(0x10000002, kind, 1000, 0, 999001)))
++        self.assertIsNone(F.request_message(119, struct.pack('<5I', 449, 0, 355, 0, 0) + bytes(12)))
++        self.assertEqual(F.REQUEST_DECODERS, {})
++        # a decoder registered in a private table (as an integrator would after a capture) is used, and only under the switch
++        table = {}
++        F.register_decoder(355, lambda p: {'type': 'e27-repair', 'ctx': ip.decode_item_operation(p)['ctx'], 'mode': 'npc',
++                                           'targets': [{'c': 1000, 's': 0, 'item': 999001}]}, table)
++        m = F.request_message(355, modify(0x10000002, 0x170, 1000, 0, 999001), table=table)
++        self.assertEqual(m['key'], 'ctx:268435458')
++        self.assertIsNone(F.request_message(355, modify(0x10000002, 0x170, 1000, 0, 999001), env=OFF, table=table))
++
++    def test_accepted_result_writes_condition_and_gil(self):
++        os.environ['OF_REPAIR'] = '1'
++        import inventory_flow as flow
++        b = Bridge()
++        b.inv_mirror = flow.InventoryMirror({'gil': 500, 'slots': [{'c': 1000, 's': 0, 'item': 999001, 'qty': 1, 'hq': False, 'cond': 12000}]})
++        self.assertTrue(F.on_rules(b, json.loads(GOLDEN)))
++        self.assertEqual([n for n, _, _ in b.ipc], ['UpdateInventorySlot', 'UpdateInventorySlot'])
++        (_, op1, p1), (_, op2, p2) = b.ipc
++        self.assertEqual((op1, op2), (835, 835))
++        self.assertEqual(len(p1), 64)
++        self.assertEqual(struct.unpack_from('<HHII', p1, 8), (1000, 0, 1, 999001))
++        self.assertEqual(struct.unpack_from('<H', p1, 0x22)[0], 30000)          # condition 100 %
++        self.assertEqual(struct.unpack_from('<HHII', p2, 8), (2000, 0, 450, 1))  # gil slot
++        self.assertEqual(b.inv_mirror.gil, 450)
++        self.assertEqual(b.inv_mirror.slots[(1000, 0)]['cond'], 30000)
++
++    def test_refused_result_sends_nothing(self):
++        os.environ['OF_REPAIR'] = '1'
++        import inventory_flow as flow
++        b = Bridge()
++        b.inv_mirror = flow.InventoryMirror({'gil': 500, 'slots': [{'c': 1000, 's': 0, 'item': 999001, 'qty': 1, 'cond': 12000}]})
++        self.assertTrue(F.on_rules(b, REFUSED))
++        self.assertEqual(b.ipc, [])
++        self.assertEqual((b.inv_mirror.gil, b.inv_mirror.slots[(1000, 0)]['cond']), (500, 12000))
++        self.assertFalse(F.on_rules(b, {'type': 'inv-loot'}))
++
++    def test_resend_refusal_sends_nothing(self):
++        os.environ['OF_REPAIR'] = '1'
++        b = Bridge()
++        F.on_rules(b, json.loads(GOLDEN))
++        F.on_rules(b, dict(json.loads(GOLDEN), accepted=False, reason='already-applied', changed=[], gil=None))   # the host's answer to a resend
++        self.assertEqual(len(b.ipc), 2)      # only the first (accepted) answer wrote slots; no stale values are resent
++
++    def test_keyless_request_is_left_to_the_host(self):
++        os.environ['OF_REPAIR'] = '1'
++        table = {}
++        F.register_decoder(355, lambda p: {'type': 'e27-repair', 'ctx': 0, 'mode': 'npc', 'targets': []}, table)
++        self.assertNotIn('key', F.request_message(355, bytes(48), table=table))
++
++    def test_golden_matches_csharp_checks(self):
++        if not os.path.exists(CS_CHECKS):
++            self.skipTest('src/Reimagined.OriginalFront/E27 not next to this tree')
++        with open(CS_CHECKS, encoding='utf-8') as fh:
++            text = fh.read()
++        start = text.index('public const string Golden = ')
++        body = text[start:text.index(';', start)]
++        import re
++        cs = ''.join(re.findall(r'"((?:[^"\\]|\\.)*)"', body)).replace('\\"', '"')
++        self.assertEqual(json.loads(cs), json.loads(GOLDEN))
++
++
++if __name__ == '__main__':
++    unittest.main()

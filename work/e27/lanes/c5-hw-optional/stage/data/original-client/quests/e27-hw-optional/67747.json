@@ -1,0 +1,205 @@
+{
+ "schema": "e27-hw-optional-definition/1",
+ "questId": 67747,
+ "name": "其名聖靈武器",
+ "nativeId": "JobRel100_02211",
+ "level": 60,
+ "genre": "聖靈武器",
+ "genreId": 87,
+ "category": "relic weapon chain",
+ "groups": [
+  "optional:heavensward",
+  "genre:87"
+ ],
+ "requirements": {
+  "categoryName": "騎士 武僧 戰士 龍騎士 吟遊詩人 白魔道士 黑魔道士 召喚士 學者 忍者 機工士 暗黑騎士 占星術師",
+  "categoryId": 107,
+  "startClassJobId": null,
+  "previous": [
+   67205
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "grandCompany": null,
+  "grandCompanyRank": null,
+  "evidence": "client-sheet"
+ },
+ "previousStatus": [
+  {
+   "id": 67205,
+   "name": "蒼天伊修加爾德",
+   "status": "hw-main-scenario"
+  }
+ ],
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1013713,
+  "name": "羅薇娜",
+  "territoryId": 478,
+  "levelRow": 5900430,
+  "position": [
+   -20.698,
+   211.345,
+   -28.267
+  ],
+  "exactInstance": false,
+  "evidence": "client-sheet (Quest.IssuerStart/IssuerLocation/TargetEnd -> Level)"
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1016135,
+  "name": "阿爾達希爾",
+  "territoryId": 402,
+  "levelRow": 6084431,
+  "position": [
+   -754.696,
+   -182.971,
+   -550.744
+  ],
+  "exactInstance": false,
+  "evidence": "client-sheet (Quest.IssuerStart/IssuerLocation/TargetEnd -> Level)"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "kinds": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1013713,
+     "name": "羅薇娜",
+     "placements": [
+      {
+       "territoryId": 478,
+       "levelRow": 5900430,
+       "position": [
+        -20.698,
+        211.345,
+        -28.267
+       ],
+       "exactInstance": false
+      }
+     ]
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "todos": [],
+   "interactions": [],
+   "scenes": [],
+   "journalText": "田園郡的羅薇娜正在準備回喪靈鐘。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "kinds": [
+    "talk"
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1016135,
+     "name": "阿爾達希爾",
+     "placements": [
+      {
+       "territoryId": 402,
+       "levelRow": 6084431,
+       "position": [
+        -754.696,
+        -182.971,
+        -550.744
+       ],
+       "exactInstance": false
+      }
+     ]
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "todos": [
+    {
+     "index": 0,
+     "text": "和螺旋港的阿爾達希爾對話",
+     "qty": 1
+    }
+   ],
+   "interactions": [],
+   "scenes": [],
+   "journalText": null
+  }
+ ],
+ "rewards": {
+  "gil": 1071,
+  "expFactor": 0,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "instances": [],
+ "questBattles": [],
+ "itemsUsed": [],
+ "cutscenes": [],
+ "capabilities": [],
+ "sceneMapFile": null,
+ "sceneSchema": 2,
+ "enabled": false,
+ "clientEvidenceComplete": false,
+ "sceneDispatch": {
+  "complete": true,
+  "basis": "structure",
+  "acceptScenes": [
+   0,
+   1
+  ],
+  "turnInScene": 2,
+  "unassignedScenes": [
+   3,
+   4,
+   5
+  ],
+  "noUnassignedContent": false,
+  "steps": [],
+  "source": "data/story/quests/scene-map.json (client-lua-static; the dispatch itself is server logic and is not in the client)"
+ },
+ "scriptKinds": {
+  "screen_image": [
+   2
+  ],
+  "spawn": [
+   1
+  ]
+ },
+ "pendingEffects": [],
+ "gates": [
+  "OPEN: no front scene plan (data/original-client/quests/scenes/67747.json) and no client evidence"
+ ],
+ "e27hwo": {
+  "lane": "c5-hw-optional",
+  "decision": "要改",
+  "sceneOnlyBlocked": false,
+  "registrable": false,
+  "blockerKinds": [
+   "scene-unassigned",
+   "territory-not-served"
+  ],
+  "blockers": [
+   "territory without NPC data in data/original-client/npcs: 402 魔大陸阿濟茲拉, 478 田園郡",
+   "scene-map.json noUnassignedContent=false: scenes [3, 4, 5] are not assigned to any step (a content scene with no known trigger)"
+  ],
+  "territories": [
+   402,
+   478
+  ],
+  "closedCapabilities": [],
+  "unservedTerritories": [
+   402,
+   478
+  ],
+  "needsTestGrant": [
+   67205
+  ],
+  "frontScenePlan": false,
+  "sourceRule": "Codex hw-base/optional-quests list (clue) re-derived from the Quest sheet; rules = lane x-hw-3"
+ }
+}

@@ -13,18 +13,24 @@ def run(name,qid,fn):
 def it(o,seq,aid):
     s=[s for s in o['steps'] if s['seq']==seq][0]; return [i for i in s['interactions'] if i['actorId']==aid][0]
 def m1(o): i=it(o,5,1010618); i['headScene']=24; i['playPlan'][0]['scene']=24
-def m2(o): it(o,5,1002310)['actorName']='可可比格'
-def m3(o): it(o,4,1006203)['startsQuestBattle']['questBattleId']=14
+def m2(o): it(o,2,1009282)['actorName']='陽山'
+def m3(o): it(o,2,1009282)['startsQuestBattle']['questBattleId']=90
 def m4(o): it(o,4,1010218)['e27Basis']['branch']='SEQ_4/ACTOR6'
 def m5(o): o['gates']=[]
 def m6(o): o['name']='X'
 def m7(o): [s for s in o['steps'] if s['seq']==1][0]['interactions'][0]['headScene']=99
-def m8(o): it(o,3,1002998)['e27Basis']['expect'][0]['qb']=58
-def m9(o): it(o,5,1008277)['e27Basis']['expect'][0]['speaker']='KUPTAKAPA'
+def m8(o): it(o,2,1009282)['e27Basis']['expect'][0]['qb']=88
+def m9(o): it(o,2,1001029)['e27Basis']['expect'][0]['speaker']='MINFILIA'
 def m10(o): o['selection']['slice_ids'][0]=65611
 def m11(o): o['open'][0]['candidates']['724'].append(650)
 def m12(o): o['capabilities']=['cutscene']; o['gates']=[]
-def m13(o): it(o,3,1002646)['playPlan'].append({'scene':19,'playAfter':11,'when':None})
-run('headscene',65751,m1); run('name',65888,m2); run('qbid',69398,m3); run('branch',65680,m4)
-run('gates',65751,m5); run('qname',66005,m6); run('unlogged',66260,m7); run('expectqb',66260,m8)
-run('speaker',66726,m9); run('selection',None,m10); run('candidate',None,m11); run('opened',66005,m12); run('conflict',66005,m13)
+def m13(o): it(o,2,2001690)['playPlan'].append({'scene':10,'playAfter':7,'when':None})
+def m14(o): o['tiling']['66412'][2][1]=[3,2]
+def m15(o): s=[s for s in o['steps'] if s['seq']==3][0]; s['kills'][1]['eventEnemy']['levelRow']=4260926
+def m16(o): s=[s for s in o['steps'] if s['seq']==3][0]; s['kills'][0]['bnpcNameId']=39
+def m17(o): o['gates']=o['gates'][1:]
+def m18(o): it(o,4,1006349)['playPlan'][0]['scene']=38; it(o,4,1006349)['headScene']=38
+run('headscene',65751,m1); run('name',66992,m2); run('qbid',66992,m3); run('branch',65680,m4)
+run('gates-empty',66412,m5); run('qname',66047,m6); run('unlogged',66047,m7); run('expectqb',66992,m8)
+run('speaker',66047,m9); run('selection',None,m10); run('candidate',None,m11); run('opened',66412,m12); run('conflict',66047,m13)
+run('tiling',None,m14); run('killlevel',65991,m15); run('killname',65991,m16); run('gate-dropped',65680,m17); run('unit',66412,m18)

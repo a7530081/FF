@@ -1,0 +1,411 @@
+{
+ "questId": 65654,
+ "name": "「行商」的執照",
+ "nativeId": "SubSea008_00118",
+ "level": 1,
+ "genre": "支線任務：拉諾西亞",
+ "groups": [
+  "side:side"
+ ],
+ "requirements": {
+  "categoryName": "所有職業",
+  "categoryId": 1,
+  "startClassJobId": null,
+  "previous": [],
+  "previousJoin": "all",
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1000916,
+  "name": "莫丁",
+  "territoryId": 128,
+  "levelRow": 4097322,
+  "position": [
+   1.779,
+   44.0,
+   -164.205
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1000915,
+  "name": "卡爾瓦蘭",
+  "territoryId": 128,
+  "levelRow": 4055708,
+  "position": [
+   18.387,
+   47.593,
+   -162.097
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1000916,
+     "name": "莫丁",
+     "territoryId": 128,
+     "levelRow": 4097322,
+     "position": [
+      1.779,
+      44.0,
+      -164.205
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": true,
+     "accepted": true,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1000916,
+     "actorName": "莫丁",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "七賢堂的莫丁想讓冒險者去和某人密談。"
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1000915,
+     "name": "卡爾瓦蘭",
+     "territoryId": 128,
+     "levelRow": 4055708,
+     "position": [
+      18.387,
+      47.593,
+      -162.097
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "text": "和卡爾瓦蘭對話",
+     "qty": 1,
+     "counter": null,
+     "counterMax": null
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 2,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1000915,
+     "actorName": "卡爾瓦蘭",
+     "trigger": "talk",
+     "headScene": 2,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "七賢堂的莫丁將百鬼夜行的首領介紹給了冒險者，百鬼夜行是利姆薩・羅敏薩的三大海盜團之一。去和店裡陽台上的首領卡爾瓦蘭對話。"
+  },
+  {
+   "seq": 2,
+   "type": "deliver-item",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1000938,
+     "name": "金奈德",
+     "territoryId": 128,
+     "levelRow": 1673103,
+     "position": [
+      -4.652,
+      45.018,
+      -241.815
+     ],
+     "evidence": "client-sheet"
+    },
+    {
+     "enpcBaseId": 1000947,
+     "name": "林格薩斯",
+     "territoryId": 128,
+     "levelRow": 1673087,
+     "position": [
+      -54.643,
+      43.992,
+      -151.202
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 1,
+     "text": "將香料試用品交給金奈德",
+     "qty": 1,
+     "counter": null,
+     "counterMax": null
+    },
+    {
+     "index": 2,
+     "text": "將香料試用品交給林格薩斯",
+     "qty": 1,
+     "counter": null,
+     "counterMax": null
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 1000938,
+     "actorName": "金奈德",
+     "trigger": "talk",
+     "headScene": 3,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 3,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 4,
+       "playAfter": 3,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": true,
+     "tradeItems": [
+      {
+       "define": "ITEM0",
+       "eventItemId": 2000451,
+       "name": "七賢堂小包"
+      }
+     ],
+     "startsQuestBattle": null,
+     "completesStep": true
+    },
+    {
+     "actorId": 1000947,
+     "actorName": "林格薩斯",
+     "trigger": "talk",
+     "headScene": 5,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 5,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 6,
+       "playAfter": 5,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": true,
+     "tradeItems": [
+      {
+       "define": "ITEM0",
+       "eventItemId": 2000451,
+       "name": "七賢堂小包"
+      }
+     ],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "接受了七賢堂陽台上的卡爾瓦蘭的委託，去分發七賢堂小包。將小包交給珊瑚塔裡的金奈德和俾斯麥餐廳的總廚師長林格薩斯。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1000915,
+     "name": "卡爾瓦蘭",
+     "territoryId": 128,
+     "levelRow": 4055708,
+     "position": [
+      18.387,
+      47.593,
+      -162.097
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 3,
+     "text": "和卡爾瓦蘭對話",
+     "qty": 0,
+     "counter": null,
+     "counterMax": null
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 7,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "completed": true
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1000915,
+     "actorName": "卡爾瓦蘭",
+     "trigger": "talk",
+     "headScene": 7,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 7,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "分發完了七賢堂小包。向七賢堂陽台上的卡爾瓦蘭報告。"
+  }
+ ],
+ "rewards": {
+  "gil": 110,
+  "expFactor": 50,
+  "expAmount": 50,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet",
+  "expAmountLabel": "INFERRED: floor(ExpFactor*ScaledQuestXP(Lq)*QuestExpModifier(Lq)/100), tables data/original-client/quests/quest-exp.json (community formula shape over TC ParamGrow columns), Lq=ClassJobLevel[0]=1"
+ },
+ "sceneDispatch": "inferred",
+ "clientEvidenceComplete": false,
+ "routeOrder": null,
+ "questBattles": [],
+ "instances": [],
+ "capabilities": [
+  "hand-over"
+ ],
+ "tier": "C",
+ "sceneMapFile": "e27-side-lanoscea/scenes/65654.json",
+ "sceneSchema": 2,
+ "gates": [
+  "e27 side-lanoscea: HAND-OVER-SHAPE: step 2: 2 hand-over interaction(s), [1, 1] event item(s); served shape is exactly one event-item trade; inventory-item or multi-NPC hand-over is not served"
+ ],
+ "e27SideLanoscea": {
+  "schema": "e27-side-lanoscea-definition/1",
+  "lane": "side-lanoscea",
+  "kind": "side",
+  "hub": {
+   "territoryId": 128,
+   "territoryName": "利姆薩・羅敏薩上層甲板",
+   "placeName": "利姆薩・羅敏薩",
+   "label": "MEASURED: issuer territory = Level sheet row of the issuer ENpc (data/story/quests-index.json); placeName = Quest.PlaceName, verbatim"
+  },
+  "status": "conditional",
+  "blockers": [
+   {
+    "code": "HAND-OVER-SHAPE",
+    "text": "step 2: 2 hand-over interaction(s), [1, 1] event item(s); served shape is exactly one event-item trade; inventory-item or multi-NPC hand-over is not served",
+    "label": "INFERRED"
+   }
+  ],
+  "previous": [],
+  "previousJoin": "all",
+  "rewardsSheet": {
+   "gil": 110,
+   "expFactor": 50,
+   "expFactorLabel": "MEASURED client-sheet Quest.ExpFactor",
+   "expOriginal": 50,
+   "expOriginalLabel": "INFERRED: floor(ExpFactor*ScaledQuestXP(Lq)*QuestExpModifier(Lq)/100), tables data/original-client/quests/quest-exp.json (community formula shape over TC ParamGrow columns), Lq=ClassJobLevel[0]=1",
+   "items": [],
+   "optionalItems": [],
+   "itemRewardType": 1,
+   "label": "MEASURED client-sheet Quest GilReward / Reward[n] / ItemCountReward[n] / OptionalItemReward[n]; item names via Item sheet"
+  },
+  "sheetColumnsNonZero": {
+   "ItemRewardType": 1
+  },
+  "classJobCategory": {
+   "id": 1,
+   "name": "所有職業"
+  },
+  "sceneMapLabel": "INFERRED: lane-scenes mapper (validated on MSQ/class only) run on this quest; no client observation",
+  "inventoryRow": {
+   "genre": "支線任務：拉諾西亞",
+   "section": "支線任務",
+   "category": "拉諾西亞支線任務"
+  }
+ }
+}

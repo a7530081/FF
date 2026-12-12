@@ -1,0 +1,1376 @@
+{
+ "questId": 67111,
+ "name": "看不見的防衛線",
+ "nativeId": "SubPst015_01575",
+ "level": 50,
+ "genre": "郵差莫古利",
+ "groups": [
+  "side:moogle-delivery"
+ ],
+ "requirements": {
+  "categoryName": "戰鬥精英 魔法導師",
+  "categoryId": 34,
+  "startClassJobId": null,
+  "previous": [],
+  "previousJoin": "all",
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1009153,
+  "name": "郵差莫古利前輩",
+  "territoryId": 129,
+  "levelRow": 4742821,
+  "position": [
+   -39.096,
+   20.0,
+   5.433
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1006406,
+  "name": "密亞・莫爾柯特",
+  "territoryId": 154,
+  "levelRow": 4257001,
+  "position": [
+   63.185,
+   -13.36,
+   140.918
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1009153,
+     "name": "郵差莫古利前輩",
+     "territoryId": 129,
+     "levelRow": 4742821,
+     "position": [
+      -39.096,
+      20.0,
+      5.433
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 1,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1009153,
+     "actorName": "郵差莫古利前輩",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "郵差莫古利前輩有封送往北部林區的信要交給冒險者。"
+  },
+  {
+   "seq": 1,
+   "type": "deliver-item",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1006406,
+     "name": "密亞・莫爾柯特",
+     "territoryId": 154,
+     "levelRow": 4257001,
+     "position": [
+      63.185,
+      -13.36,
+      140.918
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "text": "將信交給歐金尼亞哨塔的密亞・莫爾柯特",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 1006406,
+     "actorName": "密亞・莫爾柯特",
+     "trigger": "talk",
+     "headScene": 2,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 3,
+       "playAfter": 2,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": true,
+     "tradeItems": [
+      {
+       "define": "ITEM0",
+       "eventItemId": 2001499,
+       "name": "給密亞・莫爾柯特的信"
+      }
+     ],
+     "startsQuestBattle": null,
+     "completesStep": true
+    },
+    {
+     "actorId": 1009153,
+     "actorName": "郵差莫古利前輩",
+     "trigger": "talk",
+     "headScene": 4,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 4,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "接受了郵差莫古利前輩的委託，前去送信。前往北部林區的歐金尼亞哨塔，將信交給白羊師團長密亞・莫爾柯特。"
+  },
+  {
+   "seq": 2,
+   "type": "kill",
+   "targetEnpc": [],
+   "todos": [
+    {
+     "index": 1,
+     "text": "在私語巨木幫助搜索中的神勇隊隊員",
+     "qty": 2,
+     "counter": null,
+     "counterMax": null
+    }
+   ],
+   "kills": [
+    {
+     "bnpcNameId": null,
+     "name": null,
+     "qty": 0,
+     "qtySource": "script counter max (Lua GetTodoArgs)",
+     "todoIndex": 255,
+     "counter": null,
+     "eventEnemy": {
+      "levelRow": 5097997,
+      "placement": {
+       "levelId": 5097997,
+       "territoryId": 154,
+       "mapId": 7,
+       "position": [
+        324.819,
+        -5.639,
+        267.812
+       ],
+       "yaw": 1.215,
+       "radius": 6.0,
+       "levelType": 9,
+       "object": 3556,
+       "eventId": 0
+      },
+      "evidence": "client-sheet listener (ToDo 255) + Level row"
+     },
+     "bnpcBaseId": 3556,
+     "nameEvidence": "unknown",
+     "spawnTerritories": []
+    },
+    {
+     "bnpcNameId": null,
+     "name": null,
+     "qty": 0,
+     "qtySource": "script counter max (Lua GetTodoArgs)",
+     "todoIndex": 255,
+     "counter": null,
+     "eventEnemy": {
+      "levelRow": 5097998,
+      "placement": {
+       "levelId": 5097998,
+       "territoryId": 154,
+       "mapId": 7,
+       "position": [
+        328.98,
+        -4.774,
+        262.684
+       ],
+       "yaw": 0.6679,
+       "radius": 6.0,
+       "levelType": 9,
+       "object": 3557,
+       "eventId": 0
+      },
+      "evidence": "client-sheet listener (ToDo 255) + Level row"
+     },
+     "bnpcBaseId": 3557,
+     "nameEvidence": "unknown",
+     "spawnTerritories": []
+    }
+   ],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 2004878,
+     "actorName": null,
+     "trigger": "interact-eobj",
+     "headScene": 5,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 5,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1006406,
+     "actorName": "密亞・莫爾柯特",
+     "trigger": "talk",
+     "headScene": 10,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 10,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1010406,
+     "actorName": "鳥人族的兵卒",
+     "trigger": "talk",
+     "headScene": 11,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 11,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [
+    {
+     "eobjId": 2004878,
+     "name": null,
+     "territoryId": null,
+     "levelRow": null,
+     "position": null,
+     "radius": null,
+     "evidence": "unknown"
+    }
+   ],
+   "areaRows": [],
+   "journalText": "將信交給了密亞・莫爾柯特。據她所說，寄信人菲洛塔和菲洛塔的孫子失蹤了。為了協助搜索，前往北部林區的私語巨木，和搜索中的神勇隊隊員會合，如果出現敵人就幫忙討伐。"
+  },
+  {
+   "seq": 3,
+   "type": "investigate",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1010405,
+     "name": "搜索中的神勇隊隊員",
+     "territoryId": 154,
+     "levelRow": 5097940,
+     "position": [
+      334.737,
+      -6.119,
+      270.771
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 2,
+     "text": "和搜索中的神勇隊隊員對話",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 1010405,
+     "actorName": "搜索中的神勇隊隊員",
+     "trigger": "talk",
+     "headScene": 13,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 13,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    },
+    {
+     "actorId": 1006406,
+     "actorName": "密亞・莫爾柯特",
+     "trigger": "talk",
+     "headScene": 14,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 14,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [
+    {
+     "todoIndex": 2,
+     "rows": [
+      {
+       "levelId": 5097940,
+       "territoryId": 154,
+       "position": [
+        334.737,
+        -6.119,
+        270.771
+       ],
+       "radius": 1.0,
+       "levelType": 8,
+       "object": 1010405
+      }
+     ]
+    }
+   ],
+   "journalText": "幫搜索中的神勇隊隊員討伐了出現的鳥人族。和私語巨木的搜索中的神勇隊隊員對話。"
+  },
+  {
+   "seq": 4,
+   "type": "talk",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1010407,
+     "name": "鳥人族的兵長",
+     "territoryId": null,
+     "levelRow": null,
+     "position": null,
+     "evidence": "INFERRED"
+    }
+   ],
+   "todos": [
+    {
+     "index": 3,
+     "text": "在私語巨木尋找鳥人族的同伴",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 1010407,
+     "actorName": "鳥人族的兵長",
+     "trigger": "talk",
+     "headScene": 16,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 16,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1006406,
+     "actorName": "密亞・莫爾柯特",
+     "trigger": "talk",
+     "headScene": 17,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 17,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "正要和搜索中的神勇隊隊員說話的時候，出現了新的鳥人族。但被恰巧趕到的密亞・莫爾柯特的威名嚇倒，鳥人便提議如果能放過自己的話，就讓自己的同伴去幫忙尋找菲洛塔和她的孫子。前往私語巨木的西北邊，尋找鳥人族的同伴。"
+  },
+  {
+   "seq": 5,
+   "type": "talk",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1010408,
+     "name": "菲洛塔",
+     "territoryId": null,
+     "levelRow": null,
+     "position": null,
+     "evidence": "INFERRED"
+    }
+   ],
+   "todos": [
+    {
+     "index": 4,
+     "text": "在秋瓜浮村東南邊尋找菲洛塔",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 1010408,
+     "actorName": "菲洛塔",
+     "trigger": "talk",
+     "headScene": 18,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 18,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1006406,
+     "actorName": "密亞・莫爾柯特",
+     "trigger": "talk",
+     "headScene": 19,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 19,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "與鳥人族的兵長進行了接觸。兵長說他們已經將菲洛塔和她的孫子捕獲以作為人質，並向白羊師團正式地提出停戰協議。前往北部林區秋瓜浮村的東南邊，尋找被獨自釋放的老婦人菲洛塔。"
+  },
+  {
+   "seq": 6,
+   "type": "talk",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1006406,
+     "name": "密亞・莫爾柯特",
+     "territoryId": 154,
+     "levelRow": 4257001,
+     "position": [
+      63.185,
+      -13.36,
+      140.918
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 5,
+     "text": "向密亞・莫爾柯特報告",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 20,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1006406,
+     "actorName": "密亞・莫爾柯特",
+     "trigger": "talk",
+     "headScene": 20,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 20,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "發現了菲洛塔。據她所說，鳥人族的兵長確實把她的孫子作為了人質。代替菲洛塔前往歐金尼亞哨塔，請求密亞・莫爾柯特救出人質。"
+  },
+  {
+   "seq": 7,
+   "type": "talk",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1010409,
+     "name": "菲洛塔",
+     "territoryId": 154,
+     "levelRow": 5098060,
+     "position": [
+      -20.277,
+      -34.656,
+      172.155
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 6,
+     "text": "和浮栓亭的菲洛塔對話",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 1010409,
+     "actorName": "菲洛塔",
+     "trigger": "talk",
+     "headScene": 21,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 21,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    },
+    {
+     "actorId": 1006406,
+     "actorName": "密亞・莫爾柯特",
+     "trigger": "talk",
+     "headScene": 22,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 22,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "請求了密亞・莫爾柯特救出人質。據她所說，菲洛塔是已故上上代師團長的母親，而人質則是上上代師團長的兒子。密亞・莫爾柯特以師團名譽發誓要安全救出人質，將她的決心告訴在秋瓜浮村的浮栓亭裡等待的菲洛塔。"
+  },
+  {
+   "seq": 8,
+   "type": "talk",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1006406,
+     "name": "密亞・莫爾柯特",
+     "territoryId": 154,
+     "levelRow": 4257001,
+     "position": [
+      63.185,
+      -13.36,
+      140.918
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 7,
+     "text": "向密亞・莫爾柯特報告",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 1006406,
+     "actorName": "密亞・莫爾柯特",
+     "trigger": "talk",
+     "headScene": 23,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 23,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    },
+    {
+     "actorId": 1010409,
+     "actorName": "菲洛塔",
+     "trigger": "talk",
+     "headScene": 24,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 24,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "和菲洛塔進行了交談。菲洛塔很擔心密亞・莫爾柯特會過於擔心人質的安全而貿然行動。將菲洛塔的憂慮告訴歐金尼亞哨塔的密亞・莫爾柯特。"
+  },
+  {
+   "seq": 9,
+   "type": "talk",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1010410,
+     "name": "菲洛塔的孫子",
+     "territoryId": null,
+     "levelRow": null,
+     "position": null,
+     "evidence": "INFERRED"
+    }
+   ],
+   "todos": [
+    {
+     "index": 8,
+     "text": "在榮耀溪的北邊尋找菲洛塔的孫子",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 1010410,
+     "actorName": "菲洛塔的孫子",
+     "trigger": "talk",
+     "headScene": 25,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 25,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1006406,
+     "actorName": "密亞・莫爾柯特",
+     "trigger": "talk",
+     "headScene": 26,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 26,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1010411,
+     "actorName": "執行任務的神勇隊隊員",
+     "trigger": "talk",
+     "headScene": 27,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 27,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1010409,
+     "actorName": "菲洛塔",
+     "trigger": "talk",
+     "headScene": 28,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 28,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "向密亞・莫爾柯特報告完畢。面對持有人質的鳥人族，白羊師團無計可施，只得任他們在地盤內肆意走動。在報告時，得知鳥人族已達成目標，並釋放了人質。前往北部林區的榮耀溪北邊，尋找菲洛塔的孫子。"
+  },
+  {
+   "seq": 10,
+   "type": "talk",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1010509,
+     "name": "執行任務的神勇隊隊員",
+     "territoryId": 154,
+     "levelRow": 5100494,
+     "position": [
+      63.383,
+      -13.485,
+      141.868
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 9,
+     "text": "在歐金尼亞哨塔與執行任務的神勇隊隊員會合",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 1010509,
+     "actorName": "執行任務的神勇隊隊員",
+     "trigger": "talk",
+     "headScene": 29,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 29,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    },
+    {
+     "actorId": 1010415,
+     "actorName": "菲洛塔的孫子",
+     "trigger": "talk",
+     "headScene": 30,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 30,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1006406,
+     "actorName": "密亞・莫爾柯特",
+     "trigger": "talk",
+     "headScene": 31,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 31,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1010409,
+     "actorName": "菲洛塔",
+     "trigger": "talk",
+     "headScene": 32,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 32,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "發現了菲洛塔的孫子。據他所說，這伙鳥人族是為了尋找雛鳥的救援隊，他們的目的並不是入侵。與執行任務的神勇隊隊員會合，他將男孩送回安全的地方，並將這個新情報報告給密亞・莫爾柯特。前往歐金尼亞哨塔，再次和執行任務的神勇隊隊員會合。"
+  },
+  {
+   "seq": 11,
+   "type": "talk",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1010409,
+     "name": "菲洛塔",
+     "territoryId": 154,
+     "levelRow": 5098060,
+     "position": [
+      -20.277,
+      -34.656,
+      172.155
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 10,
+     "text": "和菲洛塔對話",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 1010409,
+     "actorName": "菲洛塔",
+     "trigger": "talk",
+     "headScene": 33,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 33,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    },
+    {
+     "actorId": 1010509,
+     "actorName": "執行任務的神勇隊隊員",
+     "trigger": "talk",
+     "headScene": 34,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 34,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1010415,
+     "actorName": "菲洛塔的孫子",
+     "trigger": "talk",
+     "headScene": 35,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 35,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1006406,
+     "actorName": "密亞・莫爾柯特",
+     "trigger": "talk",
+     "headScene": 36,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 36,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "在歐金尼亞哨塔與執行任務的神勇隊隊員會合了。密亞・莫爾柯特想要追擊釋放了人質的鳥人族一夥。執行任務的神勇隊隊員告訴團長，敵人是帶著雛鳥的救援隊，而反對追擊。前往浮栓亭，將這件事告訴菲洛塔，她是唯一能阻止密亞・莫爾柯特的人。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1006406,
+     "name": "密亞・莫爾柯特",
+     "territoryId": 154,
+     "levelRow": 4257001,
+     "position": [
+      63.185,
+      -13.36,
+      140.918
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 11,
+     "text": "和密亞・莫爾柯特對話",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 1006406,
+     "actorName": "密亞・莫爾柯特",
+     "trigger": "talk",
+     "headScene": 37,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 37,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    },
+    {
+     "actorId": 1010509,
+     "actorName": "執行任務的神勇隊隊員",
+     "trigger": "talk",
+     "headScene": 38,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 38,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1010415,
+     "actorName": "菲洛塔的孫子",
+     "trigger": "talk",
+     "headScene": 39,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 39,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "和菲洛塔進行了交談。她決定去說服密亞・莫爾柯特。在菲洛塔到達之前，先去歐金尼亞哨塔拖住密亞・莫爾柯特。"
+  }
+ ],
+ "rewards": {
+  "gil": 799,
+  "expFactor": 0,
+  "expAmount": 0,
+  "items": [],
+  "optionalItems": [
+   {
+    "itemId": 4748,
+    "name": "鳳梨汁",
+    "count": 3
+   },
+   {
+    "itemId": 4656,
+    "name": "碧企鵝蛋捲",
+    "count": 3
+   },
+   {
+    "itemId": 4725,
+    "name": "羅蘭莓乳酪蛋糕",
+    "count": 3
+   },
+   {
+    "itemId": 4679,
+    "name": "澤梅爾家風味焗菜",
+    "count": 3
+   },
+   {
+    "itemId": 5824,
+    "name": "亞拉戈銅幣",
+    "count": 3
+   }
+  ],
+  "systemRewards": [],
+  "evidence": "client-sheet",
+  "expAmountLabel": "INFERRED: floor(ExpFactor*ScaledQuestXP(Lq)*QuestExpModifier(Lq)/100), tables data/original-client/quests/quest-exp.json (community formula shape over TC ParamGrow columns), Lq=ClassJobLevel[0]=50"
+ },
+ "sceneDispatch": "inferred",
+ "clientEvidenceComplete": false,
+ "routeOrder": null,
+ "questBattles": [],
+ "instances": [],
+ "capabilities": [
+  "eobj-interact",
+  "event-enemies",
+  "hand-over"
+ ],
+ "tier": "C",
+ "sceneMapFile": "scenes/67111.json",
+ "sceneSchema": 2,
+ "gates": [
+  "steps [4, 5, 9] have no scene mapping",
+  "steps [3, 7, 10, 11] are mapped by order alone (order-dp): measure in the client first",
+  "kill target BNpcBase 3556 has no BNpcName",
+  "kill target BNpcBase 3557 has no BNpcName"
+ ],
+ "e27SideLanoscea": {
+  "schema": "e27-side-lanoscea-definition/1",
+  "lane": "side-lanoscea",
+  "kind": "moogle-delivery",
+  "hub": {
+   "territoryId": 129,
+   "territoryName": "利姆薩・羅敏薩下層甲板",
+   "placeName": "利姆薩・羅敏薩",
+   "label": "MEASURED: issuer territory = Level sheet row of the issuer ENpc (data/story/quests-index.json); placeName = Quest.PlaceName, verbatim"
+  },
+  "status": "closed",
+  "blockers": [
+   {
+    "code": "SCENE-MAP",
+    "text": "steps [4, 5, 9] have no scene mapping",
+    "label": "MEASURED (e25d gate over this lane's records)"
+   },
+   {
+    "code": "SCENE-ORDER-DP",
+    "text": "steps [3, 7, 10, 11] are mapped by order alone (order-dp): measure in the client first",
+    "label": "MEASURED (e25d gate over this lane's records)"
+   },
+   {
+    "code": "NAME",
+    "text": "kill target BNpcBase 3556 has no BNpcName",
+    "label": "MEASURED (e25d gate over this lane's records)"
+   },
+   {
+    "code": "NAME",
+    "text": "kill target BNpcBase 3557 has no BNpcName",
+    "label": "MEASURED (e25d gate over this lane's records)"
+   },
+   {
+    "code": "CAP-UNSERVED",
+    "text": "capability eobj-interact is not in FrontServedCapabilities",
+    "label": "MEASURED ClientQuests.cs"
+   },
+   {
+    "code": "CAP-UNSERVED",
+    "text": "capability event-enemies is not in FrontServedCapabilities",
+    "label": "MEASURED ClientQuests.cs"
+   },
+   {
+    "code": "DELIVERY-QUEST",
+    "text": "Quest.DeliveryQuest=18 (moogle delivery): not served",
+    "label": "MEASURED client-sheet"
+   },
+   {
+    "code": "KIND-SYSTEM",
+    "text": "kind moogle-delivery (genre 郵差莫古利) belongs to a system the route does not serve",
+    "label": "INFERRED"
+   }
+  ],
+  "previous": [],
+  "previousJoin": "all",
+  "rewardsSheet": {
+   "gil": 799,
+   "expFactor": 0,
+   "expFactorLabel": "MEASURED client-sheet Quest.ExpFactor",
+   "expOriginal": 0,
+   "expOriginalLabel": "INFERRED: floor(ExpFactor*ScaledQuestXP(Lq)*QuestExpModifier(Lq)/100), tables data/original-client/quests/quest-exp.json (community formula shape over TC ParamGrow columns), Lq=ClassJobLevel[0]=50",
+   "items": [],
+   "optionalItems": [
+    {
+     "itemId": 4748,
+     "name": "鳳梨汁",
+     "count": 3,
+     "stain": 0,
+     "label": "client-sheet",
+     "choice": true
+    },
+    {
+     "itemId": 4656,
+     "name": "碧企鵝蛋捲",
+     "count": 3,
+     "stain": 0,
+     "label": "client-sheet",
+     "choice": true
+    },
+    {
+     "itemId": 4725,
+     "name": "羅蘭莓乳酪蛋糕",
+     "count": 3,
+     "stain": 0,
+     "label": "client-sheet",
+     "choice": true
+    },
+    {
+     "itemId": 4679,
+     "name": "澤梅爾家風味焗菜",
+     "count": 3,
+     "stain": 0,
+     "label": "client-sheet",
+     "choice": true
+    },
+    {
+     "itemId": 5824,
+     "name": "亞拉戈銅幣",
+     "count": 3,
+     "stain": 0,
+     "label": "client-sheet",
+     "choice": true
+    }
+   ],
+   "itemRewardType": 1,
+   "label": "MEASURED client-sheet Quest GilReward / Reward[n] / ItemCountReward[n] / OptionalItemReward[n]; item names via Item sheet"
+  },
+  "sheetColumnsNonZero": {
+   "DeliveryQuest": 18,
+   "ItemRewardType": 1
+  },
+  "classJobCategory": {
+   "id": 34,
+   "name": "戰鬥精英 魔法導師"
+  },
+  "sceneMapLabel": "INFERRED: lane-scenes mapper (validated on MSQ/class only) run on this quest; no client observation",
+  "inventoryRow": {
+   "genre": "郵差莫古利",
+   "section": "支線任務",
+   "category": "支線劇情任務"
+  }
+ }
+}

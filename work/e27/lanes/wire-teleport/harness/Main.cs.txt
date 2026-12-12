@@ -1,0 +1,13 @@
+// Scratch-only harness entry (copy to <scratch>/harness/Main.cs). Args: <travel data dir>
+using Reimagined.OriginalFront.E27;
+using Reimagined.Runs;
+
+var cat = TravelCatalog.Load(args[0]);
+var fail = TeleportWire.SelfCheck(cat);
+Environment.SetEnvironmentVariable(TeleportWire.Switch, null);
+if (TeleportWire.Attach(cat) is not null) fail.Add("Attach must be null with the switch unset");
+Environment.SetEnvironmentVariable(TeleportWire.Switch, "1");
+if (TeleportWire.Attach(cat, Console.WriteLine) is null) fail.Add("Attach must work with the switch set");
+foreach (var f in fail) Console.WriteLine("FAIL " + f);
+Console.WriteLine(fail.Count == 0 ? $"PASS TeleportWire.SelfCheck ({cat.Aetherytes.Count} rows)" : $"FAILED {fail.Count}");
+return fail.Count == 0 ? 0 : 1;

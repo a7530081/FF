@@ -1,0 +1,14 @@
+using System.Text.Json.Nodes;
+using Reimagined.OriginalFront;
+// scratch driver: in-process Bridge (no socket), project data read from argv[0], state in argv[1]
+var mode = args[2];
+if (mode == "on") Environment.SetEnvironmentVariable("OF_CRAFT", "1"); else Environment.SetEnvironmentVariable("OF_CRAFT", null);
+var a = Args.Parse(["--project-root", args[0], "--port", "0", "--state", args[1], "--territory", "140", "--no-auto-engage"]);
+using var b = new Bridge(a);
+b.Load();
+b.Handle(new JsonObject { ["type"] = "hello" });
+b.Drain();
+b.Handle(new JsonObject { ["type"] = "craft-sync" });
+b.Handle(new JsonObject { ["type"] = "craft-op", ["ctx"] = 7L, ["op"] = "start", ["recipeId"] = 1, ["success"] = true });
+b.Handle(new JsonObject { ["type"] = "craft-op", ["ctx"] = 8L, ["op"] = "complete", ["attempt"] = 1 });
+foreach (var l in b.Drain()) Console.WriteLine("OUT " + l);

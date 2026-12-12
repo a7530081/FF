@@ -1,0 +1,651 @@
+{
+ "schema": "e27-gap-data-6-quest/1",
+ "questId": 66211,
+ "name": "挑戰沙斯塔夏之人",
+ "nativeId": "ManFst203_00675",
+ "kind": "other",
+ "statusReason": "not an MSQ or class/job quest (groups ['unlock:dungeon-unlock'])；issuer has no placement；receiver has no placement",
+ "baseDefinition": "data/original-client/quests/definitions-e25d.json",
+ "baseDefinitionSha256": "8a24bffb902da5d03b371431246bb003ce15bbabe50e5aeac1e2ab990dc772da",
+ "closed": true,
+ "closedBecause": {
+  "capabilities": [
+   "instance-duty"
+  ],
+  "remainingGates": [
+   "not an MSQ or class/job quest (groups ['unlock:dungeon-unlock'])",
+   "retired variant (issuer ENpc 1034221 has no name and no Level row; ToDo asks to abandon and re-accept): never offer"
+  ]
+ },
+ "gatesRemoved": [
+  "issuer has no placement",
+  "receiver has no placement"
+ ],
+ "gatesAdded": [
+  "retired variant (issuer ENpc 1034221 has no name and no Level row; ToDo asks to abandon and re-accept): never offer"
+ ],
+ "resolutions": [
+  {
+   "gate": "issuer has no placement",
+   "status": "RESOLVED",
+   "datum": "no issuer placement exists: the row is a retired variant. Issuer ENpc 1034221 has an empty ENpcResident name and no Level row; the ToDo text tells the player to abandon it and re-accept from 沉溺海豚亭的巴德龍. Never offer it (gate kept in that form)",
+   "evidence": [
+    {
+     "label": "MEASURED",
+     "ref": "exd quest/006/ManFst203_00675 row 24 (TODO_00) '本任務已經過調整 建議放棄本任務…重新領取'"
+    },
+    {
+     "label": "MEASURED",
+     "ref": "exd ENpcResident 1034221 Column0 empty; no exd Level row has Object 1034221 (checker reads the whole sheet)"
+    },
+    {
+     "label": "MEASURED",
+     "ref": "exd Quest: rows 65781 and 66211 share the name 挑戰沙斯塔夏之人; definitions-e25d 65781 issuer 巴德龍 1000972 (successor)"
+    }
+   ]
+  },
+  {
+   "gate": "receiver has no placement",
+   "status": "RESOLVED",
+   "datum": "receiver 巴德龍 1000972 -> Level 1673081, territory 128",
+   "evidence": [
+    {
+     "label": "MEASURED",
+     "ref": "exd Level row 1673081: Column5 Object 1000972, Column8 territory 128, Column9 type 8; the only Level row with that Object"
+    }
+   ]
+  }
+ ],
+ "edits": [],
+ "definition": {
+  "questId": 66211,
+  "name": "挑戰沙斯塔夏之人",
+  "nativeId": "ManFst203_00675",
+  "level": 15,
+  "genre": "",
+  "groups": [
+   "unlock:dungeon-unlock"
+  ],
+  "requirements": {
+   "categoryName": "所有（除設限特職）",
+   "categoryId": 130,
+   "startClassJobId": null,
+   "previous": [
+    66209,
+    66210
+   ],
+   "previousJoin": "any",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1034221,
+   "name": "",
+   "territoryId": null,
+   "levelRow": null,
+   "position": null,
+   "evidence": "unknown"
+  },
+  "receiver": {
+   "enpcBaseId": 1000972,
+   "name": "巴德龍",
+   "territoryId": 128,
+   "levelRow": 1673081,
+   "position": [
+    20.298,
+    40.2,
+    -6.102
+   ],
+   "evidence": "client-sheet Level row whose Object is the receiver (sole row, e27 gap-data-6)"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1034221,
+      "name": "",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "evidence": "unknown"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1034221,
+      "actorName": "",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "沉溺海豚亭的巴德龍，正在尋找有能力的冒險者，不過……"
+   },
+   {
+    "seq": 1,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1003621,
+      "name": "維・梅爾帕",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "evidence": "INFERRED"
+     }
+    ],
+    "todos": [
+     {
+      "index": 0,
+      "text": "〔…〕本任務已經過調整 建議放棄本任務\n前往沉溺海豚亭找巴德龍重新領取",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 2,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1003621,
+      "actorName": "維・梅爾帕",
+      "trigger": "talk",
+      "headScene": 2,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "〔…〕本任務已經過調整。建議放棄本任務，前往沉溺海豚亭找巴德龍重新領取。\n\n※接下來的主線任務可以在主線導覽中進行確認。在設定選單的系統中可以找到角色設定，打開角色設定後，在介面設定的介面選項中可以顯示或隱藏主線導覽。"
+   },
+   {
+    "seq": 2,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1004472,
+      "name": "黃衫隊警備兵",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "evidence": "INFERRED"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "〔…〕本任務已經過調整 建議放棄本任務\n前往沉溺海豚亭找巴德龍重新領取",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1004472,
+      "actorName": "黃衫隊警備兵",
+      "trigger": "talk",
+      "headScene": 3,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 3,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1004473,
+      "actorName": "阿維爾",
+      "trigger": "talk",
+      "headScene": 4,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 4,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1004474,
+      "actorName": "莉亞維娜",
+      "trigger": "talk",
+      "headScene": 5,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 5,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1004475,
+      "actorName": "帕伊尤・雷伊尤",
+      "trigger": "talk",
+      "headScene": 6,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 6,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1004476,
+      "actorName": "艾妲",
+      "trigger": "talk",
+      "headScene": 7,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 7,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1004477,
+      "actorName": "伊西多爾",
+      "trigger": "talk",
+      "headScene": 8,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 8,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1004478,
+      "actorName": "阿麗亞娜",
+      "trigger": "talk",
+      "headScene": 9,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 9,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1003621,
+      "actorName": "維・梅爾帕",
+      "trigger": "talk",
+      "headScene": 10,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 10,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "前往小麥酒港北邊，和沙斯塔夏溶洞前的黃衫隊警備兵對話。"
+   },
+   {
+    "seq": 3,
+    "type": "instance-entry",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 2,
+      "text": "〔…〕本任務已經過調整 建議放棄本任務\n前往沉溺海豚亭找巴德龍重新領取",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1004473,
+      "actorName": "阿維爾",
+      "trigger": "talk",
+      "headScene": 11,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 11,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1004474,
+      "actorName": "莉亞維娜",
+      "trigger": "talk",
+      "headScene": 12,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 12,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1004475,
+      "actorName": "帕伊尤・雷伊尤",
+      "trigger": "talk",
+      "headScene": 13,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 13,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1004476,
+      "actorName": "艾妲",
+      "trigger": "talk",
+      "headScene": 14,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 14,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1004477,
+      "actorName": "伊西多爾",
+      "trigger": "talk",
+      "headScene": 15,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 15,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1004478,
+      "actorName": "阿麗亞娜",
+      "trigger": "talk",
+      "headScene": 16,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 16,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1004472,
+      "actorName": "黃衫隊警備兵",
+      "trigger": "talk",
+      "headScene": 17,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 17,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "黃衫隊得到情報稱，有一些可疑男子出入沙斯塔夏溶洞，因此加強了對魚人族和海盜團海蛇之舌的戒備。為了探尋可疑男子們的真實身份，調查沙斯塔夏溶洞。\n\n※可以透過任務搜尋器參加。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1000972,
+      "name": "巴德龍",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "evidence": "INFERRED"
+     }
+    ],
+    "todos": [
+     {
+      "index": 3,
+      "text": "〔…〕本任務已經過調整 建議放棄本任務\n前往沉溺海豚亭找巴德龍重新領取",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 18,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1000972,
+      "actorName": "巴德龍",
+      "trigger": "talk",
+      "headScene": 18,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 18,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "在沙斯塔夏溶洞深處，隱藏著海盜的據點。和黃衫隊預料的一樣，魚人族和海蛇之舌以沙斯塔夏溶洞為據點策劃陰謀。回到利姆薩・羅敏薩，向沉溺海豚亭的巴德龍報告。"
+   }
+  ],
+  "rewards": {
+   "gil": 0,
+   "expFactor": 0,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": "incomplete",
+  "clientEvidenceComplete": false,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [
+   {
+    "cfcId": 4,
+    "name": "天然要害沙斯塔夏溶洞",
+    "territoryId": 1036,
+    "levelRequired": 15,
+    "evidence": "client-sheet"
+   }
+  ],
+  "capabilities": [
+   "instance-duty"
+  ],
+  "tier": "A",
+  "sceneMapFile": "scenes/66211.json",
+  "sceneSchema": 2,
+  "gates": [
+   "not an MSQ or class/job quest (groups ['unlock:dungeon-unlock'])",
+   "retired variant (issuer ENpc 1034221 has no name and no Level row; ToDo asks to abandon and re-accept): never offer"
+  ]
+ }
+}

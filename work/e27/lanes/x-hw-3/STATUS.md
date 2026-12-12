@@ -17,7 +17,7 @@ Engineering data only. Nothing was played in the original client. No game, serve
 
 - **Order (MEASURED):** Quest sheet rows with Expansion=1 and JournalGenre 3, 4 or 5 that have a ScenarioTree row, sorted by (ScenarioTree.Column6, row id). The checker reads the Quest.exh hash pinned in `tools/story/tc-layout.json`. Result: 138 quests, the same list as `work/codex/hw-base/routes/main.json` (identical id order; Codex data used as a CLUE and compared, not as a value source).
   - Genre 3 = 94 (67116..67205), genre 4 = 25, genre 5 = 19.
-  - The direct previous-quest chain is linear except for the two joins that Codex found; none is inside slice 3. Within the slice every quest's `PreviousQuest.0` is the quest before it (MEASURED by the checker against the sheet).
+  - Within slice 3 the chain is strictly linear: every quest has exactly one previous quest, which is the quest before it (MEASURED by script over inventory.json; the checker verifies each previous list against the sheet). The first quest 67182 follows 67181.
 - **Split (INFERRED convention):** 4 consecutive slices of sizes 35, 35, 34, 34 (`divmod(138, 4)`, the first slices take the remainder). x-hw-4 uses the same rule, so slice 3 = positions 71-104 and slice 4 starts at 67769.
   - Slice 3 starts after position 70 (67181, last quest of slice 2) and ends at 67768; the next quest of the chain is 67769.
 - **Patch split (INFERRED, not used):** the local data has no patch field. 3.0 (positions 1-94) ends at 67205, so slice 3 is 3.0 (positions 71-94) followed by 3.1 onward (positions 95-104).
@@ -28,11 +28,11 @@ Engineering data only. Nothing was played in the original client. No game, serve
 
 | File | Content |
 |---|---|
-| `data/original-client/quests/e27-x-hw-3/register.json` | Inert register: slice facts, `quests` (empty), `draftsOnly`, `onlyTerritoryBlocked`, `notRegistered` (34, with blocker kinds and texts), `territories` (26 rows: bg, place name, NPC-data flag, authority flag, quests using it) |
+| `data/original-client/quests/e27-x-hw-3/register.json` | Inert register: slice facts, `quests` (empty), `draftsOnly`, `onlyTerritoryBlocked`, `notRegistered` (34, with blocker kinds and texts), `territories` (27 rows: bg, place name, NPC-data flag, authority flag, quests using it) |
 | `.../inventory.json` | Per-quest inventory (position, id, TC name, level, previous, issuer/receiver with placement and exact-instance flag, steps with kinds, todos and targets, scene kinds, cutscene ids, items, rewards, scene-map facts, capabilities, closed capabilities, blockers) |
 | `.../67187.json`, `67188.json`, `67189.json` | Draft definitions: steps, placements, rewards, per-scene speaker keys / cutscene ids / trade scenes, speaker joins, scene-map candidates and blockers. Not in the definitions-e25d schema and not loadable as a catalog (flags `registered:false`, `enabled:false`, note says do not load) |
 | `tools/original-client/quests/e27_x_hw_3/check.py` | Read-only checker. `[repo root [lane folder]]`, exit 0 = no problem |
-| `tools/original-client/quests/e27_x_hw_3/test_check.py` | 33 plain-assert checks, 20 of them negative mutations on a temporary copy of the lane folder |
+| `tools/original-client/quests/e27_x_hw_3/test_check.py` | 33 plain-assert checks, 21 of them negative mutations on a temporary copy of the lane folder |
 
 Lane-folder extra (not in the patch): `build_xhw3.py <repo> <out>` rebuilds every data file and the two tables below from repo data (read-only).
 
@@ -81,7 +81,7 @@ Column notes: steps are `seq:kinds` (`talk`, `area`, `interact-eobj`, `kill`, `s
 | 103 | 67767 | 彼岸的捷報 | 60 | 67699 | 塔塔露 -> 塔塔露; 芙・拉敏 / 芙・拉敏 / 芙・拉敏 / 艾爾格姆斯 / 赫利・博爾達 / 庫爾特內 / 寶明 / 塔塔露 | 129,156,351,419* | 1:talk 2:talk 3:talk 255:talk | cutscene (none) | - | open/- | scene-dispatch-open,territory-not-served |
 | 104 | 67768 | 星海的呼喚 | 60 | 67767 | 阿爾菲諾 -> 阿爾菲諾; 可露兒 / 瑪托雅 / 阿爾菲諾 | 351,463*,478*,1111* | 1:talk 2:talk 3:area 4:area 255:talk | cutscene,eobj-interact,instance-duty (eobj-interact,instance-duty) | IC 43 | complete/inferred-order | scene-dispatch-inferred,territory-not-served,unserved-capability |
 
-Counts: closed capability per quest (MEASURED from the table): eobj-interact in 20 quests, event-enemies in 5 (67195, 67202, 67203, 67205, 67696), quest-battle in 3 (67193 QB112, 67203 QB110, 67699 QB150), instance-duty in 5 (67183 IC20033, 67196 IC31, 67205 IC38 and IC20035, 67768 IC43), emote in 1 (67182). Duty/QB names and results are not authored here (no BNpcName binding is made).
+Counts: closed capability per quest (MEASURED from the table): eobj-interact in 20 quests, event-enemies in 5 (67195, 67202, 67203, 67205, 67696), quest-battle in 3 (67193 QB112, 67203 QB110, 67699 QB150), instance-duty in 4 quests / 5 duty rows (67183 IC20033, 67196 IC31, 67205 IC38 and IC20035, 67768 IC43), emote in 1 (67182). Duty/QB names and results are not authored here (no BNpcName binding is made).
 
 ## 4. Territories (list once for the slice)
 
@@ -117,7 +117,7 @@ Counts: closed capability per quest (MEASURED from the table): eobj-interact in 
 | 1110 | a2d1_re | 魔科學研究所 | NO | None | 67205 |
 | 1111 | d2d5_re | 顛倒塔 | NO | None | 67768 |
 
-Not served (NO), 18 rows: 398, 399, 401, 402, 419, 428, 433, 436, 437, 459, 463, 478, 485, 507, 513, 1109, 1110, 1111. The 8 served rows (129, 130, 132, 133, 141, 156, 205, 351, 418 = 9 rows) include installed Ishgard 418 伊修加爾德下層 only; 伊修加爾德上層 419 has none.
+Not served (NO), 18 rows: 398, 399, 401, 402, 419, 428, 433, 436, 437, 459, 463, 478, 485, 507, 513, 1109, 1110, 1111. The 9 served rows are 129, 130, 132, 133, 141, 156, 205, 351 and 418 (Ishgard is covered only by 418 伊修加爾德下層; 伊修加爾德上層 419 has no NPC data).
 
 ## 5. The three drafts and their dispatch gaps (MEASURED from scene-map.json and data/story/scenes)
 

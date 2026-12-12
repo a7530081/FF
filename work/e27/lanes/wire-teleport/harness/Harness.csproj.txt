@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Scratch-only harness (copy to <scratch>/harness/Harness.csproj). Compiles TeleportWire.cs and TravelHost.cs against Reimagined.Runs
+       and runs TeleportWire.SelfCheck over data/original-client/travel. Never built inside the repo. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../tree/src/Reimagined.OriginalFront/E27/TeleportWire.cs" />
+    <Compile Include="../tree/src/Reimagined.OriginalFront/TravelHost.cs" />
+    <ProjectReference Include="../tree/src/Reimagined.Runs/Reimagined.Runs.csproj" />
+  </ItemGroup>
+</Project>

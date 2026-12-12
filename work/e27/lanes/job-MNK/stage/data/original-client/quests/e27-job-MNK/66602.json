@@ -1,0 +1,559 @@
+{
+ "schema": "e27-job-MNK-quest/1",
+ "status": "HELD (inert: not in playable.json, not registered)",
+ "questId": 66602,
+ "name": "廢王的回歸",
+ "nameLabel": "client-sheet (class-PGL-MNK.json, verbatim)",
+ "level": 50,
+ "lanePart": "job-chain",
+ "inventory": {
+  "nativeId": "JobMnk500_01066",
+  "genre": "武僧任務",
+  "placeName": "烏爾達哈",
+  "previous": [
+   {
+    "id": 66601,
+    "name": "無明的內地"
+   }
+  ],
+  "previousJoin": "all",
+  "classJobCategory": {
+   "id": 21,
+   "name": "武僧"
+  },
+  "classJobRequiredId": 20,
+  "issuer": {
+   "id": 1006749,
+   "kind": "ENpcResident",
+   "name": "艾里克",
+   "territoryId": 131,
+   "position": [
+    -30.453,
+    13.6,
+    95.27
+   ]
+  },
+  "receiver": {
+   "id": 1007899,
+   "kind": "ENpcResident",
+   "name": "維達蓋爾特",
+   "territoryId": 156,
+   "position": [
+    104.745,
+    -4.939,
+    -533.53
+   ]
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "actors": [
+     {
+      "id": 1006749,
+      "kind": "ENpcResident",
+      "name": "艾里克",
+      "territoryId": 131,
+      "position": [
+       -30.453,
+       13.6,
+       95.27
+      ],
+      "role": "issuer"
+     }
+    ],
+    "todo": []
+   },
+   {
+    "seq": 1,
+    "type": "enter-area",
+    "actors": [
+     {
+      "id": 5000000,
+      "kind": "special",
+      "name": null,
+      "role": "enemy-group"
+     }
+    ],
+    "todo": [
+     "前往銀淚湖北岸 尋找維達蓋爾特"
+    ]
+   },
+   {
+    "seq": null,
+    "type": "quest-battle",
+    "actors": [],
+    "todo": []
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "actors": [
+     {
+      "id": 1007899,
+      "kind": "ENpcResident",
+      "name": "維達蓋爾特",
+      "territoryId": 156,
+      "position": [
+       104.745,
+       -4.939,
+       -533.53
+      ],
+      "role": "target"
+     }
+    ],
+    "todo": [
+     "和維達蓋爾特對話"
+    ]
+   }
+  ],
+  "questBattles": [
+   {
+    "questBattleId": 71,
+    "territoryIds": [
+     315
+    ],
+    "entryScenes": {
+     "scenes": [
+      2
+     ],
+     "label": "client-lua-static"
+    }
+   }
+  ],
+  "instances": [],
+  "cutscenes": [],
+  "rewards": {
+   "gil": 0,
+   "expFactor": 400,
+   "items": [
+    {
+     "itemId": 3221,
+     "name": "昭武鬥服",
+     "count": 1,
+     "stain": 0,
+     "label": "client-sheet"
+    },
+    {
+     "itemId": 20643,
+     "name": "泰武裝備箱（品級90）",
+     "count": 1,
+     "stain": 0,
+     "label": "client-sheet"
+    }
+   ],
+   "optionalItems": [],
+   "action": {
+    "id": 69,
+    "name": "震腳"
+   },
+   "otherReward": null,
+   "unlocks": [
+    {
+     "kind": "action",
+     "name": "震腳",
+     "basis": "local-sheet Quest reward column"
+    }
+   ],
+   "label": "client-sheet"
+  },
+  "jobQuest": [
+   {
+    "abbr": "MNK",
+    "phase": "job",
+    "order": 15,
+    "unlockActions": [
+     {
+      "id": 69,
+      "name": "震腳",
+      "classJob": "MNK",
+      "level": 50,
+      "isPlayerAction": true
+     }
+    ],
+    "unlockTraits": [],
+    "unlocksJob": null,
+    "soulCrystal": null,
+    "jobCertificate": null,
+    "label": "client-sheet"
+   }
+  ],
+  "evidence": "MEASURED client-sheet rows via data/original-client/quests/class-PGL-MNK.json; story cross-read data/story/jobquests/MNK.json"
+ },
+ "blockers": {
+  "capabilities": [
+   "eobj-interact",
+   "quest-battle"
+  ],
+  "capabilitiesNotServedByFront": [
+   "eobj-interact",
+   "quest-battle"
+  ],
+  "needs": {
+   "eobj-interact": "front routing of EObj EventStart plus the rules Interact path (E24 builder comment: rules only; front arrival rule OPEN)",
+   "quest-battle": "quest-battle director on the original route (E24 builder comment: not built; spec work/e26/specs/wp-quest-battle.md; battle schedule/waves/win-lose/timer not in any source)"
+  },
+  "definitionGates": [
+   "quest battle 71: entry only at order-dp (owner check)"
+  ],
+  "coverageStatus": "blocked",
+  "coverageBlockedBy": [
+   "scene-map: order-dp only"
+  ],
+  "classFileCompleteness": {
+   "sceneDispatch": "structure",
+   "unassignedContentScenes": [
+    11
+   ],
+   "stepListComplete": false,
+   "clientEvidenceComplete": false,
+   "battleBehaviourComplete": false,
+   "questBattleEntryPlaced": false
+  },
+  "storyRunnable": {
+   "ok": false,
+   "category": "kill-unbound",
+   "reason": "quest enemy group: ENEMY# instances have no BNpcName binding",
+   "basis": "python mirror of StoryBook.Compile blocking rules (not the server's output)"
+  },
+  "label": "MEASURED (coverage-arr-e25d.json, definitions-e25d.json gates, data/story/jobquests/MNK.json runnable; the story value is a python mirror, not server output)"
+ },
+ "definition": {
+  "questId": 66602,
+  "name": "廢王的回歸",
+  "nativeId": "JobMnk500_01066",
+  "level": 50,
+  "genre": "武僧任務",
+  "groups": [
+   "class:PGL-MNK"
+  ],
+  "requirements": {
+   "categoryName": "武僧",
+   "categoryId": 21,
+   "startClassJobId": null,
+   "previous": [
+    66601
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1006749,
+   "name": "艾里克",
+   "territoryId": 131,
+   "levelRow": 4254631,
+   "position": [
+    -30.453,
+    13.6,
+    95.27
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1007899,
+   "name": "維達蓋爾特",
+   "territoryId": 156,
+   "levelRow": 4374704,
+   "position": [
+    104.745,
+    -4.939,
+    -533.53
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1006749,
+      "name": "艾里克",
+      "territoryId": 131,
+      "levelRow": 4254631,
+      "position": [
+       -30.453,
+       13.6,
+       95.27
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1006749,
+      "actorName": "艾里克",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "艾里克博士在學會上大獲成功，心情愉悅，但似乎忘了重要的事……"
+   },
+   {
+    "seq": 1,
+    "type": "enter-area",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 0,
+      "text": "前往銀淚湖北岸 尋找維達蓋爾特",
+      "qty": 0,
+      "counter": null,
+      "counterMax": null
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 2002449,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 2,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": {
+       "define": "QUESTBATTLE0",
+       "questBattleId": 71,
+       "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"
+      },
+      "completesStep": false
+     },
+     {
+      "actorId": 2002450,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 6,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 6,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2002449,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2002450,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [
+     {
+      "todoIndex": 0,
+      "rows": [
+       {
+        "levelId": 4323299,
+        "territoryId": 156,
+        "position": [
+         102.508,
+         -11.07,
+         -535.587
+        ],
+        "radius": 203.0,
+        "levelType": 51,
+        "object": 0
+       }
+      ]
+     }
+    ],
+    "journalText": "維達蓋爾特聽了艾里克博士的論文發表後，消失了蹤影。維達蓋爾特很可能在打開第七脈輪的地方——摩杜納銀淚湖北岸。找到他，和他對話。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1007899,
+      "name": "維達蓋爾特",
+      "territoryId": 156,
+      "levelRow": 4374704,
+      "position": [
+       104.745,
+       -4.939,
+       -533.53
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "和維達蓋爾特對話",
+      "qty": 0,
+      "counter": null,
+      "counterMax": null
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1007899,
+      "actorName": "維達蓋爾特",
+      "trigger": "talk",
+      "headScene": 10,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 10,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1007887,
+      "actorName": "艾里克",
+      "trigger": "talk",
+      "headScene": 11,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 11,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "經過冒險者和維達蓋爾特的殊死搏鬥，最終完全打開第七脈輪的是冒險者。和察覺到自身錯誤的維達蓋爾特對話。"
+   }
+  ],
+  "rewards": {
+   "gil": 0,
+   "expFactor": 400,
+   "expAmount": null,
+   "items": [
+    {
+     "itemId": 3221,
+     "name": "昭武鬥服",
+     "count": 1
+    },
+    {
+     "itemId": 20643,
+     "name": "泰武裝備箱（品級90）",
+     "count": 1
+    }
+   ],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": "structure",
+  "clientEvidenceComplete": false,
+  "routeOrder": null,
+  "questBattles": [
+   {
+    "questBattleId": 71,
+    "placementCandidate": {
+     "afterSeq": 1,
+     "label": "INFERRED",
+     "basis": "last non-report sequence; quest battles in these quests are launched from a YesNoQuestBattle scene reached before the report; not verified"
+    },
+    "evidence": {
+     "type": "client-sheet",
+     "placement": "unknown"
+    }
+   }
+  ],
+  "instances": [],
+  "capabilities": [
+   "eobj-interact",
+   "quest-battle"
+  ],
+  "tier": "D",
+  "sceneMapFile": "scenes/66602.json",
+  "sceneSchema": 2,
+  "gates": [
+   "quest battle 71: entry only at order-dp (owner check)"
+  ]
+ },
+ "definitionSha256": "984c7828a9a77b8bf1fdec83869131af99ae18ea8cd80580e9f17326e73729dc",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json (quest 66602, verbatim)"
+}

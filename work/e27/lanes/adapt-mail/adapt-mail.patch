@@ -1,0 +1,1060 @@
+diff --git a/src/Reimagined.Runs/ClientMail.cs b/src/Reimagined.Runs/ClientMail.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/ClientMail.cs
+@@ -0,0 +1,194 @@
++namespace Reimagined.Runs;
++
++/// <summary>
++/// 莫古利信箱 (Moogle mail) adapted for the single-player route (lane adapt-mail, 改編; new file). No player-to-player mail: letters come from the
++/// system and from NPC-side sources only (store purchases, quest / duty deliveries, companions after a clear, market proceeds when a market lane
++/// defines them). ENGINEERING ONLY: nothing here ran in the client, and the client's own mail list is not fed (its server packets are OPEN).
++///
++/// Sources (TC sheets, MEASURED by row): capacities Addon 437 (system letters, at most 10), Addon 438 (gift / store letters, at most 20);
++/// 80 % warning Addon 1867 / LogMessage 3903; full LogMessage 3902; category names Addon 1808 (特典與商城道具郵件) and 1809 (遊戲管理員郵件);
++/// take lines LogMessage 27 (item, qty) / 28 (gil); delete LogMessage 26, refusals 377 (items left) / 378 (gil left) / 678 (unique owned);
++/// request undelivered items Addon 1810 / 1811 (client opcode 352, MEASURED-static work/lane-store-re/findings.md Q6).
++/// implementation_choice (no local source): 5 item attachments per letter (INFERRED from the REF 48-byte attachment block of the Sapphire 5.x
++/// letter entry = 5 x (item u32, qty u32) + gil u64), partial take per attachment (the existing store claim), bag-full row LogMessage 1473,
++/// undelivered letters wait in Pending without limit (Addon 1811 "請求配發未配送的道具").
++/// </summary>
++public enum MailCategory { Friend = 0, Reward = 1, System = 2 }
++
++public sealed class MailAttachment
++{
++    public int ItemId { get; set; }
++    public int Quantity { get; set; } = 1;
++    public bool Hq { get; set; }
++    public bool Taken { get; set; }
++}
++
++/// <summary>A TC text reference (sheet + row + column). Only references are stored; no prose is written by this lane.</summary>
++public sealed record MailTextRef(string Sheet, int Row, string Column, string Text);
++
++public sealed class MailLetter
++{
++    public long Id { get; set; }
++    public MailCategory Category { get; set; } = MailCategory.Reward;
++    /// <summary>store | quest | duty | companion | market | system</summary>
++    public string Source { get; set; } = "system";
++    public string SourceKey { get; set; } = "";
++    /// <summary>Sender text verbatim from a TC row (SenderRef names it). Empty = the category header only (Addon 1808 / 1809).</summary>
++    public string SenderName { get; set; } = "";
++    public MailTextRef? SenderRef { get; set; }
++    /// <summary>Subject: a TC name row (quest name, duty name, item name) or null. Never new prose.</summary>
++    public MailTextRef? Subject { get; set; }
++    /// <summary>Body rows from TC text only. Empty when no suitable row exists (gap recorded in DESIGN.md).</summary>
++    public List<MailTextRef> Body { get; set; } = [];
++    public List<MailAttachment> Items { get; set; } = [];
++    public long Gil { get; set; }
++    public bool GilTaken { get; set; }
++    public bool Read { get; set; }
++    public long CreatedUnix { get; set; }
++
++    public bool HasItemsLeft => Items.Any(a => !a.Taken);
++    public bool HasGilLeft => Gil > 0 && !GilTaken;
++}
++
++/// <summary>Per character mailbox (Career.ClientMail, HOOK in State.cs). Persisted with the save.</summary>
++public sealed class ClientMailState
++{
++    public long NextId { get; set; } = 1;
++    public List<MailLetter> Letters { get; set; } = [];
++    /// <summary>Undelivered letters (category full, or store items waiting for the Addon 1810 request).</summary>
++    public List<MailLetter> Pending { get; set; } = [];
++    /// <summary>Source keys already accepted (bounded, newest kept) so one event never mails twice.</summary>
++    public List<string> Keys { get; set; } = [];
++}
++
++/// <summary>One delivery request. Items over the per-letter limit are split into several letters with the same header.</summary>
++public sealed record MailDelivery(string Source, string Key, MailCategory Category, IReadOnlyList<(int ItemId, int Quantity, bool Hq)> Items, long Gil,
++    string SenderName = "", MailTextRef? SenderRef = null, MailTextRef? Subject = null, IReadOnlyList<MailTextRef>? Body = null, bool WaitForRequest = false);
++
++public sealed record MailLog(int Row, int[] Params);
++public sealed record MailTaken(long LetterId, int ItemId, int Quantity, bool Hq);
++public sealed record MailStatus(int Unread, int Reward, int System, int Friend, int Pending, int RewardMax, int SystemMax);
++public sealed record MailOutcome(bool Accepted, string? Reason, List<MailLog> Logs, List<MailTaken> Taken, long GilTaken, List<SlotChange> Changed,
++    MailStatus Status, List<long> Letters);
++
++public static class MailRules
++{
++    public const int RewardMax = 20;          // Addon 438
++    public const int SystemMax = 10;          // Addon 437
++    public const int ItemsPerLetter = 5;      // INFERRED (REF layout), implementation_choice
++    public const int KeyMemory = 1024;
++    public const int LogDeleted = 26, LogTookItem = 27, LogTookGil = 28, LogCannotView = 482, LogCannotDelete = 376, LogItemsLeft = 377,
++        LogGilLeft = 378, LogUniqueOwned = 678, LogFull = 3902, LogNearlyFull = 3903, LogBagFull = 1473, LogCannotOperate = 370;
++
++    public static int Max(MailCategory c) => c switch { MailCategory.Reward => RewardMax, MailCategory.System => SystemMax, _ => 0 };
++
++    public static MailStatus Status(ClientMailState st) => new(st.Letters.Count(l => !l.Read), Count(st, MailCategory.Reward), Count(st, MailCategory.System),
++        Count(st, MailCategory.Friend), st.Pending.Count, RewardMax, SystemMax);
++
++    private static int Count(ClientMailState st, MailCategory c) => st.Letters.Count(l => l.Category == c);
++
++    private static void Remember(ClientMailState st, string key)
++    {
++        st.Keys.Add(key);
++        if (st.Keys.Count > KeyMemory) st.Keys.RemoveRange(0, st.Keys.Count - KeyMemory);
++    }
++
++    /// <summary>Accept a delivery into Pending (split by ItemsPerLetter), then flow what fits unless WaitForRequest. A known key is refused.</summary>
++    public static (string? Reason, List<MailLog> Logs, List<long> Ids) Deliver(ClientMailState st, MailDelivery d, long now)
++    {
++        var logs = new List<MailLog>();
++        if (string.IsNullOrEmpty(d.Key)) return ("no-key", logs, []);
++        if (st.Keys.Contains(d.Key)) return ("duplicate", logs, []);
++        if (d.Category == MailCategory.Friend) return ("friend-mail-not-supported", logs, []);
++        if (d.Items.Any(i => i.ItemId <= 0 || i.Quantity <= 0) || d.Gil < 0) return ("bad-attachment", logs, []);
++        if (d.Items.Count == 0 && d.Gil == 0) return ("empty-letter", logs, []);
++        var chunks = d.Items.Chunk(ItemsPerLetter).Select(c => c.ToList()).ToList();
++        if (chunks.Count == 0) chunks.Add([]);
++        var ids = new List<long>();
++        for (var i = 0; i < chunks.Count; i++)
++        {
++            var l = new MailLetter
++            {
++                Id = st.NextId++, Category = d.Category, Source = d.Source, SourceKey = chunks.Count == 1 ? d.Key : $"{d.Key}#{i + 1}",
++                SenderName = d.SenderName, SenderRef = d.SenderRef, Subject = d.Subject, Body = (d.Body ?? []).ToList(),
++                Items = chunks[i].Select(x => new MailAttachment { ItemId = x.ItemId, Quantity = x.Quantity, Hq = x.Hq }).ToList(),
++                Gil = i == 0 ? d.Gil : 0, CreatedUnix = now
++            };
++            st.Pending.Add(l); ids.Add(l.Id);
++        }
++        Remember(st, d.Key);
++        if (!d.WaitForRequest) logs.AddRange(Flow(st, d.Category, int.MaxValue).Logs);
++        return (null, logs, ids);
++    }
++
++    /// <summary>Move pending letters of a category (oldest first) into the mailbox while it has room. Logs 3902 when some stay, 3903 at 80 %.</summary>
++    public static (int Moved, List<MailLog> Logs) Flow(ClientMailState st, MailCategory c, int limit)
++    {
++        var logs = new List<MailLog>(); var moved = 0;
++        foreach (var l in st.Pending.Where(p => p.Category == c).OrderBy(p => p.Id).ToList())
++        {
++            if (moved >= limit || Count(st, c) >= Max(c)) break;
++            st.Pending.Remove(l); st.Letters.Add(l); moved++;
++        }
++        if (st.Pending.Any(p => p.Category == c)) logs.Add(new(LogFull, []));
++        else if (moved > 0 && Count(st, c) * 5 >= Max(c) * 4) logs.Add(new(LogNearlyFull, []));
++        return (moved, logs);
++    }
++
++    /// <summary>Addon 1810 request (client 352): flow every category.</summary>
++    public static (int Moved, List<MailLog> Logs) Request(ClientMailState st)
++    {
++        var a = Flow(st, MailCategory.Reward, int.MaxValue); var b = Flow(st, MailCategory.System, int.MaxValue);
++        return (a.Moved + b.Moved, a.Logs.Concat(b.Logs).Distinct().ToList());
++    }
++
++    public static string? View(ClientMailState st, long id)
++    {
++        if (st.Letters.FirstOrDefault(l => l.Id == id) is not { } l) return "no-letter";
++        l.Read = true; return null;
++    }
++
++    /// <summary>Take attachments of one letter (id) or of every letter (id 0, Addon 430 領取全部), oldest first, one attachment at a time
++    /// (partial). Taking also marks the letter read. Unique items already owned stay (678); a full bag stops the items (1473), gil still goes.</summary>
++    public static (List<MailTaken> Taken, long Gil, List<MailLog> Logs, string? Reason) Take(InventoryRules rules, ClientInventory inv, ClientMailState st, long id)
++    {
++        var letters = id == 0 ? st.Letters.OrderBy(l => l.Id).ToList() : st.Letters.Where(l => l.Id == id).ToList();
++        var logs = new List<MailLog>(); var taken = new List<MailTaken>(); long gil = 0;
++        if (letters.Count == 0) return (taken, 0, [new(id == 0 ? LogCannotOperate : LogCannotView, [])], id == 0 ? "mailbox-empty" : "no-letter");
++        var bagFull = false;
++        foreach (var l in letters)
++        {
++            if (l.HasItemsLeft || l.HasGilLeft) l.Read = true;
++            foreach (var a in l.Items.Where(a => !a.Taken))
++            {
++                if (bagFull) break;
++                var r = rules.Add(inv, a.ItemId, a.Quantity, a.Hq);
++                if (r.Accepted) { a.Taken = true; taken.Add(new(l.Id, a.ItemId, a.Quantity, a.Hq)); logs.Add(new(LogTookItem, [a.ItemId, a.Quantity])); continue; }
++                if (r.Reason == "unique-already-owned") { logs.Add(new(LogUniqueOwned, [])); continue; }
++                bagFull = true; logs.Add(new(LogBagFull, []));
++            }
++            if (l.HasGilLeft)
++            {
++                var g = rules.ChangeGil(inv, l.Gil);
++                if (g.Accepted) { l.GilTaken = true; gil += l.Gil; logs.Add(new(LogTookGil, [(int)Math.Min(l.Gil, int.MaxValue)])); }
++            }
++        }
++        var reason = taken.Count == 0 && gil == 0 ? (bagFull ? "bag-full" : logs.Any(x => x.Row == LogUniqueOwned) ? "unique-already-owned" : "nothing-to-take") : null;
++        return (taken, gil, logs, reason);
++    }
++
++    /// <summary>Delete one letter (id) or every read letter without attachments left (id 0). Letters with items / gil left are refused (377 / 378).</summary>
++    public static (int Deleted, List<MailLog> Logs, string? Reason) Delete(ClientMailState st, long id)
++    {
++        if (id == 0)
++        {
++            var gone = st.Letters.RemoveAll(l => l.Read && !l.HasItemsLeft && !l.HasGilLeft);
++            return gone > 0 ? (gone, [new(LogDeleted, [])], null) : (0, [new(LogCannotDelete, [])], "nothing-to-delete");
++        }
++        if (st.Letters.FirstOrDefault(l => l.Id == id) is not { } l) return (0, [new(LogCannotDelete, [])], "no-letter");
++        if (l.HasItemsLeft) return (0, [new(LogItemsLeft, [])], "items-left");
++        if (l.HasGilLeft) return (0, [new(LogGilLeft, [])], "gil-left");
++        st.Letters.Remove(l);
++        return (1, [new(LogDeleted, [])], null);
++    }
++}
+diff --git a/src/Reimagined.Runs/RunService.Mail.cs b/src/Reimagined.Runs/RunService.Mail.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/RunService.Mail.cs
+@@ -0,0 +1,113 @@
++namespace Reimagined.Runs;
++
++/// <summary>
++/// 莫古利信箱 operations (lane adapt-mail, 改編; new file). Persistence: Career.ClientMail (HOOK: one property in State.cs). Every operation is a
++/// receipted store.Mutate like the inventory and store operations; refusals are results, never exceptions. The bag is Career.ClientInventory.
++/// </summary>
++public sealed partial class RunService
++{
++    /// <summary>Addon 1808 (MEASURED, Addon_0_tc.exd): the category header used as the sender of system-side reward letters.</summary>
++    public static readonly MailTextRef MailRewardHeader = new("Addon", 1808, "Column0", "特典與商城道具郵件");
++    /// <summary>Addon 1809 (MEASURED): the system / administrator category header.</summary>
++    public static readonly MailTextRef MailSystemHeader = new("Addon", 1809, "Column0", "遊戲管理員郵件");
++
++    private static ClientMailState MailOf(Career c) => c.ClientMail ??= new ClientMailState();
++
++    private MailOutcome MailResult(ClientMailState st, bool ok, string? reason, List<MailLog> logs, List<MailTaken>? taken = null, long gil = 0,
++        List<SlotChange>? changed = null) =>
++        new(ok, reason, logs, taken ?? [], gil, changed ?? [], MailRules.Status(st), st.Letters.Select(l => l.Id).ToList());
++
++    private static List<SlotChange> MailDiff(Dictionary<(int, int), ItemStack> a, Dictionary<(int, int), ItemStack> b)
++    {
++        var res = new List<SlotChange>();
++        foreach (var key in a.Keys.Union(b.Keys).OrderBy(k => k.Item1).ThenBy(k => k.Item2))
++        {
++            a.TryGetValue(key, out var x); b.TryGetValue(key, out var y);
++            if (x is not null && y is not null && x.Same(y)) continue;
++            res.Add(y is null ? new SlotChange(key.Item1, key.Item2, 0, 0, false, 0, true) : new SlotChange(key.Item1, key.Item2, y.ItemId, y.Quantity, y.Hq, y.Condition, true));
++        }
++        return res;
++    }
++
++    /// <summary>Store mailbox (ClientStoreState.Mailbox, E21) into undelivered reward letters (sender = Addon 1808 header). They wait for the
++    /// Addon 1810 request as in the original (Addon 1811). Called by mail-sync when the host enables it; the store list is emptied.</summary>
++    private static List<MailLog> AbsorbStoreMail(Career career, ClientMailState st, long now)
++    {
++        var sm = career.ClientStore?.Mailbox;
++        if (sm is null || sm.Count == 0) return [];
++        var items = sm.Select(i => (i, 1, false)).ToList();
++        var key = $"store/absorb/{st.NextId}";
++        var (reason, logs, _) = MailRules.Deliver(st, new MailDelivery("store", key, MailCategory.Reward, items, 0, "", MailRewardHeader, null, null, WaitForRequest: true), now);
++        if (reason is null) sm.Clear();
++        return logs;
++    }
++
++    public MailOutcome MailSync(Operation operation, bool absorbStore, long now) => store.Mutate(operation,
++        new { kind = "mail-sync", operation.CharacterId, absorbStore }, state =>
++        {
++            var career = Own(state, operation); var st = MailOf(career);
++            var logs = absorbStore ? AbsorbStoreMail(career, st, now) : [];
++            return MailResult(st, true, null, logs);
++        });
++
++    public MailOutcome MailDeliver(Operation operation, MailDelivery d, long now) => store.Mutate(operation,
++        new { kind = "mail-deliver", operation.CharacterId, d.Source, d.Key }, state =>
++        {
++            var career = Own(state, operation); var st = MailOf(career);
++            if (items is not null && d.Items.Any(i => items.Find(i.ItemId) is null)) return MailResult(st, false, "unknown-item", [new(MailRules.LogCannotOperate, [])]);
++            var (reason, logs, _) = MailRules.Deliver(st, d, now);
++            return MailResult(st, reason is null, reason, logs);
++        });
++
++    /// <summary>Client 352 (Addon 1810). take = also take every attachment that fits (interim while the letter list packets are OPEN).</summary>
++    public MailOutcome MailRequest(Operation operation, bool absorbStore, bool take, long now) => store.Mutate(operation,
++        new { kind = "mail-request", operation.CharacterId, absorbStore, take }, state =>
++        {
++            var career = Own(state, operation); var st = MailOf(career);
++            var logs = absorbStore ? AbsorbStoreMail(career, st, now) : [];
++            var (moved, flowLogs) = MailRules.Request(st);
++            logs.AddRange(flowLogs);
++            if (!take) return MailResult(st, true, moved > 0 ? null : "nothing-pending", logs);
++            return TakeIn(career, st, 0, logs);
++        });
++
++    public MailOutcome MailView(Operation operation, long id) => store.Mutate(operation, new { kind = "mail-view", operation.CharacterId, id }, state =>
++    {
++        var st = MailOf(Own(state, operation));
++        var why = MailRules.View(st, id);
++        return MailResult(st, why is null, why, why is null ? [] : [new(MailRules.LogCannotView, [])]);
++    });
++
++    public MailOutcome MailTake(Operation operation, long id) => store.Mutate(operation, new { kind = "mail-take", operation.CharacterId, id }, state =>
++    {
++        var career = Own(state, operation);
++        return TakeIn(career, MailOf(career), id, []);
++    });
++
++    private MailOutcome TakeIn(Career career, ClientMailState st, long id, List<MailLog> logs)
++    {
++        var rules = ItemRules();
++        var inv = InventoryOf(career, rules, []);
++        var before = inv.Flatten();
++        var (taken, gil, tlogs, reason) = MailRules.Take(rules, inv, st, id);
++        logs.AddRange(tlogs);
++        career.Gil = inv.Gil;
++        var changed = MailDiff(before, inv.Flatten());
++        return MailResult(st, reason is null, reason, logs, taken, gil, changed);
++    }
++
++    public MailOutcome MailDelete(Operation operation, long id) => store.Mutate(operation, new { kind = "mail-delete", operation.CharacterId, id }, state =>
++    {
++        var st = MailOf(Own(state, operation));
++        var (_, logs, reason) = MailRules.Delete(st, id);
++        return MailResult(st, reason is null, reason, logs);
++    });
++
++    /// <summary>Read-only view of the mailbox (host log / chat list; the client list packets are OPEN).</summary>
++    public List<MailLetter> MailLetters(Operation operation) => store.Read(state =>
++        state.Careers.TryGetValue(operation.CharacterId, out var c) && c.ClientMail is { } m ? m.Letters.ToList() : new List<MailLetter>());
++
++    /// <summary>Undelivered letters (Pending), read-only.</summary>
++    public List<MailLetter> MailPending(Operation operation) => store.Read(state =>
++        state.Careers.TryGetValue(operation.CharacterId, out var c) && c.ClientMail is { } m ? m.Pending.ToList() : new List<MailLetter>());
++}
+diff --git a/src/Reimagined.OriginalFront/MailHost.cs b/src/Reimagined.OriginalFront/MailHost.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.OriginalFront/MailHost.cs
+@@ -0,0 +1,101 @@
++using System.Text.Json.Nodes;
++using Reimagined.Runs;
++
++namespace Reimagined.OriginalFront;
++
++/// <summary>
++/// 莫古利信箱 (改編, lane adapt-mail; new file). Rules-side adapter between the Python front (adapt_mail.py) and RunService.Mail.cs. It only builds
++/// JSON-line messages; the Bridge emits them. Switches are read by the caller (Program.cs HOOK): OF_ADAPT_MAIL (every message below),
++/// OF_ADAPT_MAIL_STORE (store mailbox -> letters), OF_ADAPT_MAIL_COMPANION (duty coffer overflow -> companion letter).
++///
++///   front -> rules {"type":"mail-op","ctx":n,"op":"sync"}                       -> mail-result (status + letters)
++///   front -> rules {"type":"mail-op","ctx":n,"op":"request","take":bool}        client 352 / Addon 1810: pending -> mailbox (+ take all)
++///   front -> rules {"type":"mail-op","ctx":n,"op":"view","id":n}
++///   front -> rules {"type":"mail-op","ctx":n,"op":"take","id":n}                id 0 = 領取全部 (Addon 430)
++///   front -> rules {"type":"mail-op","ctx":n,"op":"delete","id":n}              id 0 = every read letter without attachments
++///   rules -> front {"type":"mail-result","ctx","op","accepted","reason","logs":[{row,params}],"changed":[slot],"taken":[..],"gil","status",
++///                   "letters":[..]}
++/// Slot objects are the InventoryHost shape {c, s, item, qty, hq, cond, primary}. Refusals are results, never exceptions.
++/// </summary>
++public sealed class MailHost(RunService runs, Func<string, Operation> op, Action<string> say, bool absorbStore = false, Func<long>? clock = null)
++{
++    private long Now() => (clock ?? (() => DateTimeOffset.UtcNow.ToUnixTimeSeconds()))();
++
++    private static object Slot(SlotChange c) => new { c = c.Container, s = c.Slot, item = c.ItemId, qty = c.Quantity, hq = c.Hq, cond = c.Condition, primary = c.Primary };
++
++    private static object Ref(MailTextRef? r) => r is null ? null! : new { sheet = r.Sheet, row = r.Row, column = r.Column, text = r.Text };
++
++    private static object Letter(MailLetter l) => new
++    {
++        id = l.Id, category = l.Category.ToString().ToLowerInvariant(), source = l.Source, key = l.SourceKey, sender = l.SenderName, senderRef = Ref(l.SenderRef),
++        subject = Ref(l.Subject), body = l.Body.Select(Ref).ToArray(), read = l.Read, created = l.CreatedUnix, gil = l.Gil, gilTaken = l.GilTaken,
++        items = l.Items.Select(a => new { item = a.ItemId, qty = a.Quantity, hq = a.Hq, taken = a.Taken }).ToArray()
++    };
++
++    private object Result(long ctx, string name, MailOutcome r, bool letters = false) => new
++    {
++        type = "mail-result", ctx, op = name, accepted = r.Accepted, reason = r.Reason,
++        logs = r.Logs.Select(x => new { row = x.Row, @params = x.Params }).ToArray(),
++        changed = r.Changed.Select(Slot).ToArray(),
++        taken = r.Taken.Select(t => new { letter = t.LetterId, item = t.ItemId, qty = t.Quantity, hq = t.Hq }).ToArray(),
++        gil = r.GilTaken,
++        status = new { unread = r.Status.Unread, reward = r.Status.Reward, system = r.Status.System, pending = r.Status.Pending,
++            rewardMax = r.Status.RewardMax, systemMax = r.Status.SystemMax },
++        letters = letters ? runs.MailLetters(op("mail-list")).Select(Letter).ToArray() : null
++    };
++
++    private static object Refused(long ctx, string name, string reason) => new
++    {
++        type = "mail-result", ctx, op = name, accepted = false, reason, logs = new[] { new { row = MailRules.LogCannotOperate, @params = Array.Empty<int>() } },
++        changed = Array.Empty<object>(), taken = Array.Empty<object>(), gil = 0L, status = (object?)null, letters = (object?)null
++    };
++
++    public object Handle(JsonObject m)
++    {
++        var ctx = (long?)m["ctx"] ?? 0;
++        var name = (string?)m["op"] ?? "";
++        var id = (long?)m["id"] ?? 0;
++        try
++        {
++            switch (name)
++            {
++                case "sync": return Result(ctx, name, runs.MailSync(op("mail-sync"), absorbStore, Now()), letters: true);
++                case "request":
++                {
++                    var r = runs.MailRequest(op("mail-request"), absorbStore, (bool?)m["take"] ?? false, Now());
++                    say($"mail: request -> {r.Taken.Count} item(s), {r.GilTaken} gil, pending {r.Status.Pending}");
++                    return Result(ctx, name, r, letters: true);
++                }
++                case "view": return Result(ctx, name, runs.MailView(op("mail-view"), id), letters: true);
++                case "take":
++                {
++                    var r = runs.MailTake(op("mail-take"), id);
++                    say($"mail: take {id} -> {r.Taken.Count} item(s), {r.GilTaken} gil{(r.Reason is null ? "" : ", " + r.Reason)}");
++                    return Result(ctx, name, r, letters: true);
++                }
++                case "delete": return Result(ctx, name, runs.MailDelete(op("mail-delete"), id), letters: true);
++                default: return Refused(ctx, name, "unknown-op");
++            }
++        }
++        catch (RuleException e) { say("mail: " + name + " failed: " + e.Code); return Refused(ctx, name, e.Code); }
++    }
++
++    /// <summary>Rules-side delivery (quest / duty / companion / market / system sources). Returns the mail-result to emit (op "deliver").</summary>
++    public object Deliver(MailDelivery d)
++    {
++        try
++        {
++            var r = runs.MailDeliver(op("mail-deliver"), d, Now());
++            say($"mail: deliver {d.Source} {d.Key} -> {(r.Accepted ? "accepted" : r.Reason)} (pending {r.Status.Pending})");
++            return Result(0, "deliver", r);
++        }
++        catch (RuleException e) { say("mail: deliver failed: " + e.Code); return Refused(0, "deliver", e.Code); }
++    }
++
++    /// <summary>改編 companion letter: a duty coffer item that did not fit the bag, forwarded by the recruited party after the clear. No TC letter
++    /// text exists for this (DESIGN.md gap G3), so the letter carries the Addon 1808 header and the duty name (ContentFinderCondition, TC verbatim)
++    /// as subject only. OF_ADAPT_MAIL_COMPANION=1 at the caller.</summary>
++    public object CofferOverflow(int cfc, string dutyName, string key, int itemId, int qty = 1) =>
++        Deliver(new MailDelivery("companion", "companion/" + key, MailCategory.Reward, [(itemId, qty, false)], 0, "", RunService.MailRewardHeader,
++            new MailTextRef("ContentFinderCondition", cfc, "Name", dutyName)));
++}
+diff --git a/tests/Reimagined.AdaptMail.Checks/Reimagined.AdaptMail.Checks.csproj b/tests/Reimagined.AdaptMail.Checks/Reimagined.AdaptMail.Checks.csproj
+new file mode 100644
+--- /dev/null
++++ b/tests/Reimagined.AdaptMail.Checks/Reimagined.AdaptMail.Checks.csproj
+@@ -0,0 +1,13 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup>
++    <OutputType>Exe</OutputType>
++    <TargetFramework>net8.0</TargetFramework>
++    <ImplicitUsings>enable</ImplicitUsings>
++    <Nullable>enable</Nullable>
++    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
++  </PropertyGroup>
++  <ItemGroup><ProjectReference Include="../../src/Reimagined.Runs/Reimagined.Runs.csproj" /></ItemGroup>
++  <!-- the mail host adapter is compiled into the checks (it only needs Runs), so its JSON messages are the ones checked -->
++  <ItemGroup><Compile Include="../../src/Reimagined.OriginalFront/MailHost.cs" /></ItemGroup>
++  <ItemGroup><None Include="replay.jsonl" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
++</Project>
+diff --git a/tests/Reimagined.AdaptMail.Checks/Program.cs b/tests/Reimagined.AdaptMail.Checks/Program.cs
+new file mode 100644
+--- /dev/null
++++ b/tests/Reimagined.AdaptMail.Checks/Program.cs
+@@ -0,0 +1,219 @@
++// Engineering checks for the 莫古利信箱 adaptation (改編, lane adapt-mail): ClientMail.cs, RunService.Mail.cs, MailHost.cs.
++// Offline replay: replay.jsonl (deliveries and mail-op messages with expected results) runs through MailHost on a fresh save, then targeted checks
++// (capacity, split, unique, bag full, persistence, store mailbox absorption). Reads the project's data files read-only; saves go under
++// REIMAGINED_MAIL_TMP or the system temp folder. Nothing here ran in the original client: rules checks only, not client acceptance.
++using System.Text.Json;
++using System.Text.Json.Nodes;
++using Reimagined.OriginalFront;
++using Reimagined.Runs;
++
++var project = Environment.GetEnvironmentVariable("REIMAGINED_PROJECT") ?? FindUp("docs/MASTER-SPEC-V3.1.md");
++var tmpRoot = Environment.GetEnvironmentVariable("REIMAGINED_MAIL_TMP") ?? Path.Combine(Path.GetTempPath(), "reimagined-adapt-mail");
++Directory.CreateDirectory(tmpRoot);
++var cat = ItemCatalog.Load(Path.Combine(project, "data/original-client/items/items.json"));
++var starters = StarterData.Load(project);
++var storePath = Path.Combine(project, "data/original-client/store/catalogue.json");
++var failed = 0; var total = 0;
++
++void Check(string name, Action body)
++{
++    total++;
++    try { body(); Console.WriteLine("PASS " + name); }
++    catch (Exception e) { failed++; Console.WriteLine("FAIL " + name + ": " + e.Message); }
++}
++void True(bool c, string what = "condition") { if (!c) throw new Exception("expected true: " + what); }
++void Eq<T>(T expected, T actual, string what = "") { if (!EqualityComparer<T>.Default.Equals(expected, actual)) throw new Exception($"{what} expected {expected} got {actual}"); }
++
++string FreshSave(string tag) { var d = Path.Combine(tmpRoot, tag + "-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(d); return Path.Combine(d, "careers.json"); }
++var seq = 0;
++Operation Op(string _ = "") => new("op-" + ++seq, "owner", "character");
++RunService NewService(string save, bool withStore = false)
++{
++    var s = new RunService(JobData.LoadManifest(Path.Combine(project, "data/jobs")), save);
++    s.AttachItems(cat, starters, null);
++    if (withStore) s.AttachStore(StoreCatalog.Load(storePath));
++    return s;
++}
++RunService Fresh(string tag, string? save = null, bool withStore = false)
++{
++    var s = NewService(save ?? FreshSave(tag), withStore);
++    s.CreateCharacter(Op(), "THM"); s.GetInventorySnapshot(Op());
++    return s;
++}
++JsonElement J(object o) => JsonSerializer.SerializeToElement(o);
++int BagCount(RunService s, int item) => s.GetInventorySnapshot(Op()).Slots.Where(x => x.Container is >= 0 and <= 3 && x.ItemId == item).Sum(x => x.Quantity);
++MailDelivery D(string key, MailCategory c, (int, int, bool)[] items, long gil = 0, bool wait = false) => new("quest", key, c, items, gil, WaitForRequest: wait);
++MailDelivery FromJson(JsonElement d)
++{
++    var c = d.GetProperty("category").GetString() switch { "system" => MailCategory.System, "friend" => MailCategory.Friend, _ => MailCategory.Reward };
++    var items = d.GetProperty("items").EnumerateArray().Select(a => (a[0].GetInt32(), a[1].GetInt32(), a[2].GetBoolean())).ToArray();
++    MailTextRef? subj = d.TryGetProperty("subject", out var sj) ? new MailTextRef(sj.GetProperty("sheet").GetString()!, sj.GetProperty("row").GetInt32(),
++        sj.GetProperty("column").GetString()!, sj.GetProperty("text").GetString()!) : null;
++    return new MailDelivery(d.GetProperty("source").GetString()!, d.GetProperty("key").GetString()!, c, items, d.GetProperty("gil").GetInt64(), "",
++        RunService.MailRewardHeader, subj, null, d.TryGetProperty("wait", out var w) && w.GetBoolean());
++}
++
++// ------------------------------------------------------------------------------------------------------ replay
++Check("replay_fixture_through_mail_host", () =>
++{
++    using var s = Fresh("replay");
++    var host = new MailHost(s, Op, _ => { }, absorbStore: false, clock: () => 1_800_000_000);
++    var lines = File.ReadAllLines(Path.Combine(AppContext.BaseDirectory, "replay.jsonl")).Where(l => l.Trim().Length > 0).ToList();
++    True(lines.Count >= 15, "fixture lines");
++    var dump = new JsonArray();
++    foreach (var line in lines)
++    {
++        using var doc = JsonDocument.Parse(line); var e = doc.RootElement; var step = e.GetProperty("step").GetString();
++        var r = e.TryGetProperty("deliver", out var dv) ? J(host.Deliver(FromJson(dv))) : J(host.Handle(JsonNode.Parse(e.GetProperty("msg").GetRawText())!.AsObject()));
++        dump.Add(new JsonObject { ["step"] = step, ["result"] = JsonNode.Parse(r.GetRawText()) });
++        var x = e.GetProperty("expect");
++        Eq("mail-result", r.GetProperty("type").GetString(), step + " type");
++        Eq(x.GetProperty("accepted").GetBoolean(), r.GetProperty("accepted").GetBoolean(), step + " accepted (" + r.GetProperty("reason") + ")");
++        if (x.TryGetProperty("reason", out var why)) Eq(why.GetString(), r.GetProperty("reason").GetString(), step + " reason");
++        if (x.TryGetProperty("logRows", out var lr))
++            Eq(string.Join(",", lr.EnumerateArray().Select(v => v.GetInt32())), string.Join(",", r.GetProperty("logs").EnumerateArray().Select(v => v.GetProperty("row").GetInt32())), step + " logs");
++        if (x.TryGetProperty("taken", out var tk)) Eq(tk.GetInt32(), r.GetProperty("taken").GetArrayLength(), step + " taken");
++        if (x.TryGetProperty("gil", out var g)) Eq(g.GetInt64(), r.GetProperty("gil").GetInt64(), step + " gil");
++        if (x.TryGetProperty("changedMin", out var cm)) True(r.GetProperty("changed").GetArrayLength() >= cm.GetInt32(), step + " changed slots");
++        if (x.TryGetProperty("letters", out var lt)) Eq(lt.GetInt32(), r.GetProperty("letters").GetArrayLength(), step + " letters");
++        if (x.TryGetProperty("status", out var st))
++            foreach (var p in st.EnumerateObject()) Eq(p.Value.GetInt32(), r.GetProperty("status").GetProperty(p.Name).GetInt32(), step + " status." + p.Name);
++    }
++    Eq(3, BagCount(s, 5056), "bronze ingots in the bag after the replay");
++    // REIMAGINED_MAIL_DUMP: write the rules' mail-result lines (the Python front test replays them: work/original-client-run/test_adapt_mail.py)
++    if (Environment.GetEnvironmentVariable("REIMAGINED_MAIL_DUMP") is { Length: > 0 } dumpPath)
++        File.WriteAllText(dumpPath, dump.ToJsonString(new JsonSerializerOptions { WriteIndented = false, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }) + "\n");
++});
++
++// ------------------------------------------------------------------------------------------------------ rules
++Check("reward_capacity_20_then_pending_with_3902_and_80_percent_3903", () =>
++{
++    using var s = Fresh("cap");
++    MailOutcome last = null!;
++    for (var i = 1; i <= 21; i++)
++    {
++        last = s.MailDeliver(Op(), D("cap/" + i, MailCategory.Reward, [(5106, 1, false)]), 1);
++        if (i < 16) Eq(0, last.Logs.Count, "no warning before 16 (i=" + i + ")");
++        if (i is >= 16 and <= 20) Eq(MailRules.LogNearlyFull, last.Logs.Single().Row, "80 % warning at " + i);
++    }
++    Eq(20, last.Status.Reward, "letters"); Eq(1, last.Status.Pending, "pending");
++    Eq(MailRules.LogFull, last.Logs.Single().Row, "full");
++    // taking and deleting one makes room; the request flows the pending letter
++    var first = s.MailLetters(Op()).OrderBy(l => l.Id).First().Id;
++    True(s.MailTake(Op(), first).Accepted, "take"); True(s.MailDelete(Op(), first).Accepted, "delete");
++    var req = s.MailRequest(Op(), false, false, 2);
++    Eq(20, req.Status.Reward, "after request"); Eq(0, req.Status.Pending, "pending after request");
++});
++
++Check("system_capacity_10", () =>
++{
++    using var s = Fresh("sys");
++    MailOutcome last = null!;
++    for (var i = 1; i <= 11; i++) last = s.MailDeliver(Op(), D("sys/" + i, MailCategory.System, [], gil: 1), 1);
++    Eq(10, last.Status.System); Eq(1, last.Status.Pending);
++});
++
++Check("split_by_five_and_gil_on_first_letter_only", () =>
++{
++    using var s = Fresh("split");
++    var r = s.MailDeliver(Op(), D("split/1", MailCategory.Reward, Enumerable.Range(0, 11).Select(_ => (5106, 1, false)).ToArray(), gil: 30), 1);
++    Eq(3, r.Status.Reward);
++    var ls = s.MailLetters(Op()).OrderBy(l => l.Id).ToList();
++    Eq("5,5,1", string.Join(",", ls.Select(l => l.Items.Count))); Eq(30L, ls[0].Gil); Eq(0L, ls[1].Gil + ls[2].Gil);
++    Eq("split/1#1,split/1#2,split/1#3", string.Join(",", ls.Select(l => l.SourceKey)));
++});
++
++Check("unique_item_already_owned_stays_with_678", () =>
++{
++    using var s = Fresh("unique");
++    True(cat.Find(1475) is { Unique: true }, "1475 is unique in the TC Item sheet data");
++    s.MailDeliver(Op(), D("u/1", MailCategory.Reward, [(1475, 1, false)]), 1);
++    s.MailDeliver(Op(), D("u/2", MailCategory.Reward, [(1475, 1, false)]), 1);
++    var a = s.MailTake(Op(), 0);
++    Eq(1, a.Taken.Count); True(a.Logs.Any(l => l.Row == MailRules.LogUniqueOwned), "678");
++    var left = s.MailLetters(Op()).Single(l => l.HasItemsLeft);
++    Eq(1475, left.Items[0].ItemId);
++    Eq(MailRules.LogItemsLeft, s.MailDelete(Op(), left.Id).Logs.Single().Row);
++});
++
++Check("bag_full_keeps_items_but_gil_is_taken", () =>
++{
++    using var s = Fresh("full");
++    var fillers = cat.Rows.Values.Where(r => !r.IsEquipment && !r.Unique && r.Stack > 1 && r.Id > 19 && r.Id != 5106 && r.Id != StoreCatalog.Currency).Select(r => r.Id).Take(400).ToList();
++    var n = 0;
++    foreach (var id in fillers) { if (BagFree(s) == 0) break; if (s.GrantItem(Op(), id, 1).Result.Accepted) n++; }
++    Eq(0, BagFree(s), "bag filled");
++    s.MailDeliver(Op(), D("full/1", MailCategory.Reward, [(5106, 1, false)], gil: 77), 1);
++    var t = s.MailTake(Op(), 0);
++    Eq(0, t.Taken.Count); Eq(77L, t.GilTaken); True(t.Logs.Any(l => l.Row == MailRules.LogBagFull), "1473");
++    True(s.MailLetters(Op()).Single().HasItemsLeft, "item stays in the letter");
++});
++
++int BagFree(RunService s) => 4 * InvContainers.BagSize - s.GetInventorySnapshot(Op()).Slots.Count(x => x.Container is >= 0 and <= 3 && x.ItemId != 0);
++
++Check("letters_persist_across_a_restart", () =>
++{
++    var save = FreshSave("persist");
++    using (var s = Fresh("persist", save))
++    {
++        s.MailDeliver(Op(), D("p/1", MailCategory.Reward, [(5056, 2, false)], gil: 5), 1);
++        s.MailView(Op(), 1);
++        s.MailDeliver(Op(), D("p/2", MailCategory.Reward, [(5106, 1, false)], wait: true), 1);
++    }
++    using var again = NewService(save);
++    var ls = again.MailLetters(Op());
++    Eq(1, ls.Count); True(ls[0].Read, "read flag kept"); Eq(5L, ls[0].Gil);
++    Eq(1, again.MailPending(Op()).Count, "pending kept");
++    Eq("duplicate", again.MailDeliver(Op(), D("p/1", MailCategory.Reward, [(5056, 2, false)]), 1).Reason, "keys kept");
++});
++
++Check("operation_receipts_replay_without_double_take", () =>
++{
++    using var s = Fresh("receipt");
++    s.MailDeliver(Op(), D("r/1", MailCategory.Reward, [(5056, 4, false)]), 1);
++    var same = new Operation("fixed-take", "owner", "character");
++    var a = s.MailTake(same, 0); var b = s.MailTake(same, 0);
++    Eq(1, a.Taken.Count); Eq(1, b.Taken.Count, "replayed receipt");
++    Eq(4, BagCount(s, 5056), "taken once");
++});
++
++Check("store_mailbox_becomes_pending_letters_with_1808_header", () =>
++{
++    if (!File.Exists(storePath)) { Console.WriteLine("  (store catalogue absent: skipped)"); return; }
++    using var s = Fresh("store", withStore: true);
++    var store = s.StoreCatalogue!;
++    var p = store.Items.Values.Where(x => x.Price > 0).OrderBy(x => x.Price).ThenBy(x => x.ItemId).First();
++    True(s.GrantItem(Op(), StoreCatalog.Currency, p.Price).Result.Accepted, "currency");
++    var buy = s.StoreBuy(Op(), p.ItemId, 0, true);
++    True(buy.Accepted && buy.Mailed, "mailed purchase: " + buy.Reason);
++    var host = new MailHost(s, Op, _ => { }, absorbStore: true, clock: () => 5);
++    var sync = J(host.Handle(new JsonObject { ["type"] = "mail-op", ["op"] = "sync" }));
++    Eq(1, sync.GetProperty("status").GetProperty("pending").GetInt32(), "pending after absorb");
++    Eq(0, s.StoreSync(Op()).Mailbox.Count, "store list emptied");
++    var pend = s.MailPending(Op()).Single();
++    Eq("store", pend.Source); Eq(1808, pend.SenderRef!.Row); Eq("", pend.SenderName); Eq(0, pend.Body.Count, "no invented body");
++    var req = J(host.Handle(new JsonObject { ["type"] = "mail-op", ["op"] = "request", ["take"] = true }));
++    True(req.GetProperty("accepted").GetBoolean(), "request"); Eq(p.ItemId, req.GetProperty("taken")[0].GetProperty("item").GetInt32());
++});
++
++Check("companion_coffer_overflow_letter_has_header_and_duty_subject_only", () =>
++{
++    using var s = Fresh("companion");
++    var host = new MailHost(s, Op, _ => { }, clock: () => 9);
++    var duty = DutyCatalog.Load(Path.Combine(project, "data/original-client/duties")).Duties.Values.OrderBy(d => d.Cfc).First();   // name verbatim from the duty data (TC sheet)
++    var r = J(host.CofferOverflow(duty.Cfc, duty.Name, duty.Cfc + "-1-0", 5056));
++    True(r.GetProperty("accepted").GetBoolean(), "accepted");
++    var l = s.MailLetters(Op()).Single();
++    Eq("companion", l.Source); Eq("ContentFinderCondition", l.Subject!.Sheet); Eq(duty.Name, l.Subject.Text); Eq(0, l.Body.Count); Eq(1808, l.SenderRef!.Row);
++    Eq(false, J(host.CofferOverflow(duty.Cfc, duty.Name, duty.Cfc + "-1-0", 5056)).GetProperty("accepted").GetBoolean(), "same coffer key once");
++});
++
++Console.WriteLine($"{total - failed}/{total} adapt-mail checks passed");
++return failed == 0 ? 0 : 1;
++
++static string FindUp(string relative)
++{
++    for (var d = new DirectoryInfo(Directory.GetCurrentDirectory()); d is not null; d = d.Parent)
++        if (File.Exists(Path.Combine(d.FullName, relative))) return d.FullName;
++    throw new Exception("project root not found from " + Directory.GetCurrentDirectory());
++}
+diff --git a/tests/Reimagined.AdaptMail.Checks/replay.jsonl b/tests/Reimagined.AdaptMail.Checks/replay.jsonl
+new file mode 100644
+--- /dev/null
++++ b/tests/Reimagined.AdaptMail.Checks/replay.jsonl
+@@ -0,0 +1,17 @@
++{"step":"quest delivery with items and gil","deliver":{"source":"quest","key":"quest/65564","category":"reward","items":[[5056,3,false]],"gil":500,"subject":{"sheet":"Item","row":5056,"column":"Name","text":"青銅錠"}},"expect":{"accepted":true,"logRows":[],"status":{"reward":1,"unread":1,"pending":0}}}
++{"step":"same key is not mailed twice","deliver":{"source":"quest","key":"quest/65564","category":"reward","items":[[5056,3,false]],"gil":500},"expect":{"accepted":false,"reason":"duplicate","status":{"reward":1}}}
++{"step":"friend mail is refused (no player-to-player mail)","deliver":{"source":"system","key":"friend/1","category":"friend","items":[[5056,1,false]],"gil":0},"expect":{"accepted":false,"reason":"friend-mail-not-supported"}}
++{"step":"sync lists the letter","msg":{"type":"mail-op","ctx":1,"op":"sync"},"expect":{"accepted":true,"letters":1,"status":{"unread":1}}}
++{"step":"view marks read","msg":{"type":"mail-op","ctx":2,"op":"view","id":1},"expect":{"accepted":true,"status":{"unread":0}}}
++{"step":"delete with items left is refused (LogMessage 377)","msg":{"type":"mail-op","ctx":3,"op":"delete","id":1},"expect":{"accepted":false,"reason":"items-left","logRows":[377]}}
++{"step":"take moves item and gil (LogMessage 27, 28)","msg":{"type":"mail-op","ctx":4,"op":"take","id":1},"expect":{"accepted":true,"logRows":[27,28],"taken":1,"gil":500,"changedMin":2}}
++{"step":"second take has nothing","msg":{"type":"mail-op","ctx":5,"op":"take","id":1},"expect":{"accepted":false,"reason":"nothing-to-take"}}
++{"step":"delete after take (LogMessage 26)","msg":{"type":"mail-op","ctx":6,"op":"delete","id":1},"expect":{"accepted":true,"logRows":[26],"letters":0}}
++{"step":"store-like delivery waits for the 1810 request and splits by 5","deliver":{"source":"store","key":"store/test/1","category":"reward","items":[[5106,1,false],[5106,1,false],[5106,1,false],[5333,1,false],[5333,1,false],[5333,1,false],[4551,1,false]],"gil":0,"wait":true},"expect":{"accepted":true,"logRows":[],"status":{"reward":0,"pending":2}}}
++{"step":"client 352 request with take","msg":{"type":"mail-op","ctx":7,"op":"request","take":true},"expect":{"accepted":true,"logRows":[27,27,27,27,27,27,27],"taken":7,"status":{"reward":2,"pending":0}}}
++{"step":"system letter with gil only","deliver":{"source":"system","key":"system/1","category":"system","items":[],"gil":100},"expect":{"accepted":true,"status":{"system":1}}}
++{"step":"take all (Addon 430) takes the remaining gil","msg":{"type":"mail-op","ctx":8,"op":"take","id":0},"expect":{"accepted":true,"logRows":[28],"gil":100}}
++{"step":"delete all read letters without attachments","msg":{"type":"mail-op","ctx":9,"op":"delete","id":0},"expect":{"accepted":true,"logRows":[26],"letters":0}}
++{"step":"unknown op is a refusal (LogMessage 370)","msg":{"type":"mail-op","ctx":10,"op":"send"},"expect":{"accepted":false,"reason":"unknown-op","logRows":[370]}}
++{"step":"view of a missing letter (LogMessage 482)","msg":{"type":"mail-op","ctx":11,"op":"view","id":999},"expect":{"accepted":false,"reason":"no-letter","logRows":[482]}}
++{"step":"unknown item id is refused","deliver":{"source":"quest","key":"quest/bad","category":"reward","items":[[999999999,1,false]],"gil":0},"expect":{"accepted":false,"reason":"unknown-item"}}
+diff --git a/work/original-client-run/adapt_mail.py b/work/original-client-run/adapt_mail.py
+new file mode 100644
+--- /dev/null
++++ b/work/original-client-run/adapt_mail.py
+@@ -0,0 +1,184 @@
++"""莫古利信箱 (Moogle mail) adapted for the single-player route (lane adapt-mail, 改編). Front half: client packets and chat lines -> rules
++`mail-op` messages; rules `mail-result` -> client packets (inventory 835 for changed slots + SystemLogMessage rows). New file; every use is behind
++switches read at call time (default off):
++
++  OF_ADAPT_MAIL=1           the whole feature (rules side reads the same name in Program.cs)
++  OF_ADAPT_MAIL_352=1       client 352 (Addon 1810 配發 button, MEASURED-static) is answered by the mail lane instead of the store claim:
++                            pending letters flow into the mailbox and every attachment that fits is taken (interim 改編 while the letter-list
++                            packets are OPEN, so the player can never see a letter in the client window)
++  OF_ADAPT_MAIL_STATUS_REF=1  build the REF MailboxStatus body (Sapphire 5.x 16 B layout). Sent only if S_MAILBOX_STATUS is set (OPEN: None)
++
++Chat (改編, like `store ...`): `mail` (= request + take all), `mail list`, `mail read <id>`, `mail take <id|all>`, `mail delete <id|read>`,
++`mail request`. Nothing here was run against the client: engineering only.
++"""
++import os
++import struct
++import sys
++from collections import namedtuple
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++if HERE not in sys.path:
++    sys.path.insert(0, HERE)
++
++import inventory_flow as invf    # noqa: E402
++import inventory_packets as ip   # noqa: E402
++
++SWITCHES = ('OF_ADAPT_MAIL', 'OF_ADAPT_MAIL_352', 'OF_ADAPT_MAIL_STATUS_REF')
++
++# client -> server (TC 7.3)
++C_MAIL_LIST_REQUEST = 351    # INF (work/lane-store-re/findings.md Q6.2: sent by InfoProxy vtable slots 3/11; list entries 0xe8 B)
++C_REWARD_DELIVERY = 352      # MS-static (findings.md Q6.1: Addon 1811 Yes -> 8 B zero payload, 10 s client cooldown)
++# server -> client (TC 7.3): every one OPEN. REF names/sizes: Kawari MailboxStatus 16, MailboxPreview 1168 (= 8 + 5 x 232), Letter 616,
++# LetterUpdate 144 (global opcodes 995/933/907/966 do NOT apply to TC).
++S_MAILBOX_STATUS = None
++S_MAILBOX_PREVIEW = None
++S_LETTER = None
++S_LETTER_UPDATE = None
++
++# LogMessage rows (TC sheet LogMessage_*_tc.exd Column5, MEASURED text; params INFERRED from the SeString macros like 750/751)
++LOG_DELETED = 26             # 郵件已刪除。
++LOG_TOOK_ITEM = 27           # 從郵件中獲得了<item><×qty>。 params [item, qty]
++LOG_TOOK_GIL = 28            # 從郵件中獲得了<n>Gil。 params [gil]
++LOG_CANNOT_OPERATE = 370     # 無法進行郵件操作。
++LOG_FULL = 3902              # 郵箱已滿，未能收到新郵件。
++LOG_NEARLY_FULL = 3903       # 郵箱剩餘空間較少，請及時刪除不必要的郵件。
++
++Step = namedtuple('Step', 'name opcode payload src')
++Step.__new__.__defaults__ = (None,)
++
++
++def enabled(name, env=None):
++    env = os.environ if env is None else env
++    return (env.get(name) or '').strip() in ('1', 'on', 'true', 'yes')
++
++
++def log_step(row, params=()):
++    op, payload = ip.system_log_message(row, params)
++    return Step('SystemLogMessage', op, payload)
++
++
++# ---------------------------------------------------------------- client -> rules
++def on_client(op, payload, ctx=0, env=None):
++    """A client packet the mail lane consumes -> rules message, or None (not ours / switched off). 351 is only logged by the caller (no
++    reply can be written: list layout OPEN), so it maps to a sync."""
++    if not enabled('OF_ADAPT_MAIL', env):
++        return None
++    if op == C_REWARD_DELIVERY and enabled('OF_ADAPT_MAIL_352', env):
++        return dict(type='mail-op', ctx=ctx, op='request', take=True)
++    if op == C_MAIL_LIST_REQUEST:
++        return dict(type='mail-op', ctx=ctx, op='sync')
++    return None
++
++
++def parse_chat(text, ctx=0):
++    """`mail ...` chat line -> rules message, ('usage', None) for a bad mail line, or None (not a mail line)."""
++    words = text.strip().lstrip('!/').split()
++    if not words or words[0].lower() != 'mail':
++        return None
++    rest = [w.lower() for w in words[1:]]
++    if not rest:
++        return dict(type='mail-op', ctx=ctx, op='request', take=True)
++    cmd = rest[0]
++    arg = rest[1] if len(rest) > 1 else ''
++    if cmd == 'list' and not arg:
++        return dict(type='mail-op', ctx=ctx, op='sync')
++    if cmd == 'request' and not arg:
++        return dict(type='mail-op', ctx=ctx, op='request', take=False)
++    if cmd == 'take' and arg in ('all', ''):
++        return dict(type='mail-op', ctx=ctx, op='take', id=0)
++    if cmd == 'delete' and arg == 'read':
++        return dict(type='mail-op', ctx=ctx, op='delete', id=0)
++    if cmd in ('read', 'take', 'delete') and arg.isdigit() and int(arg) > 0:
++        return dict(type='mail-op', ctx=ctx, op='view' if cmd == 'read' else cmd, id=int(arg))
++    return ('usage', None)
++
++
++USAGE = 'mail | mail list | mail read <id> | mail take <id|all> | mail delete <id|read> | mail request'
++
++
++# ---------------------------------------------------------------- rules -> client
++def result_steps(m, log=None):
++    """mail-result -> 835 for every changed slot (server-side change, no client ctx) + one SystemLogMessage per rules log row, in order."""
++    out = []
++    if m.get('accepted') and m.get('changed'):
++        for name, op, payload in invf.reply_to_server_change(dict(accepted=True, changed=m.get('changed') or []), log=log):
++            out.append(Step(name, op, payload))
++    for lg in m.get('logs') or []:
++        out.append(log_step(int(lg['row']), [int(x) for x in lg.get('params') or []]))
++    return out
++
++
++def describe(m):
++    """Front log lines for a mail-result (the client window cannot list letters yet)."""
++    st = m.get('status') or {}
++    lines = ['MAIL %s %s%s unread %s reward %s/%s system %s/%s pending %s' % (
++        m.get('op'), 'accepted' if m.get('accepted') else 'refused',
++        '' if m.get('accepted') else ' (%s)' % m.get('reason'), st.get('unread'), st.get('reward'), st.get('rewardMax'),
++        st.get('system'), st.get('systemMax'), st.get('pending'))]
++    for l in m.get('letters') or []:
++        items = ','.join('%d%sx%d%s' % (a['item'], 'HQ' if a.get('hq') else '', a['qty'], '(taken)' if a.get('taken') else '') for a in l.get('items') or [])
++        head = (l.get('senderRef') or {}).get('text') or l.get('sender') or ''
++        subj = (l.get('subject') or {}).get('text') or ''
++        lines.append('MAIL  #%d [%s/%s] %s%s %s gil %d%s%s' % (
++            l['id'], l.get('category'), l.get('source'), '' if l.get('read') else '* ', head, subj, int(l.get('gil') or 0),
++            '(taken)' if l.get('gilTaken') else '', (' items ' + items) if items else ''))
++    return lines
++
++
++def on_result(front, m):
++    """Bridge hook body (HOOKS.md B4): apply the changed slots to the front's inventory mirror, send the steps, log the letters.
++    `front` needs .L(str) and .c.ipc(name, payload, opcode=, src=); .inv_mirror is optional."""
++    mirror = getattr(front, 'inv_mirror', None)
++    if m.get('accepted') and mirror is not None and m.get('changed'):
++        mirror.apply(m.get('changed', []), None)
++    steps = result_steps(m, log=front.L)
++    for s in steps:
++        front.c.ipc(s.name, s.payload, opcode=s.opcode, src=s.src)
++    for line in describe(m):
++        front.L(line)
++    if steps:
++        front.L('MAIL sent %s' % [(s.name, s.opcode, len(s.payload)) for s in steps])
++    return steps
++
++
++def on_chat(front, raw):
++    """Bridge hook body (HOOKS.md B3): True when the chat line was a mail line (consumed)."""
++    if not enabled('OF_ADAPT_MAIL') or getattr(front, 'link', None) is None:
++        return False
++    mm = parse_chat(raw)
++    if mm is None:
++        return False
++    if isinstance(mm, dict):
++        front.link.send(**mm)
++    else:
++        front.L('MAIL chat usage: ' + USAGE)
++    return True
++
++
++def on_client_packet(front, op, payload):
++    """Bridge hook body (HOOKS.md B2): True when the client packet was consumed by the mail lane."""
++    if getattr(front, 'link', None) is None:
++        return False
++    mm = on_client(op, payload)
++    if mm is None:
++        return False
++    front.L('MAIL client %d -> %s' % (op, mm['op']))
++    front.link.send(**mm)
++    return True
++
++
++# ---------------------------------------------------------------- REF builders (not sent while the TC opcodes are OPEN)
++def mailbox_status_ref(status, sendback=0):
++    """REF Sapphire 5.x FFXIVIpcMailLetterNotification (16 B; Kawari MailboxStatus is also 16 B): +0 u32 sendbackCount, +4 u16 friendLetters,
++    +6 u16 unreadCount, +8 u16 rewardLetters, +0xa u8 isGmLetter, +0xb u8 isSupportDesk, +0xc 4 B unknown. TC 7.3 layout NOT verified."""
++    b = bytearray(16)
++    struct.pack_into('<IHHHBB', b, 0, sendback, 0, int(status.get('unread') or 0), int(status.get('reward') or 0),
++                     1 if int(status.get('system') or 0) else 0, 0)
++    return bytes(b)
++
++
++def status_step(status, env=None):
++    """The MailboxStatus step, or None while S_MAILBOX_STATUS is OPEN or the switch is off."""
++    if S_MAILBOX_STATUS is None or not enabled('OF_ADAPT_MAIL_STATUS_REF', env):
++        return None
++    return Step('MailboxStatus', S_MAILBOX_STATUS, mailbox_status_ref(status))
+diff --git a/work/original-client-run/test_adapt_mail.py b/work/original-client-run/test_adapt_mail.py
+new file mode 100644
+--- /dev/null
++++ b/work/original-client-run/test_adapt_mail.py
+@@ -0,0 +1,173 @@
++"""Offline replay test of adapt_mail.py (lane adapt-mail, 改編). fixtures/adapt-mail-replay.json is the mail-result stream the rules produced for
++tests/Reimagined.AdaptMail.Checks/replay.jsonl (REIMAGINED_MAIL_DUMP); each result is replayed into client steps here. Engineering only: no
++client, no sockets. Run: work/original-client-study/venv/Scripts/python.exe -I -B -X utf8 work/original-client-run/test_adapt_mail.py"""
++import json
++import os
++import struct
++import sys
++import unittest
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++sys.path.insert(0, HERE)
++import adapt_mail as am          # noqa: E402
++import inventory_packets as ip   # noqa: E402
++
++ON = {'OF_ADAPT_MAIL': '1', 'OF_ADAPT_MAIL_352': '1'}
++FIXTURE = os.path.join(HERE, 'fixtures', 'adapt-mail-replay.json')
++
++
++def log_rows(steps):
++    return [struct.unpack_from('<I', s.payload, 4)[0] for s in steps if s.name == 'SystemLogMessage']
++
++
++def log_params(step):
++    n = step.payload[8]
++    return [struct.unpack_from('<I', step.payload, 0xc + 4 * i)[0] for i in range(n)]
++
++
++class Switches(unittest.TestCase):
++    def test_default_off(self):
++        self.assertIsNone(am.on_client(am.C_REWARD_DELIVERY, b'\0' * 8, env={}))
++        self.assertIsNone(am.on_client(am.C_MAIL_LIST_REQUEST, b'\0' * 8, env={}))
++        self.assertIsNone(am.status_step({'unread': 1}, env={'OF_ADAPT_MAIL_STATUS_REF': '1'}), 'TC opcode OPEN: never sent')
++
++    def test_352_needs_its_own_switch(self):
++        self.assertIsNone(am.on_client(am.C_REWARD_DELIVERY, b'\0' * 8, env={'OF_ADAPT_MAIL': '1'}), 'store claim keeps 352 by default')
++        self.assertEqual(am.on_client(am.C_REWARD_DELIVERY, b'\0' * 8, ctx=4, env=ON), dict(type='mail-op', ctx=4, op='request', take=True))
++        self.assertEqual(am.on_client(am.C_MAIL_LIST_REQUEST, b'\0' * 8, env=ON)['op'], 'sync')
++        self.assertIsNone(am.on_client(999, b'', env=ON))
++
++
++class Chat(unittest.TestCase):
++    def test_commands(self):
++        self.assertEqual(am.parse_chat('mail')['op'], 'request')
++        self.assertTrue(am.parse_chat('/mail')['take'])
++        self.assertEqual(am.parse_chat('mail list')['op'], 'sync')
++        self.assertEqual(am.parse_chat('mail request'), dict(type='mail-op', ctx=0, op='request', take=False))
++        self.assertEqual(am.parse_chat('mail read 3'), dict(type='mail-op', ctx=0, op='view', id=3))
++        self.assertEqual(am.parse_chat('mail take all')['id'], 0)
++        self.assertEqual(am.parse_chat('mail take 2')['id'], 2)
++        self.assertEqual(am.parse_chat('mail delete read')['id'], 0)
++        self.assertEqual(am.parse_chat('mail delete 5'), dict(type='mail-op', ctx=0, op='delete', id=5))
++        self.assertEqual(am.parse_chat('mail send bob'), ('usage', None), 'no player-to-player mail')
++        self.assertEqual(am.parse_chat('mail read x'), ('usage', None))
++        self.assertIsNone(am.parse_chat('store mail'))
++        self.assertIsNone(am.parse_chat('mailbox'))
++
++
++class Replay(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        with open(FIXTURE, encoding='utf-8') as f:
++            cls.stream = json.load(f)
++
++    def test_stream_shape(self):
++        self.assertGreaterEqual(len(self.stream), 15)
++        for e in self.stream:
++            self.assertEqual(e['result']['type'], 'mail-result', e['step'])
++
++    def test_every_result_replays_to_steps(self):
++        for e in self.stream:
++            m = e['result']
++            steps = am.result_steps(m)
++            self.assertEqual(log_rows(steps), [lg['row'] for lg in m['logs']], e['step'])
++            ups = [s for s in steps if s.name == 'UpdateInventorySlot']
++            self.assertEqual(len(ups), len(m['changed']) if m['accepted'] else 0, e['step'])
++            for s in steps:
++                self.assertIsInstance(s.payload, (bytes, bytearray))
++            self.assertTrue(am.describe(m)[0].startswith('MAIL '), e['step'])
++
++    def test_take_line_params(self):
++        take = next(e['result'] for e in self.stream if e['step'].startswith('take moves item and gil'))
++        steps = [s for s in am.result_steps(take) if s.name == 'SystemLogMessage']
++        self.assertEqual(log_rows(steps), [am.LOG_TOOK_ITEM, am.LOG_TOOK_GIL])
++        self.assertEqual(log_params(steps[0]), [5056, 3])
++        self.assertEqual(log_params(steps[1]), [500])
++        self.assertTrue(any(int(c['c']) == 2000 for c in take['changed']), 'gil slot change sent')
++
++    def test_refusals_send_only_their_line(self):
++        for e in self.stream:
++            m = e['result']
++            if not m['accepted']:
++                steps = am.result_steps(m)
++                self.assertFalse([s for s in steps if s.name != 'SystemLogMessage'], e['step'])
++
++    def test_request_lists_letters(self):
++        req = next(e['result'] for e in self.stream if e['step'].startswith('client 352 request'))
++        self.assertEqual(len(req['taken']), 7)
++        self.assertEqual(len(req['letters']), 2, 'split by 5 -> two letters')
++        lines = am.describe(req)
++        self.assertEqual(len(lines), 3)
++        self.assertIn('特典與商城道具郵件', lines[1], 'Addon 1808 header shown in the front log')
++
++
++class FakeFront:
++    def __init__(self):
++        self.lines = []; self.sent = []; self.msgs = []; self.applied = []
++        front = self
++
++        class C:
++            def ipc(self, name, payload, opcode=None, src=None):
++                front.sent.append((name, opcode, bytes(payload)))
++
++        class Link:
++            def send(self, **m):
++                front.msgs.append(m)
++
++        class Mirror:
++            def apply(self, changed, ctx):
++                front.applied.extend(changed)
++        self.c = C(); self.link = Link(); self.inv_mirror = Mirror()
++
++    def L(self, s):
++        self.lines.append(s)
++
++
++class Hooks(unittest.TestCase):
++    def setUp(self):
++        self.saved = {k: os.environ.get(k) for k in am.SWITCHES}
++
++    def tearDown(self):
++        for k, v in self.saved.items():
++            if v is None:
++                os.environ.pop(k, None)
++            else:
++                os.environ[k] = v
++
++    def test_hooks_inert_when_off(self):
++        for k in am.SWITCHES:
++            os.environ.pop(k, None)
++        f = FakeFront()
++        self.assertFalse(am.on_chat(f, 'mail'))
++        self.assertFalse(am.on_client_packet(f, am.C_REWARD_DELIVERY, b'\0' * 8))
++        self.assertEqual(f.msgs, [])
++
++    def test_hooks_on(self):
++        os.environ.update(ON)
++        f = FakeFront()
++        self.assertTrue(am.on_chat(f, 'mail take all'))
++        self.assertTrue(am.on_chat(f, 'mail bogus'))
++        self.assertFalse(am.on_chat(f, 'store mail'))
++        self.assertTrue(am.on_client_packet(f, am.C_REWARD_DELIVERY, b'\0' * 8))
++        self.assertEqual([m['op'] for m in f.msgs], ['take', 'request'])
++        with open(FIXTURE, encoding='utf-8') as fh:
++            take = next(e['result'] for e in json.load(fh) if e['step'].startswith('take moves item and gil'))
++        steps = am.on_result(f, take)
++        self.assertEqual(len(f.sent), len(steps))
++        self.assertEqual(len(f.applied), len(take['changed']))
++
++
++class Ref(unittest.TestCase):
++    def test_status_layout(self):
++        b = am.mailbox_status_ref({'unread': 3, 'reward': 2, 'system': 1}, sendback=0)
++        self.assertEqual(len(b), 16)
++        self.assertEqual(struct.unpack_from('<IHHHBB', b, 0), (0, 0, 3, 2, 1, 0))
++
++    def test_log_rows_are_the_sheet_rows(self):
++        self.assertEqual((am.LOG_DELETED, am.LOG_TOOK_ITEM, am.LOG_TOOK_GIL, am.LOG_FULL, am.LOG_NEARLY_FULL), (26, 27, 28, 3902, 3903))
++        op, _ = ip.system_log_message(27, [1, 2])
++        self.assertIn(op, dict(ip.LOG_FAMILY).values())
++
++
++if __name__ == '__main__':
++    unittest.main(verbosity=1)
+diff --git a/work/original-client-run/fixtures/adapt-mail-replay.json b/work/original-client-run/fixtures/adapt-mail-replay.json
+new file mode 100644
+--- /dev/null
++++ b/work/original-client-run/fixtures/adapt-mail-replay.json
+@@ -0,0 +1,1 @@
++[{"step":"quest delivery with items and gil","result":{"type":"mail-result","ctx":0,"op":"deliver","accepted":true,"reason":null,"logs":[],"changed":[],"taken":[],"gil":0,"status":{"unread":1,"reward":1,"system":0,"pending":0,"rewardMax":20,"systemMax":10},"letters":null}},{"step":"same key is not mailed twice","result":{"type":"mail-result","ctx":0,"op":"deliver","accepted":false,"reason":"duplicate","logs":[],"changed":[],"taken":[],"gil":0,"status":{"unread":1,"reward":1,"system":0,"pending":0,"rewardMax":20,"systemMax":10},"letters":null}},{"step":"friend mail is refused (no player-to-player mail)","result":{"type":"mail-result","ctx":0,"op":"deliver","accepted":false,"reason":"friend-mail-not-supported","logs":[],"changed":[],"taken":[],"gil":0,"status":{"unread":1,"reward":1,"system":0,"pending":0,"rewardMax":20,"systemMax":10},"letters":null}},{"step":"sync lists the letter","result":{"type":"mail-result","ctx":1,"op":"sync","accepted":true,"reason":null,"logs":[],"changed":[],"taken":[],"gil":0,"status":{"unread":1,"reward":1,"system":0,"pending":0,"rewardMax":20,"systemMax":10},"letters":[{"id":1,"category":"reward","source":"quest","key":"quest/65564","sender":"","senderRef":{"sheet":"Addon","row":1808,"column":"Column0","text":"特典與商城道具郵件"},"subject":{"sheet":"Item","row":5056,"column":"Name","text":"青銅錠"},"body":[],"read":false,"created":1800000000,"gil":500,"gilTaken":false,"items":[{"item":5056,"qty":3,"hq":false,"taken":false}]}]}},{"step":"view marks read","result":{"type":"mail-result","ctx":2,"op":"view","accepted":true,"reason":null,"logs":[],"changed":[],"taken":[],"gil":0,"status":{"unread":0,"reward":1,"system":0,"pending":0,"rewardMax":20,"systemMax":10},"letters":[{"id":1,"category":"reward","source":"quest","key":"quest/65564","sender":"","senderRef":{"sheet":"Addon","row":1808,"column":"Column0","text":"特典與商城道具郵件"},"subject":{"sheet":"Item","row":5056,"column":"Name","text":"青銅錠"},"body":[],"read":true,"created":1800000000,"gil":500,"gilTaken":false,"items":[{"item":5056,"qty":3,"hq":false,"taken":false}]}]}},{"step":"delete with items left is refused (LogMessage 377)","result":{"type":"mail-result","ctx":3,"op":"delete","accepted":false,"reason":"items-left","logs":[{"row":377,"params":[]}],"changed":[],"taken":[],"gil":0,"status":{"unread":0,"reward":1,"system":0,"pending":0,"rewardMax":20,"systemMax":10},"letters":[{"id":1,"category":"reward","source":"quest","key":"quest/65564","sender":"","senderRef":{"sheet":"Addon","row":1808,"column":"Column0","text":"特典與商城道具郵件"},"subject":{"sheet":"Item","row":5056,"column":"Name","text":"青銅錠"},"body":[],"read":true,"created":1800000000,"gil":500,"gilTaken":false,"items":[{"item":5056,"qty":3,"hq":false,"taken":false}]}]}},{"step":"take moves item and gil (LogMessage 27, 28)","result":{"type":"mail-result","ctx":4,"op":"take","accepted":true,"reason":null,"logs":[{"row":27,"params":[5056,3]},{"row":28,"params":[500]}],"changed":[{"c":0,"s":0,"item":5056,"qty":3,"hq":false,"cond":30000,"primary":true},{"c":2000,"s":0,"item":1,"qty":500,"hq":false,"cond":30000,"primary":true}],"taken":[{"letter":1,"item":5056,"qty":3,"hq":false}],"gil":500,"status":{"unread":0,"reward":1,"system":0,"pending":0,"rewardMax":20,"systemMax":10},"letters":[{"id":1,"category":"reward","source":"quest","key":"quest/65564","sender":"","senderRef":{"sheet":"Addon","row":1808,"column":"Column0","text":"特典與商城道具郵件"},"subject":{"sheet":"Item","row":5056,"column":"Name","text":"青銅錠"},"body":[],"read":true,"created":1800000000,"gil":500,"gilTaken":true,"items":[{"item":5056,"qty":3,"hq":false,"taken":true}]}]}},{"step":"second take has nothing","result":{"type":"mail-result","ctx":5,"op":"take","accepted":false,"reason":"nothing-to-take","logs":[],"changed":[],"taken":[],"gil":0,"status":{"unread":0,"reward":1,"system":0,"pending":0,"rewardMax":20,"systemMax":10},"letters":[{"id":1,"category":"reward","source":"quest","key":"quest/65564","sender":"","senderRef":{"sheet":"Addon","row":1808,"column":"Column0","text":"特典與商城道具郵件"},"subject":{"sheet":"Item","row":5056,"column":"Name","text":"青銅錠"},"body":[],"read":true,"created":1800000000,"gil":500,"gilTaken":true,"items":[{"item":5056,"qty":3,"hq":false,"taken":true}]}]}},{"step":"delete after take (LogMessage 26)","result":{"type":"mail-result","ctx":6,"op":"delete","accepted":true,"reason":null,"logs":[{"row":26,"params":[]}],"changed":[],"taken":[],"gil":0,"status":{"unread":0,"reward":0,"system":0,"pending":0,"rewardMax":20,"systemMax":10},"letters":[]}},{"step":"store-like delivery waits for the 1810 request and splits by 5","result":{"type":"mail-result","ctx":0,"op":"deliver","accepted":true,"reason":null,"logs":[],"changed":[],"taken":[],"gil":0,"status":{"unread":0,"reward":0,"system":0,"pending":2,"rewardMax":20,"systemMax":10},"letters":null}},{"step":"client 352 request with take","result":{"type":"mail-result","ctx":7,"op":"request","accepted":true,"reason":null,"logs":[{"row":27,"params":[5106,1]},{"row":27,"params":[5106,1]},{"row":27,"params":[5106,1]},{"row":27,"params":[5333,1]},{"row":27,"params":[5333,1]},{"row":27,"params":[5333,1]},{"row":27,"params":[4551,1]}],"changed":[{"c":0,"s":1,"item":5106,"qty":3,"hq":false,"cond":30000,"primary":true},{"c":0,"s":2,"item":5333,"qty":3,"hq":false,"cond":30000,"primary":true},{"c":0,"s":3,"item":4551,"qty":1,"hq":false,"cond":30000,"primary":true}],"taken":[{"letter":2,"item":5106,"qty":1,"hq":false},{"letter":2,"item":5106,"qty":1,"hq":false},{"letter":2,"item":5106,"qty":1,"hq":false},{"letter":2,"item":5333,"qty":1,"hq":false},{"letter":2,"item":5333,"qty":1,"hq":false},{"letter":3,"item":5333,"qty":1,"hq":false},{"letter":3,"item":4551,"qty":1,"hq":false}],"gil":0,"status":{"unread":0,"reward":2,"system":0,"pending":0,"rewardMax":20,"systemMax":10},"letters":[{"id":2,"category":"reward","source":"store","key":"store/test/1#1","sender":"","senderRef":{"sheet":"Addon","row":1808,"column":"Column0","text":"特典與商城道具郵件"},"subject":null,"body":[],"read":true,"created":1800000000,"gil":0,"gilTaken":false,"items":[{"item":5106,"qty":1,"hq":false,"taken":true},{"item":5106,"qty":1,"hq":false,"taken":true},{"item":5106,"qty":1,"hq":false,"taken":true},{"item":5333,"qty":1,"hq":false,"taken":true},{"item":5333,"qty":1,"hq":false,"taken":true}]},{"id":3,"category":"reward","source":"store","key":"store/test/1#2","sender":"","senderRef":{"sheet":"Addon","row":1808,"column":"Column0","text":"特典與商城道具郵件"},"subject":null,"body":[],"read":true,"created":1800000000,"gil":0,"gilTaken":false,"items":[{"item":5333,"qty":1,"hq":false,"taken":true},{"item":4551,"qty":1,"hq":false,"taken":true}]}]}},{"step":"system letter with gil only","result":{"type":"mail-result","ctx":0,"op":"deliver","accepted":true,"reason":null,"logs":[],"changed":[],"taken":[],"gil":0,"status":{"unread":1,"reward":2,"system":1,"pending":0,"rewardMax":20,"systemMax":10},"letters":null}},{"step":"take all (Addon 430) takes the remaining gil","result":{"type":"mail-result","ctx":8,"op":"take","accepted":true,"reason":null,"logs":[{"row":28,"params":[100]}],"changed":[{"c":2000,"s":0,"item":1,"qty":600,"hq":false,"cond":30000,"primary":true}],"taken":[],"gil":100,"status":{"unread":0,"reward":2,"system":1,"pending":0,"rewardMax":20,"systemMax":10},"letters":[{"id":2,"category":"reward","source":"store","key":"store/test/1#1","sender":"","senderRef":{"sheet":"Addon","row":1808,"column":"Column0","text":"特典與商城道具郵件"},"subject":null,"body":[],"read":true,"created":1800000000,"gil":0,"gilTaken":false,"items":[{"item":5106,"qty":1,"hq":false,"taken":true},{"item":5106,"qty":1,"hq":false,"taken":true},{"item":5106,"qty":1,"hq":false,"taken":true},{"item":5333,"qty":1,"hq":false,"taken":true},{"item":5333,"qty":1,"hq":false,"taken":true}]},{"id":3,"category":"reward","source":"store","key":"store/test/1#2","sender":"","senderRef":{"sheet":"Addon","row":1808,"column":"Column0","text":"特典與商城道具郵件"},"subject":null,"body":[],"read":true,"created":1800000000,"gil":0,"gilTaken":false,"items":[{"item":5333,"qty":1,"hq":false,"taken":true},{"item":4551,"qty":1,"hq":false,"taken":true}]},{"id":4,"category":"system","source":"system","key":"system/1","sender":"","senderRef":{"sheet":"Addon","row":1808,"column":"Column0","text":"特典與商城道具郵件"},"subject":null,"body":[],"read":true,"created":1800000000,"gil":100,"gilTaken":true,"items":[]}]}},{"step":"delete all read letters without attachments","result":{"type":"mail-result","ctx":9,"op":"delete","accepted":true,"reason":null,"logs":[{"row":26,"params":[]}],"changed":[],"taken":[],"gil":0,"status":{"unread":0,"reward":0,"system":0,"pending":0,"rewardMax":20,"systemMax":10},"letters":[]}},{"step":"unknown op is a refusal (LogMessage 370)","result":{"type":"mail-result","ctx":10,"op":"send","accepted":false,"reason":"unknown-op","logs":[{"row":370,"params":[]}],"changed":[],"taken":[],"gil":0,"status":null,"letters":null}},{"step":"view of a missing letter (LogMessage 482)","result":{"type":"mail-result","ctx":11,"op":"view","accepted":false,"reason":"no-letter","logs":[{"row":482,"params":[]}],"changed":[],"taken":[],"gil":0,"status":{"unread":0,"reward":0,"system":0,"pending":0,"rewardMax":20,"systemMax":10},"letters":[]}},{"step":"unknown item id is refused","result":{"type":"mail-result","ctx":0,"op":"deliver","accepted":false,"reason":"unknown-item","logs":[{"row":370,"params":[]}],"changed":[],"taken":[],"gil":0,"status":{"unread":0,"reward":0,"system":0,"pending":0,"rewardMax":20,"systemMax":10},"letters":null}}]

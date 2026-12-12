@@ -1,0 +1,931 @@
+{
+ "schema": "e27-gap-data-6-quest/1",
+ "questId": 66047,
+ "name": "英雄之卵",
+ "nativeId": "ManFst300_00511",
+ "kind": "main",
+ "statusReason": "steps [2] have no scene mapping",
+ "baseDefinition": "data/original-client/quests/definitions-e25d.json",
+ "baseDefinitionSha256": "00cc203644704525d4f143313982c0bddffd0bc279f266198610d5656b8ec29e",
+ "closed": true,
+ "closedBecause": {
+  "capabilities": [
+   "cutscene",
+   "eobj-interact"
+  ],
+  "remainingGates": []
+ },
+ "gatesRemoved": [
+  "steps [2] have no scene mapping"
+ ],
+ "gatesAdded": [],
+ "resolutions": [
+  {
+   "gate": "steps [2] have no scene mapping",
+   "status": "RESOLVED-REFERENCE",
+   "datum": "seq 2 target 贊特海爾 1001029 -> scenes 10 -> 11 (YesNo, then cutscene); EObj 2001690 -> 7, 2001691 -> 9; officers seq1 -> 3/4/5 and seq2 -> 30/31/32 (former order-dp heads were shifted by one)",
+   "evidence": [
+    {
+     "label": "MEASURED",
+     "ref": "data/story/scenes/66047.json scenes 3/4/5 Talk FLAMEOFFICER_000_900 / SERPENTOFFICER_000_901 / STORMOFFICER_000_902, scenes 30/31/32 the same three; scene 10 ZANTHAEL_000_130 + YesNo MANFST300_00511_Q1_000_1; scenes 7/9/11 the same Minfilia cutscene block"
+    },
+    {
+     "label": "MEASURED",
+     "ref": "exd ENpcResident 1004883 不滅隊軍官, 1004884 雙蛇黨軍官, 1004885 黑渦團軍官, 1001029 贊特海爾"
+    },
+    {
+     "label": "REFERENCE",
+     "ref": "work/world-evidence-pack/v2/research_completion/rewards_scripts/sources/Sapphire/src/scripts/quest/mainquest/gridania/ManFst300.cpp lines 46-75 (Actor/Eobject ids equal the client Lua defines), 109-143 (officers seq1/2, Actor5 seq2 -> Scene00010), 224-239 (Eobject0 -> 7, Eobject1 -> 9), 386-395 (10 -> 11)  [Sapphire 3.3, not TC 7.3]"
+    },
+    {
+     "label": "INFERRED",
+     "ref": "the unnamed listeners 1004870/1004871/1004872/1004874/1006178 have no scene in Sapphire; their former order-dp heads were dropped"
+    }
+   ],
+   "live": "66047 seq 2 in 129 (海都): talk to 贊特海爾 1001029, expect scene 10 (yes/no) then 11 (cutscene)"
+  }
+ ],
+ "edits": [
+  {
+   "seq": 1,
+   "removed": {
+    "actorId": 1004884,
+    "headScene": 3
+   },
+   "why": "scene 3 is FLAMEOFFICER (不滅隊軍官 1004883)"
+  },
+  {
+   "seq": 1,
+   "removed": {
+    "actorId": 1004885,
+    "headScene": 4
+   },
+   "why": "scene 4 is SERPENTOFFICER (雙蛇黨軍官 1004884)"
+  },
+  {
+   "seq": 1,
+   "added": {
+    "actorId": 1004883,
+    "headScene": 3,
+    "scenes": [
+     3
+    ],
+    "confidence": "reference"
+   }
+  },
+  {
+   "seq": 1,
+   "added": {
+    "actorId": 1004884,
+    "headScene": 4,
+    "scenes": [
+     4
+    ],
+    "confidence": "reference"
+   }
+  },
+  {
+   "seq": 1,
+   "added": {
+    "actorId": 1004885,
+    "headScene": 5,
+    "scenes": [
+     5
+    ],
+    "confidence": "reference"
+   }
+  },
+  {
+   "seq": 2,
+   "removed": {
+    "actorId": 2001690,
+    "headScene": 5
+   },
+   "why": "order-dp head contradicted by Sapphire ManFst300 onTalk and by the scene speakers"
+  },
+  {
+   "seq": 2,
+   "removed": {
+    "actorId": 2001691,
+    "headScene": 6
+   },
+   "why": "order-dp head contradicted by Sapphire ManFst300 onTalk and by the scene speakers"
+  },
+  {
+   "seq": 2,
+   "removed": {
+    "actorId": 1004870,
+    "headScene": 7
+   },
+   "why": "order-dp head contradicted by Sapphire ManFst300 onTalk and by the scene speakers"
+  },
+  {
+   "seq": 2,
+   "removed": {
+    "actorId": 1004871,
+    "headScene": 9
+   },
+   "why": "order-dp head contradicted by Sapphire ManFst300 onTalk and by the scene speakers"
+  },
+  {
+   "seq": 2,
+   "removed": {
+    "actorId": 1004872,
+    "headScene": 10
+   },
+   "why": "order-dp head contradicted by Sapphire ManFst300 onTalk and by the scene speakers"
+  },
+  {
+   "seq": 2,
+   "removed": {
+    "actorId": 1004874,
+    "headScene": 11
+   },
+   "why": "order-dp head contradicted by Sapphire ManFst300 onTalk and by the scene speakers"
+  },
+  {
+   "seq": 2,
+   "removed": {
+    "actorId": 1006178,
+    "headScene": 30
+   },
+   "why": "order-dp head contradicted by Sapphire ManFst300 onTalk and by the scene speakers"
+  },
+  {
+   "seq": 2,
+   "removed": {
+    "actorId": 1004883,
+    "headScene": 31
+   },
+   "why": "order-dp head contradicted by Sapphire ManFst300 onTalk and by the scene speakers"
+  },
+  {
+   "seq": 2,
+   "removed": {
+    "actorId": 1004884,
+    "headScene": 32
+   },
+   "why": "order-dp head contradicted by Sapphire ManFst300 onTalk and by the scene speakers"
+  },
+  {
+   "seq": 2,
+   "removed": {
+    "actorId": 1004885,
+    "headScene": 34
+   },
+   "why": "order-dp head contradicted by Sapphire ManFst300 onTalk and by the scene speakers"
+  },
+  {
+   "seq": 2,
+   "added": {
+    "actorId": 2001690,
+    "headScene": 7,
+    "scenes": [
+     7
+    ],
+    "confidence": "reference"
+   }
+  },
+  {
+   "seq": 2,
+   "added": {
+    "actorId": 2001691,
+    "headScene": 9,
+    "scenes": [
+     9
+    ],
+    "confidence": "reference"
+   }
+  },
+  {
+   "seq": 2,
+   "added": {
+    "actorId": 1001029,
+    "headScene": 10,
+    "scenes": [
+     10,
+     11
+    ],
+    "confidence": "reference"
+   }
+  },
+  {
+   "seq": 2,
+   "added": {
+    "actorId": 1004883,
+    "headScene": 30,
+    "scenes": [
+     30
+    ],
+    "confidence": "reference"
+   }
+  },
+  {
+   "seq": 2,
+   "added": {
+    "actorId": 1004884,
+    "headScene": 31,
+    "scenes": [
+     31
+    ],
+    "confidence": "reference"
+   }
+  },
+  {
+   "seq": 2,
+   "added": {
+    "actorId": 1004885,
+    "headScene": 32,
+    "scenes": [
+     32
+    ],
+    "confidence": "reference"
+   }
+  }
+ ],
+ "definition": {
+  "questId": 66047,
+  "name": "英雄之卵",
+  "nativeId": "ManFst300_00511",
+  "level": 20,
+  "genre": "新生艾奧傑亞",
+  "groups": [
+   "msq:uldah",
+   "msq:gridania",
+   "msq:limsa"
+  ],
+  "requirements": {
+   "categoryName": "所有（除設限特職）",
+   "categoryId": 130,
+   "startClassJobId": null,
+   "previous": [
+    65879
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1005116,
+   "name": "敏菲利亞",
+   "territoryId": 212,
+   "levelRow": 4170055,
+   "position": [
+    39.315,
+    1.215,
+    0.823
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1005122,
+   "name": "敏菲利亞",
+   "territoryId": 212,
+   "levelRow": 4170056,
+   "position": [
+    39.315,
+    1.215,
+    0.823
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1005116,
+      "name": "敏菲利亞",
+      "territoryId": 212,
+      "levelRow": 4170055,
+      "position": [
+       39.315,
+       1.215,
+       0.823
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1005116,
+      "actorName": "敏菲利亞",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": true,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "冒險者的活躍似乎引起了一場不小的騷動。敏菲利亞正對此感到困擾。"
+   },
+   {
+    "seq": 1,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1003785,
+      "name": "塔塔露",
+      "territoryId": 140,
+      "levelRow": 3985698,
+      "position": [
+       -489.803,
+       21.489,
+       -381.96
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 0,
+      "text": "和砂之家的塔塔露對話",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1003785,
+      "actorName": "塔塔露",
+      "trigger": "talk",
+      "headScene": 2,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1004883,
+      "actorName": "不滅隊軍官",
+      "trigger": "talk",
+      "headScene": 3,
+      "confidence": "reference",
+      "playPlan": [
+       {
+        "scene": 3,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false,
+      "e27": {
+       "lane": "gap-data-6",
+       "basis": "Sapphire ManFst300 Actor seq1 -> Scene00003; scene speaker label matches the officer",
+       "sceneTextKeys": [
+        "TEXT_MANFST300_00511_FLAMEOFFICER_000_900"
+       ]
+      }
+     },
+     {
+      "actorId": 1004884,
+      "actorName": "雙蛇黨軍官",
+      "trigger": "talk",
+      "headScene": 4,
+      "confidence": "reference",
+      "playPlan": [
+       {
+        "scene": 4,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false,
+      "e27": {
+       "lane": "gap-data-6",
+       "basis": "Sapphire ManFst300 Actor seq1 -> Scene00004; scene speaker label matches the officer",
+       "sceneTextKeys": [
+        "TEXT_MANFST300_00511_SERPENTOFFICER_000_901"
+       ]
+      }
+     },
+     {
+      "actorId": 1004885,
+      "actorName": "黑渦團軍官",
+      "trigger": "talk",
+      "headScene": 5,
+      "confidence": "reference",
+      "playPlan": [
+       {
+        "scene": 5,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false,
+      "e27": {
+       "lane": "gap-data-6",
+       "basis": "Sapphire ManFst300 Actor seq1 -> Scene00005; scene speaker label matches the officer",
+       "sceneTextKeys": [
+        "TEXT_MANFST300_00511_STORMOFFICER_000_902"
+       ]
+      }
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "格里達尼亞的「雙蛇黨」、利姆薩・羅敏薩的「黑渦團」、烏爾達哈的「不滅隊」，三支大國防聯軍不約而同地邀請冒險者加入。要加入哪一個組織，可以在聽過各國分別召開的加爾提諾烈士追悼大會上的演講後再做決定。和砂之家接待處的塔塔露對話。"
+   },
+   {
+    "seq": 2,
+    "type": "interact-eobj",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1001029,
+      "name": "贊特海爾",
+      "territoryId": 129,
+      "levelRow": 4054953,
+      "position": [
+       9.193,
+       20.981,
+       -15.184
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "在格里達尼亞的米・凱特露天劇場聆聽演講",
+      "qty": 0,
+      "counter": "UI8BH",
+      "counterMax": 0
+     },
+     {
+      "index": 2,
+      "text": "在烏爾達哈的御道聆聽演講",
+      "qty": 0,
+      "counter": "UI8BL",
+      "counterMax": 0
+     },
+     {
+      "index": 3,
+      "text": "在利姆薩・羅敏薩的作戰指揮室聆聽演講",
+      "qty": 0,
+      "counter": null,
+      "counterMax": null
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 2001690,
+      "actorName": "指定地點",
+      "trigger": "interact-eobj",
+      "headScene": 7,
+      "confidence": "reference",
+      "playPlan": [
+       {
+        "scene": 7,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": true,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true,
+      "e27": {
+       "lane": "gap-data-6",
+       "basis": "Sapphire Eobject0 (2001690) -> Scene00007 (ManFst300.cpp line 224-229)",
+       "sceneTextKeys": [
+        "TEXT_MANFST300_00511_MINFILIA_000_150",
+        "TEXT_MANFST300_00511_MINFILIA_000_151",
+        "TEXT_MANFST300_00511_MINFILIA_000_152"
+       ]
+      }
+     },
+     {
+      "actorId": 2001691,
+      "actorName": "指定地點",
+      "trigger": "interact-eobj",
+      "headScene": 9,
+      "confidence": "reference",
+      "playPlan": [
+       {
+        "scene": 9,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": true,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true,
+      "e27": {
+       "lane": "gap-data-6",
+       "basis": "Sapphire Eobject1 (2001691) -> Scene00009 (line 234-239)",
+       "sceneTextKeys": [
+        "TEXT_MANFST300_00511_MINFILIA_000_150",
+        "TEXT_MANFST300_00511_MINFILIA_000_151",
+        "TEXT_MANFST300_00511_MINFILIA_000_152"
+       ]
+      }
+     },
+     {
+      "actorId": 1001029,
+      "actorName": "贊特海爾",
+      "trigger": "talk",
+      "headScene": 10,
+      "confidence": "reference",
+      "playPlan": [
+       {
+        "scene": 10,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 11,
+        "playAfter": 10,
+        "when": {
+         "returnIndex": null,
+         "op": "any",
+         "value": null,
+         "meaning": "after the previous scene returns"
+        }
+       }
+      ],
+      "hasCutscene": true,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true,
+      "e27": {
+       "lane": "gap-data-6",
+       "basis": "Sapphire Actor5 (1001029 Zanthael) seq 2 -> Scene00010, return != 50 -> Scene00011 (lines 140-143, 386-395); scene 10 ZANTHAEL_000_130 + YesNo",
+       "sceneTextKeys": [
+        "TEXT_MANFST300_00511_ZANTHAEL_000_130",
+        "TEXT_MANFST300_00511_Q1_000_1",
+        "TEXT_MANFST300_00511_A1_000_1",
+        "TEXT_MANFST300_00511_A1_000_2",
+        "TEXT_MANFST300_00511_ZANTHAEL_000_131",
+        "TEXT_MANFST300_00511_MINFILIA_000_150",
+        "TEXT_MANFST300_00511_MINFILIA_000_151",
+        "TEXT_MANFST300_00511_MINFILIA_000_152"
+       ]
+      }
+     },
+     {
+      "actorId": 1004883,
+      "actorName": "不滅隊軍官",
+      "trigger": "talk",
+      "headScene": 30,
+      "confidence": "reference",
+      "playPlan": [
+       {
+        "scene": 30,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false,
+      "e27": {
+       "lane": "gap-data-6",
+       "basis": "Sapphire Actor seq2 -> Scene00030 (lines 109-134); speaker label matches",
+       "sceneTextKeys": [
+        "TEXT_MANFST300_00511_FLAMEOFFICER_000_900"
+       ]
+      }
+     },
+     {
+      "actorId": 1004884,
+      "actorName": "雙蛇黨軍官",
+      "trigger": "talk",
+      "headScene": 31,
+      "confidence": "reference",
+      "playPlan": [
+       {
+        "scene": 31,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false,
+      "e27": {
+       "lane": "gap-data-6",
+       "basis": "Sapphire Actor seq2 -> Scene00031 (lines 109-134); speaker label matches",
+       "sceneTextKeys": [
+        "TEXT_MANFST300_00511_SERPENTOFFICER_000_901"
+       ]
+      }
+     },
+     {
+      "actorId": 1004885,
+      "actorName": "黑渦團軍官",
+      "trigger": "talk",
+      "headScene": 32,
+      "confidence": "reference",
+      "playPlan": [
+       {
+        "scene": 32,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false,
+      "e27": {
+       "lane": "gap-data-6",
+       "basis": "Sapphire Actor seq2 -> Scene00032 (lines 109-134); speaker label matches",
+       "sceneTextKeys": [
+        "TEXT_MANFST300_00511_STORMOFFICER_000_902"
+       ]
+      }
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2001690,
+      "name": "指定地點",
+      "territoryId": 133,
+      "levelRow": 4106969,
+      "position": [
+       -49.755,
+       7.021,
+       -114.816
+      ],
+      "radius": 1.5,
+      "evidence": "client-sheet"
+     },
+     {
+      "eobjId": 2001691,
+      "name": "指定地點",
+      "territoryId": 131,
+      "levelRow": 4106943,
+      "position": [
+       -5.29,
+       30.0,
+       20.681
+      ],
+      "radius": 1.5,
+      "evidence": "client-sheet"
+     }
+    ],
+    "areaRows": [
+     {
+      "todoIndex": 1,
+      "rows": [
+       {
+        "levelId": 4106969,
+        "territoryId": 133,
+        "position": [
+         -49.755,
+         7.021,
+         -114.816
+        ],
+        "radius": 1.5,
+        "levelType": 45,
+        "object": 2001690
+       }
+      ]
+     },
+     {
+      "todoIndex": 2,
+      "rows": [
+       {
+        "levelId": 4106943,
+        "territoryId": 131,
+        "position": [
+         -5.29,
+         30.0,
+         20.681
+        ],
+        "radius": 1.5,
+        "levelType": 45,
+        "object": 2001691
+       }
+      ]
+     },
+     {
+      "todoIndex": 3,
+      "rows": [
+       {
+        "levelId": 4054953,
+        "territoryId": 129,
+        "position": [
+         9.193,
+         20.981,
+         -15.184
+        ],
+        "radius": 1.0,
+        "levelType": 8,
+        "object": 1001029
+       }
+      ]
+     }
+    ],
+    "journalText": "從塔塔露那裡得知了各國準備舉行演講的會場。地點分別是利姆薩・羅敏薩的「作戰指揮室」、格里達尼亞的「米・凱特露天劇場」、烏爾達哈的「御道」。仔細聆聽各國盟主的演講，用心考慮到底要加入哪支隊伍。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1005122,
+      "name": "敏菲利亞",
+      "territoryId": 212,
+      "levelRow": 4170056,
+      "position": [
+       39.315,
+       1.215,
+       0.823
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 4,
+      "text": "和砂之家的敏菲利亞對話",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1005122,
+      "actorName": "敏菲利亞",
+      "trigger": "talk",
+      "headScene": 33,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 33,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1004883,
+      "actorName": "不滅隊軍官",
+      "trigger": "talk",
+      "headScene": 35,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 35,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1004884,
+      "actorName": "雙蛇黨軍官",
+      "trigger": "talk",
+      "headScene": 36,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 36,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1004885,
+      "actorName": "黑渦團軍官",
+      "trigger": "talk",
+      "headScene": 37,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 37,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "聽完了各國的演講。在會場遇到了一對名叫阿爾菲諾和阿莉塞的雙胞胎，結合他們所說的話及各國盟主的演講來看，各個國家都在為自己內部急須處理的深刻問題所困擾。向黃昏灣砂之家的敏菲利亞報告。"
+   }
+  ],
+  "rewards": {
+   "gil": 968,
+   "expFactor": 400,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": "incomplete",
+  "clientEvidenceComplete": false,
+  "routeOrder": 42,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [
+   "cutscene",
+   "eobj-interact"
+  ],
+  "tier": "B",
+  "sceneMapFile": "scenes/66047.json",
+  "sceneSchema": 2,
+  "gates": []
+ }
+}

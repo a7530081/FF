@@ -1,0 +1,3322 @@
+diff --git a/data/original-client/duties/e27-2x-a/check_e27_2x_a.py b/data/original-client/duties/e27-2x-a/check_e27_2x_a.py
+new file mode 100644
+index 0000000..8198945
+--- /dev/null
++++ b/data/original-client/duties/e27-2x-a/check_e27_2x_a.py
+@@ -0,0 +1,206 @@
++"""Check data/original-client/duties/e27-2x-a/duty-<cfc>.json (CFC 17-25) against the installed TC sheets.
++
++Read-only. Names are compared verbatim with BNpcName Column0 (same rule as tools/job_audit/check_enemy_names.py).
++Usage: python -I -B -X utf8 check_e27_2x_a.py [--dir <folder holding the duty files>] [--repo <repo root>]
++Exit 0 = no issue. Prints a JSON report.
++"""
++import argparse, json, sys
++from pathlib import Path
++
++HERE = Path(__file__).resolve().parent
++TABLES = Path("D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd")
++QUEST_SCHEMA = "state/test-work/story-schemas/04c6c0831280e8ece7442cbd10b13e6715f9cd24.Quest.yml"
++HELPER_MODEL = 480
++CFCS = range(17, 26)
++STATES = {"registered-inert", "held"}
++
++
++def find_repo(start):
++    """Repo root = first parent holding tools/job_audit/local_excel.py: the folder itself, then the cwd, then $E27_REPO."""
++    import os
++    extra = [Path(os.environ["E27_REPO"])] if os.environ.get("E27_REPO") else []
++    for p in [start] + list(start.parents) + [Path.cwd()] + list(Path.cwd().parents) + extra:
++        if (p / "tools/job_audit/local_excel.py").exists():
++            return p
++    raise SystemExit("repo root not found")
++
++
++class Ctx:
++    def __init__(self, repo):
++        sys.path.insert(0, str(repo / "tools/job_audit"))
++        sys.path.insert(0, str(repo / "tools/story"))
++        from local_excel import read_sheet
++        self.ic = read_sheet(TABLES, "InstanceContent")
++        self.txt = read_sheet(TABLES, "InstanceContentTextData")
++        self.names = read_sheet(TABLES, "BNpcName", source_columns={0})
++        self.bases = read_sheet(TABLES, "BNpcBase")
++        self.models = read_sheet(TABLES, "ModelChara")
++        self.cat = {d["id"]: d for d in json.loads((repo / "data/original-client/catalogue/duties.json").read_text("utf-8"))["duties"]}
++        self.quests = None
++        schema = repo / QUEST_SCHEMA
++        if schema.exists():
++            import _msq_schema as ms
++            self.quests = ms.read(TABLES, "Quest", schema, want={
++                "Name", "InstanceContentUnlock", "InstanceContent[0]", "PreviousQuest[0]", "PreviousQuest[1]", "PreviousQuest[2]"})
++
++
++def check_doc(doc, ctx):
++    issues = []
++    cfc = doc.get("cfc")
++
++    def bad(msg, **kw):
++        issues.append(dict(cfc=cfc, issue=msg, **kw))
++
++    if cfc not in CFCS:
++        bad("cfc outside 17-25")
++        return issues
++    c, row = ctx.cat[cfc], ctx.ic.rows[cfc]
++    if doc["tcName"] != c["name"] or doc["territoryType"] != c["territoryType"]:
++        bad("name/territory differ from catalogue")
++    if row["Column47"] != cfc:
++        bad("InstanceContent Column47 is not the CFC id")
++    p = doc["party"]
++    if (p["total"], p["parties"], p["rolesPerParty"]) != (c["members"]["totalPlayers"], c["members"]["parties"], c["members"]["rolesPerParty"]):
++        bad("party differs from catalogue")
++    if p["total"] != 4 or sum(p["rolesPerParty"].values()) != 4:
++        bad("dungeon party must be 4 (1/1/1/1)")
++    for k, ck in (("levelRequired", "classJobLevelRequired"), ("levelSync", "levelSync"),
++                  ("itemLevelRequired", "itemLevelRequired"), ("itemLevelSync", "itemLevelSync")):
++        if doc[k] != c[ck]:
++            bad("level/ilvl differs from catalogue", field=k)
++    if doc["timeLimitMin"] != row["Column44"]:
++        bad("time limit differs from InstanceContent")
++    fl = doc["flow"]
++    if (fl["winBgm"], fl["bgm"], fl["cutsceneRow"]) != (row["Column46"], row["Column45"], row["Column34"]):
++        bad("flow sheet values differ from InstanceContent")
++    # registration / completion invariants
++    reg, comp, boss = doc["registration"], doc["completion"], doc["boss"]
++    if reg["state"] not in STATES:
++        bad("unknown registration state")
++    if reg["enabled"] is not False or reg["registered"] is not False or comp["enabled"] is not False:
++        bad("must stay default-off")
++    if comp["finalDeathBinding"] is not None or comp["clearSequence"] != [] or not any(r["status"] == "OPEN" for r in comp["requires"]):
++        bad("death binding / clear sequence must stay OPEN")
++    # IC objective text rows
++    rows = {r["id"]: r["text"] for r in doc["objective"]["textRows"]}
++    for i, t in rows.items():
++        if ctx.txt.rows.get(i, {}).get("Column0") != t:
++            bad("textRow differs from InstanceContentTextData", id=i)
++    if doc["objective"]["start"]["id"] != row["Column39"] or doc["objective"]["end"]["id"] != row["Column40"]:
++        bad("objective start/end ids differ from IC Column39/40")
++    # boss
++    link = boss["icLinkColumn38"]
++    if link["value"] != row["Column38"] or link["text"] != ctx.names.rows.get(row["Column38"], {}).get("Column0"):
++        bad("icLinkColumn38 differs from sheet")
++
++    def nm(i):
++        return ctx.names.rows.get(i, {}).get("Column0")
++
++    if boss["bnpcNameId"] is not None:
++        if not nm(boss["bnpcNameId"]) or boss["displayName"] != nm(boss["bnpcNameId"]):
++            bad("displayName differs from BNpcName Column0", expected=nm(boss["bnpcNameId"]), got=boss["displayName"])
++    elif boss["displayName"] is not None:
++        bad("displayName set without a name row")
++    for r in boss["alsoNameRows"]:
++        if nm(r) != boss["displayName"]:
++            bad("alsoNameRows text differs", row=r)
++    seen = set()
++
++    def body_ok(b, kind):
++        base = ctx.bases.rows.get(b["bnpcBase"])
++        if base is None:
++            bad("base missing in BNpcBase", base=b["bnpcBase"])
++            return
++        if b["displayName"] != nm(b["bnpcNameId"]):
++            bad("body displayName differs from BNpcName", base=b["bnpcBase"])
++        if (b["modelChara"], b["rank"]) != (base["Column3"], base["Column10"]):
++            bad("modelChara/rank differ from BNpcBase", base=b["bnpcBase"])
++        if base["Column3"] not in ctx.models.rows:
++            bad("ModelChara row missing", base=b["bnpcBase"])
++        if kind != "rejectedBases" and base["Column3"] == HELPER_MODEL:
++            bad("helper ModelChara 480 used as a credited body", base=b["bnpcBase"], kind=kind)
++        for pl in b.get("placementLegacy", []):
++            if not isinstance(pl["layoutInstanceId"], int) or len(pl["position"]) != 3:
++                bad("malformed placement", base=b["bnpcBase"])
++        seen.add((kind, b["bnpcNameId"], b["bnpcBase"]))
++
++    fb = boss["finalBody"]
++    if fb:
++        body_ok(fb, "finalBody")
++        if fb["rank"] != 2:
++            bad("final body is not rank 2", base=fb["bnpcBase"])
++        if fb["bnpcNameId"] != boss["bnpcNameId"]:
++            bad("final body name row differs from boss name row")
++    for kind in ("heldBodies", "midBosses", "rejectedBases"):
++        for b in boss[kind]:
++            body_ok(b, kind)
++    for b in boss["rejectedBases"]:
++        if not b.get("reason"):
++            bad("rejected base without reason", base=b["bnpcBase"])
++    credited = {(n, b) for k, n, b in seen if k in ("finalBody", "heldBodies")}
++    for k, n, b in seen:
++        if k == "rejectedBases" and (n, b) in credited:
++            bad("a rejected base is also credited", base=b)
++    if reg["state"] == "held":
++        if fb is not None:
++            bad("held duty must have no final body")
++    else:
++        if fb is None:
++            bad("registered-inert needs a final body")
++        if boss["nameVerdict"].startswith("candidate-conflicting") or boss["nameVerdict"] == "confirmed-name-only":
++            bad("conflicting / name-only verdict cannot be registered")
++    if not boss["nameBasis"]:
++        bad("nameBasis empty")
++    # entry quests (Quest sheet, only when the pinned schema is present)
++    e = doc["entry"]
++    if (e["unlockQuest"] is None) == (e["entryQuest"] is None):
++        bad("exactly one of unlockQuest / entryQuest is expected")
++    if ctx.quests is not None:
++        for key in ("unlockQuest", "entryQuest"):
++            q = e[key]
++            if q:
++                r = ctx.quests.get(q["id"])
++                if r is None or r["Name"] != q["tcName"]:
++                    bad("quest name differs from Quest sheet", quest=q["id"])
++                elif key == "unlockQuest" and r["InstanceContentUnlock"] != cfc:
++                    bad("unlock quest does not unlock this CFC", quest=q["id"])
++                elif key == "entryQuest" and r["InstanceContentUnlock"] != 0:
++                    bad("entry quest unexpectedly unlocks a duty", quest=q["id"])
++        for q in e["clearGatedQuests"]:
++            r = ctx.quests.get(q["id"])
++            if r is None or r["Name"] != q["tcName"] or r["InstanceContent[0]"] != cfc:
++                bad("clear-gated quest differs from Quest sheet", quest=q["id"])
++    return issues
++
++
++def check_dir(folder, ctx):
++    issues, docs = [], {}
++    reg = json.loads((folder / "register.json").read_text("utf-8"))
++    if reg.get("enabled") is not False:
++        issues.append(dict(issue="register.json must stay default-off"))
++    for e in reg["duties"]:
++        doc = json.loads((folder / e["file"]).read_text("utf-8"))
++        docs[e["cfc"]] = doc
++        if doc["cfc"] != e["cfc"] or doc["registration"]["state"] != e["state"]:
++            issues.append(dict(cfc=e["cfc"], issue="register.json entry differs from the duty file"))
++        issues += check_doc(doc, ctx)
++    if sorted(docs) != list(CFCS):
++        issues.append(dict(issue="register.json must list exactly CFC 17-25"))
++    return issues, docs
++
++
++def main():
++    ap = argparse.ArgumentParser()
++    ap.add_argument("--dir", default=str(HERE))
++    ap.add_argument("--repo", default=None)
++    a = ap.parse_args()
++    repo = Path(a.repo) if a.repo else find_repo(Path(a.dir).resolve())
++    ctx = Ctx(repo)
++    issues, docs = check_dir(Path(a.dir), ctx)
++    rep = {"checked": len(docs), "questSheetChecked": ctx.quests is not None, "issues": issues}
++    print(json.dumps(rep, ensure_ascii=False, indent=1))
++    sys.exit(1 if issues else 0)
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/data/original-client/duties/e27-2x-a/duty-17.json b/data/original-client/duties/e27-2x-a/duty-17.json
+new file mode 100644
+index 0000000..cff699e
+--- /dev/null
++++ b/data/original-client/duties/e27-2x-a/duty-17.json
+@@ -0,0 +1,377 @@
++{
++ "schemaVersion": 1,
++ "lane": "duty2x-a",
++ "tool": "e27-duty2x-a/2026-12-12",
++ "status": "DEFAULT-OFF candidate data; engineering only; nothing verified in the client; names verbatim from the installed TC sheets (BNpcName Column0)",
++ "cfc": 17,
++ "tcName": "領航明燈天狼星燈塔",
++ "territoryType": 160,
++ "shortCode": "s1d4",
++ "dutyClass": "dungeon",
++ "patch": {
++  "value": "2.1",
++  "english": "Pharos Sirius",
++  "tier": "INFERRED: web patch pages (consolegameswiki Patch_2.1/2.2/2.3) match item-level tiers 48/55/70 in the sheet; no patch field exists locally"
++ },
++ "party": {
++  "total": 4,
++  "parties": 1,
++  "rolesPerParty": {
++   "tank": 1,
++   "healer": 1,
++   "melee": 1,
++   "ranged": 1
++  },
++  "tier": "MEASURED (ContentMemberType via catalogue/duties.json); role order INFERRED",
++  "companions": "AI NPC party fills missing slots (private single-player rule), recruited on entry and released after; no Duty Support row exists (dawn: [])",
++  "dutySupportRow": null
++ },
++ "levelRequired": 50,
++ "levelSync": 50,
++ "itemLevelRequired": 48,
++ "itemLevelSync": 110,
++ "levelSyncTier": "MEASURED (ContentFinderCondition via catalogue/duties.json)",
++ "allowUndersized": true,
++ "timeLimitMin": 90,
++ "entry": {
++  "unlockQuest": {
++   "id": 66744,
++   "tcName": "魅惑航路的歌聲",
++   "previousQuests": [
++    70058
++   ],
++   "level": 50,
++   "instanceContentJoin": [],
++   "param": "Quest.InstanceContentUnlock",
++   "tier": "MEASURED (Quest sheet)",
++   "ownedByLane": "gap-unlock-1",
++   "note": "unlock quest is defined by that lane; this file only references id and TC name"
++  },
++  "entryQuest": null,
++  "clearGatedQuests": [
++   {
++    "id": 66745,
++    "tcName": "照亮航路的藍星",
++    "previousQuests": [
++     66744
++    ],
++    "tier": "MEASURED: Quest.InstanceContent[0] = 17",
++    "note": "no local quest definition or step data for this quest: seq and result OPEN"
++   }
++  ],
++  "cfcUnlockQuest": null
++ },
++ "registration": {
++  "state": "registered-inert",
++  "enabled": false,
++  "registered": false,
++  "note": "inert until an integrator adds the file to duties/index.json; held = no single final body can be bound"
++ },
++ "objective": {
++  "start": {
++   "id": 4600,
++   "text": "突破乙太抽送室",
++   "linkedAs": [
++    "ObjectiveStart"
++   ]
++  },
++  "end": {
++   "id": 4612,
++   "text": "……這裡是……我……到底……蒂亞曼德……我一定要……回去……",
++   "linkedAs": [
++    "ObjectiveEnd"
++   ]
++  },
++  "textRows": [
++   {
++    "id": 4600,
++    "text": "突破乙太抽送室",
++    "linkedAs": [
++     "ObjectiveStart"
++    ]
++   },
++   {
++    "id": 4601,
++    "text": "突破第二塔基"
++   },
++   {
++    "id": 4602,
++    "text": "突破乙太儲藏室"
++   },
++   {
++    "id": 4603,
++    "text": "突破乙太壓縮室"
++   },
++   {
++    "id": 4604,
++    "text": "打倒賽蓮"
++   },
++   {
++    "id": 4605,
++    "text": "哎呀呀，又是你嗎？　被囚禁於愛的輪迴之中，可憐的罪人啊…"
++   },
++   {
++    "id": 4606,
++    "text": "愛有如平靜的大海　愛有如不絕的碧波　愛在渴望　渴望著我　化身為愛的亡者…"
++   },
++   {
++    "id": 4607,
++    "text": "愛的亡者在跳舞　跳著向我求愛的舞　愛在渴望　渴望著我　化身為傀儡舞者…"
++   },
++   {
++    "id": 4608,
++    "text": "愛的亡者在跳舞　伴隨著歌聲在跳舞　愛在渴望　渴望著我　為了獲得寵愛而匍匐…"
++   },
++   {
++    "id": 4609,
++    "text": "……我的歌聲竟然無法傳達到……　真是可惜、可惜啊……"
++   },
++   {
++    "id": 4610,
++    "text": "將我的愛與忠誠……獻給親愛的賽蓮大人！！"
++   },
++   {
++    "id": 4611,
++    "text": "來吧！　小狗們！將那些愛之路上的障礙全部咬死！！"
++   },
++   {
++    "id": 4612,
++    "text": "……這裡是……我……到底……蒂亞曼德……我一定要……回去……",
++    "linkedAs": [
++     "ObjectiveEnd"
++    ]
++   }
++  ],
++  "tier": "MEASURED text rows in InstanceContent Column39..Column40; which row is an objective vs speech is INFERRED; ContentTodo (subrow sheet) not read"
++ },
++ "boss": {
++  "icLinkColumn38": {
++   "value": 2265,
++   "text": "賽蓮"
++  },
++  "bnpcNameId": 2265,
++  "displayName": "賽蓮",
++  "nameVerdict": "confirmed",
++  "nameBasis": "IC Column38 = 2265 and objective text 4604 (打倒賽蓮) name it; BossMod NameID 2265 and Lodestone final boss (Siren) agree",
++  "finalBody": {
++   "bnpcNameId": 2265,
++   "displayName": "賽蓮",
++   "bnpcBase": 2287,
++   "modelChara": 243,
++   "rank": 2,
++   "kind": "finalBody",
++   "placementLegacy": [
++    {
++     "layoutInstanceId": 4378135,
++     "group": "LVD_boss",
++     "level": 50,
++     "position": [
++      -14.878,
++      193.988,
++      -0.015
++     ]
++    }
++   ],
++   "placementTier": "legacy Sapphire layout (old repository) only; not native, not observed in TC 7.3"
++  },
++  "heldBodies": [],
++  "alsoNameRows": [
++   1417
++  ],
++  "rejectedBases": [
++   {
++    "bnpcNameId": 2265,
++    "displayName": "賽蓮",
++    "bnpcBase": 434,
++    "modelChara": 480,
++    "rank": 0,
++    "kind": "rejected",
++    "reason": "same BNpcName on a helper actor, ModelChara 480, rank 0 (layout LVD_boss 4504875)"
++   }
++  ],
++  "midBosses": [
++   {
++    "bnpcNameId": 2259,
++    "displayName": "不沉者 西蒙德",
++    "bnpcBase": 2299,
++    "modelChara": 621,
++    "rank": 6,
++    "kind": "midBoss",
++    "placementLegacy": [
++     {
++      "layoutInstanceId": 4378133,
++      "group": "LVD_Mboss_01",
++      "level": 50,
++      "position": [
++       41.978,
++       29.984,
++       -65.293
++      ]
++     }
++    ],
++    "placementTier": "legacy Sapphire layout (old repository) only; not native, not observed in TC 7.3"
++   },
++   {
++    "bnpcNameId": 2261,
++    "displayName": "祖",
++    "bnpcBase": 2292,
++    "modelChara": 604,
++    "rank": 6,
++    "kind": "midBoss",
++    "placementLegacy": [
++     {
++      "layoutInstanceId": 4378134,
++      "group": "LVD_Mboss_02",
++      "level": 50,
++      "position": [
++       -14.939,
++       90.14,
++       -0.015
++      ]
++     }
++    ],
++    "placementTier": "legacy Sapphire layout (old repository) only; not native, not observed in TC 7.3"
++   },
++   {
++    "bnpcNameId": 2261,
++    "displayName": "祖",
++    "bnpcBase": 2297,
++    "modelChara": 604,
++    "rank": 6,
++    "kind": "midBoss",
++    "placementLegacy": [
++     {
++      "layoutInstanceId": 4392443,
++      "group": "LVD_Mboss_02",
++      "level": 50,
++      "position": [
++       30.821,
++       81.429,
++       -29.068
++      ]
++     }
++    ],
++    "placementTier": "legacy Sapphire layout (old repository) only; not native, not observed in TC 7.3"
++   },
++   {
++    "bnpcNameId": 2264,
++    "displayName": "暴君",
++    "bnpcBase": 2328,
++    "modelChara": 233,
++    "rank": 6,
++    "kind": "midBoss",
++    "placementLegacy": [
++     {
++      "layoutInstanceId": 4390603,
++      "group": "LVD_Mboss_03",
++      "level": 50,
++      "position": [
++       -0.015,
++       139.971,
++       -8.896
++      ]
++     }
++    ],
++    "placementTier": "legacy Sapphire layout (old repository) only; not native, not observed in TC 7.3"
++   }
++  ],
++  "deathCreditRule": "credit only when BNpcName AND base match the final body; helper (ModelChara 480) and same-group look-alike bases never credit",
++  "bossmodReference": [
++   {
++    "moduleClass": "D171SymondTheUnsinkable",
++    "nameID": "2259u",
++    "sortOrder": "1",
++    "recordNameId": 2259,
++    "recordBase": 2299,
++    "tier": "community module, reference only"
++   },
++   {
++    "moduleClass": "D172Zu",
++    "nameID": "2259u",
++    "sortOrder": "2",
++    "recordNameId": 2259,
++    "recordBase": 2292,
++    "tier": "community module, reference only"
++   },
++   {
++    "moduleClass": "D173Tyrant",
++    "nameID": "2264u",
++    "sortOrder": "3",
++    "recordNameId": 2264,
++    "recordBase": 2328,
++    "tier": "community module, reference only"
++   },
++   {
++    "moduleClass": "D174Siren",
++    "nameID": "2265u",
++    "sortOrder": "4",
++    "recordNameId": 2265,
++    "recordBase": 2287,
++    "tier": "community module, reference only"
++   }
++  ],
++  "lodestoneBosses": [
++   {
++    "order": 0,
++    "en": "Symond The Unsinkable"
++   },
++   {
++    "order": 1,
++    "en": "Zu"
++   },
++   {
++    "order": 2,
++    "en": "Tyrant"
++   },
++   {
++    "order": 3,
++    "en": "Siren"
++   }
++  ]
++ },
++ "completion": {
++  "enabled": false,
++  "mode": "duty-clear-result",
++  "finalDeathBinding": null,
++  "clearSequence": [],
++  "requires": [
++   {
++    "kind": "final-boss-death",
++    "status": "OPEN",
++    "reason": "no local source links a death to the duty clear; 0 native BattleNPC, 0 mappy/ACT rows for this territory"
++   }
++  ],
++  "questObjectiveRows": [
++   {
++    "questId": 65896,
++    "questName": "慈母手中物",
++    "todoSlot": 3,
++    "completeSequence": 3,
++    "levelRow": 5497320,
++    "tier": "client objective marker, not a live spawn"
++   }
++  ],
++  "tier": "clearSequence stays empty: no MSQ step names this duty; quest rows are objective markers only"
++ },
++ "flow": {
++  "winBgm": 18,
++  "bgm": 1115,
++  "cutsceneRow": 405,
++  "lgbEventRange": 4378111,
++  "clearExp": {
++   "FinalBossExp": 27520,
++   "BossExp": [
++    12230,
++    21400,
++    0
++   ],
++   "InstanceClearExp": 135900,
++   "InstanceClearGil": 3000
++  },
++  "tier": "MEASURED sheet values, column meanings INFERRED (pinned schema)",
++  "order": "boss falls -> clear image/sound -> chest -> stay -> exit -> return reward: only the order is specified by presentation requirements; every step OPEN until seen in the client",
++  "coffers": "not collected in this lane (OPEN)",
++  "exit": "not collected in this lane (OPEN)"
++ },
++ "evidenceTier": "every base and placement here is a legacy Sapphire layout row or a community module: weaker than the observed bases of duty-1/duty-2"
++}
+diff --git a/data/original-client/duties/e27-2x-a/duty-18.json b/data/original-client/duties/e27-2x-a/duty-18.json
+new file mode 100644
+index 0000000..53e1ba6
+--- /dev/null
++++ b/data/original-client/duties/e27-2x-a/duty-18.json
+@@ -0,0 +1,320 @@
++{
++ "schemaVersion": 1,
++ "lane": "duty2x-a",
++ "tool": "e27-duty2x-a/2026-12-12",
++ "status": "DEFAULT-OFF candidate data; engineering only; nothing verified in the client; names verbatim from the installed TC sheets (BNpcName Column0)",
++ "cfc": 18,
++ "tcName": "騷亂坑道銅鈴銅山",
++ "territoryType": 349,
++ "shortCode": "w1d6",
++ "dutyClass": "dungeon",
++ "patch": {
++  "value": "2.1",
++  "english": "Copperbell Mines (Hard)",
++  "tier": "INFERRED: web patch pages (consolegameswiki Patch_2.1/2.2/2.3) match item-level tiers 48/55/70 in the sheet; no patch field exists locally"
++ },
++ "party": {
++  "total": 4,
++  "parties": 1,
++  "rolesPerParty": {
++   "tank": 1,
++   "healer": 1,
++   "melee": 1,
++   "ranged": 1
++  },
++  "tier": "MEASURED (ContentMemberType via catalogue/duties.json); role order INFERRED",
++  "companions": "AI NPC party fills missing slots (private single-player rule), recruited on entry and released after; no Duty Support row exists (dawn: [])",
++  "dutySupportRow": null
++ },
++ "levelRequired": 50,
++ "levelSync": 50,
++ "itemLevelRequired": 48,
++ "itemLevelSync": 110,
++ "levelSyncTier": "MEASURED (ContentFinderCondition via catalogue/duties.json)",
++ "allowUndersized": true,
++ "timeLimitMin": 90,
++ "entry": {
++  "unlockQuest": {
++   "id": 66752,
++   "tcName": "逝於銅鈴銅山",
++   "previousQuests": [
++    70058
++   ],
++   "level": 50,
++   "instanceContentJoin": [],
++   "param": "Quest.InstanceContentUnlock",
++   "tier": "MEASURED (Quest sheet)",
++   "ownedByLane": "gap-unlock-1",
++   "note": "unlock quest is defined by that lane; this file only references id and TC name"
++  },
++  "entryQuest": null,
++  "clearGatedQuests": [],
++  "cfcUnlockQuest": null
++ },
++ "registration": {
++  "state": "registered-inert",
++  "enabled": false,
++  "registered": false,
++  "note": "inert until an integrator adds the file to duties/index.json; held = no single final body can be bound"
++ },
++ "objective": {
++  "start": {
++   "id": 4800,
++   "text": "突破呼喚豎井",
++   "linkedAs": [
++    "ObjectiveStart"
++   ]
++  },
++  "end": {
++   "id": 4812,
++   "text": "我的、可愛的、小蟲蟲！礙事的、小崽子！打死你們！",
++   "linkedAs": [
++    "ObjectiveEnd"
++   ]
++  },
++  "textRows": [
++   {
++    "id": 4800,
++    "text": "突破呼喚豎井",
++    "linkedAs": [
++     "ObjectiveStart"
++    ]
++   },
++   {
++    "id": 4801,
++    "text": "突破悲嘆豎井"
++   },
++   {
++    "id": 4802,
++    "text": "打倒復仇者烏拉諾斯"
++   },
++   {
++    "id": 4803,
++    "text": "燃燒吧！燃燒吧！在我的火焰之下燃燒吧！"
++   },
++   {
++    "id": 4804,
++    "text": "唔嘎……我的火焰竟然……熄滅了……"
++   },
++   {
++    "id": 4805,
++    "text": "唔哦哦、老子是、比吉！大塊頭！與眾不同！魔石精！"
++   },
++   {
++    "id": 4806,
++    "text": "大塊頭、不是了、混蛋！"
++   },
++   {
++    "id": 4807,
++    "text": "還能、還能打、該死的！"
++   },
++   {
++    "id": 4808,
++    "text": "大塊頭、不是了、心裡、還是大塊！你們、所有人、都跟我一起！"
++   },
++   {
++    "id": 4809,
++    "text": "比吉、不行了、投降了……"
++   },
++   {
++    "id": 4810,
++    "text": "我的兒子、殺掉、是你嗎？報仇！報仇！報仇！"
++   },
++   {
++    "id": 4811,
++    "text": "兒子……抱歉……"
++   },
++   {
++    "id": 4812,
++    "text": "我的、可愛的、小蟲蟲！礙事的、小崽子！打死你們！",
++    "linkedAs": [
++     "ObjectiveEnd"
++    ]
++   }
++  ],
++  "tier": "MEASURED text rows in InstanceContent Column39..Column40; which row is an objective vs speech is INFERRED; ContentTodo (subrow sheet) not read"
++ },
++ "boss": {
++  "icLinkColumn38": {
++   "value": 2289,
++   "text": "復仇者 烏拉諾斯"
++  },
++  "bnpcNameId": 2289,
++  "displayName": "復仇者 烏拉諾斯",
++  "nameVerdict": "confirmed",
++  "nameBasis": "IC Column38 = 2289 and objective text 4802 (打倒復仇者烏拉諾斯); Lodestone final boss (Ouranos). Objective text spacing differs from the sheet name: display uses BNpcName",
++  "finalBody": {
++   "bnpcNameId": 2289,
++   "displayName": "復仇者 烏拉諾斯",
++   "bnpcBase": 2386,
++   "modelChara": 12,
++   "rank": 2,
++   "kind": "finalBody",
++   "placementLegacy": [
++    {
++     "layoutInstanceId": 4507086,
++     "group": "LVD_BNPC_boss_01",
++     "level": 50,
++     "position": [
++      -99.321,
++      -58.122,
++      4.44
++     ]
++    }
++   ],
++   "placementTier": "legacy Sapphire layout (old repository) only; not native, not observed in TC 7.3"
++  },
++  "heldBodies": [],
++  "alsoNameRows": [],
++  "rejectedBases": [
++   {
++    "bnpcNameId": 2294,
++    "displayName": "結晶石",
++    "bnpcBase": 434,
++    "modelChara": 480,
++    "rank": 0,
++    "kind": "rejected",
++    "reason": "結晶石 helper, ModelChara 480"
++   },
++   {
++    "bnpcNameId": 2290,
++    "displayName": "深淵蠕蟲",
++    "bnpcBase": 2388,
++    "modelChara": 480,
++    "rank": 0,
++    "kind": "rejected",
++    "reason": "深淵蠕蟲 helper, ModelChara 480"
++   }
++  ],
++  "midBosses": [
++   {
++    "bnpcNameId": 2282,
++    "displayName": "百臂主腦巨人",
++    "bnpcBase": 2375,
++    "modelChara": 12,
++    "rank": 6,
++    "kind": "midBoss",
++    "placementLegacy": [
++     {
++      "layoutInstanceId": 4497410,
++      "group": "LVD_BNPC_mboss_01",
++      "level": 50,
++      "position": [
++       75.456,
++       -12.0,
++       -90.976
++      ]
++     }
++    ],
++    "placementTier": "legacy Sapphire layout (old repository) only; not native, not observed in TC 7.3"
++   },
++   {
++    "bnpcNameId": 2285,
++    "displayName": "哥革魔像",
++    "bnpcBase": 2381,
++    "modelChara": 88,
++    "rank": 6,
++    "kind": "midBoss",
++    "placementLegacy": [
++     {
++      "layoutInstanceId": 4498668,
++      "group": "LVD_BNPC_mboss_02",
++      "level": 50,
++      "position": [
++       27.632,
++       -37.905,
++       111.818
++      ]
++     }
++    ],
++    "placementTier": "legacy Sapphire layout (old repository) only; not native, not observed in TC 7.3"
++   },
++   {
++    "bnpcNameId": 2286,
++    "displayName": "比吉",
++    "bnpcBase": 2382,
++    "modelChara": 107,
++    "rank": 6,
++    "kind": "midBoss",
++    "placementLegacy": [
++     {
++      "layoutInstanceId": 4507199,
++      "group": "LVD_BNPC_mboss_02",
++      "level": 50,
++      "position": [
++       27.618,
++       -37.901,
++       111.603
++      ]
++     }
++    ],
++    "placementTier": "legacy Sapphire layout (old repository) only; not native, not observed in TC 7.3"
++   }
++  ],
++  "deathCreditRule": "credit only when BNpcName AND base match the final body; helper (ModelChara 480) and same-group look-alike bases never credit",
++  "bossmodReference": [],
++  "lodestoneBosses": [
++   {
++    "order": 0,
++    "en": "Hecatoncheir Mastermind"
++   },
++   {
++    "order": 1,
++    "en": "Biggy"
++   },
++   {
++    "order": 1,
++    "en": "Gogmagolem"
++   },
++   {
++    "order": 2,
++    "en": "Ouranos"
++   }
++  ]
++ },
++ "completion": {
++  "enabled": false,
++  "mode": "duty-clear-result",
++  "finalDeathBinding": null,
++  "clearSequence": [],
++  "requires": [
++   {
++    "kind": "final-boss-death",
++    "status": "OPEN",
++    "reason": "no local source links a death to the duty clear; 0 native BattleNPC, 0 mappy/ACT rows for this territory"
++   }
++  ],
++  "questObjectiveRows": [
++   {
++    "questId": 65895,
++    "questName": "激情與夢想",
++    "todoSlot": 2,
++    "completeSequence": 3,
++    "levelRow": 5496249,
++    "tier": "client objective marker, not a live spawn"
++   }
++  ],
++  "tier": "clearSequence stays empty: no MSQ step names this duty; quest rows are objective markers only"
++ },
++ "flow": {
++  "winBgm": 18,
++  "bgm": 17,
++  "cutsceneRow": 419,
++  "lgbEventRange": 4481318,
++  "clearExp": {
++   "FinalBossExp": 27520,
++   "BossExp": [
++    12230,
++    21400,
++    0
++   ],
++   "InstanceClearExp": 135900,
++   "InstanceClearGil": 3000
++  },
++  "tier": "MEASURED sheet values, column meanings INFERRED (pinned schema)",
++  "order": "boss falls -> clear image/sound -> chest -> stay -> exit -> return reward: only the order is specified by presentation requirements; every step OPEN until seen in the client",
++  "coffers": "not collected in this lane (OPEN)",
++  "exit": "not collected in this lane (OPEN)"
++ },
++ "evidenceTier": "every base and placement here is a legacy Sapphire layout row or a community module: weaker than the observed bases of duty-1/duty-2"
++}
+diff --git a/data/original-client/duties/e27-2x-a/duty-19.json b/data/original-client/duties/e27-2x-a/duty-19.json
+new file mode 100644
+index 0000000..0b4f422
+--- /dev/null
++++ b/data/original-client/duties/e27-2x-a/duty-19.json
+@@ -0,0 +1,277 @@
++{
++ "schemaVersion": 1,
++ "lane": "duty2x-a",
++ "tool": "e27-duty2x-a/2026-12-12",
++ "status": "DEFAULT-OFF candidate data; engineering only; nothing verified in the client; names verbatim from the installed TC sheets (BNpcName Column0)",
++ "cfc": 19,
++ "tcName": "惡靈府邸靜語莊園",
++ "territoryType": 350,
++ "shortCode": "f1d4",
++ "dutyClass": "dungeon",
++ "patch": {
++  "value": "2.1",
++  "english": "Haukke Manor (Hard)",
++  "tier": "INFERRED: web patch pages (consolegameswiki Patch_2.1/2.2/2.3) match item-level tiers 48/55/70 in the sheet; no patch field exists locally"
++ },
++ "party": {
++  "total": 4,
++  "parties": 1,
++  "rolesPerParty": {
++   "tank": 1,
++   "healer": 1,
++   "melee": 1,
++   "ranged": 1
++  },
++  "tier": "MEASURED (ContentMemberType via catalogue/duties.json); role order INFERRED",
++  "companions": "AI NPC party fills missing slots (private single-player rule), recruited on entry and released after; no Duty Support row exists (dawn: [])",
++  "dutySupportRow": null
++ },
++ "levelRequired": 50,
++ "levelSync": 50,
++ "itemLevelRequired": 48,
++ "itemLevelSync": 110,
++ "levelSyncTier": "MEASURED (ContentFinderCondition via catalogue/duties.json)",
++ "allowUndersized": true,
++ "timeLimitMin": 90,
++ "entry": {
++  "unlockQuest": {
++   "id": 66751,
++   "tcName": "食人莊園",
++   "previousQuests": [
++    70058
++   ],
++   "level": 50,
++   "instanceContentJoin": [],
++   "param": "Quest.InstanceContentUnlock",
++   "tier": "MEASURED (Quest sheet)",
++   "ownedByLane": "gap-data-2",
++   "note": "unlock quest is defined by that lane; this file only references id and TC name"
++  },
++  "entryQuest": null,
++  "clearGatedQuests": [],
++  "cfcUnlockQuest": null
++ },
++ "registration": {
++  "state": "registered-inert",
++  "enabled": false,
++  "registered": false,
++  "note": "inert until an integrator adds the file to duties/index.json; held = no single final body can be bound"
++ },
++ "objective": {
++  "start": {
++   "id": 5000,
++   "text": "突破白百合廳",
++   "linkedAs": [
++    "ObjectiveStart"
++   ]
++  },
++  "end": {
++   "id": 5007,
++   "text": "小鑰匙",
++   "linkedAs": [
++    "ObjectiveEnd"
++   ]
++  },
++  "textRows": [
++   {
++    "id": 5000,
++    "text": "突破白百合廳",
++    "linkedAs": [
++     "ObjectiveStart"
++    ]
++   },
++   {
++    "id": 5001,
++    "text": "突破紅薔薇廳"
++   },
++   {
++    "id": 5002,
++    "text": "打倒哈利卡納蘇斯"
++   },
++   {
++    "id": 5003,
++    "text": "感到光榮吧！你們將變成我的血肉！"
++   },
++   {
++    "id": 5004,
++    "text": "獻上你們的靈魂！成為我的食糧！"
++   },
++   {
++    "id": 5005,
++    "text": "祭品……更多的祭品！"
++   },
++   {
++    "id": 5006,
++    "text": "是你履行奉獻靈魂的誓言的時候了！"
++   },
++   {
++    "id": 5007,
++    "text": "小鑰匙",
++    "linkedAs": [
++     "ObjectiveEnd"
++    ]
++   }
++  ],
++  "tier": "MEASURED text rows in InstanceContent Column39..Column40; which row is an objective vs speech is INFERRED; ContentTodo (subrow sheet) not read"
++ },
++ "boss": {
++  "icLinkColumn38": {
++   "value": 2346,
++   "text": "哈利卡納蘇斯"
++  },
++  "bnpcNameId": 2346,
++  "displayName": "哈利卡納蘇斯",
++  "nameVerdict": "confirmed",
++  "nameBasis": "IC Column38 = 2346 and objective text 5002 (打倒哈利卡納蘇斯); Lodestone final boss (Halicarnassus)",
++  "finalBody": {
++   "bnpcNameId": 2346,
++   "displayName": "哈利卡納蘇斯",
++   "bnpcBase": 2419,
++   "modelChara": 18,
++   "rank": 2,
++   "kind": "finalBody",
++   "placementLegacy": [
++    {
++     "layoutInstanceId": 4509150,
++     "group": "LVD_bnpc_mboss_03",
++     "level": 50,
++     "position": [
++      14.627,
++      -18.8,
++      0.122
++     ]
++    }
++   ],
++   "placementTier": "legacy Sapphire layout (old repository) only; not native, not observed in TC 7.3"
++  },
++  "heldBodies": [],
++  "alsoNameRows": [
++   5633
++  ],
++  "rejectedBases": [
++   {
++    "bnpcNameId": 2917,
++    "displayName": "阿芒迪娜女士",
++    "bnpcBase": 2420,
++    "modelChara": 18,
++    "rank": 0,
++    "kind": "rejected",
++    "reason": "阿芒迪娜女士 in the same layout group LVD_bnpc_mboss_03 with the same ModelChara 18 (rank 0): which actor ends the fight is not proven, never credit it"
++   },
++   {
++    "bnpcNameId": 2345,
++    "displayName": "深淵鍘刀",
++    "bnpcBase": 434,
++    "modelChara": 480,
++    "rank": 0,
++    "kind": "rejected",
++    "reason": "深淵鍘刀 helper, ModelChara 480"
++   }
++  ],
++  "midBosses": [
++   {
++    "bnpcNameId": 426,
++    "displayName": "莊園的小丑",
++    "bnpcBase": 2412,
++    "modelChara": 64,
++    "rank": 6,
++    "kind": "midBoss",
++    "placementLegacy": [
++     {
++      "layoutInstanceId": 4498540,
++      "group": "LVD_bnpc_mboss_01",
++      "level": 50,
++      "position": [
++       10.895,
++       17.0,
++       0.555
++      ]
++     }
++    ],
++    "placementTier": "legacy Sapphire layout (old repository) only; not native, not observed in TC 7.3"
++   },
++   {
++    "bnpcNameId": 2341,
++    "displayName": "阿修",
++    "bnpcBase": 2415,
++    "modelChara": 567,
++    "rank": 6,
++    "kind": "midBoss",
++    "placementLegacy": [
++     {
++      "layoutInstanceId": 4505862,
++      "group": "LVD_bnpc_mboss_02",
++      "level": 50,
++      "position": [
++       -12.157,
++       0.0,
++       -0.056
++      ]
++     }
++    ],
++    "placementTier": "legacy Sapphire layout (old repository) only; not native, not observed in TC 7.3"
++   }
++  ],
++  "deathCreditRule": "credit only when BNpcName AND base match the final body; helper (ModelChara 480) and same-group look-alike bases never credit",
++  "bossmodReference": [],
++  "lodestoneBosses": [
++   {
++    "order": 0,
++    "en": "Manor Jester"
++   },
++   {
++    "order": 1,
++    "en": "Ash"
++   },
++   {
++    "order": 2,
++    "en": "Halicarnassus"
++   }
++  ]
++ },
++ "completion": {
++  "enabled": false,
++  "mode": "duty-clear-result",
++  "finalDeathBinding": null,
++  "clearSequence": [],
++  "requires": [
++   {
++    "kind": "final-boss-death",
++    "status": "OPEN",
++    "reason": "no local source links a death to the duty clear; 0 native BattleNPC, 0 mappy/ACT rows for this territory"
++   }
++  ],
++  "questObjectiveRows": [
++   {
++    "questId": 65894,
++    "questName": "挑戰未知的工匠",
++    "todoSlot": 2,
++    "completeSequence": 2,
++    "levelRow": 5495775,
++    "tier": "client objective marker, not a live spawn"
++   }
++  ],
++  "tier": "clearSequence stays empty: no MSQ step names this duty; quest rows are objective markers only"
++ },
++ "flow": {
++  "winBgm": 18,
++  "bgm": 17,
++  "cutsceneRow": 422,
++  "lgbEventRange": 4497567,
++  "clearExp": {
++   "FinalBossExp": 27520,
++   "BossExp": [
++    12230,
++    21400,
++    0
++   ],
++   "InstanceClearExp": 135900,
++   "InstanceClearGil": 3000
++  },
++  "tier": "MEASURED sheet values, column meanings INFERRED (pinned schema)",
++  "order": "boss falls -> clear image/sound -> chest -> stay -> exit -> return reward: only the order is specified by presentation requirements; every step OPEN until seen in the client",
++  "coffers": "not collected in this lane (OPEN)",
++  "exit": "not collected in this lane (OPEN)"
++ },
++ "evidenceTier": "every base and placement here is a legacy Sapphire layout row or a community module: weaker than the observed bases of duty-1/duty-2"
++}
+diff --git a/data/original-client/duties/e27-2x-a/duty-20.json b/data/original-client/duties/e27-2x-a/duty-20.json
+new file mode 100644
+index 0000000..be30c89
+--- /dev/null
++++ b/data/original-client/duties/e27-2x-a/duty-20.json
+@@ -0,0 +1,276 @@
++{
++ "schemaVersion": 1,
++ "lane": "duty2x-a",
++ "tool": "e27-duty2x-a/2026-12-12",
++ "status": "DEFAULT-OFF candidate data; engineering only; nothing verified in the client; names verbatim from the installed TC sheets (BNpcName Column0)",
++ "cfc": 20,
++ "tcName": "紛爭要地布雷福洛克斯野營地",
++ "territoryType": 362,
++ "shortCode": "s1d6",
++ "dutyClass": "dungeon",
++ "patch": {
++  "value": "2.2",
++  "english": "Brayflox's Longstop (Hard)",
++  "tier": "INFERRED: web patch pages (consolegameswiki Patch_2.1/2.2/2.3) match item-level tiers 48/55/70 in the sheet; no patch field exists locally"
++ },
++ "party": {
++  "total": 4,
++  "parties": 1,
++  "rolesPerParty": {
++   "tank": 1,
++   "healer": 1,
++   "melee": 1,
++   "ranged": 1
++  },
++  "tier": "MEASURED (ContentMemberType via catalogue/duties.json); role order INFERRED",
++  "companions": "AI NPC party fills missing slots (private single-player rule), recruited on entry and released after; no Duty Support row exists (dawn: [])",
++  "dutySupportRow": null
++ },
++ "levelRequired": 50,
++ "levelSync": 50,
++ "itemLevelRequired": 55,
++ "itemLevelSync": 110,
++ "levelSyncTier": "MEASURED (ContentFinderCondition via catalogue/duties.json)",
++ "allowUndersized": true,
++ "timeLimitMin": 90,
++ "entry": {
++  "unlockQuest": {
++   "id": 66947,
++   "tcName": "再次陷入困境的盟友",
++   "previousQuests": [
++    70058
++   ],
++   "level": 50,
++   "instanceContentJoin": [],
++   "param": "Quest.InstanceContentUnlock",
++   "tier": "MEASURED (Quest sheet)",
++   "ownedByLane": "gap-unlock-2",
++   "note": "unlock quest is defined by that lane; this file only references id and TC name"
++  },
++  "entryQuest": null,
++  "clearGatedQuests": [],
++  "cfcUnlockQuest": null
++ },
++ "registration": {
++  "state": "registered-inert",
++  "enabled": false,
++  "registered": false,
++  "note": "inert until an integrator adds the file to duties/index.json; held = no single final body can be bound"
++ },
++ "objective": {
++  "start": {
++   "id": 5300,
++   "text": "確保通向避難地前庭的路線安全",
++   "linkedAs": [
++    "ObjectiveStart"
++   ]
++  },
++  "end": {
++   "id": 5308,
++   "text": "青藍之手 科學技術 世界第一！哥布林裝甲 世界第一！",
++   "linkedAs": [
++    "ObjectiveEnd"
++   ]
++  },
++  "textRows": [
++   {
++    "id": 5300,
++    "text": "確保通向避難地前庭的路線安全",
++    "linkedAs": [
++     "ObjectiveStart"
++    ]
++   },
++   {
++    "id": 5301,
++    "text": "小鑰匙"
++   },
++   {
++    "id": 5302,
++    "text": "解放被囚禁的哥布林"
++   },
++   {
++    "id": 5303,
++    "text": "確保通向布雷福洛克斯廢品場的路線安全"
++   },
++   {
++    "id": 5304,
++    "text": "突破野營地的關門"
++   },
++   {
++    "id": 5305,
++    "text": "乳酪的配方 絕不外傳！我是 秘密的 守護者！",
++    "linkedAs": [
++     "BossStart"
++    ]
++   },
++   {
++    "id": 5306,
++    "text": "呼哧……呼哧……與青藍之手為敵的人 殺無赦！",
++    "linkedAs": [
++     "BossEnd"
++    ]
++   },
++   {
++    "id": 5307,
++    "text": "呼哧……呼哧……發現目標 開始作戰 捉拿布雷福洛克斯！"
++   },
++   {
++    "id": 5308,
++    "text": "青藍之手 科學技術 世界第一！哥布林裝甲 世界第一！",
++    "linkedAs": [
++     "ObjectiveEnd"
++    ]
++   }
++  ],
++  "tier": "MEASURED text rows in InstanceContent Column39..Column40; which row is an objective vs speech is INFERRED; ContentTodo (subrow sheet) not read"
++ },
++ "boss": {
++  "icLinkColumn38": {
++   "value": 2547,
++   "text": "6號哥布林坦克"
++  },
++  "bnpcNameId": 2547,
++  "displayName": "6號哥布林坦克",
++  "nameVerdict": "candidate",
++  "nameBasis": "IC Column38 = 2547 (unique sheet text); no objective text names it; Lodestone final boss 'Gobmachine G-VI' <-> 6號哥布林坦克 is INFERRED from the number",
++  "finalBody": {
++   "bnpcNameId": 2547,
++   "displayName": "6號哥布林坦克",
++   "bnpcBase": 2796,
++   "modelChara": 641,
++   "rank": 2,
++   "kind": "finalBody",
++   "placementLegacy": [
++    {
++     "layoutInstanceId": 4599073,
++     "group": "LVD_Boss_03",
++     "level": 50,
++     "position": [
++      -26.093,
++      35.284,
++      -228.4
++     ]
++    }
++   ],
++   "placementTier": "legacy Sapphire layout (old repository) only; not native, not observed in TC 7.3"
++  },
++  "heldBodies": [],
++  "alsoNameRows": [],
++  "rejectedBases": [
++   {
++    "bnpcNameId": 2547,
++    "displayName": "6號哥布林坦克",
++    "bnpcBase": 434,
++    "modelChara": 480,
++    "rank": 0,
++    "kind": "rejected",
++    "reason": "same BNpcName on a helper actor, ModelChara 480 (layout 4604053)"
++   }
++  ],
++  "midBosses": [
++   {
++    "bnpcNameId": 2548,
++    "displayName": "青藍之手指揮官",
++    "bnpcBase": 2791,
++    "modelChara": 6,
++    "rank": 6,
++    "kind": "midBoss",
++    "placementLegacy": [
++     {
++      "layoutInstanceId": 4598120,
++      "group": "LVD_Boss_01",
++      "level": 50,
++      "position": [
++       111.467,
++       -2.443,
++       -40.176
++      ]
++     }
++    ],
++    "placementTier": "legacy Sapphire layout (old repository) only; not native, not observed in TC 7.3"
++   },
++   {
++    "bnpcNameId": 2549,
++    "displayName": "3號哥布林裝甲",
++    "bnpcBase": 2793,
++    "modelChara": 673,
++    "rank": 6,
++    "kind": "midBoss",
++    "placementLegacy": [
++     {
++      "layoutInstanceId": 4598126,
++      "group": "LVD_Boss_02",
++      "level": 50,
++      "position": [
++       -22.568,
++       25.524,
++       -174.304
++      ]
++     }
++    ],
++    "placementTier": "legacy Sapphire layout (old repository) only; not native, not observed in TC 7.3"
++   }
++  ],
++  "deathCreditRule": "credit only when BNpcName AND base match the final body; helper (ModelChara 480) and same-group look-alike bases never credit",
++  "bossmodReference": [],
++  "lodestoneBosses": [
++   {
++    "order": 0,
++    "en": "Illuminati Commander"
++   },
++   {
++    "order": 1,
++    "en": "Magitek Vangob G-III"
++   },
++   {
++    "order": 2,
++    "en": "Gobmachine G-VI"
++   }
++  ]
++ },
++ "completion": {
++  "enabled": false,
++  "mode": "duty-clear-result",
++  "finalDeathBinding": null,
++  "clearSequence": [],
++  "requires": [
++   {
++    "kind": "final-boss-death",
++    "status": "OPEN",
++    "reason": "no local source links a death to the duty clear; 0 native BattleNPC, 0 mappy/ACT rows for this territory"
++   }
++  ],
++  "questObjectiveRows": [
++   {
++    "questId": 65893,
++    "questName": "滴水之恩",
++    "todoSlot": 2,
++    "completeSequence": 2,
++    "levelRow": 5495644,
++    "tier": "client objective marker, not a live spawn"
++   }
++  ],
++  "tier": "clearSequence stays empty: no MSQ step names this duty; quest rows are objective markers only"
++ },
++ "flow": {
++  "winBgm": 18,
++  "bgm": 17,
++  "cutsceneRow": 499,
++  "lgbEventRange": 4543710,
++  "clearExp": {
++   "FinalBossExp": 30580,
++   "BossExp": [
++    13590,
++    23780,
++    0
++   ],
++   "InstanceClearExp": 135900,
++   "InstanceClearGil": 3000
++  },
++  "tier": "MEASURED sheet values, column meanings INFERRED (pinned schema)",
++  "order": "boss falls -> clear image/sound -> chest -> stay -> exit -> return reward: only the order is specified by presentation requirements; every step OPEN until seen in the client",
++  "coffers": "not collected in this lane (OPEN)",
++  "exit": "not collected in this lane (OPEN)"
++ },
++ "evidenceTier": "every base and placement here is a legacy Sapphire layout row or a community module: weaker than the observed bases of duty-1/duty-2"
++}
+diff --git a/data/original-client/duties/e27-2x-a/duty-21.json b/data/original-client/duties/e27-2x-a/duty-21.json
+new file mode 100644
+index 0000000..2dee2d0
+--- /dev/null
++++ b/data/original-client/duties/e27-2x-a/duty-21.json
+@@ -0,0 +1,441 @@
++{
++ "schemaVersion": 1,
++ "lane": "duty2x-a",
++ "tool": "e27-duty2x-a/2026-12-12",
++ "status": "DEFAULT-OFF candidate data; engineering only; nothing verified in the client; names verbatim from the installed TC sheets (BNpcName Column0)",
++ "cfc": 21,
++ "tcName": "劍鬥領域日影地修練所",
++ "territoryType": 360,
++ "shortCode": "w1d7",
++ "dutyClass": "dungeon",
++ "patch": {
++  "value": "2.2",
++  "english": "Halatali (Hard)",
++  "tier": "INFERRED: web patch pages (consolegameswiki Patch_2.1/2.2/2.3) match item-level tiers 48/55/70 in the sheet; no patch field exists locally"
++ },
++ "party": {
++  "total": 4,
++  "parties": 1,
++  "rolesPerParty": {
++   "tank": 1,
++   "healer": 1,
++   "melee": 1,
++   "ranged": 1
++  },
++  "tier": "MEASURED (ContentMemberType via catalogue/duties.json); role order INFERRED",
++  "companions": "AI NPC party fills missing slots (private single-player rule), recruited on entry and released after; no Duty Support row exists (dawn: [])",
++  "dutySupportRow": null
++ },
++ "levelRequired": 50,
++ "levelSync": 50,
++ "itemLevelRequired": 55,
++ "itemLevelSync": 110,
++ "levelSyncTier": "MEASURED (ContentFinderCondition via catalogue/duties.json)",
++ "allowUndersized": true,
++ "timeLimitMin": 90,
++ "entry": {
++  "unlockQuest": {
++   "id": 66946,
++   "tcName": "挑戰日影地修練所",
++   "previousQuests": [
++    70058
++   ],
++   "level": 50,
++   "instanceContentJoin": [
++    7
++   ],
++   "param": "Quest.InstanceContentUnlock",
++   "tier": "MEASURED (Quest sheet)",
++   "ownedByLane": "gap-unlock-1",
++   "note": "unlock quest is defined by that lane; this file only references id and TC name",
++   "alsoRequiresDutyClear": {
++    "cfc": 7,
++    "tier": "MEASURED: 66946 InstanceContent[0] = 7"
++   }
++  },
++  "entryQuest": null,
++  "clearGatedQuests": [],
++  "cfcUnlockQuest": null
++ },
++ "registration": {
++  "state": "held",
++  "enabled": false,
++  "registered": false,
++  "note": "inert until an integrator adds the file to duties/index.json; held = no single final body can be bound"
++ },
++ "objective": {
++  "start": {
++   "id": 5100,
++   "text": "前面是第一修練區！路上會有很多小型魔法人偶來試探你的實力！",
++   "linkedAs": [
++    "ObjectiveStart"
++   ]
++  },
++  "end": {
++   "id": 5116,
++   "text": "奔走逃散吧！否則你們將會感受到咒術之雷的威力！",
++   "linkedAs": [
++    "ObjectiveEnd"
++   ]
++  },
++  "textRows": [
++   {
++    "id": 5100,
++    "text": "前面是第一修練區！路上會有很多小型魔法人偶來試探你的實力！",
++    "linkedAs": [
++     "ObjectiveStart"
++    ]
++   },
++   {
++    "id": 5102,
++    "text": "去第二修練區吧！看看你能不能應付得來猛獸和魔獸！"
++   },
++   {
++    "id": 5104,
++    "text": "很好，你竟然有實力來到這最後的修練區！接下來就要和劍鬥士們展開戰鬥了！"
++   },
++   {
++    "id": 5106,
++    "text": "打倒自走人偶"
++   },
++   {
++    "id": 5107,
++    "text": "打倒皮拉刻蒙"
++   },
++   {
++    "id": 5108,
++    "text": "打倒魔獸"
++   },
++   {
++    "id": 5109,
++    "text": "打倒卡托佈雷帕斯"
++   },
++   {
++    "id": 5110,
++    "text": "打倒劍鬥士"
++   },
++   {
++    "id": 5111,
++    "text": "打倒所有敵人"
++   },
++   {
++    "id": 5112,
++    "text": "終於到達最後的關頭了！你們能夠漂亮地展現出你們的實力嗎？"
++   },
++   {
++    "id": 5113,
++    "text": "不錯，竟然擊退了一流的劍鬥士。接下來就由我大導師穆穆艾珀來做你們的對手！"
++   },
++   {
++    "id": 5114,
++    "text": "沒有任何人能夠擺脫阿達內斯聖櫃堂古代魔法的束縛！"
++   },
++   {
++    "id": 5115,
++    "text": "什、什麼？竟然擺脫了完全束縛？"
++   },
++   {
++    "id": 5116,
++    "text": "奔走逃散吧！否則你們將會感受到咒術之雷的威力！",
++    "linkedAs": [
++     "ObjectiveEnd"
++    ]
++   }
++  ],
++  "tier": "MEASURED text rows in InstanceContent Column39..Column40; which row is an objective vs speech is INFERRED; ContentTodo (subrow sheet) not read"
++ },
++ "boss": {
++  "icLinkColumn38": {
++   "value": 1197,
++   "text": "獸鬥士 坦伽塔"
++  },
++  "bnpcNameId": null,
++  "displayName": null,
++  "nameVerdict": "candidate-conflicting",
++  "nameBasis": "IC Column38 = 1197 獸鬥士 坦伽塔 is absent from the territory 360 layout; objective 5111 is 打倒所有敵人; text 5112-5113 make 穆穆艾珀 the last opponent after the gladiators (INFERRED)",
++  "finalBody": null,
++  "heldBodies": [
++   {
++    "bnpcNameId": 2602,
++    "displayName": "退位主教 穆穆艾珀",
++    "bnpcBase": 2724,
++    "modelChara": 0,
++    "rank": 2,
++    "kind": "held",
++    "placementLegacy": [
++     {
++      "layoutInstanceId": 4600224,
++      "group": "LVD_BNPC_BOSS",
++      "level": 50,
++      "position": [
++       -296.959,
++       17.404,
++       17.564
++      ]
++     }
++    ],
++    "placementTier": "legacy Sapphire layout (old repository) only; not native, not observed in TC 7.3"
++   },
++   {
++    "bnpcNameId": 2603,
++    "displayName": "那羅希摩",
++    "bnpcBase": 2764,
++    "modelChara": 603,
++    "rank": 2,
++    "kind": "held",
++    "placementLegacy": [
++     {
++      "layoutInstanceId": 4620368,
++      "group": "LVD_BNPC_BOSS",
++      "level": 50,
++      "position": [
++       -296.59,
++       17.38,
++       20.493
++      ]
++     }
++    ],
++    "placementTier": "legacy Sapphire layout (old repository) only; not native, not observed in TC 7.3"
++   },
++   {
++    "bnpcNameId": 2604,
++    "displayName": "美貌劍 弗朗茨",
++    "bnpcBase": 2721,
++    "modelChara": 0,
++    "rank": 2,
++    "kind": "held",
++    "placementLegacy": [
++     {
++      "layoutInstanceId": 4620363,
++      "group": "LVD_BNPC_BOSS",
++      "level": 50,
++      "position": [
++       -264.851,
++       17.594,
++       18.997
++      ]
++     }
++    ],
++    "placementTier": "legacy Sapphire layout (old repository) only; not native, not observed in TC 7.3"
++   },
++   {
++    "bnpcNameId": 2605,
++    "displayName": "無雙槍 朗格盧瓦西耶",
++    "bnpcBase": 2722,
++    "modelChara": 0,
++    "rank": 2,
++    "kind": "held",
++    "placementLegacy": [
++     {
++      "layoutInstanceId": 4620364,
++      "group": "LVD_BNPC_BOSS",
++      "level": 50,
++      "position": [
++       -264.881,
++       17.594,
++       17.807
++      ]
++     }
++    ],
++    "placementTier": "legacy Sapphire layout (old repository) only; not native, not observed in TC 7.3"
++   },
++   {
++    "bnpcNameId": 2606,
++    "displayName": "沙漠獵人 烏・琳波",
++    "bnpcBase": 2723,
++    "modelChara": 0,
++    "rank": 2,
++    "kind": "held",
++    "placementLegacy": [
++     {
++      "layoutInstanceId": 4620365,
++      "group": "LVD_BNPC_BOSS",
++      "level": 50,
++      "position": [
++       -267.811,
++       17.594,
++       15.976
++      ]
++     }
++    ],
++    "placementTier": "legacy Sapphire layout (old repository) only; not native, not observed in TC 7.3"
++   },
++   {
++    "bnpcNameId": 2607,
++    "displayName": "女帝 賽倫特・莫斯",
++    "bnpcBase": 2725,
++    "modelChara": 0,
++    "rank": 2,
++    "kind": "held",
++    "placementLegacy": [
++     {
++      "layoutInstanceId": 4620366,
++      "group": "LVD_BNPC_BOSS",
++      "level": 50,
++      "position": [
++       -267.628,
++       17.594,
++       21.103
++      ]
++     }
++    ],
++    "placementTier": "legacy Sapphire layout (old repository) only; not native, not observed in TC 7.3"
++   }
++  ],
++  "alsoNameRows": [],
++  "rejectedBases": [
++   {
++    "bnpcNameId": 2605,
++    "displayName": "無雙槍 朗格盧瓦西耶",
++    "bnpcBase": 434,
++    "modelChara": 480,
++    "rank": 0,
++    "kind": "rejected",
++    "reason": "無雙槍 朗格盧瓦西耶 helper, ModelChara 480"
++   },
++   {
++    "bnpcNameId": 2598,
++    "displayName": "卡托布雷帕斯",
++    "bnpcBase": 434,
++    "modelChara": 480,
++    "rank": 0,
++    "kind": "rejected",
++    "reason": "卡托布雷帕斯 helper, ModelChara 480"
++   },
++   {
++    "bnpcNameId": 2603,
++    "displayName": "那羅希摩",
++    "bnpcBase": 2831,
++    "modelChara": 389,
++    "rank": 0,
++    "kind": "rejected",
++    "reason": "那羅希摩 second base, rank 0"
++   }
++  ],
++  "midBosses": [
++   {
++    "bnpcNameId": 2597,
++    "displayName": "皮拉刻蒙",
++    "bnpcBase": 2757,
++    "modelChara": 674,
++    "rank": 6,
++    "kind": "midBoss",
++    "placementLegacy": [
++     {
++      "layoutInstanceId": 4600222,
++      "group": "LVD_BNPC_MBOSS_01",
++      "level": 50,
++      "position": [
++       -73.625,
++       -10.208,
++       -100.877
++      ]
++     }
++    ],
++    "placementTier": "legacy Sapphire layout (old repository) only; not native, not observed in TC 7.3"
++   },
++   {
++    "bnpcNameId": 2598,
++    "displayName": "卡托布雷帕斯",
++    "bnpcBase": 2761,
++    "modelChara": 563,
++    "rank": 6,
++    "kind": "midBoss",
++    "placementLegacy": [
++     {
++      "layoutInstanceId": 4600223,
++      "group": "LVD_BNPC_MBOSS_02",
++      "level": 50,
++      "position": [
++       155.413,
++       4.501,
++       227.985
++      ]
++     }
++    ],
++    "placementTier": "legacy Sapphire layout (old repository) only; not native, not observed in TC 7.3"
++   }
++  ],
++  "deathCreditRule": "credit only when BNpcName AND base match the final body; helper (ModelChara 480) and same-group look-alike bases never credit",
++  "bossmodReference": [],
++  "lodestoneBosses": [
++   {
++    "order": 0,
++    "en": "Pyracmon"
++   },
++   {
++    "order": 1,
++    "en": "Catoblepas"
++   },
++   {
++    "order": 2,
++    "en": "Franz The Fair"
++   },
++   {
++    "order": 2,
++    "en": "Langloisiert The Lionheart"
++   },
++   {
++    "order": 2,
++    "en": "Mumuepo The Beholden"
++   },
++   {
++    "order": 2,
++    "en": "Narasimha"
++   },
++   {
++    "order": 2,
++    "en": "Silent Moss The Solemn"
++   },
++   {
++    "order": 2,
++    "en": "U'linbho The Sand Devil"
++   }
++  ]
++ },
++ "completion": {
++  "enabled": false,
++  "mode": "duty-clear-result",
++  "finalDeathBinding": null,
++  "clearSequence": [],
++  "requires": [
++   {
++    "kind": "final-boss-death",
++    "status": "OPEN",
++    "reason": "no local source links a death to the duty clear; 0 native BattleNPC, 0 mappy/ACT rows for this territory"
++   }
++  ],
++  "questObjectiveRows": [
++   {
++    "questId": 65893,
++    "questName": "滴水之恩",
++    "todoSlot": 4,
++    "completeSequence": 4,
++    "levelRow": 5495664,
++    "tier": "client objective marker, not a live spawn"
++   }
++  ],
++  "tier": "clearSequence stays empty: no MSQ step names this duty; quest rows are objective markers only"
++ },
++ "flow": {
++  "winBgm": 18,
++  "bgm": 1123,
++  "cutsceneRow": 496,
++  "lgbEventRange": 4569373,
++  "clearExp": {
++   "FinalBossExp": 30580,
++   "BossExp": [
++    13590,
++    23780,
++    0
++   ],
++   "InstanceClearExp": 135900,
++   "InstanceClearGil": 3000
++  },
++  "tier": "MEASURED sheet values, column meanings INFERRED (pinned schema)",
++  "order": "boss falls -> clear image/sound -> chest -> stay -> exit -> return reward: only the order is specified by presentation requirements; every step OPEN until seen in the client",
++  "coffers": "not collected in this lane (OPEN)",
++  "exit": "not collected in this lane (OPEN)"
++ },
++ "evidenceTier": "every base and placement here is a legacy Sapphire layout row or a community module: weaker than the observed bases of duty-1/duty-2"
++}
+diff --git a/data/original-client/duties/e27-2x-a/duty-22.json b/data/original-client/duties/e27-2x-a/duty-22.json
+new file mode 100644
+index 0000000..cc2a79e
+--- /dev/null
++++ b/data/original-client/duties/e27-2x-a/duty-22.json
+@@ -0,0 +1,262 @@
++{
++ "schemaVersion": 1,
++ "lane": "duty2x-a",
++ "tool": "e27-duty2x-a/2026-12-12",
++ "status": "DEFAULT-OFF candidate data; engineering only; nothing verified in the client; names verbatim from the installed TC sheets (BNpcName Column0)",
++ "cfc": 22,
++ "tcName": "腐壞遺跡無限城市街古跡",
++ "territoryType": 363,
++ "shortCode": "f1d5",
++ "dutyClass": "dungeon",
++ "patch": {
++  "value": "2.2",
++  "english": "The Lost City of Amdapor",
++  "tier": "INFERRED: web patch pages (consolegameswiki Patch_2.1/2.2/2.3) match item-level tiers 48/55/70 in the sheet; no patch field exists locally"
++ },
++ "party": {
++  "total": 4,
++  "parties": 1,
++  "rolesPerParty": {
++   "tank": 1,
++   "healer": 1,
++   "melee": 1,
++   "ranged": 1
++  },
++  "tier": "MEASURED (ContentMemberType via catalogue/duties.json); role order INFERRED",
++  "companions": "AI NPC party fills missing slots (private single-player rule), recruited on entry and released after; no Duty Support row exists (dawn: [])",
++  "dutySupportRow": null
++ },
++ "levelRequired": 50,
++ "levelSync": 50,
++ "itemLevelRequired": 55,
++ "itemLevelSync": 110,
++ "levelSyncTier": "MEASURED (ContentFinderCondition via catalogue/duties.json)",
++ "allowUndersized": true,
++ "timeLimitMin": 90,
++ "entry": {
++  "unlockQuest": {
++   "id": 66925,
++   "tcName": "腐朽魔都",
++   "previousQuests": [
++    70058
++   ],
++   "level": 50,
++   "instanceContentJoin": [],
++   "param": "Quest.InstanceContentUnlock",
++   "tier": "MEASURED (Quest sheet)",
++   "ownedByLane": "gap-unlock-2",
++   "note": "unlock quest is defined by that lane; this file only references id and TC name"
++  },
++  "entryQuest": null,
++  "clearGatedQuests": [],
++  "cfcUnlockQuest": null
++ },
++ "registration": {
++  "state": "registered-inert",
++  "enabled": false,
++  "registered": false,
++  "note": "inert until an integrator adds the file to duties/index.json; held = no single final body can be bound"
++ },
++ "objective": {
++  "start": {
++   "id": 5400,
++   "text": "突破和平的殘滓",
++   "linkedAs": [
++    "ObjectiveStart"
++   ]
++  },
++  "end": {
++   "id": 5406,
++   "text": "長久的沉睡，讓我的力量衰弱了……",
++   "linkedAs": [
++    "ObjectiveEnd"
++   ]
++  },
++  "textRows": [
++   {
++    "id": 5400,
++    "text": "突破和平的殘滓",
++    "linkedAs": [
++     "ObjectiveStart"
++    ]
++   },
++   {
++    "id": 5401,
++    "text": "突破白魔道士塔"
++   },
++   {
++    "id": 5402,
++    "text": "打倒迪亞布羅斯"
++   },
++   {
++    "id": 5403,
++    "text": "是誰擾亂了我的沉睡？無限城的卑鄙魔道士嗎？"
++   },
++   {
++    "id": 5404,
++    "text": "你們，將會面對最深最黑暗的惡夢！"
++   },
++   {
++    "id": 5405,
++    "text": "黑暗，是為你們帶來死亡的喪鐘！"
++   },
++   {
++    "id": 5406,
++    "text": "長久的沉睡，讓我的力量衰弱了……",
++    "linkedAs": [
++     "ObjectiveEnd"
++    ]
++   }
++  ],
++  "tier": "MEASURED text rows in InstanceContent Column39..Column40; which row is an objective vs speech is INFERRED; ContentTodo (subrow sheet) not read"
++ },
++ "boss": {
++  "icLinkColumn38": {
++   "value": 2564,
++   "text": "迪亞布羅斯"
++  },
++  "bnpcNameId": 2564,
++  "displayName": "迪亞布羅斯",
++  "nameVerdict": "confirmed",
++  "nameBasis": "IC Column38 = 2564 and objective text 5402 (打倒迪亞布羅斯); Lodestone final boss (Diabolos); 虛空迪亞布羅斯 5526 is a different text",
++  "finalBody": {
++   "bnpcNameId": 2564,
++   "displayName": "迪亞布羅斯",
++   "bnpcBase": 2684,
++   "modelChara": 333,
++   "rank": 2,
++   "kind": "finalBody",
++   "placementLegacy": [
++    {
++     "layoutInstanceId": 4579347,
++     "group": "LVD_boss_01",
++     "level": 50,
++     "position": [
++      -3.74,
++      -279.6,
++      -9.0
++     ]
++    }
++   ],
++   "placementTier": "legacy Sapphire layout (old repository) only; not native, not observed in TC 7.3"
++  },
++  "heldBodies": [],
++  "alsoNameRows": [],
++  "rejectedBases": [
++   {
++    "bnpcNameId": 2568,
++    "displayName": "異界的門扉",
++    "bnpcBase": 2948,
++    "modelChara": 480,
++    "rank": 0,
++    "kind": "rejected",
++    "reason": "異界的門扉 helper, ModelChara 480"
++   }
++  ],
++  "midBosses": [
++   {
++    "bnpcNameId": 2556,
++    "displayName": "腐壞貪吃鬼",
++    "bnpcBase": 2688,
++    "modelChara": 640,
++    "rank": 6,
++    "kind": "midBoss",
++    "placementLegacy": [
++     {
++      "layoutInstanceId": 4577658,
++      "group": "LVD_mboss_01",
++      "level": 50,
++      "position": [
++       98.018,
++       42.115,
++       -39.387
++      ]
++     }
++    ],
++    "placementTier": "legacy Sapphire layout (old repository) only; not native, not observed in TC 7.3"
++   },
++   {
++    "bnpcNameId": 2560,
++    "displayName": "阿里奧克",
++    "bnpcBase": 2701,
++    "modelChara": 653,
++    "rank": 6,
++    "kind": "midBoss",
++    "placementLegacy": [
++     {
++      "layoutInstanceId": 4578116,
++      "group": "LVD_mboss_02",
++      "level": 50,
++      "position": [
++       -37.614,
++       11.978,
++       69.535
++      ]
++     }
++    ],
++    "placementTier": "legacy Sapphire layout (old repository) only; not native, not observed in TC 7.3"
++   }
++  ],
++  "deathCreditRule": "credit only when BNpcName AND base match the final body; helper (ModelChara 480) and same-group look-alike bases never credit",
++  "bossmodReference": [],
++  "lodestoneBosses": [
++   {
++    "order": 0,
++    "en": "Decaying Gourmand"
++   },
++   {
++    "order": 1,
++    "en": "Arioch"
++   },
++   {
++    "order": 2,
++    "en": "Diabolos"
++   }
++  ]
++ },
++ "completion": {
++  "enabled": false,
++  "mode": "duty-clear-result",
++  "finalDeathBinding": null,
++  "clearSequence": [],
++  "requires": [
++   {
++    "kind": "final-boss-death",
++    "status": "OPEN",
++    "reason": "no local source links a death to the duty clear; 0 native BattleNPC, 0 mappy/ACT rows for this territory"
++   }
++  ],
++  "questObjectiveRows": [
++   {
++    "questId": 65894,
++    "questName": "挑戰未知的工匠",
++    "todoSlot": 4,
++    "completeSequence": 4,
++    "levelRow": 5495836,
++    "tier": "client objective marker, not a live spawn"
++   }
++  ],
++  "tier": "clearSequence stays empty: no MSQ step names this duty; quest rows are objective markers only"
++ },
++ "flow": {
++  "winBgm": 18,
++  "bgm": 1120,
++  "cutsceneRow": 493,
++  "lgbEventRange": 4574827,
++  "clearExp": {
++   "FinalBossExp": 30580,
++   "BossExp": [
++    13590,
++    23780,
++    0
++   ],
++   "InstanceClearExp": 135900,
++   "InstanceClearGil": 3000
++  },
++  "tier": "MEASURED sheet values, column meanings INFERRED (pinned schema)",
++  "order": "boss falls -> clear image/sound -> chest -> stay -> exit -> return reward: only the order is specified by presentation requirements; every step OPEN until seen in the client",
++  "coffers": "not collected in this lane (OPEN)",
++  "exit": "not collected in this lane (OPEN)"
++ },
++ "evidenceTier": "every base and placement here is a legacy Sapphire layout row or a community module: weaker than the observed bases of duty-1/duty-2"
++}
+diff --git a/data/original-client/duties/e27-2x-a/duty-23.json b/data/original-client/duties/e27-2x-a/duty-23.json
+new file mode 100644
+index 0000000..0f25177
+--- /dev/null
++++ b/data/original-client/duties/e27-2x-a/duty-23.json
+@@ -0,0 +1,416 @@
++{
++ "schemaVersion": 1,
++ "lane": "duty2x-a",
++ "tool": "e27-duty2x-a/2026-12-12",
++ "status": "DEFAULT-OFF candidate data; engineering only; nothing verified in the client; names verbatim from the installed TC sheets (BNpcName Column0)",
++ "cfc": 23,
++ "tcName": "財寶傳說破艦島",
++ "territoryType": 361,
++ "shortCode": "s1d5",
++ "dutyClass": "dungeon",
++ "patch": {
++  "value": "2.3",
++  "english": "Hullbreaker Isle",
++  "tier": "INFERRED: web patch pages (consolegameswiki Patch_2.1/2.2/2.3) match item-level tiers 48/55/70 in the sheet; no patch field exists locally"
++ },
++ "party": {
++  "total": 4,
++  "parties": 1,
++  "rolesPerParty": {
++   "tank": 1,
++   "healer": 1,
++   "melee": 1,
++   "ranged": 1
++  },
++  "tier": "MEASURED (ContentMemberType via catalogue/duties.json); role order INFERRED",
++  "companions": "AI NPC party fills missing slots (private single-player rule), recruited on entry and released after; no Duty Support row exists (dawn: [])",
++  "dutySupportRow": null
++ },
++ "levelRequired": 50,
++ "levelSync": 50,
++ "itemLevelRequired": 70,
++ "itemLevelSync": 110,
++ "levelSyncTier": "MEASURED (ContentFinderCondition via catalogue/duties.json)",
++ "allowUndersized": true,
++ "timeLimitMin": 90,
++ "entry": {
++  "unlockQuest": null,
++  "entryQuest": {
++   "id": 67062,
++   "tcName": "霧過天晴破艦島",
++   "previousQuests": [
++    70058
++   ],
++   "level": 50,
++   "param": "INSTANCEDUNGEON (unlocks.json: 'the duty is entered by it, not unlocked by it')",
++   "tier": "id/name/previous MEASURED; that the duty is entered through it is INFERRED",
++   "note": "no Quest.InstanceContentUnlock names this duty (full Quest sheet scan): how Duty Finder unlocks it is OPEN"
++  },
++  "clearGatedQuests": [],
++  "cfcUnlockQuest": null
++ },
++ "registration": {
++  "state": "held",
++  "enabled": false,
++  "registered": false,
++  "note": "inert until an integrator adds the file to duties/index.json; held = no single final body can be bound"
++ },
++ "objective": {
++  "start": {
++   "id": 6000,
++   "text": "打倒冕狐猴",
++   "linkedAs": [
++    "ObjectiveStart"
++   ]
++  },
++  "end": {
++   "id": 6005,
++   "text": "打倒克拉肯的腕足與觸手",
++   "linkedAs": [
++    "ObjectiveEnd"
++   ]
++  },
++  "textRows": [
++   {
++    "id": 6000,
++    "text": "打倒冕狐猴",
++    "linkedAs": [
++     "ObjectiveStart"
++    ]
++   },
++   {
++    "id": 6001,
++    "text": "打倒大腳巨猿"
++   },
++   {
++    "id": 6002,
++    "text": "找到神秘的石板"
++   },
++   {
++    "id": 6003,
++    "text": "打倒肖魯姆"
++   },
++   {
++    "id": 6004,
++    "text": "突破間歇泉"
++   },
++   {
++    "id": 6005,
++    "text": "打倒克拉肯的腕足與觸手",
++    "linkedAs": [
++     "ObjectiveEnd"
++    ]
++   }
++  ],
++  "tier": "MEASURED text rows in InstanceContent Column39..Column40; which row is an objective vs speech is INFERRED; ContentTodo (subrow sheet) not read"
++ },
++ "boss": {
++  "icLinkColumn38": {
++   "value": 0,
++   "text": ""
++  },
++  "bnpcNameId": 2904,
++  "displayName": "克拉肯",
++  "nameVerdict": "candidate",
++  "nameBasis": "IC Column38 = 0; the last objective text 6005 is 打倒克拉肯的腕足與觸手 (arms and tentacles), not the Kraken itself: there is no single boss death to bind",
++  "finalBody": null,
++  "heldBodies": [
++   {
++    "bnpcNameId": 2904,
++    "displayName": "克拉肯",
++    "bnpcBase": 2970,
++    "modelChara": 329,
++    "rank": 2,
++    "kind": "held",
++    "placementLegacy": [
++     {
++      "layoutInstanceId": 4724952,
++      "group": "LVD_boss",
++      "level": 50,
++      "position": [
++       -401.053,
++       -0.015,
++       57.816
++      ]
++     }
++    ],
++    "placementTier": "legacy Sapphire layout (old repository) only; not native, not observed in TC 7.3"
++   },
++   {
++    "bnpcNameId": 2904,
++    "displayName": "克拉肯",
++    "bnpcBase": 2973,
++    "modelChara": 736,
++    "rank": 0,
++    "kind": "held",
++    "placementLegacy": [
++     {
++      "layoutInstanceId": 4770637,
++      "group": "LVD_boss",
++      "level": 50,
++      "position": [
++       -323.064,
++       2.0,
++       40.683
++      ]
++     }
++    ],
++    "placementTier": "legacy Sapphire layout (old repository) only; not native, not observed in TC 7.3"
++   },
++   {
++    "bnpcNameId": 2905,
++    "displayName": "克拉肯的腕足",
++    "bnpcBase": 2972,
++    "modelChara": 725,
++    "rank": 2,
++    "kind": "held",
++    "placementLegacy": [
++     {
++      "layoutInstanceId": 4724958,
++      "group": "LVD_boss",
++      "level": 50,
++      "position": [
++       -332.349,
++       0.001,
++       53.53
++      ]
++     },
++     {
++      "layoutInstanceId": 4738419,
++      "group": "LVD_boss",
++      "level": 50,
++      "position": [
++       -322.944,
++       1.523,
++       24.817
++      ]
++     },
++     {
++      "layoutInstanceId": 4738420,
++      "group": "LVD_boss",
++      "level": 50,
++      "position": [
++       -365.572,
++       0.001,
++       71.022
++      ]
++     },
++     {
++      "layoutInstanceId": 4738421,
++      "group": "LVD_boss",
++      "level": 50,
++      "position": [
++       -390.782,
++       0.001,
++       19.374
++      ]
++     },
++     {
++      "layoutInstanceId": 4738422,
++      "group": "LVD_boss",
++      "level": 50,
++      "position": [
++       -341.186,
++       0.001,
++       -7.452
++      ]
++     },
++     {
++      "layoutInstanceId": 4738423,
++      "group": "LVD_boss",
++      "level": 50,
++      "position": [
++       -371.245,
++       0.001,
++       11.025
++      ]
++     }
++    ],
++    "placementTier": "legacy Sapphire layout (old repository) only; not native, not observed in TC 7.3"
++   },
++   {
++    "bnpcNameId": 2906,
++    "displayName": "克拉肯的觸手",
++    "bnpcBase": 2971,
++    "modelChara": 726,
++    "rank": 2,
++    "kind": "held",
++    "placementLegacy": [
++     {
++      "layoutInstanceId": 4738426,
++      "group": "LVD_boss",
++      "level": 50,
++      "position": [
++       -390.782,
++       0.001,
++       30.169
++      ]
++     },
++     {
++      "layoutInstanceId": 4738427,
++      "group": "LVD_boss",
++      "level": 50,
++      "position": [
++       -331.137,
++       0.001,
++       12.662
++      ]
++     }
++    ],
++    "placementTier": "legacy Sapphire layout (old repository) only; not native, not observed in TC 7.3"
++   }
++  ],
++  "alsoNameRows": [],
++  "rejectedBases": [
++   {
++    "bnpcNameId": 2903,
++    "displayName": "肖魯姆",
++    "bnpcBase": 434,
++    "modelChara": 480,
++    "rank": 0,
++    "kind": "rejected",
++    "reason": "肖魯姆 helper, ModelChara 480"
++   },
++   {
++    "bnpcNameId": 2907,
++    "displayName": "間歇泉",
++    "bnpcBase": 434,
++    "modelChara": 480,
++    "rank": 0,
++    "kind": "rejected",
++    "reason": "間歇泉 helper, ModelChara 480"
++   }
++  ],
++  "midBosses": [
++   {
++    "bnpcNameId": 2901,
++    "displayName": "大腳巨猿",
++    "bnpcBase": 2968,
++    "modelChara": 735,
++    "rank": 2,
++    "kind": "midBoss",
++    "placementLegacy": [
++     {
++      "layoutInstanceId": 4685195,
++      "group": "LVD_BNPC_01",
++      "level": 50,
++      "position": [
++       219.867,
++       65.038,
++       46.933
++      ]
++     },
++     {
++      "layoutInstanceId": 4685196,
++      "group": "LVD_mboss_01",
++      "level": 50,
++      "position": [
++       220.233,
++       64.683,
++       -24.918
++      ]
++     }
++    ],
++    "placementTier": "legacy Sapphire layout (old repository) only; not native, not observed in TC 7.3"
++   },
++   {
++    "bnpcNameId": 2903,
++    "displayName": "肖魯姆",
++    "bnpcBase": 2994,
++    "modelChara": 239,
++    "rank": 6,
++    "kind": "midBoss",
++    "placementLegacy": [
++     {
++      "layoutInstanceId": 4685199,
++      "group": "LVD_mboss_02",
++      "level": 50,
++      "position": [
++       -87.633,
++       44.297,
++       -124.865
++      ]
++     }
++    ],
++    "placementTier": "legacy Sapphire layout (old repository) only; not native, not observed in TC 7.3"
++   }
++  ],
++  "deathCreditRule": "credit only when BNpcName AND base match the final body; helper (ModelChara 480) and same-group look-alike bases never credit",
++  "bossmodReference": [],
++  "lodestoneBosses": [
++   {
++    "order": 0,
++    "en": "Sasquatch"
++   },
++   {
++    "order": 1,
++    "en": "Sjoorm"
++   },
++   {
++    "order": 2,
++    "en": "Kraken"
++   },
++   {
++    "order": 2,
++    "en": "Kraken's Arm"
++   },
++   {
++    "order": 2,
++    "en": "Tentacle"
++   }
++  ]
++ },
++ "completion": {
++  "enabled": false,
++  "mode": "duty-clear-result",
++  "finalDeathBinding": null,
++  "clearSequence": [],
++  "requires": [
++   {
++    "kind": "final-boss-death",
++    "status": "OPEN",
++    "reason": "no local source links a death to the duty clear; 0 native BattleNPC, 0 mappy/ACT rows for this territory"
++   }
++  ],
++  "questObjectiveRows": [
++   {
++    "questId": 65895,
++    "questName": "激情與夢想",
++    "todoSlot": 4,
++    "completeSequence": 5,
++    "levelRow": 5496268,
++    "tier": "client objective marker, not a live spawn"
++   },
++   {
++    "questId": 67062,
++    "questName": "霧過天晴破艦島",
++    "todoSlot": 2,
++    "completeSequence": 3,
++    "levelRow": 5473397,
++    "tier": "client objective marker, not a live spawn"
++   }
++  ],
++  "tier": "clearSequence stays empty: no MSQ step names this duty; quest rows are objective markers only"
++ },
++ "flow": {
++  "winBgm": 18,
++  "bgm": 216,
++  "cutsceneRow": 565,
++  "lgbEventRange": 4685110,
++  "clearExp": {
++   "FinalBossExp": 33640,
++   "BossExp": [
++    14950,
++    26160,
++    0
++   ],
++   "InstanceClearExp": 135900,
++   "InstanceClearGil": 3000
++  },
++  "tier": "MEASURED sheet values, column meanings INFERRED (pinned schema)",
++  "order": "boss falls -> clear image/sound -> chest -> stay -> exit -> return reward: only the order is specified by presentation requirements; every step OPEN until seen in the client",
++  "coffers": "not collected in this lane (OPEN)",
++  "exit": "not collected in this lane (OPEN)"
++ },
++ "evidenceTier": "every base and placement here is a legacy Sapphire layout row or a community module: weaker than the observed bases of duty-1/duty-2"
++}
+diff --git a/data/original-client/duties/e27-2x-a/duty-24.json b/data/original-client/duties/e27-2x-a/duty-24.json
+new file mode 100644
+index 0000000..3554952
+--- /dev/null
++++ b/data/original-client/duties/e27-2x-a/duty-24.json
+@@ -0,0 +1,318 @@
++{
++ "schemaVersion": 1,
++ "lane": "duty2x-a",
++ "tool": "e27-duty2x-a/2026-12-12",
++ "status": "DEFAULT-OFF candidate data; engineering only; nothing verified in the client; names verbatim from the installed TC sheets (BNpcName Column0)",
++ "cfc": 24,
++ "tcName": "慘劇靈殿塔姆・塔拉墓園",
++ "territoryType": 373,
++ "shortCode": "f1d6",
++ "dutyClass": "dungeon",
++ "patch": {
++  "value": "2.3",
++  "english": "The Tam-Tara Deepcroft (Hard)",
++  "tier": "INFERRED: web patch pages (consolegameswiki Patch_2.1/2.2/2.3) match item-level tiers 48/55/70 in the sheet; no patch field exists locally"
++ },
++ "party": {
++  "total": 4,
++  "parties": 1,
++  "rolesPerParty": {
++   "tank": 1,
++   "healer": 1,
++   "melee": 1,
++   "ranged": 1
++  },
++  "tier": "MEASURED (ContentMemberType via catalogue/duties.json); role order INFERRED",
++  "companions": "AI NPC party fills missing slots (private single-player rule), recruited on entry and released after; no Duty Support row exists (dawn: [])",
++  "dutySupportRow": null
++ },
++ "levelRequired": 50,
++ "levelSync": 50,
++ "itemLevelRequired": 70,
++ "itemLevelSync": 110,
++ "levelSyncTier": "MEASURED (ContentFinderCondition via catalogue/duties.json)",
++ "allowUndersized": true,
++ "timeLimitMin": 90,
++ "entry": {
++  "unlockQuest": null,
++  "entryQuest": {
++   "id": 67060,
++   "tcName": "靈殿昏暗的深處",
++   "previousQuests": [
++    70058
++   ],
++   "level": 50,
++   "param": "INSTANCEDUNGEON (unlocks.json: 'the duty is entered by it, not unlocked by it')",
++   "tier": "id/name/previous MEASURED; that the duty is entered through it is INFERRED",
++   "note": "no Quest.InstanceContentUnlock names this duty (full Quest sheet scan): how Duty Finder unlocks it is OPEN"
++  },
++  "clearGatedQuests": [],
++  "cfcUnlockQuest": null
++ },
++ "registration": {
++  "state": "registered-inert",
++  "enabled": false,
++  "registered": false,
++  "note": "inert until an integrator adds the file to duties/index.json; held = no single final body can be bound"
++ },
++ "objective": {
++  "start": {
++   "id": 6400,
++   "text": "突破安葬之間",
++   "linkedAs": [
++    "ObjectiveStart"
++   ]
++  },
++  "end": {
++   "id": 6414,
++   "text": "啊！",
++   "linkedAs": [
++    "ObjectiveEnd"
++   ]
++  },
++  "textRows": [
++   {
++    "id": 6400,
++    "text": "突破安葬之間",
++    "linkedAs": [
++     "ObjectiveStart"
++    ]
++   },
++   {
++    "id": 6401,
++    "text": "突破主宰者加爾梵斯之王墓"
++   },
++   {
++    "id": 6402,
++    "text": "突破幽寂的圓環"
++   },
++   {
++    "id": 6403,
++    "text": "我、我都跟他們說過了……她腦子有問題……好噁心……"
++   },
++   {
++    "id": 6404,
++    "text": "我、我動不了了！誰來救救我！"
++   },
++   {
++    "id": 6405,
++    "text": "呵……呵……得救了……多謝你……"
++   },
++   {
++    "id": 6406,
++    "text": "為什麼我會這麼倒楣！我受不了了！我要出去！"
++   },
++   {
++    "id": 6407,
++    "text": "歡迎來到我們的結婚典禮……親愛的，你快看誰來了！"
++   },
++   {
++    "id": 6408,
++    "text": "欸？我們的證婚人哪去了？典禮馬上就要開始了啊，真是的。"
++   },
++   {
++    "id": 6409,
++    "text": "親愛的，我知道你很急，馬上就好了！你的新身體馬上就要準備好了！"
++   },
++   {
++    "id": 6410,
++    "text": "無論順境或是逆境……無論富有或是貧窮……無論健康或是疾病……無論快樂或是憂愁……"
++   },
++   {
++    "id": 6411,
++    "text": "我們都將毫無保留地相愛……至死不渝！"
++   },
++   {
++    "id": 6412,
++    "text": "阿維爾！我的愛人！我能夠感受到你的愛！"
++   },
++   {
++    "id": 6413,
++    "text": "不！不要離開我！阿維爾！我要丟下我一個人……"
++   },
++   {
++    "id": 6414,
++    "text": "啊！",
++    "linkedAs": [
++     "ObjectiveEnd"
++    ]
++   }
++  ],
++  "tier": "MEASURED text rows in InstanceContent Column39..Column40; which row is an objective vs speech is INFERRED; ContentTodo (subrow sheet) not read"
++ },
++ "boss": {
++  "icLinkColumn38": {
++   "value": 0,
++   "text": ""
++  },
++  "bnpcNameId": 2860,
++  "displayName": "雄壯的阿維爾",
++  "nameVerdict": "candidate",
++  "nameBasis": "IC Column38 = 0 and no native text names the boss; only the legacy layout group LVD_BNPC_Dungeon_HARD_Boss (rank-2 base) and the Lodestone final boss (Avere Bravearm) point at 雄壯的阿維爾",
++  "finalBody": {
++   "bnpcNameId": 2860,
++   "displayName": "雄壯的阿維爾",
++   "bnpcBase": 3059,
++   "modelChara": 734,
++   "rank": 2,
++   "kind": "finalBody",
++   "placementLegacy": [
++    {
++     "layoutInstanceId": 4753366,
++     "group": "LVD_BNPC_Dungeon_HARD_Boss",
++     "level": 50,
++     "position": [
++      -48.115,
++      14.055,
++      -10.614
++     ]
++    }
++   ],
++   "placementTier": "legacy Sapphire layout (old repository) only; not native, not observed in TC 7.3"
++  },
++  "heldBodies": [],
++  "alsoNameRows": [],
++  "rejectedBases": [
++   {
++    "bnpcNameId": 2861,
++    "displayName": "純潔的艾妲",
++    "bnpcBase": 3060,
++    "modelChara": 0,
++    "rank": 0,
++    "kind": "rejected",
++    "reason": "純潔的艾妲 partner actor in the same group, rank 0, ModelChara 0: not the credited body"
++   },
++   {
++    "bnpcNameId": 2857,
++    "displayName": "未婚夫",
++    "bnpcBase": 3056,
++    "modelChara": 597,
++    "rank": 0,
++    "kind": "rejected",
++    "reason": "未婚夫 adds"
++   },
++   {
++    "bnpcNameId": 2851,
++    "displayName": "伴郎",
++    "bnpcBase": 3048,
++    "modelChara": 548,
++    "rank": 0,
++    "kind": "rejected",
++    "reason": "伴郎 adds"
++   }
++  ],
++  "midBosses": [
++   {
++    "bnpcNameId": 2852,
++    "displayName": "證婚人 莉亞維娜",
++    "bnpcBase": 3050,
++    "modelChara": 0,
++    "rank": 2,
++    "kind": "midBoss",
++    "placementLegacy": [
++     {
++      "layoutInstanceId": 4746722,
++      "group": "LVD_BNPC_Dungeon_HARD_Mboss01",
++      "level": 50,
++      "position": [
++       39.78,
++       16.284,
++       98.562
++      ]
++     }
++    ],
++    "placementTier": "legacy Sapphire layout (old repository) only; not native, not observed in TC 7.3"
++   },
++   {
++    "bnpcNameId": 2855,
++    "displayName": "備用的軀體",
++    "bnpcBase": 3053,
++    "modelChara": 605,
++    "rank": 2,
++    "kind": "midBoss",
++    "placementLegacy": [
++     {
++      "layoutInstanceId": 4752990,
++      "group": "LVD_BNPC_Dungeon_HARD_Mboss02",
++      "level": 50,
++      "position": [
++       88.213,
++       22.101,
++       -57.073
++      ]
++     }
++    ],
++    "placementTier": "legacy Sapphire layout (old repository) only; not native, not observed in TC 7.3"
++   }
++  ],
++  "deathCreditRule": "credit only when BNpcName AND base match the final body; helper (ModelChara 480) and same-group look-alike bases never credit",
++  "bossmodReference": [],
++  "lodestoneBosses": [
++   {
++    "order": 0,
++    "en": "Liavinne"
++   },
++   {
++    "order": 1,
++    "en": "Spare Body"
++   },
++   {
++    "order": 2,
++    "en": "Avere Bravearm"
++   }
++  ]
++ },
++ "completion": {
++  "enabled": false,
++  "mode": "duty-clear-result",
++  "finalDeathBinding": null,
++  "clearSequence": [],
++  "requires": [
++   {
++    "kind": "final-boss-death",
++    "status": "OPEN",
++    "reason": "no local source links a death to the duty clear; 0 native BattleNPC, 0 mappy/ACT rows for this territory"
++   }
++  ],
++  "questObjectiveRows": [
++   {
++    "questId": 65896,
++    "questName": "慈母手中物",
++    "todoSlot": 4,
++    "completeSequence": 3,
++    "levelRow": 5497329,
++    "tier": "client objective marker, not a live spawn"
++   },
++   {
++    "questId": 67060,
++    "questName": "靈殿昏暗的深處",
++    "todoSlot": 2,
++    "completeSequence": 3,
++    "levelRow": 5472811,
++    "tier": "client objective marker, not a live spawn"
++   }
++  ],
++  "tier": "clearSequence stays empty: no MSQ step names this duty; quest rows are objective markers only"
++ },
++ "flow": {
++  "winBgm": 18,
++  "bgm": 217,
++  "cutsceneRow": 571,
++  "lgbEventRange": 4660222,
++  "clearExp": {
++   "FinalBossExp": 33640,
++   "BossExp": [
++    14950,
++    26160,
++    0
++   ],
++   "InstanceClearExp": 135900,
++   "InstanceClearGil": 3000
++  },
++  "tier": "MEASURED sheet values, column meanings INFERRED (pinned schema)",
++  "order": "boss falls -> clear image/sound -> chest -> stay -> exit -> return reward: only the order is specified by presentation requirements; every step OPEN until seen in the client",
++  "coffers": "not collected in this lane (OPEN)",
++  "exit": "not collected in this lane (OPEN)"
++ },
++ "evidenceTier": "every base and placement here is a legacy Sapphire layout row or a community module: weaker than the observed bases of duty-1/duty-2"
++}
+diff --git a/data/original-client/duties/e27-2x-a/duty-25.json b/data/original-client/duties/e27-2x-a/duty-25.json
+new file mode 100644
+index 0000000..4fd2892
+--- /dev/null
++++ b/data/original-client/duties/e27-2x-a/duty-25.json
+@@ -0,0 +1,216 @@
++{
++ "schemaVersion": 1,
++ "lane": "duty2x-a",
++ "tool": "e27-duty2x-a/2026-12-12",
++ "status": "DEFAULT-OFF candidate data; engineering only; nothing verified in the client; names verbatim from the installed TC sheets (BNpcName Column0)",
++ "cfc": 25,
++ "tcName": "激戰城塞石衛塔",
++ "territoryType": 365,
++ "shortCode": "r1d2",
++ "dutyClass": "dungeon",
++ "patch": {
++  "value": "2.3",
++  "english": "The Stone Vigil (Hard)",
++  "tier": "INFERRED: web patch pages (consolegameswiki Patch_2.1/2.2/2.3) match item-level tiers 48/55/70 in the sheet; no patch field exists locally"
++ },
++ "party": {
++  "total": 4,
++  "parties": 1,
++  "rolesPerParty": {
++   "tank": 1,
++   "healer": 1,
++   "melee": 1,
++   "ranged": 1
++  },
++  "tier": "MEASURED (ContentMemberType via catalogue/duties.json); role order INFERRED",
++  "companions": "AI NPC party fills missing slots (private single-player rule), recruited on entry and released after; no Duty Support row exists (dawn: [])",
++  "dutySupportRow": null
++ },
++ "levelRequired": 50,
++ "levelSync": 50,
++ "itemLevelRequired": 70,
++ "itemLevelSync": 110,
++ "levelSyncTier": "MEASURED (ContentFinderCondition via catalogue/duties.json)",
++ "allowUndersized": true,
++ "timeLimitMin": 90,
++ "entry": {
++  "unlockQuest": null,
++  "entryQuest": {
++   "id": 67061,
++   "tcName": "夙願得償",
++   "previousQuests": [
++    70058
++   ],
++   "level": 50,
++   "param": "INSTANCEDUNGEON (unlocks.json: 'the duty is entered by it, not unlocked by it')",
++   "tier": "id/name/previous MEASURED; that the duty is entered through it is INFERRED",
++   "note": "no Quest.InstanceContentUnlock names this duty (full Quest sheet scan): how Duty Finder unlocks it is OPEN"
++  },
++  "clearGatedQuests": [],
++  "cfcUnlockQuest": null
++ },
++ "registration": {
++  "state": "held",
++  "enabled": false,
++  "registered": false,
++  "note": "inert until an integrator adds the file to duties/index.json; held = no single final body can be bound"
++ },
++ "objective": {
++  "start": {
++   "id": 6100,
++   "text": "打倒格里尼奇惡龍",
++   "linkedAs": [
++    "ObjectiveStart"
++   ]
++  },
++  "end": {
++   "id": 6106,
++   "text": "竟、竟然全軍覆沒……作戰……失敗了……",
++   "linkedAs": [
++    "ObjectiveEnd"
++   ]
++  },
++  "textRows": [
++   {
++    "id": 6100,
++    "text": "打倒格里尼奇惡龍",
++    "linkedAs": [
++     "ObjectiveStart"
++    ]
++   },
++   {
++    "id": 6101,
++    "text": "打倒庫卡龍龜"
++   },
++   {
++    "id": 6102,
++    "text": "獲得主飛艇庫的鑰匙"
++   },
++   {
++    "id": 6103,
++    "text": "打倒吉魯維伽諾斯"
++   },
++   {
++    "id": 6104,
++    "text": "這傢伙交給我們！快去用加農砲掩護！"
++   },
++   {
++    "id": 6105,
++    "text": "該死！這傢伙太硬了！看准了再開砲啊！"
++   },
++   {
++    "id": 6106,
++    "text": "竟、竟然全軍覆沒……作戰……失敗了……",
++    "linkedAs": [
++     "ObjectiveEnd"
++    ]
++   }
++  ],
++  "tier": "MEASURED text rows in InstanceContent Column39..Column40; which row is an objective vs speech is INFERRED; ContentTodo (subrow sheet) not read"
++ },
++ "boss": {
++  "icLinkColumn38": {
++   "value": 0,
++   "text": ""
++  },
++  "bnpcNameId": 2774,
++  "displayName": "吉魯維伽諾斯",
++  "nameVerdict": "confirmed-name-only",
++  "nameBasis": "objective text 6103 (打倒吉魯維伽諾斯) equals the unique BNpcName 2774; IC Column38 = 0; the world pack has 0 layout rows for territory 365, so no base or placement exists locally",
++  "finalBody": null,
++  "heldBodies": [],
++  "alsoNameRows": [],
++  "rejectedBases": [],
++  "midBosses": [],
++  "deathCreditRule": "credit only when BNpcName AND base match the final body; helper (ModelChara 480) and same-group look-alike bases never credit",
++  "bossmodReference": [],
++  "lodestoneBosses": [
++   {
++    "order": 0,
++    "en": "Gorynich"
++   },
++   {
++    "order": 1,
++    "en": "Cuca Fera"
++   },
++   {
++    "order": 2,
++    "en": "Giruveganaus"
++   },
++   {
++    "order": 2,
++    "en": "Giruveganaus"
++   }
++  ],
++  "nameOnlyRows": [
++   {
++    "bnpcNameId": 2774,
++    "displayName": "吉魯維伽諾斯",
++    "role": "final: objective 6103"
++   },
++   {
++    "bnpcNameId": 2778,
++    "displayName": "格里尼奇惡龍",
++    "role": "first boss: objective 6100"
++   },
++   {
++    "bnpcNameId": 2775,
++    "displayName": "庫卡龍龜",
++    "role": "second boss: objective 6101"
++   }
++  ]
++ },
++ "completion": {
++  "enabled": false,
++  "mode": "duty-clear-result",
++  "finalDeathBinding": null,
++  "clearSequence": [],
++  "requires": [
++   {
++    "kind": "final-boss-death",
++    "status": "OPEN",
++    "reason": "no local source links a death to the duty clear; 0 native BattleNPC, 0 mappy/ACT rows for this territory"
++   }
++  ],
++  "questObjectiveRows": [
++   {
++    "questId": 65896,
++    "questName": "慈母手中物",
++    "todoSlot": 6,
++    "completeSequence": 5,
++    "levelRow": 5498185,
++    "tier": "client objective marker, not a live spawn"
++   },
++   {
++    "questId": 67061,
++    "questName": "夙願得償",
++    "todoSlot": 2,
++    "completeSequence": 3,
++    "levelRow": 5473398,
++    "tier": "client objective marker, not a live spawn"
++   }
++  ],
++  "tier": "clearSequence stays empty: no MSQ step names this duty; quest rows are objective markers only"
++ },
++ "flow": {
++  "winBgm": 18,
++  "bgm": 17,
++  "cutsceneRow": 568,
++  "lgbEventRange": 4616677,
++  "clearExp": {
++   "FinalBossExp": 33640,
++   "BossExp": [
++    14950,
++    26160,
++    0
++   ],
++   "InstanceClearExp": 135900,
++   "InstanceClearGil": 3000
++  },
++  "tier": "MEASURED sheet values, column meanings INFERRED (pinned schema)",
++  "order": "boss falls -> clear image/sound -> chest -> stay -> exit -> return reward: only the order is specified by presentation requirements; every step OPEN until seen in the client",
++  "coffers": "not collected in this lane (OPEN)",
++  "exit": "not collected in this lane (OPEN)"
++ },
++ "evidenceTier": "every base and placement here is a legacy Sapphire layout row or a community module: weaker than the observed bases of duty-1/duty-2"
++}
+diff --git a/data/original-client/duties/e27-2x-a/register.json b/data/original-client/duties/e27-2x-a/register.json
+new file mode 100644
+index 0000000..60b18da
+--- /dev/null
++++ b/data/original-client/duties/e27-2x-a/register.json
+@@ -0,0 +1,62 @@
++{
++ "schemaVersion": 1,
++ "lane": "duty2x-a",
++ "enabled": false,
++ "switch": "none: data only; DutyCatalog.Load reads duties/index.json and the files it names; duty_flow.py opens duties/cfc-<n>.json; nothing enumerates duties/ recursively",
++ "duties": [
++  {
++   "cfc": 17,
++   "file": "duty-17.json",
++   "state": "registered-inert",
++   "tcName": "領航明燈天狼星燈塔"
++  },
++  {
++   "cfc": 18,
++   "file": "duty-18.json",
++   "state": "registered-inert",
++   "tcName": "騷亂坑道銅鈴銅山"
++  },
++  {
++   "cfc": 19,
++   "file": "duty-19.json",
++   "state": "registered-inert",
++   "tcName": "惡靈府邸靜語莊園"
++  },
++  {
++   "cfc": 20,
++   "file": "duty-20.json",
++   "state": "registered-inert",
++   "tcName": "紛爭要地布雷福洛克斯野營地"
++  },
++  {
++   "cfc": 21,
++   "file": "duty-21.json",
++   "state": "held",
++   "tcName": "劍鬥領域日影地修練所"
++  },
++  {
++   "cfc": 22,
++   "file": "duty-22.json",
++   "state": "registered-inert",
++   "tcName": "腐壞遺跡無限城市街古跡"
++  },
++  {
++   "cfc": 23,
++   "file": "duty-23.json",
++   "state": "held",
++   "tcName": "財寶傳說破艦島"
++  },
++  {
++   "cfc": 24,
++   "file": "duty-24.json",
++   "state": "registered-inert",
++   "tcName": "慘劇靈殿塔姆・塔拉墓園"
++  },
++  {
++   "cfc": 25,
++   "file": "duty-25.json",
++   "state": "held",
++   "tcName": "激戰城塞石衛塔"
++  }
++ ]
++}
+diff --git a/data/original-client/duties/e27-2x-a/test_check_e27_2x_a.py b/data/original-client/duties/e27-2x-a/test_check_e27_2x_a.py
+new file mode 100644
+index 0000000..05e610e
+--- /dev/null
++++ b/data/original-client/duties/e27-2x-a/test_check_e27_2x_a.py
+@@ -0,0 +1,79 @@
++"""Tests for check_e27_2x_a.py: current data passes, mutations are each reported. Run: python -I -B -X utf8 test_check_e27_2x_a.py"""
++import copy, json, sys, unittest
++from pathlib import Path
++
++HERE = Path(__file__).resolve().parent
++sys.path.insert(0, str(HERE))
++import check_e27_2x_a as ck  # noqa: E402
++
++CTX = ck.Ctx(ck.find_repo(HERE))
++DOCS = ck.check_dir(HERE, CTX)[1]
++
++
++def mutate(cfc, fn):
++    d = copy.deepcopy(DOCS[cfc])
++    fn(d)
++    return [i["issue"] for i in ck.check_doc(d, CTX)]
++
++
++class T(unittest.TestCase):
++    def test_current_data_clean(self):
++        self.assertEqual(ck.check_dir(HERE, CTX)[0], [])
++
++    def test_states(self):
++        st = {c: d["registration"]["state"] for c, d in DOCS.items()}
++        self.assertEqual([c for c, s in st.items() if s == "held"], [21, 23, 25])
++        for d in DOCS.values():
++            self.assertIsNone(d["completion"]["finalDeathBinding"])
++            self.assertFalse(d["registration"]["enabled"])
++
++    def test_name_changed(self):
++        self.assertIn("displayName differs from BNpcName Column0", mutate(17, lambda d: d["boss"].update(displayName="賽蓮 ")))
++
++    def test_enabled(self):
++        self.assertIn("must stay default-off", mutate(17, lambda d: d["registration"].update(enabled=True)))
++
++    def test_binding_set(self):
++        self.assertIn("death binding / clear sequence must stay OPEN", mutate(17, lambda d: d["completion"].update(finalDeathBinding={"x": 1})))
++
++    def test_helper_as_final(self):
++        def f(d):
++            d["boss"]["finalBody"].update(bnpcBase=434, modelChara=480, rank=0)
++        r = mutate(17, f)
++        self.assertIn("helper ModelChara 480 used as a credited body", r)
++        self.assertIn("final body is not rank 2", r)
++
++    def test_rank_changed(self):
++        self.assertIn("modelChara/rank differ from BNpcBase", mutate(18, lambda d: d["boss"]["finalBody"].update(rank=6)))
++
++    def test_held_with_final(self):
++        self.assertIn("held duty must have no final body", mutate(21, lambda d: d["boss"].update(finalBody=copy.deepcopy(d["boss"]["heldBodies"][0]))))
++
++    def test_registered_without_final(self):
++        self.assertIn("registered-inert needs a final body", mutate(22, lambda d: d["boss"].update(finalBody=None)))
++
++    def test_conflict_registered(self):
++        self.assertIn("conflicting / name-only verdict cannot be registered", mutate(22, lambda d: d["boss"].update(nameVerdict="candidate-conflicting")))
++
++    def test_ic_link_changed(self):
++        self.assertIn("icLinkColumn38 differs from sheet", mutate(19, lambda d: d["boss"]["icLinkColumn38"].update(value=2347)))
++
++    def test_text_row_changed(self):
++        self.assertIn("textRow differs from InstanceContentTextData", mutate(22, lambda d: d["objective"]["textRows"][0].update(text="x")))
++
++    def test_party_changed(self):
++        self.assertIn("party differs from catalogue", mutate(20, lambda d: d["party"].update(total=8)))
++
++    def test_rejected_also_credited(self):
++        def f(d):
++            d["boss"]["rejectedBases"].append(copy.deepcopy(d["boss"]["finalBody"]) | {"reason": "x"})
++        self.assertIn("a rejected base is also credited", mutate(17, f))
++
++    @unittest.skipIf(CTX.quests is None, "pinned Quest schema not present")
++    def test_quest_name_changed(self):
++        self.assertIn("quest name differs from Quest sheet", mutate(17, lambda d: d["entry"]["unlockQuest"].update(tcName="x")))
++        self.assertIn("quest name differs from Quest sheet", mutate(24, lambda d: d["entry"]["entryQuest"].update(tcName="x")))
++
++
++if __name__ == "__main__":
++    unittest.main()
