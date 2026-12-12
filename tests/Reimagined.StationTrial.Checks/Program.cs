@@ -1,0 +1,293 @@
+// E26-stations engineering checks (switches OF_QUEST_EVENT_ENEMIES / OF_QUEST_BATTLE, default off): StationTrial.cs, the QuestHost members it
+// sets, and rules walks of the allow-listed pilots (data/original-client/quests/station-trial.json) on a RunService. They read the project
+// data (read-only) and write only under REIMAGINED_STATION_TMP (default work/e26/tmp/station-checks). Nothing here was run in the original
+// client; what the client sends for an event object, a battle prompt or an emote is a front matter (work/original-client-run/test_station_flow.py).
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Reimagined.OriginalFront;
+using Reimagined.Runs;
+
+var project = args.Length > 0 ? args[0] : FindUp("docs/MASTER-SPEC-V3.1.md");
+var tmpRoot = Environment.GetEnvironmentVariable("REIMAGINED_STATION_TMP") ?? Path.Combine(project, "work", "e26", "tmp", "station-checks");
+if (!tmpRoot.Replace('\\', '/').Contains("/tmp/")) { Console.WriteLine("refusing to write outside a tmp directory: " + tmpRoot); return 2; }
+Directory.CreateDirectory(tmpRoot);
+var playable = Path.Combine(project, "data/original-client/quests/playable.json");
+var itemsJson = Path.Combine(project, "data/original-client/items/items.json");
+var cat = ItemCatalog.Load(itemsJson);
+var starters = StarterData.Load(project);
+var shops = ShopCatalog.Load(Path.Combine(project, "data/original-client/items/shops.json"), itemsJson);
+var skills = JobData.LoadManifest(Path.Combine(project, "data/jobs"));
+var plain = QuestCatalog.Load(playable);
+var list = JsonNode.Parse(File.ReadAllBytes(Path.Combine(project, "data/original-client/quests/station-trial.json")))!;
+var pilots = list["quests"]!.AsArray().Select(q => q!).ToList();
+int[] install = pilots.Where(q => !(bool)q["listed"]!).Select(q => (int)q["questId"]!).ToArray();
+var failed = 0; var total = 0;
+
+void Check(string name, Action body)
+{
+    total++;
+    try { body(); Console.WriteLine("PASS " + name); }
+    catch (Exception e) { failed++; Console.WriteLine("FAIL " + name + ": " + e.Message); }
+}
+void True(bool c, string what = "condition") { if (!c) throw new Exception("expected true: " + what); }
+void Eq<T>(T expected, T actual, string what = "") { if (!EqualityComparer<T>.Default.Equals(expected, actual)) throw new Exception($"{what} expected {expected} got {actual}"); }
+
+var seq = 0;
+Operation Op() => new("sop-" + ++seq, "owner", "character");
+string Dir(string tag) { var d = Path.Combine(tmpRoot, tag + "-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(d); return d; }
+var merged = QuestCatalog.Load(QuestTrial.Resolve(playable, project, Dir("merged"), install, _ => { }));
+RunService Fresh(string tag, QuestCatalog quests, int level, params int[] done)
+{
+    var s = new RunService(skills, Path.Combine(Dir(tag), "careers.json"));
+    s.AttachItems(cat, starters);
+    s.AttachQuests(quests, shops);
+    s.CreateCharacter(Op(), "MRD");
+    if (level > 1) s.GrantCareerExperience(Op(), "MRD", Enumerable.Range(1, level - 1).Sum(RunService.CareerExperienceToNext));
+    if (done.Length > 0) s.QuestGrant(Op(), done);
+    Eq(level, s.GetQuestSnapshot(Op()).Level, "character level");
+    return s;
+}
+JsonObject J(object o) => JsonNode.Parse(JsonSerializer.Serialize(o))!.AsObject();
+JsonObject Msg(QuestHost host, string op, int quest, string extra = "") =>
+    J(host.Handle(JsonNode.Parse("{\"type\":\"quest-op\",\"ctx\":7,\"op\":\"" + op + "\",\"questId\":" + quest + extra + "}")!.AsObject())!);
+(QuestHost Host, List<string> Said, List<IReadOnlyList<StoryQuestSpawn>> Spawns) Host(RunService s, QuestCatalog quests, StationTrial.Switches sw)
+{
+    var said = new List<string>(); var spawns = new List<IReadOnlyList<StoryQuestSpawn>>();
+    var host = new QuestHost(s, _ => Op(), said.Add, spawns.Add);
+    if (sw.Any)      // the same three lines as Program.cs Load
+    {
+        var station = new StationTrial(sw, quests, s, _ => Op(), said.Add);
+        host.StationEventEnemies = station.EventEnemies;
+        if (station.BattleMode is not null) host.StationBattleEnter = station.BattleEnter;
+    }
+    return (host, said, spawns);
+}
+int Seq(RunService s, int quest) => s.GetQuestSnapshot(Op()).Active.FirstOrDefault(e => e.Quest == quest)?.Seq ?? -1;
+JsonNode Pilot(int id) => pilots.Single(q => (int)q["questId"]! == id);
+
+Check("switches_are_parsed_per_call_and_a_battle_mode_must_be_named", () =>
+{
+    var e0 = Environment.GetEnvironmentVariable(StationTrial.EventEnemiesSwitch); var b0 = Environment.GetEnvironmentVariable(StationTrial.BattleSwitch);
+    try
+    {
+        Environment.SetEnvironmentVariable(StationTrial.EventEnemiesSwitch, null); Environment.SetEnvironmentVariable(StationTrial.BattleSwitch, null);
+        True(StationTrial.FromEnvironment() == StationTrial.Switches.Off && !StationTrial.FromEnvironment().Any, "unset = off");
+        Environment.SetEnvironmentVariable(StationTrial.EventEnemiesSwitch, "1");
+        True(StationTrial.FromEnvironment() is { EventEnemies: true, BattleMode: null }, "event enemies only");
+        Environment.SetEnvironmentVariable(StationTrial.EventEnemiesSwitch, "true"); True(!StationTrial.FromEnvironment().Any, "only the exact value 1 is on");
+        foreach (var bad in new[] { "1", "yes", "win", "" }) { Environment.SetEnvironmentVariable(StationTrial.BattleSwitch, bad); True(!StationTrial.FromEnvironment().Any, "battle value '" + bad + "' is off"); }
+        Environment.SetEnvironmentVariable(StationTrial.BattleSwitch, " Prompt "); Eq("prompt", StationTrial.FromEnvironment().BattleMode, "prompt");
+        Environment.SetEnvironmentVariable(StationTrial.BattleSwitch, "aid-win"); Eq("aid-win", StationTrial.FromEnvironment().BattleMode, "aid-win");
+        Eq("OF_QUEST_BATTLE=aid-win", StationTrial.FromEnvironment().Describe(), "describe");
+    }
+    finally { Environment.SetEnvironmentVariable(StationTrial.EventEnemiesSwitch, e0); Environment.SetEnvironmentVariable(StationTrial.BattleSwitch, b0); }
+});
+
+Check("the_environment_is_read_by_main_only_and_never_by_the_quest_host", () =>
+{
+    var program = File.ReadAllText(Path.Combine(project, "src/Reimagined.OriginalFront/Program.cs"));
+    Eq(1, program.Split("StationTrial.FromEnvironment()").Length - 1, "Program.cs reads the switches in exactly one place");
+    True(program.Contains("bridge.StationSwitches = StationTrial.FromEnvironment();"), "and that place is the live Bridge of Main");
+    True(program.Contains("new Bridge(a) { QuestTrialIds = QuestTrial.FromEnvironment() }"), "the E26-testplay line is unchanged");
+    var host = File.ReadAllText(Path.Combine(project, "src/Reimagined.OriginalFront/QuestHost.cs"));
+    True(!host.Contains("GetEnvironmentVariable(\"" + StationTrial.EventEnemiesSwitch) && !host.Contains("GetEnvironmentVariable(\"" + StationTrial.BattleSwitch)
+        && !host.Contains("GetEnvironmentVariable(StationTrial."), "QuestHost.cs reads neither variable");
+    var station = File.ReadAllText(Path.Combine(project, "src/Reimagined.OriginalFront/StationTrial.cs"));
+    True(!station.Contains("static bool") && !station.Contains("static readonly bool") && !station.Contains("static string? "), "no cached static switch value");
+    Eq(1, station.Split("Environment.GetEnvironmentVariable(EventEnemiesSwitch)").Length - 1, "one environment read (FromEnvironment)");
+});
+
+Check("capability_lists_and_catalog_are_untouched_and_the_trial_quests_stay_unreachable", () =>
+{
+    True(QuestCatalog.FrontServedCapabilities.SetEquals(new[] { "guild-join", "scene-zone-move", "hand-over", "cutscene" }), "four served capabilities");
+    True(!QuestHost.EventEnemiesEnabled, "the served-capability switch of the K1 wiring is still off");
+    Eq(plain.Quests.Count + install.Length, merged.Quests.Count, "merged = playable + the not-listed pilots");
+    foreach (var q in plain.Quests.Values) Eq(plain.Reachable(q.Id), merged.Reachable(q.Id), $"reachable {q.Id}");
+    foreach (var p in pilots)
+    {
+        var id = (int)p["questId"]!; var q = merged.Find(id)!;
+        True(q.Name == (string)p["name"]! && q.Level == (int)p["level"]!, $"{id} name / level as in the data");
+        True(q.Capabilities.SequenceEqual(p["capabilities"]!.AsArray().Select(c => (string)c!)), $"{id} keeps its capabilities");
+        True(q.Capabilities.Any(c => !QuestCatalog.FrontServedCapabilities.Contains(c)) && !merged.Reachable(id), $"{id} has a closed capability and is not reachable");
+    }
+    var a = Fresh("lock-a", plain, 1); var b = Fresh("lock-b", merged, 1);
+    True(a.QuestLockInterimList().Select(x => x.QuestId).SequenceEqual(b.QuestLockInterimList().Select(x => x.QuestId)), "interim skill lock list unchanged");
+});
+
+Check("off_battle_enter_is_unknown_op_and_no_event_enemy_is_spawned_or_credited", () =>
+{
+    var s = Fresh("off", merged, 10, 65999, 65933);
+    var (host, said, spawns) = Host(s, merged, StationTrial.Switches.Off);
+    True(host.StationBattleEnter is null && !host.StationEventEnemies, "members default off");
+    True((bool)Msg(host, "accept", 66079, ",\"npc\":1002626")["accepted"]!, "accept 66079 (accept never checks capabilities)");
+    var r = Msg(host, "battle-enter", 66079, ",\"questBattleId\":35,\"eobj\":2001582,\"instance\":4081044");
+    True(!(bool)r["accepted"]! && (string)r["reason"]! == "unknown-op", "battle-enter: " + r["reason"]);
+    Eq(1, Seq(s, 66079), "quest unchanged");
+    True((bool)Msg(host, "accept", 65938, ",\"npc\":1003239")["accepted"]!, "accept 65938");
+    host.Sync(); host.RefreshSpawns();
+    Eq(0, host.OnEnemyDefeated(962, "off-1", "qq65938.1.3927183.1").Count, "no credit");
+    Eq(0, spawns.Count, "spawn sink never called");
+    True(!(bool)Msg(host, "abandon", 65938)["accepted"]!, "abandon stays unknown-op");
+    Eq(1, Seq(s, 65938), "65938 unchanged");
+});
+
+Check("k1_event_enemies_spawn_and_credit_with_the_switch", () =>
+{
+    foreach (var (quest, done, npcTalk) in new[] { (65938, 65933, 0), (69389, 65866, 0), (65951, 65948, 1002456) })
+    {
+        var p = Pilot(quest); var ee = p["eventEnemies"]!.AsArray().Single()!;
+        int name = (int)ee["bnpcNameId"]!, row = (int)ee["levelRow"]!, at = (int)ee["seq"]!, terr = (int)ee["territoryId"]!;
+        var s = Fresh("k1-" + quest, merged, 10, done);
+        var (host, said, spawns) = Host(s, merged, new(true, null));
+        True((bool)Msg(host, "accept", quest, ",\"npc\":" + (int)p["issuer"]!["enpcBaseId"]!)["accepted"]!, $"accept {quest}");
+        if (npcTalk != 0) { Eq(0, spawns[^1].Count, "no spawn before the K1 step"); True((bool)Msg(host, "talk", quest, ",\"npc\":" + npcTalk)["accepted"]!, "talk step"); }
+        Eq(at, Seq(s, quest), "at the K1 step");
+        var want = spawns[^1];
+        Eq(1, want.Count, $"{quest}: one event enemy wanted");
+        True(want[0].QuestId == quest && want[0].TodoIndex == at && want[0].LayoutInstanceId == row && want[0].BNpcNameId == name && want[0].TerritoryId == terr, "spawn identity from the Level row");
+        Eq((string)ee["name"]!, want[0].Name, "TC name verbatim from the quest data");
+        Eq((int)p["level"]!, want[0].Level, "quest level stats (INFERRED)");
+        var id = $"qq{quest}.{at}.{row}.1";
+        True(QuestHost.TryEventIdentity(id, out var iq, out var iseq, out var irow) && iq == quest && iseq == at && irow == row, "the id the field gives it parses back");
+        Eq(0, host.OnEnemyDefeated(name, "ambient-" + quest, "m" + terr + ".1").Count, "an ambient monster of the same name is not a member");
+        Eq(0, host.OnEnemyDefeated(name + 1, "wrong-" + quest, id).Count, "wrong BNpcName refused");
+        var up = host.OnEnemyDefeated(name, "kill-" + quest, id);
+        Eq(1, up.Count, "one quest-update");
+        Eq("quest-update", (string)J(up[0])["type"]!, "message type");
+        True(Seq(s, quest) != at, $"{quest} left the K1 step (now {Seq(s, quest)})");
+        Eq(0, spawns[^1].Count, "nothing wanted any more");
+        Eq(0, host.OnEnemyDefeated(name, "kill-" + quest, id).Count, "the same kill key never counts twice");
+        Eq(0, host.OnEnemyDefeated(name, "late-" + quest, $"qq{quest}.{at}.{row}.2").Count, "a stale member of the finished step is ignored");
+    }
+});
+
+Check("k1_switch_does_not_leak_into_other_quests_or_ops", () =>
+{
+    var s = Fresh("k1-leak", merged, 10, 65999);
+    var (host, said, spawns) = Host(s, merged, new(true, null));
+    True((bool)Msg(host, "accept", 66079, ",\"npc\":1002626")["accepted"]!, "accept 66079");
+    Eq(0, spawns[^1].Count, "a quest without event enemies wants no spawn");
+    Eq("unknown-op", (string)Msg(host, "battle-enter", 66079, ",\"questBattleId\":35,\"eobj\":2001582")["reason"]!, "battle-enter still needs its own switch");
+    True((bool)Msg(host, "abandon", 66079)["accepted"]!, "abandon is enabled with event enemies (documented side effect)");
+});
+
+Check("event_object_rules_walks_65913_65915_66003", () =>
+{
+    var s = Fresh("eobj", merged, 10, 65912, 66002);
+    var (host, said, _) = Host(s, merged, StationTrial.Switches.Off);     // the interact op needs no switch on the host
+    True((bool)Msg(host, "accept", 65913, ",\"npc\":1000435")["accepted"]!, "accept 65913");
+    var objs = Pilot(65913)["eventObjects"]!.AsArray().Select(o => ((int)o!["eobjBaseId"]!, (int)o["placements"]![0]!["instanceId"]!)).ToList();
+    Eq(4, objs.Count, "four objects");
+    for (var i = 0; i < objs.Count; i++)
+    {
+        var r = Msg(host, "interact", 65913, $",\"eobj\":{objs[i].Item1},\"instance\":{objs[i].Item2}");
+        True((bool)r["accepted"]!, $"object {i}: {r["reason"]}");
+        Eq(i == 3 ? 255 : 1, (int)r["entry"]!["seq"]!, "sequence");
+        if (i < 3)
+        {
+            Eq(i + 1, (int)r["entry"]!["counters"]!["UI8AL"]!, "counter");
+            Eq("already-credited", (string)Msg(host, "interact", 65913, $",\"eobj\":{objs[i].Item1},\"instance\":{objs[i].Item2}")["reason"]!, "same object again");
+        }
+    }
+    True((bool)Msg(host, "complete", 65913, ",\"npc\":1000436")["accepted"]!, "report 65913");
+    True((bool)Msg(host, "accept", 65915, ",\"npc\":1000436")["accepted"]!, "accept 65915");
+    True((bool)Msg(host, "talk", 65915, ",\"npc\":1000748")["accepted"]!, "65915 seq 1 talk");
+    Eq("wrong-eobj", (string)Msg(host, "interact", 65915, ",\"eobj\":2000748,\"instance\":3800559")["reason"]!, "an object of another quest");
+    var one = Msg(host, "interact", 65915, ",\"eobj\":2000689,\"instance\":3687684");
+    True((bool)one["accepted"]! && (int)one["entry"]!["seq"]! == 255, "65915 seq 2 object -> report step");
+    True((bool)Msg(host, "accept", 66003, ",\"npc\":1002627")["accepted"]!, "accept 66003");
+    True((bool)Msg(host, "talk", 66003, ",\"npc\":1002629")["accepted"]!, "66003 seq 1 talk");
+    var three = Pilot(66003)["eventObjects"]!.AsArray().Select(o => ((int)o!["eobjBaseId"]!, (int)o["placements"]![0]!["instanceId"]!)).ToList();
+    for (var i = 0; i < 3; i++)
+    {
+        var r = Msg(host, "interact", 66003, $",\"eobj\":{three[i].Item1},\"instance\":{three[i].Item2}");
+        True((bool)r["accepted"]! && (int)r["entry"]!["seq"]! == (i == 2 ? 255 : 2), $"66003 object {i}: {r["reason"]}");
+        if (i < 2) Eq(i + 1, (int)r["entry"]!["counters"]!["UI8AH"]!, "counter UI8AH");
+    }
+});
+
+Check("battle_prompt_mode_refuses_and_changes_nothing", () =>
+{
+    var s = Fresh("prompt", merged, 5, 65999);
+    var (host, said, _) = Host(s, merged, new(false, StationTrial.BattlePrompt));
+    True((bool)Msg(host, "accept", 66079, ",\"npc\":1002626")["accepted"]!, "accept");
+    var r = Msg(host, "battle-enter", 66079, ",\"questBattleId\":35,\"eobj\":2001582,\"instance\":4081044");
+    True(!(bool)r["accepted"]! && (string)r["reason"]! == StationTrial.NotServed && (string)r["op"]! == "battle-enter" && (long)r["ctx"]! == 7, r.ToJsonString());
+    Eq(1, Seq(s, 66079), "quest unchanged");
+    True(said.Any(x => x.Contains("not served") && x.Contains("quest unchanged")), "the host says why");
+    Eq("wrong-battle", (string)Msg(host, "battle-enter", 66079, ",\"questBattleId\":36,\"eobj\":2001582")["reason"]!, "a battle of another quest");
+    Eq("not-active", (string)Msg(host, "battle-enter", 65938, ",\"questBattleId\":35")["reason"]!, "inactive quest");
+    Eq("unknown-quest", (string)Msg(host, "battle-enter", 1, ",\"questBattleId\":35")["reason"]!, "unknown quest");
+});
+
+Check("battle_aid_win_passes_the_prompt_step_and_the_battle_step_once", () =>
+{
+    var s = Fresh("aid", merged, 5, 65999);
+    var (host, said, _) = Host(s, merged, new(false, StationTrial.BattleAidWin));
+    True((bool)Msg(host, "accept", 66079, ",\"npc\":1002626")["accepted"]!, "accept");
+    var bad = Msg(host, "battle-enter", 66079, ",\"questBattleId\":35,\"eobj\":2001583,\"instance\":4081044");
+    True(!(bool)bad["accepted"]! && (string)bad["reason"]! == "wrong-eobj" && Seq(s, 66079) == 1, "wrong object: refused, quest unchanged (" + bad["reason"] + ")");
+    var none = Msg(host, "battle-enter", 66079, ",\"questBattleId\":35");
+    True(!(bool)none["accepted"]! && (string)none["reason"]! == "prompt-step-not-passable" && Seq(s, 66079) == 1, "no object named: refused");
+    var r = Msg(host, "battle-enter", 66079, ",\"questBattleId\":35,\"eobj\":2001582,\"instance\":4081044");
+    True((bool)r["accepted"]! && (string)r["op"]! == "battle-enter" && (int)r["entry"]!["seq"]! == 255, r.ToJsonString());
+    Eq(255, Seq(s, 66079), "report step");
+    True(said.Any(x => x.Contains("TEST AID") && x.Contains("no fight")), "labelled TEST AID in the host log");
+    Eq("not-a-battle-prompt-step", (string)Msg(host, "battle-enter", 66079, ",\"questBattleId\":35,\"eobj\":2001582,\"instance\":4081044")["reason"]!, "second enter refused");
+    // a save that is already on the battle step (the prompt step was passed by a plain interact): only the result is applied
+    var s2 = Fresh("aid2", merged, 5, 65999);
+    var (host2, _, _) = Host(s2, merged, new(false, StationTrial.BattleAidWin));
+    True((bool)Msg(host2, "accept", 66079, ",\"npc\":1002626")["accepted"]!, "accept");
+    True((bool)Msg(host2, "interact", 66079, ",\"eobj\":2001582,\"instance\":4081044")["accepted"]! && Seq(s2, 66079) == 2, "plain interact -> battle step");
+    True((bool)Msg(host2, "battle-enter", 66079, ",\"questBattleId\":35")["accepted"]! && Seq(s2, 66079) == 255, "battle step passed");
+});
+
+Check("battle_aid_win_on_an_npc_prompt_step_uses_talk", () =>
+{
+    // synthetic quest in the NPC-prompt shape (talk step, then the quest-battle step; the battle id only in the quest's list). No such
+    // quest is allow-listed on the front: the station quests of this shape (65665, 66005, 65856) are blocked by data gaps.
+    var q = new QuestDef(9401, "syn9401", 1, "", 0, [], "all", 100, 100,
+        [new(0, "accept", [100], []), new(1, "talk", [101], []), new(2, "quest-battle", [], []), new(255, "report", [100], [])],
+        new QuestRewardDef(0, 0, [], [])) { QuestBattleIds = [9] };
+    var cat1 = new QuestCatalog([q], new Dictionary<int, HashSet<int>>());
+    var s = Fresh("npc-prompt", cat1, 1);
+    var (host, _, _) = Host(s, cat1, new(false, StationTrial.BattleAidWin));
+    True((bool)Msg(host, "accept", 9401, ",\"npc\":100")["accepted"]!, "accept");
+    Eq("wrong-battle", (string)Msg(host, "battle-enter", 9401, ",\"questBattleId\":8,\"npc\":101")["reason"]!, "not the quest's battle");
+    Eq("wrong-npc", (string)Msg(host, "battle-enter", 9401, ",\"questBattleId\":9,\"npc\":100")["reason"]!, "the prompt NPC must be the step's target");
+    Eq(1, Seq(s, 9401), "refusals change nothing");
+    var r = Msg(host, "battle-enter", 9401, ",\"questBattleId\":9,\"npc\":101");
+    True((bool)r["accepted"]! && Seq(s, 9401) == 255, $"prompt step and battle step passed ({r["reason"]})");
+});
+
+Check("emote_credit_names_the_npc_by_its_enpc_base_id_string", () =>
+{
+    var p = Pilot(69393); var step = p["emoteSteps"]!.AsArray().Single()!;
+    var npcs = step["npcs"]!.AsArray().Select(n => (int)n!).ToArray(); var emote = (int)step["emoteIds"]![0]!; var at = (int)step["seq"]!;
+    var q = merged.Find(69393)!;
+    var s = Fresh("emote", merged, q.Level, q.Previous.ToArray());
+    var (host, said, _) = Host(s, merged, StationTrial.Switches.Off);     // the emote credit needs no switch on the host
+    True((bool)Msg(host, "accept", 69393, ",\"npc\":" + q.IssuerNpc)["accepted"]!, "accept 69393");
+    for (var guard = 0; guard < 5 && Seq(s, 69393) != at; guard++) foreach (var n in q.Step(Seq(s, 69393))!.TargetNpcs) Msg(host, "talk", 69393, ",\"npc\":" + n);
+    Eq(at, Seq(s, 69393), "at the emote step");
+    True(host.OnEmote(emote, "m152.7") is null, "a rules actor id (what the front sends without the switch) credits nothing");
+    True(host.OnEmote(emote + 1, npcs[0].ToString()) is null, "wrong emote");
+    for (var i = 0; i < npcs.Length; i++)
+    {
+        var u = host.OnEmote(emote, npcs[i].ToString());
+        True(u is not null, $"emote at {npcs[i]} credited");
+        var e = J(u!)["entry"]!;
+        if (i < npcs.Length - 1) { Eq(at, (int)e["seq"]!, "still on the step"); Eq(i + 1, (int)e["counters"]!["UI8AL"]!, "counter"); True(host.OnEmote(emote, npcs[i].ToString()) is null, "same NPC again"); }
+        else True((int)e["seq"]! != at, "all NPCs done: next sequence");
+    }
+});
+
+Console.WriteLine($"STATION TRIAL CHECKS {total - failed}/{total}");
+return failed == 0 ? 0 : 1;
+
+static string FindUp(string marker)
+{
+    var d = new DirectoryInfo(AppContext.BaseDirectory);
+    while (d is not null && !File.Exists(Path.Combine(d.FullName, marker))) d = d.Parent;
+    return d?.FullName ?? throw new InvalidOperationException("project root not found");
+}

@@ -24,9 +24,15 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
 {
     public const string EventEnemyCapability = "event-enemies"; // exact existing generator/data spelling (plural)
     public static bool EventEnemiesEnabled => QuestCatalog.FrontServedCapabilities.Contains(EventEnemyCapability);
+    /// <summary>E26-stations (StationTrial.cs; both default off = every line below behaves as before; set by the live Bridge only, as plain
+    /// members so this file needs no other type). EventEnemiesOn = the served capability OR the trial switch OF_QUEST_EVENT_ENEMIES=1 of this
+    /// host instance. StationBattleEnter (questId, questBattleId, npc, eobj, instance) answers the op "battle-enter" (OF_QUEST_BATTLE).</summary>
+    public bool StationEventEnemies { get; set; }
+    public Func<int, int, int, int, int, QuestOutcome>? StationBattleEnter { get; set; }
+    private bool EventEnemiesOn => EventEnemiesEnabled || StationEventEnemies;
     public void RefreshSpawns()
     {
-        if (!EventEnemiesEnabled || setQuestSpawns is null) return;
+        if (!EventEnemiesOn || setQuestSpawns is null) return;
         try { setQuestSpawns(runs.QuestFieldSpawns(op("quest-field-spawns"))); }
         catch (Exception e) { say("quests: spawn sync failed: " + Code(e)); }
     }
@@ -90,9 +96,17 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                     var q = I("questId"); var npc = I("npc");
                     var o = name switch
                     {
-                        "abandon" when EventEnemiesEnabled => runs.QuestAbandon(op("quest-abandon"), q),
+                        "abandon" when EventEnemiesOn => runs.QuestAbandon(op("quest-abandon"), q),
+                        // E26-stations (OF_QUEST_BATTLE=prompt|aid-win on this host; without it the op stays "unknown-op" as before)
+                        "battle-enter" when StationBattleEnter is not null => StationBattleEnter(q, I("questBattleId"), npc, I("eobj"), I("instance")),
+                        // E26-intro (host switch OF_QUEST_INTRO=1 attaches the table; without it IntroHandles is false and the arms below answer as before)
+                        "accept" when runs.IntroHandles(q) => runs.QuestIntroAccept(op("quest-intro-accept"), q, npc),
+                        "intro-todo" when runs.IntroHandles(q) => runs.QuestIntroTodo(op("quest-intro-todo"), q, (string?)m["kind"] ?? "", npc, I("aetheryte")),
+                        "talk" when runs.IntroHandles(q) => new QuestOutcome(name, q, false, "intro-uses-todo-op", null, false, false, null, []),
                         "accept" => runs.QuestAccept(op("quest-accept"), q, npc),
                         "talk" => runs.QuestTalk(op("quest-talk"), q, npc),
+                        // E26-ranges (host switch OF_QUEST_RANGE=1 attaches the table; without it RangeAttached is false and the op stays "unknown-op" as before)
+                        "range" when runs.RangeAttached => runs.QuestRange(op("quest-range"), q, I("levelRow")),
                         "interact" => runs.QuestInteract(op("quest-interact"), q, I("eobj"), I("instance"), I("action")),   // E24: EObj / location objectives (front routing: OPEN); E25-B instance/action
                         "emote" => runs.QuestEmote(op("quest-emote"), q, npc, I("emote")),                                  // E25-B use-emote (front routing: work/e25b/for-A.md)
                         "battle-result" => runs.QuestBattleResult(op("quest-battle-result"), q, I("questBattleId"), (bool?)m["won"] ?? false),   // E25-B
@@ -198,7 +212,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
         if (!killKeys.Add(killKey)) return res;
         try { foreach (var e in runs.QuestKill(op("quest-kill"), bnpcNameId)) res.Add(new { type = "quest-update", entry = Entry(e) }); }
         catch (Exception e) { say($"quests: kill credit failed: {Code(e)}"); }
-        if (EventEnemiesEnabled && TryEventIdentity(monsterId, out var quest, out var seq, out var row))
+        if (EventEnemiesOn && TryEventIdentity(monsterId, out var quest, out var seq, out var row))
         {
             try
             {
@@ -211,7 +225,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
             }
             catch (Exception e) { say("quests: event enemy credit failed: " + Code(e)); }
         }
-        if (EventEnemiesEnabled && res.Count > 0) RefreshSpawns();
+        if (EventEnemiesOn && res.Count > 0) RefreshSpawns();
         return res;
     }
 }

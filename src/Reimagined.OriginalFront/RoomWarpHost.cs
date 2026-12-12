@@ -1,0 +1,127 @@
+using System.Numerics;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Reimagined.Server;
+
+namespace Reimagined.OriginalFront;
+
+/// <summary>
+/// E26-ranges part B (switch OF_ROOM_WARP=1, default off): one door of data/original-client/travel/room-warps.json
+/// (tools/original-client/travel/build_room_warps.py): a placed EObj (or ENpc) whose handler chain ends in a TC Warp row into, out of or
+/// inside an indoor room. MEASURED-static: placement, handler chain, Warp row, destination PopRange point. INFERRED: that moving the
+/// character is the whole server effect (no question window, no first-visit scene). Engineering model only; never run in the client.
+/// </summary>
+public sealed record RoomWarpRecord(int WarpRow, string HolderKind, int BaseId, string Name, int Territory, long InstanceId, Vector3 Position,
+    IReadOnlyList<int> Handlers, int DestTerritory, long PopRange, Vector3 Dest, double DestFacing, string DestSource, bool SameTerritory,
+    string Role, IReadOnlyList<int> RequiredQuests, IReadOnlyList<int> RequiredQuestsEnforced);
+
+/// <summary>What the host knows when a room-warp request arrives (all read by Bridge at that moment).</summary>
+public sealed record RoomWarpState(int Territory, Vector3 Feet, bool InCombat, bool InDuty, bool DeathReturning, bool Mounted, bool ZonePending,
+    IReadOnlySet<int> CompletedQuests);
+
+public sealed record RoomWarpDecision(bool Ok, string? Reason, RoomWarpRecord? Record);
+
+/// <summary>The Bridge's side of a room warp: the current state, the two ways to move and where to write.</summary>
+public sealed record RoomWarpPorts(Func<RoomWarpState> State, Func<int, double, double, double, double, string, bool> Arrive,
+    Action<RoomWarpRecord> MoveInside, Action<string> Say, Action<string> Log);
+
+public sealed class RoomWarpHost
+{
+    public const string RelativePath = "data/original-client/travel/room-warps.json";
+    public const string Switch = "OF_ROOM_WARP";
+    public const string ConditionSwitch = "OF_ROOM_WARP_COND";
+    public const string MessageType = "room-warp";
+    /// <summary>implementation_choice: the player must stand this close to the holder (the client's own interaction range is shorter).</summary>
+    public const float MaxDistance = 8f;
+
+    /// <summary>The switch as the environment has it now. Read once per host instance (Bridge field), never cached in a static.</summary>
+    public static bool SwitchOn => Environment.GetEnvironmentVariable(Switch) == "1";
+
+    private readonly List<RoomWarpRecord> records;
+    public IReadOnlyList<RoomWarpRecord> Records => records;
+    /// <summary>OF_ROOM_WARP_COND (default 1), read when the host is built: enforce the Warp row's required quests that are playable.</summary>
+    public bool EnforceConditions { get; }
+    public List<string> Issues { get; } = [];
+
+    public RoomWarpHost(IEnumerable<RoomWarpRecord> source, bool? enforceConditions = null)
+    {
+        records = source.ToList();
+        EnforceConditions = enforceConditions ?? Environment.GetEnvironmentVariable(ConditionSwitch) != "0";
+    }
+
+    /// <summary>Every record of the data file; an empty host when the file is missing or unreadable (the reason goes to Issues).</summary>
+    public static RoomWarpHost Load(string projectRoot, bool? enforceConditions = null)
+    {
+        var path = Path.Combine(projectRoot, RelativePath);
+        var issues = new List<string>();
+        var list = new List<RoomWarpRecord>();
+        if (!File.Exists(path)) issues.Add($"{RelativePath} missing (run tools/original-client/travel/build_room_warps.py)");
+        else
+            try
+            {
+                using var doc = JsonDocument.Parse(File.ReadAllBytes(path));
+                foreach (var r in doc.RootElement.GetProperty("records").EnumerateArray())
+                {
+                    Vector3 V(string name) { var a = r.GetProperty(name).EnumerateArray().Select(v => v.GetSingle()).ToArray(); return new Vector3(a[0], a[1], a[2]); }
+                    List<int> L(string name) => r.GetProperty(name).EnumerateArray().Select(v => v.GetInt32()).ToList();
+                    list.Add(new RoomWarpRecord(r.GetProperty("warpRow").GetInt32(), r.GetProperty("holderKind").GetString() ?? "", r.GetProperty("baseId").GetInt32(),
+                        r.GetProperty("name").GetString() ?? "", r.GetProperty("territory").GetInt32(), r.GetProperty("instanceId").GetInt64(), V("position"), L("handlers"),
+                        r.GetProperty("destTerritory").GetInt32(), r.GetProperty("popRange").GetInt64(), V("dest"), r.GetProperty("destYaw").GetDouble(),
+                        r.GetProperty("destSource").GetString() ?? "", r.GetProperty("sameTerritory").GetBoolean(), r.GetProperty("role").GetString() ?? "",
+                        L("requiredQuests"), L("requiredQuestsEnforced")));
+                }
+            }
+            catch (Exception e) when (e is JsonException or KeyNotFoundException or InvalidOperationException or FormatException or IndexOutOfRangeException)
+            { issues.Add($"{RelativePath}: {e.Message}"); list.Clear(); }
+        var host = new RoomWarpHost(list, enforceConditions);
+        host.Issues.AddRange(issues);
+        return host;
+    }
+
+    public RoomWarpRecord? Find(int warpRow, long instance) => records.FirstOrDefault(r => r.WarpRow == warpRow && r.InstanceId == instance);
+
+    /// <summary>
+    /// May the character take this door now? Checked in order: the record exists; no zone change is pending; not in a duty; not in the
+    /// death return; not in combat; not mounted; the holder is in the current territory; the player is within <see cref="MaxDistance"/> of
+    /// it; the enforced required quests are complete (OF_ROOM_WARP_COND); the destination is served, and when it is an open field the
+    /// arrival point has standable floor (the same FieldTerritory.Stand call FieldWorlds.ArriveByClient makes, so an accepted exit
+    /// cannot leave the player in a room without a walk-out exit).
+    /// </summary>
+    public RoomWarpDecision Resolve(RoomWarpState s, int warpRow, long instance, TerritoryCatalog territories)
+    {
+        if (Find(warpRow, instance) is not { } r) return new(false, "unknown-door", null);
+        if (s.ZonePending) return new(false, "zone-change-pending", r);
+        if (s.InDuty) return new(false, "in-duty", r);
+        if (s.DeathReturning) return new(false, "death-return", r);
+        if (s.InCombat) return new(false, "in-combat", r);
+        if (s.Mounted) return new(false, "mounted", r);
+        if (r.Territory != s.Territory) return new(false, "wrong-territory", r);
+        if (Vector3.Distance(r.Position, s.Feet) > MaxDistance) return new(false, "too-far", r);
+        if (EnforceConditions && r.RequiredQuestsEnforced.FirstOrDefault(q => !s.CompletedQuests.Contains(q)) is var missing && missing != 0)
+            return new(false, "quest-required-" + missing, r);
+        if (territories.FieldMaps.TryGetValue(r.DestTerritory, out var field))
+        {
+            if (FieldTerritory.Stand(field.Collision, r.Dest) is null) return new(false, "no-floor-at-destination", r);
+        }
+        else if (!territories.Maps.ContainsKey(r.DestTerritory)) return new(false, "destination-not-served", r);
+        return new(true, null, r);
+    }
+
+    /// <summary>The front's {"type":"room-warp","warpRow","instance","handler","targetType"}: decide, then move through the Bridge's own
+    /// arrival path (another territory) or inside the room (same territory). A refusal only says why; nothing else is sent.</summary>
+    public void Handle(JsonObject m, TerritoryCatalog territories, RoomWarpPorts ports)
+    {
+        var warpRow = (int?)m["warpRow"] ?? 0; var instance = (long?)m["instance"] ?? 0;
+        var d = Resolve(ports.State(), warpRow, instance, territories);
+        if (!d.Ok || d.Record is not { } r)
+        {
+            ports.Say($"room warp {warpRow} (door {instance}) refused: {d.Reason}");
+            ports.Log($"ROOM WARP refused: warp {warpRow} door {instance} handler {(int?)m["handler"] ?? 0:x} reason {d.Reason}");
+            return;
+        }
+        ports.Log($"ROOM WARP {r.Role}: {r.HolderKind} {r.BaseId} {r.Name} (door {r.InstanceId}, handler {(int?)m["handler"] ?? 0:x}, target type {(int?)m["targetType"] ?? -1}) -> territory {r.DestTerritory} PopRange {r.PopRange} ({r.Dest.X:F2},{r.Dest.Y:F2},{r.Dest.Z:F2}) [{r.DestSource}]; INFERRED effect, never run live");
+        if (r.SameTerritory) { ports.MoveInside(r); return; }
+        if (!ports.Arrive(r.DestTerritory, Math.Round(r.Dest.X, 3), Math.Round(r.Dest.Y, 3), Math.Round(r.Dest.Z, 3), Math.Round(r.DestFacing, 4), "room warp " + r.WarpRow))
+            ports.Log($"ROOM WARP arrival refused: warp {r.WarpRow} -> {r.DestTerritory}; the character stays where it is");
+    }
+}

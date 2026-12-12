@@ -46,6 +46,18 @@ try:
     import scene_flow as sf   # noqa: E402  (E16: SceneRun hook, used only with OF_SCENES_NEW=1)
 except ImportError:   # pragma: no cover
     sf = None
+try:
+    import intro_tour as intro   # noqa: E402  (E26-intro: 冒險者入門 quests, every hook below is a no-op unless OF_QUEST_INTRO=1)
+except ImportError:   # pragma: no cover
+    intro = None
+try:
+    import scene_flag_table as sft   # noqa: E402  (E26-cutflags: per-scene EventPlay flags, None unless OF_QUEST_SCENE_FLAGS=1/2)
+except ImportError:   # pragma: no cover
+    sft = None
+try:
+    import station_flow as stn   # noqa: E402  (E26-stations: quest event objects / battle prompt, every hook below tests stn.on(...) first)
+except ImportError:   # pragma: no cover
+    stn = None
 
 # ---------------------------------------------------------------- constants
 INVALID = ep.INVALID_ACTOR
@@ -602,6 +614,8 @@ class EventFlow:
         self.player_id = 0        # E14: the front sets the player actor id (target of starts that name no object)
         self._ctx = itertools.count(1)
         self.log = log or (lambda s: None)
+        if intro is not None:
+            intro.install(plans, self.log)   # E26-intro (OF_QUEST_INTRO=1 only)
 
     # ---- plumbing
     def _start(self, s, step):
@@ -623,9 +637,14 @@ class EventFlow:
     def _scene_begin(self, s, step, it, mode):
         """Play interaction `it` through scene_flow.SceneRun inside session `s`. EventFlow already sent the EventStart (_start), so the run's
         start() is not used: its first scene is played directly and the run is marked started. Exactly one EventFinish closes the session."""
-        run = sf.SceneRun(s.ctx['quest'], it, s.handler, s.target, ev_type=s.ev_type, arg=s.arg, npc=s.ctx.get('base'), cutscene_flags=cutscene_flags())
+        table_flags = sft.for_interaction(s.ctx['quest'], it) if sft is not None else None   # E26-cutflags: None = today's flags
+        run = sf.SceneRun(s.ctx['quest'], it, s.handler, s.target, ev_type=s.ev_type, arg=s.arg, npc=s.ctx.get('base'), cutscene_flags=cutscene_flags(),
+                          scene_flags=table_flags)
         run.started = True
         s.ctx.update(run=run, mode='scene', sceneMode=mode, ruleQueue=[], deferred=None)
+        if table_flags:
+            step.notes.append('sceneflags: quest %d table flags %s (OF_QUEST_SCENE_FLAGS, INFERRED 3.3 reference values)' % (
+                s.ctx['quest'], {k: '%#x' % v for k, v in sorted(table_flags.items())}))
         step.notes.append('quest %d seq %d: SceneRun over interaction actor %s (%s), plan %s' % (
             s.ctx['quest'], it['sequence'], it['actor']['id'], it.get('confidence'), [p['scene'] for p in it['playPlan']]))
         if not it['playPlan']:
@@ -642,6 +661,8 @@ class EventFlow:
         """Merge a SceneStep. Rules messages are sent one at a time (each with a ctx, like _rules); the packets the run produced after them
         (next EventPlay or its EventFinish) are held until the rules host accepts, so a refusal can still end the event with result 0."""
         run = s.ctx['run']
+        if stn is not None and s.ctx.get('eobj') is not None:   # E26-stations (OF_QUEST_EOBJ=1 only: no other path sets ctx['eobj'])
+            sst = stn.rewrite_rules(s, sst)
         step.notes += sst.notes
         for t in sst.travel:   # M3: the zone-move target is not in the scene data, nothing is sent to the travel lane
             step.notes.append('scene travel request not sent (%s)' % (t,))
@@ -728,6 +749,8 @@ class EventFlow:
             elif s.waiting == 'rules' and now - getattr(s, 'rules_since', now) > limit:
                 step.notes.append('unhandled-event handler %#x: no rules answer after %.1f s (ctx %s), finished' % (s.handler, limit, s.pending_ctx))
                 self._finish(s, step, result=0)
+        if intro is not None and intro.enabled():   # E26-fix (OF_QUEST_INTRO=1 only): release a trade session whose only answer was a yield
+            intro.expire(self, step, now)
         return step
 
     # ---- client events
@@ -739,6 +762,8 @@ class EventFlow:
             self._finish(self.open[handler], step)
         kind = ep.handler_kind(handler)
         resolved = self.table.resolve_target(target)
+        if resolved is None and stn is not None and stn.on('eobj'):   # E26-stations: a client-placed quest event object (INFERRED carrier)
+            resolved = stn.resolve_eobj(self, target)
         base = resolved[1].get('enpcBaseId') if resolved and resolved[0] == 'npc' else None
         s = Session(kind, handler, target)
         s.ctx['base'] = base
@@ -749,6 +774,8 @@ class EventFlow:
             route = self._route_SwitchTalk
         if route is None and kind in self.default_scene_kinds:
             route = self._route_DefaultTalk
+        if stn is not None and resolved is not None and resolved[0] == 'eobj' and stn.on('eobj'):   # E26-stations
+            route = stn.eobj_route(self, kind, resolved[1], route)
         if route is None:
             step.notes.append('%s handler %#x: scene numbers are not traced, started and finished without a scene' % (kind, handler))
             self._finish(s, step)
@@ -809,6 +836,8 @@ class EventFlow:
         if s is not None and s.ctx.get('run') is not None:
             step.notes += s.ctx['run'].on_yield(scene, yield_id, params).notes
             return step
+        if intro is not None and s is not None and s.ctx.get('mode') == intro.MODE:   # E26-intro: logged, session keeps waiting (M2)
+            return intro.on_yield(self, s, step, scene, yield_id, params)
         if s is None or s.kind != 'GilShop':
             step.notes.append('yield for handler %#x ignored' % handler)
             return step
@@ -830,7 +859,9 @@ class EventFlow:
             return step
         s.pending_ctx = None
         try:
-            if t == 'quest-result' and s.ctx.get('run') is not None:
+            if intro is not None and s.ctx.get('mode') == intro.MODE:   # E26-intro: exclusive branch
+                intro.on_rules(self, s, step, msg)
+            elif t == 'quest-result' and s.ctx.get('run') is not None:
                 self._scene_rules_answer(s, step, msg)
             elif t == 'quest-result':
                 if not msg.get('accepted'):
@@ -924,6 +955,8 @@ class EventFlow:
             self._finish(s, step)
             return
         act = self.mirror.active.get(qid)
+        if intro is not None and intro.route(self, s, step, qid, base, act):   # E26-intro (OF_QUEST_INTRO=1 only)
+            return
         if act is None:
             if not _available(self.plans, self.mirror, qid):
                 step.notes.append('quest %d not available (level/prerequisites)' % qid)
@@ -977,6 +1010,8 @@ class EventFlow:
         k = s.kind
         if k == 'Quest':
             mode = s.ctx['mode']
+            if intro is not None and mode == intro.MODE:   # E26-intro
+                return intro.on_return(self, s, step, cur, params)
             if mode == 'accept':
                 if cur.get('offer') or (not any(x.get('offer') for x in s.scenes) and cur.get('accepted')):
                     if params and params[0] == 1:
@@ -1105,6 +1140,8 @@ class EventFlow:
     def _route_Aetheryte(self, s, step):
         aid = s.handler & 0xFFFF
         s.ctx['aetheryte'] = aid
+        if intro is not None and intro.route_aetheryte(self, s, step, aid):   # E26-intro (OF_QUEST_INTRO=1 only)
+            return
         if aid not in self.mirror.attuned:
             self._rules(s, step, dict(type='aetheryte-op', op='attune', id=aid))
             return

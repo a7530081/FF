@@ -168,7 +168,7 @@ def p_player_spawn(c):
     o = 0x20
     INVALID = 0xE0000000
     struct.pack_into('<I', b, o + 0x00, INVALID)                 # target_id
-    struct.pack_into('<III', b, o + 0x40, 0, INVALID, INVALID)   # director, spawner, parent
+    struct.pack_into('<III', b, o + 0x40, c.get('director', 0), INVALID, INVALID)   # director (E26-duty: key only set by duty_wire spawnid, INFERRED), spawner, parent
     struct.pack_into('<II', b, o + 0x4c, c['hp'], c['hp'])
     struct.pack_into('<HH', b, o + 0x5a, c['mp'], c['mp'])
     struct.pack_into('<HH', b, o + 0x60, 0, quant_rot(c['rot']))  # model_chara 0 (player), rotation
@@ -648,6 +648,10 @@ def main(argv=None, ready=None):
         if getattr(sh, 'chara', None) is not None:      # charamake: GameLogin selects the lobby record this zone serves
             sh.chara.select_hooks.append(zs.select)
         sh.log('START stage C zone args=%r opcodes=%s' % (vars(za), {k: zs.opcode(k) for k in OPS}))
+        try:    # E26-intro: the quest switches of this session, once per front start (the rules host prints the same line)
+            import intro_tour; sh.log(intro_tour.switch_line())
+        except ImportError:   # pragma: no cover
+            pass
         if za.load_gate_added:
             sh.log('LOAD GATE bridge mode adds %s to --e3-load (E12: without them the client never requests queued actions)' % za.load_gate_added)
         ev = threading.Event()

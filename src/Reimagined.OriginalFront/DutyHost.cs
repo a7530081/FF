@@ -28,6 +28,12 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
     public Dictionary<int, long> ClearExp { get; set; } = [];
     /// <summary>E24: coffer item grant through the inventory lane (Program wires InventoryHost.OnCofferItem and emits its inv-loot message).</summary>
     public Func<int, string, (bool Accepted, string? Reason)>? CofferGrant { get; set; }
+    /// <summary>E26-duty (host with OF_OPENING=1 and, since E26-fix, OF_OPENING_NO_EXIT=1 only; null otherwise, so nothing changes): true while the character stands in an opening territory.
+    /// Registration is refused there (rule opening-no-exit-v1: no way out but the quest move), for the client op, a Duty Finder path and the
+    /// `duty start` test aid alike (skipUnlock does not skip it). The reason text equals TravelHost.OpeningRefusal (checked in the self-test);
+    /// it is a local constant because Duty.Checks compiles this file without TravelHost.cs.</summary>
+    public Func<bool>? InOpening { get; set; }
+    public const string OpeningRefusal = "opening-territory";
     public static Dictionary<int, long> LoadClearExp(string dir)
     {
         var res = new Dictionary<int, long>();
@@ -110,6 +116,7 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
                     var cfc = (int?)m["cfc"] ?? 0;
                     if (Active is not null) return Result(ctx, name, false, "duty-in-progress");
                     if (!catalog.Duties.TryGetValue(cfc, out var d)) return Result(ctx, name, false, "unknown-duty");
+                    if (InOpening is not null && InOpening()) return Result(ctx, name, false, OpeningRefusal);   // E26-duty
                     if (!skipUnlock && !Unlocked().Contains(cfc)) return Result(ctx, name, false, "duty-locked");
                     var w = who();
                     if (DutyParty.Plan(d.TotalPlayers, w.Role) is not { } plan) return Result(ctx, name, false, "party-size-unsupported");

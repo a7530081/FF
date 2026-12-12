@@ -1,0 +1,339 @@
+"""E26-ranges part A, front side: quest range events (switch OF_QUEST_RANGE=1, default off; sub-switch OF_QUEST_RANGE_FALLBACK,
+default 1 while the main switch is on, 0 = client packets only). ENGINEERING CHECK ONLY: nothing here was accepted by the client.
+
+What is known and what is not:
+  * C2S 434 / 364 are the client's "within range" / "outside range" event starts. Their layout (arg u32, handler u32, pos 3 x f32) is
+    INFERRED (event_packets.decode_client); neither packet was ever seen in a log. That `arg` is the range's TC Level row is INFERRED.
+  * The table (data/original-client/quests/range-triggers.json, tools/original-client/quests/build_range_triggers.py) is
+    MEASURED-static: range listener rows of the quests, their Level rows, layout shapes and the client's own accept gate.
+  * What the server must do for a range is OPEN. The TRIAL here: for a range whose client gate is "<counter> >= <threshold> stops it"
+    (serverEffect "set-counter"), ask the rules host to set that counter once (quest-op "range"). The sequence is never changed.
+
+This module never answers the client. The reply to a 434 / 364 is still the E14 safety net (EventStart type 10 / 11 + EventFinish),
+byte for byte as with the switch off; only a rules message and log lines are added:
+  on_client  a decoded 434 / 364: one measurement line; for a matched within-range record with a counter effect one
+             {"type": "quest-op", "op": "range", "questId", "levelRow", "source": "client", "arg", "ctx": 0}
+  on_pos     the position fallback: the player has been inside an armed record's shape for GRACE_S without a client 434 for it:
+             the same quest-op with "source": "server-pos". No event packets.
+
+"Armed" = the quest is active in the front's mirror, the mirror sequence equals the record's sequence, the record is in this territory.
+Not sent: records without a counter effect (logged at the front), a counter already at its threshold in the mirror (relog), a second
+time for the same (quest, sequence, Level row), and while an event of that quest is open (the safety net closes it in this very step).
+
+The tracker lives on the EventFlow object, so a zone change (bridge _events_reset drops the flow) forgets it.
+No import-time side effects; the switches are read on every call; the data file is opened on first use only.
+"""
+import json
+import math
+import os
+import threading
+
+SWITCH = 'OF_QUEST_RANGE'
+FALLBACK = 'OF_QUEST_RANGE_FALLBACK'
+C_WITHIN, C_OUTSIDE = 434, 364        # INFERRED client opcodes / layouts (event_packets.CLIENT_START)
+OPS = (C_WITHIN, C_OUTSIDE)
+TYPE_WITHIN, TYPE_OUTSIDE = 10, 11
+GRACE_S = 1.0                         # implementation_choice: the fallback waits this long so a client 434 wins
+ATTR = 'range_tracker'
+TIMERS = True                         # the checks set this to False and call recheck() themselves
+HERE = os.path.dirname(os.path.abspath(__file__))
+DATA_PATH = os.path.normpath(os.path.join(HERE, '..', '..', 'data', 'original-client', 'quests', 'range-triggers.json'))
+_TABLES = {}
+
+
+def on(env=None):
+    env = os.environ if env is None else env
+    return env.get(SWITCH) == '1'
+
+
+def fallback_on(env=None):
+    env = os.environ if env is None else env
+    return env.get(SWITCH) == '1' and env.get(FALLBACK, '1') != '0'
+
+
+# ---------------------------------------------------------------- table
+class RangeTable:
+    def __init__(self, doc):
+        self.rows = list(doc.get('rows', []))
+        self.counts = doc.get('counts', {})
+        self.by_territory = {}
+        for r in self.rows:
+            self.by_territory.setdefault(int(r['territory']), []).append(r)
+        for r in self.rows:
+            r['_inv'] = _invert(r['matrix']) if r.get('matrix') else None
+
+    @classmethod
+    def load(cls, path=None):
+        """The table of `path` (cached per path). A missing or unreadable file gives an empty table."""
+        path = path or DATA_PATH
+        t = _TABLES.get(path)
+        if t is None:
+            try:
+                with open(path, encoding='utf-8') as f:
+                    t = cls(json.load(f))
+            except (OSError, ValueError, KeyError, TypeError):
+                t = cls({})
+            _TABLES[path] = t
+        return t
+
+
+def _invert(m):
+    """Inverse of a row-major 4x4 affine matrix with the translation in elements 12..14 (row-vector convention, as System.Numerics):
+    returns (inverse 3x3 rows, translation) or None when the matrix is singular."""
+    a = [[float(m[0]), float(m[1]), float(m[2])], [float(m[4]), float(m[5]), float(m[6])], [float(m[8]), float(m[9]), float(m[10])]]
+    det = (a[0][0] * (a[1][1] * a[2][2] - a[1][2] * a[2][1]) - a[0][1] * (a[1][0] * a[2][2] - a[1][2] * a[2][0])
+           + a[0][2] * (a[1][0] * a[2][1] - a[1][1] * a[2][0]))
+    if abs(det) < 1e-12:
+        return None
+    inv = [[(a[1][1] * a[2][2] - a[1][2] * a[2][1]) / det, (a[0][2] * a[2][1] - a[0][1] * a[2][2]) / det, (a[0][1] * a[1][2] - a[0][2] * a[1][1]) / det],
+           [(a[1][2] * a[2][0] - a[1][0] * a[2][2]) / det, (a[0][0] * a[2][2] - a[0][2] * a[2][0]) / det, (a[0][2] * a[1][0] - a[0][0] * a[1][2]) / det],
+           [(a[1][0] * a[2][1] - a[1][1] * a[2][0]) / det, (a[0][1] * a[2][0] - a[0][0] * a[2][1]) / det, (a[0][0] * a[1][1] - a[0][1] * a[1][0]) / det]]
+    return inv, (float(m[12]), float(m[13]), float(m[14]))
+
+
+def contains(row, pos):
+    """True when the world point is inside the record's volume. cylinder / box: the unit volume in the matrix's local space
+    (TerritoryExit.Contains convention, src/Reimagined.Server/Territories.cs); level-only: the Level radius and |dy| <= halfHeight."""
+    try:
+        x, y, z = float(pos[0]), float(pos[1]), float(pos[2])
+    except (TypeError, ValueError, IndexError):
+        return False
+    if not (math.isfinite(x) and math.isfinite(y) and math.isfinite(z)):
+        return False
+    inv = row.get('_inv') if '_inv' in row else (_invert(row['matrix']) if row.get('matrix') else None)
+    if row.get('shape') in ('cylinder', 'box') and inv is not None:
+        r, t = inv
+        dx, dy, dz = x - t[0], y - t[1], z - t[2]
+        lx = dx * r[0][0] + dy * r[1][0] + dz * r[2][0]      # row vector times the inverse
+        ly = dx * r[0][1] + dy * r[1][1] + dz * r[2][1]
+        lz = dx * r[0][2] + dy * r[1][2] + dz * r[2][2]
+        if abs(ly) > 1:
+            return False
+        return lx * lx + lz * lz <= 1 if row['shape'] == 'cylinder' else abs(lx) <= 1 and abs(lz) <= 1
+    cx, cy, cz = row['centre']
+    return (x - cx) ** 2 + (z - cz) ** 2 <= float(row['levelRadius']) ** 2 and abs(y - cy) <= float(row.get('halfHeight') or 3.0)
+
+
+def key_of(row):
+    return (int(row['questId']), int(row['seq']), int(row['levelRow']))
+
+
+def armed(table, mirror, territory):
+    """Records of this territory whose quest is active at the record's sequence (within and outside rows alike)."""
+    out = []
+    if mirror is None:
+        return out
+    for r in table.by_territory.get(int(territory), ()):
+        a = mirror.active.get(int(r['questId']))
+        if a is not None and int(a.get('seq', -1)) == int(r['seq']):
+            out.append(r)
+    return out
+
+
+def match(table, mirror, territory, pos, arg, event_type=TYPE_WITHIN):
+    """(record, how) for a client range event, or (None, reason). `arg` equal to an armed record's Level row is the first choice
+    (how 'arg'); otherwise the armed record whose volume holds `pos` ('position'). The arg is a measurement, never required."""
+    cand = [r for r in armed(table, mirror, territory) if int(r['eventType']) == event_type]
+    if not cand:
+        return None, 'no armed range record in territory %s' % territory
+    by_arg = [r for r in cand if int(r['levelRow']) == int(arg or 0)]
+    if by_arg:
+        return by_arg[0], 'arg'
+    inside = [r for r in cand if pos is not None and contains(r, pos)]
+    if inside:
+        return inside[0], 'position'
+    return None, 'arg %s is no armed Level row and the position is in no armed range' % (arg,)
+
+
+class Tracker:
+    """Per EventFlow (= per zone visit): which (quest, seq, Level row) ops were sent, which ranges the client reported, and since when
+    the player has been inside each armed volume (fallback). A key whose quest left that sequence is forgotten, so it re-arms."""
+
+    def __init__(self):
+        self.sent = {}           # key -> source
+        self.client_seen = set()
+        self.inside_since = {}   # key -> time
+        self.timers = set()
+
+    def prune(self, mirror):
+        def live(k):
+            a = mirror.active.get(k[0]) if mirror is not None else None
+            return a is not None and int(a.get('seq', -1)) == k[1]
+        for d in (self.sent, self.inside_since):
+            for k in [k for k in d if not live(k)]:
+                del d[k]
+        self.client_seen = {k for k in self.client_seen if live(k)}
+        self.timers = {k for k in self.timers if live(k)}
+
+
+def tracker_of(flow):
+    t = getattr(flow, ATTR, None)
+    if t is None:
+        t = Tracker()
+        setattr(flow, ATTR, t)
+    return t
+
+
+def counter_value(mirror, quest_id, counter):
+    """The 4-bit quest counter `counter` (UI8AL ...) of the mirror entry: nibble of the six variable bytes (event_flow.quest_vars)."""
+    import event_flow as evf
+    a = mirror.active.get(int(quest_id)) or {}
+    v = list(a.get('vars') or [0] * 6)
+    if counter not in evf.UI8_VARS:
+        return 0
+    i = evf.UI8_VARS.index(counter)
+    return (int(v[i // 2]) >> (4 * (i % 2))) & 0xF if i // 2 < len(v) else 0
+
+
+def _counter_done(mirror, row):
+    return counter_value(mirror, row['questId'], row.get('counter') or '') >= int(row.get('threshold') or 1)
+
+
+def _send(bridge, row, source, arg=None):
+    msg = dict(type='quest-op', op='range', questId=int(row['questId']), levelRow=int(row['levelRow']), source=source, ctx=0)
+    if arg is not None:
+        msg['arg'] = int(arg)
+    bridge.link.send(**msg)
+
+
+def _why_not(flow, tracker, row):
+    """None when the op may be sent for this record now, else the reason (a log text)."""
+    if int(row['eventType']) != TYPE_WITHIN or row.get('serverEffect') != 'set-counter' or not row.get('counter'):
+        return 'no server effect for this record (gate %s, step type %s): logged only' % (row.get('gateClass'), row.get('stepType'))
+    if key_of(row) in tracker.sent:
+        return 'already sent (%s)' % tracker.sent[key_of(row)]
+    if _counter_done(flow.mirror, row):
+        return 'counter %s is already at %s in the quest mirror' % (row['counter'], row['threshold'])
+    if int(row['questId']) in getattr(flow, 'open', {}):
+        return 'an event of quest %s is open' % row['questId']
+    return None
+
+
+def on_client(bridge, op, payload, table=None):
+    """Hook of bridge _events_client (inside the lock, before EventFlow.on_client). Never raises, never answers the client."""
+    try:
+        if not on() or op not in OPS:
+            return
+        flow = getattr(bridge, 'evflow', None)
+        if flow is None:
+            return
+        import event_packets as ep
+        d = ep.decode_client(op, payload)
+        if d is None:
+            return
+        table = table or RangeTable.load()
+        tracker = tracker_of(flow)
+        tracker.prune(flow.mirror)
+        territory = int(bridge.a.territory)
+        ev = TYPE_WITHIN if op == C_WITHIN else TYPE_OUTSIDE
+        row, how = match(table, flow.mirror, territory, d.get('pos'), d.get('arg'), ev)
+        front_pos = getattr(bridge, 'pos', None)
+        bridge.L('RANGE client %d (%s, INFERRED layout): arg %s handler %#x pos (%.2f, %.2f, %.2f) front pos %s territory %d'
+                 % (op, 'within' if ev == TYPE_WITHIN else 'outside', d.get('arg'), d.get('handler', 0), d['pos'][0], d['pos'][1], d['pos'][2],
+                    None if front_pos is None else tuple(round(float(v), 2) for v in front_pos), territory))
+        if row is None:
+            bridge.L('RANGE client %d: no record (%s); answered by the safety net only' % (op, how))
+            return
+        k = key_of(row)
+        bridge.L('RANGE client %d: record quest %d seq %d Level row %d matched by %s; arg==row %s, handler==quest %s, packet pos inside %s'
+                 % (op, k[0], k[1], k[2], how, int(d.get('arg') or 0) == k[2], d.get('handler') == k[0], contains(row, d.get('pos'))))
+        if ev == TYPE_OUTSIDE:
+            tracker.inside_since.pop(k, None)
+            return
+        tracker.client_seen.add(k)
+        why = _why_not(flow, tracker, row)
+        if why is not None:
+            bridge.L('RANGE quest %d seq %d row %d: no rules op: %s' % (k[0], k[1], k[2], why))
+            return
+        tracker.sent[k] = 'client'
+        _send(bridge, row, 'client', d.get('arg'))
+        bridge.L('RANGE quest %d seq %d row %d: quest-op range sent (source client; TRIAL effect %s = %s)' % (k[0], k[1], k[2], row['counter'], row['threshold']))
+    except Exception as e:      # a measurement hook must never break the event answer
+        try:
+            bridge.L('RANGE client %s hook error %r (ignored)' % (op, e))
+        except Exception:
+            pass
+
+
+def on_pos(bridge, pos, now, table=None):
+    """Hook of bridge _forward_pos (after the position was forwarded). Position fallback; takes the bridge lock itself."""
+    try:
+        if not fallback_on():
+            return
+        with bridge.lock:
+            _evaluate(bridge, pos, now, table)
+    except Exception as e:
+        try:
+            bridge.L('RANGE position hook error %r (ignored)' % (e,))
+        except Exception:
+            pass
+
+
+def recheck(bridge, now=None, table=None):
+    """Timer callback (and the checks' clock): evaluate again with the bridge's last position."""
+    import time
+    try:
+        if not fallback_on():
+            return
+        with bridge.lock:
+            _evaluate(bridge, getattr(bridge, 'pos', None), time.time() if now is None else now, table)
+    except Exception as e:
+        try:
+            bridge.L('RANGE recheck error %r (ignored)' % (e,))
+        except Exception:
+            pass
+
+
+def _evaluate(bridge, pos, now, table):
+    flow = getattr(bridge, 'evflow', None)
+    if flow is None or pos is None or getattr(bridge, 'zoning', False) or not getattr(bridge, 'in_world', False) or bridge.link is None:
+        return
+    table = table or RangeTable.load()
+    territory = int(bridge.a.territory)
+    cand = [r for r in armed(table, flow.mirror, territory) if int(r['eventType']) == TYPE_WITHIN and r.get('serverEffect') == 'set-counter']
+    tracker = getattr(flow, ATTR, None)
+    if not cand and tracker is None:
+        return
+    tracker = tracker_of(flow)
+    tracker.prune(flow.mirror)
+    for row in cand:
+        k = key_of(row)
+        if not contains(row, pos):
+            tracker.inside_since.pop(k, None)
+            continue
+        since = tracker.inside_since.setdefault(k, now)
+        if k in tracker.client_seen or k in tracker.sent:
+            continue
+        if now - since < GRACE_S:
+            if TIMERS and k not in tracker.timers:      # a player who stops inside the range sends no further position report
+                tracker.timers.add(k)
+                tm = threading.Timer(GRACE_S + 0.05, _timer, args=(bridge, k))
+                tm.daemon = True
+                tm.start()
+            continue
+        why = _why_not(flow, tracker, row)
+        if why is not None:
+            continue                                     # e.g. an open event of the quest: tried again at the next report
+        tracker.sent[k] = 'server-pos'
+        _send(bridge, row, 'server-pos')
+        bridge.L('RANGE quest %d seq %d row %d: inside the %s for %.1f s with no client 434: quest-op range sent (source server-pos; TRIAL effect %s = %s)'
+                 % (k[0], k[1], k[2], row['shape'], now - since, row['counter'], row['threshold']))
+
+
+def _timer(bridge, k):
+    flow = getattr(bridge, 'evflow', None)
+    t = getattr(flow, ATTR, None) if flow is not None else None
+    if t is not None:
+        t.timers.discard(k)
+    recheck(bridge)
+
+
+def describe(table=None):
+    """One log line for the flow build (switch on only)."""
+    try:
+        table = table or RangeTable.load()
+        eff = sum(1 for r in table.rows if r.get('serverEffect') == 'set-counter')
+        return ('ranges: %s=1, %d range records (%d with the TRIAL counter effect), position fallback %s; 434/364 layouts INFERRED; code only, never run live'
+                % (SWITCH, len(table.rows), eff, 'on (%s s)' % GRACE_S if fallback_on() else 'off (%s=0)' % FALLBACK))
+    except Exception as e:      # a log line must never break the flow build
+        return '%s: %s=1 but the table could not be read (%r)' % (__name__, SWITCH, e)

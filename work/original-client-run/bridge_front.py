@@ -26,6 +26,7 @@ import level_packets as lp
 import gauge_packets as gp
 import gauge_wire as gw    # E19: table-driven ActorGauge 987 for every gauge ClassJob
 import e5_party_mp as pm
+import hit_timing as ht      # E26-hittiming: OF_HIT_TMB / OF_HIT_RESULT / OF_MOB_CASTBAR (all default off = never called)
 try:   # events lane (work/lane-events/PATCH.md): NPC spawns and quest/shop/aetheryte event flows; the front runs unchanged without event_flow.py
     import event_flow as evf
 except ImportError:
@@ -45,6 +46,10 @@ try:   # E20 duty director chain (InitDirector / DirectorVars / DirectorUpdate /
     import duty_director as ddr
 except ImportError:   # pragma: no cover
     ddr = None
+try:   # E26-duty (duty_wire.py / duty_finder.py): every use is behind OF_DUTY_WIRE tokens read at call time (default unset = no effect)
+    import duty_wire as dwr
+except ImportError:   # pragma: no cover
+    dwr = None
 try:   # E17 flight / dive / pillion (work/lane-flight); every use is behind OF_FLIGHT (default on since E19) / OF_DIVE / OF_PILLION read at call time
     import flight_front as ffl
 except ImportError:   # pragma: no cover
@@ -61,6 +66,30 @@ try:   # store lane DELTA 2026-12-08c: 商城 web front (loopback HTTP, same rul
     import store_web as stw
 except ImportError:   # pragma: no cover
     stw = None
+try:   # E26-testplay: trial quests (OF_QUEST_TRIAL=<ids>, default off); every use below tests qtr.enabled() first
+    import quest_trial as qtr
+except ImportError:   # pragma: no cover
+    qtr = None
+try:   # E26-testplay: scene test-play TEST AID (OF_SCENE_PROBE=1, default off); every use below tests spr.on() first
+    import scene_probe as spr
+except ImportError:   # pragma: no cover
+    spr = None
+try:   # E26-cutflags: opening exit after the accept event's EventFinish (OF_OPENING_EXIT=1 with OF_OPENING=1, default off); every use tests oex.on() first
+    import opening_exit as oex
+except ImportError:
+    oex = None
+try:   # E26-ranges: quest range events 434/364 (OF_QUEST_RANGE=1, default off); every use below tests rgf.on() / rgf.fallback_on() first
+    import range_flow as rgf
+except ImportError:   # pragma: no cover
+    rgf = None
+try:   # E26-ranges: indoor room doors (OF_ROOM_WARP=1, default off); every use below tests rwp.on() / rwp.spawn_on() first
+    import room_warp as rwp
+except ImportError:   # pragma: no cover
+    rwp = None
+try:   # E26-stations: quest event objects / battle prompt / event enemies / emote trials (each its own default-off switch); every use below tests stn.on(...) / stn.any_on() first
+    import station_flow as stn
+except ImportError:   # pragma: no cover
+    stn = None
 import weather_front as wf
 import duty_sastasha as dsas        # E25-A Sastasha director state machine (OF_DUTY_DIRECTOR=0 = off)         # E19 world task 1: InitZone weather + WeatherChange 233 at each 1400 s period (OF_WEATHER=0 = off)
 
@@ -546,6 +575,7 @@ class BridgeConn(e3.E3):
         self.quest_states = 0             # E19 world task 4: quest-state answers since this zone-in (the first one, asked below, is the zone-in sync)
         super().after_spawn()
         self.in_world = True; self.zoning = False
+        if dwr is not None and self.__dict__.get('duty_init_pending') is not None: dwr.after_spawn(self)   # E26-duty acs-late
         if self.inv_mirror is not None:      # items lane: the real item level wins over the E3 --e3-load itemlevel placeholder (ACS 521 p1 1)
             self._inv_send(flow.item_level_packets({'itemLevel': self.inv_mirror.item_level}))
         if self.link:
@@ -621,6 +651,7 @@ class BridgeConn(e3.E3):
 
     def close(self):
         self._weather_cancel('disconnect')       # E19
+        if dwr is not None: dwr.on_close(self)   # E26-duty: no stale director handler / open finder registration across connections
         if self.link and self.link.conn is self and self.__dict__.get('scene_hold'):
             self._scene_hold(False, 'disconnect')     # E26 review fix: never leave the world paused
         if self.link and self.link.conn is self:
@@ -638,6 +669,8 @@ class BridgeConn(e3.E3):
             self.pos = pos['pos']; self.rot = pos['rot']
             self.link.send(type='pos', x=pos['pos'][0], y=pos['pos'][1], z=pos['pos'][2], rot=pos['rot'])
             self._duty_exit_proximity(pos['pos'], now)
+            if rgf is not None and rgf.fallback_on():     # E26-ranges: position fallback for range steps (no packets, rules op only)
+                rgf.on_pos(self, pos['pos'], now)
 
     def on_client_ipc(self, op, p):
         super().on_client_ipc(op, p)       # load wait, ping reply, POS log (with --e3-move); action decode is overridden below
@@ -668,6 +701,7 @@ class BridgeConn(e3.E3):
             self._travel_trigger(p)
             self._e19_trigger(p)
             self._duty_client_trigger(p)   # E20 duty director chain (OF_DUTY=1 only): CT 801 -> 834, FinishZoning -> commence
+        if dwr is not None and op in dwr.FINDER_OPS and self._duty_on(): dwr.on_client(self, op, p)   # E26-duty finder tokens (no effect without them)
         if op == C_TREASURE_OPEN:
             self._duty_treasure_click(p)
         if op == self.C_LOGOUT and len(p) >= 8:
@@ -716,6 +750,8 @@ class BridgeConn(e3.E3):
                     self.command(text, 'owner /say TEST AID')      # E19: the owner's save may have no mount unlocked (mount list not wired yet)
                 elif text.startswith('questgrant ') and os.environ.get('OF_QUEST_TEST_AID') == '1':     # events lane TEST AID: mark quests completed (no reward)
                     self.link.send(type='quest-grant', quests=[int(x) for x in text.split()[1:] if x.isdigit()])
+                elif spr is not None and spr.on() and text.split()[:1] == ['scenetest']:     # E26-testplay TEST AID (OF_SCENE_PROBE=1)
+                    spr.command(self, text, 'owner /say TEST AID')
         elif op == ip.OP_INVENTORY_MODIFY:
             self._on_inventory_modify(p)
 
@@ -766,17 +802,36 @@ class BridgeConn(e3.E3):
             return None
         shops = evf.load_shops(os.path.join(DATA, 'items', 'shops.json'))
         plans = evf.QuestPlans.load(os.path.join(DATA, 'quests', 'playable.json'))
+        if qtr is not None and qtr.enabled():      # E26-testplay: trial quests, in memory only (INFERRED scene order, see quest_trial.py)
+            qtr.apply(plans, self.L)
+        if stn is not None and stn.any_on():       # E26-stations: waive the switched-on closed capabilities of the allow-listed quests, in memory only
+            stn.apply(plans, evf.SUPPORTED_CAPABILITIES, self.L)
         # E16: OF_SCENES_NEW=1 also plays quest interactions through scene_flow.SceneRun (scene maps in quests/scenes); default: E14 lists
         docs = evf.sf.SceneDocs(os.path.join(DATA, 'quests', 'scenes')) if plans.scenes_new and getattr(evf, 'sf', None) is not None else None
+        if docs is not None and qtr is not None and qtr.enabled():
+            docs = qtr.scene_docs(docs)
         flow = evf.EventFlow(evf.NpcTable.load(path), plans, self.evmirror, shops,
                              shop_reply=os.environ.get('OF_SHOP_REPLY', 'play'), log=self.L, scene_docs=docs)
         flow.player_id = getattr(self, 'player', 0) or 0
         self.L('EVENTS flow for territory %d: %d placed NPCs, %d shops; SCENES mode %s; SceneRun %s; hand-over %s' % (
             terr, len(flow.table.npcs), len(shops), flow.plans.mode, 'on' if flow.scene_docs is not None else 'off', 'on' if evf.handover_allowed() else 'off'))
+        if getattr(evf, 'sft', None) is not None and evf.sft.mode():      # E26-cutflags: per-scene flag table (OF_QUEST_SCENE_FLAGS=1/2, default off)
+            self.L('EVENTS ' + evf.sft.describe())
+        if oex is not None and oex.on():
+            self.L('EVENTS opening exit: OF_OPENING_EXIT=1, accepts ask the rules host to hold the opening exit until the event is finished; code only, never run live')
+        if rgf is not None and rgf.on():           # E26-ranges
+            self.L('EVENTS ' + rgf.describe())
+        if rwp is not None and rwp.on():
+            self.L('EVENTS ' + rwp.describe(terr))
+        if stn is not None and stn.any_on():       # E26-stations
+            stn.attach(flow, self)
+            self.L('EVENTS ' + stn.describe())
         return flow
 
     def _events_spawn(self):
         f = self.evflow
+        if f is not None and stn is not None and stn.eobj_spawn_on():      # E26-stations: OF_QUEST_EOBJ=1 + OF_QUEST_EOBJ_SPAWN=1 only (current-step quest objects)
+            stn.spawn_objects(self)
         # E13 (MEASURED e13-n1/e13-q3): the client places the standing ENpcs of 130 itself (U1) and also accepts kind-3 NpcSpawn (U2), so
         # server spawns duplicate them. Default is now OFF; OF_NPC_SPAWN=1 turns the batch back on (e.g. for NPCs the client does not place).
         if f is None or os.environ.get('OF_NPC_SPAWN', '0') != '1':
@@ -792,6 +847,10 @@ class BridgeConn(e3.E3):
                               include_aetherytes=env.get('OF_NPC_AETHERYTE') == '1', include_eobjs=env.get('OF_NPC_EOBJ') == '1',
                               suppress_base=sup, decor=env.get('OF_NPC_DECOR') == '1', enpc_event_id=env.get('OF_ENPC_EVENTID') == '1')
         for (name, op, payload), (kind, aid, n) in zip(res.packets, res.spawned):
+            if kind == 'eobj' and env.get('OF_NPC_EOBJ_BYTE2') in ('0', '1'):
+                # E26-ranges (default off = byte 2 stays 1 as before): quest EObj ObjectSpawn byte 2. INFERRED not_targetable (REF Kawari;
+                # work/e26/ref/eobj-area.md 3b: a 1 made the duty exit unclickable), so 0 is the value to try for a clickable quest object
+                payload = payload[:2] + bytes([int(env['OF_NPC_EOBJ_BYTE2'])]) + payload[3:]
             self.c.ipc(name, payload, opcode=op, src=aid)
             self.L('SPAWN %s %r base %s instance %s id %#x' % (kind, n.get('name') or n.get('eobjBaseId') or n.get('aetheryteId'), n.get('enpcBaseId', '-'), n['instanceId'], aid))
         for kind, why, n in res.skipped:
@@ -848,6 +907,8 @@ class BridgeConn(e3.E3):
             self._conditions_release('after EventFinish %s' % step.finished)
         if was_quest_hold and not quest_hold and not self.__dict__.get('duty_intro'):
             self._scene_hold(False, 'quest cutscene finished/aborted')
+        if oex is not None and oex.on():           # E26-cutflags: ask the host to hold the opening exit until this event is finished
+            oex.tag_rules(step)
         for r in step.rules:
             self.link.send(**r)
         for n in step.notes:
@@ -866,6 +927,15 @@ class BridgeConn(e3.E3):
         if step.rules and self.evflow is not None:
             # E14 Bug B safety net: a session that never gets its rules answer is finished after RULES_WAIT_S
             tm = threading.Timer(evf.RULES_WAIT_S + 0.5, self._events_expire); tm.daemon = True; tm.start()
+        if getattr(step, 'intro_release_s', None) is not None:     # E26-fix (set only by intro_tour.on_yield with OF_QUEST_INTRO=1): release a yielded trade session
+            tm = threading.Timer(step.intro_release_s + 0.5, self._events_expire); tm.daemon = True; tm.start()
+        if oex is not None and oex.on():           # E26-cutflags: the accept event is closed -> tell the host it may move the character
+            oex.after_step(self)
+
+    def r_opening_exit(self, m):
+        # E26-cutflags: sent only by a host with OF_OPENING_EXIT=1, and only after this front asked for it (opening_exit.tag_rules)
+        if oex is not None:
+            oex.on_host(self, m)
 
     def _events_expire(self):
         with self.lock:
@@ -874,6 +944,10 @@ class BridgeConn(e3.E3):
 
     def _events_client(self, op, p):
         """Every client packet passes here; EventFlow.on_client returns None for non-event packets."""
+        if spr is not None and spr.on():           # E26-testplay: log-only tap (OF_SCENE_PROBE=1), never consumes the packet
+            spr.tap(self, op, p)
+        if rwp is not None and op == rwp.C_TALK and rwp.on():      # E26-ranges: door click -> room-warp to the rules host; the answer below is unchanged
+            rwp.on_client(self, op, p)
         if self.evflow is None and evf is not None and self.in_world and not self.zoning:
             # E14 Bug B safety net: no flow for this territory (no placement file, OF_EVENTS=0, quest-sync not answered yet): a client event
             # start would otherwise stay unanswered and the player locked. Answer it with start + finish.
@@ -890,6 +964,10 @@ class BridgeConn(e3.E3):
         if op == e3.C_TRIGGER and len(p) >= 2 and self._travel_on() and tfl is not None and struct.unpack_from('<H', p, 0)[0] == tpk.CT_TELEPORT_QUERY:
             return   # E15: CT 202 goes to the travel lane (ACS 203 only after the rules checked attune/gil), not to EventFlow.on_teleport
         with self.lock:
+            if qtr is not None and qtr.enabled():  # E26-testplay: trial guard (an empty return of a trial YesNo scene is not a Yes)
+                qtr.before_client(self, op, p)
+            if rgf is not None and op in rgf.OPS and rgf.on():     # E26-ranges: 434/364 -> rules op only; the safety-net answer below is unchanged
+                rgf.on_client(self, op, p)
             try:
                 step = self.evflow.on_client(op, p)
             except Exception:
@@ -903,6 +981,8 @@ class BridgeConn(e3.E3):
         if self.evflow is None:
             return
         self._events_apply(self.evflow.on_rules(m))
+        if qtr is not None and qtr.enabled():      # E26-testplay: trial after-step move (after the EventFinish release)
+            qtr.after_rules(self, m)
         if m.get('type') in ('quest-result', 'quest-update'):
             self._events_spawn()           # quest-gated NPCs that became visible (NPCs that should vanish are not despawned: gap)
         if m.get('type') == 'quest-result' and m.get('completeFlag') and self.link is not None:
@@ -999,6 +1079,8 @@ class BridgeConn(e3.E3):
             return self._flight_test(cmd)
         if cmd.split()[0] == 'travel' and len(cmd.split()) >= 2 and cmd.split()[1] in ('teleport', 'mount', 'dismount', 'seat', 'alight', 'state', 'walkto', 'aethernet', 'evpair', 'cond', 'evmenu', 'evfinish', 'evscene', 'evtalk', 'evreturn', 'setpos', 'evopen'):
             return self._travel_test(cmd)
+        if spr is not None and spr.on() and cmd.split()[0] == 'scenetest':     # E26-testplay TEST AID (OF_SCENE_PROBE=1)
+            return spr.command(self, cmd, why)
         self.L('CMD %s (%s) -> rules' % (cmd, why))
         if self.link:
             self.link.send(type='command', name=cmd)
@@ -1923,7 +2005,8 @@ class BridgeConn(e3.E3):
             # the server's answer; without it the emote does not play)
             self.send('ActorControlTarget', e3.p_act(290, emote, 0, p3, 0, target=tgt or INVALID), src=self.player)
             if self.link:
-                self.link.send(type='emote', emote=emote, target=self.rules_id(tgt & 0xFFFFFFFF) if tgt else None)
+                self.link.send(type='emote', emote=emote, target=stn.emote_target(self, tgt) if stn is not None and stn.on('emote')   # E26-stations
+                               else self.rules_id(tgt & 0xFFFFFFFF) if tgt else None)
         elif cmd == self.CT_WEAPON:
             self.L('CT1 weapon %s (client-local; no reply)' % p1)
         elif cmd in self.CT_QUIET:
@@ -2290,6 +2373,8 @@ class BridgeConn(e3.E3):
         if refresh and os.environ.get('OF_CLASSINFO_REFRESH', '1') != '0':
             self._refresh_class_info('after quest-state #%d (503 resent)' % self.quest_states)      # E19 world task 4
         self._events_spawn()
+        if rwp is not None and rwp.spawn_on():     # E26-ranges: OF_ROOM_WARP_SPAWN=1 only (door EObjs, in case the client does not place them)
+            rwp.spawn_doors(self)
 
     def r_quest_result(self, m):
         self._events_rules(m)
@@ -2325,6 +2410,7 @@ class BridgeConn(e3.E3):
         if not self._duty_on():
             return self.r_unknown(m)
         self.L('DUTY result %s' % json.dumps(m, ensure_ascii=False)[:400])
+        if dwr is not None and dwr.on_result(self, m): return   # E26-duty: Duty Finder results (ctx 0x4446) with the finder token
         if m.get('action') == 'enter' and m.get('accepted', True):
             z = self.duty_enter_zone(m)
             if z is not None:
@@ -2349,6 +2435,7 @@ class BridgeConn(e3.E3):
                                                                       k.payload.hex(), k.label, why))
 
     def _duty_zone_in(self, z):
+        if dwr is not None: dwr.pre_zone(self, z)   # E26-duty spawnid (never raises)
         self.zone_change(z)
         with self.lock:
             if ddr is None or not self._duty_on():
@@ -2362,6 +2449,7 @@ class BridgeConn(e3.E3):
             self.L('DIRECTOR begin %s' % st.describe())
             if st.row <= 0:
                 self.L('DIRECTOR no InstanceContent row for cfc %d: ACS 100 not sent' % st.cfc); return
+            if dwr is not None and dwr.defer_init(self, st): return   # E26-duty acs-late: sent after the duty PlayerSpawn instead
             self._dsend(st.init(), 'after the instance InitZone (the client queues it until the map is ready: MEASURED-STATIC)')
 
     def _duty_client_trigger(self, p):
@@ -2404,7 +2492,7 @@ class BridgeConn(e3.E3):
                                 self.L('DIRECTOR commence before any CT 801 (DirectorVars not sent yet)')
                             self._dsend(st.commence(), 'client FinishZoning in the instance')
             elif cmd == ddr.CT_LEAVE_DUTY and self.link is not None:
-                # MEASURED-STATIC 0xb570e0 sends CT 819 from the client's own Leave Duty; p1 meaning UNKNOWN. Same rules op as the test aid.
+                # MEASURED-STATIC 0xb570e0 sends CT 819 from the client's own Leave Duty; p1 = forced, the UI confirm sends 0 (work/e26/ref/duty.md). Same rules op as the test aid.
                 self.L('DIRECTOR client CT 819 -> rules duty-op leave')
                 self.link.send(type='duty-op', ctx=0, op='leave', mode='alone')
 
@@ -3163,6 +3251,7 @@ class BridgeConn(e3.E3):
         self.status_lists.pop(m['id'], None); self.status_sent.pop(m['id'], None)
         for k in ('hp_q', 'death_q', 'hit_at'):      # E24 timing: nothing held for a removed actor
             self.__dict__.get(k, {}).pop(m['id'], None)
+        self.__dict__.get('ht', {}).pop(m['id'], None)      # E26-hittiming state (absent when off); own line, outside the context of Codex's pending fifo-gauge hunk
 
     def r_move(self, m):
         a = self.actors.get(m['id'])
@@ -3211,7 +3300,7 @@ class BridgeConn(e3.E3):
         q = self.__dict__.setdefault('hp_q', {})
         held = q.get(rid)
         if HIT_DELAY_S > 0 and (m.get('reason') == 'effect' or held):
-            due = now + (HIT_DELAY_S if m.get('reason') == 'effect' else 0.0)
+            due = now + ((ht.hp_due_delay(self, m, HIT_DELAY_S) if ht.ACTIVE else HIT_DELAY_S) if m.get('reason') == 'effect' else 0.0)
             if held:
                 due = max(due, held[-1][0])
             q.setdefault(rid, []).append((due, m))
@@ -3242,7 +3331,7 @@ class BridgeConn(e3.E3):
                 q.pop(rid, None)
             else:      # a timer may fire a little early, or the due was pushed (_push_hp): come back at the next due
                 threading.Timer(max(0.0, items[0][0] - now) + 0.001, self._hp_release, args=(rid,)).start()
-            hit_due = self.__dict__.get('hit_at', {}).get(rid, 0.0) + HIT_DELAY_S
+            hit_due = ht.fall_due(self, rid, HIT_DELAY_S) if ht.ON else self.__dict__.get('hit_at', {}).get(rid, 0.0) + HIT_DELAY_S
             for d in list(self.__dict__.get('death_q', {}).get(rid, [])):
                 if not items and hit_due <= now + 0.002:
                     self.death_q[rid].remove(d); self._apply_death(d)
@@ -3280,6 +3369,7 @@ class BridgeConn(e3.E3):
                 self.player_hp_max = m['hpMax']
             if m.get('mpMax'):
                 self.player_mp_max = m['mpMax']
+            if ht.RESULT: ht.result(self, m)
             self.send('UpdateHpMpTp', e3.p_update_hp(m['hp'], m.get('mp', 0)), src=self.player)
             return
         a = self.actors.get(m['id'])
@@ -3290,6 +3380,7 @@ class BridgeConn(e3.E3):
                 if m.get('hpMax', a['hp_max']) != a['hp_max'] or m.get('mpMax', a['mp_max']) != a['mp_max']:
                     a['hp_max'] = m.get('hpMax', a['hp_max']); a['mp_max'] = m.get('mpMax', a['mp_max'])
                     self._ally_status(a)
+                if ht.RESULT: ht.result(self, m)
                 self.send('UpdateHpMpTp', e3.p_update_hp(m['hp'], a['mp']), src=a['id'])
                 # E15 (lane-jobs 5.3): the party list rows carry their own hp/hpMax (PartyList +0x44/+0x48) and were refreshed only on
                 # party/status messages; refresh them on an ally HP change too, at most every 1.0 s (implementation_choice)
@@ -3298,6 +3389,8 @@ class BridgeConn(e3.E3):
                     self.partylist_hp_at = now
                     self._send_partylist(self.party_ids)
                 return
+            if ht.RESULT and ht.result(self, m) and ht.RESULT == 2:
+                return          # OF_HIT_RESULT=2 diagnostic: the 280 just sent stands in for this monster UpdateHpMpTp
             self.send('UpdateHpMpTp', e3.p_update_hp(m['hp'], 0), src=a['id'])
 
     def _ally_status(self, a):
@@ -3396,11 +3489,11 @@ class BridgeConn(e3.E3):
             if a['kind'] == 'enemy' and m.get('rot') is not None:
                 a['rot'] = float(m['rot'])
                 pos = tuple(m.get('castPos') or a['pos'])
-                self.send('ActorCast', e3.p_actor_cast(act, secs, tgt, a['rot'], pos), src=a['id'])
+                self.send('ActorCast', e3.p_actor_cast(act, ht.bar(self, a, act, secs) if ht.CASTBAR else secs, tgt, a['rot'], pos), src=a['id'])
                 self.L('MOBCAST %r id %#x action %d %.2fs %s at %s rot %.2f -> %#x' % (a.get('name'), a['id'], act, secs, m.get('shape'),
                                                                                    [round(x, 1) for x in pos], a['rot'], tgt))
                 return
-            self.send('ActorCast', e3.p_actor_cast(act, secs, tgt, a['rot'], a['pos']), src=a['id'])
+            self.send('ActorCast', e3.p_actor_cast(act, ht.bar(self, a, act, secs) if ht.CASTBAR else secs, tgt, a['rot'], a['pos']), src=a['id'])
             if a['kind'] == 'ally':
                 self.L('CAST ally %r id %#x action %d %.2fs -> %#x' % (a['name'], a['id'], act, secs, tgt))
                 self._shot('ally-cast-%s-%d' % (a.get('job'), act))
@@ -3767,16 +3860,20 @@ class BridgeConn(e3.E3):
         self._hit_text_only(m)
         self.L('AUTO suppressed -> %s amount %d (client busy %.2f s): floating text from the target instead' % (tgt_rid, amount, now - first))
 
-    def _note_hit(self, m):
+    def _note_hit(self, m, text_only=False):
         """E24 timing: an Effect with an amount went out for target rid now: its HP lands HIT_DELAY_S after this send (not after
         the rules' settlement), and a fall waits for it (r_death)."""
         rid = m.get('target')
         if not rid or HIT_DELAY_S <= 0 or not int(m.get('amount') or 0):
             return
         now = time.time()
-        self.__dict__.setdefault('hit_at', {})[rid] = now
-        self._push_hp(rid, now + HIT_DELAY_S)
-        self.L('HIT %s amount %s instance %s effect sent; HP due +%.2f s' % (rid, m.get('amount'), m.get('instance'), HIT_DELAY_S))
+        if ht.ACTIVE:       # E26-hittiming: per-action landing (OF_HIT_TMB) and the entry an EffectResultBasic answers (OF_HIT_RESULT)
+            d = ht.note(self, m, now, HIT_DELAY_S, text_only, None if text_only else self.global_seq)
+        else:
+            d = HIT_DELAY_S
+            self.__dict__.setdefault('hit_at', {})[rid] = now
+            self._push_hp(rid, now + HIT_DELAY_S)
+        self.L('HIT %s amount %s instance %s effect sent; HP due +%.2f s' % (rid, m.get('amount'), m.get('instance'), d))
 
     def _hit_text_only(self, m):
         """E24 timing: a player Effect that cannot be shown (seq-0 race) still shows its number as floating text from the target
@@ -3785,7 +3882,7 @@ class BridgeConn(e3.E3):
         dst = self.player if m.get('target') == self.rules_player else (self.actors.get(m.get('target')) or {}).get('id')
         if dst and amount > 0:
             self.send('ActorControl', e3.p_actor_control(23, 0, 4 if m.get('heal') else 3, amount), src=dst)
-            self._note_hit(m)
+            self._note_hit(m, True)       # text only: no Effect went out (E26-hittiming keeps HIT_DELAY_S for it)
 
     def _push_hp(self, rid, due):
         """Delay every held HP of rid to at least `due` (keeps order)."""
@@ -3832,7 +3929,7 @@ class BridgeConn(e3.E3):
         rid = m['id']; now = time.time()
         # a monster killed this diff is no longer in the view, so no hp message precedes its death: the hold is also time based
         # (last Effect with an amount to it + HIT_DELAY_S; a pending auto-attack retry counts through _push_hp/_hp_held_until)
-        due = max(self._hp_held_until(rid), self.__dict__.get('hit_at', {}).get(rid, 0.0) + HIT_DELAY_S) if HIT_DELAY_S > 0 else 0.0
+        due = max(self._hp_held_until(rid), ht.fall_due(self, rid, HIT_DELAY_S) if ht.ON else self.__dict__.get('hit_at', {}).get(rid, 0.0) + HIT_DELAY_S) if HIT_DELAY_S > 0 else 0.0
         if due > now:
             self.__dict__.setdefault('death_q', {}).setdefault(rid, []).append(m)
             self.L('DEATH %s held until its lethal hit lands (%.2f s)' % (rid, due - now))
@@ -3853,6 +3950,7 @@ class BridgeConn(e3.E3):
         killer = self.actor_id(m.get('killer'))
         if a:
             a['hp'] = 0
+            if ht.RESULT: ht.result_death(self, m['id'])
             self.send('UpdateHpMpTp', e3.p_update_hp(0), src=a['id'])      # the rules' view drops dead monsters; show the empty bar
             self.send('ActorControl', e3.p_actor_control(6, killer), src=a['id'])
             self.send('ActorControl', e3.p_actor_control(14, 0, 0), src=a['id'])
@@ -4259,10 +4357,11 @@ class BridgeConn(e3.E3):
             if self.__dict__.pop('level_synced', None):
                 self.lift_sync_pending = True        # the sync is lifted after the next zone-in (UpdateClassInfo synced = level)
             self.qslot = None; self.qwait = []; self.held = []; self.status_lists.clear(); self.status_sent.clear()
-            for k in ("hp_q", "death_q", "hit_at"): self.__dict__.get(k, {}).clear()   # E24 timing: zone reset drops held HP/falls
+            for k in ("hp_q", "death_q", "hit_at", "ht"): self.__dict__.get(k, {}).clear()   # E24 timing: zone reset drops held HP/falls
             self._events_reset()
             z = self.c.zs.chara
             z['pos'] = (m['x'], m['y'], m['z']); z['rot'] = m['rot']; self.pos = z['pos']; self.rot = m['rot']
+            if dwr is not None: dwr.zone_chara(self, m)   # E26-duty: director handler in the spawn data for this zone only; finder cleanup
             if m.get('hpMax'):       # E21: the spawn shows the rules' level max HP in towns too (was the 100 placeholder)
                 z['hp'] = int(m['hpMax']); self.player_hp = int(m.get('hp') or m['hpMax'])
             self.a.territory = m['territory']

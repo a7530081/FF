@@ -3716,3 +3716,732 @@ MEASURED-static，全部已存在，沒有新增或修改：data/original-client
 - .NET 第二次執行：16 項全部 exit 0（work/e26/s3/logs/summary-dotnet.txt）。Server 67 項通過、0 失敗（另有既有的 1 項 SKIP：長程劇情走查）；自我測試 95/95（原 91，新增 4 項：關開關連續第二次登入位置相同、再開開關回到 182、已接第一個任務時關開關登入進 130、之後回 182 在交任務 NPC 完成 66130）。
 - .NET 第一次執行：Server.Checks 有 1 項失敗 `story_quest_layer_enemies_spawn_on_their_step_and_their_kills_count`（`Killed 2 quest 銀礦爬蟲, counted 3`；記錄留在 logs/run-Server-run1.log），其餘 66 項通過，自我測試同樣 95/95（logs/run-selftest-run1.log）。該次的 summary 檔被之後的 python 執行覆寫（run-suites.sh 兩種模式共用 summary.txt），各項結果是從 run-*.log 讀回的。未改任何程式碼直接重跑即通過。Server.Checks 不參考 OriginalFront，且自 s2 起 src／tests／data／tools 只有 OriginalFront/Program.cs 有變動（MEASURED-static：檔案時間）。這一項在 work/e26/s1、s2 是 PASS，work 下其他現存的 run-Server.log 也都沒有這項失敗，屬間歇性失敗，原因 OPEN（規則端計了 3 次擊殺，檢查只觀察到 2 隻處於 Dead）。
 - 前端：40 項中 38 項 exit 0（logs/summary-python.txt），失敗的只有 test_store_host.py 與 test_store_overlay.py，與基準相同。test_opening.py 33/33。
+
+## E26-intro
+
+**E26-fix 更正**：商人交道具場景收到 yield 時不再永遠等待（計時結束事件，或在測試輔助開著時當作已交出）。見文末「E26-fix」。
+
+範圍：七個「冒險者入門」（66104／66105／66106 烏爾達哈、65621／65659／65660 格里達尼亞、65644 利姆薩）在開關 `OF_QUEST_INTRO=1`（預設關）之後可以由客戶端接取、分別完成三個目標、報告。**全部只有工程檢查，沒有在客戶端執行過**；代理人沒有啟動遊戲、規則端或前端服務。實機步驟：work/e26/live/intro.md。規格與評審：work/e26/specs/adventurer-intro.md、work/e26/specs/trial-caps.md（評審的更正優先於規格）。
+
+### 做了什麼
+
+- **資料**：data/original-client/quests/intro-tour.json（由 work/e26/tools/build_intro_tour.py 從 data/story/scenes/<id>.json、playable.json、npcs/*.json 產生；`--check` 比對）。每個任務記錄：乙太之光（Aetheryte id、配置 instance、區域、ToDo 計數器）、行會 NPC、商人 NPC、任務道具與其計數器、各場景編號。MEASURED-static：計數器因城市而異——烏爾達哈 乙太之光 UI8BL／行會 UI8AL／商人 UI8BH；格里達尼亞 UI8AL／UI8BH／UI8BL；利姆薩 UI8BL／UI8AL／UI8BH；任務道具數量計數器都是 UI8CH。場景：烏 接受 0→50、乙太之光 [1,2]、行會 [3]、交道具 4→[5]、報告 8；格 0→50、[51,1]、[2]、3→[100]（取消 [99]）、報告 5；利 0→1、[2,3]、[6]、4→[5]、報告 7。
+- **規則端**（新檔 src/Reimagined.Runs/IntroTour.cs、RunService.IntroTour.cs）：
+  - `QuestIntroAccept`：一次有收據的變更（kind `quest-intro-accept`），檢查與一般 accept 相同，接受時同時把道具計數器設為 1；回覆的 op 仍是 `accept`，所以 Program.cs 的 `OpeningExitOnAccept` 照原樣在回覆之後送出開場區→主城換區（只有一個 quest-result）。
+  - `QuestIntroTodo(kind=aetheryte|guild|merchant)`：各自只設自己的計數器；乙太之光必須是該任務的那一座而且已共鳴（`attune-first`／`wrong-aetheryte`），NPC 必須是表裡的那一位（`wrong-npc`），重複（`already-credited`）；道具計數器＝商人完成前 1、完成後 0；三個都完成才把 seq 設成 255 並清空計數器。
+  - 舊的 `talk` 規則對這七個任務是「任何一座乙太之光共鳴過＋任一目標 NPC 就直接到 255」；表掛上之後 `talk` 對這七個任務回 `intro-uses-todo-op`。
+  - 開關在 Bridge 建構時讀進 instance 欄位 `introOn`（與 `openingOn` 相同做法），開啟才載入資料並 `AttachIntroTour`。QuestHost 不讀環境變數，只問 `runs.IntroHandles(q)`。自我測試進入時清掉這個變數、結束時還原，所以不受 shell 影響。
+- **前端**（新檔 work/original-client-run/intro_tour.py）：`install` 在開關開啟時把這七個任務的 `attune` 能力與 seq 1 的 `scenesBlocked` 只在記憶體中拿掉（`SUPPORTED_CAPABILITIES`、`FrontServedCapabilities`、playable.json 都沒改；tools/claude/check_capabilities.py 仍為 4 項一致）。資料檔在第一次需要時才讀；讀不到就不放行。流程：
+  - 接任務：scene 0 → 回傳 1 → 接任務場景 → 場景回傳後才送 `accept`（INFERRED：場景順序來自腳本定義，旗標 0）。
+  - 乙太之光：任務 handler 進來時 `aetheryte-op attune` → 說明場景 → `intro-todo`；若客戶端送的是乙太之光自己的 0x5000x，改為共鳴＋`intro-todo`（略過說明場景）再開一般選單。已共鳴過也照樣計入。
+  - 行會：場景 → `intro-todo`。商人：交道具場景，回傳第一個值 1（去掉任務回傳的兩個尾值之後）＝已交出 → 後續場景 → `intro-todo`；否則播取消場景（只有格里達尼亞有）並結束，狀態不變。
+  - `on_rules` 是獨立分支（`mode == 'intro'` 時不進原本的 quest-result 分支）；`on_yield` 只記錄一行、不回應、session 繼續等（M2 未量）。
+  - 報告（seq 255）完全走原本的流程，本模組不介入。
+- **啟動行**（trial-caps.md 評審後唯一保留的項目）：兩邊各在程序啟動時印一行 `QUEST switches: OF_QUEST_INTRO=… OF_OPENING=… OF_SCENES_NEW=… OF_QUEST_ALLOW_HANDOVER=… OF_QUEST_CUTSCENE_FLAGS=… OF_QUEST_TEST_AID=… OF_QUEST_LOCK_INTERIM=… OF_QUEST_EXP_V0=… OF_NO_QUESTS=… OF_EVENTS=…`（未設為 `-`）。規則端在 Program.Main（自我測試不印），前端在 zone_c.py 的 START 行之後。這是開關關閉時唯一多出來的輸出。trial-caps.md 的通用「試驗能力」機制沒有做（評審認為是空殼）。
+- **備用開關**（都只讀前端、預設關、只在 `OF_QUEST_INTRO=1` 時有作用）：`OF_QUEST_INTRO_FADE_FLAGS=<整數>` 只改「最後一個淡入淡出是淡出」的場景的 EventPlay flags（INFERRED，數值未量）；`OF_QUEST_INTRO_TRADE_AID=1` 是標明的測試輔助，把沒有交出的交道具回傳也當作已交出（任務道具能否由客戶端放入交易視窗是 OPEN，這個開關只為了讓實機場次不卡在商人，不算驗收；不在原始要求內）。兩者的值會印在每次進區的 `intro: OF_QUEST_INTRO=1 serves …` 記錄行。
+
+### 既有檔案的改動（都是受開關保護的掛點）
+
+| 檔案 | 改動 |
+| --- | --- |
+| work/original-client-run/event_flow.py | +17／-1 行：import（失敗則 `intro = None`）、`EventFlow.__init__` 末尾 `install`、`_route_Quest`／`_route_Aetheryte`／`_on_return`／`on_rules`／`on_yield` 各一個 `intro is not None and …` 判斷；`on_rules` 原本的 `if t == 'quest-result'` 變成 `elif`。`SUPPORTED_CAPABILITIES` 區段沒有動 |
+| work/original-client-run/zone_c.py | +4 行：啟動行 |
+| src/Reimagined.OriginalFront/QuestHost.cs | +4 行：`accept`／`intro-todo`／`talk` 三個 `when runs.IntroHandles(q)` 分支（放在原分支之前） |
+| src/Reimagined.OriginalFront/Program.cs | +16 行：Main 的啟動行、`introOn` 欄位、`Bridge.Load` 掛表、自我測試清除／還原環境變數並呼叫 IntroSelfTest |
+| work/e14/run-suites.sh | 開頭 `unset OF_QUEST_INTRO OF_QUEST_INTRO_FADE_FLAGS OF_QUEST_INTRO_TRADE_AID`；專案清單加 IntroTour；加一行執行 |
+
+沒有改：ClientQuests.cs、tests/Reimagined.Quests.Checks/Program.cs、test_event_flow.py、test_scene_flow.py、scene_flow.py、work/codex。
+
+### 檢查
+
+工程檢查（work/e26/w-intro，`sh work/e14/run-suites.sh work/e26/w-intro all`）：
+
+| 檢查 | 結果 |
+| --- | --- |
+| work/original-client-run/test_intro_tour.py（新） | 62/62 |
+| tests/Reimagined.IntroTour.Checks（新，已登記在 run-suites.sh） | 14/14 |
+| OriginalFront 自我測試（新增 8 項，IntroSelfTest.cs：Bridge 層的接任務＋開場區換區只有一個 quest-result 與一次換區、三個目標、報告、下一站被等級擋住） | 103/103（原 95） |
+| tools/claude/check_capabilities.py | 4 項一致，未變 |
+| work/e26/tools/build_intro_tour.py --check | up to date |
+| .NET 全部 | 17 項全部 exit 0（Combat、Runs、JobEngine、JobQuests、Domain、Server、golden、rotation、roles、starters、Items、Quests、Travel、Duty、Store、IntroTour、selftest） |
+| 前端全部 | 41 項中 39 項 exit 0；失敗的只有 test_store_host.py（1 項）與 test_store_overlay.py（2 項），失敗的檢查名稱與 work/e26/s4 相同（視窗跟隨／Edge 標題列），與基準相同（這次 test_store_overlay.py 的記錄另有一段 ConnectionResetError 追蹤，s1 也出現過、s2–s4 沒有，屬間歇性，失敗的檢查項目不變）。test_opening.py 33/33、test_event_flow.py 67/67 |
+
+沒有執行 tools/job_audit/check_enemy_names.py：沒有改動怪物生成來源。
+
+關閉等同的證明：
+- 前端：開關未設時，對三個城市各一個任務重播「未發放的接任務、seq 1 的行會／商人／乙太之光（兩種 handler）、yield、報告」加上一個非入門任務的接取與報告，比較「模組存在」與「`event_flow.intro = None`」兩種情況的封包（逐位元組）、規則訊息、記錄與結束事件：OF_SCENES_NEW=1 模式 133 項、預設模式 121 項，完全相同。另有子程序檢查：只設 `OF_QUEST_INTRO=1` 並 import，不會讀資料檔、能力字面值不變。
+- 規則端：沒掛表的 RunService 與「掛了又卸下」的 RunService，經 QuestHost 對 accept／talk／hand-over／intro-todo 的 JSON 回覆逐字相同（`intro-todo` → `unknown-op`，accept 的 vars 全 0）。自我測試在 shell 匯出 `OF_QUEST_INTRO=1` 的情況下仍全數通過。
+- 整套測試是在呼叫端 shell 匯出 `OF_QUEST_INTRO=1` 的情況下執行的（run-suites.sh 自己 unset）。
+
+### 接下來的站（靜態檢查＋規則端量測）
+
+| 站 | 任務 | 等級 | 前置 | 能力 | 入門任務之後被什麼擋住 |
+| --- | --- | --- | --- | --- | --- |
+| 烏 3 | 66131 前往烏爾達哈調車庫 | 4 | 66104／66105／66106 任一 | 無 | **等級**：66130＋入門任務之後是等級 3、金幣 210（規則端實測，自我測試與 IntroTour 檢查；accept 回 `level`）。升到 4 即可接；發任務的是 130 的莫莫蒂（standing） |
+| 格 3 | 65564 前往烤餅練兵所 | 4 | 65621／65659／65660 任一 | 無 | 等級（同上，LNC 實測等級 3）。另外發任務的 132 繆恩 1000100 是任務圖層 NPC（quest-gated）：預設不由伺服器生成，客戶端是否自己顯示是 OPEN |
+| 利 3 | 65998 前往盛夏農莊 | 4 | 65644／65645 任一 | 無 | **上游**：65644 需要 65643，而 65643 不在 playable.json；65645 也未列入。等級同樣要 4 |
+| 烏 4 | 66207 | — | — | — | 不在 playable.json |
+| 格 4 | 65737 傭兵之道 | 4 | 65564 | 無 | 任務腳本裡有 `checkEquippedItemLevel`（裝備品級檢查，在客戶端場景內判斷；門檻與部位未解讀，INFERRED 為五個防具部位品級 5）。規則端不檢查。旁邊的商店 262227（@148「購買戰鬥防具」）有五個部位的全職業品級 5 防具，最便宜一套 588 金幣；到這一站的任務獎勵累計 210＋127＝337 金幣（MEASURED-static：playable.json rewards），不夠買整套，要靠打怪掉落的金幣或裝備。起始裝備是否已達門檻：OPEN |
+| 利 4 | 65999 猛者的風度 | 4 | 65998 | 無 | 同上（商店 262292 @134，588 金幣；65998 的金幣獎勵是 0，累計 210） |
+
+### 已知缺口
+
+- 交道具（NpcTrade）回傳的載體與形狀未量（M2）：若走 yield，前端只記錄、視窗不會被回應。
+- 任務道具：只設了計數器 UI8CH，沒有送任何道具容器封包；客戶端是否顯示道具、能否放入交易視窗是 OPEN。
+- 本模組播的長場景走舊的場景清單路徑：flags 0、沒有世界暫停與過場旗標；「最後是淡出」的場景結束後畫面是否恢復是 OPEN（M3）。報告場景同樣以淡出結束，走原本流程，旗標重試不涵蓋。
+- 沒有共鳴的詠唱條與 EventNotice；乙太之光走 0x5000x 時略過說明場景。
+- 接任務場景會在規則端確認前播出任務接受的演出；若規則端之後拒絕，畫面與狀態會不一致（已先用 `_available` 擋掉等級／前置／職業）。
+- 開關關閉時，停在 seq 1 的角色無法推進（前端回 `nothing to do`），再開即可；規則端的舊 `talk` 規則在關閉時仍是原樣。
+- 65645（巴術士變體）與 65643 未列入，利姆薩這條線在遊戲中到不了；65644 的檢查用測試用的前置授予。
+- seq 1 在開場區再找發任務者時腳本有一段場景，未提供（直接結束）。
+- 格里達尼亞的報告 NPC 是任務圖層（見上表）。
+
+## E26-testplay
+
+**E26-fix 更正**：65643 升降梯的移動改由規則端執行並存檔（前端送指令 `trial move 65643`）。見文末「E26-fix」。
+
+範圍：(A) 受控的「場景試播」測試輔助，開關 `OF_SCENE_PROBE=1`（預設關，只讀前端）；(B) 利姆薩第一個任務 65643「歡迎來到海洋之都」只在開關 `OF_QUEST_TRIAL=65643`（預設關，前端與規則端都要）之下以**試驗**身分發出，中段場景順序標為 INFERRED。**全部只有工程檢查，沒有在客戶端執行過**；代理人沒有啟動遊戲、規則端或前端服務。實機步驟：work/e26/live/testplay.md。規格與評審：work/e26/specs/limsa-65643-testplay.md（評審的更正優先於規格）。
+
+### 做了什麼
+
+**(A) 場景試播（新檔 work/original-client-run/scene_probe.py）**
+
+- 指令 `scenetest`，由 /say 或控制檔輸入：
+  - `scenetest play <handler｜任務編號> <scene[,scene…]> [flags=…] [target=<ENpcBase｜0x物件 id｜player>] [type=<事件類型>] [hold]`：EventStart＋第一個 EventPlay；客戶端每個回傳播下一個；最後一個 EventFinish。有事件開啟時拒絕。ENpcBase 會換成客戶端自己的配置 instance（instanceId｜1<<32，E19 MEASURED）；本區沒有配置的 base 直接拒絕，不猜。`hold` 在試播期間暫停規則端世界（`scene on/off`），試播結束後的下一個客戶端封包或 `scenetest finish` 釋放。
+  - `scenetest journal <任務> <seq> [slot]`／`journal clear [slot]`：只送 UpdateQuest 718（預設第 29 格），規則端不知道；任務真的在進行中、或該格被規則端的任務佔用時拒絕。
+  - `scenetest goto <x> <y> <z> [rot]`：ActorSetPos（與 `travel setpos` 同一個封包）。`scenetest finish [all]`、`scenetest status`。
+- 試播的 session 種類是 TESTAID，**不會送任何規則端操作**：試播報酬或接受場景不改變任務狀態。
+- 記錄：開關開啟時，客戶端**每一個**事件開始（Talk 與範圍／進區等）、場景回傳、yield 都記一行 `SCENEPROBE …`，含去掉任務尾值之前的原始參數、狀態位元、距離 EventPlay 的秒數；事件開始會標出目標是哪個 NPC 或事件物件（含無名的 EVT_OP_ONLY_BOX 物件）。只記錄，不吃掉也不改封包；整段包在 try/except 裡。規格裡的 scene-probe.jsonl 沒有做（前端沒有公開記錄資料夾），只寫前端記錄。
+- 「關閉時不可能觸發」的精確範圍：`scenetest` 這個字只有本模組認得；bridge_front.py 的三個入口（聊天、控制檔、封包記錄）都先判斷 `spr is not None and spr.on()`，模組的 `command()`／`tap()` 再判斷一次；開關每次呼叫都讀環境變數。關閉時聊天行被丟掉（與任何不認得的聊天相同）、控制檔的行照舊當成不認得的指令轉給規則端。**既有的 `travel evscene／evtalk／evopen／evreturn／evfinish` 是另一條早就存在、只走控制檔、沒有開發開關的路徑，本次沒有改動**（評審指出的但書）。
+
+**(B) 65643 試驗**
+
+- 資料（產生器 work/e26/tools/build_quest_trial.py，`--check` 比對；只讀專案內檔案，只寫 `data/original-client/quests/trial/`）：
+  - `trial/65643.json`：definitions-e25d.json 的 65643 物件（以 questId 查），去掉 `gates`、補上 `needsTestGrant`／`order`／`prerequisitesInList`，鍵集合與 playable.json 的 66130 相同，另加 `trial` 區塊（開關名、`order: INFERRED`、來源、未驗證項目、after-step）。seq 1 只留古雷海法爾 scene 5（confidence `reference`）；seq 255 巴德龍 scene 11→12（`reference`），古雷海法爾 scene 13 維持不完成步驟。`capabilities: ["cutscene"]`。
+  - `trial/scenes/65643.json`：scenes/65643.json 的副本，場景記錄不變；兩個事件物件的互動移到 `unverifiedEobj`；scene 5 加上 `trialRequireYes`。
+  - **playable.json、scenes/65643.json、build_scenes.py 的 OVERRIDES 都沒有改**（三個既有檢查斷言 65643 不在產生的資料裡，照樣通過）。
+- 前端（新檔 work/original-client-run/quest_trial.py）：
+  - `apply`：在 `_events_build` 載入計畫之後，把試驗任務加進記憶體裡的計畫；沒有 `OF_SCENES_NEW=1` 時拒絕並記一行。`QuestPlans.load` 與 `SceneDocs` 本身不讀試驗資料夾。
+  - `scene_docs`：試驗編號讀 `trial/scenes/<id>.json`，其他任務照舊。
+  - `before_client`（防護，評審指出的風險）：scene 5 是「乘坐／不乘坐」。SceneRun 對 talk 場景的**空回傳**會推進步驟；防護在流程處理回傳之前，把這次 run 的互動換成一份 `completesStep=False` 的副本（快取的場景圖不動），並記 `TRIAL guard …`。有檢查證明：拿掉防護時同一個空回傳會送出 `quest-op talk`。
+  - `after_rules`：規則端接受 `talk`、且回覆的 entry 到達 seq 255 時，在 EventFinish 之後以 ActorSetPos 把角色放到 PopRange 4127803（10.234, 40.000, 14.455）。
+- 規則端（新檔 src/Reimagined.OriginalFront/QuestTrial.cs）：`Resolve` 在有試驗編號時，把 playable.json 加上試驗任務寫成 `<StateDir>/quest-trial/playable.json`（每次啟動重寫，quest-exp.json 複製在旁邊），規則端載入這一份；沒有編號時回傳原路徑、不寫檔、不輸出。環境變數只在 `Program.Main` 讀一次，經 `Bridge.QuestTrialIds`（init 屬性，預設空）傳入，所以自我測試建立的 Bridge 不受 shell 影響，也不必在自我測試裡清變數。
+
+### 標記
+
+| 項目 | 標記 |
+| --- | --- |
+| 場景內容、NPC id 與名稱（利斯弗洛／古雷海法爾／巴德龍，取自 npcs/181.json）、scene 5 與 13 步驟相同、PopRange 4127803 的位置（與本機 markers.json 比對） | MEASURED-static |
+| seq 1＝古雷海法爾 scene 5、seq 255＝巴德龍 scene 11→12 的順序（參考等級：SapphireServer 3.3 ManSea001 onTalk，只當文字讀） | INFERRED |
+| scene 11 由誰觸發（產生器：seq 1 的事件物件 2001680；參考：seq 255 的巴德龍）。**實機 11→12 播放成功也不能解決**，只有「客戶端在 seq 1 對事件物件送出事件開始」能反駁 | INFERRED |
+| 乘坐＝回傳第一個值 1；空回傳不算乘坐（試驗防護） | INFERRED |
+| 升降梯以原地 ActorSetPos 移動（參考實作是對 181 的換區請求） | INFERRED／OPEN |
+| 不乘坐的回傳形狀；scene 1 淡出後畫面；scene 11 的旗標；開場封閉範圍是否把角色拉回；不在日誌裡的任務場景是否回 status 0x40 | OPEN |
+| 試播的封包配置沿用既有建構函式（EventStart／EventPlay／EventFinish／UpdateQuest）；`flags` 的各個數值（0x2、0xC01、0xC02…）來自參考資料 | INFERRED，待實機 |
+
+### 既有檔案的改動（都是受開關保護的掛點）
+
+| 檔案 | 改動 |
+| --- | --- |
+| work/original-client-run/bridge_front.py | +22 行：兩個 import（失敗則 `qtr`／`spr` 為 None）；聊天鏈最後多一個 `elif`（scenetest）；`_events_build` 兩處（`qtr.apply`、`qtr.scene_docs`）；`_events_client` 開頭 `spr.tap`、`on_client` 之前 `qtr.before_client`；`_events_rules` 一處 `qtr.after_rules`；`command()` 轉給規則端之前一處（scenetest）。每一處都先判斷模組存在與開關 |
+| src/Reimagined.OriginalFront/Program.cs | 3 處共 +4／-1 行：Main 建立 Bridge 時帶入 `QuestTrialIds`；Bridge 多一個 init 屬性；`Load` 在 `questData` 之後一行 `if (QuestTrialIds.Count > 0) …Resolve(…)` |
+| work/e14/run-suites.sh | `unset OF_QUEST_TRIAL OF_SCENE_PROBE`；專案清單加 QuestTrial；加一行執行 |
+
+沒有改：ClientQuests.cs、tests/Reimagined.Quests.Checks/Program.cs、test_event_flow.py、test_scene_flow.py、scene_flow.py、event_flow.py（含 `SUPPORTED_CAPABILITIES`）、`FrontServedCapabilities`、intro 階段的檔案、work/codex。
+
+### 檢查
+
+工程檢查（`sh work/e14/run-suites.sh work/e26/w-testplay all`，在呼叫端 shell 匯出 `OF_QUEST_TRIAL=65643 OF_SCENE_PROBE=1` 的情況下執行，run-suites.sh 自己 unset）：
+
+| 檢查 | 結果 |
+| --- | --- |
+| work/original-client-run/test_scene_probe.py（新） | 55/55 |
+| work/original-client-run/test_quest_trial.py（新） | 58/58 |
+| tests/Reimagined.QuestTrial.Checks（新，已登記在 run-suites.sh） | 13/13 |
+| work/e26/tools/build_quest_trial.py --check | 兩個檔案 up to date |
+| tools/claude/check_capabilities.py | 4 項一致，未變 |
+| OriginalFront 自我測試 | 103/103（未變；沒有新增自我測試，Bridge 不讀這個開關）。另以 `OF_QUEST_TRIAL=65643 OF_SCENE_PROBE=1` 匯出的情況直接執行同一個自我測試：103/103，輸出沒有任何 `QUEST TRIAL` 行（work/e26/w-testplay/logs/run-selftest-trial-env.log） |
+| .NET 全部 | 18 項中 17 項 exit 0（Combat、JobEngine、JobQuests、Domain、Server、golden、rotation、roles、starters、Items、Quests、Travel、Duty、Store、IntroTour、QuestTrial、selftest）。**Runs 在這次整套執行中 exit 1**：36/37，失敗的是 `deferred_writer_survives_process_kills_mid_write_and_replays_operations_once`（以計時砍子程序的存檔檢查；本階段沒有改 Reimagined.Runs 或它的測試）。同一個建置單獨重跑兩次都是 37/37（work/e26/w-testplay/logs/run-Runs-rerun1.log、rerun2.log）；同一項在 work/e25b/suites、work/e25d/suites、suites2 的記錄裡也失敗過，判斷為與機器負載有關的間歇性失敗，不是本次改動造成 |
+| 前端全部 | 43 項中 41 項 exit 0；失敗的只有 test_store_host.py（1 項）與 test_store_overlay.py（2 項），失敗的檢查名稱與 work/e26/w-intro 相同（視窗跟隨／Edge 標題列），與基準相同。test_intro_tour.py 62/62、test_opening.py 33/33、test_event_flow.py 67/67、test_scene_flow.py 61/61、test_event_hooks.py 23/23 |
+
+沒有執行 tools/job_audit/check_enemy_names.py：沒有改動怪物生成來源。
+
+關閉等同的證明：
+- 前端：兩個開關都未設時，重播客戶端流程（test_scene_probe.py：控制檔的 scenetest 行、聊天的 scenetest 行（走真的 `on_client_ipc`）、對利斯弗洛的 65643 對話與回傳、DefaultTalk、一個多餘的回傳；test_quest_trial.py：65643 對話與回傳、DefaultTalk、65644 對話、一個 65643 的 `quest-result`），比較「模組存在」與「`bridge_front.spr = qtr = None`」兩種情況的封包（逐位元組）、規則訊息與記錄行，完全相同（前者一組；後者在 OF_SCENES_NEW=1 與預設模式各一組）。另外：只設 `OF_QUEST_TRIAL` 時 `QuestPlans.load` 沒有 65643、`SceneDocs.get(65643)` 仍是產生的場景圖；playable.json 與 scenes/65643.json 的雜湊在測試前後相同。
+- 規則端：沒有編號時 `Resolve` 回傳原路徑、不寫檔、不輸出；只設環境變數而不傳編號也一樣；合併清單對 playable.json 的每個任務定義與 `Reachable` 結果相同，別名相同；`QuestLockInterimList` 相同（65643 不擋任何技能）。Program.cs 只有 Main 一處讀環境變數（檢查以原始碼計數）。
+
+規則端走查（QuestTrial.Checks，斧術士與巴術士各一次）：沒有開關時 accept 回 `unknown-quest`；有合併清單時 接任務（利斯弗洛）→ seq 1 → talk 古雷海法爾 → seq 255（seq 1 殘留的 `targetEobj` 不擋步驟）→ 巴德龍 complete，103 金幣只入帳一次；錯的 NPC、重複操作都被拒絕；65644 仍不可達。用開關接了任務的存檔拿到沒有開關的規則端：任務留在記錄裡，`talk` 回 `unknown-quest`。
+
+前端走查（test_quest_trial.py，客戶端回傳與規則端回覆都是合成的）：接任務 0→1→2、一個 EventFinish；seq 1 不乘坐（[0]）、空回傳、無參數、非零狀態都不推進；乘坐 → `quest-op talk` → 規則端接受後先 EventFinish 再 ActorSetPos；規則端拒絕時不移動；seq 255 scene 11（旗標取自既有的 `OF_QUEST_CUTSCENE_FLAGS`）→ 12 → `complete`；之後 65644 回 `not available`。
+
+### 已知缺口
+
+- 以上順序與移動方式全部未經實機；實機要先做試播（A 場）再做試驗（B 場），A 場的 scene 5 回傳值決定 B 場 seq 1 是否可信。
+- 完成 65643 後接不到 65644（`attune`，屬 E26-intro 的開關；`OF_QUEST_INTRO=1` 與 `OF_QUEST_TRIAL` 一起開的組合沒有任何檢查，實機步驟要求先清掉前者；65645 未列入），角色留在 181。
+- seq 255 的升降梯（scene 13）沒有提供；從上層掉下去只能用 `scenetest goto`。
+- 兩個事件物件（2001679／2001680）沒有處理；seq 1 的 `targetEobj` 留在試驗資料裡（規則端不受影響）。
+- scene 1 以 flags 0 播放（結尾淡出）；`OF_QUEST_CUTSCENE_FLAGS` 只接受 0 或 0xC01，若實機顯示 scene 11 需要 0xC02，要另外加每場景旗標。
+- ActorSetPos 之後規則端要等客戶端下一次移動才知道新位置。
+- 試驗任務會寫進存檔；關掉開關後接了沒交的角色推不動該任務（再開即可）。請用測試角色與存檔副本。
+- 試播的 `hold` 是在「試播結束後的下一個客戶端封包」才釋放，不是同一瞬間；試播 session 沒有逾時，卡住時用 `scenetest finish` 或重登。
+- 既有的 `travel ev*` 控制檔輔助沒有開發開關（本次未動）。
+
+## E26-cutflags
+
+範圍：(A) 任務場景的 EventPlay 旗標改由「每個任務每個場景」的表決定，開關 `OF_QUEST_SCENE_FLAGS`（預設關，只讀前端）；(B) 開場區→主城的換區改到任務自己的 PopRange，並等接任務事件的 EventFinish 送出後才進行，開關 `OF_OPENING_EXIT=1`（預設關，前端與規則端都要，另需 `OF_OPENING=1`）。**全部只有工程檢查，沒有在客戶端執行過**；代理人沒有啟動遊戲、規則端或前端服務。實機步驟：work/e26/live/cutflags.md。規格與評審：work/e26/specs/cutscene-flags-arrival.md（評審的更正優先於規格）。
+
+### A. 每場景過場旗標
+
+- **資料**：data/original-client/quests/scene-flags.json，由 tools/original-client/quests/build_scene_flags.py 產生（`--check` 比對；`tools/original-client/quests/` 是新目錄）。84 列：
+  - class `cutscene` 36 列（30 個任務；MEASURED-static：playable.json 的任務中 scenes/<id>.json 標 `isCutscene` 的全部場景）。11 列的值取自本機 Sapphire 3.3 腳本（來源 `ref-sapphire-3.3`：10 列 0xC02、65575/4 為 0x2C02），25 列沒有腳本，用參考腳本的多數值 0xC02（來源 `ref-majority-default`）。
+  - class `other` 48 列：台服場景不是過場、但 3.3 腳本用了 CONDITION_CUTSCENE 的場景（41 列有值：0xC02 或 0x80C02），以及 7 列 `ref-literal-or-composite`（腳本用數字或 SET_BASE／SET_EOBJ_BASE 組合常數；不帶值、任何模式都不套用）。
+  - 其餘腳本旗標（一般場景上的 HIDE_HOTBAR 298 處、NONE 39 處等）只在檔案的 `informationOnly` 記次數，沒有列、不套用。
+  - `flagBits`：34 個單一位元的名稱→數值，MEASURED-static（台服 7.3 執行檔副本，work/e26/ref/cutscene.md 第 3 節）。與 event_packets.SCENE_FLAGS 既有的 5 個值一致（沒有改 event_packets.py）。
+  - `reachable` 由產生器用前端自己的規則計算（`event_flow.scene_interaction` 逐步驟、逐目標 NPC；預設開關）。36 個過場場景中 29 個播得到，7 個播不到：65575/4、66056/4、66079/4、66899/4、66978/6、66989/14、69418/17（與評審的靜態重算相同）。「冒險者入門」七個任務的 seq 0／1 由 intro_tour.py 接手，表列為播不到並註明那邊的旗標開關是 `OF_QUEST_INTRO_FADE_FLAGS`。
+- **載入**（新檔 work/original-client-run/scene_flag_table.py）：`mode()` 每次呼叫讀環境變數（`1`、`2` 以外一律視為關，不丟例外）；關閉時 `for_interaction` 直接回 None、不開檔。套用條件：`reachable`、值是整數、來源是 `ref-sapphire-3.3` 或 `ref-majority-default`；模式 1 只套 class `cutscene`（29 列），模式 2 再加 class `other` 中來源為 `ref-sapphire-3.3` 的列（共 49 列）。檔案遺失或損壞＝None。
+- **掛點**（work/original-client-run/event_flow.py，+10／-1 行）：`scene_flow` 的 import 旁邊多一個 `try: import scene_flag_table as sft`；`EventFlow._scene_begin` 把 `sft.for_interaction(...)` 的結果傳給 `SceneRun(scene_flags=…)`（scene_flow.py 原本就支援、沒有改），有套用時多記一行 `sceneflags: quest <id> table flags {...}`。`cutscene_flags()` 與它的白名單（0／0xC01）沒有動。bridge_front.py 在建立事件流程時多記一行 `EVENTS sceneflags: OF_QUEST_SCENE_FLAGS=<n> applies <k> of 84 table rows …`（只在開關開啟時）。
+- **優先順序**：有套用的列蓋過 `OF_QUEST_CUTSCENE_FLAGS`（scene_flow.SceneRun._play 的既有行為）；沒有套用的過場場景仍用 `OF_QUEST_CUTSCENE_FLAGS`。因此 test_codex_cutscene.py（斷言 66130/4 送 0 或 0xC01）在 shell 設了 `OF_QUEST_SCENE_FLAGS` 時會不成立，這是設計結果；run-suites.sh 開頭已 unset。
+
+### B. 開場區離開：抵達點與時機
+
+先說與規格不同的地方（依評審與 E26-intro 的現況）：
+
+- **沒有在 `_scene_begin` 加 scene 50 的掛點**。規格寫作時「冒險者入門」還不能接；E26-intro 之後，這七個任務只在 `OF_QUEST_INTRO=1` 時發出，由 intro_tour.py 播 scene 0 →（接受）→ 接任務場景（烏、格 50；利 1）→ 場景回傳後才送 accept。不開 intro 時任務帶 `attune`、不會發出。所以 SceneRun 上的 scene 50 追加在任何設定下都走不到，沒有做；評審指出的第 1 個缺陷（掛點讓 test_codex_cutscene.py 失敗）也就不存在。event_flow.py 沒有任何開場離開的掛點（test_opening_exit.py 有檢查）。
+- 評審第 3 點（65644 的 scene 1 會被接任務當下的換區切斷）：只發生在「accept 在 scene 0 回傳時送出」的路徑；E26-intro 的路徑是 scene 1 回傳後才送 accept，而不開 intro 時 65644 不會發出，所以目前從客戶端走不到這個衝突。E26-opening 的行為（開關關）沒有改。
+- 評審第 2 點（7 個播不到）與第 4 點（兩邊開關不一致）見下。
+
+做了什麼：
+
+- **資料**：data/original-client/opening/exits.json，由 tools/original-client/opening/build_opening_exits.py 產生（`--check`）。列的選取與 `OpeningRules.ExitCity` 相同（發任務者在開場區、交任務者在同一套場景的主城），沒有手寫任務編號；只記編號，不記座標與面向。
+  - 66104／66105／66106：182→130，PopRange 4110794，`afterAcceptScene` 50。65621／65659／65660：183→132，PopRange 2280858，50。MEASURED-static：任務 Lua 的 `POPRANGE0`、`TERRITORYTYPE0`、`SEQ_0_ACTOR0_LQ` 定義。INFERRED：伺服器在接任務場景後把角色移到 `POPRANGE0`（沒有任何場景步驟引用這些定義）。
+  - 65644：181→128，PopRange 4127823，標 `INFERRED candidate (layer QST_ManSea002_001)`：任務 Lua 沒有這類定義，取主城場景中「以任務腳本命名的圖層」上唯一的 PopRange。哪一步用它、利姆薩接任務時是否換區，都不知道。
+  - 規則端從主城地圖的 PopRange 解出位置與面向（Territories.cs：面向＝atan2(m8, m10)，不是 rotation[1]）。MEASURED-static：4110794＝(22.201, 7.000, -82.878) 面向 -0.2569；2280858＝(28.854, -8.000, 115.084) 面向 -1.5686；4127823＝(14.826, 40.145, -4.458) 面向 1.9067。
+- **規則端**（新檔 src/Reimagined.OriginalFront/OpeningExit.cs；狀態、解點、登入修復都在這個檔）：
+  - 開關讀進 Bridge 的 instance 欄位（`openingExit`，`OF_OPENING=1` 且 `OF_OPENING_EXIT=1` 才建立），不放 static。
+  - 抵達點：有列、主城相符、PopRange 在地圖裡 → PopRange 的位置與面向；否則維持 E26-opening 的「同一座標」。
+  - 時機：只有當**前端在那一次 accept 上帶了 `"deferExit": true`** 才延後。延後時規則端在 quest-result 之後送一則 `{"type":"opening-exit","state":"pending","questId","city","popRange"}`，不送 `zone`；收到指令 `opening exit ready` 才走原本的 `ArriveTravel`（存檔、城鎮、`zone`）。前端沒帶那個鍵（前端沒有開關）→ 照舊在接任務當下換區，只是抵達點換成 PopRange，不會有人卡住。
+  - `opening exit ready` 在沒有待辦、角色已不在該開場區、或換了角色時不做事，只在規則端主控台記一行，不對玩家說話。規則端沒有開關時這個指令仍是「unknown command」，但前端只在收到 pending 訊息之後才會送，所以不會發生。
+  - 登入修復（`OpeningSelect`）：開關開啟時把「已接該任務但仍存檔在開場區」的角色存到 PopRange 點（原本是同一座標），並清掉該角色的待辦。這是前端沒有回報（斷線、場景沒回傳）時的保底。
+- **前端**（新檔 work/original-client-run/opening_exit.py，不讀任何資料檔）：
+  - `tag_rules`：開關開啟時，前端送出的每個 quest-op accept 多帶 `deferExit: true`（複製後加，不改原訊息）。
+  - `on_host`（bridge 的 `r_opening_exit`）：收到 pending 訊息時，若該任務的事件已經結束（intro 路徑：EventFinish 與 quest-result 在同一步）就立刻送 `opening exit ready`；否則把任務編號記在 EventFlow 物件上，由 `after_step`（`_events_apply` 結尾，封包已送出之後）在事件結束時送出，只送一次。標記放在 EventFlow 物件上，換區（`_events_reset`）自然消失。
+  - 拒絕接受（scene 0 回 0）、規則端拒絕、規則端沒有開關：都收不到 pending，所以不會送指令（評審指出規格的 `after_step` 會在這些情況誤送）。
+- **兩邊開關不一致**（評審第 4 點）：前端開、規則端關＝accept 多一個被忽略的鍵，其餘與 E26-opening 相同；規則端開、前端關＝接任務當下換區、抵達 PopRange；兩邊都開＝延後。三種都有檢查。
+- InitZone 的 PopRange 欄位仍送 0（OPEN）。
+
+### 既有檔案的改動（都是受開關保護的掛點）
+
+| 檔案 | 改動 |
+| --- | --- |
+| work/original-client-run/event_flow.py | +10／-1 行（A）：import、`_scene_begin` 的 `scene_flags=` 參數與一行記錄。`SUPPORTED_CAPABILITIES` 區段沒有動 |
+| work/original-client-run/bridge_front.py | +17 行：import；建立事件流程後兩行開關記錄；`_events_apply` 送規則訊息前 `oex.tag_rules(step)`、結尾 `oex.after_step(self)`（都在 `oex is not None and oex.on()` 之下）；新方法 `r_opening_exit` |
+| src/Reimagined.OriginalFront/Program.cs | +15／-2 行：`openingExit` 欄位；`Load` 一行；指令 `opening exit ready` 一個 case（`when openingExit is not null`，放在 `scene on/off` 之前，遠離死亡處理）；`OpeningSelect` 登入修復改成 `openingExit?.Repair(...) ?? at with { TerritoryId = city }`（關閉時結果與記錄文字相同）；`OpeningExitOnAccept` 多兩行（開啟時交給 OpeningExit.Accepted 後 return）；自我測試清除／還原 `OF_OPENING_EXIT` 並呼叫 OpeningExitChecks。既有的 E26-opening 與 E26-intro 自我測試區塊沒有動 |
+| work/e14/run-suites.sh | 開頭 `unset OF_QUEST_SCENE_FLAGS OF_OPENING_EXIT`。新的 test_*.py 由既有的 `for t in test_*.py` 迴圈自動執行，不需登記 |
+
+沒有改：ClientQuests.cs、tests/Reimagined.Quests.Checks/Program.cs、test_event_flow.py、test_scene_flow.py、scene_flow.py、test_codex_cutscene.py、event_packets.py、playable.json、scenes/*.json、work/codex。
+
+### 檢查
+
+工程檢查（work/e26/w-cutflags，`sh work/e14/run-suites.sh work/e26/w-cutflags all`，呼叫端 shell 匯出了 `OF_OPENING_EXIT=1`、`OF_QUEST_SCENE_FLAGS=2`、`OF_OPENING=1`）：
+
+| 檢查 | 結果 |
+| --- | --- |
+| work/original-client-run/test_scene_flag_table.py（新，A） | 38/38 |
+| work/original-client-run/test_opening_exit.py（新，B 前端） | 30/30 |
+| OriginalFront 自我測試（新增 15 項，OpeningExitChecks.cs：資料與三個抵達點、四種退回同一座標的情況、無待辦／已在主城／換角色時不動作、拒絕抵達、登入修復點、關閉時帶不帶 `deferExit` 逐行相同、延後→ready→一次換區、第二次 ready 無聲、重登、前端沒開關時當下換區、待辦未釋放後重登、與 `OF_QUEST_INTRO=1` 併用、格里達尼亞、利姆薩） | 118/118（原 103） |
+| tools/original-client/quests/build_scene_flags.py --check、tools/original-client/opening/build_opening_exits.py --check | up to date（兩者都由上面的 Python 檢查執行） |
+| tools/claude/check_capabilities.py | 4 項一致，未變 |
+| test_codex_cutscene.py（既有，未改） | 12/12 |
+| test_intro_tour.py／test_opening.py／test_event_flow.py／test_scene_flow.py（既有，未改） | 62/62、33/33、exit 0、exit 0 |
+| .NET 全部（18 項） | 17 項 exit 0；**Combat exit 1**：`territory_totorak_four_player_tick_stays_well_under_two_ms`（單次 A* 搜尋 2.209 ms，門檻 2 ms，牆鐘時間檢查；119/120）。Combat 專案與其資料這一輪沒有改動；整套跑完後用同一份建置單獨重跑 Combat＝120/120 exit 0（work/e26/w-cutflags/logs/rerun-Combat.log）。判定為機器負載造成的計時波動，不是這次改動造成；summary.txt 保留原始的 exit 1 |
+| 前端全部（45 項含兩個資料檢查） | 43 項 exit 0；失敗的只有 test_store_host.py（1 項）與 test_store_overlay.py（2 項），失敗的檢查名稱與 work/e26/w-testplay 相同（視窗跟隨／Edge 標題列），與基準相同 |
+
+沒有執行 tools/job_audit/check_enemy_names.py：沒有改動怪物生成來源。
+
+注意（再產生）：test_scene_flag_table.py 內含 `build_scene_flags.py --check`，而表依賴 playable.json、scenes/*.json、intro-tour.json 與前端的 `scene_interaction` 規則。這些檔案之後有變動（例如 Codex 的資料修補）時，這個檢查會失敗，直到重新產生：`work/original-client-study/venv/Scripts/python.exe -B tools/original-client/quests/build_scene_flags.py`（exits.json 同理：`... -B tools/original-client/opening/build_opening_exits.py`）。重新產生後 `reachable` 與列數可能改變，請看差異。
+
+關閉等同的證明：
+- A（前端）：開關未設時，對 477 個互動（每個任務每個步驟 SceneRun 會播的互動，加上全部含過場場景的互動）各跑一次 `_scene_begin`，比較「模組存在」與「`event_flow.sft = None`」的封包（逐位元組）、記錄、規則訊息與結束事件，`OF_QUEST_CUTSCENE_FLAGS` 未設與 0xC01 兩種情況都完全相同；36 個過場場景的 EventPlay 等於 `event_play(..., flags=cutscene_flags())`；資料檔在關閉時從未被開啟。
+- B（前端）：四種開關組合（只開 `OF_OPENING`＋intro＋SceneRun、同前但舊場景模式、只設 `OF_OPENING_EXIT` 不設 `OF_OPENING`、全部不設）重播「intro 接 66106」與「SceneRun 接 66130」，比較「模組存在」與「`bridge_front.oex = None`」的封包、規則訊息與記錄，完全相同，且沒有訊息帶 `deferExit`。
+- B（規則端）：`OF_OPENING=1`、`OF_OPENING_EXIT` 未設時，帶與不帶 `deferExit` 的 accept 在兩個全新 Bridge 上的輸出逐行相同（quest-result，接著一個到 130 同一座標的 `zone`），沒有 `opening-exit` 訊息。自我測試在 shell 匯出 `OF_OPENING_EXIT=1` 的情況下全數通過（進入時清除、結束時還原）。
+
+### 標記
+
+| 項目 | 標記 |
+| --- | --- |
+| 旗標名稱→位元（34 個） | MEASURED-static（台服 7.3 執行檔副本） |
+| 場景編號、isCutscene、過場編號、hasFade、role | MEASURED-static（客戶端 Lua） |
+| 表裡每一個旗標值；3.3 腳本場景編號對應台服同編號場景 | INFERRED（Sapphire 3.3；cutscene.md 抽樣 5 個場景只有 3 個種類相符） |
+| reachable | MEASURED-static（前端選取規則，預設開關） |
+| PopRange 編號（烏、格）、位置、面向 | MEASURED-static（任務 Lua 定義；markers.json） |
+| 「接任務場景後移到 POPRANGE0」；利姆薩 4127823 | INFERRED（利姆薩是候選） |
+| `deferExit`／`opening-exit`／`opening exit ready` | implementation_choice（本專案前端與規則端之間的內部訊息，不是遊戲封包） |
+| 客戶端是否接受任何一個表值；0xC02 的 FADE_OUT 之後畫面是否恢復；模式 2 的報酬視窗；抵達點與面向是否正確；黑畫面多久；InitZone 是否需要 PopRange | OPEN（work/e26/live/cutflags.md） |
+
+### 已知缺口
+
+- 表的值沒有任何一個經台服客戶端驗證；25 列過場只是參考多數值。
+- 7 個過場場景目前播不到（上列）；其中 65575/4（0x2C02）是唯一帶 HIDE_HOTBAR 的過場列，要等事件物件觸發的場景接上才試得到。
+- 66079 有過場場景（scene 4）但 playable.json 沒有 `cutscene` 能力（30 個有過場場景的任務對 29 個有能力的任務）；它另有 `eobj-interact`、`quest-battle`，目前不會發出。是否補上能力屬能力產生器的範圍，沒有動。
+- 模式 2 會把 0xC02（含 HIDE_UI）放到 18 個報酬場景；報酬視窗是否仍顯示未知，實機步驟要求先只驗 66130 的 scene 1。
+- 世界暫停與長逾時只看 `isCutscene`，不看旗標；模式 2 的一般場景帶 0x400 但沒有世界暫停。過場條件期間的 Conditions 792 會清掉 condition 35（cutscene.md 第 9 點），沒有處理。
+- intro_tour.py 播的場景（含 scene 50）不讀這張表；它的旗標開關是 `OF_QUEST_INTRO_FADE_FLAGS`。兩套旗標來源尚未合併。
+- scenes 產生器把 66104 的 scene 50、65644 的 scene 1 標成 `fadeOutWithoutFadeIn: false`（場景前段有 FadeIn，結尾是 FadeOut）；產生器屬 Codex 的範圍，沒有動。
+- 接任務場景不是過場，沒有長逾時；場景永遠不回傳時事件不會結束、前端不會送 `opening exit ready`，要靠重登的登入修復。
+- 延後期間（pending 到 ready 之間）規則端仍認為角色在開場區；這段時間只有一次往返，沒有另外擋操作。
+- 利姆薩：65643 不在 playable.json、65645 未列入（exits.json 也沒有它的列），從客戶端走不到；規則端檢查用測試輔助授予前置。
+- Level 表中這三個 PopRange 所屬的 TerritoryType、圖層集與 TerritoryType 的對應（128／181 等）沒有查（docs/gap-ledger.md T03）。
+- 兩邊啟動時的 `QUEST switches:` 行沒有加入這兩個新開關（加了會改變關閉時的輸出）；改由各自的開關記錄行確認（見實機步驟）。
+
+## E26-ranges
+
+範圍事件（A）與室內房間的門（B）。規格與評審：work/e26/specs/range-packets-rooms.md（評審的更正優先）。實機步驟：work/e26/live/ranges.md。
+**以下全部是工程檢查；沒有任何一項在客戶端跑過。** 代理人沒有啟動遊戲、前端或規則端。
+
+### 開關（全部預設關閉）
+
+| 開關 | 誰讀 | 作用 |
+| --- | --- | --- |
+| `OF_QUEST_RANGE=1` | 前端（每次呼叫讀取）與規則端（`Load()` 時讀進實例欄位 `rangeOn`） | A：解讀 C2S 434／364，記錄量測行；有計數器條件的範圍送規則操作 `quest-op range` |
+| `OF_QUEST_RANGE_FALLBACK=0` | 前端 | 關掉位置代送（主開關開時預設開；寬限 1.0 秒） |
+| `OF_ROOM_WARP=1` | 前端與規則端（實例欄位 `roomWarpOn`） | B：點門→內部訊息 `room-warp`→規則端移動角色 |
+| `OF_ROOM_WARP_COND=0` | 規則端 | 不檢查門的任務條件（預設檢查） |
+| `OF_ROOM_WARP_SPAWN=1`、`OF_ROOM_WARP_SPAWN_HANDLER=1` | 前端 | 由伺服器送出門的 ObjectSpawn（byte 2＝0；事件編號預設 0，第二個開關改帶門自己的編號） |
+| `OF_NPC_EOBJ_BYTE2=0`／`1` | 前端 | 既有任務事件物件生成的 byte 2 改寫（未設＝維持 1，與之前相同） |
+
+兩邊啟動時的 `QUEST switches:` 行沒有加入新開關（加了會改變關閉時的輸出）；開啟時各自多一行 `RANGE switch on`／`ROOM WARP switch on`（規則端）與 `EVENTS ranges:`／`EVENTS rooms:`（前端）。自我測試進入時清除 `OF_QUEST_RANGE`、`OF_ROOM_WARP` 並在結束時還原。
+
+### A：範圍事件
+
+資料（新產生器 tools/original-client/quests/build_range_triggers.py → data/original-client/quests/range-triggers.json，支援 `--check`）：
+
+| 項目 | 數量 | 標記 |
+| --- | --- | --- |
+| 範圍列（任務 Lua 的監聽列：監聽者 5000000、條件種類 3、事件 10／11，對到 Level 列種類 49） | 91（進入 90、離開 1） | MEASURED-static |
+| 步驟／任務 | 70／55 | MEASURED-static |
+| 有計數器條件（`isAcceptEvent` 以計數器比較門檻）的列 | 21 列、19 個步驟（UI8AL 14、UI8BH 6、UI8BL 1）。規格寫 20，評審更正為 21 | MEASURED-static |
+| 會接受但沒有計數器條件／沒有接受分支 | 53（規格寫 54）／17 | MEASURED-static |
+| 形狀：圓柱／盒／只有 Level 半徑 | 73／10／8 | MEASURED-static |
+| 步驟種類 | kill 47、enter-area 10、talk 10、use-action-at-location 2、interact-eobj 1；10 個 enter-area 步驟全部有計數器條件 | MEASURED-static |
+| 在 playable.json 的任務 | 只有 66608「蒼天之龍騎士」（seq 1，Level 列 4307802，盒形，條件計數器 UI8AL） | MEASURED-static |
+| 原始監聽檔的任務數／任務定義數／沒有原始監聽列的定義 | 481／518／40（另有 3 個任務只有監聽列、沒有定義） | MEASURED-static |
+
+做法：
+- 前端新模組 work/original-client-run/range_flow.py。434／364 仍由既有的安全網回覆（EventStart 種類 10／11＋EventFinish），**回覆的位元組不變**；模組只多記錄與規則操作。每個 434／364 記一行 `RANGE client <op> (...INFERRED layout): arg … handler … pos …`，並記下紀錄是由 arg 還是由位置對上的（arg 不是必要條件：推論的欄位若不對，仍可由封包位置或前端位置落在已啟用的範圍內對上）。
+- 啟用條件：任務在前端的任務鏡像裡進行中、seq 相同、區域相同。包含判定：圓柱與盒用配置矩陣的單位體積（與 TerritoryExit.Contains 相同的慣例），只有 Level 列的用 Level 半徑且高度差 3 公尺內。
+- 規則操作只在「進入列、有計數器條件、該計數器不是步驟自己的擊殺或多數量 ToDo 計數器」時送（21 列）；每個（任務、seq、Level 列）只送一次；鏡像裡計數器已達門檻、或該任務有事件開著時不送。
+- 位置代送：角色在已啟用的範圍內連續 1.0 秒而客戶端沒有送 434 時，以 `source: server-pos` 送同一個操作（由位置回報與一個計時器觸發）。客戶端的 434 先到就不代送。
+- 規則端 src/Reimagined.Runs/RunService.QuestRange.cs：`QuestRange` 把該計數器設成門檻值，**不改 seq、不完成任務**；拒絕原因 range-not-attached、unknown-range、unknown-quest、not-active、wrong-seq、no-server-effect、counter-in-use、already-credited。QuestHost.cs 多一個分支：`"range" when runs.RangeAttached`（未附掛時仍落到原本的 unknown-op）。
+
+| 項目 | 標記 |
+| --- | --- |
+| 434／364 的欄位配置（arg u32、handler u32、座標 3×f32） | INFERRED（從未出現在記錄） |
+| 伺服器對範圍事件的效果＝設條件計數器 | INFERRED／implementation_choice（試驗；原版行為 OPEN） |
+| 回覆（EventStart 10＋EventFinish）是否足夠、客戶端是否重送、arg 與 handler 的實際內容 | OPEN（work/e26/live/ranges.md A 場） |
+| `quest-op range`、`source` 欄位 | implementation_choice（內部訊息） |
+
+### B：室內房間的門
+
+資料（新產生器 tools/original-client/travel/build_room_warps.py → data/original-client/travel/room-warps.json，支援 `--check`；來源：EObj 的事件編號→ArrayEventHandler 成員→Warp 列，目的地取自已烘焙的地圖 PopRange，沒有時取 Level 列）：
+
+| 項目 | 內容 | 標記 |
+| --- | --- | --- |
+| 紀錄 | 16（事件物件 15、NPC 1）：入口 3、房內門 6、出口 7；目的地來自地圖標記 14、Level 列 2（131075→132、131076→133） | MEASURED-static |
+| 入口 | 131088「進入砂之家」EObj 2001711（140，配置 4148333，事件鏈 0xD0095→0x1A0001→0x20010）→212 PopRange 4107477；131144「進入石之家」EObj 2002881（156）→351；131166「福爾唐家的衛兵」ENpc 1009973（155）→395 | MEASURED-static |
+| 出口 | 131089（212→140）、131145（351→156）、131167（395→155）、131123（198→129）、131075（204→132）、131076（205→133）、131085（210→131） | MEASURED-static |
+| 房內門 | 212：131090／131091（拂曉之間）；351：131142／131143（拂曉之間）、131366／131367（未明之間） | MEASURED-static |
+| 條件 | 131090 的 WarpCondition 21 要求 66045＋65879；65879 不在 playable.json，只強制 66045 | MEASURED-static／implementation_choice |
+| 房間 | 8 個室內區（198、204、205、210、212、351、395、433）；入口 OPEN：198、204、205、210、433（線索列 131122、131074、131121、131098、131192 記在資料檔） | MEASURED-static／OPEN |
+| 需要房間的可玩任務 | 187 個中 43 個（212：20、351：19、205：4、198：2、395：2、210：1、204：1；有重複計入） | MEASURED-static |
+| 每個目的地都站在該地圖的碰撞上 | 16／16（RoomWarp 檢查逐一列出） | MEASURED-static（碰撞資料） |
+
+做法：
+- 前端新模組 work/original-client-run/room_warp.py：Talk 766 的目標是門的配置實例編號（任何目標種類）或本前端生成的門實體時，送內部訊息 `room-warp {warpRow, instance, handler, targetType}`。客戶端收到的封包不變（原本的事件開始＋結束）。事件編號是任務種類時不移動；NPC 持有者只在事件編號就是 Warp 列時移動；沒列入的事件編號仍移動並在記錄註明。
+- 規則端 src/Reimagined.OriginalFront/RoomWarpHost.cs：`Resolve` 依序檢查 unknown-door、zone-change-pending、in-duty、death-return、in-combat、mounted、wrong-territory、too-far（8 公尺）、quest-required-<編號>、no-floor-at-destination、destination-not-served。拒絕只在聊天欄說明原因，不移動。跨區走既有的抵達流程（`ArriveTravel`）；同區的門送既有的 `warp` 訊息並更新主城位置與存檔。
+- 室內區本來就在已服務的地圖目錄裡，這一輪沒有新增地圖資料。
+- ObjectSpawn byte 2：參考資料指它是「不可選取」（0＝可點）。門的生成（子開關）用 0；既有任務物件的生成預設仍是 1，由 `OF_NPC_EOBJ_BYTE2` 改寫。
+
+| 項目 | 標記 |
+| --- | --- |
+| 門的點擊是 Talk 766、帶哪個事件編號、目標種類 | INFERRED（只對 NPC 與以太之光量過） |
+| 客戶端是否自己放門、門是否可點 | OPEN |
+| ObjectSpawn byte 2＝0 可點；物件索引從 39 往下 | INFERRED |
+| 點門→移到 Warp 列的 PopRange（沒有確認視窗、沒有場景） | implementation_choice（原版有確認） |
+| `room-warp` 訊息 | implementation_choice（內部訊息） |
+
+### 既有檔案的改動（都以開關或模組存在與否保護）
+
+| 檔案 | 改動 |
+| --- | --- |
+| work/original-client-run/bridge_front.py | 匯入兩個模組（try／except）；`_forward_pos` 一行（位置代送）；`_events_client` 兩處（門的點擊、範圍事件，後者在鎖內、事件流程存在時）；`_events_build` 兩行記錄；`_events_spawn` 的 byte 2 改寫；`r_quest_state` 的門生成 |
+| src/Reimagined.OriginalFront/Program.cs | 實例欄位 `rangeOn`、`roomWarpOn`、`roomWarps`；`Load()` 兩段；訊息 `room-warp` 一個 case（`when roomWarps is not null`）；`RoomWarpNow`／`RoomWarpInside`；自我測試的清除／還原與 `RangeRoomChecks.Run` |
+| src/Reimagined.OriginalFront/QuestHost.cs | 一個分支 `"range" when runs.RangeAttached` |
+| work/e14/run-suites.sh | `unset` 一行、建置清單加 QuestRange、RoomWarp、兩行執行 |
+
+沒有改動：ClientQuests.cs、tests/Reimagined.Quests.Checks、event_flow.py、scene_flow.py、event_packets.py、zone_c.py、test_event_flow.py、test_scene_flow.py、FrontServedCapabilities、work/codex。
+
+### 檢查
+
+| 檢查 | 結果 |
+| --- | --- |
+| tests/Reimagined.QuestRange.Checks（新）：表 91／70／55／21；缺檔或壞資料＝空表＋問題；開關每次讀取；未附掛時 `range`＝unknown-op 且快照不變；附掛但沒送時接受與快照相同；設計數器一次、seq 不變、第二次 already-credited；計數器不擋步驟並在推進時清除；五種拒絕；counter-in-use（治具）；主機回覆的 JSON | 10/10 |
+| tests/Reimagined.RoomWarp.Checks（新）：16 筆與事件鏈；房間清單與 OPEN；16 個目的地站在碰撞上；持有者區域已服務；三組來回（140↔212、156↔351、155↔395）；四個主城出口；拒絕順序；任務條件與子開關；目的地未服務／沒有地板；Handle 的埠與拒絕文字；開關與缺檔 | 11/11 |
+| work/original-client-run/test_range_flow.py（新）：開關；表與 `--check`；圓柱／盒／旋轉圓柱／Level 半徑的包含判定；關閉等同；434 回覆位元組與安全網相同；一個操作；錯的 seq／區域／沒有任務／重登後計數器已設／事件開著／沒有事件流程；位置代送（寬限、一次、停住、離開重計、客戶端優先、事件開著時延後、沒有效果的範圍、換區中、子開關 0）；規則端拒絕（unknown-op，即規則端沒重建）時不重送；真的計時器（寬限縮短）與換區後才到期的計時器；追蹤器壽命；掛鉤出錯被吞掉 | 47/47 |
+| work/original-client-run/test_room_warp.py（新）：開關；表與 `--check`；各種事件編號與目標種類的查找；關閉等同；開啟時封包相同＋一個訊息；任務編號不移動；別區；沒有事件流程；換區中；NPC 持有者；212 的三個門；門生成（3 個 786、byte 2＝0、索引 39／38／37、不重複、點生成的實體、換區後重來、帶事件編號、NPC 不生成）；`OF_NPC_EOBJ_BYTE2` 未設＝不變、0＝只改 byte 2 | 41/41 |
+| 自我測試新增 7 項（RangeRoomChecks.cs）：兩個開關都關＝`range` 回 unknown-op、`room-warp` 沒有任何輸出；只開範圍；只開房間的四種拒絕；入口 140→212；房內門條件；重登在 212＋條件關閉時兩個房內門；出口 212→140 | 125/125（先前 118/118＋7） |
+| tools/claude/check_capabilities.py | OK：兩份清單相同（4 項能力），沒有改動 |
+| 整套 `sh work/e14/run-suites.sh work/e26/w-ranges all` | .NET 20 項全部 exit 0（原 18 項＋QuestRange、RoomWarp；Combat 這次 exit 0）；前端 47 項（45 個測試檔＋2 個資料檢查）中 45 項 exit 0，失敗的只有 test_store_host.py 與 test_store_overlay.py（與基準相同的檢查）。摘要：work/e26/w-ranges/logs/summary.txt |
+
+沒有執行 tools/job_audit/check_enemy_names.py：沒有改動怪物生成來源。
+
+關閉等同的證明：
+- 前端（範圍）：開關未設、以及只設 `OF_QUEST_RANGE_FALLBACK=1` 兩種情況，重播 434、364、未知 arg 的 434 與六個範圍內的位置回報，比較「模組存在」與「`bridge_front.rgf = None`」的封包（逐位元組）、規則訊息與記錄，完全相同（9 個封包、6 個訊息、8 行記錄），沒有 quest-op。
+- 前端（門）：開關未設、以及只設 `OF_ROOM_WARP_SPAWN=1` 兩種情況，對四個門重播 Talk 766，比較「模組存在」與「`bridge_front.rwp = None`」，完全相同（24 個封包、23 行記錄），沒有 `room-warp`、沒有 ObjectSpawn。`OF_NPC_EOBJ_BYTE2` 未設或無效值時任務物件的生成封包與之前相同。
+- 規則端：兩個開關都關時，`quest-op range` 的回覆與之前相同（unknown-op），`room-warp` 訊息落到 default，零輸出；附掛範圍表但沒有收到操作時，接受任務與快照的 JSON 相同。自我測試在 shell 匯出兩個開關為 1 的情況下通過（進入時清除）。
+
+### 已知缺口
+
+- 範圍的伺服器效果是試驗，原版行為未知；今天只有 66608（D 級）用得到，沒有任何任務因此可玩。計數器會留在存檔的任務項目裡（步驟推進時清除），關掉開關不會移除。
+- 規則端不檢查角色是否真的在範圍內（信任前端的包含判定）；`source` 欄位只記錄不驗證。
+- 「離開範圍」（364／事件 11）只記錄，沒有效果；47 個擊殺步驟的範圍（多半用來生怪）沒有接到任何生怪邏輯。
+- 沒有原始監聽列的 40 個任務定義不在表裡。
+- 198／204／205／210／433 的入口未實作（`OF_ROOM_WARP_NPC` 只是保留的名稱，沒有程式讀它）；只能用 `travel to` 測試輔助進去。
+- 門沒有確認視窗、沒有場景；395 的衛兵在原版有選項對話，目前只認 Warp 事件編號。
+- 進出房間等同換區：招募的隊友離開。
+- 前端 zone_c 的地圖對照表沒有加入房間（小地圖／地名可能不對）；任務場景要求的換區（scene-zone-move）仍在前端丟棄，與這一輪無關。
+- 門的生成用固定的物件索引 39～30，沒有與副本的事件物件索引協調（房間與副本不會同時存在）。
+- 室內區在 TerritoryType 表的若干欄位未建（資料檔的 `unbuiltSheetRow`）；沒有動。
+- 產生器的 `--check` 依賴 playable.json、地圖標記與本機表格；這些檔案之後變動時檢查會失敗，直到重新產生：`work/original-client-study/venv/Scripts/python.exe -B tools/original-client/quests/build_range_triggers.py` 與 `... tools/original-client/travel/build_room_warps.py`。
+
+## E26-stations
+
+主線第 5–16 站被擋住的四種能力（任務事件物件、任務戰鬥的進場詢問、任務專屬敵人 K1、表情）在前端與封包這一側的試驗實作。規格與評審：work/e26/specs/stations-5-16.md（評審更正優先）。實機步驟：work/e26/live/stations.md。交給 Codex 的資料與規則缺口：work/e26/live/stations-codex-requests.md。
+**只有工程檢查，沒有任何一項在遊戲裡跑過。** 代理人沒有啟動遊戲、前端或規則端，沒有送出輸入。
+標記：MEASURED-static＝讀本機資料得到；INFERRED＝推論或參考等級；OPEN＝未知；implementation_choice＝本專案的做法。
+
+### 做了什麼
+
+| 能力 | 開關（預設全關） | 做法 | 標記 |
+| --- | --- | --- | --- |
+| 任務事件物件 | `OF_QUEST_EOBJ=1`（前端） | Talk 766 的目標解析不到 NPC 時，改用該區的事件物件擺放表（實例編號，不看型別位元組）或目前步驟的 `targetEobj` Level 列解析；事件編號是任務時，取 scenes 資料中該物件在目前步驟的互動，走 SceneRun 播場景；場景結束後把原本的 `talk` 改寫成規則操作 `interact {questId, seq, eobj, instance}`，等規則端回覆才送 EventFinish。不完成步驟的物件只播場景。非任務事件編號、沒有互動資料、任務未進行、帶淡出不淡入旗標的場景：照舊（開始後立即結束） | 載體（766、目標＝實例編號、事件＝任務編號）INFERRED；物件與場景對應 MEASURED-static |
+| 施法條 | `OF_QUEST_EOBJ_CAST=<秒>[:<列>]`（前端，子開關） | 播場景前送 ActorControl 類別 3 {1, EventAction 列, 0x4000004E}，計時結束送 {0, 列} 再播場景。列號取任務腳本的 `EVENT_ACTION_*` 定義；沒有定義就不送。詢問場景不加施法條 | 封包 INFERRED（參考資料，見 docs/claude/research/05-eobj-range-enpc.md）；秒數由擁有者給（EventAction 時間欄 OPEN）；不處理中斷 |
+| 物件生成 | `OF_QUEST_EOBJ_SPAWN=1`、`OF_QUEST_EOBJ_SPAWN_HANDLER=0`（前端，子開關） | 只對名單任務「目前步驟」的物件送 ObjectSpawn 786（byte 2＝0、事件編號＝任務編號或 0、配置編號＝實例）。客戶端自己不顯示物件時的後備。不會在步驟結束時移除 | 數值 INFERRED；客戶端是否自己顯示 OPEN |
+| 任務戰鬥進場詢問 | `OF_QUEST_BATTLE=prompt｜aid-win`（前端＋規則端） | 物件互動帶 `startsQuestBattle` 時播詢問場景；回傳第一個參數＝1 時送 `battle-enter {questBattleId, eobj, instance}`（既有 SceneRun 角色 `quest-battle-prompt`）。規則端：`prompt` 一律拒絕（`quest-battle-entry-not-served`，任務不變）；`aid-win` 是標示清楚的**測試輔助**：先通過詢問所在步驟（物件用 `QuestInteract`、NPC 用 `QuestTalk`），再呼叫 `QuestBattleResult(won: true)`。**沒有任何戰鬥、沒有進場** | 回傳值 INFERRED；戰鬥本體 OPEN |
+| 任務專屬敵人 K1 | `OF_QUEST_EVENT_ENEMIES=1`（前端＋規則端） | 規則端沿用既有的 K1 生成與記入（`RefreshSpawns`、`OnEnemyDefeated`、`abandon`），條件由「能力在清單內」改成「能力在清單內，或本開關」。前端不需要新封包：敵人走一般的 `spawn`→NpcSpawn，記入走 `quest-update`→UpdateQuest | 名稱與位置 MEASURED-static（定義的 eventEnemy＋Level 列）；出現時機 implementation_choice；數值 INFERRED |
+| 表情 | `OF_QUEST_EMOTE=1`（前端） | CT 500 的目標若是客戶端擺放的 NPC（實例編號），規則訊息 `emote` 的 `target` 改送 ENpcBase 編號字串（`QuestHost.OnEmote` 以整數解析）。規則端的角色照舊送規則編號 | 目標形式 INFERRED |
+
+能力清單**沒有改**：`event_flow.SUPPORTED_CAPABILITIES` 與 `QuestCatalog.FrontServedCapabilities` 仍是 guild-join、scene-zone-move、hand-over、cutscene。開放方式是前端在記憶體內、只對名單任務、只在該任務**每一個**未開放能力的開關都開著時，把那些能力從該場的任務副本移除（記在 `stationTrial`），並解除對應步驟的 `scenesBlocked`。trial 檔保留原本的 capabilities，所以規則端的 `Reachable` 與過渡技能鎖不變。需要 `OF_SCENES_NEW=1`。
+
+試驗名單 `data/original-client/quests/station-trial.json`（`work/e26/tools/build_station_trials.py` 產生，支援 `--check`）：
+
+| 任務 | 站 | 能力 | 在 playable.json | 內容（MEASURED-static） |
+| --- | --- | --- | --- | --- |
+| 66079 海詞石窟的潛伏者 | 利姆薩 5 | eobj-interact、quest-battle | 是 | 物件「海詞石碑」2001582（134，實例 4081044）場景 3＝QB 35 詢問 |
+| 65913 蒼月茸的威脅 | 格里達尼亞 12 | eobj-interact | 否（trial） | 四個「蒼月茸」2000748–751（148），UI8AL 4，`EVENT_ACTION_SEARCH`＝1 |
+| 65915 潛入牧場的黑影 | 格里達尼亞 13 | eobj-interact | 否（trial） | 「陌生的皮袋」2000689 完成 seq 2；「篝火的殘跡」只播場景 |
+| 66003 芳香的陸上勇者 | 利姆薩 8 | eobj-interact | 否（trial） | 三個「潮濕的黑土」2001237–39（134），UI8AH 3 |
+| 69389 其名為屈伊伯龍男爵 | 烏爾達哈 15 | event-enemies | 否（trial） | K1「屈伊伯龍男爵三世」BNpcName 328，Level 4142933（141） |
+| 65938 土地的希望 | 利姆薩 12 | event-enemies | 否（trial） | K1「海岸蛞蝓」BNpcName 962，Level 3927183（134） |
+| 65951 不見蹤影的造船師 | 利姆薩 16 | event-enemies（另需 `OF_QUEST_ALLOW_HANDOVER=1`） | 否（trial） | K1「盧恩族拍岸手」BNpcName 570，Level 3781826（135），seq 2 |
+| 69393 輕快的問候 | （非站內，表情試點） | emote | 是 | 表情 11 對 1000563／1000576／1000587（152），UI8AL 3 |
+
+名單的 `notListed` 記錄 12 個沒有納入的站內任務與原因（65981、65711、69391、65665、65917、66002、66005、65939、66086、65843、65856、66039）；細節在 stations-codex-requests.md。trial 任務的安裝沿用 E26-testplay 的 `OF_QUEST_TRIAL`。
+
+### 改動的既有檔案（全部是有條件的掛點）
+
+| 檔案 | 改動 |
+| --- | --- |
+| work/original-client-run/event_flow.py | ＋10 行，都不在 355–365 的能力清單區：有防護的 `import station_flow as stn`；`on_talk` 兩處（`resolve_target` 回 None 且開關開著才解析物件；解析為物件且開關開著才改路由）；`_scene_apply` 一處（只有場次帶 `eobj` 才改寫規則操作）。`scene_interaction` 沒有動 |
+| work/original-client-run/bridge_front.py | 有防護的 import；`_events_build` 兩處（`stn.any_on()` 才套用名單、才掛計時與記錄）；`_events_spawn` 一處（兩個開關都開才送物件）；CT 500 一行（開關開著才換目標） |
+| src/Reimagined.OriginalFront/QuestHost.cs | 新增 `StationEventEnemies`（bool）與 `StationBattleEnter`（委派）兩個實例成員，預設 false／null；四處 `EventEnemiesEnabled` 改成 `EventEnemiesOn`（＝原靜態屬性 或 實例旗標）；新增一個 `"battle-enter" when StationBattleEnter is not null` 分支。沒有引用 StationTrial 型別（Quests／IntroTour／QuestRange 的檢查專案直接編入 QuestHost.cs） |
+| src/Reimagined.OriginalFront/Program.cs | `Main` 一行 `bridge.StationSwitches = StationTrial.FromEnvironment();`（環境變數只在這裡讀，自我測試的 Bridge 不經過這裡，保持 Off）；Bridge 一個屬性；建立 QuestHost 之後一段 `if (StationSwitches.Any) {...}` |
+| work/e14/run-suites.sh | `unset` 一行（七個開關）；建置清單加 `StationTrial`；執行一行 |
+
+沒有動 Codex 接下來會改的檔案：`ClientQuests.cs`、`tests/Reimagined.Quests.Checks/Program.cs`、`test_event_flow.py`、`test_scene_flow.py`、`scene_flow.py`、`SUPPORTED_CAPABILITIES` 的字面區、`FrontServedCapabilities`。
+
+新檔：`work/original-client-run/station_flow.py`、`work/original-client-run/test_station_flow.py`、`src/Reimagined.OriginalFront/StationTrial.cs`、`tests/Reimagined.StationTrial.Checks/`、`work/e26/tools/build_station_trials.py`、`data/original-client/quests/station-trial.json`、`data/original-client/quests/trial/{65913,65915,65938,65951,66003,69389}.json`。
+
+### 檢查
+
+| 檢查 | 結果 |
+| --- | --- |
+| work/original-client-run/test_station_flow.py（新）：資料與產生器一致、能力清單未變；開關解析；關閉等同（四種環境）；開放條件（66079 要兩個開關、名單外的 quest-battle 任務不受影響、沒有 `OF_SCENES_NEW` 不生效、等級與前置仍檢查、65951 另需交付開關）；65913 四個物件的完整流程、拒絕、型別位元組、別的物件、任務未進行、非任務事件、NPC 仍走 NPC；65915 非完成物件；Level 列後備；伺服器生成的物件；物件生成子開關；66079 詢問（沒開關、是／否／空回傳／中止、prompt 拒絕、aid-win 前進）；施法條封包位元組、指定列、沒有定義不送、真實計時器、流程消失後不送；表情目標四種情況；K1 敵人的 NpcSpawn 與一般怪逐位元組相同、記入；例外不會讓事件卡住 | 92／92 |
+| tests/Reimagined.StationTrial.Checks（新）：開關解析；環境變數只在 `Main` 讀；能力清單、目錄、`Reachable`、過渡技能鎖不變；關閉時 `battle-enter`＝unknown-op、沒有生成與記入、`abandon`＝unknown-op；開啟時 65938／69389／65951 的生成身分（Level 列、BNpcName、TC 名稱）與記入、同名野怪不算、同一擊殺不重複；開關不影響其他任務與操作；65913／65915／66003 的物件規則流程；prompt 模式；aid-win；NPC 詢問（合成任務）；69393 表情記入 | 11／11 |
+| work/e26/tools/build_station_trials.py --check | 7 個檔案都是最新 |
+| tools/claude/check_capabilities.py | OK：兩份清單相同（4 項能力），沒有改動 |
+| 自我測試（Reimagined.OriginalFront --self-test）在 shell 匯出六個開關的情況下執行 | SELFTEST 125／125、exit 0，輸出沒有 `STATION TRIAL` 行（與整套裡沒有開關的那次相同：125／125）。記錄：work/e26/w-stations-dev/selftest-switches-exported.log |
+| 整套 `sh work/e14/run-suites.sh work/e26/w-stations all`（腳本會 `unset` 七個開關） | .NET 21 項全部 exit 0（原 20 項＋StationTrial；含自我測試 125／125；Runs 這次 exit 0）；前端 48 項（46 個測試檔＋2 個資料檢查）中 46 項 exit 0，失敗的只有 test_store_host.py 與 test_store_overlay.py（既有基準失敗）。 |
+
+沒有執行 tools/job_audit/check_enemy_names.py：沒有改動怪物生成來源；K1 的名稱來自既有任務定義（definitions-e25d.json 的 eventEnemy），本階段只是讓既有的生成路徑在開關下啟用。
+
+關閉等同的證明：
+
+- 前端：四種環境（預設、`OF_SCENES_NEW=1`、再加只有施法條與生成子開關、再加 `OF_QUEST_BATTLE=1` 這個無效值）下，重播物件目標的 Talk 766（型別 1 與 0）、發任務 NPC 的 766、非任務事件編號、CT 500 表情（有／無目標）、生成路徑、`quest-update`、`battle-enter` 的拒絕回覆，比較「模組存在」與「`bridge_front.stn = event_flow.stn = None`」的封包（逐位元組）、規則訊息與記錄行，完全相同；沒有 `quest-op`、沒有 EventPlay。
+- 規則端：開關都關時 `battle-enter` 與 `abandon` 回 unknown-op、K1 步驟沒有生成也不記入（與之前相同）；`Switches.Off` 時不建立 StationTrial、不輸出任何一行。靜態屬性 `EventEnemiesEnabled` 沒有改。
+
+### 已知缺口
+
+- **沒有任務戰鬥**：不進場、不戰鬥。原野內改編戰鬥沒有做（敵人名稱只有參考等級的候選，不符怪物命名規範；沒有等級來源；QB 15、29 沒有起點）；副本式進場全是 OPEN。`aid-win` 只是跳過戰鬥的測試輔助，不能當成通關。66079 戰鬥後的場景 4 不播。
+- 物件點擊的載體、詢問的回傳值、施法條封包、表情目標形式、ObjectSpawn 的數值全部 INFERRED，要靠 work/e26/live/stations.md 的四場實機回答。C2S 994 沒有路由。
+- 施法條不處理移動中斷；秒數不是資料值。
+- 生成的任務物件不會在步驟結束時移除；與既有的 `OF_NPC_SPAWN`＋`OF_NPC_EOBJ` 批次同時開時，已由批次送出的物件不重複送。
+- K1 敵人在步驟一開始就出現（原版多半要先調查物件）；65951 的 seq 2 有三個物件目標，規則端擊殺後即前進。開 `OF_QUEST_EVENT_ENEMIES` 同時開放 `abandon` 操作（既有條件）。
+- 任務擺放的一般怪（65917、65939 的 spawn-groups 列）沒有做，屬規則端。
+- 回報時交付任務道具（事件道具）沒有資料；表情後 NPC 的回應場景沒有接。
+- trial 任務接下或完成後留在存檔；關掉 `OF_QUEST_TRIAL` 後規則端不認得（E26-testplay 的既有限制）。
+- 產生器的 `--check` 依賴 playable.json、definitions-e25d.json、scenes 與 npcs 資料；這些檔案變動後要重新產生：`work/original-client-study/venv/Scripts/python.exe -B work/e26/tools/build_station_trials.py`。
+
+## E26-duty
+
+**E26-fix 更正**：下文「開場區不能登記副本／不能用 `travel to`」兩個防護，現在要同時開 `OF_OPENING=1` 與新開關 `OF_OPENING_NO_EXIT=1` 才生效；只開 `OF_OPENING=1` 時行為與 c7c326c 相同。見文末「E26-fix」。
+
+副本的封包側與開場區缺口。規格與評審：work/e26/specs/duty-packets.md（評審的更正優先）。實機步驟：work/e26/live/duty.md。
+**只有工程檢查，沒有任何一項在遊戲裡跑過。** 代理人沒有啟動遊戲、前端或規則端，沒有送出輸入。
+標記：MEASURED-static＝讀本機資料或既有的 exe 筆記得到；INFERRED＝推論或參考等級；OPEN＝未知，要靠實機回答；implementation_choice＝本專案的做法。
+
+前提更正：規格與評審寫的行號是舊的（旅行委派在 Program.cs:239、`_duty_zone_in` 在 bridge_front.py 2430 附近）；本階段每一處都以文字定位。工作指示說 main 在 c7c326c 且樹是乾淨的，實際上 HEAD 是 ce3589b，E26 前幾個階段的改動都還沒提交；評審說 DutyHost.cs 與 Duty.Checks/Program.cs 有 Codex 未提交的改動，現在已經提交。
+
+### 做了什麼
+
+| 項目 | 開關（預設全關） | 做法 | 標記 |
+| --- | --- | --- | --- |
+| 評審指出的建置問題 | — | 規格要 DutyHost 引用 `TravelHost.OpeningRefusal`，但 tests/Reimagined.Duty.Checks 只編入 DutyHost.cs，沒有 TravelHost.cs，會建置失敗。改成 DutyHost 自己的常數 `DutyHost.OpeningRefusal`（"opening-territory"），自我測試檢查兩個常數相同 | MEASURED-static |
+| 開場區不能登記副本 | `OF_OPENING=1`（既有開關，規則端） | DutyHost 新增 `Func<bool>? InOpening`（預設 null＝不變）。`register` 在查到副本之後、建立場次之前檢查，拒絕理由 `opening-territory`。一個檢查同時擋住客戶端操作、之後的任務搜尋器路徑與測試輔助 `duty start`（`skipUnlock` 不會跳過）。Bridge 只在 `openingOn` 時接上 `() => IsOpeningTerritory(territory)`，不呼叫 DutyWho | implementation_choice（規則 opening-no-exit-v1 的延伸） |
+| 開場區不能用 `travel to` | `OF_OPENING=1`；例外 `OF_OPENING_TESTAID_EXIT=1`（每次呼叫時讀） | TravelTestAid 的 `to` 開頭加一個檢查：所在區是開場區就回一行 `travel to <區> refused in the opening territory <區>: opening-territory (test aid; set OF_OPENING_TESTAID_EXIT=1 to use it as a rescue)`。設了例外開關才照舊移動（保留 E26-opening 記錄的救援用途）。Program.cs:239 的旅行委派沒有動；新的私有方法 `IsOpeningTerritory` 重複同一個判斷 | implementation_choice |
+| 副本名稱空白：PlayerSpawn 帶導演編號 | `OF_DUTY_WIRE=spawnid`（前端，需 `OF_DUTY=1`） | 副本換區的 PlayerSpawn 在 CommonSpawn+0x40 送導演 handler（(0x8003<<16)｜InstanceContent 列，沙斯塔夏＝0x80030004）。InitZone 不變。handler 只對這一次換區有效：下一次換區與斷線都會從伺服器的角色資料移除，所以回城與重登的 PlayerSpawn 是 0。查不到副本檔時照常進場、送 0 | 寫入條件（LocalPlayer+0xF4＝handler 時才寫入全域參數 55）MEASURED-static（work/e26/ref/duty.md 第 2 節）；「PlayerSpawn +0x40 就是那個欄位」INFERRED（本機 Kawari 副本的欄位順序相符，客戶端側沒有重讀） |
+| ACS 100 的時機 | `OF_DUTY_WIRE=acs-late`（前端） | InitDirector 改在副本的 PlayerSpawn 之後送（原本緊接 InitZone）。兩個送出點在同一把鎖下只會有一個送：建立導演時 PlayerSpawn 已經送過就立刻送，否則等 after_spawn | 需不需要是 OPEN（findings.md 說客戶端會排隊）；順序 INFERRED |
+| CT 819（客戶端自己的「退出任務」） | — | 處理早就有（E20：副本內收到 819 → 規則 `duty-op leave mode=alone`，p1 已記錄）。本階段只補：兩處註解由「p1 意義未知」改為「p1＝forced，介面確認送 0」（MEASURED-static，duty.md 第 1 節），並加上 p1＝0、p1＝1、不在副本三種情況的檢查 | 從來沒有在實機收到過（沒人按過那個按鈕）：OPEN |
+| 任務搜尋器：只記錄 | `OF_DUTY_WIRE=finder-log` | 解析並記錄 C2S 330／635／797／929（欄位與原始位元組），不送任何東西 | opcode 與位移 MEASURED-static，沒有任何實機封包 |
+| 任務搜尋器：最小路徑 | `OF_DUTY_WIRE=finder` | 330 → 取 +0x1A 第一個非零 CFC → 規則 `duty-op register`（ctx 0x4446，用來和 `duty start` 的 ctx 0 區分）→ 規則回 `ready` → 送 S2C 871 {state 1, ClassJob, 設定, +0x13 bit0, CFC} 再送 388 {type 3, CFC} → 等待。`enter` 結果不攔截，走既有的進場路徑 | 871／388 的位移 MEASURED-static、欄位名稱 INFERRED；數值 1→3 是參考資料（Kawari 國際版）的順序，可用 `OF_DUTY_FINDER_STATES=a,b[,c]` 改 |
+| 等待怎麼結束 | `finder-auto`、`finder-929`、`finder-797`（都要搭配 `finder`） | `finder-auto`：收到 `ready` 立刻 commence（不等客戶端）。`finder-929`：等待中收到 929 視為出發。`finder-797`：等待中收到 797 視為取消。後兩個預設關，因為 797 可能是客戶端收到 871 後自己送的、929 有四個未命名的呼叫點 | 929／797 的意義 INFERRED |
+| 登記後沒進場的狀態 | （`finder` 內建） | 規則端的 withdraw 沒有階段檢查，所以前端只在「登記中／等待中」送 withdraw：逾時（`OF_DUTY_FINDER_TIMEOUT_S`，預設 45 秒）、任何不是進副本的換區、斷線。送出 withdraw 時就重設本地狀態（換區中規則端的回覆會被前端丟掉）。已送 commence 之後不再 withdraw。等待中用 `duty start` 會直接進這一筆登記 | implementation_choice |
+
+沒有做（與規格不同之處）：
+
+- `forced` 代號沒有做（評審：規則端的 `timeout` 是它自己逾時放棄用的字，混用會讓記錄分不清；價值低）。CT 819 一律送 `mode=alone`，p1 只記錄。
+- `finder-unlock` 代號沒有做（評審：前端沒有已解鎖清單，原設計不成立）。既有的測試輔助 `director clearflag` 可以對目前的導演送 ACS 130＋131，足夠做那個實驗；客戶端把「副本已解鎖」存在哪裡仍是 OPEN。
+- S2C 120（清空佇列狀態）沒有送：長度未知。取消或被拒時送的是 871 state 0（INFERRED）。
+- .NET 檢查沒有放在 tests/Reimagined.Duty.Checks（評審：該專案是頂層敘述，`travel to` 只能從自我測試碰到）。全部放在新檔 src/Reimagined.OriginalFront/DutyOpeningChecks.cs，SelfTest.Run 多一行呼叫；Duty.Checks/Program.cs 沒有動。
+
+### 改動的既有檔案（全部是有條件的掛點）
+
+| 檔案 | 改動 |
+| --- | --- |
+| src/Reimagined.OriginalFront/DutyHost.cs | ＋7 行：`InOpening` 屬性、`OpeningRefusal` 常數、`register` 內一行檢查 |
+| src/Reimagined.OriginalFront/Program.cs | ＋8 行：建立 dutyHost 後一行 `if (openingOn) dutyHost.InOpening = ...`；私有方法 `IsOpeningTerritory`；`travel to` 開頭一行檢查；SelfTest.Run 一行呼叫 |
+| work/original-client-run/zone_c.py | 1 行：PlayerSpawn 的 director 由常數 0 改成 `c.get('director', 0)`（鍵不存在時位元組相同） |
+| work/original-client-run/bridge_front.py | ＋11 行：有防護的 `import duty_wire as dwr`；after_spawn、close、on_client_ipc、r_duty_result、_duty_zone_in（兩處）、zone_change 各一行 `if dwr is not None ...`；一行註解更正 |
+| work/original-client-run/duty_director.py | 1 行註解（CT 819 的 p1） |
+| work/e14/run-suites.sh | `unset OF_DUTY_WIRE OF_DUTY_FINDER_STATES OF_DUTY_FINDER_TIMEOUT_S OF_OPENING_TESTAID_EXIT` 一行 |
+
+沒有動 Codex 接下來會改的檔案（ClientQuests.cs、Quests.Checks/Program.cs、test_event_flow.py、test_scene_flow.py、scene_flow.py、event_flow.py 的能力清單區、FrontServedCapabilities），也沒有動 duty_flow.py（test_duty_flow 要求至少 8 個 unknown 步驟）。
+
+新檔：work/original-client-run/duty_wire.py、duty_finder.py、duty_test_kit.py（兩個測試共用的假連線，不是測試）、test_duty_wire.py、test_duty_finder.py；src/Reimagined.OriginalFront/DutyOpeningChecks.cs。
+
+### 檢查
+
+| 檢查 | 結果 |
+| --- | --- |
+| work/original-client-run/test_duty_wire.py（新）：代號解析；關閉等同（四種環境）；`p_player_spawn` 只差 4 個位元組；spawnid（三次 PlayerSpawn 為 0／handler／0、整段重播只有一個封包不同、重生路徑、斷線後重登為 0、缺副本檔、掛點不丟例外、未知代號）；acs-late（InitZone 後不送、PlayerSpawn 後恰好一個、重生不重送、801→834 與 commence 照舊、866 早到的競爭、進場前離開、斷線、與 spawnid 併用）；CT 819 三種情況；掛點行存在 | 34／34 |
+| work/original-client-run/test_duty_finder.py（新）：330／797／929／635 解析、871／388 建構（長度、位移、其餘為 0）、預設值與覆寫、opcode 不與既有集合衝突；沒有代號時四個操作碼與結果都不動作；finder-log 只記錄；finder（330→一個 register、ready→871 再 388、929／797 只記錄、`enter` 不攔截、ctx 0 不處理、拒絕、過期的 ready）；finder-929、finder-797、finder-auto；逾時、換區、斷線的 withdraw 與「已 commence 不 withdraw」 | 46／46 |
+| 自我測試新增 E26-duty 一組（DutyOpeningChecks.cs）：兩個常數相同；`InOpening` 為 null 時照舊登記；為 true 時拒絕且沒有場次（含 skipUnlock）；離開開場區後照常；登記後 withdraw，下一次登記被接受；182 內 `duty start 4`、客戶端 register、三種 `travel to` 都被拒且沒有換區；例外開關 =0 仍拒絕、=1 放行；到 130 後兩個檢查都不觸發、`duty start 4` 進沙斯塔夏；`OF_OPENING` 關閉時照舊 | 11 項，自我測試 136／136（原 125） |
+| 自我測試在 shell 匯出 `OF_OPENING_TESTAID_EXIT=1` 的情況下執行 | 136／136（work/e26/w-duty-dev/selftest.log） |
+| 既有的九個前端測試在 shell 匯出 `OF_DUTY_WIRE=spawnid,acs-late,finder` 的情況下執行（test_duty_director、test_duty_front、test_duty_flow、test_duty_sastasha、test_zone_c、test_world_e19、test_opening 與兩個新測試） | 全部 exit 0 |
+| tests/Reimagined.Duty.Checks（未改，確認 DutyHost.cs 仍可單獨編入） | 11／11 |
+| tools/claude/check_capabilities.py | OK：兩份清單相同（4 項能力），沒有改動 |
+| 整套 `sh work/e14/run-suites.sh work/e26/w-duty all` | .NET 21 項全部 exit 0（含自我測試 136／136、Duty 11／11）；前端 50 項（48 個測試檔＋2 個資料檢查）中 48 項 exit 0，失敗的只有 test_store_host.py 與 test_store_overlay.py（既有基準失敗）。test_duty_wire.py 34／34、test_duty_finder.py 46／46。記錄：work/e26/w-duty/logs/summary.txt |
+
+沒有執行 tools/job_audit/check_enemy_names.py：沒有改動怪物生成來源。
+
+關閉等同的證明：
+
+- 前端：在 `OF_DUTY=1` 不設 `OF_DUTY_WIRE`、設成空字串、只設子代號（沒有 finder／finder-log）、以及 `OF_DUTY` 沒開但設了代號，這四種環境下重播同一段流程（原野換區、兩種 ctx 的副本結果、四個任務搜尋器操作碼、進副本、PlayerSpawn、CT 801、FinishZoning、CT 819 兩次、離開、回程換區、斷線），比較「模組存在」與「`bridge_front.dwr = None`」的封包（逐位元組）、規則訊息、記錄行與角色資料，完全相同。重播時關掉沙斯塔夏導演（`OF_DUTY_DIRECTOR=0`），因為它會隨機抽珊瑚顏色，兩次重播本來就不同。
+- 規則端：`InOpening` 預設 null；`IsOpeningTerritory` 在 `OF_OPENING` 關閉時恆為 false（沒有 Kind 為 opening 的地圖）。`OF_OPENING_TESTAID_EXIT` 只在「開關開著且人在開場區」時才會被讀到。
+
+### 已知缺口與 OPEN
+
+- **OPEN（第一個要回答）**：任務搜尋器視窗能不能從主選單打開（可能被 PlayerSetup 的解鎖連結擋住，現在只送連結 1 與 4），打開時客戶端會送哪些沒人處理的操作碼。打不開或清單裡沒有副本的話，330 永遠不會來，`finder` 無從驗起。
+- OPEN：客戶端把「副本已解鎖」存在哪裡；871／388 的 state／type 正確值；388 會不會開「任務已就緒」視窗；按「出發」或「取消」時客戶端送什麼（929 是候選）；+0x13 bit0 的意義（會印 LogMessage 7480）；換區後佇列狀態是否乾淨（InitZone +0x12 哪個位元會重設佇列狀態沒有讀清楚，現在副本只送 0x80）；S2C 120 與 196 的版面。
+- OPEN：`spawnid` 會不會讓聊天行帶出副本名稱；PlayerSpawn +0x40 非零對隊伍列、目標選取、進場說明有沒有副作用。第一場只能開 `spawnid` 一個代號，否則結果無法歸因。
+- `acs-late` 的風險：如果客戶端在 PlayerSpawn 之前就送 FinishZoning，前端的「FinishZoning 時導演已初始化」條件不成立，會跳過進場說明與開始計時。順序 866 → PlayerSpawn → FinishZoning 是 INFERRED。
+- 登記時記下的出發點在等待期間可能過時（玩家在同一區走動）；換區會 withdraw，所以最多差同區內的距離。
+- 規則端的 `commence answer=withdraw` 沒有階段檢查（既有行為，未改）；由前端只在登記中／等待中送出來避開。
+- 隨機任務（635）沒有規則模型，只記錄。任務戰鬥導演（0x8006）需要同樣的 PlayerSpawn 欄位與 CT 808 的放棄，不在本階段。
+- `OF_OPENING` 關閉的場次裡，存檔在開場區的角色仍然可以移動並存到別處（E26-opening 已記錄），本階段沒有處理。
+- 影響既有步驟：開著 `OF_OPENING=1` 且人在 181／182／183 時，work/e26/live/ranges.md 與 stations.md 裡的 `travel to ...` 會被拒絕，要加 `OF_OPENING_TESTAID_EXIT=1`（那兩份步驟本身沒有要求開 `OF_OPENING`）。
+- OPEN（不在本階段的改動範圍，只記錄）：寫自我測試時的第一版情境裡，同一個存檔資料夾先有一個角色在副本內結束場次，再以 `OF_OPENING=1` 新建第二個角色（落在 182、沒有送 ready），接著 `OF_OPENING` 關閉、`OF_DUTY=1` 重新選它，規則端記的是 `CHARAMAKE selected dc-off THM Lv1 territory 140 at (0.00,0.00,0.00) existing`，不是 E26-opening 記錄的「這一場進主城同一點」。既有的 E26-opening 還原檢查仍然通過，所以差別在這個情境的某個條件（原因未查）。該情境已從檢查移除。實機上請不要把 E 場的開場區角色帶進只開 `OF_DUTY=1` 的場次。
+- 重播提醒：DutyHost.cs、Program.cs 的新行與 Codex 的修補鏈沒有文字重疊，但會讓行號位移；apply-order 重播時以文字定位。
+
+## E26-hittiming
+
+命中後 HP 落下的時間、落下時的確認封包、怪物讀條長度。規格與評審：work/e26/specs/combat-timing.md（評審的更正優先）。實機步驟：work/e26/live/hittiming.md。
+**只有工程檢查，沒有任何一項在遊戲裡跑過。** 代理人沒有啟動遊戲、前端或規則端，沒有送出輸入。
+標記：MEASURED-static＝讀本機資料得到；INFERRED＝推論或參考等級；OPEN＝未知，要靠實機回答；implementation_choice＝本專案的做法。
+
+前提更正：工作指示說 main 在 c7c326c 且樹是乾淨的；實際 HEAD 是 e324d3a，E26 前幾個階段的改動都還沒提交（bridge_front.py 開始時已有 88 行未提交的差異）。規格的行號是舊的，每一處都以文字定位。
+
+### 做了什麼
+
+三個彼此獨立的開關，全部只有前端讀（hit_timing.py 匯入時讀一次，與既有的 `OF_HIT_DELAY_S` 相同），預設全關。分開是因為三者的依據不同（本機資料／OPEN／INFERRED），實機出問題時才分得出是哪一個。
+
+| 項目 | 開關 | 做法 | 標記 |
+| --- | --- | --- | --- |
+| 每個技能自己的命中延遲 | `OF_HIT_TMB=1`；`OF_HIT_TMB_CAP_S`（2.0）、`OF_HIT_TMB_MIN_S`（0.10） | 命中的 HP 由「Effect 送出後固定 0.6 秒」改成「該技能 TMB 的 C011 幀數 ÷ 30」，夾在上下限內。表裡沒有的技能、幀數 0 的技能照舊用 `OF_HIT_DELAY_S` | 幀數與 30 fps：MEASURED-static。「C011＝用戶端顯示傷害數字的時刻，從收到 Effect 起算」：INFERRED。本機玩家自己的瞬發技是從請求還是從 Effect 起算：OPEN |
+| 命中延遲表 | — | data/original-client/action-hit-frames.json，127 列，由 tools/original-client/build_action_hit_frames.py 從本機轉換快取產生。每列有技能編號、TC 名稱、TMB 遊戲路徑、本機原始檔路徑、sha256、C011 幀數、秒數。產生器只讀 state/conversion-cache/vfx/actions/presentation.json 與它列出的原始檔，逐檔核對 sha256，並要求每個 TMB 恰好一個 C011（否則失敗，不會默默取第一個）。**沒有讀安裝資料夾，也沒有讀未驗證的參考資料夾** | MEASURED-static |
+| 命中確認封包 | `OF_HIT_RESULT=1` | HP 真正送出時，在 UpdateHpMpTp **之前**多送 EffectResultBasic（opcode 280，24 位元組：+0 筆數 1、+4 該 Effect 的全域序號、+8 目標 actor id、+0xc HP、+0x10 目標索引 0；IPC 來源＝被打的角色）。每個帶數值的 Effect 一個。透過 `self.c.ipc(..., opcode=280, src=...)` 送，沒有改 opcode 表 | **整個封包 INFERRED，從未在實機出現過**。版面取自 work/e26/ref/combat-timing.md 對本機 exe 的靜態筆記（本階段沒有重新反組譯）；+8＝actor id 是社群格式（handler 不讀）；目標索引 0 是假設。用戶端收不收、畫面上有沒有東西在等它：OPEN |
+| 診斷模式 | `OF_HIT_RESULT=2` | 只對怪物：確實送出 280 時，省略那一個 UpdateHpMpTp。用來回答「280 自己會不會動血條」。一般 HP、持續傷害、文字傷害（沒有 280）仍送 UpdateHpMpTp；倒地仍送 UpdateHpMpTp(0) | 同上 |
+| 怪物讀條 | `OF_MOB_CASTBAR=1`；`OF_MOB_CASTBAR_CUT_S`（0.3） | 敵方 ActorCast 的秒數送「規則秒數 − 0.3」，判定時間不變。只在「規則秒數＝data/original-client/monster-skills.json 的表定讀條（差 ≤ 0.05 秒）且 ≥ 0.5 秒」時才減；隊友與玩家的讀條不變。`MOBCAST` 記錄仍印規則秒數，另有一行 `MOBCASTBAR` | INFERRED（國際版 ACT 紀錄，work/e26/ref/monsters.md；沒有 TC 實測）。0.5 秒下限是 implementation_choice |
+
+評審列出的開啟狀態缺陷，處理如下：
+
+| 評審指出 | 處理 |
+| --- | --- |
+| 280 會在沒有 HP 封包的情況下送出（等待復活、原生倒地、分段復活） | 280 改在 `_apply_hp` 裡三個真正送 UpdateHpMpTp 的位置前面送；那幾條提早返回的路徑根本到不了。檢查：玩家「等待復活」「原生倒地」兩種情況都沒有 280 |
+| 同一目標兩個不同批次的命中，會在第一次放行時全部用同一個 HP 確認 | 每筆扣住的 HP 蓋上「該目標的世代編號」，每個 Effect 記在它所屬的那一筆上；放行時只確認屬於這一筆的。檢查：兩批命中依序得到 280(101, 900)、HP 900、280(102, 800)、HP 800 |
+| 文字傷害（沒有 Effect、數字已立刻顯示）會被套上技能的 TMB 延遲 | `_note_hit` 多一個預設為 False 的參數，`_hit_text_only` 傳 True；文字傷害維持 `OF_HIT_DELAY_S`。檢查：戰女神之怒的文字傷害 HP 在 0.6 秒而不是 1.43 秒 |
+| 只開 `OF_HIT_TMB` 時，玩家當目標（Effect 先到、HP 後到）會退回 0.6 秒 | 命中的編號與送出時間在 `OF_HIT_TMB` 自己的路徑就記錄，不依賴 `OF_HIT_RESULT`。檢查：不開 RESULT 時玩家被打的 HP 落在技能延遲 |
+| 同一批次兩個 Effect 打同一目標時，HP 會落在「最後一個命中者」的延遲（火焰＋先鋒劍會在 0.47 秒一起扣） | 同一筆 HP 取各 Effect 落點的**最大值**，只會往後不會往前。檢查：兩種順序都落在 0.87 秒 |
+| Program.cs 的改動沒有檢查、且與實機觀察的說法矛盾 | **沒有改 Program.cs，本階段沒有任何 .NET 改動。** 屍體停留時間因此是 3.6 − 延遲 秒（上限 2.0 秒的技能為 1.6 秒）；實機步驟已照這個數字寫 |
+| `OF_HIT_DELAY_S=0` 會讓 `OF_HIT_TMB` 無聲失效 | 沒有改這個行為（0 仍代表 E24 之前的舊行為）；hit_timing.py 的說明與實機步驟都寫明：此時 `OF_HIT_TMB` 與 `OF_HIT_RESULT` 都不生效 |
+| 新狀態沒有清除 | 所有新狀態放在連線的單一屬性 `ht`；`r_despawn` 與換區重設的既有清單各加一個鍵（屬性不存在時無作用） |
+| 產生器用位元組搜尋取第一個 C011 | 改成要求恰好一個，否則失敗（127 個目前都符合） |
+| 怪物技能沒有涵蓋 | 已記錄：怪物技能表 152 個技能編號中只有 6 個（9、20、97、100、101、364）在表內。presentation.json 的 `enemyAttacks` 32 筆，13 筆有 sourceActionId 且都已在 127 列內，19 筆沒有編號 |
+| 「1,652 個路徑」不是矛盾 | 同意：那是參考資料路徑數，不是本機檔案數，本階段沒有重跑。只有 presentation.json 的 127 個技能能由本機資料重現，也只有它們進資料檔 |
+| 讀條 −0.3 是對 Action 表的讀條定義的 | 前端只在「規則秒數等於 monster-skills.json 的 castSeconds」時才減。靜態檢查：monster-skills.json 的 castSeconds 與 work/e24/mob-action-join.json 記錄的 TC Action 表值逐列相同。**限制**：monster-skills.json 本來就是由那份 join 檔產生的，所以這只證明兩者沒有漂移，不是獨立的表值證據 |
+
+另外兩點是實作時加的：
+
+- 自動攻擊重試期間，既有程式會把扣住的 HP 往後推（`_push_hp`）。隊友的短延遲命中不會把它拉回來（保留被推過的時間當下限）。檢查：重試中隊友的 0.47 秒命中不會讓 HP 早於文字傷害。
+- 280 送不出去（例外）時只記一行 `ERB ... not sent`，後面的 UpdateHpMpTp 照送。
+
+### 改動的既有檔案（全部是有條件的掛點）
+
+| 檔案 | 改動 |
+| --- | --- |
+| work/original-client-run/bridge_front.py | 15 處差異、淨增 10 行：`import hit_timing as ht`；`r_hp` 的延遲運算式；`_hp_release` 與 `r_death` 的倒地時間運算式；`_apply_hp` 三個送出點前各一行；`_apply_death` 一行；`r_cast` 兩個 ActorCast 的秒數運算式；`_note_hit`（多一個預設參數，原本兩行移到 else 分支，記錄行印變數 d）；`_hit_text_only` 傳 True；`r_despawn` 與換區重設的鍵清單各加 `'ht'`。每個呼叫都在 `if ht.ACTIVE／ON／RESULT／CASTBAR` 之後，else 分支是原本的運算式 |
+| work/e14/run-suites.sh | `unset OF_HIT_TMB OF_HIT_TMB_CAP_S OF_HIT_TMB_MIN_S OF_HIT_RESULT OF_MOB_CASTBAR OF_MOB_CASTBAR_CUT_S` 一行 |
+
+沒有動：Program.cs 與任何 .NET 檔、e3_exp.py、zone_c.py、opcode 表、Codex 接下來會改的檔案（ClientQuests.cs、Quests.Checks/Program.cs、test_event_flow.py、test_scene_flow.py、scene_flow.py、event_flow.py 的能力清單區、FrontServedCapabilities）、test_e24_timing.py、work/e24/tools/hit_timing_gate.py。
+
+新檔：
+
+| 檔案 | 內容 |
+| --- | --- |
+| work/original-client-run/hit_timing.py | 三個開關的全部邏輯。開關全關時 bridge_front 不會呼叫它、不讀任何檔、不在連線上建立任何屬性 |
+| work/original-client-run/hit_timing_kit.py | 測試用：假時鐘、假 Timer、記錄用的假連線，以及 20 個情境的關閉腳本（不是測試檔） |
+| work/original-client-run/hit_timing_golden.py | 關閉狀態的基準（自動產生）。**與規格不同**：規格寫 golden/hit-timing-off.json，但 `/work/**/*.json` 與 `*.txt` 被 .gitignore 排除，所以存成 .py |
+| work/original-client-run/test_hit_timing.py | 新檢查（run-suites.sh 以 `test_*.py` 自動收錄，不需另外登記） |
+| data/original-client/action-hit-frames.json、tools/original-client/build_action_hit_frames.py | 資料與產生器（`--check` 會在記憶體重產並比對） |
+| work/e26/tools/hit_timing_gate2.py | 記錄閘門：延遲取自每一行 `HIT ... HP due +X s`（舊閘門只接受單一延遲），並配對 `ERB` 行與放行的 HP |
+| work/e26/live/hittiming.md | 實機步驟 |
+
+### 檢查
+
+| 檢查 | 結果 |
+| --- | --- |
+| test_hit_timing.py（新，假時鐘，不開連線） | 93／93 |
+| 其中「關閉等同」 | 20 個情境、144 筆記錄（每個封包的名稱、內容位元組、來源角色、opcode、每一行記錄、順序與時間）與基準完全相同；hit_timing 沒有開任何檔；20 個假連線上都沒有 `ht` 屬性或世代戳記；bridge_front.py 裡 11 處 `ht.` 呼叫全部在開關判斷之後；另以子行程確認環境變數未設時三個旗標為關、只有值恰為 1（RESULT 另有 2）才開、匯入時不讀檔。開啟狀態跑完後再重播一次，仍與基準相同 |
+| 其中「RESULT=1 是純增加」 | 整份 20 情境腳本只開 `OF_HIT_RESULT=1` 重播，去掉 280 封包與 `ERB` 記錄行後與基準完全相同 |
+| 其中「CASTBAR=1 只動敵方 ActorCast」 | 19 個情境與基準相同；`casts` 情境只有符合條件的那一筆敵方讀條不同 |
+| 其中資料 | 127 列；抽查 141＝26、142＝21、144＝27、119＝30、121＝30、9＝14、152＝34、21＝43、45＝45、139＝60、97＝40、158＝0、7561＝0、204＝108、205＝131；沒有 7、8；產生器 `--check` 乾淨；每列 sha256 與清單及磁碟上的原始檔相同（state/conversion-cache 不在時這三項會略過並印 SKIP） |
+| 其中 `OF_HIT_TMB=1` | 先鋒劍 0.47 秒（比 0.6 早，證明可以往前）、戰女神之怒 1.43 秒、表外技能與幀數 0 與技能 7 為 0.6 秒、上限 2.0（神聖、極限技）、上下限開關；玩家當目標（不開 RESULT）；玩家同批次被兩下打中取較晚；先長後短不超車、先短後長各自落下；同批次兩個 Effect 兩種順序都取較晚；文字傷害維持 0.6；自動攻擊重試的下限；倒地等到致命一擊落下（1.43／0.47／有 HP 訊息／同批次兩下取較晚）；移除角色時清狀態；持續傷害與一般 HP 不受影響；MP 仍立刻送 |
+| 其中 `OF_HIT_RESULT` | 每個帶數值的 Effect 恰好一個 24 位元組、opcode 280 的封包；來源＝目標；+4＝該 Effect 的序號；+0xc＝緊接其後的 UpdateHpMpTp 的 HP；位元組與 `<B3xIIIB7x` 完全相同；順序 280→UpdateHpMpTp；Effect 封包本身不變；玩家當目標、隊友被治療；文字傷害、持續傷害、一般 HP、無數值的能力技、忙碌中的自動攻擊都沒有 280；致命一擊沒有 HP 訊息時 280 帶 HP 0 且在倒地封包之前，有 HP 0 訊息時只有一個；兩批次各自確認；同批次兩個 Effect 各一個 280 帶最後的 HP；等待復活與原生倒地沒有 280；HP 已放行後才送出的 Effect 不會被掛到下一筆；280 送不出去時 HP 照送；模式 2 四項；TMB＋RESULT 同時開兩項 |
+| 其中 `OF_MOB_CASTBAR=1` | 有預兆與沒預兆兩條路徑的敵方 ActorCast +8 為 2.7（規則 3.0）；只有那個 f32 不同；規則秒數與表不同、表裡沒有、短於 0.5 秒都不動；隊友與玩家讀條不動；`MOBCAST` 仍印規則秒數；減量開關；只開 CASTBAR 不影響命中時間也不送 280；monster-skills.json 與 join 檔的讀條逐列相同（514 列、152 個技能編號，其中 92 個讀條 ≥ 0.5 秒） |
+| 其中閘門工具 | 對 TMB＋RESULT＋CASTBAR 的一段記錄通過；把延遲改大、拿掉放行的 HP 兩種竄改都會被判違規。另外對既有的實機記錄 work/original-client-run/logs/e25-dsasdir4-1796794659-stdout.log（全關時錄的）執行：放行的命中 HP 481 筆全部通過、倒地 10 筆全部通過、延遲只有 0.60，與舊閘門（0.6）的結論相同 |
+| test_e24_timing.py（未改） | 32／32；在 shell 匯出三個開關的情況下也是 32／32 |
+| 既有前端測試在 shell 匯出 `OF_HIT_TMB=1 OF_HIT_RESULT=1 OF_MOB_CASTBAR=1` 的情況下執行 | 全部 49 個 test_*.py 依序執行：48 個 exit 0，唯一失敗的是 test_store_overlay.py（既有基準失敗；test_store_host.py 這一次單獨執行時通過）。記錄：work/e26/w-hittiming/exported/summary.txt |
+| tools/claude/check_capabilities.py | OK：兩份清單相同（4 項能力），沒有改動 |
+| 整套 `sh work/e14/run-suites.sh work/e26/w-hittiming all` | 前端 51 項（49 個測試檔＋2 個資料檢查）中 49 項 exit 0，失敗的只有 test_store_host.py 與 test_store_overlay.py（既有基準失敗）；test_hit_timing.py 93／93、test_e24_timing.py 32／32。.NET 21 項中 20 項 exit 0（含自我測試 136／136），**Runs exit 1**：36／37，失敗的是 `deferred_writer_survives_process_kills_mid_write_and_replays_operations_once`（PersistenceChecks.CrashKills，第 252 行：行程被砍之後存檔不存在但已有確認過的寫入）。這不是本階段造成的：本階段沒有改任何 .NET 檔，Runs 與其檢查的原始檔在上一階段（w-duty）建置之後都沒有變動；同一個檢查單獨重跑，本次建置 9 次中 4 次通過、5 次失敗，上一階段（w-duty）留下的執行檔在同一台機器上 9 次中 4 次通過、5 次失敗。它是用固定亂數種子在 150–900 毫秒後砍子行程的時序檢查，E14 也記錄過一次負載下的失敗；現在沒有其他測試在跑時也會間歇失敗（當時機器上另有兩個不是本階段啟動的 python.exe，整體負載沒有量），原因沒有查（OPEN，屬於 Runs 的存檔寫入或檢查本身，不在本階段範圍）。記錄：work/e26/w-hittiming/logs/summary.txt、run-Runs.log、run-Runs-rerun-idle*.log、duty-binary/ |
+
+沒有執行 tools/job_audit/check_enemy_names.py：沒有改動怪物生成來源。
+
+關閉等同的證明方式：基準是在**加入任何掛點與 import 之前**的樹上錄的（當時 bridge_front.py 的 sha256 為 2755b8d2fbbabf478b376e5a02238be800e3d1422e75bc47981b5effb526d6bd，記在 hit_timing_golden.py 內；錄製時 `hit_timing` 不是已匯入的模組）。錄製用的是暫存腳本，沒有留在樹裡；重錄只能在沒有掛點的樹上做。腳本涵蓋：玩家讀條技與瞬發技命中怪物（序號 > 0）、隊友命中、長時間軸與表外技能、怪物打玩家（Effect 先於 HP）、怪物打隊友、致命一擊（有／沒有 HP 訊息）與倒地、自動攻擊（閒置／忙碌轉文字）、序號 0 競爭轉文字、持續傷害、一般 HP（怪物／隊友／玩家）、兩批次加跟隨的一般 HP、同批次兩個 Effect、隊友治療、玩家等待復活與原生倒地、扣住期間移除角色、敵方讀條（有／沒有預兆、短讀條、表外技能）、隊友讀條、玩家 ActorCast。時間用假時鐘，所以結果可重現、整套執行時不受機器負載影響。
+
+### 已知缺口與 OPEN
+
+- **OPEN（最先要回答）**：C011 是不是用戶端顯示傷害數字的時刻、是不是從收到 Effect 起算。實機步驟第 3 節的基準場（全關、錄影數幀）就能回答；不成立的話這張表不能用。
+- OPEN：本機玩家自己按的瞬發技（序號 > 0），用戶端可能從自己送出請求時就開始跑時間軸。若是，延遲要扣掉「請求到 Effect」那一段。
+- OPEN：用戶端收不收我們送的 280；數字或命中反應會不會等它；280 單獨能不能更新 HP（模式 2）。前端從來沒送過 280，目前「不確認」的狀態才是實機驗證過的；這是三項裡風險最高的。
+- INFERRED：怪物讀條 −0.3 秒；用戶端會不會用讀條秒數決定預兆圈長度或動作結束是 OPEN。
+- 涵蓋缺口：PGL／MNK、LNC／DRG、ROG／NIN、ACN／SMN／SCH 的技能、自動攻擊 7／8、絕大多數怪物技能沒有本機 TMB，照舊 0.6 秒。補齊要用既有的 tools/engine_route/prepare_action_library.py `--only`（不在本階段範圍）；自動攻擊需要武器時間軸的來源或實測值。
+- 設計限制：同一目標的 HP 佇列維持先進先出，短延遲的命中排在長延遲後面時要等。規則端一個目標一個批次只送一筆 HP，所以同批次多個 Effect 一起扣、都用最後的 HP 確認。
+- 配對限制：對怪物與隊友，Effect 的編號不是 HP 訊息所記的那一個時，會掛到最新一筆扣住的 HP。這對「同批次不是最後一下的 Effect」是對的；但「晚到的 Effect」（等用戶端請求而延後、自己的 HP 已經放行）會掛到下一筆上，時間與 280 都跟著那一筆。沒有扣住的 HP 時則不確認。
+- 既有行為未改：玩家的 Effect 在等用戶端請求時，暫定 0.6 秒的 HP 可能先於 Effect 落下。
+- 延遲最長到 2.0 秒，擊殺計數與掉落訊息沒有跟著延後，任務計數可能比怪物倒地早（0.6 秒時就有，會更明顯）。屍體停留 3.6 − 延遲 秒。
+- `OF_HIT_DELAY_S=0` 時 `OF_HIT_TMB` 與 `OF_HIT_RESULT` 都不生效，沒有提示。
+- 之後可做：狀態改由 EffectResult 994 帶（不在本階段）；Program.cs 的屍體停留若要補回 3 秒，需要自己的開關與檢查。
+
+## E26-fix
+
+評審後的單一修正階段。評審的八項發現逐項對照程式後都成立，全部已修；另外用新的檢查多找到一處同類錯誤（intro.md 的兩個區名）。實機合併清單：work/e26/live/00-merged-checklist.md。
+**只有工程檢查，沒有任何一項在遊戲裡跑過。** 代理人沒有啟動遊戲、前端或規則端，沒有送出輸入。
+標記：MEASURED-static＝讀本機資料得到；INFERRED＝推論；OPEN＝未知，要靠實機回答；implementation_choice＝本專案的做法。
+
+### 做了什麼
+
+| # | 發現 | 修正 | 標記 |
+| --- | --- | --- | --- |
+| 1 | E26-duty 的兩個防護（開場區內不能登記副本、不能用 `travel to`）直接掛在既有的 `OF_OPENING=1` 之下，改變了已驗證開關的行為 | 兩個防護移到新開關 `OF_OPENING_NO_EXIT=1` 之後（預設關，要和 `OF_OPENING=1` 一起開）。只開 `OF_OPENING=1` 時回到 c7c326c 的行為。開關只由 Program.Main 讀一次後交給 Bridge（`OpeningNoExit`），自我測試的 Bridge 不讀環境變數。開著時規則端啟動多印一行 `OPENING no-exit guard on`。`OF_OPENING_TESTAID_EXIT=1` 仍是防護之下的救援開關 | implementation_choice |
+| 2 | 試驗任務 65643 的升降梯只由前端送 ActorSetPos，規則端不知道；在 seq 255 重登會回到下層，沒有路上去 | 前端在對話被接受後改送指令 `trial move 65643`。規則端（只在有 `OF_QUEST_TRIAL` 編號時有這個分支）從試驗檔讀目的地，核對任務目前的階段與所在區，移動自己的城鎮位置、存檔，再回 `warp`，由前端送出唯一的一個 ActorSetPos。任務還在 seq 255 時重送指令會再移一次（從控制檔下，可當掉落後的救援） | 目的地 MEASURED-static；原地 ActorSetPos 這個做法仍是 INFERRED |
+| 3 | 冒險者入門的交道具若由 EventYield 回覆，事件永遠不結束，`OF_QUEST_INTRO_TRADE_AID` 也救不了 | 只針對商人的交道具場景：開著輔助時，yield 當作已交出（直接記入目標並結束事件，不播後續場景）；沒開輔助時啟動計時（前端 `_events_apply` 看到這一步帶的秒數後排一個計時器去呼叫 `EventFlow.expire`；原本的 `expire` 只在過場與等規則端時才會被排程），30 秒內沒有場景回傳就以結果 0 結束事件，不記入目標。秒數可用 `OF_QUEST_INTRO_YIELD_RELEASE_S` 調整（每次讀）。兩種結果都有記錄行供 M2 量測 | INFERRED；yield 的載體仍是 OPEN |
+| 4 | E26-hittiming 改寫了 Codex 待套用修補（work/codex/pack11/fifo-gauge.patch）當作上下文的一行 | 該行還原成原樣（逐位元組），`ht` 的清除改成迴圈後獨立的一行 | — |
+| 5 | ranges.md 叫擁有者在聊天欄輸入 `/say travel to ...`，前端不會轉送 | 全部改成控制檔寫法，並寫明聊天欄無效 | MEASURED-static（bridge_front.py 的聊天分派） |
+| 6 | ranges.md 的「威斯柏灣」不是專案資料裡的名稱 | 改成「黃昏灣」（npcs/140.json、warps.json） | MEASURED-static |
+| 7 | stations.md 的「黑衫森林」 | 改成 territories.json 的「黑衣森林中央林區」「黑衣森林東部林區」 | MEASURED-static |
+| 8 | stations-codex-requests.md 把 66079 寫成「尋找莉莉菈大小姐」 | 改成「海詞石窟的潛伏者」（playable.json、definitions-e25d.json） | MEASURED-static |
+| 另 | 新檢查找到：intro.md 把 130 寫成烏爾達哈來生回廊、131 寫成現世回廊；四份步驟檔把「乙太之光」寫成「以太之光」 | 依 territories.json 更正（130＝烏爾達哈現世回廊，131＝烏爾達哈來生回廊）；依任務目標文字改成「乙太之光」 | MEASURED-static |
+
+### 開關
+
+| 開關 | 誰讀 | 預設 |
+| --- | --- | --- |
+| `OF_OPENING_NO_EXIT=1` | 規則端，Program.Main 啟動時讀一次；沒有 `OF_OPENING=1` 時無作用 | 關 |
+| `OF_QUEST_INTRO_YIELD_RELEASE_S` | 前端，每次用到時讀；只有 `OF_QUEST_INTRO=1` 時有作用 | 30 |
+
+升降梯的移動沒有新開關：它在既有的 `OF_QUEST_TRIAL` 之下，規則端與前端要用同一版（舊的規則端會回 `unknown command trial move 65643`，不移動）。
+
+### 改動的檔案
+
+| 檔案 | 改動 |
+| --- | --- |
+| src/Reimagined.OriginalFront/Program.cs | Main 多一行讀開關；Bridge 多 `OpeningNoExitSwitch`／`OpeningNoExit`；兩個防護各加一個條件；啟動多一行記錄（只在開著時）；指令 `trial move` 的分支與 `TrialMoveInside`；自我測試多呼叫一行 |
+| src/Reimagined.OriginalFront/QuestTrial.cs | `LiftCommand`、`Move`、`AfterStepMove`（每次從試驗檔讀，不讀環境） |
+| src/Reimagined.OriginalFront/DutyHost.cs | 只改註解 |
+| src/Reimagined.OriginalFront/DutyOpeningChecks.cs | 原有檢查改用 `OpeningNoExit = true`；新增兩項「只開 OF_OPENING 時不拒絕」 |
+| src/Reimagined.OriginalFront/TrialMoveChecks.cs（新） | 升降梯移動與重登的自我測試 |
+| work/original-client-run/quest_trial.py | `after_rules` 改送指令，不再自己送 ActorSetPos |
+| work/original-client-run/intro_tour.py | `on_yield` 的兩種處理、`expire`、`yield_release_s` |
+| work/original-client-run/event_flow.py | `expire` 結尾加兩行掛點（`if intro is not None and intro.enabled(): intro.expire(...)`）。這個檔是 Codex 會動的檔，掛點離 `SUPPORTED_CAPABILITIES` 很遠，待套用的修補仍可套用（見下） |
+| work/original-client-run/bridge_front.py | `r_despawn` 還原一行、加一行；`_events_apply` 加兩行（步驟帶 `intro_release_s` 時排計時器，只有 `OF_QUEST_INTRO=1` 的 yield 會帶） |
+| work/original-client-run/test_quest_trial.py、test_intro_tour.py | 配合第 2、3 項調整四項既有檢查的預期 |
+| work/original-client-run/test_e26_fix.py（新） | 本階段的前端檢查 |
+| work/e14/run-suites.sh | 多 unset 兩個新開關 |
+| work/e26/live/ranges.md、stations.md、stations-codex-requests.md、intro.md、duty.md、testplay.md | 上表第 5–8 項與「另」，以及配合第 1–3 項更新步驟 |
+| work/e26/live/00-merged-checklist.md（新） | 合併實機清單 |
+| work/e26/tools/fix_edit.py、to_crlf.py（新） | 本階段用的編輯小工具（保留換行格式） |
+
+沒有動 ClientQuests.cs、Quests.Checks、test_event_flow.py、test_scene_flow.py、scene_flow.py、`SUPPORTED_CAPABILITIES` 與 `FrontServedCapabilities`。
+
+### 檢查
+
+| 檢查 | 結果 |
+| --- | --- |
+| test_e26_fix.py（新，39 項）：交道具 yield 的兩種處理（三城各 7 項）、其他場景的 yield 不受影響、秒數開關、用真的 BridgeConn 與真的計時器（0.2 秒）走一次「yield → 計時器 → EventFinish」、`OF_QUEST_INTRO` 關閉時 `expire` 不呼叫掛點、升降梯指令、兩端指令字串相同、防護在新開關之後、`r_despawn` 那一行逐位元組相同、fifo-gauge.patch 可套用、實機步驟檔的任務名稱（28 組）與區名（7 組）等於專案資料、沒有 `/say travel to` | 39／39 |
+| test_quest_trial.py（調整 3 項預期） | 58／58 |
+| test_intro_tour.py（調整 1 項預期） | 62／62 |
+| 規則端自我測試：E26-duty 一組加 2 項（只開 `OF_OPENING=1` 時 `travel to 130` 照常換區、`duty start 4` 照常進場；環境變數有匯出也不影響 Bridge）；新的 E26-fix 一組 6 項（試驗檔的移動資料；接任務前與 seq 1 不移動；seq 255 恰好一個 `warp` 且不換區；重送再移一次；第二個規則端用同一份存檔登入會在上層；沒有試驗編號時是 unknown command） | SELFTEST 144／144（前一階段 136 項，加 8 項） |
+| work/codex 底下所有 .patch 對工作樹跑 `git apply --check`（唯讀），修正前後比較 | 修正前 303 個可套用、327 個不可；修正後 311 個可套用、323 個不可。沒有任何一個由可套用變成不可。fifo-gauge.patch 的四份都由不可變成可套用（工作樹與 `--cached` 都通過）；另外四個變成可套用的是 Codex 在本階段進行中自己更新的檔案。清單在 work/e26/w-final/patch-check-before.txt 與 patch-check-after.txt |
+| tools/claude/check_capabilities.py | OK：兩份清單相同（4 項能力） |
+| tools/job_audit/check_enemy_names.py | 1902 個名稱，0 個問題 |
+| 整套 `sh work/e14/run-suites.sh work/e26/w-final all` | 沒有 BUILD FAIL；.NET 20 組與自我測試全部 exit 0；前端 52 項（50 個測試檔＋2 個資料檢查）中 50 項 exit 0，失敗的只有 test_store_host.py 與 test_store_overlay.py（既有基準失敗）。記錄在 work/e26/w-final/logs |
+
+關閉等同：`OF_OPENING_NO_EXIT` 沒設時兩個防護的條件為假，`OF_OPENING=1` 的路徑與 c7c326c 相同（自我測試 2 項）。沒有 `OF_QUEST_TRIAL` 編號時 `trial move` 不成立，落到原本的 unknown command（自我測試 1 項）。`OF_QUEST_INTRO` 沒設時 `expire` 的掛點不執行（test_e26_fix 1 項）；test_intro_tour.py 原有的「開關關閉＝模組不存在」比對照舊通過。`r_despawn` 新增的那一行在 `ht` 不存在時不做事（test_hit_timing.py 的關閉等同照舊通過）。
+
+### 已知缺口與 OPEN
+
+- OPEN：升降梯用原地 ActorSetPos 夠不夠（參考實作是對 181 的換區請求）。本階段只修了「規則端不知道位置」。
+- OPEN：NpcTrade 的回覆載體（M2）。yield 的處理是為了不卡住玩家與留下量測記錄，不是對載體的結論；開著輔助時跳過後續場景是 implementation_choice。
+- yield 之後 30 秒內玩家仍在事件中；客戶端在事件被結束後視窗會不會自己關，未知。
+- 試驗任務（`OF_QUEST_TRIAL=65643`）與冒險者入門（`OF_QUEST_INTRO=1`）兩個開關一起開，沒有在同一個 Bridge 上做過工程檢查；合併清單第 2 場把它列為 OPEN。
+- seq 255 在升降梯 NPC 重播搭乘（scene 13）仍沒有提供；掉落後用控制檔的 `trial move 65643`。
+- 實機步驟檔的名稱檢查只涵蓋「任務編號＋「名稱」」、任務欄的表格格、以及緊接在區域編號前的區名；NPC 名稱與其他地名沒有自動核對。

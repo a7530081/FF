@@ -1,0 +1,166 @@
+"""E26-testplay: quests offered ONLY as a labelled trial (switch OF_QUEST_TRIAL=<quest id>[,<quest id>...], default off).
+
+A trial quest is one whose scene order is INFERRED (reference tier) and has never been played in the client, so it is not in
+data/original-client/quests/playable.json. With the switch set, the front adds the quest objects of
+data/original-client/quests/trial/<id>.json to its in-memory plans and reads the scene maps of trial/scenes/<id>.json for those ids.
+Nothing on disk changes and QuestPlans.load / SceneDocs themselves never read the trial folder: the only entry points are the guarded
+lines in bridge_front.py (_events_build, _events_client, _events_rules). The rules host needs the same switch (QuestTrial.cs); if only
+the front has it the accept is refused with `unknown-quest`.
+
+Needs OF_SCENES_NEW=1 (trial quests are played by scene_flow.SceneRun); refused with a log line otherwise.
+
+First trial: 65643 (territory 181; generator work/e26/tools/build_quest_trial.py):
+  seq 1   NPC 1002732 scene 5 (YesNo). INFERRED: Yes = return [1, ...]; anything else, including an EMPTY return, does not advance
+          (before_client guard). After the rules accept the talk the front sends the command "trial move 65643" (after_rules); the rules
+          host (Program.cs TrialMoveInside, E26-fix) takes PopRange 4127803 from the trial file, moves its own town position, SAVES the
+          location (so a relog returns to the upper deck) and answers with `warp`, which the front sends as ActorSetPos (INFERRED
+          mechanism, the reference requests a territory warp). A host built before E26-fix answers `unknown command` and nothing moves.
+  seq 255 NPC 1002697 scene 11 (cutscene 202) then scene 12 (reward). INFERRED: who starts scene 11.
+ENGINEERING CHECK ONLY: nothing here was accepted by the client. Live steps: work/e26/live/testplay.md.
+"""
+import copy
+import json
+import os
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+TRIAL_DIR = os.path.join(HERE, '..', '..', 'data', 'original-client', 'quests', 'trial')
+SWITCH = 'OF_QUEST_TRIAL'
+MOVE_COMMAND = 'trial move '      # + quest id; rules host: QuestTrial.LiftCommand (E26-fix)
+
+
+def ids():
+    """Quest ids named by the switch, read from the environment on every call (never cached)."""
+    out = []
+    for x in (os.environ.get(SWITCH) or '').split(','):
+        x = x.strip()
+        if x.isdigit() and int(x) not in out:
+            out.append(int(x))
+    return out
+
+
+def enabled():
+    return bool(ids())
+
+
+def load(qid, root=None):
+    """The trial quest object, or None when there is no (readable) trial file for this id."""
+    p = os.path.join(root or TRIAL_DIR, '%d.json' % int(qid))
+    if not os.path.isfile(p):
+        return None
+    try:
+        with open(p, encoding='utf-8') as f:
+            q = json.load(f)
+    except (OSError, ValueError):
+        return None
+    return q if isinstance(q, dict) and q.get('questId') == int(qid) and isinstance(q.get('trial'), dict) else None
+
+
+def apply(plans, log=None, root=None):
+    """Add the trial quests to an already loaded QuestPlans (in memory only). Returns the ids added."""
+    log = log or (lambda s: None)
+    added = []
+    want = ids()
+    if not want:
+        return added
+    if not getattr(plans, 'scenes_new', False):
+        log('TRIAL %s=%s ignored: trial quests need OF_SCENES_NEW=1 (SceneRun path); nothing added' % (SWITCH, ','.join(map(str, want))))
+        return added
+    for qid in want:
+        q = load(qid, root)
+        if q is None:
+            log('TRIAL quest %d: no trial file data/original-client/quests/trial/%d.json; not added' % (qid, qid))
+            continue
+        if qid in plans.quests:
+            log('TRIAL quest %d is already in playable.json; trial file not used' % qid)
+            continue
+        q = copy.deepcopy(q)
+        for st in q['steps']:
+            plans._scenes_from_interactions(st)
+        plans.quests[qid] = q
+        added.append(qid)
+        t = q['trial']
+        log('TRIAL quest %d %s added to the offer list (%s=%s): scene order %s, source %s; NEVER played in the client; unverified: %s'
+            % (qid, q.get('name'), SWITCH, os.environ.get(SWITCH), t.get('order'), t.get('source'), '; '.join(t.get('unverified') or [])))
+    return added
+
+
+def scene_docs(base_docs, root=None):
+    """A SceneDocs that reads trial/scenes/<id>.json for the trial ids and the normal folder for every other quest."""
+    cls = type(base_docs)
+    trial_root = os.path.join(root or TRIAL_DIR, 'scenes')
+
+    class TrialSceneDocs(cls):
+        def get(self, quest_id):
+            if quest_id not in self._cache and quest_id in ids():
+                p = os.path.join(trial_root, '%d.json' % quest_id)
+                if os.path.isfile(p) and load(quest_id, root) is not None:
+                    with open(p, encoding='utf-8') as f:
+                        self._cache[quest_id] = json.load(f)
+            return cls.get(self, quest_id)
+
+    return TrialSceneDocs(base_docs.root)
+
+
+def before_client(front, op, p):
+    """Guard, called under front.lock just before EventFlow.on_client: a status-0 return of a trial scene marked `trialRequireYes` that
+    carries NO params (after the 2-dword quest tail) is not a Yes. scene_flow.SceneRun would advance the step on an empty talk return, so the
+    run gets a private copy of its interaction with completesStep off (the cached scene map is not touched). INFERRED rule, never seen live."""
+    try:
+        flow = getattr(front, 'evflow', None)
+        if flow is None or not enabled():
+            return False
+        import event_packets as ep
+        d = ep.decode_client(op, p)
+        if not d or d.get('kind') not in ('return', 'return_ext') or d.get('handler') not in ids() or d.get('status'):
+            return False
+        s = flow.open.get(d['handler'])
+        run = s.ctx.get('run') if s is not None else None
+        if run is None or run.done or run.cur != d.get('scene') or not run.by_scene[run.cur].get('trialRequireYes'):
+            return False
+        params = list(d.get('params') or [])
+        if len(params) >= 2:
+            params = params[:-2]
+        if params:
+            return False
+        run.it = dict(run.it, completesStep=False)
+        front.L('TRIAL guard quest %d scene %d: empty return (raw %s) is not a Yes; step not advanced (INFERRED rule)'
+                % (d['handler'], d['scene'], list(d.get('params') or [])))
+        return True
+    except Exception as e:   # never break the client packet path
+        try:
+            front.L('TRIAL guard error %r (ignored)' % (e,))
+        except Exception:
+            pass
+        return False
+
+
+def after_rules(front, msg):
+    """Called after the flow applied a rules answer (the EventFinish is already out): an ACCEPTED quest-result `talk` of a trial quest whose
+    entry reached the `nextSeq` of a trial afterStep asks the rules host for the move (command MOVE_COMMAND + quest id). The host owns the
+    point and the saved location and answers with `warp` (-> front.r_warp -> ActorSetPos), so there is exactly one ActorSetPos and a relog
+    returns to the same point (E26-fix; before it the front moved alone and the host never knew). INFERRED mechanism."""
+    try:
+        if not enabled() or msg.get('type') != 'quest-result' or not msg.get('accepted'):
+            return False
+        qid = int(msg.get('questId') or 0)
+        if qid not in ids():
+            return False
+        q = load(qid)
+        entry = msg.get('entry') or {}
+        for a in (q or {}).get('trial', {}).get('afterStep', []):
+            if a.get('op') == msg.get('op') and a.get('warp') and int(entry.get('seq', -1)) == int(a.get('nextSeq', -2)):
+                link = getattr(front, 'link', None)
+                if link is None:
+                    front.L('TRIAL quest %d after seq %s: no rules link, move to PopRange %s not requested' % (qid, a.get('seq'), a['warp'].get('popRange')))
+                    return False
+                link.send(type='command', name=MOVE_COMMAND + str(qid))
+                front.L('TRIAL quest %d after seq %s: asked the rules host for the move to PopRange %s ("%s%d"; expect a WARP line next; '
+                        'none = the host is older than E26-fix or refused; INFERRED mechanism)' % (qid, a.get('seq'), a['warp'].get('popRange'), MOVE_COMMAND, qid))
+                return True
+        return False
+    except Exception as e:
+        try:
+            front.L('TRIAL after-step error %r (ignored)' % (e,))
+        except Exception:
+            pass
+        return False

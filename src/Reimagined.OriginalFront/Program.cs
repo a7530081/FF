@@ -24,7 +24,10 @@ public static class Program
     {
         var a = Args.Parse(argv);
         if (a.SelfTest) return SelfTest.Run(a);
-        using var bridge = new Bridge(a);
+        Console.WriteLine(QuestSwitches.Line());   // E26-intro: once per host start (the front prints the same line)
+        using var bridge = new Bridge(a) { QuestTrialIds = QuestTrial.FromEnvironment() };   // E26-testplay: OF_QUEST_TRIAL is read here only (self-test bridges never get it)
+        bridge.OpeningNoExit = Environment.GetEnvironmentVariable(Bridge.OpeningNoExitSwitch) == "1";   // E26-fix: OF_OPENING_NO_EXIT is read here only (self-test bridges keep false)
+        bridge.StationSwitches = StationTrial.FromEnvironment();   // E26-stations: OF_QUEST_EVENT_ENEMIES / OF_QUEST_BATTLE are read here only (self-test bridges keep Off)
         bridge.Load();
         Console.WriteLine($"READY port={a.Port}");
         bridge.Serve();
@@ -98,6 +101,23 @@ public sealed class Bridge : IDisposable
     // E26-opening (OF_OPENING=1, default off; read once per host instance): the opening territories 181 / 182 / 183 are served as their own maps,
     // a NEW career starts there, exits are refused there and accepting the next main quest moves the character to the city. Off: nothing below runs.
     private readonly bool openingOn = OpeningData.SwitchOn;
+    // E26-intro (OF_QUEST_INTRO=1, default off; read once per host instance): the 冒險者入門 quests get per-ToDo rules (RunService.IntroTour.cs)
+    private readonly bool introOn = IntroTourTable.SwitchOn;
+    // E26-cutflags (OF_OPENING_EXIT=1 with OF_OPENING=1, default off; read once per host instance): PopRange arrival and deferred opening exit (OpeningExit.cs)
+    private readonly OpeningExit? openingExit = OpeningData.SwitchOn && OpeningExitData.SwitchOn ? new OpeningExit() : null;
+    // E26-ranges (OF_QUEST_RANGE=1 / OF_ROOM_WARP=1, default off; each read once per host instance): the quest op "range" (RunService.QuestRange.cs)
+    // and the indoor room doors (RoomWarpHost.cs, loaded in Load). Off: no table is attached and the "room-warp" message has no case.
+    private readonly bool rangeOn = QuestRangeTable.SwitchOn;
+    private readonly bool roomWarpOn = RoomWarpHost.SwitchOn;
+    private RoomWarpHost? roomWarps;
+    /// <summary>E26-testplay (OF_QUEST_TRIAL, default empty = off): trial quest ids, set by Program.Main only. Empty: nothing below changes.</summary>
+    public IReadOnlyList<int> QuestTrialIds { get; init; } = [];
+    /// <summary>E26-fix (OF_OPENING_NO_EXIT=1, default off, effective only with OF_OPENING=1; set by Program.Main only before Load): the two E26-duty
+    /// guards (no duty registration and no `travel to` test aid from an opening territory). False: OF_OPENING=1 alone behaves as at c7c326c.</summary>
+    public const string OpeningNoExitSwitch = "OF_OPENING_NO_EXIT";
+    public bool OpeningNoExit { get; set; }
+    /// <summary>E26-stations (default Off): trial switches of StationTrial.cs, set by Program.Main only before Load. Off: nothing below changes.</summary>
+    public StationTrial.Switches StationSwitches { get; set; } = StationTrial.Switches.Off;
     private IReadOnlyList<OpeningTown> openingTowns = [];
     public List<string> Log { get; } = [];
 
@@ -132,6 +152,14 @@ public sealed class Bridge : IDisposable
                     : $"OPENING territory {t.OpeningTerritory} ({t.City}) NOT registered: city {t.CityTerritory} is not a served town");
             foreach (var issue in openingIssues) Console.WriteLine("OPENING data: " + issue);
             Console.WriteLine($"OPENING switch on (OF_OPENING=1): {territories.OpeningCities.Count} opening territories; code only, never run live");
+            if (OpeningNoExit) Console.WriteLine($"OPENING no-exit guard on ({OpeningNoExitSwitch}=1): duty registration and the `travel to` test aid are refused inside an opening territory (E26-duty rule, E26-fix switch)");
+            openingExit?.Load(project, Console.WriteLine);     // E26-cutflags
+        }
+        if (roomWarpOn)     // E26-ranges part B
+        {
+            roomWarps = RoomWarpHost.Load(project);
+            foreach (var issue in roomWarps.Issues) Console.WriteLine("ROOM WARP data: " + issue);
+            Console.WriteLine($"ROOM WARP switch on ({RoomWarpHost.Switch}=1): {roomWarps.Records.Count} door records, quest conditions {(roomWarps.EnforceConditions ? "enforced for playable quests" : $"off ({RoomWarpHost.ConditionSwitch}=0)")}; INFERRED effect, code only, never run live");
         }
         Directory.CreateDirectory(a.StateDir);
         // The original-client route keeps its own save (never state/server-v31/careers.json).
@@ -146,11 +174,35 @@ public sealed class Bridge : IDisposable
         Console.WriteLine($"RULES rotation mode: {(Environment.GetEnvironmentVariable("OF_SPEC_ROTATION") != "0" ? "spec rotations (data/jobs/spec-rotations)" : "E21 planner (OF_SPEC_ROTATION=0)")}");
         // events lane: quest log, aetherytes and shops. Needs the items lane (rewards and purchases use the TC inventory). OF_NO_QUESTS=1 leaves it out.
         var questData = Path.Combine(project, "data/original-client/quests/playable.json");
+        if (QuestTrialIds.Count > 0) questData = QuestTrial.Resolve(questData, project, a.StateDir, QuestTrialIds, Console.WriteLine);   // E26-testplay (INFERRED trial quests)
         if (Environment.GetEnvironmentVariable("OF_NO_QUESTS") != "1" && File.Exists(questData))
         {
             quests = QuestCatalog.Load(questData);
             runs.AttachQuests(quests, ShopCatalog.Load(Path.Combine(project, "data/original-client/items/shops.json"), Path.Combine(project, "data/original-client/items/items.json")));
             questHost = new QuestHost(runs, Op, Say, desired => fields.SetQuestSpawns(CharacterId, desired, originalClientEventEnemies: true));
+            if (StationSwitches.Any)     // E26-stations
+            {
+                var station = new StationTrial(StationSwitches, quests, runs, Op, Say);
+                questHost.StationEventEnemies = station.EventEnemies;
+                if (station.BattleMode is not null) questHost.StationBattleEnter = station.BattleEnter;
+                Console.WriteLine($"STATION TRIAL switches on: {StationSwitches.Describe()}; engineering trial, never run live (no quest battle is served: prompt = refused, aid-win = TEST AID win without a fight)");
+            }
+            if (introOn)
+            {
+                var introIssues = new List<string>();
+                var introTable = IntroTourTable.Load(project, introIssues);
+                runs.AttachIntroTour(introTable);
+                foreach (var issue in introIssues) Console.WriteLine("INTRO data: " + issue);
+                Console.WriteLine($"INTRO switch on ({IntroTourTable.Switch}=1): {introTable.Quests.Count} quests with per-ToDo rules: {string.Join(",", introTable.Quests.Keys.Order())}; code only, never run live");
+            }
+            if (rangeOn)     // E26-ranges part A
+            {
+                var rangeIssues = new List<string>();
+                var rangeTable = QuestRangeTable.Load(project, rangeIssues);
+                runs.AttachQuestRange(rangeTable);
+                foreach (var issue in rangeIssues) Console.WriteLine("RANGE data: " + issue);
+                Console.WriteLine($"RANGE switch on ({QuestRangeTable.Switch}=1): {rangeTable.Rows.Count} range rows, {rangeTable.Rows.Count(r => r.ServerEffect == "set-counter")} with the trial counter effect (INFERRED); code only, never run live");
+            }
         }
         // E23 OF_QUEST_LOCK_INTERIM (改編, default on): gate quests not playable on this route count as done; list in evidence/jobs/quest-lock-interim.json
         {
@@ -207,6 +259,7 @@ public sealed class Bridge : IDisposable
                 };
             if (storeHost is not null && Environment.GetEnvironmentVariable("OF_STORE_CURRENCY") == "1")
                 dutyHost.StoreClear = (d, first, key) => { if (storeHost.OnDutyClear(null, d.TotalPlayers, d.LevelSync > 0 ? d.LevelSync : d.LevelRequired, d.Cfc, key) is { } crystals) Emit(crystals); };
+            if (openingOn && OpeningNoExit) dutyHost.InOpening = () => IsOpeningTerritory(territory);   // E26-duty, behind OF_OPENING_NO_EXIT=1 (E26-fix): no duty registration from an opening territory
             Console.WriteLine($"DUTY attached (OF_DUTY=1): {dutyHost.Catalog.Duties.Count} duties; code only, never run live");
         }
         // E5: the labelled original-client spawn dataset (docs/original-client-spawns.md) for 140/141/145; other territories and the
@@ -749,6 +802,9 @@ public sealed class Bridge : IDisposable
                     ArriveIfMoved(travelAnswer, "travel " + ((string?)m["op"] ?? type), (bool?)m["commit"] ?? true, travelBefore);
                 }
                 break;
+            case RoomWarpHost.MessageType when roomWarps is not null:     // E26-ranges part B (OF_ROOM_WARP=1): a door click reported by the front
+                roomWarps.Handle(m, territories, new RoomWarpPorts(RoomWarpNow, ArriveTravel, RoomWarpInside, Say, Console.WriteLine));
+                break;
             case "raise-answer":     // E23: the bridge relays the client's answer to the raise prompt (status 148 dialog)
                 if (fields.Present(CharacterId))
                 {
@@ -841,6 +897,12 @@ public sealed class Bridge : IDisposable
             case "blmstatus on" or "blmstatus off":     // E24 TEST AID (labelled): element orbs as Status 173-178 on/off (OF_BLM_ELEMENT_STATUS)
                 BlmElementStatus = name.EndsWith("on", StringComparison.Ordinal);
                 Say($"blmstatus {(BlmElementStatus ? "on" : "off")}: Astral Fire / Umbral Ice sent as Status 173-178 (TEST AID)");
+                break;
+            case var tl when QuestTrialIds.Count > 0 && tl.StartsWith(QuestTrial.LiftCommand, StringComparison.Ordinal):     // E26-fix: the front asks for a trial after-step move (INFERRED mechanism)
+                TrialMoveInside(tl);
+                break;
+            case OpeningExitData.ReadyCommand when openingExit is not null:     // E26-cutflags: the front sent the accept interaction's EventFinish
+                openingExit.Ready(CharacterId, territory, fields.Present(CharacterId), territories, townFeet, townFacing, tick, ArriveTravel, Say);
                 break;
             case "scene on" or "scene off":     // E24 (owner, e24-dsas6): the front reports the player's cutscene start / finish
                 InScene = name.EndsWith("on", StringComparison.Ordinal);
@@ -1968,12 +2030,58 @@ public sealed class Bridge : IDisposable
         return true;
     }
 
+    /// <summary>E26-ranges part B: what RoomWarpHost.Resolve needs to know now (only called with OF_ROOM_WARP=1).</summary>
+    private RoomWarpState RoomWarpNow()
+    {
+        var career = Career(); var present = fields.Present(CharacterId);
+        var feet = present && fields.View(career, tick) is { } v ? new Vector3((float)v.Self.X, (float)v.Self.Y, (float)v.Self.Z) : townFeet;
+        return new RoomWarpState(territory, feet, present && fields.InCombat(CharacterId), InDuty, deathReturning, career.ClientTravel is { Mounted: > 0 }, !clientReady,
+            (IReadOnlySet<int>?)career.ClientQuests?.Completed ?? new HashSet<int>());
+    }
+
+    /// <summary>E26-ranges part B: an inner door (same territory): the town position, its exit arming and the saved location move with the
+    /// character, then the front's ActorSetPos (`warp`). Inside a field world the normal arrival path relocates instead.</summary>
+    private void RoomWarpInside(RoomWarpRecord r)
+    {
+        double x = Math.Round(r.Dest.X, 3), y = Math.Round(r.Dest.Y, 3), z = Math.Round(r.Dest.Z, 3), rot = Math.Round(r.DestFacing, 4);
+        if (fields.Present(CharacterId)) { ArriveTravel(r.DestTerritory, x, y, z, rot, "room warp " + r.WarpRow); return; }
+        townFeet = new((float)x, (float)y, (float)z); townFacing = rot;
+        townArmed = !territories.Maps.TryGetValue(territory, out var room) || room.Exits.All(e => !e.Contains(townFeet + new Vector3(0, 0.9f, 0)));
+        runs.SaveTownLocation(Owner, CharacterId, new TownLocation(territory, x, y, z, rot));
+        Emit(new { type = "warp", x, y, z, rot, reason = "room warp " + r.WarpRow });
+    }
+
+    /// <summary>E26-fix (only with OF_QUEST_TRIAL ids): the front's "trial move &lt;quest&gt;" after an accepted trial talk. The point comes from the trial
+    /// file's afterStep row that matches the career's CURRENT sequence (never from the front); town position, exit arming and the saved
+    /// location move with the character, so a relog returns to the same point; then the front's ActorSetPos (`warp`). Repeating the command
+    /// while the quest is still at that sequence moves again (usable as a rescue from the control file). INFERRED mechanism, never run live.</summary>
+    private void TrialMoveInside(string name)
+    {
+        if (!int.TryParse(name[QuestTrial.LiftCommand.Length..].Trim(), out var qid) || !QuestTrialIds.Contains(qid))
+        { Console.WriteLine($"QUEST TRIAL move ignored: '{name}' names no trial quest of this host"); return; }
+        var seq = Career().ClientQuests?.Active.TryGetValue(qid, out var progress) == true ? progress.Seq : -1;
+        if (QuestTrial.AfterStepMove(a.ProjectRoot, qid, seq) is not { } mv)
+        { Console.WriteLine($"QUEST TRIAL move ignored: quest {qid} at seq {seq} has no afterStep move in its trial file"); return; }
+        if (mv.Territory != territory || InDuty || fields.Present(CharacterId))
+        { Console.WriteLine($"QUEST TRIAL move ignored: quest {qid} moves inside {mv.Territory}, the character is in {territory}{(InDuty ? " (duty)" : fields.Present(CharacterId) ? " (field world)" : "")}"); return; }
+        double x = Math.Round(mv.X, 3), y = Math.Round(mv.Y, 3), z = Math.Round(mv.Z, 3), rot = Math.Round(townFacing, 4);
+        townFeet = new((float)x, (float)y, (float)z);
+        townArmed = !territories.Maps.TryGetValue(territory, out var here) || here.Exits.All(e => !e.Contains(townFeet + new Vector3(0, 0.9f, 0)));
+        runs.SaveTownLocation(Owner, CharacterId, new TownLocation(territory, x, y, z, rot));
+        Console.WriteLine($"QUEST TRIAL move: quest {qid} at seq {seq}: {CharacterId} -> ({x:F3},{y:F3},{z:F3}) in {territory}, PopRange {mv.PopRange}; location saved [INFERRED mechanism: ActorSetPos in place] (tick {tick})");
+        Emit(new { type = "warp", x, y, z, rot, reason = $"trial move quest {qid} PopRange {mv.PopRange} (INFERRED mechanism)" });
+    }
+
     /// <summary>E14 TEST AIDS (labelled `TRAVEL TESTAID`, control file only, never acceptance play): server-side travel without client input.
     ///   travel to &lt;territory&gt; [x y z rot]   arrive directly (no coordinates: a field's arrival PopRange, a town's first PopRange)
     ///   travel zone-line &lt;exitId&gt;            the rules op a client 527 would trigger (data/original-client/travel/zone-lines.json)
     ///   travel attune &lt;aetheryte...&gt;        events-lane attunement (front: ACS 509 per id)
     ///   travel unlock-mount &lt;mount&gt; | unlock-flight &lt;territory&gt; | sethome &lt;aetheryte&gt;
     /// Teleport / mount / dismount / seat are driven by the front (bridge_front `travel ...`), which sends the same travel-op a client packet would.</summary>
+    /// <summary>E26-duty: the opening-territory test used by the duty registration guard and the `travel to` guard (same rule as the TravelHost
+    /// delegate built in Load; false whenever OF_OPENING is off, because no map of kind "opening" is registered then).</summary>
+    private bool IsOpeningTerritory(int t) => openingOn && territories.Maps.TryGetValue(t, out var om) && om.Kind == "opening";
+
     private void TravelTestAid(string name)
     {
         var w = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
@@ -1995,6 +2103,8 @@ public sealed class Bridge : IDisposable
         switch (w[1])
         {
             case "to" when w.Length >= 3 && int.TryParse(w[2], out var dest):
+                // E26-duty, behind OF_OPENING_NO_EXIT=1 (E26-fix): this aid never passes TravelHost, so the opening-territory refusal is repeated here; OF_OPENING_TESTAID_EXIT=1 (read per call) keeps it as the labelled rescue hatch
+                if (OpeningNoExit && IsOpeningTerritory(territory) && Environment.GetEnvironmentVariable("OF_OPENING_TESTAID_EXIT") != "1") { Say($"travel to {dest} refused in the opening territory {territory}: {TravelHost.OpeningRefusal} (test aid; set OF_OPENING_TESTAID_EXIT=1 to use it as a rescue)"); break; }
                 if (w.Length >= 6 && double.TryParse(w[3], System.Globalization.CultureInfo.InvariantCulture, out var tx) && double.TryParse(w[4], System.Globalization.CultureInfo.InvariantCulture, out var ty) &&
                     double.TryParse(w[5], System.Globalization.CultureInfo.InvariantCulture, out var tz))
                 {
@@ -2350,8 +2460,9 @@ public sealed class Bridge : IDisposable
         if (at is not null && territories.OpeningCities.TryGetValue(at.TerritoryId, out var city) && quests is not null && profile.Career.ClientQuests is { } log &&
             log.Active.Keys.Concat(log.Completed).FirstOrDefault(id => quests.Find(id) is { } q && OpeningRules.ExitCity(q, at.TerritoryId, territories.OpeningCities) == city) is int held && held != 0)
         {
-            runs.SaveTownLocation(Owner, CharacterId, at with { TerritoryId = city });
-            Console.WriteLine($"OPENING exit (login repair): {CharacterId} holds quest {held} but was saved in {at.TerritoryId} -> city {city} at ({at.X:F2},{at.Y:F2},{at.Z:F2})");
+            var to = openingExit?.Repair(CharacterId, held, city, territories, at) ?? at with { TerritoryId = city };     // E26-cutflags: PopRange point when the switch is on
+            runs.SaveTownLocation(Owner, CharacterId, to);
+            Console.WriteLine($"OPENING exit (login repair): {CharacterId} holds quest {held} but was saved in {at.TerritoryId} -> city {city} at ({to.X:F2},{to.Y:F2},{to.Z:F2})");
             return runs.GetCharacter(Owner, CharacterId);
         }
         return profile;
@@ -2368,6 +2479,8 @@ public sealed class Bridge : IDisposable
         if (!e.TryGetProperty("accepted", out var acc) || acc.ValueKind != JsonValueKind.True) return;
         if (m["questId"] is not JsonValue qv || !qv.TryGetValue<int>(out var questId) || quests?.Find(questId) is not { } q) return;
         if (fields.Present(CharacterId) || OpeningRules.ExitCity(q, territory, territories.OpeningCities) is not { } city) return;
+        if (openingExit is not null)     // E26-cutflags (OF_OPENING_EXIT=1): PopRange arrival; waits for the front when the front asked for it
+        { openingExit.Accepted(m, CharacterId, questId, q.Name, territory, city, territories, townFeet, townFacing, tick, ArriveTravel, Emit, Say); return; }
         Console.WriteLine($"OPENING exit: quest {questId} {q.Name} accepted in {territory} (issuer {q.IssuerNpc} @{q.IssuerTerritory}, receiver {q.ReceiverNpc} @{q.ReceiverTerritory}) " +
             $"-> city {city} at ({townFeet.X:F2},{townFeet.Y:F2},{townFeet.Z:F2}) tick {tick}");
         if (!ArriveTravel(city, townFeet.X, townFeet.Y, townFeet.Z, townFacing, "opening exit"))
@@ -3447,6 +3560,15 @@ public static class SelfTest
         var dir = Path.Combine(Path.GetTempPath(), "of-selftest-" + Guid.NewGuid().ToString("N")[..8]);
         var fails = 0; var checks = 0;
         void Check(bool ok, string what) { checks++; if (!ok) fails++; Console.WriteLine((ok ? "PASS " : "FAIL ") + what); }
+        // E26-intro: a switch set in the launching shell must not reach the self-test bridges; the intro block sets it itself (restored at the end)
+        var introShell = Environment.GetEnvironmentVariable(IntroTourTable.Switch);
+        Environment.SetEnvironmentVariable(IntroTourTable.Switch, null);
+        var exitShell = Environment.GetEnvironmentVariable(OpeningExitData.Switch);     // E26-cutflags: same rule; OpeningExitChecks sets it itself
+        Environment.SetEnvironmentVariable(OpeningExitData.Switch, null);
+        var rangeShell = Environment.GetEnvironmentVariable(QuestRangeTable.Switch);     // E26-ranges: same rule; RangeRoomChecks sets both itself
+        Environment.SetEnvironmentVariable(QuestRangeTable.Switch, null);
+        var roomShell = Environment.GetEnvironmentVariable(RoomWarpHost.Switch);
+        Environment.SetEnvironmentVariable(RoomWarpHost.Switch, null);
         // E25: every monster kit of data/original-client/monster-skills.json passes the engine's attack validation (a bad row would
         // throw in AddEnemy on the first pull of that monster in a live run)
         if (MonsterSkillTable.Read(Path.Combine(a.ProjectRoot, MonsterSkillTable.RelativePath)) is { } mst)
@@ -4100,6 +4222,15 @@ public static class SelfTest
             catch (Exception ex) { Check(false, "E26-opening self-test threw " + ex.GetType().Name + ": " + ex.Message); }
             finally { Environment.SetEnvironmentVariable(OpeningData.Switch, openingBefore); }
         }
+        IntroSelfTest.Run(a, dir, Check);   // E26-intro (IntroSelfTest.cs): sets and restores its own switches
+        OpeningExitChecks.Run(a, dir, Check);   // E26-cutflags (OpeningExitChecks.cs): sets and restores its own switches
+        Environment.SetEnvironmentVariable(IntroTourTable.Switch, introShell);
+        Environment.SetEnvironmentVariable(OpeningExitData.Switch, exitShell);
+        RangeRoomChecks.Run(a, dir, Check);   // E26-ranges (RangeRoomChecks.cs): sets and restores its own switches
+        DutyOpeningChecks.Run(a, dir, Check);   // E26-duty (DutyOpeningChecks.cs): sets and restores its own switches
+        TrialMoveChecks.Run(a, dir, Check);   // E26-fix (TrialMoveChecks.cs): sets and restores its own switches
+        Environment.SetEnvironmentVariable(QuestRangeTable.Switch, rangeShell);
+        Environment.SetEnvironmentVariable(RoomWarpHost.Switch, roomShell);
         try { Directory.Delete(dir, true); } catch (IOException) { }
         Console.WriteLine($"SELFTEST {checks - fails}/{checks}");
         return fails == 0 ? 0 : 1;

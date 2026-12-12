@@ -54,7 +54,7 @@ OP_TREASURE_FADE_OUT = 926       # medium: 0xa84e40 takes an actor id, 8 B
 CT_DIRECTOR_INIT_RETURN = 801    # p1 = 1 director already exists, p1 = 2 no factory for the type (MEASURED-STATIC 0xb49810)
 CT_DIRECTOR_TRIGGER = 808
 CT_ENTER_TERRITORY_EVENT_FINISHED = 816   # name REF
-CT_LEAVE_DUTY = 819              # 0xb570e0, p1 u8 (meaning UNKNOWN)
+CT_LEAVE_DUTY = 819              # 0xb570e0, p1 u8 = forced; the UI confirm sends 0 (MEASURED-static, work/e26/ref/duty.md section 1; never received live)
 CT_LOGGED = (CT_DIRECTOR_INIT_RETURN, CT_DIRECTOR_TRIGGER, CT_ENTER_TERRITORY_EVENT_FINISHED, CT_LEAVE_DUTY, 830, 832)
 
 # ---- treasure fields (REF FFXIVClientStructs SpawnTreasurePacket + Kawari SpawnTreasure; +0, +4, +8, +0xe, +0x10 MEASURED-STATIC reads)

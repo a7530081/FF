@@ -11,7 +11,7 @@
 
 1. 規則端把 181（利姆薩・羅敏薩）、182（烏爾達哈現世回廊）、183（格里達尼亞新街）三個開場區各自註冊成一張地圖，碰撞與標記沿用同一套主城資料（128／130／132），沒有出口。
 2. **只有這次登入才建立的新角色**會出生在自己城市的開場區，位置存檔，重登回到同一點。既有角色不變。
-3. 在開場區內，走進換區線、傳送、返回、城內以太之光網都會被規則端拒絕。
+3. 在開場區內，走進換區線、傳送、返回、城內乙太之光網都會被規則端拒絕。
 4. 在開場區接下「發任務的人在開場區、交任務的人在同一張主城」的任務時，角色換到主城同一座標。這條規則從任務資料推導，沒有寫死任務編號；靜態計算只會對七個「冒險者入門」變體生效（66104／66105／66106、65621／65659／65660、65644）。
 
 ## 1. 先知道的限制（這一輪**不會**成功的事）
@@ -62,12 +62,12 @@ OPENING switch on (OF_OPENING=1): 3 opening territories; code only, never run li
 | 步驟 | 操作 | 應該看到 | 記錄檔要找的字 |
 | --- | --- | --- | --- |
 | 1 | 在角色列表用遊戲自己的畫面**新建**角色，職業選劍術士、格鬥士或咒術士，登入 | 載入完成，不黑屏。角色在 182 的座標約 (40.2, 4.0, -151.4)，面前約 7 公尺是 **維蒙德**。腳踩在地面上，沒有掉落或卡在物件裡。地圖名稱是烏爾達哈現世回廊 | 前端：`OPENING select: new character -> opening territory 182`、`RULES selected {... "territory": 182 ...}`、`EVENTS flow for territory 182: ... placed NPCs`（資料檔有 13 個 NPC）。規則端：`CHARAMAKE created career ...`、`OPENING start: new career ... (uldah) -> territory 182 at (40.21,4.00,-151.39)`、`CHARAMAKE selected ... territory 182 at (40.21,4.00,-151.39) new` |
-| 2 | 看四周 | 開場區的 NPC 有名牌：維蒙德、茨茨摩柯、布布庫里、尤尤塔吉、莫莫蒂、冒險者指導教官等。請留意一般主城的 NPC 與以太之光有沒有也出現（OPEN：開場區是否同時顯示主城層，客戶端自己決定） | 前端 `EVENTS` 開頭的生成記錄 |
+| 2 | 看四周 | 開場區的 NPC 有名牌：維蒙德、茨茨摩柯、布布庫里、尤尤塔吉、莫莫蒂、冒險者指導教官等。請留意一般主城的 NPC 與乙太之光有沒有也出現（OPEN：開場區是否同時顯示主城層，客戶端自己決定） | 前端 `EVENTS` 開頭的生成記錄 |
 | 3 | 和 **維蒙德** 對話，接受「歡迎來到沙漠之都」（66130） | 對話場景 0→1→2 依序播放，任務進日誌，可以再操作 | 前端記錄：`quest 66130 seq 0: SceneRun over interaction actor 1003987 (structure), plan [0, 1, 2]`，scene 0、1、2 的 `EventPlay` 各有 `EventReturn`，最後一個 `EventFinish`；規則端沒有 `quests: accept 66130 refused` |
 | 4 | 走到流沙屋的 **莫莫蒂**（座標約 21.1, 7.5, -78.8；任務目標文字「和流沙屋的莫莫蒂對話」），對話交任務 | scene 4 是過場動畫，scene 5 是報酬畫面，任務完成，拿到 103 金幣與經驗值，可以再操作 | 前端：`SCENE hold on (...)`／`SCENE hold off (...)`、scene 4 的 `EventPlay` 與狀態 0 的 `EventReturn`、一個 `EventFinish`；規則端 `SCENE hold on: the world is paused while the player watches a cutscene`／`SCENE hold off: the world resumes`。黑屏或卡住時回報這幾行的前後各 20 行（與 live-checklist.md 的 66130 項相同） |
 | 5 | 完成後再和莫莫蒂對話 | **不會**出現「冒險者入門」。這是第 1 節的已知限制 | — |
 | 6 | 走向任一個通往其他區域的出口直到換區線 | 不會換區。OPEN：客戶端此時是停住、卡在黑幕還是可以走回來，請記錄實際表現 | 規則端：`TRAVEL zonejump <exitId> -> {...,"accepted":false,"reason":"opening-territory",...}`；前端記錄 `RULES travel: zone-line refused in the opening territory 182: you cannot leave yet; the next main quest takes you to the city` |
-| 7 | 使用「返回」；若清單裡有以太之光也試一次傳送 | 都不會移動，沒有扣金幣 | 規則端：`TRAVEL travel-op return -> {... "reason":"opening-territory" ...}`、`TRAVEL teleport ... "reason":"opening-territory"` |
+| 7 | 使用「返回」；若清單裡有乙太之光也試一次傳送 | 都不會移動，沒有扣金幣 | 規則端：`TRAVEL travel-op return -> {... "reason":"opening-territory" ...}`、`TRAVEL teleport ... "reason":"opening-territory"` |
 | 8 | 登出再登入同一角色（開關仍開） | 回到開場區的出生點（位置存的是出生點，不是登出時站的位置；城鎮內行走不存檔是既有行為） | 規則端：`CHARAMAKE selected ... territory 182 at (40.21,4.00,-151.39) existing`，**沒有**新的 `OPENING start` |
 | 9 | 用一個**既有**角色登入 | 與平常完全相同（主城或原本存檔位置），不會進開場區 | 規則端該角色沒有任何 `OPENING` 行 |
 

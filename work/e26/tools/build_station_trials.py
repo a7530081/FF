@@ -1,0 +1,193 @@
+"""E26-stations: build the trial data for the capabilities that block main-quest stations 5-16 (all switches default off).
+
+  data/original-client/quests/trial/<id>.json    one quest object per NOT-listed pilot, in the playable.json per-quest shape + a `trial` block.
+                                                 Loaded by the EXISTING E26-testplay path (OF_QUEST_TRIAL=<ids>: quest_trial.py / QuestTrial.cs).
+                                                 `capabilities` are copied UNCHANGED from the definition, so neither side treats the quest as
+                                                 served: the host's Reachable / interim skill lock stays as it is, and the front offers the
+                                                 quest only while the switch of every closed capability is on (station_flow.apply).
+  data/original-client/quests/station-trial.json the allow-list read by work/original-client-run/station_flow.py: which quests may have which
+                                                 closed capability waived, their event-object placements, EventAction defines, and the station
+                                                 quests that are NOT in the list with the reason (rules / data gaps handed to Codex).
+
+Reads only project files (no game install, no network); writes only the files above. It never writes playable.json, definitions-e25d.json,
+scenes/*.json or anything under work/codex.
+  data/original-client/quests/definitions-e25d.json   typed quest objects (looked up by questId)
+  data/original-client/quests/playable.json           listed quests + the key set / key order of a listed quest (66130)
+  data/original-client/quests/msq-arr.json            Lua defines (EVENT_ACTION_*: EventAction rows, client-lua-static)
+  data/original-client/npcs/*.json                    client-layout event-object placements (instance id = Level row)
+
+Labels (nothing here was run in the client):
+  MEASURED-static  quest objects, names, EObj placements, EventAction row numbers (all copied from the files above, never typed here)
+  INFERRED         every scene order of confidence order-dp / order-exact, the spawn moment of event enemies, the EObj click carrier
+  OPEN             work/e26/live/stations.md
+
+Usage: python -B work/e26/tools/build_station_trials.py [--check]   (--check: exit 1 when a file on disk differs)
+"""
+import copy
+import glob
+import json
+import os
+import sys
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
+D = os.path.join(ROOT, 'data', 'original-client')
+Q = os.path.join(D, 'quests')
+OUT_LIST = os.path.join(Q, 'station-trial.json')
+
+# capability -> the default-off switch that waives it on the front (station_flow.CAP_SWITCH must agree; test_station_flow.py checks it)
+CAP_SWITCH = {'eobj-interact': 'OF_QUEST_EOBJ', 'quest-battle': 'OF_QUEST_BATTLE', 'event-enemies': 'OF_QUEST_EVENT_ENEMIES', 'emote': 'OF_QUEST_EMOTE'}
+# capabilities both sides already serve (event_flow.SUPPORTED_CAPABILITIES / ClientQuests FrontServedCapabilities); test_station_flow.py checks it
+SERVED = ('cutscene', 'guild-join', 'hand-over', 'scene-zone-move')
+
+# The allow-list. Only quests whose rules AND data are complete enough for an engineering trial; every other station quest is in NOT_LISTED.
+# why = which capability the quest pilots (free text for the owner, no player-visible string).
+PILOTS = [
+    (66079, 'Limsa station 5: EObj click -> quest-battle prompt (QB35); the only station quest with these capabilities already in playable.json'),
+    (65913, 'Gridania station 12: four event objects, one counter (first EObj measurement quest)'),
+    (65915, 'Gridania station 13: one completing event object (placed, questUses empty in the npcs table)'),
+    (66003, 'Limsa station 8: three event objects, counter UI8AH'),
+    (69389, 'Ul\'dah station 15: K1 event enemy, flat scene (K1 pilot)'),
+    (65938, 'Limsa station 12: K1 event enemy; the step also has five non-completing event objects'),
+    (65951, 'Limsa station 16: K1 event enemy, then a hand-over step (needs OF_QUEST_ALLOW_HANDOVER=1 as well)'),
+    (69393, 'emote pilot (not a station quest): the only quest in playable.json with capability emote; three NPCs, counter UI8AL'),
+]
+
+# Station quests 5-16 that stay out, with the gap that keeps them out (rules / data: Codex; see work/e26/live/stations-codex-requests.md).
+NOT_LISTED = [
+    (65981, 'EObj 2000953 / 2001194 are in no npcs table (Level rows only in the definition); quest-battle QB11 has no served entry'),
+    (65711, 'four EObjs without territory / Level row / position; three counters unbound'),
+    (69391, 'not a capability gap: order-dp scenes only; EObj 2000010 missing and ToDo 0 not enforced (install after Codex review)'),
+    (65665, 'no interaction for NPC 1000512; QB15 start null; EObj 2001232 missing; quest-battle prompt on an NPC'),
+    (65917, 'quest-placed kill rows 3838969 / 3838970 have no spawner in the rules (not event enemies)'),
+    (66002, 'K2 step (event enemy + talk targets) never completes by kills; OutsideRange listener; emote + eobj + hand-over'),
+    (66005, 'QB29 prompt is a non-completing order-dp interaction of NPC 1002648 inside a talk step; NPCs 1002649 / 1002650 unplaced; QB29 start null'),
+    (65939, 'quest-placed kill row 3929855 has no spawner; seq 2 lists EObj 2001260 twice with two completing interactions'),
+    (66086, 'seq 1 is typed talk (NPC 1003996) while the QB37 prompt is on EObj 2001853; that scene is also a fade-out without fade-in'),
+    (65843, 'kill rows with neither counter nor event enemy: QuestCatalog.Load throws (counter policy OPEN)'),
+    (65856, 'seq 3 has no scene; QB18 prompt on NPC 1002952 inside a step whose talk target is 1002955'),
+    (66039, 'event enemy BNpcBase 187 has no BNpcName: QuestCatalog.Load throws; blocked by the monster-name rule'),
+]
+
+
+def load(path):
+    with open(path, encoding='utf-8') as f:
+        return json.load(f)
+
+
+def eobj_index():
+    """eobjBaseId -> [{territoryId, instanceId, layer, layerClass, questUses}] over every npcs table (client-layout)."""
+    out = {}
+    for p in sorted(glob.glob(os.path.join(D, 'npcs', '*.json'))):
+        d = load(p)
+        for o in d.get('eobjs', []):
+            out.setdefault(o['eobjBaseId'], []).append(dict(territoryId=d['territory'], instanceId=o['instanceId'], layer=o['layer'], layerClass=o['layerClass'],
+                                                            name=o.get('name'), questUses=[(u['questId'], u['seq']) for u in o['questUses']]))
+    return out
+
+
+def build():
+    defs = {q['questId']: q for q in load(os.path.join(Q, 'definitions-e25d.json'))['quests']}
+    listed = {q['questId']: q for q in load(os.path.join(Q, 'playable.json'))['quests']}
+    defines = {q['questId']: q.get('defines') or {} for q in load(os.path.join(Q, 'msq-arr.json'))['quests']}
+    for p in sorted(glob.glob(os.path.join(Q, 'class-*.json'))):
+        for q in load(p)['quests']:
+            defines.setdefault(q['questId'], q.get('defines') or {})
+    shape = listed[66130]
+    eobjs = eobj_index()
+    files, entries = {}, []
+    for qid, why in PILOTS:
+        src = listed.get(qid) or defs[qid]
+        caps = list(src.get('capabilities') or [])
+        closed = [c for c in caps if c not in SERVED]
+        assert closed and all(c in CAP_SWITCH for c in closed), (qid, caps)
+        assert os.path.isfile(os.path.join(Q, 'scenes', '%d.json' % qid)), 'no scene map for %d' % qid
+        for st in src['steps']:
+            for k in st.get('kills', []):
+                # the monster-name rule: every kill names a TC BNpcName row; a nameless or counterless kill is never listed
+                assert k.get('bnpcNameId') and k.get('name') and (k.get('counter') or k.get('eventEnemy')), (qid, st['seq'], k)
+        objs = []
+        for st in src['steps']:
+            for it in st.get('interactions', []):
+                if it.get('trigger') != 'interact-eobj':
+                    continue
+                places = [p for p in eobjs.get(it['actorId'], []) if p['layerClass'] == 'base']
+                objs.append(dict(seq=st['seq'], eobjBaseId=it['actorId'], name=it.get('actorName'), scenes=[p['scene'] for p in it['playPlan']],
+                                 confidence=it.get('confidence'), completesStep=bool(it.get('completesStep')), handsOverItems=bool(it.get('handsOverItems')),
+                                 startsQuestBattle=(it.get('startsQuestBattle') or {}).get('questBattleId'),
+                                 placements=[dict(territoryId=p['territoryId'], instanceId=p['instanceId'], layer=p['layer']) for p in places],
+                                 placementEvidence='client-layout (npcs table)' if places else 'none: not in any npcs table'))
+        kills = []
+        for st in src['steps']:
+            for k in st.get('kills', []):
+                ee = k.get('eventEnemy')
+                if ee and not any(x['seq'] == st['seq'] and x['levelRow'] == ee['levelRow'] for x in kills):   # one member per distinct Level row
+                    pl = ee.get('placement') or {}
+                    kills.append(dict(seq=st['seq'], bnpcNameId=k['bnpcNameId'], name=k['name'], levelRow=ee['levelRow'], territoryId=pl.get('territoryId'),
+                                      position=pl.get('position'), bnpcBaseId=pl.get('object'), evidence='client-sheet Level placement (definition eventEnemy)'))
+        emotes = [dict(seq=st['seq'], npcs=[n['enpcBaseId'] for n in st['targetEnpc']], emoteIds=st.get('emoteIds') or [], qty=(st['todos'] or [{}])[0].get('qty'))
+                  for st in src['steps'] if st['type'] == 'use-emote']
+        acts = {k: v for k, v in sorted((defines.get(qid) or {}).items()) if k.startswith('EVENT_ACTION')}
+        entries.append(dict(questId=qid, name=src['name'], level=src['level'], listed=qid in listed, capabilities=caps, closed=closed,
+                            switches=[CAP_SWITCH[c] for c in closed] + (['OF_QUEST_ALLOW_HANDOVER'] if 'hand-over' in caps else []),
+                            previous=src['requirements']['previous'], pilot=why,
+                            issuer=dict(enpcBaseId=src['issuer']['enpcBaseId'], name=src['issuer']['name'], territoryId=src['issuer']['territoryId']),
+                            questBattles=[b['questBattleId'] for b in src.get('questBattles') or []],
+                            eventActions=acts, eventObjects=objs, eventEnemies=kills, emoteSteps=emotes))
+        if qid in listed:
+            continue
+        q = copy.deepcopy(defs[qid])
+        q.pop('gates', None)
+        q.update(needsTestGrant=[p for p in q['requirements']['previous'] if p not in listed], order=-1,
+                 prerequisitesInList=all(p in listed for p in q['requirements']['previous']))
+        assert set(q) == set(shape), (qid, sorted(set(q) - set(shape)), sorted(set(shape) - set(q)))
+        q = {k: q[k] for k in shape}                   # key order of a listed quest
+        q['trial'] = {
+            'switch': 'OF_QUEST_TRIAL',
+            'status': 'TRIAL (E26-stations), not part of playable.json; engineering data, nothing was played in the client',
+            'order': 'generated (definitions-e25d.json as is; order-dp / order-exact bindings are INFERRED)',
+            'source': 'definitions-e25d.json quest object, unchanged except the playable.json list keys',
+            'capabilities': closed,
+            'capabilitySwitches': {c: CAP_SWITCH[c] for c in closed},
+            'unverified': ['the quest is offered only while the switch of every closed capability is on (%s)' % ', '.join(CAP_SWITCH[c] for c in closed),
+                           'event-object click carrier (766 target / handler), scene numbers bound to each object, the event-action cast bar',
+                           'spawn moment of event enemies (served: when the step becomes current)'],
+            'pilot': why,
+        }
+        files[os.path.join(Q, 'trial', '%d.json' % qid)] = q
+    doc = {
+        'schema': 1,
+        'status': 'E26-stations TRIAL allow-list. Engineering data: no entry was played in the original client. Every capability below is still '
+                  'closed in both capability lists; a quest is offered only with the switch of each of its closed capabilities set.',
+        'generatedBy': 'work/e26/tools/build_station_trials.py',
+        'capabilitySwitch': CAP_SWITCH,
+        'servedCapabilities': list(SERVED),
+        'install': 'quests with listed=false are installed by the E26-testplay path: OF_QUEST_TRIAL=<ids> on both sides (trial/<id>.json), with OF_SCENES_NEW=1',
+        'quests': entries,
+        'notListed': [dict(questId=qid, name=(listed.get(qid) or defs[qid])['name'], inPlayable=qid in listed, why=why) for qid, why in NOT_LISTED],
+    }
+    files[OUT_LIST] = doc
+    return files
+
+
+def text(obj):
+    return (json.dumps(obj, ensure_ascii=False, indent=1) + '\n').replace('\n', '\r\n')
+
+
+if __name__ == '__main__':
+    outs = {p: text(o) for p, o in build().items()}
+    if '--check' in sys.argv:
+        bad = 0
+        for p, t in sorted(outs.items()):
+            try:
+                with open(p, encoding='utf-8', newline='') as f:
+                    same = f.read() == t
+            except OSError:
+                same = False
+            print('%s %s' % ('up to date' if same else 'DIFFERS', os.path.relpath(p, ROOT).replace('\\', '/')))
+            bad += not same
+        sys.exit(1 if bad else 0)
+    for p, t in sorted(outs.items()):
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, 'w', encoding='utf-8', newline='') as f:
+            f.write(t)
+        print('wrote %s' % os.path.relpath(p, ROOT).replace('\\', '/'))
