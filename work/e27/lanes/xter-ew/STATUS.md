@@ -1,0 +1,33 @@
+# xter-ew STATUS (2026-12-13): server-side territory data for the 曉月 / 65 territories of blk-npcs-ew + x-ew-1..4
+Tags: MEASURED = read from a file/sheet/table by a script of this lane; INFERRED = rule of mine; OPEN = not resolved. Engineering checks only; nothing was run in a client or server.
+
+## Ran
+- `tools/build_xter_ew.py <stage> <scratch>` (reads TC sheets via tools/original-client/travel/_sheets.py, world evidence pack, blk-npcs-ew stage files; ~12 s) -> `stage/data/original-client/ew-territories/**`.
+- `tools/check_xter_ew.py --selftest`: 9 PASS; 10/10 planted mistakes caught. Also run from the patch applied into an empty scratch repo (`--root <scratch>`): same result. `git apply --check xter-ew.patch` from the repo root: OK (sha256 eddfdaf957300f8450bb1cb232640a91406bbe8a5e3c1abcf35e1d4f96198c47). Main tree untouched (git status identical to the start; only work/e27/lanes/xter-ew/ written). No web pages read (spawn defaults come from local ARR data, see below).
+
+## Files (patch = 15 NEW files)
+| file | content |
+|---|---|
+| ew-territories/served-index-ew.json | 47 bg entries in the served-index.json record shape. MEASURED: 5 town, 10 field, 12 indoor, 20 instance by the rule of tools/server/build_served_index.py (recomputed independently by the checker); `served` = null for all 47 because no pack exists in state/conversion-cache (MEASURED: 0 of 47 bgs) |
+| ew-territories/territories-ew.json | 65 records (shape of travel/territories.json + extras): name/bg/map/use/exVersion, mount flags, weather (rate id, raw and cumulative entries; = weather-rates.json for 65/65), flight set view, Aetheryte rows (15 territories, with arrival from blk-npcs-ew), Warp rows (23 territories), zone lines out/in (9 territories out, from blk-npcs-ew, all paired) |
+| ew-territories/spawns-ew/<id>.json x10 + _summary.json | field monsters of 621 813 815 817 956 957 958 959 960 961: 215 ambient groups / 1175 points, schema of spawns/<id>.json (ambient[] + candidateClusters[] + separate) |
+| tools/e27/xter_ew/{build,check}_xter_ew.py | generator and checker |
+
+## Per area
+1. Territory entries (MEASURED): wouldServe town 635 819 820 962 963; field 621 813 815 817 956-961; indoor 844 987 1013 1024 1031 1057 1077 1078 1125 1160 1161 1162; the rest (737 952 969 970 973 974 978 992 995 997 1010 1050 1070 1071 1095 1097 1126 1140 1164 1168 and event copies 1011 1012 1014 1026-1030 1056 1089 1091 1092 1119 1120 1159 1177 1181 1184) are instances/copies and are not canonical for their bg (a bg is served under its lowest open-use row: 1011/1014/1120 are copies of 958/961). Catalog rule: only the canonical territory per bg is registered.
+2. Zone lines (copied, MEASURED in blk-npcs-ew): 13 ExitRange rows, 9 territories have exits (621 635x2 813x4 815 817 819 820 957 963), all paired with a destination PopRange. 956 958 959 960 961 962 have no ExitRange (aetheryte-connected). OPEN: any second movement mechanism (EventRange/warp events) between zones was not looked for.
+3. Aetherytes/aethernet (MEASURED): Aetheryte sheet rows of 15 territories (621 635 813 815 817 819 820 956-963); aethernet groups are in blk-npcs-ew aetherytes-ew.json (`aethernetGroups`, `aethernetGroup` per row). Teleport fee rule unchanged (teleport-fee-v1).
+4. Weather (MEASURED): all 65 are already in data/original-client/weather/weather-rates.json; the checker re-derives each from TerritoryType Column20 -> WeatherRate and requires cumulative equality and total 100. No new weather file on purpose.
+5. Flight (MEASURED sheet facts): comp flag set rows per field (621:11 813:13 815:14 817:17 956:20 957:21 958:22 959:23 960:25 961:24, each set names its field, 9 currents each; quests of the currents e.g. 957 {69739 69795 69952 70025 70030}); mount allowed in 14 territories. `flyingAllowed` null = what the client checks is UNKNOWN; milestone for these sets is a gap in flight-e17.json (OPEN).
+6. Spawn groups: source = Teamcraft Mappy observations of the world evidence pack (level, max HP, position seen; 621:392 813:802 815:694 817:385 956:505 957:908 958:640 959:411 960:487 961:757 rows). Rows with FATE, hunt-mark names or the quality flags of build_spawns.py are dropped (counts per territory in `_summary.json`). Greedy 15 m clustering per (BNpcName, BNpcBase); a cluster with >= 2 observations becomes one point at its centroid with the most common observed level; BNpcName text = installed TC BNpcName column 0 (checker compares every group). HP per level from observed max HP. Cross-source: AkuTrack BattleNpc rows (international build, unverified) for the same (name, base): for 957 the median distance cluster centroid -> nearest AkuTrack row is 1.97 m (223 clusters), stored per cluster as `akuTrackNearestM`; 2.5-3 K AkuTrack rows per field exist.
+   Everything else is implementation_choice and labelled in the file: instance ids are SYNTHETIC (900000000000 + territory*1000 + n; no LGB instance, no BNpc layout exists in the client for ambient field monsters, docs/original-client-spawns.md section 1, measured for ARR maps only), respawn 60 s (median popInterval of the 17 ARR files), wander max(6, ceil(cluster radius)) m, aggro = passive (activeType 1; no sense data in any local source), no patrol, no rotation (0).
+7. 4 served territories (129 156 198 351) and the 6 SHB/ARR-shared ids already served are not touched.
+
+## OPEN
+- No collision pack and scene markers exist for any of the 47 bgs (state/conversion-cache has ARR bgs only): `TerritoryCatalog` cannot serve them and `ReadDatasetSpawns` would skip every point (no standable floor) until packs are baked. The bake needs model/collision extraction, which this lane was told not to do.
+- Real monster aggro/sense, respawn, wander and BNpc layouts for EW fields: no local source; web (Gamer Escape/Garland) not consulted for these values (would be 'web-informed' only).
+- Mappy/AkuTrack list 'actors seen', not spawn anchors; monsters seen only once (clusters of 1) stay in candidateClusters and are never spawned. Mappy has no rows for 635 819 820 962 963 (towns).
+- Whether ReadDatasetSpawns accepts the files: only the key contract was checked (checker key list taken from FieldWorld.OriginalSpawns.cs); the .NET loader was not run.
+- check_spawns.py (tools/original-client) was not run on these files.
+- Warp rows: arrival positions not resolved (PopRange markers of the destination bgs are not in the repository); 23 territories carry Warp rows from the sheet (id, PopRange id, condition).
+- Territories 1010 1013 1050 ... with indoor/instance uses: duty arenas and quest areas, not map-served by design (duty lanes).

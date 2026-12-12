@@ -1,0 +1,8876 @@
+{
+ "schemaVersion": 1,
+ "tool": "xter-sb-spawns/2026-12-13.1",
+ "generated": "2026-12-13",
+ "territory": {
+  "territoryType": 614,
+  "bg": "e3f2",
+  "placeNameId": 2410,
+  "placeName": "延夏"
+ },
+ "status": "candidate-data; nothing is official; runtime_ready=false",
+ "clientLayoutFinding": {
+  "battleNpcObjectsInLevelLgb": 0,
+  "files": {
+   "bg": {
+    "objects": 8672,
+    "battleNpc": 0
+   },
+   "planevent": {
+    "objects": 816,
+    "battleNpc": 0
+   },
+   "planmap": {
+    "objects": 306,
+    "battleNpc": 0
+   },
+   "planlive": {
+    "objects": 17,
+    "battleNpc": 0
+   },
+   "planner": "not in the completed index"
+  },
+  "summary": "No BattleNPC (type 9) instance in the raw bg/planevent/planmap/planlive layouts of the completed index; planner.lgb is not in the completed index. Ambient placement therefore has no client_layout tier here: the Sapphire export has no Stormblood zone, so only Level type-9 rows (no names), Mappy sightings and hunt candidates exist."
+ },
+ "sources": {
+  "teamcraft_mappy_live": {
+   "url": "https://us-central1-ffxivteamcraft.cloudfunctions.net/getMappyData",
+   "sha256": "ffb89268c7ef502668086c2d1f01db53cd55669da87a215cdda1178cbfda04e5",
+   "scope": "community observations; no version or time; positions are where actors were seen"
+  },
+  "tc_sheet:Level": {
+   "sheet": "Level (TC), via tables/tw_client_placement_references.jsonl.gz",
+   "commit": "8adc04cbe4eb469017025a80d9a439451805523d"
+  },
+  "tc_sheet:BNpcName": {
+   "sheet": "BNpcName (TC) column 0, installed exd"
+  },
+  "stats_monster_hp_context_groups_community": {
+   "scope": "observed max HP per (territory, base, name, level); no sample count or patch stamp"
+  },
+  "sapphire_33_reference": {
+   "scope": "NOT USED: the old PS3-era export has no Stormblood zone (tw_territory_candidate_ids empty above 399: MEASURED over the 12683 rows)"
+  }
+ },
+ "fieldProvenance": {
+  "ambient[]": {
+   "state": "empty",
+   "note": "EMPTY on purpose: FieldWorld.OriginalSpawns.cs stamps every ambient placement 'legacy_layout_candidate' (StatSource and template text, lines 99 and 108 of the file at HEAD) and the checker tiers it; clusters are sightings, not layout. The loader-shaped proposal is spawns-sb/614.ambient.json."
+  },
+  "candidateClusters[]": {
+   "source": "teamcraft_mappy_live",
+   "tier": "observation_cluster",
+   "note": "Greedy leader clusters (radius 15 m, implementation_choice) of observed actor positions. Not spawn anchors; wander and respawn are null."
+  },
+  "separate.levelSheet[]": {
+   "source": "tc_sheet:Level",
+   "tier": "client_layout",
+   "note": "Level type 9 rows: client placement references with a BNpcBase and no name (not proof of a standing spawn)"
+  }
+ },
+ "ambient": [],
+ "candidateClusters": [
+  {
+   "groupKey": "obs:614:56:6613",
+   "bnpcBase": {
+    "value": 6613,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 56,
+     "source": "teamcraft_mappy_live",
+     "tier": "observation_cluster"
+    },
+    "tcName": {
+     "value": "水元精",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelsObserved": [
+    64,
+    67
+   ],
+   "rows": 59,
+   "clusters": [
+    {
+     "clusterId": "obs:614:6613:56:0",
+     "centroid": [
+      373.9337,
+      -12.0545,
+      -746.8958
+     ],
+     "members": 2,
+     "memberRadiusM": 4.75,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:7896",
+      "mappy-live:27476"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:1",
+     "centroid": [
+      -536.799,
+      0.3343,
+      464.5436
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:53468"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:2",
+     "centroid": [
+      -389.3404,
+      0.9639,
+      605.1547
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:7702"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:3",
+     "centroid": [
+      -302.859,
+      0.114,
+      676.1343
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:45347"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:4",
+     "centroid": [
+      -153.2552,
+      0.546,
+      346.8109
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:38911"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:5",
+     "centroid": [
+      -142.3338,
+      2.3874,
+      671.1377
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:37105"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:6",
+     "centroid": [
+      -97.2363,
+      -0.1726,
+      452.4614
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:21142"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:7",
+     "centroid": [
+      -79.5118,
+      1.7328,
+      566.0343
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:38853"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:8",
+     "centroid": [
+      -42.6453,
+      -0.2131,
+      621.4276
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:14557"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:9",
+     "centroid": [
+      7.1269,
+      0.1447,
+      575.6241
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:50175"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:10",
+     "centroid": [
+      7.3585,
+      -0.1397,
+      454.9035
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:27755"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:11",
+     "centroid": [
+      59.4963,
+      0.0909,
+      259.5247
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:7577"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:12",
+     "centroid": [
+      107.8365,
+      0.2179,
+      92.1929
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:23789"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:13",
+     "centroid": [
+      149.035,
+      -0.2131,
+      175.7399
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:44958"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:14",
+     "centroid": [
+      154.5128,
+      -0.2131,
+      267.0293
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:10742"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:15",
+     "centroid": [
+      183.2412,
+      32.2441,
+      106.399
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:3385"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:16",
+     "centroid": [
+      212.7178,
+      42.0641,
+      69.7998
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:17384"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:17",
+     "centroid": [
+      236.3555,
+      40.3455,
+      120.0997
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:49754"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:18",
+     "centroid": [
+      237.9554,
+      24.0241,
+      187.5633
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:34750"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:19",
+     "centroid": [
+      259.5172,
+      0.8689,
+      751.9883
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:36567"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:20",
+     "centroid": [
+      272.7217,
+      0.4601,
+      377.007
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:44977"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:21",
+     "centroid": [
+      274.2704,
+      3.1869,
+      -747.5164
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:4846"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:22",
+     "centroid": [
+      277.9311,
+      25.4087,
+      -819.6187
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:5051"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:23",
+     "centroid": [
+      308.7782,
+      -15.6181,
+      -667.3401
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:14510"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:24",
+     "centroid": [
+      317.3889,
+      -4.8711,
+      -760.3107
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:1988"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:25",
+     "centroid": [
+      324.7376,
+      5.3835,
+      -814.1781
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:42503"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:26",
+     "centroid": [
+      326.7819,
+      0.3628,
+      754.0236
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:27331"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:27",
+     "centroid": [
+      327.1148,
+      -14.5039,
+      -713.3025
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:31583"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:28",
+     "centroid": [
+      352.3704,
+      -14.9341,
+      -646.4195
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:2973"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:29",
+     "centroid": [
+      370.3854,
+      4.6097,
+      -831.1829
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:25867"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:30",
+     "centroid": [
+      380.4315,
+      0.7782,
+      -300.6881
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:53570"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:31",
+     "centroid": [
+      396.7328,
+      1.7179,
+      -268.0459
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:30152"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:32",
+     "centroid": [
+      398.2774,
+      -15.8817,
+      -684.2018
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:22712"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:33",
+     "centroid": [
+      399.7201,
+      60.4843,
+      -14.0413
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:40771"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:34",
+     "centroid": [
+      428.6322,
+      -16.2122,
+      -744.1495
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:43904"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:35",
+     "centroid": [
+      443.6933,
+      -0.2131,
+      446.5326
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:19272"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:36",
+     "centroid": [
+      445.3379,
+      60.4615,
+      -16.1982
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:38574"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:37",
+     "centroid": [
+      454.6732,
+      -14.6131,
+      -681.8569
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:9432"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:38",
+     "centroid": [
+      460.5392,
+      0.4468,
+      496.7111
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:1276"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:39",
+     "centroid": [
+      514.514,
+      -0.1232,
+      446.6429
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:9948"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:40",
+     "centroid": [
+      552.8105,
+      86.045,
+      -267.5892
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:12656"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:41",
+     "centroid": [
+      568.4625,
+      68.4497,
+      -96.6707
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:20844"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:42",
+     "centroid": [
+      570.0808,
+      74.1869,
+      -199.3515
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:22460"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:43",
+     "centroid": [
+      616.0204,
+      -0.2131,
+      485.1253
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:16622"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:44",
+     "centroid": [
+      620.0934,
+      85.1355,
+      -90.4657
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:20084"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:45",
+     "centroid": [
+      631.0018,
+      127.2649,
+      -377.8748
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:26424"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:46",
+     "centroid": [
+      637.2532,
+      80.5869,
+      -231.7634
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:22351"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:47",
+     "centroid": [
+      637.5273,
+      101.8277,
+      -286.5979
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:12502"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:48",
+     "centroid": [
+      660.9617,
+      124.4392,
+      -338.7674
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:325"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:49",
+     "centroid": [
+      673.125,
+      170.8571,
+      52.6743
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:20703"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:50",
+     "centroid": [
+      686.3217,
+      97.8887,
+      -97.5367
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:20633"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:51",
+     "centroid": [
+      689.6542,
+      125.4009,
+      -399.0299
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:37964"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:52",
+     "centroid": [
+      702.5575,
+      170.4106,
+      55.5494
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:14366"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:53",
+     "centroid": [
+      703.2092,
+      170.4483,
+      179.5502
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:35622"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:54",
+     "centroid": [
+      717.1883,
+      117.7399,
+      -71.6086
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:14497"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:55",
+     "centroid": [
+      719.5236,
+      170.3071,
+      123.3533
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:9069"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:56",
+     "centroid": [
+      732.8693,
+      170.7245,
+      168.5511
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:13402"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6613:56:57",
+     "centroid": [
+      782.0256,
+      171.6568,
+      131.6185
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:34642"
+     ]
+    }
+   ],
+   "wanderRadiusM": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "respawnSeconds": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "aggro": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "hp": {
+    "value": [
+     {
+      "level": 64,
+      "distinctMaxHp": [
+       20852
+      ],
+      "minMaxHp": 20852,
+      "maxMaxHp": 20852,
+      "records": 46,
+      "sourceFlags": []
+     },
+     {
+      "level": 67,
+      "distinctMaxHp": [
+       21554
+      ],
+      "minMaxHp": 21554,
+      "maxMaxHp": 21554,
+      "records": 13,
+      "sourceFlags": []
+     }
+    ],
+    "levelsWithoutObservation": [],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster"
+   },
+   "note": "Observed positions only; not spawn anchors (Mappy records actors seen in view)."
+  },
+  {
+   "groupKey": "obs:614:115:6612",
+   "bnpcBase": {
+    "value": 6612,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 115,
+     "source": "teamcraft_mappy_live",
+     "tier": "observation_cluster"
+    },
+    "tcName": {
+     "value": "風元精",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelsObserved": [
+    64
+   ],
+   "rows": 41,
+   "clusters": [
+    {
+     "clusterId": "obs:614:6612:115:0",
+     "centroid": [
+      -434.3938,
+      50.7998,
+      357.2846
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:33277"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6612:115:1",
+     "centroid": [
+      -432.6404,
+      31.3685,
+      462.1033
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:28954"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6612:115:2",
+     "centroid": [
+      -413.4091,
+      7.0726,
+      536.3116
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:15726"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6612:115:3",
+     "centroid": [
+      -356.1469,
+      22.0394,
+      502.8899
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:18323"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6612:115:4",
+     "centroid": [
+      -355.1625,
+      41.531,
+      396.7367
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:16732"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6612:115:5",
+     "centroid": [
+      -291.4439,
+      16.7859,
+      541.7247
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:6858"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6612:115:6",
+     "centroid": [
+      -280.9127,
+      39.3521,
+      212.5094
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:15148"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6612:115:7",
+     "centroid": [
+      -274.531,
+      30.0464,
+      445.8528
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:5648"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6612:115:8",
+     "centroid": [
+      -267.5054,
+      36.9808,
+      318.4855
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:24246"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6612:115:9",
+     "centroid": [
+      -233.5641,
+      14.3518,
+      614.1414
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:19764"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6612:115:10",
+     "centroid": [
+      -176.1526,
+      15.4142,
+      485.2389
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:52304"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6612:115:11",
+     "centroid": [
+      -136.8513,
+      9.611,
+      550.5804
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:27908"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6612:115:12",
+     "centroid": [
+      57.9854,
+      11.1131,
+      470.6688
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:42838"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6612:115:13",
+     "centroid": [
+      79.4934,
+      11.8245,
+      412.2466
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:18234"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6612:115:14",
+     "centroid": [
+      140.3436,
+      8.3567,
+      691.6182
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:31037"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6612:115:15",
+     "centroid": [
+      140.4438,
+      40.4536,
+      15.8542
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:8600"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6612:115:16",
+     "centroid": [
+      146.3488,
+      4.5643,
+      508.9745
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:11426"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6612:115:17",
+     "centroid": [
+      151.5891,
+      8.2944,
+      592.6406
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:7132"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6612:115:18",
+     "centroid": [
+      181.3476,
+      11.3109,
+      397.4633
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:21260"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6612:115:19",
+     "centroid": [
+      222.9993,
+      10.3356,
+      568.2302
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:2593"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6612:115:20",
+     "centroid": [
+      267.1909,
+      33.9042,
+      150.8237
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:7595"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6612:115:21",
+     "centroid": [
+      271.8427,
+      8.1392,
+      467.4325
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:24750"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6612:115:22",
+     "centroid": [
+      287.1381,
+      14.3592,
+      617.0388
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:21553"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6612:115:23",
+     "centroid": [
+      297.5573,
+      14.9531,
+      676.2125
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:10260"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6612:115:24",
+     "centroid": [
+      335.7732,
+      14.296,
+      519.8992
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:23181"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6612:115:25",
+     "centroid": [
+      384.3643,
+      19.4887,
+      783.9687
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:34413"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6612:115:26",
+     "centroid": [
+      401.8773,
+      14.5415,
+      568.3237
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:24074"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6612:115:27",
+     "centroid": [
+      405.8499,
+      14.4895,
+      682.6088
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:45442"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6612:115:28",
+     "centroid": [
+      406.6956,
+      59.6916,
+      144.6339
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:7509"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6612:115:29",
+     "centroid": [
+      406.9256,
+      19.4625,
+      739.5542
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:52124"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6612:115:30",
+     "centroid": [
+      438.773,
+      14.2679,
+      693.9315
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:1011"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6612:115:31",
+     "centroid": [
+      452.185,
+      48.6077,
+      175.0893
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:8346"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6612:115:32",
+     "centroid": [
+      463.5233,
+      26.1656,
+      271.3761
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:41757"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6612:115:33",
+     "centroid": [
+      468.2579,
+      32.0451,
+      786.4101
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:2454"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6612:115:34",
+     "centroid": [
+      483.9001,
+      10.2998,
+      646.2844
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:27704"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6612:115:35",
+     "centroid": [
+      525.2595,
+      52.5668,
+      202.6637
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:35871"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6612:115:36",
+     "centroid": [
+      555.4854,
+      26.963,
+      324.709
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:3871"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6612:115:37",
+     "centroid": [
+      565.1561,
+      76.7737,
+      160.0
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:50389"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6612:115:38",
+     "centroid": [
+      588.0341,
+      8.0997,
+      417.6259
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:19236"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6612:115:39",
+     "centroid": [
+      635.6772,
+      33.6941,
+      340.871
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:10559"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6612:115:40",
+     "centroid": [
+      641.4216,
+      16.4227,
+      402.0114
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:41671"
+     ]
+    }
+   ],
+   "wanderRadiusM": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "respawnSeconds": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "aggro": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "hp": {
+    "value": [
+     {
+      "level": 64,
+      "distinctMaxHp": [
+       20852
+      ],
+      "minMaxHp": 20852,
+      "maxMaxHp": 20852,
+      "records": 41,
+      "sourceFlags": []
+     }
+    ],
+    "levelsWithoutObservation": [],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster"
+   },
+   "note": "Observed positions only; not spawn anchors (Mappy records actors seen in view)."
+  },
+  {
+   "groupKey": "obs:614:117:6614",
+   "bnpcBase": {
+    "value": 6614,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 117,
+     "source": "teamcraft_mappy_live",
+     "tier": "observation_cluster"
+    },
+    "tcName": {
+     "value": "雷元精",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelsObserved": [
+    64,
+    67
+   ],
+   "rows": 44,
+   "clusters": [
+    {
+     "clusterId": "obs:614:6614:117:0",
+     "centroid": [
+      -184.3886,
+      53.3869,
+      -626.5424
+     ],
+     "members": 2,
+     "memberRadiusM": 5.36,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:17275",
+      "mappy-live:499"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6614:117:1",
+     "centroid": [
+      -77.8847,
+      66.0662,
+      -417.0307
+     ],
+     "members": 2,
+     "memberRadiusM": 3.12,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:31028",
+      "mappy-live:34580"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6614:117:2",
+     "centroid": [
+      -537.9634,
+      10.8682,
+      -150.4341
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:35010"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6614:117:3",
+     "centroid": [
+      -461.8721,
+      9.8064,
+      -175.1223
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:41399"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6614:117:4",
+     "centroid": [
+      -335.8779,
+      54.2664,
+      -470.4583
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:22281"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6614:117:5",
+     "centroid": [
+      -311.8026,
+      53.8966,
+      -565.959
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:51222"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6614:117:6",
+     "centroid": [
+      -307.9987,
+      54.7477,
+      -515.8657
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:5845"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6614:117:7",
+     "centroid": [
+      -271.0696,
+      53.7679,
+      -425.1898
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:11892"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6614:117:8",
+     "centroid": [
+      -255.5368,
+      53.3869,
+      -544.713
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:1965"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6614:117:9",
+     "centroid": [
+      -238.3049,
+      54.2621,
+      -423.7075
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:3336"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6614:117:10",
+     "centroid": [
+      -218.1826,
+      53.9173,
+      -457.3197
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:43531"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6614:117:11",
+     "centroid": [
+      -192.7406,
+      53.4444,
+      -696.0545
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:2257"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6614:117:12",
+     "centroid": [
+      -188.2733,
+      53.3869,
+      -564.907
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:4251"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6614:117:13",
+     "centroid": [
+      -187.12,
+      56.6885,
+      -377.0769
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:12548"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6614:117:14",
+     "centroid": [
+      -183.2431,
+      53.3869,
+      -503.9337
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:32614"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6614:117:15",
+     "centroid": [
+      -168.8811,
+      53.3869,
+      -451.4793
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:43225"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6614:117:16",
+     "centroid": [
+      -168.9366,
+      64.8744,
+      -266.2264
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:13326"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6614:117:17",
+     "centroid": [
+      -103.8452,
+      58.84,
+      -500.0019
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:3120"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6614:117:18",
+     "centroid": [
+      -88.0287,
+      53.3869,
+      -581.8403
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:42230"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6614:117:19",
+     "centroid": [
+      -86.4129,
+      74.5667,
+      -337.3711
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:21588"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6614:117:20",
+     "centroid": [
+      -76.4217,
+      67.6208,
+      -773.7176
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:13389"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6614:117:21",
+     "centroid": [
+      4.2852,
+      47.7304,
+      -532.9338
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:24099"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6614:117:22",
+     "centroid": [
+      93.1857,
+      32.261,
+      -534.0964
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:5699"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6614:117:23",
+     "centroid": [
+      150.2886,
+      50.5208,
+      -481.231
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:37514"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6614:117:24",
+     "centroid": [
+      192.5921,
+      17.2057,
+      -622.0312
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:32146"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6614:117:25",
+     "centroid": [
+      206.6606,
+      143.0971,
+      -51.9313
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:34285"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6614:117:26",
+     "centroid": [
+      256.0423,
+      41.5692,
+      3.9877
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:4080"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6614:117:27",
+     "centroid": [
+      264.7038,
+      85.7895,
+      -331.4202
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:40224"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6614:117:28",
+     "centroid": [
+      274.0806,
+      60.7202,
+      -450.8618
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:11235"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6614:117:29",
+     "centroid": [
+      290.0405,
+      114.3775,
+      -59.9899
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:1274"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6614:117:30",
+     "centroid": [
+      312.1328,
+      17.063,
+      -572.913
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:5607"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6614:117:31",
+     "centroid": [
+      389.4232,
+      57.1618,
+      -500.3611
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:47129"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6614:117:32",
+     "centroid": [
+      421.2692,
+      91.7939,
+      72.7284
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:33846"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6614:117:33",
+     "centroid": [
+      472.2306,
+      1.3934,
+      -811.2455
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:28266"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6614:117:34",
+     "centroid": [
+      508.8788,
+      48.406,
+      -43.0286
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:46520"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6614:117:35",
+     "centroid": [
+      534.8882,
+      77.5647,
+      69.1537
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:26290"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6614:117:36",
+     "centroid": [
+      601.8334,
+      51.4203,
+      -165.0
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:51521"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6614:117:37",
+     "centroid": [
+      602.4108,
+      79.6541,
+      -11.1703
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:4900"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6614:117:38",
+     "centroid": [
+      776.7911,
+      112.6768,
+      -122.3333
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:19931"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6614:117:39",
+     "centroid": [
+      781.2422,
+      99.1336,
+      -252.5387
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:906"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6614:117:40",
+     "centroid": [
+      838.3265,
+      123.5377,
+      -159.7718
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:19113"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6614:117:41",
+     "centroid": [
+      876.4587,
+      141.1785,
+      -54.9178
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:17265"
+     ]
+    }
+   ],
+   "wanderRadiusM": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "respawnSeconds": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "aggro": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "hp": {
+    "value": [
+     {
+      "level": 64,
+      "distinctMaxHp": [
+       20852
+      ],
+      "minMaxHp": 20852,
+      "maxMaxHp": 20852,
+      "records": 12,
+      "sourceFlags": []
+     },
+     {
+      "level": 67,
+      "distinctMaxHp": [
+       21554
+      ],
+      "minMaxHp": 21554,
+      "maxMaxHp": 21554,
+      "records": 32,
+      "sourceFlags": []
+     }
+    ],
+    "levelsWithoutObservation": [],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster"
+   },
+   "note": "Observed positions only; not spawn anchors (Mappy records actors seen in view)."
+  },
+  {
+   "groupKey": "obs:614:541:6133",
+   "bnpcBase": {
+    "value": 6133,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 541,
+     "source": "teamcraft_mappy_live",
+     "tier": "observation_cluster"
+    },
+    "tcName": {
+     "value": "木人",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelsObserved": [
+    60
+   ],
+   "rows": 1,
+   "clusters": [
+    {
+     "clusterId": "obs:614:6133:541:0",
+     "centroid": [
+      487.0,
+      66.897,
+      -230.0
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      60
+     ],
+     "levelMode": 60,
+     "observationIds": [
+      "mappy-live:42667"
+     ]
+    }
+   ],
+   "wanderRadiusM": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "respawnSeconds": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "aggro": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "hp": {
+    "value": [
+     {
+      "level": 60,
+      "distinctMaxHp": [
+       11068
+      ],
+      "minMaxHp": 11068,
+      "maxMaxHp": 11068,
+      "records": 1,
+      "sourceFlags": []
+     }
+    ],
+    "levelsWithoutObservation": [],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster"
+   },
+   "note": "Observed positions only; not spawn anchors (Mappy records actors seen in view)."
+  },
+  {
+   "groupKey": "obs:614:5752:6634",
+   "bnpcBase": {
+    "value": 6634,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 5752,
+     "source": "teamcraft_mappy_live",
+     "tier": "observation_cluster"
+    },
+    "tcName": {
+     "value": "狼人族刀手",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelsObserved": [
+    64
+   ],
+   "rows": 5,
+   "clusters": [
+    {
+     "clusterId": "obs:614:6634:5752:0",
+     "centroid": [
+      79.4238,
+      12.0018,
+      375.3763
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:23815"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6634:5752:1",
+     "centroid": [
+      89.2266,
+      6.1865,
+      600.1332
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:507"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6634:5752:2",
+     "centroid": [
+      95.5593,
+      7.2904,
+      355.1024
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:39045"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6634:5752:3",
+     "centroid": [
+      262.3188,
+      11.9845,
+      605.9176
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:18509"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6634:5752:4",
+     "centroid": [
+      280.5747,
+      12.6058,
+      641.9174
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:44084"
+     ]
+    }
+   ],
+   "wanderRadiusM": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "respawnSeconds": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "aggro": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "hp": {
+    "value": [
+     {
+      "level": 64,
+      "distinctMaxHp": [
+       20852
+      ],
+      "minMaxHp": 20852,
+      "maxMaxHp": 20852,
+      "records": 5,
+      "sourceFlags": []
+     }
+    ],
+    "levelsWithoutObservation": [],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster"
+   },
+   "note": "Observed positions only; not spawn anchors (Mappy records actors seen in view)."
+  },
+  {
+   "groupKey": "obs:614:5753:6635",
+   "bnpcBase": {
+    "value": 6635,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 5753,
+     "source": "teamcraft_mappy_live",
+     "tier": "observation_cluster"
+    },
+    "tcName": {
+     "value": "狼人族槍手",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelsObserved": [
+    64
+   ],
+   "rows": 4,
+   "clusters": [
+    {
+     "clusterId": "obs:614:6635:5753:0",
+     "centroid": [
+      93.4952,
+      9.6976,
+      331.1597
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:523"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6635:5753:1",
+     "centroid": [
+      97.9489,
+      7.2184,
+      590.559
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:11188"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6635:5753:2",
+     "centroid": [
+      255.636,
+      13.4949,
+      581.1282
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:42966"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6635:5753:3",
+     "centroid": [
+      283.0411,
+      13.1377,
+      650.9542
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:11147"
+     ]
+    }
+   ],
+   "wanderRadiusM": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "respawnSeconds": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "aggro": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "hp": {
+    "value": [
+     {
+      "level": 64,
+      "distinctMaxHp": [
+       20852
+      ],
+      "minMaxHp": 20852,
+      "maxMaxHp": 20852,
+      "records": 4,
+      "sourceFlags": []
+     }
+    ],
+    "levelsWithoutObservation": [],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster"
+   },
+   "note": "Observed positions only; not spawn anchors (Mappy records actors seen in view)."
+  },
+  {
+   "groupKey": "obs:614:5754:6636",
+   "bnpcBase": {
+    "value": 6636,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 5754,
+     "source": "teamcraft_mappy_live",
+     "tier": "observation_cluster"
+    },
+    "tcName": {
+     "value": "狼人族弓手",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelsObserved": [
+    64
+   ],
+   "rows": 5,
+   "clusters": [
+    {
+     "clusterId": "obs:614:6636:5754:0",
+     "centroid": [
+      78.2774,
+      11.1755,
+      377.2514
+     ],
+     "members": 2,
+     "memberRadiusM": 3.94,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:25233",
+      "mappy-live:52935"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6636:5754:1",
+     "centroid": [
+      66.5543,
+      8.5913,
+      581.5625
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:27233"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6636:5754:2",
+     "centroid": [
+      87.6541,
+      7.5527,
+      321.0518
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:39671"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6636:5754:3",
+     "centroid": [
+      246.619,
+      10.3745,
+      594.7321
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:9698"
+     ]
+    }
+   ],
+   "wanderRadiusM": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "respawnSeconds": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "aggro": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "hp": {
+    "value": [
+     {
+      "level": 64,
+      "distinctMaxHp": [
+       20852
+      ],
+      "minMaxHp": 20852,
+      "maxMaxHp": 20852,
+      "records": 5,
+      "sourceFlags": []
+     }
+    ],
+    "levelsWithoutObservation": [],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster"
+   },
+   "note": "Observed positions only; not spawn anchors (Mappy records actors seen in view)."
+  },
+  {
+   "groupKey": "obs:614:5755:6625",
+   "bnpcBase": {
+    "value": 6625,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 5755,
+     "source": "teamcraft_mappy_live",
+     "tier": "observation_cluster"
+    },
+    "tcName": {
+     "value": "長手精",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelsObserved": [
+    64
+   ],
+   "rows": 9,
+   "clusters": [
+    {
+     "clusterId": "obs:614:6625:5755:0",
+     "centroid": [
+      121.1438,
+      5.9109,
+      553.9069
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:51056"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6625:5755:1",
+     "centroid": [
+      142.2717,
+      8.5602,
+      661.2646
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:5712"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6625:5755:2",
+     "centroid": [
+      178.1517,
+      6.9513,
+      574.2426
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:23096"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6625:5755:3",
+     "centroid": [
+      186.2707,
+      8.2481,
+      653.4852
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:52339"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6625:5755:4",
+     "centroid": [
+      227.4845,
+      10.0518,
+      540.8517
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:5160"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6625:5755:5",
+     "centroid": [
+      238.8711,
+      7.1263,
+      703.8931
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:7417"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6625:5755:6",
+     "centroid": [
+      319.7173,
+      13.3994,
+      537.1398
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:26032"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6625:5755:7",
+     "centroid": [
+      338.0186,
+      15.6871,
+      485.6734
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:18477"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6625:5755:8",
+     "centroid": [
+      405.0229,
+      12.1865,
+      533.6323
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:44936"
+     ]
+    }
+   ],
+   "wanderRadiusM": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "respawnSeconds": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "aggro": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "hp": {
+    "value": [
+     {
+      "level": 64,
+      "distinctMaxHp": [
+       20852
+      ],
+      "minMaxHp": 20852,
+      "maxMaxHp": 20852,
+      "records": 9,
+      "sourceFlags": []
+     }
+    ],
+    "levelsWithoutObservation": [],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster"
+   },
+   "note": "Observed positions only; not spawn anchors (Mappy records actors seen in view)."
+  },
+  {
+   "groupKey": "obs:614:5756:6631",
+   "bnpcBase": {
+    "value": 6631,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 5756,
+     "source": "teamcraft_mappy_live",
+     "tier": "observation_cluster"
+    },
+    "tcName": {
+     "value": "高加顱",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelsObserved": [
+    64
+   ],
+   "rows": 14,
+   "clusters": [
+    {
+     "clusterId": "obs:614:6631:5756:0",
+     "centroid": [
+      -324.788,
+      39.0695,
+      413.0301
+     ],
+     "members": 2,
+     "memberRadiusM": 2.6,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:49088",
+      "mappy-live:13853"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6631:5756:1",
+     "centroid": [
+      -514.8456,
+      41.5012,
+      413.6222
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:25935"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6631:5756:2",
+     "centroid": [
+      -466.3814,
+      39.802,
+      445.7534
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:2317"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6631:5756:3",
+     "centroid": [
+      -441.2834,
+      46.4284,
+      413.3354
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:33478"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6631:5756:4",
+     "centroid": [
+      -412.9849,
+      28.5239,
+      486.8068
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:17007"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6631:5756:5",
+     "centroid": [
+      -399.3088,
+      46.2678,
+      423.8247
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:8011"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6631:5756:6",
+     "centroid": [
+      -385.5218,
+      47.6937,
+      335.6273
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:30419"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6631:5756:7",
+     "centroid": [
+      -374.1342,
+      31.2907,
+      463.1276
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:24271"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6631:5756:8",
+     "centroid": [
+      -366.3077,
+      46.4643,
+      334.0978
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:46921"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6631:5756:9",
+     "centroid": [
+      -304.7529,
+      33.6172,
+      441.289
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:12193"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6631:5756:10",
+     "centroid": [
+      -254.0824,
+      38.8618,
+      281.7273
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:31123"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6631:5756:11",
+     "centroid": [
+      -249.4708,
+      38.3254,
+      254.0602
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:26627"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6631:5756:12",
+     "centroid": [
+      -247.9569,
+      28.0301,
+      340.8064
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:42349"
+     ]
+    }
+   ],
+   "wanderRadiusM": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "respawnSeconds": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "aggro": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "hp": {
+    "value": [
+     {
+      "level": 64,
+      "distinctMaxHp": [
+       20852
+      ],
+      "minMaxHp": 20852,
+      "maxMaxHp": 20852,
+      "records": 14,
+      "sourceFlags": []
+     }
+    ],
+    "levelsWithoutObservation": [],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster"
+   },
+   "note": "Observed positions only; not spawn anchors (Mappy records actors seen in view)."
+  },
+  {
+   "groupKey": "obs:614:5757:7380",
+   "bnpcBase": {
+    "value": 7380,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 5757,
+     "source": "teamcraft_mappy_live",
+     "tier": "observation_cluster"
+    },
+    "tcName": {
+     "value": "犀甲蟲",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelsObserved": [
+    64
+   ],
+   "rows": 12,
+   "clusters": [
+    {
+     "clusterId": "obs:614:7380:5757:0",
+     "centroid": [
+      263.0468,
+      122.7928,
+      -51.0345
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:42520"
+     ]
+    },
+    {
+     "clusterId": "obs:614:7380:5757:1",
+     "centroid": [
+      284.6674,
+      116.0878,
+      -29.3771
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:31167"
+     ]
+    },
+    {
+     "clusterId": "obs:614:7380:5757:2",
+     "centroid": [
+      300.9515,
+      112.1591,
+      -94.6667
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:19187"
+     ]
+    },
+    {
+     "clusterId": "obs:614:7380:5757:3",
+     "centroid": [
+      355.5445,
+      85.1515,
+      24.908
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:40036"
+     ]
+    },
+    {
+     "clusterId": "obs:614:7380:5757:4",
+     "centroid": [
+      392.3868,
+      93.8902,
+      66.6392
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:4050"
+     ]
+    },
+    {
+     "clusterId": "obs:614:7380:5757:5",
+     "centroid": [
+      432.5251,
+      90.8009,
+      69.3687
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:27223"
+     ]
+    },
+    {
+     "clusterId": "obs:614:7380:5757:6",
+     "centroid": [
+      480.9852,
+      85.9778,
+      67.3052
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:45767"
+     ]
+    },
+    {
+     "clusterId": "obs:614:7380:5757:7",
+     "centroid": [
+      487.6853,
+      77.1474,
+      21.8606
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:20968"
+     ]
+    },
+    {
+     "clusterId": "obs:614:7380:5757:8",
+     "centroid": [
+      495.8446,
+      83.8477,
+      80.3886
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:41666"
+     ]
+    },
+    {
+     "clusterId": "obs:614:7380:5757:9",
+     "centroid": [
+      556.3882,
+      81.6717,
+      89.6093
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:47207"
+     ]
+    },
+    {
+     "clusterId": "obs:614:7380:5757:10",
+     "centroid": [
+      573.565,
+      78.5751,
+      38.6053
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:35855"
+     ]
+    },
+    {
+     "clusterId": "obs:614:7380:5757:11",
+     "centroid": [
+      578.0528,
+      86.0026,
+      70.1371
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:33519"
+     ]
+    }
+   ],
+   "wanderRadiusM": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "respawnSeconds": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "aggro": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "hp": {
+    "value": [
+     {
+      "level": 64,
+      "distinctMaxHp": [
+       20852
+      ],
+      "minMaxHp": 20852,
+      "maxMaxHp": 20852,
+      "records": 12,
+      "sourceFlags": []
+     }
+    ],
+    "levelsWithoutObservation": [],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster"
+   },
+   "note": "Observed positions only; not spawn anchors (Mappy records actors seen in view)."
+  },
+  {
+   "groupKey": "obs:614:5758:6641",
+   "bnpcBase": {
+    "value": 6641,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 5758,
+     "source": "teamcraft_mappy_live",
+     "tier": "observation_cluster"
+    },
+    "tcName": {
+     "value": "多瑪鼬",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelsObserved": [
+    64
+   ],
+   "rows": 8,
+   "clusters": [
+    {
+     "clusterId": "obs:614:6641:5758:0",
+     "centroid": [
+      508.313,
+      14.0754,
+      365.0912
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:22329"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6641:5758:1",
+     "centroid": [
+      517.0915,
+      16.2122,
+      390.0806
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:39042"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6641:5758:2",
+     "centroid": [
+      554.708,
+      5.1929,
+      426.1964
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:42541"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6641:5758:3",
+     "centroid": [
+      567.0378,
+      17.8379,
+      377.6972
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:49298"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6641:5758:4",
+     "centroid": [
+      593.9998,
+      23.9239,
+      347.5214
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:25266"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6641:5758:5",
+     "centroid": [
+      612.2643,
+      10.5164,
+      406.9796
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:52414"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6641:5758:6",
+     "centroid": [
+      625.6169,
+      22.2232,
+      374.742
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:41217"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6641:5758:7",
+     "centroid": [
+      626.9708,
+      7.8298,
+      437.1805
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:43959"
+     ]
+    }
+   ],
+   "wanderRadiusM": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "respawnSeconds": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "aggro": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "hp": {
+    "value": [
+     {
+      "level": 64,
+      "distinctMaxHp": [
+       20852
+      ],
+      "minMaxHp": 20852,
+      "maxMaxHp": 20852,
+      "records": 8,
+      "sourceFlags": []
+     }
+    ],
+    "levelsWithoutObservation": [],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster"
+   },
+   "note": "Observed positions only; not spawn anchors (Mappy records actors seen in view)."
+  },
+  {
+   "groupKey": "obs:614:5759:6679",
+   "bnpcBase": {
+    "value": 6679,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 5759,
+     "source": "teamcraft_mappy_live",
+     "tier": "observation_cluster"
+    },
+    "tcName": {
+     "value": "無二紅角犀鳥",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelsObserved": [
+    64
+   ],
+   "rows": 13,
+   "clusters": [
+    {
+     "clusterId": "obs:614:6679:5759:0",
+     "centroid": [
+      159.5681,
+      41.4609,
+      35.2301
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:39422"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6679:5759:1",
+     "centroid": [
+      210.9162,
+      40.5274,
+      103.381
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:17763"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6679:5759:2",
+     "centroid": [
+      224.5984,
+      29.8231,
+      147.2136
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:36587"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6679:5759:3",
+     "centroid": [
+      305.0087,
+      34.7193,
+      157.7879
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:35972"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6679:5759:4",
+     "centroid": [
+      368.5424,
+      35.3055,
+      183.6222
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:2483"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6679:5759:5",
+     "centroid": [
+      392.583,
+      37.1333,
+      199.0861
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:21202"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6679:5759:6",
+     "centroid": [
+      415.7263,
+      66.2899,
+      135.1396
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:28928"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6679:5759:7",
+     "centroid": [
+      485.5955,
+      43.283,
+      211.8056
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:32289"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6679:5759:8",
+     "centroid": [
+      509.0989,
+      33.2855,
+      310.3617
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:11436"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6679:5759:9",
+     "centroid": [
+      521.1356,
+      36.0703,
+      267.8354
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:17300"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6679:5759:10",
+     "centroid": [
+      564.5435,
+      65.6147,
+      203.9146
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:14064"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6679:5759:11",
+     "centroid": [
+      567.7174,
+      46.5853,
+      266.5293
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:309"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6679:5759:12",
+     "centroid": [
+      614.2396,
+      50.1898,
+      284.113
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:35301"
+     ]
+    }
+   ],
+   "wanderRadiusM": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "respawnSeconds": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "aggro": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "hp": {
+    "value": [
+     {
+      "level": 64,
+      "distinctMaxHp": [
+       20852
+      ],
+      "minMaxHp": 20852,
+      "maxMaxHp": 20852,
+      "records": 13,
+      "sourceFlags": []
+     }
+    ],
+    "levelsWithoutObservation": [],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster"
+   },
+   "note": "Observed positions only; not spawn anchors (Mappy records actors seen in view)."
+  },
+  {
+   "groupKey": "obs:614:5760:6680",
+   "bnpcBase": {
+    "value": 6680,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 5760,
+     "source": "teamcraft_mappy_live",
+     "tier": "observation_cluster"
+    },
+    "tcName": {
+     "value": "延夏虎",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelsObserved": [
+    64
+   ],
+   "rows": 9,
+   "clusters": [
+    {
+     "clusterId": "obs:614:6680:5760:0",
+     "centroid": [
+      653.0144,
+      65.0659,
+      -182.8811
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:47482"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6680:5760:1",
+     "centroid": [
+      726.4746,
+      82.0036,
+      -196.6152
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:35637"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6680:5760:2",
+     "centroid": [
+      733.8798,
+      100.8445,
+      -302.3454
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:7167"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6680:5760:3",
+     "centroid": [
+      744.5392,
+      101.0584,
+      -134.7098
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:21196"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6680:5760:4",
+     "centroid": [
+      755.749,
+      95.7455,
+      -263.3063
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:10300"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6680:5760:5",
+     "centroid": [
+      763.6492,
+      108.4287,
+      -327.0463
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:24505"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6680:5760:6",
+     "centroid": [
+      815.6221,
+      112.0336,
+      -292.3405
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:25166"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6680:5760:7",
+     "centroid": [
+      826.3428,
+      114.0441,
+      -214.1621
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:27887"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6680:5760:8",
+     "centroid": [
+      827.7397,
+      115.6231,
+      -279.8856
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:41243"
+     ]
+    }
+   ],
+   "wanderRadiusM": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "respawnSeconds": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "aggro": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "hp": {
+    "value": [
+     {
+      "level": 64,
+      "distinctMaxHp": [
+       20852
+      ],
+      "minMaxHp": 20852,
+      "maxMaxHp": 20852,
+      "records": 9,
+      "sourceFlags": []
+     }
+    ],
+    "levelsWithoutObservation": [],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster"
+   },
+   "note": "Observed positions only; not spawn anchors (Mappy records actors seen in view)."
+  },
+  {
+   "groupKey": "obs:614:5761:6681",
+   "bnpcBase": {
+    "value": 6681,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 5761,
+     "source": "teamcraft_mappy_live",
+     "tier": "observation_cluster"
+    },
+    "tcName": {
+     "value": "畢方",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelsObserved": [
+    64
+   ],
+   "rows": 10,
+   "clusters": [
+    {
+     "clusterId": "obs:614:6681:5761:0",
+     "centroid": [
+      -367.6814,
+      11.8384,
+      572.6683
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:4771"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6681:5761:1",
+     "centroid": [
+      -358.6118,
+      11.1679,
+      592.6647
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:41336"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6681:5761:2",
+     "centroid": [
+      -305.7897,
+      14.6083,
+      604.7025
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:16560"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6681:5761:3",
+     "centroid": [
+      -231.5187,
+      21.5907,
+      439.1411
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:26904"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6681:5761:4",
+     "centroid": [
+      -210.914,
+      15.6653,
+      557.5978
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:23660"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6681:5761:5",
+     "centroid": [
+      -207.4882,
+      16.2547,
+      479.864
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:49421"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6681:5761:6",
+     "centroid": [
+      -198.1941,
+      16.7899,
+      461.0954
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:8584"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6681:5761:7",
+     "centroid": [
+      -191.0386,
+      9.1325,
+      649.162
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:3616"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6681:5761:8",
+     "centroid": [
+      -154.4358,
+      12.6617,
+      507.5003
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:38457"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6681:5761:9",
+     "centroid": [
+      -154.1786,
+      9.9612,
+      606.8085
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:26332"
+     ]
+    }
+   ],
+   "wanderRadiusM": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "respawnSeconds": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "aggro": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "hp": {
+    "value": [
+     {
+      "level": 64,
+      "distinctMaxHp": [
+       20852
+      ],
+      "minMaxHp": 20852,
+      "maxMaxHp": 20852,
+      "records": 10,
+      "sourceFlags": []
+     }
+    ],
+    "levelsWithoutObservation": [],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster"
+   },
+   "note": "Observed positions only; not spawn anchors (Mappy records actors seen in view)."
+  },
+  {
+   "groupKey": "obs:614:5762:6682",
+   "bnpcBase": {
+    "value": 6682,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 5762,
+     "source": "teamcraft_mappy_live",
+     "tier": "observation_cluster"
+    },
+    "tcName": {
+     "value": "水蛇",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelsObserved": [
+    64
+   ],
+   "rows": 10,
+   "clusters": [
+    {
+     "clusterId": "obs:614:6682:5762:0",
+     "centroid": [
+      516.5456,
+      0.0468,
+      474.466
+     ],
+     "members": 2,
+     "memberRadiusM": 1.68,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:14704",
+      "mappy-live:54259"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6682:5762:1",
+     "centroid": [
+      122.8264,
+      -0.2131,
+      255.6774
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:44751"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6682:5762:2",
+     "centroid": [
+      147.4054,
+      -0.2131,
+      159.6355
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:34252"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6682:5762:3",
+     "centroid": [
+      155.2318,
+      0.1482,
+      228.2617
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:12117"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6682:5762:4",
+     "centroid": [
+      171.361,
+      0.0004,
+      316.7227
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:1217"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6682:5762:5",
+     "centroid": [
+      190.3548,
+      0.0315,
+      215.882
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:635"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6682:5762:6",
+     "centroid": [
+      206.9573,
+      0.479,
+      347.3113
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:27047"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6682:5762:7",
+     "centroid": [
+      412.915,
+      -0.2131,
+      462.6845
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:27867"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6682:5762:8",
+     "centroid": [
+      472.2437,
+      -0.2131,
+      436.3976
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:24611"
+     ]
+    }
+   ],
+   "wanderRadiusM": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "respawnSeconds": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "aggro": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "hp": {
+    "value": [
+     {
+      "level": 64,
+      "distinctMaxHp": [
+       20852
+      ],
+      "minMaxHp": 20852,
+      "maxMaxHp": 20852,
+      "records": 10,
+      "sourceFlags": []
+     }
+    ],
+    "levelsWithoutObservation": [],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster"
+   },
+   "note": "Observed positions only; not spawn anchors (Mappy records actors seen in view)."
+  },
+  {
+   "groupKey": "obs:614:5763:3249",
+   "bnpcBase": {
+    "value": 3249,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 5763,
+     "source": "teamcraft_mappy_live",
+     "tier": "observation_cluster"
+    },
+    "tcName": {
+     "value": "蓑火",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelsObserved": [
+    64
+   ],
+   "rows": 12,
+   "clusters": [
+    {
+     "clusterId": "obs:614:3249:5763:0",
+     "centroid": [
+      653.0677,
+      92.3944,
+      -75.7192
+     ],
+     "members": 2,
+     "memberRadiusM": 2.59,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:18718",
+      "mappy-live:7579"
+     ]
+    },
+    {
+     "clusterId": "obs:614:3249:5763:1",
+     "centroid": [
+      545.9998,
+      76.9553,
+      -240.96
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:3095"
+     ]
+    },
+    {
+     "clusterId": "obs:614:3249:5763:2",
+     "centroid": [
+      547.2056,
+      67.7869,
+      -38.7243
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:7476"
+     ]
+    },
+    {
+     "clusterId": "obs:614:3249:5763:3",
+     "centroid": [
+      548.8897,
+      74.3137,
+      -205.9017
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:40732"
+     ]
+    },
+    {
+     "clusterId": "obs:614:3249:5763:4",
+     "centroid": [
+      568.3101,
+      89.9372,
+      -277.162
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:13337"
+     ]
+    },
+    {
+     "clusterId": "obs:614:3249:5763:5",
+     "centroid": [
+      585.6442,
+      90.2039,
+      -268.6695
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:7487"
+     ]
+    },
+    {
+     "clusterId": "obs:614:3249:5763:6",
+     "centroid": [
+      590.021,
+      74.2748,
+      -205.8246
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:32415"
+     ]
+    },
+    {
+     "clusterId": "obs:614:3249:5763:7",
+     "centroid": [
+      592.1873,
+      67.8906,
+      -114.5261
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:17778"
+     ]
+    },
+    {
+     "clusterId": "obs:614:3249:5763:8",
+     "centroid": [
+      597.4479,
+      94.9391,
+      -284.4534
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:20321"
+     ]
+    },
+    {
+     "clusterId": "obs:614:3249:5763:9",
+     "centroid": [
+      637.0153,
+      104.3869,
+      -312.6679
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:40369"
+     ]
+    },
+    {
+     "clusterId": "obs:614:3249:5763:10",
+     "centroid": [
+      642.5788,
+      80.5869,
+      -224.0557
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:43718"
+     ]
+    }
+   ],
+   "wanderRadiusM": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "respawnSeconds": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "aggro": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "hp": {
+    "value": [
+     {
+      "level": 64,
+      "distinctMaxHp": [
+       20852
+      ],
+      "minMaxHp": 20852,
+      "maxMaxHp": 20852,
+      "records": 12,
+      "sourceFlags": []
+     }
+    ],
+    "levelsWithoutObservation": [],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster"
+   },
+   "note": "Observed positions only; not spawn anchors (Mappy records actors seen in view)."
+  },
+  {
+   "groupKey": "obs:614:5764:6684",
+   "bnpcBase": {
+    "value": 6684,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 5764,
+     "source": "teamcraft_mappy_live",
+     "tier": "observation_cluster"
+    },
+    "tcName": {
+     "value": "婆那羅",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelsObserved": [
+    64
+   ],
+   "rows": 8,
+   "clusters": [
+    {
+     "clusterId": "obs:614:6684:5764:0",
+     "centroid": [
+      56.5843,
+      10.026,
+      502.572
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:10539"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6684:5764:1",
+     "centroid": [
+      73.6161,
+      11.6568,
+      415.7386
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:20712"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6684:5764:2",
+     "centroid": [
+      103.0319,
+      11.9224,
+      432.661
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:8985"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6684:5764:3",
+     "centroid": [
+      148.2854,
+      8.3855,
+      364.8313
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:32567"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6684:5764:4",
+     "centroid": [
+      148.8732,
+      12.5744,
+      405.5468
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:2656"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6684:5764:5",
+     "centroid": [
+      201.1284,
+      9.5359,
+      440.616
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:27313"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6684:5764:6",
+     "centroid": [
+      229.273,
+      8.5748,
+      460.6948
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:26542"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6684:5764:7",
+     "centroid": [
+      235.6329,
+      10.4769,
+      422.6303
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:52862"
+     ]
+    }
+   ],
+   "wanderRadiusM": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "respawnSeconds": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "aggro": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "hp": {
+    "value": [
+     {
+      "level": 64,
+      "distinctMaxHp": [
+       20852
+      ],
+      "minMaxHp": 20852,
+      "maxMaxHp": 20852,
+      "records": 8,
+      "sourceFlags": []
+     }
+    ],
+    "levelsWithoutObservation": [],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster"
+   },
+   "note": "Observed positions only; not spawn anchors (Mappy records actors seen in view)."
+  },
+  {
+   "groupKey": "obs:614:5765:6686",
+   "bnpcBase": {
+    "value": 6686,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 5765,
+     "source": "teamcraft_mappy_live",
+     "tier": "observation_cluster"
+    },
+    "tcName": {
+     "value": "啕犬",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelsObserved": [
+    64
+   ],
+   "rows": 8,
+   "clusters": [
+    {
+     "clusterId": "obs:614:6686:5765:0",
+     "centroid": [
+      400.4522,
+      23.9305,
+      768.0176
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:34894"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6686:5765:1",
+     "centroid": [
+      410.9564,
+      12.845,
+      702.9838
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:4077"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6686:5765:2",
+     "centroid": [
+      422.6821,
+      14.7386,
+      672.8594
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:46685"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6686:5765:3",
+     "centroid": [
+      433.0705,
+      22.4643,
+      740.6023
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:6269"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6686:5765:4",
+     "centroid": [
+      459.3663,
+      32.4682,
+      806.5143
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:53229"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6686:5765:5",
+     "centroid": [
+      466.4299,
+      12.5153,
+      646.2438
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:22707"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6686:5765:6",
+     "centroid": [
+      476.1621,
+      14.7869,
+      719.1699
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:38180"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6686:5765:7",
+     "centroid": [
+      490.424,
+      30.0019,
+      783.7672
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:53412"
+     ]
+    }
+   ],
+   "wanderRadiusM": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "respawnSeconds": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "aggro": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "hp": {
+    "value": [
+     {
+      "level": 64,
+      "distinctMaxHp": [
+       20852
+      ],
+      "minMaxHp": 20852,
+      "maxMaxHp": 20852,
+      "records": 8,
+      "sourceFlags": []
+     }
+    ],
+    "levelsWithoutObservation": [],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster"
+   },
+   "note": "Observed positions only; not spawn anchors (Mappy records actors seen in view)."
+  },
+  {
+   "groupKey": "obs:614:5766:6621",
+   "bnpcBase": {
+    "value": 6621,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 5766,
+     "source": "teamcraft_mappy_live",
+     "tier": "observation_cluster"
+    },
+    "tcName": {
+     "value": "玄水阿帕斯",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelsObserved": [
+    64
+   ],
+   "rows": 9,
+   "clusters": [
+    {
+     "clusterId": "obs:614:6621:5766:0",
+     "centroid": [
+      -177.3528,
+      5.6906,
+      315.0062
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:41880"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6621:5766:1",
+     "centroid": [
+      -172.5803,
+      1.1142,
+      688.5706
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:42126"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6621:5766:2",
+     "centroid": [
+      -156.0774,
+      0.0756,
+      329.1582
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:39529"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6621:5766:3",
+     "centroid": [
+      -136.1668,
+      2.458,
+      398.4183
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:10630"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6621:5766:4",
+     "centroid": [
+      -107.943,
+      0.5903,
+      669.0955
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:15065"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6621:5766:5",
+     "centroid": [
+      -105.5529,
+      0.8407,
+      432.5948
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:33346"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6621:5766:6",
+     "centroid": [
+      -55.1939,
+      -0.2131,
+      604.0439
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:45419"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6621:5766:7",
+     "centroid": [
+      -29.1198,
+      -0.2131,
+      628.7739
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:44090"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6621:5766:8",
+     "centroid": [
+      -8.9878,
+      -0.2131,
+      611.6212
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:31788"
+     ]
+    }
+   ],
+   "wanderRadiusM": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "respawnSeconds": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "aggro": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "hp": {
+    "value": [
+     {
+      "level": 64,
+      "distinctMaxHp": [
+       20852
+      ],
+      "minMaxHp": 20852,
+      "maxMaxHp": 20852,
+      "records": 9,
+      "sourceFlags": []
+     }
+    ],
+    "levelsWithoutObservation": [],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster"
+   },
+   "note": "Observed positions only; not spawn anchors (Mappy records actors seen in view)."
+  },
+  {
+   "groupKey": "obs:614:5767:6581",
+   "bnpcBase": {
+    "value": 6581,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 5767,
+     "source": "teamcraft_mappy_live",
+     "tier": "observation_cluster"
+    },
+    "tcName": {
+     "value": "玄水陀羅",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelsObserved": [
+    64
+   ],
+   "rows": 7,
+   "clusters": [
+    {
+     "clusterId": "obs:614:6581:5767:0",
+     "centroid": [
+      800.2324,
+      121.5585,
+      -68.2922
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:6555"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6581:5767:1",
+     "centroid": [
+      812.6363,
+      120.023,
+      -127.2301
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:51336"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6581:5767:2",
+     "centroid": [
+      815.308,
+      129.0642,
+      -17.0593
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:35419"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6581:5767:3",
+     "centroid": [
+      854.3344,
+      136.2251,
+      -15.8638
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:20080"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6581:5767:4",
+     "centroid": [
+      869.7194,
+      140.8358,
+      -115.7583
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:5304"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6581:5767:5",
+     "centroid": [
+      875.4674,
+      139.9253,
+      -6.9468
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:13211"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6581:5767:6",
+     "centroid": [
+      907.5563,
+      146.1446,
+      -96.8909
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      64
+     ],
+     "levelMode": 64,
+     "observationIds": [
+      "mappy-live:25542"
+     ]
+    }
+   ],
+   "wanderRadiusM": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "respawnSeconds": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "aggro": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "hp": {
+    "value": [
+     {
+      "level": 64,
+      "distinctMaxHp": [
+       20852
+      ],
+      "minMaxHp": 20852,
+      "maxMaxHp": 20852,
+      "records": 7,
+      "sourceFlags": []
+     }
+    ],
+    "levelsWithoutObservation": [],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster"
+   },
+   "note": "Observed positions only; not spawn anchors (Mappy records actors seen in view)."
+  },
+  {
+   "groupKey": "obs:614:5768:6624",
+   "bnpcBase": {
+    "value": 6624,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 5768,
+     "source": "teamcraft_mappy_live",
+     "tier": "observation_cluster"
+    },
+    "tcName": {
+     "value": "禍津清房",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelsObserved": [
+    67
+   ],
+   "rows": 11,
+   "clusters": [
+    {
+     "clusterId": "obs:614:6624:5768:0",
+     "centroid": [
+      -328.8907,
+      53.6843,
+      -498.0369
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:28812"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6624:5768:1",
+     "centroid": [
+      -314.2209,
+      54.0583,
+      -538.5035
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:37462"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6624:5768:2",
+     "centroid": [
+      -278.3367,
+      53.4004,
+      -479.3944
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:33596"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6624:5768:3",
+     "centroid": [
+      -257.2998,
+      53.3869,
+      -610.1398
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:2997"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6624:5768:4",
+     "centroid": [
+      -224.8946,
+      54.2654,
+      -437.381
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:16444"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6624:5768:5",
+     "centroid": [
+      -215.0197,
+      53.3869,
+      -659.1633
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:22790"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6624:5768:6",
+     "centroid": [
+      -206.9484,
+      53.3869,
+      -541.2355
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:2414"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6624:5768:7",
+     "centroid": [
+      -158.4716,
+      53.3869,
+      -592.4823
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:21078"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6624:5768:8",
+     "centroid": [
+      -148.1191,
+      53.7761,
+      -474.6935
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:50797"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6624:5768:9",
+     "centroid": [
+      -119.2021,
+      53.8751,
+      -508.8664
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:8885"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6624:5768:10",
+     "centroid": [
+      -80.0842,
+      53.3598,
+      -545.815
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:12664"
+     ]
+    }
+   ],
+   "wanderRadiusM": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "respawnSeconds": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "aggro": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "hp": {
+    "value": [
+     {
+      "level": 67,
+      "distinctMaxHp": [
+       21554
+      ],
+      "minMaxHp": 21554,
+      "maxMaxHp": 21554,
+      "records": 11,
+      "sourceFlags": []
+     }
+    ],
+    "levelsWithoutObservation": [],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster"
+   },
+   "note": "Observed positions only; not spawn anchors (Mappy records actors seen in view)."
+  },
+  {
+   "groupKey": "obs:614:5769:6627",
+   "bnpcBase": {
+    "value": 6627,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 5769,
+     "source": "teamcraft_mappy_live",
+     "tier": "observation_cluster"
+    },
+    "tcName": {
+     "value": "惠比壽鯰魚精",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelsObserved": [
+    67
+   ],
+   "rows": 15,
+   "clusters": [
+    {
+     "clusterId": "obs:614:6627:5769:0",
+     "centroid": [
+      261.9447,
+      4.1663,
+      -737.3985
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:45864"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6627:5769:1",
+     "centroid": [
+      266.0126,
+      6.0034,
+      -775.4012
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:26684"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6627:5769:2",
+     "centroid": [
+      277.6584,
+      -14.4863,
+      -700.1329
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:17433"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6627:5769:3",
+     "centroid": [
+      291.3906,
+      46.4543,
+      -839.4318
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:10377"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6627:5769:4",
+     "centroid": [
+      306.0847,
+      -12.9794,
+      -732.3423
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:29599"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6627:5769:5",
+     "centroid": [
+      311.6045,
+      -14.1055,
+      -646.4783
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:32904"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6627:5769:6",
+     "centroid": [
+      322.8621,
+      -3.1556,
+      -781.3696
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:51779"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6627:5769:7",
+     "centroid": [
+      340.3525,
+      -13.8055,
+      -724.9854
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:1203"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6627:5769:8",
+     "centroid": [
+      355.436,
+      -16.1916,
+      -682.2786
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:53732"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6627:5769:9",
+     "centroid": [
+      363.915,
+      -5.1677,
+      -776.4344
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:31851"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6627:5769:10",
+     "centroid": [
+      392.3994,
+      -14.5516,
+      -646.1998
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:12101"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6627:5769:11",
+     "centroid": [
+      408.8494,
+      -13.2131,
+      -775.1207
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:4787"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6627:5769:12",
+     "centroid": [
+      423.5541,
+      -15.8354,
+      -727.8373
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:53616"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6627:5769:13",
+     "centroid": [
+      425.7563,
+      -14.696,
+      -673.2222
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:3101"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6627:5769:14",
+     "centroid": [
+      448.6302,
+      -14.5592,
+      -717.4205
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:22662"
+     ]
+    }
+   ],
+   "wanderRadiusM": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "respawnSeconds": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "aggro": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "hp": {
+    "value": [
+     {
+      "level": 67,
+      "distinctMaxHp": [
+       21554
+      ],
+      "minMaxHp": 21554,
+      "maxMaxHp": 21554,
+      "records": 15,
+      "sourceFlags": []
+     }
+    ],
+    "levelsWithoutObservation": [],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster"
+   },
+   "note": "Observed positions only; not spawn anchors (Mappy records actors seen in view)."
+  },
+  {
+   "groupKey": "obs:614:5770:6631",
+   "bnpcBase": {
+    "value": 6631,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 5770,
+     "source": "teamcraft_mappy_live",
+     "tier": "observation_cluster"
+    },
+    "tcName": {
+     "value": "禍津高加顱",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelsObserved": [
+    67
+   ],
+   "rows": 12,
+   "clusters": [
+    {
+     "clusterId": "obs:614:6631:5770:0",
+     "centroid": [
+      -273.9019,
+      53.6097,
+      -543.8943
+     ],
+     "members": 2,
+     "memberRadiusM": 2.66,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:45118",
+      "mappy-live:45692"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6631:5770:1",
+     "centroid": [
+      -321.6933,
+      54.3301,
+      -465.2236
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:1962"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6631:5770:2",
+     "centroid": [
+      -278.4205,
+      53.6591,
+      -512.8703
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:8969"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6631:5770:3",
+     "centroid": [
+      -243.9914,
+      54.1466,
+      -402.0007
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:40184"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6631:5770:4",
+     "centroid": [
+      -229.706,
+      53.3869,
+      -605.4428
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:38770"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6631:5770:5",
+     "centroid": [
+      -219.4966,
+      53.3869,
+      -478.2223
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:45756"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6631:5770:6",
+     "centroid": [
+      -196.2283,
+      53.3869,
+      -591.5302
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:16548"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6631:5770:7",
+     "centroid": [
+      -175.3392,
+      53.5081,
+      -658.7953
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:16259"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6631:5770:8",
+     "centroid": [
+      -161.3202,
+      53.833,
+      -664.8871
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:5232"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6631:5770:9",
+     "centroid": [
+      -142.3087,
+      53.5887,
+      -557.6857
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:29210"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6631:5770:10",
+     "centroid": [
+      -93.1885,
+      53.3869,
+      -599.8966
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:24873"
+     ]
+    }
+   ],
+   "wanderRadiusM": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "respawnSeconds": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "aggro": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "hp": {
+    "value": [
+     {
+      "level": 67,
+      "distinctMaxHp": [
+       21554
+      ],
+      "minMaxHp": 21554,
+      "maxMaxHp": 21554,
+      "records": 12,
+      "sourceFlags": []
+     }
+    ],
+    "levelsWithoutObservation": [],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster"
+   },
+   "note": "Observed positions only; not spawn anchors (Mappy records actors seen in view)."
+  },
+  {
+   "groupKey": "obs:614:5771:6679",
+   "bnpcBase": {
+    "value": 6679,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 5771,
+     "source": "teamcraft_mappy_live",
+     "tier": "observation_cluster"
+    },
+    "tcName": {
+     "value": "白翼紅角犀鳥",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelsObserved": [
+    67
+   ],
+   "rows": 11,
+   "clusters": [
+    {
+     "clusterId": "obs:614:6679:5771:0",
+     "centroid": [
+      -496.2655,
+      10.3301,
+      -215.2382
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:51511"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6679:5771:1",
+     "centroid": [
+      -495.5504,
+      12.8971,
+      -151.0955
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:29308"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6679:5771:2",
+     "centroid": [
+      -134.5052,
+      57.9588,
+      -776.9852
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:3719"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6679:5771:3",
+     "centroid": [
+      -126.2419,
+      65.9543,
+      -384.8011
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:3480"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6679:5771:4",
+     "centroid": [
+      -120.0413,
+      67.2789,
+      -271.1906
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:10319"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6679:5771:5",
+     "centroid": [
+      -85.225,
+      57.8027,
+      -664.6435
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:37802"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6679:5771:6",
+     "centroid": [
+      -55.7884,
+      66.8783,
+      -732.4433
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:37597"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6679:5771:7",
+     "centroid": [
+      -47.8992,
+      71.9318,
+      -392.8157
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:5569"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6679:5771:8",
+     "centroid": [
+      -33.2107,
+      55.7209,
+      -487.2596
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:20463"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6679:5771:9",
+     "centroid": [
+      -1.0053,
+      72.6634,
+      -403.0931
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:9771"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6679:5771:10",
+     "centroid": [
+      8.1029,
+      55.9024,
+      -596.624
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:38834"
+     ]
+    }
+   ],
+   "wanderRadiusM": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "respawnSeconds": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "aggro": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "hp": {
+    "value": [
+     {
+      "level": 67,
+      "distinctMaxHp": [
+       21554
+      ],
+      "minMaxHp": 21554,
+      "maxMaxHp": 21554,
+      "records": 11,
+      "sourceFlags": []
+     }
+    ],
+    "levelsWithoutObservation": [],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster"
+   },
+   "note": "Observed positions only; not spawn anchors (Mappy records actors seen in view)."
+  },
+  {
+   "groupKey": "obs:614:5772:6680",
+   "bnpcBase": {
+    "value": 6680,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 5772,
+     "source": "teamcraft_mappy_live",
+     "tier": "observation_cluster"
+    },
+    "tcName": {
+     "value": "七彩虎",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelsObserved": [
+    67
+   ],
+   "rows": 18,
+   "clusters": [
+    {
+     "clusterId": "obs:614:6680:5772:0",
+     "centroid": [
+      93.7683,
+      71.8209,
+      -396.3752
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:21912"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6680:5772:1",
+     "centroid": [
+      100.1101,
+      39.1918,
+      -600.7192
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:24793"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6680:5772:2",
+     "centroid": [
+      146.1432,
+      25.9138,
+      -562.0521
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:7710"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6680:5772:3",
+     "centroid": [
+      150.1837,
+      40.9763,
+      -522.0886
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:53774"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6680:5772:4",
+     "centroid": [
+      151.4197,
+      73.8198,
+      -424.1169
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:47256"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6680:5772:5",
+     "centroid": [
+      184.5365,
+      16.1024,
+      -656.1176
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:5136"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6680:5772:6",
+     "centroid": [
+      219.6034,
+      5.3339,
+      -693.651
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:24054"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6680:5772:7",
+     "centroid": [
+      228.7444,
+      18.8811,
+      -644.6439
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:33145"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6680:5772:8",
+     "centroid": [
+      248.4129,
+      55.6971,
+      -462.8566
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:49223"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6680:5772:9",
+     "centroid": [
+      267.4819,
+      48.1435,
+      -502.5528
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:40341"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6680:5772:10",
+     "centroid": [
+      276.8324,
+      28.6219,
+      -554.84
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:15763"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6680:5772:11",
+     "centroid": [
+      312.9221,
+      65.4137,
+      -427.2612
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:47988"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6680:5772:12",
+     "centroid": [
+      333.6918,
+      64.1145,
+      -436.6629
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:17695"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6680:5772:13",
+     "centroid": [
+      370.9939,
+      50.2663,
+      -521.5978
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:14156"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6680:5772:14",
+     "centroid": [
+      507.4883,
+      14.1925,
+      -807.7374
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:1114"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6680:5772:15",
+     "centroid": [
+      541.3408,
+      23.8395,
+      -654.6943
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:20449"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6680:5772:16",
+     "centroid": [
+      550.9089,
+      22.2535,
+      -746.8716
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:9384"
+     ]
+    },
+    {
+     "clusterId": "obs:614:6680:5772:17",
+     "centroid": [
+      575.6072,
+      24.6016,
+      -677.9528
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      67
+     ],
+     "levelMode": 67,
+     "observationIds": [
+      "mappy-live:14370"
+     ]
+    }
+   ],
+   "wanderRadiusM": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "respawnSeconds": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "aggro": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "hp": {
+    "value": [
+     {
+      "level": 67,
+      "distinctMaxHp": [
+       21554
+      ],
+      "minMaxHp": 21554,
+      "maxMaxHp": 21554,
+      "records": 18,
+      "sourceFlags": []
+     }
+    ],
+    "levelsWithoutObservation": [],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster"
+   },
+   "note": "Observed positions only; not spawn anchors (Mappy records actors seen in view)."
+  },
+  {
+   "groupKey": "obs:614:5795:7204",
+   "bnpcBase": {
+    "value": 7204,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 5795,
+     "source": "teamcraft_mappy_live",
+     "tier": "observation_cluster"
+    },
+    "tcName": {
+     "value": "站崗的戰士",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelsObserved": [
+    68
+   ],
+   "rows": 2,
+   "clusters": [
+    {
+     "clusterId": "obs:614:7204:5795:0",
+     "centroid": [
+      283.0989,
+      56.1281,
+      -470.4257
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      68
+     ],
+     "levelMode": 68,
+     "observationIds": [
+      "mappy-live:33867"
+     ]
+    },
+    {
+     "clusterId": "obs:614:7204:5795:1",
+     "centroid": [
+      340.3301,
+      24.0784,
+      -544.2388
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      68
+     ],
+     "levelMode": 68,
+     "observationIds": [
+      "mappy-live:48095"
+     ]
+    }
+   ],
+   "wanderRadiusM": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "respawnSeconds": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "aggro": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "hp": {
+    "value": [
+     {
+      "level": 68,
+      "distinctMaxHp": [
+       110360
+      ],
+      "minMaxHp": 110360,
+      "maxMaxHp": 110360,
+      "records": 2,
+      "sourceFlags": []
+     }
+    ],
+    "levelsWithoutObservation": [],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster"
+   },
+   "note": "Observed positions only; not spawn anchors (Mappy records actors seen in view)."
+  },
+  {
+   "groupKey": "obs:614:5796:7205",
+   "bnpcBase": {
+    "value": 7205,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 5796,
+     "source": "teamcraft_mappy_live",
+     "tier": "observation_cluster"
+    },
+    "tcName": {
+     "value": "站崗的鯰魚精",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelsObserved": [
+    65
+   ],
+   "rows": 1,
+   "clusters": [
+    {
+     "clusterId": "obs:614:7205:5796:0",
+     "centroid": [
+      -253.0709,
+      16.7696,
+      504.3259
+     ],
+     "members": 1,
+     "memberRadiusM": 0.0,
+     "levels": [
+      65
+     ],
+     "levelMode": 65,
+     "observationIds": [
+      "mappy-live:40122"
+     ]
+    }
+   ],
+   "wanderRadiusM": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "respawnSeconds": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "aggro": {
+    "value": null,
+    "source": "teamcraft_mappy_live",
+    "tier": "observation_cluster",
+    "note": "no source"
+   },
+   "hp": {
+    "value": [
+     {
+      "level": 65,
+      "distinctMaxHp": [
+       105450
+      ],
+      "minMaxHp": 105450,
+      "maxMaxHp": 105450,
+      "records": 1,
+      "sourceFlags": []
+     }
+    ],
+    "levelsWithoutObservation": [],
+    "source": "stats_monster_hp_context_groups_community",
+    "tier": "observation_cluster"
+   },
+   "note": "Observed positions only; not spawn anchors (Mappy records actors seen in view)."
+  }
+ ],
+ "separate": {
+  "legacyFate": [],
+  "legacyQuest": [],
+  "legacyGuard": [],
+  "legacyTrainingDummy": [],
+  "legacyOther": [],
+  "ambientWithoutBnpcNameBinding": [],
+  "levelSheet": [
+   {
+    "levelRowId": 6791550,
+    "bnpcBase": {
+     "value": 7560,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     503.367,
+     83.9288,
+     100.502
+    ],
+    "radius": 6.0,
+    "yaw": 2.12752,
+    "mapId": 354,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "sameBaseObservedAs": []
+   },
+   {
+    "levelRowId": 6791551,
+    "bnpcBase": {
+     "value": 7560,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     511.621,
+     84.1891,
+     102.424
+    ],
+    "radius": 6.0,
+    "yaw": -2.61002,
+    "mapId": 354,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "sameBaseObservedAs": []
+   },
+   {
+    "levelRowId": 6791564,
+    "bnpcBase": {
+     "value": 6685,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     360.474,
+     84.2616,
+     19.7951
+    ],
+    "radius": 6.0,
+    "yaw": 0.894406,
+    "mapId": 354,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "sameBaseObservedAs": []
+   },
+   {
+    "levelRowId": 6842018,
+    "bnpcBase": {
+     "value": 7236,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     -407.823,
+     53.747,
+     303.354
+    ],
+    "radius": 6.0,
+    "yaw": -0.333623,
+    "mapId": 354,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "sameBaseObservedAs": []
+   },
+   {
+    "levelRowId": 6848182,
+    "bnpcBase": {
+     "value": 7561,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     551.934,
+     23.0868,
+     -688.319
+    ],
+    "radius": 6.0,
+    "yaw": 2.90526,
+    "mapId": 354,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "sameBaseObservedAs": []
+   },
+   {
+    "levelRowId": 6869167,
+    "bnpcBase": {
+     "value": 7561,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     554.131,
+     22.9343,
+     -689.937
+    ],
+    "radius": 6.0,
+    "yaw": -1.94056,
+    "mapId": 354,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "sameBaseObservedAs": []
+   },
+   {
+    "levelRowId": 6873355,
+    "bnpcBase": {
+     "value": 7209,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     132.943,
+     1.7329,
+     105.57
+    ],
+    "radius": 6.0,
+    "yaw": -3.06856,
+    "mapId": 354,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "sameBaseObservedAs": []
+   },
+   {
+    "levelRowId": 6874989,
+    "bnpcBase": {
+     "value": 7509,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     416.398,
+     32.6249,
+     249.222
+    ],
+    "radius": 6.0,
+    "yaw": 2.87574,
+    "mapId": 354,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "sameBaseObservedAs": []
+   },
+   {
+    "levelRowId": 6874990,
+    "bnpcBase": {
+     "value": 7509,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     424.337,
+     32.8642,
+     227.499
+    ],
+    "radius": 6.0,
+    "yaw": -0.516544,
+    "mapId": 354,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "sameBaseObservedAs": []
+   },
+   {
+    "levelRowId": 6874991,
+    "bnpcBase": {
+     "value": 7509,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     407.428,
+     32.6633,
+     232.626
+    ],
+    "radius": 6.0,
+    "yaw": 1.06258,
+    "mapId": 354,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "sameBaseObservedAs": []
+   },
+   {
+    "levelRowId": 6874997,
+    "bnpcBase": {
+     "value": 7510,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     655.402,
+     92.1861,
+     -93.6929
+    ],
+    "radius": 6.0,
+    "yaw": 2.43721,
+    "mapId": 354,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "sameBaseObservedAs": []
+   },
+   {
+    "levelRowId": 6903692,
+    "bnpcBase": {
+     "value": 7497,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     251.694,
+     7.7827,
+     461.39
+    ],
+    "radius": 6.0,
+    "yaw": 1.85131,
+    "mapId": 354,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "sameBaseObservedAs": []
+   },
+   {
+    "levelRowId": 6903700,
+    "bnpcBase": {
+     "value": 7498,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     150.07,
+     13.7698,
+     427.906
+    ],
+    "radius": 6.0,
+    "yaw": 1.9362,
+    "mapId": 354,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "sameBaseObservedAs": []
+   },
+   {
+    "levelRowId": 6903701,
+    "bnpcBase": {
+     "value": 7498,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     149.308,
+     13.0606,
+     422.992
+    ],
+    "radius": 6.0,
+    "yaw": 1.43556,
+    "mapId": 354,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "sameBaseObservedAs": []
+   },
+   {
+    "levelRowId": 6903704,
+    "bnpcBase": {
+     "value": 7496,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     61.8831,
+     10.7125,
+     447.215
+    ],
+    "radius": 6.0,
+    "yaw": 2.39098,
+    "mapId": 354,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "sameBaseObservedAs": []
+   },
+   {
+    "levelRowId": 6903705,
+    "bnpcBase": {
+     "value": 7496,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     69.2014,
+     11.1579,
+     444.046
+    ],
+    "radius": 6.0,
+    "yaw": -1.57002,
+    "mapId": 354,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "sameBaseObservedAs": []
+   },
+   {
+    "levelRowId": 6903706,
+    "bnpcBase": {
+     "value": 7496,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     64.1014,
+     10.9102,
+     439.286
+    ],
+    "radius": 6.0,
+    "yaw": 0.0757234,
+    "mapId": 354,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "sameBaseObservedAs": []
+   },
+   {
+    "levelRowId": 6908627,
+    "bnpcBase": {
+     "value": 7539,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     496.847,
+     55.049,
+     189.486
+    ],
+    "radius": 6.0,
+    "yaw": 0.896186,
+    "mapId": 354,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "sameBaseObservedAs": []
+   },
+   {
+    "levelRowId": 6908628,
+    "bnpcBase": {
+     "value": 7539,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     497.146,
+     55.1804,
+     192.171
+    ],
+    "radius": 6.0,
+    "yaw": 1.7684,
+    "mapId": 354,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "sameBaseObservedAs": []
+   },
+   {
+    "levelRowId": 6913306,
+    "bnpcBase": {
+     "value": 7540,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     720.119,
+     116.899,
+     -58.3964
+    ],
+    "radius": 6.0,
+    "yaw": -3.08493,
+    "mapId": 354,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "sameBaseObservedAs": []
+   },
+   {
+    "levelRowId": 6914700,
+    "bnpcBase": {
+     "value": 7527,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     -503.619,
+     53.9654,
+     330.5
+    ],
+    "radius": 6.0,
+    "yaw": -1.43664,
+    "mapId": 354,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "sameBaseObservedAs": []
+   },
+   {
+    "levelRowId": 6914701,
+    "bnpcBase": {
+     "value": 7527,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     -500.267,
+     54.4002,
+     336.069
+    ],
+    "radius": 6.0,
+    "yaw": -1.68199,
+    "mapId": 354,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "sameBaseObservedAs": []
+   },
+   {
+    "levelRowId": 6914702,
+    "bnpcBase": {
+     "value": 7527,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     -504.189,
+     55.5593,
+     344.397
+    ],
+    "radius": 6.0,
+    "yaw": -2.2811,
+    "mapId": 354,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "sameBaseObservedAs": []
+   },
+   {
+    "levelRowId": 6914703,
+    "bnpcBase": {
+     "value": 7524,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     210.773,
+     7.3953,
+     500.023
+    ],
+    "radius": 6.0,
+    "yaw": -2.30057,
+    "mapId": 354,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "sameBaseObservedAs": []
+   },
+   {
+    "levelRowId": 6914704,
+    "bnpcBase": {
+     "value": 7524,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     204.245,
+     6.9878,
+     496.436
+    ],
+    "radius": 6.0,
+    "yaw": 0.995197,
+    "mapId": 354,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "sameBaseObservedAs": []
+   },
+   {
+    "levelRowId": 6914705,
+    "bnpcBase": {
+     "value": 7525,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     210.294,
+     7.2516,
+     491.233
+    ],
+    "radius": 6.0,
+    "yaw": 0.260591,
+    "mapId": 354,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "sameBaseObservedAs": []
+   },
+   {
+    "levelRowId": 6949928,
+    "bnpcBase": {
+     "value": 7497,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     306.874,
+     48.5154,
+     -516.937
+    ],
+    "radius": 6.0,
+    "yaw": -1.20304,
+    "mapId": 354,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "sameBaseObservedAs": []
+   },
+   {
+    "levelRowId": 6949946,
+    "bnpcBase": {
+     "value": 7843,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     -216.03,
+     53.2175,
+     -548.836
+    ],
+    "radius": 6.0,
+    "yaw": 0.0,
+    "mapId": 354,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "sameBaseObservedAs": []
+   },
+   {
+    "levelRowId": 6958778,
+    "bnpcBase": {
+     "value": 7541,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     -285.946,
+     37.8159,
+     202.852
+    ],
+    "radius": 6.0,
+    "yaw": -0.574681,
+    "mapId": 354,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "sameBaseObservedAs": []
+   },
+   {
+    "levelRowId": 6958779,
+    "bnpcBase": {
+     "value": 7541,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     -291.439,
+     39.3764,
+     205.507
+    ],
+    "radius": 6.0,
+    "yaw": 0.90084,
+    "mapId": 354,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "sameBaseObservedAs": []
+   },
+   {
+    "levelRowId": 6958780,
+    "bnpcBase": {
+     "value": 7525,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     447.135,
+     14.5478,
+     668.695
+    ],
+    "radius": 6.0,
+    "yaw": -2.51757,
+    "mapId": 354,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "sameBaseObservedAs": []
+   },
+   {
+    "levelRowId": 6958781,
+    "bnpcBase": {
+     "value": 7525,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     443.965,
+     14.6419,
+     675.921
+    ],
+    "radius": 6.0,
+    "yaw": 2.06568,
+    "mapId": 354,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "sameBaseObservedAs": []
+   },
+   {
+    "levelRowId": 6958782,
+    "bnpcBase": {
+     "value": 7525,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     446.493,
+     14.6355,
+     674.481
+    ],
+    "radius": 6.0,
+    "yaw": -0.597765,
+    "mapId": 354,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "sameBaseObservedAs": []
+   },
+   {
+    "levelRowId": 6971741,
+    "bnpcBase": {
+     "value": 7526,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     390.759,
+     9.5583,
+     715.414
+    ],
+    "radius": 6.0,
+    "yaw": -0.321038,
+    "mapId": 354,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "sameBaseObservedAs": []
+   },
+   {
+    "levelRowId": 6971742,
+    "bnpcBase": {
+     "value": 7526,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     395.054,
+     9.2393,
+     718.15
+    ],
+    "radius": 6.0,
+    "yaw": -0.835919,
+    "mapId": 354,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "sameBaseObservedAs": []
+   },
+   {
+    "levelRowId": 6971743,
+    "bnpcBase": {
+     "value": 7526,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     402.364,
+     14.6419,
+     627.837
+    ],
+    "radius": 6.0,
+    "yaw": -2.45818,
+    "mapId": 354,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "sameBaseObservedAs": []
+   },
+   {
+    "levelRowId": 6971744,
+    "bnpcBase": {
+     "value": 7526,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     405.807,
+     14.9455,
+     628.978
+    ],
+    "radius": 6.0,
+    "yaw": -1.82633,
+    "mapId": 354,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "sameBaseObservedAs": []
+   },
+   {
+    "levelRowId": 6971749,
+    "bnpcBase": {
+     "value": 7526,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     500.963,
+     3.6468,
+     631.708
+    ],
+    "radius": 6.0,
+    "yaw": 2.95316,
+    "mapId": 354,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "sameBaseObservedAs": []
+   },
+   {
+    "levelRowId": 6971750,
+    "bnpcBase": {
+     "value": 7526,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     503.695,
+     4.6319,
+     640.058
+    ],
+    "radius": 6.0,
+    "yaw": 2.67168,
+    "mapId": 354,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "sameBaseObservedAs": []
+   },
+   {
+    "levelRowId": 6971751,
+    "bnpcBase": {
+     "value": 7526,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     484.016,
+     13.7454,
+     674.878
+    ],
+    "radius": 6.0,
+    "yaw": 1.42145,
+    "mapId": 354,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "sameBaseObservedAs": []
+   },
+   {
+    "levelRowId": 6971752,
+    "bnpcBase": {
+     "value": 7526,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     488.507,
+     13.6393,
+     674.01
+    ],
+    "radius": 6.0,
+    "yaw": -2.36127,
+    "mapId": 354,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "sameBaseObservedAs": []
+   },
+   {
+    "levelRowId": 6992983,
+    "bnpcBase": {
+     "value": 7551,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     328.704,
+     0.5586,
+     741.845
+    ],
+    "radius": 6.0,
+    "yaw": 1.80398,
+    "mapId": 354,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "sameBaseObservedAs": []
+   },
+   {
+    "levelRowId": 7391233,
+    "bnpcBase": {
+     "value": 8801,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     -396.624,
+     10.3457,
+     552.251
+    ],
+    "radius": 6.0,
+    "yaw": -1.41521,
+    "mapId": 354,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "sameBaseObservedAs": []
+   },
+   {
+    "levelRowId": 7391234,
+    "bnpcBase": {
+     "value": 8801,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     -402.666,
+     9.4609,
+     550.143
+    ],
+    "radius": 6.0,
+    "yaw": 0.988117,
+    "mapId": 354,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "sameBaseObservedAs": []
+   },
+   {
+    "levelRowId": 8864367,
+    "bnpcBase": {
+     "value": 14026,
+     "source": "tc_sheet:Level",
+     "tier": "client_layout"
+    },
+    "position": [
+     321.87,
+     29.9497,
+     222.464
+    ],
+    "radius": 6.0,
+    "yaw": -0.76715,
+    "mapId": 354,
+    "eventIdRaw": 0,
+    "bnpcName": {
+     "id": null,
+     "note": "Level rows carry no BNpcName"
+    },
+    "sameBaseObservedAs": []
+   }
+  ],
+  "observedHuntMarks": [
+   {
+    "bnpcBase": {
+     "value": 6853,
+     "source": "teamcraft_mappy_live",
+     "tier": "observation_cluster",
+     "rowInTcSheet": true
+    },
+    "bnpcName": {
+     "id": {
+      "value": 6004,
+      "source": "teamcraft_mappy_live",
+      "tier": "observation_cluster"
+     },
+     "tcName": {
+      "value": "大太",
+      "source": "tc_sheet:BNpcName",
+      "tier": "client_sheet"
+     }
+    },
+    "levelsObserved": [
+     70
+    ],
+    "rows": 1,
+    "reason": "in hunt_mark_catalog (rank B); elite-hunt marks are not ambient",
+    "huntSource": "hunthelper_marks",
+    "hp": {
+     "value": [
+      {
+       "level": 70,
+       "distinctMaxHp": [
+        93150
+       ],
+       "minMaxHp": 93150,
+       "maxMaxHp": 93150,
+       "records": 1,
+       "sourceFlags": []
+      }
+     ],
+     "levelsWithoutObservation": [],
+     "source": "stats_monster_hp_context_groups_community",
+     "tier": "observation_cluster"
+    }
+   },
+   {
+    "bnpcBase": {
+     "value": 6854,
+     "source": "teamcraft_mappy_live",
+     "tier": "observation_cluster",
+     "rowInTcSheet": true
+    },
+    "bnpcName": {
+     "id": {
+      "value": 6005,
+      "source": "teamcraft_mappy_live",
+      "tier": "observation_cluster"
+     },
+     "tcName": {
+      "value": "閃雷擊 魚雷",
+      "source": "tc_sheet:BNpcName",
+      "tier": "client_sheet"
+     }
+    },
+    "levelsObserved": [
+     70
+    ],
+    "rows": 1,
+    "reason": "in hunt_mark_catalog (rank B); elite-hunt marks are not ambient",
+    "huntSource": "hunthelper_marks",
+    "hp": {
+     "value": [
+      {
+       "level": 70,
+       "distinctMaxHp": [
+        93150
+       ],
+       "minMaxHp": 93150,
+       "maxMaxHp": 93150,
+       "records": 1,
+       "sourceFlags": []
+      }
+     ],
+     "levelsWithoutObservation": [],
+     "source": "stats_monster_hp_context_groups_community",
+     "tier": "observation_cluster"
+    }
+   }
+  ],
+  "observedPairsOnlyInSapphireNonAmbient": []
+ },
+ "counts": {
+  "ambientGroups": 0,
+  "ambientPoints": 0,
+  "candidateClusterGroups": 27,
+  "candidateClusters": 350,
+  "tiers": {
+   "legacy_layout_candidate": 0,
+   "observation_cluster": 27,
+   "client_layout": 0,
+   "implementation_choice": "only inside spawns-sb ambient proposals"
+  },
+  "separate": {
+   "legacyFate": 0,
+   "legacyQuest": 0,
+   "legacyGuard": 0,
+   "legacyTrainingDummy": 0,
+   "legacyOther": 0,
+   "levelSheet": 45,
+   "observedHuntMarks": 2,
+   "observedPairsOnlyInSapphireNonAmbient": 0
+  },
+  "mappy": {
+   "rows": 375,
+   "kept": 360,
+   "fateRows": 10,
+   "droppedByFlag": {
+    "bnpc_name_not_in_tw_named_catalog": 5,
+    "bnpc_name_zero": 5
+   },
+   "keptRowNameTextDiffersFromTc": 0
+  }
+ }
+}

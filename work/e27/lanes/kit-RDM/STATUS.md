@@ -1,0 +1,35 @@
+# kit-RDM STATUS (2026-12-13)
+
+Lane output: `kit-RDM.patch` (11 new files; `git apply --check` from the repo root = OK), `HOOKS.md` (D1-D2 data, H1-H7 one-liners), `apply_hooks.py` (applies H1-H7 to a root, idempotent), `build_rdm_kit.py` (generator), `make_patch.py`, `check-result.json` (last full checker run), `stage/` (the files the patch is built from). Main tree untouched except this folder.
+
+## What I ran (all in a scratch copy OUTSIDE the repo: src + data/jobs + quests/items + hooks applied; private dotnet --artifacts-path)
+- Generator: `python -I -B -X utf8 build_rdm_kit.py <root> <out>`: 48 abilities (50 sheet actions minus 3 limit breaks, plus Action 37006), 37 level bindings, 8 spec brackets. It now asserts 40 hand-typed numbers (gauge gains, enchanted costs, proc chance, stack counts, trait recasts) appear in the local sheet text of the action/trait they come from.
+- Checker `tests/Reimagined.RdmKit.Checks`: 124 cases, ALL PASS (27 levels 50,51,52,54..100 x {player ST, player AoE, AI ST, player ST with the quest-lock interim OFF} + 8 levels x {player at 15 m ST, AoE}); each case is run twice and the sequences must be identical. 60 s windows, 150 s at Lv100 (coverage). ~4.5 min.
+- Mutation check: catalog enchanted-riposte cost 20 -> 10 and Verfire gain 5 -> 6 are caught by K1 against the sheet-text literals in the checker (and by K5).
+
+## MEASURED
+- Ownership by level = sheet: every Action with ClassJobCategory 112 (赤魔道士), level > 0, named, is implemented. Re-read with tools/job_audit/_skilldefs_sheets.load on 2026-12-13: 37006 顯貴衝擊 is the ONLY such row missing from data/jobs/generated/rdm (ClassJob 0, IsPlayerAction false, Icon 3243, Lv96, Recast100ms 25, PrimaryCost type 3 value 4 = 400 MP, SecondaryCost type 32 value 3877, CastType 2, Range 25, EffectRange 5, Aspect 7). Potency 600 and the +3/+3 gauge are from its ActionTransient text. Supplement file: data/jobs/e28-kits/RDM/sheet-supplement.json.
+- Unlock levels, casts, recasts, costs, potencies, GCD groups come from generated/rdm/actions.json (sheet export) via the generator; K1 re-checks unlock level, UnlockLink (魔元化 7521 -> quest 68118, 赤神聖 7526 -> quest 68123; job quest 68112 成為赤魔道士 at Lv50) against the sheet on every case. 68112/68118/68123 are not in data/original-client/quests/playable.json, so the quest-lock interim rule applies; both interim ON and OFF pass (OFF: no 魔元化 / 赤神聖; Verflare finishes instead).
+- Gauge rules (K1/K3/K5, literals typed from the action texts, independent of the kit data): white/black 0..100, 魔元集 0..3 and 0 below Lv68; every completed action changes the gauges exactly by its text gain and enchanted cost; the cost is waived only by a 魔法劍術 stack; each enchanted melee hit adds one stack from Lv68 (Trait 482 + the 魔回刺 text 追加效果：為自身附加1階魔元集), Verflare/Verholy spend 3.
+- Rule chain (K6): Scorch only right after Verflare/Verholy, Resolution only right after Scorch, Verfire/Verstone/Grand Impact/Vice of Thorns/Prefulgence only with their ready status, finishers only at 3 stacks, Dualcast status never without an instant charge.
+- K4: GCDs keep the previous GCD's recast (1.5 / 2.2 / 2.5 s from the sheet); oGCDs keep the sheet recast with level tables (Contre Sixte 45 -> 35 at Lv74, Swiftcast 60 -> 40 at Lv94 are checked against the KIT's own table, not the sheet, since the sheet carries them only in trait text); charged actions (Corps-a-corps, Engagement, Acceleration Lv88+) are checked as at most N uses per recast window.
+- K7: no refused confirm, no cancelled cast in any case, including the 15 m cases (the auto pilot closes distance after Corps-a-corps; enchanted melee at range did not stall or get refused).
+- K9 (Lv100, 150 s, ST + AoE): every damage action of the kit is used, incl. Vice of Thorns, Prefulgence, Grand Impact, Scorch, Resolution, both finishers.
+- Engine facts read from code: damage buffs read `damageDealtMultiplier` (Kit.cs:145-157, `appliesTo` filter only weaponskill/spell); OriginalFront forwards only statuses with a TC `sourceStatusId` (Program.cs:3207) so the `rdm_chain_*` helper statuses are not forwarded (code reading, not client behaviour); `InstantCharges` is not referenced by OriginalFront (Dualcast reaches the client only as status 1249, INFERRED id, never as 即刻詠唱); `Bridge.RangeForJob` classes RDM as melee (an attack with rangeMeters <= 3 exists), stand-off 2.0 m, so the AI stands in melee range and the human may stand anywhere.
+
+## INFERRED
+- Gauge cap 100 (not in any local sheet; resources.json lists the cap as needing a guide). Web-informed only through data/jobs/rotations/rdm.json; the 魔元集 +1 per enchanted hit also matches the 魔回刺 text.
+- Status 1249 as Dualcast (first row named 連續魔法; 1378/1393/1798 share the name). 1238 促進 / 1249 are not in generated/statuses.json (named from the Status sheet).
+- Manafication stacks (5 at Lv78, 6 at Lv90) are consumed by every magic GCD attack with potency (the sheet text says only the final-stack effect at Lv100: 光芒四射預備). Acceleration is spent before Dualcast (order not in local data). MP regen 200 / 3 s like other casters.
+- Why the generator skipped 37006 (ClassJob 0 / not a player action).
+- Rotation ORDER is web-informed through data/jobs/rotations/rdm.json (S4 The Balance basic guide https://www.thebalanceffxiv.com/jobs/casters/red-mage/basic-guide/, S5 leveling guide, S6 Game8 pages), recorded by an earlier lane; this lane fetched nothing new. No sheet value comes from the web.
+
+## OPEN (engine cannot express, or not yet verified)
+1. Opener / pre-pull hold: only `time.since.combat.start` exists; the web opener (Verthunder III, Veraero III, Swiftcast, Acceleration, Manafication, Embolden, melee combo) is recorded in the spec `oracle.opener` but not driven. The first GCD is whatever the lists give (Jolt/Verthunder at range).
+2. Gauge imbalance penalty (not in local data) not implemented; the planner balances by `whiteLower` (derived gauge) because the grammar has no gauge-vs-gauge comparison.
+3. Acceleration +50 potency on Scatter/Impact, trait 200/201 damage bonuses, Embolden/Manafication +5% is applied to ALL actions (no magic-only filter; Manafication +5% should be magic damage), 抗死 magic-only -10% / +5% healing (metadata only), Addle split.
+4. Moulinet is modelled as a caster-centred r8 circle (sheet: cone); Resolution as a circle around the target (sheet: line r25); Displacement's backstep is not modelled (Engagement is used, Displacement is owned but never planned).
+5. Vercure/Verraise are owned and castable but not planned (no off-healer/raise logic in the RDM spec) and do not grant Dualcast; no incoming-damage case tested (self heal, raise untested).
+6. `NaturallyInstant` call sites at Casting.cs:45 (client-walking) and CombatWorld.Territory.cs:104 do not see Acceleration; a moving human with Acceleration up may be refused at the client-walking test.
+7. No moving case (the planner's `moving` branch uses Reprise/instant spells; not exercised by the checker).
+8. Client behaviour, animations, status icons for the new statuses: not checked (engineering check only).

@@ -1,0 +1,5 @@
+# xdef-sb-4 READY
+Verdict: ready-data-only. 40/40 quests of the x-sb-4 slice (68498 冒險邀請 .. 68721 英雄輓歌, chain positions 123-162) have a full definition + scene map; 2 are definition-complete (no open datum: 68498, 68682), 38 carry exact open items (454 in total). "Complete" is not "playable": both still sit behind a zone gate and 68498 behind the closed capability eobj-interact (HOOKS step 7).
+Switch: none (inert folder; register.json registered/enabled/live all false). Patch: work/e27/lanes/xdef-sb-4/0001-e28-xdef-sb-4.patch, sha256 32892b027cc53f6e8ed92688b5a56d3f1a427de69ae91635aaed3dfd6fc82d68, `git apply --check` OK from the repo root, round-trip check.py 0 problems.
+Unblocks: x-sb-4's all-OPEN inventory (40 quests blocked by missing NPC placement, 25 territories) is replaced by placements verified against the blk-npcs-sb tables (185 of 198 NPC targets `ok`); remaining blockers are scene pins (order-dp only), zone conversion (gates), quest battle bodies.
+Conflicts: requires blk-npcs-sb patch merged first. 68498 also falls into an xdef-sb-3 built on sizes [41,41,41,39] (give it to one lane). Same path as nothing else (folder e28-xdef-sb-4).

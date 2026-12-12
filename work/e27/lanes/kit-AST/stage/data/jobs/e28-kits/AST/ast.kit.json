@@ -1,0 +1,591 @@
+{
+ "schemaVersion": 1,
+ "job": "AST",
+ "autoRotation": {
+  "model": "healer-v1",
+  "design": "docs/auto-rotation-design.md 3.9.3; engine: src/Reimagined.Combat/RoleRotation.cs (support) + SpecRotation.cs (damage, cards)",
+  "note": "Healer support (forecast heals, raise, Esuna, oGCD heals, party mitigation, Lucid) is the generic healer-v1 tier; damage, draws, cards, 占卜, 神諭, 光速 and 王冠 come from the spec rotation. Thresholds copied from the WHM kit (implementation_choice, not AST-specific).",
+  "thresholds": {
+   "forecastSeconds": {
+    "value": 4,
+    "source": "implementation_choice (BMR tank buster window 4 s)"
+   },
+   "areaHealRadiusMeters": {
+    "value": 15,
+    "source": "read BMR xan/AI/Healer.cs AutoWHM ShouldHealInAreaNow(..., 15, 0.75f) @30dea8fa25"
+   },
+   "areaHealAverage": {
+    "value": 0.75,
+    "source": "read BMR AutoWHM 0.75f @30dea8fa25"
+   },
+   "areaHealSpread": {
+    "value": 0.25,
+    "source": "read BMR PartyHealth.cs AOEBreakpointHPVariance 0.25f @30dea8fa25"
+   },
+   "emergencyHealFraction": {
+    "value": 0.25,
+    "source": "implementation_choice between WRA WHM_STHeals_BenedictionHP 20 @e34e8b8489 and RSR BenedictionHeal 0.3 @ab85a41d0d"
+   },
+   "ogcdHealFraction": {
+    "value": 0.5,
+    "source": "read BMR AutoWHM Tetragrammaton ratio < 0.5 @30dea8fa25"
+   },
+   "raiseDelaySeconds": {
+    "value": 3,
+    "source": "read RSR RaiseDelay2 new(3f, 3f) @ab85a41d0d"
+   },
+   "hardcastRaiseSwiftcastAwaySeconds": {
+    "value": 8,
+    "source": "read BMR RaiseStrategy Slowcast swiftcastCD > 8 @30dea8fa25"
+   },
+   "cleanseMinRemainingSeconds": {
+    "value": 1.14,
+    "source": "read BMR HealerAI EsunableStatusRemaining > GCD + 1.14f @30dea8fa25"
+   },
+   "cleanseAboveFraction": {
+    "value": 0.4,
+    "source": "read WRA WHM_STHeals_Esuna 40 @e34e8b8489"
+   },
+   "regenBelowFraction": {
+    "value": 0.8,
+    "source": "read WRA WHM_STHeals_RegenHPUpper 80 @e34e8b8489"
+   },
+   "regenAboveFraction": {
+    "value": 0.3,
+    "source": "read RSR RegenHeal 0.3f / WRA RegenHPLower 30"
+   },
+   "presenceAfterCombatSeconds": {
+    "value": 7.5,
+    "source": "WRA NumberOfGcdsUsed >= 3 @e34e8b8489, read as 3 x 2.5 s (implementation_choice conversion)"
+   },
+   "presenceTtkMinSeconds": {
+    "value": 10,
+    "source": "read RSR ModifyPresenceOfMindPvE TimeToKill = 10 @ab85a41d0d"
+   },
+   "lucidManaFraction": {
+    "value": 0.7,
+    "source": "read BMR xan/Healers/WHM.cs MP <= MaxMP * 0.7f @30dea8fa25 (WRA 6500, RSR 6000)"
+   },
+   "dotRefreshSeconds": {
+    "value": 3,
+    "source": "read WRA WHM simple DottableEnemy refresh 3 @e34e8b8489"
+   },
+   "dotTtkMinSeconds": {
+    "value": 10,
+    "source": "read RSR DyingTimeToKill 10 @ab85a41d0d (general helper; BMR skips dying targets)"
+   },
+   "maxDotTargets": {
+    "value": 2,
+    "source": "read BMR xan WHM SelectDotTarget(..., 2) @30dea8fa25"
+   },
+   "partyMitigationWindowSeconds": {
+    "value": 5,
+    "source": "project-data docs/auto-rotation-design.md 3.9.3 Tier W (area tools when a raidwide is telegraphed within 5 s; WRA read)"
+   },
+   "partyMitigationBelowFraction": {
+    "value": 0.6,
+    "source": "implementation_choice (party mitigation when the predicted party average is at or below 0.60 without a raidwide)"
+   },
+   "assizeAverageFraction": {
+    "value": 0.85,
+    "source": "project-data docs/auto-rotation-design.md 3.9.3 Tier W 3 (Assize when the party average is at most 0.85)"
+   }
+  },
+  "areaBreakpoints": [
+   {
+    "fromLevel": 1,
+    "targets": 3,
+    "source": "read RSR Holy AoeCount 3; BMR xan WHM minHolyTargets 3"
+   },
+   {
+    "fromLevel": 70,
+    "targets": 2,
+    "source": "read BMR xan WHM Level == 70 ? 2 : 3"
+   },
+   {
+    "fromLevel": 71,
+    "targets": 3,
+    "source": "read BMR xan WHM"
+   }
+  ]
+ },
+ "projectAbilities": [],
+ "levelBindings": [
+  {
+   "abilityId": "ast.malefic",
+   "actionId": 3596,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "ast.malefic_ii",
+   "actionId": 3598,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "ast.malefic_iii",
+   "actionId": 7442,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "ast.malefic_iv",
+   "actionId": 16555,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "ast.fall_malefic",
+   "actionId": 25871,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "ast.combust",
+   "actionId": 3599,
+   "keys": {
+    "dotPotency": "dotPotency"
+   }
+  },
+  {
+   "abilityId": "ast.combust_ii",
+   "actionId": 3608,
+   "keys": {
+    "dotPotency": "dotPotency"
+   }
+  },
+  {
+   "abilityId": "ast.combust_iii",
+   "actionId": 16554,
+   "keys": {
+    "dotPotency": "dotPotency"
+   }
+  },
+  {
+   "abilityId": "ast.gravity",
+   "actionId": 3615,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "ast.gravity_ii",
+   "actionId": 25872,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "ast.macrocosmos",
+   "actionId": 25874,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "ast.oracle",
+   "actionId": 37029,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "ast.lord_of_crowns",
+   "actionId": 7444,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "ast.benefic",
+   "actionId": 3594,
+   "keys": {
+    "healPotency": "healPotency"
+   }
+  },
+  {
+   "abilityId": "ast.benefic_ii",
+   "actionId": 3610,
+   "keys": {
+    "healPotency": "healPotency"
+   }
+  },
+  {
+   "abilityId": "ast.helios",
+   "actionId": 3600,
+   "keys": {
+    "healPotency": "healPotency"
+   }
+  },
+  {
+   "abilityId": "ast.aspected_benefic",
+   "actionId": 3595,
+   "keys": {
+    "healPotency": "healPotency"
+   }
+  },
+  {
+   "abilityId": "ast.aspected_helios",
+   "actionId": 3601,
+   "keys": {
+    "healPotency": "healPotency"
+   }
+  },
+  {
+   "abilityId": "ast.helios_conjunction",
+   "actionId": 37030,
+   "keys": {
+    "healPotency": "healPotency"
+   }
+  },
+  {
+   "abilityId": "ast.essential_dignity",
+   "actionId": 3614,
+   "keys": {
+    "healPotency": "healPotency"
+   }
+  },
+  {
+   "abilityId": "ast.celestial_intersection",
+   "actionId": 16556,
+   "keys": {
+    "healPotency": "healPotency"
+   }
+  },
+  {
+   "abilityId": "ast.celestial_opposition",
+   "actionId": 16553,
+   "keys": {
+    "healPotency": "healPotency"
+   }
+  },
+  {
+   "abilityId": "ast.lady_of_crowns",
+   "actionId": 7445,
+   "keys": {
+    "healPotency": "healPotency"
+   }
+  }
+ ],
+ "resources": [
+  {
+   "id": "balance",
+   "name": "太陽神之衡",
+   "maximum": 1,
+   "unlockLevel": 30,
+   "kind": "gauge",
+   "source": "TC Action 37017 星極抽卡 draws 太陽神之衡 / 放浪神之箭 / 建築神之塔; played by 37023 (PrimaryCostType 33)"
+  },
+  {
+   "id": "arrow",
+   "name": "放浪神之箭",
+   "maximum": 1,
+   "unlockLevel": 30,
+   "kind": "gauge",
+   "source": "TC Action 37017; played by 37024 (cost type 33)"
+  },
+  {
+   "id": "spire",
+   "name": "建築神之塔",
+   "maximum": 1,
+   "unlockLevel": 30,
+   "kind": "gauge",
+   "source": "TC Action 37017; played by 37025 (cost type 33)"
+  },
+  {
+   "id": "spear",
+   "name": "戰爭神之槍",
+   "maximum": 1,
+   "unlockLevel": 30,
+   "kind": "gauge",
+   "source": "TC Action 37018 靈極抽卡 draws 戰爭神之槍 / 世界樹之幹 / 河流神之瓶; played by 37026 (cost type 33)"
+  },
+  {
+   "id": "bole",
+   "name": "世界樹之幹",
+   "maximum": 1,
+   "unlockLevel": 30,
+   "kind": "gauge",
+   "source": "TC Action 37018; played by 37027 (cost type 33)"
+  },
+  {
+   "id": "ewer",
+   "name": "河流神之瓶",
+   "maximum": 1,
+   "unlockLevel": 30,
+   "kind": "gauge",
+   "source": "TC Action 37018; played by 37028 (cost type 33)"
+  },
+  {
+   "id": "lord",
+   "name": "王冠之領主",
+   "maximum": 1,
+   "unlockLevel": 70,
+   "kind": "gauge",
+   "source": "TC Action 37017 [70-100] also draws 王冠之領主 (Trait 631 小奧秘卡精通 Lv70); played by 7444 (cost type 33)"
+  },
+  {
+   "id": "lady",
+   "name": "王冠之貴婦",
+   "maximum": 1,
+   "unlockLevel": 70,
+   "kind": "gauge",
+   "source": "TC Action 37018 [70-100] also draws 王冠之貴婦 (Trait 631 Lv70); played by 7445 (cost type 33)"
+  },
+  {
+   "id": "umbralDraw",
+   "name": "靈極抽卡",
+   "maximum": 1,
+   "unlockLevel": 30,
+   "kind": "gauge",
+   "source": "TC Action 37017 becomes 靈極抽卡 after use and 37018 becomes 星極抽卡 (tooltips): 1 = the next draw is 靈極抽卡"
+  }
+ ],
+ "traits": [
+  {
+   "traitId": 122,
+   "name": "技能效果提高",
+   "level": 20,
+   "requiredQuestId": 0,
+   "effects": [
+    {
+     "tag": "*",
+     "key": "damageMultiplier",
+     "value": 1.1
+    },
+    {
+     "tag": "*",
+     "key": "healMultiplier",
+     "value": 1.1
+    }
+   ],
+   "note": "TC Trait 122: damage and heal x1.1"
+  },
+  {
+   "traitId": 124,
+   "name": "吉星效果提高",
+   "level": 36,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "TC Trait 124 (吉星 15% chance of 福星效果提高): not modelled, kit-table gaps ast.benefic"
+  },
+  {
+   "traitId": 125,
+   "name": "技能效果提高II",
+   "level": 40,
+   "requiredQuestId": 0,
+   "effects": [
+    {
+     "tag": "*",
+     "key": "damageMultiplier",
+     "value": 1.3
+    },
+    {
+     "tag": "*",
+     "key": "healMultiplier",
+     "value": 1.3
+    }
+   ],
+   "note": "TC Trait 125: damage and heal x1.3"
+  },
+  {
+   "traitId": 186,
+   "name": "燒灼精通",
+   "level": 46,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "燒灼 -> 熾灼: ast.combust_ii (evolution, replaces)"
+  },
+  {
+   "traitId": 187,
+   "name": "凶星精通",
+   "level": 54,
+   "requiredQuestId": 67558,
+   "effects": [],
+   "note": "凶星 -> 災星: ast.malefic_ii; Action 3598 is quest-locked (UnlockLink)"
+  },
+  {
+   "traitId": 188,
+   "name": "凶星精通II",
+   "level": 64,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "災星 -> 禍星: ast.malefic_iii"
+  },
+  {
+   "traitId": 189,
+   "name": "光速效果提高",
+   "level": 68,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "光速 recast 90 -> 60 s (Trait.Value -300 x0.1 s): ast.lightspeed cooldownByPermanentLevel 68"
+  },
+  {
+   "traitId": 631,
+   "name": "小奧秘卡精通",
+   "level": 70,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "王冠之領主 / 王冠之貴婦 drawn from Lv70: gauges lord / lady unlockLevel 70"
+  },
+  {
+   "traitId": 314,
+   "name": "燒灼精通II",
+   "level": 72,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "熾灼 -> 焚灼: ast.combust_iii"
+  },
+  {
+   "traitId": 315,
+   "name": "凶星精通III",
+   "level": 72,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "禍星 -> 煞星: ast.malefic_iv"
+  },
+  {
+   "traitId": 316,
+   "name": "先天稟賦效果提高",
+   "level": 78,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "先天稟賦 2 charges: ast.essential_dignity chargesByPermanentLevel 78"
+  },
+  {
+   "traitId": 497,
+   "name": "凶星精通IV",
+   "level": 82,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "煞星 -> 落陷凶星: ast.fall_malefic"
+  },
+  {
+   "traitId": 498,
+   "name": "重力精通",
+   "level": 82,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "重力 -> 中重力: ast.gravity_ii"
+  },
+  {
+   "traitId": 499,
+   "name": "治療技能效果提高",
+   "level": 85,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "Heal potencies from Lv85: level bindings of the direct heals (HoT part: kit-table gaps ast.hot_level_85)"
+  },
+  {
+   "traitId": 500,
+   "name": "天星交錯效果提高",
+   "level": 88,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "天星交錯 2 charges: ast.celestial_intersection chargesByPermanentLevel 88"
+  },
+  {
+   "traitId": 632,
+   "name": "占卜效果提高",
+   "level": 92,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "占卜 grants 神諭預備 from Lv92: astRules ast.divination statusFromLevel"
+  },
+  {
+   "traitId": 644,
+   "name": "即刻詠唱效果提高",
+   "level": 94,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "即刻詠唱 recast 60 -> 40 s (role trait, Value -200): ast.swiftcast cooldownByPermanentLevel 94"
+  },
+  {
+   "traitId": 673,
+   "name": "技能威力提高",
+   "level": 94,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "Potencies from Lv94 (焚灼, 落陷凶星, 中重力, 大宇宙): level bindings"
+  },
+  {
+   "traitId": 633,
+   "name": "陽星相位精通",
+   "level": 96,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "陽星相位 -> 陽星合相: ast.helios_conjunction"
+  },
+  {
+   "traitId": 634,
+   "name": "先天稟賦效果提高II",
+   "level": 98,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "先天稟賦 3 charges: ast.essential_dignity chargesByPermanentLevel 98"
+  },
+  {
+   "traitId": 635,
+   "name": "中間學派效果提高",
+   "level": 100,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "中間學派 grants 太陽星座預備 at Lv100: astRules ast.neutral_sect statusFromLevel"
+  }
+ ],
+ "astRules": {
+  "ast.astral_draw": {
+   "restoreManaPercent": 20,
+   "requiresGaugeZero": [
+    "umbralDraw"
+   ],
+   "gaugeClear": [
+    "spear",
+    "bole",
+    "ewer",
+    "lady"
+   ],
+   "source": "TC 37017 tooltip: additional effect restores 20% of maximum MP; becomes 靈極抽卡 after use. Clearing the other set's cards follows the 出卡 slots holding one card each: INFERRED"
+  },
+  "ast.umbral_draw": {
+   "restoreManaPercent": 20,
+   "gaugeClear": [
+    "balance",
+    "arrow",
+    "spire",
+    "lord"
+   ],
+   "source": "TC 37018 tooltip: restores 20% of maximum MP; becomes 星極抽卡 after use"
+  },
+  "ast.divination": {
+   "statusFromLevel": [
+    {
+     "fromLevel": 92,
+     "id": "ast.oracle_ready",
+     "name": "神諭預備",
+     "sourceStatusId": 3893,
+     "seconds": 30
+    }
+   ],
+   "source": "TC 16552 [92-100] additional effect 神諭預備 30 s, Trait 632"
+  },
+  "ast.neutral_sect": {
+   "statusFromLevel": [
+    {
+     "fromLevel": 100,
+     "id": "ast.sun_sign_ready",
+     "name": "太陽星座預備",
+     "sourceStatusId": 3895,
+     "seconds": 30
+    }
+   ],
+   "source": "TC 16559 [100] additional effect 太陽星座預備 30 s, Trait 635"
+  }
+ }
+}

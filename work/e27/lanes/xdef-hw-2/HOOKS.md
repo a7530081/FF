@@ -1,0 +1,14 @@
+# HOOKS for the integrator (lane xdef-hw-2). The patch adds NEW files only and edits nothing; no code names these files yet.
+
+Order matters: the NPC placement tables of territories 398 400 401 419 428 433 462 come from lane blk-npcs-hw (sha256 b45b64bbd70e8f7547d545d28a52132ef6e52a02e62c9ec30df72ee86ffe4739). Apply that patch first, or keep it in scratch and pass `--npcs-extra`.
+
+1. Data merge (repo root):
+   `git apply work/e27/lanes/blk-npcs-hw/0001-e27-blk-npcs-hw.patch && git apply work/e27/lanes/xdef-hw-2/0001-e28-xdef-hw-2.patch`
+2. Check (0 errors expected, 14/14 mutations):
+   `E27_EXD="<read-only named_tables/exd>" work/original-client-study/venv/Scripts/python.exe -I -B -X utf8 tools/original-client/e28_xdef_hw_2/check_xdef_hw_2.py --repo-root . --selftest`
+   (without the blk-npcs-hw patch applied add `--npcs-extra <scratch>/data/original-client/npcs`).
+3. Definitions consumer (one line, no code written here): load `data/original-client/quests/e28-xdef-hw-2/register.json` and, for each `quests[].definition`, read the file as one entry of the `quests` array that `definitions-e25d.json` holds. Unknown keys must be ignored: this lane's entries are a superset of the e25d entry shape (extra: step keys `kinds`, `eventRanges`, `presentActors`, `visibleActors`, `areaRows`; top-level `actors`, `eobjs`, `popRanges`, `territories`, `missing`, `e28`; kill rows use `todoQty`; step type `content-result` and scene-map `actor.listenerKind` values `enemy`, `range`, `territory`, `player` are new).
+4. Scene maps: `scenes/<id>.json` is `original-client-quest-scenes/1`. When (and only when) a quest is made offerable, copy it to `data/original-client/quests/scenes/<id>.json` (SceneDocs reads only that folder). Interactions with `confidence: order-dp` are excluded by the existing playable rule; `order-exact` and `structure` are INFERRED from the script, never observed.
+5. Offering a quest is NOT done here: every definition has `order: -1`, `needsTestGrant` (previous quests not in playable.json) and the capability tokens it needs. Append to playable.json `quests` only after the front serves the tokens (`FrontServedCapabilities` = guild-join, scene-zone-move, hand-over, cutscene at the time of writing; the rest of this slice needs `eobj-interact`, `event-enemies`, `instance-duty`, `quest-battle`).
+6. Tokens: only e25d vocabulary (cutscene, hand-over, scene-zone-move, event-enemies, eobj-interact, instance-duty, quest-battle). No token was invented. Difference to lane x-hw-2: its `enter-area` token is NOT used; area and EObj steps carry `eobj-interact` as in definitions-e25d.json.
+7. Duties and quest battles are referenced by id only: CFC 86 (held, no file), 37, 39, 34 (lane c5-hw-duties registered-inert, `cfc-<id>.json` in that lane's patch), quest battles 109 and 107 (no `quest-battles/<id>.json`; enemies are in lane blk-qb-enemies).

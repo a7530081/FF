@@ -1,0 +1,514 @@
+{
+ "schemaVersion": 1,
+ "job": "AST",
+ "generatedFrom": {
+  "file": "data/jobs/generated/ast/actions.json"
+ },
+ "curationStatus": "reviewed",
+ "notes": "E28 kit-AST engine copy. Skills open by level and job quest (Action.UnlockLink); every action keeps its TC unlock level. The draft pool exists only because the loader requires one (Roguelike cancelled 2026-12-08); it lists the implemented GCD/damage actions.",
+ "dispositions": [
+  {
+   "actionId": 206,
+   "name": "治癒微風",
+   "disposition": "not-applicable",
+   "reason": "Limit break tier 1; shared party limit-break system, not the job kit.",
+   "evidence": "TC Action.ClassJobLevel 0; UnlockLink 0"
+  },
+  {
+   "actionId": 207,
+   "name": "大地氣息",
+   "disposition": "not-applicable",
+   "reason": "Limit break tier 2; shared party limit-break system, not the job kit.",
+   "evidence": "TC Action.ClassJobLevel 0; UnlockLink 0"
+  },
+  {
+   "actionId": 4248,
+   "name": "星天開門",
+   "disposition": "not-applicable",
+   "reason": "Limit break tier 3; shared party limit-break system, not the job kit.",
+   "evidence": "TC Action.ClassJobLevel 0; UnlockLink 0"
+  },
+  {
+   "actionId": 3596,
+   "name": "凶星",
+   "disposition": "keep",
+   "reason": "Implemented by ast.malefic (active).",
+   "evidence": "TC Action.ClassJobLevel 1; UnlockLink 0"
+  },
+  {
+   "actionId": 3594,
+   "name": "吉星",
+   "disposition": "tactical",
+   "reason": "Implemented by ast.benefic, granted by level (requiredRoleAbilityIds); effect partly modelled, see kit-table gaps.",
+   "evidence": "TC Action.ClassJobLevel 2; UnlockLink 0"
+  },
+  {
+   "actionId": 3599,
+   "name": "燒灼",
+   "disposition": "keep",
+   "reason": "Implemented by ast.combust (active).",
+   "evidence": "TC Action.ClassJobLevel 4; UnlockLink 0"
+  },
+  {
+   "actionId": 3606,
+   "name": "光速",
+   "disposition": "tactical",
+   "reason": "Implemented by ast.lightspeed, granted by level (requiredRoleAbilityIds); effect partly modelled, see kit-table gaps.",
+   "evidence": "TC Action.ClassJobLevel 6; UnlockLink 0"
+  },
+  {
+   "actionId": 16560,
+   "name": "沉靜",
+   "disposition": "tactical",
+   "reason": "Implemented by ast.repose, granted by level (requiredRoleAbilityIds).",
+   "evidence": "TC Action.ClassJobLevel 8; UnlockLink 0"
+  },
+  {
+   "actionId": 3600,
+   "name": "陽星",
+   "disposition": "tactical",
+   "reason": "Implemented by ast.helios, granted by level (requiredRoleAbilityIds).",
+   "evidence": "TC Action.ClassJobLevel 10; UnlockLink 0"
+  },
+  {
+   "actionId": 7568,
+   "name": "復原",
+   "disposition": "tactical",
+   "reason": "Implemented by ast.esuna, granted by level (requiredRoleAbilityIds).",
+   "evidence": "TC Action.ClassJobLevel 10; UnlockLink 0"
+  },
+  {
+   "actionId": 3603,
+   "name": "生辰",
+   "disposition": "tactical",
+   "reason": "Implemented by ast.ascend, granted by level (requiredRoleAbilityIds).",
+   "evidence": "TC Action.ClassJobLevel 12; UnlockLink 0"
+  },
+  {
+   "actionId": 7562,
+   "name": "醒夢",
+   "disposition": "tactical",
+   "reason": "Implemented by ast.lucid_dreaming, granted by level (requiredRoleAbilityIds).",
+   "evidence": "TC Action.ClassJobLevel 14; UnlockLink 0"
+  },
+  {
+   "actionId": 3614,
+   "name": "先天稟賦",
+   "disposition": "tactical",
+   "reason": "Implemented by ast.essential_dignity, granted by level (requiredRoleAbilityIds); effect partly modelled, see kit-table gaps.",
+   "evidence": "TC Action.ClassJobLevel 15; UnlockLink 0"
+  },
+  {
+   "actionId": 7561,
+   "name": "即刻詠唱",
+   "disposition": "tactical",
+   "reason": "Implemented by ast.swiftcast, granted by level (requiredRoleAbilityIds).",
+   "evidence": "TC Action.ClassJobLevel 18; UnlockLink 0"
+  },
+  {
+   "actionId": 3610,
+   "name": "福星",
+   "disposition": "tactical",
+   "reason": "Implemented by ast.benefic_ii, granted by level (requiredRoleAbilityIds).",
+   "evidence": "TC Action.ClassJobLevel 26; UnlockLink 0"
+  },
+  {
+   "actionId": 37017,
+   "name": "星極抽卡",
+   "disposition": "tactical",
+   "reason": "Implemented by ast.astral_draw, granted by level (requiredRoleAbilityIds).",
+   "evidence": "TC Action.ClassJobLevel 30; UnlockLink 0"
+  },
+  {
+   "actionId": 37018,
+   "name": "靈極抽卡",
+   "disposition": "tactical",
+   "reason": "Implemented by ast.umbral_draw, granted by level (requiredRoleAbilityIds).",
+   "evidence": "TC Action.ClassJobLevel 30; UnlockLink 0"
+  },
+  {
+   "actionId": 37019,
+   "name": "出卡I",
+   "disposition": "not-applicable",
+   "reason": "Hotbar button that becomes the drawn card (TC tooltip: changes to the matching arcanum after 星極抽卡 or 靈極抽卡); the card actions are the abilities.",
+   "evidence": "TC Action.ClassJobLevel 30; UnlockLink 0"
+  },
+  {
+   "actionId": 37020,
+   "name": "出卡II",
+   "disposition": "not-applicable",
+   "reason": "Hotbar button that becomes the drawn card (TC tooltip: changes to the matching arcanum after 星極抽卡 or 靈極抽卡); the card actions are the abilities.",
+   "evidence": "TC Action.ClassJobLevel 30; UnlockLink 0"
+  },
+  {
+   "actionId": 37021,
+   "name": "出卡III",
+   "disposition": "not-applicable",
+   "reason": "Hotbar button that becomes the drawn card (TC tooltip: changes to the matching arcanum after 星極抽卡 or 靈極抽卡); the card actions are the abilities.",
+   "evidence": "TC Action.ClassJobLevel 30; UnlockLink 0"
+  },
+  {
+   "actionId": 37023,
+   "name": "太陽神之衡",
+   "disposition": "tactical",
+   "reason": "Implemented by ast.the_balance, granted by level (requiredRoleAbilityIds); effect partly modelled, see kit-table gaps.",
+   "evidence": "TC Action.ClassJobLevel 30; UnlockLink 0"
+  },
+  {
+   "actionId": 37024,
+   "name": "放浪神之箭",
+   "disposition": "tactical",
+   "reason": "Implemented by ast.the_arrow, granted by level (requiredRoleAbilityIds); effect partly modelled, see kit-table gaps.",
+   "evidence": "TC Action.ClassJobLevel 30; UnlockLink 0"
+  },
+  {
+   "actionId": 37025,
+   "name": "建築神之塔",
+   "disposition": "tactical",
+   "reason": "Implemented by ast.the_spire, granted by level (requiredRoleAbilityIds).",
+   "evidence": "TC Action.ClassJobLevel 30; UnlockLink 0"
+  },
+  {
+   "actionId": 37026,
+   "name": "戰爭神之槍",
+   "disposition": "tactical",
+   "reason": "Implemented by ast.the_spear, granted by level (requiredRoleAbilityIds); effect partly modelled, see kit-table gaps.",
+   "evidence": "TC Action.ClassJobLevel 30; UnlockLink 0"
+  },
+  {
+   "actionId": 37027,
+   "name": "世界樹之幹",
+   "disposition": "tactical",
+   "reason": "Implemented by ast.the_bole, granted by level (requiredRoleAbilityIds).",
+   "evidence": "TC Action.ClassJobLevel 30; UnlockLink 0"
+  },
+  {
+   "actionId": 37028,
+   "name": "河流神之瓶",
+   "disposition": "tactical",
+   "reason": "Implemented by ast.the_ewer, granted by level (requiredRoleAbilityIds).",
+   "evidence": "TC Action.ClassJobLevel 30; UnlockLink 0"
+  },
+  {
+   "actionId": 3595,
+   "name": "吉星相位",
+   "disposition": "tactical",
+   "reason": "Implemented by ast.aspected_benefic, granted by level (requiredRoleAbilityIds).",
+   "evidence": "TC Action.ClassJobLevel 34; UnlockLink 0"
+  },
+  {
+   "actionId": 3601,
+   "name": "陽星相位",
+   "disposition": "keep",
+   "reason": "Implemented by ast.aspected_helios (active).",
+   "evidence": "TC Action.ClassJobLevel 40; UnlockLink 67551"
+  },
+  {
+   "actionId": 7559,
+   "name": "沉穩詠唱",
+   "disposition": "tactical",
+   "reason": "Implemented by ast.surecast, granted by level (requiredRoleAbilityIds).",
+   "evidence": "TC Action.ClassJobLevel 44; UnlockLink 0"
+  },
+  {
+   "actionId": 3615,
+   "name": "重力",
+   "disposition": "keep",
+   "reason": "Implemented by ast.gravity (active).",
+   "evidence": "TC Action.ClassJobLevel 45; UnlockLink 67553"
+  },
+  {
+   "actionId": 3608,
+   "name": "熾灼",
+   "disposition": "keep",
+   "reason": "Implemented by ast.combust_ii (evolution).",
+   "evidence": "TC Action.ClassJobLevel 46; UnlockLink 0"
+  },
+  {
+   "actionId": 7571,
+   "name": "營救",
+   "disposition": "tactical",
+   "reason": "Implemented by ast.rescue, granted by level (requiredRoleAbilityIds).",
+   "evidence": "TC Action.ClassJobLevel 48; UnlockLink 0"
+  },
+  {
+   "actionId": 3612,
+   "name": "星位合圖",
+   "disposition": "tactical",
+   "reason": "Implemented by ast.synastry, granted by level (requiredRoleAbilityIds); effect partly modelled, see kit-table gaps.",
+   "evidence": "TC Action.ClassJobLevel 50; UnlockLink 67554"
+  },
+  {
+   "actionId": 16552,
+   "name": "占卜",
+   "disposition": "tactical",
+   "reason": "Implemented by ast.divination, granted by level (requiredRoleAbilityIds).",
+   "evidence": "TC Action.ClassJobLevel 50; UnlockLink 0"
+  },
+  {
+   "actionId": 3598,
+   "name": "災星",
+   "disposition": "keep",
+   "reason": "Implemented by ast.malefic_ii (evolution).",
+   "evidence": "TC Action.ClassJobLevel 54; UnlockLink 67558"
+  },
+  {
+   "actionId": 3613,
+   "name": "命運之輪",
+   "disposition": "tactical",
+   "reason": "Implemented by ast.collective_unconscious, granted by level (requiredRoleAbilityIds); effect partly modelled, see kit-table gaps.",
+   "evidence": "TC Action.ClassJobLevel 58; UnlockLink 67560"
+  },
+  {
+   "actionId": 16553,
+   "name": "天星衝日",
+   "disposition": "tactical",
+   "reason": "Implemented by ast.celestial_opposition, granted by level (requiredRoleAbilityIds).",
+   "evidence": "TC Action.ClassJobLevel 60; UnlockLink 67561"
+  },
+  {
+   "actionId": 7439,
+   "name": "地星",
+   "disposition": "tactical",
+   "reason": "Implemented by ast.earthly_star, granted by level (requiredRoleAbilityIds); effect partly modelled, see kit-table gaps.",
+   "evidence": "TC Action.ClassJobLevel 62; UnlockLink 0"
+  },
+  {
+   "actionId": 8324,
+   "name": "星體爆轟",
+   "disposition": "not-applicable",
+   "reason": "Second press of 地星 (星體爆轟); ground star not modelled (kit-table gaps ast.earthly_star).",
+   "evidence": "TC Action.ClassJobLevel 62; UnlockLink 0"
+  },
+  {
+   "actionId": 7442,
+   "name": "禍星",
+   "disposition": "keep",
+   "reason": "Implemented by ast.malefic_iii (evolution).",
+   "evidence": "TC Action.ClassJobLevel 64; UnlockLink 0"
+  },
+  {
+   "actionId": 7444,
+   "name": "王冠之領主",
+   "disposition": "tactical",
+   "reason": "Implemented by ast.lord_of_crowns, granted by level (requiredRoleAbilityIds).",
+   "evidence": "TC Action.ClassJobLevel 70; UnlockLink 0"
+  },
+  {
+   "actionId": 7445,
+   "name": "王冠之貴婦",
+   "disposition": "tactical",
+   "reason": "Implemented by ast.lady_of_crowns, granted by level (requiredRoleAbilityIds).",
+   "evidence": "TC Action.ClassJobLevel 70; UnlockLink 0"
+  },
+  {
+   "actionId": 37022,
+   "name": "小奧秘卡",
+   "disposition": "not-applicable",
+   "reason": "Hotbar button that becomes the drawn card (TC tooltip: changes to the matching arcanum after 星極抽卡 or 靈極抽卡); the card actions are the abilities.",
+   "evidence": "TC Action.ClassJobLevel 70; UnlockLink 0"
+  },
+  {
+   "actionId": 16554,
+   "name": "焚灼",
+   "disposition": "keep",
+   "reason": "Implemented by ast.combust_iii (evolution).",
+   "evidence": "TC Action.ClassJobLevel 72; UnlockLink 0"
+  },
+  {
+   "actionId": 16555,
+   "name": "煞星",
+   "disposition": "keep",
+   "reason": "Implemented by ast.malefic_iv (evolution).",
+   "evidence": "TC Action.ClassJobLevel 72; UnlockLink 0"
+  },
+  {
+   "actionId": 16556,
+   "name": "天星交錯",
+   "disposition": "tactical",
+   "reason": "Implemented by ast.celestial_intersection, granted by level (requiredRoleAbilityIds).",
+   "evidence": "TC Action.ClassJobLevel 74; UnlockLink 0"
+  },
+  {
+   "actionId": 16557,
+   "name": "天宮圖",
+   "disposition": "tactical",
+   "reason": "Implemented by ast.horoscope, granted by level (requiredRoleAbilityIds); effect partly modelled, see kit-table gaps.",
+   "evidence": "TC Action.ClassJobLevel 76; UnlockLink 0"
+  },
+  {
+   "actionId": 16558,
+   "name": "天宮圖",
+   "disposition": "not-applicable",
+   "reason": "Second press of 天宮圖; delayed heal not modelled (kit-table gaps ast.horoscope).",
+   "evidence": "TC Action.ClassJobLevel 76; UnlockLink 0"
+  },
+  {
+   "actionId": 16559,
+   "name": "中間學派",
+   "disposition": "tactical",
+   "reason": "Implemented by ast.neutral_sect, granted by level (requiredRoleAbilityIds); effect partly modelled, see kit-table gaps.",
+   "evidence": "TC Action.ClassJobLevel 80; UnlockLink 0"
+  },
+  {
+   "actionId": 25871,
+   "name": "落陷凶星",
+   "disposition": "keep",
+   "reason": "Implemented by ast.fall_malefic (evolution).",
+   "evidence": "TC Action.ClassJobLevel 82; UnlockLink 0"
+  },
+  {
+   "actionId": 25872,
+   "name": "中重力",
+   "disposition": "keep",
+   "reason": "Implemented by ast.gravity_ii (evolution).",
+   "evidence": "TC Action.ClassJobLevel 82; UnlockLink 0"
+  },
+  {
+   "actionId": 25873,
+   "name": "擢升",
+   "disposition": "tactical",
+   "reason": "Implemented by ast.exaltation, granted by level (requiredRoleAbilityIds); effect partly modelled, see kit-table gaps.",
+   "evidence": "TC Action.ClassJobLevel 86; UnlockLink 0"
+  },
+  {
+   "actionId": 25874,
+   "name": "大宇宙",
+   "disposition": "keep",
+   "reason": "Implemented by ast.macrocosmos (active).",
+   "evidence": "TC Action.ClassJobLevel 90; UnlockLink 0"
+  },
+  {
+   "actionId": 25875,
+   "name": "小宇宙",
+   "disposition": "not-applicable",
+   "reason": "小宇宙 ends 大宇宙 early for its stored heal; the 大宇宙 heal store is not modelled (kit-table gaps ast.macrocosmos).",
+   "evidence": "TC Action.ClassJobLevel 90; UnlockLink 0"
+  },
+  {
+   "actionId": 37029,
+   "name": "神諭",
+   "disposition": "keep",
+   "reason": "Implemented by ast.oracle (active).",
+   "evidence": "TC Action.ClassJobLevel 92; UnlockLink 0"
+  },
+  {
+   "actionId": 37030,
+   "name": "陽星合相",
+   "disposition": "keep",
+   "reason": "Implemented by ast.helios_conjunction (evolution).",
+   "evidence": "TC Action.ClassJobLevel 96; UnlockLink 0"
+  },
+  {
+   "actionId": 37031,
+   "name": "太陽星座",
+   "disposition": "tactical",
+   "reason": "Implemented by ast.sun_sign, granted by level (requiredRoleAbilityIds).",
+   "evidence": "TC Action.ClassJobLevel 100; UnlockLink 0"
+  }
+ ],
+ "draftPool": {
+  "entries": [
+   {
+    "actionId": 3596,
+    "reason": "凶星 3596 is implemented by ast.malefic.",
+    "minPermanentLevel": 1,
+    "recommendedBuilds": []
+   },
+   {
+    "actionId": 3598,
+    "reason": "災星 3598 is implemented by ast.malefic_ii.",
+    "minPermanentLevel": 54,
+    "recommendedBuilds": []
+   },
+   {
+    "actionId": 7442,
+    "reason": "禍星 7442 is implemented by ast.malefic_iii.",
+    "minPermanentLevel": 64,
+    "recommendedBuilds": []
+   },
+   {
+    "actionId": 16555,
+    "reason": "煞星 16555 is implemented by ast.malefic_iv.",
+    "minPermanentLevel": 72,
+    "recommendedBuilds": []
+   },
+   {
+    "actionId": 25871,
+    "reason": "落陷凶星 25871 is implemented by ast.fall_malefic.",
+    "minPermanentLevel": 82,
+    "recommendedBuilds": []
+   },
+   {
+    "actionId": 3599,
+    "reason": "燒灼 3599 is implemented by ast.combust.",
+    "minPermanentLevel": 4,
+    "recommendedBuilds": []
+   },
+   {
+    "actionId": 3608,
+    "reason": "熾灼 3608 is implemented by ast.combust_ii.",
+    "minPermanentLevel": 46,
+    "recommendedBuilds": []
+   },
+   {
+    "actionId": 16554,
+    "reason": "焚灼 16554 is implemented by ast.combust_iii.",
+    "minPermanentLevel": 72,
+    "recommendedBuilds": []
+   },
+   {
+    "actionId": 3615,
+    "reason": "重力 3615 is implemented by ast.gravity.",
+    "minPermanentLevel": 45,
+    "recommendedBuilds": []
+   },
+   {
+    "actionId": 25872,
+    "reason": "中重力 25872 is implemented by ast.gravity_ii.",
+    "minPermanentLevel": 82,
+    "recommendedBuilds": []
+   },
+   {
+    "actionId": 25874,
+    "reason": "大宇宙 25874 is implemented by ast.macrocosmos.",
+    "minPermanentLevel": 90,
+    "recommendedBuilds": []
+   },
+   {
+    "actionId": 37029,
+    "reason": "神諭 37029 is implemented by ast.oracle.",
+    "minPermanentLevel": 92,
+    "recommendedBuilds": []
+   },
+   {
+    "actionId": 3601,
+    "reason": "陽星相位 3601 is implemented by ast.aspected_helios.",
+    "minPermanentLevel": 40,
+    "recommendedBuilds": []
+   },
+   {
+    "actionId": 37030,
+    "reason": "陽星合相 37030 is implemented by ast.helios_conjunction.",
+    "minPermanentLevel": 96,
+    "recommendedBuilds": []
+   }
+  ]
+ },
+ "adaptedValues": [],
+ "externalValues": [],
+ "strategyBrackets": [
+  {
+   "fromLevel": 1,
+   "toLevel": 29,
+   "status": "pending",
+   "strategyRef": "not a job level (ClassJob 33 starts at 30)"
+  },
+  {
+   "fromLevel": 30,
+   "toLevel": 100,
+   "status": "recorded",
+   "strategyRef": "data/jobs/e28-kits/AST/ast.spec.json"
+  }
+ ]
+}

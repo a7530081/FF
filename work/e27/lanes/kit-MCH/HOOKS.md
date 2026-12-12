@@ -1,0 +1,121 @@
+# kit-MCH: hooks for the integrator
+
+The patch (`kit-MCH.patch`) is NEW files only. Nothing in it loads or runs until the integrator does the steps below. The two commands do all of it and are idempotent:
+
+```
+git apply work/e27/lanes/kit-MCH/kit-MCH.patch
+python tools/e28/mch_install.py <repo-root>            # = --data --hooks
+```
+
+## 1. Data install (4 copies + 1 manifest line)
+
+`JobData.Apply` reads fixed paths (`curated/<abbr>.json`, `curated/<abbr>.kit.json`, `strategies/<abbr>.json`, `spec-rotations/<abbr>.json`), so the lane files in `data/jobs/e28-kits/MCH/` are copied:
+
+| from (`data/jobs/e28-kits/MCH/`) | to (`data/jobs/`) |
+|---|---|
+| `mch.curated.json` | `curated/mch.json` |
+| `mch.kit.json` | `curated/mch.kit.json` |
+| `mch.strategy.json` | `strategies/mch.json` |
+| `mch.spec-rotation.json` | `spec-rotations/mch.json` |
+
+and one line is added to `data/jobs/catalog-manifest.json` `files`: `"e28-kits/MCH/mch-catalog.json"` (job `MCH`, 40 abilities, build `mch.foundation`).
+`kit-inventory.json` stays where it is (the checker reads it).
+
+## 2. Engine hooks (7 edits in 3 existing files, each new/changed line marked `E28 kit-MCH hook`)
+
+New file `src/Reimagined.Combat/MachinistGauges.cs` holds every rule. Each edit replaces the ANCHOR text (must occur exactly once) with the INSERTED text (verbatim, generated from `tools/e28/mch_install.py`). Every hook is a no-op for an ability without the new keys.
+
+### src/Reimagined.Combat/Casting.cs edit 1
+ANCHOR:
+```
+        potency += Gameplay.Number(ability, "potencyPerRank") * (actor.Abilities.GetValueOrDefault(ability.Id, 1) - 1);
+```
+INSERTED:
+```
+        potency += MachinistPotencyBonus(actor, ability);   // E28 kit-MCH hook (MachinistGauges.cs): 過熱 flat potency, pet strike scaling
+        potency += Gameplay.Number(ability, "potencyPerRank") * (actor.Abilities.GetValueOrDefault(ability.Id, 1) - 1);
+```
+
+### src/Reimagined.Combat/Casting.cs edit 2
+ANCHOR:
+```
+        if (GaugeRestriction(actor, ability) is { } missing) return new(false, missing);
+        if (UseDuty(actor, ability, targetId) is { } duty) return duty;
+```
+INSERTED:
+```
+        if (GaugeRestriction(actor, ability) is { } missing) return new(false, missing);
+        if (MachinistUtility(actor, ability, targetId) is { } detonation) return detonation;   // E28 kit-MCH hook: 起爆
+        if (UseDuty(actor, ability, targetId) is { } duty) return duty;
+```
+
+### src/Reimagined.Combat/Kit.cs edit 1
+ANCHOR:
+```
+        foreach (var effect in TraitEffects(actor, ability, "gcdSeconds")) seconds = effect.Value;
+```
+INSERTED:
+```
+        foreach (var effect in TraitEffects(actor, ability, "gcdSeconds")) seconds = effect.Value;
+        seconds = MachinistGcdSeconds(actor, ability, seconds);   // E28 kit-MCH hook: 1.5 s while 過熱
+```
+
+### src/Reimagined.Combat/Kit.cs edit 2
+ANCHOR:
+```
+        foreach (var (id, amount) in GaugeMap(ability, "gaugeCost"))
+            if (actor.Gauge(id) < amount) return "insufficient-" + id;
+```
+INSERTED:
+```
+        foreach (var (id, amount) in MachinistCostMap(actor, ability))   // E28 kit-MCH hook: free Hypercharge, whole-gauge summon
+            if (actor.Gauge(id) < amount) return "insufficient-" + id;
+```
+
+### src/Reimagined.Combat/Kit.cs edit 3
+ANCHOR:
+```
+        foreach (var (id, amount) in GaugeMap(ability, "gaugeCost")) actor.SetGauge(id, Math.Max(0, actor.Gauge(id) - amount));
+```
+INSERTED:
+```
+        MachinistUse(actor, ability, combo);   // E28 kit-MCH hook
+        foreach (var (id, amount) in MachinistCostMap(actor, ability)) actor.SetGauge(id, Math.Max(0, actor.Gauge(id) - amount));   // E28 kit-MCH hook
+```
+
+### src/Reimagined.Combat/Kit.cs edit 4
+ANCHOR:
+```
+        SyncMaxHealth(actor);
+        GenerateGauges(actor);
+```
+INSERTED:
+```
+        MachinistUpkeep(actor);   // E28 kit-MCH hook: Wildfire and summon expiry
+        SyncMaxHealth(actor);
+        GenerateGauges(actor);
+```
+
+### src/Reimagined.Runs/GameplayKeys.cs edit 1
+ANCHOR:
+```
+        ["damageReduction"] = Kind.Behaviour, ["mitigationDurationMultiplier"] = Kind.Behaviour,
+```
+INSERTED:
+```
+        ["damageReduction"] = Kind.Behaviour, ["mitigationDurationMultiplier"] = Kind.Behaviour,
+        ["consumesStatusStack"] = Kind.Parameter, ["overheatedGcdSeconds"] = Kind.Parameter, ["cooldownReduction"] = Kind.Parameter, ["freeWithStatus"] = Kind.Parameter,   // E28 kit-MCH hook (MachinistGauges.cs)
+        ["summonFromGauge"] = Kind.Parameter, ["endsSummon"] = Kind.Parameter, ["petPotencyScalesWithGauge"] = Kind.Parameter, ["startsWildfire"] = Kind.Parameter,
+        ["wildfirePotencyPerHit"] = Kind.Parameter, ["wildfireMaxHits"] = Kind.Parameter, ["detonates"] = Kind.Behaviour, ["levelStatus"] = Kind.Parameter,
+```
+
+## 3. After applying
+
+- `python tools/job_audit/spec_rotations.py` is NOT needed (MCH has no `derived-rotations.json` entry; `spec-rotation.json` is generated by `tools/e28/build_mch_kit.py`).
+- Run `dotnet run --project tests/Reimagined.MchKit.Checks -- <repo-root>` (needs the hooks and the data install).
+- No-op claim for existing jobs: see STATUS.md (Reimagined.Combat.Checks compared with and without the hooks).
+
+## 4. What the integrator still has to decide (not in the patch)
+
+- `QuestCatalog.ClassJobIds` stops at NIN (30): quest `67232` (the MCH job quest, UnlockLink of the sheet) and the 9 gate quests are not playable until a lane maps ClassJob 31 (lane `c5-hw-jobs`/`blk-*` territory). The kit only needs the unlock flag `jobquest.67232` that `RunService.UnlockJob` reads.
+- Start level 30: `UnlockJob` creates the `MCH` progression track at level 1 (`JobProgress` default). The tests grant career experience to reach level 30+. A job-start-level field is an engine gap (see STATUS.md).

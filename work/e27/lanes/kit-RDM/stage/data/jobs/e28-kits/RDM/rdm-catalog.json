@@ -1,0 +1,1855 @@
+{
+ "schemaVersion": 1,
+ "sourceClientVersion": "2026.11.05.0000.0000",
+ "reference": "local TC Action/Trait/Status sheets via data/jobs/generated/rdm (E28 kit-RDM)",
+ "scope": "TC ClassJob 35 (RDM 赤魔道士). Names, icons, unlock levels, recasts, costs and potencies from the TC sheet export. RDM is unlocked at Lv50 by quest 68112 成為赤魔道士 (data/jobs/job-quests.json, StartingLevel 50); every action with sheet level <= the character level is owned at that point. Action 37006 顯貴衝擊 is read from the Action sheet directly (sheet-supplement.json). Engine-internal chain statuses (id rdm_chain_*, sourceStatusId 0) model the enchanted melee chain and the 赤火光/赤神聖 -> 焦熱 -> 決斷 chain; the derived gauge whiteLower (1 when 白魔元 < 黑魔元) lets the spec compare the two gauges.",
+ "jobs": [
+  {
+   "id": "RDM",
+   "name": "赤魔道士",
+   "partyRole": "damage",
+   "sourceClassJobId": 35,
+   "progressionTrackId": "RDM",
+   "promotionLevel": 50,
+   "requiredUnlocks": [
+    "jobquest.68112"
+   ],
+   "manaPerThreeSeconds": 200,
+   "requiredRoleAbilityIds": [
+    "rdm.addle",
+    "rdm.sleep",
+    "rdm.lucid_dreaming",
+    "rdm.swiftcast",
+    "rdm.surecast"
+   ],
+   "allowedSkillIds": [
+    "rdm.riposte",
+    "rdm.enchanted_riposte",
+    "rdm.zwerchhau",
+    "rdm.enchanted_zwerchhau",
+    "rdm.redoublement",
+    "rdm.enchanted_redoublement",
+    "rdm.moulinet",
+    "rdm.enchanted_moulinet",
+    "rdm.enchanted_moulinet_ii",
+    "rdm.enchanted_moulinet_iii",
+    "rdm.reprise",
+    "rdm.enchanted_reprise",
+    "rdm.jolt",
+    "rdm.jolt_ii",
+    "rdm.jolt_iii",
+    "rdm.verthunder",
+    "rdm.veraero",
+    "rdm.verthunder_iii",
+    "rdm.veraero_iii",
+    "rdm.verthunder_ii",
+    "rdm.veraero_ii",
+    "rdm.verfire",
+    "rdm.verstone",
+    "rdm.scatter",
+    "rdm.impact",
+    "rdm.verflare",
+    "rdm.verholy",
+    "rdm.scorch",
+    "rdm.resolution",
+    "rdm.grand_impact",
+    "rdm.vercure",
+    "rdm.verraise",
+    "rdm.corps_a_corps",
+    "rdm.engagement",
+    "rdm.displacement",
+    "rdm.fleche",
+    "rdm.contre_sixte",
+    "rdm.embolden",
+    "rdm.acceleration",
+    "rdm.manafication",
+    "rdm.vice_of_thorns",
+    "rdm.prefulgence",
+    "rdm.magick_barrier",
+    "rdm.addle",
+    "rdm.sleep",
+    "rdm.lucid_dreaming",
+    "rdm.swiftcast",
+    "rdm.surecast"
+   ]
+  }
+ ],
+ "abilities": [
+  {
+   "id": "rdm.riposte",
+   "name": "回刺",
+   "sourceActionIds": [
+    7504
+   ],
+   "sourceUnlockLevel": 1,
+   "iconId": 3201,
+   "minPermanentLevel": 1,
+   "category": "active",
+   "jobIds": [
+    "RDM"
+   ],
+   "familyId": "rdm.melee",
+   "tags": [
+    "physical",
+    "melee",
+    "combo"
+   ],
+   "gameplay": {
+    "element": "unaspected",
+    "weaponskill": true,
+    "potency": 130,
+    "rangeMeters": 3,
+    "castSeconds": 0
+   }
+  },
+  {
+   "id": "rdm.enchanted_riposte",
+   "name": "魔回刺",
+   "sourceActionIds": [
+    7527
+   ],
+   "sourceUnlockLevel": 1,
+   "iconId": 3225,
+   "minPermanentLevel": 1,
+   "category": "active",
+   "jobIds": [
+    "RDM"
+   ],
+   "familyId": "rdm.melee",
+   "tags": [
+    "magic",
+    "melee",
+    "combo",
+    "enchanted"
+   ],
+   "gameplay": {
+    "element": "unaspected",
+    "weaponskill": true,
+    "potency": 220,
+    "rangeMeters": 3,
+    "castSeconds": 0,
+    "gcdSeconds": 1.5,
+    "rdmEnchanted": {
+     "cost": {
+      "whiteMana": 20,
+      "blackMana": 20
+     },
+     "freeWith": "magicked_swordplay",
+     "stackFromLevel": 68
+    },
+    "applyStatus": {
+     "id": "rdm_chain_er",
+     "name": "rdm_chain_er",
+     "target": "self",
+     "seconds": 30,
+     "internal": true,
+     "rdmChain": true
+    }
+   }
+  },
+  {
+   "id": "rdm.zwerchhau",
+   "name": "交擊斬",
+   "sourceActionIds": [
+    7512
+   ],
+   "sourceUnlockLevel": 35,
+   "iconId": 3210,
+   "minPermanentLevel": 35,
+   "category": "active",
+   "jobIds": [
+    "RDM"
+   ],
+   "familyId": "rdm.melee",
+   "tags": [
+    "physical",
+    "melee",
+    "combo"
+   ],
+   "gameplay": {
+    "element": "unaspected",
+    "weaponskill": true,
+    "potency": 100,
+    "rangeMeters": 3,
+    "castSeconds": 0,
+    "comboAfter": [
+     "rdm.riposte",
+     "rdm.enchanted_riposte"
+    ],
+    "comboPotency": 150
+   }
+  },
+  {
+   "id": "rdm.enchanted_zwerchhau",
+   "name": "魔交擊斬",
+   "sourceActionIds": [
+    7528
+   ],
+   "sourceUnlockLevel": 35,
+   "iconId": 3226,
+   "minPermanentLevel": 35,
+   "category": "active",
+   "jobIds": [
+    "RDM"
+   ],
+   "familyId": "rdm.melee",
+   "tags": [
+    "magic",
+    "melee",
+    "combo",
+    "enchanted"
+   ],
+   "gameplay": {
+    "element": "unaspected",
+    "weaponskill": true,
+    "potency": 100,
+    "rangeMeters": 3,
+    "castSeconds": 0,
+    "gcdSeconds": 1.5,
+    "comboAfter": [
+     "rdm.riposte",
+     "rdm.enchanted_riposte"
+    ],
+    "comboPotency": 290,
+    "rdmEnchanted": {
+     "cost": {
+      "whiteMana": 15,
+      "blackMana": 15
+     },
+     "freeWith": "magicked_swordplay",
+     "stackFromLevel": 68
+    },
+    "requiresStatus": "rdm_chain_er",
+    "consumesStatus": "rdm_chain_er",
+    "applyStatus": {
+     "id": "rdm_chain_ez",
+     "name": "rdm_chain_ez",
+     "target": "self",
+     "seconds": 30,
+     "internal": true,
+     "rdmChain": true
+    }
+   }
+  },
+  {
+   "id": "rdm.redoublement",
+   "name": "連攻",
+   "sourceActionIds": [
+    7516
+   ],
+   "sourceUnlockLevel": 50,
+   "iconId": 3213,
+   "minPermanentLevel": 50,
+   "category": "active",
+   "jobIds": [
+    "RDM"
+   ],
+   "familyId": "rdm.melee",
+   "tags": [
+    "physical",
+    "melee",
+    "combo"
+   ],
+   "gameplay": {
+    "element": "unaspected",
+    "weaponskill": true,
+    "potency": 100,
+    "rangeMeters": 3,
+    "castSeconds": 0,
+    "comboAfter": [
+     "rdm.zwerchhau",
+     "rdm.enchanted_zwerchhau"
+    ],
+    "comboPotency": 230
+   }
+  },
+  {
+   "id": "rdm.enchanted_redoublement",
+   "name": "魔連攻",
+   "sourceActionIds": [
+    7529
+   ],
+   "sourceUnlockLevel": 50,
+   "iconId": 3227,
+   "minPermanentLevel": 50,
+   "category": "active",
+   "jobIds": [
+    "RDM"
+   ],
+   "familyId": "rdm.melee",
+   "tags": [
+    "magic",
+    "melee",
+    "combo",
+    "enchanted"
+   ],
+   "gameplay": {
+    "element": "unaspected",
+    "weaponskill": true,
+    "potency": 100,
+    "rangeMeters": 3,
+    "castSeconds": 0,
+    "gcdSeconds": 2.2,
+    "comboAfter": "rdm.enchanted_zwerchhau",
+    "comboPotency": 470,
+    "rdmEnchanted": {
+     "cost": {
+      "whiteMana": 15,
+      "blackMana": 15
+     },
+     "freeWith": "magicked_swordplay",
+     "stackFromLevel": 68
+    },
+    "requiresStatus": "rdm_chain_ez",
+    "consumesStatus": "rdm_chain_ez"
+   }
+  },
+  {
+   "id": "rdm.moulinet",
+   "name": "劃圓斬",
+   "sourceActionIds": [
+    7513
+   ],
+   "sourceUnlockLevel": 52,
+   "iconId": 3215,
+   "minPermanentLevel": 52,
+   "category": "active",
+   "jobIds": [
+    "RDM"
+   ],
+   "familyId": "rdm.area",
+   "tags": [
+    "physical",
+    "melee",
+    "area"
+   ],
+   "gameplay": {
+    "element": "unaspected",
+    "weaponskill": true,
+    "potency": 60,
+    "rangeMeters": 0,
+    "castSeconds": 0,
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 8
+   }
+  },
+  {
+   "id": "rdm.enchanted_moulinet",
+   "name": "魔劃圓斬・一段",
+   "sourceActionIds": [
+    7530
+   ],
+   "sourceUnlockLevel": 52,
+   "iconId": 3228,
+   "minPermanentLevel": 52,
+   "category": "active",
+   "jobIds": [
+    "RDM"
+   ],
+   "familyId": "rdm.area",
+   "tags": [
+    "magic",
+    "melee",
+    "area",
+    "enchanted"
+   ],
+   "gameplay": {
+    "element": "unaspected",
+    "weaponskill": true,
+    "potency": 130,
+    "rangeMeters": 0,
+    "castSeconds": 0,
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 8,
+    "gcdSeconds": 1.5,
+    "rdmEnchanted": {
+     "cost": {
+      "whiteMana": 20,
+      "blackMana": 20
+     },
+     "freeWith": "magicked_swordplay",
+     "stackFromLevel": 68
+    },
+    "applyStatus": {
+     "id": "rdm_chain_m1",
+     "name": "rdm_chain_m1",
+     "target": "self",
+     "seconds": 30,
+     "internal": true,
+     "rdmChain": true
+    }
+   }
+  },
+  {
+   "id": "rdm.enchanted_moulinet_ii",
+   "name": "魔劃圓斬・二段",
+   "sourceActionIds": [
+    37002
+   ],
+   "sourceUnlockLevel": 52,
+   "iconId": 3239,
+   "minPermanentLevel": 52,
+   "category": "active",
+   "jobIds": [
+    "RDM"
+   ],
+   "familyId": "rdm.area",
+   "tags": [
+    "magic",
+    "melee",
+    "area",
+    "enchanted"
+   ],
+   "gameplay": {
+    "element": "unaspected",
+    "weaponskill": true,
+    "potency": 140,
+    "rangeMeters": 0,
+    "castSeconds": 0,
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 8,
+    "gcdSeconds": 1.5,
+    "rdmEnchanted": {
+     "cost": {
+      "whiteMana": 15,
+      "blackMana": 15
+     },
+     "freeWith": "magicked_swordplay",
+     "stackFromLevel": 68
+    },
+    "requiresStatus": "rdm_chain_m1",
+    "consumesStatus": "rdm_chain_m1",
+    "applyStatus": {
+     "id": "rdm_chain_m2",
+     "name": "rdm_chain_m2",
+     "target": "self",
+     "seconds": 30,
+     "internal": true,
+     "rdmChain": true
+    }
+   }
+  },
+  {
+   "id": "rdm.enchanted_moulinet_iii",
+   "name": "魔劃圓斬・三段",
+   "sourceActionIds": [
+    37003
+   ],
+   "sourceUnlockLevel": 52,
+   "iconId": 3240,
+   "minPermanentLevel": 52,
+   "category": "active",
+   "jobIds": [
+    "RDM"
+   ],
+   "familyId": "rdm.area",
+   "tags": [
+    "magic",
+    "melee",
+    "area",
+    "enchanted"
+   ],
+   "gameplay": {
+    "element": "unaspected",
+    "weaponskill": true,
+    "potency": 150,
+    "rangeMeters": 0,
+    "castSeconds": 0,
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 8,
+    "gcdSeconds": 1.5,
+    "rdmEnchanted": {
+     "cost": {
+      "whiteMana": 15,
+      "blackMana": 15
+     },
+     "freeWith": "magicked_swordplay",
+     "stackFromLevel": 68
+    },
+    "requiresStatus": "rdm_chain_m2",
+    "consumesStatus": "rdm_chain_m2"
+   }
+  },
+  {
+   "id": "rdm.reprise",
+   "name": "續斬",
+   "sourceActionIds": [
+    16529
+   ],
+   "sourceUnlockLevel": 76,
+   "iconId": 3233,
+   "minPermanentLevel": 76,
+   "category": "active",
+   "jobIds": [
+    "RDM"
+   ],
+   "familyId": "rdm.reprise",
+   "tags": [
+    "physical",
+    "melee"
+   ],
+   "gameplay": {
+    "element": "unaspected",
+    "weaponskill": true,
+    "potency": 100,
+    "rangeMeters": 3,
+    "castSeconds": 0,
+    "preservesCombo": true
+   }
+  },
+  {
+   "id": "rdm.enchanted_reprise",
+   "name": "魔續斬",
+   "sourceActionIds": [
+    16528
+   ],
+   "sourceUnlockLevel": 76,
+   "iconId": 3232,
+   "minPermanentLevel": 76,
+   "category": "active",
+   "jobIds": [
+    "RDM"
+   ],
+   "familyId": "rdm.reprise",
+   "tags": [
+    "magic",
+    "ranged",
+    "enchanted"
+   ],
+   "gameplay": {
+    "element": "unaspected",
+    "weaponskill": true,
+    "potency": 290,
+    "rangeMeters": 25,
+    "castSeconds": 0,
+    "preservesCombo": true,
+    "rdmEnchanted": {
+     "cost": {
+      "whiteMana": 5,
+      "blackMana": 5
+     }
+    }
+   }
+  },
+  {
+   "id": "rdm.jolt",
+   "name": "搖盪",
+   "sourceActionIds": [
+    7503
+   ],
+   "sourceUnlockLevel": 2,
+   "iconId": 3202,
+   "minPermanentLevel": 2,
+   "category": "active",
+   "jobIds": [
+    "RDM"
+   ],
+   "familyId": "rdm.jolt",
+   "tags": [
+    "magic",
+    "ranged",
+    "filler"
+   ],
+   "gameplay": {
+    "element": "unaspected",
+    "potency": 170,
+    "rangeMeters": 25,
+    "castSeconds": 2.0,
+    "manaCost": 200,
+    "gaugeGain": {
+     "whiteMana": 2,
+     "blackMana": 2
+    },
+    "rdmGrantsDualcast": true
+   }
+  },
+  {
+   "id": "rdm.jolt_ii",
+   "name": "震盪",
+   "sourceActionIds": [
+    7524
+   ],
+   "sourceUnlockLevel": 62,
+   "iconId": 3220,
+   "minPermanentLevel": 62,
+   "category": "evolution",
+   "jobIds": [
+    "RDM"
+   ],
+   "familyId": "rdm.jolt",
+   "tags": [
+    "magic",
+    "ranged",
+    "filler"
+   ],
+   "replaces": [
+    "rdm.jolt"
+   ],
+   "gameplay": {
+    "element": "unaspected",
+    "potency": 280,
+    "rangeMeters": 25,
+    "castSeconds": 2.0,
+    "manaCost": 200,
+    "gaugeGain": {
+     "whiteMana": 2,
+     "blackMana": 2
+    },
+    "rdmGrantsDualcast": true
+   }
+  },
+  {
+   "id": "rdm.jolt_iii",
+   "name": "激盪",
+   "sourceActionIds": [
+    37004
+   ],
+   "sourceUnlockLevel": 84,
+   "iconId": 3241,
+   "minPermanentLevel": 84,
+   "category": "evolution",
+   "jobIds": [
+    "RDM"
+   ],
+   "familyId": "rdm.jolt",
+   "tags": [
+    "magic",
+    "ranged",
+    "filler"
+   ],
+   "replaces": [
+    "rdm.jolt_ii"
+   ],
+   "gameplay": {
+    "element": "unaspected",
+    "potency": 360,
+    "rangeMeters": 25,
+    "castSeconds": 2.0,
+    "manaCost": 200,
+    "gaugeGain": {
+     "whiteMana": 2,
+     "blackMana": 2
+    },
+    "rdmGrantsDualcast": true
+   }
+  },
+  {
+   "id": "rdm.verthunder",
+   "name": "赤雷電",
+   "sourceActionIds": [
+    7505
+   ],
+   "sourceUnlockLevel": 4,
+   "iconId": 3203,
+   "minPermanentLevel": 4,
+   "category": "active",
+   "jobIds": [
+    "RDM"
+   ],
+   "familyId": "rdm.verthunder",
+   "tags": [
+    "magic",
+    "ranged",
+    "thunder"
+   ],
+   "gameplay": {
+    "element": "thunder",
+    "potency": 300,
+    "rangeMeters": 25,
+    "castSeconds": 5.0,
+    "manaCost": 300,
+    "procStatus": {
+     "id": "verfire_ready",
+     "name": "赤火焰預備",
+     "sourceStatusId": 1234,
+     "target": "self",
+     "seconds": 30,
+     "chance": 0.5,
+     "fromLevel": 26
+    },
+    "gaugeGain": {
+     "blackMana": 6
+    },
+    "rdmAcceleratable": true,
+    "rdmReplacedByFinisher": true,
+    "rdmGrantsDualcast": true
+   }
+  },
+  {
+   "id": "rdm.veraero",
+   "name": "赤勁風",
+   "sourceActionIds": [
+    7507
+   ],
+   "sourceUnlockLevel": 10,
+   "iconId": 3205,
+   "minPermanentLevel": 10,
+   "category": "active",
+   "jobIds": [
+    "RDM"
+   ],
+   "familyId": "rdm.veraero",
+   "tags": [
+    "magic",
+    "ranged",
+    "wind"
+   ],
+   "gameplay": {
+    "element": "wind",
+    "potency": 300,
+    "rangeMeters": 25,
+    "castSeconds": 5.0,
+    "manaCost": 300,
+    "procStatus": {
+     "id": "verstone_ready",
+     "name": "赤巨岩預備",
+     "sourceStatusId": 1235,
+     "target": "self",
+     "seconds": 30,
+     "chance": 0.5,
+     "fromLevel": 30
+    },
+    "gaugeGain": {
+     "whiteMana": 6
+    },
+    "rdmAcceleratable": true,
+    "rdmReplacedByFinisher": true,
+    "rdmGrantsDualcast": true
+   }
+  },
+  {
+   "id": "rdm.verthunder_iii",
+   "name": "赤大雷電",
+   "sourceActionIds": [
+    25855
+   ],
+   "sourceUnlockLevel": 82,
+   "iconId": 3235,
+   "minPermanentLevel": 82,
+   "category": "evolution",
+   "jobIds": [
+    "RDM"
+   ],
+   "familyId": "rdm.verthunder",
+   "tags": [
+    "magic",
+    "ranged",
+    "thunder"
+   ],
+   "replaces": [
+    "rdm.verthunder"
+   ],
+   "gameplay": {
+    "element": "thunder",
+    "potency": 380,
+    "rangeMeters": 25,
+    "castSeconds": 5.0,
+    "manaCost": 300,
+    "procStatus": {
+     "id": "verfire_ready",
+     "name": "赤火焰預備",
+     "sourceStatusId": 1234,
+     "target": "self",
+     "seconds": 30,
+     "chance": 0.5,
+     "fromLevel": 26
+    },
+    "gaugeGain": {
+     "blackMana": 6
+    },
+    "rdmAcceleratable": true,
+    "rdmReplacedByFinisher": true,
+    "rdmGrantsDualcast": true
+   }
+  },
+  {
+   "id": "rdm.veraero_iii",
+   "name": "赤大勁風",
+   "sourceActionIds": [
+    25856
+   ],
+   "sourceUnlockLevel": 82,
+   "iconId": 3236,
+   "minPermanentLevel": 82,
+   "category": "evolution",
+   "jobIds": [
+    "RDM"
+   ],
+   "familyId": "rdm.veraero",
+   "tags": [
+    "magic",
+    "ranged",
+    "wind"
+   ],
+   "replaces": [
+    "rdm.veraero"
+   ],
+   "gameplay": {
+    "element": "wind",
+    "potency": 380,
+    "rangeMeters": 25,
+    "castSeconds": 5.0,
+    "manaCost": 300,
+    "procStatus": {
+     "id": "verstone_ready",
+     "name": "赤巨岩預備",
+     "sourceStatusId": 1235,
+     "target": "self",
+     "seconds": 30,
+     "chance": 0.5,
+     "fromLevel": 30
+    },
+    "gaugeGain": {
+     "whiteMana": 6
+    },
+    "rdmAcceleratable": true,
+    "rdmReplacedByFinisher": true,
+    "rdmGrantsDualcast": true
+   }
+  },
+  {
+   "id": "rdm.verthunder_ii",
+   "name": "赤中雷電",
+   "sourceActionIds": [
+    16524
+   ],
+   "sourceUnlockLevel": 18,
+   "iconId": 3229,
+   "minPermanentLevel": 18,
+   "category": "active",
+   "jobIds": [
+    "RDM"
+   ],
+   "familyId": "rdm.verthunder_ii",
+   "tags": [
+    "magic",
+    "ranged",
+    "thunder",
+    "area"
+   ],
+   "gameplay": {
+    "element": "thunder",
+    "potency": 100,
+    "rangeMeters": 25,
+    "castSeconds": 2.0,
+    "manaCost": 400,
+    "radiusMeters": 5,
+    "secondaryTargetMultiplier": 1,
+    "gaugeGain": {
+     "blackMana": 7
+    },
+    "rdmReplacedByFinisher": true,
+    "rdmGrantsDualcast": true
+   }
+  },
+  {
+   "id": "rdm.veraero_ii",
+   "name": "赤中勁風",
+   "sourceActionIds": [
+    16525
+   ],
+   "sourceUnlockLevel": 22,
+   "iconId": 3230,
+   "minPermanentLevel": 22,
+   "category": "active",
+   "jobIds": [
+    "RDM"
+   ],
+   "familyId": "rdm.verthunder_ii",
+   "tags": [
+    "magic",
+    "ranged",
+    "wind",
+    "area"
+   ],
+   "gameplay": {
+    "element": "wind",
+    "potency": 100,
+    "rangeMeters": 25,
+    "castSeconds": 2.0,
+    "manaCost": 400,
+    "radiusMeters": 5,
+    "secondaryTargetMultiplier": 1,
+    "gaugeGain": {
+     "whiteMana": 7
+    },
+    "rdmReplacedByFinisher": true,
+    "rdmGrantsDualcast": true
+   }
+  },
+  {
+   "id": "rdm.verfire",
+   "name": "赤火焰",
+   "sourceActionIds": [
+    7510
+   ],
+   "sourceUnlockLevel": 26,
+   "iconId": 3208,
+   "minPermanentLevel": 26,
+   "category": "active",
+   "jobIds": [
+    "RDM"
+   ],
+   "familyId": "rdm.proc",
+   "tags": [
+    "magic",
+    "ranged",
+    "proc"
+   ],
+   "gameplay": {
+    "element": "unaspected",
+    "potency": 260,
+    "rangeMeters": 25,
+    "castSeconds": 2.0,
+    "manaCost": 200,
+    "requiresStatus": "verfire_ready",
+    "consumesStatus": "verfire_ready",
+    "gaugeGain": {
+     "blackMana": 5
+    },
+    "rdmGrantsDualcast": true
+   }
+  },
+  {
+   "id": "rdm.verstone",
+   "name": "赤巨岩",
+   "sourceActionIds": [
+    7511
+   ],
+   "sourceUnlockLevel": 30,
+   "iconId": 3209,
+   "minPermanentLevel": 30,
+   "category": "active",
+   "jobIds": [
+    "RDM"
+   ],
+   "familyId": "rdm.proc",
+   "tags": [
+    "magic",
+    "ranged",
+    "proc"
+   ],
+   "gameplay": {
+    "element": "earth",
+    "potency": 260,
+    "rangeMeters": 25,
+    "castSeconds": 2.0,
+    "manaCost": 200,
+    "requiresStatus": "verstone_ready",
+    "consumesStatus": "verstone_ready",
+    "gaugeGain": {
+     "whiteMana": 5
+    },
+    "rdmGrantsDualcast": true
+   }
+  },
+  {
+   "id": "rdm.scatter",
+   "name": "散碎",
+   "sourceActionIds": [
+    7509
+   ],
+   "sourceUnlockLevel": 15,
+   "iconId": 3207,
+   "minPermanentLevel": 15,
+   "category": "active",
+   "jobIds": [
+    "RDM"
+   ],
+   "familyId": "rdm.scatter",
+   "tags": [
+    "magic",
+    "ranged",
+    "area"
+   ],
+   "gameplay": {
+    "element": "unaspected",
+    "potency": 120,
+    "rangeMeters": 25,
+    "castSeconds": 5.0,
+    "manaCost": 400,
+    "radiusMeters": 5,
+    "secondaryTargetMultiplier": 1,
+    "gaugeGain": {
+     "whiteMana": 3,
+     "blackMana": 3
+    },
+    "rdmAcceleratable": true,
+    "rdmGrantsDualcast": true
+   }
+  },
+  {
+   "id": "rdm.impact",
+   "name": "衝擊",
+   "sourceActionIds": [
+    16526
+   ],
+   "sourceUnlockLevel": 66,
+   "iconId": 3222,
+   "minPermanentLevel": 66,
+   "category": "evolution",
+   "jobIds": [
+    "RDM"
+   ],
+   "familyId": "rdm.scatter",
+   "tags": [
+    "magic",
+    "ranged",
+    "area"
+   ],
+   "replaces": [
+    "rdm.scatter"
+   ],
+   "gameplay": {
+    "element": "unaspected",
+    "potency": 200,
+    "rangeMeters": 25,
+    "castSeconds": 5.0,
+    "manaCost": 400,
+    "radiusMeters": 5,
+    "secondaryTargetMultiplier": 1,
+    "gaugeGain": {
+     "whiteMana": 3,
+     "blackMana": 3
+    },
+    "rdmAcceleratable": true,
+    "rdmGrantsDualcast": true
+   }
+  },
+  {
+   "id": "rdm.verflare",
+   "name": "赤火光",
+   "sourceActionIds": [
+    7525
+   ],
+   "sourceUnlockLevel": 68,
+   "iconId": 3223,
+   "minPermanentLevel": 68,
+   "category": "active",
+   "jobIds": [
+    "RDM"
+   ],
+   "familyId": "rdm.finisher",
+   "tags": [
+    "magic",
+    "ranged",
+    "area",
+    "finisher"
+   ],
+   "gameplay": {
+    "element": "unaspected",
+    "potency": 600,
+    "rangeMeters": 25,
+    "castSeconds": 0,
+    "radiusMeters": 5,
+    "secondaryTargetMultiplier": 0.45,
+    "gaugeCost": {
+     "manaStacks": 3
+    },
+    "gaugeGain": {
+     "blackMana": 11
+    },
+    "procStatus": {
+     "id": "verfire_ready",
+     "name": "赤火焰預備",
+     "sourceStatusId": 1234,
+     "target": "self",
+     "seconds": 30,
+     "chance": 0.2,
+     "fromLevel": 68
+    },
+    "rdmFinisherProc": {
+     "status": "verfire_ready",
+     "when": "whiteOverBlack"
+    },
+    "applyStatus": {
+     "id": "rdm_chain_finisher",
+     "name": "rdm_chain_finisher",
+     "target": "self",
+     "seconds": 30,
+     "internal": true,
+     "rdmChain": true
+    }
+   }
+  },
+  {
+   "id": "rdm.verholy",
+   "name": "赤神聖",
+   "sourceActionIds": [
+    7526
+   ],
+   "sourceUnlockLevel": 70,
+   "iconId": 3224,
+   "minPermanentLevel": 70,
+   "category": "active",
+   "jobIds": [
+    "RDM"
+   ],
+   "familyId": "rdm.finisher",
+   "tags": [
+    "magic",
+    "ranged",
+    "area",
+    "finisher"
+   ],
+   "gameplay": {
+    "element": "unaspected",
+    "potency": 600,
+    "rangeMeters": 25,
+    "castSeconds": 0,
+    "radiusMeters": 5,
+    "secondaryTargetMultiplier": 0.45,
+    "gaugeCost": {
+     "manaStacks": 3
+    },
+    "gaugeGain": {
+     "whiteMana": 11
+    },
+    "procStatus": {
+     "id": "verstone_ready",
+     "name": "赤巨岩預備",
+     "sourceStatusId": 1235,
+     "target": "self",
+     "seconds": 30,
+     "chance": 0.2,
+     "fromLevel": 70
+    },
+    "rdmFinisherProc": {
+     "status": "verstone_ready",
+     "when": "blackOverWhite"
+    },
+    "applyStatus": {
+     "id": "rdm_chain_finisher",
+     "name": "rdm_chain_finisher",
+     "target": "self",
+     "seconds": 30,
+     "internal": true,
+     "rdmChain": true
+    }
+   }
+  },
+  {
+   "id": "rdm.scorch",
+   "name": "焦熱",
+   "sourceActionIds": [
+    16530
+   ],
+   "sourceUnlockLevel": 80,
+   "iconId": 3234,
+   "minPermanentLevel": 80,
+   "category": "active",
+   "jobIds": [
+    "RDM"
+   ],
+   "familyId": "rdm.finisher",
+   "tags": [
+    "magic",
+    "ranged",
+    "area",
+    "finisher"
+   ],
+   "gameplay": {
+    "element": "unaspected",
+    "potency": 680,
+    "rangeMeters": 25,
+    "castSeconds": 0,
+    "manaCost": 400,
+    "radiusMeters": 5,
+    "secondaryTargetMultiplier": 0.45,
+    "gaugeGain": {
+     "whiteMana": 4,
+     "blackMana": 4
+    },
+    "requiresStatus": "rdm_chain_finisher",
+    "consumesStatus": "rdm_chain_finisher",
+    "applyStatus": {
+     "id": "rdm_chain_scorch",
+     "name": "rdm_chain_scorch",
+     "target": "self",
+     "seconds": 30,
+     "internal": true,
+     "rdmChain": true
+    }
+   }
+  },
+  {
+   "id": "rdm.resolution",
+   "name": "決斷",
+   "sourceActionIds": [
+    25858
+   ],
+   "sourceUnlockLevel": 90,
+   "iconId": 3238,
+   "minPermanentLevel": 90,
+   "category": "active",
+   "jobIds": [
+    "RDM"
+   ],
+   "familyId": "rdm.finisher",
+   "tags": [
+    "magic",
+    "ranged",
+    "area",
+    "finisher"
+   ],
+   "gameplay": {
+    "element": "unaspected",
+    "potency": 750,
+    "rangeMeters": 25,
+    "castSeconds": 0,
+    "manaCost": 400,
+    "radiusMeters": 5,
+    "secondaryTargetMultiplier": 0.45,
+    "gaugeGain": {
+     "whiteMana": 4,
+     "blackMana": 4
+    },
+    "requiresStatus": "rdm_chain_scorch",
+    "consumesStatus": "rdm_chain_scorch"
+   }
+  },
+  {
+   "id": "rdm.grand_impact",
+   "name": "顯貴衝擊",
+   "sourceActionIds": [
+    37006
+   ],
+   "sourceUnlockLevel": 96,
+   "iconId": 3243,
+   "minPermanentLevel": 96,
+   "category": "active",
+   "jobIds": [
+    "RDM"
+   ],
+   "familyId": "rdm.scatter",
+   "tags": [
+    "magic",
+    "ranged",
+    "area",
+    "proc"
+   ],
+   "gameplay": {
+    "element": "unaspected",
+    "potency": 600,
+    "rangeMeters": 25,
+    "castSeconds": 0,
+    "manaCost": 400,
+    "radiusMeters": 5,
+    "secondaryTargetMultiplier": 0.45,
+    "gaugeGain": {
+     "whiteMana": 3,
+     "blackMana": 3
+    },
+    "requiresStatus": "grand_impact_ready",
+    "consumesStatus": "grand_impact_ready"
+   }
+  },
+  {
+   "id": "rdm.vercure",
+   "name": "赤療傷",
+   "sourceActionIds": [
+    7514
+   ],
+   "sourceUnlockLevel": 54,
+   "iconId": 3216,
+   "minPermanentLevel": 54,
+   "category": "active",
+   "jobIds": [
+    "RDM"
+   ],
+   "familyId": "rdm.heal",
+   "tags": [
+    "magic",
+    "heal"
+   ],
+   "gameplay": {
+    "healPotency": 350,
+    "rangeMeters": 30,
+    "castSeconds": 2.0,
+    "manaCost": 500
+   }
+  },
+  {
+   "id": "rdm.verraise",
+   "name": "赤復活",
+   "sourceActionIds": [
+    7523
+   ],
+   "sourceUnlockLevel": 64,
+   "iconId": 3221,
+   "minPermanentLevel": 64,
+   "category": "active",
+   "jobIds": [
+    "RDM"
+   ],
+   "familyId": "rdm.raise",
+   "tags": [
+    "magic",
+    "raise"
+   ],
+   "gameplay": {
+    "raise": true,
+    "rangeMeters": 30,
+    "castSeconds": 10.0,
+    "manaCost": 2400
+   }
+  },
+  {
+   "id": "rdm.corps_a_corps",
+   "name": "短兵相接",
+   "sourceActionIds": [
+    7506
+   ],
+   "sourceUnlockLevel": 6,
+   "iconId": 3204,
+   "minPermanentLevel": 6,
+   "category": "active",
+   "jobIds": [
+    "RDM"
+   ],
+   "familyId": "rdm.dash",
+   "tags": [
+    "physical",
+    "melee",
+    "movement"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "ogcd": true,
+    "potency": 130,
+    "rangeMeters": 25,
+    "castSeconds": 0,
+    "cooldownSeconds": 35.0,
+    "maxCharges": 2,
+    "cooldownGroup": "rdm.corps_a_corps",
+    "gapCloser": true,
+    "gapCloserStopMeters": 2
+   }
+  },
+  {
+   "id": "rdm.engagement",
+   "name": "交劍",
+   "sourceActionIds": [
+    16527
+   ],
+   "sourceUnlockLevel": 40,
+   "iconId": 3231,
+   "minPermanentLevel": 40,
+   "category": "active",
+   "jobIds": [
+    "RDM"
+   ],
+   "familyId": "rdm.engagement",
+   "tags": [
+    "physical",
+    "melee"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "ogcd": true,
+    "potency": 130,
+    "rangeMeters": 3,
+    "castSeconds": 0,
+    "cooldownSeconds": 35.0,
+    "maxCharges": 2,
+    "cooldownGroup": "rdm.engagement"
+   }
+  },
+  {
+   "id": "rdm.displacement",
+   "name": "移轉",
+   "sourceActionIds": [
+    7515
+   ],
+   "sourceUnlockLevel": 40,
+   "iconId": 3211,
+   "minPermanentLevel": 40,
+   "category": "active",
+   "jobIds": [
+    "RDM"
+   ],
+   "familyId": "rdm.engagement",
+   "tags": [
+    "physical",
+    "melee",
+    "movement"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "ogcd": true,
+    "potency": 130,
+    "rangeMeters": 5,
+    "castSeconds": 0,
+    "cooldownSeconds": 35.0,
+    "maxCharges": 2,
+    "cooldownGroup": "rdm.engagement"
+   }
+  },
+  {
+   "id": "rdm.fleche",
+   "name": "飛刺",
+   "sourceActionIds": [
+    7517
+   ],
+   "sourceUnlockLevel": 45,
+   "iconId": 3212,
+   "minPermanentLevel": 45,
+   "category": "active",
+   "jobIds": [
+    "RDM"
+   ],
+   "familyId": "rdm.fleche",
+   "tags": [
+    "physical",
+    "ranged"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "ogcd": true,
+    "potency": 460,
+    "rangeMeters": 25,
+    "castSeconds": 0,
+    "cooldownSeconds": 25.0
+   }
+  },
+  {
+   "id": "rdm.contre_sixte",
+   "name": "六分反擊",
+   "sourceActionIds": [
+    7519
+   ],
+   "sourceUnlockLevel": 56,
+   "iconId": 3217,
+   "minPermanentLevel": 56,
+   "category": "active",
+   "jobIds": [
+    "RDM"
+   ],
+   "familyId": "rdm.contre_sixte",
+   "tags": [
+    "physical",
+    "ranged",
+    "area"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "ogcd": true,
+    "potency": 380,
+    "rangeMeters": 25,
+    "castSeconds": 0,
+    "cooldownSeconds": 45.0,
+    "radiusMeters": 6,
+    "secondaryTargetMultiplier": 1,
+    "cooldownByPermanentLevel": {
+     "74": 35
+    }
+   }
+  },
+  {
+   "id": "rdm.embolden",
+   "name": "鼓勵",
+   "sourceActionIds": [
+    7520
+   ],
+   "sourceUnlockLevel": 58,
+   "iconId": 3218,
+   "minPermanentLevel": 58,
+   "category": "active",
+   "jobIds": [
+    "RDM"
+   ],
+   "familyId": "rdm.burst",
+   "tags": [
+    "buff",
+    "burst"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "castSeconds": 0,
+    "cooldownSeconds": 120.0,
+    "applyStatus": [
+     {
+      "id": "embolden",
+      "name": "鼓勵",
+      "sourceStatusId": 1297,
+      "target": "party",
+      "radiusMeters": 30,
+      "seconds": 20,
+      "damageDealtMultiplier": 1.05
+     },
+     {
+      "id": "vice_of_thorns_ready",
+      "name": "荊棘環繞預備",
+      "sourceStatusId": 3876,
+      "target": "self",
+      "seconds": 30,
+      "fromLevel": 92
+     }
+    ]
+   }
+  },
+  {
+   "id": "rdm.acceleration",
+   "name": "促進",
+   "sourceActionIds": [
+    7518
+   ],
+   "sourceUnlockLevel": 50,
+   "iconId": 3214,
+   "minPermanentLevel": 50,
+   "category": "active",
+   "jobIds": [
+    "RDM"
+   ],
+   "familyId": "rdm.acceleration",
+   "tags": [
+    "buff",
+    "instant-cast"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "castSeconds": 0,
+    "cooldownSeconds": 55.0,
+    "maxCharges": 1,
+    "chargesByPermanentLevel": {
+     "88": 2
+    },
+    "cooldownGroup": "rdm.acceleration",
+    "applyStatus": [
+     {
+      "id": "acceleration",
+      "name": "促進",
+      "sourceStatusId": 1238,
+      "target": "self",
+      "seconds": 20,
+      "stacks": 1
+     },
+     {
+      "id": "grand_impact_ready",
+      "name": "顯貴衝擊預備",
+      "sourceStatusId": 3877,
+      "target": "self",
+      "seconds": 30,
+      "fromLevel": 96
+     }
+    ]
+   }
+  },
+  {
+   "id": "rdm.manafication",
+   "name": "魔元化",
+   "sourceActionIds": [
+    7521
+   ],
+   "sourceUnlockLevel": 60,
+   "iconId": 3219,
+   "minPermanentLevel": 60,
+   "category": "active",
+   "jobIds": [
+    "RDM"
+   ],
+   "familyId": "rdm.burst",
+   "tags": [
+    "buff",
+    "burst",
+    "gauge"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "castSeconds": 0,
+    "cooldownSeconds": 120.0,
+    "cooldownByPermanentLevel": {
+     "78": 110
+    },
+    "rdmBreaksCombo": true,
+    "applyStatus": [
+     {
+      "id": "magicked_swordplay",
+      "name": "魔法劍術",
+      "sourceStatusId": 3875,
+      "target": "self",
+      "seconds": 30,
+      "stacks": 3
+     },
+     {
+      "id": "manafication",
+      "name": "魔元化",
+      "sourceStatusId": 1971,
+      "target": "self",
+      "seconds": 30,
+      "stacks": 5,
+      "stacksByLevel": {
+       "78": 5,
+       "90": 6
+      },
+      "fromLevel": 78,
+      "damageDealtMultiplier": 1.05,
+      "onExhaust": {
+       "id": "prefulgence_ready",
+       "name": "光芒四射預備",
+       "sourceStatusId": 3878,
+       "target": "self",
+       "seconds": 30,
+       "fromLevel": 100
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "rdm.vice_of_thorns",
+   "name": "荊棘環繞",
+   "sourceActionIds": [
+    37005
+   ],
+   "sourceUnlockLevel": 92,
+   "iconId": 3242,
+   "minPermanentLevel": 92,
+   "category": "active",
+   "jobIds": [
+    "RDM"
+   ],
+   "familyId": "rdm.burst",
+   "tags": [
+    "magic",
+    "ranged",
+    "area",
+    "burst"
+   ],
+   "gameplay": {
+    "element": "unaspected",
+    "ogcd": true,
+    "potency": 900,
+    "rangeMeters": 25,
+    "castSeconds": 0,
+    "cooldownSeconds": 1.0,
+    "radiusMeters": 5,
+    "secondaryTargetMultiplier": 0.45,
+    "requiresStatus": "vice_of_thorns_ready",
+    "consumesStatus": "vice_of_thorns_ready"
+   }
+  },
+  {
+   "id": "rdm.prefulgence",
+   "name": "光芒四射",
+   "sourceActionIds": [
+    37007
+   ],
+   "sourceUnlockLevel": 100,
+   "iconId": 3244,
+   "minPermanentLevel": 100,
+   "category": "active",
+   "jobIds": [
+    "RDM"
+   ],
+   "familyId": "rdm.burst",
+   "tags": [
+    "magic",
+    "ranged",
+    "area",
+    "burst"
+   ],
+   "gameplay": {
+    "element": "unaspected",
+    "ogcd": true,
+    "potency": 1200,
+    "rangeMeters": 25,
+    "castSeconds": 0,
+    "cooldownSeconds": 1.0,
+    "radiusMeters": 5,
+    "secondaryTargetMultiplier": 0.45,
+    "requiresStatus": "prefulgence_ready",
+    "consumesStatus": "prefulgence_ready"
+   }
+  },
+  {
+   "id": "rdm.magick_barrier",
+   "name": "抗死",
+   "sourceActionIds": [
+    25857
+   ],
+   "sourceUnlockLevel": 86,
+   "iconId": 3237,
+   "minPermanentLevel": 86,
+   "category": "active",
+   "jobIds": [
+    "RDM"
+   ],
+   "familyId": "rdm.barrier",
+   "tags": [
+    "defense",
+    "party"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "castSeconds": 0,
+    "cooldownSeconds": 120.0,
+    "applyStatus": {
+     "id": "magick_barrier",
+     "name": "抗死",
+     "sourceStatusId": 2707,
+     "target": "party",
+     "radiusMeters": 30,
+     "seconds": 10,
+     "damageTakenMultiplierMagic": 0.9,
+     "healingReceivedMultiplier": 1.05
+    }
+   }
+  },
+  {
+   "id": "rdm.addle",
+   "name": "昏亂",
+   "sourceActionIds": [
+    7560
+   ],
+   "sourceUnlockLevel": 8,
+   "iconId": 861,
+   "minPermanentLevel": 8,
+   "category": "tactical",
+   "jobIds": [
+    "RDM"
+   ],
+   "tags": [
+    "tactical",
+    "mitigation"
+   ],
+   "gameplay": {
+    "roleEffect": "addle",
+    "manualIntervention": true,
+    "cooldownSeconds": 90.0,
+    "durationSeconds": 10,
+    "durationByPermanentLevel": {
+     "98": 15
+    }
+   }
+  },
+  {
+   "id": "rdm.sleep",
+   "name": "催眠",
+   "sourceActionIds": [
+    25880
+   ],
+   "sourceUnlockLevel": 10,
+   "iconId": 871,
+   "minPermanentLevel": 10,
+   "category": "tactical",
+   "jobIds": [
+    "RDM"
+   ],
+   "tags": [
+    "tactical",
+    "control"
+   ],
+   "gameplay": {
+    "roleEffect": "sleep",
+    "manualIntervention": true,
+    "rangeMeters": 30,
+    "castSeconds": 2.5,
+    "manaCost": 800,
+    "durationSeconds": 30
+   }
+  },
+  {
+   "id": "rdm.lucid_dreaming",
+   "name": "醒夢",
+   "sourceActionIds": [
+    7562
+   ],
+   "sourceUnlockLevel": 14,
+   "iconId": 865,
+   "minPermanentLevel": 14,
+   "category": "tactical",
+   "jobIds": [
+    "RDM"
+   ],
+   "tags": [
+    "mana",
+    "recovery"
+   ],
+   "gameplay": {
+    "roleEffect": "lucid",
+    "manualIntervention": true,
+    "cooldownSeconds": 60.0,
+    "durationSeconds": 21
+   }
+  },
+  {
+   "id": "rdm.swiftcast",
+   "name": "即刻詠唱",
+   "sourceActionIds": [
+    7561
+   ],
+   "sourceUnlockLevel": 18,
+   "iconId": 866,
+   "minPermanentLevel": 18,
+   "category": "tactical",
+   "jobIds": [
+    "RDM"
+   ],
+   "tags": [
+    "mobile",
+    "instant-cast"
+   ],
+   "gameplay": {
+    "roleEffect": "swiftcast",
+    "manualIntervention": true,
+    "cooldownSeconds": 60.0,
+    "durationSeconds": 10,
+    "cooldownByPermanentLevel": {
+     "94": 40
+    }
+   }
+  },
+  {
+   "id": "rdm.surecast",
+   "name": "沉穩詠唱",
+   "sourceActionIds": [
+    7559
+   ],
+   "sourceUnlockLevel": 44,
+   "iconId": 869,
+   "minPermanentLevel": 44,
+   "category": "tactical",
+   "jobIds": [
+    "RDM"
+   ],
+   "tags": [
+    "survival",
+    "knockback"
+   ],
+   "gameplay": {
+    "roleEffect": "surecast",
+    "manualIntervention": true,
+    "cooldownSeconds": 120.0,
+    "durationSeconds": 6
+   }
+  }
+ ],
+ "builds": [
+  {
+   "id": "rdm.foundation",
+   "name": "赤魔道士・基礎",
+   "jobIds": [
+    "RDM"
+   ],
+   "startingAbilityIds": [
+    "rdm.jolt",
+    "rdm.verthunder"
+   ],
+   "preferredTags": [
+    "magic",
+    "ranged"
+   ],
+   "preferredFamilyIds": [
+    "rdm.jolt",
+    "rdm.melee"
+   ],
+   "abilityPriority": [
+    "rdm.verthunder",
+    "rdm.jolt"
+   ],
+   "approachDistance": 12,
+   "burstPolicy": "contextual"
+  }
+ ]
+}

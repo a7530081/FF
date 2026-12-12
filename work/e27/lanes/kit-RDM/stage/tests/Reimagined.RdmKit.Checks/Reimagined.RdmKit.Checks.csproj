@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- E28 kit-RDM checks: drives the automatic casting of the Red Mage kit on the same path the original-client rules host uses
+       (RunService { OriginalKitRuns = true } + FieldWorld.Start's CombatRules + client-timed intents confirmed at once, and an AI
+       companion path). Engineering check only; never client behaviour. Usage: Reimagined.RdmKit.Checks <project-root> [<result.json>] -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Reimagined.OriginalFront/Reimagined.OriginalFront.csproj" />
+    <ProjectReference Include="../../src/Reimagined.Runs/Reimagined.Runs.csproj" />
+    <ProjectReference Include="../../src/Reimagined.Combat/Reimagined.Combat.csproj" />
+  </ItemGroup>
+</Project>

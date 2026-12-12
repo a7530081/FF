@@ -1,0 +1,7 @@
+# HOOKS for the integrator (xdef-ew-4). The patch edits no existing file and has no code hook; each line is a manual step.
+
+1. Order: `git apply work/e27/lanes/blk-npcs-ew/blk-npcs-ew.patch` first (NPC tables of 65 曉月 territories), then `git apply work/e27/lanes/xdef-ew-4/0001-e28-xdef-ew-4.patch` (79 new files under data/original-client/quests/e28-xdef-ew-4/).
+2. Verify: `python -I -B -X utf8 data/original-client/quests/e28-xdef-ew-4/check.py` (expects `errors 0`) and `... test_check.py` (16 planted mistakes, all caught). Both need the blk-npcs-ew tables in the tree (or `--npc-root`).
+3. Enable a quest: candidates are quests with `definition.complete == true` AND `closedCapabilities == []`: 70206, 70207, 70281, 70287 (all cutscene-only, no open datum; 70133, 70213, 70274 are complete but need closed capabilities instance-duty / eobj-interact). Build the playable.json entry from `steps`/`issuer`/`receiver` (shape of work/e25c/tools/build_playable_e25c.py plan()) and copy `scenes/<id>.json` to `data/original-client/quests/scenes/<id>.json` (needs OF_SCENES_NEW=1). Territories in `gates[]` need a served-index.json entry (runtime gate, not a definition datum).
+4. Widen: a quest whose only open items are scene-pin-open is enabled once its (sequence, actor) pairs are pinned by one client observation; edit `confidence` in `scenes/<id>.json`, rerun check.py.
+5. x-ew-4 (e27-x-ew-4 drafts, 15) covers the same ids: use one source per quest; this lane supersedes it (strictly more data, same ids), folders differ so both can sit as inert data.

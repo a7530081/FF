@@ -1,0 +1,1588 @@
+{
+ "schemaVersion": 1,
+ "sourceClientVersion": "2026.11.05.0000.0000",
+ "reference": "https://www.ffxiv.com.tw/web/intro/guide/battle/samurai/",
+ "scope": "TC ClassJob 34 (SAM 武士), starts at Lv50 (ClassJob StartingLevel); unlock quest 68095 (traits export job.unlockQuestId). Every owned action Lv1-100 from data/jobs/generated/sam; role actions 浴血/牽制/親疏自行/真北 are not in the main catalogue (kit-inventory.json).",
+ "jobs": [
+  {
+   "id": "SAM",
+   "name": "武士",
+   "partyRole": "damage",
+   "sourceClassJobId": 34,
+   "promotionLevel": 50,
+   "requiredUnlocks": [
+    "jobquest.68095"
+   ],
+   "requiredRoleAbilityIds": [
+    "melee.second_wind",
+    "melee.leg_sweep"
+   ],
+   "allowedSkillIds": [
+    "sam.hakaze",
+    "sam.jinpu",
+    "sam.shifu",
+    "sam.enpi",
+    "sam.fuga",
+    "sam.gekko",
+    "sam.mangetsu",
+    "sam.kasha",
+    "sam.oka",
+    "sam.yukikaze",
+    "sam.fuko",
+    "sam.gyofu",
+    "sam.iaijutsu",
+    "sam.tsubame_gaeshi",
+    "sam.higanbana",
+    "sam.tenka_goken",
+    "sam.midare_setsugekka",
+    "sam.tendo_goken",
+    "sam.tendo_setsugekka",
+    "sam.kaeshi_goken",
+    "sam.kaeshi_setsugekka",
+    "sam.tendo_kaeshi_goken",
+    "sam.tendo_kaeshi_setsugekka",
+    "sam.ogi_namikiri",
+    "sam.kaeshi_namikiri",
+    "sam.shinten",
+    "sam.gyoten",
+    "sam.yaten",
+    "sam.kyuten",
+    "sam.guren",
+    "sam.senei",
+    "sam.shoha",
+    "sam.zanshin",
+    "sam.meikyo_shisui",
+    "sam.ikishoten",
+    "sam.hagakure",
+    "sam.meditate",
+    "sam.third_eye",
+    "sam.tengentsu",
+    "melee.second_wind",
+    "melee.leg_sweep"
+   ]
+  }
+ ],
+ "abilities": [
+  {
+   "id": "sam.hakaze",
+   "name": "刃風",
+   "sourceActionIds": [
+    7477
+   ],
+   "sourceUnlockLevel": 1,
+   "iconId": 3151,
+   "minPermanentLevel": 1,
+   "category": "active",
+   "jobIds": [
+    "SAM"
+   ],
+   "familyId": "samurai.hakaze",
+   "tags": [
+    "physical",
+    "melee",
+    "combo"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "rangeMeters": 3,
+    "filler": true,
+    "weaponskill": true,
+    "samGaugeByLevel": {
+     "kenki": {
+      "62": 5
+     }
+    },
+    "potency": 180,
+    "castSeconds": 0.0
+   }
+  },
+  {
+   "id": "sam.jinpu",
+   "name": "陣風",
+   "sourceActionIds": [
+    7478
+   ],
+   "sourceUnlockLevel": 4,
+   "iconId": 3152,
+   "minPermanentLevel": 4,
+   "category": "active",
+   "jobIds": [
+    "SAM"
+   ],
+   "familyId": "samurai.jinpu",
+   "tags": [
+    "physical",
+    "melee",
+    "combo"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "rangeMeters": 3,
+    "weaponskill": true,
+    "comboAfter": [
+     "sam.hakaze",
+     "sam.gyofu"
+    ],
+    "comboApplyStatus": {
+     "id": "sam.fugetsu",
+     "name": "風月",
+     "seconds": 40,
+     "damageDealtByLevel": {
+      "1": 1.1,
+      "78": 1.13
+     }
+    },
+    "samComboGaugeByLevel": {
+     "kenki": {
+      "62": 5
+     }
+    },
+    "potency": 100,
+    "comboPotency": 260,
+    "castSeconds": 0.0
+   }
+  },
+  {
+   "id": "sam.shifu",
+   "name": "士風",
+   "sourceActionIds": [
+    7479
+   ],
+   "sourceUnlockLevel": 18,
+   "iconId": 3156,
+   "minPermanentLevel": 18,
+   "category": "active",
+   "jobIds": [
+    "SAM"
+   ],
+   "familyId": "samurai.shifu",
+   "tags": [
+    "physical",
+    "melee",
+    "combo"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "rangeMeters": 3,
+    "weaponskill": true,
+    "comboAfter": [
+     "sam.hakaze",
+     "sam.gyofu"
+    ],
+    "comboApplyStatus": {
+     "id": "sam.fuka",
+     "name": "風花",
+     "seconds": 40,
+     "hasteByLevel": {
+      "1": 0.9,
+      "78": 0.87
+     }
+    },
+    "samComboGaugeByLevel": {
+     "kenki": {
+      "62": 5
+     }
+    },
+    "potency": 100,
+    "comboPotency": 260,
+    "castSeconds": 0.0
+   }
+  },
+  {
+   "id": "sam.enpi",
+   "name": "燕飛",
+   "sourceActionIds": [
+    7486
+   ],
+   "sourceUnlockLevel": 15,
+   "iconId": 3155,
+   "minPermanentLevel": 15,
+   "category": "active",
+   "jobIds": [
+    "SAM"
+   ],
+   "familyId": "samurai.enpi",
+   "tags": [
+    "physical",
+    "melee"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "rangeMeters": 20,
+    "weaponskill": true,
+    "preservesCombo": true,
+    "consumesStatus": "sam.enhanced_enpi",
+    "samStatusPotency": {
+     "status": "sam.enhanced_enpi",
+     "potencyByLevel": {
+      "56": 260,
+      "94": 270
+     }
+    },
+    "samGaugeByLevel": {
+     "kenki": {
+      "52": 5,
+      "62": 10
+     }
+    },
+    "potency": 100,
+    "castSeconds": 0.0
+   }
+  },
+  {
+   "id": "sam.fuga",
+   "name": "風雅",
+   "sourceActionIds": [
+    7483
+   ],
+   "sourceUnlockLevel": 26,
+   "iconId": 3157,
+   "minPermanentLevel": 26,
+   "category": "active",
+   "jobIds": [
+    "SAM"
+   ],
+   "familyId": "samurai.fuga",
+   "tags": [
+    "physical",
+    "melee",
+    "aoe"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 8,
+    "rangeMeters": 8,
+    "samGaugeByLevel": {
+     "kenki": {
+      "62": 5
+     }
+    },
+    "potency": 90,
+    "castSeconds": 0.0
+   }
+  },
+  {
+   "id": "sam.gekko",
+   "name": "月光",
+   "sourceActionIds": [
+    7481
+   ],
+   "sourceUnlockLevel": 30,
+   "iconId": 3158,
+   "minPermanentLevel": 30,
+   "category": "active",
+   "jobIds": [
+    "SAM"
+   ],
+   "familyId": "samurai.gekko",
+   "tags": [
+    "physical",
+    "melee",
+    "combo"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "rangeMeters": 3,
+    "weaponskill": true,
+    "comboAfter": [
+     "sam.jinpu"
+    ],
+    "positional": "rear",
+    "comboGaugeGain": {
+     "getsu": 1
+    },
+    "samComboGaugeByLevel": {
+     "kenki": {
+      "52": 5,
+      "62": 10
+     }
+    },
+    "meikyoApplyStatus": {
+     "id": "sam.fugetsu",
+     "name": "風月",
+     "seconds": 40,
+     "damageDealtByLevel": {
+      "1": 1.1,
+      "78": 1.13
+     }
+    },
+    "potency": 100,
+    "comboPotency": 310,
+    "positionalPotency": 150,
+    "comboPositionalPotency": 360,
+    "castSeconds": 0.0
+   }
+  },
+  {
+   "id": "sam.mangetsu",
+   "name": "滿月",
+   "sourceActionIds": [
+    7484
+   ],
+   "sourceUnlockLevel": 35,
+   "iconId": 3163,
+   "minPermanentLevel": 35,
+   "category": "active",
+   "jobIds": [
+    "SAM"
+   ],
+   "familyId": "samurai.mangetsu",
+   "tags": [
+    "physical",
+    "melee",
+    "combo",
+    "aoe"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 5,
+    "rangeMeters": 5,
+    "comboAfter": [
+     "sam.fuga",
+     "sam.fuko"
+    ],
+    "comboApplyStatus": {
+     "id": "sam.fugetsu",
+     "name": "風月",
+     "seconds": 40,
+     "damageDealtByLevel": {
+      "1": 1.1,
+      "78": 1.13
+     }
+    },
+    "comboGaugeGain": {
+     "getsu": 1
+    },
+    "samComboGaugeByLevel": {
+     "kenki": {
+      "52": 5,
+      "62": 10
+     }
+    },
+    "potency": 100,
+    "comboPotency": 120,
+    "castSeconds": 0.0
+   }
+  },
+  {
+   "id": "sam.kasha",
+   "name": "花車",
+   "sourceActionIds": [
+    7482
+   ],
+   "sourceUnlockLevel": 40,
+   "iconId": 3164,
+   "minPermanentLevel": 40,
+   "category": "active",
+   "jobIds": [
+    "SAM"
+   ],
+   "familyId": "samurai.kasha",
+   "tags": [
+    "physical",
+    "melee",
+    "combo"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "rangeMeters": 3,
+    "weaponskill": true,
+    "comboAfter": [
+     "sam.shifu"
+    ],
+    "positional": "flank",
+    "comboGaugeGain": {
+     "ka": 1
+    },
+    "samComboGaugeByLevel": {
+     "kenki": {
+      "52": 5,
+      "62": 10
+     }
+    },
+    "meikyoApplyStatus": {
+     "id": "sam.fuka",
+     "name": "風花",
+     "seconds": 40,
+     "hasteByLevel": {
+      "1": 0.9,
+      "78": 0.87
+     }
+    },
+    "potency": 100,
+    "comboPotency": 310,
+    "positionalPotency": 150,
+    "comboPositionalPotency": 360,
+    "castSeconds": 0.0
+   }
+  },
+  {
+   "id": "sam.oka",
+   "name": "櫻花",
+   "sourceActionIds": [
+    7485
+   ],
+   "sourceUnlockLevel": 45,
+   "iconId": 3165,
+   "minPermanentLevel": 45,
+   "category": "active",
+   "jobIds": [
+    "SAM"
+   ],
+   "familyId": "samurai.oka",
+   "tags": [
+    "physical",
+    "melee",
+    "combo",
+    "aoe"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 5,
+    "rangeMeters": 5,
+    "comboAfter": [
+     "sam.fuga",
+     "sam.fuko"
+    ],
+    "comboApplyStatus": {
+     "id": "sam.fuka",
+     "name": "風花",
+     "seconds": 40,
+     "hasteByLevel": {
+      "1": 0.9,
+      "78": 0.87
+     }
+    },
+    "comboGaugeGain": {
+     "ka": 1
+    },
+    "samComboGaugeByLevel": {
+     "kenki": {
+      "52": 5,
+      "62": 10
+     }
+    },
+    "potency": 100,
+    "comboPotency": 120,
+    "castSeconds": 0.0
+   }
+  },
+  {
+   "id": "sam.yukikaze",
+   "name": "雪風",
+   "sourceActionIds": [
+    7480
+   ],
+   "sourceUnlockLevel": 50,
+   "iconId": 3166,
+   "minPermanentLevel": 50,
+   "category": "active",
+   "jobIds": [
+    "SAM"
+   ],
+   "familyId": "samurai.yukikaze",
+   "tags": [
+    "physical",
+    "melee",
+    "combo"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "rangeMeters": 3,
+    "weaponskill": true,
+    "comboAfter": [
+     "sam.hakaze",
+     "sam.gyofu"
+    ],
+    "comboGaugeGain": {
+     "setsu": 1
+    },
+    "samComboGaugeByLevel": {
+     "kenki": {
+      "52": 10,
+      "62": 15
+     }
+    },
+    "potency": 100,
+    "comboPotency": 280,
+    "castSeconds": 0.0
+   }
+  },
+  {
+   "id": "sam.fuko",
+   "name": "風光",
+   "sourceActionIds": [
+    25780
+   ],
+   "sourceUnlockLevel": 86,
+   "iconId": 3189,
+   "minPermanentLevel": 86,
+   "category": "evolution",
+   "jobIds": [
+    "SAM"
+   ],
+   "familyId": "samurai.fuko",
+   "tags": [
+    "physical",
+    "melee",
+    "aoe"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 5,
+    "rangeMeters": 5,
+    "samGaugeByLevel": {
+     "kenki": {
+      "86": 10
+     }
+    },
+    "potency": 100,
+    "castSeconds": 0.0
+   },
+   "replaces": [
+    "sam.fuga"
+   ]
+  },
+  {
+   "id": "sam.gyofu",
+   "name": "曉風",
+   "sourceActionIds": [
+    36963
+   ],
+   "sourceUnlockLevel": 92,
+   "iconId": 3191,
+   "minPermanentLevel": 92,
+   "category": "evolution",
+   "jobIds": [
+    "SAM"
+   ],
+   "familyId": "samurai.gyofu",
+   "tags": [
+    "physical",
+    "melee",
+    "combo"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "rangeMeters": 3,
+    "weaponskill": true,
+    "filler": true,
+    "samGaugeByLevel": {
+     "kenki": {
+      "92": 5
+     }
+    },
+    "potency": 240,
+    "castSeconds": 0.0
+   },
+   "replaces": [
+    "sam.hakaze"
+   ]
+  },
+  {
+   "id": "sam.iaijutsu",
+   "name": "居合術",
+   "sourceActionIds": [
+    7867
+   ],
+   "sourceUnlockLevel": 30,
+   "iconId": 3159,
+   "minPermanentLevel": 30,
+   "category": "active",
+   "jobIds": [
+    "SAM"
+   ],
+   "familyId": "samurai.iaijutsu",
+   "tags": [
+    "physical",
+    "melee"
+   ],
+   "gameplay": {
+    "morph": [
+     "sam.higanbana",
+     "sam.tenka_goken",
+     "sam.midare_setsugekka",
+     "sam.tendo_goken",
+     "sam.tendo_setsugekka"
+    ],
+    "castSeconds": 1.8
+   }
+  },
+  {
+   "id": "sam.tsubame_gaeshi",
+   "name": "燕回返",
+   "sourceActionIds": [
+    16483
+   ],
+   "sourceUnlockLevel": 74,
+   "iconId": 3180,
+   "minPermanentLevel": 74,
+   "category": "active",
+   "jobIds": [
+    "SAM"
+   ],
+   "familyId": "samurai.tsubame_gaeshi",
+   "tags": [
+    "physical",
+    "melee"
+   ],
+   "gameplay": {
+    "morph": [
+     "sam.kaeshi_goken",
+     "sam.kaeshi_setsugekka",
+     "sam.tendo_kaeshi_goken",
+     "sam.tendo_kaeshi_setsugekka"
+    ],
+    "castSeconds": 0.0
+   }
+  },
+  {
+   "id": "sam.higanbana",
+   "name": "彼岸花",
+   "sourceActionIds": [
+    7489
+   ],
+   "sourceUnlockLevel": 30,
+   "iconId": 3160,
+   "minPermanentLevel": 30,
+   "category": "active",
+   "jobIds": [
+    "SAM"
+   ],
+   "familyId": "samurai.higanbana",
+   "tags": [
+    "physical",
+    "melee"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "rangeMeters": 6,
+    "iaijutsuSen": 1,
+    "castSecondsByLevel": {
+     "1": 1.8,
+     "74": 1.3
+    },
+    "applyStatus": {
+     "id": "sam.higanbana",
+     "name": "彼岸花",
+     "seconds": 60,
+     "target": "target",
+     "dotPotency": 45
+    },
+    "samGaugeByLevel": {
+     "meditation": {
+      "80": 1
+     }
+    },
+    "potency": 200,
+    "dotPotency": 45,
+    "castSeconds": 1.8
+   }
+  },
+  {
+   "id": "sam.tenka_goken",
+   "name": "天下五劍",
+   "sourceActionIds": [
+    7488
+   ],
+   "sourceUnlockLevel": 40,
+   "iconId": 3161,
+   "minPermanentLevel": 40,
+   "category": "active",
+   "jobIds": [
+    "SAM"
+   ],
+   "familyId": "samurai.tenka_goken",
+   "tags": [
+    "physical",
+    "melee",
+    "aoe"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 8,
+    "rangeMeters": 8,
+    "iaijutsuSen": 2,
+    "castSecondsByLevel": {
+     "1": 1.8,
+     "74": 1.3
+    },
+    "forbidsStatus": "sam.tendo",
+    "levelStatuses": [
+     {
+      "id": "sam.tsubame_goken",
+      "name": "燕回返預備",
+      "seconds": 30,
+      "fromLevel": 74
+     }
+    ],
+    "samGaugeByLevel": {
+     "meditation": {
+      "80": 1
+     }
+    },
+    "potency": 300,
+    "castSeconds": 1.8
+   }
+  },
+  {
+   "id": "sam.midare_setsugekka",
+   "name": "紛亂雪月花",
+   "sourceActionIds": [
+    7487
+   ],
+   "sourceUnlockLevel": 50,
+   "iconId": 3162,
+   "minPermanentLevel": 50,
+   "category": "active",
+   "jobIds": [
+    "SAM"
+   ],
+   "familyId": "samurai.midare_setsugekka",
+   "tags": [
+    "physical",
+    "melee"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "rangeMeters": 6,
+    "iaijutsuSen": 3,
+    "castSecondsByLevel": {
+     "1": 1.8,
+     "74": 1.3
+    },
+    "forbidsStatus": "sam.tendo",
+    "levelStatuses": [
+     {
+      "id": "sam.tsubame_setsugekka",
+      "name": "燕回返預備",
+      "seconds": 30,
+      "fromLevel": 74
+     }
+    ],
+    "samGaugeByLevel": {
+     "meditation": {
+      "80": 1
+     }
+    },
+    "guaranteedCrit": true,
+    "potency": 620,
+    "castSeconds": 1.8
+   }
+  },
+  {
+   "id": "sam.tendo_goken",
+   "name": "天道五劍",
+   "sourceActionIds": [
+    36965
+   ],
+   "sourceUnlockLevel": 100,
+   "iconId": 3193,
+   "minPermanentLevel": 100,
+   "category": "active",
+   "jobIds": [
+    "SAM"
+   ],
+   "familyId": "samurai.tendo_goken",
+   "tags": [
+    "physical",
+    "melee",
+    "aoe"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 8,
+    "rangeMeters": 8,
+    "iaijutsuSen": 2,
+    "castSecondsByLevel": {
+     "1": 1.8,
+     "74": 1.3
+    },
+    "requiresStatus": "sam.tendo",
+    "consumesStatus": "sam.tendo",
+    "levelStatuses": [
+     {
+      "id": "sam.tsubame_tendo_goken",
+      "name": "燕回返預備",
+      "seconds": 30,
+      "fromLevel": 100
+     }
+    ],
+    "samGaugeByLevel": {
+     "meditation": {
+      "80": 1
+     }
+    },
+    "potency": 410,
+    "castSeconds": 1.8
+   }
+  },
+  {
+   "id": "sam.tendo_setsugekka",
+   "name": "天道雪月花",
+   "sourceActionIds": [
+    36966
+   ],
+   "sourceUnlockLevel": 100,
+   "iconId": 3194,
+   "minPermanentLevel": 100,
+   "category": "active",
+   "jobIds": [
+    "SAM"
+   ],
+   "familyId": "samurai.tendo_setsugekka",
+   "tags": [
+    "physical",
+    "melee"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "rangeMeters": 6,
+    "iaijutsuSen": 3,
+    "castSecondsByLevel": {
+     "1": 1.8,
+     "74": 1.3
+    },
+    "requiresStatus": "sam.tendo",
+    "consumesStatus": "sam.tendo",
+    "levelStatuses": [
+     {
+      "id": "sam.tsubame_tendo_setsugekka",
+      "name": "燕回返預備",
+      "seconds": 30,
+      "fromLevel": 100
+     }
+    ],
+    "samGaugeByLevel": {
+     "meditation": {
+      "80": 1
+     }
+    },
+    "guaranteedCrit": true,
+    "potency": 1100,
+    "castSeconds": 1.8
+   }
+  },
+  {
+   "id": "sam.kaeshi_goken",
+   "name": "回返五劍",
+   "sourceActionIds": [
+    16485
+   ],
+   "sourceUnlockLevel": 74,
+   "iconId": 3182,
+   "minPermanentLevel": 74,
+   "category": "active",
+   "jobIds": [
+    "SAM"
+   ],
+   "familyId": "samurai.kaeshi_goken",
+   "tags": [
+    "physical",
+    "melee",
+    "aoe"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 8,
+    "rangeMeters": 8,
+    "requiresStatus": "sam.tsubame_goken",
+    "consumesStatus": "sam.tsubame_goken",
+    "potency": 300,
+    "castSeconds": 0.0
+   }
+  },
+  {
+   "id": "sam.kaeshi_setsugekka",
+   "name": "回返雪月花",
+   "sourceActionIds": [
+    16486
+   ],
+   "sourceUnlockLevel": 74,
+   "iconId": 3183,
+   "minPermanentLevel": 74,
+   "category": "active",
+   "jobIds": [
+    "SAM"
+   ],
+   "familyId": "samurai.kaeshi_setsugekka",
+   "tags": [
+    "physical",
+    "melee"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "rangeMeters": 6,
+    "requiresStatus": "sam.tsubame_setsugekka",
+    "consumesStatus": "sam.tsubame_setsugekka",
+    "guaranteedCrit": true,
+    "potency": 620,
+    "castSeconds": 0.0
+   }
+  },
+  {
+   "id": "sam.tendo_kaeshi_goken",
+   "name": "天道回返五劍",
+   "sourceActionIds": [
+    36967
+   ],
+   "sourceUnlockLevel": 100,
+   "iconId": 3195,
+   "minPermanentLevel": 100,
+   "category": "active",
+   "jobIds": [
+    "SAM"
+   ],
+   "familyId": "samurai.tendo_kaeshi_goken",
+   "tags": [
+    "physical",
+    "melee",
+    "aoe"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 8,
+    "rangeMeters": 8,
+    "requiresStatus": "sam.tsubame_tendo_goken",
+    "consumesStatus": "sam.tsubame_tendo_goken",
+    "potency": 410,
+    "castSeconds": 0.0
+   }
+  },
+  {
+   "id": "sam.tendo_kaeshi_setsugekka",
+   "name": "天道回返雪月花",
+   "sourceActionIds": [
+    36968
+   ],
+   "sourceUnlockLevel": 100,
+   "iconId": 3196,
+   "minPermanentLevel": 100,
+   "category": "active",
+   "jobIds": [
+    "SAM"
+   ],
+   "familyId": "samurai.tendo_kaeshi_setsugekka",
+   "tags": [
+    "physical",
+    "melee"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "rangeMeters": 6,
+    "requiresStatus": "sam.tsubame_tendo_setsugekka",
+    "consumesStatus": "sam.tsubame_tendo_setsugekka",
+    "guaranteedCrit": true,
+    "potency": 1100,
+    "castSeconds": 0.0
+   }
+  },
+  {
+   "id": "sam.ogi_namikiri",
+   "name": "奧義斬浪",
+   "sourceActionIds": [
+    25781
+   ],
+   "sourceUnlockLevel": 90,
+   "iconId": 3187,
+   "minPermanentLevel": 90,
+   "category": "active",
+   "jobIds": [
+    "SAM"
+   ],
+   "familyId": "samurai.ogi_namikiri",
+   "tags": [
+    "physical",
+    "melee",
+    "aoe"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 8,
+    "rangeMeters": 8,
+    "requiresStatus": "sam.ogi_ready",
+    "consumesStatus": "sam.ogi_ready",
+    "levelStatuses": [
+     {
+      "id": "sam.kaeshi_namikiri_ready",
+      "name": "回返斬浪預備",
+      "seconds": 30,
+      "fromLevel": 90,
+      "laneMarker": true
+     }
+    ],
+    "samGaugeByLevel": {
+     "meditation": {
+      "90": 1
+     }
+    },
+    "guaranteedCrit": true,
+    "secondaryTargetMultiplier": 0.6,
+    "potency": 860,
+    "castSeconds": 1.8
+   }
+  },
+  {
+   "id": "sam.kaeshi_namikiri",
+   "name": "回返斬浪",
+   "sourceActionIds": [
+    25782
+   ],
+   "sourceUnlockLevel": 90,
+   "iconId": 3188,
+   "minPermanentLevel": 90,
+   "category": "active",
+   "jobIds": [
+    "SAM"
+   ],
+   "familyId": "samurai.kaeshi_namikiri",
+   "tags": [
+    "physical",
+    "melee",
+    "aoe"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 8,
+    "rangeMeters": 8,
+    "requiresStatus": "sam.kaeshi_namikiri_ready",
+    "consumesStatus": "sam.kaeshi_namikiri_ready",
+    "guaranteedCrit": true,
+    "secondaryTargetMultiplier": 0.6,
+    "potency": 860,
+    "castSeconds": 0.0
+   }
+  },
+  {
+   "id": "sam.shinten",
+   "name": "必殺劍・震天",
+   "sourceActionIds": [
+    7490
+   ],
+   "sourceUnlockLevel": 52,
+   "iconId": 3173,
+   "minPermanentLevel": 52,
+   "category": "active",
+   "jobIds": [
+    "SAM"
+   ],
+   "familyId": "samurai.shinten",
+   "tags": [
+    "physical",
+    "melee"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "ogcd": true,
+    "rangeMeters": 3,
+    "gaugeCost": {
+     "kenki": 25
+    },
+    "potency": 250,
+    "cooldownSeconds": 1.0,
+    "castSeconds": 0.0
+   }
+  },
+  {
+   "id": "sam.gyoten",
+   "name": "必殺劍・曉天",
+   "sourceActionIds": [
+    7492
+   ],
+   "sourceUnlockLevel": 54,
+   "iconId": 3169,
+   "minPermanentLevel": 54,
+   "category": "active",
+   "jobIds": [
+    "SAM"
+   ],
+   "familyId": "samurai.gyoten",
+   "tags": [
+    "physical",
+    "melee"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "ogcd": true,
+    "rangeMeters": 20,
+    "gaugeCost": {
+     "kenki": 10
+    },
+    "potency": 100,
+    "cooldownSeconds": 5.0,
+    "castSeconds": 0.0
+   }
+  },
+  {
+   "id": "sam.yaten",
+   "name": "必殺劍・夜天",
+   "sourceActionIds": [
+    7493
+   ],
+   "sourceUnlockLevel": 56,
+   "iconId": 3170,
+   "minPermanentLevel": 56,
+   "category": "active",
+   "jobIds": [
+    "SAM"
+   ],
+   "familyId": "samurai.yaten",
+   "tags": [
+    "physical",
+    "melee"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "ogcd": true,
+    "rangeMeters": 5,
+    "gaugeCost": {
+     "kenki": 10
+    },
+    "applyStatus": {
+     "id": "sam.enhanced_enpi",
+     "name": "燕飛效果提高",
+     "seconds": 15
+    },
+    "potency": 100,
+    "cooldownSeconds": 10.0,
+    "castSeconds": 0.0
+   }
+  },
+  {
+   "id": "sam.kyuten",
+   "name": "必殺劍・九天",
+   "sourceActionIds": [
+    7491
+   ],
+   "sourceUnlockLevel": 62,
+   "iconId": 3174,
+   "minPermanentLevel": 62,
+   "category": "active",
+   "jobIds": [
+    "SAM"
+   ],
+   "familyId": "samurai.kyuten",
+   "tags": [
+    "physical",
+    "melee",
+    "aoe"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "ogcd": true,
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 5,
+    "rangeMeters": 5,
+    "gaugeCost": {
+     "kenki": 25
+    },
+    "potency": 100,
+    "cooldownSeconds": 1.0,
+    "castSeconds": 0.0
+   }
+  },
+  {
+   "id": "sam.guren",
+   "name": "必殺劍・紅蓮",
+   "sourceActionIds": [
+    7496
+   ],
+   "sourceUnlockLevel": 70,
+   "iconId": 3177,
+   "minPermanentLevel": 70,
+   "category": "active",
+   "jobIds": [
+    "SAM"
+   ],
+   "familyId": "samurai.guren",
+   "tags": [
+    "physical",
+    "melee",
+    "aoe"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "ogcd": true,
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 10,
+    "rangeMeters": 10,
+    "gaugeCost": {
+     "kenki": 25
+    },
+    "cooldownGroup": "sam.senei",
+    "cooldownByPermanentLevel": {
+     "70": 120,
+     "94": 60
+    },
+    "potency": 400,
+    "cooldownSeconds": 120.0,
+    "castSeconds": 0.0
+   }
+  },
+  {
+   "id": "sam.senei",
+   "name": "必殺劍・閃影",
+   "sourceActionIds": [
+    16481
+   ],
+   "sourceUnlockLevel": 72,
+   "iconId": 3178,
+   "minPermanentLevel": 72,
+   "category": "active",
+   "jobIds": [
+    "SAM"
+   ],
+   "familyId": "samurai.senei",
+   "tags": [
+    "physical",
+    "melee"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "ogcd": true,
+    "rangeMeters": 3,
+    "gaugeCost": {
+     "kenki": 25
+    },
+    "cooldownGroup": "sam.senei",
+    "cooldownByPermanentLevel": {
+     "72": 120,
+     "94": 60
+    },
+    "potency": 800,
+    "cooldownSeconds": 120.0,
+    "castSeconds": 0.0
+   }
+  },
+  {
+   "id": "sam.shoha",
+   "name": "照破",
+   "sourceActionIds": [
+    16487
+   ],
+   "sourceUnlockLevel": 80,
+   "iconId": 3184,
+   "minPermanentLevel": 80,
+   "category": "active",
+   "jobIds": [
+    "SAM"
+   ],
+   "familyId": "samurai.shoha",
+   "tags": [
+    "physical",
+    "melee",
+    "aoe"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "ogcd": true,
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 10,
+    "rangeMeters": 10,
+    "gaugeCost": {
+     "meditation": 3
+    },
+    "secondaryTargetMultiplier": 0.6,
+    "potency": 560,
+    "cooldownSeconds": 15.0,
+    "castSeconds": 0.0
+   }
+  },
+  {
+   "id": "sam.zanshin",
+   "name": "殘心",
+   "sourceActionIds": [
+    36964
+   ],
+   "sourceUnlockLevel": 96,
+   "iconId": 3192,
+   "minPermanentLevel": 96,
+   "category": "active",
+   "jobIds": [
+    "SAM"
+   ],
+   "familyId": "samurai.zanshin",
+   "tags": [
+    "physical",
+    "melee",
+    "aoe"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "ogcd": true,
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 8,
+    "rangeMeters": 8,
+    "gaugeCost": {
+     "kenki": 50
+    },
+    "requiresStatus": "sam.zanshin_ready",
+    "consumesStatus": "sam.zanshin_ready",
+    "secondaryTargetMultiplier": 0.6,
+    "potency": 940,
+    "cooldownSeconds": 1.0,
+    "castSeconds": 0.0
+   }
+  },
+  {
+   "id": "sam.meikyo_shisui",
+   "name": "明鏡止水",
+   "sourceActionIds": [
+    7499
+   ],
+   "sourceUnlockLevel": 50,
+   "iconId": 3167,
+   "minPermanentLevel": 50,
+   "category": "active",
+   "jobIds": [
+    "SAM"
+   ],
+   "familyId": "samurai.meikyo_shisui",
+   "tags": [
+    "physical",
+    "melee"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "ogcd": true,
+    "applyStatus": {
+     "id": "sam.meikyo",
+     "name": "明鏡止水",
+     "seconds": 20,
+     "stacks": 3,
+     "consumedBy": "weaponskill",
+     "comboBypass": 1
+    },
+    "levelStatuses": [
+     {
+      "id": "sam.tendo",
+      "name": "天道",
+      "seconds": 30,
+      "fromLevel": 100
+     }
+    ],
+    "cooldownGroup": "sam.meikyo",
+    "chargesByPermanentLevel": {
+     "76": 2
+    },
+    "cooldownSeconds": 55.0,
+    "castSeconds": 0.0
+   }
+  },
+  {
+   "id": "sam.ikishoten",
+   "name": "意氣衝天",
+   "sourceActionIds": [
+    16482
+   ],
+   "sourceUnlockLevel": 68,
+   "iconId": 3179,
+   "minPermanentLevel": 68,
+   "category": "active",
+   "jobIds": [
+    "SAM"
+   ],
+   "familyId": "samurai.ikishoten",
+   "tags": [
+    "physical",
+    "melee"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "ogcd": true,
+    "gaugeGain": {
+     "kenki": 50
+    },
+    "requiresCombat": true,
+    "levelStatuses": [
+     {
+      "id": "sam.ogi_ready",
+      "name": "奧義斬浪預備",
+      "seconds": 30,
+      "fromLevel": 90
+     },
+     {
+      "id": "sam.zanshin_ready",
+      "name": "殘心預備",
+      "seconds": 30,
+      "fromLevel": 96
+     }
+    ],
+    "cooldownSeconds": 120.0,
+    "castSeconds": 0.0
+   }
+  },
+  {
+   "id": "sam.hagakure",
+   "name": "葉隱",
+   "sourceActionIds": [
+    7495
+   ],
+   "sourceUnlockLevel": 68,
+   "iconId": 3176,
+   "minPermanentLevel": 68,
+   "category": "active",
+   "jobIds": [
+    "SAM"
+   ],
+   "familyId": "samurai.hagakure",
+   "tags": [
+    "physical",
+    "melee"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "ogcd": true,
+    "senToKenki": 10,
+    "cooldownSeconds": 5.0,
+    "applyStatus": {
+     "id": "sam.hagakure_mark",
+     "name": "葉隱",
+     "seconds": 1,
+     "laneMarker": true
+    },
+    "castSeconds": 0.0
+   }
+  },
+  {
+   "id": "sam.meditate",
+   "name": "默想",
+   "sourceActionIds": [
+    7497
+   ],
+   "sourceUnlockLevel": 60,
+   "iconId": 3172,
+   "minPermanentLevel": 60,
+   "category": "active",
+   "jobIds": [
+    "SAM"
+   ],
+   "familyId": "samurai.meditate",
+   "tags": [
+    "physical",
+    "melee"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "startsGcd": true,
+    "applyStatus": {
+     "id": "sam.meditate",
+     "name": "默想",
+     "seconds": 15,
+     "meditate": {
+      "kenki": 10,
+      "stacks": 1,
+      "stackFromLevel": 80
+     }
+    },
+    "cooldownSeconds": 60.0,
+    "castSeconds": 0.0
+   }
+  },
+  {
+   "id": "sam.third_eye",
+   "name": "心眼",
+   "sourceActionIds": [
+    7498
+   ],
+   "sourceUnlockLevel": 6,
+   "iconId": 3153,
+   "minPermanentLevel": 6,
+   "category": "active",
+   "jobIds": [
+    "SAM"
+   ],
+   "familyId": "samurai.third_eye",
+   "tags": [
+    "physical",
+    "melee"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "ogcd": true,
+    "applyStatus": {
+     "id": "sam.third_eye",
+     "name": "心眼",
+     "seconds": 4
+    },
+    "cooldownSeconds": 15.0,
+    "castSeconds": 0.0
+   }
+  },
+  {
+   "id": "sam.tengentsu",
+   "name": "天眼通",
+   "sourceActionIds": [
+    36962
+   ],
+   "sourceUnlockLevel": 82,
+   "iconId": 3190,
+   "minPermanentLevel": 82,
+   "category": "evolution",
+   "jobIds": [
+    "SAM"
+   ],
+   "familyId": "samurai.tengentsu",
+   "tags": [
+    "physical",
+    "melee"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "ogcd": true,
+    "applyStatus": {
+     "id": "sam.tengentsu",
+     "name": "天眼通",
+     "seconds": 4
+    },
+    "cooldownSeconds": 15.0,
+    "castSeconds": 0.0
+   },
+   "replaces": [
+    "sam.third_eye"
+   ]
+  }
+ ],
+ "builds": [
+  {
+   "id": "sam.foundation",
+   "name": "武士・居合",
+   "jobIds": [
+    "SAM"
+   ],
+   "startingAbilityIds": [
+    "sam.hakaze"
+   ],
+   "preferredTags": [
+    "melee",
+    "combo"
+   ],
+   "preferredFamilyIds": [
+    "samurai.hakaze"
+   ],
+   "abilityPriority": [
+    "sam.midare_setsugekka",
+    "sam.gekko",
+    "sam.kasha",
+    "sam.yukikaze",
+    "sam.hakaze"
+   ],
+   "approachDistance": 2.4,
+   "burstPolicy": "contextual"
+  }
+ ]
+}

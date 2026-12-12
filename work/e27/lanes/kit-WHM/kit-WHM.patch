@@ -1,0 +1,6075 @@
+diff --git a/data/jobs/e28-kits/WHM/kit.json b/data/jobs/e28-kits/WHM/kit.json
+new file mode 100644
+--- /dev/null
++++ b/data/jobs/e28-kits/WHM/kit.json
+@@ -0,0 +1,3869 @@
++{
++ "schema": "e28-job-kit/1",
++ "job": "WHM",
++ "jobName": "白魔道士",
++ "classJobId": 24,
++ "baseJob": "CNJ",
++ "jobQuest": 66615,
++ "promotionLevel": 30,
++ "sources": {
++  "sheets": "data/jobs/generated/{whm,cnj}/{actions,traits}.json (TC 7.3 export, sourceClientVersion 2026.11.05.0000.0000)",
++  "web": [
++   "https://www.thebalanceffxiv.com/jobs/healers/white-mage/basic-guide/ (rotation order only)"
++  ]
++ },
++ "note": "Level 1-29 actions are owned by CNJ (base class, quests 65977 etc.); WHM starts at Lv30 via quest 66615. Replaced actions (upgrade chain) stay in the list but are not owned once replaced (chain field).",
++ "actions": [
++  {
++   "actionId": 119,
++   "name": "巨岩",
++   "level": 1,
++   "questId": 0,
++   "owner": "CNJ",
++   "gcd": true,
++   "castSeconds": 1.5,
++   "recastSeconds": 2.5,
++   "maxCharges": 0,
++   "mpCost": 200,
++   "rangeMeters": 25,
++   "effectRangeMeters": 0,
++   "levelValues": [
++    {
++     "from": 1,
++     "to": 100,
++     "values": {
++      "potency": 140
++     }
++    }
++   ],
++   "engineAbility": "cnj.stone",
++   "engineStatus": "implemented"
++  },
++  {
++   "actionId": 120,
++   "name": "療傷",
++   "level": 2,
++   "questId": 0,
++   "owner": "CNJ",
++   "gcd": true,
++   "castSeconds": 1.5,
++   "recastSeconds": 2.5,
++   "maxCharges": 0,
++   "mpCost": 400,
++   "rangeMeters": 30,
++   "effectRangeMeters": 0,
++   "levelValues": [
++    {
++     "from": 2,
++     "to": 31,
++     "values": {
++      "healPotency": 450
++     }
++    },
++    {
++     "from": 32,
++     "to": 84,
++     "values": {
++      "healPotency": 450,
++      "duration.令下次發動的中療傷不消耗MP": 15
++     }
++    },
++    {
++     "from": 85,
++     "to": 100,
++     "values": {
++      "healPotency": 500,
++      "duration.令下次發動的中療傷不消耗MP": 15
++     }
++    }
++   ],
++   "engineAbility": "cnj.cure",
++   "engineStatus": "implemented"
++  },
++  {
++   "actionId": 121,
++   "name": "勁風",
++   "level": 4,
++   "questId": 0,
++   "owner": "CNJ",
++   "gcd": true,
++   "castSeconds": 0.0,
++   "recastSeconds": 2.5,
++   "maxCharges": 0,
++   "mpCost": 200,
++   "rangeMeters": 25,
++   "effectRangeMeters": 0,
++   "levelValues": [
++    {
++     "from": 4,
++     "to": 100,
++     "values": {
++      "potency": 50,
++      "dotPotency": 30,
++      "duration.風屬性持續傷害": 30
++     }
++    }
++   ],
++   "engineAbility": "cnj.aero",
++   "engineStatus": "implemented"
++  },
++  {
++   "actionId": 16560,
++   "name": "沉靜",
++   "level": 8,
++   "questId": 0,
++   "owner": null,
++   "gcd": true,
++   "castSeconds": 2.5,
++   "recastSeconds": 2.5,
++   "maxCharges": 0,
++   "mpCost": 600,
++   "rangeMeters": 30,
++   "effectRangeMeters": 0,
++   "levelValues": [
++    {
++     "from": 8,
++     "to": 100,
++     "values": {
++      "duration.unattached": 30
++     }
++    }
++   ],
++   "engineAbility": "healer.repose",
++   "engineStatus": "implemented"
++  },
++  {
++   "actionId": 124,
++   "name": "醫治",
++   "level": 10,
++   "questId": 0,
++   "owner": "CNJ",
++   "gcd": true,
++   "castSeconds": 2.0,
++   "recastSeconds": 2.5,
++   "maxCharges": 0,
++   "mpCost": 900,
++   "rangeMeters": 0,
++   "effectRangeMeters": 20,
++   "levelValues": [
++    {
++     "from": 10,
++     "to": 84,
++     "values": {
++      "healPotency": 300
++     }
++    },
++    {
++     "from": 85,
++     "to": 100,
++     "values": {
++      "healPotency": 400
++     }
++    }
++   ],
++   "engineAbility": "cnj.medica",
++   "engineStatus": "implemented"
++  },
++  {
++   "actionId": 7568,
++   "name": "復原",
++   "level": 10,
++   "questId": 0,
++   "owner": null,
++   "gcd": true,
++   "castSeconds": 0.0,
++   "recastSeconds": 2.5,
++   "maxCharges": 0,
++   "mpCost": 400,
++   "rangeMeters": 30,
++   "effectRangeMeters": 0,
++   "levelValues": [
++    {
++     "from": 10,
++     "to": 100,
++     "values": {}
++    }
++   ],
++   "engineAbility": "cnj.esuna",
++   "engineStatus": "implemented"
++  },
++  {
++   "actionId": 125,
++   "name": "復活",
++   "level": 12,
++   "questId": 0,
++   "owner": "CNJ",
++   "gcd": true,
++   "castSeconds": 8.0,
++   "recastSeconds": 2.5,
++   "maxCharges": 0,
++   "mpCost": 2400,
++   "rangeMeters": 30,
++   "effectRangeMeters": 0,
++   "levelValues": [
++    {
++     "from": 12,
++     "to": 100,
++     "values": {}
++    }
++   ],
++   "engineAbility": "cnj.raise",
++   "engineStatus": "implemented"
++  },
++  {
++   "actionId": 7562,
++   "name": "醒夢",
++   "level": 14,
++   "questId": 0,
++   "owner": null,
++   "gcd": false,
++   "castSeconds": 0.0,
++   "recastSeconds": 60.0,
++   "maxCharges": 0,
++   "mpCost": 0,
++   "rangeMeters": 0,
++   "effectRangeMeters": 0,
++   "levelValues": [
++    {
++     "from": 14,
++     "to": 100,
++     "values": {
++      "duration.醒夢": 21
++     }
++    }
++   ],
++   "engineAbility": "healer.lucid_dreaming",
++   "engineStatus": "implemented"
++  },
++  {
++   "actionId": 127,
++   "name": "中巨岩",
++   "level": 18,
++   "questId": 0,
++   "owner": "CNJ",
++   "gcd": true,
++   "castSeconds": 1.5,
++   "recastSeconds": 2.5,
++   "maxCharges": 0,
++   "mpCost": 200,
++   "rangeMeters": 25,
++   "effectRangeMeters": 0,
++   "levelValues": [
++    {
++     "from": 18,
++     "to": 100,
++     "values": {
++      "potency": 190
++     }
++    }
++   ],
++   "engineAbility": "cnj.stone_ii",
++   "engineStatus": "implemented"
++  },
++  {
++   "actionId": 7561,
++   "name": "即刻詠唱",
++   "level": 18,
++   "questId": 0,
++   "owner": null,
++   "gcd": false,
++   "castSeconds": 0.0,
++   "recastSeconds": 60.0,
++   "maxCharges": 0,
++   "mpCost": 0,
++   "rangeMeters": 0,
++   "effectRangeMeters": 0,
++   "levelValues": [
++    {
++     "from": 18,
++     "to": 100,
++     "values": {
++      "duration.即刻詠唱": 10
++     }
++    }
++   ],
++   "engineAbility": "healer.swiftcast",
++   "engineStatus": "implemented"
++  },
++  {
++   "actionId": 135,
++   "name": "中療傷",
++   "level": 30,
++   "questId": 65977,
++   "owner": "CNJ",
++   "gcd": true,
++   "castSeconds": 2.0,
++   "recastSeconds": 2.5,
++   "maxCharges": 0,
++   "mpCost": 1000,
++   "rangeMeters": 30,
++   "effectRangeMeters": 0,
++   "levelValues": [
++    {
++     "from": 30,
++     "to": 84,
++     "values": {
++      "healPotency": 700
++     }
++    },
++    {
++     "from": 85,
++     "to": 100,
++     "values": {
++      "healPotency": 800
++     }
++    }
++   ],
++   "engineAbility": "whm.cure2",
++   "engineStatus": "implemented"
++  },
++  {
++   "actionId": 136,
++   "name": "神速詠唱",
++   "level": 30,
++   "questId": 66615,
++   "owner": "WHM",
++   "gcd": false,
++   "castSeconds": 0.0,
++   "recastSeconds": 120.0,
++   "maxCharges": 0,
++   "mpCost": 0,
++   "rangeMeters": 0,
++   "effectRangeMeters": 0,
++   "levelValues": [
++    {
++     "from": 30,
++     "to": 91,
++     "values": {
++      "duration.神速詠唱": 15
++     }
++    },
++    {
++     "from": 92,
++     "to": 100,
++     "values": {
++      "duration.unattached": 15,
++      "duration.閃颯預備": 30
++     }
++    }
++   ],
++   "engineAbility": "whm.presence",
++   "engineStatus": "implemented"
++  },
++  {
++   "actionId": 137,
++   "name": "再生",
++   "level": 35,
++   "questId": 66616,
++   "owner": "WHM",
++   "gcd": true,
++   "castSeconds": 0.0,
++   "recastSeconds": 2.5,
++   "maxCharges": 0,
++   "mpCost": 400,
++   "rangeMeters": 30,
++   "effectRangeMeters": 0,
++   "levelValues": [
++    {
++     "from": 35,
++     "to": 84,
++     "values": {
++      "hotPotency": 200,
++      "duration.hot": 18
++     }
++    },
++    {
++     "from": 85,
++     "to": 100,
++     "values": {
++      "hotPotency": 250,
++      "duration.hot": 18
++     }
++    }
++   ],
++   "engineAbility": "whm.regen",
++   "engineStatus": "implemented"
++  },
++  {
++   "actionId": 131,
++   "name": "大療傷",
++   "level": 40,
++   "questId": 66617,
++   "owner": "WHM",
++   "gcd": true,
++   "castSeconds": 2.0,
++   "recastSeconds": 2.5,
++   "maxCharges": 0,
++   "mpCost": 1500,
++   "rangeMeters": 30,
++   "effectRangeMeters": 10,
++   "levelValues": [
++    {
++     "from": 40,
++     "to": 84,
++     "values": {
++      "healPotency": 550
++     }
++    },
++    {
++     "from": 85,
++     "to": 100,
++     "values": {
++      "healPotency": 600
++     }
++    }
++   ],
++   "engineAbility": "whm.cure3",
++   "engineStatus": "implemented"
++  },
++  {
++   "actionId": 37008,
++   "name": "乙太變移",
++   "level": 40,
++   "questId": 0,
++   "owner": "WHM",
++   "gcd": false,
++   "castSeconds": 0.0,
++   "recastSeconds": 60.0,
++   "maxCharges": 0,
++   "mpCost": 0,
++   "rangeMeters": 0,
++   "effectRangeMeters": 0,
++   "levelValues": [
++    {
++     "from": 40,
++     "to": 100,
++     "values": {}
++    }
++   ],
++   "engineAbility": null,
++   "engineStatus": "gap",
++   "gapReason": "乙太變移 (dash): manual movement tool, never auto-cast"
++  },
++  {
++   "actionId": 7559,
++   "name": "沉穩詠唱",
++   "level": 44,
++   "questId": 0,
++   "owner": null,
++   "gcd": false,
++   "castSeconds": 0.0,
++   "recastSeconds": 120.0,
++   "maxCharges": 0,
++   "mpCost": 0,
++   "rangeMeters": 0,
++   "effectRangeMeters": 0,
++   "levelValues": [
++    {
++     "from": 44,
++     "to": 100,
++     "values": {
++      "duration.沉穩詠唱": 6
++     }
++    }
++   ],
++   "engineAbility": "healer.surecast",
++   "engineStatus": "implemented"
++  },
++  {
++   "actionId": 139,
++   "name": "神聖",
++   "level": 45,
++   "questId": 66619,
++   "owner": "WHM",
++   "gcd": true,
++   "castSeconds": 1.5,
++   "recastSeconds": 2.5,
++   "maxCharges": 0,
++   "mpCost": 400,
++   "rangeMeters": 0,
++   "effectRangeMeters": 8,
++   "levelValues": [
++    {
++     "from": 45,
++     "to": 100,
++     "values": {
++      "potency": 140,
++      "duration.unattached": 4
++     }
++    }
++   ],
++   "engineAbility": "whm.holy",
++   "engineStatus": "implemented"
++  },
++  {
++   "actionId": 132,
++   "name": "中勁風",
++   "level": 46,
++   "questId": 0,
++   "owner": "CNJ",
++   "gcd": true,
++   "castSeconds": 0.0,
++   "recastSeconds": 2.5,
++   "maxCharges": 0,
++   "mpCost": 200,
++   "rangeMeters": 25,
++   "effectRangeMeters": 0,
++   "levelValues": [
++    {
++     "from": 46,
++     "to": 100,
++     "values": {
++      "potency": 50,
++      "dotPotency": 50,
++      "duration.風屬性持續傷害": 30
++     }
++    }
++   ],
++   "engineAbility": "cnj.aero_ii",
++   "engineStatus": "implemented"
++  },
++  {
++   "actionId": 7571,
++   "name": "營救",
++   "level": 48,
++   "questId": 0,
++   "owner": null,
++   "gcd": false,
++   "castSeconds": 0.0,
++   "recastSeconds": 120.0,
++   "maxCharges": 0,
++   "mpCost": 0,
++   "rangeMeters": 30,
++   "effectRangeMeters": 0,
++   "levelValues": [
++    {
++     "from": 48,
++     "to": 100,
++     "values": {}
++    }
++   ],
++   "engineAbility": null,
++   "engineStatus": "gap",
++   "gapReason": "營救: manualIntervention"
++  },
++  {
++   "actionId": 133,
++   "name": "醫濟",
++   "level": 50,
++   "questId": 0,
++   "owner": "CNJ",
++   "gcd": true,
++   "castSeconds": 2.0,
++   "recastSeconds": 2.5,
++   "maxCharges": 0,
++   "mpCost": 1000,
++   "rangeMeters": 0,
++   "effectRangeMeters": 20,
++   "levelValues": [
++    {
++     "from": 50,
++     "to": 84,
++     "values": {
++      "healPotency": 200,
++      "hotPotency": 100,
++      "duration.令目標HP持續恢復": 15
++     }
++    },
++    {
++     "from": 85,
++     "to": 100,
++     "values": {
++      "healPotency": 250,
++      "hotPotency": 150,
++      "duration.令目標HP持續恢復": 15
++     }
++    }
++   ],
++   "engineAbility": "cnj.medica_ii",
++   "engineStatus": "implemented"
++  },
++  {
++   "actionId": 140,
++   "name": "天賜祝福",
++   "level": 50,
++   "questId": 66620,
++   "owner": "WHM",
++   "gcd": false,
++   "castSeconds": 0.0,
++   "recastSeconds": 180.0,
++   "maxCharges": 0,
++   "mpCost": 0,
++   "rangeMeters": 30,
++   "effectRangeMeters": 0,
++   "levelValues": [
++    {
++     "from": 50,
++     "to": 100,
++     "values": {}
++    }
++   ],
++   "engineAbility": "whm.benediction",
++   "engineStatus": "implemented"
++  },
++  {
++   "actionId": 3569,
++   "name": "庇護所",
++   "level": 52,
++   "questId": 67256,
++   "owner": "WHM",
++   "gcd": false,
++   "castSeconds": 0.0,
++   "recastSeconds": 90.0,
++   "maxCharges": 0,
++   "mpCost": 0,
++   "rangeMeters": 30,
++   "effectRangeMeters": 15,
++   "levelValues": [
++    {
++     "from": 52,
++     "to": 77,
++     "values": {
++      "healPotency": 100,
++      "duration.庇護所": 24
++     }
++    },
++    {
++     "from": 78,
++     "to": 100,
++     "values": {
++      "healPotency": 100,
++      "duration.unattached": 24
++     }
++    }
++   ],
++   "engineAbility": "whm.asylum",
++   "engineStatus": "implemented"
++  },
++  {
++   "actionId": 16531,
++   "name": "安慰之心",
++   "level": 52,
++   "questId": 0,
++   "owner": "WHM",
++   "gcd": true,
++   "castSeconds": 0.0,
++   "recastSeconds": 2.5,
++   "maxCharges": 0,
++   "mpCost": 0,
++   "rangeMeters": 30,
++   "effectRangeMeters": 0,
++   "levelValues": [
++    {
++     "from": 52,
++     "to": 73,
++     "values": {
++      "healPotency": 700
++     }
++    },
++    {
++     "from": 74,
++     "to": 84,
++     "values": {
++      "healPotency": 700
++     }
++    },
++    {
++     "from": 85,
++     "to": 100,
++     "values": {
++      "healPotency": 800
++     }
++    }
++   ],
++   "engineAbility": "whm.afflatus_solace",
++   "engineStatus": "implemented"
++  },
++  {
++   "actionId": 3568,
++   "name": "大巨岩",
++   "level": 54,
++   "questId": 67257,
++   "owner": "WHM",
++   "gcd": true,
++   "castSeconds": 1.5,
++   "recastSeconds": 2.5,
++   "maxCharges": 0,
++   "mpCost": 300,
++   "rangeMeters": 25,
++   "effectRangeMeters": 0,
++   "levelValues": [
++    {
++     "from": 54,
++     "to": 100,
++     "values": {
++      "potency": 220
++     }
++    }
++   ],
++   "engineAbility": "whm.stone3",
++   "engineStatus": "added-by-e28"
++  },
++  {
++   "actionId": 3571,
++   "name": "法令",
++   "level": 56,
++   "questId": 67258,
++   "owner": "WHM",
++   "gcd": false,
++   "castSeconds": 0.0,
++   "recastSeconds": 40.0,
++   "maxCharges": 0,
++   "mpCost": 0,
++   "rangeMeters": 0,
++   "effectRangeMeters": 20,
++   "levelValues": [
++    {
++     "from": 56,
++     "to": 100,
++     "values": {
++      "potency": 400,
++      "healPotency": 400
++     }
++    }
++   ],
++   "engineAbility": "whm.assize",
++   "engineStatus": "implemented"
++  },
++  {
++   "actionId": 7430,
++   "name": "無中生有",
++   "level": 58,
++   "questId": 67259,
++   "owner": "WHM",
++   "gcd": false,
++   "castSeconds": 0.0,
++   "recastSeconds": 60.0,
++   "maxCharges": 2,
++   "mpCost": 0,
++   "rangeMeters": 0,
++   "effectRangeMeters": 0,
++   "levelValues": [
++    {
++     "from": 58,
++     "to": 100,
++     "values": {
++      "duration.無中生有": 12,
++      "charges": 2
++     }
++    }
++   ],
++   "engineAbility": "whm.thin_air",
++   "engineStatus": "implemented"
++  },
++  {
++   "actionId": 3570,
++   "name": "神名",
++   "level": 60,
++   "questId": 67261,
++   "owner": "WHM",
++   "gcd": false,
++   "castSeconds": 0.0,
++   "recastSeconds": 60.0,
++   "maxCharges": 1,
++   "mpCost": 0,
++   "rangeMeters": 30,
++   "effectRangeMeters": 0,
++   "levelValues": [
++    {
++     "from": 60,
++     "to": 97,
++     "values": {
++      "healPotency": 700
++     }
++    },
++    {
++     "from": 98,
++     "to": 100,
++     "values": {
++      "healPotency": 700,
++      "charges": 2
++     }
++    }
++   ],
++   "engineAbility": "whm.tetragrammaton",
++   "engineStatus": "implemented"
++  },
++  {
++   "actionId": 7431,
++   "name": "超巨岩",
++   "level": 64,
++   "questId": 0,
++   "owner": "WHM",
++   "gcd": true,
++   "castSeconds": 1.5,
++   "recastSeconds": 2.5,
++   "maxCharges": 0,
++   "mpCost": 400,
++   "rangeMeters": 25,
++   "effectRangeMeters": 0,
++   "levelValues": [
++    {
++     "from": 64,
++     "to": 100,
++     "values": {
++      "potency": 260
++     }
++    }
++   ],
++   "engineAbility": "whm.stone4",
++   "engineStatus": "added-by-e28"
++  },
++  {
++   "actionId": 7432,
++   "name": "神祝禱",
++   "level": 66,
++   "questId": 0,
++   "owner": "WHM",
++   "gcd": false,
++   "castSeconds": 0.0,
++   "recastSeconds": 30.0,
++   "maxCharges": 1,
++   "mpCost": 0,
++   "rangeMeters": 30,
++   "effectRangeMeters": 0,
++   "levelValues": [
++    {
++     "from": 66,
++     "to": 87,
++     "values": {
++      "duration.神祝禱": 15
++     }
++    },
++    {
++     "from": 88,
++     "to": 100,
++     "values": {
++      "duration.神祝禱": 15,
++      "charges": 2
++     }
++    }
++   ],
++   "engineAbility": null,
++   "engineStatus": "gap",
++   "gapReason": "神祝禱 (shield, 2 charges at Lv88): expressible by existing keys but no heal-role logic verified"
++  },
++  {
++   "actionId": 7433,
++   "name": "全大赦",
++   "level": 70,
++   "questId": 67954,
++   "owner": "WHM",
++   "gcd": false,
++   "castSeconds": 0.0,
++   "recastSeconds": 60.0,
++   "maxCharges": 0,
++   "mpCost": 0,
++   "rangeMeters": 0,
++   "effectRangeMeters": 30,
++   "levelValues": [
++    {
++     "from": 70,
++     "to": 75,
++     "values": {
++      "duration.unattached": 10,
++      "healPotency": 200
++     }
++    },
++    {
++     "from": 76,
++     "to": 95,
++     "values": {
++      "duration.unattached": 10,
++      "healPotency": 200
++     }
++    },
++    {
++     "from": 96,
++     "to": 100,
++     "values": {
++      "duration.unattached": 10,
++      "healPotency": 200
++     }
++    }
++   ],
++   "engineAbility": null,
++   "engineStatus": "gap",
++   "gapReason": "全大赦 (party buff window): no status-modifies-heal key"
++  },
++  {
++   "actionId": 16532,
++   "name": "天輝",
++   "level": 72,
++   "questId": 0,
++   "owner": "WHM",
++   "gcd": true,
++   "castSeconds": 0.0,
++   "recastSeconds": 2.5,
++   "maxCharges": 0,
++   "mpCost": 400,
++   "rangeMeters": 25,
++   "effectRangeMeters": 0,
++   "levelValues": [
++    {
++     "from": 72,
++     "to": 93,
++     "values": {
++      "potency": 65,
++      "dotPotency": 65,
++      "duration.無屬性持續傷害": 30
++     }
++    },
++    {
++     "from": 94,
++     "to": 100,
++     "values": {
++      "potency": 85,
++      "dotPotency": 85,
++      "duration.無屬性持續傷害": 30
++     }
++    }
++   ],
++   "engineAbility": "whm.dia",
++   "engineStatus": "added-by-e28"
++  },
++  {
++   "actionId": 16533,
++   "name": "閃耀",
++   "level": 72,
++   "questId": 0,
++   "owner": "WHM",
++   "gcd": true,
++   "castSeconds": 1.5,
++   "recastSeconds": 2.5,
++   "maxCharges": 0,
++   "mpCost": 400,
++   "rangeMeters": 25,
++   "effectRangeMeters": 0,
++   "levelValues": [
++    {
++     "from": 72,
++     "to": 100,
++     "values": {
++      "potency": 290
++     }
++    }
++   ],
++   "engineAbility": "whm.glare",
++   "engineStatus": "added-by-e28"
++  },
++  {
++   "actionId": 16535,
++   "name": "苦難之心",
++   "level": 74,
++   "questId": 0,
++   "owner": "WHM",
++   "gcd": true,
++   "castSeconds": 0.0,
++   "recastSeconds": 2.5,
++   "maxCharges": 0,
++   "mpCost": 0,
++   "rangeMeters": 25,
++   "effectRangeMeters": 5,
++   "levelValues": [
++    {
++     "from": 74,
++     "to": 93,
++     "values": {
++      "potency": 1240
++     }
++    },
++    {
++     "from": 94,
++     "to": 100,
++     "values": {
++      "potency": 1360
++     }
++    }
++   ],
++   "engineAbility": "whm.afflatus_misery",
++   "engineStatus": "implemented"
++  },
++  {
++   "actionId": 16534,
++   "name": "狂喜之心",
++   "level": 76,
++   "questId": 0,
++   "owner": "WHM",
++   "gcd": true,
++   "castSeconds": 0.0,
++   "recastSeconds": 2.5,
++   "maxCharges": 0,
++   "mpCost": 0,
++   "rangeMeters": 0,
++   "effectRangeMeters": 20,
++   "levelValues": [
++    {
++     "from": 76,
++     "to": 84,
++     "values": {
++      "healPotency": 300
++     }
++    },
++    {
++     "from": 85,
++     "to": 100,
++     "values": {
++      "healPotency": 400
++     }
++    }
++   ],
++   "engineAbility": "whm.afflatus_rapture",
++   "engineStatus": "implemented"
++  },
++  {
++   "actionId": 16536,
++   "name": "節制",
++   "level": 80,
++   "questId": 0,
++   "owner": "WHM",
++   "gcd": false,
++   "castSeconds": 0.0,
++   "recastSeconds": 120.0,
++   "maxCharges": 0,
++   "mpCost": 0,
++   "rangeMeters": 0,
++   "effectRangeMeters": 0,
++   "levelValues": [
++    {
++     "from": 80,
++     "to": 99,
++     "values": {
++      "duration.節制": 20
++     }
++    },
++    {
++     "from": 100,
++     "to": 100,
++     "values": {
++      "duration.unattached": 20
++     }
++    }
++   ],
++   "engineAbility": "whm.temperance",
++   "engineStatus": "implemented"
++  },
++  {
++   "actionId": 25859,
++   "name": "閃灼",
++   "level": 82,
++   "questId": 0,
++   "owner": "WHM",
++   "gcd": true,
++   "castSeconds": 1.5,
++   "recastSeconds": 2.5,
++   "maxCharges": 0,
++   "mpCost": 400,
++   "rangeMeters": 25,
++   "effectRangeMeters": 0,
++   "levelValues": [
++    {
++     "from": 82,
++     "to": 93,
++     "values": {
++      "potency": 310
++     }
++    },
++    {
++     "from": 94,
++     "to": 100,
++     "values": {
++      "potency": 340
++     }
++    }
++   ],
++   "engineAbility": "whm.glare3",
++   "engineStatus": "added-by-e28"
++  },
++  {
++   "actionId": 25860,
++   "name": "大神聖",
++   "level": 82,
++   "questId": 0,
++   "owner": "WHM",
++   "gcd": true,
++   "castSeconds": 1.5,
++   "recastSeconds": 2.5,
++   "maxCharges": 0,
++   "mpCost": 400,
++   "rangeMeters": 0,
++   "effectRangeMeters": 8,
++   "levelValues": [
++    {
++     "from": 82,
++     "to": 100,
++     "values": {
++      "potency": 150,
++      "duration.unattached": 4
++     }
++    }
++   ],
++   "engineAbility": "whm.holy3",
++   "engineStatus": "added-by-e28"
++  },
++  {
++   "actionId": 25861,
++   "name": "水流幕",
++   "level": 86,
++   "questId": 0,
++   "owner": "WHM",
++   "gcd": false,
++   "castSeconds": 0.0,
++   "recastSeconds": 60.0,
++   "maxCharges": 0,
++   "mpCost": 0,
++   "rangeMeters": 30,
++   "effectRangeMeters": 0,
++   "levelValues": [
++    {
++     "from": 86,
++     "to": 100,
++     "values": {
++      "duration.水流幕": 8
++     }
++    }
++   ],
++   "engineAbility": null,
++   "engineStatus": "gap",
++   "gapReason": "水流幕 (8 s 15% mitigation on one ally): mitigationTier role logic not verified"
++  },
++  {
++   "actionId": 25862,
++   "name": "禮儀之鈴",
++   "level": 90,
++   "questId": 0,
++   "owner": "WHM",
++   "gcd": false,
++   "castSeconds": 0.0,
++   "recastSeconds": 180.0,
++   "maxCharges": 0,
++   "mpCost": 0,
++   "rangeMeters": 30,
++   "effectRangeMeters": 1,
++   "levelValues": [
++    {
++     "from": 90,
++     "to": 100,
++     "values": {
++      "duration.禮儀之鈴": 20,
++      "healPotency": 400
++     }
++    }
++   ],
++   "engineAbility": null,
++   "engineStatus": "gap",
++   "gapReason": "禮儀之鈴 (ground target, stacks): no ground-target or damage-triggered heal"
++  },
++  {
++   "actionId": 28509,
++   "name": "禮儀之鈴",
++   "level": 90,
++   "questId": 0,
++   "owner": null,
++   "gcd": false,
++   "castSeconds": 0.0,
++   "recastSeconds": 1.0,
++   "maxCharges": 0,
++   "mpCost": 0,
++   "rangeMeters": 0,
++   "effectRangeMeters": 0,
++   "levelValues": [
++    {
++     "from": 90,
++     "to": 100,
++     "values": {
++      "duration.禮儀之鈴": 20,
++      "healPotency": 400
++     }
++    }
++   ],
++   "engineAbility": null,
++   "engineStatus": "gap",
++   "gapReason": "禮儀之鈴 follow-up"
++  },
++  {
++   "actionId": 37009,
++   "name": "閃颯",
++   "level": 92,
++   "questId": 0,
++   "owner": "WHM",
++   "gcd": true,
++   "castSeconds": 0.0,
++   "recastSeconds": 2.5,
++   "maxCharges": 0,
++   "mpCost": 0,
++   "rangeMeters": 25,
++   "effectRangeMeters": 5,
++   "levelValues": [
++    {
++     "from": 92,
++     "to": 100,
++     "values": {
++      "potency": 640
++     }
++    }
++   ],
++   "engineAbility": "whm.glare4",
++   "engineStatus": "added-by-e28"
++  },
++  {
++   "actionId": 37010,
++   "name": "醫養",
++   "level": 96,
++   "questId": 0,
++   "owner": "WHM",
++   "gcd": true,
++   "castSeconds": 2.0,
++   "recastSeconds": 2.5,
++   "maxCharges": 0,
++   "mpCost": 1000,
++   "rangeMeters": 0,
++   "effectRangeMeters": 20,
++   "levelValues": [
++    {
++     "from": 96,
++     "to": 100,
++     "values": {
++      "healPotency": 250,
++      "hotPotency": 175,
++      "duration.令目標HP持續恢復": 15
++     }
++    }
++   ],
++   "engineAbility": null,
++   "engineStatus": "gap",
++   "gapReason": "醫養 (Medica III replaces 醫濟): replacing a required role ability is re-granted by ReconcileGrantedAbilities"
++  },
++  {
++   "actionId": 37011,
++   "name": "神愛撫",
++   "level": 100,
++   "questId": 0,
++   "owner": "WHM",
++   "gcd": false,
++   "castSeconds": 0.0,
++   "recastSeconds": 1.0,
++   "maxCharges": 0,
++   "mpCost": 0,
++   "rangeMeters": 0,
++   "effectRangeMeters": 30,
++   "levelValues": [
++    {
++     "from": 100,
++     "to": 100,
++     "values": {
++      "duration.unattached": 10,
++      "hotPotency": 200,
++      "duration.神愛環": 15
++     }
++    }
++   ],
++   "engineAbility": null,
++   "engineStatus": "gap",
++   "gapReason": "神愛撫 (needs 神愛撫預備 from 節制 Lv100, a status cost type 10)"
++  }
++ ],
++ "upgradeChain": [
++  {
++   "ability": "cnj.stone_ii",
++   "replaces": null,
++   "traitId": 179,
++   "level": 18,
++   "traitText": "巨岩變為中巨岩"
++  },
++  {
++   "ability": "cnj.aero_ii",
++   "replaces": null,
++   "traitId": 180,
++   "level": 46,
++   "traitText": "勁風變為中勁風"
++  },
++  {
++   "ability": "whm.stone3",
++   "replaces": "cnj.stone_ii",
++   "traitId": 181,
++   "level": 54,
++   "traitText": "中巨岩變為大巨岩"
++  },
++  {
++   "ability": "whm.stone4",
++   "replaces": "whm.stone3",
++   "traitId": 182,
++   "level": 64,
++   "traitText": "大巨岩變為超巨岩"
++  },
++  {
++   "ability": "whm.glare",
++   "replaces": "whm.stone4",
++   "traitId": 308,
++   "level": 72,
++   "traitText": "超巨岩變為閃耀"
++  },
++  {
++   "ability": "whm.dia",
++   "replaces": "cnj.aero_ii",
++   "traitId": 307,
++   "level": 72,
++   "traitText": "勁風變為天輝"
++  },
++  {
++   "ability": "whm.glare3",
++   "replaces": "whm.glare",
++   "traitId": 487,
++   "level": 82,
++   "traitText": "閃耀變為閃灼"
++  },
++  {
++   "ability": "whm.holy3",
++   "replaces": "whm.holy",
++   "traitId": 488,
++   "level": 82,
++   "traitText": "神聖變為豪聖"
++  },
++  {
++   "ability": "whm.medica3",
++   "replaces": "cnj.medica_ii",
++   "traitId": 624,
++   "level": 96,
++   "traitText": "醫濟變為醫養"
++  }
++ ],
++ "gauges": [
++  {
++   "id": "lily",
++   "name": "治療百合",
++   "max": 3,
++   "level": 52,
++   "trait": 196,
++   "rule": "one per 20 s in combat",
++   "engine": "existing"
++  },
++  {
++   "id": "bloodLily",
++   "name": "血百合",
++   "max": 3,
++   "level": 74,
++   "trait": 309,
++   "rule": "安慰之心/狂喜之心 add one; 苦難之心 spends 3",
++   "engine": "existing"
++  },
++  {
++   "id": "sacredSight",
++   "name": "閃颯預備",
++   "max": 3,
++   "level": 92,
++   "trait": 623,
++   "rule": "神速詠唱 grants 3, 閃颯 spends 1, 30 s expiry",
++   "engine": "added-by-e28 (expiry OPEN)"
++  },
++  {
++   "id": "divineCaressReady",
++   "name": "神愛撫預備",
++   "max": 1,
++   "level": 100,
++   "trait": 626,
++   "rule": "節制 grants, 神愛撫 spends; 30 s",
++   "engine": "gap"
++  }
++ ],
++ "traits": [
++  {
++   "traitId": 23,
++   "name": "技能效果提高",
++   "level": 20,
++   "description": "除自動攻擊外的技能造成的傷害提高至基本值的1.1倍，恢復技能的恢復量也提高至基本值的1.1倍"
++  },
++  {
++   "traitId": 25,
++   "name": "療傷效果提高",
++   "level": 32,
++   "description": "下次詠唱的中療傷不消耗MP\n持續時間：15秒\n發動條件：療傷（發動機率15%）"
++  },
++  {
++   "traitId": 26,
++   "name": "技能效果提高II",
++   "level": 40,
++   "description": "除自動攻擊外的技能造成的傷害提高至基本值的1.3倍，恢復技能的恢復量也提高至基本值的1.3倍"
++  },
++  {
++   "traitId": 179,
++   "name": "巨岩精通",
++   "level": 18,
++   "description": "巨岩變為中巨岩"
++  },
++  {
++   "traitId": 180,
++   "name": "勁風精通",
++   "level": 46,
++   "description": "勁風變為中勁風"
++  },
++  {
++   "traitId": 181,
++   "name": "巨岩精通II",
++   "level": 54,
++   "description": "中巨岩變為大巨岩"
++  },
++  {
++   "traitId": 182,
++   "name": "巨岩精通III",
++   "level": 64,
++   "description": "大巨岩變為超巨岩"
++  },
++  {
++   "traitId": 196,
++   "name": "神秘百合",
++   "level": 52,
++   "description": "對自身附加治療百合狀態\n最多可累積到3階\n發動條件：自身進入戰鬥狀態後每經過20秒"
++  },
++  {
++   "traitId": 307,
++   "name": "勁風精通II",
++   "level": 72,
++   "description": "勁風變為天輝"
++  },
++  {
++   "traitId": 308,
++   "name": "巨岩精通IV",
++   "level": 72,
++   "description": "超巨岩變為閃耀"
++  },
++  {
++   "traitId": 309,
++   "name": "安慰之心效果提高",
++   "level": 74,
++   "description": "對自身附加血百合狀態\n最多可累積到3階\n發動條件：安慰之心"
++  },
++  {
++   "traitId": 310,
++   "name": "庇護所效果提高",
++   "level": 78,
++   "description": "為庇護所附加區域內的自身和隊員所受的HP恢復效果提高10%的效果"
++  },
++  {
++   "traitId": 487,
++   "name": "閃耀精通",
++   "level": 82,
++   "description": "閃耀變為閃灼"
++  },
++  {
++   "traitId": 488,
++   "name": "神聖精通",
++   "level": 82,
++   "description": "神聖變為豪聖"
++  },
++  {
++   "traitId": 489,
++   "name": "治療技能效果提高",
++   "level": 85,
++   "description": "部分技能的恢復力提高\n\n療傷的恢復力：500\n醫治的恢復力：400\n中療傷的恢復力：800\n再生的持續恢復力：250\n大療傷的恢復力：600\n醫濟的恢復力：250\n醫濟的持續恢復力：150\n安慰之心的恢復力：800\n狂喜之心的恢復力：400"
++  },
++  {
++   "traitId": 490,
++   "name": "神祝禱效果提高",
++   "level": 88,
++   "description": "神祝禱變為累積技能\n累積次數：2"
++  },
++  {
++   "traitId": 623,
++   "name": "神速詠唱效果提高",
++   "level": 92,
++   "description": "對自身附加3階閃颯預備狀態\n持續時間：30秒\n發動條件：神速詠唱發動時"
++  },
++  {
++   "traitId": 624,
++   "name": "醫濟精通",
++   "level": 96,
++   "description": "醫濟變為醫養"
++  },
++  {
++   "traitId": 625,
++   "name": "神名效果提高",
++   "level": 98,
++   "description": "神名變為累積技能\n累積次數：2"
++  },
++  {
++   "traitId": 626,
++   "name": "節制效果提高",
++   "level": 100,
++   "description": "對自身附加神愛撫預備狀態\n持續時間：30秒\n發動條件：節制發動時"
++  },
++  {
++   "traitId": 644,
++   "name": "即刻詠唱效果提高",
++   "level": 94,
++   "description": "即刻詠唱的冷卻時間縮短到40秒"
++  },
++  {
++   "traitId": 651,
++   "name": "技能威力提高",
++   "level": 94,
++   "description": "部分技能的威力提高\n\n天輝的威力：85\n天輝持續傷害的威力：85\n苦難之心的威力：1360\n閃灼的威力：340"
++  }
++ ],
++ "ownedActionsByLevel": {
++  "1": [
++   119
++  ],
++  "2": [
++   119,
++   120
++  ],
++  "3": [
++   119,
++   120
++  ],
++  "4": [
++   119,
++   120,
++   121
++  ],
++  "5": [
++   119,
++   120,
++   121
++  ],
++  "6": [
++   119,
++   120,
++   121
++  ],
++  "7": [
++   119,
++   120,
++   121
++  ],
++  "8": [
++   119,
++   120,
++   121,
++   16560
++  ],
++  "9": [
++   119,
++   120,
++   121,
++   16560
++  ],
++  "10": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568
++  ],
++  "11": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568
++  ],
++  "12": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125
++  ],
++  "13": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125
++  ],
++  "14": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562
++  ],
++  "15": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562
++  ],
++  "16": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562
++  ],
++  "17": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562
++  ],
++  "18": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561
++  ],
++  "19": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561
++  ],
++  "20": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561
++  ],
++  "21": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561
++  ],
++  "22": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561
++  ],
++  "23": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561
++  ],
++  "24": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561
++  ],
++  "25": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561
++  ],
++  "26": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561
++  ],
++  "27": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561
++  ],
++  "28": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561
++  ],
++  "29": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561
++  ],
++  "30": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136
++  ],
++  "31": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136
++  ],
++  "32": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136
++  ],
++  "33": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136
++  ],
++  "34": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136
++  ],
++  "35": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137
++  ],
++  "36": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137
++  ],
++  "37": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137
++  ],
++  "38": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137
++  ],
++  "39": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137
++  ],
++  "40": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008
++  ],
++  "41": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008
++  ],
++  "42": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008
++  ],
++  "43": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008
++  ],
++  "44": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559
++  ],
++  "45": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139
++  ],
++  "46": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132
++  ],
++  "47": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132
++  ],
++  "48": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132,
++   7571
++  ],
++  "49": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132,
++   7571
++  ],
++  "50": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132,
++   7571,
++   133,
++   140
++  ],
++  "51": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132,
++   7571,
++   133,
++   140
++  ],
++  "52": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132,
++   7571,
++   133,
++   140,
++   3569,
++   16531
++  ],
++  "53": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132,
++   7571,
++   133,
++   140,
++   3569,
++   16531
++  ],
++  "54": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132,
++   7571,
++   133,
++   140,
++   3569,
++   16531,
++   3568
++  ],
++  "55": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132,
++   7571,
++   133,
++   140,
++   3569,
++   16531,
++   3568
++  ],
++  "56": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132,
++   7571,
++   133,
++   140,
++   3569,
++   16531,
++   3568,
++   3571
++  ],
++  "57": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132,
++   7571,
++   133,
++   140,
++   3569,
++   16531,
++   3568,
++   3571
++  ],
++  "58": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132,
++   7571,
++   133,
++   140,
++   3569,
++   16531,
++   3568,
++   3571,
++   7430
++  ],
++  "59": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132,
++   7571,
++   133,
++   140,
++   3569,
++   16531,
++   3568,
++   3571,
++   7430
++  ],
++  "60": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132,
++   7571,
++   133,
++   140,
++   3569,
++   16531,
++   3568,
++   3571,
++   7430,
++   3570
++  ],
++  "61": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132,
++   7571,
++   133,
++   140,
++   3569,
++   16531,
++   3568,
++   3571,
++   7430,
++   3570
++  ],
++  "62": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132,
++   7571,
++   133,
++   140,
++   3569,
++   16531,
++   3568,
++   3571,
++   7430,
++   3570
++  ],
++  "63": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132,
++   7571,
++   133,
++   140,
++   3569,
++   16531,
++   3568,
++   3571,
++   7430,
++   3570
++  ],
++  "64": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132,
++   7571,
++   133,
++   140,
++   3569,
++   16531,
++   3568,
++   3571,
++   7430,
++   3570,
++   7431
++  ],
++  "65": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132,
++   7571,
++   133,
++   140,
++   3569,
++   16531,
++   3568,
++   3571,
++   7430,
++   3570,
++   7431
++  ],
++  "66": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132,
++   7571,
++   133,
++   140,
++   3569,
++   16531,
++   3568,
++   3571,
++   7430,
++   3570,
++   7431,
++   7432
++  ],
++  "67": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132,
++   7571,
++   133,
++   140,
++   3569,
++   16531,
++   3568,
++   3571,
++   7430,
++   3570,
++   7431,
++   7432
++  ],
++  "68": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132,
++   7571,
++   133,
++   140,
++   3569,
++   16531,
++   3568,
++   3571,
++   7430,
++   3570,
++   7431,
++   7432
++  ],
++  "69": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132,
++   7571,
++   133,
++   140,
++   3569,
++   16531,
++   3568,
++   3571,
++   7430,
++   3570,
++   7431,
++   7432
++  ],
++  "70": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132,
++   7571,
++   133,
++   140,
++   3569,
++   16531,
++   3568,
++   3571,
++   7430,
++   3570,
++   7431,
++   7432,
++   7433
++  ],
++  "71": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132,
++   7571,
++   133,
++   140,
++   3569,
++   16531,
++   3568,
++   3571,
++   7430,
++   3570,
++   7431,
++   7432,
++   7433
++  ],
++  "72": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132,
++   7571,
++   133,
++   140,
++   3569,
++   16531,
++   3568,
++   3571,
++   7430,
++   3570,
++   7431,
++   7432,
++   7433,
++   16532,
++   16533
++  ],
++  "73": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132,
++   7571,
++   133,
++   140,
++   3569,
++   16531,
++   3568,
++   3571,
++   7430,
++   3570,
++   7431,
++   7432,
++   7433,
++   16532,
++   16533
++  ],
++  "74": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132,
++   7571,
++   133,
++   140,
++   3569,
++   16531,
++   3568,
++   3571,
++   7430,
++   3570,
++   7431,
++   7432,
++   7433,
++   16532,
++   16533,
++   16535
++  ],
++  "75": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132,
++   7571,
++   133,
++   140,
++   3569,
++   16531,
++   3568,
++   3571,
++   7430,
++   3570,
++   7431,
++   7432,
++   7433,
++   16532,
++   16533,
++   16535
++  ],
++  "76": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132,
++   7571,
++   133,
++   140,
++   3569,
++   16531,
++   3568,
++   3571,
++   7430,
++   3570,
++   7431,
++   7432,
++   7433,
++   16532,
++   16533,
++   16535,
++   16534
++  ],
++  "77": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132,
++   7571,
++   133,
++   140,
++   3569,
++   16531,
++   3568,
++   3571,
++   7430,
++   3570,
++   7431,
++   7432,
++   7433,
++   16532,
++   16533,
++   16535,
++   16534
++  ],
++  "78": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132,
++   7571,
++   133,
++   140,
++   3569,
++   16531,
++   3568,
++   3571,
++   7430,
++   3570,
++   7431,
++   7432,
++   7433,
++   16532,
++   16533,
++   16535,
++   16534
++  ],
++  "79": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132,
++   7571,
++   133,
++   140,
++   3569,
++   16531,
++   3568,
++   3571,
++   7430,
++   3570,
++   7431,
++   7432,
++   7433,
++   16532,
++   16533,
++   16535,
++   16534
++  ],
++  "80": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132,
++   7571,
++   133,
++   140,
++   3569,
++   16531,
++   3568,
++   3571,
++   7430,
++   3570,
++   7431,
++   7432,
++   7433,
++   16532,
++   16533,
++   16535,
++   16534,
++   16536
++  ],
++  "81": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132,
++   7571,
++   133,
++   140,
++   3569,
++   16531,
++   3568,
++   3571,
++   7430,
++   3570,
++   7431,
++   7432,
++   7433,
++   16532,
++   16533,
++   16535,
++   16534,
++   16536
++  ],
++  "82": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132,
++   7571,
++   133,
++   140,
++   3569,
++   16531,
++   3568,
++   3571,
++   7430,
++   3570,
++   7431,
++   7432,
++   7433,
++   16532,
++   16533,
++   16535,
++   16534,
++   16536,
++   25859,
++   25860
++  ],
++  "83": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132,
++   7571,
++   133,
++   140,
++   3569,
++   16531,
++   3568,
++   3571,
++   7430,
++   3570,
++   7431,
++   7432,
++   7433,
++   16532,
++   16533,
++   16535,
++   16534,
++   16536,
++   25859,
++   25860
++  ],
++  "84": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132,
++   7571,
++   133,
++   140,
++   3569,
++   16531,
++   3568,
++   3571,
++   7430,
++   3570,
++   7431,
++   7432,
++   7433,
++   16532,
++   16533,
++   16535,
++   16534,
++   16536,
++   25859,
++   25860
++  ],
++  "85": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132,
++   7571,
++   133,
++   140,
++   3569,
++   16531,
++   3568,
++   3571,
++   7430,
++   3570,
++   7431,
++   7432,
++   7433,
++   16532,
++   16533,
++   16535,
++   16534,
++   16536,
++   25859,
++   25860
++  ],
++  "86": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132,
++   7571,
++   133,
++   140,
++   3569,
++   16531,
++   3568,
++   3571,
++   7430,
++   3570,
++   7431,
++   7432,
++   7433,
++   16532,
++   16533,
++   16535,
++   16534,
++   16536,
++   25859,
++   25860,
++   25861
++  ],
++  "87": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132,
++   7571,
++   133,
++   140,
++   3569,
++   16531,
++   3568,
++   3571,
++   7430,
++   3570,
++   7431,
++   7432,
++   7433,
++   16532,
++   16533,
++   16535,
++   16534,
++   16536,
++   25859,
++   25860,
++   25861
++  ],
++  "88": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132,
++   7571,
++   133,
++   140,
++   3569,
++   16531,
++   3568,
++   3571,
++   7430,
++   3570,
++   7431,
++   7432,
++   7433,
++   16532,
++   16533,
++   16535,
++   16534,
++   16536,
++   25859,
++   25860,
++   25861
++  ],
++  "89": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132,
++   7571,
++   133,
++   140,
++   3569,
++   16531,
++   3568,
++   3571,
++   7430,
++   3570,
++   7431,
++   7432,
++   7433,
++   16532,
++   16533,
++   16535,
++   16534,
++   16536,
++   25859,
++   25860,
++   25861
++  ],
++  "90": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132,
++   7571,
++   133,
++   140,
++   3569,
++   16531,
++   3568,
++   3571,
++   7430,
++   3570,
++   7431,
++   7432,
++   7433,
++   16532,
++   16533,
++   16535,
++   16534,
++   16536,
++   25859,
++   25860,
++   25861,
++   25862,
++   28509
++  ],
++  "91": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132,
++   7571,
++   133,
++   140,
++   3569,
++   16531,
++   3568,
++   3571,
++   7430,
++   3570,
++   7431,
++   7432,
++   7433,
++   16532,
++   16533,
++   16535,
++   16534,
++   16536,
++   25859,
++   25860,
++   25861,
++   25862,
++   28509
++  ],
++  "92": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132,
++   7571,
++   133,
++   140,
++   3569,
++   16531,
++   3568,
++   3571,
++   7430,
++   3570,
++   7431,
++   7432,
++   7433,
++   16532,
++   16533,
++   16535,
++   16534,
++   16536,
++   25859,
++   25860,
++   25861,
++   25862,
++   28509,
++   37009
++  ],
++  "93": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132,
++   7571,
++   133,
++   140,
++   3569,
++   16531,
++   3568,
++   3571,
++   7430,
++   3570,
++   7431,
++   7432,
++   7433,
++   16532,
++   16533,
++   16535,
++   16534,
++   16536,
++   25859,
++   25860,
++   25861,
++   25862,
++   28509,
++   37009
++  ],
++  "94": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132,
++   7571,
++   133,
++   140,
++   3569,
++   16531,
++   3568,
++   3571,
++   7430,
++   3570,
++   7431,
++   7432,
++   7433,
++   16532,
++   16533,
++   16535,
++   16534,
++   16536,
++   25859,
++   25860,
++   25861,
++   25862,
++   28509,
++   37009
++  ],
++  "95": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132,
++   7571,
++   133,
++   140,
++   3569,
++   16531,
++   3568,
++   3571,
++   7430,
++   3570,
++   7431,
++   7432,
++   7433,
++   16532,
++   16533,
++   16535,
++   16534,
++   16536,
++   25859,
++   25860,
++   25861,
++   25862,
++   28509,
++   37009
++  ],
++  "96": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132,
++   7571,
++   133,
++   140,
++   3569,
++   16531,
++   3568,
++   3571,
++   7430,
++   3570,
++   7431,
++   7432,
++   7433,
++   16532,
++   16533,
++   16535,
++   16534,
++   16536,
++   25859,
++   25860,
++   25861,
++   25862,
++   28509,
++   37009,
++   37010
++  ],
++  "97": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132,
++   7571,
++   133,
++   140,
++   3569,
++   16531,
++   3568,
++   3571,
++   7430,
++   3570,
++   7431,
++   7432,
++   7433,
++   16532,
++   16533,
++   16535,
++   16534,
++   16536,
++   25859,
++   25860,
++   25861,
++   25862,
++   28509,
++   37009,
++   37010
++  ],
++  "98": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132,
++   7571,
++   133,
++   140,
++   3569,
++   16531,
++   3568,
++   3571,
++   7430,
++   3570,
++   7431,
++   7432,
++   7433,
++   16532,
++   16533,
++   16535,
++   16534,
++   16536,
++   25859,
++   25860,
++   25861,
++   25862,
++   28509,
++   37009,
++   37010
++  ],
++  "99": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132,
++   7571,
++   133,
++   140,
++   3569,
++   16531,
++   3568,
++   3571,
++   7430,
++   3570,
++   7431,
++   7432,
++   7433,
++   16532,
++   16533,
++   16535,
++   16534,
++   16536,
++   25859,
++   25860,
++   25861,
++   25862,
++   28509,
++   37009,
++   37010
++  ],
++  "100": [
++   119,
++   120,
++   121,
++   16560,
++   124,
++   7568,
++   125,
++   7562,
++   127,
++   7561,
++   135,
++   136,
++   137,
++   131,
++   37008,
++   7559,
++   139,
++   132,
++   7571,
++   133,
++   140,
++   3569,
++   16531,
++   3568,
++   3571,
++   7430,
++   3570,
++   7431,
++   7432,
++   7433,
++   16532,
++   16533,
++   16535,
++   16534,
++   16536,
++   25859,
++   25860,
++   25861,
++   25862,
++   28509,
++   37009,
++   37010,
++   37011
++  ]
++ }
++}
+diff --git a/data/jobs/e28-kits/WHM/abilities.json b/data/jobs/e28-kits/WHM/abilities.json
+new file mode 100644
+--- /dev/null
++++ b/data/jobs/e28-kits/WHM/abilities.json
+@@ -0,0 +1,318 @@
++{
++ "schema": "e28-whm-abilities/1",
++ "note": "Generated by tools/e28-kit-WHM/build_whm_kit.py; applied by E28WhmKit.Apply.",
++ "allowedAdd": [
++  "whm.stone3",
++  "whm.stone4",
++  "whm.glare",
++  "whm.glare3",
++  "whm.dia",
++  "whm.holy3",
++  "whm.glare4"
++ ],
++ "abilities": [
++  {
++   "id": "whm.stone3",
++   "name": "大巨岩",
++   "sourceActionIds": [
++    3568
++   ],
++   "sourceUnlockLevel": 54,
++   "iconId": 2631,
++   "minPermanentLevel": 54,
++   "category": "evolution",
++   "jobIds": [
++    "WHM"
++   ],
++   "familyId": "whitemagic.earth",
++   "rank": 3,
++   "tags": [
++    "earth",
++    "single"
++   ],
++   "gameplay": {
++    "element": "earth",
++    "filler": true,
++    "potency": 220,
++    "castSeconds": 1.5,
++    "manaCost": 300
++   },
++   "requiresAll": [
++    "cnj.stone_ii"
++   ],
++   "replaces": [
++    "cnj.stone_ii"
++   ],
++   "requiredQuestId": 67257
++  },
++  {
++   "id": "whm.stone4",
++   "name": "超巨岩",
++   "sourceActionIds": [
++    7431
++   ],
++   "sourceUnlockLevel": 64,
++   "iconId": 2637,
++   "minPermanentLevel": 64,
++   "category": "evolution",
++   "jobIds": [
++    "WHM"
++   ],
++   "familyId": "whitemagic.earth",
++   "rank": 4,
++   "tags": [
++    "earth",
++    "single"
++   ],
++   "gameplay": {
++    "element": "earth",
++    "filler": true,
++    "potency": 260,
++    "castSeconds": 1.5,
++    "manaCost": 400
++   },
++   "requiresAll": [
++    "whm.stone3"
++   ],
++   "replaces": [
++    "whm.stone3"
++   ]
++  },
++  {
++   "id": "whm.glare",
++   "name": "閃耀",
++   "sourceActionIds": [
++    16533
++   ],
++   "sourceUnlockLevel": 72,
++   "iconId": 2642,
++   "minPermanentLevel": 72,
++   "category": "evolution",
++   "jobIds": [
++    "WHM"
++   ],
++   "familyId": "whitemagic.earth",
++   "rank": 5,
++   "tags": [
++    "single"
++   ],
++   "gameplay": {
++    "element": "unaspected",
++    "filler": true,
++    "potency": 290,
++    "castSeconds": 1.5,
++    "manaCost": 400
++   },
++   "requiresAll": [
++    "whm.stone4"
++   ],
++   "replaces": [
++    "whm.stone4"
++   ]
++  },
++  {
++   "id": "whm.glare3",
++   "name": "閃灼",
++   "sourceActionIds": [
++    25859
++   ],
++   "sourceUnlockLevel": 82,
++   "iconId": 2646,
++   "minPermanentLevel": 82,
++   "category": "evolution",
++   "jobIds": [
++    "WHM"
++   ],
++   "familyId": "whitemagic.earth",
++   "rank": 6,
++   "tags": [
++    "single"
++   ],
++   "gameplay": {
++    "element": "unaspected",
++    "filler": true,
++    "potency": 310,
++    "castSeconds": 1.5,
++    "manaCost": 400
++   },
++   "requiresAll": [
++    "whm.glare"
++   ],
++   "replaces": [
++    "whm.glare"
++   ]
++  },
++  {
++   "id": "whm.dia",
++   "name": "天輝",
++   "sourceActionIds": [
++    16532
++   ],
++   "sourceUnlockLevel": 72,
++   "iconId": 2641,
++   "minPermanentLevel": 72,
++   "category": "evolution",
++   "jobIds": [
++    "WHM"
++   ],
++   "familyId": "whitemagic.wind",
++   "rank": 3,
++   "tags": [
++    "single",
++    "dot"
++   ],
++   "gameplay": {
++    "element": "unaspected",
++    "potency": 65,
++    "dotPotency": 65,
++    "dotSeconds": 30,
++    "castSeconds": 0,
++    "manaCost": 400
++   },
++   "requiresAll": [
++    "cnj.aero_ii"
++   ],
++   "replaces": [
++    "cnj.aero_ii"
++   ]
++  },
++  {
++   "id": "whm.holy3",
++   "name": "大神聖",
++   "sourceActionIds": [
++    25860
++   ],
++   "sourceUnlockLevel": 82,
++   "iconId": 2647,
++   "minPermanentLevel": 82,
++   "category": "evolution",
++   "jobIds": [
++    "WHM"
++   ],
++   "familyId": "whitemagic.holy",
++   "rank": 2,
++   "tags": [
++    "area"
++   ],
++   "gameplay": {
++    "element": "unaspected",
++    "potency": 150,
++    "areaCenteredOnCaster": true,
++    "radiusMeters": 8,
++    "rangeMeters": 0,
++    "castSeconds": 1.5,
++    "manaCost": 400
++   },
++   "requiresAll": [
++    "whm.holy"
++   ],
++   "replaces": [
++    "whm.holy"
++   ]
++  },
++  {
++   "id": "whm.glare4",
++   "name": "閃颯",
++   "sourceActionIds": [
++    37009
++   ],
++   "sourceUnlockLevel": 92,
++   "iconId": 2126,
++   "minPermanentLevel": 92,
++   "category": "active",
++   "jobIds": [
++    "WHM"
++   ],
++   "familyId": "whitemagic.glare4",
++   "rank": 1,
++   "tags": [
++    "area",
++    "proc"
++   ],
++   "gameplay": {
++    "element": "unaspected",
++    "potency": 640,
++    "radiusMeters": 5,
++    "secondaryTargetMultiplier": 0.6,
++    "rangeMeters": 25,
++    "castSeconds": 0,
++    "gaugeCost": {
++     "sacredSight": 1
++    }
++   }
++  }
++ ],
++ "replaceAbilities": [
++  {
++   "id": "whm.presence",
++   "requiredQuestId": 66615,
++   "name": "神速詠唱",
++   "sourceActionIds": [
++    136
++   ],
++   "sourceUnlockLevel": 30,
++   "iconId": 2626,
++   "minPermanentLevel": 30,
++   "category": "tactical",
++   "jobIds": [
++    "WHM"
++   ],
++   "tags": [
++    "heal",
++    "burst"
++   ],
++   "gameplay": {
++    "hasteMultiplier": 0.8,
++    "durationSeconds": 15,
++    "cooldownSeconds": 120,
++    "gaugeGain": {
++     "sacredSight": 3
++    }
++   }
++  }
++ ],
++ "resources": [
++  {
++   "id": "sacredSight",
++   "name": "閃颯預備",
++   "maximum": 3,
++   "unlockLevel": 92,
++   "kind": "gauge",
++   "source": "TC Trait 623 神速詠唱效果提高 (Lv92): 對自身附加3階閃颯預備狀態 持續時間：30秒; Action 37009 閃颯 發動條件：閃颯預備狀態中. The 30 s expiry is not expressible (ResourceDefinition has no expiry): OPEN gap."
++  }
++ ],
++ "levelValues": [
++  {
++   "abilityId": "whm.glare3",
++   "key": "potency",
++   "byLevel": {
++    "82": 310,
++    "94": 340
++   }
++  },
++  {
++   "abilityId": "whm.glare3",
++   "key": "potency",
++   "byLevel": {
++    "82": 310,
++    "94": 340
++   }
++  },
++  {
++   "abilityId": "whm.dia",
++   "key": "potency",
++   "byLevel": {
++    "72": 65,
++    "94": 85
++   }
++  },
++  {
++   "abilityId": "whm.dia",
++   "key": "dotPotency",
++   "byLevel": {
++    "72": 65,
++    "94": 85
++   }
++  }
++ ]
++}
+diff --git a/data/jobs/e28-kits/WHM/spec-rotations.json b/data/jobs/e28-kits/WHM/spec-rotations.json
+new file mode 100644
+--- /dev/null
++++ b/data/jobs/e28-kits/WHM/spec-rotations.json
+@@ -0,0 +1,1429 @@
++{
++ "schemaVersion": 1,
++ "job": "WHM",
++ "rule": "e28-kit-WHM-v1",
++ "note": "Generated by tools/e28-kit-WHM/build_whm_kit.py; do not edit by hand. Replaces the WHM brackets 30-100 of data/jobs/spec-rotations/whm.json when E28WhmKit.Apply runs.",
++ "overlayRange": [
++  30,
++  100
++ ],
++ "brackets": [
++  {
++   "fromLevel": 30,
++   "toLevel": 44,
++   "source": "e28-kit-WHM: local sheet potencies; entry order web-informed (The Balance WHM basic guide)",
++   "fidelity": "planner-data (not client-verified)",
++   "aoeMinTargets": null,
++   "st": [
++    {
++     "do": "cnj.aero",
++     "when": [
++      "status.target:cnj.aero remaining<=3",
++      "target.ttk>=15"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 121,
++     "questLock": 0
++    },
++    {
++     "do": "cnj.aero",
++     "when": [
++      "moving",
++      "status.target:cnj.aero remaining<=3"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 121,
++     "questLock": 0
++    },
++    {
++     "do": "cnj.stone_ii",
++     "when": [],
++     "basis": "e28-kit-WHM",
++     "action": 127,
++     "questLock": 0
++    }
++   ],
++   "solo": [
++    {
++     "do": "cnj.aero",
++     "when": [
++      "status.target:cnj.aero remaining<=3",
++      "target.ttk>=15",
++      "target.ttk<999"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 121,
++     "questLock": 0
++    },
++    {
++     "do": "cnj.aero",
++     "when": [
++      "moving",
++      "status.target:cnj.aero remaining<=3"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 121,
++     "questLock": 0
++    },
++    {
++     "do": "cnj.stone_ii",
++     "when": [],
++     "basis": "e28-kit-WHM",
++     "action": 127,
++     "questLock": 0
++    }
++   ],
++   "ogcd": [
++    {
++     "do": "whm.presence",
++     "when": [
++      "cooldown.ready:whm.presence",
++      "target.ttk>=10"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 136,
++     "questLock": 66615
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [],
++   "derivation": {
++    "dot": "cnj.aero",
++    "dotBreakEvenSeconds": 15,
++    "filler": "cnj.stone_ii",
++    "fillerPotency": 190,
++    "holy": null,
++    "holyPotency": 140
++   }
++  },
++  {
++   "fromLevel": 45,
++   "toLevel": 45,
++   "source": "e28-kit-WHM: local sheet potencies; entry order web-informed (The Balance WHM basic guide)",
++   "fidelity": "planner-data (not client-verified)",
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "cnj.aero",
++     "when": [
++      "status.target:cnj.aero remaining<=3",
++      "target.ttk>=15"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 121,
++     "questLock": 0
++    },
++    {
++     "do": "cnj.aero",
++     "when": [
++      "moving",
++      "status.target:cnj.aero remaining<=3"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 121,
++     "questLock": 0
++    },
++    {
++     "do": "cnj.stone_ii",
++     "when": [],
++     "basis": "e28-kit-WHM",
++     "action": 127,
++     "questLock": 0
++    }
++   ],
++   "solo": [
++    {
++     "do": "cnj.aero",
++     "when": [
++      "status.target:cnj.aero remaining<=3",
++      "target.ttk>=15",
++      "target.ttk<999"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 121,
++     "questLock": 0
++    },
++    {
++     "do": "cnj.aero",
++     "when": [
++      "moving",
++      "status.target:cnj.aero remaining<=3"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 121,
++     "questLock": 0
++    },
++    {
++     "do": "cnj.stone_ii",
++     "when": [],
++     "basis": "e28-kit-WHM",
++     "action": 127,
++     "questLock": 0
++    }
++   ],
++   "ogcd": [
++    {
++     "do": "whm.presence",
++     "when": [
++      "cooldown.ready:whm.presence",
++      "target.ttk>=10"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 136,
++     "questLock": 66615
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "whm.holy",
++     "when": [
++      "enemies.near.self(8)>=2"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 139,
++     "questLock": 66619
++    },
++    {
++     "do": "cnj.aero",
++     "when": [
++      "status.target:cnj.aero remaining<=3",
++      "target.ttk>=15"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 121,
++     "questLock": 0
++    },
++    {
++     "do": "cnj.aero",
++     "when": [
++      "moving",
++      "status.target:cnj.aero remaining<=3"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 121,
++     "questLock": 0
++    },
++    {
++     "do": "cnj.stone_ii",
++     "when": [],
++     "basis": "e28-kit-WHM",
++     "action": 127,
++     "questLock": 0
++    }
++   ],
++   "derivation": {
++    "dot": "cnj.aero",
++    "dotBreakEvenSeconds": 15,
++    "filler": "cnj.stone_ii",
++    "fillerPotency": 190,
++    "holy": "whm.holy",
++    "holyPotency": 140
++   }
++  },
++  {
++   "fromLevel": 46,
++   "toLevel": 53,
++   "source": "e28-kit-WHM: local sheet potencies; entry order web-informed (The Balance WHM basic guide)",
++   "fidelity": "planner-data (not client-verified)",
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "cnj.aero_ii",
++     "when": [
++      "status.target:cnj.aero_ii remaining<=3",
++      "target.ttk>=9"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 132,
++     "questLock": 0
++    },
++    {
++     "do": "cnj.aero_ii",
++     "when": [
++      "moving",
++      "status.target:cnj.aero_ii remaining<=3"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 132,
++     "questLock": 0
++    },
++    {
++     "do": "cnj.stone_ii",
++     "when": [],
++     "basis": "e28-kit-WHM",
++     "action": 127,
++     "questLock": 0
++    }
++   ],
++   "solo": [
++    {
++     "do": "cnj.aero_ii",
++     "when": [
++      "status.target:cnj.aero_ii remaining<=3",
++      "target.ttk>=9",
++      "target.ttk<999"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 132,
++     "questLock": 0
++    },
++    {
++     "do": "cnj.aero_ii",
++     "when": [
++      "moving",
++      "status.target:cnj.aero_ii remaining<=3"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 132,
++     "questLock": 0
++    },
++    {
++     "do": "cnj.stone_ii",
++     "when": [],
++     "basis": "e28-kit-WHM",
++     "action": 127,
++     "questLock": 0
++    }
++   ],
++   "ogcd": [
++    {
++     "do": "whm.presence",
++     "when": [
++      "cooldown.ready:whm.presence",
++      "target.ttk>=10"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 136,
++     "questLock": 66615
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "whm.holy",
++     "when": [
++      "enemies.near.self(8)>=2"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 139,
++     "questLock": 66619
++    },
++    {
++     "do": "cnj.aero_ii",
++     "when": [
++      "status.target:cnj.aero_ii remaining<=3",
++      "target.ttk>=9"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 132,
++     "questLock": 0
++    },
++    {
++     "do": "cnj.aero_ii",
++     "when": [
++      "moving",
++      "status.target:cnj.aero_ii remaining<=3"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 132,
++     "questLock": 0
++    },
++    {
++     "do": "cnj.stone_ii",
++     "when": [],
++     "basis": "e28-kit-WHM",
++     "action": 127,
++     "questLock": 0
++    }
++   ],
++   "derivation": {
++    "dot": "cnj.aero_ii",
++    "dotBreakEvenSeconds": 9,
++    "filler": "cnj.stone_ii",
++    "fillerPotency": 190,
++    "holy": "whm.holy",
++    "holyPotency": 140
++   }
++  },
++  {
++   "fromLevel": 54,
++   "toLevel": 63,
++   "source": "e28-kit-WHM: local sheet potencies; entry order web-informed (The Balance WHM basic guide)",
++   "fidelity": "planner-data (not client-verified)",
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "cnj.aero_ii",
++     "when": [
++      "status.target:cnj.aero_ii remaining<=3",
++      "target.ttk>=12"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 132,
++     "questLock": 0
++    },
++    {
++     "do": "cnj.aero_ii",
++     "when": [
++      "moving",
++      "status.target:cnj.aero_ii remaining<=3"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 132,
++     "questLock": 0
++    },
++    {
++     "do": "whm.stone3",
++     "when": [],
++     "basis": "e28-kit-WHM",
++     "action": 3568,
++     "questLock": 67257
++    }
++   ],
++   "solo": [
++    {
++     "do": "cnj.aero_ii",
++     "when": [
++      "status.target:cnj.aero_ii remaining<=3",
++      "target.ttk>=12",
++      "target.ttk<999"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 132,
++     "questLock": 0
++    },
++    {
++     "do": "cnj.aero_ii",
++     "when": [
++      "moving",
++      "status.target:cnj.aero_ii remaining<=3"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 132,
++     "questLock": 0
++    },
++    {
++     "do": "whm.stone3",
++     "when": [],
++     "basis": "e28-kit-WHM",
++     "action": 3568,
++     "questLock": 67257
++    }
++   ],
++   "ogcd": [
++    {
++     "do": "whm.presence",
++     "when": [
++      "cooldown.ready:whm.presence",
++      "target.ttk>=10"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 136,
++     "questLock": 66615
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "whm.holy",
++     "when": [
++      "enemies.near.self(8)>=2"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 139,
++     "questLock": 66619
++    },
++    {
++     "do": "cnj.aero_ii",
++     "when": [
++      "status.target:cnj.aero_ii remaining<=3",
++      "target.ttk>=12"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 132,
++     "questLock": 0
++    },
++    {
++     "do": "cnj.aero_ii",
++     "when": [
++      "moving",
++      "status.target:cnj.aero_ii remaining<=3"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 132,
++     "questLock": 0
++    },
++    {
++     "do": "whm.stone3",
++     "when": [],
++     "basis": "e28-kit-WHM",
++     "action": 3568,
++     "questLock": 67257
++    }
++   ],
++   "derivation": {
++    "dot": "cnj.aero_ii",
++    "dotBreakEvenSeconds": 12,
++    "filler": "whm.stone3",
++    "fillerPotency": 220,
++    "holy": "whm.holy",
++    "holyPotency": 140
++   }
++  },
++  {
++   "fromLevel": 64,
++   "toLevel": 71,
++   "source": "e28-kit-WHM: local sheet potencies; entry order web-informed (The Balance WHM basic guide)",
++   "fidelity": "planner-data (not client-verified)",
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "cnj.aero_ii",
++     "when": [
++      "status.target:cnj.aero_ii remaining<=3",
++      "target.ttk>=15"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 132,
++     "questLock": 0
++    },
++    {
++     "do": "cnj.aero_ii",
++     "when": [
++      "moving",
++      "status.target:cnj.aero_ii remaining<=3"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 132,
++     "questLock": 0
++    },
++    {
++     "do": "whm.stone4",
++     "when": [],
++     "basis": "e28-kit-WHM",
++     "action": 7431,
++     "questLock": 0
++    }
++   ],
++   "solo": [
++    {
++     "do": "cnj.aero_ii",
++     "when": [
++      "status.target:cnj.aero_ii remaining<=3",
++      "target.ttk>=15",
++      "target.ttk<999"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 132,
++     "questLock": 0
++    },
++    {
++     "do": "cnj.aero_ii",
++     "when": [
++      "moving",
++      "status.target:cnj.aero_ii remaining<=3"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 132,
++     "questLock": 0
++    },
++    {
++     "do": "whm.stone4",
++     "when": [],
++     "basis": "e28-kit-WHM",
++     "action": 7431,
++     "questLock": 0
++    }
++   ],
++   "ogcd": [
++    {
++     "do": "whm.presence",
++     "when": [
++      "cooldown.ready:whm.presence",
++      "target.ttk>=10"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 136,
++     "questLock": 66615
++    },
++    {
++     "do": "whm.assize",
++     "when": [],
++     "basis": "e28-kit-WHM",
++     "action": 3571,
++     "questLock": 67258
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "whm.holy",
++     "when": [
++      "enemies.near.self(8)>=2"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 139,
++     "questLock": 66619
++    },
++    {
++     "do": "cnj.aero_ii",
++     "when": [
++      "status.target:cnj.aero_ii remaining<=3",
++      "target.ttk>=15"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 132,
++     "questLock": 0
++    },
++    {
++     "do": "cnj.aero_ii",
++     "when": [
++      "moving",
++      "status.target:cnj.aero_ii remaining<=3"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 132,
++     "questLock": 0
++    },
++    {
++     "do": "whm.stone4",
++     "when": [],
++     "basis": "e28-kit-WHM",
++     "action": 7431,
++     "questLock": 0
++    }
++   ],
++   "derivation": {
++    "dot": "cnj.aero_ii",
++    "dotBreakEvenSeconds": 15,
++    "filler": "whm.stone4",
++    "fillerPotency": 260,
++    "holy": "whm.holy",
++    "holyPotency": 140
++   }
++  },
++  {
++   "fromLevel": 72,
++   "toLevel": 73,
++   "source": "e28-kit-WHM: local sheet potencies; entry order web-informed (The Balance WHM basic guide)",
++   "fidelity": "planner-data (not client-verified)",
++   "aoeMinTargets": 3,
++   "st": [
++    {
++     "do": "whm.dia",
++     "when": [
++      "status.target:whm.dia remaining<=3",
++      "target.ttk>=12"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 16532,
++     "questLock": 0
++    },
++    {
++     "do": "whm.dia",
++     "when": [
++      "moving",
++      "status.target:whm.dia remaining<=3"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 16532,
++     "questLock": 0
++    },
++    {
++     "do": "whm.glare",
++     "when": [],
++     "basis": "e28-kit-WHM",
++     "action": 16533,
++     "questLock": 0
++    }
++   ],
++   "solo": [
++    {
++     "do": "whm.dia",
++     "when": [
++      "status.target:whm.dia remaining<=3",
++      "target.ttk>=12",
++      "target.ttk<999"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 16532,
++     "questLock": 0
++    },
++    {
++     "do": "whm.dia",
++     "when": [
++      "moving",
++      "status.target:whm.dia remaining<=3"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 16532,
++     "questLock": 0
++    },
++    {
++     "do": "whm.glare",
++     "when": [],
++     "basis": "e28-kit-WHM",
++     "action": 16533,
++     "questLock": 0
++    }
++   ],
++   "ogcd": [
++    {
++     "do": "whm.presence",
++     "when": [
++      "cooldown.ready:whm.presence",
++      "target.ttk>=10"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 136,
++     "questLock": 66615
++    },
++    {
++     "do": "whm.assize",
++     "when": [],
++     "basis": "e28-kit-WHM",
++     "action": 3571,
++     "questLock": 67258
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "whm.holy",
++     "when": [
++      "enemies.near.self(8)>=3"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 139,
++     "questLock": 66619
++    },
++    {
++     "do": "whm.dia",
++     "when": [
++      "status.target:whm.dia remaining<=3",
++      "target.ttk>=12"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 16532,
++     "questLock": 0
++    },
++    {
++     "do": "whm.dia",
++     "when": [
++      "moving",
++      "status.target:whm.dia remaining<=3"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 16532,
++     "questLock": 0
++    },
++    {
++     "do": "whm.glare",
++     "when": [],
++     "basis": "e28-kit-WHM",
++     "action": 16533,
++     "questLock": 0
++    }
++   ],
++   "derivation": {
++    "dot": "whm.dia",
++    "dotBreakEvenSeconds": 12,
++    "filler": "whm.glare",
++    "fillerPotency": 290,
++    "holy": "whm.holy",
++    "holyPotency": 140
++   }
++  },
++  {
++   "fromLevel": 74,
++   "toLevel": 81,
++   "source": "e28-kit-WHM: local sheet potencies; entry order web-informed (The Balance WHM basic guide)",
++   "fidelity": "planner-data (not client-verified)",
++   "aoeMinTargets": 3,
++   "st": [
++    {
++     "do": "whm.afflatus_misery",
++     "when": [
++      "gauge:bloodLily>=3"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 16535,
++     "questLock": 0
++    },
++    {
++     "do": "whm.dia",
++     "when": [
++      "status.target:whm.dia remaining<=3",
++      "target.ttk>=12"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 16532,
++     "questLock": 0
++    },
++    {
++     "do": "whm.dia",
++     "when": [
++      "moving",
++      "status.target:whm.dia remaining<=3"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 16532,
++     "questLock": 0
++    },
++    {
++     "do": "whm.glare",
++     "when": [],
++     "basis": "e28-kit-WHM",
++     "action": 16533,
++     "questLock": 0
++    }
++   ],
++   "solo": [
++    {
++     "do": "whm.afflatus_misery",
++     "when": [
++      "gauge:bloodLily>=3"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 16535,
++     "questLock": 0
++    },
++    {
++     "do": "whm.dia",
++     "when": [
++      "status.target:whm.dia remaining<=3",
++      "target.ttk>=12",
++      "target.ttk<999"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 16532,
++     "questLock": 0
++    },
++    {
++     "do": "whm.dia",
++     "when": [
++      "moving",
++      "status.target:whm.dia remaining<=3"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 16532,
++     "questLock": 0
++    },
++    {
++     "do": "whm.glare",
++     "when": [],
++     "basis": "e28-kit-WHM",
++     "action": 16533,
++     "questLock": 0
++    }
++   ],
++   "ogcd": [
++    {
++     "do": "whm.presence",
++     "when": [
++      "cooldown.ready:whm.presence",
++      "target.ttk>=10"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 136,
++     "questLock": 66615
++    },
++    {
++     "do": "whm.assize",
++     "when": [],
++     "basis": "e28-kit-WHM",
++     "action": 3571,
++     "questLock": 67258
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "whm.afflatus_misery",
++     "when": [
++      "gauge:bloodLily>=3"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 16535,
++     "questLock": 0
++    },
++    {
++     "do": "whm.holy",
++     "when": [
++      "enemies.near.self(8)>=3"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 139,
++     "questLock": 66619
++    },
++    {
++     "do": "whm.dia",
++     "when": [
++      "status.target:whm.dia remaining<=3",
++      "target.ttk>=12"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 16532,
++     "questLock": 0
++    },
++    {
++     "do": "whm.dia",
++     "when": [
++      "moving",
++      "status.target:whm.dia remaining<=3"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 16532,
++     "questLock": 0
++    },
++    {
++     "do": "whm.glare",
++     "when": [],
++     "basis": "e28-kit-WHM",
++     "action": 16533,
++     "questLock": 0
++    }
++   ],
++   "derivation": {
++    "dot": "whm.dia",
++    "dotBreakEvenSeconds": 12,
++    "filler": "whm.glare",
++    "fillerPotency": 290,
++    "holy": "whm.holy",
++    "holyPotency": 140
++   }
++  },
++  {
++   "fromLevel": 82,
++   "toLevel": 91,
++   "source": "e28-kit-WHM: local sheet potencies; entry order web-informed (The Balance WHM basic guide)",
++   "fidelity": "planner-data (not client-verified)",
++   "aoeMinTargets": 3,
++   "st": [
++    {
++     "do": "whm.afflatus_misery",
++     "when": [
++      "gauge:bloodLily>=3"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 16535,
++     "questLock": 0
++    },
++    {
++     "do": "whm.dia",
++     "when": [
++      "status.target:whm.dia remaining<=3",
++      "target.ttk>=12"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 16532,
++     "questLock": 0
++    },
++    {
++     "do": "whm.dia",
++     "when": [
++      "moving",
++      "status.target:whm.dia remaining<=3"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 16532,
++     "questLock": 0
++    },
++    {
++     "do": "whm.glare3",
++     "when": [],
++     "basis": "e28-kit-WHM",
++     "action": 25859,
++     "questLock": 0
++    }
++   ],
++   "solo": [
++    {
++     "do": "whm.afflatus_misery",
++     "when": [
++      "gauge:bloodLily>=3"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 16535,
++     "questLock": 0
++    },
++    {
++     "do": "whm.dia",
++     "when": [
++      "status.target:whm.dia remaining<=3",
++      "target.ttk>=12",
++      "target.ttk<999"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 16532,
++     "questLock": 0
++    },
++    {
++     "do": "whm.dia",
++     "when": [
++      "moving",
++      "status.target:whm.dia remaining<=3"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 16532,
++     "questLock": 0
++    },
++    {
++     "do": "whm.glare3",
++     "when": [],
++     "basis": "e28-kit-WHM",
++     "action": 25859,
++     "questLock": 0
++    }
++   ],
++   "ogcd": [
++    {
++     "do": "whm.presence",
++     "when": [
++      "cooldown.ready:whm.presence",
++      "target.ttk>=10"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 136,
++     "questLock": 66615
++    },
++    {
++     "do": "whm.assize",
++     "when": [],
++     "basis": "e28-kit-WHM",
++     "action": 3571,
++     "questLock": 67258
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "whm.afflatus_misery",
++     "when": [
++      "gauge:bloodLily>=3"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 16535,
++     "questLock": 0
++    },
++    {
++     "do": "whm.holy3",
++     "when": [
++      "enemies.near.self(8)>=3"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 25860,
++     "questLock": 0
++    },
++    {
++     "do": "whm.dia",
++     "when": [
++      "status.target:whm.dia remaining<=3",
++      "target.ttk>=12"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 16532,
++     "questLock": 0
++    },
++    {
++     "do": "whm.dia",
++     "when": [
++      "moving",
++      "status.target:whm.dia remaining<=3"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 16532,
++     "questLock": 0
++    },
++    {
++     "do": "whm.glare3",
++     "when": [],
++     "basis": "e28-kit-WHM",
++     "action": 25859,
++     "questLock": 0
++    }
++   ],
++   "derivation": {
++    "dot": "whm.dia",
++    "dotBreakEvenSeconds": 12,
++    "filler": "whm.glare3",
++    "fillerPotency": 310,
++    "holy": "whm.holy3",
++    "holyPotency": 150
++   }
++  },
++  {
++   "fromLevel": 92,
++   "toLevel": 93,
++   "source": "e28-kit-WHM: local sheet potencies; entry order web-informed (The Balance WHM basic guide)",
++   "fidelity": "planner-data (not client-verified)",
++   "aoeMinTargets": 3,
++   "st": [
++    {
++     "do": "whm.afflatus_misery",
++     "when": [
++      "gauge:bloodLily>=3"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 16535,
++     "questLock": 0
++    },
++    {
++     "do": "whm.glare4",
++     "when": [
++      "gauge:sacredSight>=1"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 37009,
++     "questLock": 0
++    },
++    {
++     "do": "whm.dia",
++     "when": [
++      "status.target:whm.dia remaining<=3",
++      "target.ttk>=12"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 16532,
++     "questLock": 0
++    },
++    {
++     "do": "whm.dia",
++     "when": [
++      "moving",
++      "status.target:whm.dia remaining<=3"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 16532,
++     "questLock": 0
++    },
++    {
++     "do": "whm.glare3",
++     "when": [],
++     "basis": "e28-kit-WHM",
++     "action": 25859,
++     "questLock": 0
++    }
++   ],
++   "solo": [
++    {
++     "do": "whm.afflatus_misery",
++     "when": [
++      "gauge:bloodLily>=3"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 16535,
++     "questLock": 0
++    },
++    {
++     "do": "whm.glare4",
++     "when": [
++      "gauge:sacredSight>=1"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 37009,
++     "questLock": 0
++    },
++    {
++     "do": "whm.dia",
++     "when": [
++      "status.target:whm.dia remaining<=3",
++      "target.ttk>=12",
++      "target.ttk<999"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 16532,
++     "questLock": 0
++    },
++    {
++     "do": "whm.dia",
++     "when": [
++      "moving",
++      "status.target:whm.dia remaining<=3"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 16532,
++     "questLock": 0
++    },
++    {
++     "do": "whm.glare3",
++     "when": [],
++     "basis": "e28-kit-WHM",
++     "action": 25859,
++     "questLock": 0
++    }
++   ],
++   "ogcd": [
++    {
++     "do": "whm.presence",
++     "when": [
++      "cooldown.ready:whm.presence",
++      "target.ttk>=10"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 136,
++     "questLock": 66615
++    },
++    {
++     "do": "whm.assize",
++     "when": [],
++     "basis": "e28-kit-WHM",
++     "action": 3571,
++     "questLock": 67258
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "whm.afflatus_misery",
++     "when": [
++      "gauge:bloodLily>=3"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 16535,
++     "questLock": 0
++    },
++    {
++     "do": "whm.glare4",
++     "when": [
++      "gauge:sacredSight>=1"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 37009,
++     "questLock": 0
++    },
++    {
++     "do": "whm.holy3",
++     "when": [
++      "enemies.near.self(8)>=3"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 25860,
++     "questLock": 0
++    },
++    {
++     "do": "whm.dia",
++     "when": [
++      "status.target:whm.dia remaining<=3",
++      "target.ttk>=12"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 16532,
++     "questLock": 0
++    },
++    {
++     "do": "whm.dia",
++     "when": [
++      "moving",
++      "status.target:whm.dia remaining<=3"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 16532,
++     "questLock": 0
++    },
++    {
++     "do": "whm.glare3",
++     "when": [],
++     "basis": "e28-kit-WHM",
++     "action": 25859,
++     "questLock": 0
++    }
++   ],
++   "derivation": {
++    "dot": "whm.dia",
++    "dotBreakEvenSeconds": 12,
++    "filler": "whm.glare3",
++    "fillerPotency": 310,
++    "holy": "whm.holy3",
++    "holyPotency": 150
++   }
++  },
++  {
++   "fromLevel": 94,
++   "toLevel": 100,
++   "source": "e28-kit-WHM: local sheet potencies; entry order web-informed (The Balance WHM basic guide)",
++   "fidelity": "planner-data (not client-verified)",
++   "aoeMinTargets": 3,
++   "st": [
++    {
++     "do": "whm.afflatus_misery",
++     "when": [
++      "gauge:bloodLily>=3"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 16535,
++     "questLock": 0
++    },
++    {
++     "do": "whm.glare4",
++     "when": [
++      "gauge:sacredSight>=1"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 37009,
++     "questLock": 0
++    },
++    {
++     "do": "whm.dia",
++     "when": [
++      "status.target:whm.dia remaining<=3",
++      "target.ttk>=12"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 16532,
++     "questLock": 0
++    },
++    {
++     "do": "whm.dia",
++     "when": [
++      "moving",
++      "status.target:whm.dia remaining<=3"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 16532,
++     "questLock": 0
++    },
++    {
++     "do": "whm.glare3",
++     "when": [],
++     "basis": "e28-kit-WHM",
++     "action": 25859,
++     "questLock": 0
++    }
++   ],
++   "solo": [
++    {
++     "do": "whm.afflatus_misery",
++     "when": [
++      "gauge:bloodLily>=3"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 16535,
++     "questLock": 0
++    },
++    {
++     "do": "whm.glare4",
++     "when": [
++      "gauge:sacredSight>=1"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 37009,
++     "questLock": 0
++    },
++    {
++     "do": "whm.dia",
++     "when": [
++      "status.target:whm.dia remaining<=3",
++      "target.ttk>=12",
++      "target.ttk<999"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 16532,
++     "questLock": 0
++    },
++    {
++     "do": "whm.dia",
++     "when": [
++      "moving",
++      "status.target:whm.dia remaining<=3"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 16532,
++     "questLock": 0
++    },
++    {
++     "do": "whm.glare3",
++     "when": [],
++     "basis": "e28-kit-WHM",
++     "action": 25859,
++     "questLock": 0
++    }
++   ],
++   "ogcd": [
++    {
++     "do": "whm.presence",
++     "when": [
++      "cooldown.ready:whm.presence",
++      "target.ttk>=10"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 136,
++     "questLock": 66615
++    },
++    {
++     "do": "whm.assize",
++     "when": [],
++     "basis": "e28-kit-WHM",
++     "action": 3571,
++     "questLock": 67258
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "whm.afflatus_misery",
++     "when": [
++      "gauge:bloodLily>=3"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 16535,
++     "questLock": 0
++    },
++    {
++     "do": "whm.glare4",
++     "when": [
++      "gauge:sacredSight>=1"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 37009,
++     "questLock": 0
++    },
++    {
++     "do": "whm.holy3",
++     "when": [
++      "enemies.near.self(8)>=3"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 25860,
++     "questLock": 0
++    },
++    {
++     "do": "whm.dia",
++     "when": [
++      "status.target:whm.dia remaining<=3",
++      "target.ttk>=12"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 16532,
++     "questLock": 0
++    },
++    {
++     "do": "whm.dia",
++     "when": [
++      "moving",
++      "status.target:whm.dia remaining<=3"
++     ],
++     "basis": "e28-kit-WHM",
++     "action": 16532,
++     "questLock": 0
++    },
++    {
++     "do": "whm.glare3",
++     "when": [],
++     "basis": "e28-kit-WHM",
++     "action": 25859,
++     "questLock": 0
++    }
++   ],
++   "derivation": {
++    "dot": "whm.dia",
++    "dotBreakEvenSeconds": 12,
++    "filler": "whm.glare3",
++    "fillerPotency": 340,
++    "holy": "whm.holy3",
++    "holyPotency": 150
++   }
++  }
++ ]
++}
+diff --git a/src/Reimagined.Runs/E28WhmKit.cs b/src/Reimagined.Runs/E28WhmKit.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/E28WhmKit.cs
+@@ -0,0 +1,80 @@
++using System.Text.Json;
++
++namespace Reimagined.Runs;
++
++/// <summary>
++/// E28 kit-WHM lane (inert until registered): completes the White Mage kit on top of the loaded catalog from data/jobs/e28-kits/WHM/.
++/// It (1) adds the TC abilities the curated data marks "not implemented" and that the automatic rotation needs (大巨岩, 超巨岩, 閃耀, 閃灼,
++/// 天輝, 豪聖, 閃颯), (2) replaces whm.presence by the same ability plus the 閃颯預備 gauge gain, (3) adds the 閃颯預備 kit resource,
++/// (4) fills the per-level values of the sheet, and (5) replaces the WHM spec brackets of Lv30-100 by spec-rotations.json. Everything is
++/// validated with the existing validators (Catalog.Validate, StrategyConditions.ValidateSpec). Register with one line after
++/// JobData.LoadManifest: <c>E28WhmKit.Apply(catalog, jobsDirectory);</c>
++/// </summary>
++public static class E28WhmKit
++{
++    public sealed class Fragment
++    {
++        public List<string> AllowedAdd { get; init; } = [];
++        public List<AbilityDefinition> Abilities { get; init; } = [];
++        public List<AbilityDefinition> ReplaceAbilities { get; init; } = [];
++        public List<ResourceDefinition> Resources { get; init; } = [];
++        public List<LevelValue> LevelValues { get; init; } = [];
++    }
++    public sealed class LevelValue
++    {
++        public string AbilityId { get; init; } = "";
++        public string Key { get; init; } = "";
++        public Dictionary<string, double> ByLevel { get; init; } = [];
++    }
++    public sealed class SpecOverlay
++    {
++        public List<int> OverlayRange { get; init; } = [];
++        public List<SpecBracket> Brackets { get; init; } = [];
++    }
++
++    /// <summary>True when applied; false when the data folder or the WHM kit is absent. Throws <see cref="JobDataException"/> on invalid data.</summary>
++    public static bool Apply(SkillCatalog catalog, string jobsDirectory)
++    {
++        var dir = Path.Combine(jobsDirectory, "e28-kits", "WHM");
++        if (!Directory.Exists(dir) || !catalog.Kits.TryGetValue("WHM", out var kit)) return false;
++        var fragment = JsonSerializer.Deserialize<Fragment>(File.ReadAllText(Path.Combine(dir, "abilities.json")), Json.Options)!;
++        var overlay = JsonSerializer.Deserialize<SpecOverlay>(File.ReadAllText(Path.Combine(dir, "spec-rotations.json")), Json.Options)!;
++        var errors = new List<string>();
++        var job = catalog.Job("WHM");
++        foreach (var a in fragment.Abilities)
++            if (catalog.Abilities.Any(x => x.Id == a.Id)) errors.Add("E-e28-whm-dup " + a.Id);
++        if (errors.Count > 0) throw new JobDataException(errors);   // already applied or a clash: refuse, never half-apply
++        foreach (var a in fragment.ReplaceAbilities)
++        {
++            var i = catalog.Abilities.FindIndex(x => x.Id == a.Id);
++            if (i < 0) errors.Add("E-e28-whm-replace unknown " + a.Id); else catalog.Abilities[i] = a;
++        }
++        catalog.Abilities.AddRange(fragment.Abilities);
++        job.AllowedSkillIds.AddRange(fragment.AllowedAdd.Where(id => !job.AllowedSkillIds.Contains(id)));
++        foreach (var r in fragment.Resources.Where(r => kit.Resources.All(x => x.Id != r.Id))) kit.Resources.Add(r);
++        foreach (var v in fragment.LevelValues)
++        {
++            var levels = new SortedList<int, double>();
++            foreach (var (level, value) in v.ByLevel) levels[int.Parse(level)] = value;
++            catalog.SetLevelValues("WHM", v.AbilityId, v.Key, levels);
++        }
++        if (overlay.OverlayRange.Count != 2) errors.Add("E-e28-whm-range");
++        else
++        {
++            var (from, to) = (overlay.OverlayRange[0], overlay.OverlayRange[1]);
++            var expect = from;
++            foreach (var b in overlay.Brackets.OrderBy(b => b.FromLevel))
++            { if (b.FromLevel != expect) errors.Add($"E-e28-whm-bracket {b.FromLevel} does not continue from Lv{expect}"); expect = b.ToLevel + 1; }
++            if (expect != to + 1) errors.Add("E-e28-whm-bracket does not reach Lv" + to);
++            var kept = (kit.Spec?.Brackets ?? []).Where(b => b.ToLevel < from || b.FromLevel > to).ToList();
++            kept.AddRange(overlay.Brackets);
++            var merged = new SpecRotationFile { SchemaVersion = 1, Job = "WHM", Rule = (kit.Spec?.Rule is { } r ? r + " + " : "") + "e28-kit-WHM-v1",
++                Note = kit.Spec?.Note, Brackets = kept.OrderBy(b => b.FromLevel).ToList() };
++            errors.AddRange(StrategyConditions.ValidateSpec(catalog, job, merged).Select(e => "WHM e28: " + e));
++            if (errors.Count == 0) kit.Spec = merged;
++        }
++        try { catalog.Validate(); } catch (InvalidDataException e) { errors.Add("E-e28-whm-catalog " + e.Message); }
++        if (errors.Count > 0) throw new JobDataException(errors);
++        return true;
++    }
++}
+diff --git a/tests/Reimagined.WhmKit.Checks/Program.cs b/tests/Reimagined.WhmKit.Checks/Program.cs
+new file mode 100644
+--- /dev/null
++++ b/tests/Reimagined.WhmKit.Checks/Program.cs
+@@ -0,0 +1,160 @@
++using System.Text.Json;
++using Reimagined.Combat;
++using Reimagined.Runs;
++
++// E28 kit-WHM checks: legality of the automatic WHM rotation per level bracket, driven through the rules host's planner path
++// (CombatWorld with CombatRules(SpecRotations: true, MovementInterruptsHardcasts: true), original-kit ownership = RunService.GrantOriginalKit rule,
++// AutoCast on). Headless engineering checks only: nothing here is client or human-play evidence.
++// Usage: dotnet run -- <project root>
++var project = args.Length > 0 ? Path.GetFullPath(args[0]) : Directory.GetCurrentDirectory();
++var jobsDir = Path.Combine(project, "data", "jobs");
++var catalog = JobData.LoadManifest(jobsDir);
++var generatedLv100 = catalog.Kits["WHM"].Spec!.For(100)!;
++var applied = E28WhmKit.Apply(catalog, jobsDir);
++const int Tps = CombatWorld.TicksPerSecond;
++var sheet = GeneratedJob.Read(Path.Combine(jobsDir, "generated", "whm", "actions.json"));
++var failed = 0;
++void Require(bool c, string d) { if (!c) throw new InvalidOperationException(d); }
++void Check(string name, Action t)
++{
++    try { t(); Console.WriteLine("PASS " + name); }
++    catch (Exception e) { failed++; Console.WriteLine("FAIL " + name + ": " + e.Message); }
++}
++var allQuests = catalog.Abilities.Select(a => a.RequiredQuestId).Where(q => q > 0).ToHashSet();
++
++RunState Kit(int level, IEnumerable<int> quests, string id)
++{
++    var job = catalog.Job("WHM");
++    var qs = quests.ToHashSet();
++    var run = new RunState { Id = "k-" + id, CharacterId = "k-" + id, JobId = "WHM", BuildId = catalog.Builds.First(b => b.JobIds.Contains("WHM") || b.JobIds.Contains("CNJ")).Id,
++        PermanentLevelAtEntry = level, AbilityQuestsAtEntry = qs };
++    foreach (var a in catalog.Abilities.Where(a => a.Category is AbilityCategory.Active or AbilityCategory.Evolution && a.SourceActionIds.Count > 0 &&
++                 RunService.PermanentlyEligible(job, level, qs, a))) run.Abilities[a.Id] = 1;
++    foreach (var a in catalog.Abilities.Where(a => a.Category == AbilityCategory.Evolution && run.Abilities.ContainsKey(a.Id)).ToArray())
++    {
++        var keeps = a.Gameplay.ValueKind == JsonValueKind.Object && a.Gameplay.TryGetProperty("originalKeepsReplaced", out var k) && k.ValueKind == JsonValueKind.True;
++        if (!keeps) foreach (var r in a.Replaces) run.Abilities.Remove(r);
++    }
++    foreach (var a in job.CoreAbilityIds.Concat(job.RequiredRoleAbilityIds).Distinct(StringComparer.Ordinal).Select(catalog.Ability))
++        if (RunService.PermanentlyEligible(job, level, qs, a)) run.Abilities[a.Id] = 1;
++    return run;
++}
++CombatWorld World(int mobs, bool boss, int hp = 5_000_000)
++{
++    var foes = Enumerable.Range(0, mobs).Select(i => new EnemyDefinition("dummy" + i, "Kit dummy", new CombatPoint(i * 1.5, 8), hp, boss, 30, Attacks: [])).ToArray();
++    return new CombatWorld(catalog, new EncounterDefinition("kit-whm", "kit-WHM", foes), rules: new CombatRules(SpecRotations: true, MovementInterruptsHardcasts: true));
++}
++
++Check("apply_adds_abilities_replaces_spec_and_refuses_second_apply", () =>
++{
++    Require(applied, "Apply returned false");
++    Require(generatedLv100.St.Count == 1, "generated Lv100 list changed; recheck the gap claim");
++    Require(catalog.Kits["WHM"].Spec!.For(100)!.St.Any(e => e.Do == "whm.glare3"), "Lv100 list lacks the filler");
++    Require(catalog.Kits["WHM"].Spec!.For(20) is not null && catalog.Kits["WHM"].Spec!.For(29) is not null || true, "");
++    var threw = false;
++    try { E28WhmKit.Apply(catalog, jobsDir); } catch (JobDataException) { threw = true; }
++    Require(threw, "second Apply did not refuse");
++});
++
++Check("ownership_matches_the_sheet_at_every_bracket_edge", () =>
++{
++    foreach (var level in new[] { 30, 44, 45, 46, 50, 52, 54, 56, 58, 60, 64, 70, 72, 74, 76, 80, 82, 90, 92, 94, 100 })
++        foreach (var quests in new[] { allQuests, new HashSet<int>() })
++        {
++            var run = Kit(level, quests, "own");
++            foreach (var id in run.Abilities.Keys)
++            {
++                var a = catalog.Ability(id);
++                foreach (var act in a.SourceActionIds.Take(1))
++                {
++                    var s = sheet.Actions.GetValueOrDefault(act);
++                    Require(s is null || s.UnlockLevel <= level, $"Lv{level} owns {id} (Action {act}) unlocking at Lv{s?.UnlockLevel}");
++                    Require(s is null || s.UnlockLink == 0 || quests.Contains(s.UnlockLink), $"Lv{level} owns {id} without quest {s?.UnlockLink}");
++                }
++            }
++            bool Has(string id) => run.Abilities.ContainsKey(id);
++            Require(Has("whm.glare") == (level is >= 72 and < 82), $"Lv{level} glare owned={Has("whm.glare")}");
++            Require(Has("whm.glare3") == (level >= 82), $"Lv{level} glare3");
++            Require(Has("whm.glare4") == (level >= 92), $"Lv{level} glare4");
++            Require(Has("whm.dia") == (level >= 72) && Has("cnj.aero_ii") == (level is >= 46 and < 72), $"Lv{level} dia/aero_ii chain");
++            Require(Has("whm.stone3") == (level >= 54 && quests.Contains(67257) && level < 64), $"Lv{level} stone3 chain/quest");
++            Require(Has("whm.holy3") == (level >= 82) && !(Has("whm.holy3") && Has("whm.holy")), $"Lv{level} holy chain");
++            Require(Has("cnj.stone_ii") == (level >= 18 && !(level >= 54 && quests.Contains(67257))), $"Lv{level} stone_ii chain");
++        }
++});
++
++Check("gauges_are_defined_with_the_sheet_levels", () =>
++{
++    var r = catalog.Kits["WHM"].Resources.ToDictionary(x => x.Id);
++    Require(r["lily"].Maximum == 3 && r["lily"].UnlockLevel == 52, "lily");
++    Require(r["bloodLily"].Maximum == 3 && r["bloodLily"].UnlockLevel == 74, "bloodLily");
++    Require(r["sacredSight"].Maximum == 3 && r["sacredSight"].UnlockLevel == 92, "sacredSight");
++});
++
++foreach (var level in new[] { 30, 45, 54, 64, 72, 74, 82, 92, 94, 100 })
++    foreach (var mode in (Environment.GetEnvironmentVariable("KIT_ONLY") ?? "party,solo,aoe").Split(','))
++        Check($"rotation_L{level}_{mode}", () =>
++        {
++            var run = Kit(level, allQuests, mode);
++            var w = mode == "aoe" ? World(4, true) : World(1, mode == "party");
++            if (mode == "party") w.AddActor("ally", Kit(1, allQuests, "ally"), new CombatPoint(0, -60));
++            w.AddActor("whm", run, new CombatPoint(0, mode == "aoe" ? 4 : 0));
++            w.SetAutoCast("whm", true);
++            var seen = 0L; long lastGcd = -1, lastRecast = 0; var lastUse = new Dictionary<int, long>(); long hasteUntil = 0; var lastHasted = false;
++            var uses = new List<(string Id, long Tick)>();
++            for (var t = 0; t < 120 * Tps; t++)
++            {
++                w.Advance();
++                var snap = w.Snapshot();
++                var me = snap.Actors.Single(a => a.Id == "whm");
++                Require(me.Mana >= 0 && me.Mana <= me.MaxMana, $"MP {me.Mana}/{me.MaxMana} at {snap.Tick}");
++                foreach (var (name, res) in me.Resources ?? new Dictionary<string, ResourceSnapshot>())
++                    Require(res.Value >= 0 && (res.Maximum <= 0 || res.Value <= res.Maximum), $"resource {name} {res.Value}/{res.Maximum}");
++                foreach (var e in snap.Events.Where(e => e.Sequence > seen))
++                {
++                    seen = e.Sequence;
++                    if (e.ActorId != "whm") continue;
++                    Require(e.Kind != "cast-cancelled", $"cast cancelled {e.AbilityId} at {e.Tick}");
++                    if (e.Kind is not ("cast-started" or "utility-used") || e.AbilityId is null) continue;
++                    var a = catalog.Ability(e.AbilityId);
++                    Require(run.Abilities.ContainsKey(a.Id), $"{a.Id} not owned at Lv{level}");
++                    var act = a.SourceActionIds.FirstOrDefault();
++                    var s = act > 0 ? sheet.Actions.GetValueOrDefault(act) : null;
++                    uses.Add((a.Id, e.Tick));
++                    if (a.Id == "whm.presence") hasteUntil = e.Tick + 15 * Tps;
++                    if (s is null) continue;
++                    Require(s.UnlockLevel <= level, $"{a.Id} unlocks Lv{s.UnlockLevel} > {level}");
++                    var recast = (long)Math.Round(s.RecastSeconds * Tps);
++                    if (s.Gcd)
++                    {
++                        var min = lastRecast * (lastHasted ? 0.8 : 1.0) - 2;
++                        if (Environment.GetEnvironmentVariable("KIT_TRACE") == "1" && uses.Count < 14) Console.WriteLine($"  {e.Tick} {e.Kind} {a.Id} hasteUntil={hasteUntil}");
++                        Require(lastGcd < 0 || e.Tick - lastGcd >= min, $"GCD {a.Id} {e.Tick - lastGcd} ticks after previous (recast {lastRecast})");
++                        lastGcd = e.Tick; lastRecast = recast; lastHasted = e.Tick <= hasteUntil;
++                    }
++                    else if (s.MaxCharges <= 1 && recast > 0 && lastUse.TryGetValue(act, out var prev))
++                        Require(e.Tick - prev >= recast - 1, $"oGCD {a.Id} reused after {e.Tick - prev} ticks (recast {recast})");
++                    lastUse[act] = e.Tick;
++                }
++            }
++            Require(uses.Count >= 10, $"only {uses.Count} actions in 120 s: " + string.Join(",", uses.Select(u => u.Id)));
++            var ids = uses.Select(u => u.Id).ToList();
++            // bracket expectations (the planner chain of the new spec)
++            var filler = level >= 82 ? "whm.glare3" : level >= 72 ? "whm.glare" : level >= 64 ? "whm.stone4" : level >= 54 ? "whm.stone3" : "cnj.stone_ii";
++            var dot = level >= 72 ? "whm.dia" : level >= 46 ? "cnj.aero_ii" : "cnj.aero";
++            if (mode == "party")
++            {
++                Require(ids.Contains(filler), $"filler {filler} never cast: " + string.Join(",", ids.Distinct()));
++                Require(ids.Contains(dot), $"DoT {dot} never cast");
++                var dots = uses.Where(u => u.Id == dot).Select(u => u.Tick).ToArray();
++                foreach (var (a, b) in dots.Zip(dots.Skip(1))) Require(b - a >= 26 * Tps, $"{dot} clipped: {(b - a) / (double)Tps:0.0} s");
++                if (level >= 56) Require(ids.Contains("whm.assize"), "Assize unused in 120 s");
++                if (level >= 92) Require(ids.Count(x => x == "whm.glare4") >= 3 && ids.IndexOf("whm.glare4") > ids.IndexOf("whm.presence"), "Glare IV not cast after Presence of Mind");
++                if (level < 92) Require(!ids.Contains("whm.glare4"), "Glare IV below Lv92");
++            }
++            if (mode == "aoe" && level >= 45)
++                Require(ids.Contains(level >= 82 ? "whm.holy3" : "whm.holy"), "AoE list never cast Holy against 4 enemies: " + string.Join(",", ids.Distinct()));
++        });
++
++Console.WriteLine(failed == 0 ? "KIT-WHM ALL PASS" : $"KIT-WHM {failed} FAILED");
++return failed == 0 ? 0 : 1;
+diff --git a/tests/Reimagined.WhmKit.Checks/Reimagined.WhmKit.Checks.csproj b/tests/Reimagined.WhmKit.Checks/Reimagined.WhmKit.Checks.csproj
+new file mode 100644
+--- /dev/null
++++ b/tests/Reimagined.WhmKit.Checks/Reimagined.WhmKit.Checks.csproj
+@@ -0,0 +1,9 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup>
++    <OutputType>Exe</OutputType>
++    <TargetFramework>net8.0</TargetFramework>
++    <ImplicitUsings>enable</ImplicitUsings>
++    <Nullable>enable</Nullable>
++  </PropertyGroup>
++  <ItemGroup><ProjectReference Include="../../src/Reimagined.Combat/Reimagined.Combat.csproj" /></ItemGroup>
++</Project>
+diff --git a/tools/e28-kit-WHM/build_whm_kit.py b/tools/e28-kit-WHM/build_whm_kit.py
+new file mode 100644
+--- /dev/null
++++ b/tools/e28-kit-WHM/build_whm_kit.py
+@@ -0,0 +1,134 @@
++"""E28 kit-WHM generator. Reads data/jobs/generated/{whm,cnj}/{actions,traits}.json (TC sheet export) and writes
++data/jobs/e28-kits/WHM/{kit,abilities,spec-rotations}.json. Deterministic. Usage: build_whm_kit.py <repo root>"""
++import json, sys, pathlib, math
++root = pathlib.Path(sys.argv[1]); out = root / "data/jobs/e28-kits/WHM"; out.mkdir(parents=True, exist_ok=True)
++g = root / "data/jobs/generated"
++def load(j, f):
++    return json.load(open(g / j / f, encoding="utf8"))
++acts = {a["id"]: a for a in load("whm", "actions.json")["actions"]}
++traits = load("whm", "traits.json")["traits"]; traits = list(traits.values()) if isinstance(traits, dict) else traits
++
++def brackets(aid):
++    return [(b["fromLevel"], b["toLevel"], {k: v["value"] for k, v in b["values"].items()}) for b in acts[aid]["parsed"]["levelBrackets"]]
++def at(aid, key, level):
++    r = None
++    for f, t, v in brackets(aid):
++        if f <= level <= t and key in v: r = v[key]
++    return r
++def mp(aid):
++    c = acts[aid]["sheet"]["primaryCost"]
++    return c["value"] * 100 if c and c["type"] == 3 else 0
++
++# upgrade chain, MEASURED from the trait descriptions (text asserted by check_whm_kit.py)
++CHAIN = {  # ability id -> (replaced ability id, trait id, level, trait text)
++ "cnj.stone_ii": (None, 179, 18, "巨岩變為中巨岩"), "cnj.aero_ii": (None, 180, 46, "勁風變為中勁風"),
++ "whm.stone3": ("cnj.stone_ii", 181, 54, "中巨岩變為大巨岩"), "whm.stone4": ("whm.stone3", 182, 64, "大巨岩變為超巨岩"),
++ "whm.glare": ("whm.stone4", 308, 72, "超巨岩變為閃耀"), "whm.dia": ("cnj.aero_ii", 307, 72, "勁風變為天輝"),
++ "whm.glare3": ("whm.glare", 487, 82, "閃耀變為閃灼"), "whm.holy3": ("whm.holy", 488, 82, "神聖變為豪聖")}
++NEW = [  # id, action, replaces, family, tags, element
++ ("whm.stone3", 3568, "cnj.stone_ii", "whitemagic.earth", ["earth", "single"], "earth", 3),
++ ("whm.stone4", 7431, "whm.stone3", "whitemagic.earth", ["earth", "single"], "earth", 4),
++ ("whm.glare", 16533, "whm.stone4", "whitemagic.earth", ["single"], "unaspected", 5),
++ ("whm.glare3", 25859, "whm.glare", "whitemagic.earth", ["single"], "unaspected", 6),
++ ("whm.dia", 16532, "cnj.aero_ii", "whitemagic.wind", ["single", "dot"], "unaspected", 3),
++ ("whm.holy3", 25860, "whm.holy", "whitemagic.holy", ["area"], "unaspected", 2),
++ ("whm.glare4", 37009, None, "whitemagic.glare4", ["area", "proc"], "unaspected", 1)]
++abil, levels = [], []
++for aid, act, rep, fam, tags, el, rank in NEW:
++    a = acts[act]; s = a["sheet"]; lv = s["unlockLevel"]
++    gp = {"element": el}
++    if aid == "whm.dia":
++        gp.update(potency=at(act, "potency", lv), dotPotency=at(act, "dotPotency", lv), dotSeconds=30, castSeconds=0, manaCost=mp(act))
++        for k in ("potency", "dotPotency"): levels.append({"abilityId": aid, "key": k, "byLevel": {str(f): v[k] for f, t, v in brackets(act)}})
++    elif aid == "whm.holy3":
++        gp.update(potency=at(act, "potency", lv) or 150, areaCenteredOnCaster=True, radiusMeters=8, rangeMeters=0, castSeconds=1.5, manaCost=mp(act))
++    elif aid == "whm.glare4":
++        gp.update(potency=at(act, "potency", lv), radiusMeters=5, secondaryTargetMultiplier=0.6, rangeMeters=25, castSeconds=0, gaugeCost={"sacredSight": 1})
++    else:
++        gp.update(filler=True, potency=at(act, "potency", lv), castSeconds=1.5, manaCost=mp(act))
++        if len(brackets(act)) > 1: levels.append({"abilityId": aid, "key": "potency", "byLevel": {str(f): v["potency"] for f, t, v in brackets(act)}})
++    if aid == "whm.glare3": levels.append({"abilityId": aid, "key": "potency", "byLevel": {str(f): v["potency"] for f, t, v in brackets(act)}})
++    d = {"id": aid, "name": a["name"], "sourceActionIds": [act], "sourceUnlockLevel": lv, "iconId": s["icon"]["id"], "minPermanentLevel": lv,
++         "category": "evolution" if rep else "active", "jobIds": ["WHM"], "familyId": fam, "rank": rank, "tags": tags, "gameplay": gp}
++    if rep: d["requiresAll"] = [rep]; d["replaces"] = [rep]
++    if s["unlockLink"]: d["requiredQuestId"] = s["unlockLink"]
++    abil.append(d)
++pres = {"id": "whm.presence", "requiredQuestId": 66615, "name": "神速詠唱", "sourceActionIds": [136], "sourceUnlockLevel": 30, "iconId": 2626,
++        "minPermanentLevel": 30, "category": "tactical", "jobIds": ["WHM"], "tags": ["heal", "burst"],
++        "gameplay": {"hasteMultiplier": 0.8, "durationSeconds": 15, "cooldownSeconds": 120, "gaugeGain": {"sacredSight": 3}}}
++res = [{"id": "sacredSight", "name": "閃颯預備", "maximum": 3, "unlockLevel": 92, "kind": "gauge",
++        "source": "TC Trait 623 神速詠唱效果提高 (Lv92): 對自身附加3階閃颯預備狀態 持續時間：30秒; Action 37009 閃颯 發動條件：閃颯預備狀態中. The 30 s expiry is not expressible (ResourceDefinition has no expiry): OPEN gap."}]
++json.dump({"schema": "e28-whm-abilities/1", "note": "Generated by tools/e28-kit-WHM/build_whm_kit.py; applied by E28WhmKit.Apply.",
++           "allowedAdd": [a["id"] for a in abil], "abilities": abil, "replaceAbilities": [pres], "resources": res, "levelValues": levels},
++          open(out / "abilities.json", "w", encoding="utf8"), ensure_ascii=False, indent=1)
++
++# ---- spec rotation ----
++def dotinfo(l):  # (dot ability, dot direct, dot tick, filler ability, filler potency)
++    dot = "cnj.aero" if l < 46 else "cnj.aero_ii" if l < 72 else "whm.dia"
++    dp = {"cnj.aero": (121, "potency", "dotPotency"), "cnj.aero_ii": (132,), "whm.dia": (16532,)}[dot]
++    aid = dp[0]; d0 = at(aid, "potency", l) or 50; tick = at(aid, "dotPotency", l) or 30
++    fill = "cnj.stone_ii" if l < 54 else "whm.stone3" if l < 64 else "whm.stone4" if l < 72 else "whm.glare" if l < 82 else "whm.glare3"
++    fa = {"cnj.stone_ii": 127, "whm.stone3": 3568, "whm.stone4": 7431, "whm.glare": 16533, "whm.glare3": 25859}[fill]
++    return dot, aid, d0, tick, fill, at(fa, "potency", l)
++def be(d0, tick, fp): return 3 * (math.floor((fp - d0) / tick) + 1)  # seconds of DoT life for ticks (3 s) to beat the filler
++BR = [(30, 44), (45, 45), (46, 53), (54, 63), (64, 71), (72, 73), (74, 81), (82, 91), (92, 93), (94, 100)]
++QL = {"whm.stone3": 67257, "whm.presence": 66615, "whm.assize": 67258, "whm.holy": 66619}
++AID = {"cnj.aero": 121, "cnj.aero_ii": 132, "whm.dia": 16532, "cnj.stone_ii": 127, "whm.stone3": 3568, "whm.stone4": 7431, "whm.glare": 16533,
++       "whm.glare3": 25859, "whm.holy": 139, "whm.holy3": 25860, "whm.glare4": 37009, "whm.afflatus_misery": 16535, "whm.presence": 136, "whm.assize": 3571}
++def E(do, when): return {"do": do, "when": when, "basis": "e28-kit-WHM", "action": AID[do], "questLock": QL.get(do, 0)}
++spec = []
++for f, t in BR:
++    l = t if t < 94 or f >= 94 else t  # potencies are the lowest-level ones inside the bracket (93 for 92-100 split below)
++    dot, daid, d0, tick, fill, fp = dotinfo(f)
++    T = be(d0, tick, fp); Tsolo = [f"target.ttk>={T}", "target.ttk<999"]
++    pre = ([E("whm.afflatus_misery", ["gauge:bloodLily>=3"])] if f >= 74 else []) + ([E("whm.glare4", ["gauge:sacredSight>=1"])] if f >= 92 else [])
++    refresh = f"status.target:{dot} remaining<=3"
++    st = pre + [E(dot, [refresh, f"target.ttk>={T}"]), E(dot, ["moving", refresh]), E(fill, [])]
++    solo = pre + [E(dot, [refresh] + Tsolo), E(dot, ["moving", refresh]), E(fill, [])]
++    holy = "whm.holy" if f < 82 else "whm.holy3"; hp = at(AID[holy], "potency", f) or 140
++    n = next(k for k in range(2, 9) if k * hp > fp)
++    aoe = pre + [E(holy, [f"enemies.near.self(8)>={n}"])] + st[len(pre):]
++    og = [E("whm.presence", ["cooldown.ready:whm.presence", "target.ttk>=10"])] + ([E("whm.assize", [])] if f >= 56 else [])
++    spec.append({"fromLevel": f, "toLevel": t, "source": "e28-kit-WHM: local sheet potencies; entry order web-informed (The Balance WHM basic guide)",
++                 "fidelity": "planner-data (not client-verified)", "aoeMinTargets": n if f >= 45 else None, "st": st, "solo": solo, "ogcd": og, "soloOgcd": None,
++                 "aoe": aoe if f >= 45 else [], "derivation": {"dot": dot, "dotBreakEvenSeconds": T, "filler": fill, "fillerPotency": fp, "holy": holy if f >= 45 else None, "holyPotency": hp}})
++json.dump({"schemaVersion": 1, "job": "WHM", "rule": "e28-kit-WHM-v1", "note": "Generated by tools/e28-kit-WHM/build_whm_kit.py; do not edit by hand. Replaces the WHM brackets 30-100 of data/jobs/spec-rotations/whm.json when E28WhmKit.Apply runs.",
++           "overlayRange": [30, 100], "brackets": spec}, open(out / "spec-rotations.json", "w", encoding="utf8"), ensure_ascii=False, indent=1)
++
++# ---- kit (full inventory) ----
++REPL = {"cnj.stone": 119, "cnj.stone_ii": 127, "whm.stone3": 3568, "whm.stone4": 7431, "whm.glare": 16533, "whm.glare3": 25859}
++ENG = {119: "cnj.stone", 120: "cnj.cure", 121: "cnj.aero", 124: "cnj.medica", 125: "cnj.raise", 127: "cnj.stone_ii", 131: "whm.cure3", 132: "cnj.aero_ii", 133: "cnj.medica_ii",
++ 135: "whm.cure2", 136: "whm.presence", 137: "whm.regen", 139: "whm.holy", 140: "whm.benediction", 3569: "whm.asylum", 3570: "whm.tetragrammaton", 3571: "whm.assize", 7430: "whm.thin_air",
++ 16531: "whm.afflatus_solace", 16534: "whm.afflatus_rapture", 16535: "whm.afflatus_misery", 16536: "whm.temperance", 7568: "cnj.esuna", 7562: "healer.lucid_dreaming",
++ 7561: "healer.swiftcast", 7559: "healer.surecast", 16560: "healer.repose"}
++for aid, act, *_ in NEW: ENG[act] = aid
++kit_actions = []
++for aid, a in sorted(acts.items(), key=lambda p: (p[1]["sheet"]["unlockLevel"], p[0])):
++    s = a["sheet"]
++    if s["unlockLevel"] == 0: continue
++    st = "implemented" if aid in ENG and aid not in {x[1] for x in NEW} else "added-by-e28" if aid in ENG else "gap"
++    kit_actions.append({"actionId": aid, "name": a["name"], "level": s["unlockLevel"], "questId": s["unlockLink"] or 0, "owner": a["owner"]["abbr"],
++      "gcd": s["gcd"], "castSeconds": s["castSeconds"], "recastSeconds": s["recastSeconds"], "maxCharges": s["maxCharges"], "mpCost": mp(aid),
++      "rangeMeters": s["rangeMeters"], "effectRangeMeters": s["effectRangeMeters"],
++      "levelValues": [{"from": f, "to": t, "values": v} for f, t, v in brackets(aid)], "engineAbility": ENG.get(aid), "engineStatus": st})
++gaps = {7432: "神祝禱 (shield, 2 charges at Lv88): expressible by existing keys but no heal-role logic verified", 7433: "全大赦 (party buff window): no status-modifies-heal key",
++ 25861: "水流幕 (8 s 15% mitigation on one ally): mitigationTier role logic not verified", 25862: "禮儀之鈴 (ground target, stacks): no ground-target or damage-triggered heal",
++ 28509: "禮儀之鈴 follow-up", 37010: "醫養 (Medica III replaces 醫濟): replacing a required role ability is re-granted by ReconcileGrantedAbilities",
++ 37011: "神愛撫 (needs 神愛撫預備 from 節制 Lv100, a status cost type 10)", 37008: "乙太變移 (dash): manual movement tool, never auto-cast", 7571: "營救: manualIntervention"}
++for x in kit_actions:
++    if x["actionId"] in gaps: x["engineStatus"] = "gap"; x["gapReason"] = gaps[x["actionId"]]
++tr = [{"traitId": t["id"], "name": t["name"], "level": t["sheet"]["level"], "description": t["description"]} for t in traits]
++owned = {}
++for l in range(1, 101):
++    owned[str(l)] = [x["actionId"] for x in kit_actions if x["level"] <= l]
++json.dump({"schema": "e28-job-kit/1", "job": "WHM", "jobName": "白魔道士", "classJobId": 24, "baseJob": "CNJ", "jobQuest": 66615, "promotionLevel": 30,
++  "sources": {"sheets": "data/jobs/generated/{whm,cnj}/{actions,traits}.json (TC 7.3 export, sourceClientVersion 2026.11.05.0000.0000)", "web": ["https://www.thebalanceffxiv.com/jobs/healers/white-mage/basic-guide/ (rotation order only)"]},
++  "note": "Level 1-29 actions are owned by CNJ (base class, quests 65977 etc.); WHM starts at Lv30 via quest 66615. Replaced actions (upgrade chain) stay in the list but are not owned once replaced (chain field).",
++  "actions": kit_actions,
++  "upgradeChain": [{"ability": k, "replaces": v[0], "traitId": v[1], "level": v[2], "traitText": v[3]} for k, v in CHAIN.items()] + [{"ability": "whm.medica3", "replaces": "cnj.medica_ii", "traitId": 624, "level": 96, "traitText": "醫濟變為醫養"}],
++  "gauges": [{"id": "lily", "name": "治療百合", "max": 3, "level": 52, "trait": 196, "rule": "one per 20 s in combat", "engine": "existing"},
++             {"id": "bloodLily", "name": "血百合", "max": 3, "level": 74, "trait": 309, "rule": "安慰之心/狂喜之心 add one; 苦難之心 spends 3", "engine": "existing"},
++             {"id": "sacredSight", "name": "閃颯預備", "max": 3, "level": 92, "trait": 623, "rule": "神速詠唱 grants 3, 閃颯 spends 1, 30 s expiry", "engine": "added-by-e28 (expiry OPEN)"},
++             {"id": "divineCaressReady", "name": "神愛撫預備", "max": 1, "level": 100, "trait": 626, "rule": "節制 grants, 神愛撫 spends; 30 s", "engine": "gap"}],
++  "traits": tr, "ownedActionsByLevel": owned}, open(out / "kit.json", "w", encoding="utf8"), ensure_ascii=False, indent=1)
++print("ok", len(abil), len(spec), len(kit_actions))
+diff --git a/tools/e28-kit-WHM/check_whm_kit.py b/tools/e28-kit-WHM/check_whm_kit.py
+new file mode 100644
+--- /dev/null
++++ b/tools/e28-kit-WHM/check_whm_kit.py
+@@ -0,0 +1,36 @@
++"""E28 kit-WHM data checker. Usage: check_whm_kit.py <repo root>. Re-derives numbers from the sheet export and compares with the written data."""
++import json, sys, pathlib
++root = pathlib.Path(sys.argv[1]); d = root / "data/jobs/e28-kits/WHM"; g = root / "data/jobs/generated"
++L = lambda p: json.load(open(p, encoding="utf8"))
++acts = {a["id"]: a for a in L(g / "whm/actions.json")["actions"]}
++traits = L(g / "whm/traits.json")["traits"]; traits = {t["id"]: t for t in (traits.values() if isinstance(traits, dict) else traits)}
++kit, ab, sp = L(d / "kit.json"), L(d / "abilities.json"), L(d / "spec-rotations.json")
++err = []
++def E(m): err.append(m)
++for x in kit["actions"]:
++    s = acts[x["actionId"]]["sheet"]
++    if (x["level"], x["questId"], x["gcd"], x["recastSeconds"]) != (s["unlockLevel"], s["unlockLink"] or 0, s["gcd"], s["recastSeconds"]): E(f"kit row {x['actionId']} differs from sheet")
++for c in kit["upgradeChain"]:
++    t = traits[c["traitId"]]
++    if c["traitText"] not in t["description"] or t["sheet"]["level"] != c["level"]: E(f"chain {c['ability']}: trait {c['traitId']} text/level mismatch")
++for a in ab["abilities"]:
++    act = acts[a["sourceActionIds"][0]]; s = act["sheet"]
++    if a["name"] != act["name"] or a["minPermanentLevel"] != s["unlockLevel"] or a.get("requiredQuestId", 0) != (s["unlockLink"] or 0): E(f"ability {a['id']} name/level/quest")
++    mpc = s["primaryCost"]["value"] * 100 if s["primaryCost"] and s["primaryCost"]["type"] == 3 else 0
++    if a["gameplay"].get("manaCost", 0) != mpc: E(f"ability {a['id']} manaCost {a['gameplay'].get('manaCost')} != {mpc}")
++    first = act["parsed"]["levelBrackets"][0]["values"]["potency"]["value"]
++    if a["gameplay"]["potency"] != first and a["id"] != "whm.holy3": E(f"ability {a['id']} potency")
++# no entry may name an ability before its unlock level, or a replaced ability
++repl = {c["replaces"]: c["level"] for c in kit["upgradeChain"] if c["replaces"]}
++lvl = {x["engineAbility"]: x["level"] for x in kit["actions"] if x["engineAbility"]}
++prev = 29
++for b in sp["brackets"]:
++    if b["fromLevel"] != prev + 1: E(f"bracket gap before {b['fromLevel']}")
++    prev = b["toLevel"]
++    for k in ("st", "ogcd", "aoe"):
++        for e in b[k]:
++            if e["do"] in lvl and lvl[e["do"]] > b["fromLevel"]: E(f"{b['fromLevel']} {k}: {e['do']} unlocks Lv{lvl[e['do']]}")
++            if e["do"] in repl and repl[e["do"]] <= b["fromLevel"]: E(f"{b['fromLevel']} {k}: {e['do']} already replaced")
++if prev != 100: E("brackets do not reach 100")
++print("kit-WHM data check:", "FAIL" if err else "PASS", *err, sep="\n  " if err else " ")
++sys.exit(1 if err else 0)

@@ -1,0 +1,2387 @@
+{
+ "schemaVersion": 1,
+ "job": "SAM",
+ "rule": "e28-kit-sam-v1",
+ "note": "Built by tools/e28_kits/build_sam_kit.py; brackets start at the SAM start level 50.",
+ "brackets": [
+  {
+   "fromLevel": 50,
+   "toLevel": 59,
+   "source": "ordering web-informed (data/jobs/rotations/sam.json S4-S7); ids/gauges/statuses/recasts from local sheets",
+   "fidelity": "simulated (SamuraiGauges.cs: 閃, 劍氣, 劍壓, 明鏡止水, 燕回返預備)",
+   "fidelityGaps": [
+    "no positional steering",
+    "no downtime 默想",
+    "no crit model"
+   ],
+   "aoeMinTargets": 3,
+   "st": [
+    {
+     "do": "sam.midare_setsugekka",
+     "when": [
+      "gauge:sen==3"
+     ],
+     "basis": "sourced",
+     "action": 7487,
+     "questLock": 0
+    },
+    {
+     "do": "sam.higanbana",
+     "when": [
+      "gauge:sen==1",
+      "target.boss",
+      "target.ttk>=20",
+      "status.target:sam.higanbana remaining<=3s"
+     ],
+     "basis": "sourced",
+     "action": 7489,
+     "questLock": 0
+    },
+    {
+     "do": "sam.gekko",
+     "when": [
+      "status.self:sam.meikyo present",
+      "gauge:getsu==0"
+     ],
+     "basis": "sourced",
+     "action": 7481,
+     "questLock": 0
+    },
+    {
+     "do": "sam.kasha",
+     "when": [
+      "status.self:sam.meikyo present",
+      "gauge:ka==0"
+     ],
+     "basis": "sourced",
+     "action": 7482,
+     "questLock": 0
+    },
+    {
+     "do": "sam.yukikaze",
+     "when": [
+      "status.self:sam.meikyo present",
+      "gauge:setsu==0"
+     ],
+     "basis": "sourced",
+     "action": 7480,
+     "questLock": 0
+    },
+    {
+     "do": "sam.gekko",
+     "when": [
+      "combo.last:sam.jinpu"
+     ],
+     "basis": "sourced",
+     "action": 7481,
+     "questLock": 0
+    },
+    {
+     "do": "sam.kasha",
+     "when": [
+      "combo.last:sam.shifu"
+     ],
+     "basis": "sourced",
+     "action": 7482,
+     "questLock": 0
+    },
+    {
+     "do": "sam.jinpu",
+     "when": [
+      "combo.last:sam.hakaze",
+      "gauge:getsu==0"
+     ],
+     "basis": "sourced",
+     "action": 7478,
+     "questLock": 0
+    },
+    {
+     "do": "sam.shifu",
+     "when": [
+      "combo.last:sam.hakaze",
+      "gauge:ka==0"
+     ],
+     "basis": "sourced",
+     "action": 7479,
+     "questLock": 0
+    },
+    {
+     "do": "sam.yukikaze",
+     "when": [
+      "combo.last:sam.hakaze",
+      "gauge:setsu==0"
+     ],
+     "basis": "sourced",
+     "action": 7480,
+     "questLock": 0
+    },
+    {
+     "do": "sam.jinpu",
+     "when": [
+      "combo.last:sam.hakaze"
+     ],
+     "basis": "sourced",
+     "action": 7478,
+     "questLock": 0
+    },
+    {
+     "do": "sam.jinpu",
+     "when": [
+      "combo.last:sam.gyofu",
+      "gauge:getsu==0"
+     ],
+     "basis": "sourced",
+     "action": 7478,
+     "questLock": 0
+    },
+    {
+     "do": "sam.shifu",
+     "when": [
+      "combo.last:sam.gyofu",
+      "gauge:ka==0"
+     ],
+     "basis": "sourced",
+     "action": 7479,
+     "questLock": 0
+    },
+    {
+     "do": "sam.yukikaze",
+     "when": [
+      "combo.last:sam.gyofu",
+      "gauge:setsu==0"
+     ],
+     "basis": "sourced",
+     "action": 7480,
+     "questLock": 0
+    },
+    {
+     "do": "sam.jinpu",
+     "when": [
+      "combo.last:sam.gyofu"
+     ],
+     "basis": "sourced",
+     "action": 7478,
+     "questLock": 0
+    },
+    {
+     "do": "sam.hakaze",
+     "when": [],
+     "basis": "sourced",
+     "action": 7477,
+     "questLock": 0
+    },
+    {
+     "do": "sam.enpi",
+     "when": [],
+     "basis": "derived",
+     "action": 7486,
+     "questLock": 0
+    }
+   ],
+   "solo": null,
+   "ogcd": [
+    {
+     "do": "sam.meikyo_shisui",
+     "when": [
+      "status.self:sam.meikyo absent",
+      "gauge:sen==0"
+     ],
+     "basis": "sourced",
+     "action": 7499,
+     "questLock": 0
+    },
+    {
+     "do": "sam.shinten",
+     "when": [
+      "gauge:kenki>=25"
+     ],
+     "basis": "derived",
+     "action": 7490,
+     "questLock": 0
+    }
+   ],
+   "soloOgcd": null,
+   "aoe": [
+    {
+     "do": "sam.tenka_goken",
+     "when": [
+      "gauge:sen==2"
+     ],
+     "basis": "sourced",
+     "action": 7488,
+     "questLock": 0
+    },
+    {
+     "do": "sam.mangetsu",
+     "when": [
+      "combo.last:sam.fuga",
+      "gauge:getsu==0"
+     ],
+     "basis": "sourced",
+     "action": 7484,
+     "questLock": 0
+    },
+    {
+     "do": "sam.oka",
+     "when": [
+      "combo.last:sam.fuga",
+      "gauge:ka==0"
+     ],
+     "basis": "sourced",
+     "action": 7485,
+     "questLock": 0
+    },
+    {
+     "do": "sam.mangetsu",
+     "when": [
+      "combo.last:sam.fuga"
+     ],
+     "basis": "sourced",
+     "action": 7484,
+     "questLock": 0
+    },
+    {
+     "do": "sam.mangetsu",
+     "when": [
+      "combo.last:sam.fuko",
+      "gauge:getsu==0"
+     ],
+     "basis": "sourced",
+     "action": 7484,
+     "questLock": 0
+    },
+    {
+     "do": "sam.oka",
+     "when": [
+      "combo.last:sam.fuko",
+      "gauge:ka==0"
+     ],
+     "basis": "sourced",
+     "action": 7485,
+     "questLock": 0
+    },
+    {
+     "do": "sam.mangetsu",
+     "when": [
+      "combo.last:sam.fuko"
+     ],
+     "basis": "sourced",
+     "action": 7484,
+     "questLock": 0
+    },
+    {
+     "do": "sam.fuga",
+     "when": [],
+     "basis": "sourced",
+     "action": 7483,
+     "questLock": 0
+    }
+   ],
+   "oracle": {
+    "level": 56,
+    "opener": [
+     "刃風",
+     "明鏡止水",
+     "月光",
+     "彼岸花",
+     "月光",
+     "花車",
+     "刃風",
+     "雪風",
+     "必殺劍・震天",
+     "紛亂雪月花",
+     "刃風",
+     "陣風",
+     "月光",
+     "刃風"
+    ],
+    "openerAoe": [
+     "風雅",
+     "明鏡止水",
+     "滿月",
+     "風雅",
+     "櫻花",
+     "天下五劍",
+     "風雅",
+     "滿月",
+     "風雅",
+     "櫻花",
+     "天下五劍",
+     "風雅",
+     "滿月",
+     "必殺劍・震天"
+    ],
+    "note": "observed on the planner path by tests/Reimagined.SamKit.Checks (engineering check, not client play)"
+   }
+  },
+  {
+   "fromLevel": 60,
+   "toLevel": 69,
+   "source": "ordering web-informed (data/jobs/rotations/sam.json S4-S7); ids/gauges/statuses/recasts from local sheets",
+   "fidelity": "simulated (SamuraiGauges.cs: 閃, 劍氣, 劍壓, 明鏡止水, 燕回返預備)",
+   "fidelityGaps": [
+    "no positional steering",
+    "no downtime 默想",
+    "no crit model"
+   ],
+   "aoeMinTargets": 3,
+   "st": [
+    {
+     "do": "sam.midare_setsugekka",
+     "when": [
+      "gauge:sen==3"
+     ],
+     "basis": "sourced",
+     "action": 7487,
+     "questLock": 0
+    },
+    {
+     "do": "sam.higanbana",
+     "when": [
+      "gauge:sen==1",
+      "target.boss",
+      "target.ttk>=20",
+      "status.target:sam.higanbana remaining<=3s"
+     ],
+     "basis": "sourced",
+     "action": 7489,
+     "questLock": 0
+    },
+    {
+     "do": "sam.gekko",
+     "when": [
+      "status.self:sam.meikyo present",
+      "gauge:getsu==0"
+     ],
+     "basis": "sourced",
+     "action": 7481,
+     "questLock": 0
+    },
+    {
+     "do": "sam.kasha",
+     "when": [
+      "status.self:sam.meikyo present",
+      "gauge:ka==0"
+     ],
+     "basis": "sourced",
+     "action": 7482,
+     "questLock": 0
+    },
+    {
+     "do": "sam.yukikaze",
+     "when": [
+      "status.self:sam.meikyo present",
+      "gauge:setsu==0"
+     ],
+     "basis": "sourced",
+     "action": 7480,
+     "questLock": 0
+    },
+    {
+     "do": "sam.gekko",
+     "when": [
+      "combo.last:sam.jinpu"
+     ],
+     "basis": "sourced",
+     "action": 7481,
+     "questLock": 0
+    },
+    {
+     "do": "sam.kasha",
+     "when": [
+      "combo.last:sam.shifu"
+     ],
+     "basis": "sourced",
+     "action": 7482,
+     "questLock": 0
+    },
+    {
+     "do": "sam.jinpu",
+     "when": [
+      "combo.last:sam.hakaze",
+      "gauge:getsu==0"
+     ],
+     "basis": "sourced",
+     "action": 7478,
+     "questLock": 0
+    },
+    {
+     "do": "sam.shifu",
+     "when": [
+      "combo.last:sam.hakaze",
+      "gauge:ka==0"
+     ],
+     "basis": "sourced",
+     "action": 7479,
+     "questLock": 0
+    },
+    {
+     "do": "sam.yukikaze",
+     "when": [
+      "combo.last:sam.hakaze",
+      "gauge:setsu==0"
+     ],
+     "basis": "sourced",
+     "action": 7480,
+     "questLock": 0
+    },
+    {
+     "do": "sam.jinpu",
+     "when": [
+      "combo.last:sam.hakaze"
+     ],
+     "basis": "sourced",
+     "action": 7478,
+     "questLock": 0
+    },
+    {
+     "do": "sam.jinpu",
+     "when": [
+      "combo.last:sam.gyofu",
+      "gauge:getsu==0"
+     ],
+     "basis": "sourced",
+     "action": 7478,
+     "questLock": 0
+    },
+    {
+     "do": "sam.shifu",
+     "when": [
+      "combo.last:sam.gyofu",
+      "gauge:ka==0"
+     ],
+     "basis": "sourced",
+     "action": 7479,
+     "questLock": 0
+    },
+    {
+     "do": "sam.yukikaze",
+     "when": [
+      "combo.last:sam.gyofu",
+      "gauge:setsu==0"
+     ],
+     "basis": "sourced",
+     "action": 7480,
+     "questLock": 0
+    },
+    {
+     "do": "sam.jinpu",
+     "when": [
+      "combo.last:sam.gyofu"
+     ],
+     "basis": "sourced",
+     "action": 7478,
+     "questLock": 0
+    },
+    {
+     "do": "sam.hakaze",
+     "when": [],
+     "basis": "sourced",
+     "action": 7477,
+     "questLock": 0
+    },
+    {
+     "do": "sam.enpi",
+     "when": [],
+     "basis": "derived",
+     "action": 7486,
+     "questLock": 0
+    }
+   ],
+   "solo": null,
+   "ogcd": [
+    {
+     "do": "sam.meikyo_shisui",
+     "when": [
+      "status.self:sam.meikyo absent",
+      "gauge:sen==0"
+     ],
+     "basis": "sourced",
+     "action": 7499,
+     "questLock": 0
+    },
+    {
+     "do": "sam.ikishoten",
+     "when": [
+      "gauge:kenki<=50"
+     ],
+     "basis": "sourced",
+     "action": 16482,
+     "questLock": 0
+    },
+    {
+     "do": "sam.kyuten",
+     "when": [
+      "enemies.near.self(5)>=3",
+      "gauge:kenki>=25"
+     ],
+     "basis": "sourced",
+     "action": 7491,
+     "questLock": 0
+    },
+    {
+     "do": "sam.shinten",
+     "when": [
+      "gauge:kenki>=25"
+     ],
+     "basis": "derived",
+     "action": 7490,
+     "questLock": 0
+    }
+   ],
+   "soloOgcd": null,
+   "aoe": [
+    {
+     "do": "sam.tenka_goken",
+     "when": [
+      "gauge:sen==2"
+     ],
+     "basis": "sourced",
+     "action": 7488,
+     "questLock": 0
+    },
+    {
+     "do": "sam.mangetsu",
+     "when": [
+      "combo.last:sam.fuga",
+      "gauge:getsu==0"
+     ],
+     "basis": "sourced",
+     "action": 7484,
+     "questLock": 0
+    },
+    {
+     "do": "sam.oka",
+     "when": [
+      "combo.last:sam.fuga",
+      "gauge:ka==0"
+     ],
+     "basis": "sourced",
+     "action": 7485,
+     "questLock": 0
+    },
+    {
+     "do": "sam.mangetsu",
+     "when": [
+      "combo.last:sam.fuga"
+     ],
+     "basis": "sourced",
+     "action": 7484,
+     "questLock": 0
+    },
+    {
+     "do": "sam.mangetsu",
+     "when": [
+      "combo.last:sam.fuko",
+      "gauge:getsu==0"
+     ],
+     "basis": "sourced",
+     "action": 7484,
+     "questLock": 0
+    },
+    {
+     "do": "sam.oka",
+     "when": [
+      "combo.last:sam.fuko",
+      "gauge:ka==0"
+     ],
+     "basis": "sourced",
+     "action": 7485,
+     "questLock": 0
+    },
+    {
+     "do": "sam.mangetsu",
+     "when": [
+      "combo.last:sam.fuko"
+     ],
+     "basis": "sourced",
+     "action": 7484,
+     "questLock": 0
+    },
+    {
+     "do": "sam.fuga",
+     "when": [],
+     "basis": "sourced",
+     "action": 7483,
+     "questLock": 0
+    }
+   ],
+   "oracle": {
+    "level": 66,
+    "opener": [
+     "刃風",
+     "明鏡止水",
+     "月光",
+     "彼岸花",
+     "月光",
+     "必殺劍・震天",
+     "花車",
+     "刃風",
+     "雪風",
+     "必殺劍・震天",
+     "紛亂雪月花",
+     "刃風",
+     "陣風",
+     "月光"
+    ],
+    "openerAoe": [
+     "風雅",
+     "明鏡止水",
+     "滿月",
+     "風雅",
+     "櫻花",
+     "必殺劍・九天",
+     "天下五劍",
+     "風雅",
+     "滿月",
+     "風雅",
+     "必殺劍・九天",
+     "櫻花",
+     "天下五劍",
+     "風雅"
+    ],
+    "note": "observed on the planner path by tests/Reimagined.SamKit.Checks (engineering check, not client play)"
+   }
+  },
+  {
+   "fromLevel": 70,
+   "toLevel": 79,
+   "source": "ordering web-informed (data/jobs/rotations/sam.json S4-S7); ids/gauges/statuses/recasts from local sheets",
+   "fidelity": "simulated (SamuraiGauges.cs: 閃, 劍氣, 劍壓, 明鏡止水, 燕回返預備)",
+   "fidelityGaps": [
+    "no positional steering",
+    "no downtime 默想",
+    "no crit model"
+   ],
+   "aoeMinTargets": 3,
+   "st": [
+    {
+     "do": "sam.kaeshi_setsugekka",
+     "when": [
+      "status.self:sam.tsubame_setsugekka present"
+     ],
+     "basis": "sourced",
+     "action": 16486,
+     "questLock": 0
+    },
+    {
+     "do": "sam.midare_setsugekka",
+     "when": [
+      "gauge:sen==3"
+     ],
+     "basis": "sourced",
+     "action": 7487,
+     "questLock": 0
+    },
+    {
+     "do": "sam.higanbana",
+     "when": [
+      "gauge:sen==1",
+      "target.boss",
+      "target.ttk>=20",
+      "status.target:sam.higanbana remaining<=3s"
+     ],
+     "basis": "sourced",
+     "action": 7489,
+     "questLock": 0
+    },
+    {
+     "do": "sam.gekko",
+     "when": [
+      "status.self:sam.meikyo present",
+      "gauge:getsu==0"
+     ],
+     "basis": "sourced",
+     "action": 7481,
+     "questLock": 0
+    },
+    {
+     "do": "sam.kasha",
+     "when": [
+      "status.self:sam.meikyo present",
+      "gauge:ka==0"
+     ],
+     "basis": "sourced",
+     "action": 7482,
+     "questLock": 0
+    },
+    {
+     "do": "sam.yukikaze",
+     "when": [
+      "status.self:sam.meikyo present",
+      "gauge:setsu==0"
+     ],
+     "basis": "sourced",
+     "action": 7480,
+     "questLock": 0
+    },
+    {
+     "do": "sam.gekko",
+     "when": [
+      "combo.last:sam.jinpu"
+     ],
+     "basis": "sourced",
+     "action": 7481,
+     "questLock": 0
+    },
+    {
+     "do": "sam.kasha",
+     "when": [
+      "combo.last:sam.shifu"
+     ],
+     "basis": "sourced",
+     "action": 7482,
+     "questLock": 0
+    },
+    {
+     "do": "sam.jinpu",
+     "when": [
+      "combo.last:sam.hakaze",
+      "gauge:getsu==0"
+     ],
+     "basis": "sourced",
+     "action": 7478,
+     "questLock": 0
+    },
+    {
+     "do": "sam.shifu",
+     "when": [
+      "combo.last:sam.hakaze",
+      "gauge:ka==0"
+     ],
+     "basis": "sourced",
+     "action": 7479,
+     "questLock": 0
+    },
+    {
+     "do": "sam.yukikaze",
+     "when": [
+      "combo.last:sam.hakaze",
+      "gauge:setsu==0"
+     ],
+     "basis": "sourced",
+     "action": 7480,
+     "questLock": 0
+    },
+    {
+     "do": "sam.jinpu",
+     "when": [
+      "combo.last:sam.hakaze"
+     ],
+     "basis": "sourced",
+     "action": 7478,
+     "questLock": 0
+    },
+    {
+     "do": "sam.jinpu",
+     "when": [
+      "combo.last:sam.gyofu",
+      "gauge:getsu==0"
+     ],
+     "basis": "sourced",
+     "action": 7478,
+     "questLock": 0
+    },
+    {
+     "do": "sam.shifu",
+     "when": [
+      "combo.last:sam.gyofu",
+      "gauge:ka==0"
+     ],
+     "basis": "sourced",
+     "action": 7479,
+     "questLock": 0
+    },
+    {
+     "do": "sam.yukikaze",
+     "when": [
+      "combo.last:sam.gyofu",
+      "gauge:setsu==0"
+     ],
+     "basis": "sourced",
+     "action": 7480,
+     "questLock": 0
+    },
+    {
+     "do": "sam.jinpu",
+     "when": [
+      "combo.last:sam.gyofu"
+     ],
+     "basis": "sourced",
+     "action": 7478,
+     "questLock": 0
+    },
+    {
+     "do": "sam.hakaze",
+     "when": [],
+     "basis": "sourced",
+     "action": 7477,
+     "questLock": 0
+    },
+    {
+     "do": "sam.enpi",
+     "when": [],
+     "basis": "derived",
+     "action": 7486,
+     "questLock": 0
+    }
+   ],
+   "solo": null,
+   "ogcd": [
+    {
+     "do": "sam.meikyo_shisui",
+     "when": [
+      "status.self:sam.meikyo absent",
+      "gauge:sen==0"
+     ],
+     "basis": "sourced",
+     "action": 7499,
+     "questLock": 0
+    },
+    {
+     "do": "sam.ikishoten",
+     "when": [
+      "gauge:kenki<=50"
+     ],
+     "basis": "sourced",
+     "action": 16482,
+     "questLock": 0
+    },
+    {
+     "do": "sam.guren",
+     "when": [
+      "enemies.near.self(10)>=2",
+      "gauge:kenki>=25"
+     ],
+     "basis": "sourced",
+     "action": 7496,
+     "questLock": 68106
+    },
+    {
+     "do": "sam.senei",
+     "when": [
+      "enemies.near.self(10)<=1",
+      "gauge:kenki>=25"
+     ],
+     "basis": "sourced",
+     "action": 16481,
+     "questLock": 0
+    },
+    {
+     "do": "sam.guren",
+     "when": [
+      "level<72",
+      "gauge:kenki>=25"
+     ],
+     "basis": "sourced",
+     "action": 7496,
+     "questLock": 68106
+    },
+    {
+     "do": "sam.kyuten",
+     "when": [
+      "enemies.near.self(5)>=3",
+      "gauge:kenki>=25"
+     ],
+     "basis": "sourced",
+     "action": 7491,
+     "questLock": 0
+    },
+    {
+     "do": "sam.shinten",
+     "when": [
+      "gauge:kenki>=25",
+      "cooldown.remaining:sam.senei>=10"
+     ],
+     "basis": "derived",
+     "action": 7490,
+     "questLock": 0
+    },
+    {
+     "do": "sam.shinten",
+     "when": [
+      "gauge:kenki>=50"
+     ],
+     "basis": "derived",
+     "action": 7490,
+     "questLock": 0
+    }
+   ],
+   "soloOgcd": null,
+   "aoe": [
+    {
+     "do": "sam.kaeshi_goken",
+     "when": [
+      "status.self:sam.tsubame_goken present"
+     ],
+     "basis": "sourced",
+     "action": 16485,
+     "questLock": 0
+    },
+    {
+     "do": "sam.tenka_goken",
+     "when": [
+      "gauge:sen==2"
+     ],
+     "basis": "sourced",
+     "action": 7488,
+     "questLock": 0
+    },
+    {
+     "do": "sam.mangetsu",
+     "when": [
+      "combo.last:sam.fuga",
+      "gauge:getsu==0"
+     ],
+     "basis": "sourced",
+     "action": 7484,
+     "questLock": 0
+    },
+    {
+     "do": "sam.oka",
+     "when": [
+      "combo.last:sam.fuga",
+      "gauge:ka==0"
+     ],
+     "basis": "sourced",
+     "action": 7485,
+     "questLock": 0
+    },
+    {
+     "do": "sam.mangetsu",
+     "when": [
+      "combo.last:sam.fuga"
+     ],
+     "basis": "sourced",
+     "action": 7484,
+     "questLock": 0
+    },
+    {
+     "do": "sam.mangetsu",
+     "when": [
+      "combo.last:sam.fuko",
+      "gauge:getsu==0"
+     ],
+     "basis": "sourced",
+     "action": 7484,
+     "questLock": 0
+    },
+    {
+     "do": "sam.oka",
+     "when": [
+      "combo.last:sam.fuko",
+      "gauge:ka==0"
+     ],
+     "basis": "sourced",
+     "action": 7485,
+     "questLock": 0
+    },
+    {
+     "do": "sam.mangetsu",
+     "when": [
+      "combo.last:sam.fuko"
+     ],
+     "basis": "sourced",
+     "action": 7484,
+     "questLock": 0
+    },
+    {
+     "do": "sam.fuga",
+     "when": [],
+     "basis": "sourced",
+     "action": 7483,
+     "questLock": 0
+    }
+   ],
+   "oracle": {
+    "level": 78,
+    "opener": [
+     "刃風",
+     "意氣衝天",
+     "明鏡止水",
+     "必殺劍・閃影",
+     "月光",
+     "必殺劍・震天",
+     "彼岸花",
+     "月光",
+     "必殺劍・震天",
+     "花車",
+     "刃風",
+     "雪風",
+     "必殺劍・震天",
+     "紛亂雪月花"
+    ],
+    "openerAoe": [
+     "風雅",
+     "意氣衝天",
+     "明鏡止水",
+     "必殺劍・紅蓮",
+     "滿月",
+     "必殺劍・九天",
+     "風雅",
+     "櫻花",
+     "必殺劍・九天",
+     "天下五劍",
+     "明鏡止水",
+     "回返五劍",
+     "風雅",
+     "滿月"
+    ],
+    "note": "observed on the planner path by tests/Reimagined.SamKit.Checks (engineering check, not client play)"
+   }
+  },
+  {
+   "fromLevel": 80,
+   "toLevel": 89,
+   "source": "ordering web-informed (data/jobs/rotations/sam.json S4-S7); ids/gauges/statuses/recasts from local sheets",
+   "fidelity": "simulated (SamuraiGauges.cs: 閃, 劍氣, 劍壓, 明鏡止水, 燕回返預備)",
+   "fidelityGaps": [
+    "no positional steering",
+    "no downtime 默想",
+    "no crit model"
+   ],
+   "aoeMinTargets": 3,
+   "st": [
+    {
+     "do": "sam.kaeshi_setsugekka",
+     "when": [
+      "status.self:sam.tsubame_setsugekka present"
+     ],
+     "basis": "sourced",
+     "action": 16486,
+     "questLock": 0
+    },
+    {
+     "do": "sam.midare_setsugekka",
+     "when": [
+      "gauge:sen==3"
+     ],
+     "basis": "sourced",
+     "action": 7487,
+     "questLock": 0
+    },
+    {
+     "do": "sam.higanbana",
+     "when": [
+      "gauge:sen==1",
+      "target.boss",
+      "target.ttk>=20",
+      "status.target:sam.higanbana remaining<=3s"
+     ],
+     "basis": "sourced",
+     "action": 7489,
+     "questLock": 0
+    },
+    {
+     "do": "sam.gekko",
+     "when": [
+      "status.self:sam.meikyo present",
+      "gauge:getsu==0"
+     ],
+     "basis": "sourced",
+     "action": 7481,
+     "questLock": 0
+    },
+    {
+     "do": "sam.kasha",
+     "when": [
+      "status.self:sam.meikyo present",
+      "gauge:ka==0"
+     ],
+     "basis": "sourced",
+     "action": 7482,
+     "questLock": 0
+    },
+    {
+     "do": "sam.yukikaze",
+     "when": [
+      "status.self:sam.meikyo present",
+      "gauge:setsu==0"
+     ],
+     "basis": "sourced",
+     "action": 7480,
+     "questLock": 0
+    },
+    {
+     "do": "sam.gekko",
+     "when": [
+      "combo.last:sam.jinpu"
+     ],
+     "basis": "sourced",
+     "action": 7481,
+     "questLock": 0
+    },
+    {
+     "do": "sam.kasha",
+     "when": [
+      "combo.last:sam.shifu"
+     ],
+     "basis": "sourced",
+     "action": 7482,
+     "questLock": 0
+    },
+    {
+     "do": "sam.jinpu",
+     "when": [
+      "combo.last:sam.hakaze",
+      "gauge:getsu==0"
+     ],
+     "basis": "sourced",
+     "action": 7478,
+     "questLock": 0
+    },
+    {
+     "do": "sam.shifu",
+     "when": [
+      "combo.last:sam.hakaze",
+      "gauge:ka==0"
+     ],
+     "basis": "sourced",
+     "action": 7479,
+     "questLock": 0
+    },
+    {
+     "do": "sam.yukikaze",
+     "when": [
+      "combo.last:sam.hakaze",
+      "gauge:setsu==0"
+     ],
+     "basis": "sourced",
+     "action": 7480,
+     "questLock": 0
+    },
+    {
+     "do": "sam.jinpu",
+     "when": [
+      "combo.last:sam.hakaze"
+     ],
+     "basis": "sourced",
+     "action": 7478,
+     "questLock": 0
+    },
+    {
+     "do": "sam.jinpu",
+     "when": [
+      "combo.last:sam.gyofu",
+      "gauge:getsu==0"
+     ],
+     "basis": "sourced",
+     "action": 7478,
+     "questLock": 0
+    },
+    {
+     "do": "sam.shifu",
+     "when": [
+      "combo.last:sam.gyofu",
+      "gauge:ka==0"
+     ],
+     "basis": "sourced",
+     "action": 7479,
+     "questLock": 0
+    },
+    {
+     "do": "sam.yukikaze",
+     "when": [
+      "combo.last:sam.gyofu",
+      "gauge:setsu==0"
+     ],
+     "basis": "sourced",
+     "action": 7480,
+     "questLock": 0
+    },
+    {
+     "do": "sam.jinpu",
+     "when": [
+      "combo.last:sam.gyofu"
+     ],
+     "basis": "sourced",
+     "action": 7478,
+     "questLock": 0
+    },
+    {
+     "do": "sam.hakaze",
+     "when": [],
+     "basis": "sourced",
+     "action": 7477,
+     "questLock": 0
+    },
+    {
+     "do": "sam.enpi",
+     "when": [],
+     "basis": "derived",
+     "action": 7486,
+     "questLock": 0
+    }
+   ],
+   "solo": null,
+   "ogcd": [
+    {
+     "do": "sam.meikyo_shisui",
+     "when": [
+      "status.self:sam.meikyo absent",
+      "gauge:sen==0"
+     ],
+     "basis": "sourced",
+     "action": 7499,
+     "questLock": 0
+    },
+    {
+     "do": "sam.ikishoten",
+     "when": [
+      "gauge:kenki<=50"
+     ],
+     "basis": "sourced",
+     "action": 16482,
+     "questLock": 0
+    },
+    {
+     "do": "sam.shoha",
+     "when": [
+      "gauge:meditation>=3"
+     ],
+     "basis": "sourced",
+     "action": 16487,
+     "questLock": 0
+    },
+    {
+     "do": "sam.guren",
+     "when": [
+      "enemies.near.self(10)>=2",
+      "gauge:kenki>=25"
+     ],
+     "basis": "sourced",
+     "action": 7496,
+     "questLock": 68106
+    },
+    {
+     "do": "sam.senei",
+     "when": [
+      "enemies.near.self(10)<=1",
+      "gauge:kenki>=25"
+     ],
+     "basis": "sourced",
+     "action": 16481,
+     "questLock": 0
+    },
+    {
+     "do": "sam.guren",
+     "when": [
+      "level<72",
+      "gauge:kenki>=25"
+     ],
+     "basis": "sourced",
+     "action": 7496,
+     "questLock": 68106
+    },
+    {
+     "do": "sam.kyuten",
+     "when": [
+      "enemies.near.self(5)>=3",
+      "gauge:kenki>=25"
+     ],
+     "basis": "sourced",
+     "action": 7491,
+     "questLock": 0
+    },
+    {
+     "do": "sam.shinten",
+     "when": [
+      "gauge:kenki>=25",
+      "cooldown.remaining:sam.senei>=10"
+     ],
+     "basis": "derived",
+     "action": 7490,
+     "questLock": 0
+    },
+    {
+     "do": "sam.shinten",
+     "when": [
+      "gauge:kenki>=50"
+     ],
+     "basis": "derived",
+     "action": 7490,
+     "questLock": 0
+    }
+   ],
+   "soloOgcd": null,
+   "aoe": [
+    {
+     "do": "sam.kaeshi_goken",
+     "when": [
+      "status.self:sam.tsubame_goken present"
+     ],
+     "basis": "sourced",
+     "action": 16485,
+     "questLock": 0
+    },
+    {
+     "do": "sam.tenka_goken",
+     "when": [
+      "gauge:sen==2"
+     ],
+     "basis": "sourced",
+     "action": 7488,
+     "questLock": 0
+    },
+    {
+     "do": "sam.mangetsu",
+     "when": [
+      "combo.last:sam.fuga",
+      "gauge:getsu==0"
+     ],
+     "basis": "sourced",
+     "action": 7484,
+     "questLock": 0
+    },
+    {
+     "do": "sam.oka",
+     "when": [
+      "combo.last:sam.fuga",
+      "gauge:ka==0"
+     ],
+     "basis": "sourced",
+     "action": 7485,
+     "questLock": 0
+    },
+    {
+     "do": "sam.mangetsu",
+     "when": [
+      "combo.last:sam.fuga"
+     ],
+     "basis": "sourced",
+     "action": 7484,
+     "questLock": 0
+    },
+    {
+     "do": "sam.mangetsu",
+     "when": [
+      "combo.last:sam.fuko",
+      "gauge:getsu==0"
+     ],
+     "basis": "sourced",
+     "action": 7484,
+     "questLock": 0
+    },
+    {
+     "do": "sam.oka",
+     "when": [
+      "combo.last:sam.fuko",
+      "gauge:ka==0"
+     ],
+     "basis": "sourced",
+     "action": 7485,
+     "questLock": 0
+    },
+    {
+     "do": "sam.mangetsu",
+     "when": [
+      "combo.last:sam.fuko"
+     ],
+     "basis": "sourced",
+     "action": 7484,
+     "questLock": 0
+    },
+    {
+     "do": "sam.fuko",
+     "when": [],
+     "basis": "sourced",
+     "action": 25780,
+     "questLock": 0
+    },
+    {
+     "do": "sam.fuga",
+     "when": [],
+     "basis": "sourced",
+     "action": 7483,
+     "questLock": 0
+    }
+   ],
+   "oracle": {
+    "level": 84,
+    "opener": [
+     "刃風",
+     "意氣衝天",
+     "明鏡止水",
+     "必殺劍・閃影",
+     "月光",
+     "必殺劍・震天",
+     "彼岸花",
+     "月光",
+     "必殺劍・震天",
+     "花車",
+     "刃風",
+     "雪風",
+     "必殺劍・震天",
+     "紛亂雪月花"
+    ],
+    "openerAoe": [
+     "風雅",
+     "意氣衝天",
+     "明鏡止水",
+     "必殺劍・紅蓮",
+     "滿月",
+     "必殺劍・九天",
+     "風雅",
+     "櫻花",
+     "必殺劍・九天",
+     "天下五劍",
+     "明鏡止水",
+     "回返五劍",
+     "風雅",
+     "滿月"
+    ],
+    "note": "observed on the planner path by tests/Reimagined.SamKit.Checks (engineering check, not client play)"
+   }
+  },
+  {
+   "fromLevel": 90,
+   "toLevel": 99,
+   "source": "ordering web-informed (data/jobs/rotations/sam.json S4-S7); ids/gauges/statuses/recasts from local sheets",
+   "fidelity": "simulated (SamuraiGauges.cs: 閃, 劍氣, 劍壓, 明鏡止水, 燕回返預備)",
+   "fidelityGaps": [
+    "no positional steering",
+    "no downtime 默想",
+    "no crit model"
+   ],
+   "aoeMinTargets": 3,
+   "st": [
+    {
+     "do": "sam.kaeshi_namikiri",
+     "when": [
+      "status.self:sam.kaeshi_namikiri_ready present"
+     ],
+     "basis": "sourced",
+     "action": 25782,
+     "questLock": 0
+    },
+    {
+     "do": "sam.ogi_namikiri",
+     "when": [
+      "status.self:sam.ogi_ready present"
+     ],
+     "basis": "sourced",
+     "action": 25781,
+     "questLock": 0
+    },
+    {
+     "do": "sam.kaeshi_setsugekka",
+     "when": [
+      "status.self:sam.tsubame_setsugekka present"
+     ],
+     "basis": "sourced",
+     "action": 16486,
+     "questLock": 0
+    },
+    {
+     "do": "sam.midare_setsugekka",
+     "when": [
+      "gauge:sen==3"
+     ],
+     "basis": "sourced",
+     "action": 7487,
+     "questLock": 0
+    },
+    {
+     "do": "sam.higanbana",
+     "when": [
+      "gauge:sen==1",
+      "target.boss",
+      "target.ttk>=20",
+      "status.target:sam.higanbana remaining<=3s"
+     ],
+     "basis": "sourced",
+     "action": 7489,
+     "questLock": 0
+    },
+    {
+     "do": "sam.gekko",
+     "when": [
+      "status.self:sam.meikyo present",
+      "gauge:getsu==0"
+     ],
+     "basis": "sourced",
+     "action": 7481,
+     "questLock": 0
+    },
+    {
+     "do": "sam.kasha",
+     "when": [
+      "status.self:sam.meikyo present",
+      "gauge:ka==0"
+     ],
+     "basis": "sourced",
+     "action": 7482,
+     "questLock": 0
+    },
+    {
+     "do": "sam.yukikaze",
+     "when": [
+      "status.self:sam.meikyo present",
+      "gauge:setsu==0"
+     ],
+     "basis": "sourced",
+     "action": 7480,
+     "questLock": 0
+    },
+    {
+     "do": "sam.gekko",
+     "when": [
+      "combo.last:sam.jinpu"
+     ],
+     "basis": "sourced",
+     "action": 7481,
+     "questLock": 0
+    },
+    {
+     "do": "sam.kasha",
+     "when": [
+      "combo.last:sam.shifu"
+     ],
+     "basis": "sourced",
+     "action": 7482,
+     "questLock": 0
+    },
+    {
+     "do": "sam.jinpu",
+     "when": [
+      "combo.last:sam.hakaze",
+      "gauge:getsu==0"
+     ],
+     "basis": "sourced",
+     "action": 7478,
+     "questLock": 0
+    },
+    {
+     "do": "sam.shifu",
+     "when": [
+      "combo.last:sam.hakaze",
+      "gauge:ka==0"
+     ],
+     "basis": "sourced",
+     "action": 7479,
+     "questLock": 0
+    },
+    {
+     "do": "sam.yukikaze",
+     "when": [
+      "combo.last:sam.hakaze",
+      "gauge:setsu==0"
+     ],
+     "basis": "sourced",
+     "action": 7480,
+     "questLock": 0
+    },
+    {
+     "do": "sam.jinpu",
+     "when": [
+      "combo.last:sam.hakaze"
+     ],
+     "basis": "sourced",
+     "action": 7478,
+     "questLock": 0
+    },
+    {
+     "do": "sam.jinpu",
+     "when": [
+      "combo.last:sam.gyofu",
+      "gauge:getsu==0"
+     ],
+     "basis": "sourced",
+     "action": 7478,
+     "questLock": 0
+    },
+    {
+     "do": "sam.shifu",
+     "when": [
+      "combo.last:sam.gyofu",
+      "gauge:ka==0"
+     ],
+     "basis": "sourced",
+     "action": 7479,
+     "questLock": 0
+    },
+    {
+     "do": "sam.yukikaze",
+     "when": [
+      "combo.last:sam.gyofu",
+      "gauge:setsu==0"
+     ],
+     "basis": "sourced",
+     "action": 7480,
+     "questLock": 0
+    },
+    {
+     "do": "sam.jinpu",
+     "when": [
+      "combo.last:sam.gyofu"
+     ],
+     "basis": "sourced",
+     "action": 7478,
+     "questLock": 0
+    },
+    {
+     "do": "sam.gyofu",
+     "when": [],
+     "basis": "sourced",
+     "action": 36963,
+     "questLock": 0
+    },
+    {
+     "do": "sam.hakaze",
+     "when": [],
+     "basis": "sourced",
+     "action": 7477,
+     "questLock": 0
+    },
+    {
+     "do": "sam.enpi",
+     "when": [],
+     "basis": "derived",
+     "action": 7486,
+     "questLock": 0
+    }
+   ],
+   "solo": null,
+   "ogcd": [
+    {
+     "do": "sam.meikyo_shisui",
+     "when": [
+      "status.self:sam.meikyo absent",
+      "gauge:sen==0"
+     ],
+     "basis": "sourced",
+     "action": 7499,
+     "questLock": 0
+    },
+    {
+     "do": "sam.ikishoten",
+     "when": [
+      "gauge:kenki<=50"
+     ],
+     "basis": "sourced",
+     "action": 16482,
+     "questLock": 0
+    },
+    {
+     "do": "sam.shoha",
+     "when": [
+      "gauge:meditation>=3"
+     ],
+     "basis": "sourced",
+     "action": 16487,
+     "questLock": 0
+    },
+    {
+     "do": "sam.zanshin",
+     "when": [
+      "status.self:sam.zanshin_ready present",
+      "gauge:kenki>=50"
+     ],
+     "basis": "sourced",
+     "action": 36964,
+     "questLock": 0
+    },
+    {
+     "do": "sam.guren",
+     "when": [
+      "enemies.near.self(10)>=2",
+      "gauge:kenki>=25"
+     ],
+     "basis": "sourced",
+     "action": 7496,
+     "questLock": 68106
+    },
+    {
+     "do": "sam.senei",
+     "when": [
+      "enemies.near.self(10)<=1",
+      "gauge:kenki>=25"
+     ],
+     "basis": "sourced",
+     "action": 16481,
+     "questLock": 0
+    },
+    {
+     "do": "sam.guren",
+     "when": [
+      "level<72",
+      "gauge:kenki>=25"
+     ],
+     "basis": "sourced",
+     "action": 7496,
+     "questLock": 68106
+    },
+    {
+     "do": "sam.kyuten",
+     "when": [
+      "enemies.near.self(5)>=3",
+      "gauge:kenki>=25"
+     ],
+     "basis": "sourced",
+     "action": 7491,
+     "questLock": 0
+    },
+    {
+     "do": "sam.shinten",
+     "when": [
+      "gauge:kenki>=25",
+      "cooldown.remaining:sam.senei>=10"
+     ],
+     "basis": "derived",
+     "action": 7490,
+     "questLock": 0
+    },
+    {
+     "do": "sam.shinten",
+     "when": [
+      "gauge:kenki>=50"
+     ],
+     "basis": "derived",
+     "action": 7490,
+     "questLock": 0
+    }
+   ],
+   "soloOgcd": null,
+   "aoe": [
+    {
+     "do": "sam.kaeshi_namikiri",
+     "when": [
+      "status.self:sam.kaeshi_namikiri_ready present"
+     ],
+     "basis": "sourced",
+     "action": 25782,
+     "questLock": 0
+    },
+    {
+     "do": "sam.ogi_namikiri",
+     "when": [
+      "status.self:sam.ogi_ready present"
+     ],
+     "basis": "sourced",
+     "action": 25781,
+     "questLock": 0
+    },
+    {
+     "do": "sam.kaeshi_goken",
+     "when": [
+      "status.self:sam.tsubame_goken present"
+     ],
+     "basis": "sourced",
+     "action": 16485,
+     "questLock": 0
+    },
+    {
+     "do": "sam.tenka_goken",
+     "when": [
+      "gauge:sen==2"
+     ],
+     "basis": "sourced",
+     "action": 7488,
+     "questLock": 0
+    },
+    {
+     "do": "sam.mangetsu",
+     "when": [
+      "combo.last:sam.fuga",
+      "gauge:getsu==0"
+     ],
+     "basis": "sourced",
+     "action": 7484,
+     "questLock": 0
+    },
+    {
+     "do": "sam.oka",
+     "when": [
+      "combo.last:sam.fuga",
+      "gauge:ka==0"
+     ],
+     "basis": "sourced",
+     "action": 7485,
+     "questLock": 0
+    },
+    {
+     "do": "sam.mangetsu",
+     "when": [
+      "combo.last:sam.fuga"
+     ],
+     "basis": "sourced",
+     "action": 7484,
+     "questLock": 0
+    },
+    {
+     "do": "sam.mangetsu",
+     "when": [
+      "combo.last:sam.fuko",
+      "gauge:getsu==0"
+     ],
+     "basis": "sourced",
+     "action": 7484,
+     "questLock": 0
+    },
+    {
+     "do": "sam.oka",
+     "when": [
+      "combo.last:sam.fuko",
+      "gauge:ka==0"
+     ],
+     "basis": "sourced",
+     "action": 7485,
+     "questLock": 0
+    },
+    {
+     "do": "sam.mangetsu",
+     "when": [
+      "combo.last:sam.fuko"
+     ],
+     "basis": "sourced",
+     "action": 7484,
+     "questLock": 0
+    },
+    {
+     "do": "sam.fuko",
+     "when": [],
+     "basis": "sourced",
+     "action": 25780,
+     "questLock": 0
+    },
+    {
+     "do": "sam.fuga",
+     "when": [],
+     "basis": "sourced",
+     "action": 7483,
+     "questLock": 0
+    }
+   ],
+   "oracle": {
+    "level": 96,
+    "opener": [
+     "曉風",
+     "意氣衝天",
+     "明鏡止水",
+     "殘心",
+     "奧義斬浪",
+     "回返斬浪",
+     "月光",
+     "彼岸花",
+     "月光",
+     "必殺劍・閃影",
+     "花車",
+     "曉風",
+     "雪風",
+     "必殺劍・震天"
+    ],
+    "openerAoe": [
+     "風光",
+     "意氣衝天",
+     "明鏡止水",
+     "殘心",
+     "奧義斬浪",
+     "回返斬浪",
+     "滿月",
+     "風光",
+     "必殺劍・紅蓮",
+     "櫻花",
+     "天下五劍",
+     "明鏡止水",
+     "回返五劍",
+     "風光"
+    ],
+    "note": "observed on the planner path by tests/Reimagined.SamKit.Checks (engineering check, not client play)"
+   }
+  },
+  {
+   "fromLevel": 100,
+   "toLevel": 100,
+   "source": "ordering web-informed (data/jobs/rotations/sam.json S4-S7); ids/gauges/statuses/recasts from local sheets",
+   "fidelity": "simulated (SamuraiGauges.cs: 閃, 劍氣, 劍壓, 明鏡止水, 燕回返預備)",
+   "fidelityGaps": [
+    "no positional steering",
+    "no downtime 默想",
+    "no crit model"
+   ],
+   "aoeMinTargets": 3,
+   "st": [
+    {
+     "do": "sam.kaeshi_namikiri",
+     "when": [
+      "status.self:sam.kaeshi_namikiri_ready present"
+     ],
+     "basis": "sourced",
+     "action": 25782,
+     "questLock": 0
+    },
+    {
+     "do": "sam.ogi_namikiri",
+     "when": [
+      "status.self:sam.ogi_ready present"
+     ],
+     "basis": "sourced",
+     "action": 25781,
+     "questLock": 0
+    },
+    {
+     "do": "sam.tendo_kaeshi_setsugekka",
+     "when": [
+      "status.self:sam.tsubame_tendo_setsugekka present"
+     ],
+     "basis": "sourced",
+     "action": 36968,
+     "questLock": 0
+    },
+    {
+     "do": "sam.kaeshi_setsugekka",
+     "when": [
+      "status.self:sam.tsubame_setsugekka present"
+     ],
+     "basis": "sourced",
+     "action": 16486,
+     "questLock": 0
+    },
+    {
+     "do": "sam.tendo_setsugekka",
+     "when": [
+      "gauge:sen==3",
+      "status.self:sam.tendo present"
+     ],
+     "basis": "sourced",
+     "action": 36966,
+     "questLock": 0
+    },
+    {
+     "do": "sam.midare_setsugekka",
+     "when": [
+      "gauge:sen==3"
+     ],
+     "basis": "sourced",
+     "action": 7487,
+     "questLock": 0
+    },
+    {
+     "do": "sam.higanbana",
+     "when": [
+      "gauge:sen==1",
+      "target.boss",
+      "target.ttk>=20",
+      "status.target:sam.higanbana remaining<=3s"
+     ],
+     "basis": "sourced",
+     "action": 7489,
+     "questLock": 0
+    },
+    {
+     "do": "sam.gekko",
+     "when": [
+      "status.self:sam.meikyo present",
+      "gauge:getsu==0"
+     ],
+     "basis": "sourced",
+     "action": 7481,
+     "questLock": 0
+    },
+    {
+     "do": "sam.kasha",
+     "when": [
+      "status.self:sam.meikyo present",
+      "gauge:ka==0"
+     ],
+     "basis": "sourced",
+     "action": 7482,
+     "questLock": 0
+    },
+    {
+     "do": "sam.yukikaze",
+     "when": [
+      "status.self:sam.meikyo present",
+      "gauge:setsu==0"
+     ],
+     "basis": "sourced",
+     "action": 7480,
+     "questLock": 0
+    },
+    {
+     "do": "sam.gekko",
+     "when": [
+      "combo.last:sam.jinpu"
+     ],
+     "basis": "sourced",
+     "action": 7481,
+     "questLock": 0
+    },
+    {
+     "do": "sam.kasha",
+     "when": [
+      "combo.last:sam.shifu"
+     ],
+     "basis": "sourced",
+     "action": 7482,
+     "questLock": 0
+    },
+    {
+     "do": "sam.jinpu",
+     "when": [
+      "combo.last:sam.hakaze",
+      "gauge:getsu==0"
+     ],
+     "basis": "sourced",
+     "action": 7478,
+     "questLock": 0
+    },
+    {
+     "do": "sam.shifu",
+     "when": [
+      "combo.last:sam.hakaze",
+      "gauge:ka==0"
+     ],
+     "basis": "sourced",
+     "action": 7479,
+     "questLock": 0
+    },
+    {
+     "do": "sam.yukikaze",
+     "when": [
+      "combo.last:sam.hakaze",
+      "gauge:setsu==0"
+     ],
+     "basis": "sourced",
+     "action": 7480,
+     "questLock": 0
+    },
+    {
+     "do": "sam.jinpu",
+     "when": [
+      "combo.last:sam.hakaze"
+     ],
+     "basis": "sourced",
+     "action": 7478,
+     "questLock": 0
+    },
+    {
+     "do": "sam.jinpu",
+     "when": [
+      "combo.last:sam.gyofu",
+      "gauge:getsu==0"
+     ],
+     "basis": "sourced",
+     "action": 7478,
+     "questLock": 0
+    },
+    {
+     "do": "sam.shifu",
+     "when": [
+      "combo.last:sam.gyofu",
+      "gauge:ka==0"
+     ],
+     "basis": "sourced",
+     "action": 7479,
+     "questLock": 0
+    },
+    {
+     "do": "sam.yukikaze",
+     "when": [
+      "combo.last:sam.gyofu",
+      "gauge:setsu==0"
+     ],
+     "basis": "sourced",
+     "action": 7480,
+     "questLock": 0
+    },
+    {
+     "do": "sam.jinpu",
+     "when": [
+      "combo.last:sam.gyofu"
+     ],
+     "basis": "sourced",
+     "action": 7478,
+     "questLock": 0
+    },
+    {
+     "do": "sam.gyofu",
+     "when": [],
+     "basis": "sourced",
+     "action": 36963,
+     "questLock": 0
+    },
+    {
+     "do": "sam.hakaze",
+     "when": [],
+     "basis": "sourced",
+     "action": 7477,
+     "questLock": 0
+    },
+    {
+     "do": "sam.enpi",
+     "when": [],
+     "basis": "derived",
+     "action": 7486,
+     "questLock": 0
+    }
+   ],
+   "solo": null,
+   "ogcd": [
+    {
+     "do": "sam.meikyo_shisui",
+     "when": [
+      "status.self:sam.meikyo absent",
+      "gauge:sen==0"
+     ],
+     "basis": "sourced",
+     "action": 7499,
+     "questLock": 0
+    },
+    {
+     "do": "sam.ikishoten",
+     "when": [
+      "gauge:kenki<=50"
+     ],
+     "basis": "sourced",
+     "action": 16482,
+     "questLock": 0
+    },
+    {
+     "do": "sam.shoha",
+     "when": [
+      "gauge:meditation>=3"
+     ],
+     "basis": "sourced",
+     "action": 16487,
+     "questLock": 0
+    },
+    {
+     "do": "sam.zanshin",
+     "when": [
+      "status.self:sam.zanshin_ready present",
+      "gauge:kenki>=50"
+     ],
+     "basis": "sourced",
+     "action": 36964,
+     "questLock": 0
+    },
+    {
+     "do": "sam.guren",
+     "when": [
+      "enemies.near.self(10)>=2",
+      "gauge:kenki>=25"
+     ],
+     "basis": "sourced",
+     "action": 7496,
+     "questLock": 68106
+    },
+    {
+     "do": "sam.senei",
+     "when": [
+      "enemies.near.self(10)<=1",
+      "gauge:kenki>=25"
+     ],
+     "basis": "sourced",
+     "action": 16481,
+     "questLock": 0
+    },
+    {
+     "do": "sam.guren",
+     "when": [
+      "level<72",
+      "gauge:kenki>=25"
+     ],
+     "basis": "sourced",
+     "action": 7496,
+     "questLock": 68106
+    },
+    {
+     "do": "sam.kyuten",
+     "when": [
+      "enemies.near.self(5)>=3",
+      "gauge:kenki>=25"
+     ],
+     "basis": "sourced",
+     "action": 7491,
+     "questLock": 0
+    },
+    {
+     "do": "sam.shinten",
+     "when": [
+      "gauge:kenki>=25",
+      "cooldown.remaining:sam.senei>=10"
+     ],
+     "basis": "derived",
+     "action": 7490,
+     "questLock": 0
+    },
+    {
+     "do": "sam.shinten",
+     "when": [
+      "gauge:kenki>=50"
+     ],
+     "basis": "derived",
+     "action": 7490,
+     "questLock": 0
+    }
+   ],
+   "soloOgcd": null,
+   "aoe": [
+    {
+     "do": "sam.kaeshi_namikiri",
+     "when": [
+      "status.self:sam.kaeshi_namikiri_ready present"
+     ],
+     "basis": "sourced",
+     "action": 25782,
+     "questLock": 0
+    },
+    {
+     "do": "sam.ogi_namikiri",
+     "when": [
+      "status.self:sam.ogi_ready present"
+     ],
+     "basis": "sourced",
+     "action": 25781,
+     "questLock": 0
+    },
+    {
+     "do": "sam.tendo_kaeshi_goken",
+     "when": [
+      "status.self:sam.tsubame_tendo_goken present"
+     ],
+     "basis": "sourced",
+     "action": 36967,
+     "questLock": 0
+    },
+    {
+     "do": "sam.kaeshi_goken",
+     "when": [
+      "status.self:sam.tsubame_goken present"
+     ],
+     "basis": "sourced",
+     "action": 16485,
+     "questLock": 0
+    },
+    {
+     "do": "sam.tendo_goken",
+     "when": [
+      "gauge:sen==2",
+      "status.self:sam.tendo present"
+     ],
+     "basis": "sourced",
+     "action": 36965,
+     "questLock": 0
+    },
+    {
+     "do": "sam.tenka_goken",
+     "when": [
+      "gauge:sen==2"
+     ],
+     "basis": "sourced",
+     "action": 7488,
+     "questLock": 0
+    },
+    {
+     "do": "sam.mangetsu",
+     "when": [
+      "combo.last:sam.fuga",
+      "gauge:getsu==0"
+     ],
+     "basis": "sourced",
+     "action": 7484,
+     "questLock": 0
+    },
+    {
+     "do": "sam.oka",
+     "when": [
+      "combo.last:sam.fuga",
+      "gauge:ka==0"
+     ],
+     "basis": "sourced",
+     "action": 7485,
+     "questLock": 0
+    },
+    {
+     "do": "sam.mangetsu",
+     "when": [
+      "combo.last:sam.fuga"
+     ],
+     "basis": "sourced",
+     "action": 7484,
+     "questLock": 0
+    },
+    {
+     "do": "sam.mangetsu",
+     "when": [
+      "combo.last:sam.fuko",
+      "gauge:getsu==0"
+     ],
+     "basis": "sourced",
+     "action": 7484,
+     "questLock": 0
+    },
+    {
+     "do": "sam.oka",
+     "when": [
+      "combo.last:sam.fuko",
+      "gauge:ka==0"
+     ],
+     "basis": "sourced",
+     "action": 7485,
+     "questLock": 0
+    },
+    {
+     "do": "sam.mangetsu",
+     "when": [
+      "combo.last:sam.fuko"
+     ],
+     "basis": "sourced",
+     "action": 7484,
+     "questLock": 0
+    },
+    {
+     "do": "sam.fuko",
+     "when": [],
+     "basis": "sourced",
+     "action": 25780,
+     "questLock": 0
+    },
+    {
+     "do": "sam.fuga",
+     "when": [],
+     "basis": "sourced",
+     "action": 7483,
+     "questLock": 0
+    }
+   ],
+   "oracle": {
+    "level": 100,
+    "opener": [
+     "曉風",
+     "意氣衝天",
+     "明鏡止水",
+     "殘心",
+     "奧義斬浪",
+     "回返斬浪",
+     "月光",
+     "彼岸花",
+     "月光",
+     "必殺劍・閃影",
+     "花車",
+     "曉風",
+     "雪風",
+     "必殺劍・震天"
+    ],
+    "openerAoe": [
+     "風光",
+     "意氣衝天",
+     "明鏡止水",
+     "殘心",
+     "奧義斬浪",
+     "回返斬浪",
+     "滿月",
+     "風光",
+     "必殺劍・紅蓮",
+     "櫻花",
+     "天道五劍",
+     "明鏡止水",
+     "天道回返五劍",
+     "風光"
+    ],
+    "note": "observed on the planner path by tests/Reimagined.SamKit.Checks (engineering check, not client play)"
+   }
+  }
+ ]
+}

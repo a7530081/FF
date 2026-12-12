@@ -1,0 +1,5 @@
+# HOOKS (lane xdef-ew-2). New files only; no code reads them yet.
+1. Apply order (repo root): `git apply work/e27/lanes/blk-npcs-ew/blk-npcs-ew.patch && git apply work/e27/lanes/xdef-ew-2/0001-e28-xdef-ew-2.patch`
+2. Check: `work/original-client-study/venv/Scripts/python.exe -I -B -X utf8 data/original-client/quests/e28-xdef-ew-2/check.py --root .` (0 errors expected; `test_check.py --root .` = 16 planted mistakes caught).
+3. Consumer (one line): read `data/original-client/quests/e28-xdef-ew-2/register.json`, per `quests[]` load `file` (definition) and `sceneMap` (original-client-quest-scenes/1); copy a scene map to data/original-client/quests/scenes/<id>.json only when the quest is made offerable; `order-dp` interactions are candidates, never pins.
+4. Offering: nothing here registers or enables a quest (registered/enabled/live false). Tokens are the e25d vocabulary (eobj-interact, event-enemies, instance-duty, emote, quest-battle); served set today = cutscene, guild-join, hand-over, scene-zone-move.

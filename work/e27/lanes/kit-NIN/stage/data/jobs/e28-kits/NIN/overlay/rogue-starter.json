@@ -1,0 +1,1566 @@
+{
+ "schemaVersion": 1,
+ "sourceClientVersion": "2026.11.05.0000.0000",
+ "reference": "https://www.ffxiv.com.tw/web/intro/guide/battle/ninja/",
+ "scope": "TC ClassJob 29 (ROG) and 30 (NIN), Lv1-100. E28 kit-NIN overlay (data/jobs/e28-kits/NIN/build_kit.py): every value from data/jobs/generated/{rog,nin} and the TC Status/Quest sheets; ninjutsu are one GCD each (mudra presses folded in).",
+ "jobs": [
+  {
+   "id": "ROG",
+   "name": "雙劍士",
+   "partyRole": "damage",
+   "sourceClassJobId": 29,
+   "progressionTrackId": "ROG",
+   "companionWeaponId": "item.7952",
+   "requiredRoleAbilityIds": [
+    "melee.second_wind",
+    "melee.leg_sweep"
+   ],
+   "allowedSkillIds": [
+    "rog.spinning_edge",
+    "rog.gust_slash",
+    "rog.throwing_dagger",
+    "rog.mug",
+    "rog.trick_attack",
+    "rog.aeolian_edge",
+    "rog.death_blossom",
+    "melee.second_wind",
+    "melee.leg_sweep"
+   ]
+  },
+  {
+   "id": "NIN",
+   "name": "忍者",
+   "partyRole": "damage",
+   "baseJobId": "ROG",
+   "progressionTrackId": "ROG",
+   "sourceClassJobId": 30,
+   "promotionLevel": 30,
+   "requiredUnlocks": [
+    "jobquest.65748"
+   ],
+   "requiredRoleAbilityIds": [
+    "melee.second_wind",
+    "melee.leg_sweep"
+   ],
+   "allowedSkillIds": [
+    "rog.spinning_edge",
+    "rog.gust_slash",
+    "rog.throwing_dagger",
+    "rog.mug",
+    "rog.trick_attack",
+    "rog.aeolian_edge",
+    "rog.death_blossom",
+    "nin.assassinate",
+    "nin.dream_within_a_dream",
+    "nin.fuma_shuriken",
+    "nin.katon",
+    "nin.raiton",
+    "nin.hyoton",
+    "nin.huton",
+    "nin.suiton",
+    "nin.kassatsu",
+    "nin.kassatsu_raiton",
+    "nin.kassatsu_katon",
+    "nin.goka_mekkyaku",
+    "nin.hyosho_ranryu",
+    "nin.ten_chi_jin",
+    "nin.tcj_fuma_shuriken",
+    "nin.tcj_raiton",
+    "nin.tcj_suiton",
+    "nin.hakke_mujinsatsu",
+    "nin.armor_crush",
+    "nin.hellfrog_medium",
+    "nin.dokumori",
+    "nin.bhavacakra",
+    "nin.meisui",
+    "nin.bunshin",
+    "nin.phantom_kamaitachi",
+    "nin.forked_raiju",
+    "nin.fleeting_raiju",
+    "nin.kunais_bane",
+    "nin.deathfrog_medium",
+    "nin.zesho_meppo",
+    "nin.tenri_jindo",
+    "melee.second_wind",
+    "melee.leg_sweep"
+   ]
+  }
+ ],
+ "abilities": [
+  {
+   "id": "rog.spinning_edge",
+   "name": "雙刃旋",
+   "sourceActionIds": [
+    2240
+   ],
+   "sourceUnlockLevel": 1,
+   "iconId": 601,
+   "minPermanentLevel": 1,
+   "category": "active",
+   "jobIds": [
+    "ROG"
+   ],
+   "familyId": "dagger.spinning_edge",
+   "tags": [
+    "physical",
+    "melee",
+    "combo",
+    "weaponskill"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 180,
+    "rangeMeters": 3,
+    "castSeconds": 0.0,
+    "filler": true,
+    "gaugeGain": {
+     "ninki": 5
+    },
+    "clearsGauge": [
+     "raiju"
+    ]
+   }
+  },
+  {
+   "id": "rog.gust_slash",
+   "name": "絕風",
+   "sourceActionIds": [
+    2242
+   ],
+   "sourceUnlockLevel": 4,
+   "iconId": 602,
+   "minPermanentLevel": 4,
+   "category": "active",
+   "jobIds": [
+    "ROG"
+   ],
+   "familyId": "dagger.gust_slash",
+   "requiresAll": [
+    "rog.spinning_edge"
+   ],
+   "tags": [
+    "physical",
+    "melee",
+    "combo",
+    "weaponskill"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 100,
+    "rangeMeters": 3,
+    "castSeconds": 0.0,
+    "filler": true,
+    "comboAfter": "rog.spinning_edge",
+    "comboPotency": 260,
+    "gaugeGain": {
+     "ninki": 5
+    },
+    "clearsGauge": [
+     "raiju"
+    ]
+   }
+  },
+  {
+   "id": "rog.throwing_dagger",
+   "name": "飛刀",
+   "sourceActionIds": [
+    2247
+   ],
+   "sourceUnlockLevel": 15,
+   "iconId": 614,
+   "minPermanentLevel": 15,
+   "category": "active",
+   "jobIds": [
+    "ROG"
+   ],
+   "familyId": "dagger.throwing_dagger",
+   "tags": [
+    "physical",
+    "melee",
+    "ranged",
+    "weaponskill"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 120,
+    "rangeMeters": 20,
+    "castSeconds": 0.0,
+    "filler": true,
+    "preservesCombo": true,
+    "gaugeGain": {
+     "ninki": 5
+    }
+   }
+  },
+  {
+   "id": "rog.mug",
+   "name": "奪取",
+   "sourceActionIds": [
+    2248
+   ],
+   "sourceUnlockLevel": 15,
+   "iconId": 613,
+   "minPermanentLevel": 15,
+   "category": "active",
+   "jobIds": [
+    "ROG"
+   ],
+   "familyId": "dagger.mug",
+   "tags": [
+    "physical",
+    "debuff"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "element": "physical",
+    "potency": 150,
+    "cooldownSeconds": 120.0,
+    "castSeconds": 0.0,
+    "applyStatus": {
+     "sourceStatusId": 638,
+     "id": "mug",
+     "name": "受傷加重",
+     "target": "target",
+     "seconds": 20,
+     "damageTakenMultiplier": 1.05
+    },
+    "rangeMeters": 3
+   }
+  },
+  {
+   "id": "rog.trick_attack",
+   "name": "攻其不備",
+   "sourceActionIds": [
+    2258
+   ],
+   "sourceUnlockLevel": 18,
+   "iconId": 618,
+   "minPermanentLevel": 18,
+   "category": "active",
+   "jobIds": [
+    "ROG"
+   ],
+   "familyId": "e28nin.trick_attack",
+   "tags": [
+    "physical",
+    "debuff"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "castSeconds": 0.0,
+    "ogcd": true,
+    "potency": 300,
+    "rangeMeters": 3,
+    "cooldownSeconds": 60.0,
+    "positional": "rear",
+    "positionalPotency": 400,
+    "requiresStatus": "shadow_walker",
+    "consumesStatus": "shadow_walker",
+    "applyStatus": {
+     "sourceStatusId": 3254,
+     "id": "trick_attack",
+     "name": "攻其不備",
+     "target": "target",
+     "seconds": 15,
+     "damageTakenMultiplier": 1.1
+    }
+   },
+   "e28Note": "T1 發動條件：隱遁. 隱遁 (Hide, out of combat) is not modelled; 忍隱 (status 3848 from 水遁/風遁) is the in-combat route. damageTakenMultiplier applies to every attacker, the TC status 3254 says only the player (INFERRED approximation)."
+  },
+  {
+   "id": "rog.aeolian_edge",
+   "name": "旋風刃",
+   "sourceActionIds": [
+    2255
+   ],
+   "sourceUnlockLevel": 26,
+   "iconId": 605,
+   "minPermanentLevel": 26,
+   "category": "active",
+   "jobIds": [
+    "ROG"
+   ],
+   "familyId": "dagger.aeolian_edge",
+   "requiresAll": [
+    "rog.gust_slash"
+   ],
+   "tags": [
+    "physical",
+    "melee",
+    "combo",
+    "weaponskill"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 100,
+    "rangeMeters": 3,
+    "castSeconds": 0.0,
+    "filler": true,
+    "comboAfter": "rog.gust_slash",
+    "comboPotency": 280,
+    "gaugeGain": {
+     "ninki": 5
+    },
+    "clearsGauge": [
+     "raiju"
+    ],
+    "positional": "rear",
+    "positionalPotency": 160,
+    "spendGaugeForPotency": {
+     "kazematoi": 100
+    },
+    "comboGaugeGainByLevel": {
+     "ninki": {
+      "78": 5,
+      "84": 10
+     }
+    }
+   }
+  },
+  {
+   "id": "rog.death_blossom",
+   "name": "血雨飛花",
+   "sourceActionIds": [
+    2254
+   ],
+   "sourceUnlockLevel": 38,
+   "iconId": 615,
+   "minPermanentLevel": 38,
+   "category": "active",
+   "jobIds": [
+    "ROG"
+   ],
+   "familyId": "dagger.death_blossom",
+   "tags": [
+    "physical",
+    "melee",
+    "area",
+    "weaponskill"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 100,
+    "rangeMeters": 0,
+    "castSeconds": 0.0,
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 5,
+    "gaugeGain": {
+     "ninki": 5
+    },
+    "clearsGauge": [
+     "raiju"
+    ]
+   }
+  },
+  {
+   "id": "nin.assassinate",
+   "name": "斷絕",
+   "sourceActionIds": [
+    2246
+   ],
+   "sourceUnlockLevel": 40,
+   "iconId": 612,
+   "minPermanentLevel": 40,
+   "category": "active",
+   "jobIds": [
+    "NIN"
+   ],
+   "familyId": "dagger.assassinate",
+   "tags": [
+    "physical",
+    "melee"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "element": "physical",
+    "potency": 200,
+    "cooldownSeconds": 60.0,
+    "castSeconds": 0.0,
+    "rangeMeters": 3
+   }
+  },
+  {
+   "id": "nin.dream_within_a_dream",
+   "name": "夢幻三段",
+   "sourceActionIds": [
+    3566
+   ],
+   "sourceUnlockLevel": 56,
+   "iconId": 2918,
+   "minPermanentLevel": 56,
+   "category": "evolution",
+   "jobIds": [
+    "NIN"
+   ],
+   "familyId": "e28nin.dream_within_a_dream",
+   "tags": [
+    "physical",
+    "melee"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "castSeconds": 0.0,
+    "ogcd": true,
+    "potency": 540,
+    "rangeMeters": 3,
+    "cooldownSeconds": 60.0
+   },
+   "replaces": [
+    "nin.assassinate"
+   ],
+   "e28Note": "T1 3566「連續3次物理攻擊 威力：180」: one engine hit of 3 x 180 (the engine has no multi-hit; INFERRED sum). Trait 515 (quest 67222) replaces 斷絕."
+  },
+  {
+   "id": "nin.fuma_shuriken",
+   "name": "風魔手裏劍",
+   "sourceActionIds": [
+    2265,
+    2259
+   ],
+   "sourceUnlockLevel": 30,
+   "iconId": 2907,
+   "minPermanentLevel": 30,
+   "category": "active",
+   "jobIds": [
+    "NIN"
+   ],
+   "familyId": "e28nin.fuma_shuriken",
+   "tags": [
+    "ninjutsu",
+    "ranged"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "castSeconds": 0.0,
+    "potency": 450,
+    "rangeMeters": 25,
+    "gcdSeconds": 2.0,
+    "preservesCombo": true,
+    "cooldownGroup": "nin.mudra",
+    "maxCharges": 2,
+    "cooldownSeconds": 20.0
+   }
+  },
+  {
+   "id": "nin.katon",
+   "name": "火遁之術",
+   "sourceActionIds": [
+    2266,
+    2261,
+    2259
+   ],
+   "sourceUnlockLevel": 35,
+   "iconId": 2908,
+   "minPermanentLevel": 35,
+   "category": "active",
+   "jobIds": [
+    "NIN"
+   ],
+   "familyId": "e28nin.katon",
+   "tags": [
+    "ninjutsu",
+    "magic"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "castSeconds": 0.0,
+    "potency": 350,
+    "rangeMeters": 20,
+    "gcdSeconds": 2.5,
+    "preservesCombo": true,
+    "cooldownGroup": "nin.mudra",
+    "maxCharges": 2,
+    "cooldownSeconds": 20.0,
+    "radiusMeters": 5
+   }
+  },
+  {
+   "id": "nin.raiton",
+   "name": "雷遁之術",
+   "sourceActionIds": [
+    2267,
+    2259,
+    2261
+   ],
+   "sourceUnlockLevel": 35,
+   "iconId": 2912,
+   "minPermanentLevel": 35,
+   "category": "active",
+   "jobIds": [
+    "NIN"
+   ],
+   "familyId": "e28nin.raiton",
+   "tags": [
+    "ninjutsu",
+    "magic"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "castSeconds": 0.0,
+    "potency": 650,
+    "rangeMeters": 20,
+    "gcdSeconds": 2.5,
+    "preservesCombo": true,
+    "cooldownGroup": "nin.mudra",
+    "maxCharges": 2,
+    "cooldownSeconds": 20.0,
+    "gaugeGainFromLevel": {
+     "90": {
+      "raiju": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "nin.hyoton",
+   "name": "冰遁之術",
+   "sourceActionIds": [
+    2268,
+    2259,
+    2263
+   ],
+   "sourceUnlockLevel": 45,
+   "iconId": 2909,
+   "minPermanentLevel": 45,
+   "category": "active",
+   "jobIds": [
+    "NIN"
+   ],
+   "familyId": "e28nin.hyoton",
+   "tags": [
+    "ninjutsu",
+    "magic"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "castSeconds": 0.0,
+    "potency": 350,
+    "rangeMeters": 25,
+    "gcdSeconds": 2.5,
+    "preservesCombo": true,
+    "cooldownGroup": "nin.mudra",
+    "maxCharges": 2,
+    "cooldownSeconds": 20.0
+   }
+  },
+  {
+   "id": "nin.huton",
+   "name": "風遁之術",
+   "sourceActionIds": [
+    2269,
+    2263,
+    2261,
+    2259
+   ],
+   "sourceUnlockLevel": 45,
+   "iconId": 2910,
+   "minPermanentLevel": 45,
+   "category": "active",
+   "jobIds": [
+    "NIN"
+   ],
+   "familyId": "e28nin.huton",
+   "tags": [
+    "ninjutsu",
+    "magic"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "castSeconds": 0.0,
+    "potency": 240,
+    "rangeMeters": 20,
+    "gcdSeconds": 3.0,
+    "preservesCombo": true,
+    "cooldownGroup": "nin.mudra",
+    "maxCharges": 2,
+    "cooldownSeconds": 20.0,
+    "radiusMeters": 5,
+    "applyStatus": {
+     "sourceStatusId": 3848,
+     "id": "shadow_walker",
+     "name": "忍隱",
+     "target": "self",
+     "seconds": 20
+    }
+   }
+  },
+  {
+   "id": "nin.suiton",
+   "name": "水遁之術",
+   "sourceActionIds": [
+    2271,
+    2259,
+    2261,
+    2263
+   ],
+   "sourceUnlockLevel": 45,
+   "iconId": 2913,
+   "minPermanentLevel": 45,
+   "category": "active",
+   "jobIds": [
+    "NIN"
+   ],
+   "familyId": "e28nin.suiton",
+   "tags": [
+    "ninjutsu",
+    "magic"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "castSeconds": 0.0,
+    "potency": 500,
+    "rangeMeters": 20,
+    "gcdSeconds": 3.0,
+    "preservesCombo": true,
+    "cooldownGroup": "nin.mudra",
+    "maxCharges": 2,
+    "cooldownSeconds": 20.0,
+    "applyStatus": {
+     "sourceStatusId": 3848,
+     "id": "shadow_walker",
+     "name": "忍隱",
+     "target": "self",
+     "seconds": 20
+    }
+   }
+  },
+  {
+   "id": "nin.kassatsu",
+   "name": "活殺自在",
+   "sourceActionIds": [
+    2264
+   ],
+   "sourceUnlockLevel": 50,
+   "iconId": 2906,
+   "minPermanentLevel": 50,
+   "category": "active",
+   "jobIds": [
+    "NIN"
+   ],
+   "familyId": "e28nin.kassatsu",
+   "tags": [
+    "buff"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "castSeconds": 0.0,
+    "ogcd": true,
+    "rangeMeters": 0,
+    "cooldownSeconds": 60.0,
+    "applyStatus": {
+     "sourceStatusId": 497,
+     "id": "kassatsu",
+     "name": "活殺自在",
+     "target": "self",
+     "seconds": 15
+    }
+   }
+  },
+  {
+   "id": "nin.kassatsu_raiton",
+   "name": "雷遁之術",
+   "sourceActionIds": [
+    2267,
+    2264,
+    2259,
+    2261
+   ],
+   "sourceUnlockLevel": 35,
+   "iconId": 2912,
+   "minPermanentLevel": 50,
+   "category": "active",
+   "jobIds": [
+    "NIN"
+   ],
+   "familyId": "e28nin.kassatsu_raiton",
+   "tags": [
+    "ninjutsu",
+    "magic"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "castSeconds": 0.0,
+    "potency": 650,
+    "rangeMeters": 20,
+    "gcdSeconds": 2.5,
+    "preservesCombo": true,
+    "requiresStatus": "kassatsu",
+    "consumesStatus": "kassatsu",
+    "potencyMultiplierWithStatus": {
+     "status": "kassatsu",
+     "multiplier": 1.3
+    },
+    "gaugeGainFromLevel": {
+     "90": {
+      "raiju": 1
+     }
+    }
+   },
+   "e28Note": "雷遁之術 under 活殺自在 (Lv50-75 single-target Kassatsu use). sourceActionIds[1] = 活殺自在 2264."
+  },
+  {
+   "id": "nin.kassatsu_katon",
+   "name": "火遁之術",
+   "sourceActionIds": [
+    2266,
+    2264,
+    2261,
+    2259
+   ],
+   "sourceUnlockLevel": 35,
+   "iconId": 2908,
+   "minPermanentLevel": 50,
+   "category": "active",
+   "jobIds": [
+    "NIN"
+   ],
+   "familyId": "e28nin.kassatsu_katon",
+   "tags": [
+    "ninjutsu",
+    "magic"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "castSeconds": 0.0,
+    "potency": 350,
+    "rangeMeters": 20,
+    "gcdSeconds": 2.5,
+    "preservesCombo": true,
+    "radiusMeters": 5,
+    "requiresStatus": "kassatsu",
+    "consumesStatus": "kassatsu",
+    "potencyMultiplierWithStatus": {
+     "status": "kassatsu",
+     "multiplier": 1.3
+    }
+   }
+  },
+  {
+   "id": "nin.goka_mekkyaku",
+   "name": "劫火滅卻之術",
+   "sourceActionIds": [
+    16491
+   ],
+   "sourceUnlockLevel": 76,
+   "iconId": 2925,
+   "minPermanentLevel": 76,
+   "category": "active",
+   "jobIds": [
+    "NIN"
+   ],
+   "familyId": "e28nin.goka_mekkyaku",
+   "tags": [
+    "ninjutsu",
+    "magic"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "castSeconds": 0.0,
+    "potency": 600,
+    "rangeMeters": 20,
+    "gcdSeconds": 2.5,
+    "preservesCombo": true,
+    "radiusMeters": 5,
+    "requiresStatus": "kassatsu",
+    "consumesStatus": "kassatsu",
+    "potencyMultiplierWithStatus": {
+     "status": "kassatsu",
+     "multiplier": 1.3
+    }
+   }
+  },
+  {
+   "id": "nin.hyosho_ranryu",
+   "name": "冰晶亂流之術",
+   "sourceActionIds": [
+    16492
+   ],
+   "sourceUnlockLevel": 76,
+   "iconId": 2926,
+   "minPermanentLevel": 76,
+   "category": "active",
+   "jobIds": [
+    "NIN"
+   ],
+   "familyId": "e28nin.hyosho_ranryu",
+   "tags": [
+    "ninjutsu",
+    "magic"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "castSeconds": 0.0,
+    "potency": 1300,
+    "rangeMeters": 25,
+    "gcdSeconds": 2.5,
+    "preservesCombo": true,
+    "requiresStatus": "kassatsu",
+    "consumesStatus": "kassatsu",
+    "potencyMultiplierWithStatus": {
+     "status": "kassatsu",
+     "multiplier": 1.3
+    }
+   }
+  },
+  {
+   "id": "nin.ten_chi_jin",
+   "name": "天地人",
+   "sourceActionIds": [
+    7403
+   ],
+   "sourceUnlockLevel": 70,
+   "iconId": 2922,
+   "minPermanentLevel": 70,
+   "category": "active",
+   "jobIds": [
+    "NIN"
+   ],
+   "familyId": "e28nin.ten_chi_jin",
+   "tags": [
+    "buff"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "castSeconds": 0.0,
+    "ogcd": true,
+    "rangeMeters": 0,
+    "cooldownSeconds": 120.0,
+    "applyStatus": [
+     {
+      "sourceStatusId": 1186,
+      "id": "ten_chi_jin",
+      "name": "天地人",
+      "target": "self",
+      "seconds": 6
+     },
+     {
+      "sourceStatusId": 3851,
+      "id": "tenri_jindo_ready",
+      "name": "天理人道預備",
+      "target": "self",
+      "seconds": 30
+     }
+    ]
+   }
+  },
+  {
+   "id": "nin.tcj_fuma_shuriken",
+   "name": "風魔手裏劍",
+   "sourceActionIds": [
+    2265,
+    7403
+   ],
+   "sourceUnlockLevel": 30,
+   "iconId": 2907,
+   "minPermanentLevel": 70,
+   "category": "active",
+   "jobIds": [
+    "NIN"
+   ],
+   "familyId": "e28nin.tcj_fuma_shuriken",
+   "tags": [
+    "ninjutsu",
+    "ranged"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "castSeconds": 0.0,
+    "potency": 450,
+    "rangeMeters": 25,
+    "gcdSeconds": 1.5,
+    "preservesCombo": true,
+    "requiresStatus": "ten_chi_jin",
+    "applyStatus": {
+     "id": "tcj_2",
+     "name": "天地人",
+     "target": "self",
+     "seconds": 6
+    }
+   }
+  },
+  {
+   "id": "nin.tcj_raiton",
+   "name": "雷遁之術",
+   "sourceActionIds": [
+    2267,
+    7403
+   ],
+   "sourceUnlockLevel": 35,
+   "iconId": 2912,
+   "minPermanentLevel": 70,
+   "category": "active",
+   "jobIds": [
+    "NIN"
+   ],
+   "familyId": "e28nin.tcj_raiton",
+   "tags": [
+    "ninjutsu",
+    "magic"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "castSeconds": 0.0,
+    "potency": 650,
+    "rangeMeters": 20,
+    "gcdSeconds": 1.5,
+    "preservesCombo": true,
+    "requiresStatus": "tcj_2",
+    "consumesStatus": "tcj_2",
+    "applyStatus": {
+     "id": "tcj_3",
+     "name": "天地人",
+     "target": "self",
+     "seconds": 6
+    },
+    "gaugeGainFromLevel": {
+     "90": {
+      "raiju": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "nin.tcj_suiton",
+   "name": "水遁之術",
+   "sourceActionIds": [
+    2271,
+    7403
+   ],
+   "sourceUnlockLevel": 45,
+   "iconId": 2913,
+   "minPermanentLevel": 70,
+   "category": "active",
+   "jobIds": [
+    "NIN"
+   ],
+   "familyId": "e28nin.tcj_suiton",
+   "tags": [
+    "ninjutsu",
+    "magic"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "castSeconds": 0.0,
+    "potency": 500,
+    "rangeMeters": 20,
+    "gcdSeconds": 1.5,
+    "preservesCombo": true,
+    "requiresStatus": "tcj_3",
+    "consumesStatus": "tcj_3",
+    "applyStatus": [
+     {
+      "sourceStatusId": 3848,
+      "id": "shadow_walker",
+      "name": "忍隱",
+      "target": "self",
+      "seconds": 20
+     },
+     {
+      "id": "tcj_done",
+      "name": "天地人",
+      "target": "self",
+      "seconds": 6
+     }
+    ]
+   }
+  },
+  {
+   "id": "nin.hakke_mujinsatsu",
+   "name": "八卦無刃殺",
+   "sourceActionIds": [
+    16488
+   ],
+   "sourceUnlockLevel": 52,
+   "iconId": 2923,
+   "minPermanentLevel": 52,
+   "category": "active",
+   "jobIds": [
+    "NIN"
+   ],
+   "familyId": "e28nin.hakke_mujinsatsu",
+   "tags": [
+    "physical",
+    "melee",
+    "area",
+    "combo",
+    "weaponskill"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "castSeconds": 0.0,
+    "weaponskill": true,
+    "potency": 100,
+    "rangeMeters": 0,
+    "gaugeGain": {
+     "ninki": 5
+    },
+    "clearsGauge": [
+     "raiju"
+    ],
+    "comboAfter": "rog.death_blossom",
+    "comboPotency": 120,
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 5
+   }
+  },
+  {
+   "id": "nin.armor_crush",
+   "name": "強甲破點突",
+   "sourceActionIds": [
+    3563
+   ],
+   "sourceUnlockLevel": 54,
+   "iconId": 2915,
+   "minPermanentLevel": 54,
+   "category": "active",
+   "jobIds": [
+    "NIN"
+   ],
+   "familyId": "e28nin.armor_crush",
+   "tags": [
+    "physical",
+    "melee",
+    "combo",
+    "weaponskill"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "castSeconds": 0.0,
+    "weaponskill": true,
+    "potency": 100,
+    "rangeMeters": 3,
+    "gaugeGain": {
+     "ninki": 5
+    },
+    "clearsGauge": [
+     "raiju"
+    ],
+    "comboAfter": "rog.gust_slash",
+    "comboPotency": 300,
+    "positional": "flank",
+    "positionalPotency": 160,
+    "comboGaugeGain": {
+     "kazematoi": 2
+    },
+    "comboGaugeGainByLevel": {
+     "ninki": {
+      "78": 5,
+      "84": 10
+     }
+    }
+   }
+  },
+  {
+   "id": "nin.hellfrog_medium",
+   "name": "通靈之術・大蝦蟆",
+   "sourceActionIds": [
+    7401
+   ],
+   "sourceUnlockLevel": 62,
+   "iconId": 2920,
+   "minPermanentLevel": 62,
+   "category": "active",
+   "jobIds": [
+    "NIN"
+   ],
+   "familyId": "e28nin.hellfrog_medium",
+   "tags": [
+    "magic",
+    "area"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "castSeconds": 0.0,
+    "ogcd": true,
+    "potency": 250,
+    "rangeMeters": 25,
+    "cooldownSeconds": 1.0,
+    "cooldownGroup": "nin.frog",
+    "gaugeCost": {
+     "ninki": 50
+    },
+    "radiusMeters": 6
+   }
+  },
+  {
+   "id": "nin.dokumori",
+   "name": "介毒之術",
+   "sourceActionIds": [
+    36957
+   ],
+   "sourceUnlockLevel": 66,
+   "iconId": 619,
+   "minPermanentLevel": 66,
+   "category": "evolution",
+   "jobIds": [
+    "NIN"
+   ],
+   "familyId": "e28nin.dokumori",
+   "tags": [
+    "physical",
+    "debuff"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "castSeconds": 0.0,
+    "ogcd": true,
+    "potency": 400,
+    "rangeMeters": 8,
+    "cooldownSeconds": 120.0,
+    "gaugeGain": {
+     "ninki": 40
+    },
+    "applyStatus": [
+     {
+      "sourceStatusId": 3849,
+      "id": "dokumori",
+      "name": "介毒之術",
+      "target": "target",
+      "seconds": 20,
+      "damageTakenMultiplier": 1.05
+     },
+     {
+      "sourceStatusId": 3850,
+      "id": "higi",
+      "name": "秘技預備",
+      "target": "self",
+      "seconds": 30
+     }
+    ]
+   },
+   "replaces": [
+    "rog.mug"
+   ],
+   "e28Note": "Trait 585 (Lv66) 奪取變為介毒之術. Cone (castType 3, 8 m) hits the main target only (engine gap). 秘技預備 is applied at every level; its users unlock at Lv96."
+  },
+  {
+   "id": "nin.bhavacakra",
+   "name": "六道輪迴",
+   "sourceActionIds": [
+    7402
+   ],
+   "sourceUnlockLevel": 68,
+   "iconId": 2921,
+   "minPermanentLevel": 68,
+   "category": "active",
+   "jobIds": [
+    "NIN"
+   ],
+   "familyId": "e28nin.bhavacakra",
+   "tags": [
+    "magic"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "castSeconds": 0.0,
+    "ogcd": true,
+    "potency": 350,
+    "rangeMeters": 3,
+    "cooldownSeconds": 1.0,
+    "cooldownGroup": "nin.frog",
+    "gaugeCost": {
+     "ninki": 50
+    },
+    "potencyInStatus": 500,
+    "potencyInStatusId": "meisui",
+    "potencyInStatusFromLevel": 88
+   }
+  },
+  {
+   "id": "nin.meisui",
+   "name": "命水",
+   "sourceActionIds": [
+    16489
+   ],
+   "sourceUnlockLevel": 72,
+   "iconId": 2924,
+   "minPermanentLevel": 72,
+   "category": "active",
+   "jobIds": [
+    "NIN"
+   ],
+   "familyId": "e28nin.meisui",
+   "tags": [
+    "buff"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "castSeconds": 0.0,
+    "ogcd": true,
+    "rangeMeters": 0,
+    "cooldownSeconds": 120.0,
+    "gaugeGainFromLevel": {
+     "72": {
+      "ninki": 50
+     }
+    },
+    "requiresStatus": "shadow_walker",
+    "consumesStatus": "shadow_walker",
+    "requiresCombat": true,
+    "applyStatus": {
+     "sourceStatusId": 2689,
+     "id": "meisui",
+     "name": "命水",
+     "target": "self",
+     "seconds": 30
+    }
+   },
+   "e28Note": "+50 忍氣 is carried by gaugeGainFromLevel so the generic gauge.generate planner (RoleRotation.cs PlanGaugeGenerator) does not spend 忍隱 before 攻其不備/百雷銃. 命水 status (Lv88+) is applied at every level; potencyInStatusFromLevel 88 keeps it inert below (T1 16489 [72-87] has no 命水 line)."
+  },
+  {
+   "id": "nin.bunshin",
+   "name": "分身術",
+   "sourceActionIds": [
+    16493
+   ],
+   "sourceUnlockLevel": 80,
+   "iconId": 2927,
+   "minPermanentLevel": 80,
+   "category": "active",
+   "jobIds": [
+    "NIN"
+   ],
+   "familyId": "e28nin.bunshin",
+   "tags": [
+    "buff"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "castSeconds": 0.0,
+    "ogcd": true,
+    "rangeMeters": 0,
+    "cooldownSeconds": 90.0,
+    "gaugeCost": {
+     "ninki": 50
+    },
+    "applyStatus": [
+     {
+      "sourceStatusId": 1954,
+      "id": "bunshin",
+      "name": "分身之術",
+      "target": "self",
+      "seconds": 30,
+      "stacks": 5,
+      "consumedBy": "weaponskill"
+     },
+     {
+      "sourceStatusId": 2723,
+      "id": "phantom_ready",
+      "name": "殘影鐮鼬預備",
+      "target": "self",
+      "seconds": 45
+     }
+    ]
+   },
+   "e28Note": "Shadow hits (160/160/80 potency, +5 忍氣 each) are not modelled: the engine has no pet/shadow attack (gap). Stacks drop per weaponskill."
+  },
+  {
+   "id": "nin.phantom_kamaitachi",
+   "name": "殘影鐮鼬",
+   "sourceActionIds": [
+    25774
+   ],
+   "sourceUnlockLevel": 82,
+   "iconId": 2929,
+   "minPermanentLevel": 82,
+   "category": "active",
+   "jobIds": [
+    "NIN"
+   ],
+   "familyId": "e28nin.phantom_kamaitachi",
+   "tags": [
+    "magic",
+    "ranged",
+    "weaponskill"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "castSeconds": 0.0,
+    "weaponskill": true,
+    "potency": 700,
+    "rangeMeters": 20,
+    "gaugeGain": {
+     "ninki": 10
+    },
+    "requiresStatus": "phantom_ready",
+    "consumesStatus": "phantom_ready",
+    "preservesCombo": true,
+    "radiusMeters": 5
+   }
+  },
+  {
+   "id": "nin.forked_raiju",
+   "name": "月影雷獸爪",
+   "sourceActionIds": [
+    25777
+   ],
+   "sourceUnlockLevel": 90,
+   "iconId": 2931,
+   "minPermanentLevel": 90,
+   "category": "active",
+   "jobIds": [
+    "NIN"
+   ],
+   "familyId": "e28nin.forked_raiju",
+   "tags": [
+    "magic",
+    "weaponskill"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "castSeconds": 0.0,
+    "weaponskill": true,
+    "potency": 560,
+    "rangeMeters": 20,
+    "gaugeGain": {
+     "ninki": 5
+    },
+    "requiresGauge": {
+     "raiju": 1
+    },
+    "gaugeCost": {
+     "raiju": 1
+    },
+    "preservesCombo": true
+   },
+   "e28Note": "衝向目標 (gap closer) is not modelled; used only when the 牙 (melee) entry cannot reach."
+  },
+  {
+   "id": "nin.fleeting_raiju",
+   "name": "月影雷獸牙",
+   "sourceActionIds": [
+    25778
+   ],
+   "sourceUnlockLevel": 90,
+   "iconId": 2932,
+   "minPermanentLevel": 90,
+   "category": "active",
+   "jobIds": [
+    "NIN"
+   ],
+   "familyId": "e28nin.fleeting_raiju",
+   "tags": [
+    "magic",
+    "melee",
+    "weaponskill"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "castSeconds": 0.0,
+    "weaponskill": true,
+    "potency": 560,
+    "rangeMeters": 3,
+    "gaugeGain": {
+     "ninki": 5
+    },
+    "requiresGauge": {
+     "raiju": 1
+    },
+    "gaugeCost": {
+     "raiju": 1
+    },
+    "preservesCombo": true
+   }
+  },
+  {
+   "id": "nin.kunais_bane",
+   "name": "百雷銃",
+   "sourceActionIds": [
+    36958
+   ],
+   "sourceUnlockLevel": 92,
+   "iconId": 620,
+   "minPermanentLevel": 92,
+   "category": "evolution",
+   "jobIds": [
+    "NIN"
+   ],
+   "familyId": "e28nin.kunais_bane",
+   "tags": [
+    "physical",
+    "area",
+    "debuff"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "castSeconds": 0.0,
+    "ogcd": true,
+    "potency": 700,
+    "rangeMeters": 3,
+    "cooldownSeconds": 60.0,
+    "requiresStatus": "shadow_walker",
+    "consumesStatus": "shadow_walker",
+    "radiusMeters": 5,
+    "applyStatus": {
+     "sourceStatusId": 3906,
+     "id": "kunais_bane",
+     "name": "百雷銃",
+     "target": "target",
+     "seconds": 15,
+     "damageTakenMultiplier": 1.1
+    }
+   },
+   "replaces": [
+    "rog.trick_attack"
+   ]
+  },
+  {
+   "id": "nin.deathfrog_medium",
+   "name": "通靈之術・蝦蟆仙",
+   "sourceActionIds": [
+    36959
+   ],
+   "sourceUnlockLevel": 96,
+   "iconId": 2934,
+   "minPermanentLevel": 96,
+   "category": "active",
+   "jobIds": [
+    "NIN"
+   ],
+   "familyId": "e28nin.deathfrog_medium",
+   "tags": [
+    "magic",
+    "area"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "castSeconds": 0.0,
+    "ogcd": true,
+    "potency": 400,
+    "rangeMeters": 25,
+    "cooldownSeconds": 1.0,
+    "cooldownGroup": "nin.frog",
+    "gaugeCost": {
+     "ninki": 50
+    },
+    "requiresStatus": "higi",
+    "consumesStatus": "higi",
+    "radiusMeters": 6
+   }
+  },
+  {
+   "id": "nin.zesho_meppo",
+   "name": "是生滅法",
+   "sourceActionIds": [
+    36960
+   ],
+   "sourceUnlockLevel": 96,
+   "iconId": 2933,
+   "minPermanentLevel": 96,
+   "category": "active",
+   "jobIds": [
+    "NIN"
+   ],
+   "familyId": "e28nin.zesho_meppo",
+   "tags": [
+    "magic"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "castSeconds": 0.0,
+    "ogcd": true,
+    "potency": 700,
+    "rangeMeters": 3,
+    "cooldownSeconds": 1.0,
+    "cooldownGroup": "nin.frog",
+    "gaugeCost": {
+     "ninki": 50
+    },
+    "requiresStatus": "higi",
+    "consumesStatus": "higi",
+    "potencyInStatus": 850,
+    "potencyInStatusId": "meisui",
+    "potencyInStatusFromLevel": 96
+   }
+  },
+  {
+   "id": "nin.tenri_jindo",
+   "name": "天理人道",
+   "sourceActionIds": [
+    36961
+   ],
+   "sourceUnlockLevel": 100,
+   "iconId": 2935,
+   "minPermanentLevel": 100,
+   "category": "active",
+   "jobIds": [
+    "NIN"
+   ],
+   "familyId": "e28nin.tenri_jindo",
+   "tags": [
+    "magic",
+    "area"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "castSeconds": 0.0,
+    "ogcd": true,
+    "potency": 1100,
+    "rangeMeters": 20,
+    "cooldownSeconds": 1.0,
+    "requiresStatus": "tenri_jindo_ready",
+    "consumesStatus": "tenri_jindo_ready",
+    "cooldownGroup": "nin.tenri",
+    "radiusMeters": 5
+   }
+  }
+ ],
+ "builds": [
+  {
+   "id": "rog.foundation",
+   "name": "雙劍基礎",
+   "jobIds": [
+    "ROG"
+   ],
+   "startingAbilityIds": [
+    "rog.spinning_edge"
+   ],
+   "preferredTags": [
+    "melee",
+    "combo"
+   ],
+   "preferredFamilyIds": [
+    "dagger.spinning_edge",
+    "dagger.gust_slash"
+   ],
+   "abilityPriority": [
+    "rog.aeolian_edge",
+    "rog.gust_slash",
+    "rog.spinning_edge"
+   ],
+   "approachDistance": 2.4,
+   "burstPolicy": "contextual"
+  },
+  {
+   "id": "nin.foundation",
+   "name": "忍者・影刃連擊",
+   "jobIds": [
+    "NIN"
+   ],
+   "startingAbilityIds": [
+    "rog.spinning_edge",
+    "rog.gust_slash"
+   ],
+   "preferredTags": [
+    "melee",
+    "combo"
+   ],
+   "preferredFamilyIds": [
+    "dagger.spinning_edge",
+    "dagger.aeolian_edge"
+   ],
+   "abilityPriority": [
+    "rog.aeolian_edge",
+    "rog.gust_slash",
+    "rog.spinning_edge"
+   ],
+   "approachDistance": 2.4,
+   "burstPolicy": "contextual"
+  }
+ ]
+}

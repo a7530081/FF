@@ -1,0 +1,2757 @@
+{
+ "schemaVersion": 1,
+ "job": "AST",
+ "rule": "e22-spec-rotation-v1",
+ "note": "Hand-built by work/e27/lanes/kit-AST/build_ast_kit.py (not tools/job_audit/spec_rotations.py). Entries for actions not yet owned are skipped by the engine, so one bracket covers a level range.",
+ "brackets": [
+  {
+   "fromLevel": 30,
+   "toLevel": 49,
+   "source": "data/jobs/rotations/ast.json (S2/S3 The Balance 7.3 leveling/basic guides, web-informed order) + work/lane-rotations/derive/derived-rotations.json AST (local simulation)",
+   "fidelity": "web-informed priority; values from the local TC sheet export",
+   "fidelityGaps": [
+    "ast.the_balance",
+    "ast.the_spear",
+    "ast.lightspeed"
+   ],
+   "kitChange": "Job start (ClassJob 33 start level 30): 凶星, 燒灼, 光速 (2 charges), 星極/靈極抽卡 + six arcana; heals 吉星/福星/陽星/先天稟賦; 吉星相位 34; 陽星相位 40 (quest); 重力 45 (quest); 熾灼 46.",
+   "aoeMinTargets": 2,
+   "aoeMinTargetsBasis": "INFERRED from local potencies: 重力 120 x2 = 240 > 凶星 150 / 災星 160 / 禍星 190 / 煞星 230; 中重力 130 x2 = 260 > 落陷凶星 250 (140 x2 = 280 > 270 from 94). Below 45 (no 重力) the AoE list falls through to the single-target entries.",
+   "st": [
+    {
+     "do": "ast.combust_iii",
+     "when": [
+      "status.target:ast.combust|ast.combust_ii|ast.combust_iii remaining<=3"
+     ],
+     "basis": "web-informed",
+     "action": 16554,
+     "questLock": 0
+    },
+    {
+     "do": "ast.combust_ii",
+     "when": [
+      "status.target:ast.combust|ast.combust_ii|ast.combust_iii remaining<=3"
+     ],
+     "basis": "web-informed",
+     "action": 3608,
+     "questLock": 0
+    },
+    {
+     "do": "ast.combust",
+     "when": [
+      "status.target:ast.combust|ast.combust_ii|ast.combust_iii remaining<=3"
+     ],
+     "basis": "web-informed",
+     "action": 3599,
+     "questLock": 0
+    },
+    {
+     "do": "ast.fall_malefic",
+     "when": [],
+     "basis": "web-informed",
+     "action": 25871,
+     "questLock": 0
+    },
+    {
+     "do": "ast.malefic_iv",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16555,
+     "questLock": 0
+    },
+    {
+     "do": "ast.malefic_iii",
+     "when": [],
+     "basis": "web-informed",
+     "action": 7442,
+     "questLock": 0
+    },
+    {
+     "do": "ast.malefic_ii",
+     "when": [],
+     "basis": "web-informed",
+     "action": 3598,
+     "questLock": 67558
+    },
+    {
+     "do": "ast.malefic",
+     "when": [],
+     "basis": "web-informed",
+     "action": 3596,
+     "questLock": 0
+    }
+   ],
+   "solo": null,
+   "ogcd": [
+    {
+     "do": "ast.divination",
+     "when": [
+      "in_combat",
+      "time.since.combat.start>=5"
+     ],
+     "basis": "web-informed",
+     "action": 16552,
+     "questLock": 0
+    },
+    {
+     "do": "ast.oracle",
+     "when": [],
+     "basis": "web-informed",
+     "action": 37029,
+     "questLock": 0
+    },
+    {
+     "do": "ast.lightspeed",
+     "when": [
+      "charges:ast.lightspeed>=2"
+     ],
+     "basis": "web-informed",
+     "action": 3606,
+     "questLock": 0
+    },
+    {
+     "do": "ast.lightspeed",
+     "when": [
+      "status.self:占卜 present",
+      "status.self:光速 absent"
+     ],
+     "basis": "web-informed",
+     "action": 3606,
+     "questLock": 0
+    },
+    {
+     "do": "ast.astral_draw",
+     "when": [
+      "in_combat"
+     ],
+     "basis": "web-informed",
+     "action": 37017,
+     "questLock": 0
+    },
+    {
+     "do": "ast.umbral_draw",
+     "when": [
+      "in_combat"
+     ],
+     "basis": "web-informed",
+     "action": 37018,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_balance",
+     "when": [],
+     "basis": "web-informed",
+     "action": 37023,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_spear",
+     "when": [],
+     "basis": "web-informed",
+     "action": 37026,
+     "questLock": 0
+    },
+    {
+     "do": "ast.lord_of_crowns",
+     "when": [],
+     "basis": "web-informed",
+     "action": 7444,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_spire",
+     "when": [
+      "party.lowest.hp.pct<80"
+     ],
+     "basis": "web-informed",
+     "action": 37025,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_spire",
+     "when": [
+      "cooldown.remaining:ast.astral_draw<=3"
+     ],
+     "basis": "web-informed",
+     "action": 37025,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_bole",
+     "when": [
+      "party.lowest.hp.pct<80"
+     ],
+     "basis": "web-informed",
+     "action": 37027,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_bole",
+     "when": [
+      "cooldown.remaining:ast.astral_draw<=3"
+     ],
+     "basis": "web-informed",
+     "action": 37027,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_ewer",
+     "when": [
+      "party.lowest.hp.pct<80"
+     ],
+     "basis": "web-informed",
+     "action": 37028,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_ewer",
+     "when": [
+      "cooldown.remaining:ast.astral_draw<=3"
+     ],
+     "basis": "web-informed",
+     "action": 37028,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_arrow",
+     "when": [
+      "party.lowest.hp.pct<80"
+     ],
+     "basis": "web-informed",
+     "action": 37024,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_arrow",
+     "when": [
+      "cooldown.remaining:ast.astral_draw<=3"
+     ],
+     "basis": "web-informed",
+     "action": 37024,
+     "questLock": 0
+    },
+    {
+     "do": "ast.lady_of_crowns",
+     "when": [
+      "party.lowest.hp.pct<80"
+     ],
+     "basis": "web-informed",
+     "action": 7445,
+     "questLock": 0
+    },
+    {
+     "do": "ast.lady_of_crowns",
+     "when": [
+      "cooldown.remaining:ast.astral_draw<=3"
+     ],
+     "basis": "web-informed",
+     "action": 7445,
+     "questLock": 0
+    },
+    {
+     "do": "ast.neutral_sect",
+     "when": [
+      "in_combat",
+      "party.avg.hp.pct<80"
+     ],
+     "basis": "web-informed",
+     "action": 16559,
+     "questLock": 0
+    },
+    {
+     "do": "ast.sun_sign",
+     "when": [
+      "in_combat"
+     ],
+     "basis": "web-informed",
+     "action": 37031,
+     "questLock": 0
+    }
+   ],
+   "soloOgcd": null,
+   "aoe": [
+    {
+     "do": "ast.macrocosmos",
+     "when": [],
+     "basis": "web-informed",
+     "action": 25874,
+     "questLock": 0
+    },
+    {
+     "do": "ast.gravity_ii",
+     "when": [],
+     "basis": "web-informed",
+     "action": 25872,
+     "questLock": 0
+    },
+    {
+     "do": "ast.gravity",
+     "when": [],
+     "basis": "web-informed",
+     "action": 3615,
+     "questLock": 67553
+    },
+    {
+     "do": "ast.combust_iii",
+     "when": [
+      "status.target:ast.combust|ast.combust_ii|ast.combust_iii remaining<=3"
+     ],
+     "basis": "web-informed",
+     "action": 16554,
+     "questLock": 0
+    },
+    {
+     "do": "ast.combust_ii",
+     "when": [
+      "status.target:ast.combust|ast.combust_ii|ast.combust_iii remaining<=3"
+     ],
+     "basis": "web-informed",
+     "action": 3608,
+     "questLock": 0
+    },
+    {
+     "do": "ast.combust",
+     "when": [
+      "status.target:ast.combust|ast.combust_ii|ast.combust_iii remaining<=3"
+     ],
+     "basis": "web-informed",
+     "action": 3599,
+     "questLock": 0
+    },
+    {
+     "do": "ast.fall_malefic",
+     "when": [],
+     "basis": "web-informed",
+     "action": 25871,
+     "questLock": 0
+    },
+    {
+     "do": "ast.malefic_iv",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16555,
+     "questLock": 0
+    },
+    {
+     "do": "ast.malefic_iii",
+     "when": [],
+     "basis": "web-informed",
+     "action": 7442,
+     "questLock": 0
+    },
+    {
+     "do": "ast.malefic_ii",
+     "when": [],
+     "basis": "web-informed",
+     "action": 3598,
+     "questLock": 67558
+    },
+    {
+     "do": "ast.malefic",
+     "when": [],
+     "basis": "web-informed",
+     "action": 3596,
+     "questLock": 0
+    }
+   ],
+   "oracle": {
+    "opener": [
+     "燒灼",
+     "星極抽卡",
+     "太陽神之衡",
+     "凶星",
+     "光速",
+     "凶星",
+     "凶星"
+    ],
+    "basis": "web-informed (S3 opener for 100; lower brackets: S2 leveling guide order as recorded in data/jobs/rotations/ast.json)"
+   }
+  },
+  {
+   "fromLevel": 50,
+   "toLevel": 59,
+   "source": "data/jobs/rotations/ast.json (S2/S3 The Balance 7.3 leveling/basic guides, web-informed order) + work/lane-rotations/derive/derived-rotations.json AST (local simulation)",
+   "fidelity": "web-informed priority; values from the local TC sheet export",
+   "fidelityGaps": [
+    "ast.the_balance",
+    "ast.the_spear",
+    "ast.lightspeed"
+   ],
+   "kitChange": "占卜 (party +6% 20 s), 星位合圖 (quest); 災星 54 (quest); 命運之輪 58 (quest).",
+   "aoeMinTargets": 2,
+   "aoeMinTargetsBasis": "INFERRED from local potencies: 重力 120 x2 = 240 > 凶星 150 / 災星 160 / 禍星 190 / 煞星 230; 中重力 130 x2 = 260 > 落陷凶星 250 (140 x2 = 280 > 270 from 94). Below 45 (no 重力) the AoE list falls through to the single-target entries.",
+   "st": [
+    {
+     "do": "ast.combust_iii",
+     "when": [
+      "status.target:ast.combust|ast.combust_ii|ast.combust_iii remaining<=3"
+     ],
+     "basis": "web-informed",
+     "action": 16554,
+     "questLock": 0
+    },
+    {
+     "do": "ast.combust_ii",
+     "when": [
+      "status.target:ast.combust|ast.combust_ii|ast.combust_iii remaining<=3"
+     ],
+     "basis": "web-informed",
+     "action": 3608,
+     "questLock": 0
+    },
+    {
+     "do": "ast.combust",
+     "when": [
+      "status.target:ast.combust|ast.combust_ii|ast.combust_iii remaining<=3"
+     ],
+     "basis": "web-informed",
+     "action": 3599,
+     "questLock": 0
+    },
+    {
+     "do": "ast.fall_malefic",
+     "when": [],
+     "basis": "web-informed",
+     "action": 25871,
+     "questLock": 0
+    },
+    {
+     "do": "ast.malefic_iv",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16555,
+     "questLock": 0
+    },
+    {
+     "do": "ast.malefic_iii",
+     "when": [],
+     "basis": "web-informed",
+     "action": 7442,
+     "questLock": 0
+    },
+    {
+     "do": "ast.malefic_ii",
+     "when": [],
+     "basis": "web-informed",
+     "action": 3598,
+     "questLock": 67558
+    },
+    {
+     "do": "ast.malefic",
+     "when": [],
+     "basis": "web-informed",
+     "action": 3596,
+     "questLock": 0
+    }
+   ],
+   "solo": null,
+   "ogcd": [
+    {
+     "do": "ast.divination",
+     "when": [
+      "in_combat",
+      "time.since.combat.start>=5"
+     ],
+     "basis": "web-informed",
+     "action": 16552,
+     "questLock": 0
+    },
+    {
+     "do": "ast.oracle",
+     "when": [],
+     "basis": "web-informed",
+     "action": 37029,
+     "questLock": 0
+    },
+    {
+     "do": "ast.lightspeed",
+     "when": [
+      "charges:ast.lightspeed>=2"
+     ],
+     "basis": "web-informed",
+     "action": 3606,
+     "questLock": 0
+    },
+    {
+     "do": "ast.lightspeed",
+     "when": [
+      "status.self:占卜 present",
+      "status.self:光速 absent"
+     ],
+     "basis": "web-informed",
+     "action": 3606,
+     "questLock": 0
+    },
+    {
+     "do": "ast.astral_draw",
+     "when": [
+      "in_combat"
+     ],
+     "basis": "web-informed",
+     "action": 37017,
+     "questLock": 0
+    },
+    {
+     "do": "ast.umbral_draw",
+     "when": [
+      "in_combat"
+     ],
+     "basis": "web-informed",
+     "action": 37018,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_balance",
+     "when": [
+      "status.self:占卜 present"
+     ],
+     "basis": "web-informed",
+     "action": 37023,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_balance",
+     "when": [
+      "cooldown.remaining:ast.divination>=15"
+     ],
+     "basis": "web-informed",
+     "action": 37023,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_spear",
+     "when": [
+      "status.self:占卜 present"
+     ],
+     "basis": "web-informed",
+     "action": 37026,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_spear",
+     "when": [
+      "cooldown.remaining:ast.divination>=15"
+     ],
+     "basis": "web-informed",
+     "action": 37026,
+     "questLock": 0
+    },
+    {
+     "do": "ast.lord_of_crowns",
+     "when": [
+      "status.self:占卜 present"
+     ],
+     "basis": "web-informed",
+     "action": 7444,
+     "questLock": 0
+    },
+    {
+     "do": "ast.lord_of_crowns",
+     "when": [
+      "cooldown.remaining:ast.divination>=15"
+     ],
+     "basis": "web-informed",
+     "action": 7444,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_spire",
+     "when": [
+      "party.lowest.hp.pct<80"
+     ],
+     "basis": "web-informed",
+     "action": 37025,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_spire",
+     "when": [
+      "cooldown.remaining:ast.astral_draw<=3"
+     ],
+     "basis": "web-informed",
+     "action": 37025,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_bole",
+     "when": [
+      "party.lowest.hp.pct<80"
+     ],
+     "basis": "web-informed",
+     "action": 37027,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_bole",
+     "when": [
+      "cooldown.remaining:ast.astral_draw<=3"
+     ],
+     "basis": "web-informed",
+     "action": 37027,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_ewer",
+     "when": [
+      "party.lowest.hp.pct<80"
+     ],
+     "basis": "web-informed",
+     "action": 37028,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_ewer",
+     "when": [
+      "cooldown.remaining:ast.astral_draw<=3"
+     ],
+     "basis": "web-informed",
+     "action": 37028,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_arrow",
+     "when": [
+      "party.lowest.hp.pct<80"
+     ],
+     "basis": "web-informed",
+     "action": 37024,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_arrow",
+     "when": [
+      "cooldown.remaining:ast.astral_draw<=3"
+     ],
+     "basis": "web-informed",
+     "action": 37024,
+     "questLock": 0
+    },
+    {
+     "do": "ast.lady_of_crowns",
+     "when": [
+      "party.lowest.hp.pct<80"
+     ],
+     "basis": "web-informed",
+     "action": 7445,
+     "questLock": 0
+    },
+    {
+     "do": "ast.lady_of_crowns",
+     "when": [
+      "cooldown.remaining:ast.astral_draw<=3"
+     ],
+     "basis": "web-informed",
+     "action": 7445,
+     "questLock": 0
+    },
+    {
+     "do": "ast.neutral_sect",
+     "when": [
+      "in_combat",
+      "party.avg.hp.pct<80"
+     ],
+     "basis": "web-informed",
+     "action": 16559,
+     "questLock": 0
+    },
+    {
+     "do": "ast.sun_sign",
+     "when": [
+      "in_combat"
+     ],
+     "basis": "web-informed",
+     "action": 37031,
+     "questLock": 0
+    }
+   ],
+   "soloOgcd": null,
+   "aoe": [
+    {
+     "do": "ast.macrocosmos",
+     "when": [],
+     "basis": "web-informed",
+     "action": 25874,
+     "questLock": 0
+    },
+    {
+     "do": "ast.gravity_ii",
+     "when": [],
+     "basis": "web-informed",
+     "action": 25872,
+     "questLock": 0
+    },
+    {
+     "do": "ast.gravity",
+     "when": [],
+     "basis": "web-informed",
+     "action": 3615,
+     "questLock": 67553
+    },
+    {
+     "do": "ast.combust_iii",
+     "when": [
+      "status.target:ast.combust|ast.combust_ii|ast.combust_iii remaining<=3"
+     ],
+     "basis": "web-informed",
+     "action": 16554,
+     "questLock": 0
+    },
+    {
+     "do": "ast.combust_ii",
+     "when": [
+      "status.target:ast.combust|ast.combust_ii|ast.combust_iii remaining<=3"
+     ],
+     "basis": "web-informed",
+     "action": 3608,
+     "questLock": 0
+    },
+    {
+     "do": "ast.combust",
+     "when": [
+      "status.target:ast.combust|ast.combust_ii|ast.combust_iii remaining<=3"
+     ],
+     "basis": "web-informed",
+     "action": 3599,
+     "questLock": 0
+    },
+    {
+     "do": "ast.fall_malefic",
+     "when": [],
+     "basis": "web-informed",
+     "action": 25871,
+     "questLock": 0
+    },
+    {
+     "do": "ast.malefic_iv",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16555,
+     "questLock": 0
+    },
+    {
+     "do": "ast.malefic_iii",
+     "when": [],
+     "basis": "web-informed",
+     "action": 7442,
+     "questLock": 0
+    },
+    {
+     "do": "ast.malefic_ii",
+     "when": [],
+     "basis": "web-informed",
+     "action": 3598,
+     "questLock": 67558
+    },
+    {
+     "do": "ast.malefic",
+     "when": [],
+     "basis": "web-informed",
+     "action": 3596,
+     "questLock": 0
+    }
+   ],
+   "oracle": {
+    "opener": [
+     "熾灼",
+     "占卜",
+     "星極抽卡",
+     "太陽神之衡",
+     "災星",
+     "災星",
+     "災星"
+    ],
+    "basis": "web-informed (S3 opener for 100; lower brackets: S2 leveling guide order as recorded in data/jobs/rotations/ast.json)"
+   }
+  },
+  {
+   "fromLevel": 60,
+   "toLevel": 69,
+   "source": "data/jobs/rotations/ast.json (S2/S3 The Balance 7.3 leveling/basic guides, web-informed order) + work/lane-rotations/derive/derived-rotations.json AST (local simulation)",
+   "fidelity": "web-informed priority; values from the local TC sheet export",
+   "fidelityGaps": [
+    "ast.earthly_star",
+    "ast.the_balance",
+    "ast.the_spear",
+    "ast.lightspeed"
+   ],
+   "kitChange": "天星衝日 (quest); 地星 62 (not modelled); 禍星 64; 光速 recast 60 s at 68.",
+   "aoeMinTargets": 2,
+   "aoeMinTargetsBasis": "INFERRED from local potencies: 重力 120 x2 = 240 > 凶星 150 / 災星 160 / 禍星 190 / 煞星 230; 中重力 130 x2 = 260 > 落陷凶星 250 (140 x2 = 280 > 270 from 94). Below 45 (no 重力) the AoE list falls through to the single-target entries.",
+   "st": [
+    {
+     "do": "ast.combust_iii",
+     "when": [
+      "status.target:ast.combust|ast.combust_ii|ast.combust_iii remaining<=3"
+     ],
+     "basis": "web-informed",
+     "action": 16554,
+     "questLock": 0
+    },
+    {
+     "do": "ast.combust_ii",
+     "when": [
+      "status.target:ast.combust|ast.combust_ii|ast.combust_iii remaining<=3"
+     ],
+     "basis": "web-informed",
+     "action": 3608,
+     "questLock": 0
+    },
+    {
+     "do": "ast.combust",
+     "when": [
+      "status.target:ast.combust|ast.combust_ii|ast.combust_iii remaining<=3"
+     ],
+     "basis": "web-informed",
+     "action": 3599,
+     "questLock": 0
+    },
+    {
+     "do": "ast.fall_malefic",
+     "when": [],
+     "basis": "web-informed",
+     "action": 25871,
+     "questLock": 0
+    },
+    {
+     "do": "ast.malefic_iv",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16555,
+     "questLock": 0
+    },
+    {
+     "do": "ast.malefic_iii",
+     "when": [],
+     "basis": "web-informed",
+     "action": 7442,
+     "questLock": 0
+    },
+    {
+     "do": "ast.malefic_ii",
+     "when": [],
+     "basis": "web-informed",
+     "action": 3598,
+     "questLock": 67558
+    },
+    {
+     "do": "ast.malefic",
+     "when": [],
+     "basis": "web-informed",
+     "action": 3596,
+     "questLock": 0
+    }
+   ],
+   "solo": null,
+   "ogcd": [
+    {
+     "do": "ast.divination",
+     "when": [
+      "in_combat",
+      "time.since.combat.start>=5"
+     ],
+     "basis": "web-informed",
+     "action": 16552,
+     "questLock": 0
+    },
+    {
+     "do": "ast.oracle",
+     "when": [],
+     "basis": "web-informed",
+     "action": 37029,
+     "questLock": 0
+    },
+    {
+     "do": "ast.lightspeed",
+     "when": [
+      "charges:ast.lightspeed>=2"
+     ],
+     "basis": "web-informed",
+     "action": 3606,
+     "questLock": 0
+    },
+    {
+     "do": "ast.lightspeed",
+     "when": [
+      "status.self:占卜 present",
+      "status.self:光速 absent"
+     ],
+     "basis": "web-informed",
+     "action": 3606,
+     "questLock": 0
+    },
+    {
+     "do": "ast.astral_draw",
+     "when": [
+      "in_combat"
+     ],
+     "basis": "web-informed",
+     "action": 37017,
+     "questLock": 0
+    },
+    {
+     "do": "ast.umbral_draw",
+     "when": [
+      "in_combat"
+     ],
+     "basis": "web-informed",
+     "action": 37018,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_balance",
+     "when": [
+      "status.self:占卜 present"
+     ],
+     "basis": "web-informed",
+     "action": 37023,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_balance",
+     "when": [
+      "cooldown.remaining:ast.divination>=15"
+     ],
+     "basis": "web-informed",
+     "action": 37023,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_spear",
+     "when": [
+      "status.self:占卜 present"
+     ],
+     "basis": "web-informed",
+     "action": 37026,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_spear",
+     "when": [
+      "cooldown.remaining:ast.divination>=15"
+     ],
+     "basis": "web-informed",
+     "action": 37026,
+     "questLock": 0
+    },
+    {
+     "do": "ast.lord_of_crowns",
+     "when": [
+      "status.self:占卜 present"
+     ],
+     "basis": "web-informed",
+     "action": 7444,
+     "questLock": 0
+    },
+    {
+     "do": "ast.lord_of_crowns",
+     "when": [
+      "cooldown.remaining:ast.divination>=15"
+     ],
+     "basis": "web-informed",
+     "action": 7444,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_spire",
+     "when": [
+      "party.lowest.hp.pct<80"
+     ],
+     "basis": "web-informed",
+     "action": 37025,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_spire",
+     "when": [
+      "cooldown.remaining:ast.astral_draw<=3"
+     ],
+     "basis": "web-informed",
+     "action": 37025,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_bole",
+     "when": [
+      "party.lowest.hp.pct<80"
+     ],
+     "basis": "web-informed",
+     "action": 37027,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_bole",
+     "when": [
+      "cooldown.remaining:ast.astral_draw<=3"
+     ],
+     "basis": "web-informed",
+     "action": 37027,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_ewer",
+     "when": [
+      "party.lowest.hp.pct<80"
+     ],
+     "basis": "web-informed",
+     "action": 37028,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_ewer",
+     "when": [
+      "cooldown.remaining:ast.astral_draw<=3"
+     ],
+     "basis": "web-informed",
+     "action": 37028,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_arrow",
+     "when": [
+      "party.lowest.hp.pct<80"
+     ],
+     "basis": "web-informed",
+     "action": 37024,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_arrow",
+     "when": [
+      "cooldown.remaining:ast.astral_draw<=3"
+     ],
+     "basis": "web-informed",
+     "action": 37024,
+     "questLock": 0
+    },
+    {
+     "do": "ast.lady_of_crowns",
+     "when": [
+      "party.lowest.hp.pct<80"
+     ],
+     "basis": "web-informed",
+     "action": 7445,
+     "questLock": 0
+    },
+    {
+     "do": "ast.lady_of_crowns",
+     "when": [
+      "cooldown.remaining:ast.astral_draw<=3"
+     ],
+     "basis": "web-informed",
+     "action": 7445,
+     "questLock": 0
+    },
+    {
+     "do": "ast.neutral_sect",
+     "when": [
+      "in_combat",
+      "party.avg.hp.pct<80"
+     ],
+     "basis": "web-informed",
+     "action": 16559,
+     "questLock": 0
+    },
+    {
+     "do": "ast.sun_sign",
+     "when": [
+      "in_combat"
+     ],
+     "basis": "web-informed",
+     "action": 37031,
+     "questLock": 0
+    }
+   ],
+   "soloOgcd": null,
+   "aoe": [
+    {
+     "do": "ast.macrocosmos",
+     "when": [],
+     "basis": "web-informed",
+     "action": 25874,
+     "questLock": 0
+    },
+    {
+     "do": "ast.gravity_ii",
+     "when": [],
+     "basis": "web-informed",
+     "action": 25872,
+     "questLock": 0
+    },
+    {
+     "do": "ast.gravity",
+     "when": [],
+     "basis": "web-informed",
+     "action": 3615,
+     "questLock": 67553
+    },
+    {
+     "do": "ast.combust_iii",
+     "when": [
+      "status.target:ast.combust|ast.combust_ii|ast.combust_iii remaining<=3"
+     ],
+     "basis": "web-informed",
+     "action": 16554,
+     "questLock": 0
+    },
+    {
+     "do": "ast.combust_ii",
+     "when": [
+      "status.target:ast.combust|ast.combust_ii|ast.combust_iii remaining<=3"
+     ],
+     "basis": "web-informed",
+     "action": 3608,
+     "questLock": 0
+    },
+    {
+     "do": "ast.combust",
+     "when": [
+      "status.target:ast.combust|ast.combust_ii|ast.combust_iii remaining<=3"
+     ],
+     "basis": "web-informed",
+     "action": 3599,
+     "questLock": 0
+    },
+    {
+     "do": "ast.fall_malefic",
+     "when": [],
+     "basis": "web-informed",
+     "action": 25871,
+     "questLock": 0
+    },
+    {
+     "do": "ast.malefic_iv",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16555,
+     "questLock": 0
+    },
+    {
+     "do": "ast.malefic_iii",
+     "when": [],
+     "basis": "web-informed",
+     "action": 7442,
+     "questLock": 0
+    },
+    {
+     "do": "ast.malefic_ii",
+     "when": [],
+     "basis": "web-informed",
+     "action": 3598,
+     "questLock": 67558
+    },
+    {
+     "do": "ast.malefic",
+     "when": [],
+     "basis": "web-informed",
+     "action": 3596,
+     "questLock": 0
+    }
+   ],
+   "oracle": {
+    "opener": [
+     "熾灼",
+     "占卜",
+     "星極抽卡",
+     "太陽神之衡",
+     "災星",
+     "光速",
+     "禍星"
+    ],
+    "basis": "web-informed (S3 opener for 100; lower brackets: S2 leveling guide order as recorded in data/jobs/rotations/ast.json)"
+   }
+  },
+  {
+   "fromLevel": 70,
+   "toLevel": 79,
+   "source": "data/jobs/rotations/ast.json (S2/S3 The Balance 7.3 leveling/basic guides, web-informed order) + work/lane-rotations/derive/derived-rotations.json AST (local simulation)",
+   "fidelity": "web-informed priority; values from the local TC sheet export",
+   "fidelityGaps": [
+    "ast.earthly_star",
+    "ast.the_balance",
+    "ast.the_spear",
+    "ast.lightspeed"
+   ],
+   "kitChange": "王冠之領主 / 王冠之貴婦 drawn (Trait 631); 焚灼 + 煞星 72; 天星交錯 74; 天宮圖 76; 先天稟賦 2 charges 78.",
+   "aoeMinTargets": 2,
+   "aoeMinTargetsBasis": "INFERRED from local potencies: 重力 120 x2 = 240 > 凶星 150 / 災星 160 / 禍星 190 / 煞星 230; 中重力 130 x2 = 260 > 落陷凶星 250 (140 x2 = 280 > 270 from 94). Below 45 (no 重力) the AoE list falls through to the single-target entries.",
+   "st": [
+    {
+     "do": "ast.combust_iii",
+     "when": [
+      "status.target:ast.combust|ast.combust_ii|ast.combust_iii remaining<=3"
+     ],
+     "basis": "web-informed",
+     "action": 16554,
+     "questLock": 0
+    },
+    {
+     "do": "ast.combust_ii",
+     "when": [
+      "status.target:ast.combust|ast.combust_ii|ast.combust_iii remaining<=3"
+     ],
+     "basis": "web-informed",
+     "action": 3608,
+     "questLock": 0
+    },
+    {
+     "do": "ast.combust",
+     "when": [
+      "status.target:ast.combust|ast.combust_ii|ast.combust_iii remaining<=3"
+     ],
+     "basis": "web-informed",
+     "action": 3599,
+     "questLock": 0
+    },
+    {
+     "do": "ast.fall_malefic",
+     "when": [],
+     "basis": "web-informed",
+     "action": 25871,
+     "questLock": 0
+    },
+    {
+     "do": "ast.malefic_iv",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16555,
+     "questLock": 0
+    },
+    {
+     "do": "ast.malefic_iii",
+     "when": [],
+     "basis": "web-informed",
+     "action": 7442,
+     "questLock": 0
+    },
+    {
+     "do": "ast.malefic_ii",
+     "when": [],
+     "basis": "web-informed",
+     "action": 3598,
+     "questLock": 67558
+    },
+    {
+     "do": "ast.malefic",
+     "when": [],
+     "basis": "web-informed",
+     "action": 3596,
+     "questLock": 0
+    }
+   ],
+   "solo": null,
+   "ogcd": [
+    {
+     "do": "ast.divination",
+     "when": [
+      "in_combat",
+      "time.since.combat.start>=5"
+     ],
+     "basis": "web-informed",
+     "action": 16552,
+     "questLock": 0
+    },
+    {
+     "do": "ast.oracle",
+     "when": [],
+     "basis": "web-informed",
+     "action": 37029,
+     "questLock": 0
+    },
+    {
+     "do": "ast.lightspeed",
+     "when": [
+      "charges:ast.lightspeed>=2"
+     ],
+     "basis": "web-informed",
+     "action": 3606,
+     "questLock": 0
+    },
+    {
+     "do": "ast.lightspeed",
+     "when": [
+      "status.self:占卜 present",
+      "status.self:光速 absent"
+     ],
+     "basis": "web-informed",
+     "action": 3606,
+     "questLock": 0
+    },
+    {
+     "do": "ast.astral_draw",
+     "when": [
+      "in_combat"
+     ],
+     "basis": "web-informed",
+     "action": 37017,
+     "questLock": 0
+    },
+    {
+     "do": "ast.umbral_draw",
+     "when": [
+      "in_combat"
+     ],
+     "basis": "web-informed",
+     "action": 37018,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_balance",
+     "when": [
+      "status.self:占卜 present"
+     ],
+     "basis": "web-informed",
+     "action": 37023,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_balance",
+     "when": [
+      "cooldown.remaining:ast.divination>=15"
+     ],
+     "basis": "web-informed",
+     "action": 37023,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_spear",
+     "when": [
+      "status.self:占卜 present"
+     ],
+     "basis": "web-informed",
+     "action": 37026,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_spear",
+     "when": [
+      "cooldown.remaining:ast.divination>=15"
+     ],
+     "basis": "web-informed",
+     "action": 37026,
+     "questLock": 0
+    },
+    {
+     "do": "ast.lord_of_crowns",
+     "when": [
+      "status.self:占卜 present"
+     ],
+     "basis": "web-informed",
+     "action": 7444,
+     "questLock": 0
+    },
+    {
+     "do": "ast.lord_of_crowns",
+     "when": [
+      "cooldown.remaining:ast.divination>=15"
+     ],
+     "basis": "web-informed",
+     "action": 7444,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_spire",
+     "when": [
+      "party.lowest.hp.pct<80"
+     ],
+     "basis": "web-informed",
+     "action": 37025,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_spire",
+     "when": [
+      "cooldown.remaining:ast.astral_draw<=3"
+     ],
+     "basis": "web-informed",
+     "action": 37025,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_bole",
+     "when": [
+      "party.lowest.hp.pct<80"
+     ],
+     "basis": "web-informed",
+     "action": 37027,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_bole",
+     "when": [
+      "cooldown.remaining:ast.astral_draw<=3"
+     ],
+     "basis": "web-informed",
+     "action": 37027,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_ewer",
+     "when": [
+      "party.lowest.hp.pct<80"
+     ],
+     "basis": "web-informed",
+     "action": 37028,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_ewer",
+     "when": [
+      "cooldown.remaining:ast.astral_draw<=3"
+     ],
+     "basis": "web-informed",
+     "action": 37028,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_arrow",
+     "when": [
+      "party.lowest.hp.pct<80"
+     ],
+     "basis": "web-informed",
+     "action": 37024,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_arrow",
+     "when": [
+      "cooldown.remaining:ast.astral_draw<=3"
+     ],
+     "basis": "web-informed",
+     "action": 37024,
+     "questLock": 0
+    },
+    {
+     "do": "ast.lady_of_crowns",
+     "when": [
+      "party.lowest.hp.pct<80"
+     ],
+     "basis": "web-informed",
+     "action": 7445,
+     "questLock": 0
+    },
+    {
+     "do": "ast.lady_of_crowns",
+     "when": [
+      "cooldown.remaining:ast.astral_draw<=3"
+     ],
+     "basis": "web-informed",
+     "action": 7445,
+     "questLock": 0
+    },
+    {
+     "do": "ast.neutral_sect",
+     "when": [
+      "in_combat",
+      "party.avg.hp.pct<80"
+     ],
+     "basis": "web-informed",
+     "action": 16559,
+     "questLock": 0
+    },
+    {
+     "do": "ast.sun_sign",
+     "when": [
+      "in_combat"
+     ],
+     "basis": "web-informed",
+     "action": 37031,
+     "questLock": 0
+    }
+   ],
+   "soloOgcd": null,
+   "aoe": [
+    {
+     "do": "ast.macrocosmos",
+     "when": [],
+     "basis": "web-informed",
+     "action": 25874,
+     "questLock": 0
+    },
+    {
+     "do": "ast.gravity_ii",
+     "when": [],
+     "basis": "web-informed",
+     "action": 25872,
+     "questLock": 0
+    },
+    {
+     "do": "ast.gravity",
+     "when": [],
+     "basis": "web-informed",
+     "action": 3615,
+     "questLock": 67553
+    },
+    {
+     "do": "ast.combust_iii",
+     "when": [
+      "status.target:ast.combust|ast.combust_ii|ast.combust_iii remaining<=3"
+     ],
+     "basis": "web-informed",
+     "action": 16554,
+     "questLock": 0
+    },
+    {
+     "do": "ast.combust_ii",
+     "when": [
+      "status.target:ast.combust|ast.combust_ii|ast.combust_iii remaining<=3"
+     ],
+     "basis": "web-informed",
+     "action": 3608,
+     "questLock": 0
+    },
+    {
+     "do": "ast.combust",
+     "when": [
+      "status.target:ast.combust|ast.combust_ii|ast.combust_iii remaining<=3"
+     ],
+     "basis": "web-informed",
+     "action": 3599,
+     "questLock": 0
+    },
+    {
+     "do": "ast.fall_malefic",
+     "when": [],
+     "basis": "web-informed",
+     "action": 25871,
+     "questLock": 0
+    },
+    {
+     "do": "ast.malefic_iv",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16555,
+     "questLock": 0
+    },
+    {
+     "do": "ast.malefic_iii",
+     "when": [],
+     "basis": "web-informed",
+     "action": 7442,
+     "questLock": 0
+    },
+    {
+     "do": "ast.malefic_ii",
+     "when": [],
+     "basis": "web-informed",
+     "action": 3598,
+     "questLock": 67558
+    },
+    {
+     "do": "ast.malefic",
+     "when": [],
+     "basis": "web-informed",
+     "action": 3596,
+     "questLock": 0
+    }
+   ],
+   "oracle": {
+    "opener": [
+     "熾灼",
+     "占卜",
+     "星極抽卡",
+     "太陽神之衡",
+     "禍星",
+     "王冠之領主",
+     "禍星"
+    ],
+    "basis": "web-informed (S3 opener for 100; lower brackets: S2 leveling guide order as recorded in data/jobs/rotations/ast.json)"
+   }
+  },
+  {
+   "fromLevel": 80,
+   "toLevel": 89,
+   "source": "data/jobs/rotations/ast.json (S2/S3 The Balance 7.3 leveling/basic guides, web-informed order) + work/lane-rotations/derive/derived-rotations.json AST (local simulation)",
+   "fidelity": "web-informed priority; values from the local TC sheet export",
+   "fidelityGaps": [
+    "ast.earthly_star",
+    "ast.the_balance",
+    "ast.the_spear",
+    "ast.lightspeed"
+   ],
+   "kitChange": "中間學派; 落陷凶星 + 中重力 82; heal potencies 85; 擢升 86; 天星交錯 2 charges 88.",
+   "aoeMinTargets": 2,
+   "aoeMinTargetsBasis": "INFERRED from local potencies: 重力 120 x2 = 240 > 凶星 150 / 災星 160 / 禍星 190 / 煞星 230; 中重力 130 x2 = 260 > 落陷凶星 250 (140 x2 = 280 > 270 from 94). Below 45 (no 重力) the AoE list falls through to the single-target entries.",
+   "st": [
+    {
+     "do": "ast.combust_iii",
+     "when": [
+      "status.target:ast.combust|ast.combust_ii|ast.combust_iii remaining<=3"
+     ],
+     "basis": "web-informed",
+     "action": 16554,
+     "questLock": 0
+    },
+    {
+     "do": "ast.combust_ii",
+     "when": [
+      "status.target:ast.combust|ast.combust_ii|ast.combust_iii remaining<=3"
+     ],
+     "basis": "web-informed",
+     "action": 3608,
+     "questLock": 0
+    },
+    {
+     "do": "ast.combust",
+     "when": [
+      "status.target:ast.combust|ast.combust_ii|ast.combust_iii remaining<=3"
+     ],
+     "basis": "web-informed",
+     "action": 3599,
+     "questLock": 0
+    },
+    {
+     "do": "ast.fall_malefic",
+     "when": [],
+     "basis": "web-informed",
+     "action": 25871,
+     "questLock": 0
+    },
+    {
+     "do": "ast.malefic_iv",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16555,
+     "questLock": 0
+    },
+    {
+     "do": "ast.malefic_iii",
+     "when": [],
+     "basis": "web-informed",
+     "action": 7442,
+     "questLock": 0
+    },
+    {
+     "do": "ast.malefic_ii",
+     "when": [],
+     "basis": "web-informed",
+     "action": 3598,
+     "questLock": 67558
+    },
+    {
+     "do": "ast.malefic",
+     "when": [],
+     "basis": "web-informed",
+     "action": 3596,
+     "questLock": 0
+    }
+   ],
+   "solo": null,
+   "ogcd": [
+    {
+     "do": "ast.divination",
+     "when": [
+      "in_combat",
+      "time.since.combat.start>=5"
+     ],
+     "basis": "web-informed",
+     "action": 16552,
+     "questLock": 0
+    },
+    {
+     "do": "ast.oracle",
+     "when": [],
+     "basis": "web-informed",
+     "action": 37029,
+     "questLock": 0
+    },
+    {
+     "do": "ast.lightspeed",
+     "when": [
+      "charges:ast.lightspeed>=2"
+     ],
+     "basis": "web-informed",
+     "action": 3606,
+     "questLock": 0
+    },
+    {
+     "do": "ast.lightspeed",
+     "when": [
+      "status.self:占卜 present",
+      "status.self:光速 absent"
+     ],
+     "basis": "web-informed",
+     "action": 3606,
+     "questLock": 0
+    },
+    {
+     "do": "ast.astral_draw",
+     "when": [
+      "in_combat"
+     ],
+     "basis": "web-informed",
+     "action": 37017,
+     "questLock": 0
+    },
+    {
+     "do": "ast.umbral_draw",
+     "when": [
+      "in_combat"
+     ],
+     "basis": "web-informed",
+     "action": 37018,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_balance",
+     "when": [
+      "status.self:占卜 present"
+     ],
+     "basis": "web-informed",
+     "action": 37023,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_balance",
+     "when": [
+      "cooldown.remaining:ast.divination>=15"
+     ],
+     "basis": "web-informed",
+     "action": 37023,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_spear",
+     "when": [
+      "status.self:占卜 present"
+     ],
+     "basis": "web-informed",
+     "action": 37026,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_spear",
+     "when": [
+      "cooldown.remaining:ast.divination>=15"
+     ],
+     "basis": "web-informed",
+     "action": 37026,
+     "questLock": 0
+    },
+    {
+     "do": "ast.lord_of_crowns",
+     "when": [
+      "status.self:占卜 present"
+     ],
+     "basis": "web-informed",
+     "action": 7444,
+     "questLock": 0
+    },
+    {
+     "do": "ast.lord_of_crowns",
+     "when": [
+      "cooldown.remaining:ast.divination>=15"
+     ],
+     "basis": "web-informed",
+     "action": 7444,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_spire",
+     "when": [
+      "party.lowest.hp.pct<80"
+     ],
+     "basis": "web-informed",
+     "action": 37025,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_spire",
+     "when": [
+      "cooldown.remaining:ast.astral_draw<=3"
+     ],
+     "basis": "web-informed",
+     "action": 37025,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_bole",
+     "when": [
+      "party.lowest.hp.pct<80"
+     ],
+     "basis": "web-informed",
+     "action": 37027,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_bole",
+     "when": [
+      "cooldown.remaining:ast.astral_draw<=3"
+     ],
+     "basis": "web-informed",
+     "action": 37027,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_ewer",
+     "when": [
+      "party.lowest.hp.pct<80"
+     ],
+     "basis": "web-informed",
+     "action": 37028,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_ewer",
+     "when": [
+      "cooldown.remaining:ast.astral_draw<=3"
+     ],
+     "basis": "web-informed",
+     "action": 37028,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_arrow",
+     "when": [
+      "party.lowest.hp.pct<80"
+     ],
+     "basis": "web-informed",
+     "action": 37024,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_arrow",
+     "when": [
+      "cooldown.remaining:ast.astral_draw<=3"
+     ],
+     "basis": "web-informed",
+     "action": 37024,
+     "questLock": 0
+    },
+    {
+     "do": "ast.lady_of_crowns",
+     "when": [
+      "party.lowest.hp.pct<80"
+     ],
+     "basis": "web-informed",
+     "action": 7445,
+     "questLock": 0
+    },
+    {
+     "do": "ast.lady_of_crowns",
+     "when": [
+      "cooldown.remaining:ast.astral_draw<=3"
+     ],
+     "basis": "web-informed",
+     "action": 7445,
+     "questLock": 0
+    },
+    {
+     "do": "ast.neutral_sect",
+     "when": [
+      "in_combat",
+      "party.avg.hp.pct<80"
+     ],
+     "basis": "web-informed",
+     "action": 16559,
+     "questLock": 0
+    },
+    {
+     "do": "ast.sun_sign",
+     "when": [
+      "in_combat"
+     ],
+     "basis": "web-informed",
+     "action": 37031,
+     "questLock": 0
+    }
+   ],
+   "soloOgcd": null,
+   "aoe": [
+    {
+     "do": "ast.macrocosmos",
+     "when": [],
+     "basis": "web-informed",
+     "action": 25874,
+     "questLock": 0
+    },
+    {
+     "do": "ast.gravity_ii",
+     "when": [],
+     "basis": "web-informed",
+     "action": 25872,
+     "questLock": 0
+    },
+    {
+     "do": "ast.gravity",
+     "when": [],
+     "basis": "web-informed",
+     "action": 3615,
+     "questLock": 67553
+    },
+    {
+     "do": "ast.combust_iii",
+     "when": [
+      "status.target:ast.combust|ast.combust_ii|ast.combust_iii remaining<=3"
+     ],
+     "basis": "web-informed",
+     "action": 16554,
+     "questLock": 0
+    },
+    {
+     "do": "ast.combust_ii",
+     "when": [
+      "status.target:ast.combust|ast.combust_ii|ast.combust_iii remaining<=3"
+     ],
+     "basis": "web-informed",
+     "action": 3608,
+     "questLock": 0
+    },
+    {
+     "do": "ast.combust",
+     "when": [
+      "status.target:ast.combust|ast.combust_ii|ast.combust_iii remaining<=3"
+     ],
+     "basis": "web-informed",
+     "action": 3599,
+     "questLock": 0
+    },
+    {
+     "do": "ast.fall_malefic",
+     "when": [],
+     "basis": "web-informed",
+     "action": 25871,
+     "questLock": 0
+    },
+    {
+     "do": "ast.malefic_iv",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16555,
+     "questLock": 0
+    },
+    {
+     "do": "ast.malefic_iii",
+     "when": [],
+     "basis": "web-informed",
+     "action": 7442,
+     "questLock": 0
+    },
+    {
+     "do": "ast.malefic_ii",
+     "when": [],
+     "basis": "web-informed",
+     "action": 3598,
+     "questLock": 67558
+    },
+    {
+     "do": "ast.malefic",
+     "when": [],
+     "basis": "web-informed",
+     "action": 3596,
+     "questLock": 0
+    }
+   ],
+   "oracle": {
+    "opener": [
+     "焚灼",
+     "占卜",
+     "星極抽卡",
+     "太陽神之衡",
+     "煞星",
+     "王冠之領主",
+     "煞星"
+    ],
+    "basis": "web-informed (S3 opener for 100; lower brackets: S2 leveling guide order as recorded in data/jobs/rotations/ast.json)"
+   }
+  },
+  {
+   "fromLevel": 90,
+   "toLevel": 99,
+   "source": "data/jobs/rotations/ast.json (S2/S3 The Balance 7.3 leveling/basic guides, web-informed order) + work/lane-rotations/derive/derived-rotations.json AST (local simulation)",
+   "fidelity": "web-informed priority; values from the local TC sheet export",
+   "fidelityGaps": [
+    "ast.earthly_star",
+    "ast.macrocosmos",
+    "ast.the_balance",
+    "ast.the_spear",
+    "ast.lightspeed"
+   ],
+   "kitChange": "大宇宙 / 小宇宙; 神諭 92 (占卜 grants 神諭預備); potencies 94; 陽星合相 96; 先天稟賦 3 charges 98.",
+   "aoeMinTargets": 2,
+   "aoeMinTargetsBasis": "INFERRED from local potencies: 重力 120 x2 = 240 > 凶星 150 / 災星 160 / 禍星 190 / 煞星 230; 中重力 130 x2 = 260 > 落陷凶星 250 (140 x2 = 280 > 270 from 94). Below 45 (no 重力) the AoE list falls through to the single-target entries.",
+   "st": [
+    {
+     "do": "ast.combust_iii",
+     "when": [
+      "status.target:ast.combust|ast.combust_ii|ast.combust_iii remaining<=3"
+     ],
+     "basis": "web-informed",
+     "action": 16554,
+     "questLock": 0
+    },
+    {
+     "do": "ast.combust_ii",
+     "when": [
+      "status.target:ast.combust|ast.combust_ii|ast.combust_iii remaining<=3"
+     ],
+     "basis": "web-informed",
+     "action": 3608,
+     "questLock": 0
+    },
+    {
+     "do": "ast.combust",
+     "when": [
+      "status.target:ast.combust|ast.combust_ii|ast.combust_iii remaining<=3"
+     ],
+     "basis": "web-informed",
+     "action": 3599,
+     "questLock": 0
+    },
+    {
+     "do": "ast.fall_malefic",
+     "when": [],
+     "basis": "web-informed",
+     "action": 25871,
+     "questLock": 0
+    },
+    {
+     "do": "ast.malefic_iv",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16555,
+     "questLock": 0
+    },
+    {
+     "do": "ast.malefic_iii",
+     "when": [],
+     "basis": "web-informed",
+     "action": 7442,
+     "questLock": 0
+    },
+    {
+     "do": "ast.malefic_ii",
+     "when": [],
+     "basis": "web-informed",
+     "action": 3598,
+     "questLock": 67558
+    },
+    {
+     "do": "ast.malefic",
+     "when": [],
+     "basis": "web-informed",
+     "action": 3596,
+     "questLock": 0
+    }
+   ],
+   "solo": null,
+   "ogcd": [
+    {
+     "do": "ast.divination",
+     "when": [
+      "in_combat",
+      "time.since.combat.start>=5"
+     ],
+     "basis": "web-informed",
+     "action": 16552,
+     "questLock": 0
+    },
+    {
+     "do": "ast.oracle",
+     "when": [],
+     "basis": "web-informed",
+     "action": 37029,
+     "questLock": 0
+    },
+    {
+     "do": "ast.lightspeed",
+     "when": [
+      "charges:ast.lightspeed>=2"
+     ],
+     "basis": "web-informed",
+     "action": 3606,
+     "questLock": 0
+    },
+    {
+     "do": "ast.lightspeed",
+     "when": [
+      "status.self:占卜 present",
+      "status.self:光速 absent"
+     ],
+     "basis": "web-informed",
+     "action": 3606,
+     "questLock": 0
+    },
+    {
+     "do": "ast.astral_draw",
+     "when": [
+      "in_combat"
+     ],
+     "basis": "web-informed",
+     "action": 37017,
+     "questLock": 0
+    },
+    {
+     "do": "ast.umbral_draw",
+     "when": [
+      "in_combat"
+     ],
+     "basis": "web-informed",
+     "action": 37018,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_balance",
+     "when": [
+      "status.self:占卜 present"
+     ],
+     "basis": "web-informed",
+     "action": 37023,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_balance",
+     "when": [
+      "cooldown.remaining:ast.divination>=15"
+     ],
+     "basis": "web-informed",
+     "action": 37023,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_spear",
+     "when": [
+      "status.self:占卜 present"
+     ],
+     "basis": "web-informed",
+     "action": 37026,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_spear",
+     "when": [
+      "cooldown.remaining:ast.divination>=15"
+     ],
+     "basis": "web-informed",
+     "action": 37026,
+     "questLock": 0
+    },
+    {
+     "do": "ast.lord_of_crowns",
+     "when": [
+      "status.self:占卜 present"
+     ],
+     "basis": "web-informed",
+     "action": 7444,
+     "questLock": 0
+    },
+    {
+     "do": "ast.lord_of_crowns",
+     "when": [
+      "cooldown.remaining:ast.divination>=15"
+     ],
+     "basis": "web-informed",
+     "action": 7444,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_spire",
+     "when": [
+      "party.lowest.hp.pct<80"
+     ],
+     "basis": "web-informed",
+     "action": 37025,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_spire",
+     "when": [
+      "cooldown.remaining:ast.astral_draw<=3"
+     ],
+     "basis": "web-informed",
+     "action": 37025,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_bole",
+     "when": [
+      "party.lowest.hp.pct<80"
+     ],
+     "basis": "web-informed",
+     "action": 37027,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_bole",
+     "when": [
+      "cooldown.remaining:ast.astral_draw<=3"
+     ],
+     "basis": "web-informed",
+     "action": 37027,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_ewer",
+     "when": [
+      "party.lowest.hp.pct<80"
+     ],
+     "basis": "web-informed",
+     "action": 37028,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_ewer",
+     "when": [
+      "cooldown.remaining:ast.astral_draw<=3"
+     ],
+     "basis": "web-informed",
+     "action": 37028,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_arrow",
+     "when": [
+      "party.lowest.hp.pct<80"
+     ],
+     "basis": "web-informed",
+     "action": 37024,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_arrow",
+     "when": [
+      "cooldown.remaining:ast.astral_draw<=3"
+     ],
+     "basis": "web-informed",
+     "action": 37024,
+     "questLock": 0
+    },
+    {
+     "do": "ast.lady_of_crowns",
+     "when": [
+      "party.lowest.hp.pct<80"
+     ],
+     "basis": "web-informed",
+     "action": 7445,
+     "questLock": 0
+    },
+    {
+     "do": "ast.lady_of_crowns",
+     "when": [
+      "cooldown.remaining:ast.astral_draw<=3"
+     ],
+     "basis": "web-informed",
+     "action": 7445,
+     "questLock": 0
+    },
+    {
+     "do": "ast.neutral_sect",
+     "when": [
+      "in_combat",
+      "party.avg.hp.pct<80"
+     ],
+     "basis": "web-informed",
+     "action": 16559,
+     "questLock": 0
+    },
+    {
+     "do": "ast.sun_sign",
+     "when": [
+      "in_combat"
+     ],
+     "basis": "web-informed",
+     "action": 37031,
+     "questLock": 0
+    }
+   ],
+   "soloOgcd": null,
+   "aoe": [
+    {
+     "do": "ast.macrocosmos",
+     "when": [],
+     "basis": "web-informed",
+     "action": 25874,
+     "questLock": 0
+    },
+    {
+     "do": "ast.gravity_ii",
+     "when": [],
+     "basis": "web-informed",
+     "action": 25872,
+     "questLock": 0
+    },
+    {
+     "do": "ast.gravity",
+     "when": [],
+     "basis": "web-informed",
+     "action": 3615,
+     "questLock": 67553
+    },
+    {
+     "do": "ast.combust_iii",
+     "when": [
+      "status.target:ast.combust|ast.combust_ii|ast.combust_iii remaining<=3"
+     ],
+     "basis": "web-informed",
+     "action": 16554,
+     "questLock": 0
+    },
+    {
+     "do": "ast.combust_ii",
+     "when": [
+      "status.target:ast.combust|ast.combust_ii|ast.combust_iii remaining<=3"
+     ],
+     "basis": "web-informed",
+     "action": 3608,
+     "questLock": 0
+    },
+    {
+     "do": "ast.combust",
+     "when": [
+      "status.target:ast.combust|ast.combust_ii|ast.combust_iii remaining<=3"
+     ],
+     "basis": "web-informed",
+     "action": 3599,
+     "questLock": 0
+    },
+    {
+     "do": "ast.fall_malefic",
+     "when": [],
+     "basis": "web-informed",
+     "action": 25871,
+     "questLock": 0
+    },
+    {
+     "do": "ast.malefic_iv",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16555,
+     "questLock": 0
+    },
+    {
+     "do": "ast.malefic_iii",
+     "when": [],
+     "basis": "web-informed",
+     "action": 7442,
+     "questLock": 0
+    },
+    {
+     "do": "ast.malefic_ii",
+     "when": [],
+     "basis": "web-informed",
+     "action": 3598,
+     "questLock": 67558
+    },
+    {
+     "do": "ast.malefic",
+     "when": [],
+     "basis": "web-informed",
+     "action": 3596,
+     "questLock": 0
+    }
+   ],
+   "oracle": {
+    "opener": [
+     "焚灼",
+     "占卜",
+     "星極抽卡",
+     "太陽神之衡",
+     "落陷凶星",
+     "王冠之領主",
+     "落陷凶星"
+    ],
+    "basis": "web-informed (S3 opener for 100; lower brackets: S2 leveling guide order as recorded in data/jobs/rotations/ast.json)"
+   }
+  },
+  {
+   "fromLevel": 100,
+   "toLevel": 100,
+   "source": "data/jobs/rotations/ast.json (S2/S3 The Balance 7.3 leveling/basic guides, web-informed order) + work/lane-rotations/derive/derived-rotations.json AST (local simulation)",
+   "fidelity": "web-informed priority; values from the local TC sheet export",
+   "fidelityGaps": [
+    "ast.earthly_star",
+    "ast.macrocosmos",
+    "ast.the_balance",
+    "ast.the_spear",
+    "ast.lightspeed"
+   ],
+   "kitChange": "太陽星座 (中間學派 grants 太陽星座預備).",
+   "aoeMinTargets": 2,
+   "aoeMinTargetsBasis": "INFERRED from local potencies: 重力 120 x2 = 240 > 凶星 150 / 災星 160 / 禍星 190 / 煞星 230; 中重力 130 x2 = 260 > 落陷凶星 250 (140 x2 = 280 > 270 from 94). Below 45 (no 重力) the AoE list falls through to the single-target entries.",
+   "st": [
+    {
+     "do": "ast.combust_iii",
+     "when": [
+      "status.target:ast.combust|ast.combust_ii|ast.combust_iii remaining<=3"
+     ],
+     "basis": "web-informed",
+     "action": 16554,
+     "questLock": 0
+    },
+    {
+     "do": "ast.combust_ii",
+     "when": [
+      "status.target:ast.combust|ast.combust_ii|ast.combust_iii remaining<=3"
+     ],
+     "basis": "web-informed",
+     "action": 3608,
+     "questLock": 0
+    },
+    {
+     "do": "ast.combust",
+     "when": [
+      "status.target:ast.combust|ast.combust_ii|ast.combust_iii remaining<=3"
+     ],
+     "basis": "web-informed",
+     "action": 3599,
+     "questLock": 0
+    },
+    {
+     "do": "ast.fall_malefic",
+     "when": [],
+     "basis": "web-informed",
+     "action": 25871,
+     "questLock": 0
+    },
+    {
+     "do": "ast.malefic_iv",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16555,
+     "questLock": 0
+    },
+    {
+     "do": "ast.malefic_iii",
+     "when": [],
+     "basis": "web-informed",
+     "action": 7442,
+     "questLock": 0
+    },
+    {
+     "do": "ast.malefic_ii",
+     "when": [],
+     "basis": "web-informed",
+     "action": 3598,
+     "questLock": 67558
+    },
+    {
+     "do": "ast.malefic",
+     "when": [],
+     "basis": "web-informed",
+     "action": 3596,
+     "questLock": 0
+    }
+   ],
+   "solo": null,
+   "ogcd": [
+    {
+     "do": "ast.divination",
+     "when": [
+      "in_combat",
+      "time.since.combat.start>=5"
+     ],
+     "basis": "web-informed",
+     "action": 16552,
+     "questLock": 0
+    },
+    {
+     "do": "ast.oracle",
+     "when": [],
+     "basis": "web-informed",
+     "action": 37029,
+     "questLock": 0
+    },
+    {
+     "do": "ast.lightspeed",
+     "when": [
+      "charges:ast.lightspeed>=2"
+     ],
+     "basis": "web-informed",
+     "action": 3606,
+     "questLock": 0
+    },
+    {
+     "do": "ast.lightspeed",
+     "when": [
+      "status.self:占卜 present",
+      "status.self:光速 absent"
+     ],
+     "basis": "web-informed",
+     "action": 3606,
+     "questLock": 0
+    },
+    {
+     "do": "ast.astral_draw",
+     "when": [
+      "in_combat"
+     ],
+     "basis": "web-informed",
+     "action": 37017,
+     "questLock": 0
+    },
+    {
+     "do": "ast.umbral_draw",
+     "when": [
+      "in_combat"
+     ],
+     "basis": "web-informed",
+     "action": 37018,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_balance",
+     "when": [
+      "status.self:占卜 present"
+     ],
+     "basis": "web-informed",
+     "action": 37023,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_balance",
+     "when": [
+      "cooldown.remaining:ast.divination>=15"
+     ],
+     "basis": "web-informed",
+     "action": 37023,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_spear",
+     "when": [
+      "status.self:占卜 present"
+     ],
+     "basis": "web-informed",
+     "action": 37026,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_spear",
+     "when": [
+      "cooldown.remaining:ast.divination>=15"
+     ],
+     "basis": "web-informed",
+     "action": 37026,
+     "questLock": 0
+    },
+    {
+     "do": "ast.lord_of_crowns",
+     "when": [
+      "status.self:占卜 present"
+     ],
+     "basis": "web-informed",
+     "action": 7444,
+     "questLock": 0
+    },
+    {
+     "do": "ast.lord_of_crowns",
+     "when": [
+      "cooldown.remaining:ast.divination>=15"
+     ],
+     "basis": "web-informed",
+     "action": 7444,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_spire",
+     "when": [
+      "party.lowest.hp.pct<80"
+     ],
+     "basis": "web-informed",
+     "action": 37025,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_spire",
+     "when": [
+      "cooldown.remaining:ast.astral_draw<=3"
+     ],
+     "basis": "web-informed",
+     "action": 37025,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_bole",
+     "when": [
+      "party.lowest.hp.pct<80"
+     ],
+     "basis": "web-informed",
+     "action": 37027,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_bole",
+     "when": [
+      "cooldown.remaining:ast.astral_draw<=3"
+     ],
+     "basis": "web-informed",
+     "action": 37027,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_ewer",
+     "when": [
+      "party.lowest.hp.pct<80"
+     ],
+     "basis": "web-informed",
+     "action": 37028,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_ewer",
+     "when": [
+      "cooldown.remaining:ast.astral_draw<=3"
+     ],
+     "basis": "web-informed",
+     "action": 37028,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_arrow",
+     "when": [
+      "party.lowest.hp.pct<80"
+     ],
+     "basis": "web-informed",
+     "action": 37024,
+     "questLock": 0
+    },
+    {
+     "do": "ast.the_arrow",
+     "when": [
+      "cooldown.remaining:ast.astral_draw<=3"
+     ],
+     "basis": "web-informed",
+     "action": 37024,
+     "questLock": 0
+    },
+    {
+     "do": "ast.lady_of_crowns",
+     "when": [
+      "party.lowest.hp.pct<80"
+     ],
+     "basis": "web-informed",
+     "action": 7445,
+     "questLock": 0
+    },
+    {
+     "do": "ast.lady_of_crowns",
+     "when": [
+      "cooldown.remaining:ast.astral_draw<=3"
+     ],
+     "basis": "web-informed",
+     "action": 7445,
+     "questLock": 0
+    },
+    {
+     "do": "ast.neutral_sect",
+     "when": [
+      "in_combat",
+      "party.avg.hp.pct<80"
+     ],
+     "basis": "web-informed",
+     "action": 16559,
+     "questLock": 0
+    },
+    {
+     "do": "ast.sun_sign",
+     "when": [
+      "in_combat"
+     ],
+     "basis": "web-informed",
+     "action": 37031,
+     "questLock": 0
+    }
+   ],
+   "soloOgcd": null,
+   "aoe": [
+    {
+     "do": "ast.macrocosmos",
+     "when": [],
+     "basis": "web-informed",
+     "action": 25874,
+     "questLock": 0
+    },
+    {
+     "do": "ast.gravity_ii",
+     "when": [],
+     "basis": "web-informed",
+     "action": 25872,
+     "questLock": 0
+    },
+    {
+     "do": "ast.gravity",
+     "when": [],
+     "basis": "web-informed",
+     "action": 3615,
+     "questLock": 67553
+    },
+    {
+     "do": "ast.combust_iii",
+     "when": [
+      "status.target:ast.combust|ast.combust_ii|ast.combust_iii remaining<=3"
+     ],
+     "basis": "web-informed",
+     "action": 16554,
+     "questLock": 0
+    },
+    {
+     "do": "ast.combust_ii",
+     "when": [
+      "status.target:ast.combust|ast.combust_ii|ast.combust_iii remaining<=3"
+     ],
+     "basis": "web-informed",
+     "action": 3608,
+     "questLock": 0
+    },
+    {
+     "do": "ast.combust",
+     "when": [
+      "status.target:ast.combust|ast.combust_ii|ast.combust_iii remaining<=3"
+     ],
+     "basis": "web-informed",
+     "action": 3599,
+     "questLock": 0
+    },
+    {
+     "do": "ast.fall_malefic",
+     "when": [],
+     "basis": "web-informed",
+     "action": 25871,
+     "questLock": 0
+    },
+    {
+     "do": "ast.malefic_iv",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16555,
+     "questLock": 0
+    },
+    {
+     "do": "ast.malefic_iii",
+     "when": [],
+     "basis": "web-informed",
+     "action": 7442,
+     "questLock": 0
+    },
+    {
+     "do": "ast.malefic_ii",
+     "when": [],
+     "basis": "web-informed",
+     "action": 3598,
+     "questLock": 67558
+    },
+    {
+     "do": "ast.malefic",
+     "when": [],
+     "basis": "web-informed",
+     "action": 3596,
+     "questLock": 0
+    }
+   ],
+   "oracle": {
+    "opener": [
+     "落陷凶星",
+     "焚灼",
+     "光速",
+     "落陷凶星",
+     "占卜",
+     "星極抽卡",
+     "太陽神之衡",
+     "王冠之領主",
+     "神諭",
+     "落陷凶星"
+    ],
+    "basis": "web-informed (S3 opener for 100; lower brackets: S2 leveling guide order as recorded in data/jobs/rotations/ast.json)"
+   }
+  }
+ ]
+}

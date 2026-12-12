@@ -1,0 +1,7 @@
+# kit-BRD READY
+
+Verdict: READY for integration after the 8 one-line hooks (HOOKS.md); engineering checks only (CombatWorld dummies), no client or human-play evidence.
+Switch: BardKitE28.Merge/Finish is self-gating (present only when data/jobs/e28-kits/BRD exists). BRD planning moves from the dead legacy spec to outline-v1 + the e28 spec as soon as H7/H8 are in (the kit carries the autoRotation block). Optional data row "BRD": "outline-v1" in curated/auto-rotation-models.json.
+Unblocks: BRD Lv56-100 owned actions (15 abilities), 靈魂吟唱 gauge, coda/Radiant Finale/Encore, Blast/Resonant Arrow chains, level-bracketed single/AoE rotations for Lv30-100 with opener oracle.
+Conflicts: (1) lane rotation-ARC: its BRD overlay (data/jobs/spec-rotations/overlays/brd.json) and its H1/H3 BRD activation decision overlap this lane; take one (this lane supersedes: full spec + kit). (2) This lane edits shared ARC abilities in memory (arc.barrage damageDealtMultiplier removed, arc.straight_shot/wide_volley barrage rules); ARC-class (non-BRD) behaviour at Lv50+ may shift: re-run ARC checks. (3) brd.pitch_perfect potency/cost and song gameplay patched. (4) JobSim goldens for BRD will change. (5) GameplayKeys.cs, Casting.cs, Kit.cs, BardSong.cs, JobData.cs are also hook targets of other lanes: apply hooks.py last or merge anchors by hand.
+Known open: coda duration, Army's Paeon haste, line/cone shapes, party support AI (see STATUS.md).
