@@ -2,7 +2,7 @@
 
 依據 handbook 5ddf4a1。[本輪 R10 來源、14 份修補的重播與實機優先順序](reference/r10-task25-replay/STATUS.md)・[5,239 筆相容重播](expansion-handoff/stable-books/STATUS.md)・[前次 R10 索引](reference/task25.md)。
 
-**下一項**　接續 69313 和 70481 的第二次事件、交件與下一站，核對 69985 的圖層實體和領獎缺口。所有提案預設關閉，原版實機另驗。
+**下一項**　從接取連到 69313、70481 的交件與下一站，查 67176、69190、70415 的場景缺口。所有提案預設關閉，原版實機另驗。
 
 |項目|狀態|下一步或交付依據|
 |---|---|---|
@@ -126,3 +126,4 @@
 |黃金 70481 調查和交件|已交靜態核對，派送 OPEN|[奇蹟之子](dt-base/70481-receiver/STATUS.md)|
 |漆黑 69313 全段核對|已交提案，實機 OPEN|[異界強者](shb-base/69313-receiver/STATUS.md)|
 |69985 圖層進場核對|已交提案，實機 OPEN|[僅核對已發生的 69985 進場](ew-base/69985-layout/STATUS.md)|
+|69313 與 70481 交件|已交離線驗證，實機 OPEN|[第二事件與收件](expansion-handoff/contact-sequel/STATUS.md)|

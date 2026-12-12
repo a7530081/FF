@@ -1,0 +1,102 @@
+using S=Reimagined.Runs.StoryDuty;
+using D=Reimagined.Runs.DutyContact;
+namespace Reimagined.Runs;
+
+public sealed partial class RunService
+{
+    public sealed record PersonAt(int Npc,int Level,int Zone,int? Slot);
+    public sealed record LaterEvent(S.Active Session,int Stage,PersonAt Target,int Scene,int? SeqZero,int? AL,bool? Flag,
+        bool? Dispatched,bool? Completed,bool? Cancelled,bool? TargetConfirmed,int? Movie,int? Created,PersonAt[] Cast);
+    public sealed record LaterReport(S.Active Session,int Stage,PersonAt Target,int Scene,int? SeqZero,bool? Arrived,
+        bool? Dispatched,bool? RewardAccepted,bool? Completed,int Choice,PersonAt[] Cast);
+    public sealed record NewOffer(string Owner,string Actor,int Previous,int Quest,PersonAt Issuer,bool? Arrived,
+        bool? Dispatched,bool? Offered,bool? Accepted,int OfferScene,int AcceptedScene,int? SeqZero,int? AL,bool? Flag,
+        int? MenuKey,int? Created,PersonAt[] Cast);
+    private sealed record LaterRule(int Seq,PersonAt Person,int Scene,int? Movie,int? Created,PersonAt[] People,
+        PersonAt Receiver,int EndScene,PersonAt[] EndCast,int Options,int Next,PersonAt[] NextCast);
+    private static readonly Dictionary<int,LaterRule> LaterRules=new()
+    {
+{{ROWS}}
+    };
+
+    private static bool LaterOwner(Operation op,S.Active a) => a is {Attempt:>0,Instance:>0} &&
+        op.OwnerId==a.Owner && op.CharacterId==a.Actor && !string.IsNullOrWhiteSpace(a.Owner) &&
+        !string.IsNullOrWhiteSpace(a.Actor) && !string.IsNullOrWhiteSpace(op.Id) &&
+        !a.Owner.Contains('\0') && !op.Id.Contains('\0');
+    private static bool SecondStage(S.Active a,LaterEvent e,LaterRule g) =>
+        e is {AL:0,Flag:false,Dispatched:true,Completed:true,Cancelled:false,TargetConfirmed:true,Cast:not null} &&
+        e.Session==a && e.Stage==g.Seq && e.Target==g.Person && e.Scene==g.Scene &&
+        e.Movie==g.Movie && e.Created==g.Created && e.Cast.SequenceEqual(g.People) &&
+        (a.Quest==69313?e.SeqZero is null:e.SeqZero is >=0 and <=255 and not 7);
+
+    // A separate, host-confirmed action follows the committed StoryDutyTalk. Matching the actor alone is insufficient.
+    public QuestOutcome SecondContact(Operation op,S.Active a,string firstId,D.Talk? first,LaterEvent? observation,bool enabled=false)
+    {
+        int id=a?.Quest??0;
+        if(!enabled || a is null || !LaterOwner(op,a) || first?.Guests is not {Length:0} ||
+           observation is null || !LaterRules.TryGetValue(id,out var g) || !SecondStage(a,observation,g))
+            return Refuse("talk",id,"second-unconfirmed");
+        var e=observation with {Cast=observation.Cast.ToArray()};
+        return store.Mutate(op,new {kind="second-contact",op.CharacterId,a,firstId,first,e},state=>
+        {
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var rules=QRules();
+            if(rules.Catalog.Find(id) is not { } q || c.ClientQuests is not { } log || log.Completed.Contains(id) ||
+               !log.Active.TryGetValue(id,out var p) || p.Seq!=g.Seq || p.Counters.Count!=0 || p.Credited is not null ||
+               q.Step(p.Seq) is not {Qty:<=1,Kills.Count:0} step || !step.TargetNpcs.SequenceEqual([e.Target.Npc]) ||
+               q.NextSeq(p.Seq)!=255 || q.Step(255)?.Type!="report" || !ContactCommitted(state,op,q,a,firstId,first,g.Seq))
+                return Refuse("talk",id,"no-first-contact");
+            if(id==69313 && step.Type=="talk")
+            {
+                var (ok,why,row)=rules.Talk(log,q,e.Target.Npc);
+                return ok?new QuestOutcome("talk",id,true,null,row,false,false,null,[],row!.Slot)
+                         :Refuse("talk",id,why??"refused");
+            }
+            if(id!=70481 || step.Type!="unresolved")return Refuse("talk",id,"unexpected-event");
+            p.Seq=255;
+            return new QuestOutcome("inspect",id,true,null,QuestRules.View(id,p),false,false,null,[],p.Slot);
+        });
+    }
+
+    public QuestOutcome SecondReport(Operation op,S.Active a,string firstId,D.Talk? first,string secondId,
+                                     LaterEvent? seen,LaterReport? report,bool enabled=false)
+    {
+        int id=a?.Quest??0;
+        if(!enabled || a is null || !LaterOwner(op,a) || first?.Guests is not {Length:0} ||
+           first.Last?.Session!=a || seen is null || firstId==secondId || !LaterRules.TryGetValue(id,out var g) ||
+           !SecondStage(a,seen,g) || report is not {Stage:255,Arrived:true,Dispatched:true,RewardAccepted:true,
+           Completed:true,Cast:not null} || report.Session!=a || report.Target!=g.Receiver ||
+           report.Scene!=g.EndScene || !report.Cast.SequenceEqual(g.EndCast) ||
+           (id==69313 ? report.SeqZero is not null : report.SeqZero is not (>=0 and <255)) ||
+           (g.Options==0?report.Choice!=-1:report.Choice<0 || report.Choice>=g.Options))
+            return Refuse("complete",id,"second-report-unconfirmed");
+        var e=seen with {Cast=seen.Cast.ToArray()};
+        var r=report with {Cast=report.Cast.ToArray()};
+        return store.Mutate(op,new {kind="second-report",op.CharacterId,a,firstId,first,secondId,e,r},state=>
+        {
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            // A committed second event already checked the first receipt. Its request digest binds both observations.
+            var reply=AfterContactRecord<QuestOutcome>(state,op,secondId,new {kind="second-contact",op.CharacterId,a,firstId,first,e});
+            if(reply is not {Accepted:true,Cleared:false,Reward:null,Entry.Seq:255} || reply.Entry.Quest!=id ||
+               reply.QuestId!=id || reply.Op!=(id==69313?"talk":"inspect") ||
+               QRules().Catalog.Find(id) is not { } q || q.ReceiverTerritory!=r.Target.Zone || q.ReceiverNpc!=r.Target.Npc)
+                return Refuse("complete",id,"second-receipt-missing");
+            return PayObservedDuty(c,id,r.Target.Npc,r.Choice);
+        });
+    }
+
+    public QuestOutcome OfferAfterSecond(Operation op,NewOffer? o,bool enabled=false)
+    {
+        int id=o?.Quest??0;
+        if(!enabled || o is not {Arrived:true,Dispatched:true,Offered:true,Accepted:true,OfferScene:0,AcceptedScene:1,Cast:not null} ||
+           op.OwnerId!=o.Owner || op.CharacterId!=o.Actor || !LaterRules.TryGetValue(o.Previous,out var g) ||
+           g.Next!=id || o.Issuer!=(g.Receiver with {Slot=null}) || !o.Cast.SequenceEqual(g.NextCast) ||
+           (id==69314 ? o.MenuKey is not (51 or 52) || o.Created!=null || o.SeqZero!=0 || o.AL!=0 || o.Flag is not false :
+            o.MenuKey!=null || o.Created!=1047302 || o.SeqZero!=0 || o.AL!=0 || o.Flag is not false) ||
+           QRules().Catalog.Find(id) is not { } q || q.IssuerNpc!=o.Issuer.Npc || q.IssuerTerritory!=o.Issuer.Zone ||
+           !q.Previous.SequenceEqual([o.Previous]))return Refuse("accept",id,"offer-unconfirmed");
+        return QuestAccept(op,id,o.Issuer.Npc);
+    }
+}
