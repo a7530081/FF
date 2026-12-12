@@ -458,3 +458,5 @@ MEASURED-static。兩份 LVB 與 12 個 LGB 的圖層參照重核後，58、61 �
 5,239 筆具名任務中 42 筆直接列副本解鎖，39 筆可反查，3 筆空列 OPEN。另驗蒼天 5 個副本和天書奇談，6 筆正式結算後重開服務均能重算，30 項交叉查詢拒絕。入場及介面 OPEN。[原生交叉核對](hw-base/quest-unlocks/STATUS.md)。
 
 補冊的掃描將 67748 單項試跑視為既有定義，原蒼天 621 筆會少 1 筆。另交[相容重播入口](expansion-handoff/stable-books/STATUS.md)，隔離修正後整本 5,239 筆雜湊不變，舊交談與 451 項交易驗證均吻合。原檔未改。
+
+42 個具名職業中，19 個能走正式 JobData。67087 與 69428 的 84 組資格測試拒絕 62 組，22 組符合原生分類但缺正式職業。舊接取 ID 0 未改寫。[18,578 項核對與職業交接](expansion-handoff/class-job-identity/STATUS.md)。

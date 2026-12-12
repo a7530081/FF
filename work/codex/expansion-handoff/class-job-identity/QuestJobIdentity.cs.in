@@ -1,0 +1,74 @@
+using System.Collections.Frozen;
+
+namespace Reimagined.Runs;
+
+// Numeric identity alone neither unlocks a job nor grants access to a quest.
+public static class QuestJobIdentity
+{
+    private static readonly FrozenDictionary<string,int> Native = new Dictionary<string,int>(StringComparer.Ordinal)
+    {
+{{JOBS}}
+    }.ToFrozenDictionary(StringComparer.Ordinal);
+    private static readonly FrozenDictionary<int,string> Codes = Native.ToFrozenDictionary(r=>r.Value,r=>r.Key);
+    private static readonly FrozenDictionary<int,int> Category35 = new Dictionary<int,int>
+    {
+{{LEVELS}}
+    }.ToFrozenDictionary();
+
+    public static int? Identify(string? code, bool enabled=false) =>
+        enabled && code!=null && Native.TryGetValue(code,out var id) ? id : null;
+
+    // Deliberately no current job, parent, level or category fallback for zero or an unknown id.
+    public static string? ReadRecorded(QuestProgress? progress, bool enabled=false) =>
+        enabled && progress!=null && Codes.TryGetValue(progress.AcceptJob,out var code) ? code : null;
+
+    // The host must still authorize the actor and verify the quest-specific acceptance rules.
+    public static int? ForNewAcceptance(SkillCatalog catalog, Career actor, bool enabled=false)
+    {
+        var code=actor.SelectedJobId;
+        if (Identify(code,enabled) is not { } id || !actor.UnlockedJobs.Contains(code) ||
+            !catalog.Kits.ContainsKey(code) || catalog.Jobs.Count(job=>job.Id==code)!=1)
+            return null;
+        return id;
+    }
+
+    // Only the native job and level clause for this category. Do not use as a quest grant.
+    public static bool? MeetsCategory35(int quest, int job, string code, int level, bool enabled=false)
+    {
+        if (!enabled || !Category35.TryGetValue(quest,out var min)) return null;
+        return Identify(code,true)==job && job is >=8 and <=18 && level>=min;
+    }
+
+    // Synthetic/native eligibility probe. No mutation and no bypass for missing history or wrong NPC.
+    public static string? Preview(QuestRules rules, ClientQuestLog log, int quest, int npc, int location,
+        int territory, int job, string code, int level, bool enabled=false)
+    {
+        if (!enabled) return "disabled";
+        var point=quest switch
+        {
+{{POINTS}}
+            _ => default
+        };
+        if (point==default || rules.Catalog.Find(quest) is not { } def ||
+            def.CategoryName!="能工巧匠 大地使者" || def.Level!=Category35[quest] ||
+            !def.Previous.SequenceEqual(new[] { point.Item4 }) || def.ClassJobUnlock!=0 ||
+            def.StartClassJobId!=0 || def.Step(255)?.Type!="unresolved") return "unreviewed";
+        if ((npc,location,territory)!=(point.Item1,point.Item2,point.Item3) || def.IssuerNpc!=npc) return "issuer";
+        if (rules.Catalog.Aliases.TryGetValue(quest,out var siblings) &&
+            siblings.Any(k=>log.Completed.Contains(k) || log.Active.ContainsKey(k))) return "alias-taken";
+        var original=rules.AcceptBlock(log,def,code,level,0);
+        if (original!=null) return original;
+        return MeetsCategory35(quest,job,code,level,true)==true ? null : "class";
+    }
+
+    // A formal-catalog gate. Supplying a fabricated native ID cannot turn Preview into host eligibility.
+    public static string? HostBlock(SkillCatalog catalog, Career actor, QuestRules rules, int quest,
+        int npc, int location, int territory, bool enabled=false)
+    {
+        if (!enabled) return "disabled";
+        if (ForNewAcceptance(catalog,actor,true) is not { } job) return "job-unavailable";
+        if (actor.ClientQuests is not { } log) return "missing-log";
+        int level=actor.Progress.GetValueOrDefault(catalog.ProgressionTrack(actor.SelectedJobId))?.Level ?? 1;
+        return Preview(rules,log,quest,npc,location,territory,job,actor.SelectedJobId,level,true);
+    }
+}
