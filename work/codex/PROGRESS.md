@@ -97,3 +97,4 @@
 |同次接取進兩場副本|已交提案，實機 OPEN|[十組連續兩場](expansion-handoff/duty-double/STATUS.md)|
 |42 件交件及 7 件保留|已交提案，實機 OPEN|[副本交件與風脈重播](expansion-handoff/duty-turn-in/STATUS.md)|
 |對話角色與回呼|已交提案，實機 OPEN|[副本後 13 個交談目標](expansion-handoff/duty-post-talk/STATUS.md)|
+|跨場實例補強|已交提案，實機 OPEN|[雙場入場與收據](expansion-handoff/duty-admission/STATUS.md)|

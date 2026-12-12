@@ -561,3 +561,5 @@ CFC 656、676 依本機文字定位候選。47 場缺唯一對應，實機勝利
 [副本交件與風脈重播](expansion-handoff/duty-turn-in/STATUS.md)　3,712 項離線檢查，74 條路徑逐筆對回 Gil、固定與選擇物品，另確認 9 件風脈進度。7 件停在 255。真實派送與選項編碼 OPEN。
 
 [副本後 13 個交談目標](expansion-handoff/duty-post-talk/STATUS.md)　6,003 次離線檢查，8 件一般、2 件附帶條件，2 件無直接回呼、1 件只有過場。收件 NPC 皆與交談角色不同。
+
+[雙場入場與收據](expansion-handoff/duty-admission/STATUS.md)　452 項檢查含 315 次拒絕。10 組舊接取及 10 組完全相同的前場實例均擋下。實例不得重用是本機保守假設，真實生命週期待驗。
