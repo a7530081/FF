@@ -192,3 +192,4 @@
 |2.0 合併驗收|已驗 6f32a13|[修補順序與十件隱含交付](live-support/handoff/STATUS.md)|
 |五版副本任務 28 件合併驗收|已交離線重播，實機 OPEN|[五版副本 28 件合併](expansion-handoff/twenty-eight-journeys/STATUS.md)|
 |漆黑 68876 至 68877|已交離線重播，實機 OPEN|[奇坦那神影洞重播](shb-base/68876-service/STATUS.md)|
+|漆黑 68856 與 68857|已交靜態核對，實機 OPEN|[美餐一頓](shb-base/68856-intro/STATUS.md)|
