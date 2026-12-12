@@ -1,0 +1,74 @@
+diff --git a/src/Reimagined.Runs/EventCouncilVisit.cs b/src/Reimagined.Runs/EventCouncilVisit.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/EventCouncilVisit.cs
+@@ -0,0 +1,69 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    private bool councilvisitEnabled;
++    public void AttachCouncilVisit(bool enabled=false)=>councilvisitEnabled=enabled;
++    private bool CouncilVisitManaged(int id)=>councilvisitEnabled && id is 68685 or 68718;
++    public sealed record CouncilVisitRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
++    private static readonly CouncilVisitRow[] CouncilVisitRows=[
++        new(68685,1,4,1,1026247,7588246,7588246,1,0,351),
++        new(68685,2,8,1,1026249,7588907,7588907,1,0,128),
++        new(68685,3,13,1,1026249,7588907,7588907,1,0,128),
++        new(68685,255,15,1,1025549,7344076,7344076,0,19,351),
++        new(68718,1,5,1,1026804,7722044,7722044,1,0,621),
++        new(68718,2,10,15,5020000,0,7741569,0,0,829),
++        new(68718,3,12,1,1026805,7738542,7738542,1,0,829),
++        new(68718,4,17,1,1026815,7738668,7738668,1,0,829),
++        new(68718,5,27,1,1026818,7738674,7738674,0,0,829),
++        new(68718,5,28,1,1026821,7741470,7741470,0,0,829),
++        new(68718,5,29,1,1026817,7738670,7738670,0,0,829),
++        new(68718,6,37,1,1026815,7738668,7738668,1,0,829),
++        new(68718,255,47,1,1026823,7739100,7739100,0,54,829),
++    ];
++    public sealed record CouncilReceipt(RouteKey Key,string Event,CouncilVisitRow Row,int Area,int Count,bool? Prior,
++        bool? Confirmed,bool? Cancelled,int? Movie=null,int? Question=null,bool? Warp=null,int? Menu=null,
++        int? Choice=null);
++    public QuestOutcome VisitCouncilVisit(Operation op,CouncilReceipt e,Func<RouteKey,CouncilReceipt?>? current,bool enabled=false)
++    {
++        var k=e.Key;var x=e.Row;
++        QuestOutcome No()=>Refuse("councilvisit",k.Quest,"missing-proof");
++        bool claim=x.Stage==255;
++        bool clues=x.Id==68718 && x.Stage==5;
++        int? movie=(x.Id,x.Stage) switch{(68685,1)=>1819,(68685,3)=>1820,(68718,2)=>1883,(68718,3)=>1884,(68718,6)=>1913,_=>null};
++        int? question=x.Slot switch{27=>1,28=>3,29=>2,_=>null};
++        if(!enabled || !CouncilVisitManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
++           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
++           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
++           e.Area!=x.Territory || x.Id!=k.Quest || !CouncilVisitRows.Contains(x) ||
++           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
++           e.Question!=question || e.Movie!=movie ||
++           (clues?e.Menu is not (1 or 2):e.Menu!=null) ||
++           (x.Kind==15?e.Warp!=true:e.Warp!=null))return No();
++        return store.Mutate(op,new{kind="councilvisit",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
++               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
++            var seen=p.Credited??[];
++            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
++            if(claim){
++                if(e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
++                return PayCouncilVisit(c,k.Quest,x.Actor,e.Choice!.Value,true);
++            }
++            if(e.Count!=seen.Count(i=>i>0) || p.Counters.GetValueOrDefault("UI8AL")!=e.Count)return No();
++            if(x.Kind==1 && !step.TargetNpcs.Contains(x.Actor))return No();
++            if(!seen.Add(x.Actor))return No();
++            seen.Add(-k.Attempt);
++            if(clues && e.Count<2){
++                p.Credited=seen;
++                p.Counters["UI8AL"]=e.Count+1;
++            }else{
++                QuestRules.Advance(q,p);
++                p.Credited=[-k.Attempt];
++            }
++            return new QuestOutcome("councilvisit",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++    }
++}
