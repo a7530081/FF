@@ -4,7 +4,7 @@
 
 [任務 26 範圍 A 交接](HANDOVER.md)　第二波與[第三波](takeover2/wave3/STATUS.md)及[第四、五波](takeover2/waves45/STATUS.md)提案已交，未整合。
 
-**下一項**　接續十二條職業鏈 221 個缺規則階段，先核對餘下 122 個單 NPC 階段。五版副本主線維持 46 件條件式整段、5 件末段、11 件缺證。其餘 675 站有 652 件核到條件式領獎（含 15 站固定獎勵品質 OPEN）、23 件待補證、0 件已分類待重播。所有提案預設關閉，原版實機另驗。
+**下一項**　接續十二條職業鏈 168 個缺規則階段，核對搜尋範圍及實例。五版副本主線維持 46 件條件式整段、5 件末段、11 件缺證。其餘 675 站有 652 件核到條件式領獎（含 15 站固定獎勵品質 OPEN）、23 件待補證、0 件已分類待重播。所有提案預設關閉，原版實機另驗。
 
 |項目|狀態|下一步或交付依據|
 |---|---|---|
@@ -582,3 +582,4 @@
 |25 69931、70272 副本前段|已交預設關閉修補，實機 OPEN|[曉月兩站等待與交談](expansion-handoff/two-entry-gates/STATUS.md)|
 |25 蒼天三職起始|合成通過，實機 OPEN|[蒼天三職起始交談](hw-base/job-start-contacts/STATUS.md)|
 |25 十二職業鏈交談|條件式重播通過，實機 OPEN|[職業鏈 19 站交談](expansion-handoff/job-interviews/STATUS.md)|
+|25 職業鏈單 NPC|單站合成通過，實機 OPEN|[單 NPC 交談 53 站](expansion-handoff/job-single-contact/STATUS.md)|

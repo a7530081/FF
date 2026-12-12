@@ -1,0 +1,86 @@
+diff --git a/src/Reimagined.Runs/JobSingleContact.cs b/src/Reimagined.Runs/JobSingleContact.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/JobSingleContact.cs
+@@ -0,0 +1,81 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public sealed record JobContact(string Owner,string Character,int Attempt,string Operation,
++        int Quest,int Stage,int Slot,int Npc,int Zone,int Placement,int Counter,bool Flag,
++        bool Active,bool Accepted,bool Dispatched,bool Completed,bool Cancelled,bool Pending);
++    private static readonly HashSet<(int Quest,int Stage,int Slot,int Npc,int Zone,int Placement)> JobContacts=[
++        (67234,5,22,1014745,137,5920715),
++        (67236,5,22,1014762,155,5920815),
++        (67236,6,28,1014762,155,5920815),
++        (67561,4,14,1015114,399,5937551),
++        (67592,7,12,1003929,145,3967311),
++        (67593,1,0,1014897,135,5922972),
++        (67596,2,2,1015034,401,5930922),
++        (67597,1,0,1015038,155,5930987),
++        (67597,6,20,1015432,132,5959613),
++        (67598,2,5,1015044,398,5931046),
++        (67599,1,0,1012076,400,5814706),
++        (67599,6,27,1015050,400,5931168),
++        (67946,3,10,1021191,419,6841447),
++        (68097,2,6,1021847,141,6876798),
++        (68097,4,18,1021849,141,6876811),
++        (68098,2,6,1021860,129,6877084),
++        (68098,3,11,1021862,129,6877293),
++        (68099,2,4,1021871,132,6877321),
++        (68100,2,5,1021885,418,6879283),
++        (68102,4,12,1022189,140,6901964),
++        (68104,5,7,1022197,628,6901984),
++        (68105,5,10,1022205,614,6903709),
++        (68106,2,3,1022377,628,6904662),
++        (68113,1,0,1021439,145,6865222),
++        (68113,3,5,1021441,145,6873051),
++        (68114,2,3,1021448,144,6865399),
++        (68114,5,11,1021451,140,6865654),
++        (68116,3,3,1021468,138,6866010),
++        (68116,6,10,1021471,138,6866031),
++        (68117,1,1,1021475,129,6866098),
++        (68117,3,6,1021480,147,6866198),
++        (68117,5,18,1021480,147,6866198),
++        (68118,3,4,1021487,156,6866358),
++        (68120,1,1,1021780,620,6872637),
++        (68122,3,7,1021789,155,6872842),
++        (68123,2,2,1021798,130,6872887),
++        (68441,1,0,1022146,478,6894917),
++        (68443,1,1,1022157,155,6895055),
++        (68453,4,13,1022893,400,6958642),
++        (68455,2,6,1022914,635,6949525),
++        (68730,3,6,1026938,141,7736000),
++        (68731,3,7,1026941,141,7736084),
++        (68733,2,4,1026951,140,7736150),
++        (68756,2,2,1014577,418,5840378),
++        (68756,6,15,1028096,397,7845044),
++        (68760,6,19,1028376,621,7877597),
++        (68760,8,26,1028377,621,7877637),
++        (68762,3,5,1028797,134,7886648),
++        (68790,4,7,1028787,620,7886232),
++        (69605,6,25,1039271,141,8911868),
++        (69605,7,28,1039271,141,8911868),
++        (69608,3,4,1039288,398,8916557),
++        (69612,4,11,1040918,141,9011180),
++    ];
++    public int ObserveJobContact(Operation op, JobContact e,
++        Func<string,string,int,JobContact?>? current, bool enabled=false)
++    {
++        if(!enabled || current is null || op.OwnerId!=e.Owner || op.CharacterId!=e.Character ||
++            op.Id!=e.Operation || e.Attempt<=0 || e.Counter!=0 || e.Flag || !e.Active ||
++            !e.Accepted || !e.Dispatched || !e.Completed || e.Cancelled || e.Pending ||
++            !JobContacts.Contains((e.Quest,e.Stage,e.Slot,e.Npc,e.Zone,e.Placement)))return -1;
++        return store.Mutate(op,new{kind="job-single-contact",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(e.Quest) || !log.Active.TryGetValue(e.Quest,out var p) ||
++                p.Seq!=e.Stage || p.Credited is {Count:>0} || p.Counters.GetValueOrDefault("UI8AL")!=0 ||
++                QRules().Catalog.Find(e.Quest) is not {} q || q.Step(e.Stage)?.Type!="unresolved" ||
++                current(op.OwnerId,op.CharacterId,e.Quest)!=e)return -1;
++            QuestRules.Advance(q,p);
++            return p.Seq;
++        });
++    }
++}
