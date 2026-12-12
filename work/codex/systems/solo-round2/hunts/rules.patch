@@ -1,0 +1,25 @@
+diff --git a/hunts.py b/hunts.py
+new file mode 100644
+--- /dev/null
++++ b/hunts.py
+@@ -0,0 +1,20 @@
++class Bill:
++    def __init__(self,bill_type,order,lines,period,unlocked,enabled=False):
++        if not enabled or not unlocked:raise PermissionError("disabled or board locked")
++        if not bill_type["OrderStart"]<=order<bill_type["OrderStart"]+bill_type["OrderAmount"]:raise ValueError("wrong bill")
++        self.lines={sub:v for (k,sub),v in lines.items() if k==order}
++        if not self.lines:raise ValueError("empty bill")
++        self.period=period;self.kills={s:set() for s in self.lines};self.claimed=set()
++    def credit(self,sub,spawn,name,territory,fate,targets,maps):
++        line=self.lines[sub];target=targets[line["Target"]]
++        # The source field labeled TerritoryType actually resolves to Map on verified rows.
++        expected=maps[target["TerritoryType"]]["TerritoryType"]
++        if target["Name"]!=name or territory!=expected or target["FATE"]!=fate:return False
++        if spawn in self.kills[sub] or len(self.kills[sub])>=line["NeededKills"]:return False
++        self.kills[sub].add(spawn);return True
++    def redeem(self,sub,rewards):
++        line=self.lines[sub]
++        if sub in self.claimed or len(self.kills[sub])<line["NeededKills"]:return None
++        result=rewards[line["MobHuntReward"]]
++        self.claimed.add(sub)
++        return result
