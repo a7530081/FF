@@ -1,0 +1,77 @@
+namespace Reimagined.Runs;
+
+// Default-off projection. Caller owns a locked, per-character transaction and consumes the
+// receipt atomically with the log write. Past entries are committed pre-consumption snapshots.
+public static class RaubahnDialogue
+{
+    public sealed record Cast(int Marker,int FirstRow,int FirstNpc,int SecondRow,int SecondNpc,
+        int Yugiri,int Alphinaud,int Raubahn,int Nanamo,bool? Verified);
+    public sealed record Talk(int Npc,int LevelRow,int Area,int Slot,int? AL,bool? Bit1,
+        bool? InRange,bool? Accepted,bool? Finished,bool? Cancelled,string[] TextKeys,Cast? Actors);
+    public sealed record Receipt(RunService.RouteKey Key,int Stage,long Instance,string Result,string EventId,
+        string PreviousId,int Scene,int[] Movies,bool? Dispatched,bool? SceneReturned,bool? MovieProof,
+        SnowfieldReturn.Ledger? Arrival,Talk? Dialogue);
+    public sealed record Snapshot(BattleTransition.Event Victory,Receipt[] History,Receipt Current,
+        bool? CommittedHistory,bool? RecordedVictory,bool? Consumed,bool? Ordered);
+
+    private static readonly string[] Douware = [__THIRD__];
+    private static readonly string[] Alphinaud = [__FOURTH__];
+
+    // Resolve the requested event from trusted state, not from a caller-provided scene sequence.
+    public static QuestEntry? Apply(QuestRules rules,ClientQuestLog log,RunService.RouteKey key,int stage,
+        string eventId,Func<RunService.RouteKey,Snapshot?>? current,bool enabled=false)
+    {
+        if(!enabled || key is not {Quest:67137,Attempt:>0} || stage is <2 or >5 ||
+            string.IsNullOrWhiteSpace(eventId) || log.Completed.Contains(67137) ||
+            !log.Active.TryGetValue(67137,out var progress) || progress.Seq!=stage ||
+            current?.Invoke(key) is not {CommittedHistory:true,RecordedVictory:true,Consumed:false,Ordered:true} s ||
+            s.History==null || s.History.Length!=stage-2 || s.Current==null || s.Current.EventId!=eventId ||
+            s.Victory is not {Stage:1,Content:106,Area:460,Scene:8} win || win.Key!=key ||
+            rules.Catalog.Find(67137) is not {} q)return null;
+        var scratch=new ClientQuestLog();
+        scratch.Active.Add(67137,new QuestProgress{Slot=progress.Slot,Seq=1,AcceptJob=progress.AcceptJob});
+        if(BattleTransition.Apply(rules,scratch,key,win,_=>win,true)?.Seq!=2)return null;
+        var ids=new HashSet<string>(StringComparer.Ordinal){win.Confirmation,win.Result};
+        var last=win.Result;
+        for(int i=2;i<=stage;i++)
+        {
+            var row=i==stage?s.Current:s.History[i-2];
+            if(row is not {Dispatched:true,SceneReturned:true} || row.Key!=key || row.Stage!=i ||
+                row.Result!=win.Result || row.Instance!=win.Instance || row.PreviousId!=last ||
+                string.IsNullOrWhiteSpace(row.EventId) || !ids.Add(row.EventId) || row.Movies==null)return null;
+            if(Step(rules,scratch,q,win,row)?.Seq!=(i==5?255:i+1))return null;
+            last=row.EventId;
+        }
+        return Step(rules,log,q,win,s.Current);
+    }
+
+    private static QuestEntry? Step(QuestRules rules,ClientQuestLog log,QuestDef q,
+        BattleTransition.Event win,Receipt r)
+    {
+        if(r.Stage is 2 or 5)
+        {
+            bool first=r.Stage==2;
+            if(r.Dialogue!=null || r.MovieProof!=true || r.Scene!=(first?15:26) ||
+                !(first?r.Movies.SequenceEqual([801,802]):r.Movies.SequenceEqual([803])) ||
+                r.Arrival is not {} ledger || ledger.Victory!=win || ledger.Current is not {} e ||
+                e.EventId!=r.EventId || e.Stage!=r.Stage)return null;
+            return SnowfieldReturn.Apply(rules,log,r.Key,e,_=>ledger,true);
+        }
+        if(r.Arrival!=null || r.Movies.Length!=0 || r.MovieProof!=null ||
+            r.Dialogue is not {Area:145,AL:0,Bit1:false,InRange:true,Accepted:true,Finished:true,Cancelled:false} t ||
+            t.TextKeys==null || q.Step(r.Stage) is not {Type:"talk"} step ||
+            !step.TargetNpcs.SequenceEqual([t.Npc]) || step.TargetEobjs.Count!=0 ||
+            q.NextSeq(r.Stage)!=r.Stage+1)return null;
+        if(r.Stage==3)
+        {
+            if(r.Scene!=16 || t is not {Npc:1013071,LevelRow:5855012,Slot:13} ||
+                !t.TextKeys.SequenceEqual(Douware) ||
+                t.Actors!=new Cast(5889540,5855011,1013070,5852818,1013024,1011896,1008181,1010832,1012450,true))
+                return null;
+        }
+        else if(r.Stage!=4 || r.Scene!=19 || t is not {Npc:1013031,LevelRow:5855113,Slot:16,Actors:null} ||
+                !t.TextKeys.SequenceEqual(Alphinaud))return null;
+        var outcome=rules.Talk(log,q,t.Npc);
+        return outcome.Ok?outcome.Entry:null;
+    }
+}

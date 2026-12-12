@@ -1175,3 +1175,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [gap-definitions](takeover2/gap-definitions/STATUS.md)　補齊 66053、66280、66282 分段資料，場景派送未驗，維持關閉。
 
 [第三波合驗](takeover2/wave3/STATUS.md)　9 份 41 檔，狀態與 6b6b0b52 的 521 件逐筆一致。
+
+[67137 對話](hw-base/67137-dialogue/STATUS.md)　189 項檢查含 178 次拒絕，自勝利串至段 255。
