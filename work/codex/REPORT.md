@@ -1039,3 +1039,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [70468 品質](dt-base/70468-quality/STATUS.md)　712 項檢查、404 次拒絕。兩種回答各驗 NQ、HQ，實際品質仍 OPEN。
 
 [北境回執](hw-base/northern-receipts/STATUS.md)　379 項檢查、280 次拒絕，其中 62 次核對回執。兩件各驗一次勝利、返程與結算。
+
+[67175 戰後交件](hw-base/67175-receipt/STATUS.md)　306 項檢查、204 次拒絕，其中 15 次核對回執。重開服務後僅結算一次。

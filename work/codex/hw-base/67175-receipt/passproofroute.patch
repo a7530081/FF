@@ -1,0 +1,153 @@
+diff --git a/src/Reimagined.Runs/PassProofRouteJourney.cs b/src/Reimagined.Runs/PassProofRouteJourney.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/PassProofRouteJourney.cs
+@@ -0,0 +1,148 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public sealed record PassProofRouteStep(int Stage,string Kind,SceneActor Actor,int[] Scenes,SceneActor[] Bound,
++        int[] Made,int[] Movies,bool Has,int Menu,bool Gate);
++    public sealed record PassProofRouteOption(int Id,int Count,bool Hq);
++    public sealed record PassProofRoutePath(int Id,int Level,int Factor,int[] Fixed,int[] Prior,int Gil,PassProofRouteOption[] Options,PassProofRouteStep[] Steps);
++    private static PassProofRoutePath? PassProofRoute(int n)=>n switch {
++        67175=>new(67175,57,400,[],[67532],939,[],[new(0,"accept",new(1013260,5876299,418,null),[0,1],[],[],[],false,0,false),new(1,"interact-eobj",new(2005551,5865260,418,0),[3],[],[],[],true,0,false),new(2,"interact-eobj",new(2005550,5865259,418,2),[6],[],[1012453,1012434,1012433,1011887,1011887,1011887],[853],true,0,false),new(3,"talk",new(1012768,5913109,418,4),[9],[new(1014653,5913112,418,7),new(1014654,5913113,418,8),new(1012769,5913110,418,5),new(1012770,5913111,418,6)],[],[],true,0,false),new(4,"talk",new(1012773,5864722,418,9),[14],[],[],[],true,0,true),new(255,"report",new(1012780,5864734,418,15),[20],[new(1012776,5864726,418,18),new(1012777,5864729,418,19),new(1012778,5864731,418,20),new(1012779,5864732,418,21),new(1012781,5864735,418,16),new(1012782,5864736,418,17)],[],[],true,0,false)]),
++        _=>null
++    };
++    public sealed record PassProofRouteObservation(RouteKey Key,int Stage,SceneActor Actor,bool? Eligible,bool? Success,
++        bool? Cancelled,bool? Arrived,int[] Scenes,int[] Films,int? Counter,bool? Confirmed,bool? Flag,int? Answer,int? Choice,
++        bool? Completed,bool? Reward,bool? Used,int? Instance,bool? Active,bool? ActiveNpc,int? Battle,int? BattleArea,string? Director,bool? Won,int? ReturnArea,bool? TerritoryEvent,PassProofCheckpoint? Proof);
++    // Host owns a current-instance ledger independent of observations. Never recycle IDs
++    // across retries. Replace the instance on re-entry and revoke the ledger on abandonment.
++    public sealed record PassProofWin(RouteKey Key,long Instance,string VictoryId);
++    public sealed record PassProofCheckpoint(PassProofWin Win,string? ReturnId);
++    private Func<RouteKey,PassProofCheckpoint?>? passProofLedger;
++    public void AttachPassProofLedger(Func<RouteKey,PassProofCheckpoint?> lookup)=>passProofLedger=lookup;
++    private bool PassProofCurrent(Operation op,RouteKey k,int stage,PassProofCheckpoint? proof)
++    {
++        if(stage is not (4 or 255))return proof==null;
++        if(proof==null || proof.Win is not {Instance:>0} w || w.Key!=k ||
++            string.IsNullOrWhiteSpace(w.VictoryId) || w.VictoryId.Length>128 || w.VictoryId.Contains('\0') ||
++            string.IsNullOrWhiteSpace(op.Id) || op.Id.Length>128 || op.Id.Contains('\0') ||
++            passProofLedger?.Invoke(k)!=proof)return false;
++        return stage==4 ? proof.ReturnId==null && op.Id==w.VictoryId :
++            op.Id==proof.ReturnId && op.Id!=w.VictoryId;
++    }
++    private static object PassProofPayload(PassProofWin win)=>new {
++        kind="passproofroute-victory",win,battle=109,area=458,director="DIRECTOR_RESULT_ID_QUEST_BATTLE_1",stage=4,won=true
++    };
++    // Same payload binding as SaveStore.Mutate. Missing or expired receipt => no credit.
++    private static bool PassProofSaved(SaveState state,PassProofWin win)
++    {
++        if(!state.Receipts.TryGetValue(win.Key.Owner+"\0"+win.VictoryId,out var receipt) ||
++           receipt.CharacterId!=win.Key.Actor || receipt.ResultJson is not {} json)return false;
++        var data=System.Text.Json.JsonSerializer.Serialize(PassProofPayload(win),Json.Options);
++        var hash=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(data)));
++        if(hash!=receipt.PayloadHash)return false;
++        try{
++            return System.Text.Json.JsonSerializer.Deserialize<QuestOutcome>(json,Json.Options)
++                is {Op:"battle",QuestId:67175,Accepted:true,Cleared:false,Entry:{Seq:255}};
++        }catch(System.Text.Json.JsonException){return false;}
++    }
++    private Func<RouteKey,int,PassProofRouteObservation?>? passproofrouteHost;
++    public void AttachPassProofRoute(Func<RouteKey,int,PassProofRouteObservation?> source)=>passproofrouteHost=source;
++    private static bool PassProofMatch(int q,int stage,SceneActor expected,SceneActor seen)
++    {
++        if(expected==seen)return true;
++        return false;
++    }
++    public QuestOutcome PassProofRouteVisit(Operation op,RouteKey k,int stage,SceneVisit? v,int? answer=null,int? choice=null,bool enabled=false)
++    {
++        if(!enabled || k==null || PassProofRoute(k.Quest) is not { } path || !SameRoute(op,k,stage) ||
++           v==null || path.Steps.SingleOrDefault(s=>s.Stage==stage && PassProofMatch(k.Quest,stage,s.Actor,v.Target)) is not { } s || v.SeqZero!=(path.Steps[0].Has?0:(int?)null) ||
++           !SeenAt(v,k,v.Target,new(s.Scenes.LastOrDefault(-1),s.Bound,s.Made,s.Movies)) ||
++           passproofrouteHost?.Invoke(k,stage) is not {Eligible:true,Success:true,Cancelled:false,Arrived:true,
++             Scenes:not null,Films:not null} r ||
++           r.Key!=k || r.Stage!=stage || r.Actor!=v.Target || !r.Scenes.SequenceEqual(s.Scenes) ||
++           !r.Films.SequenceEqual(s.Movies) ||
++           (stage!=255 && (s.Has || s.Kind=="interact-eobj") ? r.Flag!=false || r.Counter!=0 : r is not {Counter:null,Flag:null}) ||
++           r.Confirmed!=(s.Gate?true:(bool?)null) ||
++           r.ActiveNpc!=(s.Kind!="interact-eobj"?true:(bool?)null) ||
++           (stage switch {
++               4=>r is not {Battle:109,BattleArea:458,Director:"DIRECTOR_RESULT_ID_QUEST_BATTLE_1",Won:true,ReturnArea:null,TerritoryEvent:null},
++               255=>r is not {Battle:109,BattleArea:458,Director:null,Won:null,ReturnArea:418,TerritoryEvent:true},
++               _=>r is not {Battle:null,BattleArea:null,Director:null,Won:null,ReturnArea:null,TerritoryEvent:null}}) ||
++           !PassProofCurrent(op,k,stage,r.Proof) ||
++           (stage==255 && !store.Read(state=>PassProofSaved(state,r.Proof!.Win))) ||
++           r.Answer!=answer || (s.Menu==0?answer!=null:answer==null || answer<1 || answer>s.Menu) ||
++           (s.Kind=="interact-eobj" ? r.Used!=true || r.Instance!=s.Actor.Level || r.Active!=true : r is not {Used:null,Instance:null,Active:null}) ||
++           r.Choice!=choice || (stage==255 ? r is not {Reward:true,Completed:true} || choice==null ||
++              (path.Options.Length==0?choice!=-1:choice<0 || choice>=path.Options.Length)
++             : r is not {Reward:null,Completed:null,Choice:null}) ||
++           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all"} q ||
++           q.Rewards.ExpFactor!=path.Factor || !q.Rewards.Items.SequenceEqual(path.Fixed.Select(x=>new QuestRewardItemDef(x,1))) ||
++           path.Fixed.Any(x=>ItemRules().Items.Find(x)==null) || q.Level!=path.Level || !q.Previous.SequenceEqual(path.Prior) || q.Rewards.Gil!=path.Gil ||
++           !q.Rewards.OptionalItems.SequenceEqual(path.Options.Select(x=>new QuestRewardItemDef(x.Id,x.Count))) ||
++           path.Options.Any(x=>ItemRules().Items.Find(x.Id)==null))
++            return Refuse("talk",k?.Quest??0,"unconfirmed-passproofroute");
++        if(stage==0)return QuestAccept(op,k.Quest,s.Actor.Npc);
++        if(stage==255)return PassProofRoutePay(op,k,v,path,s.Actor,choice!.Value,r.Proof!);
++        var payload=stage==4 ? PassProofPayload(r.Proof!.Win) :
++            new {kind="passproofroute-talk",op.CharacterId,k,stage,v,r.Counter,answer,r.Proof};
++        return store.Mutate(op,payload,state=>{
++            if(!SameRoute(op,k,stage) || !PassProofCurrent(op,k,stage,r.Proof) ||
++               (stage==255 && !PassProofSaved(state,r.Proof!.Win)))
++                return Refuse("talk",k.Quest,"stale-passproofroute");
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
++               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage ||
++               q.Step(stage) is not { } st || st.Type!=s.Kind || q.NextSeq(stage)!=path.Steps.First(x=>x.Stage>stage).Stage)
++                return Refuse("talk",k.Quest,"wrong-sequence");
++            var targets=path.Steps.Where(x=>x.Stage==stage).Select(x=>x.Actor.Npc).Order().ToArray();
++            if(st.Type=="interact-eobj"){
++                if(!st.TargetEobjs.SequenceEqual(targets) || st.Qty>1 || (st.TodoCounter!=null && st.TodoCounter!="UI8AL"))
++                    return Refuse("interact",k.Quest,"wrong-object");
++                var response=QRules().Interact(log,q,s.Actor.Npc,s.Actor.Level);
++                return response.Ok?new QuestOutcome("interact",k.Quest,true,null,response.Entry,false,false,null,[],response.Entry!.Slot)
++                     :Refuse("interact",k.Quest,response.Reason??"rejected");
++            }
++            if(st.Type!="talk" || !st.TargetNpcs.SequenceEqual(targets) || st.TargetEobjs.Count!=0 || !q.QuestBattleIds.SequenceEqual(new[]{109}))
++                return Refuse("battle",k.Quest,"wrong-battle-definition");
++            if(stage==4 && st.TargetNpcs.SequenceEqual(targets)){
++                var battle=q with {Steps=q.Steps.Select(x=>x.Seq==4?x with {Type="quest-battle",QuestBattleId=109}:x).ToArray()};
++                var outcome=QRules().BattleResult(log,battle,r.Battle!.Value,r.Won==true);
++                return outcome.Ok?new QuestOutcome("battle",k.Quest,true,null,outcome.Entry,false,false,null,[],outcome.Entry!.Slot)
++                    :Refuse("battle",k.Quest,outcome.Reason??"battle-rejected");
++            }
++            var (ok,reason,entry)=QRules().Talk(log,q,s.Actor.Npc);
++            return ok?new QuestOutcome("talk",k.Quest,true,null,entry,false,false,null,[],entry!.Slot)
++                :Refuse("talk",k.Quest,reason??"refused");
++        });
++    }
++    private QuestOutcome PassProofRoutePay(Operation op,RouteKey k,SceneVisit v,PassProofRoutePath p,SceneActor receiver,int choice,PassProofCheckpoint proof)
++    {
++        return store.Mutate(op,new {kind="passproofroute-payment",op.CharacterId,k,v,choice,proof},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var rules=QRules();
++            if(!SameRoute(op,k,255) || !PassProofCurrent(op,k,255,proof) || !PassProofSaved(state,proof.Win) ||
++               rules.Catalog.Find(p.Id) is not { } q || c.ClientQuests is not { } log ||
++               log.Completed.Contains(p.Id) || c.RewardedQuestIds.Contains(p.Id) ||
++               !log.Active.TryGetValue(p.Id,out var progress) || progress.Seq!=255 ||
++               rules.CompleteBlock(log,q,receiver.Npc)!=null)
++                return Refuse("complete",p.Id,"no-pending-report");
++            var items=ItemRules();
++            var notes=new List<string>();
++            var inv=InventoryOf(c,items,notes).Clone();
++            var credit=items.ChangeGil(inv,p.Gil);
++            if(!credit.Accepted)return Refuse("complete",p.Id,"gil-limit");
++            var lvl=Level(c,c.SelectedJobId);
++            var needed=CareerExperienceToNext(lvl);
++            long exp=rules.Catalog.QuestExp is { } table && Environment.GetEnvironmentVariable("OF_QUEST_EXP_V0")!="1"
++                ?table.Career(q.Rewards.ExpFactor,q.Level,lvl,needed):needed*q.Rewards.ExpFactor/1000;
++            if(exp>0)AddExperienceToTrack(c,catalog.ProgressionTrack(c.SelectedJobId),exp);
++            c.ClientInventory=inv;c.Gil=inv.Gil;
++            c.RewardedQuestIds.Add(p.Id);
++            log.Active.Remove(p.Id);log.Completed.Add(p.Id);
++            var reward=new QuestRewardOutcome(exp,p.Gil,[],credit.Changed.ToList(),c.Gil,notes);
++            return new QuestOutcome("complete",p.Id,true,null,null,true,true,reward,[],progress.Slot);
++        });
++    }
++}
