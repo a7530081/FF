@@ -1,0 +1,160 @@
+diff --git a/src/Reimagined.Runs/RedMoonJourney.cs b/src/Reimagined.Runs/RedMoonJourney.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/RedMoonJourney.cs
+@@ -0,0 +1,155 @@
++using S=Reimagined.Runs.StoryDuty;
++using P=Reimagined.Runs.PhysicalDuty;
++using T=Reimagined.Runs.DutyTurnIn;
++namespace Reimagined.Runs;
++
++public sealed partial class RunService
++{
++    // Only the host can attest visibility, selection, travel and successful scene dispatch.
++    public QuestOutcome TakeRedMoon(Operation op,RouteKey k,OpeningVisit? e,bool? eligible,bool enabled=false)
++    {
++        if(!enabled || k?.Quest is not (70278 or 70279) || !SameRoute(op,k,0) || eligible!=true ||
++           e is not {Visit.SeqZero:0,AL:0,Flag:false,OfferScene:0,Offered:true,Accepted:true,Prompt:null})
++            return Refuse("accept",k?.Quest??0,"unconfirmed-offer");
++        bool first=k.Quest==70278;
++        var who=first?new SceneActor(1045482,9906225,1162,null):new SceneActor(1045758,9943302,959,null);
++        var cast=first?new Appearance(1,[],[],[]):new Appearance(1,
++            [new(1045757,9943301,959,0),new(1045759,9943303,959,1),new(1045488,9907002,959,2)],[1042980],[]);
++        if(!SeenAt(e.Visit,k,who,cast) || QRules().Catalog.Find(k.Quest) is not { } q ||
++           q.IssuerTerritory!=who.Area || q.IssuerNpc!=who.Npc || !q.Previous.SequenceEqual([k.Quest-1]) || q.NextSeq(0)!=1)
++            return Refuse("accept",k.Quest,"wrong-offer");
++        return QuestAccept(op,k.Quest,who.Npc);
++    }
++
++    public sealed record RedMoonSearch(SceneVisit Visit,long Serial,int? AL,bool? Flag,bool? InReach,
++        bool? Completed,int[] CompletedScenes,P.Display Display);
++    private static bool RedMoonObserved(RouteKey k,RedMoonSearch? g)=>
++        g is {Serial:>0,Visit.SeqZero:0,AL:0,Flag:false,InReach:true,Completed:true,CompletedScenes:[5,6,7]} &&
++        SeenAt(g.Visit,k,new(2013357,9906229,1162,3),new(6,[],[],[3068,3069,3070])) &&
++        g.Display==new P.Display(k.Owner,k.Actor,k.Attempt,70278,2,new(7,"LogMessageContentOpen",20089,1174),true);
++    private static object RedMoonRequest(Operation op,RouteKey k,RedMoonSearch? g)=>new {kind="red-moon-search",op.CharacterId,k,g};
++
++    public QuestOutcome SearchRedMoon(Operation op,RouteKey k,RedMoonSearch? g,bool enabled=false)
++    {
++        if(!enabled || k?.Quest!=70278 || !SameRoute(op,k,1) || !RedMoonObserved(k,g))
++            return Refuse("interact",k?.Quest??0,"unconfirmed-search");
++        return store.Mutate(op,RedMoonRequest(op,k,g),state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var rules=QRules();
++            int id=k.Quest;
++            if(rules.Catalog.Find(id) is not { } q || c.ClientQuests is not { } log || log.Completed.Contains(id) ||
++               !log.Active.TryGetValue(id,out var p) || p.Seq!=1 || p.Counters.Count!=0 || p.Credited!=null ||
++               q.Step(1) is not {Type:"interact-eobj",Qty:<=1,Kills.Count:0} st ||
++               !st.TargetEobjs.Contains(2013357) || (st.TargetEobjPlacements.Count>0 && !st.TargetEobjPlacements.Contains((2013357,9906229))) ||
++               q.NextSeq(1)!=2 || q.Step(2) is not {Type:"unresolved",Qty:<=1,Kills.Count:0})
++                return Refuse("interact",id,"wrong-search-step");
++            var (ok,why,entry)=rules.Interact(log,q,2013357,9906229,0);
++            return ok?new QuestOutcome("interact",id,true,null,entry,false,false,null,[],entry!.Slot)
++                     :Refuse("interact",id,why??"failed");
++        });
++    }
++
++    // The quest object has no native Warp row. A positive prompt cannot establish a change of territory.
++    public sealed record CubeTransfer(RouteKey Key,S.Ticket Ticket,long SelectedAt,long ArrivedAt,int Stage,SceneActor Target,
++        int Scene,bool? InReach,bool? Dispatched,bool? Yes,bool? Finished,bool? TransferConfirmed,int Zone,bool? PlayerArrived,
++        long EnteredAt,long WonAt);
++    private static object RedMoonWinRequest(Operation op,S.Active active,string id,RedMoonSearch? g,
++        CubeTransfer? travel,P.Entry? entry,S.Result? verdict)=>
++        new {kind="red-moon-win",op.CharacterId,active,id,g,travel,entry,verdict};
++    public S.Ack RedMoonWon(Operation op,RouteKey k,RedMoonSearch? g,string id,CubeTransfer? travel,
++                            P.Entry? entry,S.Result? verdict,bool enabled=false)
++    {
++        if(!enabled || k?.Quest!=70278 || !RedMoonObserved(k,g) || string.IsNullOrWhiteSpace(id) ||
++           entry?.Registered is not {Stage:2,Cfc:949,Content:20089,Zone:1140} t || !SameRoute(op,k,2,t) ||
++           travel is not {Stage:2,Scene:14,InReach:true,Dispatched:true,Yes:true,Finished:true,
++                          TransferConfirmed:true,Zone:1159,PlayerArrived:true} ||
++           travel.Key!=k || travel.Ticket!=t || travel.Target!=new SceneActor(2013365,9906321,1162,11) ||
++           travel.SelectedAt<=g!.Serial || travel.ArrivedAt<=travel.SelectedAt || travel.EnteredAt<=travel.ArrivedAt ||
++           travel.WonAt<=travel.EnteredAt ||
++           !P.SameVictory(t.Session,2,entry,verdict,true) || P.MatchesDisplay(t.Session,2,g.Display,true) is not true)
++            return S.Refused("missing-cube-or-victory");
++        var active=t.Session;
++        return store.Mutate(op,RedMoonWinRequest(op,active,id,g,travel,entry,verdict),state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var prior=AfterContactRecord<QuestOutcome>(state,op,id,RedMoonRequest(op,k,g));
++            if(prior is not {Op:"interact",QuestId:70278,Accepted:true,Reward:null,Entry:{Quest:70278,Seq:2}} ||
++               QRules().Catalog.Find(k.Quest) is not { } q || c.ClientQuests is not { } log ||
++               log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=2)
++                return S.Refused("missing-committed-search");
++            return S.Victory(op,q,p,active,verdict,true);
++        });
++    }
++
++    public sealed record RedMoonLeg(S.Ticket Ticket,string WinId,long SelectedAt,long ArrivedAt,int Source,int Layer,
++        int Object,int Instance,int Handler,int? Option,int Warp,int Destination,int Zone,bool? Active,bool? InReach,
++        bool? Selected,bool? Confirmed,bool? PlayerArrived);
++    public sealed record RedMoonLog(string SearchId,RedMoonSearch Search,CubeTransfer Transfer,P.Entry Entry);
++    public sealed record RedMoonRoute(RedMoonLog Log,DirectBack Back,long ExitedAt,int ExitZone,bool? ExitConfirmed,RedMoonLeg Moon,
++        long SceneEndedAt,RedMoonLeg Sea,long CallbackAt);
++    private static bool RedMoonReturned(RedMoonRoute? r)
++    {
++        if(r is not {Log:{SearchId:{Length:>0},Search:not null,Transfer:{WonAt:>0},Entry:not null},Back:{Victory:{ArriveAt:3,Evidence.Registered:{Stage:2,Cfc:949,Content:20089,Zone:1140} t} w,
++                   Arrival:{Stage:3,SeqZero:0} a,BeforeScene:15,Movies:[3071],MovieEnded:true},
++                   ExitedAt:>0,ExitZone:1159,ExitConfirmed:true,Moon:not null,Sea:not null})return false;
++        var m=r.Moon;
++        var s=r.Sea;
++        // Exact observed public warps only. Quest object 2013444 shares a name and position with 2013366.
++        return m==new RedMoonLeg(t,w.ReceiptId,m.SelectedAt,m.ArrivedAt,1159,275058,2013366,9906959,854684,1,131528,
++                                  9906322,1162,true,true,true,true,true) &&
++               s==new RedMoonLeg(t,w.ReceiptId,s.SelectedAt,s.ArrivedAt,1162,275042,2013363,9906334,131527,null,131527,
++                                  9879485,959,true,true,true,true,true) &&
++               r.Log.Transfer.WonAt<r.ExitedAt && r.ExitedAt<m.SelectedAt && m.SelectedAt<m.ArrivedAt && m.ArrivedAt<r.SceneEndedAt &&
++               r.SceneEndedAt<s.SelectedAt && s.SelectedAt<s.ArrivedAt && s.ArrivedAt<r.CallbackAt &&
++               a==new S.Arrival(t.Session,3,12,1,5020000,959,1,false,true,0);
++    }
++
++    private static object RedMoonReturnRequest(Operation op,RouteKey k,RedMoonRoute? r)=>
++        new {kind="red-moon-return",op.CharacterId,k,r};
++
++    public S.Ack RedMoonBack(Operation op,RouteKey k,RedMoonRoute? r,bool enabled=false)
++    {
++        if(!enabled || k?.Quest!=70278 || !RedMoonReturned(r) ||
++           !SameRoute(op,k,3,r!.Back.Victory.Evidence.Registered,r.Back.Victory))
++            return S.Refused("unconfirmed-red-moon-return");
++        var back=r.Back;
++        var active=back.Arrival.Session;
++        return store.Mutate(op,RedMoonReturnRequest(op,k,r),state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var old=r.Log;
++            var request=RedMoonWinRequest(op,active,old.SearchId,old.Search,old.Transfer,old.Entry,back.Victory.Evidence);
++            if(AfterContactRecord<S.Ack>(state,op,back.Victory.ReceiptId,request)
++                  is not {Accepted:true,Entry:{Quest:70278,Seq:3},Checkpoint:{ } accepted} ||
++               accepted!=back.Victory || !VerifiedStoryCheckpoint(state,active,back.Victory) ||
++               QRules().Catalog.Find(k.Quest) is not { } q || c.ClientQuests is not { } log ||
++               log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=3)
++                return S.Refused("missing-committed-victory");
++            return S.Return(op,q,p,active,back.Victory,back.Arrival,true);
++        });
++    }
++
++    public QuestOutcome GiveRedMoon(Operation op,RouteKey k,RedMoonRoute? r,string id,SceneVisit? report,
++                                    T.Proof? p,bool enabled=false)
++    {
++        if(!enabled || k?.Quest!=70278 || string.IsNullOrWhiteSpace(id) || !RedMoonReturned(r) ||
++           p is not {SeqZero:0,Choice:>=0 and <3} || p.Last!=r!.Back.Victory.Evidence.Registered ||
++           !SameRoute(op,k,255,p.Last,r.Back.Victory,id) || report is not {SeqZero:0} ||
++           !SeenAt(report,k,new(1045757,9943301,959,16),new(19,[],[],[])) ||
++           !T.Allows(op,r.Back.Arrival.Session,QRules().Catalog.Find(k.Quest)!,p,true))
++            return Refuse("complete",k?.Quest??0,"unconfirmed-reward");
++        return store.Mutate(op,new {kind="red-moon-report",op.CharacterId,k,r,id,p,report},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(AfterContactRecord<S.Ack>(state,op,id,RedMoonReturnRequest(op,k,r))
++                is not {Accepted:true,Checkpoint:null,Entry:{Quest:70278,Seq:255}})
++                return Refuse("complete",k.Quest,"unknown-return-route");
++            return PayObservedDuty(c,k.Quest,p.Npc,p.Choice);
++        });
++    }
++}
