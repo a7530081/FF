@@ -1,0 +1,57 @@
+namespace Reimagined.Runs;
+
+public sealed partial class RunService
+{
+    public sealed record JobWin(string Owner,string Actor,int Attempt,long Instance,string Token,
+        int Quest,int Stage,int Target,int Scene,string Family,int Content,
+        bool Offered,bool Accepted,bool Admitted,bool Dispatched,bool Won,bool Cancelled);
+    public sealed record JobReturn(JobWin Win,string Token,int Stage,int Slot,int Zone,int Marker,
+        int Listener,bool Player,bool Flag,bool Arrived,bool Completed);
+
+    private static (int Stage,int Target,int Scene,string Family,int Content,int Slot,int Zone,int Marker)? JobRoute(int quest)
+        =>quest switch {
+{{ROWS}}
+            _=>null
+        };
+
+    public int RecordJobWin(Operation op, JobWin e, Func<string,string,int,JobWin?>? current,bool enabled=false)
+    {
+        if(!enabled || current is null || op.Id!=e.Token || op.OwnerId!=e.Owner || op.CharacterId!=e.Actor ||
+           e.Attempt<=0 || e.Instance<=0 || !e.Offered || !e.Accepted || !e.Admitted || !e.Dispatched ||
+           !e.Won || e.Cancelled || JobRoute(e.Quest) is not {} r ||
+           (e.Stage,e.Target,e.Scene,e.Family,e.Content)!=(r.Stage,r.Target,r.Scene,r.Family,r.Content))return -1;
+        return store.Mutate(op,new{kind="job-win",e},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var log=LogOf(c);
+            if(log.Completed.Contains(e.Quest) || !log.Active.TryGetValue(e.Quest,out var p) ||
+                p.Seq!=r.Stage || p.PendingJobWin!=null || QRules().Catalog.Find(e.Quest) is not {} q ||
+                q.Step(p.Seq)?.Type!="job-battle-entry" || q.NextSeq(p.Seq)!=p.Seq+1 ||
+                q.Step(p.Seq+1)?.Type!="unresolved" || current(e.Owner,e.Actor,e.Quest)!=e)return -1;
+            QuestRules.Advance(q,p);
+            p.PendingJobWin=e;
+            return p.Seq;
+        });
+    }
+
+    public int RecordJobReturn(Operation op,JobReturn e,Func<string,string,int,JobReturn?>? current,bool enabled=false)
+    {
+        var w=e.Win;
+        if(!enabled || current is null || w is null || op.Id!=e.Token || op.Id==w.Token ||
+           op.OwnerId!=w.Owner || op.CharacterId!=w.Actor || JobRoute(w.Quest) is not {} r ||
+           e.Stage!=r.Stage+1 || e.Listener!=5020000 || !e.Player || e.Flag || !e.Arrived || !e.Completed ||
+           (e.Slot,e.Zone,e.Marker)!=(r.Slot,r.Zone,r.Marker))return -1;
+        return store.Mutate(op,new{kind="job-return",e},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var log=LogOf(c);
+            if(log.Completed.Contains(w.Quest) || !log.Active.TryGetValue(w.Quest,out var p) ||
+                p.Seq!=e.Stage || p.PendingJobWin!=w || QRules().Catalog.Find(w.Quest) is not {} q ||
+                q.Step(r.Stage)?.Type!="job-battle-entry" || q.Step(e.Stage)?.Type!="unresolved" ||
+                current(w.Owner,w.Actor,w.Quest)!=e)return -1;
+            QuestRules.Advance(q,p);
+            p.PendingJobWin=null;
+            return p.Seq;
+        });
+    }
+}

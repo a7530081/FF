@@ -1,0 +1,94 @@
+diff --git a/src/Reimagined.Runs/JobBattleReturn.cs b/src/Reimagined.Runs/JobBattleReturn.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/JobBattleReturn.cs
+@@ -0,0 +1,77 @@
++namespace Reimagined.Runs;
++
++public sealed partial class RunService
++{
++    public sealed record JobWin(string Owner,string Actor,int Attempt,long Instance,string Token,
++        int Quest,int Stage,int Target,int Scene,string Family,int Content,
++        bool Offered,bool Accepted,bool Admitted,bool Dispatched,bool Won,bool Cancelled);
++    public sealed record JobReturn(JobWin Win,string Token,int Stage,int Slot,int Zone,int Marker,
++        int Listener,bool Player,bool Flag,bool Arrived,bool Completed);
++
++    private static (int Stage,int Target,int Scene,string Family,int Content,int Slot,int Zone,int Marker)? JobRoute(int quest)
++        =>quest switch {
++            67947=>(4,1021261,21,"DIRECTOR_RESULT_ID_QUEST_BATTLE_1",154,17,628,6841729),
++            67949=>(3,2008104,14,"DIRECTOR_RESULT_ID_QUEST_BATTLE_1",156,16,628,6842281),
++            68101=>(3,1021894,6,"DIRECTOR_RESULT_ID_INSTANCE_CONTENT",5010,4,397,6880091),
++            68104=>(6,1022201,17,"DIRECTOR_RESULT_ID_INSTANCE_CONTENT",5011,17,628,6905448),
++            68106=>(3,1022215,12,"DIRECTOR_RESULT_ID_INSTANCE_CONTENT",5012,20,613,6912623),
++            68123=>(4,1021801,10,"DIRECTOR_RESULT_ID_INSTANCE_CONTENT",5007,12,156,6940331),
++            68443=>(2,1022163,13,"DIRECTOR_RESULT_ID_QUEST_BATTLE_1",172,24,155,6895097),
++            68445=>(2,1012251,8,"DIRECTOR_RESULT_ID_QUEST_BATTLE_1",173,12,418,6895319),
++            68453=>(5,1022897,20,"DIRECTOR_RESULT_ID_INSTANCE_CONTENT",5019,24,400,6946399),
++            68455=>(5,1023073,26,"DIRECTOR_RESULT_ID_INSTANCE_CONTENT",5020,30,620,6949619),
++            68786=>(2,1028736,8,"DIRECTOR_RESULT_ID_QUEST_BATTLE_1",188,10,137,7904109),
++            68790=>(2,1028782,6,"DIRECTOR_RESULT_ID_QUEST_BATTLE_1",189,6,620,7904111),
++            68798=>(5,1029089,23,"DIRECTOR_RESULT_ID_QUEST_BATTLE_1",193,22,133,7953244),
++            68802=>(2,1029121,3,"DIRECTOR_RESULT_ID_QUEST_BATTLE_1",194,3,397,7956107),
++            69604=>(6,1039248,10,"DIRECTOR_RESULT_ID_INSTANCE_CONTENT",5052,8,399,8917997),
++            69608=>(1,1039288,3,"DIRECTOR_RESULT_ID_INSTANCE_CONTENT",5056,3,398,8916561),
++            69610=>(2,1036637,4,"DIRECTOR_RESULT_ID_INSTANCE_CONTENT",5053,4,141,8792649),
++            70385=>(4,1046344,13,"DIRECTOR_RESULT_ID_INSTANCE_CONTENT",5072,15,141,10208390),
++            70389=>(2,1046388,4,"DIRECTOR_RESULT_ID_INSTANCE_CONTENT",5079,5,146,10209602),
++            70391=>(2,1049796,3,"DIRECTOR_RESULT_ID_INSTANCE_CONTENT",5077,4,133,10381471),
++            70395=>(2,1049807,4,"DIRECTOR_RESULT_ID_INSTANCE_CONTENT",5074,5,148,10394373),
++            _=>null
++        };
++
++    public int RecordJobWin(Operation op, JobWin e, Func<string,string,int,JobWin?>? current,bool enabled=false)
++    {
++        if(!enabled || current is null || op.Id!=e.Token || op.OwnerId!=e.Owner || op.CharacterId!=e.Actor ||
++           e.Attempt<=0 || e.Instance<=0 || !e.Offered || !e.Accepted || !e.Admitted || !e.Dispatched ||
++           !e.Won || e.Cancelled || JobRoute(e.Quest) is not {} r ||
++           (e.Stage,e.Target,e.Scene,e.Family,e.Content)!=(r.Stage,r.Target,r.Scene,r.Family,r.Content))return -1;
++        return store.Mutate(op,new{kind="job-win",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(e.Quest) || !log.Active.TryGetValue(e.Quest,out var p) ||
++                p.Seq!=r.Stage || p.PendingJobWin!=null || QRules().Catalog.Find(e.Quest) is not {} q ||
++                q.Step(p.Seq)?.Type!="job-battle-entry" || q.NextSeq(p.Seq)!=p.Seq+1 ||
++                q.Step(p.Seq+1)?.Type!="unresolved" || current(e.Owner,e.Actor,e.Quest)!=e)return -1;
++            QuestRules.Advance(q,p);
++            p.PendingJobWin=e;
++            return p.Seq;
++        });
++    }
++
++    public int RecordJobReturn(Operation op,JobReturn e,Func<string,string,int,JobReturn?>? current,bool enabled=false)
++    {
++        var w=e.Win;
++        if(!enabled || current is null || w is null || op.Id!=e.Token || op.Id==w.Token ||
++           op.OwnerId!=w.Owner || op.CharacterId!=w.Actor || JobRoute(w.Quest) is not {} r ||
++           e.Stage!=r.Stage+1 || e.Listener!=5020000 || !e.Player || e.Flag || !e.Arrived || !e.Completed ||
++           (e.Slot,e.Zone,e.Marker)!=(r.Slot,r.Zone,r.Marker))return -1;
++        return store.Mutate(op,new{kind="job-return",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(w.Quest) || !log.Active.TryGetValue(w.Quest,out var p) ||
++                p.Seq!=e.Stage || p.PendingJobWin!=w || QRules().Catalog.Find(w.Quest) is not {} q ||
++                q.Step(r.Stage)?.Type!="job-battle-entry" || q.Step(e.Stage)?.Type!="unresolved" ||
++                current(w.Owner,w.Actor,w.Quest)!=e)return -1;
++            QuestRules.Advance(q,p);
++            p.PendingJobWin=null;
++            return p.Seq;
++        });
++    }
++}
+diff --git a/src/Reimagined.Runs/ClientQuests.cs b/src/Reimagined.Runs/ClientQuests.cs
+--- a/src/Reimagined.Runs/ClientQuests.cs
++++ b/src/Reimagined.Runs/ClientQuests.cs
+@@ -298,6 +298,8 @@
+ /// <summary>An accepted quest: slot in the client's 30-entry work area, sequence and the counters by nibble name.</summary>
+ public sealed class QuestProgress
+ {
++    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
++    public RunService.JobWin? PendingJobWin { get; set; }
+     public int Slot { get; set; }
+     public int Seq { get; set; }
+     public int Flags { get; set; }
