@@ -8,7 +8,9 @@ def project(root,out):
     if not out.is_relative_to(root/"work/codex") or out==source:raise ValueError("output must be in work/codex")
     delta=json.loads((HERE/"delta.json").read_bytes())
     data=source.read_bytes().replace(b"\r\n",b"\n")
-    if hashlib.sha256(data).hexdigest()!=delta["sourceNormalizedSha256"]:raise ValueError("review new source before projecting")
+    # E26-live2 b6b1cf8 only changes quest 65939 stage 2. Retain the original replay baseline.
+    reviewed={delta["sourceNormalizedSha256"],"540bf98492782126477ed29546edf1e55a7fdb82fbe6d06a695d1795e32b2c5e"}
+    if hashlib.sha256(data).hexdigest() not in reviewed:raise ValueError("review new source before projecting")
     doc=json.loads(data)
     indexed={(r["quest"],r["seq"]):r for r in delta["stages"]}
     for q in doc["quests"]:
