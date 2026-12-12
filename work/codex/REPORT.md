@@ -1605,3 +1605,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [17 段地點記點](expansion-handoff/job-site-credit/STATUS.md)　21 條路線，27 次條件記點，實機 OPEN。
 
 [兩段用物與 12 筆配置](expansion-handoff/job-layout-gaps/STATUS.md)　8 個物件及 12 筆 Level 交叉核對，完成條件 OPEN。
+
+[47 段重載](expansion-handoff/job-credit-resume/STATUS.md)　20 動作、27 物品，110 個收據，未接主程式。
