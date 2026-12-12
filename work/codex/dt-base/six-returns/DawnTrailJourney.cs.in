@@ -1,0 +1,137 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    public sealed record DawnTrailStep(int Stage,string Kind,SceneActor Actor,int[] Scenes,SceneActor[] Bound,
+        int[] Made,int[] Movies,bool HasBranch,bool Gate,bool Menu,int Choices,SceneActor[] Team,string[] Missing);
+    public sealed record DawnTrailPath(int Id,int Level,int Factor,int Prior,int Gil,int[] Fixed,int[] Options,DawnTrailStep[] Steps);
+    private static DawnTrailPath? DawnTrail(int n)=>n switch {
+        __ROWS__
+        _=>null
+    };
+    public sealed record DawnTrailObservation(RouteKey Key,int Stage,SceneActor Actor,bool? Eligible,bool? Success,
+        bool? Cancelled,bool? Arrived,int[] Scenes,int[] Films,int? AL,bool? Flag,bool? Yes,int? Answer,int? Choice,
+        bool? Completed,bool? Reward);
+    public sealed record ResolvedCast(RouteKey Key,int Stage,string[] Tokens,bool? Verified);
+    private Func<RouteKey,int,ResolvedCast?>? castEvidence;
+    public void AttachCastEvidence(Func<RouteKey,int,ResolvedCast?> source)=>castEvidence=source;
+    public sealed record ObjectEvent(RouteKey Key,int Stage,SceneActor Target,bool? Done,bool? Cancelled,
+        SceneActor[] People,int AL,int AH,int? Range,int[] Items);
+    private Func<RouteKey,int,ObjectEvent?>? eventSource;
+    public void AttachObjectEvent(Func<RouteKey,int,ObjectEvent?> source)=>eventSource=source;
+    private Func<RouteKey,int,DawnTrailObservation?>? dawntrailHost;
+    public void AttachDawnTrail(Func<RouteKey,int,DawnTrailObservation?> source)=>dawntrailHost=source;
+    public QuestOutcome DawnTrailVisit(Operation op,RouteKey k,int stage,SceneVisit? v,int? answer=null,int? choice=null,bool enabled=false)
+    {
+        if(!enabled || k==null || DawnTrail(k.Quest) is not { } path || !SameRoute(op,k,stage) ||
+           path.Steps.SingleOrDefault(s=>s.Stage==stage) is not { } s ||
+           v==null || v.SeqZero!=(path.Steps[0].HasBranch?0:(int?)null) ||
+           !SeenAt(v,k,s.Actor,new(s.Scenes[^1],s.Bound,s.Made,s.Movies)) ||
+           dawntrailHost?.Invoke(k,stage) is not {Eligible:true,Success:true,Cancelled:false,Arrived:true,
+             Scenes:not null,Films:not null} r ||
+           r.Key!=k || r.Stage!=stage || r.Actor!=s.Actor || !r.Scenes.SequenceEqual(s.Scenes) ||
+           !r.Films.SequenceEqual(s.Movies) ||
+           (s.HasBranch && stage!=255 ? r is not {AL:0,Flag:false} : r is not {AL:null,Flag:null}) ||
+           r.Yes!=(s.Gate?true:(bool?)null) || r.Answer!=answer || (s.Menu?answer==null || answer<1 || answer>s.Choices:answer!=null) ||
+           r.Choice!=choice || (stage==255 ? r is not {Reward:true,Completed:true} || choice==null || (path.Options.Length==0?choice!=-1:choice<0 || choice>=path.Options.Length)
+             : r is not {Reward:null,Completed:null,Choice:null}) ||
+           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all"} q ||
+           q.Level!=path.Level || q.Rewards.ExpFactor!=path.Factor || !q.Previous.SequenceEqual([path.Prior]) || q.Rewards.Gil!=path.Gil ||
+           !q.Rewards.Items.SequenceEqual(path.Fixed.Select(x=>new QuestRewardItemDef(x,2))) ||
+           q.Rewards.OptionalItems.Count!=0 ||
+           path.Fixed.Any(x=>ItemRules().Items.Find(x) is not {CanHq:true}))
+            return Refuse("talk",k?.Quest??0,"unconfirmed-dawntrail");
+        if(s.Missing.Length!=0 && (castEvidence?.Invoke(k,stage) is not {Tokens:not null,Verified:true} cast ||
+            cast.Key!=k || cast.Stage!=stage || !cast.Tokens.SequenceEqual(s.Missing)))
+            return Refuse("talk",k.Quest,"unresolved-actors");
+        if(stage==0)return QuestAccept(op,k.Quest,s.Actor.Npc);
+        if(stage==255 && path.Fixed.Length!=0)return DawnTrailPay(op,k,v,path,s.Actor,-1);
+        if(stage==255)return QuestComplete(op,k.Quest,s.Actor.Npc,choice!.Value);
+        if(s.Kind=="talk" && s.Team.Length==0)return store.Mutate(op,new {kind="dawn-object-talk",op.CharacterId,k,stage,v,answer},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
+               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage ||
+               q.NextSeq(stage)!=path.Steps[Array.IndexOf(path.Steps,s)+1].Stage)
+                return Refuse("talk",k.Quest,"wrong-sequence");
+            var (ok,reason,entry)=QRules().Talk(log,q,s.Actor.Npc);
+            return ok?new QuestOutcome("talk",k.Quest,true,null,entry,false,false,null,[],entry!.Slot)
+                :Refuse("talk",k.Quest,reason??"refused");
+        });
+        if(eventSource?.Invoke(k,stage) is not {Done:true,Cancelled:false,People:not null,Items:not null} e ||
+           e.Key!=k || e.Stage!=stage || e.Target!=s.Actor || e.People.Length!=s.Team.Length ||
+           !e.People.ToHashSet().SetEquals(s.Team) ||
+           (k.Quest==70783 && stage==2 ? (e.AL,e.AH,e.Range)!=(0,1,null) :
+            e.AL!=Math.Max(1,s.Team.Length) || e.AH!=0 || e.Range!=(k.Quest==70908 && stage==3?11860973:(int?)null)))
+            return Refuse("interact",k.Quest,"missing-result");
+        // Host observations, not an inventory mutation. [item, count] pairs follow GetEventItems order.
+        int[] expected=(k.Quest,stage) switch {
+            (70783,2) or (70783,3)=>[2003709,1],
+            _=>[]
+        };
+        if(!e.Items.SequenceEqual(expected))return Refuse("interact",k.Quest,"unconfirmed-items");
+        return store.Mutate(op,new {kind="dawn-event",op.CharacterId,k,stage,v,e},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            int next=path.Steps[Array.IndexOf(path.Steps,s)+1].Stage;
+            if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
+               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage || p.Credited!=null ||
+               q.Step(stage) is not {QuestBattleId:0,Kills.Count:0} st || st.Type!=s.Kind || q.NextSeq(stage)!=next)
+                return Refuse("interact",k.Quest,"wrong-stage");
+            if(s.Team.Length==3){
+                if(p.Counters.Count!=0 || !(s.Kind=="talk"?st.TargetNpcs:st.TargetEobjs).Order().SequenceEqual(s.Team.Select(x=>x.Npc).Order()))
+                    return Refuse("interact",k.Quest,"group-mismatch");
+                p.Seq=next;
+                return new QuestOutcome("interact",k.Quest,true,null,QuestRules.View(k.Quest,p),false,false,null,[],p.Slot);
+            }
+            if(s.Kind=="interact-eobj"){
+                var (ok,reason,entry)=QRules().Interact(log,q,s.Actor.Npc,s.Actor.Level);
+                return ok?new QuestOutcome("interact",k.Quest,true,null,entry,false,false,null,[],entry!.Slot)
+                    :Refuse("interact",k.Quest,reason??"refused");
+            }
+            if(s.Kind!="unresolved" || p.Counters.Count!=0 ||
+               !(k.Quest==70783?st.TargetEobjs.Contains(s.Actor.Npc):st.TargetNpcs.Contains(s.Actor.Npc)))
+                return Refuse("interact",k.Quest,"unexpected-target");
+            p.Seq=next;
+            return new QuestOutcome("interact",k.Quest,true,null,QuestRules.View(k.Quest,p),false,false,null,[],p.Slot);
+        });
+    }
+    public sealed record DawnTrailProof(RouteKey Key,int Item,int Count,bool? Hq);
+    private Func<RouteKey,DawnTrailProof?>? fixedProof;
+    public void AttachDawnTrailProof(Func<RouteKey,DawnTrailProof?> source)=>fixedProof=source;
+    private QuestOutcome DawnTrailPay(Operation op,RouteKey k,SceneVisit v,DawnTrailPath p,SceneActor receiver,int choice)
+    {
+        if(fixedProof?.Invoke(k) is not {Count:2,Hq:bool quality} proof || proof.Key!=k || proof.Item!=p.Fixed.Single())
+            return Refuse("complete",p.Id,"missing-fixed-quality");
+        return store.Mutate(op,new {kind="dawn-payment",op.CharacterId,k,v,choice,quality},state=>
+        {
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var rules=QRules();
+            if(rules.Catalog.Find(p.Id) is not { } q || c.ClientQuests is not { } log ||
+               log.Completed.Contains(p.Id) || c.RewardedQuestIds.Contains(p.Id) ||
+               !log.Active.TryGetValue(p.Id,out var progress) || progress.Seq!=255 ||
+               rules.CompleteBlock(log,q,receiver.Npc)!=null)
+                return Refuse("complete",p.Id,"no-pending-report");
+            var items=ItemRules();
+            var notes=new List<string>();
+            var inv=InventoryOf(c,items,notes).Clone();
+            var credit=items.ChangeGil(inv,p.Gil);
+            if(!credit.Accepted)return Refuse("complete",p.Id,"gil-limit");
+            if(items.Items.Find(proof.Item) is not {CanHq:true})return Refuse("complete",p.Id,"wrong-item");
+            var meal=items.Add(inv,proof.Item,2,quality);
+            if(!meal.Accepted || !meal.Changed.Any(s=>s.ItemId==proof.Item && s.Hq==quality))
+                return Refuse("complete",p.Id,"fixed-failed");
+            var lvl=Level(c,c.SelectedJobId);
+            var needed=CareerExperienceToNext(lvl);
+            long exp=rules.Catalog.QuestExp is { } table && Environment.GetEnvironmentVariable("OF_QUEST_EXP_V0")!="1"
+                ?table.Career(q.Rewards.ExpFactor,q.Level,lvl,needed):needed*q.Rewards.ExpFactor/1000;
+            if(exp>0)AddExperienceToTrack(c,catalog.ProgressionTrack(c.SelectedJobId),exp);
+            c.ClientInventory=inv;c.Gil=inv.Gil;
+            c.RewardedQuestIds.Add(p.Id);
+            log.Active.Remove(p.Id);log.Completed.Add(p.Id);
+            var changed=credit.Changed.Concat(meal.Changed).GroupBy(s=>(s.Container,s.Slot)).Select(g=>g.Last()).ToList();
+            var reward=new QuestRewardOutcome(exp,p.Gil,[new QuestRewardItemDef(proof.Item,2)],changed,c.Gil,notes);
+            return new QuestOutcome("complete",p.Id,true,null,null,true,true,reward,[],progress.Slot);
+        });
+    }
+}

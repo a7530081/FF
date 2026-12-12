@@ -1,0 +1,147 @@
+diff --git a/src/Reimagined.Runs/DawnTrailJourney.cs b/src/Reimagined.Runs/DawnTrailJourney.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/DawnTrailJourney.cs
+@@ -0,0 +1,142 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public sealed record DawnTrailStep(int Stage,string Kind,SceneActor Actor,int[] Scenes,SceneActor[] Bound,
++        int[] Made,int[] Movies,bool HasBranch,bool Gate,bool Menu,int Choices,SceneActor[] Team,string[] Missing);
++    public sealed record DawnTrailPath(int Id,int Level,int Factor,int Prior,int Gil,int[] Fixed,int[] Options,DawnTrailStep[] Steps);
++    private static DawnTrailPath? DawnTrail(int n)=>n switch {
++        70428=>new(70428,93,400,70427,1195,[],[],[new(0,"accept",new(1046864,10279547,1187,null),[0,1],[],[],[],true,false,false,0,[],[]),new(1,"talk",new(1046872,10284574,1187,7),[10,12,14],[],[],[],true,false,false,0,[new(1046872,10284574,1187,7),new(1046873,10284575,1187,8),new(1046874,10284576,1187,9)],[]),new(2,"interact-eobj",new(2013636,10284581,1187,18),[23,24],[],[1047302,1045158,1036997,1036118,1036119,1050221,1047302],[],true,false,false,0,[],[]),new(3,"talk",new(1046936,10279166,1187,30),[37],[],[],[3302],true,false,false,0,[],[]),new(255,"report",new(1047504,10279255,1187,36),[43],[new(1047505,10279256,1187,37),new(1047506,10279257,1187,38),new(1047507,10279258,1187,39),new(1047508,10279259,1187,40)],[1049671,1047302],[],true,false,false,0,[],[])]),
++        70431=>new(70431,93,400,70430,931,[],[],[new(0,"accept",new(1046914,10285009,1187,null),[0,1],[new(1046910,10285005,1187,1),new(1046911,10285006,1187,2),new(1046909,10285004,1187,0),new(1046912,10285007,1187,3),new(1046913,10285008,1187,4),new(1046915,10285010,1187,5)],[],[],true,false,false,0,[],[]),new(1,"talk",new(1046916,10305377,1187,6),[9],[],[],[3305],true,false,false,0,[],[]),new(255,"report",new(1046916,10305377,1187,14),[17],[],[],[],true,false,false,0,[],[])]),
++        70463=>new(70463,97,400,70462,1396,[44086],[],[new(0,"accept",new(1047375,10411620,1191,null),[0,1],[new(1047371,10411610,1191,0),new(1047372,10411616,1191,1),new(1047373,10411617,1191,2),new(1047374,10411618,1191,3)],[],[],true,false,false,0,[],[]),new(1,"talk",new(1047376,10411810,1191,4),[6],[new(1047377,10411811,1191,5),new(1047378,10411813,1191,6),new(1047379,10411815,1191,7),new(1047380,10411816,1191,8)],[],[],true,false,false,0,[],[]),new(2,"talk",new(1047381,10411819,1191,9),[11],[],[],[],true,false,false,0,[],[]),new(3,"interact-eobj",new(2013817,10411826,1191,14),[17,19,21],[],[],[],true,false,false,0,[new(2013817,10411826,1191,14),new(2013818,10411827,1191,15),new(2013819,10411828,1191,16)],[]),new(4,"talk",new(1047388,10411838,1191,23),[29],[new(1047386,10411837,1191,28)],[1036119,1045158,1032779,1036997,1036119,1045158,1032779,1036997],[],true,false,false,0,[],[]),new(5,"talk",new(1047387,10499242,1191,29),[35],[],[],[],true,false,false,0,[],[]),new(6,"unresolved",new(1047389,10411909,1191,31),[37],[],[],[],true,false,false,0,[],[]),new(7,"talk",new(1047390,10411937,1191,33),[39,40],[],[],[3348],true,false,false,0,[],[]),new(255,"report",new(1047395,10411997,1191,39),[46],[],[],[],false,false,false,0,[],[])]),
++        70482=>new(70482,99,400,70481,2124,[44092],[],[new(0,"accept",new(1048158,10412238,1207,null),[0,1],[new(1048159,10412239,1207,0),new(1048161,10414091,1207,null)],[1047302],[],true,false,true,2,[],[]),new(1,"interact-eobj",new(2013767,10392620,1185,1),[3,4],[],[],[3379],true,false,false,0,[],[]),new(2,"talk",new(1047794,10392622,1185,3),[6],[new(1047795,10392623,1185,4),new(1047796,10392624,1185,5)],[],[],true,false,false,0,[],[]),new(3,"unresolved",new(1047797,10392630,1185,6),[9],[new(1047798,10392632,1185,7),new(1047799,10392633,1185,8)],[],[],true,false,false,0,[],[]),new(4,"unresolved",new(1047800,10392640,1185,9),[12],[new(1047801,10392641,1185,10),new(1047802,10392642,1185,11)],[],[],true,false,false,0,[],[]),new(5,"talk",new(1047803,10392644,1185,12),[15],[],[],[3380],true,false,false,0,[],[]),new(255,"report",new(1047803,10392644,1185,15),[18],[new(1047804,10392645,1185,16),new(1047805,10392647,1185,17)],[],[],true,false,false,0,[],[])]),
++        70783=>new(70783,100,0,70782,797,[],[],[new(0,"accept",new(1052217,11041023,1254,null),[0,1],[new(1052213,11041018,1254,0),new(1052214,11041020,1254,1),new(1052215,11041021,1254,2),new(1052216,11041022,1254,3),new(1052218,11041024,1254,4)],[],[],true,false,false,0,[],[]),new(1,"unresolved",new(2014471,11041629,1254,6),[8,9],[],[],[],true,false,false,0,[],[]),new(2,"unresolved",new(2014472,11041631,1254,16),[19,20],[],[],[],true,false,false,0,[],[]),new(3,"interact-eobj",new(2014473,11162170,1254,28),[34,35],[],[],[3525],true,false,false,0,[],["34/0/BIND_ACTOR_19"]),new(4,"talk",new(1052227,11041661,1191,40),[49],[new(1052228,11041662,1191,41),new(1052229,11041663,1191,42)],[],[],true,false,false,0,[],["49/6/BIND_ACTOR_09","49/9/BIND_ACTOR_10","49/12/BIND_ACTOR_11"]),new(255,"report",new(1048161,10414091,1207,46),[55],[],[],[],true,false,false,0,[],["55/0/BIND_ACTOR_12","55/3/BIND_ACTOR_13","55/6/BIND_ACTOR_14","55/9/BIND_ACTOR_15","55/12/BIND_ACTOR_16","55/15/BIND_ACTOR_17","55/18/BIND_ACTOR_18"])]),
++        70908=>new(70908,100,0,70907,1417,[],[],[new(0,"accept",new(1054604,11860945,1191,null),[0,1],[new(1054605,11860946,1191,0),new(1054606,11860947,1191,1),new(1054607,11860948,1191,2),new(1054608,11860949,1191,3)],[],[],true,false,false,0,[],[]),new(1,"talk",new(1055852,12015001,1191,4),[6],[new(1054609,11860967,1191,5),new(1054610,11860969,1191,6),new(1054611,11860970,1191,7)],[1054043],[],true,false,false,0,[],[]),new(2,"talk",new(1048099,10414135,1191,8),[10],[],[],[],false,false,false,0,[],[]),new(3,"unresolved",new(1054612,11860973,1191,9),[11],[],[],[3689],true,false,false,0,[],[]),new(4,"talk",new(1054614,11860977,1191,12),[14],[new(1054615,11860978,1191,13)],[],[],true,false,false,0,[],[]),new(255,"report",new(1054616,11860980,1207,14),[16],[],[],[],true,false,false,0,[],[])]),
++        _=>null
++    };
++    public sealed record DawnTrailObservation(RouteKey Key,int Stage,SceneActor Actor,bool? Eligible,bool? Success,
++        bool? Cancelled,bool? Arrived,int[] Scenes,int[] Films,int? AL,bool? Flag,bool? Yes,int? Answer,int? Choice,
++        bool? Completed,bool? Reward);
++    public sealed record ResolvedCast(RouteKey Key,int Stage,string[] Tokens,bool? Verified);
++    private Func<RouteKey,int,ResolvedCast?>? castEvidence;
++    public void AttachCastEvidence(Func<RouteKey,int,ResolvedCast?> source)=>castEvidence=source;
++    public sealed record ObjectEvent(RouteKey Key,int Stage,SceneActor Target,bool? Done,bool? Cancelled,
++        SceneActor[] People,int AL,int AH,int? Range,int[] Items);
++    private Func<RouteKey,int,ObjectEvent?>? eventSource;
++    public void AttachObjectEvent(Func<RouteKey,int,ObjectEvent?> source)=>eventSource=source;
++    private Func<RouteKey,int,DawnTrailObservation?>? dawntrailHost;
++    public void AttachDawnTrail(Func<RouteKey,int,DawnTrailObservation?> source)=>dawntrailHost=source;
++    public QuestOutcome DawnTrailVisit(Operation op,RouteKey k,int stage,SceneVisit? v,int? answer=null,int? choice=null,bool enabled=false)
++    {
++        if(!enabled || k==null || DawnTrail(k.Quest) is not { } path || !SameRoute(op,k,stage) ||
++           path.Steps.SingleOrDefault(s=>s.Stage==stage) is not { } s ||
++           v==null || v.SeqZero!=(path.Steps[0].HasBranch?0:(int?)null) ||
++           !SeenAt(v,k,s.Actor,new(s.Scenes[^1],s.Bound,s.Made,s.Movies)) ||
++           dawntrailHost?.Invoke(k,stage) is not {Eligible:true,Success:true,Cancelled:false,Arrived:true,
++             Scenes:not null,Films:not null} r ||
++           r.Key!=k || r.Stage!=stage || r.Actor!=s.Actor || !r.Scenes.SequenceEqual(s.Scenes) ||
++           !r.Films.SequenceEqual(s.Movies) ||
++           (s.HasBranch && stage!=255 ? r is not {AL:0,Flag:false} : r is not {AL:null,Flag:null}) ||
++           r.Yes!=(s.Gate?true:(bool?)null) || r.Answer!=answer || (s.Menu?answer==null || answer<1 || answer>s.Choices:answer!=null) ||
++           r.Choice!=choice || (stage==255 ? r is not {Reward:true,Completed:true} || choice==null || (path.Options.Length==0?choice!=-1:choice<0 || choice>=path.Options.Length)
++             : r is not {Reward:null,Completed:null,Choice:null}) ||
++           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all"} q ||
++           q.Level!=path.Level || q.Rewards.ExpFactor!=path.Factor || !q.Previous.SequenceEqual([path.Prior]) || q.Rewards.Gil!=path.Gil ||
++           !q.Rewards.Items.SequenceEqual(path.Fixed.Select(x=>new QuestRewardItemDef(x,2))) ||
++           q.Rewards.OptionalItems.Count!=0 ||
++           path.Fixed.Any(x=>ItemRules().Items.Find(x) is not {CanHq:true}))
++            return Refuse("talk",k?.Quest??0,"unconfirmed-dawntrail");
++        if(s.Missing.Length!=0 && (castEvidence?.Invoke(k,stage) is not {Tokens:not null,Verified:true} cast ||
++            cast.Key!=k || cast.Stage!=stage || !cast.Tokens.SequenceEqual(s.Missing)))
++            return Refuse("talk",k.Quest,"unresolved-actors");
++        if(stage==0)return QuestAccept(op,k.Quest,s.Actor.Npc);
++        if(stage==255 && path.Fixed.Length!=0)return DawnTrailPay(op,k,v,path,s.Actor,-1);
++        if(stage==255)return QuestComplete(op,k.Quest,s.Actor.Npc,choice!.Value);
++        if(s.Kind=="talk" && s.Team.Length==0)return store.Mutate(op,new {kind="dawn-object-talk",op.CharacterId,k,stage,v,answer},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
++               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage ||
++               q.NextSeq(stage)!=path.Steps[Array.IndexOf(path.Steps,s)+1].Stage)
++                return Refuse("talk",k.Quest,"wrong-sequence");
++            var (ok,reason,entry)=QRules().Talk(log,q,s.Actor.Npc);
++            return ok?new QuestOutcome("talk",k.Quest,true,null,entry,false,false,null,[],entry!.Slot)
++                :Refuse("talk",k.Quest,reason??"refused");
++        });
++        if(eventSource?.Invoke(k,stage) is not {Done:true,Cancelled:false,People:not null,Items:not null} e ||
++           e.Key!=k || e.Stage!=stage || e.Target!=s.Actor || e.People.Length!=s.Team.Length ||
++           !e.People.ToHashSet().SetEquals(s.Team) ||
++           (k.Quest==70783 && stage==2 ? (e.AL,e.AH,e.Range)!=(0,1,null) :
++            e.AL!=Math.Max(1,s.Team.Length) || e.AH!=0 || e.Range!=(k.Quest==70908 && stage==3?11860973:(int?)null)))
++            return Refuse("interact",k.Quest,"missing-result");
++        // Host observations, not an inventory mutation. [item, count] pairs follow GetEventItems order.
++        int[] expected=(k.Quest,stage) switch {
++            (70783,2) or (70783,3)=>[2003709,1],
++            _=>[]
++        };
++        if(!e.Items.SequenceEqual(expected))return Refuse("interact",k.Quest,"unconfirmed-items");
++        return store.Mutate(op,new {kind="dawn-event",op.CharacterId,k,stage,v,e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            int next=path.Steps[Array.IndexOf(path.Steps,s)+1].Stage;
++            if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
++               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage || p.Credited!=null ||
++               q.Step(stage) is not {QuestBattleId:0,Kills.Count:0} st || st.Type!=s.Kind || q.NextSeq(stage)!=next)
++                return Refuse("interact",k.Quest,"wrong-stage");
++            if(s.Team.Length==3){
++                if(p.Counters.Count!=0 || !(s.Kind=="talk"?st.TargetNpcs:st.TargetEobjs).Order().SequenceEqual(s.Team.Select(x=>x.Npc).Order()))
++                    return Refuse("interact",k.Quest,"group-mismatch");
++                p.Seq=next;
++                return new QuestOutcome("interact",k.Quest,true,null,QuestRules.View(k.Quest,p),false,false,null,[],p.Slot);
++            }
++            if(s.Kind=="interact-eobj"){
++                var (ok,reason,entry)=QRules().Interact(log,q,s.Actor.Npc,s.Actor.Level);
++                return ok?new QuestOutcome("interact",k.Quest,true,null,entry,false,false,null,[],entry!.Slot)
++                    :Refuse("interact",k.Quest,reason??"refused");
++            }
++            if(s.Kind!="unresolved" || p.Counters.Count!=0 ||
++               !(k.Quest==70783?st.TargetEobjs.Contains(s.Actor.Npc):st.TargetNpcs.Contains(s.Actor.Npc)))
++                return Refuse("interact",k.Quest,"unexpected-target");
++            p.Seq=next;
++            return new QuestOutcome("interact",k.Quest,true,null,QuestRules.View(k.Quest,p),false,false,null,[],p.Slot);
++        });
++    }
++    public sealed record DawnTrailProof(RouteKey Key,int Item,int Count,bool? Hq);
++    private Func<RouteKey,DawnTrailProof?>? fixedProof;
++    public void AttachDawnTrailProof(Func<RouteKey,DawnTrailProof?> source)=>fixedProof=source;
++    private QuestOutcome DawnTrailPay(Operation op,RouteKey k,SceneVisit v,DawnTrailPath p,SceneActor receiver,int choice)
++    {
++        if(fixedProof?.Invoke(k) is not {Count:2,Hq:bool quality} proof || proof.Key!=k || proof.Item!=p.Fixed.Single())
++            return Refuse("complete",p.Id,"missing-fixed-quality");
++        return store.Mutate(op,new {kind="dawn-payment",op.CharacterId,k,v,choice,quality},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var rules=QRules();
++            if(rules.Catalog.Find(p.Id) is not { } q || c.ClientQuests is not { } log ||
++               log.Completed.Contains(p.Id) || c.RewardedQuestIds.Contains(p.Id) ||
++               !log.Active.TryGetValue(p.Id,out var progress) || progress.Seq!=255 ||
++               rules.CompleteBlock(log,q,receiver.Npc)!=null)
++                return Refuse("complete",p.Id,"no-pending-report");
++            var items=ItemRules();
++            var notes=new List<string>();
++            var inv=InventoryOf(c,items,notes).Clone();
++            var credit=items.ChangeGil(inv,p.Gil);
++            if(!credit.Accepted)return Refuse("complete",p.Id,"gil-limit");
++            if(items.Items.Find(proof.Item) is not {CanHq:true})return Refuse("complete",p.Id,"wrong-item");
++            var meal=items.Add(inv,proof.Item,2,quality);
++            if(!meal.Accepted || !meal.Changed.Any(s=>s.ItemId==proof.Item && s.Hq==quality))
++                return Refuse("complete",p.Id,"fixed-failed");
++            var lvl=Level(c,c.SelectedJobId);
++            var needed=CareerExperienceToNext(lvl);
++            long exp=rules.Catalog.QuestExp is { } table && Environment.GetEnvironmentVariable("OF_QUEST_EXP_V0")!="1"
++                ?table.Career(q.Rewards.ExpFactor,q.Level,lvl,needed):needed*q.Rewards.ExpFactor/1000;
++            if(exp>0)AddExperienceToTrack(c,catalog.ProgressionTrack(c.SelectedJobId),exp);
++            c.ClientInventory=inv;c.Gil=inv.Gil;
++            c.RewardedQuestIds.Add(p.Id);
++            log.Active.Remove(p.Id);log.Completed.Add(p.Id);
++            var changed=credit.Changed.Concat(meal.Changed).GroupBy(s=>(s.Container,s.Slot)).Select(g=>g.Last()).ToList();
++            var reward=new QuestRewardOutcome(exp,p.Gil,[new QuestRewardItemDef(proof.Item,2)],changed,c.Gil,notes);
++            return new QuestOutcome("complete",p.Id,true,null,null,true,true,reward,[],progress.Slot);
++        });
++    }
++}
