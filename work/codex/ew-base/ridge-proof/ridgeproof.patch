@@ -1,0 +1,92 @@
+diff --git a/src/Reimagined.Runs/EventRidgeProof.cs b/src/Reimagined.Runs/EventRidgeProof.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/EventRidgeProof.cs
+@@ -0,0 +1,87 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    private bool ridgeproofEnabled;
++    public void AttachRidgeProof(bool enabled=false)=>ridgeproofEnabled=enabled;
++    private bool RidgeProofManaged(int id)=>ridgeproofEnabled && id is 69941 or 69943 or 69947;
++    public sealed record RidgeProofRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
++    private static readonly RidgeProofRow[] RidgeProofRows=[
++        new(69941,1,1,1,2012184,8949956,8949956,0,0,959),
++        new(69941,2,4,1,2012185,8953863,8953863,0,0,959),
++        new(69941,3,6,10,5000000,8953867,8953867,0,0,959),
++        new(69941,255,12,1,1038935,8950126,8950126,0,19,959),
++        new(69943,1,2,1,1038947,8950182,8950182,0,0,959),
++        new(69943,2,5,10,5000000,8950187,8950187,0,0,959),
++        new(69943,2,6,5,13997,8950236,8950236,0,0,959),
++        new(69943,2,7,5,13996,8950237,8950237,0,0,959),
++        new(69943,2,8,5,13996,8950238,8950238,0,0,959),
++        new(69943,2,9,5,13997,8950240,8950240,0,0,959),
++        new(69943,2,10,5,13997,8950241,8950241,0,0,959),
++        new(69943,2,11,5,13996,8950242,8950242,0,0,959),
++        new(69943,2,12,5,13995,8950243,8950243,0,0,959),
++        new(69943,3,17,1,1038950,8950255,8950255,0,0,959),
++        new(69943,255,19,1,1038952,8950288,8950288,0,22,959),
++        new(69947,1,3,10,5000000,8951836,8951836,0,0,963),
++        new(69947,2,15,1,1039539,8952341,8952131,0,0,963),
++        new(69947,2,16,1,1039540,8952342,8952131,0,0,963),
++        new(69947,3,19,1,1039003,8951843,8951843,0,0,963),
++        new(69947,4,30,1,1039542,8952346,8952346,0,0,963),
++        new(69947,5,35,1,2012194,8950964,8950964,0,0,963),
++        new(69947,6,39,1,1037321,8861152,8952133,0,0,963),
++        new(69947,7,44,1,2012195,8950966,8950966,0,0,963),
++        new(69947,8,47,1,1037319,8861148,8952133,0,0,963),
++        new(69947,9,51,1,2012196,8950968,8950968,0,0,963),
++        new(69947,10,53,1,1037320,8861149,8952133,0,0,963),
++        new(69947,11,56,1,1039542,8952346,8952346,0,0,963),
++        new(69947,255,57,1,1039003,8951843,8951843,0,69,963),
++    ];
++    public sealed record RidgeProofReceipt(RouteKey Key,string Event,RidgeProofRow Row,int Area,int Count,bool? Prior,
++        bool? Confirmed,bool? Cancelled,bool? StageComplete=null,int? Box=null,bool? Delivered=null,int? Escort=null,int? FilmScene=null,int? Menu=null,bool? Defeated=null,int? Film=null,int? Choice=null);
++    public QuestOutcome VisitRidgeProof(Operation op,RidgeProofReceipt e,Func<RouteKey,RidgeProofReceipt?>? current,bool enabled=false)
++    {
++        var k=e.Key;var x=e.Row;
++        QuestOutcome No()=>Refuse("ridgeproof",k.Quest,"missing-proof");
++        bool claim=x.Stage==255;
++        int? film=claim?x.Id switch {69941=>2650,69943=>2651,_=>null}:null;
++        bool carry=x.Id==69947 && x.Stage is >=5 and <=10;
++        if((carry?e.Box!=2012194+(x.Stage-5)/2 || e.Delivered!=(x.Stage%2==0):e.Box!=null || e.Delivered!=null) ||
++           (x.Id==69947 && x.Stage<=3?e.Escort!=63:e.Escort!=null) ||
++           (claim && x.Id==69941?e.FilmScene is not (12 or 15):e.FilmScene!=null))return No();
++        if(!enabled || !RidgeProofManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
++           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
++           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
++           e.Area!=x.Territory || x.Id!=k.Quest || !RidgeProofRows.Contains(x) ||
++           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
++           (claim && x.Id==69943?e.Menu is not (1 or 2 or 3):e.Menu!=null) ||
++           (x.Kind==5?e.Defeated!=true:e.Defeated!=null) ||
++           e.Film!=film || e.StageComplete==null)return No();
++        return store.Mutate(op,new{kind="ridgeproof",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
++               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
++            var seen=p.Credited??[];
++            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
++            if(claim){
++                if(e.StageComplete!=true || e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
++                return PayRidgeProof(c,k.Quest,x.Actor,e.Choice!.Value,true);
++            }
++            var group=RidgeProofRows.Where(v=>v.Id==x.Id && v.Stage==x.Stage).ToArray();
++            if(e.Count!=seen.Count(i=>i>0) || seen.Contains(x.Slot+1))return No();
++            if(x.Kind==5 && !seen.Contains(group[0].Slot+1))return No();
++            bool done=e.Count+1==group.Length;
++            if(done!=e.StageComplete)return No();
++            if(!done){
++                seen.Add(-k.Attempt);seen.Add(x.Slot+1);p.Credited=seen;
++                if(!group.Any(v=>v.Kind==5))p.Counters["UI8AL"]=e.Count+1;
++                return new QuestOutcome("ridgeproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++            }
++            QuestRules.Advance(q,p);
++            p.Credited=[-k.Attempt];
++
++            return new QuestOutcome("ridgeproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++    }
++}
