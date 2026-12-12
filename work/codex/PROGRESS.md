@@ -2,7 +2,7 @@
 
 依據 handbook 5ddf4a1。[本輪 R10 來源、14 份修補的重播與實機優先順序](reference/r10-task25-replay/STATUS.md)・[5,239 筆相容重播](expansion-handoff/stable-books/STATUS.md)・[前次 R10 索引](reference/task25.md)。
 
-**下一項**　核對 68848 的獨立收件者、七件結束回呼與 68089 多人交談，接續其餘未驗路徑。所有提案預設關閉，原版實機另驗。
+**下一項**　把 68089、68848 和先前 21 份修補放進同一份隔離副本，重算 62 件終點。所有提案預設關閉，原版實機另驗。
 
 |項目|狀態|下一步或交付依據|
 |---|---|---|
@@ -136,3 +136,4 @@
 |五版 737 件結束派送|已交提案，實機 OPEN|[七件結束回呼](expansion-handoff/final-dispatch/STATUS.md)|
 |68089 接取至 68498|已交提案，實機 OPEN|[紅蓮解放者雙場串接](sb-base/68089-combined/STATUS.md)|
 |68848 與 68849 的接取|已交提案，實機 OPEN|[封印之匙的兩扇門](shb-base/68848-intro/STATUS.md)|
+|68848 接取至 68849|已交離線驗證，實機 OPEN|[封印之匙全程](shb-base/68848-service/STATUS.md)|

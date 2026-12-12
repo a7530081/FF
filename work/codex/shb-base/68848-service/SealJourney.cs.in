@@ -1,0 +1,96 @@
+using S=Reimagined.Runs.StoryDuty;
+using P=Reimagined.Runs.PhysicalDuty;
+using M=Reimagined.Runs.ContactPrologue;
+namespace Reimagined.Runs;
+
+public sealed partial class RunService
+{
+    public sealed record SealLayer(int Layer,int Set,bool? Active);
+    public sealed record SealActor(int Id,int Level,int Area,int? Slot);
+    public sealed record SealOffer(M.Session Session,SealActor Issuer,int? SeqZero,int? AL,bool? Flag,
+        bool? Arrived,bool? Dispatched,int OfferScene,bool? Offered,int StartedScene,bool? Accepted,SealActor[] Cast,SealLayer Source,SealLayer? CastLayer);
+    public sealed record SealDoor(M.Session Session,SealActor Door,int? SeqZero,int? AL,bool? Flag,
+        bool? InReach,bool? Dispatched,bool? Succeeded,bool? Cancelled,P.Open? Message,SealLayer Layer);
+    public sealed record SealClaim(S.Active Session,int Stage,SealActor Target,SealActor Guest,int Layer,int LayerSet,
+        int Scene,int? SeqZero,bool? LayerActive,bool? Interacted,bool? Dispatched,bool? RewardAccepted,bool? Completed,bool? Cancelled);
+    private static readonly SealActor SealReceiver=new(1031669,8051701,816,18);
+    private static readonly SealActor SealCompanion=new(1029166,7921806,816,19);
+    private static readonly Dictionary<int,(SealActor Actor,SealActor[] Cast,int Prior)> SealOffers=new()
+    {
+{{ROWS}}
+    };
+
+    public QuestOutcome OfferSeal(Operation op,M.Session s,SealOffer? offer,bool enabled=false)
+    {
+        if(!enabled || !M.Owns(op,s) || !SealOffers.TryGetValue(s.Quest,out var g) ||
+           offer is not {SeqZero:0,AL:0,Flag:false,Arrived:true,Dispatched:true,OfferScene:0,Offered:true,
+                         StartedScene:1,Accepted:true,Cast:not null} || offer.Source!=new SealLayer(s.Quest==68848?242989:242995,154387,true) ||
+           (s.Quest==68848?offer.CastLayer!=null:offer.CastLayer!=new SealLayer(243022,154387,true)) ||
+           offer.Session!=s || offer.Issuer!=g.Actor ||
+           !offer.Cast.SequenceEqual(g.Cast) || QRules().Catalog.Find(s.Quest) is not { } q ||
+           q.IssuerNpc!=g.Actor.Id || q.IssuerTerritory!=816 || !q.Previous.SequenceEqual([g.Prior]))
+            return Refuse("accept",s?.Quest??0,"seal-offer-unconfirmed");
+        return QuestAccept(op,q.Id,g.Actor.Id);
+    }
+
+    public QuestOutcome InspectSealDoor(Operation op,M.Session s,SealDoor? door,bool enabled=false)
+    {
+        if(!enabled || !M.Owns(op,s) || s.Quest!=68848 ||
+           door is not {SeqZero:>=0 and <=255 and not 1,AL:0,Flag:false,InReach:true,Dispatched:true,Succeeded:true,Cancelled:false} ||
+           door.Layer!=new SealLayer(242995,154387,true) || door.Session!=s || door.Door!=new SealActor(2009828,7929755,816,5) ||
+           door.Message!=new P.Open(8,"LogMessageContentOpen",65,743))
+            return Refuse("interact",68848,"unconfirmed-door");
+        return store.Mutate(op,new {kind="inspect-seal",op.CharacterId,s,door},state=>
+        {
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var rules=QRules();
+            if(rules.Catalog.Find(68848) is not { } q || c.ClientQuests is not { } log ||
+               log.Completed.Contains(q.Id) || !log.Active.TryGetValue(q.Id,out var p) || p.Seq!=1 ||
+               p.Counters.Count!=0 || p.Credited!=null || q.NextSeq(1)!=2 ||
+               q.Step(1) is not {Type:"interact-eobj",Qty:<=1,Kills.Count:0} || q.Step(2)?.Type!="unresolved")
+                return Refuse("interact",68848,"unexpected-door-step");
+            var (ok,why,row)=rules.Interact(log,q,door.Door.Id,door.Door.Level,0);
+            return ok?new QuestOutcome("interact",68848,true,null,row,false,false,null,[],row!.Slot)
+                     :Refuse("interact",68848,why??"not-confirmed");
+        });
+    }
+
+    public S.Ack SealVictory(Operation op,M.Session s,S.Active a,SealLayer layer,P.Entry? entry,P.Display? opened,S.Result? verdict,bool enabled=false)
+    {
+        if(!enabled || !M.Owns(op,s) || s.Quest!=68848 || a is null || layer!=new SealLayer(242995,154387,true) ||
+           a!=new S.Active(s.Owner,s.Actor,s.Quest,s.Attempt,a.Instance) || !P.SameVictory(a,2,entry,verdict,true) ||
+           P.MatchesDisplay(a,2,opened,true) is not true)
+            return S.Refused("unconfirmed-seal-entry");
+        return StoryDutyWon(op,a,verdict,true);
+    }
+
+    // The HUD range is not a Level reference. Require the actual NPC and the separate scene binding.
+    public QuestOutcome ReportSeal(Operation op,S.Active active,string returnedId,S.Win? checkpoint,S.Arrival? arrival,
+                                   SealClaim? claim,bool enabled=false)
+    {
+        const int id=68848;
+        if(!enabled || active is not {Quest:id,Attempt:>0,Instance:>0} || op.OwnerId!=active.Owner ||
+           op.CharacterId!=active.Actor || string.IsNullOrWhiteSpace(op.OwnerId) || string.IsNullOrWhiteSpace(op.Id) ||
+           op.OwnerId.Contains('\0') || op.Id.Contains('\0') || checkpoint is not {ArriveAt:3,Evidence:not null} ||
+           checkpoint.Evidence.Registered!=new S.Ticket(active,2,649,65,821) ||
+           arrival is not {SeqZero:>=0 and <=255 and not 3} ||
+           arrival!=new S.Arrival(active,3,17,1,5020000,816,1,false,true,arrival.SeqZero) ||
+           claim is not {Stage:255,Layer:242995,LayerSet:154387,Scene:20,SeqZero:>=0 and <255,LayerActive:true,
+                         Interacted:true,Dispatched:true,RewardAccepted:true,Completed:true,Cancelled:false} ||
+           claim.Session!=active || claim.Target!=SealReceiver || claim.Guest!=SealCompanion)
+            return Refuse("complete",id,"unconfirmed-seal-target");
+        return store.Mutate(op,new {kind="seal-report",op.CharacterId,active,returnedId,checkpoint,arrival,claim},state=>
+        {
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var receipt=AfterContactRecord<S.Ack>(state,op,returnedId,new {kind="story-duty",op.CharacterId,active,
+                result=(S.Result?)null,checkpoint,arrival,returning=true});
+            if(receipt is not {Accepted:true,Entry.Quest:id,Entry.Seq:255,Checkpoint:null} ||
+               QRules().Catalog.Find(id) is not { } q || q.ReceiverNpc!=SealReceiver.Id || !q.InstanceCfcIds.Contains(649) ||
+               q.Step(255) is not {Type:"report"} r || !r.TargetNpcs.SequenceEqual([SealReceiver.Id]))
+                return Refuse("complete",id,"unconfirmed-return");
+            return PayObservedDuty(c,id,SealReceiver.Id,-1);
+        });
+    }
+}
