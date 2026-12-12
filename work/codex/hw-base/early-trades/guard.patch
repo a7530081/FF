@@ -1,0 +1,11 @@
+diff --git a/src/Reimagined.Runs/RunService.Quests.cs b/src/Reimagined.Runs/RunService.Quests.cs
+--- a/src/Reimagined.Runs/RunService.Quests.cs
++++ b/src/Reimagined.Runs/RunService.Quests.cs
+@@ -186,4 +186,7 @@
+         var log = LogOf(career);
+         if (IsGuildJoin(q)) return GuildJoin(career, rules, q, npc);
++        if (questId is 67121 or 67144 && log.Active.TryGetValue(questId,out var parcel) &&
++            parcel.Credited?.Any(key=>key<0)==true)
++            return Refuse("complete",questId,"pending-event-item-transfer");
+         if (rules.CompleteBlock(log, q, npc) is { } why) return Refuse("complete", questId, why);
+         var optional = q.Rewards.OptionalItems;

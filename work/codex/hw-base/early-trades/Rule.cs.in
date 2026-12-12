@@ -1,0 +1,45 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    public sealed record Parcel(RouteKey Key,string Event,int Area,int Item,int Before,int After,
+        bool? Confirmed,bool? Cancelled,long Grant,int Base,int Condition,int Npc,int Level,int Scene,int? Choice);
+    // Grant is a stable positive event-inventory transaction id, not a kill count.
+    public QuestOutcome ObserveParcel(Operation op,Parcel e,Func<RouteKey,Parcel?>? current,bool enabled=false)
+    {
+        QuestOutcome No()=>Refuse("parcel",e.Key.Quest,"unconfirmed");
+        var k=e.Key;
+        if(!enabled || k.Quest is not (67121 or 67144) || k.Attempt<=0 ||
+           string.IsNullOrWhiteSpace(op.Id) || string.IsNullOrWhiteSpace(k.Actor) ||
+           string.IsNullOrWhiteSpace(k.Owner) || op.Id!=e.Event || op.CharacterId!=k.Actor ||
+           op.OwnerId!=k.Owner || e.Area!=397 || e.Confirmed!=true || e.Cancelled!=false)return No();
+        var (stage,item,need,enemy,condition,npc,level,scene)=k.Quest==67121
+            ?(2,2001572,3,4803,3471,1011241,5787644,5)
+            :(1,2001584,2,3988,3479,1012670,5856207,7);
+        if(e.Item!=item)return No();
+        return store.Mutate(op,new {kind="event-parcel",e},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var log=LogOf(c);
+            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
+               QRules().Catalog.Find(k.Quest) is not {} q || q.NextSeq(stage)!=255 ||
+               q.Step(stage) is not {Type:"unresolved"} || q.ReceiverNpc!=npc ||
+               p.Counters.GetValueOrDefault("UI8BH")!=e.Before || current?.Invoke(k)!=e)return No();
+            var seen=p.Credited??[];
+            if(seen.Count!=0 && (!seen.Contains(-k.Attempt) || seen.Any(x=>x<=0 && x!=-k.Attempt)))return No();
+            if(p.Seq==255){
+                if(!seen.Contains(-k.Attempt) || seen.Count<2 || e.Before!=need || e.After!=0 ||
+                   e.Grant!=0 || e.Base!=0 || e.Condition!=0 || e.Npc!=npc || e.Level!=level ||
+                   e.Scene!=scene || e.Choice is not int choice)return No();
+                return PayParcel(c,k.Quest,npc,choice,true);
+            }
+            if(p.Seq!=stage || e.Before<0 || e.After<=e.Before || e.After>need ||
+               (e.Before==0)!=(seen.Count==0) || e.Base!=enemy || e.Condition!=condition ||
+               e.Grant<=0 || seen.Contains(e.Grant) || e.Npc!=0 || e.Level!=0 || e.Scene!=0 ||
+               e.Choice!=null)return No();
+            seen.Add(-k.Attempt);seen.Add(e.Grant);
+            if(e.After==need)QuestRules.Advance(q,p);
+            p.Credited=seen;p.Counters["UI8BH"]=e.After;
+            return new QuestOutcome("parcel",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+        });
+    }
+}
